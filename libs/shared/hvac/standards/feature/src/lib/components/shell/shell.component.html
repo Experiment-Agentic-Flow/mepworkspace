@@ -1,4 +1,6 @@
-<div class="shell" *transloco="let t; read: 'hvacStandards'"
+<div
+  class="shell"
+  *transloco="let t; read: 'hvacStandards'"
   [mepSpinner]="hvacStandardsFacade.isSpinnerVisible$ | async"
   mepSpinnerSize="medium"
 >
@@ -7,14 +9,7 @@
     <div class="summary text">{{ t('companySettings.text') }}</div>
 
     <div class="cardholder">
-
-      <mep-card
-        id="standardsCard"
-        [showBorders]="true"
-        [navOnClick]="true"
-        [route]="'/standards'"
-      >
-
+      <mep-card id="standardsCard" [showBorders]="true" [navOnClick]="true" [route]="'/standards'">
         <ng-template #headerTemplate>
           <div class="card-header-text card-non-body card-text">
             {{ t('standards.title') }}
@@ -23,7 +18,7 @@
 
         <ng-template #bodyTemplate>
           <div class="card-body">
-            <img src="../../assets/images/standards.svg"/>
+            <img src="../../assets/images/standards.svg" />
           </div>
         </ng-template>
 
@@ -32,16 +27,9 @@
             {{ t('standards.link') }}
           </div>
         </ng-template>
-
       </mep-card>
 
-      <mep-card
-        id="materialsCard"
-        [showBorders]="true"
-        [navOnClick]="true"
-        [route]="'/materials'"
-      >
-
+      <mep-card id="materialsCard" [showBorders]="true" [navOnClick]="true" [route]="'/materials'">
         <ng-template #headerTemplate>
           <div class="card-header-text card-non-body card-text">
             {{ t('materials.title') }}
@@ -50,7 +38,7 @@
 
         <ng-template #bodyTemplate>
           <div class="card-body">
-            <img src="../../assets/images/materials.svg"/>
+            <img src="../../assets/images/materials.svg" />
           </div>
         </ng-template>
 
@@ -59,9 +47,7 @@
             {{ t('materials.link') }}
           </div>
         </ng-template>
-
       </mep-card>
-
     </div>
   </div>
 
@@ -70,14 +56,7 @@
     <div class="summary text">{{ t('projectSettings.text') }}</div>
 
     <div class="cardholder">
-
-      <mep-card
-        id="projectsCard"
-        [showBorders]="true"
-        [navOnClick]="true"
-        [route]="'/projects'"
-      >
-
+      <mep-card id="projectsCard" [showBorders]="true" [navOnClick]="true" [route]="'/projects'">
         <ng-template #headerTemplate>
           <div class="card-header-text card-non-body card-text">
             {{ t('projects.title') }}
@@ -86,7 +65,7 @@
 
         <ng-template #bodyTemplate>
           <div class="card-body">
-            <img src="../../assets/images/projects.svg"/>
+            <img src="../../assets/images/projects.svg" />
           </div>
         </ng-template>
 
@@ -95,9 +74,7 @@
             {{ t('projects.link') }}
           </div>
         </ng-template>
-
       </mep-card>
-
     </div>
   </div>
 </div>

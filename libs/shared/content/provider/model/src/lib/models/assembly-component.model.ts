@@ -1,8 +1,8 @@
-import { AccubidData } from "./accubid-data.model";
-import { TradeServiceData } from "./trade-service-data.model";
+import { AccubidData } from './accubid-data.model';
+import { TradeServiceData } from './trade-service-data.model';
 
 export interface AssemblyComponent {
-  accubid?: AccubidData
+  accubid?: AccubidData;
   componentId: string;
   componentName: string;
   catalogNumber: string;
@@ -15,7 +15,7 @@ export interface AssemblyComponent {
   productName: string;
   productType: string;
   quantity: number;
-  traser?: TradeServiceData
+  traser?: TradeServiceData;
   upc?: string;
   tsi?: string;
 }

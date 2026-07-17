@@ -35,11 +35,11 @@ import { TagStandardsService, TagCategory, TagType } from '@hcworkspace/fabui/sh
         </span>
       }
       @case (TagType.Count) {
-        <modus-wc-badge [color]="modusColor()" size="md" variant="counter">{{ name() }}</modus-wc-badge>
+        <modus-wc-badge [color]="modusColor()" size="md" variant="filled">{{ name() }}</modus-wc-badge>
       }
       @default {
         <!-- User Defined: Pills with counter variant -->
-        <modus-wc-badge color="tertiary" size="md" variant="counter">{{ name() }}</modus-wc-badge>
+        <modus-wc-badge color="tertiary" size="md" variant="filled">{{ name() }}</modus-wc-badge>
       }
     }
   `,

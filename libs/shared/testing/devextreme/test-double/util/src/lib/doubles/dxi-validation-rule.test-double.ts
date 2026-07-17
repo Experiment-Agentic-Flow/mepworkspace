@@ -5,8 +5,9 @@
 import { Component, Input } from '@angular/core';
 
 @Component({
-  selector: 'dxi-validation-rule', template: '',
-  standalone: false
+  selector: 'dxi-validation-rule',
+  template: '',
+  standalone: false,
 })
 export class DxiValidationRuleTestDoubleComponent {
   @Input() type;

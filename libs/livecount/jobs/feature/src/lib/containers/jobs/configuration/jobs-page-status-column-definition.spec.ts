@@ -9,14 +9,11 @@ describe('JobsPageStatusColumnDefinition', () => {
 
   beforeEach(() => {
     mockTranslocoService = {
-      translate: jest.fn((key) => key)
+      translate: jest.fn((key) => key),
     };
 
     TestBed.configureTestingModule({
-      providers: [
-        JobsPageStatusColumnDefinition,
-        { provide: TranslocoService, useValue: mockTranslocoService }
-      ]
+      providers: [JobsPageStatusColumnDefinition, { provide: TranslocoService, useValue: mockTranslocoService }],
     });
 
     service = TestBed.inject(JobsPageStatusColumnDefinition);
@@ -37,7 +34,7 @@ describe('JobsPageStatusColumnDefinition', () => {
       },
     };
 
-    Object.keys(expected).forEach(key => {
+    Object.keys(expected).forEach((key) => {
       expect(service.status[key]).toEqual(expected[key]);
     });
   });

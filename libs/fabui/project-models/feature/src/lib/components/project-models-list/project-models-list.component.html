@@ -1,9 +1,16 @@
-<fabui-layout *transloco="let t; prefix: 'projectModels'" [direction]="'column'" [fill]="'content'" class="models--layout">
+<fabui-layout
+  *transloco="let t; prefix: 'projectModels'"
+  [direction]="'column'"
+  [fill]="'content'"
+  class="models--layout"
+>
   <div fabuiHeader class="models--header">
     <fabui-layout [direction]="'row'" [fill]="'content'" class="models--header-layout">
       <div fabuiLeft class="slot-title">{{ t('header.title') }}</div>
       <div fabuiContent>
-        <modus-wc-badge [color]="'primary'" [size]="'md'" [variant]="'counter'">{{ modelCountsLabel() }}</modus-wc-badge>
+        <modus-wc-badge [color]="'primary'" [size]="'md'" [variant]="'counter'">{{
+          modelCountsLabel()
+        }}</modus-wc-badge>
       </div>
       <div fabuiRight></div>
     </fabui-layout>
@@ -71,7 +78,8 @@
       <modus-wc-collapse
         [options]="{
           title:
-            t('list.fabrication.title') + (fabricationModels().length > 0 ? ' (' + fabricationModels().length + ')' : ''),
+            t('list.fabrication.title') +
+            (fabricationModels().length > 0 ? ' (' + fabricationModels().length + ')' : ''),
           description: '',
           icon: '',
         }"

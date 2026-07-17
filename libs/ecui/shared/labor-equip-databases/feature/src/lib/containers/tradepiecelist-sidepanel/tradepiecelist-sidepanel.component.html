@@ -1,6 +1,12 @@
-<div style="padding: 0 8px" *transloco="let tl;">
-  @if (allTradePieceList?.length ) {
-    <div class="ml-2 title"> {{ isRateTable ? tl('labEqRateTable.panelToolbar.tradeList.selectTradePieceListPlaceholder') : tl('labEqRateTable.panelToolbar.tradeList.selectTradesPlaceholder') }} </div>
+<div style="padding: 0 8px" *transloco="let tl">
+  @if (allTradePieceList?.length) {
+    <div class="ml-2 title">
+      {{
+        isRateTable
+          ? tl('labEqRateTable.panelToolbar.tradeList.selectTradePieceListPlaceholder')
+          : tl('labEqRateTable.panelToolbar.tradeList.selectTradesPlaceholder')
+      }}
+    </div>
     <div class="ml-1">
       <text-input
         #searchTextInput
@@ -20,10 +26,10 @@
         [rightIconTabIndex]="0"
         (keyup)="onKeyUp($event)"
         (focusout)="onSearchTextChanged()"
-        >
+      >
       </text-input>
     </div>
-    <div class="row m-0" style="padding-top: 20px;">
+    <div class="row m-0" style="padding-top: 20px">
       <div class="col">
         @if (includeAllCheck) {
           <div class="col">
@@ -34,7 +40,7 @@
               (onCheckbox)="checkBoxClicked(allCheckBoxId)"
               [paddingLeft]="22"
               [disabled]="isDisabled(allCheckBoxId)"
-              >
+            >
             </custom-checkbox>
             <span
               id="checkbox-label-all"
@@ -42,16 +48,16 @@
               class="useEllipses"
               (click)="checkBoxClicked(allCheckBoxId)"
               style="width: 100%; font-size: 14px; cursor: pointer"
-              >
+            >
               {{ allCheckBoxLabel }}
             </span>
-            <div style="padding-top: 20px;"></div>
+            <div style="padding-top: 20px"></div>
           </div>
         }
         @if (includeSearchFilter) {
           <div class="col">
             <!-- TODO: put search-filter here -->
-            <div style="padding-top: 20px;"></div>
+            <div style="padding-top: 20px"></div>
           </div>
         }
         @for (item of tradePieceList; track item.id) {
@@ -62,15 +68,15 @@
               [checked]="isChecked(item.id)"
               (onCheckbox)="checkBoxClicked(item.id)"
               [paddingLeft]="22"
-              >
+            >
             </custom-checkbox>
             <span
               id="checkbox-label-{{ item.id }}"
               [title]="checkBoxLabel(item)"
               class="useEllipses ml-1"
               (click)="checkBoxClicked(item.id)"
-              style="width: 100%; font-size: 14px;"
-              >
+              style="width: 100%; font-size: 14px"
+            >
               {{ checkBoxLabel(item) }}
             </span>
           </div>
@@ -78,7 +84,7 @@
       </div>
     </div>
   } @else {
-    <div style="padding-top: 50%;">
+    <div style="padding-top: 50%">
       <twineworkspace-empty-state
         [id]="'emptyStateTrade'"
         [icon]="'emptyStateTrade.svg'"
@@ -89,9 +95,9 @@
         maxTextWidth="320px"
         [title]="'labEqRateTable.panelToolbar.tradeList.emptyStateTradeTitle' | transloco"
         [innerText]="'labEqRateTable.panelToolbar.tradeList.emptyStateTradeText' | transloco"
-        [backgroundColor]="transparent">
+        [backgroundColor]="transparent"
+      >
       </twineworkspace-empty-state>
     </div>
   }
-
 </div>

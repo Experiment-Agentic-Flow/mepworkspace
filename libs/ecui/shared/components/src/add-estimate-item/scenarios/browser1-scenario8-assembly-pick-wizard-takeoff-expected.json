@@ -1,0 +1,33 @@
+{
+  "takeoffItems": [
+    {
+      "id": "asm-foundation-kit",
+      "code": "A-200",
+      "description": "Foundation forming kit",
+      "editedDescription": "Foundation forming kit",
+      "hasDescriptionError": false,
+      "unit": "EA",
+      "partNumber": "",
+      "title": "A-200 - Foundation forming kit",
+      "keyFieldDisplayValue": "A-200",
+      "isItem": false,
+      "isAssembly": true,
+      "isWbsItemHeader": false,
+      "costLibraryId": "lib-concrete",
+      "workBreakDownIds": {
+        "CSI#1": "wbs-div-03"
+      },
+      "costItemsByCode": {},
+      "assemblySpecVariablesResolved": [],
+      "assemblyMembersResolved": [
+        {
+          "id": "item-roof-membrane",
+          "code": "0752",
+          "description": "TPO roofing membrane, 60 mil, mechanically attached"
+        },
+        null
+      ]
+    }
+  ],
+  "attributeWbsTypeIds": []
+}

@@ -10,7 +10,7 @@ export interface MepChatBotState {
 
 export const mepChatBotInitialState: MepChatBotState = {
   isChatBotOpen: false,
-  sessionResponse: null
+  sessionResponse: null,
 };
 
 export function mepChatBotReducer(
@@ -21,7 +21,7 @@ export function mepChatBotReducer(
     case MepChatBotActions.MepChatBotActionTypes.OpenChatBot: {
       const result = {
         ...state,
-        isChatBotOpen: true
+        isChatBotOpen: true,
       };
       return result;
     }
@@ -29,7 +29,7 @@ export function mepChatBotReducer(
     case MepChatBotActions.MepChatBotActionTypes.CloseChatBot: {
       const result = {
         ...state,
-        isChatBotOpen: false
+        isChatBotOpen: false,
       };
       return result;
     }
@@ -37,7 +37,7 @@ export function mepChatBotReducer(
     case MepChatBotActions.MepChatBotActionTypes.InitializeSessionSuccess: {
       const result = {
         ...state,
-        sessionResponse: action.sessionResponse
+        sessionResponse: action.sessionResponse,
       };
       return result;
     }
@@ -45,7 +45,7 @@ export function mepChatBotReducer(
     case MepChatBotActions.MepChatBotActionTypes.InitializeSessionFailure: {
       const result = {
         ...state,
-        sessionResponse: null
+        sessionResponse: null,
       };
       return result;
     }
@@ -53,7 +53,7 @@ export function mepChatBotReducer(
     case MepChatBotActions.MepChatBotActionTypes.RefreshSessionSuccess: {
       const result = {
         ...state,
-        sessionResponse: action.sessionResponse
+        sessionResponse: action.sessionResponse,
       };
       return result;
     }
@@ -61,7 +61,7 @@ export function mepChatBotReducer(
     case MepChatBotActions.MepChatBotActionTypes.RefreshSessionFailure: {
       const result = {
         ...state,
-        sessionResponse: null
+        sessionResponse: null,
       };
       return result;
     }

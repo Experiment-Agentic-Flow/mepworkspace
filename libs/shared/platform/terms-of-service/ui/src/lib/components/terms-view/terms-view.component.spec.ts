@@ -14,9 +14,7 @@ describe('TermsViewComponent', () => {
     TestBed.configureTestingModule({
       declarations: [TermsViewComponent],
       imports: [NgxExtendedPdfViewerModule],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   }));
 
@@ -37,7 +35,7 @@ describe('TermsViewComponent', () => {
   it('should set pdfConfig with input value', () => {
     const inputPdfConfig: PdfViewerConfig = {
       ...defaultPdfViewerConfig,
-      showBookmarkButton: true
+      showBookmarkButton: true,
     };
 
     component.pdfConfig = inputPdfConfig;

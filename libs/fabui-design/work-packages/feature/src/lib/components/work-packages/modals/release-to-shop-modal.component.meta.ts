@@ -14,12 +14,8 @@ export const meta: ComponentMeta = {
     'Eligible/skipped counts must be announced',
     'Confirm button must be disabled when no eligible packages',
     'Escape key must close modal',
-    'Skipped packages list needs explanatory text'
+    'Skipped packages list needs explanatory text',
   ],
-  analytics: [
-    'release_modal_opened',
-    'release_confirmed',
-    'release_cancelled'
-  ],
-  relatedScenarios: []
+  analytics: ['release_modal_opened', 'release_confirmed', 'release_cancelled'],
+  relatedScenarios: [],
 };

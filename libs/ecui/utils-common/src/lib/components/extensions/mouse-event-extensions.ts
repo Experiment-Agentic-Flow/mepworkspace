@@ -1,5 +1,4 @@
-﻿
-interface MouseEvent {
+﻿interface MouseEvent {
   relativeTo(element: HTMLElement): IPoint;
 }
 
@@ -10,7 +9,6 @@ interface IPoint {
 }
 
 MouseEvent.prototype.relativeTo = function (element: HTMLElement): IPoint {
-
   const me = this;
   let x = me.clientX;
   let y = me.clientY;
@@ -20,5 +18,5 @@ MouseEvent.prototype.relativeTo = function (element: HTMLElement): IPoint {
     element = <HTMLElement>element.offsetParent;
   }
 
-  return { x: x, y: y }
-}
+  return { x: x, y: y };
+};

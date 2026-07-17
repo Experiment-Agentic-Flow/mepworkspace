@@ -1,10 +1,10 @@
 @use 'trimbleThemes/theme.scss' as *;
 
 ::ng-deep formly-group.field-group {
-    display: flex;
-    flex-direction: row;
-    justify-content: flex-start;
-    width: 100%;
-    gap: 20px;
-    margin-bottom: 5px;
-  }
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
+  width: 100%;
+  gap: 20px;
+  margin-bottom: 5px;
+}

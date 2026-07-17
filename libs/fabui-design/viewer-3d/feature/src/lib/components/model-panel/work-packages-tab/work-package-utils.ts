@@ -1,8 +1,9 @@
-import { IFabItem, findRuntimeModelKeyForWorkPackageId, findSeedForWorkPackageId } from '@hcworkspace/fabui-design/shared/data-access';
 import {
-  WorkPackage,
-  isWorkPackagePendingModelDefinition,
-} from '@hcworkspace/fabui-design/work-packages/data-access';
+  IFabItem,
+  findRuntimeModelKeyForWorkPackageId,
+  findSeedForWorkPackageId,
+} from '@hcworkspace/fabui-design/shared/data-access';
+import { WorkPackage, isWorkPackagePendingModelDefinition } from '@hcworkspace/fabui-design/work-packages/data-access';
 import { WorkPackageFormData } from './components/work-package-form/work-package-form.models';
 
 /** Map a Corsa list-page work package into a viewer fabrication IFabItem for NgRx import. */
@@ -66,9 +67,7 @@ export function collectWorkPackageElementIds(wp: IFabItem, allAssemblies: IFabIt
     ids.push(...collectLooseElementIdsFromContainer(wp.children.find((c) => c.fabItemType === 'loose')));
     for (const child of wp.children) {
       if (child.fabItemType === 'group') {
-        ids.push(
-          ...collectLooseElementIdsFromContainer(child.children?.find((c) => c.fabItemType === 'loose'))
-        );
+        ids.push(...collectLooseElementIdsFromContainer(child.children?.find((c) => c.fabItemType === 'loose')));
       }
     }
   }

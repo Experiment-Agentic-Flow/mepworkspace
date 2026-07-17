@@ -1,23 +1,32 @@
 <div
-    #container
-    id="{{id}}-expandoRowContainer"
-    class="row expando-row"
-    [style.height]="isExpanded ? maxHeight : rowHeight">
-    <div
-        #expandoRowItems
-        id="{{id}}-expandoRowItems"
-        class="col d-flex flex-row flex-wrap"
-        style="height:100%">
-        <ng-content></ng-content>
-    </div>
-    <div class="col-auto d-flex align-items-center expando-row-btn-container" tabindex="0" [style.cursor]="disabled? 'default': 'pointer'"
-        (click)="buttonClicked()" click-on-enter-or-space [hidden]="shouldHideExpandCollapse()" [style.background-color]="highlightColor"
-        (focus)="focusing=true" (focusout)="focusing=false" (mouseover)="hovering=true" (mouseleave)="hovering=false">
-        <i id="{{id}}-expandoRowButton"
-            class="ticons expando-row-btn"
-            style="height:100%;"
-            [class.ticons-unfold_less]="isExpanded"
-            [class.ticons-unfold_more]="!isExpanded">
-        </i>
-    </div>
+  #container
+  id="{{ id }}-expandoRowContainer"
+  class="row expando-row"
+  [style.height]="isExpanded ? maxHeight : rowHeight"
+>
+  <div #expandoRowItems id="{{ id }}-expandoRowItems" class="col d-flex flex-row flex-wrap" style="height: 100%">
+    <ng-content></ng-content>
+  </div>
+  <div
+    class="col-auto d-flex align-items-center expando-row-btn-container"
+    tabindex="0"
+    [style.cursor]="disabled ? 'default' : 'pointer'"
+    (click)="buttonClicked()"
+    click-on-enter-or-space
+    [hidden]="shouldHideExpandCollapse()"
+    [style.background-color]="highlightColor"
+    (focus)="focusing = true"
+    (focusout)="focusing = false"
+    (mouseover)="hovering = true"
+    (mouseleave)="hovering = false"
+  >
+    <i
+      id="{{ id }}-expandoRowButton"
+      class="ticons expando-row-btn"
+      style="height: 100%"
+      [class.ticons-unfold_less]="isExpanded"
+      [class.ticons-unfold_more]="!isExpanded"
+    >
+    </i>
+  </div>
 </div>

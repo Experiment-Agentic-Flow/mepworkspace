@@ -1,19 +1,16 @@
-import { Component, EventEmitter, Input, Output, ChangeDetectorRef, ElementRef, AfterViewInit } from "@angular/core"
-import { TextInputComponent } from "../textinput/textinput.component";
+import { Component, EventEmitter, Input, Output, ChangeDetectorRef, ElementRef, AfterViewInit } from '@angular/core';
+import { TextInputComponent } from '../textinput/textinput.component';
 import { KeyboardEventKey } from '../common/keyboard';
-import { SpreadsheetClipboard } from "../../spreadsheet-clipboard/spreadsheet-clipboard";
-import { NgClass, NgStyle } from "@angular/common";
-import { FormsModule } from "@angular/forms";
-import { TextInputErrorComponent } from "../textinput/text-input-error/textinput-error.component";
+import { SpreadsheetClipboard } from '../../spreadsheet-clipboard/spreadsheet-clipboard';
+import { NgClass, NgStyle } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { TextInputErrorComponent } from '../textinput/text-input-error/textinput-error.component';
 
 @Component({
-  selector: "plusminus-text-input",
-  templateUrl: "./plus-minus-textinput.component.html",
-  styleUrls: [
-    "./../textinput/textinput.component.css",
-    "./plus-minus-textinput.component.scss"
-  ],
-  imports: [NgClass, FormsModule, NgStyle, TextInputErrorComponent]
+  selector: 'plusminus-text-input',
+  templateUrl: './plus-minus-textinput.component.html',
+  styleUrls: ['./../textinput/textinput.component.css', './plus-minus-textinput.component.scss'],
+  imports: [NgClass, FormsModule, NgStyle, TextInputErrorComponent],
 })
 export class PlusMinusTextInputComponent extends TextInputComponent implements AfterViewInit {
   @Input() unitTextForNumber: string;
@@ -69,18 +66,16 @@ export class PlusMinusTextInputComponent extends TextInputComponent implements A
     } else if (hasMaximum && newValue <= this.incrementalMaxValue) {
       this.textInput.setValueDirect(newValue);
       this.textInput.commitChanges();
-      this.textInput.errorCode = "fieldMustBeNumericGreaterThan";
+      this.textInput.errorCode = 'fieldMustBeNumericGreaterThan';
     }
 
-    if (hasMaximum && newValue > maximumValue ||
-            hasMinimum && newValue < minimumValue) {
-
+    if ((hasMaximum && newValue > maximumValue) || (hasMinimum && newValue < minimumValue)) {
       if (hasMaximum && hasMinimum) {
-        this.textInput.errorCode = "fieldMustBeNumericInRange";
+        this.textInput.errorCode = 'fieldMustBeNumericInRange';
       } else if (hasMinimum) {
-        this.textInput.errorCode = "fieldMustBeNumericGreaterThan";
+        this.textInput.errorCode = 'fieldMustBeNumericGreaterThan';
       } else {
-        this.textInput.errorCode = "fieldMustBeNumericLessThan";
+        this.textInput.errorCode = 'fieldMustBeNumericLessThan';
       }
 
       this.textInput.errorArgs = { minimumValue: minimumValue, maximumValue: maximumValue };
@@ -138,19 +133,19 @@ export class PlusMinusTextInputComponent extends TextInputComponent implements A
   }
 
   onKeyUpPlus(event: KeyboardEvent) {
-    if ((event.key === KeyboardEventKey.Enter) && !this.plusButtonDisabled) {
+    if (event.key === KeyboardEventKey.Enter && !this.plusButtonDisabled) {
       this.onClickPlus(event);
     }
   }
 
   onKeyUpMinus(event: KeyboardEvent) {
-    if ((event.key === KeyboardEventKey.Enter) && !this.minusButtonDisabled) {
+    if (event.key === KeyboardEventKey.Enter && !this.minusButtonDisabled) {
       this.onClickMinus(event);
     }
   }
 
   onButtonKeyPress(event: KeyboardEvent) {
-    if ((event.key === KeyboardEventKey.Enter || event.key === KeyboardEventKey.Space)) {
+    if (event.key === KeyboardEventKey.Enter || event.key === KeyboardEventKey.Space) {
       event.stopPropagation();
       event.preventDefault();
     }
@@ -170,4 +165,3 @@ export class PlusMinusTextInputComponent extends TextInputComponent implements A
     return result;
   }
 }
-

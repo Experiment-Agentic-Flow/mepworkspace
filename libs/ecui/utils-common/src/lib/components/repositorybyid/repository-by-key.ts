@@ -40,7 +40,6 @@ export class RepositoryByKey<T> {
     };
   }
 
-
   private keyValueToKey(keyValue: string): string {
     return 'key_' + keyValue; // this can be anything, really
   }
@@ -78,7 +77,7 @@ export class RepositoryByKey<T> {
     } else {
       if (this._elementsArray) {
         if (this.fieldNameOfKey) {
-          const index = this._elementsArray.findIndex(e => e[this.fieldNameOfKey] == keyValue);
+          const index = this._elementsArray.findIndex((e) => e[this.fieldNameOfKey] == keyValue);
           if (index >= 0) {
             this._elementsArray[index] = element;
           } else {
@@ -135,7 +134,7 @@ export class RepositoryByKey<T> {
             delete this._elementsArray;
             this._elementsArray = undefined;
           } else {
-            const index = this._elementsArray.findIndex(find => find[this.fieldNameOfKey] == keyValue);
+            const index = this._elementsArray.findIndex((find) => find[this.fieldNameOfKey] == keyValue);
             if (index >= 0) {
               this._elementsArray.splice(index, 1);
             }
@@ -216,7 +215,7 @@ export class RepositoryByKey<T> {
 
   public load(elems: T[]) {
     if (Array.isArray(elems)) {
-      elems.forEach(elem => this.add(elem));
+      elems.forEach((elem) => this.add(elem));
     }
   }
 }

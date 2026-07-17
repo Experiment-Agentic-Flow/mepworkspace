@@ -34,13 +34,17 @@ export class MyChangeHelper extends ChangeHelper {
   }
 
   static createStringChange(name: string, display: string, v1: string, v2: string) {
-    return new HistoryFieldChange({
-      fieldName: name,
-      fieldDisplayName: display,
-      dataType: DataType.String,
-      valueToTextMap: [],
-      format: ''
-    }, v1, v2);
+    return new HistoryFieldChange(
+      {
+        fieldName: name,
+        fieldDisplayName: display,
+        dataType: DataType.String,
+        valueToTextMap: [],
+        format: '',
+      },
+      v1,
+      v2
+    );
   }
 }
 
@@ -48,10 +52,15 @@ describe(ChangeHistoryComponent.name, () => {
   let component: ChangeHistoryComponent;
   let fixture: ComponentFixture<ChangeHistoryComponent>;
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
-        ChangeHistoryComponent, ChangeFilterComponent, ChangeHistoryRowComponent, TabsComponent, TabComponent, WaitingTextComponent,
+        ChangeHistoryComponent,
+        ChangeFilterComponent,
+        ChangeHistoryRowComponent,
+        TabsComponent,
+        TabComponent,
+        WaitingTextComponent,
         FormsModule,
         RouterTestingModule,
         TranslocoTestingModule.forRoot({
@@ -59,12 +68,10 @@ describe(ChangeHistoryComponent.name, () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
       ],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 
@@ -77,7 +84,8 @@ describe(ChangeHistoryComponent.name, () => {
   });
 
   describe('component creation', () => {
-    it('should work', () => { // COVERAGE_ONLY
+    it('should work', () => {
+      // COVERAGE_ONLY
       expect(component).toBeTruthy();
 
       const cm = MyChangeHelper.createChangeModel(ChangeType.Add);

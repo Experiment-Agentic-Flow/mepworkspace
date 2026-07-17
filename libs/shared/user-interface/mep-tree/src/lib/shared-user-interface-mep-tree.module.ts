@@ -6,19 +6,8 @@ import { TreeTemplatesComponent } from './components/mep-tree/templates/tree-tem
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 
 @NgModule({
-  imports: [
-    CommonModule,
-    DxTreeViewModule,
-    DxTemplateModule,
-    SharedUserInterfaceMepToolbarModule,
-  ],
-  declarations:[
-    MepTreeComponent,
-    TreeTemplatesComponent
-  ],
-  exports:[
-    MepTreeComponent,
-    TreeTemplatesComponent
-  ]
+  imports: [CommonModule, DxTreeViewModule, DxTemplateModule, SharedUserInterfaceMepToolbarModule],
+  declarations: [MepTreeComponent, TreeTemplatesComponent],
+  exports: [MepTreeComponent, TreeTemplatesComponent],
 })
 export class SharedUserInterfaceMepTreeModule {}

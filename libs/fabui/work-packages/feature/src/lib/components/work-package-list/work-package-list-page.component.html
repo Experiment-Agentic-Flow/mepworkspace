@@ -86,7 +86,9 @@
 >
   <div slot="header">
     <h1 class="modal-title">
-      {{ t('cancelEditDialog.primaryText', { packageId: selectedWorkPackage()?.name ?? selectedWorkPackage()?.id ?? '' }) }}
+      {{
+        t('cancelEditDialog.primaryText', { packageId: selectedWorkPackage()?.name ?? selectedWorkPackage()?.id ?? '' })
+      }}
     </h1>
   </div>
 

@@ -5,18 +5,14 @@ import { FabuiPickListDataAccessModule } from './fabui-picklist-data-access.modu
 import { PickListDataAccessConfig } from './config/picklist.config';
 
 describe('FabuiPickListDataAccessModule', () => {
-	it('should provide config via forRoot', () => {
-		const config = { corsaApiUrl: 'http://api.test' } as PickListDataAccessConfig;
+  it('should provide config via forRoot', () => {
+    const config = { corsaApiUrl: 'http://api.test' } as PickListDataAccessConfig;
 
-		TestBed.configureTestingModule({
-			imports: [
-				StoreModule.forRoot({}, {}),
-				EffectsModule.forRoot([]),
-				FabuiPickListDataAccessModule.forRoot(config),
-			],
-		});
+    TestBed.configureTestingModule({
+      imports: [StoreModule.forRoot({}, {}), EffectsModule.forRoot([]), FabuiPickListDataAccessModule.forRoot(config)],
+    });
 
-		const injected = TestBed.inject(PickListDataAccessConfig);
-		expect(injected.corsaApiUrl).toBe('http://api.test');
-	});
+    const injected = TestBed.inject(PickListDataAccessConfig);
+    expect(injected.corsaApiUrl).toBe('http://api.test');
+  });
 });

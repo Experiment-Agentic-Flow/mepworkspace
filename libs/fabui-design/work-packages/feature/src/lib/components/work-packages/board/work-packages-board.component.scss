@@ -148,7 +148,11 @@
   }
 
   &.unassigned-column {
-    border-color: color-mix(in srgb, var(--modus-wc-color-danger, #da212c) 35%, var(--fab-color-border-default, #e0e1e9));
+    border-color: color-mix(
+      in srgb,
+      var(--modus-wc-color-danger, #da212c) 35%,
+      var(--fab-color-border-default, #e0e1e9)
+    );
 
     .collapsed-strip.empty-collapsed {
       cursor: default;

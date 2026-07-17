@@ -22,7 +22,7 @@ export const formulaServiceStub = <any>{
   },
   delete(id: string) {
     return of(true);
-  }
+  },
 };
 export const formulaRepositoryStub = <any>{
   getFormulas() {
@@ -34,7 +34,7 @@ export const formulaRepositoryStub = <any>{
   delete(id: string) {
     return of(true);
   },
-  reset() {}
+  reset() {},
 };
 
 describe('FormulaRowComponent', () => {
@@ -42,8 +42,7 @@ describe('FormulaRowComponent', () => {
   let fixture: ComponentFixture<FormulaRowComponent>;
   const formulaMetaDataEmpty = new FormulaMetaData();
 
-  beforeEach(async() => {
-
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
         RouterTestingModule,
@@ -55,19 +54,17 @@ describe('FormulaRowComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
-        TranslocoLocaleModule
+        TranslocoLocaleModule,
       ],
-      declarations: [
-        FormulaRowComponent
-      ],
+      declarations: [FormulaRowComponent],
       providers: [
         { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://localhost:49792/formulas' } },
         { provide: FormulaRepository, useFactory: () => formulaRepositoryStub },
         { provide: FormulaService, useFactory: () => formulaServiceStub },
-        provideZoneChangeDetection()
-      ]
+        provideZoneChangeDetection(),
+      ],
     }).compileComponents();
   });
 
@@ -75,43 +72,65 @@ describe('FormulaRowComponent', () => {
     fixture = TestBed.createComponent(FormulaRowComponent);
     component = fixture.componentInstance;
 
-    component.allFormulas = [{ id: '1', name: 'Area', isDeleted: false, formulaMetaData: formulaMetaDataEmpty, formulaDefinition: 'Length * Width', unit: 'sqft', variables: [] },
-      { id: '2', name: 'Volume', isDeleted: false, formulaMetaData: formulaMetaDataEmpty, formulaDefinition: 'Length * Width * Height', unit: 'cuyd', variables: [] }];
+    component.allFormulas = [
+      {
+        id: '1',
+        name: 'Area',
+        isDeleted: false,
+        formulaMetaData: formulaMetaDataEmpty,
+        formulaDefinition: 'Length * Width',
+        unit: 'sqft',
+        variables: [],
+      },
+      {
+        id: '2',
+        name: 'Volume',
+        isDeleted: false,
+        formulaMetaData: formulaMetaDataEmpty,
+        formulaDefinition: 'Length * Width * Height',
+        unit: 'cuyd',
+        variables: [],
+      },
+    ];
     component.formula = component.allFormulas[0];
 
     fixture.detectChanges();
   });
 
   describe('component creation', () => {
-    it('should create', () => { // COVERAGE_ONLY
+    it('should create', () => {
+      // COVERAGE_ONLY
       expect(component).toBeTruthy();
     });
   });
 
   describe('onMoreMenuItem', () => {
-    it('should delete formula from menu item', () => { // COVERAGE_ONLY
+    it('should delete formula from menu item', () => {
+      // COVERAGE_ONLY
       const formula = component.allFormulas[0];
-      component.onMoreMenuItem(MoreKeys.Delete, formula)
+      component.onMoreMenuItem(MoreKeys.Delete, formula);
 
       //TODO: update expect after adding code that actually deletes
 
       expect(component).toBeTruthy();
     });
 
-    it('should edit formula from menu item', () => { // COVERAGE_ONLY
+    it('should edit formula from menu item', () => {
+      // COVERAGE_ONLY
       //delete globalThis.twine;
       const formula = component.allFormulas[0];
-      component.onMoreMenuItem(MoreKeys.Edit, formula)
+      component.onMoreMenuItem(MoreKeys.Edit, formula);
 
       //globalThis.twine = {};
-      component.onMoreMenuItem(MoreKeys.Edit, formula)
+      component.onMoreMenuItem(MoreKeys.Edit, formula);
 
       expect(component).toBeTruthy();
     });
 
-    it('should not handle fake menu item', () => { // COVERAGE_ONLY
+    it('should not handle fake menu item', () => {
+      // COVERAGE_ONLY
       const formula = component.allFormulas[0];
-      component.onMoreMenuItem("fake menu item for code coverage else branch", formula)
+      component.onMoreMenuItem('fake menu item for code coverage else branch', formula);
 
       expect(component).toBeTruthy();
     });

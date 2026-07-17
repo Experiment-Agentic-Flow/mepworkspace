@@ -43,14 +43,16 @@ export class DistributorPricingEffects {
       ofType(DistributorPricingActions.publishDistributors),
       withLatestFrom(this.distributorPriceFacade.pricingRequestId$),
       switchMap(([action, pricingRequestId]) =>
-        this.distributorPricingService.publishDistributors(pricingRequestId, action.distributors, action.includeAlternates).pipe(
-          map(() => {
-            return DistributorPricingActions.publishDistributorsSuccess();
-          }),
-          catchError(() => {
-            return of(DistributorPricingActions.publishDistributorsFailure());
-          })
-        )
+        this.distributorPricingService
+          .publishDistributors(pricingRequestId, action.distributors, action.includeAlternates)
+          .pipe(
+            map(() => {
+              return DistributorPricingActions.publishDistributorsSuccess();
+            }),
+            catchError(() => {
+              return of(DistributorPricingActions.publishDistributorsFailure());
+            })
+          )
       )
     )
   );

@@ -2,10 +2,10 @@
 import { Component, Output, EventEmitter, ViewChild } from '@angular/core';
 import { MEPEstimateDto } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { EstimateValidator } from '../create/estimate-validator';
-import { DropdownItem } from "@hcworkspace/ecui/ui-common";
-import { TextInputLogic } from "@hcworkspace/ecui/ui-common";
-import { FieldUtils } from "@hcworkspace/ecui/utils-common";
-import { TranslocoService } from "@jsverse/transloco";
+import { DropdownItem } from '@hcworkspace/ecui/ui-common';
+import { TextInputLogic } from '@hcworkspace/ecui/ui-common';
+import { FieldUtils } from '@hcworkspace/ecui/utils-common';
+import { TranslocoService } from '@jsverse/transloco';
 import { DuplicateEstimateData } from './duplicate-estimate-data';
 
 @Component({
@@ -13,9 +13,9 @@ import { DuplicateEstimateData } from './duplicate-estimate-data';
   templateUrl: './duplicate-estimate.component.html',
   styleUrls: [
     './duplicate-estimate.component.css',
-    '../../../../../../../ui-common/src/lib/components/modals/bs-modal.css'
+    '../../../../../../../ui-common/src/lib/components/modals/bs-modal.css',
   ],
-  standalone: false
+  standalone: false,
 })
 export class DuplicateEstimateComponent {
   @Output() close = new EventEmitter<boolean>();
@@ -23,16 +23,16 @@ export class DuplicateEstimateComponent {
   data: DuplicateEstimateData = new DuplicateEstimateData();
   estimateItems: DropdownItem[] = [];
 
-  copyOfTemplate: "";
-  copyCountOfTemplate: "";
+  copyOfTemplate: '';
+  copyCountOfTemplate: '';
 
   // All estimates, not just a project's
   private estimates: MEPEstimateDto[];
 
   consts = {
     name: {
-      maxLength: MEPEstimateDto.constraints.name.maxLength
-    }
+      maxLength: MEPEstimateDto.constraints.name.maxLength,
+    },
   };
 
   nameLogic: TextInputLogic = new TextInputLogic();
@@ -42,12 +42,12 @@ export class DuplicateEstimateComponent {
   }
 
   get okDisabled() {
-    return this.nameLogic.hasError || ! this.nameLogic.hasValue;
+    return this.nameLogic.hasError || !this.nameLogic.hasValue;
   }
 
   constructor(private readonly translation: TranslocoService) {
-    this.copyOfTemplate = this.translation.translate("copyOf");
-    this.copyCountOfTemplate = this.translation.translate("copyCountOf");
+    this.copyOfTemplate = this.translation.translate('copyOf');
+    this.copyCountOfTemplate = this.translation.translate('copyCountOf');
 
     this.nameLogic.validatorKey = () => this.validateNameKey();
     this.nameLogic.validatorBlur = () => this.validateNameBlur();
@@ -61,14 +61,20 @@ export class DuplicateEstimateComponent {
     this.data = data;
     this.estimates = estimates;
 
-    const newName = FieldUtils.getCopyOfName(this.data.sourceEstimate.name, this.estimates.map(e => e.name), MEPEstimateDto.constraints.name.maxLength, this.copyOfTemplate, this.copyCountOfTemplate);
+    const newName = FieldUtils.getCopyOfName(
+      this.data.sourceEstimate.name,
+      this.estimates.map((e) => e.name),
+      MEPEstimateDto.constraints.name.maxLength,
+      this.copyOfTemplate,
+      this.copyCountOfTemplate
+    );
 
     this.data.name = this.nameLogic.value = newName;
   }
 
   checkBoxClicked(fieldName: string) {
-    this.data[fieldName] = ! this.data[fieldName];
-    if (fieldName == this.data.includeItemsFieldName && ! this.data.includeItems) {
+    this.data[fieldName] = !this.data[fieldName];
+    if (fieldName == this.data.includeItemsFieldName && !this.data.includeItems) {
       this.data.clearQuantities = false;
     }
   }

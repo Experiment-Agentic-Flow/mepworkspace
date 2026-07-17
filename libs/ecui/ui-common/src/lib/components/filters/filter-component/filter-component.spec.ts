@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
-import { RouterTestingModule } from "@angular/router/testing";
+import { RouterTestingModule } from '@angular/router/testing';
 import { TestHelper } from '../../../test-helper';
 
 import { SimpleChange, provideZoneChangeDetection } from '@angular/core';
@@ -14,32 +14,36 @@ import { FilterComboBoxComponent } from '../filter-combobox-component/filter-com
 import { FilterConditionComponent } from '../filter-conditions/filter-condition-component';
 import { FilterSource } from '../filter-conditions/filter-source';
 import { InnerFilterComponent } from '../inner-filter.component/inner-filter.component';
-import { FilterComponent } from "./filter-component";
+import { FilterComponent } from './filter-component';
 
 describe(FilterComponent.name, () => {
   let component: FilterComponent;
   let fixture: ComponentFixture<FilterComponent>;
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
-        CustomCheckBoxComponent, PrimaryButtonComponent, SecondaryButtonComponent, ComboBoxComponent,
-        FilterComboBoxComponent, FilterComponent, FilterConditionComponent, InnerFilterComponent,
-        RouterTestingModule, FormsModule,
+        CustomCheckBoxComponent,
+        PrimaryButtonComponent,
+        SecondaryButtonComponent,
+        ComboBoxComponent,
+        FilterComboBoxComponent,
+        FilterComponent,
+        FilterConditionComponent,
+        InnerFilterComponent,
+        RouterTestingModule,
+        FormsModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
-        TranslocoLocaleModule
+        TranslocoLocaleModule,
       ],
-      providers: [
-        provideZoneChangeDetection()
-      ]
-    })
-      .compileComponents();
+      providers: [provideZoneChangeDetection()],
+    }).compileComponents();
   });
 
   beforeEach(() => {
@@ -50,40 +54,43 @@ describe(FilterComponent.name, () => {
   });
 
   describe('component creation', () => {
-    it("should create", ()=>{ // COVERAGE_ONLY
+    it('should create', () => {
+      // COVERAGE_ONLY
       fixture.detectChanges();
       expect(component).toBeDefined();
     });
 
-    it("should render filter combobox with display name when source is provided", ()=>{
+    it('should render filter combobox with display name when source is provided', () => {
       fixture.detectChanges();
 
-      const data1 = new FilterSource("role", "Role");
+      const data1 = new FilterSource('role', 'Role');
       data1.source = [];
 
       component.source = [data1];
       fixture.detectChanges();
 
       const helper = new TestHelper(fixture.debugElement);
-      expect(helper.mustHaveIds(["fcb0"])).toEqual([]);
+      expect(helper.mustHaveIds(['fcb0'])).toEqual([]);
 
-      const elem = helper.getById("fcb0-text");
+      const elem = helper.getById('fcb0-text');
       expect(elem).toBeDefined();
       expect(elem.innerHTML).toBe(data1.displayName);
     });
   });
 
   describe('ngOnChanges', () => {
-    it("should execute when source changes are provided", ()=>{ // COVERAGE_ONLY
-      component.ngOnChanges({ source: new SimpleChange(undefined, ['4']['5'], true) })
+    it('should execute when source changes are provided', () => {
+      // COVERAGE_ONLY
+      component.ngOnChanges({ source: new SimpleChange(undefined, ['4']['5'], true) });
       //component.ngOnChanges({ source: new SimpleChange(undefined, undefined, true) })
     });
 
-    it('should handle source changes when data is provided', () => { // COVERAGE_ONLY
+    it('should handle source changes when data is provided', () => {
+      // COVERAGE_ONLY
       const source = new FilterSource('code', 'code');
       const data = [source];
       component.ngOnChanges({
-        source: new SimpleChange(null, data, null)
+        source: new SimpleChange(null, data, null),
       });
       fixture.detectChanges();
       expect(data.length).toBe(1);
@@ -91,22 +98,22 @@ describe(FilterComponent.name, () => {
   });
 
   describe('search', () => {
-    it("should search matching records when filters are selected", () => {
+    it('should search matching records when filters are selected', () => {
       // Further setup
       const entities: TestEntity[] = [
-        {id: "1", firstname: "Daniel", lastname: "Weng"},
-        {id: "2", firstname: "Ed", lastname: "Downs"},
-        {id: "3", firstname: "Daniel", lastname: "Roberts"},
+        { id: '1', firstname: 'Daniel', lastname: 'Weng' },
+        { id: '2', firstname: 'Ed', lastname: 'Downs' },
+        { id: '3', firstname: 'Daniel', lastname: 'Roberts' },
       ];
 
       component.recordSrc = entities;
 
       // Can search by first name
-      const data1 = new FilterSource("firstname", "First Name");
+      const data1 = new FilterSource('firstname', 'First Name');
       data1.filterFunc = filterUsingInclude;
       // valueName must be firstname
       data1.valueName = data1.textName = data1.columnName;
-      data1.displayName = "First Name";
+      data1.displayName = 'First Name';
       // Can use first names instead
       data1.source = entities;
 
@@ -118,7 +125,7 @@ describe(FilterComponent.name, () => {
       expect(component.selectedOptionsToFilter.length).toBe(entities.length);
 
       const helper = new TestHelper(fixture.debugElement);
-      const elem = helper.getByClassName("userCountNumber");
+      const elem = helper.getByClassName('userCountNumber');
       expect(elem).toBeDefined();
 
       const emitSpy = jest.spyOn(component.filterResult, 'emit');
@@ -128,24 +135,25 @@ describe(FilterComponent.name, () => {
 
       expect(emitSpy).toHaveBeenCalledWith(expect.arrayContaining(entities));
 
-      component.clearFilters("firstname");
+      component.clearFilters('firstname');
       fixture.detectChanges();
       expect(component.selectedOptionsToFilter.length).toBe(entities.length);
     });
 
-    it('should execute the no-filter branch when no options are selected', () =>{ // COVERAGE_ONLY
+    it('should execute the no-filter branch when no options are selected', () => {
+      // COVERAGE_ONLY
       const entities: TestEntity[] = [
-        {id: "1", firstname: "Daniel", lastname: "Weng"},
-        {id: "2", firstname: "Ed", lastname: "Downs"},
-        {id: "3", firstname: "Daniel", lastname: "Roberts"},
+        { id: '1', firstname: 'Daniel', lastname: 'Weng' },
+        { id: '2', firstname: 'Ed', lastname: 'Downs' },
+        { id: '3', firstname: 'Daniel', lastname: 'Roberts' },
       ];
 
       component.recordSrc = entities;
 
-      const data = new FilterSource("firstname", "First Name");
+      const data = new FilterSource('firstname', 'First Name');
       data.filterFunc = filterUsingInclude;
       data.valueName = data.textName = data.columnName;
-      data.displayName = "First Name";
+      data.displayName = 'First Name';
       data.source = entities;
 
       component.source = [data];
@@ -158,27 +166,27 @@ describe(FilterComponent.name, () => {
 
   describe('clearFilters', () => {
     it('should remove all matching options and emit original records when column name matches', () => {
-      const originalRecords = [{id: '1'}, {id: '2'}];
+      const originalRecords = [{ id: '1' }, { id: '2' }];
       component.originalRecordSrc = originalRecords;
       const emitSpy = jest.spyOn(component.filterResult, 'emit');
       component.selectedOptionsToFilter = [
-        {columnName: 'firstname', filterItem: {checked: true, value: 'Daniel'}},
-        {columnName: 'firstname', filterItem: {checked: true, value: 'Ed'}}
+        { columnName: 'firstname', filterItem: { checked: true, value: 'Daniel' } },
+        { columnName: 'firstname', filterItem: { checked: true, value: 'Ed' } },
       ];
-      component.clearFilters("firstname");
+      component.clearFilters('firstname');
       expect(component.selectedOptionsToFilter.length).toBe(0);
       expect(emitSpy).toHaveBeenCalledWith(originalRecords);
     });
 
     it('should remove all options when all items have matching column name regardless of initial checked state', () => {
-      const originalRecords = [{id: '1'}];
+      const originalRecords = [{ id: '1' }];
       component.originalRecordSrc = originalRecords;
       const emitSpy = jest.spyOn(component.filterResult, 'emit');
       component.selectedOptionsToFilter = [
-        {columnName: 'firstname', filterItem: {checked: true, value: 'Daniel'}},
-        {columnName: 'firstname', filterItem: {checked: false, value: 'Ed'}}
+        { columnName: 'firstname', filterItem: { checked: true, value: 'Daniel' } },
+        { columnName: 'firstname', filterItem: { checked: false, value: 'Ed' } },
       ];
-      component.clearFilters("firstname");
+      component.clearFilters('firstname');
       expect(component.selectedOptionsToFilter.length).toBe(0);
       expect(emitSpy).toHaveBeenCalledWith(originalRecords);
     });

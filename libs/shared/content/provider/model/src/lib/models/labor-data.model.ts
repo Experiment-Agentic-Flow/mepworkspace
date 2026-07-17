@@ -1,4 +1,4 @@
-import { LaborValues } from "./labor-values.model";
+import { LaborValues } from './labor-values.model';
 
 export interface LaborData {
   value?: number;

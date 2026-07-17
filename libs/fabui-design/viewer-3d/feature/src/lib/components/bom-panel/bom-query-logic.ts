@@ -5,13 +5,7 @@
 import type { SortDescriptor } from 'devextreme/data';
 import { DISCIPLINE_CATEGORIES } from '../model-panel/filters-tab/filter.models';
 import type { ModelFilterState } from '../model-panel/filters-tab/filter.models';
-import type {
-  BOMCategory,
-  BOMItem,
-  BOMItemStatus,
-  BOMSummary,
-  MaterialTotalBySize,
-} from './bom.models';
+import type { BOMCategory, BOMItem, BOMItemStatus, BOMSummary, MaterialTotalBySize } from './bom.models';
 import type { BomQueryFilterPack } from './bom-query-filter-pack';
 
 const EMPTY_CATEGORY = {} as Record<BOMCategory, number>;
@@ -42,12 +36,9 @@ export function filterBomItemsForPack(source: BOMItem[], pack: BomQueryFilterPac
     externalFilter && externalFilter.categories.length > 0 ? new Set(externalFilter.categories) : undefined;
   const extStatusSet =
     externalFilter && externalFilter.statuses.length > 0 ? new Set(externalFilter.statuses) : undefined;
-  const extFloorSet =
-    externalFilter && externalFilter.floors.length > 0 ? new Set(externalFilter.floors) : undefined;
-  const extAreaSet =
-    externalFilter && externalFilter.areas.length > 0 ? new Set(externalFilter.areas) : undefined;
-  const extZoneSet =
-    externalFilter && externalFilter.zones.length > 0 ? new Set(externalFilter.zones) : undefined;
+  const extFloorSet = externalFilter && externalFilter.floors.length > 0 ? new Set(externalFilter.floors) : undefined;
+  const extAreaSet = externalFilter && externalFilter.areas.length > 0 ? new Set(externalFilter.areas) : undefined;
+  const extZoneSet = externalFilter && externalFilter.zones.length > 0 ? new Set(externalFilter.zones) : undefined;
 
   const out: BOMItem[] = [];
   for (const item of source) {
@@ -61,10 +52,7 @@ export function filterBomItemsForPack(source: BOMItem[], pack: BomQueryFilterPac
       continue;
     }
 
-    if (
-      externalFilter &&
-      (externalFilter.workPackages.length > 0 || externalFilter.includeUnassignedWorkPackage)
-    ) {
+    if (externalFilter && (externalFilter.workPackages.length > 0 || externalFilter.includeUnassignedWorkPackage)) {
       const isUnassigned = !item.workPackageId;
       if (isUnassigned) {
         if (!externalFilter.includeUnassignedWorkPackage) {
@@ -177,7 +165,7 @@ function compareBomSortValues(a: unknown, b: unknown): number {
 
 export function sortBomItemsForGrid(
   items: BOMItem[],
-  sort: SortDescriptor<BOMItem> | Array<SortDescriptor<BOMItem>> | undefined,
+  sort: SortDescriptor<BOMItem> | Array<SortDescriptor<BOMItem>> | undefined
 ): BOMItem[] {
   if (!sort) {
     return items;

@@ -7,9 +7,9 @@ describe('DistributorAddressCellTemplateComponent', () => {
   let fixture: ComponentFixture<DistributorAddressCellTemplateComponent>;
 
   @Directive({
-  selector: '[dxTemplate]',
-  standalone: false
-})
+    selector: '[dxTemplate]',
+    standalone: false,
+  })
   class DxTemplateStubDirective {
     @Input() dxTemplateOf: any;
   }
@@ -17,9 +17,7 @@ describe('DistributorAddressCellTemplateComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [DistributorAddressCellTemplateComponent, DxTemplateStubDirective],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 

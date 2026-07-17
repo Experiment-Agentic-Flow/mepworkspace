@@ -12,11 +12,11 @@ import { ShowHidePreviousVersionsCellTemplateComponent } from '../template/show-
 @Injectable({
   providedIn: 'root',
 })
-export class ModelGridColumnDefinition  {
+export class ModelGridColumnDefinition {
   statusItems = [
-    { id: "0", value: this.translocoService.translate('modelsFeature.newModelList.modelStatus.none') },
-    { id: "1", value: this.translocoService.translate('modelsFeature.newModelList.modelStatus.inProgress') },
-    { id: "2", value: this.translocoService.translate('modelsFeature.newModelList.modelStatus.complete') },
+    { id: '0', value: this.translocoService.translate('modelsFeature.newModelList.modelStatus.none') },
+    { id: '1', value: this.translocoService.translate('modelsFeature.newModelList.modelStatus.inProgress') },
+    { id: '2', value: this.translocoService.translate('modelsFeature.newModelList.modelStatus.complete') },
   ];
 
   constructor(private translocoService: TranslocoService) {}
@@ -52,7 +52,7 @@ export class ModelGridColumnDefinition  {
       allowSorting: true,
       allowEditing: true,
       allowSearch: true,
-      width: '25%', 
+      width: '25%',
       validationRules: [
         createRequiredRule({
           type: 'required',
@@ -112,7 +112,7 @@ export class ModelGridColumnDefinition  {
     return createColumnOptions({
       dataField: 'activeVersion.uploadedAt',
       dataType: 'date',
-      width: 'calc(44% - 370px)', // 44% is the combined width of the other percentage-based columns; 370px is the combined width of the fixed-width columns  
+      width: 'calc(44% - 370px)', // 44% is the combined width of the other percentage-based columns; 370px is the combined width of the fixed-width columns
       format: getDateFormatter(false, this.translocoService.getActiveLang()),
       caption: this.translocoService.translate('modelsFeature.newModelList.uploaded'),
       cssClass: 'read-only-cell',
@@ -136,7 +136,7 @@ export class ModelGridColumnDefinition  {
   }
 
   sortingMethod(value1, value2) {
-    if (!value1 && value2) return -1;                          
+    if (!value1 && value2) return -1;
     if (!value1 && !value2) return 0;
     if (value1 && !value2) return 1;
     // Determines whether two strings are equivalent in the current locale

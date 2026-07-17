@@ -5,7 +5,7 @@ import { BaseCellTemplateComponent } from './base-cell-template.component';
 
 @Component({
   selector: 'mock-cell-template',
-  standalone: false
+  standalone: false,
 })
 class MockCellTemplate extends BaseCellTemplateComponent {
   extensionMethods: MEPExtensionMethods;
@@ -16,9 +16,7 @@ describe('MEPGridComponent', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [MockCellTemplate],
-      providers: [
-        provideZoneChangeDetection()
-      ],
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   }));
 
@@ -68,7 +66,7 @@ describe('MEPGridComponent', () => {
     });
 
     it('should call loadCellLookupData when extension method exists', () => {
-      const expectedLookupResult = { id: 1 } as any
+      const expectedLookupResult = { id: 1 } as any;
 
       const fixture = TestBed.createComponent(MockCellTemplate);
       const component = fixture.componentInstance;

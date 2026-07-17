@@ -6,7 +6,7 @@ import { filter, switchMap, take } from 'rxjs/operators';
 @Injectable({
   providedIn: 'root',
 })
-export class CustomerResolverService  {
+export class CustomerResolverService {
   constructor(private customerFacade: CustomerFacade) {}
 
   //resolver used to load customer list on route navigation

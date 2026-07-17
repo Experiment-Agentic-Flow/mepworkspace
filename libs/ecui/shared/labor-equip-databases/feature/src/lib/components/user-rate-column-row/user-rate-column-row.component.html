@@ -3,20 +3,32 @@
 @if (userRateColumnRow) {
   <div class="row align-items-center user-rate-column-row">
     <div class="col mt-2 mb-2" *transloco="let tl">
-      <div class="row justify-content-between align-items-center mb-1" id="{{'label-' + userRateColumnRow.id}}">
+      <div class="row justify-content-between align-items-center mb-1" id="{{ 'label-' + userRateColumnRow.id }}">
         <div class="col-auto mr-2 text-truncate">
-          <span class="text-truncate column-name"> {{userRateColumnRow.name}} </span>
+          <span class="text-truncate column-name"> {{ userRateColumnRow.name }} </span>
         </div>
         <div class="col-auto">
-          <i [id]="'trash-' + userRateColumnRow.id" class="cursor-pointer ticons ticons-solid_trash mr-4" tabindex="0"
-            style="font-size: 16px; color: #7b7a86" click-on-enter-or-space (click)="trashClicked()"
-            (keypress)="onExpandOrCollapseRowKeypress($event)"></i>
+          <i
+            [id]="'trash-' + userRateColumnRow.id"
+            class="cursor-pointer ticons ticons-solid_trash mr-4"
+            tabindex="0"
+            style="font-size: 16px; color: #7b7a86"
+            click-on-enter-or-space
+            (click)="trashClicked()"
+            (keypress)="onExpandOrCollapseRowKeypress($event)"
+          ></i>
         </div>
         <div class="col-auto" id="expandCollapseIcon">
-          <i id="expandCollapseIcon-{{userRateColumnRow.name}}" class="cursor-pointer" style="font-size: 24px;"
+          <i
+            id="expandCollapseIcon-{{ userRateColumnRow.name }}"
+            class="cursor-pointer"
+            style="font-size: 24px"
             [ngClass]="userRateColumnRow?.isExpanded ? 'ticons ticons-chevron_down' : 'ticons ticons-chevron_right'"
-            click-on-enter-or-space (click)="expandOrCollapseRow()" (keypress)="onExpandOrCollapseRowKeypress($event)"
-            tabindex="0">
+            click-on-enter-or-space
+            (click)="expandOrCollapseRow()"
+            (keypress)="onExpandOrCollapseRowKeypress($event)"
+            tabindex="0"
+          >
           </i>
         </div>
       </div>
@@ -25,32 +37,57 @@
           <!-- Name -->
           <div class="row justify-content-between align-items-center restrict-cost-types mb-3">
             <div class="col">
-              <input-label [label]="tl('labEqRateTable.customRateSidePanelLabels.name')" inputId="name-label"
-                [hasValue]="true">
+              <input-label
+                [label]="tl('labEqRateTable.customRateSidePanelLabels.name')"
+                inputId="name-label"
+                [hasValue]="true"
+              >
               </input-label>
             </div>
             <div class="col-10">
-              <text-input [id]="nameInputIdPrefix + userRateColumnRow.id"
+              <text-input
+                [id]="nameInputIdPrefix + userRateColumnRow.id"
                 label="{{ tl('labEqRateTable.customRateSidePanelLabels.name') }}"
-                [textInput]="userRateColumnRow.nameLogic" [isCssMedium]="true" [isBubbleErrorToolTip]="true"
-                placeHolder="" [maxLength]="userRateColumnRow.maxLengthName + 1" [escapeKeyReverts]="true"
-                [restoreFocusOnError]="false" [simulateNextInputControlOnEnter]="false" [isEditingComplete]="true" (editingComplete)="changedName()">
+                [textInput]="userRateColumnRow.nameLogic"
+                [isCssMedium]="true"
+                [isBubbleErrorToolTip]="true"
+                placeHolder=""
+                [maxLength]="userRateColumnRow.maxLengthName + 1"
+                [escapeKeyReverts]="true"
+                [restoreFocusOnError]="false"
+                [simulateNextInputControlOnEnter]="false"
+                [isEditingComplete]="true"
+                (editingComplete)="changedName()"
+              >
               </text-input>
             </div>
           </div>
           <!-- SumTo -->
           <div class="row justify-content-between align-items-center restrict-cost-types mb-3">
             <div class="col">
-              <input-label [label]="tl('labEqRateTable.customRateSidePanelLabels.sumTo')" inputId="sumto-label"
-                [hasValue]="true">
+              <input-label
+                [label]="tl('labEqRateTable.customRateSidePanelLabels.sumTo')"
+                inputId="sumto-label"
+                [hasValue]="true"
+              >
               </input-label>
             </div>
             <div class="col-10">
-              <bs-check-box-combo-box id="sumto-baseRateList-{{userRateColumnRow.id}}" icon="arrow_drop_down" iconSize="24px" fontSize="14px"
-                height="37px" width="100%" menuWidth="100%"
+              <bs-check-box-combo-box
+                id="sumto-baseRateList-{{ userRateColumnRow.id }}"
+                icon="arrow_drop_down"
+                iconSize="24px"
+                fontSize="14px"
+                height="37px"
+                width="100%"
+                menuWidth="100%"
                 [placeholder]="tl('labEqRateTable.customRateSidePanelLabels.allBaseRateColumns')"
-                [cssBorderBottom]="'#EAEAEF'" [itemsSource]="sumToItemsSource" [includeSelectAllOption]="includeSelectAllOption"
-                [checkedItemIds]="checkedBaseRateColumnIds" (allOptionCheckBoxChanged)="allBaseRateColumnChanged($event)">
+                [cssBorderBottom]="'#EAEAEF'"
+                [itemsSource]="sumToItemsSource"
+                [includeSelectAllOption]="includeSelectAllOption"
+                [checkedItemIds]="checkedBaseRateColumnIds"
+                (allOptionCheckBoxChanged)="allBaseRateColumnChanged($event)"
+              >
               </bs-check-box-combo-box>
             </div>
           </div>
@@ -58,15 +95,30 @@
           <!-- Type -->
           <div class="row justify-content-between align-items-center restrict-cost-types mb-3">
             <div class="col">
-              <input-label [label]="tl('labEqRateTable.customRateSidePanelLabels.type')" inputId="type-label"
-                [hasValue]="true">
+              <input-label
+                [label]="tl('labEqRateTable.customRateSidePanelLabels.type')"
+                inputId="type-label"
+                [hasValue]="true"
+              >
               </input-label>
             </div>
             <div class="col-10">
-              <bs-combo-box #bsComboBoxValueType id="valueType-{{userRateColumnRow.id}}" [itemsSource]="customRateColumnValueType"
-                [selectedValue]="selectedType ? selectedType.id : undefined" (onItem)="typeChanged($event)" height="37px"
-                width="100%" menuWidth="100%" placeholder="{{ tl('labEqRateTable.customRateSidePanelLabels.type') }}"
-                icon="arrow_drop_down" iconColor="#363545" iconSize="24px" fontSize="14px" [cssBorderBottom]="'#EAEAEF'">
+              <bs-combo-box
+                #bsComboBoxValueType
+                id="valueType-{{ userRateColumnRow.id }}"
+                [itemsSource]="customRateColumnValueType"
+                [selectedValue]="selectedType ? selectedType.id : undefined"
+                (onItem)="typeChanged($event)"
+                height="37px"
+                width="100%"
+                menuWidth="100%"
+                placeholder="{{ tl('labEqRateTable.customRateSidePanelLabels.type') }}"
+                icon="arrow_drop_down"
+                iconColor="#363545"
+                iconSize="24px"
+                fontSize="14px"
+                [cssBorderBottom]="'#EAEAEF'"
+              >
               </bs-combo-box>
             </div>
           </div>
@@ -74,8 +126,11 @@
           @if (selectedType?.id == valueTypeIsPercent) {
             <div class="row justify-content-between align-items-center restrict-cost-types mb-3">
               <div class="col">
-                <input-label [label]="tl('labEqRateTable.customRateSidePanelLabels.percentRate')" inputId="percent-rate-label"
-                  [hasValue]="true">
+                <input-label
+                  [label]="tl('labEqRateTable.customRateSidePanelLabels.percentRate')"
+                  inputId="percent-rate-label"
+                  [hasValue]="true"
+                >
                 </input-label>
               </div>
               <div class="col-10">
@@ -91,22 +146,37 @@
                   [restoreFocusOnError]="false"
                   [simulateNextInputControlOnEnter]="false"
                   [isEditingComplete]="true"
-                  (editingComplete)="columnPercentChanged()">
+                  (editingComplete)="columnPercentChanged()"
+                >
                 </text-input>
               </div>
             </div>
             <div class="row justify-content-between align-items-center restrict-cost-types mb-3">
               <div class="col">
-                <input-label [label]="tl('labEqRateTable.customRateSidePanelLabels.applyTo')" inputId="type-label"
-                  [hasValue]="true">
+                <input-label
+                  [label]="tl('labEqRateTable.customRateSidePanelLabels.applyTo')"
+                  inputId="type-label"
+                  [hasValue]="true"
+                >
                 </input-label>
               </div>
               <div class="col-10">
-                <bs-combo-box #bsComboBoxRateColumns id="rateColumns-{{userRateColumnRow.id}}" [itemsSource]="allBaseRateAndCustomRateColumns"
-                  [selectedValue]="selectedRateColumn? selectedRateColumn.id : undefined"
-                  (onItem)="applyToRateColumnChanged($event)" height="37px" width="100%" menuWidth="100%"
+                <bs-combo-box
+                  #bsComboBoxRateColumns
+                  id="rateColumns-{{ userRateColumnRow.id }}"
+                  [itemsSource]="allBaseRateAndCustomRateColumns"
+                  [selectedValue]="selectedRateColumn ? selectedRateColumn.id : undefined"
+                  (onItem)="applyToRateColumnChanged($event)"
+                  height="37px"
+                  width="100%"
+                  menuWidth="100%"
                   placeholder="{{ tl('labEqRateTable.customRateSidePanelLabels.chooseRateColumns') }}"
-                  icon="arrow_drop_down" iconColor="#363545" iconSize="24px" fontSize="14px" [cssBorderBottom]="'#EAEAEF'">
+                  icon="arrow_drop_down"
+                  iconColor="#363545"
+                  iconSize="24px"
+                  fontSize="14px"
+                  [cssBorderBottom]="'#EAEAEF'"
+                >
                 </bs-combo-box>
               </div>
             </div>

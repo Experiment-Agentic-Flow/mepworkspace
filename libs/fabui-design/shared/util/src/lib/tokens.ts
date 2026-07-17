@@ -8,13 +8,3 @@ export const FABUI_DESIGN_CORSA_API_URI = new InjectionToken<string>('FABUI_DESI
   providedIn: 'root',
   factory: () => 'https://dev-corsaapi.mepdevelopment.net/corsaservice',
 });
-
-/**
- * URL for the remote fab-viewer-host iframe application.
- * App-level providers should override this token when a remote host is available.
- */
-export const FABUI_DESIGN_3D_VIEWER_REMOTE_URL = new InjectionToken<string>('FABUI_DESIGN_3D_VIEWER_REMOTE_URL', {
-  providedIn: 'root',
-  factory: () => 'http://localhost:4202',
-});
-

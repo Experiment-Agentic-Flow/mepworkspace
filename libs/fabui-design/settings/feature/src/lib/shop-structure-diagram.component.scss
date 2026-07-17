@@ -285,7 +285,10 @@
   border-radius: 8px;
   background: var(--fab-color-surface-primary, #fff);
   cursor: pointer;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    background-color 0.15s ease;
 
   &:hover {
     border-color: var(--modus-wc-color-primary, #0063a3);

@@ -1,13 +1,11 @@
-import { Component, Input } from "@angular/core"
-import { NgClass } from "@angular/common";
+import { Component, Input } from '@angular/core';
+import { NgClass } from '@angular/common';
 
 @Component({
-  selector: "input-label",
-  templateUrl: "./input-label.component.html",
-  styleUrls: [
-    "./input-label.component.css"
-  ],
-  imports: [NgClass]
+  selector: 'input-label',
+  templateUrl: './input-label.component.html',
+  styleUrls: ['./input-label.component.css'],
+  imports: [NgClass],
 })
 export class InputLabelComponent {
   @Input() inputId: string;

@@ -7,11 +7,7 @@ import {
   ModusWcSwitchComponent,
   ModusWcTextInputComponent,
 } from '@hcworkspace/fabui-design/ui-components';
-import {
-  CheckpointPoolService,
-  DEPARTMENT_LABELS,
-  Department,
-} from '@hcworkspace/fabui-design/shop-floor/data-access';
+import { CheckpointPoolService, DEPARTMENT_LABELS, Department } from '@hcworkspace/fabui-design/shop-floor/data-access';
 import { extractModusValue } from '@hcworkspace/fabui-design/shared/util';
 
 @Component({
