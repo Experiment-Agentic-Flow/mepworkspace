@@ -12,7 +12,7 @@
         [color]="'tertiary'"
         (buttonClick)="navigateBack()"
       >
-          <modus-wc-icon name="arrow_back" size="md"></modus-wc-icon>
+        <modus-wc-icon name="arrow_back" size="md"></modus-wc-icon>
       </modus-wc-button>
     </div>
     <div fabuiContent class="project-editor__header--content">
@@ -28,7 +28,13 @@
     <div fabuiRight class="project-editor__header--right"></div>
   </fabui-layout>
 
-  <fabui-layout fabuiContent [direction]="'row'" [fill]="'content'" [responsive]="{sm: { direction: 'column', layout: 'header-content-footer' }}" class="project-editor__body">
+  <fabui-layout
+    fabuiContent
+    [direction]="'row'"
+    [fill]="'content'"
+    [responsive]="{ sm: { direction: 'column', layout: 'header-content-footer' } }"
+    class="project-editor__body"
+  >
     <fabui-layout fabuiLeft [direction]="'column'" [fill]="'content'">
       <div fabuiHeader></div>
       <div fabuiContent class="project-editor__body--menu">

@@ -17,10 +17,7 @@
     "lint": {
       "executor": "@nx/eslint:lint",
       "options": {
-        "lintFilePatterns": [
-          "libs/fabui/assemblies/data-access/**/*.ts",
-          "libs/fabui/assemblies/data-access/**/*.html"
-        ]
+        "lintFilePatterns": ["libs/fabui/assemblies/data-access/**/*.ts", "libs/fabui/assemblies/data-access/**/*.html"]
       }
     }
   }

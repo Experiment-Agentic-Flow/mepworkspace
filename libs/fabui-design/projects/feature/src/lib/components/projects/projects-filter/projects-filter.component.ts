@@ -9,7 +9,11 @@ import {
   ModusWcIconComponent,
   ModusWcTooltipComponent,
 } from '@hcworkspace/fabui-design/ui-components';
-import { extractModusValue, formatFilterCountAriaLabel, formatFilterCountDisplay } from '@hcworkspace/fabui-design/shared/util';
+import {
+  extractModusValue,
+  formatFilterCountAriaLabel,
+  formatFilterCountDisplay,
+} from '@hcworkspace/fabui-design/shared/util';
 
 // Select options interface
 interface SelectOption {

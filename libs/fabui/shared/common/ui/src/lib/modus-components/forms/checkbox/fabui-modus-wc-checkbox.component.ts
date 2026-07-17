@@ -53,12 +53,7 @@ import { FabuiModusWcFeedback } from '../feedback/fabui-modus-wc-feedback.compon
         (inputBlur)="onInputBlur()"
       ></modus-wc-checkbox>
       @if (customLabel()) {
-        <fabui-modus-wc-label
-          [labelText]="customLabel()"
-          [forId]="inputId()"
-          [required]="required()"
-          [size]="size()"
-        />
+        <fabui-modus-wc-label [labelText]="customLabel()" [forId]="inputId()" [required]="required()" [size]="size()" />
       }
     </div>
     @if (customFeedback()) {
