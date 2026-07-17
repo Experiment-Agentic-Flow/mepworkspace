@@ -4,15 +4,22 @@ import { HvacStandardsPartialState } from './hvac-standards.reducer';
 import * as hvacStandardsActions from './hvac-standards.actions';
 import { hvacStandardsQuery } from './hvac-standards.selectors';
 import {
-  CreateDimensionRequest, CreatePressureClassRequest, CreateShopRequest,
-  CreateStandardRequest, Gauge, UiStandard, UpdateDimensionRequest,
-  ReplaceMaterialRequest, ReplacePressureClassRequest, UpdateStandard, UpdateGaugeRequest
-}
-  from '@hcworkspace/shared/hvac/standards/model';
+  CreateDimensionRequest,
+  CreatePressureClassRequest,
+  CreateShopRequest,
+  CreateStandardRequest,
+  Gauge,
+  UiStandard,
+  UpdateDimensionRequest,
+  ReplaceMaterialRequest,
+  ReplacePressureClassRequest,
+  UpdateStandard,
+  UpdateGaugeRequest,
+} from '@hcworkspace/shared/hvac/standards/model';
 
 @Injectable({ providedIn: 'root' })
 export class HvacStandardsFacade {
-  constructor(private store: Store<HvacStandardsPartialState>) { }
+  constructor(private store: Store<HvacStandardsPartialState>) {}
 
   materials$ = this.store.select(hvacStandardsQuery.getMaterials);
   gauges$ = this.store.select(hvacStandardsQuery.getGauges);
@@ -112,5 +119,4 @@ export class HvacStandardsFacade {
   editGauge(gaugeId: string, request: UpdateGaugeRequest) {
     this.store.dispatch(hvacStandardsActions.editGauge({ payload: { gaugeId, request } }));
   }
-
 }

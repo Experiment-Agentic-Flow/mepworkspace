@@ -18,7 +18,7 @@ describe('Search Provider Reducer', () => {
         searchProviders: [{ id: '1', name: 'provider 1', key: 'provider-1-key' }],
       };
       const payload = { id: '2', name: 'provider 2', key: 'provider-2-key' };
-      const action = SearchProviderActions.addSearchProvider({ provider: payload});
+      const action = SearchProviderActions.addSearchProvider({ provider: payload });
       const newState: SearchProviderState = searchProviderReducer(initialState, action);
 
       expect(newState.searchProviders).not.toBe(initialState.searchProviders);

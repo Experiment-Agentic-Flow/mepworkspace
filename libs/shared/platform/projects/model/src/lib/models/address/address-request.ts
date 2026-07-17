@@ -4,5 +4,5 @@ export class AddressRequest {
   country: string;
   postalCode: string;
   address1?: string;
-  address2? : string;
+  address2?: string;
 }

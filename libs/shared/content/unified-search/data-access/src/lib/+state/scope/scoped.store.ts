@@ -13,7 +13,10 @@ import { getFeatureState } from '../content-search.reducer';
 export class ScopedStore {
   private readonly unsubscribe = new Subject<void>();
 
-  constructor(private store: Store<any>, private scopeService: ScopeService) {}
+  constructor(
+    private store: Store<any>,
+    private scopeService: ScopeService
+  ) {}
 
   select<U>(selector: MemoizedSelector<object, U, DefaultProjectorFn<U>>): Observable<U> {
     return this.scopeService.registeredScope$.pipe(

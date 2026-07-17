@@ -4,7 +4,7 @@
       [filesOrFolders]="filesOrFolders$ | async"
       [selectedFileIds]="selectedFileIds$ | async"
       [rootFolderId]="rootFolderId"
-      [showCheckboxes] = "multiSelectionEnabled"
+      [showCheckboxes]="multiSelectionEnabled"
       (onFolderIdActivated)="activateFolder($event)"
       (onFolderSelected)="onFolderSelectionChanged($event)"
     ></mep-tree-view-folders>

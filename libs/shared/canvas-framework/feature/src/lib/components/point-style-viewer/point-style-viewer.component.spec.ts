@@ -31,7 +31,7 @@ describe('PointStyleViewerComponent', () => {
       providers: [
         { provide: PointStyleRenderer, useValue: pointStyleRenderer },
         { provide: SvgRenderer, useValue: svgRenderer },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
