@@ -75,12 +75,12 @@ export class AutoCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
     this.utilities.setObjectSpecialStyle(point);
     this.canvas.add(point);
 
-    if (point.pointText) {
+    if (point.pointText && this.decoration.showPointText !== 'never') {
       const pointTextShow = Decoration.drawText(point.pointText, { position: 'top-right' });
-      this.decoration.attach(point, pointTextShow, true);
+      this.decoration.attach(point, pointTextShow, this.decoration.showPointText === 'always');
       if ('decorations' in point) {
         point.updateDecorations(false);
-        point.showDecorations(Config.showPointText);
+        point.showDecorations(true);
       }
     }
 

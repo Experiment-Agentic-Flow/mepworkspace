@@ -107,7 +107,7 @@ describe('LayoutComponent', () => {
         { provide: NavigationFacade, useValue: navigationFacade },
         { provide: Router, useValue: router },
         { provide: ActivatedRoute, useValue: activatedRoute },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });

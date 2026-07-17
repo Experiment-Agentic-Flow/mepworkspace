@@ -9,7 +9,7 @@ import { filter, first, takeUntil } from 'rxjs/operators';
   selector: 'mep-customer',
   templateUrl: './mep-customer.component.html',
   styleUrls: ['./mep-customer.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class MepCustomerComponent implements OnInit, OnDestroy {
   selectedCustomer: Customer;

@@ -14,6 +14,7 @@ import {
 import { Store } from '@ngrx/store';
 import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { FederatedViewerPortService } from './federated-viewer-port.service';
 
 export interface LoadedModelInfo {
   modelId: string;
@@ -31,6 +32,7 @@ export class ViewerFocusNavigationService {
   private readonly viewerIntegration = inject(ViewerIntegrationService);
   private readonly navigationOrigin = inject(NavigationOriginService);
   private readonly modelClassification = inject(ModelClassificationService);
+  private readonly federatedViewerPort = inject(FederatedViewerPortService);
 
   private pendingFocusContext: FocusNavigationContext | null = null;
   private savedReturnModels: LoadedModelInfo[] = [];
@@ -146,6 +148,17 @@ export class ViewerFocusNavigationService {
       return;
     }
 
+    // Ensure the remote viewer has project context before loading models.
+    // On the focus page the model panel's selectedProject signal may not have
+    // synced yet, so setViewerModelVisibility's guard (`if (tcProjectId)`) can
+    // skip `ensureInitialized`. Calling it here guarantees the remote receives
+    // `initialize` before any `loadModel` command.
+    this.federatedViewerPort.ensureInitialized({
+      projectId: ctx.trimbleConnectProjectId,
+      accountId: '',
+      region: 'us',
+    });
+
     const loadChain = ctx.models.reduce(
       (chain, model) =>
         chain.then(() =>
@@ -190,6 +203,7 @@ export class ViewerFocusNavigationService {
         await this.viewerStateMachine.applyVisualRules(this.viewerIntegration, assemblies, workPackages, {
           autoZoomDelayMs: 450,
         });
+        await this.ensureFocusedElementsVisible(assemblies, workPackages);
         if (fabWp) {
           this.toastService.success(`Focused on work package "${fabWp.name ?? ctx.workPackageName}"`);
         } else {
@@ -208,12 +222,28 @@ export class ViewerFocusNavigationService {
         await this.viewerStateMachine.applyVisualRules(this.viewerIntegration, assemblies, workPackages, {
           autoZoomDelayMs: 450,
         });
+        await this.ensureFocusedElementsVisible(assemblies, workPackages);
         this.toastService.success(`Focused on assembly "${ctx.assemblyName}"`);
       } else {
         this.toastService.warning(
           `Assembly "${ctx.assemblyName}" not found after loading. It may need to be created on this model.`
         );
       }
+    }
+  }
+
+  /**
+   * After applyVisualRules hides non-focused elements, explicitly show the
+   * focused elements. The remote viewer's WebGL engine may need a frame
+   * boundary between the hide and show operations; the 450ms autoZoomDelay
+   * in applyVisualRules provides that gap.
+   */
+  private async ensureFocusedElementsVisible(assemblies: IFabItem[], workPackages: IFabItem[]): Promise<void> {
+    const focusedIds = this.viewerStateMachine.getFocusedElementIds(assemblies, workPackages);
+    if (!focusedIds || focusedIds.length === 0) return;
+    const resolved = this.viewerIntegration.resolveToViewerIds(focusedIds);
+    if (resolved.length > 0) {
+      await this.viewerIntegration.unhideElements(resolved);
     }
   }
 

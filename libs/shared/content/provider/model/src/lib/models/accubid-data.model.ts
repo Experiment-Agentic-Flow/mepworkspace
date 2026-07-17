@@ -1,4 +1,4 @@
 export interface AccubidData {
-    labor?: number;
-    uom?: string;
+  labor?: number;
+  uom?: string;
 }

@@ -9,9 +9,9 @@ import {
   selector: 'mep-applied-result-filter',
   templateUrl: './applied-result-filter.component.html',
   styleUrls: ['./applied-result-filter.component.scss'],
-  standalone: false
+  standalone: false,
 })
-export class AppliedResultFilterComponent implements OnInit{
+export class AppliedResultFilterComponent implements OnInit {
   @Input() appliedResultFilters: Array<AppliedResultFilter> = [];
   @Input() config: AppliedResultFilterComponentConfig;
   @Output() filterSelected: EventEmitter<string> = new EventEmitter();

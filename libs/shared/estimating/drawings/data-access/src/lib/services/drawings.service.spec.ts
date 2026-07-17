@@ -180,6 +180,7 @@ describe('DrawingService', () => {
         connectFileId: 'connect-file-id',
         runScaleDetectionOption: RunScaleDetectionOption.No,
         runTitleBlockExtraction: false,
+        runClassifyDrawing: false,
       };
 
       const subject = TestBed.inject(DrawingsService);

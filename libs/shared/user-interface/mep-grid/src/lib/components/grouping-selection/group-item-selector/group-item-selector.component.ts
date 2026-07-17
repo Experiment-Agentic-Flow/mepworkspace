@@ -11,7 +11,7 @@ export class GroupItemChange {
   selector: 'mep-group-item-selector',
   templateUrl: './group-item-selector.component.html',
   styleUrls: ['./group-item-selector.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class GroupItemSelectorComponent {
   @Input() index: number;
@@ -21,7 +21,7 @@ export class GroupItemSelectorComponent {
   @Output() selectionChanged = new EventEmitter<GroupItemChange>();
   @Output() deleteItem = new EventEmitter<number>();
 
-  constructor() { }
+  constructor() {}
 
   onValueChanged(e) {
     this.selectionChanged.emit({ index: this.index, oldId: e.previousValue, newId: e.value });

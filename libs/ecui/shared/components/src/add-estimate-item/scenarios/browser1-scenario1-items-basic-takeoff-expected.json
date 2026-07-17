@@ -1,0 +1,97 @@
+{
+  "takeoffItems": [
+    {
+      "id": "item-concrete-slab",
+      "code": "0330",
+      "description": "Cast-in-place concrete slab on grade, 4 inch, 3000 psi",
+      "editedDescription": "Cast-in-place concrete slab on grade, 4 inch, 3000 psi",
+      "hasDescriptionError": false,
+      "unit": "SF",
+      "partNumber": "SLAB-4-3000",
+      "title": "0330 - Cast-in-place concrete slab on grade, 4 inch, 3000 psi",
+      "keyFieldDisplayValue": "0330",
+      "isItem": true,
+      "isAssembly": false,
+      "isWbsItemHeader": false,
+      "costLibraryId": "lib-concrete",
+      "workBreakDownIds": {
+        "CSI#1": "wbs-div-03"
+      },
+      "costItemsByCode": {
+        "Labor": {
+          "code": "CONC",
+          "conversion": 0.012,
+          "unit": "",
+          "rate": 78,
+          "quantityAdjustment": 0,
+          "unitCost": 0.936,
+          "flags": 0,
+          "jobCostCategoryId": null,
+          "costTypeId": "ct-labor",
+          "costCenterId": ""
+        },
+        "Material": {
+          "code": "",
+          "conversion": 0,
+          "unit": "",
+          "rate": 0,
+          "quantityAdjustment": 0,
+          "unitCost": 3.85,
+          "flags": 0,
+          "jobCostCategoryId": null,
+          "costTypeId": "ct-material",
+          "costCenterId": ""
+        }
+      },
+      "assemblySpecVariablesResolved": [],
+      "assemblyMembersResolved": []
+    },
+    {
+      "id": "item-rebar",
+      "code": "0320",
+      "description": "Reinforcing bars, #4, grade 60, epoxy coated",
+      "editedDescription": "Reinforcing bars, #4, grade 60, epoxy coated",
+      "hasDescriptionError": false,
+      "unit": "LB",
+      "partNumber": "RB-4-G60",
+      "title": "0320 - Reinforcing bars, #4, grade 60, epoxy coated",
+      "keyFieldDisplayValue": "0320",
+      "isItem": true,
+      "isAssembly": false,
+      "isWbsItemHeader": false,
+      "costLibraryId": "lib-concrete",
+      "workBreakDownIds": {
+        "CSI#1": "wbs-div-03"
+      },
+      "costItemsByCode": {
+        "Labor": {
+          "code": "IRON",
+          "conversion": 0.006,
+          "unit": "",
+          "rate": 85,
+          "quantityAdjustment": 0,
+          "unitCost": 0.51,
+          "flags": 0,
+          "jobCostCategoryId": null,
+          "costTypeId": "ct-labor",
+          "costCenterId": ""
+        },
+        "Material": {
+          "code": "",
+          "conversion": 0,
+          "unit": "",
+          "rate": 0,
+          "quantityAdjustment": 0,
+          "unitCost": 0.62,
+          "flags": 0,
+          "jobCostCategoryId": null,
+          "costTypeId": "ct-material",
+          "costCenterId": ""
+        }
+      },
+      "assemblySpecVariablesResolved": [],
+      "assemblyMembersResolved": []
+    }
+  ],
+  "attributeWbsTypeIds": []
+}

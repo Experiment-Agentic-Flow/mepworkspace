@@ -10,32 +10,37 @@ import { StateService } from '@hcworkspace/shared/hvac/hvac-settings/feature';
 describe('GaugesGridColumnDefinition', () => {
   const unitConversionServiceStub = <any>{
     isMetric: true,
-    convertToDisplay() { return 0.0 },
+    convertToDisplay() {
+      return 0.0;
+    },
   };
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule.forRoot({
+      imports: [
+        TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
-        })
+          },
+        }),
       ],
-      providers: [GaugesGridColumnDefinition,
+      providers: [
+        GaugesGridColumnDefinition,
         PropertiesConfigurationService,
         {
-          provide: StateService, useValue: {
+          provide: StateService,
+          useValue: {
             userSettings$: of({
-              measurementUnit: "MetricScale"
+              measurementUnit: 'MetricScale',
             }),
-            region$: of('US')
-          }
+            region$: of('US'),
+          },
         },
         {
           provide: UnitConversionService,
           useFactory: () => unitConversionServiceStub,
-        }
+        },
       ],
     });
   });
@@ -45,11 +50,11 @@ describe('GaugesGridColumnDefinition', () => {
       const cases = [
         {
           isMetric: true,
-          expectedCaption: 'metric (metric/metric)'
+          expectedCaption: 'metric (metric/metric)',
         },
         {
           isMetric: false,
-          expectedCaption: 'imperial (imperial/imperial)'
+          expectedCaption: 'imperial (imperial/imperial)',
         },
       ];
 
@@ -75,8 +80,8 @@ describe('GaugesGridColumnDefinition', () => {
         it(`should configure the weight caption according to the isMetric value`, () => {
           TestBed.overrideProvider(UnitConversionService, {
             useValue: {
-              isMetric: testData.isMetric
-            }
+              isMetric: testData.isMetric,
+            },
           });
 
           const transloco = TestBed.inject(TranslocoService);
@@ -98,26 +103,26 @@ describe('GaugesGridColumnDefinition', () => {
           isMetric: false,
           validationRules: validRulesImperialWeight,
         },
-      ]) (`should configure the weight validation rules according to the isMetric value`, (testData) => {
-          TestBed.overrideProvider(UnitConversionService, {
-            useValue: {
-              isMetric: testData.isMetric
-            }
-          });
+      ])(`should configure the weight validation rules according to the isMetric value`, (testData) => {
+        TestBed.overrideProvider(UnitConversionService, {
+          useValue: {
+            isMetric: testData.isMetric,
+          },
+        });
 
-          const transloco = TestBed.inject(TranslocoService);
-          jest.spyOn(transloco, "translate").mockReturnValue(testData.validationRules[0].message);
+        const transloco = TestBed.inject(TranslocoService);
+        jest.spyOn(transloco, 'translate').mockReturnValue(testData.validationRules[0].message);
 
-          const definitions = TestBed.inject(GaugesGridColumnDefinition);
+        const definitions = TestBed.inject(GaugesGridColumnDefinition);
 
-          expect(definitions.weight.validationRules).toEqual(testData.validationRules);
+        expect(definitions.weight.validationRules).toEqual(testData.validationRules);
       });
 
       it('should call keyDownValidator when onKeyDown is triggered', () => {
         const event = {};
         const definitions = TestBed.inject(GaugesGridColumnDefinition);
         const propertiesConfigS = TestBed.inject(PropertiesConfigurationService);
-        
+
         jest.spyOn(propertiesConfigS, 'keyDownValidator').mockImplementation();
 
         const options = definitions.weight.editorOptions;
@@ -138,7 +143,6 @@ describe('GaugesGridColumnDefinition', () => {
 
         expect(propertiesConfigS.pasteEvent).toHaveBeenCalledWith(event, MeasurementType.MassPerArea, /[^0-9.]/g);
       });
-
     });
 
     describe('flat sheet price column', () => {
@@ -146,22 +150,22 @@ describe('GaugesGridColumnDefinition', () => {
         {
           isMetric: true,
           expectedCaption: 'metric ($/metric)',
-          region: "US"
+          region: 'US',
         },
         {
           isMetric: false,
           expectedCaption: 'imperial ($/imperial)',
-          region: "US"
+          region: 'US',
         },
         {
           isMetric: true,
           expectedCaption: 'metric (£/metric)',
-          region: "UK"
+          region: 'UK',
         },
         {
           isMetric: false,
           expectedCaption: 'imperial (£/imperial)',
-          region: "UK"
+          region: 'UK',
         },
       ];
 
@@ -170,7 +174,7 @@ describe('GaugesGridColumnDefinition', () => {
           type: 'range',
           min: 0.0,
           max: UnitConversionService.maxMetricFlatSheetPriceValue,
-          message: 'hvacStandards.materials.validationErrorMessage999999.9999.'
+          message: 'hvacStandards.materials.validationErrorMessage999999.9999.',
         },
       ];
 
@@ -187,13 +191,13 @@ describe('GaugesGridColumnDefinition', () => {
         it(`should configure the flat sheet price caption according to the isMetric value`, () => {
           TestBed.overrideProvider(StateService, {
             useValue: {
-              region$: of(testData.region)
-            }
+              region$: of(testData.region),
+            },
           });
           TestBed.overrideProvider(UnitConversionService, {
             useValue: {
-              isMetric: testData.isMetric
-            }
+              isMetric: testData.isMetric,
+            },
           });
 
           const transloco = TestBed.inject(TranslocoService);
@@ -216,15 +220,15 @@ describe('GaugesGridColumnDefinition', () => {
           isMetric: false,
           validationRules: validRulesImperialFlatSheetPrice,
         },
-      ]) (`should configure the flat sheet price validation rules according to the isMetric value`, (testData) => {
+      ])(`should configure the flat sheet price validation rules according to the isMetric value`, (testData) => {
         TestBed.overrideProvider(UnitConversionService, {
           useValue: {
-            isMetric: testData.isMetric
-          }
+            isMetric: testData.isMetric,
+          },
         });
 
         const transloco = TestBed.inject(TranslocoService);
-        jest.spyOn(transloco, "translate").mockReturnValue(testData.validationRules[0].message);
+        jest.spyOn(transloco, 'translate').mockReturnValue(testData.validationRules[0].message);
 
         const definitions = TestBed.inject(GaugesGridColumnDefinition);
 

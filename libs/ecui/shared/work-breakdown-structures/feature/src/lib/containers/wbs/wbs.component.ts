@@ -221,7 +221,9 @@ export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
 
   ngOnInit() {
     if (!this.queryWbsItemsInUse) {
-      this.queryWbsItemsInUse = this.queryWbsItemsInUseCostLibrary;
+      this.queryWbsItemsInUse = (wbsItemIds: string[]) => { 
+        return this.queryWbsItemsInUseCostLibrary(wbsItemIds);
+      };
     }
 
     this.wbsLoadSave.wbsItemsImported$.pipe(takeUntil(this.unsubscribe)).subscribe(success => {

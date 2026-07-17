@@ -507,19 +507,18 @@ export class ToolbarButtonsConfig {
 
   readonly pointText: ToolbarButtonData = {
     onClick: () => {
-      const pointText = this.sharedGraphicalTakeoffFacade.pointText();
-      this.sharedGraphicalTakeoffFacade.setPointText(!pointText);
+      this.sharedGraphicalTakeoffFacade.togglePointText();
     },
-    isActive$: this.sharedGraphicalTakeoffFacade.pointText$.pipe(map((isPointTextActive) => isPointTextActive)),
+    isActive$: this.sharedGraphicalTakeoffFacade.isPointTextHidden$.pipe(map((isHidden) => !isHidden)),
     isDisabled$: this.canDrawAnnotations$.pipe(map((canDraw) => !canDraw)),
-    tooltipText$: this.sharedGraphicalTakeoffFacade.pointText$.pipe(
-      map((isPointTextActive) => {
-        return this.translocoService.translate(
-          isPointTextActive
-            ? 'sharedGraphicalTakeoffFeature.canvas.hidePointText'
-            : 'sharedGraphicalTakeoffFeature.canvas.showPointText'
-        );
-      })
+    tooltipText$: this.sharedGraphicalTakeoffFacade.isPointTextHidden$.pipe(
+      map((isHidden) =>
+        this.translocoService.translate(
+          isHidden
+            ? 'sharedGraphicalTakeoffFeature.canvas.showPointText'
+            : 'sharedGraphicalTakeoffFeature.canvas.hidePointText'
+        )
+      )
     ),
     icon$: of({ svgSrc: this.assetPath('pointText.svg') }),
     id: 'canvasToolPointText',
