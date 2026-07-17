@@ -8,6 +8,7 @@ export {
   type Viewer3DState,
 } from './lib/+state/viewer-3d.reducer';
 export * from './lib/fab-3d-viewer-contract';
+export * from './lib/tc-region.helpers';
 export * from './lib/fab-3d-remote-loader';
 export * from './lib/viewer-3d.service';
 export * from './lib/fabui-viewer-3d-data-access.module';
