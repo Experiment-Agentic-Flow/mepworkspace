@@ -392,9 +392,6 @@ describe('AutocountReviewPanelComponent', () => {
       jest.spyOn(autocountFacade, 'activeDrawingSearches').mockImplementation(
         signal([{ searchId: 'search-id', name: 'search-name', matches: [], subSearches: [] } as SearchResult])
       );
-      jest.spyOn(autocountFacade, 'activeDrawingSearches').mockImplementation(
-        signal([{ searchId: 'search-id', name: 'search-name', matches: [], subSearches: [] } as SearchResult])
-      );
       jest.spyOn(layersFacade, 'activeLayerId').mockImplementation(signal('layer-id'));
       createComponent({
         primarySearchId: 'search-id',
