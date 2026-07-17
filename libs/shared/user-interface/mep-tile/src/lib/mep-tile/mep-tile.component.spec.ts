@@ -11,15 +11,8 @@ describe('MepTileComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [
-        MepTileComponent,
-        DxButtonModule,
-        AngularSvgIconModule.forRoot(),
-        HttpClientTestingModule,
-      ],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      imports: [MepTileComponent, DxButtonModule, AngularSvgIconModule.forRoot(), HttpClientTestingModule],
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(MepTileComponent);

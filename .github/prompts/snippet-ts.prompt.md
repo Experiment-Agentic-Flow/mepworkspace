@@ -78,28 +78,59 @@ export class MyComponent {
 
 ## Testing Pattern for Components
 
+> Canonical conventions: `.github/skills/unit-testing/SKILL.md`. Key rules applied below:
+> mocks are uninitialized `let` at describe scope; `jest.resetAllMocks()` is the first
+> statement in `beforeEach`; mocks are (re)created via `MockService` with minimal defaults;
+> `EMPTY` for observables that only need to satisfy a subscription; a deferred
+> `createComponent()` lets each test configure mocks before init; children are mocked via
+> `ng-mocks`; DOM is queried via `data-testid`, child components via `By.directive`.
+
 ```ts
 // Use for creating component test files
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { MockService } from 'ng-mocks';
+import { EMPTY } from 'rxjs';
 import { {ComponentName}Component } from './{component-name}.component';
-import { provideMockStore } from '@ngrx/store/testing';
+import { {Dependency}Service } from './{dependency}.service';
 
 describe('{ComponentName}Component', () => {
   let component: {ComponentName}Component;
   let fixture: ComponentFixture<{ComponentName}Component>;
+  let {dependency}ServiceMock: {Dependency}Service;
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [{ComponentName}Component],
-      providers: [provideMockStore({ initialState: {} })],
-    }).compileComponents();
-    
+  // Deferred creation so each test can configure mocks before the component initializes.
+  const createComponent = (): void => {
     fixture = TestBed.createComponent({ComponentName}Component);
     component = fixture.componentInstance;
     fixture.detectChanges();
+  };
+
+  beforeEach(async () => {
+    jest.resetAllMocks();
+    // Minimal defaults only — never values that an expect(...) asserts against.
+    {dependency}ServiceMock = MockService({Dependency}Service, { data$: EMPTY });
+
+    await TestBed.configureTestingModule({
+      imports: [{ComponentName}Component],
+      providers: [{ provide: {Dependency}Service, useValue: {dependency}ServiceMock }],
+    }).compileComponents();
   });
 
-  it('should create', () => {
+  it('should create when initialized', () => {
+    // Arrange & Act
+    createComponent();
+
+    // Assert
     expect(component).toBeTruthy();
+  });
+
+  it('should render the title when a value is provided', () => {
+    // Arrange
+    createComponent();
+
+    // Assert
+    const el = fixture.debugElement.query(By.css('[data-testid="title"]'));
+    expect(el.nativeElement.textContent).toContain('expected');
   });
 });

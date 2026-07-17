@@ -5,7 +5,7 @@ import { ValueChangedEvent } from 'devextreme/ui/switch';
   selector: 'mep-toggle-button',
   templateUrl: './toggle-button.component.html',
   styleUrls: ['./toggle-button.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class ToggleButtonComponent {
   @Input() isDisabled = false;

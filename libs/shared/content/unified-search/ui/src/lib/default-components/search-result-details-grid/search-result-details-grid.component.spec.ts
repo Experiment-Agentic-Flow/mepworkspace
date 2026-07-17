@@ -18,9 +18,7 @@ describe('SearchResultDetailsGridComponent ', () => {
     await TestBed.configureTestingModule({
       imports: [SharedUserInterfaceMepGridModule],
       declarations: [SearchResultDetailsGridComponent, MockComponent(MEPGridComponent)],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 

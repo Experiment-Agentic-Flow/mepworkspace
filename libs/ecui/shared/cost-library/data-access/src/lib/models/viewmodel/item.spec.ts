@@ -4,6 +4,7 @@ import { CostDto } from '../dto/costlibraries/cost';
 import { CostType as CostTypeVM } from '@hcworkspace/ecui/shared/cost-types/model';
 import { CostCenter as CostCenterVM } from './costcenter';
 import { WbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { Cost } from './cost';
 
 describe('Item', () => {
   let costType: CostTypeVM;
@@ -257,6 +258,92 @@ describe('Item', () => {
 
       expect(item.costs['LAB']).toBe(costVM);
       expect(item.costItemsByCode['LAB']).toBe(costVM);
+    });
+  });
+
+  describe('toDto', () => {
+    it('should map all scalar fields and cost items and wbs items when called with a fully populated dto', () => {
+      const item = new Item();
+      item.id = 'item-1';
+      item.libraryId = 'lib-1';
+      item.code = 'ITEM';
+      item.description = 'Test item';
+      item.takeoffUnit = 'EA';
+      item.keyQuantityType = 'KQT';
+      item.partNumber = 'PN-42';
+      item.priceCode = 'PC-7';
+      item.note = 'A note';
+      item.memo = 'A memo';
+      item.imageId = 'img-1';
+      item.imageName = 'img.png';
+      item.isAssemblyHeader = true;
+      item.formulaId = 'formula-1';
+      item.isDeleted = false;
+      item.isTaxable = true;
+      
+      const costItem = new Cost();
+      costItem.code = 'labor';
+      costItem.conversion = 2;
+
+      item.costs = { labor: costItem, other: undefined };
+
+      const wbsItem = new WbsItem();
+      wbsItem.id = 'wbsId';
+      wbsItem.code = '0001';
+      wbsItem.name = 'Wbs Item';
+
+      item.wbsItemsByCode = { location: wbsItem, missing: undefined };
+
+      const itemDto = item.toDto();
+
+      expect(itemDto.id).toBe('item-1');
+      expect(itemDto.libraryId).toBe('lib-1');
+      expect(itemDto.code).toBe('ITEM');
+      expect(itemDto.description).toBe('Test item');
+      expect(itemDto.takeoffUnit).toBe('EA');
+      expect(itemDto.keyQuantityType).toBe('KQT');
+      expect(itemDto.partNumber).toBe('PN-42');
+      expect(itemDto.priceCode).toBe('PC-7');
+      expect(itemDto.note).toBe('A note');
+      expect(itemDto.memo).toBe('A memo');
+      expect(itemDto.imageId).toBe('img-1');
+      expect(itemDto.imageName).toBe('img.png');
+      expect(itemDto.isAssemblyHeader).toBe(true);
+      expect(itemDto.formulaId).toBe('formula-1');
+      expect(itemDto.isDeleted).toBe(false);
+      expect(itemDto.isTaxable).toBe(true);
+
+      expect(itemDto.costs.labor).toBeDefined();      
+      expect(itemDto.costs.labor.code).toBe('labor');
+      expect(itemDto.costs.labor.conversion).toBe(2);
+      expect(itemDto.costs.other).toBeUndefined();      
+
+      expect(itemDto.workBreakDownIds.location).toBe('wbsId');      
+      expect(itemDto.workBreakDownIds.missing).toBeUndefined();      
+    });
+  });
+
+  describe('cleanupItemDto', () => {
+    it('should remove any costItems with no costTypeId', () => {
+      const dto = new ItemDto();
+      dto.id = 'item-1';
+
+      const costItem1 = new CostDto ();
+      costItem1.costTypeId = 'id1';
+      costItem1.code = 'labor';
+      costItem1.conversion = 2;
+
+      const costItem2 = new CostDto ();
+      costItem2.costTypeId = '';
+      costItem2.code = 'other';
+      costItem2.conversion = 2;
+
+      dto.costs = { labor: costItem1, other: costItem2 };
+
+      Item.cleanupItemDto(dto);
+
+      expect(dto.costs.labor).toBeDefined();
+      expect(dto.costs.other).toBeUndefined();
     });
   });
 });

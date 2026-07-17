@@ -9,9 +9,7 @@ describe('AdditionalProjectFieldsService', () => {
     const formBuilderStub: FormBuilder = new FormBuilder();
 
     TestBed.configureTestingModule({
-      providers: [{ provide: FormBuilder, useFactory: () => formBuilderStub },
-        { provide: DatePipe },
-      ],
+      providers: [{ provide: FormBuilder, useFactory: () => formBuilderStub }, { provide: DatePipe }],
     });
   });
 
@@ -64,14 +62,14 @@ describe('AdditionalProjectFieldsService', () => {
       endDate: '12/02/2021',
       startDate: '1/02/2021',
       licenseId: 'licenseId',
-      address: {text: 'test', geometry: null},
+      address: { text: 'test', geometry: null },
       procurement: {
         estimator: 'estimator',
         projectManager: 'projectManager',
         internalProjectId: 'internalProjectId',
         accountProjectId: 'accountProjectId',
         suppliers: [],
-        erpJobCode: 'erpJobCode'
+        erpJobCode: 'erpJobCode',
       },
     } as any;
 
@@ -91,7 +89,7 @@ describe('AdditionalProjectFieldsService', () => {
         projectManager: 'projectManager',
         internalProjectId: 'internalProjectId',
         accountProjectId: 'accountProjectId',
-        erpJobCode: 'erpJobCode'
+        erpJobCode: 'erpJobCode',
       },
     } as any);
 
@@ -106,14 +104,14 @@ describe('AdditionalProjectFieldsService', () => {
       endDate: '12/02/2021',
       startDate: '1/02/2021',
       licenseId: 'licenseId',
-      address: {text: null, geometry: null},
+      address: { text: null, geometry: null },
       procurement: {
         estimator: 'estimator',
         projectManager: 'projectManager',
         internalProjectId: 'internalProjectId',
         accountProjectId: 'accountProjectId',
         suppliers: [],
-        erpJobCode: 'erpJobCode'
+        erpJobCode: 'erpJobCode',
       },
     } as any;
 
@@ -133,7 +131,7 @@ describe('AdditionalProjectFieldsService', () => {
         projectManager: 'projectManager',
         internalProjectId: 'internalProjectId',
         accountProjectId: 'accountProjectId',
-        erpJobCode: 'erpJobCode'
+        erpJobCode: 'erpJobCode',
       },
     } as any);
 
@@ -148,14 +146,14 @@ describe('AdditionalProjectFieldsService', () => {
       endDate: '12/02/2021',
       startDate: '1/02/2021',
       licenseId: 'licenseId',
-      address: {text: 'test', geometry: null},
+      address: { text: 'test', geometry: null },
       procurement: {
         estimator: '',
         projectManager: '',
         internalProjectId: '',
         accountProjectId: '',
         suppliers: [],
-        erpJobCode: ''
+        erpJobCode: '',
       },
     } as any;
 
@@ -175,7 +173,7 @@ describe('AdditionalProjectFieldsService', () => {
         projectManager: null,
         internalProjectId: null,
         accountProjectId: null,
-        erpJobCode: null
+        erpJobCode: null,
       } as any,
     } as any);
 
@@ -190,14 +188,14 @@ describe('AdditionalProjectFieldsService', () => {
       endDate: '2022-10-01',
       startDate: '2022-10-01',
       licenseId: 'licenseId',
-      address: {text: null, geometry: null},
+      address: { text: null, geometry: null },
       procurement: {
         estimator: '',
         projectManager: '',
         internalProjectId: '',
         accountProjectId: '',
         suppliers: [],
-        erpJobCode: ''
+        erpJobCode: '',
       },
     } as any;
 
@@ -225,14 +223,14 @@ describe('AdditionalProjectFieldsService', () => {
       endDate: null,
       startDate: null,
       licenseId: 'licenseId',
-      address: {text: null, geometry: null},
+      address: { text: null, geometry: null },
       procurement: {
         estimator: '',
         projectManager: '',
         internalProjectId: '',
         accountProjectId: '',
         suppliers: [],
-        erpJobCode: ''
+        erpJobCode: '',
       },
     } as any;
 
@@ -259,14 +257,14 @@ describe('AdditionalProjectFieldsService', () => {
       description: 'Test Description',
       startDate: '1/02/2021',
       endDate: '12/02/2021',
-      address: {text: 'test', geometry: null},
+      address: { text: 'test', geometry: null },
       procurement: {
         estimator: 'estimator',
         projectManager: 'projectManager',
         internalProjectId: 'internalProjectId',
         accountProjectId: 'accountProjectId',
         suppliers: [],
-        erpJobCode: 'erpJobCode'
+        erpJobCode: 'erpJobCode',
       },
     };
 
@@ -350,7 +348,7 @@ describe('AdditionalProjectFieldsService', () => {
         internalProjectId: undefined,
         accountProjectId: undefined,
         suppliers: [],
-        erpJobCode: undefined
+        erpJobCode: undefined,
       },
     };
 
@@ -378,23 +376,21 @@ describe('AdditionalProjectFieldsService', () => {
       { control: { value: null }, expected: { whitespace: true } },
       { control: { value: '   ' }, expected: { whitespace: true } },
       { control: { value: '' }, expected: { whitespace: true } },
-    ])
-      (`should return an error when control value is falsy or whitespace`, ({ control, expected }) => {
-        const service = TestBed.inject(AdditionalProjectFieldsService);
-        const mockControl = control as any;
-        const result = service.whitespaceValidator(mockControl);
-        expect(result).toEqual(expected);
+    ])(`should return an error when control value is falsy or whitespace`, ({ control, expected }) => {
+      const service = TestBed.inject(AdditionalProjectFieldsService);
+      const mockControl = control as any;
+      const result = service.whitespaceValidator(mockControl);
+      expect(result).toEqual(expected);
     });
 
     test.each([
       { control: { value: 'asdf' }, expected: null },
       { control: { value: '   asdf    qwerty    ' }, expected: null },
-    ])
-      (`should return null when control value is valid`, ({ control, expected }) => {
-        const service = TestBed.inject(AdditionalProjectFieldsService);
-        const mockControl = control as any;
-        const result = service.whitespaceValidator(mockControl);
-        expect(result).toBe(expected);
-      });
+    ])(`should return null when control value is valid`, ({ control, expected }) => {
+      const service = TestBed.inject(AdditionalProjectFieldsService);
+      const mockControl = control as any;
+      const result = service.whitespaceValidator(mockControl);
+      expect(result).toBe(expected);
+    });
   });
 });

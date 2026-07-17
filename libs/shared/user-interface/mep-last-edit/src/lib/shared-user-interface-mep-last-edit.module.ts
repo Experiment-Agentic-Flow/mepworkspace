@@ -6,13 +6,8 @@ import { featureScopeFactory } from './transloco.scope';
 import { MEPLastEditComponent } from './components/last-edit/last-edit.component';
 
 @NgModule({
-  imports: [
-    CommonModule,
-    TranslocoModule,
-    TranslocoLocaleModule,
-  ],
-  declarations: [MEPLastEditComponent
-  ],
+  imports: [CommonModule, TranslocoModule, TranslocoLocaleModule],
+  declarations: [MEPLastEditComponent],
   exports: [MEPLastEditComponent],
   providers: [
     {

@@ -56,7 +56,7 @@ describe('EditRelationshipDialog', () => {
       providers: [
         { provide: DistributorManagementFacade, useFactory: () => distributorFacade },
         { provide: MepToastService, useFactory: () => toastServiceStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });

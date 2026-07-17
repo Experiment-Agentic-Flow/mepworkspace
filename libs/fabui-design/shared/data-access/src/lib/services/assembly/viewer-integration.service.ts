@@ -5,7 +5,8 @@
  * This service bridges viewer events (selection, highlighting) with the assembly facade.
  */
 
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, inject, signal, computed } from '@angular/core';
+import { revitUniqueIdToIfcGuid } from '@hcworkspace/fabui-design/shared/util';
 import { AssemblyFacade } from '../../+state/assembly/assembly.facade';
 import {
   DomainType,
@@ -46,16 +47,32 @@ export interface SelectionChangeEvent {
 }
 
 /**
- * Lightweight interface for sending colorization commands to the 3D viewer
- * when it runs in an iframe (federated mode). The iframe component implements this.
+ * Selection/camera surface of the module-federation viewer (federated mode,
+ * integration plan §8.2). Speaks the app's COMPOSITE element ids directly
+ * (`<fileId>.trb-<guid>`) — in federated mode entities are GUID-identified,
+ * so ids never split into the `modelId + numeric entityId` shape the tarball
+ * path groups by. Implemented by `FederatedViewerPortService` (viewer-3d
+ * feature lib).
  */
-export interface ViewerColorBridge {
-  colorizeElements(entries: { modelId: string; entityIds: number[]; color?: string; opacity?: number }[]): void;
-  resetElementColors(entries: { modelId: string; entityIds: number[] }[]): void;
-  resetAllColors(): void;
-  selectElements(modelId: string, entityIds: number[]): void;
+export interface FederatedViewerBridge {
+  setSelection(elementIds: readonly string[]): void;
   clearSelection(): void;
-  fitToSelection?(): void;
+  fitToSelection(): void;
+  /** Material override (color and/or opacity) for the referenced entities. */
+  colorize(elementIds: readonly string[], material: { color?: string; opacity?: number }): void;
+  /** Reset material overrides on the referenced entities. */
+  resetColors(elementIds: readonly string[]): void;
+  /** True per-entity visibility (hides faces AND edges, unlike opacity 0). */
+  setVisibility(elementIds: readonly string[], visible: boolean): void;
+  /**
+   * Composite ids of every GUID-identified entity in a loaded model. Used to
+   * enumerate the full element population (ghosting unassigned geometry,
+   * computing the silent-filter complement). Empty until the model finishes
+   * indexing.
+   */
+  getEntityIds(modelId: string): Promise<string[]>;
+  /** Optional: map legacy numeric composites (`model.trb-123`) to GUID composites. */
+  resolveLegacyId?(legacyCompositeId: string): string | undefined;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -66,19 +83,59 @@ export class ViewerIntegrationService {
   // Current viewer instance reference (direct/tarball mode)
   private viewerInstance = signal<any>(null);
 
-  // Iframe color bridge (federated mode)
-  private iframeBridge: ViewerColorBridge | null = null;
+  // Module-federation viewer bridge (federated viewer mode)
+  private federatedBridge: FederatedViewerBridge | null = null;
+
+  /**
+   * Trimble Connect file ids of the models currently loaded in the federated
+   * viewer. Kept in sync by the viewer component / visibility utils; used to
+   * mint composite ids when resolving Revit UniqueIds (see
+   * {@link resolveToViewerIds}).
+   */
+  private loadedFederatedModelIds = new Set<string>();
 
   /** Element IDs hidden by the silent filter (focus modes). Tracked for cleanup. */
   private silentFilterHiddenIds = new Set<string>();
 
   /**
-   * True while a programmatic selection (e.g. assembly highlight) is in progress.
-   * External consumers (viewer-3d.component) should ignore iframe selection events
-   * while this flag is set to avoid a re-entrancy loop where the selection event
-   * triggers another selection call.
+   * Ref-count of in-flight programmatic selections. A plain boolean broke when
+   * two guarded operations overlapped (or nested): the first to finish cleared
+   * the flag while the second was still settling, leaking an unsuppressed echo.
+   * Counting keeps the guard raised until EVERY operation has settled.
    */
-  readonly isProgrammaticSelection = signal(false);
+  private programmaticSelectionDepth = signal(0);
+
+  /**
+   * True while any programmatic selection (e.g. assembly highlight, BOM→3D
+   * select) is in progress. External consumers (viewer-3d.component) ignore
+   * viewer selection events while this is true to avoid a re-entrancy loop
+   * where the echoed selection event triggers another selection call.
+   * Raise/lower it only through {@link runProgrammaticSelection}.
+   */
+  readonly isProgrammaticSelection = computed(() => this.programmaticSelectionDepth() > 0);
+
+  /**
+   * Run a programmatic selection under the re-entrancy guard. The guard is
+   * ref-counted, so nested or overlapping calls each hold it until their own
+   * block (including any settle delay awaited inside) completes — unlike the
+   * former boolean, which an inner/earlier op could clear too soon.
+   */
+  async runProgrammaticSelection<T>(block: () => Promise<T> | T): Promise<T> {
+    this.programmaticSelectionDepth.update((d) => d + 1);
+    try {
+      return await block();
+    } finally {
+      this.programmaticSelectionDepth.update((d) => Math.max(0, d - 1));
+    }
+  }
+
+  /**
+   * "Ghost unassigned" appearance preference (Appearance tab toggle, default
+   * off). When on, color-by modes dim the unassigned remainder; when off, only
+   * focus/silent-filter states dim it. Read by the color-by apply paths and by
+   * {@link ViewerStateMachineService.applyVisualRules}.
+   */
+  readonly ghostUnassigned = signal<boolean>(false);
 
   // Current model ID
   private currentModelId = signal<string>('');
@@ -126,11 +183,120 @@ export class ViewerIntegrationService {
   }
 
   /**
-   * Set an iframe bridge for colorization commands in federated mode.
-   * Called by the viewer component when using the iframe viewer.
+   * Set the module-federation viewer bridge for selection/camera commands in
+   * federated viewer mode. Called by the viewer component when the federated
+   * viewer becomes ready (and cleared with `null` on destroy).
    */
-  setIframeBridge(bridge: ViewerColorBridge | null): void {
-    this.iframeBridge = bridge;
+  setFederatedBridge(bridge: FederatedViewerBridge | null): void {
+    this.federatedBridge = bridge;
+  }
+
+  /** Sync the set of models loaded in the federated viewer (file ids). */
+  setLoadedFederatedModels(modelIds: Iterable<string>): void {
+    const next = new Set(modelIds);
+    const previous = this.loadedFederatedModelIds;
+
+    // Drop assembly / work-package data for models that are no longer loaded.
+    // The NgRx assembly store outlives the viewer component, so without this a
+    // previously-viewed project's seed data lingers after a client-side project
+    // switch and pollutes the new project's panel with element ids scoped to an
+    // UNLOADED model — the viewer silently drops those refs, so selecting the
+    // stale assemblies highlights nothing. Mirrors the clear/unload split in
+    // viewer-3d-model-visibility.utils (clear when nothing remains loaded).
+    const removed = [...previous].filter((id) => !next.has(id));
+    if (removed.length > 0) {
+      if (next.size === 0) {
+        this.assemblyFacade.clearModelData();
+      } else {
+        for (const id of removed) {
+          this.assemblyFacade.unloadModelData(id);
+        }
+      }
+    }
+
+    this.loadedFederatedModelIds = next;
+
+    // Keep the "current model" consistent with what is actually loaded: when
+    // the current model unloads, fall back to another loaded model (or '').
+    // Consumers (e.g. work-packages-tab panel sync) key runtime registries on
+    // this id (review A7).
+    if (!this.loadedFederatedModelIds.has(this.currentModelId())) {
+      const [first] = this.loadedFederatedModelIds;
+      this.currentModelId.set(first ?? '');
+    }
+  }
+
+  /**
+   * Resolve app/BOM element ids to viewer-selectable composite ids.
+   *
+   * Composite ids (`<fileId>.trb-<guid|entityId>`) pass through untouched.
+   * Revit "Element Unique IDs" (`<episode guid>-<8 hex>`, the id shape BOM rows
+   * carry) are converted to IFC GlobalIds via Revit's own export-id derivation
+   * and minted against EVERY loaded model — GUIDs are model-scoped and the
+   * contract silently skips refs that don't resolve, so best-effort fan-out is
+   * correct. Unrecognized ids pass through (best-effort, like the contract).
+   *
+   * This replaces the connectivity-index `uniqueIdToEntityId` lookup that the
+   * BOM→3D path used before the index feed was descoped (decision D8).
+   */
+  resolveToViewerIds(elementIds: string[]): string[] {
+    const out: string[] = [];
+    const seen = new Set<string>();
+    const push = (id: string): void => {
+      if (!seen.has(id)) {
+        seen.add(id);
+        out.push(id);
+      }
+    };
+
+    for (const id of elementIds) {
+      const guid = revitUniqueIdToIfcGuid(id);
+      if (guid === null) {
+        // Already a composite id (e.g. "modelId.trb-guid") — pass through.
+        if (id.includes('.trb-')) {
+          const sep = id.lastIndexOf('.trb-');
+          const tail = sep >= 0 ? id.slice(sep + 5) : '';
+          // Legacy numeric composite ids can still exist in pre-remap records.
+          // Normalize them through the bridge alias map when available so
+          // filters compare against the canonical GUID composites returned by
+          // getEntityIds().
+          if (/^\d+$/.test(tail)) {
+            const canonical = this.federatedBridge?.resolveLegacyId?.(id);
+            push(canonical ?? id);
+          } else {
+            push(id);
+          }
+        } else if (this.loadedFederatedModelIds.size > 0) {
+          // Raw IFC GUID — mint composite ids against every loaded model so
+          // downstream consumers (toRefs, setVisibility, setSelection) can
+          // parse them. Same fan-out logic as the Revit UniqueId branch.
+          for (const modelId of this.loadedFederatedModelIds) {
+            const composite = `${modelId}.trb-${id}`;
+            // Legacy numeric bare ids may still surface from pre-remap records.
+            // Normalize them through the alias map when possible so filter
+            // comparisons line up with canonical GUID composites.
+            if (/^\d+$/.test(id)) {
+              const canonical = this.federatedBridge?.resolveLegacyId?.(composite);
+              push(canonical ?? composite);
+            } else {
+              push(composite);
+            }
+          }
+        } else {
+          push(id);
+        }
+        continue;
+      }
+      if (this.loadedFederatedModelIds.size === 0) {
+        // No loaded model to scope the GUID to — keep the raw id (best-effort).
+        push(id);
+        continue;
+      }
+      for (const modelId of this.loadedFederatedModelIds) {
+        push(`${modelId}.trb-${guid}`);
+      }
+    }
+    return out;
   }
 
   /**
@@ -416,27 +582,13 @@ export class ViewerIntegrationService {
   }
 
   /**
-   * Manually update selected elements (for testing or external triggers)
-   */
-  updateSelection(elementIds: string[]): void {
-    this.assemblyFacade.setSelectedElements(elementIds);
-  }
-
-  /**
-   * Programmatically select elements in the 3D viewer.
-   * Works in both direct (tarball) and federated (iframe) mode.
-   *
-   * Uses the web3d viewer.selection API which matches the pattern in
-   * fab-viewer-host's selectInViewer(): selection.change(() => { clear; add })
-   */
-  /**
-   * Clear all selections in the 3D viewer (both direct and iframe modes).
+   * Clear all selections in the 3D viewer (both federated and direct modes).
    */
   clearViewerSelection(): void {
     const viewer = this.viewerInstance();
 
-    if (!viewer && this.iframeBridge) {
-      this.iframeBridge.clearSelection();
+    if (!viewer && this.federatedBridge) {
+      this.federatedBridge.clearSelection();
       return;
     }
 
@@ -452,22 +604,20 @@ export class ViewerIntegrationService {
   async selectElementsInViewer(elementIds: string[]): Promise<boolean> {
     if (elementIds.length === 0) return false;
 
+    // ----- Federated (module federation) mode: composite ids pass through -----
+    // Must run BEFORE the numeric grouping below: federated element ids carry a
+    // GUID after the last '-' (never a numeric entity id), so groupElementsByModel
+    // would drop every id and bail out. Revit UniqueIds (BOM rows) are resolved
+    // to GUID composites first (idempotent for ids already in composite form).
+    if (!this.viewerInstance() && this.federatedBridge) {
+      this.federatedBridge.setSelection(this.resolveToViewerIds(elementIds));
+      return true;
+    }
+
     const modelGroups = this.groupElementsByModel(elementIds);
     if (modelGroups.size === 0) return false;
 
     const viewer = this.viewerInstance();
-
-    // ----- Federated (iframe) mode: use postMessage bridge -----
-    if (!viewer && this.iframeBridge) {
-      this.iframeBridge.clearSelection();
-      // Select the first model group (the iframe select clears + adds)
-      // then for subsequent groups we'd need additive select.
-      // Most assemblies are in a single model, so this covers the main case.
-      for (const [modelId, entityIds] of modelGroups) {
-        this.iframeBridge.selectElements(modelId, entityIds);
-      }
-      return true;
-    }
 
     // ----- Direct (tarball) mode: use viewer.selection API -----
     if (!viewer) {
@@ -570,47 +720,26 @@ export class ViewerIntegrationService {
   }
 
   /**
-   * Get information about the current viewer state for debugging
-   */
-  getViewerDebugInfo(): Record<string, any> {
-    const viewer = this.viewerInstance();
-    if (!viewer) {
-      return { status: 'no viewer instance' };
-    }
-
-    const models = viewer.getModels?.() || [];
-    const modelInfo = models.map((m: any) => ({
-      id: m.modelId || m.id,
-      entityCount: m.entityCount || m.objectCount || 'unknown',
-      hasRoot: !!m.root,
-    }));
-
-    const selectionInfo = viewer.selection
-      ? {
-          type: typeof viewer.selection,
-          hasSelectedModels: viewer.selection?.selectedModels instanceof Map,
-          selectedModelsSize: viewer.selection?.selectedModels?.size || 0,
-          methods: Object.keys(viewer.selection || {}).filter((k) => typeof viewer.selection[k] === 'function'),
-        }
-      : 'no selection object';
-
-    return {
-      viewerType: viewer.constructor?.name || 'unknown',
-      hasGetModels: typeof viewer.getModels === 'function',
-      modelCount: models.length,
-      models: modelInfo,
-      selection: selectionInfo,
-      viewerMethods: Object.keys(viewer)
-        .filter((k) => typeof viewer[k] === 'function')
-        .slice(0, 30),
-    };
-  }
-
-  /**
-   * Get all available element IDs from the viewer (for fake selection)
+   * Get every renderable element id known to the viewer. Consumers use this as
+   * the full element population: color-by modes ghost the ids NOT assigned to
+   * any assembly/WP, and the silent filter hides the complement of the focused
+   * set (review A3).
    */
   async getAvailableElementIds(): Promise<string[]> {
     const viewer = this.viewerInstance();
+
+    // ----- Federated (module federation) mode -----
+    if (!viewer && this.federatedBridge) {
+      const allIds: string[] = [];
+      for (const modelId of this.loadedFederatedModelIds) {
+        try {
+          allIds.push(...(await this.federatedBridge.getEntityIds(modelId)));
+        } catch {
+          // Best-effort per model; a model that fails to enumerate contributes nothing.
+        }
+      }
+      return allIds;
+    }
 
     if (!viewer) {
       return [];
@@ -1934,9 +2063,23 @@ export class ViewerIntegrationService {
   // ============================================
 
   /**
-   * Highlight elements in the viewer by manually changing their material colors
+   * Highlight elements with a temporary color override (visual feedback, not
+   * permanent coloring — cleared by {@link clearHighlights}).
    */
   async highlightElements(elementIds: string[], color?: string): Promise<void> {
+    if (elementIds.length === 0) return;
+
+    // ----- Federated (module federation) mode -----
+    if (!this.viewerInstance() && this.federatedBridge) {
+      const ids = this.resolveToViewerIds(elementIds);
+      if (ids.length === 0) return;
+      this.federatedBridge.colorize(ids, { color: color || this.SELECTION_HIGHLIGHT_COLOR });
+      for (const id of ids) {
+        this.highlightedElementIds.add(id);
+      }
+      return;
+    }
+
     const viewer = this.viewerInstance();
 
     if (!viewer) {
@@ -1970,9 +2113,36 @@ export class ViewerIntegrationService {
   }
 
   /**
-   * Clear highlights
+   * Clear highlights applied by {@link highlightElements}. In federated mode
+   * this resets ONLY the highlighted elements and re-applies any color-by
+   * color they carried before the highlight overrode it.
    */
   async clearHighlights(): Promise<void> {
+    // ----- Federated (module federation) mode -----
+    if (!this.viewerInstance() && this.federatedBridge) {
+      if (this.highlightedElementIds.size === 0) return;
+      const ids = Array.from(this.highlightedElementIds);
+      this.highlightedElementIds.clear();
+      this.federatedBridge.resetColors(ids);
+
+      // Restore prior color-by colors the highlight temporarily overwrote.
+      const byColor = new Map<string, string[]>();
+      for (const id of ids) {
+        const priorColor = this.colorizedElements.get(id);
+        if (!priorColor) continue;
+        const bucket = byColor.get(priorColor);
+        if (bucket) {
+          bucket.push(id);
+        } else {
+          byColor.set(priorColor, [id]);
+        }
+      }
+      for (const [priorColor, colorIds] of byColor) {
+        this.federatedBridge.colorize(colorIds, { color: priorColor });
+      }
+      return;
+    }
+
     const viewer = this.viewerInstance();
     if (!viewer) return;
 
@@ -1989,6 +2159,15 @@ export class ViewerIntegrationService {
    * Isolate elements (hide everything else)
    */
   async isolateElements(elementIds: string[]): Promise<void> {
+    // ----- Federated (module federation) mode: true isolate via the silent
+    // filter (hides the complement; restored by showAllElements). -----
+    if (!this.viewerInstance() && this.federatedBridge) {
+      const ids = this.resolveToViewerIds(elementIds);
+      if (ids.length === 0) return;
+      await this.applyFilter(ids);
+      return;
+    }
+
     const viewer = this.viewerInstance();
     if (!viewer) return;
 
@@ -2010,26 +2189,20 @@ export class ViewerIntegrationService {
    * Unlike `setCustomMaterial({opacity:0})`, this removes both surfaces
    * AND edges from the render passes.
    *
-   * Falls back to opacity-based hiding for iframe mode and viewers
+   * Falls back to opacity-based hiding for viewers
    * that do not expose `setVisibility`.
    */
   async hideElements(elementIds: string[]): Promise<void> {
     if (elementIds.length === 0) return;
 
-    const modelGroups = this.groupElementsByModel(elementIds);
-    const viewer = this.viewerInstance();
-
-    // --- Iframe (federated) mode: opacity-based fallback ---
-    if (!viewer && this.iframeBridge) {
-      const entries = Array.from(modelGroups.entries()).map(([modelId, ids]) => ({
-        modelId,
-        entityIds: ids,
-        color: '#000000',
-        opacity: 0,
-      }));
-      this.iframeBridge.colorizeElements(entries);
+    // --- Federated (module federation) mode: true visibility toggle ---
+    if (!this.viewerInstance() && this.federatedBridge) {
+      this.federatedBridge.setVisibility(elementIds, false);
       return;
     }
+
+    const modelGroups = this.groupElementsByModel(elementIds);
+    const viewer = this.viewerInstance();
 
     if (!viewer) return;
 
@@ -2070,18 +2243,14 @@ export class ViewerIntegrationService {
   async unhideElements(elementIds: string[]): Promise<void> {
     if (elementIds.length === 0) return;
 
-    const modelGroups = this.groupElementsByModel(elementIds);
-    const viewer = this.viewerInstance();
-
-    // --- Iframe mode ---
-    if (!viewer && this.iframeBridge) {
-      const entries = Array.from(modelGroups.entries()).map(([modelId, ids]) => ({
-        modelId,
-        entityIds: ids,
-      }));
-      this.iframeBridge.resetElementColors(entries);
+    // --- Federated (module federation) mode ---
+    if (!this.viewerInstance() && this.federatedBridge) {
+      this.federatedBridge.setVisibility(elementIds, true);
       return;
     }
+
+    const modelGroups = this.groupElementsByModel(elementIds);
+    const viewer = this.viewerInstance();
 
     if (!viewer) return;
 
@@ -2128,7 +2297,7 @@ export class ViewerIntegrationService {
    * Apply silent filter — truly hide every element NOT in `visibleElementIds`.
    *
    * Uses the web3d model visibility API to remove both surfaces and edges.
-   * Falls back to opacity-based hiding in iframe mode.
+   * Federated mode uses the bridge visibility toggle.
    *
    * @param visibleElementIds Element IDs that should remain visible.
    * @param allElementIds     Full set of known element IDs so we can
@@ -2140,17 +2309,47 @@ export class ViewerIntegrationService {
       return;
     }
 
-    const visibleSet = new Set(visibleElementIds);
-
     const all = allElementIds?.length ? allElementIds : await this.getAvailableElementIds();
-
-    const toHide = all.filter((id) => !visibleSet.has(id));
 
     // Restore any previous silent-filter hidden elements first
     if (this.silentFilterHiddenIds.size > 0) {
       await this.unhideElements(Array.from(this.silentFilterHiddenIds));
       this.silentFilterHiddenIds.clear();
     }
+
+    // In federated mode, assembly itemIds may be raw IFC GUIDs (e.g.
+    // "2WtyWiXibBUhNqJaGfbFsM") while allElementIds are composite IDs
+    // ("modelId.trb-2WtyWiXibBUhNqJaGfbFsM"). Compare by extracting the
+    // GUID suffix from composite IDs to match against visibleElementIds.
+    if (!this.viewerInstance() && this.federatedBridge) {
+      const visibleSet = new Set(visibleElementIds);
+      // Also add resolved composite forms so callers passing composite IDs work
+      const resolved = this.resolveToViewerIds(visibleElementIds);
+      for (const id of resolved) visibleSet.add(id);
+
+      const toHide = all.filter((id) => {
+        if (visibleSet.has(id)) return false;
+        // Extract GUID suffix from composite format "modelId.trb-{guid}"
+        const sep = id.indexOf('.trb-');
+        if (sep !== -1) {
+          const guid = id.substring(sep + 5);
+          if (visibleSet.has(guid)) return false;
+        }
+        return true;
+      });
+
+      if (toHide.length > 0) {
+        await this.hideElements(toHide);
+        for (const id of toHide) {
+          this.silentFilterHiddenIds.add(id);
+        }
+      }
+      return;
+    }
+
+    // Direct (tarball) mode: compute set difference and hide the complement
+    const visibleSet = new Set(visibleElementIds);
+    const toHide = all.filter((id) => !visibleSet.has(id));
 
     if (toHide.length > 0) {
       await this.hideElements(toHide);
@@ -2165,7 +2364,7 @@ export class ViewerIntegrationService {
    * Default is 1; larger values move the camera closer to the bounding volume (less padding).
    *
    * **Tarball / direct `web3d-viewer`:** this is passed on `{ models, tightness }` (see `zoomToElements`).
-   * **Federated iframe:** zoom uses `iframeBridge.fitToSelection()` only; this constant does not apply there.
+   * **Federated:** zoom uses the bridge's `fitToSelection()`; the remote applies its own default.
    */
   private static readonly ZOOM_TO_ELEMENTS_TIGHTNESS = 1.15;
 
@@ -2184,21 +2383,22 @@ export class ViewerIntegrationService {
     const modelGroups = this.groupElementsByModel(elementIds);
     const viewer = this.viewerInstance();
 
-    // Federated (iframe) mode: no direct `viewer.camera` — select entities then fit via bridge
-    if (!viewer && this.iframeBridge) {
-      if (modelGroups.size === 0) return;
-      this.isProgrammaticSelection.set(true);
-      try {
-        this.iframeBridge.clearSelection();
-        for (const [modelId, entityIds] of modelGroups) {
-          this.iframeBridge.selectElements(modelId, entityIds);
-        }
-        this.assemblyFacade.setSelectedElements(elementIds);
-        this.iframeBridge.fitToSelection?.();
+    // Federated (module federation) mode: select the entities then fit the
+    // camera to the selection. Composite ids go through untouched (GUID-based,
+    // never in modelGroups). The settle delay keeps the programmatic flag up
+    // until the echoed selection-changed event has been suppressed.
+    if (!viewer && this.federatedBridge) {
+      await this.runProgrammaticSelection(async () => {
+        const resolved = this.resolveToViewerIds(elementIds);
+        this.federatedBridge!.setSelection(resolved);
+        this.assemblyFacade.setSelectedElements(resolved);
+        this.federatedBridge!.fitToSelection();
         await new Promise<void>((resolve) => setTimeout(resolve, 300));
-      } finally {
-        this.isProgrammaticSelection.set(false);
-      }
+        // Keep focus targets visible after a silent-filter hide phase even when
+        // GUID-only resolution is incomplete; the port may enrich refs with
+        // entityIds from recent selection reports.
+        this.federatedBridge!.setVisibility(resolved, true);
+      });
       return;
     }
 
@@ -2363,7 +2563,9 @@ export class ViewerIntegrationService {
    */
   async selectAndZoomToElements(elementIds: string[]): Promise<void> {
     if (!elementIds.length) return;
-    await this.selectElementsInViewer(elementIds);
+    // zoomToElements already selects the entities and mirrors app state under
+    // the programmatic-selection guard before fitting the camera. A separate
+    // select here only double-sent the selection and leaked an unguarded echo.
     await this.zoomToElements(elementIds);
   }
 
@@ -2372,44 +2574,10 @@ export class ViewerIntegrationService {
   // ============================================
 
   /**
-   * Enter assembly creation mode.
-   * Delegates to the state machine for state tracking and to this service
-   * for visual effects (ghosting assigned elements).
-   */
-  /**
    * Whether assembly creation mode is currently active.
    */
   isCreationModeActive(): boolean {
     return this.stateMachine.isCreationMode();
-  }
-
-  /**
-   * Filter selection events during creation mode.
-   * @deprecated Use stateMachine.interceptSelection() instead.
-   */
-  filterSelectionForCreationMode(elementIds: string[]): string[] {
-    return this.stateMachine.interceptSelection(elementIds);
-  }
-
-  /**
-   * @deprecated Use stateMachine.updateExpansionMaps() instead.
-   */
-  setWpAssemblyExpansionMap(assemblies: IFabItem[], editingWpId: string | null): void {
-    this.stateMachine.updateExpansionMaps(assemblies, []);
-  }
-
-  /**
-   * @deprecated Use stateMachine.updateExpansionMaps() instead.
-   */
-  clearWpAssemblyExpansionMap(): void {
-    this.stateMachine.updateExpansionMaps([], []);
-  }
-
-  /**
-   * @deprecated Use stateMachine.interceptSelection() instead.
-   */
-  expandSelectionForWpAssemblies(elementIds: string[]): string[] {
-    return this.stateMachine.interceptSelection(elementIds);
   }
 
   /**
@@ -2451,34 +2619,33 @@ export class ViewerIntegrationService {
   async highlightAssembly(assembly: IFabItem): Promise<void> {
     if (!assembly.itemIds || assembly.itemIds.length === 0) return;
 
-    // Set the programmatic selection flag so iframe selection events are suppressed.
-    // Without this, the selection event from the iframe triggers onIframeSelectionChanged
+    // Run under the re-entrancy guard so the echoed viewer selection event is
+    // suppressed. Without this, the echo would re-enter the selection handler,
     // which may filter/re-select, creating a loop that clears the selection.
-    this.isProgrammaticSelection.set(true);
-    try {
-      const selected = await this.selectElementsInViewer(assembly.itemIds);
+    // The guard is ref-counted, so the nested zoomToElements call (tarball
+    // path) no longer clears it early.
+    await this.runProgrammaticSelection(async () => {
+      await this.selectElementsInViewer(assembly.itemIds!);
 
       // Zoom the camera to fit the selected assembly elements
-      if (this.iframeBridge?.fitToSelection) {
-        this.iframeBridge.fitToSelection();
+      if (this.federatedBridge) {
+        this.federatedBridge.fitToSelection();
       } else {
-        await this.zoomToElements(assembly.itemIds);
+        await this.zoomToElements(assembly.itemIds!);
       }
 
       // Allow a small delay for the viewer to process the selection before
-      // re-enabling event handling (the iframe fires events asynchronously).
+      // re-enabling event handling (viewer events fire asynchronously).
       await new Promise((resolve) => setTimeout(resolve, 500));
-    } finally {
-      this.isProgrammaticSelection.set(false);
-    }
+    });
   }
 
   /**
    * Zoom the camera to fit the current selection.
    */
   fitToSelection(): void {
-    if (this.iframeBridge?.fitToSelection) {
-      this.iframeBridge.fitToSelection();
+    if (this.federatedBridge) {
+      this.federatedBridge.fitToSelection();
       return;
     }
     const viewer = this.viewerInstance();
@@ -2545,7 +2712,7 @@ export class ViewerIntegrationService {
   /**
    * Apply opacity to an entire loaded model in one engine call (direct/tarball mode).
    * Uses `setCustomMaterial(null, { opacity })` — null entity list = whole model — matching
-   * the fab-3d-viewer ghost/transparency path. Iframe mode uses `FabViewerIframe.applyModelConfig` instead.
+   * the fab-3d-viewer ghost/transparency path (direct/tarball mode).
    *
    * @param opacity 0–1 (1 = fully opaque)
    */
@@ -2592,6 +2759,9 @@ export class ViewerIntegrationService {
   /** Track colorized elements for cleanup */
   private colorizedElements = new Map<string, string>(); // elementId -> color
 
+  /** Elements carrying a temporary highlight override (federated mode). */
+  private highlightedElementIds = new Set<string>();
+
   /**
    * Highlight currently selected elements with selection color
    * This is for visual feedback during selection, not permanent coloring
@@ -2625,12 +2795,26 @@ export class ViewerIntegrationService {
   /**
    * Colorize elements with a specific color and optional opacity (permanent until cleared).
    * Uses the web3d model.setCustomMaterial API (direct mode) or
-   * postMessage via iframe bridge (federated mode).
+   * the federated bridge (federated mode).
    *
    * @param opacity 0 = fully transparent (hidden), 1 = fully opaque (default)
    */
   async colorizeElements(elementIds: string[], color: string, opacity?: number): Promise<void> {
     if (elementIds.length === 0) return;
+
+    // ----- Federated (module federation) mode: composite ids pass through -----
+    // Before the numeric grouping: federated ids are GUID-composites that
+    // groupElementsByModel cannot parse.
+    if (!this.viewerInstance() && this.federatedBridge) {
+      this.federatedBridge.colorize(elementIds, {
+        color,
+        ...(opacity !== undefined ? { opacity } : {}),
+      });
+      for (const elementId of elementIds) {
+        this.colorizedElements.set(elementId, color);
+      }
+      return;
+    }
 
     const modelGroups = this.groupElementsByModel(elementIds);
     if (modelGroups.size === 0) {
@@ -2638,22 +2822,6 @@ export class ViewerIntegrationService {
     }
 
     const viewer = this.viewerInstance();
-
-    // ----- Federated (iframe) mode: use postMessage bridge -----
-    if (!viewer && this.iframeBridge) {
-      const entries = Array.from(modelGroups.entries()).map(([modelId, ids]) => ({
-        modelId,
-        entityIds: ids,
-        color,
-        ...(opacity !== undefined ? { opacity } : {}),
-      }));
-      this.iframeBridge.colorizeElements(entries);
-
-      for (const elementId of elementIds) {
-        this.colorizedElements.set(elementId, color);
-      }
-      return;
-    }
 
     // ----- Direct (tarball) mode: use model.setCustomMaterial -----
     if (!viewer) return;
@@ -2690,27 +2858,22 @@ export class ViewerIntegrationService {
 
   /**
    * Clear colors from specific elements (reset to default).
-   * Uses model.resetCustomMaterials (direct) or postMessage (iframe).
+   * Uses the federated bridge or model.resetCustomMaterials (direct).
    */
   async clearElementColors(elementIds: string[]): Promise<void> {
     if (elementIds.length === 0) return;
 
-    const modelGroups = this.groupElementsByModel(elementIds);
-    const viewer = this.viewerInstance();
-
-    // ----- Federated (iframe) mode -----
-    if (!viewer && this.iframeBridge) {
-      const entries = Array.from(modelGroups.entries()).map(([modelId, ids]) => ({
-        modelId,
-        entityIds: ids,
-      }));
-      this.iframeBridge.resetElementColors(entries);
-
+    // ----- Federated (module federation) mode -----
+    if (!this.viewerInstance() && this.federatedBridge) {
+      this.federatedBridge.resetColors(elementIds);
       for (const elementId of elementIds) {
         this.colorizedElements.delete(elementId);
       }
       return;
     }
+
+    const modelGroups = this.groupElementsByModel(elementIds);
+    const viewer = this.viewerInstance();
 
     // ----- Direct (tarball) mode -----
     if (!viewer) return;
@@ -2785,24 +2948,17 @@ export class ViewerIntegrationService {
     const GHOST_COLOR = '#9E9E9E';
     const GHOST_OPACITY = 0.25;
 
-    const modelGroups = this.groupElementsByModel(elementIds);
-    const viewer = this.viewerInstance();
-
-    // ----- Federated (iframe) mode -----
-    if (!viewer && this.iframeBridge) {
-      const entries = Array.from(modelGroups.entries()).map(([modelId, ids]) => ({
-        modelId,
-        entityIds: ids,
-        color: GHOST_COLOR,
-        opacity: GHOST_OPACITY,
-      }));
-      this.iframeBridge.colorizeElements(entries);
-
+    // ----- Federated (module federation) mode -----
+    if (!this.viewerInstance() && this.federatedBridge) {
+      this.federatedBridge.colorize(elementIds, { color: GHOST_COLOR, opacity: GHOST_OPACITY });
       for (const elementId of elementIds) {
         this.colorizedElements.set(elementId, GHOST_COLOR);
       }
       return;
     }
+
+    const modelGroups = this.groupElementsByModel(elementIds);
+    const viewer = this.viewerInstance();
 
     // ----- Direct (tarball) mode -----
     if (!viewer) return;
@@ -2840,14 +2996,20 @@ export class ViewerIntegrationService {
   /**
    * Colorize the model by assembly colors.
    * Each assembly's elements get the assembly's color.
-   * Unassigned elements are ghosted (grey + semi-transparent).
    * When `loosePartIds` is provided (e.g. WP Focus), those IDs are colored with
-   * {@link LOOSE_COMPONENTS_COLOR} instead of being ghosted; only remaining unassigned IDs are ghosted.
+   * {@link LOOSE_COMPONENTS_COLOR} instead of being ghosted.
+   *
+   * @param ghostUnassigned When true (default), unassigned elements are ghosted
+   *   (grey + semi-transparent). Pass false to leave them at full opacity — used
+   *   by the plain AssemblyMode visual rules, where dimming the rest of the model
+   *   is not wanted (only focus/silent-filter states and explicit "Color by"
+   *   actions ghost the unassigned remainder).
    */
   async colorizeByAssemblies(
     assemblies: IFabItem[],
     allElementIds: string[],
-    loosePartIds?: string[]
+    loosePartIds?: string[],
+    ghostUnassigned = true
   ): Promise<void> {
     await this.clearAllColors();
     await this.resetElementsTransparency(allElementIds);
@@ -2870,10 +3032,10 @@ export class ViewerIntegrationService {
       if (looseVisible.length > 0) {
         await this.colorizeElements(looseVisible, LOOSE_COMPONENTS_COLOR);
       }
-      if (trueUnassigned.length > 0) {
+      if (ghostUnassigned && trueUnassigned.length > 0) {
         await this.setElementsGhosted(trueUnassigned);
       }
-    } else if (unassignedIds.length > 0) {
+    } else if (ghostUnassigned && unassignedIds.length > 0) {
       await this.setElementsGhosted(unassignedIds);
     }
   }
@@ -2883,12 +3045,16 @@ export class ViewerIntegrationService {
    * Each WP's elements are colored with the WP's own color. This includes:
    *  - Assembly elements (assemblies assigned to the WP)
    *  - Loose part elements (elements directly in the WP, not in any assembly)
-   * Unassigned elements are ghosted (grey + semi-transparent).
+   *
+   * @param ghostUnassigned When true (default), elements in no WP are ghosted
+   *   (grey + semi-transparent). Pass false to leave them at full opacity — see
+   *   {@link colorizeByAssemblies} for the rationale (plain WorkPackageMode).
    */
   async colorizeByWorkPackages(
     workPackages: IFabItem[],
     assemblies: IFabItem[],
-    allElementIds: string[]
+    allElementIds: string[],
+    ghostUnassigned = true
   ): Promise<void> {
     await this.clearAllColors();
     await this.resetElementsTransparency(allElementIds);
@@ -2931,7 +3097,7 @@ export class ViewerIntegrationService {
 
     // Ghost unassigned elements
     const unassignedIds = allElementIds.filter((id) => !assignedIds.has(id));
-    if (unassignedIds.length > 0) {
+    if (ghostUnassigned && unassignedIds.length > 0) {
       await this.setElementsGhosted(unassignedIds);
     }
   }
@@ -2977,26 +3143,6 @@ export class ViewerIntegrationService {
    */
   getElementColor(elementId: string): string | undefined {
     return this.colorizedElements.get(elementId);
-  }
-
-  // ============================================
-  // CLEANUP
-  // ============================================
-
-  /**
-   * Clear all cached data
-   */
-  clearCache(): void {
-    this.elementMappings.clear();
-  }
-
-  /**
-   * Disconnect from viewer
-   */
-  disconnect(): void {
-    this.viewerInstance.set(null);
-    this.currentModelId.set('');
-    this.clearCache();
   }
 
   // ============================================
@@ -3216,11 +3362,6 @@ export class ViewerIntegrationService {
 
         const createdDate = properties.createdDate || properties.createdAt || properties.dateCreated || undefined;
 
-        const MOCK_MATERIALS = ['Carbon', 'Stainless', 'Copper', 'Malleable', 'Aluminum', 'PVC', 'Alloy'];
-        const matCount = 1 + Math.floor(Math.random() * 2);
-        const shuffled = [...MOCK_MATERIALS].sort(() => Math.random() - 0.5);
-        const materials = shuffled.slice(0, matCount);
-
         const assembly: IFabItem = {
           fabItemType: 'assembly',
           id: `${modelId}::${String(assemblyId)}`,
@@ -3232,7 +3373,6 @@ export class ViewerIntegrationService {
             ready: ready,
             assemblyStatus: status as any,
           },
-          materials,
           workPackageId: workPackageId ? String(workPackageId) : undefined,
           createdBy: createdBy ? String(createdBy) : undefined,
           createdDate: createdDate ? new Date(createdDate) : undefined,
