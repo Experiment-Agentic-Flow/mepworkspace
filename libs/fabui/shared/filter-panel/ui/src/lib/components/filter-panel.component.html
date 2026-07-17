@@ -80,6 +80,7 @@
             (selectAll)="onSelectAll(section.id, true)"
             (deselectAll)="onSelectAll(section.id, false)"
             (expandedChanged)="onSectionExpandedChanged(section.id, $event)"
+             [preserveInputOrder]="section.preserveInputOrder ?? false"
           >
           </fabui-filter-section>
         }

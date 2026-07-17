@@ -80,6 +80,13 @@
     "tagMaxLength": "Each tag can be up to {{max}} characters",
     "tagMaxCount": "You can add up to {{max}} tags"
   },
+  "status": {
+    "draft": "Draft",
+    "ready": "Ready for Fab",
+    "released": "Released to Shop",
+    "in-progress": "In Progress",
+    "complete": "Complete"
+  },
   "toast": {
     "created": "Work package created",
     "updated": "Work package updated",
