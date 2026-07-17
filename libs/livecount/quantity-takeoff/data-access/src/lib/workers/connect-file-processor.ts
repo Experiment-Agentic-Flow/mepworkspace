@@ -675,16 +675,6 @@ export class ConnectFileProcessor {
   }
 
   /**
-   * Determines whether a property value should be treated as "no value" for aggregation purposes.
-   * @param value The raw property value to check
-   * @returns True if the value is null, undefined, or an empty/whitespace-only string
-   * @private
-   */
-  private isBlankPropertyValue(value: unknown): boolean {
-    return value === null || value === undefined || (typeof value === 'string' && value.trim() === '');
-  }
-
-  /**
    * Aggregates a descriptive property by checking for value consistency AND field presence
    * @param values Array of property values to aggregate
    * @param totalRowCount Total number of rows in the group being aggregated
@@ -694,14 +684,6 @@ export class ConnectFileProcessor {
    * Example: If 2 rows have "Level 1" and 1 row is missing the field, result is "Varies" (not "Level 1")
    */
   private aggregateDescriptiveProperty(values: PropertyDetail[], totalRowCount: number): PropertyDetail {
-    // If every row that has this property present is blank (empty string, whitespace-only, null,
-    // or undefined), there's no real conflicting data — even if some other rows are missing the
-    // property entirely. Treat this as "no value" rather than "Varies".
-    // This handles cases like: ["", null, "  "] -> "" and [missing, "", missing] -> ""
-    if (values.every((v) => this.isBlankPropertyValue(v.value))) {
-      return { ...values[0], value: '' };
-    }
-
     const existingValueCount = values.length;
 
     // Check if all rows in the group have this field
