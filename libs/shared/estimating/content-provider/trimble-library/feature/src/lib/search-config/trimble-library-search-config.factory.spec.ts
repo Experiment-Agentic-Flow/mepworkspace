@@ -32,7 +32,7 @@ describe('TrimbleLibrarySearchConfigFactory', () => {
     componentSearchConfigFactory.columnFactory = MockService(ColumnFactory, {
       getColumns: () => of([{ dataField: 'column-a', caption: '' }]),
     });
-    
+
     authenticateApi = MockService(AuthenticateApi, {
       get userId() {
         return signal(null);

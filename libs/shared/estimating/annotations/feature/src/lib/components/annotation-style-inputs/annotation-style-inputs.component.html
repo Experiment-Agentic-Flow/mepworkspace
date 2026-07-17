@@ -21,7 +21,7 @@
           placeholder="{{ differentValues.areDifferentValuesForRadius ? t('multipleValues') : '' }}"
           min="1"
           max="200"
-          onkeydown="return event.keyCode !== 190"
+          onkeydown="return event.keyCode !== 190;"
         />
         @if (this.formControls.radius.dirty && this.formControls.radius.errors?.required) {
           <label class="theme-input-error-message">

@@ -40,7 +40,7 @@ import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-a
 describe('AnnotationsEffects', () => {
   let actions$: Observable<any>;
   let annotationEffects: AnnotationsEffects;
-  let notifyDetachedWindowService: NotifyDetachedWindowService; 
+  let notifyDetachedWindowService: NotifyDetachedWindowService;
   let annotationsFacade: AnnotationsFacade;
   let annotationsService: AnnotationsService;
   let drawingFacade: DrawingsFacade;
@@ -75,8 +75,8 @@ describe('AnnotationsEffects', () => {
     authenticateApi.userId$ = of('');
     authenticateApi.userName$ = of('');
     spyOnAllFunctions(authenticateApi);
-    
-    notifyDetachedWindowService = MockService(NotifyDetachedWindowService);  
+
+    notifyDetachedWindowService = MockService(NotifyDetachedWindowService);
     spyOnAllFunctions(notifyDetachedWindowService);
 
     stylesFacade = MockService(StylesFacade, {
@@ -126,8 +126,6 @@ describe('AnnotationsEffects', () => {
         provideMockActions(() => actions$),
       ],
     });
-
-
   });
 
   it('should be created', () => {

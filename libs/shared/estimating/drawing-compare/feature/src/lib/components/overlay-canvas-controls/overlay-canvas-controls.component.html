@@ -36,11 +36,11 @@
   @if (this.inManualAlignMode) {
     <div class="panel-card dimensions-card">
       <div class="dimensions-section">
-          <span class="dimensions-title">{{ t('dimensionsAndRotation') }}</span>
+        <span class="dimensions-title">{{ t('dimensionsAndRotation') }}</span>
         <div class="dimension-inputs">
           <div class="input-field editable-field">
             <span class="input-prefix">
-                <img class="input-image"src="assets/estimation/images/width.svg" title="Width" />
+              <img class="input-image" src="assets/estimation/images/width.svg" title="Width" />
             </span>
             <input
               type="number"
@@ -93,22 +93,30 @@
               <span class="rotation-suffix">°</span>
             </div>
             <div class="rotation-stepper" (click)="$event.stopPropagation()">
-              <button type="button" class="rotation-stepper-button" aria-label="Increase rotation"
+              <button
+                type="button"
+                class="rotation-stepper-button"
+                aria-label="Increase rotation"
                 (mousedown)="startContinuousStep(1, rotationInput)"
                 (mouseup)="stopContinuousStep()"
                 (mouseleave)="stopContinuousStep()"
                 (touchstart)="startContinuousStep(1, rotationInput); $event.preventDefault()"
                 (touchend)="stopContinuousStep()"
-                (touchcancel)="stopContinuousStep()">
+                (touchcancel)="stopContinuousStep()"
+              >
                 <span class="rotation-stepper-icon rotation-stepper-icon--up" aria-hidden="true"></span>
               </button>
-              <button type="button" class="rotation-stepper-button" aria-label="Decrease rotation"
+              <button
+                type="button"
+                class="rotation-stepper-button"
+                aria-label="Decrease rotation"
                 (mousedown)="startContinuousStep(-1, rotationInput)"
                 (mouseup)="stopContinuousStep()"
                 (mouseleave)="stopContinuousStep()"
                 (touchstart)="startContinuousStep(-1, rotationInput); $event.preventDefault()"
                 (touchend)="stopContinuousStep()"
-                (touchcancel)="stopContinuousStep()">
+                (touchcancel)="stopContinuousStep()"
+              >
                 <span class="rotation-stepper-icon rotation-stepper-icon--down" aria-hidden="true"></span>
               </button>
             </div>
