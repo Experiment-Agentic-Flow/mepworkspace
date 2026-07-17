@@ -494,9 +494,7 @@ describe('QuantityTakeoffManagerFacade', () => {
         { id: 'item-1', estimateId: 'est1' } as ConnectFileItem,
         { id: 'item-2', estimateId: 'est1', parentId: 'item-1' } as ConnectFileItem,
       ];
-      const updatedParents: ConnectFileItem[] = [
-        { id: 'parent-1', estimateId: 'est1' } as ConnectFileItem,
-      ];
+      const updatedParents: ConnectFileItem[] = [{ id: 'parent-1', estimateId: 'est1' } as ConnectFileItem];
 
       const subject = TestBed.inject(QuantityTakeoffManagerFacade);
       subject.deleteTakeoffEntries(entriesToDelete, updatedParents);

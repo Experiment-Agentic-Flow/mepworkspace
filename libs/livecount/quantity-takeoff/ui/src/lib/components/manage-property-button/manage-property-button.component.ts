@@ -12,7 +12,13 @@ import { MergePropertiesModalComponent } from '../merge-properties-modal/merge-p
   templateUrl: './manage-property-button.component.html',
   styleUrls: ['./manage-property-button.component.scss'],
   standalone: true,
-  imports: [TranslocoModule, DxPopupModule, DxDropDownButtonModule, ManagePropertyContainerComponent, MergePropertiesModalComponent],
+  imports: [
+    TranslocoModule,
+    DxPopupModule,
+    DxDropDownButtonModule,
+    ManagePropertyContainerComponent,
+    MergePropertiesModalComponent,
+  ],
 })
 export class ManagePropertyButtonComponent {
   @Input() activeColumnsList: PropertyInfo[];
