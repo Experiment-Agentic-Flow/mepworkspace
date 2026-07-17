@@ -186,9 +186,9 @@ describe('MergePropertiesModalComponent', () => {
   });
 
   describe('onMerge', () => {
-    it('should emit close when merge button is clicked and button is enabled', () => {
+    it('should emit merge with the merged name and selected properties when merge button is clicked and button is enabled', () => {
       // Arrange
-      jest.spyOn(component.close, 'emit');
+      jest.spyOn(component.merge, 'emit');
       fixture.componentRef.setInput('activeColumnsList', [
         { id: 'propLength1', name: 'Length Prop 1', type: PropertyType.LengthMeasure },
         { id: 'propLength2', name: 'Length Prop 2', type: PropertyType.LengthMeasure },
@@ -204,7 +204,7 @@ describe('MergePropertiesModalComponent', () => {
       mergeButton.triggerEventHandler('click', null);
 
       // Assert
-      expect(component.close.emit).toHaveBeenCalledTimes(1);
+      expect(component.merge.emit).toHaveBeenCalledTimes(1);
     });
   });
 

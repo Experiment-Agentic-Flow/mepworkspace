@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { AngularSplitModule } from 'angular-split';
 import { DxScrollViewModule, DxButtonModule, DxTooltipModule } from 'devextreme-angular';
-import { PropertyInfo, PropertyType } from '@hcworkspace/livecount/models/model';
+import { PropertyInfo, PropertyOrigin, PropertyType } from '@hcworkspace/livecount/models/model';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { Subject, takeUntil } from 'rxjs';
 import {
@@ -196,7 +196,7 @@ export class ManagePropertyContainerComponent implements OnInit, OnDestroy {
       name: event.name,
       type: event.type as PropertyType,
       isHidden: false,
-      isCustomProperty: true,
+      propertyOrigin: PropertyOrigin.Custom,
       activatedDate: new Date(),
     };
     this.activeColumnsList = [...this.activeColumnsList, customProperty];

@@ -1,6 +1,7 @@
 import { GridViewsApi } from '@hcworkspace/shared/estimating/grid-views/api';
 import {
   CustomPropertiesFacade,
+  MergePropertiesFacade,
   QuantityTakeoffManagerFacade,
   QuantityTakeoffService,
   ConnectFileItem,
@@ -35,7 +36,7 @@ import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { CommonModule } from '@angular/common';
 import { clearSelectedAnnotation, CORE_CONNECT_FILE_ITEM_ATTRIBUTES } from '../../constants/constants';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
-import { ActivePropertiesInfo, Model3D, PropertyInfo, PropertyType } from '@hcworkspace/livecount/models/model';
+import { ActivePropertiesInfo, Model3D, PropertyInfo, PropertyOrigin, PropertyType } from '@hcworkspace/livecount/models/model';
 import { ModelsApi } from '@hcworkspace/livecount/models/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
@@ -87,6 +88,7 @@ let canvasManager: jest.Mocked<Partial<CanvasManager>>;
 let drawingsApi: DrawingsApi;
 let featureFlagsApi: jest.Mocked<FeatureFlagsApi>;
 let customPropertiesFacade: CustomPropertiesFacade;
+let mergePropertiesFacade: MergePropertiesFacade;
 
 describe(TakeoffItemGridComponent.name, () => {
   beforeEach(async () => {
@@ -244,6 +246,13 @@ describe(TakeoffItemGridComponent.name, () => {
       saveCustomProperties: jest.fn(),
     });
 
+    mergePropertiesFacade = MockService(MergePropertiesFacade, {
+      mergeProperties: signal([]),
+      saveMergePropertySuccess$: EMPTY,
+      saveMergePropertyFailure$: EMPTY,
+      saveMergeProperty: jest.fn(),
+    });
+
     const quantityTakeoffGridsCoordinatorService = MockService(QuantityTakeoffGridsCoordinatorService, {
       activeAddTakeoffWorkflow$: EMPTY,
     });
@@ -288,6 +297,7 @@ describe(TakeoffItemGridComponent.name, () => {
           useValue: { getFlagStatus: jest.fn().mockReturnValue(() => false) },
         },
         { provide: CustomPropertiesFacade, useFactory: () => customPropertiesFacade },
+        { provide: MergePropertiesFacade, useFactory: () => mergePropertiesFacade },
         provideMockStore({ initialState: {} }),
         provideZoneChangeDetection(),
       ],
@@ -444,6 +454,7 @@ describe(TakeoffItemGridComponent.name, () => {
               type: 5,
               modelName: 'Model 1',
               modelId: 'model1',
+              propertyOrigin: PropertyOrigin.Model3D,
             },
             {
               id: 'XDim,IfcRectangleProfile_model1',
@@ -452,6 +463,7 @@ describe(TakeoffItemGridComponent.name, () => {
               type: 0,
               modelName: 'Model 1',
               modelId: 'model1',
+              propertyOrigin: PropertyOrigin.Model3D,
             },
           ];
           const result = (component as any).convertModelPSetDefinitionsToPropertyInfos(psetDefinitionsResponse, {
@@ -510,6 +522,7 @@ describe(TakeoffItemGridComponent.name, () => {
               type: PropertyType.StringValue,
               modelName: 'Model 1',
               modelId: 'model1',
+              propertyOrigin: PropertyOrigin.Model3D,
             },
           ]);
         });
@@ -570,6 +583,7 @@ describe(TakeoffItemGridComponent.name, () => {
               type: PropertyType.StringValue,
               modelName: 'Model 1',
               modelId: 'model1',
+              propertyOrigin: PropertyOrigin.Model3D,
             },
             {
               id: 'Width,IfcDimensions_model1',
@@ -578,6 +592,7 @@ describe(TakeoffItemGridComponent.name, () => {
               type: PropertyType.IntValue,
               modelName: 'Model 1',
               modelId: 'model1',
+              propertyOrigin: PropertyOrigin.Model3D,
             },
           ]);
         });
@@ -626,6 +641,7 @@ describe(TakeoffItemGridComponent.name, () => {
               type: 5,
               modelName: 'Model 1',
               modelId: 'model1',
+              propertyOrigin: PropertyOrigin.Model3D,
             },
             {
               id: 'XDim,IfcRectangleProfile_model1',
@@ -634,6 +650,7 @@ describe(TakeoffItemGridComponent.name, () => {
               type: 0,
               modelName: 'Model 1',
               modelId: 'model1',
+              propertyOrigin: PropertyOrigin.Model3D,
             },
           ];
           const result = (component as any).convertModelPSetDefinitionsToPropertyInfos(psetDefinitionsResponse, model);
@@ -3550,7 +3567,7 @@ describe(TakeoffItemGridComponent.name, () => {
 
       requestAnimationFrame(() => {
         expect(gridConfig.getCustomPropertyColumnConfig).toHaveBeenCalledWith(
-          expect.objectContaining({ id: 'cp-001', isCustomProperty: true })
+          expect.objectContaining({ id: 'cp-001', propertyOrigin: PropertyOrigin.Custom })
         );
         expect(gridConfig.getPropertiesColumnConfiguration).not.toHaveBeenCalledWith('cp-001');
         expect(component.gridOptions.columns).toHaveLength(2);
@@ -4442,8 +4459,8 @@ describe(TakeoffItemGridComponent.name, () => {
       };
 
       component.onColumnConfigurationApplied([
-        { id: 'column1', name: 'Column 1', isCustomProperty: false } as any,
-        { id: 'cp-new', name: 'New Custom Prop', isCustomProperty: true, type: PropertyType.Count } as any,
+        { id: 'column1', name: 'Column 1', propertyOrigin: PropertyOrigin.Model3D } as any,
+        { id: 'cp-new', name: 'New Custom Prop', propertyOrigin: PropertyOrigin.Custom, type: PropertyType.Count } as any,
       ]);
 
       saveFailureSubject.next({ error: 'fail' });
@@ -4816,7 +4833,7 @@ describe(TakeoffItemGridComponent.name, () => {
 
       const col = component.activeColumnsList.find((c) => c.id === 'cp-001');
       expect(col).toBeDefined();
-      expect(col?.isCustomProperty).toBe(true);
+      expect(col?.propertyOrigin).toBe(PropertyOrigin.Custom);
       expect(col?.name).toBe('Wall Thickness');
     });
 
@@ -4853,7 +4870,7 @@ describe(TakeoffItemGridComponent.name, () => {
       };
       setupComponent([cp1, cp2]);
 
-      const customCols = component.activeColumnsList.filter((c) => c.isCustomProperty);
+      const customCols = component.activeColumnsList.filter((c) => c.propertyOrigin === PropertyOrigin.Custom);
       expect(customCols.length).toBe(2);
       expect(customCols.some((c) => c.id === 'cp-A')).toBe(true);
       expect(customCols.some((c) => c.id === 'cp-B')).toBe(true);
@@ -4862,7 +4879,7 @@ describe(TakeoffItemGridComponent.name, () => {
     it('should not add any custom property columns when the facade returns an empty array', () => {
       setupComponent([]);
 
-      expect(component.activeColumnsList.filter((c) => c.isCustomProperty)).toHaveLength(0);
+      expect(component.activeColumnsList.filter((c) => c.propertyOrigin === PropertyOrigin.Custom)).toHaveLength(0);
     });
   });
 });

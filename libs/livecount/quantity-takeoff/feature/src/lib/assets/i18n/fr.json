@@ -140,5 +140,9 @@
   "customProperties": {
     "saveSuccessful": "Propriétés personnalisées enregistrées avec succès",
     "saveFailed": "Échec de l'enregistrement des propriétés personnalisées"
+  },
+  "mergeProperties": {
+    "saveSuccessful": "La propriété fusionnée a été ajoutée avec succès",
+    "saveFailed": "Échec de l'ajout de la propriété fusionnée"
   }
 }

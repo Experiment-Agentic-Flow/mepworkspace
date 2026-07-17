@@ -17,3 +17,4 @@ export * from './lib/filter-category-type';
 export * from './lib/connect-file.constants';
 export * from './lib/quantity-takeoff-item-type-ifc-class-names';
 export * from './lib/element-custom-property-values';
+export * from './lib/merge-properties-detail';
