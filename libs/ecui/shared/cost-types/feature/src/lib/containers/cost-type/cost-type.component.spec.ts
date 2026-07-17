@@ -41,11 +41,11 @@ describe('CostTypeTableComponent', () => {
   let allCostTypes: EditingCostTypeRow[] = [];
   let allCostTypeDtos: CostTypeDto[] = [];
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     const costTypeSerivceStub = <any>{
       add: (dto: CostTypeDto) => of(dto),
-      update: () => of(undefined)
-    }
+      update: () => of(undefined),
+    };
 
     const costtypeFacadeStub = <any>{
       get allCosttypes$() {
@@ -122,7 +122,7 @@ describe('CostTypeTableComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
         TranslocoLocaleModule,
         StoreModule.forRoot({}),
@@ -142,7 +142,7 @@ describe('CostTypeTableComponent', () => {
         { provide: SnackbarService, useFactory: () => snackBarServiceStub },
         { provide: NavigationFacade, useFactory: () => navigationFacadeStub },
         { provide: CosttypeService, useFactory: () => costTypeSerivceStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -280,7 +280,8 @@ describe('CostTypeTableComponent', () => {
   });
 
   describe('component creation', () => {
-    it('should create', () => { // COVERAGE_ONLY
+    it('should create', () => {
+      // COVERAGE_ONLY
       expect(component).toBeTruthy();
     });
   });
@@ -332,12 +333,24 @@ describe('CostTypeTableComponent', () => {
 
       component.showSnackbar('test message', SnackbarEntryMessageType.Success, SnackbarEntryActionType.Undo);
       fixture.detectChanges();
-      expect(spy).toHaveBeenCalledWith('cost-types', SnackbarEntryMessageType.Success, 'test message', SnackbarEntryActionType.Undo);
+      expect(spy).toHaveBeenCalledWith(
+        'cost-types',
+        SnackbarEntryMessageType.Success,
+        'test message',
+        SnackbarEntryActionType.Undo
+      );
 
       const data = allCostTypes.find((ct) => ct.costType.id === '1');
       component.showSnackbar('test message 2', SnackbarEntryMessageType.Success, SnackbarEntryActionType.Undo, data);
       fixture.detectChanges();
-      expect(spy).toHaveBeenCalledWith('cost-types', SnackbarEntryMessageType.Success, 'test message 2', SnackbarEntryActionType.Undo, expect.any(Function), data);
+      expect(spy).toHaveBeenCalledWith(
+        'cost-types',
+        SnackbarEntryMessageType.Success,
+        'test message 2',
+        SnackbarEntryActionType.Undo,
+        expect.any(Function),
+        data
+      );
       expect(spy).toHaveBeenCalledTimes(2);
     });
   });
@@ -458,7 +471,7 @@ describe('CostTypeTableComponent', () => {
       costType.costType = null;
       const costTypesFacade = TestBed.inject(CosttypesFacade);
       const clearSpy = jest.spyOn(costTypesFacade, 'clearCostTypeLoadError');
-      jest.spyOn(costTypesFacade, 'loadError$', 'get').mockReturnValue(of({error: "oops", status: 404}) as any);
+      jest.spyOn(costTypesFacade, 'loadError$', 'get').mockReturnValue(of({ error: 'oops', status: 404 }) as any);
       component.ngOnInit();
       expect(component.costTypesLoadError).toBe(true);
       expect(clearSpy).toHaveBeenCalled();
@@ -499,9 +512,7 @@ describe('CostTypeTableComponent', () => {
     it('should check ngOnInit calls - getUpdated$ when update matches a row in allCostTypes', () => {
       component.allCostTypes = allCostTypes;
       const costTypesFacade = TestBed.inject(CosttypesFacade);
-      const spy = jest.spyOn(costTypesFacade, 'getUpdated$', 'get').mockReturnValue(
-        of(allCostTypeDtos[0]) as any
-      );
+      const spy = jest.spyOn(costTypesFacade, 'getUpdated$', 'get').mockReturnValue(of(allCostTypeDtos[0]) as any);
       jest.spyOn(costTypesFacade, 'allCosttypes$', 'get').mockReturnValue(of(allCostTypeDtos) as any);
       component.ngOnInit();
       expect(spy).toHaveBeenCalled();
@@ -517,7 +528,11 @@ describe('CostTypeTableComponent', () => {
       allCostTypeService.mockReturnValue(of(allCostTypeDtos) as any);
       const snackbarSpy = jest.spyOn(component, 'showSnackbar');
       component.ngOnInit();
-      expect(snackbarSpy).toHaveBeenCalledWith(expect.any(String), SnackbarEntryMessageType.Success, SnackbarEntryActionType.None);
+      expect(snackbarSpy).toHaveBeenCalledWith(
+        expect.any(String),
+        SnackbarEntryMessageType.Success,
+        SnackbarEntryActionType.None
+      );
     });
 
     xit('should check ngOnInit calls - getDuplicatedCostType$', () => {
@@ -547,7 +562,13 @@ describe('CostTypeTableComponent', () => {
       const spy = jest.spyOn(component, 'showSnackbar');
       component.ngOnInit();
       expect(component.allCostTypes[0].pendingDelete).toBeFalsy();
-      expect(spy).toHaveBeenCalledWith(expect.any(String), SnackbarEntryMessageType.Success, SnackbarEntryActionType.Undo, costType, expect.any(Function));
+      expect(spy).toHaveBeenCalledWith(
+        expect.any(String),
+        SnackbarEntryMessageType.Success,
+        SnackbarEntryActionType.Undo,
+        costType,
+        expect.any(Function)
+      );
       expect(component.costTypeIndex).toBe(0);
 
       costType.isMoreClicked = false;
@@ -555,7 +576,8 @@ describe('CostTypeTableComponent', () => {
       expect(component.allCostTypes[0].pendingDelete).toBeFalsy();
     });
 
-    it('else part - should check ngOnInit calls - createdId$', () => { // COVERAGE_ONLY
+    it('else part - should check ngOnInit calls - createdId$', () => {
+      // COVERAGE_ONLY
       const costTypesFacade = TestBed.inject(CosttypesFacade);
       jest.spyOn(costTypesFacade, 'createdId$', 'get').mockReturnValue(of('1') as any);
       component.ngOnInit();
@@ -570,7 +592,8 @@ describe('CostTypeTableComponent', () => {
       expect(component.allCostTypes.length).toBe(1);
     });
 
-    it('else part - should check ngOnInit calls - deletedCostType$', () => { // COVERAGE_ONLY
+    it('else part - should check ngOnInit calls - deletedCostType$', () => {
+      // COVERAGE_ONLY
       const costTypesFacade = TestBed.inject(CosttypesFacade);
       jest.spyOn(costTypesFacade, 'deletedCostType$', 'get').mockReturnValue(of('1') as any);
       component.ngOnInit();
@@ -580,9 +603,9 @@ describe('CostTypeTableComponent', () => {
     it('else part - should check ngOnInit calls - restoredCostType$', () => {
       component.allCostTypes = [];
       const costTypesFacade = TestBed.inject(CosttypesFacade);
-      const spy = jest.spyOn(costTypesFacade, 'restoredCostType$', 'get').mockReturnValue(
-        of(allCostTypeDtos[0]) as any
-      );
+      const spy = jest
+        .spyOn(costTypesFacade, 'restoredCostType$', 'get')
+        .mockReturnValue(of(allCostTypeDtos[0]) as any);
       component.ngOnInit();
       expect(component.allCostTypes.length).toBe(1);
 
@@ -616,7 +639,8 @@ describe('CostTypeTableComponent', () => {
   });
 
   describe('showSpaceOnNewRowError', () => {
-    it('should cover showSpaceOnNewRowError', () => { // COVERAGE_ONLY
+    it('should cover showSpaceOnNewRowError', () => {
+      // COVERAGE_ONLY
       component.showSpace = false;
       component.allCostTypes = allCostTypes;
       component.allCostTypes[component.allCostTypes.length - 1].divCostTypeRow = undefined;
@@ -629,7 +653,8 @@ describe('CostTypeTableComponent', () => {
       expect(component.showSpace).toBeTruthy();
     });
 
-    it('should cover else part for showSpaceOnNewRowError', () => { // COVERAGE_ONLY
+    it('should cover else part for showSpaceOnNewRowError', () => {
+      // COVERAGE_ONLY
       component.showSpaceOnNewRowError(false);
       expect(component.showSpace).toBeFalsy();
     });
@@ -659,7 +684,11 @@ describe('CostTypeTableComponent', () => {
       component.onDuplicate(component.allCostTypes[0].costType.id);
       expect(component.allCostTypes.length).toBe(allCostTypes.length + 1);
       expect(component.allCostTypes[allCostTypes.length].costType.name).not.toBe(originalName);
-      expect(snackbarSpy).toHaveBeenCalledWith(expect.any(String), SnackbarEntryMessageType.Success, SnackbarEntryActionType.None);
+      expect(snackbarSpy).toHaveBeenCalledWith(
+        expect.any(String),
+        SnackbarEntryMessageType.Success,
+        SnackbarEntryActionType.None
+      );
     });
   });
 });

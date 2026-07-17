@@ -5,11 +5,7 @@ jest.mock('@hcworkspace/fabui/viewer3D/data-access', () => ({
 }));
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import {
-  loadFab3DRemote,
-  Viewer3DDataAccessConfig,
-  Viewer3DService,
-} from '@hcworkspace/fabui/viewer3D/data-access';
+import { loadFab3DRemote, Viewer3DDataAccessConfig, Viewer3DService } from '@hcworkspace/fabui/viewer3D/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY } from 'rxjs';

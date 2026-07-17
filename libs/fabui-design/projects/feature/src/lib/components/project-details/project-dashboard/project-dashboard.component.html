@@ -4,7 +4,9 @@
     <div class="status-banner" [class]="projectStatusClass()">
       <div class="status-content">
         <modus-wc-icon name="info" decorative size="sm"></modus-wc-icon>
-        <span class="status-text">Project Status: <strong>{{ projectStatusLabel() }}</strong></span>
+        <span class="status-text"
+          >Project Status: <strong>{{ projectStatusLabel() }}</strong></span
+        >
       </div>
       <div class="status-summary">
         {{ completedWorkPackages() }} of {{ totalWorkPackages() }} Work Packages Completed
@@ -39,319 +41,325 @@
     <!-- 3D Viewer Launch Tile -->
     @if (showProjectDashboard3dModels()) {
       <div class="section-card viewer-card">
-      <div class="section-header">
-        <div class="section-title-group">
-          <h2 class="section-title">3D Models</h2>
-          <modus-wc-badge color="primary" variant="counter" size="sm">
-            {{ totalModels() }}
-          </modus-wc-badge>
+        <div class="section-header">
+          <div class="section-title-group">
+            <h2 class="section-title">3D Models</h2>
+            <modus-wc-badge color="primary" variant="counter" size="sm">
+              {{ totalModels() }}
+            </modus-wc-badge>
+          </div>
         </div>
-      </div>
 
-      <div class="model-list">
-        @if (loadingModels()) {
-          <div class="models-loading-state">
-            <modus-wc-loader variant="ring" color="primary" size="md" ariaLabel="Loading models"></modus-wc-loader>
-            <p>Loading models from Trimble Connect...</p>
-          </div>
-        } @else if (!hasAnyModels()) {
-          <div class="no-models-message">
-            <modus-wc-icon name="cube" decorative size="lg"></modus-wc-icon>
-            <p>No models in this project</p>
-          </div>
-        } @else {
-          @if (simplifiedIngestion()) {
-            <div class="new-model-scan-panel">
-              <modus-wc-button
-                variant="outlined"
-                color="primary"
-                size="md"
-                full-width
-                [disabled]="newModelScanState() === 'scanning'"
-                (buttonClick)="onFetchNewModels()"
-              >
-                @if (newModelScanState() === 'scanning') {
-                  <modus-wc-loader variant="ring" color="primary" size="xs" ariaLabel="Scanning for new models"></modus-wc-loader>
-                } @else {
-                  <modus-wc-icon name="cloud_download" decorative size="sm"></modus-wc-icon>
-                }
-                Fetch New Models
-              </modus-wc-button>
-              <p class="new-model-scan-hint">Check Trimble Connect for new models.</p>
+        <div class="model-list">
+          @if (loadingModels()) {
+            <div class="models-loading-state">
+              <modus-wc-loader variant="ring" color="primary" size="md" ariaLabel="Loading models"></modus-wc-loader>
+              <p>Loading models from Trimble Connect...</p>
             </div>
-
-            @if (newModelScanState() === 'scanned' && newSectionModels().length > 0) {
-              <div class="model-section model-section--new">
-                <div class="model-section-header">
-                  <span class="model-section-title">New model ({{ newSectionModels().length }})</span>
-                </div>
-                @for (model of newSectionModels(); track model.id) {
-                  <ng-container
-                    *ngTemplateOutlet="modelRow; context: { $implicit: model }"
-                  ></ng-container>
-                }
-              </div>
-            }
-          } @else if (newSectionModels().length > 0) {
-            <div class="model-section model-section--new">
-              @switch (newModelScanState()) {
-                @case ('idle') {
-                  <div class="new-model-scan-panel">
-                    <modus-wc-button
-                      variant="outlined"
-                      color="primary"
-                      size="md"
-                      full-width
-                      (buttonClick)="onFetchNewModels()"
-                    >
-                      <modus-wc-icon name="cloud_download" decorative size="sm"></modus-wc-icon>
-                      Fetch New Models
-                    </modus-wc-button>
-                    <p class="new-model-scan-hint">Check Trimble Connect for new models.</p>
-                  </div>
-                }
-                @case ('scanning') {
-                  <div class="new-model-scan-progress" role="status" aria-live="polite">
+          } @else if (!hasAnyModels()) {
+            <div class="no-models-message">
+              <modus-wc-icon name="cube" decorative size="lg"></modus-wc-icon>
+              <p>No models in this project</p>
+            </div>
+          } @else {
+            @if (simplifiedIngestion()) {
+              <div class="new-model-scan-panel">
+                <modus-wc-button
+                  variant="outlined"
+                  color="primary"
+                  size="md"
+                  full-width
+                  [disabled]="newModelScanState() === 'scanning'"
+                  (buttonClick)="onFetchNewModels()"
+                >
+                  @if (newModelScanState() === 'scanning') {
                     <modus-wc-loader
                       variant="ring"
                       color="primary"
-                      size="md"
+                      size="xs"
                       ariaLabel="Scanning for new models"
                     ></modus-wc-loader>
-                    <p class="new-model-scan-progress__text">Scanning Trimble Connect for new models…</p>
-                    <div
-                      class="new-model-scan-progress__bar"
-                      [style.--scan-duration]="newModelScanDurationMs + 'ms'"
-                    >
-                      <span class="new-model-scan-progress__bar-fill"></span>
-                    </div>
-                  </div>
-                }
-                @case ('scanned') {
-                  <div class="model-section-header model-section-header--with-action">
+                  } @else {
+                    <modus-wc-icon name="cloud_download" decorative size="sm"></modus-wc-icon>
+                  }
+                  Fetch New Models
+                </modus-wc-button>
+                <p class="new-model-scan-hint">Check Trimble Connect for new models.</p>
+              </div>
+
+              @if (newModelScanState() === 'scanned' && newSectionModels().length > 0) {
+                <div class="model-section model-section--new">
+                  <div class="model-section-header">
                     <span class="model-section-title">New model ({{ newSectionModels().length }})</span>
-                    <modus-wc-button
-                      variant="borderless"
-                      color="tertiary"
-                      size="sm"
-                      shape="square"
-                      aria-label="Check Trimble Connect for new models."
-                      attr.title="Check Trimble Connect for new models."
-                      (buttonClick)="onFetchNewModels()"
-                    >
-                      <modus-wc-icon name="update" decorative size="sm"></modus-wc-icon>
-                    </modus-wc-button>
                   </div>
                   @for (model of newSectionModels(); track model.id) {
-                    <ng-container
-                      *ngTemplateOutlet="modelRow; context: { $implicit: model }"
-                    ></ng-container>
-                  }
-                }
-              }
-            </div>
-          }
-
-          @if (corsaSectionModels().length > 0) {
-            <div class="model-section model-section--corsa">
-              <div class="model-section-header">
-                <span class="model-section-title">
-                  {{ simplifiedIngestion() ? 'Fabrication models' : 'Corsa models' }} ({{ corsaSectionModels().length }})
-                </span>
-                @if (outdatedCorsaModels().length > 0) {
-                  <span class="model-section-outdated-badge" title="New version available in Trimble Connect">
-                    <modus-wc-icon name="warning" decorative size="xs"></modus-wc-icon>
-                    {{ outdatedCorsaModels().length }}
-                  </span>
-                }
-              </div>
-              @if (outdatedCorsaModels().length > 0) {
-                <div class="models-subsection-updates">
-                  <div class="models-subsection-label">New version available ({{ outdatedCorsaModels().length }})</div>
-                  @for (model of outdatedCorsaModels(); track model.id) {
-                    <ng-container
-                      *ngTemplateOutlet="modelRow; context: { $implicit: model }"
-                    ></ng-container>
+                    <ng-container *ngTemplateOutlet="modelRow; context: { $implicit: model }"></ng-container>
                   }
                 </div>
               }
-              @for (model of regularCorsaModels(); track model.id) {
-                <ng-container
-                  *ngTemplateOutlet="modelRow; context: { $implicit: model }"
-                ></ng-container>
-              }
-            </div>
-          }
-
-          @if (otherSectionModels().length > 0) {
-            <div class="model-section model-section--other">
-              <div
-                class="model-section-header model-section-header--collapsible"
-                (click)="otherSectionCollapsed.set(!otherSectionCollapsed())"
-              >
-                <modus-wc-icon
-                  [name]="otherSectionCollapsed() ? 'chevron_right' : 'chevron_down'"
-                  size="sm"
-                  decorative
-                  class="collapse-chevron"
-                ></modus-wc-icon>
-                <span class="model-section-title">Other models ({{ otherSectionModels().length }})</span>
-                @if (outdatedOtherModels().length > 0) {
-                  <span class="model-section-outdated-badge" title="New version available in Trimble Connect">
-                    <modus-wc-icon name="warning" decorative size="xs"></modus-wc-icon>
-                    {{ outdatedOtherModels().length }}
-                  </span>
+            } @else if (newSectionModels().length > 0) {
+              <div class="model-section model-section--new">
+                @switch (newModelScanState()) {
+                  @case ('idle') {
+                    <div class="new-model-scan-panel">
+                      <modus-wc-button
+                        variant="outlined"
+                        color="primary"
+                        size="md"
+                        full-width
+                        (buttonClick)="onFetchNewModels()"
+                      >
+                        <modus-wc-icon name="cloud_download" decorative size="sm"></modus-wc-icon>
+                        Fetch New Models
+                      </modus-wc-button>
+                      <p class="new-model-scan-hint">Check Trimble Connect for new models.</p>
+                    </div>
+                  }
+                  @case ('scanning') {
+                    <div class="new-model-scan-progress" role="status" aria-live="polite">
+                      <modus-wc-loader
+                        variant="ring"
+                        color="primary"
+                        size="md"
+                        ariaLabel="Scanning for new models"
+                      ></modus-wc-loader>
+                      <p class="new-model-scan-progress__text">Scanning Trimble Connect for new models…</p>
+                      <div class="new-model-scan-progress__bar" [style.--scan-duration]="newModelScanDurationMs + 'ms'">
+                        <span class="new-model-scan-progress__bar-fill"></span>
+                      </div>
+                    </div>
+                  }
+                  @case ('scanned') {
+                    <div class="model-section-header model-section-header--with-action">
+                      <span class="model-section-title">New model ({{ newSectionModels().length }})</span>
+                      <modus-wc-button
+                        variant="borderless"
+                        color="tertiary"
+                        size="sm"
+                        shape="square"
+                        aria-label="Check Trimble Connect for new models."
+                        attr.title="Check Trimble Connect for new models."
+                        (buttonClick)="onFetchNewModels()"
+                      >
+                        <modus-wc-icon name="update" decorative size="sm"></modus-wc-icon>
+                      </modus-wc-button>
+                    </div>
+                    @for (model of newSectionModels(); track model.id) {
+                      <ng-container *ngTemplateOutlet="modelRow; context: { $implicit: model }"></ng-container>
+                    }
+                  }
                 }
-              </div>
-              @if (!otherSectionCollapsed()) {
-                @for (model of otherSectionModels(); track model.id) {
-                  <ng-container
-                    *ngTemplateOutlet="modelRow; context: { $implicit: model }"
-                  ></ng-container>
-                }
-              }
-            </div>
-          }
-        }
-      </div>
-
-      <ng-template #modelRow let-model>
-        <div class="model-row" [class.clickable]="showViewer3d()" (click)="onOpenModel(model)">
-          <div class="model-icon" [class.has-thumbnail]="model.thumbnailUrl">
-            @if (model.thumbnailUrl) {
-              <img [src]="model.thumbnailUrl" [alt]="model.name" class="thumbnail-image" />
-            } @else {
-              <div class="thumbnail-placeholder">
-                <span class="file-extension">{{ getFileExtension(model.name) }}</span>
               </div>
             }
-          </div>
-          <div class="model-details">
-            <div class="model-name-row">
-              <span class="model-name">{{ model.name }}</span>
-            </div>
-            <div class="model-meta">{{ formatFileSize(model.size) }} &bull; Trimble Connect</div>
-          </div>
-          @if (showViewer3d()) {
-            <modus-wc-icon name="launch" decorative size="sm" class="model-open-icon"></modus-wc-icon>
+
+            @if (corsaSectionModels().length > 0) {
+              <div class="model-section model-section--corsa">
+                <div class="model-section-header">
+                  <span class="model-section-title">
+                    {{ simplifiedIngestion() ? 'Fabrication models' : 'Corsa models' }} ({{
+                      corsaSectionModels().length
+                    }})
+                  </span>
+                  @if (outdatedCorsaModels().length > 0) {
+                    <span class="model-section-outdated-badge" title="New version available in Trimble Connect">
+                      <modus-wc-icon name="warning" decorative size="xs"></modus-wc-icon>
+                      {{ outdatedCorsaModels().length }}
+                    </span>
+                  }
+                </div>
+                @if (outdatedCorsaModels().length > 0) {
+                  <div class="models-subsection-updates">
+                    <div class="models-subsection-label">
+                      New version available ({{ outdatedCorsaModels().length }})
+                    </div>
+                    @for (model of outdatedCorsaModels(); track model.id) {
+                      <ng-container *ngTemplateOutlet="modelRow; context: { $implicit: model }"></ng-container>
+                    }
+                  </div>
+                }
+                @for (model of regularCorsaModels(); track model.id) {
+                  <ng-container *ngTemplateOutlet="modelRow; context: { $implicit: model }"></ng-container>
+                }
+              </div>
+            }
+
+            @if (otherSectionModels().length > 0) {
+              <div class="model-section model-section--other">
+                <div
+                  class="model-section-header model-section-header--collapsible"
+                  (click)="otherSectionCollapsed.set(!otherSectionCollapsed())"
+                >
+                  <modus-wc-icon
+                    [name]="otherSectionCollapsed() ? 'chevron_right' : 'chevron_down'"
+                    size="sm"
+                    decorative
+                    class="collapse-chevron"
+                  ></modus-wc-icon>
+                  <span class="model-section-title">Other models ({{ otherSectionModels().length }})</span>
+                  @if (outdatedOtherModels().length > 0) {
+                    <span class="model-section-outdated-badge" title="New version available in Trimble Connect">
+                      <modus-wc-icon name="warning" decorative size="xs"></modus-wc-icon>
+                      {{ outdatedOtherModels().length }}
+                    </span>
+                  }
+                </div>
+                @if (!otherSectionCollapsed()) {
+                  @for (model of otherSectionModels(); track model.id) {
+                    <ng-container *ngTemplateOutlet="modelRow; context: { $implicit: model }"></ng-container>
+                  }
+                }
+              </div>
+            }
           }
         </div>
-      </ng-template>
 
-      <!-- Launch Button -->
-      @if (showViewer3d()) {
-        <div class="viewer-launch">
-          <modus-wc-button variant="filled" color="primary" size="lg" full-width (buttonClick)="onOpenViewer()">
-            <modus-wc-icon name="view_in_ar" decorative size="sm"></modus-wc-icon>
-            Open 3D Viewer
-          </modus-wc-button>
-        </div>
-      }
+        <ng-template #modelRow let-model>
+          <div class="model-row" [class.clickable]="showViewer3d()" (click)="onOpenModel(model)">
+            <div class="model-icon" [class.has-thumbnail]="model.thumbnailUrl">
+              @if (model.thumbnailUrl) {
+                <img [src]="model.thumbnailUrl" [alt]="model.name" class="thumbnail-image" />
+              } @else {
+                <div class="thumbnail-placeholder">
+                  <span class="file-extension">{{ getFileExtension(model.name) }}</span>
+                </div>
+              }
+            </div>
+            <div class="model-details">
+              <div class="model-name-row">
+                <span class="model-name">{{ model.name }}</span>
+              </div>
+              <div class="model-meta">{{ formatFileSize(model.size) }} &bull; Trimble Connect</div>
+            </div>
+            @if (showViewer3d()) {
+              <modus-wc-icon name="launch" decorative size="sm" class="model-open-icon"></modus-wc-icon>
+            }
+          </div>
+        </ng-template>
+
+        <!-- Launch Button -->
+        @if (showViewer3d()) {
+          <div class="viewer-launch">
+            <modus-wc-button variant="filled" color="primary" size="lg" full-width (buttonClick)="onOpenViewer()">
+              <modus-wc-icon name="view_in_ar" decorative size="sm"></modus-wc-icon>
+              Open 3D Viewer
+            </modus-wc-button>
+          </div>
+        }
       </div>
     }
 
     <!-- Work Package Overview Tile -->
     @if (showProjectDashboardWorkPackages()) {
       <div class="section-card wp-overview-card">
-      <div class="section-header">
-        <div class="section-title-group">
-          <h2 class="section-title">Work Packages</h2>
-          <modus-wc-badge color="primary" variant="counter" size="sm">
-            {{ totalWorkPackages() }}
-          </modus-wc-badge>
-        </div>
-        <modus-wc-button variant="outlined" color="primary" size="sm" (buttonClick)="onViewAllWorkPackages()">
-          View All
-        </modus-wc-button>
-      </div>
-
-      <div class="wp-list">
-        @for (wp of recentWorkPackages(); track wp.id) {
-          <div class="wp-block">
-            @if (canOpenFocusView(wp)) {
-              <button type="button" class="wp-row wp-row--action" (click)="onOpenWorkPackageInViewer(wp)">
-                <div class="wp-color-bar" [style.background-color]="projectColor()"></div>
-                <div class="wp-id-group">
-                  <div class="wp-package-id">{{ wp.packageId }}</div>
-                  <div class="wp-name">{{ wp.name }}</div>
-                </div>
-                <div class="wp-date" [class.overdue]="isOverdue(wp)">
-                  <modus-wc-icon name="warning" decorative size="xs" [style.visibility]="isOverdue(wp) ? 'visible' : 'hidden'">
-                  </modus-wc-icon>
-                  {{ wp.needByDate | date: 'MMM d' }}
-                </div>
-                <span
-                  class="wp-status-badge"
-                  [style.background-color]="statusConfig[wp.status].bgColor"
-                  [style.color]="statusConfig[wp.status].textColor"
-                >{{ statusConfig[wp.status].label }}</span>
-              </button>
-            } @else {
-              <div class="wp-row wp-row--static">
-                <div class="wp-color-bar" [style.background-color]="projectColor()"></div>
-                <div class="wp-id-group">
-                  <div class="wp-package-id wp-package-id--static">{{ wp.packageId }}</div>
-                  <div class="wp-name">{{ wp.name }}</div>
-                </div>
-                <div class="wp-date" [class.overdue]="isOverdue(wp)">
-                  <modus-wc-icon name="warning" decorative size="xs" [style.visibility]="isOverdue(wp) ? 'visible' : 'hidden'">
-                  </modus-wc-icon>
-                  {{ wp.needByDate | date: 'MMM d' }}
-                </div>
-                <span
-                  class="wp-status-badge"
-                  [style.background-color]="statusConfig[wp.status].bgColor"
-                  [style.color]="statusConfig[wp.status].textColor"
-                >{{ statusConfig[wp.status].label }}</span>
-              </div>
-            }
-            @if ((wp.groups?.length ?? 0) > 0) {
-              <div class="wp-groups-nested">
-                @for (g of wp.groups!; track g.id) {
-                  <modus-wc-collapse [bordered]="true" [expanded]="false" class="wp-group-collapse">
-                    <div slot="header" class="wp-group-header">
-                      <modus-wc-icon name="folder" decorative size="sm"></modus-wc-icon>
-                      <span class="wp-group-title">{{ g.name }}</span>
-                      <span class="wp-group-meta"
-                        >{{ g.assemblyCount }} asm · {{ g.loosePartCount }} loose</span
-                      >
-                    </div>
-                    <div slot="content" class="wp-group-body">
-                      <span class="wp-group-hint">Open the 3D work packages tab to manage group contents.</span>
-                    </div>
-                  </modus-wc-collapse>
-                }
-              </div>
-            }
+        <div class="section-header">
+          <div class="section-title-group">
+            <h2 class="section-title">Work Packages</h2>
+            <modus-wc-badge color="primary" variant="counter" size="sm">
+              {{ totalWorkPackages() }}
+            </modus-wc-badge>
           </div>
-        } @empty {
-          <div class="empty-state">
-            <modus-wc-icon name="clipboard_empty" decorative size="lg"></modus-wc-icon>
-            <p>No work packages yet</p>
+          <modus-wc-button variant="outlined" color="primary" size="sm" (buttonClick)="onViewAllWorkPackages()">
+            View All
+          </modus-wc-button>
+        </div>
+
+        <div class="wp-list">
+          @for (wp of recentWorkPackages(); track wp.id) {
+            <div class="wp-block">
+              @if (canOpenFocusView(wp)) {
+                <button type="button" class="wp-row wp-row--action" (click)="onOpenWorkPackageInViewer(wp)">
+                  <div class="wp-color-bar" [style.background-color]="projectColor()"></div>
+                  <div class="wp-id-group">
+                    <div class="wp-package-id">{{ wp.packageId }}</div>
+                    <div class="wp-name">{{ wp.name }}</div>
+                  </div>
+                  <div class="wp-date" [class.overdue]="isOverdue(wp)">
+                    <modus-wc-icon
+                      name="warning"
+                      decorative
+                      size="xs"
+                      [style.visibility]="isOverdue(wp) ? 'visible' : 'hidden'"
+                    >
+                    </modus-wc-icon>
+                    {{ wp.needByDate | date: 'MMM d' }}
+                  </div>
+                  <span
+                    class="wp-status-badge"
+                    [style.background-color]="statusConfig[wp.status].bgColor"
+                    [style.color]="statusConfig[wp.status].textColor"
+                    >{{ statusConfig[wp.status].label }}</span
+                  >
+                </button>
+              } @else {
+                <div class="wp-row wp-row--static">
+                  <div class="wp-color-bar" [style.background-color]="projectColor()"></div>
+                  <div class="wp-id-group">
+                    <div class="wp-package-id wp-package-id--static">{{ wp.packageId }}</div>
+                    <div class="wp-name">{{ wp.name }}</div>
+                  </div>
+                  <div class="wp-date" [class.overdue]="isOverdue(wp)">
+                    <modus-wc-icon
+                      name="warning"
+                      decorative
+                      size="xs"
+                      [style.visibility]="isOverdue(wp) ? 'visible' : 'hidden'"
+                    >
+                    </modus-wc-icon>
+                    {{ wp.needByDate | date: 'MMM d' }}
+                  </div>
+                  <span
+                    class="wp-status-badge"
+                    [style.background-color]="statusConfig[wp.status].bgColor"
+                    [style.color]="statusConfig[wp.status].textColor"
+                    >{{ statusConfig[wp.status].label }}</span
+                  >
+                </div>
+              }
+              @if ((wp.groups?.length ?? 0) > 0) {
+                <div class="wp-groups-nested">
+                  @for (g of wp.groups!; track g.id) {
+                    <modus-wc-collapse [bordered]="true" [expanded]="false" class="wp-group-collapse">
+                      <div slot="header" class="wp-group-header">
+                        <modus-wc-icon name="folder" decorative size="sm"></modus-wc-icon>
+                        <span class="wp-group-title">{{ g.name }}</span>
+                        <span class="wp-group-meta">{{ g.assemblyCount }} asm · {{ g.loosePartCount }} loose</span>
+                      </div>
+                      <div slot="content" class="wp-group-body">
+                        <span class="wp-group-hint">Open the 3D work packages tab to manage group contents.</span>
+                      </div>
+                    </modus-wc-collapse>
+                  }
+                </div>
+              }
+            </div>
+          } @empty {
+            <div class="empty-state">
+              <modus-wc-icon name="clipboard_empty" decorative size="lg"></modus-wc-icon>
+              <p>No work packages yet</p>
+            </div>
+          }
+        </div>
+
+        <!-- Status Summary Bar -->
+        @if (totalWorkPackages() > 0) {
+          <div class="wp-status-summary">
+            <div class="summary-item">
+              <span class="summary-dot active"></span>
+              <span class="summary-label">{{ activeWorkPackages() }} Active</span>
+            </div>
+            <div class="summary-item">
+              <span class="summary-dot completed"></span>
+              <span class="summary-label">{{ completedWorkPackages() }} Complete</span>
+            </div>
+            <div class="summary-item">
+              <span class="summary-dot remaining"></span>
+              <span class="summary-label"
+                >{{ totalWorkPackages() - completedWorkPackages() - activeWorkPackages() }} Other</span
+              >
+            </div>
           </div>
         }
       </div>
-
-      <!-- Status Summary Bar -->
-      @if (totalWorkPackages() > 0) {
-        <div class="wp-status-summary">
-          <div class="summary-item">
-            <span class="summary-dot active"></span>
-            <span class="summary-label">{{ activeWorkPackages() }} Active</span>
-          </div>
-          <div class="summary-item">
-            <span class="summary-dot completed"></span>
-            <span class="summary-label">{{ completedWorkPackages() }} Complete</span>
-          </div>
-          <div class="summary-item">
-            <span class="summary-dot remaining"></span>
-            <span class="summary-label">{{ totalWorkPackages() - completedWorkPackages() - activeWorkPackages() }} Other</span>
-          </div>
-        </div>
-      }
-      </div>
     }
-
-
   </div>
 </div>

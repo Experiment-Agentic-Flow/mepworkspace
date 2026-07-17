@@ -2742,7 +2742,10 @@ describe('QuantityTakeoffOPFSService', () => {
     it('should delegate with an array of parent ids', async () => {
       const result = await quantityTakeoffOPFSService.deleteElementsByParentIds(['parent-1', 'parent-2']);
 
-      expect((opfsServiceMock as any).deleteElementsFilesForParents).toHaveBeenCalledWith(mockEstimateId, ['parent-1', 'parent-2']);
+      expect((opfsServiceMock as any).deleteElementsFilesForParents).toHaveBeenCalledWith(mockEstimateId, [
+        'parent-1',
+        'parent-2',
+      ]);
       expect(result).toBe(true);
     });
 
@@ -2770,8 +2773,12 @@ describe('QuantityTakeoffOPFSService', () => {
 
     beforeEach(() => {
       deleteEstimateItemsSpy = jest.spyOn(quantityTakeoffOPFSService, 'deleteEstimateItems').mockResolvedValue(true);
-      deleteElementsByParentIdsSpy = jest.spyOn(quantityTakeoffOPFSService, 'deleteElementsByParentIds').mockResolvedValue(true);
-      deleteEstimateElementsSpy = jest.spyOn(quantityTakeoffOPFSService, 'deleteEstimateElements').mockResolvedValue(true);
+      deleteElementsByParentIdsSpy = jest
+        .spyOn(quantityTakeoffOPFSService, 'deleteElementsByParentIds')
+        .mockResolvedValue(true);
+      deleteEstimateElementsSpy = jest
+        .spyOn(quantityTakeoffOPFSService, 'deleteEstimateElements')
+        .mockResolvedValue(true);
       replaceEstimateItemsSpy = jest.spyOn(quantityTakeoffOPFSService, 'replaceEstimateItems').mockResolvedValue(true);
     });
 
@@ -2867,10 +2874,7 @@ describe('QuantityTakeoffOPFSService', () => {
       const result = await quantityTakeoffOPFSService.deleteTakeoffEntriesFromOPFS(['item-1'], [], []);
 
       expect(result).toBe(false);
-      expect(console.error).toHaveBeenCalledWith(
-        'Error performing takeoff deletion in OPFS:',
-        expect.any(Error)
-      );
+      expect(console.error).toHaveBeenCalledWith('Error performing takeoff deletion in OPFS:', expect.any(Error));
     });
   });
 });

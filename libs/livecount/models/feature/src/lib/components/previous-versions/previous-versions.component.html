@@ -14,10 +14,10 @@
           data-testid="name-input"
         />
         @if (getNameControl(i).invalid && getNameControl(i).touched) {
-        <span class="validation-message" data-testid="name-error">
-          {{ 'modelsFeature.validations.modelNameRequiredMessage' | transloco }}
-        </span>
-         }
+          <span class="validation-message" data-testid="name-error">
+            {{ 'modelsFeature.validations.modelNameRequiredMessage' | transloco }}
+          </span>
+        }
       </div>
       <input
         type="text"
@@ -30,7 +30,9 @@
     </section>
 
     <section>
-      <span class="uploadedDate">{{ previousVersion.uploadedAt | translocoDate: { year: 'numeric', month: '2-digit', day: '2-digit' } : activeLang }}</span>
+      <span class="uploadedDate">{{
+        previousVersion.uploadedAt | translocoDate: { year: 'numeric', month: '2-digit', day: '2-digit' } : activeLang
+      }}</span>
     </section>
   </div>
 }

@@ -3,11 +3,7 @@ import { Router } from '@angular/router';
 import { of } from 'rxjs';
 import { ProjectsService } from '@hcworkspace/shared/platform/projects/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import {
-  findSeedForWorkPackageId,
-  MODEL_WP_SEED,
-  resolveModelWpSeed,
-} from '../mock-data/model-work-packages.mock';
+import { findSeedForWorkPackageId, MODEL_WP_SEED, resolveModelWpSeed } from '../mock-data/model-work-packages.mock';
 import { DashboardModelContextService } from './dashboard-model-context.service';
 import { FocusNavigationContextService } from './focus-navigation-context.service';
 import { NavigationOriginService } from './navigation-origin.service';
@@ -84,13 +80,7 @@ describe('WpFocusContextService', () => {
   it('should set return target and navigate to focus when opening a seeded work package', () => {
     const setReturnTargetSpy = jest.spyOn(navigationOrigin, 'setReturnTarget');
 
-    subject.navigateWorkPackageToFocusPage(
-      seededWp,
-      { id: 'proj-1' },
-      router,
-      toast,
-      { commands: ['/work-packages'] }
-    );
+    subject.navigateWorkPackageToFocusPage(seededWp, { id: 'proj-1' }, router, toast, { commands: ['/work-packages'] });
 
     expect(setReturnTargetSpy).toHaveBeenCalledWith(['/work-packages'], undefined);
     expect(focusNav.setContext).toHaveBeenCalledWith(
@@ -108,13 +98,10 @@ describe('WpFocusContextService', () => {
   it('should set return target with query params when navigating to focus', () => {
     const setReturnTargetSpy = jest.spyOn(navigationOrigin, 'setReturnTarget');
 
-    subject.navigateWorkPackageToFocusPage(
-      seededWp,
-      { id: 'proj-1' },
-      router,
-      toast,
-      { commands: ['/projects', 'proj-1'], queryParams: { tab: 'work-packages' } }
-    );
+    subject.navigateWorkPackageToFocusPage(seededWp, { id: 'proj-1' }, router, toast, {
+      commands: ['/projects', 'proj-1'],
+      queryParams: { tab: 'work-packages' },
+    });
 
     expect(setReturnTargetSpy).toHaveBeenCalledWith(['/projects', 'proj-1'], {
       tab: 'work-packages',
@@ -135,9 +122,7 @@ describe('WpFocusContextService', () => {
   it('should set return target when navigating to viewer 3d', () => {
     const setReturnTargetSpy = jest.spyOn(navigationOrigin, 'setReturnTarget');
     const tcProjects = TestBed.inject(ProjectsService);
-    jest.spyOn(tcProjects, 'getAllProjects').mockReturnValue(
-      of([{ id: 'tc-uuid', name: 'Demo Project' }])
-    );
+    jest.spyOn(tcProjects, 'getAllProjects').mockReturnValue(of([{ id: 'tc-uuid', name: 'Demo Project' }]));
     jest.spyOn(tcProjects, 'getFilesAndFolders').mockReturnValue(
       of({
         items: [
@@ -182,11 +167,9 @@ describe('WpFocusContextService', () => {
     );
 
     let resolved: { trimbleConnectProjectUuid: string; modelId: string; modelName: string } | null = null;
-    subject
-      .resolveFirstModelForTrimbleProjectUuid(universityTcProjectId, universityWpId)
-      .subscribe((result) => {
-        resolved = result;
-      });
+    subject.resolveFirstModelForTrimbleProjectUuid(universityTcProjectId, universityWpId).subscribe((result) => {
+      resolved = result;
+    });
 
     expect(resolved).toEqual({
       trimbleConnectProjectUuid: universityTcProjectId,

@@ -117,7 +117,7 @@ export class WorkPackageListComponent {
       if (refreshed && workPackage?.id) {
         const id = workPackage.id;
         void refreshed.then(() => {
-          this.dataGrid?.instance?.option("focusedRowKey", id);
+          this.dataGrid?.instance?.option('focusedRowKey', id);
           //--- enabled focusedRowEnabled and autoNavigateToFocusedRow to true in the html file
           //--- this will navigate to the newly created or edited work package
           //--- navigateToRow(id) is another way to do it but it needs some css highlighting to be implemented, so we are using the focusedRowKey option instead
@@ -134,7 +134,7 @@ export class WorkPackageListComponent {
       if (refreshed && workPackage?.id) {
         const id = workPackage.id;
         void refreshed.then(() => {
-          this.dataGrid?.instance?.option("focusedRowKey", id);
+          this.dataGrid?.instance?.option('focusedRowKey', id);
           //--- enabled focusedRowEnabled and autoNavigateToFocusedRow to true in the html file
           //--- this will navigate to the newly created or edited work package
           //--- navigateToRow(id) is another way to do it but it needs some css highlighting to be implemented, so we are using the focusedRowKey option instead
@@ -336,9 +336,7 @@ export class WorkPackageListComponent {
   }
 
   private normalizeStatusKey(status: string | null | undefined): string {
-    return (status ?? '')
-      .trim()
-      .toLowerCase();
+    return (status ?? '').trim().toLowerCase();
   }
 
   private buildRequestKey(

@@ -2,12 +2,12 @@ import { TextInputLogic, TextInputValidator } from '@hcworkspace/ecui/ui-common'
 
 export const CostLibraryCreationComponentConsts = {
   maxLengths: {
-    costLibraryName: 100
+    costLibraryName: 100,
   },
   minLengths: {
-    costLibraryName: 3
+    costLibraryName: 3,
   },
-  key: 'costlibrary'
+  key: 'costlibrary',
 };
 
 export class CostLibraryNameValidator {

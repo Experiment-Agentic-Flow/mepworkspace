@@ -4,37 +4,37 @@
   color: #363545;
 }
 .modal-heading {
-    font-size: 16px;
-    font-weight: 400;
-    color: #363545;
+  font-size: 16px;
+  font-weight: 400;
+  color: #363545;
 }
-.modal-content{
+.modal-content {
   font-size: 12px;
-  color: #6A6976;
+  color: #6a6976;
   border: 1px solid rgba(0, 0, 0, 0.06);
   border-radius: 0px;
 }
 .modal-line {
-  color: #6A6976;
+  color: #6a6976;
   font-size: 12px;
 }
 .modal-input-outer-div {
   min-height: 70px;
 }
 .modal-input-div {
-  color: #6A6976;
+  color: #6a6976;
   font-size: 12px;
   margin: 0px 18px;
   white-space: nowrap;
   text-align: right;
 }
-.modal-footer{
+.modal-footer {
   padding: 0px !important;
   border-top: none;
   margin-bottom: 5px;
 }
 
-.delete-textinput{
+.delete-textinput {
   height: 48px;
   width: 160px;
   padding-left: 12px;
@@ -45,7 +45,7 @@
   outline: 0;
 }
 
-.textinput-border{
+.textinput-border {
   border: 1px solid #dcdcdd;
   box-shadow: 0px 0px 1px 0px #dcdcdd;
 }

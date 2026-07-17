@@ -7,10 +7,13 @@ import { TotalsPageItemDto } from '@hcworkspace/ecui/shared/estimates/feature';
 
 // DEV: If you change any signature of the CRUD methods, please sync it up with EstimateTotalsServiceStub (in spec)
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class EstimateTotalsService extends CrudService {
-  constructor(protected http: HttpClient, @Inject(EstimatesConfig) public env: EstimatesConfig) {
+  constructor(
+    protected http: HttpClient,
+    @Inject(EstimatesConfig) public env: EstimatesConfig
+  ) {
     super(env.estimateTotalsURI, 'estimatetotals', http);
   }
   // Create an Estimate Total item

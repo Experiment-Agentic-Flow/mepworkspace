@@ -1,22 +1,20 @@
-import { Component, Input, Output, EventEmitter } from "@angular/core";
+import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { DataEntryMode } from '@hcworkspace/ecui/utils-common-model';
-import { DataEntryLogic } from "./data-entry-logic";
+import { DataEntryLogic } from './data-entry-logic';
 
 @Component({
-  selector: "data-entry",
-  templateUrl: "./data-entry.component.html",
-  styleUrls: [
-    "./data-entry.component.css"
-  ],
-  standalone: false
+  selector: 'data-entry',
+  templateUrl: './data-entry.component.html',
+  styleUrls: ['./data-entry.component.css'],
+  standalone: false,
 })
 export class DataEntryComponent {
   @Input() id: string;
   @Input() logic: DataEntryLogic;
   @Input() isCssMedium = true;
   @Input() isLocked = false;
-  @Input() dataTestField = "";
-  @Input() backgroundColor = "";
+  @Input() dataTestField = '';
+  @Input() backgroundColor = '';
   @Output() onFocusEvent = new EventEmitter();
   @Output() onFocusOutEvent = new EventEmitter();
 
@@ -24,9 +22,9 @@ export class DataEntryComponent {
   get label(): string {
     let value: string;
     if (this.logic) {
-      value = this.logic.label
+      value = this.logic.label;
     } else {
-      value = "???";
+      value = '???';
     }
 
     return value;
@@ -34,9 +32,9 @@ export class DataEntryComponent {
 
   checkValidLogic(): boolean {
     if (!this.logic) {
-      console.log("missing logic");
+      console.log('missing logic');
     } else if (!this.logic.dataEntryInfo) {
-      console.log("missing logic.dataEntryInfo");
+      console.log('missing logic.dataEntryInfo');
     } else {
       return true;
     }
@@ -49,7 +47,9 @@ export class DataEntryComponent {
       return false;
     }
 
-    return this.logic.dataEntryInfo.fieldName !== "" && this.logic.dataEntryInfo.dataEntryMode === DataEntryMode.TextInput;
+    return (
+      this.logic.dataEntryInfo.fieldName !== '' && this.logic.dataEntryInfo.dataEntryMode === DataEntryMode.TextInput
+    );
   }
 
   get isAutoComplete(): boolean {
@@ -57,7 +57,11 @@ export class DataEntryComponent {
       return false;
     }
 
-    return this.logic.dataEntryInfo.fieldName !== "" && (this.logic.dataEntryInfo.dataEntryMode === DataEntryMode.AutoComplete || this.logic.dataEntryInfo.dataEntryMode === DataEntryMode.UnitAutoComplete);
+    return (
+      this.logic.dataEntryInfo.fieldName !== '' &&
+      (this.logic.dataEntryInfo.dataEntryMode === DataEntryMode.AutoComplete ||
+        this.logic.dataEntryInfo.dataEntryMode === DataEntryMode.UnitAutoComplete)
+    );
   }
 
   get isComboBox(): boolean {
@@ -65,7 +69,9 @@ export class DataEntryComponent {
       return false;
     }
 
-    return this.logic.dataEntryInfo.fieldName !== "" && this.logic.dataEntryInfo.dataEntryMode === DataEntryMode.ComboBox;
+    return (
+      this.logic.dataEntryInfo.fieldName !== '' && this.logic.dataEntryInfo.dataEntryMode === DataEntryMode.ComboBox
+    );
   }
 
   get isCheckBoxComboBox(): boolean {
@@ -73,7 +79,10 @@ export class DataEntryComponent {
       return false;
     }
 
-    return this.logic.dataEntryInfo.fieldName !== "" && this.logic.dataEntryInfo.dataEntryMode === DataEntryMode.CheckboxComboBox;
+    return (
+      this.logic.dataEntryInfo.fieldName !== '' &&
+      this.logic.dataEntryInfo.dataEntryMode === DataEntryMode.CheckboxComboBox
+    );
   }
 
   get isCustomCheckBox(): boolean {
@@ -81,7 +90,10 @@ export class DataEntryComponent {
       return false;
     }
 
-    return this.logic.dataEntryInfo.fieldName !== "" && this.logic.dataEntryInfo.dataEntryMode === DataEntryMode.CustomCheckBox;
+    return (
+      this.logic.dataEntryInfo.fieldName !== '' &&
+      this.logic.dataEntryInfo.dataEntryMode === DataEntryMode.CustomCheckBox
+    );
   }
 
   get isDateTimePicker(): boolean {
@@ -89,16 +101,18 @@ export class DataEntryComponent {
       return false;
     }
 
-    return this.logic.dataEntryInfo.fieldName !== "" && this.logic.dataEntryInfo.dataEntryMode === DataEntryMode.DateTimePicker;
+    return (
+      this.logic.dataEntryInfo.fieldName !== '' &&
+      this.logic.dataEntryInfo.dataEntryMode === DataEntryMode.DateTimePicker
+    );
   }
-
 
   get isButton(): boolean {
     if (!this.checkValidLogic()) {
       return false;
     }
 
-    return this.logic.dataEntryInfo.fieldName !== "" && this.logic.dataEntryInfo.dataEntryMode === DataEntryMode.Button;
+    return this.logic.dataEntryInfo.fieldName !== '' && this.logic.dataEntryInfo.dataEntryMode === DataEntryMode.Button;
   }
 
   get isSpacer(): boolean {
@@ -106,7 +120,7 @@ export class DataEntryComponent {
       return false;
     }
 
-    return this.logic.dataEntryInfo.fieldName === "";
+    return this.logic.dataEntryInfo.fieldName === '';
   }
 
   get isReadOnly(): boolean {
@@ -120,11 +134,11 @@ export class DataEntryComponent {
         return true;
       }
 
-      if (this.logic.isNewItem && ! this.logic.required) {
+      if (this.logic.isNewItem && !this.logic.required) {
         return true;
       }
 
-      if (this.logic.isNewItem === true && ! this.isTextInput) {
+      if (this.logic.isNewItem === true && !this.isTextInput) {
         return this.logic.required !== true;
       }
 

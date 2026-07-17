@@ -20,7 +20,13 @@ const PROJECT_MODELS_REQUEST: SearchModelsRequest = {
 @Component({
   selector: 'fabui-viewer-3d-page',
   standalone: true,
-  imports: [CommonModule, TranslocoModule, FabuiPanelToolbarLayoutComponent, Viewer3DComponent, ProjectModelsListComponent],
+  imports: [
+    CommonModule,
+    TranslocoModule,
+    FabuiPanelToolbarLayoutComponent,
+    Viewer3DComponent,
+    ProjectModelsListComponent,
+  ],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
@@ -32,14 +38,13 @@ const PROJECT_MODELS_REQUEST: SearchModelsRequest = {
   styleUrls: ['./viewer-3d-page.component.scss'],
 })
 export class Viewer3DPageComponent {
-
   private readonly route = inject(ActivatedRoute);
   private readonly modelsService = inject(ProjectModelsService);
-  readonly projectId = toSignal(this.route.params.pipe(map(p => p['projectId'] ?? null)), { initialValue: null });
+  readonly projectId = toSignal(this.route.params.pipe(map((p) => p['projectId'] ?? null)), { initialValue: null });
   //--- modelId from URL query params - passed to project-models-list as initial loaded state
   readonly initialLoadedModelIds = toSignal(
     this.route.queryParamMap.pipe(
-      map(params => {
+      map((params) => {
         const raw = params.get('modelId') ?? '';
         return raw ? raw.split(',').filter(Boolean) : [];
       })
@@ -142,5 +147,4 @@ export class Viewer3DPageComponent {
         this.closePanel();
     }
   }
-
 }

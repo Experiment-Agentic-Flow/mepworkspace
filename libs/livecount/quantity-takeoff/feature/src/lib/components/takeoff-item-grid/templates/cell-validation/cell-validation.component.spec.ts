@@ -1,5 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ConnectFileItem, QuantityTakeoffManagerFacade, CustomPropertiesFacade } from '@hcworkspace/livecount/quantity-takeoff/data-access';
+import {
+  ConnectFileItem,
+  QuantityTakeoffManagerFacade,
+  CustomPropertiesFacade,
+} from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { QuantityAnnotationType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { provideTranslocoLocale } from '@jsverse/transloco-locale';
@@ -29,13 +33,13 @@ describe('CellValidationComponent', () => {
     quantityTakeoffGridsNewRowManagementService = MockService(QuantityTakeoffGridsNewRowManagementService);
     spyOnAllFunctions(quantityTakeoffGridsNewRowManagementService);
     drawingsApi = MockService(DrawingsApi, {
-      selectedDrawing: signal({ 
-        id: 'drawing-123', 
-        connectFileId: 'file-456', 
+      selectedDrawing: signal({
+        id: 'drawing-123',
+        connectFileId: 'file-456',
         name: 'Sample Drawing',
         scale: {
           id: 'scale-456',
-        } as Scale
+        } as Scale,
       } as Drawing),
     });
 
@@ -55,8 +59,11 @@ describe('CellValidationComponent', () => {
         { provide: QuantityTakeoffManagerFacade, useFactory: () => quantityTakeoffManagerFacade },
         { provide: QuantityTakeoffGridsNewRowManagementService, useValue: quantityTakeoffGridsNewRowManagementService },
         { provide: DrawingsApi, useFactory: () => drawingsApi },
-        { provide: CustomPropertiesFacade, useValue: MockService(CustomPropertiesFacade, { customProperties: signal([]) }) },
-        provideZoneChangeDetection()
+        {
+          provide: CustomPropertiesFacade,
+          useValue: MockService(CustomPropertiesFacade, { customProperties: signal([]) }),
+        },
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -171,11 +178,11 @@ describe('CellValidationComponent', () => {
       component.extensionMethods = <QuantityTakeoffGridExtensionMethods>{
         getQuantityCellPropertyType: jest.fn().mockReturnValue(PropertyType.Number),
       };
-      
+
       // Update only scale property while preserving existing properties
-      drawingsApi.selectedDrawing.set({ 
+      drawingsApi.selectedDrawing.set({
         ...drawingsApi.selectedDrawing(),
-        scale: null
+        scale: null,
       } as Drawing);
 
       // Act

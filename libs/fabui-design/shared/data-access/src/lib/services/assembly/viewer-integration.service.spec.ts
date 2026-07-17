@@ -654,7 +654,7 @@ describe('ViewerIntegrationService', () => {
       it('normalizes legacy numeric composites to GUID composites when alias exists', () => {
         service.setLoadedFederatedModels(['m1']);
         bridge.resolveLegacyId.mockImplementation((id: string) =>
-          id === 'm1.trb-379' ? 'm1.trb-2WtyWiXibBUhNqJaGfbFsM' : id,
+          id === 'm1.trb-379' ? 'm1.trb-2WtyWiXibBUhNqJaGfbFsM' : id
         );
 
         expect(service.resolveToViewerIds(['m1.trb-379'])).toEqual(['m1.trb-2WtyWiXibBUhNqJaGfbFsM']);
@@ -663,7 +663,7 @@ describe('ViewerIntegrationService', () => {
       it('normalizes bare legacy numeric ids through model-scoped aliases when available', () => {
         service.setLoadedFederatedModels(['m1']);
         bridge.resolveLegacyId.mockImplementation((id: string) =>
-          id === 'm1.trb-379' ? 'm1.trb-2WtyWiXibBUhNqJaGfbFsM' : id,
+          id === 'm1.trb-379' ? 'm1.trb-2WtyWiXibBUhNqJaGfbFsM' : id
         );
 
         expect(service.resolveToViewerIds(['379'])).toEqual(['m1.trb-2WtyWiXibBUhNqJaGfbFsM']);

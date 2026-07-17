@@ -33,16 +33,7 @@ export interface FilterCondition {
   values: FilterValue[];
 }
 
-export type FilterOperator =
-  | 'eq'
-  | 'ne'
-  | 'beq'
-  | 'bne'
-  | 'between'
-  | 'gte'
-  | 'lte'
-  | 'gt'
-  | 'lt';
+export type FilterOperator = 'eq' | 'ne' | 'beq' | 'bne' | 'between' | 'gte' | 'lte' | 'gt' | 'lt';
 
 export interface FilterValue {
   value: string;

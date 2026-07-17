@@ -6,7 +6,12 @@
 // Import type declarations for the FileSystem Access API
 import { Injectable } from '@angular/core';
 import { ConnectFileItem } from '../models/connect-file-data.interface';
-import { ConnectFilePsetDefinition, ConnectFileVersion, ElementCustomPropertyValues, PsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
+import {
+  ConnectFilePsetDefinition,
+  ConnectFileVersion,
+  ElementCustomPropertyValues,
+  PsetDefinition,
+} from '@hcworkspace/livecount/quantity-takeoff/model';
 import { ChangeSetDetails } from '../models/change-set-details';
 import { ProcessingMetadata } from '../models/processing-metadata.interface';
 
@@ -322,7 +327,10 @@ export class OPFSService {
       console.warn(`No items found with IDs ${[...idsToDelete].join(', ')} in estimate ${estimateId}`);
       return false; // Items not found
     } catch (err) {
-      console.error(`Failed to delete items with IDs ${Array.isArray(itemIds) ? itemIds.join(', ') : itemIds} from estimate ${estimateId}:`, err);
+      console.error(
+        `Failed to delete items with IDs ${Array.isArray(itemIds) ? itemIds.join(', ') : itemIds} from estimate ${estimateId}:`,
+        err
+      );
       return false; // Operation failed
     }
   }
@@ -679,11 +687,7 @@ export class OPFSService {
       }
 
       // Write the updated records back to the file
-      return await this.writeJsonToFile(
-        fileHandle,
-        records,
-        `items in items.json for estimate ${estimateId}`
-      );
+      return await this.writeJsonToFile(fileHandle, records, `items in items.json for estimate ${estimateId}`);
     } catch (err) {
       console.error(`Failed to replace items for estimate ${estimateId}:`, err);
       return false;

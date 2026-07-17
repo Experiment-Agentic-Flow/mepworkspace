@@ -67,10 +67,7 @@ export class ViewerFocusNavigationService {
   private captureViewerAsFocusBackTarget(): void {
     const qp = this.router.parseUrl(this.router.url).queryParams;
     this.savedReturnModels = this.collectLoadedModelsFn();
-    this.navigationOrigin.setFocusReturnTarget(
-      ['/viewer-3d'],
-      { ...qp, restoreFromFocus: 'true' }
-    );
+    this.navigationOrigin.setFocusReturnTarget(['/viewer-3d'], { ...qp, restoreFromFocus: 'true' });
   }
 
   /**
@@ -136,7 +133,15 @@ export class ViewerFocusNavigationService {
     const viewerReadyWithTimeout = Promise.race([
       viewerReadyPromise,
       new Promise<void>((_, reject) =>
-        setTimeout(() => reject(new Error('Viewer did not become ready within 35s — the 3D viewer web component may not have loaded correctly.')), 35_000)
+        setTimeout(
+          () =>
+            reject(
+              new Error(
+                'Viewer did not become ready within 35s — the 3D viewer web component may not have loaded correctly.'
+              )
+            ),
+          35_000
+        )
       ),
     ]);
 

@@ -9,7 +9,10 @@
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": ["libs/ecui/shared/spreadsheet/model/**/*.ts", "libs/ecui/shared/spreadsheet/model/**/*.html"]
+        "lintFilePatterns": [
+          "libs/ecui/shared/spreadsheet/model/**/*.ts",
+          "libs/ecui/shared/spreadsheet/model/**/*.html"
+        ]
       }
     }
   },

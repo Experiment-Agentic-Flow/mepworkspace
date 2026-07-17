@@ -114,5 +114,8 @@ export class CostLibrariesEffects {
     )
   );
 
-  constructor(private costLibrariesService: CostLibraryService, private actions$: Actions) {}
+  constructor(
+    private costLibrariesService: CostLibraryService,
+    private actions$: Actions
+  ) {}
 }

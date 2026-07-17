@@ -187,7 +187,7 @@ describe('Viewer3DFacade', () => {
 
       // Assert
       expect(store.dispatch).toHaveBeenCalledWith(
-        Viewer3DActions.setModelConfig({ modelId: 'm1', config: { opacity: 0.4, selectable: false } }),
+        Viewer3DActions.setModelConfig({ modelId: 'm1', config: { opacity: 0.4, selectable: false } })
       );
     });
 
@@ -197,7 +197,7 @@ describe('Viewer3DFacade', () => {
 
       // Assert
       expect(store.dispatch).toHaveBeenCalledWith(
-        Viewer3DActions.setDisplayOptions({ options: { theme: 'dark', backgroundColor: '#111' } }),
+        Viewer3DActions.setDisplayOptions({ options: { theme: 'dark', backgroundColor: '#111' } })
       );
     });
 
@@ -215,7 +215,7 @@ describe('Viewer3DFacade', () => {
 
       // Assert
       expect(store.dispatch).toHaveBeenCalledWith(
-        Viewer3DActions.loadModel({ modelId: 'm1', opts: { fitToView: true } }),
+        Viewer3DActions.loadModel({ modelId: 'm1', opts: { fitToView: true } })
       );
     });
 
@@ -240,9 +240,7 @@ describe('Viewer3DFacade', () => {
       facade.fitToView('m1', { tightness: 2 });
 
       // Assert
-      expect(store.dispatch).toHaveBeenCalledWith(
-        Viewer3DActions.fitToView({ target: 'm1', opts: { tightness: 2 } }),
-      );
+      expect(store.dispatch).toHaveBeenCalledWith(Viewer3DActions.fitToView({ target: 'm1', opts: { tightness: 2 } }));
     });
 
     it('fitToView with no argument should dispatch fitToView with undefined target', () => {

@@ -21,7 +21,6 @@ import { ModusWcIcon } from '@trimble-oss/moduswebcomponents-angular';
   styleUrls: ['./project-list-stats.component.scss'],
 })
 export class ProjectListStatsComponent {
-
   private readonly projectsFacade = inject(ProjectsFacade);
 
   private readonly totalProjectCount = toSignal(this.projectsFacade.totalProjectCount$, { initialValue: 0 });
@@ -32,25 +31,26 @@ export class ProjectListStatsComponent {
   //--- Allow parent component to optionally provide the stats data, otherwise derive from facade
   readonly projectListStatsInput = input<ProjectListStatsValue | null>(null);
 
-  readonly ProjectListStats = computed(() =>
-    this.projectListStatsInput() ?? {
-      totalProjectCount: {
-        label: 'Total Projects',
-        value: this.totalProjectCount(),
-      },
-      activeProjects: {
-        label: 'Active Projects',
-        value: this.totalActiveProjects(),
-      },
-      totalAssemblies: {
-        label: 'Total Assemblies',
-        value: this.totalAssembliesCount(),
-      },
-      avgCompletion: {
-        label: 'Avg. Completion',
-        value: this.totalAvgCompletion(),
-      },
-    }
+  readonly ProjectListStats = computed(
+    () =>
+      this.projectListStatsInput() ?? {
+        totalProjectCount: {
+          label: 'Total Projects',
+          value: this.totalProjectCount(),
+        },
+        activeProjects: {
+          label: 'Active Projects',
+          value: this.totalActiveProjects(),
+        },
+        totalAssemblies: {
+          label: 'Total Assemblies',
+          value: this.totalAssembliesCount(),
+        },
+        avgCompletion: {
+          label: 'Avg. Completion',
+          value: this.totalAvgCompletion(),
+        },
+      }
   );
 }
 

@@ -1,4 +1,4 @@
-import { FlexGridUpdatableWrapper } from "./flexgrid-updatable-wrapper";
+import { FlexGridUpdatableWrapper } from './flexgrid-updatable-wrapper';
 import { ViewState } from './view-state';
 import { TestBed } from '@angular/core/testing';
 import { ViewRow } from './view-row';
@@ -11,11 +11,11 @@ import {
   FlexGrid,
   RowCollection,
   ColumnCollection,
-  Column
+  Column,
 } from '@mescius/wijmo.grid';
-import { ViewColumn } from "./view-column";
-import { ColumnInfo, DataType } from "@hcworkspace/ecui/utils-common-model";
-import { ViewColumnInfo } from "./view-column-info";
+import { ViewColumn } from './view-column';
+import { ColumnInfo, DataType } from '@hcworkspace/ecui/utils-common-model';
+import { ViewColumnInfo } from './view-column-info';
 
 class FlexGridMock {
   private __handlers: { [name: string]: (s: any, e: any) => void } = {};
@@ -49,26 +49,26 @@ class FlexGridMock {
 
   constructor() {
     this.rows = [] as RowCollection;
-    this.rows.beginUpdate = function() {};
-    this.rows.endUpdate = function() {};
+    this.rows.beginUpdate = function () {};
+    this.rows.endUpdate = function () {};
 
     this.columns = [] as ColumnCollection;
-    this.columns.beginUpdate = function() {};
-    this.columns.endUpdate = function() {};
+    this.columns.beginUpdate = function () {};
+    this.columns.endUpdate = function () {};
   }
 
   public selectedRanges: CellRange[] = [];
   public selectedItems: any[] = [];
   public collectionView = {
-    currentItem: null
+    currentItem: null,
   };
 
   public autoSizeMode = 0;
   public hostElement = {
     addEventListener: (event: string, handler: (e: any) => void) => {
-      this.saveListener(event, handler)
+      this.saveListener(event, handler);
     },
-    getBoundingClientRect: () => ({ height: 500 })
+    getBoundingClientRect: () => ({ height: 500 }),
   };
   public activeEditor = null;
   public frozenColumns = 0;
@@ -77,45 +77,45 @@ class FlexGridMock {
       beginUpdate: () => {},
       endUpdate: () => {},
       clear: () => {},
-      push: () => {}
-    }
+      push: () => {},
+    },
   };
 
   // Events with handlers
   public draggedColumn = {
     addHandler: (handler: (s: any, e: CellRangeEventArgs) => void) => {
-      this.saveHandler("draggedColumn", handler);
-    }
+      this.saveHandler('draggedColumn', handler);
+    },
   };
 
   public resizedColumn = {
     addHandler: (handler: (s: any, e: CellRangeEventArgs) => void) => {
-      this.saveHandler("resizedColumn", handler);
-    }
+      this.saveHandler('resizedColumn', handler);
+    },
   };
 
   public selectionChanging = {
     addHandler: (handler: (s: any, e: CellRangeEventArgs) => void) => {
-      this.saveHandler("selectionChanging", handler);
-    }
+      this.saveHandler('selectionChanging', handler);
+    },
   };
 
   public selectionChanged = {
     addHandler: (handler: (s: any, e: CellRangeEventArgs) => void) => {
-      this.saveHandler("selectionChanged", handler);
-    }
+      this.saveHandler('selectionChanged', handler);
+    },
   };
 
   public formatItem = {
     addHandler: (handler: (s: any, e: FormatItemEventArgs) => void) => {
-      this.saveHandler("formatItem", handler);
-    }
+      this.saveHandler('formatItem', handler);
+    },
   };
 
   public beginningEdit = {
     addHandler: (handler: (s: any, e: CellRangeEventArgs) => void) => {
-      this.saveHandler("beginningEdit", handler);
-    }
+      this.saveHandler('beginningEdit', handler);
+    },
   };
 
   // Methods
@@ -124,24 +124,24 @@ class FlexGridMock {
   public autoSizeColumn(index: number, extra?: boolean): void {}
   public scrollIntoView(row: number, column: number, animate?: boolean): void {}
   public hitTest(pt: any): {
-    range: { equals: (range: any) => boolean },
-    cellType: CellType,
-    row: number,
-    col: number
+    range: { equals: (range: any) => boolean };
+    cellType: CellType;
+    row: number;
+    col: number;
   } {
     return {
       range: { equals: (range: any) => false },
       cellType: CellType.Cell,
       row: 0,
-      col: 0
+      col: 0,
     };
   }
 }
 
 describe('FlexGridUpdatableWrapper', () => {
-
   describe('component creation', () => {
-    it('should be created', () => { // COVERAGE_ONLY
+    it('should be created', () => {
+      // COVERAGE_ONLY
       const viewState = new ViewState();
       const flexGridUpdatableWrapper = new FlexGridUpdatableWrapper(undefined, viewState);
 
@@ -155,7 +155,7 @@ describe('FlexGridUpdatableWrapper', () => {
     });
 
     it('should map all column properties from ColumnInfo when loadFlexGridColumn is called', () => {
-      const column = new ViewColumnInfo("test", "Test", DataType.Number, 120, 'right', 'n2', false);
+      const column = new ViewColumnInfo('test', 'Test', DataType.Number, 120, 'right', 'n2', false);
       const wjColumn = new ViewColumn();
 
       FlexGridUpdatableWrapper.loadFlexGridColumn(wjColumn, column);
@@ -173,7 +173,7 @@ describe('FlexGridUpdatableWrapper', () => {
 
     it('should hide column when hidden or visible flags are false when loadFlexGridColumn is called', () => {
       const wjColumn = new ViewColumn();
-      const column = new ViewColumnInfo("test", "Test", DataType.Number);
+      const column = new ViewColumnInfo('test', 'Test', DataType.Number);
 
       column.hidden = true;
       FlexGridUpdatableWrapper.loadFlexGridColumn(wjColumn, column);
@@ -187,7 +187,7 @@ describe('FlexGridUpdatableWrapper', () => {
 
     it('should use fieldDisplayName as header when label is undefined when loadFlexGridColumn is called', () => {
       const wjColumn = new ViewColumn();
-      const column = new ViewColumnInfo("test", "Test", DataType.Number);
+      const column = new ViewColumnInfo('test', 'Test', DataType.Number);
       column.label = undefined;
 
       FlexGridUpdatableWrapper.loadFlexGridColumn(wjColumn, column);
@@ -338,7 +338,12 @@ describe('FlexGridUpdatableWrapper', () => {
       hitTest = {} as HitTestInfo;
       jest.spyOn(flexGridMock, 'hitTest').mockReturnValue(hitTest as any);
       new FlexGridUpdatableWrapper(flexGridMock as unknown as FlexGrid, viewState);
-      flexGridMock.rows = [{ index: 0, dataItem: {} }, { index: 1, dataItem: {} }, { index: 2, dataItem: {} }, { index: 3, dataItem: {} }] as any;
+      flexGridMock.rows = [
+        { index: 0, dataItem: {} },
+        { index: 1, dataItem: {} },
+        { index: 2, dataItem: {} },
+        { index: 3, dataItem: {} },
+      ] as any;
       flexGridMock.columns = [{ index: 0 }, { index: 1 }, { index: 2 }, { index: 3 }] as any;
     });
 
@@ -526,7 +531,7 @@ describe('FlexGridUpdatableWrapper', () => {
       const columns: ViewColumnInfo[] = [
         new ViewColumnInfo('desc', 'New Description', DataType.String, 200, 'left'),
         new ViewColumnInfo('unit', 'New Unit', DataType.String, 10, 'left'),
-        new ViewColumnInfo('qty', 'New Quantity', DataType.Number, 16, 'right')
+        new ViewColumnInfo('qty', 'New Quantity', DataType.Number, 16, 'right'),
       ];
 
       columns[0].hidden = true;
