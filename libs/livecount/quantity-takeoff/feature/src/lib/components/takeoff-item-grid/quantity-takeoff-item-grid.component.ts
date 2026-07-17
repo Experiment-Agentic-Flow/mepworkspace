@@ -22,7 +22,14 @@ import {
 import { TakeoffItemGridConfig } from './configuration/takeoff-item-grid-config';
 import { TakeoffItemDataSourceConfig } from './configuration/takeoff-item-data-source-config';
 import { TranslocoService } from '@jsverse/transloco';
-import { ConnectFilePsetDefinition, PsetDefinition, OriginType, MergePropertiesDetail, MergePropertiesSourceDetail, MergePropertiesSourceType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import {
+  ConnectFilePsetDefinition,
+  PsetDefinition,
+  OriginType,
+  MergePropertiesDetail,
+  MergePropertiesSourceDetail,
+  MergePropertiesSourceType,
+} from '@hcworkspace/livecount/quantity-takeoff/model';
 import {
   defaultCreateToolbarItem,
   defaultCustomButtonToolbarItem,
@@ -135,7 +142,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   activePropertyDefinitionsWithIds: ActivePropertiesInfo[];
   groupingDefinitionsChanged: boolean = false;
   minCountValue = 0;
-  private  isMergeTakeoffFeatureEnabled = this.featureFlagsApi.getFlagStatus('LC_3DQTO_MergeTakeoffItems');
+  private isMergeTakeoffFeatureEnabled = this.featureFlagsApi.getFlagStatus('LC_3DQTO_MergeTakeoffItems');
   readonly isAddTakeoffWorkflowActive = signal(false);
   readonly isTriggeredFromElementGrid = signal(false);
   readonly doNotTriggerSelectionChange = signal(false);
@@ -440,7 +447,9 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     // Note: The save operation completes quickly (single PSet definition update). If latency
     // increases in the future, add a loading spinner and disable the dialog to prevent
     // concurrent save dispatches rather than implementing exhaustMap-style guarding.
-    const activeCustomProperties = this.activeColumnsList.filter((column) => column.propertyOrigin === PropertyOrigin.Custom);
+    const activeCustomProperties = this.activeColumnsList.filter(
+      (column) => column.propertyOrigin === PropertyOrigin.Custom
+    );
     const existingGridColumnNames = new Set(this.gridOptions.columns.map((col) => col.name));
     const hasNewCustomProperties = activeCustomProperties.some((col) => !existingGridColumnNames.has(col.id));
 
@@ -526,7 +535,9 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     this.mergePropertiesFacade.saveMergeProperty(mergeProperty);
 
     merge(
-      this.mergePropertiesFacade.saveMergePropertySuccess$.pipe(map(({ mergeProperty: saved }) => ({ isSuccess: true, saved }))),
+      this.mergePropertiesFacade.saveMergePropertySuccess$.pipe(
+        map(({ mergeProperty: saved }) => ({ isSuccess: true, saved }))
+      ),
       this.mergePropertiesFacade.saveMergePropertyFailure$.pipe(map(() => ({ isSuccess: false, saved: undefined })))
     )
       .pipe(take(1), takeUntilDestroyed(this.destroyRef))
@@ -541,7 +552,9 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
           };
 
           this.activeColumnsList = [
-            ...this.activeColumnsList.map((col) => (sourcePropertyIds.includes(col.id) ? { ...col, isHidden: true } : col)),
+            ...this.activeColumnsList.map((col) =>
+              sourcePropertyIds.includes(col.id) ? { ...col, isHidden: true } : col
+            ),
             mergedPropertyInfo,
           ];
 
@@ -606,15 +619,9 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     // 1. Get base columns from grid options (these already have the correct initial order)
     const baseColumns = this.gridOptions.columns;
 
-    // Source properties consolidated into an active merged property must stay hidden here too
-    const mergedSourceIds = new Set(
-      this.mergePropertiesFacade.mergeProperties().flatMap((mp) => this.buildSourcePropertyIds(mp))
-    );
-
     return [
       ...baseColumns.map((column, index) => {
         const isProductName = is3DProperty(column.name) && column.caption === 'Product Name';
-        const isMergedSourceColumn = mergedSourceIds.has(column.name);
 
         const newColumn: MEPColumnOptions = {
           dataField: column.dataField,
@@ -1082,7 +1089,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       return source.id;
     });
   }
-
 
   /**
    * Extracts active default columns from the grid configuration
