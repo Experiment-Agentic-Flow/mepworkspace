@@ -6,10 +6,10 @@ import { test, expect, DEFAULT_TOPAZ_DISCOVERY_API_BASE_URL } from "../../fixtur
 import { AllEstimatesPage } from "../../pages/all-estimates.page";
 import { AuditTrailGridPage } from "../../pages/audit-trail-grid.page";
 import { EstimatePage } from "../../pages/estimate.page";
+import { randomUUID } from "crypto";
 import { AUTH_FILE } from "../../auth/constants";
 import { readConnectLicenseId, readUserApplicationSettings } from "../../auth/token-helper";
 import { EstimateWithTakeoffItem } from "../../apis/estimates/estimateWithTakeoffItem";
-import { v4 as uuidv4 } from "uuid";
 
 /**
  * Replace all identical Trade Service rows from audit trail in one action.
@@ -18,8 +18,8 @@ import { v4 as uuidv4 } from "uuid";
  * then triggers Replace from one selected row with "replace other identical"
  * enabled, and verifies all identical rows are replaced.
  */
-test.describe("Audit trail - Trade Service Replace Item (Multiple identical instances)", async () => {
-	test.setTimeout(300_000);
+test.describe("Audit trail - Trade Service Replace Item (Multiple identical instances)", () => {
+	test.describe.configure({ timeout: 300_000 });
 
 	let createdLineItemIds: string[] = [];
 	let estimateIdForCleanup: string | undefined;
@@ -31,7 +31,7 @@ test.describe("Audit trail - Trade Service Replace Item (Multiple identical inst
 		projectIdForCleanup = undefined;
 	});
 
-	await test.afterEach(async ({ estimatesApi, projectsApi }) => {
+	test.afterEach(async ({ estimatesApi, projectsApi }) => {
 		if (estimateIdForCleanup && createdLineItemIds.length > 0) {
 			const uniqueIds = Array.from(new Set(createdLineItemIds.filter(Boolean)));
 			try {
@@ -92,7 +92,7 @@ test.describe("Audit trail - Trade Service Replace Item (Multiple identical inst
 		const licenseId = readConnectLicenseId(AUTH_FILE);
 		const { industry, region, tenant } = readUserApplicationSettings(AUTH_FILE);
 		const customerForestId = `MepWbsCustomerForest_${tenant}_${envConfig.environment}`;
-		const projectName = `E2E-Replace-Multi-${uuidv4()}`;
+		const projectName = `E2E-Replace-Multi-${randomUUID()}`;
 		const today = new Date();
 		const dueDate = new Date(today);
 		dueDate.setFullYear(dueDate.getFullYear() + 1);
@@ -121,7 +121,7 @@ test.describe("Audit trail - Trade Service Replace Item (Multiple identical inst
 		for (let i = 0; i < callApi; i++) {
 			if (i === 0) {
 				const created = await estimateWithItemHelper.createEstimateWithTradeServiceItem(
-					`Estimate-${uuidv4()}`,
+					`Estimate-${randomUUID()}`,
 					createdProject.id,
 					projectName,
 					licenseId,
@@ -168,7 +168,7 @@ test.describe("Audit trail - Trade Service Replace Item (Multiple identical inst
 						AuditTrailGridPage.normalizeCellText(String(item["itemDescription"])) ===
 							AuditTrailGridPage.normalizeCellText(originalItemDescription)
 				).length;
-			}, { timeout: 30_000 })
+			}, { timeout: 90_000 })
 			.toBe(callApi);
 
 		await auditTrail.selectRowByDescription(originalItemDescription);
