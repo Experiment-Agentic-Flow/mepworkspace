@@ -1785,11 +1785,21 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy, AfterViewIni
   }
 
   protected closePickDialogButtonClicked() {
+    // This button is currently only visible when the Assembly Resolver dialog is open.  And that is only open when 
+    // the user is moving one or more assemblies to the takeoff list and a moved assembly has one or more members that require user input.  
+    // So if the user clicks this button, they are indicating that they do not want to resolve the current assembly (and discard it) and 
+    // move on to the next one (if there is a next one).  We do not want to discard any of the other assemblies that are 
+    // part of this move operation.  Note also that because of the way the Add Items dialog works, the user can only move one or 
+    // more assemblies *or* one or more items into the Takeoff Items list in a single move operation.  So if the user is moving assemblies, 
+    // they are not moving any items and vice versa.
     this.cancelResolveAssembly();
   }
 
   private cancelResolveAssembly() {
+    // Mark this entry as undefined.  Later, when we are actually putting assemblies into the takeoff item list, 
+    // we will strip any undefined entries.
     this.takeoffResolveList[this.takeoffResolveListIndex] = undefined;
+
     this.moveToNextAssembly();
   }
 
