@@ -33,6 +33,7 @@ export const ASSEMBLY_TAKEOFF_FEATURE_KEY = 'assemblyTakeoff';
 /** Map of StageHeader arrays keyed by AssemblyCategory */
 type StageHeadersMap = Record<string, StageHeader[]>;
 
+const DEFAULT_LENGTH = 1;
 const DEFAULT_LENGTH_ADDITION = 15;
 const DEFAULT_NUMBER_OF_RUNS = 1;
 const DEFAULT_LENGTH_MULTIPLIER = 1;
@@ -851,7 +852,7 @@ const getLastCreatedHeader = (state: AssemblyTakeoffState): StageHeader | undefi
 
 const getLength = (state: AssemblyTakeoffState): number | undefined => {
   if (state.assemblyCategory === AssemblyCategory.SpecializedWiring) {
-    return getSpecializedBaseHeader(state)?.length;
+    return getSpecializedBaseHeader(state)?.length ?? DEFAULT_LENGTH;
   }
   return state.assemblyLength;
 };
