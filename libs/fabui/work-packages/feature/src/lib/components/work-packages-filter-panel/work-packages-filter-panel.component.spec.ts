@@ -15,6 +15,7 @@ import {
 	SearchCriteria,
 	WorkPackageStatus,
 } from '@hcworkspace/fabui/work-packages/models';
+import { TranslocoService } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
 import { of, Subject } from 'rxjs';
 import { WorkPackagesFilterPanelComponent } from './work-packages-filter-panel.component';
@@ -28,6 +29,7 @@ describe('WorkPackagesFilterPanelComponent', () => {
 	let component: WorkPackagesFilterPanelComponent;
 	let settingsFacadeMock: SettingsFacade;
 	let workPackagesServiceMock: WorkPackagesService;
+	let translocoServiceMock: Pick<TranslocoService, 'translate'>;
 	let workshopsSubject: Subject<Workshop[]>;
 
 	type Inputs = {
@@ -75,6 +77,19 @@ describe('WorkPackagesFilterPanelComponent', () => {
 	beforeEach(() => {
 		jest.resetAllMocks();
 		workshopsSubject = new Subject<Workshop[]>();
+		translocoServiceMock = {
+			translate: jest.fn((key: string) => {
+				const statusLabels: Record<string, string> = {
+					'workPackages.status.draft': 'Draft',
+					'workPackages.status.ready': 'Ready for Fab',
+					'workPackages.status.released': 'Released to Shop',
+					'workPackages.status.in-progress': 'In Progress',
+					'workPackages.status.complete': 'Complete',
+				};
+
+				return statusLabels[key] ?? key;
+			}),
+		};
 		settingsFacadeMock = MockService(SettingsFacade, {
 			workshops$: workshopsSubject.asObservable(),
 			getWorkshops: jest.fn(),
@@ -93,6 +108,7 @@ describe('WorkPackagesFilterPanelComponent', () => {
 			providers: [
 				{ provide: SettingsFacade, useValue: settingsFacadeMock },
 				{ provide: WorkPackagesService, useValue: workPackagesServiceMock },
+				{ provide: TranslocoService, useValue: translocoServiceMock },
 			],
 		});
 
@@ -280,10 +296,92 @@ describe('WorkPackagesFilterPanelComponent', () => {
 
 			expect(statusSection?.options).toEqual(
 				expect.arrayContaining([
-					expect.objectContaining({ value: 'ready', label: 'Ready', count: 3 }),
+					expect.objectContaining({ value: 'ready', label: 'Ready for Fab', count: 3 }),
 					expect.objectContaining({ value: 'draft', label: 'Draft', count: 1 }),
 				])
 			);
+			expect(statusSection?.options.map((option) => option.value)).toEqual(['draft', 'ready']);
+		});
+
+		it('should aggregate grouped status options by canonical value when grouped data contains case variants', () => {
+			(workPackagesServiceMock.getWorkPackageGrouping as jest.Mock).mockImplementation((request: any) => {
+				const firstGroupField = request.grouping.groupBy[0].field;
+				if (firstGroupField === 'status') {
+					return of({
+						data: [
+							{ groupKey: [{ field: 'status', value: 'ready' }], itemCount: 1 },
+							{ groupKey: [{ field: 'status', value: 'Ready' }], itemCount: 1 },
+							{ groupKey: [{ field: 'status', value: 'READY' }], itemCount: 10 },
+						],
+						pagination: { pageIndex: 0, pageSize: 3, totalCount: 3 },
+					});
+				}
+
+				return of({
+					data: [],
+					pagination: { pageIndex: 0, pageSize: 0, totalCount: 0 },
+				});
+			});
+
+			createComponent({ workPackages: [createWorkPackage()] });
+
+			component.onSectionExpandedChanged({ sectionId: 'status', expanded: true });
+
+			const statusSection = component.filterConfig().sections.find((section) => section.id === 'status');
+			const readyOptions = statusSection?.options.filter((option) => option.value === 'ready') ?? [];
+
+			expect(readyOptions).toHaveLength(1);
+			expect(readyOptions[0]).toEqual(
+				expect.objectContaining({ value: 'ready', label: 'Ready for Fab', count: 12 })
+			);
+		});
+
+		it('should exclude unsupported grouped status values from the status section', () => {
+			(workPackagesServiceMock.getWorkPackageGrouping as jest.Mock).mockImplementation((request: any) => {
+				const firstGroupField = request.grouping.groupBy[0].field;
+				if (firstGroupField === 'status') {
+					return of({
+						data: [
+							{ groupKey: [{ field: 'status', value: 'ready' }], itemCount: 2 },
+							{ groupKey: [{ field: 'status', value: 'at-risk' }], itemCount: 5 },
+						],
+						pagination: { pageIndex: 0, pageSize: 2, totalCount: 2 },
+					});
+				}
+
+				return of({
+					data: [],
+					pagination: { pageIndex: 0, pageSize: 0, totalCount: 0 },
+				});
+			});
+
+			createComponent({ workPackages: [createWorkPackage()] });
+
+			component.onSectionExpandedChanged({ sectionId: 'status', expanded: true });
+
+			const statusSection = component.filterConfig().sections.find((section) => section.id === 'status');
+
+			expect(statusSection?.options.map((option) => option.value)).toEqual(['ready']);
+			expect(statusSection?.options).toEqual(
+				expect.arrayContaining([expect.objectContaining({ value: 'ready', label: 'Ready for Fab', count: 2 })])
+			);
+			expect(statusSection?.options).toEqual(
+				expect.not.arrayContaining([expect.objectContaining({ value: 'at-risk' })])
+			);
+		});
+
+		it('should render local status options in WorkPackageStatus enum order', () => {
+			createComponent({ workPackages: [createWorkPackage()] });
+
+			const statusSection = component.filterConfig().sections.find((section) => section.id === 'status');
+
+			expect(statusSection?.options.map((option) => option.value)).toEqual([
+				'draft',
+				'ready',
+				'released',
+				'in-progress',
+				'complete',
+			]);
 		});
 
 		it('should keep a selected tag visible when the current data has zero matches', () => {
