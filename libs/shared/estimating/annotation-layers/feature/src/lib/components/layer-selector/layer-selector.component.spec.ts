@@ -39,9 +39,7 @@ describe('LayerSelectorComponent', () => {
         DevextremeTestDoublesModule,
       ],
       declarations: [LayerSelectorComponent, MockDirective(DxTemplateDirective)],
-      providers: [{ provide: LayersFacade, useValue: layersFacade },
-        provideZoneChangeDetection()
-      ],
+      providers: [{ provide: LayersFacade, useValue: layersFacade }, provideZoneChangeDetection()],
     }).compileComponents();
   });
 

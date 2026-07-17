@@ -53,7 +53,7 @@ describe('AnnotationAdderElevationComponent', () => {
         { provide: AnnotationsFacade, useValue: annotationsFacade },
 
         { provide: SharedUserCompanySettingsApi, useValue: sharedUserCompanySettingsApi },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 

@@ -59,9 +59,9 @@ export class DrawingTextSearchService {
 
   searchDrawing(fileKey: string, query: string): Observable<FileTextSearchResult[]> {
     const params = new HttpParams().set('fileKey', fileKey).set('query', query);
-    return this.httpClient.get<FileTextSearchResult[]>(`${this.patternBaseUri}/text-lines/bounding-boxes`, { params }).pipe(
-      catchError((error: unknown) => throwError(() => this.toTextScanError(error)))
-    );
+    return this.httpClient
+      .get<FileTextSearchResult[]>(`${this.patternBaseUri}/text-lines/bounding-boxes`, { params })
+      .pipe(catchError((error: unknown) => throwError(() => this.toTextScanError(error))));
   }
 
   countAllDrawings(estimateId: string, query: string): Observable<FileCountResult[]> {
@@ -70,14 +70,14 @@ export class DrawingTextSearchService {
   }
 
   /**
-    * Triggers text scanning for a single drawing.
-    * This is called when a search fails due to the drawing not being scanned yet.
+   * Triggers text scanning for a single drawing.
+   * This is called when a search fails due to the drawing not being scanned yet.
    *
-    * @param estimateId Estimate ID for the scanning request.
-    * @param pngPath Drawing.pngPath — the file to scan text from.
-    * @param pdfPath Drawing.pdfPath — optional PDF path for scanning.
+   * @param estimateId Estimate ID for the scanning request.
+   * @param pngPath Drawing.pngPath — the file to scan text from.
+   * @param pdfPath Drawing.pdfPath — optional PDF path for scanning.
    */
-    triggerTextScanning(estimateId: string, pngPath: string, pdfPath?: string | null): Observable<void> {
+  triggerTextScanning(estimateId: string, pngPath: string, pdfPath?: string | null): Observable<void> {
     const body = {
       EstimateId: estimateId,
       Drawings: [

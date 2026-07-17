@@ -9,7 +9,10 @@ import {
   AnnotationGroup,
   AnnotationGroupType,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { SharedGraphicalTakeoffApi, SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import {
+  SharedGraphicalTakeoffApi,
+  SharedGraphicalTakeoffFeatures,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { RightCanvasPanelData } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 import { SliderPanelTestDoubleComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
@@ -89,7 +92,7 @@ describe('AnnotationPropertiesComponent', () => {
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
         { provide: SharedGraphicalTakeoffFeatures, useValue: sharedGraphicalTakeoffFeatures },
         { provide: UserSettingsApi, useValue: userSettingsApi },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });

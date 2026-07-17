@@ -7,13 +7,13 @@ import { VersionDrawingsLinkedGridExtensionMethods } from '../../configuration/v
   templateUrl: './unlink-drawings-cell-template.component.html',
   styleUrls: ['./unlink-drawings-cell-template.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false
+  standalone: false,
 })
-export class UnlinkDrawingsCellTemplateComponent extends BaseCellTemplateComponent{
+export class UnlinkDrawingsCellTemplateComponent extends BaseCellTemplateComponent {
   isGroupingApplied = false;
   extensionMethods: VersionDrawingsLinkedGridExtensionMethods;
 
   unlinkDrawingsClicked(e) {
     this.extensionMethods.unlinkDrawingsClicked({ data: e });
-  }  
+  }
 }

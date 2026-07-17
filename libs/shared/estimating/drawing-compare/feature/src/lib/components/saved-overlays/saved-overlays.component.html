@@ -29,14 +29,18 @@
               class="overlay-toggle-button"
               [value]="item.id === currentToggledOnId"
               (valueChanged)="onToggleValueChanged($event, item.id)"
-              title="" (toggleClick)="onToggleClick($event, item.id)"
+              title=""
+              (toggleClick)="onToggleClick($event, item.id)"
             >
             </mep-toggle-button>
             <button
               id="{{ 'realignButton_' + item.id }}"
               class="btn realign-button"
-              title="" (click)="onRealignButtonClick(item)"
-            >{{ t('realign') }}</button>
+              title=""
+              (click)="onRealignButtonClick(item)"
+            >
+              {{ t('realign') }}
+            </button>
           </div>
         </div>
       </div>

@@ -3,7 +3,6 @@ import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/
 
 @Injectable()
 export class OverlaySettingsService {
-  
   constructor(private canvasManager: CanvasManager) {}
 
   hideImage(isOverlayImage: boolean) {
@@ -21,5 +20,4 @@ export class OverlaySettingsService {
   changeImageColor(isOverlayImage: boolean, color: string) {
     this.canvasManager.changeImageColor(isOverlayImage, color);
   }
-
 }

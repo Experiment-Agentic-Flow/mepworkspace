@@ -12,14 +12,11 @@ describe('VersionDrawingsLinkedGridConfig', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
-      providers: [
-        VersionDrawingsLinkedGridConfig,
-        VersionDrawingsLinkedGridColumnDefinition,
-      ],
+      providers: [VersionDrawingsLinkedGridConfig, VersionDrawingsLinkedGridColumnDefinition],
     });
   });
 
