@@ -101,12 +101,12 @@ describe('LinkedDrawingsCellTemplateComponent', () => {
       '.drawing-text-line-one'
     ) as HTMLDivElement;
     expect(drawingTextLineOne).toBeTruthy();
-    expect(drawingTextLineOne.textContent).toEqual('123 - Name123');
+    expect(drawingTextLineOne.textContent.trim()).toEqual('123 - Name123');
     const drawingTextLineTwo = fixture.debugElement.nativeElement.querySelector(
       '.drawing-text-line-two'
     ) as HTMLDivElement;
     expect(drawingTextLineTwo).toBeTruthy();
-    expect(drawingTextLineTwo.textContent).toEqual('456 - Name456');
+    expect(drawingTextLineTwo.textContent.trim()).toEqual('456 - Name456');
   }));
 
   it('should show the auto-linked arrow and apply auto-linked class when isAutoLinked is true', fakeAsync(() => {
