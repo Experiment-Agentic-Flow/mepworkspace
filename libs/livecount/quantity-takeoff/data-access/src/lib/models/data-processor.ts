@@ -57,7 +57,8 @@ export interface DownloadAndProcessConnectFileDataRequest {
   estimateId: string; // Current estimate ID for OPFS access
   estimateIndustry: string | undefined; // Industry of the estimate
   isMetricJob: boolean; // Whether the job uses metric units
-  estimateCustomProperties: PsetDefinition[]; // Custom property definitions loaded from NgRx state
+  customPropertyDefinitions: PsetDefinition[]; // Custom property definitions loaded from NgRx state
+  customPropertiesData: ElementCustomPropertyValues[]; // Custom property values loaded on the main thread
   baseUrl: string; // QTO service base URL for API calls (e.g. https://host/quantitytakeoff)
   accessToken: string; // Bearer token for authenticated API calls
 }
@@ -132,7 +133,7 @@ export interface ConnectFileProcessingRequest {
   psetDefinitions: PsetDefinition[];
   changeSetDetails: ChangeSetDetails[];
   customPropertiesData: ElementCustomPropertyValues[];
-  estimateCustomProperties: PsetDefinition[];
+  customPropertyDefinitions: PsetDefinition[];
 }
 
 /**
@@ -150,5 +151,5 @@ export interface ConnectFileDataProcessingRequest {
   changeSetDetails: ChangeSetDetails[]; // Change set details for the estimate
   manualTakeoffData: ConnectFileItem[]; // Manual takeoff data for the estimate
   customPropertiesData: ElementCustomPropertyValues[]; // Custom properties values for elements
-  estimateCustomProperties: PsetDefinition[]; // Custom property definitions for type info
+  customPropertyDefinitions: PsetDefinition[]; // Custom property definitions for type info
 }

@@ -21,10 +21,10 @@ import {
   ConnectFileDataProcessingRequest,
 } from '../models/data-processor';
 import { ConnectFileItem } from '../models/connect-file-data.interface';
-import { Model3D } from '@hcworkspace/livecount/models/model';
+import { Model3D, PropertyType } from '@hcworkspace/livecount/models/model';
 import { SegregatedConnectFileItems } from '../models/data-processor';
 import { DEFAULT_CONNECT_FILE_ITEM_FIELDS, DEFAULT_PRODUCT_NAME_FIELD } from '../constants/connect-file.constants';
-import { ConnectFilePsetDefinition, ConnectFileVersion, ElementCustomPropertyValues } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { ConnectFilePsetDefinition, ConnectFileVersion, ElementCustomPropertyValues, PsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { ChangeSetDetails } from '../models/change-set-details';
 import { ProcessingMetadata } from '../models/processing-metadata.interface';
 import { resolveParentSourceFileId } from '../utils/connect-file-processor.utils';
@@ -37,6 +37,7 @@ interface DataChecksums {
   changeSetChecksum: string;
   manualTakeoffChecksum: string;
   modelChecksums: Record<string, string>;
+  customPropertiesChecksum: string;
 }
 
 
@@ -48,6 +49,8 @@ interface SupportingData {
   changeSetDetails: ChangeSetDetails[];
   manualTakeoffData: ConnectFileItem[];
   existingMetadata: ProcessingMetadata | null;
+  customPropertiesData: ElementCustomPropertyValues[];
+  estimateCustomProperties: PsetDefinition[];
 }
 
 /**
@@ -362,7 +365,7 @@ function processAllModels(
       changeSetDetails: request.changeSetDetails || [],
       psetDefinitions,
       customPropertiesData: request.customPropertiesData || [],
-      estimateCustomProperties: request.estimateCustomProperties || [],
+      customPropertyDefinitions: request.customPropertyDefinitions || [],
     };
     // Converts item property values based on the unit of measurement
     // and aggregates items based on the grouping definition (includes manual elements now)
@@ -544,12 +547,18 @@ async function downloadAndProcessConnectFiles(
     const { modelsList, isMetricJob, estimateId, estimateIndustry } = request;
 
     // Step 1: Fetch supporting data from APIs + load metadata from OPFS — all in parallel
-    const { psetDefinitions, changeSetDetails, manualTakeoffData, existingMetadata } =
-      await fetchSupportingData(request, opfsService);
+    const {
+      psetDefinitions,
+      changeSetDetails,
+      manualTakeoffData,
+      existingMetadata,
+      customPropertiesData,
+      estimateCustomProperties,
+    } = await fetchSupportingData(request, opfsService);
 
     // Step 2: Skip reprocessing when nothing relevant has changed
     const currentChecksums = await calculateDataChecksumsInWorker(
-      { psetDefinitions, changeSetDetails, manualTakeoffData },
+      { psetDefinitions, changeSetDetails, manualTakeoffData, customPropertiesData },
       modelsList
     );
     if (!shouldReprocessInWorker(existingMetadata, currentChecksums)) {
@@ -565,10 +574,12 @@ async function downloadAndProcessConnectFiles(
       isMetricJob,
       estimateId,
       estimateIndustry,
+      customPropertyDefinitions: estimateCustomProperties,
       connectFilesData,
       psetDefinitions,
       changeSetDetails,
       manualTakeoffData,
+      customPropertiesData,
     } as ConnectFileDataProcessingRequest);
 
     // Step 5: Persist results and reprocessing metadata
@@ -601,9 +612,12 @@ async function fetchSupportingData(
   request: DownloadAndProcessConnectFileDataRequest,
   opfsService: OPFSService
 ): Promise<SupportingData> {
-  const { modelsList, estimateId, baseUrl, accessToken } = request;
+  const { modelsList, estimateId, baseUrl, accessToken, customPropertyDefinitions: estimateCustomProperties, customPropertiesData } = request;
   const hasModels = modelsList?.length > 0;
   const authHeaders = { Authorization: `Bearer ${accessToken}` };
+
+  // Custom property definitions and values are loaded on the main thread and passed in via
+  // the request. The definitions provide type information during processing.
 
   const connectFileVersions: ConnectFileVersion[] = hasModels
     ? modelsList.map((model) => ({
@@ -621,7 +635,7 @@ async function fetchSupportingData(
     opfsService.loadProcessingMetadata(estimateId),
   ]);
 
-  return { psetDefinitions, changeSetDetails, manualTakeoffData, existingMetadata };
+  return { psetDefinitions, changeSetDetails, manualTakeoffData, existingMetadata, customPropertiesData, estimateCustomProperties };
 }
 
 /**
@@ -761,6 +775,7 @@ async function saveResultsAndMetadata(
     changeSetChecksum: checksums.changeSetChecksum,
     manualTakeoffChecksum: checksums.manualTakeoffChecksum,
     modelChecksums: checksums.modelChecksums,
+    customPropertiesChecksum: checksums.customPropertiesChecksum,
   };
   await opfsService.saveProcessingMetadata(estimateId, newMetadata);
   return true;
@@ -814,12 +829,13 @@ function buildPsetDefinitionsUrl(baseUrl: string, connectFileVersions: ConnectFi
  * Calculate data checksums in the worker using shared checksum utilities
  */
 async function calculateDataChecksumsInWorker(
-  freshData: { psetDefinitions: ConnectFilePsetDefinition[]; changeSetDetails: ChangeSetDetails[]; manualTakeoffData: ConnectFileItem[] },
+  freshData: { psetDefinitions: ConnectFilePsetDefinition[]; changeSetDetails: ChangeSetDetails[]; manualTakeoffData: ConnectFileItem[], customPropertiesData: ElementCustomPropertyValues[] },
   modelsList: Model3D[]
 ): Promise<DataChecksums> {
-  const [changeSetChecksum, manualTakeoffChecksum] = await Promise.all([
+  const [changeSetChecksum, manualTakeoffChecksum, customPropertiesChecksum] = await Promise.all([
     generateChecksum(freshData.changeSetDetails),
     generateChecksum(freshData.manualTakeoffData),
+    generateChecksum(freshData.customPropertiesData),
   ]);
 
   const modelConfigMap: Record<string, unknown> = {};
@@ -833,7 +849,7 @@ async function calculateDataChecksumsInWorker(
   }
   const modelChecksums = await generateModelChecksums(modelConfigMap);
 
-  return { changeSetChecksum, manualTakeoffChecksum, modelChecksums };
+  return { changeSetChecksum, manualTakeoffChecksum, customPropertiesChecksum, modelChecksums };
 }
 
 /**
@@ -846,6 +862,7 @@ function shouldReprocessInWorker(existingMetadata: ProcessingMetadata | null, cu
   return (
     existingMetadata.changeSetChecksum !== currentChecksums.changeSetChecksum ||
     existingMetadata.manualTakeoffChecksum !== currentChecksums.manualTakeoffChecksum ||
+    existingMetadata.customPropertiesChecksum !== currentChecksums.customPropertiesChecksum ||
     !areChecksumsEqual(existingMetadata.modelChecksums, currentChecksums.modelChecksums)
   );
 }
