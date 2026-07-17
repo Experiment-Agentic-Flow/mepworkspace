@@ -4,7 +4,7 @@ import { SharedContentProviderAssemblyLibraryAssembliesDataAccessModule } from '
 describe('SharedContentProviderAssemblyLibraryAssembliesDataAccessModule', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [SharedContentProviderAssemblyLibraryAssembliesDataAccessModule]
+      imports: [SharedContentProviderAssemblyLibraryAssembliesDataAccessModule],
     }).compileComponents();
   }));
 
@@ -12,4 +12,3 @@ describe('SharedContentProviderAssemblyLibraryAssembliesDataAccessModule', () =>
     expect(SharedContentProviderAssemblyLibraryAssembliesDataAccessModule).toBeDefined();
   });
 });
-

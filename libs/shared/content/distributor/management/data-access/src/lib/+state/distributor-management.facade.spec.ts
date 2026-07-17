@@ -326,7 +326,7 @@ describe('DistributorManagementFacade', () => {
     it('should return selectedRelationship', () => {
       const selectedRelationship = { id: 'id', erpVendorCode: '1234' };
 
-     jest.spyOn(store, 'select').mockImplementation((selector) => {
+      jest.spyOn(store, 'select').mockImplementation((selector) => {
         if (selector === distributorManagementQuery.getSelectedRelationship) {
           return of(selectedRelationship);
         }

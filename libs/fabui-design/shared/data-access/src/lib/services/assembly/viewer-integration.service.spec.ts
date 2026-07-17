@@ -12,6 +12,8 @@ describe('ViewerIntegrationService', () => {
   beforeEach(() => {
     const assemblyFacadeMock = {
       setSelectedElements: jest.fn(),
+      unloadModelData: jest.fn(),
+      clearModelData: jest.fn(),
       allAssemblies$: of([]),
     };
 
@@ -489,6 +491,43 @@ describe('ViewerIntegrationService', () => {
         service.setLoadedFederatedModels([]);
 
         expect(service.getCurrentModelId()).toBe('');
+      });
+    });
+
+    describe('assembly data cleanup on unload (stale project-switch data)', () => {
+      it('unloads assembly data for a model that drops out of the loaded set', () => {
+        service.setLoadedFederatedModels(['m1', 'm2']);
+
+        service.setLoadedFederatedModels(['m1']);
+
+        expect(assemblyFacade.unloadModelData).toHaveBeenCalledWith('m2');
+        expect(assemblyFacade.clearModelData).not.toHaveBeenCalled();
+      });
+
+      it('unloads the previous model when the loaded model is replaced (project switch)', () => {
+        service.setLoadedFederatedModels(['tqMrP5EYq4w']);
+
+        service.setLoadedFederatedModels(['rsMneTzaHKY']);
+
+        expect(assemblyFacade.unloadModelData).toHaveBeenCalledWith('tqMrP5EYq4w');
+        expect(assemblyFacade.unloadModelData).not.toHaveBeenCalledWith('rsMneTzaHKY');
+      });
+
+      it('clears all model data when the last model unloads', () => {
+        service.setLoadedFederatedModels(['m1']);
+
+        service.setLoadedFederatedModels([]);
+
+        expect(assemblyFacade.clearModelData).toHaveBeenCalled();
+        expect(assemblyFacade.unloadModelData).not.toHaveBeenCalled();
+      });
+
+      it('does not touch assembly data when nothing was removed', () => {
+        service.setLoadedFederatedModels(['m1']);
+        service.setLoadedFederatedModels(['m1', 'm2']);
+
+        expect(assemblyFacade.unloadModelData).not.toHaveBeenCalled();
+        expect(assemblyFacade.clearModelData).not.toHaveBeenCalled();
       });
     });
 

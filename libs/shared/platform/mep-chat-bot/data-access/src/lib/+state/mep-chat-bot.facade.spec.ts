@@ -1,12 +1,12 @@
-import { TestBed } from "@angular/core/testing";
-import { Store } from "@ngrx/store";
-import { EMPTY, ReplaySubject } from "rxjs";
+import { TestBed } from '@angular/core/testing';
+import { Store } from '@ngrx/store';
+import { EMPTY, ReplaySubject } from 'rxjs';
 import { getTestScheduler, hot } from 'jasmine-marbles';
-import { MepChatBotFacade } from "./mep-chat-bot.facade";
-import { InitializeSession } from "./mep-chat-bot.actions";
-import { mepChatBotQuery } from "./mep-chat-bot.selectors";
+import { MepChatBotFacade } from './mep-chat-bot.facade';
+import { InitializeSession } from './mep-chat-bot.actions';
+import { mepChatBotQuery } from './mep-chat-bot.selectors';
 import { provideMockActions } from '@ngrx/effects/testing';
-import * as MepChatBotActions from "./mep-chat-bot.actions";
+import * as MepChatBotActions from './mep-chat-bot.actions';
 
 describe('MepChatBotFacade', () => {
   let actions$: ReplaySubject<any>;
@@ -17,7 +17,7 @@ describe('MepChatBotFacade', () => {
       selectSignal: () => '',
       dispatch: () => {},
     } as any;
-    
+
     actions$ = new ReplaySubject(1);
     TestBed.configureTestingModule({
       providers: [MepChatBotFacade, { provide: Store, useValue: storeStub }, provideMockActions(() => actions$)],
@@ -108,7 +108,7 @@ describe('MepChatBotFacade', () => {
     subject.isInitializeSessionFailure$.subscribe((failure) => emits.push(failure));
 
     actions$.next(new MepChatBotActions.InitializeSessionFailure({ error: 'error' }));
-      
+
     expect(emits[0]).toEqual(new MepChatBotActions.InitializeSessionFailure({ error: 'error' }));
   });
 });

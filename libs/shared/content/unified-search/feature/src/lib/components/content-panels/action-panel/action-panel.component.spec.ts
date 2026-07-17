@@ -1,9 +1,6 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import {
-  SearchFacade,
-  SearchProviderFacade,
-} from '@hcworkspace/shared/content/unified-search/data-access';
+import { SearchFacade, SearchProviderFacade } from '@hcworkspace/shared/content/unified-search/data-access';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { DxTemplateDirective, DxTooltipComponent } from 'devextreme-angular';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
@@ -32,14 +29,14 @@ describe('ActionPanelComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
       ],
       declarations: [ActionPanelComponent, MockComponent(DxTooltipComponent), MockDirective(DxTemplateDirective)],
       providers: [
         { provide: SearchFacade, useValue: searchFacadeStub },
         { provide: SearchProviderFacade, useFactory: () => searchProviderFacadeStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   }));

@@ -13,7 +13,7 @@ import { CivicAddress } from '@hcworkspace/shared/user-interface/mep-civic-addre
       {{ getDistributorAddress(cell.data.address ?? cell.data.distributor.civicAddress) }}
     </div>
   `,
-  standalone: false
+  standalone: false,
 })
 export class DistributorAddressCellTemplateComponent implements OnInit {
   constructor() {}

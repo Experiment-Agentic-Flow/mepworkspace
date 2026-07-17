@@ -5,7 +5,7 @@ import { ToolbarTemplatesComponent } from './components/mep-toolbar/templates/to
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { DxPopupModule, DxToolbarModule, DxTooltipModule } from 'devextreme-angular';
-import {RouterModule} from '@angular/router'
+import { RouterModule } from '@angular/router';
 import { featureScopeFactory } from './transloco.scope';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 
@@ -18,16 +18,10 @@ import { AngularSvgIconModule } from 'angular-svg-icon';
     DxPopupModule,
     TranslocoLocaleModule,
     AngularSvgIconModule,
-    RouterModule
+    RouterModule,
   ],
-  declarations:[
-    MepToolbarComponent,
-    ToolbarTemplatesComponent,
-  ],
-  exports:[
-    MepToolbarComponent,
-    ToolbarTemplatesComponent
-  ],
+  declarations: [MepToolbarComponent, ToolbarTemplatesComponent],
+  exports: [MepToolbarComponent, ToolbarTemplatesComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
