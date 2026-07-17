@@ -211,15 +211,15 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       depthOfLayValidation: cable.displayableInGroundProperties?.depthOfLayValidation ?? null,
 
       // BICC and Ground Thermal Resistivity columns
-      biccThermalResistivity:(cable.displayableInGroundProperties?.biccSoilThermalResistivityAvailable ?? false)
+      biccThermalResistivity:(cable.displayableInGroundProperties?.biccInGroundThermalResistivityAvailable ?? false)
         ? (cable.inGroundProperties?.soilThermalResistivity ?? null)
         : null,
-      biccThermalResistivityAvailable: cable.displayableInGroundProperties?.biccSoilThermalResistivityAvailable ?? false,
-      biccSoilThermalResistivityValidation: cable.displayableInGroundProperties?.biccSoilThermalResistivityValidation ?? null,
-      groundThermalResistivity: (cable.displayableInGroundProperties?.groundSoilThermalResistivityAvailable ?? false)
+      biccThermalResistivityAvailable: cable.displayableInGroundProperties?.biccInGroundThermalResistivityAvailable ?? false,
+      biccThermalResistivityValidation: cable.displayableInGroundProperties?.biccInGroundThermalResistivityValidation ?? null,
+      groundThermalResistivity: (cable.displayableInGroundProperties?.standardInGroundThermalResistivityAvailable ?? false)
         ? (cable.inGroundProperties?.soilThermalResistivity ?? null)
         : null,
-      groundThermalResistivityAvailable: cable.displayableInGroundProperties?.groundSoilThermalResistivityAvailable ?? false,
+      groundThermalResistivityAvailable: cable.displayableInGroundProperties?.standardInGroundThermalResistivityAvailable ?? false,
 
       isThermalInsulationAvailable: cable.displayableCableThermalInsulation?.available ?? false,
       distance: cable.thermalInsulation?.distance ?? null,
@@ -513,7 +513,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
                   if (!options.data?.biccThermalResistivityAvailable) {
                     return true;
                   }
-                  const validation = options.data?.biccSoilThermalResistivityValidation as NumberValidation | null;
+                  const validation = options.data?.biccThermalResistivityValidation as NumberValidation | null;
                   return validateNumber(options.value, validation, this.columnStrings.biccThermalResistivity, options.rule, this.translocoService);
                 }
               },
@@ -531,26 +531,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
             },
             width: 135,
             minWidth: 110,
-            calculateDisplayValue: (rowData: any) => this.resolveGroundThermalResistivityDisplayText(rowData),
-            validationRules: [
-              {
-                type: 'custom',
-                validationCallback: (options: { data: any; value: any; rule: any }) => {
-                  if (!options.data?.groundThermalResistivityAvailable) {
-                    return true;
-                  }
-                  
-                  if (options.value === undefined || options.value === null || options.value === '') {
-                    options.rule.message = this.translocoService.translate('bulkedit.common.validation.required', {
-                      propertyName: this.columnStrings.groundThermalResistivity,
-                    });
-                    return false;
-                  }
-
-                  return true;
-                }
-              },
-            ],
+            calculateDisplayValue: (rowData: any) => this.resolveGroundThermalResistivityDisplayText(rowData)
           },
         ]
       },
@@ -1326,12 +1307,44 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
     if (!cableId) return;
 
     const newData = event.newData ?? {};
+    const localChanges: Record<string, any> = {};
 
-    // Step 0. Build the local changes for optimistic update
+    // Name
+    if ('name' in newData) {
+      // No need to patch the name using the batchUpdateCables endpoint
+      // (calling "bulkEditFacade.updateBulkCableRow" is sufficient)
+      localChanges['name'] = newData.name;
+    }
+
+    // Description
+    if ('description' in newData) {
+      // No need to patch the description using the batchUpdateCables endpoint
+      // (calling "bulkEditFacade.updateBulkCableRow" is sufficient)
+      localChanges['description'] = newData.description;
+    }
+
+    if('euroClassification' in newData && newData.euroClassification && newData.euroClassification.displayValue) {
+      localChanges['euroClassificationDisplayValue'] = newData.euroClassification.displayValue;
+    }
+
+    if ('cpc' in newData && newData.cpc && newData.cpc.displayableCpc) {
+      localChanges['cpcDisplayName'] = newData.cpc.displayableCpc;
+    }
+
+    // Capture the original cable row up front
     const originalCable = this.bulkCablesSignal().find((c) => c.id === cableId);
-    const localChanges = originalCable
-      ? this.buildOptimisticCableRowChanges(originalCable, newData)
-      : {};
+
+    // Soil Thermal Resistivity - Primary Row Local Changes
+    const editedThermalResistivity = 'biccThermalResistivity' in newData
+      ? newData.biccThermalResistivity
+      : ('groundThermalResistivity' in newData ? newData.groundThermalResistivity : undefined);
+
+    if (editedThermalResistivity !== undefined) {
+      localChanges['inGroundProperties'] = {
+        ...originalCable?.inGroundProperties,
+        soilThermalResistivity: editedThermalResistivity,
+      };
+    }
 
     // Step 1. Optimistic local update so the grid reflects the change immediately
     if (Object.keys(localChanges).length > 0) {
@@ -1402,10 +1415,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
     }
 
     // Soil Thermal Resistivity
-    const editedThermalResistivity = 'biccThermalResistivity' in newData
-      ? newData.biccThermalResistivity
-      : ('groundThermalResistivity' in newData ? newData.groundThermalResistivity : undefined);
-
     if (editedThermalResistivity !== undefined) {
       patch.inGroundProperties = { ...patch.inGroundProperties, soilThermalResistivity: editedThermalResistivity };
     }
@@ -1556,11 +1565,9 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       const otherSelectedKeys = selectedKeys.filter((key) => key !== cableId);
       // Step 4. Propagate optimistic local changes to other selected rows
       for (const otherKey of otherSelectedKeys) {
-        const otherCable = this.bulkCablesSignal().find((c) => c.id === otherKey);
-        if (!otherCable) continue;
-
         if (!changedFieldToAvoidForBatchUpdate) {
-          const otherRowOptions = this.bulkEditFacade.rowOptionsSignal()[otherKey];
+          const otherCable = this.bulkCablesSignal().find((c) => c.id === otherKey);
+          if (!otherCable) continue;
 
           // Skip rows where Neutral Setting is not available
           if ('cableNeutralSettingValue' in newData && !otherCable.cableNeutralSettingDisplayName?.available) continue;
@@ -1568,11 +1575,11 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
           // Skip rows where Depth of Lay is not available
           if ('depthOfLay' in newData && !otherCable.displayableInGroundProperties?.depthOfLayAvailable) continue;
 
-          // Skip rows where Soil Thermal Resistivity is not available
-          if ('groundThermalResistivity' in newData && !otherCable.displayableInGroundProperties?.groundSoilThermalResistivityAvailable) continue;
-
           // Skip rows where BICC Thermal Resistivity is not available
-          if ('biccThermalResistivity' in newData && !otherCable.displayableInGroundProperties?.biccSoilThermalResistivityAvailable) continue;
+          if ('biccThermalResistivity' in newData && !otherCable.displayableInGroundProperties?.biccInGroundThermalResistivityAvailable) continue;
+
+          // Skip rows where Ground Thermal Resistivity is not available
+          if ('groundThermalResistivity' in newData && !otherCable.displayableInGroundProperties?.standardInGroundThermalResistivityAvailable) continue;
 
           // Skip rows where Thermal Settings is not available
           if ('temperature' in newData && !otherCable.cableThermalSettingsDisplayName?.available) continue;
@@ -1610,10 +1617,24 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
             allPreEditViewCables.push(otherPreEdit);
           }
         }
+        else {
+          // Build local changes for the other row using the same patch values
+          const otherLocalChanges: Record<string, any> = {};
 
-        const otherLocalChanges = this.buildOptimisticCableRowChanges(otherCable, newData);
-        if (Object.keys(otherLocalChanges).length > 0) {
-          this.bulkEditFacade.updateBulkCableRow(otherKey, otherLocalChanges);
+          // Name
+          if ('name' in newData) {
+            otherLocalChanges['name'] = newData.name;
+          }
+        
+          // Description
+          if ('description' in newData) {
+            otherLocalChanges['description'] = newData.description;
+          }
+
+          // Step 4.1. Optimistic local update so the grid reflects the change immediately
+          if (Object.keys(otherLocalChanges).length > 0) {
+            this.bulkEditFacade.updateBulkCableRow(otherKey, otherLocalChanges);
+          }
         }
       }
     }
@@ -2174,36 +2195,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
   private hideCiOverride(isThermalInsulationAvailable: boolean, ciMode: boolean): boolean {
     // "ciMode !== true" is the equivalent of saying: "if ciMode is not Manual"
     return !isThermalInsulationAvailable || ciMode !== true;
-  }
-
-  private buildOptimisticCableRowChanges(cable: DisplayableViewCable,newData: Record<string, any>): Record<string, any> {
-    const localChanges: Record<string, any> = {};
-
-    // Update only the fields that are present in newData, to avoid overwriting unchanged fields
-    if ('name' in newData) {
-      localChanges['name'] = newData['name'];
-    }
-
-    if ('description' in newData) {
-      localChanges['description'] = newData['description'];
-    }
-
-    if ('euroClassification' in newData && newData['euroClassification']?.displayValue) {
-      localChanges['euroClassificationDisplayValue'] = newData['euroClassification'].displayValue;
-    }
-
-    const editedThermalResistivity = 'biccThermalResistivity' in newData
-      ? newData['biccThermalResistivity']
-      : ('groundThermalResistivity' in newData ? newData['groundThermalResistivity'] : undefined);
-
-    if (editedThermalResistivity !== undefined) {
-      localChanges['inGroundProperties'] = {
-        ...cable.inGroundProperties,
-        soilThermalResistivity: editedThermalResistivity,
-      };
-    }
-
-    return localChanges;
   }
 
   //#region Soil Thermal Resistivity helpers
