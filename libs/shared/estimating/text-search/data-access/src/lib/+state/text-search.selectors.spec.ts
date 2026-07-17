@@ -13,16 +13,7 @@ describe('textSearchQuery selectors', () => {
           {
             drawingId: 'd1',
             fileKey: 'k1',
-            boundingBox: [0, 0, 1, 0, 1, 1, 0, 1] as [
-              number,
-              number,
-              number,
-              number,
-              number,
-              number,
-              number,
-              number,
-            ],
+            boundingBox: [0, 0, 1, 0, 1, 1, 0, 1] as [number, number, number, number, number, number, number, number],
           },
         ],
         error: null,

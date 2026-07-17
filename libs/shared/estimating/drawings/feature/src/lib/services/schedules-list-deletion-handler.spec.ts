@@ -24,7 +24,6 @@ describe('SchedulesListDeletionHandler', () => {
     langChanges$: of(),
   };
 
-
   beforeEach(() => {
     toastService = MockService(MepToastService);
     TestBed.configureTestingModule({
@@ -50,12 +49,12 @@ describe('SchedulesListDeletionHandler', () => {
   });
 
   it('canDelete should return false', (done) => {
-    schedulesListDeletionHandler.canDelete(['id']).pipe(take(1))
+    schedulesListDeletionHandler
+      .canDelete(['id'])
+      .pipe(take(1))
       .subscribe((value) => {
         expect(value).toBe(false);
         done();
       });
   });
-
- 
 });

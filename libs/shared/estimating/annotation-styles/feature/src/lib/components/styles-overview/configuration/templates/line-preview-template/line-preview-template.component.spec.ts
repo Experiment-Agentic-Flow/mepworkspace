@@ -17,9 +17,7 @@ describe('LinePreviewTemplateComponent', () => {
         DxTemplateTestDoubleDirective,
         MockComponent(LineStyleViewerComponent),
       ],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 

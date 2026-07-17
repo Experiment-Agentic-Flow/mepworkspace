@@ -53,7 +53,7 @@ describe('SymbolPointsOverviewComponent', () => {
         { provide: MepDialogService, useValue: mepDialogService },
         { provide: SymbolPointsFacade, useValue: symbolPointsFacade },
         { provide: ApplicationSettingsApi, useValue: applicationSettingsApi },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     });
 

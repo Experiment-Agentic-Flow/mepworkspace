@@ -14,7 +14,7 @@ validateDevExtremeLicense();
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
     <mep-link-drawings-cell-template></mep-link-drawings-cell-template>
   </dx-data-grid>`,
-  standalone: false
+  standalone: false,
 })
 class WrapperComponent {
   dataSource = [];
@@ -41,14 +41,8 @@ describe('LinkedDrawingsCellTemplateComponent', () => {
         DxTooltipModule,
         DrawingFullNamePipe,
       ],
-      declarations: [
-        LinkedDrawingsCellTemplateComponent,
-        DxTemplateTestDoubleDirective,
-        WrapperComponent
-      ],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      declarations: [LinkedDrawingsCellTemplateComponent, DxTemplateTestDoubleDirective, WrapperComponent],
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 
@@ -85,7 +79,10 @@ describe('LinkedDrawingsCellTemplateComponent', () => {
   it('should show the number text on textlinkedDrawings', fakeAsync(() => {
     const fixture = TestBed.createComponent(WrapperComponent);
     const component = fixture.componentInstance;
-    const dataSourceRow = { currentDrawing: { name: 'Name123', numberText: '123' }, newDrawing: { name: 'Name456', numberText: '456' } };
+    const dataSourceRow = {
+      currentDrawing: { name: 'Name123', numberText: '123' },
+      newDrawing: { name: 'Name456', numberText: '456' },
+    };
     component.dataSource = [dataSourceRow];
     component.columns = [
       {
@@ -100,10 +97,14 @@ describe('LinkedDrawingsCellTemplateComponent', () => {
 
     const linkedDrawings = fixture.debugElement.nativeElement.querySelector('#linkedDrawings') as HTMLDivElement;
     expect(linkedDrawings).toBeTruthy();
-    const drawingTextLineOne = fixture.debugElement.nativeElement.querySelector('.drawing-text-line-one') as HTMLDivElement;
+    const drawingTextLineOne = fixture.debugElement.nativeElement.querySelector(
+      '.drawing-text-line-one'
+    ) as HTMLDivElement;
     expect(drawingTextLineOne).toBeTruthy();
     expect(drawingTextLineOne.textContent).toEqual('123 - Name123');
-    const drawingTextLineTwo = fixture.debugElement.nativeElement.querySelector('.drawing-text-line-two') as HTMLDivElement;
+    const drawingTextLineTwo = fixture.debugElement.nativeElement.querySelector(
+      '.drawing-text-line-two'
+    ) as HTMLDivElement;
     expect(drawingTextLineTwo).toBeTruthy();
     expect(drawingTextLineTwo.textContent).toEqual('456 - Name456');
   }));
