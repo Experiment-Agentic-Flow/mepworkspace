@@ -5,12 +5,10 @@
     </div>
   </div>
   <div fabuiContent class="project-details__summary--content">
-
     <div class="project-details__summary--project">
       <div class="project-details__summary--project-name">{{ project()?.name }}</div>
       <div class="project-details__summary--project-description">{{ project()?.description }}</div>
     </div>
-
 
     <div class="project-details__summary--widget-stats-container">
       <div class="project-details__summary--widget">
@@ -62,7 +60,12 @@
             {{ project()?.jobsiteAddress?.addressLine1 }}
             {{ project()?.jobsiteAddress?.addressLine1 && project()?.jobsiteAddress?.addressLine2 ? ', ' : '' }}
             {{ project()?.jobsiteAddress?.addressLine2 }}
-            {{ (project()?.jobsiteAddress?.addressLine1 || project()?.jobsiteAddress?.addressLine2) && (project()?.jobsiteAddress?.city || project()?.jobsiteAddress?.stateProvince) ? ', ' : '' }}
+            {{
+              (project()?.jobsiteAddress?.addressLine1 || project()?.jobsiteAddress?.addressLine2) &&
+              (project()?.jobsiteAddress?.city || project()?.jobsiteAddress?.stateProvince)
+                ? ', '
+                : ''
+            }}
             {{ project()?.jobsiteAddress?.city }}
             {{ project()?.jobsiteAddress?.city && project()?.jobsiteAddress?.stateProvince ? ', ' : '' }}
             {{ project()?.jobsiteAddress?.stateProvince }}
@@ -75,7 +78,9 @@
         </div>
         <div class="project-details__summary--widget-list-content">
           <div class="project-details__summary--widget-list-content-label">Due Date</div>
-          <div class="project-details__summary--widget-list-content-value">{{ project()?.estimatedCompletion | formatDateTime:'date' }}</div>
+          <div class="project-details__summary--widget-list-content-value">
+            {{ project()?.estimatedCompletion | formatDateTime: 'date' }}
+          </div>
         </div>
       </div>
       <div class="project-details__summary--widget-list">
@@ -84,9 +89,12 @@
         </div>
         <div class="project-details__summary--widget-list-content">
           <div class="project-details__summary--widget-list-content-label">Status</div>
-          <div class="project-details__summary--widget-list-content-value" [attr.data-color]="project()?.status ? getStatusColor(project()?.status) : ''">
+          <div
+            class="project-details__summary--widget-list-content-value"
+            [attr.data-color]="project()?.status ? getStatusColor(project()?.status) : ''"
+          >
             @if (project()?.status) {
-                {{ getStatusLabel(project()?.status) }}
+              {{ getStatusLabel(project()?.status) }}
             }
           </div>
         </div>
@@ -107,7 +115,9 @@
         </div>
         <div class="project-details__summary--widget-list-content">
           <div class="project-details__summary--widget-list-content-label">Created</div>
-          <div class="project-details__summary--widget-list-content-value">{{ project()?.createInfo?.timestamp | formatDateTime:'date' }}</div>
+          <div class="project-details__summary--widget-list-content-value">
+            {{ project()?.createInfo?.timestamp | formatDateTime: 'date' }}
+          </div>
         </div>
       </div>
       <div class="project-details__summary--widget-list">
@@ -116,10 +126,11 @@
         </div>
         <div class="project-details__summary--widget-list-content">
           <div class="project-details__summary--widget-list-content-label">Last Modified</div>
-          <div class="project-details__summary--widget-list-content-value">{{ project()?.updateInfo?.timestamp | formatDateTime:'date' }}</div>
+          <div class="project-details__summary--widget-list-content-value">
+            {{ project()?.updateInfo?.timestamp | formatDateTime: 'date' }}
+          </div>
         </div>
       </div>
     </div>
-
   </div>
 </fabui-layout>

@@ -25,9 +25,7 @@ export function resolveProjectDashboardWpFocusAction(
     parentRef: {
       id: proj.id,
       name: proj.name ?? undefined,
-      trimbleConnect: proj.trimbleConnect?.projectId
-        ? { projectId: proj.trimbleConnect.projectId }
-        : undefined,
+      trimbleConnect: proj.trimbleConnect?.projectId ? { projectId: proj.trimbleConnect.projectId } : undefined,
     },
     returnTarget: {
       commands: ['/projects', proj.id],

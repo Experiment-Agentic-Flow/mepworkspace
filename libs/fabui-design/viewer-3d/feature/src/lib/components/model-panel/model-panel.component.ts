@@ -311,31 +311,37 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
 
   toolbarItems = computed<FloatingToolbarItem[]>(() => [
     ...(this.showViewerProjectDataPanel()
-      ? [{
-          id: 'master-data',
-          icon: 'master_data',
-          label: 'Project Models',
-          tooltip: 'Project Models',
-          active: this.isOpen() && this.activeView() === 'models',
-        } as FloatingToolbarItem]
+      ? [
+          {
+            id: 'master-data',
+            icon: 'master_data',
+            label: 'Project Models',
+            tooltip: 'Project Models',
+            active: this.isOpen() && this.activeView() === 'models',
+          } as FloatingToolbarItem,
+        ]
       : []),
     ...(this.showViewerAssembliesPanel()
-      ? [{
-          id: 'assemblies',
-          icon: 'group_items',
-          label: 'Assemblies',
-          tooltip: 'Assemblies',
-          active: this.isOpen() && this.activeView() === 'assemblies',
-        } as FloatingToolbarItem]
+      ? [
+          {
+            id: 'assemblies',
+            icon: 'group_items',
+            label: 'Assemblies',
+            tooltip: 'Assemblies',
+            active: this.isOpen() && this.activeView() === 'assemblies',
+          } as FloatingToolbarItem,
+        ]
       : []),
     ...(this.showViewerWorkPackagesPanel()
-      ? [{
-          id: 'work-packages',
-          icon: 'package',
-          label: 'Work Packages',
-          tooltip: 'Work Packages',
-          active: this.isOpen() && this.activeView() === 'workPackages',
-        } as FloatingToolbarItem]
+      ? [
+          {
+            id: 'work-packages',
+            icon: 'package',
+            label: 'Work Packages',
+            tooltip: 'Work Packages',
+            active: this.isOpen() && this.activeView() === 'workPackages',
+          } as FloatingToolbarItem,
+        ]
       : []),
     ...(this.showViewerFiltersTab()
       ? [

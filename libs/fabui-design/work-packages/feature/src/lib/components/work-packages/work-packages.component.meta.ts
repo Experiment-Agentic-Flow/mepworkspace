@@ -4,9 +4,21 @@ export const meta: ComponentMeta = {
   name: 'Work Packages',
   domain: 'work-packages',
   pattern: 'list-detail',
-  intent: 'Manage work packages via table and board views with filtering, search, selection, bulk actions, and release to shop',
+  intent:
+    'Manage work packages via table and board views with filtering, search, selection, bulk actions, and release to shop',
   personas: ['Workshop Superintendent', 'Project Manager', 'Material Manager'],
-  states: ['loading', 'loading-more', 'empty', 'populated', 'filtered', 'selected', 'view-table', 'view-board', 'release-modal', 'create-panel'],
+  states: [
+    'loading',
+    'loading-more',
+    'empty',
+    'populated',
+    'filtered',
+    'selected',
+    'view-table',
+    'view-board',
+    'release-modal',
+    'create-panel',
+  ],
   primaryAction: 'New Work Package',
   misuse: ['Do not use for viewing a single work package detail — use FocusComponent for drill-down'],
   accessibility: [
@@ -14,7 +26,7 @@ export const meta: ComponentMeta = {
     'Board columns need landmark roles',
     'Drag-and-drop must have keyboard alternative',
     'Bulk action toolbar needs aria-live region',
-    'Filter panel trigger must be keyboard-accessible'
+    'Filter panel trigger must be keyboard-accessible',
   ],
   analytics: [
     'work_packages_viewed',
@@ -23,7 +35,7 @@ export const meta: ComponentMeta = {
     'work_packages_filtered',
     'work_packages_view_mode_changed',
     'work_package_status_changed',
-    'work_packages_bulk_action'
+    'work_packages_bulk_action',
   ],
-  relatedScenarios: []
+  relatedScenarios: [],
 };

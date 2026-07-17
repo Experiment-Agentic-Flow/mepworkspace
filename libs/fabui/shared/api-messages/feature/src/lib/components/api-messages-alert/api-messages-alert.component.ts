@@ -5,39 +5,39 @@ import { ApiMessage } from '@hcworkspace/fabui/shared/api-messages/models';
 import { ApiMessagesPresenterService } from '../../services/api-messages-presenter.service';
 
 @Component({
-	selector: 'fabui-api-messages-alert',
-	standalone: true,
-	imports: [CommonModule, ModusWcButton],
-	templateUrl: './api-messages-alert.component.html',
-	styleUrls: ['./api-messages-alert.component.scss'],
+  selector: 'fabui-api-messages-alert',
+  standalone: true,
+  imports: [CommonModule, ModusWcButton],
+  templateUrl: './api-messages-alert.component.html',
+  styleUrls: ['./api-messages-alert.component.scss'],
 })
 export class ApiMessagesAlertComponent {
-	public readonly presenter = inject(ApiMessagesPresenterService);
-	@ViewChild('dialog', { static: true }) dialogElementRef?: ElementRef<HTMLDialogElement>;
+  public readonly presenter = inject(ApiMessagesPresenterService);
+  @ViewChild('dialog', { static: true }) dialogElementRef?: ElementRef<HTMLDialogElement>;
 
-	constructor() {
-		effect(() => {
-			const dialog = this.dialogElementRef?.nativeElement;
-			if (!dialog) {
-				return;
-			}
+  constructor() {
+    effect(() => {
+      const dialog = this.dialogElementRef?.nativeElement;
+      if (!dialog) {
+        return;
+      }
 
-			if (this.presenter.activeAlert()) {
-				if (!dialog.open) {
-					dialog.showModal();
-				}
-			} else if (dialog.open) {
-				dialog.close();
-			}
-		});
-	}
+      if (this.presenter.activeAlert()) {
+        if (!dialog.open) {
+          dialog.showModal();
+        }
+      } else if (dialog.open) {
+        dialog.close();
+      }
+    });
+  }
 
-	activeAlertClass(): string | null {
-		const alert = this.presenter.activeAlert();
-		return alert ? `api-messages-alert--${alert.kind}` : null;
-	}
+  activeAlertClass(): string | null {
+    const alert = this.presenter.activeAlert();
+    return alert ? `api-messages-alert--${alert.kind}` : null;
+  }
 
-	getAlertMessage(alert: ApiMessage): string {
-		return alert.message || this.presenter.getMessageText(alert);
-	}
+  getAlertMessage(alert: ApiMessage): string {
+    return alert.message || this.presenter.getMessageText(alert);
+  }
 }

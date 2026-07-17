@@ -43,12 +43,7 @@ export type { ISelectOption };
   ],
   template: `
     @if (customLabel()) {
-      <fabui-modus-wc-label
-        [labelText]="customLabel()"
-        [forId]="inputId()"
-        [required]="required()"
-        [size]="size()"
-      />
+      <fabui-modus-wc-label [labelText]="customLabel()" [forId]="inputId()" [required]="required()" [size]="size()" />
     }
     <modus-wc-select
       [bordered]="bordered()"

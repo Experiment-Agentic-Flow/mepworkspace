@@ -9,7 +9,7 @@ import { MockComponent, MockDirective } from 'ng-mocks';
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
     <mep-thumbnail-cell-template> </mep-thumbnail-cell-template>
   </dx-data-grid>`,
-  standalone: false
+  standalone: false,
 })
 class WrapperComponent {
   dataSource = [];
@@ -18,7 +18,7 @@ class WrapperComponent {
 
 @Pipe({
   name: 'transloco',
-  standalone: false
+  standalone: false,
 })
 class TranslocoStub implements PipeTransform {
   transform(value: any, ...args: any[]) {
@@ -33,10 +33,15 @@ describe('ThumbnailCellTemplateComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [],
-      declarations: [ThumbnailCellTemplateComponent, TranslocoStub, DxTemplateTestDoubleDirective, WrapperComponent, MockDirective(DxTemplateDirective), MockComponent(DxDataGridComponent)],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      declarations: [
+        ThumbnailCellTemplateComponent,
+        TranslocoStub,
+        DxTemplateTestDoubleDirective,
+        WrapperComponent,
+        MockDirective(DxTemplateDirective),
+        MockComponent(DxDataGridComponent),
+      ],
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 

@@ -45,7 +45,17 @@ describe('ProjectModels Actions', () => {
   });
 
   it('should create snapshotModelSuccess action with correct type', () => {
-    const response = { id: null, projectId: null, modelId: null, versionId: null, revision: 0, size: 0, name: null, path: null, partCount: 0 };
+    const response = {
+      id: null,
+      projectId: null,
+      modelId: null,
+      versionId: null,
+      revision: 0,
+      size: 0,
+      name: null,
+      path: null,
+      partCount: 0,
+    };
     const action = ProjectModelsActions.snapshotModelSuccess({ response });
     expect(action.type).toBe('[FabProjectModels] Snapshot Model Success');
   });
@@ -63,7 +73,14 @@ describe('ProjectModels Actions', () => {
   });
 
   it('should create ingestModelSuccess action with correct type', () => {
-    const response = { projectId: null, modelId: null, versionId: null, addedCount: 0, updatedCount: 0, removedCount: 0 };
+    const response = {
+      projectId: null,
+      modelId: null,
+      versionId: null,
+      addedCount: 0,
+      updatedCount: 0,
+      removedCount: 0,
+    };
     const action = ProjectModelsActions.ingestModelSuccess({ response });
     expect(action.type).toBe('[FabProjectModels] Ingest Model Success');
   });

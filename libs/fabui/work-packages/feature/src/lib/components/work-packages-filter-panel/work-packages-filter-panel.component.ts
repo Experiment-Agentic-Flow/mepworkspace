@@ -14,13 +14,7 @@ import {
 import { SettingsFacade } from '@hcworkspace/fabui/shared/settings/data-access';
 import { Workshop } from '@hcworkspace/fabui/shared/settings/models';
 import { WorkPackagesService } from '@hcworkspace/fabui/work-packages/data-access';
-import {
-  FilterGroup,
-  IWorkPackage,
-  SearchCriteria,
-  STATUS_CONFIG,
-  WorkPackageStatus,
-} from '@hcworkspace/fabui/work-packages/models';
+import { FilterGroup, IWorkPackage, SearchCriteria, WorkPackageStatus } from '@hcworkspace/fabui/work-packages/models';
 import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { combineLatest, debounceTime, skip, take } from 'rxjs';
 import { featureScopeFactory } from '../../transloco.scope';
@@ -187,9 +181,7 @@ export class WorkPackagesFilterPanelComponent implements OnInit {
 
   onFilterChanged(event: FilterChangeEvent): void {
     const normalizedEvent =
-      event.sectionId === SECTION_STATUS
-        ? { ...event, value: this.normalizeStatusValue(event.value) }
-        : event;
+      event.sectionId === SECTION_STATUS ? { ...event, value: this.normalizeStatusValue(event.value) } : event;
 
     if (normalizedEvent.sectionId === SECTION_STATUS && !this.isSupportedStatus(normalizedEvent.value)) {
       return;
@@ -513,7 +505,7 @@ export class WorkPackagesFilterPanelComponent implements OnInit {
               ? this.mapGroupedWorkshopOptions(response.data)
               : sectionId === SECTION_STATUS
                 ? this.mapGroupedStatusOptions(response.data)
-              : mapGroupedWorkPackageOptions(response.data, (value) => this.resolveDisplayLabel(sectionId, value));
+                : mapGroupedWorkPackageOptions(response.data, (value) => this.resolveDisplayLabel(sectionId, value));
 
           this.sectionOptionsCache.update((current) => ({
             ...current,
@@ -538,12 +530,11 @@ export class WorkPackagesFilterPanelComponent implements OnInit {
       counts.set(normalizedStatus, (counts.get(normalizedStatus) ?? 0) + (group.itemCount ?? 0));
     }
 
-    const options = Array.from(counts.entries())
-      .map(([value, count]) => ({
-        value,
-        label: this.resolveStatusLabel(value),
-        count,
-      }));
+    const options = Array.from(counts.entries()).map(([value, count]) => ({
+      value,
+      label: this.resolveStatusLabel(value),
+      count,
+    }));
 
     return this.sortStatusOptionsByEnumOrder(options);
   }

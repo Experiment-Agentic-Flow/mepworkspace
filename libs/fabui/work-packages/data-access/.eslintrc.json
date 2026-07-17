@@ -1,13 +1,9 @@
 {
   "extends": "../../../../.eslintrc.json",
-  "ignorePatterns": [
-    "!**/*"
-  ],
+  "ignorePatterns": ["!**/*"],
   "overrides": [
     {
-      "files": [
-        "jest.config.ts"
-      ],
+      "files": ["jest.config.ts"],
       "parser": "@typescript-eslint/parser",
       "parserOptions": {
         "project": null,
@@ -18,21 +14,12 @@
       }
     },
     {
-      "files": [
-        "*.ts"
-      ],
-      "excludedFiles": [
-        "jest.config.ts"
-      ],
+      "files": ["*.ts"],
+      "excludedFiles": ["jest.config.ts"],
       "parserOptions": {
-        "project": [
-          "libs/fabui/work-packages/data-access/tsconfig.*?.json"
-        ]
+        "project": ["libs/fabui/work-packages/data-access/tsconfig.*?.json"]
       },
-      "extends": [
-        "plugin:@nx/angular",
-        "plugin:@angular-eslint/template/process-inline-templates"
-      ],
+      "extends": ["plugin:@nx/angular", "plugin:@angular-eslint/template/process-inline-templates"],
       "rules": {
         "@nx/enforce-module-boundaries": [
           "error",
@@ -98,9 +85,7 @@
       }
     },
     {
-      "files": [
-        "*.html"
-      ],
+      "files": ["*.html"],
       "rules": {}
     }
   ]
