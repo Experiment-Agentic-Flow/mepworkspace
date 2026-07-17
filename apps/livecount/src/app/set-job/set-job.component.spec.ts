@@ -90,7 +90,7 @@ describe('SetJobComponent', () => {
           provide: Router,
           useValue: router,
         },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });

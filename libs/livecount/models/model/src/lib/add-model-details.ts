@@ -73,5 +73,5 @@ export enum PropertyType {
   Logical = 9,
   Boolean = 10,
   Number = 11,
-  Count = 12
+  Count = 12,
 }
