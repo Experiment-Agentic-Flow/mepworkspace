@@ -5,7 +5,7 @@ import { FieldWrapper, FormlyFieldConfig, FormlyFieldProps } from '@ngx-formly/c
   selector: 'mep-dynamic-custom-wrapper',
   templateUrl: './custom-wrapper.component.html',
   styleUrls: ['./custom-wrapper.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class CustomFieldWrapperComponent extends FieldWrapper<FormlyFieldConfig> {
   constructor() {

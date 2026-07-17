@@ -27,8 +27,9 @@ describe('TermsRendererComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       declarations: [TermsRendererComponent, MockComponent(TermsViewComponent)],
-      providers: [{ provide: TermsOfServiceFacade, useFactory: () => termsOfServiceFacadeStub },
-        provideZoneChangeDetection()
+      providers: [
+        { provide: TermsOfServiceFacade, useFactory: () => termsOfServiceFacadeStub },
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });

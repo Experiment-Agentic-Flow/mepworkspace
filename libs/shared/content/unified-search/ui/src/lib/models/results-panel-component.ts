@@ -34,4 +34,3 @@ export interface ISearchResultsPanelComponent {
   resultFilterCategoriesLoading: boolean;
   sortingMode: SingleMultipleOrNone;
 }
-

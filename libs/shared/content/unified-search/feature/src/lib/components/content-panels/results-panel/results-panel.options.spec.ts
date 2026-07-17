@@ -16,7 +16,7 @@ describe('SearchResultsOptions', () => {
   describe('set pageSize', () => {
     it('should change pageSize value', () => {
       const subject = new SearchResultOptions();
-      
+
       subject.pageSize = 56;
 
       expect(subject.pageSize).toBe(56);
@@ -25,7 +25,7 @@ describe('SearchResultsOptions', () => {
     it('should throw an error if the new value is more than 100', () => {
       const subject = new SearchResultOptions();
 
-      expect(() => subject.pageSize = 150).toThrow();
+      expect(() => (subject.pageSize = 150)).toThrow();
       expect(subject.pageSize).toBe(100);
     });
   });

@@ -1781,7 +1781,7 @@ describe('MEPGridComponent', () => {
       fixture.detectChanges();
 
       // Mock grid datasource change event since changing datasource in test env does not trigger onOptionChanged event
-      component.dxGrid.onOptionChanged.emit({fullName: 'dataSource', value: component.gridOptions.dataSource} as any);
+      component.dxGrid.onOptionChanged.emit({ fullName: 'dataSource', value: component.gridOptions.dataSource } as any);
       fixture.detectChanges();
 
       component.gridOptions.dataSource = [];
@@ -1814,7 +1814,10 @@ describe('MEPGridComponent', () => {
         fixture.detectChanges();
 
         // Mock grid datasource change event since changing datasource in test env does not trigger onOptionChanged event
-        component.dxGrid.onOptionChanged.emit({fullName: 'dataSource', value: component.gridOptions.dataSource} as any);
+        component.dxGrid.onOptionChanged.emit({
+          fullName: 'dataSource',
+          value: component.gridOptions.dataSource,
+        } as any);
         fixture.detectChanges();
 
         const noDataPlaceholder = fixture.debugElement.query(By.directive(MepInfographicComponent));
@@ -1865,7 +1868,10 @@ describe('MEPGridComponent', () => {
         fixture.detectChanges();
 
         // Mock grid datasource change event since changing datasource in test env does not trigger onOptionChanged event
-        component.dxGrid.onOptionChanged.emit({fullName: 'dataSource', value: component.gridOptions.dataSource} as any);
+        component.dxGrid.onOptionChanged.emit({
+          fullName: 'dataSource',
+          value: component.gridOptions.dataSource,
+        } as any);
         fixture.detectChanges();
 
         storeLoadedCallBack({ totalCount: 1 });
@@ -1919,7 +1925,10 @@ describe('MEPGridComponent', () => {
         fixture.detectChanges();
 
         // Mock grid datasource change event since changing datasource in test env does not trigger onOptionChanged event
-        component.dxGrid.onOptionChanged.emit({fullName: 'dataSource', value: component.gridOptions.dataSource} as any);
+        component.dxGrid.onOptionChanged.emit({
+          fullName: 'dataSource',
+          value: component.gridOptions.dataSource,
+        } as any);
         fixture.detectChanges();
 
         storeLoadedCallBack({ totalCount: 5 });
@@ -1941,7 +1950,10 @@ describe('MEPGridComponent', () => {
         fixture.detectChanges();
 
         // Mock grid datasource change event since changing datasource in test env does not trigger onOptionChanged event
-        component.dxGrid.onOptionChanged.emit({fullName: 'dataSource', value: component.gridOptions.dataSource} as any);
+        component.dxGrid.onOptionChanged.emit({
+          fullName: 'dataSource',
+          value: component.gridOptions.dataSource,
+        } as any);
         fixture.detectChanges();
 
         const eventData = { data: [], totalCount: 0 };
@@ -1967,7 +1979,10 @@ describe('MEPGridComponent', () => {
         fixture.detectChanges();
 
         // Mock grid datasource change event since changing datasource in test env does not trigger onOptionChanged event
-        component.dxGrid.onOptionChanged.emit({fullName: 'dataSource', value: component.gridOptions.dataSource} as any);
+        component.dxGrid.onOptionChanged.emit({
+          fullName: 'dataSource',
+          value: component.gridOptions.dataSource,
+        } as any);
         fixture.detectChanges();
 
         const eventData = { data: [{}], totalCount: 1 };
@@ -1991,7 +2006,10 @@ describe('MEPGridComponent', () => {
         fixture.detectChanges();
 
         // Mock grid datasource change event since changing datasource in test env does not trigger onOptionChanged event
-        component.dxGrid.onOptionChanged.emit({fullName: 'dataSource', value: component.gridOptions.dataSource} as any);
+        component.dxGrid.onOptionChanged.emit({
+          fullName: 'dataSource',
+          value: component.gridOptions.dataSource,
+        } as any);
         fixture.detectChanges();
 
         const eventData = { data: [{}], totalCount: -1 };
@@ -2030,7 +2048,10 @@ describe('MEPGridComponent', () => {
         fixture.detectChanges();
 
         // Mock grid datasource change event since changing datasource in test env does not trigger onOptionChanged event
-        component.dxGrid.onOptionChanged.emit({fullName: 'dataSource', value: component.gridOptions.dataSource} as any);
+        component.dxGrid.onOptionChanged.emit({
+          fullName: 'dataSource',
+          value: component.gridOptions.dataSource,
+        } as any);
         fixture.detectChanges();
 
         component.gridOptions.dataSource = [];
@@ -2094,7 +2115,10 @@ describe('MEPGridComponent', () => {
         fixture.detectChanges();
 
         // Mock grid datasource change event since changing datasource in test env does not trigger onOptionChanged event
-        component.dxGrid.onOptionChanged.emit({fullName: 'dataSource', value: component.gridOptions.dataSource} as any);
+        component.dxGrid.onOptionChanged.emit({
+          fullName: 'dataSource',
+          value: component.gridOptions.dataSource,
+        } as any);
         fixture.detectChanges();
 
         storeLoadedCallBack({ totalCount: 1 }); // initial load
@@ -3983,5 +4007,4 @@ describe('MEPGridComponent', () => {
       expect(mockDisconnect).toHaveBeenCalled();
     });
   });
-
 });

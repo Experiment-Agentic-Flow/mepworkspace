@@ -6,13 +6,13 @@ import { FormlyFieldConfig, FormlyFormOptions } from '@ngx-formly/core';
   selector: 'mep-dynamic-form',
   templateUrl: './mep-dynamic-form.component.html',
   styleUrls: ['./mep-dynamic-form.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class MepDynamicFormComponent {
-  @Input() form : FormGroup;
+  @Input() form: FormGroup;
   @Input() fields: FormlyFieldConfig[];
   @Input() formModel;
-  
+
   model: any = {};
 
   constructor() {}

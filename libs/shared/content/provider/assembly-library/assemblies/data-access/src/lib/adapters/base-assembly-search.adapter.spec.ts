@@ -44,7 +44,8 @@ describe('BaseAssemblySearchAdapter (TestAdapter)', () => {
       providers: [
         {
           provide: BaseAssemblySearchAdapter,
-          useFactory: () => new TestAdapter(assemblyLibrarySearchServiceStub, mepToastServiceStub, translocoServiceStub),
+          useFactory: () =>
+            new TestAdapter(assemblyLibrarySearchServiceStub, mepToastServiceStub, translocoServiceStub),
         },
         { provide: AssemblyLibrarySearchService, useFactory: () => assemblyLibrarySearchServiceStub },
         { provide: MepToastService, useFactory: () => mepToastServiceStub },
@@ -75,10 +76,18 @@ describe('BaseAssemblySearchAdapter (TestAdapter)', () => {
       jest.spyOn(assemblySearchService, 'getAssembliesByKeywordSearch').mockReturnValue(pagedSearchResponse);
 
       const emits: any[] = [];
-      subject.runPagedSearchQuery({ pageNumber, pageSize, filters: [], searchTerm: 'term' }).subscribe((r) => emits.push(r));
+      subject
+        .runPagedSearchQuery({ pageNumber, pageSize, filters: [], searchTerm: 'term' })
+        .subscribe((r) => emits.push(r));
 
-  expect(assemblySearchService.getAssembliesByKeywordSearch).toHaveBeenCalledWith(pageNumber, pageSize, 'term');
-  expect(emits[0]).toEqual({ totalCount: 2, data: [{ id: '1', assemblyId: '1', hasDetails: true }, { id: '2', assemblyId: '2', hasDetails: true }] });
+      expect(assemblySearchService.getAssembliesByKeywordSearch).toHaveBeenCalledWith(pageNumber, pageSize, 'term');
+      expect(emits[0]).toEqual({
+        totalCount: 2,
+        data: [
+          { id: '1', assemblyId: '1', hasDetails: true },
+          { id: '2', assemblyId: '2', hasDetails: true },
+        ],
+      });
     });
 
     it('should execute a category paged search using getAssemblies and use last filter when provided', () => {
@@ -102,7 +111,7 @@ describe('BaseAssemblySearchAdapter (TestAdapter)', () => {
       const transloco = TestBed.inject(TranslocoService);
       const error = { status: 0, message: 'network' };
 
-  jest.spyOn(assemblySearchService, 'getAssembliesByKeywordSearch').mockReturnValue(throwError(() => error));
+      jest.spyOn(assemblySearchService, 'getAssembliesByKeywordSearch').mockReturnValue(throwError(() => error));
       jest.spyOn(toastService, 'error');
       const translateSpy = jest.spyOn(transloco, 'translate');
 
@@ -112,7 +121,7 @@ describe('BaseAssemblySearchAdapter (TestAdapter)', () => {
         (err) => emits.push(err)
       );
 
-  expect(emits[0]).toEqual(error);
+      expect(emits[0]).toEqual(error);
       expect(toastService.error).toHaveBeenCalled();
       expect(translateSpy).toHaveBeenCalledWith('takeoff.assemblyLibraryUnavailable');
     });
@@ -121,15 +130,17 @@ describe('BaseAssemblySearchAdapter (TestAdapter)', () => {
   describe('filter categories loading', () => {
     it('should load root filter categories mapping fields', () => {
       const assemblyLibrarySearchService = TestBed.inject(AssemblyLibrarySearchService);
-      jest.spyOn(assemblyLibrarySearchService, 'getRootFolders').mockReturnValue(
-        of([{ id: 'id', description: 'desc', isSeeded: true, parentId: 'p', hasChildren: true }])
-      );
+      jest
+        .spyOn(assemblyLibrarySearchService, 'getRootFolders')
+        .mockReturnValue(of([{ id: 'id', description: 'desc', isSeeded: true, parentId: 'p', hasChildren: true }]));
 
       const subject = TestBed.inject(BaseAssemblySearchAdapter);
       const emits: any[] = [];
       subject.loadFilterCategories().subscribe((cats) => emits.push(cats));
 
-      expect(emits[0][0]).toEqual(expect.objectContaining({ filterHeading: 'desc', filterKey: 'id', hasChildren: true }));
+      expect(emits[0][0]).toEqual(
+        expect.objectContaining({ filterHeading: 'desc', filterKey: 'id', hasChildren: true })
+      );
     });
 
     it('should load subcategories mapping fields', () => {
@@ -143,16 +154,18 @@ describe('BaseAssemblySearchAdapter (TestAdapter)', () => {
       const emits: any[] = [];
       subject.loadFilterSubCategories('parent').subscribe((cats) => emits.push(cats));
 
-      expect(emits[0][0]).toEqual(expect.objectContaining({ filterHeading: 'desc-2', filterKey: 'id-2', hasChildren: false }));
+      expect(emits[0][0]).toEqual(
+        expect.objectContaining({ filterHeading: 'desc-2', filterKey: 'id-2', hasChildren: false })
+      );
     });
   });
 
   describe('loadResultDetails', () => {
     it('should load result details for a given assembly ID stored in the items field', () => {
       const assemblyLibrarySearchService = TestBed.inject(AssemblyLibrarySearchService);
-      jest.spyOn(assemblyLibrarySearchService, 'getAssemblyDetails').mockReturnValue(
-        of({ assemblyId: 'id', items: [{ componentId: 'id1' }] })
-      );
+      jest
+        .spyOn(assemblyLibrarySearchService, 'getAssemblyDetails')
+        .mockReturnValue(of({ assemblyId: 'id', items: [{ componentId: 'id1' }] }));
 
       const subject = TestBed.inject(BaseAssemblySearchAdapter);
       const emits: any[] = [];
@@ -165,9 +178,9 @@ describe('BaseAssemblySearchAdapter (TestAdapter)', () => {
 
     it('should load result details for a given assembly ID, all components having an unique identifier stored in the id field', () => {
       const assemblyLibrarySearchService = TestBed.inject(AssemblyLibrarySearchService);
-      jest.spyOn(assemblyLibrarySearchService, 'getAssemblyDetails').mockReturnValue(
-        of({ assemblyId: 'id', items: [{ componentId: 'id1' }] })
-      );
+      jest
+        .spyOn(assemblyLibrarySearchService, 'getAssemblyDetails')
+        .mockReturnValue(of({ assemblyId: 'id', items: [{ componentId: 'id1' }] }));
 
       const subject = TestBed.inject(BaseAssemblySearchAdapter);
       const emits: any[] = [];
@@ -191,7 +204,8 @@ describe('BaseAssemblySearchAdapter (with orderBy)', () => {
       providers: [
         {
           provide: BaseAssemblySearchAdapter,
-          useFactory: () => new TestAdapter(assemblyLibrarySearchServiceStub, mepToastServiceStub, translocoServiceStub, orderBy),
+          useFactory: () =>
+            new TestAdapter(assemblyLibrarySearchServiceStub, mepToastServiceStub, translocoServiceStub, orderBy),
         },
         { provide: AssemblyLibrarySearchService, useFactory: () => assemblyLibrarySearchServiceStub },
         { provide: MepToastService, useFactory: () => mepToastServiceStub },
@@ -206,7 +220,9 @@ describe('BaseAssemblySearchAdapter (with orderBy)', () => {
 
     const subject = TestBed.inject(BaseAssemblySearchAdapter);
     const emits: any[] = [];
-    subject.runPagedSearchQuery({ pageNumber: 1, pageSize: 50, filters: [], searchTerm: '' }).subscribe((r) => emits.push(r));
+    subject
+      .runPagedSearchQuery({ pageNumber: 1, pageSize: 50, filters: [], searchTerm: '' })
+      .subscribe((r) => emits.push(r));
 
     expect(assemblyLibrarySearchService.getAssemblies).toHaveBeenCalledWith(undefined, 1, 50, orderBy);
   });
@@ -216,15 +232,19 @@ describe('BaseAssemblySearchAdapter (with orderBy)', () => {
     jest
       .spyOn(assemblyLibrarySearchService, 'getRootFolders')
       .mockReturnValue(of([{ id: 'id', description: 'desc', isSeeded: true, parentId: 'p', hasChildren: true }]));
-    jest.spyOn(assemblyLibrarySearchService, 'getFoldersByParentId').mockReturnValue(
-      of([{ id: 'id-2', description: 'desc-2', isSeeded: true, parentId: 'p', hasChildren: false }])
-    );
+    jest
+      .spyOn(assemblyLibrarySearchService, 'getFoldersByParentId')
+      .mockReturnValue(of([{ id: 'id-2', description: 'desc-2', isSeeded: true, parentId: 'p', hasChildren: false }]));
 
     const subject = TestBed.inject(BaseAssemblySearchAdapter);
     subject.loadFilterCategories().subscribe();
     subject.loadFilterSubCategories('p').subscribe();
 
     expect(assemblyLibrarySearchService.getRootFolders).toHaveBeenCalledWith(expect.anything(), orderBy);
-    expect(assemblyLibrarySearchService.getFoldersByParentId).toHaveBeenCalledWith(expect.anything(), expect.anything(), orderBy);
+    expect(assemblyLibrarySearchService.getFoldersByParentId).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.anything(),
+      orderBy
+    );
   });
 });
