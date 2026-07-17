@@ -114,7 +114,9 @@ describe('LabEqUserRateColumnRowComponent', () => {
 
     it('should flag duplicate names when another row already uses the same value', () => {
       let ur = new UserRateColumn();
+      ur.id = 'other-row-id';
       ur.name = 'NAME'
+      component.userRateColumnRow.userRateColumn.id = 'current-row-id';
       component.userRateColumnRow.nameLogic.value = 'NAME';
       component.userRateColumnRow.name = 'NAME'
       component.allUserRateColumnRows.push(new UserRateColumnRow(ur));
@@ -136,7 +138,7 @@ describe('LabEqUserRateColumnRowComponent', () => {
 
       component.changedName();
 
-      expect(component.userRateColumnRow.nameLogic.errorCode).toBeUndefined();
+      expect(component.userRateColumnRow.nameLogic.errorCode).toBe('');
     });
 
     it('should emit the parent-owned row after its collection is refreshed', () => {

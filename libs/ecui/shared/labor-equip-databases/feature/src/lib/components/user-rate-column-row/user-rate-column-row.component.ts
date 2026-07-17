@@ -102,9 +102,7 @@ export class LabEqUserRateColumnRowComponent implements OnInit, OnDestroy {
           this.allBaseRateColumnRows = this.allBaseRateColumns.map(brc => new BaseRateColumnRow(brc));
 
           this.updateSumToColumnName(this.userRateColumnRow.userRateColumn.sumTo);
-          // updatedRateTable.userRateColumns.forEach( ur=> {  // TODO: ur is not used
-             this.updateFieldValues(updatedRateTable);
-          // })
+          this.updateFieldValues(updatedRateTable);
         }
       });
 
