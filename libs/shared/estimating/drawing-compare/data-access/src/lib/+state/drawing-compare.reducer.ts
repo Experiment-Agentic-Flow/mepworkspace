@@ -9,8 +9,8 @@ export interface DrawingCompareState {
   showNewVersionOverlay: boolean;
   showNewVersionToast: boolean;
   drawingCompareMode: boolean;
-  drawingCompareConfig: DrawingCompareConfig,
-  realignDrawingOverlay: DrawingOverlay,
+  drawingCompareConfig: DrawingCompareConfig;
+  realignDrawingOverlay: DrawingOverlay;
   manualAlignmentInProgress: boolean;
   currentDrawingCompareMatrix: TransformMatrix | {};
   isAutoAlignComplete: boolean;
@@ -61,7 +61,7 @@ const reducer = createReducer(
   })),
   on(DrawingCompareActions.toggleNewVersionToast, (state, action) => ({
     ...state,
-    showNewVersionToast: action.value
+    showNewVersionToast: action.value,
   })),
   on(DrawingCompareActions.setDrawingCompareMode, (state, action) => ({
     ...state,
@@ -124,7 +124,7 @@ const reducer = createReducer(
   on(DrawingCompareActions.setActiveOverlay, (state, action) => ({
     ...state,
     activeOverlay: action.overlay,
-  })),
+  }))
 );
 
 export function drawingCompareReducer(state: DrawingCompareState | undefined, action: Action) {

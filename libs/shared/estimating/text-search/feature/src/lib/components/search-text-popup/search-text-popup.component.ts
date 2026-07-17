@@ -103,7 +103,12 @@ export class SearchTextPopupComponent {
   );
 
   /** Triggers a new per-drawing OCR search; switchMap cancels any in-flight request. */
-   private readonly searchTrigger$ = new Subject<{ drawingId: string; fileKey: string; pdfPath?: string | null; query: string }>();
+  private readonly searchTrigger$ = new Subject<{
+    drawingId: string;
+    fileKey: string;
+    pdfPath?: string | null;
+    query: string;
+  }>();
   /** Triggers a new all-drawings count search; switchMap cancels any in-flight request. */
   private readonly allDrawingsSearchTrigger$ = new Subject<string>();
 

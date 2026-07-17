@@ -13,7 +13,10 @@ export class NotifyDetachedWindowService implements OnDestroy {
   readonly unsubscribe = new Subject<void>();
   activeDrawing: Drawing | undefined;
 
-  constructor(private multiWindowService: MultiWindowService, private drawingsApi: DrawingsApi) {
+  constructor(
+    private multiWindowService: MultiWindowService,
+    private drawingsApi: DrawingsApi
+  ) {
     this.drawingsApi.selectedDrawing$.pipe(takeUntil(this.unsubscribe)).subscribe((drawing) => {
       this.activeDrawing = drawing;
     });

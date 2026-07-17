@@ -14,17 +14,14 @@ import { VersionDrawingsFacade } from '../+state/version-drawings/version-drawin
   providedIn: 'root',
 })
 export class VersionDrawingsApiService implements VersionDrawingsApi {
-
-  constructor(
-    private versionDrawingsFacade: VersionDrawingsFacade
-  ) {}
+  constructor(private versionDrawingsFacade: VersionDrawingsFacade) {}
 
   requestsInProgress$ = this.versionDrawingsFacade.requestsInProgress$;
 
   orchestrateCopyAnnotations(versionDrawingRequests: VersionDrawingRequest[]) {
     this.versionDrawingsFacade.orchestrateCopyAnnotations(versionDrawingRequests);
   }
-  
+
   orchestrateCopyAnnotationsToNewDrawingsCompleted() {
     this.versionDrawingsFacade.orchestrateCopyAnnotationsToNewDrawingsCompleted();
   }

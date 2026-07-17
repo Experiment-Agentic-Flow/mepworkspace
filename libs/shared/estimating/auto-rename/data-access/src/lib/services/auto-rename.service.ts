@@ -54,7 +54,7 @@ export class AutoRenameService {
       drawings: renameDrawings.map((renameDrawing) => ({
         id: renameDrawing.id,
         name: renameDrawing.extractedDrawingName,
-        numberText: renameDrawing.extractedNumberText,        
+        numberText: renameDrawing.extractedNumberText,
       })),
     });
   }
