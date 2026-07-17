@@ -1,56 +1,59 @@
 .tab-headers {
-    border-bottom: 1px solid #D0D0D7;
-    display: flex;
-    align-items: center;
-    /*margin: 1.0em 1.5em 1.0em 1.0em;*/
+  border-bottom: 1px solid #d0d0d7;
+  display: flex;
+  align-items: center;
+  /*margin: 1.0em 1.5em 1.0em 1.0em;*/
 }
 
-.tab-header, .tab-header-active, .tab-header-disabled {
-    padding-bottom: 8px;
-    padding-top: 8px;
-    font-size: 14px;
-    white-space: nowrap;
-    text-align: center;
-    /* DON'T use it or text may be wider than bottom border
+.tab-header,
+.tab-header-active,
+.tab-header-disabled {
+  padding-bottom: 8px;
+  padding-top: 8px;
+  font-size: 14px;
+  white-space: nowrap;
+  text-align: center;
+  /* DON'T use it or text may be wider than bottom border
     min-width: 70px;*/
 }
 
 .tab-header {
-    color: #8C8B96;
-    cursor: pointer;
-    border-bottom: 3px solid transparent;
+  color: #8c8b96;
+  cursor: pointer;
+  border-bottom: 3px solid transparent;
 }
 
 .tab-header-active {
-    outline: 0;
-    color: #363545;
-    cursor: pointer;
-    font-weight: 600;
-    border-bottom: 3px solid #177DB6;
+  outline: 0;
+  color: #363545;
+  cursor: pointer;
+  font-weight: 600;
+  border-bottom: 3px solid #177db6;
 }
 
 .tab-header-disabled {
-    color: #8C8B96;
-    cursor: default;
-    border-bottom: 3px solid transparent;
+  color: #8c8b96;
+  cursor: default;
+  border-bottom: 3px solid transparent;
 }
 
-.tab-icon, .tab-icon-active {
-    outline: 0;
-    width: 32px !important;
-    height: 32px !important;
-    margin-right: 5px;
+.tab-icon,
+.tab-icon-active {
+  outline: 0;
+  width: 32px !important;
+  height: 32px !important;
+  margin-right: 5px;
 }
 
 .tab-icon {
-    color: #8C8B96;
+  color: #8c8b96;
 }
 
 .tab-icon-active {
-    color: #363545;
+  color: #363545;
 }
 
 .tab-header-hilite {
-    background-color: #CFE1EE;
-    color: #0C77BE;
+  background-color: #cfe1ee;
+  color: #0c77be;
 }

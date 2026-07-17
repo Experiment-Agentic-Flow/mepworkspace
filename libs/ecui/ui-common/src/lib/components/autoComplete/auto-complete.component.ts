@@ -1,15 +1,15 @@
-import { Component, Input, Output, AfterViewInit, EventEmitter, ViewChild } from "@angular/core"
-import { BaseComboComponent } from "../combobox/base-combo.component";
-import { ISearchType, SearchProvider, SuggestionSelection } from "./search-provider";
-import { CodeNumberAndNameSearchType } from "./code-number-and-name-search-provider";
-import { TextInputLogic, TextInputLogicMode } from "../textinput/logic/text-input-logic";
+import { Component, Input, Output, AfterViewInit, EventEmitter, ViewChild } from '@angular/core';
+import { BaseComboComponent } from '../combobox/base-combo.component';
+import { ISearchType, SearchProvider, SuggestionSelection } from './search-provider';
+import { CodeNumberAndNameSearchType } from './code-number-and-name-search-provider';
+import { TextInputLogic, TextInputLogicMode } from '../textinput/logic/text-input-logic';
 import { KeyboardEventKey } from '../common/keyboard';
-import { TextInputComponent } from "../textinput/textinput.component";
-import { NgClass } from "@angular/common";
-import { InputLabelComponent } from "../input-label/input-label.component";
-import { JQueryEventToDomEventDirective } from "@hcworkspace/ecui/utils-common";
-import { ClickOnEnterOrSpaceDirective } from "@hcworkspace/ecui/utils-common";
-import { TextInputErrorComponent } from "../textinput/text-input-error/textinput-error.component";
+import { TextInputComponent } from '../textinput/textinput.component';
+import { NgClass } from '@angular/common';
+import { InputLabelComponent } from '../input-label/input-label.component';
+import { JQueryEventToDomEventDirective } from '@hcworkspace/ecui/utils-common';
+import { ClickOnEnterOrSpaceDirective } from '@hcworkspace/ecui/utils-common';
+import { TextInputErrorComponent } from '../textinput/text-input-error/textinput-error.component';
 
 // AutoCompleteComponent auto-completes a user's input for places or names, by providing suggestions for the user to choose one from.
 // A place could be the location of a project or the address of a customer's client, and it gets suggestions from provides like Google Places DB or equivalent.
@@ -19,10 +19,22 @@ import { TextInputErrorComponent } from "../textinput/text-input-error/textinput
 // Or use bootstrap stuff like this: https://stackoverflow.com/questions/11979771/twitter-bootstrap-inline-input-with-dropdown
 // Or Wijmo's: http://demos.wijmo.com/5/angular2/inputintro/inputintro/
 @Component({
-  selector: "auto-complete",
-  templateUrl: "./auto-complete.component.html",
-  styleUrls: ['./auto-complete.component.css', '../bs-dropdown/base-dropdown/base-dropdown.css', '../bs-combobox/bs-combobox.component.css', '../textinput/textinput.component.css'],
-  imports: [InputLabelComponent, JQueryEventToDomEventDirective, NgClass, ClickOnEnterOrSpaceDirective, TextInputComponent, TextInputErrorComponent]
+  selector: 'auto-complete',
+  templateUrl: './auto-complete.component.html',
+  styleUrls: [
+    './auto-complete.component.css',
+    '../bs-dropdown/base-dropdown/base-dropdown.css',
+    '../bs-combobox/bs-combobox.component.css',
+    '../textinput/textinput.component.css',
+  ],
+  imports: [
+    InputLabelComponent,
+    JQueryEventToDomEventDirective,
+    NgClass,
+    ClickOnEnterOrSpaceDirective,
+    TextInputComponent,
+    TextInputErrorComponent,
+  ],
 })
 export class AutoCompleteComponent extends BaseComboComponent<ISearchType> implements AfterViewInit {
   @Input() searchProvider: SearchProvider;
@@ -64,7 +76,7 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
   // Size
   @Input() width: string;
   @Input() height = '2.5em';
-  @Input() border : string;
+  @Input() border: string;
 
   @Input() leftIcon: string;
   @Input() leftIconFontSize: number;
@@ -85,7 +97,6 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
   @Input() rightTextSize: string;
   @Input() rightTextTitle: string;
 
-
   dropdownFocused = false;
   isSelected = false;
   // If true, hitting Enter will select 1st valid search result
@@ -105,7 +116,7 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
   }
   _inputDivHeight: string;
 
-  @Input() iconSize: string = "24px";
+  @Input() iconSize: string = '24px';
   // Custom class for the box
   @Input() comboClass = 'combo-outer';
   @Input() inheritBackground = false;
@@ -141,19 +152,18 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
 
   ngAfterViewInit() {
     if (this.searchProvider) {
-      this.searchProvider.suggested.subscribe(
-        (acId: string) => {
-          // Latter is when user types quickly and tabs out, ignore suggestions from server
-          if (acId === this.id && !this.tabPressed) {
-            this.gotSuggestions();
-          }
-        });
+      this.searchProvider.suggested.subscribe((acId: string) => {
+        // Latter is when user types quickly and tabs out, ignore suggestions from server
+        if (acId === this.id && !this.tabPressed) {
+          this.gotSuggestions();
+        }
+      });
     }
   }
 
   OnDestroy() {
     //you wouldn't think this was necessary, but it is!
-    this.textInput.errorCode = "";
+    this.textInput.errorCode = '';
   }
 
   get suggestions(): Array<ISearchType> {
@@ -181,15 +191,15 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
   }
 
   suggestionToString(suggestion: ISearchType): string {
-    if (typeof suggestion === "object" && this.fieldNameOfSuggestions1) {
-      let text = "";
+    if (typeof suggestion === 'object' && this.fieldNameOfSuggestions1) {
+      let text = '';
       if (suggestion[this.fieldNameOfSuggestions1]) {
         text = suggestion[this.fieldNameOfSuggestions1].toString();
       }
 
       if (this.fieldNameOfSuggestions2 && suggestion[this.fieldNameOfSuggestions2]) {
         if (text) {
-          text += " ";
+          text += ' ';
         }
         text += suggestion[this.fieldNameOfSuggestions2].toString();
       }
@@ -200,15 +210,15 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
   }
 
   suggestionToTextInputValue(suggestion: ISearchType): string {
-    if (typeof suggestion === "object" && this.fieldNameOfSuggestions1) {
-      let text = "";
+    if (typeof suggestion === 'object' && this.fieldNameOfSuggestions1) {
+      let text = '';
       if (suggestion[this.fieldNameOfSuggestions1]) {
         text = suggestion[this.fieldNameOfSuggestions1].toString();
       }
 
       if (this.fieldNameOfSuggestions2 && suggestion[this.fieldNameOfSuggestions2]) {
         if (text) {
-          text += " ";
+          text += ' ';
         }
         text += suggestion[this.fieldNameOfSuggestions2].toString();
       }
@@ -219,7 +229,7 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
   }
 
   private enterSuggestion() {
-    const option = this.suggestions.find(i=> this.suggestionToTextInputValue(i) === this.textInput.value)
+    const option = this.suggestions.find((i) => this.suggestionToTextInputValue(i) === this.textInput.value);
     if (this.tabPressed && !this.textInput.hasError && this.searchProvider.suggestions.length > 0 && !option) {
       if (this.searchProvider.suggestions[0].text) {
         this.textInput.value = this.searchProvider.suggestions[0].text;
@@ -230,7 +240,9 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
       }
     }
     if (option && this.tabPressed) {
-      let index = this.suggestions.findIndex((suggestion) => this.suggestionToTextInputValue(suggestion) === this.textInput.value);
+      let index = this.suggestions.findIndex(
+        (suggestion) => this.suggestionToTextInputValue(suggestion) === this.textInput.value
+      );
       const value = this.searchProvider.suggestions[index].text;
       if (value) {
         this.textInput.value = this.searchProvider.suggestions[index].text;
@@ -244,7 +256,7 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
     //this.hideDropdown();
   }
 
-  selectSuggestion(suggestion: ISearchType, event? : MouseEvent) {
+  selectSuggestion(suggestion: ISearchType, event?: MouseEvent) {
     if (event && event.stopPropagation) {
       event.stopPropagation();
     }
@@ -254,7 +266,7 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
     sel.suggestion = suggestion;
     sel.sender = this.id;
     this.suggestionSelected.emit(sel);
-    this.textInput.errorCode = "";
+    this.textInput.errorCode = '';
     this.isSelected = true;
     this.hideDropdown();
     if (this.textInput.logicMode === TextInputLogicMode.Text) {
@@ -281,7 +293,7 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
     this.dropdownFocused = true;
   }
 
-  onFocusOut(event : FocusEvent) {
+  onFocusOut(event: FocusEvent) {
     //console.log(`autocomplete onFocusOut`);
 
     // Commented out since it interfers w/ clicking an item in the dropdown
@@ -297,7 +309,7 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
       //Due to 3063 made this changes...not emiting editingcomplete here
       setTimeout(() => {
         if (!this.textInput.focused && !this.dropdownFocused) {
-          const dropdown = document.getElementById(this.id + "DropDown");
+          const dropdown = document.getElementById(this.id + 'DropDown');
           if (dropdown && dropdown.classList.contains('show')) {
             dropdown.classList.remove('show');
           }
@@ -309,23 +321,23 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
       this.textInput.errorCode = '';
       if (this.fieldNameOfSuggestions1 && this.textInput.hasValue && this.items && this.items.length) {
         const value = this.textInput.value.toLowerCase();
-        const found = this.items.find(i => this.suggestionToTextInputValue(i).toLocaleLowerCase().indexOf(value) >= 0);
+        const found = this.items.find(
+          (i) => this.suggestionToTextInputValue(i).toLocaleLowerCase().indexOf(value) >= 0
+        );
         if (!found) {
           this.textInput.errorCode = 'noMatchesFound';
         }
       } else if (this.textInput.hasValue) {
         const value = this.searchProvider.getEnteredValue(this.textInput.value);
         if (!value && !this.turnOffError && this.textInput.hasChanges) {
-
-          const option = this.suggestions.find(i=> this.suggestionToTextInputValue(i) === this.textInput.value)
+          const option = this.suggestions.find((i) => this.suggestionToTextInputValue(i) === this.textInput.value);
           if (!option) {
             this.textInput.errorCode = 'noMatchesFound';
           }
-
         }
-
       }
-    } else { //usedByFlexGrid
+    } else {
+      //usedByFlexGrid
       if (!this.dropdownFocused && !this.textInput.errorCode) {
         this.enterSuggestion();
       }
@@ -359,19 +371,18 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
   }
 
   onFocus() {
-    if ( ! this.searchProvider) {
-      console.log("autocomplete missing searchProvider");
+    if (!this.searchProvider) {
+      console.log('autocomplete missing searchProvider');
     }
-
 
     //console.log(`autocomplete onFocus`);
     //this.setReadOnlyOnFocusIEFix(true);
     this.textInput.focused = true;
-    this.visible = !document.getElementById(this.id + "DropDown")?.classList.contains('show');
+    this.visible = !document.getElementById(this.id + 'DropDown')?.classList.contains('show');
 
     if (this.searchProvider.suggestions?.length > 0 && this.textInput.value?.length > 0) {
-      if (this.textInput.errorCode === "noMatchesFound") {
-        this.textInput.errorCode = "";
+      if (this.textInput.errorCode === 'noMatchesFound') {
+        this.textInput.errorCode = '';
       }
     }
     this.searchProvider.reloadSuggestions(this.noSortNeeded);
@@ -388,7 +399,7 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
 
   onFocusDropdown() {
     this.dropdownFocused = true;
-    this.textInput.errorCode = "";
+    this.textInput.errorCode = '';
     //console.log("dropdown focus");
   }
 
@@ -398,7 +409,7 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
     // WHY sets errorCode???
     //this.textInput.errorCode = "noMatchesFound";
     if (this.isSelected) {
-      this.textInput.errorCode = "";
+      this.textInput.errorCode = '';
       this.isSelected = false;
     }
 
@@ -411,7 +422,7 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
     this.textInput.errorCode = '';
     if (this.fieldNameOfSuggestions1 && this.textInput.hasValue && this.items && this.items.length) {
       const value = this.textInput.value.toLowerCase();
-      const found = this.items.find(i => this.suggestionToTextInputValue(i).toLocaleLowerCase().indexOf(value) >= 0);
+      const found = this.items.find((i) => this.suggestionToTextInputValue(i).toLocaleLowerCase().indexOf(value) >= 0);
       if (!found) {
         this.textInput.errorCode = 'noMatchesFound';
       }
@@ -427,8 +438,8 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
     this.textInput.focused = false;
   }
 
-  isTextSelected(input: HTMLInputElement) : Boolean {
-    if (typeof input.selectionStart === "number") {
+  isTextSelected(input: HTMLInputElement): Boolean {
+    if (typeof input.selectionStart === 'number') {
       return input.selectionStart === 0 && input.selectionEnd === input.value.length;
     }
   }
@@ -443,9 +454,9 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
     //this.onKeyDownExtra(event);
 
     /**
-         * MEPTW-3015
-         * Just carve out the below fix from text-input component and placed it here
-         */
+     * MEPTW-3015
+     * Just carve out the below fix from text-input component and placed it here
+     */
     // MEPTW-2877 commenting this out. We shouldn't be doing anything special with the space key.
     // const isSpace = (event.key === KeyboardEventKey.Space);
     // if(this.textInput.value) {
@@ -481,7 +492,7 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
     }
 
     if (event.key === KeyboardEventKey.ArrowDown) {
-      var element = document.getElementById(this.id + "Suggestion" + "0");
+      var element = document.getElementById(this.id + 'Suggestion' + '0');
       this.onFocusDropdown();
 
       if (element) {
@@ -531,7 +542,7 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
       //    //this.hideDropdown();
       // }
     } else if (event.key !== KeyboardEventKey.ArrowDown && event.key !== KeyboardEventKey.ArrowUp) {
-      this.textInput.errorCode = "";
+      this.textInput.errorCode = '';
       if (!this.textInput.hasValue && this.textInput.value?.length === 0) {
         this.gotSuggestions();
       }
@@ -540,15 +551,16 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
       //if (this.textInput.hasValue) {   blank now means unfiltered: show all the suggestions
       if (this.textInput.userTypedSinceLastCommit) {
         if (this.shouldGetSuggestions) {
-
           this.showDropdown();
 
           let ret = 0;
           if (this.fieldNameOfSuggestions1 && this.items) {
             this.searchProvider.suggestions = [];
-            this.items.forEach(i => this.searchProvider.suggestions.push(i));
+            this.items.forEach((i) => this.searchProvider.suggestions.push(i));
             let searchFor = this.textInput.value.toLowerCase();
-            this.searchProvider.suggestions = this.suggestions.filter(s => this.suggestionToTextInputValue(s).toLowerCase().indexOf(searchFor) >= 0);
+            this.searchProvider.suggestions = this.suggestions.filter(
+              (s) => this.suggestionToTextInputValue(s).toLowerCase().indexOf(searchFor) >= 0
+            );
             ret = this.searchProvider.suggestions.length;
           } else {
             ret = this.searchProvider.suggest(this.textInput.value, this.id);
@@ -556,15 +568,16 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
 
           if (ret > 0) {
             this.gotSuggestions();
-            let index = this.suggestions.findIndex((suggestion) => this.suggestionToTextInputValue(suggestion) === this.textInput.value);
+            let index = this.suggestions.findIndex(
+              (suggestion) => this.suggestionToTextInputValue(suggestion) === this.textInput.value
+            );
             if (index >= 0) {
               this.dropListSelectedIndex = index;
             } else {
               this.dropListSelectedIndex = 0;
             }
-
           } else if (!this.turnOffError && ret === 0) {
-            this.textInput.errorCode = "noMatchesFound"
+            this.textInput.errorCode = 'noMatchesFound';
           } else if (this.textInput.value !== undefined && this.textInput.value.length >= this.maxLength) {
             //max length validation
             this.textInput.errorCode = 'fieldMustBeFewerChars';
@@ -586,23 +599,23 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
       if (this.dropListSelectedIndex == undefined) {
         this.dropListSelectedIndex = 0;
       }
-      const suggestion = document.getElementById(this.id + "Suggestion" + index);
+      const suggestion = document.getElementById(this.id + 'Suggestion' + index);
       if (suggestion) {
         suggestion.focus();
-        this.dropListSelectedIndex = undefined
+        this.dropListSelectedIndex = undefined;
       }
     } else if (event.key === KeyboardEventKey.ArrowUp) {
       let index = this.dropListSelectedIndex - 1;
-      const suggestion = document.getElementById(this.id + "Suggestion" + index);
+      const suggestion = document.getElementById(this.id + 'Suggestion' + index);
       if (suggestion) {
         suggestion.focus();
-        this.dropListSelectedIndex = undefined
+        this.dropListSelectedIndex = undefined;
       }
     }
   }
 
   onRightIconClick() {
-    this.visible = !document.getElementById(this.id + "DropDown")?.classList.contains('show');
+    this.visible = !document.getElementById(this.id + 'DropDown')?.classList.contains('show');
     if (this.visible) {
       // Force reload
       this.searchProvider.reloadSuggestions(this.noSortNeeded);
@@ -656,7 +669,9 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
     }
 
     if (event.key === KeyboardEventKey.Tab) {
-      let index = this.suggestions.findIndex((suggestion) => this.suggestionToString(suggestion) === this.suggestionToString(item));
+      let index = this.suggestions.findIndex(
+        (suggestion) => this.suggestionToString(suggestion) === this.suggestionToString(item)
+      );
       this.textInput.value = this.searchProvider.suggestions[index].text;
       this.selectSuggestion(item);
     }
@@ -681,23 +696,27 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
     } else if (event.key === KeyboardEventKey.ArrowDown) {
       // These are part of a work around for where up and down keys stop working occasionally.
       // Here we are using brute force to handle up and down in the selection list...
-      let index = this.suggestions.findIndex((suggestion) => this.suggestionToString(suggestion) === this.suggestionToString(item));
+      let index = this.suggestions.findIndex(
+        (suggestion) => this.suggestionToString(suggestion) === this.suggestionToString(item)
+      );
       //console.log("keydown", index);
       if (index < this.suggestions.length - 1) {
         //move down
         ++index;
-        const suggestion = document.getElementById(this.id + "Suggestion" + index);
+        const suggestion = document.getElementById(this.id + 'Suggestion' + index);
         if (suggestion) {
           suggestion.focus();
         }
       }
     } else if (event.key === KeyboardEventKey.ArrowUp) {
-      let index = this.suggestions.findIndex((suggestion) => this.suggestionToString(suggestion) === this.suggestionToString(item));
+      let index = this.suggestions.findIndex(
+        (suggestion) => this.suggestionToString(suggestion) === this.suggestionToString(item)
+      );
       //console.log("keyup", index);
       if (index > 0) {
         //move up
         --index;
-        const suggestion = document.getElementById(this.id + "Suggestion" + index);
+        const suggestion = document.getElementById(this.id + 'Suggestion' + index);
         if (suggestion) {
           suggestion.focus();
         }
@@ -705,15 +724,15 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
     }
   }
 
-  private showDropdown () {
-    const dropdown = document.getElementById(this.id + "DropDown");
+  private showDropdown() {
+    const dropdown = document.getElementById(this.id + 'DropDown');
     if (dropdown && !dropdown.classList.contains('show') && this.clickOnEnter) {
       dropdown.classList.add('show');
     }
   }
 
-  hideDropdown () {
-    const dropdown = document.getElementById(this.id + "DropDown");
+  hideDropdown() {
+    const dropdown = document.getElementById(this.id + 'DropDown');
     if (dropdown && dropdown.classList.contains('show')) {
       dropdown.classList.remove('show');
     }
@@ -756,7 +775,7 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
     }
   }
 
-  editingCompleted () {
+  editingCompleted() {
     this.editingComplete.emit(this.textInput.hasChanges || this.textInput.userTypedSinceLastCommit);
   }
 }

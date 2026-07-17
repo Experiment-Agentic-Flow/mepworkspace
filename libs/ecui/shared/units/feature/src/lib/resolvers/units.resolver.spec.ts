@@ -27,7 +27,8 @@ describe('UnitsResolver', () => {
   });
 
   describe('component creation', () => {
-    it('should be created', () => { // COVERAGE_ONLY
+    it('should be created', () => {
+      // COVERAGE_ONLY
       expect(resolver).toBeTruthy();
     });
   });

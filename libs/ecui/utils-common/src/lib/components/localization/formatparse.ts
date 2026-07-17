@@ -1,6 +1,13 @@
-import { FieldFormat, FieldFormatShow, FieldFormatMode, FieldFormatBooleanMode, FieldFormatDateMode, FieldFormatDateOrder } from "../field/fieldformat"
-import { FieldValueGetter } from "../field/field-value-getter.interface"
-import { TranslocoService } from "@jsverse/transloco";
+import {
+  FieldFormat,
+  FieldFormatShow,
+  FieldFormatMode,
+  FieldFormatBooleanMode,
+  FieldFormatDateMode,
+  FieldFormatDateOrder,
+} from '../field/fieldformat';
+import { FieldValueGetter } from '../field/field-value-getter.interface';
+import { TranslocoService } from '@jsverse/transloco';
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
 
 // formatting and locale
@@ -9,7 +16,6 @@ import { DataType } from '@hcworkspace/ecui/utils-common-model';
 // up to the task of allow a customer to work in formats and currencies relative to the project rather than their browser
 
 export class FormatParse {
-
   private static instance: FormatParse | null = null;
   private _locale: string;
   private _browserSupportsIntlNumberFormat: boolean;
@@ -18,12 +24,10 @@ export class FormatParse {
   private _currencies: object;
   private _numberFormats: object; // this is a cache of Intl opaque objects
   private _fieldFormats: object;
-  private _booleanTextFallback = { locale: "", trueText: "True", falseText: "False", yesText: "Yes", noText: "No" };
+  private _booleanTextFallback = { locale: '', trueText: 'True', falseText: 'False', yesText: 'Yes', noText: 'No' };
   private _booleanText = this._booleanTextFallback;
-  private _booleanTextMap = [
-    this._booleanTextFallback
-  ];
-    // these are general EstCon limits.  If you go up one more digit, the IEEE Double can no longer guarantee to store sequential integers.
+  private _booleanTextMap = [this._booleanTextFallback];
+  // these are general EstCon limits.  If you go up one more digit, the IEEE Double can no longer guarantee to store sequential integers.
   public static maxNumber = 1_000_000_000_000_000;
   public static minNumber = -1_000_000_000_000_000;
 
@@ -37,9 +41,9 @@ export class FormatParse {
     this._browserSupportsIntlNumberFormat = false;
     this._browserSupportsIntlDateFormat = false;
 
-    if (Intl && typeof (Intl) === "object") {
-      this._browserSupportsIntlNumberFormat = Intl["NumberFormat"] != undefined;
-      this._browserSupportsIntlDateFormat = Intl["DateTimeFormat"] != undefined;
+    if (Intl && typeof Intl === 'object') {
+      this._browserSupportsIntlNumberFormat = Intl['NumberFormat'] != undefined;
+      this._browserSupportsIntlDateFormat = Intl['DateTimeFormat'] != undefined;
     }
   }
 
@@ -48,8 +52,8 @@ export class FormatParse {
 
     localeFormats._locale = locale;
 
-    let booleanText = localeFormats._booleanTextMap.find(btm => btm.locale == locale);
-    if ( ! booleanText) {
+    let booleanText = localeFormats._booleanTextMap.find((btm) => btm.locale == locale);
+    if (!booleanText) {
       booleanText = localeFormats._booleanTextFallback;
     }
 
@@ -61,12 +65,18 @@ export class FormatParse {
   }
 
   static translationLoaded(translation: TranslocoService) {
-    const localeFormats = FormatParse.getInstance()
+    const localeFormats = FormatParse.getInstance();
     const locale = translation.getActiveLang();
     const translationForLocale = translation.getTranslation(locale);
 
-    const entry = { locale: locale, trueText: translationForLocale["true"], falseText: translationForLocale["false"], yesText: translationForLocale["yes"], noText: translationForLocale["no"] };
-    const match = localeFormats._booleanTextMap.find(e => e.locale === locale);
+    const entry = {
+      locale: locale,
+      trueText: translationForLocale['true'],
+      falseText: translationForLocale['false'],
+      yesText: translationForLocale['yes'],
+      noText: translationForLocale['no'],
+    };
+    const match = localeFormats._booleanTextMap.find((e) => e.locale === locale);
     if (match) {
       localeFormats._booleanTextMap.remove(match);
     }
@@ -80,14 +90,18 @@ export class FormatParse {
     if (FormatParse.instance == undefined) {
       FormatParse.instance = new FormatParse();
 
-      let language = "en-US";
-      if (typeof navigator != "undefined") {
-        if (typeof navigator["languages"] != "undefined" && Array.isArray(navigator["languages"]) && navigator["languages"].length > 0) {
-          language = navigator["languages"][0];
-        } else if (typeof navigator.language != "undefined") {
+      let language = 'en-US';
+      if (typeof navigator != 'undefined') {
+        if (
+          typeof navigator['languages'] != 'undefined' &&
+          Array.isArray(navigator['languages']) &&
+          navigator['languages'].length > 0
+        ) {
+          language = navigator['languages'][0];
+        } else if (typeof navigator.language != 'undefined') {
           language = navigator.language;
-        } else if (typeof navigator["userLanguage"] != "undefined") {
-          language = navigator["userLanguage"];
+        } else if (typeof navigator['userLanguage'] != 'undefined') {
+          language = navigator['userLanguage'];
         }
       }
 
@@ -100,11 +114,11 @@ export class FormatParse {
   }
 
   currencyCodeFromLocale(locale: string) {
-    const localeFormats = this;//LocaleFormats.getInstance();
+    const localeFormats = this; //LocaleFormats.getInstance();
     let code = localeFormats._currencies[locale];
 
     if (code == undefined) {
-      code = "USD";
+      code = 'USD';
     } // fallback TODO: what shall be our real plan here?
 
     return code;
@@ -112,7 +126,9 @@ export class FormatParse {
 
   // detect which of the 3 available orders are used by the given locale
   static dateFormatShortOrderFromLocale(locale: string): string {
-    const result = Intl.DateTimeFormat(locale, { dateStyle: "short" } as Intl.DateTimeFormatOptions).format(new Date("3333-11-22T12:00:00"));
+    const result = Intl.DateTimeFormat(locale, { dateStyle: 'short' } as Intl.DateTimeFormatOptions).format(
+      new Date('3333-11-22T12:00:00')
+    );
     let indexYear = result.indexOf('3');
     let indexDay = result.indexOf('2');
     let indexMonth = result.indexOf('1');
@@ -129,38 +145,40 @@ export class FormatParse {
   }
 
   static dateFormatSeparatorFromLocale(locale: string): string {
-    const result = Intl.DateTimeFormat(locale, { dateStyle: "short" } as Intl.DateTimeFormatOptions).format(new Date());
-    const onlyPunct = result.replace(/[^\p{P}]/gu, "");
+    const result = Intl.DateTimeFormat(locale, { dateStyle: 'short' } as Intl.DateTimeFormatOptions).format(new Date());
+    const onlyPunct = result.replace(/[^\p{P}]/gu, '');
 
-    return onlyPunct[0] ?? "";
+    return onlyPunct[0] ?? '';
   }
 
   static timeFormatSeparatorFromLocale(locale: string): string {
-    const result = Intl.DateTimeFormat(locale, { timeStyle: "short" } as Intl.DateTimeFormatOptions).format(new Date());
-    const onlyPunct = result.replace(/[^\p{P}]/gu, "");
+    const result = Intl.DateTimeFormat(locale, { timeStyle: 'short' } as Intl.DateTimeFormatOptions).format(new Date());
+    const onlyPunct = result.replace(/[^\p{P}]/gu, '');
 
-    return onlyPunct[0] ?? "";
+    return onlyPunct[0] ?? '';
   }
 
   static timeFormatIs24HourFromLocale(locale: string): boolean {
-    const result = Intl.DateTimeFormat(locale, { timeStyle: "short" } as Intl.DateTimeFormatOptions).format(new Date("2000-10-20T18:00:00"));
-    return result.includes("18"); /// using 'includes' because some locales put a prefix on the time
+    const result = Intl.DateTimeFormat(locale, { timeStyle: 'short' } as Intl.DateTimeFormatOptions).format(
+      new Date('2000-10-20T18:00:00')
+    );
+    return result.includes('18'); /// using 'includes' because some locales put a prefix on the time
   }
 
   setupLocaleCurrencies() {
-
-    const map = [ // TODO: this needs to be extended and live in the db
-      { locale: "de-DE", code: "EUR" },
-      { locale: "de-AT", code: "EUR" },
-      { locale: "de-CH", code: "CHF" },
-      { locale: "en-US", code: "USD" },
-      { locale: "en-GB", code: "GBP" },
-      { locale: "es-ES", code: "EUR" },
-      { locale: "fr-FR", code: "EUR" },
-      { locale: "fr-CA", code: "CAD" },
-      { locale: "fr-CH", code: "CHF" },
-      { locale: "it-IT", code: "EUR" },
-      { locale: "ja-JA", code: "JPY" },
+    const map = [
+      // TODO: this needs to be extended and live in the db
+      { locale: 'de-DE', code: 'EUR' },
+      { locale: 'de-AT', code: 'EUR' },
+      { locale: 'de-CH', code: 'CHF' },
+      { locale: 'en-US', code: 'USD' },
+      { locale: 'en-GB', code: 'GBP' },
+      { locale: 'es-ES', code: 'EUR' },
+      { locale: 'fr-FR', code: 'EUR' },
+      { locale: 'fr-CA', code: 'CAD' },
+      { locale: 'fr-CH', code: 'CHF' },
+      { locale: 'it-IT', code: 'EUR' },
+      { locale: 'ja-JA', code: 'JPY' },
     ];
 
     for (const item of map) {
@@ -169,7 +187,7 @@ export class FormatParse {
 
     // fallback for locales that are just the first part - this makes sense only for certain locales
     for (const item of map) {
-      const parts = item.locale.split("-");
+      const parts = item.locale.split('-');
       if (parts.length > 0) {
         const short = parts[0];
         if (this._currencies[short] == undefined) {
@@ -182,7 +200,7 @@ export class FormatParse {
   private getIntlNumberFormat(fieldFormat: FieldFormat, locale: string): Intl.NumberFormat | null {
     let key = fieldFormat.formatStringConstructed ? fieldFormat.formatStringConstructed : fieldFormat.toFormatString();
     if (locale) {
-      key += "_" + locale;
+      key += '_' + locale;
     }
     let numberFormat: Intl.NumberFormat | null = this._numberFormats[key];
     if (numberFormat == undefined) {
@@ -207,7 +225,7 @@ export class FormatParse {
     switch (fieldFormat.fieldFormatMode) {
       case FieldFormatMode.NumberCurrency:
         let currencyCode: string;
-        let currencySign = fieldFormat.accountingNegative ? "accounting" as const : "standard" as const;
+        let currencySign = fieldFormat.accountingNegative ? ('accounting' as const) : ('standard' as const);
         if (fieldFormat.currencyCodeOverride) {
           currencyCode = fieldFormat.currencyCodeOverride;
         } else {
@@ -220,7 +238,13 @@ export class FormatParse {
 
         // for some reason 'currencyDisplay: "symbol"' is not allowed.  However, "symbol" is the default setting, so we will just remove the entry
         //intlNumberFormat = new Intl.NumberFormat(locale, { useGrouping: groupSep, minimumFractionDigits: digits, maximumFractionDigits: digits, style: "currency", currency: currencyCode, currencySign: currencySign, currencyDisplay: "symbol" });
-        intlNumberFormat = new Intl.NumberFormat(locale, { useGrouping: groupSep, minimumFractionDigits: digits, maximumFractionDigits: digits, style: "currency", currency: currencyCode });
+        intlNumberFormat = new Intl.NumberFormat(locale, {
+          useGrouping: groupSep,
+          minimumFractionDigits: digits,
+          maximumFractionDigits: digits,
+          style: 'currency',
+          currency: currencyCode,
+        });
         break;
 
       case FieldFormatMode.NumberFixedDecimal:
@@ -228,21 +252,33 @@ export class FormatParse {
           digits = 2;
         } // TODO: need to figure out what this is in rare cases, using 2 will cover most currencies
 
-        intlNumberFormat = new Intl.NumberFormat(locale, { useGrouping: groupSep, minimumFractionDigits: digits, maximumFractionDigits: digits });
+        intlNumberFormat = new Intl.NumberFormat(locale, {
+          useGrouping: groupSep,
+          minimumFractionDigits: digits,
+          maximumFractionDigits: digits,
+        });
         break;
 
       case FieldFormatMode.NumberVariableDecimal:
-        intlNumberFormat = new Intl.NumberFormat(locale, { useGrouping: groupSep, minimumFractionDigits: 0, maximumFractionDigits: digits });
+        intlNumberFormat = new Intl.NumberFormat(locale, {
+          useGrouping: groupSep,
+          minimumFractionDigits: 0,
+          maximumFractionDigits: digits,
+        });
         break;
 
       case FieldFormatMode.NumberPercent: // TODO
-        intlNumberFormat = new Intl.NumberFormat(locale, { useGrouping: false, minimumFractionDigits: digits, maximumFractionDigits: digits });
+        intlNumberFormat = new Intl.NumberFormat(locale, {
+          useGrouping: false,
+          minimumFractionDigits: digits,
+          maximumFractionDigits: digits,
+        });
         break;
     }
 
     let key = fieldFormat.formatStringConstructed ? fieldFormat.formatStringConstructed : fieldFormat.toFormatString();
     if (locale) {
-      key += "_" + locale;
+      key += '_' + locale;
     }
 
     this._numberFormats[key] = intlNumberFormat;
@@ -250,13 +286,17 @@ export class FormatParse {
     return intlNumberFormat;
   }
 
-  static getFormattedValueText(value: number | boolean | string | Date, formatString: string, valueRec?: object, valueGetter?: FieldValueGetter): string {
-
-    if (typeof value === "number") {
+  static getFormattedValueText(
+    value: number | boolean | string | Date,
+    formatString: string,
+    valueRec?: object,
+    valueGetter?: FieldValueGetter
+  ): string {
+    if (typeof value === 'number') {
       return FormatParse.getFormattedNumberText(value, formatString, valueRec, valueGetter);
     }
 
-    if (typeof value === "boolean") {
+    if (typeof value === 'boolean') {
       return FormatParse.getFormattedBooleanText(value, formatString, valueRec, valueGetter);
     }
 
@@ -267,14 +307,19 @@ export class FormatParse {
     return value;
   }
 
-  static getFormattedNumberText(value: number, formatString: string, valueRec?: object, valueGetter?: FieldValueGetter): string {
+  static getFormattedNumberText(
+    value: number,
+    formatString: string,
+    valueRec?: object,
+    valueGetter?: FieldValueGetter
+  ): string {
     const localeFormats = FormatParse.getInstance();
-    let result = "";
+    let result = '';
     let fieldFormat: FieldFormat;
     let numberFormat: Intl.NumberFormat | null = null;
 
     if (isNaN(value)) {
-      return "-----";
+      return '-----';
     }
 
     if (value == undefined) {
@@ -283,22 +328,22 @@ export class FormatParse {
 
     // fallback for no format string
     if (!formatString) {
-      formatString = "V8:S-:Z-";
+      formatString = 'V8:S-:Z-';
     } //variable length, up to 8 decimals, hide separators, hide zero
 
     try {
       // get a cached version of the converted formatString
-      fieldFormat = localeFormats._fieldFormats["Number." + formatString];
+      fieldFormat = localeFormats._fieldFormats['Number.' + formatString];
       // create and cached one if it did not exist
       if (fieldFormat == undefined) {
         fieldFormat = new FieldFormat(formatString, DataType.Number);
-        localeFormats._fieldFormats["Number." + formatString] = fieldFormat;
+        localeFormats._fieldFormats['Number.' + formatString] = fieldFormat;
       }
 
       // zero values can get special treatment
       if (value === 0) {
         if (fieldFormat.showZeros == FieldFormatShow.Hide) {
-          return "";
+          return '';
         }
 
         if (fieldFormat.zeroOverrideText != undefined) {
@@ -313,18 +358,17 @@ export class FormatParse {
       if (numberFormat !== undefined && numberFormat.format !== undefined) {
         result = numberFormat.format(value);
       }
-
     } catch (error) {
       //TwineException.logException(error);
     }
 
     // catch odd case
-    if (result === "-0") {
-      result = "0";
+    if (result === '-0') {
+      result = '0';
     }
 
-    if (formatString.startsWith("P")) {
-      result += " %";
+    if (formatString.startsWith('P')) {
+      result += ' %';
     } // TODO: LOC does this depned on locale?
 
     return result;
@@ -332,7 +376,7 @@ export class FormatParse {
 
   static getFormattedDateText(value: Date | string, formatString: string, locale?: string): string {
     const localeFormats = FormatParse.getInstance();
-    let result = "";
+    let result = '';
     let fieldFormat: FieldFormat;
 
     if (value == undefined) {
@@ -340,12 +384,12 @@ export class FormatParse {
       return result;
     }
 
-    if ( ! locale) {
+    if (!locale) {
       locale = localeFormats._locale;
     }
 
-    if (typeof value === "string") {
-      if (value === "") {
+    if (typeof value === 'string') {
+      if (value === '') {
         return result;
       }
       value = new Date(value);
@@ -353,20 +397,21 @@ export class FormatParse {
 
     // fallback for no format string
     if (!formatString) {
-      formatString = "D2:T3";
+      formatString = 'D2:T3';
     }
 
     try {
       // get a cached version of the converted formatString
-      fieldFormat = localeFormats._fieldFormats["Date." + formatString];
+      fieldFormat = localeFormats._fieldFormats['Date.' + formatString];
       // create and cached one if it did not exist
-      if (fieldFormat == undefined) { // "==" also checks for null
+      if (fieldFormat == undefined) {
+        // "==" also checks for null
         fieldFormat = new FieldFormat(formatString, DataType.Date);
-        localeFormats._fieldFormats["Date." + formatString] = fieldFormat;
+        localeFormats._fieldFormats['Date.' + formatString] = fieldFormat;
       }
 
       if (localeFormats._browserSupportsIntlDateFormat) {
-        if ( ! fieldFormat.dateTimeOptions.dateStyle && ! fieldFormat.dateTimeOptions.timeStyle) {
+        if (!fieldFormat.dateTimeOptions.dateStyle && !fieldFormat.dateTimeOptions.timeStyle) {
           result = value.toISOString();
         } else {
           result = Intl.DateTimeFormat(locale, fieldFormat.dateTimeOptions as Intl.DateTimeFormatOptions).format(value);
@@ -384,16 +429,21 @@ export class FormatParse {
     return result;
   }
 
-  static getFormattedBooleanText(value: boolean, formatString: string, valueRec?: object, valueGetter?: FieldValueGetter): string {
+  static getFormattedBooleanText(
+    value: boolean,
+    formatString: string,
+    valueRec?: object,
+    valueGetter?: FieldValueGetter
+  ): string {
     const localeFormats = FormatParse.getInstance();
     let resultText = FormatParse.getNoText();
     let fieldFormat: FieldFormat;
 
-    fieldFormat = localeFormats._fieldFormats["Boolean." + formatString];
+    fieldFormat = localeFormats._fieldFormats['Boolean.' + formatString];
     // create and cached one if it did not exist
     if (fieldFormat == undefined) {
       fieldFormat = new FieldFormat(formatString, DataType.Boolean);
-      localeFormats._fieldFormats["Boolean." + formatString] = fieldFormat;
+      localeFormats._fieldFormats['Boolean.' + formatString] = fieldFormat;
     }
 
     if (value) {
@@ -403,7 +453,7 @@ export class FormatParse {
     if (fieldFormat.fieldFormatMode === FieldFormatMode.BooleanText) {
       let entry = localeFormats._booleanText;
       if (fieldFormat.localeOverride) {
-        const localeEntryEntry = localeFormats._booleanTextMap.find(btm => btm.locale === fieldFormat.localeOverride);
+        const localeEntryEntry = localeFormats._booleanTextMap.find((btm) => btm.locale === fieldFormat.localeOverride);
 
         if (localeEntryEntry) {
           entry = localeEntryEntry;
@@ -415,9 +465,9 @@ export class FormatParse {
       } else if (fieldFormat.booleanTextMode === FieldFormatBooleanMode.NoOrYesText) {
         resultText = value ? entry.yesText : entry.noText;
       } else if (fieldFormat.booleanTextMode === FieldFormatBooleanMode.BlankOrXText) {
-        resultText = value ? "X" : " ";
+        resultText = value ? 'X' : ' ';
       } else if (fieldFormat.booleanTextMode === FieldFormatBooleanMode.ZeroOrOneText) {
-        resultText = value ? "1" : "0";
+        resultText = value ? '1' : '0';
       }
     }
 
@@ -471,10 +521,10 @@ export class FormatParse {
 
     const ones = FormatParse.getFormattedNumberText(11111111, format);
     ones.trim();
-    let separatorCharacter = "";
+    let separatorCharacter = '';
     for (let ix = 0; ix < ones.length; ix++) {
       const char = ones[ix];
-      if (char !== "1") {
+      if (char !== '1') {
         separatorCharacter = char;
         break;
       }
@@ -484,7 +534,7 @@ export class FormatParse {
   }
 
   static parseFloat(valueText: string): number {
-    return FormatParse.parseFloatFromFormat(valueText, "N");
+    return FormatParse.parseFloatFromFormat(valueText, 'N');
   }
 
   static parseFloatFromFormat(valueText: string, format: string, returnNanOnBadInput = true): number {
@@ -496,7 +546,7 @@ export class FormatParse {
     if (valueText) {
       const decimalPointCharacter = FormatParse.getDecimalPointCharacterFromFormat(format);
       const seperatorCharacter = FormatParse.getThousandsSepartorFromFormat(format);
-      let cleanedUpFloatText = "";
+      let cleanedUpFloatText = '';
 
       valueText = valueText.trim();
 
@@ -504,37 +554,36 @@ export class FormatParse {
       const lastChar = valueText.substr(valueText.length - 1, 1);
 
       // deal with negatives as number in parenthesese or brackets
-      if ((firstChar === "(" && lastChar === ")") || (firstChar === "[" && lastChar === "]")) {
+      if ((firstChar === '(' && lastChar === ')') || (firstChar === '[' && lastChar === ']')) {
         valueText = valueText.substr(1, valueText.length - 2);
-        valueText = "-" + valueText;
+        valueText = '-' + valueText;
       }
 
       firstChar = valueText.substr(0, 1);
-      if (firstChar === "-") {
-        cleanedUpFloatText += "-";
+      if (firstChar === '-') {
+        cleanedUpFloatText += '-';
         valueText = valueText.substring(1);
       }
 
       let decimalPointCharacterFound = false;
       for (let ix = 0; ix < valueText.length; ++ix) {
         const char = valueText[ix];
-        if (char >= "0" && char <= "9") {
+        if (char >= '0' && char <= '9') {
           cleanedUpFloatText += char;
         } else if (char === decimalPointCharacter) {
-          if ( ! decimalPointCharacterFound) {
-            cleanedUpFloatText += ".";
+          if (!decimalPointCharacterFound) {
+            cleanedUpFloatText += '.';
           } else if (returnNanOnBadInput) {
             return NaN;
           }
           decimalPointCharacterFound = true;
         } else if (char === seperatorCharacter) {
           // remove any separators
-        } else if (char === " ") {
+        } else if (char === ' ') {
           // ignore arbitray spaces in a number
         } else if (returnNanOnBadInput) {
           return NaN;
         }
-
       }
 
       value = parseFloat(cleanedUpFloatText);
@@ -551,7 +600,7 @@ export class FormatParse {
     let value = 0;
     if (valueText) {
       const seperatorCharacter = FormatParse.getThousandsSepartorFromFormat(format);
-      let cleanedUpIntegerText = "";
+      let cleanedUpIntegerText = '';
 
       valueText = valueText.trim();
 
@@ -559,29 +608,28 @@ export class FormatParse {
       const lastChar = valueText.substr(valueText.length - 1, 1);
 
       // deal with negatives as number in parenthesese or brackets
-      if ((firstChar === "(" && lastChar === ")") || (firstChar === "[" && lastChar === "]")) {
+      if ((firstChar === '(' && lastChar === ')') || (firstChar === '[' && lastChar === ']')) {
         valueText = valueText.substr(1, valueText.length - 2);
-        valueText = "-" + valueText;
+        valueText = '-' + valueText;
       }
 
       firstChar = valueText.substr(0, 1);
-      if (firstChar === "-") {
-        cleanedUpIntegerText += "-";
+      if (firstChar === '-') {
+        cleanedUpIntegerText += '-';
         valueText = valueText.substring(1);
       }
 
       for (let ix = 0; ix < valueText.length; ++ix) {
         const char = valueText[ix];
-        if (char >= "0" && char <= "9") {
+        if (char >= '0' && char <= '9') {
           cleanedUpIntegerText += char;
         } else if (char === seperatorCharacter) {
           // ignore arbitrary separators in a number
-        } else if (char === " ") {
+        } else if (char === ' ') {
           // ignore arbitrary spaces in a number
         } else if (returnNanOnBadInput) {
           return NaN;
         }
-
       }
 
       value = parseFloat(cleanedUpIntegerText);
@@ -591,7 +639,7 @@ export class FormatParse {
   }
 
   static parseDate(valueText: string, format: string): Date {
-    const value = new Date(Date.parse(valueText));//Globalize.parseDate(valueText, format); // TODO make this smarter
+    const value = new Date(Date.parse(valueText)); //Globalize.parseDate(valueText, format); // TODO make this smarter
     return value;
   }
 
@@ -599,7 +647,7 @@ export class FormatParse {
     let value = false;
     // TODO: Localize?
     const lower = valueText.toLowerCase();
-    if (lower == "true" || lower == "1" || lower == "x") {
+    if (lower == 'true' || lower == '1' || lower == 'x') {
       value = true;
     }
 

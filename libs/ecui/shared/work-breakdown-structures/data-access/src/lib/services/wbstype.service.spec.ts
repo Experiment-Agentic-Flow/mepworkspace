@@ -5,7 +5,7 @@ import { WbsTypeService } from './wbstype.service';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { WorkBreakdownStructuresConfig } from '../config/work-breakdown-structures.config';
 import { WbsTypeDto, WbsTypeClients } from '../models/dto/wbstype';
-import { WbsItemDto} from '../models/dto/wbsitem';
+import { WbsItemDto } from '../models/dto/wbsitem';
 import { CrudServiceStub } from '@hcworkspace/ecui/utils-common';
 import { of } from 'rxjs';
 
@@ -51,7 +51,7 @@ describe('WbsTypeService', () => {
     lastModifiedById,
     isDefault,
     wbsTypeClient,
-    clientId
+    clientId,
   });
 
   let service: WbsTypeService;
@@ -60,7 +60,7 @@ describe('WbsTypeService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientModule, HttpClientTestingModule],
-      providers: [{ provide: WorkBreakdownStructuresConfig, useFactory: () => config }]
+      providers: [{ provide: WorkBreakdownStructuresConfig, useFactory: () => config }],
     });
     service = TestBed.inject(WbsTypeService);
     httpTestingController = TestBed.inject(HttpTestingController);
@@ -71,7 +71,8 @@ describe('WbsTypeService', () => {
   });
 
   describe('component creation', () => {
-    it('should be created', () => { // COVERAGE_ONLY
+    it('should be created', () => {
+      // COVERAGE_ONLY
       expect(service).toBeTruthy();
     });
   });
@@ -80,7 +81,7 @@ describe('WbsTypeService', () => {
     it('should return all wbs types when called', () => {
       const results = [];
       const wbses = [wbsType('1'), wbsType('2', 'code', 'name')];
-      service.getWbsTypes().subscribe(result => {
+      service.getWbsTypes().subscribe((result) => {
         results.push(result);
       });
 
@@ -104,7 +105,7 @@ describe('WbsTypeService', () => {
     it('should POST wbs types to the addhierarchy endpoint and return the saved types when called', () => {
       const results = [];
       const wbses = [wbsType('1'), wbsType('2', 'code', 'name')];
-      service.addHierarchy(wbses).subscribe(result => {
+      service.addHierarchy(wbses).subscribe((result) => {
         results.push(result);
       });
 
@@ -129,7 +130,7 @@ describe('WbsTypeService', () => {
     it('should return wbs types hierarchy when called with a root wbs type id', () => {
       const results = [];
       const wbses = [wbsType('1'), wbsType('2', 'code', 'name')];
-      service.getWbsTypesByRootWorkBreakDownTypeId(wbses[0].id).subscribe(result => {
+      service.getWbsTypesByRootWorkBreakDownTypeId(wbses[0].id).subscribe((result) => {
         results.push(result);
       });
 
@@ -154,7 +155,7 @@ describe('WbsTypeService', () => {
       const results = [];
       const wbsId = wbsType('1').id;
       const formData = new FormData();
-      service.importItems(wbsId, formData).subscribe(result => results.push(result));
+      service.importItems(wbsId, formData).subscribe((result) => results.push(result));
 
       const testRequest = httpTestingController.expectOne(`${config.wbsURI}/wbstypes/${wbsId}/import`);
       testRequest.flush({});
@@ -169,19 +170,19 @@ describe('WbsTypeService', () => {
 
 export class WbsTypeServiceStub extends CrudServiceStub {
   static provide() {
-    return { provide: WbsTypeService, useFactory: () => new WbsTypeServiceStub() }
+    return { provide: WbsTypeService, useFactory: () => new WbsTypeServiceStub() };
   }
 
   getWbsTypes() {
-    return of([])
+    return of([]);
   }
   addHierarchy(wbsType: WbsTypeDto[]) {
-    return of(wbsType)
+    return of(wbsType);
   }
   getWbsTypesByRootWorkBreakDownTypeId(rootWorkBreakDownTypeId: string) {
-    return of([])
+    return of([]);
   }
   importItems(rootWorkBreakDownTypeId: string, formData: FormData) {
-    return of(true)
+    return of(true);
   }
 }

@@ -5,7 +5,7 @@ import { TextInputComponent } from '../textinput/textinput.component';
 import { ChipItem, ChipTypes, InputChipItem } from './chip-config';
 
 export enum CostCenterErrorCodes {
-  costCenterAlreadyExists = 'costCenterAlreadyExists'
+  costCenterAlreadyExists = 'costCenterAlreadyExists',
 }
 
 export const chipColors = {
@@ -15,17 +15,15 @@ export const chipColors = {
   selected: '#009AD9',
   // Others
   text: '#3F3E4E',
-  rightBtn: '#6A6976'
+  rightBtn: '#6A6976',
 };
 
 // Simple component for chip (WBS/cost center); caller must handle chip removal and update
 @Component({
   selector: 'chip',
   templateUrl: './chip.component.html',
-  styleUrls: [
-    './chip.component.css'
-  ],
-  imports: [NgClass, TextInputComponent, NgTemplateOutlet]
+  styleUrls: ['./chip.component.css'],
+  imports: [NgClass, TextInputComponent, NgTemplateOutlet],
 })
 export class ChipComponent implements AfterViewChecked, AfterViewInit {
   @Input() item: ChipItem;
@@ -84,7 +82,7 @@ export class ChipComponent implements AfterViewChecked, AfterViewInit {
     if (this.item.config.canFilter && (this.item.isSelected || this._hasFocus)) {
       return 'white';
     }
-    return (this._hasMouse || this._rbtnFocus) ? chipColors.selected : chipColors.rightBtn;
+    return this._hasMouse || this._rbtnFocus ? chipColors.selected : chipColors.rightBtn;
   }
 
   // Shortcuts
@@ -158,8 +156,8 @@ export class ChipComponent implements AfterViewChecked, AfterViewInit {
         onResult: (result: boolean) => {
           if (result) {
             this.editChip();
-          };
-        }
+          }
+        },
       });
     } else {
       this.editChip();
@@ -172,9 +170,14 @@ export class ChipComponent implements AfterViewChecked, AfterViewInit {
     }
     let allowEditing = true;
     if (this.items) {
-      this.items.forEach(chipItem => {
+      this.items.forEach((chipItem) => {
         const inputChipItemNew = chipItem as InputChipItem;
-        if (inputChipItemNew && inputChipItemNew.id !== this.item.id && (inputChipItemNew.chipItemError !== undefined && inputChipItemNew.chipItemError.code !== "")) {
+        if (
+          inputChipItemNew &&
+          inputChipItemNew.id !== this.item.id &&
+          inputChipItemNew.chipItemError !== undefined &&
+          inputChipItemNew.chipItemError.code !== ''
+        ) {
           allowEditing = false;
         }
       });
@@ -213,7 +216,7 @@ export class ChipComponent implements AfterViewChecked, AfterViewInit {
 
   applyChanges() {
     const t1 = this.item as InputChipItem;
-    t1.textInput.value = t1.textInput.value.trim().replace(/ +/g, " ");
+    t1.textInput.value = t1.textInput.value.trim().replace(/ +/g, ' ');
     this.item.text = t1.textInput.value.trim();
 
     if (this.item.text.length === 0) {
@@ -272,5 +275,4 @@ export class ChipComponent implements AfterViewChecked, AfterViewInit {
       this.item.width = elem?.getBoundingClientRect().width + 4;
     } // margins
   }
-
 }

@@ -1,15 +1,21 @@
 import { Observable, of, throwError } from 'rxjs';
-import { TakeoffCalculatorState } from "./takeoff-calculator-state";
-import { TakeoffCalculatorStatus } from "./takeoff-calculator.component";
-import { Formula, FormulaResult, Variable, VariableValue } from "@hcworkspace/ecui/shared/formulas/model";
+import { TakeoffCalculatorState } from './takeoff-calculator-state';
+import { TakeoffCalculatorStatus } from './takeoff-calculator.component';
+import { Formula, FormulaResult, Variable, VariableValue } from '@hcworkspace/ecui/shared/formulas/model';
 import {
   FormulaEngineVariableValue,
   EvaluatedFormulaResult,
-  FormulaEngineErrorReturn
+  FormulaEngineErrorReturn,
 } from '@hcworkspace/ecui/shared/formula-engine/data-access';
-import { HttpErrorResponse } from "@angular/common/http";
+import { HttpErrorResponse } from '@angular/common/http';
 
-enum MockEngineModes { noResult, FirstIsUndef, FirstHasError, Ok, ThrowEx }
+enum MockEngineModes {
+  noResult,
+  FirstIsUndef,
+  FirstHasError,
+  Ok,
+  ThrowEx,
+}
 
 // Just another way to mock FormulaEngineManager
 class MockFormulaEngineManager {
@@ -31,7 +37,11 @@ class MockFormulaEngineManager {
         return of(results) as any;
       case MockEngineModes.Ok:
         results = [new EvaluatedFormulaResult(), new EvaluatedFormulaResult()];
-        results[0].resultVariableValue = results[1].resultVariableValue = new FormulaEngineVariableValue('name', 1, 'sqft')
+        results[0].resultVariableValue = results[1].resultVariableValue = new FormulaEngineVariableValue(
+          'name',
+          1,
+          'sqft'
+        );
         return of(results) as any;
       default:
         return throwError('error') as any;
@@ -57,34 +67,37 @@ describe('TakeoffCalculatorState', () => {
 
   describe('getErrorMessageFromHttpErrorResponse', () => {
     it('should return a status-based error message when HTTP status code is present', () => {
-      const error = { status: 401, message: "service error message" } as HttpErrorResponse;
+      const error = { status: 401, message: 'service error message' } as HttpErrorResponse;
       const result = TakeoffCalculatorState.getErrorMessageFromHttpErrorResponse(mockTrans, error);
       expect(result.includes(error.message)).toBe(false);
       expect(result.length).toBeGreaterThan(0);
     });
 
     it('should return the original error message when HTTP status code is absent', () => {
-      const error = { status: undefined, message: "error message" } as HttpErrorResponse;
+      const error = { status: undefined, message: 'error message' } as HttpErrorResponse;
       const result = TakeoffCalculatorState.getErrorMessageFromHttpErrorResponse(mockTrans, error);
       expect(result).toBe(error.message);
     });
   });
 
   describe('calculateQuantityResult', () => {
-    it('should calculate quantity results for multiple formulas', () => { // COVERAGE_ONLY
+    it('should calculate quantity results for multiple formulas', () => {
+      // COVERAGE_ONLY
       const engine = new MockFormulaEngineManager();
       const state = new TakeoffCalculatorState(mockTrans, <any>engine, () => false);
 
-      [MockEngineModes.noResult, MockEngineModes.FirstIsUndef].forEach(mode => {
+      [MockEngineModes.noResult, MockEngineModes.FirstIsUndef].forEach((mode) => {
         engine.mode = mode;
         expect(state.calculateQuantityResult([new Formula(), new Formula()], [], [], undefined)).toBeUndefined();
       });
 
-      [MockEngineModes.FirstHasError, MockEngineModes.Ok].forEach(mode => {
+      [MockEngineModes.FirstHasError, MockEngineModes.Ok].forEach((mode) => {
         engine.mode = mode;
         state.calculateQuantityResult(
-          [new Formula(), new Formula()], [new VariableValue('v1', 1, 'sqft'), new VariableValue('v2', 2, 'm')],
-          [new FormulaResult('1', 'v1'), new FormulaResult('2', 'v2')], undefined
+          [new Formula(), new Formula()],
+          [new VariableValue('v1', 1, 'sqft'), new VariableValue('v2', 2, 'm')],
+          [new FormulaResult('1', 'v1'), new FormulaResult('2', 'v2')],
+          undefined
         );
         if (mode === MockEngineModes.FirstHasError) {
           expect(state.errorMessage).toBeDefined();

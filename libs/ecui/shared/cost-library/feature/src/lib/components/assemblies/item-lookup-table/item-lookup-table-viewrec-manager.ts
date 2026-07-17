@@ -1,27 +1,27 @@
-import { Subject } from "rxjs";
-import { AddSubtractZero, CssStyleOverride, UndoableViewRecManager, ViewState } from "@hcworkspace/ecui/ui-common";
-import { ViewRec, ViewRecParent, ViewGroupRec, ViewRow } from "@hcworkspace/ecui/ui-common";
-import { UndoRedoStack, FieldPath, TrackableChange, TrackableChangeUpdate } from "@hcworkspace/ecui/utils-common";
-import { 
+import { Subject } from 'rxjs';
+import { AddSubtractZero, CssStyleOverride, UndoableViewRecManager, ViewState } from '@hcworkspace/ecui/ui-common';
+import { ViewRec, ViewRecParent, ViewGroupRec, ViewRow } from '@hcworkspace/ecui/ui-common';
+import { UndoRedoStack, FieldPath, TrackableChange, TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
+import {
   DataType,
-  ChangeType, 
+  ChangeType,
   ChangeMethod,
   UndoableChangeField,
   UndoableChangeAddRecord,
   UndoableChangeDeleteRecord,
-  ValueToText
- } from '@hcworkspace/ecui/utils-common-model';
-import { TranslocoService } from "@jsverse/transloco";
-import { SpreadsheetComponent } from "@hcworkspace/ecui/shared/spreadsheet/feature";
-import { ItemLookupTableComponent } from "./item-lookup-table.component";
-import { ItemLookupTableRow } from "./item-lookup-table-row";
-import { ItemLookupTable } from "./item-lookup-table";
+  ValueToText,
+} from '@hcworkspace/ecui/utils-common-model';
+import { TranslocoService } from '@jsverse/transloco';
+import { SpreadsheetComponent } from '@hcworkspace/ecui/shared/spreadsheet/feature';
+import { ItemLookupTableComponent } from './item-lookup-table.component';
+import { ItemLookupTableRow } from './item-lookup-table-row';
+import { ItemLookupTable } from './item-lookup-table';
 
 export class ItemLookupTableViewRecManager implements UndoableViewRecManager {
   public fieldValueGetter: (dataItem: ItemLookupTableRow, fieldName: string) => any;
   public fieldValueSetter: (dataItem: ItemLookupTableRow, fieldName: string, value: any) => any;
   public fieldValueCopier: (dataItemDst: ItemLookupTableRow, dataItemSrc: ItemLookupTableRow, fieldName: string) => any;
-  
+
   public fieldValueFormatter: (
     dataItem: object,
     value: any,
@@ -33,15 +33,23 @@ export class ItemLookupTableViewRecManager implements UndoableViewRecManager {
 
   public fieldValueStyler: (row: ViewRow, value: any, fieldName: string, dataType: DataType) => CssStyleOverride;
   public fieldChangeCheckerRequiresRetotal: (dataItem: ItemLookupTableRow, fieldName: string) => boolean;
-  public fieldChangeCheckerAllowed: (dataItem: ItemLookupTableRow, fieldName: string, changeMethod: ChangeMethod) => boolean;
+  public fieldChangeCheckerAllowed: (
+    dataItem: ItemLookupTableRow,
+    fieldName: string,
+    changeMethod: ChangeMethod
+  ) => boolean;
   public recordTypeIdGetter: (dataItem: ItemLookupTableRow) => string;
   public recordDeleteCheckerAllowed: (dataItem: ItemLookupTableRow, changeMethod: ChangeMethod) => boolean;
   public orderOverride: (dataItem: ItemLookupTableRow, fieldNme: string, datType: DataType, value: any) => number;
   public viewGroupRecFactory: (forTotalize: boolean, params: any, optTemplateRec?: ViewRec) => ViewGroupRec;
   public batchChangeBegin: (type: ChangeType, method: ChangeMethod) => void;
-  public batchChangeEnd: (type: ChangeType, method: ChangeMethod, completed?: (count: number, changeType: ChangeType) => void) => void;
+  public batchChangeEnd: (
+    type: ChangeType,
+    method: ChangeMethod,
+    completed?: (count: number, changeType: ChangeType) => void
+  ) => void;
   public viewGroupRecTotalsComplete: (dataItem: object) => void;
-  public viewGroupRecAddSubtractZero: (toRecord: object, fromRecord: object, mode: AddSubtractZero) => void;  
+  public viewGroupRecAddSubtractZero: (toRecord: object, fromRecord: object, mode: AddSubtractZero) => void;
   public viewRowCreate: (record: object, index: number, allRecords: object[]) => ViewRow;
 
   public uiContext: { components: { component: object; data: any }[] };
@@ -51,7 +59,7 @@ export class ItemLookupTableViewRecManager implements UndoableViewRecManager {
   public viewRecParent: ViewRecParent | undefined;
   public totalingFieldNames: string[] = [];
   public totalsBarAdditionalFieldNames: string[] = [];
-  
+
   public saveChanges = () => {};
 
   public batchChanges = 0;
@@ -66,13 +74,17 @@ export class ItemLookupTableViewRecManager implements UndoableViewRecManager {
     public translation: TranslocoService,
     public undoRedoStack: UndoRedoStack
   ) {
-    this.fieldValueCopier = (dataItemDst: ItemLookupTableRow, dataItemSrc: ItemLookupTableRow, fieldName: string) => dataItemDst.copyFieldValue(dataItemSrc, fieldName);
-    this.fieldValueSetter = (dataItem: ItemLookupTableRow, fieldName: string, value: any) => dataItem.setFieldValue(fieldName, value);
+    this.fieldValueCopier = (dataItemDst: ItemLookupTableRow, dataItemSrc: ItemLookupTableRow, fieldName: string) =>
+      dataItemDst.copyFieldValue(dataItemSrc, fieldName);
+    this.fieldValueSetter = (dataItem: ItemLookupTableRow, fieldName: string, value: any) =>
+      dataItem.setFieldValue(fieldName, value);
     this.fieldValueGetter = (dataItem: ItemLookupTableRow, fieldName: string) => dataItem.getFieldValue(fieldName);
-    this.fieldChangeCheckerAllowed = (dataItem: ItemLookupTableRow, fieldName: string, changeMethod: ChangeMethod) => dataItem.fieldChangeAllowed(fieldName, changeMethod);
+    this.fieldChangeCheckerAllowed = (dataItem: ItemLookupTableRow, fieldName: string, changeMethod: ChangeMethod) =>
+      dataItem.fieldChangeAllowed(fieldName, changeMethod);
     this.batchChangeBegin = (arg1, arg2) => this.doBatchChangeBegin(arg1, arg2);
     this.batchChangeEnd = (arg1, arg2, arg3) => this.doBatchChangeEnd(arg1, arg2, arg3);
-    this.fieldValueFormatter = (dataItem, value, fieldName, dataType, formatString, valueToTextMap) => this.formatFieldValue(dataItem, value, fieldName, dataType, formatString, valueToTextMap);
+    this.fieldValueFormatter = (dataItem, value, fieldName, dataType, formatString, valueToTextMap) =>
+      this.formatFieldValue(dataItem, value, fieldName, dataType, formatString, valueToTextMap);
   }
 
   private doBatchChangeBegin(type: ChangeType, method: ChangeMethod): void {
@@ -88,7 +100,11 @@ export class ItemLookupTableViewRecManager implements UndoableViewRecManager {
     }
   }
 
-  private doBatchChangeEnd(type: ChangeType, method: ChangeMethod, completed?: (count: number, changeType: ChangeType) => void): void {
+  private doBatchChangeEnd(
+    type: ChangeType,
+    method: ChangeMethod,
+    completed?: (count: number, changeType: ChangeType) => void
+  ): void {
     // Same behavior as in EstimateViewRecManager
     if (!(method === ChangeMethod.Undo || method === ChangeMethod.Redo)) {
       this.undoRedoStack.endBlock();
@@ -116,7 +132,7 @@ export class ItemLookupTableViewRecManager implements UndoableViewRecManager {
   }
 
   public get orderFieldName(): string {
-    return "";
+    return '';
   }
 
   public resolveToRecsAndField(
@@ -138,7 +154,7 @@ export class ItemLookupTableViewRecManager implements UndoableViewRecManager {
     entity: ItemLookupTableRow,
     fieldName: string,
     newValue: any,
-    changeMethod: ChangeMethod,
+    changeMethod: ChangeMethod
   ): boolean {
     const saveChanges = !this.batchChanges;
 
@@ -173,7 +189,7 @@ export class ItemLookupTableViewRecManager implements UndoableViewRecManager {
     const fieldNamesFromChanges = FieldPath.getPropertyPathsFromObject(trackableChangeUpdate.toValues);
     let saveChanges = !this.batchChanges;
 
-    fieldNamesFromChanges.forEach(elem => changedFieldNames.push(elem));
+    fieldNamesFromChanges.forEach((elem) => changedFieldNames.push(elem));
 
     changedFieldNames.push(fieldName);
 
@@ -189,7 +205,7 @@ export class ItemLookupTableViewRecManager implements UndoableViewRecManager {
     }
 
     return true;
-  }  
+  }
 
   public getViewRecs(): ViewRec[] {
     let viewRecs: ViewRec[] = [];
@@ -205,9 +221,9 @@ export class ItemLookupTableViewRecManager implements UndoableViewRecManager {
     const itemLookupTable = this.viewRecParent as ItemLookupTable;
     const valuesObject = isRedo ? uc.toValues : uc.fromValues;
     const otherValuesObject = isRedo ? uc.fromValues : uc.toValues;
-    let entity: {id: string};
+    let entity: { id: string };
 
-    const itemLookupTableRow = itemLookupTable.tableRows.find(row => row.id === uc.idOfRecord);
+    const itemLookupTableRow = itemLookupTable.tableRows.find((row) => row.id === uc.idOfRecord);
 
     if (!itemLookupTableRow) {
       // The target row was regenerated away (e.g. a "Variables to use for Lookup" change
@@ -219,28 +235,23 @@ export class ItemLookupTableViewRecManager implements UndoableViewRecManager {
     itemLookupTableRow.setFieldValue(uc.baseChangeFieldName, valuesObject[uc.baseChangeFieldName]);
 
     if (this.uiContextActiveComponent?.component instanceof SpreadsheetComponent) {
-       this.viewState.setSelectionByRowIdAndFieldName(itemLookupTableRow.id, uc.baseChangeFieldName);
+      this.viewState.setSelectionByRowIdAndFieldName(itemLookupTableRow.id, uc.baseChangeFieldName);
     }
-    
+
     entity = itemLookupTableRow;
 
     if (entity) {
       const method = isRedo ? ChangeMethod.Redo : ChangeMethod.Undo;
       this.viewState.notifyFieldChanged(entity, ItemLookupTableRow.typeId, uc.baseChangeFieldName, method);
-      
-      const tcu = new TrackableChangeUpdate(
-        uc.idOfRow,
-        uc.idOfRecord,
-        uc.typeIdOfRecord,
-        uc.baseChangeFieldName
-      );
+
+      const tcu = new TrackableChangeUpdate(uc.idOfRow, uc.idOfRecord, uc.typeIdOfRecord, uc.baseChangeFieldName);
       tcu.fromValues = otherValuesObject;
       tcu.toValues = valuesObject;
       tcu.changeMethod = method;
 
       this.trackableChangeHappened(tcu);
       this.saveChanges();
-      this.undoRedoStack.entryUndone.emit({id: entity.id, fieldName: uc.baseChangeFieldName, method: method});
+      this.undoRedoStack.entryUndone.emit({ id: entity.id, fieldName: uc.baseChangeFieldName, method: method });
     }
 
     return true;
@@ -273,7 +284,7 @@ export class ItemLookupTableViewRecManager implements UndoableViewRecManager {
 
   // not sure if we will need this, actually
   createBlankItem(typeId: string, pseudo?: boolean): ViewRec | undefined {
-      return undefined;
+    return undefined;
   }
 
   rowWasDeleted(viewRec: ItemLookupTableRow, changeMethod: ChangeMethod): boolean {

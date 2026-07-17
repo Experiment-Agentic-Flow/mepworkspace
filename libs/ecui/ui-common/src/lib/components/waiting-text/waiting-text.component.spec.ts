@@ -1,22 +1,20 @@
-import { HttpClientModule } from "@angular/common/http";
+import { HttpClientModule } from '@angular/common/http';
 import { provideZoneChangeDetection } from '@angular/core';
-import { ComponentFixture, TestBed } from "@angular/core/testing";
-import { By } from "@angular/platform-browser";
-import { FormsModule } from "@angular/forms";
-import { RouterTestingModule } from "@angular/router/testing";
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { FormsModule } from '@angular/forms';
+import { RouterTestingModule } from '@angular/router/testing';
 import { WaitingTextLogic } from '@hcworkspace/ecui/utils-common';
-import { WaitingTextComponent } from "./waiting-text.component";
+import { WaitingTextComponent } from './waiting-text.component';
 
 describe('WaitingTextComponent', () => {
   let component: WaitingTextComponent;
   let fixture: ComponentFixture<WaitingTextComponent>;
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [WaitingTextComponent, RouterTestingModule, FormsModule, HttpClientModule],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 
@@ -24,12 +22,13 @@ describe('WaitingTextComponent', () => {
     jest.resetAllMocks();
     fixture = TestBed.createComponent(WaitingTextComponent);
     component = fixture.componentInstance;
-    component.waitingTextLogic = new WaitingTextLogic("message");
+    component.waitingTextLogic = new WaitingTextLogic('message');
     fixture.detectChanges();
   });
 
   describe('component creation', () => {
-    it('should create', () => { // COVERAGE_ONLY
+    it('should create', () => {
+      // COVERAGE_ONLY
       expect(component).toBeTruthy();
     });
   });
@@ -74,5 +73,4 @@ describe('WaitingTextComponent', () => {
       expect(span.nativeElement.textContent).toBe('Loading...');
     });
   });
-
 });

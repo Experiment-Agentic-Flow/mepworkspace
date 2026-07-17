@@ -1,29 +1,28 @@
-import { ConditionCriteria } from "@hcworkspace/ecui/utils-common-model";
+import { ConditionCriteria } from '@hcworkspace/ecui/utils-common-model';
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { FilterModel } from './filter-model';
 import { ViewConditionInfo } from '../../view/view-condition-info';
-import { BetweenCondition } from "../filters/filter-conditions/between-condition";
-import { ContainCondition } from "../filters/filter-conditions/contain-condition";
-import { EmptyCondition } from "../filters/filter-conditions/empty-condition";
-import { EndWithCondition } from "../filters/filter-conditions/end-with-condition";
-import { EqualCondition } from "../filters/filter-conditions/equal-condition";
-import { FilterConditionTypes } from "../filters/filter-conditions/filter-condition";
-import { GreaterCondition } from "../filters/filter-conditions/greater-condition";
-import { GreaterEqualCondition } from "../filters/filter-conditions/greater-equal-condition";
-import { IsFalseCondition } from "../filters/filter-conditions/is-false-condition";
-import { IsTrueCondition } from "../filters/filter-conditions/is-true-condition";
-import { LessCondition } from "../filters/filter-conditions/less-condition";
-import { LessEqualCondition } from "../filters/filter-conditions/less-equal-condition";
-import { NoneCondition } from "../filters/filter-conditions/none-condition";
-import { NotEmptyCondition } from "../filters/filter-conditions/not-empty-condition";
-import { NotEqualCondition } from "../filters/filter-conditions/not-equal-condition";
-import { StartWithCondition } from "../filters/filter-conditions/start-with-condition";
+import { BetweenCondition } from '../filters/filter-conditions/between-condition';
+import { ContainCondition } from '../filters/filter-conditions/contain-condition';
+import { EmptyCondition } from '../filters/filter-conditions/empty-condition';
+import { EndWithCondition } from '../filters/filter-conditions/end-with-condition';
+import { EqualCondition } from '../filters/filter-conditions/equal-condition';
+import { FilterConditionTypes } from '../filters/filter-conditions/filter-condition';
+import { GreaterCondition } from '../filters/filter-conditions/greater-condition';
+import { GreaterEqualCondition } from '../filters/filter-conditions/greater-equal-condition';
+import { IsFalseCondition } from '../filters/filter-conditions/is-false-condition';
+import { IsTrueCondition } from '../filters/filter-conditions/is-true-condition';
+import { LessCondition } from '../filters/filter-conditions/less-condition';
+import { LessEqualCondition } from '../filters/filter-conditions/less-equal-condition';
+import { NoneCondition } from '../filters/filter-conditions/none-condition';
+import { NotEmptyCondition } from '../filters/filter-conditions/not-empty-condition';
+import { NotEqualCondition } from '../filters/filter-conditions/not-equal-condition';
+import { StartWithCondition } from '../filters/filter-conditions/start-with-condition';
 
 describe(FilterModel.name, () => {
-
   describe('fromInfo', () => {
     it('should create FilterModel with correct properties when fromInfo is called with ViewConditionInfo', () => {
-      const vci = new ViewConditionInfo("typeId", 'code', 'Code', DataType.String);
+      const vci = new ViewConditionInfo('typeId', 'code', 'Code', DataType.String);
       let fm = FilterModel.fromInfo(vci);
 
       expect(fm).toBeDefined();
@@ -46,12 +45,12 @@ describe(FilterModel.name, () => {
         expect(fm.filterSource.conditionId).toBe('NotEmpty');
       }
 
-      vci.value = "true";
+      vci.value = 'true';
       fm = FilterModel.fromInfo(vci);
       expect(fm.filterSource.conditionId).toBe('NotEmpty');
 
       vci.dataType = DataType.String;
-      vci.value = "abc";
+      vci.value = 'abc';
       fm = FilterModel.fromInfo(vci);
       expect(fm.filterSource.conditionId).toBe('NotEmpty');
       expect(fm.filterSource.conditionValue).toBeNull();
@@ -63,18 +62,32 @@ describe(FilterModel.name, () => {
 
     it('should map ConditionCriteria to conditionId when fromInfo is called with specific criteria', () => {
       const criterias = [
-        ConditionCriteria.Contains, ConditionCriteria.BeginsWith, ConditionCriteria.EndsWith,
-        ConditionCriteria.LessThan, ConditionCriteria.LessThanOrEqualTo, ConditionCriteria.GreaterThanOrEqualTo, ConditionCriteria.GreaterThan,
-        ConditionCriteria.Between, ConditionCriteria.EqualTo, ConditionCriteria.NotEqualTo
+        ConditionCriteria.Contains,
+        ConditionCriteria.BeginsWith,
+        ConditionCriteria.EndsWith,
+        ConditionCriteria.LessThan,
+        ConditionCriteria.LessThanOrEqualTo,
+        ConditionCriteria.GreaterThanOrEqualTo,
+        ConditionCriteria.GreaterThan,
+        ConditionCriteria.Between,
+        ConditionCriteria.EqualTo,
+        ConditionCriteria.NotEqualTo,
       ];
       const ids = [
-        'Contain', 'StartWith', 'EndWith',
-        'Less', 'LessEqual', 'GreaterEqual', 'Greater',
-        'Between', 'Equal', 'NotEqual'
+        'Contain',
+        'StartWith',
+        'EndWith',
+        'Less',
+        'LessEqual',
+        'GreaterEqual',
+        'Greater',
+        'Between',
+        'Equal',
+        'NotEqual',
       ];
 
       for (let i = 0; i < criterias.length; i++) {
-        const vci = new ViewConditionInfo("typeId", 'code', 'Code', DataType.String, criterias[i], '0');
+        const vci = new ViewConditionInfo('typeId', 'code', 'Code', DataType.String, criterias[i], '0');
         const fm = FilterModel.fromInfo(vci);
         expect(fm.filterSource.conditionId).toBe(ids[i]);
         expect(fm.filterSource.conditionValue).toBe('0');
@@ -83,8 +96,8 @@ describe(FilterModel.name, () => {
         }
       }
 
-      const vci = new ViewConditionInfo("typeId", 'code', 'Code', DataType.String, ConditionCriteria.EqualTo, '0');
-      vci.value2 = "b";
+      const vci = new ViewConditionInfo('typeId', 'code', 'Code', DataType.String, ConditionCriteria.EqualTo, '0');
+      vci.value2 = 'b';
       const fm = FilterModel.fromInfo(vci);
       expect(fm.filterSource.conditionId).toBe('Equal');
       expect(fm.filterSource.conditionValue).toBe('0');
@@ -92,7 +105,7 @@ describe(FilterModel.name, () => {
     });
 
     it('should set IsTrue or IsFalse conditionId when fromInfo is called with DataType.Boolean and EqualTo criteria', () => {
-      const vci = new ViewConditionInfo("typeId", 'code', 'Code', DataType.Boolean, ConditionCriteria.EqualTo);
+      const vci = new ViewConditionInfo('typeId', 'code', 'Code', DataType.Boolean, ConditionCriteria.EqualTo);
 
       vci.value = true;
       let fm = FilterModel.fromInfo(vci);
@@ -114,7 +127,7 @@ describe(FilterModel.name, () => {
     });
 
     it('should set conditionId to NotEmpty or Empty when fromInfo is called with IsAssigned criteria', () => {
-      const vci = new ViewConditionInfo("typeId", 'code', 'Code', DataType.String, ConditionCriteria.IsAssigned);
+      const vci = new ViewConditionInfo('typeId', 'code', 'Code', DataType.String, ConditionCriteria.IsAssigned);
 
       let fm = FilterModel.fromInfo(vci);
       expect(fm.filterSource.conditionId).toBe('NotEmpty');
@@ -126,14 +139,14 @@ describe(FilterModel.name, () => {
     });
 
     it('should set conditionId to None when fromInfo is called with None criteria', () => {
-      const vci = new ViewConditionInfo("typeId", 'code', 'Code', DataType.String, ConditionCriteria.None);
+      const vci = new ViewConditionInfo('typeId', 'code', 'Code', DataType.String, ConditionCriteria.None);
       const fm = FilterModel.fromInfo(vci);
       expect(fm.filterSource.conditionId).toBe('None');
       expect(fm.filterSource.conditionValue).toBeNull();
     });
 
     it('should set not-prefixed conditionId when fromInfo is called with not=true', () => {
-      let vci = new ViewConditionInfo("typeId", 'code', 'Code', DataType.String, ConditionCriteria.Contains);
+      let vci = new ViewConditionInfo('typeId', 'code', 'Code', DataType.String, ConditionCriteria.Contains);
       vci.not = true;
       let fm = FilterModel.fromInfo(vci);
       expect(fm.filterSource.conditionId).toEqual('NotContain');
@@ -146,7 +159,6 @@ describe(FilterModel.name, () => {
       fm = FilterModel.fromInfo(vci);
       expect(fm.filterSource.conditionId).toEqual('NotEqual');
     });
-
   });
 
   describe('isHidden', () => {
@@ -157,7 +169,7 @@ describe(FilterModel.name, () => {
 
     it('should return the hidden value of condition when condition is set', () => {
       const fm = new FilterModel();
-      const vci = new ViewConditionInfo("typeId", 'code', 'Code', DataType.String);
+      const vci = new ViewConditionInfo('typeId', 'code', 'Code', DataType.String);
       vci.hidden = true;
       fm.condition = vci;
       expect(fm.isHidden).toBe(true);
@@ -183,23 +195,41 @@ describe(FilterModel.name, () => {
   describe('updateCondition', () => {
     it('should update condition criteria when updateCondition is called with each filter condition type', () => {
       const fcTypes = [
-        FilterConditionTypes.None, FilterConditionTypes.Empty, FilterConditionTypes.Contain, FilterConditionTypes.StartWith,
-        FilterConditionTypes.EndWith, /*FilterConditionTypes.Exact, */FilterConditionTypes.Greater, FilterConditionTypes.GreaterEqual,
-        FilterConditionTypes.Less, FilterConditionTypes.LessEqual, FilterConditionTypes.Equal, FilterConditionTypes.NotEqual,
-        FilterConditionTypes.Between, FilterConditionTypes.NotEmpty
+        FilterConditionTypes.None,
+        FilterConditionTypes.Empty,
+        FilterConditionTypes.Contain,
+        FilterConditionTypes.StartWith,
+        FilterConditionTypes.EndWith,
+        /*FilterConditionTypes.Exact, */ FilterConditionTypes.Greater,
+        FilterConditionTypes.GreaterEqual,
+        FilterConditionTypes.Less,
+        FilterConditionTypes.LessEqual,
+        FilterConditionTypes.Equal,
+        FilterConditionTypes.NotEqual,
+        FilterConditionTypes.Between,
+        FilterConditionTypes.NotEmpty,
       ];
       const criterias = [
-        ConditionCriteria.None, ConditionCriteria.IsAssigned, ConditionCriteria.Contains, ConditionCriteria.BeginsWith,
-        ConditionCriteria.EndsWith, /*ConditionCriteria.EqualTo, */ConditionCriteria.GreaterThan, ConditionCriteria.GreaterThanOrEqualTo,
-        ConditionCriteria.LessThan, ConditionCriteria.LessThanOrEqualTo, ConditionCriteria.EqualTo, ConditionCriteria.NotEqualTo,
-        ConditionCriteria.Between, ConditionCriteria.IsAssigned
+        ConditionCriteria.None,
+        ConditionCriteria.IsAssigned,
+        ConditionCriteria.Contains,
+        ConditionCriteria.BeginsWith,
+        ConditionCriteria.EndsWith,
+        /*ConditionCriteria.EqualTo, */ ConditionCriteria.GreaterThan,
+        ConditionCriteria.GreaterThanOrEqualTo,
+        ConditionCriteria.LessThan,
+        ConditionCriteria.LessThanOrEqualTo,
+        ConditionCriteria.EqualTo,
+        ConditionCriteria.NotEqualTo,
+        ConditionCriteria.Between,
+        ConditionCriteria.IsAssigned,
       ];
 
       let fm = new FilterModel();
       fm.updateCondition();
 
       for (let i = 0; i < fcTypes.length; i++) {
-        const vci = new ViewConditionInfo("typeId", 'code', 'Code', DataType.String);
+        const vci = new ViewConditionInfo('typeId', 'code', 'Code', DataType.String);
         const fm = FilterModel.fromInfo(vci);
 
         switch (fcTypes[i]) {
@@ -218,7 +248,7 @@ describe(FilterModel.name, () => {
           case FilterConditionTypes.EndWith:
             fm.filterSource.condition = new EndWithCondition();
             break;
-            /*case FilterConditionTypes.Exact:
+          /*case FilterConditionTypes.Exact:
                         fm.filterSource.condition = new ExactCondition();
                         break;*/
           case FilterConditionTypes.Greater:
@@ -255,7 +285,6 @@ describe(FilterModel.name, () => {
         }
       }
 
-
       // vci.criteria = ConditionCriteria.NotEqualTo;
       // fm = FilterModel.fromInfo(vci);
       // expect(fm.filterSource.conditionId).toEqual('Equal');
@@ -266,7 +295,13 @@ describe(FilterModel.name, () => {
     });
 
     it('should update condition value and value2 when updateCondition is called with Between condition', () => {
-      const vci = new ViewConditionInfo("typeId", 'fieldName', 'DisplayName', DataType.String, ConditionCriteria.Between);
+      const vci = new ViewConditionInfo(
+        'typeId',
+        'fieldName',
+        'DisplayName',
+        DataType.String,
+        ConditionCriteria.Between
+      );
       const fm = FilterModel.fromInfo(vci);
       fm.filterSource.condition = new BetweenCondition();
       fm.filterSource.condition.input1 = 'abc';
@@ -280,7 +315,7 @@ describe(FilterModel.name, () => {
     });
 
     it('should update condition value when updateCondition is called with Contain condition', () => {
-      const vci = new ViewConditionInfo("typeId", 'code', 'Code', DataType.String);
+      const vci = new ViewConditionInfo('typeId', 'code', 'Code', DataType.String);
       const fm = FilterModel.fromInfo(vci);
       fm.filterSource.condition = new ContainCondition();
       fm.filterSource.condition.input1 = 'test';
@@ -292,7 +327,13 @@ describe(FilterModel.name, () => {
     });
 
     it('should set boolean value when updateCondition is called with IsTrue or IsFalse condition', () => {
-      const vci = new ViewConditionInfo("typeId", 'fieldName', 'DisplayName', DataType.Boolean, ConditionCriteria.EqualTo);
+      const vci = new ViewConditionInfo(
+        'typeId',
+        'fieldName',
+        'DisplayName',
+        DataType.Boolean,
+        ConditionCriteria.EqualTo
+      );
 
       let fm = FilterModel.fromInfo(vci);
       fm.filterSource.condition = new IsTrueCondition();
@@ -307,9 +348,10 @@ describe(FilterModel.name, () => {
       expect(fm.condition.value).toBe(false);
     });
 
-    it('updateCondition extra', () => { // COVERAGE_ONLY
+    it('updateCondition extra', () => {
+      // COVERAGE_ONLY
       let vci: ViewConditionInfo;
-      vci = new ViewConditionInfo("typeId", 'fieldName', 'DisplayName', DataType.Number, ConditionCriteria.Between);
+      vci = new ViewConditionInfo('typeId', 'fieldName', 'DisplayName', DataType.Number, ConditionCriteria.Between);
       expect(vci).toBeDefined();
 
       let fm = FilterModel.fromInfo(vci);
@@ -318,35 +360,35 @@ describe(FilterModel.name, () => {
       fm.filterSource.condition.input2 = '2';
       fm.updateCondition();
 
-      vci = new ViewConditionInfo("typeId", 'fieldName', 'DisplayName', DataType.String, ConditionCriteria.Between);
+      vci = new ViewConditionInfo('typeId', 'fieldName', 'DisplayName', DataType.String, ConditionCriteria.Between);
       fm = FilterModel.fromInfo(vci);
       fm.filterSource.condition = new BetweenCondition();
       fm.filterSource.condition.input1 = 'abc';
       fm.filterSource.condition.input2 = 'def';
       fm.updateCondition();
 
-      vci = new ViewConditionInfo("typeId", 'fieldName', 'DisplayName', DataType.Date, ConditionCriteria.Between);
+      vci = new ViewConditionInfo('typeId', 'fieldName', 'DisplayName', DataType.Date, ConditionCriteria.Between);
       fm = FilterModel.fromInfo(vci);
       fm.filterSource.condition = new BetweenCondition();
       fm.filterSource.condition.input1 = '6/1/2021';
       fm.filterSource.condition.input2 = '6/7/2021';
       fm.updateCondition();
 
-      vci = new ViewConditionInfo("typeId", 'fieldName', 'DisplayName', DataType.Boolean, ConditionCriteria.Between);
+      vci = new ViewConditionInfo('typeId', 'fieldName', 'DisplayName', DataType.Boolean, ConditionCriteria.Between);
       fm = FilterModel.fromInfo(vci);
       fm.filterSource.condition = new BetweenCondition();
       fm.filterSource.condition.input1 = 'true';
       fm.filterSource.condition.input2 = 'false';
       fm.updateCondition();
 
-      vci = new ViewConditionInfo("typeId", 'fieldName', 'DisplayName', DataType.Boolean, ConditionCriteria.EqualTo);
+      vci = new ViewConditionInfo('typeId', 'fieldName', 'DisplayName', DataType.Boolean, ConditionCriteria.EqualTo);
       fm = FilterModel.fromInfo(vci);
       fm.filterSource.condition = new IsTrueCondition();
       fm.filterSource.condition.input1 = 'true';
       fm.filterSource.condition.input2 = 'false';
       fm.updateCondition();
 
-      vci = new ViewConditionInfo("typeId", 'fieldName', 'DisplayName', DataType.Boolean, ConditionCriteria.EqualTo);
+      vci = new ViewConditionInfo('typeId', 'fieldName', 'DisplayName', DataType.Boolean, ConditionCriteria.EqualTo);
       fm = FilterModel.fromInfo(vci);
       fm.filterSource.condition = new IsFalseCondition();
       fm.filterSource.condition.input1 = 'true';
@@ -354,5 +396,4 @@ describe(FilterModel.name, () => {
       fm.updateCondition();
     });
   });
-
 });

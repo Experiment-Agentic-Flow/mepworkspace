@@ -1,12 +1,12 @@
-import { HttpClientTestingModule } from "@angular/common/http/testing";
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { provideZoneChangeDetection } from '@angular/core';
-import { TestBed } from "@angular/core/testing";
-import { RouterTestingModule } from "@angular/router/testing";
-import { Store, StoreModule } from "@ngrx/store";
-import { EMPTY, Subject } from "rxjs";
-import { StateService } from "../application-services/state.service";
-import { UserAppDataViewModel, UserDataModelValue } from "@hcworkspace/ecui/ui-common-model";
-import { UserAppSettingManager } from "./user-appsettings-manager";
+import { TestBed } from '@angular/core/testing';
+import { RouterTestingModule } from '@angular/router/testing';
+import { Store, StoreModule } from '@ngrx/store';
+import { EMPTY, Subject } from 'rxjs';
+import { StateService } from '../application-services/state.service';
+import { UserAppDataViewModel, UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
+import { UserAppSettingManager } from './user-appsettings-manager';
 
 describe(UserAppSettingManager.name, () => {
   let stateServiceStub: any;
@@ -21,22 +21,19 @@ describe(UserAppSettingManager.name, () => {
     };
 
     await TestBed.configureTestingModule({
-      imports: [
-        HttpClientTestingModule,
-        RouterTestingModule,
-        StoreModule.forRoot({})
-      ],
+      imports: [HttpClientTestingModule, RouterTestingModule, StoreModule.forRoot({})],
       providers: [
         UserAppSettingManager,
         { provide: Store },
         { provide: StateService, useFactory: () => stateServiceStub },
-        provideZoneChangeDetection()
-      ]
+        provideZoneChangeDetection(),
+      ],
     }).compileComponents();
   });
 
   describe('component creation', () => {
-    it('should be created', () => { // COVERAGE_ONLY
+    it('should be created', () => {
+      // COVERAGE_ONLY
       const service: UserAppSettingManager = TestBed.inject(UserAppSettingManager);
       expect(service).toBeTruthy();
     });
@@ -50,9 +47,13 @@ describe(UserAppSettingManager.name, () => {
       const vm = new UserAppDataViewModel();
       vm.id = '1';
       vm.value = {
-        addItemsToEstimateBrowser: { selectedCostLibraryId: '1', selectedCostCenterId: '1', browseItemsByWbsHierarchyId: '1' },
+        addItemsToEstimateBrowser: {
+          selectedCostLibraryId: '1',
+          selectedCostCenterId: '1',
+          browseItemsByWbsHierarchyId: '1',
+        },
         application: { dontAskClipboardFireFox: false },
-        views: { pinnedViews: [], userViews: [], defaultViewId: "" },
+        views: { pinnedViews: [], userViews: [], defaultViewId: '' },
         itemsOrAssembliesSelections: [{ selectedCostLibraryId: '1', itemsSelected: true }],
       } as UserDataModelValue;
 
@@ -86,9 +87,13 @@ describe(UserAppSettingManager.name, () => {
       const vm = new UserAppDataViewModel();
       vm.id = 'new-id';
       vm.value = {
-        addItemsToEstimateBrowser: { selectedCostLibraryId: '1', selectedCostCenterId: '1', browseItemsByWbsHierarchyId: '1' },
+        addItemsToEstimateBrowser: {
+          selectedCostLibraryId: '1',
+          selectedCostCenterId: '1',
+          browseItemsByWbsHierarchyId: '1',
+        },
         application: { dontAskClipboardFireFox: false },
-        views: { pinnedViews: [], userViews: [], defaultViewId: "" },
+        views: { pinnedViews: [], userViews: [], defaultViewId: '' },
         itemsOrAssembliesSelections: [{ selectedCostLibraryId: '1', itemsSelected: true }],
       } as UserDataModelValue;
 

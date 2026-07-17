@@ -9,7 +9,7 @@ import { BsComboBoxComponent, TextInputComponent } from '@hcworkspace/ecui/ui-co
   selector: 'twineworkspace-unit-row-expanded',
   templateUrl: './unit-row-expanded.component.html',
   styleUrls: ['./unit-row-expanded.component.scss'],
-  imports: [TranslocoDirective, BsComboBoxComponent, TextInputComponent, TranslocoPipe]
+  imports: [TranslocoDirective, BsComboBoxComponent, TextInputComponent, TranslocoPipe],
 })
 export class UnitRowExpandedComponent implements OnInit {
   @Input() unitRow: EditingUnitRow;

@@ -1,24 +1,24 @@
 .tree-item {
-    height: 48px;
-    /* Uncomment if needed
+  height: 48px;
+  /* Uncomment if needed
     border: 1px solid #e0e1e9;*/
-    color: #252a2e;
+  color: #252a2e;
 }
 .tree-item:hover {
-    background-color: #e0e1e9;
+  background-color: #e0e1e9;
 }
 
 .checkbox-icon {
-    color: #90939F;
-    font-size: 24px;
-    margin-top: 12px; 
+  color: #90939f;
+  font-size: 24px;
+  margin-top: 12px;
 }
 .checkbox-icon:focus {
-    opacity: 0.7;
-    outline: 0;
+  opacity: 0.7;
+  outline: 0;
 }
 
 .item-text {
-    color: #252A2E;
-    font-size: 16px;
+  color: #252a2e;
+  font-size: 16px;
 }

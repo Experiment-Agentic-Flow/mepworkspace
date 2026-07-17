@@ -1,33 +1,43 @@
-import { Component, Input, Output, SimpleChanges, EventEmitter, ChangeDetectorRef, OnInit, OnChanges, AfterContentChecked } from "@angular/core";
-import { BaseDropdown } from "../../bs-dropdown/base-dropdown/base-dropdown";
-import { BsBaseItem } from "../../bs-dropdown/base-dropdown/bs-base-item";
+import {
+  Component,
+  Input,
+  Output,
+  SimpleChanges,
+  EventEmitter,
+  ChangeDetectorRef,
+  OnInit,
+  OnChanges,
+  AfterContentChecked,
+} from '@angular/core';
+import { BaseDropdown } from '../../bs-dropdown/base-dropdown/base-dropdown';
+import { BsBaseItem } from '../../bs-dropdown/base-dropdown/bs-base-item';
 import { KeyboardEventKey } from '../../common/keyboard';
-import { NgClass } from "@angular/common";
-import { CustomCheckBoxComponent } from "../../custom-checkbox/custom-checkbox.component";
-import { SelectAllCheckbox } from "./select-all-checkbox";
+import { NgClass } from '@angular/common';
+import { CustomCheckBoxComponent } from '../../custom-checkbox/custom-checkbox.component';
+import { SelectAllCheckbox } from './select-all-checkbox';
 
 // Checkbox combo box based on Bootstrap 4 and supporting built-in types and objects with text/key properties
 // Note: Callers must set icon since BaseDropdown no longer does it
 @Component({
-  selector: "bs-check-box-combo-box",
-  templateUrl: "./bs-checkbox-combobox.component.html",
+  selector: 'bs-check-box-combo-box',
+  templateUrl: './bs-checkbox-combobox.component.html',
   styleUrls: [
-    "./../../bs-dropdown/base-dropdown/base-dropdown.css",
-    "./../bs-combobox.component.css",
-    "./bs-checkbox-combobox.component.css"
+    './../../bs-dropdown/base-dropdown/base-dropdown.css',
+    './../bs-combobox.component.css',
+    './bs-checkbox-combobox.component.css',
   ],
-  imports: [NgClass, CustomCheckBoxComponent]
+  imports: [NgClass, CustomCheckBoxComponent],
 })
 export class BsCheckBoxComboBoxComponent extends BaseDropdown implements OnInit, OnChanges, AfterContentChecked {
   // Optional
   @Input() placeholder: string;
   @Input() dataTestField: string;
   // Custom class for the box
-  @Input() comboClass = "combo-outer";
+  @Input() comboClass = 'combo-outer';
   // Use it to specify color, esp. ng::deep when needed
-  @Input() iconColor = "black";
-  @Input() iconSize = "32px";
-  @Input() fontSize = "16px";
+  @Input() iconColor = 'black';
+  @Input() iconSize = '32px';
+  @Input() fontSize = '16px';
   @Input() cssBorderBottom: string;
   @Input() isCssNoBorder = false;
 
@@ -37,10 +47,10 @@ export class BsCheckBoxComboBoxComponent extends BaseDropdown implements OnInit,
   // Still needed?
   @Input() required = false;
 
-  @Input("includeSelectAllOption") set setIncludeSelectAllOption(value: SelectAllCheckbox) {
+  @Input('includeSelectAllOption') set setIncludeSelectAllOption(value: SelectAllCheckbox) {
     if (value) {
       this.selectAllItem = value;
-      if (!this.itemsSource.find(i=> i.id == value.id) && this.itemsSource.length) {
+      if (!this.itemsSource.find((i) => i.id == value.id) && this.itemsSource.length) {
         this.itemsSource.splice(0, 0, this.selectAllItem);
       }
     }
@@ -48,7 +58,7 @@ export class BsCheckBoxComboBoxComponent extends BaseDropdown implements OnInit,
 
   @Output() focusOut = new EventEmitter();
   @Output() checkBoxChanged = new EventEmitter<string>();
-  @Output() allOptionCheckBoxChanged = new EventEmitter<{ newValue: string[], allSelected: boolean}>();
+  @Output() allOptionCheckBoxChanged = new EventEmitter<{ newValue: string[]; allSelected: boolean }>();
   @Output() buttonClicked = new EventEmitter<boolean>();
 
   // Copied from combo-box
@@ -59,34 +69,34 @@ export class BsCheckBoxComboBoxComponent extends BaseDropdown implements OnInit,
   selectAllItem: SelectAllCheckbox;
   isSelectAllOptionSelected = false;
   get hasError() {
-    return this.isError
+    return this.isError;
   }
 
   // May follow simple-text-input's
   get borderBottom() {
     if (this.hasError) {
-      return "2px solid #E72B2D";
+      return '2px solid #E72B2D';
     } else if (this.focused) {
-      return "2px solid #009AD9";
+      return '2px solid #009AD9';
     }
 
-    return "none";
+    return 'none';
   }
 
   get backgroundColor() {
     if (this.disabled) {
-      return "#F9F9FB";
+      return '#F9F9FB';
     }
 
-    return "white";
+    return 'white';
   }
 
   get color() {
     if (this.disabled) {
-      return "#9D9DA6";
+      return '#9D9DA6';
     }
 
-    return "#363545";
+    return '#363545';
   }
 
   constructor(private changeDetectionRef: ChangeDetectorRef) {
@@ -94,13 +104,18 @@ export class BsCheckBoxComboBoxComponent extends BaseDropdown implements OnInit,
   }
 
   ngOnInit() {
-    this.iconClass = "combo-icon";
+    this.iconClass = 'combo-icon';
   }
 
   // Its first call is before ngOnInit's
   ngOnChanges(changes: SimpleChanges) {
     if (changes.itemsSource && changes.itemsSource.currentValue) {
-      this.items = BsBaseItem.sourceToItems(this.itemsSource, (text: string) => new BsBaseItem(text), this.textPath, this.keyPath);
+      this.items = BsBaseItem.sourceToItems(
+        this.itemsSource,
+        (text: string) => new BsBaseItem(text),
+        this.textPath,
+        this.keyPath
+      );
     }
   }
 
@@ -173,14 +188,14 @@ export class BsCheckBoxComboBoxComponent extends BaseDropdown implements OnInit,
 
   // From CheckBoxComboBoxComponent
   loadSelectedText() {
-    let commaTextList = "";
+    let commaTextList = '';
     if (this.itemsSource) {
       if (this.checkedItemIds.includes(this.selectAllItem?.id)) {
-        commaTextList += ", " + this.selectAllItem.name;
+        commaTextList += ', ' + this.selectAllItem.name;
       } else {
-        this.itemsSource.forEach(item => {
-          if (this.checkedItemIds.some(id => id === item.id)) {
-            commaTextList += ", " + item.name;
+        this.itemsSource.forEach((item) => {
+          if (this.checkedItemIds.some((id) => id === item.id)) {
+            commaTextList += ', ' + item.name;
           }
         });
       }
@@ -203,10 +218,10 @@ export class BsCheckBoxComboBoxComponent extends BaseDropdown implements OnInit,
     if (this.selectAllItem) {
       const index = this.checkedItemIds.indexOf(key);
 
-      if (!this.checkedItemIds.some(id => id === this.selectAllItem.id) && this.selectAllItem.id === key) {
+      if (!this.checkedItemIds.some((id) => id === this.selectAllItem.id) && this.selectAllItem.id === key) {
         this.checkedItemIds = [];
         this.isSelectAllOptionSelected = true;
-        this.itemsSource.forEach(item => {
+        this.itemsSource.forEach((item) => {
           if (item) {
             this.checkedItemIds.push(item.id);
           }
@@ -224,7 +239,7 @@ export class BsCheckBoxComboBoxComponent extends BaseDropdown implements OnInit,
         if (this.checkedItemIds.length === this.itemsSource.length - 1) {
           this.checkedItemIds = [];
           this.isSelectAllOptionSelected = true;
-          this.itemsSource.forEach(item => {
+          this.itemsSource.forEach((item) => {
             if (item) {
               this.checkedItemIds.push(item.id);
             }
@@ -236,7 +251,10 @@ export class BsCheckBoxComboBoxComponent extends BaseDropdown implements OnInit,
       }
 
       this.loadSelectedText();
-      this.allOptionCheckBoxChanged.emit({newValue: this.checkedItemIds,allSelected: this.isSelectAllOptionSelected});
+      this.allOptionCheckBoxChanged.emit({
+        newValue: this.checkedItemIds,
+        allSelected: this.isSelectAllOptionSelected,
+      });
     }
   }
 
@@ -261,6 +279,6 @@ export class BsCheckBoxComboBoxComponent extends BaseDropdown implements OnInit,
   }
 
   isChecked(key: string): boolean {
-    return this.checkedItemIds && this.checkedItemIds.some(id => id === key);
+    return this.checkedItemIds && this.checkedItemIds.some((id) => id === key);
   }
 }

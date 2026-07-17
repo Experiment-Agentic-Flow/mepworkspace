@@ -13,7 +13,13 @@ import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { Router } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
-import { BsConfirmModalComponent, KeyboardEventKey, SnackbarService, MoreMenuComponent, TextInputErrorComponent } from '@hcworkspace/ecui/ui-common';
+import {
+  BsConfirmModalComponent,
+  KeyboardEventKey,
+  SnackbarService,
+  MoreMenuComponent,
+  TextInputErrorComponent,
+} from '@hcworkspace/ecui/ui-common';
 import { FormatDatePipe } from '@hcworkspace/ecui/utils-common';
 import { MockComponent } from 'ng-mocks';
 import { WbsLoadSaveServiceStub } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
@@ -31,29 +37,29 @@ export const costLibrariesFacadeStub = <any>{
     return of([]);
   },
   get error$() {
-    return of("error");
+    return of('error');
   },
   get loadError$() {
-    return of("error");
+    return of('error');
   },
   get deleteError$() {
-    return of("error");
+    return of('error');
   },
   get updateError$() {
-    return of("error");
+    return of('error');
   },
   get loaded$() {
     return of(true);
   },
-  updateCostLibrary: () => { },
-  deleteCostLibrary: () => { },
-  loadAll() { },
-  clearDeletedLibrary() { },
-  clearCostLibraryError() { }
+  updateCostLibrary: () => {},
+  deleteCostLibrary: () => {},
+  loadAll() {},
+  clearDeletedLibrary() {},
+  clearCostLibraryError() {},
 };
 
 const routerMock = {
-  navigate: () => { },
+  navigate: () => {},
 };
 
 describe('ViewCostLibrariesComponent', () => {
@@ -61,13 +67,13 @@ describe('ViewCostLibrariesComponent', () => {
   let fixture: ComponentFixture<ViewCostLibrariesComponent>;
   let library: CostLibraryDto;
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [
         ViewCostLibrariesComponent,
         MockComponent(MoreMenuComponent),
         BsConfirmModalComponent,
-        TextInputErrorComponent
+        TextInputErrorComponent,
       ],
       imports: [
         FormatDatePipe,
@@ -79,17 +85,17 @@ describe('ViewCostLibrariesComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
         TranslocoLocaleModule,
-        StoreModule.forRoot({})
+        StoreModule.forRoot({}),
       ],
       providers: [
         { provide: Store },
         { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadeStub },
         { provide: Router, useFactory: () => routerMock },
         WbsLoadSaveServiceStub.provide(),
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -110,13 +116,15 @@ describe('ViewCostLibrariesComponent', () => {
   });
 
   describe('component creation', () => {
-    it('should create', () => { // COVERAGE_ONLY
+    it('should create', () => {
+      // COVERAGE_ONLY
       expect(component).toBeTruthy();
     });
   });
 
   describe('ngOnInit', () => {
-    it('should assign systemwbses observables.', () => { // COVERAGE_ONLY
+    it('should assign systemwbses observables.', () => {
+      // COVERAGE_ONLY
       const costlibrariesFacadeStub = TestBed.inject(CostLibrariesFacade);
       const costLibrary: CostLibraryDto[] = [
         { id: '1', isOnline: true, name: 'cost1' },
@@ -131,7 +139,8 @@ describe('ViewCostLibrariesComponent', () => {
       expect(subject.newCostLibraries$).toBeTruthy();
     });
 
-    it('should assign systemwbses observables.', () => { // COVERAGE_ONLY
+    it('should assign systemwbses observables.', () => {
+      // COVERAGE_ONLY
       const costlibrariesFacadeStub = TestBed.inject(CostLibrariesFacade);
       const costLibrary: CostLibraryDto[] = [
         { id: '1', isOnline: true, name: 'Sample Cost Library' },
@@ -146,7 +155,8 @@ describe('ViewCostLibrariesComponent', () => {
       expect(subject.newCostLibraries$).toBeTruthy();
     });
 
-    it('should assign systemwbses observables.', () => { // COVERAGE_ONLY
+    it('should assign systemwbses observables.', () => {
+      // COVERAGE_ONLY
       const costlibrariesFacadeStub = TestBed.inject(CostLibrariesFacade);
       const costLibrary: CostLibraryDto[] = [
         { id: '1', isOnline: true, name: 'cost1' },
@@ -163,7 +173,8 @@ describe('ViewCostLibrariesComponent', () => {
       expect(subject.newCostLibraries$).toBeTruthy();
     });
 
-    it('should assign systemwbses observables.', () => { // COVERAGE_ONLY
+    it('should assign systemwbses observables.', () => {
+      // COVERAGE_ONLY
       const costlibrariesFacadeStub = TestBed.inject(CostLibrariesFacade);
       jest.spyOn(costlibrariesFacadeStub, 'allCostlibraries$', 'get').mockReturnValue(throwError('error'));
 
@@ -188,7 +199,8 @@ describe('ViewCostLibrariesComponent', () => {
     });
 
     //TODO: fix it
-    xit('should validate errors', () => { // COVERAGE_ONLY
+    xit('should validate errors', () => {
+      // COVERAGE_ONLY
       jest.spyOn(TestBed.inject(CostLibrariesFacade), 'error$', 'get').mockReturnValue(throwError('error') as any);
       const snackbarService = TestBed.inject(SnackbarService);
       const spy = jest.spyOn(snackbarService, 'show');
@@ -196,12 +208,16 @@ describe('ViewCostLibrariesComponent', () => {
       expect(component.showSnackbar).toBeTruthy();
       expect(spy).toHaveBeenCalled();
 
-      jest.spyOn(TestBed.inject(CostLibrariesFacade), 'deleteError$', 'get').mockReturnValue(throwError('error') as any);
+      jest
+        .spyOn(TestBed.inject(CostLibrariesFacade), 'deleteError$', 'get')
+        .mockReturnValue(throwError('error') as any);
       component.ngOnInit();
       expect(component.showSnackbar).toBeTruthy();
       expect(spy).toHaveBeenCalled();
 
-      jest.spyOn(TestBed.inject(CostLibrariesFacade), 'updateError$', 'get').mockReturnValue(throwError('error') as any);
+      jest
+        .spyOn(TestBed.inject(CostLibrariesFacade), 'updateError$', 'get')
+        .mockReturnValue(throwError('error') as any);
       component.ngOnInit();
       expect(component.showSnackbar).toBeTruthy();
       expect(spy).toHaveBeenCalled();
@@ -209,7 +225,8 @@ describe('ViewCostLibrariesComponent', () => {
   });
 
   describe('getMoreItems', () => {
-    it('should display more menu items', () => { // COVERAGE_ONLY
+    it('should display more menu items', () => {
+      // COVERAGE_ONLY
       component.getMoreItems(library);
       fixture.detectChanges();
       expect(component.moreMenuItems).toBeTruthy();
@@ -273,7 +290,8 @@ describe('ViewCostLibrariesComponent', () => {
       expect(component.deleteCostLibraryDto).toEqual(library);
     });
 
-    it('should change status flag', () => { // COVERAGE_ONLY
+    it('should change status flag', () => {
+      // COVERAGE_ONLY
       library.isOnline = true;
       component.moreClicked('Enable Library Sharing', library);
       expect(component.showSnackbar).toBeTruthy();

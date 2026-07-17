@@ -14,24 +14,24 @@ describe('SidePanelComponent', () => {
   let component: SidePanelComponent;
   let fixture: ComponentFixture<SidePanelComponent>;
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     jest.resetAllMocks();
     await TestBed.configureTestingModule({
       imports: [
-        SidePanelComponent, IconButtonComponent,
-        FormsModule, HttpClientModule,
+        SidePanelComponent,
+        IconButtonComponent,
+        FormsModule,
+        HttpClientModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
-        TranslocoLocaleModule
+        TranslocoLocaleModule,
       ],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(SidePanelComponent);
@@ -40,7 +40,8 @@ describe('SidePanelComponent', () => {
   });
 
   describe('component creation', () => {
-    it('should create', () => { // COVERAGE_ONLY
+    it('should create', () => {
+      // COVERAGE_ONLY
       expect(component).toBeTruthy();
     });
   });

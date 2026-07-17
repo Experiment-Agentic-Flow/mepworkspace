@@ -23,7 +23,7 @@ describe('CrewService', () => {
     name,
     crewMembers,
     isDeleted,
-    lastModified
+    lastModified,
   });
   const config: LaborEquipDatabasesConfig = <any>{ laborEquipDatabasesURI: 'https://dev-labeqCrewsTest' };
 
@@ -34,7 +34,7 @@ describe('CrewService', () => {
     jest.resetAllMocks();
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [{ provide: LaborEquipDatabasesConfig, useFactory: () => config }]
+      providers: [{ provide: LaborEquipDatabasesConfig, useFactory: () => config }],
     });
     service = TestBed.inject(CrewService);
     httpTestingController = TestBed.inject(HttpTestingController);
@@ -45,7 +45,8 @@ describe('CrewService', () => {
   });
 
   describe('component creation', () => {
-    it('should be created', () => { // COVERAGE_ONLY
+    it('should be created', () => {
+      // COVERAGE_ONLY
       expect(service).toBeTruthy();
     });
   });
@@ -55,11 +56,11 @@ describe('CrewService', () => {
       const member: CrewMember = { tradeId: 't1', quantity: 2 };
       const crews = [
         labeqCrew('1', 'db1', 'CARP', 'Carpentry', [member]),
-        labeqCrew('2', 'db1', 'ELEC', 'Electricians')
+        labeqCrew('2', 'db1', 'ELEC', 'Electricians'),
       ];
       let results: LabEqCrewDto[];
 
-      service.getAllCrews().subscribe(result => {
+      service.getAllCrews().subscribe((result) => {
         results = result;
       });
 
@@ -83,17 +84,16 @@ describe('CrewService', () => {
     it('should return crews when the database ID matches', () => {
       const databaseId = '1';
       const member: CrewMember = { tradeId: 't1', quantity: 1 };
-      const crews = [
-        labeqCrew('1', databaseId, 'test1', 'Test 1', [member]),
-        labeqCrew('2', '2', 'test2', 'Test 2')
-      ];
+      const crews = [labeqCrew('1', databaseId, 'test1', 'Test 1', [member]), labeqCrew('2', '2', 'test2', 'Test 2')];
       const results: LabEqCrewDto[][] = [];
 
-      service.getDbCrews(databaseId).subscribe(result => {
+      service.getDbCrews(databaseId).subscribe((result) => {
         results.push(result);
       });
 
-      const testRequest = httpTestingController.expectOne(`${config.laborEquipDatabasesURI}/crew/getByDbId/${databaseId}`);
+      const testRequest = httpTestingController.expectOne(
+        `${config.laborEquipDatabasesURI}/crew/getByDbId/${databaseId}`
+      );
       testRequest.flush(crews);
 
       expect(testRequest.request.method).toEqual('GET');
@@ -117,7 +117,7 @@ describe('CrewService', () => {
       const crew = labeqCrew('1', databaseId, 'test1', 'Test 1', [member]);
       let results: LabEqCrewDto;
 
-      service.createCrew(crew).subscribe(result => {
+      service.createCrew(crew).subscribe((result) => {
         results = result;
       });
 
@@ -143,7 +143,7 @@ describe('CrewService', () => {
       const crew = labeqCrew('1', databaseId, 'test1', 'Test 1 Updated', [member]);
       let results: LabEqCrewDto;
 
-      service.updateCrew(crew).subscribe(result => {
+      service.updateCrew(crew).subscribe((result) => {
         results = result;
       });
 
@@ -168,7 +168,7 @@ describe('CrewService', () => {
       const crew = labeqCrew('1', databaseId, 'test1', 'Test 1');
       let results: boolean;
 
-      service.deleteCrewByID(crew.id).subscribe(result => {
+      service.deleteCrewByID(crew.id).subscribe((result) => {
         results = result;
       });
 
@@ -182,7 +182,8 @@ describe('CrewService', () => {
   });
 
   describe('general', () => {
-    it('should CrewServiceStub', () => { // COVERAGE_ONLY
+    it('should CrewServiceStub', () => {
+      // COVERAGE_ONLY
       const stub = new CrewServiceStub();
       const provide = CrewServiceStub.provide();
       provide.useFactory();

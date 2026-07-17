@@ -14,21 +14,17 @@ describe(FieldListDropdownComponent.name, () => {
   let component: FieldListDropdownComponent;
   let fixture: ComponentFixture<FieldListDropdownComponent>;
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
         FieldListDropdownComponent,
         TextInputErrorComponent,
         TextInputComponent,
         FieldListComponent,
-        FormsModule
+        FormsModule,
       ],
-      providers: [
-        provideRouter([]),
-        provideZoneChangeDetection()
-      ]
-    })
-      .compileComponents();
+      providers: [provideRouter([]), provideZoneChangeDetection()],
+    }).compileComponents();
   });
 
   beforeEach(() => {
@@ -41,7 +37,8 @@ describe(FieldListDropdownComponent.name, () => {
   });
 
   describe('component creation', () => {
-    it('should create', () => { // COVERAGE_ONLY
+    it('should create', () => {
+      // COVERAGE_ONLY
       expect(component).toBeTruthy();
     });
   });
@@ -99,7 +96,8 @@ describe(FieldListDropdownComponent.name, () => {
   });
 
   describe('onKeyUp', () => {
-    it('should keep focused when Tab is pressed without dropdown id', () => { // COVERAGE_ONLY
+    it('should keep focused when Tab is pressed without dropdown id', () => {
+      // COVERAGE_ONLY
       component.id = undefined;
       component.onKeyUp({ key: KeyboardEventKey.Tab } as KeyboardEvent);
       expect(component.focused).toBeTruthy();
@@ -114,14 +112,14 @@ describe(FieldListDropdownComponent.name, () => {
 
     it('should set focused to false when ArrowDown is pressed and focused', () => {
       component.focused = true;
-      component.onKeyUp(({ key: KeyboardEventKey.ArrowDown }) as KeyboardEvent);
+      component.onKeyUp({ key: KeyboardEventKey.ArrowDown } as KeyboardEvent);
       expect(component.focused).toBeFalsy();
       expect(component.fieldContainer.fieldContainer.nativeElement).toBeDefined();
     });
 
     it('should set focused to false and reference fieldContainer when ArrowUp is pressed and focused', () => {
       component.focused = true;
-      component.onKeyUp(({ key: KeyboardEventKey.ArrowUp }) as KeyboardEvent);
+      component.onKeyUp({ key: KeyboardEventKey.ArrowUp } as KeyboardEvent);
       expect(component.focused).toBeFalsy();
       expect(component.fieldContainer.fieldContainer.nativeElement).toBeDefined();
     });
@@ -207,7 +205,8 @@ describe(FieldListDropdownComponent.name, () => {
   });
 
   describe('onFocus', () => {
-    it('should set focused when called', () => { // COVERAGE_ONLY
+    it('should set focused when called', () => {
+      // COVERAGE_ONLY
       component.disabledMembers = [''];
       component.onFocus();
       expect(component.focused).toBeTruthy();

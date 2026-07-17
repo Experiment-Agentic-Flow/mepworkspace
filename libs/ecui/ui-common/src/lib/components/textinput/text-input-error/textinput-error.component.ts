@@ -1,15 +1,12 @@
-import { Component, Input, ViewChild, ElementRef } from "@angular/core"
-import { TranslocoService } from "@jsverse/transloco";
-import { TextInputLogic } from "../logic/text-input-logic";
-
+import { Component, Input, ViewChild, ElementRef } from '@angular/core';
+import { TranslocoService } from '@jsverse/transloco';
+import { TextInputLogic } from '../logic/text-input-logic';
 
 @Component({
-  selector: "text-input-error",
-  templateUrl: "./textinput-error.component.html",
-  styleUrls: [
-    "./textinput-error.component.css"
-  ],
-  imports: []
+  selector: 'text-input-error',
+  templateUrl: './textinput-error.component.html',
+  styleUrls: ['./textinput-error.component.css'],
+  imports: [],
 })
 export class TextInputErrorComponent {
   @ViewChild('bubbleErrorTooltipElement') bubbleErrorTooltipElement: ElementRef;
@@ -24,7 +21,7 @@ export class TextInputErrorComponent {
   @Input() leftPosition: string;
   @Input() topPosition: string;
 
-  constructor(private translation: TranslocoService) { }
+  constructor(private translation: TranslocoService) {}
 
   get translationErrorMessage(): string {
     let code: string;
@@ -63,7 +60,7 @@ export class TextInputErrorComponent {
 
   getErrorTooltipWidth(): number {
     if (this.bubbleErrorTooltipElement && this.bubbleErrorTooltipElement.nativeElement) {
-      const bubbleErrorTooltip = (this.bubbleErrorTooltipElement.nativeElement as HTMLElement);
+      const bubbleErrorTooltip = this.bubbleErrorTooltipElement.nativeElement as HTMLElement;
 
       if (bubbleErrorTooltip) {
         return Math.ceil(bubbleErrorTooltip.clientWidth / 2);
@@ -71,5 +68,4 @@ export class TextInputErrorComponent {
     }
     return 95;
   }
-
 }

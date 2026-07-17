@@ -10,7 +10,8 @@ describe('CostCenter', () => {
   });
 
   describe('constructor', () => {
-    it('should create the cost center when constructed', () => { // COVERAGE_ONLY
+    it('should create the cost center when constructed', () => {
+      // COVERAGE_ONLY
       subject = new CostCenter('est-id', 'id', 'name', 'code');
       expect(subject).toBeDefined();
       expect(subject.typeDisplayName).toBeDefined();
@@ -56,7 +57,8 @@ describe('CostCenter', () => {
   });
 
   describe('defaultObjectKeys', () => {
-    it('should expose default keys and field access when initialized', () => { // COVERAGE_ONLY
+    it('should expose default keys and field access when initialized', () => {
+      // COVERAGE_ONLY
       subject = new CostCenter('est-id', 'id', 'name', 'code');
       expect(subject).toBeDefined();
       expect(subject.defaultObjectKeys()).toBeDefined();
@@ -102,7 +104,8 @@ describe('CostCenter', () => {
   });
 
   describe('getAllChildren', () => {
-    it('should return all children when cost items exist', () => { // COVERAGE_ONLY
+    it('should return all children when cost items exist', () => {
+      // COVERAGE_ONLY
       subject = new CostCenter('est-id', 'id', 'name', 'code');
       subject.costItemsByCode['type'] = new CostItem('est-id', 'id');
       expect(subject.getAllChildren()).toBeDefined();
@@ -129,7 +132,8 @@ describe('CostCenter', () => {
   });
 
   describe('recalcOnFieldChange', () => {
-    it('should create a trackable update when a field changes', () => { // COVERAGE_ONLY
+    it('should create a trackable update when a field changes', () => {
+      // COVERAGE_ONLY
       subject = new CostCenter('est-id', 'id', 'name', 'code');
       expect(subject.recalcOnFieldChange('code', '', '')).toBeDefined();
     });

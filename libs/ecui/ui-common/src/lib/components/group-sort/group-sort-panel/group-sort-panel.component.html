@@ -1,14 +1,23 @@
-<div class="mt-3 mb-3" *transloco="let tl; read:'sortingPanel'">
+<div class="mt-3 mb-3" *transloco="let tl; read: 'sortingPanel'">
   <div>
-    <div class="row mb-2" style=" border-bottom: 1px solid #eaeaef;">
-      <div id="addNewSortButton" class="col-auto pr-3 focus-button mt-3 mb-3" title="{{tl('addSort')}}" tabindex="0"
+    <div class="row mb-2" style="border-bottom: 1px solid #eaeaef">
+      <div
+        id="addNewSortButton"
+        class="col-auto pr-3 focus-button mt-3 mb-3"
+        title="{{ tl('addSort') }}"
+        tabindex="0"
         [class.disabled]="disabled"
-        (click)="addNewSortRow()" click-on-enter-or-space>
+        (click)="addNewSortRow()"
+        click-on-enter-or-space
+      >
         <div id="add-sort-group" class="row align-items-center">
-          <i id="add-circle-icon" ngClass="ticons ticons ticons-add_circle" class="col-auto"
-          style="line-height: inherit !important; font-size:23px"></i>
-          <span style="font-size: 12px; padding-left: 5px;"
-          class="col-auto">{{tl('addSort')}}</span>
+          <i
+            id="add-circle-icon"
+            ngClass="ticons ticons ticons-add_circle"
+            class="col-auto"
+            style="line-height: inherit !important; font-size: 23px"
+          ></i>
+          <span style="font-size: 12px; padding-left: 5px" class="col-auto">{{ tl('addSort') }}</span>
         </div>
       </div>
     </div>
@@ -17,10 +26,16 @@
     <div>
       @for (editingSortInfo of allEditingViewSortInfo; track editingSortInfo) {
         <div #divSortGroupRow>
-          <twineworkspace-group-sort-row [editingViewSortInfo]="editingSortInfo" [allEditingViewSortInfo]="allEditingViewSortInfo"
-            [fieldInfoDisplayCategories]="fieldInfoDisplayCategories" [divSortGroupRow]="divSortGroupRow" [showTrashIcon]="showTrashIcon"
+          <twineworkspace-group-sort-row
+            [editingViewSortInfo]="editingSortInfo"
+            [allEditingViewSortInfo]="allEditingViewSortInfo"
+            [fieldInfoDisplayCategories]="fieldInfoDisplayCategories"
+            [divSortGroupRow]="divSortGroupRow"
+            [showTrashIcon]="showTrashIcon"
             [createGroupOrSortHeadingTotals]="createGroupOrSortHeadingTotals"
-            (onEditingViewSortInfoUpdate)="updateSortRow($event)" (sortRemoved)="sortRemoved.emit($event)">
+            (onEditingViewSortInfoUpdate)="updateSortRow($event)"
+            (sortRemoved)="sortRemoved.emit($event)"
+          >
           </twineworkspace-group-sort-row>
         </div>
       }
@@ -32,8 +47,9 @@
       iconWidth="60px"
       [isHorizontal]="false"
       maxTextWidth="320px"
-      [title]="(disabled && disabledEmptyStateData) ? disabledEmptyStateData.title : emptyStateData.title"
-      [innerText]="(disabled && disabledEmptyStateData) ? disabledEmptyStateData.innerText : emptyStateData.innerText">
+      [title]="disabled && disabledEmptyStateData ? disabledEmptyStateData.title : emptyStateData.title"
+      [innerText]="disabled && disabledEmptyStateData ? disabledEmptyStateData.innerText : emptyStateData.innerText"
+    >
     </twineworkspace-empty-state>
   }
 </div>
