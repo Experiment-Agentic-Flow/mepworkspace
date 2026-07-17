@@ -1,4 +1,4 @@
-import { TextInputLogic } from "@hcworkspace/ecui/ui-common";
+import { TextInputLogic } from '@hcworkspace/ecui/ui-common';
 
 export class WbsCreateHierarchyLevel {
   nameLogic: TextInputLogic;

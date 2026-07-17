@@ -11,9 +11,7 @@ describe(DateTimeInputComponent.name, () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [DateTimeInputComponent],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 
@@ -26,7 +24,8 @@ describe(DateTimeInputComponent.name, () => {
   });
 
   describe('component creation', () => {
-    it('should create', () => { // COVERAGE_ONLY
+    it('should create', () => {
+      // COVERAGE_ONLY
       expect(component).toBeTruthy();
     });
   });
@@ -159,5 +158,4 @@ describe(DateTimeInputComponent.name, () => {
       expect(component.dateTimeValueInitialISO).toBe(existingDate.toISOString());
     });
   });
-
 });

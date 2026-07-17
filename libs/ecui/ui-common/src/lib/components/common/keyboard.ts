@@ -5,28 +5,28 @@
 // way to reliably test thet field is against one of these enum values below.
 // Here are the string values we need, as an enum.  Add more as needed.
 export enum KeyboardEventKey {
-  Enter = "Enter",
-  Tab = "Tab",
-  Escape = "Escape",
-  Shift = "Shift",
-  Control = "Control",
-  Alt = "Alt",
+  Enter = 'Enter',
+  Tab = 'Tab',
+  Escape = 'Escape',
+  Shift = 'Shift',
+  Control = 'Control',
+  Alt = 'Alt',
   // Space is not so intutive, might expect it to be "Space", but it is " "!
-  Space = " ",
-  ArrowUp = "ArrowUp", // not "Up"!
-  ArrowDown = "ArrowDown",
-  ArrowLeft = "ArrowLeft",
-  ArrowRight = "ArrowRight",
-  Home = "Home",
-  End = "End",
-  PageUp = "PageUp",
-  PageDown = "PageDown",
-  Delete = "Delete",
-  Backspace = "Backspace",
-  F1 = "F1",
-  F2 = "F2",
-  F3 = "F3",
-  F4 = "F4"
+  Space = ' ',
+  ArrowUp = 'ArrowUp', // not "Up"!
+  ArrowDown = 'ArrowDown',
+  ArrowLeft = 'ArrowLeft',
+  ArrowRight = 'ArrowRight',
+  Home = 'Home',
+  End = 'End',
+  PageUp = 'PageUp',
+  PageDown = 'PageDown',
+  Delete = 'Delete',
+  Backspace = 'Backspace',
+  F1 = 'F1',
+  F2 = 'F2',
+  F3 = 'F3',
+  F4 = 'F4',
 }
 
 // mistakenly made the original enum as a plural, should have been singular, this is for backward compatability

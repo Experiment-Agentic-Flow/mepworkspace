@@ -8,5 +8,5 @@
 export enum TabRole {
   Parent = 'parent',
   Child = 'child',
-  Listener = 'listener'
+  Listener = 'listener',
 }

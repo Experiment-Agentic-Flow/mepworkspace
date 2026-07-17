@@ -72,4 +72,3 @@ export class GeneralContractorService {
     return !!apiMessagesContext ? { context: withApiMessagesContext(apiMessagesContext) } : {};
   }
 }
-

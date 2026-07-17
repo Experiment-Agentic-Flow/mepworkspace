@@ -11,14 +11,11 @@ describe('BsCheckBoxComboBoxComponent', () => {
   let component: BsCheckBoxComboBoxComponent;
   let fixture: ComponentFixture<BsCheckBoxComboBoxComponent>;
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [BsCheckBoxComboBoxComponent, CustomCheckBoxComponent, RouterTestingModule],
-      providers: [
-        provideZoneChangeDetection()
-      ]
-    })
-      .compileComponents();
+      providers: [provideZoneChangeDetection()],
+    }).compileComponents();
   });
 
   beforeEach(() => {
@@ -35,7 +32,7 @@ describe('BsCheckBoxComboBoxComponent', () => {
       expect(component.checkedItemIds).toBeUndefined();
 
       const helper = new TestHelper(fixture.debugElement);
-      const buttonId = component.id;//`${component.id}Button`;
+      const buttonId = component.id; //`${component.id}Button`;
       // Must have these
       expect(helper.mustHaveIds([buttonId, `${component.id}Sel`, `${component.id}List`])).toEqual([]);
 
@@ -51,7 +48,11 @@ describe('BsCheckBoxComboBoxComponent', () => {
       component.checkBoxClicked(undefined);
       fixture.detectChanges();
 
-      component.itemsSource = [{ id: 1, name: 'Name1' }, { id: 2, name: 'Name2' }, { id: 3, name: 'Name3' }];
+      component.itemsSource = [
+        { id: 1, name: 'Name1' },
+        { id: 2, name: 'Name2' },
+        { id: 3, name: 'Name3' },
+      ];
       component.checkedItemIds = [];
 
       // .spec (or ChromeHeadless) calls OnInit, but not OnChanges, so do it here
@@ -88,9 +89,14 @@ describe('BsCheckBoxComboBoxComponent', () => {
     it('should handle select all logic correctly when select all option is clicked', () => {
       const helper = new TestHelper(fixture.debugElement);
       const elem = helper.getById(`${component.id}Sel`);
-      component.selectAllItem = {id: '456', name: 'All'};
+      component.selectAllItem = { id: '456', name: 'All' };
 
-      component.itemsSource = [component.selectAllItem, { id: 1, name: 'Name1' }, { id: 2, name: 'Name2' }, { id: 3, name: 'Name3' }];
+      component.itemsSource = [
+        component.selectAllItem,
+        { id: 1, name: 'Name1' },
+        { id: 2, name: 'Name2' },
+        { id: 3, name: 'Name3' },
+      ];
       component.checkedItemIds = [];
 
       // .spec (or ChromeHeadless) calls OnInit, but not OnChanges, so do it here
@@ -143,12 +149,12 @@ describe('BsCheckBoxComboBoxComponent', () => {
       expect(allOptionChangedSpy).toHaveBeenLastCalledWith({ newValue: [], allSelected: false });
 
       component.itemsSource = [];
-      component.setIncludeSelectAllOption = {id:"All", name: 'All'};
+      component.setIncludeSelectAllOption = { id: 'All', name: 'All' };
       expect(component.selectAllItem).toBeDefined();
       expect(component.itemsSource.length).toBe(0);
 
-      component.setIncludeSelectAllOption = {id:"All", name: 'All'};
-      expect(component.selectAllItem).toEqual({id:"All", name: 'All'});
+      component.setIncludeSelectAllOption = { id: 'All', name: 'All' };
+      expect(component.selectAllItem).toEqual({ id: 'All', name: 'All' });
       expect(component.itemsSource.length).toBe(0);
     });
   });
@@ -159,7 +165,7 @@ describe('BsCheckBoxComboBoxComponent', () => {
       fixture.detectChanges();
 
       const helper = new TestHelper(fixture.debugElement);
-      const buttonId = component.id;//`${component.id}Button`;
+      const buttonId = component.id; //`${component.id}Button`;
       const button = helper.getById<HTMLButtonElement>(buttonId);
       expect(button.disabled).toBeTruthy();
     });
@@ -268,14 +274,18 @@ describe('BsCheckBoxComboBoxComponent', () => {
       const keyboardEvent = {
         key: KeyboardEventKey.ArrowLeft,
         preventDefault: () => {},
-        stopPropagation: () => {}
+        stopPropagation: () => {},
       } as KeyboardEvent;
       const noOpSpy = jest.spyOn(keyboardEvent, 'stopPropagation');
       component.onKeyDown(keyboardEvent, item);
       expect(noOpSpy).not.toHaveBeenCalled();
 
       component.checkedItemIds = [];
-      const event = { key: KeyboardEventKey.Space, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
+      const event = {
+        key: KeyboardEventKey.Space,
+        preventDefault: () => {},
+        stopPropagation: () => {},
+      } as KeyboardEvent;
       jest.spyOn(event, 'stopPropagation');
       component.onKeyDown(event, item);
       expect(event.stopPropagation).toHaveBeenCalled();
@@ -288,7 +298,11 @@ describe('BsCheckBoxComboBoxComponent', () => {
       item.key = '2';
 
       component.checkedItemIds = [];
-      const event = { key: KeyboardEventKey.Enter, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
+      const event = {
+        key: KeyboardEventKey.Enter,
+        preventDefault: () => {},
+        stopPropagation: () => {},
+      } as KeyboardEvent;
       jest.spyOn(event, 'stopPropagation');
       component.onKeyDown(event, item);
       expect(event.stopPropagation).toHaveBeenCalled();
@@ -302,9 +316,19 @@ describe('BsCheckBoxComboBoxComponent', () => {
       component.ngOnChanges({});
       expect(component.items.length).toEqual(0);
 
-      component.itemsSource = [{ id: 1, name: 'Name1' }, { id: 2, name: 'Name2' }, { id: 3, name: 'Name3' }]
+      component.itemsSource = [
+        { id: 1, name: 'Name1' },
+        { id: 2, name: 'Name2' },
+        { id: 3, name: 'Name3' },
+      ];
       component.ngOnChanges({
-        itemsSource: <any>{ currentValue: [{ id: 1, name: 'Name1' }, { id: 2, name: 'Name2' }, { id: 3, name: 'Name3' }] }
+        itemsSource: <any>{
+          currentValue: [
+            { id: 1, name: 'Name1' },
+            { id: 2, name: 'Name2' },
+            { id: 3, name: 'Name3' },
+          ],
+        },
       });
       expect(component.items.length).toEqual(3);
       expect(component.items[0].text).toEqual('Name1');
@@ -332,8 +356,12 @@ describe('BsCheckBoxComboBoxComponent', () => {
   });
 
   describe('onInputKeyDown', () => {
-    it('should stop propagation when escape key is pressed', ()=>{
-      const event = { key: KeyboardEventKey.Escape, preventDefault: () => {}, stopPropagation: () => {}} as KeyboardEvent;
+    it('should stop propagation when escape key is pressed', () => {
+      const event = {
+        key: KeyboardEventKey.Escape,
+        preventDefault: () => {},
+        stopPropagation: () => {},
+      } as KeyboardEvent;
       const spy = jest.spyOn(event, 'stopPropagation');
       component.onInputKeyDown(event);
       expect(spy).toHaveBeenCalled();

@@ -1,22 +1,18 @@
-import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
 import { TestHelper } from '../../test-helper';
 import { KeyboardEventKey } from '../common/keyboard';
-import { CustomCheckBoxComponent } from "./custom-checkbox.component";
+import { CustomCheckBoxComponent } from './custom-checkbox.component';
 
 describe(CustomCheckBoxComponent.name, () => {
   let comp: CustomCheckBoxComponent;
   let fixture: ComponentFixture<CustomCheckBoxComponent>;
 
   // Async beforeEach (for external template)
-  beforeEach(async() => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [
-        CustomCheckBoxComponent
-      ],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      imports: [CustomCheckBoxComponent],
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 
@@ -25,12 +21,12 @@ describe(CustomCheckBoxComponent.name, () => {
     jest.resetAllMocks();
     fixture = TestBed.createComponent(CustomCheckBoxComponent);
     comp = fixture.componentInstance; // Component test instance
-    comp.id = "ccb";
+    comp.id = 'ccb';
     fixture.detectChanges();
   });
 
   describe('component creation', () => {
-    it("should render default state when created", () => {
+    it('should render default state when created', () => {
       // These must be false
       expect(comp.disabled).toBeFalsy();
       expect(comp.checked).toBeFalsy();
@@ -41,10 +37,10 @@ describe(CustomCheckBoxComponent.name, () => {
 
       // Circle should be undefined
       const helper = new TestHelper(fixture.debugElement);
-      let elem = helper.getByClassName("hover-circle");
+      let elem = helper.getByClassName('hover-circle');
       expect(elem).toBeNull();
 
-      elem = helper.getByClassName("checkmark");
+      elem = helper.getByClassName('checkmark');
       expect(elem).toBeDefined();
 
       // Required or empty style
@@ -55,14 +51,15 @@ describe(CustomCheckBoxComponent.name, () => {
   });
 
   describe('checked', () => {
-    it("should render checked state when checked is true", () => { // COVERAGE_ONLY
+    it('should render checked state when checked is true', () => {
+      // COVERAGE_ONLY
       comp.checked = true;
 
       fixture.detectChanges();
 
       // Verifications
       const helper = new TestHelper(fixture.debugElement);
-      const elem = helper.getByClassName("checkmark");
+      const elem = helper.getByClassName('checkmark');
 
       const style = window.getComputedStyle(elem);
 
@@ -72,13 +69,14 @@ describe(CustomCheckBoxComponent.name, () => {
   });
 
   describe('disabled', () => {
-    it("should render disabled state when disabled is true", () => { // COVERAGE_ONLY
+    it('should render disabled state when disabled is true', () => {
+      // COVERAGE_ONLY
       comp.disabled = true;
       fixture.detectChanges();
 
       // Verifications
       const helper = new TestHelper(fixture.debugElement);
-      const elem = helper.getByClassName("checkmark");
+      const elem = helper.getByClassName('checkmark');
       const style = window.getComputedStyle(elem);
 
       // Jsdom doesn't handle color or layout changes
@@ -87,7 +85,7 @@ describe(CustomCheckBoxComponent.name, () => {
   });
 
   describe('showHighlight', () => {
-    it("should show hovering circle when hovering is true", () => {
+    it('should show hovering circle when hovering is true', () => {
       comp.hovering = true;
       fixture.detectChanges();
 
@@ -95,14 +93,14 @@ describe(CustomCheckBoxComponent.name, () => {
       expect(comp.showHighlight).toBeTruthy();
 
       const helper = new TestHelper(fixture.debugElement);
-      const circle = helper.getByClassName("hover-circle");
+      const circle = helper.getByClassName('hover-circle');
       expect(circle).toBeDefined();
 
       expect(circle.style.backgroundColor).toBe(TestHelper.hexToRgb(comp.hoveringColor));
       expect(circle.style.opacity).toBe(comp.hoveringOpacity.toString());
     });
 
-    it("should show focusing circle when focusing is true", () => {
+    it('should show focusing circle when focusing is true', () => {
       comp.focusing = true;
       fixture.detectChanges();
 
@@ -110,12 +108,12 @@ describe(CustomCheckBoxComponent.name, () => {
       expect(comp.showHighlight).toBeTruthy();
 
       const helper = new TestHelper(fixture.debugElement);
-      const circle = helper.getByClassName("hover-circle");
+      const circle = helper.getByClassName('hover-circle');
       expect(circle.style.backgroundColor).toBe(TestHelper.hexToRgb(comp.focusingColor));
       expect(circle.style.opacity).toBe(comp.focusingOpacity.toString());
     });
 
-    it("should use hovering color when both hovering and focusing are true", () => {
+    it('should use hovering color when both hovering and focusing are true', () => {
       comp.hovering = true;
       comp.focusing = true;
       fixture.detectChanges();
@@ -127,14 +125,16 @@ describe(CustomCheckBoxComponent.name, () => {
   });
 
   describe('onMouseUp', () => {
-    it("should clear clicking when mouse is released while enabled", () => { // COVERAGE_ONLY
+    it('should clear clicking when mouse is released while enabled', () => {
+      // COVERAGE_ONLY
       comp.disabled = false;
       fixture.detectChanges();
       comp.onMouseUp();
       expect(comp.clicking).toBeFalsy();
     });
 
-    it("should keep clicking false when mouse is released while disabled", () => { // COVERAGE_ONLY
+    it('should keep clicking false when mouse is released while disabled', () => {
+      // COVERAGE_ONLY
       comp.disabled = true;
       fixture.detectChanges();
       comp.onMouseUp();
@@ -143,10 +143,10 @@ describe(CustomCheckBoxComponent.name, () => {
   });
 
   describe('onFocus', () => {
-    it("should set focusing and emit focus event when focused", () => {
+    it('should set focusing and emit focus event when focused', () => {
       comp.focusing = false;
       fixture.detectChanges();
-      jest.spyOn(comp.onFocusEvent, 'next')
+      jest.spyOn(comp.onFocusEvent, 'next');
       comp.onFocus();
       expect(comp.focusing).toBeTruthy();
       expect(comp.showHighlight).toBeTruthy();
@@ -159,7 +159,7 @@ describe(CustomCheckBoxComponent.name, () => {
   });
 
   describe('onMouseEnter', () => {
-    it("should set hovering when mouse enters and clear it when mouse leaves", () => {
+    it('should set hovering when mouse enters and clear it when mouse leaves', () => {
       comp.disabled = false;
       fixture.detectChanges();
       comp.onMouseEnter();
@@ -167,23 +167,24 @@ describe(CustomCheckBoxComponent.name, () => {
       expect(comp.showHighlight).toBeTruthy();
 
       comp.onMouseLeave();
-      expect(comp.hovering ).toBeFalsy();
+      expect(comp.hovering).toBeFalsy();
       expect(comp.showHighlight).toBeFalsy();
     });
 
-    it("should keep hovering false when mouse enters while disabled", () => { // COVERAGE_ONLY
+    it('should keep hovering false when mouse enters while disabled', () => {
+      // COVERAGE_ONLY
       comp.disabled = true;
       fixture.detectChanges();
       comp.onMouseEnter();
       expect(comp.hovering).toBeFalsy();
 
       comp.onMouseLeave();
-      expect(comp.hovering ).toBeFalsy();
+      expect(comp.hovering).toBeFalsy();
     });
   });
 
   describe('onKeyDown', () => {
-    it("should set clicking when Enter is pressed while enabled", () => {
+    it('should set clicking when Enter is pressed while enabled', () => {
       comp.disabled = false;
       const onCheckboxSpy = jest.spyOn(comp.onCheckbox, 'next');
 
@@ -193,7 +194,7 @@ describe(CustomCheckBoxComponent.name, () => {
       expect(onCheckboxSpy).not.toHaveBeenCalled();
     });
 
-    it("should set clicking when Space is pressed while enabled", () => {
+    it('should set clicking when Space is pressed while enabled', () => {
       comp.disabled = false;
       const onCheckboxSpy = jest.spyOn(comp.onCheckbox, 'next');
 
@@ -203,7 +204,8 @@ describe(CustomCheckBoxComponent.name, () => {
       expect(onCheckboxSpy).not.toHaveBeenCalled();
     });
 
-    it("should keep clicking false when key down occurs while disabled", () => { // COVERAGE_ONLY
+    it('should keep clicking false when key down occurs while disabled', () => {
+      // COVERAGE_ONLY
       comp.disabled = true;
 
       comp.onKeyDown({ key: KeyboardEventKey.Space } as KeyboardEvent);
@@ -213,42 +215,42 @@ describe(CustomCheckBoxComponent.name, () => {
   });
 
   describe('onKeyUp', () => {
-    it("should clear clicking on Enter key up when enabled", () => { // COVERAGE_ONLY
+    it('should clear clicking on Enter key up when enabled', () => {
+      // COVERAGE_ONLY
       comp.disabled = false;
-      const spy = jest.spyOn(comp.onFocusEvent, 'next')
+      const spy = jest.spyOn(comp.onFocusEvent, 'next');
 
       comp.onKeyUp({ key: KeyboardEventKey.Enter } as KeyboardEvent);
       comp.clicking = false;
       fixture.detectChanges();
       expect(comp.clicking).toBeFalsy();
-
     });
 
-    it("should clear clicking on Space key up when enabled", () => { // COVERAGE_ONLY
+    it('should clear clicking on Space key up when enabled', () => {
+      // COVERAGE_ONLY
       comp.disabled = false;
-      const spy = jest.spyOn(comp.onFocusEvent, 'next')
+      const spy = jest.spyOn(comp.onFocusEvent, 'next');
 
       comp.onKeyUp({ key: KeyboardEventKey.Space } as KeyboardEvent);
       comp.clicking = false;
       fixture.detectChanges();
       expect(comp.clicking).toBeFalsy();
-
     });
 
-    it("should ignore unrelated key up events when enabled", () => { // COVERAGE_ONLY
+    it('should ignore unrelated key up events when enabled', () => {
+      // COVERAGE_ONLY
       comp.disabled = false;
-      const spy = jest.spyOn(comp.onFocusEvent, 'next')
+      const spy = jest.spyOn(comp.onFocusEvent, 'next');
 
       comp.onKeyUp({ key: KeyboardEventKey.F1 } as KeyboardEvent);
       comp.clicking = false;
       fixture.detectChanges();
       expect(comp.clicking).toBeFalsy();
-
     });
   });
 
   describe('click', () => {
-    it("should toggle checked when clicked", () => {
+    it('should toggle checked when clicked', () => {
       const onCheckboxSpy = jest.spyOn(comp.onCheckbox, 'next');
 
       comp.checked = true;
@@ -261,9 +263,9 @@ describe(CustomCheckBoxComponent.name, () => {
       expect(onCheckboxSpy).toHaveBeenCalledTimes(2);
     });
 
-    it("should emit onCheckbox event with each click", () => {
+    it('should emit onCheckbox event with each click', () => {
       const emittedValues: unknown[] = [];
-      comp.onCheckbox.subscribe(v => emittedValues.push(v));
+      comp.onCheckbox.subscribe((v) => emittedValues.push(v));
 
       comp.click();
       comp.click();
@@ -271,5 +273,4 @@ describe(CustomCheckBoxComponent.name, () => {
       expect(emittedValues).toHaveLength(2);
     });
   });
-
 });

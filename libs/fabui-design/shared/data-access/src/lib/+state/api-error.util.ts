@@ -12,12 +12,15 @@
  *    `error.message`, or `error.statusText`.
  */
 export function formatApiError(context: string, error: unknown): string {
-  const err = error as {
-    error?: { errors?: unknown; title?: string; message?: string };
-    message?: string;
-    statusText?: string;
-    status?: number;
-  } | null | undefined;
+  const err = error as
+    | {
+        error?: { errors?: unknown; title?: string; message?: string };
+        message?: string;
+        statusText?: string;
+        status?: number;
+      }
+    | null
+    | undefined;
 
   // Log the full error so developers can inspect the ModelState payload.
   // eslint-disable-next-line no-console
@@ -40,9 +43,7 @@ function summarizeModelState(errors: unknown): string | null {
   const entries = Object.entries(errors as Record<string, unknown>)
     .map(([field, msgs]) => {
       const normalized = Array.isArray(msgs) ? msgs : [msgs];
-      const text = normalized
-        .filter((m): m is string => typeof m === 'string' && m.length > 0)
-        .join(' ');
+      const text = normalized.filter((m): m is string => typeof m === 'string' && m.length > 0).join(' ');
       return text ? `${field || '_'}: ${text}` : '';
     })
     .filter(Boolean);

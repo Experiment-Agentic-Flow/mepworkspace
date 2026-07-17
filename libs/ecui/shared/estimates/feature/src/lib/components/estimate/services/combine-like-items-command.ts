@@ -1,20 +1,21 @@
-import {
-  ViewState,
-  CommandState,
-  UserAppSettingManager,
-} from '@hcworkspace/ecui/ui-common';
+import { ViewState, CommandState, UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
 import { UserAppSettingsViews, UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
 import { FieldPath } from '@hcworkspace/ecui/utils-common';
 import { EstimateItem } from '../../../data/estimate-item';
 
 export class CombineLikeItemsCommand {
-  constructor (
+  constructor(
     public viewState: ViewState,
-    public userAppSettingManager: UserAppSettingManager) {
-
-    this.userAppSettingManager.getSettingByKeys(FieldPath.nameof<UserDataModelValue>("views"), FieldPath.nameof<UserAppSettingsViews>("combineLikeItems")).subscribe((cli: boolean) => {
-      this.viewState.combineLikeItemsIsEnabled = !!cli;
-    });
+    public userAppSettingManager: UserAppSettingManager
+  ) {
+    this.userAppSettingManager
+      .getSettingByKeys(
+        FieldPath.nameof<UserDataModelValue>('views'),
+        FieldPath.nameof<UserAppSettingsViews>('combineLikeItems')
+      )
+      .subscribe((cli: boolean) => {
+        this.viewState.combineLikeItemsIsEnabled = !!cli;
+      });
   }
 
   public executeCommand(arg?: any): boolean {
@@ -25,7 +26,11 @@ export class CombineLikeItemsCommand {
     // this command is a toggle
     this.viewState.combineLikeItemsIsEnabled = !this.viewState.combineLikeItemsIsEnabled;
 
-    this.userAppSettingManager.setSettingByKeys(this.viewState.combineLikeItemsIsEnabled, FieldPath.nameof<UserDataModelValue>("views"), FieldPath.nameof<UserAppSettingsViews>("combineLikeItems"));
+    this.userAppSettingManager.setSettingByKeys(
+      this.viewState.combineLikeItemsIsEnabled,
+      FieldPath.nameof<UserDataModelValue>('views'),
+      FieldPath.nameof<UserAppSettingsViews>('combineLikeItems')
+    );
 
     this.viewState.combineLikeItemsInfoChanged();
 

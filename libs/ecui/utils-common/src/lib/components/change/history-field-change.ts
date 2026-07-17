@@ -10,10 +10,17 @@ export class HistoryFieldChange implements FieldInfoBase {
   valueToTextMap: ValueToText[];
 
   constructor(
-    fieldInfo: {fieldName: string, fieldDisplayName: string, dataType: DataType, valueToTextMap: ValueToText[], format: string },
+    fieldInfo: {
+      fieldName: string;
+      fieldDisplayName: string;
+      dataType: DataType;
+      valueToTextMap: ValueToText[];
+      format: string;
+    },
     public fromValue: any,
     public toValue: any,
-    objectHandler?: (fc: HistoryFieldChange, value: any, first?: boolean) => string) {
+    objectHandler?: (fc: HistoryFieldChange, value: any, first?: boolean) => string
+  ) {
     this.fieldName = fieldInfo.fieldName;
     this.fieldDisplayName = fieldInfo.fieldDisplayName;
     this.dataType = fieldInfo.dataType;
@@ -34,14 +41,14 @@ export class HistoryFieldChange implements FieldInfoBase {
   }
 
   formatValue(value: any): string {
-    let text = "";
+    let text = '';
     const dataType = this.dataType;
     const valueToTextMap = this.valueToTextMap;
     let formatString = this.format;
 
     switch (dataType) {
       case DataType.String:
-        text = '"' + (value ?? "") + '"';
+        text = '"' + (value ?? '') + '"';
         break;
 
       case DataType.Object:
@@ -56,7 +63,7 @@ export class HistoryFieldChange implements FieldInfoBase {
           for (let i = 0; i < value.length; i++) {
             const elem = value[i];
             let elemText = elem.toString();
-            if (typeof elem === "object") {
+            if (typeof elem === 'object') {
               if (this.objectHandler) {
                 elemText = this.objectHandler(this, elem, i == 0);
               }
@@ -72,30 +79,30 @@ export class HistoryFieldChange implements FieldInfoBase {
           if (values.length === 0 && this.emptyArrayHandler) {
             text = this.emptyArrayHandler(this);
           } else {
-            text = values.join(", ");
+            text = values.join(', ');
           }
         }
         break;
 
       case DataType.Number:
-        formatString = this.format || "V4:S+:Z+";
+        formatString = this.format || 'V4:S+:Z+';
 
         // force zero display
-        if (formatString.includes(":Z-")) {
-          formatString = formatString.replace(":Z-", "")
+        if (formatString.includes(':Z-')) {
+          formatString = formatString.replace(':Z-', '');
         }
 
-        if ( ! formatString.includes(":Z+")) {
-          formatString = formatString += ":Z+";
+        if (!formatString.includes(':Z+')) {
+          formatString = formatString += ':Z+';
         }
 
         // force separator display
-        if (formatString.includes(":S-")) {
-          formatString = formatString.replace(":S-", "")
+        if (formatString.includes(':S-')) {
+          formatString = formatString.replace(':S-', '');
         }
 
-        if ( ! formatString.includes(":S+")) {
-          formatString = formatString += ":S+";
+        if (!formatString.includes(':S+')) {
+          formatString = formatString += ':S+';
         }
 
         value = Undefined.toZero(value);

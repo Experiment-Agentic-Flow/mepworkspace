@@ -24,7 +24,7 @@ import {
   IconButtonComponent,
   PrimaryButtonComponent,
   SortingColumnHeaderComponent,
-  SpinnerComponent
+  SpinnerComponent,
 } from '@hcworkspace/ecui/ui-common';
 import { FieldPath, FieldUtils, TranslationLanguageChanged, NonDeletedPipe } from '@hcworkspace/ecui/utils-common';
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
@@ -39,7 +39,21 @@ import { UnitRowContainerComponent } from '../components/unit-row-container/unit
   selector: 'twineworkspace-units',
   templateUrl: './unit.component.html',
   styleUrls: ['./unit.component.scss'],
-  imports: [TranslocoDirective, ComboTitleComponent, SectionHeaderComponent, BreadcrumbComponent, ButtonGroupComponent, BsComboBoxComponent, IconButtonComponent, PrimaryButtonComponent, SortingColumnHeaderComponent, UnitRowContainerComponent, SpinnerComponent, BsSimpleModalComponent, NonDeletedPipe]
+  imports: [
+    TranslocoDirective,
+    ComboTitleComponent,
+    SectionHeaderComponent,
+    BreadcrumbComponent,
+    ButtonGroupComponent,
+    BsComboBoxComponent,
+    IconButtonComponent,
+    PrimaryButtonComponent,
+    SortingColumnHeaderComponent,
+    UnitRowContainerComponent,
+    SpinnerComponent,
+    BsSimpleModalComponent,
+    NonDeletedPipe,
+  ],
 })
 export class UnitComponent implements OnInit, OnDestroy {
   @ViewChild('unitCantDeleteModal') unitCantDeleteModal: BsSimpleModalComponent;
@@ -66,32 +80,31 @@ export class UnitComponent implements OnInit, OnDestroy {
     private translation: TranslocoService
   ) {
     this.columnHeadersLogic = new SortingColumnHeadersLogic<EditingUnitRow>();
-    this.columnHeadersLogic.addSort(FieldPath.nameof<EditingUnitRow>("unitCode"), DataType.String, false);
+    this.columnHeadersLogic.addSort(FieldPath.nameof<EditingUnitRow>('unitCode'), DataType.String, false);
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
     this.languageChanged();
   }
 
   setupTitleBarItem() {
-    const title = this.translation.translate("units.title");
+    const title = this.translation.translate('units.title');
     this.titleBarService.titleBarMode = TitleBarMode.Name;
-    this.titleBarService.setTitleBarItem({name: title, id: ""});
+    this.titleBarService.setTitleBarItem({ name: title, id: '' });
   }
 
-
   ngOnInit() {
-    this.unitsFacade.allUnitOfMeasureAndMetadata$.pipe(takeUntil(this.unsubscribe)).subscribe(results => {
+    this.unitsFacade.allUnitOfMeasureAndMetadata$.pipe(takeUntil(this.unsubscribe)).subscribe((results) => {
       if (results) {
         // do unitSystems and unitTypes first!!!
-        this.unitSystems = results.unitSystem.map(dto => {
+        this.unitSystems = results.unitSystem.map((dto) => {
           const unitSystem = new UnitSystemVM();
           unitSystem.loadFromDto(dto);
           return unitSystem;
         });
 
         const removedCustomType = results.unitType.filter(
-          ut => ! FieldUtils.sameLocaleLowerCase(ut.typeName, this.customTypeString)
+          (ut) => !FieldUtils.sameLocaleLowerCase(ut.typeName, this.customTypeString)
         );
-        this.unitTypes = removedCustomType.map(dto => {
+        this.unitTypes = removedCustomType.map((dto) => {
           const unitType = new UnitTypeVM();
           unitType.loadFromDto(dto);
           return unitType;
@@ -109,23 +122,22 @@ export class UnitComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.unitsFacade.getCreated$.pipe(takeUntil(this.unsubscribe)).subscribe(
-      createdRecord => {
-        if (createdRecord) {
-          const unitRow = this.allUnitRows.find(unit => unit.unit.id === createdRecord.id);
-          if (unitRow) {
-            UnitVM.copyConvertAndDimension(unitRow.unit, createdRecord);
-            this.showSnackbar(this.translation.translate('units.addSuccess'));
-          }
+    this.unitsFacade.getCreated$.pipe(takeUntil(this.unsubscribe)).subscribe((createdRecord) => {
+      if (createdRecord) {
+        const unitRow = this.allUnitRows.find((unit) => unit.unit.id === createdRecord.id);
+        if (unitRow) {
+          UnitVM.copyConvertAndDimension(unitRow.unit, createdRecord);
+          this.showSnackbar(this.translation.translate('units.addSuccess'));
         }
-        this.unitsFacade.clearCreatedUnit();
-      });
+      }
+      this.unitsFacade.clearCreatedUnit();
+    });
 
     this.setBreadcrumbs(this.translation.translate('units.breadcrumbTableName'));
 
     this.unitsFacade.deletedUnit$.pipe(takeUntil(this.unsubscribe)).subscribe((id: string) => {
       if (id) {
-        const unitRow = this.allUnitRows.find(unitRow => unitRow.unit.id === id);
+        const unitRow = this.allUnitRows.find((unitRow) => unitRow.unit.id === id);
 
         if (unitRow) {
           unitRow.pendingDelete = false;
@@ -143,31 +155,25 @@ export class UnitComponent implements OnInit, OnDestroy {
       }
     });
 
-
-    this.unitsFacade.getUpdated$.pipe(takeUntil(this.unsubscribe)).subscribe(
-      (unit: UnitDto) => {
-        if (unit) {
-          const unitRow = this.allUnitRows.find(ur => ur.unit.id === unit.id)
-          if (unitRow) {
-            UnitVM.copyConvertAndDimension(unitRow.unit, unit);
-          }
+    this.unitsFacade.getUpdated$.pipe(takeUntil(this.unsubscribe)).subscribe((unit: UnitDto) => {
+      if (unit) {
+        const unitRow = this.allUnitRows.find((ur) => ur.unit.id === unit.id);
+        if (unitRow) {
+          UnitVM.copyConvertAndDimension(unitRow.unit, unit);
         }
-        this.unitsFacade.clearUpdatedUnit();
-      });
-
+      }
+      this.unitsFacade.clearUpdatedUnit();
+    });
 
     this.unitsFacade.unitOfMeasureAndMetadataError$
       .pipe(takeUntil(this.unsubscribe))
       .subscribe((error: { id: string; message: string; type: string }) => {
         if (error) {
           if (error.type === 'load') {
-            this.showSnackbar(
-              this.translation.translate('units.loadFailed'),
-              SnackbarEntryMessageType.Error
-            );
+            this.showSnackbar(this.translation.translate('units.loadFailed'), SnackbarEntryMessageType.Error);
             this.unitsLoadFailed = true;
           } else if (error.id && error.message) {
-            const unitRow = this.allUnitRows.find(unit => unit.unit.id === error.id);
+            const unitRow = this.allUnitRows.find((unit) => unit.unit.id === error.id);
             if (unitRow) {
               if (error.type === 'delete') {
                 unitRow.pendingDelete = false;
@@ -179,15 +185,9 @@ export class UnitComponent implements OnInit, OnDestroy {
                 unitRow.unit.isDeleted = true;
                 unitRow.pendingRestore = false;
               } else if (error.type === 'create') {
-                this.showSnackbar(
-                  this.translation.translate('units.saveFailed'),
-                  SnackbarEntryMessageType.Error
-                );
+                this.showSnackbar(this.translation.translate('units.saveFailed'), SnackbarEntryMessageType.Error);
               } else if (error.type === 'edit') {
-                this.showSnackbar(
-                  this.translation.translate('units.updateFailed'),
-                  SnackbarEntryMessageType.Error
-                );
+                this.showSnackbar(this.translation.translate('units.updateFailed'), SnackbarEntryMessageType.Error);
               }
             }
           }
@@ -198,7 +198,7 @@ export class UnitComponent implements OnInit, OnDestroy {
 
     this.unitsFacade.restoredUnit$.pipe(takeUntil(this.unsubscribe)).subscribe((id: string) => {
       if (id) {
-        const unit = this.allUnitRows.find(unit => unit.unit.id === id);
+        const unit = this.allUnitRows.find((unit) => unit.unit.id === id);
 
         if (unit && !unit.unit.isDeleted) {
           unit.pendingRestore = false;
@@ -218,7 +218,6 @@ export class UnitComponent implements OnInit, OnDestroy {
     });
 
     this.unitsFacade.loadAllUnitOfMeasureAndMetadata();
-
   }
 
   languageChanged() {
@@ -247,20 +246,24 @@ export class UnitComponent implements OnInit, OnDestroy {
 
   get hasUnitError(): boolean {
     return this.allUnitRows.some(
-      unit => !unit.unit.isDeleted && (unit.isNewUnit || unit.unitHasError || unit.pendingDelete || unit.pendingRestore)
+      (unit) =>
+        !unit.unit.isDeleted && (unit.isNewUnit || unit.unitHasError || unit.pendingDelete || unit.pendingRestore)
     );
   }
 
   addUnit() {
     if (!this.hasUnitError && !this.snackBarIsOpen && this.unitsLoaded) {
-      this.allUnitRows.forEach(units => (units.isExpanded = false));
+      this.allUnitRows.forEach((units) => (units.isExpanded = false));
       const unit = new UnitVM();
       unit.code = '';
       unit.definition = '';
-      unit.unitType = this.unitTypes.find(ut => ut.typeName === UnitTypeTypeName.Count);
-      unit.unitSystem = this.unitSystems.find(us => us.systemName === UnitSystemName.None);
-      const unitRow = EditingUnitRow.fromUnitVM(unit, this.allUnitRows.map(e => e.unit));
-      const targetUnits = this.allUnitRows.filter(unit => unit.unitType?.id === unit.unitType?.id);
+      unit.unitType = this.unitTypes.find((ut) => ut.typeName === UnitTypeTypeName.Count);
+      unit.unitSystem = this.unitSystems.find((us) => us.systemName === UnitSystemName.None);
+      const unitRow = EditingUnitRow.fromUnitVM(
+        unit,
+        this.allUnitRows.map((e) => e.unit)
+      );
+      const targetUnits = this.allUnitRows.filter((unit) => unit.unitType?.id === unit.unitType?.id);
 
       if (targetUnits && targetUnits.length > 0) {
         unitRow.targetUnitID = targetUnits[0].unit.id;
@@ -301,9 +304,9 @@ export class UnitComponent implements OnInit, OnDestroy {
       if (this.allUnitRows != undefined && this.allUnitRows.length > 0) {
         const deletedUnits: EditingUnitRow[] = [];
         this.allUnitRows
-          .filter(eu => !eu.isNewUnit)
-          .forEach(eu => {
-            const unit = units.find(u => u.id === eu.unit.id);
+          .filter((eu) => !eu.isNewUnit)
+          .forEach((eu) => {
+            const unit = units.find((u) => u.id === eu.unit.id);
 
             if (unit) {
               eu.unit.loadFromDto(unit, this.unitTypes, this.unitSystems);
@@ -317,8 +320,10 @@ export class UnitComponent implements OnInit, OnDestroy {
           });
 
         if (units.length > 0) {
-          units.forEach(u => {
-            const unitRow = this.allUnitRows.find(eu => eu.unitCode === u.code && eu.isNewUnit && eu.unit.isDeleted !== true);
+          units.forEach((u) => {
+            const unitRow = this.allUnitRows.find(
+              (eu) => eu.unitCode === u.code && eu.isNewUnit && eu.unit.isDeleted !== true
+            );
             if (unitRow) {
               unitRow.isCreateSave = false;
               setTimeout(() => {
@@ -337,7 +342,7 @@ export class UnitComponent implements OnInit, OnDestroy {
         }
 
         if (deletedUnits.length > 0) {
-          deletedUnits.forEach(unit => {
+          deletedUnits.forEach((unit) => {
             this.allUnitRows.remove(unit);
           });
         }
@@ -356,7 +361,7 @@ export class UnitComponent implements OnInit, OnDestroy {
 
             return cmp;
           })
-          .map(result => {
+          .map((result) => {
             const unitVM = new UnitVM();
             unitVM.loadFromDto(result, this.unitTypes, this.unitSystems);
             const eu = EditingUnitRow.fromUnitVM(unitVM, units);
@@ -371,7 +376,7 @@ export class UnitComponent implements OnInit, OnDestroy {
 
   onUndoDelete(data: EditingUnitRow) {
     if (data) {
-      const unit = this.allUnitRows.find(unit => unit.unit.id === data.unit.id);
+      const unit = this.allUnitRows.find((unit) => unit.unit.id === data.unit.id);
       unit.unit.isDeleted = false;
       unit.pendingRestore = true;
       this.unitsFacade.restoreUnit(unit.unit.id);
@@ -386,7 +391,7 @@ export class UnitComponent implements OnInit, OnDestroy {
     action?: any
   ) {
     if (data && actionType !== SnackbarEntryActionType.None) {
-      this._snackbarService.show('units', messageType, message, actionType, data => action(data), data);
+      this._snackbarService.show('units', messageType, message, actionType, (data) => action(data), data);
     } else {
       this._snackbarService.show('units', messageType, message, actionType);
     }
@@ -409,7 +414,7 @@ export class UnitComponent implements OnInit, OnDestroy {
   }
 
   unitCantDeleteOkClick() {
-    const unit = this.allUnitRows.find(au => au.unitHasError);
+    const unit = this.allUnitRows.find((au) => au.unitHasError);
 
     if (unit) {
       unit.setFocusOnErrorElement();
@@ -444,7 +449,7 @@ export class UnitComponent implements OnInit, OnDestroy {
   }
 
   onSearchClear() {
-    this.searchState.searchInputText = "";
+    this.searchState.searchInputText = '';
     this.displayedUnitRows = [...this.allUnitRows];
     this.columnHeadersLogic.rows = this.displayedUnitRows;
     this.columnHeadersLogic.sortRows();
@@ -453,7 +458,7 @@ export class UnitComponent implements OnInit, OnDestroy {
   onSearchGo() {
     if (this.searchState.searchInputText) {
       let searchText = this.searchState.searchInputText;
-      if ( ! this.searchState.matchCase) {
+      if (!this.searchState.matchCase) {
         searchText = FieldUtils.toLocaleLowerCase(searchText);
       }
 
@@ -462,8 +467,18 @@ export class UnitComponent implements OnInit, OnDestroy {
       this.allUnitRows.forEach((unit) => {
         if (
           FieldUtils.findTextIn(unit.name, searchText, this.searchState.matchCase, this.searchState.matchWholeWord) ||
-          FieldUtils.findTextIn(unit.unitCode, searchText, this.searchState.matchCase, this.searchState.matchWholeWord) ||
-          FieldUtils.findTextIn(unit.aliasCodes, searchText, this.searchState.matchCase, this.searchState.matchWholeWord)
+          FieldUtils.findTextIn(
+            unit.unitCode,
+            searchText,
+            this.searchState.matchCase,
+            this.searchState.matchWholeWord
+          ) ||
+          FieldUtils.findTextIn(
+            unit.aliasCodes,
+            searchText,
+            this.searchState.matchCase,
+            this.searchState.matchWholeWord
+          )
         ) {
           this.displayedUnitRows.push(unit);
         }

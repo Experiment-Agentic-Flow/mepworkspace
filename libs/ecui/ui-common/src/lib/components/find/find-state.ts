@@ -2,13 +2,12 @@ import { KeyboardEventKey } from '../common/keyboard';
 import { SnackbarEntryActionType, SnackbarEntryMessageType } from '../snackbar/snackbar-entry';
 import { SnackbarService } from '../snackbar/snackbar.service';
 import { TextInputLogic } from '../textinput/logic/text-input-logic';
-import { FieldUtils } from "@hcworkspace/ecui/utils-common";
-import { TranslocoService } from "@jsverse/transloco";
-import { FindCommandNames } from "./find-commandnames";
-import { FindToolbarItem } from "./find-toolbar-item";
+import { FieldUtils } from '@hcworkspace/ecui/utils-common';
+import { TranslocoService } from '@jsverse/transloco';
+import { FindCommandNames } from './find-commandnames';
+import { FindToolbarItem } from './find-toolbar-item';
 
 export class FindState {
-
   // replaceable callbacks to drive finding
   getRowCount: () => number;
   getColumnCount: () => number;
@@ -16,7 +15,7 @@ export class FindState {
   isColumnVisible: (rowIndex: number) => boolean;
 
   // this can return undefined meaning there is no initial "selection", so start searching "before" the first "cell" (or after the last cell for FindPrevious)
-  getFindStartAt: () => { rowIndex: number, columnIndex: number } | undefined;
+  getFindStartAt: () => { rowIndex: number; columnIndex: number } | undefined;
   getCellTextAt: (rowIndex: number, columnIndex: number) => string;
 
   textWasFound: (rowIndex: number, columnIndex: number) => void;
@@ -37,27 +36,29 @@ export class FindState {
 
   toolbarItems: FindToolbarItem[];
 
-  textInputPlaceHolder: string = "";
-  private snackbarNotFound: string = "Not Found";
-  private snackbarWrapAround: string = "Wrapped Around";
+  textInputPlaceHolder: string = '';
+  private snackbarNotFound: string = 'Not Found';
+  private snackbarWrapAround: string = 'Wrapped Around';
 
   // pass in optional snackbarService if you want snackbars
-  constructor(public translation: TranslocoService, public snackbarService?: SnackbarService) {
-
+  constructor(
+    public translation: TranslocoService,
+    public snackbarService?: SnackbarService
+  ) {
     // default behaviors, you need to replace with your needed functionality, except executeCommand probably will work for you as is
     this.getRowCount = () => {
-      return 0
+      return 0;
     };
     this.getColumnCount = () => {
-      return 0
+      return 0;
     };
     this.getFindStartAt = () => {
-      return { rowIndex: 0, columnIndex: 0 }
+      return { rowIndex: 0, columnIndex: 0 };
     };
-    this.textWasFound = (rowIndex: number, columnIndex: number) => { };
-    this.wrappedAround = () => { };//this.showSnackbarWrapAround() };
+    this.textWasFound = (rowIndex: number, columnIndex: number) => {};
+    this.wrappedAround = () => {}; //this.showSnackbarWrapAround() };
     this.noMatchesFound = () => {
-      this.showSnackbarNotFound()
+      this.showSnackbarNotFound();
     };
     this.isRowVisible = (rowIndex: number) => {
       return true;
@@ -66,20 +67,20 @@ export class FindState {
       return true;
     };
     this.getCellTextAt = (rowIndex: number, columnIndex: number) => {
-      return "";
+      return '';
     };
     this.executeCommand = (cmdName: string) => {
       this.executeFindCommand(cmdName);
     };
-    this.findTextInputEscaped = () => { };
+    this.findTextInputEscaped = () => {};
 
-    this.toggleToolbarItem = new FindToolbarItem("find", "search", FindCommandNames.ToggleFind);
+    this.toggleToolbarItem = new FindToolbarItem('find', 'search', FindCommandNames.ToggleFind);
 
     this.toolbarItems = [
-      new FindToolbarItem("findNext", "chevron_down", FindCommandNames.FindNext),
-      new FindToolbarItem("findPrevious", "chevron_up", FindCommandNames.FindPrevious),
-      new FindToolbarItem("matchCase", "matchcase.svg", FindCommandNames.MatchCase, true),
-      new FindToolbarItem("matchWholeWord", "matchwholeword.svg", FindCommandNames.MatchWholeWord, true),
+      new FindToolbarItem('findNext', 'chevron_down', FindCommandNames.FindNext),
+      new FindToolbarItem('findPrevious', 'chevron_up', FindCommandNames.FindPrevious),
+      new FindToolbarItem('matchCase', 'matchcase.svg', FindCommandNames.MatchCase, true),
+      new FindToolbarItem('matchWholeWord', 'matchwholeword.svg', FindCommandNames.MatchWholeWord, true),
     ];
 
     this.languageChanged();
@@ -87,21 +88,17 @@ export class FindState {
 
   public languageChanged() {
     if (this.translation) {
-      this.snackbarNotFound = this.translation.translate("commands.snackbars.find.notFound");
-      this.snackbarWrapAround = this.translation.translate("commands.snackbars.find.wrapAround");
-      this.textInputPlaceHolder = this.translation.translate("commands.placeholders.find.FindTextInput");
-      this.toggleToolbarItem.toolTip = this.translation.translate("commands.labels." + this.toggleToolbarItem.cmdName);
-      this.toolbarItems.forEach(ti => ti.toolTip = this.translation.translate("commands.labels." + ti.cmdName));
+      this.snackbarNotFound = this.translation.translate('commands.snackbars.find.notFound');
+      this.snackbarWrapAround = this.translation.translate('commands.snackbars.find.wrapAround');
+      this.textInputPlaceHolder = this.translation.translate('commands.placeholders.find.FindTextInput');
+      this.toggleToolbarItem.toolTip = this.translation.translate('commands.labels.' + this.toggleToolbarItem.cmdName);
+      this.toolbarItems.forEach((ti) => (ti.toolTip = this.translation.translate('commands.labels.' + ti.cmdName)));
     }
   }
 
-
-  public showSnackbar(
-    message: string,
-    messageType: SnackbarEntryMessageType
-  ) {
+  public showSnackbar(message: string, messageType: SnackbarEntryMessageType) {
     if (this.snackbarService) {
-      this.snackbarService.show("find", messageType, message, SnackbarEntryActionType.None);
+      this.snackbarService.show('find', messageType, message, SnackbarEntryActionType.None);
     }
   }
 
@@ -120,10 +117,10 @@ export class FindState {
   }
 
   setFocusToTextInput(idPrefix: string) {
-    if ( ! this.findIsExpanded) {
+    if (!this.findIsExpanded) {
       this.findIsExpanded = true;
     } else {
-      const find = document.getElementById(idPrefix + "find-text-input");
+      const find = document.getElementById(idPrefix + 'find-text-input');
       if (find) {
         find.focus();
       }
@@ -180,15 +177,15 @@ export class FindState {
     let result = true;
     switch (cmdName) {
       case FindCommandNames.ToggleFind:
-        this.findIsExpanded = ! this.findIsExpanded;
+        this.findIsExpanded = !this.findIsExpanded;
         break;
 
       case FindCommandNames.MatchCase:
-        this.matchCase = ! this.matchCase;
+        this.matchCase = !this.matchCase;
         break;
 
       case FindCommandNames.MatchWholeWord:
-        this.matchWholeWord = ! this.matchWholeWord;
+        this.matchWholeWord = !this.matchWholeWord;
         break;
 
       case FindCommandNames.FindPrevious: {
@@ -207,12 +204,11 @@ export class FindState {
     return result;
   }
 
-
-  private findTextIn(findIn: string, textToFind: string, matchCase: boolean, matchWholeWord: boolean) : boolean {
+  private findTextIn(findIn: string, textToFind: string, matchCase: boolean, matchWholeWord: boolean): boolean {
     return FieldUtils.findTextIn(findIn, textToFind, matchCase, matchWholeWord);
   }
 
-  private findPrevious(textToFind: string, matchCase = false, matchWholeWord = false) : boolean {
+  private findPrevious(textToFind: string, matchCase = false, matchWholeWord = false): boolean {
     if (this.snackbarService) {
       this.snackbarService.clearEntry();
     }
@@ -267,7 +263,7 @@ export class FindState {
         c = nCols - 1;
       }
 
-      if (! found) {
+      if (!found) {
         wrappedAround = true;
         //search from bottom up to selection
         r = nRows - 1;
@@ -318,7 +314,6 @@ export class FindState {
       } else {
         this.noMatchesFound();
       }
-
     } catch (ex) {
       found = false;
     }
@@ -378,7 +373,7 @@ export class FindState {
         c = 0;
       }
 
-      if (! found) {
+      if (!found) {
         wrappedAround = true;
         //search from top down to selection
         r = 0;

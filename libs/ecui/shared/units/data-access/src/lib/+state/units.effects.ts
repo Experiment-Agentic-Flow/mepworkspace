@@ -110,5 +110,8 @@ export class UnitsEffects {
     )
   );
 
-  constructor(private unitService: UnitService, private actions$: Actions) {}
+  constructor(
+    private unitService: UnitService,
+    private actions$: Actions
+  ) {}
 }

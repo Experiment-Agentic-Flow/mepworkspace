@@ -6,10 +6,9 @@ import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
   selector: 'twineworkspace-estimate-wbs-item-row',
   templateUrl: './estimate-wbs-item-row.component.html',
   styleUrls: ['./estimate-wbs-item-row.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class EstimateWbsItemRowComponent implements OnInit {
-
   wbs: BrowserListWbsItem;
   backgroundColor: string;
   hovered = false;
@@ -26,10 +25,9 @@ export class EstimateWbsItemRowComponent implements OnInit {
   @Output() wbsItemClicked = new EventEmitter<BrowserListWbsItem>();
   @Output() wbsItemDoubleClicked = new EventEmitter<BrowserListWbsItem>();
 
-  constructor() { }
+  constructor() {}
 
-  ngOnInit() {
-  }
+  ngOnInit() {}
 
   rowClicked() {
     if (this.disabled) {

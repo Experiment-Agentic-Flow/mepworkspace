@@ -52,7 +52,7 @@ export const QuantityTakeoffResolver: ResolveFn<boolean> = (): Observable<boolea
 
   return modelsApi.modelsLoaded$.pipe(
     // Wait for models to be loaded
-    filter(loaded => loaded === true),
+    filter((loaded) => loaded === true),
     take(1),
 
     // Once models are loaded, fetch the models data
@@ -63,7 +63,7 @@ export const QuantityTakeoffResolver: ResolveFn<boolean> = (): Observable<boolea
     switchMap(models => customPropertiesLoaded$.pipe(map(() => models))),
 
     // Trigger the download process with the fetched models
-    tap(models => {
+    tap((models) => {
       quantityTakeoffManagerFacade.downloadConnectModelsData(models);
     }),
 
@@ -74,7 +74,7 @@ export const QuantityTakeoffResolver: ResolveFn<boolean> = (): Observable<boolea
     }),
 
     // Handle errors properly
-    catchError(error => {
+    catchError((error) => {
       console.error('Error in QuantityTakeoffResolver:', error);
       return of(false);
     })

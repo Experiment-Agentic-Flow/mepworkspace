@@ -1,15 +1,28 @@
-<button class="primary-button centerVertical d-flex flex-row"
+<button
+  class="primary-button centerVertical d-flex flex-row"
   [attr.data-test-field]="dataTestField"
   [attr.data-product-id]="id ? id + 'Button' : null"
-  [ngClass]="[(isButtonMedium)? 'text-button-medium' : 'text-button', (isColorChanged)? 'primary-button-small' : 'text-button']"
-  id="{{id}}Button" [disabled]="disabled" [title]="title" [style.width]="width" [style.height]="height"
-  [style.border-radius]="borderRadius" [style.padding-left]="padding" [style.padding-right]="padding"
-  (click)="buttonClicked($event)" (keypress)="onKeyPress($event)" (keyup)="onKeyUp($event)">
+  [ngClass]="[
+    isButtonMedium ? 'text-button-medium' : 'text-button',
+    isColorChanged ? 'primary-button-small' : 'text-button',
+  ]"
+  id="{{ id }}Button"
+  [disabled]="disabled"
+  [title]="title"
+  [style.width]="width"
+  [style.height]="height"
+  [style.border-radius]="borderRadius"
+  [style.padding-left]="padding"
+  [style.padding-right]="padding"
+  (click)="buttonClicked($event)"
+  (keypress)="onKeyPress($event)"
+  (keyup)="onKeyUp($event)"
+>
   @if ((svgIcon || charIcon || icon) && !rightIcon) {
     <div style="padding-right: 0.5em">
       @if (svgIcon) {
         <div class="svg-size">
-          <img src="{{'../assets/images/' + svgIcon}}"/>
+          <img src="{{ '../assets/images/' + svgIcon }}" />
         </div>
       }
       @if (icon) {
@@ -18,16 +31,16 @@
         </div>
       }
       @if (charIcon) {
-        <span class="char-icon" id="{{id}}Left">{{charIcon}}</span>
+        <span class="char-icon" id="{{ id }}Left">{{ charIcon }}</span>
       }
     </div>
   }
-  <span class="flex-Fill">{{text}}</span>
+  <span class="flex-Fill">{{ text }}</span>
   @if ((svgIcon || charIcon || icon) && rightIcon) {
     <div style="padding-left: 0.7em">
       @if (svgIcon) {
         <div class="svg-size">
-          <img src="{{'../assets/images/' + svgIcon}}"/>
+          <img src="{{ '../assets/images/' + svgIcon }}" />
         </div>
       }
       @if (icon) {
@@ -36,7 +49,7 @@
         </div>
       }
       @if (charIcon) {
-        <span class="char-icon" id="{{id}}Right">{{charIcon}}</span>
+        <span class="char-icon" id="{{ id }}Right">{{ charIcon }}</span>
       }
     </div>
   }

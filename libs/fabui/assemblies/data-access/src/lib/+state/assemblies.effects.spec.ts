@@ -80,9 +80,7 @@ describe('AssembliesEffects', () => {
       of({ data: [mockAssembly], pagination: { pageIndex: 0, pageSize: 10, totalItems: 1 } })
     );
 
-    actions$.next(
-      AssembliesActions.loadAssemblies({ request: { pagination: { pageIndex: 0, pageSize: 10 } } })
-    );
+    actions$.next(AssembliesActions.loadAssemblies({ request: { pagination: { pageIndex: 0, pageSize: 10 } } }));
 
     const result = await firstValueFrom(effects.loadAssemblies$);
     expect(result).toEqual(
@@ -96,9 +94,7 @@ describe('AssembliesEffects', () => {
   it('should dispatch loadAssembliesFailure on service error', async () => {
     assembliesService.searchAssemblies.mockReturnValue(throwError(() => new Error('Network error')));
 
-    actions$.next(
-      AssembliesActions.loadAssemblies({ request: { pagination: { pageIndex: 0, pageSize: 10 } } })
-    );
+    actions$.next(AssembliesActions.loadAssemblies({ request: { pagination: { pageIndex: 0, pageSize: 10 } } }));
 
     const result = await firstValueFrom(effects.loadAssemblies$);
     expect(result).toEqual(AssembliesActions.loadAssembliesFailure({ error: 'Network error' }));
@@ -107,19 +103,17 @@ describe('AssembliesEffects', () => {
   it('should default to empty arrays when response data/pagination are missing', async () => {
     assembliesService.searchAssemblies.mockReturnValue(of({} as any));
 
-    actions$.next(
-      AssembliesActions.loadAssemblies({ request: { pagination: { pageIndex: 0, pageSize: 10 } } })
-    );
+    actions$.next(AssembliesActions.loadAssemblies({ request: { pagination: { pageIndex: 0, pageSize: 10 } } }));
 
-    const result = await firstValueFrom(effects.loadAssemblies$) as ReturnType<typeof AssembliesActions.loadAssembliesSuccess>;
+    const result = (await firstValueFrom(effects.loadAssemblies$)) as ReturnType<
+      typeof AssembliesActions.loadAssembliesSuccess
+    >;
     expect(result.assemblies).toEqual([]);
     expect(result.pagination).toEqual({});
   });
 
   it('should use provided apiMessagesContext in loadAssemblies$', async () => {
-    assembliesService.searchAssemblies.mockReturnValue(
-      of({ data: [], pagination: {} })
-    );
+    assembliesService.searchAssemblies.mockReturnValue(of({ data: [], pagination: {} }));
 
     actions$.next(
       AssembliesActions.loadAssemblies({
@@ -129,10 +123,7 @@ describe('AssembliesEffects', () => {
     );
 
     await firstValueFrom(effects.loadAssemblies$);
-    expect(assembliesService.searchAssemblies).toHaveBeenCalledWith(
-      expect.any(Object),
-      'custom-ctx'
-    );
+    expect(assembliesService.searchAssemblies).toHaveBeenCalledWith(expect.any(Object), 'custom-ctx');
   });
 
   // â”€â”€â”€ getAssembly$ â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€

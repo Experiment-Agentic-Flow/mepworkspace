@@ -492,8 +492,7 @@ export class ViewerIntegrationService {
     const interceptedIds = this.stateMachine.interceptSelection(selectableIds);
 
     const interceptChangedSet =
-      interceptedIds.length !== selectableIds.length ||
-      !interceptedIds.every((id, i) => id === selectableIds[i]);
+      interceptedIds.length !== selectableIds.length || !interceptedIds.every((id, i) => id === selectableIds[i]);
 
     // Resync the viewer whenever its internal selection disagrees with the
     // final app-level selection. This covers both "state machine expanded /
@@ -946,9 +945,7 @@ export class ViewerIntegrationService {
    * legacy mock (so counts/weights still approximate).
    */
   async getElementInfosForAssemblyPreview(elementIds: string[], fallbackDomain: DomainType): Promise<ElementInfo[]> {
-    return Promise.all(
-      elementIds.map((id, index) => this.resolveOneAssemblyPreviewElement(id, index, fallbackDomain))
-    );
+    return Promise.all(elementIds.map((id, index) => this.resolveOneAssemblyPreviewElement(id, index, fallbackDomain)));
   }
 
   private async resolveOneAssemblyPreviewElement(
@@ -972,8 +969,7 @@ export class ViewerIntegrationService {
     index: number
   ): ElementInfo {
     const props = v.properties;
-    const domain =
-      v.domain !== undefined && v.domain !== DomainType.None ? v.domain : this.inferDomain(props ?? null);
+    const domain = v.domain !== undefined && v.domain !== DomainType.None ? v.domain : this.inferDomain(props ?? null);
     const effectiveDomain = domain !== DomainType.None ? domain : fallbackDomain;
 
     return {
@@ -2462,11 +2458,7 @@ export class ViewerIntegrationService {
    * models argument when we intend to frame specific entities — that fits the
    * entire scene (including elements hidden by silent filter).
    */
-  private async fitCameraToModelsOrSelection(
-    viewer: any,
-    camera: any,
-    primary: Map<string, number[]>
-  ): Promise<void> {
+  private async fitCameraToModelsOrSelection(viewer: any, camera: any, primary: Map<string, number[]>): Promise<void> {
     const fit = camera.fitToView as (arg?: unknown) => unknown | Promise<unknown>;
     const tight = ViewerIntegrationService.ZOOM_TO_ELEMENTS_TIGHTNESS;
 
@@ -3518,10 +3510,7 @@ function fallbackBoundingBox(index: number): NonNullable<ViewerElementInfo['boun
  * Keys intentionally match what readStringProp / formatPartLength look for in
  * the selection-section component so description, material and length all appear.
  */
-function generateMockPropertiesForPreview(
-  index: number,
-  domain: DomainType
-): Record<string, unknown> {
+function generateMockPropertiesForPreview(index: number, domain: DomainType): Record<string, unknown> {
   const partType = MOCK_PART_TYPES[index % MOCK_PART_TYPES.length];
   const lengthMm = MOCK_LENGTHS_MM[index % MOCK_LENGTHS_MM.length];
 

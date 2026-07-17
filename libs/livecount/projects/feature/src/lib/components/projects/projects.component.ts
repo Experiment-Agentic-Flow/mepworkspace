@@ -11,7 +11,7 @@ import { featureScopeName } from '../../transloco.scope';
   selector: 'mep-estimation-projects',
   templateUrl: './projects.component.html',
   styleUrls: ['./projects.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class ProjectsComponent {
   @ViewChild('projectsGrid', { static: true }) projectsGrid: SharedProjectsComponent;
@@ -22,8 +22,7 @@ export class ProjectsComponent {
   constructor(
     private router: Router,
     private projectsFacade: ProjectsFacade
-  ) {
-  }
+  ) {}
 
   onCloseManageProjectPopup() {
     this.projectsGrid.isManageProjectPopUpVisible = false;

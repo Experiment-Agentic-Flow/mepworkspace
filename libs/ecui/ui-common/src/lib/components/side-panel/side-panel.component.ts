@@ -1,21 +1,21 @@
-import { Component, Input, Output, EventEmitter, ViewChild, ElementRef/*, HostListener*/ } from '@angular/core';
+import { Component, Input, Output, EventEmitter, ViewChild, ElementRef /*, HostListener*/ } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { IconButtonComponent } from '../buttons/icon-button/icon-button.component';
 import { ClickOnEnterOrSpaceDirective } from '@hcworkspace/ecui/utils-common';
 
 export const sidePanelConsts = {
-  key: 'sidepanel'
+  key: 'sidepanel',
 };
 
 @Component({
   selector: 'side-panel',
   host: {
-    "[class.pinUp]": "pinUp",
-    "[class.pinDown]": "!pinUp"
+    '[class.pinUp]': 'pinUp',
+    '[class.pinDown]': '!pinUp',
   },
   templateUrl: './side-panel.component.html',
   styleUrls: ['./side-panel.component.css'],
-  imports: [TranslocoDirective, IconButtonComponent, ClickOnEnterOrSpaceDirective]
+  imports: [TranslocoDirective, IconButtonComponent, ClickOnEnterOrSpaceDirective],
 })
 export class SidePanelComponent {
   @ViewChild('panel') panel: ElementRef;
@@ -36,7 +36,7 @@ export class SidePanelComponent {
   @Output() close = new EventEmitter();
 
   key = sidePanelConsts.key;
-  defaultColor = "#FFF"
+  defaultColor = '#FFF';
   /**
    * Whether or not the panel is visible.
    */

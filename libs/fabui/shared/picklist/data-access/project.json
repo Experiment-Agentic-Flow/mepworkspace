@@ -9,7 +9,10 @@
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": ["libs/fabui/shared/picklist/data-access/**/*.ts", "libs/fabui/shared/picklist/data-access/**/*.html"]
+        "lintFilePatterns": [
+          "libs/fabui/shared/picklist/data-access/**/*.ts",
+          "libs/fabui/shared/picklist/data-access/**/*.html"
+        ]
       }
     },
     "test": {

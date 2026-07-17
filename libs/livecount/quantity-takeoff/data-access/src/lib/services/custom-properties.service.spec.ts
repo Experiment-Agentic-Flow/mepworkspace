@@ -85,7 +85,7 @@ describe('CustomPropertiesService', () => {
                 'prop-002': 'Category',
               },
             },
-            '___custom_properties_activated_date____': {
+            ___custom_properties_activated_date____: {
               props: {
                 'prop-001': '2024-01-15T10:00:00.000Z',
               },
@@ -188,7 +188,13 @@ describe('CustomPropertiesService', () => {
 
   describe('saveCustomProperties', () => {
     const customProperties: PsetDefinition[] = [
-      { id: 'cp-001', propertyName: 'Wall Thickness', pSetName: '', propertyType: PropertyType.Count, activatedDate: '2024-01-15T10:00:00.000Z' as any },
+      {
+        id: 'cp-001',
+        propertyName: 'Wall Thickness',
+        pSetName: '',
+        propertyType: PropertyType.Count,
+        activatedDate: '2024-01-15T10:00:00.000Z' as any,
+      },
       { id: 'cp-002', propertyName: 'Category', pSetName: '', propertyType: PropertyType.StringValue },
     ];
 
@@ -245,7 +251,9 @@ describe('CustomPropertiesService', () => {
         // Act
         service.saveCustomProperties(customProperties, true).subscribe(() => {
           const [, , payload] = (psetServiceClient.updateDefinition as jest.Mock).mock.calls[0];
-          expect(payload.i18n['___custom_properties_activated_date____'].props['cp-001']).toBe('2024-01-15T10:00:00.000Z');
+          expect(payload.i18n['___custom_properties_activated_date____'].props['cp-001']).toBe(
+            '2024-01-15T10:00:00.000Z'
+          );
           done();
         });
       });
