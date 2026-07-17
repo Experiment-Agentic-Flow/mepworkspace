@@ -3,18 +3,30 @@ import { DISTRIBUTOR_PRICING_FEATURE_KEY, DistributorPricingState } from './dist
 
 const getDistributorPricingState = createFeatureSelector<DistributorPricingState>(DISTRIBUTOR_PRICING_FEATURE_KEY);
 
-const getPricingRequestId = createSelector(getDistributorPricingState, (state: DistributorPricingState) => state.pricingRequestId);
+const getPricingRequestId = createSelector(
+  getDistributorPricingState,
+  (state: DistributorPricingState) => state.pricingRequestId
+);
 
-const getSelectedDistributors = createSelector(getDistributorPricingState, (state: DistributorPricingState) => state.selectedDistributors);
+const getSelectedDistributors = createSelector(
+  getDistributorPricingState,
+  (state: DistributorPricingState) => state.selectedDistributors
+);
 
-const getIsApplyingPrices = createSelector(getDistributorPricingState, (state: DistributorPricingState) => state.isApplyingPrices);
+const getIsApplyingPrices = createSelector(
+  getDistributorPricingState,
+  (state: DistributorPricingState) => state.isApplyingPrices
+);
 
-const displayAlternatesItems = createSelector(getDistributorPricingState, (state: DistributorPricingState) => state.displayAlternatesItems);
+const displayAlternatesItems = createSelector(
+  getDistributorPricingState,
+  (state: DistributorPricingState) => state.displayAlternatesItems
+);
 
 export const distributorPricingQuery = {
   getDistributorPricingState,
   getPricingRequestId,
   getSelectedDistributors,
   getIsApplyingPrices,
-  displayAlternatesItems
+  displayAlternatesItems,
 };

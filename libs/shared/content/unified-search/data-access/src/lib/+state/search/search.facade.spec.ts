@@ -24,13 +24,16 @@ describe('SearchFacade', () => {
   describe('pageNumber$', () => {
     it('should return the page number of search results paging', () => {
       const mockStore = TestBed.inject(ScopedStore);
-      mockStore.select = jest.fn().mockName('select').mockImplementation((selector) => {
-        if (selector.name === SearchQuery.getPageNumber.name) {
-          return of(2);
-        }
+      mockStore.select = jest
+        .fn()
+        .mockName('select')
+        .mockImplementation((selector) => {
+          if (selector.name === SearchQuery.getPageNumber.name) {
+            return of(2);
+          }
 
-        return EMPTY;
-      });
+          return EMPTY;
+        });
 
       const subject = TestBed.inject(SearchFacade);
 
@@ -45,13 +48,16 @@ describe('SearchFacade', () => {
     [true, false].forEach((testCase) => {
       it('should return the current status of search', (done) => {
         const mockStore = TestBed.inject(ScopedStore);
-        mockStore.select = jest.fn().mockName('select').mockImplementation((selector) => {
-          if (selector.name === SearchQuery.getSearchFailed.name) {
-            return of(testCase);
-          }
+        mockStore.select = jest
+          .fn()
+          .mockName('select')
+          .mockImplementation((selector) => {
+            if (selector.name === SearchQuery.getSearchFailed.name) {
+              return of(testCase);
+            }
 
-          return EMPTY;
-        });
+            return EMPTY;
+          });
 
         const subject = TestBed.inject(SearchFacade);
 
@@ -66,13 +72,16 @@ describe('SearchFacade', () => {
   describe('pageSize$', () => {
     it('should return the current page size', () => {
       const mockStore = TestBed.inject(ScopedStore);
-      mockStore.select = jest.fn().mockName('select').mockImplementation((selector) => {
-        if (selector === SearchQuery.getPageSize) {
-          return of(60);
-        }
+      mockStore.select = jest
+        .fn()
+        .mockName('select')
+        .mockImplementation((selector) => {
+          if (selector === SearchQuery.getPageSize) {
+            return of(60);
+          }
 
-        return EMPTY;
-      });
+          return EMPTY;
+        });
 
       const subject = TestBed.inject(SearchFacade);
 
@@ -85,13 +94,16 @@ describe('SearchFacade', () => {
   describe('searchResults$', () => {
     it('should return the list of search results', () => {
       const mockStore = TestBed.inject(ScopedStore);
-      mockStore.select = jest.fn().mockName('select').mockImplementation((selector) => {
-        if (selector === SearchQuery.getSearchResults) {
-          return of(['search-result-1', 'search-result-2']);
-        }
+      mockStore.select = jest
+        .fn()
+        .mockName('select')
+        .mockImplementation((selector) => {
+          if (selector === SearchQuery.getSearchResults) {
+            return of(['search-result-1', 'search-result-2']);
+          }
 
-        return EMPTY;
-      });
+          return EMPTY;
+        });
 
       const subject = TestBed.inject(SearchFacade);
 
@@ -105,13 +117,16 @@ describe('SearchFacade', () => {
   describe('searchTerm$', () => {
     it('should return the current search term', () => {
       const mockStore = TestBed.inject(ScopedStore);
-      mockStore.select = jest.fn().mockName('select').mockImplementation((selector) => {
-        if (selector === SearchQuery.getSearchTerm) {
-          return of('search-term');
-        }
+      mockStore.select = jest
+        .fn()
+        .mockName('select')
+        .mockImplementation((selector) => {
+          if (selector === SearchQuery.getSearchTerm) {
+            return of('search-term');
+          }
 
-        return EMPTY;
-      });
+          return EMPTY;
+        });
 
       const subject = TestBed.inject(SearchFacade);
 
@@ -124,12 +139,15 @@ describe('SearchFacade', () => {
   describe('searchResultsCleared$', () => {
     it('should return the flag indicating that search results have been cleared', () => {
       const mockStore = TestBed.inject(ScopedStore);
-      mockStore.select = jest.fn().mockName('select').mockImplementation((selector) => {
-        if (selector === SearchQuery.getSearchResultsCleared) {
-          return of(true);
-        }
-        return EMPTY;
-      });
+      mockStore.select = jest
+        .fn()
+        .mockName('select')
+        .mockImplementation((selector) => {
+          if (selector === SearchQuery.getSearchResultsCleared) {
+            return of(true);
+          }
+          return EMPTY;
+        });
 
       const subject = TestBed.inject(SearchFacade);
 
@@ -142,13 +160,16 @@ describe('SearchFacade', () => {
   describe('totalResultsCount$', () => {
     it('should return the total count of search results', () => {
       const mockStore = TestBed.inject(ScopedStore);
-      mockStore.select = jest.fn().mockName('select').mockImplementation((selector) => {
-        if (selector === SearchQuery.getTotalResultsCount) {
-          return of(9);
-        }
+      mockStore.select = jest
+        .fn()
+        .mockName('select')
+        .mockImplementation((selector) => {
+          if (selector === SearchQuery.getTotalResultsCount) {
+            return of(9);
+          }
 
-        return EMPTY;
-      });
+          return EMPTY;
+        });
 
       const subject = TestBed.inject(SearchFacade) as SearchFacade;
 
@@ -159,23 +180,26 @@ describe('SearchFacade', () => {
     });
   });
 
-     describe('resultDetails$', () => {
+  describe('resultDetails$', () => {
     it('should return the result details of search results', () => {
       const mockStore = TestBed.inject(ScopedStore);
-      mockStore.select = jest.fn().mockName('select').mockImplementation((selector) => {
-        if (selector.name === SearchQuery.getResultDetails.name) {
-          return of([{ id: 'id', items:[{ id: 'id', productName: 'name' }] }]);
-        }
+      mockStore.select = jest
+        .fn()
+        .mockName('select')
+        .mockImplementation((selector) => {
+          if (selector.name === SearchQuery.getResultDetails.name) {
+            return of([{ id: 'id', items: [{ id: 'id', productName: 'name' }] }]);
+          }
 
-        return EMPTY;
-      });
+          return EMPTY;
+        });
 
       const subject = TestBed.inject(SearchFacade);
 
       const emits = [];
       subject.resultDetails$.subscribe((result) => emits.push(result));
 
-      expect(emits[0]).toEqual([{ id: 'id', items:[{ id: 'id', productName: 'name' }] }]);
+      expect(emits[0]).toEqual([{ id: 'id', items: [{ id: 'id', productName: 'name' }] }]);
     });
   });
 

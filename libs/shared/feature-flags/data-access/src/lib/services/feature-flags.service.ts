@@ -16,7 +16,7 @@ export class MepFeatureService {
     @Inject(MepFeatureConfigService) private env: MepFeatureConfig,
     private httpClient: HttpClient,
     private mepToastService: MepToastService
-  ) { }
+  ) {}
 
   requestFeatureFlags(): Observable<string[]> {
     return this.httpClient.get<string[]>(this.env.featureFlagURI + '/v3/flags/listavailable').pipe(

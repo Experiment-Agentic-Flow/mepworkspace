@@ -9,6 +9,10 @@ export const clearSanitizedView = createAction('[Content List Management] Clear 
 
 export const acceptAllSanitizedItems = createAction('[Content List Management] Accept All Sanitized Items');
 
-export const acceptAllSanitizedItemsSuccess = createAction('[Content List Management] Accept All Sanitized Items Success');
+export const acceptAllSanitizedItemsSuccess = createAction(
+  '[Content List Management] Accept All Sanitized Items Success'
+);
 
-export const acceptAllSanitizedItemsFailure = createAction('[Content List Management] Accept All Sanitized Items Failure');
+export const acceptAllSanitizedItemsFailure = createAction(
+  '[Content List Management] Accept All Sanitized Items Failure'
+);

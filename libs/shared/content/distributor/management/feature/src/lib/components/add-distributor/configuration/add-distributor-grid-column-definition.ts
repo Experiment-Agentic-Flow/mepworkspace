@@ -14,7 +14,7 @@ export class AddDistributorGridColumnDefinition {
       dataField: 'name',
       caption: this.translocoService.translate('distributorManagement.distributorsGrid.distributorName'),
       sortIndex: 0,
-      sortOrder: 'asc'
+      sortOrder: 'asc',
     });
   }
 

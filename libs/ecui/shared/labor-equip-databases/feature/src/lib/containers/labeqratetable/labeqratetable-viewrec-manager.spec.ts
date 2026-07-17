@@ -5,6 +5,7 @@ import { BaseRateColumn, LabEqRateTableDto, LabEqRateTableMemberDto, LabEqTradeD
 import { LabEqRateTable, LabEqRateTableMemberRow, LabEqTypeId } from "./lab-eq-rate-table";
 import { LabEqRateTableViewRecManager } from "./labeqratetable-viewrec-manager";
 import { ViewState } from "@hcworkspace/ecui/ui-common";
+import { ShowCustomColumnType } from "./show-custom-column-type";
 
 describe(LabEqRateTableViewRecManager.name, () => {
   let labEqRateTableViewRecManager: LabEqRateTableViewRecManager;
@@ -320,6 +321,74 @@ describe(LabEqRateTableViewRecManager.name, () => {
       expect(labEqRateTable.multiplier).toEqual(1);
 
     })
+  });
+
+  describe('formatFieldValue', () => {
+    it('should format value with percent suffix for Percent-type column in Percent mode using P2:Z- format', () => {
+      // Arrange
+      const recs = labEqRateTableViewRecManager.getViewRecs() as LabEqRateTableMemberRow[];
+      const rec = recs[0];
+      // userRateColumns[1] is urc2 (Percent type); rec.memberUserRates[1].value = 100
+      labEqRateTableViewRecManager.showCustomColumnType = ShowCustomColumnType.Percent;
+
+      // Act
+      const result = labEqRateTableViewRecManager.fieldValueFormatter(
+        rec, 100, 'memberUserRates[1].value', DataType.Number, 'P2:Z-', undefined
+      );
+
+      // Assert
+      expect(result).toContain('%');
+      expect(result.endsWith('%')).toBe(true);
+    });
+
+    it('should format the computed amount as C2 for Percent-type column in Amount mode', () => {
+      // Arrange
+      const recs = labEqRateTableViewRecManager.getViewRecs() as LabEqRateTableMemberRow[];
+      const rec = recs[0];
+      // userRateColumns[1] is urc2 (Percent type); rec.memberUserRates[1].amount = 20
+      labEqRateTableViewRecManager.showCustomColumnType = ShowCustomColumnType.Amount;
+
+      // Act
+      const result = labEqRateTableViewRecManager.fieldValueFormatter(
+        rec, 100, 'memberUserRates[1].value', DataType.Number, 'N2', undefined
+      );
+
+      // Assert
+      expect(result).toMatch(/^\$?\d/);
+      expect(result.endsWith('%')).toBe(false);
+    });
+
+    it('should use default format string for non-Percent-type columns', () => {
+      // Arrange
+      const recs = labEqRateTableViewRecManager.getViewRecs() as LabEqRateTableMemberRow[];
+      const rec = recs[0];
+      // userRateColumns[0] is urc1 (Amount type); falls through to default FormatValue.format
+
+      // Act
+      const result = labEqRateTableViewRecManager.fieldValueFormatter(
+        rec, 10, 'memberUserRates[0].amount', DataType.Number, 'C2', undefined
+      );
+
+      // Assert
+      expect(result).toBeDefined();
+      expect(result.endsWith('%')).toBe(false);
+    });
+
+    it('should return empty string when value is undefined for Percent-type column in Percent mode', () => {
+      // Arrange
+      const recs = labEqRateTableViewRecManager.getViewRecs() as LabEqRateTableMemberRow[];
+      const rec = recs[0];
+      labEqRateTableViewRecManager.showCustomColumnType = ShowCustomColumnType.Percent;
+      // P2:Z- format blanks zero values natively
+
+      // Act
+      const result = labEqRateTableViewRecManager.fieldValueFormatter(
+        rec, undefined, 'memberUserRates[1].value', DataType.Number, 'P2:Z-', undefined
+      );
+
+      // Assert
+      expect(result).toBe('');
+    });
   });
 
   describe('doCalculationForRateTableMembers', () => {

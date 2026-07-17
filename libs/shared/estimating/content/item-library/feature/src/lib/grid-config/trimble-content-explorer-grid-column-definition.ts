@@ -1,12 +1,16 @@
 import { Injectable } from '@angular/core';
-import { MEPColumnOptions, createColumnOptions, createRangeRule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MEPColumnOptions, createColumnOptions, createCustomRule, createRangeRule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@jsverse/transloco';
 import { featureScopeName } from '../transloco.scope';
 import { LaborHoursCellTemplateComponent } from '@hcworkspace/shared/estimating/user-interface/content';
+import { createNetPriceRangeValidator } from '@hcworkspace/hcui/takeoff/shared/util';
+import { TranslocoLocaleService } from '@jsverse/transloco-locale';
 
 @Injectable()
 export class TrimbleContentExplorerGridColumnDefinition {
-  constructor(private translocoService: TranslocoService) {}
+  constructor(private translocoService: TranslocoService,
+    private translocoLocaleService: TranslocoLocaleService
+  ) {}
 
   discountMultiplier = createColumnOptions({
     caption: this.translocoService.translate(
@@ -44,6 +48,18 @@ export class TrimbleContentExplorerGridColumnDefinition {
         message: this.translocoService.translate(
           `${featureScopeName}.trimbleContentExplorer.gridColumns.netPriceGreater`
         ),
+      }),
+      createCustomRule({
+        reevaluate: true,
+        validationCallback: createNetPriceRangeValidator({
+          message: (args) =>
+            this.translocoService.translate(`${featureScopeName}.trimbleContentExplorer.gridColumns.netPriceDiscountMultiplierRange`, {
+              maxNetPrice: this.translocoLocaleService.localizeNumber(args[0], 'decimal', undefined, {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2,
+                    }),
+            }),
+        }),
       }),
     ],
   });

@@ -1,12 +1,19 @@
-import { SessionResponse } from "../models/session-response.model";
-import { mepChatBotInitialState, mepChatBotReducer, MepChatBotState } from "./mep-chat-bot.reducer";
-import { CloseChatBot, InitializeSessionFailure, InitializeSessionSuccess, OpenChatBot, RefreshSessionFailure, RefreshSessionSuccess } from "./mep-chat-bot.actions";
+import { SessionResponse } from '../models/session-response.model';
+import { mepChatBotInitialState, mepChatBotReducer, MepChatBotState } from './mep-chat-bot.reducer';
+import {
+  CloseChatBot,
+  InitializeSessionFailure,
+  InitializeSessionSuccess,
+  OpenChatBot,
+  RefreshSessionFailure,
+  RefreshSessionSuccess,
+} from './mep-chat-bot.actions';
 
 describe('MepChatBotReducer', () => {
   let mockSessionResponse = {
     conversationId: 'conv123',
     expiresIn: 3600,
-    token: 'token-test'
+    token: 'token-test',
   } as SessionResponse;
 
   class FakeState implements MepChatBotState {
@@ -39,7 +46,7 @@ describe('MepChatBotReducer', () => {
 
     const action = new CloseChatBot();
     const newState = mepChatBotReducer(fake, action);
-    
+
     expect(newState.isChatBotOpen).toBeFalsy();
   });
 
@@ -57,7 +64,7 @@ describe('MepChatBotReducer', () => {
 
     const action = new InitializeSessionFailure(null);
     const newState = mepChatBotReducer(fake, action);
-    
+
     expect(newState.sessionResponse).toEqual(null);
   });
 
@@ -75,7 +82,7 @@ describe('MepChatBotReducer', () => {
 
     const action = new RefreshSessionFailure(null);
     const newState = mepChatBotReducer(fake, action);
-    
+
     expect(newState.sessionResponse).toEqual(null);
   });
 });

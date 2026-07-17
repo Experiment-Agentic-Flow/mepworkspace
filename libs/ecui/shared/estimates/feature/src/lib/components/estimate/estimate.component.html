@@ -424,6 +424,7 @@
     [id]="'add-item-estimate-modal'"
     [backgroundColor]="'#F3F3F7'"
     [class]="['h-100', 'p-4']"
+    [border]="true"    
     #estimateAddItemPopup
     >
     @if (showAddItemScreen) {
@@ -431,7 +432,6 @@
         [id]="'add-item-estimate'"
         [attributeWbsTypeIds]="attributeWbsTypeIds"
         [estimateId]="estimate?.id"
-        [projectId]="estimate?.projectId"
         (okClicked)="closeEstimateAddItemPopup($event, true)"
         (cancelClicked)="closeEstimateAddItemPopup($event, false)"
         #estimateAddItem

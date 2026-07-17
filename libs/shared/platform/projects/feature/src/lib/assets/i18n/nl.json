@@ -45,6 +45,6 @@
   "searchProject": "Zoeken",
   "deleteProjectsConfirmationTitle": "Project Verwijderen",
   "deleteProjectsConfirmationMessage": "Als u dit project verwijdert, worden ook de projectgegevens in Trimble Connect verwijderd. <br/> <br/> Deze actie kan niet ongedaan worden gemaakt. Weet u zeker dat u wilt doorgaan?",
-  "deleteProjectsConfirmationButton":"Project Verwijderen",
-  "deleteProjectsCancelButton":"Annuleren"
+  "deleteProjectsConfirmationButton": "Project Verwijderen",
+  "deleteProjectsCancelButton": "Annuleren"
 }

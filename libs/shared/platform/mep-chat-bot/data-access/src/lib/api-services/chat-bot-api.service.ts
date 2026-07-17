@@ -13,7 +13,7 @@ import { CmsAuthService } from '../services/cms-auth.service';
 export class ChatBotApiService implements ChatBotApi {
   constructor(
     private cmsAuthService: CmsAuthService,
-    private mepChatBotFacade: MepChatBotFacade, 
+    private mepChatBotFacade: MepChatBotFacade,
     private mepAuthenticationFacade: MepAuthenticateFacade
   ) {}
   agentName = this.cmsAuthService.agentName;

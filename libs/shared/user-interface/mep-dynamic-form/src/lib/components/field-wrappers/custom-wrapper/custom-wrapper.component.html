@@ -1,7 +1,12 @@
 <!--Note:  props are additional properties added to a fieldGroup made available because this component extends FieldWrapper -->
-<div class="custom-wrapper-container"  [ngClass]="{'col' : props.inline}">
-  <label class="theme-input-label" [ngClass]="{'label inline' : props.inline}" [class.theme-input-required-asterisk]="props.required">{{ props.label }}</label>
-  <div [ngClass]="{'inline' : props.inline}">
+<div class="custom-wrapper-container" [ngClass]="{ col: props.inline }">
+  <label
+    class="theme-input-label"
+    [ngClass]="{ 'label inline': props.inline }"
+    [class.theme-input-required-asterisk]="props.required"
+    >{{ props.label }}</label
+  >
+  <div [ngClass]="{ inline: props.inline }">
     <ng-container #fieldComponent></ng-container>
   </div>
 </div>

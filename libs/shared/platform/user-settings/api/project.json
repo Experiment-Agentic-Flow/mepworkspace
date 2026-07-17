@@ -3,6 +3,6 @@
   "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/shared/platform/user-settings/api/src",
   "prefix": "mep",
-  "tags": ["scope:shared","type:api"],
+  "tags": ["scope:shared", "type:api"],
   "projectType": "library"
 }

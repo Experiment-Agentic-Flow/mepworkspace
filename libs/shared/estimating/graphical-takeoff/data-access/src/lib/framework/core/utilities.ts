@@ -588,7 +588,7 @@ export default class Utilities implements OnDestroy {
       const isDimensionLine = obj.groupType === AnnotationGroupType.dimension;
 
       if (
-        (isDimensionLine || this.decoration.showHorizontalLengths === 'whenSelected') &&
+        (isDimensionLine || this.decoration.showSegmentLengths === 'whenSelected') &&
         obj.counted &&
         obj.length > 0 &&
         !obj.isIsometric
@@ -602,8 +602,11 @@ export default class Utilities implements OnDestroy {
       }
     } else if (obj.type === 'circle') {
       if (obj.decorations && obj.decorations.length > 0) {
-        const containsAdderOrElevation = obj.adder || obj.elevation;
-        if (containsAdderOrElevation) {
+        const containsAdderOrElevation =
+          (obj.adder || obj.elevation) && this.decoration.showVerticalLengths !== 'never';
+        const containsWhenSelectedPointText =
+          'pointText' in obj && obj.pointText && this.decoration.showPointText === 'whenSelected';
+        if (containsAdderOrElevation || containsWhenSelectedPointText) {
           showDecorations = true;
         }
       }

@@ -40,9 +40,7 @@ describe('CountrySelectComponent', () => {
         TranslocoTestingModule,
       ],
       declarations: [CountrySelectComponent],
-      providers: [{ provide: TranslocoService, useFactory: () => translocoServiceStub },
-        provideZoneChangeDetection()
-      ],
+      providers: [{ provide: TranslocoService, useFactory: () => translocoServiceStub }, provideZoneChangeDetection()],
     }).compileComponents();
   }));
 

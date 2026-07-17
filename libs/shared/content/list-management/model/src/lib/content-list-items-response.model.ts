@@ -1,4 +1,4 @@
-import { ContentListItem } from "./content-list-item.model";
+import { ContentListItem } from './content-list-item.model';
 
 export interface ContentListItemsResponse {
   data: ContentListItem[];

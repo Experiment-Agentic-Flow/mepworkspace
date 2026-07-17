@@ -1,5 +1,7 @@
+// NOTE: 'fabui-viewer-mode' (viewer mode preference) was removed in the FAB-611
+// §8.4 decommission — the federated viewer is the only implementation; a stale
+// localStorage value is simply ignored.
 export const STORAGE_KEYS = {
-  viewerMode: 'fabui-viewer-mode',
   mockDataMode: 'fabui-sandbox-mock-data-mode',
   extraMockProjects: 'fabui-extra-mock-projects',
   shopModeEntry: 'fabui-shop-mode-entry',

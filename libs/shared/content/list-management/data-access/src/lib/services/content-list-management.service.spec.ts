@@ -543,8 +543,9 @@ describe('ContentListManagementService', () => {
       // Act
       const emits = [];
       subject.sanitizedItemsCount(categories).subscribe((response) => emits.push(response));
-      const testRequest = httpTestingController
-        .expectOne(`${listManagementURI}/contentlist/items/sanitized/count?categories=category1&categories=category2`);
+      const testRequest = httpTestingController.expectOne(
+        `${listManagementURI}/contentlist/items/sanitized/count?categories=category1&categories=category2`
+      );
       testRequest.flush(5);
 
       expect(testRequest.request.method).toEqual('GET');
