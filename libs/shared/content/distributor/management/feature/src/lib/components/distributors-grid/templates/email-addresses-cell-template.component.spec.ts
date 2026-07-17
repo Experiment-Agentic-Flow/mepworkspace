@@ -1,9 +1,9 @@
 import { Component, provideZoneChangeDetection } from '@angular/core';
-import { TestBed, fakeAsync, tick, waitForAsync } from "@angular/core/testing";
-import { DxDataGridModule, DxTemplateModule, DxTooltipModule } from "devextreme-angular";
-import { EmailAddressesCellTemplateComponent } from "./email-addresses-cell-template.component";
-import { MockComponent } from "ng-mocks";
-import { ChipComponent } from "@hcworkspace/shared/user-interface/mep-chips";
+import { TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
+import { DxDataGridModule, DxTemplateModule, DxTooltipModule } from 'devextreme-angular';
+import { EmailAddressesCellTemplateComponent } from './email-addresses-cell-template.component';
+import { MockComponent } from 'ng-mocks';
+import { ChipComponent } from '@hcworkspace/shared/user-interface/mep-chips';
 import { validateDevExtremeLicense } from 'devextreme-validator';
 import { provideNgReflectAttributes } from '@angular/core';
 
@@ -14,36 +14,33 @@ validateDevExtremeLicense();
     <dxi-data-grid-column dataField="emailAddresses" cellTemplate="emailAddressesTemplate"></dxi-data-grid-column>
     <mep-email-addresses-template></mep-email-addresses-template>
   </dx-data-grid>`,
-  standalone: false
-}) class WrapperComponent {
+  standalone: false,
+})
+class WrapperComponent {
   dataSource = [
     {
       contacts: [
         {
           id: 'contact-1',
-          email: 'email-1'
+          email: 'email-1',
         },
         {
           id: 'contact-2',
-          email: 'email-2'
-        }
-      ]
-    }
+          email: 'email-2',
+        },
+      ],
+    },
   ];
 }
 
 describe('EmailAddressesCellTemplateComponent', () => {
-  beforeEach(
-    waitForAsync(() => {
-      TestBed.configureTestingModule({
-        imports: [DxDataGridModule, DxTemplateModule, DxTooltipModule],
-        declarations: [WrapperComponent, EmailAddressesCellTemplateComponent, MockComponent(ChipComponent)],
-        providers: [provideNgReflectAttributes(),
-        provideZoneChangeDetection()
-      ],
-      }).compileComponents();
-    })
-  );
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      imports: [DxDataGridModule, DxTemplateModule, DxTooltipModule],
+      declarations: [WrapperComponent, EmailAddressesCellTemplateComponent, MockComponent(ChipComponent)],
+      providers: [provideNgReflectAttributes(), provideZoneChangeDetection()],
+    }).compileComponents();
+  }));
 
   it('should create', () => {
     const fixture = TestBed.createComponent(WrapperComponent);
@@ -89,8 +86,8 @@ describe('EmailAddressesCellTemplateComponent', () => {
     const text = mainChip.getAttribute('ng-reflect-text');
 
     expect(mainChip).toBeTruthy();
-    expect(color).toEqual("#252a2e");
-    expect(backgroundColor).toEqual("#cbcdd6");
+    expect(color).toEqual('#252a2e');
+    expect(backgroundColor).toEqual('#cbcdd6');
     expect(text).toEqual(component.dataSource[0].contacts[0].email);
   }));
 
@@ -120,8 +117,8 @@ describe('EmailAddressesCellTemplateComponent', () => {
     const text = mainChip.getAttribute('ng-reflect-text');
 
     expect(mainChip).toBeTruthy();
-    expect(color).toEqual("#252a2e");
-    expect(backgroundColor).toEqual("#cbcdd6");
+    expect(color).toEqual('#252a2e');
+    expect(backgroundColor).toEqual('#cbcdd6');
     expect(text).toEqual(`+ ${component.dataSource[0].contacts.length - 1}`);
   }));
 });

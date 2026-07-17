@@ -206,7 +206,9 @@ export class ProjectsComponent implements OnInit {
     const dialogOptions = createDialogOptions({
       title: this.translocoService.translate(`${this.translocoScopeName()}.deleteProjectsConfirmationTitle`),
       message: this.translocoService.translate(`${this.translocoScopeName()}.deleteProjectsConfirmationMessage`),
-      primaryButtonText: this.translocoService.translate(`${this.translocoScopeName()}.deleteProjectsConfirmationButton`),
+      primaryButtonText: this.translocoService.translate(
+        `${this.translocoScopeName()}.deleteProjectsConfirmationButton`
+      ),
       secondaryButtonText: this.translocoService.translate(`${this.translocoScopeName()}.deleteProjectsCancelButton`),
       dialogWidth: '380px',
       useInnerHTML: true,

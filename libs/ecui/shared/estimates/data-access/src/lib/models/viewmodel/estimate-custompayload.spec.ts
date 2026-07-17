@@ -1,8 +1,10 @@
-import { MEPEstimateCustomPayload } from './mep-estimate-custom-payload'
+import { MEPEstimateCustomPayload } from './mep-estimate-custom-payload';
 
 describe('MEPEstimateCustomPayload', () => {
-  const wbsPayload = '{ "jobEstimate": {"jobSize":100,"jobUnit":"m2"}, "wbs": {"attributeWbsTypeIds":["wid1"],"alternateWbsTypeIds":["wid2"]}}';
-  const fullPayload = '{ "misc": {"createdBy": "me"}, "client": {"address1": "home"}, "jobEstimate": {"jobSize": 100, "jobUnit":"m2"}, "wbs": {"attributeWbsTypeIds":[],"alternateWbsTypeIds":[]}}';
+  const wbsPayload =
+    '{ "jobEstimate": {"jobSize":100,"jobUnit":"m2"}, "wbs": {"attributeWbsTypeIds":["wid1"],"alternateWbsTypeIds":["wid2"]}}';
+  const fullPayload =
+    '{ "misc": {"createdBy": "me"}, "client": {"address1": "home"}, "jobEstimate": {"jobSize": 100, "jobUnit":"m2"}, "wbs": {"attributeWbsTypeIds":[],"alternateWbsTypeIds":[]}}';
 
   describe('constructor', () => {
     it('should initialize with default empty sections when no payload is provided', () => {

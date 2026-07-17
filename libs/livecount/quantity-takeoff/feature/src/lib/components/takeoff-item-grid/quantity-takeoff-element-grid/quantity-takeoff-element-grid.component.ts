@@ -7,7 +7,8 @@ import {
   Input,
   ViewChild,
   AfterViewInit,
-  signal, OnChanges,
+  signal,
+  OnChanges,
   afterNextRender,
 } from '@angular/core';
 import {
@@ -147,12 +148,12 @@ export class TakeoffElementGridComponent implements OnInit, OnDestroy, OnChanges
   }
 
   private scrollToLeft(top: undefined | number = undefined) {
-      const scrollLeft : { left: number; top?: number } = {left : this.parentGridScrollValue};
-      if (top !== undefined) {
-        scrollLeft['top'] = top;
-      }
-      const scrollable = this.elementGrid.dxGrid?.instance?.getScrollable();
-      scrollable?.scrollTo(scrollLeft);
+    const scrollLeft: { left: number; top?: number } = { left: this.parentGridScrollValue };
+    if (top !== undefined) {
+      scrollLeft['top'] = top;
+    }
+    const scrollable = this.elementGrid.dxGrid?.instance?.getScrollable();
+    scrollable?.scrollTo(scrollLeft);
   }
 
   private setUpGridOptions() {

@@ -2,10 +2,13 @@ import { Directive, Input, Renderer2, ElementRef, OnChanges, SimpleChanges } fro
 
 @Directive({
   selector: '[mepSpinner]',
-  standalone: false
+  standalone: false,
 })
 export class SpinnerDirective implements OnChanges {
-  constructor(elementRef: ElementRef, private renderer: Renderer2) {
+  constructor(
+    elementRef: ElementRef,
+    private renderer: Renderer2
+  ) {
     this.background = renderer.createElement('div');
     renderer.setAttribute(this.background, 'data-test', 'mep-spinner-background');
     renderer.setAttribute(this.background, 'class', 'mep-spinner-background');

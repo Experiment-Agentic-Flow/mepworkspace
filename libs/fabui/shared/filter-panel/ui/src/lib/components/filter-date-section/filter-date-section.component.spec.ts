@@ -730,6 +730,5 @@ describe('FilterDateSectionComponent', () => {
         component.onExpandedChange(event as any);
       }).not.toThrow();
     });
-
   });
 });

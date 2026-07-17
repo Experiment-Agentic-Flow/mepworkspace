@@ -101,9 +101,4 @@ export const addModelVersionSuccess = createAction(
   ModelsActionTypes.addModelVersionSuccess,
   props<{ model: Model3D }>()
 );
-export const addModelVersionError = createAction(
-  ModelsActionTypes.addModelVersionError,
-  props<{ error: any }>()
-);
-
-
+export const addModelVersionError = createAction(ModelsActionTypes.addModelVersionError, props<{ error: any }>());

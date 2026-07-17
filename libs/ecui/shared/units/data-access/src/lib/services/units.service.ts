@@ -7,7 +7,7 @@ import { UnitConfig } from '../config/unit.config';
 import { UnitDto } from '../models/dto/unit-dto';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class UnitService {
   private headers = new HttpHeaders({ 'Content-Type': 'application/json', 'Accept-Language': 'en-US' });
@@ -16,7 +16,10 @@ export class UnitService {
   private readonly apiUri = this.env.unitURI;
 
   getUnitsMetaData(): Observable<UnitOfMeasureAndMetadata> {
-    return this.client.get<UnitOfMeasureAndMetadata>(`${this.apiUri}/unitofmeasures/UnitsMetadata`, this.getRequestOptions());
+    return this.client.get<UnitOfMeasureAndMetadata>(
+      `${this.apiUri}/unitofmeasures/UnitsMetadata`,
+      this.getRequestOptions()
+    );
   }
 
   add<UnitDto>(value: UnitDto): Observable<UnitDto> {
@@ -35,11 +38,11 @@ export class UnitService {
     return this.client.get<UnitDto>(`${this.apiUri}/unitofmeasures/${id}/restore`, this.getRequestOptions());
   }
 
-  private getRequestOptions(): {headers: HttpHeaders} {
+  private getRequestOptions(): { headers: HttpHeaders } {
     const languageId = localStorage.getItem('languageId');
     if (languageId) {
       this.headers = this.headers.set('Accept-Language', languageId);
     }
-    return {headers: this.headers};
+    return { headers: this.headers };
   }
 }

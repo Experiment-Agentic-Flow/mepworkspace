@@ -14,7 +14,7 @@ import { UnitConversionService } from '../../services/unit-conversion.service';
 
 @Directive({
   selector: '[mepSpinner]',
-  standalone: true
+  standalone: true,
 })
 class MepSpinnerDirectiveStub {
   @Input() mepSpinner;
@@ -30,25 +30,29 @@ describe('MaterialDetailsComponent', () => {
   const mockGridOptions: MEPGridOptions = {
     columns: null,
     editing: {
-      mode: 'cell'
+      mode: 'cell',
     },
     wordWrapEnabled: true,
     height: '100%',
     width: '100%',
     scrolling: {
-      showScrollbar: 'onHover'
+      showScrollbar: 'onHover',
     },
     dataSource: null,
     showBorders: false,
     hoverStateEnabled: false,
     showColumnLines: true,
-    showRowLines: true
+    showRowLines: true,
   };
 
   const unitConversionServiceStub = <any>{
     isMetric: true,
-    convertToDisplay() { return 0.0 },
-    convertToSave() { return 4.0 },
+    convertToDisplay() {
+      return 0.0;
+    },
+    convertToSave() {
+      return 4.0;
+    },
   };
   const translocoServiceStub = MockService(TranslocoService, <any>{
     selectTranslate(key) {
@@ -64,66 +68,67 @@ describe('MaterialDetailsComponent', () => {
     },
     langChanges$: of(),
   });
-  beforeEach(
-    waitForAsync(() => {
-      hvacFacade = MockService(HvacStandardsFacade);
+  beforeEach(waitForAsync(() => {
+    hvacFacade = MockService(HvacStandardsFacade);
 
+    hvacFacade.selectedMaterialId$ = new Observable<string>();
+    hvacFacade.gauges$ = new Observable<Gauge[]>();
 
-      hvacFacade.selectedMaterialId$ = new Observable<string>();
-      hvacFacade.gauges$ = new Observable<Gauge[]>();
+    gridConfigStub = MockService(GaugesGridConfig, {
+      getGridOptions: () => {
+        return mockGridOptions;
+      },
+    });
 
-      gridConfigStub = MockService(GaugesGridConfig, {
-        getGridOptions: () => {
-          return mockGridOptions;
-        },
-      });
-
-      // GaugeGridConfig is configured as a component provider, so we have to override it in a different way
-      TestBed.overrideComponent(
-        MaterialDetailsComponent,
-        {
-          set: {
-            providers: [{
-              provide: UnitConversionService,
-              useFactory: () => unitConversionServiceStub,
-            }, {
-              provide: GaugesGridConfig,
-              useValue: gridConfigStub
-            }]
-          }
-        }
-      );
-      TestBed.configureTestingModule({
-        imports: [TranslocoTestingModule, TranslocoLocaleModule, DxTemplateModule, MaterialDetailsComponent, MepSpinnerDirectiveStub],
+    // GaugeGridConfig is configured as a component provider, so we have to override it in a different way
+    TestBed.overrideComponent(MaterialDetailsComponent, {
+      set: {
         providers: [
           {
             provide: UnitConversionService,
             useFactory: () => unitConversionServiceStub,
           },
-          { provide: TranslocoService, useFactory: () => MockService(TranslocoService, translocoServiceStub) },
-          { provide: HvacStandardsFacade, useValue: hvacFacade },
-        provideZoneChangeDetection()
+          {
+            provide: GaugesGridConfig,
+            useValue: gridConfigStub,
+          },
+        ],
+      },
+    });
+    TestBed.configureTestingModule({
+      imports: [
+        TranslocoTestingModule,
+        TranslocoLocaleModule,
+        DxTemplateModule,
+        MaterialDetailsComponent,
+        MepSpinnerDirectiveStub,
       ],
-        schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      }).compileComponents();
+      providers: [
+        {
+          provide: UnitConversionService,
+          useFactory: () => unitConversionServiceStub,
+        },
+        { provide: TranslocoService, useFactory: () => MockService(TranslocoService, translocoServiceStub) },
+        { provide: HvacStandardsFacade, useValue: hvacFacade },
+        provideZoneChangeDetection(),
+      ],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
+    }).compileComponents();
 
-      fixture = TestBed.createComponent(MaterialDetailsComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-    })
-  );
+    fixture = TestBed.createComponent(MaterialDetailsComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  }));
 
   it('should create', () => {
     expect(component).toBeTruthy();
   });
 
   describe('ngOnInit', () => {
-
-
     const gauges: Gauge[] = [
-      { 'id': 'gauge2Id', 'label': 6, 'cost': 2.00, 'weight': 2.00, },
-      { 'id': 'gauge1Id', 'label': 2, 'cost': 1.00, 'weight': 1.00, },
-      { 'id': 'gauge2Id', 'label': 4, 'cost': 2.00, 'weight': 2.00, },
+      { id: 'gauge2Id', label: 6, cost: 2.0, weight: 2.0 },
+      { id: 'gauge1Id', label: 2, cost: 1.0, weight: 1.0 },
+      { id: 'gauge2Id', label: 4, cost: 2.0, weight: 2.0 },
     ];
 
     it('should set isGaugesGridVisible to false on selectedMaterialId$', () => {
@@ -206,7 +211,6 @@ describe('MaterialDetailsComponent', () => {
       expect(component.gridOptions.onSaved).not.toBeNull();
       expect(component.onSaved).toHaveBeenCalledWith(null);
     });
-
   });
 
   describe('onSaved', () => {
@@ -240,5 +244,4 @@ describe('MaterialDetailsComponent', () => {
       expect(hvacFacade.editGauge).toHaveBeenCalledWith(id, expectedRequest);
     });
   });
-
 });

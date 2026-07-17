@@ -1,4 +1,4 @@
-import { createRangeRule } from "./range-rule";
+import { createRangeRule } from './range-rule';
 
 describe('RangeRule', () => {
   it('should provide default range rule', () => {
@@ -12,7 +12,7 @@ describe('RangeRule', () => {
       ignoreEmptyValue: false,
       min: 0,
       max: 100,
-      reevaluate: true
+      reevaluate: true,
     });
     expect(rule.type).toEqual('range');
     expect(rule.message).toEqual('Range Rule Message');

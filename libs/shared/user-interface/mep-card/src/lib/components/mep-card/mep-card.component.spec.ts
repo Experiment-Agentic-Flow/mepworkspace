@@ -10,9 +10,7 @@ describe('FeatureCardsComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       declarations: [MepCardComponent],
-      providers: [{ provide: Router, useValue: { navigateByUrl: jest.fn() } },
-        provideZoneChangeDetection()
-      ],
+      providers: [{ provide: Router, useValue: { navigateByUrl: jest.fn() } }, provideZoneChangeDetection()],
     }).compileComponents();
   });
 

@@ -77,7 +77,7 @@ export class Cost {
   ): Cost {
     const vm = new Cost();
 
-    Object.keys(dto).forEach(key => {
+    Object.keys(dto).forEach((key) => {
       if (!key.endsWith('Id')) {
         vm[key] = dto[key];
       }
@@ -88,20 +88,20 @@ export class Cost {
 
     if (dto.jobCostCategoryId) {
       //@ts-ignore
-      const jccWbsType = systemWbsTypes.find(wbsType => wbsType.isJobCostCategory === true);
+      const jccWbsType = systemWbsTypes.find((wbsType) => wbsType.isJobCostCategory === true);
       if (jccWbsType && jccWbsType.wbsItems) {
-        vm.jobCostCategory = jccWbsType.wbsItems.find(jcc => jcc.id === dto.jobCostCategoryId);
+        vm.jobCostCategory = jccWbsType.wbsItems.find((jcc) => jcc.id === dto.jobCostCategoryId);
       }
     }
 
     if (dto.costCenterId && costCenters) {
       //@ts-ignore
-      vm.costCenter = costCenters.find(cc => cc.id === dto.costCenterId);
+      vm.costCenter = costCenters.find((cc) => cc.id === dto.costCenterId);
     }
 
     if (dto.costTypeId && systemCostTypes) {
       //@ts-ignore
-      vm.costType = systemCostTypes.find(ct => ct.id === dto.costTypeId);
+      vm.costType = systemCostTypes.find((ct) => ct.id === dto.costTypeId);
       if (!vm.costType) {
         console.log("Failed to find  costType with id '" + dto.costTypeId);
       }
@@ -127,4 +127,3 @@ export class Cost {
     return dto;
   }
 }
-

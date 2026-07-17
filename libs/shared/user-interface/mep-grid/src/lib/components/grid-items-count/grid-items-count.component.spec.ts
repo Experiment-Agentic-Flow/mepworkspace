@@ -31,9 +31,7 @@ describe('GridItemsCountComponent', () => {
           },
         }),
       ],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 

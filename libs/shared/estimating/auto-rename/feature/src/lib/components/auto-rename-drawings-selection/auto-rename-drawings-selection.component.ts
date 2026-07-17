@@ -10,7 +10,7 @@ import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
   templateUrl: './auto-rename-drawings-selection.component.html',
   styleUrls: ['./auto-rename-drawings-selection.component.scss'],
   providers: [AutoRenameDrawingsSelectionFacade],
-  standalone: false
+  standalone: false,
 })
 export class AutoRenameDrawingsSelectionComponent {
   drawingImages$: Observable<DrawingImage[]>;
@@ -24,7 +24,17 @@ export class AutoRenameDrawingsSelectionComponent {
     this.drawingImages$ = combineLatest([
       this.drawingsApi.allActiveDrawings$.pipe(
         map((drawings) =>
-          drawings.filter(drawing => !!drawing.pngPath).map((drawing) => ({ id: drawing.id, name: drawing.name, imageUrl: drawing.pngPath, numberText: drawing.numberText } as DrawingImage))
+          drawings
+            .filter((drawing) => !!drawing.pngPath)
+            .map(
+              (drawing) =>
+                ({
+                  id: drawing.id,
+                  name: drawing.name,
+                  imageUrl: drawing.pngPath,
+                  numberText: drawing.numberText,
+                }) as DrawingImage
+            )
         )
       ),
       this.autoRenameDrawingsSelectionFacade.activeDrawingImage$,

@@ -1,5 +1,11 @@
 import { TestBed } from '@angular/core/testing';
-import { BsComponentModalComponent, ModalAdapter, SnackbarService, UserAppSettingManager, ViewState } from '@hcworkspace/ecui/ui-common';
+import {
+  BsComponentModalComponent,
+  ModalAdapter,
+  SnackbarService,
+  UserAppSettingManager,
+  ViewState,
+} from '@hcworkspace/ecui/ui-common';
 import { UndoRedoStack } from '@hcworkspace/ecui/utils-common';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
@@ -15,7 +21,10 @@ import { EstimateDataAccess } from '../../../services/estimate-data-access';
 import { EstimateChangeNotifier } from '../../../services/estimate-change-notifier.service';
 import { ModalAdapterIds } from '../modal-adapter-ids';
 import { UnitServiceStub } from '@hcworkspace/ecui/shared/units/data-access-testing';
-import { WbsTypeClients, WbsHierarchy as WbsHierarchyForService } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import {
+  WbsTypeClients,
+  WbsHierarchy as WbsHierarchyForService,
+} from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { EstimateItemsClipboard } from './estimateitems-clipboard';
 
 describe('EstimateItemsClipboard', () => {
@@ -29,14 +38,13 @@ describe('EstimateItemsClipboard', () => {
   let userAppSettingManager: UserAppSettingManager;
 
   const esSvc = <any>{
-    update: (value) => of(value)
+    update: (value) => of(value),
   };
   const eiSvc = <any>{
     add: (dto: any) => of(dto),
-    addEstimateItems: (value: string[]) => of([])
+    addEstimateItems: (value: string[]) => of([]),
   };
-  const totalSvc = <any>{
-  };
+  const totalSvc = <any>{};
 
   const ecNotifier = new EstimateChangeNotifier();
 
@@ -45,12 +53,12 @@ describe('EstimateItemsClipboard', () => {
       // do the basics so our test expectations can be checked
       const estimateDataSourceParts = new EstimateDataSourceParts();
       estimateDataSourceParts.wbsHierarchies = wbsHierarchies;
-      EstimateDataSource.connectEstimatePartsMongo(estimate, estimateDataSourceParts)
+      EstimateDataSource.connectEstimatePartsMongo(estimate, estimateDataSourceParts);
       for (const wbsHierachy of wbsHierarchies) {
         let wbsTypeBottom = estimate.wbsTypes.getById(wbsHierachy.wbsTypes.last().id);
         let wbsTypeCodeBottom = wbsTypeBottom.code;
 
-        estimate.estimateItems.forEach(ei => {
+        estimate.estimateItems.forEach((ei) => {
           let wbsItem = ei.wbsItemsByCode[wbsTypeCodeBottom];
           if (!wbsItem) {
             ei.assignWbsItemByWbsTypeCode(wbsTypeCodeBottom, wbsTypeBottom.unassignedWbsItem);
@@ -71,16 +79,16 @@ describe('EstimateItemsClipboard', () => {
       return of(true);
     },
     get wbsItemIntersectsUpdated$() {
-      return of(undefined)
+      return of(undefined);
     },
     get wbsItemIntersectsUpdateFailed$() {
-      return of(undefined)
+      return of(undefined);
     },
     get wbsItemIntersectsDeleted$() {
-      return of(undefined)
+      return of(undefined);
     },
     get wbsItemIntersectsDeleteFailed$() {
-      return of(undefined)
+      return of(undefined);
     },
     batchAddWbsHierarchies(hiers: any[]) {
       return of(hiers);
@@ -89,21 +97,21 @@ describe('EstimateItemsClipboard', () => {
       return of(dtos);
     },
     get wbsItemsCreateFailed$() {
-      return of(undefined)
+      return of(undefined);
     },
     get wbsHierarchiesCreateFailed$() {
-      return of(undefined)
+      return of(undefined);
     },
     get wbsItemsCreated$() {
-      return of(undefined)
+      return of(undefined);
     },
     get wbsHierarchiesCreated$() {
-      return of(undefined)
+      return of(undefined);
     },
     clearCreatedWbsHierarchies() {},
     clearCreateWbsHierarchiesFailed() {},
     clearCreatedWbsItems() {},
-    clearCreateWbsItemsFailed() {}
+    clearCreateWbsItemsFailed() {},
   };
 
   const userAppSettingManagerStub = <any>{
@@ -115,12 +123,12 @@ describe('EstimateItemsClipboard', () => {
   };
 
   // this adds to the estimate.estimateItems
-  function createSimpleAssembly(estimate: Estimate) : EstimateItem[] {
+  function createSimpleAssembly(estimate: Estimate): EstimateItem[] {
     let eiAssemblyItems: EstimateItem[] = [];
-    const eiAssy = new EstimateItemParentHeader(estimate, "assy1");
+    const eiAssy = new EstimateItemParentHeader(estimate, 'assy1');
 
     eiAssy.order = 2;
-    eiAssy.assemblyHeaderId = "ahid1";
+    eiAssy.assemblyHeaderId = 'ahid1';
 
     eiAssy.afterIdsLoaded();
 
@@ -128,19 +136,19 @@ describe('EstimateItemsClipboard', () => {
     eiAssyMember1.order = 3;
     eiAssyMember1.parentItemId = eiAssy.id;
     eiAssyMember1.assemblyHeaderId = eiAssy.assemblyHeaderId;
-    eiAssyMember1.assemblyMemberId = "amem2";
+    eiAssyMember1.assemblyMemberId = 'amem2';
     eiAssyMember1.afterIdsLoaded();
 
     const eiAssyMember2 = new EstimateItem(estimate, 'assyMem2');
     eiAssyMember2.order = 4;
     eiAssyMember2.parentItemId = eiAssy.id;
     eiAssyMember2.assemblyHeaderId = eiAssy.assemblyHeaderId;
-    eiAssyMember2.assemblyMemberId = "amem2";
+    eiAssyMember2.assemblyMemberId = 'amem2';
     eiAssyMember2.afterIdsLoaded();
 
-    eiAssy.childItems = [eiAssyMember1, eiAssyMember2 ];
+    eiAssy.childItems = [eiAssyMember1, eiAssyMember2];
 
-    const eiAssyFooter = new EstimateItemParentFooter(estimate, "assyFooter1");
+    const eiAssyFooter = new EstimateItemParentFooter(estimate, 'assyFooter1');
     eiAssyFooter.order = 5;
     eiAssyFooter.assemblyHeaderId = eiAssy.assemblyHeaderId;
     eiAssyFooter.afterIdsLoaded();
@@ -158,8 +166,13 @@ describe('EstimateItemsClipboard', () => {
     return eiAssemblyItems;
   }
 
-  function createSimpleHierarchy(estimate: Estimate, nameAndCodeAndId: string, numberOfLevels = 1, estimateClientId = ""): WbsHierarchy {
-    const hier = new WbsHierarchy(estimate, nameAndCodeAndId, nameAndCodeAndId, nameAndCodeAndId, [])
+  function createSimpleHierarchy(
+    estimate: Estimate,
+    nameAndCodeAndId: string,
+    numberOfLevels = 1,
+    estimateClientId = ''
+  ): WbsHierarchy {
+    const hier = new WbsHierarchy(estimate, nameAndCodeAndId, nameAndCodeAndId, nameAndCodeAndId, []);
 
     hier.id = nameAndCodeAndId;
 
@@ -170,7 +183,7 @@ describe('EstimateItemsClipboard', () => {
     hier.wbsTypes = [];
 
     hier.wbsTypeClient = WbsTypeClients.system;
-    hier.clientId = "";
+    hier.clientId = '';
     if (estimateClientId) {
       hier.wbsTypeClient = WbsTypeClients.estimate;
       hier.clientId = estimateClientId;
@@ -178,12 +191,12 @@ describe('EstimateItemsClipboard', () => {
 
     let wbsTypeParent: WbsType = undefined;
     for (let index = 0; index < numberOfLevels; ++index) {
-      let levelNameAndCodeAndId = nameAndCodeAndId + " Level " + (index + 1);
-      let wbsType = new WbsType(estimate, "", "", "");
+      let levelNameAndCodeAndId = nameAndCodeAndId + ' Level ' + (index + 1);
+      let wbsType = new WbsType(estimate, '', '', '');
       wbsType.order = index + 1;
-      wbsType.id = "id_" + levelNameAndCodeAndId;
+      wbsType.id = 'id_' + levelNameAndCodeAndId;
       wbsType.name = levelNameAndCodeAndId;
-      wbsType.code = hier.code + "#" + (index + 1);
+      wbsType.code = hier.code + '#' + (index + 1);
       wbsType.isOnline = hier.isOnline;
 
       wbsType.wbsTypeClient = WbsTypeClients.system;
@@ -197,10 +210,10 @@ describe('EstimateItemsClipboard', () => {
         wbsType.parentWbsTypeId = wbsType.parentWbsType.id;
       }
 
-      const wbsItem = new WbsItem(estimate, "", "", "");
-      wbsItem.id = "id_wbsItem " + levelNameAndCodeAndId;
-      wbsItem.code = "code wbsitem " + levelNameAndCodeAndId;
-      wbsItem.name = "name wbsitem " + levelNameAndCodeAndId;
+      const wbsItem = new WbsItem(estimate, '', '', '');
+      wbsItem.id = 'id_wbsItem ' + levelNameAndCodeAndId;
+      wbsItem.code = 'code wbsitem ' + levelNameAndCodeAndId;
+      wbsItem.name = 'name wbsitem ' + levelNameAndCodeAndId;
       wbsItem.wbsType = wbsType;
       if (wbsTypeParent && wbsTypeParent.wbsItems[0]) {
         wbsItem.parentWbsItem = wbsTypeParent.wbsItems[0];
@@ -230,14 +243,14 @@ describe('EstimateItemsClipboard', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
-        TranslocoLocaleModule
+        TranslocoLocaleModule,
       ],
       providers: [
         { provide: UserAppSettingManager, useFactory: () => userAppSettingManagerStub },
         UnitServiceStub.provide(),
-      ]
+      ],
     }).compileComponents();
   });
 
@@ -245,21 +258,33 @@ describe('EstimateItemsClipboard', () => {
     jest.restoreAllMocks();
     viewState = new ViewState();
 
-    let estimate = new Estimate("0", "est");
-    estimateViewRecManager = new EstimateViewRecManager(viewState, EstimateItem.typeId, undefined, undefined, new UndoRedoStack());
+    let estimate = new Estimate('0', 'est');
+    estimateViewRecManager = new EstimateViewRecManager(
+      viewState,
+      EstimateItem.typeId,
+      undefined,
+      undefined,
+      new UndoRedoStack()
+    );
     estimateViewRecManager.viewRecParent = estimate;
     estimateViewRecManager.estimate = estimate;
     viewState.viewRecManager = estimateViewRecManager;
 
-    modalAdapters = [
-      new ModalAdapter(ModalAdapterIds.SimpleModal, new BsComponentModalComponent())
-    ];
+    modalAdapters = [new ModalAdapter(ModalAdapterIds.SimpleModal, new BsComponentModalComponent())];
 
     undoRedoStack = new UndoRedoStack();
     snackbarService = TestBed.inject(SnackbarService);
     translation = TestBed.inject(TranslocoService);
     userAppSettingManager = TestBed.inject(UserAppSettingManager);
-    subject = new EstimateItemsClipboard(wbsLoadSaveStub, transition, viewState, undoRedoStack, translation, snackbarService, modalAdapters);
+    subject = new EstimateItemsClipboard(
+      wbsLoadSaveStub,
+      transition,
+      viewState,
+      undoRedoStack,
+      translation,
+      snackbarService,
+      modalAdapters
+    );
   });
 
   describe('pasteEstimateItems', () => {
@@ -269,15 +294,22 @@ describe('EstimateItemsClipboard', () => {
     let existingDestEstimateItem: EstimateItem;
 
     beforeEach(() => {
-      estimateSource = new Estimate("1", "EstSource");
-      estimateDest = new Estimate("2", "EstDest");
+      estimateSource = new Estimate('1', 'EstSource');
+      estimateDest = new Estimate('2', 'EstDest');
 
       existingDestEstimateItem = new EstimateItem(estimateDest, 'eidest1');
       estimateDest.estimateItems.add(existingDestEstimateItem);
 
       eiToPaste = new EstimateItem(estimateSource, '1');
 
-      estimateViewRecManager.estimateDataAccess = new EstimateDataAccess(estimateDest, esSvc, eiSvc, totalSvc, wbsLoadSaveStub, ecNotifier);
+      estimateViewRecManager.estimateDataAccess = new EstimateDataAccess(
+        estimateDest,
+        esSvc,
+        eiSvc,
+        totalSvc,
+        wbsLoadSaveStub,
+        ecNotifier
+      );
       estimateViewRecManager.viewRecParent = estimateDest;
       estimateViewRecManager.estimate = estimateDest;
     });
@@ -296,11 +328,11 @@ describe('EstimateItemsClipboard', () => {
     });
 
     it('should deal with two est-specific WBSes in source but *not* dest', async () => {
-      const wbsHier_1level = createSimpleHierarchy(estimateSource, "testMerge1", 1, estimateSource.id);
+      const wbsHier_1level = createSimpleHierarchy(estimateSource, 'testMerge1', 1, estimateSource.id);
       const bottomWbsType1 = wbsHier_1level.wbsTypes[0];
       eiToPaste.assignWbsItemByWbsTypeCode(bottomWbsType1.code, bottomWbsType1.wbsItems.last());
 
-      const wbsHier_2level = createSimpleHierarchy(estimateSource, "testMerge2", 2, estimateSource.id);
+      const wbsHier_2level = createSimpleHierarchy(estimateSource, 'testMerge2', 2, estimateSource.id);
       const bottomWbsType21 = wbsHier_2level.wbsTypes[0];
       const bottomWbsType22 = wbsHier_2level.wbsTypes[1];
       eiToPaste.assignWbsItemByWbsTypeCode(bottomWbsType21.code, bottomWbsType21.wbsItems.last());
@@ -351,17 +383,17 @@ describe('EstimateItemsClipboard', () => {
     });
 
     it('should deal with two est-specific WBSes, one of which is already in the dest', () => {
-      const wbsHier_1level = createSimpleHierarchy(estimateSource, "testMerge1", 1, estimateSource.id);
+      const wbsHier_1level = createSimpleHierarchy(estimateSource, 'testMerge1', 1, estimateSource.id);
       const bottomWbsType1 = wbsHier_1level.wbsTypes[0];
       eiToPaste.assignWbsItemByWbsTypeCode(bottomWbsType1.code, bottomWbsType1.wbsItems.last());
 
-      const wbsHier_2level = createSimpleHierarchy(estimateSource, "testMerge2", 2, estimateSource.id);
+      const wbsHier_2level = createSimpleHierarchy(estimateSource, 'testMerge2', 2, estimateSource.id);
       const bottomWbsType21 = wbsHier_2level.wbsTypes[0];
       const bottomWbsType22 = wbsHier_2level.wbsTypes[1];
       eiToPaste.assignWbsItemByWbsTypeCode(bottomWbsType21.code, bottomWbsType21.wbsItems.last());
       eiToPaste.assignWbsItemByWbsTypeCode(bottomWbsType22.code, bottomWbsType22.wbsItems.last());
 
-      const wbsHier_1levelDest = createSimpleHierarchy(estimateDest, "testMerge1", 1, estimateDest.id);
+      const wbsHier_1levelDest = createSimpleHierarchy(estimateDest, 'testMerge1', 1, estimateDest.id);
 
       expect(estimateDest.estimateItems.length).toBe(1);
       expect(estimateDest.wbsTypes.length).toBe(1);
@@ -399,12 +431,12 @@ describe('EstimateItemsClipboard', () => {
     });
 
     it('should deal with mis-aligned est-specific WBSes', () => {
-      const wbsHier_1level = createSimpleHierarchy(estimateSource, "testMerge1", 1, estimateSource.id);
+      const wbsHier_1level = createSimpleHierarchy(estimateSource, 'testMerge1', 1, estimateSource.id);
       const bottomWbsType1 = wbsHier_1level.wbsTypes[0];
       eiToPaste.assignWbsItemByWbsTypeCode(bottomWbsType1.code, bottomWbsType1.wbsItems.last());
 
       // misaligned (2 level instead of 1 level)
-      const wbsHier_2levelDest = createSimpleHierarchy(estimateDest, "testMerge1", 2, estimateDest.id);
+      const wbsHier_2levelDest = createSimpleHierarchy(estimateDest, 'testMerge1', 2, estimateDest.id);
 
       const simpleModal = modalAdapters.find((ma) => ma.id === ModalAdapterIds.SimpleModal);
       const spyOnModal = jest.spyOn(simpleModal, 'show');
@@ -428,11 +460,13 @@ describe('EstimateItemsClipboard', () => {
     });
 
     it('should deal service failure on batchAddWbsHierarchies', async () => {
-      const wbsHier_1level = createSimpleHierarchy(estimateSource, "testMerge1", 1, estimateSource.id);
+      const wbsHier_1level = createSimpleHierarchy(estimateSource, 'testMerge1', 1, estimateSource.id);
       const bottomWbsType1 = wbsHier_1level.wbsTypes[0];
       eiToPaste.assignWbsItemByWbsTypeCode(bottomWbsType1.code, bottomWbsType1.wbsItems.last());
 
-      const spyOnbatchAddWbsHierarchies = jest.spyOn(wbsLoadSaveStub, 'batchAddWbsHierarchies').mockReturnValue(throwError(() => new Error('error')) as any);
+      const spyOnbatchAddWbsHierarchies = jest
+        .spyOn(wbsLoadSaveStub, 'batchAddWbsHierarchies')
+        .mockReturnValue(throwError(() => new Error('error')) as any);
       const spyOnbatchAddWbsItems = jest.spyOn(wbsLoadSaveStub, 'batchAddWbsItems');
       const spyOnSnackBar = jest.spyOn(snackbarService, 'show');
 
@@ -445,11 +479,13 @@ describe('EstimateItemsClipboard', () => {
     });
 
     it('should deal service failure on batchAddWbsItems', async () => {
-      const wbsHier_1level = createSimpleHierarchy(estimateSource, "testMerge1", 1, estimateSource.id);
+      const wbsHier_1level = createSimpleHierarchy(estimateSource, 'testMerge1', 1, estimateSource.id);
       const bottomWbsType1 = wbsHier_1level.wbsTypes[0];
       eiToPaste.assignWbsItemByWbsTypeCode(bottomWbsType1.code, bottomWbsType1.wbsItems.last());
 
-      const spyOnbatchAddWbsItems = jest.spyOn(wbsLoadSaveStub, 'batchAddWbsItems').mockReturnValue(throwError(() => new Error('error')) as any);
+      const spyOnbatchAddWbsItems = jest
+        .spyOn(wbsLoadSaveStub, 'batchAddWbsItems')
+        .mockReturnValue(throwError(() => new Error('error')) as any);
       const spyOnSnackBar = jest.spyOn(snackbarService, 'show');
 
       // ACT
@@ -482,12 +518,17 @@ describe('EstimateItemsClipboard', () => {
       expect(estimateDest.wbsItems.length).toBe(0);
 
       // ACT
-      subject.pasteEstimateItems(estimateDest, estimateSource, [ eiAssemblyItemsToPaste[1], eiAssemblyItemsToPaste[2] ], false);
+      subject.pasteEstimateItems(
+        estimateDest,
+        estimateSource,
+        [eiAssemblyItemsToPaste[1], eiAssemblyItemsToPaste[2]],
+        false
+      );
 
       const allItems = estimateDest.estimateItems.getAll();
 
       expect(allItems.length).toBe(3);
-      expect(allItems.some((item) => item.isAssemblyMember)).toBe(false);// disconnected
+      expect(allItems.some((item) => item.isAssemblyMember)).toBe(false); // disconnected
 
       const pastedItems = allItems.filter((item) => item !== existingDestEstimateItem);
       expect(pastedItems.every((item) => !item.assemblyHeaderId)).toBe(true);

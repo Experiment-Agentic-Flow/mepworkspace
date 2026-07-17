@@ -42,10 +42,10 @@
       "filtersApplied": "Filters Applied",
       "clear": "Clear All"
     },
-    "searchResultsTotalCount":{
+    "searchResultsTotalCount": {
       "results": "result(s)"
     },
-    "sorting":{
+    "sorting": {
       "sortingDisabledWithDetails": "Apply filters to narrow your results to less than {{pageSize}}, so you can sort them.",
       "sortingDisabled": "You can only sort when there are less than {{pageSize}} results."
     }

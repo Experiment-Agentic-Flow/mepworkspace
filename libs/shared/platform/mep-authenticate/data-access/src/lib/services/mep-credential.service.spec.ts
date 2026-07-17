@@ -102,7 +102,7 @@ describe('MepCredentialService', () => {
     it('should call delete on the authorization service', (done) => {
       const authorizationBaseURI = TestBed.inject(AUTHORIZATION_BASE_URI);
       const accessToken = 'fakeAccessToken';
-    
+
       credentialsService.deleteSession(accessToken).subscribe((session) => {
         expect(session).toEqual(true);
         done();

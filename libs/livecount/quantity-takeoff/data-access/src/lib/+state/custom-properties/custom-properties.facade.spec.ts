@@ -45,7 +45,13 @@ describe('CustomPropertiesFacade', () => {
     it('should expose customProperties as a signal from the store', () => {
       // Arrange
       const expectedCustomProperties: PsetDefinition[] = [
-        { id: 'cp-002', propertyName: 'Pipe Diameter', pSetName: 'Dimensions', propertyType: 1 as any, activatedDate: new Date() },
+        {
+          id: 'cp-002',
+          propertyName: 'Pipe Diameter',
+          pSetName: 'Dimensions',
+          propertyType: 1 as any,
+          activatedDate: new Date(),
+        },
       ];
       const storeMock = TestBed.inject(MockStore);
       storeMock.overrideSelector(CustomPropertiesSelectors.getCustomProperties, expectedCustomProperties);
@@ -63,7 +69,13 @@ describe('CustomPropertiesFacade', () => {
     it('should emit when loadCustomPropertiesSuccess action is dispatched', async () => {
       // Arrange
       const customProperties: PsetDefinition[] = [
-        { id: 'cp-001', propertyName: 'Wall Thickness', pSetName: 'Custom', propertyType: 1 as any, activatedDate: new Date() },
+        {
+          id: 'cp-001',
+          propertyName: 'Wall Thickness',
+          pSetName: 'Custom',
+          propertyType: 1 as any,
+          activatedDate: new Date(),
+        },
       ];
       const subject = TestBed.inject(CustomPropertiesFacade);
 
@@ -73,7 +85,9 @@ describe('CustomPropertiesFacade', () => {
       const result = await resultPromise;
 
       // Assert
-      expect(result).toEqual(CustomPropertiesActions.loadCustomPropertiesSuccess({ customProperties, isStorageCreated: true }));
+      expect(result).toEqual(
+        CustomPropertiesActions.loadCustomPropertiesSuccess({ customProperties, isStorageCreated: true })
+      );
     });
   });
 
@@ -142,7 +156,13 @@ describe('CustomPropertiesFacade', () => {
     it('should emit when saveCustomPropertiesSuccess action is dispatched', async () => {
       // Arrange
       const customProperties: PsetDefinition[] = [
-        { id: 'cp-001', propertyName: 'Wall Thickness', pSetName: 'Custom', propertyType: 1 as any, activatedDate: new Date() },
+        {
+          id: 'cp-001',
+          propertyName: 'Wall Thickness',
+          pSetName: 'Custom',
+          propertyType: 1 as any,
+          activatedDate: new Date(),
+        },
       ];
       const subject = TestBed.inject(CustomPropertiesFacade);
 

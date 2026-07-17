@@ -6,17 +6,17 @@ This library was generated with [Nx](https://nx.dev).
 
 Run `nx test shared-user-interface-mep-dynamic-form` to execute the unit tests.
 
-
 # FormlyFieldConfig
+
 This section describes how to configure the json object that will be used to describe the form
 Note: There is a fully working POC at https://bitbucket.trimble.tools/projects/MEPPOC/repos/dynamic-forms/browse
 Each object in the fields config array is a group of controls
 https://formly.dev/docs/api/core#formlyfieldconfig
-  
-  fields: FormlyFieldConfig[] = [
-    jsonSchema would need to declare a group in order to be able to resolve into a formly fieldGroup object.
-    We would need a formlyFieldGroup resolver that makes use of helper functions to create a group, allowing us to split the repsonsibilities into smaller chunks.
-    
+
+fields: FormlyFieldConfig[] = [
+jsonSchema would need to declare a group in order to be able to resolve into a formly fieldGroup object.
+We would need a formlyFieldGroup resolver that makes use of helper functions to create a group, allowing us to split the repsonsibilities into smaller chunks.
+
     {
       // CSS class that will be applied to the field group container component. This gives us alot of control on the default layout of a group
       fieldGroupClassName: 'field-group',
@@ -170,8 +170,10 @@ https://formly.dev/docs/api/core#formlyfieldconfig
         },
       ],
     },
-  ];
+
+];
 
 # Examples
+
 Example: accessing methods on the forms controls provided in the props object
-    this.form.controls[this.props.linkedField].valueChanges
+this.form.controls[this.props.linkedField].valueChanges

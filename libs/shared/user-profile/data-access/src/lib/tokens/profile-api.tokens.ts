@@ -25,7 +25,7 @@ export const PROFILE_API_URL = new InjectionToken<string>('PROFILE_API_URL', {
     const uriFactory = inject(TRIMBLE_CLOUD_IAM_API_URI_FACTORY);
 
     const baseUri = uriFactory(env, region);
-    
+
     return `${baseUri}/platform/iam/1.0`;
   },
 });
@@ -97,6 +97,5 @@ export const MY_TRIMBLE_PRODUCTS_URL = new InjectionToken<string>('MY_TRIMBLE_PR
  */
 export const TRIMBLE_CONTACT_SUPPORT_URL = new InjectionToken<string>('TRIMBLE_CONTACT_SUPPORT_URL', {
   providedIn: 'root',
-  factory: () =>
-    'https://my.trimble.com/s/contactsupport',
+  factory: () => 'https://my.trimble.com/s/contactsupport',
 });

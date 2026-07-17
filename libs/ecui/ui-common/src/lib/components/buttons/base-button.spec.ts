@@ -1,4 +1,4 @@
-import { BaseButton } from "./base-button";
+import { BaseButton } from './base-button';
 
 describe(BaseButton.name, () => {
   let baseButton: BaseButton;
@@ -6,11 +6,12 @@ describe(BaseButton.name, () => {
   beforeEach(() => {
     jest.resetAllMocks();
     baseButton = new BaseButton();
-    baseButton.id = "btn";
+    baseButton.id = 'btn';
   });
 
   describe('component creation', () => {
-    it('should create with default text', () => { // COVERAGE_ONLY
+    it('should create with default text', () => {
+      // COVERAGE_ONLY
       expect(baseButton).toBeTruthy();
     });
   });

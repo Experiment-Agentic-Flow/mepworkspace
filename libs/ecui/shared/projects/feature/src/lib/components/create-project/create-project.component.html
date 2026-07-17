@@ -16,7 +16,7 @@
         </div>
         <!-- Title -->
         <div class="step-indicator center-item">
-          <img src="assets/images/est-wizard-steps-1-complete.svg"/>
+          <img src="assets/images/est-wizard-steps-1-complete.svg" />
         </div>
         <!-- Project Name Field -->
         <div style="margin-top: 1em; margin-bottom: 2em">
@@ -39,44 +39,47 @@
 
         <!-- Project Image -->
         <div class="drag-drop-div mb-4" (dragover)="onDragOver($event)" (drop)="onDrop($event)">
-          <div *ngIf="!file || unSupportedFile" style="margin: auto;">
+          <div *ngIf="!file || unSupportedFile" style="margin: auto">
             <div class="drag-drop center-item">
               {{ 'projects.createProject.dragDrop' | transloco | uppercase }}
             </div>
             <div class="optional center-item">
               {{ 'projects.createProject.optional' | transloco }}
             </div>
-            <div *ngIf="!unSupportedFile" class="upload-a-project-image mt-2 center-item" [ngStyle]="{'color': unSupportedFile? 'red': ''}">
+            <div
+              *ngIf="!unSupportedFile"
+              class="upload-a-project-image mt-2 center-item"
+              [ngStyle]="{ color: unSupportedFile ? 'red' : '' }"
+            >
               {{ 'projects.createProject.uploadImage' | transloco }}
             </div>
-            <div *ngIf="unSupportedFile" class="upload-a-project-image mt-2 center-item" [ngStyle]="{'color': unSupportedFile? 'red': ''}">
+            <div
+              *ngIf="unSupportedFile"
+              class="upload-a-project-image mt-2 center-item"
+              [ngStyle]="{ color: unSupportedFile ? 'red' : '' }"
+            >
               {{ 'projects.createProject.fileTypeNotSupported' | transloco }}
             </div>
-            <div class="upload-a-project-image mt-2 center-item" [ngStyle]="{'color': unSupportedFile? 'red': ''}">
+            <div class="upload-a-project-image mt-2 center-item" [ngStyle]="{ color: unSupportedFile ? 'red' : '' }">
               {{ 'projects.createProject.supportedImageFormat' | transloco }}
             </div>
           </div>
           <!-- flex is required for next div in center -->
-          <div *ngIf="file" style="display: flex;">
-              <div class="centerVertical" style="height: 200px;">
-                <img
-                  id="img"
-                  src="{{ imgSrc }}"
-                  alt="{{ nomenclatureAssetTypeProject + ' image' }}"
-                  style="display: inline-block; height: 100%; width: 100%;"
-                />
-              </div>
+          <div *ngIf="file" style="display: flex">
+            <div class="centerVertical" style="height: 200px">
+              <img
+                id="img"
+                src="{{ imgSrc }}"
+                alt="{{ nomenclatureAssetTypeProject + ' image' }}"
+                style="display: inline-block; height: 100%; width: 100%"
+              />
+            </div>
           </div>
           <div id="fileDiv" class="center-item mt-2">
             <div *ngIf="file" class="filename useEllipses center-item" [title]="file.name">{{ file.name }}</div>
-            <a
-              *ngIf="file"
-              (click)="fileRemove()"
-              class="browse cursor-pointer"
-              click-on-enter-or-space
-              tabindex="0"
-              >{{ tl('costLibrarySetting.removeCenter_remove') }}</a
-            >
+            <a *ngIf="file" (click)="fileRemove()" class="browse cursor-pointer" click-on-enter-or-space tabindex="0">{{
+              tl('costLibrarySetting.removeCenter_remove')
+            }}</a>
             <a
               *ngIf="!file"
               (click)="fileBrowse()"
@@ -88,7 +91,7 @@
             <input
               type="file"
               (change)="setFile($event)"
-              style="border: 1px solid gray; cursor: pointer; margin: 5px; width: 300px;"
+              style="border: 1px solid gray; cursor: pointer; margin: 5px; width: 300px"
               id="file"
               [accept]="accept"
               hidden="hidden"
@@ -112,7 +115,7 @@
             >
             </text-input>
           </div>
-          <div class="col-auto screen2-right-col" style="width: 260px;">
+          <div class="col-auto screen2-right-col" style="width: 260px">
             <input-label
               [label]="tl('projects.createProject.typeLabel')"
               inputId="type-label"
@@ -144,10 +147,14 @@
 
         <div class="mt-4">
           <input-label
-              [label]="selectedLicense != undefined && selectedLicense?.name != '' ? tl('projects.createProject.connectLicenses') : ''"
-              inputId="license-label"
-              [hasValue]="true"
-            ></input-label>
+            [label]="
+              selectedLicense != undefined && selectedLicense?.name != ''
+                ? tl('projects.createProject.connectLicenses')
+                : ''
+            "
+            inputId="license-label"
+            [hasValue]="true"
+          ></input-label>
           <div class="prevent-dragdrop" draggable="false">
             <bs-combo-box
               [id]="'license'"
@@ -177,15 +184,16 @@
           <search-person
             [id]="'search'"
             [includeMagicLabel]="true"
-            label="{{tl('projects.searchPerson.label')}}"
+            label="{{ tl('projects.searchPerson.label') }}"
             [alwaysShowLabel]="true"
             [searchPersonLogic]="searchPersonLogic"
-            (personSelected)="invitePersons.onPersonSelected($event)">
+            (personSelected)="invitePersons.onPersonSelected($event)"
+          >
           </search-person>
           <div class="text-input-parent mt-4 w-100">
-            <label class="label-text">{{tl('projects.invitePerson.label')}}</label>
+            <label class="label-text">{{ tl('projects.invitePerson.label') }}</label>
             <invite-persons #invitePersons [invitePersonsLogic]="invitePersonsLogic"></invite-persons>
-        </div>
+          </div>
         </div>
       </div>
     </div>
@@ -199,11 +207,11 @@
 
           <div>
             <div class="step-indicator center-item">
-              <img src="assets/images/est-wizard-steps-2-complete.svg" inline="true"/>
+              <img src="assets/images/est-wizard-steps-2-complete.svg" inline="true" />
             </div>
           </div>
 
-          <div class="flexRowContainer" style="margin-top: 10px;">
+          <div class="flexRowContainer" style="margin-top: 10px">
             <!-- location -->
             <div style="margin-top: 1em; margin-bottom: 1em">
               <text-input
@@ -276,25 +284,29 @@
               <div class="col">
                 <label for="startDate" class="label-text">{{ 'projects.createProject.startDate' | transloco }}</label>
                 <div class="flexColumnFill">
-                  <datetime-input 
-                    [dateTimeValue]="startDate" 
-                    (dateTimeValueChanged)="dateValueChanged($event)">
-                  </datetime-input>                  
+                  <datetime-input [dateTimeValue]="startDate" (dateTimeValueChanged)="dateValueChanged($event)">
+                  </datetime-input>
                 </div>
               </div>
 
-              <div class="col-5 screen2-right-col" style="width: 250px;">
+              <div class="col-5 screen2-right-col" style="width: 250px">
                 <label for="duration" class="label-text">{{ 'projects.createProject.duration' | transloco }} </label>
                 <plusminus-text-input
                   [id]="'duration'"
                   [textInput]="durationLogic"
-                  style="width:35%;"
+                  style="width: 35%"
                   [title]="durationLogic.value"
                   [ngStyle]="{ width: notVisible ? '70%' : '35%' }"
                   [isBubbleErrorToolTip]="true"
                   [incrementBy]="incrementBy"
                   isCssNoBorder="false"
-                  [border]="durationLogic.hasError ? 'durationLogic.errorBorderBottom' : durationLogic.hasValue ? 'durationLogic.focusedBorderBottom': '1px solid #eaeaef'"
+                  [border]="
+                    durationLogic.hasError
+                      ? 'durationLogic.errorBorderBottom'
+                      : durationLogic.hasValue
+                        ? 'durationLogic.focusedBorderBottom'
+                        : '1px solid #eaeaef'
+                  "
                   divHeight="47px"
                   [unitTextForNumber]="durationLogic.value === '1' || durationLogic.value === '' ? 'month' : 'months'"
                   [incrementalMaxValue]="incrementalMaxValue"
@@ -398,7 +410,7 @@
                 >
                 </text-input>
               </div>
-              <div class="col-5 screen2-right-col" style="width: 290px;">
+              <div class="col-5 screen2-right-col" style="width: 290px">
                 <auto-complete
                   rightIconIsMaterial="true"
                   [rightIcon]="'arrow_drop_down'"
@@ -430,15 +442,15 @@
     </div>
 
     <!-- Buttons -->
-    <div style="width: 100%; margin-top: 70px;" class="row justify-content-between">
+    <div style="width: 100%; margin-top: 70px" class="row justify-content-between">
       <div class="col-auto">
         <primary-button
           *ngIf="!currentStepIsFirst"
           width="180px"
           height="44px"
           id="previous"
-          text="{{tl('previousButton')}}" 
-          title="{{tl('previousButton')}}"
+          text="{{ tl('previousButton') }}"
+          title="{{ tl('previousButton') }}"
           [svgIcon]="'wizard-button-left-arrow.svg'"
           [rightIcon]="false"
           (onButton)="previous()"
@@ -450,8 +462,8 @@
           width="180px"
           height="44px"
           id="next"
-          text="{{tl('nextButton')}}" 
-          title="{{tl('nextButton')}}"
+          text="{{ tl('nextButton') }}"
+          title="{{ tl('nextButton') }}"
           [svgIcon]="'wizard-button-right-arrow.svg'"
           (onButton)="next()"
           [disabled]="disabled"
@@ -461,8 +473,8 @@
           width="180px"
           height="44px"
           id="next"
-          text="{{tl('createButton')}}" 
-          title="{{tl('createButton')}}"
+          text="{{ tl('createButton') }}"
+          title="{{ tl('createButton') }}"
           [svgIcon]="'wizard-button-right-arrow.svg'"
           (onButton)="next()"
           [disabled]="disabled"

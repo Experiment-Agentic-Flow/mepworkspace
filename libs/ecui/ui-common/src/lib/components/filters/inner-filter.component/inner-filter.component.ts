@@ -20,7 +20,15 @@ import { CustomCheckBoxComponent } from '../../custom-checkbox/custom-checkbox.c
   selector: 'inner-filter',
   templateUrl: './inner-filter.component.html',
   styleUrls: ['../filter-combobox-component/filter-combobox-component.css'],
-  imports: [TranslocoDirective, ClickOnEnterOrSpaceDirective, ComboBoxComponent, FilterConditionComponent, FormsModule, NgClass, CustomCheckBoxComponent]
+  imports: [
+    TranslocoDirective,
+    ClickOnEnterOrSpaceDirective,
+    ComboBoxComponent,
+    FilterConditionComponent,
+    FormsModule,
+    NgClass,
+    CustomCheckBoxComponent,
+  ],
 })
 export class InnerFilterComponent implements OnInit, OnDestroy {
   @Input() id: string;
@@ -44,11 +52,11 @@ export class InnerFilterComponent implements OnInit, OnDestroy {
   showFilterCondition = true;
   // These can be in FS tied to prop type
   condition = new NoneCondition();
-  conditions: {id: string, name: string}[] = [];
+  conditions: { id: string; name: string }[] = [];
   isActive: boolean;
 
   // Input to find items
-  private _input = "";
+  private _input = '';
   get input() {
     return this._input;
   }
@@ -89,7 +97,7 @@ export class InnerFilterComponent implements OnInit, OnDestroy {
     // Check all boxes by default?
     if (this.filterSource.checkAll) {
       this.batching = true;
-      this.filterSource.dispalySource.forEach(f => {
+      this.filterSource.dispalySource.forEach((f) => {
         if (!f.checked) {
           this.filterChecked(f);
         }
@@ -107,7 +115,7 @@ export class InnerFilterComponent implements OnInit, OnDestroy {
       return true;
     }
 
-    return this.filterSource.conditionId !== "None";
+    return this.filterSource.conditionId !== 'None';
   }
 
   private createConditions() {
@@ -127,7 +135,6 @@ export class InnerFilterComponent implements OnInit, OnDestroy {
 
       // we don't include Empty and IsEmpty in certain cases
       if (key === emptyKey || key === notEmptyKey) {
-
         // when not isDataNullable
         if (!this.filterSource.isDataNullable) {
           continue;
@@ -210,7 +217,7 @@ export class InnerFilterComponent implements OnInit, OnDestroy {
   selectAll() {
     const data = { oldValue: this.filterSource.getCheckedValues() };
     this.batching = true;
-    this.filterSource.foundItems.forEach(filter => {
+    this.filterSource.foundItems.forEach((filter) => {
       if (!filter.checked) {
         this.filterChecked(filter);
       }
@@ -224,7 +231,7 @@ export class InnerFilterComponent implements OnInit, OnDestroy {
   clearFilterOption() {
     const data = { oldValue: this.filterSource.getCheckedValues() };
     this.batching = true;
-    this.filterSource.foundItems.forEach(i => {
+    this.filterSource.foundItems.forEach((i) => {
       if (i.checked) {
         this.filterChecked(i);
       }
@@ -256,9 +263,9 @@ export class InnerFilterComponent implements OnInit, OnDestroy {
 
   // Clear checked IN dispalySource
   clearSearch() {
-    this._input = "";
+    this._input = '';
     if (this.filterSource) {
-      this.filterSource.dispalySource.forEach(i => i.found = true);
+      this.filterSource.dispalySource.forEach((i) => (i.found = true));
       this.filterSource.updateFoundItems();
     }
   }
@@ -269,7 +276,7 @@ export class InnerFilterComponent implements OnInit, OnDestroy {
   }
 
   onCondChanged(selected: { id: string; name: string }) {
-    const data = { oldValue: this.filterSource.condition }
+    const data = { oldValue: this.filterSource.condition };
     this.filterSource.conditionId = selected.id;
     this.createCondition(selected.id);
     this.emitFilterChange(FilterChangeTypes.ConditionChanged, data);
@@ -295,7 +302,7 @@ export class InnerFilterComponent implements OnInit, OnDestroy {
   }
 
   onCondInputChanged(which: number) {
-    const data = {which: which, oldValue: undefined};
+    const data = { which: which, oldValue: undefined };
     if (which === 1) {
       data.oldValue = this.filterSource.conditionValue;
       this.filterSource.conditionValue = this.filterSource.condition.input1;

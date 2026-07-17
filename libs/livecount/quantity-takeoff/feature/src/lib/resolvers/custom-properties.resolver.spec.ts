@@ -15,9 +15,7 @@ describe('CustomPropertiesResolver', () => {
       loadCustomPropertiesFailure$: EMPTY,
     });
     TestBed.configureTestingModule({
-      providers: [
-        { provide: CustomPropertiesFacade, useFactory: () => customPropertiesFacade },
-      ],
+      providers: [{ provide: CustomPropertiesFacade, useFactory: () => customPropertiesFacade }],
     });
   });
 
@@ -80,8 +78,8 @@ describe('CustomPropertiesResolver', () => {
     customPropertiesFacade.loadCustomPropertiesFailure$ = failure$.asObservable();
 
     const emissions: boolean[] = [];
-    const resolver$ = TestBed.runInInjectionContext(() =>
-      CustomPropertiesResolver(undefined, undefined) as Observable<boolean>
+    const resolver$ = TestBed.runInInjectionContext(
+      () => CustomPropertiesResolver(undefined, undefined) as Observable<boolean>
     );
 
     // Act

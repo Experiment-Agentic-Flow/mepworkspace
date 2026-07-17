@@ -21,4 +21,4 @@ export const getDateFormatter = (includeTime: boolean, activeLanguage: string) =
     },
   };
   return dateFormatter;
-}
+};

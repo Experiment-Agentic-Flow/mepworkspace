@@ -27,9 +27,9 @@ export class CostTypeIconUtils {
 
   iconsFromCostItemsByCode(costItemsByCode: { [costTypeCode: string]: any }): string[] {
     let iconsInOrder: string[] = [];
-    this.iconsInOrder.forEach(icon => iconsInOrder.push(""));
+    this.iconsInOrder.forEach((icon) => iconsInOrder.push(''));
 
-    Object.keys(costItemsByCode).forEach(key => {
+    Object.keys(costItemsByCode).forEach((key) => {
       const parts = CostType.decomposeCostKey(key);
       const costCode = parts[0];
       const index = this.iconIndexesByCostTypeCode[costCode];
@@ -43,9 +43,9 @@ export class CostTypeIconUtils {
 
   iconsFromCostItems(costItems: CostItem[]): string[] {
     let iconsInOrder: string[] = [];
-    this.iconsInOrder.forEach(icon => iconsInOrder.push(""));
+    this.iconsInOrder.forEach((icon) => iconsInOrder.push(''));
 
-    costItems.forEach(costItem => {
+    costItems.forEach((costItem) => {
       const parts = CostType.decomposeCostKey(costItem.costType.code);
       const costCode = parts[0];
       const index = this.iconIndexesByCostTypeCode[costCode];

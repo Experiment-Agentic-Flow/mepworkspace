@@ -6,4 +6,4 @@ export class ConnectProjectAccount {
   source: string;
   adminPortalUrl: string;
   primary: boolean;
-};
+}

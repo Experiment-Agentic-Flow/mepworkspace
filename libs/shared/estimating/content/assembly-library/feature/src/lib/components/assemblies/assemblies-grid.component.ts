@@ -28,7 +28,11 @@ import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { CommonModule } from '@angular/common';
 import { featureScopeName } from '../../transloco.scope';
-import { Assembly, ContentList, CreateAssemblyRequest } from '@hcworkspace/shared/estimating/content/assembly-library/model';
+import {
+  Assembly,
+  ContentList,
+  CreateAssemblyRequest,
+} from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { ContentListManagementApi } from '@hcworkspace/shared/content/list-management/api';
 import { ContentListManagementApiService } from '@hcworkspace/shared/content/list-management/data-access';
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';

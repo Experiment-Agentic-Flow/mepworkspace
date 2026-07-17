@@ -5,9 +5,6 @@ import { FormulaRepository } from './services/formula-repository';
 
 @NgModule({
   imports: [CommonModule],
-  providers: [
-    FormulaService,
-    FormulaRepository
-  ]
+  providers: [FormulaService, FormulaRepository],
 })
 export class SharedFormulasDataAccessModule {}

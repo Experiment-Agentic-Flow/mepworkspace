@@ -48,10 +48,9 @@ export class ModelsService {
 
   loadModels(estimateId: string, includeFileDownloadURL: boolean): Observable<Model3D[]> {
     const params = new HttpParams().set('includeFileDownloadURL', String(includeFileDownloadURL));
-    return this.httpClient.get<Model3D[]>(
-      `${this.quantityTakeoffBaseURI}/Connect3DModel/3DModels/${estimateId}`,
-      { params }
-    );
+    return this.httpClient.get<Model3D[]>(`${this.quantityTakeoffBaseURI}/Connect3DModel/3DModels/${estimateId}`, {
+      params,
+    });
   }
 
   deleteModels(jobId: string, modelIds: string[]): Observable<void> {
@@ -78,7 +77,7 @@ export class ModelsService {
       activeProperties: model3D.activeProperties,
       thumbnailPath: model3D.thumbnailPath,
       createdDate: model3D.createdDate,
-      notificationGroupId: this.groupId()
+      notificationGroupId: this.groupId(),
     };
 
     return this.httpClient.post<Model3D>(`${this.quantityTakeoffBaseURI}/Connect3DModel`, request);
@@ -90,7 +89,7 @@ export class ModelsService {
       versionId: details.versionId,
       name: details.name,
       thumbnailPath: details.thumbnailPath,
-      notificationGroupId: this.groupId()
+      notificationGroupId: this.groupId(),
     };
 
     return this.httpClient.post<Model3D>(

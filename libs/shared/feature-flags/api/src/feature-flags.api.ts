@@ -15,7 +15,7 @@ export abstract class FeatureFlagsApi {
   isNALicense: Signal<boolean>;
   isEUContent$: Observable<boolean>;
   isSendToERPEnabled$: Observable<boolean>;
-  
+
   /**
    * Return the feature flag data for the given feature flag keys
    */

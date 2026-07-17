@@ -1,16 +1,16 @@
-import { SafeUrl } from "@angular/platform-browser";
+import { SafeUrl } from '@angular/platform-browser';
 import { ProjectBaseDto } from './project-base';
 
 export class ProjectDto extends ProjectBaseDto {
   static constraints = {
-    name: {maxLength: 150, minLength: 3},
-    code: {maxLength: 65},
-    location: {maxLength: 256},
-    size: {maxLength: 18}, //size is a number, we don't need an explicit value here.  The TextInput does all number validation for you.
+    name: { maxLength: 150, minLength: 3 },
+    code: { maxLength: 65 },
+    location: { maxLength: 256 },
+    size: { maxLength: 18 }, //size is a number, we don't need an explicit value here.  The TextInput does all number validation for you.
     //duration: {maxLength: 120}, duration is a number, we don't need an explicit value here.  The TextInput does all number validation for you.  Not sure what this 120 was about!
-    clientName: {maxLength: 256},
-    clientLocation: {maxLength: 256},
-    architectName: {maxLength: 256},
+    clientName: { maxLength: 256 },
+    clientLocation: { maxLength: 256 },
+    architectName: { maxLength: 256 },
   };
 
   connectId: string;
@@ -37,4 +37,3 @@ export class ProjectDto extends ProjectBaseDto {
   // For UI to store safe URL formatted from thumbnail's Blob
   thumbnailUrl: SafeUrl;
 }
-

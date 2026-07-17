@@ -1,4 +1,4 @@
-import { ViewConditionInfo } from "./view-condition-info";
+import { ViewConditionInfo } from './view-condition-info';
 
 export interface ViewInfoRowFormattingRule {
   conditions: ViewConditionInfo[];

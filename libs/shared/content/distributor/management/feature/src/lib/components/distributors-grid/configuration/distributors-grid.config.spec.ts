@@ -12,18 +12,23 @@ describe('DistributorsGridConfig', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
       ],
-      providers: [
-        DistributorsGridConfig,
-        DistributorsGridColumnDefinition,
-      ],
+      providers: [DistributorsGridConfig, DistributorsGridColumnDefinition],
     });
   });
 
   it('should provide the static columns to item list grid', () => {
-    const dataFields = ['distributor.name', 'distributorAddress', 'emailAddresses', 'erpVendorCode', 'statusUtc', 'status', 'actions'];
+    const dataFields = [
+      'distributor.name',
+      'distributorAddress',
+      'emailAddresses',
+      'erpVendorCode',
+      'statusUtc',
+      'status',
+      'actions',
+    ];
     const config = TestBed.inject(DistributorsGridConfig);
 
     expect(config.options.columns.length).toEqual(dataFields.length);

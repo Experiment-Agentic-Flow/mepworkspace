@@ -53,17 +53,16 @@ import {
   WindowToken,
   windowProvider,
 } from '@hcworkspace/shared/application-settings/data-access';
+import { SharedApplicationLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/application/login-orchestration/data-access';
 import {
-  SharedApplicationLoginOrchestrationDataAccessModule,
-} from '@hcworkspace/shared/application/login-orchestration/data-access';
-import { NavigationFacade, SharedApplicationNavigationDataAccessModule } from '@hcworkspace/shared/application/navigation/data-access';
+  NavigationFacade,
+  SharedApplicationNavigationDataAccessModule,
+} from '@hcworkspace/shared/application/navigation/data-access';
 import {
   NAVIGATION_STATE_SERVICE,
   SharedApplicationNavigationFeatureModule,
 } from '@hcworkspace/shared/application/navigation/feature';
-import {
-  SharedLayersDataAccessModule,
-} from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { SharedLayersDataAccessModule } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StateService as SharedLayerStateServiceInterface } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { StateService as SharedStylesFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/annotation-styles/feature';
 import { SharedAnnotationsDataAccessModule } from '@hcworkspace/shared/estimating/annotations/data-access';
@@ -81,9 +80,7 @@ import {
   ViewsStateService as ViewsDataAccessStateServiceInterface,
 } from '@hcworkspace/shared/estimating/drawing-views/data-access';
 import { SharedDrawingsDataAccessModule } from '@hcworkspace/shared/estimating/drawings/data-access';
-import {
-  SharedDrawingsFeatureModule,
-} from '@hcworkspace/shared/estimating/drawings/feature';
+import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/estimating/drawings/feature';
 import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { EstimatesApiService } from '@hcworkspace/shared/estimating/estimates/data-access';
@@ -166,7 +163,11 @@ import { SharedScalesStateService } from './module-services/shared-scales-state.
 import { SharedStylesFeatureStateService } from './module-services/shared-styles-feature-state.service';
 import { ViewsDataAccessStateService } from './module-services/views-data-access-state.service';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
-import { COMPANY_SETUP_FEATURE_KEY, companySetupReducer, initialCompanySetupState } from './+state/company-setup/company-setup.reducer';
+import {
+  COMPANY_SETUP_FEATURE_KEY,
+  companySetupReducer,
+  initialCompanySetupState,
+} from './+state/company-setup/company-setup.reducer';
 import { provideUserCompanySettingsConfig } from '@hcworkspace/shared/estimating/user-company-settings/api';
 import { provideUserProfileConfig, UserProfileConfig } from '@hcworkspace/shared/user-profile/api';
 import { map } from 'rxjs/operators';
@@ -270,9 +271,9 @@ const env = browserWindow['__environment'] || {};
       provide: SHARED_ESTIMATING_DRAWINGS_CONFIG,
       useValue: sharedEstimatingDrawingsConfig,
     },
-    { 
-      provide: LOGIN_ORCHESTRATION_SKU, 
-      useValue: 'estimationconstructSku' 
+    {
+      provide: LOGIN_ORCHESTRATION_SKU,
+      useValue: 'estimationconstructSku',
     },
     BnNgIdleService,
     {
@@ -281,15 +282,14 @@ const env = browserWindow['__environment'] || {};
     },
     provideUserCompanySettingsConfig(() => {
       return {
-        feature_companyDetails: signal(environment.featureCompanyDetails)
+        feature_companyDetails: signal(environment.featureCompanyDetails),
       };
     }),
     provideUserProfileConfig((): UserProfileConfig => {
       const navigationFacade = inject(NavigationFacade);
-      const canSignOut = toSignal(
-        navigationFacade.menuType$.pipe(map((type) => type !== menuType.shared)),
-        { initialValue: true },
-      );
+      const canSignOut = toSignal(navigationFacade.menuType$.pipe(map((type) => type !== menuType.shared)), {
+        initialValue: true,
+      });
       return {
         isNewUserProfileEnabled: signal(true),
         canSignOut,
@@ -370,7 +370,12 @@ const env = browserWindow['__environment'] || {};
     WjGridModule,
     WjInputModule,
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthConfig),
-    EffectsModule.forRoot([LoginOrchestrationEffects, OrchestrationEffects, MepAuthenticateEffects, CompanySetupEffects]),
+    EffectsModule.forRoot([
+      LoginOrchestrationEffects,
+      OrchestrationEffects,
+      MepAuthenticateEffects,
+      CompanySetupEffects,
+    ]),
     SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
     SharedMepLicenseFeatureModule,
     SharedFeatureFlagsDataAccessModule.forRoot(featureFlagsConfig),
@@ -383,7 +388,6 @@ const env = browserWindow['__environment'] || {};
   ],
   bootstrap: [AppComponent],
 })
-
 export class AppModule {
   constructor(service: TranslocoService) {
     let cultureLanguage = getBrowserCultureLang();

@@ -1,9 +1,10 @@
 .focus-button {
-  color: #00437B;
+  color: #00437b;
   cursor: pointer;
   border: 1px solid transparent;
 }
-.focus-button:focus, .focus-button:hover {
+.focus-button:focus,
+.focus-button:hover {
   border: 1px solid#0063a3;
   outline: 0;
 }

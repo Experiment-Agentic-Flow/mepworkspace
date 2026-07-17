@@ -9,7 +9,7 @@ describe('EmailRule', () => {
   it('should maintain configured email rule over their defaults', () => {
     const rule = createEmailRule({
       message: 'Email Rule Message',
-      ignoreEmptyValue: false
+      ignoreEmptyValue: false,
     });
     expect(rule.type).toEqual('email');
     expect(rule.message).toEqual('Email Rule Message');

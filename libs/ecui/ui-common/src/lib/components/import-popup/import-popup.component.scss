@@ -1,28 +1,28 @@
 .dialog {
-    background-color: #F1F1F6;
-    padding: 16px;
+  background-color: #f1f1f6;
+  padding: 16px;
 }
 
 .title-bar {
-    margin-top: 8px;
-    margin-bottom: 24px;
-    font-size: 18px;
-    font-weight: 600;
+  margin-top: 8px;
+  margin-bottom: 24px;
+  font-size: 18px;
+  font-weight: 600;
 }
 
 .options {
-    font-size: 12px;
-    height: 32px;
+  font-size: 12px;
+  height: 32px;
 }
 
 .checkbox {
-    width: 14px;
-    height: 14px;
-    outline: 1px solid #999999;
+  width: 14px;
+  height: 14px;
+  outline: 1px solid #999999;
 }
 
 input[type='checkbox'] {
-    accent-color: #337CBB;
+  accent-color: #337cbb;
 }
 
 /*
@@ -35,62 +35,62 @@ input[type='checkbox'] {
 */
 
 .text {
-    border: 1px solid #DDDDDD;
+  border: 1px solid #dddddd;
 }
 .text:focus {
-    border: 1px solid #AAAAAA;
+  border: 1px solid #aaaaaa;
 }
 .text:hover {
-    border: 1px solid #AAAAAA;
+  border: 1px solid #aaaaaa;
 }
 
 .myicon {
-    width: 28px;
-    height: 28px;
-    padding: 0px;
-    overflow: hidden;
-    color: #464B52;
- }
+  width: 28px;
+  height: 28px;
+  padding: 0px;
+  overflow: hidden;
+  color: #464b52;
+}
 .myicon:hover {
-    background-color: #D0D0DF;
-    border-radius: 3px;
+  background-color: #d0d0df;
+  border-radius: 3px;
 }
 .myicon:active {
-    background-color: #C0C0CF;
-    border-radius: 3px;
+  background-color: #c0c0cf;
+  border-radius: 3px;
 }
 
 .browse-button {
-    display: inline-block;
-    background-color: #6A6E79;
-    color: white;
-    font-weight: 600;
-    width: 100px;
-    text-align: center;
-    margin-left: 19px;
-    padding-top: 7px;
-    border-radius: 2px;
-    outline: none;
+  display: inline-block;
+  background-color: #6a6e79;
+  color: white;
+  font-weight: 600;
+  width: 100px;
+  text-align: center;
+  margin-left: 19px;
+  padding-top: 7px;
+  border-radius: 2px;
+  outline: none;
 }
 .browse-button:focus {
-    background-color: #808090;
+  background-color: #808090;
 }
 .browse-button:hover {
-    background-color: #808090;
+  background-color: #808090;
 }
 .browse-button:active {
-    background-color: #505060;
+  background-color: #505060;
 }
 
 .tiny {
-    font-size:10px;
-    font-weight:600;
-    color:#464B52;
+  font-size: 10px;
+  font-weight: 600;
+  color: #464b52;
 }
 
 .steps {
-  font-size:14px;
-  font-weight:600;
-  color:#464B52;
-  margin-bottom: 20px; 
+  font-size: 14px;
+  font-weight: 600;
+  color: #464b52;
+  margin-bottom: 20px;
 }

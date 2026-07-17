@@ -5,17 +5,13 @@ import { SavedOverlaysService } from './saved-overlays.service';
 describe('SavedOverlaysService', () => {
   let savedOverlaysService;
 
-  beforeEach(() => {  
+  beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [ 
-        SavedOverlaysService,
-       ],
+      providers: [SavedOverlaysService],
     });
 
     savedOverlaysService = TestBed.inject(SavedOverlaysService);
   });
-
-
 
   it('should create', () => {
     expect(savedOverlaysService).toBeTruthy();

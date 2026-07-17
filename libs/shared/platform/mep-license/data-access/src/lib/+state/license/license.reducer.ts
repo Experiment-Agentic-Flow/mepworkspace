@@ -29,7 +29,7 @@ export const initialState: LicenseState = {
   flagsLoaded: false,
   flagsByGroupLoaded: false,
   featureFlagsData: null,
-  flagEMS4: false
+  flagEMS4: false,
 };
 
 const licenseReducer = createReducer(
@@ -46,7 +46,7 @@ const licenseReducer = createReducer(
   on(LicenseActions.checkFlagAvailabilitySuccess, (state, action) => ({
     ...state,
     flagEMS4: action.isAvailable,
-  })),
+  }))
 );
 
 export function reducer(state: LicenseState | undefined, action: Action) {

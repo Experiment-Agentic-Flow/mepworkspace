@@ -8,7 +8,7 @@
       (focusout)="onFocusOut($event)"
       [style.backgroundColor]="backgroundColor"
       (keyup)="onKeyUp($event)"
-      >
+    >
       <text-input
         #searchTextInput
         [id]="'searchTextInput'"
@@ -30,37 +30,37 @@
         (keyup)="onKeyUp($event)"
         (focus)="onFocus()"
         (click)="onClick()"
-        >
+      >
       </text-input>
 
       <!-- Based on bs-dropdown's; changes must be in sync; tabindex is required or clicking vscroll closes dropdown -->
       <ul
-        id="{{id}}List"
+        id="{{ id }}List"
         class="dropdown-menu dropdown-list"
-        [ngClass]="{'dropdown-menu-right': alignMenuRight}"
+        [ngClass]="{ 'dropdown-menu-right': alignMenuRight }"
         [style.width]="menuWidth"
         [style.height]="menuHeight"
-        style="max-height: 325px;"
+        style="max-height: 325px"
         tabindex="0"
-        >
+      >
         @if (!showNoDataFound) {
           <div>
             @for (item of visibleItems; track item; let i = $index) {
               <li
-                [ngClass]="{'dropdown-menuheight':item?.childList?.length > 0}"
+                [ngClass]="{ 'dropdown-menuheight': item?.childList?.length > 0 }"
                 class="dropdown-Row"
                 tabindex="-1"
-                draggable ="false"
-                >
+                draggable="false"
+              >
                 <!-- Default implementation -->
                 @if (!useTemplate) {
                   <!-- Combo item doesn't have url for router link -->
                   <a
                     class="dropdown-item useEllipses centerVertical item-height header"
                     tabindex="-1"
-                    draggable ="false"
+                    draggable="false"
                     name="dropdownitem"
-                    [ngClass]="item?.disabled? 'field-disabled': ''"
+                    [ngClass]="item?.disabled ? 'field-disabled' : ''"
                     [style.text-align]="itemTextAlign"
                     [style.font-size]="fontSize"
                     [title]="item.text"
@@ -68,21 +68,18 @@
                     (click)="expandHierarchy($event, i, item)"
                     (keyup)="onTabSelectItem($event, i, item)"
                     (keypress)="onKeyPress($event)"
-                    >
+                  >
                     @if (itemFontIcon) {
                       <div [style.font-size]="iconSize" class="centerVertical iconPadding">
                         <i [ngClass]="'ticons ticons-' + item.icon"></i>
                       </div>
                     }
-                    {{item.text}}
+                    {{ item.text }}
                   </a>
                 }
                 <!-- Custom implementation -->
                 @if (useTemplate) {
-                  <ng-template
-                    [ngTemplateOutlet]="itemTemplate"
-                    [ngTemplateOutletContext]="{ item: item }"
-                    >
+                  <ng-template [ngTemplateOutlet]="itemTemplate" [ngTemplateOutletContext]="{ item: item }">
                   </ng-template>
                 }
                 <div class="dropdown-submenu" [style.width]="menuWidth">
@@ -92,38 +89,35 @@
                         <!-- Combo item doesn't have url for router link -->
                         <a
                           class="dropdown-item useEllipses centerVertical item-height"
-                          [tabindex]="child?.icon == 'false' ? -1: 0"
-                          draggable ="false"
+                          [tabindex]="child?.icon == 'false' ? -1 : 0"
+                          draggable="false"
                           click-on-enter-or-space
                           name="dropdownchilditem"
-                          [ngClass]="child?.icon == 'false' ? 'field-disabled': ''"
+                          [ngClass]="child?.icon == 'false' ? 'field-disabled' : ''"
                           [style.text-align]="itemTextAlign"
                           [style.font-size]="itemFontSize"
                           [title]="child.text"
                           href="javascript:void(0)"
-                          (click)="itemClicked(child,$event)"
+                          (click)="itemClicked(child, $event)"
                           (keyup)="onTabSelectItem($event, child)"
                           (keypress)="onKeyPress($event)"
-                          >
+                        >
                           <div
-                            style="font-size: 18px;margin-left: 20px;"
-                            [ngClass]="child.icon == 'true'? 'space': ''"
+                            style="font-size: 18px; margin-left: 20px"
+                            [ngClass]="child.icon == 'true' ? 'space' : ''"
                             class="centerVertical iconPadding"
-                            >
+                          >
                             <i [ngClass]="'ticons ticons-' + item.icon"></i>
                             @if (item.text == 'Headings') {
-                              <label class="label-style">{{child.icon}}</label>
+                              <label class="label-style">{{ child.icon }}</label>
                             }
                           </div>
-                          {{child.text}}
+                          {{ child.text }}
                         </a>
                       }
                       <!-- Custom implementation -->
                       @if (useTemplate) {
-                        <ng-template
-                          [ngTemplateOutlet]="itemTemplate"
-                          [ngTemplateOutletContext]="{ item : item}"
-                          >
+                        <ng-template [ngTemplateOutlet]="itemTemplate" [ngTemplateOutletContext]="{ item: item }">
                         </ng-template>
                       }
                     </div>
@@ -135,8 +129,8 @@
         }
         @if (showNoDataFound) {
           <div #noMatchesFound>
-            <li class="dropdown-Row dropdown-menuheight field-disabled" style="padding-left: 10px;">
-              {{tl('noMatchesFound')}}
+            <li class="dropdown-Row dropdown-menuheight field-disabled" style="padding-left: 10px">
+              {{ tl('noMatchesFound') }}
             </li>
           </div>
         }
@@ -144,13 +138,13 @@
     </div>
     @if (dropDownErrorCode) {
       <text-input-error
-        id="{{id}}Error"
+        id="{{ id }}Error"
         [code]="dropDownErrorCode"
         [args]="dropDownErrorArgs"
         [isBubbleErrorToolTip]="isBubbleErrorToolTip"
         [focused]="focused"
         [hoverErrorIcon]="hoverErrorIcon"
-        >
+      >
       </text-input-error>
     }
   </div>

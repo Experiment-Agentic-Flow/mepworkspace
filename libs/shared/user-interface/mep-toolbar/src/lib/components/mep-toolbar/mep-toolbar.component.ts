@@ -6,21 +6,18 @@ import { dxToolbarItem } from 'devextreme/ui/toolbar';
   selector: 'mep-toolbar',
   templateUrl: './mep-toolbar.component.html',
   styleUrls: ['./mep-toolbar.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class MepToolbarComponent implements OnInit {
-
   @Input() toolbarHeight: string;
-  @Input() toolbarItems:dxToolbarItem[];
+  @Input() toolbarItems: dxToolbarItem[];
   @Output() actionItemClicked: EventEmitter<any> = new EventEmitter();
 
-  constructor() { }
+  constructor() {}
 
-  ngOnInit(): void {
-  }
+  ngOnInit(): void {}
 
-  onToolbarItemClicked(e){   
+  onToolbarItemClicked(e) {
     this.actionItemClicked.emit(e);
   }
-
 }

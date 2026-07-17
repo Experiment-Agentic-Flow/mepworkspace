@@ -983,65 +983,74 @@ describe('ContentListEffects', () => {
     }));
   });
 
-   describe('checkListExists$', () => {
-      it('should call the contentListManagementService and return if a list already exists', () => {
-        const listManagementService = TestBed.inject(ContentListManagementService);
-        jest.spyOn(listManagementService, 'checkListExists').mockReturnValue(of(true));
-        const subject = TestBed.inject(ContentListEffects);
-        subject.checkListExists$.subscribe();
+  describe('checkListExists$', () => {
+    it('should call the contentListManagementService and return if a list already exists', () => {
+      const listManagementService = TestBed.inject(ContentListManagementService);
+      jest.spyOn(listManagementService, 'checkListExists').mockReturnValue(of(true));
+      const subject = TestBed.inject(ContentListEffects);
+      subject.checkListExists$.subscribe();
 
-        // Act
-        actions$ = hot('-a', {
-          a: ContentListActions.checkListExists({
+      // Act
+      actions$ = hot('-a', {
+        a: ContentListActions.checkListExists({
+          categories: ['category_1'],
+          description: 'description_123',
+          parentId: 'parent_id_123',
+          entityId: 'entity_id_123',
+          requestId: 'request_id_123',
+        }),
+      }) as any;
+
+      expect(subject.checkListExists$).toBeObservable(
+        hot('-a', {
+          a: ContentListActions.checkListExistsComplete({
+            exists: true,
+            parentId: 'parent_id_123',
             categories: ['category_1'],
             description: 'description_123',
-            parentId: 'parent_id_123',
             entityId: 'entity_id_123',
-            requestId: 'request_id_123'
+            requestId: 'request_id_123',
           }),
-        }) as any;
+        })
+      );
 
-        expect(subject.checkListExists$).toBeObservable(
-          hot('-a', {
-            a: ContentListActions.checkListExistsComplete({
-              exists: true,
-              parentId: 'parent_id_123',
-              categories: ['category_1'],
-              description: 'description_123',
-               entityId: 'entity_id_123',
-              requestId: 'request_id_123'
-            }),
-          })
-        );
+      // Assert
+      expect(listManagementService.checkListExists).toHaveBeenCalledWith(
+        'description_123',
+        ['category_1'],
+        'parent_id_123',
+        'entity_id_123'
+      );
+    });
 
-        // Assert
-        expect(listManagementService.checkListExists).toHaveBeenCalledWith('description_123', ['category_1'], 'parent_id_123', 'entity_id_123');
+    it('should dispatch an action to checkListExistsFailure when there has been error checking if the list exists', () => {
+      const listManagementService = TestBed.inject(ContentListManagementService);
+      const subject = TestBed.inject(ContentListEffects);
+      const errorResponse = new HttpErrorResponse({
+        error: '404 error',
+        status: 404,
+        statusText: 'Not Found',
       });
 
-      it('should dispatch an action to checkListExistsFailure when there has been error checking if the list exists', () => {
-        const listManagementService = TestBed.inject(ContentListManagementService);
-        const subject = TestBed.inject(ContentListEffects);
-        const errorResponse = new HttpErrorResponse({
-          error: '404 error',
-          status: 404,
-          statusText: 'Not Found',
-        });
+      const listResponse = cold('#', {}, errorResponse);
+      jest.spyOn(listManagementService, 'checkListExists').mockReturnValue(listResponse);
+      actions$ = hot('-a', {
+        a: ContentListActions.checkListExists({
+          categories: ['category_1'],
+          description: 'description_123',
+          parentId: 'parent_id_123',
+        }),
+      }) as any;
 
-        const listResponse = cold('#', {}, errorResponse);
-        jest.spyOn(listManagementService, 'checkListExists').mockReturnValue(listResponse);
-        actions$ = hot('-a', {
-          a: ContentListActions.checkListExists({
+      expect(subject.checkListExists$).toBeObservable(
+        hot('-a', {
+          a: ContentListActions.checkListExistsFailure({
+            parentId: 'parent_id_123',
             categories: ['category_1'],
             description: 'description_123',
-            parentId: 'parent_id_123'
           }),
-        }) as any;
-
-        expect(subject.checkListExists$).toBeObservable(hot('-a', { a: ContentListActions.checkListExistsFailure(
-          { parentId: 'parent_id_123', categories: ['category_1'], description: 'description_123' }
-        )}));
+        })
+      );
     });
-
-
-    });
+  });
 });

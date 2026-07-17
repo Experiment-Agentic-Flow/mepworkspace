@@ -43,10 +43,7 @@ describe('ItemLibraryToolbarComponent', () => {
         HttpClientTestingModule,
         ItemLibraryToolbarComponent,
       ],
-      providers: [
-        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApi },
-        provideZoneChangeDetection(),
-      ],
+      providers: [{ provide: FeatureFlagsApi, useFactory: () => featureFlagsApi }, provideZoneChangeDetection()],
     }).compileComponents();
 
     TestBed.overrideComponent(ItemLibraryToolbarComponent, {

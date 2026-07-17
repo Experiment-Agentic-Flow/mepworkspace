@@ -8,7 +8,7 @@ export const initialProjectsState: ProjectsState = {
   loaded: false,
   projectType: [],
   projectDetails: undefined,
-  createdProject: undefined
+  createdProject: undefined,
 };
 
 export function projectsReducer(state: ProjectsState = initialProjectsState, action: ProjectsAction): ProjectsState {
@@ -17,7 +17,7 @@ export function projectsReducer(state: ProjectsState = initialProjectsState, act
       state = {
         ...state,
         list: action.payload,
-        loaded: true
+        loaded: true,
       };
       break;
     }
@@ -25,7 +25,7 @@ export function projectsReducer(state: ProjectsState = initialProjectsState, act
       state = {
         ...state,
         projectType: action.payload,
-        loaded: true
+        loaded: true,
       };
       break;
     }
@@ -33,7 +33,7 @@ export function projectsReducer(state: ProjectsState = initialProjectsState, act
       state = {
         ...state,
         connectLicenses: action.payload,
-        loaded: true
+        loaded: true,
       };
       break;
     }
@@ -41,7 +41,7 @@ export function projectsReducer(state: ProjectsState = initialProjectsState, act
       state = {
         ...state,
         createdProject: action.payload,
-        list: [...state.list, action.payload]
+        list: [...state.list, action.payload],
       };
       break;
     }
@@ -49,7 +49,7 @@ export function projectsReducer(state: ProjectsState = initialProjectsState, act
       state = {
         ...state,
         projectDetails: action.payload,
-        loaded: true
+        loaded: true,
       };
       break;
     }
@@ -57,8 +57,8 @@ export function projectsReducer(state: ProjectsState = initialProjectsState, act
     case ProjectsActionTypes.GetProjectDetailsError: {
       state = {
         ...state,
-        projectDetailsError: action.payload
-      }
+        projectDetailsError: action.payload,
+      };
       break;
     }
 
@@ -70,28 +70,28 @@ export function projectsReducer(state: ProjectsState = initialProjectsState, act
         //list: [...state.list, action.payload]
       };
       // Update in the list
-      const index = state.list.findIndex(it => it.id === action.payload.id);
+      const index = state.list.findIndex((it) => it.id === action.payload.id);
       state.list[index] = action.payload;
       break;
     }
     case ProjectsActionTypes.ProjectUpdateError: {
       state = {
         ...state,
-        projectUpdateError: action.payload
-      }
+        projectUpdateError: action.payload,
+      };
       break;
     }
     case ProjectsActionTypes.ClearProject: {
       state = {
-        ...initialProjectsState
+        ...initialProjectsState,
       };
       break;
     }
     case ProjectsActionTypes.CreateProjectError: {
       state = {
         ...state,
-        createProjectError: action.payload
-      }
+        createProjectError: action.payload,
+      };
       break;
     }
   }

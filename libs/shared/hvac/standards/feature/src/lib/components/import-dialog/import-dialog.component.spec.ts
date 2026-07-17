@@ -12,32 +12,32 @@ describe('ImportDialogComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [DxDropDownBoxModule, DxTreeViewModule, ImportDialogComponent, TranslocoTestingModule.forRoot({
+      imports: [
+        DxDropDownBoxModule,
+        DxTreeViewModule,
+        ImportDialogComponent,
+        TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
-        })
+          },
+        }),
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
-    
+
     fixture = TestBed.createComponent(ImportDialogComponent);
     component = fixture.componentInstance;
     component.isDialogVisible$ = of(true);
     component.treeView = {
       instance: {
-        unselectAll() {
+        unselectAll() {},
+      },
+    };
 
-        }
-      }
-    }
-
-    spyOnUnselectAll = jest.spyOn(component.treeView.instance, "unselectAll");
+    spyOnUnselectAll = jest.spyOn(component.treeView.instance, 'unselectAll');
     fixture.detectChanges();
   });
 
@@ -52,30 +52,28 @@ describe('ImportDialogComponent', () => {
       component.treeView = null;
 
       component.onDropDownBoxValueChanged(null);
-      expect(component.treeView).toBe(null)
+      expect(component.treeView).toBe(null);
     });
 
     it('tree view instance is null', () => {
       component.treeView = { instance: null };
 
       component.onDropDownBoxValueChanged(null);
-      expect(component.treeView.instance).toBe(null)
+      expect(component.treeView.instance).toBe(null);
     });
 
-    test.each([
-      <any>null, <any>[]
-    ]) ('tree view instance unselect All is called ', (treeBoxValue) => {
-        component.treeView = { instance: { unselectAll() { } } };
-        jest.spyOn(component.treeView.instance, "unselectAll");
-        component.treeBoxValue = treeBoxValue;
+    test.each([<any>null, <any>[]])('tree view instance unselect All is called ', (treeBoxValue) => {
+      component.treeView = { instance: { unselectAll() {} } };
+      jest.spyOn(component.treeView.instance, 'unselectAll');
+      component.treeBoxValue = treeBoxValue;
 
-        component.onDropDownBoxValueChanged(null);
-        expect(component.treeView.instance.unselectAll).toHaveBeenCalled();
+      component.onDropDownBoxValueChanged(null);
+      expect(component.treeView.instance.unselectAll).toHaveBeenCalled();
     });
 
     it('tree view instance select Item is called ', () => {
-      component.treeView = { instance: { selectItem(value) { } } };
-      jest.spyOn(component.treeView.instance, "selectItem");
+      component.treeView = { instance: { selectItem(value) {} } };
+      jest.spyOn(component.treeView.instance, 'selectItem');
       component.treeBoxValue = ['dummyValue', 'dummyValue2'];
 
       component.onDropDownBoxValueChanged(null);
@@ -83,18 +81,18 @@ describe('ImportDialogComponent', () => {
     });
   });
 
-
   it('onTreeViewSelectionChanged', () => {
     let event = {
       component: {
-        getSelectedNodeKeys() { return ['dummyKey'] }
-      }
-    }
+        getSelectedNodeKeys() {
+          return ['dummyKey'];
+        },
+      },
+    };
 
     component.onTreeViewSelectionChanged(event);
 
     expect(component.treeBoxValue.length).toEqual(1);
-    expect(component.treeBoxValue[0]).toEqual("dummyKey");
+    expect(component.treeBoxValue[0]).toEqual('dummyKey');
   });
-
 });
