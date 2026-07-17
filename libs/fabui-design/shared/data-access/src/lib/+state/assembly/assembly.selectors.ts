@@ -60,12 +60,6 @@ export const selectPanelType = createSelector(selectAssemblyState, (state) => st
 
 export const selectPendingAssemblyName = createSelector(selectAssemblyState, (state) => state.pendingAssemblyName);
 
-export const selectHighlightedAssemblyId = createSelector(selectAssemblyState, (state) => state.highlightedAssemblyId);
-
-export const selectHighlightColor = createSelector(selectAssemblyState, (state) => state.highlightColor);
-
-export const selectIsolatedAssemblyId = createSelector(selectAssemblyState, (state) => state.isolatedAssemblyId);
-
 // ============================================
 // LOADING & ERROR SELECTORS
 // ============================================
@@ -356,9 +350,6 @@ export const assemblyQuery = {
   selectViewMode,
   selectPanelType,
   selectPendingAssemblyName,
-  selectHighlightedAssemblyId,
-  selectHighlightColor,
-  selectIsolatedAssemblyId,
   selectLoading,
   selectPreviewLoading,
   selectSuggestionsLoading,

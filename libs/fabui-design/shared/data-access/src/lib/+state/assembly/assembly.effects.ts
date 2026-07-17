@@ -86,19 +86,9 @@ export class AssemblyEffects {
   );
 
   /**
-   * Load assemblies from the model.
-   *
-   * Primary approach: Check if pre-existing spools were detected from element-level
-   * "Spool Tag" properties. In iframe mode, the viewer-3d component requests the
-   * connectivity index from the iframe and feeds the raw entity data to
-   * ConnectedElementSelectionService.buildSpoolIndexFromRawData() BEFORE dispatching
-   * this action. So by the time we get here, the spool caches are already populated.
-   *
-   * In non-iframe mode (direct viewer access), we try building the full connectivity
-   * index on-demand via buildIndexForCurrentModel().
-   *
-   * Fallback: Try model-level property sets (FAB_Assembly, FAB_Spool, etc.)
-   * via the original ViewerIntegrationService approach.
+   * Load assemblies from the model. Auto-detection from model spool tags /
+   * property sets is disabled — assemblies come exclusively from the seed
+   * registry (mergeRegistrySeedForModel) or are created manually by the user.
    */
   private async loadAssembliesFromModel(_modelId: string): Promise<IFabItem[]> {
     // Auto-detection of assemblies from model spool tags is disabled.

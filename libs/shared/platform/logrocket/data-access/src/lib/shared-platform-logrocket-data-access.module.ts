@@ -5,8 +5,7 @@ import { LogRocketDataAccessConfig } from './config/log-rocket-data-access.confi
 @NgModule({
   imports: [CommonModule],
 })
-export class SharedPlatformLogrocketDataAccessModule{
-
+export class SharedPlatformLogrocketDataAccessModule {
   static forRoot(config: LogRocketDataAccessConfig): ModuleWithProviders<SharedPlatformLogrocketDataAccessModule> {
     return {
       ngModule: SharedPlatformLogrocketDataAccessModule,

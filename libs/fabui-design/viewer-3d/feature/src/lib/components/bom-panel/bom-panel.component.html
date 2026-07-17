@@ -146,8 +146,6 @@
       @if (link.state !== 'detached' && ((link.state !== 'ready') || !bomReadyStripHidden())) {
         <div
           class="bom-3d-link-strip"
-          [class.bom-3d-link-strip--building]="link.state === 'building'"
-          [class.bom-3d-link-strip--pending]="link.state === 'pending'"
           [class.bom-3d-link-strip--ready]="link.state === 'ready'"
           [class.bom-3d-link-strip--nomodel]="link.state === 'no_model'"
           [attr.title]="bomLinkTooltip(link)"
@@ -160,17 +158,11 @@
           ></modus-wc-icon>
           <span class="bom-3d-link-strip__text">
             @switch (link.state) {
-              @case ('building') {
-                Indexing model for BOM / 3D link…
-              }
               @case ('ready') {
-                BOM / 3D link ready ({{ link.mappedCount }} Revit IDs mapped)
+                BOM / 3D link ready
               }
               @case ('no_model') {
                 Load a model to enable BOM / 3D selection
-              }
-              @case ('pending') {
-                BOM / 3D link pending — no Revit ID map yet (wait for index or Element Unique ID data)
               }
             }
           </span>

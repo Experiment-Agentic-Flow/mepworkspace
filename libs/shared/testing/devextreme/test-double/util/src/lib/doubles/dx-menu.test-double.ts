@@ -5,8 +5,9 @@
 import { Component, Input } from '@angular/core';
 
 @Component({
-  selector: 'dx-menu', template: '',
-  standalone: false
+  selector: 'dx-menu',
+  template: '',
+  standalone: false,
 })
 export class DxMenuTestDoubleComponent {
   @Input() items;

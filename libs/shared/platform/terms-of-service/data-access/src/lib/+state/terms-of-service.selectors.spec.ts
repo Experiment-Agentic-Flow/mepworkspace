@@ -7,14 +7,14 @@ describe('Terms of service Selectors', () => {
       [<Terms>{ downloadUrl: 'http://test-downloadUrl' }, 'http://test-downloadUrl'],
       [<Terms>null, ''],
     ])('should return download url for term', (terms, expectedResult) => {
-          const storeState = {
-          terms: {
-            termsOfService: terms
-          }
-        };
-        const result = termsQuery.getTermsDownloadUrl(storeState);
-        expect(result).toEqual(expectedResult);
-      });
+      const storeState = {
+        terms: {
+          termsOfService: terms,
+        },
+      };
+      const result = termsQuery.getTermsDownloadUrl(storeState);
+      expect(result).toEqual(expectedResult);
+    });
   });
 
   describe('isTermsLoaded', () => {
@@ -22,27 +22,27 @@ describe('Terms of service Selectors', () => {
       [<Terms>null, false],
       [<Terms>{ downloadUrl: null }, false],
       [<Terms>{ downloadUrl: '' }, false],
-      [<Terms>{ downloadUrl: 'http://test-downloadUrl' }, true]
+      [<Terms>{ downloadUrl: 'http://test-downloadUrl' }, true],
     ])('should return if term is loaded', (terms, expectedResult) => {
-        const storeState = {
-          terms: {
-            termsOfService: terms
-          }
-        };
-        const result = termsQuery.isTermsLoaded(storeState);
-        expect(result).toEqual(expectedResult);
-      });
+      const storeState = {
+        terms: {
+          termsOfService: terms,
+        },
+      };
+      const result = termsQuery.isTermsLoaded(storeState);
+      expect(result).toEqual(expectedResult);
+    });
   });
 
   it('should return the terms of service', () => {
     const expectedResult: Terms = <any>{
       id: 'id',
-      productSku: 'sku'
+      productSku: 'sku',
     };
     const storeState = {
       terms: {
-        termsOfService: expectedResult
-      }
+        termsOfService: expectedResult,
+      },
     };
     const result = termsQuery.getTermsOfService(storeState);
     expect(result).toEqual(expectedResult);
@@ -51,8 +51,8 @@ describe('Terms of service Selectors', () => {
   it('should return if the terms of service were accepted', () => {
     const storeState = {
       terms: {
-        termsAccepted: true
-      }
+        termsAccepted: true,
+      },
     };
     const result = termsQuery.getTermsAcceptedStatus(storeState);
     expect(result).toEqual(true);

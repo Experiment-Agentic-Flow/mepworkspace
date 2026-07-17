@@ -75,8 +75,8 @@
     "noValueValidationMessage": "Le nom est obligatoire",
     "duplicateValueValidationMessage": "Le nom doit être unique au même niveau",
     "seededListTooltip": "Seule une liste de niveau supérieur peut être créée lorsqu'une liste Trimble recommandée est sélectionnée",
-    "listLocation":"Liste emplacement",
-    "topLevel":"<Niveau supérieur>"
+    "listLocation": "Liste emplacement",
+    "topLevel": "<Niveau supérieur>"
   },
   "contentListItemManagement": {
     "addItemsToList": "Ajouter des éléments à la liste",

@@ -3,13 +3,11 @@ import { SharedUserInterfaceMepInfographicModule } from '@hcworkspace/shared/use
 import { AngularSvgIconModule } from 'angular-svg-icon';
 
 describe('SharedUserInterfaceMepToolbarModule', () => {
-  beforeEach(
-    waitForAsync(() => {
-      TestBed.configureTestingModule({
-        imports: [SharedUserInterfaceMepInfographicModule, AngularSvgIconModule.forRoot()],
-      }).compileComponents();
-    })
-  );
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      imports: [SharedUserInterfaceMepInfographicModule, AngularSvgIconModule.forRoot()],
+    }).compileComponents();
+  }));
 
   // TODO: Add real tests here.
   //

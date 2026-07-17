@@ -11,7 +11,7 @@ import { SearchedDistributor } from '@hcworkspace/shared/content/distributor/man
   selector: 'mep-request-connection-dialog',
   templateUrl: './request-connection-dialog.component.html',
   styleUrls: ['./request-connection-dialog.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class RequestConnectionDialogComponent implements OnInit, OnDestroy {
   private unsubscribe$ = new Subject<void>();
@@ -80,8 +80,8 @@ export class RequestConnectionDialogComponent implements OnInit, OnDestroy {
     this.distributorManagementFacade.createRelationship({
       distributorId: this.distributor.distributorId,
       accountNumber: this.accountNumberControl.value,
-      message: this.distributorMessageControl.value
-    })
+      message: this.distributorMessageControl.value,
+    });
 
     this.distributorManagementFacade.isCreatedRelationshipSuccess$.pipe(take(1)).subscribe((_) => {
       this.dialogRef.close(true);

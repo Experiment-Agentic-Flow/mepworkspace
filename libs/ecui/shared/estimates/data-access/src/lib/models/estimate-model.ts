@@ -1,4 +1,4 @@
-import { BrowserListItem, ItemDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { AssemblyMemberDto, AssemblyMemberType, BrowserListItem, ItemDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { Guid } from 'guid-typescript';
 import { CostType } from '@hcworkspace/ecui/shared/cost-types/model';
 import { TextInputLogic } from '@hcworkspace/ecui/ui-common';
@@ -11,6 +11,7 @@ import {
   EstimateItemParentHeader,
 } from 'libs/ecui/shared/estimates/feature/src/lib/data/estimate-item';
 import { CostItem } from 'libs/ecui/shared/estimates/feature/src/lib/data/cost-item';
+import { Variable } from '@hcworkspace/ecui/shared/formulas/model';
 
 // NOTE:
 // The name for this file, estimate-model.ts, is confusing.
@@ -27,6 +28,7 @@ export class AddEstimateTakeoffItem extends BrowserListItem {
     this.dto = dto;
   }
 
+  assemblySpecVariablesResolved: number[] = [];
   assemblyMembersResolved: ItemDto[] = [];
   descriptionLogic: TextInputLogic;
   onEditDesc = false;
@@ -34,6 +36,49 @@ export class AddEstimateTakeoffItem extends BrowserListItem {
   loadFromBrowserListItem(browserListItem: BrowserListItem) {
     Object.assign(this, browserListItem);
   }
+
+  getAssemblyMembers(): AssemblyMemberDto[] {
+    let members: AssemblyMemberDto[] = [];
+    if (this.isAssembly) {
+      const assemblyDto = this.dto as AssemblyDto;
+      members = assemblyDto.members ?? [];       
+    }
+
+    return members;
+  }
+
+  getAssemblySpecVariables(): Variable[] {
+    let specVariables: Variable[] = [];
+
+    if (this.isAssembly) {
+      const assemblyDto = this.dto as AssemblyDto;
+      const variables = assemblyDto.variables ?? [];       
+      const usedVariableNames: string[] = [];
+      
+      (assemblyDto.members ?? []).forEach((member) => {
+        if (member.memberType === AssemblyMemberType.Lookup) {
+          (member.lookupVariables ?? []).forEach((variableName) => {
+            if (!usedVariableNames.includes(variableName)) {
+              usedVariableNames.push(variableName);
+            }
+          });
+        }
+      });
+  
+      variables.forEach((variable) => {
+        if (usedVariableNames.includes(variable.name)) {
+          specVariables.push(variable);
+        }
+      });
+    }
+
+    return specVariables;
+  }
+
+  get assemblyHasLookupMembers(): boolean {
+    const members = this.getAssemblyMembers();
+    return members.find((member) => member.memberType === AssemblyMemberType.Lookup) != undefined;     
+  }  
 
   toEstimateItem(estimate: Estimate): EstimateItem {
     let estimateItem: EstimateItem;
@@ -58,12 +103,10 @@ export class AddEstimateTakeoffItem extends BrowserListItem {
         const assemblyMember = members[index];
         const memberItemDto = this.assemblyMembersResolved[index];
 
-        // TODO: Find out why memberItemDto can be undefined
+        // the memberItemDto can be undefined to indicate the user skipped resolving that member
         if (memberItemDto) {
           const estimateItemMember = new EstimateItem(estimate, '');
           estimateItemMember.fromDto(memberItemDto);
-          //rewriting member description, since assemblyMember.description contains the updated value
-          estimateItemMember.description = assemblyMember.description;
           estimateItemMember.estimateId = estimate.id;
           estimateItemMember.id = Guid.create().toString();
           estimateItemMember.parentItemId = estimateItem.id;
@@ -155,16 +198,17 @@ export class AddEstimateTakeoffItem extends BrowserListItem {
 
     estimateTakeoffItem.costLibraryId = costLibraryId;
     if (browserListItem.isAssembly) {
-      const assemblyDto = takeoffItem.dto as AssemblyDto;
-      const members = assemblyDto.members ?? [];
-      members.forEach((member) => {
+      const members = estimateTakeoffItem.getAssemblyMembers();
+      estimateTakeoffItem.assemblyMembersResolved =[...members.map((member) => undefined)];
+      members.forEach((member, index) => {
         if (member.items && member.items.length > 0) {
-          const itemDto = costLibraryItemLookup(member.items[0].itemId);
+          let itemDto = costLibraryItemLookup(member.items[0].itemId);
+          if (!itemDto) {
+            itemDto = costLibraryItemLookup(member.items[0].itemId, true); // true - cost library item got deleted in CL items page (source)
+          } 
+
           if (itemDto) {
-            estimateTakeoffItem.assemblyMembersResolved.push(itemDto);
-          } else {
-            const itemDto = costLibraryItemLookup(member.items[0].itemId, true); // true - cost library item got deleted in CL items page (source)
-            estimateTakeoffItem.assemblyMembersResolved.push(itemDto);
+            estimateTakeoffItem.assemblyMembersResolved[index] = itemDto;
           }
         }
       });

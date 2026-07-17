@@ -806,6 +806,16 @@ export class DrawingsEffects implements OnInitEffects {
           }
         });
 
+      this.notificationsDotnetCoreService.drawingClassificationSet$
+        .pipe(withLatestFrom(this.estimatesApi.selectedEstimateId$))
+        .subscribe(([args, selectedEstimateId]) => {
+          if (selectedEstimateId === args.estimateId) {
+            // refresh drawings - don't implemented refresh drawing because it is possible to received multiple drawingClassificationSet events
+            // it is more reasonable to call the server at 4 seconds intervals, than to call the server every time when the event is received (e.g. 100 times in 1 second)
+            this.store.dispatch(lowPriorityRefreshDrawings({ estimateId: args.estimateId }));
+          }
+        });
+
       this.notificationsDotnetCoreService.conversionNewPageToReview$.subscribe(() => {
         this.trimbleConversionPageReviewer.handlePagesToReview();
       });

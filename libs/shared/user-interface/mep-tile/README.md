@@ -19,7 +19,7 @@ import { MepTileComponent } from '@hcworkspace/shared/user-interface/mep-tile';
       [buttonText]="'Add drawings'"
       (buttonClick)="onAddDrawings()"
     />
-  `
+  `,
 })
 export class MyComponent {
   onAddDrawings() {
@@ -30,22 +30,23 @@ export class MyComponent {
 
 ## Properties
 
-| Property | Type | Required | Description |
-|----------|------|----------|-------------|
-| `icon` | `string` | Yes | SVG icon path for the tile (e.g., '/assets/images/icon-drawings.svg') |
-| `title` | `string` | Yes | Title text displayed in the tile |
-| `description` | `string` | Yes | Description text displayed in the tile |
-| `buttonText` | `string` | Yes | Text for the action button |
+| Property      | Type     | Required | Description                                                           |
+| ------------- | -------- | -------- | --------------------------------------------------------------------- |
+| `icon`        | `string` | Yes      | SVG icon path for the tile (e.g., '/assets/images/icon-drawings.svg') |
+| `title`       | `string` | Yes      | Title text displayed in the tile                                      |
+| `description` | `string` | Yes      | Description text displayed in the tile                                |
+| `buttonText`  | `string` | Yes      | Text for the action button                                            |
 
 ## Events
 
-| Event | Type | Description |
-|-------|------|-------------|
+| Event         | Type   | Description                             |
+| ------------- | ------ | --------------------------------------- |
 | `buttonClick` | `void` | Emitted when the tile button is clicked |
 
 ## Styling
 
 The tile component follows the Trimble design system with:
+
 - Responsive grid layout support
 - Hover effects on the card
 - Button hover and focus states matching the Separate Windows button in takeoff

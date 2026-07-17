@@ -25,9 +25,7 @@ describe('ConnectionInterruptedComponent', () => {
           },
         }),
       ],
-      providers: [{ provide: NetworkService, useValue: networkService },
-        provideZoneChangeDetection()
-      ],
+      providers: [{ provide: NetworkService, useValue: networkService }, provideZoneChangeDetection()],
     }).compileComponents();
   });
 

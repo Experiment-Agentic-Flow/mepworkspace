@@ -76,7 +76,9 @@ describe('SpecializedAssembliesSearchAdapter', () => {
       jest
         .spyOn(assemblySearchService, 'getSeededAssemblies')
         .mockReturnValue(
-          of({ items: [{ assemblyId: 'test-id', name: 'test-name', assemblyCategory: AssemblyCategory.SpecializedBase }] } as any)
+          of({
+            items: [{ assemblyId: 'test-id', name: 'test-name', assemblyCategory: AssemblyCategory.SpecializedBase }],
+          } as any)
         );
 
       const emits = [];
@@ -84,7 +86,12 @@ describe('SpecializedAssembliesSearchAdapter', () => {
         .runPagedSearchQuery({ pageNumber, pageSize, filters, searchTerm: '' })
         .subscribe((searchResults) => emits.push(searchResults));
 
-      expect(assemblySearchService.getSeededAssemblies).toHaveBeenCalledWith(undefined, pageNumber, pageSize, undefined);
+      expect(assemblySearchService.getSeededAssemblies).toHaveBeenCalledWith(
+        undefined,
+        pageNumber,
+        pageSize,
+        undefined
+      );
     });
 
     it('should execute a paged search using one filtercategory', () => {
@@ -96,7 +103,9 @@ describe('SpecializedAssembliesSearchAdapter', () => {
       jest
         .spyOn(assemblySearchService, 'getSeededAssemblies')
         .mockReturnValue(
-          of({ items: [{ assemblyId: 'test-id', name: 'test-name', assemblyCategory: AssemblyCategory.SpecializedBase }] } as any)
+          of({
+            items: [{ assemblyId: 'test-id', name: 'test-name', assemblyCategory: AssemblyCategory.SpecializedBase }],
+          } as any)
         );
 
       const emits = [];
@@ -104,7 +113,12 @@ describe('SpecializedAssembliesSearchAdapter', () => {
         .runPagedSearchQuery({ pageNumber, pageSize, filters, searchTerm: '' })
         .subscribe((searchResults) => emits.push(searchResults));
 
-      expect(assemblySearchService.getSeededAssemblies).toHaveBeenCalledWith('filter-key-1', pageNumber, pageSize, undefined);
+      expect(assemblySearchService.getSeededAssemblies).toHaveBeenCalledWith(
+        'filter-key-1',
+        pageNumber,
+        pageSize,
+        undefined
+      );
     });
 
     it('should execute a paged search using last element in filtercategories', () => {
@@ -116,7 +130,9 @@ describe('SpecializedAssembliesSearchAdapter', () => {
       jest
         .spyOn(assemblySearchService, 'getSeededAssemblies')
         .mockReturnValue(
-          of({ items: [{ assemblyId: 'test-id', name: 'test-name', assemblyCategory: AssemblyCategory.SpecializedBase }] } as any)
+          of({
+            items: [{ assemblyId: 'test-id', name: 'test-name', assemblyCategory: AssemblyCategory.SpecializedBase }],
+          } as any)
         );
 
       const emits = [];
@@ -124,7 +140,12 @@ describe('SpecializedAssembliesSearchAdapter', () => {
         .runPagedSearchQuery({ pageNumber, pageSize, filters, searchTerm: '' })
         .subscribe((searchResults) => emits.push(searchResults));
 
-      expect(assemblySearchService.getSeededAssemblies).toHaveBeenCalledWith('filter-key-2', pageNumber, pageSize, undefined);
+      expect(assemblySearchService.getSeededAssemblies).toHaveBeenCalledWith(
+        'filter-key-2',
+        pageNumber,
+        pageSize,
+        undefined
+      );
     });
 
     it('should map the search results to include an id and the total count of items that were matched', () => {
@@ -133,17 +154,15 @@ describe('SpecializedAssembliesSearchAdapter', () => {
       const filters = [] as SearchFilterCategory[];
       const pageNumber = 1;
       const pageSize = 50;
-      jest
-        .spyOn(assemblySearchService, 'getSeededAssemblies')
-        .mockReturnValue(
-          of({
-            totalItems: 30,
-            items: [
-              { assemblyId: 'test-id', name: 'test-name', assemblyCategory: AssemblyCategory.SpecializedBase },
-              { assemblyId: 'non-specialized-id', name: 'filtered-out', assemblyCategory: AssemblyCategory.Assembly },
-            ],
-          } as any)
-        );
+      jest.spyOn(assemblySearchService, 'getSeededAssemblies').mockReturnValue(
+        of({
+          totalItems: 30,
+          items: [
+            { assemblyId: 'test-id', name: 'test-name', assemblyCategory: AssemblyCategory.SpecializedBase },
+            { assemblyId: 'non-specialized-id', name: 'filtered-out', assemblyCategory: AssemblyCategory.Assembly },
+          ],
+        } as any)
+      );
 
       const emits = [];
       subject
@@ -313,7 +332,9 @@ describe('SpecializedAssembliesSearchAdapter with OrderBy', () => {
       jest
         .spyOn(assemblyLibrarySearchService, 'getSeededAssemblies')
         .mockReturnValue(
-          of({ items: [{ assemblyId: 'test-id', name: 'test-name', assemblyCategory: AssemblyCategory.SpecializedBase }] } as any)
+          of({
+            items: [{ assemblyId: 'test-id', name: 'test-name', assemblyCategory: AssemblyCategory.SpecializedBase }],
+          } as any)
         );
 
       const subject = TestBed.inject(SpecializedAssembliesSearchAdapter);
@@ -323,7 +344,12 @@ describe('SpecializedAssembliesSearchAdapter with OrderBy', () => {
 
       subject.runPagedSearchQuery({ pageNumber, pageSize, filters, searchTerm: '' }).subscribe(() => {});
 
-      expect(assemblyLibrarySearchService.getSeededAssemblies).toHaveBeenCalledWith(undefined, pageNumber, pageSize, orderBy);
+      expect(assemblyLibrarySearchService.getSeededAssemblies).toHaveBeenCalledWith(
+        undefined,
+        pageNumber,
+        pageSize,
+        orderBy
+      );
     });
   });
 
@@ -349,9 +375,11 @@ describe('SpecializedAssembliesSearchAdapter with OrderBy', () => {
   describe('loadFilterSubCategories', () => {
     it('should load sub filter categories with orderBy', () => {
       const assemblyLibrarySearchService = TestBed.inject(AssemblyLibrarySearchService);
-      jest.spyOn(assemblyLibrarySearchService, 'getFoldersByParentId').mockReturnValue(
-        of([{ id: 'id-2', description: 'description-2', isSeeded: true, parentId: 'parentId', hasChildren: false }])
-      );
+      jest
+        .spyOn(assemblyLibrarySearchService, 'getFoldersByParentId')
+        .mockReturnValue(
+          of([{ id: 'id-2', description: 'description-2', isSeeded: true, parentId: 'parentId', hasChildren: false }])
+        );
 
       const subject = TestBed.inject(SpecializedAssembliesSearchAdapter);
       subject.loadFilterSubCategories('parentId').subscribe(() => {});

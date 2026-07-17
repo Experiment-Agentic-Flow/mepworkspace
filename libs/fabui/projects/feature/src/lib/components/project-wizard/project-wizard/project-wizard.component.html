@@ -1,5 +1,4 @@
 <fabui-layout *transloco="let t; prefix: 'projects.wizard'">
-  
   <div fabuiHeader class="wizard__layout--header">
 		<div class="wizard__headline">
 			<h1 class="wizard__title">{{ t('title') }}</h1>
@@ -23,7 +22,7 @@
                 type="button"
                 class="wizard__step-button"
                 [class.wizard__step-button--active]="isStepActive(step.id)"
-                [class.wizard__step-button--complete]="isStepCompleted(step.id)"
+                [class.wizard__step-button--complete]="isStepCompleted(step.id) && !isStepActive(step.id)"
                 [disabled]="isStepDisabled(step.id)"
                 (click)="goToStep(step.id)"
                 [attr.aria-current]="isStepActive(step.id) ? 'step' : null"
@@ -48,7 +47,7 @@
             @if (index >= 1 && index < steps.length - 1) {
               <li class="wizard__step-item-connector"
                 [class.wizard__step-item-connector--active]="isStepActive(step.id)"
-                [class.wizard__step-item-connector--complete]="isStepCompleted(step.id)"
+                [class.wizard__step-item-connector--complete]="isStepCompleted(step.id) && !isStepActive(step.id)"
               >
                 <span class="wizard__step-item-connector-line"></span>
               </li>
@@ -58,7 +57,7 @@
       </nav>
     </div>
   </div>
-  
+
   <div fabuiContent class="wizard__layout--content">
     <section class="wizard__content" aria-live="polite">
       @switch (currentStep().id) {
@@ -126,7 +125,7 @@
       }
     </section>
   </div>
-  
+
   <div fabuiFooter class="wizard__layout--footer" [style.display]="currentStep().id === 'home' ? 'none' : ''">
     <fabui-layout [direction]="'row'" [fill]="'content'">
       <div fabuiLeft class="flex-row">
@@ -191,9 +190,7 @@
       </div>
     </fabui-layout>
   </div>
-
 </fabui-layout>
-
 
 <fabui-modus-wc-modal
   *transloco="let t; prefix: 'projects.wizard'"

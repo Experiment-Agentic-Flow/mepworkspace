@@ -151,7 +151,7 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
     this.drawingsSelectedQuantity = this.selectedLinkedDrawings.length.toString();
     newDrawing.showLinkButton = false;
   }
-
+  
   getDrawingByIndex(drawings: Drawing[], index: number): Drawing {
     let drawing: Drawing = null;
     if (drawings.length) {

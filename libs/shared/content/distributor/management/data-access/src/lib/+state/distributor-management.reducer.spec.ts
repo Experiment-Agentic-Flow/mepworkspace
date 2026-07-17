@@ -1,6 +1,11 @@
 import { MyDistributorsState, distributorManagementReducer } from './distributor-management.reducer';
 import * as DistributorManagementActions from './distributor-management.actions';
-import { ContactResponse, ErpVendorResponse, Paginated, RelationshipResponse } from '@hcworkspace/shared/content/distributor/management/model';
+import {
+  ContactResponse,
+  ErpVendorResponse,
+  Paginated,
+  RelationshipResponse,
+} from '@hcworkspace/shared/content/distributor/management/model';
 
 describe('DistributorManagement Reducer', () => {
   let initialState: MyDistributorsState;
@@ -10,17 +15,17 @@ describe('DistributorManagement Reducer', () => {
     items: [
       {
         name: 'erpVendorName-1',
-        erpVendorCode: 'erpVendorCode-1'
+        erpVendorCode: 'erpVendorCode-1',
       },
       {
         name: 'erpVendorName-2',
-        erpVendorCode: 'erpVendorCode-2'
-      }
-  ] as ErpVendorResponse[],
+        erpVendorCode: 'erpVendorCode-2',
+      },
+    ] as ErpVendorResponse[],
     pageNumber: 1,
     pageSize: 2,
     totalItems: 2,
-    totalPages: 1
+    totalPages: 1,
   } as Paginated<ErpVendorResponse>;
 
   const mockContacts = {
@@ -43,23 +48,21 @@ describe('DistributorManagement Reducer', () => {
       relationships: undefined,
       erpVendors: undefined,
       selectedRelationship: undefined,
-      contacts: undefined
+      contacts: undefined,
     };
   });
 
   describe('loadRelationships', () => {
     it('should reset to initial state when starting to load relationships', () => {
       const relationships: Paginated<RelationshipResponse> = <any>{
-        items: [
-          { id: '1', distributor: { id: 'distributor-id', name: 'distributor one' } }
-        ],
-      }
+        items: [{ id: '1', distributor: { id: 'distributor-id', name: 'distributor one' } }],
+      };
       const newState = distributorManagementReducer(
         {
           ...initialState,
-          relationships: relationships
+          relationships: relationships,
         },
-        DistributorManagementActions.loadRelationships({pageNumber: 1, pageSize: 1, status: ''})
+        DistributorManagementActions.loadRelationships({ pageNumber: 1, pageSize: 1, status: '' })
       );
 
       expect(newState).toEqual(initialState);
@@ -74,22 +77,22 @@ describe('DistributorManagement Reducer', () => {
             id: '1',
             distributor: {
               id: 'distributor-id-1',
-              name: 'Distributor one'
-            }
+              name: 'Distributor one',
+            },
           },
           {
             id: '2',
             distributor: {
               id: 'distributor-id-2',
-              name: 'Distributor two'
-            }
+              name: 'Distributor two',
+            },
           },
         ],
         pageNumber: 1,
         pageSize: 1,
         itemCount: 2,
         totalPages: 1,
-        totalItems: 2
+        totalItems: 2,
       };
 
       const newState = distributorManagementReducer(
@@ -109,18 +112,18 @@ describe('DistributorManagement Reducer', () => {
             id: '1',
             distributor: {
               id: 'distributor-id-1',
-              name: 'Distributor one'
-            }
+              name: 'Distributor one',
+            },
           },
           {
             id: '2',
             distributor: {
               id: 'distributor-id-2',
-              name: 'Distributor two'
-            }
+              name: 'Distributor two',
+            },
           },
         ],
-      }
+      };
 
       const newState = distributorManagementReducer(
         {
@@ -130,19 +133,17 @@ describe('DistributorManagement Reducer', () => {
         DistributorManagementActions.deleteRelationshipSuccess({ relationshipId: '1' })
       );
 
-      expect(newState.relationships).toEqual(
-        {
-          items: [
-            {
-              id: '2',
-              distributor: {
-                id: 'distributor-id-2',
-                name: 'Distributor two'
-              }
-            }
-          ]
-        } as Paginated<RelationshipResponse>
-      );
+      expect(newState.relationships).toEqual({
+        items: [
+          {
+            id: '2',
+            distributor: {
+              id: 'distributor-id-2',
+              name: 'Distributor two',
+            },
+          },
+        ],
+      } as Paginated<RelationshipResponse>);
     });
   });
 
@@ -183,11 +184,11 @@ describe('DistributorManagement Reducer', () => {
 
   describe('selectedRelationship', () => {
     it('should get selectedRelationship from state', () => {
-      const selectedRelationship = {id: 'id-1', erpVendorCode: '1234'};
+      const selectedRelationship = { id: 'id-1', erpVendorCode: '1234' };
       const newState = distributorManagementReducer(
         {
           ...initialState,
-          selectedRelationship: selectedRelationship
+          selectedRelationship: selectedRelationship,
         },
         DistributorManagementActions.selectedRelationship({ selectedRelationship: selectedRelationship })
       );
@@ -199,7 +200,7 @@ describe('DistributorManagement Reducer', () => {
       const newState = distributorManagementReducer(
         {
           ...initialState,
-          selectedRelationship: { id: 'id-1', erpVendorCode: '1234' }
+          selectedRelationship: { id: 'id-1', erpVendorCode: '1234' },
         },
         DistributorManagementActions.updateRelationshipSuccess()
       );
@@ -213,9 +214,9 @@ describe('DistributorManagement Reducer', () => {
       const newState = distributorManagementReducer(
         {
           ...initialState,
-          contacts: mockContacts
+          contacts: mockContacts,
         },
-        DistributorManagementActions.loadContacts({pageNumber: 1, pageSize: 1, distributorId: ''})
+        DistributorManagementActions.loadContacts({ pageNumber: 1, pageSize: 1, distributorId: '' })
       );
 
       expect(newState).toEqual(initialState);

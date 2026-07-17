@@ -47,7 +47,7 @@ describe('LicenseApiService', () => {
     });
   });
 
-  describe('license$', () => { 
+  describe('license$', () => {
     it('should be LicenseFacade.license$', () => {
       const service = TestBed.inject(LicenseApiService);
       expect(service.license$).toBe(licenseFacade.license$);

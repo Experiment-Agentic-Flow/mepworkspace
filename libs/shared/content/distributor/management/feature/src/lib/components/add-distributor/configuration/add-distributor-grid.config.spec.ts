@@ -12,13 +12,10 @@ describe('AddDistributorGridConfig', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
       ],
-      providers: [
-        AddDistributorGridConfig,
-        AddDistributorGridColumnDefinition,
-      ],
+      providers: [AddDistributorGridConfig, AddDistributorGridColumnDefinition],
     });
   });
 

@@ -44,7 +44,7 @@ describe('ApierrorComponent', () => {
       providers: [
         { provide: Store, useFactory: () => ({ select: () => {} }) },
         { provide: AuthenticateApi, useValue: authenticateApi },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   }));
@@ -69,7 +69,7 @@ describe('ApierrorComponent', () => {
     jest.spyOn(authenticateApi, 'hasIdToken').mockImplementation(signal(true));
 
     fixture.detectChanges();
-    
+
     const button = fixture.debugElement.query(By.css('#errorPageCardButton'));
     expect(button).toBeTruthy();
   });
@@ -78,7 +78,7 @@ describe('ApierrorComponent', () => {
     jest.spyOn(authenticateApi, 'hasIdToken').mockImplementation(signal(false));
 
     fixture.detectChanges();
-    
+
     const button = fixture.debugElement.query(By.css('#errorPageCardButton'));
     expect(button).toBeFalsy();
   });

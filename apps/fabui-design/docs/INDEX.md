@@ -6,9 +6,6 @@ This directory contains technical documentation, troubleshooting guides, and imp
 
 ### Troubleshooting & Fixes
 
-- **[3D-VIEWER-BLACK-SCREEN-FIX.md](./troubleshooting/3D-VIEWER-BLACK-SCREEN-FIX.md)**
-  Complete troubleshooting guide for resolving the 3D viewer black screen issue caused by missing `@technology/web3d` packages and incorrect tarball packaging.
-
 - **[VIEWER_TOOLBAR_OVERFLOW_FIX.md](./troubleshooting/VIEWER_TOOLBAR_OVERFLOW_FIX.md)**
   Fix for toolbar overflow issues in the 3D viewer.
 
@@ -34,9 +31,6 @@ This directory contains technical documentation, troubleshooting guides, and imp
 
 - **[WORK-PACKAGES-PANEL-2026-02-12.md](./features/WORK-PACKAGES-PANEL-2026-02-12.md)**
   Implementation guide for the Work Packages panel in the 3D viewer.
-
-- **[WEB3D-DARK-MODE-REQUEST.md](./features/WEB3D-DARK-MODE-REQUEST.md)**
-  Request/spec for dark-mode support in the 3D viewer toolbar and settings.
 
 - **[corsa-feature-flags-guide.md](./features/corsa-feature-flags-guide.md)**
   Guide for using feature flags in the Corsa application.
@@ -141,7 +135,6 @@ See **[workflow-extractions/README.md](./workflow-extractions/README.md)** for t
 
 ### 3D Viewer
 
-- [3D Viewer Black Screen Fix](./troubleshooting/3D-VIEWER-BLACK-SCREEN-FIX.md)
 - [3D Viewer Service Refactor](./architecture/3d-viewer-service-refactor-summary.md)
 - [Viewer Toolbar Overflow Fix](./troubleshooting/VIEWER_TOOLBAR_OVERFLOW_FIX.md)
 - [IFC Model Loading Investigation](./troubleshooting/ifc-model-loading-investigation.md)

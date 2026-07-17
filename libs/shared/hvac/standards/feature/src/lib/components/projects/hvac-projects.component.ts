@@ -1,13 +1,22 @@
-import { Breadcrumb, SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
+import {
+  Breadcrumb,
+  SharedUserInterfaceMepNavigationBreadcrumbsModule,
+} from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { Component, EventEmitter, OnInit, Output, ViewChild } from '@angular/core';
-import { SharedPlatformProjectsFeatureModule, ProjectsComponent as SharedProjectsComponent } from '@hcworkspace/shared/platform/projects/feature';
+import {
+  SharedPlatformProjectsFeatureModule,
+  ProjectsComponent as SharedProjectsComponent,
+} from '@hcworkspace/shared/platform/projects/feature';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
   MEPToolbarItem,
   SharedUserInterfaceMepToolbarModule,
   defaultSelectToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { ProjectsFacade, SharedPlatformProjectsDataAccessModule } from '@hcworkspace/shared/platform/projects/data-access';
+import {
+  ProjectsFacade,
+  SharedPlatformProjectsDataAccessModule,
+} from '@hcworkspace/shared/platform/projects/data-access';
 import { TranslocoService } from '@jsverse/transloco';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { combineLatest } from 'rxjs/operators';
@@ -26,7 +35,7 @@ import { AdditionalProjectFieldsComponent } from './additional-project-fields/ad
     SharedPlatformProjectsDataAccessModule,
     SharedUserInterfaceMepToolbarModule,
     AdditionalProjectFieldsComponent,
-    SharedUserInterfaceMepNavigationBreadcrumbsModule
+    SharedUserInterfaceMepNavigationBreadcrumbsModule,
   ],
 })
 export class HvacProjectsComponent implements OnInit {
@@ -52,7 +61,7 @@ export class HvacProjectsComponent implements OnInit {
     private projectsFacade: ProjectsFacade,
     private translocoService: TranslocoService,
     private router: Router
-  ) { }
+  ) {}
 
   ngOnInit(): void {
     this.setProjectToolbarItems();
@@ -76,26 +85,29 @@ export class HvacProjectsComponent implements OnInit {
     this.breadcrumbs.push({
       id: 'landingPageBreadcrumb',
       name: this.translocoService.translate('hvacStandards.navigation.landing'),
-      path: '/'
+      path: '/',
     });
     this.breadcrumbs.push({
       id: 'projectsPageBreadcrumb',
       name: this.translocoService.translate('hvacStandards.navigation.projects'),
-      path: '/projects'
+      path: '/projects',
     });
   }
 
   setTooltips() {
     if (this.toolbarItemDisabled$.value) {
-      this.editTooltipText$.next(this.translocoService.translate('hvacStandards.projects.tooltips.editProjectDisabled'));
+      this.editTooltipText$.next(
+        this.translocoService.translate('hvacStandards.projects.tooltips.editProjectDisabled')
+      );
     } else {
       this.editTooltipText$.next(this.translocoService.translate('hvacStandards.projects.tooltips.editProject'));
     }
 
     if (this.isNoProjectSelected$.value) {
-      this.selectTooltipText$.next(this.translocoService.translate('hvacStandards.projects.tooltips.selectProjectDisabled'));
-    }
-    else {
+      this.selectTooltipText$.next(
+        this.translocoService.translate('hvacStandards.projects.tooltips.selectProjectDisabled')
+      );
+    } else {
       this.selectTooltipText$.next(this.translocoService.translate('hvacStandards.projects.tooltips.selectProject'));
     }
   }

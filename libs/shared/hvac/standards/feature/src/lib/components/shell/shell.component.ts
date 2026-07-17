@@ -16,19 +16,14 @@ import { featureScopeFactory } from '../../transloco.scope';
   templateUrl: './shell.component.html',
   styleUrls: ['./shell.component.scss'],
   standalone: true,
-  imports: [
-    TranslocoModule,
-    SharedUserInterfaceMepSpinnerModule,
-    SharedUserInterfaceMepCardModule,
-    AsyncPipe,
-  ],
+  imports: [TranslocoModule, SharedUserInterfaceMepSpinnerModule, SharedUserInterfaceMepCardModule, AsyncPipe],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
       useFactory: featureScopeFactory,
       multi: true,
-    }
-  ]
+    },
+  ],
 })
 export class ShellComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
@@ -38,18 +33,14 @@ export class ShellComponent implements OnInit, OnDestroy {
 
   constructor(
     readonly hvacStandardsFacade: HvacStandardsFacade,
-    private readonly stateService: StateService) {
-
-    this.stateService.applicationSettings$
-      .pipe(take(1))
-      .subscribe((customer) =>
-        this.region = customer.region
-      );
+    private readonly stateService: StateService
+  ) {
+    this.stateService.applicationSettings$.pipe(take(1)).subscribe((customer) => (this.region = customer.region));
   }
 
   ngOnInit(): void {
-    const shopName = "My First Shop";
-    let shopRequest: CreateShopRequest = { name: shopName, currency: this.getCurrencyBasedOnRegion(this.region) }
+    const shopName = 'My First Shop';
+    let shopRequest: CreateShopRequest = { name: shopName, currency: this.getCurrencyBasedOnRegion(this.region) };
     this.hvacStandardsFacade.initializeShop(shopRequest);
   }
 
@@ -60,12 +51,12 @@ export class ShellComponent implements OnInit, OnDestroy {
   // Will return the currency based on the region specified
   private getCurrencyBasedOnRegion(region: Region): string {
     switch (region) {
-      case "UK":
-        return "GBP";
-      case "CA":
-        return "CAD";
+      case 'UK':
+        return 'GBP';
+      case 'CA':
+        return 'CAD';
       default:
-        return "USD";
+        return 'USD';
     }
   }
 }

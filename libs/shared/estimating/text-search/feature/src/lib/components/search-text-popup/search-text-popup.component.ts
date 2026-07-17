@@ -152,6 +152,7 @@ export class SearchTextPopupComponent {
       if (this.isSearchTextVisible()) {
         afterNextRender(() => this.focusInput(), { injector: this.injector });
       } else {
+        // Abort any in-flight search so its results/highlights aren't applied after the popup has closed.
         this.searchAborted = true;
         this.clearScanningOverlayHideTimer();
         this.isScanningOverlayVisible.set(false);
