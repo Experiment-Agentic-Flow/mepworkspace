@@ -158,6 +158,15 @@ describe('AutocountRepeatSearchComponent', () => {
 
       expect(component.allWorkspaces).toEqual([group1.annotations[0], group2.annotations[0]]);
     });
+
+    it('should not load workspaces when the selected estimate id is missing', () => {
+      stateService.selectedEstimateId$ = of(undefined);
+
+      createComponent();
+
+      expect(stateService.getWorkspacesByEstimateId).not.toHaveBeenCalled();
+      expect(component.allWorkspaces).toEqual([]);
+    });
   });
 
   describe('onCancel', () => {

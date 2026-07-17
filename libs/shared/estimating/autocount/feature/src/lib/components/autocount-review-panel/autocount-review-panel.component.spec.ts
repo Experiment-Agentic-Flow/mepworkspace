@@ -392,6 +392,9 @@ describe('AutocountReviewPanelComponent', () => {
       jest.spyOn(autocountFacade, 'activeDrawingSearches').mockImplementation(
         signal([{ searchId: 'search-id', name: 'search-name', matches: [], subSearches: [] } as SearchResult])
       );
+      jest.spyOn(autocountFacade, 'activeDrawingSearches').mockImplementation(
+        signal([{ searchId: 'search-id', name: 'search-name', matches: [], subSearches: [] } as SearchResult])
+      );
       jest.spyOn(layersFacade, 'activeLayerId').mockImplementation(signal('layer-id'));
       createComponent({
         primarySearchId: 'search-id',
@@ -399,6 +402,15 @@ describe('AutocountReviewPanelComponent', () => {
       }).onSelectedAutoCountStyleChanged('id-1');
       expect(component.selectedAutoCountStyleId()).toEqual('id-1');
       expect(autocountFacade.saveStyleAndLayerId).toHaveBeenCalledWith('search-id', 'id-1', 'layer-id');
+    });
+
+    it('should not save when the selected search cannot be resolved', () => {
+      createComponent({
+        primarySearchId: 'search-id',
+        subSearchId: undefined,
+      }).onSelectedAutoCountStyleChanged('id-1');
+
+      expect(autocountFacade.saveStyleAndLayerId).not.toHaveBeenCalled();
     });
   });
 
@@ -410,6 +422,9 @@ describe('AutocountReviewPanelComponent', () => {
         estimateId: 'estimateId',
         styleId: 'styleId',
       };
+      jest.spyOn(autocountFacade, 'activeDrawingSearches').mockImplementation(
+        signal([{ searchId: 'search-id', name: 'search-name', matches: [], subSearches: [] } as SearchResult])
+      );
       createComponent({
         primarySearchId: 'search-id',
         subSearchId: undefined,
@@ -421,6 +436,9 @@ describe('AutocountReviewPanelComponent', () => {
 
     it('should set selectedAutoCountLayer and not change selected style when onSelectedAutoCountLayerChanged() is called', () => {
       const selectedLayer = { id: 'id-1', name: 'layer', estimateId: 'estimateId' };
+      jest.spyOn(autocountFacade, 'activeDrawingSearches').mockImplementation(
+        signal([{ searchId: 'search-id', name: 'search-name', matches: [], subSearches: [] } as SearchResult])
+      );
       component = createComponent({
         primarySearchId: 'search-id',
         subSearchId: undefined,
@@ -433,8 +451,22 @@ describe('AutocountReviewPanelComponent', () => {
       expect(autocountFacade.saveStyleAndLayerId).toHaveBeenCalledWith('search-id', 'styleId2', 'id-1');
     });
 
+    it('should not save when the selected search cannot be resolved', () => {
+      const selectedLayer = { id: 'id-1', name: 'layer', estimateId: 'estimateId' };
+
+      createComponent({
+        primarySearchId: 'search-id',
+        subSearchId: undefined,
+      }).onSelectedAutoCountLayerChanged(selectedLayer);
+
+      expect(autocountFacade.saveStyleAndLayerId).not.toHaveBeenCalled();
+    });
+
     it('should save the active style when changing layer without a layer default style', () => {
       const selectedLayer = { id: 'id-2', name: 'layer', estimateId: 'estimateId' };
+      jest.spyOn(autocountFacade, 'activeDrawingSearches').mockImplementation(
+        signal([{ searchId: 'search-id', name: 'search-name', matches: [], subSearches: [] } as SearchResult])
+      );
       createComponent({
         primarySearchId: 'search-id',
         subSearchId: undefined,
