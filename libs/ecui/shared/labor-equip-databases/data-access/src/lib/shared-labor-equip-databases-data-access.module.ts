@@ -10,10 +10,7 @@ import { LaborEquipDatabasesConfig } from './config/labor-equip-databases.config
 @NgModule({
   imports: [
     CommonModule,
-    StoreModule.forFeature(
-      LABEQDBS_FEATURE_KEY,
-      reducer
-    ),
+    StoreModule.forFeature(LABEQDBS_FEATURE_KEY, reducer),
     EffectsModule.forFeature([LabEqDbsEffects]),
   ],
   providers: [LabEqDbsFacade],

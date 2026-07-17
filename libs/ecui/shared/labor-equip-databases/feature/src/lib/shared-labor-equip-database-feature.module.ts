@@ -14,10 +14,10 @@ import { LabEqBaseRateColumnRowComponent } from './components/base-rate-column-r
 import { LabEqDbTableComponent } from './components/labeq-db-table/labeq-db-table.component';
 import { LabEqDatabasesContainer } from './containers/db-container/labeqdb.container';
 import { LabEqDatabaseTablesContainer } from './containers/db-tables-container/db-tables-container';
-import { LabEqCrewContainerComponent } from "./containers/crewfleet-container/labeq-crew-container.component";
-import { LabEqFleetContainerComponent } from "./containers/crewfleet-container/labeq-fleet-container.component";
+import { LabEqCrewContainerComponent } from './containers/crewfleet-container/labeq-crew-container.component';
+import { LabEqFleetContainerComponent } from './containers/crewfleet-container/labeq-fleet-container.component';
 import { ChooseCrewComponent } from './components/choose-crew/choose-crew.component';
-import { LabEqCrewFleetComponent } from "./components/labeq-crewfleet/labeq-crewfleet.component";
+import { LabEqCrewFleetComponent } from './components/labeq-crewfleet/labeq-crewfleet.component';
 import { LabEqRateTableInfoComponent } from './containers/labeqratetable/labeq-rate-table-info/labeq-rate-table-info-component';
 import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { TwineSpreadsheetModule } from '@hcworkspace/ecui/shared/spreadsheet/feature';
@@ -44,10 +44,8 @@ import { TwineSpreadsheetModule } from '@hcworkspace/ecui/shared/spreadsheet/fea
     LabEqFleetContainerComponent,
     LabEqCrewFleetComponent,
     ChooseCrewComponent,
-    LabEqRateTableInfoComponent
+    LabEqRateTableInfoComponent,
   ],
-  exports: [
-    ChooseCrewComponent
-  ]
+  exports: [ChooseCrewComponent],
 })
 export class SharedLabEqDbFeatureModule {}

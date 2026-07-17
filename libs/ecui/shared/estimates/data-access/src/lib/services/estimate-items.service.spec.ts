@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { provideHttpClient } from "@angular/common/http"
+import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { of } from 'rxjs';
 
@@ -12,25 +12,33 @@ import { PageResponse } from '@hcworkspace/ecui/utils-common-model';
 const config: EstimatesConfig = {
   estimateItemURI: 'https://dev-estimateItem',
   estimateTotalsURI: 'https://dev-estimateTotals',
-  applicationId: 'DummyAppId'
+  applicationId: 'DummyAppId',
 };
 
 // Helper to generate mock EstimateItemDto objects for tests
-function generateMockItems(count: number, prefix: string = '') : EstimateItemDto[] {
-  return Array.from({ length: count }, (_, i) => ({
-    id: `${prefix}item-${i}`,
-    name: `Test Item ${i}`,
-    description: `Description for test item ${i}`
-  } as unknown as EstimateItemDto));
+function generateMockItems(count: number, prefix: string = ''): EstimateItemDto[] {
+  return Array.from(
+    { length: count },
+    (_, i) =>
+      ({
+        id: `${prefix}item-${i}`,
+        name: `Test Item ${i}`,
+        description: `Description for test item ${i}`,
+      }) as unknown as EstimateItemDto
+  );
 }
 
 // Helper to create a mock paging response
-function createMockPagingResponse(items: EstimateItemDto[], totalElements: number, pageSize: number = items.length): PageResponse<EstimateItemDto> {
+function createMockPagingResponse(
+  items: EstimateItemDto[],
+  totalElements: number,
+  pageSize: number = items.length
+): PageResponse<EstimateItemDto> {
   return {
     items,
     itemCount: items.length,
     totalElements: totalElements,
-    totalPages: Math.ceil(totalElements / pageSize)
+    totalPages: Math.ceil(totalElements / pageSize),
   };
 }
 
@@ -43,8 +51,8 @@ describe('EstimateItemService', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
-        { provide: EstimatesConfig, useFactory: () => config }
-      ]
+        { provide: EstimatesConfig, useFactory: () => config },
+      ],
     });
 
     service = TestBed.inject(EstimateItemService);
@@ -54,10 +62,11 @@ describe('EstimateItemService', () => {
   afterEach(() => {
     httpTestingController.verify(); // Verify that no unmatched requests are outstanding
     jest.restoreAllMocks();
-  })
+  });
 
   describe('service creation', () => {
-    it('should be created', () => { // COVERAGE_ONLY
+    it('should be created', () => {
+      // COVERAGE_ONLY
       expect(service).toBeTruthy();
     });
   });
@@ -68,13 +77,13 @@ describe('EstimateItemService', () => {
 
     it('should set Accept-Language header from localStorage when languageId is set', () => {
       const customLanguageId = 'fr-FR';
-      jest.spyOn(Storage.prototype, 'getItem').mockImplementation((key) => key === 'languageId' ? customLanguageId : null);
+      jest
+        .spyOn(Storage.prototype, 'getItem')
+        .mockImplementation((key) => (key === 'languageId' ? customLanguageId : null));
 
       service.getByEstimateId(estimateId).subscribe();
 
-      const testRequest = httpTestingController.expectOne(
-        `${baseUri}&pageSize=10&pageNumber=1`
-      );
+      const testRequest = httpTestingController.expectOne(`${baseUri}&pageSize=10&pageNumber=1`);
 
       expect(testRequest.request.method).toEqual('GET');
       expect(testRequest.request.headers.get('Accept-Language')).toEqual(customLanguageId);
@@ -87,7 +96,7 @@ describe('EstimateItemService', () => {
     it('should return empty array when no items found', () => {
       let results: EstimateItemDto[] = null;
 
-      service.getByEstimateId(estimateId).subscribe(res => {
+      service.getByEstimateId(estimateId).subscribe((res) => {
         results = res;
       });
 
@@ -107,7 +116,7 @@ describe('EstimateItemService', () => {
       const totalItems = mockItems.length;
       let results: EstimateItemDto[] = null;
 
-      service.getByEstimateId(estimateId).subscribe(res => {
+      service.getByEstimateId(estimateId).subscribe((res) => {
         results = res;
       });
 
@@ -126,7 +135,7 @@ describe('EstimateItemService', () => {
       const totalItems = mockItems.length;
       let results: EstimateItemDto[] = null;
 
-      service.getByEstimateId(estimateId).subscribe(res => {
+      service.getByEstimateId(estimateId).subscribe((res) => {
         results = res;
       });
 
@@ -154,7 +163,7 @@ describe('EstimateItemService', () => {
 
       let results: EstimateItemDto[] = null;
 
-      service.getByEstimateId(estimateId).subscribe(res => {
+      service.getByEstimateId(estimateId).subscribe((res) => {
         results = res;
       });
       // First request to get total count
@@ -163,28 +172,24 @@ describe('EstimateItemService', () => {
 
       const pageRequests = [];
       for (let i = 1; i <= totalPages; i++) {
-        const itemsInPage = i === totalPages ? totalItems - (pageSize * (totalPages - 1)) : pageSize;
+        const itemsInPage = i === totalPages ? totalItems - pageSize * (totalPages - 1) : pageSize;
         const pageReq = httpTestingController.expectOne(`${baseUri}&pageSize=${pageSize}&pageNumber=${i}`);
         expect(pageReq.request.method).toEqual('GET');
         expect(pageReq.request.headers.get('Accept-Language')).toEqual('en-US');
         expect(pageReq.request.headers.get('X-Application')).toEqual('EstimationConstruct');
-        pageReq.flush(createMockPagingResponse(
-          generateMockItems(itemsInPage, `page${i}-`),
-          totalItems,
-          pageSize
-        ));
+        pageReq.flush(createMockPagingResponse(generateMockItems(itemsInPage, `page${i}-`), totalItems, pageSize));
         pageRequests.push(pageReq);
       }
 
       expect(pageRequests.length).toBe(totalPages);
       expect(results).toBeDefined();
       expect(results.length).toBe(totalItems);
-      expect(results.filter(item => item.id.startsWith('page1-')).length).toBe(pageSize);
-      expect(results.filter(item => item.id.startsWith('page2-')).length).toBe(pageSize);
-      expect(results.filter(item => item.id.startsWith('page3-')).length).toBe(totalItems - (pageSize * 2));
-      expect(results.some(item => item.id.startsWith('page1-'))).toBe(true);
-      expect(results.some(item => item.id.startsWith('page2-'))).toBe(true);
-      expect(results.some(item => item.id.startsWith('page3-'))).toBe(true);
+      expect(results.filter((item) => item.id.startsWith('page1-')).length).toBe(pageSize);
+      expect(results.filter((item) => item.id.startsWith('page2-')).length).toBe(pageSize);
+      expect(results.filter((item) => item.id.startsWith('page3-')).length).toBe(totalItems - pageSize * 2);
+      expect(results.some((item) => item.id.startsWith('page1-'))).toBe(true);
+      expect(results.some((item) => item.id.startsWith('page2-'))).toBe(true);
+      expect(results.some((item) => item.id.startsWith('page3-'))).toBe(true);
     });
 
     it('should limit concurrent page requests when concurrencyLimit is set', (done: DoneFn) => {
@@ -192,7 +197,7 @@ describe('EstimateItemService', () => {
       const pageSize = 500;
       service.concurrencyLimit = 2; // Only allow 2 concurrent requests
 
-      service.getByEstimateId(estimateId).subscribe(res => {
+      service.getByEstimateId(estimateId).subscribe((res) => {
         expect(res.length).toBe(totalItems);
         done();
       });
@@ -204,9 +209,11 @@ describe('EstimateItemService', () => {
       const page1Req = httpTestingController.expectOne(`${baseUri}&pageSize=${pageSize}&pageNumber=1`);
       const page2Req = httpTestingController.expectOne(`${baseUri}&pageSize=${pageSize}&pageNumber=2`);
       // No more requests should be pending yet (concurrencyLimit = 2)
-      httpTestingController.match(req => req.url.includes(`pageNumber=3`)).forEach(() => {
-        fail('Page 3 request should not be made until earlier pages complete');
-      });
+      httpTestingController
+        .match((req) => req.url.includes(`pageNumber=3`))
+        .forEach(() => {
+          fail('Page 3 request should not be made until earlier pages complete');
+        });
 
       // Flush the first page request
       page1Req.flush(createMockPagingResponse(generateMockItems(pageSize, 'page1-'), totalItems, pageSize));
@@ -215,7 +222,9 @@ describe('EstimateItemService', () => {
 
       // Flush remaining requests
       page2Req.flush(createMockPagingResponse(generateMockItems(pageSize, 'page2-'), totalItems, pageSize));
-      page3Req.flush(createMockPagingResponse(generateMockItems(totalItems - (2 * pageSize), 'page3-'), totalItems, pageSize));
+      page3Req.flush(
+        createMockPagingResponse(generateMockItems(totalItems - 2 * pageSize, 'page3-'), totalItems, pageSize)
+      );
 
       // The done() in the subscribe callback will confirm completion
     });
@@ -225,7 +234,7 @@ describe('EstimateItemService', () => {
       const pageSize = 500;
       let results: EstimateItemDto[] = null;
 
-      service.getByEstimateId(estimateId).subscribe(res => {
+      service.getByEstimateId(estimateId).subscribe((res) => {
         results = res;
       });
 
@@ -244,7 +253,7 @@ describe('EstimateItemService', () => {
       // We should still get the items from page 1
       expect(results).toBeDefined();
       expect(results.length).toBe(pageSize); // Only the successful page
-      expect(results.every(item => item.id.startsWith('page1-'))).toBe(true);
+      expect(results.every((item) => item.id.startsWith('page1-'))).toBe(true);
     });
 
     it('should return items only from non-empty pages when a page response contains empty items array', () => {
@@ -252,7 +261,7 @@ describe('EstimateItemService', () => {
       const pageSize = 500;
       let results: EstimateItemDto[] = null;
 
-      service.getByEstimateId(estimateId).subscribe(res => {
+      service.getByEstimateId(estimateId).subscribe((res) => {
         results = res;
       });
 
@@ -271,7 +280,7 @@ describe('EstimateItemService', () => {
       // We should still get the items from page 1
       expect(results).toBeDefined();
       expect(results.length).toBe(pageSize); // Only the successful page
-      expect(results.every(item => item.id.startsWith('page1-'))).toBe(true);
+      expect(results.every((item) => item.id.startsWith('page1-'))).toBe(true);
     });
 
     it('should return empty array when page response has undefined items property', () => {
@@ -279,7 +288,7 @@ describe('EstimateItemService', () => {
       const pageSize = 500;
       let results: EstimateItemDto[] = null;
 
-      service.getByEstimateId(estimateId).subscribe(res => {
+      service.getByEstimateId(estimateId).subscribe((res) => {
         results = res;
       });
 
@@ -303,7 +312,7 @@ describe('EstimateItemService', () => {
       const pageSize = 500;
       let results: EstimateItemDto[] = null;
 
-      service.getByEstimateId(estimateId).subscribe(res => {
+      service.getByEstimateId(estimateId).subscribe((res) => {
         results = res;
       });
 
@@ -337,9 +346,9 @@ export class EstimateItemServiceStub extends CrudServiceStub {
   }
 
   addEstimateItems(value: string[]) {
-    return of([])
+    return of([]);
   }
   getByEstimateId(estimateId: string) {
-    return of([])
+    return of([]);
   }
 }

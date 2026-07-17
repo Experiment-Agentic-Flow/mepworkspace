@@ -1,6 +1,12 @@
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
-import { setupEstimateComponentMocksBeforeEachAsync, loadEstimateFixture } from './estimate-component-dependencies-mocker.test-utils';
-import { exportEstimateOutputToTestReportsFile, validateEstimateCalculations } from './estimate-calculations-validator.test-utils';
+import {
+  setupEstimateComponentMocksBeforeEachAsync,
+  loadEstimateFixture,
+} from './estimate-component-dependencies-mocker.test-utils';
+import {
+  exportEstimateOutputToTestReportsFile,
+  validateEstimateCalculations,
+} from './estimate-calculations-validator.test-utils';
 import { EstimateComponent } from '../estimate.component';
 import { ChangeMethod } from '@hcworkspace/ecui/utils-common-model';
 import { CostLibraryItemService, ItemDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
@@ -28,23 +34,23 @@ describe('EstimateComponent.loadEstimateData', () => {
     fixture.detectChanges();
   });
 
-  function fieldNameLabor(fieldName: keyof(CostItem)): string {
+  function fieldNameLabor(fieldName: keyof CostItem): string {
     return EstimateItem.nameof('costItemsByCode') + '.Labor.' + fieldName;
   }
 
-  function fieldNameMat(fieldName: keyof(CostItem)): string {
+  function fieldNameMat(fieldName: keyof CostItem): string {
     return EstimateItem.nameof('costItemsByCode') + '.Material.' + fieldName;
   }
 
-  function fieldNameEquip(fieldName: keyof(CostItem)): string {
+  function fieldNameEquip(fieldName: keyof CostItem): string {
     return EstimateItem.nameof('costItemsByCode') + '.Equipment.' + fieldName;
   }
 
-  function fieldNameSubs(fieldName: keyof(CostItem)): string {
+  function fieldNameSubs(fieldName: keyof CostItem): string {
     return EstimateItem.nameof('costItemsByCode') + '.Subcontractor.' + fieldName;
   }
 
-  function fieldNameOther(fieldName: keyof(CostItem)): string {
+  function fieldNameOther(fieldName: keyof CostItem): string {
     return EstimateItem.nameof('costItemsByCode') + '.Other.' + fieldName;
   }
 
@@ -59,40 +65,40 @@ describe('EstimateComponent.loadEstimateData', () => {
     const costLibraryItemId = 'cost-library-item-id';
     const libraryId = 'cost-library-id';
     const costLibraryItem = {
-      'id': costLibraryItemId,
-      'libraryId': libraryId,
-      'code': '2100',
-      'description': 'Suspended acoustic ceiling tiles, eggcrate, polystyrene, 3/8\' x 3/8\' x 1/2\' cubes',
-      'takeoffUnit': 'SF',
-      'costs': {
-        'Labor': {
-          'code': 'CARP',
-          'conversion': 0.015695,
-          'unit': '',
-          'rate': 94.30,
-          'quantityAdjustment': 0.0,
-          'unitCost': 1.4800385,
-          'flags': 0,
-          'jobCostCategoryId': null,
-          'costTypeId': '1d757a5f-c9d6-4625-a90d-a864b907f94a',
-          'costCenterId': ''
+      id: costLibraryItemId,
+      libraryId: libraryId,
+      code: '2100',
+      description: "Suspended acoustic ceiling tiles, eggcrate, polystyrene, 3/8' x 3/8' x 1/2' cubes",
+      takeoffUnit: 'SF',
+      costs: {
+        Labor: {
+          code: 'CARP',
+          conversion: 0.015695,
+          unit: '',
+          rate: 94.3,
+          quantityAdjustment: 0.0,
+          unitCost: 1.4800385,
+          flags: 0,
+          jobCostCategoryId: null,
+          costTypeId: '1d757a5f-c9d6-4625-a90d-a864b907f94a',
+          costCenterId: '',
         },
-        'Material': {
-          'code': '',
-          'conversion': 0.0,
-          'unit': '',
-          'rate': 0.0,
-          'quantityAdjustment': 0.0,
-          'unitCost': 2.99,
-          'flags': 0,
-          'jobCostCategoryId': null,
-          'costTypeId': '1be4fcc6-6e0d-4273-9380-e752d8389fdb',
-          'costCenterId': ''
-        }
+        Material: {
+          code: '',
+          conversion: 0.0,
+          unit: '',
+          rate: 0.0,
+          quantityAdjustment: 0.0,
+          unitCost: 2.99,
+          flags: 0,
+          jobCostCategoryId: null,
+          costTypeId: '1be4fcc6-6e0d-4273-9380-e752d8389fdb',
+          costCenterId: '',
+        },
       },
-      'workBreakDownIds': {
-        'RSMeans#4': '4d4854cd-f146-44d5-b7be-21ec7e358034'
-      }
+      workBreakDownIds: {
+        'RSMeans#4': '4d4854cd-f146-44d5-b7be-21ec7e358034',
+      },
     } as unknown as ItemDto;
 
     const itemService = TestBed.inject(CostLibraryItemService);
@@ -178,16 +184,36 @@ describe('EstimateComponent.loadEstimateData', () => {
     //exportEstimateOutputToTestReportsFile('estimate2-scenario1-before', component);
 
     const items = component.estimate.estimateItems.getAll();
-    changed = component.viewState.applyUserChange(items[0], fieldNameLabor('quantityAdjustment'), 1.5, ChangeMethod.CellEdit);
+    changed = component.viewState.applyUserChange(
+      items[0],
+      fieldNameLabor('quantityAdjustment'),
+      1.5,
+      ChangeMethod.CellEdit
+    );
     expect(changed).toBe(true);
 
-    changed = component.viewState.applyUserChange(items[1], fieldNameMat('quantityAdjustment'), 50, ChangeMethod.CellEdit); // adjustMethod is markupPercent for material
+    changed = component.viewState.applyUserChange(
+      items[1],
+      fieldNameMat('quantityAdjustment'),
+      50,
+      ChangeMethod.CellEdit
+    ); // adjustMethod is markupPercent for material
     expect(changed).toBe(true);
 
-    changed = component.viewState.applyUserChange(items[2], fieldNameEquip('quantityAdjustment'), 1.5, ChangeMethod.CellEdit);
+    changed = component.viewState.applyUserChange(
+      items[2],
+      fieldNameEquip('quantityAdjustment'),
+      1.5,
+      ChangeMethod.CellEdit
+    );
     expect(changed).toBe(true);
 
-    changed = component.viewState.applyUserChange(items[3], fieldNameSubs('quantityAdjustment'), 1.5, ChangeMethod.CellEdit);
+    changed = component.viewState.applyUserChange(
+      items[3],
+      fieldNameSubs('quantityAdjustment'),
+      1.5,
+      ChangeMethod.CellEdit
+    );
     expect(changed).toBe(true);
 
     tick(1000); // wait for the totals to complete
@@ -208,16 +234,36 @@ describe('EstimateComponent.loadEstimateData', () => {
     //exportEstimateOutputToTestReportsFile('estimate2-scenario1-before', component);
 
     const items = component.estimate.estimateItems.getAll();
-    changed = component.viewState.applyUserChange(items[0], fieldNameLabor('conversionAdjusted'), 2, ChangeMethod.CellEdit);
+    changed = component.viewState.applyUserChange(
+      items[0],
+      fieldNameLabor('conversionAdjusted'),
+      2,
+      ChangeMethod.CellEdit
+    );
     expect(changed).toBe(true);
 
-    changed = component.viewState.applyUserChange(items[1], fieldNameMat('conversionAdjusted'), 2, ChangeMethod.CellEdit);
+    changed = component.viewState.applyUserChange(
+      items[1],
+      fieldNameMat('conversionAdjusted'),
+      2,
+      ChangeMethod.CellEdit
+    );
     expect(changed).toBe(true);
 
-    changed = component.viewState.applyUserChange(items[2], fieldNameEquip('conversionAdjusted'), 2, ChangeMethod.CellEdit);
+    changed = component.viewState.applyUserChange(
+      items[2],
+      fieldNameEquip('conversionAdjusted'),
+      2,
+      ChangeMethod.CellEdit
+    );
     expect(changed).toBe(true);
 
-    changed = component.viewState.applyUserChange(items[3], fieldNameSubs('conversionAdjusted'), 2, ChangeMethod.CellEdit);
+    changed = component.viewState.applyUserChange(
+      items[3],
+      fieldNameSubs('conversionAdjusted'),
+      2,
+      ChangeMethod.CellEdit
+    );
     expect(changed).toBe(true);
 
     tick(1000); // wait for the totals to complete
@@ -264,19 +310,39 @@ describe('EstimateComponent.loadEstimateData', () => {
     //exportEstimateOutputToTestReportsFile('estimate2-scenario1-before', component);
 
     const items = component.estimate.estimateItems.getAll();
-    changed = component.viewState.applyUserChange(items[0], fieldNameLabor('costAdjustment'), 1.5, ChangeMethod.CellEdit);
+    changed = component.viewState.applyUserChange(
+      items[0],
+      fieldNameLabor('costAdjustment'),
+      1.5,
+      ChangeMethod.CellEdit
+    );
     expect(changed).toBe(true);
 
     changed = component.viewState.applyUserChange(items[1], fieldNameMat('costAdjustment'), 1.5, ChangeMethod.CellEdit);
     expect(changed).toBe(true);
 
-    changed = component.viewState.applyUserChange(items[2], fieldNameEquip('costAdjustment'), 1.5, ChangeMethod.CellEdit);
+    changed = component.viewState.applyUserChange(
+      items[2],
+      fieldNameEquip('costAdjustment'),
+      1.5,
+      ChangeMethod.CellEdit
+    );
     expect(changed).toBe(true);
 
-    changed = component.viewState.applyUserChange(items[3], fieldNameSubs('costAdjustment'), 1.5, ChangeMethod.CellEdit);
+    changed = component.viewState.applyUserChange(
+      items[3],
+      fieldNameSubs('costAdjustment'),
+      1.5,
+      ChangeMethod.CellEdit
+    );
     expect(changed).toBe(true);
 
-    changed = component.viewState.applyUserChange(items[4], fieldNameOther('costAdjustment'), 1.5, ChangeMethod.CellEdit);
+    changed = component.viewState.applyUserChange(
+      items[4],
+      fieldNameOther('costAdjustment'),
+      1.5,
+      ChangeMethod.CellEdit
+    );
     expect(changed).toBe(true);
 
     tick(1000); // wait for the totals to complete
@@ -362,27 +428,52 @@ describe('EstimateComponent.loadEstimateData', () => {
     const items = component.estimate.estimateItems.getAll();
     changed = component.viewState.applyUserChange(items[0], fieldNameLabor('costAdjustment'), 2, ChangeMethod.CellEdit);
     expect(changed).toBe(true);
-    changed = component.viewState.applyUserChange(items[0], fieldNameLabor('unitCostAdjusted'), 55, ChangeMethod.CellEdit);
+    changed = component.viewState.applyUserChange(
+      items[0],
+      fieldNameLabor('unitCostAdjusted'),
+      55,
+      ChangeMethod.CellEdit
+    );
     expect(changed).toBe(true);
 
     changed = component.viewState.applyUserChange(items[1], fieldNameMat('costAdjustment'), 2, ChangeMethod.CellEdit);
     expect(changed).toBe(true);
-    changed = component.viewState.applyUserChange(items[1], fieldNameMat('unitCostAdjusted'), 55, ChangeMethod.CellEdit);
+    changed = component.viewState.applyUserChange(
+      items[1],
+      fieldNameMat('unitCostAdjusted'),
+      55,
+      ChangeMethod.CellEdit
+    );
     expect(changed).toBe(true);
 
     changed = component.viewState.applyUserChange(items[2], fieldNameEquip('costAdjustment'), 2, ChangeMethod.CellEdit);
     expect(changed).toBe(true);
-    changed = component.viewState.applyUserChange(items[2], fieldNameEquip('unitCostAdjusted'), 55, ChangeMethod.CellEdit);
+    changed = component.viewState.applyUserChange(
+      items[2],
+      fieldNameEquip('unitCostAdjusted'),
+      55,
+      ChangeMethod.CellEdit
+    );
     expect(changed).toBe(true);
 
     changed = component.viewState.applyUserChange(items[3], fieldNameSubs('costAdjustment'), 2, ChangeMethod.CellEdit);
     expect(changed).toBe(true);
-    changed = component.viewState.applyUserChange(items[3], fieldNameSubs('unitCostAdjusted'), 55, ChangeMethod.CellEdit);
+    changed = component.viewState.applyUserChange(
+      items[3],
+      fieldNameSubs('unitCostAdjusted'),
+      55,
+      ChangeMethod.CellEdit
+    );
     expect(changed).toBe(true);
 
     changed = component.viewState.applyUserChange(items[4], fieldNameOther('costAdjustment'), 2, ChangeMethod.CellEdit);
     expect(changed).toBe(true);
-    changed = component.viewState.applyUserChange(items[4], fieldNameOther('unitCostAdjusted'), 55, ChangeMethod.CellEdit);
+    changed = component.viewState.applyUserChange(
+      items[4],
+      fieldNameOther('unitCostAdjusted'),
+      55,
+      ChangeMethod.CellEdit
+    );
     expect(changed).toBe(true);
 
     tick(1000); // wait for the totals to complete
@@ -476,36 +567,79 @@ describe('EstimateComponent.loadEstimateData', () => {
     //exportEstimateOutputToTestReportsFile('estimate2-scenario1-before', component);
 
     const items = component.estimate.estimateItems.getAll();
-    changed = component.viewState.applyUserChange(items[0], fieldNameLabor('costAdjustmentMethod'), AdjustmentMethod.MarkupPercent, ChangeMethod.CellEdit);
+    changed = component.viewState.applyUserChange(
+      items[0],
+      fieldNameLabor('costAdjustmentMethod'),
+      AdjustmentMethod.MarkupPercent,
+      ChangeMethod.CellEdit
+    );
     expect(changed).toBe(true);
-    changed = component.viewState.applyUserChange(items[0], fieldNameLabor('costAdjustment'), 50, ChangeMethod.CellEdit);
+    changed = component.viewState.applyUserChange(
+      items[0],
+      fieldNameLabor('costAdjustment'),
+      50,
+      ChangeMethod.CellEdit
+    );
     expect(changed).toBe(true);
 
-    changed = component.viewState.applyUserChange(items[1], fieldNameMat('costAdjustmentMethod'), AdjustmentMethod.MarkupPercent, ChangeMethod.CellEdit);
+    changed = component.viewState.applyUserChange(
+      items[1],
+      fieldNameMat('costAdjustmentMethod'),
+      AdjustmentMethod.MarkupPercent,
+      ChangeMethod.CellEdit
+    );
     expect(changed).toBe(true);
     changed = component.viewState.applyUserChange(items[1], fieldNameMat('costAdjustment'), 50, ChangeMethod.CellEdit);
     expect(changed).toBe(true);
 
-    changed = component.viewState.applyUserChange(items[2], fieldNameEquip('costAdjustmentMethod'), AdjustmentMethod.MarkupPercent, ChangeMethod.CellEdit);
+    changed = component.viewState.applyUserChange(
+      items[2],
+      fieldNameEquip('costAdjustmentMethod'),
+      AdjustmentMethod.MarkupPercent,
+      ChangeMethod.CellEdit
+    );
     expect(changed).toBe(true);
-    changed = component.viewState.applyUserChange(items[2], fieldNameEquip('costAdjustment'), 50, ChangeMethod.CellEdit);
+    changed = component.viewState.applyUserChange(
+      items[2],
+      fieldNameEquip('costAdjustment'),
+      50,
+      ChangeMethod.CellEdit
+    );
     expect(changed).toBe(true);
 
-    changed = component.viewState.applyUserChange(items[3], fieldNameSubs('costAdjustmentMethod'), AdjustmentMethod.MarkupPercent, ChangeMethod.CellEdit);
+    changed = component.viewState.applyUserChange(
+      items[3],
+      fieldNameSubs('costAdjustmentMethod'),
+      AdjustmentMethod.MarkupPercent,
+      ChangeMethod.CellEdit
+    );
     expect(changed).toBe(true);
     changed = component.viewState.applyUserChange(items[3], fieldNameSubs('costAdjustment'), 50, ChangeMethod.CellEdit);
     expect(changed).toBe(true);
 
-    changed = component.viewState.applyUserChange(items[4], fieldNameOther('costAdjustmentMethod'), AdjustmentMethod.MarkupPercent, ChangeMethod.CellEdit);
+    changed = component.viewState.applyUserChange(
+      items[4],
+      fieldNameOther('costAdjustmentMethod'),
+      AdjustmentMethod.MarkupPercent,
+      ChangeMethod.CellEdit
+    );
     expect(changed).toBe(true);
-    changed = component.viewState.applyUserChange(items[4], fieldNameOther('costAdjustment'), 50, ChangeMethod.CellEdit);
+    changed = component.viewState.applyUserChange(
+      items[4],
+      fieldNameOther('costAdjustment'),
+      50,
+      ChangeMethod.CellEdit
+    );
     expect(changed).toBe(true);
 
     tick(1000); // wait for the totals to complete
 
     //exportEstimateOutputToTestReportsFile('estimate2-scenario1-after', component);
 
-    validateEstimateCalculations(component, 'scenarios/estimate2-scenario12-costitem-costadjmethod-markuppercent-expected');
+    validateEstimateCalculations(
+      component,
+      'scenarios/estimate2-scenario12-costitem-costadjmethod-markuppercent-expected'
+    );
   }));
 
   it('estimate2-scenario13-costitem-costadjmethod-markupamount: change all cost item cost adjustment methods to MarkupAmount', fakeAsync(() => {
@@ -518,36 +652,79 @@ describe('EstimateComponent.loadEstimateData', () => {
     //exportEstimateOutputToTestReportsFile('estimate2-scenario1-before', component);
 
     const items = component.estimate.estimateItems.getAll();
-    changed = component.viewState.applyUserChange(items[0], fieldNameLabor('costAdjustmentMethod'), AdjustmentMethod.MarkupAmount, ChangeMethod.CellEdit);
+    changed = component.viewState.applyUserChange(
+      items[0],
+      fieldNameLabor('costAdjustmentMethod'),
+      AdjustmentMethod.MarkupAmount,
+      ChangeMethod.CellEdit
+    );
     expect(changed).toBe(true);
-    changed = component.viewState.applyUserChange(items[0], fieldNameLabor('costAdjustment'), 50, ChangeMethod.CellEdit);
+    changed = component.viewState.applyUserChange(
+      items[0],
+      fieldNameLabor('costAdjustment'),
+      50,
+      ChangeMethod.CellEdit
+    );
     expect(changed).toBe(true);
 
-    changed = component.viewState.applyUserChange(items[1], fieldNameMat('costAdjustmentMethod'), AdjustmentMethod.MarkupAmount, ChangeMethod.CellEdit);
+    changed = component.viewState.applyUserChange(
+      items[1],
+      fieldNameMat('costAdjustmentMethod'),
+      AdjustmentMethod.MarkupAmount,
+      ChangeMethod.CellEdit
+    );
     expect(changed).toBe(true);
     changed = component.viewState.applyUserChange(items[1], fieldNameMat('costAdjustment'), 50, ChangeMethod.CellEdit);
     expect(changed).toBe(true);
 
-    changed = component.viewState.applyUserChange(items[2], fieldNameEquip('costAdjustmentMethod'), AdjustmentMethod.MarkupAmount, ChangeMethod.CellEdit);
+    changed = component.viewState.applyUserChange(
+      items[2],
+      fieldNameEquip('costAdjustmentMethod'),
+      AdjustmentMethod.MarkupAmount,
+      ChangeMethod.CellEdit
+    );
     expect(changed).toBe(true);
-    changed = component.viewState.applyUserChange(items[2], fieldNameEquip('costAdjustment'), 50, ChangeMethod.CellEdit);
+    changed = component.viewState.applyUserChange(
+      items[2],
+      fieldNameEquip('costAdjustment'),
+      50,
+      ChangeMethod.CellEdit
+    );
     expect(changed).toBe(true);
 
-    changed = component.viewState.applyUserChange(items[3], fieldNameSubs('costAdjustmentMethod'), AdjustmentMethod.MarkupAmount, ChangeMethod.CellEdit);
+    changed = component.viewState.applyUserChange(
+      items[3],
+      fieldNameSubs('costAdjustmentMethod'),
+      AdjustmentMethod.MarkupAmount,
+      ChangeMethod.CellEdit
+    );
     expect(changed).toBe(true);
     changed = component.viewState.applyUserChange(items[3], fieldNameSubs('costAdjustment'), 50, ChangeMethod.CellEdit);
     expect(changed).toBe(true);
 
-    changed = component.viewState.applyUserChange(items[4], fieldNameOther('costAdjustmentMethod'), AdjustmentMethod.MarkupAmount, ChangeMethod.CellEdit);
+    changed = component.viewState.applyUserChange(
+      items[4],
+      fieldNameOther('costAdjustmentMethod'),
+      AdjustmentMethod.MarkupAmount,
+      ChangeMethod.CellEdit
+    );
     expect(changed).toBe(true);
-    changed = component.viewState.applyUserChange(items[4], fieldNameOther('costAdjustment'), 50, ChangeMethod.CellEdit);
+    changed = component.viewState.applyUserChange(
+      items[4],
+      fieldNameOther('costAdjustment'),
+      50,
+      ChangeMethod.CellEdit
+    );
     expect(changed).toBe(true);
 
     tick(1000); // wait for the totals to complete
 
     //exportEstimateOutputToTestReportsFile('estimate2-scenario1-after', component);
 
-    validateEstimateCalculations(component, 'scenarios/estimate2-scenario13-costitem-costadjmethod-markupamount-expected');
+    validateEstimateCalculations(
+      component,
+      'scenarios/estimate2-scenario13-costitem-costadjmethod-markupamount-expected'
+    );
   }));
 
   it('estimate2-scenario14-costitem-costadjmethod-discountpercent: change all cost item cost adjustment methods to DiscountPercent', fakeAsync(() => {
@@ -560,36 +737,79 @@ describe('EstimateComponent.loadEstimateData', () => {
     //exportEstimateOutputToTestReportsFile('estimate2-scenario1-before', component);
 
     const items = component.estimate.estimateItems.getAll();
-    changed = component.viewState.applyUserChange(items[0], fieldNameLabor('costAdjustmentMethod'), AdjustmentMethod.DiscountPercent, ChangeMethod.CellEdit);
+    changed = component.viewState.applyUserChange(
+      items[0],
+      fieldNameLabor('costAdjustmentMethod'),
+      AdjustmentMethod.DiscountPercent,
+      ChangeMethod.CellEdit
+    );
     expect(changed).toBe(true);
-    changed = component.viewState.applyUserChange(items[0], fieldNameLabor('costAdjustment'), 50, ChangeMethod.CellEdit);
+    changed = component.viewState.applyUserChange(
+      items[0],
+      fieldNameLabor('costAdjustment'),
+      50,
+      ChangeMethod.CellEdit
+    );
     expect(changed).toBe(true);
 
-    changed = component.viewState.applyUserChange(items[1], fieldNameMat('costAdjustmentMethod'), AdjustmentMethod.DiscountPercent, ChangeMethod.CellEdit);
+    changed = component.viewState.applyUserChange(
+      items[1],
+      fieldNameMat('costAdjustmentMethod'),
+      AdjustmentMethod.DiscountPercent,
+      ChangeMethod.CellEdit
+    );
     expect(changed).toBe(true);
     changed = component.viewState.applyUserChange(items[1], fieldNameMat('costAdjustment'), 50, ChangeMethod.CellEdit);
     expect(changed).toBe(true);
 
-    changed = component.viewState.applyUserChange(items[2], fieldNameEquip('costAdjustmentMethod'), AdjustmentMethod.DiscountPercent, ChangeMethod.CellEdit);
+    changed = component.viewState.applyUserChange(
+      items[2],
+      fieldNameEquip('costAdjustmentMethod'),
+      AdjustmentMethod.DiscountPercent,
+      ChangeMethod.CellEdit
+    );
     expect(changed).toBe(true);
-    changed = component.viewState.applyUserChange(items[2], fieldNameEquip('costAdjustment'), 50, ChangeMethod.CellEdit);
+    changed = component.viewState.applyUserChange(
+      items[2],
+      fieldNameEquip('costAdjustment'),
+      50,
+      ChangeMethod.CellEdit
+    );
     expect(changed).toBe(true);
 
-    changed = component.viewState.applyUserChange(items[3], fieldNameSubs('costAdjustmentMethod'), AdjustmentMethod.DiscountPercent, ChangeMethod.CellEdit);
+    changed = component.viewState.applyUserChange(
+      items[3],
+      fieldNameSubs('costAdjustmentMethod'),
+      AdjustmentMethod.DiscountPercent,
+      ChangeMethod.CellEdit
+    );
     expect(changed).toBe(true);
     changed = component.viewState.applyUserChange(items[3], fieldNameSubs('costAdjustment'), 50, ChangeMethod.CellEdit);
     expect(changed).toBe(true);
 
-    changed = component.viewState.applyUserChange(items[4], fieldNameOther('costAdjustmentMethod'), AdjustmentMethod.DiscountPercent, ChangeMethod.CellEdit);
+    changed = component.viewState.applyUserChange(
+      items[4],
+      fieldNameOther('costAdjustmentMethod'),
+      AdjustmentMethod.DiscountPercent,
+      ChangeMethod.CellEdit
+    );
     expect(changed).toBe(true);
-    changed = component.viewState.applyUserChange(items[4], fieldNameOther('costAdjustment'), 50, ChangeMethod.CellEdit);
+    changed = component.viewState.applyUserChange(
+      items[4],
+      fieldNameOther('costAdjustment'),
+      50,
+      ChangeMethod.CellEdit
+    );
     expect(changed).toBe(true);
 
     tick(1000); // wait for the totals to complete
 
     //exportEstimateOutputToTestReportsFile('estimate2-scenario1-after', component);
 
-    validateEstimateCalculations(component, 'scenarios/estimate2-scenario14-costitem-costadjmethod-discountpercent-expected');
+    validateEstimateCalculations(
+      component,
+      'scenarios/estimate2-scenario14-costitem-costadjmethod-discountpercent-expected'
+    );
   }));
 
   it('estimate2-scenario15-costitem-costadjmethod-discountamount: change all cost item cost adjustment methods to DiscountAmount', fakeAsync(() => {
@@ -602,36 +822,79 @@ describe('EstimateComponent.loadEstimateData', () => {
     //exportEstimateOutputToTestReportsFile('estimate2-scenario1-before', component);
 
     const items = component.estimate.estimateItems.getAll();
-    changed = component.viewState.applyUserChange(items[0], fieldNameLabor('costAdjustmentMethod'), AdjustmentMethod.DiscountAmount, ChangeMethod.CellEdit);
+    changed = component.viewState.applyUserChange(
+      items[0],
+      fieldNameLabor('costAdjustmentMethod'),
+      AdjustmentMethod.DiscountAmount,
+      ChangeMethod.CellEdit
+    );
     expect(changed).toBe(true);
-    changed = component.viewState.applyUserChange(items[0], fieldNameLabor('costAdjustment'), 10, ChangeMethod.CellEdit);
+    changed = component.viewState.applyUserChange(
+      items[0],
+      fieldNameLabor('costAdjustment'),
+      10,
+      ChangeMethod.CellEdit
+    );
     expect(changed).toBe(true);
 
-    changed = component.viewState.applyUserChange(items[1], fieldNameMat('costAdjustmentMethod'), AdjustmentMethod.DiscountAmount, ChangeMethod.CellEdit);
+    changed = component.viewState.applyUserChange(
+      items[1],
+      fieldNameMat('costAdjustmentMethod'),
+      AdjustmentMethod.DiscountAmount,
+      ChangeMethod.CellEdit
+    );
     expect(changed).toBe(true);
     changed = component.viewState.applyUserChange(items[1], fieldNameMat('costAdjustment'), 10, ChangeMethod.CellEdit);
     expect(changed).toBe(true);
 
-    changed = component.viewState.applyUserChange(items[2], fieldNameEquip('costAdjustmentMethod'), AdjustmentMethod.DiscountAmount, ChangeMethod.CellEdit);
+    changed = component.viewState.applyUserChange(
+      items[2],
+      fieldNameEquip('costAdjustmentMethod'),
+      AdjustmentMethod.DiscountAmount,
+      ChangeMethod.CellEdit
+    );
     expect(changed).toBe(true);
-    changed = component.viewState.applyUserChange(items[2], fieldNameEquip('costAdjustment'), 10, ChangeMethod.CellEdit);
+    changed = component.viewState.applyUserChange(
+      items[2],
+      fieldNameEquip('costAdjustment'),
+      10,
+      ChangeMethod.CellEdit
+    );
     expect(changed).toBe(true);
 
-    changed = component.viewState.applyUserChange(items[3], fieldNameSubs('costAdjustmentMethod'), AdjustmentMethod.DiscountAmount, ChangeMethod.CellEdit);
+    changed = component.viewState.applyUserChange(
+      items[3],
+      fieldNameSubs('costAdjustmentMethod'),
+      AdjustmentMethod.DiscountAmount,
+      ChangeMethod.CellEdit
+    );
     expect(changed).toBe(true);
     changed = component.viewState.applyUserChange(items[3], fieldNameSubs('costAdjustment'), 10, ChangeMethod.CellEdit);
     expect(changed).toBe(true);
 
-    changed = component.viewState.applyUserChange(items[4], fieldNameOther('costAdjustmentMethod'), AdjustmentMethod.DiscountAmount, ChangeMethod.CellEdit);
+    changed = component.viewState.applyUserChange(
+      items[4],
+      fieldNameOther('costAdjustmentMethod'),
+      AdjustmentMethod.DiscountAmount,
+      ChangeMethod.CellEdit
+    );
     expect(changed).toBe(true);
-    changed = component.viewState.applyUserChange(items[4], fieldNameOther('costAdjustment'), 10, ChangeMethod.CellEdit);
+    changed = component.viewState.applyUserChange(
+      items[4],
+      fieldNameOther('costAdjustment'),
+      10,
+      ChangeMethod.CellEdit
+    );
     expect(changed).toBe(true);
 
     tick(1000); // wait for the totals to complete
 
     //exportEstimateOutputToTestReportsFile('estimate2-scenario1-after', component);
 
-    validateEstimateCalculations(component, 'scenarios/estimate2-scenario15-costitem-costadjmethod-discountamount-expected');
+    validateEstimateCalculations(
+      component,
+      'scenarios/estimate2-scenario15-costitem-costadjmethod-discountamount-expected'
+    );
   }));
 
   it('estimate2-scenario16-costitem-costadjmethod-marginpercent: change all cost item cost adjustment methods to MarginPercent', fakeAsync(() => {
@@ -644,36 +907,79 @@ describe('EstimateComponent.loadEstimateData', () => {
     //exportEstimateOutputToTestReportsFile('estimate2-scenario1-before', component);
 
     const items = component.estimate.estimateItems.getAll();
-    changed = component.viewState.applyUserChange(items[0], fieldNameLabor('costAdjustmentMethod'), AdjustmentMethod.MarginPercent, ChangeMethod.CellEdit);
+    changed = component.viewState.applyUserChange(
+      items[0],
+      fieldNameLabor('costAdjustmentMethod'),
+      AdjustmentMethod.MarginPercent,
+      ChangeMethod.CellEdit
+    );
     expect(changed).toBe(true);
-    changed = component.viewState.applyUserChange(items[0], fieldNameLabor('costAdjustment'), 25, ChangeMethod.CellEdit);
+    changed = component.viewState.applyUserChange(
+      items[0],
+      fieldNameLabor('costAdjustment'),
+      25,
+      ChangeMethod.CellEdit
+    );
     expect(changed).toBe(true);
 
-    changed = component.viewState.applyUserChange(items[1], fieldNameMat('costAdjustmentMethod'), AdjustmentMethod.MarginPercent, ChangeMethod.CellEdit);
+    changed = component.viewState.applyUserChange(
+      items[1],
+      fieldNameMat('costAdjustmentMethod'),
+      AdjustmentMethod.MarginPercent,
+      ChangeMethod.CellEdit
+    );
     expect(changed).toBe(true);
     changed = component.viewState.applyUserChange(items[1], fieldNameMat('costAdjustment'), 25, ChangeMethod.CellEdit);
     expect(changed).toBe(true);
 
-    changed = component.viewState.applyUserChange(items[2], fieldNameEquip('costAdjustmentMethod'), AdjustmentMethod.MarginPercent, ChangeMethod.CellEdit);
+    changed = component.viewState.applyUserChange(
+      items[2],
+      fieldNameEquip('costAdjustmentMethod'),
+      AdjustmentMethod.MarginPercent,
+      ChangeMethod.CellEdit
+    );
     expect(changed).toBe(true);
-    changed = component.viewState.applyUserChange(items[2], fieldNameEquip('costAdjustment'), 25, ChangeMethod.CellEdit);
+    changed = component.viewState.applyUserChange(
+      items[2],
+      fieldNameEquip('costAdjustment'),
+      25,
+      ChangeMethod.CellEdit
+    );
     expect(changed).toBe(true);
 
-    changed = component.viewState.applyUserChange(items[3], fieldNameSubs('costAdjustmentMethod'), AdjustmentMethod.MarginPercent, ChangeMethod.CellEdit);
+    changed = component.viewState.applyUserChange(
+      items[3],
+      fieldNameSubs('costAdjustmentMethod'),
+      AdjustmentMethod.MarginPercent,
+      ChangeMethod.CellEdit
+    );
     expect(changed).toBe(true);
     changed = component.viewState.applyUserChange(items[3], fieldNameSubs('costAdjustment'), 25, ChangeMethod.CellEdit);
     expect(changed).toBe(true);
 
-    changed = component.viewState.applyUserChange(items[4], fieldNameOther('costAdjustmentMethod'), AdjustmentMethod.MarginPercent, ChangeMethod.CellEdit);
+    changed = component.viewState.applyUserChange(
+      items[4],
+      fieldNameOther('costAdjustmentMethod'),
+      AdjustmentMethod.MarginPercent,
+      ChangeMethod.CellEdit
+    );
     expect(changed).toBe(true);
-    changed = component.viewState.applyUserChange(items[4], fieldNameOther('costAdjustment'), 25, ChangeMethod.CellEdit);
+    changed = component.viewState.applyUserChange(
+      items[4],
+      fieldNameOther('costAdjustment'),
+      25,
+      ChangeMethod.CellEdit
+    );
     expect(changed).toBe(true);
 
     tick(1000); // wait for the totals to complete
 
     //exportEstimateOutputToTestReportsFile('estimate2-scenario1-after', component);
 
-    validateEstimateCalculations(component, 'scenarios/estimate2-scenario16-costitem-costadjmethod-marginpercent-expected');
+    validateEstimateCalculations(
+      component,
+      'scenarios/estimate2-scenario16-costitem-costadjmethod-marginpercent-expected'
+    );
   }));
 
   it('estimate2-scenario17-estitem-total: change item total with no existing cost items, a User one will get created', fakeAsync(() => {
@@ -708,7 +1014,12 @@ describe('EstimateComponent.loadEstimateData', () => {
     //exportEstimateOutputToTestReportsFile('estimate2-scenario1-before', component);
 
     const items = component.estimate.estimateItems.getAll();
-    changed = component.viewState.applyUserChange(items[5], EstimateItem.nameof('totalUnitCost'), 5.0, ChangeMethod.CellEdit);
+    changed = component.viewState.applyUserChange(
+      items[5],
+      EstimateItem.nameof('totalUnitCost'),
+      5.0,
+      ChangeMethod.CellEdit
+    );
     expect(changed).toBe(true);
 
     tick(1000); // wait for the totals to complete
@@ -727,8 +1038,13 @@ describe('EstimateComponent.loadEstimateData', () => {
 
     //exportEstimateOutputToTestReportsFile('estimate3-scenario1-before', component);
 
-    const items = component.estimate.totalsPageItems.getAll().sort((a,b) => TotalsPageItem.sort(a,b));
-    component.totalsPageItemFieldChanged({id: items[1].id, fieldName: TotalsPageItem.nameof('active'), oldValue: false, newValue: true});
+    const items = component.estimate.totalsPageItems.getAll().sort((a, b) => TotalsPageItem.sort(a, b));
+    component.totalsPageItemFieldChanged({
+      id: items[1].id,
+      fieldName: TotalsPageItem.nameof('active'),
+      oldValue: false,
+      newValue: true,
+    });
 
     tick(1000); // wait for the totals to complete
 
@@ -746,8 +1062,13 @@ describe('EstimateComponent.loadEstimateData', () => {
 
     //exportEstimateOutputToTestReportsFile('estimate3-scenario1-before', component);
 
-    const items = component.estimate.totalsPageItems.getAll().sort((a,b) => TotalsPageItem.sort(a,b));
-    component.totalsPageItemFieldChanged({id: items[2].id, fieldName: TotalsPageItem.nameof('active'), oldValue: false, newValue: true});
+    const items = component.estimate.totalsPageItems.getAll().sort((a, b) => TotalsPageItem.sort(a, b));
+    component.totalsPageItemFieldChanged({
+      id: items[2].id,
+      fieldName: TotalsPageItem.nameof('active'),
+      oldValue: false,
+      newValue: true,
+    });
 
     tick(1000); // wait for the totals to complete
 
@@ -765,9 +1086,19 @@ describe('EstimateComponent.loadEstimateData', () => {
 
     //exportEstimateOutputToTestReportsFile('estimate3-scenario1-before', component);
 
-    const items = component.estimate.totalsPageItems.getAll().sort((a,b) => TotalsPageItem.sort(a,b));
-    component.totalsPageItemFieldChanged({id: items[2].id, fieldName: TotalsPageItem.nameof('active'), oldValue: false, newValue: true});
-    component.totalsPageItemFieldChanged({id: items[3].id, fieldName: TotalsPageItem.nameof('active'), oldValue: false, newValue: true});
+    const items = component.estimate.totalsPageItems.getAll().sort((a, b) => TotalsPageItem.sort(a, b));
+    component.totalsPageItemFieldChanged({
+      id: items[2].id,
+      fieldName: TotalsPageItem.nameof('active'),
+      oldValue: false,
+      newValue: true,
+    });
+    component.totalsPageItemFieldChanged({
+      id: items[3].id,
+      fieldName: TotalsPageItem.nameof('active'),
+      oldValue: false,
+      newValue: true,
+    });
 
     tick(1000); // wait for the totals to complete
 
@@ -785,8 +1116,13 @@ describe('EstimateComponent.loadEstimateData', () => {
 
     //exportEstimateOutputToTestReportsFile('estimate3-scenario1-before', component);
 
-    const items = component.estimate.totalsPageItems.getAll().sort((a,b) => TotalsPageItem.sort(a,b));
-    component.totalsPageItemFieldChanged({id: items[4].id, fieldName: TotalsPageItem.nameof('active'), oldValue: false, newValue: true});
+    const items = component.estimate.totalsPageItems.getAll().sort((a, b) => TotalsPageItem.sort(a, b));
+    component.totalsPageItemFieldChanged({
+      id: items[4].id,
+      fieldName: TotalsPageItem.nameof('active'),
+      oldValue: false,
+      newValue: true,
+    });
 
     tick(1000); // wait for the totals to complete
 
@@ -804,8 +1140,13 @@ describe('EstimateComponent.loadEstimateData', () => {
 
     //exportEstimateOutputToTestReportsFile('estimate3-scenario1-before', component);
 
-    const items = component.estimate.totalsPageItems.getAll().sort((a,b) => TotalsPageItem.sort(a,b));
-    component.totalsPageItemFieldChanged({id: items[5].id, fieldName: TotalsPageItem.nameof('active'), oldValue: false, newValue: true});
+    const items = component.estimate.totalsPageItems.getAll().sort((a, b) => TotalsPageItem.sort(a, b));
+    component.totalsPageItemFieldChanged({
+      id: items[5].id,
+      fieldName: TotalsPageItem.nameof('active'),
+      oldValue: false,
+      newValue: true,
+    });
 
     tick(1000); // wait for the totals to complete
 
@@ -823,8 +1164,13 @@ describe('EstimateComponent.loadEstimateData', () => {
 
     //exportEstimateOutputToTestReportsFile('estimate3-scenario1-before', component);
 
-    const items = component.estimate.totalsPageItems.getAll().sort((a,b) => TotalsPageItem.sort(a,b));
-    component.totalsPageItemFieldChanged({id: items[6].id, fieldName: TotalsPageItem.nameof('active'), oldValue: false, newValue: true});
+    const items = component.estimate.totalsPageItems.getAll().sort((a, b) => TotalsPageItem.sort(a, b));
+    component.totalsPageItemFieldChanged({
+      id: items[6].id,
+      fieldName: TotalsPageItem.nameof('active'),
+      oldValue: false,
+      newValue: true,
+    });
 
     tick(1000); // wait for the totals to complete
 
@@ -842,8 +1188,13 @@ describe('EstimateComponent.loadEstimateData', () => {
 
     //exportEstimateOutputToTestReportsFile('estimate3-scenario1-before', component);
 
-    const items = component.estimate.totalsPageItems.getAll().sort((a,b) => TotalsPageItem.sort(a,b));
-    component.totalsPageItemFieldChanged({id: items[7].id, fieldName: TotalsPageItem.nameof('active'), oldValue: false, newValue: true});
+    const items = component.estimate.totalsPageItems.getAll().sort((a, b) => TotalsPageItem.sort(a, b));
+    component.totalsPageItemFieldChanged({
+      id: items[7].id,
+      fieldName: TotalsPageItem.nameof('active'),
+      oldValue: false,
+      newValue: true,
+    });
 
     tick(1000); // wait for the totals to complete
 
@@ -851,5 +1202,4 @@ describe('EstimateComponent.loadEstimateData', () => {
 
     validateEstimateCalculations(component, 'scenarios/estimate3-scenario26-totalspageitem-margin-percent-expected');
   }));
-
 });

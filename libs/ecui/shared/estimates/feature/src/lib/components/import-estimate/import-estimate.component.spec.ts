@@ -10,7 +10,7 @@ import { ImportEstimateData } from './import-estimate-data';
 import { MEPEstimateDto } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { ProjectDto } from '@hcworkspace/ecui/shared/projects/data-access';
 import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
-import { FieldUtils } from "@hcworkspace/ecui/utils-common";
+import { FieldUtils } from '@hcworkspace/ecui/utils-common';
 
 describe('ImportEstimateComponent', () => {
   let component: ImportEstimateComponent;
@@ -18,20 +18,21 @@ describe('ImportEstimateComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [FormsModule, RouterTestingModule, UiCommonModule,
+      imports: [
+        FormsModule,
+        RouterTestingModule,
+        UiCommonModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
-        HttpClientModule
+        HttpClientModule,
       ],
       declarations: [ImportEstimateComponent],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 
@@ -200,11 +201,17 @@ describe('ImportEstimateComponent', () => {
 
       const estimates = [new MEPEstimateDto(), new MEPEstimateDto()];
       estimates[0].name = 'a'.repeat(256);
-      estimates[1].name = 'a'.repeat(254) + "_1";
+      estimates[1].name = 'a'.repeat(254) + '_1';
       const test = new MEPEstimateDto();
       test.name = 'a'.repeat(256);
 
-      const name = FieldUtils.getCopyOfName(test.name, estimates.map(e => e.name), undefined, component.copyOfTemplate, component.copyCountOfTemplate);
+      const name = FieldUtils.getCopyOfName(
+        test.name,
+        estimates.map((e) => e.name),
+        undefined,
+        component.copyOfTemplate,
+        component.copyCountOfTemplate
+      );
 
       expect(name).not.toBe(test.name);
       expect(name).toBeDefined();
@@ -212,7 +219,13 @@ describe('ImportEstimateComponent', () => {
       estimates.push(test);
       const temp = new MEPEstimateDto();
       temp.name = 'a'.repeat(256);
-      const name2 = FieldUtils.getCopyOfName(temp.name, estimates.map(e => e.name), undefined, component.copyOfTemplate, component.copyCountOfTemplate);
+      const name2 = FieldUtils.getCopyOfName(
+        temp.name,
+        estimates.map((e) => e.name),
+        undefined,
+        component.copyOfTemplate,
+        component.copyCountOfTemplate
+      );
 
       expect(name2).toBeDefined();
     });

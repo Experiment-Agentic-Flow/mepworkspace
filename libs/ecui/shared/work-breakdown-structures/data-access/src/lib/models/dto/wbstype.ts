@@ -5,13 +5,13 @@ export enum WbsTypeClients {
   // System WBS
   system = 0,
   // TWINE's'
-  estimate = 1
+  estimate = 1,
 }
 
 export class WbsTypeDto {
   static constraints = {
     code: { minLength: 0, maxLength: 35 },
-    name: { minLength: 0, maxLength: 35 }
+    name: { minLength: 0, maxLength: 35 },
   };
 
   id: string;
@@ -38,6 +38,9 @@ export class WbsTypeDto {
 
   // a hierarchy dto is actually stored as a wbstype dto, but we can detect which ones are hierarchies
   static isHierarchyWbsType(wbsTypeDto: WbsTypeDto): boolean {
-    return wbsTypeDto && (wbsTypeDto.parentWorkBreakDownTypeId == undefined || wbsTypeDto.id === wbsTypeDto.rootWorkBreakDownTypeId);
+    return (
+      wbsTypeDto &&
+      (wbsTypeDto.parentWorkBreakDownTypeId == undefined || wbsTypeDto.id === wbsTypeDto.rootWorkBreakDownTypeId)
+    );
   }
 }

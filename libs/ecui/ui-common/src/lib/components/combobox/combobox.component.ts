@@ -1,23 +1,31 @@
-import { Component, Input, Output, AfterViewInit, AfterContentChecked, EventEmitter, HostListener, OnChanges, SimpleChanges, ChangeDetectorRef } from "@angular/core";
+import {
+  Component,
+  Input,
+  Output,
+  AfterViewInit,
+  AfterContentChecked,
+  EventEmitter,
+  HostListener,
+  OnChanges,
+  SimpleChanges,
+  ChangeDetectorRef,
+} from '@angular/core';
 import { KeyboardEventKey } from '../common/keyboard';
-import { ComboHelper } from "./combo-helper";
-import { NgClass } from "@angular/common";
-import { ClickOnEnterOrSpaceDirective } from "@hcworkspace/ecui/utils-common";
-import { BaseCombo } from "./base-combo";
+import { ComboHelper } from './combo-helper';
+import { NgClass } from '@angular/common';
+import { ClickOnEnterOrSpaceDirective } from '@hcworkspace/ecui/utils-common';
+import { BaseCombo } from './base-combo';
 
 @Component({
-  selector: "combo-box",
-  templateUrl: "./combobox.component.html",
-  styleUrls: [
-    "./dropdown-list.css",
-    "./combobox.component.css"
-  ],
+  selector: 'combo-box',
+  templateUrl: './combobox.component.html',
+  styleUrls: ['./dropdown-list.css', './combobox.component.css'],
   host: {
     // Need these for positioning
-    "(document:wheel)": "onWheel($event)",
-    "(body:scroll)": "onScroll($event)"
+    '(document:wheel)': 'onWheel($event)',
+    '(body:scroll)': 'onScroll($event)',
   },
-  imports: [NgClass, ClickOnEnterOrSpaceDirective]
+  imports: [NgClass, ClickOnEnterOrSpaceDirective],
 })
 export class ComboBoxComponent extends BaseCombo implements AfterViewInit, OnChanges, AfterContentChecked {
   @Input() isSvgIcon = false;
@@ -46,7 +54,7 @@ export class ComboBoxComponent extends BaseCombo implements AfterViewInit, OnCha
   @Input() isCssNoBorder = false;
   @Input() cssBorderBottom: string;
   @Input() required = false;
-  @Input() setArrowDropdownIconColor: string
+  @Input() setArrowDropdownIconColor: string;
 
   @Output() onFocusVisible = new EventEmitter<any>();
   @Output() OnFocusOutEvent = new EventEmitter();
@@ -66,7 +74,6 @@ export class ComboBoxComponent extends BaseCombo implements AfterViewInit, OnCha
   public scrollHeight = this.maxScrollHeight;
   public topIndex = -1;
   public keyIndex = -1;
-
 
   constructor(private changeDetectionRef: ChangeDetectorRef) {
     super();
@@ -102,7 +109,7 @@ export class ComboBoxComponent extends BaseCombo implements AfterViewInit, OnCha
       let item: any;
 
       if (change.currentValue !== undefined) {
-        const selectItems = this.source.filter(type => type.id === change.currentValue);
+        const selectItems = this.source.filter((type) => type.id === change.currentValue);
         if (selectItems.length > 0) {
           item = selectItems[0];
         }
@@ -114,7 +121,7 @@ export class ComboBoxComponent extends BaseCombo implements AfterViewInit, OnCha
 
   public loadSelectedText() {
     if (this.source && Array.isArray(this.source)) {
-      const item = this.source.find(i => i.id === this.selectedValue);
+      const item = this.source.find((i) => i.id === this.selectedValue);
       if (item) {
         this.selectedText = item.name;
       }
@@ -139,8 +146,8 @@ export class ComboBoxComponent extends BaseCombo implements AfterViewInit, OnCha
 
     this.visible = false;
     this.tabDown = false;
-    this.hoverRow = "";
-    this.keySuggestion = "";
+    this.hoverRow = '';
+    this.keySuggestion = '';
 
     this.updateMagicLabel();
 
@@ -148,7 +155,7 @@ export class ComboBoxComponent extends BaseCombo implements AfterViewInit, OnCha
       this.onSelected.emit(item);
     }
     if (this.selectedText !== undefined) {
-      return this.isError = false;
+      return (this.isError = false);
     }
   }
 
@@ -156,7 +163,7 @@ export class ComboBoxComponent extends BaseCombo implements AfterViewInit, OnCha
     if (this.magicLabelHack) {
       const labelElement = document.getElementById(this.magicLabelHack);
       if (labelElement) {
-        labelElement.innerText = this.showMagicLabel ? this.label : " ";
+        labelElement.innerText = this.showMagicLabel ? this.label : ' ';
       }
     }
   }
@@ -183,7 +190,7 @@ export class ComboBoxComponent extends BaseCombo implements AfterViewInit, OnCha
     }
 
     if (this.selectedText !== undefined) {
-      return this.isError = false;
+      return (this.isError = false);
     }
   }
 
@@ -195,15 +202,20 @@ export class ComboBoxComponent extends BaseCombo implements AfterViewInit, OnCha
     this.positionSuggestions();
   }
 
-  @HostListener("document:click", ["$event"])
+  @HostListener('document:click', ['$event'])
   protected onDocClick(event: MouseEvent) {
     if (this.visible) {
       const r0 = this.divCombo?.getBoundingClientRect();
       const r1 = this.divComboItems?.getBoundingClientRect();
       if (r0 !== undefined && r0 !== null && r1 !== undefined && r1 !== null) {
-        this.keySuggestion = "white";
+        this.keySuggestion = 'white';
 
-        if (event.clientX > r1.right || event.clientX < r1.left || event.clientY > r1.bottom || event.clientY < r0.top) {
+        if (
+          event.clientX > r1.right ||
+          event.clientX < r1.left ||
+          event.clientY > r1.bottom ||
+          event.clientY < r0.top
+        ) {
           this.visible = false;
         }
       }
@@ -215,9 +227,9 @@ export class ComboBoxComponent extends BaseCombo implements AfterViewInit, OnCha
       this.divComboItems.style.width = this.itemListWidth;
     } else if (this.userOption && !this.isIconItemList) {
       // For German Cost Library Admin; changes must sync w/ dropdown-userList.width
-      this.divComboItems.style.width = "230px";
+      this.divComboItems.style.width = '230px';
     } else {
-      this.divComboItems.style.width = this.divCombo.offsetWidth + "px";
+      this.divComboItems.style.width = this.divCombo.offsetWidth + 'px';
     }
     // if (!this.isIconItemList) {
     //     this.divComboItems.style.top = (this.divCombo.offsetTop + this.divCombo.offsetHeight) + "px";
@@ -240,8 +252,13 @@ export class ComboBoxComponent extends BaseCombo implements AfterViewInit, OnCha
       event.stopPropagation();
       this.focused = true;
     }
-    if ((event.key === KeyboardEventKey.Space || event.key === KeyboardEventKey.Enter || event.key === KeyboardEventKey.ArrowDown) &&
-            this.tabDown === false && this.visible === false) {
+    if (
+      (event.key === KeyboardEventKey.Space ||
+        event.key === KeyboardEventKey.Enter ||
+        event.key === KeyboardEventKey.ArrowDown) &&
+      this.tabDown === false &&
+      this.visible === false
+    ) {
       this.onClick();
       this.tabDown = true;
       event.preventDefault();
@@ -255,7 +272,7 @@ export class ComboBoxComponent extends BaseCombo implements AfterViewInit, OnCha
 
   onItemKeyDown(event: KeyboardEvent) {
     switch (event.key) {
-      case "ArrowDown":
+      case 'ArrowDown':
         if (this.source.length > 0 && this.keyIndex < this.source.length - 1) {
           this.keySuggestion = this.source[++this.keyIndex];
 
@@ -265,20 +282,20 @@ export class ComboBoxComponent extends BaseCombo implements AfterViewInit, OnCha
             // https://stackoverflow.com/questions/11039885/scrollintoview-causing-the-whole-page-to-move
             // Or just use bootstrap's drop down
             // Element to scroll must be div
-            const target = this.divComboItems.getElementsByTagName("DIV")[this.keyIndex] as HTMLElement;
+            const target = this.divComboItems.getElementsByTagName('DIV')[this.keyIndex] as HTMLElement;
             ComboHelper.scrollIfNeeded(target, this.divComboItems);
           }
         }
         // Prevent parent from scrolling
         event.preventDefault();
         break;
-      case "ArrowUp":
+      case 'ArrowUp':
         if (this.source.length > 0 && this.keyIndex > 0) {
           this.keySuggestion = this.source[--this.keyIndex];
 
           if (this.keyIndex < this.topIndex) {
             this.topIndex--;
-            const target = this.divComboItems.getElementsByTagName("DIV")[this.keyIndex] as HTMLElement;
+            const target = this.divComboItems.getElementsByTagName('DIV')[this.keyIndex] as HTMLElement;
             ComboHelper.scrollIfNeeded(target, this.divComboItems);
           }
         }
@@ -344,7 +361,7 @@ export class ComboBoxComponent extends BaseCombo implements AfterViewInit, OnCha
     this.focused = false;
     this.tabDown = false;
     this.visible = false;
-    this.keySuggestion = "";
+    this.keySuggestion = '';
     this.keyIndex = -1;
     this.validateSelectedValue();
     if (!this.hasError) {
@@ -376,6 +393,6 @@ export class ComboBoxComponent extends BaseCombo implements AfterViewInit, OnCha
   }
 
   get fontWeight() {
-    return navigator && navigator.userAgent && navigator.userAgent.indexOf("Firefox") === -1 ? 400 : 300;
+    return navigator && navigator.userAgent && navigator.userAgent.indexOf('Firefox') === -1 ? 400 : 300;
   }
 }

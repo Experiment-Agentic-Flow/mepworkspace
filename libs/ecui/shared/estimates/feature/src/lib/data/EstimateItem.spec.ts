@@ -1,27 +1,40 @@
-import { EstimateItem, EstimateItemGroupRow, EstimateItemParentHeader, EstimateItemParentFooter } from './estimate-item';
-import { Estimate } from "./estimate"
+import {
+  EstimateItem,
+  EstimateItemGroupRow,
+  EstimateItemParentHeader,
+  EstimateItemParentFooter,
+} from './estimate-item';
+import { Estimate } from './estimate';
 import { CostItem } from './cost-item';
 import { CostItemBase } from './cost-item-base';
-import { CostType } from "./cost-type";
-import { WbsItem } from "./WbsItem";
+import { CostType } from './cost-type';
+import { WbsItem } from './WbsItem';
 import { EstimateDataSource } from './estimate-data-source';
 import { EstimatingEntity } from './estimating-entity';
 import { FieldPath, RepositoryById, TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
 import { ChangeMethod, DataType, FieldInfo } from '@hcworkspace/ecui/utils-common-model';
-import { TranslocoTestingModule } from "@jsverse/transloco";
-import { TestBed } from "@angular/core/testing";
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TestBed } from '@angular/core/testing';
 import { TranslocoHelper } from 'libs/ecui/utils-common/src/lib/test/transloco-helper';
 import { of } from 'rxjs';
 import { FormulaRepository, FormulaService } from '@hcworkspace/ecui/shared/formulas/data-access';
-import { Formula, FormulaDto} from '@hcworkspace/ecui/shared/formulas/model';
-import { FormulasModule } from "@hcworkspace/ecui/shared/formulas/feature";
-import { AddSubtractZero, CombineLikeItemsInfo, ViewGroupEndRow, ViewGroupRow, ViewRecGroupType, ViewRow, ViewSortInfo } from '@hcworkspace/ecui/ui-common';
+import { Formula, FormulaDto } from '@hcworkspace/ecui/shared/formulas/model';
+import { FormulasModule } from '@hcworkspace/ecui/shared/formulas/feature';
+import {
+  AddSubtractZero,
+  CombineLikeItemsInfo,
+  ViewGroupEndRow,
+  ViewGroupRow,
+  ViewRecGroupType,
+  ViewRow,
+  ViewSortInfo,
+} from '@hcworkspace/ecui/ui-common';
 import { UnitDto, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { WbsType } from './WbsType';
 import { WbsHierarchy } from './WbsHierarchy';
 import { TypeId } from './TypeId';
-import { KeyQuantityType } from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
+import { KeyQuantityType } from '@hcworkspace/ecui/shared/keyquantitytypes/data-access';
 import { CostCategory, CostItemFlags, CostTypeFlags } from '@hcworkspace/ecui/shared/cost-types/model';
 
 describe('EstimateItem', () => {
@@ -48,7 +61,7 @@ describe('EstimateItem', () => {
     },
     getById(id: string) {
       return of(new FormulaDto());
-    }
+    },
   };
 
   const formulaRepositoryStub = <any>{
@@ -57,10 +70,10 @@ describe('EstimateItem', () => {
     },
     getById(id: string) {
       return of(new FormulaDto());
-    }
+    },
   };
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -68,39 +81,41 @@ describe('EstimateItem', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
-        FormulasModule
+        FormulasModule,
       ],
       providers: [
         TranslocoHelper.provide(),
         { provide: FormulaRepository, useFactory: () => formulaRepositoryStub },
         { provide: FormulaService, useFactory: () => formulaServiceStub },
-      ]
+      ],
     }).compileComponents();
   });
 
   beforeEach(() => {
-    estimate = new Estimate("", "");
+    estimate = new Estimate('', '');
     EstimateDataSource.buildMockEstimate(estimate);
     estimate.units = repositoryByKeyForUnits;
   });
 
   describe('component creation', () => {
-    it('should be created', () => { // COVERAGE_ONLY
-    // no id given
-    //estimateItem = new EstimateItem(estimate.id);
-    //expect(estimateItem).toBeTruthy();
+    it('should be created', () => {
+      // COVERAGE_ONLY
+      // no id given
+      //estimateItem = new EstimateItem(estimate.id);
+      //expect(estimateItem).toBeTruthy();
 
       // id given
-      estimateItem = new EstimateItem(estimate.id, "testid");
+      estimateItem = new EstimateItem(estimate.id, 'testid');
       expect(estimateItem).toBeTruthy();
       expect(estimateItem.code).toBeDefined();
     });
   });
 
   describe('defaultRecord', () => {
-    it('default record', () => { // COVERAGE_ONLY
+    it('default record', () => {
+      // COVERAGE_ONLY
       expect(EstimateItem.defaultRecord()).toBeDefined();
       EstimateItem.resetDefaults();
       expect(EstimateItem.defaultObject()).toBeDefined();
@@ -113,7 +128,7 @@ describe('EstimateItem', () => {
 
   describe('initialize', () => {
     it('should reset takeoffQuantityMultiplier to 1 when value is 0 but preserve non-zero values', () => {
-      estimateItem = new EstimateItem(estimate.id, "testid");
+      estimateItem = new EstimateItem(estimate.id, 'testid');
       estimateItem.takeoffQuantityMultiplier = 0;
       estimateItem.unitTestAccessToInititalize();
 
@@ -131,7 +146,7 @@ describe('EstimateItem', () => {
       const recs = estimate.estimateItems.getAll();
 
       const item = recs[0];
-      item.setFieldValue(FieldPath.nameof<EstimateItem>("takeoffQuantity"), 0);
+      item.setFieldValue(FieldPath.nameof<EstimateItem>('takeoffQuantity'), 0);
 
       const costItems = item.getCostItemsAsArray();
       item.completeCostItems();
@@ -139,7 +154,7 @@ describe('EstimateItem', () => {
       item.getCostItemsAsArray()[0].rate = undefined;
       item.completeCostItems();
 
-      costItems.forEach(ci => {
+      costItems.forEach((ci) => {
         ci.conversion = 0;
         ci.unitCost = 0;
         ci.rate = 0;
@@ -154,14 +169,14 @@ describe('EstimateItem', () => {
         ci.quantity = 0;
       }
 
-      item.setFieldValue(FieldPath.nameof<EstimateItem>("total"), 0);
+      item.setFieldValue(FieldPath.nameof<EstimateItem>('total'), 0);
       expect(item.total).toEqual(0);
       expect(item.takeoffQuantity).toEqual(0);
 
       const costType = estimate.costTypes.getAll()[0];
-      const fieldName = EstimateItem.nameof("costItemsByCode") + "." + costType.code + ".anything";
+      const fieldName = EstimateItem.nameof('costItemsByCode') + '.' + costType.code + '.anything';
       item.setFieldValue(fieldName, 0);
-      item.setFieldValue(EstimateItem.nameof("costItemsByCode") + ".None.anything", 0);
+      item.setFieldValue(EstimateItem.nameof('costItemsByCode') + '.None.anything', 0);
 
       item.costItemsByCode[costType.code] = undefined;
       item.setFieldValue(fieldName, 0);
@@ -169,10 +184,11 @@ describe('EstimateItem', () => {
   });
 
   describe('removeWbsItemByCode', () => {
-    it('remove/add repo item WbsItem', () => { // COVERAGE_ONLY
+    it('remove/add repo item WbsItem', () => {
+      // COVERAGE_ONLY
       const recs = estimate.estimateItems.getAll();
 
-      const item = recs.find(i => i.getWbsItemsAsArray().length > 0);
+      const item = recs.find((i) => i.getWbsItemsAsArray().length > 0);
       const wbsItems = item.getWbsItemsAsArray();
 
       // Coverage
@@ -193,60 +209,59 @@ describe('EstimateItem', () => {
       subject.grossTotal = 100;
       const dto = subject.toDto();
 
-      const grossTotal: number = dto[EstimateItem.nameof("grossTotal")];
-      const grossUnitCost: number = dto[EstimateItem.nameof("grossUnitCost")];
+      const grossTotal: number = dto[EstimateItem.nameof('grossTotal')];
+      const grossUnitCost: number = dto[EstimateItem.nameof('grossUnitCost')];
       expect(grossTotal).toBeUndefined();
       expect(grossUnitCost).toBeUndefined();
     });
 
     it('should serialize description correctly when calling toDto', () => {
-        const recs = estimate.estimateItems.getAll();
+      const recs = estimate.estimateItems.getAll();
 
-        const subject = recs[0];
-        estimate.wbsTypes.getAll()[2].wbsHierarchy = undefined;
-        let dto = subject.toDto();
+      const subject = recs[0];
+      estimate.wbsTypes.getAll()[2].wbsHierarchy = undefined;
+      let dto = subject.toDto();
 
-        const dtoExpected: string = dto[EstimateItem.nameof("description")];
-        expect(subject.description).toEqual(dtoExpected);
+      const dtoExpected: string = dto[EstimateItem.nameof('description')];
+      expect(subject.description).toEqual(dtoExpected);
 
-        subject.costs = {['code']:new CostItemBase('est1','1')};
-        subject.wbsItemsByCode= {['wbs']: new WbsItem('est1','1')};
-        dto = subject.toDto();
-        expect(subject.description).toEqual(dtoExpected);
-
+      subject.costs = { ['code']: new CostItemBase('est1', '1') };
+      subject.wbsItemsByCode = { ['wbs']: new WbsItem('est1', '1') };
+      dto = subject.toDto();
+      expect(subject.description).toEqual(dtoExpected);
     });
 
     it('should allow undefined description in sparse mode and handle ViewGroupEndRow collapsed toggle', () => {
-        const recs = estimate.estimateItems.getAll();
+      const recs = estimate.estimateItems.getAll();
 
-        const subject = recs[0];
-        subject.description = undefined;
-        const dto = subject.toDto(true);
+      const subject = recs[0];
+      subject.description = undefined;
+      const dto = subject.toDto(true);
 
-        let dtoExpected;
-        expect(subject.description).toEqual(dtoExpected);
+      let dtoExpected;
+      expect(subject.description).toEqual(dtoExpected);
 
-        const viewRowEnd = new ViewGroupEndRow();
-        viewRowEnd.toggleCollapsed();
-        expect(viewRowEnd.isGroupRow).toBeTruthy();
-        expect(viewRowEnd.isCollapsableGroupRow).toBeFalsy();
-        viewRowEnd.groupHeaderRow = new ViewGroupRow();
-        viewRowEnd.toggleCollapsed();
-        expect(viewRowEnd.groupHeaderRow.isCollapsed).toBeFalsy();
+      const viewRowEnd = new ViewGroupEndRow();
+      viewRowEnd.toggleCollapsed();
+      expect(viewRowEnd.isGroupRow).toBeTruthy();
+      expect(viewRowEnd.isCollapsableGroupRow).toBeFalsy();
+      viewRowEnd.groupHeaderRow = new ViewGroupRow();
+      viewRowEnd.toggleCollapsed();
+      expect(viewRowEnd.groupHeaderRow.isCollapsed).toBeFalsy();
     });
 
     it('should serialize description correctly when costItemsByCode is undefined', () => {
-        const recs = estimate.estimateItems.getAll();
+      const recs = estimate.estimateItems.getAll();
 
-        const subject = recs[0];
-        let dto = subject.toDto();
+      const subject = recs[0];
+      let dto = subject.toDto();
 
-        const dtoExpected: string = dto[EstimateItem.nameof("description")];
+      const dtoExpected: string = dto[EstimateItem.nameof('description')];
 
-        subject.costItemsByCode = undefined;
-        dto = subject.toDto();
+      subject.costItemsByCode = undefined;
+      dto = subject.toDto();
 
-        expect(subject.description).toEqual(dtoExpected);
+      expect(subject.description).toEqual(dtoExpected);
     });
   });
 
@@ -257,13 +272,12 @@ describe('EstimateItem', () => {
       const subject = recs[0];
       const dto = subject.toDto();
 
-      subject.description = "goodbye";
-      dto[EstimateItem.nameof("description")] = "hello";
+      subject.description = 'goodbye';
+      dto[EstimateItem.nameof('description')] = 'hello';
 
       subject.fromDto(dto, false);
-      expect(subject.description).toEqual("hello");
+      expect(subject.description).toEqual('hello');
     });
-
 
     it('should reset description to default when dto value is undefined in non-sparse mode', () => {
       const recs = estimate.estimateItems.getAll();
@@ -271,10 +285,10 @@ describe('EstimateItem', () => {
       const subject = recs[0];
       const dto = subject.toDto();
 
-      subject.description = "goodbye";
-      dto[EstimateItem.nameof("description")] = undefined;
+      subject.description = 'goodbye';
+      dto[EstimateItem.nameof('description')] = undefined;
       subject.fromDto(dto, false);
-      expect(subject.description).toEqual("");
+      expect(subject.description).toEqual('');
     });
 
     it('should preserve existing description when dto value is undefined in sparse mode', () => {
@@ -283,10 +297,10 @@ describe('EstimateItem', () => {
       const subject = recs[0];
       const dto = subject.toDto();
 
-      subject.description = "goodbye";
-      dto[EstimateItem.nameof("description")] = undefined;
+      subject.description = 'goodbye';
+      dto[EstimateItem.nameof('description')] = undefined;
       subject.fromDto(dto, true);
-      expect(subject.description).toEqual("goodbye");
+      expect(subject.description).toEqual('goodbye');
     });
   });
 
@@ -298,47 +312,46 @@ describe('EstimateItem', () => {
 
       let json = subject.toJSON();
 
-      expect(json[EstimateItem.nameof("isCombinedTotalItem")]).toBe(false);
-      expect(json[EstimateItem.nameof("isAssemblyHeader")]).toBe(false);
-      expect(json[EstimateItem.nameof("isAssemblyFooter")]).toBe(false);
-      expect(json[EstimateItem.nameof("isAssemblyMember")]).toBe(false);
-      expect(json[EstimateItem.nameof("isAssemblyHeaderOrFooter")]).toBe(false);
+      expect(json[EstimateItem.nameof('isCombinedTotalItem')]).toBe(false);
+      expect(json[EstimateItem.nameof('isAssemblyHeader')]).toBe(false);
+      expect(json[EstimateItem.nameof('isAssemblyFooter')]).toBe(false);
+      expect(json[EstimateItem.nameof('isAssemblyMember')]).toBe(false);
+      expect(json[EstimateItem.nameof('isAssemblyHeaderOrFooter')]).toBe(false);
 
-      let combined = new EstimateItemGroupRow(estimate, "1");
+      let combined = new EstimateItemGroupRow(estimate, '1');
       combined.groupType = ViewRecGroupType.CombinedTotal;
 
       json = combined.toJSON();
-      expect(json[EstimateItem.nameof("isCombinedTotalItem")]).toBe(true);
+      expect(json[EstimateItem.nameof('isCombinedTotalItem')]).toBe(true);
 
-      let header = new EstimateItemParentHeader(estimate, "1");
+      let header = new EstimateItemParentHeader(estimate, '1');
       header.assemblyHeaderId = '1';
       header.assemblyMemberId = '';
       header.isAssemblyHeader = true;
       json = header.toJSON();
-      expect(json[EstimateItem.nameof("isAssemblyHeader")]).toBe(true);
-      expect(json[EstimateItem.nameof("isAssemblyHeaderOrFooter")]).toBe(true);
+      expect(json[EstimateItem.nameof('isAssemblyHeader')]).toBe(true);
+      expect(json[EstimateItem.nameof('isAssemblyHeaderOrFooter')]).toBe(true);
 
-      let footer = new EstimateItemParentFooter(estimate, "1");
+      let footer = new EstimateItemParentFooter(estimate, '1');
       footer.assemblyHeaderId = '1';
       json = footer.toJSON();
 
-      expect(json[EstimateItem.nameof("isAssemblyFooter")]).toBe(true);
-      expect(json[EstimateItem.nameof("isAssemblyHeaderOrFooter")]).toBe(true);
+      expect(json[EstimateItem.nameof('isAssemblyFooter')]).toBe(true);
+      expect(json[EstimateItem.nameof('isAssemblyHeaderOrFooter')]).toBe(true);
 
-      let member = new EstimateItem(estimate, "1");
+      let member = new EstimateItem(estimate, '1');
       member.assemblyHeaderId = '1';
       member.assemblyMemberId = '1';
       member.isAssemblyMember = true;
       json = member.toJSON();
-      expect(json[EstimateItem.nameof("isAssemblyMember")]).toBe(true);
+      expect(json[EstimateItem.nameof('isAssemblyMember')]).toBe(true);
     });
   });
-
 
   describe('createCostItem', () => {
     it('should return undefined when costType is undefined or estimate is undefined and create item otherwise', () => {
       const recs = estimate.estimateItems.getAll();
-      const item = recs.find(i => i.getCostItemsAsArray().length > 0);
+      const item = recs.find((i) => i.getCostItemsAsArray().length > 0);
       expect(item.createCostItem(undefined)).toBeUndefined();
 
       const costType = estimate.costTypes.getAll()[0];
@@ -350,7 +363,7 @@ describe('EstimateItem', () => {
       expect(item.createCostItem(costType)).toBeDefined();
 
       let clone = item.clone();
-      clone.id = "2";
+      clone.id = '2';
 
       // else path
       item.costItemsByCode = undefined;
@@ -362,7 +375,7 @@ describe('EstimateItem', () => {
   describe('recalcOnFieldChange', () => {
     it('should update takeoffQuantity and adjusted quantities when recalculating on field changes', () => {
       const recs = estimate.estimateItems.getAll();
-      const item = recs.find(i => i.getCostItemsAsArray().length > 0);
+      const item = recs.find((i) => i.getCostItemsAsArray().length > 0);
 
       // costItemsByCode
       item.recalcOnFieldChange('costItemsByCode.Labor.quantity', 2, 1);
@@ -375,17 +388,17 @@ describe('EstimateItem', () => {
       item.takeoffQuantity = 0;
       item.takeoffQuantityMultiplier = 1;
       item.takeoffQuantityAdjusted = 1;
-      item.recalcOnFieldChange(EstimateItem.nameof("takeoffQuantityAdjusted"), undefined, 0);
+      item.recalcOnFieldChange(EstimateItem.nameof('takeoffQuantityAdjusted'), undefined, 0);
       expect(item.takeoffQuantity).toEqual(1);
 
       item.takeoffQuantityMultiplier = 0;
-      item.recalcOnFieldChange(EstimateItem.nameof("takeoffQuantityAdjusted"), undefined, 0);
+      item.recalcOnFieldChange(EstimateItem.nameof('takeoffQuantityAdjusted'), undefined, 0);
       expect(item.takeoffQuantityAdjusted).toEqual(0);
 
       item.takeoffQuantity = 0;
       item.takeoffQuantityMultiplier = 1;
       item.takeoffQuantityAdjusted = 1;
-      item.recalcOnFieldChange(EstimateItem.nameof("takeoffQuantityMultiplier"), undefined, 0);
+      item.recalcOnFieldChange(EstimateItem.nameof('takeoffQuantityMultiplier'), undefined, 0);
       expect(item.takeoffQuantityAdjusted).toEqual(0);
     });
   });
@@ -393,16 +406,16 @@ describe('EstimateItem', () => {
   describe('recalcOnFieldChange - total and unit changes', () => {
     it('should recalc on total change', () => {
       const recs = estimate.estimateItems.getAll();
-      const item = recs.find(i => i.getCostItemsAsArray().length > 0);
+      const item = recs.find((i) => i.getCostItemsAsArray().length > 0);
 
       item.takeoffQuantity = 0;
       item.takeoffQuantityMultiplier = 1;
       item.takeoffQuantityAdjusted = 0;
 
-      item.recalcOnFieldChange(EstimateItem.nameof("takeoffQuantity"), undefined, 0);
+      item.recalcOnFieldChange(EstimateItem.nameof('takeoffQuantity'), undefined, 0);
       let costItems = item.getCostItemsAsArray();
 
-      costItems.forEach(ci => {
+      costItems.forEach((ci) => {
         ci.conversion = 0;
         ci.unitCost = 0;
         ci.rate = 0;
@@ -410,17 +423,17 @@ describe('EstimateItem', () => {
       });
 
       item.takeoffQuantity = 10;
-      item.recalcOnFieldChange(EstimateItem.nameof("takeoffQuantity"), undefined, item.takeoffQuantity);
+      item.recalcOnFieldChange(EstimateItem.nameof('takeoffQuantity'), undefined, item.takeoffQuantity);
 
       expect(item.total).toEqual(0);
 
       item.total = 20;
-      item.recalcOnFieldChange(EstimateItem.nameof("total"), undefined, item.total);
+      item.recalcOnFieldChange(EstimateItem.nameof('total'), undefined, item.total);
 
       expect(item.total).toEqual(20);
 
       costItems = item.getCostItemsAsArray();
-      const costItem = costItems.find(ci => ci.total !== 0);
+      const costItem = costItems.find((ci) => ci.total !== 0);
 
       // TODO: Fix it
       //expect(costItem).toBeTruthy();
@@ -433,25 +446,25 @@ describe('EstimateItem', () => {
         }*/
 
       costItem.rate = 1;
-      item.recalcOnFieldChange(EstimateItem.nameof("takeoffUnit"), 'ft', 'yd');
-      item.recalcOnFieldChange(EstimateItem.nameof("totalUnitCost"), undefined, item.total);
-      EstimateItem.recalcOnFieldChange(item, EstimateItem.nameof("takeoffUnit"), 'ft', 'yd');
+      item.recalcOnFieldChange(EstimateItem.nameof('takeoffUnit'), 'ft', 'yd');
+      item.recalcOnFieldChange(EstimateItem.nameof('totalUnitCost'), undefined, item.total);
+      EstimateItem.recalcOnFieldChange(item, EstimateItem.nameof('takeoffUnit'), 'ft', 'yd');
     });
   });
 
   describe('fieldChangeRequiresRecalc', () => {
     it('should return false for non-total fields and true for total field when checking recalc requirement', () => {
       const recs = estimate.estimateItems.getAll();
-      const codeFieldName = EstimateItem.nameof("code");
-      const item = recs.find(i => i.getCostItemsAsArray().length > 0);
+      const codeFieldName = EstimateItem.nameof('code');
+      const item = recs.find((i) => i.getCostItemsAsArray().length > 0);
       expect(item.fieldChangeRequiresRecalc(codeFieldName)).toBe(false);
       expect(item.fieldChangeRequiresRecalc('total')).toBe(true);
       expect(item.fieldChangeRequiresRecalc(EstimateItem.nameof('takeoffQuantity'))).toBe(true);
       expect(item.fieldChangeRequiresRecalc(EstimateItem.nameof('description'))).toBe(false);
 
-      const estimateEntity = new EstimatingEntity(estimate,'1','1')
-      expect(EstimateItem.fieldChangeRequiresRecalc(estimateEntity,codeFieldName)).toBe(false);
-      expect(EstimateItem.fieldChangeRequiresRecalc(estimateEntity,'total')).toBe(true);
+      const estimateEntity = new EstimatingEntity(estimate, '1', '1');
+      expect(EstimateItem.fieldChangeRequiresRecalc(estimateEntity, codeFieldName)).toBe(false);
+      expect(EstimateItem.fieldChangeRequiresRecalc(estimateEntity, 'total')).toBe(true);
     });
   });
 
@@ -494,7 +507,7 @@ describe('EstimateItem', () => {
         recs = estimate.estimateItems.getAll();
         costTypeLabor = estimate.costTypes.find((ct) => ct.costCategory === CostCategory.Labor);
         costTypeMaterial = estimate.costTypes.find((ct) => ct.costCategory === CostCategory.Material);
-        item = new EstimateItemGroupRow(estimate, "@combined-total-id", ViewRecGroupType.CombinedTotal);
+        item = new EstimateItemGroupRow(estimate, '@combined-total-id', ViewRecGroupType.CombinedTotal);
         item.childItems = [recs[0], recs[1], recs[2]];
         item.childItems[0].createCostItem(costTypeLabor);
         item.childItems[1].createCostItem(costTypeLabor);
@@ -523,13 +536,7 @@ describe('EstimateItem', () => {
       });
 
       it('should check for allowed estimateItem fields', () => {
-        const alwaysAllowed = [
-          'takeoffUnit',
-          'description',
-          'partNumber',
-          'priceCode',
-          'code',
-        ];
+        const alwaysAllowed = ['takeoffUnit', 'description', 'partNumber', 'priceCode', 'code'];
 
         alwaysAllowed.forEach((fieldName) => {
           expect(item.fieldChangeAllowed(fieldName, ChangeMethod.CellEdit)).toBe(true);
@@ -537,14 +544,10 @@ describe('EstimateItem', () => {
       });
 
       it('should check wbsItem fields', () => {
-        const alwaysAllowedWbsItem = [
-          WbsItem.nameof('code'),
-          WbsItem.nameof('name'),
-          undefined
-        ];
+        const alwaysAllowedWbsItem = [WbsItem.nameof('code'), WbsItem.nameof('name'), undefined];
 
         alwaysAllowedWbsItem.forEach((fieldName) => {
-          const wiFieldName = EstimateItem.composeWbsItemFieldName("testwbs", fieldName);
+          const wiFieldName = EstimateItem.composeWbsItemFieldName('testwbs', fieldName);
           expect(item.fieldChangeAllowed(wiFieldName, ChangeMethod.CellEdit)).toBe(true);
         });
       });
@@ -591,7 +594,7 @@ describe('EstimateItem', () => {
           child.costItemsByCode[costTypeLabor.code].rate = 10;
         });
 
-        let ciFieldName = EstimateItem.composeCostItemFieldName(costTypeLabor, "rate");
+        let ciFieldName = EstimateItem.composeCostItemFieldName(costTypeLabor, 'rate');
         expect(item.fieldChangeAllowed(ciFieldName, ChangeMethod.CellEdit)).toBe(true);
 
         item.childItems[0].costItemsByCode[costTypeLabor.code].rate = 11;
@@ -609,8 +612,7 @@ describe('EstimateItem', () => {
       });
 
       it('should check rateAdjusted field', () => {
-
-        let ciFieldName = EstimateItem.composeCostItemFieldName(costTypeLabor, "rateAdjusted");
+        let ciFieldName = EstimateItem.composeCostItemFieldName(costTypeLabor, 'rateAdjusted');
         expect(item.fieldChangeAllowed(ciFieldName, ChangeMethod.CellEdit)).toBe(true);
 
         item.childItems[0].costItemsByCode[costTypeLabor.code].rateAdjusted = 11;
@@ -619,7 +621,6 @@ describe('EstimateItem', () => {
         item.childItems[0].costItemsByCode[costTypeLabor.code].rateAdjusted = 10;
         item.childItems[1].costItemsByCode[costTypeLabor.code].rateAdjusted = 11;
         expect(item.fieldChangeAllowed(ciFieldName, ChangeMethod.CellEdit)).toBe(false);
-
 
         item.childItems.forEach((child) => {
           delete child.costItemsByCode[costTypeLabor.code].rateAdjusted;
@@ -652,10 +653,10 @@ describe('EstimateItem', () => {
   describe('isUnassignedField', () => {
     it('should identify unassigned wbsItem fields and reject assigned fields', () => {
       const recs = estimate.estimateItems.getAll();
-      const item = recs.find(i => i.getCostItemsAsArray().length > 0);
+      const item = recs.find((i) => i.getCostItemsAsArray().length > 0);
       item.description = 'item';
 
-      item.copyFieldValue(item,'description');
+      item.copyFieldValue(item, 'description');
       expect(item.isUnassignedField('description')).toBeFalsy();
       item.description = undefined;
 
@@ -666,35 +667,37 @@ describe('EstimateItem', () => {
   describe('copyFieldValue', () => {
     it('should copy field value correctly from source to destination item', () => {
       const recs = estimate.estimateItems.getAll();
-      const itemSrc = recs.find(i => i.getCostItemsAsArray().length > 0);
+      const itemSrc = recs.find((i) => i.getCostItemsAsArray().length > 0);
       const itemDst = recs[1];
 
       itemSrc.description = 'item';
       itemDst.description = 'test';
-      itemDst.copyFieldValue(itemSrc,'description');
+      itemDst.copyFieldValue(itemSrc, 'description');
       expect(itemDst.description).toEqual('item');
 
       itemSrc.description = 'item';
       itemDst.description = 'test';
-      EstimateItem.copyFieldValueFromTo(itemDst,itemSrc,'description');
+      EstimateItem.copyFieldValueFromTo(itemDst, itemSrc, 'description');
       expect(itemDst.description).toEqual('item');
 
       const wbsType = estimate.wbsTypes.getAll()[0];
-      const fieldName = EstimateItem.nameof("wbsItemsByCode") + "." + wbsType.code + ".anything";
+      const fieldName = EstimateItem.nameof('wbsItemsByCode') + '.' + wbsType.code + '.anything';
       EstimateItem.orderOverride(itemDst, fieldName, DataType.String, 0);
 
       itemDst.wbsItemsByCode[wbsType.code] = undefined;
       EstimateItem.orderOverride(itemDst, fieldName, DataType.String, 0);
       EstimateItem.copyFieldValueFromTo(itemDst, itemSrc, fieldName);
-    })
+    });
   });
 
   describe('recalcOnFieldChange', () => {
-  //TODO FIX: TypeError: Cannot read property 'costItemsByCode' of null
+    //TODO FIX: TypeError: Cannot read property 'costItemsByCode' of null
     xit('recalcOnFieldChange - cost', () => {
       const recs = estimate.estimateItems.getAll();
-      const laborItem = recs.find(r => r.costItemsByCode["Labor"] !== undefined && r.getCostItemsAsArray().length === 1);
-      const laborCostItem = laborItem.costItemsByCode["Labor"];
+      const laborItem = recs.find(
+        (r) => r.costItemsByCode['Labor'] !== undefined && r.getCostItemsAsArray().length === 1
+      );
+      const laborCostItem = laborItem.costItemsByCode['Labor'];
 
       laborCostItem.clearCalculationValues();
       laborItem.takeoffQuantity = 0;
@@ -716,18 +719,26 @@ describe('EstimateItem', () => {
 
       // test changing takeoff qty
       laborItem.takeoffQuantity = 7;
-      laborItem.recalcOnFieldChange(EstimateItem.nameof("takeoffQuantity"), undefined, laborItem.takeoffQuantity);
+      laborItem.recalcOnFieldChange(EstimateItem.nameof('takeoffQuantity'), undefined, laborItem.takeoffQuantity);
       expect(laborCostItem.total).toBe(laborItem.takeoffQuantity * laborCostItem.unitCost);
 
       // test changing takeoff multiplier
       laborItem.takeoffQuantityMultiplier = 2;
-      laborItem.recalcOnFieldChange(EstimateItem.nameof("takeoffQuantityMultiplier"), undefined, laborItem.takeoffQuantity);
+      laborItem.recalcOnFieldChange(
+        EstimateItem.nameof('takeoffQuantityMultiplier'),
+        undefined,
+        laborItem.takeoffQuantity
+      );
       expect(laborItem.takeoffQuantityAdjusted).toBe(laborItem.takeoffQuantity * laborItem.takeoffQuantityMultiplier);
       expect(laborCostItem.total).toBe(laborItem.takeoffQuantityAdjusted * laborCostItem.unitCost);
 
       // test changing takeoff qty adjusted
       laborItem.takeoffQuantityAdjusted = 10;
-      laborItem.recalcOnFieldChange(EstimateItem.nameof("takeoffQuantityAdjusted"), undefined, laborItem.takeoffQuantity);
+      laborItem.recalcOnFieldChange(
+        EstimateItem.nameof('takeoffQuantityAdjusted'),
+        undefined,
+        laborItem.takeoffQuantity
+      );
       expect(laborItem.takeoffQuantity).toBe(laborItem.takeoffQuantityAdjusted / laborItem.takeoffQuantityMultiplier);
 
       // test that itm totals align with cost totals
@@ -735,7 +746,7 @@ describe('EstimateItem', () => {
       expect(laborItem.total).toBe(laborCostItem.total);
 
       // test changing conversion
-    /*
+      /*
         laborCostItem.conversion = 11;
         laborItem.recalcOnFieldChange(fnConversion, undefined, laborCostItem.conversion);
         expect(laborCostItem.unitCost).toBe(laborCostItem.rate * laborCostItem.conversionAdjusted);
@@ -774,7 +785,7 @@ describe('EstimateItem', () => {
 
       let cis = item.getCostItemsAsArray();
       expect(cis.length).toBeGreaterThan(0);
-      expect(cis.every(ci => ci instanceof CostItem)).toBe(true);
+      expect(cis.every((ci) => ci instanceof CostItem)).toBe(true);
 
       item.costItemsByCode = undefined;
       cis = item.getCostItemsAsArray();
@@ -784,85 +795,90 @@ describe('EstimateItem', () => {
 
   describe('getCostItemAndFieldName', () => {
     it('should return undefined for invalid paths and correct cost item for valid costItemsByCode path', () => {
-
       const recs = estimate.estimateItems.getAll();
       const item = recs[0];
       const costType = estimate.costTypes.getAll()[0];
 
       // must have more than two parts
-      let found = item.getCostItemAndFieldName("dummy.dummy");
+      let found = item.getCostItemAndFieldName('dummy.dummy');
       expect(found).toBeFalsy();
 
       // first part shoule be costItemsByCode
-      found = item.getCostItemAndFieldName("dummy.dummy.dummy");
+      found = item.getCostItemAndFieldName('dummy.dummy.dummy');
       expect(found).toBeFalsy();
 
       // first part costItemsByCode
-      found = item.getCostItemAndFieldName(EstimateItem.nameof("costItemsByCode") + "." + costType.code + ".anything");
+      found = item.getCostItemAndFieldName(EstimateItem.nameof('costItemsByCode') + '.' + costType.code + '.anything');
       expect(found).toBeTruthy();
-      expect(found.fieldName).toBe("anything");
+      expect(found.fieldName).toBe('anything');
       expect(found.costItem).toBeTruthy();
 
       item.costItemsByCode = undefined;
-      const foundUndefined = item.getCostItemAndFieldName(EstimateItem.nameof("costItemsByCode") + "." + costType.code + ".anything");
+      const foundUndefined = item.getCostItemAndFieldName(
+        EstimateItem.nameof('costItemsByCode') + '.' + costType.code + '.anything'
+      );
       expect(foundUndefined.costItem).toBeFalsy();
     });
   });
 
   describe('getCostItemAndTypeFromFieldName', () => {
     it('should return correct costItem and type for valid costItemsByCode path', () => {
-
       const recs = estimate.estimateItems.getAll();
       const item = recs[0];
       const costType = estimate.costTypes.getAll()[0];
 
       // must have more than two parts
-      let found = item.getCostItemAndTypeFromFieldName("dummy");
+      let found = item.getCostItemAndTypeFromFieldName('dummy');
       expect(found).toBeFalsy();
 
       // first part shoule be costItemsByCode
-      found = item.getCostItemAndTypeFromFieldName("dummy.dummy");
+      found = item.getCostItemAndTypeFromFieldName('dummy.dummy');
       expect(found).toBeFalsy();
 
       // first part costItemsByCode
-      found = item.getCostItemAndTypeFromFieldName(EstimateItem.nameof("costItemsByCode") + "." + costType.code + ".anything");
+      found = item.getCostItemAndTypeFromFieldName(
+        EstimateItem.nameof('costItemsByCode') + '.' + costType.code + '.anything'
+      );
       expect(found).toBeTruthy();
-      expect(found.fieldName).toBe("anything");
+      expect(found.fieldName).toBe('anything');
 
-      item.costItemsByCode[costType.code] = new CostItem("", "");
-      found = item.getCostItemAndTypeFromFieldName(EstimateItem.nameof("costItemsByCode") + "." + costType.code + ".anything");
+      item.costItemsByCode[costType.code] = new CostItem('', '');
+      found = item.getCostItemAndTypeFromFieldName(
+        EstimateItem.nameof('costItemsByCode') + '.' + costType.code + '.anything'
+      );
       expect(found).toBeTruthy();
 
-      found = item.getCostItemAndTypeFromFieldName(EstimateItem.nameof("costItemsByCode") + "." + "junk" + ".anything");
+      found = item.getCostItemAndTypeFromFieldName(EstimateItem.nameof('costItemsByCode') + '.' + 'junk' + '.anything');
       expect(found.costItem).toBeFalsy();
 
       item.estimate = undefined;
-      found = item.getCostItemAndTypeFromFieldName(EstimateItem.nameof("costItemsByCode") + "." + costType.code + ".anything");
+      found = item.getCostItemAndTypeFromFieldName(
+        EstimateItem.nameof('costItemsByCode') + '.' + costType.code + '.anything'
+      );
       expect(found).toBeFalsy();
     });
   });
 
   describe('getWbsItemAndFieldName', () => {
     it('should return correct wbsItem for valid wbsItemsByCode path', () => {
-
       const recs = estimate.estimateItems.getAll();
       const item = recs[0];
       const wbsType = estimate.wbsTypes.getAll()[0];
 
       // must have more than two parts
-      let found = item.getWbsItemAndFieldName("dummy.dummy");
+      let found = item.getWbsItemAndFieldName('dummy.dummy');
       expect(found).toBeFalsy();
 
       // first part shoule be wbsItemsByCode
-      found = item.getWbsItemAndFieldName("dummy.dummy.dummy");
+      found = item.getWbsItemAndFieldName('dummy.dummy.dummy');
       expect(found).toBeFalsy();
 
       // first part wbsItemsByCode
-      found = item.getWbsItemAndFieldName(EstimateItem.nameof("wbsItemsByCode") + "." + wbsType.code + ".anything");
+      found = item.getWbsItemAndFieldName(EstimateItem.nameof('wbsItemsByCode') + '.' + wbsType.code + '.anything');
       expect(found).toBeTruthy();
 
       item.wbsItemsByCode = undefined;
-      found = item.getWbsItemAndFieldName(EstimateItem.nameof("wbsItemsByCode") + "." + wbsType.code + ".anything");
+      found = item.getWbsItemAndFieldName(EstimateItem.nameof('wbsItemsByCode') + '.' + wbsType.code + '.anything');
       expect(found.wbsItem).toBeFalsy();
     });
   });
@@ -875,7 +891,7 @@ describe('EstimateItem', () => {
       const costItem = item.getCostItemsAsArray()[0];
 
       item.deleteCostItem(costItem);
-      expect(item.getCostItemsAsArray().findIndex(x=> x.id === costItem.id)).toEqual(0);
+      expect(item.getCostItemsAsArray().findIndex((x) => x.id === costItem.id)).toEqual(0);
       // else path
       costItem.costType.code = undefined;
       item.deleteCostItem(costItem);
@@ -886,7 +902,6 @@ describe('EstimateItem', () => {
 
   describe('forceTakeoffQuantityToOne', () => {
     it('should force takeoffQuantity to 1 when takeoffQuantityMultiplier is 0 or undefined', () => {
-
       const recs = estimate.estimateItems.getAll();
       const item = recs[0];
 
@@ -904,7 +919,6 @@ describe('EstimateItem', () => {
 
   describe('general', () => {
     it('should return correct values for basic item properties', () => {
-
       const recs = estimate.estimateItems.getAll();
       const item = recs[0];
 
@@ -961,17 +975,17 @@ describe('EstimateItem', () => {
       if (wbsType) {
         trackableChange = item.assignWbsItemByWbsTypeCode(wbsType.code, undefined);
 
-        const parent = <any>{ wbsType: { code: 'parentCode'} };
+        const parent = <any>{ wbsType: { code: 'parentCode' } };
         const child = <any>{
-          wbsType: { code: 'childCode'},
-          parentWbsItem: parent
+          wbsType: { code: 'childCode' },
+          parentWbsItem: parent,
         };
         item.assignWbsItemByWbsTypeCode(wbsType.code, child);
       }
     });
 
     it('should work with combined total items', () => {
-      const item = new EstimateItemGroupRow(estimate, "@combined-total-id", ViewRecGroupType.CombinedTotal);
+      const item = new EstimateItemGroupRow(estimate, '@combined-total-id', ViewRecGroupType.CombinedTotal);
       const wbsType = estimate.wbsTypes.getAll()[0];
       const wbsItem = item.getWbsItemsAsArray()[0];
       let trackableChange: TrackableChangeUpdate;
@@ -991,7 +1005,7 @@ describe('EstimateItem', () => {
       const wbsType = estimate.wbsTypes.getAll()[0];
       const wbsItem = estimate.wbsItems.getAll()[0];
       rec.takeoffQuantity = 15;
-      rec.workBreakDownIds = {[wbsType.code]: wbsItem.id};
+      rec.workBreakDownIds = { [wbsType.code]: wbsItem.id };
 
       rec.loadFromWorkBreakDownIds();
 
@@ -1001,8 +1015,9 @@ describe('EstimateItem', () => {
   });
 
   describe('formulaName', () => {
-    it('Coverage - formulaName', () => { // COVERAGE_ONLY
-      estimateItem = new EstimateItem(estimate.id, "testid");
+    it('Coverage - formulaName', () => {
+      // COVERAGE_ONLY
+      estimateItem = new EstimateItem(estimate.id, 'testid');
       expect(estimateItem.formulaName).toBeDefined();
 
       estimateItem.formulaId = '1';
@@ -1012,7 +1027,7 @@ describe('EstimateItem', () => {
       estimateItem.id = '0123456789';
       expect(estimateItem.formulaName).toBeUndefined();
 
-      const formula = new Formula()
+      const formula = new Formula();
       formula.id = estimateItem.formulaId;
       formula.name = 'Formula1';
 
@@ -1026,12 +1041,13 @@ describe('EstimateItem', () => {
   });
 
   describe('general', () => {
-    it('Coverage - others', () => { // COVERAGE_ONLY
-      ['quantity', 'quantityAdjusted', 'total', 'totalAdjusted'].forEach(name => {
+    it('Coverage - others', () => {
+      // COVERAGE_ONLY
+      ['quantity', 'quantityAdjusted', 'total', 'totalAdjusted'].forEach((name) => {
         expect(EstimateItem.isForceQuantityCostFieldName(name)).toBeTruthy();
       });
 
-      estimateItem = new EstimateItem(estimate, "testid");
+      estimateItem = new EstimateItem(estimate, 'testid');
       const dummy1 = estimateItem.isAssemblyHeaderOrFooter;
       const dummy2 = estimateItem.isAssemblyFooter;
 
@@ -1041,7 +1057,7 @@ describe('EstimateItem', () => {
       expect(EstimateItem.getAndSplitWbsItemFieldName('a.b')).toBeFalsy();
       expect(EstimateItem.getAndSplitCostItemFieldName('a.b')).toBeFalsy();
 
-      expect(new EstimateItem('id', "testid").totalingFields).toBeDefined();
+      expect(new EstimateItem('id', 'testid').totalingFields).toBeDefined();
 
       EstimateItem.viewRowCreate(estimateItem, undefined, undefined);
       EstimateItem.viewRowCreate(new EstimateItemParentHeader('eid', 'id'), undefined, undefined);
@@ -1078,7 +1094,7 @@ describe(EstimateItemGroupRow.name, () => {
   const repositoryByKeyForUnits = UnitRepository.loadFromUnitsAndTypes([ftDto, ydDto], [unitTypeDto], 'Number');
 
   beforeEach(() => {
-    estimate = new Estimate("", "");
+    estimate = new Estimate('', '');
     estimate.units = repositoryByKeyForUnits;
 
     EstimateDataSource.buildMockEstimate(estimate);
@@ -1086,7 +1102,7 @@ describe(EstimateItemGroupRow.name, () => {
   });
 
   describe('component creation', () => {
-    it('should create with and without groupType argument',()=>{
+    it('should create with and without groupType argument', () => {
       const recordWithGroupType = new EstimateItemGroupRow(estimate, '1', ViewRecGroupType.CombinedTotal);
       expect(recordWithGroupType.groupType).toEqual(ViewRecGroupType.CombinedTotal);
       const recordWithOutGroupType = new EstimateItemGroupRow(estimate, '1');
@@ -1147,55 +1163,53 @@ describe(EstimateItemGroupRow.name, () => {
 
   describe('fieldChangeAllowed', () => {
     it('should allow takeoff fields when sortWbsItem is present and keyQuantityType is empty', () => {
-      const wbsItem = new WbsItem(record.estimate, "123");
+      const wbsItem = new WbsItem(record.estimate, '123');
 
-      expect(record.fieldChangeAllowed("level", ChangeMethod.CellEdit)).toBeFalsy();
+      expect(record.fieldChangeAllowed('level', ChangeMethod.CellEdit)).toBeFalsy();
 
-      record.keyQuantityType = "";
-      expect(record.fieldChangeAllowed("takeoffQuantity", ChangeMethod.CellEdit)).toBeFalsy();
-      expect(record.fieldChangeAllowed("takeoffQuantityAdjusted", ChangeMethod.CellEdit)).toBeFalsy();
-      expect(record.fieldChangeAllowed("takeoffUnit", ChangeMethod.CellEdit)).toBeFalsy();
-      expect(record.fieldChangeAllowed("keyQuantityType", ChangeMethod.CellEdit)).toBeFalsy();
+      record.keyQuantityType = '';
+      expect(record.fieldChangeAllowed('takeoffQuantity', ChangeMethod.CellEdit)).toBeFalsy();
+      expect(record.fieldChangeAllowed('takeoffQuantityAdjusted', ChangeMethod.CellEdit)).toBeFalsy();
+      expect(record.fieldChangeAllowed('takeoffUnit', ChangeMethod.CellEdit)).toBeFalsy();
+      expect(record.fieldChangeAllowed('keyQuantityType', ChangeMethod.CellEdit)).toBeFalsy();
 
       record.getSortWbsItem = () => {
-        return wbsItem
+        return wbsItem;
       };
 
-      expect(record.fieldChangeAllowed("takeoffQuantity", ChangeMethod.CellEdit)).toBeTruthy();
-      expect(record.fieldChangeAllowed("takeoffQuantityAdjusted", ChangeMethod.CellEdit)).toBeTruthy();
-      expect(record.fieldChangeAllowed("takeoffUnit", ChangeMethod.CellEdit)).toBeTruthy();
-      expect(record.fieldChangeAllowed("keyQuantityType", ChangeMethod.CellEdit)).toBeTruthy();
+      expect(record.fieldChangeAllowed('takeoffQuantity', ChangeMethod.CellEdit)).toBeTruthy();
+      expect(record.fieldChangeAllowed('takeoffQuantityAdjusted', ChangeMethod.CellEdit)).toBeTruthy();
+      expect(record.fieldChangeAllowed('takeoffUnit', ChangeMethod.CellEdit)).toBeTruthy();
+      expect(record.fieldChangeAllowed('keyQuantityType', ChangeMethod.CellEdit)).toBeTruthy();
 
-      record.keyQuantityType = "hello";
-      expect(record.fieldChangeAllowed("takeoffQuantity", ChangeMethod.CellEdit)).toBeFalsy();
-      expect(record.fieldChangeAllowed("takeoffQuantityAdjusted", ChangeMethod.CellEdit)).toBeFalsy();
-      expect(record.fieldChangeAllowed("takeoffUnit", ChangeMethod.CellEdit)).toBeTruthy();
-      expect(record.fieldChangeAllowed("keyQuantityType", ChangeMethod.CellEdit)).toBeTruthy();
-
+      record.keyQuantityType = 'hello';
+      expect(record.fieldChangeAllowed('takeoffQuantity', ChangeMethod.CellEdit)).toBeFalsy();
+      expect(record.fieldChangeAllowed('takeoffQuantityAdjusted', ChangeMethod.CellEdit)).toBeFalsy();
+      expect(record.fieldChangeAllowed('takeoffUnit', ChangeMethod.CellEdit)).toBeTruthy();
+      expect(record.fieldChangeAllowed('keyQuantityType', ChangeMethod.CellEdit)).toBeTruthy();
     });
   });
 
   describe('addSubtractZeroTakeoffQuantity', () => {
-
     it('should work with normal items', () => {
       const keyQuantityType = new KeyQuantityType();
-      keyQuantityType.id = "123";
-      keyQuantityType.name = "hello";
+      keyQuantityType.id = '123';
+      keyQuantityType.name = 'hello';
 
       estimate.keyQuantityTypes.add(keyQuantityType);
 
-      const wbsItem = new WbsItem(record.estimate, "123");
-      wbsItem.unit = "ft";
+      const wbsItem = new WbsItem(record.estimate, '123');
+      wbsItem.unit = 'ft';
 
-      const estimateItem = new EstimateItem(record.estimate, "abc");
+      const estimateItem = new EstimateItem(record.estimate, 'abc');
 
       estimateItem.takeoffQuantity = 3;
       estimateItem.takeoffQuantityAdjusted = 3;
       estimateItem.takeoffQuantityMultiplier = 1;
-      estimateItem.takeoffUnit = "ft";
+      estimateItem.takeoffUnit = 'ft';
 
       record.getSortWbsItem = () => {
-        return wbsItem
+        return wbsItem;
       };
 
       EstimateItemGroupRow.addSubtractZeroTakeoffQuantity(estimate, record, undefined, AddSubtractZero.Zero);
@@ -1207,13 +1221,13 @@ describe(EstimateItemGroupRow.name, () => {
       EstimateItemGroupRow.addSubtractZeroTakeoffQuantity(estimate, record, estimateItem, AddSubtractZero.Add);
       expect(record.takeoffQuantity).toBe(0);
 
-      wbsItem.keyQuantityType = "hello";
+      wbsItem.keyQuantityType = 'hello';
       EstimateItemGroupRow.addSubtractZeroTakeoffQuantity(estimate, record, estimateItem, AddSubtractZero.Add);
       expect(record.takeoffQuantity).toBe(0);
 
       record.groupType = ViewRecGroupType.HeadTotal;
-      estimateItem.keyQuantityType = "hello";
-      record.keyQuantityType = "hello";
+      estimateItem.keyQuantityType = 'hello';
+      record.keyQuantityType = 'hello';
       EstimateItemGroupRow.addSubtractZeroTakeoffQuantity(estimate, record, estimateItem, AddSubtractZero.Add);
       expect(record.takeoffQuantity).toBe(3);
 
@@ -1224,28 +1238,28 @@ describe(EstimateItemGroupRow.name, () => {
     });
 
     it('should work with CombinedTotalItems', () => {
-      const combinedTotalItem = new EstimateItemGroupRow(estimate, "abc");
+      const combinedTotalItem = new EstimateItemGroupRow(estimate, 'abc');
       combinedTotalItem.groupType = ViewRecGroupType.CombinedTotal;
 
       combinedTotalItem.takeoffQuantity = 0;
       combinedTotalItem.takeoffQuantityAdjusted = 0;
       combinedTotalItem.takeoffQuantityMultiplier = 1;
-      combinedTotalItem.takeoffUnit = "ft";
+      combinedTotalItem.takeoffUnit = 'ft';
 
       EstimateItemGroupRow.addSubtractZeroTakeoffQuantity(estimate, combinedTotalItem, undefined, AddSubtractZero.Zero);
       expect(combinedTotalItem.takeoffQuantity).toBe(0);
 
-      const normalItem = new EstimateItem(estimate, "abc");
+      const normalItem = new EstimateItem(estimate, 'abc');
       normalItem.takeoffQuantity = 10;
       normalItem.takeoffQuantityAdjusted = 10;
       normalItem.takeoffQuantityMultiplier = 1;
-      normalItem.takeoffUnit = "ft";
+      normalItem.takeoffUnit = 'ft';
 
       EstimateItemGroupRow.addSubtractZeroTakeoffQuantity(estimate, combinedTotalItem, normalItem, AddSubtractZero.Add);
       expect(combinedTotalItem.takeoffQuantity).toBe(10);
 
       // don't add when the unit is different
-      normalItem.takeoffUnit = "yd";
+      normalItem.takeoffUnit = 'yd';
       EstimateItemGroupRow.addSubtractZeroTakeoffQuantity(estimate, combinedTotalItem, normalItem, AddSubtractZero.Add);
       expect(combinedTotalItem.takeoffQuantity).toBe(10);
 
@@ -1280,20 +1294,20 @@ describe(EstimateItemGroupRow.name, () => {
 
   describe('factory', () => {
     it('should call factory for CombinedTotalItem', () => {
-      let template = new EstimateItem(estimate, "1");
-      let costItem = new CostItem(estimate, "1");
-      let costType = new CostType(estimate, "3", "Labor", "Labor", CostCategory.Labor);
+      let template = new EstimateItem(estimate, '1');
+      let costItem = new CostItem(estimate, '1');
+      let costType = new CostType(estimate, '3', 'Labor', 'Labor', CostCategory.Labor);
 
       costItem.costType = costType;
       costItem.conversion = 1;
       costItem.costCategory = CostCategory.Labor;
       costItem.flags = CostItemFlags.showConversionInverted;
-      template.description = "test descr";
+      template.description = 'test descr';
       template.takeoffQuantity = 10;
-      template.costItemsByCode["Labor"] = costItem;
+      template.costItemsByCode['Labor'] = costItem;
 
-      let fieldInfos = [new FieldInfo("description", "Description", DataType.String)]
-      let combineLikeItemsInfo = new CombineLikeItemsInfo(fieldInfos, [], "[2x]", "description");
+      let fieldInfos = [new FieldInfo('description', 'Description', DataType.String)];
+      let combineLikeItemsInfo = new CombineLikeItemsInfo(fieldInfos, [], '[2x]', 'description');
       let result = EstimateItemGroupRow.factory(
         false,
         estimate,
@@ -1313,7 +1327,7 @@ describe(EstimateItemParentHeader.name, () => {
   let record: EstimateItemParentHeader;
 
   beforeEach(() => {
-    estimate = new Estimate("", "");
+    estimate = new Estimate('', '');
     EstimateDataSource.buildMockEstimate(estimate);
     record = new EstimateItemParentHeader(estimate, '1');
   });
@@ -1322,8 +1336,9 @@ describe(EstimateItemParentHeader.name, () => {
     it('should allow takeoff fields and disallow level field for parent header', () => {
       expect(record.fieldChangeAllowed('level', ChangeMethod.CellEdit)).toBeFalsy();
 
-      ['takeoffUnit', 'takeoffQuantity', 'takeoffQuantityAdjusted']
-        .forEach(name => expect(record.fieldChangeAllowed(name, ChangeMethod.CellEdit)).toBeTruthy());
+      ['takeoffUnit', 'takeoffQuantity', 'takeoffQuantityAdjusted'].forEach((name) =>
+        expect(record.fieldChangeAllowed(name, ChangeMethod.CellEdit)).toBeTruthy()
+      );
 
       const costType = estimate.costTypes.getAll()[0];
       record.createCostItem(costType);
@@ -1357,7 +1372,7 @@ describe(EstimateItemParentHeader.name, () => {
       record.getFieldValue(`costItemsByCode.none.quantity`);
 
       record.takeoffQuantityAdjusted = 1;
-      record.costItemsByCode['Labor'].quantity = 1
+      record.costItemsByCode['Labor'].quantity = 1;
       expect(record.getFieldValue(`costItemsByCode.${costType.code}.conversionInverted`)).toBeDefined();
 
       record.costItemsByCode['Labor'].conversionByUnitIsInverted = true;
@@ -1378,7 +1393,7 @@ describe('CombinedTotalItem', () => {
   let costType2: CostType;
 
   beforeEach(() => {
-    estimate = new Estimate("", "");
+    estimate = new Estimate('', '');
     EstimateDataSource.buildMockEstimate(estimate);
     record = new EstimateItemGroupRow(estimate, '1');
     record.groupType = ViewRecGroupType.CombinedTotal;
@@ -1415,8 +1430,8 @@ describe('CombinedTotalItem', () => {
 
       const viewRowChild1 = new ViewRow(child1);
       const viewRowChild2 = new ViewRow(child2);
-      const fieldInfos = [new FieldInfo("description", "Description", DataType.String)]
-      const combineLikeItemsInfo = new CombineLikeItemsInfo(fieldInfos, ["partNumber", "code"], "[2x]", "description");
+      const fieldInfos = [new FieldInfo('description', 'Description', DataType.String)];
+      const combineLikeItemsInfo = new CombineLikeItemsInfo(fieldInfos, ['partNumber', 'code'], '[2x]', 'description');
 
       viewRowCombineLikeItem.combinedLikeItems = [viewRowChild1, viewRowChild2];
       expect(record.getCostItemsAsArray().length).toBe(2);
@@ -1429,7 +1444,7 @@ describe('CombinedTotalItem', () => {
       expect(ci.unitCost).toBe(ci.total / record.takeoffQuantityAdjusted);
       expect(ci.unitCostAdjusted).toBe(ci.totalAdjusted / record.takeoffQuantityAdjusted);
       expect(record.totalUnitCost).toBe(ci.total / record.takeoffQuantityAdjusted);
-      expect(record.partNumber).toBe("123");
+      expect(record.partNumber).toBe('123');
       expect(record.code).toBeFalsy();
       expect(record.childItems.length).toBe(2);
       expect(record.childItems[0].id).toBe(viewRowChild1.dataItem.id);
@@ -1439,7 +1454,6 @@ describe('CombinedTotalItem', () => {
 
   describe('getFieldValue', () => {
     it('should return cost item field values and undefined for isCostItemPopulated when not populated', () => {
-
       expect(record.getFieldValue(`costItemsByCode.${costType.code}.rate`)).toBeDefined();
       expect(record.getFieldValue(`costItemsByCode.${costType.code}.rateAdjusted`)).toBeDefined();
       expect(record.getFieldValue(`costItemsByCode.${costType.code}.conversionInverted`)).toBeDefined();
@@ -1453,7 +1467,7 @@ describe('CombinedTotalItem', () => {
       record.getFieldValue(`costItemsByCode.none.quantity`);
 
       record.takeoffQuantityAdjusted = 1;
-      record.costItemsByCode['Labor'].quantity = 1
+      record.costItemsByCode['Labor'].quantity = 1;
       expect(record.getFieldValue(`costItemsByCode.${costType.code}.conversionInverted`)).toBeDefined();
 
       record.costItemsByCode['Labor'].conversionByUnitIsInverted = true;

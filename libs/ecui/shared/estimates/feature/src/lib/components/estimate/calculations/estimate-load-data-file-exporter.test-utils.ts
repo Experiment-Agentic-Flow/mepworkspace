@@ -9,7 +9,7 @@ import { EstimateComponent } from '../estimate.component';
  * It serializes the data to a json file and triggers a download in the browser.
  * The exported data is sanitized to remove metadata fields and other fields.
  */
-export function exportEstimateLoadDataToFile(data: EstimateLoadData) : void {
+export function exportEstimateLoadDataToFile(data: EstimateLoadData): void {
   const json = exportEstimateLoadData(data);
 
   const blob = new Blob([json], { type: 'application/json' });
@@ -26,7 +26,7 @@ export function exportEstimateLoadDataToFile(data: EstimateLoadData) : void {
  * after changes were applied on it.
  * This method can be used in the production (browser) environment.
  */
-export function exportEstimateOutputToFile(estimateComponent: EstimateComponent) : void {
+export function exportEstimateOutputToFile(estimateComponent: EstimateComponent): void {
   const json = exportEstimateOutput(estimateComponent);
 
   const blob = new Blob([json], { type: 'application/json' });

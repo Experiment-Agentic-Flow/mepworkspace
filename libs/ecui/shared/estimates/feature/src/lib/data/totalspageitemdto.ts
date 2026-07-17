@@ -1,12 +1,11 @@
-
 export class TotalsPageItemDto {
   static constraints = {
-    subtotalName: { maxLength: 300 }
+    subtotalName: { maxLength: 300 },
   };
 
   public id: string;
   public name: string;
-  public estimateId:string;
+  public estimateId: string;
   public value: number;
   public type: number;
   public rowType: number;
@@ -31,6 +30,3 @@ export class TotalsPageItemDto {
   public createdBy: string;
   public createdById: string;
 }
-
-
-

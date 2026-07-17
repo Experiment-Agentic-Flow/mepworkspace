@@ -1,4 +1,4 @@
-import { UnitTypeDto } from "../dto/unittype";
+import { UnitTypeDto } from '../dto/unittype';
 
 export class UnitType {
   id: string;

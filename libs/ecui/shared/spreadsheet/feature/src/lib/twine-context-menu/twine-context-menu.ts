@@ -5,7 +5,7 @@ import { SpreadsheetRowCellCommandNames } from '../spreadsheet-command/spreadshe
 import { EstimateItemCommandNames } from '../estimate/estimateitem-commandnames';
 import { CommandInfo, CommandRouter, FlexGridUpdatableWrapper } from '@hcworkspace/ecui/ui-common';
 import { ContextMenuCommand } from './context-menu-command';
-export { Menu as ContextMenu }
+export { Menu as ContextMenu };
 
 export class TwineContextMenu {
   menuItems: ContextMenuCommand[] = [];
@@ -13,14 +13,16 @@ export class TwineContextMenu {
   private menu: Menu;
   public gridWrapper: FlexGridUpdatableWrapper;
 
-  constructor(private _commandRouter: CommandRouter, private _commandInfo: CommandInfo) {
-  }
+  constructor(
+    private _commandRouter: CommandRouter,
+    private _commandInfo: CommandInfo
+  ) {}
 
   menuItemFilter: (item: ContextMenuCommand) => boolean;
 
   get items(): ContextMenuCommand[] {
     if (this.menuItemFilter) {
-      return this.menuItems.filter(item => this.menuItemFilter(item));
+      return this.menuItems.filter((item) => this.menuItemFilter(item));
     }
 
     return this.menuItems;
@@ -28,17 +30,17 @@ export class TwineContextMenu {
 
   createItems() {
     this.menuItems = [];
-    this.getColumnMenuCommands().forEach(name => {
+    this.getColumnMenuCommands().forEach((name) => {
       const label = this._commandInfo.getMenuLabel(name);
       this.menuItems.push(new ContextMenuCommand(name, label, this._commandRouter, CellType.ColumnHeader));
     });
 
-    this.getRowMenuCommands().forEach(name => {
+    this.getRowMenuCommands().forEach((name) => {
       const label = this._commandInfo.getMenuLabel(name);
       this.menuItems.push(new ContextMenuCommand(name, label, this._commandRouter, CellType.RowHeader));
     });
 
-    this.getCellMenuCommands().forEach(name => {
+    this.getCellMenuCommands().forEach((name) => {
       const label = this._commandInfo.getMenuLabel(name);
       this.menuItems.push(new ContextMenuCommand(name, label, this._commandRouter, CellType.Cell));
     });
@@ -64,7 +66,7 @@ export class TwineContextMenu {
   onContextMenu(e: MouseEvent) {
     this.hittest = this.gridWrapper.grid.hitTest(e); // Store it for later use
 
-    this.menuItems.forEach(i => i.hitTested(this.hittest));
+    this.menuItems.forEach((i) => i.hitTested(this.hittest));
 
     // apply a filter to show/hide items depending on the cell type
     this.menu.collectionView.filter = (item: ContextMenuCommand) => {
@@ -93,7 +95,6 @@ export class TwineContextMenu {
     ];
 
     return menuCommands;
-
   }
 
   getRowMenuCommands() {
@@ -110,7 +111,7 @@ export class TwineContextMenu {
       SpreadsheetRowCellCommandNames.ExpandAllRows,
       SpreadsheetRowCellCommandNames.CollapseAllRows,
       SpreadsheetRowCellCommandNames.ExpandRow,
-      SpreadsheetRowCellCommandNames.CollapseRow
+      SpreadsheetRowCellCommandNames.CollapseRow,
     ];
 
     return menuCommands;

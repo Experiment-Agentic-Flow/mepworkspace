@@ -1,7 +1,6 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { BrowserListWbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 
-
 // TODO:  This EstimateWbsItemContainerComponent component is not really named correctly.
 //        It does not deal with "Estimate" WbsItems.
 //        It is used to present a vertical panel with a hierarchical list of WbsItems and allows
@@ -13,7 +12,7 @@ import { BrowserListWbsItem } from '@hcworkspace/ecui/shared/work-breakdown-stru
   selector: 'twineworkspace-estimate-wbs-item-container',
   templateUrl: './estimate-wbs-item-container.component.html',
   styleUrls: ['./estimate-wbs-item-container.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class EstimateWbsItemContainerComponent implements OnInit {
   @Input() leafWbsHierarchyId: string;
@@ -22,10 +21,9 @@ export class EstimateWbsItemContainerComponent implements OnInit {
   @Output() wbsItemClicked = new EventEmitter<BrowserListWbsItem>();
   @Output() wbsItemDoubleClicked = new EventEmitter<BrowserListWbsItem>();
 
-  constructor() { }
+  constructor() {}
 
-  ngOnInit() {
-  }
+  ngOnInit() {}
 
   wbsItemChildClicked(child: BrowserListWbsItem) {
     if (!this.disabled) {

@@ -21,34 +21,39 @@ describe('SpreadsheetColumnCommandExecuter', () => {
   });
 
   describe('component creation', () => {
-    it('should create the command executer', () => { // COVERAGE_ONLY
+    it('should create the command executer', () => {
+      // COVERAGE_ONLY
       expect(subject).toBeDefined();
     });
   });
 
   describe('executeEditColumnLabel', () => {
-    it('should return true when editing the column label', () => { // COVERAGE_ONLY
+    it('should return true when editing the column label', () => {
+      // COVERAGE_ONLY
       expect(subject.queryEditColumnLabel(undefined)).toBeTruthy();
       expect(subject.executeEditColumnLabel()).toBeTruthy();
     });
   });
 
   describe('executeEditColumnFormat', () => {
-    it('should return true when editing the column format', () => { // COVERAGE_ONLY
+    it('should return true when editing the column format', () => {
+      // COVERAGE_ONLY
       expect(subject.queryEditColumnFormat(undefined)).toBeTruthy();
       expect(subject.executeEditColumnFormat()).toBeTruthy();
     });
   });
 
   describe('executeInsertColumnLeft', () => {
-    it('should return true when inserting a column to the left', () => { // COVERAGE_ONLY
+    it('should return true when inserting a column to the left', () => {
+      // COVERAGE_ONLY
       expect(subject.queryInsertColumnLeft(undefined)).toBeTruthy();
       expect(subject.executeInsertColumnLeft()).toBeTruthy();
     });
   });
 
   describe('executeInsertColumnRight', () => {
-    it('should return true when inserting a column to the right', () => { // COVERAGE_ONLY
+    it('should return true when inserting a column to the right', () => {
+      // COVERAGE_ONLY
       expect(subject.queryInsertColumnRight(undefined)).toBeTruthy();
       expect(subject.executeInsertColumnRight()).toBeTruthy();
     });
@@ -66,7 +71,8 @@ describe('SpreadsheetColumnCommandExecuter', () => {
   });
 
   describe('executeRemoveColumn', () => {
-    it('should return true when removing the selected column', () => { // COVERAGE_ONLY
+    it('should return true when removing the selected column', () => {
+      // COVERAGE_ONLY
       expect(subject.queryRemoveColumn(undefined)).toBeTruthy();
       expect(subject.executeRemoveColumn()).toBeTruthy();
     });
@@ -129,7 +135,8 @@ describe('SpreadsheetColumnCommandExecuter', () => {
   });
 
   describe('executeSetFrozenColumn', () => {
-    it('should cover frozen column branches', () => { // COVERAGE_ONLY
+    it('should cover frozen column branches', () => {
+      // COVERAGE_ONLY
       selectedColumnIndexes.clear();
       selectedColumnIndexes.push(1);
       expect(subject.executeEditColumnLabel()).toBeTruthy();

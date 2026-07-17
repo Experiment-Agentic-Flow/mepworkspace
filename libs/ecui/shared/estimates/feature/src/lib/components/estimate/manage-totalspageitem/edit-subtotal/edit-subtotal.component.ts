@@ -1,6 +1,21 @@
-import { Component, EventEmitter, Input, OnInit, Output, SimpleChanges, OnChanges, AfterViewChecked } from '@angular/core';
-import { NameSearchProvider, SuggestionSelection, TextInputLogic, TextInputLogicMode, KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
-import { FieldPath, FocusHelper, UndoRedoStack } from "@hcworkspace/ecui/utils-common";
+import {
+  Component,
+  EventEmitter,
+  Input,
+  OnInit,
+  Output,
+  SimpleChanges,
+  OnChanges,
+  AfterViewChecked,
+} from '@angular/core';
+import {
+  NameSearchProvider,
+  SuggestionSelection,
+  TextInputLogic,
+  TextInputLogicMode,
+  KeyboardEventKey,
+} from '@hcworkspace/ecui/ui-common';
+import { FieldPath, FocusHelper, UndoRedoStack } from '@hcworkspace/ecui/utils-common';
 import { TotalsPageEditItem } from '../totals-page-edit-item';
 import { TpiUndoHelper } from '../tpi-undo-helper';
 import { TranslocoService } from '@jsverse/transloco';
@@ -10,11 +25,11 @@ import { TotalsPageItem } from '../../../../data/totalspageitem';
   selector: 'twineworkspace-edit-subtotal',
   templateUrl: './edit-subtotal.component.html',
   styleUrls: ['./edit-subtotal.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class EditSubtotalComponent implements OnInit, OnChanges, AfterViewChecked {
   @Input() id: string;
-  @Input() focusByFieldName = "";
+  @Input() focusByFieldName = '';
   @Input() totalsPageItemList: TotalsPageEditItem[];
 
   @Input() set subtotal(value: TotalsPageEditItem) {
@@ -32,7 +47,7 @@ export class EditSubtotalComponent implements OnInit, OnChanges, AfterViewChecke
   }
 
   @Output() fieldChanged = new EventEmitter<{
-    id: string,
+    id: string;
     fieldName: string;
     oldValue: string | number | boolean | string[];
     newValue: string | number | boolean | string[];
@@ -42,12 +57,12 @@ export class EditSubtotalComponent implements OnInit, OnChanges, AfterViewChecke
   subtotalNameLogic: TextInputLogic = new TextInputLogic();
   subtotalNameMax = TotalsPageItem.constraints.name.maxLength;
   subtotalApplyToLogic: TextInputLogic = new TextInputLogic();
-  subtotalSearchProvider = new NameSearchProvider<{id: string; name: string}>();
+  subtotalSearchProvider = new NameSearchProvider<{ id: string; name: string }>();
   applySubtotalEscKeyReverts = true;
   compoundingSelected = true;
   focusHelper = new FocusHelper();
   showBlankRow = true;
-  totalsPageItemApplyList: {id: string; name: string}[] = [];
+  totalsPageItemApplyList: { id: string; name: string }[] = [];
   private readonly tpiUndoHelper: TpiUndoHelper;
 
   constructor(private translation: TranslocoService) {
@@ -61,13 +76,13 @@ export class EditSubtotalComponent implements OnInit, OnChanges, AfterViewChecke
   }
 
   fieldNameToElementId(fieldName: string): string {
-    let elementId = "";
+    let elementId = '';
     switch (fieldName) {
-      case TotalsPageItem.nameof("name"):
-        elementId = "subtotalName";
+      case TotalsPageItem.nameof('name'):
+        elementId = 'subtotalName';
         break;
-      case TotalsPageItem.nameof("compoundingSubtotal"):
-        elementId = this.compoundingSelected ? "compoundingRadioButton" : "simpleRadioButton";
+      case TotalsPageItem.nameof('compoundingSubtotal'):
+        elementId = this.compoundingSelected ? 'compoundingRadioButton' : 'simpleRadioButton';
         break;
     }
 
@@ -80,7 +95,10 @@ export class EditSubtotalComponent implements OnInit, OnChanges, AfterViewChecke
 
     const totalsPageItem = tpei.totalsPageItem;
     this.compoundingSelected = totalsPageItem.compoundingSubtotal;
-    const idApplyTo = totalsPageItem.applyToMarkupsAndTotals && totalsPageItem.applyToMarkupsAndTotals.length ? totalsPageItem.applyToMarkupsAndTotals[0] : "";
+    const idApplyTo =
+      totalsPageItem.applyToMarkupsAndTotals && totalsPageItem.applyToMarkupsAndTotals.length
+        ? totalsPageItem.applyToMarkupsAndTotals[0]
+        : '';
     this.initializeApplyTo(idApplyTo);
 
     this.subtotalNameLogic.setInitialValue(totalsPageItem.name, true);
@@ -92,7 +110,7 @@ export class EditSubtotalComponent implements OnInit, OnChanges, AfterViewChecke
   }
 
   setFocusToFieldByFieldName(fieldName: string) {
-    const elementId = this.fieldNameToElementId(fieldName)
+    const elementId = this.fieldNameToElementId(fieldName);
     if (elementId) {
       this.focusHelper.requestFocusAndSelectOnId(elementId);
     }
@@ -109,12 +127,12 @@ export class EditSubtotalComponent implements OnInit, OnChanges, AfterViewChecke
     let totalsPageItemList: TotalsPageEditItem[];
     let focusByFieldName: string;
 
-    keys.forEach(key => {
-      if (key === FieldPath.nameof<EditSubtotalComponent>("focusByFieldName")) {
+    keys.forEach((key) => {
+      if (key === FieldPath.nameof<EditSubtotalComponent>('focusByFieldName')) {
         focusByFieldName = changes[key].currentValue;
       }
 
-      if (key === FieldPath.nameof<EditSubtotalComponent>("totalsPageItemList")) {
+      if (key === FieldPath.nameof<EditSubtotalComponent>('totalsPageItemList')) {
         totalsPageItemList = changes[key].currentValue;
       }
     });
@@ -147,11 +165,16 @@ export class EditSubtotalComponent implements OnInit, OnChanges, AfterViewChecke
   }
 
   onChange(fieldName: string, newValue: string | number | boolean) {
-    const oldValue = this._subtotal.totalsPageItem[fieldName] ?? "";
+    const oldValue = this._subtotal.totalsPageItem[fieldName] ?? '';
     this._subtotal.totalsPageItem[fieldName] = newValue;
 
     if (oldValue !== newValue) {
-      this.fieldChanged.emit({ id: this._subtotal.totalsPageItem.id, fieldName: fieldName, oldValue: oldValue, newValue: newValue });
+      this.fieldChanged.emit({
+        id: this._subtotal.totalsPageItem.id,
+        fieldName: fieldName,
+        oldValue: oldValue,
+        newValue: newValue,
+      });
     }
   }
 
@@ -160,16 +183,16 @@ export class EditSubtotalComponent implements OnInit, OnChanges, AfterViewChecke
   }
 
   get titleLabel(): string {
-    let label = "";
+    let label = '';
     if (this.subtotal) {
       if (this.subtotal.totalsPageItem.isNetCosts) {
-        label = this.translateFromKey("editNetCostsTotal");
+        label = this.translateFromKey('editNetCostsTotal');
       } else if (this.subtotal.totalsPageItem.isGrandTotal) {
-        label = this.translateFromKey("editGrandTotal");
+        label = this.translateFromKey('editGrandTotal');
       } else if (this.subtotal.totalsPageItem.isSubtotal) {
-        label = this.translateFromKey("editSubtotal");
+        label = this.translateFromKey('editSubtotal');
       } else if (this.subtotal.totalsPageItem.isSpacer) {
-        label = this.translateFromKey("editSpacer");
+        label = this.translateFromKey('editSpacer');
       }
     }
 
@@ -204,7 +227,6 @@ export class EditSubtotalComponent implements OnInit, OnChanges, AfterViewChecke
     }
   }*/
 
-
   validateSubtotalNameKey() {
     if (this.subtotalNameLogic.hasValue) {
       if (this.subtotalNameLogic.value.length > this.subtotalNameMax) {
@@ -223,12 +245,12 @@ export class EditSubtotalComponent implements OnInit, OnChanges, AfterViewChecke
 
   setTotalsPageItemApplyList(totalsPageItemList: TotalsPageEditItem[]) {
     this.totalsPageItemApplyList = [];
-    totalsPageItemList.forEach(tpei => {
-      if (! this._subtotal || tpei.totalsPageItem.id !== this._subtotal.totalsPageItem.id) {
+    totalsPageItemList.forEach((tpei) => {
+      if (!this._subtotal || tpei.totalsPageItem.id !== this._subtotal.totalsPageItem.id) {
         if (tpei.totalsPageItem.isMarkup || tpei.totalsPageItem.isSubtotal) {
           const tpi = tpei.totalsPageItem;
           const name = TotalsPageEditItem.nameToSearchEntry(tpei, totalsPageItemList);
-          this.totalsPageItemApplyList.push({id: tpi.id, name: name});
+          this.totalsPageItemApplyList.push({ id: tpi.id, name: name });
         }
       }
     });
@@ -237,9 +259,9 @@ export class EditSubtotalComponent implements OnInit, OnChanges, AfterViewChecke
   }
 
   initializeApplyTo(applyToId: string) {
-    let name = "";
+    let name = '';
     if (applyToId && this.totalsPageItemApplyList.length) {
-      const tpei = this.totalsPageItemList.find(tpei => tpei.totalsPageItem.id === applyToId);
+      const tpei = this.totalsPageItemList.find((tpei) => tpei.totalsPageItem.id === applyToId);
       if (tpei) {
         name = TotalsPageEditItem.nameToSearchEntry(tpei, this.totalsPageItemList);
       }
@@ -249,8 +271,11 @@ export class EditSubtotalComponent implements OnInit, OnChanges, AfterViewChecke
 
   onSubtotalApplyToSelected(selected: SuggestionSelection) {
     const newItem = this.subtotalSearchProvider.getSelectedItem(selected);
-    let oldId = "";
-    if (this._subtotal.totalsPageItem.applyToMarkupsAndTotals && this._subtotal.totalsPageItem.applyToMarkupsAndTotals[0]) {
+    let oldId = '';
+    if (
+      this._subtotal.totalsPageItem.applyToMarkupsAndTotals &&
+      this._subtotal.totalsPageItem.applyToMarkupsAndTotals[0]
+    ) {
       oldId = this._subtotal.totalsPageItem.applyToMarkupsAndTotals[0];
     }
 
@@ -262,10 +287,15 @@ export class EditSubtotalComponent implements OnInit, OnChanges, AfterViewChecke
     const changed = oldValue !== newValue;
     if (changed) {
       if (this._subtotal) {
-        this._subtotal.totalsPageItem.applyToMarkupsAndTotals = [ newValue ];
+        this._subtotal.totalsPageItem.applyToMarkupsAndTotals = [newValue];
       }
 
-      this.fieldChanged.emit({ id: this._subtotal.totalsPageItem.id, fieldName: FieldPath.nameof<TotalsPageItem>('applyToMarkupsAndTotals'), newValue: [ newValue ], oldValue: [ oldValue] });
+      this.fieldChanged.emit({
+        id: this._subtotal.totalsPageItem.id,
+        fieldName: FieldPath.nameof<TotalsPageItem>('applyToMarkupsAndTotals'),
+        newValue: [newValue],
+        oldValue: [oldValue],
+      });
     }
   }
 
@@ -310,7 +340,7 @@ export class EditSubtotalComponent implements OnInit, OnChanges, AfterViewChecke
     let value = false;
     if (this.subtotal) {
       const tpi = this.subtotal.totalsPageItem;
-      value = ! (tpi.isGrandTotal || tpi.isNetCosts);
+      value = !(tpi.isGrandTotal || tpi.isNetCosts);
     }
     return value;
   }
@@ -319,7 +349,7 @@ export class EditSubtotalComponent implements OnInit, OnChanges, AfterViewChecke
     let value = false;
     if (this.subtotal) {
       const tpi = this.subtotal.totalsPageItem;
-      value = ! (tpi.isGrandTotal || tpi.isNetCosts);
+      value = !(tpi.isGrandTotal || tpi.isNetCosts);
     }
     return value;
   }

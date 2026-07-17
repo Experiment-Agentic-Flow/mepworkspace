@@ -14,7 +14,7 @@ describe('TakeoffItemsComponent', () => {
   let component: TakeoffItemsComponent;
   let fixture: ComponentFixture<TakeoffItemsComponent>;
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
         RouterTestingModule,
@@ -24,15 +24,13 @@ describe('TakeoffItemsComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
         TranslocoLocaleModule,
-        StoreModule.forRoot({})
+        StoreModule.forRoot({}),
       ],
       declarations: [TakeoffItemsComponent],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 
@@ -55,7 +53,8 @@ describe('TakeoffItemsComponent', () => {
   });
 
   describe('component creation', () => {
-    it('should create', () => { // COVERAGE_ONLY
+    it('should create', () => {
+      // COVERAGE_ONLY
       expect(component).toBeTruthy();
     });
   });
@@ -64,32 +63,36 @@ describe('TakeoffItemsComponent', () => {
     it('should update defaultTabIndex when "disabled" gets changed to true', () => {
       component.defaultTabIndex = '0';
       component.disabled = true;
-      const changes = { disabled: new SimpleChange(!component.disabled, component.disabled, false)};
+      const changes = { disabled: new SimpleChange(!component.disabled, component.disabled, false) };
       component.ngOnChanges(changes);
       expect(component.defaultTabIndex).toBe('-1');
-    });  
+    });
 
     it('should update defaultTabIndex when "disabled" gets changed to false', () => {
       component.defaultTabIndex = '-1';
       component.disabled = false;
-      const changes = { disabled: new SimpleChange(!component.disabled, component.disabled, false)};
+      const changes = { disabled: new SimpleChange(!component.disabled, component.disabled, false) };
       component.ngOnChanges(changes);
       expect(component.defaultTabIndex).toBe('0');
-    }); 
+    });
 
     it('should not update defaultTabIndex when something other thab "disabled" gets changed', () => {
       component.defaultTabIndex = '0';
       component.disabled = true;
-      const changes = { not_disabled: new SimpleChange(!component.disabled, component.disabled, false)};
+      const changes = { not_disabled: new SimpleChange(!component.disabled, component.disabled, false) };
       component.ngOnChanges(changes);
       expect(component.defaultTabIndex).toBe('0');
-    });  
-  });  
+    });
+  });
 
   describe('onKeyupRemoveTakeoffItems', () => {
     it('should not emit TakeoffItemRemoveEvent if component is disabled', () => {
       const item = new AddEstimateTakeoffItem();
-      const event = { key: KeyboardEventKey.Space, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
+      const event = {
+        key: KeyboardEventKey.Space,
+        preventDefault: () => {},
+        stopPropagation: () => {},
+      } as KeyboardEvent;
       const emitSpy = jest.spyOn(component.TakeoffItemRemoveEvent, 'emit');
 
       component.disabled = true;
@@ -100,7 +103,11 @@ describe('TakeoffItemsComponent', () => {
 
     it('should emit TakeoffItemRemoveEvent and prevent event when Space key is pressed', () => {
       const item = new AddEstimateTakeoffItem();
-      const event = { key: KeyboardEventKey.Space, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
+      const event = {
+        key: KeyboardEventKey.Space,
+        preventDefault: () => {},
+        stopPropagation: () => {},
+      } as KeyboardEvent;
       jest.spyOn(event, 'preventDefault');
       jest.spyOn(event, 'stopPropagation');
       const emitSpy = jest.spyOn(component.TakeoffItemRemoveEvent, 'emit');
@@ -114,7 +121,11 @@ describe('TakeoffItemsComponent', () => {
 
     it('should emit TakeoffItemRemoveEvent and prevent event when Enter key is pressed', () => {
       const item = new AddEstimateTakeoffItem();
-      const event = { key: KeyboardEventKey.Enter, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
+      const event = {
+        key: KeyboardEventKey.Enter,
+        preventDefault: () => {},
+        stopPropagation: () => {},
+      } as KeyboardEvent;
       jest.spyOn(event, 'preventDefault');
       jest.spyOn(event, 'stopPropagation');
       const emitSpy = jest.spyOn(component.TakeoffItemRemoveEvent, 'emit');
@@ -127,7 +138,11 @@ describe('TakeoffItemsComponent', () => {
     });
 
     it('should not emit TakeoffItemRemoveEvent or prevent event when Delete key is pressed', () => {
-      const event = { key: KeyboardEventKey.Delete, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
+      const event = {
+        key: KeyboardEventKey.Delete,
+        preventDefault: () => {},
+        stopPropagation: () => {},
+      } as KeyboardEvent;
       jest.spyOn(event, 'preventDefault');
       jest.spyOn(event, 'stopPropagation');
       const emitSpy = jest.spyOn(component.TakeoffItemRemoveEvent, 'emit');
@@ -143,7 +158,11 @@ describe('TakeoffItemsComponent', () => {
   describe('onKeyupDeleteTakeoffItems', () => {
     it('should not emit TakeoffItemRemoveEvent if component is disabled', () => {
       const item = new AddEstimateTakeoffItem();
-      const event = { key: KeyboardEventKey.Delete, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
+      const event = {
+        key: KeyboardEventKey.Delete,
+        preventDefault: () => {},
+        stopPropagation: () => {},
+      } as KeyboardEvent;
       const emitSpy = jest.spyOn(component.TakeoffItemRemoveEvent, 'emit');
       component.item.descriptionLogic = new TextInputLogic(); // focused = false by default
 
@@ -154,7 +173,11 @@ describe('TakeoffItemsComponent', () => {
     });
 
     it('should not prevent event or emit when Escape key is pressed', () => {
-      const event = { key: KeyboardEventKey.Escape, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
+      const event = {
+        key: KeyboardEventKey.Escape,
+        preventDefault: () => {},
+        stopPropagation: () => {},
+      } as KeyboardEvent;
       jest.spyOn(event, 'preventDefault');
       jest.spyOn(event, 'stopPropagation');
       const emitSpy = jest.spyOn(component.TakeoffItemRemoveEvent, 'emit');
@@ -167,7 +190,11 @@ describe('TakeoffItemsComponent', () => {
     });
 
     it('should not emit TakeoffItemRemoveEvent when Delete key is pressed and description is focused', () => {
-      const event = { key: KeyboardEventKey.Delete, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
+      const event = {
+        key: KeyboardEventKey.Delete,
+        preventDefault: () => {},
+        stopPropagation: () => {},
+      } as KeyboardEvent;
       jest.spyOn(event, 'preventDefault');
       jest.spyOn(event, 'stopPropagation');
       const emitSpy = jest.spyOn(component.TakeoffItemRemoveEvent, 'emit');
@@ -182,7 +209,11 @@ describe('TakeoffItemsComponent', () => {
 
     it('should emit TakeoffItemRemoveEvent and prevent event when Delete key is pressed and description is not focused', () => {
       const item = new AddEstimateTakeoffItem();
-      const event = { key: KeyboardEventKey.Delete, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
+      const event = {
+        key: KeyboardEventKey.Delete,
+        preventDefault: () => {},
+        stopPropagation: () => {},
+      } as KeyboardEvent;
       jest.spyOn(event, 'preventDefault');
       jest.spyOn(event, 'stopPropagation');
       const emitSpy = jest.spyOn(component.TakeoffItemRemoveEvent, 'emit');
@@ -196,7 +227,11 @@ describe('TakeoffItemsComponent', () => {
     });
 
     it('should not prevent event when ArrowUp key is pressed', () => {
-      const event = { key: KeyboardEventKey.ArrowUp, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
+      const event = {
+        key: KeyboardEventKey.ArrowUp,
+        preventDefault: () => {},
+        stopPropagation: () => {},
+      } as KeyboardEvent;
       jest.spyOn(event, 'preventDefault');
       jest.spyOn(event, 'stopPropagation');
       const emitSpy = jest.spyOn(component.TakeoffItemRemoveEvent, 'emit');
@@ -216,7 +251,9 @@ describe('TakeoffItemsComponent', () => {
       component.item.descriptionLogic.value = longDescription;
       component.item = component.items[component.items.length - 1];
       component.item.descriptionLogic.value = longDescription;
-      document.body.append('<div id="estimate-Takeoff-items-card" class="card scroll-box"><div id="Takeoff-item-row" class="row takeoff-item-row cursor-pointer"></div></div>');
+      document.body.append(
+        '<div id="estimate-Takeoff-items-card" class="card scroll-box"><div id="Takeoff-item-row" class="row takeoff-item-row cursor-pointer"></div></div>'
+      );
 
       const result = component.validateItemKey();
 
@@ -284,7 +321,11 @@ describe('TakeoffItemsComponent', () => {
   describe('onKeyupDuplicateTakeoffItems', () => {
     it('should not emit TakeoffItemDuplicateEvent if component is disabled', () => {
       const item = new AddEstimateTakeoffItem();
-      const event = { key: KeyboardEventKey.Enter, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+      const event = {
+        key: KeyboardEventKey.Enter,
+        preventDefault: () => {},
+        stopPropagation: () => {},
+      } as KeyboardEvent;
       const emitSpy = jest.spyOn(component.TakeoffItemDuplicateEvent, 'emit');
 
       component.disabled = true;
@@ -292,10 +333,14 @@ describe('TakeoffItemsComponent', () => {
 
       expect(emitSpy).toHaveBeenCalledTimes(0);
     });
-        
+
     it('should emit TakeoffItemDuplicateEvent and prevent event when Space key is pressed', () => {
       const item = new AddEstimateTakeoffItem();
-      const event = { key: KeyboardEventKey.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+      const event = {
+        key: KeyboardEventKey.Space,
+        preventDefault: () => {},
+        stopPropagation: () => {},
+      } as KeyboardEvent;
       jest.spyOn(event, 'preventDefault');
       jest.spyOn(event, 'stopPropagation');
       const emitSpy = jest.spyOn(component.TakeoffItemDuplicateEvent, 'emit');
@@ -309,7 +354,11 @@ describe('TakeoffItemsComponent', () => {
 
     it('should emit TakeoffItemDuplicateEvent and prevent event when Enter key is pressed', () => {
       const item = new AddEstimateTakeoffItem();
-      const event = { key: KeyboardEventKey.Enter, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+      const event = {
+        key: KeyboardEventKey.Enter,
+        preventDefault: () => {},
+        stopPropagation: () => {},
+      } as KeyboardEvent;
       jest.spyOn(event, 'preventDefault');
       jest.spyOn(event, 'stopPropagation');
       const emitSpy = jest.spyOn(component.TakeoffItemDuplicateEvent, 'emit');
@@ -322,7 +371,11 @@ describe('TakeoffItemsComponent', () => {
     });
 
     it('should not emit TakeoffItemDuplicateEvent or prevent event when ArrowUp key is pressed', () => {
-      const event = { key: KeyboardEventKey.ArrowUp, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+      const event = {
+        key: KeyboardEventKey.ArrowUp,
+        preventDefault: () => {},
+        stopPropagation: () => {},
+      } as KeyboardEvent;
       jest.spyOn(event, 'preventDefault');
       jest.spyOn(event, 'stopPropagation');
       const emitSpy = jest.spyOn(component.TakeoffItemDuplicateEvent, 'emit');
@@ -336,7 +389,8 @@ describe('TakeoffItemsComponent', () => {
   });
 
   describe('general', () => {
-    it('should focus the item row', () => { // COVERAGE_ONLY
+    it('should focus the item row', () => {
+      // COVERAGE_ONLY
       component.items = undefined;
       component.onItemFocus();
       expect(component.item).toBe(component.item);
@@ -347,9 +401,12 @@ describe('TakeoffItemsComponent', () => {
   });
 
   describe('onFocusDescription', () => {
-    it('should check descriptionInput with undefined', () => { // COVERAGE_ONLY
+    it('should check descriptionInput with undefined', () => {
+      // COVERAGE_ONLY
       component.descriptionInput = undefined;
-      document.body.append('<div id="estimate-Takeoff-items-card" class="card scroll-box"><div id="Takeoff-item-row" class="row takeoff-item-row cursor-pointer"></div></div>');
+      document.body.append(
+        '<div id="estimate-Takeoff-items-card" class="card scroll-box"><div id="Takeoff-item-row" class="row takeoff-item-row cursor-pointer"></div></div>'
+      );
       fixture.detectChanges();
 
       jest.useFakeTimers();
@@ -366,7 +423,7 @@ describe('TakeoffItemsComponent', () => {
   });
 
   describe('onEditIconClick', () => {
-    it('should not focus Description on edit oof component is disabled', () => { 
+    it('should not focus Description on edit oof component is disabled', () => {
       jest.useFakeTimers();
 
       component.disabled = true;
@@ -386,9 +443,10 @@ describe('TakeoffItemsComponent', () => {
       expect(component.item.onEditDesc).toBeTruthy();
 
       jest.useRealTimers();
-    });  
+    });
 
-    it('focus Description on edit', () => { // COVERAGE_ONLY
+    it('focus Description on edit', () => {
+      // COVERAGE_ONLY
       component.onEditIconClick(undefined, undefined);
       expect(component.item).toBeDefined();
       expect(component.item.onEditDesc).toBeFalsy();
@@ -399,7 +457,7 @@ describe('TakeoffItemsComponent', () => {
       component.item.onEditDesc = false;
       component.onEditIconClick(component.item, { key: KeyboardEventKey.Delete } as KeyboardEvent);
       expect(component.item.onEditDesc).toBeFalsy();
-    });    
+    });
   });
 
   describe('selectSingleItem', () => {
@@ -416,7 +474,6 @@ describe('TakeoffItemsComponent', () => {
       component.descriptionInput = undefined;
       component.onEditIconClick(component.item, { key: KeyboardEventKey.Enter } as KeyboardEvent);
       expect(component.item.onEditDesc).toBeTruthy();
-
     });
   });
 

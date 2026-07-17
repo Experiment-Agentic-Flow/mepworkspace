@@ -12,7 +12,7 @@ describe('TrimbleButtonComponent', () => {
     jest.resetAllMocks();
     await TestBed.configureTestingModule({
       imports: [TrimbleButtonComponent],
-      providers: [provideZoneChangeDetection()]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(TrimbleButtonComponent);

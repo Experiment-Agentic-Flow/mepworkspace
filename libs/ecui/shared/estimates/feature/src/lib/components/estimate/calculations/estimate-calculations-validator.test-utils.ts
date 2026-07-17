@@ -1,8 +1,8 @@
 import * as fs from 'fs';
 import * as path from 'path';
-import { exportEstimateOutput, getEstimateFieldsToExport } from "./estimate-data-importer-exporter.test-utils";
-import { collectDeepDifferences } from "./object-difference-collector.test-utils";
-import { EstimateComponent } from "../estimate.component";
+import { exportEstimateOutput, getEstimateFieldsToExport } from './estimate-data-importer-exporter.test-utils';
+import { collectDeepDifferences } from './object-difference-collector.test-utils';
+import { EstimateComponent } from '../estimate.component';
 
 /**
  * Validates that the actual EstimateItem matches all fields specified in expectedValues.
@@ -12,9 +12,8 @@ import { EstimateComponent } from "../estimate.component";
 export function validateEstimateCalculations(
   estimateComponent: EstimateComponent,
   expectedDataScenarioId: string,
-  ignoreEstimateItemIds: boolean = false,
+  ignoreEstimateItemIds: boolean = false
 ): void {
-
   const { metadataKeys, nonCalculationKeys, transientKeys, output } = getEstimateFieldsToExport(estimateComponent);
   const keysToIgnore = [
     // These ids are generated at runtime
@@ -24,7 +23,7 @@ export function validateEstimateCalculations(
     // These ids can be generated at runtime for items with unnamed wbs items
     '**.wbsItemsByCode.*.id',
     '**.wbsItemsByCode.*.parentWbsItemId',
-    '$.footer.id'
+    '$.footer.id',
   ];
   const keysToRemove = new Set<string>();
 
@@ -47,14 +46,8 @@ export function validateEstimateCalculations(
     keysToIgnore.push('**.' + key);
   });
 
-
   const expectedRaw = require(`./${expectedDataScenarioId}.json`);
-  const differences: string[] = collectDeepDifferences(
-    expectedRaw,
-    output,
-    keysToRemove,
-    keysToIgnore
-  );
+  const differences: string[] = collectDeepDifferences(expectedRaw, output, keysToRemove, keysToIgnore);
 
   const maxReportedDifferences = 200;
   const reportedDifferences = differences.slice(0, maxReportedDifferences);
@@ -73,10 +66,7 @@ export function validateEstimateCalculations(
  * Serialises the post-load view-model state of an estimate to a JSON file in the test-reports directory, for inspection and regression tracking.
  * Intended for use inside Jest tests to capture the computed state of `EstimateComponent.estimate`
  **/
-export function exportEstimateOutputToTestReportsFile(
-  description: string,
-  estimateComponent: EstimateComponent
-): void {
+export function exportEstimateOutputToTestReportsFile(description: string, estimateComponent: EstimateComponent): void {
   const json = exportEstimateOutput(estimateComponent);
 
   try {
