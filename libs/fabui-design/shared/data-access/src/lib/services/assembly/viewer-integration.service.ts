@@ -193,7 +193,28 @@ export class ViewerIntegrationService {
 
   /** Sync the set of models loaded in the federated viewer (file ids). */
   setLoadedFederatedModels(modelIds: Iterable<string>): void {
-    this.loadedFederatedModelIds = new Set(modelIds);
+    const next = new Set(modelIds);
+    const previous = this.loadedFederatedModelIds;
+
+    // Drop assembly / work-package data for models that are no longer loaded.
+    // The NgRx assembly store outlives the viewer component, so without this a
+    // previously-viewed project's seed data lingers after a client-side project
+    // switch and pollutes the new project's panel with element ids scoped to an
+    // UNLOADED model — the viewer silently drops those refs, so selecting the
+    // stale assemblies highlights nothing. Mirrors the clear/unload split in
+    // viewer-3d-model-visibility.utils (clear when nothing remains loaded).
+    const removed = [...previous].filter((id) => !next.has(id));
+    if (removed.length > 0) {
+      if (next.size === 0) {
+        this.assemblyFacade.clearModelData();
+      } else {
+        for (const id of removed) {
+          this.assemblyFacade.unloadModelData(id);
+        }
+      }
+    }
+
+    this.loadedFederatedModelIds = next;
 
     // Keep the "current model" consistent with what is actually loaded: when
     // the current model unloads, fall back to another loaded model (or '').
