@@ -235,7 +235,7 @@ export class TakeoffItemGridConfig {
       this.selectedEstimateMeasurementSystem === MeasurementSystem.MetricScale
     );
     const unitSuffix = unitSymbol ? ` (${unitSymbol})` : '';
-    return this.takeoffItemGridColumnDefinition.getCustomPropertyColumnConfiguration(
+    return this.takeoffItemGridColumnDefinition.getNon3DPropertiesColumnConfiguration(
       column.id,
       column.name,
       unitSuffix,

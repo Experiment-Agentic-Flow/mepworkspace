@@ -27,7 +27,7 @@ import {
   PsetDefinition,
   OriginType,
   MergePropertiesDetail,
-  MergePropertiesSourceDetail,
+  MergedPropertySourceDetail,
   MergePropertiesSourceType,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
 import {
@@ -494,7 +494,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   onMergePropertiesRequested(event: { mergedName: string; selectedProperties: PropertyInfo[] }): void {
     const { mergedName, selectedProperties } = event;
 
-    const sources: MergePropertiesSourceDetail[] = selectedProperties.map((property, index) => {
+    const sources: MergedPropertySourceDetail[] = selectedProperties.map((property, index) => {
       if (property.propertyOrigin === PropertyOrigin.Custom) {
         return {
           id: property.id,
