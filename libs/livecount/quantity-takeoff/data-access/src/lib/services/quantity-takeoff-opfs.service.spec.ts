@@ -24,6 +24,8 @@ import { signal, Signal } from '@angular/core';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { ProcessingMetadata } from '../models/processing-metadata.interface';
 import { ChangeSetDetails } from '../models/change-set-details';
+import { CustomPropertiesService } from './custom-properties.service';
+import { CustomPropertiesFacade } from '../+state/custom-properties/custom-properties.facade';
 
 describe('QuantityTakeoffOPFSService', () => {
   let quantityTakeoffOPFSService: QuantityTakeoffOPFSService;
@@ -31,6 +33,7 @@ describe('QuantityTakeoffOPFSService', () => {
   let estimatesApiMock: jest.Mocked<EstimatesApi>;
   let quantityTakeoffService: jest.Mocked<QuantityTakeoffService>;
   let featureFlagsApiMock: jest.Mocked<FeatureFlagsApi>;
+  let customPropertiesServiceMock: jest.Mocked<CustomPropertiesService>;
   let originalConsoleError: typeof console.error;
   let originalConsoleWarn: typeof console.warn;
   let originalConsoleInfo: typeof console.info;
@@ -117,6 +120,8 @@ describe('QuantityTakeoffOPFSService', () => {
       savePSetDefinitions: jest.fn().mockResolvedValue(true),
       saveChangesets: jest.fn().mockResolvedValue(true),
       saveManualTakeoffData: jest.fn().mockResolvedValue(true),
+      saveCustomPropertiesData: jest.fn().mockResolvedValue(true),
+      loadCustomPropertiesData: jest.fn().mockResolvedValue([]),
       loadProcessingMetadata: jest.fn().mockResolvedValue(null),
       saveProcessingMetadata: jest.fn().mockResolvedValue(true),
       cleanupEstimateDirectory: jest.fn().mockResolvedValue(true),
@@ -135,6 +140,10 @@ describe('QuantityTakeoffOPFSService', () => {
       featureFlagData$: of({ LC_3dQuantityTakeoff: true }),
     } as unknown as jest.Mocked<FeatureFlagsApi>;
 
+    customPropertiesServiceMock = {
+    getAllCustomPropertyValuesByEstimate: jest.fn().mockReturnValue(of([])),
+    } as unknown as jest.Mocked<CustomPropertiesService>;
+
     TestBed.configureTestingModule({
       providers: [
         QuantityTakeoffOPFSService,
@@ -142,6 +151,8 @@ describe('QuantityTakeoffOPFSService', () => {
         { provide: OPFSService, useValue: opfsServiceMock },
         { provide: QuantityTakeoffService, useValue: quantityTakeoffService },
         { provide: FeatureFlagsApi, useValue: featureFlagsApiMock },
+        { provide: CustomPropertiesService, useValue: customPropertiesServiceMock },
+        { provide: CustomPropertiesFacade, useValue: { customProperties: signal([]) } },
       ],
     });
 
@@ -793,7 +804,42 @@ describe('QuantityTakeoffOPFSService', () => {
         expect(opfsServiceMock.savePSetDefinitions).toHaveBeenCalledWith([]);
         expect(opfsServiceMock.saveChangesets).toHaveBeenCalledWith(mockEstimateId, []);
         expect(opfsServiceMock.saveManualTakeoffData).toHaveBeenCalledWith(mockEstimateId, []);
+        expect(opfsServiceMock.saveCustomPropertiesData).toHaveBeenCalledWith(mockEstimateId, []);
         expect(result).toBe(true);
+        done();
+      });
+    });
+
+    it('should fetch custom properties data when custom properties are defined', (done) => {
+      // Set custom properties on the facade to trigger the hasCustomProperties branch
+      const customPropertiesFacade = TestBed.inject(CustomPropertiesFacade);
+      (customPropertiesFacade.customProperties as any) = signal([
+        { id: 'cp-001', propertyName: 'Wall Thickness', pSetName: '', propertyType: 0 },
+      ]);
+      const customPropertiesService = TestBed.inject(CustomPropertiesService);
+      const mockCustomData = [{ elementId: 'elem-1', propertyValues: { 'cp-001': 42 } }];
+      jest.spyOn(customPropertiesService, 'getAllCustomPropertyValuesByEstimate').mockReturnValue(of(mockCustomData));
+
+      quantityTakeoffOPFSService.processConnectFilesData(mockModels).subscribe((result) => {
+        expect(customPropertiesService.getAllCustomPropertyValuesByEstimate).toHaveBeenCalled();
+        expect(opfsServiceMock.saveCustomPropertiesData).toHaveBeenCalledWith(mockEstimateId, mockCustomData);
+        expect(result).toBe(true);
+        done();
+      });
+    });
+
+    it('should return empty customPropertiesData when getAllCustomPropertyValuesByEstimate fails', (done) => {
+      // Arrange
+      const error = new Error('Custom properties service failed');
+      customPropertiesServiceMock.getAllCustomPropertyValuesByEstimate.mockReturnValue(throwError(() => error));
+
+      jest.spyOn(quantityTakeoffService, 'getPsetDefinitions').mockReturnValue(of([]));
+      jest.spyOn(quantityTakeoffService, 'getChangeSetsForEstimate').mockReturnValue(of([]));
+      jest.spyOn(quantityTakeoffService, 'getManualTakeoffEntries').mockReturnValue(of([]));
+
+      // Act & Assert
+      (quantityTakeoffOPFSService as any).fetchFreshData(true, []).subscribe((result: any) => {
+        expect(result.customPropertiesData).toEqual([]);
         done();
       });
     });
@@ -2389,6 +2435,28 @@ describe('QuantityTakeoffOPFSService', () => {
           const result = quantityTakeoffOPFSService['shouldReprocess'](existingMetadata, currentChecksums);
 
           expect(result).toBe(false);
+        });
+
+        it('should return true when customPropertiesChecksum differs', () => {
+          const existingMetadata: ProcessingMetadata = {
+            lastProcessedTimestamp: Date.now(),
+            changeSetChecksum: 'same',
+            manualTakeoffChecksum: 'same',
+            modelChecksums: { 'model-1': 'same' },
+            customPropertiesChecksum: 'OLD',
+          };
+
+          const currentChecksums = {
+            changeSetChecksum: 'same',
+            manualTakeoffChecksum: 'same',
+            modelChecksums: { 'model-1': 'same' },
+            customPropertiesChecksum: 'NEW', // Different!
+          };
+
+          // @ts-ignore - Test private method
+          const result = quantityTakeoffOPFSService['shouldReprocess'](existingMetadata, currentChecksums);
+
+          expect(result).toBe(true);
         });
       });
 

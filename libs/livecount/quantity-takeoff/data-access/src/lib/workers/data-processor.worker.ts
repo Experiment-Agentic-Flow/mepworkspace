@@ -24,7 +24,7 @@ import { ConnectFileItem } from '../models/connect-file-data.interface';
 import { Model3D } from '@hcworkspace/livecount/models/model';
 import { SegregatedConnectFileItems } from '../models/data-processor';
 import { DEFAULT_CONNECT_FILE_ITEM_FIELDS, DEFAULT_PRODUCT_NAME_FIELD } from '../constants/connect-file.constants';
-import { ConnectFilePsetDefinition, ConnectFileVersion } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { ConnectFilePsetDefinition, ConnectFileVersion, ElementCustomPropertyValues } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { ChangeSetDetails } from '../models/change-set-details';
 import { ProcessingMetadata } from '../models/processing-metadata.interface';
 import { resolveParentSourceFileId } from '../utils/connect-file-processor.utils';
@@ -361,6 +361,8 @@ function processAllModels(
       isMetricJob: request.isMetricJob,
       changeSetDetails: request.changeSetDetails || [],
       psetDefinitions,
+      customPropertiesData: request.customPropertiesData || [],
+      estimateCustomProperties: request.estimateCustomProperties || [],
     };
     // Converts item property values based on the unit of measurement
     // and aggregates items based on the grouping definition (includes manual elements now)
