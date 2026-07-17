@@ -19,7 +19,5 @@ import { FabuiLayoutComponent } from '@hcworkspace/fabui/shared/common/ui';
   styleUrls: ['./home-page.component.scss'],
 })
 export class HomePageComponent {
-
   constructor() {}
-
 }

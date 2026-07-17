@@ -127,9 +127,7 @@ describe('WorkPackagesTabComponent', () => {
 
     it('should default items to empty array when picklist items is null', () => {
       // Arrange
-      const picklistSubject = new BehaviorSubject<PickList[]>([
-        { name: 'WorkpackageStatus', items: null as any },
-      ]);
+      const picklistSubject = new BehaviorSubject<PickList[]>([{ name: 'WorkpackageStatus', items: null as any }]);
       Object.assign(pickListFacadeMock, { picklist$: picklistSubject.asObservable() });
       const component = createComponent();
 

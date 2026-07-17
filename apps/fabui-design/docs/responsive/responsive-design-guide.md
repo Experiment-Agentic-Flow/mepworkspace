@@ -34,7 +34,6 @@ FAB UI uses a three-tier breakpoint system aligned with modern responsive design
 ### Key Transition Points
 
 - **768px:** Mobile ↔ Tablet transition
-
   - Side nav changes from slide-in overlay to permanent sidebar
   - User profile name becomes visible
   - Layout switches from absolute to flex positioning
