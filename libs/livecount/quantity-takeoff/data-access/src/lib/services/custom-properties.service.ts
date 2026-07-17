@@ -230,7 +230,11 @@ export class CustomPropertiesService {
     return link;
   }
 
-  patchCustomPropertyData(elementId: string, propertyId: string, propertyValue: string | number): Observable<boolean> {
+  patchCustomPropertyData(
+    elementId: string,
+    propertyId: string,
+    propertyValue: string | number | null
+  ): Observable<boolean> {
     const selectedProject = this.projectsApi.selectedProject();
     const selectedEstimateId = this.estimatesApi.selectedEstimateId();
 
@@ -241,7 +245,14 @@ export class CustomPropertiesService {
     return from(this.psetServiceClient.getPSet(link, libId, defId)).pipe(
       switchMap((response) => {
         const existingProps = (response.data.props ?? {}) as Record<string, string | number>;
-        const updatedProps = { ...existingProps, [propertyId]: propertyValue };
+        const updatedProps = { ...existingProps };
+
+        if (propertyValue === null) {
+          // Remove the property entirely rather than persisting a null value
+          delete updatedProps[propertyId];
+        } else {
+          updatedProps[propertyId] = propertyValue;
+        }
 
         return from(
           this.psetServiceClient.updatePSet(link, libId, defId, {
@@ -255,7 +266,13 @@ export class CustomPropertiesService {
       map(() => true),
       catchError((error: ServiceError) => {
         if (error?.response?.status === 404) {
-          // PSet doesn't exist yet — create it with updatePSet (upsert behavior)
+          // PSet doesn't exist yet. If the value is null there's nothing to remove, so skip
+          // creating a PSet just to hold an empty property set.
+          if (propertyValue === null) {
+            return of(true);
+          }
+
+          // Otherwise create it with updatePSet (upsert behavior)
           return from(
             this.psetServiceClient.updatePSet(link, libId, defId, {
               props: { [propertyId]: propertyValue },
