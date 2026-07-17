@@ -17,6 +17,10 @@
 - `tools/`: Development and workspace tools
 - `automation/`: Testing and automation scripts
 
+## Testing
+- **Companion specs are mandatory:** when you create a new exported class (component, service, directive, pipe, guard, effect, reducer, facade, selector) or change its public surface, create/update the co-located `*.spec.ts` in the same change. See [`instructions/spec-companion.instructions.md`](instructions/spec-companion.instructions.md).
+- **Coverage:** the workspace enforces 100% branches/functions/lines/statements. Conventions live in [`skills/unit-testing/SKILL.md`](skills/unit-testing/SKILL.md); prohibited patterns in [`instructions/testing.instructions.md`](instructions/testing.instructions.md).
+
 ## Repository Configuration
 - **Bitbucket Project:** `MP` | **Repository:** `mepworkspace`
 

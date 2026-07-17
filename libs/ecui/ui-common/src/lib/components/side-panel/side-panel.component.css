@@ -1,56 +1,57 @@
-:host.pinUp, :host.pinDown {
-    height: 100%;
-    pointer-events: none;
+:host.pinUp,
+:host.pinDown {
+  height: 100%;
+  pointer-events: none;
 }
 :host.pinUp {
-    position: absolute; 
-    top: 0;
+  position: absolute;
+  top: 0;
 }
 
 .pin-button {
-    height: 32px;
-    width: 32px;
-    cursor: pointer;
-    margin-right: 2px;
-    padding-top: 6px;
-    padding-left: 3px;
-    outline-width: 0;
-  }
-  .pin-button:hover {  
-    background-color: rgb(23, 125, 134, 0.15);
-    border-radius: 50%;
-  }
-  .pin-button:focus {  
-    background-color:#E2E2E7;
-    border-radius: 50%;
-  }
+  height: 32px;
+  width: 32px;
+  cursor: pointer;
+  margin-right: 2px;
+  padding-top: 6px;
+  padding-left: 3px;
+  outline-width: 0;
+}
+.pin-button:hover {
+  background-color: rgb(23, 125, 134, 0.15);
+  border-radius: 50%;
+}
+.pin-button:focus {
+  background-color: #e2e2e7;
+  border-radius: 50%;
+}
 
 #panel {
-    height: 100%;
-    background-color: transparent;    
-    overflow: hidden;      
-    transition: width 200ms ease-out;  
+  height: 100%;
+  background-color: transparent;
+  overflow: hidden;
+  transition: width 200ms ease-out;
 }
 
 #panel.side-panel-show {
-    transition: width 250ms ease-in;
+  transition: width 250ms ease-in;
 }
 
 #content {
-    height: 100%;
-    padding: 1.5em;
-    pointer-events: all;
-    /* Use auto here instead of hover to avoid squeezing chips to more rows */
-    /* overflow: auto; */
+  height: 100%;
+  padding: 1.5em;
+  pointer-events: all;
+  /* Use auto here instead of hover to avoid squeezing chips to more rows */
+  /* overflow: auto; */
 }
 
 .panel-title {
-    font-family: 'Open Sans', sans-serif;
-    font-size: 18px;
-    line-height: 24px;
+  font-family: 'Open Sans', sans-serif;
+  font-size: 18px;
+  line-height: 24px;
 }
 
-.title-padding{
-    padding-bottom: 10px !important;
-    border-bottom: 0.5px solid #ECEFF5;
-  }
+.title-padding {
+  padding-bottom: 10px !important;
+  border-bottom: 0.5px solid #eceff5;
+}

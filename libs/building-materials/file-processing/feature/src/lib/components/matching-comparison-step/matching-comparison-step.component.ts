@@ -32,6 +32,7 @@ import { firstValueFrom, map, race } from 'rxjs';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ModusWcButton, ModusWcIcon, ModusWcSwitch, ModusWcTooltip } from '@trimble-oss/moduswebcomponents-angular';
 import { MepResizablePanelComponent } from '../resizable-panel/resizable-panel.component';
+import { FileProcessingPermissionService } from '../../services/file-processing-permission.service';
 
 interface ComparisonGridRow {
   status: ComparisonProductStatus;
@@ -66,6 +67,7 @@ export class MatchingComparisonStepComponent implements FileProcessingStepStrate
   private readonly destroyRef = inject(DestroyRef);
   private readonly router = inject(Router);
   private readonly stepLoadingService = inject(FileProcessingStepLoadingService);
+  private readonly permissionService = inject(FileProcessingPermissionService);
 
   private readonly previousSelectedRowIndex = signal<number | null>(null);
 
@@ -74,6 +76,7 @@ export class MatchingComparisonStepComponent implements FileProcessingStepStrate
   readonly statusLabels = COMPARISON_PRODUCT_STATUS_LABEL;
   protected readonly ComparisonProductStatus = ComparisonProductStatus;
   readonly pageSize = 20;
+  readonly isReadOnly = this.permissionService.isReadOnly;
 
   private readonly DEFAULT_COMPARISON_FILTER = new Set([ComparisonProductStatus.Updated, ComparisonProductStatus.New]);
   private readonly ALL_COMPARISON_STATUSES = new Set([
@@ -117,7 +120,7 @@ export class MatchingComparisonStepComponent implements FileProcessingStepStrate
   private readonly fileProcessingJob = toSignal(this.fileProcessingFacade.fileProcessingJob$, { initialValue: null });
 
   readonly isContinueDisabled = computed(
-    () => this.isSaving() || this.fileProcessingJob()?.status === FileJobStatus.Completed
+    () => this.isSaving() || this.fileProcessingJob()?.status === FileJobStatus.Completed || this.isReadOnly()
   );
   readonly hasDraftSave = signal(false);
 

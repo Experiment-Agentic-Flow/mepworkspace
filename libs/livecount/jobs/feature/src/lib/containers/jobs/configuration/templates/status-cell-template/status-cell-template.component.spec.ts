@@ -40,9 +40,7 @@ describe('StatusCellTemplateComponent', () => {
         MockModule(DxDataGridModule),
       ],
       declarations: [StatusCellTemplateComponent, WrapperComponent],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 

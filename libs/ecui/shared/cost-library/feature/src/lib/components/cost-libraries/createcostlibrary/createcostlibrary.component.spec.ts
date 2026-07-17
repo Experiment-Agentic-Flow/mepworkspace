@@ -6,13 +6,18 @@ import { HttpClientModule } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
-import {
-  CostCenter,
-  CostLibrariesFacade,
-  CostLibraryService,
-} from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostCenter, CostLibrariesFacade, CostLibraryService } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { WbsTypeClients } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
-import { ChipComponent, ChipItem, ChipWbsBoxComponent, InputLabelComponent, KeyboardEventKey, PrimaryButtonComponent, TextInputComponent, TextInputErrorComponent } from '@hcworkspace/ecui/ui-common';
+import {
+  ChipComponent,
+  ChipItem,
+  ChipWbsBoxComponent,
+  InputLabelComponent,
+  KeyboardEventKey,
+  PrimaryButtonComponent,
+  TextInputComponent,
+  TextInputErrorComponent,
+} from '@hcworkspace/ecui/ui-common';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { Store, StoreModule } from '@ngrx/store';
@@ -20,7 +25,10 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { TestScheduler } from 'rxjs/testing';
 import { CostLibraryComponent } from '../../../containers/cost-library/cost-library.component';
 import { CreateCostlibraryComponent } from './createcostlibrary.component';
-import { WbsLoadSaveServiceStub, WbsLoadSaveService } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import {
+  WbsLoadSaveServiceStub,
+  WbsLoadSaveService,
+} from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe(CreateCostlibraryComponent.name, () => {
@@ -35,7 +43,7 @@ describe(CreateCostlibraryComponent.name, () => {
   let featureFlagsApi: FeatureFlagsApi;
   let mockFeatureFlagSignal = signal(false);
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     featureFlagsApi = MockService(FeatureFlagsApi, {
       getFlagStatus: () => mockFeatureFlagSignal,
     });
@@ -43,7 +51,7 @@ describe(CreateCostlibraryComponent.name, () => {
     const costLibraryServiceStub = <any>{
       createCostLibrary(costLibrary: any) {
         return of([]);
-      }
+      },
     };
 
     const costLibrariesFacadestub = <any>{
@@ -51,10 +59,10 @@ describe(CreateCostlibraryComponent.name, () => {
         return of([]);
       },
       get loadError$() {
-        return of("");
+        return of('');
       },
-      loadAll() { },
-      clearCostLibraryError() { }
+      loadAll() {},
+      clearCostLibraryError() {},
     };
 
     await TestBed.configureTestingModule({
@@ -73,25 +81,21 @@ describe(CreateCostlibraryComponent.name, () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
         TranslocoLocaleModule,
         StoreModule.forRoot({}),
-        RouterTestingModule.withRoutes([
-          { path: 'libraries/costs/1', component: CostLibraryComponent }
-        ])
+        RouterTestingModule.withRoutes([{ path: 'libraries/costs/1', component: CostLibraryComponent }]),
       ],
-      declarations: [
-        CreateCostlibraryComponent,
-      ],
+      declarations: [CreateCostlibraryComponent],
       providers: [
         { provide: Store },
         { provide: CostLibraryService, useFactory: () => costLibraryServiceStub },
         { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadestub },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         WbsLoadSaveServiceStub.provide(),
-        provideZoneChangeDetection()
-      ]
+        provideZoneChangeDetection(),
+      ],
     }).compileComponents();
   });
 
@@ -102,7 +106,8 @@ describe(CreateCostlibraryComponent.name, () => {
   });
 
   describe('component creation', () => {
-    it('should create', () => { // COVERAGE_ONLY
+    it('should create', () => {
+      // COVERAGE_ONLY
       expect(component).toBeTruthy();
     });
   });
@@ -114,7 +119,7 @@ describe(CreateCostlibraryComponent.name, () => {
         of([
           { isOnline: true, wbsTypeClient: WbsTypeClients.system, name: 'name2' },
           { isOnline: false, wbsTypeClient: WbsTypeClients.system, name: 'offline' },
-          { isOnline: true, wbsTypeClient: WbsTypeClients.system, name: 'name1' }
+          { isOnline: true, wbsTypeClient: WbsTypeClients.system, name: 'name1' },
         ]) as any
       );
 
@@ -124,7 +129,7 @@ describe(CreateCostlibraryComponent.name, () => {
 
       expect(subject.wbsHierarchies).toBeTruthy();
       expect(subject.wbsHierarchies.length).toBe(2);
-      expect(subject.wbsHierarchies.every(h => h.isOnline && h.wbsTypeClient === WbsTypeClients.system)).toBe(true);
+      expect(subject.wbsHierarchies.every((h) => h.isOnline && h.wbsTypeClient === WbsTypeClients.system)).toBe(true);
       expect(subject.wbsHierarchies[0].name).toBe('name1');
       expect(subject.wbsHierarchies[1].name).toBe('name2');
     });
@@ -143,7 +148,8 @@ describe(CreateCostlibraryComponent.name, () => {
       expect(subject.costLibraries[0].name).toBe('My Library');
     });
 
-    it('should check loadError$ observables.', () => { // COVERAGE_ONLY
+    it('should check loadError$ observables.', () => {
+      // COVERAGE_ONLY
       const costLibrariesFacadestub = TestBed.inject(CostLibrariesFacade);
       jest.spyOn(costLibrariesFacadestub, 'loadError$', 'get').mockReturnValue(of('error') as any);
 
@@ -174,7 +180,10 @@ describe(CreateCostlibraryComponent.name, () => {
     it('should toggle cost center fields and remove duplicate entries when enabled', () => {
       component.enableOrDisableButtons = false;
       fixture.detectChanges();
-      component.costCenters = [{ id: '1', name: 'east' }, { id: '2', name: 'east' }];
+      component.costCenters = [
+        { id: '1', name: 'east' },
+        { id: '2', name: 'east' },
+      ];
 
       component.setSwitchOnOrOff();
       expect(component.enableOrDisableButtons).toBeTruthy();
@@ -232,7 +241,10 @@ describe(CreateCostlibraryComponent.name, () => {
       component.placeholder = 'cost center';
       component.onTogglePlaceholder([{ id: '1' } as ChipItem]);
       component.name.value = 'test';
-      component.costCenters = [{ id: '1', name: 'east' }, { id: '2', name: 'west' }];
+      component.costCenters = [
+        { id: '1', name: 'east' },
+        { id: '2', name: 'west' },
+      ];
       component.selectedWbsChip({ id: '1', isSelected: true } as ChipItem);
       component.selectedWbsChip({ id: '2', isSelected: true } as ChipItem);
       component.enableOrDisableButtons = true;
@@ -240,9 +252,9 @@ describe(CreateCostlibraryComponent.name, () => {
       costLibraryService = TestBed.inject(CostLibraryService);
       const router = TestBed.inject(Router);
       const routerSpy = jest.spyOn(router, 'navigate');
-      const serviceSpy = jest.spyOn(costLibraryService, 'createCostLibrary').mockReturnValue(
-        of({ id: '1', name: 'name', isOnline: true }) as any
-      );
+      const serviceSpy = jest
+        .spyOn(costLibraryService, 'createCostLibrary')
+        .mockReturnValue(of({ id: '1', name: 'name', isOnline: true }) as any);
       component.createCostLibrary();
       fixture.detectChanges();
 
@@ -256,14 +268,17 @@ describe(CreateCostlibraryComponent.name, () => {
 
     it('should not navigate to library page when create returns no id', () => {
       component.name.value = 'test';
-      component.costCenters = [{ id: '1', name: 'east' }, { id: '2', name: 'west' }];
+      component.costCenters = [
+        { id: '1', name: 'east' },
+        { id: '2', name: 'west' },
+      ];
 
       costLibraryService = TestBed.inject(CostLibraryService);
       const router = TestBed.inject(Router);
       const routerSpy = jest.spyOn(router, 'navigate');
-      const spy = jest.spyOn(costLibraryService, 'createCostLibrary').mockReturnValue(
-        of({ id: undefined, name: 'name', isOnline: true }) as any
-      );
+      const spy = jest
+        .spyOn(costLibraryService, 'createCostLibrary')
+        .mockReturnValue(of({ id: undefined, name: 'name', isOnline: true }) as any);
       component.createCostLibrary();
       fixture.detectChanges();
 
@@ -273,13 +288,15 @@ describe(CreateCostlibraryComponent.name, () => {
   });
 
   describe('selectedWbsChip', () => {
-    it('should select available system wbses to create for cost library', () => { // COVERAGE_ONLY
+    it('should select available system wbses to create for cost library', () => {
+      // COVERAGE_ONLY
       const item = { id: '1', isSelected: true } as ChipItem;
       component.selectedWbsChip(item);
       expect(item.isSelected).toBeTruthy();
     });
 
-    it('unselect the selected system wbses to create for cost library', () => { // COVERAGE_ONLY
+    it('unselect the selected system wbses to create for cost library', () => {
+      // COVERAGE_ONLY
       const item = { id: '1', isSelected: false } as ChipItem;
       component.selectedWbsChip(item);
       expect(item.isSelected).toBeFalsy();
@@ -351,11 +368,13 @@ describe(CreateCostlibraryComponent.name, () => {
 
   describe('addCostCenter', () => {
     it('can addCostCenter', () => {
-      const stub = (contCenter: CostCenter) => { /* do nothing */ };
+      const stub = (contCenter: CostCenter) => {
+        /* do nothing */
+      };
       //component.costCenters.push({ id: '1', name: 'east' } as CostCenter);
       component.addCostCenter('test', { addChip: stub } as unknown as ChipWbsBoxComponent);
 
-      expect(component.costCenters.find(cc => cc.name == 'test')).toBeTruthy();
+      expect(component.costCenters.find((cc) => cc.name == 'test')).toBeTruthy();
     });
   });
 

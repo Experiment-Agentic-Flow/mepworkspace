@@ -9,19 +9,19 @@ import { ViewInfoRowFormattingRule } from './view-info-row-formatting-rule';
 // ViewInfo is like a WInEst Filter
 
 export enum ViewInfoKeys {
-  Takeoff = "Takeoff",
-  TotalsPage = "TotalsPage",
-  WbsItems = "WbsItems",
-  ItemTotalsByWbs = "ItemTotalsByWbs",
-  TotalsPageLedger = "TotalsPageLedger",
+  Takeoff = 'Takeoff',
+  TotalsPage = 'TotalsPage',
+  WbsItems = 'WbsItems',
+  ItemTotalsByWbs = 'ItemTotalsByWbs',
+  TotalsPageLedger = 'TotalsPageLedger',
 }
 
 export enum ViewInfoOperations {
   // View operations
-  Default = "default",
-  Rename = "rename",
-  Save = "save",
-  SaveAs = "saveAs",
+  Default = 'default',
+  Rename = 'rename',
+  Save = 'save',
+  SaveAs = 'saveAs',
   //EditColumnFormat = "columnFormat",
   //EditColumnLabel = "columnLabel"
 }
@@ -35,11 +35,11 @@ export enum xViewInfoType {
 }
 
 export enum ViewInfoType {
-  None = "None",
-  User = "User",
-  Company = "Company",
-  Project = "Project",
-  TrimbleSupplied = "TrimbleSupplied", // what Mala is calling a "TWINE view"
+  None = 'None',
+  User = 'User',
+  Company = 'Company',
+  Project = 'Project',
+  TrimbleSupplied = 'TrimbleSupplied', // what Mala is calling a "TWINE view"
 }
 
 export class ViewOperationData {
@@ -96,18 +96,18 @@ export class ViewInfo {
     sorts?: ViewSortInfo[],
     conditions?: ViewConditionInfo[]
   ) {
-    this.viewRecTypeId = viewRecTypeId ? viewRecTypeId : "";
-    this.name = name ? name : "";
+    this.viewRecTypeId = viewRecTypeId ? viewRecTypeId : '';
+    this.name = name ? name : '';
     this.columns = columns ? columns : [];
     this.sorts = sorts ? sorts : [];
     this.conditions = conditions ? conditions : [];
-    this.descriptionOrNameFieldName = descriptionOrNameFieldName ? descriptionOrNameFieldName : "";
+    this.descriptionOrNameFieldName = descriptionOrNameFieldName ? descriptionOrNameFieldName : '';
     this.grandTotalRowInfo = grandTotalRowInfo;
 
-    this.defaultNumberFormat = "V8"; // when we don't have a format to use, fall back on this.  Note that if using any local-specific formatting on columns, need to change this too
+    this.defaultNumberFormat = 'V8'; // when we don't have a format to use, fall back on this.  Note that if using any local-specific formatting on columns, need to change this too
 
     if (!this.descriptionOrNameFieldName) {
-      this.descriptionOrNameFieldName = "description";
+      this.descriptionOrNameFieldName = 'description';
     }
 
     this.grandTotalRowInfo = grandTotalRowInfo;
@@ -193,8 +193,8 @@ export class ViewInfo {
         if (c3.setOfValues === undefined) {
           c3.setOfValues = [];
         }
-        if (c3["setOfValuesSourceType"]) {
-          delete c3["setOfValuesSourceType"];
+        if (c3['setOfValuesSourceType']) {
+          delete c3['setOfValuesSourceType'];
         }
 
         tmp3.push(c3);
@@ -204,7 +204,7 @@ export class ViewInfo {
     }
 
     if (clone.grandTotalRowInfo) {
-      const totalRow = new GrandTotalRowInfo(false, "", "");
+      const totalRow = new GrandTotalRowInfo(false, '', '');
       Object.assign(totalRow, clone.grandTotalRowInfo);
       clone.grandTotalRowInfo = totalRow;
     }
@@ -357,14 +357,14 @@ export class ViewInfo {
 
     wbsTypeCodes.forEach((code) => {
       for (let i = 0; i < this.columns.length; i++) {
-        tokens = this.columns[i].fieldName.split(".");
+        tokens = this.columns[i].fieldName.split('.');
         if (tokens.length === 3 && code === tokens[1]) {
           infos.columns.push(i);
         }
       }
       if (this.sorts.length) {
         this.sorts.forEach((sort) => {
-          tokens = sort.fieldName.split(".");
+          tokens = sort.fieldName.split('.');
           if (tokens.length === 3 && code === tokens[1]) {
             infos.sorts.push(sort.fieldName);
           }
@@ -372,7 +372,7 @@ export class ViewInfo {
       }
       if (this.conditions.length) {
         this.conditions.forEach((cond) => {
-          tokens = cond.fieldName.split(".");
+          tokens = cond.fieldName.split('.');
           if (tokens.length === 3 && code === tokens[1]) {
             infos.conditions.push(cond.fieldName);
           }

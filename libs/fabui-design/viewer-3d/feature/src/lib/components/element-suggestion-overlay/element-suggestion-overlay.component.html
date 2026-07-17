@@ -13,7 +13,13 @@
       </div>
       <div class="header-right">
         @if (statusMessage() && isCompact()) {
-          <span class="header-status" [class.status-info]="statusType() === 'info'" [class.status-success]="statusType() === 'success'" [class.status-error]="statusType() === 'error'">{{ statusMessage() }}</span>
+          <span
+            class="header-status"
+            [class.status-info]="statusType() === 'info'"
+            [class.status-success]="statusType() === 'success'"
+            [class.status-error]="statusType() === 'error'"
+            >{{ statusMessage() }}</span
+          >
         } @else if (pathSelectionMode()) {
           @if (isMobileViewport()) {
             <span class="header-path-hint">Tap end element… <kbd>Esc</kbd></span>
@@ -24,7 +30,12 @@
           <span class="header-count">{{ selectionLabel() }}</span>
         }
         @if (!isCompact()) {
-          <modus-wc-icon [name]="collapsed() ? 'chevron_up' : 'chevron_down'" decorative size="sm" class="collapse-icon">
+          <modus-wc-icon
+            [name]="collapsed() ? 'chevron_up' : 'chevron_down'"
+            decorative
+            size="sm"
+            class="collapse-icon"
+          >
           </modus-wc-icon>
         }
       </div>

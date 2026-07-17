@@ -1,0 +1,33 @@
+{
+  "takeoffItems": [
+    {
+      "id": "asm-curtain-wall",
+      "code": "A-400",
+      "description": "Curtain wall panel kit",
+      "editedDescription": "Curtain wall panel kit",
+      "hasDescriptionError": false,
+      "unit": "EA",
+      "partNumber": "",
+      "title": "A-400 - Curtain wall panel kit",
+      "keyFieldDisplayValue": "A-400",
+      "isItem": false,
+      "isAssembly": true,
+      "isWbsItemHeader": false,
+      "costLibraryId": "lib-concrete",
+      "workBreakDownIds": {
+        "CSI#1": "wbs-div-07"
+      },
+      "costItemsByCode": {},
+      "assemblySpecVariablesResolved": [],
+      "assemblyMembersResolved": [
+        {
+          "id": "item-roof-membrane",
+          "code": "0752",
+          "description": "TPO roofing membrane, 60 mil, mechanically attached"
+        },
+        null
+      ]
+    }
+  ],
+  "attributeWbsTypeIds": []
+}

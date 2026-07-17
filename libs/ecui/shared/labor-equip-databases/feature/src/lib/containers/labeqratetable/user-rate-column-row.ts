@@ -1,4 +1,8 @@
-import { MemberUserRate, UserRateColumn, LabEqUserRateColumnType } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import {
+  MemberUserRate,
+  UserRateColumn,
+  LabEqUserRateColumnType,
+} from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { TextInputLogic, TextInputValidator } from '@hcworkspace/ecui/ui-common';
 
 export class UserRateColumnRow {

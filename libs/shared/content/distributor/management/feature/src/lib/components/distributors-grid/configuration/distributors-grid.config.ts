@@ -28,7 +28,7 @@ export class DistributorsGridConfig {
       this.columnDefinitions.vendorCode,
       this.columnDefinitions.statusUtc,
       this.columnDefinitions.status,
-      this.columnDefinitions.actions
+      this.columnDefinitions.actions,
     ];
   }
 }

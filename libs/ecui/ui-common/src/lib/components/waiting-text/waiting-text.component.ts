@@ -1,14 +1,12 @@
-import { Component, Input } from "@angular/core"
+import { Component, Input } from '@angular/core';
 import { WaitingTextLogic } from '@hcworkspace/ecui/utils-common';
-import { NgClass } from "@angular/common";
+import { NgClass } from '@angular/common';
 
 @Component({
-  selector: "waiting-text",
-  templateUrl: "./waiting-text.component.html",
-  styleUrls: [
-    "./waiting-text.component.css"
-  ],
-  imports: [NgClass]
+  selector: 'waiting-text',
+  templateUrl: './waiting-text.component.html',
+  styleUrls: ['./waiting-text.component.css'],
+  imports: [NgClass],
 })
 export class WaitingTextComponent {
   @Input() waitingTextLogic: WaitingTextLogic;

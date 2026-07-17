@@ -796,6 +796,58 @@ describe('ManagePropertyContainerComponent', () => {
     });
   });
 
+  describe('getExistingCustomPropertyNames', () => {
+    it('should return only names of custom properties, not model properties', () => {
+      component.activeColumnsList = [
+        { id: 'itemType', name: 'Item Type', isCustomProperty: false } as PropertyInfo,
+        { id: 'itemDescription', name: 'Item Description', isCustomProperty: false } as PropertyInfo,
+        { id: 'custom-1', name: 'Haaris', isCustomProperty: true } as PropertyInfo,
+      ];
+
+      expect(component.getExistingCustomPropertyNames()).toEqual(['Haaris']);
+    });
+
+    it('should not include model property names even if they are active', () => {
+      component.activeColumnsList = [
+        { id: 'material', name: 'Material', isCustomProperty: false } as PropertyInfo,
+        { id: 'origin', name: 'Origin', isCustomProperty: false } as PropertyInfo,
+      ];
+
+      expect(component.getExistingCustomPropertyNames()).toEqual([]);
+    });
+
+    it('should return an empty array when activeColumnsList is empty', () => {
+      component.activeColumnsList = [];
+
+      expect(component.getExistingCustomPropertyNames()).toEqual([]);
+    });
+
+    it('should reflect in-session additions after onInlineEditConfirmed is called', () => {
+      component.activeColumnsList = [
+        { id: 'itemType', name: 'Item Type', isCustomProperty: false } as PropertyInfo,
+        { id: 'itemDescription', name: 'Item Description', isCustomProperty: false } as PropertyInfo,
+      ];
+      component.fixedActiveColumnsList = [
+        { id: 'itemType', name: 'Item Type', isCustomProperty: false } as PropertyInfo,
+        { id: 'itemDescription', name: 'Item Description', isCustomProperty: false } as PropertyInfo,
+      ];
+      component.draggableActiveColumnsList = [];
+
+      component.onInlineEditConfirmed({ name: 'Custom Prop', type: 5 });
+
+      expect(component.getExistingCustomPropertyNames()).toContain('Custom Prop');
+    });
+
+    it('should return a new array reference on each call', () => {
+      component.activeColumnsList = [{ id: 'custom-1', name: 'Haaris', isCustomProperty: true } as PropertyInfo];
+
+      const ref1 = component.getExistingCustomPropertyNames();
+      const ref2 = component.getExistingCustomPropertyNames();
+
+      expect(ref1).not.toBe(ref2);
+    });
+  });
+
   describe('activateColumn scroll behaviour', () => {
     it('should call scrollToBottom when a non-fixed column is activated', () => {
       // Arrange

@@ -21,6 +21,16 @@ import { LibraryTakeoffPanelPage } from "./library-takeoff-panel.page";
  */
 export const FAVORITES_SOURCE_TRIMBLE_ASSEMBLIES = "Trimble Assemblies";
 export const FAVORITES_SOURCE_TRADE_SERVICE = "Trade Service";
+/**
+ * Raw Catalog enum value that COULD appear if a Favourites item was pinned
+ * via a third-party tool or an older API call using `source: "TradeService"`.
+ * Items pinned by the current `addTradeServiceItemById` implementation use
+ * `source: "TopazComponent"` (which the Transloco column factory translates
+ * to `FAVORITES_SOURCE_TRADE_SERVICE`). This fallback is retained so that
+ * `getFirstResultRowSource` remains resilient to legacy data or future
+ * catalog-key changes, but it is not exercised by any current test.
+ */
+const FAVORITES_SOURCE_TRADE_SERVICE_RAW = "TradeService";
 
 /**
  * Discriminator returned by {@link FavoritesTabPage.getFirstResultRowSource}.
@@ -810,7 +820,10 @@ export class FavoritesTabPage extends BasePage {
     if (rawText === FAVORITES_SOURCE_TRIMBLE_ASSEMBLIES) {
       return "TrimbleAssemblies";
     }
-    if (rawText === FAVORITES_SOURCE_TRADE_SERVICE) {
+    if (
+      rawText === FAVORITES_SOURCE_TRADE_SERVICE ||
+      rawText === FAVORITES_SOURCE_TRADE_SERVICE_RAW
+    ) {
       return "TradeService";
     }
     throw new Error(
@@ -824,5 +837,59 @@ export class FavoritesTabPage extends BasePage {
         `helper before driving the takeoff. Routing to the wrong panel ` +
         `would silently break the audit-trail verification.`
     );
+  }
+
+  /**
+   * Read the concrete item description from the first row of `#resultsGrid`.
+   *
+   * The favourites results grid stamps `data-test-field` from each column's
+   * `dataField` (via `mep-grid-cell.component.ts`). The description column
+   * uses `dataField: 'description'` in the column factory at
+   * `libs/shared/estimating/content-provider/favorite-lists/feature/src/lib/
+   * search-config/columns/column.factory.ts`.
+   *
+   * Distinct from the `leafDescription` returned by
+   * `drillToFirstLeafFromRoot` — that value is a category label (e.g.
+   * "Distribution") from the filter tree, while this value is the concrete
+   * item name (e.g. "30A 480V Disconnect") that the audit trail records as
+   * `itemDescription` after commit. Using this value as a 4th fingerprint
+   * field in Stage-2 audit-trail scans makes the fingerprint run-scoped,
+   * preventing cross-worker collisions if the suite is ever scaled beyond
+   * `workers=1`.
+   *
+   * Returns an empty string if the `[data-test-field="description"]` cell
+   * is absent (e.g. the column factory has changed). Callers that use this
+   * value as a fingerprint filter should treat an empty return as a signal
+   * to fall back to the 3-field fingerprint rather than failing immediately.
+   *
+   * Must be called BEFORE `selectFirstResult` while the row is still
+   * in its unselected state (the same constraint as `getFirstResultRowSource`).
+   */
+  async getFirstResultRowDescription(): Promise<string> {
+    const firstRow = this.resultRows.first();
+    await expect(firstRow, {
+      message:
+        "[FavoritesTabPage.getFirstResultRowDescription] No result row to " +
+        "read the description from. Did the caller forget to invoke " +
+        "`drillToFirstLeafFromRoot` (or `selectFavoriteList`) before this " +
+        "method?",
+    }).toBeVisible({ timeout: 15_000 });
+
+    const descriptionCell = firstRow.locator('[data-test-field="description"]');
+    const isVisible = await descriptionCell.isVisible();
+    if (!isVisible) {
+      // The column may be absent on some grid configurations; return empty
+      // so callers can fall back to the 3-field fingerprint gracefully.
+      console.warn(
+        "[FavoritesTabPage.getFirstResultRowDescription] " +
+          "[data-test-field=\"description\"] cell is not visible on the first " +
+          "result row. The column factory may have changed (see " +
+          "`favorite-lists/feature/src/lib/search-config/columns/" +
+          "column.factory.ts`). Returning empty string — Stage-2 fingerprint " +
+          "will fall back to 3-field mode (catalog + count + drawingId)."
+      );
+      return "";
+    }
+    return ((await descriptionCell.textContent()) ?? "").trim();
   }
 }

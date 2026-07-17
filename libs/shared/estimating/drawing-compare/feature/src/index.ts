@@ -8,5 +8,3 @@ export * from './lib/components/compare-drawings-toolbar/compare-drawings-toolba
 export * from './lib/components/compare-drawings-list/compare-drawings-list.component';
 export * from './lib/services/saved-overlays.service';
 export * from './lib/containers/drawing-compare-setup/drawing-compare-setup-container.component';
-
-

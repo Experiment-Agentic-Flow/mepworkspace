@@ -68,7 +68,7 @@ export class WorkPackagesFilterBarComponent {
     typeof window !== 'undefined' &&
       window.matchMedia(`(max-width: ${WorkPackagesFilterBarComponent.compactBulkActionsBreakpointPx}px)`).matches
       ? 'xs'
-      : 'sm',
+      : 'sm'
   );
 
   constructor() {
@@ -89,16 +89,12 @@ export class WorkPackagesFilterBarComponent {
     initialValue: this.iconModeService.getMode(),
   });
 
-  readonly tableViewIconName = computed(() =>
-    this.iconSetMode() === 'new' ? 'table' : 'view_list',
-  );
+  readonly tableViewIconName = computed(() => (this.iconSetMode() === 'new' ? 'table' : 'view_list'));
 
-  readonly boardPrioritizeIconName = computed(() =>
-    this.iconSetMode() === 'new' ? 'kanban' : 'dashboard',
-  );
+  readonly boardPrioritizeIconName = computed(() => (this.iconSetMode() === 'new' ? 'kanban' : 'dashboard'));
 
   readonly columnChooserIconName = computed(() =>
-    this.iconSetMode() === 'new' ? 'square-split-horizontal' : 'columns',
+    this.iconSetMode() === 'new' ? 'square-split-horizontal' : 'columns'
   );
 
   // Using signal inputs to prevent flickering on initial render

@@ -1,6 +1,13 @@
 import { Injectable, signal, computed } from '@angular/core';
 import { moveItemInArray } from '@angular/cdk/drag-drop';
-import { Workshop, WorkArea, WorkshopStatus, DEFAULT_WORKSHOPS, RoutingRule, DEFAULT_ROUTING_RULES } from '../models/workshop.model';
+import {
+  Workshop,
+  WorkArea,
+  WorkshopStatus,
+  DEFAULT_WORKSHOPS,
+  RoutingRule,
+  DEFAULT_ROUTING_RULES,
+} from '../models/workshop.model';
 
 /**
  * Centralized service for managing the shop structure (workshops and work areas).
@@ -25,7 +32,7 @@ export class ShopStructureService {
   /** The currently selected workshop object */
   readonly selectedWorkshop = computed(() => {
     const id = this.selectedWorkshopIdSignal();
-    return id ? this.workshopsSignal().find((ws) => ws.id === id) ?? null : null;
+    return id ? (this.workshopsSignal().find((ws) => ws.id === id) ?? null) : null;
   });
 
   /** Work areas belonging to the currently selected workshop */
@@ -61,10 +68,11 @@ export class ShopStructureService {
     return newWorkshop;
   }
 
-  updateWorkshop(id: string, changes: Partial<Pick<Workshop, 'name' | 'code' | 'description' | 'status' | 'color' | 'sortOrder'>>): void {
-    this.workshopsSignal.update((workshops) =>
-      workshops.map((ws) => (ws.id === id ? { ...ws, ...changes } : ws))
-    );
+  updateWorkshop(
+    id: string,
+    changes: Partial<Pick<Workshop, 'name' | 'code' | 'description' | 'status' | 'color' | 'sortOrder'>>
+  ): void {
+    this.workshopsSignal.update((workshops) => workshops.map((ws) => (ws.id === id ? { ...ws, ...changes } : ws)));
   }
 
   deleteWorkshop(id: string): void {
@@ -89,7 +97,10 @@ export class ShopStructureService {
     return normalized;
   }
 
-  updateWorkArea(workAreaId: string, changes: Partial<Pick<WorkArea, 'name' | 'code' | 'description' | 'color' | 'sortOrder' | 'workflowId'>>): void {
+  updateWorkArea(
+    workAreaId: string,
+    changes: Partial<Pick<WorkArea, 'name' | 'code' | 'description' | 'color' | 'sortOrder' | 'workflowId'>>
+  ): void {
     this.workshopsSignal.update((workshops) =>
       workshops.map((ws) => ({
         ...ws,
@@ -192,9 +203,7 @@ export class ShopStructureService {
   }
 
   updateRoutingRule(id: string, changes: Partial<Omit<RoutingRule, 'id'>>): void {
-    this.routingRulesSignal.update((rules) =>
-      rules.map((r) => (r.id === id ? { ...r, ...changes } : r))
-    );
+    this.routingRulesSignal.update((rules) => rules.map((r) => (r.id === id ? { ...r, ...changes } : r)));
   }
 
   deleteRoutingRule(id: string): void {

@@ -1,0 +1,24 @@
+{
+  "name": "fabui-assemblies-data-access",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/fabui/assemblies/data-access/src",
+  "prefix": "lib",
+  "tags": ["scope:fabui-assemblies", "type:data-access", "domain:fabui"],
+  "projectType": "library",
+  "targets": {
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "jestConfig": "libs/fabui/assemblies/data-access/jest.config.ts",
+        "tsConfig": "libs/fabui/assemblies/data-access/tsconfig.spec.json"
+      },
+      "outputs": ["{workspaceRoot}/testreports/fabui-assemblies-data-access"]
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint",
+      "options": {
+        "lintFilePatterns": ["libs/fabui/assemblies/data-access/**/*.ts", "libs/fabui/assemblies/data-access/**/*.html"]
+      }
+    }
+  }
+}

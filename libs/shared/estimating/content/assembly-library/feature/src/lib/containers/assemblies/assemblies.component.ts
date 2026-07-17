@@ -160,25 +160,22 @@ export class AssembliesComponent {
         .selectTranslate('designationsAutoCreate.createDesignationsFromListTitle', {}, this.translationScope)
         .pipe(take(1))
         .subscribe((translatedText) => {
-         this.scheduleReaderTile = translatedText;
+          this.scheduleReaderTile = translatedText;
         });
-      
-       this.translocoService
+
+      this.translocoService
         .selectTranslate('designationsAutoCreate.createDesignationsFromListDescription', {}, this.translationScope)
         .pipe(take(1))
         .subscribe((translatedText) => {
-         this.scheduleReaderDescription = translatedText;
-        }); 
+          this.scheduleReaderDescription = translatedText;
+        });
 
       this.translocoService
         .selectTranslate('designationsAutoCreate.processSchedulesButton', {}, this.translationScope)
         .pipe(take(1))
         .subscribe((translatedText) => {
           this.processButtonText = translatedText;
-      }); 
-
-
-      
+        });
     }
     this.estimateId =
       this.assemblyCategory === AssemblyCategory.Designation ? this.estimatesApi.selectedEstimateId() : null;
@@ -216,8 +213,8 @@ export class AssembliesComponent {
     const listCategories = 'Estimating:Designations';
     const estimateId = this.estimatesApi.selectedEstimateId();
 
-    const batchSchedules = schedules.map(schedule => ({
-      designations: schedule.designations.map(designation => ({
+    const batchSchedules = schedules.map((schedule) => ({
+      designations: schedule.designations.map((designation) => ({
         ...designation,
         scheduleCategory: schedule.category,
         assemblyCategory: AssemblyCategory.Designation,
@@ -230,11 +227,7 @@ export class AssembliesComponent {
       drawingId: schedule.drawingId,
     }));
 
-    this.schedulesApi.createAiDesignationsAndContentList(
-      estimateId,
-      listCategories,
-      batchSchedules
-    );
+    this.schedulesApi.createAiDesignationsAndContentList(estimateId, listCategories, batchSchedules);
   }
 
   onCancelButtonClicked() {
@@ -246,10 +239,10 @@ export class AssembliesComponent {
       this.showInProgressSpinner = false;
       this.closePopUp();
       this.schedulesApi.createSchedulesComplete();
-      if (this.schedulesApi.aiSchedulesCreated().some(schedule => schedule.status === AIScheduleStatus.failure)) {
+      if (this.schedulesApi.aiSchedulesCreated().some((schedule) => schedule.status === AIScheduleStatus.failure)) {
         this.toastService.error(
           this.translocoService.translate('assemblies.designationsAutoCreate.createDesignationsFailed')
-        )
+        );
       }
       this.schedulesApi.deleteAllSchedules();
     }

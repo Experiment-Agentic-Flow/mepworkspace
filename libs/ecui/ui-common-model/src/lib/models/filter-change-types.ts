@@ -5,5 +5,5 @@ export enum FilterChangeTypes {
   SelectAll,
   ConditionChanged,
   ConditionInputChanged,
-  AndOr
+  AndOr,
 }

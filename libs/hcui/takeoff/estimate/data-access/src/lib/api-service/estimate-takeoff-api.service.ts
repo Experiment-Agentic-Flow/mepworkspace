@@ -22,6 +22,8 @@ export class EstimateTakeoffApiService implements EstimateTakeoffApi {
   }>;
   readonly toggleTakeoff$: Observable<{ toggleTakeoff: boolean }>;
   readonly isAssemblyReplaced: Signal<boolean>;
+  readonly isLineItemReplaced$: Observable<boolean>;
+  readonly selectedLineItem$: Observable<EstimateLineItem>;
 
   constructor(
     private estimateTakeoffFacade: EstimateTakeoffFacade,
@@ -30,6 +32,8 @@ export class EstimateTakeoffApiService implements EstimateTakeoffApi {
     this.linkAnnotation$ = this.estimateTakeoffFacade.linkAnnotation$;
     this.toggleTakeoff$ = this.estimateTakeoffFacade.toggleTakeoff$;
     this.isAssemblyReplaced = this.estimateTakeoffFacade.isAssemblyReplaced;
+    this.isLineItemReplaced$ = this.estimateTakeoffFacade.isLineItemReplaced$;
+    this.selectedLineItem$ = this.estimateTakeoffFacade.selectedLineItem$;
   }
 
   getSelectedItems(): EstimateLineItem[] {

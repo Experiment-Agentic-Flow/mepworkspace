@@ -203,7 +203,10 @@ export class FabuiPanelComponent {
     }
   }
 
-  private emitSizeChange(event: ResizableSizeEvent | null | undefined, emit: (payload: { size: number }) => void): void {
+  private emitSizeChange(
+    event: ResizableSizeEvent | null | undefined,
+    emit: (payload: { size: number }) => void
+  ): void {
     if (!event) {
       return;
     }

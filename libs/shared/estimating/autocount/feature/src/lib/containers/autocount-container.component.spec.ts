@@ -547,6 +547,39 @@ describe('AutoCountContainerComponent', () => {
       });
     });
 
+    describe.each([AutocountContextType.DrawingPrimarySearch, AutocountContextType.DefiningPrimarySearch])(
+      'on %s',
+      (contextType) => {
+        it('should keep the autocount search active even when the panel is closed', () => {
+          const activeContext$ = new BehaviorSubject<AutocountContext>({ type: AutocountContextType.None });
+          autocountFacade.activeContext$ = activeContext$;
+          const activeContext = signal<AutocountContext>({ type: AutocountContextType.None });
+          autocountFacade.activeContext = activeContext;
+
+          createComponent();
+
+          activeContext$.next({ type: AutocountContextType.ListingResults });
+          activeContext.set({ type: AutocountContextType.ListingResults });
+
+          const onClose = (sharedGraphicalTakeoffApi.setRightCanvasPanel as jest.Mock).mock.calls[0][0].onClose;
+
+          if (contextType === AutocountContextType.DefiningPrimarySearch) {
+            const area = { source: 'test' } as PatternSearchArea;
+            activeContext$.next({ type: contextType, area });
+            activeContext.set({ type: contextType, area });
+          } else {
+            const context = { type: contextType } as AutocountContext;
+            activeContext$.next(context);
+            activeContext.set(context);
+          }
+
+          onClose();
+
+          expect(autocountFacade.resetContext).not.toHaveBeenCalled();
+        });
+      }
+    );
+
     describe('on DefiningSecondarySearch', () => {
       it('should close tool and snackbar, and initialize the search popup', () => {
         const activeContext$ = new BehaviorSubject<AutocountContext>({ type: AutocountContextType.None });

@@ -110,10 +110,6 @@ describe('HomePageComponent', () => {
   it('provideContext returns expected context object', async () => {
     const result = await component.provideContext();
     expect(result).toEqual({
-      tools: {
-        runTime: {},
-        global: {},
-      },
       runContext: {
         context: [
           {

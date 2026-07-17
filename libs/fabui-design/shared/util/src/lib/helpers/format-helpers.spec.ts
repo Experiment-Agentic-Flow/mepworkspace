@@ -278,9 +278,7 @@ describe('formatFilterCountDisplay', () => {
 
 describe('formatFilterCountAriaLabel', () => {
   it('should return full showing phrase when total is greater than zero', () => {
-    expect(formatFilterCountAriaLabel(15, 15, 'work packages')).toBe(
-      'Showing 15 of 15 work packages',
-    );
+    expect(formatFilterCountAriaLabel(15, 15, 'work packages')).toBe('Showing 15 of 15 work packages');
   });
 
   it('should return filtered entity label when total is zero', () => {

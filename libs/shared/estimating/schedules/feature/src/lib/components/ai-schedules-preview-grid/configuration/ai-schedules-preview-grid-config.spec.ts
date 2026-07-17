@@ -28,7 +28,7 @@ describe('AiDesignationsPreviewGridConfig', () => {
 
   describe('getGridColumns', () => {
     it('should provide the right columns to the grid', () => {
-      const dataFields = ['key','description'];
+      const dataFields = ['key', 'description'];
       const config = TestBed.inject(AiSchedulesPreviewGridConfig);
       const columnDefinitions = TestBed.inject(AiSchedulesPreviewGridColumnDefinition);
       const designationKeySpy = jest.spyOn(columnDefinitions, 'designationKey', 'get');

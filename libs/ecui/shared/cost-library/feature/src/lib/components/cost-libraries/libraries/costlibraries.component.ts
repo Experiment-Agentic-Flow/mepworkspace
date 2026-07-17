@@ -6,7 +6,7 @@ import { TranslocoService } from '@jsverse/transloco';
   selector: 'twineworkspace-costlibraries',
   templateUrl: './costlibraries.component.html',
   styleUrls: ['./costlibraries.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class CostLibrariesComponent {
   isNotFound = false;
@@ -17,7 +17,11 @@ export class CostLibrariesComponent {
   showAlert = false;
   @Output() loaderStatus = new EventEmitter<{ showLoader: boolean }>();
 
-  constructor(private router: Router, private translation: TranslocoService, private route: ActivatedRoute) {
+  constructor(
+    private router: Router,
+    private translation: TranslocoService,
+    private route: ActivatedRoute
+  ) {
     this.notFound = this.translation.translate('costLibrary.costLibraryNotFound');
     this.timeOut = this.translation.translate('costLibrary.timeOut');
     this.alertMessage = this.translation.translate('costLibrary.alertMessage');

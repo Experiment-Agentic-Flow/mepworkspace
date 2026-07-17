@@ -11,7 +11,7 @@ import { DxTemplateModule } from 'devextreme-angular/core';
       [attr.data-test-row]="cell.rowIndex"
       [attr.data-test-field]="cell.column.dataField"
     >
-    {{ formatFlatSheetPrice(cell.data[cell.column.dataField]) }}
+      {{ formatFlatSheetPrice(cell.data[cell.column.dataField]) }}
     </div>
   `,
   standalone: true,

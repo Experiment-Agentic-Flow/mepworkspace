@@ -117,7 +117,8 @@ describe('DatabaseTablesResolver', () => {
   });
 
   describe('general', () => {
-    it('should be created', () => { // COVERAGE_ONLY
+    it('should be created', () => {
+      // COVERAGE_ONLY
       expect(service).toBeTruthy();
     });
   });

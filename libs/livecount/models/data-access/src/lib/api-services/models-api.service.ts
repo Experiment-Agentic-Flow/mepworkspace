@@ -20,4 +20,24 @@ export class ModelsApiService implements ModelsApi {
   updateModels(update3DModelRequest: Update3DModelRequest[]): void {
     this.modelsFacade.updateModels(update3DModelRequest);
   }
+
+  handleDeleteModelsSignalRSuccess(modelIds: string[]): void {
+    this.modelsFacade.handleDeleteModelsSignalRSuccess(modelIds);
+  }
+
+  handleDeleteModelsSignalRFailure(error: string): void {
+    this.modelsFacade.handleDeleteModelsSignalRFailure(error);
+  }
+
+  handleModelConversionSuccess(jobModelId: string): void {
+    this.modelsFacade.handleModelConversionSuccess(jobModelId);
+  }
+
+  handleModelConversionFailure(jobModelId: string): void {
+    this.modelsFacade.handleModelConversionFailure(jobModelId);
+  }
+
+  updateModelConversionInProgress(percentage: number): void {
+    this.modelsFacade.updateModelConversionInProgress(percentage);
+  }
 }

@@ -1,4 +1,4 @@
-import { createColumnOptions, rowSelectorColumn } from "./column-options";
+import { createColumnOptions, rowSelectorColumn } from './column-options';
 
 describe('createColumnOptions', () => {
   it('should validate that a dataField has been specified', () => {
@@ -33,7 +33,7 @@ describe('createColumnOptions', () => {
       allowSorting: true,
       allowReordering: false,
       allowResizing: false,
-      allowGrouping: true
+      allowGrouping: true,
     });
 
     expect(options.alignment).toEqual('right');
@@ -57,5 +57,5 @@ describe('createColumnOptions', () => {
     expect(column.cssClass).toEqual('row-selector');
     expect(column.width).toEqual(40);
     expect(column.showInColumnChooser).toEqual(false);
-  })
+  });
 });

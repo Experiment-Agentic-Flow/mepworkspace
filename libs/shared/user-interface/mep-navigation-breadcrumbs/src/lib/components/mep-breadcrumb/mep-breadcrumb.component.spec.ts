@@ -8,20 +8,16 @@ describe('NavigationBreadcrumbsComponent', () => {
   let component: MepBreadcrumbComponent;
   let fixture: ComponentFixture<MepBreadcrumbComponent>;
 
-  beforeEach(
-    waitForAsync(() => {
-      const routerStub: Router = {
-        navigate: () => { },
-      } as any;
-      TestBed.configureTestingModule({
-        imports: [RouterTestingModule],
-        declarations: [MepBreadcrumbComponent],
-        providers: [{ provide: Router, useFactory: () => routerStub },
-        provideZoneChangeDetection()
-      ],
-      }).compileComponents();
-    })
-  );
+  beforeEach(waitForAsync(() => {
+    const routerStub: Router = {
+      navigate: () => {},
+    } as any;
+    TestBed.configureTestingModule({
+      imports: [RouterTestingModule],
+      declarations: [MepBreadcrumbComponent],
+      providers: [{ provide: Router, useFactory: () => routerStub }, provideZoneChangeDetection()],
+    }).compileComponents();
+  }));
 
   beforeEach(() => {
     fixture = TestBed.createComponent(MepBreadcrumbComponent);

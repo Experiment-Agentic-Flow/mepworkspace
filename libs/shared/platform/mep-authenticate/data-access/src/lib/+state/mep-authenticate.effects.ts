@@ -3,7 +3,19 @@ import { Router } from '@angular/router';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { pessimisticUpdate } from '@ngrx/router-store/data-persistence';
 import { from, lastValueFrom, Observable, of, timer } from 'rxjs';
-import { catchError, concatMap, delay, filter, map, mergeMap, retry, switchMap, take, tap, withLatestFrom } from 'rxjs/operators';
+import {
+  catchError,
+  concatMap,
+  delay,
+  filter,
+  map,
+  mergeMap,
+  retry,
+  switchMap,
+  take,
+  tap,
+  withLatestFrom,
+} from 'rxjs/operators';
 import { MepCredentialService } from '../services/mep-credential.service';
 import { TokenParserService } from '../services/token-parser.service';
 import {
@@ -112,9 +124,9 @@ export class MepAuthenticateEffects {
         return this.mepCredentialService.deleteSession(sessionToken.accessToken).pipe(
           map(() => new SessionDeleted()),
           catchError((err) => of(new DeleteSessionError()))
-        )    
+        );
       })
-    )    
+    )
   );
 
   authorize$ = createEffect(() =>
@@ -179,7 +191,9 @@ export class MepAuthenticateEffects {
         MepAuthenticateActionTypes.TokenRefreshDelegatedSuccess
       ),
       map((action: SetToken | AuthenticatedLogin | TokenRefreshSuccess | TokenRefreshDelegatedSuccess) =>
-        action instanceof TokenRefreshSuccess || action instanceof TokenRefreshDelegatedSuccess ? action.payload.refreshedToken : action.payload
+        action instanceof TokenRefreshSuccess || action instanceof TokenRefreshDelegatedSuccess
+          ? action.payload.refreshedToken
+          : action.payload
       ),
       filter((sessionToken) => sessionToken && !!sessionToken.idToken),
       switchMap((sessionToken) => {
@@ -193,14 +207,16 @@ export class MepAuthenticateEffects {
       switchMap(([expiringToken, currentTokenInStore]) => {
         if (currentTokenInStore && new Date(currentTokenInStore.expires) > new Date(expiringToken.expires)) {
           // This rarely happens since all tabs will try to refresh the token at the same time.
-          return of(new TokenRefreshDelegatedSuccess({ refreshedToken: currentTokenInStore, expiredToken: expiringToken }));
+          return of(
+            new TokenRefreshDelegatedSuccess({ refreshedToken: currentTokenInStore, expiredToken: expiringToken })
+          );
         }
 
         // the promise returned by navigator.locks.request will be converted into an Observable.
-        const releasePromise = this.handleTokenRefreshLock(expiringToken);        
-        
+        const releasePromise = this.handleTokenRefreshLock(expiringToken);
+
         return from(releasePromise).pipe(
-          switchMap(result => {
+          switchMap((result) => {
             // If the lock logic decided this tab is a follower, start the polling observable.
             if (result.type === MepAuthenticateActionTypes.TokenRefreshDelegated) {
               return this.createFollowerPollingObservable(result.expiringToken);
@@ -219,7 +235,9 @@ export class MepAuthenticateEffects {
   );
 
   // Handles the logic for acquiring a lock and refreshing the token.
-  private async handleTokenRefreshLock(expiringToken: SessionToken) : Promise<TokenRefreshSuccess | TokenRefreshFailed | TokenRefreshDelegated> {
+  private async handleTokenRefreshLock(
+    expiringToken: SessionToken
+  ): Promise<TokenRefreshSuccess | TokenRefreshFailed | TokenRefreshDelegated> {
     return navigator.locks.request('TOKEN_REFRESH_LOCK', { ifAvailable: true }, async (lock) => {
       if (!lock) {
         // The lock was not acquired because another tab holds it. This tab will now listen for an updated state.
@@ -227,21 +245,23 @@ export class MepAuthenticateEffects {
       }
 
       // Lock acquired, this tab is now the leader
-      return await lastValueFrom( // Convert the observable to a promise to match the lock API
+      return await lastValueFrom(
+        // Convert the observable to a promise to match the lock API
         this.mepCredentialService.refreshToken(expiringToken.accessToken).pipe(
           retry({
-              count: this.TOKEN_REFRESH_RETRY_COUNT, // Total attempts = 1 initial + 4 retries
-              delay: (error, retryCount) => {
-                console.warn(`[${new Date().toISOString()}] Token refresh attempt ${retryCount} failed. Retrying in 1 minute...`, error);
-                return timer(this.TOKEN_REFRESH_RETRY_INTERVAL_MS); // Wait for 1 minute before retrying
-              }
-            }),
-          map(
-            (newSessionToken) => {        
-              // Nominal case for the leader tab
-              return new TokenRefreshSuccess({ refreshedToken: newSessionToken, expiredToken: expiringToken })
-            }
-          ),
+            count: this.TOKEN_REFRESH_RETRY_COUNT, // Total attempts = 1 initial + 4 retries
+            delay: (error, retryCount) => {
+              console.warn(
+                `[${new Date().toISOString()}] Token refresh attempt ${retryCount} failed. Retrying in 1 minute...`,
+                error
+              );
+              return timer(this.TOKEN_REFRESH_RETRY_INTERVAL_MS); // Wait for 1 minute before retrying
+            },
+          }),
+          map((newSessionToken) => {
+            // Nominal case for the leader tab
+            return new TokenRefreshSuccess({ refreshedToken: newSessionToken, expiredToken: expiringToken });
+          }),
           catchError((error) => {
             // Token refresh failed after all retries. Dispatch a final failure action.
             return of(new TokenRefreshFailed(expiringToken));
@@ -253,36 +273,44 @@ export class MepAuthenticateEffects {
 
   // Helper function for the follower/polling logic.
   // This is needed to ensure that followers will still register for an automatic token refresh, since the previous leader tab can be closed.
-  public createFollowerPollingObservable(expiringToken: SessionToken): Observable<TokenRefreshDelegatedSuccess | TokenRefreshFailed> {
+  public createFollowerPollingObservable(
+    expiringToken: SessionToken
+  ): Observable<TokenRefreshDelegatedSuccess | TokenRefreshFailed> {
     // The poller runs immediately, then every minute, up to the max retry count. Note that the new token will be available in the store
     // right away after the leader tab refreshes it and can be used for API calls. This one minute interval represents the time until
     // this tab will register itself for the next token refresh.
     return timer(0, this.TOKEN_POLLING_RETRY_INTERVAL_MS).pipe(
       take(1 + this.TOKEN_REFRESH_RETRY_COUNT), // 1 initial check + retries
       concatMap((attemptIndex) =>
-        this.mepAuthenticateFacade.sessionToken$.pipe( // For each try, get the current token from the store
+        this.mepAuthenticateFacade.sessionToken$.pipe(
+          // For each try, get the current token from the store
           take(1),
           map((currentTokenInStore) => {
             if (currentTokenInStore && new Date(currentTokenInStore.expires) > new Date(expiringToken.expires)) {
               // A newer token has appeared in the store.
-              return new TokenRefreshDelegatedSuccess({ refreshedToken: currentTokenInStore, expiredToken: expiringToken });
+              return new TokenRefreshDelegatedSuccess({
+                refreshedToken: currentTokenInStore,
+                expiredToken: expiringToken,
+              });
             }
 
             // All attempts are exhausted, the token refresh was probably not successful in the leader tab or it was not synchronized in the store.
             if (attemptIndex >= this.TOKEN_REFRESH_RETRY_COUNT) {
-              console.error(`[${new Date().toISOString()}] Delegated poll FAILED. Token was not refreshed after all attempts.`);
+              console.error(
+                `[${new Date().toISOString()}] Delegated poll FAILED. Token was not refreshed after all attempts.`
+              );
               return new TokenRefreshFailed(expiringToken);
             }
-            
+
             // Token not yet refreshed. It usually picks it up on the second try.
             return null; // Return null to be filtered out, allowing the polling to continue.
           })
         )
       ),
       // Filter out the nulls (retries) and only let success or final failure pass through.
-      filter(action => action !== null),
+      filter((action) => action !== null),
       // Ensure the stream completes after the first success or final failure.
-      take(1) 
+      take(1)
     );
   }
 }

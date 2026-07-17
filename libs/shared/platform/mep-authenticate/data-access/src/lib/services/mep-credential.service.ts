@@ -56,8 +56,7 @@ export class MepCredentialService {
   }
 
   public deleteSession(accessToken: string) {
-    return this.http
-      .delete(`${this.authorizationBaseURI}/session/${accessToken}`);      
+    return this.http.delete(`${this.authorizationBaseURI}/session/${accessToken}`);
   }
 
   /**

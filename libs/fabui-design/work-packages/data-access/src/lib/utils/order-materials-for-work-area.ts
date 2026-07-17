@@ -42,10 +42,7 @@ const WORK_AREA_PRIMARY_MATERIALS = buildWorkAreaPrimaryMaterials();
  * Reorder materials so those routed to the given work area appear first.
  * Preserves relative order within primary and secondary groups.
  */
-export function orderMaterialsForWorkArea(
-  materials: readonly Material[],
-  workAreaSlug?: string | null,
-): Material[] {
+export function orderMaterialsForWorkArea(materials: readonly Material[], workAreaSlug?: string | null): Material[] {
   if (!materials.length) {
     return [];
   }
@@ -80,7 +77,7 @@ export function orderMaterialsForWorkArea(
 export function getDisplayMaterialsForWorkArea(
   materials: readonly Material[],
   workAreaSlug: string | null | undefined,
-  maxDisplay: number,
+  maxDisplay: number
 ): { display: Material[]; overflow: number; overflowMaterials: Material[] } {
   const ordered = orderMaterialsForWorkArea(materials, workAreaSlug);
   return {

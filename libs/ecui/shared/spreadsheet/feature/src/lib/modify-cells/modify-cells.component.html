@@ -1,16 +1,19 @@
-<div class="w-100 h-100 modify-cells-frame" *transloco="let tl; read: 'spreadsheet.modifyCells'" (keydown)="onKeyDown($event)">
+<div
+  class="w-100 h-100 modify-cells-frame"
+  *transloco="let tl; read: 'spreadsheet.modifyCells'"
+  (keydown)="onKeyDown($event)"
+>
   <div class="row mb-3">
-    <div id="{{id}}-id" class="modal-title">{{tl('title')}}</div>
+    <div id="{{ id }}-id" class="modal-title">{{ tl('title') }}</div>
   </div>
 
   <div id="content" class="row mb-3 modify-cells-content">
     <div class="col">
-
       <div class="row mb-3">
         <div class="col">
           <input-label
             [label]="tl('operationsLabel')"
-            style="padding-bottom: 4px;"
+            style="padding-bottom: 4px"
             inputId="label2"
             [hasValue]="true"
             [alwaysShowLabel]="true"
@@ -23,7 +26,7 @@
             height="37px"
             width="100%"
             menuWidth="100%"
-            [menuHeight]="(operationSource.length * 38) + 'px'"
+            [menuHeight]="operationSource.length * 38 + 'px'"
             icon="arrow_drop_down"
             iconColor="#363545"
             iconSize="24px"
@@ -35,94 +38,108 @@
         </div>
       </div>
 
-      @if (searchProvider)
-      {
-      <div class="row mb-3">
-        <div class="col">
-          <auto-complete
-            [rightIconIsMaterial]="true"
-            [rightIcon]="'chevron_down'"
-            iconSize="20px"
-            height="37px"
-            inputDivHeight="35px"
-            width="100%"
-            menuWidth="100%"
-            menuHeight="75px"
-            [id]="'auto-complete'"
-            [label]="tl('valueLabel')"
-            [title]="tl('valueLabel')"
-            [includeMagicLabel]="true"
-            [alwaysShowLabel]="true"
-            placeHolder=""
-            [textInput]="textInputLogic"
-            [searchProvider]="searchProvider"
-            [escapeKeyReverts]="true"
-            [overrideCss]= "true"
-            [isBubbleErrorToolTip]="true"
-            (suggestionSelected)="onAutoCompleteSelected($event)"
-            (suggestionEntered)="onAutoCompleteEntered()"
-          ></auto-complete>
+      @if (searchProvider) {
+        <div class="row mb-3">
+          <div class="col">
+            <auto-complete
+              [rightIconIsMaterial]="true"
+              [rightIcon]="'chevron_down'"
+              iconSize="20px"
+              height="37px"
+              inputDivHeight="35px"
+              width="100%"
+              menuWidth="100%"
+              menuHeight="75px"
+              [id]="'auto-complete'"
+              [label]="tl('valueLabel')"
+              [title]="tl('valueLabel')"
+              [includeMagicLabel]="true"
+              [alwaysShowLabel]="true"
+              placeHolder=""
+              [textInput]="textInputLogic"
+              [searchProvider]="searchProvider"
+              [escapeKeyReverts]="true"
+              [overrideCss]="true"
+              [isBubbleErrorToolTip]="true"
+              (suggestionSelected)="onAutoCompleteSelected($event)"
+              (suggestionEntered)="onAutoCompleteEntered()"
+            ></auto-complete>
+          </div>
         </div>
-      </div>
-      }
-      @else
-      {
-      <div class="row mb-3">
-        <div class="col">
-          <text-input 
-            [id]="id + '-input'"
-            [textInput]="textInputLogic"
-            [alwaysShowLabel]="true"
-            [includeMagicLabel]="true"
-            [label]="tl('valueLabel')"
-            [rightPlaceholder]="isPercentOperation ? '%' : ''"
-            [isCssMedium]="true"
-            [escapeKeyReverts]="true"
-            [isBubbleErrorToolTip]="true"
-            [maxLength]="maxLengthInputText + 1"
-            (inputTextChanged)="onInputTextChanged()"
-            (keyup)="onKeyUpInput($event)">
-          </text-input>
+      } @else {
+        <div class="row mb-3">
+          <div class="col">
+            <text-input
+              [id]="id + '-input'"
+              [textInput]="textInputLogic"
+              [alwaysShowLabel]="true"
+              [includeMagicLabel]="true"
+              [label]="tl('valueLabel')"
+              [rightPlaceholder]="isPercentOperation ? '%' : ''"
+              [isCssMedium]="true"
+              [escapeKeyReverts]="true"
+              [isBubbleErrorToolTip]="true"
+              [maxLength]="maxLengthInputText + 1"
+              (inputTextChanged)="onInputTextChanged()"
+              (keyup)="onKeyUpInput($event)"
+            >
+            </text-input>
+          </div>
         </div>
-      </div>
       }
 
-      <div class="row mb-2" style="cursor:pointer">
+      <div class="row mb-2" style="cursor: pointer">
         <div class="col-auto">
           <custom-checkbox
             id="checkbox-skip"
             [value]="id + '-skipEmptyCells'"
             [checked]="skipEmptyCells"
             (onCheckbox)="onSkipCheckboxClicked()"
-            [disabled]= "false">
+            [disabled]="false"
+          >
           </custom-checkbox>
         </div>
         <div class="col" (click)="onSkipCheckboxClicked()">
-          {{tl(isStringData ? 'skipBlankCells' : 'skipZeroCells')}}
+          {{ tl(isStringData ? 'skipBlankCells' : 'skipZeroCells') }}
         </div>
       </div>
     </div>
   </div>
 
-  @if (showContentErrorMessage)
-  {
+  @if (showContentErrorMessage) {
     <div id="content-error" class="row mb-3 modify-cells-content-error">
-      <div class="col" id="{{id}}-contentErrorMessage">
-        {{contentErrorMessage}}
+      <div class="col" id="{{ id }}-contentErrorMessage">
+        {{ contentErrorMessage }}
       </div>
     </div>
   }
 
-  <div id="{{id}}-buttons" class="row justify-content-between" *transloco="let tl2; read: ''">
+  <div id="{{ id }}-buttons" class="row justify-content-between" *transloco="let tl2; read: ''">
     <div class="col">
-      <primary-button [id]="id + '-cancel'" [text]="tl2('cancelButton')" (onButton)="onCancelClicked()" [isButtonMedium]="true" width="112px"
-        height="32px" borderRadius="2px" [isColorChanged]="true">
+      <primary-button
+        [id]="id + '-cancel'"
+        [text]="tl2('cancelButton')"
+        (onButton)="onCancelClicked()"
+        [isButtonMedium]="true"
+        width="112px"
+        height="32px"
+        borderRadius="2px"
+        [isColorChanged]="true"
+      >
       </primary-button>
     </div>
 
     <div class="col-auto">
-      <primary-button [id]="id + '-ok'" [text]="tl2('okButton')" [disabled]="okDisabled" (onButton)="onOkClicked()" [isButtonMedium]="true"
-        width="112px" height="32px" borderRadius="2px">
+      <primary-button
+        [id]="id + '-ok'"
+        [text]="tl2('okButton')"
+        [disabled]="okDisabled"
+        (onButton)="onOkClicked()"
+        [isButtonMedium]="true"
+        width="112px"
+        height="32px"
+        borderRadius="2px"
+      >
       </primary-button>
     </div>
   </div>

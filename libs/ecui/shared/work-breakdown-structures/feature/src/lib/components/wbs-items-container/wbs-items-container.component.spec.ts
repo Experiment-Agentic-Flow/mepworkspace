@@ -4,8 +4,15 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
-import { UnitRepository } from "@hcworkspace/ecui/shared/units/data-access";
-import { BsConfirmModalComponent, BsSimpleModalComponent, MoreMenuComponent, PrimaryButtonComponent, TextInputComponent, TextInputErrorComponent } from '@hcworkspace/ecui/ui-common';
+import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
+import {
+  BsConfirmModalComponent,
+  BsSimpleModalComponent,
+  MoreMenuComponent,
+  PrimaryButtonComponent,
+  TextInputComponent,
+  TextInputErrorComponent,
+} from '@hcworkspace/ecui/ui-common';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { Store, StoreModule } from '@ngrx/store';
@@ -28,10 +35,10 @@ describe('WbsItemsContainerComponent', () => {
   const unitRepositoryStub = <any>{
     getUnits: () => {
       return of([]);
-    }
+    },
   };
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     jest.resetAllMocks();
     wbsHierarchy = WbsHierarchy.createSimpleHierarchy('wh1');
 
@@ -45,7 +52,7 @@ describe('WbsItemsContainerComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
         TranslocoLocaleModule,
         StoreModule.forRoot({}),
@@ -55,15 +62,19 @@ describe('WbsItemsContainerComponent', () => {
         WbsSettingsComponent,
         WbsSettingsLevelComponent,
         MockComponent(MoreMenuComponent),
-        TextInputComponent, TextInputErrorComponent, BsSimpleModalComponent, BsConfirmModalComponent, PrimaryButtonComponent
+        TextInputComponent,
+        TextInputErrorComponent,
+        BsSimpleModalComponent,
+        BsConfirmModalComponent,
+        PrimaryButtonComponent,
       ],
       providers: [
         { provide: Store },
         { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://localhost:60888/wbs' } },
         { provide: WorkBreakdownStructuresConfig, useValue: { wbsURI: 'http://localhost:60888/wbs' } },
         { provide: UnitRepository, useFactory: () => unitRepositoryStub },
-        provideZoneChangeDetection()
-      ]
+        provideZoneChangeDetection(),
+      ],
     }).compileComponents();
   });
 
@@ -75,7 +86,8 @@ describe('WbsItemsContainerComponent', () => {
   });
 
   describe('component creation', () => {
-    it('should create', () => { // COVERAGE_ONLY
+    it('should create', () => {
+      // COVERAGE_ONLY
       expect(component).toBeTruthy();
 
       // else part for code coverage

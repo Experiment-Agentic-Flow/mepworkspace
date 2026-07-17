@@ -2,20 +2,28 @@ import { TestBed } from '@angular/core/testing';
 import { Item } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { ItemRow } from '@hcworkspace/ecui/shared/cost-library/feature';
 import { UnitDto, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
-import { CommandState, ModalAdapter, SnackbarService, UserAppSettingManager, ViewColumnInfo, ViewGroupRow, ViewRow, ViewState } from '@hcworkspace/ecui/ui-common';
+import {
+  CommandState,
+  ModalAdapter,
+  SnackbarService,
+  UserAppSettingManager,
+  ViewColumnInfo,
+  ViewGroupRow,
+  ViewRow,
+  ViewState,
+} from '@hcworkspace/ecui/ui-common';
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { UndoRedoStack } from '@hcworkspace/ecui/utils-common';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
-import { SpreadsheetClipboard, } from '@hcworkspace/ecui/ui-common';
+import { SpreadsheetClipboard } from '@hcworkspace/ecui/ui-common';
 import { of, throwError } from 'rxjs';
 import { Estimate } from '../../../data/estimate';
 import { EstimateItem } from '../../../data/estimate-item';
 import { TotalsPageRowItem } from '../../../data/totals-page-row-item';
-import { TotalsPageItemsSpreadsheetRowCellCommandExecuter } from "./totalspageitems-spreadsheetrowcell-commandexecuter";
+import { TotalsPageItemsSpreadsheetRowCellCommandExecuter } from './totalspageitems-spreadsheetrowcell-commandexecuter';
 
 describe('TotalsPageItemsSpreadsheetRowCellCommandExecuter', () => {
-
   let subject: TotalsPageItemsSpreadsheetRowCellCommandExecuter;
   let translation: TranslocoService;
   let viewState: ViewState;
@@ -51,13 +59,11 @@ describe('TotalsPageItemsSpreadsheetRowCellCommandExecuter', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
-        TranslocoLocaleModule
+        TranslocoLocaleModule,
       ],
-      providers: [
-        { provide: UserAppSettingManager, useFactory: () => userAppSettingManagerStub },
-      ]
+      providers: [{ provide: UserAppSettingManager, useFactory: () => userAppSettingManagerStub }],
     }).compileComponents();
   });
 
@@ -73,7 +79,15 @@ describe('TotalsPageItemsSpreadsheetRowCellCommandExecuter', () => {
     translation = TestBed.inject(TranslocoService);
     spreadsheetClipboard = new SpreadsheetClipboard();
     userAppSettingManager = TestBed.inject(UserAppSettingManager);
-    subject = new TotalsPageItemsSpreadsheetRowCellCommandExecuter(viewState, spreadsheetClipboard, undoRedoStack, snackbarService, translation, adapter, userAppSettingManager);
+    subject = new TotalsPageItemsSpreadsheetRowCellCommandExecuter(
+      viewState,
+      spreadsheetClipboard,
+      undoRedoStack,
+      snackbarService,
+      translation,
+      adapter,
+      userAppSettingManager
+    );
   });
 
   describe('executeFilldown', () => {
@@ -162,7 +176,9 @@ describe('TotalsPageItemsSpreadsheetRowCellCommandExecuter', () => {
       jest.spyOn(spreadsheetClipboard, 'containsCellData', 'get').mockReturnValue(false);
       jest.spyOn(spreadsheetClipboard, 'containsRawText', 'get').mockReturnValue(true);
 
-      jest.spyOn(viewState, 'getSelection').mockReturnValue({ isSingleCell: true, ranges: [{ row1: 0, column1: 99 }] } as any);
+      jest
+        .spyOn(viewState, 'getSelection')
+        .mockReturnValue({ isSingleCell: true, ranges: [{ row1: 0, column1: 99 }] } as any);
       jest.spyOn(viewState, 'getColumnAtIndex').mockReturnValue(undefined);
       jest.spyOn(viewState, 'getRowAtIndex').mockReturnValue(row);
 
@@ -170,7 +186,9 @@ describe('TotalsPageItemsSpreadsheetRowCellCommandExecuter', () => {
 
       // Act / Assert
       let result: boolean;
-      expect(() => { result = subject.queryClipboardPaste(state); }).not.toThrow();
+      expect(() => {
+        result = subject.queryClipboardPaste(state);
+      }).not.toThrow();
       expect(result).toBe(false);
       expect(state.isDisabled).toBe(true);
     });
@@ -180,7 +198,9 @@ describe('TotalsPageItemsSpreadsheetRowCellCommandExecuter', () => {
     it('should return true when executed and disable state when no deletable rows are selected', () => {
       const state = new CommandState(true);
 
-      jest.spyOn(subject.viewState, 'getSelection').mockReturnValue({ isSingleRowSelection: false, isRowSelection: true } as any);
+      jest
+        .spyOn(subject.viewState, 'getSelection')
+        .mockReturnValue({ isSingleRowSelection: false, isRowSelection: true } as any);
       jest.spyOn(subject.viewState, 'getSelectedRows').mockReturnValue([]);
 
       subject.queryDelete(state, 1);
@@ -195,7 +215,9 @@ describe('TotalsPageItemsSpreadsheetRowCellCommandExecuter', () => {
       const row = new ViewRow();
       row.dataItem = new EstimateItem(new Estimate('1', 'est'), '2');
       const selectedRowsSpy = jest.spyOn(subject.viewState, 'getSelectedRows').mockReturnValue([row]);
-      const viewStateSpy = jest.spyOn(subject.viewState, 'getSelection').mockReturnValue({ isSingleRowSelection: true, isRowSelection: true } as any);
+      const viewStateSpy = jest
+        .spyOn(subject.viewState, 'getSelection')
+        .mockReturnValue({ isSingleRowSelection: true, isRowSelection: true } as any);
 
       const state = new CommandState(true);
       subject.queryClipboardCut(state, 2);
@@ -214,7 +236,9 @@ describe('TotalsPageItemsSpreadsheetRowCellCommandExecuter', () => {
 
   describe('executeClipboardCopy', () => {
     it('should return false and disable state when no copyable selection exists', () => {
-      const viewStateSpy = jest.spyOn(subject.viewState, 'getSelection').mockReturnValue({ isSingleCell: false, isRowSelection: false } as any);
+      const viewStateSpy = jest
+        .spyOn(subject.viewState, 'getSelection')
+        .mockReturnValue({ isSingleCell: false, isRowSelection: false } as any);
       expect(subject.executeClipboardCopy()).toBeFalsy();
 
       const state = new CommandState(true);
@@ -371,7 +395,6 @@ describe('TotalsPageItemsSpreadsheetRowCellCommandExecuter', () => {
 
   // });
 
-
   // xit("should check for Pasting RawText Clipboard Value", () => {
   //     subject.clipboard = new SpreadsheetClipboard();
   //     subject.clipboard.clipboardRawTextEntry = "test";
@@ -380,7 +403,6 @@ describe('TotalsPageItemsSpreadsheetRowCellCommandExecuter', () => {
   //     let row = new ViewRow();
   //     row.dataItem = new EstimateItem(new Estimate('1', 'est'), '2');
   //     let estimate = new Estimate('1', '1');
-
 
   //     expect(subject.canPasteRawTextClipboardValue(cInfo, row, estimate)).toBeFalsy();
 
@@ -479,7 +501,6 @@ describe('TotalsPageItemsSpreadsheetRowCellCommandExecuter', () => {
 
   // });
 
-
   // xit('should query Clipboard Paste Insert', () => {
 
   //     expect(subject.queryClipboardPasteInsert(new CommandState())).toBeFalsy();
@@ -508,7 +529,6 @@ describe('TotalsPageItemsSpreadsheetRowCellCommandExecuter', () => {
   //     clipRow = new SpreadsheetClipboardRow();
   //     clipRow.entity = new EstimateItem('2', '2');
   //     clipRows.push(clipRow);
-
 
   //     let rows = [];
 
@@ -558,7 +578,6 @@ describe('TotalsPageItemsSpreadsheetRowCellCommandExecuter', () => {
   //     jest.spyOn(subject.viewState.viewTable, 'getRowByIndex').mockReturnValue(undefined);
   //     expect(subject.executeClipboardPasteInsert()).toBeTruthy();
   //     expect(subject.clipboard.rowEntries.length).toBe(1);
-
 
   // })
 });

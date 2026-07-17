@@ -290,7 +290,9 @@
         [selectedValues]="projectType.selectedValues"
         [showSearch]="projectType.showSearch ?? projectType.options.length > 8"
         [expanded]="projectType.expanded ?? false"
-        (selectionChanged)="onFilterChange({ sectionId: 'projectType', value: $event.value, selected: $event.selected })"
+        (selectionChanged)="
+          onFilterChange({ sectionId: 'projectType', value: $event.value, selected: $event.selected })
+        "
         (selectAll)="onSelectAll({ sectionId: 'projectType', selectAll: true })"
         (deselectAll)="onSelectAll({ sectionId: 'projectType', selectAll: false })"
       >
@@ -305,7 +307,9 @@
         [selectedValues]="gc.selectedValues"
         [showSearch]="gc.showSearch ?? gc.options.length > 8"
         [expanded]="gc.expanded ?? false"
-        (selectionChanged)="onFilterChange({ sectionId: 'generalContractor', value: $event.value, selected: $event.selected })"
+        (selectionChanged)="
+          onFilterChange({ sectionId: 'generalContractor', value: $event.value, selected: $event.selected })
+        "
         (selectAll)="onSelectAll({ sectionId: 'generalContractor', selectAll: true })"
         (deselectAll)="onSelectAll({ sectionId: 'generalContractor', selectAll: false })"
       >
@@ -320,7 +324,9 @@
         [selectedValues]="pm.selectedValues"
         [showSearch]="pm.showSearch ?? pm.options.length > 8"
         [expanded]="pm.expanded ?? false"
-        (selectionChanged)="onFilterChange({ sectionId: 'projectManager', value: $event.value, selected: $event.selected })"
+        (selectionChanged)="
+          onFilterChange({ sectionId: 'projectManager', value: $event.value, selected: $event.selected })
+        "
         (selectAll)="onSelectAll({ sectionId: 'projectManager', selectAll: true })"
         (deselectAll)="onSelectAll({ sectionId: 'projectManager', selectAll: false })"
       >
@@ -350,7 +356,9 @@
         [selectedValues]="superintendent.selectedValues"
         [showSearch]="superintendent.showSearch ?? superintendent.options.length > 8"
         [expanded]="superintendent.expanded ?? false"
-        (selectionChanged)="onFilterChange({ sectionId: 'superintendent', value: $event.value, selected: $event.selected })"
+        (selectionChanged)="
+          onFilterChange({ sectionId: 'superintendent', value: $event.value, selected: $event.selected })
+        "
         (selectAll)="onSelectAll({ sectionId: 'superintendent', selectAll: true })"
         (deselectAll)="onSelectAll({ sectionId: 'superintendent', selectAll: false })"
       >

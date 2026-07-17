@@ -1,9 +1,9 @@
 import { TestBed } from '@angular/core/testing';
-import { FindCommandExecuter } from "./find-command-executer";
+import { FindCommandExecuter } from './find-command-executer';
 import { CommandState } from '@hcworkspace/ecui/ui-common';
 import { ViewState } from '@hcworkspace/ecui/ui-common';
-import { FindState, FindCommandNames, KeyboardEventKey } from "@hcworkspace/ecui/ui-common";
-import { FieldUtils } from "@hcworkspace/ecui/utils-common";
+import { FindState, FindCommandNames, KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
+import { FieldUtils } from '@hcworkspace/ecui/utils-common';
 
 describe('FindCommandExecuter', () => {
   let findState: FindState;
@@ -18,7 +18,7 @@ describe('FindCommandExecuter', () => {
 
     findState = new FindState(undefined);
     executer = new FindCommandExecuter(findState);
-    findState.getCellTextAt = (r: number, c: number) => "rowcol" + r + c;
+    findState.getCellTextAt = (r: number, c: number) => 'rowcol' + r + c;
     findState.getRowCount = () => 2;
     findState.getColumnCount = () => 2;
     findState.getFindStartAt = () => ({ rowIndex: currentRow, columnIndex: currentColumn });
@@ -29,7 +29,7 @@ describe('FindCommandExecuter', () => {
 
     TestBed.configureTestingModule({
       imports: [],
-      providers: []
+      providers: [],
     }).compileComponents();
   });
 
@@ -42,7 +42,7 @@ describe('FindCommandExecuter', () => {
 
   describe('executeFindNext', () => {
     it('should return true and navigate to the matched cell when text is found', () => {
-      executer.findState.findLogic.setValueDirect("rowcol10");
+      executer.findState.findLogic.setValueDirect('rowcol10');
       const found = executer.executeFindNext();
       expect(found).toBe(true);
       expect(currentRow).toBe(1);
@@ -50,14 +50,14 @@ describe('FindCommandExecuter', () => {
     });
 
     it('should return false when no matching text is found', () => {
-      executer.findState.findLogic.setValueDirect("nope");
+      executer.findState.findLogic.setValueDirect('nope');
       const found = executer.executeFindNext();
       expect(found).toBe(false);
     });
 
     it('should set findIsExpanded to true when called while panel is closed', () => {
       executer.findState.findIsExpanded = false;
-      executer.findState.findLogic.setValueDirect("rowcol10");
+      executer.findState.findLogic.setValueDirect('rowcol10');
       executer.executeFindNext();
       expect(executer.findState.findIsExpanded).toBe(true);
     });
@@ -65,7 +65,7 @@ describe('FindCommandExecuter', () => {
 
   describe('executeFindPrevious', () => {
     it('should return true and navigate to the matched cell when text is found', () => {
-      executer.findState.findLogic.setValueDirect("rowcol11");
+      executer.findState.findLogic.setValueDirect('rowcol11');
       const found = executer.executeFindPrevious();
       expect(found).toBe(true);
       expect(currentRow).toBe(1);
@@ -73,14 +73,14 @@ describe('FindCommandExecuter', () => {
     });
 
     it('should return false when no matching text is found', () => {
-      executer.findState.findLogic.setValueDirect("nope");
+      executer.findState.findLogic.setValueDirect('nope');
       const found = executer.executeFindPrevious();
       expect(found).toBe(false);
     });
 
     it('should set findIsExpanded to true when called while panel is closed', () => {
       executer.findState.findIsExpanded = false;
-      executer.findState.findLogic.setValueDirect("rowcol11");
+      executer.findState.findLogic.setValueDirect('rowcol11');
       executer.executeFindPrevious();
       expect(executer.findState.findIsExpanded).toBe(true);
     });
@@ -258,7 +258,7 @@ describe('FindCommandExecuter', () => {
     it('should handle F3 and shift+Enter keyboard events without throwing when findTextOnKeyDown is called', () => {
       const viewState = new ViewState();
       viewState.loadFindState(executer.findState);
-      executer.findState.findLogic.setValueDirect("rowcol10");
+      executer.findState.findLogic.setValueDirect('rowcol10');
 
       expect(() => {
         executer.findState.findTextOnKeyDown({ key: KeyboardEventKey.F3 } as KeyboardEvent);
@@ -289,7 +289,7 @@ describe('FindCommandExecuter', () => {
 
   describe('FieldUtils.findTextIn', () => {
     it('should return true when search text is a substring of the cell text', () => {
-      const found = FieldUtils.findTextIn("hello", "hell", false, false);
+      const found = FieldUtils.findTextIn('hello', 'hell', false, false);
       expect(found).toBe(true);
     });
   });

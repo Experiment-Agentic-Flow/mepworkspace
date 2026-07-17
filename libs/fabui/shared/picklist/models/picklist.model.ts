@@ -1,38 +1,38 @@
 export type PickListName =
-	| 'Status'
-	| 'Priority'
-	| 'ProjectType'
-	| 'MaterialType'
-	| 'ShopOption'
-	| 'ProjectSortOption'
-	| 'BuildingType'
-	| 'MaterialOption'
-	| 'Country'
-	| 'LocationRegion'
-	| 'ContractType'
-	| (string & {});
+  | 'Status'
+  | 'Priority'
+  | 'ProjectType'
+  | 'MaterialType'
+  | 'ShopOption'
+  | 'ProjectSortOption'
+  | 'BuildingType'
+  | 'MaterialOption'
+  | 'Country'
+  | 'LocationRegion'
+  | 'ContractType'
+  | (string & {});
 
 export interface AuditInfo {
-	timestamp?: string;
-	trimbleId?: string | null;
-	email?: string | null;
-	firstName?: string | null;
-	lastName?: string | null;
-	fullName?: string | null;
+  timestamp?: string;
+  trimbleId?: string | null;
+  email?: string | null;
+  firstName?: string | null;
+  lastName?: string | null;
+  fullName?: string | null;
 }
 
 export interface PickListItem {
-	value?: string | null;
-	label?: string | null;
+  value?: string | null;
+  label?: string | null;
 }
 
 export interface PickList {
-	name?: string | null;
-	items?: PickListItem[] | null;
-	createInfo?: AuditInfo;
-	updateInfo?: AuditInfo;
+  name?: string | null;
+  items?: PickListItem[] | null;
+  createInfo?: AuditInfo;
+  updateInfo?: AuditInfo;
 }
 
 export interface GetPicklistValuesResponse {
-	picklists?: PickList[] | null;
+  picklists?: PickList[] | null;
 }

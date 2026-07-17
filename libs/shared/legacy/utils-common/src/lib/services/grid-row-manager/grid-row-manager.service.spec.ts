@@ -250,10 +250,13 @@ describe('Grid Row Manager Service', () => {
           visibleIndex: 0,
           validationRules: [{ type: 'required', validationCallback: null }],
         };
-        dataGridStub.instance.columnOption = jest.fn().mockName('columnOption').mockImplementation((dataField) => {
-          if (dataField === 'description') return descriptionOptions;
-          if (dataField === 'category') return { visibleIndex: 1, validationRules: [{ type: 'required' }] };
-        });
+        dataGridStub.instance.columnOption = jest
+          .fn()
+          .mockName('columnOption')
+          .mockImplementation((dataField) => {
+            if (dataField === 'description') return descriptionOptions;
+            if (dataField === 'category') return { visibleIndex: 1, validationRules: [{ type: 'required' }] };
+          });
         newRowOptionsStub.newRowData = { description: null, category: null };
         subject.initialize(<any>dataGridStub, newRowOptionsStub, []);
 
@@ -301,10 +304,13 @@ describe('Grid Row Manager Service', () => {
           validationRules: [{ type: 'required', validationCallback: null }],
         };
         const categoryOptions = { visibleIndex: 1, validationRules: [{ type: 'required', validationCallback: null }] };
-        dataGridStub.instance.columnOption = jest.fn().mockName('columnOption').mockImplementation((dataField) => {
-          if (dataField === 'description') return descriptionOptions;
-          if (dataField === 'category') return categoryOptions;
-        });
+        dataGridStub.instance.columnOption = jest
+          .fn()
+          .mockName('columnOption')
+          .mockImplementation((dataField) => {
+            if (dataField === 'description') return descriptionOptions;
+            if (dataField === 'category') return categoryOptions;
+          });
 
         newRowOptionsStub.newRowData = { description: null, category: null };
         subject.initialize(<any>dataGridStub, newRowOptionsStub, []);
@@ -348,9 +354,12 @@ describe('Grid Row Manager Service', () => {
       it('should NOT display required validation errors when editing a cell that is blank', () => {
         const subject: GridRowManagerService<any> = TestBed.inject(GridRowManagerService);
         const descriptionOptions = { validationRules: [{ type: 'required', validationCallback: null }] }; // callback will be overwritten.
-        dataGridStub.instance.columnOption = jest.fn().mockName('columnOption').mockImplementation((dataField) => {
-          return descriptionOptions;
-        });
+        dataGridStub.instance.columnOption = jest
+          .fn()
+          .mockName('columnOption')
+          .mockImplementation((dataField) => {
+            return descriptionOptions;
+          });
         newRowOptionsStub.newRowData = { description: null };
         subject.initialize(<any>dataGridStub, newRowOptionsStub, []);
 
@@ -372,7 +381,9 @@ describe('Grid Row Manager Service', () => {
           visibleIndex: 0,
           validationRules: [{ type: 'required', validationCallback: null }],
         };
-        dataGridStub.instance.columnOption = jest.fn().mockName('columnOption')
+        dataGridStub.instance.columnOption = jest
+          .fn()
+          .mockName('columnOption')
           .mockReturnValue(descriptionColumnOptions);
         newRowOptionsStub.newRowData = { description: null };
         subject.initialize(<any>dataGridStub, newRowOptionsStub, []);
@@ -415,7 +426,10 @@ describe('Grid Row Manager Service', () => {
 
       it('should add the new row at the top of the grid regardless of if a user has sorted on a column when configured with the new row position of "top"', () => {
         const subject: GridRowManagerService<any> = TestBed.inject(GridRowManagerService);
-        dataGridStub.instance.columnOption = jest.fn().mockName('columnOption').mockReturnValue({ validationRules: [] });
+        dataGridStub.instance.columnOption = jest
+          .fn()
+          .mockName('columnOption')
+          .mockReturnValue({ validationRules: [] });
         newRowOptionsStub.newRowPosition = 'top';
         subject.initialize(<any>dataGridStub, newRowOptionsStub, []);
 
@@ -452,7 +466,10 @@ describe('Grid Row Manager Service', () => {
 
       it('should add the new row at the bottom of the grid regardless of if a user has sorted on a column when configured with the new row position of "bottom" ', () => {
         const subject: GridRowManagerService<any> = TestBed.inject(GridRowManagerService);
-        dataGridStub.instance.columnOption = jest.fn().mockName('columnOption').mockReturnValue({ validationRules: [] });
+        dataGridStub.instance.columnOption = jest
+          .fn()
+          .mockName('columnOption')
+          .mockReturnValue({ validationRules: [] });
         newRowOptionsStub.newRowPosition = 'bottom';
         subject.initialize(<any>dataGridStub, newRowOptionsStub, []);
 
@@ -493,10 +510,13 @@ describe('Grid Row Manager Service', () => {
           validationRules: [{ type: 'required', validationCallback: null }],
         }; // callback will be overwritten.
         const typeOptions = { visibleIndex: 1, validationRules: [{ type: 'required', validationCallback: null }] };
-        dataGridStub.instance.columnOption = jest.fn().mockName('columnOption').mockImplementation((dataField: string) => {
-          if (dataField === 'description') return descriptionOptions;
-          if (dataField === 'type') return typeOptions;
-        });
+        dataGridStub.instance.columnOption = jest
+          .fn()
+          .mockName('columnOption')
+          .mockImplementation((dataField: string) => {
+            if (dataField === 'description') return descriptionOptions;
+            if (dataField === 'type') return typeOptions;
+          });
         dataGridStub.instance.refresh = jest.fn().mockName('refresh');
 
         newRowOptionsStub.newRowData = { description: null, type: null };
@@ -561,7 +581,9 @@ describe('Grid Row Manager Service', () => {
 
       it('should re-create a new row with default values when the current invalid new row is deleted', () => {
         const subject: GridRowManagerService<any> = TestBed.inject(GridRowManagerService);
-        dataGridStub.instance.columnOption = jest.fn().mockName('columnOption')
+        dataGridStub.instance.columnOption = jest
+          .fn()
+          .mockName('columnOption')
           .mockReturnValue({ visibleIndex: 0, validationRules: [{ type: 'required' }] });
         newRowOptionsStub.newRowData = { description: null };
         newRowOptionsStub.autoAddNewRow = true;
@@ -647,7 +669,10 @@ describe('Grid Row Manager Service', () => {
 
       it('should disable user sorting of all columns', () => {
         const subject: GridRowManagerService<any> = TestBed.inject(GridRowManagerService);
-        dataGridStub.instance.columnOption = jest.fn().mockName('columnOption').mockReturnValue({ validationRules: [] });
+        dataGridStub.instance.columnOption = jest
+          .fn()
+          .mockName('columnOption')
+          .mockReturnValue({ validationRules: [] });
         const newRowOptions = new NewRowConfig();
         newRowOptions.autoAddNewRow = true;
         newRowOptions.newRowData = { description: null, category: null };
@@ -675,11 +700,13 @@ describe('Grid Row Manager Service', () => {
         // Arrange
         const subject: GridRowManagerService<any> = TestBed.inject(GridRowManagerService);
 
-        (dataGridStub.instance.getCellElement = jest.fn().mockName('getCellElement')
+        ((dataGridStub.instance.getCellElement = jest
+          .fn()
+          .mockName('getCellElement')
           .mockReturnValue({ mockElement: true })),
           (dataGridStub.instance.focus = jest.fn().mockName('focus')),
           (dataGridStub.instance.editCell = jest.fn().mockName('editCell')),
-          (dataGridStub.onContentReady = new ReplaySubject(1));
+          (dataGridStub.onContentReady = new ReplaySubject(1)));
         subject.initialize(<any>dataGridStub, newRowOptionsStub, [{ id: 1, description: 'item a' }]);
 
         // Act
@@ -696,11 +723,13 @@ describe('Grid Row Manager Service', () => {
         // Arrange
         const subject: GridRowManagerService<any> = TestBed.inject(GridRowManagerService);
 
-        (dataGridStub.instance.getCellElement = jest.fn().mockName('getCellElement')
+        ((dataGridStub.instance.getCellElement = jest
+          .fn()
+          .mockName('getCellElement')
           .mockReturnValue({ mockElement: true })),
           (dataGridStub.instance.focus = jest.fn().mockName('focus')),
           (dataGridStub.instance.editCell = jest.fn().mockName('editCell')),
-          (dataGridStub.onContentReady = new ReplaySubject(1));
+          (dataGridStub.onContentReady = new ReplaySubject(1)));
 
         newRowOptionsStub.autoAddNewRow = true;
         subject.initialize(<any>dataGridStub, newRowOptionsStub, [{ id: 1, description: 'item a' }]);
@@ -719,11 +748,13 @@ describe('Grid Row Manager Service', () => {
         // Arrange
         const subject: GridRowManagerService<any> = TestBed.inject(GridRowManagerService);
 
-        (dataGridStub.instance.getCellElement = jest.fn().mockName('getCellElement')
+        ((dataGridStub.instance.getCellElement = jest
+          .fn()
+          .mockName('getCellElement')
           .mockReturnValue({ mockElement: true })),
           (dataGridStub.instance.focus = jest.fn().mockName('focus')),
           (dataGridStub.instance.editCell = jest.fn().mockName('editCell')),
-          (dataGridStub.instance.getRowIndexByKey = () => 100);
+          (dataGridStub.instance.getRowIndexByKey = () => 100));
         newRowOptionsStub.newRowData = { description: null };
         dataGridStub.onContentReady = new ReplaySubject(1);
         subject.initialize(<any>dataGridStub, newRowOptionsStub, []);
@@ -1024,9 +1055,12 @@ describe('Grid Row Manager Service', () => {
 
     it('should remove a new row on pressing the "Escape" Key when editing a new row which is not valid', () => {
       const subject: GridRowManagerService<any> = TestBed.inject(GridRowManagerService);
-      dataGridStub.instance.columnOption = jest.fn().mockName('columnOption').mockImplementation(() => {
-        return { visibleIndex: 0, validationRules: [{ type: 'required' }] };
-      });
+      dataGridStub.instance.columnOption = jest
+        .fn()
+        .mockName('columnOption')
+        .mockImplementation(() => {
+          return { visibleIndex: 0, validationRules: [{ type: 'required' }] };
+        });
 
       newRowOptionsStub.autoAddNewRow = false;
       newRowOptionsStub.newRowData = { description: null };
@@ -1056,9 +1090,12 @@ describe('Grid Row Manager Service', () => {
 
     it('should NOT remove the new row on pressing the "Escape" Key when auto add mode is enabled', () => {
       const subject: GridRowManagerService<any> = TestBed.inject(GridRowManagerService);
-      dataGridStub.instance.columnOption = jest.fn().mockName('columnOption').mockImplementation(() => {
-        return { visibleIndex: 0, validationRules: [{ type: 'required' }] };
-      });
+      dataGridStub.instance.columnOption = jest
+        .fn()
+        .mockName('columnOption')
+        .mockImplementation(() => {
+          return { visibleIndex: 0, validationRules: [{ type: 'required' }] };
+        });
       newRowOptionsStub.autoAddNewRow = true;
       newRowOptionsStub.newRowData = { description: null };
       newRowOptionsStub.newRowPosition = 'bottom';

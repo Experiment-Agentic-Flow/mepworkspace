@@ -2,7 +2,7 @@
   <div class="row p-3">
     <div class="col">
       <section-header>
-        <!-- Title --> 
+        <!-- Title -->
         <breadcrumb class="section-title" [items]="breadcrumbItems"></breadcrumb>
 
         <!-- search -->
@@ -11,7 +11,7 @@
             <bs-combo-box
               #searchComboBox
               class="group-combo"
-              style="width:100%"
+              style="width: 100%"
               id="searchComboBox"
               [itemsSource]="searchState.recentSearchSource"
               [inheritBackground]="true"
@@ -34,42 +34,84 @@
               [selectedValue]="searchState.searchInputText"
               (enterKeyPressed)="onSearchGo()"
             ></bs-combo-box>
-            <icon-button [isSvgIcon]="false" icon="arrow_forward" id="searchGo"
+            <icon-button
+              [isSvgIcon]="false"
+              icon="arrow_forward"
+              id="searchGo"
               class="group-button"
-              [disabled]=" ! searchState.searchInputText"
-              [title]="tl('search.searchGo')" (onButton)="onSearchGo()" iconColor="#0063A3" pressedColor="#0063A3">
+              [disabled]="!searchState.searchInputText"
+              [title]="tl('search.searchGo')"
+              (onButton)="onSearchGo()"
+              iconColor="#0063A3"
+              pressedColor="#0063A3"
+            >
             </icon-button>
-            <icon-button [isSvgIcon]="false" icon="clear" id="searchClear"
+            <icon-button
+              [isSvgIcon]="false"
+              icon="clear"
+              id="searchClear"
               class="group-button"
-              [title]="tl('search.searchClear')" (onButton)="onSearchClear()" iconColor="#0063A3"pressedColor="#0063A3">
+              [title]="tl('search.searchClear')"
+              (onButton)="onSearchClear()"
+              iconColor="#0063A3"
+              pressedColor="#0063A3"
+            >
             </icon-button>
-            <icon-button [isSvgIcon]="true" icon="matchcase.svg" id="matchcase"
+            <icon-button
+              [isSvgIcon]="true"
+              icon="matchcase.svg"
+              id="matchcase"
               class="group-button"
-              [title]="tl('search.matchCase')" (onButton)="searchState.onMatchCaseClicked()" iconColor="#0063A3" pressedColor="#0063A3"
-              [pressed]="searchState.matchCase">
+              [title]="tl('search.matchCase')"
+              (onButton)="searchState.onMatchCaseClicked()"
+              iconColor="#0063A3"
+              pressedColor="#0063A3"
+              [pressed]="searchState.matchCase"
+            >
             </icon-button>
-            <icon-button [isSvgIcon]="true" icon="matchwholeword.svg" id="matchwholeword"
+            <icon-button
+              [isSvgIcon]="true"
+              icon="matchwholeword.svg"
+              id="matchwholeword"
               class="group-button"
-              [title]="tl('search.matchWholeWord')" (onButton)="searchState.onMatchWholeWordClicked()" iconColor="#0063A3"
-              [pressed]="searchState.matchWholeWord" pressedColor="#0063A3">
+              [title]="tl('search.matchWholeWord')"
+              (onButton)="searchState.onMatchWholeWordClicked()"
+              iconColor="#0063A3"
+              [pressed]="searchState.matchWholeWord"
+              pressedColor="#0063A3"
+            >
             </icon-button>
           </button-group>
         }
-        <icon-button class="mr-2" [isSvgIcon]="false" icon="search" id="search"
-          [title]="tl('searchButton')" (onButton)="searchState.onToggleSearchClicked()"
-          [pressed]="searchState.showSearch" pressedColor="#217CBB">
+        <icon-button
+          class="mr-2"
+          [isSvgIcon]="false"
+          icon="search"
+          id="search"
+          [title]="tl('searchButton')"
+          (onButton)="searchState.onToggleSearchClicked()"
+          [pressed]="searchState.showSearch"
+          pressedColor="#217CBB"
+        >
         </icon-button>
 
         <!-- Action buttons -->
-        <primary-button class="section-action" text="{{tl('units.addButton')}}" title="{{tl('units.addButton')}}"
-          height="2.5em" [disabled]="snackBarIsOpen || hasUnitError" id="add-item" (onButton)="addUnit()">
+        <primary-button
+          class="section-action"
+          text="{{ tl('units.addButton') }}"
+          title="{{ tl('units.addButton') }}"
+          height="2.5em"
+          [disabled]="snackBarIsOpen || hasUnitError"
+          id="add-item"
+          (onButton)="addUnit()"
+        >
         </primary-button>
       </section-header>
     </div>
   </div>
   <div class="row align-items-center w-100 header-row pl-2 pr-2">
-    <div class="col-auto" style="width:40px;"></div>
-    <div class="col-auto" style="width:calc(100% - 100px); cursor: default">
+    <div class="col-auto" style="width: 40px"></div>
+    <div class="col-auto" style="width: calc(100% - 100px); cursor: default">
       <div class="row">
         <div id="code-label" class="col-2 column-header-cell centerVertical" style="cursor: pointer">
           <sorting-column-header
@@ -117,22 +159,28 @@
         </div>
       </div>
     </div>
-    <div class="col-auto" style="width:40px;"></div>
+    <div class="col-auto" style="width: 40px"></div>
   </div>
   @if (unitsLoaded) {
     <div class="container">
-      @for (unitRow of displayedUnitRows | nonDeleted:'unit.isDeleted'; track unitRow) {
+      @for (unitRow of displayedUnitRows | nonDeleted: 'unit.isDeleted'; track unitRow) {
         <div class="row align-items-center w-100 unit-rows m-0" #divUnitRow>
           <div class="col">
-            <twineworkspace-unit-row-container [unitRow]="unitRow" [allUnitRows]="allUnitRows" [unitTypes]="unitTypes"
-              [unitSystems]="unitSystems" [divUnitRow]="divUnitRow" (newRowDelete)="onNewRowDelete($event)"
-              (hasError)="showSpaceOnNewRowError($event)">
+            <twineworkspace-unit-row-container
+              [unitRow]="unitRow"
+              [allUnitRows]="allUnitRows"
+              [unitTypes]="unitTypes"
+              [unitSystems]="unitSystems"
+              [divUnitRow]="divUnitRow"
+              (newRowDelete)="onNewRowDelete($event)"
+              (hasError)="showSpaceOnNewRowError($event)"
+            >
             </twineworkspace-unit-row-container>
           </div>
         </div>
       }
       @if (showSpace) {
-        <div style="height: 50px;"></div>
+        <div style="height: 50px"></div>
       }
     </div>
   }

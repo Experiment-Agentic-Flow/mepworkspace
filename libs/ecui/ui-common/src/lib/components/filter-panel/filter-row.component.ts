@@ -1,14 +1,14 @@
 import { Component, Input, Output, EventEmitter, ViewChild } from '@angular/core';
 import { Guid } from 'guid-typescript';
-import { DataTypeUtils, DisplayCategory, FieldUtils } from "@hcworkspace/ecui/utils-common";
-import { DataType, FieldInfo } from "@hcworkspace/ecui/utils-common-model";
+import { DataTypeUtils, DisplayCategory, FieldUtils } from '@hcworkspace/ecui/utils-common';
+import { DataType, FieldInfo } from '@hcworkspace/ecui/utils-common-model';
 import { FilterModel } from './filter-model';
 import { FilterItem } from '../../components/filters/filter-conditions/filter-item';
 import { FilterChangeEvent, FilterChangeTypes } from '@hcworkspace/ecui/ui-common-model';
 import { FieldListDropdownComponent } from '../../components/field-list-dropdown/field-list-dropdown.component';
 import { FieldChooserFieldInfo } from '../../components/field-list/field-chooser-field-info';
 import { KeyboardEventKey } from '../../components/common/keyboard';
-import { ViewConditionInfo } from "../../view/view-condition-info";
+import { ViewConditionInfo } from '../../view/view-condition-info';
 import { NgStyle, NgClass } from '@angular/common';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { FieldListDropdownComponent as FieldListDropdownComponent_1 } from '../field-list-dropdown/field-list-dropdown.component';
@@ -19,7 +19,14 @@ import { InnerFilterComponent } from '../filters/inner-filter.component/inner-fi
   selector: 'twineworkspace-filter-row',
   templateUrl: './filter-row.component.html',
   styleUrls: ['./filter-row.component.scss', '../group-sort/group-sort-row/group-sort-row.component.scss'],
-  imports: [NgStyle, TranslocoDirective, FieldListDropdownComponent_1, ClickOnEnterOrSpaceDirective, NgClass, InnerFilterComponent]
+  imports: [
+    NgStyle,
+    TranslocoDirective,
+    FieldListDropdownComponent_1,
+    ClickOnEnterOrSpaceDirective,
+    NgClass,
+    InnerFilterComponent,
+  ],
 })
 export class FilterRowComponent {
   @ViewChild('fieldListDropdownPanel', { static: false })
@@ -39,7 +46,7 @@ export class FilterRowComponent {
     if (value) {
       this.allEditingInfo = value;
       // MEPTW-3215 Should not allow already selected Items
-      this.disabledMembers = value.filter(x => !x.isNewRow).map(entry => entry.condition.fieldName);
+      this.disabledMembers = value.filter((x) => !x.isNewRow).map((entry) => entry.condition.fieldName);
     }
   }
 
@@ -88,8 +95,8 @@ export class FilterRowComponent {
       this.editingInfo.id = Guid.create().toString();
 
       const selectedFieldData: FieldInfo = this.fieldInfoDisplayCategories
-        .find(x => x.categoryName === selectedField.headerName)
-        .members.find(x => x.fieldDisplayName === selectedField.displayName);
+        .find((x) => x.categoryName === selectedField.headerName)
+        .members.find((x) => x.fieldDisplayName === selectedField.displayName);
 
       this.generateFilter(selectedFieldData);
       setTimeout(() => {
@@ -138,8 +145,7 @@ export class FilterRowComponent {
   }
 
   private assignFrom(selectedFieldData: FieldInfo) {
-    this.editingInfo.filterSource.textName =
-      this.editingInfo.condition.fieldName = selectedFieldData.fieldName;
+    this.editingInfo.filterSource.textName = this.editingInfo.condition.fieldName = selectedFieldData.fieldName;
     this.editingInfo.condition.fieldDisplayName = selectedFieldData.fieldDisplayName;
     const prevDataType = this.editingInfo.condition.dataType;
     this.editingInfo.condition.dataType = selectedFieldData.dataType;
@@ -161,11 +167,11 @@ export class FilterRowComponent {
         }
       }
     } else if (condition.dataType == DataType.Date) {
-      if (condition.value && ! (condition.value instanceof Date)) {
-        condition.value = new Date()
+      if (condition.value && !(condition.value instanceof Date)) {
+        condition.value = new Date();
       }
-      if (condition.value2 && ! (condition.value2 instanceof Date)) {
-        condition.value2 = new Date()
+      if (condition.value2 && !(condition.value2 instanceof Date)) {
+        condition.value2 = new Date();
       }
     }
   }
@@ -180,21 +186,21 @@ export class FilterRowComponent {
     let entry: any;
     switch (evt.changeType) {
       case FilterChangeTypes.ClearAll:
-        Object.keys(this.editingInfo.filterSource.filterByValueChecked)
-          .forEach(key => {
-            const e = this.editingInfo.filterSource.filterByValueChecked[key]; if (e) {
-              e.checked = false
-            }
-          });
+        Object.keys(this.editingInfo.filterSource.filterByValueChecked).forEach((key) => {
+          const e = this.editingInfo.filterSource.filterByValueChecked[key];
+          if (e) {
+            e.checked = false;
+          }
+        });
         this.updateSetOfValues(this.editingInfo);
         break;
       case FilterChangeTypes.SelectAll:
-        Object.keys(this.editingInfo.filterSource.filterByValueChecked)
-          .forEach(key => {
-            const e = this.editingInfo.filterSource.filterByValueChecked[key]; if (e) {
-              e.checked = true
-            }
-          });
+        Object.keys(this.editingInfo.filterSource.filterByValueChecked).forEach((key) => {
+          const e = this.editingInfo.filterSource.filterByValueChecked[key];
+          if (e) {
+            e.checked = true;
+          }
+        });
         this.updateSetOfValues(this.editingInfo);
         break;
       case FilterChangeTypes.ItemUnchecked:
@@ -213,7 +219,6 @@ export class FilterRowComponent {
         this.updateSetOfValues(this.editingInfo);
         break;
       case FilterChangeTypes.ConditionChanged:
-
         break;
     }
     this.filterChanged.emit(evt);
@@ -222,7 +227,7 @@ export class FilterRowComponent {
   updateSetOfValues(filter: FilterModel) {
     filter.condition.setOfValues = [];
     if (filter.filterSource.filterByValueChecked) {
-      Object.keys(filter.filterSource.filterByValueChecked).forEach(key => {
+      Object.keys(filter.filterSource.filterByValueChecked).forEach((key) => {
         const result = filter.filterSource.filterByValueChecked[key];
         if (result && result.checked === true) {
           filter.condition.setOfValues.push(result.filterValue.value);
@@ -248,12 +253,11 @@ export class FilterRowComponent {
           let cmp = Number(b.checked) - Number(a.checked);
 
           if (cmp === 0) {
-            cmp = a.value === b.value ? 0 : (a.value < b.value ? -1 : 1);
+            cmp = a.value === b.value ? 0 : a.value < b.value ? -1 : 1;
           }
           return cmp;
         });
       }
     }, 0);
   }
-
 }

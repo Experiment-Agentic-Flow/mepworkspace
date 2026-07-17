@@ -54,9 +54,7 @@ describe('AutoRenameResultWrapperComponent', () => {
         }),
       ],
       declarations: [WrapperComponent, AutoRenameResultCellTemplateComponent],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 

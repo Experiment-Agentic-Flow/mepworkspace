@@ -13,18 +13,21 @@ import { map, take } from 'rxjs/operators';
 export class ProjectsGridConfig {
   options: MEPGridOptions;
 
-  constructor(private columnDefinitions: ProjectsGridColumnDefinition, private stateService: StateService) {
+  constructor(
+    private columnDefinitions: ProjectsGridColumnDefinition,
+    private stateService: StateService
+  ) {
     this.options = createGridOptions({
       columns: this.getGridColumns(),
       toolbarOptions: createToolbarOptions(),
     });
 
     this.stateService.userId$
-    .pipe(
-      take(1),
-      map((userId) => `projects-grid-user-state-${userId}`)
-    )
-    .subscribe((gridStorageKey) => (this.options.stateStoring.storageKey = gridStorageKey));
+      .pipe(
+        take(1),
+        map((userId) => `projects-grid-user-state-${userId}`)
+      )
+      .subscribe((gridStorageKey) => (this.options.stateStoring.storageKey = gridStorageKey));
   }
 
   public getGridOptions() {

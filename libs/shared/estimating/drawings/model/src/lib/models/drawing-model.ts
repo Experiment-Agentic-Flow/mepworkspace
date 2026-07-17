@@ -52,6 +52,9 @@ export interface Drawing {
   versionText?: string;
   activeVersionId?: string;
   numberText?: string;
+  documentTypes?: string[];
+  discipline?: string;
+  subcategories?: string[];
 }
 
 /**

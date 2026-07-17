@@ -9,7 +9,10 @@ import {
   AnnotationGroup,
   AnnotationGroupType,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { SharedGraphicalTakeoffApi, SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import {
+  SharedGraphicalTakeoffApi,
+  SharedGraphicalTakeoffFeatures,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { RightCanvasPanelData } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 import { SliderPanelTestDoubleComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
@@ -89,7 +92,7 @@ describe('AnnotationPropertiesComponent', () => {
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
         { provide: SharedGraphicalTakeoffFeatures, useValue: sharedGraphicalTakeoffFeatures },
         { provide: UserSettingsApi, useValue: userSettingsApi },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -156,6 +159,40 @@ describe('AnnotationPropertiesComponent', () => {
 
         selectedAnnotationGroup.next({
           annotations: [{ groupType: AnnotationGroupType.rectangularWorkspace }],
+        } as AnnotationGroup);
+        fixture.detectChanges();
+
+        expect(sharedGraphicalTakeoffApi.setRightCanvasPanel).toHaveBeenCalledWith({
+          id: annotationDetailsCanvasPanelId,
+          title: 'sharedAnnotations.annotationDetails.annotationDetails',
+          templateRef: expect.any(TemplateRef),
+          headerTemplateRef: expect.any(TemplateRef),
+          onClose: expect.any(Function),
+        });
+      });
+
+      it('should re-open the annotation details panel when a different supported annotation group is selected', () => {
+        const selectedAnnotationGroup = new BehaviorSubject<AnnotationGroup>(undefined);
+        annotationsFacade.selectedAnnotationGroup$ = selectedAnnotationGroup;
+        jest.spyOn(userSettingsApi, 'linkedSetting').mockImplementation((key, defaultValue) => {
+          if (key === autoOpenAnnotationDetails_settingsKey) {
+            return signal(true);
+          }
+          return signal(defaultValue);
+        });
+
+        createComponent();
+
+        selectedAnnotationGroup.next({
+          annotations: [{ groupType: AnnotationGroupType.rectangularWorkspace }],
+        } as AnnotationGroup);
+        fixture.detectChanges();
+
+        (sharedGraphicalTakeoffApi.setRightCanvasPanel as jest.Mock).mockClear();
+
+        // selecting a different, still-supported annotation group must re-trigger the panel
+        selectedAnnotationGroup.next({
+          annotations: [{ groupType: AnnotationGroupType.polygonWorkspace }],
         } as AnnotationGroup);
         fixture.detectChanges();
 

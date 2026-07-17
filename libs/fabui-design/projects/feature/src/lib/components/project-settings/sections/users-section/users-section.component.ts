@@ -7,7 +7,11 @@ import {
   ModusWcIconComponent,
 } from '@hcworkspace/fabui-design/ui-components';
 import { StatusBadgeComponent } from '@hcworkspace/fabui-design/shared/feature';
-import { extractModusValue, formatFilterCountAriaLabel, formatFilterCountDisplay } from '@hcworkspace/fabui-design/shared/util';
+import {
+  extractModusValue,
+  formatFilterCountAriaLabel,
+  formatFilterCountDisplay,
+} from '@hcworkspace/fabui-design/shared/util';
 
 type ConflictStatus = 'synced' | 'conflict' | 'corsa-only' | 'pending-sync';
 

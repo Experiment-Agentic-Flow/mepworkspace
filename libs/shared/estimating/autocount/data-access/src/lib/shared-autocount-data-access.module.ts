@@ -12,10 +12,7 @@ import { PublishAutocountEventsEffects } from './+state/producers/publish-autoco
   imports: [
     CommonModule,
     StoreModule.forFeature(AUTOCOUNT_FEATURE_KEY, autocountReducer),
-    EffectsModule.forFeature([
-      AutocountEffects,
-      PublishAutocountEventsEffects
-    ]),
+    EffectsModule.forFeature([AutocountEffects, PublishAutocountEventsEffects]),
   ],
   providers: [{ provide: AutocountApi, useExisting: AutocountApiService }],
 })

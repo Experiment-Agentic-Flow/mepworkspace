@@ -60,6 +60,9 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
       get userCompanySettings() {
         return signal({});
       },
+      get canvasSettings$() {
+        return EMPTY;
+      },
     });
 
     drawingsService = MockService(DrawingsService);
@@ -175,6 +178,33 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
           expect(polarSettings).toEqual({ polarCountEnabled: true } as PolarSettings);
           done();
         });
+    });
+  });
+
+  describe('currentActiveDrawings$', () => {
+    it('should emit current drawings', (done) => {
+      drawingsFacade.currentActiveDrawings$ = of(<Drawing[]>[{ id: 'drawing-id-1' }]);
+
+      TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService)
+        .currentActiveDrawings$.pipe(take(1))
+        .subscribe((currentActiveDrawings) => {
+          expect(currentActiveDrawings).toEqual(<Drawing[]>[{ id: 'drawing-id-1' }]);
+          done();
+        });
+    });
+  });
+
+  describe('drawingsListFilterText$', () => {
+    it('should set drawingsListFilterText$ with the drawingsListFilterText$ from DrawingFacade', (done) => {
+      const searchText = 'searchText';
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      drawingsFacade.drawingsListFilterText$ = of(searchText);
+      const service = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
+
+      service.drawingsListFilterText$.subscribe((text) => {
+        expect(text).toEqual(searchText);
+        done();
+      });
     });
   });
 

@@ -1,7 +1,7 @@
 export type {
-	ApiMessage,
-	ApiMessageDelivery,
-	ApiMessageKind,
-	ApiMessageOptions,
-	ValidationProblemDetails,
+  ApiMessage,
+  ApiMessageDelivery,
+  ApiMessageKind,
+  ApiMessageOptions,
+  ValidationProblemDetails,
 } from './api-message';

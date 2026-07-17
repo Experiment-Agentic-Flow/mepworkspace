@@ -85,14 +85,12 @@ export class Step3TagsComponent implements OnInit {
   readonly isAtMaxTags = computed(() => this.projectTags().length >= PROJECT_MAX_TAGS);
 
   readonly tagInputPlaceholder = computed(() =>
-    this.isAtMaxTags()
-      ? 'Maximum tags reached. Remove a tag to add another.'
-      : 'Type a tag and press Enter',
+    this.isAtMaxTags() ? 'Maximum tags reached. Remove a tag to add another.' : 'Type a tag and press Enter'
   );
 
   /** Show character counter when under the tag limit and the field is focused or has text. */
   readonly showCharCounter = computed(
-    () => !this.isAtMaxTags() && (this.tagInputFocused() || this.currentTagInput().length > 0),
+    () => !this.isAtMaxTags() && (this.tagInputFocused() || this.currentTagInput().length > 0)
   );
 
   // Methods

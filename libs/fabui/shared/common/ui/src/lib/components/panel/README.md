@@ -19,13 +19,9 @@ Standalone resizable panel component built on DevExtreme `dx-resizable`.
 >
   <div panel-header>Panel title</div>
 
-  <div panel-body>
-    Panel body content
-  </div>
+  <div panel-body>Panel body content</div>
 
-  <div panel-footer>
-    Panel footer content
-  </div>
+  <div panel-footer>Panel footer content</div>
 </fabui-panel>
 ```
 

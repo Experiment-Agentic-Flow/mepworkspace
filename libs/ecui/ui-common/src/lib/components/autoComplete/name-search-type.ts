@@ -9,7 +9,7 @@ export class NameSearchType<T> implements ISearchType {
   }
 
   toString(): string {
-    return Object.throwIfUndefined(this.namedValue["name"]);
+    return Object.throwIfUndefined(this.namedValue['name']);
   }
 
   getValue() {
@@ -17,6 +17,6 @@ export class NameSearchType<T> implements ISearchType {
   }
 
   getValueText() {
-    return this.namedValue["name"];
+    return this.namedValue['name'];
   }
 }

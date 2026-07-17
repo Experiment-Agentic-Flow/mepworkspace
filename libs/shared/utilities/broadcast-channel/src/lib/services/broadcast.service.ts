@@ -7,7 +7,10 @@ import { Action, Store } from '@ngrx/store';
 export class BroadcastService implements OnDestroy {
   private broadcastChannel: BroadcastChannel;
 
-  constructor(private readonly ngZone: NgZone, private store: Store) {
+  constructor(
+    private readonly ngZone: NgZone,
+    private store: Store
+  ) {
     this.broadcastChannel = new BroadcastChannel('broadcastChannel');
     this.broadcastChannel.onmessage = (message) => {
       this.ngZone.run(() => this.store.dispatch(message.data));

@@ -1,6 +1,15 @@
-<button class="secondary-button centerVertical"
-    [ngClass]="[(isButtonMedium) ? 'text-button-medium' : 'text-button', (darkGreyBgColor)? 'secondary-button-dark-grey': 'text-button']"
-    id="{{id}}Button" [disabled]="disabled" [style.width]="width" [style.height]="height" (click)="buttonClicked($event)"
-    (keyup)="onKeyUp($event)">
-    <span>{{text}}</span>
+<button
+  class="secondary-button centerVertical"
+  [ngClass]="[
+    isButtonMedium ? 'text-button-medium' : 'text-button',
+    darkGreyBgColor ? 'secondary-button-dark-grey' : 'text-button',
+  ]"
+  id="{{ id }}Button"
+  [disabled]="disabled"
+  [style.width]="width"
+  [style.height]="height"
+  (click)="buttonClicked($event)"
+  (keyup)="onKeyUp($event)"
+>
+  <span>{{ text }}</span>
 </button>

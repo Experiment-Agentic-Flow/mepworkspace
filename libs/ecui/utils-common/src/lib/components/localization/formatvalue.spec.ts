@@ -15,10 +15,10 @@ describe('FormatValue', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
-        TranslocoLocaleModule
-      ]
+        TranslocoLocaleModule,
+      ],
     }).compileComponents();
   });
 
@@ -36,7 +36,13 @@ describe('FormatValue', () => {
     });
 
     it('should round near-zero number to zero string when format is N0', () => {
-      const result = FormatValue.format({ name: 'hello', qty: -0.000000000001 }, -0.000000000001, 'qty', DataType.Number, 'N0');
+      const result = FormatValue.format(
+        { name: 'hello', qty: -0.000000000001 },
+        -0.000000000001,
+        'qty',
+        DataType.Number,
+        'N0'
+      );
       expect(result).toBe('0');
       expect(typeof result).toBe('string');
     });
@@ -115,7 +121,8 @@ describe('FormatValue', () => {
   });
 
   describe('general', () => {
-    it('on Translation Language Changed ', () => { // COVERAGE_ONLY
+    it('on Translation Language Changed ', () => {
+      // COVERAGE_ONLY
       const translation = TestBed.inject(TranslocoService);
       let trans = new TranslationLanguageChanged(translation, () => {});
       trans = new TranslationLanguageChanged(translation, undefined);
