@@ -29,14 +29,12 @@ describe('ProjectsComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      imports: [
-        RouterTestingModule,
-      ],
+      imports: [RouterTestingModule],
       declarations: [ProjectsComponent, MockComponent(SharedProjectsComponent), MockComponent(ManageProjectComponent)],
       providers: [
         { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },
         { provide: Router, useFactory: () => router },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });

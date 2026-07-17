@@ -3,16 +3,16 @@ import { TestBed } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 
 import { ViewInfoLoader } from './view-info-loader';
-import { ProjectViewService, ProjectViewDto } from "@hcworkspace/ecui/shared/projects/data-access";
+import { ProjectViewService, ProjectViewDto } from '@hcworkspace/ecui/shared/projects/data-access';
 import { ViewInfoKeys, ViewInfo, ViewInfoType } from '@hcworkspace/ecui/ui-common';
-import { DefaultTwineViews } from "@hcworkspace/ecui/shared/estimates/feature";
+import { DefaultTwineViews } from '@hcworkspace/ecui/shared/estimates/feature';
 import { UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
-import { UserAppSettingsViews } from "@hcworkspace/ecui/ui-common-model";
+import { UserAppSettingsViews } from '@hcworkspace/ecui/ui-common-model';
 
 describe('ViewInfoLoader', () => {
   let subject: ViewInfoLoader;
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     const projectViewServiceStub = <any>{
       add(item: any) {
         return of(item);
@@ -22,7 +22,7 @@ describe('ViewInfoLoader', () => {
       },
       update(id: string, patch: any) {
         return of();
-      }
+      },
     };
 
     const userAppSettingManagerStub = <any>{
@@ -44,13 +44,13 @@ describe('ViewInfoLoader', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
       ],
       providers: [
         { provide: ProjectViewService, useFactory: () => projectViewServiceStub },
         { provide: UserAppSettingManager, useFactory: () => userAppSettingManagerStub },
-      ]
+      ],
     }).compileComponents();
   });
 
@@ -89,17 +89,17 @@ describe('ViewInfoLoader', () => {
       const data: UserAppSettingsViews = {
         defaultViewId: ViewInfoKeys.Takeoff,
         userViews: [
-          {id: "1", name: "UV1", type: "User"},
-          {id: "2", name: "PV1", type: "Project"},  // non-user: should be filtered
-          {id: "1", name: "UV1", type: "User"},      // duplicate: should be filtered
-          {id: "3", name: "UV2", type: "User"},
-        ]
+          { id: '1', name: 'UV1', type: 'User' },
+          { id: '2', name: 'PV1', type: 'Project' }, // non-user: should be filtered
+          { id: '1', name: 'UV1', type: 'User' }, // duplicate: should be filtered
+          { id: '3', name: 'UV2', type: 'User' },
+        ],
       } as UserAppSettingsViews;
 
       subject.userAppDataLoaded(data);
 
-      expect(subject.getById("1", ViewInfoType.User)).toBeDefined();
-      expect(subject.getById("3", ViewInfoType.User)).toBeDefined();
+      expect(subject.getById('1', ViewInfoType.User)).toBeDefined();
+      expect(subject.getById('3', ViewInfoType.User)).toBeDefined();
       // saveCleanedSettings triggered by non-user and duplicate views
       expect(userAppSettingManager.setSettingByKeys).toHaveBeenCalled();
     });
@@ -118,7 +118,7 @@ describe('ViewInfoLoader', () => {
 
   describe('getPinnedViews', () => {
     it('should return pinned views when the setting exists', () => {
-      let result: {id: string, name: string, type: string}[] = [{id: '1', name: 'name', type: 'type'}];
+      let result: { id: string; name: string; type: string }[] = [{ id: '1', name: 'name', type: 'type' }];
       const userAppSettingManager = TestBed.inject(UserAppSettingManager);
       jest.spyOn(userAppSettingManager, 'getSettingByKeys').mockReturnValue(of(result));
 
@@ -132,7 +132,7 @@ describe('ViewInfoLoader', () => {
     });
 
     it('should return an empty array when pinned views are undefined', () => {
-      let result: {id: string, name: string, type: string}[]; // undefined
+      let result: { id: string; name: string; type: string }[]; // undefined
       const userAppSettingManager = TestBed.inject(UserAppSettingManager);
       jest.spyOn(userAppSettingManager, 'getSettingByKeys').mockReturnValue(of(result));
 
@@ -187,13 +187,13 @@ describe('ViewInfoLoader', () => {
       expect(subject.getById(tv.id, tv.type)).toBeDefined();
       expect(userAppSettingManager.setSettingByKeys).toHaveBeenCalled();
 
-      tv.name = "UV1";
+      tv.name = 'UV1';
       subject.updateViewInfo(tv);
       expect(subject.getById(tv.id, tv.type)).toBeDefined();
       expect(userAppSettingManager.setSettingByKeys).toHaveBeenCalledTimes(2);
 
       const oldName = tv.name;
-      tv.name = "UV2";
+      tv.name = 'UV2';
       expect(subject.restoreView(tv).name).toBe(oldName);
 
       subject.deleteViewInfo(tv);
@@ -203,8 +203,8 @@ describe('ViewInfoLoader', () => {
 
     it('should manage project views through CRUD operations', () => {
       const dto = new ProjectViewDto();
-      dto.projectId = "projectId";
-      dto.value = JSON.stringify({id:'1', name:'PV1', type:'Project'});
+      dto.projectId = 'projectId';
+      dto.value = JSON.stringify({ id: '1', name: 'PV1', type: 'Project' });
       const views = subject.getViewInfoList([dto]);
 
       const tv = ViewInfo.deepClone(views[0]);
@@ -222,7 +222,7 @@ describe('ViewInfoLoader', () => {
       expect(stub.add).toHaveBeenCalledTimes(1);
 
       jest.spyOn(stub, 'update');
-      tv.name = "PV1";
+      tv.name = 'PV1';
       subject.updateViewInfo(tv);
       expect(stub.update).toHaveBeenCalledTimes(1);
 
@@ -238,8 +238,8 @@ describe('ViewInfoLoader', () => {
 
     it('should handle errors gracefully during project view CRUD operations', () => {
       const dto = new ProjectViewDto();
-      dto.projectId = "projectId";
-      dto.value = JSON.stringify({id:'1', name:'PV1', type:'Project'});
+      dto.projectId = 'projectId';
+      dto.value = JSON.stringify({ id: '1', name: 'PV1', type: 'Project' });
       subject.getViewInfoList([dto]);
 
       const stub = TestBed.inject(ProjectViewService);

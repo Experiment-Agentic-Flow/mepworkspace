@@ -134,7 +134,7 @@ describe('Item', () => {
       dto.code = 'ITEM3B';
       dto.description = 'Test item 3b';
       // key is entirely wrong — doesn't start with 'LAB'
-      dto.costs = { 'WRONG_KEY': costDto };
+      dto.costs = { WRONG_KEY: costDto };
 
       const item = Item.fromDto(dto, [], [], [labCostType], costCenters);
 
@@ -280,7 +280,7 @@ describe('Item', () => {
       item.formulaId = 'formula-1';
       item.isDeleted = false;
       item.isTaxable = true;
-      
+
       const costItem = new Cost();
       costItem.code = 'labor';
       costItem.conversion = 2;
@@ -313,13 +313,13 @@ describe('Item', () => {
       expect(itemDto.isDeleted).toBe(false);
       expect(itemDto.isTaxable).toBe(true);
 
-      expect(itemDto.costs.labor).toBeDefined();      
+      expect(itemDto.costs.labor).toBeDefined();
       expect(itemDto.costs.labor.code).toBe('labor');
       expect(itemDto.costs.labor.conversion).toBe(2);
-      expect(itemDto.costs.other).toBeUndefined();      
+      expect(itemDto.costs.other).toBeUndefined();
 
-      expect(itemDto.workBreakDownIds.location).toBe('wbsId');      
-      expect(itemDto.workBreakDownIds.missing).toBeUndefined();      
+      expect(itemDto.workBreakDownIds.location).toBe('wbsId');
+      expect(itemDto.workBreakDownIds.missing).toBeUndefined();
     });
   });
 
@@ -328,12 +328,12 @@ describe('Item', () => {
       const dto = new ItemDto();
       dto.id = 'item-1';
 
-      const costItem1 = new CostDto ();
+      const costItem1 = new CostDto();
       costItem1.costTypeId = 'id1';
       costItem1.code = 'labor';
       costItem1.conversion = 2;
 
-      const costItem2 = new CostDto ();
+      const costItem2 = new CostDto();
       costItem2.costTypeId = '';
       costItem2.code = 'other';
       costItem2.conversion = 2;

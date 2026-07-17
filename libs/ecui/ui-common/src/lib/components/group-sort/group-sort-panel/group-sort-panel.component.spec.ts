@@ -16,22 +16,21 @@ describe('GroupSortPanelComponent', () => {
   let component: GroupSortPanelComponent;
   let fixture: ComponentFixture<GroupSortPanelComponent>;
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
-        GroupSortPanelComponent, GroupSortRowComponent,
+        GroupSortPanelComponent,
+        GroupSortRowComponent,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
-        UiCommonModule
+        UiCommonModule,
       ],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 
@@ -53,7 +52,8 @@ describe('GroupSortPanelComponent', () => {
   });
 
   describe('component creation', () => {
-    it('should create', () => { // COVERAGE_ONLY
+    it('should create', () => {
+      // COVERAGE_ONLY
       expect(component).toBeTruthy();
     });
   });
@@ -85,7 +85,13 @@ describe('GroupSortPanelComponent', () => {
       component.selectedViewId = 'Takeoff View';
       const sortInfo = new EditingViewSortInfo();
       sortInfo.id = '2';
-      sortInfo.viewSortInfo = new ViewSortInfo('DummyTypeId', component.selectedViewId, 'description', DataType.String, GroupMode.HeadTotals);
+      sortInfo.viewSortInfo = new ViewSortInfo(
+        'DummyTypeId',
+        component.selectedViewId,
+        'description',
+        DataType.String,
+        GroupMode.HeadTotals
+      );
       sortInfo.viewSortInfo.fieldDisplayName = 'Code';
       component.allEditingViewSortInfo = [sortInfo];
       component.addNewSortRow();
@@ -98,7 +104,9 @@ describe('GroupSortPanelComponent', () => {
       const sortInfo = new EditingViewSortInfo();
       sortInfo.id = undefined;
       sortInfo.fieldComboBox = new FieldListDropdownComponent();
-      sortInfo.fieldComboBox.fieldListButton = { input: { nativeElement: document.createElement('div') } } as TextInputComponent;
+      sortInfo.fieldComboBox.fieldListButton = {
+        input: { nativeElement: document.createElement('div') },
+      } as TextInputComponent;
       const fromViewSortInfo = jest.spyOn(EditingViewSortInfo, 'fromViewSortInfo');
       fromViewSortInfo.mockReturnValue(sortInfo as any);
       component.addNewSortRow();
@@ -124,7 +132,13 @@ describe('GroupSortPanelComponent', () => {
       component.selectedViewId = 'Takeoff View';
       const sortInfo = new EditingViewSortInfo();
       sortInfo.id = '2';
-      sortInfo.viewSortInfo = new ViewSortInfo('DummyTypeId', component.selectedViewId, 'description', DataType.String, GroupMode.HeadTotals);
+      sortInfo.viewSortInfo = new ViewSortInfo(
+        'DummyTypeId',
+        component.selectedViewId,
+        'description',
+        DataType.String,
+        GroupMode.HeadTotals
+      );
       component.allEditingViewSortInfo = [sortInfo];
       component.loadSortGroupDetails(undefined);
       expect(component.allEditingViewSortInfo.length).toBe(0);
@@ -132,7 +146,13 @@ describe('GroupSortPanelComponent', () => {
 
     it('should load and map view sort infos to editing rows when given a list', () => {
       component.selectedViewId = 'Takeoff View';
-      const viewSortInfo = new ViewSortInfo(undefined, component.selectedViewId, 'description', DataType.String, GroupMode.HeadTotals);
+      const viewSortInfo = new ViewSortInfo(
+        undefined,
+        component.selectedViewId,
+        'description',
+        DataType.String,
+        GroupMode.HeadTotals
+      );
       viewSortInfo.fieldDisplayName = 'Code';
       component.loadSortGroupDetails([viewSortInfo]);
       expect(component.allEditingViewSortInfo.length).toBe(1);
@@ -145,7 +165,13 @@ describe('GroupSortPanelComponent', () => {
       component.selectedViewId = 'Takeoff View';
       const sortInfo = new EditingViewSortInfo();
       sortInfo.id = '2';
-      sortInfo.viewSortInfo = new ViewSortInfo('DummyTypeId1', component.selectedViewId, 'description', DataType.String, GroupMode.HeadTotals);
+      sortInfo.viewSortInfo = new ViewSortInfo(
+        'DummyTypeId1',
+        component.selectedViewId,
+        'description',
+        DataType.String,
+        GroupMode.HeadTotals
+      );
       sortInfo.viewSortInfo.fieldDisplayName = 'Code';
       component.allEditingViewSortInfo = [sortInfo];
       const emitSpy = jest.spyOn(component.onViewSortInfoUpdate, 'emit');
@@ -158,17 +184,31 @@ describe('GroupSortPanelComponent', () => {
       component.selectedViewId = 'Takeoff View';
       const sortInfo = new EditingViewSortInfo();
       sortInfo.id = '2';
-      sortInfo.viewSortInfo = new ViewSortInfo('DummyTypeId1', component.selectedViewId, 'description', DataType.String, GroupMode.HeadTotals);
+      sortInfo.viewSortInfo = new ViewSortInfo(
+        'DummyTypeId1',
+        component.selectedViewId,
+        'description',
+        DataType.String,
+        GroupMode.HeadTotals
+      );
       sortInfo.viewSortInfo.fieldDisplayName = 'Code';
       component.allEditingViewSortInfo = [sortInfo];
 
       const sortData = new EditingViewSortInfo();
       sortData.id = '3';
-      sortData.viewSortInfo = new ViewSortInfo('DummyTypeId2', component.selectedViewId, 'description', DataType.String, GroupMode.HeadTotals);
+      sortData.viewSortInfo = new ViewSortInfo(
+        'DummyTypeId2',
+        component.selectedViewId,
+        'description',
+        DataType.String,
+        GroupMode.HeadTotals
+      );
       sortData.viewSortInfo.fieldDisplayName = 'Takeoff Quantity';
       component.updateSortRow(sortData);
       expect(component.allEditingViewSortInfo.length).toBe(1);
-      expect(component.allEditingViewSortInfo[0].viewSortInfo.fieldDisplayName).not.toEqual(sortData.viewSortInfo.fieldDisplayName);
+      expect(component.allEditingViewSortInfo[0].viewSortInfo.fieldDisplayName).not.toEqual(
+        sortData.viewSortInfo.fieldDisplayName
+      );
     });
   });
 

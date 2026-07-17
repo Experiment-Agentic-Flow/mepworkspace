@@ -1,4 +1,9 @@
-import { AssemblyMemberDto, AssemblyMemberType, BrowserListItem, ItemDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import {
+  AssemblyMemberDto,
+  AssemblyMemberType,
+  BrowserListItem,
+  ItemDto,
+} from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { Guid } from 'guid-typescript';
 import { CostType } from '@hcworkspace/ecui/shared/cost-types/model';
 import { TextInputLogic } from '@hcworkspace/ecui/ui-common';
@@ -16,7 +21,6 @@ import { Variable } from '@hcworkspace/ecui/shared/formulas/model';
 // NOTE:
 // The name for this file, estimate-model.ts, is confusing.
 // These classes were created for the "Add Items and Assemblies to an Estimate" component
-
 
 // this is an item that lives in the upper right panel of the Add Items To Estimate browser dialog - it
 // is contains cost library assembly or a cost library item with the ability to change the description
@@ -41,7 +45,7 @@ export class AddEstimateTakeoffItem extends BrowserListItem {
     let members: AssemblyMemberDto[] = [];
     if (this.isAssembly) {
       const assemblyDto = this.dto as AssemblyDto;
-      members = assemblyDto.members ?? [];       
+      members = assemblyDto.members ?? [];
     }
 
     return members;
@@ -52,9 +56,9 @@ export class AddEstimateTakeoffItem extends BrowserListItem {
 
     if (this.isAssembly) {
       const assemblyDto = this.dto as AssemblyDto;
-      const variables = assemblyDto.variables ?? [];       
+      const variables = assemblyDto.variables ?? [];
       const usedVariableNames: string[] = [];
-      
+
       (assemblyDto.members ?? []).forEach((member) => {
         if (member.memberType === AssemblyMemberType.Lookup) {
           (member.lookupVariables ?? []).forEach((variableName) => {
@@ -64,7 +68,7 @@ export class AddEstimateTakeoffItem extends BrowserListItem {
           });
         }
       });
-  
+
       variables.forEach((variable) => {
         if (usedVariableNames.includes(variable.name)) {
           specVariables.push(variable);
@@ -77,8 +81,8 @@ export class AddEstimateTakeoffItem extends BrowserListItem {
 
   get assemblyHasLookupMembers(): boolean {
     const members = this.getAssemblyMembers();
-    return members.find((member) => member.memberType === AssemblyMemberType.Lookup) != undefined;     
-  }  
+    return members.find((member) => member.memberType === AssemblyMemberType.Lookup) != undefined;
+  }
 
   toEstimateItem(estimate: Estimate): EstimateItem {
     let estimateItem: EstimateItem;
@@ -93,7 +97,7 @@ export class AddEstimateTakeoffItem extends BrowserListItem {
 
       estimateItem.estimateId = estimate.id;
       estimateItem.id = Guid.create().toString();
-      estimateItem.takeoffId = ""; // we should create this only when an item gets linked  Guid.create().toString();
+      estimateItem.takeoffId = ''; // we should create this only when an item gets linked  Guid.create().toString();
       estimateItem.assemblyHeaderId = this.id;
       estimateItem.description = this.description;
       estimateItem.takeoffUnit = this.unit;
@@ -126,7 +130,7 @@ export class AddEstimateTakeoffItem extends BrowserListItem {
       estimateItem.fromDto(this.dto);
       estimateItem.estimateId = estimate.id;
       estimateItem.id = Guid.create().toString();
-      estimateItem.takeoffId = ""; // we should create this only when an item gets linked  Guid.create().toString();
+      estimateItem.takeoffId = ''; // we should create this only when an item gets linked  Guid.create().toString();
       estimateItem.costLibraryItemId = this.id;
     }
 
@@ -148,14 +152,14 @@ export class AddEstimateTakeoffItem extends BrowserListItem {
     const costs = estimateItem.costs;
     estimateItem.costs = {};
 
-    Object.keys(costs).forEach(costTypeCode => {
+    Object.keys(costs).forEach((costTypeCode) => {
       const cost = costs[costTypeCode];
 
       // skip empty items, they should not be there, but sometimes they are
       if (!CostItem.isCostItemEmpty(cost)) {
         let costType = estimate.costTypes?.getById(cost.costTypeId);
-        if ( ! costType) {
-          costType = estimate.costTypes?.find(ct => ct.code == costTypeCode);
+        if (!costType) {
+          costType = estimate.costTypes?.find((ct) => ct.code == costTypeCode);
         }
 
         const costTypeFlags = costType ? costType.costTypeFlags : CostItem.defaultCostCategoryFlags(cost.costCategory);
@@ -199,13 +203,13 @@ export class AddEstimateTakeoffItem extends BrowserListItem {
     estimateTakeoffItem.costLibraryId = costLibraryId;
     if (browserListItem.isAssembly) {
       const members = estimateTakeoffItem.getAssemblyMembers();
-      estimateTakeoffItem.assemblyMembersResolved =[...members.map((member) => undefined)];
+      estimateTakeoffItem.assemblyMembersResolved = [...members.map((member) => undefined)];
       members.forEach((member, index) => {
         if (member.items && member.items.length > 0) {
           let itemDto = costLibraryItemLookup(member.items[0].itemId);
           if (!itemDto) {
             itemDto = costLibraryItemLookup(member.items[0].itemId, true); // true - cost library item got deleted in CL items page (source)
-          } 
+          }
 
           if (itemDto) {
             estimateTakeoffItem.assemblyMembersResolved[index] = itemDto;

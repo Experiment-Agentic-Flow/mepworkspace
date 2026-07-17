@@ -52,27 +52,26 @@
     @media (max-width: 768px) {
       gap: 0.5rem;
     }
-  
+
     & .project-details__summary--widget {
       padding: 0.5rem;
-      
+
       background-color: var(--fab-color-surface-primary);
       border: 1px solid var(--fab-color-border-default, #b7b9c3);
       border-radius: var(--fab-radius-lg);
       box-shadow: var(--fab-shadow-sm);
       transition: box-shadow 0.2s ease;
-    
+
       display: flex;
       flex-direction: row;
       gap: 0.5rem;
       align-items: center;
-    
+
       &:hover {
         box-shadow: var(--fab-shadow-md);
       }
-    
     }
-  
+
     & .project-details__summary--widget-icon {
       display: none;
       background-color: var(--fab-color-surface-secondary);
@@ -91,7 +90,7 @@
         background-color: var(--fab-color-status-success-bg);
       }
     }
-    
+
     @media (max-width: 768px) {
       & .project-details__summary--widget-icon {
         display: none;
@@ -104,7 +103,7 @@
         text-align: center;
       }
     }
-    
+
     & .project-details__summary--widget-content {
       display: flex;
       flex-direction: column;
@@ -118,11 +117,11 @@
         font-weight: 700;
         color: var(--fab-color-text-primary);
         line-height: 1.25rem;
-    
+
         text-overflow: ellipsis;
         overflow: hidden;
         white-space: nowrap;
-    
+
         & .wg-content-value-secondary {
           font-size: 0.875rem;
           font-weight: 500;
@@ -134,13 +133,12 @@
         font-weight: 500;
         color: var(--fab-color-text-secondary);
         line-height: 0.875rem;
-    
+
         text-overflow: ellipsis;
         overflow: hidden;
         white-space: nowrap;
       }
     }
-  
   }
 
   & .project-details__summary--widget-list-container {
@@ -167,7 +165,7 @@
       border-radius: var(--fab-radius-lg);
       padding: 0.15rem 0.5rem;
     }
-    
+
     & .project-details__summary--widget-list-content {
       max-width: 100%;
       overflow: hidden;
@@ -180,13 +178,13 @@
         text-overflow: ellipsis;
         overflow: hidden;
         white-space: nowrap;
-        &[data-color="primary"] {
+        &[data-color='primary'] {
           color: var(--fab-color-status-info);
         }
-        &[data-color="danger"] {
+        &[data-color='danger'] {
           color: var(--fab-color-status-error);
         }
-        &[data-color="success"] {
+        &[data-color='success'] {
           color: var(--fab-color-status-success);
         }
       }
@@ -202,7 +200,6 @@
         white-space: nowrap;
       }
     }
-
   }
 
   & .project-details__summary--tag-list-container {
@@ -221,5 +218,4 @@
       font-weight: 500;
     }
   }
-
 }

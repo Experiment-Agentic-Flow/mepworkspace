@@ -132,7 +132,7 @@ export class ViewerModelLoadingService {
       await firstValueFrom(
         this.assemblyFacade.workPackageLoadComplete$().pipe(
           timeout(4000),
-          catchError(() => of(undefined)),
+          catchError(() => of(undefined))
         )
       );
       this.mergeRegistrySeedForLoadedModel(modelId, fileName);
@@ -150,7 +150,7 @@ export class ViewerModelLoadingService {
     await firstValueFrom(
       this.assemblyFacade.workPackageLoadComplete$().pipe(
         timeout(4000),
-        catchError(() => of(undefined)),
+        catchError(() => of(undefined))
       )
     );
     this.mergeRegistrySeedForLoadedModel(modelId, fileName);

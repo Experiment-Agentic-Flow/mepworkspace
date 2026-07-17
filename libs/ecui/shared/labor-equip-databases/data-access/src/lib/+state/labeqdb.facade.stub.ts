@@ -1,4 +1,4 @@
-import { of } from "rxjs";
+import { of } from 'rxjs';
 import { LabEqDbsFacade } from './labeqdb.facade';
 import { LabEqDbDto } from '../models/dto/lab-eq-db-dto';
 import { LabEqTradeDto } from '../models/dto/lab-eq-trade-dto';
@@ -11,14 +11,14 @@ import { LabEqRateTableMemberDto } from '../models/dto/lab-eq-rate-table-member-
 
 export class LabEqDbsFacadeStub {
   static provide() {
-    return { provide: LabEqDbsFacade, useFactory: () => new LabEqDbsFacadeStub() }
+    return { provide: LabEqDbsFacade, useFactory: () => new LabEqDbsFacadeStub() };
   }
 
   get selectedRateTableId$() {
-    return of("");
+    return of('');
   }
   get selectedDbId$() {
-    return of("");
+    return of('');
   }
 
   get allDatabases$() {
@@ -41,19 +41,19 @@ export class LabEqDbsFacadeStub {
     return of(true);
   }
   get tradesLoaded$() {
-    return of(true)
+    return of(true);
   }
   get crewsLoaded$() {
-    return of(true)
+    return of(true);
   }
   get rateTablesLoaded$() {
-    return of(true)
+    return of(true);
   }
   get rateTableMembersLoaded$() {
     return of(true);
   }
   get blendedRateTablesLoaded$() {
-    return of(true)
+    return of(true);
   }
 
   get tradesError$() {
@@ -86,39 +86,37 @@ export class LabEqDbsFacadeStub {
     return of({});
   }
 
-  loadAllLabEqDbs() { }
-  loadAllLabEqTrades() { }
-  loadAllCrews() { }
-  loadAllRateTables() { }
+  loadAllLabEqDbs() {}
+  loadAllLabEqTrades() {}
+  loadAllCrews() {}
+  loadAllRateTables() {}
   loadAllRateTableMembers(rateTableId: string) {}
-  loadAllBlendedRateTables() { }
-
+  loadAllBlendedRateTables() {}
 
   setSelectedDbId(id: string) {}
   setSelectedRateTableId(id: string) {}
 
+  createLabEqDb(labEqDb: LabEqDbDto) {}
+  updateLabEqDb(labEqDb: LabEqDbDto) {}
+  deleteLabEqDb(id: string) {}
 
-  createLabEqDb(labEqDb: LabEqDbDto) { }
-  updateLabEqDb(labEqDb: LabEqDbDto) { }
-  deleteLabEqDb(id: string) { }
+  createTrade(trade: LabEqTradeDto) {}
+  updateTrade(trade: LabEqTradeDto) {}
+  deleteTrade(id: string) {}
 
-  createTrade(trade: LabEqTradeDto) { }
-  updateTrade(trade: LabEqTradeDto) { }
-  deleteTrade(id: string) { }
+  createCrew(labEqCrew: LabEqCrewDto) {}
+  updateCrew(labEqCrew: LabEqCrewDto) {}
+  deleteCrewById(id: string) {}
 
-  createCrew(labEqCrew: LabEqCrewDto) { }
-  updateCrew(labEqCrew: LabEqCrewDto) { }
-  deleteCrewById(id: string) { }
+  createBlendedRateTable(blendedRateTable: LabEqBlendedRateTableDto) {}
+  updateBlendedRateTable(blendedRateTable: LabEqBlendedRateTableDto) {}
+  deleteBlendedRateTableById() {}
 
-  createBlendedRateTable(blendedRateTable: LabEqBlendedRateTableDto) { }
-  updateBlendedRateTable(blendedRateTable: LabEqBlendedRateTableDto) { }
-  deleteBlendedRateTableById() { }
-
-  createRateTable(rateTable: LabEqRateTableDto) { }
+  createRateTable(rateTable: LabEqRateTableDto) {}
   updateRateTable(rateTable: LabEqRateTableDto) {}
   createRateTableMembers(member: LabEqRateTableMemberDto) {}
-  updateRateTableMember (member: LabEqRateTableMemberDto[]) {}
-  deleteRateTableById (id: string) { }
+  updateRateTableMember(member: LabEqRateTableMemberDto[]) {}
+  deleteRateTableById(id: string) {}
 
   addBaseRate(rateTableId: string, baseRateColumn: BaseRateColumn) {}
   removeBaseRate(rateTableId: string, baseRateColumn: BaseRateColumn) {}

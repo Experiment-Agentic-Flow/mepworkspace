@@ -1,7 +1,7 @@
 import { Injectable, OnDestroy } from '@angular/core';
 import { Subject } from 'rxjs';
 import { share } from 'rxjs/operators';
-import { TakeoffCalculatorMessageKey } from "../components/takeoff-calculator/takeoff-calculator-message-key";
+import { TakeoffCalculatorMessageKey } from '../components/takeoff-calculator/takeoff-calculator-message-key';
 
 @Injectable({
   providedIn: 'root',
@@ -33,19 +33,21 @@ export class TakeoffCalculatorService implements OnDestroy {
   }
 
   public storageEventListener = (event: { key: string; newValue: string }) => {
-    if (event.key == TakeoffCalculatorMessageKey.Add ||
+    if (
+      event.key == TakeoffCalculatorMessageKey.Add ||
       event.key == TakeoffCalculatorMessageKey.Subtract ||
       event.key == TakeoffCalculatorMessageKey.Update ||
       event.key == TakeoffCalculatorMessageKey.MoveToNextItem ||
       event.key == TakeoffCalculatorMessageKey.ReplacePass ||
       event.key == TakeoffCalculatorMessageKey.RemovePass ||
       event.key == TakeoffCalculatorMessageKey.PassesChanged ||
-      event.key == TakeoffCalculatorMessageKey.AnnotationsChanged) {
+      event.key == TakeoffCalculatorMessageKey.AnnotationsChanged
+    ) {
       let results: object;
       try {
         results = JSON.parse(event.newValue);
       } catch (e) {
-        results = {value: event.newValue};
+        results = { value: event.newValue };
       }
       this.onSubject.next({ key: event.key, value: results });
     }

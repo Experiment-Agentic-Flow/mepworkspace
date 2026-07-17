@@ -3,7 +3,7 @@ import { CrewService } from './crew.service';
 
 export class CrewServiceStub {
   static provide() {
-    return { provide: CrewService, useFactory: () => new CrewServiceStub() }
+    return { provide: CrewService, useFactory: () => new CrewServiceStub() };
   }
 
   getAllCrews() {

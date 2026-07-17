@@ -6,18 +6,18 @@
 
 ## Quick Navigation
 
-| I Want To...                       | Go To...                                                                                              |
-| ---------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| **Understand what we're building** | [Corsa Unified PRD](#tier-1-architecture--core-patterns-required-reading)                             |
-| **Learn code organization**        | [FAB UI Architecture](#tier-1-architecture--core-patterns-required-reading)                           |
-| **See real examples**              | [Angular Patterns](#tier-2-development-guides)                                                        |
-| **Understand Mike's expectations** | [Mike's Workflow Patterns](#tier-3-quality-standards--mikes-bar)                                      |
-| **Check before committing**        | [Pre-Commit Checklist](./processes/mikes-workflow-patterns.mdc#pre-commit-checklist-mikes-standard)   |
-| **Fix console.log issues**         | [No Console.log](./code-standards/no-console-log.mdc)                                                |
-| **Write better commit messages**   | [Commit Conventions](./code-standards/commit-conventions.mdc)                                        |
-| **Use Modus components**           | [Modus Components](./styling/modus-components.mdc)                                                   |
+| I Want To...                       | Go To...                                                                                            |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------- |
+| **Understand what we're building** | [Corsa Unified PRD](#tier-1-architecture--core-patterns-required-reading)                           |
+| **Learn code organization**        | [FAB UI Architecture](#tier-1-architecture--core-patterns-required-reading)                         |
+| **See real examples**              | [Angular Patterns](#tier-2-development-guides)                                                      |
+| **Understand Mike's expectations** | [Mike's Workflow Patterns](#tier-3-quality-standards--mikes-bar)                                    |
+| **Check before committing**        | [Pre-Commit Checklist](./processes/mikes-workflow-patterns.mdc#pre-commit-checklist-mikes-standard) |
+| **Fix console.log issues**         | [No Console.log](./code-standards/no-console-log.mdc)                                               |
+| **Write better commit messages**   | [Commit Conventions](./code-standards/commit-conventions.mdc)                                       |
+| **Use Modus components**           | [Modus Components](./styling/modus-components.mdc)                                                  |
 | **Check for ::ng-deep**            | [No ::ng-deep](./code-standards/no-ng-deep.mdc)                                                     |
-| **Implement a new feature**        | [Creating a New Feature](#creating-a-new-feature)                                                     |
+| **Implement a new feature**        | [Creating a New Feature](#creating-a-new-feature)                                                   |
 
 ---
 
@@ -45,7 +45,6 @@ Rules are organized into the following categories:
 ### Tier 1: Architecture & Core Patterns (REQUIRED READING)
 
 1. **[Corsa Unified PRD](./product/corsa-unified-prd.mdc)** - Product Requirements & Complete Specification
-
    - System overview and executive summary
    - Project & ecosystem integration (Trimble Connect, Project Sight)
    - Detailed feature specifications
@@ -55,7 +54,6 @@ Rules are organized into the following categories:
    - **READ THIS FIRST** to understand what you're building
 
 2. **[fabui-design Architecture](./architecture/fabui-architecture.mdc)** - CRITICAL
-
    - Directory structure (apps vs libs)
    - Two-component pattern (page + feature)
    - Data access layer (models, services, NgRx state)
@@ -66,7 +64,6 @@ Rules are organized into the following categories:
    - **This defines HOW we organize fabui-design code**
 
 3. **[Angular Patterns](./angular/angular-patterns.mdc)** - REQUIRED (includes Modern Patterns)
-
    - NgRx Facade pattern (practical examples)
    - Signal-based reactivity (computed, effect, toSignal)
    - Subscription management with takeUntilDestroyed()
@@ -76,7 +73,6 @@ Rules are organized into the following categories:
    - **Real-world patterns from Mike Warden's refactoring**
 
 4. **[NgRx State Management](./code-standards/ngrx-state-management.mdc)** - REQUIRED
-
    - Facade pattern (NEVER inject Store directly)
    - Actions (triplet pattern: action, success, failure)
    - Reducers and state shape
@@ -99,7 +95,6 @@ Rules are organized into the following categories:
 ### Tier 2: Development Guides
 
 6. **[Component File Structure](./angular/component-file-structure.mdc)** - MANDATORY
-
    - All components MUST use separate `.html` and `.scss` files
    - NO inline `template` or `styles` in `@Component` decorator
    - Use `templateUrl` and `styleUrls` instead
@@ -108,7 +103,6 @@ Rules are organized into the following categories:
    - **This ensures maintainable, tooling-friendly components**
 
 7. **[TypeScript Standards](./code-standards/typescript-standards.mdc)**
-
    - Strict mode (required)
    - No `any` types
    - Type guards and narrowing
@@ -118,20 +112,18 @@ Rules are organized into the following categories:
    - Documentation with TSDoc
 
 8. **[Feature Flag Workflow](./product/feature-flag-workflow.mdc)**
-
    - UI prototyping workflow
    - Engineering implementation workflow
    - Feature flag removal process
    - Granular feature flags pattern
 
 9. **[Testing Standards](./testing/testing-standards.mdc)**
-
-    - Test pyramid and coverage goals (80%+)
-    - Unit testing (components, services, pipes)
-    - Integration testing
-    - E2E testing with Playwright
-    - Test utilities and helpers
-    - Best practices (AAA pattern, descriptive names)
+   - Test pyramid and coverage goals (80%+)
+   - Unit testing (components, services, pipes)
+   - Integration testing
+   - E2E testing with Playwright
+   - Test utilities and helpers
+   - Best practices (AAA pattern, descriptive names)
 
 10. **[Implementation Guides](./processes/implementation-guides.mdc)**
     - Feature development workflows
@@ -146,7 +138,6 @@ Rules are organized into the following categories:
 ### Tier 3: Quality Standards & Mike's Bar
 
 11. **[Mike's Workflow Patterns](./processes/mikes-workflow-patterns.mdc)** - QUALITY CHECKLIST
-
     - **Mike's Golden Rule:** Production safety first
     - Feature flags default to `false` (controlled by Statsig)
     - No console.log in production code
@@ -172,51 +163,43 @@ Rules are organized into the following categories:
 ### Tier 4: Detailed References & Patterns
 
 13. **[Commit Conventions](./code-standards/commit-conventions.mdc)**
-
     - Conventional commit format
     - Good vs bad examples
     - Feature flag commits
     - Breaking changes
 
 14. **[No Console.log](./code-standards/no-console-log.mdc)**
-
     - Console.log prohibition details
     - Logger utility usage
     - Pre-commit search commands
 
 15. **[Modus Icons](./styling/modus-icons.mdc)**
-
     - Available icon names
     - Icon usage patterns
     - Size and color customization
 
 16. **[Component Styling Principles](./styling/component-styling-principles.mdc)**
-
     - Variants first, CSS last
     - Color variables and tokens
     - Spacing standards (rem units)
     - Icon implementation rules
 
 17. **[Page Layout Standards](./styling/page-layout-standards.mdc)**
-
     - Page container patterns
     - Page header standards
     - Responsive breakpoints
 
 18. **[Fixed Header Pattern](./styling/fixed-header-pattern.mdc)**
-
     - Sticky header implementation
     - Z-index hierarchy
     - Scroll behavior
 
 19. **[Modal Form Alignment Pattern](./styling/modal-form-alignment-pattern.mdc)**
-
     - Modal form layout
     - Field alignment rules
     - Grid patterns
 
 20. **[Card Design Standards](./styling/card-design-standards.mdc)**
-
     - Card height standards
     - Card grid layouts
     - Full-width patterns

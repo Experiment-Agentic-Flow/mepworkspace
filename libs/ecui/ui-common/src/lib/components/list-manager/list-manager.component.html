@@ -3,37 +3,64 @@
     <div class="col left-list">
       <div class="row w-100 list-label">
         <div class="col w-50" style="top: 8px">
-          {{mapToListLabel}}
+          {{ mapToListLabel }}
         </div>
         <div class="col w-50" style="top: 8px">
           <div class="row w-100 justify-content-between">
             <div class="col">
-              {{mappedLabel}}
+              {{ mappedLabel }}
             </div>
             <div class="col" style="top: -4px">
               <div class="float-right mr-5">
-                <div class="myicon" style="display:inline-block">
-                  <i [id]="id + '-move-up'" class="ticons ticons-chevron_up mr-3" style="font-size: 28px; cursor: pointer;" [title]="moveUpText" (click)="onMoveUp();"></i>
+                <div class="myicon" style="display: inline-block">
+                  <i
+                    [id]="id + '-move-up'"
+                    class="ticons ticons-chevron_up mr-3"
+                    style="font-size: 28px; cursor: pointer"
+                    [title]="moveUpText"
+                    (click)="onMoveUp()"
+                  ></i>
                 </div>
-                <div class="myicon" style="display:inline-block">
-                  <i [id]="id + '-move-down'" class="ticons ticons-chevron_down" style="font-size: 28px; cursor: pointer;" [title]="moveDownText" (click)="onMoveDown();"></i>
+                <div class="myicon" style="display: inline-block">
+                  <i
+                    [id]="id + '-move-down'"
+                    class="ticons ticons-chevron_down"
+                    style="font-size: 28px; cursor: pointer"
+                    [title]="moveDownText"
+                    (click)="onMoveDown()"
+                  ></i>
                 </div>
               </div>
             </div>
           </div>
         </div>
       </div>
-      <div class="list-box scroll-bar" [id]="id + '-list1'" [style.height]="listHeight" tabindex="0" (keydown)="onKeyDownList1($event)" (keyup)="onKeyUpList1($event)">
+      <div
+        class="list-box scroll-bar"
+        [id]="id + '-list1'"
+        [style.height]="listHeight"
+        tabindex="0"
+        (keydown)="onKeyDownList1($event)"
+        (keyup)="onKeyUpList1($event)"
+      >
         @for (mapToItem of mapToItems; track mapToItem; let ix = $index) {
-          <div [id]="id + '-list1-item' + ix"
-            [class]="['w-100', 'flex-row', 'd-flex', 'justify-content-between', ix === selectedItemList1 ? 'list-row-selected' : 'list-row']"
+          <div
+            [id]="id + '-list1-item' + ix"
+            [class]="[
+              'w-100',
+              'flex-row',
+              'd-flex',
+              'justify-content-between',
+              ix === selectedItemList1 ? 'list-row-selected' : 'list-row',
+            ]"
             (click)="clickList1(ix)"
-            (dblclick)="doubleClickList1(ix)">
+            (dblclick)="doubleClickList1(ix)"
+          >
             <div class="col w-50">
-              {{(ix + 1) + ". " + mapToItem}}
+              {{ ix + 1 + '. ' + mapToItem }}
             </div>
             <div class="col w-50">
-              {{mappedItems[ix] && mappedItems[ix][textPath] ? mappedItems[ix][textPath] : ""}}
+              {{ mappedItems[ix] && mappedItems[ix][textPath] ? mappedItems[ix][textPath] : '' }}
             </div>
           </div>
         }
@@ -41,20 +68,44 @@
     </div>
     <div class="col-auto buttons-list">
       <div class="myicon">
-        <i [id]="id + '-assign'" class="ticons ticons-menu_close" style="font-size: 28px; cursor: pointer;" [title]="assignText" (click)="onAssign();"></i>
+        <i
+          [id]="id + '-assign'"
+          class="ticons ticons-menu_close"
+          style="font-size: 28px; cursor: pointer"
+          [title]="assignText"
+          (click)="onAssign()"
+        ></i>
       </div>
-      <div class="myicon" style="transform: scaleX(-1); margin-top: 16px;">
-        <i [id]="id + '-remove'" class="ticons ticons-menu_close" style="font-size: 28px; cursor: pointer;" [title]="removeText" (click)="onRemove();"></i>
+      <div class="myicon" style="transform: scaleX(-1); margin-top: 16px">
+        <i
+          [id]="id + '-remove'"
+          class="ticons ticons-menu_close"
+          style="font-size: 28px; cursor: pointer"
+          [title]="removeText"
+          (click)="onRemove()"
+        ></i>
       </div>
     </div>
     <div class="col-auto right-list">
-      <div class="list-label" style="position: relative; top: 8px;">{{availableListLabel}}</div>
-      <div class="list-box scroll-bar" [id]="id + '-list2'" [style.height]="listHeight" style="margin-top: 16px;" tabindex="0" (keydown)="onKeyDownList2($event)" (keyup)="onKeyUpList2($event)">
+      <div class="list-label" style="position: relative; top: 8px">{{ availableListLabel }}</div>
+      <div
+        class="list-box scroll-bar"
+        [id]="id + '-list2'"
+        [style.height]="listHeight"
+        style="margin-top: 16px"
+        tabindex="0"
+        (keydown)="onKeyDownList2($event)"
+        (keyup)="onKeyUpList2($event)"
+      >
         @for (availableItem of availableItems; track availableItem; let ix = $index) {
-          <div [id]="id + '-list2-item' + ix"
+          <div
+            [id]="id + '-list2-item' + ix"
             [class]="['row', ix === selectedItemList2 ? 'list-row-selected' : 'list-row']"
             (click)="clickList2(ix)"
-          (dblclick)="doubleClickList2(ix)">{{availableItem[textPath]}}</div>
+            (dblclick)="doubleClickList2(ix)"
+          >
+            {{ availableItem[textPath] }}
+          </div>
         }
       </div>
     </div>

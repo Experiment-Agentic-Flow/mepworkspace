@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterTestingModule } from "@angular/router/testing";
+import { RouterTestingModule } from '@angular/router/testing';
 import { TestHelper } from '../../../test-helper';
 
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -15,57 +15,75 @@ import { FilterConditionComponent } from '../filter-conditions/filter-condition-
 import { FilterSource } from '../filter-conditions/filter-source';
 import { FilterItem } from '../filter-conditions/filter-item';
 import { InnerFilterComponent } from '../inner-filter.component/inner-filter.component';
-import { FilterComboBoxComponent } from "./filter-combobox-component";
+import { FilterComboBoxComponent } from './filter-combobox-component';
 
 describe(FilterComboBoxComponent.name, () => {
   let component: FilterComboBoxComponent;
   let fixture: ComponentFixture<FilterComboBoxComponent>;
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
-        CustomCheckBoxComponent, PrimaryButtonComponent, SecondaryButtonComponent, ComboBoxComponent,
-        FilterComboBoxComponent, FilterConditionComponent, InnerFilterComponent,
-        RouterTestingModule, FormsModule,
+        CustomCheckBoxComponent,
+        PrimaryButtonComponent,
+        SecondaryButtonComponent,
+        ComboBoxComponent,
+        FilterComboBoxComponent,
+        FilterConditionComponent,
+        InnerFilterComponent,
+        RouterTestingModule,
+        FormsModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
-        TranslocoLocaleModule
+        TranslocoLocaleModule,
       ],
-      providers: [
-        provideZoneChangeDetection()
-      ]
-    })
-      .compileComponents();
+      providers: [provideZoneChangeDetection()],
+    }).compileComponents();
   });
 
   beforeEach(() => {
     jest.resetAllMocks();
     fixture = TestBed.createComponent(FilterComboBoxComponent);
     component = fixture.componentInstance;
-    component.id = "fcb";
-    component.filterSource = new FilterSource("role", "Role");
-    component.filterSource.source = [{id:1, name:"ABC"}, {id:2, name:"DEF"}, {id:3, name:"Copy of ABC"}];
+    component.id = 'fcb';
+    component.filterSource = new FilterSource('role', 'Role');
+    component.filterSource.source = [
+      { id: 1, name: 'ABC' },
+      { id: 2, name: 'DEF' },
+      { id: 3, name: 'Copy of ABC' },
+    ];
 
     component.filterSource.initDisplaySource();
     fixture.detectChanges();
   });
 
   describe('component creation', () => {
-    it("should create", () => {
-      expect(component).toBeDefined()
+    it('should create', () => {
+      expect(component).toBeDefined();
       expect(component.filterSource.dispalySource.length).toBe(component.filterSource.source.length);
       expect(component.filterSource.dispalySource.length).toBe(component.filterSource.foundItems.length);
     });
 
-    it("should have required UI", () => {
+    it('should have required UI', () => {
       const helper = new TestHelper(fixture.debugElement);
-      expect(helper.mustHaveIds([component.id, `${component.id}-text`, "ok-button", "cancel-button", "byvalue", "select-all", "clear", `${component.id}-value-input`])).toEqual([]);
-      expect(helper.cantHaveIds(["bycondition"])).toEqual([]);
+      expect(
+        helper.mustHaveIds([
+          component.id,
+          `${component.id}-text`,
+          'ok-button',
+          'cancel-button',
+          'byvalue',
+          'select-all',
+          'clear',
+          `${component.id}-value-input`,
+        ])
+      ).toEqual([]);
+      expect(helper.cantHaveIds(['bycondition'])).toEqual([]);
 
       for (let i = 0; i < component.filterSource.source.length; i++) {
         expect(helper.mustHaveIds([`${component.id}-filter${i}-ccb`])).toEqual([]);
@@ -74,12 +92,11 @@ describe(FilterComboBoxComponent.name, () => {
         expect(elem).toBeDefined();
         expect(elem.innerHTML).toBe(component.filterSource.source[i].name);
       }
-
     });
   });
 
   describe('filterData', () => {
-    it("should emit searchFilter and close dropdown when filterData is called", () => {
+    it('should emit searchFilter and close dropdown when filterData is called', () => {
       const item = new FilterItem();
       item.found = true;
       item.checked = true;
@@ -100,7 +117,7 @@ describe(FilterComboBoxComponent.name, () => {
       expect(component.isActiveState).toBe(false);
     });
 
-    it("should only backup checked items when filterData is called with mixed checked state", () => {
+    it('should only backup checked items when filterData is called with mixed checked state', () => {
       const item = new FilterItem();
       item.found = true;
       item.checked = false;
@@ -123,9 +140,13 @@ describe(FilterComboBoxComponent.name, () => {
   });
 
   describe('openDropDown', () => {
-    it("should set isActiveState to true and create backup when openDropDown is called for the first time", () => {
-      component.filterSource = new FilterSource("role", "Role");
-      component.filterSource.source = [{id:1, name:"ABC"}, {id:2, name:"DEF"}, {id:3, name:"Copy of ABC"}];
+    it('should set isActiveState to true and create backup when openDropDown is called for the first time', () => {
+      component.filterSource = new FilterSource('role', 'Role');
+      component.filterSource.source = [
+        { id: 1, name: 'ABC' },
+        { id: 2, name: 'DEF' },
+        { id: 3, name: 'Copy of ABC' },
+      ];
       const item = new FilterItem();
       item.found = true;
       item.checked = false;
@@ -142,7 +163,7 @@ describe(FilterComboBoxComponent.name, () => {
       expect(component.isActiveState).toBe(true);
     });
 
-    it("should set isActiveState to true and apply backup when openDropDown is called after filterData", () => {
+    it('should set isActiveState to true and apply backup when openDropDown is called after filterData', () => {
       const item = new FilterItem();
       item.found = true;
       item.checked = true;
@@ -164,8 +185,12 @@ describe(FilterComboBoxComponent.name, () => {
   });
 
   describe('onClickEvent', () => {
-    it("should stop event propagation when click event is triggered", () => {
-      const event = { key: KeyboardEventKey.Space, preventDefault: () => { }, stopPropagation: () => { } } as unknown as MouseEvent;
+    it('should stop event propagation when click event is triggered', () => {
+      const event = {
+        key: KeyboardEventKey.Space,
+        preventDefault: () => {},
+        stopPropagation: () => {},
+      } as unknown as MouseEvent;
       jest.spyOn(event, 'stopPropagation');
       component.onClickEvent(event);
       expect(event.stopPropagation).toHaveBeenCalled();

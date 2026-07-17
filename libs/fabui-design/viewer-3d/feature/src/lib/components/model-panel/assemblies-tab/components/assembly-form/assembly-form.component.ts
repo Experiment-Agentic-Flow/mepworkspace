@@ -114,9 +114,7 @@ export class AssemblyFormComponent implements OnInit {
 
     const lowerName = name.toLowerCase();
     const editingId = this.editingAssembly()?.id;
-    const duplicate = this.allAssemblies().find(
-      (a) => a.name.toLowerCase() === lowerName && a.id !== editingId
-    );
+    const duplicate = this.allAssemblies().find((a) => a.name.toLowerCase() === lowerName && a.id !== editingId);
     if (duplicate) {
       return `An assembly named "${duplicate.name}" already exists`;
     }
@@ -220,9 +218,7 @@ export class AssemblyFormComponent implements OnInit {
       const status = this.workPackageLifecycleStatus(wp);
       const assignable = isAssignableWorkPackage(status);
       const isDraft = status === 'Draft';
-      const matches =
-        label.toLowerCase().includes(filterText) ||
-        wp.name.toLowerCase().includes(filterText);
+      const matches = label.toLowerCase().includes(filterText) || wp.name.toLowerCase().includes(filterText);
 
       items.push({
         label,
@@ -309,9 +305,7 @@ export class AssemblyFormComponent implements OnInit {
         this.userSetWorkPackage = true;
         this.selectedWorkPackageId.set(editing.workPackageId);
         const wp = this.workPackages().find((w) => w.id === editing.workPackageId);
-        this.workPackageInputText.set(
-          wp ? this.buildWpMenuLabel(wp, null) : editing.workPackageId
-        );
+        this.workPackageInputText.set(wp ? this.buildWpMenuLabel(wp, null) : editing.workPackageId);
       }
     } else {
       // Create mode: prefer the last-used prefix from existing assemblies,

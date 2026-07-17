@@ -139,5 +139,4 @@ export class Step4LocationComponent implements OnInit {
     this.countryQuery.set(option.label);
     this.countryDropdownOpen.set(false);
   }
-
 }

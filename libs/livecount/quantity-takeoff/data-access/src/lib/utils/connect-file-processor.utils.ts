@@ -25,7 +25,7 @@ export function resolveParentSourceFileId(items: ConnectFileItem[]): string {
     }
 
     let hasAnnotation = false;
-    // Note: Iterating Object.values is O(n) on properties; 
+    // Note: Iterating Object.values is O(n) on properties;
     // ensure ConnectFileItem isn't massive.
     for (const value of Object.values(item)) {
       if (value?.annotationId && value?.drawingId) {

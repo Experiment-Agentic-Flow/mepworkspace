@@ -1,17 +1,15 @@
-import { Component, EventEmitter, Input, Output, input } from "@angular/core";
+import { Component, EventEmitter, Input, Output, input } from '@angular/core';
 import { KeyboardEventKey } from '../../components/common/keyboard';
-import { IconButtonComponent } from "../buttons/icon-button/icon-button.component";
-import { NgClass } from "@angular/common";
+import { IconButtonComponent } from '../buttons/icon-button/icon-button.component';
+import { NgClass } from '@angular/common';
 import { Position } from 'devextreme/common';
 import { PanelToolbarItem } from './panel-toolbar-item';
 
 @Component({
-  selector: "panel-toolbar",
-  templateUrl: "./panel-toolbar.component.html",
-  styleUrls: [
-    "./panel-toolbar.component.css"
-  ],
-  imports: [IconButtonComponent, NgClass]
+  selector: 'panel-toolbar',
+  templateUrl: './panel-toolbar.component.html',
+  styleUrls: ['./panel-toolbar.component.css'],
+  imports: [IconButtonComponent, NgClass],
 })
 export class PanelToolbarComponent {
   @Input() items: PanelToolbarItem[] = [];
@@ -23,19 +21,19 @@ export class PanelToolbarComponent {
   expanded = false;
 
   get visibleItems() {
-    return this.items.filter(it => it.visible);
+    return this.items.filter((it) => it.visible);
   }
 
   toolbarClick(name: string): void {
     if (name === 'toggle') {
       this.expanded = !this.expanded;
     } else {
-      const item = this.items.mustFind(it => it.name === name);
+      const item = this.items.mustFind((it) => it.name === name);
       if (item.disabled || item.isSeparator()) {
         return;
       }
 
-      const selected = this.items.find(it => it.selected);
+      const selected = this.items.find((it) => it.selected);
       if (selected) {
         selected.selected = false;
       }
@@ -53,7 +51,7 @@ export class PanelToolbarComponent {
 
   @Input() set sidePanelVisible(value: boolean) {
     if (!value) {
-      const item = this.items.find(it => it.selected);
+      const item = this.items.find((it) => it.selected);
       if (item) {
         item.selected = false;
       }

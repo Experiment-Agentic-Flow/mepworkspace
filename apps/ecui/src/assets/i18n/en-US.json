@@ -637,7 +637,7 @@
       "assemblyFormulaCheckboxLabel": "Assembly Formula",
       "variablesCheckboxLabel": "Variables",
       "assemblyMembersCardTitle": "Assembly Members",
-      "pickListCardTitle": "Pick List",      
+      "pickListCardTitle": "Pick List",
       "pickListCardItemColumnLabel": "Item",
       "pickListCardUnitColumnLabel": "Unit",
       "variablesCardTitle": "Variables",
@@ -649,7 +649,7 @@
       "normalMemberTypeColumn": "Item",
       "pickItemMemberTypeColumn": "Pick Item",
       "pickListMemberTypeColumn": "Pick List",
-      "lookupMemberTypeColumn": "Lookup Item",        
+      "lookupMemberTypeColumn": "Lookup Item",
       "chooseItemButton": "Choose",
       "memberTypeLabel": "Member Type:",
       "typeColumnLabel": "Type",
@@ -676,7 +676,7 @@
       "addImage": "Click to Add Image",
       "assemblyImage": "Assembly Image",
       "assemblyEditItemMemberTitle": "Edit Item Member",
-      "noDuplicatePickListItems": "Cannot add the same Cost Library Item to a Pick List twice.",        
+      "noDuplicatePickListItems": "Cannot add the same Cost Library Item to a Pick List twice.",
       "unitTypeMisMatchErrorMessage": "The Cost Library Item \"{{CLItemDesc}}\" has a takeoff unit of \"{{CLItemUnit}}\" but the formula unit is \"{{newUnit}}\". You should update your formula to calculate a \"{{CLItemUnit}}\" value or a value with the same Unit Type as \"{{CLItemUnit}}\".",
       "lookupTableIsPopulated": "The Lookup table for this member is not empty, so switching member types would lose data.",
       "generalTab": "General",
@@ -692,7 +692,7 @@
         "noMembers1": "Add Members",
         "noMembers2": "Click the Add Member button at the top right of this card to start adding to your assembly.",
         "noPickListMembers": "There are no Pick List members",
-        "noPickListMembersGuide": "Click the Add to List button to add Cost Library Items to your Pick List.",        
+        "noPickListMembersGuide": "Click the Add to List button to add Cost Library Items to your Pick List.",
         "noDialogue": "Details Panel",
         "placeholderForEmptyState": "Detailed information and options related to your card selection will be displayed here"
       },
@@ -700,7 +700,7 @@
         "normalMemberType": "Normal Item",
         "pickItemMemberType": "Pick Item",
         "pickListMemberType": "Pick List",
-        "lookupMemberType": "Lookup Item",        
+        "lookupMemberType": "Lookup Item",
         "itemLabel": "Item",
         "pickItemLabel": "Default Item for Pick",
         "itemChooseMemberButtonLabel": "Choose Item for this Member...",
@@ -708,7 +708,7 @@
         "itemChooseMemberButtonTooltip": "Choose a Cost Library Item for this Member...",
         "pickItemChooseMemberButtonTooltip": "Choose the Default Cost Library Item for Pick Item...",
         "itemClearMemberButtonTooltip": "Clear the Cost Library Item for this Member",
-        "pickItemClearMemberButtonTooltip": "Clear the Default Cost Library Item for this Pick Item",        
+        "pickItemClearMemberButtonTooltip": "Clear the Default Cost Library Item for this Pick Item",
         "itemPlaceholder": "Choose an Item",
         "itemDescriptionLabel": "Member Description",
         "itemDescriptionPlaceholder": "Enter a Description for this Item Member",
@@ -720,7 +720,7 @@
         "lookupDescriptionPlaceholder": "Enter a Description for this Lookup Member",
         "pickListItemsHaveDifferentUnitType": "Warning: The Pick List items do not all have the same Unit Type",
         "lookupItemsHaveDifferentUnitType": "Warning: The Lookup Table items do not all have the same Unit Type"
-       },
+      },
       "general": {
         "variableName": "Variable Name",
         "variableNamePlaceHolder": "Enter a name (required)",
@@ -737,15 +737,15 @@
         "formula": "Formula"
       },
       "itemLookupTable": {
-        "variablesLabel" : "Variables to use for Lookup:",
-        "variablesPlaceholder" : "Choose from the Variables with Choices",
+        "variablesLabel": "Variables to use for Lookup:",
+        "variablesPlaceholder": "Choose from the Variables with Choices",
         "chooseItemButtonLabel": "Choose Item",
         "chooseItemButtonTooltip": "Open the Item Chooser for the current row",
         "itemColumnName": "Item",
         "selectOneOrMoreSpecVariable": "Select one or more Variables from the 'Variables to use as Specifications' drop-list",
         "chooseItemToUpdateForSpecTable": "Choose Cost Library Item"
       },
-  
+
       "assemblyEditVariable": "Edit Formula Variable",
       "detailsTab": "Details",
       "unitsSettings": {
@@ -1172,13 +1172,13 @@
     "chooseLookupItemForAssembly": "Choose Item for Lookup Assembly Member",
     "browseForLabel": "Browse for:",
     "costLibraryLabel": "Cost Library:",
-    "addItemsToEstimateButton": "Add to Estimate",    
+    "addItemsToEstimateButton": "Add to Estimate",
     "pickButton": "Pick this Item",
     "skipButton": "Skip",
     "chooseButton": "Choose",
     "finishButton": "Finish",
     "backButton": "Back to previous step",
-    "cancelAssemblyButton": "Cancel Assembly",        
+    "cancelAssemblyButton": "Cancel Assembly",
     "assemblyResolvingDialogTitle": "Resolving Assembly:",
     "assemblyResolvingDialogTitleArg": "{{assemblyDescription}}",
     "assemblyResolvedDialogTitle": "Resolved Assembly:",
@@ -1193,8 +1193,8 @@
     "chooseSpecVarDialogSubTitleArg": "{{memberDescription}}",
     "chooseSpecVarDialogMidTitle": "Choosing from Specification Variables:",
     "chooseSpecVarDialogMidTitleArg": "{{memberIndex}} of {{memberCount}}",
-    "pickUnitMismatch": "Warning: The selected Item has a unit of type \"{{unitTypeItem}}\" but the Member expects \"{{unitTypeMember}}\".",    
-    "pickListIsEmpty": "Warning: This Pick List has no existing members, so you will have to skip this item.",    
+    "pickUnitMismatch": "Warning: The selected Item has a unit of type \"{{unitTypeItem}}\" but the Member expects \"{{unitTypeMember}}\".",
+    "pickListIsEmpty": "Warning: This Pick List has no existing members, so you will have to skip this item.",
     "searchLabel": "Search:"
   },
   "chooseWbsItemBrowser": {

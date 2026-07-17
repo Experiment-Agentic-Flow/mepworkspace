@@ -1,9 +1,12 @@
 @if (changeHelper.selectedItems?.length <= 25) {
   <twn-tabs #tabsComp>
     @for (group of changeHelper.groups; track group.id) {
-      <twn-tab [id]="group.id + '-tab'" tabTitle="{{group.displayName}}" [visible]="group.visible">
-        <twineworkspace-change-filter [group]="group"
-          (sortChanged)="changeHelper.refreshChanges($event)" (filterSelected)="changeHelper.refreshChanges($event)">
+      <twn-tab [id]="group.id + '-tab'" tabTitle="{{ group.displayName }}" [visible]="group.visible">
+        <twineworkspace-change-filter
+          [group]="group"
+          (sortChanged)="changeHelper.refreshChanges($event)"
+          (filterSelected)="changeHelper.refreshChanges($event)"
+        >
         </twineworkspace-change-filter>
         <waiting-text [waitingTextLogic]="changeHelper.waitingTextLogic"></waiting-text>
         @for (changeHistoryRow of group.changeHistoryRows; track changeHistoryRow.id) {
@@ -14,6 +17,8 @@
   </twn-tabs>
 } @else {
   <div *transloco="let tl; prefix: 'changeHistory'">
-    <div style="text-align: center; font-size: 18px; font-weight: 600; color: #363545;">{{tl('selectedItemsExceedsMax', {itemCountLimit: 25})}}</div>
+    <div style="text-align: center; font-size: 18px; font-weight: 600; color: #363545">
+      {{ tl('selectedItemsExceedsMax', { itemCountLimit: 25 }) }}
+    </div>
   </div>
 }

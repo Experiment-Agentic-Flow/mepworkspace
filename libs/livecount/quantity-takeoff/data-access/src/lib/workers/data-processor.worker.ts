@@ -266,11 +266,11 @@ function assignSourceIdToParent(manualOnlyItems: ConnectFileItem[]): ConnectFile
 
     if (!item.parentId && children?.length) {
       const sourceId = resolveParentSourceFileId(children);
-      
+
       // Return a new object only if the parent needs the sourceId
-      return { 
-        ...item, 
-        sourceFileId: sourceId 
+      return {
+        ...item,
+        sourceFileId: sourceId,
       };
     }
 
@@ -299,8 +299,7 @@ function processAllModels(
     const { activeVersionId, groupingDefinition, selectedItemTypes } = modelProcessingConfigMap[modelId];
     const items = request.connectFilesData ? request.connectFilesData[activeVersionId] : [];
     const psetDefinitions =
-      (request.psetDefinitions?.find((def) => def.connectVersionId === activeVersionId)?.pSetDefinitions) ||
-      [];
+      request.psetDefinitions?.find((def) => def.connectVersionId === activeVersionId)?.pSetDefinitions || [];
 
     if (!items?.length) return;
 
@@ -429,16 +428,16 @@ async function loadAndProcessConnectFiles(
 ): Promise<boolean> {
   try {
     const { modelsList, isMetricJob, estimateId, estimateIndustry } = request;
-    
+
     // Build connectFileVersions from modelsList for version-aware OPFS loading
     const connectFileVersions: ConnectFileVersion[] = modelsList.map((model) => ({
       connectFileId: model.activeVersion.connectFileId,
       versionId: model.activeVersion.connectVersionId,
     }));
-    
+
     // Step 1: Load all required data from OPFS in parallel
     const fileData = await loadRequiredFileData(connectFileVersions, estimateId, opfsService);
-    
+
     // Step 2: Process the data directly using the loaded file data
     const dataProcessingRequest: ConnectFileDataProcessingRequest = {
       modelsList,
@@ -452,7 +451,7 @@ async function loadAndProcessConnectFiles(
     };
 
     const processedData = processConnectFileDataForModels(dataProcessingRequest);
-    
+
     // Step 3: Save processed data back to OPFS
     return await saveProcessedData(estimateId, processedData, opfsService);
   } catch (error) {
@@ -463,7 +462,7 @@ async function loadAndProcessConnectFiles(
 
 /**
  * Loads all required file data from OPFS storage
- * 
+ *
  * @param connectFileVersions Array of connect file IDs with their version IDs
  * @param estimateId The estimate ID to load data for
  * @param opfsService The OPFS service to use for file access
@@ -480,27 +479,24 @@ async function loadRequiredFileData(
   manualTakeoffData: ConnectFileItem[];
 }> {
   // Load all data in parallel for maximum efficiency
-  const [
-    connectFilesEntries,
-    pSetDefinitions,
-    changeSetDetails = [],
-    manualTakeoffData = []
-  ] = await Promise.all([
+  const [connectFilesEntries, pSetDefinitions, changeSetDetails = [], manualTakeoffData = []] = await Promise.all([
     // Load connect files data — keyed by versionId since it's globally unique
-    Promise.all(connectFileVersions.map(async ({ connectFileId, versionId }) => {
-      const data = await opfsService.loadConnectFileData(connectFileId, versionId);
-      return [versionId, data] as [string, ConnectFileItem[]];
-    })),
-    
+    Promise.all(
+      connectFileVersions.map(async ({ connectFileId, versionId }) => {
+        const data = await opfsService.loadConnectFileData(connectFileId, versionId);
+        return [versionId, data] as [string, ConnectFileItem[]];
+      })
+    ),
+
     // Load PSet definitions with versioning
     opfsService.loadPSetDefinitions(connectFileVersions),
-    
+
     // Load change sets
     opfsService.loadChangesets(estimateId),
     // Load manual takeoff data
     opfsService.loadManualTakeoffData(estimateId),
   ]);
-  
+
   // Convert entries to a record keyed by versionId
   const connectFilesData: Record<string, ConnectFileItem[]> = connectFilesEntries.reduce(
     (acc, [versionId, data]) => {
@@ -513,7 +509,7 @@ async function loadRequiredFileData(
     connectFilesData,
     psetDefinitions: pSetDefinitions,
     changeSetDetails,
-    manualTakeoffData
+    manualTakeoffData,
   };
 }
 
@@ -555,7 +551,7 @@ async function saveProcessedData(
     }
     // If there are no child items to save, consider it successful (nothing to fail)
     // Otherwise, all saves must have succeeded
-    const allElementsSaved = elementSaveResults.length === 0 || elementSaveResults.every(result => result === true);
+    const allElementsSaved = elementSaveResults.length === 0 || elementSaveResults.every((result) => result === true);
 
     if (!allElementsSaved) {
       console.error('Failed to save all element groups to OPFS');

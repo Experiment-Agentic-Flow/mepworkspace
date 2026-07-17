@@ -1,38 +1,38 @@
-import { Injectable } from "@angular/core";
-import { TrackableChangeUpdate } from "@hcworkspace/ecui/utils-common";
+import { Injectable } from '@angular/core';
+import { TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
 import { FindState } from '../components/find/find-state';
-import { ViewTable } from "./view-table";
+import { ViewTable } from './view-table';
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
-import { FormatValue } from "@hcworkspace/ecui/utils-common";
-import { ViewInfo } from "./view-info";
-import { GroupMode } from "./group-mode";
-import { ViewConditionInfo } from "./view-condition-info";
-import { ViewSortInfo } from "./view-sort-info";
-import { GrandTotalRowInfo } from "./grand-total-row-info";
-import { CombineLikeItemsInfo } from "./combine-like-items-info";
+import { FormatValue } from '@hcworkspace/ecui/utils-common';
+import { ViewInfo } from './view-info';
+import { GroupMode } from './group-mode';
+import { ViewConditionInfo } from './view-condition-info';
+import { ViewSortInfo } from './view-sort-info';
+import { GrandTotalRowInfo } from './grand-total-row-info';
+import { CombineLikeItemsInfo } from './combine-like-items-info';
 import { ColumnInfo, ChangeMethod, ChangeType, ValueToText, FieldInfo } from '@hcworkspace/ecui/utils-common-model';
 import { ViewRec } from './view-rec.interface';
-import { ViewGroupRec, ViewRecGroupType, GroupRowFactory } from './view-group-rec.interface'
+import { ViewGroupRec, ViewRecGroupType, GroupRowFactory } from './view-group-rec.interface';
 import { CssStyleOverride } from './css-style-override';
-import { ViewRecManager } from "./view-rec-manager";
-import { FlexGridUpdatableWrapper } from "./flexgrid-updatable-wrapper";
-import { Subject } from "rxjs";
-import { ViewRow, ViewGroupRow, ViewGroupEndRow, GridCellType } from "./view-row"
+import { ViewRecManager } from './view-rec-manager';
+import { FlexGridUpdatableWrapper } from './flexgrid-updatable-wrapper';
+import { Subject } from 'rxjs';
+import { ViewRow, ViewGroupRow, ViewGroupEndRow, GridCellType } from './view-row';
 import { ViewTableRowsChangedReason } from './view-table-rows-changed-reason';
-import { ViewSelection } from "./view-selection";
+import { ViewSelection } from './view-selection';
 import { ViewStateCellEdit } from './view-state-cell-edit';
 import { ViewStateColumns } from './view-state-columns';
 import { ViewStateRows } from './view-state-rows';
 import { InsertColumnManager } from '../insert-column/insert-column-manager';
 import { FieldPath } from '@hcworkspace/ecui/utils-common';
-import { DefaultViewRecManager } from "./default-view-rec-manager";
+import { DefaultViewRecManager } from './default-view-rec-manager';
 import { FilterChangeTypes } from '@hcworkspace/ecui/ui-common-model';
 
 // way to link a grid, viewInfo, and ViewTable
-@Injectable({ providedIn: "root" })
+@Injectable({ providedIn: 'root' })
 export class ViewState {
-  public expandChar = String.fromCharCode(0x25B9); // "+"
-  public collapseChar = String.fromCharCode(0x25BF); // "-"
+  public expandChar = String.fromCharCode(0x25b9); // "+"
+  public collapseChar = String.fromCharCode(0x25bf); // "-"
 
   // TODO: Uncomment if needed
   //static get updateStatusEntries() { return "ViewState.updateStatusEntries"; }
@@ -56,7 +56,12 @@ export class ViewState {
   private _fieldChangeInvalidatedTotals: boolean;
   private _footerDescriptionOrName: string;
   // so we catch nested batch calls
-  private _batchForRefresh = { count: 0, reason: ViewTableRowsChangedReason.view, selectedId: "", selectedFieldName: "" };
+  private _batchForRefresh = {
+    count: 0,
+    reason: ViewTableRowsChangedReason.view,
+    selectedId: '',
+    selectedFieldName: '',
+  };
 
   public noWaitForGrid = false;
   public itemsHaveLevels: boolean;
@@ -76,15 +81,15 @@ export class ViewState {
   private selectedItemChangedSubject = new Subject<void>();
   public selectedItemChanged$ = this.selectedItemChangedSubject.asObservable();
 
-  private itemFieldChangedSubject = new Subject<{id: string; fieldName: string; method: ChangeMethod}>();
+  private itemFieldChangedSubject = new Subject<{ id: string; fieldName: string; method: ChangeMethod }>();
   public itemFieldChanged$ = this.itemFieldChangedSubject.asObservable();
 
   private viewTableCriteriaChangedSubject = new Subject<ViewTableRowsChangedReason>();
   public viewTableCriteria$ = this.viewTableCriteriaChangedSubject.asObservable();
 
-  public showInsertColumnModal = (): void => { };
-  public showColumnLabelModal = (columnIndex: number): void => { };
-  public showColumnFormatModal = (columnIndex: number): void => { };
+  public showInsertColumnModal = (): void => {};
+  public showColumnLabelModal = (columnIndex: number): void => {};
+  public showColumnFormatModal = (columnIndex: number): void => {};
 
   getViewStateCellEdit(): ViewStateCellEdit {
     return this.viewStateCellEdit;
@@ -96,8 +101,7 @@ export class ViewState {
     return this.insertColumnManager;
   }
 
-  constructor( ) {
-
+  constructor() {
     this.viewStateCellEdit = new ViewStateCellEdit(this);
     this.viewStateColumns = new ViewStateColumns(this);
     this.viewStateRows = new ViewStateRows(this);
@@ -114,13 +118,13 @@ export class ViewState {
     this._fieldChangeInvalidatedTotals = false;
 
     // Use default view info and tables.  Allow change through properties.
-    this._viewInfo = new ViewInfo("", "empty");
+    this._viewInfo = new ViewInfo('', 'empty');
     this._viewTable = new ViewTable();
 
     this._viewRecFieldInfos = []; // user of ViewState shoudl set this
     this.insertColumnManager = new InsertColumnManager();
     this.insertColumnManager.insertedCallback = (fieldNames: string[]) => {
-      this.onInsertColumn(fieldNames)
+      this.onInsertColumn(fieldNames);
     };
   }
 
@@ -159,18 +163,18 @@ export class ViewState {
 
       let rowIndex = this._viewTable.getRowIndexFromId(id);
       if (rowIndex >= 0) {
-        if ( ! fieldName) {
-          if ( ! this.batchGridOpActive()) {
+        if (!fieldName) {
+          if (!this.batchGridOpActive()) {
             this._grid.setSelectionToCell(rowIndex, 0);
           }
           found = true;
         } else {
-          let columnInfo = this.columns.find(columnInfo => columnInfo.fieldName == fieldName);
+          let columnInfo = this.columns.find((columnInfo) => columnInfo.fieldName == fieldName);
           if (columnInfo) {
             let colIndex = this.columns.indexOf(columnInfo);
 
             if (rowIndex >= 0 && colIndex >= 0) {
-              if ( ! this.batchGridOpActive()) {
+              if (!this.batchGridOpActive()) {
                 this._grid.setSelectionToCell(rowIndex, colIndex);
               }
 
@@ -194,7 +198,7 @@ export class ViewState {
 
       const rowIndex = this._viewTable.getRowIndexFromId(id);
       if (rowIndex >= 0) {
-        if ( ! this.batchGridOpActive()) {
+        if (!this.batchGridOpActive()) {
           this._grid.setSelectionToRow(rowIndex);
         }
         found = true;
@@ -267,7 +271,7 @@ export class ViewState {
     return this._grid ? this._grid.getSelectedCellRows() : [];
   }
 
-  public getSelectedCellIndexes(): { rowIndex: number, colIndex: number }[] {
+  public getSelectedCellIndexes(): { rowIndex: number; colIndex: number }[] {
     return this._grid ? this._grid.getSelectedCells() : [];
   }
 
@@ -338,20 +342,19 @@ export class ViewState {
       return this.viewRecManager.recordTypeIdGetter(dataItem);
     }
 
-    const typeIdFieldName = "typeId";
+    const typeIdFieldName = 'typeId';
     const typeId = dataItem[typeIdFieldName];
     if (typeId !== undefined) {
       return typeId;
     }
 
-    return "typeId as constructor: " + dataItem.constructor;
+    return 'typeId as constructor: ' + dataItem.constructor;
   }
 
   // this is to process user changes (edits, filldowns, pastes, etc)
   // return true if the change went through.  The change can return false if the new field value is same as
   // the old field value, or if the change was reject due to breaking some sort of rules
   public userChangedField(dataItem: object, fieldName: string, oldValue: any, newValue: any): boolean {
-
     // was there a change actually made?
     if (oldValue === newValue) {
       return false;
@@ -359,12 +362,12 @@ export class ViewState {
 
     // was there a change actually made (if we treat undefined original value as default type value)?
     if (oldValue == undefined) {
-      if (newValue === 0 || newValue === "" || newValue === false) {
+      if (newValue === 0 || newValue === '' || newValue === false) {
         return false;
       }
     }
     if (newValue === undefined) {
-      if (oldValue === 0 || oldValue === "" || oldValue === false) {
+      if (oldValue === 0 || oldValue === '' || oldValue === false) {
         return false;
       }
     }
@@ -390,8 +393,8 @@ export class ViewState {
 
   get viewRecTypeId(): string {
     if (!this._viewRecManager) {
-      return "";
-    }//EstRecType.None;
+      return '';
+    } //EstRecType.None;
 
     return this._viewRecManager.viewRecTypeId;
   }
@@ -408,15 +411,18 @@ export class ViewState {
 
   setViewInfo(viewInfo: ViewInfo, reason?: ViewTableRowsChangedReason): boolean {
     // deal with bad tests
-    if ( ! viewInfo) {
-      viewInfo = new ViewInfo("", "empty");
+    if (!viewInfo) {
+      viewInfo = new ViewInfo('', 'empty');
     }
 
     let refreshRows = true;
     let previousViewInfo = this._viewInfo;
-    const sameViewRecTypeId = viewInfo.viewRecTypeId === previousViewInfo.viewRecTypeId && viewInfo.key === previousViewInfo.key;
+    const sameViewRecTypeId =
+      viewInfo.viewRecTypeId === previousViewInfo.viewRecTypeId && viewInfo.key === previousViewInfo.key;
 
-    const sameSortsAndConditions = ViewInfo.sortsMatch(previousViewInfo.sorts, viewInfo.sorts) && ViewInfo.conditionsMatch(previousViewInfo.conditions, viewInfo.conditions);
+    const sameSortsAndConditions =
+      ViewInfo.sortsMatch(previousViewInfo.sorts, viewInfo.sorts) &&
+      ViewInfo.conditionsMatch(previousViewInfo.conditions, viewInfo.conditions);
     if (sameSortsAndConditions && sameViewRecTypeId) {
       refreshRows = false;
     }
@@ -432,7 +438,7 @@ export class ViewState {
     //this._freezeColumnsFieldName = viewInfo.freezeColumnsFieldName;
     this.resetDetailItemLevel();
 
-    if ( ! sameViewRecTypeId) {
+    if (!sameViewRecTypeId) {
       this.createFooterRowDataItem();
       this.updateFooterRow();
     }
@@ -449,11 +455,12 @@ export class ViewState {
         this.viewRecManager.viewRecTypeId,
         viewRecs,
         this.viewRecManager.viewGroupRecFactory,
-        this.viewRecManager.viewGroupRecFactoryParams);
+        this.viewRecManager.viewGroupRecFactoryParams
+      );
 
       if (this._grid) {
         this.refreshGrid(reason ?? ViewTableRowsChangedReason.view);
-      } else if ( ! this.noWaitForGrid) {
+      } else if (!this.noWaitForGrid) {
         // _grid may not be ready yet and, if yes, delay calling refreshGrid
         this.waitforGrid(250, () => {
           this.refreshGrid(reason ?? ViewTableRowsChangedReason.view);
@@ -470,12 +477,11 @@ export class ViewState {
         clearInterval(intervalId);
         action();
       } else {
-        console.log("waiting for grid to exists");
+        console.log('waiting for grid to exists');
       }
       --count;
     }, intervalMilli);
   }
-
 
   // ========================================================
   //
@@ -498,7 +504,7 @@ export class ViewState {
     return this._viewInfo.sorts;
   }
 
-  set sorts (sorts: ViewSortInfo[]) {
+  set sorts(sorts: ViewSortInfo[]) {
     this._viewInfo.sorts = sorts;
     this._viewInfo.changedByUser = true;
     this.resetDetailItemLevel();
@@ -518,7 +524,7 @@ export class ViewState {
     return this._viewInfo.conditions;
   }
 
-  set conditions (conditions: ViewConditionInfo[]) {
+  set conditions(conditions: ViewConditionInfo[]) {
     this._viewInfo.conditions = conditions;
     // boolean or cannot be in the first position, so if it is, correct it
     // Don't set 1st condition to AND for MEPTW-3232
@@ -542,17 +548,18 @@ export class ViewState {
     this.viewTableCriteriaChangedSubject.next(ViewTableRowsChangedReason.combinedLikeItems);
   }
 
-  filterChanged(data: {fieldName: string, changeType: FilterChangeTypes, changedByUser?: boolean}) {
+  filterChanged(data: { fieldName: string; changeType: FilterChangeTypes; changedByUser?: boolean }) {
     /**
-         * MEPTW-3033
-         * @param changedByUser -  Set to true for showing an edited tag, if there is a change in default filter view.
-        */
+     * MEPTW-3033
+     * @param changedByUser -  Set to true for showing an edited tag, if there is a change in default filter view.
+     */
 
     this.viewTableRowsChanged(
-      data.changeType === FilterChangeTypes.ConditionChanged || data.changeType === FilterChangeTypes.ConditionInputChanged ?
-        ViewTableRowsChangedReason.condition :
-        ViewTableRowsChangedReason.check
-    ).then(rows => {});
+      data.changeType === FilterChangeTypes.ConditionChanged ||
+        data.changeType === FilterChangeTypes.ConditionInputChanged
+        ? ViewTableRowsChangedReason.condition
+        : ViewTableRowsChangedReason.check
+    ).then((rows) => {});
 
     const view = this.getViewInfo();
     /*let changed = false;
@@ -595,7 +602,7 @@ export class ViewState {
   }
 
   public setFrozenColumnCount(index: number) {
-    if (index >= 0 && index < this.columns.length && this._grid ) {
+    if (index >= 0 && index < this.columns.length && this._grid) {
       this._grid.setFrozenColumns(index);
     }
   }
@@ -650,9 +657,9 @@ export class ViewState {
 
     // if a column gets hidden, it loses the frozen state
     if (this._viewInfo.freezeColumnsFieldName) {
-      const find = this.columns.find(ci => ci.fieldName == this._viewInfo.freezeColumnsFieldName);
+      const find = this.columns.find((ci) => ci.fieldName == this._viewInfo.freezeColumnsFieldName);
       if (find && find.hidden) {
-        this._viewInfo.freezeColumnsFieldName = "";
+        this._viewInfo.freezeColumnsFieldName = '';
       }
     }
 
@@ -665,7 +672,12 @@ export class ViewState {
   private createFooterRowDataItem() {
     const template = this.viewRecManager.createBlankItem(this.viewRecManager.viewRecTypeId, true);
     if (this.viewRecManager.viewGroupRecFactory) {
-      this._viewRecTotals = this.viewRecManager.viewGroupRecFactory(false, this.viewRecManager.viewGroupRecFactoryParams, template, ViewRecGroupType.GrandTotal);
+      this._viewRecTotals = this.viewRecManager.viewGroupRecFactory(
+        false,
+        this.viewRecManager.viewGroupRecFactoryParams,
+        template,
+        ViewRecGroupType.GrandTotal
+      );
       this._viewRecTotals.groupType = ViewRecGroupType.GrandTotal;
       if (this.descriptionOrNameFieldName) {
         this._viewRecTotals[this.descriptionOrNameFieldName] = this._footerDescriptionOrName;
@@ -702,7 +714,6 @@ export class ViewState {
   //  access to the parts of the ViewInfo
   //
 
-
   public refreshGrid(reason: ViewTableRowsChangedReason, whenDone?: (rows: ViewRow[]) => void) {
     if (this.batchGridOpActive()) {
       return;
@@ -717,16 +728,20 @@ export class ViewState {
           this.viewRecManager.viewRecTypeId,
           viewRecs,
           this.viewRecManager.viewGroupRecFactory,
-          this.viewRecManager.viewGroupRecFactoryParams);
+          this.viewRecManager.viewGroupRecFactoryParams
+        );
       }
-      if (this.doSyncViewChange || reason == ViewTableRowsChangedReason.synchronous || reason == ViewTableRowsChangedReason.refreshSynchronous) {
+      if (
+        this.doSyncViewChange ||
+        reason == ViewTableRowsChangedReason.synchronous ||
+        reason == ViewTableRowsChangedReason.refreshSynchronous
+      ) {
         let rows = this.viewTableRowsChangedSync(reason);
         if (whenDone) {
           whenDone(rows);
         }
       } else {
         this.viewTableRowsChanged(reason).then((rows: ViewRow[]) => {
-
           // Commented out for code coverage
           //this.dumpRowStatsToConsole(rows);
 
@@ -745,8 +760,8 @@ export class ViewState {
 
   batchGridOpBegin(reason = ViewTableRowsChangedReason.refreshSynchronous) {
     if (this._batchForRefresh.count === 0) {
-      this._batchForRefresh.selectedFieldName = "";
-      this._batchForRefresh.selectedId = "";
+      this._batchForRefresh.selectedFieldName = '';
+      this._batchForRefresh.selectedId = '';
       this._batchForRefresh.reason = reason;
     }
 
@@ -754,7 +769,7 @@ export class ViewState {
   }
 
   batchGridOpActive(): boolean {
-    return (this._batchForRefresh.count !== 0);
+    return this._batchForRefresh.count !== 0;
   }
 
   batchGridOpEnd() {
@@ -766,7 +781,10 @@ export class ViewState {
         if (this._batchForRefresh.selectedFieldName == undefined) {
           this.setSelectionByRow(this._batchForRefresh.selectedId);
         } else {
-          this.setSelectionByRowIdAndFieldName(this._batchForRefresh.selectedId, this._batchForRefresh.selectedFieldName);
+          this.setSelectionByRowIdAndFieldName(
+            this._batchForRefresh.selectedId,
+            this._batchForRefresh.selectedFieldName
+          );
         }
       }
     }
@@ -800,7 +818,6 @@ export class ViewState {
     return columnInfo;
   }
 
-
   // This will return undefined if the index that is passed in indexes a row that is not a valid dataitem row.
   // So if this index is the row at the bottom of the grid, that has no data but you are allowed to
   // select (for things like PasteInsert), then you will get a undefined
@@ -827,13 +844,14 @@ export class ViewState {
   public viewTableRowsChanged(reason: ViewTableRowsChangedReason): Promise<Array<ViewRow>> {
     return new Promise((resolve, reject) => {
       try {
-        const rows =
-          this._viewTable.createSortedAndGroupedRows(this.sorts,
-            this.nonViewInfoConditions,
-            this.conditions,
-            this.viewRecManager.totalingFieldNames,
-            this.combineLikeItemsIsEnabled ? this.combineLikeItemsInfo : undefined,
-            this.grandTotalRowInfo);
+        const rows = this._viewTable.createSortedAndGroupedRows(
+          this.sorts,
+          this.nonViewInfoConditions,
+          this.conditions,
+          this.viewRecManager.totalingFieldNames,
+          this.combineLikeItemsIsEnabled ? this.combineLikeItemsInfo : undefined,
+          this.grandTotalRowInfo
+        );
 
         this.updateRows(rows);
         this.updateFooterRow();
@@ -853,21 +871,20 @@ export class ViewState {
   }
 
   public viewTableRowsChangedSync(reason: ViewTableRowsChangedReason): Array<ViewRow> {
-    let rows: ViewRow[] = []
+    let rows: ViewRow[] = [];
     try {
-      rows =
-        this._viewTable.createSortedAndGroupedRows(this.sorts,
-          this.nonViewInfoConditions,
-          this.conditions,
-          this.viewRecManager.totalingFieldNames,
-          this.combineLikeItemsIsEnabled ? this.combineLikeItemsInfo : undefined,
-          this.grandTotalRowInfo);
+      rows = this._viewTable.createSortedAndGroupedRows(
+        this.sorts,
+        this.nonViewInfoConditions,
+        this.conditions,
+        this.viewRecManager.totalingFieldNames,
+        this.combineLikeItemsIsEnabled ? this.combineLikeItemsInfo : undefined,
+        this.grandTotalRowInfo
+      );
 
       this.updateRows(rows);
       this.updateFooterRow();
-    } catch (ex) {
-
-    }
+    } catch (ex) {}
     //console.log("viewTableRowsChanged 2");
     //ViewUtils.clearProgress();
 
@@ -880,7 +897,7 @@ export class ViewState {
   }
 
   public removeGridRowsByIds(ids: string[]) {
-    const rowIndexes = ids.map(id => this._viewTable.getRowIndexFromId(id));
+    const rowIndexes = ids.map((id) => this._viewTable.getRowIndexFromId(id));
     this._viewTable.removeViewRecsByIds(ids);
 
     if (this._grid) {
@@ -891,12 +908,14 @@ export class ViewState {
   }
 
   public refreshGridAfterAddOrRemove(sychronous = false) {
-    if ( ! this.batchGridOpActive()) {
+    if (!this.batchGridOpActive()) {
       this._viewTable.totalizeTable(this.sorts, this.viewRecManager.totalingFieldNames);
     }
 
     // Refresh grid to add dummies if needed
-    this.refreshGrid(sychronous ? ViewTableRowsChangedReason.synchronous : ViewTableRowsChangedReason.rows, () => this.gridSelectedItemChangedHandler());
+    this.refreshGrid(sychronous ? ViewTableRowsChangedReason.synchronous : ViewTableRowsChangedReason.rows, () =>
+      this.gridSelectedItemChangedHandler()
+    );
   }
 
   public totalizeTable(totalingFieldNames: string[]) {
@@ -955,7 +974,10 @@ export class ViewState {
   // this is a default way of querying for deleting the selection.  If you have specific needs for selection deletion, write you own
   // deletion code.  DO NOT add code specific to certain record types here!
   // the 'onlyIfAll' paremter determines whether the query return true is *any* of the cells/rows can be deleted or if *all* can be deleted
-  queryDeleteSelection(onlyIfAll: boolean, transform?: (viewRec: ViewRec, value: any, fieldName: string) => {value: any, fieldName: string}): boolean {
+  queryDeleteSelection(
+    onlyIfAll: boolean,
+    transform?: (viewRec: ViewRec, value: any, fieldName: string) => { value: any; fieldName: string }
+  ): boolean {
     if (!this._grid) {
       return false;
     }
@@ -963,7 +985,7 @@ export class ViewState {
     let allowed = false;
     const selection = this.getSelection();
 
-    if ( ! selection.isRowSelection) {
+    if (!selection.isRowSelection) {
       const cells = this.getSelectedCellIndexes();
 
       if (cells !== undefined) {
@@ -971,7 +993,7 @@ export class ViewState {
           for (let index = 0; index < cells.length; ++index) {
             const cell = cells[index];
             const column = this.columns[cell.colIndex];
-            let fieldName = column.fieldName
+            let fieldName = column.fieldName;
             const row = this.viewTable.getRowByIndex(cell.rowIndex);
 
             if (ViewRow.isDataItemRow(row)) {
@@ -986,7 +1008,7 @@ export class ViewState {
 
               allowed = this.fieldChangeAllowed(viewRec, fieldName, ChangeMethod.CellDelete);
               if (allowed) {
-                if ( ! onlyIfAll) {
+                if (!onlyIfAll) {
                   break;
                 }
               } else {
@@ -1012,7 +1034,7 @@ export class ViewState {
               allowed = this.recordDeleteAllowed(viewRec, ChangeMethod.RowDelete);
 
               if (allowed) {
-                if ( ! onlyIfAll) {
+                if (!onlyIfAll) {
                   break;
                 }
               } else {
@@ -1031,13 +1053,13 @@ export class ViewState {
 
   // this is a default way of deleting the selection.  If you have specific needs for selection deletion, write you own
   // deletion code.  DO NOT add code specific to certain record types here!
-  deleteSelection(transform?: (viewRec: ViewRec, value: any, fieldName: string) => {value: any, fieldName: string}) {
+  deleteSelection(transform?: (viewRec: ViewRec, value: any, fieldName: string) => { value: any; fieldName: string }) {
     if (!this._grid) {
       return;
     }
     const selection = this.getSelection();
 
-    if ( ! selection.isRowSelection) {
+    if (!selection.isRowSelection) {
       const cells = this.getSelectedCellIndexes();
 
       if (cells !== undefined) {
@@ -1045,16 +1067,16 @@ export class ViewState {
           // deleting cells is actually updating cells to the default "empty" value
           this.viewRecManager.batchChangeBegin(ChangeType.Update, ChangeMethod.CellDelete);
 
-          cells.forEach(cell => {
+          cells.forEach((cell) => {
             const column = this.columns[cell.colIndex];
 
             const dataType = column.dataType;
             let value: number | string | boolean | Date;
-            let fieldName = column.fieldName
+            let fieldName = column.fieldName;
             const row = this.viewTable.getRowByIndex(cell.rowIndex);
 
             if (dataType === DataType.String) {
-              value = "";
+              value = '';
             } else if (dataType === DataType.Number) {
               value = 0;
             } else if (dataType === DataType.Boolean) {
@@ -1092,7 +1114,7 @@ export class ViewState {
 
         try {
           this.viewRecManager.batchChangeBegin(ChangeType.Delete, ChangeMethod.RowDelete);
-          rows.forEach(row => {
+          rows.forEach((row) => {
             if (ViewRow.isDataItemRow(row)) {
               const viewRec = row.dataItem as ViewRec;
               const canDelete = this.recordDeleteAllowed(viewRec, ChangeMethod.RowDelete);
@@ -1104,7 +1126,6 @@ export class ViewState {
               }
             }
           });
-
         } finally {
           this.viewRecManager.batchChangeEnd(ChangeType.Delete, ChangeMethod.RowDelete);
         }
@@ -1116,8 +1137,9 @@ export class ViewState {
 
   // this is a default way to do filldown.  If you have specific needs for filldown, write you own
   // filldown code.  DO NOT add code specific to certain record types here!
-  public filldown(transform?: (viewRec: ViewRec, value: any, fieldName: string) => {value: any, fieldName: string}): boolean {
-
+  public filldown(
+    transform?: (viewRec: ViewRec, value: any, fieldName: string) => { value: any; fieldName: string }
+  ): boolean {
     const ranges = this.getSelection().ranges;
     const range = ranges[0];
     const c1 = range.leftColumn;
@@ -1147,9 +1169,11 @@ export class ViewState {
       //console.log("filldown col", c, value);
 
       //but don't set the value on the row we are filling from!
-      if (range.row1 < range.row2) { //we are filling down
+      if (range.row1 < range.row2) {
+        //we are filling down
         ++r1; //so don't include the first row
-      } else { //we are filling up
+      } else {
+        //we are filling up
         --r2; //so don't include the bottom row
       }
       try {
@@ -1223,12 +1247,10 @@ export class ViewState {
     return allow;
   }
 
-
   //=====================================================================================
   //
   // field changes
   //
-
 
   private fieldChangeTimerExpired() {
     const updateTotals = this._fieldChangeInvalidatedTotals;
@@ -1245,7 +1267,11 @@ export class ViewState {
       if (this._viewTable.viewRecTotals) {
         // the Footer row of the spreadsheet shows the totals of the current set of viewRecs being displayed
         setTimeout(() => {
-          this._viewTable.totalizeViewRecs(this._viewTable.viewRecTotals, this._viewTable.getViewRecs(), this.viewRecManager.totalingFieldNames);
+          this._viewTable.totalizeViewRecs(
+            this._viewTable.viewRecTotals,
+            this._viewTable.getViewRecs(),
+            this.viewRecManager.totalingFieldNames
+          );
         });
       }
     }
@@ -1254,20 +1280,18 @@ export class ViewState {
   // lets the view know that something changed.  The View then checks to see if that record (or records) is even in the view and
   // then sets a timer to repond to the fact that something changed
   public notifyFieldChanged(viewRecIn: ViewRec, typeId: string, fieldName: string, method: ChangeMethod): boolean {
-
     //users of viewState can subscribe to this if they want
-    this.itemFieldChangedSubject.next({id: viewRecIn.id, fieldName: fieldName, method: method});
+    this.itemFieldChangedSubject.next({ id: viewRecIn.id, fieldName: fieldName, method: method });
 
     // so there may be a change coming in to a record that is a child or sibling of a record being displayed in the grid,
     // so we want to resolve the change into the possible affected items actually in the grid (and also the corresponding
     // fieldName could change).
     const recsAndField = this.viewRecManager.resolveToRecsAndField(viewRecIn, fieldName, this.viewRecTypeId);
 
-    recsAndField.viewRecs.forEach(viewRec => {
+    recsAndField.viewRecs.forEach((viewRec) => {
       // For strange reason, this may return undefined!
       //typeId = this.getRecTypeId(viewRec);
       if (viewRec['typeId'] === this.viewRecTypeId && this.viewTable.getViewRecById(viewRec.id)) {
-
         if (this._grid && this._grid.isCurrentGridItem(typeId, viewRec.id)) {
           this._fieldChangeOnCurrent = true;
         }
@@ -1321,7 +1345,12 @@ export class ViewState {
     return changed;
   }
 
-  public applyUserTrackableChange(viewRec: ViewRec, trackableChangeUpdate: TrackableChangeUpdate, forceChange: boolean, uiContext?: object): boolean {
+  public applyUserTrackableChange(
+    viewRec: ViewRec,
+    trackableChangeUpdate: TrackableChangeUpdate,
+    forceChange: boolean,
+    uiContext?: object
+  ): boolean {
     //const recTypeId = this.viewTable.viewRecTypeId;
     let changed = false;
     // change the record in the estimate so that recalc gets forced.  The grid will push the value to the record (eventually)
@@ -1384,7 +1413,7 @@ export class ViewState {
   }
 
   public getFieldValueTextStyle(row: ViewRow, fieldName: string, dataType: DataType): CssStyleOverride {
-    const value = ViewRow.isDataItemRow(row) ? this.getFieldValue(row.dataItem, fieldName) : "";
+    const value = ViewRow.isDataItemRow(row) ? this.getFieldValue(row.dataItem, fieldName) : '';
     let style: CssStyleOverride;
 
     if (this.viewRecManager.fieldValueStyler) {
@@ -1401,22 +1430,41 @@ export class ViewState {
       //   return ValueToText.lookupValueText(column.valueToTextMap, value);
       // }
 
-      if (column.fieldName === "#") {
+      if (column.fieldName === '#') {
         const viewRow = row as ViewRow;
-        return viewRow.index >= 0 ? (viewRow.index + 1).toString() : "";
+        return viewRow.index >= 0 ? (viewRow.index + 1).toString() : '';
       }
 
-      return this.getFormattedText(row.dataItem, column.fieldName, column.dataType, column.format, column.valueToTextMap);
+      return this.getFormattedText(
+        row.dataItem,
+        column.fieldName,
+        column.dataType,
+        column.format,
+        column.valueToTextMap
+      );
     }
-    return "";
+    return '';
   }
 
-  public getFormattedText(dataItem: object, fieldName: string, dataType: DataType, formatString: string, valueToTextMap: ValueToText[]): string {
+  public getFormattedText(
+    dataItem: object,
+    fieldName: string,
+    dataType: DataType,
+    formatString: string,
+    valueToTextMap: ValueToText[]
+  ): string {
     const value = this.getFieldValue(dataItem, fieldName);
-    let text = "";
+    let text = '';
 
     if (this.viewRecManager.fieldValueFormatter) {
-      text = this.viewRecManager.fieldValueFormatter(dataItem, value, fieldName, dataType, formatString, valueToTextMap);
+      text = this.viewRecManager.fieldValueFormatter(
+        dataItem,
+        value,
+        fieldName,
+        dataType,
+        formatString,
+        valueToTextMap
+      );
     } else if (dataItem) {
       text = FormatValue.format(dataItem, value, fieldName, dataType, formatString);
     }
@@ -1424,8 +1472,9 @@ export class ViewState {
     return text;
   }
 
-  public getFormattedGridFooterText(row: { dataItem: object }, column: ColumnInfo) {//, additionalFieldNames?: (fieldName: string) => boolean): string {
-    let displayText = "";
+  public getFormattedGridFooterText(row: { dataItem: object }, column: ColumnInfo) {
+    //, additionalFieldNames?: (fieldName: string) => boolean): string {
+    let displayText = '';
 
     if (column && column.fieldName && row && row.dataItem) {
       const fieldName = column.fieldName;
@@ -1456,16 +1505,16 @@ export class ViewState {
     return include;
   }
 
-  public getRowHeaderText(row: ViewRow | ViewGroupRow/* | WjGroupRow | WjRow*/): string {
-    let text = "";
+  public getRowHeaderText(row: ViewRow | ViewGroupRow /* | WjGroupRow | WjRow*/): string {
+    let text = '';
     if (ViewRow.isDataItemRow(row)) {
-      text += (row.index + 1) + "  ";
+      text += row.index + 1 + '  ';
     }
     return text;
   }
 
   public getRowHeaderIcon(row: ViewRow | ViewGroupRow): string {
-    let text = "";
+    let text = '';
     if (ViewRow.isDataItemRow(row)) {
       if (row instanceof ViewGroupRow) {
         text = row.isCollapsed ? this.expandChar : this.collapseChar;
@@ -1480,7 +1529,6 @@ export class ViewState {
 
   // this is used to help calculate how much we should indent a detail (non header) row
   public get detailItemLevel(): number {
-
     if (this._detailItemLevel < 0) {
       this._detailItemLevel = 0;
 
@@ -1500,7 +1548,7 @@ export class ViewState {
 
   // this code used to live in the FlexGridUpdateableWrapper as itemStyler()
   updateCssStyleForCell(style: CSSStyleDeclaration, cellType: GridCellType, row: ViewRow, column: ColumnInfo): void {
-    if ( ! (column && row)) {
+    if (!(column && row)) {
       return;
     }
 
@@ -1526,7 +1574,7 @@ export class ViewState {
         level = groupRow.level + 1;
       }
     } else if (viewState.itemsHaveLevels) {
-      if (typeof row.dataItem.level == "number") {
+      if (typeof row.dataItem.level == 'number') {
         level = row.dataItem.level;
       }
     }
@@ -1539,12 +1587,12 @@ export class ViewState {
       level = groupRow.level;
     }
 
-    let color = "black";
-    let weight = "normal";
-    let textIndent = "0px"
+    let color = 'black';
+    let weight = 'normal';
+    let textIndent = '0px';
 
     if (column.fieldName === viewState.getDescriptionOrNameFieldName()) {
-      textIndent = "" + (level * 20) + "px";
+      textIndent = '' + level * 20 + 'px';
     }
 
     // TODO:
@@ -1554,12 +1602,12 @@ export class ViewState {
     // so we distribut the levels accross 30/100 of HSL lightness
     if (isGroupRow) {
       const numberOfLevels = viewState.getDetailItemLevel();
-      const starting = 50
+      const starting = 50;
       const increment = 30 / numberOfLevels;
 
-      const lightness = starting + (level * increment);
+      const lightness = starting + level * increment;
       color = `hsl(240, 75%, ${lightness}%)`;
-      weight = "bold";
+      weight = 'bold';
     }
 
     style.color = color;
@@ -1567,19 +1615,18 @@ export class ViewState {
     style.fontWeight = weight;
 
     if (overrideStyle) {
-      Object.keys(overrideStyle).forEach(key => {
+      Object.keys(overrideStyle).forEach((key) => {
         if (overrideStyle[key] != undefined) {
           style[key] = overrideStyle[key];
         }
       });
 
-      if (overrideStyle.fontStyle === "italic" && column.align === "right") {
+      if (overrideStyle.fontStyle === 'italic' && column.align === 'right') {
         //if (cell.textContent && cell.textContent.trim()) {
         // TODO: someone who is good at CSS need sto figure out a way to fix clipping of right-justified italic text
         // https://stackoverflow.com/questions/26146549/chrome-cuts-off-parts-of-type-on-the-left-firefox-and-ie-display-fine-chrome-b/26147290#26147290
         // https://stackoverflow.com/questions/38723407/how-to-prevent-a-text-from-overflowing-and-from-being-clipped
         // https://stackoverflow.com/questions/21460772/right-aligned-italic-text-in-textbox-cut-off
-
         //}
       }
     }
@@ -1660,9 +1707,9 @@ export class ViewState {
     }
 */
   // This returns undefined if the grid is not focussed on a single valid data cell
-  public getFocusCellData(): { row: ViewRow; columnInfo: ColumnInfo; } {
+  public getFocusCellData(): { row: ViewRow; columnInfo: ColumnInfo } {
     const cells = this.getSelectedCellIndexes();
-    if ( ! cells || cells.length !== 1 || ! cells[0]) {
+    if (!cells || cells.length !== 1 || !cells[0]) {
       return undefined;
     }
 
@@ -1688,7 +1735,7 @@ export class ViewState {
     let row: ViewRow;
     if (this._grid) {
       row = this._grid.getActiveRow();
-      if ( ! ViewRow.isDataItemRow(row)) {
+      if (!ViewRow.isDataItemRow(row)) {
         row = undefined;
       }
     }
@@ -1709,13 +1756,12 @@ export class ViewState {
 
   invokeColumnInsert(colIndex: number, toTheRight: boolean) {
     if (this.showInsertColumnModal) {
-
       if (toTheRight) {
         colIndex = colIndex + 1;
       }
 
       this.insertColumnIndex = colIndex;
-      this.insertColumnManager.disabledMembers = this.columns.map(c => c.fieldName);
+      this.insertColumnManager.disabledMembers = this.columns.map((c) => c.fieldName);
       this.insertColumnManager.hiddenMembers = this.nonInsertableFieldInfoNames ?? [];
 
       this.showInsertColumnModal();
@@ -1726,9 +1772,9 @@ export class ViewState {
     if (this.insertColumnIndex > -1) {
       const fieldInfos: FieldInfo[] = [];
 
-      columnFieldNames.forEach(columnFieldName => {
+      columnFieldNames.forEach((columnFieldName) => {
         const fieldName = columnFieldName;
-        const findFieldInfo = this.viewRecFieldInfos.find(fi => fi.fieldName === fieldName);
+        const findFieldInfo = this.viewRecFieldInfos.find((fi) => fi.fieldName === fieldName);
         if (findFieldInfo) {
           fieldInfos.push(findFieldInfo);
         }
@@ -1745,7 +1791,6 @@ export class ViewState {
     }
   }
 
-
   loadFindState(findState: FindState) {
     const viewState = this;
     findState.getRowCount = () => {
@@ -1758,7 +1803,7 @@ export class ViewState {
 
     findState.getFindStartAt = () => {
       const range = viewState.getSelection().range;
-      let sel: {rowIndex: number, columnIndex: number} = {rowIndex: 0, columnIndex: 0};
+      let sel: { rowIndex: number; columnIndex: number } = { rowIndex: 0, columnIndex: 0 };
       if (range) {
         sel.rowIndex = range.row1;
         sel.columnIndex = range.column1;
@@ -1776,15 +1821,15 @@ export class ViewState {
     findState.isRowVisible = (rowIndex: number) => {
       const viewRow = viewState.getRowAtIndex(rowIndex);
       return viewRow != undefined && viewRow.isVisible;
-    }
+    };
 
     findState.isColumnVisible = (columnIndex: number) => {
       const ci = viewState.columns[columnIndex];
-      return ci && ! ci.hidden;
-    }
+      return ci && !ci.hidden;
+    };
 
     findState.getCellTextAt = (rowIndex: number, columnIndex: number) => {
-      let text = "";
+      let text = '';
       const ci = viewState.columns[columnIndex];
       const viewRow = viewState.getRowAtIndex(rowIndex);
 
@@ -1793,6 +1838,6 @@ export class ViewState {
       }
 
       return text;
-    }
+    };
   }
 }

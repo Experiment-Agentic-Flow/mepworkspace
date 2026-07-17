@@ -6,11 +6,11 @@
   font-weight: 600;
   line-height: 20px;
 }
-.input-required-asterisk:after { 
+.input-required-asterisk:after {
   color: #d00;
-  content: "*";
+  content: '*';
   margin-left: 2px;
-  top:7px;
+  top: 7px;
 }
 
 .box-system {
@@ -79,11 +79,11 @@
   /*border-bottom: 1px solid #e2e2e7;*/
 }
 
-.disableClickEvent{
+.disableClickEvent {
   pointer-events: none;
 }
 
-.enableClickEvent{
+.enableClickEvent {
   pointer-events: all;
 }
 

@@ -1,6 +1,6 @@
 import { EventEmitter, SimpleChange, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslocoService, TranslocoTestingModule, } from '@jsverse/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 
 // Router needs it
 import { FormsModule } from '@angular/forms';
@@ -9,14 +9,14 @@ import { Store } from '@ngrx/store';
 import { ItemFormGrandRowComponent } from './item-form-grand-row.component';
 import { CostCenter } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { ItemRow } from '@hcworkspace/ecui/shared/cost-library/feature';
-import { TestHelper } from "@hcworkspace/ecui/ui-common";
+import { TestHelper } from '@hcworkspace/ecui/ui-common';
 import { Item } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { GrandCostItem, ItemUpdate } from '@hcworkspace/ecui/shared/cost-library/feature';
 import { Estimate, EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
-import { FormatParse, TrackableChangeUpdate } from "@hcworkspace/ecui/utils-common";
-import { DataType } from "@hcworkspace/ecui/utils-common-model";
+import { FormatParse, TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
+import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
-import { nameof } from "@hcworkspace/ecui/utils-common";
+import { nameof } from '@hcworkspace/ecui/utils-common';
 import { Observable, of, throwError } from 'rxjs';
 
 describe('ItemFormGrandRowComponent', () => {
@@ -24,24 +24,28 @@ describe('ItemFormGrandRowComponent', () => {
   let fixture: ComponentFixture<ItemFormGrandRowComponent>;
   const testUnitCost = 12345;
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     const createComponentStub = <any>{};
 
     await TestBed.configureTestingModule({
       declarations: [ItemFormGrandRowComponent],
-      imports: [RouterTestingModule, FormsModule,
+      imports: [
+        RouterTestingModule,
+        FormsModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
-        TranslocoLocaleModule
+        TranslocoLocaleModule,
       ],
-      providers: [{ provide: Store }, { provide: ItemFormGrandRowComponent, useFactory: () => createComponentStub },
-        provideZoneChangeDetection()
-      ]
+      providers: [
+        { provide: Store },
+        { provide: ItemFormGrandRowComponent, useFactory: () => createComponentStub },
+        provideZoneChangeDetection(),
+      ],
     }).compileComponents();
   });
 
@@ -58,7 +62,7 @@ describe('ItemFormGrandRowComponent', () => {
     component.ngOnChanges({
       item: new SimpleChange(undefined, undefined, true),
       grandCostItem: new SimpleChange(undefined, undefined, true),
-      updated$: new SimpleChange(undefined, undefined, true)
+      updated$: new SimpleChange(undefined, undefined, true),
     });
 
     const grandCostItem = new GrandCostItem();
@@ -88,14 +92,14 @@ describe('ItemFormGrandRowComponent', () => {
     component.ngOnChanges({
       item: new SimpleChange(undefined, item, true),
       grandCostItem: new SimpleChange(undefined, grandCostItem, true),
-      updated$: new SimpleChange(undefined, updatedItem, true)
+      updated$: new SimpleChange(undefined, updatedItem, true),
     });
 
     updatedItem.fieldName = 'xxxx';
     component.ngOnChanges({
       item: new SimpleChange(undefined, item, true),
       grandCostItem: new SimpleChange(undefined, grandCostItem, true),
-      updated$: new SimpleChange(undefined, updatedItem, true)
+      updated$: new SimpleChange(undefined, updatedItem, true),
     });
   });
 
@@ -115,7 +119,7 @@ describe('ItemFormGrandRowComponent', () => {
       fixture.detectChanges();
       const helper = new TestHelper(fixture.debugElement);
       // Must have elements for data entry logic
-      component.dataEntryLogics.forEach(logic => {
+      component.dataEntryLogics.forEach((logic) => {
         const elem = helper.getById(logic.id);
         expect(elem).toBeDefined();
       });
@@ -167,7 +171,6 @@ describe('ItemFormGrandRowComponent', () => {
       component.initFromInputs();
 
       expect(component.dataEntryLogics.length).toBe(0);
-
     });
   });
 
@@ -195,7 +198,8 @@ describe('ItemFormGrandRowComponent', () => {
   });
 
   describe('initFromUpdated', () => {
-    it('should update subscribed fields when the item changes', () => { // COVERAGE_ONLY
+    it('should update subscribed fields when the item changes', () => {
+      // COVERAGE_ONLY
       const grandCostItem = new GrandCostItem();
 
       const costCenter = new CostCenter();
@@ -244,7 +248,7 @@ describe('ItemFormGrandRowComponent', () => {
       });
 
       const fieldName = nameof<GrandCostItem>('total');
-      const totalLogic = component.dataEntryLogics.find(logic => logic.dataEntryInfo.fieldName === fieldName);
+      const totalLogic = component.dataEntryLogics.find((logic) => logic.dataEntryInfo.fieldName === fieldName);
       expect(totalLogic).toBeDefined();
 
       if (totalLogic) {
@@ -253,7 +257,8 @@ describe('ItemFormGrandRowComponent', () => {
       }
     });
 
-    it('valueChanged callback', () => { // COVERAGE_ONLY
+    it('valueChanged callback', () => {
+      // COVERAGE_ONLY
       const grandCostItem = new GrandCostItem();
       component.grandCostItem = grandCostItem;
       grandCostItem.displayNameTotal = 'total';

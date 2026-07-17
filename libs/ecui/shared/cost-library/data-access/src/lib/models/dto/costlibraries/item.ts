@@ -1,13 +1,13 @@
-import { CostDto } from "./cost";
+import { CostDto } from './cost';
 
 export class ItemDto {
   static constraints = {
-    code: {minLength: 0, maxLength: 30},
-    description: {minLength: 0, maxLength: 300},
-    takeoffUnit: {minLength: 0, maxLength: 30},
-    keyQuantityType: {minLength: 0, maxLength: 30},
-    partNumber: {minLength: 0, maxLength: 100},
-    priceCode: {minLength: 0, maxLength: 100},
+    code: { minLength: 0, maxLength: 30 },
+    description: { minLength: 0, maxLength: 300 },
+    takeoffUnit: { minLength: 0, maxLength: 30 },
+    keyQuantityType: { minLength: 0, maxLength: 30 },
+    partNumber: { minLength: 0, maxLength: 100 },
+    priceCode: { minLength: 0, maxLength: 100 },
   };
   id: string;
   libraryId: string;
@@ -24,8 +24,8 @@ export class ItemDto {
   imageName: string;
   isAssemblyHeader: boolean;
   formulaId: string;
-  costs: { [costTypeCode: string] : CostDto; };
-  workBreakDownIds: { [wbsTypeCode: string] : string; };
+  costs: { [costTypeCode: string]: CostDto };
+  workBreakDownIds: { [wbsTypeCode: string]: string };
   isDeleted: boolean;
   isTaxable: boolean;
 }
@@ -33,6 +33,6 @@ export class ItemDto {
 export enum ItemFieldNames {
   // these are special names that do not correspond directly to an item property name.
   // If you want to reference a real tem property, use FieldPath.nameof<T>("propertyname")
-  costTypes = "costTypes",
-  wbsTypes = "wbs",
+  costTypes = 'costTypes',
+  wbsTypes = 'wbs',
 }

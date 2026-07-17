@@ -1,16 +1,16 @@
-import { Injectable } from "@angular/core"
+import { Injectable } from '@angular/core';
 
 export enum RowHelperColors {
-  hilite = "#ECF3F8",
-  hover = "#ECF3F8",
-  newState = "#CFE1EE",
-  default = "white"
+  hilite = '#ECF3F8',
+  hover = '#ECF3F8',
+  newState = '#CFE1EE',
+  default = 'white',
 }
 
 // Simple service to maintain hovering and hiliting row between a container and its components.
 // The former needs to reset helper's old state (if any), but the latter shouldn't.
 // TODO: Replace Admin's RoleHelper, and potential issue if used by more than 1 container at the same time.
-@Injectable({ providedIn: "root" })
+@Injectable({ providedIn: 'root' })
 export class RowHelper {
   // Hilite means the row's inputs are clicked or focused
   hilitingRow: any;
