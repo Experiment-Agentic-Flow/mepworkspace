@@ -299,10 +299,6 @@ export class ConnectFileProcessor {
           // Apply change sets to child items (manual elements won't have changesets, so this safely does nothing for them)
           this.applyChangeSetToItem(childItem, changeSetMap.get(childItem.id), psetDefMap);
 
-          // Propagate itemType from parent to ALL child elements (both 3D and manual)
-          // This ensures manual elements inherit parent itemType changes
-          this.propagateItemTypeChangeToChildElement(childItem, changeSetMap);
-
           return childItem;
         })
         .filter((item) => item !== null);
@@ -326,31 +322,6 @@ export class ConnectFileProcessor {
     });
     result.push(...headerRecords);
     return result;
-  }
-
-  /**
-   * Propagates itemType changes from parent to child elements
-   * @param childItem The child element item to update with parent's itemType
-   * @param changeSetMap Map of change sets indexed by item ID
-   * @description Ensures child items inherit itemType changes from their parent elements
-   */
-  private propagateItemTypeChangeToChildElement(
-    childItem: ConnectFileItem,
-    changeSetMap: Map<string, ChangeSetDetails>
-  ): void {
-    // Get parent change set directly using the child's parentId
-    const parentId = childItem.parentId;
-
-    // Get parent change set using the parentId
-    const parentChangeSet = changeSetMap.get(parentId);
-
-    // Extract parent itemType change value if it exists
-    const parentItemTypeChange = parentChangeSet?.changesets?.find((cs) => cs.fieldName === 'itemType')?.value;
-
-    // Always set child itemType from parent if parent has an itemType change
-    if (parentItemTypeChange !== undefined) {
-      childItem.itemType = parentItemTypeChange;
-    }
   }
 
   /**
