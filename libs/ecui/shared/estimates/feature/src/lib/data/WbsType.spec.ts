@@ -1,6 +1,6 @@
 import { EstimateItem } from './estimate-item';
-import { Estimate } from "./estimate"
-import { WbsType } from "./WbsType";
+import { Estimate } from './estimate';
+import { WbsType } from './WbsType';
 import { EstimateDataSource } from './estimate-data-source';
 import { TypeId } from './TypeId';
 import { FieldPath } from '@hcworkspace/ecui/utils-common';
@@ -11,33 +11,33 @@ describe('WbsType', () => {
   let wbsType: WbsType;
 
   beforeEach(() => {
-    estimate = new Estimate("@test", "test estimate");
+    estimate = new Estimate('@test', 'test estimate');
     EstimateDataSource.buildMockEstimate(estimate);
   });
 
   describe('component creation', () => {
     it('should create instance with expected properties when constructed with name and code', () => {
-      wbsType = new WbsType(estimate.id, "1", "MasterFormat 2", "MasterFormat_2");
+      wbsType = new WbsType(estimate.id, '1', 'MasterFormat 2', 'MasterFormat_2');
       expect(wbsType).toBeTruthy();
-      expect(wbsType.name).toEqual("MasterFormat 2");
-      expect(wbsType.code).toEqual("MasterFormat_2");
+      expect(wbsType.name).toEqual('MasterFormat 2');
+      expect(wbsType.code).toEqual('MasterFormat_2');
       expect(wbsType.defaultObjectKeys().length).toBeGreaterThan(0);
       expect(wbsType.isJobCostCategory).toBeFalsy();
       expect(wbsType.isHierarchyHeadPlaceholderType).toBeFalsy();
-      expect(wbsType.title).toEqual("MasterFormat_2 MasterFormat 2");
+      expect(wbsType.title).toEqual('MasterFormat_2 MasterFormat 2');
       expect(wbsType.wbses).toBeDefined();
     });
 
     it('should set parentWbsType and parentWbsTypeId when constructed with parent WbsType', () => {
-      const parent = new WbsType(estimate.id, "1", "MasterFormat 2", "MasterFormat_2");
-      const child = new WbsType(estimate.id, "2", "MasterFormat 3", "MasterFormat_3", 1, parent);
+      const parent = new WbsType(estimate.id, '1', 'MasterFormat 2', 'MasterFormat_2');
+      const child = new WbsType(estimate.id, '2', 'MasterFormat 3', 'MasterFormat_3', 1, parent);
       expect(child.parentWbsType).toBe(parent);
       expect(child.parentWbsTypeId).toEqual(parent.id);
     });
 
     it('should set parentWbsTypeId when constructed with parent id string', () => {
-      const child = new WbsType(estimate.id, "2", "MasterFormat 3", "MasterFormat_3", 0, "parent-id-123");
-      expect(child.parentWbsTypeId).toEqual("parent-id-123");
+      const child = new WbsType(estimate.id, '2', 'MasterFormat 3', 'MasterFormat_3', 0, 'parent-id-123');
+      expect(child.parentWbsTypeId).toEqual('parent-id-123');
       expect(child.parentWbsType).toBeUndefined();
     });
 
@@ -55,13 +55,14 @@ describe('WbsType', () => {
       const subject = recs[0];
       const dto = subject.toDto();
 
-      expect(dto[FieldPath.nameof<WbsType>("name")]).toEqual(subject.name);
-      expect(dto[FieldPath.nameof<WbsType>("code")]).toEqual(subject.code);
-      expect(dto[FieldPath.nameof<WbsType>("id")]).toEqual(subject.id);
-      expect(dto[FieldPath.nameof<WbsType>("estimateId")]).toEqual(subject.estimateId);
+      expect(dto[FieldPath.nameof<WbsType>('name')]).toEqual(subject.name);
+      expect(dto[FieldPath.nameof<WbsType>('code')]).toEqual(subject.code);
+      expect(dto[FieldPath.nameof<WbsType>('id')]).toEqual(subject.id);
+      expect(dto[FieldPath.nameof<WbsType>('estimateId')]).toEqual(subject.estimateId);
     });
 
-    it('to dto sparse', () => { // COVERAGE_ONLY
+    it('to dto sparse', () => {
+      // COVERAGE_ONLY
       const recs = estimate.wbsTypes.getAll();
 
       const subject = recs[0];
@@ -79,7 +80,9 @@ describe('WbsType', () => {
       subject.name = undefined;
       const dto = subject.toDto(false);
 
-      expect(dto[FieldPath.nameof<WbsType>("name")]).toEqual(WbsType.defaultRecord()[FieldPath.nameof<WbsType>("name")]);
+      expect(dto[FieldPath.nameof<WbsType>('name')]).toEqual(
+        WbsType.defaultRecord()[FieldPath.nameof<WbsType>('name')]
+      );
       subject.name = originalName;
     });
   });
@@ -91,11 +94,11 @@ describe('WbsType', () => {
       const originalCode = subject.code;
       const dto = subject.toDto();
 
-      subject.name = "goodbye";
-      dto[FieldPath.nameof<WbsType>("name")] = "hello";
+      subject.name = 'goodbye';
+      dto[FieldPath.nameof<WbsType>('name')] = 'hello';
 
       subject.fromDto(dto, false);
-      expect(subject.name).toEqual("hello");
+      expect(subject.name).toEqual('hello');
       expect(subject.code).toEqual(originalCode);
     });
 
@@ -104,10 +107,10 @@ describe('WbsType', () => {
       const subject = recs[0];
       const dto = subject.toDto();
 
-      subject.name = "goodbye";
-      dto[FieldPath.nameof<WbsType>("name")] = undefined;
+      subject.name = 'goodbye';
+      dto[FieldPath.nameof<WbsType>('name')] = undefined;
       subject.fromDto(dto, false);
-      expect(subject.name).toEqual("");
+      expect(subject.name).toEqual('');
     });
 
     it('should preserve field value when fromDto receives undefined value and sparse', () => {
@@ -115,10 +118,10 @@ describe('WbsType', () => {
       const subject = recs[0];
       const dto = subject.toDto();
 
-      subject.name = "goodbye";
-      dto[FieldPath.nameof<WbsType>("name")] = undefined;
+      subject.name = 'goodbye';
+      dto[FieldPath.nameof<WbsType>('name')] = undefined;
       subject.fromDto(dto, true);
-      expect(subject.name).toEqual("goodbye");
+      expect(subject.name).toEqual('goodbye');
     });
   });
 
@@ -146,9 +149,10 @@ describe('WbsType', () => {
   });
 
   describe('recalcOnFieldChange', () => {
-    it('recalcOnFieldChange',()=>{ // COVERAGE_ONLY
-      const wbsType = new WbsType(estimate,'1','wbstype','101');
-      expect(wbsType.recalcOnFieldChange('code', "", "")).toBeDefined();
+    it('recalcOnFieldChange', () => {
+      // COVERAGE_ONLY
+      const wbsType = new WbsType(estimate, '1', 'wbstype', '101');
+      expect(wbsType.recalcOnFieldChange('code', '', '')).toBeDefined();
     });
   });
 
@@ -182,7 +186,8 @@ describe('WbsType', () => {
       expect(wbsType.isKeyType).toBe(false);
     });
 
-    it('should expose simple properties when populated', () => { // COVERAGE_ONLY
+    it('should expose simple properties when populated', () => {
+      // COVERAGE_ONLY
       const recs = estimate.wbsTypes.getAll();
       const wbsType = recs[0];
 

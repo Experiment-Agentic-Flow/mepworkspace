@@ -13,7 +13,7 @@
 .toolbar-divider {
   width: 1px;
   height: 16px;
-  background-color: #B7B9C3;
+  background-color: #b7b9c3;
   margin: 0 6px;
   align-self: center;
   flex-shrink: 0;
@@ -29,11 +29,11 @@
 
 /* Find toggle button: blue icon on light-blue background when pressed */
 .toolbar-buttons ::ng-deep #findButton.is-pressed .highlight-square {
-  background-color: #E3F4FC !important;
+  background-color: #e3f4fc !important;
 }
 
 .toolbar-buttons ::ng-deep #findButton .icon-div {
-  color: #252A2E !important;
+  color: #252a2e !important;
 }
 
 .toolbar-buttons ::ng-deep #findButton .icon-container {
@@ -41,20 +41,20 @@
 }
 
 .toolbar-buttons ::ng-deep #findButton.is-pressed .icon-div {
-  color: #009AD9 !important;
+  color: #009ad9 !important;
 }
 
 .find-input-wrapper ::ng-deep #find-text-inputBar:has(input:focus) {
-  border: 2px solid #009AD9;
+  border: 2px solid #009ad9;
   border-radius: 4px;
 }
 
 .toolbar-buttons ::ng-deep #combineLikeItemsButton.is-pressed .highlight-square {
-  background-color: #DCEDF9 !important;
+  background-color: #dcedf9 !important;
 }
 
 .panel-toolbar ::ng-deep .ptb-chevron {
-  color: #6A6976;
+  color: #6a6976;
 }
 
 #panelToolbar ::ng-deep .highlight-square {
@@ -62,11 +62,11 @@
 }
 
 .showComponent {
-    visibility:visible;
+  visibility: visible;
 }
 .hideComponent {
-    visibility:hidden;
-    display: none;   
+  visibility: hidden;
+  display: none;
 }
 
 .row-header {
@@ -135,7 +135,7 @@
 /* Drag-and-drop styles are in app's styles.css */
 
 .chip-panel-title {
-  color: #6A6976;
+  color: #6a6976;
   font-size: 10px;
   font-weight: 600;
   line-height: 14px;
@@ -149,7 +149,7 @@
 }
 
 ::-webkit-scrollbar-track {
-  background-color: #F9F9FB;
+  background-color: #f9f9fb;
   width: 8px;
   height: 8px;
   border-width: 0px;
@@ -169,9 +169,9 @@
 }
 
 /* Modal */
-.modal-content{
+.modal-content {
   font-size: 12px;
-  color: #6A6976;
+  color: #6a6976;
   border: 1px solid rgba(0, 0, 0, 0.06);
   border-radius: 0px;
 }
@@ -183,12 +183,12 @@
 }
 
 .modal-heading {
-    color: #6A6976;
-    font-size: 16px;
-  }
+  color: #6a6976;
+  font-size: 16px;
+}
 
 .modal-line {
-  color: #6A6976;
+  color: #6a6976;
   font-size: 12px;
 }
 
@@ -200,18 +200,18 @@
 .wbs-popup {
   overflow-x: auto;
   overflow-y: hidden;
-  position:absolute;
+  position: absolute;
   height: 100%;
   width: 100%;
-  top:0px;
-  right:0px;
-  bottom:0px;
-  left:0px;
-  background-color:white;
+  top: 0px;
+  right: 0px;
+  bottom: 0px;
+  left: 0px;
+  background-color: white;
 }
 
-.cost-center-modal{
-  width: 600px; 
+.cost-center-modal {
+  width: 600px;
   height: 500px !important;
   top: calc(50% - 245px);
   left: calc(50% - 305px);

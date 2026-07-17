@@ -50,9 +50,9 @@ describe('ModalUrlService', () => {
   });
 
   describe('general', () => {
-    it('should create the service', () => { // COVERAGE_ONLY
+    it('should create the service', () => {
+      // COVERAGE_ONLY
       expect(service).toBeTruthy();
     });
   });
-
 });

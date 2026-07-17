@@ -3,7 +3,8 @@ import { FormulasCalculatorVariable } from './formulas-calculator-variable';
 
 describe('FormulasCalculatorVariable', () => {
   describe('initialization', () => {
-    it('should initialize choicesSearchProvider when variable has choices', () => { // COVERAGE_ONLY
+    it('should initialize choicesSearchProvider when variable has choices', () => {
+      // COVERAGE_ONLY
       const v = new Variable('v1', 'A', 'EA');
       const choice1 = new VariableChoice();
       choice1.code = 1;

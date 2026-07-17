@@ -4,11 +4,24 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { StoreModule, Store } from '@ngrx/store';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { ChangeMethod, ColumnInfo, DataType } from '@hcworkspace/ecui/utils-common-model';
-import { CellRange, SelectionMode, CellRangeEventArgs, CellEditEndingEventArgs, GroupRow, Column } from '@mescius/wijmo.grid';
+import {
+  CellRange,
+  SelectionMode,
+  CellRangeEventArgs,
+  CellEditEndingEventArgs,
+  GroupRow,
+  Column,
+} from '@mescius/wijmo.grid';
 import { WjMenu, WjContextMenu } from '@mescius/wijmo.angular2.input';
 import { WjFlexGrid, WjFlexGridColumn, WjFlexGridCellTemplate } from '@mescius/wijmo.angular2.grid';
 import { of } from 'rxjs';
-import { BannerService, FindCommandNames, SelectionCellRange, UserAppSettingManager, ViewSelection } from '@hcworkspace/ecui/ui-common';
+import {
+  BannerService,
+  FindCommandNames,
+  SelectionCellRange,
+  UserAppSettingManager,
+  ViewSelection,
+} from '@hcworkspace/ecui/ui-common';
 import { SpreadsheetComponent } from './spreadsheet.component';
 import { InsertColumnComponent } from './insert-column/insert-column.component';
 import { UnitCustomEditor } from './unit-editor/unit-custom-editor';
@@ -74,7 +87,7 @@ describe(SpreadsheetComponent.name, () => {
   let settingsData = {};
   const rectTypeId = 'typeId';
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     const userAppSettingManagerStub = <any>{
       getSettingByKeys: () => {
         return of(settingsData);
@@ -93,7 +106,7 @@ describe(SpreadsheetComponent.name, () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
         HttpClientModule,
         SpreadsheetComponent,
@@ -103,18 +116,12 @@ describe(SpreadsheetComponent.name, () => {
         ColumnPopupComponent,
         ClipboardInstructionComponent,
       ],
-      declarations: [
-        WjMenu,
-        WjContextMenu,
-        WjFlexGrid,
-        WjFlexGridColumn,
-        WjFlexGridCellTemplate,
-      ],
+      declarations: [WjMenu, WjContextMenu, WjFlexGrid, WjFlexGridColumn, WjFlexGridCellTemplate],
       providers: [
         { provide: Store },
         { provide: UserAppSettingManager, useFactory: () => userAppSettingManagerStub },
-        provideZoneChangeDetection()
-      ]
+        provideZoneChangeDetection(),
+      ],
     }).compileComponents();
   });
 
@@ -151,7 +158,7 @@ describe(SpreadsheetComponent.name, () => {
   });
 
   describe('general', () => {
-    it ('should show highlight colors for row, col for selected cell, not show highlight for unselected', () => {
+    it('should show highlight colors for row, col for selected cell, not show highlight for unselected', () => {
       setupViewColumns();
       setupRows(3);
       component.flexGrid.select(0, 2);
@@ -164,7 +171,7 @@ describe(SpreadsheetComponent.name, () => {
   });
 
   describe('rowHeaderBackgroundColor', () => {
-    it ('should display row selection colors', () => {
+    it('should display row selection colors', () => {
       setupViewColumns();
       setupRows(3);
       const range = new CellRange(2, undefined, 4, undefined);
@@ -174,7 +181,8 @@ describe(SpreadsheetComponent.name, () => {
       expect(component.rowHeaderBackgroundColor(2)).toBe(component.headerSelectionBackgroundColor);
     });
 
-    it('rowHeaderBackgroundColor', () => { // COVERAGE_ONLY
+    it('rowHeaderBackgroundColor', () => {
+      // COVERAGE_ONLY
       setupViewColumns();
       setupRows(3);
 
@@ -195,7 +203,7 @@ describe(SpreadsheetComponent.name, () => {
       vrm.viewRecTypeId = rectTypeId;
       vrm.descriptionOrNameFieldName = 'description';
       vrm.viewGroupRecFactory = (forTotalize: boolean, params: any, optTemplateRec?: ViewRec) => {
-        return ({ description: 'Desc' } as any) as ViewGroupRec;
+        return { description: 'Desc' } as any as ViewGroupRec;
       };
       vrm.fieldChangeCheckerRequiresRetotal = (dataItem: object, fieldName: string) => true;
       state.gridDataHasChanged();
@@ -221,7 +229,7 @@ describe(SpreadsheetComponent.name, () => {
   });
 
   describe('columnHeaderBackgroundColor', () => {
-    it ('should display column selection colors', () => {
+    it('should display column selection colors', () => {
       setupViewColumns();
       setupRows(3);
       let event = { shiftKey: false, ctrlKey: false } as MouseEvent;
@@ -258,7 +266,7 @@ describe(SpreadsheetComponent.name, () => {
 
   describe('columnIsLastVisible', () => {
     it('should hide and unhide column to left', () => {
-    // Set up some columns (w/o logic similar to EC.gotEstimate)
+      // Set up some columns (w/o logic similar to EC.gotEstimate)
       setupViewColumns();
       setupRows(3);
 
@@ -320,14 +328,19 @@ describe(SpreadsheetComponent.name, () => {
       expect(component.updateMenuForSelection(undefined)).toBeUndefined();
 
       let subject = new SpreadsheetClipboard();
-      const entry = SpreadsheetClipboard.createRowDataEntry(1, { estimateOrEstimateId: '1', id: '1' }, "1\t1");
+      const entry = SpreadsheetClipboard.createRowDataEntry(1, { estimateOrEstimateId: '1', id: '1' }, '1\t1');
 
       subject.addRow(entry);
 
       const mockSelection = <any>{ isSingleCell: true, isSingleRowSelection: false, isRowSelection: false };
-      const mockClipboard = <any>{ containsRowData: true, rowEntries: [1], containsCellData: false, getRows:()=>{
-        return subject.rowEntries as any
-      }};
+      const mockClipboard = <any>{
+        containsRowData: true,
+        rowEntries: [1],
+        containsCellData: false,
+        getRows: () => {
+          return subject.rowEntries as any;
+        },
+      };
       component.updateMenuForSelection(mockSelection, mockClipboard);
 
       mockSelection.isSingleCell = false;
@@ -349,7 +362,7 @@ describe(SpreadsheetComponent.name, () => {
 
   describe('general', () => {
     xit('should delete the text in edit mode', () => {
-    //clipboardDelete won't get called unless there is at least one row of data in the grid and it is selected
+      //clipboardDelete won't get called unless there is at least one row of data in the grid and it is selected
       setupViewColumns();
       setupRows(3);
       component.viewState.setSelectionToCell(0, 0);
@@ -370,7 +383,7 @@ describe(SpreadsheetComponent.name, () => {
 
       component.columnHeaderWasDblClicked(0);
       const row = component.flexGrid.rows[0] as ViewRow;
-      component.dblClickCell(undefined, {row: row, col: component.flexGrid.columns[4]});
+      component.dblClickCell(undefined, { row: row, col: component.flexGrid.columns[4] });
       expect(component.onKeyUpGrid(createKeyboardEvent(KeyboardEventKey.ArrowDown))).toBeUndefined();
       expect(component.onKeyUpGrid(createKeyboardEvent(KeyboardEventKey.ArrowUp))).toBeUndefined();
     });
@@ -404,34 +417,36 @@ describe(SpreadsheetComponent.name, () => {
       component.onKeyDownGrid(createKeyboardEvent('c', true));
 
       const row = component.flexGrid.rows[0] as ViewRow;
-      component.dblClickCell(undefined, {row: row, col: component.flexGrid.columns[0]});
-    })
+      component.dblClickCell(undefined, { row: row, col: component.flexGrid.columns[0] });
+    });
 
-    it("should prevent default navigation and end editing when ArrowDown/Up is pressed in custom editor", () => {
+    it('should prevent default navigation and end editing when ArrowDown/Up is pressed in custom editor', () => {
       setupViewColumns();
       setupRows(3);
 
       const row = component.flexGrid.rows[0] as ViewRow;
-      [1, 4].forEach(col => {
+      [1, 4].forEach((col) => {
         component.viewState.setSelectionToCell(0, col);
-        component.dblClickCell(undefined, {row: row, col: component.flexGrid.columns[col]});
-        [KeyboardEventKey.ArrowDown, KeyboardEventKey.ArrowUp]
-          .forEach(key => expect(component.onKeyDownGrid(createKeyboardEvent(key))).toBeUndefined());
-      })
-    })
+        component.dblClickCell(undefined, { row: row, col: component.flexGrid.columns[col] });
+        [KeyboardEventKey.ArrowDown, KeyboardEventKey.ArrowUp].forEach((key) =>
+          expect(component.onKeyDownGrid(createKeyboardEvent(key))).toBeUndefined()
+        );
+      });
+    });
 
-    it("should emit action key pressed when ArrowRight/Left is pressed", () => {
+    it('should emit action key pressed when ArrowRight/Left is pressed', () => {
       setupViewColumns();
       setupRows(3);
 
       const row = component.flexGrid.rows[0] as ViewRow;
-      [1, 4].forEach(col => {
+      [1, 4].forEach((col) => {
         component.viewState.setSelectionToCell(0, col);
-        component.dblClickCell(undefined, {row: row, col: component.flexGrid.columns[col]});
-        [KeyboardEventKey.ArrowRight, KeyboardEventKey.ArrowLeft]
-          .forEach(key => expect(component.onKeyDownGrid(createKeyboardEvent(key))).toBeUndefined());
-      })
-    })
+        component.dblClickCell(undefined, { row: row, col: component.flexGrid.columns[col] });
+        [KeyboardEventKey.ArrowRight, KeyboardEventKey.ArrowLeft].forEach((key) =>
+          expect(component.onKeyDownGrid(createKeyboardEvent(key))).toBeUndefined()
+        );
+      });
+    });
 
     it('should end editor or move selection when Escape/Delete/Tab/Enter is pressed', () => {
       setupViewColumns();
@@ -440,22 +455,22 @@ describe(SpreadsheetComponent.name, () => {
       expect(component.onKeyDownGrid(createKeyboardEvent(KeyboardEventKey.Delete))).toBeUndefined();
       const row = component.flexGrid.rows[0] as ViewRow;
 
-      [1, 3, 4, 5].forEach(col => {
+      [1, 3, 4, 5].forEach((col) => {
         component.viewState.setSelectionToCell(0, col);
-        component.dblClickCell(undefined, {row: row, col: component.flexGrid.columns[col]});
-        expect(component.onKeyDownGrid(createKeyboardEvent(KeyboardEventKey.Escape))).toBeUndefined()
+        component.dblClickCell(undefined, { row: row, col: component.flexGrid.columns[col] });
+        expect(component.onKeyDownGrid(createKeyboardEvent(KeyboardEventKey.Escape))).toBeUndefined();
       });
 
       component.viewState.setSelectionToCell(0, 1);
-      component.dblClickCell(undefined, {row: row, col: component.flexGrid.columns[1]});
+      component.dblClickCell(undefined, { row: row, col: component.flexGrid.columns[1] });
       expect(component.onKeyDownGrid(createKeyboardEvent(KeyboardEventKey.Tab))).toBeUndefined();
 
-      [1, 5].forEach(col => {
+      [1, 5].forEach((col) => {
         component.viewState.setSelectionToCell(0, col);
-        component.dblClickCell(undefined, {row: row, col: component.flexGrid.columns[col]});
-        expect(component.onKeyDownGrid(createKeyboardEvent(KeyboardEventKey.Enter))).toBeUndefined()
+        component.dblClickCell(undefined, { row: row, col: component.flexGrid.columns[col] });
+        expect(component.onKeyDownGrid(createKeyboardEvent(KeyboardEventKey.Enter))).toBeUndefined();
       });
-    })
+    });
 
     it('should start editing when F2 or a character key is pressed on the focused cell', () => {
       setupViewColumns();
@@ -491,8 +506,8 @@ describe(SpreadsheetComponent.name, () => {
 
       // jest.spyOn(component, 'isAssemblyRowFormulaCell').mockReturnValue(true);
       expect(component.onKeyDownGrid(createKeyboardEvent('F2'))).toBeUndefined();
-    })
-  })
+    });
+  });
 
   describe('rowHeaderWasClicked', () => {
     it('should toggle group row collapsed state when row header is clicked', () => {
@@ -513,7 +528,7 @@ describe(SpreadsheetComponent.name, () => {
 
       // Can't call setupRows since it ignores ViewGroupRow
       component.flexGrid.rows.beginUpdate();
-      rows.forEach(row => component.flexGrid.rows.push(row));
+      rows.forEach((row) => component.flexGrid.rows.push(row));
       component.flexGrid.rows.endUpdate();
       fixture.detectChanges();
 
@@ -573,7 +588,7 @@ describe(SpreadsheetComponent.name, () => {
         fieldName: 'takeoffQuantity',
         value: 'sqft',
         method: ChangeMethod.CellEdit,
-        rectypeId: 'typeId'
+        rectypeId: 'typeId',
       };
       component.unitEditEnded(change, 0, 3);
 
@@ -628,17 +643,32 @@ describe(SpreadsheetComponent.name, () => {
       const functors = {
         itemExcludedFunc: (dataItem: any): boolean => false,
         beforePrintFunc: (dataItem: any): void => {},
-        afterPrintFunc: (dataItem: any): void => {}
+        afterPrintFunc: (dataItem: any): void => {},
       };
 
       component.onPrintClose(undefined);
-      component.onPrintClose({ showGridlines: false, indentLevels: false, includeGrandTotal: false, useSpreadsheetColors: false});
+      component.onPrintClose({
+        showGridlines: false,
+        indentLevels: false,
+        includeGrandTotal: false,
+        useSpreadsheetColors: false,
+      });
 
       component.print(name, functors);
-      component.onPrintClose({ showGridlines: false, indentLevels: false, includeGrandTotal: false, useSpreadsheetColors: false});
+      component.onPrintClose({
+        showGridlines: false,
+        indentLevels: false,
+        includeGrandTotal: false,
+        useSpreadsheetColors: false,
+      });
 
       component.print(name, functors);
-      component.onPrintClose({ showGridlines: true, indentLevels: false, includeGrandTotal: false, useSpreadsheetColors: false});
+      component.onPrintClose({
+        showGridlines: true,
+        indentLevels: false,
+        includeGrandTotal: false,
+        useSpreadsheetColors: false,
+      });
 
       component.helper.export(name, functors);
       component.helper.export(name);
@@ -699,8 +729,8 @@ describe(SpreadsheetComponent.name, () => {
 
     const column5 = new ViewColumnInfo('formulaId', 'Formula', DataType.String);
     column5.dataEntryMode = DataEntryMode.ComboBox;
-    column5.valueToTextMap = [{value: 'f1', text: 'Formula1'}];
-    column5.valueToTextMap.push({value: 'f2', text: 'Formula2'}, {value: 'f3', text: 'Formula3'});
+    column5.valueToTextMap = [{ value: 'f1', text: 'Formula1' }];
+    column5.valueToTextMap.push({ value: 'f2', text: 'Formula2' }, { value: 'f3', text: 'Formula3' });
 
     const column6 = new ViewColumnInfo('taxable', 'Taxable', DataType.Boolean);
     column6.dataEntryMode = DataEntryMode.ComboBox;
@@ -724,7 +754,7 @@ describe(SpreadsheetComponent.name, () => {
       ei.takeoffQuantity = i;
       ei.takeoffUnit = 'sqft';
       ei.formulaId = 'Formula' + i;
-      ei.taxable = (i % 2) === 1;
+      ei.taxable = i % 2 === 1;
       estimateItems.push(ei);
     }
     return estimateItems;
@@ -736,7 +766,7 @@ describe(SpreadsheetComponent.name, () => {
     component.flexGrid.rows.beginUpdate();
     component.flexGrid.rows.clear();
 
-    estimateItems.forEach(ei => component.flexGrid.rows.push(new ViewRow(ei)));
+    estimateItems.forEach((ei) => component.flexGrid.rows.push(new ViewRow(ei)));
     component.flexGrid.rows.push(ViewRow.createEmptyBottomRow());
 
     for (let rowIndex = numRows + 1; rowIndex < component.gridWrapper.numberOfPaddingRows; ++rowIndex) {
@@ -764,7 +794,7 @@ describe(SpreadsheetComponent.name, () => {
     it('should return -1 when no column is hidden to the right', () => {
       expect(component.unhideColumnRight(1)).toEqual(-1);
       // Cover for contextMenu
-      jest.spyOn(component.flexGrid, 'hitTest').mockReturnValue(<any>{panel: {}} as any);
+      jest.spyOn(component.flexGrid, 'hitTest').mockReturnValue((<any>{ panel: {} }) as any);
       component.contextMenu(new PointerEvent('contextmenu', { clientX: 10, clientY: 10 }));
     });
   });
@@ -780,7 +810,7 @@ describe(SpreadsheetComponent.name, () => {
       component.getFormattedGridFooterText(component.flexGrid.rows[0], column1);
 
       // Cover for contextMenu
-      jest.spyOn(component.flexGrid, 'hitTest').mockReturnValue(<any>{} as any);
+      jest.spyOn(component.flexGrid, 'hitTest').mockReturnValue((<any>{}) as any);
       component.contextMenu(new PointerEvent('contextmenu', { clientX: 10, clientY: 10 }));
     });
   });
@@ -789,22 +819,22 @@ describe(SpreadsheetComponent.name, () => {
     it('should return providers based on custom autocomplete editor and selected cell column', () => {
       const mockCustomEditor = {
         getTextLogic: (fieldName: string) => {
-          return {}
+          return {};
         },
         getSearchProvider: (fieldName: string) => {
-          return {}
+          return {};
         },
         getPlaceholder: (fieldName: string) => {
-          return 'placeholder'
+          return 'placeholder';
         },
         getDisabled: (fieldName: string) => false,
         getShowingDropdown: (fieldName: string) => false,
 
-        getInitialValue: (item: {id: string}, fieldName: string) => '',
-        setInitialValue: (item: {id: string}, fieldName: string) => {},
+        getInitialValue: (item: { id: string }, fieldName: string) => '',
+        setInitialValue: (item: { id: string }, fieldName: string) => {},
 
-        onAutoCompleteSelected: (selected: SuggestionSelection, item: {id: string}, fieldName: string) => {},
-        onAutoCompleteEntered: (item: {id: string}, fieldName: string) => {},
+        onAutoCompleteSelected: (selected: SuggestionSelection, item: { id: string }, fieldName: string) => {},
+        onAutoCompleteEntered: (item: { id: string }, fieldName: string) => {},
 
         reloadSuggestions(dataItem: object, fieldName: string) {},
       } as AutoCompleteCustomEditor;
@@ -859,7 +889,8 @@ describe(SpreadsheetComponent.name, () => {
   });
 
   describe('general', () => {
-    it('code coverage for ViewState/FlexGridUpdatableWrapper', () => { // COVERAGE_ONLY
+    it('code coverage for ViewState/FlexGridUpdatableWrapper', () => {
+      // COVERAGE_ONLY
       setupViewColumns();
       setupRows(3);
 
@@ -883,7 +914,7 @@ describe(SpreadsheetComponent.name, () => {
       grid.onSelectionChanging(rngEvt);
       grid.onSelectionChanged(rngEvt);
       state.getSelectedCellIndexes();
-      grid.addEventListener(new EventTarget() ,'mousemove', (evt) => {});
+      grid.addEventListener(new EventTarget(), 'mousemove', (evt) => {});
 
       state.setSelectionToRow(0);
       state.getActiveViewRec();
@@ -901,7 +932,7 @@ describe(SpreadsheetComponent.name, () => {
       // setFrozenColumn doesn't change frozenColumns from undefined to 1, and detectChanges doesn't help
       //fixture.detectChanges();
       state.refreshGrid(ViewTableRowsChangedReason.refresh);
-      state.viewStateColumns.setFrozenColumnByFieldName("");
+      state.viewStateColumns.setFrozenColumnByFieldName('');
       state.viewStateColumns.getFrozenColumnFieldName();
       state.viewStateColumns.removeColumns([3, 0]);
 
@@ -934,7 +965,7 @@ describe(SpreadsheetComponent.name, () => {
       component.flexGrid.rows.push(groupRow);
       rows.push(groupRow);
 
-      estimateItems.forEach(ei => {
+      estimateItems.forEach((ei) => {
         const row = new ViewRow(ei);
         row.parentRow = groupRow;
         component.flexGrid.rows.push(row);
@@ -948,7 +979,8 @@ describe(SpreadsheetComponent.name, () => {
       fixture.detectChanges();
     }
 
-    it('code coverage for FlexGridUpdatableWrapper.itemStyler', () => { // COVERAGE_ONLY
+    it('code coverage for FlexGridUpdatableWrapper.itemStyler', () => {
+      // COVERAGE_ONLY
       setupViewColumns();
       setupGroupRows(1);
 
@@ -968,13 +1000,14 @@ describe(SpreadsheetComponent.name, () => {
       expect(wrapper.isCurrentGridItem(dataItem.typeId, dataItem.id)).toBeTruthy();
       // FlexGridUpdatableWrapper.itemStyler(state, style, grid.cells, 1, 0);
 
-    // grid.select(0, 0);
-    // FlexGridUpdatableWrapper.itemStyler(state, style, grid.cells, 0, 0);
-    // Can below enter edit mode?
-    //grid.hostElement.dispatchEvent(new KeyboardEvent("keyup", { key : KeyboardEventKey.F2}));
+      // grid.select(0, 0);
+      // FlexGridUpdatableWrapper.itemStyler(state, style, grid.cells, 0, 0);
+      // Can below enter edit mode?
+      //grid.hostElement.dispatchEvent(new KeyboardEvent("keyup", { key : KeyboardEventKey.F2}));
     });
 
-    it('code coverage for ViewSelection', () => { // COVERAGE_ONLY
+    it('code coverage for ViewSelection', () => {
+      // COVERAGE_ONLY
       setupViewColumns();
       setupRows(3);
 
@@ -1005,26 +1038,26 @@ describe(SpreadsheetComponent.name, () => {
 
       let row = component.flexGrid.rows[0] as ViewRow;
       viewColumns[0].locked = true;
-      component.dblClickCell(undefined, {row: row, col: component.flexGrid.columns[0]});
+      component.dblClickCell(undefined, { row: row, col: component.flexGrid.columns[0] });
 
       viewColumns[0].readOnly = true;
-      component.dblClickCell(undefined, {row: row, col: component.flexGrid.columns[0]});
+      component.dblClickCell(undefined, { row: row, col: component.flexGrid.columns[0] });
 
       viewColumns[0].locked = viewColumns[0].readOnly = false;
 
       // description
       component.viewState.setSelectionToCell(0, 1);
-      component.dblClickCell(undefined, {row: row, col: component.flexGrid.columns[1]});
+      component.dblClickCell(undefined, { row: row, col: component.flexGrid.columns[1] });
       component.initTextEditor(document.createElement('input'), 'left', 'text');
       fixture.detectChanges();
       component.onTextInputChange();
       component.onTextInputBlur();
 
       // formula
-      component.getCustomDroplistSelectedValue(row, viewColumns[4])
+      component.getCustomDroplistSelectedValue(row, viewColumns[4]);
       component.viewState.setSelectionToCell(0, 4);
       component.autoCompleteCellTextColor(0, 1);
-      component.dblClickCell(undefined, {row: row, col: component.flexGrid.columns[4]});
+      component.dblClickCell(undefined, { row: row, col: component.flexGrid.columns[4] });
       component.initCustomEditor(document.createElement('input'), true);
       component.onCustomDroplistChanged('f1');
       component.initCustomEditor(document.createElement('input'), false);
@@ -1034,7 +1067,7 @@ describe(SpreadsheetComponent.name, () => {
 
       // taxable
       component.viewState.setSelectionToCell(0, 5);
-      component.dblClickCell(undefined, {row: row, col: component.flexGrid.columns[5]});
+      component.dblClickCell(undefined, { row: row, col: component.flexGrid.columns[5] });
       fixture.detectChanges();
       component.onBooleanChanged('false');
       // Don't test fieldName's value since it uses DefaultViewRecManager which doesn't change value!
@@ -1049,7 +1082,7 @@ describe(SpreadsheetComponent.name, () => {
       component.updateItemFromDroplist(undefined);
 
       component.viewState.setSelectionToCell(0, 1);
-      component.dblClickCell(undefined, {row: row, col: component.flexGrid.columns[1]});
+      component.dblClickCell(undefined, { row: row, col: component.flexGrid.columns[1] });
       component.onTextInputChange();
 
       component.flexGrid.rows[3] = new GroupRow({ id: '1' }); // group row
@@ -1072,7 +1105,7 @@ describe(SpreadsheetComponent.name, () => {
   });
 
   describe('setGridOptions', () => {
-    it('should update row height and notify viewState when setGridOptions is called with different heights', ()=> {
+    it('should update row height and notify viewState when setGridOptions is called with different heights', () => {
       const serviceSpyOn = jest.spyOn(component.viewState, 'setRowHeight');
       let gridOptions = new GridOptions();
 
@@ -1099,11 +1132,10 @@ describe(SpreadsheetComponent.name, () => {
   });
 
   describe('getSelectedSingleCellIndexes', () => {
-    it('should return correct row and column indexes when single cell is selected and -1 when not', ()=> {
-
+    it('should return correct row and column indexes when single cell is selected and -1 when not', () => {
       const selection = new ViewSelection(1, 3);
-      const range1 = SelectionCellRange.createCellSelection(1,2,1,2);
-      const range2 = SelectionCellRange.createCellSelection(1,2,3,2);
+      const range1 = SelectionCellRange.createCellSelection(1, 2, 1, 2);
+      const range2 = SelectionCellRange.createCellSelection(1, 2, 3, 2);
 
       selection.ranges = [range1];
       jest.spyOn(component.viewState, 'getSelection').mockReturnValue(selection);
@@ -1157,7 +1189,7 @@ describe(SpreadsheetComponent.name, () => {
     ];
 
     menuCommands.forEach((command) => {
-      it('should check menu: ' + command, ()=> {
+      it('should check menu: ' + command, () => {
         let item = component.menu.menuItems.find((item) => item.name === command);
         expect(item).toBeDefined();
         expect(item.caption).toBeDefined();
@@ -1165,7 +1197,7 @@ describe(SpreadsheetComponent.name, () => {
     });
 
     nonMenuCommands.forEach((command) => {
-      it('should check menu for things not one: ' + command, ()=> {
+      it('should check menu for things not one: ' + command, () => {
         let item = component.menu.menuItems.find((item) => item.name === command);
         expect(item).not.toBeDefined();
       });
@@ -1173,7 +1205,6 @@ describe(SpreadsheetComponent.name, () => {
   });
 
   describe('handleClipboard', () => {
-
     it('should show clipboard modal and clean up subscription on destroy', () => {
       expect(component).toBeDefined();
       component.handleClipboard();
@@ -1183,10 +1214,12 @@ describe(SpreadsheetComponent.name, () => {
     });
 
     it('should show banner message when dontAskClipboardFireFox is false', () => {
-      let dontAskClipboardFireFox = false
+      let dontAskClipboardFireFox = false;
       const userAppSettingManager = TestBed.inject(UserAppSettingManager);
       const service = TestBed.inject(BannerService);
-      const settingsSpyOn = jest.spyOn(userAppSettingManager, 'getSettingByKeys').mockReturnValue(of(dontAskClipboardFireFox));
+      const settingsSpyOn = jest
+        .spyOn(userAppSettingManager, 'getSettingByKeys')
+        .mockReturnValue(of(dontAskClipboardFireFox));
       const serviceSpyOn = jest.spyOn(service, 'showMessage');
       component.handleClipboard();
       expect(settingsSpyOn).toHaveBeenCalled();

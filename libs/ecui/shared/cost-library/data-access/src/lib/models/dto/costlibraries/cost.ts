@@ -1,7 +1,7 @@
 export class CostDto {
   static constraints = {
-    code: {minLength: 0, maxLength: 30},
-    unit: {minLength: 0, maxLength: 30}
+    code: { minLength: 0, maxLength: 30 },
+    unit: { minLength: 0, maxLength: 30 },
   };
   code: string;
   conversion: number;

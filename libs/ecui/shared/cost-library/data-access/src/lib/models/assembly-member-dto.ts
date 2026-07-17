@@ -15,4 +15,3 @@ export class AssemblyMemberDto {
   items: AssemblyMemberItemDto[]; // Similar to cells of a lookup table in WinEst, or a list of items to pick from, or also stores a single, regular item
   updateMember: boolean;
 }
-

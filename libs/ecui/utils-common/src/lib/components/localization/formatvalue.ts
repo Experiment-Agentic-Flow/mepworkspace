@@ -1,21 +1,27 @@
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
-import { FormatParse } from "./formatparse";
+import { FormatParse } from './formatparse';
 
 export class FormatValue {
-  static format(dataItem: object, value: any, fieldName: string, dataTypeExpected: DataType, formatString: string): string {
-    let result = "";
+  static format(
+    dataItem: object,
+    value: any,
+    fieldName: string,
+    dataTypeExpected: DataType,
+    formatString: string
+  ): string {
+    let result = '';
     let typeofValue = typeof value;
     let isValueUndefined = false;
     let dataType = dataTypeExpected;
 
     if (dataType === DataType.Object || dataType === DataType.Array) {
-      return "";
+      return '';
     }
 
     // double check the datatype as specified by the grid
-    if (typeofValue === "number") {
+    if (typeofValue === 'number') {
       dataType = DataType.Number;
-    } else if (typeofValue === "boolean") {
+    } else if (typeofValue === 'boolean') {
       dataType = DataType.Boolean;
     } else if (value instanceof Date) {
       dataType = DataType.Date;
@@ -30,27 +36,25 @@ export class FormatValue {
 
     // detect undefined or null and give the record an opportunity to specify behavior
     if (isValueUndefined) {
-
       if (dataItem) {
         value = this.displayUndefinedOrNullAs(fieldName, dataTypeExpected, value === null);
 
         typeofValue = typeof value;
 
         // if displayUndefinedOrNullAs() return undefiend or null, just display an empty string
-        if (typeofValue === "undefined" || value === null) {
+        if (typeofValue === 'undefined' || value === null) {
           dataType = DataType.String;
-          value = "";
-        } else if (typeofValue === "string") {
+          value = '';
+        } else if (typeofValue === 'string') {
           dataType = DataType.String;
           result = value;
-        } else if (typeofValue === "number") {
+        } else if (typeofValue === 'number') {
           dataType = DataType.Number;
-        } else if (typeofValue === "boolean") {
+        } else if (typeofValue === 'boolean') {
           dataType = DataType.Boolean;
         } else if (value instanceof Date) {
           dataType = DataType.Date;
         }
-
       }
     }
 
@@ -60,7 +64,8 @@ export class FormatValue {
       result = FormatParse.getFormattedNumberText(value, formatString, dataItem);
     } else if (dataType === DataType.Boolean) {
       result = FormatParse.getFormattedBooleanText(value, formatString);
-    } else if (dataType === DataType.Date) { //TODO: Dates are weird....
+    } else if (dataType === DataType.Date) {
+      //TODO: Dates are weird....
       result = FormatParse.getFormattedDateText(value, formatString);
     }
 
@@ -68,7 +73,7 @@ export class FormatValue {
   }
 
   static displayUndefinedOrNullAs(fieldName: string, dataType: DataType, isNull: boolean): any {
-    let result: any = "";
+    let result: any = '';
 
     if (dataType === DataType.Number) {
       result = 0;
@@ -78,5 +83,4 @@ export class FormatValue {
 
     return result;
   }
-
 }

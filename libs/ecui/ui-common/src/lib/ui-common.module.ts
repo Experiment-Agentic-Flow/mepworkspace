@@ -9,9 +9,7 @@ import { UiVersionBannerComponent } from './components/ui-version-banner/ui-vers
 import { TranslocoModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { TitleBarDropdownComponent } from './components/titlebar-dropdown/titlebar-dropdown.component';
-import {
-  AttributeListPanelComponent,
-} from './components/attribute-list-panel/attribute-list-panel.component';
+import { AttributeListPanelComponent } from './components/attribute-list-panel/attribute-list-panel.component';
 import { Attribute } from './components/attribute-list-panel/attribute.directive';
 import { AutoCompleteComponent } from './components/autoComplete/auto-complete.component';
 import { BreadcrumbComponent } from './components/breadcrumb/breadcrumb.component';
@@ -177,7 +175,7 @@ import { ChipLiteComponent } from './components/chips/chip-lite.component/chip-l
     SimpleTextInputWithAutoSuggestOptionsComponent,
     ChipLiteComponent,
     ChipLiteDeleteComponent,
-    ChipLiteSelectComponent
+    ChipLiteSelectComponent,
   ],
   exports: [
     TrimbleButtonComponent,
@@ -253,7 +251,7 @@ import { ChipLiteComponent } from './components/chips/chip-lite.component/chip-l
     SimpleTextInputWithAutoSuggestOptionsComponent,
     ChipLiteComponent,
     ChipLiteDeleteComponent,
-    ChipLiteSelectComponent
+    ChipLiteSelectComponent,
   ],
 })
 export class UiCommonModule {}

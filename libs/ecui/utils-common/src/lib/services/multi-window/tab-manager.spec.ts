@@ -38,12 +38,13 @@ describe('TabManager', () => {
 
     MockBroadcastChannel.instances = [];
 
-    (globalThis as unknown as { BroadcastChannel: typeof MockBroadcastChannel }).BroadcastChannel = MockBroadcastChannel;
+    (globalThis as unknown as { BroadcastChannel: typeof MockBroadcastChannel }).BroadcastChannel =
+      MockBroadcastChannel;
 
     originalPerformanceEntries = performance.getEntriesByType;
     Object.defineProperty(performance, 'getEntriesByType', {
       configurable: true,
-      value: jest.fn().mockReturnValue([])
+      value: jest.fn().mockReturnValue([]),
     });
   });
 
@@ -57,7 +58,7 @@ describe('TabManager', () => {
     if (originalPerformanceEntries) {
       Object.defineProperty(performance, 'getEntriesByType', {
         configurable: true,
-        value: originalPerformanceEntries
+        value: originalPerformanceEntries,
       });
     } else {
       delete (performance as { getEntriesByType?: unknown }).getEntriesByType;
@@ -76,9 +77,7 @@ describe('TabManager', () => {
       sessionStorage.setItem('ecui-tab-role', 'parent');
       sessionStorage.setItem('ecui-tab-session-key', 'stored-session');
 
-      (performance.getEntriesByType as jest.Mock).mockReturnValue([
-        { type: 'reload' } as PerformanceNavigationTiming
-      ]);
+      (performance.getEntriesByType as jest.Mock).mockReturnValue([{ type: 'reload' } as PerformanceNavigationTiming]);
 
       createManager();
 
@@ -91,7 +90,7 @@ describe('TabManager', () => {
         type: 'ANNOUNCE_PRESENCE',
         from: 'stored-id',
         estimateId: 'stored-estimate',
-        role: 'parent'
+        role: 'parent',
       });
 
       jest.runOnlyPendingTimers();
@@ -100,7 +99,7 @@ describe('TabManager', () => {
         type: 'DETECT_PRESENCE',
         from: 'stored-id',
         estimateId: 'stored-estimate',
-        role: 'parent'
+        role: 'parent',
       });
     });
 
@@ -111,7 +110,7 @@ describe('TabManager', () => {
       sessionStorage.setItem('ecui-tab-session-key', 'stored-session');
 
       (performance.getEntriesByType as jest.Mock).mockReturnValue([
-        { type: 'navigate' } as PerformanceNavigationTiming
+        { type: 'navigate' } as PerformanceNavigationTiming,
       ]);
 
       createManager();
@@ -131,7 +130,7 @@ describe('TabManager', () => {
         type: 'ANNOUNCE_PRESENCE',
         from: generatedId as string,
         estimateId: null,
-        role: null
+        role: null,
       });
 
       jest.runOnlyPendingTimers();
@@ -140,7 +139,7 @@ describe('TabManager', () => {
         type: 'DETECT_PRESENCE',
         from: generatedId as string,
         estimateId: null,
-        role: null
+        role: null,
       });
     });
 
@@ -164,8 +163,8 @@ describe('TabManager', () => {
           type: 'END_PRESENCE',
           from: manager.getTabInfo().id,
           estimateId: manager.getTabInfo().estimateId,
-          role: manager.getTabInfo().role
-        }
+          role: manager.getTabInfo().role,
+        },
       ]);
 
       addEventListenerSpy.mockRestore();
@@ -187,7 +186,7 @@ describe('TabManager', () => {
         type: 'ANNOUNCE_PRESENCE',
         from: generatedId as string,
         estimateId: null,
-        role: null
+        role: null,
       });
 
       jest.runOnlyPendingTimers();
@@ -196,7 +195,7 @@ describe('TabManager', () => {
         type: 'DETECT_PRESENCE',
         from: generatedId as string,
         estimateId: null,
-        role: null
+        role: null,
       });
     });
 
@@ -206,7 +205,7 @@ describe('TabManager', () => {
       sessionStorage.setItem('ecui-tab-role', 'child');
 
       (performance.getEntriesByType as jest.Mock).mockReturnValue([
-        { type: 'navigate' } as PerformanceNavigationTiming
+        { type: 'navigate' } as PerformanceNavigationTiming,
       ]);
 
       createManager();
@@ -223,7 +222,7 @@ describe('TabManager', () => {
         type: 'ANNOUNCE_PRESENCE',
         from: 'stored-id',
         estimateId: 'stored-estimate',
-        role: TabRole.Child
+        role: TabRole.Child,
       });
     });
   });
@@ -244,7 +243,7 @@ describe('TabManager', () => {
         type: 'SET_PROPERTIES',
         from: manager.getTabInfo().id,
         estimateId: 'estimate-1',
-        role: 'parent'
+        role: 'parent',
       });
     });
   });
@@ -261,8 +260,8 @@ describe('TabManager', () => {
           type: 'ANNOUNCE_PRESENCE',
           from: manager.getTabInfo().id,
           estimateId: manager.getTabInfo().estimateId,
-          role: manager.getTabInfo().role
-        }
+          role: manager.getTabInfo().role,
+        },
       ]);
     });
 
@@ -321,7 +320,7 @@ describe('TabManager', () => {
 
       expect(manager.otherTabs()).toEqual([
         { id: 'tab-a', estimateId: 'estimate-a2', role: TabRole.Listener },
-        { id: 'tab-b', estimateId: 'estimate-b', role: TabRole.Child }
+        { id: 'tab-b', estimateId: 'estimate-b', role: TabRole.Child },
       ]);
     });
   });

@@ -11,7 +11,7 @@ describe('CostLibraryService', () => {
   const createCostlibraries = (id: string, name = '', isOnline: boolean = false): CostLibrary => ({
     id,
     name: name || `name-${id}`,
-    isOnline: isOnline
+    isOnline: isOnline,
   });
 
   let service: CostLibraryService;
@@ -21,7 +21,7 @@ describe('CostLibraryService', () => {
     jest.resetAllMocks();
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [{ provide: CostLibraryConfig, useFactory: () => config }]
+      providers: [{ provide: CostLibraryConfig, useFactory: () => config }],
     });
     service = TestBed.inject(CostLibraryService);
     httpTestingController = TestBed.inject(HttpTestingController);
@@ -32,7 +32,8 @@ describe('CostLibraryService', () => {
   });
 
   describe('component creation', () => {
-    it('should create', () => { // COVERAGE_ONLY
+    it('should create', () => {
+      // COVERAGE_ONLY
       expect(service).toBeTruthy();
     });
   });
@@ -42,7 +43,7 @@ describe('CostLibraryService', () => {
       const createCostLibrary = createCostlibraries('1', 'Code', true);
       const results = [];
 
-      service.createCostLibrary(createCostLibrary).subscribe(result => {
+      service.createCostLibrary(createCostLibrary).subscribe((result) => {
         results.push(result);
       });
 
@@ -64,7 +65,7 @@ describe('CostLibraryService', () => {
       const costLibrary = [createCostlibraries('1'), createCostlibraries('2', 'code', true)];
       const results = [];
 
-      service.getCostLibraries().subscribe(result => {
+      service.getCostLibraries().subscribe((result) => {
         results.push(result);
       });
 
@@ -89,7 +90,7 @@ describe('CostLibraryService', () => {
       const wbsTypeId = '1';
       const results = [];
 
-      service.checkWbsTypeIsInUse(wbsTypeId).subscribe(result => {
+      service.checkWbsTypeIsInUse(wbsTypeId).subscribe((result) => {
         results.push(result);
       });
 
@@ -108,7 +109,7 @@ describe('CostLibraryService', () => {
       const wbsTypeId = '1';
       const results = [];
 
-      service.checkWbsTypeIsInUseAndOnline(wbsTypeId).subscribe(result => {
+      service.checkWbsTypeIsInUseAndOnline(wbsTypeId).subscribe((result) => {
         results.push(result);
       });
 
@@ -129,7 +130,7 @@ describe('CostLibraryService', () => {
       const costLibrary = [createCostlibraries('1'), createCostlibraries('2', 'code', true)];
       const results = [];
 
-      service.getCostLibrariesWithCostCenters().subscribe(result => {
+      service.getCostLibrariesWithCostCenters().subscribe((result) => {
         results.push(result);
       });
 
@@ -156,7 +157,7 @@ describe('CostLibraryService', () => {
       const flushedData = createCostlibraries(id);
       const results = [];
 
-      service.importItems(id, formData).subscribe(result => results.push(result));
+      service.importItems(id, formData).subscribe((result) => results.push(result));
 
       const testRequest = httpTestingController.expectOne(`${config.costLibraryURI}/libraries/${id}/import`);
       testRequest.flush(flushedData);
@@ -176,7 +177,7 @@ describe('CostLibraryService', () => {
       const costLibrary = createCostlibraries('1');
       const results = [];
 
-      service.getCostLibraryAssemblies(costLibrary.id).subscribe(result => {
+      service.getCostLibraryAssemblies(costLibrary.id).subscribe((result) => {
         results.push(result);
       });
 
@@ -199,7 +200,7 @@ describe('CostLibraryService', () => {
       const wbsIds = ['1'];
       const results = [];
 
-      service.checkWbsIsInUse(wbsIds).subscribe(result => {
+      service.checkWbsIsInUse(wbsIds).subscribe((result) => {
         results.push(result);
       });
 
@@ -221,7 +222,7 @@ describe('CostLibraryService', () => {
       const expectedResponse = { updated: true };
       const results = [];
 
-      service.removeWbs(costLibrary.id, wbsTypeId).subscribe(result => {
+      service.removeWbs(costLibrary.id, wbsTypeId).subscribe((result) => {
         results.push(result);
       });
 

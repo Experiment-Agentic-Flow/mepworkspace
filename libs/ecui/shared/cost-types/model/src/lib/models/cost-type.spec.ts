@@ -96,7 +96,8 @@ describe('CostType', () => {
   });
 
   describe('hasHours', () => {
-    it('should get hashours', () => { // COVERAGE_ONLY
+    it('should get hashours', () => {
+      // COVERAGE_ONLY
       let costType = new CostType();
       costType.id = 'id';
       costType.name = 'name';

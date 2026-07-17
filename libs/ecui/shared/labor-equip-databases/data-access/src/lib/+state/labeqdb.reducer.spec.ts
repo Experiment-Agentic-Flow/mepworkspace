@@ -32,7 +32,7 @@ describe('LabEqDbs Reducer', () => {
       name,
       type,
       isDeleted,
-      lastModified
+      lastModified,
     });
     createLabEqTrade = (
       id: string,
@@ -47,7 +47,7 @@ describe('LabEqDbs Reducer', () => {
       code,
       name,
       isDeleted,
-      lastModified
+      lastModified,
     });
     createLabeqCrew = (
       id: string,
@@ -64,7 +64,7 @@ describe('LabEqDbs Reducer', () => {
       name,
       crewMembers,
       isDeleted,
-      lastModified
+      lastModified,
     });
     createBlendedRateTable = (
       id: string,
@@ -80,7 +80,7 @@ describe('LabEqDbs Reducer', () => {
       name,
       rateTableBlends,
       isDeleted,
-      lastModified
+      lastModified,
     });
     createLabeqRateTable = (
       id: string,
@@ -104,7 +104,7 @@ describe('LabEqDbs Reducer', () => {
       baseRateColumns,
       userRateColumns,
       isDeleted,
-      lastModified
+      lastModified,
     });
   });
 
@@ -127,7 +127,7 @@ describe('LabEqDbs Reducer', () => {
     memberBaseRates: baseRates,
     memberUserRates: userRates,
     isDeleted,
-    lastModified
+    lastModified,
   });
 
   describe('laborDatabases', () => {
@@ -144,7 +144,7 @@ describe('LabEqDbs Reducer', () => {
       const state = {
         laborDatabases: LabEqDbss,
         loadedLaborDatabases: true,
-        databaseError: undefined
+        databaseError: undefined,
       };
 
       const action = LabEqActions.LabEqDbsLoadError({ error: 'load error' });
@@ -209,7 +209,7 @@ describe('LabEqDbs Reducer', () => {
       const state = {
         trades: LabEqTrades,
         loadedTrades: true,
-        errorOnTrades: undefined
+        errorOnTrades: undefined,
       };
 
       const action = LabEqActions.TradesLoadError({ error: 'load error' });
@@ -274,7 +274,7 @@ describe('LabEqDbs Reducer', () => {
       const state = {
         crewList: LabEqCrews,
         crewLoaded: true,
-        errorOnCrewLoad: undefined
+        errorOnCrewLoad: undefined,
       };
       const action = LabEqActions.CrewLoadError({ error: 'load error' });
       const result: LabEqDbsState = reducer(<any>state, action);
@@ -332,11 +332,14 @@ describe('LabEqDbs Reducer', () => {
     });
 
     it('should set error & clear existing(if any) on BlendedRateTablesLoadedError', () => {
-      const BlendedRateTable = [createBlendedRateTable('BlendedRateTable 1', 'DBID'), createBlendedRateTable('BlendedRateTable 2', 'DBID')];
+      const BlendedRateTable = [
+        createBlendedRateTable('BlendedRateTable 1', 'DBID'),
+        createBlendedRateTable('BlendedRateTable 2', 'DBID'),
+      ];
       const state = {
         blendedRateTable: BlendedRateTable,
         blendedRateTablesLoaded: true,
-        errorOnBlendedRateTable: undefined
+        errorOnBlendedRateTable: undefined,
       };
       const action = LabEqActions.BlendedRateTableLoadError({ error: 'load error' });
       const result: LabEqDbsState = reducer(<any>state, action);
@@ -346,7 +349,10 @@ describe('LabEqDbs Reducer', () => {
     });
 
     it('should return set the list of known BlendedRateTable', () => {
-      const BlendedRateTable = [createBlendedRateTable('BlendedRateTable 1', 'DBID'), createBlendedRateTable('BlendedRateTable 2', 'DBID')];
+      const BlendedRateTable = [
+        createBlendedRateTable('BlendedRateTable 1', 'DBID'),
+        createBlendedRateTable('BlendedRateTable 2', 'DBID'),
+      ];
       const action = LabEqActions.BlendedRateTablesLoaded({ payload: BlendedRateTable });
       const result: LabEqDbsState = reducer(initialLabEqDbState, action);
 
@@ -393,11 +399,14 @@ describe('LabEqDbs Reducer', () => {
     });
 
     it('should set error & clear existing(if any) on RateTablesLoadedError', () => {
-      const LabEqRateTables = [createLabeqRateTable('RATETABLEID 1', 'DBID'), createLabeqRateTable('RATETABLEID 1', 'DBID')];
+      const LabEqRateTables = [
+        createLabeqRateTable('RATETABLEID 1', 'DBID'),
+        createLabeqRateTable('RATETABLEID 1', 'DBID'),
+      ];
       const state = {
         rateTablesList: LabEqRateTables,
         rateTablesLoaded: true,
-        errorOnRateTableLoad: undefined
+        errorOnRateTableLoad: undefined,
       };
       const action = LabEqActions.RateTablesLoadError({ error: 'load error' });
       const result: LabEqDbsState = reducer(<any>state, action);
@@ -408,7 +417,10 @@ describe('LabEqDbs Reducer', () => {
     });
 
     it('should return set the list of known RateTables', () => {
-      const LabEqRateTables = [createLabeqRateTable('RATETABLEID 1', 'DBID'), createLabeqRateTable('RATETABLEID 1', 'DBID')];
+      const LabEqRateTables = [
+        createLabeqRateTable('RATETABLEID 1', 'DBID'),
+        createLabeqRateTable('RATETABLEID 1', 'DBID'),
+      ];
       const action = LabEqActions.RateTablesLoaded({ payload: LabEqRateTables });
       const result: LabEqDbsState = reducer(initialLabEqDbState, action);
 
@@ -480,11 +492,14 @@ describe('LabEqDbs Reducer', () => {
     });
 
     it('should set error & clear existing(if any) on RateTableMembersLoadedError', () => {
-      const LabEqRateTableMembers = [createLabeqRateTableMember('RATETABLEMEMBERID 1', 'DBID'), createLabeqRateTableMember('RATETABLEMEMBERID 1', 'DBID')];
+      const LabEqRateTableMembers = [
+        createLabeqRateTableMember('RATETABLEMEMBERID 1', 'DBID'),
+        createLabeqRateTableMember('RATETABLEMEMBERID 1', 'DBID'),
+      ];
       const state = {
         rateTableMembersList: LabEqRateTableMembers,
         rateTableMembersLoaded: true,
-        errorOnRateTableMembersLoad: undefined
+        errorOnRateTableMembersLoad: undefined,
       };
       const action = LabEqActions.RateTableMembersLoadError({ error: 'load error' });
       const result: LabEqDbsState = reducer(<any>state, action);
@@ -495,7 +510,10 @@ describe('LabEqDbs Reducer', () => {
     });
 
     it('should return set the list of known RateTableMembers', () => {
-      const LabEqRateTableMembers = [createLabeqRateTableMember('RATETABLEMEMBERID 1', 'DBID'), createLabeqRateTableMember('RATETABLEMEMBERID 1', 'DBID')];
+      const LabEqRateTableMembers = [
+        createLabeqRateTableMember('RATETABLEMEMBERID 1', 'DBID'),
+        createLabeqRateTableMember('RATETABLEMEMBERID 1', 'DBID'),
+      ];
       const action = LabEqActions.RateTableMembersLoaded({ payload: LabEqRateTableMembers });
       const result: LabEqDbsState = reducer(initialLabEqDbState, action);
 
@@ -513,7 +531,10 @@ describe('LabEqDbs Reducer', () => {
     it('should delete rateTableMembers', () => {
       const rateTableMembers = [createLabeqRateTableMember('RateTableMember 1', 'DBID')];
       const state = { rateTableMembersList: rateTableMembers };
-      const result: LabEqDbsState = reducer(<any>state, LabEqActions.RateTableMembersDeleted({ ids: ['RateTableMember 1'] }));
+      const result: LabEqDbsState = reducer(
+        <any>state,
+        LabEqActions.RateTableMembersDeleted({ ids: ['RateTableMember 1'] })
+      );
       expect(result.rateTableMembersList.length).toBe(0);
     });
 

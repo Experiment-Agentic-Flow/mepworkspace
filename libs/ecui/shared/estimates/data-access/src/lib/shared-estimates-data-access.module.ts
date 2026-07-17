@@ -10,27 +10,25 @@ import { EstimatesEffects } from './+state/estimates.effects';
 import { EstimateItemsEffects } from './+state/estimate-items/estimate-items.effects';
 import { EstimateItemsFacade } from './+state/estimate-items/estimate-items.facade';
 import { ESTIMATEITEMS_FEATURE_KEY } from './+state/estimate-items/estimate-items-state.interface';
-import {
-  estimateItemsReducer,
-  initialEstimateItemsState
-} from './+state/estimate-items/estimate-items.reducer';
+import { estimateItemsReducer, initialEstimateItemsState } from './+state/estimate-items/estimate-items.reducer';
 
 @NgModule({
-  imports: [CommonModule,
+  imports: [
+    CommonModule,
     StoreModule.forFeature(ESTIMATES_FEATURE_KEY, estimatesReducer, { initialState: initialEstimatesState }),
     EffectsModule.forFeature([EstimatesEffects]),
     EffectsModule.forFeature([EstimateItemsEffects]),
     StoreModule.forFeature(ESTIMATEITEMS_FEATURE_KEY, estimateItemsReducer, {
-      initialState: initialEstimateItemsState
-    })
+      initialState: initialEstimateItemsState,
+    }),
   ],
-  providers: [EstimatesFacade, EstimateItemsFacade ]
+  providers: [EstimatesFacade, EstimateItemsFacade],
 })
 export class SharedEstimatesDataAccessModule {
   static forRoot(config: EstimatesConfig): ModuleWithProviders<SharedEstimatesDataAccessModule> {
     return {
       ngModule: SharedEstimatesDataAccessModule,
-      providers: [{ provide: EstimatesConfig, useValue: config }]
+      providers: [{ provide: EstimatesConfig, useValue: config }],
     };
   }
 }

@@ -22,10 +22,18 @@ describe('RateTableMemberResolverService', () => {
     facadeStub = <any>{
       loadAllRateTableMembers: jest.fn(),
       setSelectedRateTableId: jest.fn(),
-      get selectedRateTableId$() { return of(''); },
-      get rateTableMembersLoaded$() { return of(false); },
-      get rateTableMemberError$() { return of(null); },
-      get selectedDbId$() { return of(''); },
+      get selectedRateTableId$() {
+        return of('');
+      },
+      get rateTableMembersLoaded$() {
+        return of(false);
+      },
+      get rateTableMemberError$() {
+        return of(null);
+      },
+      get selectedDbId$() {
+        return of('');
+      },
     };
     routerStub = <any>{ navigate: jest.fn(), getCurrentNavigation: jest.fn() };
     mepToastService = MockService(MepToastService);
@@ -46,7 +54,8 @@ describe('RateTableMemberResolverService', () => {
   });
 
   describe('component creation', () => {
-    it('should be created', () => { // COVERAGE_ONLY
+    it('should be created', () => {
+      // COVERAGE_ONLY
       expect(subject).toBeTruthy();
     });
   });

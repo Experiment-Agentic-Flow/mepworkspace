@@ -1,5 +1,13 @@
-import { BaseRateColumn, LabEqCrewDto, LabEqDbDto, LabEqRateTableDto, LabEqRateTableMemberDto, LabEqTradeDto, LabEqType } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
-import { CrewMemberRow } from "./crew-member-row";
+import {
+  BaseRateColumn,
+  LabEqCrewDto,
+  LabEqDbDto,
+  LabEqRateTableDto,
+  LabEqRateTableMemberDto,
+  LabEqTradeDto,
+  LabEqType,
+} from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { CrewMemberRow } from './crew-member-row';
 
 export class ChooseCrewState {
   labEqType: LabEqType;
@@ -26,24 +34,24 @@ export class ChooseCrewState {
   crewRate: number;
   crewQuantity: number;
 
-  init(crewCode: string = "", databaseName: string = "", rateTableName: string = "", rateTableColumnName: string = "") {
+  init(crewCode: string = '', databaseName: string = '', rateTableName: string = '', rateTableColumnName: string = '') {
     if (databaseName && this.allDatabases) {
-      this.selectedDatabase = this.allDatabases.find(d => d.name === databaseName);
+      this.selectedDatabase = this.allDatabases.find((d) => d.name === databaseName);
       this.setSelectedDatabase(this.selectedDatabase);
     } //else, the previously selected database will remain
 
     if (rateTableName && this.rateTables) {
-      const rateTable = this.rateTables.find(t => t.name === rateTableName);
+      const rateTable = this.rateTables.find((t) => t.name === rateTableName);
       this.setSelectedRateTable(rateTable);
     } //else, the previously selected rate table will remain
 
     if (rateTableColumnName && this.selectedRateTable && this.selectedRateTable.baseRateColumns) {
-      const column = this.selectedRateTable.baseRateColumns.find(c => c.name === rateTableColumnName);
+      const column = this.selectedRateTable.baseRateColumns.find((c) => c.name === rateTableColumnName);
       this.setSelectedColumn(column);
     } //else, the previously selected rate table column will remain
 
     if (crewCode && this.crews) {
-      const crew = this.crews.find(c => c.code === crewCode);
+      const crew = this.crews.find((c) => c.code === crewCode);
       this.setSelectedCrew(crew);
     } else {
       this.setSelectedCrew(undefined);
@@ -57,17 +65,27 @@ export class ChooseCrewState {
     this.crewMemberRows = [];
 
     if (this.selectedCrew) {
-      this.selectedCrew.crewMembers.forEach(crewMember => {
+      this.selectedCrew.crewMembers.forEach((crewMember) => {
         const crewMemberRow = new CrewMemberRow();
         this.crewMemberRows.push(crewMemberRow);
 
-        crewMemberRow.trade = this.allTrades.find(t => t.id === crewMember.tradeId);
+        crewMemberRow.trade = this.allTrades.find((t) => t.id === crewMember.tradeId);
         crewMemberRow.quantity = crewMember.quantity;
 
-        if (this.selectedRateTable && this.selectedColumn && this.allRateTableMembers && this.allRateTableMembers.length) {
-          const columnIndex = this.selectedRateTable.baseRateColumns.findIndex(c => c.name === this.selectedColumn.name);
-          const rateTableMember = this.allRateTableMembers.find(m => m.tradeId === crewMember.tradeId && m.rateTableId === this.selectedRateTable.id);
-          crewMemberRow.tradeRate = rateTableMember && columnIndex >= 0 ? rateTableMember.memberBaseRates[columnIndex].totalRate : 0;
+        if (
+          this.selectedRateTable &&
+          this.selectedColumn &&
+          this.allRateTableMembers &&
+          this.allRateTableMembers.length
+        ) {
+          const columnIndex = this.selectedRateTable.baseRateColumns.findIndex(
+            (c) => c.name === this.selectedColumn.name
+          );
+          const rateTableMember = this.allRateTableMembers.find(
+            (m) => m.tradeId === crewMember.tradeId && m.rateTableId === this.selectedRateTable.id
+          );
+          crewMemberRow.tradeRate =
+            rateTableMember && columnIndex >= 0 ? rateTableMember.memberBaseRates[columnIndex].totalRate : 0;
           crewMemberRow.totalRate = crewMemberRow.tradeRate * crewMember.quantity;
         }
 
@@ -91,7 +109,13 @@ export class ChooseCrewState {
     }
   }
 
-  loadData(allDatabases: LabEqDbDto[], allTrades: LabEqTradeDto[], allCrews: LabEqCrewDto[], allRateTables: LabEqRateTableDto[], allRateTableMembers: LabEqRateTableMemberDto[], ) {
+  loadData(
+    allDatabases: LabEqDbDto[],
+    allTrades: LabEqTradeDto[],
+    allCrews: LabEqCrewDto[],
+    allRateTables: LabEqRateTableDto[],
+    allRateTableMembers: LabEqRateTableMemberDto[]
+  ) {
     this.labEqType = LabEqType.Labor;
 
     this.selectedCrew = undefined;
@@ -119,13 +143,13 @@ export class ChooseCrewState {
     this.rateTables = [];
 
     if (database) {
-      this.crews = [blankCrew, ...this.allCrews.filter(crew => crew.databaseId === this.selectedDatabase.id)];
-      this.rateTables = this.allRateTables.filter(rateTable => rateTable.databaseId === database.id);
+      this.crews = [blankCrew, ...this.allCrews.filter((crew) => crew.databaseId === this.selectedDatabase.id)];
+      this.rateTables = this.allRateTables.filter((rateTable) => rateTable.databaseId === database.id);
     }
 
     if (this.selectedCrew && this.crews?.length) {
       //see if the selected crew is in the new database
-      const foundCrew = this.crews.find(crew => crew.code === this.selectedCrew.code);
+      const foundCrew = this.crews.find((crew) => crew.code === this.selectedCrew.code);
       if (foundCrew) {
         this.selectedCrew = foundCrew;
       } else {
@@ -137,10 +161,10 @@ export class ChooseCrewState {
 
     if (this.selectedRateTable && this.rateTables?.length) {
       //see if the selected rate table and column is in the new database
-      const foundRateTable = this.rateTables.find(table => table.name === this.selectedRateTable.name);
+      const foundRateTable = this.rateTables.find((table) => table.name === this.selectedRateTable.name);
       if (foundRateTable && foundRateTable.baseRateColumns) {
         if (this.selectedColumn) {
-          const foundColumn = foundRateTable.baseRateColumns.find(col => col.name === this.selectedColumn.name);
+          const foundColumn = foundRateTable.baseRateColumns.find((col) => col.name === this.selectedColumn.name);
           if (foundColumn) {
             this.selectedColumn = foundColumn;
           } else {
@@ -161,14 +185,13 @@ export class ChooseCrewState {
       this.selectedColumn = undefined;
     }
 
-
     this.calculate();
   }
 
   setSelectedCrew(crew: LabEqCrewDto) {
     if (crew && this.crews) {
       //validate the crew
-      const found = this.crews.find(c => c.id === crew.id);
+      const found = this.crews.find((c) => c.id === crew.id);
 
       if (found) {
         this.selectedCrew = crew;
@@ -185,7 +208,7 @@ export class ChooseCrewState {
   setSelectedRateTable(rateTable: LabEqRateTableDto) {
     if (rateTable && this.rateTables?.length) {
       // validate the rate table
-      const found = this.rateTables.find(rt => rt.id === rateTable.id);
+      const found = this.rateTables.find((rt) => rt.id === rateTable.id);
 
       if (found) {
         this.selectedRateTable = found;
@@ -198,7 +221,7 @@ export class ChooseCrewState {
 
     //see if the selected rate table column is in the new rate table
     if (this.selectedRateTable && this.selectedColumn && this.selectedRateTable.baseRateColumns) {
-      const foundColumn = this.selectedRateTable.baseRateColumns.find(col => col.name === this.selectedColumn.name);
+      const foundColumn = this.selectedRateTable.baseRateColumns.find((col) => col.name === this.selectedColumn.name);
       if (foundColumn) {
         this.selectedColumn = foundColumn;
       } else {
@@ -214,14 +237,13 @@ export class ChooseCrewState {
       this.rateTableColumns = [];
     }
 
-
     this.calculate();
   }
 
   setSelectedColumn(column: BaseRateColumn) {
     //validate the rate table column
     if (column && this.selectedRateTable && this.selectedRateTable.baseRateColumns) {
-      const foundColumn = this.selectedRateTable.baseRateColumns.find(col => col.name === column.name);
+      const foundColumn = this.selectedRateTable.baseRateColumns.find((col) => col.name === column.name);
       if (foundColumn) {
         this.selectedColumn = foundColumn;
       } else {

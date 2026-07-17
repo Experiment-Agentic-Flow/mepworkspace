@@ -1,13 +1,13 @@
 .status-cell {
-    margin: 2px;
-    padding: 0 10px 0 5px;
-    border-right: 1px solid #C4C4C4;
+  margin: 2px;
+  padding: 0 10px 0 5px;
+  border-right: 1px solid #c4c4c4;
 }
 
 .status-cell-section {
-    margin: 2px;
-    padding: 0 5px 0 20px;
-    border-right: 1px solid #C4C4C4;
+  margin: 2px;
+  padding: 0 5px 0 20px;
+  border-right: 1px solid #c4c4c4;
 }
 
 /* .status-cell:not(:last-child) {
@@ -15,19 +15,19 @@
 } */
 
 .status-cell-section-caption {
-    color: #101010;
-    padding-top: 10px;
-    text-align: right;
-    min-height: 40px;
+  color: #101010;
+  padding-top: 10px;
+  text-align: right;
+  min-height: 40px;
 }
 
 .status-cell-caption {
-    color: #6A6E79;
-    min-height: 20px;
+  color: #6a6e79;
+  min-height: 20px;
 }
 
 .status-cell-text {
-    font-weight: 600;
-    color: #464B52;
-    min-height: 20px;
+  font-weight: 600;
+  color: #464b52;
+  min-height: 20px;
 }
