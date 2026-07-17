@@ -88,7 +88,10 @@ describe('EstimateItemPassModifier', () => {
 
     it('should replace an existing pass, update takeoffQuantity and passesByNumber on success', () => {
       const existingPassKey = 'passNumber_1';
-      const estimateItem = createEstimateItem({ passesByNumber: { [existingPassKey]: createPass(1, 'm', 2) }, takeoffQuantity: 2 });
+      const estimateItem = createEstimateItem({
+        passesByNumber: { [existingPassKey]: createPass(1, 'm', 2) },
+        takeoffQuantity: 2,
+      });
 
       const result = modifier.replaceItemTakeoffQty(
         estimateItem,
@@ -104,17 +107,23 @@ describe('EstimateItemPassModifier', () => {
 
       expect(result.failureReason).toBeUndefined();
       expect(estimateItem.takeoffQuantity).toBe(5);
-      expect(estimateItem.passesByNumber[existingPassKey]).toEqual(expect.objectContaining({
-        passNumber: 1,
-        remark: 'replacement-remark',
-        result: expect.objectContaining({ value: 5, unit: 'm' }),
-      }));
+      expect(estimateItem.passesByNumber[existingPassKey]).toEqual(
+        expect.objectContaining({
+          passNumber: 1,
+          remark: 'replacement-remark',
+          result: expect.objectContaining({ value: 5, unit: 'm' }),
+        })
+      );
       expect(result.annotationsBefore).toEqual([]);
       expect(result.annotationsAfter).toEqual([]);
     });
 
     it('should return CONVERSION_ERROR when unit conversion fails during replacement', () => {
-      const estimateItem = createEstimateItem({ passesByNumber: { ['passNumber_1']: createPass(1, 'm', 2) }, takeoffUnit: 'ft', takeoffQuantity: 6 });
+      const estimateItem = createEstimateItem({
+        passesByNumber: { ['passNumber_1']: createPass(1, 'm', 2) },
+        takeoffUnit: 'ft',
+        takeoffQuantity: 6,
+      });
 
       const unitRepository = createUnitRepository(() => undefined);
 
@@ -153,18 +162,24 @@ describe('EstimateItemPassModifier', () => {
 
       expect(result.failureReason).toBeUndefined();
       expect(estimateItem.takeoffQuantity).toBe(5);
-      expect(estimateItem.passesByNumber[existingPassKey]).toEqual(expect.objectContaining({
-        passNumber: 1,
-        remark: 'replacement-remark',
-        result: expect.objectContaining({ value: 5, unit: 'm' }),
-      }));
+      expect(estimateItem.passesByNumber[existingPassKey]).toEqual(
+        expect.objectContaining({
+          passNumber: 1,
+          remark: 'replacement-remark',
+          result: expect.objectContaining({ value: 5, unit: 'm' }),
+        })
+      );
       expect(result.annotationsBefore).toEqual([]);
       expect(result.annotationsAfter).toEqual([]);
     });
 
     it('should set takeoffId when annotations are linked and takeoffId is missing', () => {
       const passWithAnnotation = createPass(1, 'm', 2, 'a1');
-      const estimateItem = createEstimateItem({ passesByNumber: { ['passNumber_1']: passWithAnnotation }, takeoffQuantity: 2, takeoffId: undefined });
+      const estimateItem = createEstimateItem({
+        passesByNumber: { ['passNumber_1']: passWithAnnotation },
+        takeoffQuantity: 2,
+        takeoffId: undefined,
+      });
 
       const result = modifier.replaceItemTakeoffQty(
         estimateItem,
@@ -186,7 +201,10 @@ describe('EstimateItemPassModifier', () => {
     });
 
     it('should call viewState.applyUserTrackableChange with ReplacePass and include from/to pass values', () => {
-      const estimateItem = createEstimateItem({ passesByNumber: { ['passNumber_1']: createPass(1, 'm', 2) }, takeoffQuantity: 2 });
+      const estimateItem = createEstimateItem({
+        passesByNumber: { ['passNumber_1']: createPass(1, 'm', 2) },
+        takeoffQuantity: 2,
+      });
 
       let capturedTrackable: any = undefined;
       const viewState = createViewState((ei: any, trackableChange: any) => {
@@ -210,29 +228,36 @@ describe('EstimateItemPassModifier', () => {
       expect(capturedTrackable.changeMethod).toBe(ChangeMethod.ReplacePass);
       expect(capturedTrackable.fromValues).toBeDefined();
       expect(capturedTrackable.toValues).toBeDefined();
-      expect(capturedTrackable.fromValues['passesByNumber']).toEqual(expect.objectContaining({
-        passNumber_1: expect.objectContaining({
-          passNumber: 1,
-          formulaId: 'dummyId',
-          type: 'add',
-          remark: '',
-          values: expect.any(Array),
-          result: expect.objectContaining({ name: '', unit: 'm', value: 2 }),
-        }),
-      }));
-      expect(capturedTrackable.toValues['passesByNumber']).toEqual(expect.objectContaining({
-        passNumber_1: expect.objectContaining({
-          passNumber: 1,
-          type: 'add',
-          remark: 'replacement-remark',
-          values: expect.any(Array),
-          result: expect.objectContaining({ unit: 'm', value: 10 }),
-        }),
-      }));
+      expect(capturedTrackable.fromValues['passesByNumber']).toEqual(
+        expect.objectContaining({
+          passNumber_1: expect.objectContaining({
+            passNumber: 1,
+            formulaId: 'dummyId',
+            type: 'add',
+            remark: '',
+            values: expect.any(Array),
+            result: expect.objectContaining({ name: '', unit: 'm', value: 2 }),
+          }),
+        })
+      );
+      expect(capturedTrackable.toValues['passesByNumber']).toEqual(
+        expect.objectContaining({
+          passNumber_1: expect.objectContaining({
+            passNumber: 1,
+            type: 'add',
+            remark: 'replacement-remark',
+            values: expect.any(Array),
+            result: expect.objectContaining({ unit: 'm', value: 10 }),
+          }),
+        })
+      );
     });
 
     it('should add a trackable change update if the takeoff quantity is unchanged', () => {
-      const estimateItem = createEstimateItem({ passesByNumber: { ['passNumber_1']: createPass(1, 'm', 2) }, takeoffQuantity: 2 });
+      const estimateItem = createEstimateItem({
+        passesByNumber: { ['passNumber_1']: createPass(1, 'm', 2) },
+        takeoffQuantity: 2,
+      });
 
       let capturedTrackable: any = undefined;
       const viewState = createViewState((ei: any, trackableChange: any) => {
@@ -276,15 +301,14 @@ describe('EstimateItemPassModifier', () => {
 
     it('should remove an existing pass, update takeoffQuantity and passesByNumber on success', () => {
       const existingPassKey = 'passNumber_1';
-      const estimateItem = createEstimateItem({ passesByNumber: { [existingPassKey]: createPass(1, 'm', 2) }, takeoffQuantity: 2 });
+      const estimateItem = createEstimateItem({
+        passesByNumber: { [existingPassKey]: createPass(1, 'm', 2) },
+        takeoffQuantity: 2,
+      });
 
-      const result = modifier.removeItemTakeoffQty(
-        estimateItem,
-        1,
-        defaultUnitRepository,
-        defaultViewState,
-        { components: [] }
-      );
+      const result = modifier.removeItemTakeoffQty(estimateItem, 1, defaultUnitRepository, defaultViewState, {
+        components: [],
+      });
 
       expect(result.failureReason).toBeUndefined();
       expect(estimateItem.passesByNumber[existingPassKey]).toBeUndefined();
@@ -299,13 +323,9 @@ describe('EstimateItemPassModifier', () => {
       estimateItem.takeoffUnit = undefined;
       estimateItem.takeoffQuantity = undefined;
 
-      const result = modifier.removeItemTakeoffQty(
-        estimateItem,
-        1,
-        defaultUnitRepository,
-        defaultViewState,
-        { components: [] }
-      );
+      const result = modifier.removeItemTakeoffQty(estimateItem, 1, defaultUnitRepository, defaultViewState, {
+        components: [],
+      });
 
       expect(result.failureReason).toBeUndefined();
       expect(estimateItem.passesByNumber[existingPassKey]).toBeUndefined();
@@ -315,55 +335,55 @@ describe('EstimateItemPassModifier', () => {
     });
 
     it('should return CONVERSION_ERROR when unit conversion fails during removal', () => {
-      const estimateItem = createEstimateItem(
-        { passesByNumber: {
+      const estimateItem = createEstimateItem({
+        passesByNumber: {
           ['passNumber_1']: createPass(1, 'm', 2),
           ['passNumber_2']: createPass(2, 'm', 3),
-        }, takeoffUnit: 'ft', takeoffQuantity: 5 });
+        },
+        takeoffUnit: 'ft',
+        takeoffQuantity: 5,
+      });
 
       const unitRepository = createUnitRepository(() => undefined);
 
-      const result = modifier.removeItemTakeoffQty(
-        estimateItem,
-        1,
-        unitRepository,
-        defaultViewState,
-        { components: [] }
-      );
+      const result = modifier.removeItemTakeoffQty(estimateItem, 1, unitRepository, defaultViewState, {
+        components: [],
+      });
 
       expect(result.failureReason).toBe('CONVERSION_ERROR');
     });
 
     it('should call viewState.applyUserTrackableChange with RemovePass and include from pass values', () => {
-      const estimateItem = createEstimateItem({ passesByNumber: { ['passNumber_1']: createPass(1, 'm', 2) }, takeoffQuantity: 2 });
+      const estimateItem = createEstimateItem({
+        passesByNumber: { ['passNumber_1']: createPass(1, 'm', 2) },
+        takeoffQuantity: 2,
+      });
 
       let capturedTrackable: any = undefined;
       const viewState = createViewState((ei: any, trackableChange: any) => {
         capturedTrackable = trackableChange;
       });
 
-      const result = modifier.removeItemTakeoffQty(
-        estimateItem,
-        1,
-        defaultUnitRepository,
-        viewState,
-        { components: [] }
-      );
+      const result = modifier.removeItemTakeoffQty(estimateItem, 1, defaultUnitRepository, viewState, {
+        components: [],
+      });
 
       expect(result.failureReason).toBeUndefined();
       expect(capturedTrackable).toBeDefined();
       expect(capturedTrackable.changeMethod).toBe(ChangeMethod.RemovePass);
       expect(capturedTrackable.fromValues).toBeDefined();
-      expect(capturedTrackable.fromValues['passesByNumber']).toEqual(expect.objectContaining({
-        passNumber_1: expect.objectContaining({
-          passNumber: 1,
-          formulaId: 'dummyId',
-          type: 'add',
-          remark: '',
-          values: expect.any(Array),
-          result: expect.objectContaining({ name: '', unit: 'm', value: 2 }),
-        }),
-      }));
+      expect(capturedTrackable.fromValues['passesByNumber']).toEqual(
+        expect.objectContaining({
+          passNumber_1: expect.objectContaining({
+            passNumber: 1,
+            formulaId: 'dummyId',
+            type: 'add',
+            remark: '',
+            values: expect.any(Array),
+            result: expect.objectContaining({ name: '', unit: 'm', value: 2 }),
+          }),
+        })
+      );
       expect(capturedTrackable.toValues['passesByNumber']).toBeUndefined();
       expect(estimateItem.takeoffQuantity).toBe(0);
       expect(result.annotationsBefore).toEqual([]);
@@ -445,7 +465,10 @@ describe('EstimateItemPassModifier', () => {
     });
 
     it('should add a pass, update takeoffQuantity and passesByNumber on success', () => {
-      const estimateItem = createEstimateItem({ passesByNumber: { ['passNumber_1']: createPass(1, 'm', 2) }, takeoffQuantity: 2 });
+      const estimateItem = createEstimateItem({
+        passesByNumber: { ['passNumber_1']: createPass(1, 'm', 2) },
+        takeoffQuantity: 2,
+      });
 
       const result = modifier.updateItemTakeoffQty(
         estimateItem,
@@ -462,13 +485,15 @@ describe('EstimateItemPassModifier', () => {
 
       expect(result.failureReason).toBeUndefined();
       expect(estimateItem.takeoffQuantity).toBe(5);
-      expect(estimateItem.passesByNumber['passNumber_2']).toEqual(expect.objectContaining({
-        passNumber: 2,
-        formulaId: 'formula-1',
-        remark: 'update-remark',
-        type: PassType.Update,
-        result: expect.objectContaining({ value: 5, unit: 'm' }),
-      }));
+      expect(estimateItem.passesByNumber['passNumber_2']).toEqual(
+        expect.objectContaining({
+          passNumber: 2,
+          formulaId: 'formula-1',
+          remark: 'update-remark',
+          type: PassType.Update,
+          result: expect.objectContaining({ value: 5, unit: 'm' }),
+        })
+      );
       expect(result.annotationsBefore).toEqual([]);
       expect(result.annotationsAfter).toEqual([]);
     });
@@ -493,13 +518,15 @@ describe('EstimateItemPassModifier', () => {
 
       expect(result.failureReason).toBeUndefined();
       expect(estimateItem.takeoffQuantity).toBe(5);
-      expect(estimateItem.passesByNumber['passNumber_1']).toEqual(expect.objectContaining({
-        passNumber: 1,
-        formulaId: 'formula-1',
-        remark: 'update-remark',
-        type: PassType.Add,
-        result: expect.objectContaining({ value: 5, unit: 'm' }),
-      }));
+      expect(estimateItem.passesByNumber['passNumber_1']).toEqual(
+        expect.objectContaining({
+          passNumber: 1,
+          formulaId: 'formula-1',
+          remark: 'update-remark',
+          type: PassType.Add,
+          result: expect.objectContaining({ value: 5, unit: 'm' }),
+        })
+      );
       expect(result.annotationsBefore).toEqual([]);
       expect(result.annotationsAfter).toEqual([]);
     });
@@ -528,7 +555,10 @@ describe('EstimateItemPassModifier', () => {
     });
 
     it('should call viewState.applyUserTrackableChange with provided changeMethod and include to pass values', () => {
-      const estimateItem = createEstimateItem({ passesByNumber: { ['passNumber_1']: createPass(1, 'm', 20) }, takeoffQuantity: 20 });
+      const estimateItem = createEstimateItem({
+        passesByNumber: { ['passNumber_1']: createPass(1, 'm', 20) },
+        takeoffQuantity: 20,
+      });
 
       let capturedTrackable: any = undefined;
       const viewState = createViewState((ei: any, trackableChange: any) => {
@@ -554,16 +584,18 @@ describe('EstimateItemPassModifier', () => {
       expect(capturedTrackable.toValues).toBeDefined();
       expect(capturedTrackable.fromValues['passesByNumber']).toBeUndefined();
       // passNumber_1 is not part of the toValues since it remains unchanged
-      expect(capturedTrackable.toValues['passesByNumber']).toEqual(expect.objectContaining({
-        passNumber_2: expect.objectContaining({
-          passNumber: 2,
-          type: PassType.Subtract,
-          formulaId: 'formula-3',
-          remark: 'update-remark',
-          values: expect.any(Array),
-          result: expect.objectContaining({ unit: 'm', value: 12 }),
-        }),
-      }));
+      expect(capturedTrackable.toValues['passesByNumber']).toEqual(
+        expect.objectContaining({
+          passNumber_2: expect.objectContaining({
+            passNumber: 2,
+            type: PassType.Subtract,
+            formulaId: 'formula-3',
+            remark: 'update-remark',
+            values: expect.any(Array),
+            result: expect.objectContaining({ unit: 'm', value: 12 }),
+          }),
+        })
+      );
     });
   });
 

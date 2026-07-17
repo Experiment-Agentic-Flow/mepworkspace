@@ -8,7 +8,7 @@ import { MEPEstimateCustomPayload, MEPEstimateDto } from '@hcworkspace/ecui/shar
 import { CostCenter } from './cost-center';
 import { TypeId } from './TypeId';
 import { CostCategory } from '@hcworkspace/ecui/shared/cost-types/model';
-import { RepositoryById } from "@hcworkspace/ecui/utils-common";
+import { RepositoryById } from '@hcworkspace/ecui/utils-common';
 import { CostItemBase } from './cost-item-base';
 import { MockEstimate } from './mockestimate';
 import { FieldPath } from '@hcworkspace/ecui/utils-common';
@@ -41,7 +41,8 @@ describe('Estimate', () => {
   });
 
   describe('component creation', () => {
-    it('should be created', () => { // COVERAGE_ONLY
+    it('should be created', () => {
+      // COVERAGE_ONLY
       expect(estimate).toBeTruthy();
     });
   });
@@ -76,7 +77,7 @@ describe('Estimate', () => {
 
   describe('ensureDefaultCostType', () => {
     it('should return false and fix to one default when multiple cost types are marked as default', () => {
-      estimate.costTypes.getAll().forEach(ct => (ct.isDefaultType = true));
+      estimate.costTypes.getAll().forEach((ct) => (ct.isDefaultType = true));
 
       const result = estimate.ensureDefaultCostType();
 
@@ -86,7 +87,7 @@ describe('Estimate', () => {
     });
 
     it('should return true when exactly one cost type is already default', () => {
-      estimate.costTypes.getAll().forEach(ct => (ct.isDefaultType = true));
+      estimate.costTypes.getAll().forEach((ct) => (ct.isDefaultType = true));
       estimate.ensureDefaultCostType(); // fix to one default first
 
       const result = estimate.ensureDefaultCostType();
@@ -96,7 +97,7 @@ describe('Estimate', () => {
     });
 
     it('should return false and assign a default when no cost type is marked as default', () => {
-      estimate.costTypes.getAll().forEach(ct => (ct.isDefaultType = false));
+      estimate.costTypes.getAll().forEach((ct) => (ct.isDefaultType = false));
 
       const result = estimate.ensureDefaultCostType();
 
@@ -109,7 +110,7 @@ describe('Estimate', () => {
     it('should return false and fix to one key wbs type when multiple are marked as key type', () => {
       EstimateDataSource.buildMockEstimate(estimate);
 
-      estimate.wbsTypes.getAll().forEach(wt => (wt.isKeyType = true));
+      estimate.wbsTypes.getAll().forEach((wt) => (wt.isKeyType = true));
 
       const result = estimate.ensureKeyWbsType();
 
@@ -121,7 +122,7 @@ describe('Estimate', () => {
     it('should return true when exactly one wbs type is already the key type', () => {
       EstimateDataSource.buildMockEstimate(estimate);
 
-      estimate.wbsTypes.getAll().forEach(wt => (wt.isKeyType = true));
+      estimate.wbsTypes.getAll().forEach((wt) => (wt.isKeyType = true));
       estimate.ensureKeyWbsType(); // fix to one key type first
 
       const result = estimate.ensureKeyWbsType();
@@ -133,7 +134,7 @@ describe('Estimate', () => {
     it('should return false and assign a key type when no wbs type is marked as key type', () => {
       EstimateDataSource.buildMockEstimate(estimate);
 
-      estimate.wbsTypes.getAll().forEach(wt => (wt.isKeyType = false));
+      estimate.wbsTypes.getAll().forEach((wt) => (wt.isKeyType = false));
 
       const result = estimate.ensureKeyWbsType();
 
@@ -220,7 +221,7 @@ describe('Estimate', () => {
 
       estimate.deleteWbsItem(wbsItem);
       expect(wbsItem.isDeleted).toBeTruthy();
-      expect(wbsItem.wbsType.wbsItems.getAll().findIndex(x => x.id === wbsItem.id)).toEqual(-1);
+      expect(wbsItem.wbsType.wbsItems.getAll().findIndex((x) => x.id === wbsItem.id)).toEqual(-1);
       // else path
       wbsItem.wbsType.code = undefined;
       estimate.deleteWbsItem(wbsItem);
@@ -324,7 +325,8 @@ describe('Estimate', () => {
   });
 
   describe('general', () => {
-    xit('can recalc', () => { // COVERAGE_ONLY
+    xit('can recalc', () => {
+      // COVERAGE_ONLY
       const viewState: ViewState = new ViewState();
 
       EstimateDataSource.buildMockEstimate(estimate);
@@ -338,7 +340,7 @@ describe('Estimate', () => {
 
       const costItems = item.getCostItemsAsArray();
 
-      costItems.forEach(ci => {
+      costItems.forEach((ci) => {
         ci.conversion = 0;
         ci.unitCost = 0;
         ci.rate = 0;
@@ -363,13 +365,12 @@ describe('Estimate', () => {
       //expect(item.total).toBeGreaterThan(0);
     });
 
-    it('To cover Estimate Data source', () => { // COVERAGE_ONLY
+    it('To cover Estimate Data source', () => {
+      // COVERAGE_ONLY
       const recs = estimate.estimateItems.getAll();
       const item = recs[0];
       estimate.costTypes = new RepositoryById<CostType>(undefined, undefined);
-      estimate.costTypes.add(
-        new CostType(estimate, '1', 'cost type1', 'costTypeCode', CostCategory.Material)
-      );
+      estimate.costTypes.add(new CostType(estimate, '1', 'cost type1', 'costTypeCode', CostCategory.Material));
       estimate.costTypes.add(new CostType(estimate, '2', 'cost type2', '102', CostCategory.Material));
       const costTypes = estimate.costTypes.getAll();
 
@@ -407,11 +408,12 @@ describe('Estimate', () => {
 
       EstimateDataSource.deleteEstimateItemsByIds(estimate, [firstTwoRecords[0].id, firstTwoRecords[1].id]);
 
-      expect(estimate.estimateItems.getAll().findIndex(x=> x.id === firstTwoRecords[0].id)).toEqual(-1);
-      expect(estimate.estimateItems.getAll().findIndex(x=> x.id === firstTwoRecords[1].id)).toEqual(-1);
+      expect(estimate.estimateItems.getAll().findIndex((x) => x.id === firstTwoRecords[0].id)).toEqual(-1);
+      expect(estimate.estimateItems.getAll().findIndex((x) => x.id === firstTwoRecords[1].id)).toEqual(-1);
     });
 
-    it('Coverage', () => { // COVERAGE_ONLY
+    it('Coverage', () => {
+      // COVERAGE_ONLY
       expect(estimate.totalsPageItemNetCostId).toBe('');
       expect(estimate.totalsPageItemGrandTotalId).toBe('');
 
@@ -431,7 +433,11 @@ describe('Estimate', () => {
       estimate.wbsItems.removeById(wbsItem.id);
 
       let wbsType = <any>{
-        id: '1', name: 'name', code: 'code', estimateId: '0', wbsItems: new RepositoryById<WbsItem>()
+        id: '1',
+        name: 'name',
+        code: 'code',
+        estimateId: '0',
+        wbsItems: new RepositoryById<WbsItem>(),
       };
       wbsType.wbsItems.add(wbsItem);
       wbsItem.wbsType = wbsType;
@@ -464,7 +470,11 @@ describe('Estimate', () => {
       // connectWbsItemsToEstimateItems
       expect(estimate).toBeDefined();
       wbsType = <any>{
-        id: '-1', name: 'name', code: 'code', estimateId: '0', wbsItems: new RepositoryById<WbsItem>()
+        id: '-1',
+        name: 'name',
+        code: 'code',
+        estimateId: '0',
+        wbsItems: new RepositoryById<WbsItem>(),
       };
       estimate.wbsTypes.add(wbsType);
 
@@ -490,7 +500,7 @@ describe('Estimate', () => {
         new WbsLink(estimate.id, 'none', 'none'),
         new WbsLink(estimate.id, estimateItem.id, 'none'),
         new WbsLink(estimate.id, estimateItem.id, wbsItem.id),
-        new WbsLink(estimate.id, child.id, childWbs.id)
+        new WbsLink(estimate.id, child.id, childWbs.id),
       ];
       estimate.connectWbsItemsToMockEstimateItems(links);
     });

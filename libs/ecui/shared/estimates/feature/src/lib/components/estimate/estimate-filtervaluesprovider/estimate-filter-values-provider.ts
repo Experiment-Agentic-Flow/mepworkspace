@@ -1,14 +1,16 @@
-import { FieldPath, ValuesProvider } from "@hcworkspace/ecui/utils-common";
+import { FieldPath, ValuesProvider } from '@hcworkspace/ecui/utils-common';
 import { CostItem } from '../../../data/cost-item';
-import { Estimate } from "../../../data/estimate";
-import { EstimateItem } from "../../../data/estimate-item";
-import { WbsItem } from "../../../data/WbsItem";
-import { WbsType } from "../../../data/WbsType";
-import { FilterByValueValue } from "./filter-by-value-value";
+import { Estimate } from '../../../data/estimate';
+import { EstimateItem } from '../../../data/estimate-item';
+import { WbsItem } from '../../../data/WbsItem';
+import { WbsType } from '../../../data/WbsType';
+import { FilterByValueValue } from './filter-by-value-value';
 
 export class EstimateFilterValuesProvider implements ValuesProvider {
-  constructor(public estimate: Estimate, public units: { code: string }[]) {
-  }
+  constructor(
+    public estimate: Estimate,
+    public units: { code: string }[]
+  ) {}
 
   // recipient of a EstimateFilterValuesProvider can assign a value here to get updates
   dataSetHasChanged: (rowsAdded: boolean, rowsDeleted: boolean, fieldChanged: boolean, fieldName: string) => void;
@@ -19,27 +21,27 @@ export class EstimateFilterValuesProvider implements ValuesProvider {
     let isUnit = false;
     let wbsType: WbsType;
 
-    if (fieldName === FieldPath.nameof<EstimateItem>("takeoffUnit")) {
+    if (fieldName === FieldPath.nameof<EstimateItem>('takeoffUnit')) {
       isUnit = true;
     } else {
       let parts = EstimateItem.getAndSplitCostItemFieldName(fieldName);
-      if (parts && parts[2] === FieldPath.nameof<CostItem>("unit")) {
-        isUnit = true
+      if (parts && parts[2] === FieldPath.nameof<CostItem>('unit')) {
+        isUnit = true;
       } else {
         parts = EstimateItem.getAndSplitWbsItemFieldName(fieldName);
         if (parts) {
-          wbsType = this.estimate.wbsTypes.find(wt => wt.code === parts[1]);
+          wbsType = this.estimate.wbsTypes.find((wt) => wt.code === parts[1]);
           fieldName = parts[2];
         }
       }
     }
 
     if (isUnit) {
-      this.units.forEach(unit => {
+      this.units.forEach((unit) => {
         values.push(new FilterByValueValue(unit.code, unit.code));
       });
     } else if (wbsType) {
-      wbsType.wbsItems.forEach(wi => {
+      wbsType.wbsItems.forEach((wi) => {
         const fieldValue = wi instanceof WbsItem ? wi.getFieldValue(fieldName) : wi[fieldName];
         const key = fieldValue.toString();
         if (key) {
@@ -47,7 +49,7 @@ export class EstimateFilterValuesProvider implements ValuesProvider {
         }
       });
     } else {
-      this.estimate.estimateItems.forEach(ei => {
+      this.estimate.estimateItems.forEach((ei) => {
         const fieldValue = ei.getFieldValue(fieldName);
         if (fieldValue) {
           const key = fieldValue.toString();

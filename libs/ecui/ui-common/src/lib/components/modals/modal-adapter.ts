@@ -3,8 +3,12 @@
 // this can be extended as needed.
 
 export class ModalAdapter {
-  constructor (public id: string, public modal: {show: () => void; hide: () => void; init: (data: any) => void}, public contentComponent?: {init: (data: any) => void}, public state?: any) {
-
+  constructor(
+    public id: string,
+    public modal: { show: () => void; hide: () => void; init: (data: any) => void },
+    public contentComponent?: { init: (data: any) => void },
+    public state?: any
+  ) {
     // initialize these with an empty function
     // The expectation is that the user of this adapter
     // will replace these callbacks with something that does what is needed
@@ -30,8 +34,7 @@ export class ModalAdapter {
     }
   }
 
-  doNothing() {
-  }
+  doNothing() {}
 
   confirmClicked: (data?: any) => void;
   cancelClicked: (data?: any) => void;

@@ -70,7 +70,7 @@
 .disabled {
   color: lightgray;
   cursor: not-allowed;
-  pointer-events: none;   
+  pointer-events: none;
 }
 
 .placeholder-text {
@@ -141,6 +141,6 @@
   font-weight: 600;
 }
 
-.item-height{
+.item-height {
   height: 100% !important;
 }

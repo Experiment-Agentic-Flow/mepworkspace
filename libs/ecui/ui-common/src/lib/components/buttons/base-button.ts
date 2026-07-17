@@ -1,4 +1,4 @@
-import { Input, Output, EventEmitter, Directive } from "@angular/core";
+import { Input, Output, EventEmitter, Directive } from '@angular/core';
 import { KeyboardEventKey } from '../common/keyboard';
 
 @Directive()

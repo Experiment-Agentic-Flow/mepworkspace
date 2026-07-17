@@ -33,7 +33,6 @@ describe('ProjectWizardIntegrationsComponent', () => {
   let component: ProjectWizardIntegrationsComponent;
   let fixture: ComponentFixture<ProjectWizardIntegrationsComponent>;
 
-
   let loadingSubject: BehaviorSubject<boolean>;
   let projectsFacadeMock: Pick<FabuiProjectsFacade, 'tcProjects$' | 'loading$' | 'getTCProjects'>;
 
@@ -57,10 +56,7 @@ describe('ProjectWizardIntegrationsComponent', () => {
           translocoConfig: { availableLangs: ['en'], defaultLang: 'en' },
         }),
       ],
-      providers: [
-        provideZoneChangeDetection(),
-        { provide: FabuiProjectsFacade, useValue: projectsFacadeMock },
-      ],
+      providers: [provideZoneChangeDetection(), { provide: FabuiProjectsFacade, useValue: projectsFacadeMock }],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
 
@@ -208,7 +204,6 @@ describe('ProjectWizardIntegrationsComponent', () => {
     expect(control.touched).toBe(true);
   });
 
-
   it('should clear required validator when trimble mode changes to create', () => {
     component.form.controls.trimbleConnectMode.setValue('link');
     component.form.controls.trimbleConnectLinkedProjectId.setValue(null);
@@ -330,5 +325,4 @@ describe('ProjectWizardIntegrationsComponent', () => {
     expect(component.editConfirmed()).toBe(false);
     expect(component.editConfirmationOpen()).toBe(false);
   });
-
 });

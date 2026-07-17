@@ -1,17 +1,34 @@
-import { CommandState } from "@hcworkspace/ecui/ui-common";
+import { CommandState } from '@hcworkspace/ecui/ui-common';
 import { SpreadsheetClipboard, UndoableViewRecManager } from '@hcworkspace/ecui/ui-common';
-import { ViewState, ViewTableRowsChangedReason, ViewRow, SnackbarService, ViewGroupRow, GroupMode, ViewInfoKeys } from "@hcworkspace/ecui/ui-common";
+import {
+  ViewState,
+  ViewTableRowsChangedReason,
+  ViewRow,
+  SnackbarService,
+  ViewGroupRow,
+  GroupMode,
+  ViewInfoKeys,
+} from '@hcworkspace/ecui/ui-common';
 import { UndoableChange } from '@hcworkspace/ecui/utils-common-model';
-import { UndoRedoStack, TrackableChangeUpdate, TrackableChangeAddRecord, TrackableChangeDeleteRecord } from "@hcworkspace/ecui/utils-common";
-import { ChangeMethod, ChangeType } from "@hcworkspace/ecui/utils-common-model";
-import { TranslocoService } from "@jsverse/transloco";
+import {
+  UndoRedoStack,
+  TrackableChangeUpdate,
+  TrackableChangeAddRecord,
+  TrackableChangeDeleteRecord,
+} from '@hcworkspace/ecui/utils-common';
+import { ChangeMethod, ChangeType } from '@hcworkspace/ecui/utils-common-model';
+import { TranslocoService } from '@jsverse/transloco';
 
 export class RowCellCommands {
-  constructor(public viewState: ViewState, public clipboard: SpreadsheetClipboard, public undoRedoStack: UndoRedoStack,
-    public snackbarService: SnackbarService, public translation: TranslocoService) {
-  }
+  constructor(
+    public viewState: ViewState,
+    public clipboard: SpreadsheetClipboard,
+    public undoRedoStack: UndoRedoStack,
+    public snackbarService: SnackbarService,
+    public translation: TranslocoService
+  ) {}
 
-  applyUiContext(uiContext: { components: { component: any, data: any }[]}) {
+  applyUiContext(uiContext: { components: { component: any; data: any }[] }) {
     const vrm = this.viewState.viewRecManager as UndoableViewRecManager;
     vrm.applyUiContext(uiContext);
   }
@@ -45,7 +62,7 @@ export class RowCellCommands {
           vrm.batchChangeBegin(ChangeType.Add, ChangeMethod.Undo);
           vrm.batchChangeBegin(ChangeType.Update, ChangeMethod.Undo);
           vrm.batchChangeBegin(ChangeType.Delete, ChangeMethod.Undo);
-          ure.changes.forEach(entry => this.doUndoRedo(entry, isRedo, ure.uiContext));
+          ure.changes.forEach((entry) => this.doUndoRedo(entry, isRedo, ure.uiContext));
         } finally {
           vrm.batchChangeEnd(ChangeType.Add, ChangeMethod.Undo);
           vrm.batchChangeEnd(ChangeType.Update, ChangeMethod.Undo);
@@ -60,7 +77,6 @@ export class RowCellCommands {
 
     return true;
   }
-
 
   doExecuteRedo(): boolean {
     if (this.undoRedoStack.canRedo) {
@@ -77,7 +93,7 @@ export class RowCellCommands {
           vrm.batchChangeBegin(ChangeType.Add, ChangeMethod.Redo);
           vrm.batchChangeBegin(ChangeType.Update, ChangeMethod.Redo);
           vrm.batchChangeBegin(ChangeType.Delete, ChangeMethod.Redo);
-          ure.changes.forEach(entry => {
+          ure.changes.forEach((entry) => {
             this.doUndoRedo(entry, isRedo, ure.uiContext);
           });
         } finally {
@@ -102,11 +118,17 @@ export class RowCellCommands {
     const columnIndex = selection.ranges[0]?.column1 ?? 0;
 
     if (selection.isRowSelection) {
-      viewState.refreshGrid(ViewTableRowsChangedReason.refresh, (rows: ViewRow[]) => viewState.setSelectionToRow(rowIndex));
+      viewState.refreshGrid(ViewTableRowsChangedReason.refresh, (rows: ViewRow[]) =>
+        viewState.setSelectionToRow(rowIndex)
+      );
     } else if (selection.isColumnSelection) {
-      viewState.refreshGrid(ViewTableRowsChangedReason.refresh, (rows: ViewRow[]) => viewState.setSelectionToColumn(columnIndex));
+      viewState.refreshGrid(ViewTableRowsChangedReason.refresh, (rows: ViewRow[]) =>
+        viewState.setSelectionToColumn(columnIndex)
+      );
     } else {
-      viewState.refreshGrid(ViewTableRowsChangedReason.refresh, (rows: ViewRow[]) => viewState.setSelectionToCell(rowIndex, columnIndex));
+      viewState.refreshGrid(ViewTableRowsChangedReason.refresh, (rows: ViewRow[]) =>
+        viewState.setSelectionToCell(rowIndex, columnIndex)
+      );
     }
 
     return true;
@@ -118,9 +140,9 @@ export class RowCellCommands {
     for (let index = 0; index < numberOfRows; ++index) {
       const row = viewState.getRowAtIndex(index);
       if (row instanceof ViewGroupRow) {
-        if ( ! row.isCollapsed && collapse) {
+        if (!row.isCollapsed && collapse) {
           row.isCollapsed = true;
-        } else if (row.isCollapsed && ! collapse) {
+        } else if (row.isCollapsed && !collapse) {
           row.isCollapsed = false;
         }
       }
@@ -137,15 +159,15 @@ export class RowCellCommands {
     if (vi.key == ViewInfoKeys.Takeoff) {
       canDo = true;
     } else {
-      const hasGroupRows = viewState.sorts.some(sort => sort.grouping != GroupMode.None);
+      const hasGroupRows = viewState.sorts.some((sort) => sort.grouping != GroupMode.None);
       if (hasGroupRows) {
         canDo = true;
       }
     }
 
     if (state) {
-      state.isHidden = ! canDo;
-      state.isDisabled = ! canDo;
+      state.isHidden = !canDo;
+      state.isDisabled = !canDo;
     }
 
     return canDo;
@@ -155,9 +177,9 @@ export class RowCellCommands {
     const viewState = this.viewState;
     const activeRow = viewState.getActiveRow();
     if (activeRow instanceof ViewGroupRow) {
-      if ( ! activeRow.isCollapsed && collapse) {
+      if (!activeRow.isCollapsed && collapse) {
         activeRow.isCollapsed = true;
-      } else if (activeRow.isCollapsed && ! collapse) {
+      } else if (activeRow.isCollapsed && !collapse) {
         activeRow.isCollapsed = false;
       }
     }
@@ -171,16 +193,16 @@ export class RowCellCommands {
 
     let canDo = false;
     if (activeRow instanceof ViewGroupRow) {
-      if (collapse && ! activeRow.isCollapsed) {
+      if (collapse && !activeRow.isCollapsed) {
         canDo = true;
-      } else if (activeRow.isCollapsed && ! collapse) {
+      } else if (activeRow.isCollapsed && !collapse) {
         canDo = true;
       }
     }
 
     if (state) {
-      state.isHidden = ! canDo;
-      state.isDisabled = ! canDo;
+      state.isHidden = !canDo;
+      state.isDisabled = !canDo;
     }
 
     return canDo;

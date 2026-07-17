@@ -95,8 +95,8 @@ describe('AiAssistantResizeService', () => {
 
   describe('saveSize', () => {
     it('should save size to localStorage', () => {
-       const mockLocalStorageService = TestBed.inject(LocalStorageService);
-      const spyLocalStorage =jest.spyOn(mockLocalStorageService, 'set').mockReturnValue();
+      const mockLocalStorageService = TestBed.inject(LocalStorageService);
+      const spyLocalStorage = jest.spyOn(mockLocalStorageService, 'set').mockReturnValue();
 
       const newSize: AiPanelSize = { width: 500, height: 600 };
       service.saveSize(newSize);

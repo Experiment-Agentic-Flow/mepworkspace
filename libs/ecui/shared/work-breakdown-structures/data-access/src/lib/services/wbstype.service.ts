@@ -7,7 +7,7 @@ import { CrudService } from '@hcworkspace/ecui/utils-common';
 
 // DEV: If you change any signature of the CRUD methods, please sync it up with WbsTypeServiceStub (in spec)
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class WbsTypeService extends CrudService {
   constructor(

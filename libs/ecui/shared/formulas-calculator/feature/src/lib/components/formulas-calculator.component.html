@@ -1,6 +1,6 @@
 <div *transloco="let tl" class="hidescrollbar takeoff-calculator-container">
   @if (!isLoading() && this.formula()) {
-    <div class="row ">
+    <div class="row">
       <div class="col">
         <span class="formula-name">{{ tl('editFormula.testCalculation') }}</span>
       </div>
@@ -55,11 +55,16 @@
             @if (
               formulasCalculatorVariablesList.length < 5 &&
               formulasCalculatorVariablesList.length - 1 === ix &&
-              ((variable.textInputLogic.hasError && variable.textInputLogic.focused) || variable.textInputLogic.hoverErrorIcon)
+              ((variable.textInputLogic.hasError && variable.textInputLogic.focused) ||
+                variable.textInputLogic.hoverErrorIcon)
             ) {
               <div class="variable-error-spacer"></div>
             }
-            @if (formulasCalculatorVariablesList.length >= 5 && formulasCalculatorVariablesList.length - 1 === ix && variable.textInputLogic.hasError) {
+            @if (
+              formulasCalculatorVariablesList.length >= 5 &&
+              formulasCalculatorVariablesList.length - 1 === ix &&
+              variable.textInputLogic.hasError
+            ) {
               <div class="variable-error-spacer"></div>
             }
           </div>

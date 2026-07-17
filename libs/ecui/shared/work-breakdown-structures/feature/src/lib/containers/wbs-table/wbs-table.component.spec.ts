@@ -120,7 +120,8 @@ describe('WbsHierarchyTableComponent', () => {
   });
 
   describe('component creation', () => {
-    it('should create the component', () => { // COVERAGE_ONLY
+    it('should create the component', () => {
+      // COVERAGE_ONLY
       expect(component).toBeTruthy();
     });
   });
@@ -138,7 +139,9 @@ describe('WbsHierarchyTableComponent', () => {
       component.selectedWbsHierarchy = wh1;
 
       const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
-      jest.spyOn(wbsLoadSaveStub, 'wbsHierarchyUpdated$', 'get').mockReturnValue(of({ wbsHierarchy: wbsHierarchyUpdate, patch }) as any);
+      jest
+        .spyOn(wbsLoadSaveStub, 'wbsHierarchyUpdated$', 'get')
+        .mockReturnValue(of({ wbsHierarchy: wbsHierarchyUpdate, patch }) as any);
       component.setupWbsLoadSave();
       expect(wh1.id).toBe(wbsHierarchyUpdate.id);
       expect(wh1.isOnline).toBe(wbsHierarchyUpdate.isOnline);
@@ -208,14 +211,16 @@ describe('WbsHierarchyTableComponent', () => {
   });
 
   describe('initializeEmptyState', () => {
-    it('should set the loading empty state when no data has loaded yet', () => { // COVERAGE_ONLY
+    it('should set the loading empty state when no data has loaded yet', () => {
+      // COVERAGE_ONLY
       component.initializeEmptyState();
       expect(component.emptyStateData.title).toBeTruthy();
     });
   });
 
   describe('initializeFindState', () => {
-    it('should execute the find state callbacks when search helpers are invoked', () => { // COVERAGE_ONLY
+    it('should execute the find state callbacks when search helpers are invoked', () => {
+      // COVERAGE_ONLY
       component.allWbsHierarchies = [wh1, wh2];
       component.selectedWbsHierarchy = wh1;
 
@@ -270,7 +275,9 @@ describe('WbsHierarchyTableComponent', () => {
       const patch = new JsonPatch();
       patch.replace('isOnline', true);
 
-      jest.spyOn(wbsLoadSaveStub, 'wbsHierarchyUpdated$', 'get').mockReturnValue(of({ wbsType: allWbsHierarchies[0], patch }) as any);
+      jest
+        .spyOn(wbsLoadSaveStub, 'wbsHierarchyUpdated$', 'get')
+        .mockReturnValue(of({ wbsType: allWbsHierarchies[0], patch }) as any);
 
       component.changeOnlineSettings(allWbsHierarchies[0], true);
       expect(wbsLoadSaveStub.updateWbsHierarchy).toHaveBeenCalledWith(allWbsHierarchies[0], patch);
@@ -352,7 +359,8 @@ describe('WbsHierarchyTableComponent', () => {
   });
 
   describe('showCantDeleteDefaultWbsTypeModal', () => {
-    it('should leave the modal untouched when no default-delete modal is available', () => { // COVERAGE_ONLY
+    it('should leave the modal untouched when no default-delete modal is available', () => {
+      // COVERAGE_ONLY
       component.wbsTypeCantDeleteModal = undefined;
       component.showCantDeleteDefaultWbsTypeModal();
       expect(component.wbsTypeCantDeleteModal).toBeUndefined();
@@ -465,7 +473,9 @@ describe('WbsHierarchyTableComponent', () => {
 
   describe('general', () => {
     it('should show errors when service checks fail', () => {
-      const spy = jest.spyOn(costLibraryService, 'checkWbsTypeIsInUseAndOnline').mockReturnValue(throwError('error') as any);
+      const spy = jest
+        .spyOn(costLibraryService, 'checkWbsTypeIsInUseAndOnline')
+        .mockReturnValue(throwError('error') as any);
       component.changeWbsTypeOnlineStatus(allWbsHierarchies[0], false);
       expect(spy).toHaveBeenCalled();
       expect(component.showSnackbar).toBeTruthy();

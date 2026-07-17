@@ -118,7 +118,10 @@ describe('AssembliesFormulaCalculatorState', () => {
     it('should sort variablesList ascending by order when formula is loaded', () => {
       // Arrange
       const formula = new Formula();
-      formula.variables = [{ name: 'A', order: 2 }, { name: 'B', order: 1 }] as any;
+      formula.variables = [
+        { name: 'A', order: 2 },
+        { name: 'B', order: 1 },
+      ] as any;
       formula.formulaMetaData = undefined as any;
 
       // Act
@@ -138,7 +141,10 @@ describe('AssembliesFormulaCalculatorState', () => {
     it('should filter variablesList to only variablesUsed when formulaMetaData specifies them', () => {
       // Arrange
       const formula = new Formula();
-      formula.variables = [{ name: 'A', order: 1 }, { name: 'B', order: 2 }] as any;
+      formula.variables = [
+        { name: 'A', order: 1 },
+        { name: 'B', order: 2 },
+      ] as any;
       formula.formulaMetaData.variablesUsed = ['B'];
 
       // Act
@@ -157,9 +163,13 @@ describe('AssembliesFormulaCalculatorState', () => {
   describe('updateValueChange', () => {
     it('should update value, valueName, and preserve other fields when variable name matches', () => {
       // Arrange
-      const formula = createFormulaWithVariables(
-        { name: 'A', order: 1, unit: 'IN', drawingId: 'drawing1', annotationId: 'annotation1' },
-      );
+      const formula = createFormulaWithVariables({
+        name: 'A',
+        order: 1,
+        unit: 'IN',
+        drawingId: 'drawing1',
+        annotationId: 'annotation1',
+      });
       state.formulaLoaded(formula);
 
       // Act
@@ -181,7 +191,7 @@ describe('AssembliesFormulaCalculatorState', () => {
       const formula = createFormulaWithVariables(
         { name: 'A', order: 1, unit: 'IN' },
         { name: 'B', order: 2, unit: 'FT' },
-        { name: 'C', order: 3, unit: 'M' },
+        { name: 'C', order: 3, unit: 'M' }
       );
       state.formulaLoaded(formula);
       const [, valueBBefore, valueCBefore] = state.valuesList();
@@ -205,7 +215,7 @@ describe('AssembliesFormulaCalculatorState', () => {
       const formula = createFormulaWithVariables(
         { name: 'A', order: 1, unit: 'IN' },
         { name: 'B', order: 2, unit: 'FT' },
-        { name: 'C', order: 3, unit: 'M' },
+        { name: 'C', order: 3, unit: 'M' }
       );
       state.formulaLoaded(formula);
 
@@ -224,7 +234,7 @@ describe('AssembliesFormulaCalculatorState', () => {
       const formula = createFormulaWithVariables(
         { name: 'A', order: 1, unit: 'IN' },
         { name: 'B', order: 2, unit: 'FT' },
-        { name: 'C', order: 3, unit: 'M' },
+        { name: 'C', order: 3, unit: 'M' }
       );
       state.formulaLoaded(formula);
 

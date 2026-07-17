@@ -11,7 +11,7 @@ import { UiStandard } from '@hcworkspace/shared/hvac/standards/model';
 
 @Directive({
   selector: '[mepSpinner]',
-  standalone: true
+  standalone: true,
 })
 class MepSpinnerDirectiveStub {
   @Input() mepSpinner;
@@ -40,33 +40,33 @@ describe('GeneralPropertiesComponent', () => {
     langChanges$: of(),
   };
 
-  beforeEach(
-    waitForAsync(() => {
+  beforeEach(waitForAsync(() => {
+    hvacFacade = MockService(HvacStandardsFacade);
+    hvacFacade.selectedStandardId$ = new Observable<string>();
+    hvacFacade.standards$ = new Observable<UiStandard[]>();
 
-      hvacFacade = MockService(HvacStandardsFacade);
-      hvacFacade.selectedStandardId$ = new Observable<string>();
-      hvacFacade.standards$ = new Observable<UiStandard[]>();
-
-      TestBed.configureTestingModule({
-        providers: [
-          { provide: TranslocoService, useFactory: () => translocoServiceStub },
-          { provide: HvacStandardsFacade, useValue: hvacFacade },
-        provideZoneChangeDetection()
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        { provide: HvacStandardsFacade, useValue: hvacFacade },
+        provideZoneChangeDetection(),
       ],
-        imports: [
-          TranslocoTestingModule.forRoot({
-            langs: { en: {} },
-            translocoConfig: {
-              availableLangs: ['en'],
-              defaultLang: 'en',
-            }
-          }), 
-          TranslocoLocaleModule, DxTemplateModule, GeneralPropertiesComponent, MepSpinnerDirectiveStub
-        ],
-        schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      }).compileComponents();
-    })
-  );
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
+        TranslocoLocaleModule,
+        DxTemplateModule,
+        GeneralPropertiesComponent,
+        MepSpinnerDirectiveStub,
+      ],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
+    }).compileComponents();
+  }));
 
   beforeEach(() => {
     fixture = TestBed.createComponent(GeneralPropertiesComponent);
@@ -97,5 +97,4 @@ describe('GeneralPropertiesComponent', () => {
       expect(component.standards).toEqual(standards);
     });
   });
-
 });

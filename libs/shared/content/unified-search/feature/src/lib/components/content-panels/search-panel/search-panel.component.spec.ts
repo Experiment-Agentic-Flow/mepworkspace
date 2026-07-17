@@ -48,7 +48,7 @@ describe('SearchPanelComponent', () => {
         { provide: ComponentCreatorService, useFactory: () => componentCreatorServiceStub },
         { provide: SearchProviderFacade, useFactory: () => searchProviderFacadeStub },
         { provide: SearchFacade, useFactory: () => searchFacadeStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 
@@ -160,7 +160,10 @@ describe('SearchPanelComponent', () => {
     it('should remember the last used provider when searchProviderChange if rememberLastUsedProvider option is true', () => {
       const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
       searchProviderFacade.selectedSearchProvider$ = of(<any>{ id: '1' });
-      searchProviderFacade.searchProviders$ = of(<any>[{ id: '1', key: 'provider1' }, { id: '2', key: 'provider2' }]);
+      searchProviderFacade.searchProviders$ = of(<any>[
+        { id: '1', key: 'provider1' },
+        { id: '2', key: 'provider2' },
+      ]);
       jest.spyOn(searchProviderFacade, 'selectSearchProvider');
       const setItemSpy = jest.spyOn(Storage.prototype, 'setItem');
       const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
@@ -182,7 +185,10 @@ describe('SearchPanelComponent', () => {
     it('should set localstorage key to empty string if the last used provider is not found', () => {
       const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
       searchProviderFacade.selectedSearchProvider$ = of(<any>{ id: '1' });
-      searchProviderFacade.searchProviders$ = of(<any>[{ id: '1', key: 'provider1' }, { id: '2', key: 'provider2' }]);
+      searchProviderFacade.searchProviders$ = of(<any>[
+        { id: '1', key: 'provider1' },
+        { id: '2', key: 'provider2' },
+      ]);
       jest.spyOn(searchProviderFacade, 'selectSearchProvider');
       const setItemSpy = jest.spyOn(Storage.prototype, 'setItem');
       const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;

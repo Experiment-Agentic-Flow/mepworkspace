@@ -1,6 +1,6 @@
-import { FieldPath } from "@hcworkspace/ecui/utils-common";
-import { ItemLookupTableRow } from "./item-lookup-table-row";
-import { ItemLookupTableItemCell } from "./item-lookup-table-item-cell";
+import { FieldPath } from '@hcworkspace/ecui/utils-common';
+import { ItemLookupTableRow } from './item-lookup-table-row';
+import { ItemLookupTableItemCell } from './item-lookup-table-item-cell';
 
 describe(ItemLookupTableItemCell.name, () => {
   let subject: ItemLookupTableItemCell;

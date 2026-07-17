@@ -15,7 +15,10 @@ import { ESTIMATE_DATA_HOST_URI_OVERRIDE } from '@hcworkspace/shared/estimating/
 import { SYMBOL_POINTS_HOST_URI_OVERRIDE } from '@hcworkspace/shared/estimating/symbol-points/tokens';
 import { TERMS_OF_SERVICE_HOST_URI_OVERRIDE } from '@hcworkspace/shared/platform/terms-of-service/tokens';
 import { APPLICATION_SETTINGS_HOST_URI_OVERRIDE } from '@hcworkspace/shared/application-settings/tokens';
-import { QUANTITY_TAKEOFF_HOST_URI_OVERRIDE, QUANTITY_TAKEOFF_ORCHESTRATOR_HOST_URI_OVERRIDE } from '@hcworkspace/livecount/quantity-takeoff/tokens';
+import {
+  QUANTITY_TAKEOFF_HOST_URI_OVERRIDE,
+  QUANTITY_TAKEOFF_ORCHESTRATOR_HOST_URI_OVERRIDE,
+} from '@hcworkspace/livecount/quantity-takeoff/tokens';
 import {
   AUTHORIZATION_HOST_URI_OVERRIDE,
   AUTHENTICATION_HOST_URI_OVERRIDE,

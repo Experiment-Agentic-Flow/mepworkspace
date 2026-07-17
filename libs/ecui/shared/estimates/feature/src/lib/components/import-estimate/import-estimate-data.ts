@@ -12,10 +12,10 @@ export class ImportEstimateData {
   includeWbses = true;
   isImport = true;
 
-  includeItemsFieldName = FieldPath.nameof<ImportEstimateData>("includeItems");
-  clearQuantitiesFieldName = FieldPath.nameof<ImportEstimateData>("clearQuantities");
-  includeWbsesFieldName = FieldPath.nameof<ImportEstimateData>("includeWbses");
-  includeTotalsPageItemsFieldName = FieldPath.nameof<ImportEstimateData>("includeTotalsPageItems");
+  includeItemsFieldName = FieldPath.nameof<ImportEstimateData>('includeItems');
+  clearQuantitiesFieldName = FieldPath.nameof<ImportEstimateData>('clearQuantities');
+  includeWbsesFieldName = FieldPath.nameof<ImportEstimateData>('includeWbses');
+  includeTotalsPageItemsFieldName = FieldPath.nameof<ImportEstimateData>('includeTotalsPageItems');
 
   static readonly panelHeightBase = 197;
   static readonly panelHeightImportWithoutSource = ImportEstimateData.panelHeightBase + 87; // add room for import
@@ -27,7 +27,9 @@ export class ImportEstimateData {
       return ImportEstimateData.panelHeightBase;
     }
 
-    return this.sourceEstimate ? ImportEstimateData.panelHeightImportWithSource : ImportEstimateData.panelHeightImportWithoutSource;
+    return this.sourceEstimate
+      ? ImportEstimateData.panelHeightImportWithSource
+      : ImportEstimateData.panelHeightImportWithoutSource;
   }
 
   init(pid: string) {

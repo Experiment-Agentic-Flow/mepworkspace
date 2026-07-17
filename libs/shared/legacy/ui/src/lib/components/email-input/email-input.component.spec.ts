@@ -13,9 +13,7 @@ describe('EmailInputComponent', () => {
     await TestBed.configureTestingModule({
       imports: [NgSelectModule, FormsModule, ReactiveFormsModule],
       declarations: [EmailInputComponent],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 

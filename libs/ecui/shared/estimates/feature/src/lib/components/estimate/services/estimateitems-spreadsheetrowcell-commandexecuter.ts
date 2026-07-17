@@ -9,27 +9,13 @@ import {
   ViewTableRowsChangedReason,
   UserAppSettingManager,
 } from '@hcworkspace/ecui/ui-common';
-import {
-  FormatParse,
-  RepositoryById,
-  TrackableChangeAddRecord,
-  UndoRedoStack
-} from '@hcworkspace/ecui/utils-common';
-import {
-  ChangeMethod,
-  ChangeType,
-  ColumnInfo,
-  DataType,
-} from '@hcworkspace/ecui/utils-common-model';
+import { FormatParse, RepositoryById, TrackableChangeAddRecord, UndoRedoStack } from '@hcworkspace/ecui/utils-common';
+import { ChangeMethod, ChangeType, ColumnInfo, DataType } from '@hcworkspace/ecui/utils-common-model';
 import { ViewInfoKeys } from '@hcworkspace/ecui/ui-common';
 import { ViewRow, ViewGroupRow, ViewGroupEndRow } from '@hcworkspace/ecui/ui-common';
 import { CommandState, ViewRec } from '@hcworkspace/ecui/ui-common';
 import { ToolbarHelper } from '@hcworkspace/ecui/shared/spreadsheet/feature';
-import {
-  SpreadsheetClipboard,
-  SpreadsheetClipboardCell,
-  SpreadsheetClipboardRow,
-} from '@hcworkspace/ecui/ui-common';
+import { SpreadsheetClipboard, SpreadsheetClipboardCell, SpreadsheetClipboardRow } from '@hcworkspace/ecui/ui-common';
 import { EstimatingEntity } from '../../../data/estimating-entity';
 import { CostItem } from '../../../data/cost-item';
 import {
@@ -39,12 +25,12 @@ import {
   EstimateItemParentHeader,
 } from '../../../data/estimate-item';
 import { EstimateViewRecManager } from '../../../data/EstimateViewRecManager';
-import { Estimate } from '../../../data/estimate'
+import { Estimate } from '../../../data/estimate';
 import { LabEqRateTable } from '../../../data/lab-eq-types.interface';
 import { EstimateDataSource } from '../../../data/estimate-data-source';
 import { WbsItem } from '../../../data/wbs-hierarchy-type-item';
 import { RowCellCommandExecuter } from '@hcworkspace/ecui/shared/spreadsheet/feature';
-import { CostCategory } from "@hcworkspace/ecui/shared/cost-types/model";
+import { CostCategory } from '@hcworkspace/ecui/shared/cost-types/model';
 import { SpreadsheetRowCellCommandNames } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { ModifyCellsCommand } from './modify-cells-command';
 import { CombineLikeItemsCommand } from './combine-like-items-command';
@@ -96,8 +82,15 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
     this._modalAdapters = modalAdapters;
 
     this.combineLikeItemCommand = new CombineLikeItemsCommand(this.viewState, this.userAppSettingManager);
-    this.estimateItemsClipboard = new EstimateItemsClipboard(this.wbsLoadSave, this.transition, this.viewState, this.undoRedoStack, this.translation, this.snackbarService, this._modalAdapters);
-
+    this.estimateItemsClipboard = new EstimateItemsClipboard(
+      this.wbsLoadSave,
+      this.transition,
+      this.viewState,
+      this.undoRedoStack,
+      this.translation,
+      this.snackbarService,
+      this._modalAdapters
+    );
   }
 
   public executeFilldown(arg?: any): boolean {
@@ -111,7 +104,7 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
   }
 
   public queryFilldown(state: CommandState, arg?: any): boolean {
-    const allow = ! this.isReadOnlyEstimate() && this.viewState.queryFilldown(false);
+    const allow = !this.isReadOnlyEstimate() && this.viewState.queryFilldown(false);
     if (state) {
       state.isDisabled = !allow;
     }
@@ -226,8 +219,8 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
       } else if (cifn) {
         const costItem = cifn.costItem;
         if (CostItem.isLabEqFieldName(cifn.fieldName)) {
-          if ( ! this.allowableLabEqValue(item.estimate, costItem, cifn.fieldName, value)) {
-            value = "";
+          if (!this.allowableLabEqValue(item.estimate, costItem, cifn.fieldName, value)) {
+            value = '';
           }
 
           return { value: value, fieldName: fieldName };
@@ -286,7 +279,6 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
 
     return canDelete;
   }
-
 
   public queryClipboardCut(state: CommandState, arg?: any): boolean {
     // initially disabled
@@ -349,7 +341,7 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
   }
 
   public executeClipboardCut(arg?: any): boolean {
-    if ( ! this.queryClipboardCut(undefined, arg)) {
+    if (!this.queryClipboardCut(undefined, arg)) {
       return false;
     }
 
@@ -394,7 +386,7 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
   }
 
   public executeClipboardCopy(arg?: any): boolean {
-    if ( ! this.queryClipboardCopy(undefined, arg)) {
+    if (!this.queryClipboardCopy(undefined, arg)) {
       return false;
     }
 
@@ -564,9 +556,9 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
         ToolbarHelper.updateCellOverrides(this.translation, state, selection.isSingleCell);
       }
 
-      canCopy = cells.some(cell => {
+      canCopy = cells.some((cell) => {
         const row = this.viewState.viewTable.getRowByIndex(cells[0].rowIndex);
-        return (row && ViewRow.isDataItemRow(row) && !(row.dataItem instanceof EstimateItemParentFooter));
+        return row && ViewRow.isDataItemRow(row) && !(row.dataItem instanceof EstimateItemParentFooter);
       });
     }
 
@@ -578,7 +570,7 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
   }
 
   public executeClipboardPaste(arg?: any): boolean {
-    if ( ! this.queryClipboardPaste(undefined)) {
+    if (!this.queryClipboardPaste(undefined)) {
       return false;
     }
 
@@ -595,7 +587,12 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
       if (clipRows[0].entity instanceof EstimateItem) {
         const clipboardEstimateItems = clipRows.map((row) => row.entity as EstimateItem);
 
-        this.estimateItemsClipboard.pasteEstimateItems(estimateDest, estimateSource, clipboardEstimateItems, this.clipboard.isRowCut);
+        this.estimateItemsClipboard.pasteEstimateItems(
+          estimateDest,
+          estimateSource,
+          clipboardEstimateItems,
+          this.clipboard.isRowCut
+        );
         pasteCompleted = true;
       }
     } else if (this.clipboard.containsCellData) {
@@ -624,19 +621,29 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
     return pasteCompleted;
   }
 
-
-  doBatchEndClipboardDelete(changeMethod: ChangeMethod ) {
-    const deleteWasCut: boolean = (changeMethod === ChangeMethod.RowCut);
-    this.viewState.viewRecManager.batchChangeEnd(ChangeType.Delete, changeMethod, (count: number) => this.batchDeleteCompleted(count, deleteWasCut));
+  doBatchEndClipboardDelete(changeMethod: ChangeMethod) {
+    const deleteWasCut: boolean = changeMethod === ChangeMethod.RowCut;
+    this.viewState.viewRecManager.batchChangeEnd(ChangeType.Delete, changeMethod, (count: number) =>
+      this.batchDeleteCompleted(count, deleteWasCut)
+    );
   }
 
   batchDeleteCompleted(count: number, deleteWasCut: boolean) {
     if (!deleteWasCut) {
-      console.log("DEV TODO: removeApplyToMark. 2 ways of delete: Trashcan or More.Delete, each w/ different impl., hence the former not calling removeApplyToMark")
+      console.log(
+        'DEV TODO: removeApplyToMark. 2 ways of delete: Trashcan or More.Delete, each w/ different impl., hence the former not calling removeApplyToMark'
+      );
     }
     if (this.snackbarService && !deleteWasCut) {
-      const message = this.translation.translate<string>("estimates.snackbar.estimateItemDeletedSuccess", { value: count });
-      this.snackbarService.show("twineworkspace-estimates", SnackbarEntryMessageType.Success, message, SnackbarEntryActionType.None);
+      const message = this.translation.translate<string>('estimates.snackbar.estimateItemDeletedSuccess', {
+        value: count,
+      });
+      this.snackbarService.show(
+        'twineworkspace-estimates',
+        SnackbarEntryMessageType.Success,
+        message,
+        SnackbarEntryActionType.None
+      );
     }
   }
 
@@ -738,13 +745,16 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
           allowPaste = false;
         } else {
           const cifnDest = entity.getCostItemAndFieldName(destFieldName);
-          if ( ! cifnDest) {
+          if (!cifnDest) {
             allowPaste = true;
           } else {
             if (CostItem.isLabEqFieldName(cifnDest.fieldName)) {
               allowPaste = this.allowableLabEqValue(estimate, cifnDest.costItem, cifnDest.fieldName, value.toString());
             } else {
-              const clipboardCellIsConversionUnit = EstimateItem.isCostItemFieldName(copiedCell.fieldName, CostItem.nameof('conversionUnit'));
+              const clipboardCellIsConversionUnit = EstimateItem.isCostItemFieldName(
+                copiedCell.fieldName,
+                CostItem.nameof('conversionUnit')
+              );
               const destinationIsConversionUnit = cifnDest && cifnDest.fieldName === CostItem.nameof('conversionUnit');
               if (clipboardCellIsConversionUnit && !destinationIsConversionUnit) {
                 allowPaste = false;
@@ -767,31 +777,33 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
   allowableLabEqValue(estimate: Estimate, costItem: CostItem, fieldName: string, value: string): boolean {
     let match = false;
 
-    if (fieldName === CostItem.nameof("rateTableDatabaseId")) {
+    if (fieldName === CostItem.nameof('rateTableDatabaseId')) {
       match = estimate.labEqDatabases?.getByKey(value) != undefined;
-    } else if (fieldName === CostItem.nameof("rateTableDatabaseName")) {
-      match = estimate.labEqDatabases?.some(db => db.name === value);
-    } else if (costItem && (costItem.costCategory === CostCategory.Labor || costItem.costCategory === CostCategory.Equipment)) {
+    } else if (fieldName === CostItem.nameof('rateTableDatabaseName')) {
+      match = estimate.labEqDatabases?.some((db) => db.name === value);
+    } else if (
+      costItem &&
+      (costItem.costCategory === CostCategory.Labor || costItem.costCategory === CostCategory.Equipment)
+    ) {
       const isEquipment = costItem.costCategory === CostCategory.Equipment;
-      if (fieldName === CostItem.nameof("code")) {
+      if (fieldName === CostItem.nameof('code')) {
         const rep = isEquipment ? estimate.labEqFleets : estimate.labEqCrews;
         match = rep?.getByKeys([costItem.rateTableDatabaseId, value]) != undefined;
-      } else if (fieldName === CostItem.nameof("rateTableName")) {
+      } else if (fieldName === CostItem.nameof('rateTableName')) {
         const rep = isEquipment ? estimate.labEqEquipmentRateTables : estimate.labEqLaborRateTables;
         match = rep?.getByKeys([costItem.rateTableDatabaseId, value]) != undefined;
-      } else if (fieldName === CostItem.nameof("rateTableColumnName")) {
+      } else if (fieldName === CostItem.nameof('rateTableColumnName')) {
         const rep = isEquipment ? estimate.labEqEquipmentRateTables : estimate.labEqLaborRateTables;
         const matchObj = rep?.getByKeys([costItem.rateTableDatabaseId, value]);
         if (matchObj) {
           const rateTable = matchObj as LabEqRateTable;
-          match = rateTable.baseRateColumns.find(br => br.name === value) != undefined;
+          match = rateTable.baseRateColumns.find((br) => br.name === value) != undefined;
         }
       }
     }
 
     return match;
   }
-
 
   public fieldNameIsUnit(entity: EstimatingEntity, fieldName: string): boolean {
     let unitField = false;
@@ -825,7 +837,6 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
     return true;
   }
 
-
   public queryClipboardPaste(state: CommandState, arg?: any): boolean {
     // assume disabled
     if (state) {
@@ -835,7 +846,6 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
     if (this.isReadOnlyEstimate()) {
       return false;
     }
-
 
     if (this.clipboard.isEmpty) {
       return false;
@@ -1033,7 +1043,7 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
   }
 
   public executeClipboardPasteInsert(arg?: any): boolean {
-    if ( ! this.queryClipboardPasteInsert(undefined, arg)) {
+    if (!this.queryClipboardPasteInsert(undefined, arg)) {
       return false;
     }
 
@@ -1066,7 +1076,15 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
         const clipboardEstimateItems = clipRows.map((row) => row.entity as EstimateItem);
         const assemblyHeaderId = row1?.dataItem?.assemblyHeaderId;
         const pasteInsertParentItemId = row1?.dataItem?.parentItemId;
-        let estimateItems = this.estimateItemsClipboard.prepareItemsToPaste(estimate, estimate, clipboardEstimateItems, [], this.clipboard.isRowCut, pasteInsertParentItemId, this.insideAssembly(range.row1, assemblyHeaderId));
+        let estimateItems = this.estimateItemsClipboard.prepareItemsToPaste(
+          estimate,
+          estimate,
+          clipboardEstimateItems,
+          [],
+          this.clipboard.isRowCut,
+          pasteInsertParentItemId,
+          this.insideAssembly(range.row1, assemblyHeaderId)
+        );
         estimateItems = estimateItems.sort((a, b) => a.order - b.order);
         const incrementOrder = diff / (estimateItems.length + 1);
         const newEstimateItems: EstimateItem[] = [];
@@ -1171,7 +1189,7 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
     const vrm = this.viewState.viewRecManager as EstimateViewRecManager;
     const estimateDest = vrm.viewRecParent as Estimate;
     const estimateSource = this.clipboard.viewRecParent as Estimate;
-    const copyFromOtherEstimate = (estimateSource && estimateSource.id !== estimateDest.id);
+    const copyFromOtherEstimate = estimateSource && estimateSource.id !== estimateDest.id;
 
     if (copyFromOtherEstimate) {
       return false;
@@ -1278,14 +1296,14 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
     const viewState = this.viewState;
     const vrm = viewState.viewRecManager as EstimateViewRecManager;
     const estimate = vrm.viewRecParent as Estimate;
-    const estimateItem = new EstimateItem(estimate, estimate.getNewRecordId())
+    const estimateItem = new EstimateItem(estimate, estimate.getNewRecordId());
 
     estimateItem.order = estimate.getNextEstimateItemOrder();
-    estimateItem.description = this.translation.translate("estimates.estimate.newItemDefaultDescription");
+    estimateItem.description = this.translation.translate('estimates.estimate.newItemDefaultDescription');
 
     if (vrm.estimateDataAccess) {
       vrm.estimateDataAccess.ecNotifier.itemsAddFailed$.pipe(take(1)).subscribe((error) => {
-        this.addNewFailed(estimateItem.id, error)
+        this.addNewFailed(estimateItem.id, error);
       });
 
       vrm.estimateDataAccess.ecNotifier.itemsAdded$.pipe(take(1)).subscribe((result) => {
@@ -1299,7 +1317,7 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
   }
 
   public queryAddNew(state: CommandState, arg?: any): boolean {
-    const allow = ! this.isReadOnlyEstimate();
+    const allow = !this.isReadOnlyEstimate();
     if (state) {
       state.isDisabled = !allow;
     }
@@ -1307,7 +1325,10 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
     return allow;
   }
 
-  addNewSuccess(estimateItemAddedId: string, result: { estimateId: string, trackableChanges: TrackableChangeAddRecord[]}) {
+  addNewSuccess(
+    estimateItemAddedId: string,
+    result: { estimateId: string; trackableChanges: TrackableChangeAddRecord[] }
+  ) {
     const viewState = this.viewState;
     const vrm = viewState.viewRecManager as EstimateViewRecManager;
     const estimate = vrm.viewRecParent as Estimate;
@@ -1326,30 +1347,39 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
 
       // This will cause the new view to be built according to whatever the viewInfo says
       viewState.refreshGrid(ViewTableRowsChangedReason.rows, (rows: ViewRow[]) => {
-        if (rows.find(row => row.dataItem.id === estimateItem.id)) {
-          viewState.setSelectionByRowIdAndFieldName(estimateItem.id, EstimateItem.nameof("description"));
+        if (rows.find((row) => row.dataItem.id === estimateItem.id)) {
+          viewState.setSelectionByRowIdAndFieldName(estimateItem.id, EstimateItem.nameof('description'));
           viewState.gridSelectedItemChangedHandler();
           viewState.setFocusOnGrid();
         } else {
-          const message = this.translation.translate("estimates.snackbar.noAddedItemIsInView");
-          this.snackbarService.show("twineworkspace-estimates", SnackbarEntryMessageType.Warning, message, SnackbarEntryActionType.None);
+          const message = this.translation.translate('estimates.snackbar.noAddedItemIsInView');
+          this.snackbarService.show(
+            'twineworkspace-estimates',
+            SnackbarEntryMessageType.Warning,
+            message,
+            SnackbarEntryActionType.None
+          );
         }
       });
     }
   }
 
-  addNewFailed(estimateItemId: string, error: {estimateId: string, trackableChanges: TrackableChangeAddRecord[]}) {
+  addNewFailed(estimateItemId: string, error: { estimateId: string; trackableChanges: TrackableChangeAddRecord[] }) {
     const viewState = this.viewState;
     const vrm = viewState.viewRecManager as EstimateViewRecManager;
     const estimate = vrm.viewRecParent as Estimate;
     const trackableChangeAdd = error.trackableChanges[0];
 
     if (error.estimateId === estimate.id && trackableChangeAdd.idOfRecord === estimateItemId) {
-      const message = this.translation.translate("errorMessageForServiceFailures.creatingItem");
-      this.snackbarService.show("twineworkspace-estimates", SnackbarEntryMessageType.Error, message, SnackbarEntryActionType.None);
+      const message = this.translation.translate('errorMessageForServiceFailures.creatingItem');
+      this.snackbarService.show(
+        'twineworkspace-estimates',
+        SnackbarEntryMessageType.Error,
+        message,
+        SnackbarEntryActionType.None
+      );
     }
   }
-
 
   isReadOnlyEstimate(): boolean {
     const viewState = this.viewState;
@@ -1362,8 +1392,14 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
   // queryModifyCells: Query handler for ModifyCells
   //=============================================================================
   public queryModifyCells(state: CommandState, arg?: any): boolean {
-    if ( ! this.modifyCellsCommand) {
-      this.modifyCellsCommand = new ModifyCellsCommand(this.viewState, this.undoRedoStack, this.unitRepository, this.translation, this._modalAdapters);
+    if (!this.modifyCellsCommand) {
+      this.modifyCellsCommand = new ModifyCellsCommand(
+        this.viewState,
+        this.undoRedoStack,
+        this.unitRepository,
+        this.translation,
+        this._modalAdapters
+      );
     }
 
     return this.modifyCellsCommand.queryCommand(state, arg);
@@ -1373,8 +1409,14 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
   // executeModifyCells : Execute handler for ModifyCells
   //=============================================================================
   public executeModifyCells(arg?: any): boolean {
-    if ( ! this.modifyCellsCommand) {
-      this.modifyCellsCommand = new ModifyCellsCommand(this.viewState, this.undoRedoStack, this.unitRepository, this.translation, this._modalAdapters);
+    if (!this.modifyCellsCommand) {
+      this.modifyCellsCommand = new ModifyCellsCommand(
+        this.viewState,
+        this.undoRedoStack,
+        this.unitRepository,
+        this.translation,
+        this._modalAdapters
+      );
     }
 
     return this.modifyCellsCommand.executeCommand(arg);

@@ -7,21 +7,17 @@ import { NotificationCardComponent } from './notification-card.component';
   template: `<mep-notification-card>
     <ng-template #notificationActions> <div class="notification-actions"></div> </ng-template>
   </mep-notification-card>`,
-  standalone: false
+  standalone: false,
 })
 class WrapperComponent {}
 
 describe('NotificationCardComponent', () => {
-  beforeEach(
-    waitForAsync(() => {
-      TestBed.configureTestingModule({
-        declarations: [WrapperComponent, NotificationCardComponent],
-        providers: [
-          provideZoneChangeDetection()
-        ]
-      }).compileComponents();
-    })
-  );
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      declarations: [WrapperComponent, NotificationCardComponent],
+      providers: [provideZoneChangeDetection()],
+    }).compileComponents();
+  }));
 
   it('should create', () => {
     const fixture = TestBed.createComponent(WrapperComponent);
@@ -84,7 +80,9 @@ describe('NotificationCardComponent', () => {
     const fixture = TestBed.createComponent(WrapperComponent);
     fixture.detectChanges();
 
-    const notificationCardFooter = fixture.debugElement.query(By.directive(NotificationCardComponent)).query(By.css('.notification-footer')).nativeElement as HTMLDivElement;
+    const notificationCardFooter = fixture.debugElement
+      .query(By.directive(NotificationCardComponent))
+      .query(By.css('.notification-footer')).nativeElement as HTMLDivElement;
     const notificationActions = notificationCardFooter.querySelectorAll('.notification-actions');
 
     expect(notificationCardFooter.children.length).toEqual(1);
@@ -99,7 +97,8 @@ describe('NotificationCardComponent', () => {
     (notificationCard.componentInstance as NotificationCardComponent).notificationActions = undefined;
     fixture.detectChanges();
 
-    const notificationCardFooter = notificationCard.query(By.css('.notification-footer')).nativeElement as HTMLDivElement;
+    const notificationCardFooter = notificationCard.query(By.css('.notification-footer'))
+      .nativeElement as HTMLDivElement;
 
     expect(notificationCardFooter.children.length).toEqual(0);
   });

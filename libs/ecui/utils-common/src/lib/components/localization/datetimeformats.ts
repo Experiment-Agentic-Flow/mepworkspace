@@ -1,14 +1,13 @@
-import { Injectable } from "@angular/core";
-import { LocaleId } from "./localeid";
-import { FormatParse } from "./formatparse";
-import { FieldFormatDateOrder } from "../field/fieldformat";
+import { Injectable } from '@angular/core';
+import { LocaleId } from './localeid';
+import { FormatParse } from './formatparse';
+import { FieldFormatDateOrder } from '../field/fieldformat';
 
-@Injectable({ providedIn: "root" })
+@Injectable({ providedIn: 'root' })
 export class DateTimeFormats {
-
   public getLocale(): string {
     return FormatParse.getLocale();
-  };
+  }
 
   public get localeId(): LocaleId {
     return new LocaleId(this.getLocale());
@@ -21,8 +20,7 @@ export class DateTimeFormats {
   // date pipe date formatting or has Wijmo date or time controls.
   // See the EstimateDetailsComponent as an example.
 
-  constructor() {
-  }
+  constructor() {}
 
   public get use24HourTime(): boolean {
     return FormatParse.timeFormatIs24HourFromLocale(this.getLocale());
@@ -33,7 +31,7 @@ export class DateTimeFormats {
   // https://demos.wijmo.com/5/Angular/WijmoHelp/WijmoHelp/topic/wijmo.Globalize.Class.html#formatDate
   //
   get wijmoDateAndTimeControlFormat(): string {
-    return this.wijmoDateControlFormat + " " + this.wijmoTimeControlFormat;
+    return this.wijmoDateControlFormat + ' ' + this.wijmoTimeControlFormat;
   }
 
   get wijmoDateControlFormat(): string {
@@ -43,7 +41,7 @@ export class DateTimeFormats {
   }
 
   get wijmoDateAndTimeControlFormatShort(): string {
-    return this.wijmoDateControlFormatShort + " " + this.wijmoTimeControlFormatShort;
+    return this.wijmoDateControlFormatShort + ' ' + this.wijmoTimeControlFormatShort;
   }
 
   get wijmoDateControlFormatShort(): string {

@@ -21,18 +21,18 @@ const selectLastUsedPrefixForProject = (projectId: string) =>
   });
 
 const selectTotalWorkPackagesForProject = (projectId: string) =>
-  createSelector(getWorkPackages, (workPackages) =>
-    workPackages.filter((wp) => wp.project.id === projectId).length
-  );
+  createSelector(getWorkPackages, (workPackages) => workPackages.filter((wp) => wp.project.id === projectId).length);
 
 const selectCompletedWorkPackagesForProject = (projectId: string) =>
-  createSelector(getWorkPackages, (workPackages) =>
-    workPackages.filter((wp) => wp.project.id === projectId && wp.status === 'complete').length
+  createSelector(
+    getWorkPackages,
+    (workPackages) => workPackages.filter((wp) => wp.project.id === projectId && wp.status === 'complete').length
   );
 
 const selectInProgressWorkPackagesForProject = (projectId: string) =>
-  createSelector(getWorkPackages, (workPackages) =>
-    workPackages.filter((wp) => wp.project.id === projectId && wp.status === 'in-progress').length
+  createSelector(
+    getWorkPackages,
+    (workPackages) => workPackages.filter((wp) => wp.project.id === projectId && wp.status === 'in-progress').length
   );
 
 export const workPackagesQuery = {

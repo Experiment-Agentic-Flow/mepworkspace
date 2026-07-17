@@ -1,2 +1,2 @@
 // Placeholder type
-export function nothingSS_costlibrarymodels() {};
+export function nothingSS_costlibrarymodels() {}

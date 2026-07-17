@@ -1,6 +1,16 @@
 import { BehaviorSubject, of, throwError } from 'rxjs';
-import { MEPEstimateDto, MEPEstimateCustomPayload, EstimateService, EstimateItemService, EstimateTotalsService } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { WbsHierarchy, WbsItem, WbsEstimateIntersectDto } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import {
+  MEPEstimateDto,
+  MEPEstimateCustomPayload,
+  EstimateService,
+  EstimateItemService,
+  EstimateTotalsService,
+} from '@hcworkspace/ecui/shared/estimates/data-access';
+import {
+  WbsHierarchy,
+  WbsItem,
+  WbsEstimateIntersectDto,
+} from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { EstDataCloner } from './estimate-data-cloner';
 import { EstimateItem, EstimateItemParentHeader, EstimateItemParentFooter } from '../../data/estimate-item';
 import { TotalsPageItem } from '../../data/totalspageitem';
@@ -139,7 +149,7 @@ describe('EstDataCloner', () => {
       (config.etSvc as EstimateTotalsService) ?? etSvc,
       (config.wbsLoadSave as WbsLoadSaveService) ?? wbsLoadSave,
       (error, typeId) => errorCalls.push({ error, typeId }),
-      (success, updateMepEst) => doneCalls.push({ success, updateMepEst }),
+      (success, updateMepEst) => doneCalls.push({ success, updateMepEst })
     );
 
     if (config.includeItems !== undefined) subject.includeItems = config.includeItems;
@@ -259,7 +269,11 @@ describe('EstDataCloner', () => {
         item.takeoffQuantity = 42;
         const itemDtos = [item].map((i) => i.toDto() as EstimateItemDto);
 
-        const { subject, errorCalls, doneCalls } = buildCloner({ itemDtos, includeWbses: false, clearQuantities: true });
+        const { subject, errorCalls, doneCalls } = buildCloner({
+          itemDtos,
+          includeWbses: false,
+          clearQuantities: true,
+        });
 
         // Act
         subject.duplicate();
@@ -469,7 +483,11 @@ describe('EstDataCloner', () => {
       it('should report a WbsEstimateIntersect error when addOrUpdateWbsEstimateIntersects returns the wrong count', () => {
         // Arrange
         wbsLoadSave.addOrUpdateWbsEstimateIntersects.mockReturnValue(of([]));
-        const { subject, errorCalls, doneCalls } = buildCloner({ includeItems: false, includeTotalsPageItems: false, includeWbses: false });
+        const { subject, errorCalls, doneCalls } = buildCloner({
+          includeItems: false,
+          includeTotalsPageItems: false,
+          includeWbses: false,
+        });
 
         // Act
         subject.duplicate();
@@ -514,7 +532,11 @@ describe('EstDataCloner', () => {
         // Arrange
         const httpError = new HttpErrorResponse({ error: 'addOrUpdateWbsEstimateIntersects', status: 400 });
         wbsLoadSave.addOrUpdateWbsEstimateIntersects.mockReturnValue(throwError(() => httpError));
-        const { subject, errorCalls, doneCalls } = buildCloner({ includeItems: false, includeTotalsPageItems: false, includeWbses: false });
+        const { subject, errorCalls, doneCalls } = buildCloner({
+          includeItems: false,
+          includeTotalsPageItems: false,
+          includeWbses: false,
+        });
 
         // Act
         subject.duplicate();
@@ -541,11 +563,17 @@ describe('EstDataCloner', () => {
     describe('estimate item and totals failures', () => {
       it('should report an EstimateItem error and never report success when the item save fails', () => {
         // Arrange: WBS succeed, then the estimate item save fails - success must not be reported.
-        eiSvc.addEstimateItems.mockReturnValue(throwError(() => new HttpErrorResponse({ error: 'addEstimateItems', status: 500 })));
+        eiSvc.addEstimateItems.mockReturnValue(
+          throwError(() => new HttpErrorResponse({ error: 'addEstimateItems', status: 500 }))
+        );
         const item = new EstimateItem(eid, 'af-1');
         const itemDtos = [item].map((i) => i.toDto() as EstimateItemDto);
 
-        const { subject, errorCalls, doneCalls } = buildCloner({ itemDtos, includeWbses: false, includeTotalsPageItems: false });
+        const { subject, errorCalls, doneCalls } = buildCloner({
+          itemDtos,
+          includeWbses: false,
+          includeTotalsPageItems: false,
+        });
 
         // Act
         subject.duplicate();
@@ -560,11 +588,17 @@ describe('EstDataCloner', () => {
 
       it('should report a TotalsPageItem error and never report success when the totals save fails', () => {
         // Arrange
-        etSvc.batchAddTotalsPageItems.mockReturnValue(throwError(() => new HttpErrorResponse({ error: 'batchAddTotalsPageItems', status: 500 })));
+        etSvc.batchAddTotalsPageItems.mockReturnValue(
+          throwError(() => new HttpErrorResponse({ error: 'batchAddTotalsPageItems', status: 500 }))
+        );
         const tpitem = new TotalsPageItem(eid, 'tpi-1');
         const totalsDtos = [tpitem].map((i) => i.toDto() as TotalsPageItemDto);
 
-        const { subject, errorCalls, doneCalls } = buildCloner({ totalsDtos, includeWbses: false, includeItems: false });
+        const { subject, errorCalls, doneCalls } = buildCloner({
+          totalsDtos,
+          includeWbses: false,
+          includeItems: false,
+        });
 
         // Act
         subject.duplicate();
@@ -602,7 +636,11 @@ describe('EstDataCloner', () => {
           wbsLoadSave.wbsItemIntersectsUpdateFailed$.next({ error: new HttpErrorResponse({ status: 422 }) });
           return of(items);
         });
-        const { subject, errorCalls, doneCalls } = buildCloner({ includeItems: false, includeTotalsPageItems: false, includeWbses: false });
+        const { subject, errorCalls, doneCalls } = buildCloner({
+          includeItems: false,
+          includeTotalsPageItems: false,
+          includeWbses: false,
+        });
 
         // Act
         subject.duplicate();

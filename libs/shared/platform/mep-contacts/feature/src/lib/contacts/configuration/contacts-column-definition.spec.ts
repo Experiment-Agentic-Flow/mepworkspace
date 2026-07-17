@@ -5,17 +5,16 @@ import { ContactsColumnDefinition } from './contacts-column-definition';
 describe('ContactsColumnDefinition', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule.forRoot({
+      imports: [
+        TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
-        })
+          },
+        }),
       ],
-      providers: [
-        ContactsColumnDefinition,
-      ],
+      providers: [ContactsColumnDefinition],
     });
   });
 

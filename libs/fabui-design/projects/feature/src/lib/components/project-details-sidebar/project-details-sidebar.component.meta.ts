@@ -12,10 +12,8 @@ export const meta: ComponentMeta = {
   accessibility: [
     'Stats grid cells need accessible labels',
     'Tags must be announced as a list',
-    'Priority badge needs aria-label'
+    'Priority badge needs aria-label',
   ],
-  analytics: [
-    'project_sidebar_viewed'
-  ],
-  relatedScenarios: []
+  analytics: ['project_sidebar_viewed'],
+  relatedScenarios: [],
 };

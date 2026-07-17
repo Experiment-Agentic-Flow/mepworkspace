@@ -38,7 +38,9 @@ export function projectMatchesSearch(project: Partial<Project>, searchTerm: stri
     normalizeText(project.suffix).includes(search);
 
   const matchesTags = !!(
-    project.tags && Array.isArray(project.tags) && project.tags.some((tag) => normalizeText(tag).includes(search))
+    project.tags &&
+    Array.isArray(project.tags) &&
+    project.tags.some((tag) => normalizeText(tag).includes(search))
   );
 
   return (

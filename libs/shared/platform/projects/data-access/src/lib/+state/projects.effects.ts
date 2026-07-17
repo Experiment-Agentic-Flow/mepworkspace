@@ -343,9 +343,9 @@ export class ProjectsEffects implements OnInitEffects {
           filter((selectedProject) =>
             Boolean(
               selectedProject &&
-                selectedProject.id &&
-                selectedProject.id !== NO_PROJECT &&
-                selectedProject.access !== NO_ACCESS
+              selectedProject.id &&
+              selectedProject.id !== NO_PROJECT &&
+              selectedProject.access !== NO_ACCESS
             )
           ),
           take(1),

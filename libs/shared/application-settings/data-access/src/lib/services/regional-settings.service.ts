@@ -1,11 +1,5 @@
 import { Injectable } from '@angular/core';
-import {
-  CASettings,
-  Region,
-  RegionalSettings,
-  UKSettings,
-  USSettings,
-} from '@hcworkspace/data-models/estimate-models';
+import { CASettings, Region, RegionalSettings, UKSettings, USSettings } from '@hcworkspace/data-models/estimate-models';
 import { Observable, of } from 'rxjs';
 
 /**
@@ -15,8 +9,7 @@ import { Observable, of } from 'rxjs';
   providedIn: 'root',
 })
 export class RegionalSettingsService {
-  constructor() {
-  }
+  constructor() {}
 
   /**
    * @deprecated

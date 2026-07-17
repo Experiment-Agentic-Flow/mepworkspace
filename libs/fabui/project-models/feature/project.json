@@ -23,12 +23,8 @@
     "lint": {
       "executor": "@nx/eslint:lint",
       "options": {
-        "lintFilePatterns": [
-          "libs/fabui/project-models/feature/**/*.ts",
-          "libs/fabui/project-models/feature/**/*.html"
-        ]
+        "lintFilePatterns": ["libs/fabui/project-models/feature/**/*.ts", "libs/fabui/project-models/feature/**/*.html"]
       }
     }
   }
 }
-

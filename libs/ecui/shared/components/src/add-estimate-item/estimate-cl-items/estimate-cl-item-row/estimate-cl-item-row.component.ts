@@ -7,12 +7,12 @@ import { FieldPath } from '@hcworkspace/ecui/utils-common';
   selector: 'twineworkspace-estimate-cl-item-row',
   templateUrl: './estimate-cl-item-row.component.html',
   styleUrls: ['./estimate-cl-item-row.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class EstimateClItemRowComponent implements OnInit {
   @Input() isSelected: boolean;
   @Input() showCostTypeIcons: boolean;
-  @Input() costTypeCodeToIcons: { [costTypeCode: string] : string; };
+  @Input() costTypeCodeToIcons: { [costTypeCode: string]: string };
   @Input() costTypeIconsInUse: string[];
   @Input() itemCodeWidth: number;
   @Input() itemCodeStyleWidth: number;
@@ -39,9 +39,9 @@ export class EstimateClItemRowComponent implements OnInit {
   defaultTabIndex = '0';
 
   ngOnChanges(changes: SimpleChanges) {
-    const changeDisabled = changes[FieldPath.nameof<EstimateClItemRowComponent>("disabled")];
+    const changeDisabled = changes[FieldPath.nameof<EstimateClItemRowComponent>('disabled')];
     if (changeDisabled) {
-      this.defaultTabIndex = this.disabled ? "-1" : "0"; 
+      this.defaultTabIndex = this.disabled ? '-1' : '0';
     }
   }
 
@@ -52,34 +52,31 @@ export class EstimateClItemRowComponent implements OnInit {
     if (this.itemOrAssembly) {
       const codes = CostType.getCostTypeCodesFromCosts(this.itemOrAssembly.costItemsByCode);
 
-      this.costTypeIconsInUse.forEach(iconName => {
-        const iconNames = codes.map(code => this.costTypeCodeToIcons[code]);
+      this.costTypeIconsInUse.forEach((iconName) => {
+        const iconNames = codes.map((code) => this.costTypeCodeToIcons[code]);
         if (iconNames.indexOf(iconName) >= 0) {
           this.iconNames.push(iconName);
         } else {
-          this.iconNames.push("");
+          this.iconNames.push('');
         }
       });
     }
   }
 
   onClick(event: PointerEvent) {
-    if (!this.disabled)
-      this.itemClicked.emit(event);
+    if (!this.disabled) this.itemClicked.emit(event);
   }
 
   onDblClick() {
-    if (!this.disabled)
-      this.itemDblClicked.emit();
+    if (!this.disabled) this.itemDblClicked.emit();
   }
 
   onKeyDown(event: KeyboardEvent) {
-    if (!this.disabled)
-      this.itemKeyDown.emit(event);
-    }
+    if (!this.disabled) this.itemKeyDown.emit(event);
+  }
 
   onKeyPress(event: KeyboardEvent) {
     event.preventDefault();
-    event.stopPropagation();  
+    event.stopPropagation();
   }
 }

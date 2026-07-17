@@ -5,10 +5,10 @@ import { TranslocoService } from '@jsverse/transloco';
 import { CdkDragDrop, moveItemInArray, CdkDropList, CdkDrag } from '@angular/cdk/drag-drop';
 import { ColumnInfo } from '@hcworkspace/ecui/utils-common-model';
 import { ValueToText } from '@hcworkspace/ecui/utils-common-model';
-import { FormatValue } from "@hcworkspace/ecui/utils-common";
+import { FormatValue } from '@hcworkspace/ecui/utils-common';
 import { DropdownItem } from '../bs-dropdown/base-dropdown/dropdown-item';
 import { MoreKeys, MoreMenuComponent } from '../more-menu/more-menu.component';
-import { FieldUtils } from "@hcworkspace/ecui/utils-common";
+import { FieldUtils } from '@hcworkspace/ecui/utils-common';
 import { KeyboardEventKey } from '../common/keyboard';
 import { BreadcrumbComponent } from '../breadcrumb/breadcrumb.component';
 import { BreadcrumbItem } from '../breadcrumb/breadcrumb-item';
@@ -31,17 +31,32 @@ import { TableGetRowInfo } from './table-get-row-info';
   selector: 'twineworkspace-table',
   templateUrl: './table.component.html',
   styleUrls: ['./table.component.scss'],
-  imports: [NgClass, NgStyle, SectionHeaderComponent, BreadcrumbComponent, TextInputComponent, IconButtonComponent, PrimaryButtonComponent, BsDropdownComponent, SortingColumnHeaderComponent, CdkDropList, CdkDrag, ClickOnEnterOrSpaceDirective, MoreMenuComponent, EmptyStateComponent]
+  imports: [
+    NgClass,
+    NgStyle,
+    SectionHeaderComponent,
+    BreadcrumbComponent,
+    TextInputComponent,
+    IconButtonComponent,
+    PrimaryButtonComponent,
+    BsDropdownComponent,
+    SortingColumnHeaderComponent,
+    CdkDropList,
+    CdkDrag,
+    ClickOnEnterOrSpaceDirective,
+    MoreMenuComponent,
+    EmptyStateComponent,
+  ],
 })
 export class TableComponent implements OnInit {
   public focusOnTextInput = false;
-  private _rowCollection: {id: string}[] = [];
-  protected selectedRow: {id: string};
+  private _rowCollection: { id: string }[] = [];
+  protected selectedRow: { id: string };
   public columnInfos: ColumnInfo[];
 
   @Input() id: string;
   @Input() disabled = false;
-  @Input() dataTestField:string;
+  @Input() dataTestField: string;
   @Input() tableTitle: string;
   @Input() buttonType: ButtonTypes;
   @Input() buttonText: string;
@@ -60,7 +75,7 @@ export class TableComponent implements OnInit {
   // @Input() rowToggleColumnName = "";
   // @Input() rowToggleFieldName = "";
 
-  @Input() rowToggleColumnFieldName = "";
+  @Input() rowToggleColumnFieldName = '';
 
   @Input() validateInputField: TableValidateInputField;
   @Input() emptyStateData: EmptyStateData;
@@ -91,7 +106,7 @@ export class TableComponent implements OnInit {
       }
     }
   }
-  @Input('rowCollection') set setRowCollection(rows: {id: string}[]) {
+  @Input('rowCollection') set setRowCollection(rows: { id: string }[]) {
     if (Array.isArray(rows)) {
       this._rowCollection = rows;
       this.columnHeadersLogic.rows = rows;
@@ -112,7 +127,7 @@ export class TableComponent implements OnInit {
     }
   }
 
-  @Input('selectedRow') set setSelectedRow(row: {id: string}) {
+  @Input('selectedRow') set setSelectedRow(row: { id: string }) {
     this.selectedRow = row;
     if (row) {
       this.scrollSelectedTableRowIntoView(row);
@@ -127,15 +142,19 @@ export class TableComponent implements OnInit {
   }
 
   @Output() newEntryEvent = new EventEmitter<any>();
-  @Output() rowClick = new EventEmitter<{row: {id: string}, textInputFieldName?: string}>();
-  @Output() rowDoubleClick = new EventEmitter<{row: {id: string}}>();
+  @Output() rowClick = new EventEmitter<{ row: { id: string }; textInputFieldName?: string }>();
+  @Output() rowDoubleClick = new EventEmitter<{ row: { id: string } }>();
   @Output() nonRowClick = new EventEmitter();
   @Output() isRowHasError = new EventEmitter<boolean>();
 
-  @Output() onMoreMenuItem = new EventEmitter<{ row: {id: string}, menuItem: string }>();
-  @Output() onRowOrderChange = new EventEmitter<{ previousIndex: number, currentIndex: number, updatedTableRows: any[] }>();
+  @Output() onMoreMenuItem = new EventEmitter<{ row: { id: string }; menuItem: string }>();
+  @Output() onRowOrderChange = new EventEmitter<{
+    previousIndex: number;
+    currentIndex: number;
+    updatedTableRows: any[];
+  }>();
 
-  @Output() textEditChanged = new EventEmitter<{ row: {id: string}, fieldName: string, newValue: string }>();
+  @Output() textEditChanged = new EventEmitter<{ row: { id: string }; fieldName: string; newValue: string }>();
   //@Output() findTextChanged = new EventEmitter<string>();
 
   columnHeadersLogic = new SortingColumnHeadersLogic<any>();
@@ -147,24 +166,24 @@ export class TableComponent implements OnInit {
   resizable = true;
 
   constructor(public translation: TranslocoService) {
-    const canvas = document.createElement("canvas");
-    const context = canvas.getContext("2d");
-    const metrics = context.measureText("0");
+    const canvas = document.createElement('canvas');
+    const context = canvas.getContext('2d');
+    const metrics = context.measureText('0');
     this.digitWidth = metrics.width;
   }
 
   ngOnInit() {
     if (this.rowToggleColumnFieldName) {
-      this.toggleColumnIndex = this.columnInfos.findIndex(ci => ci.fieldName === this.rowToggleColumnFieldName);
+      this.toggleColumnIndex = this.columnInfos.findIndex((ci) => ci.fieldName === this.rowToggleColumnFieldName);
     }
   }
 
-  scrollSelectedTableRowIntoView(row: {id: string}, focus = false) {
+  scrollSelectedTableRowIntoView(row: { id: string }, focus = false) {
     setTimeout(() => {
-      const rowElement = "table-row:" + row.id;
+      const rowElement = 'table-row:' + row.id;
       const element = document.getElementById(rowElement);
       if (element) {
-        element.scrollIntoView({block: "nearest", inline: "nearest"});
+        element.scrollIntoView({ block: 'nearest', inline: 'nearest' });
         if (focus) {
           element.focus();
         }
@@ -172,7 +191,7 @@ export class TableComponent implements OnInit {
     }, 1);
   }
 
-  toggleClicked(row: {id: string }) {
+  toggleClicked(row: { id: string }) {
     if (this.onMoreMenuItem && this.getRowInfo?.getToggleInfo) {
       const info = this.getRowInfo?.getToggleInfo(row);
       if (!(info.hideToggle || info.disableToggle)) {
@@ -182,7 +201,7 @@ export class TableComponent implements OnInit {
     }
   }
 
-  getToggleState(row: {id: string }): boolean {
+  getToggleState(row: { id: string }): boolean {
     if (!this.getRowInfo?.getToggleInfo) {
       return false;
     }
@@ -191,7 +210,7 @@ export class TableComponent implements OnInit {
     return info && info.toggleIsOn;
   }
 
-  getToggleVisible(row: {id: string }): boolean {
+  getToggleVisible(row: { id: string }): boolean {
     if (!this.getRowInfo?.getToggleInfo) {
       return false;
     }
@@ -200,7 +219,7 @@ export class TableComponent implements OnInit {
     return info && !info.hideToggle;
   }
 
-  getMoremenuVisible(row: {id: string }): boolean {
+  getMoremenuVisible(row: { id: string }): boolean {
     if (!this.moreMenuItems?.length) {
       return false;
     }
@@ -213,7 +232,7 @@ export class TableComponent implements OnInit {
     return info && !info.hideToggle;
   }
 
-  getToggleDisabled(row: {id: string }): boolean {
+  getToggleDisabled(row: { id: string }): boolean {
     if (!this.getRowInfo?.getToggleInfo) {
       return false;
     }
@@ -230,17 +249,16 @@ export class TableComponent implements OnInit {
     return this.buttonType === ButtonTypes.Dropdown;
   }
 
-
   loadButtonMenu(options: ValueToText[]) {
     this.menuItems.clear();
 
     if (this.isDropdownButton) {
       if (options.length > 0) {
-        options.forEach(option => {
+        options.forEach((option) => {
           if (option.text !== '') {
             const item = new DropdownItem(option.text);
             item.action = () => {
-              const entry = options.find(option => option.text === item.text)
+              const entry = options.find((option) => option.text === item.text);
               if (entry) {
                 this.newEntry(entry.value);
               }
@@ -265,17 +283,16 @@ export class TableComponent implements OnInit {
     return this.rowNumberColumnWidth.toString();
   }
   get rowToggleColumnWidthPx(): string {
-    return "13";
-  }//(Math.max(20, this.rowToggleColumnName.length*this.digitWidth)).toString();}
+    return '13';
+  } //(Math.max(20, this.rowToggleColumnName.length*this.digitWidth)).toString();}
 
-
-  get rowCollection(): {id: string }[] {
+  get rowCollection(): { id: string }[] {
     return this._rowCollection;
   }
 
   getFormattedFieldText(dataItem: object, columnInfo: ColumnInfo): string {
     const value = this.getFieldValue(dataItem, columnInfo.fieldName);
-    let text = "";
+    let text = '';
     if (columnInfo.valueToTextMap) {
       text = FieldUtils.resolveFieldInfoValueToTextMap(columnInfo, value);
     } else {
@@ -306,7 +323,7 @@ export class TableComponent implements OnInit {
   }
 
   isTextInputColumn(columnInfo: ColumnInfo): boolean {
-    if ( ! this.textInputFieldNames) {
+    if (!this.textInputFieldNames) {
       return false;
     }
 
@@ -314,15 +331,13 @@ export class TableComponent implements OnInit {
   }
 
   isTextColumn(columnInfo: ColumnInfo): boolean {
-
-    return ! this.isTextInputColumn(columnInfo) && ! this.isIconColumn(columnInfo);
+    return !this.isTextInputColumn(columnInfo) && !this.isIconColumn(columnInfo);
   }
 
-
   getIconColor(dataItem): string {
-    let iconColor = ''
+    let iconColor = '';
     if (this.getRowInfo?.getIconInfo) {
-      const data = this.getRowInfo.getIconInfo(dataItem)
+      const data = this.getRowInfo.getIconInfo(dataItem);
       if (data !== undefined && data.iconColor) {
         iconColor = data.iconColor;
       }
@@ -333,7 +348,7 @@ export class TableComponent implements OnInit {
   getColumnIconName(dataItem: object, columnInfo: ColumnInfo): string {
     let iconName = '';
     if (this.getRowInfo?.getIconInfo) {
-      const data = this.getRowInfo.getIconInfo(dataItem)
+      const data = this.getRowInfo.getIconInfo(dataItem);
 
       if (data !== undefined && data.iconName) {
         iconName = data.iconName;
@@ -343,7 +358,7 @@ export class TableComponent implements OnInit {
     }
   }
 
-  isSelectedRow(row: {id: string }): boolean {
+  isSelectedRow(row: { id: string }): boolean {
     return this.selectedRow === row;
   }
 
@@ -353,11 +368,15 @@ export class TableComponent implements OnInit {
 
   dropRow(event: CdkDragDrop<any[]>) {
     moveItemInArray(this.columnHeadersLogic.rows, event.previousIndex, event.currentIndex);
-    const orderEvent = { previousIndex: event.previousIndex, currentIndex: event.currentIndex, updatedTableRows: this.columnHeadersLogic.rows };
+    const orderEvent = {
+      previousIndex: event.previousIndex,
+      currentIndex: event.currentIndex,
+      updatedTableRows: this.columnHeadersLogic.rows,
+    };
     this.onRowOrderChange.emit(orderEvent);
   }
 
-  onRowClick(event: Event, row: {id: string}, rowIndex:number, columnIndex: number | undefined) {
+  onRowClick(event: Event, row: { id: string }, rowIndex: number, columnIndex: number | undefined) {
     if (this.notDraggable) {
       event.stopPropagation();
     }
@@ -365,12 +384,12 @@ export class TableComponent implements OnInit {
       if (columnIndex == this.toggleColumnIndex) {
         this.toggleClicked(row);
       } else {
-        this.rowClick.emit({row: row});
+        this.rowClick.emit({ row: row });
       }
     }
   }
 
-  onDoubleClick(event: Event, row: {id: string}, rowIndex:number, columnIndex: number | undefined) {
+  onDoubleClick(event: Event, row: { id: string }, rowIndex: number, columnIndex: number | undefined) {
     if (this.notDraggable) {
       event.stopPropagation();
     }
@@ -378,7 +397,7 @@ export class TableComponent implements OnInit {
       if (columnIndex == this.toggleColumnIndex) {
         // do nothing
       } else {
-        this.rowDoubleClick.emit({row: row });
+        this.rowDoubleClick.emit({ row: row });
       }
     }
   }
@@ -396,7 +415,7 @@ export class TableComponent implements OnInit {
       if (this.moreMenuAsToolbarButtons && !this.selectedRow) {
         disabled = true;
       } else {
-        let item = this.moreMenuItems.find(mmi => mmi.key == key);
+        let item = this.moreMenuItems.find((mmi) => mmi.key == key);
         if (item) {
           disabled = item.disabled;
         }
@@ -406,7 +425,7 @@ export class TableComponent implements OnInit {
     return disabled;
   }
 
-  onMoreMenu(menuItem: string, row: ({id: string} | undefined)) {
+  onMoreMenu(menuItem: string, row: { id: string } | undefined) {
     if (this.moreMenuItemIsDisabled(menuItem)) {
       return;
     }
@@ -420,7 +439,13 @@ export class TableComponent implements OnInit {
       // close more menu if focus shifted to duplicated new row
       const dropdownListElements = document.getElementsByClassName('dropdown-list show');
       const dropdownElements = document.getElementsByClassName('dropdown show');
-      if (dropdownListElements && dropdownListElements.length > 0 && dropdownElements && dropdownElements.item && dropdownElements.item.length > 0) {
+      if (
+        dropdownListElements &&
+        dropdownListElements.length > 0 &&
+        dropdownElements &&
+        dropdownElements.item &&
+        dropdownElements.item.length > 0
+      ) {
         const dropdownElement = dropdownElements.item(0) as HTMLElement;
         const dropdownListElement = dropdownListElements.item(0) as HTMLElement;
 
@@ -433,8 +458,7 @@ export class TableComponent implements OnInit {
   }
 
   onRowKeyUp(event: KeyboardEvent, row?: { id: string }, rowIndex?: number, columnIndex?: number) {
-
-    if (event.ctrlKey && event.key === "f") {
+    if (event.ctrlKey && event.key === 'f') {
       event.stopPropagation();
       event.preventDefault();
     }
@@ -444,11 +468,9 @@ export class TableComponent implements OnInit {
     }
   }
 
-
-  onRowKeyDown(event: KeyboardEvent, row?: { id: string }, rowIndex?:number, columnIndex?:number) {
-
-    if (event.ctrlKey && event.key === "f") {
-      this.findState.setFocusToTextInput(this.id + "-");
+  onRowKeyDown(event: KeyboardEvent, row?: { id: string }, rowIndex?: number, columnIndex?: number) {
+    if (event.ctrlKey && event.key === 'f') {
+      this.findState.setFocusToTextInput(this.id + '-');
       event.stopPropagation();
       event.preventDefault();
     }
@@ -484,7 +506,7 @@ export class TableComponent implements OnInit {
   }
 
   isDraggable(rowIndex: number): boolean {
-    if (this.notDraggable || ! this._rowCollection || rowIndex >= this._rowCollection.length) {
+    if (this.notDraggable || !this._rowCollection || rowIndex >= this._rowCollection.length) {
       return false;
     }
 
@@ -501,23 +523,23 @@ export class TableComponent implements OnInit {
     if (this.getRowInfo?.getDisplayInfo) {
       const row = this._rowCollection[rowIndex];
       const data = this.getRowInfo.getDisplayInfo(row);
-      return data ? data.bkgdColor : "";
+      return data ? data.bkgdColor : '';
     }
 
-    return "";
+    return '';
   }
 
   getDragCursor(rowIndex: number): string {
     if (this.notDraggable) {
-      return "";
+      return '';
     }
 
-    let cursor = "move"
+    let cursor = 'move';
     if (this.getRowInfo?.getDragDropInfo) {
       const row = this._rowCollection[rowIndex];
       const data = this.getRowInfo.getDragDropInfo(row);
-      if (data && ! data.isRowToDrag) {
-        cursor = "";
+      if (data && !data.isRowToDrag) {
+        cursor = '';
       }
     }
 
@@ -526,7 +548,7 @@ export class TableComponent implements OnInit {
 
   initializeSortHeader(reSort = false) {
     if (this._rowCollection && this.columnInfos && this.initialSortFieldName) {
-      let columnInfo = this.columnInfos.find(ci => ci.fieldName == this.initialSortFieldName);
+      let columnInfo = this.columnInfos.find((ci) => ci.fieldName == this.initialSortFieldName);
       if (columnInfo && reSort) {
         this.columnHeadersLogic.addSort(columnInfo.fieldName, columnInfo.dataType);
         this.columnHeadersLogic.sortRows();
@@ -534,17 +556,16 @@ export class TableComponent implements OnInit {
     }
   }
 
-
   initializeTextInputRows() {
     if (this._rowCollection && this.columnInfos && this.textInputFieldNames) {
       this._rowCollection.forEach((row, rowIndex) => {
-        this.textInputFieldNames.forEach(textInputFieldName => {
-          let columnInfo = this.columnInfos.find(ci => ci.fieldName === textInputFieldName);
+        this.textInputFieldNames.forEach((textInputFieldName) => {
+          let columnInfo = this.columnInfos.find((ci) => ci.fieldName === textInputFieldName);
           if (columnInfo) {
             let columnIndex = this.columnInfos.indexOf(columnInfo);
             let logic: TextInputLogic = this.getTextLogic(rowIndex, columnIndex);
             const value = this.getFieldValue(row, textInputFieldName);
-            if (logic && typeof value == "string" || typeof value == "number") {
+            if ((logic && typeof value == 'string') || typeof value == 'number') {
               logic.clearError();
               logic.setInitialValue(value);
             }
@@ -560,28 +581,28 @@ export class TableComponent implements OnInit {
   }
 
   static getTextInputId(rowId: string, columnIndex: number): string {
-    return "text-input-rowid-" + rowId + "-columnIndex-" + columnIndex;
+    return 'text-input-rowid-' + rowId + '-columnIndex-' + columnIndex;
   }
 
   getTextLogic(rowIndex: number, columnIndex): TextInputLogic {
     const row = this._rowCollection[rowIndex];
-    if ( ! row) {
+    if (!row) {
       return undefined;
     }
 
     const textInputFieldName = this.textInputFieldNames[columnIndex];
-    if ( ! textInputFieldName) {
+    if (!textInputFieldName) {
       return undefined;
     }
 
-    let logic = row[textInputFieldName + "Logic"] as TextInputLogic;
+    let logic = row[textInputFieldName + 'Logic'] as TextInputLogic;
 
     return logic;
   }
 
   textColumnMaxLength(columnIndex: number): number {
     if (this.textInputFieldNames && columnIndex < this.textInputFieldNames.length && this.columnInfos) {
-      let colInfo = this.columnInfos.find(ci => ci.fieldName === this.textInputFieldNames[columnIndex]);
+      let colInfo = this.columnInfos.find((ci) => ci.fieldName === this.textInputFieldNames[columnIndex]);
 
       if (colInfo && colInfo.maxLengthOrValue) {
         return colInfo.maxLengthOrValue;
@@ -592,15 +613,14 @@ export class TableComponent implements OnInit {
   }
 
   textColumnPlaceholder(columnIndex: number): string {
-    let placeholder = "";
+    let placeholder = '';
     if (this.translation && this.columnInfos) {
       let columnInfo = this.columnInfos[columnIndex];
       if (columnInfo.placeholder == undefined) {
-        placeholder = this.translation.translate("enterFieldDisplayNamePlaceholder", columnInfo);
+        placeholder = this.translation.translate('enterFieldDisplayNamePlaceholder', columnInfo);
       } else {
         placeholder = columnInfo.placeholder;
       }
-
     }
     return placeholder;
   }
@@ -611,7 +631,7 @@ export class TableComponent implements OnInit {
       let row = this._rowCollection[rowIndex];
       if (this.columnInfos) {
         let fieldName = this.columnInfos[columnIndex]?.fieldName;
-        this.rowClick.emit({row: row, textInputFieldName: fieldName});
+        this.rowClick.emit({ row: row, textInputFieldName: fieldName });
       }
     }
   }
@@ -626,7 +646,7 @@ export class TableComponent implements OnInit {
     let fieldName = this.columnInfos[columnIndex]?.fieldName;
     if (logic) {
       logic.clearError();
-      let error = {errorCode: "", errorArgs: {}};
+      let error = { errorCode: '', errorArgs: {} };
       let newValue = logic.value;
       if (this.validateInputField) {
         error = this.validateInputField.testChangedValue(row, fieldName, newValue);
@@ -636,8 +656,8 @@ export class TableComponent implements OnInit {
         }
       }
 
-      if (this.textEditChanged && ! error.errorCode) {
-        this.textEditChanged.emit({row: row, fieldName: fieldName, newValue: logic.value});
+      if (this.textEditChanged && !error.errorCode) {
+        this.textEditChanged.emit({ row: row, fieldName: fieldName, newValue: logic.value });
       }
     }
   }
@@ -661,7 +681,7 @@ export class TableComponent implements OnInit {
       }
     }
 
-    const anyRowErrors = this._rowCollection.some(elem => {
+    const anyRowErrors = this._rowCollection.some((elem) => {
       let rowIndex = this._rowCollection.indexOf(elem);
       for (let columnIndex = 0; columnIndex < this.textInputFieldNames?.length; ++columnIndex) {
         let logic = this.getTextLogic(rowIndex, columnIndex);
@@ -679,5 +699,4 @@ export class TableComponent implements OnInit {
 
     return disableThisRow;
   }
-
 }

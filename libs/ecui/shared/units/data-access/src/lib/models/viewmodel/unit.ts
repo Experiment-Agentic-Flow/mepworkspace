@@ -1,6 +1,6 @@
-import { UnitDto } from "../dto/unit-dto";
-import { UnitSystem } from "./unitsystem";
-import { UnitType } from "./unittype";
+import { UnitDto } from '../dto/unit-dto';
+import { UnitSystem } from './unitsystem';
+import { UnitType } from './unittype';
 
 export class Unit {
   id: string;
@@ -16,17 +16,16 @@ export class Unit {
   //defaultConversionUnitID: string;
   isLocked: boolean;
 
-
   // reworked fields
   code: string;
 
   // these are localized
   get unitTypeName(): string {
     return this.unitType.localizedTypeName;
-  };
+  }
   get unitSystemName(): string {
     return this.unitSystem.localizedSystemName;
-  };
+  }
 
   defaultConversionUnitCode: string;
   unitSystemIndex: number;
@@ -38,7 +37,7 @@ export class Unit {
   dimensionWeight: number;
   dimensionMoney: number;
 
-  static fromDto(dto: UnitDto, unitTypes:UnitType[], unitSystems: UnitSystem[]): Unit {
+  static fromDto(dto: UnitDto, unitTypes: UnitType[], unitSystems: UnitSystem[]): Unit {
     const vm = new Unit();
     vm.loadFromDto(dto, unitTypes, unitSystems);
     return vm;
@@ -51,8 +50,8 @@ export class Unit {
     this.name = dto.name;
     this.definition = dto.definition;
     //this.abbreviations = dto.abbreviations;
-    this.unitSystem = unitSystems.find(us => us.id == dto.unitSystemId) ?? unitSystems[0];
-    this.unitType = unitTypes.find(us => us.id == dto.unitTypeId) ?? unitTypes[0];
+    this.unitSystem = unitSystems.find((us) => us.id == dto.unitSystemId) ?? unitSystems[0];
+    this.unitType = unitTypes.find((us) => us.id == dto.unitTypeId) ?? unitTypes[0];
     this.isDeleted = dto.isDeleted;
     this.isDefault = dto.isDefault;
     this.isBaseUnit = dto.isBaseUnit;
@@ -65,8 +64,23 @@ export class Unit {
   }
 
   static copyConvertAndDimension(
-    unitDst: {convertMultiply: number, convertDivide: number , dimensionLength: number; dimensionTime: number; dimensionWeight: number; dimensionMoney: number },
-    unitSrc: {convertMultiply: number, convertDivide: number , dimensionLength: number; dimensionTime: number; dimensionWeight: number; dimensionMoney: number }) {
+    unitDst: {
+      convertMultiply: number;
+      convertDivide: number;
+      dimensionLength: number;
+      dimensionTime: number;
+      dimensionWeight: number;
+      dimensionMoney: number;
+    },
+    unitSrc: {
+      convertMultiply: number;
+      convertDivide: number;
+      dimensionLength: number;
+      dimensionTime: number;
+      dimensionWeight: number;
+      dimensionMoney: number;
+    }
+  ) {
     unitDst.convertMultiply = unitSrc.convertMultiply ?? 1;
     unitDst.convertDivide = unitSrc.convertDivide ?? 1;
     unitDst.dimensionLength = unitSrc.dimensionLength ?? 0;
@@ -76,14 +90,14 @@ export class Unit {
   }
 
   static parseAliasCodes(aliasCodes: string): string[] {
-    if ( ! aliasCodes) {
+    if (!aliasCodes) {
       return [];
     }
 
-    let parts = aliasCodes.split(",");
+    let parts = aliasCodes.split(',');
     const result: string[] = [];
 
-    parts.forEach(part => {
+    parts.forEach((part) => {
       part = part.trim();
       if (part && result.indexOf(part) < 0) {
         result.push(part);
@@ -94,11 +108,10 @@ export class Unit {
   }
 
   static stringifyAliasCodes(aliasCodes: string[]): string {
-    const result = aliasCodes.join(", "); // nicer if there is a space after the commo, but not required
+    const result = aliasCodes.join(', '); // nicer if there is a space after the commo, but not required
 
     return result;
   }
-
 
   toDto(): UnitDto {
     const dto = new UnitDto();
@@ -126,7 +139,15 @@ export class Unit {
     return Unit.unitDimensionsMatch(unit1, unit2);
   }
 
-  static unitDimensionsMatch(item1: {dimensionLength: number; dimensionTime: number; dimensionWeight: number; dimensionMoney: number }, item2: {dimensionLength: number; dimensionTime: number; dimensionWeight: number; dimensionMoney: number }) {
-    return item1.dimensionLength == item2.dimensionLength && item1.dimensionTime == item2.dimensionTime && item1.dimensionWeight == item2.dimensionWeight && item1.dimensionMoney == item2.dimensionMoney;
+  static unitDimensionsMatch(
+    item1: { dimensionLength: number; dimensionTime: number; dimensionWeight: number; dimensionMoney: number },
+    item2: { dimensionLength: number; dimensionTime: number; dimensionWeight: number; dimensionMoney: number }
+  ) {
+    return (
+      item1.dimensionLength == item2.dimensionLength &&
+      item1.dimensionTime == item2.dimensionTime &&
+      item1.dimensionWeight == item2.dimensionWeight &&
+      item1.dimensionMoney == item2.dimensionMoney
+    );
   }
 }

@@ -8,7 +8,7 @@ import { Component, Input, EventEmitter, Output } from '@angular/core';
   selector: 'dxi-button',
   template: '',
   host: { '(click)': 'clicked()' },
-  standalone: false
+  standalone: false,
 })
 export class DxiButtonTestDoubleComponent {
   @Input() useSubmitBehavior;
