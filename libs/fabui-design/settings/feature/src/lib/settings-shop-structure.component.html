@@ -24,7 +24,8 @@
           </modus-wc-tooltip>
         </div>
         <p class="section-description">
-          Configure your shop hierarchy: shops and work areas. Select a work area to edit its workflow and routing rules.
+          Configure your shop hierarchy: shops and work areas. Select a work area to edit its workflow and routing
+          rules.
         </p>
       </div>
       <modus-wc-button color="primary" [fullWidth]="isMobileViewport()" (buttonClick)="onAddWorkshop()">
@@ -101,73 +102,73 @@
                   <div class="workshop-header-divider" aria-hidden="true"></div>
 
                   <div class="workshop-header-actions" (click)="$event.stopPropagation()">
-                  @if (workshopNode.isEditing) {
-                    <div class="edit-actions">
-                      <modus-wc-button
-                        variant="filled"
-                        color="primary"
-                        size="sm"
-                        aria-label="Save shop changes"
-                        (click)="$event.stopPropagation()"
-                        (buttonClick)="onSaveWorkshop(workshopNode)"
-                      >
-                        Save
-                      </modus-wc-button>
-                      <modus-wc-button
-                        variant="outlined"
-                        color="tertiary"
-                        size="sm"
-                        aria-label="Cancel shop changes"
-                        (click)="$event.stopPropagation()"
-                        (buttonClick)="onCancelWorkshop(workshopNode)"
-                      >
-                        Cancel
-                      </modus-wc-button>
-                    </div>
-                  } @else {
-                    <modus-wc-tooltip content="Add Work Area">
-                      <modus-wc-button
-                        variant="outlined"
-                        color="primary"
-                        size="xs"
-                        aria-label="Add Work Area"
-                        (click)="$event.stopPropagation()"
-                        (buttonClick)="onAddWorkArea(workshopNode.workshop, $event)"
-                      >
-                        <modus-wc-icon name="add" size="sm"></modus-wc-icon>
-                        <span class="add-area-label">Area</span>
-                      </modus-wc-button>
-                    </modus-wc-tooltip>
-
-                    <div class="row-icon-actions">
-                      <modus-wc-tooltip content="Rename shop">
+                    @if (workshopNode.isEditing) {
+                      <div class="edit-actions">
                         <modus-wc-button
-                          variant="borderless"
+                          variant="filled"
+                          color="primary"
+                          size="sm"
+                          aria-label="Save shop changes"
+                          (click)="$event.stopPropagation()"
+                          (buttonClick)="onSaveWorkshop(workshopNode)"
+                        >
+                          Save
+                        </modus-wc-button>
+                        <modus-wc-button
+                          variant="outlined"
                           color="tertiary"
-                          size="xs"
-                          shape="square"
-                          aria-label="Rename shop"
+                          size="sm"
+                          aria-label="Cancel shop changes"
                           (click)="$event.stopPropagation()"
-                          (buttonClick)="onEditWorkshop(workshopNode, $event)"
+                          (buttonClick)="onCancelWorkshop(workshopNode)"
                         >
-                          <modus-wc-icon name="pencil" size="sm"></modus-wc-icon>
+                          Cancel
                         </modus-wc-button>
-                      </modus-wc-tooltip>
-                      <modus-wc-tooltip content="Delete shop">
+                      </div>
+                    } @else {
+                      <modus-wc-tooltip content="Add Work Area">
                         <modus-wc-button
-                          variant="borderless"
-                          color="danger"
+                          variant="outlined"
+                          color="primary"
                           size="xs"
-                          shape="square"
-                          aria-label="Delete shop"
+                          aria-label="Add Work Area"
                           (click)="$event.stopPropagation()"
-                          (buttonClick)="onDeleteWorkshop(workshopNode.workshop, $event)"
+                          (buttonClick)="onAddWorkArea(workshopNode.workshop, $event)"
                         >
-                          <modus-wc-icon name="delete" size="sm"></modus-wc-icon>
+                          <modus-wc-icon name="add" size="sm"></modus-wc-icon>
+                          <span class="add-area-label">Area</span>
                         </modus-wc-button>
                       </modus-wc-tooltip>
-                    </div>
-                  }
+
+                      <div class="row-icon-actions">
+                        <modus-wc-tooltip content="Rename shop">
+                          <modus-wc-button
+                            variant="borderless"
+                            color="tertiary"
+                            size="xs"
+                            shape="square"
+                            aria-label="Rename shop"
+                            (click)="$event.stopPropagation()"
+                            (buttonClick)="onEditWorkshop(workshopNode, $event)"
+                          >
+                            <modus-wc-icon name="pencil" size="sm"></modus-wc-icon>
+                          </modus-wc-button>
+                        </modus-wc-tooltip>
+                        <modus-wc-tooltip content="Delete shop">
+                          <modus-wc-button
+                            variant="borderless"
+                            color="danger"
+                            size="xs"
+                            shape="square"
+                            aria-label="Delete shop"
+                            (click)="$event.stopPropagation()"
+                            (buttonClick)="onDeleteWorkshop(workshopNode.workshop, $event)"
+                          >
+                            <modus-wc-icon name="delete" size="sm"></modus-wc-icon>
+                          </modus-wc-button>
+                        </modus-wc-tooltip>
+                      </div>
+                    }
                   </div>
                 </div>
               </div>
@@ -241,7 +242,10 @@
                                             ></button>
                                           }
                                         </div>
-                                        <button class="custom-color-btn" (click)="openNativeColorPicker(waNode.workArea.id)">
+                                        <button
+                                          class="custom-color-btn"
+                                          (click)="openNativeColorPicker(waNode.workArea.id)"
+                                        >
                                           <modus-wc-icon name="color_palette" size="xs"></modus-wc-icon>
                                           Custom...
                                         </button>
@@ -272,66 +276,66 @@
                                 </div>
 
                                 <div class="work-area-meta">
-                                @if ((waNode.workArea.routingRules ?? []).length > 0) {
-                                  <modus-wc-tooltip content="Has routing rules">
-                                    <modus-wc-icon name="route" size="sm" class="work-area-meta-icon"></modus-wc-icon>
-                                  </modus-wc-tooltip>
-                                }
+                                  @if ((waNode.workArea.routingRules ?? []).length > 0) {
+                                    <modus-wc-tooltip content="Has routing rules">
+                                      <modus-wc-icon name="route" size="sm" class="work-area-meta-icon"></modus-wc-icon>
+                                    </modus-wc-tooltip>
+                                  }
                                 </div>
                               </div>
                             </button>
 
                             <div class="work-area-actions" (click)="$event.stopPropagation()">
-                            @if (waNode.isEditing) {
-                              <div class="edit-actions">
-                                <modus-wc-button
-                                  variant="filled"
-                                  color="primary"
-                                  size="sm"
-                                  aria-label="Save work area changes"
-                                  (buttonClick)="onSaveWorkArea(waNode)"
-                                >
-                                  Save
-                                </modus-wc-button>
-                                <modus-wc-button
-                                  variant="outlined"
-                                  color="tertiary"
-                                  size="sm"
-                                  aria-label="Cancel work area changes"
-                                  (buttonClick)="onCancelWorkArea(waNode)"
-                                >
-                                  Cancel
-                                </modus-wc-button>
-                              </div>
-                            } @else {
-                              <div class="row-icon-actions">
-                                <modus-wc-tooltip content="Rename work area">
+                              @if (waNode.isEditing) {
+                                <div class="edit-actions">
                                   <modus-wc-button
-                                    variant="borderless"
+                                    variant="filled"
+                                    color="primary"
+                                    size="sm"
+                                    aria-label="Save work area changes"
+                                    (buttonClick)="onSaveWorkArea(waNode)"
+                                  >
+                                    Save
+                                  </modus-wc-button>
+                                  <modus-wc-button
+                                    variant="outlined"
                                     color="tertiary"
-                                    size="xs"
-                                    shape="square"
-                                    aria-label="Rename work area"
-                                    (buttonClick)="onEditWorkArea(waNode)"
+                                    size="sm"
+                                    aria-label="Cancel work area changes"
+                                    (buttonClick)="onCancelWorkArea(waNode)"
                                   >
-                                    <modus-wc-icon name="pencil" size="sm"></modus-wc-icon>
+                                    Cancel
                                   </modus-wc-button>
-                                </modus-wc-tooltip>
-                                <modus-wc-tooltip content="Delete work area">
-                                  <modus-wc-button
-                                    variant="borderless"
-                                    color="danger"
-                                    size="xs"
-                                    shape="square"
-                                    aria-label="Delete work area"
-                                    (buttonClick)="onDeleteWorkArea(waNode.workArea)"
-                                  >
-                                    <modus-wc-icon name="delete" size="sm"></modus-wc-icon>
-                                  </modus-wc-button>
-                                </modus-wc-tooltip>
-                              </div>
-                            }
-                          </div>
+                                </div>
+                              } @else {
+                                <div class="row-icon-actions">
+                                  <modus-wc-tooltip content="Rename work area">
+                                    <modus-wc-button
+                                      variant="borderless"
+                                      color="tertiary"
+                                      size="xs"
+                                      shape="square"
+                                      aria-label="Rename work area"
+                                      (buttonClick)="onEditWorkArea(waNode)"
+                                    >
+                                      <modus-wc-icon name="pencil" size="sm"></modus-wc-icon>
+                                    </modus-wc-button>
+                                  </modus-wc-tooltip>
+                                  <modus-wc-tooltip content="Delete work area">
+                                    <modus-wc-button
+                                      variant="borderless"
+                                      color="danger"
+                                      size="xs"
+                                      shape="square"
+                                      aria-label="Delete work area"
+                                      (buttonClick)="onDeleteWorkArea(waNode.workArea)"
+                                    >
+                                      <modus-wc-icon name="delete" size="sm"></modus-wc-icon>
+                                    </modus-wc-button>
+                                  </modus-wc-tooltip>
+                                </div>
+                              }
+                            </div>
                           </div>
                         </modus-wc-card>
                       </div>
@@ -350,9 +354,7 @@
           <modus-wc-icon name="warehouse" size="lg"></modus-wc-icon>
           <h3>No shops configured</h3>
           <p>Add a shop to start organizing your shop floor.</p>
-          <modus-wc-button color="primary" (buttonClick)="onAddWorkshop()">
-            Add Shop
-          </modus-wc-button>
+          <modus-wc-button color="primary" (buttonClick)="onAddWorkshop()"> Add Shop </modus-wc-button>
         </div>
       }
     </div>
@@ -370,7 +372,8 @@
     <div class="delete-confirm-body">
       <modus-wc-icon name="warning" size="lg" class="delete-warning-icon"></modus-wc-icon>
       <p>
-        Are you sure you want to delete <strong>{{ dc.name }}</strong>?
+        Are you sure you want to delete <strong>{{ dc.name }}</strong
+        >?
       </p>
       @if (dc.type === 'workshop' && dc.workAreaCount) {
         <p class="delete-impact">
@@ -381,12 +384,8 @@
     </div>
 
     <div footer class="delete-confirm-footer">
-      <modus-wc-button variant="outlined" color="secondary" (buttonClick)="onCancelDelete()">
-        Cancel
-      </modus-wc-button>
-      <modus-wc-button color="danger" (buttonClick)="onConfirmDelete()">
-        Delete
-      </modus-wc-button>
+      <modus-wc-button variant="outlined" color="secondary" (buttonClick)="onCancelDelete()"> Cancel </modus-wc-button>
+      <modus-wc-button color="danger" (buttonClick)="onConfirmDelete()"> Delete </modus-wc-button>
     </div>
   </fabui-modal>
 }

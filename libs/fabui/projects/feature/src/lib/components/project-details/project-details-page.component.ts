@@ -19,11 +19,7 @@ import { PickList, PickListItem } from '@hcworkspace/fabui/shared/picklist/model
 @Component({
   selector: 'fabui-project-details-page',
   standalone: true,
-  imports: [
-    ProjectDetailsComponent,
-    FabuiPanelToolbarLayoutComponent,
-    ProjectSummaryComponent,
-  ],
+  imports: [ProjectDetailsComponent, FabuiPanelToolbarLayoutComponent, ProjectSummaryComponent],
   templateUrl: './project-details-page.component.html',
   styleUrls: ['./project-details-page.component.scss'],
 })

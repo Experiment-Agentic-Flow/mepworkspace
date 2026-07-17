@@ -1,6 +1,6 @@
 # **1. Initiative Definition**
 
-**Related FRDs:** Hold *application* logic is shared with [`FABRICATION_TRACKING_FRD.md`](FABRICATION_TRACKING_FRD.md) (assembly-level hold, checkpoint behavior). Hold *display* on the shop kanban is in [`SHOP_FLOOR_INTERFACE_FRD.md`](SHOP_FLOOR_INTERFACE_FRD.md). Work area auto-assignment on Ready transition is in [`WORKSHOP_CONFIGURATION_FRD.md`](WORKSHOP_CONFIGURATION_FRD.md).
+**Related FRDs:** Hold _application_ logic is shared with [`FABRICATION_TRACKING_FRD.md`](FABRICATION_TRACKING_FRD.md) (assembly-level hold, checkpoint behavior). Hold _display_ on the shop kanban is in [`SHOP_FLOOR_INTERFACE_FRD.md`](SHOP_FLOOR_INTERFACE_FRD.md). Work area auto-assignment on Ready transition is in [`WORKSHOP_CONFIGURATION_FRD.md`](WORKSHOP_CONFIGURATION_FRD.md).
 
 ### **1a. Overview**
 
@@ -43,14 +43,12 @@ Currently, work package prioritization and planning occurs outside the fabricati
 
 ### **2a. Personas**
 
-
-| Name/Role | Description | Goals | Needs | Pain Points | Behaviors | Environment/Constraints |
-| --- | --- | --- | --- | --- | --- | --- |
-| **Workshop Superintendent (WS)** | Manages fabrication operations in a specific workshop/work area. Primary user for prioritization. | Prioritize work, understand incoming load, estimate capacity. | Drag-to-reorder backlog, estimated hours per WP, clear WP status, hold visibility. | No visibility into upcoming work; priority managed via verbal requests and spreadsheets. | Reviews backlog daily, releases WPs to shop floor, monitors progress. | Shop office environment; desktop with occasional tablet use. |
-| **Production Manager (ProdM)** | Oversees planning and throughput across multiple workshops/work areas. | Cross-workshop visibility, due date awareness, identify bottlenecks. | Calendar view across projects, aggregated capacity indicators, hold alerts. | Cannot see capacity conflicts across work areas; relies on individual WS reports. | Reviews calendar weekly, escalates conflicts, reports on throughput. | Office environment; desktop primary. |
-| **Site Superintendent (SS)** | Creates work packages, sets due dates, controls release timing to fabrication. | Define due dates, ensure WPs are complete before handover, track fabrication progress. | WP creation with due dates, Draft → Ready transition, holistic release, status visibility. | No clear handover point; field needs are communicated informally; no feedback on fabrication progress. | Creates WPs in batches per project phase, monitors fab status for install planning. | Field office or jobsite trailer; tablet and desktop. |
-| **VDC Coordinator (VDC)** | Creates work packages from 3D model, assigns assemblies, manages engineering handover. | Prepare complete WPs with all assemblies assigned and routed, hand over to fabrication. | Assembly assignment tools, Draft → Ready transition, routing rule validation. | Manual assembly-to-WP assignment is tedious; unclear when engineering work is "done enough" for fab. | Works in bursts during design milestones, coordinates with Site Superintendent. | Office environment; desktop with 3D viewer. |
-
+| Name/Role                        | Description                                                                                       | Goals                                                                                   | Needs                                                                                      | Pain Points                                                                                            | Behaviors                                                                           | Environment/Constraints                                      |
+| -------------------------------- | ------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| **Workshop Superintendent (WS)** | Manages fabrication operations in a specific workshop/work area. Primary user for prioritization. | Prioritize work, understand incoming load, estimate capacity.                           | Drag-to-reorder backlog, estimated hours per WP, clear WP status, hold visibility.         | No visibility into upcoming work; priority managed via verbal requests and spreadsheets.               | Reviews backlog daily, releases WPs to shop floor, monitors progress.               | Shop office environment; desktop with occasional tablet use. |
+| **Production Manager (ProdM)**   | Oversees planning and throughput across multiple workshops/work areas.                            | Cross-workshop visibility, due date awareness, identify bottlenecks.                    | Calendar view across projects, aggregated capacity indicators, hold alerts.                | Cannot see capacity conflicts across work areas; relies on individual WS reports.                      | Reviews calendar weekly, escalates conflicts, reports on throughput.                | Office environment; desktop primary.                         |
+| **Site Superintendent (SS)**     | Creates work packages, sets due dates, controls release timing to fabrication.                    | Define due dates, ensure WPs are complete before handover, track fabrication progress.  | WP creation with due dates, Draft → Ready transition, holistic release, status visibility. | No clear handover point; field needs are communicated informally; no feedback on fabrication progress. | Creates WPs in batches per project phase, monitors fab status for install planning. | Field office or jobsite trailer; tablet and desktop.         |
+| **VDC Coordinator (VDC)**        | Creates work packages from 3D model, assigns assemblies, manages engineering handover.            | Prepare complete WPs with all assemblies assigned and routed, hand over to fabrication. | Assembly assignment tools, Draft → Ready transition, routing rule validation.              | Manual assembly-to-WP assignment is tedious; unclear when engineering work is "done enough" for fab.   | Works in bursts during design milestones, coordinates with Site Superintendent.     | Office environment; desktop with 3D viewer.                  |
 
 ### **2b. User Journeys / Workflows**
 
@@ -84,22 +82,21 @@ Currently, work package prioritization and planning occurs outside the fabricati
 
 ### **2c. High-Level Use Cases (Table Required)**
 
-
-| Use Case | Description | Priority (P0/P1/P2) |
-| --- | --- | --- |
-| **WP Status Lifecycle** | Manage work packages through Draft → Ready → Released → In Progress → Complete with manual and automatic transitions. | P0 |
-| **Prioritization Backlog View** | Display work packages grouped by work area; allow drag-to-reorder priority within a work area. | P0 |
-| **Release to Shop** | Workshop Superintendent releases a WP holistically (complete unit, no partial releases) to the shop floor queue. | P0 |
-| **On-Hold Management** | Apply and remove hold status at WP level (cascading) or assembly level (individual) with visual indicators. | P0 |
-| **Automatic Status Transitions** | Auto-transition WP to In Progress when shop activity begins; auto-transition to Fabrication Complete when all assemblies pass final checkpoint. | P0 |
-| **Estimated Hours** | Optional hours input per work area per WP; provides capacity guidance (not enforcement). | P1 |
-| **Material Group Display** | Display material groups within each WP in the prioritization view. | P1 |
-| **Filter: Released vs All** | Toggle to show only released WPs or all WPs (with unreleased visually distinguished in gray). | P1 |
-| **Calendar View** | Google Calendar-like interface (month/week/day) plotting WP due dates; supports editing and placeholder WP creation. | P2 |
-| **Calendar: Edit Due Dates** | Edit existing WP due dates directly from the calendar via drag or click. | P2 |
-| **Calendar: Add Placeholder WPs** | Add new placeholder WPs (without assigned assemblies) from the calendar interface. | P2 |
-| **Cross-Project Calendar** | View WP due dates across multiple projects in a single calendar. | P2 |
-| **Manual Work Package Splitting** | Split a work package into multiple child packages when assemblies are destined for different work areas; maintain link to parent for metric tracking. | P1 |
+| Use Case                          | Description                                                                                                                                           | Priority (P0/P1/P2) |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
+| **WP Status Lifecycle**           | Manage work packages through Draft → Ready → Released → In Progress → Complete with manual and automatic transitions.                                 | P0                  |
+| **Prioritization Backlog View**   | Display work packages grouped by work area; allow drag-to-reorder priority within a work area.                                                        | P0                  |
+| **Release to Shop**               | Workshop Superintendent releases a WP holistically (complete unit, no partial releases) to the shop floor queue.                                      | P0                  |
+| **On-Hold Management**            | Apply and remove hold status at WP level (cascading) or assembly level (individual) with visual indicators.                                           | P0                  |
+| **Automatic Status Transitions**  | Auto-transition WP to In Progress when shop activity begins; auto-transition to Fabrication Complete when all assemblies pass final checkpoint.       | P0                  |
+| **Estimated Hours**               | Optional hours input per work area per WP; provides capacity guidance (not enforcement).                                                              | P1                  |
+| **Material Group Display**        | Display material groups within each WP in the prioritization view.                                                                                    | P1                  |
+| **Filter: Released vs All**       | Toggle to show only released WPs or all WPs (with unreleased visually distinguished in gray).                                                         | P1                  |
+| **Calendar View**                 | Google Calendar-like interface (month/week/day) plotting WP due dates; supports editing and placeholder WP creation.                                  | P2                  |
+| **Calendar: Edit Due Dates**      | Edit existing WP due dates directly from the calendar via drag or click.                                                                              | P2                  |
+| **Calendar: Add Placeholder WPs** | Add new placeholder WPs (without assigned assemblies) from the calendar interface.                                                                    | P2                  |
+| **Cross-Project Calendar**        | View WP due dates across multiple projects in a single calendar.                                                                                      | P2                  |
+| **Manual Work Package Splitting** | Split a work package into multiple child packages when assemblies are destined for different work areas; maintain link to parent for metric tracking. | P1                  |
 
 ---
 
@@ -119,7 +116,7 @@ Currently, work package prioritization and planning occurs outside the fabricati
 
 **On-Hold Management (P0)**
 
-> **Hold ownership:** This FRD defines *when and how* hold is applied (WP-level cascade, assembly-level independence, permissions). [`FABRICATION_TRACKING_FRD.md`](FABRICATION_TRACKING_FRD.md) defines checkpoint behavior while on hold and multi-track display indicators. [`SHOP_FLOOR_INTERFACE_FRD.md`](SHOP_FLOOR_INTERFACE_FRD.md) defines shop kanban hold counts in red.
+> **Hold ownership:** This FRD defines _when and how_ hold is applied (WP-level cascade, assembly-level independence, permissions). [`FABRICATION_TRACKING_FRD.md`](FABRICATION_TRACKING_FRD.md) defines checkpoint behavior while on hold and multi-track display indicators. [`SHOP_FLOOR_INTERFACE_FRD.md`](SHOP_FLOOR_INTERFACE_FRD.md) defines shop kanban hold counts in red.
 
 - **REQ-08:** The system shall support an On-Hold status that is independent of the WP lifecycle stage (can be applied at Draft, Ready, Released, In Progress, or Fabrication Complete).
 - **REQ-09:** When On-Hold is applied at the WP level, the hold shall cascade to all assemblies within the WP.
@@ -195,16 +192,14 @@ Currently, work package prioritization and planning occurs outside the fabricati
 
 ### **3d. Epics (Non-Exhaustive)**
 
-
-| Epic | Description | Goals Supported | Related Use Cases |
-| --- | --- | --- | --- |
-| **1. Work Package Status Lifecycle** | Implement Draft → Ready → Released → In Progress → Complete status management with manual and automated transitions, including routing rule triggers. | Structured Lifecycle Management | WP Status Lifecycle, Automatic Status Transitions, Release to Shop |
-| **2. Prioritization View** | Build backlog view grouped by work area with drag-to-reorder, material group display, filter toggle, and visual distinction for unreleased items. | Transparent Prioritization | Prioritization Backlog View, Material Group Display, Filter: Released vs All |
-| **3. Estimated Hours & Capacity Guidance** | Implement optional estimated hours per WP per work area with aggregated capacity indicators. | Capacity Guidance | Estimated Hours |
-| **4. Calendar View** | Build a calendar navigation item with month/week/day views, WP due date plotting, direct editing, and placeholder WP creation. | Date Visibility | Calendar View, Calendar: Edit Due Dates, Calendar: Add Placeholder WPs, Cross-Project Calendar |
-| **5. On-Hold Management** | Implement independent hold status at WP and assembly levels with cascade logic and visual indicators. | Hold Management | On-Hold Management |
-| **6. Manual Work Package Splitting** | Split/merge WPs on the prioritization board when assemblies route to different work areas; parent-child linking for metric tracking. | Transparent Prioritization | Manual Work Package Splitting |
-
+| Epic                                       | Description                                                                                                                                           | Goals Supported                 | Related Use Cases                                                                              |
+| ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- | ---------------------------------------------------------------------------------------------- |
+| **1. Work Package Status Lifecycle**       | Implement Draft → Ready → Released → In Progress → Complete status management with manual and automated transitions, including routing rule triggers. | Structured Lifecycle Management | WP Status Lifecycle, Automatic Status Transitions, Release to Shop                             |
+| **2. Prioritization View**                 | Build backlog view grouped by work area with drag-to-reorder, material group display, filter toggle, and visual distinction for unreleased items.     | Transparent Prioritization      | Prioritization Backlog View, Material Group Display, Filter: Released vs All                   |
+| **3. Estimated Hours & Capacity Guidance** | Implement optional estimated hours per WP per work area with aggregated capacity indicators.                                                          | Capacity Guidance               | Estimated Hours                                                                                |
+| **4. Calendar View**                       | Build a calendar navigation item with month/week/day views, WP due date plotting, direct editing, and placeholder WP creation.                        | Date Visibility                 | Calendar View, Calendar: Edit Due Dates, Calendar: Add Placeholder WPs, Cross-Project Calendar |
+| **5. On-Hold Management**                  | Implement independent hold status at WP and assembly levels with cascade logic and visual indicators.                                                 | Hold Management                 | On-Hold Management                                                                             |
+| **6. Manual Work Package Splitting**       | Split/merge WPs on the prioritization board when assemblies route to different work areas; parent-child linking for metric tracking.                  | Transparent Prioritization      | Manual Work Package Splitting                                                                  |
 
 ### **3e. High-level acceptance criteria**
 
@@ -267,15 +262,13 @@ Currently, work package prioritization and planning occurs outside the fabricati
 
 ### **5c. Risks & Mitigations**
 
-
-| Risk | Probability | Impact | Mitigation | Human Review |
-| --- | --- | --- | --- | --- |
-| Shop floor events arrive out of order or are delayed, causing incorrect automatic status transitions. | Medium | High | Implement event ordering/deduplication logic; allow manual status correction as fallback. | Yes |
-| Users resist the holistic release model and demand partial releases for urgent assemblies. | Medium | Medium | Document the design rationale (complete units ensure quality); gather feedback post-MVP for potential future relaxation. | No |
-| Calendar library performance degrades with 500+ WPs across many projects. | Low | Medium | Implement virtual rendering and date-range windowing; lazy-load WPs as calendar view pans. | No |
-| Status terminology confusion (e.g., "Ready for Fabrication" vs "Released to Shop" distinction unclear). | Medium | Low | Conduct naming workshop with end users; A/B test terminology in prototype; finalize naming before development. | Yes |
-| Estimated hours are used as commitments rather than guidance, creating pressure on shop floor. | Low | Medium | Clearly label as "estimate" in UI; no enforcement or reporting against estimated vs. actual; training documentation. | No |
-
+| Risk                                                                                                    | Probability | Impact | Mitigation                                                                                                               | Human Review |
+| ------------------------------------------------------------------------------------------------------- | ----------- | ------ | ------------------------------------------------------------------------------------------------------------------------ | ------------ |
+| Shop floor events arrive out of order or are delayed, causing incorrect automatic status transitions.   | Medium      | High   | Implement event ordering/deduplication logic; allow manual status correction as fallback.                                | Yes          |
+| Users resist the holistic release model and demand partial releases for urgent assemblies.              | Medium      | Medium | Document the design rationale (complete units ensure quality); gather feedback post-MVP for potential future relaxation. | No           |
+| Calendar library performance degrades with 500+ WPs across many projects.                               | Low         | Medium | Implement virtual rendering and date-range windowing; lazy-load WPs as calendar view pans.                               | No           |
+| Status terminology confusion (e.g., "Ready for Fabrication" vs "Released to Shop" distinction unclear). | Medium      | Low    | Conduct naming workshop with end users; A/B test terminology in prototype; finalize naming before development.           | Yes          |
+| Estimated hours are used as commitments rather than guidance, creating pressure on shop floor.          | Low         | Medium | Clearly label as "estimate" in UI; no enforcement or reporting against estimated vs. actual; training documentation.     | No           |
 
 ### **5d. Links to Analytics & Telemetry**
 
@@ -291,4 +284,3 @@ Currently, work package prioritization and planning occurs outside the fabricati
 - **Estimated Hours Aggregation:** Should the prioritization view show a total hours column per work area (sum of all WPs) or only per-WP values?
 - **Split metric rollup:** When a WP is split, should parent-level dashboards show combined progress across all children, or only per-child metrics?
 - **Split count:** Should users choose how many child packages to create, or is split always by work-area grouping?
-

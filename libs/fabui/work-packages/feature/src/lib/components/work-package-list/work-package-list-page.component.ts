@@ -17,7 +17,12 @@ import { WorkPackagesFacade } from '@hcworkspace/fabui/work-packages/data-access
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { combineLatest, debounceTime, distinctUntilChanged, map } from 'rxjs';
 import { featureScopeFactory } from '../../transloco.scope';
-import { FabuiPanelToolbarLayoutComponent, type ToolbarToolId, FabuiLayoutComponent, FabuiModusWcModal } from '@hcworkspace/fabui/shared/common/ui';
+import {
+  FabuiPanelToolbarLayoutComponent,
+  type ToolbarToolId,
+  FabuiLayoutComponent,
+  FabuiModusWcModal,
+} from '@hcworkspace/fabui/shared/common/ui';
 import { ModusWcButton } from '@trimble-oss/moduswebcomponents-angular';
 import { PickListFacade } from '@hcworkspace/fabui/shared/picklist/data-access';
 import { PickList, PickListItem } from '@hcworkspace/fabui/shared/picklist/models';
@@ -30,7 +35,19 @@ import { WorkPackagesFilterPanelComponent } from '../work-packages-filter-panel/
 @Component({
   selector: 'fabui-work-package-list-page',
   standalone: true,
-  imports: [CommonModule, RouterModule, TranslocoModule, FabuiPanelToolbarLayoutComponent, WorkPackageListControlsComponent, WorkPackageListComponent, WorkPackageEditorComponent, FabuiLayoutComponent, FabuiModusWcModal, ModusWcButton, WorkPackagesFilterPanelComponent],
+  imports: [
+    CommonModule,
+    RouterModule,
+    TranslocoModule,
+    FabuiPanelToolbarLayoutComponent,
+    WorkPackageListControlsComponent,
+    WorkPackageListComponent,
+    WorkPackageEditorComponent,
+    FabuiLayoutComponent,
+    FabuiModusWcModal,
+    ModusWcButton,
+    WorkPackagesFilterPanelComponent,
+  ],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
@@ -135,9 +152,7 @@ export class WorkPackageListPageComponent {
       }
 
       const nextSearchFields =
-        searchFields !== null
-          ? this.parseSearchFields(searchFields)
-          : [...this.defaultSearchFields];
+        searchFields !== null ? this.parseSearchFields(searchFields) : [...this.defaultSearchFields];
       if (!this.arraysEqual(this.searchFields(), nextSearchFields)) {
         this.searchFields.set(nextSearchFields);
       }

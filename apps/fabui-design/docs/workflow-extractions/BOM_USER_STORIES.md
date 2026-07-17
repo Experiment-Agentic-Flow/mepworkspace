@@ -364,24 +364,24 @@
 
 ## Summary
 
-| # | User Story | Persona | Priority | Scenarios | Jira Ref | Jira Status |
-| --- | --- | --- | --- | --- | --- | --- |
-| US-1 | View BOM Panel | Project Manager | High | 1 | FAB-158 (Done) | Draft |
-| US-2 | View BOM Item Details | Project Manager | High | 1 | FAB-159 (Done) | Draft |
-| US-3 | View Column Summary Statistics | Project Manager | High | 2 | New | Draft |
-| US-4 | Search BOM Items | Project Manager | High | 2 | FAB-160 (Blocked) | Draft |
-| US-5 | Group BOM Items | Project Manager | Medium | 4 | FAB-161 (Done) | Draft |
-| US-6 | Sort BOM Items | Project Manager | Medium | 3 | FAB-162 (Done) | Draft |
-| US-7 | Select BOM Items | Project Manager | High | 7 | FAB-163 (Done) | Draft |
-| US-8 | Configure Columns | Project Manager | Medium | 6 | FAB-164 (Done) | Draft |
-| US-9 | Sync with 3D Viewer | VDC Designer | High | 4 | FAB-166 (Backlog) | Draft |
-| US-10 | Resize Panel | Project Manager | Medium | 1 | FAB-167 (Done) | Draft |
-| US-11 | Detach Panel | Project Manager | Low | 5 | FAB-168 (Done) | Draft |
-| US-12 | Export BOM Data | Project Manager | High | 1 | FAB-165 (Done) | Draft |
-| US-13 | Toolbar Accordion | Project Manager | Low | 2 | FAB-169 (Done) | Draft |
-| US-14 | Persist Panel State | Project Manager | Medium | 2 | FAB-170 (Backlog) | Draft |
-| US-15 | Handle Loading States | Project Manager | High | 4 | FAB-171 (Done) | Draft |
-| **Total** | | | | **45** | | |
+| #         | User Story                     | Persona         | Priority | Scenarios | Jira Ref          | Jira Status |
+| --------- | ------------------------------ | --------------- | -------- | --------- | ----------------- | ----------- |
+| US-1      | View BOM Panel                 | Project Manager | High     | 1         | FAB-158 (Done)    | Draft       |
+| US-2      | View BOM Item Details          | Project Manager | High     | 1         | FAB-159 (Done)    | Draft       |
+| US-3      | View Column Summary Statistics | Project Manager | High     | 2         | New               | Draft       |
+| US-4      | Search BOM Items               | Project Manager | High     | 2         | FAB-160 (Blocked) | Draft       |
+| US-5      | Group BOM Items                | Project Manager | Medium   | 4         | FAB-161 (Done)    | Draft       |
+| US-6      | Sort BOM Items                 | Project Manager | Medium   | 3         | FAB-162 (Done)    | Draft       |
+| US-7      | Select BOM Items               | Project Manager | High     | 7         | FAB-163 (Done)    | Draft       |
+| US-8      | Configure Columns              | Project Manager | Medium   | 6         | FAB-164 (Done)    | Draft       |
+| US-9      | Sync with 3D Viewer            | VDC Designer    | High     | 4         | FAB-166 (Backlog) | Draft       |
+| US-10     | Resize Panel                   | Project Manager | Medium   | 1         | FAB-167 (Done)    | Draft       |
+| US-11     | Detach Panel                   | Project Manager | Low      | 5         | FAB-168 (Done)    | Draft       |
+| US-12     | Export BOM Data                | Project Manager | High     | 1         | FAB-165 (Done)    | Draft       |
+| US-13     | Toolbar Accordion              | Project Manager | Low      | 2         | FAB-169 (Done)    | Draft       |
+| US-14     | Persist Panel State            | Project Manager | Medium   | 2         | FAB-170 (Backlog) | Draft       |
+| US-15     | Handle Loading States          | Project Manager | High     | 4         | FAB-171 (Done)    | Draft       |
+| **Total** |                                |                 |          | **45**    |                   |             |
 
 ---
 

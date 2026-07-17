@@ -19,14 +19,7 @@ import { featureScopeFactory } from '../../transloco.scope';
 @Component({
   selector: 'fabui-filter-date-section',
   standalone: true,
-  imports: [
-    CommonModule,
-    TranslocoModule,
-    ReactiveFormsModule,
-    FabuiModusWcDate,
-    ModusWcButton,
-    ModusWcCollapse,
-  ],
+  imports: [CommonModule, TranslocoModule, ReactiveFormsModule, FabuiModusWcDate, ModusWcButton, ModusWcCollapse],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
@@ -126,9 +119,7 @@ export class FilterDateSectionComponent {
   });
 
   // Computed: has cleared state (both pending values explicitly cleared)
-  readonly hasCleared = computed(() =>
-    this.pendingDateFrom() === null && this.pendingDateTo() === null
-  );
+  readonly hasCleared = computed(() => this.pendingDateFrom() === null && this.pendingDateTo() === null);
 
   // Computed: has active filter (for visual indicator)
   readonly hasActiveFilter = computed(() => {

@@ -44,8 +44,16 @@ export class ViewerSceneOverlayService {
     return worldToScreenPixels(world, cam.projectionMatrix, cam.matrixWorldInverse, containerRect);
   }
 
-  private resolveCamera(): { projectionMatrix?: { elements: Float32Array | number[] }; matrixWorldInverse?: { elements: Float32Array | number[] } } | undefined {
-    type CamLike = { projectionMatrix?: { elements: Float32Array | number[] }; matrixWorldInverse?: { elements: Float32Array | number[] } };
+  private resolveCamera():
+    | {
+        projectionMatrix?: { elements: Float32Array | number[] };
+        matrixWorldInverse?: { elements: Float32Array | number[] };
+      }
+    | undefined {
+    type CamLike = {
+      projectionMatrix?: { elements: Float32Array | number[] };
+      matrixWorldInverse?: { elements: Float32Array | number[] };
+    };
 
     // 1. Camera from the stored viewer instance
     const viewer = this.viewerIntegration.getViewerInstance() as { camera?: CamLike } | null;
@@ -55,7 +63,10 @@ export class ViewerSceneOverlayService {
     }
 
     // 2. Camera from tc-fab-viewer-3d custom element inner viewer
-    const tcFabEl = document.querySelector('tc-fab-viewer-3d') as { viewer?: { camera?: CamLike }; _viewer?: { camera?: CamLike } } | null;
+    const tcFabEl = document.querySelector('tc-fab-viewer-3d') as {
+      viewer?: { camera?: CamLike };
+      _viewer?: { camera?: CamLike };
+    } | null;
     const innerViewer = tcFabEl?.viewer ?? tcFabEl?._viewer;
     const innerCam = innerViewer?.camera;
     if (innerCam?.projectionMatrix && innerCam?.matrixWorldInverse) {

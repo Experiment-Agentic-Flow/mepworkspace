@@ -150,9 +150,7 @@ export class Step2BasicsComponent implements OnInit {
     return this.savedContacts().some((contact) => contact.name.toLowerCase() === term);
   });
 
-  readonly showCreateNewOption = computed(
-    () => this.trimmedSearchTerm().length > 0 && !this.hasExactContactMatch()
-  );
+  readonly showCreateNewOption = computed(() => this.trimmedSearchTerm().length > 0 && !this.hasExactContactMatch());
 
   readonly hasFilteredMatches = computed(() => this.filteredContacts().length > 0);
 
