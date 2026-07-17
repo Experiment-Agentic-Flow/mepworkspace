@@ -29,11 +29,7 @@
       [style.margin-right.px]="viewerRightMargin()"
       style="outline: none"
     >
-      <div
-        class="focus-frame"
-        [class.creation-active]="!embedded() && viewerStateMachine.isCreationMode()"
-      >
-
+      <div class="focus-frame" [class.creation-active]="!embedded() && viewerStateMachine.isCreationMode()">
         <div class="focus-frame-canvas">
           @if (!embedded()) {
             <div class="custom-toolbar-left viewer-back-toolbar">
@@ -63,12 +59,7 @@
               @for (model of ingestingLoadedModels(); track model.modelId) {
                 <div class="viewer-ingesting-card">
                   <div class="viewer-ingesting-card__header">
-                    <modus-wc-icon
-                      name="sync"
-                      decorative
-                      size="sm"
-                      class="viewer-ingesting-card__icon"
-                    ></modus-wc-icon>
+                    <modus-wc-icon name="sync" decorative size="sm" class="viewer-ingesting-card__icon"></modus-wc-icon>
                     <div class="viewer-ingesting-card__text">
                       <div class="viewer-ingesting-card__title">Ingesting as Fab</div>
                       <div class="viewer-ingesting-card__subtitle" [attr.title]="model.fileName">
@@ -94,9 +85,7 @@
                   >
                     <span class="viewer-ingesting-card__bar-fill"></span>
                   </div>
-                  <div class="viewer-ingesting-card__hint">
-                    Analyzing geometry and extracting bill of materials…
-                  </div>
+                  <div class="viewer-ingesting-card__hint">Analyzing geometry and extracting bill of materials…</div>
                 </div>
               }
             </div>
@@ -122,9 +111,7 @@
                   <modus-wc-icon name="cube" decorative size="lg"></modus-wc-icon>
                 </div>
                 <h3 class="empty-state-title">No Model Loaded</h3>
-                <p class="empty-state-description">
-                  A 3D model will appear here when loaded from the project context.
-                </p>
+                <p class="empty-state-description">A 3D model will appear here when loaded from the project context.</p>
               </div>
             </div>
           }
@@ -139,7 +126,11 @@
               [pathSelectionMode]="pathSelectionMode()"
               [isMobileViewport]="isMobileViewport()"
               [shiftHeld]="shiftHeld()"
-              [showShortcuts]="connectedSelectionAvailable && viewerStateMachine.isAutoSelectionAllowed() && viewerStateMachine.isCreationMode()"
+              [showShortcuts]="
+                connectedSelectionAvailable &&
+                viewerStateMachine.isAutoSelectionAllowed() &&
+                viewerStateMachine.isCreationMode()
+              "
               (growForward)="growSelection('forward')"
               (growBackward)="growSelection('backward')"
               (pathToggle)="togglePathSelectionMode()"

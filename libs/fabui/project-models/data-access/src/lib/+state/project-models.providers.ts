@@ -8,7 +8,7 @@ export function provideProjectModelsState(): EnvironmentProviders {
   return makeEnvironmentProviders([
     importProvidersFrom(
       StoreModule.forFeature(PROJECT_MODELS_FEATURE_KEY, projectModelsReducer),
-      EffectsModule.forFeature([ProjectModelsEffects]),
+      EffectsModule.forFeature([ProjectModelsEffects])
     ),
   ]);
 }

@@ -25,10 +25,7 @@ import {
 import * as AssemblyActions from './assembly.actions';
 import { assemblyQuery } from './assembly.selectors';
 import { ViewerStateMachineService } from '../../services/viewer/viewer-state-machine.service';
-import {
-  finalizeModelWpSeedForPanel,
-  resolveModelWpSeed,
-} from '../../mock-data/model-work-packages.mock';
+import { finalizeModelWpSeedForPanel, resolveModelWpSeed } from '../../mock-data/model-work-packages.mock';
 
 @Injectable({ providedIn: 'root' })
 export class AssemblyFacade {
@@ -184,7 +181,7 @@ export class AssemblyFacade {
     return this.actions$.pipe(
       ofType(AssemblyActions.loadWorkPackageDataSuccess),
       take(1),
-      map(() => undefined),
+      map(() => undefined)
     );
   }
 
@@ -192,11 +189,7 @@ export class AssemblyFacade {
    * Merge {@link MODEL_WP_SEED} + session runtime extras into the fabrication store
    * for the given Trimble file id (panel row id). Safe to call after model load effects run.
    */
-  public mergeRegistrySeedForModel(
-    panelModelId: string,
-    fileName?: string,
-    trimbleConnectProjectId?: string
-  ): void {
+  public mergeRegistrySeedForModel(panelModelId: string, fileName?: string, trimbleConnectProjectId?: string): void {
     const seed = resolveModelWpSeed(panelModelId, fileName, trimbleConnectProjectId);
     const hydrated = seed ? finalizeModelWpSeedForPanel(seed, panelModelId) : undefined;
     this.store.dispatch(
@@ -378,9 +371,7 @@ export class AssemblyFacade {
     assemblyIds: string[],
     elementIds: string[]
   ): void {
-    this.store.dispatch(
-      AssemblyActions.createWorkPackageGroup({ workPackageId, name, assemblyIds, elementIds })
-    );
+    this.store.dispatch(AssemblyActions.createWorkPackageGroup({ workPackageId, name, assemblyIds, elementIds }));
   }
 
   public updateWorkPackageGroup(request: WorkPackageGroupUpdateRequest): void {

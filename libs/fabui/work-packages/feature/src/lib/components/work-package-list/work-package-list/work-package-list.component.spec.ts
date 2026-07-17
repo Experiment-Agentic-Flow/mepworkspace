@@ -42,9 +42,7 @@ describe('WorkPackageListComponent', () => {
     });
 
     TestBed.configureTestingModule({
-      providers: [
-        { provide: WorkPackagesFacade, useValue: workPackagesFacadeMock },
-      ],
+      providers: [{ provide: WorkPackagesFacade, useValue: workPackagesFacadeMock }],
     });
 
     subject = TestBed.runInInjectionContext(() => new WorkPackageListComponent());
@@ -174,10 +172,18 @@ describe('WorkPackageListComponent', () => {
     expect((subject as any).getSort({ sort: [null] })).toBeUndefined();
     expect((subject as any).getSort({ sort: [() => {}] })).toBeUndefined();
     expect((subject as any).getSort({ sort: [{ selector: null }] })).toBeUndefined();
-    expect((subject as any).getSort({ sort: [{ selector: 'status', desc: false }] })).toEqual([{ field: 'status', order: 'asc' }]);
-    expect((subject as any).getSort({ sort: [{ selector: 'status', desc: true }] })).toEqual([{ field: 'status', order: 'desc' }]);
-    expect((subject as any).getSort({ sort: [{ selector: 'dueDate', desc: false }] })).toEqual([{ field: 'duedate', order: 'asc' }]);
-    expect((subject as any).getSort({ sort: [{ selector: 'bad.field.path' }] })).toEqual([{ field: 'duedate', order: 'asc' }]);
+    expect((subject as any).getSort({ sort: [{ selector: 'status', desc: false }] })).toEqual([
+      { field: 'status', order: 'asc' },
+    ]);
+    expect((subject as any).getSort({ sort: [{ selector: 'status', desc: true }] })).toEqual([
+      { field: 'status', order: 'desc' },
+    ]);
+    expect((subject as any).getSort({ sort: [{ selector: 'dueDate', desc: false }] })).toEqual([
+      { field: 'duedate', order: 'asc' },
+    ]);
+    expect((subject as any).getSort({ sort: [{ selector: 'bad.field.path' }] })).toEqual([
+      { field: 'duedate', order: 'asc' },
+    ]);
   });
 
   it('should cover normalizeSortField all mappings and invalid fields', () => {

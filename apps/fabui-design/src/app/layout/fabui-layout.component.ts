@@ -11,7 +11,15 @@ import {
   ViewChild,
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, NavigationCancel, NavigationEnd, NavigationError, NavigationStart, Router, RouterModule } from '@angular/router';
+import {
+  ActivatedRoute,
+  NavigationCancel,
+  NavigationEnd,
+  NavigationError,
+  NavigationStart,
+  Router,
+  RouterModule,
+} from '@angular/router';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { ShopSessionService } from '@hcworkspace/fabui-design/shop-floor/data-access';
@@ -120,7 +128,8 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
   });
   readonly visibilityBannerMessage = computed(() => {
     if (this.featureVisibility.isPreviewExternalMode()) return 'Previewing external visibility mode (local only).';
-    if (this.featureVisibility.isActivePresetCustomized()) return 'Feature visibility overrides are active (local only).';
+    if (this.featureVisibility.isActivePresetCustomized())
+      return 'Feature visibility overrides are active (local only).';
     const activePreset = this.featureVisibility.activePreset();
     if (activePreset && activePreset.id !== 'internal-all') return `Active preset: ${activePreset.label}`;
     return 'Feature visibility overrides are active (local only).';

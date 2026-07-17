@@ -6,11 +6,11 @@ The Connected Element Selection feature allows users to incrementally select con
 
 ## Keyboard Shortcuts
 
-| Key           | Action          | Description                                                                                  |
-| ------------- | --------------- | -------------------------------------------------------------------------------------------- |
-| **Tab**       | Grow forward    | Adds the next connected element (expands from the end of the chain)                         |
-| **Shift+Tab** | Grow backward   | Adds the next connected element from the start of the chain                                   |
-| **D**         | Debug           | Logs detailed properties of selected elements to the console (development only)              |
+| Key           | Action        | Description                                                                     |
+| ------------- | ------------- | ------------------------------------------------------------------------------- |
+| **Tab**       | Grow forward  | Adds the next connected element (expands from the end of the chain)             |
+| **Shift+Tab** | Grow backward | Adds the next connected element from the start of the chain                     |
+| **D**         | Debug         | Logs detailed properties of selected elements to the console (development only) |
 
 ## How to Use
 
@@ -48,18 +48,17 @@ Add **`?debugGrow=1`** to the URL when loading a Westminster-related model to lo
 
 ### Key Files
 
-| File                                                                                           | Purpose                                                |
-| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
-| `libs/fabui-design/viewer-3d/feature/src/lib/viewer-3d.component.ts`                           | Keyboard handling, Tab grow selection, selection chain management |
+| File                                                                                                   | Purpose                                                                 |
+| ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------- |
+| `libs/fabui-design/viewer-3d/feature/src/lib/viewer-3d.component.ts`                                   | Keyboard handling, Tab grow selection, selection chain management       |
 | `libs/fabui-design/shared/data-access/src/lib/services/assembly/connected-element-resolver.service.ts` | Tier-based `getNextConnectedElements()` used by Tab grow and path tools |
-| `libs/fabui-design/shared/data-access/src/lib/services/assembly/connectivity-index.service.ts`   | Builds connection graph and parses fabrication / IFC-style properties |
+| `libs/fabui-design/shared/data-access/src/lib/services/assembly/connectivity-index.service.ts`         | Builds connection graph and parses fabrication / IFC-style properties   |
 
 ## Known Issues & Limitations
 
 ### Current Limitations
 
 1. **Stops at certain elements**: The selection chain may stop before reaching the end of a pipe run
-
    - **Possible causes**:
      - Element's `Connection connected object ID-X` property is set to "N/A"
      - The connected element's `Element Unique ID` doesn't exist in the model
@@ -68,7 +67,6 @@ Add **`?debugGrow=1`** to the URL when loading a Westminster-related model to lo
    - **Workaround**: Select a different starting element and try again
 
 2. **Starting element dependency**: The behavior may vary depending on which element is selected first
-
    - Elements at the "middle" of a run work best as starting points
    - Elements at endpoints may only have connections in one direction
 

@@ -21,5 +21,4 @@ export class UsersFacade {
   public getUsers(): void {
     this.store.dispatch(UsersActions.getUsers());
   }
-
 }

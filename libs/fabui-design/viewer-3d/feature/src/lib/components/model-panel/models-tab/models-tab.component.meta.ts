@@ -13,13 +13,8 @@ export const meta: ComponentMeta = {
     'Model list items need accessible names including file type',
     'Visibility toggle needs aria-label per model',
     'Search input needs aria-label',
-    'Conversion status must be announced'
+    'Conversion status must be announced',
   ],
-  analytics: [
-    'models_tab_viewed',
-    'model_visibility_toggled',
-    'model_conversion_requested',
-    'models_searched'
-  ],
-  relatedScenarios: []
+  analytics: ['models_tab_viewed', 'model_visibility_toggled', 'model_conversion_requested', 'models_searched'],
+  relatedScenarios: [],
 };
