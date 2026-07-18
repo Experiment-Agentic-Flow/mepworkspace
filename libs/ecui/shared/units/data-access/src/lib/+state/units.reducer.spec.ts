@@ -9,7 +9,7 @@ import {
   ClearUnits,
   ClearDeletedUnit,
   ClearCreatedUnit,
-  ClearRestoredUnit
+  ClearRestoredUnit,
 } from './units.actions';
 import { UnitsState, initialStateUnits } from './units-state.interface';
 import { unitsReducer } from './units.reducer';
@@ -68,22 +68,34 @@ describe('Units Reducer', () => {
       unitSystemIndex,
       aliasCodes,
       isDeleted,
-      isBaseUnit
+      isBaseUnit,
     });
 
     createUnitSystems = (id: string, name = '', localizedSystemName: string): UnitSystemDto => ({
       id,
       systemIndex: 0,
       systemName: name || `name-${id}`,
-      localizedSystemName
+      localizedSystemName,
     });
 
-    createUnitTypes = (id: string, name = '', localizedTypeName = '', iconName: string = '', dimensionLength: number, dimensionTime: number, dimensionWeight: number, dimensionMoney: number): UnitTypeDto => ({
+    createUnitTypes = (
+      id: string,
+      name = '',
+      localizedTypeName = '',
+      iconName: string = '',
+      dimensionLength: number,
+      dimensionTime: number,
+      dimensionWeight: number,
+      dimensionMoney: number
+    ): UnitTypeDto => ({
       id,
       typeName: name || `name-${id}`,
       localizedTypeName,
       iconName,
-      dimensionLength, dimensionTime, dimensionWeight, dimensionMoney
+      dimensionLength,
+      dimensionTime,
+      dimensionWeight,
+      dimensionMoney,
     });
 
     createUnitOfMeasureAndMetadata = (
@@ -93,7 +105,7 @@ describe('Units Reducer', () => {
     ): UnitOfMeasureAndMetadata => ({
       uom,
       unitSystem,
-      unitType
+      unitType,
     });
   });
 
@@ -180,7 +192,7 @@ describe('Units Reducer', () => {
         const action = new UnitOfMeasureAndMetadataError({
           id: 'PRODUCT-AAA',
           message: 'Create Unit Error',
-          type: 'create'
+          type: 'create',
         });
         const result: UnitsState = unitsReducer(initialStateUnits, action);
         expect(result.unitOfMeasureAndMetadataError).toBeDefined();
@@ -217,7 +229,7 @@ describe('Units Reducer', () => {
         const unitsErrorAction = new UnitOfMeasureAndMetadataError({
           id: 'PRODUCT-AAA',
           message: 'Create Unit Error',
-          type: 'create'
+          type: 'create',
         });
         const unitsErrorResult: UnitsState = unitsReducer(initialStateUnits, unitsErrorAction);
 

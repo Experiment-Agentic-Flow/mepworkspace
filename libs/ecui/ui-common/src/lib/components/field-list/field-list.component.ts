@@ -1,8 +1,8 @@
 import { Component, Input, Output, EventEmitter, ViewChild, ElementRef, OnChanges, SimpleChange } from '@angular/core';
 import { FieldChooserFieldInfo, FieldInfoSelectionMode } from './field-chooser-field-info';
 import { FieldInfoHeader, FieldInfoHeaderMode } from './field-info-header';
-import $ from "jquery";
-import { DisplayCategory } from "@hcworkspace/ecui/utils-common";
+import $ from 'jquery';
+import { DisplayCategory } from '@hcworkspace/ecui/utils-common';
 import { KeyboardEventKey } from '../common/keyboard';
 import { SearchPipe } from '@hcworkspace/ecui/utils-common';
 import { NgTemplateOutlet, NgClass } from '@angular/common';
@@ -13,7 +13,7 @@ import { CustomCheckBoxComponent } from '../custom-checkbox/custom-checkbox.comp
   selector: 'twineworkspace-field-list',
   templateUrl: './field-list.component.html',
   styleUrls: ['./field-list.component.scss'],
-  imports: [NgTemplateOutlet, ClickOnEnterOrSpaceDirective, NgClass, CustomCheckBoxComponent]
+  imports: [NgTemplateOutlet, ClickOnEnterOrSpaceDirective, NgClass, CustomCheckBoxComponent],
 })
 export class FieldListComponent implements OnChanges {
   @ViewChild('fieldContainer') fieldContainer: ElementRef;
@@ -33,53 +33,59 @@ export class FieldListComponent implements OnChanges {
   @Output() searchedCount = new EventEmitter<number>();
 
   @Input() set searchText(value: string) {
-    this.search(value)
+    this.search(value);
   }
   get searchText() {
-    return this._searchText
+    return this._searchText;
   }
   private _searchText = '';
 
   private data: FieldChooserFieldInfo[] = [];
 
-  categorisedData: { [headerName: string]: { data: FieldChooserFieldInfo[], header: FieldInfoHeader, result: FieldChooserFieldInfo[] } } = {};
+  categorisedData: {
+    [headerName: string]: { data: FieldChooserFieldInfo[]; header: FieldInfoHeader; result: FieldChooserFieldInfo[] };
+  } = {};
   categories: string[] = [];
 
   ngOnChanges(changes: { [propKey: string]: SimpleChange }) {
     let refreshList = false;
     for (const propName in changes) {
-      if (propName === "displayCategories" || propName === "disabledMembers" || propName === "hiddenMembers") {
+      if (propName === 'displayCategories' || propName === 'disabledMembers' || propName === 'hiddenMembers') {
         refreshList = true;
       }
     }
 
     if (refreshList) {
-      this.data = this.getFieldInfoFromDisplayCategories(this.displayCategories, this.disabledMembers, this.hiddenMembers);
+      this.data = this.getFieldInfoFromDisplayCategories(
+        this.displayCategories,
+        this.disabledMembers,
+        this.hiddenMembers
+      );
       this.categoriseDataByHeader();
     }
     if (this.selectAll && !this.clearAll) {
       this.data.forEach((d) => (d.isChecked = this.selectAll));
-      const selectedIds = this.data.filter(d => !d.isDisabled && d.isChecked).map(d => d.key);
+      const selectedIds = this.data.filter((d) => !d.isDisabled && d.isChecked).map((d) => d.key);
       this.selectedIds.emit(selectedIds);
     }
     if (this.clearAll && !this.selectAll) {
       this.data.forEach((d) => (d.isChecked = !this.clearAll));
-      const selectedIds = this.data.filter(d => !d.isDisabled && d.isChecked).map(d => d.key);
+      const selectedIds = this.data.filter((d) => !d.isDisabled && d.isChecked).map((d) => d.key);
       this.selectedFields = [];
       this.selectedIds.emit(selectedIds);
     }
-    if (this.selectedFields && this.selectedFields.length > 0 ) {
+    if (this.selectedFields && this.selectedFields.length > 0) {
       this.selectedFields.forEach((field) => {
         if (field) {
-          let data = this.data.find(d => d.key === field);
+          let data = this.data.find((d) => d.key === field);
           if (data) {
             data.isChecked = true;
           } else if (data && this.clearAll) {
             data.isChecked = false;
           }
         }
-      });;
-      const selectedIds = this.data.filter(d => !d.isDisabled && d.isChecked).map(d => d.key);
+      });
+      const selectedIds = this.data.filter((d) => !d.isDisabled && d.isChecked).map((d) => d.key);
       this.selectedIds.emit(selectedIds);
     }
   }
@@ -93,7 +99,7 @@ export class FieldListComponent implements OnChanges {
 
       if (this.selectionMode === FieldInfoSelectionMode.Multiple) {
         item.isChecked = !item.isChecked;
-        selectedIds = this.data.filter(d => !d.isDisabled && d.isChecked).map(d => d.key);
+        selectedIds = this.data.filter((d) => !d.isDisabled && d.isChecked).map((d) => d.key);
       }
 
       this.selectedIds.emit(selectedIds);
@@ -102,7 +108,11 @@ export class FieldListComponent implements OnChanges {
   }
 
   onKeyDownItem(event: KeyboardEvent, type: string = 'field', item?: FieldInfoHeader) {
-    if (event.key === KeyboardEventKey.ArrowUp || event.key === KeyboardEventKey.ArrowDown || event.key === KeyboardEventKey.Space) {
+    if (
+      event.key === KeyboardEventKey.ArrowUp ||
+      event.key === KeyboardEventKey.ArrowDown ||
+      event.key === KeyboardEventKey.Space
+    ) {
       event.stopPropagation();
       event.preventDefault();
     }
@@ -151,13 +161,15 @@ export class FieldListComponent implements OnChanges {
     this.categories = [];
 
     if (this.data && this.data.length > 0) {
-
-      this.data.forEach(d => {
+      this.data.forEach((d) => {
         let category = (d.headerName || '').trim();
-        category = (category === '' ? 'unknown' : category);
+        category = category === '' ? 'unknown' : category;
 
-        this.categorisedData[category] = this.categorisedData[category] ||
-          { data: [], header: new FieldInfoHeader(d.headerName, d.headerIcon), result: [] };
+        this.categorisedData[category] = this.categorisedData[category] || {
+          data: [],
+          header: new FieldInfoHeader(d.headerName, d.headerIcon),
+          result: [],
+        };
         this.categorisedData[category].data.push(d);
         // Copy to result as well
         this.categorisedData[category].result.push(d);
@@ -171,14 +183,18 @@ export class FieldListComponent implements OnChanges {
     }
   }
 
-  private getFieldInfoFromDisplayCategories(displayCategories: DisplayCategory[], disabledMembers: string[], hiddenMembers: string[]): FieldChooserFieldInfo[] {
-    const fields = []
+  private getFieldInfoFromDisplayCategories(
+    displayCategories: DisplayCategory[],
+    disabledMembers: string[],
+    hiddenMembers: string[]
+  ): FieldChooserFieldInfo[] {
+    const fields = [];
 
-    displayCategories.forEach(dc => {
-      dc.members.forEach(member => {
+    displayCategories.forEach((dc) => {
+      dc.members.forEach((member) => {
         const field = new FieldChooserFieldInfo(member[dc.memberKeyProperty], member[dc.memberNameProperty]);
-        if (!hiddenMembers.some(dm => dm === field.key)) {
-          field.isChecked = disabledMembers.some(dm => dm === field.key);
+        if (!hiddenMembers.some((dm) => dm === field.key)) {
+          field.isChecked = disabledMembers.some((dm) => dm === field.key);
           field.isDisabled = field.isChecked;
           field.headerIcon = dc.iconName;
           field.headerName = dc.categoryName;
@@ -196,8 +212,13 @@ export class FieldListComponent implements OnChanges {
     const searchPipe = new SearchPipe();
 
     // Use search pipe in code
-    Object.keys(this.categorisedData).forEach(key => {
-      const found = searchPipe.transform(this.categorisedData[key].data, this._searchText, this.searchTextMinLength, 'displayName');
+    Object.keys(this.categorisedData).forEach((key) => {
+      const found = searchPipe.transform(
+        this.categorisedData[key].data,
+        this._searchText,
+        this.searchTextMinLength,
+        'displayName'
+      );
       // store its findings in result
       this.categorisedData[key].result = [...found];
       total += found.length;

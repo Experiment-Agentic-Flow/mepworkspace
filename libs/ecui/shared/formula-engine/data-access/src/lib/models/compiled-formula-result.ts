@@ -8,7 +8,7 @@ export class CompiledFormulaResult {
   variablesReferenced: string[];
   supportFormulasReferenced: string[];
   unitsReferenced: string[];
-  itemPropertiesUpdated: { [key: string]: (boolean | number | string | Date | object); }; // may need subproperties;
+  itemPropertiesUpdated: { [key: string]: boolean | number | string | Date | object }; // may need subproperties;
 
   constructor() {
     this.id = null;

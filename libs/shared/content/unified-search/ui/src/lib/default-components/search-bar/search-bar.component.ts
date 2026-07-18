@@ -8,7 +8,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
   selector: 'mep-content-search-search-bar',
   templateUrl: './search-bar.component.html',
   styleUrls: ['./search-bar.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class SearchBarComponent implements ISearchPanelComponent {
   @Input() config: SearchComponentConfig;
@@ -18,11 +18,14 @@ export class SearchBarComponent implements ISearchPanelComponent {
   clearSearch: EventEmitter<void> = new EventEmitter();
   searchProviderChanged: EventEmitter<string> = new EventEmitter();
 
-  searchProviders = new Array<{ id: string; name: string; key?: string; }>();
+  searchProviders = new Array<{ id: string; name: string; key?: string }>();
   selectedSearchProviderId = '';
   hideProviderDropdown = false;
 
-  constructor(private toastService: MepToastService, private translocoService: TranslocoService) {}
+  constructor(
+    private toastService: MepToastService,
+    private translocoService: TranslocoService
+  ) {}
 
   onSearch() {
     const searchTerm = this.searchText?.trim();

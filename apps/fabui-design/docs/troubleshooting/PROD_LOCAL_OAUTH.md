@@ -19,7 +19,7 @@ Production Trimble Identity does **not** have `http://localhost:4201/login` regi
 an allowed redirect URI, so the normal OAuth login will fail with:
 
 ```json
-{"error": "invalid_grant", "error_description": "redirect_uri 'http://localhost:4201/login' is invalid."}
+{ "error": "invalid_grant", "error_description": "redirect_uri 'http://localhost:4201/login' is invalid." }
 ```
 
 Use the **bearer token handoff** instead:
@@ -85,14 +85,14 @@ login flow will work without the token workaround. Add these URIs:
 
 ## Troubleshooting
 
-| Problem | Solution |
-|---|---|
-| `Port 4201 is already in use` | Stop the other process (`lsof -i :4201`) or use `-- --port 4208`, but remember to adjust the `?accesstoken=` URL accordingly. |
+| Problem                                    | Solution                                                                                                                                               |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `Port 4201 is already in use`              | Stop the other process (`lsof -i :4201`) or use `-- --port 4208`, but remember to adjust the `?accesstoken=` URL accordingly.                          |
 | `Unsupported environment type: prod-local` | Rebuild — `app.module.ts` maps `prod-local` to `prod` for `ENVIRONMENT_TYPE`. Make sure your branch has the `resolvePlatformEnvironmentType()` change. |
-| `invalid_grant` on login | Expected. Use the bearer token handoff (Steps 1-2 above). |
-| 401 errors after a while | Token expired. Get a fresh one from prod (repeat Step 1). |
-| CORS errors on Corsa API | Prod Corsa may reject `Origin: http://localhost:4201`. Follow-up: add a `proxy.conf.json` for the Angular dev server. |
-| No `xhr` requests in Network | Navigate to a data page (Projects list, project dashboard). Static pages like the 3D viewer with "No Model Loaded" don't make API calls. |
+| `invalid_grant` on login                   | Expected. Use the bearer token handoff (Steps 1-2 above).                                                                                              |
+| 401 errors after a while                   | Token expired. Get a fresh one from prod (repeat Step 1).                                                                                              |
+| CORS errors on Corsa API                   | Prod Corsa may reject `Origin: http://localhost:4201`. Follow-up: add a `proxy.conf.json` for the Angular dev server.                                  |
+| No `xhr` requests in Network               | Navigate to a data page (Projects list, project dashboard). Static pages like the 3D viewer with "No Model Loaded" don't make API calls.               |
 
 ## Related files
 

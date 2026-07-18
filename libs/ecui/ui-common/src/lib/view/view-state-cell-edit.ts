@@ -1,29 +1,32 @@
-import { ViewInfo } from "./view-info";
+import { ViewInfo } from './view-info';
 import { ColumnInfo } from '@hcworkspace/ecui/utils-common-model';
-import { ViewRec } from "./view-rec.interface"
-import { ViewTable } from "./view-table";
+import { ViewRec } from './view-rec.interface';
+import { ViewTable } from './view-table';
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
-import { FormatParse } from "@hcworkspace/ecui/utils-common";
-import { FieldFormat, FieldFormatMode, FieldFormatShow } from "@hcworkspace/ecui/utils-common";
-import { Undefined } from "@hcworkspace/ecui/utils-common";;
+import { FormatParse } from '@hcworkspace/ecui/utils-common';
+import { FieldFormat, FieldFormatMode, FieldFormatShow } from '@hcworkspace/ecui/utils-common';
+import { Undefined } from '@hcworkspace/ecui/utils-common';
 import { DataEntryMode } from '@hcworkspace/ecui/utils-common-model';
 import { ChangeMethod } from '@hcworkspace/ecui/utils-common-model';
 
 // avoid circular reference by providing just what we need from the real ViewState
 interface ViewState {
   getViewInfo: () => ViewInfo;
-  applyUserChange: (viewRec: ViewRec, fieldName: string, editValue: any, method: ChangeMethod, recTypeId?: string) => boolean;
+  applyUserChange: (
+    viewRec: ViewRec,
+    fieldName: string,
+    editValue: any,
+    method: ChangeMethod,
+    recTypeId?: string
+  ) => boolean;
   fieldChangeAllowed: (viewRec: ViewRec, fieldName: string, changeMethod: ChangeMethod) => boolean;
   getFieldValue: (viewRec: ViewRec, fieldName: string) => any;
   viewTable: ViewTable;
 }
 
-
 // this manages column state in response to user interactions.  So any commands that operate on rows should go through this
 export class ViewStateCellEdit {
-  constructor(private viewState: ViewState) {
-
-  }
+  constructor(private viewState: ViewState) {}
 
   // ========================================================
   //
@@ -32,7 +35,6 @@ export class ViewStateCellEdit {
 
   // take the text a user entered and converts it to the data value it should be using the columns format
   gridEditTextToFieldValue(column: ColumnInfo, valueText: string): any {
-
     if (column === undefined) {
       //OTM Logger.assert(false, "null column");
       return undefined;
@@ -55,11 +57,11 @@ export class ViewStateCellEdit {
         break;
 
       case DataType.Boolean:
-        value = !(!valueText || valueText === " " || valueText.toLowerCase() === "false");
+        value = !(!valueText || valueText === ' ' || valueText.toLowerCase() === 'false');
         break;
 
       case DataType.String:
-        value = !valueText ? "" : valueText;
+        value = !valueText ? '' : valueText;
         // TODO: decide if this is the best wat to handle this.
         if (column.maxLengthOrValue !== undefined && value.length > column.maxLengthOrValue) {
           value = value.substr(0, column.maxLengthOrValue);
@@ -70,10 +72,7 @@ export class ViewStateCellEdit {
     return value;
   }
 
-
-
   public cellEditEnded(stringValue: string, viewRec: ViewRec, column: ColumnInfo): boolean {
-
     if (viewRec === undefined) {
       return false;
     }
@@ -99,7 +98,6 @@ export class ViewStateCellEdit {
     if (viewRec === undefined) {
       return cancelEdit;
     }
-
 
     if (column === undefined) {
       return cancelEdit;
@@ -133,7 +131,7 @@ export class ViewStateCellEdit {
 
     // }
 
-    return ! this.viewState.fieldChangeAllowed(viewRec, column.fieldName, ChangeMethod.CellEdit);
+    return !this.viewState.fieldChangeAllowed(viewRec, column.fieldName, ChangeMethod.CellEdit);
   }
 
   // Get the text to display in an editable cell on the grid.
@@ -141,13 +139,12 @@ export class ViewStateCellEdit {
   // to show "-12.34".  Or "2.000" should show "2".  Excel does this, as does WinEst
   // getGridEditText(row: ViewRow, column: Column): string {
   public getGridEditText(viewRec: ViewRec, column: ColumnInfo, blankIfDefault = false): string {
-
     if (column === undefined) {
-      return "";
+      return '';
     }
 
     if (viewRec === undefined) {
-      return "";
+      return '';
     }
 
     let cellText: string | undefined;
@@ -162,7 +159,7 @@ export class ViewStateCellEdit {
 
         value = Undefined.toValue(value, 0);
         if (blankIfDefault && value === 0) {
-          cellText = "";
+          cellText = '';
         } else {
           // transform the columns format string to one appropriate for editing text
           fieldFormat.fieldFormatMode = FieldFormatMode.NumberVariableDecimal;
@@ -179,14 +176,14 @@ export class ViewStateCellEdit {
       case DataType.Boolean:
         value = Object.defaultIfUndefined<boolean>(value, false);
         if (blankIfDefault && value === false) {
-          cellText = "";
+          cellText = '';
         } else {
           cellText = FormatParse.getFormattedBooleanText(value, format, viewRec);
         }
         break;
 
       case DataType.String:
-        value = Object.defaultIfUndefined<string>(value, "");
+        value = Object.defaultIfUndefined<string>(value, '');
         cellText = value;
         break;
 
@@ -202,10 +199,10 @@ export class ViewStateCellEdit {
         }
 
         if (blankIfDefault && date.toString() === emptyDate.toString()) {
-          cellText = "";
+          cellText = '';
         } else {
-          format = "";//TODO
-          cellText = date.toISOString();//LocaleFormats.getFormattedDateText(date, format);
+          format = ''; //TODO
+          cellText = date.toISOString(); //LocaleFormats.getFormattedDateText(date, format);
         }
         break;
 
@@ -214,8 +211,6 @@ export class ViewStateCellEdit {
         break;
     }
 
-    return Object.defaultIfUndefined<string>(cellText, "");
+    return Object.defaultIfUndefined<string>(cellText, '');
   }
-
-
 }

@@ -42,9 +42,7 @@ describe('AutoRenameEffects', () => {
         { pngPath: 'img-1', id: 'id-1', name: 'name-1' },
         { pngPath: 'img-2', id: 'id-2', name: 'name-2' },
       ] as Drawing[]),
-      allActiveAndInactiveDrawings$: of([
-        { pngPath: 'img-1', id: 'id-1', name: 'Old_name-1' }
-      ] as Drawing[]),
+      allActiveAndInactiveDrawings$: of([{ pngPath: 'img-1', id: 'id-1', name: 'Old_name-1' }] as Drawing[]),
     });
 
     TestBed.configureTestingModule({
@@ -93,13 +91,11 @@ describe('AutoRenameEffects', () => {
       store.overrideSelector(AutoRenameSelectors.getSheetNumberSnapshotImageUrl, 'sheet-number-shapshot-image-url');
       const coordinates = {} as PatternSearchArea;
       const autoRenameDrawingImageService = TestBed.inject(AutoRenameDrawingImageService);
-      jest
-        .spyOn(autoRenameDrawingImageService, 'getCroppedImageDataURLs')
-        .mockImplementation((_coordinates, url) => {
-          if (url === 'image-url-1') {
-            return Promise.resolve(['croppedSnapshotUrl']);
-          }
-        });
+      jest.spyOn(autoRenameDrawingImageService, 'getCroppedImageDataURLs').mockImplementation((_coordinates, url) => {
+        if (url === 'image-url-1') {
+          return Promise.resolve(['croppedSnapshotUrl']);
+        }
+      });
       const effect = TestBed.inject(AutoRenameEffects);
       const emits = [];
       effect.drawingNameSnapshotCrop$.subscribe((action) => emits.push(action));
@@ -124,13 +120,11 @@ describe('AutoRenameEffects', () => {
       store.overrideSelector(AutoRenameSelectors.getSheetNumberSnapshotImageUrl, '');
       const coordinates = {} as PatternSearchArea;
       const autoRenameDrawingImageService = TestBed.inject(AutoRenameDrawingImageService);
-      jest
-        .spyOn(autoRenameDrawingImageService, 'getCroppedImageDataURLs')
-        .mockImplementation((_coordinates, url) => {
-          if (url === 'image-url-1') {
-            return Promise.resolve(['croppedSnapshotUrl']);
-          }
-        });
+      jest.spyOn(autoRenameDrawingImageService, 'getCroppedImageDataURLs').mockImplementation((_coordinates, url) => {
+        if (url === 'image-url-1') {
+          return Promise.resolve(['croppedSnapshotUrl']);
+        }
+      });
       const effect = TestBed.inject(AutoRenameEffects);
       const emits = [];
       effect.drawingNameSnapshotCrop$.subscribe((action) => emits.push(action));
@@ -522,7 +516,10 @@ describe('AutoRenameEffects', () => {
         })
       );
 
-      expect(nameFormatterService.formatOCRDrawingsResults).toHaveBeenCalledWith([{}],[{ pngPath: 'img-1', id: 'id-1', name: 'Old_name-1' }])
+      expect(nameFormatterService.formatOCRDrawingsResults).toHaveBeenCalledWith(
+        [{}],
+        [{ pngPath: 'img-1', id: 'id-1', name: 'Old_name-1' }]
+      );
     });
   });
 

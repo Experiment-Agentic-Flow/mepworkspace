@@ -490,9 +490,11 @@ describe('DrawingCompareProcessor', () => {
     it('should resolve with an image configured with properties and background image center when background image exists', async () => {
       const imagePath = 'blah://location/of/manual.svg';
       const mockImg = new fabric.Image(undefined);
-      const fromURLSpy = jest.spyOn(fabric.Image, 'fromURL').mockImplementation((url: any, callback: any, options: any) => {
-        callback(mockImg);
-      });
+      const fromURLSpy = jest
+        .spyOn(fabric.Image, 'fromURL')
+        .mockImplementation((url: any, callback: any, options: any) => {
+          callback(mockImg);
+        });
       ActiveCanvas.backgroundCanvas.backgroundImage = { top: 200, left: 300 } as fabric.Image;
 
       const result = await drawingCompareProcessor.getManualAlignImage(imagePath);

@@ -1,19 +1,19 @@
 .crumb-title {
-    color: #252A2E;
-    font-size: 20px;
-    font-weight: 300;
+  color: #252a2e;
+  font-size: 20px;
+  font-weight: 300;
 }
 
 .crumb-bar {
-    overflow-x: hidden;
+  overflow-x: hidden;
 }
 
 .crumb-width {
-    max-width: 600px;
+  max-width: 600px;
 }
 
 .crumb-color {
-    cursor: pointer;
-    font-weight: 400;
-    color: #0063A3
+  cursor: pointer;
+  font-weight: 400;
+  color: #0063a3;
 }

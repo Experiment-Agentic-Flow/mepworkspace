@@ -103,60 +103,60 @@
 
   <!-- Work Package List: hidden during initial data load to avoid empty-state flash -->
   @if (fabricationDataInitialized() || !hasLoadedModels()) {
-  <fabui-work-package-list
-    [workPackages]="sortedViewerWorkPackages()"
-    [allAssemblies]="allAssemblies()"
-    [activeWorkPackageId]="editingWorkPackage()?.id || selectedWorkPackageId()"
-    [highlightedWpId]="lastCreatedWpId() || lastSavedWpId()"
-    [expandedWpId]="expandedWpId()"
-    [assemblySubFocusId]="viewerAssemblySubFocusId()"
-    [looseComponentsActive]="looseComponentsPanelActive()"
-    [showInlineAssemblyForm]="showAssemblyForm()"
-    [assemblyFormExpandedWpId]="expandedWpId()"
-    [assemblyFormSelectedCount]="selectedElementIds().length"
-    [assemblyFormSelectedElementIds]="selectedElementIds()"
-    [assemblyFormLoosePartToWpMap]="loosePartToWpMap()"
-    [assemblyFormWorkPackages]="sortedViewerWorkPackages()"
-    [assemblyFormLoading]="loading()"
-    [assemblyFormEditingAssembly]="editingAssemblyInWp()"
-    [disabled]="showForm() || showGroupForm()"
-    [assemblyFormLocksSiblingRows]="showAssemblyForm() || showGroupForm()"
-    [looseActiveGroupId]="looseActiveGroupId()"
-    [allowFabricationCreate]="allowFabricationCreate()"
-    (workPackageClicked)="onWorkPackageClick($event)"
-    (openInFocusRequested)="openInFocusRequested.emit($event)"
-    (editRequested)="onEditWorkPackage($event)"
-    (deleteRequested)="onDeleteWorkPackage($event)"
-    (assemblySelected)="onAssemblySelectedInWp($event)"
-    (assemblyOpenInFocusRequested)="openInFocusRequested.emit($event)"
-    (assemblyEditRequested)="onAssemblyEditInWp($event)"
-    (assemblyDeleteRequested)="onAssemblyDeleteInWp($event)"
-    (createAssemblyInWpRequested)="onCreateAssemblyInWp($event)"
-    (looseComponentsClicked)="onLooseComponentsClicked($event)"
-    (createAssemblyFromLooseRequested)="onCreateAssemblyFromLoose($event)"
-    (assemblyFormSubmitted)="onAssemblyFormSubmitted($event)"
-    (assemblyFormCancelRequested)="onCancelAssemblyForm()"
-    (startCreateGroupRequested)="onStartCreateGroup($event)"
-    (groupRenameRequested)="onGroupRename($event)"
-    (groupDeleteRequested)="onGroupDelete($event)"
-    (groupLooseComponentsClicked)="onGroupLooseComponentsClicked($event)"
-  >
-  </fabui-work-package-list>
-  @if (unassignedWorkPackages().length > 0 && !showForm() && !showGroupForm()) {
-    <fabui-unassigned-wp-list
-      [workPackages]="unassignedWorkPackages()"
-      [disabled]="!allowFabricationCreate()"
-      (editRequested)="onEditUnassignedWorkPackage($event)"
-    />
-  }
+    <fabui-work-package-list
+      [workPackages]="sortedViewerWorkPackages()"
+      [allAssemblies]="allAssemblies()"
+      [activeWorkPackageId]="editingWorkPackage()?.id || selectedWorkPackageId()"
+      [highlightedWpId]="lastCreatedWpId() || lastSavedWpId()"
+      [expandedWpId]="expandedWpId()"
+      [assemblySubFocusId]="viewerAssemblySubFocusId()"
+      [looseComponentsActive]="looseComponentsPanelActive()"
+      [showInlineAssemblyForm]="showAssemblyForm()"
+      [assemblyFormExpandedWpId]="expandedWpId()"
+      [assemblyFormSelectedCount]="selectedElementIds().length"
+      [assemblyFormSelectedElementIds]="selectedElementIds()"
+      [assemblyFormLoosePartToWpMap]="loosePartToWpMap()"
+      [assemblyFormWorkPackages]="sortedViewerWorkPackages()"
+      [assemblyFormLoading]="loading()"
+      [assemblyFormEditingAssembly]="editingAssemblyInWp()"
+      [disabled]="showForm() || showGroupForm()"
+      [assemblyFormLocksSiblingRows]="showAssemblyForm() || showGroupForm()"
+      [looseActiveGroupId]="looseActiveGroupId()"
+      [allowFabricationCreate]="allowFabricationCreate()"
+      (workPackageClicked)="onWorkPackageClick($event)"
+      (openInFocusRequested)="openInFocusRequested.emit($event)"
+      (editRequested)="onEditWorkPackage($event)"
+      (deleteRequested)="onDeleteWorkPackage($event)"
+      (assemblySelected)="onAssemblySelectedInWp($event)"
+      (assemblyOpenInFocusRequested)="openInFocusRequested.emit($event)"
+      (assemblyEditRequested)="onAssemblyEditInWp($event)"
+      (assemblyDeleteRequested)="onAssemblyDeleteInWp($event)"
+      (createAssemblyInWpRequested)="onCreateAssemblyInWp($event)"
+      (looseComponentsClicked)="onLooseComponentsClicked($event)"
+      (createAssemblyFromLooseRequested)="onCreateAssemblyFromLoose($event)"
+      (assemblyFormSubmitted)="onAssemblyFormSubmitted($event)"
+      (assemblyFormCancelRequested)="onCancelAssemblyForm()"
+      (startCreateGroupRequested)="onStartCreateGroup($event)"
+      (groupRenameRequested)="onGroupRename($event)"
+      (groupDeleteRequested)="onGroupDelete($event)"
+      (groupLooseComponentsClicked)="onGroupLooseComponentsClicked($event)"
+    >
+    </fabui-work-package-list>
+    @if (unassignedWorkPackages().length > 0 && !showForm() && !showGroupForm()) {
+      <fabui-unassigned-wp-list
+        [workPackages]="unassignedWorkPackages()"
+        [disabled]="!allowFabricationCreate()"
+        (editRequested)="onEditUnassignedWorkPackage($event)"
+      />
+    }
   }
 
   <modus-wc-modal [attr.modal-id]="assignConfirmModalId" (close)="onAssignConfirmModalClose()">
     <span slot="header">Assign to Model</span>
     <div slot="content">
       <p>
-        Assign <strong>{{ assignConfirmWorkPackageName() }}</strong> to
-        <strong>{{ assignConfirmModelName() }}</strong>?
+        Assign <strong>{{ assignConfirmWorkPackageName() }}</strong> to <strong>{{ assignConfirmModelName() }}</strong
+        >?
       </p>
       <p class="assign-confirm-hint">Saving will link this work package to the current model.</p>
     </div>
@@ -173,8 +173,7 @@
   @if (devMode()) {
     <div class="dev-seed-export">
       @if (showCopySeedToast() && copySeedToastMessage()) {
-        <modus-wc-alert variant="success" [alertTitle]="copySeedToastMessage()!" icon="check_circle">
-        </modus-wc-alert>
+        <modus-wc-alert variant="success" [alertTitle]="copySeedToastMessage()!" icon="check_circle"> </modus-wc-alert>
       }
       <modus-wc-button variant="outlined" color="secondary" size="sm" (buttonClick)="onCopySeedToClipboard()">
         Copy Seed to Clipboard

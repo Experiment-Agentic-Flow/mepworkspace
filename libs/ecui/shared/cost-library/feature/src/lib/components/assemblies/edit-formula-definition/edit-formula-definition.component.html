@@ -1,5 +1,8 @@
-<div *transloco="let tl" style="padding-left: 5px;">
-  <div class="row justify-content-between" style="margin-left: 10px; margin-top: 10px; margin-right: 30px; width:200px">
+<div *transloco="let tl" style="padding-left: 5px">
+  <div
+    class="row justify-content-between"
+    style="margin-left: 10px; margin-top: 10px; margin-right: 30px; width: 200px"
+  >
     <div class="col">
       <auto-complete
         [rightIconIsMaterial]="true"
@@ -9,7 +12,7 @@
         inputDivHeight="38px"
         width="100%"
         menuWidth="100%"
-        [id]="elementID+'unit-combo'"
+        [id]="elementID + 'unit-combo'"
         label="{{ tl('costLibrary.createAssembly.formulaHeader.unit') }}"
         [title]="toolTipFormulaUnitLogic"
         [includeMagicLabel]="true"
@@ -23,93 +26,89 @@
         [isBubbleErrorToolTip]="true"
         (suggestionEntered)="onUnitEntered()"
         [disabled]="isDisable"
-        (focusEventAutoComplete)= "onFocusUnit()"
-        >
+        (focusEventAutoComplete)="onFocusUnit()"
+      >
       </auto-complete>
     </div>
   </div>
 
   <!-- error notification hint -->
   @if (errorMessage) {
-    <div class="row justify-content-between" style="margin-left: 10px; margin-top: 10px; margin-right: 30px;width:314px; color: #E72B2D">
-      <div >
-        <i class="ticons ticons-error pr-2" style="line-height: inherit;"></i>
-        <span class="errorDetails">{{ tl('costLibrary.createAssembly.general.errorNotification') }}</span></div>
-      </div>
-    }
-
     <div
       class="row justify-content-between"
-      style="margin-top: 10px; font-size: 15px;"
-      >
+      style="margin-left: 10px; margin-top: 10px; margin-right: 30px; width: 314px; color: #e72b2d"
+    >
+      <div>
+        <i class="ticons ticons-error pr-2" style="line-height: inherit"></i>
+        <span class="errorDetails">{{ tl('costLibrary.createAssembly.general.errorNotification') }}</span>
+      </div>
+    </div>
+  }
+
+  <div class="row justify-content-between" style="margin-top: 10px; font-size: 15px">
+    <div class="col ml-3 mr-3">
+      <div class="form-group mb-3">
+        <label class="text-area-label" style="padding-bottom: 18px" for="formulaFieldControlTextarea">{{
+          tl('costLibrary.createAssembly.formulaHeader.formula')
+        }}</label>
+        <textarea
+          #definitionTextArea
+          spellcheck="false"
+          class="form-control text-area scroll-panel"
+          id="formulaFieldControlTextarea"
+          style="overflow: auto"
+          placeholder="{{ tl('costLibrary.createAssembly.formulaHeader.definitionPlaceholder') }}"
+          [(ngModel)]="formulaDefinitionLogic.value"
+          (keydown)="onDefinitionKeydown($event)"
+          (focusout)="onDefinitionFocusOut()"
+          (focus)="onFocusDefinition()"
+          [rows]="definitionRowCount"
+          [disabled]="isDisable"
+          [rows]="definitionRowCount"
+        ></textarea>
+      </div>
+    </div>
+  </div>
+
+  @if (errorMessage) {
+    <div class="row justify-content-between" style="margin-right: 18px; margin-top: 10px; font-size: 15px">
       <div class="col ml-3 mr-3">
-        <div class="form-group mb-3">
-          <label class="text-area-label" style="padding-bottom: 18px;" for="formulaFieldControlTextarea">{{
-            tl('costLibrary.createAssembly.formulaHeader.formula')
+        <div class="form-group mb-0">
+          <label class="text-area-label" style="padding-bottom: 18px" for="errorFieldControlTextarea">{{
+            tl('costLibrary.createAssembly.formulaHeader.definitionErrorLabel')
           }}</label>
-          <textarea #definitionTextArea
-            spellcheck="false"
-            class="form-control text-area scroll-panel"
-            id="formulaFieldControlTextarea"
-            style="overflow: auto;"
-            placeholder="{{ tl('costLibrary.createAssembly.formulaHeader.definitionPlaceholder') }}"
-            [(ngModel)]="formulaDefinitionLogic.value"
-            (keydown)="onDefinitionKeydown($event)"
-            (focusout)="onDefinitionFocusOut()"
-            (focus)="onFocusDefinition()"
-            [rows]="definitionRowCount"
-            [disabled]="isDisable"
-            [rows]="definitionRowCount"
+          <textarea
+            class="form-control text-area-error scroll-panel"
+            id="errorFieldControlTextarea"
+            rows="5"
+            [(ngModel)]="errorMessage"
+            [disabled]="true"
           ></textarea>
         </div>
       </div>
     </div>
+  }
 
-    @if (errorMessage) {
-      <div
-        class="row justify-content-between"
-        style="margin-right: 18px; margin-top: 10px; font-size: 15px;"
-        >
-        <div class="col ml-3 mr-3">
-          <div class="form-group mb-0">
-            <label class="text-area-label" style="padding-bottom: 18px;" for="errorFieldControlTextarea">{{
-              tl('costLibrary.createAssembly.formulaHeader.definitionErrorLabel')
-            }}</label>
-            <textarea
-              class="form-control text-area-error scroll-panel"
-              id="errorFieldControlTextarea"
-              rows="5"
-              [(ngModel)]="errorMessage"
-              [disabled]="true"
-            ></textarea>
-          </div>
+  @if (warningMessage) {
+    <div class="row justify-content-between" style="margin-top: 10px; font-size: 15px">
+      <div class="col ml-3 mr-3">
+        <div class="form-group mb-0 text-area">
+          <label class="text-area-label" style="padding-bottom: 18px" for="warningMessageTextarea">{{
+            tl('takeoffCalculator.warningMessageLabel')
+          }}</label>
+          <textarea
+            class="form-control text-area-warning"
+            id="warningMessageTextarea"
+            rows="3"
+            [(ngModel)]="warningMessage"
+            disabled="true"
+          ></textarea>
         </div>
       </div>
-    }
+    </div>
+  }
 
-    @if (warningMessage) {
-      <div
-        class="row justify-content-between"
-        style="margin-top: 10px; font-size: 15px;"
-        >
-        <div class="col ml-3 mr-3">
-          <div class="form-group mb-0 text-area">
-            <label class="text-area-label" style="padding-bottom: 18px;" for="warningMessageTextarea">{{
-              tl('takeoffCalculator.warningMessageLabel')
-            }}</label>
-            <textarea
-              class="form-control text-area-warning"
-              id="warningMessageTextarea"
-              rows="3"
-              [(ngModel)]="warningMessage"
-              disabled = "true"
-            ></textarea>
-          </div>
-        </div>
-      </div>
-    }
-
-    <!-- <div>
+  <!-- <div>
     <textarea *ngIf="errorMessage"
       class="form-control text-area"
       id="errorFieldControlTextarea"
@@ -118,5 +117,4 @@
       [disabled]="true"
     ></textarea>
   </div> -->
-
 </div>

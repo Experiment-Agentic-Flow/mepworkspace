@@ -124,7 +124,9 @@ export class CheckpointService {
 
   private upsert(next: AssemblyCheckpointStatus): void {
     this.statuses.update((current) => {
-      const index = current.findIndex((entry) => entry.assemblyId === next.assemblyId && entry.checkpointId === next.checkpointId);
+      const index = current.findIndex(
+        (entry) => entry.assemblyId === next.assemblyId && entry.checkpointId === next.checkpointId
+      );
       if (index === -1) return [...current, next];
       const clone = [...current];
       clone[index] = { ...clone[index], ...next };

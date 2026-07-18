@@ -18,7 +18,10 @@ export class DrawingsRenameReviewPopupFacade {
   isImageTextExtractionInProgress$ = this.store.select(AutoRenameSelectors.getIsImageTextExtractionInProgress);
   progressIndicator$ = this.store.select(AutoRenameSelectors.getProgressIndicator);
 
-  constructor(private actions$: Actions, private store: Store) {}
+  constructor(
+    private actions$: Actions,
+    private store: Store
+  ) {}
 
   cancelled() {
     this.store.dispatch(AutoRenameActions.drawingsRenameReviewCancelled());

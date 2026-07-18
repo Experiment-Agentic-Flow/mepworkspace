@@ -31,12 +31,14 @@ describe('ObjectExtensions', () => {
   });
 
   describe('defaultIfUndefined', () => {
-    it('should return default when value is undefined', () => { // COVERAGE_ONLY
+    it('should return default when value is undefined', () => {
+      // COVERAGE_ONLY
       const defaultValue = { id: '2', name: 'default value' };
       expect(Object.defaultIfUndefined(undefined, defaultValue)).toBeDefined();
     });
 
-    it('should return original when value is defined', () => { // COVERAGE_ONLY
+    it('should return original when value is defined', () => {
+      // COVERAGE_ONLY
       const defaultValue = { id: '2', name: 'default value' };
       expect(Object.defaultIfUndefined(testData, defaultValue)).toBeDefined();
     });

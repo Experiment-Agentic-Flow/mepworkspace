@@ -27,8 +27,9 @@ describe('MeasurementUnitsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      providers: [{ provide: TranslocoService, useFactory: () => MockService(TranslocoService, translocoServiceStub) },
-        provideZoneChangeDetection()
+      providers: [
+        { provide: TranslocoService, useFactory: () => MockService(TranslocoService, translocoServiceStub) },
+        provideZoneChangeDetection(),
       ],
       imports: [TranslocoLocaleModule, MeasurementUnitsComponent],
     }).compileComponents();

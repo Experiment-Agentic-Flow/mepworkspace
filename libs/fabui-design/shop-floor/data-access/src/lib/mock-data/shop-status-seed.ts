@@ -298,9 +298,7 @@ function carbonSteelAtQa(assemblyId: string, index: number): AssemblyCheckpointS
       assemblyId,
       checkpointId: 'cp-qa',
       status,
-      ...(status === 'InProgress'
-        ? { startedAt: daysAgo(0, 2), workerId: WORKERS[(index + 3) % WORKERS.length] }
-        : {}),
+      ...(status === 'InProgress' ? { startedAt: daysAgo(0, 2), workerId: WORKERS[(index + 3) % WORKERS.length] } : {}),
     },
   ];
 }
@@ -341,9 +339,7 @@ function carbonSteelAtShipping(assemblyId: string, index: number): AssemblyCheck
       assemblyId,
       checkpointId: 'cp-shipping',
       status,
-      ...(status === 'InProgress'
-        ? { startedAt: daysAgo(0, 1), workerId: WORKERS[index % WORKERS.length] }
-        : {}),
+      ...(status === 'InProgress' ? { startedAt: daysAgo(0, 1), workerId: WORKERS[index % WORKERS.length] } : {}),
     },
   ];
 }
@@ -460,9 +456,7 @@ const unitCheckpointByWorkPackageId = new Map(
   WORK_PACKAGE_UNIT_CHECKPOINT_SEED.map((entry) => [entry.workPackageId, entry])
 );
 
-export function getWorkPackageUnitCheckpoint(
-  workPackageId: string
-): WorkPackageUnitCheckpointStatus | undefined {
+export function getWorkPackageUnitCheckpoint(workPackageId: string): WorkPackageUnitCheckpointStatus | undefined {
   return unitCheckpointByWorkPackageId.get(workPackageId);
 }
 

@@ -2,8 +2,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { provideRouter } from '@angular/router';
-import { TranslocoTestingModule } from "@jsverse/transloco";
-import { TranslocoLocaleModule } from "@jsverse/transloco-locale";
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { Router } from '@angular/router';
 import { TestHelper } from '../../test-helper';
 
@@ -16,7 +16,7 @@ describe('CreationWizardComponent', () => {
   let router: Router;
   let navigateSpy: jest.SpyInstance;
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
         CreationWizardComponent,
@@ -26,13 +26,11 @@ describe('CreationWizardComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
-        TranslocoLocaleModule
+        TranslocoLocaleModule,
       ],
-      providers: [provideRouter([]),
-        provideZoneChangeDetection()
-      ]
+      providers: [provideRouter([]), provideZoneChangeDetection()],
     }).compileComponents();
   });
 
@@ -49,7 +47,8 @@ describe('CreationWizardComponent', () => {
   });
 
   describe('component creation', () => {
-    it("should create", () => { // COVERAGE_ONLY
+    it('should create', () => {
+      // COVERAGE_ONLY
       expect(component).toBeDefined();
     });
 
@@ -57,19 +56,19 @@ describe('CreationWizardComponent', () => {
       const helper = new TestHelper(fixture.debugElement);
 
       // Must have these
-      expect(helper.mustHaveIds(["close-button", "esc-text"])) .toEqual([]);
+      expect(helper.mustHaveIds(['close-button', 'esc-text'])).toEqual([]);
     });
   });
 
   describe('onKeyUp', () => {
-    it("should navigate to returnUrl when Escape is pressed and url matches callerUrl", () => {
+    it('should navigate to returnUrl when Escape is pressed and url matches callerUrl', () => {
       component.onKeyUp({ key: KeyboardEventKey.Escape } as KeyboardEvent);
 
       expect(navigateSpy).toHaveBeenCalledWith([component.returnUrl]);
       expect(navigateSpy).toHaveBeenCalledTimes(1);
     });
 
-    it("should not navigate when Escape is pressed and url does not match callerUrl", () => {
+    it('should not navigate when Escape is pressed and url does not match callerUrl', () => {
       jest.spyOn(router, 'url', 'get').mockReturnValue('/some-other-url' as any);
 
       component.onKeyUp({ key: KeyboardEventKey.Escape } as KeyboardEvent);
@@ -77,7 +76,7 @@ describe('CreationWizardComponent', () => {
       expect(navigateSpy).not.toHaveBeenCalled();
     });
 
-    it("should not navigate when a non-Escape key is pressed", () => {
+    it('should not navigate when a non-Escape key is pressed', () => {
       component.onKeyUp({ key: KeyboardEventKey.F1 } as KeyboardEvent);
 
       expect(navigateSpy).not.toHaveBeenCalled();
@@ -85,21 +84,21 @@ describe('CreationWizardComponent', () => {
   });
 
   describe('onTabKeyEscape', () => {
-    it("should navigate to returnUrl when Enter is pressed and url matches callerUrl", () => {
+    it('should navigate to returnUrl when Enter is pressed and url matches callerUrl', () => {
       component.onTabKeyEscape({ key: KeyboardEventKey.Enter } as KeyboardEvent);
 
       expect(navigateSpy).toHaveBeenCalledWith([component.returnUrl]);
       expect(navigateSpy).toHaveBeenCalledTimes(1);
     });
 
-    it("should navigate to returnUrl when Space is pressed and url matches callerUrl", () => {
+    it('should navigate to returnUrl when Space is pressed and url matches callerUrl', () => {
       component.onTabKeyEscape({ key: KeyboardEventKey.Space } as KeyboardEvent);
 
       expect(navigateSpy).toHaveBeenCalledWith([component.returnUrl]);
       expect(navigateSpy).toHaveBeenCalledTimes(1);
     });
 
-    it("should not navigate when Enter is pressed and url does not match callerUrl", () => {
+    it('should not navigate when Enter is pressed and url does not match callerUrl', () => {
       jest.spyOn(router, 'url', 'get').mockReturnValue('/some-other-url' as any);
 
       component.onTabKeyEscape({ key: KeyboardEventKey.Enter } as KeyboardEvent);
@@ -107,7 +106,7 @@ describe('CreationWizardComponent', () => {
       expect(navigateSpy).not.toHaveBeenCalled();
     });
 
-    it("should not navigate when a non-Enter/Space key is pressed", () => {
+    it('should not navigate when a non-Enter/Space key is pressed', () => {
       component.onTabKeyEscape({ key: KeyboardEventKey.F1 } as KeyboardEvent);
 
       expect(navigateSpy).not.toHaveBeenCalled();
@@ -115,7 +114,7 @@ describe('CreationWizardComponent', () => {
   });
 
   describe('cancel', () => {
-    it("should navigate to returnUrl when router url matches callerUrl", () => {
+    it('should navigate to returnUrl when router url matches callerUrl', () => {
       const calledUrl = `/libraries/costs/create`;
       const returnedUrl = `/libraries`;
       component.callerUrl = calledUrl;
@@ -129,7 +128,7 @@ describe('CreationWizardComponent', () => {
       expect(navigateSpy).toHaveBeenCalledTimes(1);
     });
 
-    it("should not navigate when router url does not match callerUrl", () => {
+    it('should not navigate when router url does not match callerUrl', () => {
       const calledUrl = `/libraries/costs/create`;
       component.callerUrl = calledUrl;
       component.returnUrl = `/libraries`;
@@ -141,5 +140,4 @@ describe('CreationWizardComponent', () => {
       expect(navigateSpy).not.toHaveBeenCalled();
     });
   });
-
 });

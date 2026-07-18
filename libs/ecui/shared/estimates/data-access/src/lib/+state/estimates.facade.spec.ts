@@ -46,7 +46,6 @@ interface TestSchema {
 const estimateURI = 'https://dev-estimateDataTest';
 const config: EstimatesConfig = <any>{ takeoffURI: estimateURI };
 
-
 describe('EstimatesFacade', () => {
   let facade: EstimatesFacade;
   let store: Store<TestSchema>;

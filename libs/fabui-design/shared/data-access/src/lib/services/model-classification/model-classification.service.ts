@@ -29,10 +29,12 @@ const DEMO_PROJECTS_WITH_HEURISTICS = new Set([
   ...Object.values(environment.protoTcProjectMap ?? {}).map((e) => e.projectId),
 ]);
 
-const DOWNTOWN_OFFICE_TC_PROJECT_IDS = new Set([
-  'yo3lngPShY4', // Downtown Office Complex (staging fallback)
-  environment.protoTcProjectMap?.['PROJ-001']?.projectId ?? '',
-].filter(Boolean));
+const DOWNTOWN_OFFICE_TC_PROJECT_IDS = new Set(
+  [
+    'yo3lngPShY4', // Downtown Office Complex (staging fallback)
+    environment.protoTcProjectMap?.['PROJ-001']?.projectId ?? '',
+  ].filter(Boolean)
+);
 
 /**
  * Filename-based classification heuristic.
@@ -47,8 +49,7 @@ export function classifyByFileName(fileName: string): ModelClassificationType {
     return 'corsa';
   }
 
-  const looksLikeArchitectureModel =
-    lower.includes('architecture') || lower.includes('architectural');
+  const looksLikeArchitectureModel = lower.includes('architecture') || lower.includes('architectural');
   if (looksLikeArchitectureModel && (lower.includes('.rvt') || lower.includes('.trb'))) {
     return 'reference';
   }
@@ -67,7 +68,10 @@ export function classifyByFileName(fileName: string): ModelClassificationType {
  * all other projects return `'new'` so models land in the triage
  * section behind the "Fetch New Models" scan gate.
  */
-export function defaultClassificationFromFileName(fileName: string, projectId?: string | null): ModelClassificationType {
+export function defaultClassificationFromFileName(
+  fileName: string,
+  projectId?: string | null
+): ModelClassificationType {
   if (projectId && DEMO_PROJECTS_WITH_HEURISTICS.has(projectId)) {
     return classifyByFileName(fileName);
   }
@@ -270,7 +274,7 @@ export class ModelClassificationService {
   partitionForModelsTab(
     projectId: string | null,
     files: FSObject[],
-    options?: { simplifiedIngestion?: boolean },
+    options?: { simplifiedIngestion?: boolean }
   ): { newSection: FSObject[]; corsaSection: FSObject[]; otherSection: FSObject[] } {
     const simplifiedIngestion = options?.simplifiedIngestion ?? false;
     const newSection: FSObject[] = [];
@@ -297,7 +301,7 @@ export class ModelClassificationService {
   hasVisibleFabricationCorsaModel(
     projectId: string | null,
     visibility: ReadonlyMap<string, boolean> | Map<string, boolean>,
-    files: { id: string; nm?: string }[],
+    files: { id: string; nm?: string }[]
   ): boolean {
     if (!projectId) return false;
     for (const [modelId, visible] of visibility) {
@@ -319,7 +323,7 @@ export class ModelClassificationService {
   hasLoadedFabricationCorsaModel(
     projectId: string | null,
     loadedModels: { modelId: string; modelName?: string }[],
-    files: { id: string; nm?: string }[],
+    files: { id: string; nm?: string }[]
   ): boolean {
     if (!projectId) return false;
     for (const m of loadedModels) {

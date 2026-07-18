@@ -7,9 +7,12 @@ import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 @Component({
   selector: 'mep-grid-cell',
   template: `
-  @let formattedValue = cellType() === 'number'
-    ? (cellText() | translocoDecimal: { minimumFractionDigits: minFractionDigits(), maximumFractionDigits: maxFractionDigits() })
-    : cellText();
+    @let formattedValue =
+      cellType() === 'number'
+        ? (cellText()
+          | translocoDecimal
+            : { minimumFractionDigits: minFractionDigits(), maximumFractionDigits: maxFractionDigits() })
+        : cellText();
     <div
       [attr.data-test-row]="rowIndex()"
       [attr.data-test-field]="column().dataField"
@@ -42,7 +45,7 @@ export class MepGridCellComponent {
   isCellManuallyChanged = computed(() => {
     const data = this.rowData();
     const col = this.column();
-    return (data && col) ? !!data[col.dataField + 'ManuallyChanged'] : false;
+    return data && col ? !!data[col.dataField + 'ManuallyChanged'] : false;
   });
 
   cellNotificationOption = computed(() => {

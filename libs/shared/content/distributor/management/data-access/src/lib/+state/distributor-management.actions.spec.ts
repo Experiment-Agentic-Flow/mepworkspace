@@ -6,11 +6,15 @@ describe('Distributor Management Actions', () => {
   });
 
   it('should return load erp vendors success action', () => {
-    expect(DistributorManagementActions.loadErpVendorsSuccess.type).toEqual('[Contractor Integration] Load Erp Vendors Success');
+    expect(DistributorManagementActions.loadErpVendorsSuccess.type).toEqual(
+      '[Contractor Integration] Load Erp Vendors Success'
+    );
   });
 
   it('should return load erp vendors failure action', () => {
-    expect(DistributorManagementActions.loadErpVendorsFailure.type).toEqual('[Contractor Integration] Load Erp Vendors Failure');
+    expect(DistributorManagementActions.loadErpVendorsFailure.type).toEqual(
+      '[Contractor Integration] Load Erp Vendors Failure'
+    );
   });
 
   it('should return update relationship action', () => {
@@ -18,15 +22,21 @@ describe('Distributor Management Actions', () => {
   });
 
   it('should return update relationship success action', () => {
-    expect(DistributorManagementActions.updateRelationshipSuccess.type).toEqual('[Relationship Manager] Update Relationship Success');
+    expect(DistributorManagementActions.updateRelationshipSuccess.type).toEqual(
+      '[Relationship Manager] Update Relationship Success'
+    );
   });
 
   it('should return update relationship failure action', () => {
-    expect(DistributorManagementActions.updateRelationshipFailure.type).toEqual('[Relationship Manager] Update Relationship Failure');
+    expect(DistributorManagementActions.updateRelationshipFailure.type).toEqual(
+      '[Relationship Manager] Update Relationship Failure'
+    );
   });
 
   it('should return selected relationshipId action', () => {
-    expect(DistributorManagementActions.selectedRelationship.type).toEqual('[Relationship Manager] Selected Relationship');
+    expect(DistributorManagementActions.selectedRelationship.type).toEqual(
+      '[Relationship Manager] Selected Relationship'
+    );
   });
 
   it('should return create relationship action', () => {
@@ -34,11 +44,15 @@ describe('Distributor Management Actions', () => {
   });
 
   it('should return create relationship success action', () => {
-    expect(DistributorManagementActions.createRelationshipSuccess.type).toEqual('[Relationship Manager] Create Relationship Success');
+    expect(DistributorManagementActions.createRelationshipSuccess.type).toEqual(
+      '[Relationship Manager] Create Relationship Success'
+    );
   });
 
   it('should return create relationship failure action', () => {
-    expect(DistributorManagementActions.createRelationshipFailure.type).toEqual('[Relationship Manager] Create Relationship Failure');
+    expect(DistributorManagementActions.createRelationshipFailure.type).toEqual(
+      '[Relationship Manager] Create Relationship Failure'
+    );
   });
 
   it('should return delete relationship action', () => {
@@ -46,11 +60,15 @@ describe('Distributor Management Actions', () => {
   });
 
   it('should return delete relationship success action', () => {
-    expect(DistributorManagementActions.deleteRelationshipSuccess.type).toEqual('[Relationship Manager] Delete Relationship Success');
+    expect(DistributorManagementActions.deleteRelationshipSuccess.type).toEqual(
+      '[Relationship Manager] Delete Relationship Success'
+    );
   });
 
   it('should return delete relationship failure action', () => {
-    expect(DistributorManagementActions.deleteRelationshipFailure.type).toEqual('[Relationship Manager] Delete Relationship Failure');
+    expect(DistributorManagementActions.deleteRelationshipFailure.type).toEqual(
+      '[Relationship Manager] Delete Relationship Failure'
+    );
   });
 
   it('should return load relationship action', () => {
@@ -58,11 +76,15 @@ describe('Distributor Management Actions', () => {
   });
 
   it('should return load relationship success action', () => {
-    expect(DistributorManagementActions.loadRelationshipsSuccess.type).toEqual('[Relationship Manager] Load Relationships Success');
+    expect(DistributorManagementActions.loadRelationshipsSuccess.type).toEqual(
+      '[Relationship Manager] Load Relationships Success'
+    );
   });
 
   it('should return load relationship failure action', () => {
-    expect(DistributorManagementActions.loadRelationshipsFailure.type).toEqual('[Relationship Manager] Load Relationships Failure');
+    expect(DistributorManagementActions.loadRelationshipsFailure.type).toEqual(
+      '[Relationship Manager] Load Relationships Failure'
+    );
   });
 
   it('should return load contacts action', () => {
@@ -70,11 +92,15 @@ describe('Distributor Management Actions', () => {
   });
 
   it('should return load contacts success action', () => {
-    expect(DistributorManagementActions.loadContactsSuccess.type).toEqual('[Relationship Manager] Load Contacts Success');
+    expect(DistributorManagementActions.loadContactsSuccess.type).toEqual(
+      '[Relationship Manager] Load Contacts Success'
+    );
   });
 
   it('should return load contacts failure action', () => {
-    expect(DistributorManagementActions.loadContactsFailure.type).toEqual('[Relationship Manager] Load Contacts Failure');
+    expect(DistributorManagementActions.loadContactsFailure.type).toEqual(
+      '[Relationship Manager] Load Contacts Failure'
+    );
   });
 
   it('should return create contact action', () => {
@@ -82,11 +108,15 @@ describe('Distributor Management Actions', () => {
   });
 
   it('should return create contact success action', () => {
-    expect(DistributorManagementActions.createContactSuccess.type).toEqual('[Relationship Manager] Create Contact Success');
+    expect(DistributorManagementActions.createContactSuccess.type).toEqual(
+      '[Relationship Manager] Create Contact Success'
+    );
   });
 
   it('should return create contact failure action', () => {
-    expect(DistributorManagementActions.createContactFailure.type).toEqual('[Relationship Manager] Create Contact Failure');
+    expect(DistributorManagementActions.createContactFailure.type).toEqual(
+      '[Relationship Manager] Create Contact Failure'
+    );
   });
 
   it('should return delete contact action', () => {
@@ -94,10 +124,14 @@ describe('Distributor Management Actions', () => {
   });
 
   it('should return delete contact success action', () => {
-    expect(DistributorManagementActions.deleteContactSuccess.type).toEqual('[Relationship Manager] Delete Contact Success');
+    expect(DistributorManagementActions.deleteContactSuccess.type).toEqual(
+      '[Relationship Manager] Delete Contact Success'
+    );
   });
 
   it('should return delete contact failure action', () => {
-    expect(DistributorManagementActions.deleteContactFailure.type).toEqual('[Relationship Manager] Delete Contact Failure');
+    expect(DistributorManagementActions.deleteContactFailure.type).toEqual(
+      '[Relationship Manager] Delete Contact Failure'
+    );
   });
 });

@@ -17,10 +17,7 @@
     "lint": {
       "executor": "@nx/eslint:lint",
       "options": {
-        "lintFilePatterns": [
-          "libs/fabui/home/feature/**/*.ts",
-          "libs/fabui/home/feature/**/*.html"
-        ]
+        "lintFilePatterns": ["libs/fabui/home/feature/**/*.ts", "libs/fabui/home/feature/**/*.html"]
       }
     }
   }

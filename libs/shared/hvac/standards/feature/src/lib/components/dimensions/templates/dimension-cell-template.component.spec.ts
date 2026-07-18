@@ -6,8 +6,12 @@ import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/cor
 describe('DimensionCellTemplateComponent', () => {
   const unitConversionServiceStub = <any>{
     isMetric: true,
-    convertToDisplay() { return 0.0 },
-    convertToLocaleNumberFormat() { return '0' }
+    convertToDisplay() {
+      return 0.0;
+    },
+    convertToLocaleNumberFormat() {
+      return '0';
+    },
   };
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
@@ -17,15 +21,15 @@ describe('DimensionCellTemplateComponent', () => {
           provide: UnitConversionService,
           useFactory: () => unitConversionServiceStub,
         },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
-    
+
     TestBed.overrideComponent(DimensionCellTemplateComponent, {
       set: {
         imports: [],
-        schemas: [CUSTOM_ELEMENTS_SCHEMA]
-      }
+        schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      },
     });
   }));
 

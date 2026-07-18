@@ -5,8 +5,9 @@
 import { Component, Input } from '@angular/core';
 
 @Component({
-  selector: 'dx-popover', template: '',
-  standalone: false
+  selector: 'dx-popover',
+  template: '',
+  standalone: false,
 })
 export class DxPopoverTestDoubleComponent {
   @Input() width;

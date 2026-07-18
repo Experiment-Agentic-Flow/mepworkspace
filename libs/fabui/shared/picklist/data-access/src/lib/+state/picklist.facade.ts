@@ -22,5 +22,4 @@ export class PickListFacade {
   public getPickList(list: PickListName[]): void {
     this.store.dispatch(PickListActions.getPickList({ list }));
   }
-
 }

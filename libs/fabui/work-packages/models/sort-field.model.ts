@@ -19,9 +19,7 @@ export interface SortField {
   order: SortOrder;
 }
 
-export const isWorkPackageSortFieldKey = (
-  value: string | null | undefined
-): value is WorkPackageSortFieldKey => {
+export const isWorkPackageSortFieldKey = (value: string | null | undefined): value is WorkPackageSortFieldKey => {
   if (typeof value !== 'string') {
     return false;
   }

@@ -31,7 +31,7 @@ export class Viewer3DEffects {
           Viewer3DActions.loadModel,
           Viewer3DActions.unloadModel,
           Viewer3DActions.fitToView,
-          Viewer3DActions.fitToSelection,
+          Viewer3DActions.fitToSelection
         ),
         tap((action) => {
           switch (action.type) {
@@ -78,8 +78,8 @@ export class Viewer3DEffects {
               this.viewer.fitToSelection();
               break;
           }
-        }),
+        })
       ),
-    { dispatch: false },
+    { dispatch: false }
   );
 }

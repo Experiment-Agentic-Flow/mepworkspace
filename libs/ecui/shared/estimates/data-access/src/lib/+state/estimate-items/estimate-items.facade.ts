@@ -13,7 +13,7 @@ export class EstimateItemsFacade {
   error$ = this.store.pipe(select(estimateItemsQuery.getError));
   selectedEstimateItem$ = this.store.pipe(select(estimateItemsQuery.getSelectedEstimateItem));
 
-  constructor(private store: Store<EstimateItemsPartialState>) { }
+  constructor(private store: Store<EstimateItemsPartialState>) {}
 
   selectEstimateItems(id: string) {
     this.store.dispatch(new SelectEstimateItems(id));

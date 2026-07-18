@@ -8,6 +8,9 @@ export enum TextInputRulesCharacterTest {
 }
 
 export class TextInputRules {
-  constructor(public minLength: number | undefined, public maxLength: number | undefined, public characterTest: TextInputRulesCharacterTest = TextInputRulesCharacterTest.isControlCharacterFree) {
-  }
+  constructor(
+    public minLength: number | undefined,
+    public maxLength: number | undefined,
+    public characterTest: TextInputRulesCharacterTest = TextInputRulesCharacterTest.isControlCharacterFree
+  ) {}
 }

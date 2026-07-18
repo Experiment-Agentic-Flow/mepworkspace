@@ -42,7 +42,7 @@ describe('SubJobSelectorComponent', () => {
         SubJobSelectorComponent,
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: Router, useFactory: () => router },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });

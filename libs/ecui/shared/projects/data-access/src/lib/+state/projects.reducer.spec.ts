@@ -8,7 +8,7 @@ import {
   GotProjectDetails,
   CreateProjectError,
   GetProjectDetailsError,
-  ConnectLicensesLoaded
+  ConnectLicensesLoaded,
 } from './projects.actions';
 import { initialProjectsState, projectsReducer } from './projects.reducer';
 import { ProjectsState } from './projects-state.interface';
@@ -21,7 +21,7 @@ import { ProjectDto } from '../models/dto/project';
 import { FolderItems } from '../models/dto/folder-items';
 
 describe('projectsReducer', () => {
-  const getProjectsId = it => it['id'];
+  const getProjectsId = (it) => it['id'];
   let createProjects;
   let createProjectTypes;
   let createFolders;
@@ -30,16 +30,21 @@ describe('projectsReducer', () => {
   beforeEach(() => {
     createProjects = (id: string, name = ''): Entity => ({
       id,
-      name: name || `name-${id}`
+      name: name || `name-${id}`,
     });
 
     createProjectTypes = (id: string, name = ''): ProjectTypeDto => ({
       id,
       name: name || `name-${id}`,
-      isDeleted: undefined
+      isDeleted: undefined,
     });
 
-    createFolders = (id: string, name = '', description: 'desc@', itemType: ProjectItemTypes.Folder): ConnectFolderItem => ({
+    createFolders = (
+      id: string,
+      name = '',
+      description: 'desc@',
+      itemType: ProjectItemTypes.Folder
+    ): ConnectFolderItem => ({
       id,
       name: name || `name-${id}`,
       description: 'desc@',
@@ -48,13 +53,13 @@ describe('projectsReducer', () => {
       modifiedOn: undefined,
       modifiedById: undefined,
       createdBy: undefined,
-      createdOn: undefined
+      createdOn: undefined,
     });
 
     getPojectDetails = (items: ConnectFolderItem): ProjectDetails => ({
-      project: {id: '1', name: 'project@'} as ProjectDto,
+      project: { id: '1', name: 'project@' } as ProjectDto,
       userRole: undefined,
-      items: createFolders('2', '', '', 6 )
+      items: createFolders('2', '', '', 6),
     });
   });
 
@@ -117,13 +122,16 @@ describe('projectsReducer', () => {
       expect(result.projectDetails).toBeDefined();
 
       //get project details error
-      const cetProjectDetailsErrorAction = new GetProjectDetailsError({message: 'error'});
-      const cetProjectDetailsErrorResult: ProjectsState = projectsReducer(initialProjectsState, cetProjectDetailsErrorAction);
+      const cetProjectDetailsErrorAction = new GetProjectDetailsError({ message: 'error' });
+      const cetProjectDetailsErrorResult: ProjectsState = projectsReducer(
+        initialProjectsState,
+        cetProjectDetailsErrorAction
+      );
 
       expect(cetProjectDetailsErrorResult.projectDetailsError.message).toBe('error');
 
       //create project error
-      const createProjectErrorAction = new CreateProjectError({message: 'error'});
+      const createProjectErrorAction = new CreateProjectError({ message: 'error' });
       const createProjectErrorResult: ProjectsState = projectsReducer(initialProjectsState, createProjectErrorAction);
 
       expect(createProjectErrorResult.createProjectError.message).toBe('error');

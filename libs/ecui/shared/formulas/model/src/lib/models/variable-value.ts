@@ -6,7 +6,14 @@ export class VariableValue {
   drawingId: string;
   annotationId: string;
 
-  constructor(name: string, value: number, unit: string, valueName?: string, drawingId?: string, annotationId?: string) {
+  constructor(
+    name: string,
+    value: number,
+    unit: string,
+    valueName?: string,
+    drawingId?: string,
+    annotationId?: string
+  ) {
     this.name = name;
     this.unit = unit;
     this.value = value;
@@ -26,19 +33,19 @@ export class VariableValue {
       return false;
     }
 
-    if ((variableValue1.unit ?? "") != (variableValue2.unit ?? "")) {
+    if ((variableValue1.unit ?? '') != (variableValue2.unit ?? '')) {
       return false;
     }
 
-    if ((variableValue1.valueName ?? "") != (variableValue2.valueName ?? "")) {
+    if ((variableValue1.valueName ?? '') != (variableValue2.valueName ?? '')) {
       return false;
     }
 
-    if ((variableValue1.annotationId ?? "") != (variableValue2.annotationId ?? "")) {
+    if ((variableValue1.annotationId ?? '') != (variableValue2.annotationId ?? '')) {
       return false;
     }
 
-    if ((variableValue1.drawingId ?? "") != (variableValue2.drawingId ?? "")) {
+    if ((variableValue1.drawingId ?? '') != (variableValue2.drawingId ?? '')) {
       return false;
     }
 

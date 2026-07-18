@@ -8,12 +8,7 @@ export type FabMappedWorkPackage = {
   priority: number;
   packageId: string;
   projectId: string;
-  status:
-    | 'Draft'
-    | 'Ready for Fab'
-    | 'Released to Shop'
-    | 'In Progress'
-    | 'Completed';
+  status: 'Draft' | 'Ready for Fab' | 'Released to Shop' | 'In Progress' | 'Completed';
   workshopAssignments: { workshopSlug: string; assignedAt: Date; isPrimary?: boolean }[];
   needByDate?: Date;
   dueDate?: Date;
@@ -105,9 +100,7 @@ function countWpAssemblyChildren(wp: IFabItem): number {
 
 /** Count assemblies linked to this WP from seed registry list or nested wp children. */
 function countAssembliesForWorkPackage(wp: IFabItem, assemblies: IFabItem[]): number {
-  const linked = assemblies.filter(
-    (asm) => asm.workPackageId === wp.id && asm.fabItemType === 'assembly'
-  ).length;
+  const linked = assemblies.filter((asm) => asm.workPackageId === wp.id && asm.fabItemType === 'assembly').length;
   const nested = countWpAssemblyChildren(wp);
   return Math.max(linked, nested);
 }
@@ -158,7 +151,7 @@ const now = () => new Date();
 export function mapFabItemToCorsaWorkPackage(
   wp: IFabItem,
   corsaProjectId: string,
-  assemblies: IFabItem[] = [],
+  assemblies: IFabItem[] = []
 ): FabMappedWorkPackage {
   if (wp.fabItemType !== 'wp') {
     throw new Error('mapFabItemToCorsaWorkPackage expects fabItemType "wp"');
@@ -190,7 +183,7 @@ export function mapFabItemToCorsaWorkPackage(
     totalItems: sumItemIdsFromChildren(wp),
     tags: wp.tags ?? [],
     workAreaSlugs: [],
-    materials: ((rollupMaterials(wp, assemblies)) as FabMappedWorkPackage['materials']),
+    materials: rollupMaterials(wp, assemblies) as FabMappedWorkPackage['materials'],
     createdAt: wp.createdDate ?? now(),
     updatedAt: wp.createdDate ?? now(),
     notes: undefined,

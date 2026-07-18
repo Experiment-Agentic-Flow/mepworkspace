@@ -19,26 +19,17 @@ const getAllCostTypes = createSelector(getCosttypesState, getLoaded, (state: Cos
 
 const getCreated = createSelector(getCosttypesState, (state: CosttypesState) => state.created);
 
-const getRestoredCostTypeId = createSelector(
-  getCosttypesState,
-  (state: CosttypesState) => {
-    return state.restoredCostTypeId;
-  }
-);
+const getRestoredCostTypeId = createSelector(getCosttypesState, (state: CosttypesState) => {
+  return state.restoredCostTypeId;
+});
 
-const getRestoredCostType = createSelector(
-  getCosttypesState,
-  (state: CosttypesState) => {
-    return state.restoredCostType;
-  }
-);
+const getRestoredCostType = createSelector(getCosttypesState, (state: CosttypesState) => {
+  return state.restoredCostType;
+});
 
-const getDeletedCostType = createSelector(
-  getCosttypesState,
-  (state: CosttypesState) => {
-    return state.deletedCostTypeId;
-  }
-);
+const getDeletedCostType = createSelector(getCosttypesState, (state: CosttypesState) => {
+  return state.deletedCostTypeId;
+});
 
 export const costtypesQuery = {
   getLoaded,
@@ -53,5 +44,5 @@ export const costtypesQuery = {
   getDuplicatedCostTypeId,
   getRestoredCostType,
   getRestoredCostTypeId,
-  getDeletedCostType
+  getDeletedCostType,
 };

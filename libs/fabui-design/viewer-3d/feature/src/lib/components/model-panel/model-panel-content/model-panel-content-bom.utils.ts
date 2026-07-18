@@ -117,7 +117,7 @@ export interface SystemNameLookup {
  */
 export function enrichBomPartsWithSystemNames(
   parts: ModelPanelBomPart[],
-  lookup: SystemNameLookup,
+  lookup: SystemNameLookup
 ): ModelPanelBomPart[] {
   if (lookup.systemNameCache.size === 0 || lookup.uniqueIdToEntityId.size === 0) {
     return parts;
@@ -175,7 +175,7 @@ function collectItemTokens(item: IFabItem, itemId: string, out: Map<string, stri
  */
 export function enrichBomPartsWithWorkPackages(
   parts: ModelPanelBomPart[],
-  workPackages: IFabItem[],
+  workPackages: IFabItem[]
 ): ModelPanelBomPart[] {
   if (workPackages.length === 0) {
     return parts;
@@ -215,10 +215,7 @@ export function enrichBomPartsWithWorkPackages(
  * Stamps `assemblyId` onto each BOM part by matching derived GUIDs against
  * the assembly hierarchy's viewer element ids, mirroring the WP enrichment.
  */
-export function enrichBomPartsWithAssemblies(
-  parts: ModelPanelBomPart[],
-  assemblies: IFabItem[],
-): ModelPanelBomPart[] {
+export function enrichBomPartsWithAssemblies(parts: ModelPanelBomPart[], assemblies: IFabItem[]): ModelPanelBomPart[] {
   if (assemblies.length === 0) {
     return parts;
   }
@@ -252,7 +249,7 @@ export function workPackagesToFabItems(workPackages: WorkPackage[]): IFabItem[] 
       id: wp.id,
       name: wp.name,
       itemIds: wp.itemIds,
-    }),
+    })
   );
 }
 
@@ -263,7 +260,7 @@ export function bomAssembliesToFabItems(assemblies: BOMAssembly[]): IFabItem[] {
       id: a.id,
       name: a.name,
       itemIds: a.itemIds,
-    }),
+    })
   );
 }
 

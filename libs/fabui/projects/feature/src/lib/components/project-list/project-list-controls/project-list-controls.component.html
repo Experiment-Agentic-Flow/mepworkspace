@@ -1,16 +1,33 @@
 <div class="project-list__layout--widget-controls-container">
   <div class="project-list__layout--widget">
     <div class="project-list__controls">
-
       <div class="project-list__control-group view-mode-group">
         <modus-wc-button-group [color]="'primary'" [variant]="'outlined'" [selectionType]="'single'">
-          <modus-wc-button [size]="'md'" [color]="'primary'" [variant]="'outlined'" (click)="onViewModeChange('grid')" [pressed]="viewMode() === 'grid'">
+          <modus-wc-button
+            [size]="'md'"
+            [color]="'primary'"
+            [variant]="'outlined'"
+            (click)="onViewModeChange('grid')"
+            [pressed]="viewMode() === 'grid'"
+          >
             <modus-wc-icon name="view_grid"></modus-wc-icon>
           </modus-wc-button>
-          <modus-wc-button [size]="'md'" [color]="'primary'" [variant]="'outlined'" (click)="onViewModeChange('list')" [pressed]="viewMode() === 'list'">
+          <modus-wc-button
+            [size]="'md'"
+            [color]="'primary'"
+            [variant]="'outlined'"
+            (click)="onViewModeChange('list')"
+            [pressed]="viewMode() === 'list'"
+          >
             <modus-wc-icon name="view_list"></modus-wc-icon>
           </modus-wc-button>
-          <modus-wc-button [size]="'md'" [color]="'primary'" [variant]="'outlined'" (click)="onViewModeChange('table')" [pressed]="viewMode() === 'table'">
+          <modus-wc-button
+            [size]="'md'"
+            [color]="'primary'"
+            [variant]="'outlined'"
+            (click)="onViewModeChange('table')"
+            [pressed]="viewMode() === 'table'"
+          >
             <modus-wc-icon name="view_table"></modus-wc-icon>
           </modus-wc-button>
         </modus-wc-button-group>
@@ -18,7 +35,8 @@
 
       <div class="project-list__control-group search-group">
         <!-- this select allows us to specify the search fields for the project list, keep hidden - pm/ux request -->
-        <select [style.display]="'none'"
+        <select
+          [style.display]="'none'"
           class="modus-wc-select modus-wc-w-full modus-wc-select-md"
           id="projectSearchFields"
           name="projectSearchFields"
@@ -76,7 +94,8 @@
           [color]="'tertiary'"
           [variant]="'borderless'"
           [title]="sortOrder() === 'desc' ? 'Sort ascending' : 'Sort descending'"
-          (click)="onSortOrderChange(sortOrder() === 'desc' ? 'asc' : 'desc')">
+          (click)="onSortOrderChange(sortOrder() === 'desc' ? 'asc' : 'desc')"
+        >
           <modus-wc-icon [name]="sortOrder() === 'desc' ? 'sort_down' : 'sort_up'"></modus-wc-icon>
         </modus-wc-button>
         <fabui-modus-wc-select
@@ -109,7 +128,6 @@
         <!-- this kind of translations require a more complex setup - translation templates!!! -->
         <span class="pagination-details">Loaded {{ paginationLoaded() }} of {{ paginationTotal() }} projects</span>
       </div>
-
     </div>
   </div>
 </div>

@@ -1,4 +1,4 @@
-import { createPatternRule } from "./pattern-rule";
+import { createPatternRule } from './pattern-rule';
 
 describe('PatternRule', () => {
   it('should provide default pattern rule', () => {
@@ -10,7 +10,7 @@ describe('PatternRule', () => {
     const rule = createPatternRule({
       message: 'Pattern Rule Message',
       ignoreEmptyValue: false,
-      pattern: 'Pattern String'
+      pattern: 'Pattern String',
     });
     expect(rule.type).toEqual('pattern');
     expect(rule.message).toEqual('Pattern Rule Message');

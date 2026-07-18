@@ -7,9 +7,9 @@ Wraps `sessionStorage` and `localStorage` behind a unified service with optional
 
 ## Packages
 
-| Nx project | Import path | Purpose |
-|---|---|---|
-| `fabui-shared-web-storage-model` | `@hcworkspace/fabui/shared/web-storage/model` | Shared types and DI tokens |
+| Nx project                             | Import path                                         | Purpose                                                                                                   |
+| -------------------------------------- | --------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `fabui-shared-web-storage-model`       | `@hcworkspace/fabui/shared/web-storage/model`       | Shared types and DI tokens                                                                                |
 | `fabui-shared-web-storage-data-access` | `@hcworkspace/fabui/shared/web-storage/data-access` | `WebStorageService`, `WebStorageIdentityService`, `provideWebStorage()`, and `WebStorageDataAccessConfig` |
 
 ---
@@ -23,20 +23,20 @@ and whether the key should be scoped to the active tenant and/or user.
 
 ```ts
 interface WebStorageContext<T> {
-  key: string;                 // storage key suffix (prefix is added by config)
+  key: string; // storage key suffix (prefix is added by config)
   behavior: WebStorageBehavior;
-  includeTenant?: boolean;     // opt-in — include tenantId in the key (default: false)
-  includeUser?: boolean;       // opt-in — include userId in the key (default: false)
+  includeTenant?: boolean; // opt-in — include tenantId in the key (default: false)
+  includeUser?: boolean; // opt-in — include userId in the key (default: false)
 }
 ```
 
 ### `WebStorageBehavior`
 
-| Value | Reads from | Writes to |
-|---|---|---|
-| `Session` | `sessionStorage` only | `sessionStorage` |
-| `Local` | `localStorage` only | `localStorage` |
-| `Hybrid` | `sessionStorage` first, falls back to `localStorage` | both storages |
+| Value     | Reads from                                           | Writes to        |
+| --------- | ---------------------------------------------------- | ---------------- |
+| `Session` | `sessionStorage` only                                | `sessionStorage` |
+| `Local`   | `localStorage` only                                  | `localStorage`   |
+| `Hybrid`  | `sessionStorage` first, falls back to `localStorage` | both storages    |
 
 ### Key format and tenant/user scoping
 
@@ -45,12 +45,12 @@ The behavior segment (`--b:SESSION`, `--b:LOCAL`, or `--b:HYBRID`) ensures that 
 The context prefix is built **per context** from `keyPrefix`, `tenantId`, and `userId`
 according to the `includeTenant` / `includeUser` flags on the context:
 
-| `includeTenant` | `includeUser` | Context prefix | Full key example |
-|---|---|---|---|
-| `false` / omitted | `false` / omitted | `keyPrefix` | `fabui--c:projects.project-list.filter--b:HYBRID` |
-| `true` | `false` / omitted | `keyPrefix--t:{tenantId}` | `fabui--t:myshop--c:projects.project-list.filter--b:HYBRID` |
-| `false` / omitted | `true` | `keyPrefix--u:{userId}` | `fabui--u:mike--c:projects.project-list.filter--b:HYBRID` |
-| `true` | `true` | `keyPrefix--t:{tenantId}--u:{userId}` | `fabui--t:myshop--u:mike--c:projects.project-list.filter--b:HYBRID` |
+| `includeTenant`   | `includeUser`     | Context prefix                        | Full key example                                                    |
+| ----------------- | ----------------- | ------------------------------------- | ------------------------------------------------------------------- |
+| `false` / omitted | `false` / omitted | `keyPrefix`                           | `fabui--c:projects.project-list.filter--b:HYBRID`                   |
+| `true`            | `false` / omitted | `keyPrefix--t:{tenantId}`             | `fabui--t:myshop--c:projects.project-list.filter--b:HYBRID`         |
+| `false` / omitted | `true`            | `keyPrefix--u:{userId}`               | `fabui--u:mike--c:projects.project-list.filter--b:HYBRID`           |
+| `true`            | `true`            | `keyPrefix--t:{tenantId}--u:{userId}` | `fabui--t:myshop--u:mike--c:projects.project-list.filter--b:HYBRID` |
 
 `tenantId` and `userId` values are URL-encoded via `encodeURIComponent` before being embedded in the key.
 
@@ -81,9 +81,7 @@ export const webStorageConfig: WebStorageDataAccessConfig = {
 import { provideWebStorage } from '@hcworkspace/fabui/shared/web-storage/data-access';
 
 @NgModule({
-  providers: [
-    provideWebStorage(webStorageConfig),
-  ],
+  providers: [provideWebStorage(webStorageConfig)],
 })
 export class AppModule {}
 ```
@@ -118,16 +116,16 @@ import { WEB_STORAGE_SCOPE, WebStorageBehavior, WebStorageContext } from '@hcwor
 
 export const PROJECT_WIZARD_FORM_DATA_CONTEXT: WebStorageContext<ProjectWizardFormData> = {
   key: 'projects.project-wizard.form-data',
-  behavior: WebStorageBehavior.Session,      // cleared when the tab closes
-  includeTenant: true,                        // draft is per-tenant
-  includeUser: true,                          // draft is per-user
+  behavior: WebStorageBehavior.Session, // cleared when the tab closes
+  includeTenant: true, // draft is per-tenant
+  includeUser: true, // draft is per-user
 };
 
 export const PROJECT_LIST_FILTER_CONTEXT: WebStorageContext<ProjectListFilterState> = {
   key: 'projects.project-list.filter',
-  behavior: WebStorageBehavior.Hybrid,       // persists across tabs via localStorage, overridden per-session
-  includeTenant: true,                        // filter is per-tenant
-  includeUser: true,                          // filter is per-user
+  behavior: WebStorageBehavior.Hybrid, // persists across tabs via localStorage, overridden per-session
+  includeTenant: true, // filter is per-tenant
+  includeUser: true, // filter is per-user
 };
 
 export const projectsWebStorageScopeProviders: Provider[] = [
@@ -144,6 +142,7 @@ Manages the active `tenantId` / `userId` pair used to scope storage keys.
 Provided in root; inject it wherever identity needs to be updated (auth effects, login handlers).
 
 ### `tenantId: Signal<string | null>`
+
 ### `userId: Signal<string | null>`
 
 Read-only computed signals reflecting the current identity.
@@ -199,7 +198,7 @@ this.webStorage.remove(PROJECT_WIZARD_FORM_DATA_CONTEXT);
 - Called **without** a context → removes every context registered via `WEB_STORAGE_SCOPE` **and** every context that has an active `watch()` signal, ensuring no in-memory signal is left stale.
 
 ```ts
-this.webStorage.clear();                           // remove all registered and watched contexts
+this.webStorage.clear(); // remove all registered and watched contexts
 this.webStorage.clear(PROJECT_LIST_FILTER_CONTEXT); // remove one context
 ```
 
@@ -284,7 +283,6 @@ context, the corresponding `watch()` signal is updated automatically — no poll
 Key matching is **context-aware**: the expected storage key (including the `--b:{BEHAVIOR}` suffix) is rebuilt from the context on every event, so a context with `includeTenant: false`
 correctly matches `fabui--c:some-key--b:LOCAL` even when a `tenantId` is configured at the app level,
 while a context with `includeTenant: true` only matches keys that include the current tenant segment.
-
 
 ---
 

@@ -13,14 +13,14 @@ export const meta: ComponentMeta = {
     'Splitter must be keyboard-resizable',
     'Assembly list requires keyboard navigation',
     'Back navigation must have descriptive label',
-    'Mode settings dropdown must trap focus when open'
+    'Mode settings dropdown must trap focus when open',
   ],
   analytics: [
     'focus_view_opened',
     'focus_assembly_drilled',
     'focus_assembly_created',
     'focus_back_to_viewer',
-    'focus_back_to_wp'
+    'focus_back_to_wp',
   ],
-  relatedScenarios: []
+  relatedScenarios: [],
 };

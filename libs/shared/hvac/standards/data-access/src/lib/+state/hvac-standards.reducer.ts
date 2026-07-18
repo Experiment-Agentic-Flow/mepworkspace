@@ -192,7 +192,7 @@ export const hvacStandardsReducer = createReducer(
   on(hvacStandardsActions.setSelectedPressureClass, (state, action) => ({
     ...state,
     selectedPressureClassId: action.pressureClassId,
-    selectedStandardId: null
+    selectedStandardId: null,
   })),
   on(hvacStandardsActions.deleteStandardSuccess, (state, action) => ({
     ...state,
@@ -230,7 +230,10 @@ export const hvacStandardsReducer = createReducer(
       if (standard.id === action.standardId) {
         return {
           ...standard,
-          pressureClasses: [...standard.pressureClasses, { name: action.pressureClass.name, id: action.pressureClass.id }],
+          pressureClasses: [
+            ...standard.pressureClasses,
+            { name: action.pressureClass.name, id: action.pressureClass.id },
+          ],
         };
       }
       return standard;
@@ -249,7 +252,9 @@ export const hvacStandardsReducer = createReducer(
       if (standard.pressureClasses.some((pressureClass) => pressureClass.id === action.pressureClassId)) {
         return {
           ...standard,
-          pressureClasses: [...standard.pressureClasses.filter((pressureClass) => pressureClass.id !== action.pressureClassId)],
+          pressureClasses: [
+            ...standard.pressureClasses.filter((pressureClass) => pressureClass.id !== action.pressureClassId),
+          ],
         };
       }
       return standard;
@@ -269,11 +274,13 @@ export const hvacStandardsReducer = createReducer(
       if (standard.pressureClasses.some((pressureClass) => pressureClass.id === action.payload.id)) {
         return {
           ...standard,
-          pressureClasses: [...standard.pressureClasses.filter((pressureClass) => pressureClass.id !== action.payload.id),
-          {
-            id: action.payload.id,
-            name: action.payload.name
-          }]
+          pressureClasses: [
+            ...standard.pressureClasses.filter((pressureClass) => pressureClass.id !== action.payload.id),
+            {
+              id: action.payload.id,
+              name: action.payload.name,
+            },
+          ],
         };
       }
       return standard;
@@ -320,8 +327,6 @@ export const hvacStandardsReducer = createReducer(
     ...state,
     isSpinnerVisible: false,
   }))
-
-
 );
 
 export function reducer(state: HvacStandardsState | undefined, action: Action) {

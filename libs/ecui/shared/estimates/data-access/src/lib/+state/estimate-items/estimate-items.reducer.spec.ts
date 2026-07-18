@@ -1,7 +1,12 @@
-import { estimateItemsReducer, initialEstimateItemsState } from "./estimate-items.reducer";
-import { EstimateItemsState } from "./estimate-items-state.interface";
-import { EstimateItemsSelected, SelectEstimateItemsError, ClearEstimateItemsState, SelectEstimateItem } from "./estimate-items.actions";
-import { EstimateItemModel } from "@hcworkspace/ecui/shared/estimates/model";
+import { estimateItemsReducer, initialEstimateItemsState } from './estimate-items.reducer';
+import { EstimateItemsState } from './estimate-items-state.interface';
+import {
+  EstimateItemsSelected,
+  SelectEstimateItemsError,
+  ClearEstimateItemsState,
+  SelectEstimateItem,
+} from './estimate-items.actions';
+import { EstimateItemModel } from '@hcworkspace/ecui/shared/estimates/model';
 
 describe('EstimateItems Reducer', () => {
   const createEstimateItem = (
@@ -17,7 +22,7 @@ describe('EstimateItems Reducer', () => {
     description,
     takeoffId,
     childItems,
-    passesByNumber
+    passesByNumber,
   });
 
   describe('estimateItemsReducer', () => {
@@ -55,7 +60,7 @@ describe('EstimateItems Reducer', () => {
         const existingSelected = createEstimateItem('existing-item');
         const priorState: EstimateItemsState = {
           ...initialEstimateItemsState,
-          selectedEstimateItem: existingSelected
+          selectedEstimateItem: existingSelected,
         };
         const newItem = createEstimateItem('PRODUCT-BBB');
         const action = new EstimateItemsSelected(newItem);
@@ -84,7 +89,7 @@ describe('EstimateItems Reducer', () => {
         const priorState: EstimateItemsState = {
           ...initialEstimateItemsState,
           item: existingItem,
-          selectedEstimateItem: existingSelected
+          selectedEstimateItem: existingSelected,
         };
         const action = new SelectEstimateItemsError({ error: 'error' });
 
@@ -101,7 +106,7 @@ describe('EstimateItems Reducer', () => {
         const populatedState: EstimateItemsState = {
           item: createEstimateItem('PRODUCT-AAA'),
           error: { type: 'select', message: 'some error' } as any,
-          selectedEstimateItem: createEstimateItem('selected-item')
+          selectedEstimateItem: createEstimateItem('selected-item'),
         };
         const action = new ClearEstimateItemsState();
 
@@ -139,7 +144,7 @@ describe('EstimateItems Reducer', () => {
         const existingItem = createEstimateItem('PRODUCT-AAA');
         const priorState: EstimateItemsState = {
           ...initialEstimateItemsState,
-          item: existingItem
+          item: existingItem,
         };
         const newSelected = createEstimateItem('selected-item');
         const action = new SelectEstimateItem(newSelected);

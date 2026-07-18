@@ -38,8 +38,8 @@ describe('OrchestrationEffects', () => {
             selectedCostCenterId: '1',
             selectedWbsHierarchyId: '1',
           },
-          application: { dontAskClipboardFireFox: false},
-          views: { pinnedViews: [], userViews: [], defaultViewId: "" },
+          application: { dontAskClipboardFireFox: false },
+          views: { pinnedViews: [], userViews: [], defaultViewId: '' },
           itemsOrAssembliesSelections: [{ selectedCostLibraryId: '1', itemsSelected: true }],
         },
       }),
@@ -73,7 +73,8 @@ describe('OrchestrationEffects', () => {
   });
 
   describe('component creation', () => {
-    it('should be created', () => { // COVERAGE_ONLY
+    it('should be created', () => {
+      // COVERAGE_ONLY
       const effects = TestBed.inject(OrchestrationEffects);
       expect(effects).toBeTruthy();
     });
