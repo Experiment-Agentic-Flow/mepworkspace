@@ -88,7 +88,7 @@ export class AppComponent implements OnInit {
     this.mepAuthenticateFacade.sessionToken$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((sessionToken) => {
       if (sessionToken) {
         const claims = jwt_decode<{ sub: string; exp: number }>(sessionToken.jwt) as any;
-        this.setUserCard(claims.picture, claims.email[0], claims.name);
+        this.setUserCard(claims.picture, sessionToken.email, sessionToken.name);
       }
     });
   }

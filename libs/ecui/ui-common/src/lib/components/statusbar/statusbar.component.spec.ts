@@ -13,7 +13,7 @@ describe(StatusBarComponent.name, () => {
     jest.resetAllMocks();
     await TestBed.configureTestingModule({
       imports: [StatusBarComponent],
-      providers: [provideZoneChangeDetection()]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 

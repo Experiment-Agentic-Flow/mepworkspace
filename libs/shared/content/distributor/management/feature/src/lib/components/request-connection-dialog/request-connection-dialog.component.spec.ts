@@ -48,7 +48,7 @@ describe('RequestConnectionDialogComponent', () => {
         { provide: DialogRef, useFactory: () => dialogRefStub },
         { provide: DistributorManagementFacade, useFactory: () => distributorManagementFacadeStub },
         { provide: ToastService, useFactory: () => toastServiceStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -228,60 +228,60 @@ describe('RequestConnectionDialogComponent', () => {
       expect(noActiveAccountMessage).toBeNull();
     });
 
-      it('should show a general message when active account option is set to no', () => {
-        component.activeAccountControl.setValue({ key: 'no', value: 'No' });
+    it('should show a general message when active account option is set to no', () => {
+      component.activeAccountControl.setValue({ key: 'no', value: 'No' });
 
-        fixture.detectChanges();
+      fixture.detectChanges();
 
-        const accountNumberLabel = fixture.debugElement.query(By.css('#accountNumberLabel'));
-        expect(accountNumberLabel).toBeNull();
+      const accountNumberLabel = fixture.debugElement.query(By.css('#accountNumberLabel'));
+      expect(accountNumberLabel).toBeNull();
 
-        const accountNumberInput = fixture.debugElement.query(By.css('#accountNumberInput'));
-        expect(accountNumberInput).toBeNull();
+      const accountNumberInput = fixture.debugElement.query(By.css('#accountNumberInput'));
+      expect(accountNumberInput).toBeNull();
 
-        const noActiveAccountMessage = fixture.debugElement.query(By.css('#noActiveAccountMessage'));
-        expect(noActiveAccountMessage).not.toBeNull();
-        expect(noActiveAccountMessage.nativeElement.textContent).toEqual(
-          'distributorManagement.requestDistributorConnectionDialog.noActiveAccountMessage'
-        );
-      });
+      const noActiveAccountMessage = fixture.debugElement.query(By.css('#noActiveAccountMessage'));
+      expect(noActiveAccountMessage).not.toBeNull();
+      expect(noActiveAccountMessage.nativeElement.textContent).toEqual(
+        'distributorManagement.requestDistributorConnectionDialog.noActiveAccountMessage'
+      );
+    });
+  });
+
+  describe('progress indicator', () => {
+    it('should show the progress indicator with the submit button', () => {
+      fixture = TestBed.createComponent(RequestConnectionDialogComponent);
+      component = fixture.componentInstance;
+      component.showBusy = false;
+      fixture.detectChanges();
+
+      const commitButton = fixture.debugElement.query(By.css('#submitButton'));
+      commitButton.nativeElement.click(new Event('click'));
+
+      expect(component.showBusy).toBe(true);
     });
 
-    describe('progress indicator', () => {
-      it('should show the progress indicator with the submit button', () => {
-        fixture = TestBed.createComponent(RequestConnectionDialogComponent);
-        component = fixture.componentInstance;
-        component.showBusy = false;
-        fixture.detectChanges();
+    it('should hide the progress indicator when create relationship operation failed', () => {
+      const distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
+      const isCreatedRelationshipFailureSubject: Subject<any> = new Subject();
 
-        const commitButton = fixture.debugElement.query(By.css('#submitButton'));
-        commitButton.nativeElement.click(new Event('click'));
+      jest.spyOn(distributorManagementFacade, 'createRelationship');
+      distributorManagementFacade.isCreatedRelationshipFailure$ = isCreatedRelationshipFailureSubject.asObservable();
 
-        expect(component.showBusy).toBe(true);
-      });
+      fixture = TestBed.createComponent(RequestConnectionDialogComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
 
-      it('should hide the progress indicator when create relationship operation failed', () => {
-        const distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
-        const isCreatedRelationshipFailureSubject: Subject<any> = new Subject();
+      const spinnerStates = [];
+      component.showBusy = true;
+      spinnerStates.push(component.showBusy);
 
-        jest.spyOn(distributorManagementFacade, 'createRelationship');
-        distributorManagementFacade.isCreatedRelationshipFailure$ = isCreatedRelationshipFailureSubject.asObservable();
+      component.onSubmitForm();
+      fixture.detectChanges();
 
-        fixture = TestBed.createComponent(RequestConnectionDialogComponent);
-        component = fixture.componentInstance;
-        fixture.detectChanges();
+      isCreatedRelationshipFailureSubject.next(true);
+      spinnerStates.push(component.showBusy);
 
-        const spinnerStates = [];
-        component.showBusy = true;
-        spinnerStates.push(component.showBusy);
-
-        component.onSubmitForm();
-        fixture.detectChanges();
-
-        isCreatedRelationshipFailureSubject.next(true);
-        spinnerStates.push(component.showBusy);
-
-        expect(spinnerStates).toEqual([true, false]);
-      });
+      expect(spinnerStates).toEqual([true, false]);
+    });
   });
 });

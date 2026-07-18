@@ -143,7 +143,7 @@ describe('OrchestrationEffects', () => {
     });
 
     it('should dispatch LoadFeatureFlagsByGroup and UpdateCompanySettingsLoading on CompanySettingsSaved action', () => {
-        licenseFacade.license$ = of({  productSku: 'test-product-sku' } as TrimbleLicense);
+      licenseFacade.license$ = of({ productSku: 'test-product-sku' } as TrimbleLicense);
       const subject = TestBed.inject(OrchestrationEffects);
 
       const region = 'UK';

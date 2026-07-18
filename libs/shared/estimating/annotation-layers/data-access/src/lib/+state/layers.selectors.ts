@@ -44,9 +44,7 @@ const getActiveLayerName = createSelector(getLayersState, (state: LayersState) =
 
 const getActiveLayer = createSelector(getActiveLayers, getActiveLayerName, (activeLayers, activeLayerName) => {
   return (
-    activeLayers.find((x) => x.name === activeLayerName) ||
-    activeLayers.find((x) => x.id === DEFAULT_LAYER_ID) ||
-    null
+    activeLayers.find((x) => x.name === activeLayerName) || activeLayers.find((x) => x.id === DEFAULT_LAYER_ID) || null
   );
 });
 

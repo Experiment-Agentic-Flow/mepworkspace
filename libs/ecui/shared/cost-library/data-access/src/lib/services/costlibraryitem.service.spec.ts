@@ -35,23 +35,30 @@ function generateUpdateResults(count: number): { [itemId: string]: JsonPatchItem
   return updateResults;
 }
 
-
 // Helper to generate mock ItemDto objects for tests
-function generateMockItems(count: number, prefix: string = '') : ItemDto[] {
-  return Array.from({ length: count }, (_, i) => ({
-    id: `${prefix}item-${i}`,
-    name: `Test Item ${i}`,
-    description: `Description for test item ${i}`
-  } as unknown as ItemDto));
+function generateMockItems(count: number, prefix: string = ''): ItemDto[] {
+  return Array.from(
+    { length: count },
+    (_, i) =>
+      ({
+        id: `${prefix}item-${i}`,
+        name: `Test Item ${i}`,
+        description: `Description for test item ${i}`,
+      }) as unknown as ItemDto
+  );
 }
 
 // Helper to create a mock paging response
-function createMockPagingResponse(items: ItemDto[], totalElements: number, pageSize: number = items.length): PageResponse<ItemDto> {
+function createMockPagingResponse(
+  items: ItemDto[],
+  totalElements: number,
+  pageSize: number = items.length
+): PageResponse<ItemDto> {
   return {
     items,
     itemCount: items.length,
     totalElements: totalElements,
-    totalPages: Math.ceil(totalElements / pageSize)
+    totalPages: Math.ceil(totalElements / pageSize),
   };
 }
 
@@ -67,7 +74,7 @@ describe(CostLibraryItemService.name, () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: CostLibraryConfig, useFactory: () => config },
-      ]
+      ],
     });
 
     service = TestBed.inject(CostLibraryItemService);
@@ -79,7 +86,8 @@ describe(CostLibraryItemService.name, () => {
   });
 
   describe('component creation', () => {
-    it('should be created', () => { // COVERAGE_ONLY
+    it('should be created', () => {
+      // COVERAGE_ONLY
       expect(service).toBeTruthy();
     });
   });
@@ -90,7 +98,7 @@ describe(CostLibraryItemService.name, () => {
       const wbsIds = ['1', '2'];
       let result: boolean;
 
-      service.checkWbsIsInUse(wbsIds).subscribe(res => {
+      service.checkWbsIsInUse(wbsIds).subscribe((res) => {
         result = res;
       });
 
@@ -108,7 +116,7 @@ describe(CostLibraryItemService.name, () => {
       const wbsIds = ['3', '4'];
       let result: boolean;
 
-      service.checkWbsIsInUse(wbsIds).subscribe(res => {
+      service.checkWbsIsInUse(wbsIds).subscribe((res) => {
         result = res;
       });
 
@@ -129,7 +137,7 @@ describe(CostLibraryItemService.name, () => {
 
       const results = [];
       const data = '';
-      service.getFile(data).subscribe(result => {
+      service.getFile(data).subscribe((result) => {
         results.push(result);
       });
 
@@ -147,7 +155,7 @@ describe(CostLibraryItemService.name, () => {
       const data = new FormData();
       let result: boolean;
 
-      service.deleteImage(data).subscribe(res => {
+      service.deleteImage(data).subscribe((res) => {
         result = res;
       });
 
@@ -166,7 +174,7 @@ describe(CostLibraryItemService.name, () => {
       const data = <any>['1', '2'];
       let result: any;
 
-      service.duplicateImage(data).subscribe(res => {
+      service.duplicateImage(data).subscribe((res) => {
         result = res;
       });
 
@@ -187,7 +195,7 @@ describe(CostLibraryItemService.name, () => {
       const mockImageUrl = 'https://cdn.example.com/image.png';
       let result: string;
 
-      service.uploadImageAndUpdateDomain(data).subscribe(res => {
+      service.uploadImageAndUpdateDomain(data).subscribe((res) => {
         result = res;
       });
 
@@ -207,7 +215,7 @@ describe(CostLibraryItemService.name, () => {
       const mockImageUrl = 'https://cdn.example.com/uploaded-image.png';
       let result: string;
 
-      service.uploadImage(data).subscribe(res => {
+      service.uploadImage(data).subscribe((res) => {
         result = res;
       });
 
@@ -226,7 +234,7 @@ describe(CostLibraryItemService.name, () => {
       const costLibraryURI = `${config.costLibraryURI}/items/DownloadImage/${imageId}`;
       let result: ArrayBuffer;
 
-      service.downloadImage(imageId).subscribe(res => {
+      service.downloadImage(imageId).subscribe((res) => {
         result = res;
       });
 
@@ -246,7 +254,7 @@ describe(CostLibraryItemService.name, () => {
       const mockItems = generateMockItems(2);
       let result: ItemDto[];
 
-      service.getItemsByIds(ids).subscribe(res => {
+      service.getItemsByIds(ids).subscribe((res) => {
         result = res;
       });
 
@@ -268,7 +276,7 @@ describe(CostLibraryItemService.name, () => {
       const emptyUpdates = {};
       let results: ItemsPatchChunk[] = [];
 
-      service.patchItems(emptyUpdates).subscribe(chunks => {
+      service.patchItems(emptyUpdates).subscribe((chunks) => {
         results = chunks;
       });
 
@@ -285,15 +293,15 @@ describe(CostLibraryItemService.name, () => {
 
       const updates = {
         'item-1': patches1,
-        'item-2': patches2
+        'item-2': patches2,
       };
       const updateResults = {
         'item-1': patches1.items,
-        'item-2': patches2.items
+        'item-2': patches2.items,
       };
       let results: ItemsPatchChunk[] = [];
 
-      service.patchItems(updates).subscribe(chunks => {
+      service.patchItems(updates).subscribe((chunks) => {
         results = chunks;
       });
 
@@ -317,7 +325,7 @@ describe(CostLibraryItemService.name, () => {
       const updates = generateUpdates(250); // 200 for 1st chunk, 50 for 2nd
       let results: ItemsPatchChunk[];
 
-      service.patchItems(updates).subscribe(chunks => {
+      service.patchItems(updates).subscribe((chunks) => {
         results = chunks;
       });
 
@@ -353,7 +361,7 @@ describe(CostLibraryItemService.name, () => {
       let results: ItemsPatchChunk[];
       const mockErrorMessage = 'Server failure!';
 
-      service.patchItems(updates).subscribe(res => results = res);
+      service.patchItems(updates).subscribe((res) => (results = res));
 
       const req = httpTestingController.expectOne(patchItemsUri);
       expect(req.request.method).toBe('PATCH');
@@ -378,7 +386,7 @@ describe(CostLibraryItemService.name, () => {
 
       let results: ItemsPatchChunk[] = [];
 
-      service.patchItems(updates).subscribe(chunks => {
+      service.patchItems(updates).subscribe((chunks) => {
         results = chunks;
       });
 
@@ -388,13 +396,10 @@ describe(CostLibraryItemService.name, () => {
       expect(requests.length).toBe(2);
 
       const mockErrorMessage = 'Validation failed!';
-      requests[0].flush(
-        mockErrorMessage,
-        {
-          status: 400,
-          statusText: 'Bad Request'
-        }
-      );
+      requests[0].flush(mockErrorMessage, {
+        status: 400,
+        statusText: 'Bad Request',
+      });
 
       // Simulate success for the second batch
       requests[1].flush({});
@@ -419,7 +424,7 @@ describe(CostLibraryItemService.name, () => {
       let results: ItemsPatchChunk[] | undefined;
       const mockErrorMessage = 'Server failure!';
 
-      service.patchItems(updates).subscribe(res => results = res);
+      service.patchItems(updates).subscribe((res) => (results = res));
 
       const requests = httpTestingController.match(patchItemsUri);
       // With concurrency, all 3 requests should be initiated
@@ -453,17 +458,17 @@ describe(CostLibraryItemService.name, () => {
 
       const updates = {
         'item-1': patches1,
-        'item-2': patches2
+        'item-2': patches2,
       };
 
       const updateResults = {
         'item-1': patches1.items,
-        'item-2': patches2.items
-      };      
+        'item-2': patches2.items,
+      };
 
       let results: ItemsPatchChunk[] = [];
 
-      service.patchItems(updates).subscribe(chunks => {
+      service.patchItems(updates).subscribe((chunks) => {
         results = chunks;
       });
 
@@ -472,13 +477,10 @@ describe(CostLibraryItemService.name, () => {
       expect(req.request.method).toEqual('PATCH');
 
       const mockErrorMessage = 'Validation failed!';
-      req.flush(
-        mockErrorMessage,
-        {
-          status: 400,
-          statusText: 'Bad Request'
-        }
-      );
+      req.flush(mockErrorMessage, {
+        status: 400,
+        statusText: 'Bad Request',
+      });
 
       // Verify failed items are identified
       expect(results.length).toBe(1);
@@ -496,14 +498,15 @@ describe(CostLibraryItemService.name, () => {
       const updates = generateUpdates(totalItems);
       let finalResults: ItemsPatchChunk[] | undefined;
 
-      service.patchItems(updates).subscribe(res => {
+      service.patchItems(updates).subscribe((res) => {
         finalResults = res;
         expect(finalResults).toBeDefined();
         if (!finalResults) {
-          done.fail(); return;
+          done.fail();
+          return;
         }
         expect(finalResults.length).toBe(totalItems);
-        finalResults.forEach(r => expect(r.errorMessage).toBeNull()); // Expecting all to succeed for this flow
+        finalResults.forEach((r) => expect(r.errorMessage).toBeNull()); // Expecting all to succeed for this flow
         done();
       });
 
@@ -515,7 +518,7 @@ describe(CostLibraryItemService.name, () => {
       allSentRequests.push(...req);
       madeRequests += req.length;
 
-      expect(madeRequests).toBe(service.concurrencyLimit)
+      expect(madeRequests).toBe(service.concurrencyLimit);
 
       let flushedRequests = 0;
       // Phase 2: As requests are flushed, new ones should be triggered
@@ -549,7 +552,7 @@ describe(CostLibraryItemService.name, () => {
     it('should return empty array when no items found', () => {
       let results: ItemDto[] = null;
 
-      service.getItemsByLibraryId(libraryId).subscribe(res => {
+      service.getItemsByLibraryId(libraryId).subscribe((res) => {
         results = res;
       });
       // First request to get total count
@@ -568,7 +571,7 @@ describe(CostLibraryItemService.name, () => {
       const totalItems = mockItems.length;
       let results: ItemDto[] = null;
 
-      service.getItemsByLibraryId(libraryId).subscribe(res => {
+      service.getItemsByLibraryId(libraryId).subscribe((res) => {
         results = res;
       });
       // First request to get total count (with small pageSize)
@@ -592,7 +595,7 @@ describe(CostLibraryItemService.name, () => {
 
       let results: ItemDto[] = null;
 
-      service.getItemsByLibraryId(libraryId).subscribe(res => {
+      service.getItemsByLibraryId(libraryId).subscribe((res) => {
         results = res;
       });
       // First request to get total count
@@ -604,11 +607,13 @@ describe(CostLibraryItemService.name, () => {
       for (let i = 1; i <= totalPages; i++) {
         const pageReq = httpTestingController.expectOne(`${baseUri}?pageSize=${pageSize}&pageNumber=${i}`);
         expect(pageReq.request.method).toEqual('GET');
-        pageReq.flush(createMockPagingResponse(
-          generateMockItems(i === totalPages ? totalItems - (pageSize * (totalPages - 1)) : pageSize, `page${i}-`),
-          totalItems,
-          pageSize
-        ));
+        pageReq.flush(
+          createMockPagingResponse(
+            generateMockItems(i === totalPages ? totalItems - pageSize * (totalPages - 1) : pageSize, `page${i}-`),
+            totalItems,
+            pageSize
+          )
+        );
         pageRequests.push(pageReq);
       }
 
@@ -620,9 +625,9 @@ describe(CostLibraryItemService.name, () => {
       expect(results.length).toBe(totalItems);
 
       // Check for items from different pages to ensure we merged correctly
-      expect(results.some(item => item.id.startsWith('page1-'))).toBe(true);
-      expect(results.some(item => item.id.startsWith('page2-'))).toBe(true);
-      expect(results.some(item => item.id.startsWith('page3-'))).toBe(true);
+      expect(results.some((item) => item.id.startsWith('page1-'))).toBe(true);
+      expect(results.some((item) => item.id.startsWith('page2-'))).toBe(true);
+      expect(results.some((item) => item.id.startsWith('page3-'))).toBe(true);
     });
 
     it('should respect the concurrency limit when fetching multiple pages', (done) => {
@@ -630,7 +635,7 @@ describe(CostLibraryItemService.name, () => {
       const pageSize = 500;
       service.concurrencyLimit = 2; // Only allow 2 concurrent requests
 
-      service.getItemsByLibraryId(libraryId).subscribe(res => {
+      service.getItemsByLibraryId(libraryId).subscribe((res) => {
         expect(res.length).toBe(totalItems);
         done();
       });
@@ -642,9 +647,11 @@ describe(CostLibraryItemService.name, () => {
       const page1Req = httpTestingController.expectOne(`${baseUri}?pageSize=${pageSize}&pageNumber=1`);
       const page2Req = httpTestingController.expectOne(`${baseUri}?pageSize=${pageSize}&pageNumber=2`);
       // No more requests should be pending yet (concurrencyLimit = 2)
-      httpTestingController.match(req => req.url.includes(`pageNumber=3`)).forEach(() => {
-        fail('Page 3 request should not be made until earlier pages complete');
-      });
+      httpTestingController
+        .match((req) => req.url.includes(`pageNumber=3`))
+        .forEach(() => {
+          fail('Page 3 request should not be made until earlier pages complete');
+        });
 
       // Flush the first page request
       page1Req.flush(createMockPagingResponse(generateMockItems(pageSize, 'page1-'), totalItems, pageSize));
@@ -653,7 +660,9 @@ describe(CostLibraryItemService.name, () => {
 
       // Flush remaining requests
       page2Req.flush(createMockPagingResponse(generateMockItems(pageSize, 'page2-'), totalItems, pageSize));
-      page3Req.flush(createMockPagingResponse(generateMockItems(totalItems - (2 * pageSize), 'page3-'), totalItems, pageSize));
+      page3Req.flush(
+        createMockPagingResponse(generateMockItems(totalItems - 2 * pageSize, 'page3-'), totalItems, pageSize)
+      );
 
       // The done() in the subscribe callback will confirm completion
     });
@@ -663,7 +672,7 @@ describe(CostLibraryItemService.name, () => {
       const pageSize = 500;
       let results: ItemDto[] = null;
 
-      service.getItemsByLibraryId(libraryId).subscribe(res => {
+      service.getItemsByLibraryId(libraryId).subscribe((res) => {
         results = res;
       });
 
@@ -682,7 +691,7 @@ describe(CostLibraryItemService.name, () => {
       // We should still get the items from page 1
       expect(results).toBeDefined();
       expect(results.length).toBe(pageSize); // Only the successful page
-      expect(results.every(item => item.id.startsWith('page1-'))).toBe(true);
+      expect(results.every((item) => item.id.startsWith('page1-'))).toBe(true);
     });
 
     it('should handle empty response for specific pages', () => {
@@ -690,7 +699,7 @@ describe(CostLibraryItemService.name, () => {
       const pageSize = 500;
       let results: ItemDto[] = null;
 
-      service.getItemsByLibraryId(libraryId).subscribe(res => {
+      service.getItemsByLibraryId(libraryId).subscribe((res) => {
         results = res;
       });
 
@@ -709,7 +718,7 @@ describe(CostLibraryItemService.name, () => {
       // We should still get the items from page 1
       expect(results).toBeDefined();
       expect(results.length).toBe(pageSize); // Only the successful page
-      expect(results.every(item => item.id.startsWith('page1-'))).toBe(true);
+      expect(results.every((item) => item.id.startsWith('page1-'))).toBe(true);
     });
 
     it('should handle response with no items object for one request', () => {
@@ -717,7 +726,7 @@ describe(CostLibraryItemService.name, () => {
       const pageSize = 500;
       let results: ItemDto[] = null;
 
-      service.getItemsByLibraryId(libraryId).subscribe(res => {
+      service.getItemsByLibraryId(libraryId).subscribe((res) => {
         results = res;
       });
 
@@ -741,7 +750,7 @@ describe(CostLibraryItemService.name, () => {
       const pageSize = 500;
       let results: ItemDto[] = null;
 
-      service.getItemsByLibraryId(libraryId).subscribe(res => {
+      service.getItemsByLibraryId(libraryId).subscribe((res) => {
         results = res;
       });
 

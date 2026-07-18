@@ -1,7 +1,4 @@
-import {
-  WorkPackageDepartmentStatus,
-  WorkPackageStatus,
-} from '../models/work-package.model';
+import { WorkPackageDepartmentStatus, WorkPackageStatus } from '../models/work-package.model';
 
 /** Demo overrides applied after registry mapping for prototype work packages. */
 export interface WorkPackageSeedProfile {

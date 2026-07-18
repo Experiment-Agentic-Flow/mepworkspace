@@ -14,11 +14,13 @@
     [showCloseButton]="true"
     (onHiding)="onCancel()"
     (onContentReady)="onAddEndpointContentReady($event)"
+    (onShown)="onPopupShown()"
   >
     <form id="add-endpoint-form" [formGroup]="endPointForm" (ngSubmit)="onSubmit()">
       <div class="form-group">
         <label class="theme-input-label" for="endpoint-name">{{ t('endpointNameLabel') }}</label>
         <input
+          #endpointNameInput
           id="endpoint-name"
           type="text"
           formControlName="name"

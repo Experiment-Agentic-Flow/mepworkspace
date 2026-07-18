@@ -5,7 +5,7 @@ import { CostCenterBasicDetails, CostLibrariesFacade } from '@hcworkspace/ecui/s
 import {
   CostLibraryDto,
   CostLibraryCreateDto,
-  CostLibraryService
+  CostLibraryService,
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { TranslocoService } from '@jsverse/transloco';
 import { WbsHierarchy } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
@@ -20,7 +20,7 @@ import {
   KeyboardEventKey,
   SnackbarEntryMessageType,
   SnackbarEntryActionType,
-  SnackbarService
+  SnackbarService,
 } from '@hcworkspace/ecui/ui-common';
 import { FocusHelper, FieldUtils } from '@hcworkspace/ecui/utils-common';
 import { takeUntil } from 'rxjs/operators';
@@ -35,9 +35,9 @@ import { CostLibraryCreationComponentConsts, CostLibraryNameValidator } from './
   templateUrl: './createcostlibrary.component.html',
   styleUrls: ['./createcostlibrary.component.scss'],
   host: {
-    '(document:keyup)': 'onKeyUp($event)'
+    '(document:keyup)': 'onKeyUp($event)',
   },
-  standalone: false
+  standalone: false,
 })
 export class CreateCostlibraryComponent implements OnInit, AfterViewChecked {
   public name: TextInputLogic;
@@ -59,9 +59,7 @@ export class CreateCostlibraryComponent implements OnInit, AfterViewChecked {
   private unsubscribe = new Subject<void>();
 
   private readonly featureFlagsApi = inject(FeatureFlagsApi);
-  readonly enableCostCenters: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
-    FeatureFlags.Twine_CostCenters
-  );
+  readonly enableCostCenters: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.Twine_CostCenters);
 
   nomenclature = {
     wizard1Title: 'CREATE NEW COST LIBRARY',
@@ -74,7 +72,7 @@ export class CreateCostlibraryComponent implements OnInit, AfterViewChecked {
       'In this view, you will work with friendly form fields in order to add items, specify cost types and applicable work breakdown structures',
     gridViewTitle: 'Work in Grid View',
     gridViewDescription:
-      'In this view, you will work in a traditional grid where item properties can be defined as columns'
+      'In this view, you will work in a traditional grid where item properties can be defined as columns',
   };
 
   constructor(
@@ -83,7 +81,7 @@ export class CreateCostlibraryComponent implements OnInit, AfterViewChecked {
     private costLibraryFacade: CostLibrariesFacade,
     private costLibraryService: CostLibraryService,
     private translation: TranslocoService,
-    private readonly _snackbarService: SnackbarService,
+    private readonly _snackbarService: SnackbarService
   ) {
     this.createCostLibraryURL = '/libraries/costs/create';
     this.name = new TextInputLogic();
@@ -92,23 +90,23 @@ export class CreateCostlibraryComponent implements OnInit, AfterViewChecked {
 
     this.wizardCostCenterChipConfig.itemExists = (chipItem: ChipItem) => {
       const ln = FieldUtils.toLocaleLowerCase(chipItem.text);
-      return this.costCenters.some(item => item.id !== chipItem.id && FieldUtils.toLocaleLowerCase(item.name) === ln);
+      return this.costCenters.some((item) => item.id !== chipItem.id && FieldUtils.toLocaleLowerCase(item.name) === ln);
     };
   }
 
   ngOnInit() {
-    this.wbsLoadSave.getWbsHierarchies().subscribe(res => {
+    this.wbsLoadSave.getWbsHierarchies().subscribe((res) => {
       this.wbsHierarchies = res
-        .filter(ow => ow.isOnline === true && ow.wbsTypeClient === WbsTypeClients.system)
+        .filter((ow) => ow.isOnline === true && ow.wbsTypeClient === WbsTypeClients.system)
         .sort((a, b) => FieldUtils.compareStrings(a.name, b.name));
     });
 
-    this.costLibraryFacade.allCostlibraries$.subscribe(result => {
+    this.costLibraryFacade.allCostlibraries$.subscribe((result) => {
       this.costLibraries = result;
       //this.createCostLibraryName();
     });
 
-    this.costLibraryFacade.loadError$.pipe(takeUntil(this.unsubscribe)).subscribe(error => {
+    this.costLibraryFacade.loadError$.pipe(takeUntil(this.unsubscribe)).subscribe((error) => {
       if (error) {
         this.router.navigate([localStorage.getItem('selectedFeature')], { queryParams: { isNotFound: true } });
         this.showSnackbar(
@@ -127,12 +125,8 @@ export class CreateCostlibraryComponent implements OnInit, AfterViewChecked {
   }
 
   // Snackbar stuff
-  public showSnackbar(
-    message: string,
-    messageType: SnackbarEntryMessageType,
-    actionType: SnackbarEntryActionType
-  ) {
-    this._snackbarService.show("Cost Library", messageType, message, actionType);
+  public showSnackbar(message: string, messageType: SnackbarEntryMessageType, actionType: SnackbarEntryActionType) {
+    this._snackbarService.show('Cost Library', messageType, message, actionType);
   }
 
   ngAfterViewChecked() {
@@ -175,7 +169,7 @@ export class CreateCostlibraryComponent implements OnInit, AfterViewChecked {
     if (this.enableOrDisableButtons || !this.enableOrDisableButtons) {
       this.placeholder = this.translation.translate('createCostLibrary.costCenterPlaceholder');
       for (let i = 0; i < this.costCenters.length; i++) {
-        const cc = this.costCenters.filter(cc => cc.name === this.costCenters[i].name);
+        const cc = this.costCenters.filter((cc) => cc.name === this.costCenters[i].name);
         if (cc.length > 1) {
           this.costCenters.splice(i, 1);
         }
@@ -233,19 +227,19 @@ export class CreateCostlibraryComponent implements OnInit, AfterViewChecked {
   }
 
   updateCostCenter(chipItem: ChipItem) {
-    const center = this.costCenters.mustFind(i => i.id === chipItem.id);
+    const center = this.costCenters.mustFind((i) => i.id === chipItem.id);
     // Don't change center's id
     center.name = chipItem.text;
   }
 
   removeCostCenter(chipItemId: string) {
     // Must use id since text may change
-    const center = this.costCenters.mustFind(i => i.id === chipItemId);
+    const center = this.costCenters.mustFind((i) => i.id === chipItemId);
     this.costCenters.remove(center);
   }
 
   removeEditCostCenter(chipItemId: string) {
-    const center = this.costCenters.mustFind(i => i.id === chipItemId);
+    const center = this.costCenters.mustFind((i) => i.id === chipItemId);
     this.costCenters.remove(center);
   }
 
@@ -275,7 +269,7 @@ export class CreateCostlibraryComponent implements OnInit, AfterViewChecked {
       const lower = FieldUtils.toLocaleLowerCase(value);
       if (
         // sampleCostLibraryString.trim().toLowerCase() === lower ||
-        this.costLibraries.some(p => FieldUtils.toLocaleLowerCase(p.name.trim()) === lower)
+        this.costLibraries.some((p) => FieldUtils.toLocaleLowerCase(p.name.trim()) === lower)
       ) {
         this.name.errorCode = 'costLibraryAlreadyExists';
         return false;
@@ -342,7 +336,7 @@ export class CreateCostlibraryComponent implements OnInit, AfterViewChecked {
     const cl: CostLibraryCreateDto = {
       id: '1',
       name: this.name.value,
-      isOnline: false
+      isOnline: false,
     };
     cl.id = null;
 
@@ -354,11 +348,11 @@ export class CreateCostlibraryComponent implements OnInit, AfterViewChecked {
 
     if (this.costCenters.length > 0) {
       cl.costCenterNames = new Array<string>();
-      this.costCenters.forEach(cc => cl.costCenterNames.push(cc.name));
+      this.costCenters.forEach((cc) => cl.costCenterNames.push(cc.name));
     }
     if (this.enableOrDisableButtons && this.costCenters.length > 0) {
       cl.costCenterNames = new Array<string>();
-      this.costCenters.forEach(cc => cl.costCenterNames.push(cc.name));
+      this.costCenters.forEach((cc) => cl.costCenterNames.push(cc.name));
     }
 
     // (ED - 080719) The ngrx store uses a ReplaySubject, so when you
@@ -368,13 +362,13 @@ export class CreateCostlibraryComponent implements OnInit, AfterViewChecked {
     // We really just want to create and get the returned Id, so I just
     // switched to use the service directly.
     this.costLibraryService.createCostLibrary(cl).subscribe(
-      data => {
+      (data) => {
         // Unit test may not have valid id, so check it out
         if (data.id) {
           this.router.navigate([`/libraries/costs/${data.id}`]);
         }
       },
-      error => {
+      (error) => {
         if (error.status === 409) {
           this.name.errorCode = 'costLibraryAlreadyExists';
         } else {
@@ -398,10 +392,12 @@ export class CreateCostlibraryComponent implements OnInit, AfterViewChecked {
   }
 
   onTogglePlaceholder(items: ChipItem[]): string {
-    if (items?.length > 0 ) {
-      return this.placeholder = '';
+    if (items?.length > 0) {
+      return (this.placeholder = '');
     } else {
-      return this.placeholder = this.translation.translate('createCostLibrary.costCenterPlaceholder', { value: this.Id });
+      return (this.placeholder = this.translation.translate('createCostLibrary.costCenterPlaceholder', {
+        value: this.Id,
+      }));
     }
   }
 }

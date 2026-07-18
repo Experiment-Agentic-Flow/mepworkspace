@@ -4681,7 +4681,7 @@ describe('Annotations Reducer', () => {
       });
     });
   });
-  
+
   describe('updateAnnotationFilterCategories', () => {
     it('should set the annotation filter', () => {
       const state = deepFreeze({

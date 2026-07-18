@@ -17,7 +17,7 @@ export type ConnectFileOrFolderItem = {
   versionId?: string;
   /** Trimble Connect revision number (FSObject.rv) */
   revision?: number;
-  selectionDisabled$?: Observable<FileOrFolderSelectionDisabledInfo>
+  selectionDisabled$?: Observable<FileOrFolderSelectionDisabledInfo>;
 };
 
 export const FILE_TYPE = 'FILE';

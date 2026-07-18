@@ -21,6 +21,11 @@ import { customPropertiesReducer } from './+state/custom-properties/custom-prope
     StoreModule.forFeature(CUSTOM_PROPERTIES_FEATURE_KEY, customPropertiesReducer),
     EffectsModule.forFeature([QuantityTakeoffManagerEffects, CustomPropertiesEffects]),
   ],
-  providers: [QuantityTakeoffManagerFacade, CustomPropertiesFacade, QuantityTakeoffOPFSService, { provide: QuantityTakeoffApi, useExisting: QuantityTakeoffApiService }],
+  providers: [
+    QuantityTakeoffManagerFacade,
+    CustomPropertiesFacade,
+    QuantityTakeoffOPFSService,
+    { provide: QuantityTakeoffApi, useExisting: QuantityTakeoffApiService },
+  ],
 })
 export class QuantityTakeoffDataAccessModule {}

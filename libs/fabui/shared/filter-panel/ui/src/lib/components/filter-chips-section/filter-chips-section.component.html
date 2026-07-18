@@ -3,7 +3,8 @@
     *transloco="let t; read: 'sharedFilterPanelUI'"
     [expanded]="expanded()"
     [bordered]="true"
-    (expandedChange)="onExpandedChange($event)">
+    (expandedChange)="onExpandedChange($event)"
+  >
     <div slot="header" class="filter-section-header">
       <span class="filter-section-title">{{ title() }}</span>
       @if (hasActiveFilter()) {
@@ -20,7 +21,8 @@
             (inputChange)="onSearchChange($any($event).target?.value ?? '')"
             [includeSearch]="true"
             [includeClear]="true"
-            size="sm">
+            size="sm"
+          >
           </modus-wc-text-input>
         </div>
       }
@@ -33,7 +35,8 @@
             color="primary"
             size="xs"
             [disabled]="allSelected()"
-            (buttonClick)="onSelectAll()">
+            (buttonClick)="onSelectAll()"
+          >
             {{ t('selectAll') }}
           </modus-wc-button>
           <modus-wc-button
@@ -41,7 +44,8 @@
             color="primary"
             size="xs"
             [disabled]="noneSelected()"
-            (buttonClick)="onDeselectAll()">
+            (buttonClick)="onDeselectAll()"
+          >
             {{ t('clear') }}
           </modus-wc-button>
         </div>
@@ -61,7 +65,8 @@
               [disabled]="option.disabled ?? false"
               [size]="chipSize()"
               [variant]="chipVariant()"
-              (chipClick)="onChipClick(option)">
+              (chipClick)="onChipClick(option)"
+            >
             </modus-wc-chip>
           }
         }

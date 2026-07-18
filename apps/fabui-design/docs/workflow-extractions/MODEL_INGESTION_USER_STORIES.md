@@ -213,20 +213,20 @@ Models in the Other Models section expose a kebab ("…") menu with a "Move to f
 
 ## Summary
 
-| # | User Story | Epic | Persona | Priority | Requirements | Jira Ref | Jira Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| US-1 | Project models panel / widget basic behavior | FAB-195 | Corsa User | High | N/A | FAB-497 | Published: FAB-497 |
-| US-2 | Fetch new models | FAB-195 | Corsa User | High | N/A | FAB-498 | Published: FAB-498 |
-| US-3 | Accept new model for fabrication | FAB-195 | Corsa User | High | N/A | FAB-499 | Published: FAB-499 |
-| US-4 | Update existing fabrication model | FAB-195 | Corsa User | High | N/A | FAB-500 | Published: FAB-500 |
-| US-5 | Reclassify other model to fabrication | FAB-195 | Corsa User | Medium | N/A | FAB-501 | Published: FAB-501 |
-| **Total** | | | | | | | |
+| #         | User Story                                   | Epic    | Persona    | Priority | Requirements | Jira Ref | Jira Status        |
+| --------- | -------------------------------------------- | ------- | ---------- | -------- | ------------ | -------- | ------------------ |
+| US-1      | Project models panel / widget basic behavior | FAB-195 | Corsa User | High     | N/A          | FAB-497  | Published: FAB-497 |
+| US-2      | Fetch new models                             | FAB-195 | Corsa User | High     | N/A          | FAB-498  | Published: FAB-498 |
+| US-3      | Accept new model for fabrication             | FAB-195 | Corsa User | High     | N/A          | FAB-499  | Published: FAB-499 |
+| US-4      | Update existing fabrication model            | FAB-195 | Corsa User | High     | N/A          | FAB-500  | Published: FAB-500 |
+| US-5      | Reclassify other model to fabrication        | FAB-195 | Corsa User | Medium   | N/A          | FAB-501  | Published: FAB-501 |
+| **Total** |                                              |         |            |          |              |          |                    |
 
 ### Epic Coverage
 
-| Epic | Jira Epic | Stories | Priority Breakdown |
-| --- | --- | --- | --- |
-| Model Ingestion | FAB-195 | US-1, US-2, US-3, US-4, US-5 | 4 High, 1 Medium |
+| Epic            | Jira Epic | Stories                      | Priority Breakdown |
+| --------------- | --------- | ---------------------------- | ------------------ |
+| Model Ingestion | FAB-195   | US-1, US-2, US-3, US-4, US-5 | 4 High, 1 Medium   |
 
 ---
 

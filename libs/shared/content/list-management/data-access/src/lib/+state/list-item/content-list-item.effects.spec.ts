@@ -161,11 +161,13 @@ describe('ContentListItemEffects', () => {
       subject.itemUpdated$.subscribe((action) => emits.push(action));
       const emits = [];
       const updatesInludingListId = {
-        listId: 'new list id'
+        listId: 'new list id',
       };
 
       // Act
-      actions$.next(ListItemActions.itemUpdated({ listId: 'list-id-1', itemId: 'item-id', updates: updatesInludingListId }));
+      actions$.next(
+        ListItemActions.itemUpdated({ listId: 'list-id-1', itemId: 'item-id', updates: updatesInludingListId })
+      );
 
       // Assert
       expect(emits[0]).toEqual(ListItemActions.itemListIdUpdatedFailure());
@@ -178,11 +180,13 @@ describe('ContentListItemEffects', () => {
       const emits = [];
       subject.itemUpdated$.subscribe((action) => emits.push(action));
       const updatesInludingListId = {
-        listId: 'new list id'
+        listId: 'new list id',
       };
 
       // Act
-      actions$.next(ListItemActions.itemUpdated({ listId: 'list-id-1', itemId: 'item-id', updates: updatesInludingListId }));
+      actions$.next(
+        ListItemActions.itemUpdated({ listId: 'list-id-1', itemId: 'item-id', updates: updatesInludingListId })
+      );
 
       // Assert
       expect(emits[0]).toEqual(ListItemActions.itemListIdUpdatedSuccess());

@@ -20,10 +20,7 @@ describe('AssembliesService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [
-        AssembliesService,
-        { provide: AssembliesDataAccessConfig, useValue: createConfig() },
-      ],
+      providers: [AssembliesService, { provide: AssembliesDataAccessConfig, useValue: createConfig() }],
     });
 
     service = TestBed.inject(AssembliesService);
@@ -70,9 +67,7 @@ describe('AssembliesService', () => {
     });
 
     it('should omit search when no criteria provided', async () => {
-      const resultPromise = firstValueFrom(
-        service.searchAssemblies({ pagination: { pageIndex: 0, pageSize: 5 } })
-      );
+      const resultPromise = firstValueFrom(service.searchAssemblies({ pagination: { pageIndex: 0, pageSize: 5 } }));
 
       const req = httpController.expectOne(`${BASE_URL}/assembly/search`);
       expect(req.request.body.search).toBeUndefined();
@@ -90,9 +85,11 @@ describe('AssembliesService', () => {
       );
 
       const req = httpController.expectOne(`${BASE_URL}/assembly/search`);
-      expect(req.request.body.search.filters.conditions).toContainEqual(
-        { field: 'source', operator: 'in', values: ['user', 'revit'] }
-      );
+      expect(req.request.body.search.filters.conditions).toContainEqual({
+        field: 'source',
+        operator: 'in',
+        values: ['user', 'revit'],
+      });
       req.flush({ data: [], pagination: {} });
       await resultPromise;
     });
@@ -149,9 +146,7 @@ describe('AssembliesService', () => {
 
     it('should not include prefix param when omitted', async () => {
       const resultPromise = firstValueFrom(service.getCreationDefaults('proj-001'));
-      const req = httpController.expectOne(
-        (r) => r.url === `${BASE_URL}/assembly/creation-defaults`
-      );
+      const req = httpController.expectOne((r) => r.url === `${BASE_URL}/assembly/creation-defaults`);
       expect(req.request.params.has('prefix')).toBe(false);
       req.flush({ prefix: 'A', nextNumber: 1 });
       await resultPromise;

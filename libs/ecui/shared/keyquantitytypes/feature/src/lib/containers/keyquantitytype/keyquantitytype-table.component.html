@@ -1,5 +1,5 @@
-<div id="div-keyquantitytype-table" class="box-system" *transloco="let tl; prefix:'keyQuantityTypes'">
-  <div class="container" >
+<div id="div-keyquantitytype-table" class="box-system" *transloco="let tl; prefix: 'keyQuantityTypes'">
+  <div class="container">
     <twineworkspace-table
       id="keyquantitytype-table"
       [isDisableButton]="disableCreateButton()"
@@ -9,7 +9,7 @@
       [columnInfos]="keyQuantityTypeColumnInfos"
       [rowCollection]="allKeyQuantityTypes"
       [textInputFieldNames]="textInputFieldNames"
-      [moreMenuItems]= "moreMenuItems"
+      [moreMenuItems]="moreMenuItems"
       (onMoreMenuItem)="invokeCommandOnRow($event)"
       [moreMenuAsToolbarButtons]="true"
       [getRowInfo]="tableGetRowInfo"

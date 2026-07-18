@@ -19,13 +19,16 @@ export class ContentListManagementApiService implements ContentListManagementApi
   lists$: Observable<ContentList[]>;
   listsLoaded: Signal<boolean>;
 
-  constructor(private contentListFacade: ContentListFacade, private contextFacade : ContextFacade) {
+  constructor(
+    private contentListFacade: ContentListFacade,
+    private contextFacade: ContextFacade
+  ) {
     this.selectedList$ = toObservable(this.contentListFacade.selectedList);
     this.lists$ = toObservable(this.contentListFacade.lists);
     this.listsLoaded = this.contentListFacade.listsLoaded;
   }
 
   public showOrderedContent(): void {
-      this.contextFacade.showOrderedContent();
+    this.contextFacade.showOrderedContent();
   }
 }

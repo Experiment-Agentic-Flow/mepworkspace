@@ -29,7 +29,7 @@ export class OverlayCanvasControlsComponent implements OnChanges, OnDestroy {
   localWidth: number = 0;
   localHeight: number = 0;
   localRotation: number = 0;
-  localRotationInput: string = '0'; 
+  localRotationInput: string = '0';
   isOverlayColorsExpanded = false;
 
   private _stepDelayTimer: ReturnType<typeof setTimeout> | null = null;
@@ -45,7 +45,7 @@ export class OverlayCanvasControlsComponent implements OnChanges, OnDestroy {
     if (changes['overlayRotation'] && !changes['overlayRotation'].firstChange) {
       this.localRotation = this.normalizeRotation(this.overlayRotation);
       this.localRotationInput = this.localRotation.toString();
-    }    
+    }
   }
 
   toggleOverlayColors(): void {

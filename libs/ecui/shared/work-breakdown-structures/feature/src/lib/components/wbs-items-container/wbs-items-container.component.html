@@ -1,4 +1,4 @@
-<div class="row align-items-center w-100" style="color: black;">
+<div class="row align-items-center w-100" style="color: black">
   <div class="col">
     <wbs-item-row
       class="w-100"
@@ -11,8 +11,8 @@
       [wbsTypes]="wbsTypes"
       [allWbsRows]="allWbsRows"
       [queryWbsItemsInUse]="queryWbsItemsInUse"
-      (wbsDelete) = "deleteAlert($event)"
-      >
+      (wbsDelete)="deleteAlert($event)"
+    >
     </wbs-item-row>
   </div>
 </div>
@@ -31,7 +31,7 @@
           [units]="units"
           [showUnits]="showUnits"
           [showSettingsPanel]="showSettingsPanel"
-          >
+        >
         </wbs-items-container>
       }
     </div>

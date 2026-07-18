@@ -64,7 +64,7 @@ export class ContentSearchComponent implements OnInit {
     private searchProviderFacade: SearchProviderFacade,
     private searchFacade: SearchFacade,
     private searchFilterFacade: SearchFilterFacade,
-    private resultFilterEffects: ResultFilterEffects,
+    private resultFilterEffects: ResultFilterEffects
   ) {
     this.showSearchPanel$ = this.searchProviderFacade.selectedSearchProvider$.pipe(
       map((provider) => provider.searchAdapter.keywordSearchSupported)

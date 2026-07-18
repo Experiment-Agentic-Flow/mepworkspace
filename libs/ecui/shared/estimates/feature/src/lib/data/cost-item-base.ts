@@ -4,7 +4,6 @@ import { TypeId } from './TypeId';
 import { CostItemFlags } from '@hcworkspace/ecui/shared/cost-types/model';
 
 export class CostItemBase extends EstimatingEntity {
-
   constructor(estimateOrEstimateId: string | Estimate, id: string) {
     super(estimateOrEstimateId, TypeId.CostItem, id);
   }

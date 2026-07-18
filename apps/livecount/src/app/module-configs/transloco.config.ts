@@ -1,6 +1,6 @@
 import { TRANSLOCO_LOADER, getBrowserCultureLang, translocoConfig } from '@jsverse/transloco';
 import { environment } from '../../environments/environment';
-import { TranslocoHttpLoader } from '../transloco.loader'
+import { TranslocoHttpLoader } from '../transloco.loader';
 
 export const translocoLoader = { provide: TRANSLOCO_LOADER, useClass: TranslocoHttpLoader };
 
@@ -16,19 +16,18 @@ switch (browserLang) {
     browserLang = 'fr';
     break;
 }
-const availableLangs = ['en-US','en-GB', 'nl', 'fr'];
+const availableLangs = ['en-US', 'en-GB', 'nl', 'fr'];
 
-export function getTranslocoConfig()
-{
+export function getTranslocoConfig() {
   return translocoConfig({
     availableLangs: availableLangs,
-    defaultLang: availableLangs.some(l => l === browserLang) ? browserLang : 'en-US',
+    defaultLang: availableLangs.some((l) => l === browserLang) ? browserLang : 'en-US',
     fallbackLang: 'en-US',
     missingHandler: {
-        useFallbackTranslation: true,
-        logMissingKey: true
+      useFallbackTranslation: true,
+      logMissingKey: true,
     },
     reRenderOnLangChange: true,
-    prodMode: environment.production
+    prodMode: environment.production,
   });
 }

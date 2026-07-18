@@ -63,7 +63,9 @@ describe('FormulaTools', () => {
       unitByCodeRepository.addByKey(UnitWithCode.createBasic('', 'Number', 'Number', ''), '');
       const formulaId = Formula.autoformulaIdPrefix + 'sqft';
 
-      const result = FormulaTools.createAutoFormulaFromFormulaId(formulaId, (code: string) => unitByCodeRepository.getByKey(code));
+      const result = FormulaTools.createAutoFormulaFromFormulaId(formulaId, (code: string) =>
+        unitByCodeRepository.getByKey(code)
+      );
 
       expect(result.unit).toEqual('sqft');
       expect(result.id).toEqual(Formula.composeAutoFormulaId('sqft'));
@@ -79,7 +81,9 @@ describe('FormulaTools', () => {
       unitByCodeRepository.addByKey(UnitWithCode.createBasic('', 'Number', 'Number', ''), '');
       const formulaId = Formula.autoformulaIdPrefix + 'Number';
 
-      const result = FormulaTools.createAutoFormulaFromFormulaId(formulaId, (code: string) => unitByCodeRepository.getByKey(code));
+      const result = FormulaTools.createAutoFormulaFromFormulaId(formulaId, (code: string) =>
+        unitByCodeRepository.getByKey(code)
+      );
 
       expect(result.unit).toEqual('Number');
       expect(result.id).toEqual(Formula.composeAutoFormulaId('Number'));
@@ -228,7 +232,13 @@ describe('FormulaTools', () => {
     it('should rename a variable in the formula definition when a valid old name is provided', () => {
       const variablesDefinition = 'test test 1 test 12';
 
-      const result = FormulaTools.renameVariableInDefinition(['test 1', 'test 12'], [], variablesDefinition, 'test 12', 'test 11');
+      const result = FormulaTools.renameVariableInDefinition(
+        ['test 1', 'test 12'],
+        [],
+        variablesDefinition,
+        'test 12',
+        'test 11'
+      );
 
       expect(result).toBe('test test 1 test 11');
     });

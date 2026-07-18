@@ -1,9 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
-import {
-  ConnectLicense,
-  ProjectResponse,
-} from '@hcworkspace/shared/platform/projects/model';
+import { ConnectLicense, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { FSObject } from 'trimble-connect-sdk';
 import { ProjectsConfig } from './../config/projectsConfig';
 

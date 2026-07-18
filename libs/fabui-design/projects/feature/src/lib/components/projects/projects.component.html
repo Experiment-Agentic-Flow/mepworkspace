@@ -21,7 +21,13 @@
   [class.with-toolbar-panel]="toolbarPanelOpen() && !isMobileViewport()"
   [class.panel-closing]="toolbarPanelClosing() && !isMobileViewport()"
   [style.margin-right.px]="
-    isMobileViewport() ? 0 : showProjectsToolbarPanel() ? (toolbarPanelOpen() ? toolbarPanelWidth() + toolbarWidth : toolbarWidth) : 0
+    isMobileViewport()
+      ? 0
+      : showProjectsToolbarPanel()
+        ? toolbarPanelOpen()
+          ? toolbarPanelWidth() + toolbarWidth
+          : toolbarWidth
+        : 0
   "
 >
   <!-- Fixed Header Container -->

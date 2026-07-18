@@ -15,7 +15,7 @@ export class ViewSelection {
   static clone(selection: ViewSelection): ViewSelection {
     const copy = new ViewSelection();
     copy.ranges = [];
-    selection.ranges.forEach(range => copy.ranges.push(SelectionCellRange.clone(range)));
+    selection.ranges.forEach((range) => copy.ranges.push(SelectionCellRange.clone(range)));
 
     return copy;
   }
@@ -26,7 +26,7 @@ export class ViewSelection {
 
   fromWijmoCellRanges(grid: FlexGrid, ranges: WjCellRange[]) {
     this.ranges = [];
-    ranges.forEach(range => {
+    ranges.forEach((range) => {
       if (grid && range.columnSpan === grid.columns.length) {
         this.ranges.push(SelectionCellRange.createRowSelection(range.row, range.row2));
       } else if (grid && range.rowSpan === grid.rows.length) {
@@ -42,7 +42,9 @@ export class ViewSelection {
   }
 
   get isSingleRowSelection(): boolean {
-    return this.ranges.length === 1 && this.ranges[0].isRowSelection && this.ranges[0].topRow === this.ranges[0].bottomRow;
+    return (
+      this.ranges.length === 1 && this.ranges[0].isRowSelection && this.ranges[0].topRow === this.ranges[0].bottomRow
+    );
   }
 
   get isSingleColumnSelection(): boolean {
@@ -60,7 +62,7 @@ export class ViewSelection {
   get isRowSelection(): boolean {
     let isRowSelection = false;
     if (this.ranges.length > 0) {
-      const notRow = this.ranges.find(range => !range.isRowSelection);
+      const notRow = this.ranges.find((range) => !range.isRowSelection);
 
       isRowSelection = !notRow;
     }
@@ -71,7 +73,7 @@ export class ViewSelection {
   get isColumnSelection(): boolean {
     let isColumnSelection = false;
     if (this.ranges.length > 0) {
-      const notColumn = this.ranges.find(range => !range.isColumnSelection);
+      const notColumn = this.ranges.find((range) => !range.isColumnSelection);
 
       isColumnSelection = !notColumn;
     }
@@ -82,7 +84,7 @@ export class ViewSelection {
   get isBlockSelection(): boolean {
     let isBlockSelection = false;
     if (this.ranges.length > 0) {
-      const notBlock = this.ranges.find(range => !range.isBlockSelection);
+      const notBlock = this.ranges.find((range) => !range.isBlockSelection);
 
       isBlockSelection = !notBlock;
     }
@@ -91,10 +93,18 @@ export class ViewSelection {
   }
 
   get isCellOrCellsSelection(): boolean {
-    return this.ranges.length >= 1 && ! this.isRowSelection && ! this.isColumnSelection;
+    return this.ranges.length >= 1 && !this.isRowSelection && !this.isColumnSelection;
   }
 
-  static moveSelectedCellBy(row: number, column: number, rowIncr: number, columnIncr: number, rowCount: number, columnCount: number, doWrapAround: boolean): {row: number; column: number} {
+  static moveSelectedCellBy(
+    row: number,
+    column: number,
+    rowIncr: number,
+    columnIncr: number,
+    rowCount: number,
+    columnCount: number,
+    doWrapAround: boolean
+  ): { row: number; column: number } {
     // TODO: Do we really need wrap-around behavior? Or is it just making the logic here unnecessarily complex?
 
     row += rowIncr;
@@ -130,6 +140,6 @@ export class ViewSelection {
       }
     }
 
-    return {row: row, column: column};
+    return { row: row, column: column };
   }
 }

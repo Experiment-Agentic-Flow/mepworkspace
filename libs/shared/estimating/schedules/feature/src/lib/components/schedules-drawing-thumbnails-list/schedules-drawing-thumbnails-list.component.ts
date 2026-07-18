@@ -13,10 +13,10 @@ import { TranslocoModule } from '@jsverse/transloco';
 @Component({
   selector: 'mep-schedules-drawing-thumbnails-list',
   templateUrl: './schedules-drawing-thumbnails-list.component.html',
-  styleUrls: ['./schedules-drawing-thumbnails-list.component.scss'],  
+  styleUrls: ['./schedules-drawing-thumbnails-list.component.scss'],
   imports: [DxListModule, CommonModule, TranslocoModule],
   providers: [],
-  standalone: true
+  standalone: true,
 })
 export class SchedulesDrawingThumbnailsListComponent {
   @Output() selectedDrawingChanged = new EventEmitter<Drawing | null>();
@@ -25,11 +25,11 @@ export class SchedulesDrawingThumbnailsListComponent {
   selectedDrawings: Drawing[] = [];
   drawingsDisabled: boolean = false;
   drawings: any[] = [];
-    
+
   constructor(
     private drawingsFacade: DrawingsFacade,
     private schedulesFacade: SchedulesFacade,
-    private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
+    private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi
   ) {
     effect(() => {
       const selectedDrawing = this.schedulesFacade.aiSelectedDrawing();
@@ -43,7 +43,8 @@ export class SchedulesDrawingThumbnailsListComponent {
     effect(() => {
       const selectionRectangles = this.sharedGraphicalTakeoffApi.selectionRectangles();
 
-      const allSuccess = selectionRectangles.length > 0 &&
+      const allSuccess =
+        selectionRectangles.length > 0 &&
         selectionRectangles.every((rect: any) => rect.status === SelectionRectangleStatus.Success);
 
       //Rectangle selection in progress
@@ -97,7 +98,7 @@ export class SchedulesDrawingThumbnailsListComponent {
         disabled: drawing.id !== this.schedulesFacade.aiSelectedDrawing()?.id,
       };
     });
-    
+
     this.preserveScrollPosition();
   }
 
@@ -124,7 +125,7 @@ export class SchedulesDrawingThumbnailsListComponent {
 
   private preserveScrollPosition(): void {
     const scrollTop = this.listComponent?.instance?.scrollTop();
-    
+
     requestAnimationFrame(() => {
       if (scrollTop !== undefined && this.listComponent?.instance) {
         this.listComponent.instance.scrollTo(scrollTop);

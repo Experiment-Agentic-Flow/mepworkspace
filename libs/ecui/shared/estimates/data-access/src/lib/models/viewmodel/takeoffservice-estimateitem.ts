@@ -1,11 +1,10 @@
-import { Undefined } from "@hcworkspace/ecui/utils-common";
-import { EstimateItemDto } from "@hcworkspace/ecui/shared/estimates/model";
-import { EstimateItem } from "libs/ecui/shared/estimates/feature/src/lib/data/estimate-item";
-import { CostItem } from "libs/ecui/shared/estimates/feature/src/lib/data/cost-item";
+import { Undefined } from '@hcworkspace/ecui/utils-common';
+import { EstimateItemDto } from '@hcworkspace/ecui/shared/estimates/model';
+import { EstimateItem } from 'libs/ecui/shared/estimates/feature/src/lib/data/estimate-item';
+import { CostItem } from 'libs/ecui/shared/estimates/feature/src/lib/data/cost-item';
 
 // this is just a utility class with static methods.  Ideally this will move to estimate utils library
 export class TakeoffServiceEstimateItem {
-
   /*** Construct Estimate Item Service***/
   public static getEstimateItem(dto: EstimateItemDto): EstimateItem {
     const estimateId = dto.estimateId;
@@ -24,9 +23,9 @@ export class TakeoffServiceEstimateItem {
     const payload: any = estimateItem.toDto();
     return JSON.stringify(payload);
   }
-  
+
   public static parsePayload(estimateItem: EstimateItem, payload: any) {
-    const json = typeof payload === "string" ? JSON.parse(payload) : payload;
+    const json = typeof payload === 'string' ? JSON.parse(payload) : payload;
     const checkConsistency = true; // TODO: make this some sort of setting
 
     estimateItem.fromDto(json);
@@ -36,20 +35,25 @@ export class TakeoffServiceEstimateItem {
     EstimateItem.initializeCalculationValues(estimateItem);
     estimateItem.totalUnitCost = 0;
     estimateItem.total = 0;
-    TakeoffServiceEstimateItem.totalizeCosts(estimateItem, checkConsistency)
+    TakeoffServiceEstimateItem.totalizeCosts(estimateItem, checkConsistency);
   }
 
   static totalizeCosts(estimateItem: EstimateItem, checkConsistency: boolean) {
     // TODO: Improve UT coverage here and other places
     if (estimateItem.costs) {
-      Object.keys(estimateItem.costs).forEach(costTypeCode => {
+      Object.keys(estimateItem.costs).forEach((costTypeCode) => {
         const cost = estimateItem.costs[costTypeCode];
         const isGroupRow = estimateItem.isAssemblyHeader;
         // catch empty items and skip them
-        if ( ! CostItem.isCostItemEmpty(cost)) {
+        if (!CostItem.isCostItemEmpty(cost)) {
           if (checkConsistency) {
             const costTypeFlags = CostItem.defaultCostCategoryFlags(cost.costCategory);
-            const inconsistentField = CostItem.calculationIsInconsistentOn(cost, costTypeFlags, estimateItem.takeoffQuantityAdjusted, isGroupRow);
+            const inconsistentField = CostItem.calculationIsInconsistentOn(
+              cost,
+              costTypeFlags,
+              estimateItem.takeoffQuantityAdjusted,
+              isGroupRow
+            );
             if (inconsistentField) {
               // Commented out to reduce console logs
               // DEV: Uncomment when you need it but don't check it in

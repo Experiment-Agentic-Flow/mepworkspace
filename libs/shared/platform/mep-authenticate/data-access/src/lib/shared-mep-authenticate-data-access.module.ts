@@ -19,8 +19,9 @@ export class SharedMepAuthenticateDataAccessModule {
   static forRoot(config: MepAuthenticateDataAccessConfig): ModuleWithProviders<SharedMepAuthenticateDataAccessModule> {
     return {
       ngModule: SharedMepAuthenticateDataAccessModule,
-      providers: [{ provide: MepAuthenticateDataAccessConfig, useValue: config },
-      { provide: AuthenticateApi, useExisting: AuthenticateApiService }
+      providers: [
+        { provide: MepAuthenticateDataAccessConfig, useValue: config },
+        { provide: AuthenticateApi, useExisting: AuthenticateApiService },
       ],
     };
   }

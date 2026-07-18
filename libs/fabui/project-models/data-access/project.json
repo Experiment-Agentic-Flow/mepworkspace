@@ -9,7 +9,10 @@
     "lint": {
       "executor": "@nx/eslint:lint",
       "options": {
-        "lintFilePatterns": ["libs/fabui/project-models/data-access/**/*.ts", "libs/fabui/project-models/data-access/**/*.html"]
+        "lintFilePatterns": [
+          "libs/fabui/project-models/data-access/**/*.ts",
+          "libs/fabui/project-models/data-access/**/*.html"
+        ]
       }
     },
     "test": {

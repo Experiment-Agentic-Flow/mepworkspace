@@ -73,7 +73,7 @@ export class FabuiPanelToolbarLayoutComponent {
   private readonly hostSize = signal({ width: 0, height: 0 });
 
   constructor() {
-    const ro = new ResizeObserver(entries => {
+    const ro = new ResizeObserver((entries) => {
       const rect = entries[0]?.contentRect;
       if (rect) this.hostSize.set({ width: rect.width, height: rect.height });
     });
@@ -93,9 +93,7 @@ export class FabuiPanelToolbarLayoutComponent {
   // --- Panel sizing (responsive, only meaningful when isPanelOpen is true) ---
   private readonly activeBreakpoint = computed<Breakpoint>(() => {
     const { width, height } = this.hostSize();
-    return this.panelOrientation() === 'vertical'
-      ? resolveBreakpoint(height)
-      : resolveBreakpoint(width);
+    return this.panelOrientation() === 'vertical' ? resolveBreakpoint(height) : resolveBreakpoint(width);
   });
 
   readonly panelSize = computed<string>(() => {

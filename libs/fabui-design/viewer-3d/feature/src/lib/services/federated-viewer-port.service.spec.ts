@@ -74,7 +74,7 @@ describe('FederatedViewerPortService', () => {
   describe('identity translation', () => {
     it('mints composite ids in the tarball-compatible <fileId>.trb-<guid> shape', () => {
       expect(port.toCompositeId('SQgz3V1-Les', '2O2Fr$t4X7Zf8NOew3FLKI')).toBe(
-        'SQgz3V1-Les.trb-2O2Fr$t4X7Zf8NOew3FLKI',
+        'SQgz3V1-Les.trb-2O2Fr$t4X7Zf8NOew3FLKI'
       );
     });
 
@@ -92,18 +92,14 @@ describe('FederatedViewerPortService', () => {
     });
 
     it('groups composite ids into model-scoped GUID refs, skipping malformed ids', () => {
-      expect(
-        port.toRefs(['m1.trb-g1', 'm2.trb-gX', 'm1.trb-g2', 'garbage']),
-      ).toEqual([
+      expect(port.toRefs(['m1.trb-g1', 'm2.trb-gX', 'm1.trb-g2', 'garbage'])).toEqual([
         { modelId: 'm1', guids: ['g1', 'g2'] },
         { modelId: 'm2', guids: ['gX'] },
       ]);
     });
 
     it('routes all-digit tokens to entityIds (legacy tarball-era composites)', () => {
-      expect(port.toRefs(['m1.trb-379', 'm1.trb-42'])).toEqual([
-        { modelId: 'm1', entityIds: [379, 42] },
-      ]);
+      expect(port.toRefs(['m1.trb-379', 'm1.trb-42'])).toEqual([{ modelId: 'm1', entityIds: [379, 42] }]);
     });
 
     it('unions guids and legacy entityIds of the same model into one ref', () => {
@@ -114,13 +110,9 @@ describe('FederatedViewerPortService', () => {
     });
 
     it('prefers runtime entityIds for GUID composites learned from selection reports', () => {
-      facade.selection$.next([
-        { modelId: 'm1', entities: [{ entityId: 379, guid: 'g1' }] },
-      ]);
+      facade.selection$.next([{ modelId: 'm1', entities: [{ entityId: 379, guid: 'g1' }] }]);
 
-      expect(port.toRefs(['m1.trb-g1'])).toEqual([
-        { modelId: 'm1', entityIds: [379] },
-      ]);
+      expect(port.toRefs(['m1.trb-g1'])).toEqual([{ modelId: 'm1', entityIds: [379] }]);
     });
 
     it('flattens selection reports back to GUID composite ids', () => {
@@ -134,7 +126,7 @@ describe('FederatedViewerPortService', () => {
             ],
           },
           { modelId: 'm2', entities: [{ entityId: 9, guid: 'gX' }] },
-        ]),
+        ])
       ).toEqual(['m1.trb-g1', 'm1.trb-g2', 'm2.trb-gX']);
     });
   });
@@ -187,9 +179,7 @@ describe('FederatedViewerPortService', () => {
     });
 
     it('keeps aliases across model unload (entity ids are per-file deterministic)', () => {
-      facade.selection$.next([
-        { modelId: 'm1', entities: [{ entityId: 379, guid: 'g1' }] },
-      ]);
+      facade.selection$.next([{ modelId: 'm1', entities: [{ entityId: 379, guid: 'g1' }] }]);
 
       facade.loadedModelIds$.next(['m1']);
       facade.loadedModelIds$.next([]);
@@ -210,9 +200,7 @@ describe('FederatedViewerPortService', () => {
         { from: 'm1.trb-42', to: 'm1.trb-g2' },
       ]);
       expect(port.resolveLegacyId('m1.trb-379')).toBe('m1.trb-g1');
-      expect(port.toRefs(['m1.trb-g1'])).toEqual([
-        { modelId: 'm1', entityIds: [379] },
-      ]);
+      expect(port.toRefs(['m1.trb-g1'])).toEqual([{ modelId: 'm1', entityIds: [379] }]);
     });
 
     it('suppresses later lazy newAliases$ emissions for the seeded pairs', async () => {
@@ -221,9 +209,7 @@ describe('FederatedViewerPortService', () => {
 
       const emissions: unknown[] = [];
       port.newAliases$.subscribe((aliases) => emissions.push(aliases));
-      facade.selection$.next([
-        { modelId: 'm1', entities: [{ entityId: 379, guid: 'g1' }] },
-      ]);
+      facade.selection$.next([{ modelId: 'm1', entities: [{ entityId: 379, guid: 'g1' }] }]);
 
       expect(emissions).toEqual([]);
     });
@@ -240,9 +226,7 @@ describe('FederatedViewerPortService', () => {
       const emissions: ReadonlyArray<{ from: string; to: string }>[] = [];
       port.newAliases$.subscribe((aliases) => emissions.push(aliases));
 
-      facade.selection$.next([
-        { modelId: 'm1', entities: [{ entityId: 379, guid: 'g1' }] },
-      ]);
+      facade.selection$.next([{ modelId: 'm1', entities: [{ entityId: 379, guid: 'g1' }] }]);
       // Same entity selected again plus one new -> only the new pair emits.
       facade.selection$.next([
         {
@@ -254,14 +238,9 @@ describe('FederatedViewerPortService', () => {
         },
       ]);
       // Nothing new -> no emission at all.
-      facade.selection$.next([
-        { modelId: 'm1', entities: [{ entityId: 42, guid: 'g2' }] },
-      ]);
+      facade.selection$.next([{ modelId: 'm1', entities: [{ entityId: 42, guid: 'g2' }] }]);
 
-      expect(emissions).toEqual([
-        [{ from: 'm1.trb-379', to: 'm1.trb-g1' }],
-        [{ from: 'm1.trb-42', to: 'm1.trb-g2' }],
-      ]);
+      expect(emissions).toEqual([[{ from: 'm1.trb-379', to: 'm1.trb-g1' }], [{ from: 'm1.trb-42', to: 'm1.trb-g2' }]]);
     });
   });
 

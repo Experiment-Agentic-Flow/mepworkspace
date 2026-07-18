@@ -137,8 +137,8 @@
           Ingest <strong>{{ pendingFile.nm || 'this model' }}</strong> as a Fab model?
         </p>
         <p>
-          We'll analyze its geometry and bring the full bill of materials into your project
-          so it can drive assemblies, work packages, and fabrication workflows.
+          We'll analyze its geometry and bring the full bill of materials into your project so it can drive assemblies,
+          work packages, and fabrication workflows.
         </p>
         <p class="corsa-confirm-hint">
           Ingestion runs in the background and can take a few moments depending on model size.
@@ -150,9 +150,7 @@
       <modus-wc-button variant="outlined" color="secondary" (buttonClick)="cancelCorsaClassification()">
         Cancel
       </modus-wc-button>
-      <modus-wc-button color="primary" (buttonClick)="confirmCorsaClassification()">
-        Ingest model
-      </modus-wc-button>
+      <modus-wc-button color="primary" (buttonClick)="confirmCorsaClassification()"> Ingest model </modus-wc-button>
     </div>
   </fabui-modal>
 }
@@ -171,8 +169,8 @@
       <modus-wc-icon name="warning" size="lg" class="corsa-confirm-icon corsa-downgrade-icon"></modus-wc-icon>
       <div class="corsa-confirm-text">
         <p>
-          <strong>{{ pendingDowngrade.file.nm || 'This model' }}</strong> is currently a Fab
-          model. Changing its type will permanently remove:
+          <strong>{{ pendingDowngrade.file.nm || 'This model' }}</strong> is currently a Fab model. Changing its type
+          will permanently remove:
         </p>
         <ul class="corsa-downgrade-list">
           <li>The extracted bill of materials</li>
@@ -180,8 +178,8 @@
           <li>Work-package links driven by its fabrication data</li>
         </ul>
         <p class="corsa-confirm-hint">
-          You can re-ingest this model as Fab later, but any manual edits made to its BOM or
-          assemblies will not be recovered.
+          You can re-ingest this model as Fab later, but any manual edits made to its BOM or assemblies will not be
+          recovered.
         </p>
       </div>
     </div>
@@ -205,11 +203,7 @@
       <modus-wc-button variant="outlined" color="secondary" (buttonClick)="cancelCorsaDowngrade()">
         Cancel
       </modus-wc-button>
-      <modus-wc-button
-        color="danger"
-        [disabled]="!canConfirmCorsaDowngrade()"
-        (buttonClick)="confirmCorsaDowngrade()"
-      >
+      <modus-wc-button color="danger" [disabled]="!canConfirmCorsaDowngrade()" (buttonClick)="confirmCorsaDowngrade()">
         {{ corsaDowngradeConfirmLabel() }}
       </modus-wc-button>
     </div>

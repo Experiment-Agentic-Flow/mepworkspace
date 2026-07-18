@@ -11,11 +11,7 @@
 
 import { Injectable, computed, signal } from '@angular/core';
 import { Subject } from 'rxjs';
-import {
-  buildElementIdAliasMap,
-  ElementIdAlias,
-  remapElementIdArray,
-} from '@hcworkspace/fabui-design/shared/util';
+import { buildElementIdAliasMap, ElementIdAlias, remapElementIdArray } from '@hcworkspace/fabui-design/shared/util';
 import {
   ViewerState,
   ViewerStateContext,
@@ -914,7 +910,7 @@ export class ViewerStateMachineService {
 
     // --- Colorization (applied first so the silent filter can override) ---
     const colorableIds = config.silentFilter
-      ? this.getFocusedElementIds(assemblies, workPackages) ?? allElementIds
+      ? (this.getFocusedElementIds(assemblies, workPackages) ?? allElementIds)
       : allElementIds;
 
     const effectiveColor = subFocusActive ? config.colorByMode : this.effectiveColorByMode();
