@@ -2,7 +2,7 @@ import { Guid } from 'guid-typescript';
 import { Formula } from './formula';
 import { FormulaMetaData } from './formula-meta-data';
 import { Variable } from './variable';
-import { UnitTypeTypeName } from "@hcworkspace/ecui/shared/units/data-access";
+import { UnitTypeTypeName } from '@hcworkspace/ecui/shared/units/data-access';
 
 export class FormulaTools {
   static comment1Open = '//[[@@@';
