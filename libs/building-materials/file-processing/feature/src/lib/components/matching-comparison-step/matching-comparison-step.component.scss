@@ -228,6 +228,10 @@
     white-space: nowrap;
   }
 
+  &.column-tag {
+    max-width: 100%;
+  }
+
   &.before-tag {
     color: $col_red_dark;
     background-color: rgba($col_red_pale, 0.8);
