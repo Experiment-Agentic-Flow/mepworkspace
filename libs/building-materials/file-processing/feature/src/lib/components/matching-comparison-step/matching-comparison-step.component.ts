@@ -133,7 +133,7 @@ export class MatchingComparisonStepComponent implements FileProcessingStepStrate
   }
 
   readonly panelOpen = signal(false);
-  readonly panelWidth = signal(580);
+  readonly panelWidth = signal(576);
 
   readonly selectedRowIndex = signal<number | null>(null);
   readonly pkColumns = signal<{ caption: string; dataField: string }[]>([]);
