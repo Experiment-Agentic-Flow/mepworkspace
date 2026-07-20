@@ -21,7 +21,8 @@ export class TrackableChangeUpdate extends TrackableChange {
     if (baseChangeFieldName) {
       this.baseChangeFieldName = baseChangeFieldName;
       // do we have oldValue?
-      if (arguments.length > 4) { //ewe! this is ugly!
+      if (arguments.length > 4) {
+        //ewe! this is ugly!
         this.addFieldChange(baseChangeFieldName, oldValue, newValue);
       }
     }
@@ -45,33 +46,33 @@ export class TrackableChangeUpdate extends TrackableChange {
     let fromPaths = FieldPath.getPropertyPathsFromObject(this.fromValues, 3);
     let toPaths = FieldPath.getPropertyPathsFromObject(this.toValues, 3);
     let paths = [];
-    let text = "";
+    let text = '';
 
-    fromPaths.forEach(entry => {
+    fromPaths.forEach((entry) => {
       if (paths.indexOf(entry) < 0) {
         paths.push(entry);
       }
     });
-    toPaths.forEach(entry => {
+    toPaths.forEach((entry) => {
       if (paths.indexOf(entry) < 0) {
         paths.push(entry);
       }
     });
 
-    paths.forEach(entry => {
+    paths.forEach((entry) => {
       const toValue = FieldPath.getValueFromPropertyPath(this.toValues, entry);
       const fromValue = FieldPath.getValueFromPropertyPath(this.fromValues, entry);
       if (toValue != fromValue) {
         if (text) {
-          text += ", ";
+          text += ', ';
         }
 
-        text += entry + " " + fromValue + " " + toValue;
+        text += entry + ' ' + fromValue + ' ' + toValue;
       }
     });
 
     if (this.baseChangeFieldName) {
-      text = "baseFieldName: " + this.baseChangeFieldName + ", " + text;
+      text = 'baseFieldName: ' + this.baseChangeFieldName + ', ' + text;
     }
 
     return text;

@@ -8,7 +8,7 @@ import {
   PresetList,
   PurchaseList,
   SortOrder,
-  PropertyFilter
+  PropertyFilter,
 } from '@hcworkspace/sxmobile/projects/model';
 import { ProcurementProject } from '@hcworkspace/sxmobile/shared/model';
 import { MOBILE_PROCUREMENT_BASE_URI } from '@hcworkspace/sxmobile/projects/tokens';

@@ -41,11 +41,7 @@ export class MEPTimeFormattedTooltipDirective implements OnInit, OnChanges {
       return;
     }
 
-    const tooltipText = this.valueToTimeConverter.formatValueToHoursAndMinutes(
-      value,
-      unit ?? 1,
-      this.useUnit()
-    );
+    const tooltipText = this.valueToTimeConverter.formatValueToHoursAndMinutes(value, unit ?? 1, this.useUnit());
     this.element.nativeElement.setAttribute('title', tooltipText);
   }
 

@@ -8,7 +8,7 @@ import {
   PaginationMetadata,
 } from '@hcworkspace/fabui/work-packages/models';
 
-// --- Query — by project -------------------------------------------------------
+// --- Query ï¿½ by project -------------------------------------------------------
 
 export const getWorkPackagesByProject = createAction(
   '[FabWorkPackages] Get Work Packages By Project',
@@ -23,7 +23,7 @@ export const getWorkPackagesByProjectFailure = createAction(
   props<{ error: string }>()
 );
 
-// --- Query — all -------------------------------------------------------------
+// --- Query ï¿½ all -------------------------------------------------------------
 
 export const getAllWorkPackages = createAction(
   '[FabWorkPackages] Get All Work Packages',
@@ -107,8 +107,4 @@ export const deleteWorkPackageFailure = createAction(
 
 // --- Lifecycle ---------------------------------------------------------------
 
-export const resetWorkPackageMutationState = createAction(
-  '[FabWorkPackages] Reset Work Package Mutation State'
-);
-
-
+export const resetWorkPackageMutationState = createAction('[FabWorkPackages] Reset Work Package Mutation State');

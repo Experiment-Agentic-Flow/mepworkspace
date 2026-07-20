@@ -1,14 +1,12 @@
-import { Component, Input, Output, EventEmitter } from "@angular/core"
-import { PersonToInvite } from "./person-to-invite";
-import { InvitePersonsLogic } from "./invite-persons-logic"
+import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { PersonToInvite } from './person-to-invite';
+import { InvitePersonsLogic } from './invite-persons-logic';
 
 @Component({
-  selector: "invite-persons",
-  templateUrl: "./InvitePersonsComponent.html",
-  styleUrls: [
-    "./InvitePersonsComponent.css"
-  ],
-  standalone: false
+  selector: 'invite-persons',
+  templateUrl: './InvitePersonsComponent.html',
+  styleUrls: ['./InvitePersonsComponent.css'],
+  standalone: false,
 })
 export class InvitePersonsComponent {
   @Input() showUserIcon = true;
@@ -19,7 +17,7 @@ export class InvitePersonsComponent {
   useBsCombo = false;
 
   onRemoveKeyDown(event: KeyboardEvent, pi: PersonToInvite) {
-    if (event.key === "Enter" || event.key === "Space") {
+    if (event.key === 'Enter' || event.key === 'Space') {
       this.remove(pi);
     }
   }
@@ -46,6 +44,6 @@ export class InvitePersonsComponent {
     }*/
 
   onPersonSelected(person: any) {
-    this.invitePersonsLogic.addPerson(person, typeof person === "string")
+    this.invitePersonsLogic.addPerson(person, typeof person === 'string');
   }
 }

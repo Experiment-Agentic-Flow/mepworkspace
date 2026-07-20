@@ -32,17 +32,17 @@ export class EstimateCloseoutQuotesGridConfig {
 
   private getGridColumns() {
     return [
-        this.columnDefinitions.createdDate,
-        this.columnDefinitions.description, 
-        this.columnDefinitions.supplier, 
-        this.columnDefinitions.cost,
-        this.columnDefinitions.costAdjPercent,
-        this.columnDefinitions.costAdjAmount,
-        this.columnDefinitions.netCost,
-        this.columnDefinitions.tax,
-        this.columnDefinitions.overhead,
-        this.columnDefinitions.markup,
-        this.columnDefinitions.total,
+      this.columnDefinitions.createdDate,
+      this.columnDefinitions.description,
+      this.columnDefinitions.supplier,
+      this.columnDefinitions.cost,
+      this.columnDefinitions.costAdjPercent,
+      this.columnDefinitions.costAdjAmount,
+      this.columnDefinitions.netCost,
+      this.columnDefinitions.tax,
+      this.columnDefinitions.overhead,
+      this.columnDefinitions.markup,
+      this.columnDefinitions.total,
     ];
   }
 }

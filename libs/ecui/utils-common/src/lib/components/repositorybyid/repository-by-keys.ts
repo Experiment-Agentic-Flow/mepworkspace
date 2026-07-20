@@ -35,26 +35,26 @@ export class RepositoryByKeys<T extends object> {
   }
 
   static makeCompoundKeyValue(values: (string | number | boolean)[]) {
-    let keyValue = "";
+    let keyValue = '';
     values.forEach((value, index) => {
       if (index) {
-        keyValue += "\t";
+        keyValue += '\t';
       }
 
-      keyValue += value ? value.toString() : "";
+      keyValue += value ? value.toString() : '';
     });
 
     return keyValue;
   }
 
   private makeCompoundKeyValue(element: T, fieldNamesOfKeys: string[]) {
-    let keyValue = "";
+    let keyValue = '';
     let isUndefined = false;
     fieldNamesOfKeys.forEach((fieldNameOfKey, index) => {
       const keyValueN = element[fieldNameOfKey];
 
       if (index) {
-        keyValue += "\t";
+        keyValue += '\t';
       }
 
       if (keyValueN == undefined) {
@@ -110,7 +110,9 @@ export class RepositoryByKeys<T extends object> {
       }
     } else {
       if (this._elementsArray) {
-        const index = this._elementsArray.findIndex(e => this.makeCompoundKeyValue(e, this.fieldNamesOfKeys) == keyValue);
+        const index = this._elementsArray.findIndex(
+          (e) => this.makeCompoundKeyValue(e, this.fieldNamesOfKeys) == keyValue
+        );
         if (index >= 0) {
           this._elementsArray[index] = element;
         } else {
@@ -169,7 +171,9 @@ export class RepositoryByKeys<T extends object> {
 
         if (this._elementsArray) {
           if (this.fieldNamesOfKeys) {
-            const index = this._elementsArray.findIndex(find => this.makeCompoundKeyValue(find, this.fieldNamesOfKeys) === keyValue);
+            const index = this._elementsArray.findIndex(
+              (find) => this.makeCompoundKeyValue(find, this.fieldNamesOfKeys) === keyValue
+            );
             if (index >= 0) {
               this._elementsArray.splice(index, 1);
             }
@@ -252,9 +256,10 @@ export class RepositoryByKeys<T extends object> {
     return count;
   }
 
-  public load(elems: T[]) {//} | Observable<T[]>) {
+  public load(elems: T[]) {
+    //} | Observable<T[]>) {
     if (Array.isArray(elems)) {
-      elems.forEach(elem => this.add(elem));
+      elems.forEach((elem) => this.add(elem));
     }
   }
 }

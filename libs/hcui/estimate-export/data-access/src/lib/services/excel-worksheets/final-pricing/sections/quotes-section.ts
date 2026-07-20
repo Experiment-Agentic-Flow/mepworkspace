@@ -10,9 +10,16 @@ import { RowTemplate } from '../../../../models/row-template.model';
 
 @Injectable()
 export class QuotesSection {
-  constructor(private translocoService: TranslocoService, private translocoLocaleService: TranslocoLocaleService) {}
+  constructor(
+    private translocoService: TranslocoService,
+    private translocoLocaleService: TranslocoLocaleService
+  ) {}
 
-  getData(closeoutState: CloseoutState, estimate: Estimate, quotes: CloseoutQuoteResponse[]): FinalPricingSheetTemplate {
+  getData(
+    closeoutState: CloseoutState,
+    estimate: Estimate,
+    quotes: CloseoutQuoteResponse[]
+  ): FinalPricingSheetTemplate {
     const finalPricingState: FinalPricingPayloadModel = closeoutState.finalPricing;
 
     const childRows: RowTemplate[] = [];
@@ -21,7 +28,7 @@ export class QuotesSection {
       const childRow = {
         cellValue: quote.total,
         translatedHeader: quote.description,
-        cellFormat: CellFormat.TwoDecimalsWithComma
+        cellFormat: CellFormat.TwoDecimalsWithComma,
       };
       childRows.push(childRow);
     });
@@ -32,7 +39,7 @@ export class QuotesSection {
       quotes: {
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.quotes'),
         childRows: childRows,
-        deleteRow: deleteMe
+        deleteRow: deleteMe,
       },
       quotes_total: {
         cellValue: finalPricingState.quotesPricing.total,
@@ -40,7 +47,7 @@ export class QuotesSection {
           this.translocoService.translate('estimateExport.finalPricing.total') +
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
         deleteRow: deleteMe,
-        cellFormat: CellFormat.TwoDecimalsWithComma
+        cellFormat: CellFormat.TwoDecimalsWithComma,
       },
       quotes_subtotal: {
         cellValue: finalPricingState.quotesPricing.subtotal,
@@ -48,7 +55,7 @@ export class QuotesSection {
           this.translocoService.translate('estimateExport.finalPricing.subtotal') +
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
         deleteRow: deleteMe,
-        cellFormat: CellFormat.TwoDecimalsWithComma
+        cellFormat: CellFormat.TwoDecimalsWithComma,
       },
       quotes_adjustment: {
         cellValue: this.translocoLocaleService.localizeNumber(
@@ -58,7 +65,7 @@ export class QuotesSection {
           { minimumFractionDigits: 0, maximumFractionDigits: 2 }
         ),
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.adjustment') + ' (%):',
-        deleteRow: deleteMe
+        deleteRow: deleteMe,
       },
     } as FinalPricingSheetTemplate;
 

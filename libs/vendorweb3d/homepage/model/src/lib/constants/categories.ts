@@ -46,9 +46,8 @@ export const categoriesMockData: CategoriesData = {
       name: 'Hangers',
       image: '/assets/images/categories/hangers.png',
     },
-  ]
-}
-
+  ],
+};
 
 export const categoriesTitleText = 'Browse All Categories';
 export const categoriesTitleIcon = '/assets/images/icons/view-grid.svg';

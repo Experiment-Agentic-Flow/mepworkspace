@@ -7,7 +7,10 @@ import { ScalesConfig } from '../config/scalesConfig';
   providedIn: 'root',
 })
 export class ScalesService {
-  constructor(private http: HttpClient, @Inject(ScalesConfig) private env: ScalesConfig) {}
+  constructor(
+    private http: HttpClient,
+    @Inject(ScalesConfig) private env: ScalesConfig
+  ) {}
   getScales(): Observable<any> {
     return this.http.get(this.env.scalesURI);
   }

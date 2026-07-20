@@ -1,6 +1,13 @@
-import { Injectable } from "@angular/core";
-import { forkJoin, Observable, of } from "rxjs";
-import { LabEqCrewDto, LabEqDbDto, LabEqRateTableDto, LabEqRateTableMemberDto, LabEqTradeDto, LabEqTradeService } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { Injectable } from '@angular/core';
+import { forkJoin, Observable, of } from 'rxjs';
+import {
+  LabEqCrewDto,
+  LabEqDbDto,
+  LabEqRateTableDto,
+  LabEqRateTableMemberDto,
+  LabEqTradeDto,
+  LabEqTradeService,
+} from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { CrewService } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { DatabaseService } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { RateTableService } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
@@ -9,12 +16,12 @@ import { RateTableService } from '@hcworkspace/ecui/shared/labor-equip-databases
   providedIn: 'root',
 })
 export class LabEqDataLoader {
-  constructor (
+  constructor(
     private labEqDatabaseService: DatabaseService,
     private labEqTradeService: LabEqTradeService,
     private labEqCrewService: CrewService,
-    private labEqRateTableService: RateTableService) {
-  }
+    private labEqRateTableService: RateTableService
+  ) {}
 
   loadAll(): Observable<LabEqAllData> {
     const databases = this.labEqDatabaseService.getRateTableDbs();
@@ -28,7 +35,7 @@ export class LabEqDataLoader {
       trades: trades,
       crews: crews,
       rateTables: rateTables,
-      rateTableMembers: rateTableMembers
+      rateTableMembers: rateTableMembers,
     });
   }
 
@@ -44,10 +51,9 @@ export class LabEqDataLoader {
       trades: trades,
       crews: crews,
       rateTables: rateTables,
-      rateTableMembers: rateTableMembers
+      rateTableMembers: rateTableMembers,
     });
   }
-
 }
 
 export interface LabEqAllData {

@@ -17,7 +17,7 @@
     "color": "Kleur",
     "hide": "Verbergen",
     "transparency": "Transparantie"
-    },
+  },
   "exportOverlayPopup": {
     "title": "Overlay exporteren",
     "description": "Hieronder vindt u een lijst met alle overlays in deze job, selecteer één of meerdere overlays om te exporteren.",
@@ -90,4 +90,3 @@
     "versusAbbreviation": "vs."
   }
 }
-

@@ -2,9 +2,9 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { expect, type Locator, type Page } from "@playwright/test";
-import { BasePage } from "./base.page";
-import { DX_NUMBER_BOX_INPUT_SELECTOR } from "./devextreme-selectors";
+import { expect, type Locator, type Page } from '@playwright/test';
+import { BasePage } from './base.page';
+import { DX_NUMBER_BOX_INPUT_SELECTOR } from './devextreme-selectors';
 
 /**
  * Page Object Model for the **Library Takeoff** side panel
@@ -115,9 +115,9 @@ export class LibraryTakeoffPanelPage extends BasePage {
 
   constructor(page: Page) {
     super(page);
-    this.panel = page.locator("#libraryTakeoffPanel");
+    this.panel = page.locator('#libraryTakeoffPanel');
 
-    this.measureTypeDropdown = this.panel.locator("ng-select#measureType");
+    this.measureTypeDropdown = this.panel.locator('ng-select#measureType');
 
     // The inner `<input>` element of a DevExtreme `<dx-number-box>` is
     // not directly addressable via a stable `data-test-*` attribute
@@ -127,17 +127,13 @@ export class LibraryTakeoffPanelPage extends BasePage {
     // real input. See the constant's JSDoc for the upgrade path
     // (TODO(HON-XXXXX) — add `[inputAttr]` binding to the template)
     // and the centralised DevExtreme-version stamp.
-    this.lengthInput = this.panel
-      .locator('[data-test-input="length"]')
-      .locator(DX_NUMBER_BOX_INPUT_SELECTOR);
-    this.countInput = this.panel
-      .locator('[data-test-input="count"]')
-      .locator(DX_NUMBER_BOX_INPUT_SELECTOR);
+    this.lengthInput = this.panel.locator('[data-test-input="length"]').locator(DX_NUMBER_BOX_INPUT_SELECTOR);
+    this.countInput = this.panel.locator('[data-test-input="count"]').locator(DX_NUMBER_BOX_INPUT_SELECTOR);
 
     // The Commit button is `#submitButton` inside the panel. The same
     // id appears on every takeoff side panel in the app — scoping to
     // `this.panel` keeps the locator unambiguous.
-    this.commitButton = this.panel.locator("#submitButton");
+    this.commitButton = this.panel.locator('#submitButton');
   }
 
   /**
@@ -148,8 +144,8 @@ export class LibraryTakeoffPanelPage extends BasePage {
    */
   async goto(): Promise<void> {
     throw new Error(
-      "LibraryTakeoffPanelPage is not reachable via direct navigation. " +
-        "Open via LibraryTabPage.clickTakeoff() (after selectFirstResult)."
+      'LibraryTakeoffPanelPage is not reachable via direct navigation. ' +
+        'Open via LibraryTabPage.clickTakeoff() (after selectFirstResult).'
     );
   }
 
@@ -185,7 +181,15 @@ export class LibraryTakeoffPanelPage extends BasePage {
    *   interaction at all.
    */
   async expectVisible(): Promise<void> {
-    await this.measureTypeDropdown.waitFor({ state: "visible" });
+    await this.measureTypeDropdown.waitFor({ state: 'visible' });
+    // Wait for any loading spinner inside the panel to retract before
+    // returning. The Favourites adapter can show a `mep-spinner-background`
+    // overlay while the catalog-detail fetch resolves; without this wait the
+    // spinner intercepts pointer events and causes `ensureCountBasedMeasure`
+    // (and any other interaction) to time out with "element intercepts pointer
+    // events" even though the dropdown is technically visible underneath it.
+    const spinner = this.panel.locator('[data-test="mep-spinner-background"]');
+    await expect(spinner).toBeHidden({ timeout: 30_000 });
   }
 
   /**
@@ -201,18 +205,10 @@ export class LibraryTakeoffPanelPage extends BasePage {
    *   the failure message so a locale mismatch is diagnosable without
    *   opening the browser.
    */
-  private async ensureMeasureType(
-    label: string,
-    translationKey: string
-  ): Promise<void> {
-    const activeValueText = this.measureTypeDropdown.locator(
-      ".ng-value-container .ng-value"
-    );
+  private async ensureMeasureType(label: string, translationKey: string): Promise<void> {
+    const activeValueText = this.measureTypeDropdown.locator('.ng-value-container .ng-value');
     const activeValueCount = await activeValueText.count();
-    const currentText =
-      activeValueCount > 0
-        ? (await activeValueText.first().innerText()).trim()
-        : "";
+    const currentText = activeValueCount > 0 ? (await activeValueText.first().innerText()).trim() : '';
 
     if (currentText === label) {
       return;
@@ -222,18 +218,16 @@ export class LibraryTakeoffPanelPage extends BasePage {
     // selector strategy as the provider dropdown — see
     // `LibraryTabPage.ensureProvider` for the empirical
     // verification record on the `getByRole("listbox")` choice.
-    await this.measureTypeDropdown.locator(".ng-select-container").click();
-    const option = this.page
-      .getByRole("listbox")
-      .getByText(label, { exact: true });
+    await this.measureTypeDropdown.locator('.ng-select-container').click();
+    const option = this.page.getByRole('listbox').getByText(label, { exact: true });
     await expect(option, {
       message:
         `"${label}" option not found in measure-type dropdown. ` +
         "The catalog item's measure type may not include this branch, " +
-        "or the dropdown is being rendered from a different translation " +
-        "pack. Check " +
-        "`libs/hcui/takeoff/core/feature/src/lib/components/" +
-        "takeoff-measure/takeoff-measure.component.html` (the " +
+        'or the dropdown is being rendered from a different translation ' +
+        'pack. Check ' +
+        '`libs/hcui/takeoff/core/feature/src/lib/components/' +
+        'takeoff-measure/takeoff-measure.component.html` (the ' +
         "`measureTypes` input) and the active locale's transloco " +
         `file for the \`${translationKey}\` key.`,
     }).toBeVisible({ timeout: 10_000 });
@@ -241,10 +235,7 @@ export class LibraryTakeoffPanelPage extends BasePage {
   }
 
   async ensureCountBasedMeasure(): Promise<void> {
-    await this.ensureMeasureType(
-      "Count Based",
-      "coreTakeoffFeature.takeoffMeasure.countBased"
-    );
+    await this.ensureMeasureType('Count Based', 'coreTakeoffFeature.takeoffMeasure.countBased');
   }
 
   /**
@@ -283,10 +274,7 @@ export class LibraryTakeoffPanelPage extends BasePage {
    * the `Based` suffix at render time to a value-key of `count` / `length`).
    */
   async ensureLengthBasedMeasure(): Promise<void> {
-    await this.ensureMeasureType(
-      "Length Based",
-      "coreTakeoffFeature.takeoffMeasure.lengthBased"
-    );
+    await this.ensureMeasureType('Length Based', 'coreTakeoffFeature.takeoffMeasure.lengthBased');
   }
 
   /**
@@ -308,14 +296,11 @@ export class LibraryTakeoffPanelPage extends BasePage {
    *   defensive (mirrors the other takeoff POMs where the field IS
    *   pre-populated) and costs effectively nothing.
    */
-  private async fillDxNumberBox(
-    editor: Locator,
-    value: string
-  ): Promise<void> {
+  private async fillDxNumberBox(editor: Locator, value: string): Promise<void> {
     await editor.click();
-    await editor.press("Control+a");
+    await editor.press('Control+a');
     await editor.pressSequentially(value);
-    await editor.press("Tab");
+    await editor.press('Tab');
   }
 
   /**

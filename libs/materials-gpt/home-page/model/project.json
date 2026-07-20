@@ -8,7 +8,10 @@
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": ["libs/materials-gpt/home-page/model/**/*.ts", "libs/materials-gpt/home-page/model/**/*.html"]
+        "lintFilePatterns": [
+          "libs/materials-gpt/home-page/model/**/*.ts",
+          "libs/materials-gpt/home-page/model/**/*.html"
+        ]
       }
     }
   },

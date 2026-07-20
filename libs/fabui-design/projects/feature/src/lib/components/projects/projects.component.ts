@@ -465,15 +465,18 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
     private modusWcDateFormatPipe: ModusWcDateFormatPipe,
     private toastService: MepToastService
   ) {
-    effect(() => {
-      const mode = this.viewMode();
-      if (mode === 'grid' && !this.showProjectsCardView()) {
-        this.viewMode.set(this.showProjectsTableView() ? 'table' : 'list');
-      }
-      if (mode === 'table' && !this.showProjectsTableView()) {
-        this.viewMode.set(this.showProjectsCardView() ? 'grid' : 'list');
-      }
-    }, { allowSignalWrites: true });
+    effect(
+      () => {
+        const mode = this.viewMode();
+        if (mode === 'grid' && !this.showProjectsCardView()) {
+          this.viewMode.set(this.showProjectsTableView() ? 'table' : 'list');
+        }
+        if (mode === 'table' && !this.showProjectsTableView()) {
+          this.viewMode.set(this.showProjectsCardView() ? 'grid' : 'list');
+        }
+      },
+      { allowSignalWrites: true }
+    );
 
     // Use the persisted mock data mode from localStorage (loaded by facade)
     const mockDataEnabled = this.dataAccessFacade.mockDataMode();
@@ -497,7 +500,7 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
         const totalCount = pagination?.totalItems ?? 0;
         const hasMorePages = safeProjects.length < totalCount;
         this.hasMore.set(hasMorePages);
-        
+
         // If we already have projects cached, we don't need the initial skeleton
         if (this.initialLoad() && safeProjects.length > 0) {
           this.initialLoad.set(false);
@@ -508,15 +511,15 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
     // Subscribe to loading state
     this.dataAccessFacade.loading$.pipe(takeUntilDestroyed()).subscribe((loading: boolean) => {
       this.loading.set(loading);
-      
+
       if (loading) {
         hasStartedLoading = true;
       }
-      
+
       // If loading just finished after an API call
       if (!loading && hasStartedLoading) {
         this.loadingMore.set(false);
-        
+
         // Clear initial load state since loading has completed
         if (this.initialLoad()) {
           this.initialLoad.set(false);

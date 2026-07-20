@@ -87,9 +87,7 @@ export function applyWorkPackageFilters(
   if (filter.workshopSlug) {
     result = result.filter((wp) => wp.workshopAssignments.some((a) => a.workshopSlug === filter.workshopSlug));
   } else if (filter.workshopSlugs && filter.workshopSlugs.length > 0) {
-    result = result.filter((wp) =>
-      wp.workshopAssignments.some((a) => filter.workshopSlugs!.includes(a.workshopSlug))
-    );
+    result = result.filter((wp) => wp.workshopAssignments.some((a) => filter.workshopSlugs!.includes(a.workshopSlug)));
   }
 
   if (filter.workAreaSlugs && filter.workAreaSlugs.length > 0) {

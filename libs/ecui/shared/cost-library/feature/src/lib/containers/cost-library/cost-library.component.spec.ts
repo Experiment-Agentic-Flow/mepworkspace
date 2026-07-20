@@ -1,6 +1,6 @@
 import { ScrollingModule } from '@angular/cdk/scrolling';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { ComponentFixture, TestBed} from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 // ActivatedRoute needs it
 import { RouterTestingModule } from '@angular/router/testing';
 import { FormsModule } from '@angular/forms';
@@ -72,7 +72,8 @@ import {
   ItemFormItemRowComponent,
   ItemFormCostRowComponent,
   ItemFormGrandRowComponent,
-  DataEntryComponent } from '@hcworkspace/ecui/shared/components';
+  DataEntryComponent,
+} from '@hcworkspace/ecui/shared/components';
 import { ChooseCrewComponent } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
 import { FormatDatePipe } from '@hcworkspace/ecui/utils-common';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -82,7 +83,7 @@ import { catchError } from 'rxjs/operators';
 import { cold } from 'jasmine-marbles';
 import { KeyQuantityTypeServiceStub } from '@hcworkspace/ecui/shared/keyquantitytypes/data-access-testing';
 import { AssembliesContainerComponent } from '../assemblies-container/assemblies-container.component';
-import { LabEqDbsFacadeStub } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access-testing";
+import { LabEqDbsFacadeStub } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access-testing';
 import { DatabaseServiceStub } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access-testing';
 import { LabEqTradeServiceStub } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access-testing';
 import { CrewServiceStub } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access-testing';
@@ -99,7 +100,7 @@ describe(CostLibraryComponent.name, () => {
   const costTypes: CostTypeVM[] = [];
   const systemCostTypes = Array<CostTypeDto>();
   const units = Array<UnitDto>();
-  const translocoService = { translate: () => ""} as unknown as TranslocoService;
+  const translocoService = { translate: () => '' } as unknown as TranslocoService;
 
   const names = [
     { id: '1', name: 'East' },
@@ -218,7 +219,7 @@ describe(CostLibraryComponent.name, () => {
   unit.id = '1';
   unit.name = 'Labor';
   units.push(unit);
-  beforeEach(async() => {
+  beforeEach(async () => {
     const costLibrariesServiceStub = <any>{
       getCostLibraryAssemblies(id: string) {
         return of({});
@@ -338,7 +339,7 @@ describe(CostLibraryComponent.name, () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
         TranslocoLocaleModule,
         UiCommonModule,
@@ -391,9 +392,9 @@ describe(CostLibraryComponent.name, () => {
         LabEqTradeServiceStub.provide(),
         CrewServiceStub.provide(),
         RateTableServiceStub.provide(),
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
-      teardown: {destroyAfterEach: false}
+      teardown: { destroyAfterEach: false },
     }).compileComponents();
   });
 
@@ -405,21 +406,21 @@ describe(CostLibraryComponent.name, () => {
     let item = new ItemVM();
     item.id = '1';
     item.code = '1';
-    item.description = "desc1";
+    item.description = 'desc1';
     item.costs = {};
     libraryData.items.push(item);
 
     item = new ItemVM();
     item.id = '2';
     item.code = '2';
-    item.description = "desc2";
+    item.description = 'desc2';
     item.costs = {};
     libraryData.items.push(item);
 
     item = new ItemVM();
     item.id = '3';
     item.code = '3';
-    item.description = "desc3";
+    item.description = 'desc3';
     item.costs = {};
     libraryData.items.push(item);
 
@@ -430,7 +431,12 @@ describe(CostLibraryComponent.name, () => {
     localStorage.setItem('selectedFeature', 'libraries');
 
     let assembliesFacade = TestBed.inject(AssembliesFacade);
-    component.assembliesContainerComponent = new AssembliesContainerComponent(assembliesFacade, translocoService, null, null);
+    component.assembliesContainerComponent = new AssembliesContainerComponent(
+      assembliesFacade,
+      translocoService,
+      null,
+      null
+    );
     fixture.detectChanges();
   });
 
@@ -439,7 +445,8 @@ describe(CostLibraryComponent.name, () => {
   });
 
   describe('component creation', () => {
-    it('should create', () => { // COVERAGE_ONLY
+    it('should create', () => {
+      // COVERAGE_ONLY
       component.library.systemCostTypes = [];
       expect(component).toBeTruthy();
     });
@@ -449,11 +456,7 @@ describe(CostLibraryComponent.name, () => {
       fixture.detectChanges();
       const helper = new TestHelper(fixture.debugElement);
       // Must have buttons
-      expect(helper.mustHaveIds([
-        'add-item',
-        'import',
-        'panelWbsTypes',
-      ])).toEqual([]);
+      expect(helper.mustHaveIds(['add-item', 'import', 'panelWbsTypes'])).toEqual([]);
 
       // Can't have cost center panel for library w/o pricing
       expect(helper.cantHaveIds([ccpId])).toEqual([]);
@@ -490,8 +493,6 @@ describe(CostLibraryComponent.name, () => {
     });
   });
 
-
-
   describe('ngOnInit', () => {
     // Auto test will cover user interactions
     it('should call all data loading services when initialized', () => {
@@ -499,16 +500,17 @@ describe(CostLibraryComponent.name, () => {
       fixture.detectChanges();
 
       libraryDto.items = [];
-      libraryDto.items.push(itemDto); const spy = jest.spyOn(TestBed.inject(CostLibraryService), 'getById').mockReturnValue(
-        of(libraryDto) as any
-      );
-      const itemsSpy = jest.spyOn(TestBed.inject(CostLibraryItemService), 'getItemsByLibraryId').mockReturnValue(
-        of([]) as any
-      );
-      const ctSvcSpy = jest.spyOn(TestBed.inject(CosttypeService), 'getAllCostTypes').mockReturnValue(
-        of(systemCostTypes) as any
-      );
-      const asmSpy = jest.spyOn(TestBed.inject(CostLibraryService), 'getCostLibraryAssemblies').mockReturnValue(of([]) as any);
+      libraryDto.items.push(itemDto);
+      const spy = jest.spyOn(TestBed.inject(CostLibraryService), 'getById').mockReturnValue(of(libraryDto) as any);
+      const itemsSpy = jest
+        .spyOn(TestBed.inject(CostLibraryItemService), 'getItemsByLibraryId')
+        .mockReturnValue(of([]) as any);
+      const ctSvcSpy = jest
+        .spyOn(TestBed.inject(CosttypeService), 'getAllCostTypes')
+        .mockReturnValue(of(systemCostTypes) as any);
+      const asmSpy = jest
+        .spyOn(TestBed.inject(CostLibraryService), 'getCostLibraryAssemblies')
+        .mockReturnValue(of([]) as any);
       const urSpy = jest.spyOn(component.unitRepository, 'getUnits').mockReturnValue(of([]) as any);
       const frSpy = jest.spyOn(component.formulaRepository, 'getFormulas').mockReturnValue(of([]) as any);
       const spyOnUnitsReset = jest.spyOn(component.unitRepository, 'reset');
@@ -543,9 +545,17 @@ describe(CostLibraryComponent.name, () => {
       const service: UserAppSettingManager = TestBed.inject(UserAppSettingManager);
       const serviceSpyOn = jest.spyOn(service, 'getSettingByKeys');
       const userDataModelValue = {} as UserDataModelValue;
-      userDataModelValue.itemsOrAssembliesSelections = [{ selectedCostLibraryId: '1', itemsSelected: true,
-        selectedItemsWbsItemId: "", selectedAssembliesWbsItemId: "", browseItemsByWbsHierarchyId: "", browseAssembliesByWbsHierarchyId: "",
-        search: {matchCase: false, matchWholeWord: false, recentTexts:[]} }];
+      userDataModelValue.itemsOrAssembliesSelections = [
+        {
+          selectedCostLibraryId: '1',
+          itemsSelected: true,
+          selectedItemsWbsItemId: '',
+          selectedAssembliesWbsItemId: '',
+          browseItemsByWbsHierarchyId: '',
+          browseAssembliesByWbsHierarchyId: '',
+          search: { matchCase: false, matchWholeWord: false, recentTexts: [] },
+        },
+      ];
       serviceSpyOn.mockReturnValue(of(userDataModelValue));
 
       component.ngOnInit();
@@ -555,8 +565,6 @@ describe(CostLibraryComponent.name, () => {
       expect(component.searchState.matchWholeWord).toBe(false);
     });
   });
-
-
 
   describe('filterByItemCode', () => {
     it('should return true when item code matches filter value and false when condition is not satisfied', () => {
@@ -580,8 +588,6 @@ describe(CostLibraryComponent.name, () => {
     });
   });
 
-
-
   describe('filterByCostType', () => {
     it('should return true when item has no costs and noneCtId is in filter values', () => {
       const itemVM = new ItemVM();
@@ -604,12 +610,14 @@ describe(CostLibraryComponent.name, () => {
 
       const filterColumnValues = [];
       itemVM.costs['code1'] = { code: 'code1', costType: { id: '2' } as CostTypeVM } as CostVM;
-      const result = CostLibraryComponent.filterByCostType(itemVM, FieldPath.nameof<ItemVM>('costs'), filterColumnValues);
+      const result = CostLibraryComponent.filterByCostType(
+        itemVM,
+        FieldPath.nameof<ItemVM>('costs'),
+        filterColumnValues
+      );
       expect(result).toBeFalsy();
     });
   });
-
-
 
   describe('updateItemCostTypes', () => {
     it('can update cost types in items', () => {
@@ -630,10 +638,9 @@ describe(CostLibraryComponent.name, () => {
     });
   });
 
-
-
   describe('setBreadcrumbs', () => {
-    it('Should set Breadcrumbs', () => { // COVERAGE_ONLY
+    it('Should set Breadcrumbs', () => {
+      // COVERAGE_ONLY
       const lib = '';
       component.library.items = [];
       item.costs = {};
@@ -707,7 +714,9 @@ describe(CostLibraryComponent.name, () => {
       let addedItem = component.library.items?.last();
       expect(addedItem?.wbsItemsByCode).toBeDefined();
       expect(addedItem.wbsItemsByCode[wbsItemInitializeTo.wbsType.code].id).toBe(wbsItemInitializeTo.id);
-      expect(addedItem.wbsItemsByCode[wbsItemInitializeTo.parentWbsItem.wbsType.code].id).toBe(wbsItemInitializeTo.parentWbsItem.id);
+      expect(addedItem.wbsItemsByCode[wbsItemInitializeTo.parentWbsItem.wbsType.code].id).toBe(
+        wbsItemInitializeTo.parentWbsItem.id
+      );
     });
 
     it('should create Assembly with wbs initialized from selected wbsItem', () => {
@@ -721,11 +730,11 @@ describe(CostLibraryComponent.name, () => {
       let addedItem = component.assemblyToEdit;
       expect(addedItem?.wbsItemsByCode).toBeDefined();
       expect(addedItem.wbsItemsByCode[wbsItemInitializeTo.wbsType.code].id).toBe(wbsItemInitializeTo.id);
-      expect(addedItem.wbsItemsByCode[wbsItemInitializeTo.parentWbsItem.wbsType.code].id).toBe(wbsItemInitializeTo.parentWbsItem.id);
+      expect(addedItem.wbsItemsByCode[wbsItemInitializeTo.parentWbsItem.wbsType.code].id).toBe(
+        wbsItemInitializeTo.parentWbsItem.id
+      );
     });
   });
-
-
 
   describe('getAddWbsHierarchySuggestions', () => {
     it('should return matching online wbs hierarchies not already added when searching by name', () => {
@@ -775,7 +784,8 @@ describe(CostLibraryComponent.name, () => {
       result = component.getAddWbsHierarchySuggestions(value);
       expect(result.length).toBe(0);
     });
-  });  describe('getChipWbsHierarchies', () => {
+  });
+  describe('getChipWbsHierarchies', () => {
     it('should return all library wbs hierarchies as chip data', () => {
       component.library = new LibraryDataVM();
       component.library.wbsTypes = [];
@@ -844,8 +854,6 @@ describe(CostLibraryComponent.name, () => {
       expect(svc).not.toHaveBeenCalled();
     });
   });
-
-
 
   describe('onRemoveWbsHierarchy', () => {
     it('should remove wbs hierarchy from library when called', () => {
@@ -921,8 +929,6 @@ describe(CostLibraryComponent.name, () => {
     });
   });
 
-
-
   describe('wbsTypeToStringFormatter', () => {
     it('should return wbs hierarchy name when provided and empty string when undefined', () => {
       const wbs = new WbsType();
@@ -935,8 +941,6 @@ describe(CostLibraryComponent.name, () => {
       expect(result1).toEqual('');
     });
   });
-
-
 
   describe('onRadioButtonSelected', () => {
     it('should update itemSelected and clear cost center errors when radio button changes', () => {
@@ -961,8 +965,6 @@ describe(CostLibraryComponent.name, () => {
       expect(component.itemSelected).toBeFalsy();
     });
   });
-
-
 
   describe('onSelectCostCenter', () => {
     it('should filter cost centers and call filterCostCenters when selection changes', () => {
@@ -998,8 +1000,6 @@ describe(CostLibraryComponent.name, () => {
       component.onSelectCostCenter(selectedChip);
     });
   });
-
-
 
   describe('removeCostCenter', () => {
     it('should delete cost center from library when removed', () => {
@@ -1048,7 +1048,6 @@ describe(CostLibraryComponent.name, () => {
   });
 
   describe('onLibraryUpdated', () => {
-
     it('should update library name, isOnline, and cost centers when corresponding fields change', () => {
       component.itemsContainerComponent = new ItemsContainerComponent(new RowHelper(), null, null, translocoService);
       const library = new LibraryDataDto();
@@ -1143,8 +1142,6 @@ describe(CostLibraryComponent.name, () => {
       expect(spy).toHaveBeenCalled();
     });
 
-
-
     it('should not emit doneAdding when cost center input has an error', () => {
       component.costCenterInput.errorCode = 'something went wrong';
       const service = TestBed.inject(ChipPanelService);
@@ -1164,8 +1161,6 @@ describe(CostLibraryComponent.name, () => {
 
       expect(routerSpy).toHaveBeenCalledWith([url]);
     });
-
-
 
     it('should not navigate when non-navigation key is pressed', () => {
       const event = { key: KeyboardEventKey.ArrowUp } as KeyboardEvent;
@@ -1227,8 +1222,6 @@ describe(CostLibraryComponent.name, () => {
       expect(svc).toHaveBeenCalled();
     });
 
-
-
     // TODO: Fix
     it('should add item field change', () => {
       component.setBreadcrumbs('1');
@@ -1251,13 +1244,12 @@ describe(CostLibraryComponent.name, () => {
   });
 
   describe('addWbsTypeValidator', () => {
-    it('on add WbsType Validator', () => { // COVERAGE_ONLY
+    it('on add WbsType Validator', () => {
+      // COVERAGE_ONLY
       const result = component.addWbsTypeValidator('');
       expect(result).toBeUndefined();
     });
   });
-
-
 
   describe('addCostCenter', () => {
     it('should call costCenterService add and return undefined when empty name is entered', () => {
@@ -1303,8 +1295,6 @@ describe(CostLibraryComponent.name, () => {
     });
   });
 
-
-
   describe('validateCostCenterInputBlur', () => {
     it('should set duplicate name error when cost center name already exists in library', () => {
       component.library.costCenters = [];
@@ -1338,13 +1328,11 @@ describe(CostLibraryComponent.name, () => {
     });
   });
 
-
-
   describe('updateContainerComponentSearchState', () => {
     it('should call setSearchState on items container when search state is updated', () => {
       component.itemsContainerComponent = new ItemsContainerComponent(new RowHelper(), null, null, translocoService);
       // mockImplementation prevents call-through (Jest calls through by default, Jasmine did not)
-      const spy = jest.spyOn(component.itemsContainerComponent, "setSearchState").mockImplementation(() => {});
+      const spy = jest.spyOn(component.itemsContainerComponent, 'setSearchState').mockImplementation(() => {});
       component.updateContainerComponentSearchState();
       expect(spy).toHaveBeenCalled();
     });
@@ -1356,8 +1344,6 @@ describe(CostLibraryComponent.name, () => {
       expect(component.sub).toBeUndefined();
     });
   });
-
-
 
   describe('onItemDeleted', () => {
     it('should delete item', () => {
@@ -1380,14 +1366,29 @@ describe(CostLibraryComponent.name, () => {
 
   describe('onKeyUpRadioButtonSelection', () => {
     it('should select items view when items radio is activated with enter or space key', () => {
-      component.onKeyUpRadioButtonSelection({ key: KeyboardEventKey.Tab } as KeyboardEvent, ItemsOrAssembliesRadio.items);
+      component.onKeyUpRadioButtonSelection(
+        { key: KeyboardEventKey.Tab } as KeyboardEvent,
+        ItemsOrAssembliesRadio.items
+      );
       component.itemsOrAssembliesSelections = [
-        { selectedCostLibraryId: '1', itemsSelected: true,
-          selectedItemsWbsItemId: "", selectedAssembliesWbsItemId: "", browseItemsByWbsHierarchyId: "", browseAssembliesByWbsHierarchyId: "",
-          search: {matchCase: false, matchWholeWord: false, recentTexts:[]} },
-        { selectedCostLibraryId: '2', itemsSelected: false, selectedItemsWbsItemId: "",
-          selectedAssembliesWbsItemId: "", browseItemsByWbsHierarchyId: "", browseAssembliesByWbsHierarchyId: "",
-          search: {matchCase: false, matchWholeWord: false, recentTexts:[]} },
+        {
+          selectedCostLibraryId: '1',
+          itemsSelected: true,
+          selectedItemsWbsItemId: '',
+          selectedAssembliesWbsItemId: '',
+          browseItemsByWbsHierarchyId: '',
+          browseAssembliesByWbsHierarchyId: '',
+          search: { matchCase: false, matchWholeWord: false, recentTexts: [] },
+        },
+        {
+          selectedCostLibraryId: '2',
+          itemsSelected: false,
+          selectedItemsWbsItemId: '',
+          selectedAssembliesWbsItemId: '',
+          browseItemsByWbsHierarchyId: '',
+          browseAssembliesByWbsHierarchyId: '',
+          search: { matchCase: false, matchWholeWord: false, recentTexts: [] },
+        },
       ];
       // filter disabled
       // component.itemSelected = true;
@@ -1400,29 +1401,33 @@ describe(CostLibraryComponent.name, () => {
       component.library.id = undefined;
 
       component.itemSelected = false;
-      component.onKeyUpRadioButtonSelection({ key: KeyboardEventKey.Space } as KeyboardEvent, 'item' as ItemsOrAssembliesRadio);
+      component.onKeyUpRadioButtonSelection(
+        { key: KeyboardEventKey.Space } as KeyboardEvent,
+        'item' as ItemsOrAssembliesRadio
+      );
       expect(component.itemSelected).toBe(false);
 
-      component.onKeyUpRadioButtonSelection({ key: KeyboardEventKey.Space } as KeyboardEvent, ItemsOrAssembliesRadio.items);
+      component.onKeyUpRadioButtonSelection(
+        { key: KeyboardEventKey.Space } as KeyboardEvent,
+        ItemsOrAssembliesRadio.items
+      );
       expect(component.itemSelected).toBe(true);
     });
   });
 
   describe('selectedWbsItemId', () => {
     it('should set items or assemblies wbs item id based on current view selection', () => {
-      component.selectedWbsItemId = "1";
+      component.selectedWbsItemId = '1';
       component.itemSelected = true;
-      expect(component.selectedItemsWbsItemId).toBe("1");
-      expect(component.selectedWbsItemId).toBe("1");
+      expect(component.selectedItemsWbsItemId).toBe('1');
+      expect(component.selectedWbsItemId).toBe('1');
 
       component.itemSelected = false;
-      component.selectedWbsItemId = "2";
-      expect(component.selectedAssembliesWbsItemId).toBe("2");
-      expect(component.selectedWbsItemId).toBe("2");
+      component.selectedWbsItemId = '2';
+      expect(component.selectedAssembliesWbsItemId).toBe('2');
+      expect(component.selectedWbsItemId).toBe('2');
     });
   });
-
-
 
   describe('assemblyBreadcrumbClicked', () => {
     it('should reset assembly state when assembly breadcrumb is clicked', () => {
@@ -1437,7 +1442,7 @@ describe(CostLibraryComponent.name, () => {
   describe('itemBreadcrumbClicked', () => {
     it('should set creatingItem to false and clear expanded row when library breadcrumb is clicked', () => {
       component.creatingItem = true;
-      component.itemBreadcrumbClicked("library");
+      component.itemBreadcrumbClicked('library');
       expect(component.creatingItem).toBe(false);
       expect(component.expandedRow.itemRow).toBeUndefined();
     });
@@ -1454,17 +1459,17 @@ describe(CostLibraryComponent.name, () => {
 
   describe('onBrowserWbsItemClicked', () => {
     it('should update selectedWbsItemId when wbs browser item is clicked', () => {
-      component.selectedWbsItemId = "2";
-      component.onBrowserWbsItemClicked("1");
-      expect(component.selectedWbsItemId).toBe("1");
+      component.selectedWbsItemId = '2';
+      component.onBrowserWbsItemClicked('1');
+      expect(component.selectedWbsItemId).toBe('1');
     });
   });
 
   describe('onBrowseByWbsHierarchyChanged', () => {
     it('should update browseByWbsHierarchyId when browse hierarchy changes', () => {
-      component.browseByWbsHierarchyId = "2";
-      component.onBrowseByWbsHierarchyChanged("1");
-      expect(component.browseByWbsHierarchyId ).toBe("1");
+      component.browseByWbsHierarchyId = '2';
+      component.onBrowseByWbsHierarchyChanged('1');
+      expect(component.browseByWbsHierarchyId).toBe('1');
     });
   });
 
@@ -1479,9 +1484,9 @@ describe(CostLibraryComponent.name, () => {
 
   describe('findTextIn', () => {
     it('should respect case sensitivity and whole word matching when searching text', () => {
-      expect(component.findTextIn("testing", "test", false, false)).toBe(true);
-      expect(component.findTextIn("testing", "Test", true, false)).toBe(false);
-      expect(component.findTextIn("testing", "test", false, true)).toBe(false);
+      expect(component.findTextIn('testing', 'test', false, false)).toBe(true);
+      expect(component.findTextIn('testing', 'Test', true, false)).toBe(false);
+      expect(component.findTextIn('testing', 'test', false, true)).toBe(false);
     });
   });
 
@@ -1542,21 +1547,20 @@ describe(CostLibraryComponent.name, () => {
       // mockImplementation prevents call-through (Jest calls through by default, Jasmine did not)
       const spy = jest.spyOn(component, 'updateContainerComponentSearchState').mockImplementation(() => {});
 
-      component.searchState.searchInputText = "hello";
+      component.searchState.searchInputText = 'hello';
       component.onSearchClear();
-      expect(component.searchState.searchInputText).toBe("");
+      expect(component.searchState.searchInputText).toBe('');
       expect(spy).toHaveBeenCalled();
     });
   });
 
   describe('onSearchGo', () => {
-
     it('should update container search state when searching in assemblies view', () => {
       // mockImplementation prevents call-through (Jest calls through by default, Jasmine did not)
       const spy = jest.spyOn(component, 'updateContainerComponentSearchState').mockImplementation(() => {});
 
       component.itemSelected = false;
-      component.searchState.searchInputText = "hello";
+      component.searchState.searchInputText = 'hello';
       component.onSearchGo();
       expect(spy).toHaveBeenCalled();
     });
@@ -1566,7 +1570,7 @@ describe(CostLibraryComponent.name, () => {
       const spy = jest.spyOn(component, 'updateContainerComponentSearchState').mockImplementation(() => {});
 
       component.itemSelected = true;
-      component.searchState.searchInputText = "hello";
+      component.searchState.searchInputText = 'hello';
       component.onSearchGo();
       expect(spy).toHaveBeenCalled();
     });
@@ -1608,7 +1612,8 @@ describe(CostLibraryComponent.name, () => {
   });
 
   describe('onSelectedLibrary', () => {
-    it('on selected Library', () => { // COVERAGE_ONLY
+    it('on selected Library', () => {
+      // COVERAGE_ONLY
       component.onSelectedLibrary(undefined);
       expect(component.selectedItem).toBeUndefined();
     });
@@ -1617,7 +1622,12 @@ describe(CostLibraryComponent.name, () => {
   describe('itemsImportOk', () => {
     it('should call reloadItems when items import is confirmed', () => {
       let assembliesFacade = TestBed.inject(AssembliesFacade);
-      component.assembliesContainerComponent = new AssembliesContainerComponent(assembliesFacade, translocoService, null, null);
+      component.assembliesContainerComponent = new AssembliesContainerComponent(
+        assembliesFacade,
+        translocoService,
+        null,
+        null
+      );
 
       const spy = jest.spyOn(component, 'reloadItems');
       libraryDto.items = [];
@@ -1626,13 +1636,9 @@ describe(CostLibraryComponent.name, () => {
       const assembly = new AssemblyDto();
       assembly.id = '1';
 
-      const spy1 = jest.spyOn(TestBed.inject(CostLibraryService), 'getById').mockReturnValue(
-        of(libraryDto) as any
-      );
+      const spy1 = jest.spyOn(TestBed.inject(CostLibraryService), 'getById').mockReturnValue(of(libraryDto) as any);
 
-      jest.spyOn(TestBed.inject(CosttypeService), 'getAllCostTypes').mockReturnValue(
-        of(systemCostTypes) as any
-      );
+      jest.spyOn(TestBed.inject(CosttypeService), 'getAllCostTypes').mockReturnValue(of(systemCostTypes) as any);
       jest.spyOn(TestBed.inject(CostLibraryService), 'getCostLibraryAssemblies').mockReturnValue(of([assembly]) as any);
       jest.spyOn(component.unitRepository, 'getUnits').mockReturnValue(of([]) as any);
       jest.spyOn(component.formulaRepository, 'getFormulas').mockReturnValue(of([]) as any);
@@ -1714,7 +1720,10 @@ describe(CostLibraryComponent.name, () => {
       ] as FieldInfo[];
 
       const result = component.categorizeEstimateItemFieldsForCostLibraryImport(
-        fields, costTypes, wbsTypes, wbsCategoryLabel
+        fields,
+        costTypes,
+        wbsTypes,
+        wbsCategoryLabel
       );
 
       expect(result.length).toBe(6);
@@ -1810,7 +1819,8 @@ describe(CostLibraryComponent.name, () => {
       expect(spy).toHaveBeenCalled();
     });
 
-    it('Should pass value to cost type if cost item has no cost type', () => { // COVERAGE_ONLY
+    it('Should pass value to cost type if cost item has no cost type', () => {
+      // COVERAGE_ONLY
       const costDto = new CostDto();
       costDto.code = 'Other';
       costDto.costTypeId = '9876';
@@ -1872,7 +1882,7 @@ describe(CostLibraryComponent.name, () => {
 
       let assembly = new Assembly();
       assembly.id = '1';
-      (assembly.code = '1'), (assembly.description = 'test');
+      ((assembly.code = '1'), (assembly.description = 'test'));
       component.assemblyChanged(assembly);
       expect(component.assemblyToEdit).toBeDefined();
 

@@ -11,21 +11,19 @@ describe('lastTimeEdited', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule.forRoot({
-        langs: { en: {} },
-        translocoConfig: {
-          availableLangs: ['en'],
-          defaultLang: 'en',
-        }
-      }),
-        TranslocoLocaleModule
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
+        TranslocoLocaleModule,
       ],
       declarations: [MEPLastEditComponent],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
-
 
     fixture = TestBed.createComponent(MEPLastEditComponent);
     component = fixture.componentInstance;
@@ -34,7 +32,6 @@ describe('lastTimeEdited', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
-
 
   describe('ngOnChanges', () => {
     it('should call lastTimeEdited method', () => {
@@ -56,7 +53,7 @@ describe('lastTimeEdited', () => {
     it('should clear interval', () => {
       spyOn(window, 'clearInterval');
 
-      component.updateInterval = setInterval(() => { }, 1000);
+      component.updateInterval = setInterval(() => {}, 1000);
 
       component.ngOnDestroy();
 
@@ -71,7 +68,6 @@ describe('lastTimeEdited', () => {
       expect(clearInterval).not.toHaveBeenCalled();
     });
   });
-
 
   describe('lastTimeEdited', () => {
     it('should set editedBy to null if modifiedBy is null', () => {
@@ -94,7 +90,7 @@ describe('lastTimeEdited', () => {
 
     it('should set timeAgo to "minutes ago" format if lastModifiedDate is within the last hour', () => {
       const transloco = TestBed.inject(TranslocoService);
-      spyOn(transloco, 'translate').and.returnValue("minutes ago");
+      spyOn(transloco, 'translate').and.returnValue('minutes ago');
       component.lastModifiedDate = new Date();
       component.lastTimeEdited();
       expect(component.timeAgo).toContain('minutes ago');
@@ -129,7 +125,6 @@ describe('lastTimeEdited', () => {
       component.lastTimeEdited();
       expect(component.timeAgo).toMatch(/\w{3} \d{1,2}, \d{4}, \d{1,2}:\d{2} (AM|PM)/);
     });
-
   });
 
   describe('shouldDisplayLastEdit', () => {

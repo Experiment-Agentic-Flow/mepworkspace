@@ -11,9 +11,7 @@ describe('Projects Actions', () => {
   });
 
   it('should return loadBomsFailure action', () => {
-    expect(fromProjects.loadBomsFailure.type).toBe(
-      '[Procurement Projects] Load Boms Failure'
-    );
+    expect(fromProjects.loadBomsFailure.type).toBe('[Procurement Projects] Load Boms Failure');
   });
 
   it('should return loadErpRegistrations action', () => {
@@ -43,19 +41,27 @@ describe('Projects Actions', () => {
   });
 
   it('should return loadBomFailure action', () => {
-    expect(fromProjects.loadBomFailure({ errorMessage: 'failure' }).type).toBe('[Procurement Projects] Load Bom Failure');
+    expect(fromProjects.loadBomFailure({ errorMessage: 'failure' }).type).toBe(
+      '[Procurement Projects] Load Bom Failure'
+    );
   });
 
   it('should return loadErpProjects action', () => {
-    expect(fromProjects.loadErpProjects({ pageNumber: 1, pageSize: 1 }).type).toBe('[Contrator Integration] Load Erp Projects');
+    expect(fromProjects.loadErpProjects({ pageNumber: 1, pageSize: 1 }).type).toBe(
+      '[Contrator Integration] Load Erp Projects'
+    );
   });
 
   it('should return loadErpProjectsSuccess action', () => {
-    expect(fromProjects.loadErpProjectsSuccess({ erpProjects: undefined }).type).toBe('[Contrator Integration] Load Erp Projects Success');
+    expect(fromProjects.loadErpProjectsSuccess({ erpProjects: undefined }).type).toBe(
+      '[Contrator Integration] Load Erp Projects Success'
+    );
   });
 
   it('should return loadErpProjectsFailure action', () => {
-    expect(fromProjects.loadErpProjectsFailure({ errorMessage: 'failure' }).type).toBe('[Contrator Integration] Load Erp Projects Failure');
+    expect(fromProjects.loadErpProjectsFailure({ errorMessage: 'failure' }).type).toBe(
+      '[Contrator Integration] Load Erp Projects Failure'
+    );
   });
 
   it('should return createBomDefinitions action', () => {
@@ -63,16 +69,33 @@ describe('Projects Actions', () => {
   });
 
   it('should return createBomDefinitions action', () => {
-    expect(fromProjects.createBomDefinition({createdByName: '', sourceId: '', applicationName: '', projectId: '', description: '', name: '', costCode: ''},
-     new File([], ''), JobContentsSource.Estimation).type).toBe('[Procurement Projects] Create Bom Definition');
+    expect(
+      fromProjects.createBomDefinition(
+        {
+          createdByName: '',
+          sourceId: '',
+          applicationName: '',
+          projectId: '',
+          description: '',
+          name: '',
+          costCode: '',
+        },
+        new File([], ''),
+        JobContentsSource.Estimation
+      ).type
+    ).toBe('[Procurement Projects] Create Bom Definition');
   });
 
   it('should return createBomDefinitionsSuccess action', () => {
-    expect(fromProjects.createBomDefinitionSuccess({bomDefinitionId: ''}).type).toBe('[Procurement Projects] Create Bom Definition Success');
+    expect(fromProjects.createBomDefinitionSuccess({ bomDefinitionId: '' }).type).toBe(
+      '[Procurement Projects] Create Bom Definition Success'
+    );
   });
 
   it('should return createBomDefinitionsFailed action', () => {
-    expect(fromProjects.createBomDefinitionFailed({errorMessage: ''}).type).toBe('[Procurement Projects] Create Bom Definition Failed');
+    expect(fromProjects.createBomDefinitionFailed({ errorMessage: '' }).type).toBe(
+      '[Procurement Projects] Create Bom Definition Failed'
+    );
   });
 
   it('should return loadBomLines action', () => {
@@ -173,7 +196,7 @@ describe('Projects Actions', () => {
 
   it('should return bomImportStarted action', () => {
     expect(fromProjects.bomImportStarted.type).toBe('[Procurement Projects] Bom Import Started');
-  })
+  });
 
   it('should return assignProject action', () => {
     expect(fromProjects.assignProject('bomId', 'projectId').type).toBe('[Projects] Assign Project');

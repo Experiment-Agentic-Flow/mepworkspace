@@ -24,8 +24,10 @@
   </div>
 
   <div class="content" *dxTemplate="let data of 'content'">
-    <div class="description">This will stop the processing and remove the file.<br />
-       Any progress will be lost.</div>
+    <div class="description">
+      This will stop the processing and remove the file.<br />
+      Any progress will be lost.
+    </div>
     <div class="actions">
       <dx-button
         class="btn"
@@ -35,7 +37,12 @@
         type="default"
         (onClick)="close()"
       ></dx-button>
-      <dx-button class="btn" [text]="'Cancel file processing'" type="default" (onClick)="cancelFileProcessing()"></dx-button>
+      <dx-button
+        class="btn"
+        [text]="'Cancel file processing'"
+        type="default"
+        (onClick)="cancelFileProcessing()"
+      ></dx-button>
     </div>
   </div>
 </dx-popup>

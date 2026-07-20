@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { CustomItemsTakeoffApi } from '@hcworkspace/takeoff/custom-items/api'; 
+import { CustomItemsTakeoffApi } from '@hcworkspace/takeoff/custom-items/api';
 import { CustomItemsTakeoffFacade } from '../+state/custom-items-takeoff.facade';
 
 /**

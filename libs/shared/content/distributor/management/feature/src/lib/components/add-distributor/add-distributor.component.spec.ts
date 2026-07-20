@@ -4,6 +4,7 @@ import { FormBuilder } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { DistributorService } from '@hcworkspace/shared/content/distributor/management/data-access';
+import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { NgOptionComponent, NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
@@ -11,11 +12,9 @@ import { DialogService } from '@ngneat/dialog';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of, throwError } from 'rxjs';
-
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { RelationshipStatus } from '@hcworkspace/shared/content/distributor/management/model';
-import { StateService } from '../../application-services/state.service';
 import { featureScopeName } from '../../transloco.scope';
 import { RequestConnectionDialogComponent } from '../request-connection-dialog/request-connection-dialog.component';
 import { AddDistributorComponent } from './add-distributor.component';
@@ -54,8 +53,8 @@ describe('AddDistributorComponent', () => {
       searchDistributors: () => EMPTY,
     });
 
-    const stateServiceStub = MockService(StateService, {
-      countryCode$: EMPTY,
+    const applicationSettingsApiStub = MockService(ApplicationSettingsApi, {
+      countryCode$: of('US'),
     });
 
     TestBed.configureTestingModule({
@@ -82,8 +81,8 @@ describe('AddDistributorComponent', () => {
         { provide: DialogService, useFactory: () => dialogServiceStub },
         { provide: DistributorService, useFactory: () => distributorServiceStub },
         { provide: Router, useFactory: () => MockService(Router) },
-        { provide: StateService, useFactory: () => stateServiceStub },
-        provideZoneChangeDetection()
+        { provide: ApplicationSettingsApi, useFactory: () => applicationSettingsApiStub },
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   }));
@@ -361,8 +360,8 @@ describe('AddDistributorComponent', () => {
 
   describe('loadDistributors', () => {
     it('should call the searchDistributors with zip code, distance, industry and pagination', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.countryCode$ = of('US');
+      const applicationSettingsApi = TestBed.inject(ApplicationSettingsApi) as { countryCode$: any };
+      applicationSettingsApi.countryCode$ = of('US');
       const fixture = TestBed.createComponent(AddDistributorComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
@@ -437,8 +436,9 @@ describe('AddDistributorComponent', () => {
     });
 
     it('should call the searchDistributors with proper page number and page size', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.countryCode$ = of('GB');
+      const applicationSettingsApi = TestBed.inject(ApplicationSettingsApi) as { countryCode$: any };
+      applicationSettingsApi.countryCode$ = of('GB');
+
       const fixture = TestBed.createComponent(AddDistributorComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
@@ -536,7 +536,6 @@ describe('AddDistributorComponent', () => {
       fixture.detectChanges();
 
       const component = fixture.debugElement.query(By.css('#distanceSelect')).injector.get(NgSelectComponent);
-
 
       expect(component.ngOptions()[0].value().description).toEqual('1 mile');
       expect(component.ngOptions()[1].value().description).toEqual('5 miles');

@@ -18,4 +18,3 @@ export const DEFAULT_REFERENCE_MODEL_OPACITY = 0.05;
  * Kept for backwards compatibility — alias for `DEFAULT_REFERENCE_MODEL_OPACITY`.
  */
 export const REFERENCE_MODEL_OPACITY = DEFAULT_REFERENCE_MODEL_OPACITY;
-

@@ -161,7 +161,8 @@ describe('FabuiPanelComponent', () => {
   });
 
   it('calculates parent dock bounds for horizontal and vertical layouts', () => {
-    const parentElement = hostFixture.debugElement.query(By.directive(FabuiPanelComponent)).nativeElement.parentElement as HTMLElement;
+    const parentElement = hostFixture.debugElement.query(By.directive(FabuiPanelComponent)).nativeElement
+      .parentElement as HTMLElement;
     jest.spyOn(parentElement, 'getBoundingClientRect').mockReturnValue({
       width: 640,
       height: 480,

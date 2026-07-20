@@ -1,86 +1,91 @@
 /* Main style for text-input-div */
-.text-input-div, .text-input-div-medium {
-    background-color: white;
-    /* Horizontal children */
-    display: flex;
-    align-items: center;
+.text-input-div,
+.text-input-div-medium {
+  background-color: white;
+  /* Horizontal children */
+  display: flex;
+  align-items: center;
 }
 
 /* Extra styles */
 .text-input-div-border {
-    border: 1px solid #EAEAEF;
-    box-shadow: 0 2px 4px 0 rgba(0,0,0,0.2);
+  border: 1px solid #eaeaef;
+  box-shadow: 0 2px 4px 0 rgba(0, 0, 0, 0.2);
 }
 
 .text-input-div-flat-border {
-    border: 1px solid #EAEAEF;
+  border: 1px solid #eaeaef;
 }
 
 /* Main style for text-input */
-.text-input, .text-input-medium {
-    margin: 3px 0 2px 0;
-    border: 0;
-    /* Chrome needs it */
-    outline: 0;
-    width: 100%;
-    color: #363545;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    overflow: hidden;
+.text-input,
+.text-input-medium {
+  margin: 3px 0 2px 0;
+  border: 0;
+  /* Chrome needs it */
+  outline: 0;
+  width: 100%;
+  color: #363545;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
 }
 
 .text-input {
-    height: 40px;
-    font-size: 16px;
-    padding-left: 16px;
+  height: 40px;
+  font-size: 16px;
+  padding-left: 16px;
 }
 
 .text-input-medium {
-    height: 26px;
-    font-size: 14px;
+  height: 26px;
+  font-size: 14px;
 }
 
 .text-input-value {
-    height: 32px;
-    width: 100%;
-    color: #363545;
-    font-family: 'Open Sans', sans-serif;
-    font-size: 14px;
-    line-height: 19px;
+  height: 32px;
+  width: 100%;
+  color: #363545;
+  font-family: 'Open Sans', sans-serif;
+  font-size: 14px;
+  line-height: 19px;
 }
 
-::placeholder { /* Chrome, Firefox, Opera, Safari 10.1+ */
-    font-style: italic;
-    font-family: 'Open Sans', sans-serif;
-    color: #9D9DA6;
+::placeholder {
+  /* Chrome, Firefox, Opera, Safari 10.1+ */
+  font-style: italic;
+  font-family: 'Open Sans', sans-serif;
+  color: #9d9da6;
 }
 
-:-ms-input-placeholder { /* Internet Explorer 10-11 */
-    font-style: italic;
-    font-family: 'Open Sans', sans-serif;
-    color: #9D9DA6;
+:-ms-input-placeholder {
+  /* Internet Explorer 10-11 */
+  font-style: italic;
+  font-family: 'Open Sans', sans-serif;
+  color: #9d9da6;
 }
 
-::-webkit-input-placeholder { /* Microsoft Edge */
-    font-style: italic;
-    font-family: 'Open Sans', sans-serif;
-    color: #9D9DA6;
+::-webkit-input-placeholder {
+  /* Microsoft Edge */
+  font-style: italic;
+  font-family: 'Open Sans', sans-serif;
+  color: #9d9da6;
 }
 
 .svgsize-small {
-    width: 24px;
-    height: 24px;
-    margin-left: 10px;
+  width: 24px;
+  height: 24px;
+  margin-left: 10px;
 }
 
 .svg-align {
-    margin-right: 8px;
+  margin-right: 8px;
 }
 
 .svg-size-medium {
-    width: 24px;
-    height: 32px;
-    vertical-align: middle;
+  width: 24px;
+  height: 32px;
+  vertical-align: middle;
 }
 
 .bubble-error {
@@ -89,13 +94,13 @@
 }
 
 .right-text {
-    height: 100%;
-    width: auto;
-    min-width: 75px;
-    text-align: center;
-    display: flex;
-    align-items: center;
-    border: 1px solid #EAEAEF;
-    justify-content: center;
-    cursor: default;
+  height: 100%;
+  width: auto;
+  min-width: 75px;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  border: 1px solid #eaeaef;
+  justify-content: center;
+  cursor: default;
 }

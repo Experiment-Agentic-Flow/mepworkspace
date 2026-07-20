@@ -33,10 +33,7 @@ export const getAssemblySuccess = createAction(
   '[FabAssemblies] Get Assembly Success',
   props<{ assembly: IAssembly }>()
 );
-export const getAssemblyFailure = createAction(
-  '[FabAssemblies] Get Assembly Failure',
-  props<{ error: string }>()
-);
+export const getAssemblyFailure = createAction('[FabAssemblies] Get Assembly Failure', props<{ error: string }>());
 
 // â”€â”€â”€ Query: creation defaults â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
@@ -89,10 +86,7 @@ export const deleteAssembly = createAction(
   '[FabAssemblies] Delete Assembly',
   props<{ id: string; apiMessagesContext?: string }>()
 );
-export const deleteAssemblySuccess = createAction(
-  '[FabAssemblies] Delete Assembly Success',
-  props<{ id: string }>()
-);
+export const deleteAssemblySuccess = createAction('[FabAssemblies] Delete Assembly Success', props<{ id: string }>());
 export const deleteAssemblyFailure = createAction(
   '[FabAssemblies] Delete Assembly Failure',
   props<{ error: string }>()
@@ -102,24 +96,12 @@ export const deleteAssemblyFailure = createAction(
 
 export const enterCreationMode = createAction('[FabAssemblies] Enter Creation Mode');
 export const exitCreationMode = createAction('[FabAssemblies] Exit Creation Mode');
-export const enterEditMode = createAction(
-  '[FabAssemblies] Enter Edit Mode',
-  props<{ assemblyId: string }>()
-);
+export const enterEditMode = createAction('[FabAssemblies] Enter Edit Mode', props<{ assemblyId: string }>());
 export const exitEditMode = createAction('[FabAssemblies] Exit Edit Mode');
 
-export const setSelectedParts = createAction(
-  '[FabAssemblies] Set Selected Parts',
-  props<{ partIds: string[] }>()
-);
-export const addToSelection = createAction(
-  '[FabAssemblies] Add To Selection',
-  props<{ partId: string }>()
-);
-export const removeFromSelection = createAction(
-  '[FabAssemblies] Remove From Selection',
-  props<{ partId: string }>()
-);
+export const setSelectedParts = createAction('[FabAssemblies] Set Selected Parts', props<{ partIds: string[] }>());
+export const addToSelection = createAction('[FabAssemblies] Add To Selection', props<{ partId: string }>());
+export const removeFromSelection = createAction('[FabAssemblies] Remove From Selection', props<{ partId: string }>());
 export const clearSelection = createAction('[FabAssemblies] Clear Selection');
 
 // â”€â”€â”€ Viewer â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
@@ -132,14 +114,8 @@ export const toggleBoundingBox = createAction('[FabAssemblies] Toggle Bounding B
 
 // â”€â”€â”€ Settings (persisted to localStorage) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
-export const setColorizeEnabled = createAction(
-  '[FabAssemblies] Set Colorize Enabled',
-  props<{ enabled: boolean }>()
-);
-export const setTagsEnabled = createAction(
-  '[FabAssemblies] Set Tags Enabled',
-  props<{ enabled: boolean }>()
-);
+export const setColorizeEnabled = createAction('[FabAssemblies] Set Colorize Enabled', props<{ enabled: boolean }>());
+export const setTagsEnabled = createAction('[FabAssemblies] Set Tags Enabled', props<{ enabled: boolean }>());
 export const setSelectionMode = createAction(
   '[FabAssemblies] Set Selection Mode',
   props<{ mode: 'assemblies' | 'parts' }>()
@@ -147,8 +123,5 @@ export const setSelectionMode = createAction(
 
 // â”€â”€â”€ Lifecycle â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
-export const setSearchTerm = createAction(
-  '[FabAssemblies] Set Search Term',
-  props<{ searchTerm: string }>()
-);
+export const setSearchTerm = createAction('[FabAssemblies] Set Search Term', props<{ searchTerm: string }>());
 export const resetAssemblyMutationState = createAction('[FabAssemblies] Reset Mutation State');

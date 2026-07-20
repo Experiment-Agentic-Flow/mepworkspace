@@ -5,4 +5,3 @@ Angular standalone feature library for displaying user profile panel with TID-so
 ## Running unit tests
 
 Run `nx test shared-user-profile-feature` to execute the unit tests.
-

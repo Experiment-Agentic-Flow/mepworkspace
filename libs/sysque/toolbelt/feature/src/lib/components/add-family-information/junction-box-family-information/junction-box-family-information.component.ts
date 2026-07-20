@@ -19,13 +19,13 @@ import { GlobalConstants } from '../../../constants/global-constants';
 import { SysqueNumberBoxVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-number-box-vm';
 import { IFamilyInformationItem } from '../add-family-information-types';
 import { AddFamilyProjectDataInfo } from '../../../../../../utils/src/lib/common-helper/add-family-project-data-info';
-import { AlertStatus, IAlert } from "../../../../../../../shared/ui/src/lib/components/alert/alert-types";
+import { AlertStatus, IAlert } from '../../../../../../../shared/ui/src/lib/components/alert/alert-types';
 
 @Component({
   selector: 'sysque-junction-box-family-information',
   templateUrl: './junction-box-family-information.component.html',
   styleUrl: './junction-box-family-information.component.scss',
-  standalone: false
+  standalone: false,
 })
 export class JunctionBoxFamilyInformation implements OnInit {
   public alertStatus = AlertStatus.Warning;
@@ -58,9 +58,9 @@ export class JunctionBoxFamilyInformation implements OnInit {
     };
   }
 
-
   constructor(
-    @Inject(ADD_FAMILY_INFORMATION_FACADE_TOKEN) private addFamilyInformationFacade: IAddFamilyInformationFacade) {}
+    @Inject(ADD_FAMILY_INFORMATION_FACADE_TOKEN) private addFamilyInformationFacade: IAddFamilyInformationFacade
+  ) {}
 
   public ngOnInit(): void {
     window.addEventListener('storage', this.handleStorageEvent.bind(this));
@@ -125,19 +125,19 @@ export class JunctionBoxFamilyInformation implements OnInit {
         isMetric: this.isMetric,
         height: '30',
         width: '122',
-        minValue: 0
+        minValue: 0,
       },
     ];
   }
 
   private connectorsInit(): void {
-    if(this.item.connectorCount === 0) {
+    if (this.item.connectorCount === 0) {
       return;
     }
     const itemConnectors = this.item.connectors;
     let selectedConnectors = [];
     if (itemConnectors) {
-      selectedConnectors = itemConnectors?.split(' x ').map(x => x.trim());
+      selectedConnectors = itemConnectors?.split(' x ').map((x) => x.trim());
     }
     this.connectorsTitle = '';
     const connectors = this.addFamilyInformationFacade.getJunctionBoxConnectors();
@@ -147,9 +147,9 @@ export class JunctionBoxFamilyInformation implements OnInit {
         label: '',
         data: connectors.map((x) => x.connector),
         selectedValue: Array.isArray(selectedConnectors)
-        ? connectors?.find(x => x.connector === selectedConnectors[i])?.connector
-              : connectors?.find(x => x.connector === selectedConnectors)?.connector,
-        width: '152'
+          ? connectors?.find((x) => x.connector === selectedConnectors[i])?.connector
+          : connectors?.find((x) => x.connector === selectedConnectors)?.connector,
+        width: '152',
       });
     }
   }
@@ -215,7 +215,7 @@ export class JunctionBoxFamilyInformation implements OnInit {
 
   public onConnectorValueChanged($event: { value: string; label: string; index: number }): void {
     let selectedConnectors;
-    if(this.item.connectors === null) {
+    if (this.item.connectors === null) {
       selectedConnectors = [];
     } else {
       selectedConnectors = this.item.connectors.split(' x ').map((x) => x.trim());
@@ -225,7 +225,10 @@ export class JunctionBoxFamilyInformation implements OnInit {
   }
 
   public doneClick(): void {
-    new AddFamilyProjectDataInfo(this.addFamilyInformationFacade).getModifiedProjectParameters(this.item, this.isProjectDataBtnDisabled);
+    new AddFamilyProjectDataInfo(this.addFamilyInformationFacade).getModifiedProjectParameters(
+      this.item,
+      this.isProjectDataBtnDisabled
+    );
     //dispatch saveFamilyInformationInXml - call the backend to save the information in the xml file
     this.addFamilyInformationFacade.saveFamilyInformationInXml(this.item);
   }
@@ -292,5 +295,5 @@ export class JunctionBoxFamilyInformation implements OnInit {
     item.familyCategoryName = data.FamilyCategoryName;
     item.jBoxType = data.JBoxType;
     this.addFamilyInformationFacade.updateLocalStorage(GlobalConstants.FAMILY_INFORMATION_ITEM, item);
-  }  
+  }
 }

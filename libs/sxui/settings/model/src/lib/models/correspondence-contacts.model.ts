@@ -1,4 +1,4 @@
-export class CorrespondenceContacts{
-    id!: number;
-    email!: string;
+export class CorrespondenceContacts {
+  id!: number;
+  email!: string;
 }

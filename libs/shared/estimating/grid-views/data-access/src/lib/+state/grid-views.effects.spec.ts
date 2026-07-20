@@ -536,10 +536,7 @@ describe('GridViewsEffects', () => {
       await firstValueFrom(effects.persistSelectedView$);
 
       // Assert
-      expect(localStorageService.set).toHaveBeenCalledWith(
-        selectedViewKeyForEstimate(estimateId),
-        savedView.name
-      );
+      expect(localStorageService.set).toHaveBeenCalledWith(selectedViewKeyForEstimate(estimateId), savedView.name);
     });
 
     it('should persist the view name to user-scoped localStorage when saveGridViewSuccess fires (user scope)', async () => {
@@ -554,10 +551,7 @@ describe('GridViewsEffects', () => {
       await firstValueFrom(effects.persistSelectedView$);
 
       // Assert
-      expect(localStorageService.set).toHaveBeenCalledWith(
-        selectedViewKeyForUser(userId, testGridId),
-        savedView.name
-      );
+      expect(localStorageService.set).toHaveBeenCalledWith(selectedViewKeyForUser(userId, testGridId), savedView.name);
     });
   });
 

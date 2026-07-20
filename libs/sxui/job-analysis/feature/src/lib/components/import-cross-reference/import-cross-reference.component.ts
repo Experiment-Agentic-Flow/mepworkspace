@@ -10,7 +10,7 @@ import mockData from './../../assets/json/mockdata.json';
   selector: 'mep-import-cross-reference',
   templateUrl: './import-cross-reference.component.html',
   styleUrls: ['./import-cross-reference.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class ImportCrossReferenceComponent implements OnInit {
   readonly translationBaseSelector = 'jobAnalysis.jobAnalysisListGrid';

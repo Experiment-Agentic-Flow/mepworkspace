@@ -9,12 +9,7 @@ import {
   output,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import {
-  AutocompleteTypes,
-  IInputFeedbackProp,
-  ModusSize,
-  TextFieldTypes,
-} from '@trimble-oss/moduswebcomponents';
+import { AutocompleteTypes, IInputFeedbackProp, ModusSize, TextFieldTypes } from '@trimble-oss/moduswebcomponents';
 import { ModusWcTextInput } from '@trimble-oss/moduswebcomponents-angular';
 import { FabuiModusWcLabel } from '../label/fabui-modus-wc-label.component';
 import { FabuiModusWcFeedback } from '../feedback/fabui-modus-wc-feedback.component';
@@ -47,12 +42,7 @@ type EnterKeyHint = 'enter' | 'done' | 'go' | 'next' | 'previous' | 'search' | '
   ],
   template: `
     @if (customLabel()) {
-      <fabui-modus-wc-label
-        [labelText]="customLabel()"
-        [forId]="inputId()"
-        [required]="required()"
-        [size]="size()"
-      />
+      <fabui-modus-wc-label [labelText]="customLabel()" [forId]="inputId()" [required]="required()" [size]="size()" />
     }
     <modus-wc-text-input
       [autoCapitalize]="autoCapitalize()"

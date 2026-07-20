@@ -8,12 +8,7 @@ import { featureScopeFactory } from './transloco.scope';
 import { SharedContentDistributorPricingDataAccessModule } from '@hcworkspace/shared/content/distributor/pricing/data-access';
 
 @NgModule({
-  imports: [
-    CommonModule,
-    TranslocoModule,
-    TranslocoLocaleModule,
-    SharedContentDistributorPricingDataAccessModule
-  ],
+  imports: [CommonModule, TranslocoModule, TranslocoLocaleModule, SharedContentDistributorPricingDataAccessModule],
   declarations: [PricingStatusComponent],
   exports: [PricingStatusComponent],
   providers: [

@@ -9,14 +9,13 @@ import { AssemblyTakeoffFacade } from '@hcworkspace/hcui/takeoff/assemblies/data
 import { EstimateAssembliesTakeoffFacade } from '@hcworkspace/hcui/takeoff/estimate-assemblies/data-access';
 import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 
-
 @Component({
   selector: 'mep-recommended-takeoff',
   templateUrl: './recommended-takeoff-search.component.html',
   styleUrls: ['./recommended-takeoff-search.component.scss'],
-  standalone: false
+  standalone: false,
 })
-export class RecommendedTakeoffSearchComponent implements OnInit, OnDestroy  {
+export class RecommendedTakeoffSearchComponent implements OnInit, OnDestroy {
   providerConfigs$: Observable<ContentSearchProviderConfig[]>;
   providerIdentifier = 'recommended-takeoff';
   destroyed$ = new Subject<void>();
@@ -30,7 +29,7 @@ export class RecommendedTakeoffSearchComponent implements OnInit, OnDestroy  {
     private libraryTakeoffFacade: LibraryTakeoffFacade,
     private assemblyTakeoffFacade: AssemblyTakeoffFacade,
     private estimateAssemblyTakeoffFacade: EstimateAssembliesTakeoffFacade,
-    private customItemsTakeoffFacade: CustomItemsTakeoffFacade,
+    private customItemsTakeoffFacade: CustomItemsTakeoffFacade
   ) {}
 
   ngOnInit() {
@@ -81,7 +80,7 @@ export class RecommendedTakeoffSearchComponent implements OnInit, OnDestroy  {
     });
   }
 
-  resetShowTakeoffPanel () {
+  resetShowTakeoffPanel() {
     this.showLibraryTakeoffPanel = false;
     this.showAssemblyTakeoffPanel = false;
     this.showCustomTakeoffPanel = false;

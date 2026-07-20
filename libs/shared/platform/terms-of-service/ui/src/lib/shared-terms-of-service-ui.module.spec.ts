@@ -4,7 +4,7 @@ import { SharedTermsOfServiceUiModule } from './shared-terms-of-service-ui.modul
 describe('SharedTermsOfServiceUiModule', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [SharedTermsOfServiceUiModule]
+      imports: [SharedTermsOfServiceUiModule],
     }).compileComponents();
   }));
 

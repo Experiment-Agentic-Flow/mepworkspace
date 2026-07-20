@@ -6,6 +6,7 @@
  */
 
 import { createReducer, on } from '@ngrx/store';
+import { buildElementIdAliasMap, remapElementIdArray } from '@hcworkspace/fabui-design/shared/util';
 import { IFabItem, AssemblyPreview, AssemblySuggestion } from '../../models/assembly.model';
 import * as AssemblyActions from './assembly.actions';
 
@@ -35,11 +36,6 @@ export interface AssemblyState {
   viewMode: AssemblyActions.AssemblyViewMode;
   panelType: AssemblyActions.AssemblyPanelType;
   pendingAssemblyName: string;
-
-  // Visualization
-  highlightedAssemblyId: string | null;
-  highlightColor: string | null;
-  isolatedAssemblyId: string | null;
 
   // Loading states
   loading: boolean;
@@ -73,10 +69,6 @@ export const initialAssemblyState: AssemblyState = {
   viewMode: 'tree',
   panelType: 'none',
   pendingAssemblyName: '',
-
-  highlightedAssemblyId: null,
-  highlightColor: null,
-  isolatedAssemblyId: null,
 
   loading: false,
   workPackageLoading: false,
@@ -176,6 +168,50 @@ function removeAssemblyFromHierarchy(items: IFabItem[], assemblyId: string): IFa
       }
       return item;
     });
+}
+
+/**
+ * Re-key every element id in an item tree via `aliasMap` (old id -> new id).
+ * Touches `itemIds` arrays only; item ids/names are left alone. Returns the
+ * ORIGINAL array (reference-equal) when nothing matched, so unrelated state
+ * writes are avoided.
+ */
+function remapItemTreeIds(items: IFabItem[], aliasMap: Map<string, string>): IFabItem[] {
+  let changed = false;
+  const next = items.map((item) => {
+    let updated = item;
+
+    const itemIds = item.itemIds;
+    if (itemIds) {
+      const nextItemIds = remapElementIdArray(itemIds, aliasMap);
+      if (nextItemIds !== itemIds) {
+        updated = { ...updated, itemIds: nextItemIds };
+      }
+    }
+
+    if (item.children && item.children.length > 0) {
+      const children = remapItemTreeIds(item.children, aliasMap);
+      if (children !== item.children) {
+        updated = updated === item ? { ...item, children } : { ...updated, children };
+      }
+    }
+
+    if (updated !== item) changed = true;
+    return updated;
+  });
+  return changed ? next : items;
+}
+
+/** remapItemTreeIds over a Record of items (assemblyMap / workPackageMap). */
+function remapItemRecordIds(record: Record<string, IFabItem>, aliasMap: Map<string, string>): Record<string, IFabItem> {
+  let changed = false;
+  const next: Record<string, IFabItem> = {};
+  for (const [key, item] of Object.entries(record)) {
+    const [updated] = remapItemTreeIds([item], aliasMap);
+    next[key] = updated;
+    if (updated !== item) changed = true;
+  }
+  return changed ? next : record;
 }
 
 /** Pull loose `lc` rows from a container whose elements intersect `idSet`. */
@@ -418,9 +454,6 @@ export const assemblyReducer = createReducer(
       modelItems,
       assemblyMap,
       activeAssemblyId: state.activeAssemblyId === previousId ? assembly.id : state.activeAssemblyId,
-      highlightedAssemblyId:
-        state.highlightedAssemblyId === previousId ? assembly.id : state.highlightedAssemblyId,
-      isolatedAssemblyId: state.isolatedAssemblyId === previousId ? assembly.id : state.isolatedAssemblyId,
       loading: false,
       error: null,
     };
@@ -505,31 +538,6 @@ export const assemblyReducer = createReducer(
   on(AssemblyActions.clearSuggestedAssemblies, (state) => ({
     ...state,
     suggestions: [],
-  })),
-
-  // ----------------------------------------
-  // VISUALIZATION
-  // ----------------------------------------
-  on(AssemblyActions.highlightAssembly, (state, { assemblyId, color }) => ({
-    ...state,
-    highlightedAssemblyId: assemblyId,
-    highlightColor: color || null,
-  })),
-
-  on(AssemblyActions.clearHighlight, (state) => ({
-    ...state,
-    highlightedAssemblyId: null,
-    highlightColor: null,
-  })),
-
-  on(AssemblyActions.isolateAssembly, (state, { assemblyId }) => ({
-    ...state,
-    isolatedAssemblyId: assemblyId,
-  })),
-
-  on(AssemblyActions.showAllAssemblies, (state) => ({
-    ...state,
-    isolatedAssemblyId: null,
   })),
 
   // ----------------------------------------
@@ -671,9 +679,7 @@ export const assemblyReducer = createReducer(
 
   on(AssemblyActions.removeAssemblyFromWorkPackageSuccess, (state, { assemblyId }) => {
     const existing = findAssembly(state, assemblyId);
-    const updated = existing
-      ? { ...existing, workPackageId: undefined, workPackageGroupId: undefined }
-      : undefined;
+    const updated = existing ? { ...existing, workPackageId: undefined, workPackageGroupId: undefined } : undefined;
     const newMap = { ...state.assemblyMap };
     if (updated) {
       newMap[assemblyId] = updated;
@@ -852,9 +858,7 @@ export const assemblyReducer = createReducer(
     const { workPackageId, groupId, name } = request;
     const wp = state.workPackageMap[workPackageId];
     if (!wp?.children) return state;
-    const children = wp.children.map((c) =>
-      c.id === groupId && c.fabItemType === 'group' ? { ...c, name } : c
-    );
+    const children = wp.children.map((c) => (c.id === groupId && c.fabItemType === 'group' ? { ...c, name } : c));
     return {
       ...state,
       workPackageMap: {
@@ -977,5 +981,32 @@ export const assemblyReducer = createReducer(
         [workPackageId]: { ...wp, children: updatedChildren },
       },
     };
+  }),
+
+  // ----------------------------------------
+  // ELEMENT ID MIGRATION (viewer identity, §8.3)
+  // ----------------------------------------
+  // Lazy re-key of legacy numeric composite ids to GUID composites, driven by
+  // the federated viewer's {entityId, guid} selection reports. All holders of
+  // element ids move together so membership joins stay consistent.
+  on(AssemblyActions.remapElementIds, (state, { aliases }) => {
+    if (aliases.length === 0) return state;
+    const aliasMap = buildElementIdAliasMap(aliases);
+
+    const modelItems = remapItemTreeIds(state.modelItems, aliasMap);
+    const assemblyMap = remapItemRecordIds(state.assemblyMap, aliasMap);
+    const workPackageMap = remapItemRecordIds(state.workPackageMap, aliasMap);
+    const selectedElementIds = remapElementIdArray(state.selectedElementIds, aliasMap);
+    const selectionChanged = selectedElementIds !== state.selectedElementIds;
+
+    if (
+      modelItems === state.modelItems &&
+      assemblyMap === state.assemblyMap &&
+      workPackageMap === state.workPackageMap &&
+      !selectionChanged
+    ) {
+      return state;
+    }
+    return { ...state, modelItems, assemblyMap, workPackageMap, selectedElementIds };
   })
 );

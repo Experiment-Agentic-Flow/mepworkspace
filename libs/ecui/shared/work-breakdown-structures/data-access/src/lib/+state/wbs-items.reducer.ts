@@ -9,7 +9,7 @@ export const initialStateWbsItems: WbsItemsState = {
   createdId: undefined,
   created: undefined,
   updated: undefined,
-  deletedWbsItemId: undefined
+  deletedWbsItemId: undefined,
 };
 
 export function wbsItemsReducer(state: WbsItemsState = initialStateWbsItems, action: WbsItemsAction): WbsItemsState {
@@ -19,7 +19,7 @@ export function wbsItemsReducer(state: WbsItemsState = initialStateWbsItems, act
         ...state,
         wbsItemList: action.payload,
         loaded: true,
-        updated: null
+        updated: null,
       };
       break;
     }
@@ -30,18 +30,18 @@ export function wbsItemsReducer(state: WbsItemsState = initialStateWbsItems, act
         wbsItemList: [...state.wbsItemList, action.payload],
         createdId: action.payload.id,
         created: action.payload,
-        updated: action.payload
+        updated: action.payload,
       };
       break;
     }
 
     case WbsItemsActionTypes.WbsItemEdited: {
-      const targetWbsItemIndex = state.wbsItemList.findIndex(x => x.id === action.payload.id);
+      const targetWbsItemIndex = state.wbsItemList.findIndex((x) => x.id === action.payload.id);
       const wbsItem = state.wbsItemList[targetWbsItemIndex];
       // Merge updated w/ existing
       const updatedWbsItem = {
         ...wbsItem,
-        ...action.payload
+        ...action.payload,
       };
 
       const wbsItemList = [...state.wbsItemList];
@@ -51,13 +51,13 @@ export function wbsItemsReducer(state: WbsItemsState = initialStateWbsItems, act
         ...state,
         wbsItemList: wbsItemList,
         updated: action.payload,
-        loaded: true
+        loaded: true,
       };
       break;
     }
 
     case WbsItemsActionTypes.WbsItemDeleted: {
-      const index = state.wbsItemList.findIndex(wb => wb.id === action.id);
+      const index = state.wbsItemList.findIndex((wb) => wb.id === action.id);
       const oldWbsTypestate = [...state.wbsItemList];
       if (index >= 0) {
         oldWbsTypestate.splice(index, 1);
@@ -67,14 +67,14 @@ export function wbsItemsReducer(state: WbsItemsState = initialStateWbsItems, act
         wbsItemList: oldWbsTypestate,
         selectedId: null,
         updated: null,
-        deletedWbsItemId: action.id
+        deletedWbsItemId: action.id,
       };
       break;
     }
     case WbsItemsActionTypes.ClearUpdatedWbsItem: {
       state = {
         ...state,
-        updated: null
+        updated: null,
       };
       break;
     }
@@ -82,14 +82,14 @@ export function wbsItemsReducer(state: WbsItemsState = initialStateWbsItems, act
       state = {
         ...state,
         created: null,
-        createdId: null
+        createdId: null,
       };
       break;
     }
     case WbsItemsActionTypes.ClearWbsItemsState: {
       state = {
-        ...initialStateWbsItems
-      }
+        ...initialStateWbsItems,
+      };
     }
   }
   return state;

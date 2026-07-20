@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, SimpleChanges, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, SimpleChanges, ViewChild } from '@angular/core';
 import { FilterOptions, QuantityTakeoffManagerFacade } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { Observable } from 'rxjs';
 import { TakeoffItemGridComponent } from '../../components/takeoff-item-grid/quantity-takeoff-item-grid.component';
@@ -11,7 +11,7 @@ import { GridViewsApi } from '@hcworkspace/shared/estimating/grid-views/api';
   styleUrls: ['./quantity-takeoff-manager-overview.component.scss'],
   standalone: false,
 })
-export class TakeoffManagerOverviewComponent implements OnInit, OnDestroy {
+export class TakeoffManagerOverviewComponent implements OnInit {
   @ViewChild(TakeoffItemGridComponent, { static: false }) takeoffItemGrid: TakeoffItemGridComponent;
   @Input() resizedGridHeight: number;
   filter: FilterOptions;
@@ -30,13 +30,6 @@ export class TakeoffManagerOverviewComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.stateService.showCreateViewDialog(false);
     this.currentGridState$ = this.quantityTakeoffManagerFacade.getCurrentGridState$;
-    this.quantityTakeoffManagerFacade.createDeleteTakeoffEntriesSignalRConnection();
-    this.quantityTakeoffManagerFacade.createSaveTakeoffWithAnnotationsSignalRConnection();
-  }
-
-  ngOnDestroy(): void {
-    this.quantityTakeoffManagerFacade.disconnectDeleteTakeoffEntriesSignalR();
-    this.quantityTakeoffManagerFacade.disconnectSaveTakeoffWithAnnotationsSignalR();
   }
 
   ngOnChanges(changes: SimpleChanges) {

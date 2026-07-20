@@ -39,7 +39,9 @@ describe('EstimateAssembliesTakeoffEffects', () => {
 
     TestBed.configureTestingModule({
       providers: [
-        EstimateAssembliesTakeoffEffects, provideMockActions(() => actions$), provideMockStore({ initialState }),
+        EstimateAssembliesTakeoffEffects,
+        provideMockActions(() => actions$),
+        provideMockStore({ initialState }),
         { provide: AssemblyTakeoffService, useValue: assemblyTakeoffService },
         { provide: AssemblyMapperService, useValue: assemblyMapperService },
         { provide: EstimatesApi, useValue: estimatesApi },
@@ -83,7 +85,9 @@ describe('EstimateAssembliesTakeoffEffects', () => {
       // Act
       actions$.next(EstimateAssembliesTakeoffContainerAction.assemblySelectedForTakeoff({ assemblyData }));
 
-      expect(emits[0]).toEqual(CoreTakeoffAction.contentLoading({ catalog: assemblyData.catalog, itemId: assemblyData.itemId }));
+      expect(emits[0]).toEqual(
+        CoreTakeoffAction.contentLoading({ catalog: assemblyData.catalog, itemId: assemblyData.itemId })
+      );
     });
   });
 
@@ -106,7 +110,7 @@ describe('EstimateAssembliesTakeoffEffects', () => {
     it('should dispatch an assemblyLoaded action with the mapped assembly', () => {
       const assemblyDefinition = mockAssemblyDefinition();
       const mappedAssembly = mockAssembly();
-      const assemblyData = { itemId: assemblyDefinition.itemId, catalog: ''  };
+      const assemblyData = { itemId: assemblyDefinition.itemId, catalog: '' };
 
       jest.spyOn(assemblyTakeoffService, 'getAssemblyDefinition').mockReturnValue(of(assemblyDefinition));
       jest.spyOn(assemblyMapperService, 'mapDefinitionToAssembly').mockReturnValue(mappedAssembly);
@@ -116,7 +120,7 @@ describe('EstimateAssembliesTakeoffEffects', () => {
       effect.loadAssembly$.subscribe((action) => emits.push(action));
 
       // Act
-      actions$.next(EstimateAssembliesTakeoffContainerAction.assemblySelectedForTakeoff({ assemblyData  }));
+      actions$.next(EstimateAssembliesTakeoffContainerAction.assemblySelectedForTakeoff({ assemblyData }));
 
       // Assert
       expect(assemblyMapperService.mapDefinitionToAssembly).toHaveBeenCalledWith(assemblyDefinition);
@@ -136,7 +140,7 @@ describe('EstimateAssembliesTakeoffEffects', () => {
       effect.loadAssembly$.subscribe((action) => emits.push(action));
 
       // Act
-      const assemblyData = { itemId: '', catalog: ''  };
+      const assemblyData = { itemId: '', catalog: '' };
       actions$.next(EstimateAssembliesTakeoffContainerAction.assemblySelectedForTakeoff({ assemblyData }));
 
       // Assert

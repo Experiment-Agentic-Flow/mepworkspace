@@ -10,9 +10,9 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 @Injectable()
 export class CustomerEffects {
   constructor(
-    private actions$: Actions, 
-    private licenseService: LicenseService, 
-    private featureFlagsApi: FeatureFlagsApi 
+    private actions$: Actions,
+    private licenseService: LicenseService,
+    private featureFlagsApi: FeatureFlagsApi
   ) {}
 
   loadCustomers$ = createEffect(() =>

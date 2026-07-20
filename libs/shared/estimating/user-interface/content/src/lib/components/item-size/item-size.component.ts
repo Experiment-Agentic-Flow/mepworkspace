@@ -25,7 +25,7 @@ import {
       multi: true,
     },
   ],
-  standalone: false
+  standalone: false,
 })
 export class ItemSizeComponent implements ControlValueAccessor, Validator {
   @Input() availableSizes: string[] = [];
@@ -50,8 +50,8 @@ export class ItemSizeComponent implements ControlValueAccessor, Validator {
       this.isRequired && !this.selectedSize
         ? { required: true }
         : ((sizeTwo || sizeThree) && !sizeOne) || (sizeThree && !sizeTwo)
-        ? { sizeFormatError: true }
-        : null;
+          ? { sizeFormatError: true }
+          : null;
 
     return this.validationResult;
   }

@@ -45,12 +45,7 @@ describe('collectDeepDifferences', () => {
       },
     };
 
-    const differences = collectDeepDifferences(
-      expected,
-      actual,
-      keysToRemove,
-      ['**.costItemsByCode.*.id']
-    );
+    const differences = collectDeepDifferences(expected, actual, keysToRemove, ['**.costItemsByCode.*.id']);
 
     expect(differences).toEqual([]);
   });
@@ -79,12 +74,7 @@ describe('collectDeepDifferences', () => {
       },
     };
 
-    const differences = collectDeepDifferences(
-      expected,
-      actual,
-      keysToRemove,
-      ['**.wbsItemsByCode.*.id']
-    );
+    const differences = collectDeepDifferences(expected, actual, keysToRemove, ['**.wbsItemsByCode.*.id']);
 
     expect(differences).toEqual([]);
   });
@@ -115,12 +105,7 @@ describe('collectDeepDifferences', () => {
       },
     };
 
-    const differences = collectDeepDifferences(
-      expected,
-      actual,
-      keysToRemove,
-      ['**.costItemsByCode.*.id']
-    );
+    const differences = collectDeepDifferences(expected, actual, keysToRemove, ['**.costItemsByCode.*.id']);
 
     expect(differences.length).toBe(1);
     expect(differences[0]).toBe('$.wbsItemsByCode.wbsA.id: expected "expected-id" but got "actual-id"');
@@ -134,12 +119,7 @@ describe('collectDeepDifferences', () => {
       id: 'actual-id',
     };
 
-    const differences = collectDeepDifferences(
-      expected,
-      actual,
-      keysToRemove,
-      ['**.id']
-    );
+    const differences = collectDeepDifferences(expected, actual, keysToRemove, ['**.id']);
 
     expect(differences).toEqual([]);
   });
@@ -160,12 +140,7 @@ describe('collectDeepDifferences', () => {
       },
     };
 
-    const differences = collectDeepDifferences(
-      expected,
-      actual,
-      keysToRemove,
-      ['$.estimate.totals.id']
-    );
+    const differences = collectDeepDifferences(expected, actual, keysToRemove, ['$.estimate.totals.id']);
 
     expect(differences).toEqual([]);
   });
@@ -186,12 +161,7 @@ describe('collectDeepDifferences', () => {
       },
     };
 
-    const differences = collectDeepDifferences(
-      expected,
-      actual,
-      keysToRemove,
-      ['**.costItemsByCode.*.id']
-    );
+    const differences = collectDeepDifferences(expected, actual, keysToRemove, ['**.costItemsByCode.*.id']);
 
     expect(differences.length).toBe(1);
     expect(differences[0]).toBe('$.estimate.totals.id: expected "expected-id" but got "actual-id"');
@@ -221,12 +191,7 @@ describe('collectDeepDifferences', () => {
       ],
     };
 
-    const differences = collectDeepDifferences(
-      expected,
-      actual,
-      keysToRemove,
-      ['**.wbsItemsByCode.*.parentWbsItemId']
-    );
+    const differences = collectDeepDifferences(expected, actual, keysToRemove, ['**.wbsItemsByCode.*.parentWbsItemId']);
 
     expect(differences).toEqual([]);
   });
@@ -255,19 +220,16 @@ describe('collectDeepDifferences', () => {
       },
     };
 
-    const differences = collectDeepDifferences(
-      expected,
-      actual,
-      keysToRemove,
-      [
-        '**.costItemsByCode.*.id',
-        '**.wbsItemsByCode.*.id',
-        '**.wbsItemsByCode.*.parentWbsItemId'
-      ]
-    );
+    const differences = collectDeepDifferences(expected, actual, keysToRemove, [
+      '**.costItemsByCode.*.id',
+      '**.wbsItemsByCode.*.id',
+      '**.wbsItemsByCode.*.parentWbsItemId',
+    ]);
 
     expect(differences.length).toBe(1);
-    expect(differences[0]).toBe('$.footer._data.costItemsByCode.Labor.itemId: expected "@expected-item-id" but got "@actual-item-id"');
+    expect(differences[0]).toBe(
+      '$.footer._data.costItemsByCode.Labor.itemId: expected "@expected-item-id" but got "@actual-item-id"'
+    );
   });
 
   it('should ignore itemId when explicitly matched by ignore pattern', () => {
@@ -294,12 +256,7 @@ describe('collectDeepDifferences', () => {
       },
     };
 
-    const differences = collectDeepDifferences(
-      expected,
-      actual,
-      keysToRemove,
-      ['**.itemId']
-    );
+    const differences = collectDeepDifferences(expected, actual, keysToRemove, ['**.itemId']);
 
     expect(differences).toEqual([]);
   });

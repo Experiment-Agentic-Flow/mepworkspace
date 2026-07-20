@@ -1,25 +1,33 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { RouterTestingModule } from "@angular/router/testing"
+import { RouterTestingModule } from '@angular/router/testing';
 import { FormsModule } from '@angular/forms';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { of } from 'rxjs';
 import { MockComponent } from 'ng-mocks';
-import { KeyboardEventKey, TextInputComponent, PrimaryButtonComponent, MoreMenuComponent, BsConfirmModalComponent } from '@hcworkspace/ecui/ui-common';
+import {
+  KeyboardEventKey,
+  TextInputComponent,
+  PrimaryButtonComponent,
+  MoreMenuComponent,
+  BsConfirmModalComponent,
+} from '@hcworkspace/ecui/ui-common';
 import { ProjectService } from '@hcworkspace/ecui/shared/projects/data-access';
 import { ProjectMemberComponent } from './project-member.component';
 import { ConnectRoles } from './connect-roles';
 
 const TWO_MEMBERS = [
-  {id: '1', email: 'someone@example.com', firstName: 'Jane', lastName: 'Doe', role: ConnectRoles.Admin},
-  {id: '2', email: 'another@example.com', firstName: 'John', lastName: 'Smith', role: ConnectRoles.User}
+  { id: '1', email: 'someone@example.com', firstName: 'Jane', lastName: 'Doe', role: ConnectRoles.Admin },
+  { id: '2', email: 'another@example.com', firstName: 'John', lastName: 'Smith', role: ConnectRoles.User },
 ];
 
 describe(ProjectMemberComponent.name, () => {
   let component: ProjectMemberComponent;
   let fixture: ComponentFixture<ProjectMemberComponent>;
-  let projectServiceStub: jest.Mocked<Pick<ProjectService, 'getMembers' | 'inviteMember' | 'removeMember' | 'changeRole'>>;
+  let projectServiceStub: jest.Mocked<
+    Pick<ProjectService, 'getMembers' | 'inviteMember' | 'removeMember' | 'changeRole'>
+  >;
 
   beforeEach(async () => {
     projectServiceStub = {
@@ -31,25 +39,25 @@ describe(ProjectMemberComponent.name, () => {
 
     await TestBed.configureTestingModule({
       imports: [
-        HttpClientTestingModule, FormsModule,
+        HttpClientTestingModule,
+        FormsModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
-        RouterTestingModule
+        RouterTestingModule,
       ],
       declarations: [
         ProjectMemberComponent,
-        MockComponent(TextInputComponent), MockComponent(PrimaryButtonComponent),
-        MockComponent(MoreMenuComponent), MockComponent(BsConfirmModalComponent)
+        MockComponent(TextInputComponent),
+        MockComponent(PrimaryButtonComponent),
+        MockComponent(MoreMenuComponent),
+        MockComponent(BsConfirmModalComponent),
       ],
-      providers: [
-        { provide: ProjectService, useValue: projectServiceStub },
-        provideZoneChangeDetection()
-      ]
+      providers: [{ provide: ProjectService, useValue: projectServiceStub }, provideZoneChangeDetection()],
     }).compileComponents();
   });
 
@@ -64,7 +72,8 @@ describe(ProjectMemberComponent.name, () => {
   };
 
   describe('component creation', () => {
-    it('should create the component', () => { // COVERAGE_ONLY
+    it('should create the component', () => {
+      // COVERAGE_ONLY
       expect(component).toBeTruthy();
       expect(component.projectId).toBeUndefined();
       expect(component.members.length).toBe(0);
@@ -147,14 +156,20 @@ describe(ProjectMemberComponent.name, () => {
 
       expect(projectServiceStub.removeMember).toHaveBeenCalledWith('1', john.id);
       expect(component.members.length).toBe(1);
-      expect(component.members.find(m => m.id === john.id)).toBeUndefined();
+      expect(component.members.find((m) => m.id === john.id)).toBeUndefined();
     });
   });
 
   describe('inviting a member', () => {
     it('should add invited member to list and clear email field when invite succeeds', () => {
       setupWithTwoMembers();
-      const newMember = {id: '3', email: 'new@example.com', firstName: 'New', lastName: 'User', role: ConnectRoles.User};
+      const newMember = {
+        id: '3',
+        email: 'new@example.com',
+        firstName: 'New',
+        lastName: 'User',
+        role: ConnectRoles.User,
+      };
       projectServiceStub.inviteMember.mockReturnValue(of(newMember) as any);
       component.inviteLogic.value = 'new@example.com';
 
@@ -162,7 +177,7 @@ describe(ProjectMemberComponent.name, () => {
 
       expect(projectServiceStub.inviteMember).toHaveBeenCalledWith('1', 'new@example.com');
       expect(component.members.length).toBe(3);
-      expect(component.members.find(m => m.email === 'new@example.com')).toBeDefined();
+      expect(component.members.find((m) => m.email === 'new@example.com')).toBeDefined();
       expect(component.inviteLogic.value).toBeUndefined();
     });
   });

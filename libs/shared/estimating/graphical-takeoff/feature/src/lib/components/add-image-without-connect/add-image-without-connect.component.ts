@@ -4,7 +4,7 @@ import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-a
 @Component({
   selector: 'mep-add-image-without-connect',
   templateUrl: './add-image-without-connect.component.html',
-  standalone: false
+  standalone: false,
 })
 export class AddImageWithoutConnectComponent {
   @Input() isOpen = false;

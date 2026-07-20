@@ -16,7 +16,10 @@
           <div class="fx-flex-47">
             <div class="form-group">
               <div class="fx-layout-align-space-between-center no-padding">
-                <label class="theme-input-label" [class.theme-input-required-asterisk]="!addBomForm.get('bomName').value">
+                <label
+                  class="theme-input-label"
+                  [class.theme-input-required-asterisk]="!addBomForm.get('bomName').value"
+                >
                   {{ t('createBomDialog.bomName') }}
                 </label>
 
@@ -54,7 +57,9 @@
                 class="custom-dropdown"
               >
                 <div *dxTemplate="let data of 'item'">
-                  <div class="project-item" [attr.data-test-assign-project-select-item]="data.name">{{ data.name }}</div>
+                  <div class="project-item" [attr.data-test-assign-project-select-item]="data.name">
+                    {{ data.name }}
+                  </div>
                 </div>
               </dx-select-box>
             </div>

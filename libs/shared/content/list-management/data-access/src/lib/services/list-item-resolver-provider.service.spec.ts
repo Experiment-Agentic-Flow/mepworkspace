@@ -26,18 +26,18 @@ describe('ListItemResolverProvider', () => {
 
   describe('getCurrentResolver', () => {
     it('should throw an error when no resolver can be found', () => {
-        const subject = TestBed.inject(ListItemResolverProvider);
-        expect(() => subject.getCurrentResolver()).toThrow();
+      const subject = TestBed.inject(ListItemResolverProvider);
+      expect(() => subject.getCurrentResolver()).toThrow();
     });
 
     it('should return the resolver that matches the current scope', () => {
-        mockResolvers.push({ scope: 'A'}, { scope: 'B'});
-        const scopeService = TestBed.inject(ScopeService);
-        jest.spyOn(scopeService, 'scope', 'get').mockReturnValue('A');
-        
-        const subject = TestBed.inject(ListItemResolverProvider);
-        
-        expect(subject.getCurrentResolver()).toEqual({ scope: 'A'});
+      mockResolvers.push({ scope: 'A' }, { scope: 'B' });
+      const scopeService = TestBed.inject(ScopeService);
+      jest.spyOn(scopeService, 'scope', 'get').mockReturnValue('A');
+
+      const subject = TestBed.inject(ListItemResolverProvider);
+
+      expect(subject.getCurrentResolver()).toEqual({ scope: 'A' });
     });
   });
 });

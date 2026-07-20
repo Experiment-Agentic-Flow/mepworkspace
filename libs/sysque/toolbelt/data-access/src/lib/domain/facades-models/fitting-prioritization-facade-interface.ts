@@ -17,8 +17,12 @@ export interface IFittingPrioritizationFacade {
   getMainShape(systemName: string): Observable<string>;
   getFittingTypes(systemName: string, shape: string): Observable<string[]>;
   getItemsBySystemAndFittingType(system: string, fittingType: string): Observable<FittingPrioritization[]>;
-  reorderFittings(reorderItems: FittingPrioritization[], systemName: string, shape: string): Observable<FittingPrioritizationReturnCodes>;
-  updateLocalStorage(key: string, value: any): void
+  reorderFittings(
+    reorderItems: FittingPrioritization[],
+    systemName: string,
+    shape: string
+  ): Observable<FittingPrioritizationReturnCodes>;
+  updateLocalStorage(key: string, value: any): void;
 }
 
 export const FITTING_PRIORITIZATION_FACADE_TOKEN = new InjectionToken<IFittingPrioritizationFacade>(

@@ -11,51 +11,48 @@ import { DistributorManagementComponent } from './distributor-management.compone
 import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 @Component({
   template: '',
-  standalone: false
+  standalone: false,
 })
 class StubComponent {}
 
 describe('DistributorManagementComponent', () => {
   let router: Router;
-  beforeEach(
-    waitForAsync(() => {
-      const routes: Routes = [
-        {
-          path: '',
-          component: DistributorManagementComponent,
-          children: [
-            { path: 'mydistributors', component: StubComponent },
-            { path: 'mydistributors/add', component: StubComponent },
-            { path: 'mydistributors/recommendSupplier', component: StubComponent },
-          ],
-        },
-      ];
-
-      TestBed.configureTestingModule({
-        imports: [RouterModule.forRoot(routes),
-          TranslocoTestingModule.forRoot({
-            langs: { en: {} },
-            translocoConfig: {
-              availableLangs: ['en'],
-              defaultLang: 'en',
-            }
-          }),
-          TranslocoLocaleModule
+  beforeEach(waitForAsync(() => {
+    const routes: Routes = [
+      {
+        path: '',
+        component: DistributorManagementComponent,
+        children: [
+          { path: 'mydistributors', component: StubComponent },
+          { path: 'mydistributors/add', component: StubComponent },
+          { path: 'mydistributors/recommendSupplier', component: StubComponent },
         ],
-        declarations: [
-          DistributorManagementComponent,
-          StubComponent,
-          MockComponent(MepBreadcrumbComponent),
-          MockComponent(DistributorsGridComponent),
-        ],
-        providers: [
-          provideZoneChangeDetection()
-        ]
-      }).compileComponents();
+      },
+    ];
 
-      router = TestBed.inject(Router);
-    })
-  );
+    TestBed.configureTestingModule({
+      imports: [
+        RouterModule.forRoot(routes),
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
+        TranslocoLocaleModule,
+      ],
+      declarations: [
+        DistributorManagementComponent,
+        StubComponent,
+        MockComponent(MepBreadcrumbComponent),
+        MockComponent(DistributorsGridComponent),
+      ],
+      providers: [provideZoneChangeDetection()],
+    }).compileComponents();
+
+    router = TestBed.inject(Router);
+  }));
 
   it('should create', () => {
     const fixture = TestBed.createComponent(DistributorManagementComponent);

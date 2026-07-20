@@ -1,7 +1,7 @@
 {
   "compilerOptions": {
     "types": ["jest"],
-    "target": "es2022",
+    "target": "es2022"
   },
   "files": [],
   "include": [],
@@ -13,5 +13,5 @@
       "path": "./tsconfig.spec.json"
     }
   ],
-  "extends": "../../../../tsconfig.base.json",
+  "extends": "../../../../tsconfig.base.json"
 }

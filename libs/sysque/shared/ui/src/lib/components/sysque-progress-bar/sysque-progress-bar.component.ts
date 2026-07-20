@@ -8,7 +8,7 @@ import { Component, Input } from '@angular/core';
   selector: 'sysque-progress-bar',
   templateUrl: './sysque-progress-bar.component.html',
   styleUrls: ['./sysque-progress-bar.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class SysqueProgressBarComponent {
   @Input() actionName: string;

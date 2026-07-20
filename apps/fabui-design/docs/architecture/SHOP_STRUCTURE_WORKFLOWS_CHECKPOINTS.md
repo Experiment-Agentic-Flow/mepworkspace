@@ -18,13 +18,13 @@
 
 Corsa separates **where work goes** from **how work progresses**:
 
-| Layer | Question it answers | Example |
-| --- | --- | --- |
-| **Shop structure** | *Which bay or discipline handles this work package?* | Pipe Shop → Copper |
-| **Routing rules** | *How do we auto-assign work packages to work areas?* | Material = Copper → `copper` |
-| **Workflow** | *What production steps does this work area follow?* | Cutting → Assembling → Shipping |
-| **Checkpoint pool** | *What milestones exist shop-wide?* | Cutting, Welding, QA, Shipping |
-| **Checkpoint status** | *Where is this assembly right now?* | Assembly A is In Progress at Welding |
+| Layer                 | Question it answers                                  | Example                              |
+| --------------------- | ---------------------------------------------------- | ------------------------------------ |
+| **Shop structure**    | _Which bay or discipline handles this work package?_ | Pipe Shop → Copper                   |
+| **Routing rules**     | _How do we auto-assign work packages to work areas?_ | Material = Copper → `copper`         |
+| **Workflow**          | _What production steps does this work area follow?_  | Cutting → Assembling → Shipping      |
+| **Checkpoint pool**   | _What milestones exist shop-wide?_                   | Cutting, Welding, QA, Shipping       |
+| **Checkpoint status** | _Where is this assembly right now?_                  | Assembly A is In Progress at Welding |
 
 **Departments** (Fabrication, Shipping, Field) are not a separate hierarchy level. Each checkpoint in the pool belongs to exactly one department. That department drives multi-track work package status on the prioritize board and shop floor.
 
@@ -106,10 +106,10 @@ A specialized bay or discipline within a workshop (e.g. **Copper**, **Carbon Ste
 
 Rules that assign **work packages** to **work areas** based on WP-level `materials` and `tags`. Routing is **not** part of the workflow model.
 
-| Source | Where configured | When used |
-| --- | --- | --- |
+| Source         | Where configured                                     | When used                                      |
+| -------------- | ---------------------------------------------------- | ---------------------------------------------- |
 | Per-area rules | Settings → Shop Structure (inline on each work area) | Preferred when any work area has enabled rules |
-| Global rules | Settings → Routing Rules | Fallback when no per-area rules exist |
+| Global rules   | Settings → Routing Rules                             | Fallback when no per-area rules exist          |
 
 **Condition types (implemented):** `material` | `tag`
 
@@ -130,12 +130,12 @@ An ordered production path for **one work area**. Each workflow references check
 interface Workflow {
   id: string;
   name: string;
-  workAreaId: string;           // back-reference to work area
+  workAreaId: string; // back-reference to work area
   checkpoints: WorkflowCheckpoint[];
 }
 
 interface WorkflowCheckpoint {
-  checkpointId: string;         // ref into checkpoint pool
+  checkpointId: string; // ref into checkpoint pool
   sortOrder: number;
   isRequired: boolean;
 }
@@ -175,12 +175,12 @@ Typical setup order for a new shop:
 
 ### Settings pages (Settings → Shop Setup)
 
-| Page | Component | Service(s) |
-| --- | --- | --- |
-| Shop Structure | `settings-shop-structure.component` | `ShopStructureService` |
-| Routing Rules | `settings-routing-rules.component` | `ShopStructureService` (global rules) |
-| Workflows | `settings-workflows.component` | `WorkflowService`, `CheckpointPoolService`, `ShopStructureService` |
-| Checkpoint pool (embedded in Workflows) | `settings-checkpoint-pool.component` | `CheckpointPoolService` |
+| Page                                    | Component                            | Service(s)                                                         |
+| --------------------------------------- | ------------------------------------ | ------------------------------------------------------------------ |
+| Shop Structure                          | `settings-shop-structure.component`  | `ShopStructureService`                                             |
+| Routing Rules                           | `settings-routing-rules.component`   | `ShopStructureService` (global rules)                              |
+| Workflows                               | `settings-workflows.component`       | `WorkflowService`, `CheckpointPoolService`, `ShopStructureService` |
+| Checkpoint pool (embedded in Workflows) | `settings-checkpoint-pool.component` | `CheckpointPoolService`                                            |
 
 Feature flags: `settingsShopStructure`, `settingsRoutingRules`, `settingsWorkflows`, `settingsCheckpointPool`, `settingsWorkflowBuilder` (see `feature-visibility.service.ts`).
 
@@ -218,15 +218,15 @@ Each checkpoint's `department` contributes to the work package's multi-track sta
 
 Demo data is cross-linked by stable IDs:
 
-| Entity | Seed location | Example IDs |
-| --- | --- | --- |
-| Workshops & work areas | `DEFAULT_WORKSHOPS` in `workshop.model.ts` | `ws-pipe-shop`, `wa-copper` |
-| Per-area routing rules | embedded in `DEFAULT_WORKSHOPS` work areas | `wa-rule-copper-1` |
-| Global routing rules | `DEFAULT_ROUTING_RULES` in `workshop.model.ts` | `rule-1` … `rule-12` |
-| Checkpoint pool | `SHOP_CHECKPOINTS` in `shop-floor.mock.ts` | `cp-cutting`, `cp-welding` |
-| Workflows | `DEFAULT_WORKFLOWS` in `shop-floor.mock.ts` | `wf-copper` → `wa-copper` |
-| ID map | `WORK_AREA_WORKFLOW_IDS` in `shop-floor.mock.ts` | `wa-copper` → `wf-copper` |
-| Assembly progress | `SHOP_STATUS_SEED` in `shop-status-seed.ts` | demo kanban state |
+| Entity                 | Seed location                                    | Example IDs                 |
+| ---------------------- | ------------------------------------------------ | --------------------------- |
+| Workshops & work areas | `DEFAULT_WORKSHOPS` in `workshop.model.ts`       | `ws-pipe-shop`, `wa-copper` |
+| Per-area routing rules | embedded in `DEFAULT_WORKSHOPS` work areas       | `wa-rule-copper-1`          |
+| Global routing rules   | `DEFAULT_ROUTING_RULES` in `workshop.model.ts`   | `rule-1` … `rule-12`        |
+| Checkpoint pool        | `SHOP_CHECKPOINTS` in `shop-floor.mock.ts`       | `cp-cutting`, `cp-welding`  |
+| Workflows              | `DEFAULT_WORKFLOWS` in `shop-floor.mock.ts`      | `wf-copper` → `wa-copper`   |
+| ID map                 | `WORK_AREA_WORKFLOW_IDS` in `shop-floor.mock.ts` | `wa-copper` → `wf-copper`   |
+| Assembly progress      | `SHOP_STATUS_SEED` in `shop-status-seed.ts`      | demo kanban state           |
 
 **Pipe Shop** (active): Copper, Carbon Steel, PVC, Hangers  
 **Sheet Shop** (active): Duct
@@ -235,12 +235,12 @@ Demo data is cross-linked by stable IDs:
 
 ## Persistence (prototype)
 
-| Data | Storage | Key / notes |
-| --- | --- | --- |
-| Workshops, work areas, routing rules | In-memory signals | `ShopStructureService` — resets on page reload |
-| Checkpoint pool | `localStorage` | `fabui-shop-checkpoint-pool` |
-| Workflows | `localStorage` | `fabui-shop-workflows` (merged with seed on load) |
-| Assembly checkpoint status | In-memory signals | `CheckpointService.statuses` + seed |
+| Data                                 | Storage           | Key / notes                                       |
+| ------------------------------------ | ----------------- | ------------------------------------------------- |
+| Workshops, work areas, routing rules | In-memory signals | `ShopStructureService` — resets on page reload    |
+| Checkpoint pool                      | `localStorage`    | `fabui-shop-checkpoint-pool`                      |
+| Workflows                            | `localStorage`    | `fabui-shop-workflows` (merged with seed on load) |
+| Assembly checkpoint status           | In-memory signals | `CheckpointService.statuses` + seed               |
 
 Production will replace in-memory stores with Corsa API persistence. See [CORSA_DEMO_API_SPEC.md](../CORSA_DEMO_API_SPEC.md) for early API sketches (not yet complete for workflows/checkpoints).
 
@@ -250,24 +250,24 @@ Production will replace in-memory stores with Corsa API persistence. See [CORSA_
 
 ### Models
 
-| File | Types |
-| --- | --- |
-| `libs/fabui-design/work-packages/data-access/src/lib/models/workshop.model.ts` | `Workshop`, `WorkArea`, `RoutingRule`, seed data |
-| `libs/fabui-design/shop-floor/data-access/src/lib/models/workflow.model.ts` | `Workflow`, `WorkflowCheckpoint` |
-| `libs/fabui-design/shop-floor/data-access/src/lib/models/checkpoint.model.ts` | `Checkpoint`, `AssemblyCheckpointStatus`, `Department` |
+| File                                                                               | Types                                                     |
+| ---------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| `libs/fabui-design/work-packages/data-access/src/lib/models/workshop.model.ts`     | `Workshop`, `WorkArea`, `RoutingRule`, seed data          |
+| `libs/fabui-design/shop-floor/data-access/src/lib/models/workflow.model.ts`        | `Workflow`, `WorkflowCheckpoint`                          |
+| `libs/fabui-design/shop-floor/data-access/src/lib/models/checkpoint.model.ts`      | `Checkpoint`, `AssemblyCheckpointStatus`, `Department`    |
 | `libs/fabui-design/work-packages/data-access/src/lib/models/work-package.model.ts` | `workAreaSlugs`, `workshopAssignments`, department status |
 
 ### Services
 
-| Service | Library | Responsibility |
-| --- | --- | --- |
-| `ShopStructureService` | work-packages/data-access | Workshop/work-area CRUD, routing rules, lookups |
-| `WorkflowService` | shop-floor/data-access | Workflow CRUD, checkpoint ordering per work area |
-| `CheckpointPoolService` | shop-floor/data-access | Universal checkpoint pool |
-| `CheckpointService` | shop-floor/data-access | Assembly checkpoint transitions |
-| `ShopKanbanService` | shop-floor/data-access | Kanban scoped by structure + workflows |
-| `StatusRollupService` | shop-floor/data-access | WP department status from checkpoints |
-| `WorkPackagesService` | work-packages/data-access | Release, auto-assign, routing resolution |
+| Service                 | Library                   | Responsibility                                   |
+| ----------------------- | ------------------------- | ------------------------------------------------ |
+| `ShopStructureService`  | work-packages/data-access | Workshop/work-area CRUD, routing rules, lookups  |
+| `WorkflowService`       | shop-floor/data-access    | Workflow CRUD, checkpoint ordering per work area |
+| `CheckpointPoolService` | shop-floor/data-access    | Universal checkpoint pool                        |
+| `CheckpointService`     | shop-floor/data-access    | Assembly checkpoint transitions                  |
+| `ShopKanbanService`     | shop-floor/data-access    | Kanban scoped by structure + workflows           |
+| `StatusRollupService`   | shop-floor/data-access    | WP department status from checkpoints            |
+| `WorkPackagesService`   | work-packages/data-access | Release, auto-assign, routing resolution         |
 
 ### Consumers
 
@@ -280,12 +280,12 @@ Production will replace in-memory stores with Corsa API persistence. See [CORSA_
 
 ## FRD vs current implementation
 
-| FRD intent | Current prototype |
-| --- | --- |
-| Assign at assembly / loose-part level | Assign at **work package** level (`workAreaSlugs`) |
-| Routing by material, tag, category, material group | Only `material` and `tag` condition types |
-| Departments as hierarchy level | Departments are a **field on checkpoints**, not a tree node |
-| Per-area rules in work area config | Implemented, plus separate **global** routing rules page |
+| FRD intent                                         | Current prototype                                           |
+| -------------------------------------------------- | ----------------------------------------------------------- |
+| Assign at assembly / loose-part level              | Assign at **work package** level (`workAreaSlugs`)          |
+| Routing by material, tag, category, material group | Only `material` and `tag` condition types                   |
+| Departments as hierarchy level                     | Departments are a **field on checkpoints**, not a tree node |
+| Per-area rules in work area config                 | Implemented, plus separate **global** routing rules page    |
 
 When reading the FRD, use this document for how the codebase actually behaves today.
 

@@ -38,7 +38,7 @@ export interface FilterParam {
 }
 
 export interface SubFiltersItem {
-  name: string,
-  value: string,
-  count: number,
+  name: string;
+  value: string;
+  count: number;
 }

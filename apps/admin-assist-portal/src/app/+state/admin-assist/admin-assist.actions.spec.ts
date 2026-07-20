@@ -1,4 +1,4 @@
-import * as AdminAssistActions from "./admin-assist.actions";
+import * as AdminAssistActions from './admin-assist.actions';
 
 describe('Admin Assist Actions', () => {
   it('should return reset distributor summary cache action', () => {

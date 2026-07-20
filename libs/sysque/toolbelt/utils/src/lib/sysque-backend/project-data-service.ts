@@ -33,7 +33,9 @@ export class ProjectDataService {
    * @param projectParameterInfo - The information of the project parameter to be added.
    */
   public addProjectParameter(projectParameterInfo: ProjectParameterInfo): Observable<void> {
-    return from<Promise<void>>(this.messageHandler.sendRequestAsync(GlobalConstants.AddProjectParameter, [projectParameterInfo]));
+    return from<Promise<void>>(
+      this.messageHandler.sendRequestAsync(GlobalConstants.AddProjectParameter, [projectParameterInfo])
+    );
   }
 
   /**
@@ -41,7 +43,9 @@ export class ProjectDataService {
    * @returns An Observable that emits an array of ProjectDataParamInfo objects.
    */
   public getDefinitionGroupParameters(): Observable<ProjectDataParamInfo[]> {
-    return from<Promise<ProjectDataParamInfo[]>>(this.messageHandler.sendRequestAsync(GlobalConstants.GetDefinitionGroupParameters));
+    return from<Promise<ProjectDataParamInfo[]>>(
+      this.messageHandler.sendRequestAsync(GlobalConstants.GetDefinitionGroupParameters)
+    );
   }
 
   /**
@@ -49,7 +53,9 @@ export class ProjectDataService {
    * @returns An Observable that emits an array of ProjectDataParamInfo objects representing the built-in group parameters.
    */
   public getBuiltInGroupParameters(): Observable<ProjectDataParamInfo[]> {
-    return from<Promise<ProjectDataParamInfo[]>>(this.messageHandler.sendRequestAsync(GlobalConstants.GetBuiltInGroupParameters));
+    return from<Promise<ProjectDataParamInfo[]>>(
+      this.messageHandler.sendRequestAsync(GlobalConstants.GetBuiltInGroupParameters)
+    );
   }
 
   /**
@@ -67,7 +73,9 @@ export class ProjectDataService {
    * @returns An Observable that emits an array of ParamCategory objects.
    */
   public getParamCategory(currentCategory: string): Observable<ParamCategory[]> {
-    return from<Promise<ParamCategory[]>>(this.messageHandler.sendRequestAsync(GlobalConstants.GetParamCategories, [currentCategory]));
+    return from<Promise<ParamCategory[]>>(
+      this.messageHandler.sendRequestAsync(GlobalConstants.GetParamCategories, [currentCategory])
+    );
   }
 
   /**
@@ -76,7 +84,9 @@ export class ProjectDataService {
    * @returns An Observable that emits an array of Param objects.
    */
   public readParametersFromDocument(selectedCategory: string): Observable<Param[]> {
-    return from<Promise<Param[]>>(this.messageHandler.sendRequestAsync(GlobalConstants.ReadParametersFromDocument, [selectedCategory]));
+    return from<Promise<Param[]>>(
+      this.messageHandler.sendRequestAsync(GlobalConstants.ReadParametersFromDocument, [selectedCategory])
+    );
   }
 
   /**
@@ -86,7 +96,9 @@ export class ProjectDataService {
    * @param width - The width of the menu item.
    */
   public onModifyMenuItemClick(dialogRoute: string, height: number, width: number): Observable<any> {
-    return from<Promise<any>>(this.messageHandler.sendRequestAsync(GlobalConstants.OnModifyMenuItemClick, [dialogRoute, height, width]));
+    return from<Promise<any>>(
+      this.messageHandler.sendRequestAsync(GlobalConstants.OnModifyMenuItemClick, [dialogRoute, height, width])
+    );
   }
 
   /**
@@ -104,7 +116,9 @@ export class ProjectDataService {
    * @param parametersSizes - An array of ParamSize objects.
    */
   public importExcelClick(parametersSizes: ParamSize[]): Observable<any> {
-    return from<Promise<any>>(this.messageHandler.sendRequestAsync(GlobalConstants.ImportExcelClick, [parametersSizes]));
+    return from<Promise<any>>(
+      this.messageHandler.sendRequestAsync(GlobalConstants.ImportExcelClick, [parametersSizes])
+    );
   }
 
   /**
@@ -114,7 +128,9 @@ export class ProjectDataService {
    * @param fileName - The name of the Excel file.
    */
   public exportExcelClick(parametersSizes: ParamSize[], fileName: string): Observable<any> {
-    return from<Promise<any>>(this.messageHandler.sendRequestAsync(GlobalConstants.ExportExcelClick, [parametersSizes, fileName]));
+    return from<Promise<any>>(
+      this.messageHandler.sendRequestAsync(GlobalConstants.ExportExcelClick, [parametersSizes, fileName])
+    );
   }
 
   /**

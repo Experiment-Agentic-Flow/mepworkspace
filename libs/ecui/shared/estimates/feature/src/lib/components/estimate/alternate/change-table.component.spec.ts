@@ -6,7 +6,7 @@ import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
 
 import { ChangeTableComponent } from './change-table.component';
 import { Estimate } from '@hcworkspace/ecui/shared/estimates/feature';
-import { WbsHierarchy } from "../../../data/WbsHierarchy";
+import { WbsHierarchy } from '../../../data/WbsHierarchy';
 import { setupEstimate } from './alternate.component.spec';
 
 describe(ChangeTableComponent.name, () => {
@@ -14,17 +14,11 @@ describe(ChangeTableComponent.name, () => {
   let fixture: ComponentFixture<ChangeTableComponent>;
   let estimate: Estimate;
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [
-        FormsModule,
-        RouterTestingModule,
-        UiCommonModule
-      ],
+      imports: [FormsModule, RouterTestingModule, UiCommonModule],
       declarations: [ChangeTableComponent, ChangeTableComponent],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 

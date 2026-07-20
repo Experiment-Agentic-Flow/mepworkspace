@@ -22,7 +22,7 @@ describe('SummaryFeatureStateService', () => {
       isUkLicenseFlag$: EMPTY,
       isEUContent$: EMPTY,
       isCHLicenseFlag$: EMPTY,
-      featureFlagData$: EMPTY
+      featureFlagData$: EMPTY,
     };
 
     const mepAuthenticateFacadeStub = <any>{

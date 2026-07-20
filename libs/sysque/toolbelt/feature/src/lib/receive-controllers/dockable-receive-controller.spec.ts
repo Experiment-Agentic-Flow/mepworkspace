@@ -60,7 +60,7 @@ describe('DockableReceiveController', () => {
     setCommentsOrConduitIdMissing: jest.fn(),
     setConduitFillExceeds40PercentCheckingOrNotError: jest.fn(),
     setUpdatingExtendedData: jest.fn(),
-    setUnableToProcessFittingsError: jest.fn()
+    setUnableToProcessFittingsError: jest.fn(),
   });
 
   let acrylicSurfaceService: jest.Mocked<AcrylicSurfaceService>;
@@ -68,15 +68,21 @@ describe('DockableReceiveController', () => {
   beforeEach(() => {
     acrylicSurfaceService = {
       hide: jest.fn(),
-      show: jest.fn()
+      show: jest.fn(),
     } as unknown as jest.Mocked<AcrylicSurfaceService>;
 
     localStorageService = {
       updateDispatchLocalStorage: jest.fn(),
-      getStorage: jest.fn()
+      getStorage: jest.fn(),
     } as unknown as jest.Mocked<LocalStorageService>;
 
-    controller = new DockableReceiveController(localStorageService, worksharingService, processingService, dockableMessagesService, acrylicSurfaceService);
+    controller = new DockableReceiveController(
+      localStorageService,
+      worksharingService,
+      processingService,
+      dockableMessagesService,
+      acrylicSurfaceService
+    );
   });
 
   it('should update the element selection status in local storage', () => {
@@ -204,12 +210,15 @@ describe('DockableReceiveController', () => {
     expect(updateDispatchLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.FAMILY_INFORMATION_RESPONSE, response);
   });
 
-    it('should update the add fitting dialog data in local storage', () => {
+  it('should update the add fitting dialog data in local storage', () => {
     const updateDispatchLocalStorageSpy = jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
 
     controller.SendRefreshDataRequest();
 
-    expect(updateDispatchLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.REFRESH_ADD_FITTING_DIALOG_DATA, undefined);
+    expect(updateDispatchLocalStorageSpy).toHaveBeenCalledWith(
+      GlobalConstants.REFRESH_ADD_FITTING_DIALOG_DATA,
+      undefined
+    );
   });
 
   it('should update local storage with SHOW_NON_STANDARD_RESPONSE', () => {
@@ -412,7 +421,7 @@ describe('DockableReceiveController', () => {
     expect(spy).toHaveBeenCalledWith(true);
   });
 
-  it('should call hide on acrylicSurfaceService when CloseAction is called', () => {   
+  it('should call hide on acrylicSurfaceService when CloseAction is called', () => {
     controller.CloseAction();
     expect(acrylicSurfaceService.hide).toHaveBeenCalled();
   });
@@ -433,9 +442,9 @@ describe('DockableReceiveController', () => {
   it('should update local storage with SYSQUE_CONNECT_RESULT', () => {
     const response: SysQueGaugeReturnCodes = SysQueGaugeReturnCodes.Success;
     const updateDispatchLocalStorageSpy = jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
-  
+
     controller.SysQueConnectResult(response);
-  
+
     expect(updateDispatchLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.SYSQUE_CONNECT_RESULT, response);
   });
 
@@ -595,7 +604,7 @@ describe('DockableReceiveController', () => {
       projectName: '',
       projectAndPanelName: [],
       wirefillSpec: '',
-      panelName: ''
+      panelName: '',
     };
     const spy1 = jest.spyOn(localStorageService, 'getStorage').mockReturnValue(state);
     const spy2 = jest.spyOn(localStorageService, 'updateDispatchLocalStorage');

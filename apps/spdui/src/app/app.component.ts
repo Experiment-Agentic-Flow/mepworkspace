@@ -12,13 +12,16 @@ validateDevExtremeLicense();
   selector: 'mep-root',
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class AppComponent implements OnInit, OnDestroy {
   title = 'Projects Desktop';
   private readonly unsubscribe$ = new Subject<void>();
 
-  constructor(private mepAuthenticateFacade: MepAuthenticateFacade, private aptrinsicService: AptrinsicService) {}
+  constructor(
+    private mepAuthenticateFacade: MepAuthenticateFacade,
+    private aptrinsicService: AptrinsicService
+  ) {}
 
   ngOnInit(): void {
     this.mepAuthenticateFacade.sessionToken$

@@ -111,7 +111,7 @@ describe('EditAssemblyPanelComponent', () => {
         { provide: TakeoffWbsBuilderService, useValue: takeoffWbsService },
         { provide: HcuiWbsApi, useValue: hcuiWbsApi },
         { provide: FeatureFlagsApi, useFactory: () => featureFlagsApi },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
     TestBed.overrideProvider(AssemblyFacade, { useFactory: () => assemblyFacade });
@@ -304,7 +304,7 @@ describe('EditAssemblyPanelComponent', () => {
       assemblyFacade.hasUnsavedChanges$ = changesSubject.asObservable();
 
       const fixture = TestBed.createComponent(EditAssemblyPanelComponent);
-      
+
       fixture.componentInstance.assembly = { assemblyCategory: 'Designation' } as any;
       fixture.detectChanges();
       const takeoffForm = { setErrors: jest.fn() };
@@ -312,7 +312,7 @@ describe('EditAssemblyPanelComponent', () => {
       tick(101);
 
       changesSubject.next(true);
-      tick(); 
+      tick();
 
       expect(takeoffForm.setErrors).toHaveBeenCalledTimes(2);
       expect(takeoffForm.setErrors).toHaveBeenLastCalledWith(null);
@@ -354,5 +354,4 @@ describe('EditAssemblyPanelComponent', () => {
 
     expect(hcuiWbsApi.setSelectedTags).toHaveBeenCalledWith(selectedTags);
   });
-
 });

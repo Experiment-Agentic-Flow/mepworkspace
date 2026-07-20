@@ -90,7 +90,35 @@ describe('EstimatesReducer', () => {
   });
 
   const makeEstimate = (id: string, name: string = '', isDeleted = false): MEPEstimateDto =>
-    createEstimate(id, name, '', new Date(), new Date(), '', isDeleted, id, id, new Date(), null, null, [], false, new Date(), [], null, false, null, null, null, '', false, 'projectName', '', 1, []);
+    createEstimate(
+      id,
+      name,
+      '',
+      new Date(),
+      new Date(),
+      '',
+      isDeleted,
+      id,
+      id,
+      new Date(),
+      null,
+      null,
+      [],
+      false,
+      new Date(),
+      [],
+      null,
+      false,
+      null,
+      null,
+      null,
+      '',
+      false,
+      'projectName',
+      '',
+      1,
+      []
+    );
 
   describe('unknown action', () => {
     it('should return the previous state', () => {
@@ -195,7 +223,11 @@ describe('EstimatesReducer', () => {
   describe('EstimateUpdated', () => {
     it('should update estimate in list, set updated, and set selectedEstimate when estimate is updated', () => {
       const estimate = makeEstimate('1', 'original');
-      const stateWithEstimates: EstimatesState = { ...initialEstimatesState, estimateList: [estimate], selectedEstimate: estimate };
+      const stateWithEstimates: EstimatesState = {
+        ...initialEstimatesState,
+        estimateList: [estimate],
+        selectedEstimate: estimate,
+      };
       const updatedEstimate = { ...estimate, name: 'updated name' };
       const action = new EstimateUpdated(updatedEstimate);
 
@@ -305,7 +337,8 @@ describe('EstimatesReducer', () => {
   });
 
   describe('isCanvasTabOpening', () => {
-    it('should set true to isCanvasTabOpening in the state', () => { // COVERAGE_ONLY
+    it('should set true to isCanvasTabOpening in the state', () => {
+      // COVERAGE_ONLY
       const openingCanvasTabAction = new OpeningCanvasTab(true);
       const openingCanvasTabResult: EstimatesState = estimatesReducer(initialEstimatesState, openingCanvasTabAction);
 

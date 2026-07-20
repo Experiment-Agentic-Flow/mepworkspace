@@ -5,7 +5,7 @@ import { IModel, SearchModelsResponse } from '@hcworkspace/fabui/project-models/
 import { ProjectModelsService } from '../services/project-models.service';
 import { FabricationModelsStore, OtherModelsStore } from './project-models-list.store';
 
-const makeModel = (id: string) => ({ id } as unknown as IModel);
+const makeModel = (id: string) => ({ id }) as unknown as IModel;
 
 const makeResponse = (overrides: Partial<SearchModelsResponse> = {}): SearchModelsResponse => ({
   data: [],
@@ -63,7 +63,8 @@ describe('FabricationModelsStore', () => {
 
     it('should set loading true but preserve models when page is greater than 0', () => {
       const existingModel = makeModel('existing');
-      jest.spyOn(serviceMock, 'searchModelsByProject')
+      jest
+        .spyOn(serviceMock, 'searchModelsByProject')
         .mockReturnValueOnce(of(makeResponse({ data: [existingModel] })))
         .mockReturnValue(EMPTY);
       subject.loadPage('proj-1', 0);
@@ -88,9 +89,14 @@ describe('FabricationModelsStore', () => {
     it('should append models on successful response for page greater than 0', () => {
       const model1 = makeModel('m1');
       const model2 = makeModel('m2');
-      jest.spyOn(serviceMock, 'searchModelsByProject')
-        .mockReturnValueOnce(of(makeResponse({ data: [model1], pagination: { pageIndex: 0, pageSize: 20, hasNext: true } })))
-        .mockReturnValue(of(makeResponse({ data: [model2], pagination: { pageIndex: 1, pageSize: 20, hasNext: false } })));
+      jest
+        .spyOn(serviceMock, 'searchModelsByProject')
+        .mockReturnValueOnce(
+          of(makeResponse({ data: [model1], pagination: { pageIndex: 0, pageSize: 20, hasNext: true } }))
+        )
+        .mockReturnValue(
+          of(makeResponse({ data: [model2], pagination: { pageIndex: 1, pageSize: 20, hasNext: false } }))
+        );
       subject.loadPage('proj-1', 0);
 
       subject.loadPage('proj-1', 1);
@@ -99,7 +105,14 @@ describe('FabricationModelsStore', () => {
     });
 
     it('should update pagination from the response', () => {
-      const pagination = { pageIndex: 0, pageSize: 20, hasNext: true, hasPrevious: false, totalItems: 40, totalPages: 2 };
+      const pagination = {
+        pageIndex: 0,
+        pageSize: 20,
+        hasNext: true,
+        hasPrevious: false,
+        totalItems: 40,
+        totalPages: 2,
+      };
       jest.spyOn(serviceMock, 'searchModelsByProject').mockReturnValue(of(makeResponse({ pagination })));
 
       subject.loadPage('proj-1', 0);
@@ -174,7 +187,8 @@ describe('FabricationModelsStore', () => {
 
   describe('loadMore', () => {
     it('should request the next page using the stored projectId', () => {
-      jest.spyOn(serviceMock, 'searchModelsByProject')
+      jest
+        .spyOn(serviceMock, 'searchModelsByProject')
         .mockReturnValueOnce(of(makeResponse({ pagination: { pageIndex: 0, pageSize: 20, hasNext: true } })))
         .mockReturnValue(of(makeResponse({ pagination: { pageIndex: 1, pageSize: 20, hasNext: false } })));
       subject.loadPage('proj-1', 0);
@@ -208,9 +222,11 @@ describe('FabricationModelsStore', () => {
   describe('reset', () => {
     it('should restore all state to initial values', () => {
       const model = makeModel('m1');
-      jest.spyOn(serviceMock, 'searchModelsByProject').mockReturnValue(
-        of(makeResponse({ data: [model], pagination: { pageIndex: 0, pageSize: 20, hasNext: true } }))
-      );
+      jest
+        .spyOn(serviceMock, 'searchModelsByProject')
+        .mockReturnValue(
+          of(makeResponse({ data: [model], pagination: { pageIndex: 0, pageSize: 20, hasNext: true } }))
+        );
       subject.loadPage('proj-1', 0);
 
       subject.reset();
@@ -225,9 +241,9 @@ describe('FabricationModelsStore', () => {
 
   describe('hasMore', () => {
     it('should return true when pagination hasNext is true', () => {
-      jest.spyOn(serviceMock, 'searchModelsByProject').mockReturnValue(
-        of(makeResponse({ pagination: { hasNext: true } }))
-      );
+      jest
+        .spyOn(serviceMock, 'searchModelsByProject')
+        .mockReturnValue(of(makeResponse({ pagination: { hasNext: true } })));
 
       subject.loadPage('proj-1', 0);
 
@@ -235,9 +251,9 @@ describe('FabricationModelsStore', () => {
     });
 
     it('should return false when pagination hasNext is false', () => {
-      jest.spyOn(serviceMock, 'searchModelsByProject').mockReturnValue(
-        of(makeResponse({ pagination: { hasNext: false } }))
-      );
+      jest
+        .spyOn(serviceMock, 'searchModelsByProject')
+        .mockReturnValue(of(makeResponse({ pagination: { hasNext: false } })));
 
       subject.loadPage('proj-1', 0);
 

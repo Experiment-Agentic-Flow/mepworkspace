@@ -1,7 +1,4 @@
-import {
-  FieldUtils,
-  FieldValueGetter,
-} from '@hcworkspace/ecui/utils-common';
+import { FieldUtils, FieldValueGetter } from '@hcworkspace/ecui/utils-common';
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { ViewRec } from './view-rec.interface';
 
@@ -31,7 +28,7 @@ export class GrandTotalRowInfo {
   // 2. The 1st use leave undefined/null to 2nd, causing bug to resolveFieldNameCurlyKeys
   getRowText(viewRec: ViewRec, valueGetter: FieldValueGetter): string {
     if (this.displayAs) {
-      return "Grand Total";
+      return 'Grand Total';
     } // TODO pull from preferences?
 
     if (this.displayAsIsCurlyKeys) {

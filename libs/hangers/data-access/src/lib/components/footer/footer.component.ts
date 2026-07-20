@@ -23,7 +23,7 @@ import { from } from 'rxjs';
   selector: 'mep-hangers-footer',
   templateUrl: './footer.component.html',
   styleUrls: ['./footer.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class FooterComponent implements OnInit {
   placeButtonEnableState: boolean;
@@ -33,7 +33,10 @@ export class FooterComponent implements OnInit {
   spinnerVisible: boolean;
   warningVisible: boolean;
 
-  constructor(protected store: Store<HangersState>, private messageHandler: DotNetRequestMessageService) {}
+  constructor(
+    protected store: Store<HangersState>,
+    private messageHandler: DotNetRequestMessageService
+  ) {}
 
   ngOnInit() {
     this.cancelButtonEnableState = true;
@@ -56,52 +59,50 @@ export class FooterComponent implements OnInit {
     this.store.select(getDistributionPreferences).subscribe((value: DistributionPreferences) => {
       this.userPreferences = value;
     });
-
   }
 
   sendPlaceRequest() {
-    this.store.dispatch(HangersInitializeActions.InitDistribution({
-      spinnerLabel: 'footer.processingDistribution',
-      spinnerVisible: true,
-    }));
+    this.store.dispatch(
+      HangersInitializeActions.InitDistribution({
+        spinnerLabel: 'footer.processingDistribution',
+        spinnerVisible: true,
+      })
+    );
 
-    // Temporary solution for showing the spinner during the conversion step is to 
+    // Temporary solution for showing the spinner during the conversion step is to
     // force the place request to be sent 50ms after the state is changed with spinnerVisible
     // set to true. Without this timeout there will be no time for the UI to update before Revit is called
     // Should be changed to a better solution when refactoring.
-    setTimeout(
-      () =>
-        {
-          from<Promise<any>>(this.messageHandler.sendRequestAsync('OnPlaceCommand', [
-            this.userPreferences.equalDistances,
-            this.userPreferences.distanceFromFitting,
-            this.userPreferences.tableId,
-          ])).subscribe((requestResponse) => {
-            if (requestResponse.result === null) {
-              console.log('Distribute hangers has failed');
-              this.store.dispatch(HangersStatusActions.PollDistributionCanceledNoWarnings());
-              return;
-            }
-        
-            this.store.dispatch(
-              HangersInitializeActions.InitPlaceDistributionSuccess({
-                accessToken: requestResponse.result.item1,
-                sessionId: requestResponse.result.item2
-              })
-            );
-  
-            this.store.dispatch(HangersPrepareActions.PollUploadModelStatus());
-        
-            this.store.dispatch(HangersStatusActions.PollDistributionStatus());    
-          });
-        },
-      50
-    );
+    setTimeout(() => {
+      from<Promise<any>>(
+        this.messageHandler.sendRequestAsync('OnPlaceCommand', [
+          this.userPreferences.equalDistances,
+          this.userPreferences.distanceFromFitting,
+          this.userPreferences.tableId,
+        ])
+      ).subscribe((requestResponse) => {
+        if (requestResponse.result === null) {
+          console.log('Distribute hangers has failed');
+          this.store.dispatch(HangersStatusActions.PollDistributionCanceledNoWarnings());
+          return;
+        }
+
+        this.store.dispatch(
+          HangersInitializeActions.InitPlaceDistributionSuccess({
+            accessToken: requestResponse.result.item1,
+            sessionId: requestResponse.result.item2,
+          })
+        );
+
+        this.store.dispatch(HangersPrepareActions.PollUploadModelStatus());
+
+        this.store.dispatch(HangersStatusActions.PollDistributionStatus());
+      });
+    }, 50);
   }
 
   sendCancelRequest() {
-    from<Promise<any>>(this.messageHandler.sendRequestAsync('OnCancelCommand')).subscribe((requestResponse) =>
-    {
+    from<Promise<any>>(this.messageHandler.sendRequestAsync('OnCancelCommand')).subscribe((requestResponse) => {
       if (requestResponse === null) {
         console.log('Window cancellation failed');
         return;

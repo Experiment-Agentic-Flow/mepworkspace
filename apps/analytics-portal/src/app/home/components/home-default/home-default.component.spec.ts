@@ -27,13 +27,12 @@ describe('HomeDefaultComponent', () => {
       providers: [
         { provide: CustomerService, useClass: MockCustomerService },
         { provide: StateService, useClass: MockStateService },
-        { provide: IdentityService, useClass: MockIdentityService},
+        { provide: IdentityService, useClass: MockIdentityService },
         { provide: ModalService, useClass: MockModalService },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
-      imports: [ModalModule.forRoot(), OAuthModule.forRoot(), HttpClientTestingModule, RouterModule.forRoot([])]
-    })
-      .compileComponents();
+      imports: [ModalModule.forRoot(), OAuthModule.forRoot(), HttpClientTestingModule, RouterModule.forRoot([])],
+    }).compileComponents();
   });
 
   beforeEach(() => {

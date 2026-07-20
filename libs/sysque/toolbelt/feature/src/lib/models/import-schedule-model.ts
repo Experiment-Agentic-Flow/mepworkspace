@@ -1,4 +1,4 @@
 export class ImportScheduleInfo {
-    scheduleName! : string;
-    buttonName! : string;
+  scheduleName!: string;
+  buttonName!: string;
 }

@@ -13,7 +13,13 @@
     (onShown)="onShown()"
   >
     <dxi-popup-toolbar-item toolbar="top" location="after">
-      <button id="closeCreateWbsTagPopup" type="button" class="btn close-icon-holder" (click)="closePopUp()" [attr.data-test-field]="'btnCloseNewWbsTag'">
+      <button
+        id="closeCreateWbsTagPopup"
+        type="button"
+        class="btn close-icon-holder"
+        (click)="closePopUp()"
+        [attr.data-test-field]="'btnCloseNewWbsTag'"
+      >
         <i class="ticons ticons-content_close"></i>
       </button>
     </dxi-popup-toolbar-item>
@@ -62,22 +68,33 @@
             ngDefaultControl
             [attr.data-test-field]="'breakDownSelect'"
           >
-          <ng-template ng-option-tmp let-item="item" let-index="index">
-            <span [attr.data-test-field]="item.name">{{ item.name }}</span>
-          </ng-template>
+            <ng-template ng-option-tmp let-item="item" let-index="index">
+              <span [attr.data-test-field]="item.name">{{ item.name }}</span>
+            </ng-template>
           </ng-select>
         </div>
       </form>
     </div>
 
     <dxi-popup-toolbar-item toolbar="bottom" location="after">
-      <button class="theme-button-secondary" id="btnCancel" (click)="closePopUp()" [attr.data-test-field]="'btnCancelNewWbsTag'">
+      <button
+        class="theme-button-secondary"
+        id="btnCancel"
+        (click)="closePopUp()"
+        [attr.data-test-field]="'btnCancelNewWbsTag'"
+      >
         {{ tm('cancel') }}
       </button>
     </dxi-popup-toolbar-item>
 
     <dxi-popup-toolbar-item toolbar="bottom" location="after">
-      <button class="theme-button-primary" id="btnCreateWbsTag" form="newWbsTagForm" type="submit" [attr.data-test-field]="'createNewWbsTag'">
+      <button
+        class="theme-button-primary"
+        id="btnCreateWbsTag"
+        form="newWbsTagForm"
+        type="submit"
+        [attr.data-test-field]="'createNewWbsTag'"
+      >
         {{ tm('create') }}
       </button>
     </dxi-popup-toolbar-item>

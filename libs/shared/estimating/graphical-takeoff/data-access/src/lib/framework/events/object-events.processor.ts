@@ -492,7 +492,7 @@ export class ObjectEventsProcessor {
       case AnnotationType.polygon:
         this.calculate.setAndRenderPolygonArea(fabricObject);
         this.calculate.setAndRenderPolygonPerimeter(fabricObject);
-        // intentional fallthrough
+      // intentional fallthrough
       case AnnotationType.polygonWorkspace:
       case AnnotationType.avoidanceArea: {
         this.clearObjectsToRemove();

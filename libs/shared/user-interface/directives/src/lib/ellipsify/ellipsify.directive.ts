@@ -2,11 +2,14 @@ import { Directive, ElementRef, Renderer2, HostListener, AfterViewInit } from '@
 
 @Directive({
   selector: '[mepEllipsify]',
-  standalone: false
+  standalone: false,
 })
 export class MepEllipsifyDirective implements AfterViewInit {
   domElement: any;
-  constructor(private elementRef: ElementRef, private renderer: Renderer2) {
+  constructor(
+    private elementRef: ElementRef,
+    private renderer: Renderer2
+  ) {
     this.domElement = this.elementRef.nativeElement;
     const ellipsifyStyle = {
       'text-overflow': 'ellipsis',

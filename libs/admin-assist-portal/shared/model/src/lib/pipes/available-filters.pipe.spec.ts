@@ -11,7 +11,7 @@ describe('AvailableFiltersPipe', () => {
     { id: 'filter1', name: 'Filter 1' },
     { id: 'filter2', name: 'Filter 2' },
     { id: 'filter3', name: 'Filter 3' },
-    { id: 'filter4', name: 'Filter 4' }
+    { id: 'filter4', name: 'Filter 4' },
   ];
 
   it('create an instance', () => {

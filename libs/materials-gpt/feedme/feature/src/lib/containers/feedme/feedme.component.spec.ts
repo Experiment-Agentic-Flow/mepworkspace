@@ -83,7 +83,7 @@ describe('FeedmeComponent', () => {
         { provide: SidebarFacade, useValue: sidebarFacade },
         { provide: ActivatedRoute, useValue: {} },
         { provide: MepAuthenticateFacade, useClass: MepAuthenticateFacadeMock },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();

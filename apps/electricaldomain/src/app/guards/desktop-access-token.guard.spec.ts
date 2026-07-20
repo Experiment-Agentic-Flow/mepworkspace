@@ -1,6 +1,7 @@
 import { TestBed, inject } from '@angular/core/testing';
 import { take } from 'rxjs/operators';
 import { hot } from 'jasmine-marbles';
+import { of } from 'rxjs';
 import { RouterTestingModule } from '@angular/router/testing';
 import { DesktopAccessTokenGuard } from './desktop-access-token.guard';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -11,8 +12,8 @@ describe('MepAuthGuard', () => {
 
   const mepAuthenticateFacadeStub = <any>{
     get sessionToken$() {
-      return;
-    }
+      return of(null);
+    },
   };
 
   beforeEach(() => {
@@ -20,7 +21,7 @@ describe('MepAuthGuard', () => {
       imports: [RouterTestingModule],
       providers: [
         DesktopAccessTokenGuard,
-        { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub }
+        { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
       ],
     });
 
@@ -44,7 +45,7 @@ describe('MepAuthGuard', () => {
     jest.spyOn(mepAuthenticateFacade, 'sessionToken$', 'get').mockReturnValue(validAuthMarbles);
 
     const routeSnapshot = new ActivatedRouteSnapshot();
-    routeSnapshot.queryParams = { }
+    routeSnapshot.queryParams = {};
     expect(guard.canActivate(routeSnapshot)).toBeObservable(expected$);
   });
 
@@ -53,9 +54,9 @@ describe('MepAuthGuard', () => {
     const validAuthMarbles = hot('a', { a: null });
 
     jest.spyOn(mepAuthenticateFacade, 'sessionToken$', 'get').mockReturnValue(validAuthMarbles);
-    
+
     const routeSnapshot = new ActivatedRouteSnapshot();
-    routeSnapshot.queryParams = { }
+    routeSnapshot.queryParams = {};
 
     expect(guard.canActivate(routeSnapshot).pipe(take(1)).toPromise()).toBeTruthy();
   });

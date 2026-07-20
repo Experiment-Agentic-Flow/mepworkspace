@@ -4,7 +4,7 @@ import { QuantityTakeoffUiModule } from './quantity-takeoff-ui.module';
 describe('QuantityTakeoffUiModule', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [QuantityTakeoffUiModule]
+      imports: [QuantityTakeoffUiModule],
     }).compileComponents();
   });
 

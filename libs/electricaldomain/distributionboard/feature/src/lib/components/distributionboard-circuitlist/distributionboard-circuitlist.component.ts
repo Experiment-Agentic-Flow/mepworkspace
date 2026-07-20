@@ -5,7 +5,10 @@ import { Observable } from 'rxjs';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 
 import { getDeviceName } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
-import { DeviceCombinationEntityByLocationId, SpecificPhase } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import {
+  DeviceCombinationEntityByLocationId,
+  SpecificPhase,
+} from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { ProtectivedeviceSelectorNavigationService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
 import { DistributionBoardFacade } from 'libs/electricaldomain/distributionboard/data-access/src/lib/+state/distributionboard.facade';
 import { Circuit } from 'libs/electricaldomain/distributionboard/data-access/src/lib/+state/distributionboard.models';
@@ -13,10 +16,10 @@ import { ProtectivedeviceFacade } from 'libs/electricaldomain/protectivedevice/d
 import { UiconfigDirective } from 'electricaldomain-common-directives';
 
 @Component({
-    selector: 'mep-db-circuitlist',
-    imports: [CommonModule, TranslocoDirective, UiconfigDirective],
-    templateUrl: './distributionboard-circuitlist.component.html',
-    styleUrls: ['./distributionboard-circuitlist.component.scss']
+  selector: 'mep-db-circuitlist',
+  imports: [CommonModule, TranslocoDirective, UiconfigDirective],
+  templateUrl: './distributionboard-circuitlist.component.html',
+  styleUrls: ['./distributionboard-circuitlist.component.scss'],
 })
 export class DistributionboardCircuitlistComponent implements OnInit {
   SpecificPhase = SpecificPhase;
@@ -27,8 +30,13 @@ export class DistributionboardCircuitlistComponent implements OnInit {
   circuits$: Observable<Circuit[] | undefined>;
   deviceByLocationId$: Observable<DeviceCombinationEntityByLocationId | undefined>;
 
-  constructor(distributionBoardFacade: DistributionBoardFacade, private protectivedeviceFacade: ProtectivedeviceFacade, route: ActivatedRoute,
-    private navigationService: ProtectivedeviceSelectorNavigationService, private translocoService: TranslocoService) {
+  constructor(
+    distributionBoardFacade: DistributionBoardFacade,
+    private protectivedeviceFacade: ProtectivedeviceFacade,
+    route: ActivatedRoute,
+    private navigationService: ProtectivedeviceSelectorNavigationService,
+    private translocoService: TranslocoService
+  ) {
     this.circuits$ = distributionBoardFacade.circuits$;
     this.deviceByLocationId$ = protectivedeviceFacade.getBulkCombinationOptionsResponse$;
 
@@ -42,7 +50,10 @@ export class DistributionboardCircuitlistComponent implements OnInit {
     }
   }
 
-  getDevicesName(deviceByLocationId: DeviceCombinationEntityByLocationId, locationId: string | null | undefined): DeviceNamePart[] {
+  getDevicesName(
+    deviceByLocationId: DeviceCombinationEntityByLocationId,
+    locationId: string | null | undefined
+  ): DeviceNamePart[] {
     if (locationId === undefined || locationId === null) {
       return [];
     }
@@ -54,37 +65,57 @@ export class DistributionboardCircuitlistComponent implements OnInit {
 
     const devicesName: DeviceNamePart[] = [];
 
-
     const ocpd = deviceCombinationEntity.currentState?.ocpd;
     if (ocpd) {
-      devicesName.push({ text: `${this.translocoService.translate("common.protection.overcurrentProtectiveDevice")}: `, isBold: true });
       devicesName.push({
-        text: getDeviceName(ocpd, this.translocoService.translate("common.device.auto"), deviceCombinationEntity.options?.ocpd?.calculatedNominalRating),
-        isBold: false
+        text: `${this.translocoService.translate('common.protection.overcurrentProtectiveDevice')}: `,
+        isBold: true,
+      });
+      devicesName.push({
+        text: getDeviceName(
+          ocpd,
+          this.translocoService.translate('common.device.auto'),
+          deviceCombinationEntity.options?.ocpd?.calculatedNominalRating
+        ),
+        isBold: false,
       });
     }
 
     const rcd = deviceCombinationEntity.currentState?.rcd;
     if (rcd) {
       if (devicesName.length > 0) {
-        devicesName.push({ text: "\n", isBold: false });
+        devicesName.push({ text: '\n', isBold: false });
       }
-      devicesName.push({ text: `${this.translocoService.translate("common.protection.residualCurrentDevice")}: `, isBold: true });
       devicesName.push({
-        text: getDeviceName(rcd, this.translocoService.translate("common.device.auto"), deviceCombinationEntity.options?.rcdOptions?.calculatedNominalRating),
-        isBold: false
+        text: `${this.translocoService.translate('common.protection.residualCurrentDevice')}: `,
+        isBold: true,
+      });
+      devicesName.push({
+        text: getDeviceName(
+          rcd,
+          this.translocoService.translate('common.device.auto'),
+          deviceCombinationEntity.options?.rcdOptions?.calculatedNominalRating
+        ),
+        isBold: false,
       });
     }
 
     const afdd = deviceCombinationEntity.currentState?.afdd;
     if (afdd) {
       if (devicesName.length > 0) {
-        devicesName.push({ text: "\n", isBold: false });
+        devicesName.push({ text: '\n', isBold: false });
       }
-      devicesName.push({ text: `${this.translocoService.translate("common.protection.arcFaultDetectionDevice")}: `, isBold: true });
       devicesName.push({
-        text: getDeviceName(afdd, this.translocoService.translate("common.device.auto"), deviceCombinationEntity.options?.afddOptions?.calculatedNominalRating),
-        isBold: false
+        text: `${this.translocoService.translate('common.protection.arcFaultDetectionDevice')}: `,
+        isBold: true,
+      });
+      devicesName.push({
+        text: getDeviceName(
+          afdd,
+          this.translocoService.translate('common.device.auto'),
+          deviceCombinationEntity.options?.afddOptions?.calculatedNominalRating
+        ),
+        isBold: false,
       });
     }
 
@@ -93,18 +124,18 @@ export class DistributionboardCircuitlistComponent implements OnInit {
 
   getPhaseDisplayName(circuit: Circuit): string {
     if (circuit.isThreePhase) {
-      return this.translocoService.translate("distributionboard.circuitList.l123");
+      return this.translocoService.translate('distributionboard.circuitList.l123');
     }
 
     switch (circuit.specificPhase) {
       case SpecificPhase.SingleA:
-        return this.translocoService.translate("distributionboard.circuitList.l1");
+        return this.translocoService.translate('distributionboard.circuitList.l1');
       case SpecificPhase.SingleB:
-        return this.translocoService.translate("distributionboard.circuitList.l2");
+        return this.translocoService.translate('distributionboard.circuitList.l2');
       case SpecificPhase.SingleC:
-        return this.translocoService.translate("distributionboard.circuitList.l3");
+        return this.translocoService.translate('distributionboard.circuitList.l3');
       default:
-        return "";
+        return '';
     }
   }
 }

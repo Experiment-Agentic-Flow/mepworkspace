@@ -19,12 +19,16 @@ export class JobAnalysisFacade {
   getJobsByPriceRequestIdErrorMessage$ = this.store.select(JobAnalysisSelectors.getJobsByPriceRequestIdErrorMessage);
   getSelectedPriceRequestId$ = this.store.select(JobAnalysisSelectors.getSelectedPriceRequestId);
 
-  constructor(private readonly store: Store) { };
+  constructor(private readonly store: Store) {}
 
-  openCrossReferencePopUp = (crossReferencePopUp: CrossReferencePopUp) => this.store.dispatch(JobAnalysisActions.openCrossReferencePopUp({ crossReferencePopUp }));
-  closeCrossReferencePopUp = (crossReferencePopUp: CrossReferencePopUp) => this.store.dispatch(JobAnalysisActions.closeCrossReferencePopUp({ crossReferencePopUp }));
-  openImportCrossReferenceFilePopUp=(importCrossReferencePopUp:ImportCrossReferencePopup) => this.store.dispatch(JobAnalysisActions.openImportCrossReferencePopUp({importCrossReferencePopUp}));
-  closeImportCrossReferenceFilePopUp=(importCrossReferencePopUp:ImportCrossReferencePopup) =>this.store.dispatch(JobAnalysisActions.closeImportCrossReferencePopUp({importCrossReferencePopUp}))
+  openCrossReferencePopUp = (crossReferencePopUp: CrossReferencePopUp) =>
+    this.store.dispatch(JobAnalysisActions.openCrossReferencePopUp({ crossReferencePopUp }));
+  closeCrossReferencePopUp = (crossReferencePopUp: CrossReferencePopUp) =>
+    this.store.dispatch(JobAnalysisActions.closeCrossReferencePopUp({ crossReferencePopUp }));
+  openImportCrossReferenceFilePopUp = (importCrossReferencePopUp: ImportCrossReferencePopup) =>
+    this.store.dispatch(JobAnalysisActions.openImportCrossReferencePopUp({ importCrossReferencePopUp }));
+  closeImportCrossReferenceFilePopUp = (importCrossReferencePopUp: ImportCrossReferencePopup) =>
+    this.store.dispatch(JobAnalysisActions.closeImportCrossReferencePopUp({ importCrossReferencePopUp }));
 
   getJobsByPriceRequestId(skip: number): void {
     this.store.dispatch(JobAnalysisActions.loadJobsByPriceRequestId({ skip }));
@@ -33,5 +37,4 @@ export class JobAnalysisFacade {
   setSelectedPriceRequestId(priceRequestId: string): void {
     this.store.dispatch(JobAnalysisActions.setSelectedPriceRequestId({ priceRequestId }));
   }
-
 }

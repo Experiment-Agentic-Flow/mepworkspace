@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { ComponentRegistryService } from './component-registry.service'
+import { ComponentRegistryService } from './component-registry.service';
 import {
   SearchBarComponent,
   SearchBreadcrumbComponent,

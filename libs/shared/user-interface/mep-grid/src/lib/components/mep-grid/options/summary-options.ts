@@ -52,4 +52,3 @@ export interface dxSummaryOptions {
 export interface MEPSummaryOptions extends dxSummaryOptions {
   totalsLabelText?: string;
 }
-

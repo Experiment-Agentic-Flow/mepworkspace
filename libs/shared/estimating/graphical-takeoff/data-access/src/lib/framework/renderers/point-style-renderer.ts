@@ -20,7 +20,10 @@ export type PointStyleToRender = {
   providedIn: 'root',
 })
 export class PointStyleRenderer {
-  constructor(private canvasRenderer: CanvasRenderer, private symbolPointRenderer: SymbolPointRenderer) {}
+  constructor(
+    private canvasRenderer: CanvasRenderer,
+    private symbolPointRenderer: SymbolPointRenderer
+  ) {}
 
   render(
     canvas: {

@@ -8,10 +8,10 @@ export class ConnectProjectMember {
   role: string;
 
   get fullname(): string {
-    return this.firstName ? `${this.firstName} ${this.lastName}` : this.email
+    return this.firstName ? `${this.firstName} ${this.lastName}` : this.email;
   }
   get isAdmin(): boolean {
-    return this.role === ConnectRoles.Admin
+    return this.role === ConnectRoles.Admin;
   }
 
   constructor(value: any) {

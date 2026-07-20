@@ -11,6 +11,6 @@ import { DxTemplateModule, DxTooltipModule } from 'devextreme-angular';
   declarations: [SysqueTooltipComponent],
   imports: [CommonModule, DxTooltipModule, DxTemplateModule],
   exports: [SysqueTooltipComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class SysqueTooltipModule {}

@@ -1,4 +1,3 @@
-
 export interface ChooseCrewResult {
   databaseId: string;
   crewCode: string;

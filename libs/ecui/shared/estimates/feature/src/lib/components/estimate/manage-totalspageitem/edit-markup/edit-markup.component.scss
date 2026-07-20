@@ -1,80 +1,77 @@
 .edit-markup-title {
-    font-size: 19px;
-    font-weight: 600;
-    cursor: default;
-  }
-  
-  ::placeholder {
-    /* Chrome, Firefox, Opera, Safari 10.1+ */
-    font-style: italic;
-    font-family: 'Open Sans', sans-serif;
-    color: #9d9da6;
-  }
-  
-  :-ms-input-placeholder {
-    /* Internet Explorer 10-11 */
-    font-style: italic;
-    font-family: 'Open Sans', sans-serif;
-    color: #9d9da6;
-  }
-  
-  ::-webkit-input-placeholder {
-    /* Microsoft Edge */
-    font-style: italic;
-    font-family: 'Open Sans', sans-serif;
-    color: #9d9da6;
-  }
-  
-  .textinput {
-    margin-left: 10px;
-    margin-right: 20px;
-    margin-top: 15px;
-  }
+  font-size: 19px;
+  font-weight: 600;
+  cursor: default;
+}
 
-  .restrict-cost-types {
-    margin-left: 10px;
-    margin-right: 20px;
-    margin-top: 5px;
-  }
-  
-  .text-area {
-    font-size: 14px;
-    resize: none;
-    padding-left: 6px;
-    padding-right: 6px;
-    padding-top: 6px;
-  }
-  
-  .text-area-label {
-    height: 16px;
-    font-size: 12px;
-    color: #6A6976;
-    font-weight: 400;
-  }
-  
-  .radioButton {
-    margin-right: 10px;
-    margin-top: 3px;
-  }
-  
-  .checkbox-items {
-    color: #363545;
-    font-family: 'Open Sans', sans-serif;
-    font-size: 14px;
-  }
-  
+::placeholder {
+  /* Chrome, Firefox, Opera, Safari 10.1+ */
+  font-style: italic;
+  font-family: 'Open Sans', sans-serif;
+  color: #9d9da6;
+}
+
+:-ms-input-placeholder {
+  /* Internet Explorer 10-11 */
+  font-style: italic;
+  font-family: 'Open Sans', sans-serif;
+  color: #9d9da6;
+}
+
+::-webkit-input-placeholder {
+  /* Microsoft Edge */
+  font-style: italic;
+  font-family: 'Open Sans', sans-serif;
+  color: #9d9da6;
+}
+
+.textinput {
+  margin-left: 10px;
+  margin-right: 20px;
+  margin-top: 15px;
+}
+
+.restrict-cost-types {
+  margin-left: 10px;
+  margin-right: 20px;
+  margin-top: 5px;
+}
+
+.text-area {
+  font-size: 14px;
+  resize: none;
+  padding-left: 6px;
+  padding-right: 6px;
+  padding-top: 6px;
+}
+
+.text-area-label {
+  height: 16px;
+  font-size: 12px;
+  color: #6a6976;
+  font-weight: 400;
+}
+
+.radioButton {
+  margin-right: 10px;
+  margin-top: 3px;
+}
+
+.checkbox-items {
+  color: #363545;
+  font-family: 'Open Sans', sans-serif;
+  font-size: 14px;
+}
+
 .estimate-item-filter {
   color: #363545;
   font-family: 'Open Sans', sans-serif;
   font-size: 14px;
   font-weight: 600;
 }
-  
+
 .use-this-feature-to {
-  color: #8C8B96;
+  color: #8c8b96;
   font-family: 'Open Sans', sans-serif;
   font-size: 12px;
 }
-  
-  
-  

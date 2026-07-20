@@ -1159,7 +1159,11 @@
         color: var(--fab-color-text-primary) !important;
         min-height: 36px;
         font-size: 12px;
-        font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+        font-family:
+          'Open Sans',
+          -apple-system,
+          BlinkMacSystemFont,
+          sans-serif;
 
         // Shared text editor styling for all inputs inside the pager
         // DevExtreme Material `dx-editor-outlined` uses inset box-shadow for the frame; our border
@@ -1255,7 +1259,9 @@
             border-radius: var(--fab-radius-sm, 4px);
             cursor: pointer;
             color: var(--fab-color-text-secondary) !important;
-            transition: background-color 0.15s ease, color 0.15s ease;
+            transition:
+              background-color 0.15s ease,
+              color 0.15s ease;
 
             &:hover {
               background-color: var(--modus-wc-color-base-200, #f1f1f6) !important;
@@ -1399,7 +1405,9 @@
             border-radius: var(--fab-radius-sm, 4px);
             color: var(--fab-color-text-secondary) !important;
             cursor: pointer;
-            transition: background-color 0.15s ease, color 0.15s ease;
+            transition:
+              background-color 0.15s ease,
+              color 0.15s ease;
 
             &:hover:not(.dx-selection) {
               background-color: var(--modus-wc-color-base-200, #f1f1f6) !important;

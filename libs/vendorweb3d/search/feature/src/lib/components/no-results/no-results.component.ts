@@ -4,9 +4,8 @@ import { Component } from '@angular/core';
   selector: 'mep-no-results',
   templateUrl: './no-results.component.html',
   styleUrl: './no-results.component.scss',
-  standalone: false
+  standalone: false,
 })
 export class NoResultsComponent {
-
   constructor() {}
 }

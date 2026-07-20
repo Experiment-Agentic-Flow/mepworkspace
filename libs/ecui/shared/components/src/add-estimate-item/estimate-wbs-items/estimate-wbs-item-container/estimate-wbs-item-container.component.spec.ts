@@ -9,12 +9,10 @@ describe('EstimateWbsItemContainerComponent', () => {
   let component: EstimateWbsItemContainerComponent;
   let fixture: ComponentFixture<EstimateWbsItemContainerComponent>;
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [EstimateWbsItemContainerComponent, EstimateWbsItemRowComponent],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 
@@ -25,7 +23,8 @@ describe('EstimateWbsItemContainerComponent', () => {
   });
 
   describe('component creation', () => {
-    it('should create the component', () => { // COVERAGE_ONLY
+    it('should create the component', () => {
+      // COVERAGE_ONLY
       expect(component).toBeTruthy();
     });
   });

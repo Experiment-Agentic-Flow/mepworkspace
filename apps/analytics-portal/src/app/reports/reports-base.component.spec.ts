@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MockFactory } from '../../testing/mock-factory';
 import { MockCustomerService } from '../../testing/mocks/mock-customer.service';
 import { MockErrorService } from '../../testing/mocks/mock-error.service';
-import { MockEmbedConfiguration} from '../../testing/mocks/mock-embed-configuration';
+import { MockEmbedConfiguration } from '../../testing/mocks/mock-embed-configuration';
 import { MockLogService } from '../../testing/mocks/mock-log.service';
 import { MockModalService } from '../../testing/mocks/mock-modal.service';
 import { MockReportsService } from '../../testing/mocks/mock-reports.service';
@@ -28,7 +28,6 @@ import { of, throwError } from 'rxjs';
 import { models } from 'powerbi-client';
 import { EmbedReportViewModel } from '../models/embed-report-view-model';
 
-
 describe('ReportsBaseComponent', () => {
   let component: ReportsBaseComponent;
   let fixture: ComponentFixture<ReportsBaseComponent>;
@@ -37,7 +36,7 @@ describe('ReportsBaseComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ ReportsBaseComponent ],
+      declarations: [ReportsBaseComponent],
       providers: [
         { provide: CustomerService, useClass: MockCustomerService },
         { provide: ErrorService, useClass: MockErrorService },
@@ -45,20 +44,21 @@ describe('ReportsBaseComponent', () => {
         { provide: ReportsService, useClass: MockReportsService },
         { provide: StateService, useClass: MockStateService },
         { provide: StorageService, useClass: MockStorageService },
-        { provide: ModalService, useClass: MockModalService},
-        { provide: InternalNotificationService, useClass: MockInternalNotificationService},
-        provideZoneChangeDetection()
+        { provide: ModalService, useClass: MockModalService },
+        { provide: InternalNotificationService, useClass: MockInternalNotificationService },
+        provideZoneChangeDetection(),
       ],
-      imports: [HttpClientModule,
+      imports: [
+        HttpClientModule,
         TabsModule.forRoot(),
         RouterTestingModule.withRoutes([
-        {path: 'error', component: ErrorComponent},
-        {path: 'dummy', component: ReportsBaseComponent},
-        {path: 'quotes', component: ReportsBaseComponent}
-      ])],
-      schemas: [NO_ERRORS_SCHEMA]
-    })
-    .compileComponents();
+          { path: 'error', component: ErrorComponent },
+          { path: 'dummy', component: ReportsBaseComponent },
+          { path: 'quotes', component: ReportsBaseComponent },
+        ]),
+      ],
+      schemas: [NO_ERRORS_SCHEMA],
+    }).compileComponents();
   });
 
   beforeEach(() => {
@@ -88,7 +88,7 @@ describe('ReportsBaseComponent', () => {
     mock.setEffectiveParentCustomer({
       id: 999,
       name: 'internaltest',
-      role: CustomerRole.internal
+      role: CustomerRole.internal,
     });
     expect(component.isInternalRoleSelected).toEqual(true);
   });
@@ -99,7 +99,7 @@ describe('ReportsBaseComponent', () => {
     mock.setEffectiveParentCustomer({
       id: 999,
       name: 'test',
-      role: CustomerRole.manufacturer
+      role: CustomerRole.manufacturer,
     });
 
     expect(component.isInternalRoleSelected).toEqual(false);
@@ -116,7 +116,7 @@ describe('ReportsBaseComponent', () => {
     state.setEffectiveParentCustomer({
       id: 999,
       name: 'internaltest',
-      role: CustomerRole.internal
+      role: CustomerRole.internal,
     });
 
     const spy = jest.spyOn(component.reportsService, 'getInternalEmbedReport').mockReturnValue(of(mockReportEmbed));
@@ -136,13 +136,15 @@ describe('ReportsBaseComponent', () => {
     state.setEffectiveParentCustomer(MockFactory.getParentCompany());
     state.setEffectiveRole(CustomerRole.manufacturer);
 
-    const spy = jest.spyOn(component.reportsService, 'getInternalEmbedReport').mockReturnValue(throwError({status: 404}));
+    const spy = jest
+      .spyOn(component.reportsService, 'getInternalEmbedReport')
+      .mockReturnValue(throwError({ status: 404 }));
     component.embedPowerBIReportInternal('id', dummyElement);
     expect(component.showError).toEqual(true);
   });
 
   it('should show an error when calling embedPowerBIReport and receiving an error from the report service', () => {
-    const spy = jest.spyOn(component.reportsService, 'getEmbedReport').mockReturnValue(throwError({status: 404}));
+    const spy = jest.spyOn(component.reportsService, 'getEmbedReport').mockReturnValue(throwError({ status: 404 }));
     component.embedPowerBIReport('id', dummyElement);
     expect(component.showError).toEqual(true);
   });
@@ -151,7 +153,9 @@ describe('ReportsBaseComponent', () => {
     const state = TestBed.inject(StateService);
     state.setEffectiveChildCustomer(MockFactory.getChildCompany());
     state.setEffectiveParentCustomer(MockFactory.getParentCompany());
-    const spy = jest.spyOn(component.reportsService, 'getChildEmbedReport').mockReturnValue(throwError({status: 404}));
+    const spy = jest
+      .spyOn(component.reportsService, 'getChildEmbedReport')
+      .mockReturnValue(throwError({ status: 404 }));
     component.embedPowerBIReportChild('id', dummyElement);
     expect(component.showError).toEqual(true);
   });

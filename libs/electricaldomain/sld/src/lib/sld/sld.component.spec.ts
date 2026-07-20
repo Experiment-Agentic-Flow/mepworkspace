@@ -25,9 +25,7 @@ describe('SldComponent', () => {
           '1': { Id: '1', Name: 'Component 1', Discriminator: 'Supply' },
           '2': { Id: '2', Name: 'Component 2', Discriminator: 'Cable' },
         },
-        connections: [
-          { component1Id: '1', component2Id: '2', component1ConnectorId: 'A', component2ConnectorId: 'B' },
-        ],
+        connections: [{ component1Id: '1', component2Id: '2', component1ConnectorId: 'A', component2ConnectorId: 'B' }],
       }),
     };
 
@@ -49,7 +47,7 @@ describe('SldComponent', () => {
           getAll: function (name: string): string[] {
             throw new Error('Function not implemented.');
           },
-          keys: []
+          keys: [],
         },
         url: [],
         params: {},
@@ -60,7 +58,7 @@ describe('SldComponent', () => {
         component: null,
         routeConfig: null,
         title: undefined,
-        root: new ActivatedRouteSnapshot,
+        root: new ActivatedRouteSnapshot(),
         parent: null,
         firstChild: null,
         children: [],
@@ -75,8 +73,8 @@ describe('SldComponent', () => {
           getAll: function (name: string): string[] {
             throw new Error('Function not implemented.');
           },
-          keys: []
-        }
+          keys: [],
+        },
       },
       params: of({ projectId: '123' }),
     };
@@ -93,7 +91,7 @@ describe('SldComponent', () => {
         { provide: Router, useValue: mockRouter },
         { provide: ActivatedRoute, useValue: mockActivatedRoute },
         { provide: ElectricalDomainAuthService, useValue: mockAuthService },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 

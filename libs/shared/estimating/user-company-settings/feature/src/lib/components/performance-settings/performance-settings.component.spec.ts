@@ -38,9 +38,7 @@ describe('PerformanceSettingsComponent', () => {
         DxTabPanelModule,
       ],
       declarations: [PerformanceSettingsComponent],
-      providers: [{ provide: FormBuilder, useFactory: () => formBuilder },
-        provideZoneChangeDetection()
-      ],
+      providers: [{ provide: FormBuilder, useFactory: () => formBuilder }, provideZoneChangeDetection()],
     }).compileComponents();
   });
 
@@ -244,6 +242,18 @@ describe('PerformanceSettingsComponent', () => {
         expect(component.performanceSettingsForm.get('isKeepCaching').value).toBe(false);
         expect(component.performanceSettingsForm.get('cacheDuration').value).toBe(500);
       });
+    });
+  });
+
+  describe('createFormObject()', () => {
+    it('should create cacheDuration as enabled when performanceLevel is Custom', () => {
+      component.performanceSettingsViewModel = {
+        ...perfData,
+        performanceLevel: 'Custom',
+      };
+      component.createFormObject();
+
+      expect(component.performanceSettingsForm.get('cacheDuration').enabled).toBe(true);
     });
   });
 });

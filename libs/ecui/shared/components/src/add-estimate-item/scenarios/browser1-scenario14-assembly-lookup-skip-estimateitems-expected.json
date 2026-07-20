@@ -1,0 +1,37 @@
+{
+  "estimateItems": [
+    {
+      "id": "37c4f698-17e5-47e8-672e-053e66e6d4d0",
+      "isDeleted": false,
+      "estimateId": "test-estimate",
+      "parentItemId": "",
+      "assemblyHeaderId": "asm-concrete-mix",
+      "assemblyMemberId": "",
+      "formulaId": "",
+      "costLibraryId": "lib-concrete",
+      "costLibraryItemId": "",
+      "order": 0,
+      "code": "A-300",
+      "description": "Concrete mix design",
+      "takeoffQuantity": 0,
+      "takeoffUnit": "CY",
+      "takeoffQuantityAdjusted": 0,
+      "takeoffQuantityMultiplier": 1,
+      "totalUnitCost": 0,
+      "total": 0,
+      "keyQuantityType": "",
+      "partNumber": "",
+      "priceCode": "",
+      "note": "",
+      "memo": "",
+      "imageId": "",
+      "imageName": "",
+      "isTaxable": false,
+      "takeoffId": "",
+      "passesByNumber": {},
+      "costs": {},
+      "workBreakDownIds": {},
+      "childItems": []
+    }
+  ]
+}

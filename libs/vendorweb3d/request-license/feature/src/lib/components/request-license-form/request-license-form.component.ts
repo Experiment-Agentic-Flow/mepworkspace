@@ -11,7 +11,7 @@ import { EMAIL_PATTERN, FormValidTypes } from '@hcworkspace/vendorweb3d/shared/m
   selector: 'mep-request-license-form',
   templateUrl: './request-license-form.component.html',
   styleUrl: './request-license-form.component.scss',
-  standalone: false
+  standalone: false,
 })
 export class RequestLicenseFormComponent implements OnInit, OnDestroy {
   @Output() formSubmitted = new EventEmitter<boolean>();
@@ -84,9 +84,8 @@ export class RequestLicenseFormComponent implements OnInit, OnDestroy {
 
   onSubmit() {
     this.formSubmitAction = true;
-    if ( !this.requestLicenseForm.invalid && this.numberOfVdcLicenses.value > 0 ) {
-      const { companyName, companyAddress, phoneNumber, numberOfVdcLicenses } =
-        this.requestLicenseForm.value;
+    if (!this.requestLicenseForm.invalid && this.numberOfVdcLicenses.value > 0) {
+      const { companyName, companyAddress, phoneNumber, numberOfVdcLicenses } = this.requestLicenseForm.value;
       const payload: RequestLicense = {
         companyName,
         companyAddress,

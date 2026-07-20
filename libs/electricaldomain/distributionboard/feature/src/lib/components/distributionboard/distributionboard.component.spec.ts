@@ -26,7 +26,7 @@ describe('DistributionBoardComponent', () => {
 
   beforeEach(async () => {
     saveService = { emitSaveProtectionEvent: jest.fn() } as unknown as jest.Mocked<ProtectivedeviceSaveService>;
-    
+
     routeParamsSubject$ = new Subject();
     distributionBoardSubject$ = new Subject();
 
@@ -42,13 +42,13 @@ describe('DistributionBoardComponent', () => {
 
     uiConfigReaderService = {
       getUiConfig: jest.fn().mockReturnValue({ visible: true }),
-      setClientConfiguration: jest.fn()
+      setClientConfiguration: jest.fn(),
     } as unknown as jest.Mocked<UiConfigReaderService>;
 
     gainsightHelperService = {
-      prepareGainsightWhenAccessModeExternal : jest.fn(),
+      prepareGainsightWhenAccessModeExternal: jest.fn(),
       identifyGainsightUser: jest.fn(),
-    } as unknown as jest.Mocked<GainsightHelperService>
+    } as unknown as jest.Mocked<GainsightHelperService>;
 
     await TestBed.configureTestingModule({
       imports: [
@@ -60,8 +60,8 @@ describe('DistributionBoardComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
-        })
+          },
+        }),
       ],
       providers: [
         { provide: DistributionBoardFacade, useValue: dbFacade },
@@ -69,10 +69,13 @@ describe('DistributionBoardComponent', () => {
         { provide: UiConfigReaderService, useValue: uiConfigReaderService },
         { provide: ApplyStateService, useValue: MockService(ApplyStateService) },
         { provide: GainsightHelperService, useValue: gainsightHelperService },
-        { provide: ActivatedRoute, useValue: { params: routeParamsSubject$.asObservable(), snapshot: { queryParamMap: { get: () => '' } } } },
+        {
+          provide: ActivatedRoute,
+          useValue: { params: routeParamsSubject$.asObservable(), snapshot: { queryParamMap: { get: () => '' } } },
+        },
         provideMockStore(),
-        provideZoneChangeDetection()
-      ]
+        provideZoneChangeDetection(),
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(DistributionBoardComponent);
@@ -92,12 +95,12 @@ describe('DistributionBoardComponent', () => {
   it('should apply db changes and call emitSaveProtectionEvent', async () => {
     const injector = TestBed.inject(Injector);
     runInInjectionContext(injector, async () => {
-    var spy = jest.spyOn(dbFacade, 'applyDbChanges');
-    let currentDistributionBoard = await firstValueFrom(component.distributionBoard$!);
-    component.saveDb(currentDistributionBoard!);
-    
-    expect(spy).toHaveBeenCalledWith(component.projectId, component.dbId, currentDistributionBoard);
-    expect(saveService.emitSaveProtectionEvent).toHaveBeenCalled();
+      var spy = jest.spyOn(dbFacade, 'applyDbChanges');
+      let currentDistributionBoard = await firstValueFrom(component.distributionBoard$!);
+      component.saveDb(currentDistributionBoard!);
+
+      expect(spy).toHaveBeenCalledWith(component.projectId, component.dbId, currentDistributionBoard);
+      expect(saveService.emitSaveProtectionEvent).toHaveBeenCalled();
     });
   });
 
