@@ -7,13 +7,12 @@ import { ModalService } from './modal.service';
 import { ModalModule } from 'ngx-bootstrap/modal';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 
-
 describe('InternalNotificationService', () => {
   @Injectable()
   class MockHttpClient {
-    get() { }
-    put() { }
-    post() { }
+    get() {}
+    put() {}
+    post() {}
     delete() {}
   }
 
@@ -26,12 +25,11 @@ describe('InternalNotificationService', () => {
         { provide: HttpClient, useClass: MockHttpClient },
         { provide: ModalService, asClass: MockModalService },
       ],
-      imports: [ModalModule.forRoot(), HttpClientTestingModule]
+      imports: [ModalModule.forRoot(), HttpClientTestingModule],
     });
     service = TestBed.inject(InternalNotificationService);
     http = TestBed.inject(HttpClient);
   });
-
 
   it('should create', () => {
     expect(service).toBeTruthy();

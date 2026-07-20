@@ -8,19 +8,14 @@ import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 export class AssemblyCalculationService {
   constructor() {}
 
-  calculateTotal(
-    estimateLineItem: EstimateLineItem,
-    assemblyLength: number,
-    assemblyCount: number,
-  ) {
-
+  calculateTotal(estimateLineItem: EstimateLineItem, assemblyLength: number, assemblyCount: number) {
     const calculationBase = estimateLineItem.assemblyProperties.calculationBase;
     let isLengthItem = calculationBase === CalculationBaseType.Length;
 
     if (calculationBase === CalculationBaseType.Absolute) {
       // The takeoff length or count doesn't influence the quantity
       return estimateLineItem.quantity;
-    } 
+    }
 
     const assemblyLengthOrCount = (isLengthItem ? assemblyLength : assemblyCount) ?? 0;
 
@@ -28,6 +23,9 @@ export class AssemblyCalculationService {
       return estimateLineItem.quantity * assemblyLengthOrCount;
     }
 
-    return (assemblyLengthOrCount * (estimateLineItem.assemblyProperties?.itemQuantity ?? 1)) / estimateLineItem.assemblyProperties.itemFrequency;
+    return (
+      (assemblyLengthOrCount * (estimateLineItem.assemblyProperties?.itemQuantity ?? 1)) /
+      estimateLineItem.assemblyProperties.itemFrequency
+    );
   }
 }

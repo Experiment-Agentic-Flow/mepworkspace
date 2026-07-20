@@ -429,7 +429,9 @@ describe('LabEqUserRateColumnRowComponent', () => {
 
       // Assert
       expect(component.userRateColumnRow.userRateColumn.value).toBe(20);
-      expect(emitSpy).toHaveBeenCalledWith(expect.objectContaining({ row: component.userRateColumnRow, fieldName: 'value' }));
+      expect(emitSpy).toHaveBeenCalledWith(
+        expect.objectContaining({ row: component.userRateColumnRow, fieldName: 'value' })
+      );
     });
 
     it('should not emit rowUpdated when parsed value equals current value', () => {

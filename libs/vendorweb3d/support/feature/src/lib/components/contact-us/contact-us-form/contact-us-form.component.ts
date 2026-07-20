@@ -11,7 +11,7 @@ import { ChallengeService } from '@hcworkspace/vendorweb3d/shared/data-access';
   selector: 'mep-contact-us-form',
   templateUrl: './contact-us-form.component.html',
   styleUrl: './contact-us-form.component.scss',
-  standalone: false
+  standalone: false,
 })
 export class ContactUsFormComponent implements OnInit {
   contactUsForm: FormGroup;

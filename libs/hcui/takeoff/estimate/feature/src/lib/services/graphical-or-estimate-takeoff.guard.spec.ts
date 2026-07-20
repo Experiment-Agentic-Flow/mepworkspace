@@ -10,7 +10,7 @@ import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 describe('canActivateGraphicalOrEstimateTakeoff', () => {
   let hcuiEstimateFacade: HcuiEstimatesFacade;
   let drawingsApi: DrawingsApi;
-  
+
   beforeEach(() => {
     const routerStub = MockService(Router, {
       parseUrl: (url) => {
@@ -32,7 +32,7 @@ describe('canActivateGraphicalOrEstimateTakeoff', () => {
       providers: [
         { provide: Router, useValue: routerStub },
         { provide: HcuiEstimatesFacade, useValue: hcuiEstimateFacade },
-        { provide: DrawingsApi, useValue: drawingsApi }
+        { provide: DrawingsApi, useValue: drawingsApi },
       ],
     });
   });

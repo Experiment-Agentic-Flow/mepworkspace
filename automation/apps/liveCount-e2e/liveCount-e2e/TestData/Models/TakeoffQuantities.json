@@ -1,10 +1,4 @@
 {
-  "TakeoffQuantities1": [
-    "Net Volume"
-  ],
-  "TakeoffQuantities2": [
-    "Net Volume",
-    "Bottom Surface Area",
-    "Length"
-  ]
+  "TakeoffQuantities1": ["Net Volume"],
+  "TakeoffQuantities2": ["Net Volume", "Bottom Surface Area", "Length"]
 }

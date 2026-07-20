@@ -19,17 +19,17 @@ describe('CrossReferenceListGridComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
-      declarations: [CrossReferenceListGridComponent, MockComponent(AlternateListGridComponent), MockComponent(MepBreadcrumbComponent)],
-      providers: [
-        { provide: Router, useFactory: () => routerStub },
-        provideZoneChangeDetection()
+      declarations: [
+        CrossReferenceListGridComponent,
+        MockComponent(AlternateListGridComponent),
+        MockComponent(MepBreadcrumbComponent),
       ],
-    })
-      .compileComponents();
+      providers: [{ provide: Router, useFactory: () => routerStub }, provideZoneChangeDetection()],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(CrossReferenceListGridComponent);
     component = fixture.componentInstance;

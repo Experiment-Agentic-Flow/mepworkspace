@@ -9,10 +9,7 @@
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": [
-          "libs/hcui/shared/reports/model/**/*.ts",
-          "libs/hcui/shared/reports/**/*.html"
-        ]
+        "lintFilePatterns": ["libs/hcui/shared/reports/model/**/*.ts", "libs/hcui/shared/reports/**/*.html"]
       }
     }
   }

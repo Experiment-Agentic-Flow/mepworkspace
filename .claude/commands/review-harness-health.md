@@ -38,13 +38,13 @@ disable-model-invocation: true
 4. **Categorize Rejection Patterns**: Group by reason code, compute frequency.
    Where `--section` data is available, break down by section within each reason code.
 
-   | Reason Code | Count | % of Rejections | Top Section | Guide to Inspect |
-   | --- | --- | --- | --- | --- |
-   | `wrong-requirements` | N | X% | §{N} or — | `.github/agents/jira-analyst.agent.md` |
-   | `wrong-architecture` | N | X% | §{N} or — | `.github/agents/tech-researcher-story.agent.md`, `.github/skills/nx-patterns/SKILL.md` |
-   | `wrong-api-contracts` | N | X% | §{N} or — | `.github/skills/specs-backend-validation-gate/SKILL.md` |
-   | `missing-edge-cases` | N | X% | §{N} or — | `.github/skills/specs-generation-story/SKILL.md` |
-   | `other` | N | X% | §{N} or — | Review comments for patterns |
+   | Reason Code           | Count | % of Rejections | Top Section | Guide to Inspect                                                                       |
+   | --------------------- | ----- | --------------- | ----------- | -------------------------------------------------------------------------------------- |
+   | `wrong-requirements`  | N     | X%              | §{N} or —   | `.github/agents/jira-analyst.agent.md`                                                 |
+   | `wrong-architecture`  | N     | X%              | §{N} or —   | `.github/agents/tech-researcher-story.agent.md`, `.github/skills/nx-patterns/SKILL.md` |
+   | `wrong-api-contracts` | N     | X%              | §{N} or —   | `.github/skills/specs-backend-validation-gate/SKILL.md`                                |
+   | `missing-edge-cases`  | N     | X%              | §{N} or —   | `.github/skills/specs-generation-story/SKILL.md`                                       |
+   | `other`               | N     | X%              | §{N} or —   | Review comments for patterns                                                           |
 
 5. **Propose Improvement**: For the top 1–2 failure modes, read the corresponding
    guide file and suggest a concrete change:
@@ -64,17 +64,21 @@ disable-model-invocation: true
 **Keep Rate**: {keepRate}% ({trend})
 
 ### Quality Threshold
+
 {✅ Healthy (≥80%) | ⚠️ Attention needed (60–79%) | ❌ Harness underperforming (<60%)}
 
 ### Rejection Breakdown
-| Reason | Count | % | Target Guide |
-|--------|-------|---|--------------|
+
+| Reason | Count | %   | Target Guide |
+| ------ | ----- | --- | ------------ |
 
 ### Recommended Harness Improvements
+
 1. **{Top failure mode}**: {Concrete suggestion with file path and proposed change}
 2. **{Second failure mode}** (if applicable): {Suggestion}
 
 ### Steering Loop Actions
+
 - [ ] Apply improvement to {file}
 - [ ] Re-run `/create-specs` on a recent rejected ticket to validate
 - [ ] Track if keep-rate improves over next 5 specs
@@ -82,9 +86,8 @@ disable-model-invocation: true
 
 ## Thresholds
 
-| Keep Rate | Status | Action |
-| --- | --- | --- |
-| ≥ 80% | ✅ Healthy | No immediate action needed |
-| 60–79% | ⚠️ Attention | Inspect top rejection reason |
-| < 60% | ❌ Underperforming | Prioritize harness improvement before more specs |
-
+| Keep Rate | Status             | Action                                           |
+| --------- | ------------------ | ------------------------------------------------ |
+| ≥ 80%     | ✅ Healthy         | No immediate action needed                       |
+| 60–79%    | ⚠️ Attention       | Inspect top rejection reason                     |
+| < 60%     | ❌ Underperforming | Prioritize harness improvement before more specs |

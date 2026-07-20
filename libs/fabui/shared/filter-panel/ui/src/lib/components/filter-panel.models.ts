@@ -45,7 +45,7 @@ export interface FilterSectionConfig {
 
   /** Preserve the provided option order instead of sorting alphabetically */
   preserveInputOrder?: boolean;
-  
+
   /** Currently selected values (checkbox type only) */
   selectedValues: string[];
 

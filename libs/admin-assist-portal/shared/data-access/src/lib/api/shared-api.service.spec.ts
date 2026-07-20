@@ -12,7 +12,7 @@ describe('SharedApiService', () => {
     title: 'Test Title',
     subtitle: 'Test Subtitle',
     width: '500',
-    useEvents: true
+    useEvents: true,
   } as InfoModal;
 
   beforeEach(() => {
@@ -29,14 +29,11 @@ describe('SharedApiService', () => {
       showModal: jest.fn(),
       resetModal: jest.fn(),
       onSubmit: jest.fn(),
-      onCancel: jest.fn()
+      onCancel: jest.fn(),
     };
 
     TestBed.configureTestingModule({
-      providers: [
-        SharedApiService,
-        { provide: SharedFacade, useFactory: () => facadeStub }
-      ],
+      providers: [SharedApiService, { provide: SharedFacade, useFactory: () => facadeStub }],
     });
   });
 

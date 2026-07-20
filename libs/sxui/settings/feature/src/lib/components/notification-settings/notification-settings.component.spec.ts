@@ -65,17 +65,17 @@ describe('NotificationSettingsComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        TranslocoLocaleModule
+        TranslocoLocaleModule,
       ],
       declarations: [NotificationSettingsComponent],
       providers: [
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: MepToastService, useFactory: () => toastServiceStub },
         { provide: MepDialogService, useFactory: () => dialogServiceStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 
@@ -148,9 +148,9 @@ describe('NotificationSettingsComponent', () => {
       fixture.detectChanges();
       component.ProcessingOptionView = mockData;
       const event = {
-        value: [1, 2]
-      }
-      component.selectedProcessingOptions = event.value;;
+        value: [1, 2],
+      };
+      component.selectedProcessingOptions = event.value;
       spyOn(component, 'onProcessingOptionChange').and.callThrough();
       component.onProcessingOptionChange(event);
       expect(component.selectedProcessingOptions.length).toEqual(2);
@@ -163,8 +163,8 @@ describe('NotificationSettingsComponent', () => {
       component.ProcessingOptionView = emptyMockData;
       component.selectedProcessingOptions = [];
       const event = {
-        value: null
-      }
+        value: null,
+      };
       spyOn(component, 'onProcessingOptionChange').and.callThrough();
       component.onProcessingOptionChange(event);
       expect(component.selectedProcessingOptions.length).toEqual(0);
@@ -178,8 +178,8 @@ describe('NotificationSettingsComponent', () => {
       fixture.detectChanges();
       component.ForceOptionView = mockData;
       const event = {
-        value: [1, 2]
-      }
+        value: [1, 2],
+      };
       component.selectedForceOptions = event.value;
       spyOn(component, 'onForceOptionChange').and.callThrough();
       component.onForceOptionChange(event);
@@ -193,8 +193,8 @@ describe('NotificationSettingsComponent', () => {
       component.ForceOptionView = emptyMockData;
       component.selectedForceOptions = [];
       const event = {
-        value: null
-      }
+        value: null,
+      };
       spyOn(component, 'onForceOptionChange').and.callThrough();
       component.onForceOptionChange(event);
       expect(component.selectedForceOptions.length).toEqual(0);

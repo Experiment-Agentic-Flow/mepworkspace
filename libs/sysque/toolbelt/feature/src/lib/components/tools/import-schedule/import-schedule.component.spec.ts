@@ -35,13 +35,13 @@ describe('ImportScheduleComponent', () => {
     } as unknown as jest.Mocked<AcrylicSurfaceService>;
     await TestBed.configureTestingModule({
       declarations: [ImportScheduleComponent, MockComponent(DxButtonComponent), MockComponent(AlertComponent)],
-      imports: [CommonModule, FormsModule, SysqueFrameModule, SysqueAlertModule ],
+      imports: [CommonModule, FormsModule, SysqueFrameModule, SysqueAlertModule],
       providers: [
-          { provide: IMPORT_SCHEDULE_FACADE_TOKEN, useValue: mockImportScheduleFacade },
-          { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService },
-        provideZoneChangeDetection()
+        { provide: IMPORT_SCHEDULE_FACADE_TOKEN, useValue: mockImportScheduleFacade },
+        { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService },
+        provideZoneChangeDetection(),
       ],
-      schemas: [CUSTOM_ELEMENTS_SCHEMA]
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
   });
 

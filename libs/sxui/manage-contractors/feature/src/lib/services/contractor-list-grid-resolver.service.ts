@@ -6,13 +6,13 @@ import { mapTo, take } from 'rxjs/operators';
 import * as ManageContractorsActions from 'libs/sxui/manage-contractors/data-access/src';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
-
 export class ContractorListGridResolverService {
-  constructor(private actions$: Actions,
-              private contractorListGridService: ContractorListGridService) {
-  }
+  constructor(
+    private actions$: Actions,
+    private contractorListGridService: ContractorListGridService
+  ) {}
 
   resolve() {
     this.contractorListGridService.loadAllDistributors();

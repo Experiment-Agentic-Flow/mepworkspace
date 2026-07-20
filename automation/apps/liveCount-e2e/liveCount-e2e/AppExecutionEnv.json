@@ -2,7 +2,7 @@
   "ExecutionType": "remote",
   "ExecutionEnvironment": "DevEnv.json",
   "UseAzureAppConfig": true,
-  "AzureAppConfigDomains": [ "Estimating" ],
-  "AzureAppConfigNamespaces": [ "LiveCountE2E" ],
+  "AzureAppConfigDomains": ["Estimating"],
+  "AzureAppConfigNamespaces": ["LiveCountE2E"],
   "AzureAppConfigEnvironment": "dev"
 }

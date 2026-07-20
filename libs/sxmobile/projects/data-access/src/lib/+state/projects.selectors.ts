@@ -47,16 +47,13 @@ const getActiveFilters = createSelector(
   }
 );
 
-const getActiveFiltersCount = createSelector(
-  getActiveFilters,
-  (filters) => {
-    let filtersCount = 0;
-    Object.keys(filters).forEach(key => {
-      filtersCount += (filters[key]?.length || 0);
-    })
-    return filtersCount;
-  }
-);
+const getActiveFiltersCount = createSelector(getActiveFilters, (filters) => {
+  let filtersCount = 0;
+  Object.keys(filters).forEach((key) => {
+    filtersCount += filters[key]?.length || 0;
+  });
+  return filtersCount;
+});
 
 const getProductsTotalItems = createSelector(getProducts, (state) => state?.totalItems);
 const getProductsTotalPages = createSelector(getProducts, (state) => state?.totalPages);

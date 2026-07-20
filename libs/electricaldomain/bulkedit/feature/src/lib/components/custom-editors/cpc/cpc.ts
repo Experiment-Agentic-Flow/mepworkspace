@@ -1,15 +1,21 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, OnDestroy, input, inject, CUSTOM_ELEMENTS_SCHEMA, effect, signal, computed } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  OnDestroy,
+  input,
+  inject,
+  CUSTOM_ELEMENTS_SCHEMA,
+  effect,
+  signal,
+  computed,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSelectModule } from '@angular/material/select';
 import { MatToolbar } from '@angular/material/toolbar';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import {
-  CableFacade,
-  Cpc,
-  CpcOptions,
-} from '@hcworkspace/electricaldomain/cable/data-access';
+import { CableFacade, Cpc, CpcOptions } from '@hcworkspace/electricaldomain/cable/data-access';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { DxPopupModule, DxButtonModule, DxLoadIndicatorModule } from 'devextreme-angular';
 import { BulkEditFacade, DisplayableCpc } from '@hcworkspace/electricaldomain/bulkedit/data-access';
@@ -34,7 +40,7 @@ defineCustomElements();
     MatSelectModule,
     OverrideButtonsComponent,
     NumberWithUnitsPipe,
-    DxLoadIndicatorModule
+    DxLoadIndicatorModule,
   ],
 
   templateUrl: './cpc.html',
@@ -49,7 +55,7 @@ export class CustomCpcEditorComponent implements OnInit {
 
   cpc: Cpc = {};
   cpcOpts: CpcOptions = {};
-  
+
   private readonly bulkEditFacade = inject(BulkEditFacade);
   private readonly cableFacade = inject(CableFacade);
   private readonly translocoService = inject(TranslocoService);
@@ -62,14 +68,15 @@ export class CustomCpcEditorComponent implements OnInit {
   readonly isSaveDisabledSignal = computed(() => this.isSepAndIntChecked() || this.areNoneCheckedVar());
 
   constructor() {
-    this.cpc = { separateConductor: { isUsed: false, isAuto: false, sizeId: -1 }, 
-                 integralConductor: { isUsed: false }, 
-                 sheathedConductor: { isUsed: false }, 
-                 armouredConductor: { isUsed: false }, 
-                 metallicConduit: { isUsed: false }, 
-                 metallicTrunking: { isUsed: false }, 
-                 earthConductor: { isUsed: false } };
-    
+    this.cpc = {
+      separateConductor: { isUsed: false, isAuto: false, sizeId: -1 },
+      integralConductor: { isUsed: false },
+      sheathedConductor: { isUsed: false },
+      armouredConductor: { isUsed: false },
+      metallicConduit: { isUsed: false },
+      metallicTrunking: { isUsed: false },
+      earthConductor: { isUsed: false },
+    };
   }
   ngOnInit(): void {
     this.showPopup = true;
@@ -82,7 +89,6 @@ export class CustomCpcEditorComponent implements OnInit {
     let cableId = this.selectedCableId();
     const options = this.bulkEditFacade.rowOptionsSignal()[cableId ?? ''];
     this.cpcOpts = options?.options?.cpc;
-
   });
 
   onSave(): void {
@@ -91,9 +97,13 @@ export class CustomCpcEditorComponent implements OnInit {
     // Compute the display text for the updated CPC value so DevExtreme
     // renders the correct text immediately after the editor closes.
     const separateSizeDisplayName = this.resolveSeparateSizeDisplayName();
-    const displayableCpc: DisplayableCpc = separateSizeDisplayName !== null ? { separateConductorSizeDisplayName: separateSizeDisplayName } : null;
+    const displayableCpc: DisplayableCpc =
+      separateSizeDisplayName !== null ? { separateConductorSizeDisplayName: separateSizeDisplayName } : null;
 
-    this.cellInfoIp().setValue({ cpc: this.cpc, displayableCpc: { separateConductorSizeDisplayName: separateSizeDisplayName } as DisplayableCpc }); // This causes the RowUpdating event to fire in the grid.
+    this.cellInfoIp().setValue({
+      cpc: this.cpc,
+      displayableCpc: { separateConductorSizeDisplayName: separateSizeDisplayName } as DisplayableCpc,
+    }); // This causes the RowUpdating event to fire in the grid.
     this.cellInfoIp().component?.closeEditCell(); // Manually close the popup after saving
   }
 
@@ -110,9 +120,8 @@ export class CustomCpcEditorComponent implements OnInit {
     if (sizeId == null || !opts) {
       return null;
     }
-    return opts.find(opt => opt.value === sizeId)?.displayValue ?? null;
+    return opts.find((opt) => opt.value === sizeId)?.displayValue ?? null;
   }
-
 
   onCancel(): void {
     this.showPopup = false;
@@ -140,8 +149,8 @@ export class CustomCpcEditorComponent implements OnInit {
   //#endregion
 
   //#region Separate CPC specific methods
-  updateSeparateCpcIsUsed(checked: boolean) {    
-    if(this.cpc?.separateConductor == null) {
+  updateSeparateCpcIsUsed(checked: boolean) {
+    if (this.cpc?.separateConductor == null) {
       return;
     }
     this.cpc.separateConductor.isUsed = checked;
@@ -149,14 +158,14 @@ export class CustomCpcEditorComponent implements OnInit {
   }
 
   onUpdateSeparateCpcIsAuto(isAuto: boolean) {
-    if(this.cpc?.separateConductor == null) {
+    if (this.cpc?.separateConductor == null) {
       return;
     }
     this.cpc.separateConductor.isAuto = !isAuto;
   }
 
   onUpdateSeparateCpcSizeId(event: number) {
-    if(this.cpc?.separateConductor == null) {
+    if (this.cpc?.separateConductor == null) {
       return;
     }
     this.cpc.separateConductor.sizeId = event;
@@ -182,7 +191,7 @@ export class CustomCpcEditorComponent implements OnInit {
 
   //#region Integral CPC specific methods
   updateIntegralCpc(isChecked: boolean): void {
-    if(this.cpc?.integralConductor == null) {
+    if (this.cpc?.integralConductor == null) {
       return;
     }
     this.cpc.integralConductor.isUsed = isChecked;
@@ -192,7 +201,7 @@ export class CustomCpcEditorComponent implements OnInit {
 
   //#region Sheathed CPC specific methods
   updateSheathedCpc(isChecked: boolean): void {
-    if(this.cpc?.sheathedConductor == null) {
+    if (this.cpc?.sheathedConductor == null) {
       return;
     }
     this.cpc.sheathedConductor.isUsed = isChecked;
@@ -202,7 +211,7 @@ export class CustomCpcEditorComponent implements OnInit {
 
   //#region Armoured CPC specific methods
   updateArmouredCpc(isChecked: boolean): void {
-    if(this.cpc?.armouredConductor == null) {
+    if (this.cpc?.armouredConductor == null) {
       return;
     }
     this.cpc.armouredConductor.isUsed = isChecked;
@@ -212,7 +221,7 @@ export class CustomCpcEditorComponent implements OnInit {
 
   //#region Metallic Conduit CPC specific methods
   updateMetallicConduitCpc(isChecked: boolean): void {
-    if(this.cpc?.metallicConduit == null) {
+    if (this.cpc?.metallicConduit == null) {
       return;
     }
     this.cpc.metallicConduit.isUsed = isChecked;
@@ -222,7 +231,7 @@ export class CustomCpcEditorComponent implements OnInit {
 
   //#region Metallic Trunking CPC specific methods
   updateMetallicTrunkingCpc(isChecked: boolean): void {
-    if(this.cpc?.metallicTrunking == null) {
+    if (this.cpc?.metallicTrunking == null) {
       return;
     }
 
@@ -233,7 +242,7 @@ export class CustomCpcEditorComponent implements OnInit {
 
   //#region Earth CPC specific methods
   updateEarthCpc(isChecked: boolean): void {
-    if(this.cpc?.earthConductor == null) {
+    if (this.cpc?.earthConductor == null) {
       return;
     }
 

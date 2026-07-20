@@ -68,14 +68,11 @@ describe('ProjectsFacade', () => {
 
     mockBoms = {
       itemCount: 2,
-      items: [
-        mockBom1,
-        mockBom2
-    ] as BomModel[],
+      items: [mockBom1, mockBom2] as BomModel[],
       pageNumber: 1,
       pageSize: 1,
       totalItems: 2,
-      totalPages: 1
+      totalPages: 1,
     } as Paginated<BomModel>;
 
     mockErpProjectsResponse = {
@@ -108,48 +105,46 @@ describe('ProjectsFacade', () => {
           id: 'orderLine-id',
           isDeleted: false,
           orderId: 'order-id',
-          quantity: 1
-        } as OrderLineModel
+          quantity: 1,
+        } as OrderLineModel,
       ] as OrderLineModel[],
       pricing: {
         uomQuantity: 1,
         sourcePrice: 10,
         supplierPrice: 1000,
-        unitPrice: 1000
+        unitPrice: 1000,
       } as Pricing,
       product: {
         description: 'description',
         manufacturerName: 'manufacturer-name',
         type: 'type',
-        size: 'size'
+        size: 'size',
       } as Product,
       quantity: 20,
       references: [
         {
           source: 'source',
-          identifier: 'identifier'
-        } as CrossReference
+          identifier: 'identifier',
+        } as CrossReference,
       ] as CrossReference[],
       supplier: {
         id: 'supplier-id',
         name: 'supplier-name',
-        accountNumber: 'account-number'
+        accountNumber: 'account-number',
       } as Supplier,
       workBreakdown: {
         phase: 'phase',
-        costCode: 'costCode'
-      } as WorkBreakDown
-    } as BomLineResponse
+        costCode: 'costCode',
+      } as WorkBreakDown,
+    } as BomLineResponse;
 
     mockBomLines = {
       itemCount: 2,
-      items: [
-        mockBomLine
-    ] as BomLineResponse[],
+      items: [mockBomLine] as BomLineResponse[],
       pageNumber: 1,
       pageSize: 1,
       totalItems: 1,
-      totalPages: 1
+      totalPages: 1,
     } as Paginated<BomLineResponse>;
 
     mockBomLinesBatch = {
@@ -159,15 +154,20 @@ describe('ProjectsFacade', () => {
       items: [
         {
           identifier: mockBomLine.id,
-          item: mockBomLine
-        }
-      ]
+          item: mockBomLine,
+        },
+      ],
     } as BatchResponse<BomLineResponse>;
 
     actions$ = new ReplaySubject(1);
 
     TestBed.configureTestingModule({
-      providers: [SxuiProjectsFacade, provideMockStore(), provideMockActions(() => actions$), { provide: ProjectsService, useValue: projectsService }],
+      providers: [
+        SxuiProjectsFacade,
+        provideMockStore(),
+        provideMockActions(() => actions$),
+        { provide: ProjectsService, useValue: projectsService },
+      ],
     });
 
     store = TestBed.inject(Store) as MockStore<ProjectsPartialState>;
@@ -207,7 +207,9 @@ describe('ProjectsFacade', () => {
 
       subject.loadBoms('id');
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(SxuiProjectsActions.loadBoms({ projectId: 'id', pageNumber: 1, pageSize: 100 }));
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        SxuiProjectsActions.loadBoms({ projectId: 'id', pageNumber: 1, pageSize: 100 })
+      );
     });
 
     it('should dispatch an action to load BOMs with custom pageNumber and pageSize', () => {
@@ -217,7 +219,9 @@ describe('ProjectsFacade', () => {
 
       subject.loadBoms(undefined, 2, 20);
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(SxuiProjectsActions.loadBoms({ projectId: '', pageNumber: 2, pageSize: 20 }));
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        SxuiProjectsActions.loadBoms({ projectId: '', pageNumber: 2, pageSize: 20 })
+      );
     });
 
     it('should return list of BOMs', () => {
@@ -303,7 +307,9 @@ describe('ProjectsFacade', () => {
       const subject = TestBed.inject(SxuiProjectsFacade);
       subject.loadBomLines('bomId', 1, 1);
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(SxuiProjectsActions.loadBomLines({ bomId: 'bomId', pageNumber: 1, pageSize: 1 }));
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        SxuiProjectsActions.loadBomLines({ bomId: 'bomId', pageNumber: 1, pageSize: 1 })
+      );
     });
   });
 
@@ -314,7 +320,9 @@ describe('ProjectsFacade', () => {
       const subject = TestBed.inject(SxuiProjectsFacade);
       subject.loadBomLinesBatch({ bomLineIds: ['id-1'] });
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(SxuiProjectsActions.loadBomLinesBatch({ request: { bomLineIds: ['id-1'] } }));
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        SxuiProjectsActions.loadBomLinesBatch({ request: { bomLineIds: ['id-1'] } })
+      );
     });
   });
 
@@ -323,13 +331,15 @@ describe('ProjectsFacade', () => {
       const storeMock = TestBed.inject(Store);
       storeMock.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(SxuiProjectsFacade);
-      const operations =  [{op: 'add', path: '/costCode', value: '123' }] as UpdateBomLineRequest[];
+      const operations = [{ op: 'add', path: '/costCode', value: '123' }] as UpdateBomLineRequest[];
       subject.updateBomLine('bomLineId', operations);
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(SxuiProjectsActions.updateBomLine(
-        { bomLineId: 'bomLineId',
-          operations: [{op: 'add', path: '/costCode', value: '123' }] as UpdateBomLineRequest[]
-        }));
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        SxuiProjectsActions.updateBomLine({
+          bomLineId: 'bomLineId',
+          operations: [{ op: 'add', path: '/costCode', value: '123' }] as UpdateBomLineRequest[],
+        })
+      );
     });
   });
 
@@ -341,7 +351,9 @@ describe('ProjectsFacade', () => {
       const subject = TestBed.inject(SxuiProjectsFacade);
       subject.selectedBomLines([mockBomLine]);
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(SxuiProjectsActions.selectedBomLines({ selectedBomLines: [mockBomLine] }));
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        SxuiProjectsActions.selectedBomLines({ selectedBomLines: [mockBomLine] })
+      );
     });
   });
 
@@ -353,7 +365,9 @@ describe('ProjectsFacade', () => {
       const subject = TestBed.inject(SxuiProjectsFacade);
       subject.selectedBoms([mockBom1, mockBom2]);
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(SxuiProjectsActions.selectedBoms({ selectedBoms: [mockBom1, mockBom2] }));
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        SxuiProjectsActions.selectedBoms({ selectedBoms: [mockBom1, mockBom2] })
+      );
     });
   });
 
@@ -369,18 +383,23 @@ describe('ProjectsFacade', () => {
         PriceQuantity: 123,
         ProductType: 'ProductType',
         Size: 'Size',
-        CrossReferences: [{
-          source: 'Topaz',
-          identifier: '123'
-        },{
-          source: 'Topaz',
-          identifier: '123'
-        }]
+        CrossReferences: [
+          {
+            source: 'Topaz',
+            identifier: '123',
+          },
+          {
+            source: 'Topaz',
+            identifier: '123',
+          },
+        ],
       } as BomLineInterface;
 
       subject.addNewBomLines('bomId', [mapped]);
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(SxuiProjectsActions.addNewBomLines({ bomId: 'bomId', value: [mapped]}));
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        SxuiProjectsActions.addNewBomLines({ bomId: 'bomId', value: [mapped] })
+      );
     });
   });
 
@@ -390,9 +409,11 @@ describe('ProjectsFacade', () => {
       storeMock.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(SxuiProjectsFacade);
 
-      subject.deleteBomLines({Ids: ['bom-line-id-1', 'bom-line-id-2']});
+      subject.deleteBomLines({ Ids: ['bom-line-id-1', 'bom-line-id-2'] });
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(SxuiProjectsActions.deleteBomLines({operation: {Ids: ['bom-line-id-1', 'bom-line-id-2']}}));
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        SxuiProjectsActions.deleteBomLines({ operation: { Ids: ['bom-line-id-1', 'bom-line-id-2'] } })
+      );
     });
   });
 
@@ -493,11 +514,35 @@ describe('ProjectsFacade', () => {
       const storeMock = TestBed.inject(Store);
       storeMock.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(SxuiProjectsFacade);
-      subject.createBomDefinition({createdByName: '', sourceId: '', applicationName: '', projectId: '', description: '', name: '', costCode: ''},
-      new File([], ''), JobContentsSource.Estimation);
+      subject.createBomDefinition(
+        {
+          createdByName: '',
+          sourceId: '',
+          applicationName: '',
+          projectId: '',
+          description: '',
+          name: '',
+          costCode: '',
+        },
+        new File([], ''),
+        JobContentsSource.Estimation
+      );
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(SxuiProjectsActions.createBomDefinition({createdByName: '', sourceId: '', applicationName: '', projectId: '', description: '', name: '', costCode: ''},
-      new File([], ''), JobContentsSource.Estimation));
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        SxuiProjectsActions.createBomDefinition(
+          {
+            createdByName: '',
+            sourceId: '',
+            applicationName: '',
+            projectId: '',
+            description: '',
+            name: '',
+            costCode: '',
+          },
+          new File([], ''),
+          JobContentsSource.Estimation
+        )
+      );
     });
   });
 
@@ -522,7 +567,7 @@ describe('ProjectsFacade', () => {
       actions$.next(SxuiProjectsActions.createBomDefinitionSuccess({ bomDefinitionId: 'id' }));
 
       expect(emits[0]).toEqual(SxuiProjectsActions.createBomDefinitionSuccess({ bomDefinitionId: 'id' }));
-    })
+    });
   });
 
   describe('isLoadBomLinesSuccess$', () => {
@@ -687,8 +732,7 @@ describe('ProjectsFacade', () => {
       const subject = TestBed.inject(SxuiProjectsFacade);
       subject.startBomImport(true);
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(
-        SxuiProjectsActions.bomImportStarted({ bomImportStarted: true }));
+      expect(storeMock.dispatch).toHaveBeenCalledWith(SxuiProjectsActions.bomImportStarted({ bomImportStarted: true }));
     });
   });
 
@@ -724,7 +768,6 @@ describe('ProjectsFacade', () => {
   });
 
   describe('isAddNewBomLinesFailure$', () => {
-
     it('should capture add new bom lines failure action', () => {
       const subject = TestBed.inject(SxuiProjectsFacade);
       const emits = [];
@@ -737,15 +780,14 @@ describe('ProjectsFacade', () => {
   });
 
   describe('isDeleteBomSuccess$', () => {
-
     it('should capture delete BOM success action', () => {
       const subject = TestBed.inject(SxuiProjectsFacade);
       const emits = [];
       subject.isDeleteBomSuccess$.subscribe((success) => emits.push(success));
 
-      actions$.next(SxuiProjectsActions.deleteBomSuccess({bomId: 'testId'}));
+      actions$.next(SxuiProjectsActions.deleteBomSuccess({ bomId: 'testId' }));
 
-      expect(emits[0]).toEqual(SxuiProjectsActions.deleteBomSuccess({bomId: 'testId'}));
+      expect(emits[0]).toEqual(SxuiProjectsActions.deleteBomSuccess({ bomId: 'testId' }));
     });
   });
 
@@ -757,7 +799,7 @@ describe('ProjectsFacade', () => {
 
       subject.deleteBom('bom-line-id-1');
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(SxuiProjectsActions.deleteBom({bomId: 'bom-line-id-1'}));
+      expect(storeMock.dispatch).toHaveBeenCalledWith(SxuiProjectsActions.deleteBom({ bomId: 'bom-line-id-1' }));
     });
   });
 

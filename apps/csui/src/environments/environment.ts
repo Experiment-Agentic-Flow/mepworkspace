@@ -20,14 +20,14 @@ export const environment: IEnvironment = {
   productId: '54293f71-d243-4087-bce4-d12196da027f',
   production: false,
   redirectUrl: 'http://localhost:4200/login',
-  regionLocales:  <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB' },
+  regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB' },
   region: 'NA',
   termsCommonTag: 'MEP-COMMON',
   tpaasUrl:
     'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20Construction-Specifications-UI-preprod&response_type=code&redirect_uri=',
   type: 'dev',
-   mantaEmailServiceURI: 'https://dev-services.trimbleplatform.ninja/emails',
-   features: {
+  mantaEmailServiceURI: 'https://dev-services.trimbleplatform.ninja/emails',
+  features: {
     showBreadcrumbs: false,
     useLicenseV4: LicenseV4Using.Off,
     isProjectAddressVisible: false,

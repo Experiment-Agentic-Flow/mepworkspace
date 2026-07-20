@@ -19,7 +19,7 @@ export class TakeoffAuditTrailGridNaElectricalConfig implements OnDestroy {
   constructor(
     private columnDefinitions: TakeoffAuditTrailGridColumnDefinition,
     private translocoService: TranslocoService,
-    private hcuiEstiamtesApi: HcuiEstimatesApi,
+    private hcuiEstiamtesApi: HcuiEstimatesApi
   ) {
     this.hcuiEstiamtesApi.currencySymbol$.pipe(takeUntil(this.unsubscribe$)).subscribe((currencySymbol) => {
       this.options = createGridOptions({

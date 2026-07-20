@@ -8,7 +8,6 @@ describe('Request License Actions', () => {
     expect(action.value).toBe(value);
   });
 
-  
   it('should create requestedLicenseEffectsInit action', () => {
     const action = RequestLicenseActions.requestedLicenseEffectsInit();
     expect(action.type).toBe('[Request License] Init');

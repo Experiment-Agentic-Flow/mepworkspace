@@ -15,7 +15,7 @@ describe('HcuiTakeoffEstimateUiModule', () => {
       imports: [HcuiTakeoffEstimateUiModule.forRoot()],
     }).compileComponents();
   });
-  
+
   TestBed.configureTestingModule({
     providers: [{ provide: WindowToken, useValue: mockWindow }],
   });

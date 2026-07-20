@@ -48,7 +48,7 @@ describe('ApplyIdComponent', () => {
         { provide: APPLY_ID_FACADE_TOKEN, useValue: mockApplyIdFacade },
         { provide: ActivatedRoute, useValue: mockActivatedRoute },
         { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();

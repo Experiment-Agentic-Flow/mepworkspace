@@ -32,5 +32,5 @@ export const environment: IEnvironment = {
   },
   tsoGetAccountUrl: 'https://auth-tsl.dev.tradeservice.com/json/reply/GetAccount ',
   tsoSyncAccountUrl: 'https://auth-tsl.dev.tradeservice.com/json/reply/SyncTSO',
-  hideFailureToast: true
+  hideFailureToast: true,
 };

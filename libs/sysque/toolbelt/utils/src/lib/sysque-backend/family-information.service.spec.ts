@@ -2,15 +2,15 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { TestBed } from "@angular/core/testing";
-import { DotNetRequestMessageService } from "@mep/web-browser-bridge";
-import { FamilyInformationService } from "./family-information.service";
+import { TestBed } from '@angular/core/testing';
+import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
+import { FamilyInformationService } from './family-information.service';
 
 describe('FamilyInformationService', () => {
   let dotNetRequestMessageService: DotNetRequestMessageService;
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [FamilyInformationService]
+      providers: [FamilyInformationService],
     });
     dotNetRequestMessageService = TestBed.inject(DotNetRequestMessageService);
   });
@@ -181,4 +181,3 @@ describe('FamilyInformationService', () => {
     expect(spy).toHaveBeenCalled();
   });
 });
-

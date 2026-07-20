@@ -4,7 +4,15 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { SupplyFacade, ViewSupply } from '@hcworkspace/electricaldomain/supply/data-access';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
-import { ElectricalConnectionType, SpecificPhase, SelectionOptions, NumberOptions, VoltageDropMode, VoltageDropSupplyType, VoltageDropSettingsOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import {
+  ElectricalConnectionType,
+  SpecificPhase,
+  SelectionOptions,
+  NumberOptions,
+  VoltageDropMode,
+  VoltageDropSupplyType,
+  VoltageDropSettingsOptions,
+} from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { signal, provideZoneChangeDetection } from '@angular/core';
 
@@ -16,12 +24,12 @@ describe('SupplyConnectionVoltageComponent', () => {
     available: true,
     availableOptions: [],
     notAvailableReason: '',
-  } 
+  };
   let specificPhaseOpts: SelectionOptions<SpecificPhase> = {
     available: true,
     availableOptions: [],
     notAvailableReason: '',
-  }
+  };
 
   let dummyNumberOpts: NumberOptions = {
     available: true,
@@ -32,24 +40,29 @@ describe('SupplyConnectionVoltageComponent', () => {
     minValue: 230,
     minValueInclusive: true,
     selectAlternativeStep: 1,
-    preferredAlternativeValue: 230, 
-    notAvailableReason: ''
-  }
+    preferredAlternativeValue: 230,
+    notAvailableReason: '',
+  };
 
   let supply: ViewSupply = {
     nominalSinglePhaseVoltage: 100,
     nominalThreePhaseVoltage: 200,
-    voltageDropSettings: { addAdditionalDropAllowance: false, limitsPercent: 5, voltageDropMode: VoltageDropMode.Standard, supplyType: VoltageDropSupplyType.Private}
-  }
+    voltageDropSettings: {
+      addAdditionalDropAllowance: false,
+      limitsPercent: 5,
+      voltageDropMode: VoltageDropMode.Standard,
+      supplyType: VoltageDropSupplyType.Private,
+    },
+  };
 
-  let voltageDropSettingsOpts : VoltageDropSettingsOptions = {
-    addAdditionalDropAllowance: {available: true, notAvailableReason: ''},
+  let voltageDropSettingsOpts: VoltageDropSettingsOptions = {
+    addAdditionalDropAllowance: { available: true, notAvailableReason: '' },
     limitsPercent: dummyNumberOpts,
     minVoltageDropLimits: dummyNumberOpts,
-    supplyType: {available: true, availableOptions: [], notAvailableReason: ''},
+    supplyType: { available: true, availableOptions: [], notAvailableReason: '' },
     voltageDropLimits: dummyNumberOpts,
-    voltageDropMode: {available: true, availableOptions: [], notAvailableReason: ''}
-  }
+    voltageDropMode: { available: true, availableOptions: [], notAvailableReason: '' },
+  };
 
   beforeEach(async () => {
     supplyFacade = MockService(SupplyFacade);
@@ -64,12 +77,18 @@ describe('SupplyConnectionVoltageComponent', () => {
     supplyFacade.inputEnabledSignal = signal(true);
 
     await TestBed.configureTestingModule({
-      imports: [SupplyConnectionVoltageComponent,TranslocoTestingModule.forRoot({
-        langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }
-      }),],
-      providers:[provideMockStore({}), {provide: SupplyFacade, useValue: supplyFacade},
-        provideZoneChangeDetection()
-      ]
+      imports: [
+        SupplyConnectionVoltageComponent,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: { availableLangs: ['en'], defaultLang: 'en' },
+        }),
+      ],
+      providers: [
+        provideMockStore({}),
+        { provide: SupplyFacade, useValue: supplyFacade },
+        provideZoneChangeDetection(),
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(SupplyConnectionVoltageComponent);

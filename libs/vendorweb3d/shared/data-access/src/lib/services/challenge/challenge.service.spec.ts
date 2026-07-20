@@ -72,7 +72,7 @@ describe('ChallengeService', () => {
     it('should resolve with payload when verified', async () => {
       const promise = challengeService.getAltchaChallenge();
       const event = new CustomEvent('statechange', {
-        detail: { state: 'verified', payload: 'token123' }
+        detail: { state: 'verified', payload: 'token123' },
       });
 
       const handler = (widget.addEventListener as jest.Mock).mock.calls[0][1];
@@ -86,7 +86,7 @@ describe('ChallengeService', () => {
     it('should reject with "Altcha unverified" when state is unverified', async () => {
       const promise = challengeService.getAltchaChallenge();
       const event = new CustomEvent('statechange', {
-        detail: { state: 'unverified' }
+        detail: { state: 'unverified' },
       });
 
       const handler = (widget.addEventListener as jest.Mock).mock.calls[0][1];
@@ -100,7 +100,7 @@ describe('ChallengeService', () => {
     it('should reject with error message when state is error', async () => {
       const promise = challengeService.getAltchaChallenge();
       const event = new CustomEvent('statechange', {
-        detail: { state: 'error', error: 'Something went wrong' }
+        detail: { state: 'error', error: 'Something went wrong' },
       });
 
       const handler = (widget.addEventListener as jest.Mock).mock.calls[0][1];
@@ -114,7 +114,7 @@ describe('ChallengeService', () => {
     it('should reject with unexpected event message for unknown state', async () => {
       const promise = challengeService.getAltchaChallenge();
       const event = new CustomEvent('statechange', {
-        detail: { state: 'unknown' }
+        detail: { state: 'unknown' },
       });
 
       const handler = (widget.addEventListener as jest.Mock).mock.calls[0][1];
@@ -128,14 +128,16 @@ describe('ChallengeService', () => {
     it('should not resolve or reject when state is verifying', async () => {
       const promise = challengeService.getAltchaChallenge();
       const event = new CustomEvent('statechange', {
-        detail: { state: 'verifying' }
+        detail: { state: 'verifying' },
       });
 
       const handler = (widget.addEventListener as jest.Mock).mock.calls[0][1];
       handler(event);
 
       let settled = false;
-      promise.finally(() => { settled = true; });
+      promise.finally(() => {
+        settled = true;
+      });
 
       await new Promise((resolve) => setTimeout(resolve, 100));
       expect(settled).toBe(false);

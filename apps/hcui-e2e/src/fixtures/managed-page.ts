@@ -62,9 +62,9 @@
  *   5. `_interTestUiRecovery` after — final sanitize (all tests)
  */
 
-import * as path from "path";
-import { type Page, type TestInfo } from "@playwright/test";
-import { AllEstimatesPage } from "../pages/all-estimates.page";
+import * as path from 'path';
+import { type Page, type TestInfo } from '@playwright/test';
+import { AllEstimatesPage } from '../pages/all-estimates.page';
 
 // ─── Public Types ─────────────────────────────────────────────────────────────
 
@@ -98,7 +98,7 @@ export interface WorkerState {
  *   `"graphical"` — canvas-based takeoff via `/graphical-takeoff`.
  *   `"standard"`  — grid-based takeoff via `/estimate-takeoff`.
  */
-export type TestProfile = "graphical" | "standard";
+export type TestProfile = 'graphical' | 'standard';
 
 // ─── Spinner / Overlay Budgets ────────────────────────────────────────────────
 
@@ -142,9 +142,9 @@ const SPINNER_BUDGETS = {
  * ```
  */
 export function resolveTestProfile(testInfo: TestInfo): TestProfile {
-  if (testInfo.tags.includes("@graphical")) return "graphical";
-  if (testInfo.tags.includes("@standard")) return "standard";
-  return path.basename(testInfo.file).startsWith("graphical-") ? "graphical" : "standard";
+  if (testInfo.tags.includes('@graphical')) return 'graphical';
+  if (testInfo.tags.includes('@standard')) return 'standard';
+  return path.basename(testInfo.file).startsWith('graphical-') ? 'graphical' : 'standard';
 }
 
 // ─── DevExtreme Overlay Dismissal ────────────────────────────────────────────
@@ -176,17 +176,19 @@ export function resolveTestProfile(testInfo: TestInfo): TestProfile {
  * `.catch(() => undefined)` so a `page.close()` mid-teardown never throws.
  */
 async function dismissDevExtremeOverlays(page: Page): Promise<void> {
-  const wrapperSel = ".dx-overlay-wrapper:visible";
+  const wrapperSel = '.dx-overlay-wrapper:visible';
   const closeBtnSel =
-    ".dx-overlay-wrapper .dx-closebutton:visible, " +
-    ".dx-overlay-wrapper [aria-label='Close']:visible";
+    '.dx-overlay-wrapper .dx-closebutton:visible, ' + ".dx-overlay-wrapper [aria-label='Close']:visible";
 
   for (let pass = 0; pass < 3; pass++) {
-    const count = await page.locator(wrapperSel).count().catch(() => 0);
+    const count = await page
+      .locator(wrapperSel)
+      .count()
+      .catch(() => 0);
     if (count === 0) break;
 
     // Pass 1 — keyboard
-    await page.keyboard.press("Escape").catch(() => undefined);
+    await page.keyboard.press('Escape').catch(() => undefined);
 
     // Pass 2 — close button (if visible)
     const btn = page.locator(closeBtnSel).first();
@@ -198,24 +200,24 @@ async function dismissDevExtremeOverlays(page: Page): Promise<void> {
     await page
       .locator(wrapperSel)
       .first()
-      .waitFor({ state: "hidden", timeout: 1_500 })
+      .waitFor({ state: 'hidden', timeout: 1_500 })
       .catch(() => undefined);
   }
 
   // Pass 3 — DOM poison-pill: forcibly detach any survivors from the layout tree.
   // Triggered only when the keyboard + button passes fail (broken close handler).
-  const surviving = await page.locator(wrapperSel).count().catch(() => 0);
+  const surviving = await page
+    .locator(wrapperSel)
+    .count()
+    .catch(() => 0);
   if (surviving > 0) {
     await page
       .evaluate(() => {
-        document
-          .querySelectorAll<HTMLElement>(".dx-overlay-wrapper")
-          .forEach((el) => el.remove());
+        document.querySelectorAll<HTMLElement>('.dx-overlay-wrapper').forEach((el) => el.remove());
       })
       .catch(() => undefined);
     console.warn(
-      `[managedPage] Poison-pill applied: removed ${surviving} stuck ` +
-        `DevExtreme overlay wrapper(s) from the DOM.`
+      `[managedPage] Poison-pill applied: removed ${surviving} stuck ` + `DevExtreme overlay wrapper(s) from the DOM.`
     );
   }
 }
@@ -241,23 +243,21 @@ async function dismissDevExtremeOverlays(page: Page): Promise<void> {
  */
 async function settleGlobalBusyOverlays(page: Page): Promise<void> {
   await page
-    .locator(".dx-loadpanel")
+    .locator('.dx-loadpanel')
     .first()
-    .waitFor({ state: "hidden", timeout: SPINNER_BUDGETS.dxLoadPanel })
+    .waitFor({ state: 'hidden', timeout: SPINNER_BUDGETS.dxLoadPanel })
     .catch(() => undefined);
 
   // 10 s budget — fail-fast drop-out. On timeout, forcibly remove the
   // spinner from the DOM so it cannot block the recovery navigate.
   await page
-    .locator(".mep-spinner-background")
+    .locator('.mep-spinner-background')
     .first()
-    .waitFor({ state: "hidden", timeout: SPINNER_BUDGETS.mepSpinnerBackground })
+    .waitFor({ state: 'hidden', timeout: SPINNER_BUDGETS.mepSpinnerBackground })
     .catch(async () => {
       await page
         .evaluate(() => {
-          document
-            .querySelectorAll<HTMLElement>(".mep-spinner-background")
-            .forEach((el) => el.remove());
+          document.querySelectorAll<HTMLElement>('.mep-spinner-background').forEach((el) => el.remove());
         })
         .catch(() => undefined);
       console.warn(
@@ -267,9 +267,9 @@ async function settleGlobalBusyOverlays(page: Page): Promise<void> {
     });
 
   await page
-    .locator("mep-connection-interrupted")
+    .locator('mep-connection-interrupted')
     .first()
-    .waitFor({ state: "hidden", timeout: SPINNER_BUDGETS.connectionInterrupted })
+    .waitFor({ state: 'hidden', timeout: SPINNER_BUDGETS.connectionInterrupted })
     .catch(() => undefined);
 }
 
@@ -355,9 +355,7 @@ export async function recoverManagedPageBefore(
 ): Promise<void> {
   // Guard: skip entirely if the page is already closed (worker teardown).
   if (page.isClosed()) {
-    console.warn(
-      `[managedPage] Pre-test recovery skipped for "${testLabel}": page is already closed.`
-    );
+    console.warn(`[managedPage] Pre-test recovery skipped for "${testLabel}": page is already closed.`);
     return;
   }
 
@@ -381,7 +379,7 @@ export async function recoverManagedPageBefore(
   // ensure the grid snapshot is fresh and the NgRx bootstrap chain has
   // completed before this test's first action fires.
   console.log(
-    `[managedPage] Previous test failed (profile: ${prevProfile ?? "unknown"} → ${profile}). ` +
+    `[managedPage] Previous test failed (profile: ${prevProfile ?? 'unknown'} → ${profile}). ` +
       `Running full bootstrap recovery before "${testLabel}".`
   );
 
@@ -435,8 +433,7 @@ export function recordManagedPageOutcome(
     return;
   }
 
-  const testFailed =
-    testInfo.status !== "passed" && testInfo.status !== "skipped";
+  const testFailed = testInfo.status !== 'passed' && testInfo.status !== 'skipped';
 
   workerState.lastTestFailed = testFailed;
   workerState.lastTestProfile = profile;

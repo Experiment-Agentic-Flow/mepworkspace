@@ -22,11 +22,13 @@ import { HttpClient, HttpClientModule } from '@angular/common/http';
   ],
   providers: [SinglelinediagramFacade],
 })
-
 export class ElectricaldomainSinglelinediagramDataAccessModule {
-  static forRoot(config: SingleLineDiagramDataAccessConfig): ModuleWithProviders<ElectricaldomainSinglelinediagramDataAccessModule> {
-  return {
-    ngModule: ElectricaldomainSinglelinediagramDataAccessModule,
-    providers: [{ provide: SingleLineDiagramDataAccessConfig, useValue: config }]
-  };
-}}
+  static forRoot(
+    config: SingleLineDiagramDataAccessConfig
+  ): ModuleWithProviders<ElectricaldomainSinglelinediagramDataAccessModule> {
+    return {
+      ngModule: ElectricaldomainSinglelinediagramDataAccessModule,
+      providers: [{ provide: SingleLineDiagramDataAccessConfig, useValue: config }],
+    };
+  }
+}

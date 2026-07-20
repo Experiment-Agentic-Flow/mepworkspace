@@ -4,7 +4,11 @@ import { CableEntity, CableFacade, ViewCable } from '@hcworkspace/electricaldoma
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { provideMockStore } from '@ngrx/store/testing';
 import { languageEnglish } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
-import { EarthFaultDisconnectionTimeOptions, ElectricalConnectionType, SelectionOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import {
+  EarthFaultDisconnectionTimeOptions,
+  ElectricalConnectionType,
+  SelectionOptions,
+} from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { of } from 'rxjs';
 import { CableConnectionComponent } from './cable-connection.component';
 
@@ -16,27 +20,42 @@ describe('CableConnectionComponent', () => {
     maxDisconnectionTimeMode: {
       availableOptions: [],
       available: false,
-      notAvailableReason: ''
+      notAvailableReason: '',
     },
     disconnectionTime: {
       availableOptions: [],
       available: false,
-      notAvailableReason: ''
+      notAvailableReason: '',
     },
     autoDisconnectionTime: null,
     autoDisconnectionTimeString: '',
-    earthFaultDisconnectionLimitInfo: null
-  }
+    earthFaultDisconnectionLimitInfo: null,
+  };
 
   let connectionTypeOptions: SelectionOptions<ElectricalConnectionType> = {
     availableOptions: [
-      { available: true, displayValue: "AcThreePhaseNeutral", value: ElectricalConnectionType.AcThreePhaseNeutral, notAvailableReason: "" },
-      { available: true, displayValue: "AcThreePhase", value: ElectricalConnectionType.AcThreePhase, notAvailableReason: "" },
-      { available: true, displayValue: "AcSinglePhaseNeutral", value: ElectricalConnectionType.AcSinglePhaseNeutral, notAvailableReason: "" }
+      {
+        available: true,
+        displayValue: 'AcThreePhaseNeutral',
+        value: ElectricalConnectionType.AcThreePhaseNeutral,
+        notAvailableReason: '',
+      },
+      {
+        available: true,
+        displayValue: 'AcThreePhase',
+        value: ElectricalConnectionType.AcThreePhase,
+        notAvailableReason: '',
+      },
+      {
+        available: true,
+        displayValue: 'AcSinglePhaseNeutral',
+        value: ElectricalConnectionType.AcSinglePhaseNeutral,
+        notAvailableReason: '',
+      },
     ],
     available: true,
-    notAvailableReason: ''
-  }
+    notAvailableReason: '',
+  };
 
   let cableFacade: Partial<CableFacade> = {
     fetchedEarthFaultDisconnectionTimeOptions$: of(efDiscTimeOpts),
@@ -46,17 +65,22 @@ describe('CableConnectionComponent', () => {
     updateEarthFaultDisconnectionLimit: jest.fn(),
     projectIdSignal: signal<string | undefined>('test-project-id'),
     cableIdSignal: signal<string | undefined>('test-cable-id'),
-  }
+  };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [CableConnectionComponent,
+      imports: [
+        CableConnectionComponent,
         TranslocoTestingModule.forRoot({
-          langs: { en: {} }, translocoConfig: { availableLangs: [languageEnglish], defaultLang: languageEnglish }
-        })],
-      providers: [{ provide: CableFacade, useValue: cableFacade }, provideMockStore<CableEntity>({}),
-        provideZoneChangeDetection()
-      ]
+          langs: { en: {} },
+          translocoConfig: { availableLangs: [languageEnglish], defaultLang: languageEnglish },
+        }),
+      ],
+      providers: [
+        { provide: CableFacade, useValue: cableFacade },
+        provideMockStore<CableEntity>({}),
+        provideZoneChangeDetection(),
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(CableConnectionComponent);

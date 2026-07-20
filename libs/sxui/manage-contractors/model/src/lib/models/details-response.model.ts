@@ -1,4 +1,4 @@
-export class DetailsResponse{
+export class DetailsResponse {
   pricingEnabled: boolean;
   orderingEnabled: boolean;
   priceColumn: string;

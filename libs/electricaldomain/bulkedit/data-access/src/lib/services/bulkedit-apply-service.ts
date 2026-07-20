@@ -8,7 +8,7 @@ export type ApplyHandler = () => void;
  * to trigger it from the common Apply button.
  */
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class BulkEditApplyService {
   private applyHandler: ApplyHandler | null = null;

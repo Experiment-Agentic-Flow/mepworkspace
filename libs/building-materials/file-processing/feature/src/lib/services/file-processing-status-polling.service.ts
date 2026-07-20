@@ -1,6 +1,11 @@
 import { Injectable, inject } from '@angular/core';
 import { FilesService } from '@hcworkspace/building-materials/file-processing/data-access';
-import { FileJob, FileJobStatus, FileJobStepName, FileJobStepStatus } from '@hcworkspace/building-materials/file-processing/model';
+import {
+  FileJob,
+  FileJobStatus,
+  FileJobStepName,
+  FileJobStepStatus,
+} from '@hcworkspace/building-materials/file-processing/model';
 import { catchError, EMPTY, interval, Subscription, switchMap } from 'rxjs';
 
 const POLLING_INTERVAL_MS = 30_000;
@@ -20,7 +25,7 @@ export class FileProcessingStatusPollingService {
   sync(
     files: FileJob[] | null | undefined,
     refreshDashboard: () => void,
-    onComparisonCompleted?: (file: FileJob) => void,
+    onComparisonCompleted?: (file: FileJob) => void
   ): void {
     const currentFiles = Array.isArray(files) ? files : [];
     const eligibleFileIds = new Set<string>();

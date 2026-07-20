@@ -1,5 +1,5 @@
 ---
-applyTo: "**/*.spec.ts"
+applyTo: '**/*.spec.ts'
 ---
 
 > Unit testing conventions for the MEP Workspace Angular/Nx monorepo.
@@ -16,4 +16,3 @@ applyTo: "**/*.spec.ts"
 ## Coverage Requirement
 
 The workspace enforces **100% branches, functions, lines, and statements** globally (`jest.config.mts → coverageThreshold`). Every spec file must meet this threshold — never leave uncovered branches or optional paths.
-

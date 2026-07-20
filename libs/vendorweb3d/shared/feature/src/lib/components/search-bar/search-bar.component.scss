@@ -11,7 +11,7 @@
   display: flex;
   align-items: center;
   margin: 0 auto;
-  background:$col_neutral_white;
+  background: $col_neutral_white;
   border-radius: 4px;
   width: 525px;
   height: 48px;
@@ -67,7 +67,9 @@ form {
     background: rgba($primary-prog-grey7, 0.3) !important;
   }
 
-  &:focus, &:visited, &:active {
+  &:focus,
+  &:visited,
+  &:active {
     background: $primary-prog-grey7 !important;
   }
 }
@@ -80,7 +82,7 @@ form {
     position: absolute;
     top: 64px;
     width: 864px;
- }
+  }
 }
 
 .search-button-big {

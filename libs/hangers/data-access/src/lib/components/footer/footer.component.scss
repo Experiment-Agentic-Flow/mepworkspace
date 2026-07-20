@@ -1,4 +1,4 @@
-@use "../../shared/colors.scss" as *;
+@use '../../shared/colors.scss' as *;
 
 ::ng-deep .mat-progress-spinner circle,
 ::ng-deep .mat-spinner circle {
@@ -101,4 +101,3 @@
   align-items: center;
   padding-left: 5px;
 }
-

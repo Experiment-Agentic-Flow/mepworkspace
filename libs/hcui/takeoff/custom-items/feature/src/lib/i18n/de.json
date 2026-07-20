@@ -44,7 +44,7 @@
     "takeoff": "Hinzufügen",
     "createItem": "Artikel erstellen",
     "customItemTitle": "Artikel erstellen und hinzufügen",
-    "noEstimateCustomItemsInfoTitle":"[No Estimate Items]",
-    "noEstimateCustomItemsInfo":"[Click on the <b>Create Item</b> button to create an item that can only be taken off in this estimate.]"
+    "noEstimateCustomItemsInfoTitle": "[No Estimate Items]",
+    "noEstimateCustomItemsInfo": "[Click on the <b>Create Item</b> button to create an item that can only be taken off in this estimate.]"
   }
 }

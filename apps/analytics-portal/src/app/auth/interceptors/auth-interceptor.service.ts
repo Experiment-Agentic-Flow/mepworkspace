@@ -1,20 +1,20 @@
 /*
-* Copyright © 2021, Trimble Inc.
-* All rights reserved.
-*
-* The entire contents of this file is protected by U.S. and
-* International Copyright Laws. Unauthorized reproduction,
-* reverse-engineering, and distribution of all or any portion of
-* the code contained in this file is strictly prohibited and may
-* result in severe civil and criminal penalties and will be
-* prosecuted to the maximum extent possible under the law.
-*
-* CONFIDENTIALITY
-*
-* This source code and all resulting intermediate files, as well as the
-* application design, are confidential and proprietary trade secrets of
-* Trimble Inc.
-*/
+ * Copyright © 2021, Trimble Inc.
+ * All rights reserved.
+ *
+ * The entire contents of this file is protected by U.S. and
+ * International Copyright Laws. Unauthorized reproduction,
+ * reverse-engineering, and distribution of all or any portion of
+ * the code contained in this file is strictly prohibited and may
+ * result in severe civil and criminal penalties and will be
+ * prosecuted to the maximum extent possible under the law.
+ *
+ * CONFIDENTIALITY
+ *
+ * This source code and all resulting intermediate files, as well as the
+ * application design, are confidential and proprietary trade secrets of
+ * Trimble Inc.
+ */
 
 import { Injectable } from '@angular/core';
 import { HttpInterceptor, HttpRequest, HttpHandler, HttpEvent } from '@angular/common/http';
@@ -33,10 +33,7 @@ export class AuthInterceptorService implements HttpInterceptor {
     private logService: LogService
   ) {}
 
-  intercept(
-    request: HttpRequest<any>,
-    next: HttpHandler
-  ): Observable<HttpEvent<any>> {
+  intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
     if (!this.doesRequestNeedToken(request)) {
       return next.handle(request);
     }
@@ -47,13 +44,11 @@ export class AuthInterceptorService implements HttpInterceptor {
     const authRequest = request.clone({
       setHeaders: {
         // eslint-disable-next-line @typescript-eslint/naming-convention
-        Authorization: 'Bearer ' + token
-      }
+        Authorization: 'Bearer ' + token,
+      },
     });
 
-    return next
-      .handle(authRequest)
-      .pipe(catchError(err => this.errorHandler.handleError(err)));
+    return next.handle(authRequest).pipe(catchError((err) => this.errorHandler.handleError(err)));
   }
 
   private doesRequestNeedToken(request: HttpRequest<any>): boolean {
@@ -63,7 +58,7 @@ export class AuthInterceptorService implements HttpInterceptor {
     }
 
     const authorizedUris = this.getUrisThatNeedAuthorization();
-    const found = authorizedUris.find(u => url.startsWith(u.toLowerCase()));
+    const found = authorizedUris.find((u) => url.startsWith(u.toLowerCase()));
     return !!found;
   }
 
@@ -75,7 +70,7 @@ export class AuthInterceptorService implements HttpInterceptor {
       environment.notificationServiceUrl,
       environment.userServiceUrl,
       environment.profilesBaseUrl,
-      environment.authenticationUrl + '/licenses'
+      environment.authenticationUrl + '/licenses',
     ];
   }
 }

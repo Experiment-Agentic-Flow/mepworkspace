@@ -4,15 +4,15 @@
 
 This e2e suite follows the same architecture as `hcui-e2e`:
 
-| Layer | Path | Purpose |
-|---|---|---|
-| Config | `config/` | Environment JSON + Azure App Config selector |
-| Auth | `src/Auth/` | Cognito login helper, token reader, constants |
-| Core Fixtures | `src/Core/Configuration/fixtures.ts` | `envConfig` and `getLogin` worker fixtures |
-| App Fixtures | `src/Fixtures/index.ts` | `homePage`, `loggedInContext`, `loggedInPage` |
-| POMs | `src/Pages/` | Page Object Models |
-| Tests | `src/Tests/` | Spec files |
-| Utils | `src/Utils/` | Shared helpers (e.g. `generateRunId()`) |
+| Layer         | Path                                 | Purpose                                       |
+| ------------- | ------------------------------------ | --------------------------------------------- |
+| Config        | `config/`                            | Environment JSON + Azure App Config selector  |
+| Auth          | `src/Auth/`                          | Cognito login helper, token reader, constants |
+| Core Fixtures | `src/Core/Configuration/fixtures.ts` | `envConfig` and `getLogin` worker fixtures    |
+| App Fixtures  | `src/Fixtures/index.ts`              | `homePage`, `loggedInContext`, `loggedInPage` |
+| POMs          | `src/Pages/`                         | Page Object Models                            |
+| Tests         | `src/Tests/`                         | Spec files                                    |
+| Utils         | `src/Utils/`                         | Shared helpers (e.g. `generateRunId()`)       |
 
 ## Running Tests
 
@@ -39,6 +39,7 @@ npx playwright show-report
 ## Environment Selection
 
 Change `executionEnvironment` in `config/app-execution-env.json` to switch between environments:
+
 - `DevEnv.json` — dev environment (default)
 - `StgEnv.json` — staging environment
 - `LocalEnv.json` — local development (localhost:4200)
@@ -46,6 +47,7 @@ Change `executionEnvironment` in `config/app-execution-env.json` to switch betwe
 ## Credential Resolution
 
 Credentials are resolved at runtime from Azure App Configuration. Set the following environment variables:
+
 - `AppConfigConnStr` (or `DEV_AppConfigConnStr`) — App Config connection string
 - `AZURE_CLIENT_ID`, `AZURE_CLIENT_SECRET`, `AZURE_TENANT_ID` — AAD service principal
 

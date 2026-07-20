@@ -6,7 +6,7 @@ import { TranslocoService } from '@jsverse/transloco';
   selector: 'mep-bom-componentid-grouping-template',
   templateUrl: './bom-componentid-grouping-template.component.html',
   styleUrls: ['./bom-componentid-grouping-template.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class BomComponentIdGroupingTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;
@@ -19,11 +19,12 @@ export class BomComponentIdGroupingTemplateComponent extends BaseCellTemplateCom
   displayItemSummary = (rowData) => {
     const item = rowData.data.items ? rowData.data.items[0] : rowData.data.collapsedItems[0];
 
-    return this.isEmpty(item?.componentId) ? this.translocoService.translateObject('procurementProjects.notMatched') :
-      [item.manufacturerName, item.catalogNumber, item.itemDescription, item.itemType].filter(Boolean).join(" / ");
+    return this.isEmpty(item?.componentId)
+      ? this.translocoService.translateObject('procurementProjects.notMatched')
+      : [item.manufacturerName, item.catalogNumber, item.itemDescription, item.itemType].filter(Boolean).join(' / ');
   };
 
   private isEmpty(value: string) {
-    return value === "MISSING" || value === "" || value === null || value === undefined;
+    return value === 'MISSING' || value === '' || value === null || value === undefined;
   }
 }

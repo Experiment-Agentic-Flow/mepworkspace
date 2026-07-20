@@ -26,7 +26,8 @@ describe('CostAllocationWbsGridConfig', () => {
     'closeoutFeature.wbsCostAllocation.clearValuesTooltip': 'Clear Values',
     'closeoutFeature.wbsCostAllocation.clearValuesTooltipDisabled': 'No Values',
     'closeoutFeature.wbsCostAllocation.fillBalance': 'Fill Balance',
-    'closeoutFeature.wbsCostAllocation.fillBalanceTooltipEnabled': 'Allocate remaining cost evenly to selected breakdowns',
+    'closeoutFeature.wbsCostAllocation.fillBalanceTooltipEnabled':
+      'Allocate remaining cost evenly to selected breakdowns',
     'closeoutFeature.wbsCostAllocation.fillBalanceTooltipDisabled': 'Select rows to allocate remaining cost evenly',
   };
 
@@ -238,12 +239,24 @@ describe('CostAllocationWbsGridConfig', () => {
 
     it('should return independent options objects for separate calls', () => {
       const first = service.getGridOptions(
-        [], onCreateNewTag, onClearClick, onFillBalanceClick, onSelectionChanged,
-        selectedItemKeys, selectedCostAllocations, isFillBalanceDisabled
+        [],
+        onCreateNewTag,
+        onClearClick,
+        onFillBalanceClick,
+        onSelectionChanged,
+        selectedItemKeys,
+        selectedCostAllocations,
+        isFillBalanceDisabled
       );
       const second = service.getGridOptions(
-        [], onCreateNewTag, onClearClick, onFillBalanceClick, onSelectionChanged,
-        selectedItemKeys, selectedCostAllocations, isFillBalanceDisabled
+        [],
+        onCreateNewTag,
+        onClearClick,
+        onFillBalanceClick,
+        onSelectionChanged,
+        selectedItemKeys,
+        selectedCostAllocations,
+        isFillBalanceDisabled
       );
 
       expect(first).not.toBe(second);
