@@ -8,8 +8,7 @@ import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access
 import {
   SpecializedPreviewAssemblyItem,
   PREVIEW_SPECIALIZED_ASSEMBLY_CATEGORY_COLORS,
-  PREVIEW_SPECIALIZED_ASSEMBLY_STEP_ORDER_BY_CATEGORY,
-  PREVIEW_SPECIALIZED_ASSEMBLY_UNKNOWN_STEP_ORDER,
+  SpecializedTakeoffStages,
 } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 import { featureScopeName } from '../../transloco.scope';
@@ -25,6 +24,12 @@ import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
   standalone: true,
 })
 export class ItemPreviewGridComponent implements OnInit {
+  private readonly ASSEMBLY_CATEGORY_TO_STAGE: Partial<Record<AssemblyCategory, SpecializedTakeoffStages>> = {
+    [AssemblyCategory.SpecializedBase]: SpecializedTakeoffStages.BaseAssembly,
+    [AssemblyCategory.SpecializedAccessories]: SpecializedTakeoffStages.Accessories,
+    [AssemblyCategory.SpecializedWiring]: SpecializedTakeoffStages.Wiring,
+  };
+
   gridOptions!: MEPGridOptions;
 
   dataSource = computed(() => {
@@ -56,9 +61,8 @@ export class ItemPreviewGridComponent implements OnInit {
 
       const categoryColor =
         PREVIEW_SPECIALIZED_ASSEMBLY_CATEGORY_COLORS[item.assemblyCategory as AssemblyCategory] || 'transparent';
-      const stepOrder =
-        PREVIEW_SPECIALIZED_ASSEMBLY_STEP_ORDER_BY_CATEGORY[item.assemblyCategory as AssemblyCategory] ??
-        PREVIEW_SPECIALIZED_ASSEMBLY_UNKNOWN_STEP_ORDER;
+      const stage = this.ASSEMBLY_CATEGORY_TO_STAGE[item.assemblyCategory as AssemblyCategory];
+      const stepOrder = stage !== undefined ? stage : Number.MAX_SAFE_INTEGER;
 
       return {
         ...item,

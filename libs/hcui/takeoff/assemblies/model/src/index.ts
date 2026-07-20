@@ -14,4 +14,4 @@ export * from './lib/models/assembly-component-definition.model';
 export * from './lib/models/assembly-view.model';
 export * from './lib/models/stage-header.model';
 export * from './lib/models/assembly-rollup-view.model';
-export * from './lib/constants/preview-specialized-assembly-constants';
+export * from './lib/constants/specialized-assembly-constants';
