@@ -416,4 +416,94 @@ describe('LabEqUserRateColumnRowComponent', () => {
       expect(component.sumToItemsSource.length).toBe(0);
     });
   });
+
+  describe('columnPercentChanged', () => {
+    it('should emit rowUpdated with fieldName "value" when the parsed value changes', () => {
+      // Arrange
+      const emitSpy = jest.spyOn(component.rowUpdated, 'emit');
+      component.userRateColumnRow.userRateColumn.value = 10;
+      component.userRateColumnRow.columnPercentLogic.value = '20';
+
+      // Act
+      component.columnPercentChanged();
+
+      // Assert
+      expect(component.userRateColumnRow.userRateColumn.value).toBe(20);
+      expect(emitSpy).toHaveBeenCalledWith(expect.objectContaining({ row: component.userRateColumnRow, fieldName: 'value' }));
+    });
+
+    it('should not emit rowUpdated when parsed value equals current value', () => {
+      // Arrange
+      const emitSpy = jest.spyOn(component.rowUpdated, 'emit');
+      component.userRateColumnRow.userRateColumn.value = 10;
+      component.userRateColumnRow.columnPercentLogic.value = '10';
+
+      // Act
+      component.columnPercentChanged();
+
+      // Assert
+      expect(emitSpy).not.toHaveBeenCalled();
+    });
+
+    it('should keep the current value and show a validation error for non-numeric input', () => {
+      // Arrange
+      const emitSpy = jest.spyOn(component.rowUpdated, 'emit');
+      component.userRateColumnRow.userRateColumn.value = 5;
+      component.userRateColumnRow.columnPercentLogic.value = 'abc';
+
+      // Act
+      component.columnPercentChanged();
+
+      // Assert
+      expect(component.userRateColumnRow.userRateColumn.value).toBe(5);
+      expect(component.userRateColumnRow.columnPercentLogic.errorCode).toBe('fieldMustBeNumeric');
+      expect(emitSpy).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('typeChanged to Amount', () => {
+    it('should clear columnPercentLogic.value and set userRateColumn.value to 0 when type changes to Amount', () => {
+      // Arrange
+      const urc = new UserRateColumnRow(new UserRateColumn());
+      urc.userRateColumn.valueType = LabEqUserRateColumnType.Percent;
+      urc.userRateColumn.value = 25;
+      urc.columnPercentLogic.value = '25';
+      component.userRateColumnRow = urc;
+
+      // Act
+      component.typeChanged(LabEqUserRateColumnType.Amount);
+
+      // Assert
+      expect(component.userRateColumnRow.userRateColumn.value).toBe(0);
+      expect(component.userRateColumnRow.columnPercentLogic.value).toBe('');
+    });
+  });
+
+  describe('setUserRateColumnRow', () => {
+    it('should populate columnPercentLogic.value from userRateColumn.value when value is non-zero', () => {
+      // Arrange
+      const urc = new UserRateColumn();
+      urc.value = 15;
+      const row = new UserRateColumnRow(urc);
+
+      // Act
+      component.setUserRateColumnRow = row;
+
+      // Assert
+      expect(component.userRateColumnRow.columnPercentLogic.value).toBe('15');
+    });
+
+    it('should set columnPercentLogic.value to empty string when userRateColumn.value is zero', () => {
+      // Arrange
+      const urc = new UserRateColumn();
+      urc.value = 0;
+      const row = new UserRateColumnRow(urc);
+
+      // Act
+      component.setUserRateColumnRow = row;
+
+      // Assert
+      expect(component.userRateColumnRow.columnPercentLogic.value).toBe('');
+    });
+  });
 });

@@ -211,6 +211,13 @@ export class TakeoffItemGridConfig {
     if (this.is3DViewerVisible) return undefined;
     // For the count column return Number so callers know it's a count-type quantity
     if (cell.column.name === this.takeoffItemGridColumnDefinition.count.name) return PropertyType.Number;
+
+    // Check custom properties first — column name matches custom property ID
+    const customProperty = this.customPropertiesFacade.customProperties().find((cp) => cp.id === cell.column.name);
+    if (customProperty) {
+      return customProperty.propertyType;
+    }
+
     const propertyInfo = this.findPropertyInfoByColumnName(cell.column.name);
     return propertyInfo?.propertyType;
   };
@@ -229,7 +236,8 @@ export class TakeoffItemGridConfig {
     return this.takeoffItemGridColumnDefinition.getCustomPropertyColumnConfiguration(
       column.id,
       column.name,
-      unitSuffix
+      unitSuffix,
+      column.type
     );
   }
 
