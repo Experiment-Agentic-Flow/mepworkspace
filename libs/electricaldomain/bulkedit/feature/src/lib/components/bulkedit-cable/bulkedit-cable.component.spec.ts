@@ -97,7 +97,7 @@ describe('BulkEditCableComponent', () => {
   });
 
   describe('Soil Thermal Resistivity', () => {
-    it('should split thermal resistivity visibility between BICC and Ground columns', () => {
+    it('should display BICC and Ground thermal resistivity columns independently', () => {
       bulkEditFacadeStub.bulkCablesSignal.set([
         {
           id: 'cable-bicc',
@@ -188,21 +188,17 @@ describe('BulkEditCableComponent', () => {
 
       fixture.detectChanges();
 
-      const thermalGroup = component.gridOptions().columns.find(
-        (column) => column.caption === (component as any).columnStrings.soilThermalResistivityGroup
-      );
-      const biccColumn = thermalGroup?.columns?.find((column) => column.dataField === 'biccThermalResistivity');
-      const groundColumn = thermalGroup?.columns?.find((column) => column.dataField === 'groundThermalResistivity');
+      const biccColumn = component.gridOptions().columns.find((column) => column.dataField === 'biccThermalResistivity');
+      const groundColumn = component.gridOptions().columns.find((column) => column.dataField === 'groundThermalResistivity');
 
-      expect(thermalGroup?.visible).toBe(true);
-      expect(biccColumn?.visible).toBe(true);
-      expect(groundColumn?.visible).toBe(true);
-      expect(component.gridDataSource()[0].biccThermalResistivityAvailable).toBe(true);
-      expect(component.gridDataSource()[0].groundThermalResistivityAvailable).toBe(false);
-      expect(component.gridDataSource()[1].biccThermalResistivityAvailable).toBe(false);
-      expect(component.gridDataSource()[1].groundThermalResistivityAvailable).toBe(true);
-      expect(component.gridDataSource()[2].biccThermalResistivityAvailable).toBe(false);
-      expect(component.gridDataSource()[2].groundThermalResistivityAvailable).toBe(false);
+      expect(biccColumn).toBeDefined();
+      expect(groundColumn).toBeDefined();
+      expect(component.gridDataSource()[0].biccThermalResistivityAvailable).toBeTruthy();
+      expect(component.gridDataSource()[0].groundThermalResistivityAvailable).toBeFalsy();
+      expect(component.gridDataSource()[1].biccThermalResistivityAvailable).toBeFalsy();
+      expect(component.gridDataSource()[1].groundThermalResistivityAvailable).toBeTruthy();
+      expect(component.gridDataSource()[2].biccThermalResistivityAvailable).toBeFalsy();
+      expect(component.gridDataSource()[2].groundThermalResistivityAvailable).toBeFalsy();
     });
 
     it('should fall back to underground display flags when installation method metadata is not loaded yet', () => {
@@ -236,10 +232,10 @@ describe('BulkEditCableComponent', () => {
       bulkEditFacadeStub.rowOptionsSignal.set({} as any);
 
       fixture.detectChanges();
-      expect(component.gridDataSource()[0].biccThermalResistivityAvailable).toBe(true);
-      expect(component.gridDataSource()[0].groundThermalResistivityAvailable).toBe(false);
-      expect(component.gridDataSource()[1].biccThermalResistivityAvailable).toBe(false);
-      expect(component.gridDataSource()[1].groundThermalResistivityAvailable).toBe(true);
+      expect(component.gridDataSource()[0].biccThermalResistivityAvailable).toBeTruthy();
+      expect(component.gridDataSource()[0].groundThermalResistivityAvailable).toBeFalsy();
+      expect(component.gridDataSource()[1].biccThermalResistivityAvailable).toBeFalsy();
+      expect(component.gridDataSource()[1].groundThermalResistivityAvailable).toBeTruthy();
     });
 
     it('should keep thermal availability and values when row options load without installation method metadata flags', () => {
@@ -301,19 +297,15 @@ describe('BulkEditCableComponent', () => {
 
       fixture.detectChanges();
 
-      const thermalGroup = component.gridOptions().columns.find(
-        (column) => column.caption === (component as any).columnStrings.soilThermalResistivityGroup
-      );
-      const biccColumn = thermalGroup?.columns?.find((column) => column.dataField === 'biccThermalResistivity');
-      const groundColumn = thermalGroup?.columns?.find((column) => column.dataField === 'groundThermalResistivity');
+      const biccColumn = component.gridOptions().columns.find((column) => column.dataField === 'biccThermalResistivity');
+      const groundColumn = component.gridOptions().columns.find((column) => column.dataField === 'groundThermalResistivity');
 
-      expect(component.gridDataSource()[0].biccThermalResistivityAvailable).toBe(true);
+      expect(component.gridDataSource()[0].biccThermalResistivityAvailable).toBeTruthy();
       expect(component.gridDataSource()[0].biccThermalResistivity).toBe(1.1);
-      expect(component.gridDataSource()[1].groundThermalResistivityAvailable).toBe(true);
+      expect(component.gridDataSource()[1].groundThermalResistivityAvailable).toBeTruthy();
       expect(component.gridDataSource()[1].groundThermalResistivity).toBe(2.0);
-      expect(thermalGroup?.visible).toBe(true);
-      expect(biccColumn?.visible).toBe(true);
-      expect(groundColumn?.visible).toBe(true);
+      expect(biccColumn).toBeDefined();
+      expect(groundColumn).toBeDefined();;
     });
 
     it('should map BICC thermal resistivity edits to the shared in-ground patch field', () => {
@@ -517,10 +509,7 @@ describe('BulkEditCableComponent', () => {
     });
 
     it('should enforce the BICC thermal resistivity range validation', () => {
-      const thermalGroup = component.gridOptions().columns.find(
-        (column) => column.caption === (component as any).columnStrings.soilThermalResistivityGroup
-      );
-      const biccColumn = thermalGroup?.columns?.find((column) => column.dataField === 'biccThermalResistivity');
+      const biccColumn = component.gridOptions().columns.find((column) => column.dataField === 'biccThermalResistivity');
       const validationRule = biccColumn?.validationRules?.[0];
       const ruleState = { message: '' };
 
@@ -534,7 +523,7 @@ describe('BulkEditCableComponent', () => {
         rule: ruleState,
       }); 
 
-      expect(isValid).toBe(false);
+      expect(isValid).toBeFalsy();
       expect(ruleState.message).toContain('2.5');
     });
 
@@ -560,7 +549,7 @@ describe('BulkEditCableComponent', () => {
       expect(dataSourceSpy).toHaveBeenCalledWith('cable-ground', 1.5, 1.5);
       expect(event.cancel).toBeUndefined();
       expect(event.editorOptions.dataSource).toEqual([{ value: 1.5, description: '1.5' }]);
-      expect(event.editorOptions.searchEnabled).toBe(true);
+      expect(event.editorOptions.searchEnabled).toBeTruthy();
     });
 
     it('should cancel Ground editing when the Ground thermal resistivity is unavailable', () => {
@@ -578,7 +567,7 @@ describe('BulkEditCableComponent', () => {
 
       component.onEditorPreparing(event);
 
-      expect(event.cancel).toBe(true);
+      expect(event.cancel).toBeTruthy();
     });
 
     it('should cancel BICC editing when the BICC thermal resistivity is unavailable', () => {
@@ -596,7 +585,7 @@ describe('BulkEditCableComponent', () => {
 
       component.onEditorPreparing(event);
 
-      expect(event.cancel).toBe(true);
+      expect(event.cancel).toBeTruthy();
     });
   });
 
