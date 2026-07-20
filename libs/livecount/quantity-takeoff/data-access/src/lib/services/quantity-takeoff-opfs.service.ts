@@ -561,7 +561,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
           estimateId: this.estimateId,
           estimateIndustry,
           isMetricJob,
-          customPropertyDefinitions: customPropertyDefinitions,
+          customPropertyDefinitions,
           customPropertiesData,
           baseUrl: this.quantityTakeoffBaseUri,
           accessToken,

@@ -24,7 +24,7 @@ import { PropertyType } from '@hcworkspace/livecount/models/model';
 import { PropertyDetail } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { ChangeSetDetails } from '../models/change-set-details';
 import { invisibleUnicodeText } from '@hcworkspace/livecount/quantity-takeoff/model';
-import { DEFAULT_CONNECT_FILE_ITEM_FIELDS, DEFAULT_CONNECT_FILE_ITEM_FIELDS_SET, PRIMITIVE_FIELDS } from '../constants/connect-file.constants';
+import { DEFAULT_CONNECT_FILE_ITEM_FIELDS_SET, PRIMITIVE_FIELDS } from '../constants/connect-file.constants';
 import { resolveParentSourceFileId, SOURCE_FILE_ID_KEY } from '../utils/connect-file-processor.utils';
 
 @Injectable({

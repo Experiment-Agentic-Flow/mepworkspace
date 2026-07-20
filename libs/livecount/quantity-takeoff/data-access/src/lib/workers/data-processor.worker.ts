@@ -21,7 +21,7 @@ import {
   ConnectFileDataProcessingRequest,
 } from '../models/data-processor';
 import { ConnectFileItem } from '../models/connect-file-data.interface';
-import { Model3D, PropertyType } from '@hcworkspace/livecount/models/model';
+import { Model3D } from '@hcworkspace/livecount/models/model';
 import { SegregatedConnectFileItems } from '../models/data-processor';
 import { DEFAULT_CONNECT_FILE_ITEM_FIELDS, DEFAULT_PRODUCT_NAME_FIELD } from '../constants/connect-file.constants';
 import { ConnectFilePsetDefinition, ConnectFileVersion, ElementCustomPropertyValues, PsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
@@ -50,7 +50,7 @@ interface SupportingData {
   manualTakeoffData: ConnectFileItem[];
   existingMetadata: ProcessingMetadata | null;
   customPropertiesData: ElementCustomPropertyValues[];
-  estimateCustomProperties: PsetDefinition[];
+  customPropertyDefinitions: PsetDefinition[];
 }
 
 /**
@@ -552,7 +552,7 @@ async function downloadAndProcessConnectFiles(
       manualTakeoffData,
       existingMetadata,
       customPropertiesData,
-      estimateCustomProperties,
+      customPropertyDefinitions,
     } = await fetchSupportingData(request, opfsService);
 
     // Step 2: Skip reprocessing when nothing relevant has changed
@@ -573,12 +573,12 @@ async function downloadAndProcessConnectFiles(
       isMetricJob,
       estimateId,
       estimateIndustry,
-      customPropertyDefinitions: estimateCustomProperties,
       connectFilesData,
       psetDefinitions,
       changeSetDetails,
       manualTakeoffData,
       customPropertiesData,
+      customPropertyDefinitions
     } as ConnectFileDataProcessingRequest);
 
     // Step 5: Persist results and reprocessing metadata
@@ -611,7 +611,7 @@ async function fetchSupportingData(
   request: DownloadAndProcessConnectFileDataRequest,
   opfsService: OPFSService
 ): Promise<SupportingData> {
-  const { modelsList, estimateId, baseUrl, accessToken, customPropertyDefinitions: estimateCustomProperties, customPropertiesData } = request;
+  const { modelsList, estimateId, baseUrl, accessToken, customPropertyDefinitions, customPropertiesData } = request;
   const hasModels = modelsList?.length > 0;
   const authHeaders = { Authorization: `Bearer ${accessToken}` };
 
@@ -634,7 +634,7 @@ async function fetchSupportingData(
     opfsService.loadProcessingMetadata(estimateId),
   ]);
 
-  return { psetDefinitions, changeSetDetails, manualTakeoffData, existingMetadata, customPropertiesData, estimateCustomProperties };
+  return { psetDefinitions, changeSetDetails, manualTakeoffData, existingMetadata, customPropertiesData, customPropertyDefinitions };
 }
 
 /**
