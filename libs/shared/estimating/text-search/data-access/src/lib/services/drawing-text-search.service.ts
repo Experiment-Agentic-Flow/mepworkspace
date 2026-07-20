@@ -74,13 +74,13 @@ export class DrawingTextSearchService {
    * This is called when a search fails due to the drawing not being scanned yet.
    *
    * @param estimateId Estimate ID for the scanning request.
-   * @param pngPath Drawing.pngPath — the file to scan text from.
-   * @param pdfPath Drawing.pdfPath — optional PDF path for scanning.
+   * @param pngPath Files.pngPath — the file to scan text from.
+   * @param pdfPath Files.pdfPath — optional PDF path for scanning.
    */
   triggerTextScanning(estimateId: string, pngPath: string, pdfPath?: string | null): Observable<void> {
     const body = {
       EstimateId: estimateId,
-      Drawings: [
+      Files: [
         {
           PngPath: pngPath,
           PdfPath: pdfPath ?? '',
