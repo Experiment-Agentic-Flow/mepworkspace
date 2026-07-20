@@ -4,9 +4,9 @@ import { catchError, map, switchMap } from 'rxjs/operators';
 import { PsetServiceClient } from './pset-service.client';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { PsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { ElementCustomPropertyValues, PsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { PropertyType } from '@hcworkspace/livecount/models/model';
-import { ServiceError } from 'trimble-connect-sdk';
+import { ServiceError, PSetResponse, ServiceResponse, ListPSetsResponse } from 'trimble-connect-sdk';
 
 @Injectable({
   providedIn: 'root',
@@ -21,8 +21,8 @@ export class CustomPropertiesService {
 
   loadCustomProperties(): Observable<{ customProperties: PsetDefinition[]; isStorageCreated: boolean }> {
     // selectedProject is guaranteed non-null here: loadCustomProperties is only dispatched
-    // via CustomPropertiesResolver which runs after project selection (route guards ensure
-    // a project is selected before the resolver chain executes).
+    // once a project has been selected (route guards ensure a project is selected before
+    // this is invoked).
     const selectedProject = this.projectsApi.selectedProject();
     const selectedEstimateId = this.estimatesApi.selectedEstimateId();
 
@@ -82,8 +82,8 @@ export class CustomPropertiesService {
 
   saveCustomProperties(customProperties: PsetDefinition[], isStorageCreated: boolean): Observable<PsetDefinition[]> {
     // selectedProject is guaranteed non-null here: saveCustomProperties is only dispatched
-    // after the route resolves (CustomPropertiesResolver + QuantityTakeoffResolver both run
-    // after project selection), so the project signal is always populated at this point.
+    // once a project has been selected (route guards ensure a project is selected before
+    // this is invoked), so the project signal is always populated at this point.
     const selectedProject = this.projectsApi.selectedProject();
     const selectedEstimate = this.estimatesApi.selectedEstimate();
     const selectedEstimateId = this.estimatesApi.selectedEstimateId();
@@ -180,5 +180,107 @@ export class CustomPropertiesService {
       default:
         return 'string';
     }
+  }
+
+  getAllCustomPropertyValuesByEstimate(): Observable<ElementCustomPropertyValues[]> {
+    const selectedProject = this.projectsApi.selectedProject();
+    const selectedEstimateId = this.estimatesApi.selectedEstimateId();
+
+    const libId = `lib:${selectedProject.id}`;
+    const defId = `def:${selectedEstimateId}`;
+
+    return from(this.fetchAllPSetsByDefinition(libId, defId)).pipe(
+      map((psetResponses) => this.mapPSetResponsesToElementValues(psetResponses)),
+      catchError((error: ServiceError) => {
+        if (error?.response?.status === 404) {
+          return of([]);
+        }
+        throw error;
+      })
+    );
+  }
+
+  private async fetchAllPSetsByDefinition(libId: string, defId: string): Promise<PSetResponse[]> {
+    const allItems: PSetResponse[] = [];
+
+    let response: ServiceResponse<ListPSetsResponse> = await this.psetServiceClient.listPSetsByDefinition(libId, defId);
+    allItems.push(...(response.data.items ?? []));
+
+    while (response.hasNextPage()) {
+      response = await response.nextPage();
+      allItems.push(...(response.data.items ?? []));
+    }
+
+    return allItems;
+  }
+
+  private mapPSetResponsesToElementValues(psetResponses: PSetResponse[]): ElementCustomPropertyValues[] {
+    return psetResponses.map((pset) => ({
+      elementId: this.extractElementIdFromLink(pset.link),
+      propertyValues: (pset.props ?? {}) as Record<string, string | number>,
+    }));
+  }
+
+  private extractElementIdFromLink(link: string): string {
+    // Link format: frn:object:<id>
+    const prefix = 'frn:object:';
+    if (link.startsWith(prefix)) {
+      return link.slice(prefix.length);
+    }
+    return link;
+  }
+
+  patchCustomPropertyData(
+    elementId: string,
+    propertyId: string,
+    propertyValue: string | number | null
+  ): Observable<boolean> {
+    const selectedProject = this.projectsApi.selectedProject();
+    const selectedEstimateId = this.estimatesApi.selectedEstimateId();
+
+    const libId = `lib:${selectedProject.id}`;
+    const defId = `def:${selectedEstimateId}`;
+    const link = `frn:object:${elementId}`;
+
+    return from(this.psetServiceClient.getPSet(link, libId, defId)).pipe(
+      switchMap((response) => {
+        const existingProps = (response.data.props ?? {}) as Record<string, string | number>;
+        const updatedProps = { ...existingProps };
+
+        if (propertyValue === null) {
+          // Remove the property entirely rather than persisting a null value
+          delete updatedProps[propertyId];
+        } else {
+          updatedProps[propertyId] = propertyValue;
+        }
+
+        return from(
+          this.psetServiceClient.updatePSet(link, libId, defId, {
+            v: response.data.v,
+            props: updatedProps,
+            // NOTE: Previously included `schemaV: response.data.schemaV`, but removed due to stale schema version causing aggregation errors.
+            // Server uses current schema, client should not send schemaV.
+          })
+        );
+      }),
+      map(() => true),
+      catchError((error: ServiceError) => {
+        if (error?.response?.status === 404) {
+          // PSet doesn't exist yet. If the value is null there's nothing to remove, so skip
+          // creating a PSet just to hold an empty property set.
+          if (propertyValue === null) {
+            return of(true);
+          }
+
+          // Otherwise create it with updatePSet (upsert behavior)
+          return from(
+            this.psetServiceClient.updatePSet(link, libId, defId, {
+              props: { [propertyId]: propertyValue },
+            })
+          ).pipe(map(() => true));
+        }
+        throw error;
+      })
+    );
   }
 }
