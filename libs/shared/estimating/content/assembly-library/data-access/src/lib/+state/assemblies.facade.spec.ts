@@ -659,4 +659,19 @@ describe('AssembliesFacade', () => {
     const subject = TestBed.inject(AssembliesFacade);
     expect(subject.isOrderedContentShown()).toEqual(true);
   });
-});
+
+  describe('loadDesignations', () => {
+    it('should dispatch a loadDesignations action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      jest.spyOn(storeMock, 'dispatch');
+      const subject = TestBed.inject(AssembliesFacade);
+      const listId = 'test-list-id';
+      // Act
+      subject.loadDesignations(listId);
+
+      // Assert
+      expect(storeMock.dispatch).toHaveBeenCalledWith(AssembliesActions.loadDesignations({ listId }));
+    });
+  });
+
+  });

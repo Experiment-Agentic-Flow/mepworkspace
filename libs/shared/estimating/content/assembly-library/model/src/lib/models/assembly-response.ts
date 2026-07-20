@@ -6,4 +6,5 @@ export interface AssemblyResponse {
   modified: string;
   assemblyType?: string;
   assemblyCategory?: string;
+  inUse?: boolean;
 }

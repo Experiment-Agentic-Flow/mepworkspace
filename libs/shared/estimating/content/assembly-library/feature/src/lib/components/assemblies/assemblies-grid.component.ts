@@ -117,10 +117,11 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
           }
           this.selectedListId = list?.id;
           if (list) {
-            this.assembliesFacade.loadAssemblies(this.selectedListId);
+            this.assembliesFacade.loadAssemblies(this.selectedListId);  
             if (this.assemblyCategory === AssemblyCategory.Designation) {
+              this.assembliesFacade.loadDesignations(this.selectedListId);
               this.listNameItem.text = this.translocoService.translate(
-                'assemblies.assembliesGrid.viewDesignationInList',
+              'assemblies.assembliesGrid.viewDesignationInList',
                 {
                   list: list.description,
                 }

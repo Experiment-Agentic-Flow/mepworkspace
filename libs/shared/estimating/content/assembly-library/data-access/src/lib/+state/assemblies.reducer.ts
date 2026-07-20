@@ -406,7 +406,14 @@ const assembliesReducer = createReducer(
   on(AssembliesActions.isDesignationInUseSuccess, (state, action) => ({
     ...state,
     selectedDesignationInUse: action.inUse,
-  }))
+  })),
+  on(AssembliesActions.loadDesignationsSuccess, (state, action) => ({
+    ...state,
+    assemblies: action.assemblies,
+    selectedDesignationInUse: action.selectedDesignationInUse,
+    isSpinnerVisible: false,
+    assembliesLoaded: true,
+  })),
 );
 
 export function reducer(state: AssembliesState | undefined, action: Action) {

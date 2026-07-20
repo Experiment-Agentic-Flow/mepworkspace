@@ -1224,5 +1224,23 @@ describe('Assemblies Reducer', () => {
         });
       });
     });
+
+    describe('loadDesignationsSuccess', () => {
+      it('should set designations', () => {
+        const state = Object.freeze({ ...initialState, designations: [] });
+        const assemblies = [
+        { id: '123', description: 'Dimmer Assembly' },
+        { id: '2345', description: 'Pipe Assembly' },
+      ] as Assembly[];
+        const newState = reducer(state, AssembliesActions.loadDesignationsSuccess({ assemblies: assemblies, selectedDesignationInUse: true }));
+        expect(newState).toEqual({
+          ...state,
+          assemblies: assemblies,
+          selectedDesignationInUse: true,
+          assembliesLoaded: true,
+          isSpinnerVisible: false,
+        });
+      });
+    });
   });
 });

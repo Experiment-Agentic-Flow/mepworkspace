@@ -133,4 +133,8 @@ export class AssembliesFacade {
   showOrderedContent() {
     this.store.dispatch(AssembliesActions.showOrderedContent());
   }
+
+  loadDesignations(listId: string) {
+    this.store.dispatch(AssembliesActions.loadDesignations({ listId }));
+  }
 }
