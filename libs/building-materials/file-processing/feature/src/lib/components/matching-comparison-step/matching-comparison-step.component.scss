@@ -235,12 +235,12 @@
   &.before-tag {
     color: $col_red_dark;
     background-color: rgba($col_red_pale, 0.8);
-    max-width: 150px;
+    max-width: 100%;
   }
 
   &.after-tag {
     color: $col_green_dark;
     background-color: rgba($col_green_pale, 0.8);
-    max-width: 150px;
+    max-width: 100%;
   }
 }
