@@ -1,4 +1,9 @@
-import { AutocountContextType, MatchExtended, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
+import {
+  AutocountContextType,
+  MatchExtended,
+  ResultsToDraw,
+  ReviewStyleAndLayerDraft,
+} from '@hcworkspace/shared/estimating/autocount/model';
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { AUTOCOUNT_FEATURE_KEY, AutocountPartialState, AutocountState, findSearch } from './autocount.reducer';
 
@@ -12,7 +17,7 @@ export const getActiveDrawingUrl = createSelector(getAutocountState, (state) => 
 
 export const getSelectedSearchId = createSelector(getAutocountState, (state) => state.selectedSearchId);
 
-export const getStyleAndLayerIdDraft = createSelector(getAutocountState, (state) => {
+export const getStyleAndLayerIdDraft = createSelector(getAutocountState, (state): ReviewStyleAndLayerDraft => {
   const selectedSearchId = state.selectedSearchId;
   if (!selectedSearchId) {
     return { styleId: null, layerId: null };

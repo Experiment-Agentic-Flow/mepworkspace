@@ -9,6 +9,7 @@ import {
   PatternSymbolCategory,
   PendingMissedSymbolsData,
   SearchResult,
+  ReviewStyleAndLayerDraft,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { Action, createReducer, on } from '@ngrx/store';
 import { cloneDeep } from 'lodash';
@@ -76,11 +77,6 @@ export interface AutocountState {
   AISymbols: AISymbol[];
   AISymbolCategories: PatternSymbolCategory[];
   reviewDrafts: Record<string, ReviewStyleAndLayerDraft>;
-}
-
-export interface ReviewStyleAndLayerDraft {
-  styleId: string | null;
-  layerId: string | null;
 }
 
 export interface AutocountPartialState {
