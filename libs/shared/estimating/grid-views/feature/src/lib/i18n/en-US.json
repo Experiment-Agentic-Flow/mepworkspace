@@ -1,9 +1,9 @@
 {
   "views": {
-    "viewOptions":"View Options",
-    "saveAs":"Save As",
-    "deleteView":"Delete View",
-    "discardChanges":"Discard Changes",
+    "viewOptions": "View Options",
+    "saveAs": "Save As",
+    "deleteView": "Delete View",
+    "discardChanges": "Discard Changes",
     "saveChanges": "Save Changes",
     "saveChangesFailureToast": "Failed to save changes"
   },
@@ -18,17 +18,17 @@
     "cancel": "Cancel",
     "successMessage": "Your view \"{{viewName}}\" has been saved."
   },
-  "discardDialog":{
+  "discardDialog": {
     "discardChanges": "Discard Changes",
     "alertMessage": "Are you sure you wish to discard changes made to '{{viewName}}' view? This cannot be undone.",
     "cancel": "Cancel"
   },
-  "deleteDialog":{
+  "deleteDialog": {
     "deleteView": "Delete View",
     "alertMessage": "Are you sure you wish to delete '{{viewName}}' view? This cannot be undone.",
     "cancel": "Cancel",
     "viewDeleted": "Your view '{{viewName}}' has been deleted."
-  }, 
+  },
   "viewSelector": {
     "label": "Views",
     "edited": "Edited",

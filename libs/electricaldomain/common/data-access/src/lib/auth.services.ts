@@ -1,10 +1,9 @@
 import { Injectable, DestroyRef } from "@angular/core";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
-import { BehaviorSubject, firstValueFrom, interval, ReplaySubject } from "rxjs";
+import { BehaviorSubject, interval, ReplaySubject } from "rxjs";
 import { ClientAppInfo, WebViewMessage, WebViewService } from "./web-view-service";
 import { MepAuthenticateFacade } from "libs/shared/platform/mep-authenticate/data-access/src/lib/+state/mep-authenticate.facade";
 import { TokenStorageService } from "./token-storage.service";
-import { accessTokenConstant } from "./common.models";
 
 @Injectable(
     { providedIn: 'root' }
@@ -23,10 +22,20 @@ export class ElectricalDomainAuthService {
     constructor(
         private webViewService: WebViewService,
         private mepAuthFacade: MepAuthenticateFacade,
+                private tokenStorageService: TokenStorageService,
         private destroyRef: DestroyRef
     ) { 
+            this.mepAuthFacade.sessionToken$
+                .pipe(takeUntilDestroyed(this.destroyRef))
+                .subscribe((sessionToken) => {
+                    const token = sessionToken?.accessToken;
+                    if (token) {
+                        this.tokenStorageService.setToken(token);
+                    }
+                });
+
       this.webViewService.webViewMessage
-        .pipe(takeUntilDestroyed())
+                .pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe((message: WebViewMessage) => {
           const type = message.type.toLowerCase();
           if (type === 'provideaccesstoken') {
@@ -69,26 +78,15 @@ export class ElectricalDomainAuthService {
     }
 
     getAccessToken(): string | null {
-        const token = this.accessMode === accessModeExternal 
-            ? this.injectedAccessToken 
-            : this.getMepAuthToken();
-        return token;
+        if (this.accessMode === accessModeExternal) {
+            return this.injectedAccessToken;
+        } else {
+            return this.getMepAuthToken();
+        }
     }
 
     private getMepAuthToken(): string | null {
-        let token = localStorage.getItem(accessTokenConstant);
-        if (!token) {
-            firstValueFrom(this.mepAuthFacade.token$)
-                .then(storeToken => {
-                    if (storeToken) {
-                        localStorage.setItem(accessTokenConstant, storeToken);
-                    }
-                })
-                .catch(() => {
-                  console.error('Error retrieving token');
-                });
-        }
-        return token;
+        return this.tokenStorageService.getToken();
     }
 }
 

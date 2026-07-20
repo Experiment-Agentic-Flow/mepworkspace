@@ -148,7 +148,7 @@ describe('ContactsComponent', () => {
         { provide: ContactsConfig, useFactory: () => contactsConfigStub },
         { provide: ContactsFacade, useFactory: () => contactsFacadeStub },
         { provide: MepDialogService, useFactory: () => dialogServiceStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
       schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
@@ -233,7 +233,7 @@ describe('ContactsComponent', () => {
 
   it('should not call reset when contactsPanel is undefined', () => {
     jest.spyOn(contactsFacadeStub, 'alterActionContactStatus$', 'get').mockReturnValue(of(true));
-    
+
     fixture = TestBed.createComponent(ContactsComponent);
     component = fixture.componentInstance;
 
@@ -247,7 +247,7 @@ describe('ContactsComponent', () => {
 
   it('should call reset when contactsPanel is defined', () => {
     jest.spyOn(contactsFacadeStub, 'alterActionContactStatus$', 'get').mockReturnValue(of(true));
-    
+
     fixture = TestBed.createComponent(ContactsComponent);
     component = fixture.componentInstance;
 

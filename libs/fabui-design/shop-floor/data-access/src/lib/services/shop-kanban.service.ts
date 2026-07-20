@@ -1,6 +1,10 @@
 import { Injectable, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { ShopStructureService, WorkPackage, WorkPackagesService } from '@hcworkspace/fabui-design/work-packages/data-access';
+import {
+  ShopStructureService,
+  WorkPackage,
+  WorkPackagesService,
+} from '@hcworkspace/fabui-design/work-packages/data-access';
 import { AssemblyFacade } from '@hcworkspace/fabui-design/shared/data-access';
 import { CheckpointService } from './checkpoint.service';
 import { ShopSessionService } from './shop-session.service';
@@ -26,7 +30,14 @@ export class ShopKanbanService {
     return [
       { id: 'Queue', label: 'Queue', tiles: tiles.filter((tile) => tile.queuedAssemblies > 0) },
       { id: 'InProgress', label: 'In Progress', tiles: tiles.filter((tile) => tile.inProgressAssemblies > 0) },
-      { id: 'Done', label: 'Done', tiles: this.filterDoneByWindow(tiles.filter((tile) => tile.doneAssemblies > 0), filters.doneWindow) },
+      {
+        id: 'Done',
+        label: 'Done',
+        tiles: this.filterDoneByWindow(
+          tiles.filter((tile) => tile.doneAssemblies > 0),
+          filters.doneWindow
+        ),
+      },
     ];
   });
 
@@ -40,16 +51,23 @@ export class ShopKanbanService {
       .workPackagesForList()
       .filter((workPackage) => workPackage.isReleasedToShop)
       .filter((workPackage) =>
-        filters.workshopSlug === 'all' ? true : workPackage.workshopAssignments.some((a) => a.workshopSlug === filters.workshopSlug)
+        filters.workshopSlug === 'all'
+          ? true
+          : workPackage.workshopAssignments.some((a) => a.workshopSlug === filters.workshopSlug)
       )
-      .filter((workPackage) => (filters.workAreaSlug === 'all' ? true : workPackage.workAreaSlugs.includes(filters.workAreaSlug)))
+      .filter((workPackage) =>
+        filters.workAreaSlug === 'all' ? true : workPackage.workAreaSlugs.includes(filters.workAreaSlug)
+      )
       .filter((workPackage) =>
         normalizedTerm.length === 0
           ? true
-          : workPackage.name.toLowerCase().includes(normalizedTerm) || workPackage.packageId.toLowerCase().includes(normalizedTerm)
+          : workPackage.name.toLowerCase().includes(normalizedTerm) ||
+            workPackage.packageId.toLowerCase().includes(normalizedTerm)
       )
       .map((workPackage) => this.buildTile(workPackage, checkpointId, scopedCheckpointIds, filters.workAreaSlug))
-      .filter((tile) => tile.queuedAssemblies + tile.inProgressAssemblies + tile.doneAssemblies + tile.holdAssemblies > 0)
+      .filter(
+        (tile) => tile.queuedAssemblies + tile.inProgressAssemblies + tile.doneAssemblies + tile.holdAssemblies > 0
+      )
       .filter((tile) => this.matchesDepartmentFilter(tile, filters.department, checkpointId));
   }
 
@@ -121,10 +139,8 @@ export class ShopKanbanService {
       const unitCheckpoint = getWorkPackageUnitCheckpoint(workPackage.id);
       if (unitCheckpoint) {
         const currentCheckpointId = unitCheckpoint.checkpointId;
-        const inScope =
-          scopedCheckpointIds.length === 0 || scopedCheckpointIds.includes(currentCheckpointId);
-        const effectiveCheckpointId =
-          checkpointId === 'all' ? (inScope ? currentCheckpointId : null) : checkpointId;
+        const inScope = scopedCheckpointIds.length === 0 || scopedCheckpointIds.includes(currentCheckpointId);
+        const effectiveCheckpointId = checkpointId === 'all' ? (inScope ? currentCheckpointId : null) : checkpointId;
         const matchesUnit =
           effectiveCheckpointId === currentCheckpointId &&
           inScope &&
@@ -246,10 +262,7 @@ export class ShopKanbanService {
   readonly checkpointOptions = computed(() => {
     const filters = this.sessionService.currentFilters();
     const checkpoints = this.getScopedCheckpoints(filters.workAreaSlug, filters.department);
-    return [
-      { value: 'all', label: 'All' },
-      ...checkpoints.map((entry) => ({ value: entry.id, label: entry.name })),
-    ];
+    return [{ value: 'all', label: 'All' }, ...checkpoints.map((entry) => ({ value: entry.id, label: entry.name }))];
   });
 
   readonly departmentOptions = computed(() => [

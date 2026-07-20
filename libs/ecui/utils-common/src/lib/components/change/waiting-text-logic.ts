@@ -8,17 +8,17 @@ export class WaitingTextLogic {
 
   constructor(_messageBase: string) {
     this.setBaseMessage(_messageBase);
-    this._dotDotDot = "";
+    this._dotDotDot = '';
     this.waiting = false;
     this.message = this._messageBase + this._dotDotDot;
     this.intervalMilli = 750;
   }
 
   public setBaseMessage(message: string) {
-    if ( ! message) {
-      message = "";
+    if (!message) {
+      message = '';
     }
-    if (message.endsWith("...")) {
+    if (message.endsWith('...')) {
       message = message.substring(0, message.length - 3);
     }
 
@@ -26,19 +26,19 @@ export class WaitingTextLogic {
   }
 
   public start(delayedDisplay: number = 0) {
-    this._dotDotDot = "";
+    this._dotDotDot = '';
     window.setTimeout(() => {
       this.waiting = true;
       this._intervalId = window.setInterval(() => {
         if (this._dotDotDot.length === 3) {
-          this._dotDotDot = ""
+          this._dotDotDot = '';
         } else {
-          this._dotDotDot += "."
+          this._dotDotDot += '.';
         }
 
         this.message = this._messageBase + this._dotDotDot;
       }, this.intervalMilli);
-    }, delayedDisplay)
+    }, delayedDisplay);
   }
 
   public stop() {

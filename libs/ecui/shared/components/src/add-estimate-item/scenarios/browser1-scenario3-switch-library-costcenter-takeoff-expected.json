@@ -1,0 +1,40 @@
+{
+  "takeoffItems": [
+    {
+      "id": "item-vct-floor",
+      "code": "0965",
+      "description": "VCT flooring, 12x12 vinyl composition tile",
+      "editedDescription": "VCT flooring, 12x12 vinyl composition tile",
+      "hasDescriptionError": false,
+      "unit": "SF",
+      "partNumber": "",
+      "title": "0965 - VCT flooring, 12x12 vinyl composition tile",
+      "keyFieldDisplayValue": "0965",
+      "isItem": true,
+      "isAssembly": false,
+      "isWbsItemHeader": false,
+      "costLibraryId": "lib-finishes",
+      "costCenterId": "cc-east",
+      "workBreakDownIds": {
+        "CSI#1": "wbs-div-09"
+      },
+      "costItemsByCode": {
+        "Material": {
+          "code": "",
+          "conversion": 0,
+          "unit": "",
+          "rate": 0,
+          "quantityAdjustment": 0,
+          "unitCost": 1.95,
+          "flags": 0,
+          "jobCostCategoryId": null,
+          "costTypeId": "ct-material",
+          "costCenterId": ""
+        }
+      },
+      "assemblySpecVariablesResolved": [],
+      "assemblyMembersResolved": []
+    }
+  ],
+  "attributeWbsTypeIds": []
+}

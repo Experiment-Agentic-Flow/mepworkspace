@@ -1,6 +1,7 @@
 import { UserAppDataViewModel } from './user-app-data-view-model';
 
-describe('UserAppDataViewModel', () => { // COVERAGE_ONLY
+describe('UserAppDataViewModel', () => {
+  // COVERAGE_ONLY
   it('should create', () => {
     // Just for coverage; TODO: add details
     const vm = new UserAppDataViewModel();

@@ -26,7 +26,7 @@ export class SearchResultsToobarComponent implements OnInit, OnDestroy {
   constructor(
     private searchFacade: SearchFacade,
     private resultFilterFacade: ResultFilterFacade,
-    private searchProviderFacade: SearchProviderFacade,
+    private searchProviderFacade: SearchProviderFacade
   ) {}
 
   ngOnInit(): void {
@@ -52,7 +52,11 @@ export class SearchResultsToobarComponent implements OnInit, OnDestroy {
     );
 
     this.sortingInfoTooltipKey$ = this.searchProviderFacade.selectedSearchProvider$.pipe(
-      map((searchProvider) => searchProvider.searchAdapter.resultsFilteringSupported === true ? 'sortingDisabledWithDetails' : 'sortingDisabled')
+      map((searchProvider) =>
+        searchProvider.searchAdapter.resultsFilteringSupported === true
+          ? 'sortingDisabledWithDetails'
+          : 'sortingDisabled'
+      )
     );
   }
 

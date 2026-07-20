@@ -29,7 +29,7 @@ describe('AddListItemComponent', () => {
     authenticateApi = MockService(AuthenticateApi, {
       get userId() {
         return signal('test-user-id');
-      }
+      },
     });
 
     TestBed.configureTestingModule({
@@ -47,7 +47,7 @@ describe('AddListItemComponent', () => {
         { provide: ContentListItemFacade, useFactory: () => contentListItemFacade },
         { provide: OperationToastService, useFactory: () => MockService(OperationToastService) },
         { provide: AuthenticateApi, useValue: authenticateApi },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   }));
@@ -97,7 +97,9 @@ describe('AddListItemComponent', () => {
         .injector.get(ContentSearchComponent);
       expect(searchComponent.options.providers).toEqual(searchConfigs);
       expect(searchComponent.options.search.rememberLastUsedProvider).toBeTruthy();
-      expect(searchComponent.options.search.lastUsedProviderLocalStorageKey).toEqual('last-used-provider-add-list-item-test-user-id');
+      expect(searchComponent.options.search.lastUsedProviderLocalStorageKey).toEqual(
+        'last-used-provider-add-list-item-test-user-id'
+      );
       expect(searchComponent.options.searchResults.pageSize).toEqual(50);
     });
   });

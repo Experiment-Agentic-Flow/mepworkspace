@@ -21,6 +21,7 @@ export interface PolarSettings {
 }
 
 export enum SegmentLengths {
+  showAlways = 'Show always',
   showWhenSelected = 'Show when selected',
   showNever = 'Show never',
 }
@@ -28,10 +29,12 @@ export enum SegmentLengths {
 export enum VerticalLengths {
   showAlways = 'Show always',
   showWhenSelected = 'Show when selected',
+  showNever = 'Show never',
 }
 
 export enum PointTexts {
   showAlways = 'Show always',
+  showWhenSelected = 'Show when selected',
   showNever = 'Show never',
 }
 

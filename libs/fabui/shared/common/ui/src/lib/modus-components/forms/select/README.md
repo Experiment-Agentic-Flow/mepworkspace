@@ -11,12 +11,7 @@ The control value is always a **string** matching the `value` field of the selec
 ### Reactive forms
 
 ```html
-<fabui-modus-wc-select
-  [formControl]="statusControl"
-  [label]="'Status'"
-  [options]="statusOptions"
-  [bordered]="true"
-/>
+<fabui-modus-wc-select [formControl]="statusControl" [label]="'Status'" [options]="statusOptions" [bordered]="true" />
 ```
 
 ```ts
@@ -48,11 +43,7 @@ readonly statusControl = new FormControl<string>('');
 ### Output-only (no form)
 
 ```html
-<fabui-modus-wc-select
-  [label]="'Status'"
-  [options]="statusOptions"
-  (valueChange)="onStatusChange($event)"
-/>
+<fabui-modus-wc-select [label]="'Status'" [options]="statusOptions" (valueChange)="onStatusChange($event)" />
 ```
 
 ---
@@ -61,25 +52,25 @@ readonly statusControl = new FormControl<string>('');
 
 All inputs mirror the underlying `modus-wc-select` props. None are required.
 
-| Input           | Type                    | Default     | Description                                                                 |
-|-----------------|-------------------------|-------------|-----------------------------------------------------------------------------|
-| `bordered`      | `boolean`               | `undefined` | Renders a visible border around the select.                                 |
-| `customClass`   | `string`                | `undefined` | Additional CSS class applied to the inner element.                          |
-| `feedback`      | `IInputFeedbackProp`    | `undefined` | Inline feedback message shown below the input (`level` + `message`).        |
-| `inputId`       | `string`                | `undefined` | `id` attribute on the underlying `<select>`.                                |
-| `inputTabIndex` | `number`                | `undefined` | Tab index for sequential focus navigation.                                  |
-| `label`         | `string`                | `undefined` | Label text rendered above the select.                                       |
-| `name`          | `string`                | `undefined` | `name` attribute for form submission.                                       |
-| `options`       | `ISelectOption[]`       | `[]`        | The list of options to display in the dropdown.                             |
-| `required`      | `boolean`               | `false`     | Marks the field as required (add `Validators.required` separately).         |
-| `size`          | `'sm' \| 'md' \| 'lg'` | `undefined` | Controls the height/font size of the select.                                |
+| Input           | Type                   | Default     | Description                                                          |
+| --------------- | ---------------------- | ----------- | -------------------------------------------------------------------- |
+| `bordered`      | `boolean`              | `undefined` | Renders a visible border around the select.                          |
+| `customClass`   | `string`               | `undefined` | Additional CSS class applied to the inner element.                   |
+| `feedback`      | `IInputFeedbackProp`   | `undefined` | Inline feedback message shown below the input (`level` + `message`). |
+| `inputId`       | `string`               | `undefined` | `id` attribute on the underlying `<select>`.                         |
+| `inputTabIndex` | `number`               | `undefined` | Tab index for sequential focus navigation.                           |
+| `label`         | `string`               | `undefined` | Label text rendered above the select.                                |
+| `name`          | `string`               | `undefined` | `name` attribute for form submission.                                |
+| `options`       | `ISelectOption[]`      | `[]`        | The list of options to display in the dropdown.                      |
+| `required`      | `boolean`              | `false`     | Marks the field as required (add `Validators.required` separately).  |
+| `size`          | `'sm' \| 'md' \| 'lg'` | `undefined` | Controls the height/font size of the select.                         |
 
 ### `ISelectOption` shape
 
 ```ts
 interface ISelectOption {
-  label: string;     // Display text
-  value: string;     // Value sent to the form control
+  label: string; // Display text
+  value: string; // Value sent to the form control
   disabled?: boolean; // Whether this option is disabled
 }
 ```
@@ -88,8 +79,8 @@ interface ISelectOption {
 
 ## Outputs
 
-| Output        | Type     | Description                                                                  |
-|---------------|----------|------------------------------------------------------------------------------|
+| Output        | Type     | Description                                                                                                        |
+| ------------- | -------- | ------------------------------------------------------------------------------------------------------------------ |
 | `valueChange` | `string` | Emits the selected option's `value` string on every change. Use this for template bindings without a form control. |
 
 ---
@@ -112,7 +103,7 @@ The component uses `OnPush` change detection and renders `modus-wc-select` to th
 
 ```scss
 .my-form {
-  --modus-wc-color-primary: #005f9e;  // focus ring
+  --modus-wc-color-primary: #005f9e; // focus ring
 }
 ```
 
@@ -124,11 +115,11 @@ The component uses `OnPush` change detection and renders `modus-wc-select` to th
 
 ### Key CSS selectors
 
-| Selector                                          | Targets                    |
-|---------------------------------------------------|----------------------------|
-| `modus-wc-select .modus-wc-select`                | The native `<select>`      |
-| `modus-wc-select .modus-wc-select:focus`          | Focused select state       |
-| `modus-wc-select .modus-wc-select-container`      | Outer wrapper              |
+| Selector                                     | Targets               |
+| -------------------------------------------- | --------------------- |
+| `modus-wc-select .modus-wc-select`           | The native `<select>` |
+| `modus-wc-select .modus-wc-select:focus`     | Focused select state  |
+| `modus-wc-select .modus-wc-select-container` | Outer wrapper         |
 
 ---
 

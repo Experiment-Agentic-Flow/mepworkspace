@@ -23,7 +23,7 @@ describe('SourceCellTemplateComponent', () => {
       providers: [
         { provide: EstimatesApi, useFactory: () => estimatesApi },
         { provide: FeatureFlagsApi, useFactory: () => featureFlagsApi },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 

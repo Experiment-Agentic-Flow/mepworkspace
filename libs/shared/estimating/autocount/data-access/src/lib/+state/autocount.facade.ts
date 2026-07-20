@@ -54,9 +54,8 @@ export class AutocountFacade {
   selectedSearch = this.store.selectSignal(AutocountSelectors.getSelectedSearch);
   selectedSearchId = this.store.selectSignal(AutocountSelectors.getSelectedSearchId);
   uncountedMatches$ = this.store.select(AutocountSelectors.getUncountedMatches);
-  pendingAIDetections$ = this.store.select(AutocountSelectors.getPendingAIDetections);
-  pendingAIDetections = toSignal(this.pendingAIDetections$);
-  doneAIDetections$ = this.store.select(AutocountSelectors.getDoneAIDetections);
+  aiDetections$ = this.store.select(AutocountSelectors.getAiDetections);
+  aiDetections = toSignal(this.aiDetections$);
   AISymbols = this.store.selectSignal(AutocountSelectors.getAISymbols);
   AISymbolCategories = this.store.selectSignal(AutocountSelectors.getAISymbolCategories);
 
@@ -254,8 +253,8 @@ export class AutocountFacade {
     this.store.dispatch(AutocountActions.drawAndSaveSearchResults({ resultsToDraw }));
   }
 
-  loadDoneAIDetectionsForEstimate(estimateId: string) {
-    this.store.dispatch(AutocountActions.loadDoneAIDetectionsForEstimate(estimateId));
+  loadAiDetectionsForEstimate(estimateId: string) {
+    this.store.dispatch(AutocountActions.loadAiDetectionsForEstimate(estimateId));
   }
 
   runAIForSelectedDrawingsV2(

@@ -325,17 +325,20 @@ export class ProjectsToolbarPanelComponent implements AfterViewInit, OnDestroy {
   }
 
   constructor() {
-    effect(() => {
-      const settingsVisible = this.showSettings();
-      const filtersVisible = this.showFilters();
-      const activeView = this.activeView();
+    effect(
+      () => {
+        const settingsVisible = this.showSettings();
+        const filtersVisible = this.showFilters();
+        const activeView = this.activeView();
 
-      if (activeView === 'settings' && !settingsVisible) {
-        this.activeView.set('filters');
-        if (!filtersVisible) {
-          this.close();
+        if (activeView === 'settings' && !settingsVisible) {
+          this.activeView.set('filters');
+          if (!filtersVisible) {
+            this.close();
+          }
         }
-      }
-    }, { allowSignalWrites: true });
+      },
+      { allowSignalWrites: true }
+    );
   }
 }

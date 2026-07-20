@@ -58,7 +58,11 @@ export class WorkPackagesFacade {
     this.getCreationDefaultsFailure$ = this.actions$.pipe(ofType(WorkPackagesActions.getCreationDefaultsFailure));
   }
 
-  public getWorkPackagesByProject(projectId: string, request: SearchWorkPackagesRequest, apiMessagesContext?: string): void {
+  public getWorkPackagesByProject(
+    projectId: string,
+    request: SearchWorkPackagesRequest,
+    apiMessagesContext?: string
+  ): void {
     const payload = apiMessagesContext ? { projectId, request, apiMessagesContext } : { projectId, request };
     this.store.dispatch(WorkPackagesActions.getWorkPackagesByProject(payload));
   }
@@ -117,5 +121,3 @@ export class WorkPackagesFacade {
     return this.store.pipe(select(workPackagesQuery.selectInProgressWorkPackagesForProject(projectId)));
   }
 }
-
-

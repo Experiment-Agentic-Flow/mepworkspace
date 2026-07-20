@@ -90,7 +90,9 @@ export class PartSearchGetToPostInterceptor implements HttpInterceptor {
     const dxGroup: Array<{ selector: string }> | undefined = p.has('group') ? JSON.parse(p.get('group')!) : undefined;
     const projectId: string | undefined = p.has('projectid') ? p.get('projectid')! : undefined;
     const modelId: string | undefined = p.has('modelid') ? p.get('modelid')! : undefined;
-    const searchPattern: string | undefined = p.has('searchpattern') ? p.get('searchpattern')?.trim() || undefined : undefined;
+    const searchPattern: string | undefined = p.has('searchpattern')
+      ? p.get('searchpattern')?.trim() || undefined
+      : undefined;
     // bomgroupfields is provided by BomPartsDataSourceBuilderService to dynamically scope
     // the Corsa groupBy to whichever BOM columns are currently visible or grouped in the grid.
     const bomGroupFields: readonly string[] = p.has('bomgroupfields')
@@ -217,7 +219,9 @@ export class PartSearchGetToPostInterceptor implements HttpInterceptor {
 
     return next
       .handle(postRequest)
-      .pipe(map((event) => this.transformResponse(event, isGrouped, isBomGrouped, dxGroupSkip, dxGroupTake, bomGroupFields)));
+      .pipe(
+        map((event) => this.transformResponse(event, isGrouped, isBomGrouped, dxGroupSkip, dxGroupTake, bomGroupFields))
+      );
   }
 
   private transformResponse(
@@ -240,9 +244,11 @@ export class PartSearchGetToPostInterceptor implements HttpInterceptor {
       // resulting BOM item has correct quantity and per-unit averages.
       const dedupedMap = new Map<string, any>();
       for (const group of rawGroups) {
-        const id = bomGroupFields.map((f) =>
-          JSON.stringify((group.groupKey as any[] | undefined)?.find((k: any) => k.field === f)?.value ?? null)
-        ).join('\0');
+        const id = bomGroupFields
+          .map((f) =>
+            JSON.stringify((group.groupKey as any[] | undefined)?.find((k: any) => k.field === f)?.value ?? null)
+          )
+          .join('\0');
         if (!dedupedMap.has(id)) {
           dedupedMap.set(id, {
             ...group,
@@ -301,10 +307,7 @@ export class PartSearchGetToPostInterceptor implements HttpInterceptor {
       // Re-aggregate leaf groups (one per distinct BOM line item) into outer DX groups.
       // Each leaf group has a compound groupKey: [0] = DX column value, [1..N] = BOM identity.
       // We group by the first key value, count sub-groups (= BOM item count), and sum aggregations.
-      const outerMap = new Map<
-        unknown,
-        { key: unknown; count: number; aggSums: Map<string, number> }
-      >();
+      const outerMap = new Map<unknown, { key: unknown; count: number; aggSums: Map<string, number> }>();
 
       for (const leaf of leafGroups) {
         const outerKey = (leaf.groupKey as any[] | undefined)?.[0]?.value ?? null;
@@ -314,8 +317,7 @@ export class PartSearchGetToPostInterceptor implements HttpInterceptor {
         const entry = outerMap.get(outerKey)!;
         entry.count += 1;
         for (const agg of PART_AGGREGATIONS) {
-          const val =
-            (leaf.aggregations as any[] | undefined)?.find((a: any) => a.alias === agg.alias)?.value ?? 0;
+          const val = (leaf.aggregations as any[] | undefined)?.find((a: any) => a.alias === agg.alias)?.value ?? 0;
           entry.aggSums.set(agg.alias, (entry.aggSums.get(agg.alias) ?? 0) + val);
         }
       }

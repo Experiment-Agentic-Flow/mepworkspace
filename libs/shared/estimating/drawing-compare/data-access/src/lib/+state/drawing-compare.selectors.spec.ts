@@ -54,7 +54,6 @@ describe('DrawingCompare Selectors', () => {
     });
   });
 
-
   describe('getShowNewVersionToast()', () => {
     it('should return the current showNewVersionToast state', () => {
       state.drawingCompare.showNewVersionToast = false;
@@ -96,15 +95,15 @@ describe('DrawingCompare Selectors', () => {
   describe('getDrawingCompareConfig()', () => {
     it('should return the current drawingCompareConfig state', () => {
       const drawingCompareConfig: DrawingCompareConfig = {
-        originalDrawing: {id: 'drawing1'} as Drawing,
-        revisedDrawing: {id: 'drawing2'} as Drawing,
-        realignMode: true
-      }
+        originalDrawing: { id: 'drawing1' } as Drawing,
+        revisedDrawing: { id: 'drawing2' } as Drawing,
+        realignMode: true,
+      };
       const drawingCompareConfig2: DrawingCompareConfig = {
-        originalDrawing: {id: 'drawing3'} as Drawing,
-        revisedDrawing: {id: 'drawing4'} as Drawing,
-        realignMode: false
-      }
+        originalDrawing: { id: 'drawing3' } as Drawing,
+        revisedDrawing: { id: 'drawing4' } as Drawing,
+        realignMode: false,
+      };
 
       state.drawingCompare.drawingCompareConfig = drawingCompareConfig;
       const result = DrawingCompareSelectors.getDrawingCompareConfig(state);
@@ -113,7 +112,7 @@ describe('DrawingCompare Selectors', () => {
       const state2 = {
         drawingCompare: {
           ...initialDrawingCompareState,
-          drawingCompareConfig: drawingCompareConfig2
+          drawingCompareConfig: drawingCompareConfig2,
         },
       };
 
@@ -124,8 +123,8 @@ describe('DrawingCompare Selectors', () => {
 
   describe('getRealignDrawingOverlay()', () => {
     it('should return the current realignDrawingOverlay state', () => {
-      const realignDrawingOverlay = {id: 'overlay1'} as DrawingOverlay;
-      const realignDrawingOverlay2 = {id: 'overlay2'} as DrawingOverlay;
+      const realignDrawingOverlay = { id: 'overlay1' } as DrawingOverlay;
+      const realignDrawingOverlay2 = { id: 'overlay2' } as DrawingOverlay;
       state.drawingCompare.realignDrawingOverlay = realignDrawingOverlay;
       const result = DrawingCompareSelectors.getRealignDrawingOverlay(state);
       expect(result).toEqual(realignDrawingOverlay);
@@ -185,6 +184,27 @@ describe('DrawingCompare Selectors', () => {
       const result = DrawingCompareSelectors.getIsDrawingAlignError(state);
 
       expect(result).toBe(true);
+    });
+  });
+
+  describe('getDrawingComparePanelVisible()', () => {
+    it('should return false by default', () => {
+      const result = DrawingCompareSelectors.getDrawingComparePanelVisible(state);
+      expect(result).toBe(false);
+    });
+  });
+
+  describe('getActiveOverlay()', () => {
+    it('should return null by default', () => {
+      const result = DrawingCompareSelectors.getActiveOverlay(state);
+      expect(result).toBeNull();
+    });
+
+    it('should return the current active overlay', () => {
+      const activeOverlay = { id: 'overlay1' } as DrawingOverlay;
+      state.drawingCompare.activeOverlay = activeOverlay;
+      const result = DrawingCompareSelectors.getActiveOverlay(state);
+      expect(result).toEqual(activeOverlay);
     });
   });
 });

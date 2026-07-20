@@ -10,7 +10,7 @@ import { SortingColumnHeadersLogic } from './sorting-column-headers-logic';
   selector: 'sorting-column-header',
   templateUrl: './sorting-column-header.component.html',
   styleUrls: ['./sorting-column-header.component.css'],
-  imports: [ClickOnEnterOrSpaceDirective, NgClass]
+  imports: [ClickOnEnterOrSpaceDirective, NgClass],
 })
 export class SortingColumnHeaderComponent<T extends object> {
   @Input() id: string;
@@ -19,7 +19,7 @@ export class SortingColumnHeaderComponent<T extends object> {
   @Input() fieldName: string;
   @Input() dataType = DataType.String;
   @Input() descending = false;
-  @Input() align = 'left'
+  @Input() align = 'left';
   @Input() columnHeadersLogic: SortingColumnHeadersLogic<T>;
   @Output() onSortBy = new EventEmitter<string>();
   @Output() onFocusEvent = new EventEmitter<string>();
@@ -41,7 +41,7 @@ export class SortingColumnHeaderComponent<T extends object> {
   }
 
   get sortLevel(): number {
-    const foundElem = this.columnHeadersLogic.sortInfos.find(si => si.fieldName === this.fieldName);
+    const foundElem = this.columnHeadersLogic.sortInfos.find((si) => si.fieldName === this.fieldName);
     const ix = this.columnHeadersLogic.sortInfos.indexOf(foundElem);
     return ix;
   }
@@ -50,7 +50,7 @@ export class SortingColumnHeaderComponent<T extends object> {
     const sortLevel = this.sortLevel;
     let descending = false;
     if (sortLevel >= 0 && sortLevel < this.columnHeadersLogic.sortInfos.length) {
-      descending = this.columnHeadersLogic.sortInfos[sortLevel].descending
+      descending = this.columnHeadersLogic.sortInfos[sortLevel].descending;
     }
 
     return descending;
@@ -65,7 +65,7 @@ export class SortingColumnHeaderComponent<T extends object> {
 
   onClick(event: Event) {
     event.stopPropagation();
-    if ( ! this.notSortable) {
+    if (!this.notSortable) {
       this.applySort();
     }
   }
@@ -82,4 +82,3 @@ export class SortingColumnHeaderComponent<T extends object> {
     }
   }
 }
-

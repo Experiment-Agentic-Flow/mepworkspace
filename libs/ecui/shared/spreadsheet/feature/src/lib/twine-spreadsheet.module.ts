@@ -10,7 +10,7 @@ import { InsertColumnComponent } from './insert-column/insert-column.component';
 import { SpreadsheetComponent } from './spreadsheet.component';
 import { UnitEditorComponent } from './unit-editor/unit-editor.component';
 import { FormsModule } from '@angular/forms';
-import { PrintOptionComponent} from './print-option/print-option.component';
+import { PrintOptionComponent } from './print-option/print-option.component';
 import { ColumnPopupComponent } from './column-popup.component';
 import { GridOptionsPopupComponent } from './grid-options-popup.component';
 import { ClipboardInstructionComponent } from './clipboard-instruction/clipboard-instruction.component';
@@ -20,7 +20,14 @@ import { TablePopupComponent } from './table-popup/table-popup.component';
 import { SelectDialogComponent } from './select-dialog/select-dialog.component';
 @NgModule({
   imports: [
-    CommonModule, FormsModule, WjGridModule, WjInputModule, TranslocoModule, TranslocoLocaleModule, UiCommonModule, UtilsCommonModule,
+    CommonModule,
+    FormsModule,
+    WjGridModule,
+    WjInputModule,
+    TranslocoModule,
+    TranslocoLocaleModule,
+    UiCommonModule,
+    UtilsCommonModule,
     InsertColumnComponent,
     UnitEditorComponent,
     SpreadsheetComponent,
@@ -29,7 +36,7 @@ import { SelectDialogComponent } from './select-dialog/select-dialog.component';
     PrintOptionComponent,
     ClipboardInstructionComponent,
     TablePopupComponent,
-    SelectDialogComponent
+    SelectDialogComponent,
   ],
   exports: [
     InsertColumnComponent,
@@ -39,7 +46,7 @@ import { SelectDialogComponent } from './select-dialog/select-dialog.component';
     GridOptionsPopupComponent,
     PrintOptionComponent,
     TablePopupComponent,
-    SelectDialogComponent
-  ]
+    SelectDialogComponent,
+  ],
 })
 export class TwineSpreadsheetModule {}

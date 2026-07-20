@@ -10,7 +10,7 @@ export class DrawingFullNamePipe implements PipeTransform {
     if (!numberText && !name) {
       return '';
     }
-    
+
     if (numberText && name) {
       return `${numberText} - ${name}`;
     } else {

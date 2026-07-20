@@ -48,7 +48,13 @@ import {
   ModusWcLoaderComponent,
 } from '@hcworkspace/fabui-design/ui-components';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { CheckpointService, ShopSessionService, ShopMeasurementPreferencesService, WorkflowService, DEPARTMENT_LABELS } from '@hcworkspace/fabui-design/shop-floor/data-access';
+import {
+  CheckpointService,
+  ShopSessionService,
+  ShopMeasurementPreferencesService,
+  WorkflowService,
+  DEPARTMENT_LABELS,
+} from '@hcworkspace/fabui-design/shop-floor/data-access';
 import { ShopStructureService } from '@hcworkspace/fabui-design/work-packages/data-access';
 import { firstValueFrom } from 'rxjs';
 
@@ -147,9 +153,7 @@ export class FocusComponent implements OnInit, AfterViewInit, OnDestroy {
   );
 
   /** True when user has drilled into a specific assembly (not at WP overview level). */
-  readonly isAssemblyLevel = computed(
-    () => this.focusType() === 'workPackage' && this.focusLevel() === 'assembly'
-  );
+  readonly isAssemblyLevel = computed(() => this.focusType() === 'workPackage' && this.focusLevel() === 'assembly');
 
   readonly canGoPrev = computed(() => this.isAssemblyLevel() && this.activeAssemblyIndex() > 0);
 
@@ -289,8 +293,7 @@ export class FocusComponent implements OnInit, AfterViewInit, OnDestroy {
     const assemblyIds = this.wpContainedAssemblies().flatMap((a) => a.itemIds ?? []);
 
     const wp = this.focusedWorkPackage();
-    const looseIds =
-      wp ? this.collectAllLoosePartIdsUnderWorkPackage(wp) : [];
+    const looseIds = wp ? this.collectAllLoosePartIdsUnderWorkPackage(wp) : [];
     const fallbackLoose = looseIds.length === 0 ? this.contextLoosePartIds() : [];
 
     return [...assemblyIds, ...looseIds, ...fallbackLoose];
@@ -393,11 +396,7 @@ export class FocusComponent implements OnInit, AfterViewInit, OnDestroy {
       }
       if (ctx.focusType === 'workPackage' && ctx.models?.length) {
         for (const m of ctx.models) {
-          this.assemblyFacade.mergeRegistrySeedForModel(
-            m.modelId,
-            m.modelName,
-            ctx.trimbleConnectProjectId
-          );
+          this.assemblyFacade.mergeRegistrySeedForModel(m.modelId, m.modelName, ctx.trimbleConnectProjectId);
         }
       }
     }
@@ -518,9 +517,7 @@ export class FocusComponent implements OnInit, AfterViewInit, OnDestroy {
     const wp = this.focusedWorkPackage();
     let group: { id: string; name: string } | null = null;
     if (assembly.workPackageGroupId && wp?.children) {
-      const g = wp.children.find(
-        (c) => c.fabItemType === 'group' && c.id === assembly.workPackageGroupId
-      );
+      const g = wp.children.find((c) => c.fabItemType === 'group' && c.id === assembly.workPackageGroupId);
       if (g) group = { id: g.id, name: g.name };
     }
     this.viewerStateMachine.setAssemblySubFocus(assembly.id, assembly.name, group);

@@ -1,6 +1,10 @@
 import { effect, Injectable, Signal } from '@angular/core';
 import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
-import { FabricSelectionRectangle, SelectionRectangle, SelectionRectangleStatus } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import {
+  FabricSelectionRectangle,
+  SelectionRectangle,
+  SelectionRectangleStatus,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import ActiveCanvas from '../framework/+state/active-canvas';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import Calculate from '../framework/core/calculate';
@@ -11,24 +15,24 @@ import { PNG_CONVERSION_DPI } from '@hcworkspace/shared/estimating/drawings/mode
   providedIn: 'root',
 })
 export class SelectionRectangleService {
-
   private canvas;
   private selectionRectangleAnnotations: FabricSelectionRectangle[] = [];
 
   readonly selectionRectangles: Signal<SelectionRectangle[]> = this.sharedGraphicalTakeoffFacade.selectionRectangles;
-  readonly currentSelectionRectangle: Signal<SelectionRectangle | null> = this.sharedGraphicalTakeoffFacade.selectionRectangleInProgress;
+  readonly currentSelectionRectangle: Signal<SelectionRectangle | null> =
+    this.sharedGraphicalTakeoffFacade.selectionRectangleInProgress;
   readonly cancelAllSelectionRectangles$ = this.sharedGraphicalTakeoffFacade.cancelAllSelectionRectangles$;
   private currentDrawingId: string = null;
-  
+
   constructor(
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private calculate: Calculate,
-    private imageService: ImageService,
-  ){
+    private imageService: ImageService
+  ) {
     ActiveCanvas.position$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.repositionSelectionRectangleButtons();
     });
-    
+
     effect(() => {
       const drawing = this.sharedGraphicalTakeoffFacade.loadedDrawing();
       if (!drawing) {
@@ -36,31 +40,31 @@ export class SelectionRectangleService {
         this.canvas = null;
         return;
       }
-      
+
       const newDrawingId = drawing.id;
-      
+
       // When drawing changes, batch remove/add rectangles
       if (newDrawingId !== this.currentDrawingId) {
         this.currentDrawingId = newDrawingId;
         if (this.canvas) {
           const rectanglesToAdd = this.selectionRectangleAnnotations.filter(
-            rectangle => rectangle && rectangle.drawingId === newDrawingId
+            (rectangle) => rectangle && rectangle.drawingId === newDrawingId
           );
-          
+
           // Remove rectangles
-          this.selectionRectangleAnnotations.forEach(rectangle => {
+          this.selectionRectangleAnnotations.forEach((rectangle) => {
             if (rectangle) {
               this.canvas.remove(rectangle);
             }
           });
-          
+
           // Add rectangles for the current drawing
-          rectanglesToAdd.forEach(rectangle => {
+          rectanglesToAdd.forEach((rectangle) => {
             this.canvas.add(rectangle);
           });
-          
+
           this.canvas.requestRenderAll();
-          
+
           if (rectanglesToAdd.length > 0) {
             this.repositionSelectionRectangleButtons();
           }
@@ -70,16 +74,16 @@ export class SelectionRectangleService {
   }
 
   getSelectionRectanglesForDrawing(drawingId: string): SelectionRectangle[] {
-    return this.selectionRectangles().filter(r => r.drawingId === drawingId);
+    return this.selectionRectangles().filter((r) => r.drawingId === drawingId);
   }
-  
+
   saveSelectionRectangle(annotationRectangle: FabricSelectionRectangle) {
     //save a reference to the canvas if not already set
     if (!this.canvas) {
       this.canvas = annotationRectangle.canvas;
     }
 
-    const savedRectangle = this.selectionRectangles().find(r => r.id === annotationRectangle.id);
+    const savedRectangle = this.selectionRectangles().find((r) => r.id === annotationRectangle.id);
     let rectangleToSave: SelectionRectangle;
     if (savedRectangle) {
       //update existing
@@ -87,7 +91,7 @@ export class SelectionRectangleService {
         ...savedRectangle,
         rectCoords: annotationRectangle.oCoords,
         patternCoords: annotationRectangle.aCoords,
-      }
+      };
     } else {
       //new
       rectangleToSave = {
@@ -96,30 +100,30 @@ export class SelectionRectangleService {
         id: annotationRectangle.id,
         drawingId: this.sharedGraphicalTakeoffFacade.loadedDrawingId(),
         status: SelectionRectangleStatus.InProgress,
-      }
+      };
     }
 
     this.sharedGraphicalTakeoffFacade.saveSelectionRectangle(rectangleToSave);
-    this.selectionRectangleAnnotations = this.selectionRectangleAnnotations.filter(r => r.id !== rectangleToSave.id);
+    this.selectionRectangleAnnotations = this.selectionRectangleAnnotations.filter((r) => r.id !== rectangleToSave.id);
     this.selectionRectangleAnnotations.push(annotationRectangle);
   }
-  
+
   cancelSelectionRectangle(rectangleId: string) {
-    const selectionRectangleToCancel = this.selectionRectangleAnnotations.find(r => r.id === rectangleId);
+    const selectionRectangleToCancel = this.selectionRectangleAnnotations.find((r) => r.id === rectangleId);
     if (selectionRectangleToCancel) {
-       const canvas = selectionRectangleToCancel?.canvas;
+      const canvas = selectionRectangleToCancel?.canvas;
       if (canvas) {
         canvas.remove(selectionRectangleToCancel);
         canvas.requestRenderAll();
-        
+
         this.sharedGraphicalTakeoffFacade.cancelSelectionRectangle(rectangleId);
-        this.selectionRectangleAnnotations = this.selectionRectangleAnnotations.filter(r => r.id !== rectangleId);
+        this.selectionRectangleAnnotations = this.selectionRectangleAnnotations.filter((r) => r.id !== rectangleId);
       }
     }
   }
 
   cancelAllSelectionRectangles() {
-    this.selectionRectangleAnnotations.forEach(rectangle => {
+    this.selectionRectangleAnnotations.forEach((rectangle) => {
       const canvas = rectangle?.canvas;
       if (canvas) {
         canvas.remove(rectangle);
@@ -131,24 +135,29 @@ export class SelectionRectangleService {
   }
 
   repositionSelectionRectangleButtons(): void {
-    this.selectionRectangleAnnotations.forEach(rectangle => {
+    this.selectionRectangleAnnotations.forEach((rectangle) => {
       if (rectangle) {
         rectangle.setCoords();
-        
+
         this.saveSelectionRectangle(rectangle);
       }
     });
-    
   }
 
-  updateSelectionRectangleStatus(status: SelectionRectangleStatus, rectangleId: string, text?: string, itemId?: string ): void {
+  updateSelectionRectangleStatus(
+    status: SelectionRectangleStatus,
+    rectangleId: string,
+    text?: string,
+    itemId?: string
+  ): void {
     this.sharedGraphicalTakeoffFacade.updateSelectionRectangleStatus(status, rectangleId, text, itemId);
   }
 
   updateSelectionRectangleStyle(
-    styles: Partial<{ fill: string, stroke: string, opacity: number, strokeDashArray: number[], strokeWidth: number }>, 
-    rectangleId: string): void {
-    const selectionRectangleToUpdate = this.selectionRectangleAnnotations.find(r => r.id === rectangleId);
+    styles: Partial<{ fill: string; stroke: string; opacity: number; strokeDashArray: number[]; strokeWidth: number }>,
+    rectangleId: string
+  ): void {
+    const selectionRectangleToUpdate = this.selectionRectangleAnnotations.find((r) => r.id === rectangleId);
 
     if (selectionRectangleToUpdate) {
       selectionRectangleToUpdate.set(styles);
@@ -160,7 +169,7 @@ export class SelectionRectangleService {
   }
 
   lockAllSelectionRectangles(): void {
-    this.selectionRectangleAnnotations.forEach(rectangle => {
+    this.selectionRectangleAnnotations.forEach((rectangle) => {
       if (rectangle) {
         rectangle.set({
           selectable: false,
@@ -180,8 +189,8 @@ export class SelectionRectangleService {
     });
   }
 
-   async getSelectionAsImageUrl(pngPath: string, rectangleId: string) {
-    const selectionRectangle = this.selectionRectangleAnnotations.find(r => r.id === rectangleId);
+  async getSelectionAsImageUrl(pngPath: string, rectangleId: string) {
+    const selectionRectangle = this.selectionRectangleAnnotations.find((r) => r.id === rectangleId);
 
     if (!selectionRectangle) {
       return null;
@@ -195,15 +204,16 @@ export class SelectionRectangleService {
       this.isValidCoordinate(patternX) &&
       this.isValidCoordinate(patternY)
     ) {
+      const area = [
+        {
+          width: patternWidth,
+          height: patternHeight,
+          x: patternX,
+          y: patternY,
+        },
+      ];
 
-      const area = [{
-        width: patternWidth,
-        height: patternHeight,
-        x: patternX,
-        y: patternY,
-      }];
-
-      var snapshoturls =  await this.imageService.getCroppedImageDataURLs(area, pngPath, 0);
+      var snapshoturls = await this.imageService.getCroppedImageDataURLs(area, pngPath, 0);
 
       return snapshoturls[0];
     }
@@ -229,5 +239,4 @@ export class SelectionRectangleService {
 
     return { patternWidth, patternHeight, patternX: x, patternY: y };
   }
-  
 }

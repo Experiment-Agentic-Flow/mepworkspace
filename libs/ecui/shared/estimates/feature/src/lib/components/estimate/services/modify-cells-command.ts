@@ -6,24 +6,20 @@ import {
   BaseModalData,
   UnitSearchProvider,
 } from '@hcworkspace/ecui/ui-common';
-import {
-  FieldPath,
-  UndoRedoStack,
-} from '@hcworkspace/ecui/utils-common';
-import {
-  ChangeMethod,
-  DataType,
-  ChangeType,
-  FieldInfo,
-} from '@hcworkspace/ecui/utils-common-model';
+import { FieldPath, UndoRedoStack } from '@hcworkspace/ecui/utils-common';
+import { ChangeMethod, DataType, ChangeType, FieldInfo } from '@hcworkspace/ecui/utils-common-model';
 import { ViewRow } from '@hcworkspace/ecui/ui-common';
-import {
-  EstimateItem,
-  EstimateItemParentFooter,
-} from '../../../data/estimate-item';
+import { EstimateItem, EstimateItemParentFooter } from '../../../data/estimate-item';
 import { EstimateViewRecManager } from '../../../data/EstimateViewRecManager';
 import { TranslocoService } from '@jsverse/transloco';
-import { ModifyCellsState, ModifyCellsOperation, ModifyCellsNotAllowedError, ModifyCellsCellData, ModifyCellsUtils, ModifyCellsConfirmResult } from '@hcworkspace/ecui/shared/spreadsheet/feature';
+import {
+  ModifyCellsState,
+  ModifyCellsOperation,
+  ModifyCellsNotAllowedError,
+  ModifyCellsCellData,
+  ModifyCellsUtils,
+  ModifyCellsConfirmResult,
+} from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { Estimate } from '../../../data/estimate';
 import { ModalAdapterIds } from '../modal-adapter-ids';
 import { CostItem } from '../../../data/cost-item';
@@ -46,12 +42,13 @@ export class ModifyCellsCommand {
   modifyCellsModalAdapter: ModalAdapter;
   errorMessageModalAdapter: ModalAdapter;
 
-  constructor (
+  constructor(
     public viewState: ViewState,
     public undoRedoStack: UndoRedoStack,
     public unitRepository: UnitRepository,
     public translation: TranslocoService,
-    modalAdapters: ModalAdapter[]) {
+    modalAdapters: ModalAdapter[]
+  ) {
     this.modifyCellsModalAdapter = modalAdapters.find((ma) => ma.id === ModalAdapterIds.ModifyCells);
     this.errorMessageModalAdapter = modalAdapters.find((ma) => ma.id === ModalAdapterIds.SimpleModal);
   }
@@ -59,7 +56,11 @@ export class ModifyCellsCommand {
   public queryCommand(state: CommandState, arg?: any): boolean {
     const selection = this.viewState.getSelection();
     const viewInfo = this.viewState.getViewInfo();
-    const isEstimateItems = !(viewInfo.key === ViewInfoKeys.TotalsPage || viewInfo.key === ViewInfoKeys.TotalsPageLedger || viewInfo.key === ViewInfoKeys.WbsItems);
+    const isEstimateItems = !(
+      viewInfo.key === ViewInfoKeys.TotalsPage ||
+      viewInfo.key === ViewInfoKeys.TotalsPageLedger ||
+      viewInfo.key === ViewInfoKeys.WbsItems
+    );
 
     let canModify = isEstimateItems;
 
@@ -79,7 +80,7 @@ export class ModifyCellsCommand {
   }
 
   public executeCommand(arg?: any): boolean {
-    if ( ! this.queryCommand(undefined, arg)) {
+    if (!this.queryCommand(undefined, arg)) {
       return false;
     }
 
@@ -122,7 +123,13 @@ export class ModifyCellsCommand {
 
       this.defaultSkipEmptyCells = result.skipEmptyCells;
 
-      this.processModifyOperation(this.modifyCellsState.selectedCells, this.modifyCellsState.dataType, result.operation, result.operationValue, result.skipEmptyCells);
+      this.processModifyOperation(
+        this.modifyCellsState.selectedCells,
+        this.modifyCellsState.dataType,
+        result.operation,
+        result.operationValue,
+        result.skipEmptyCells
+      );
       this.modifyCellsModalAdapter.hide();
       this.modifyCellsState = new ModifyCellsState();
     };
@@ -145,11 +152,14 @@ export class ModifyCellsCommand {
       rowNumber: this.notAllowedRowNumber,
       fieldName: this.notAllowedFieldName,
       rowNumber2: this.notAllowedRowNumber2,
-      fieldName2: this.notAllowedFieldName2
+      fieldName2: this.notAllowedFieldName2,
     };
 
-    data.title = this.translation.translate('spreadsheet.modifyCells.messages.notAllowedTitle')
-    data.paragraphs = [this.translation.translate('spreadsheet.modifyCells.messages.notAllowedForSelectedCells'), this.translation.translate('spreadsheet.modifyCells.messages.' + this.notAllowedError, messageArgs)];
+    data.title = this.translation.translate('spreadsheet.modifyCells.messages.notAllowedTitle');
+    data.paragraphs = [
+      this.translation.translate('spreadsheet.modifyCells.messages.notAllowedForSelectedCells'),
+      this.translation.translate('spreadsheet.modifyCells.messages.' + this.notAllowedError, messageArgs),
+    ];
 
     data.okText = this.translation.translate('ok');
 
@@ -157,7 +167,7 @@ export class ModifyCellsCommand {
     this.errorMessageModalAdapter.show();
   }
 
-  getSortedCellCoordinates(): { rowIndex: number, colIndex: number }[] {
+  getSortedCellCoordinates(): { rowIndex: number; colIndex: number }[] {
     const cellCoordinates = this.viewState.getSelectedCellIndexes();
 
     cellCoordinates.sort((cell1, cell2) => {
@@ -173,11 +183,11 @@ export class ModifyCellsCommand {
   }
 
   isUnitFieldInfo(fieldInfo: FieldInfo): boolean {
-    if (fieldInfo.fieldName === EstimateItem.nameof("takeoffUnit")) {
+    if (fieldInfo.fieldName === EstimateItem.nameof('takeoffUnit')) {
       return true;
     }
 
-    if (EstimateItem.isCostItemFieldName(fieldInfo.fieldName, CostItem.nameof("unit"))) {
+    if (EstimateItem.isCostItemFieldName(fieldInfo.fieldName, CostItem.nameof('unit'))) {
       return true;
     }
 
@@ -216,8 +226,10 @@ export class ModifyCellsCommand {
 
       // some fields we know are trouble
       if (row.dataItem instanceof EstimateItem) {
-        if (EstimateItem.isWbsItemFieldName(columnInfo.fieldName) ||
-            columnInfo.fieldName === EstimateItem.nameof("formulaName")) {
+        if (
+          EstimateItem.isWbsItemFieldName(columnInfo.fieldName) ||
+          columnInfo.fieldName === EstimateItem.nameof('formulaName')
+        ) {
           this.notAllowedError = ModifyCellsNotAllowedError.DisallowedCell;
           break;
         }
@@ -225,7 +237,10 @@ export class ModifyCellsCommand {
 
       // cannot mix text and number
       if (previousDataType !== undefined && previousDataType !== columnInfo.dataType) {
-        this.notAllowedError = previousDataType === DataType.Number ? ModifyCellsNotAllowedError.MixedDataTypes1 : ModifyCellsNotAllowedError.MixedDataTypes2;
+        this.notAllowedError =
+          previousDataType === DataType.Number
+            ? ModifyCellsNotAllowedError.MixedDataTypes1
+            : ModifyCellsNotAllowedError.MixedDataTypes2;
         this.notAllowedRowNumber2 = previousRowIndex + 1;
         this.notAllowedFieldName2 = previousFieldName;
         // no need to inspect further!
@@ -268,11 +283,13 @@ export class ModifyCellsCommand {
       // some fields are not editable at all or can be put into readonly state
       const fieldInfo = fieldInfos.find((fi) => fi.fieldName === columnInfo.fieldName);
       if (fieldInfo && (fieldInfo.nonEditable || fieldInfo.readOnly)) {
-        this.notAllowedError = fieldInfo.nonEditable ? ModifyCellsNotAllowedError.NonEditableCell : ModifyCellsNotAllowedError.ReadonlyCell;
+        this.notAllowedError = fieldInfo.nonEditable
+          ? ModifyCellsNotAllowedError.NonEditableCell
+          : ModifyCellsNotAllowedError.ReadonlyCell;
         break;
       }
 
-      if ( ! this.viewState.fieldChangeAllowed(row.dataItem as object, fieldInfo.fieldName, ChangeMethod.CellModify)) {
+      if (!this.viewState.fieldChangeAllowed(row.dataItem as object, fieldInfo.fieldName, ChangeMethod.CellModify)) {
         continue;
       }
 
@@ -311,27 +328,42 @@ export class ModifyCellsCommand {
       if (modifyingUnits) {
         modifyCellsState.operations = [ModifyCellsOperation.Replace];
       } else if (dataType === DataType.String) {
-        modifyCellsState.operations = [ModifyCellsOperation.Replace, ModifyCellsOperation.PrefixText, ModifyCellsOperation.PostfixText];
+        modifyCellsState.operations = [
+          ModifyCellsOperation.Replace,
+          ModifyCellsOperation.PrefixText,
+          ModifyCellsOperation.PostfixText,
+        ];
       } else if (dataType === DataType.Number) {
-        modifyCellsState.operations = [ModifyCellsOperation.Replace, ModifyCellsOperation.AddValue, ModifyCellsOperation.AddPercentage, ModifyCellsOperation.MultiplyBy];
+        modifyCellsState.operations = [
+          ModifyCellsOperation.Replace,
+          ModifyCellsOperation.AddValue,
+          ModifyCellsOperation.AddPercentage,
+          ModifyCellsOperation.MultiplyBy,
+        ];
       }
     }
   }
 
-  processModifyOperation(selectedCells: ModifyCellsCellData[], dataType: DataType, operation: ModifyCellsOperation, operationValue: string | number, skipEmptyCells: boolean) {
+  processModifyOperation(
+    selectedCells: ModifyCellsCellData[],
+    dataType: DataType,
+    operation: ModifyCellsOperation,
+    operationValue: string | number,
+    skipEmptyCells: boolean
+  ) {
     const vrm = this.viewState.viewRecManager as EstimateViewRecManager;
 
     try {
       vrm.batchChangeBegin(ChangeType.Update, ChangeMethod.CellModify);
 
       if (dataType === DataType.String) {
-        if (typeof operationValue !== "string") {
-          operationValue = "";
+        if (typeof operationValue !== 'string') {
+          operationValue = '';
         }
 
         this.applyModifyStringOperation(selectedCells, operation, operationValue, skipEmptyCells);
       } else if (dataType === DataType.Number) {
-        if (typeof operationValue !== "number") {
+        if (typeof operationValue !== 'number') {
           operationValue = 0;
         }
 
@@ -342,9 +374,14 @@ export class ModifyCellsCommand {
     }
   }
 
-  applyModifyNumberOperation(selectedCells: ModifyCellsCellData[], operation: ModifyCellsOperation, operationValue: number, skipEmptyCells: boolean) {
+  applyModifyNumberOperation(
+    selectedCells: ModifyCellsCellData[],
+    operation: ModifyCellsOperation,
+    operationValue: number,
+    skipEmptyCells: boolean
+  ) {
     for (const cell of selectedCells) {
-      const oldValue = typeof cell.value === "number" ? cell.value : 0;
+      const oldValue = typeof cell.value === 'number' ? cell.value : 0;
 
       if (skipEmptyCells && !oldValue) {
         continue;
@@ -361,9 +398,14 @@ export class ModifyCellsCommand {
     }
   }
 
-  applyModifyStringOperation(selectedCells: ModifyCellsCellData[], operation: ModifyCellsOperation, operationValue: string, skipEmptyCells: boolean) {
+  applyModifyStringOperation(
+    selectedCells: ModifyCellsCellData[],
+    operation: ModifyCellsOperation,
+    operationValue: string,
+    skipEmptyCells: boolean
+  ) {
     for (const cell of selectedCells) {
-      const oldValue = typeof cell.value === "string" ? cell.value : "";
+      const oldValue = typeof cell.value === 'string' ? cell.value : '';
 
       if (skipEmptyCells && !oldValue) {
         continue;

@@ -5,15 +5,15 @@ import { of } from 'rxjs';
   selector: 'mep-save-overlay-modal',
   templateUrl: './save-overlay-modal.component.html',
   styleUrls: ['./save-overlay-modal.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class SaveOverlayModalComponent {
-  @Input() data = { 
-    input: '',       
-    existingOverlays$: of([]), 
+  @Input() data = {
+    input: '',
+    existingOverlays$: of([]),
     submitButtonIsEnabled: () => false,
     secondaryCallback: () => {},
-    primaryCallback: () => {}, 
+    primaryCallback: () => {},
   };
 
   constructor() {}

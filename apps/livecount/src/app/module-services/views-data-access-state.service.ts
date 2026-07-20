@@ -12,7 +12,10 @@ export class ViewsDataAccessStateService {
   userName$: Observable<string>;
   customerId$: Observable<string>;
 
-  constructor(private mepAuthenticationFacade: MepAuthenticateFacade, private customerFacade: CustomerFacade) {
+  constructor(
+    private mepAuthenticationFacade: MepAuthenticateFacade,
+    private customerFacade: CustomerFacade
+  ) {
     this.userId$ = this.mepAuthenticationFacade.userId$;
     this.userName$ = this.mepAuthenticationFacade.userName$;
     this.customerId$ = this.customerFacade.customer$.pipe(map((customer) => customer?.accountId));

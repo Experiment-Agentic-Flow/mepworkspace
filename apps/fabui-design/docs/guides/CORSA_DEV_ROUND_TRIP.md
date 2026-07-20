@@ -21,13 +21,13 @@ Optional: copy a Bearer token from an authenticated session and use `curl` again
 
 Record pass / fail for each; attach HAR or response body on failure.
 
-| Step        | Action                                                                 | Expect |
-|------------|-------------------------------------------------------------------------|--------|
-| List       | Load `/projects`                                                        | List populates; stats match response meta where shown |
-| Details    | Open a project                                                          | `GET /project/{id}` 200; details show `createInfo` / `jobsiteAddress` / `trimbleConnect` |
-| Create     | Wizard create flow                                                      | `POST /project` 200/201; new row in list |
-| Edit       | Change fields in project settings                                       | `PUT /project/{id}` 200 |
-| Delete     | Delete project (if your UX allows)                                      | `DELETE /project/{id}` success; list refreshes |
+| Step    | Action                             | Expect                                                                                   |
+| ------- | ---------------------------------- | ---------------------------------------------------------------------------------------- |
+| List    | Load `/projects`                   | List populates; stats match response meta where shown                                    |
+| Details | Open a project                     | `GET /project/{id}` 200; details show `createInfo` / `jobsiteAddress` / `trimbleConnect` |
+| Create  | Wizard create flow                 | `POST /project` 200/201; new row in list                                                 |
+| Edit    | Change fields in project settings  | `PUT /project/{id}` 200                                                                  |
+| Delete  | Delete project (if your UX allows) | `DELETE /project/{id}` success; list refreshes                                           |
 
 ### If something fails
 
@@ -36,12 +36,12 @@ Record pass / fail for each; attach HAR or response body on failure.
 
 ## Wire summary (projects)
 
-| Operation | Method | Path |
-|-----------|--------|------|
+| Operation | Method | Path                                                                                                 |
+| --------- | ------ | ---------------------------------------------------------------------------------------------------- |
 | Search    | POST   | `{corsa}/project/search` — body: `SearchProjectsRequest` (`pagination.type: 'offset'`, `sort`, etc.) |
-| Get by id | GET    | `{corsa}/project/{id}` |
-| Create    | POST   | `{corsa}/project` — body: `CreateProjectRequest` |
-| Update    | PUT    | `{corsa}/project/{id}` — body: `UpdateProjectRequest` |
-| Delete    | DELETE | `{corsa}/project/{id}` |
+| Get by id | GET    | `{corsa}/project/{id}`                                                                               |
+| Create    | POST   | `{corsa}/project` — body: `CreateProjectRequest`                                                     |
+| Update    | PUT    | `{corsa}/project/{id}` — body: `UpdateProjectRequest`                                                |
+| Delete    | DELETE | `{corsa}/project/{id}`                                                                               |
 
 List response shape: `SearchProjectsResponse` (`data`, `pagination.totalItems`, …), not legacy `{ projects, pagination.totalCount }`.

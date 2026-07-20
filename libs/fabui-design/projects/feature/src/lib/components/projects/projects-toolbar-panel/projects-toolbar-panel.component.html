@@ -49,12 +49,14 @@
   }
 } @else {
   <!-- Desktop: Fixed toolbar + sliding panel -->
-  <div class="fixed-toolbar-layout"
-       [class.position-right]="position() === 'right'"
-       [class.position-left]="position() === 'left'"
-       [class.position-top]="position() === 'top'"
-       [class.position-bottom]="position() === 'bottom'"
-       [class.panel-open]="shouldShowPanel()">
+  <div
+    class="fixed-toolbar-layout"
+    [class.position-right]="position() === 'right'"
+    [class.position-left]="position() === 'left'"
+    [class.position-top]="position() === 'top'"
+    [class.position-bottom]="position() === 'bottom'"
+    [class.panel-open]="shouldShowPanel()"
+  >
     <div class="toolbar-wrapper">
       <fabui-static-toolbar
         [items]="toolbarItems()"

@@ -98,7 +98,6 @@ describe('Service: MenuDefinition', () => {
     expect(data.id).toEqual('menuDocumentManager');
   });
 
-
   it(`should provide the menu separator`, () => {
     const transloco = TestBed.inject(TranslocoService);
     transloco.translate = () => {
@@ -131,7 +130,7 @@ describe('Service: MenuDefinition', () => {
     const definitions = TestBed.inject(MenuDefinition);
 
     const data = definitions.quantityTakeoff();
-    
+
     expect(data.link).toEqual('/quantity-takeoff');
     expect(data.icon).toEqual('icon-takeoff.svg');
     expect(data.items.length).toEqual(0);
@@ -146,11 +145,10 @@ describe('Service: MenuDefinition', () => {
     const definitions = TestBed.inject(MenuDefinition);
 
     const data = definitions.allJobs();
-    
+
     expect(data.link).toEqual('/all-jobs');
     expect(data.icon).toEqual('icon-all-estimates.svg');
     expect(data.items.length).toEqual(0);
     expect(data.id).toEqual('menuAllJobs');
   });
-
 });

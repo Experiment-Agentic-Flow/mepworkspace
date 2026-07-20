@@ -9,10 +9,10 @@ export class GraphicalTakeoffCalculatorToggler {
 
   private isPanelActive = signal<boolean>(false);
 
-  public isTakeoffCalculatorPanelOpen : Signal<boolean> = this.isPanelActive.asReadonly();
+  public isTakeoffCalculatorPanelOpen: Signal<boolean> = this.isPanelActive.asReadonly();
 
   public toggleTakeoffCalculatorPanel() {
-    this.isPanelActive.update(currentValue => !currentValue);
+    this.isPanelActive.update((currentValue) => !currentValue);
   }
 
   public openTakeoffCalculatorPanel() {

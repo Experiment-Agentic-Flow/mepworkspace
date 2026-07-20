@@ -84,7 +84,9 @@ export class SharedGraphicalTakeoffFacade {
   openLayerSelector$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.openLayerSelector));
   openStyleSelector$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.openStyleSelector));
   calculateCanvasViewPort$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.calculateCanvasViewPort));
-  cancelAllSelectionRectangles$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.cancelAllSelectionRectangles));
+  cancelAllSelectionRectangles$ = this.actions$.pipe(
+    ofType(SharedGraphicalTakeoffActions.cancelAllSelectionRectangles)
+  );
   getPendingCalibration$ = this.store.pipe(select(SharedGraphicalTakeoffSelectors.getPendingCalibration));
   pendingCalibration = toSignal(this.getPendingCalibration$);
 
@@ -97,9 +99,6 @@ export class SharedGraphicalTakeoffFacade {
   isInitializedCanvasManager = toSignal(this.isInitializedCanvasManager$);
 
   isCanvasViewportSet$ = this.store.select(SharedGraphicalTakeoffSelectors.getIsCanvasViewportSet);
-
-  pointText$ = this.store.select(SharedGraphicalTakeoffSelectors.getPointText);
-  pointText = toSignal(this.pointText$);
 
   selectionRectangles$ = this.store.select(SharedGraphicalTakeoffSelectors.getSelectionRectangles);
   selectionRectangles = this.store.selectSignal(SharedGraphicalTakeoffSelectors.getSelectionRectangles);
@@ -122,6 +121,9 @@ export class SharedGraphicalTakeoffFacade {
 
   areAnnotationsHidden$ = this.store.select(SharedGraphicalTakeoffSelectors.getAreAnnotationsHidden);
   areAnnotationsHidden = toSignal(this.areAnnotationsHidden$);
+
+  isPointTextHidden$ = this.store.select(SharedGraphicalTakeoffSelectors.getIsPointTextHidden);
+  isPointTextHidden = toSignal(this.isPointTextHidden$, { initialValue: false });
 
   mergeMode = toSignal(this.store.pipe(select(SharedGraphicalTakeoffSelectors.getMergeMode)));
 
@@ -556,12 +558,12 @@ export class SharedGraphicalTakeoffFacade {
     this.store.dispatch(SharedGraphicalTakeoffActions.toggleIsCanvasViewportSet({ isSet }));
   }
 
-  setPointText(isActive: boolean) {
-    this.store.dispatch(SharedGraphicalTakeoffActions.setPointText({ isActive }));
-  }
-
   toggleAnnotations() {
     this.store.dispatch(SharedGraphicalTakeoffActions.toggleAnnotations());
+  }
+
+  togglePointText() {
+    this.store.dispatch(SharedGraphicalTakeoffActions.togglePointText());
   }
 
   openLayerSelector() {
@@ -776,5 +778,4 @@ export class SharedGraphicalTakeoffFacade {
   completeAutoTakeoff(): void {
     this.clearTakeoffInProgress();
   }
-
 }

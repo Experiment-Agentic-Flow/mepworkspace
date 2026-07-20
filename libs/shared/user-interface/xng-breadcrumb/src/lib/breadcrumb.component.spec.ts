@@ -24,7 +24,7 @@ describe('BreadcrumbComponent', () => {
       providers: [
         { provider: ActivatedRoute, useValue: activatedRoute },
         { provide: APP_BASE_HREF, useValue: '/' },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     })
       .compileComponents()

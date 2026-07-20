@@ -1,6 +1,10 @@
 import { Injectable } from '@angular/core';
 import { ActivatedRouteSnapshot, Router, RouterStateSnapshot } from '@angular/router';
-import { LabEqDbsFacade, RateTableMembersLoaded, RateTableMembersLoadError } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import {
+  LabEqDbsFacade,
+  RateTableMembersLoaded,
+  RateTableMembersLoadError,
+} from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { Actions, ofType } from '@ngrx/effects';
 import { combineLatest, merge, Observable, throwError, zip } from 'rxjs';
 import { filter, mapTo, switchMap, switchMapTo, take, tap } from 'rxjs/operators';
@@ -9,52 +13,46 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 @Injectable({
   providedIn: 'root',
 })
-
 export class RateTableMemberResolverService {
-
   constructor(
     private labEqDbFacade: LabEqDbsFacade,
     private actions$: Actions,
     private toastService: MepToastService,
-    private router: Router,
-  ) { }
+    private router: Router
+  ) {}
 
   resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot) {
     // let's see which labeq database we really are trying to load
-    let rateTableId = "";
+    let rateTableId = '';
     if (route?.params) {
-      rateTableId = route.params["rateTableId"];
+      rateTableId = route.params['rateTableId'];
     }
 
     this.labEqDbFacade.selectedRateTableId$.pipe(take(1)).subscribe((selectedRateTableId) => {
-
-      if ((selectedRateTableId && rateTableId === selectedRateTableId) || ! rateTableId) {
+      if ((selectedRateTableId && rateTableId === selectedRateTableId) || !rateTableId) {
         this.labEqDbFacade.loadAllRateTableMembers(selectedRateTableId);
       } else if (rateTableId) {
         // ...but not if user bookmarks a page and returns to the bookmark.
         // OK, likely this is a bookmarked direct URL.
         // So we can make this the selectedRateTableId and try again
         this.labEqDbFacade.setSelectedRateTableId(rateTableId);
-        this.router.navigate(["labor/ratetable/" + rateTableId]);
+        this.router.navigate(['labor/ratetable/' + rateTableId]);
       } else {
-
       }
     });
 
-    const success$ =
-      this.actions$.pipe(
-        ofType(RateTableMembersLoaded),
-        switchMapTo(this.labEqDbFacade.rateTableMembersLoaded$),
-        filter((loaded) => loaded === true),
-        mapTo(true)
-      );
+    const success$ = this.actions$.pipe(
+      ofType(RateTableMembersLoaded),
+      switchMapTo(this.labEqDbFacade.rateTableMembersLoaded$),
+      filter((loaded) => loaded === true),
+      mapTo(true)
+    );
 
-    const error$ =
-      this.actions$.pipe(
-        ofType(RateTableMembersLoadError),
-        tap((action) => this.toastService.error('Unable to load RateTable Members')),
-        switchMap((action) => throwError(action))
-      );
+    const error$ = this.actions$.pipe(
+      ofType(RateTableMembersLoadError),
+      tap((action) => this.toastService.error('Unable to load RateTable Members')),
+      switchMap((action) => throwError(action))
+    );
 
     return merge(success$, error$).pipe(take(1));
   }

@@ -5,8 +5,18 @@ import { EditAssembliesHeaderComponent } from './edit-assemblies-header.componen
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { AssembliesFacade, Assembly, LibraryData } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { MockComponent } from 'ng-mocks';
-import { TextInputComponent, CustomCheckBoxComponent, TextInputLogic, SnackbarService } from '@hcworkspace/ecui/ui-common';
-import { AssemblyMember, AssemblyMemberType, AssemblyDto, CostLibraryAssemblyService } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import {
+  TextInputComponent,
+  CustomCheckBoxComponent,
+  TextInputLogic,
+  SnackbarService,
+} from '@hcworkspace/ecui/ui-common';
+import {
+  AssemblyMember,
+  AssemblyMemberType,
+  AssemblyDto,
+  CostLibraryAssemblyService,
+} from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ElementRef, provideZoneChangeDetection } from '@angular/core';
@@ -41,52 +51,52 @@ describe('EditAssembliesHeaderComponent', () => {
     },
     loadAssembliesByLibraryId() {},
     get uploadedImage$() {
-      return of("")
+      return of('');
     },
     get uploadedImageError$() {
-      return of("")
+      return of('');
     },
     get deletedImage$() {
       return of(true);
     },
     get error$() {
-      return of("");
+      return of('');
     },
     get downloadedImage$() {
       return of([]);
     },
     get downloadedImageError$() {
-      return of("");
+      return of('');
     },
     get createAssemblyError$() {
-      return of("error");
+      return of('error');
     },
     get deletedImageError$() {
-      return of("error");
+      return of('error');
     },
     get loadAssembliesError$() {
-      return of("error");
+      return of('error');
     },
     downloadImage() {},
     uploadImage() {},
     deleteImage() {},
-    clearAssemblyError() {}
+    clearAssemblyError() {},
   };
 
   const costLibraryAssemblyServiceStub = <any>{
     deleteImage(formData) {
       return of();
-    }
+    },
   };
 
   const routerStub = <any>{
     navigate() {},
     get queryParams() {
-      return of({ isNotFound: false })
+      return of({ isNotFound: false });
     },
   };
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
         EditAssembliesHeaderComponent,
@@ -97,16 +107,17 @@ describe('EditAssembliesHeaderComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
-        TranslocoLocaleModule, RouterTestingModule
+        TranslocoLocaleModule,
+        RouterTestingModule,
       ],
       providers: [
         { provide: AssembliesFacade, useFactory: () => assembliesFacadeStub },
         { provide: CostLibraryAssemblyService, useFactory: () => costLibraryAssemblyServiceStub },
         { provide: Router, useFactory: () => routerStub },
-        provideZoneChangeDetection()
-      ]
+        provideZoneChangeDetection(),
+      ],
     }).compileComponents();
   });
 
@@ -126,7 +137,8 @@ describe('EditAssembliesHeaderComponent', () => {
     fixture.detectChanges();
   });
   describe('component creation', () => {
-    it('should create', () => { // COVERAGE_ONLY
+    it('should create', () => {
+      // COVERAGE_ONLY
       expect(component).toBeTruthy();
     });
   });
@@ -194,7 +206,14 @@ describe('EditAssembliesHeaderComponent', () => {
       expect(emitSpy).toHaveBeenCalled();
 
       component.myFileInput = { nativeElement: document.createElement('div') } as ElementRef;
-      const file1: FileList = { [0]: new File(new Array('hi'), 'NewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFile.png'), length: 1, item: null };
+      const file1: FileList = {
+        [0]: new File(
+          new Array('hi'),
+          'NewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFile.png'
+        ),
+        length: 1,
+        item: null,
+      };
       const snackbarService = TestBed.inject(SnackbarService);
       const snackbarSpy = jest.spyOn(snackbarService, 'show');
 
@@ -232,12 +251,16 @@ describe('EditAssembliesHeaderComponent', () => {
     it('should load assemblies into component when assembliesByLibraryId$ emits', () => {
       const assembly = new AssemblyDto();
       assembly.id = '12';
-      assembly.description = 'test'
+      assembly.description = 'test';
       assembly.libraryId = '1';
       const assemblies = [assembly];
-      const assemblyKeys: {code: string, description: string}[] = [{code: assembly.code, description: assembly.description}];
-      
-      const spy = jest.spyOn(assembliesFacadeStub, 'assembliesByLibraryId$', 'get').mockReturnValue(of(assemblies) as any);
+      const assemblyKeys: { code: string; description: string }[] = [
+        { code: assembly.code, description: assembly.description },
+      ];
+
+      const spy = jest
+        .spyOn(assembliesFacadeStub, 'assembliesByLibraryId$', 'get')
+        .mockReturnValue(of(assemblies) as any);
       component.ngOnInit();
       expect(spy).toHaveBeenCalled();
       expect(component.assemblyKeys).toEqual(expect.arrayContaining(assemblyKeys));
@@ -246,7 +269,7 @@ describe('EditAssembliesHeaderComponent', () => {
     it('should navigate away when error$ emits and assembly is not new', () => {
       component.assembly = new Assembly();
       component.assembly.id = '12';
-      component.assembly.description = 'test'
+      component.assembly.description = 'test';
       component.assembly.libraryId = '1';
 
       const router = TestBed.inject(Router);
@@ -254,12 +277,12 @@ describe('EditAssembliesHeaderComponent', () => {
       jest.spyOn(assembliesFacadeStub, 'error$', 'get').mockReturnValue(of('error') as any);
       component.ngOnInit();
       expect(route).toHaveBeenCalledWith(expect.anything(), { queryParams: { isNotFound: true } });
-    })
+    });
 
     it('should navigate away when loadAssembliesError$ emits an error', () => {
       component.assembly = new Assembly();
       component.assembly.id = '12';
-      component.assembly.description = 'test'
+      component.assembly.description = 'test';
       component.assembly.libraryId = '1';
 
       const router = TestBed.inject(Router);
@@ -267,7 +290,7 @@ describe('EditAssembliesHeaderComponent', () => {
       jest.spyOn(assembliesFacadeStub, 'loadAssembliesError$', 'get').mockReturnValue(of('error') as any);
       component.ngOnInit();
       expect(route).toHaveBeenCalledWith(expect.anything(), { queryParams: { isNotFound: true } });
-    })
+    });
 
     it('should handle uploadedImage, deletedImage, and downloadedImage streams when imageId is absent', () => {
       jest.spyOn(assembliesFacadeStub, 'uploadedImage$', 'get').mockReturnValue(of(undefined) as any);
@@ -277,7 +300,7 @@ describe('EditAssembliesHeaderComponent', () => {
       jest.spyOn(assembliesFacadeStub, 'deletedImage$', 'get').mockReturnValue(of(undefined) as any);
       component.ngOnInit();
 
-      component.assembly.imageId = "1234";
+      component.assembly.imageId = '1234';
       jest.spyOn(assembliesFacadeStub, 'downloadedImage$', 'get').mockReturnValue(of(undefined) as any);
       component.ngOnInit();
       expect(component.assembly.imageId).toBeDefined();
@@ -285,24 +308,32 @@ describe('EditAssembliesHeaderComponent', () => {
 
     //TODO: fix it
     xit('should validate error', () => {
-      jest.spyOn(TestBed.inject(AssembliesFacade), 'createAssemblyError$', 'get').mockReturnValue(throwError('error') as any);
+      jest
+        .spyOn(TestBed.inject(AssembliesFacade), 'createAssemblyError$', 'get')
+        .mockReturnValue(throwError('error') as any);
       const snackbarService = TestBed.inject(SnackbarService);
       const spy = jest.spyOn(snackbarService, 'show');
       component.ngOnInit();
       expect(component.showSnackbar).toBeTruthy();
       expect(spy).toHaveBeenCalled();
 
-      jest.spyOn(TestBed.inject(AssembliesFacade), 'uploadedImageError$', 'get').mockReturnValue(throwError('error') as any);
+      jest
+        .spyOn(TestBed.inject(AssembliesFacade), 'uploadedImageError$', 'get')
+        .mockReturnValue(throwError('error') as any);
       component.ngOnInit();
       expect(component.showSnackbar).toBeTruthy();
       expect(spy).toHaveBeenCalled();
 
-      jest.spyOn(TestBed.inject(AssembliesFacade), 'deletedImageError$', 'get').mockReturnValue(throwError('error') as any);
+      jest
+        .spyOn(TestBed.inject(AssembliesFacade), 'deletedImageError$', 'get')
+        .mockReturnValue(throwError('error') as any);
       component.ngOnInit();
       expect(component.showSnackbar).toBeTruthy();
       expect(spy).toHaveBeenCalled();
 
-      jest.spyOn(TestBed.inject(AssembliesFacade), 'downloadedImageError$', 'get').mockReturnValue(throwError('error') as any);
+      jest
+        .spyOn(TestBed.inject(AssembliesFacade), 'downloadedImageError$', 'get')
+        .mockReturnValue(throwError('error') as any);
       component.ngOnInit();
       expect(component.showSnackbar).toBeTruthy();
       expect(spy).toHaveBeenCalled();
@@ -313,7 +344,7 @@ describe('EditAssembliesHeaderComponent', () => {
     it('should create new assembly and set wbsItemsByCode when assembly has no id', () => {
       component.assembly = new Assembly();
       component.assembly.id = undefined;
-      component.assembly.description = "desc";
+      component.assembly.description = 'desc';
       component.assemblyNameLogic.value = 'Description';
       component.library = new LibraryData();
       component.library.id = '123';
@@ -324,7 +355,7 @@ describe('EditAssembliesHeaderComponent', () => {
       expect(component.assembly.wbsItemsByCode).toBeDefined();
       expect(addSpy).toHaveBeenCalled();
 
-      component.assembly.description = "Description";
+      component.assembly.description = 'Description';
       component.assemblyNameLogic.value = 'Description';
       component.assemblyNameEditingComplete();
       expect(component.assembly.description).toBeDefined();
@@ -335,7 +366,7 @@ describe('EditAssembliesHeaderComponent', () => {
     it('should call updateAssembly on facade when assembly has existing id and file is selected', () => {
       component.assembly = new Assembly();
       component.assembly.id = '456';
-      component.assembly.note = 'note'
+      component.assembly.note = 'note';
       component.assemblyNameLogic.value = 'Name';
       component.assemblyCodeLogic.value = 'Code';
       component.memo = 'memo';
@@ -345,8 +376,8 @@ describe('EditAssembliesHeaderComponent', () => {
       const file: FileList = { [0]: new File(new Array('hi'), 'NewFile.png'), length: 1, item: null };
       component.setImageFile({ target: { files: file } });
       expect(component.file).toBe(file[0]);
-      expect(component.toolTipAssemblyCode).toBe("Code");
-      expect(component.toolTipNote).toBe("memo");
+      expect(component.toolTipAssemblyCode).toBe('Code');
+      expect(component.toolTipNote).toBe('memo');
       const spy = jest.spyOn(assembliesFacadeStub, 'updateAssembly');
 
       component.createOrUpdateAssembly();
@@ -373,7 +404,7 @@ describe('EditAssembliesHeaderComponent', () => {
     it('should clear assembly code and note when values are changed to empty strings', () => {
       component.assembly = new Assembly();
       component.assembly.id = '456';
-      component.assembly.note = 'memo'
+      component.assembly.note = 'memo';
       component.assembly.description = 'Name';
       component.assembly.code = 'Code';
       component.assemblyNameLogic.value = 'Name';
@@ -391,7 +422,7 @@ describe('EditAssembliesHeaderComponent', () => {
 
       component.assembly = new Assembly();
       component.assembly.id = '456';
-      component.assembly.note = ''
+      component.assembly.note = '';
       component.assembly.description = 'Name';
       component.assembly.code = 'Code';
       component.assemblyNameLogic.value = 'Name';
@@ -442,7 +473,7 @@ describe('EditAssembliesHeaderComponent', () => {
       component.assemblyCodeEditingComplete();
       expect(updateSpy).toHaveBeenCalledWith('456', expect.any(Object));
       expect(component.assembly.code).toBe('Code');
-    })
+    });
 
     it('defaults undefined code to empty string (line 257)', () => {
       component.assembly = new Assembly();
@@ -458,7 +489,7 @@ describe('EditAssembliesHeaderComponent', () => {
 
   describe('checkBoxClicked', () => {
     it('should remove key when it exists and add key when it does not exist', () => {
-      component.checkedAssemblyItemsKeys = ['1', '2', '3']
+      component.checkedAssemblyItemsKeys = ['1', '2', '3'];
       component.checkBoxClicked('1');
       expect(component.checkedAssemblyItemsKeys.length).toBe(2);
       expect(component.checkedAssemblyItemsKeys).not.toContain('1');
@@ -470,7 +501,7 @@ describe('EditAssembliesHeaderComponent', () => {
       component.checkedAssemblyItemsKeys = undefined;
       component.checkBoxClicked('0');
       expect(component.checkedAssemblyItemsKeys).toBe(undefined);
-    })
+    });
   });
 
   describe('validateAssemblyNameBlur', () => {
@@ -489,14 +520,15 @@ describe('EditAssembliesHeaderComponent', () => {
       expect(component.assemblyNameLogic.hasError).toBeFalsy();
       expect(component.assemblyNameLogic.validateBlur()).toBeTruthy();
 
-      component.assemblyNameLogic.value = 'very Large value to test Name validation abcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcddsdsdsd';
+      component.assemblyNameLogic.value =
+        'very Large value to test Name validation abcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcddsdsdsd';
       component.validateAssemblyNameBlur();
       expect(component.assemblyNameLogic.hasError).toBeTruthy();
 
       const assembly = new AssemblyDto();
       assembly.description = 'Duplicate 1';
       assembly.code = '1';
-      component.assemblyKeys = [{ code: assembly.code, description: assembly.description}];
+      component.assemblyKeys = [{ code: assembly.code, description: assembly.description }];
 
       const assembly2 = new Assembly();
       assembly2.code = '1';
@@ -508,7 +540,7 @@ describe('EditAssembliesHeaderComponent', () => {
 
       component.assembly = new Assembly();
       component.assembly.id = '456';
-      component.assembly.note = 'memo'
+      component.assembly.note = 'memo';
       component.assembly.description = 'Duplicate 12';
       component.assembly.code = 'Code';
 
@@ -565,7 +597,8 @@ describe('EditAssembliesHeaderComponent', () => {
   });
 
   describe('setAssembly', () => {
-    it('setAssembly data', ()=> { // COVERAGE_ONLY
+    it('setAssembly data', () => {
+      // COVERAGE_ONLY
       const assembly = new Assembly();
       assembly.id = '1';
       assembly.code = '1';
@@ -690,9 +723,7 @@ describe('EditAssembliesHeaderComponent', () => {
       library.id = '11';
       library.items = [];
       library.units = [];
-      library.wbsHierarchies = [
-        { wbsTypes: [{ wbsItems: [{ code: 'A' }, { code: 'B' }] }] } as any,
-      ];
+      library.wbsHierarchies = [{ wbsTypes: [{ wbsItems: [{ code: 'A' }, { code: 'B' }] }] } as any];
       component.library = library;
       jest.spyOn(assembliesFacadeStub, 'createdAssembly$', 'get').mockReturnValue(of(dto) as any);
       const emitSpy = jest.spyOn(component.assemblyChanged, 'emit');
@@ -794,54 +825,54 @@ describe('EditAssembliesHeaderComponent', () => {
   });
 
   describe('fileRemove', () => {
-      beforeEach(() => {
-        document.body.innerHTML = '<input id="file" />';
-      });
-      afterEach(() => {
-        document.body.innerHTML = '';
-      });
+    beforeEach(() => {
+      document.body.innerHTML = '<input id="file" />';
+    });
+    afterEach(() => {
+      document.body.innerHTML = '';
+    });
 
-      it('does nothing when there is neither file nor imgSrc (line 391 path 1)', () => {
-        component.file = null;
-        component.imgSrc = '';
-        const emitSpy = jest.spyOn(component.itemsLoaded, 'emit');
-        component.fileRemove({ stopImmediatePropagation: () => {} } as MouseEvent);
-        expect(emitSpy).not.toHaveBeenCalled();
-        expect(component.fileRemoved).toBeUndefined();
-      });
+    it('does nothing when there is neither file nor imgSrc (line 391 path 1)', () => {
+      component.file = null;
+      component.imgSrc = '';
+      const emitSpy = jest.spyOn(component.itemsLoaded, 'emit');
+      component.fileRemove({ stopImmediatePropagation: () => {} } as MouseEvent);
+      expect(emitSpy).not.toHaveBeenCalled();
+      expect(component.fileRemoved).toBeUndefined();
+    });
 
-      it('does not throw when the file input element is absent (line 394 path 1)', () => {
-        document.body.innerHTML = '';
-        component.file = {} as any;
-        component.assembly = new Assembly();
-        component.assembly.id = '1';
-        const service = TestBed.inject(CostLibraryAssemblyService);
-        jest.spyOn(service, 'deleteImage').mockReturnValue(of(false) as any);
-        component.fileRemove({ stopImmediatePropagation: () => {} } as MouseEvent);
-        expect(component.file).toBeNull();
-      });
+    it('does not throw when the file input element is absent (line 394 path 1)', () => {
+      document.body.innerHTML = '';
+      component.file = {} as any;
+      component.assembly = new Assembly();
+      component.assembly.id = '1';
+      const service = TestBed.inject(CostLibraryAssemblyService);
+      jest.spyOn(service, 'deleteImage').mockReturnValue(of(false) as any);
+      component.fileRemove({ stopImmediatePropagation: () => {} } as MouseEvent);
+      expect(component.file).toBeNull();
+    });
 
-      it('deleteImage falsy result does not clear imageId (line 413 path 1)', () => {
-        component.file = {} as any;
-        component.assembly = new Assembly();
-        component.assembly.id = '1';
-        component.assembly.imageId = 'keep-id';
-        const service = TestBed.inject(CostLibraryAssemblyService);
-        jest.spyOn(service, 'deleteImage').mockReturnValue(of(false) as any);
-        component.fileRemove({ stopImmediatePropagation: () => {} } as MouseEvent);
-        expect(component.assembly.imageId).toBe('keep-id');
-      });
+    it('deleteImage falsy result does not clear imageId (line 413 path 1)', () => {
+      component.file = {} as any;
+      component.assembly = new Assembly();
+      component.assembly.id = '1';
+      component.assembly.imageId = 'keep-id';
+      const service = TestBed.inject(CostLibraryAssemblyService);
+      jest.spyOn(service, 'deleteImage').mockReturnValue(of(false) as any);
+      component.fileRemove({ stopImmediatePropagation: () => {} } as MouseEvent);
+      expect(component.assembly.imageId).toBe('keep-id');
+    });
 
-      it('deleteImage error with falsy error does not show snackbar (line 422 path 1)', () => {
-        component.file = {} as any;
-        component.assembly = new Assembly();
-        component.assembly.id = '1';
-        const service = TestBed.inject(CostLibraryAssemblyService);
-        jest.spyOn(service, 'deleteImage').mockReturnValue(throwError(() => null) as any);
-        const snackbar = TestBed.inject(SnackbarService);
-        const snackbarSpy = jest.spyOn(snackbar, 'show');
-        component.fileRemove({ stopImmediatePropagation: () => {} } as MouseEvent);
-        expect(snackbarSpy).not.toHaveBeenCalled();
-      });
+    it('deleteImage error with falsy error does not show snackbar (line 422 path 1)', () => {
+      component.file = {} as any;
+      component.assembly = new Assembly();
+      component.assembly.id = '1';
+      const service = TestBed.inject(CostLibraryAssemblyService);
+      jest.spyOn(service, 'deleteImage').mockReturnValue(throwError(() => null) as any);
+      const snackbar = TestBed.inject(SnackbarService);
+      const snackbarSpy = jest.spyOn(snackbar, 'show');
+      component.fileRemove({ stopImmediatePropagation: () => {} } as MouseEvent);
+      expect(snackbarSpy).not.toHaveBeenCalled();
     });
   });
+});

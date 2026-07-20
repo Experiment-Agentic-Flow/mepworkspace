@@ -22,7 +22,7 @@
   }
 }
 
-#drawings-list-container{
+#drawings-list-container {
   display: flex;
   height: calc(100% - 105px);
 }
@@ -32,29 +32,28 @@
   margin-right: 10px;
 }
 
-#newVersionsContainer{
+#newVersionsContainer {
   width: 45%;
   margin-right: 10px;
 }
 
-#linkedDrawingsContainer{
-  width: 25%;  
+#linkedDrawingsContainer {
+  width: 25%;
 }
 
-#progress-section{
+#progress-section {
   display: flex;
   flex-direction: column;
   height: 184px;
 }
 
-#progress-modal-title{
+#progress-modal-title {
   font-size: $font-size-16;
   font-weight: $font-weight-semi-bold;
   line-height: 24px;
   text-align: left;
   gap: 8px;
-  height: 24px  ;
-
+  height: 24px;
 }
 
 ::ng-deep .dx-popup-content.dx-popup-content-scrollable {
@@ -66,11 +65,11 @@
   border-radius: 8px !important;
 }
 
-#progress-section-element{
+#progress-section-element {
   flex-direction: column;
 }
 
-#drawing-versioning-progress{
+#drawing-versioning-progress {
   height: 144px;
 }
 
@@ -80,12 +79,12 @@
   padding: 0px 4px;
   height: 100%;
 
-  & .mep-spinner{
+  & .mep-spinner {
     top: 40px !important;
     height: 64px !important;
     width: 64px !important;
   }
-  & .mep-spinner-background{
+  & .mep-spinner-background {
     background-color: none !important;
     opacity: 0 !important;
   }
@@ -102,13 +101,13 @@
   color: $col_trimble_brand_neutral_gray;
 }
 
-#progress-modal-buttons{
+#progress-modal-buttons {
   z-index: 20000;
   text-align: right;
   margin-top: auto;
 }
 
-#progress-section{
+#progress-section {
   display: flex;
   flex-direction: column;
   height: 184px;
@@ -117,5 +116,3 @@
 .auto-linked-arrow {
   filter: invert(28%) sepia(89%) saturate(1503%) hue-rotate(252deg) brightness(93%) contrast(98%);
 }
-
-

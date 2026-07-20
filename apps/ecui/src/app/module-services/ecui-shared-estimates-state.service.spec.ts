@@ -63,7 +63,8 @@ describe('EcuiSharedEstimatesStateService', () => {
   });
 
   describe('constructor', () => {
-    it('should be created', () => { // COVERAGE_ONLY
+    it('should be created', () => {
+      // COVERAGE_ONLY
       expect(service).toBeTruthy();
     });
   });
@@ -89,17 +90,17 @@ describe('EcuiSharedEstimatesStateService', () => {
   describe('drawing unit labels', () => {
     it('should return US imperial unit labels and set isMetricAnnotations to false when measurement system is UsScale', () => {
       expect(service.isMetricAnnotations).toBe(false);
-      expect(service.getDrawingAreaUnit()).toBe("sqft");
-      expect(service.getDrawingLengthUnit()).toBe("ft");
-      expect(service.getDrawingCountUnit()).toBe("each");
+      expect(service.getDrawingAreaUnit()).toBe('sqft');
+      expect(service.getDrawingLengthUnit()).toBe('ft');
+      expect(service.getDrawingCountUnit()).toBe('each');
     });
 
     it('should return metric unit labels when isMetricAnnotations is set to true', () => {
       service.isMetricAnnotations = true;
 
-      expect(service.getDrawingAreaUnit()).toBe("m2");
-      expect(service.getDrawingLengthUnit()).toBe("m");
-      expect(service.getDrawingCountUnit()).toBe("each");
+      expect(service.getDrawingAreaUnit()).toBe('m2');
+      expect(service.getDrawingLengthUnit()).toBe('m');
+      expect(service.getDrawingCountUnit()).toBe('each');
     });
   });
 });

@@ -1,11 +1,11 @@
-import { Component, Input } from "@angular/core";
-import { ChatBotApi } from "@hcworkspace/shared-platform-mep-chat-bot-api";
+import { Component, Input } from '@angular/core';
+import { ChatBotApi } from '@hcworkspace/shared-platform-mep-chat-bot-api';
 
 @Component({
   selector: 'mep-chat-bot-button',
   templateUrl: './chat-bot-button.component.html',
   styleUrls: ['./chat-bot-button.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class ChatBotButtonComponent {
   @Input() icon: string = null;

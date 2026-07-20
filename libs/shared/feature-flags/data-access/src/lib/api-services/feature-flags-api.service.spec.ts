@@ -15,6 +15,7 @@ describe('FeatureFlagsApiService', () => {
       featureFlagData$: of({ testFeature: true }),
       isUkLicenseFlag$: of(true),
       isNALicenseFlag$: of(true),
+      isSendToERPEnabled$: of(true),
     };
 
     TestBed.configureTestingModule({
@@ -64,6 +65,16 @@ describe('FeatureFlagsApiService', () => {
       const result = subject.isNALicense();
 
       expect(result).toBe(true);
+    });
+  });
+
+  describe('isSendToERPEnabled$', () => {
+    it('should provide isSendToERPEnabled flag data', () => {
+      const subject = TestBed.inject(FeatureFlagsApiService);
+
+      subject.isSendToERPEnabled$.subscribe((value) => {
+        expect(value).toBe(true);
+      });
     });
   });
 });

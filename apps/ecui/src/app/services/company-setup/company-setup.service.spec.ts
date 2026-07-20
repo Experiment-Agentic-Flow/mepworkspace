@@ -11,7 +11,7 @@ describe('CompanySetupService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [CompanySetupService]
+      providers: [CompanySetupService],
     });
     service = TestBed.inject(CompanySetupService);
     httpMock = TestBed.inject(HttpTestingController);
@@ -21,7 +21,8 @@ describe('CompanySetupService', () => {
     httpMock.verify();
   });
 
-  it('should be created', () => { // COVERAGE_ONLY
+  it('should be created', () => {
+    // COVERAGE_ONLY
     expect(service).toBeTruthy();
   });
 
@@ -32,7 +33,7 @@ describe('CompanySetupService', () => {
     it('should POST to the cost library companysetup endpoint and return the status response when called', () => {
       let emittedValue: string | undefined;
 
-      service.importCostLibraryCompanyDataAndCheckStatus().subscribe(value => {
+      service.importCostLibraryCompanyDataAndCheckStatus().subscribe((value) => {
         emittedValue = value;
       });
 
@@ -55,13 +56,13 @@ describe('CompanySetupService', () => {
           expect(error.statusText).toBe('Server Error');
           expect(error.error).toBe(errorMessage);
           done();
-        }
+        },
       });
 
       const req = httpMock.expectOne(expectedUrl);
       req.flush(errorMessage, {
         status: errorStatus,
-        statusText: 'Server Error'
+        statusText: 'Server Error',
       });
     });
   });
@@ -73,7 +74,7 @@ describe('CompanySetupService', () => {
     it('should POST to the units companysetup endpoint and return the status response when called', () => {
       let emittedValue: string | undefined;
 
-      service.importUnitsCompanyDataAndCheckStatus().subscribe(value => {
+      service.importUnitsCompanyDataAndCheckStatus().subscribe((value) => {
         emittedValue = value;
       });
 
@@ -96,13 +97,13 @@ describe('CompanySetupService', () => {
           expect(error.statusText).toBe('Server Error');
           expect(error.error).toBe(errorMessage);
           done();
-        }
+        },
       });
 
       const req = httpMock.expectOne(expectedUrl);
       req.flush(errorMessage, {
         status: errorStatus,
-        statusText: 'Server Error'
+        statusText: 'Server Error',
       });
     });
   });

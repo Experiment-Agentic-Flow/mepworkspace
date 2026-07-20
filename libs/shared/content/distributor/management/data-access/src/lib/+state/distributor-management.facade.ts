@@ -5,7 +5,11 @@ import { DistributorManagementPartialState } from './distributor-management.redu
 import { distributorManagementQuery } from './distributor-management.selectors';
 import * as DistributorManagementActions from './distributor-management.actions';
 import { Actions, ofType } from '@ngrx/effects';
-import { CreateContactRequest, CreateRelationshipRequest, UpdateRelationshipRequest } from '@hcworkspace/shared/content/distributor/management/model';
+import {
+  CreateContactRequest,
+  CreateRelationshipRequest,
+  UpdateRelationshipRequest,
+} from '@hcworkspace/shared/content/distributor/management/model';
 
 @Injectable()
 export class DistributorManagementFacade {
@@ -28,9 +32,12 @@ export class DistributorManagementFacade {
   isDeletedContactSuccess$ = this.actions$.pipe(ofType(DistributorManagementActions.deleteContactSuccess));
   isDeletedContactFailure$ = this.actions$.pipe(ofType(DistributorManagementActions.deleteContactFailure));
 
-  constructor(private store: Store<DistributorManagementPartialState>, protected actions$: Actions) {}
+  constructor(
+    private store: Store<DistributorManagementPartialState>,
+    protected actions$: Actions
+  ) {}
 
-  loadRelationships(pageNumber = 1, pageSize= 100, status = '',) {
+  loadRelationships(pageNumber = 1, pageSize = 100, status = '') {
     this.store.dispatch(DistributorManagementActions.loadRelationships({ pageNumber, pageSize, status }));
   }
 
@@ -54,7 +61,7 @@ export class DistributorManagementFacade {
     this.store.dispatch(DistributorManagementActions.deleteRelationship({ relationshipId: relationshipId }));
   }
 
-  loadContacts(pageNumber = 1, pageSize= 100, distributorId = '',) {
+  loadContacts(pageNumber = 1, pageSize = 100, distributorId = '') {
     this.store.dispatch(DistributorManagementActions.loadContacts({ pageNumber, pageSize, distributorId }));
   }
 

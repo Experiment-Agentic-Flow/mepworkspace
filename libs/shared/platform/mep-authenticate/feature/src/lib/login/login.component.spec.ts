@@ -29,7 +29,7 @@ describe('LoginComponent', () => {
         { provide: ActivatedRoute, useValue: activatedRoute },
         { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacade },
         { provide: MepCredentialService, useValue: {} },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });

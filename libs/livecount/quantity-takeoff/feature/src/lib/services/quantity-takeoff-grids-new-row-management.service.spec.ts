@@ -485,7 +485,7 @@ describe('QuantityTakeoffGridsNewRowManagementService', () => {
     it('should clear local annotation groups array when committing new row changes', () => {
       const annotationsApi = TestBed.inject(AnnotationsApi);
       service.linkAnnotationToField('count', QuantityAnnotationType.count);
-      
+
       // Simulate linking an annotation so that annotationGroups has data
       linkedAnnotationGroupsPersistenceRequiresHandlingSubject.next({
         groupsToSave: [{ id: 'group-id-1', drawingId: 'drawing-id-1' }],
@@ -497,20 +497,19 @@ describe('QuantityTakeoffGridsNewRowManagementService', () => {
       // They are NOT discarded here, they will be handled by effects when grid saves
       expect(annotationsApi.discardPendingAnnotationGroups).not.toHaveBeenCalled();
       expect(annotationsApi.persistGroups).not.toHaveBeenCalled();
-      
+
       // Verify local array was cleared by calling cancel again
       // If local array is cleared, discardPendingAnnotationGroups should not be called
       jest.clearAllMocks();
       service.cancelNewRowChanges();
       expect(annotationsApi.discardPendingAnnotationGroups).not.toHaveBeenCalled();
-    });
+    });
 
-    it('should save grid new row changes when committing new row changes', () => {
-      service.commitNewRowChanges();
+    it('should save grid new row changes when committing new row changes', () => {
+      service.commitNewRowChanges();
 
-      expect(newRowGridInstance.saveEditData).toHaveBeenCalled();
-    });
-
+      expect(newRowGridInstance.saveEditData).toHaveBeenCalled();
+    });
   });
   describe('cancelNewRowChanges', () => {
     it('should cancel annotation linking when cancelling new row changes', () => {

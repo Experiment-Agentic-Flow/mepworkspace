@@ -1,4 +1,4 @@
-import { MiscFabricGroupType } from "../fabric.group-type";
+import { MiscFabricGroupType } from '../fabric.group-type';
 
 export type FabricSelectionRectangle = fabric.Rect & {
   groupType: MiscFabricGroupType.selectionRectangle;
@@ -21,7 +21,7 @@ export interface SelectionRectangle {
     bl?: { x: number; y: number };
     br?: { x: number; y: number };
   };
-  id: string;  
+  id: string;
   drawingId: string;
   status: SelectionRectangleStatus;
   text?: string;
@@ -32,5 +32,5 @@ export enum SelectionRectangleStatus {
   InProgress = 'In Progress',
   Success = 'Success',
   None = 'None',
-  NoResultsFound = 'No Results Found'
+  NoResultsFound = 'No Results Found',
 }

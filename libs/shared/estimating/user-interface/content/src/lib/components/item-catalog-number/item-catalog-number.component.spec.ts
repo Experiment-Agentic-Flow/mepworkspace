@@ -18,9 +18,7 @@ describe('ItemCatalogNumberComponent', () => {
         }),
       ],
       declarations: [ItemCatalogNumberComponent],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   }));
 

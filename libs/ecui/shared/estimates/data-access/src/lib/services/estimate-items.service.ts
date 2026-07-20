@@ -7,13 +7,20 @@ import { PageResponse } from '@hcworkspace/ecui/utils-common-model';
 import { PaginatedRequestHandler } from '@hcworkspace/ecui/utils-common';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class EstimateItemService {
   public concurrencyLimit: number = 5; // Define how many HTTP requests to run concurrently
-  private headers = new HttpHeaders({ 'Content-Type': 'application/json', 'Accept-Language': 'en-US', 'X-Application': 'EstimationConstruct' });
-  private readonly apiUriItem : string;
-  constructor(protected client: HttpClient, @Inject(EstimatesConfig) public env: EstimatesConfig) {
+  private headers = new HttpHeaders({
+    'Content-Type': 'application/json',
+    'Accept-Language': 'en-US',
+    'X-Application': 'EstimationConstruct',
+  });
+  private readonly apiUriItem: string;
+  constructor(
+    protected client: HttpClient,
+    @Inject(EstimatesConfig) public env: EstimatesConfig
+  ) {
     this.apiUriItem = env.estimateItemURI;
   }
 
@@ -37,11 +44,18 @@ export class EstimateItemService {
   getByEstimateId(estimateId: string): Observable<EstimateItemDto[]> {
     return PaginatedRequestHandler.fetchAllPages({
       fetchPage: (pageNumber, pageSize) => this.getItemsWithPaging(estimateId, pageNumber, pageSize),
-      concurrencyLimit: this.concurrencyLimit
+      concurrencyLimit: this.concurrencyLimit,
     });
   }
 
-  private getItemsWithPaging(estimateId: string, pageNumber: number, pageSize: number): Observable<PageResponse<EstimateItemDto>> {
-    return this.client.get<PageResponse<EstimateItemDto>>(`${this.apiUriItem}/EstimateItem?estimateId=${estimateId}&pageSize=${pageSize}&pageNumber=${pageNumber}`, { headers: this.getHeaders });
+  private getItemsWithPaging(
+    estimateId: string,
+    pageNumber: number,
+    pageSize: number
+  ): Observable<PageResponse<EstimateItemDto>> {
+    return this.client.get<PageResponse<EstimateItemDto>>(
+      `${this.apiUriItem}/EstimateItem?estimateId=${estimateId}&pageSize=${pageSize}&pageNumber=${pageNumber}`,
+      { headers: this.getHeaders }
+    );
   }
 }

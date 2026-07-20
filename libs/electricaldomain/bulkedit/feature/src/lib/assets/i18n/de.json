@@ -180,7 +180,11 @@
             "description": "Beschreibung",
             "discriminator": "Typ",
             "id": "ID",
-            "connectionType": "Verbindungstyp"
+            "connectionType": "Verbindungstyp",
+            "numberOfWays": "Anzahl der Wege"
+        },
+        "validation": {
+            "numberOfWaysRange": "Anzahl der Wege muss zwischen 1 und 100 liegen."
         }
     }
 }

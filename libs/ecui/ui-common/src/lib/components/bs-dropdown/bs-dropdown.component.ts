@@ -1,30 +1,40 @@
-import { Component, Input, ContentChild, TemplateRef, SimpleChanges, Output, EventEmitter, OnInit, OnChanges } from "@angular/core"
-import { Router, RouterLink } from "@angular/router"
-import { BaseDropdown } from "./base-dropdown/base-dropdown";
-import { BsBaseItem } from "./base-dropdown/bs-base-item";
-import { DropdownItem } from "./base-dropdown/dropdown-item";
-import { NgClass, NgTemplateOutlet } from "@angular/common";
+import {
+  Component,
+  Input,
+  ContentChild,
+  TemplateRef,
+  SimpleChanges,
+  Output,
+  EventEmitter,
+  OnInit,
+  OnChanges,
+} from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
+import { BaseDropdown } from './base-dropdown/base-dropdown';
+import { BsBaseItem } from './base-dropdown/bs-base-item';
+import { DropdownItem } from './base-dropdown/dropdown-item';
+import { NgClass, NgTemplateOutlet } from '@angular/common';
 
 // Declarative drop down menu based on Bootstrap 4 and supporting built-in types and objects with text/key properties
 // Wijmo ComboBox can't be customized to use our down arrow and remove the vertical line on the left
 // Note: Callers must set icon since BaseDropdown no longer does it
 @Component({
-  selector: "bs-dropdown",
-  templateUrl: "./bs-dropdown.component.html",
+  selector: 'bs-dropdown',
+  templateUrl: './bs-dropdown.component.html',
   styleUrls: [
-    "./../buttons/text-button/text-button.css",
-    "./../buttons/primary-button/primary-button.component.css",
-    "./base-dropdown/base-dropdown.css",
-    "./bs-dropdown.component.css"
+    './../buttons/text-button/text-button.css',
+    './../buttons/primary-button/primary-button.component.css',
+    './base-dropdown/base-dropdown.css',
+    './bs-dropdown.component.css',
   ],
-  imports: [NgClass, RouterLink, NgTemplateOutlet]
+  imports: [NgClass, RouterLink, NgTemplateOutlet],
 })
 export class BsDropdownComponent extends BaseDropdown implements OnInit, OnChanges {
   @ContentChild(TemplateRef) itemTemplate: TemplateRef<any>;
 
   // Optional
   @Input() text: string;
-  @Input() buttonClass = "text-button primary-button";
+  @Input() buttonClass = 'text-button primary-button';
   @Input() charIcon: string;
   @Input() isSvgIcon = false;
   @Input() allignItems = false;
@@ -43,7 +53,12 @@ export class BsDropdownComponent extends BaseDropdown implements OnInit, OnChang
   // Its first call is before ngOnInit's
   ngOnChanges(changes: SimpleChanges) {
     if (changes.itemsSource && changes.itemsSource.currentValue) {
-      this.items = BsBaseItem.sourceToItems(this.itemsSource, (text: string) => new DropdownItem(text), this.textPath, this.keyPath);
+      this.items = BsBaseItem.sourceToItems(
+        this.itemsSource,
+        (text: string) => new DropdownItem(text),
+        this.textPath,
+        this.keyPath
+      );
     }
   }
 

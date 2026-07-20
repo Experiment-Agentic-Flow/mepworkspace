@@ -14,4 +14,9 @@ export interface StageHeader {
   totalPrice: number;
   totalLabor: number;
   isEditing: boolean;
+  metadata: Metadata;
+}
+
+export interface Metadata {
+  createdDate: Date;
 }

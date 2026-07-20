@@ -1,8 +1,8 @@
 export class EstimateCommandNames {
   static get AddEstimateItems(): string {
-    return "estimate.AddEstimateItems";
+    return 'estimate.AddEstimateItems';
   }
   static get ManageTotalsPage(): string {
-    return "estimate.ManageTotalsPage";
+    return 'estimate.ManageTotalsPage';
   }
 }

@@ -151,6 +151,79 @@ describe('PolarSettingsComponent', () => {
     createComponent();
 
     expect(component.polarOptions).toHaveLength(6);
-    expect(component.polarOptions.some((option) => option.value === 90 && option.label.startsWith('90°'))).toBe(true);
+    expect(component.polarOptions.some((option) => option.value === 90 && option.degreeLabel === '90°')).toBe(true);
   });
+
+  it('should toggle isPolarMenuOpen when togglePolarMenu is called', () => {
+    createComponent();
+    const event = new MouseEvent('click');
+    jest.spyOn(event, 'preventDefault');
+    jest.spyOn(event, 'stopPropagation');
+
+    expect(component.isPolarMenuOpen()).toBe(false);
+
+    component.togglePolarMenu(event);
+
+    expect(event.preventDefault).toHaveBeenCalled();
+    expect(event.stopPropagation).toHaveBeenCalled();
+    expect(component.isPolarMenuOpen()).toBe(true);
+
+    component.togglePolarMenu(event);
+
+    expect(component.isPolarMenuOpen()).toBe(false);
+  });
+
+  it('should update angle interval form value and close menu when selectPolarOption is called', () => {
+    createComponent();
+    component.isPolarMenuOpen.set(true);
+
+    const option = component.polarOptions[2]; // 22.5°
+    component.selectPolarOption(option);
+
+    expect(component.polarSettingsForm.controls.angleInterval.value).toBe(22.5);
+    expect(component.isPolarMenuOpen()).toBe(false);
+  });
+
+  it('should close polar menu when closePolarMenu is called with an outside click', () => {
+    createComponent();
+    component.isPolarMenuOpen.set(true);
+
+    const outsideElement = document.createElement('div');
+    const event = new MouseEvent('click');
+    Object.defineProperty(event, 'target', { value: outsideElement });
+
+    component.closePolarMenu(event);
+
+    expect(component.isPolarMenuOpen()).toBe(false);
+  });
+
+  it('should not close polar menu when closePolarMenu is called with a click inside the component', () => {
+    createComponent();
+    component.isPolarMenuOpen.set(true);
+
+    const insideElement = fixture.nativeElement;
+    const event = new MouseEvent('click');
+    Object.defineProperty(event, 'target', { value: insideElement });
+
+    component.closePolarMenu(event);
+
+    expect(component.isPolarMenuOpen()).toBe(true);
+  });
+
+  it('should return first polar option as fallback when angleInterval does not match any option', () => {
+    createComponent();
+
+    component.polarSettingsForm.controls.angleInterval.setValue(99);
+
+    expect(component.selectedPolarOption).toBe(component.polarOptions[0]);
+  });
+
+  it('should not call updatePolarSettingsForm when polarSettings is undefined', fakeAsync(() => {
+    canvasSettingsSignal.set({ polarSettings: undefined } as CanvasSettings);
+    createComponent();
+
+    tick(600);
+
+    expect(userSettingsApi.updateUserSettings).not.toHaveBeenCalled();
+  }));
 });

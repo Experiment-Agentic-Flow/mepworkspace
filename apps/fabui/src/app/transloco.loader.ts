@@ -12,7 +12,6 @@ import { environment } from '../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class TranslocoHttpLoader implements TranslocoLoader {
-
   private readonly http = inject(HttpClient);
 
   constructor() {}
