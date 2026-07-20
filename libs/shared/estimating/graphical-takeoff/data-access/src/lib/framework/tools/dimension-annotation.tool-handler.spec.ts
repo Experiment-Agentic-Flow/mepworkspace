@@ -111,6 +111,7 @@ describe('DimensionAnnotationToolHandler', () => {
 
     decoration = MockService(Decoration);
     spyOnAllFunctions(decoration);
+    decoration.showSegmentLengthsDuringCreation = false;
     decoration.drawLengthText = jest.fn().mockImplementation((text: string, options: any) =>
       Object.assign(
         {
@@ -154,6 +155,7 @@ describe('DimensionAnnotationToolHandler', () => {
       subject.onMouseUp({ e: new MouseEvent('test') });
 
       expect(objectFactory.buildLine).toHaveBeenCalled();
+      expect(decoration.showSegmentLengthsDuringCreation).toBe(true);
 
       const pCoords = spyResults.canvas.getPointer;
       const buildLineCoords = jest.spyOn(objectFactory, 'buildLine').mock.lastCall[1];
@@ -206,6 +208,8 @@ describe('DimensionAnnotationToolHandler', () => {
           })
         );
       });
+
+      expect(decoration.showSegmentLengthsDuringCreation).toBe(false);
     });
   });
 
