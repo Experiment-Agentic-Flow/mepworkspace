@@ -2,23 +2,10 @@
   class="ai-toggle-btn"
   [class.active]="isPanelOpen()"
   (click)="toggle()"
-  aria-label="Toggle AI Assistant"
+  aria-label="AI Assistant"
   [attr.aria-pressed]="isPanelOpen()"
   title="AI Assistant"
 >
-  <img
-    id="ai-assistant-hp-icon"
-    class="ai-assistant-icon"
-    alt="AI Assistant icon"
-    [src]="'assets/images/ai-icon.svg'"
-  />
+  <i class="modus-icons" aria-hidden="true">ai_stars</i>
+  <span class="ai-assistant-label">AI Assistant</span>
 </button>
-
-<dx-tooltip
-  target="#ai-assistant-hp-icon"
-  showEvent="mouseenter"
-  hideEvent="mouseleave"
-  [position]="{ my: 'center', at: 'bottom', offset: '0 10' }"
-  [hideOnOutsideClick]="false">
-  <div *dxTemplate="let _data of 'content'">AI Assistant</div>
-</dx-tooltip>
