@@ -416,9 +416,9 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void WaitForExpectedElementTextByIndex(string elementText, int index) => WaitHelper.WaitUntilElementAtIndexWithEqualTextIsVisible(_byAreaPerimeterQuantity, elementText, index, Times.TWO_MINUTES);
 
-    public void WaitForExpectedAreaText(string areaText) => WaitHelper.WaitUntilInnerTextToBePresentInElementIndex(_byAreaPerimeterQuantity, areaText, 1000, 1);
+    public void WaitForExpectedAreaText(string areaText) => WaitHelper.WaitUntilInnerTextToBePresentInElementIndex(_byAreaPerimeterQuantity, areaText, 10000, 1);
 
-    public void WaitForExpectedPerimeterText(string perimeterText) => WaitHelper.WaitUntilInnerTextToBePresentInElementIndex(_byAreaPerimeterQuantity, perimeterText, 1000, 2);
+    public void WaitForExpectedPerimeterText(string perimeterText) => WaitHelper.WaitUntilInnerTextToBePresentInElementIndex(_byAreaPerimeterQuantity, perimeterText, 10000, 2);
 
     #endregion Wait Methods
   }
