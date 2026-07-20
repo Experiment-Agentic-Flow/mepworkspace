@@ -1,4 +1,4 @@
-import { Component } from "@angular/core";
+import { Component } from '@angular/core';
 
 @Component({
   selector: 'mep-badge-cell-template',
@@ -10,25 +10,32 @@ import { Component } from "@angular/core";
     >
       <ng-container *transloco="let t; read: 'integratedDistributors.grid'">
         @if (cell.value !== null) {
-            <modus-wc-badge [color]="cell.value ? 'success' : 'danger'" variant="outlined" [attr.custom-class]="cell.value ? 'mep-green-badge' : 'mep-red-badge'" class="mep-badge">
-              <modus-wc-icon [name]="cell.value ? 'check' : 'close'" size="xs" class="badge-icon"></modus-wc-icon>
-              {{ cell.value ? t('cellTrue') : t('cellFalse') }}
-            </modus-wc-badge>
-          }
+          <modus-wc-badge
+            [color]="cell.value ? 'success' : 'danger'"
+            variant="outlined"
+            [attr.custom-class]="cell.value ? 'mep-green-badge' : 'mep-red-badge'"
+            class="mep-badge"
+          >
+            <modus-wc-icon [name]="cell.value ? 'check' : 'close'" size="xs" class="badge-icon"></modus-wc-icon>
+            {{ cell.value ? t('cellTrue') : t('cellFalse') }}
+          </modus-wc-badge>
+        }
       </ng-container>
     </div>
   `,
-  styles: [`
-    .mep-badge {
-      display: flex;
-      justify-content: center;
-    }
+  styles: [
+    `
+      .mep-badge {
+        display: flex;
+        justify-content: center;
+      }
 
-    .badge-icon {
-      padding-right: 5px;
-    }
-  `],
-  standalone: false
+      .badge-icon {
+        padding-right: 5px;
+      }
+    `,
+  ],
+  standalone: false,
 })
 export class BadgeCellTemplateComponent {
   constructor() {}

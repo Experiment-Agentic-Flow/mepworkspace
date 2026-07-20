@@ -4,7 +4,7 @@ import { Component } from '@angular/core';
   selector: 'mep-disclaimer-popup-content',
   templateUrl: './disclaimer-popup-content.component.html',
   styleUrl: './disclaimer-popup-content.component.scss',
-  standalone: false
+  standalone: false,
 })
 export class DisclaimerPopupContentComponent {
   constructor() {}

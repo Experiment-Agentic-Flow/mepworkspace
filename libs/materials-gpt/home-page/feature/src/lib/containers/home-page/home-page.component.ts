@@ -25,7 +25,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 export class HomePageComponent {
   @ViewChild('chatIframe') chatIframe!: ElementRef<HTMLIFrameElement>;
   iframeUrl!: SafeResourceUrl;
-  private unsubscribeChatUi: () => void = () => { };
+  private unsubscribeChatUi: () => void = () => {};
   private accessToken: string = '';
   private customerId: string;
 
@@ -38,7 +38,7 @@ export class HomePageComponent {
     private sanitizer: DomSanitizer,
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private destroyRef: DestroyRef
-  ) { }
+  ) {}
 
   ngOnInit() {
     this.mepAuthenticateFacade.sessionToken$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((sessionToken) => {
@@ -60,7 +60,7 @@ export class HomePageComponent {
           buttons: [],
           hideModelSelection: true,
         },
-				productAgents: [this.defaultAgentId],
+        productAgents: [this.defaultAgentId],
       },
       localization: {
         translations: {
@@ -98,12 +98,11 @@ export class HomePageComponent {
         context: [
           {
             description: 'customerId',
-            value: this.customerId ?? ''
+            value: this.customerId ?? '',
           },
-        ]
+        ],
       },
-    }
-    );
+    });
   }
 
   setContext(customerId: string | undefined): void {

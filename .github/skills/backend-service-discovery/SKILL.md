@@ -94,8 +94,8 @@ export const CLOSEOUT_CONFIG_BASE_URI = new InjectionToken<string>('CLOSEOUT_CON
   factory: () => {
     const platformServicesURI = inject(PLATFORM_SERVICES_URI);
     const serviceHostOverrideURI = inject(CLOSEOUT_CONFIG_HOST_URI_OVERRIDE);
-    return `${serviceHostOverrideURI || platformServicesURI + "/closeouts"}`;
-  }
+    return `${serviceHostOverrideURI || platformServicesURI + '/closeouts'}`;
+  },
 });
 ```
 
@@ -117,7 +117,7 @@ The `PLATFORM_SERVICES_URI` token is itself a factory that resolves based on `EN
 ```typescript
 export const PLATFORM_SERVICES_URI = new InjectionToken<string>('PLATFORM_SERVICES_URI', {
   factory: () => {
-    const env = inject(ENVIRONMENT_TYPE);      // 'dev' | 'stg' | 'prod'
+    const env = inject(ENVIRONMENT_TYPE); // 'dev' | 'stg' | 'prod'
     const region = inject(ENVIRONMENT_REGION); // 'NA' | 'EU'
     if (env === 'prod' && region === 'EU') {
       return 'https://euservices.trimbleplatform.com';
@@ -130,12 +130,12 @@ export const PLATFORM_SERVICES_URI = new InjectionToken<string>('PLATFORM_SERVIC
 
 **Environment Mapping**:
 
-| Environment | Region | Base URL |
-| --- | --- | --- |
-| `dev` | N/A | `https://dev-services.trimbleplatform.ninja` |
-| `stg` | N/A | `https://stg-services.trimbleplatform.ninja` |
-| `prod` | NA | `https://services.trimbleplatform.com` |
-| `prod` | EU | `https://euservices.trimbleplatform.com` |
+| Environment | Region | Base URL                                     |
+| ----------- | ------ | -------------------------------------------- |
+| `dev`       | N/A    | `https://dev-services.trimbleplatform.ninja` |
+| `stg`       | N/A    | `https://stg-services.trimbleplatform.ninja` |
+| `prod`      | NA     | `https://services.trimbleplatform.com`       |
+| `prod`      | EU     | `https://euservices.trimbleplatform.com`     |
 
 **Resolved Service URLs Example**:
 
@@ -160,7 +160,7 @@ Once you have the resolved base URL, try these Swagger patterns in order:
 
 Example:
 
-``` text
+```text
 Base URL: https://dev-services.trimbleplatform.ninja/estimatedata
 Swagger URL: https://dev-services.trimbleplatform.ninja/estimatedata/swagger/v1/swagger.json
 ```
@@ -240,8 +240,8 @@ Include in the "Backend Service Dependencies" section of Technical Context:
 
 \`\`\`typescript
 interface {ModelName} {
-  {property}: {type}; // {description}
-  // ... other properties
+{property}: {type}; // {description}
+// ... other properties
 }
 \`\`\`
 ```
@@ -295,11 +295,7 @@ interface {ModelName} {
   "swagger": {
     "success": false,
     "error": "404 Not Found",
-    "triedPatterns": [
-      "/swagger/v1/swagger.json",
-      "/swagger.json",
-      "/openapi.json"
-    ]
+    "triedPatterns": ["/swagger/v1/swagger.json", "/swagger.json", "/openapi.json"]
   },
   "manualReviewRequired": true
 }
@@ -348,8 +344,8 @@ export const SERVICE_NAME_BASE_URI = new InjectionToken<string>('SERVICE_NAME_BA
   factory: () => {
     const base = inject(PLATFORM_SERVICES_URI);
     const override = inject(SERVICE_NAME_HOST_URI_OVERRIDE);
-    return `${override || base + "/service-path"}`;
-  }
+    return `${override || base + '/service-path'}`;
+  },
 });
 
 export const SERVICE_NAME_HOST_URI_OVERRIDE = new InjectionToken<string>('SERVICE_NAME_HOST_URI_OVERRIDE', {
@@ -367,9 +363,9 @@ export const SERVICE_SAGA_HUB_HOST_URI_BASE = new InjectionToken<{ hubName: stri
       const override = inject(SERVICE_HUB_HOST_URI_OVERRIDE);
       return {
         hubName: 'MyHub',
-        url: `${override || base + "/service-path"}/hub-path`
+        url: `${override || base + '/service-path'}/hub-path`,
       };
-    }
+    },
   }
 );
 ```
@@ -387,12 +383,13 @@ This skill is **REQUIRED** in Step 2.5 of the Tech Researcher workflow:
 
 ```markdown
 2.5. Backend Service Discovery (REQUIRED):
-   - Inspect tokens.ts files recursively for service URLs
-   - Understand token factory pattern and PLATFORM_SERVICES_URI resolution
-   - Resolve service URLs for the target environment (dev/stg/prod)
-   - Fetch real Swagger specifications from resolved URLs
-   - Extract endpoints and schemas from Swagger
-   - Document all services in Technical Context
+
+- Inspect tokens.ts files recursively for service URLs
+- Understand token factory pattern and PLATFORM_SERVICES_URI resolution
+- Resolve service URLs for the target environment (dev/stg/prod)
+- Fetch real Swagger specifications from resolved URLs
+- Extract endpoints and schemas from Swagger
+- Document all services in Technical Context
 ```
 
 **Trigger conditions**:

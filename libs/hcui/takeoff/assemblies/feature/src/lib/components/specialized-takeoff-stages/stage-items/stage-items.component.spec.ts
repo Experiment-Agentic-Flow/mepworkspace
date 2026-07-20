@@ -555,7 +555,14 @@ describe('StageItemsComponent', () => {
       component.lengthMultiplierControl.setValue(2, { emitEvent: false });
       component.lengthAdditionControl.setValue(10, { emitEvent: false });
 
-      selectedStageHeader.set({ ...header, headerKey: 'new header key', length: 80, numberOfRuns: 9, lengthMultiplier: 5, lengthAddition: 20 });
+      selectedStageHeader.set({
+        ...header,
+        headerKey: 'new header key',
+        length: 80,
+        numberOfRuns: 9,
+        lengthMultiplier: 5,
+        lengthAddition: 20,
+      });
       tick();
       fixture.detectChanges();
 

@@ -18,7 +18,7 @@ describe('AcrylicSurfaceService', () => {
 
   beforeEach(async () => {
     const localStorageServiceMock = {
-      updateDispatchLocalStorage: jest.fn()
+      updateDispatchLocalStorage: jest.fn(),
     };
 
     TestBed.configureTestingModule({
@@ -28,8 +28,8 @@ describe('AcrylicSurfaceService', () => {
       providers: [
         AcrylicSurfaceService,
         { provide: LocalStorageService, useValue: localStorageServiceMock },
-        provideZoneChangeDetection()
-      ]
+        provideZoneChangeDetection(),
+      ],
     });
 
     service = TestBed.inject(AcrylicSurfaceService);
@@ -53,7 +53,7 @@ describe('AcrylicSurfaceService', () => {
   });
 
   it('should initialize with isVisible$ as false', (done) => {
-    service.isVisible$.subscribe(value => {
+    service.isVisible$.subscribe((value) => {
       expect(value).toBe(false);
       done();
     });
@@ -62,7 +62,7 @@ describe('AcrylicSurfaceService', () => {
   it('should call updateDispatchLocalStorage and set isVisibleSubject to true when show is called', (done) => {
     service.show();
     expect(localStorageService.updateDispatchLocalStorage).toHaveBeenCalledWith(service['localStorageKey'], 'true');
-    service.isVisible$.subscribe(value => {
+    service.isVisible$.subscribe((value) => {
       expect(value).toBe(true);
       done();
     });
@@ -71,7 +71,7 @@ describe('AcrylicSurfaceService', () => {
   it('should call updateDispatchLocalStorage and set isVisibleSubject to false when hide is called', (done) => {
     service.hide();
     expect(localStorageService.updateDispatchLocalStorage).toHaveBeenCalledWith(service['localStorageKey'], 'false');
-    service.isVisible$.subscribe(value => {
+    service.isVisible$.subscribe((value) => {
       expect(value).toBe(false);
       done();
     });
@@ -80,7 +80,7 @@ describe('AcrylicSurfaceService', () => {
   it('should update isVisibleSubject based on local storage changes', (done) => {
     const event = new StorageEvent('storage', { key: service['localStorageKey'], newValue: 'true' });
     service.syncState(event);
-    service.isVisible$.subscribe(value => {
+    service.isVisible$.subscribe((value) => {
       expect(value).toBe(true);
       done();
     });
@@ -89,7 +89,7 @@ describe('AcrylicSurfaceService', () => {
   it('should handle local storage changes with a false value', (done) => {
     const event = new StorageEvent('storage', { key: service['localStorageKey'], newValue: 'false' });
     service.syncState(event);
-    service.isVisible$.subscribe(value => {
+    service.isVisible$.subscribe((value) => {
       expect(value).toBe(false);
       done();
     });
@@ -99,7 +99,7 @@ describe('AcrylicSurfaceService', () => {
     const event = new StorageEvent('storage', { key: 'otherKey', newValue: 'true' });
     service['isVisibleSubject'].next(false); // Reset to false
     service.syncState(event);
-    service.isVisible$.subscribe(value => {
+    service.isVisible$.subscribe((value) => {
       expect(value).toBe(false);
       done();
     });

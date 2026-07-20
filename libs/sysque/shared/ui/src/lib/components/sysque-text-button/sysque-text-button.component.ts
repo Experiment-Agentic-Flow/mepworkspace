@@ -10,7 +10,7 @@ import { finalize, isObservable } from 'rxjs';
   selector: 'sysque-text-button',
   templateUrl: './sysque-text-button.component.html',
   styleUrls: ['./sysque-text-button.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class SysqueTextButtonComponent<T extends IButtonResult | void> implements OnInit {
   @Input() button: ITextButton<T>;

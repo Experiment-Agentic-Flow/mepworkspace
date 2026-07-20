@@ -3,15 +3,23 @@
  */
 
 import { InjectionToken } from '@angular/core';
-import { ConfigurationLocationApplyResult, ConfigurationLocationPath, ConfigurationLocationPathPicker, ConfigurationLocationReturnCodes } from 'libs/sysque/toolbelt/feature/src/lib/models/configuration-location-return-codes';
+import {
+  ConfigurationLocationApplyResult,
+  ConfigurationLocationPath,
+  ConfigurationLocationPathPicker,
+  ConfigurationLocationReturnCodes,
+} from 'libs/sysque/toolbelt/feature/src/lib/models/configuration-location-return-codes';
 import { SysqueElectricalState } from 'libs/sysque/toolbelt/feature/src/lib/models/sysque-electrical-state';
 import { Observable } from 'rxjs';
 
 export interface IConfigurationLocationFacade {
-  verifyDirectory(path: string): Observable<ConfigurationLocationReturnCodes>
+  verifyDirectory(path: string): Observable<ConfigurationLocationReturnCodes>;
   getDockedState(): SysqueElectricalState;
   revertConfigurationLocation(): Observable<string>;
-  applyNewConfigurationLocation(newFolderPath: string, isTetherConfiguration: boolean): Observable<ConfigurationLocationApplyResult>
+  applyNewConfigurationLocation(
+    newFolderPath: string,
+    isTetherConfiguration: boolean
+  ): Observable<ConfigurationLocationApplyResult>;
   closeWindow(): Observable<boolean>;
   windowResize(height: number): void;
   folderSelection(): Observable<ConfigurationLocationPathPicker>;

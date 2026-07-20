@@ -58,7 +58,7 @@ describe('CopyEstimateComponent', () => {
       providers: [
         { provide: HcuiEstimatesFacade, useValue: estimateFacadeMock },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 
@@ -168,14 +168,12 @@ describe('CopyEstimateComponent', () => {
     component.onSubmit();
 
     // Assert
-    expect(estimateFacadeMock.setIsOnCopyEstimateWithTakeoff).toHaveBeenCalledWith(true, 'New Estimate Name',
-      {
-        copyCloseout: true,
-        copyDrawings: true,
-        copyEstimateLineItems: true,
-        copyEstimateWbs: true,
-      }
-    );
+    expect(estimateFacadeMock.setIsOnCopyEstimateWithTakeoff).toHaveBeenCalledWith(true, 'New Estimate Name', {
+      copyCloseout: true,
+      copyDrawings: true,
+      copyEstimateLineItems: true,
+      copyEstimateWbs: true,
+    });
   });
 
   it('should trim estimate name when submitting', () => {

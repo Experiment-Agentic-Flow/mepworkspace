@@ -17,11 +17,7 @@ export class BomsService {
     }
   }
 
-  async loadBomsPerPage(
-    projectId: string,
-    pageNumber: number,
-    pageSize: number
-  ): Promise<{ totalPages: number }> {
+  async loadBomsPerPage(projectId: string, pageNumber: number, pageSize: number): Promise<{ totalPages: number }> {
     return new Promise((resolve) => {
       this.projectsFacade.loadBoms(projectId, pageNumber, pageSize);
       this.projectsFacade.boms$.subscribe((response) => {

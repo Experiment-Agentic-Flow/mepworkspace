@@ -12,9 +12,8 @@ import { FieldsService } from '../../services/fields.service';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { signal, provideZoneChangeDetection } from '@angular/core';
 
-
 describe('HvacTakeoffDimensionsComponent', () => {
-  const featureFlagsApiStub = MockService(FeatureFlagsApi,{
+  const featureFlagsApiStub = MockService(FeatureFlagsApi, {
     getFlagStatus: () => signal(false),
   });
 
@@ -53,39 +52,36 @@ describe('HvacTakeoffDimensionsComponent', () => {
               },
             },
           ],
-        }
-      ]
-    }
+        },
+      ];
+    },
   };
-
 
   const formBuilder = new FormBuilder();
 
-  beforeEach(async() => {
-
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       declarations: [
         HvacDimensionsTabComponent,
         MockComponent(HvacTakeoffDimensionsRowComponent),
-        MockComponent(MepDynamicFormComponent)
+        MockComponent(MepDynamicFormComponent),
       ],
       providers: [
         { provide: FieldsService, useFactory: () => fieldsServiceStub },
         { provide: FeatureFlagsApi, useValue: featureFlagsApiStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
-  
 
   it('should create', () => {
     const fixture = TestBed.createComponent(HvacDimensionsTabComponent);
@@ -130,7 +126,7 @@ describe('HvacTakeoffDimensionsComponent', () => {
       const fixture = TestBed.createComponent(HvacDimensionsTabComponent);
       const component = fixture.componentInstance;
       component.takeoffForm = new FormGroup({});
-      fixture.detectChanges();     
+      fixture.detectChanges();
 
       expect(component.dimensionsForm.controls.row1.value).toEqual(0);
       expect(component.dimensionsForm.controls.row2.value).toEqual(0);
@@ -144,8 +140,8 @@ describe('HvacTakeoffDimensionsComponent', () => {
       const fixture = TestBed.createComponent(HvacDimensionsTabComponent);
       const component = fixture.componentInstance;
       component.takeoffForm = new FormGroup({});
-      jest.spyOn(component.takeoffForm,"setControl");
-      fixture.detectChanges();     
+      jest.spyOn(component.takeoffForm, 'setControl');
+      fixture.detectChanges();
 
       expect(component.takeoffForm.setControl).toHaveBeenCalledWith('dimensions', component.dimensionsForm);
     });
@@ -154,7 +150,7 @@ describe('HvacTakeoffDimensionsComponent', () => {
       const fixture = TestBed.createComponent(HvacDimensionsTabComponent);
       const component = fixture.componentInstance;
       component.takeoffForm = new FormGroup({});
-      fixture.detectChanges();     
+      fixture.detectChanges();
 
       expect(component.dynamicFormfields.length).toEqual(4);
     });
@@ -167,14 +163,14 @@ describe('HvacTakeoffDimensionsComponent', () => {
       const fixture = TestBed.createComponent(HvacDimensionsTabComponent);
       const component = fixture.componentInstance;
       component.takeoffForm = new FormGroup({});
-      fixture.detectChanges();     
+      fixture.detectChanges();
       fixture.componentInstance.dimensionsForm.setErrors(null);
-      fixture.detectChanges();     
-      
-      fixture.componentInstance.dimensionsForm.controls.row1.setErrors({test: "error test"});
-      fixture.detectChanges();     
+      fixture.detectChanges();
+
+      fixture.componentInstance.dimensionsForm.controls.row1.setErrors({ test: 'error test' });
+      fixture.detectChanges();
       let errorList = fixture.debugElement.query(By.css('#errorList'));
-   
+
       expect(errorList.children[0].nativeElement.textContent.trim()).toEqual('error test');
     });
 
@@ -184,16 +180,15 @@ describe('HvacTakeoffDimensionsComponent', () => {
       const fixture = TestBed.createComponent(HvacDimensionsTabComponent);
       const component = fixture.componentInstance;
       component.takeoffForm = new FormGroup({});
-      fixture.detectChanges();     
+      fixture.detectChanges();
       fixture.componentInstance.dimensionsForm.setErrors({});
-      fixture.detectChanges();     
-      
+      fixture.detectChanges();
+
       fixture.componentInstance.dimensionsForm.setErrors(null);
-      fixture.detectChanges();     
+      fixture.detectChanges();
       let errorList = fixture.debugElement.query(By.css('#errorList'));
 
       expect(errorList).toBeNull();
-
     });
     it(`should NOT show the error list if the form status is PENDING`, () => {
       const statusChangeSubject = new BehaviorSubject<FormControlStatus>('VALID');
@@ -214,5 +209,4 @@ describe('HvacTakeoffDimensionsComponent', () => {
       expect(errorList).toBeNull();
     });
   });
-
 });

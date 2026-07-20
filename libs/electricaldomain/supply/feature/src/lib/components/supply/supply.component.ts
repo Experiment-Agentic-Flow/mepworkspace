@@ -7,7 +7,13 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { ActivatedRoute, RouterModule } from '@angular/router';
-import { SupplyEntity, SupplyFacade, ViewSupply, initializeSupply, updateSupply } from '@hcworkspace/electricaldomain/supply/data-access';
+import {
+  SupplyEntity,
+  SupplyFacade,
+  ViewSupply,
+  initializeSupply,
+  updateSupply,
+} from '@hcworkspace/electricaldomain/supply/data-access';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@jsverse/transloco';
 import { Store } from '@ngrx/store';
@@ -26,43 +32,49 @@ import { loader, providerUiConfig } from '../../transloco.scope';
 defineCustomElements();
 
 @Component({
-    selector: 'mep-supply',
-    templateUrl: './supply.component.html',
-    imports: [
-        CommonModule,
-        FormsModule,
-        RouterModule,
-        MatToolbarModule,
-        MatSidenavModule,
-        MatListModule,
-        MatProgressSpinnerModule,
-        TranslocoDirective,
-        UiconfigDirective
-    ],
-    styleUrls: ['./supply.component.scss'],
-    schemas: [CUSTOM_ELEMENTS_SCHEMA],
-    providers: [
-        provideTranslocoScope({
-            scope: 'supply',
-            loader: loader,
-        }),
-        provideTranslocoScope({
-            scope: 'common',
-            loader: loader,
-        }),
-        provideUiConfig(...providerUiConfig),
-        LocaleService,
-        {
-            provide: LOCALE_ID,
-            useFactory: (localeService: LocaleService) => localeService.getLocale(),
-            deps: [LocaleService]
-        }
-    ]
+  selector: 'mep-supply',
+  templateUrl: './supply.component.html',
+  imports: [
+    CommonModule,
+    FormsModule,
+    RouterModule,
+    MatToolbarModule,
+    MatSidenavModule,
+    MatListModule,
+    MatProgressSpinnerModule,
+    TranslocoDirective,
+    UiconfigDirective,
+  ],
+  styleUrls: ['./supply.component.scss'],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  providers: [
+    provideTranslocoScope({
+      scope: 'supply',
+      loader: loader,
+    }),
+    provideTranslocoScope({
+      scope: 'common',
+      loader: loader,
+    }),
+    provideUiConfig(...providerUiConfig),
+    LocaleService,
+    {
+      provide: LOCALE_ID,
+      useFactory: (localeService: LocaleService) => localeService.getLocale(),
+      deps: [LocaleService],
+    },
+  ],
 })
 export class SupplyComponent {
-  constructor(private supplyFacade: SupplyFacade, private readonly store: Store<SupplyEntity>,
-    route: ActivatedRoute, private saveService: ProtectivedeviceSaveService, translocoService: TranslocoService,
-    private uiConfigReaderService : UiConfigReaderService, private applyService: ApplyStateService) {
+  constructor(
+    private supplyFacade: SupplyFacade,
+    private readonly store: Store<SupplyEntity>,
+    route: ActivatedRoute,
+    private saveService: ProtectivedeviceSaveService,
+    translocoService: TranslocoService,
+    private uiConfigReaderService: UiConfigReaderService,
+    private applyService: ApplyStateService
+  ) {
     this.supplies = [];
     this.supply$ = supplyFacade.fetchedSupply$;
     this.supplyEntity = {};
@@ -71,11 +83,11 @@ export class SupplyComponent {
     translocoService.setDefaultLang('en');
     let lang = route.snapshot.queryParamMap.get('lang') ?? translocoService.getActiveLang();
     if (!translocoService.isLang(lang)) {
-      console.log("Language does not exist:", lang);
+      console.log('Language does not exist:', lang);
       lang = 'en';
     }
     translocoService.setActiveLang(lang);
-    console.log("Language set to: ", lang);
+    console.log('Language set to: ', lang);
 
     // Proprieties used for Validation
     this.isValidPhase = true;
@@ -92,16 +104,16 @@ export class SupplyComponent {
 
     this.hasConnectionAndVoltageValidationErrorsSignal = supplyFacade.hasConnectionAndVoltageValidationErrorsSignal;
     this.hasFaultConditionsValidationErrorsSignal = supplyFacade.hasFaultConditionsValidationErrorsSignal;
-    
-    this.isApplyEnabledSignal = supplyFacade.isApplyEnabledSignal;   
+
+    this.isApplyEnabledSignal = supplyFacade.isApplyEnabledSignal;
     this.isApplying$ = supplyFacade.applying$;
     //TODO: Move this to service?
-    let configKey = route.snapshot.queryParamMap.get(customerConfigRoute) ?? "";
+    let configKey = route.snapshot.queryParamMap.get(customerConfigRoute) ?? '';
     if (configKey.length > 0) {
       this.uiConfigReaderService.setClientConfiguration(configKey);
-    } 
+    }
 
-    this.supplyFacade.isLoaded$.pipe(takeUntilDestroyed()).subscribe(isloaded => this.loaded = isloaded);
+    this.supplyFacade.isLoaded$.pipe(takeUntilDestroyed()).subscribe((isloaded) => (this.loaded = isloaded));
     route.params
       .pipe(
         takeUntilDestroyed(),
@@ -111,14 +123,14 @@ export class SupplyComponent {
           console.log('InitializeSupply Params:' + 'ProjectId:', this.projectId + ' SupplyId:' + this.supplyId);
           this.store.dispatch(initializeSupply({ projectId: this.projectId, supplyId: this.supplyId }));
           return this.supplyFacade.fetchedSupply$;
-        }
-      ))
+        })
+      )
       .subscribe((supply) => {
         if (!supply) {
           this.gainsightHelperService.prepareGainsightWhenAccessModeExternal();
         }
       });
-      this.aptrinsicService.aptrinsicSetGlobalContext({ ProjectId: this.projectId });
+    this.aptrinsicService.aptrinsicSetGlobalContext({ ProjectId: this.projectId });
   }
 
   private readonly gainsightHelperService = inject(GainsightHelperService);
@@ -153,13 +165,13 @@ export class SupplyComponent {
   isApplying$: Observable<boolean>;
 
   saveSupply(projectId: string, supplyId: string, supply: ViewSupply): void {
-    console.log("Saving supply..")
+    console.log('Saving supply..');
     console.log(supply);
     this.store.dispatch(updateSupply({ projectId: projectId, supplyId: supplyId, viewSupply: supply }));
 
     this.saveService.emitSaveProtectionEvent();
   }
-  
+
   onMouseOverApply() {
     this.applyService.mouseOverApplyState = true;
   }

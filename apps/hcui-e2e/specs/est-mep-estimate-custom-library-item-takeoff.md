@@ -24,11 +24,11 @@ lists, and items via the Item Library page. The two providers share
 the same Item Library backend (`/contentlistmanager`), distinguished
 only by the `categories` filter on each list:
 
-| Provider name (UI)  | Internal codename / category constant       | Notes |
-|---------------------|---------------------------------------------|-------|
-| Trade Service       | `topazComponent` / Topaz Component provider | Vendor catalog (HON-38344). |
-| Trimble Library     | `TrimbleContentExplorer` / `TRIMBLE_LIBRARY` category | Vendor-curated user-readable catalog. Out of scope. |
-| Custom Library      | `ItemLibrary` provider key / `Estimating:ItemLibrary` category | User-owned. **This scenario.** |
+| Provider name (UI) | Internal codename / category constant                          | Notes                                               |
+| ------------------ | -------------------------------------------------------------- | --------------------------------------------------- |
+| Trade Service      | `topazComponent` / Topaz Component provider                    | Vendor catalog (HON-38344).                         |
+| Trimble Library    | `TrimbleContentExplorer` / `TRIMBLE_LIBRARY` category          | Vendor-curated user-readable catalog. Out of scope. |
+| Custom Library     | `ItemLibrary` provider key / `Estimating:ItemLibrary` category | User-owned. **This scenario.**                      |
 
 The "Custom Library" provider name comes from
 `libs/shared/estimating/content-provider/item-library/feature/src/lib/`
@@ -203,7 +203,7 @@ test. Cleanup deletes the list (cascading to the item) in `afterEach`.
 - A new audit-trail row exists whose `itemDescription` cell equals
   the description returned by the POST.
 - `AuditTrailGridPage.verifyRowFromBackend(created, { extraInvariants:
-  { catalog: "Custom Library" } })` matches every column the
+{ catalog: "Custom Library" } })` matches every column the
   validator covers. The `catalog` invariant pins the Source column
   to its UI-translated value (the raw `created.catalog` comes back
   as `"ItemLibrary"`; the translation lives in en-US.json and is not
@@ -255,7 +255,7 @@ test. Cleanup deletes the list (cascading to the item) in `afterEach`.
   for emptiness via `expectWbsCellsEmpty`, but full WBS coverage
   (subscribing the seed estimate to real trees and asserting
   populated values) is out of scope for HON-38417; tracked
-  separately. See *Expected outcomes* above and the WBS block in
+  separately. See _Expected outcomes_ above and the WBS block in
   `audit-trail-fields.ts`. NOTE: catalog-supplied columns
   (`catalogNumber`, `componentProperties.*`, pricing / labor) ARE
   verified via the backend-driven `verifyRowFromBackend` —

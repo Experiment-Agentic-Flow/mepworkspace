@@ -15,7 +15,7 @@ import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
   templateUrl: './order-details-card.component.html',
   styleUrls: ['./order-details-card.component.scss'],
   providers: [DatePipe, SlicePipe],
-  standalone: false
+  standalone: false,
 })
 export class OrderDetailsCardComponent implements OnInit, OnChanges {
   @Input() order: OrderResponse = <OrderResponse>{};

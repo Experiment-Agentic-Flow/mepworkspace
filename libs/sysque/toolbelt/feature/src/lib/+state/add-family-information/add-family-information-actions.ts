@@ -6,7 +6,10 @@ import { createAction, props } from '@ngrx/store';
 import { AddFamilyInformationActionsNames } from './add-family-information-action-names';
 import { AddFamilyInformationReturnCodes, InputData, ServiceType } from '../../models/family-information-model';
 import { IFamilyInformationItem } from '../../components/add-family-information/add-family-information-types';
-import { DeviceEquipmentDetailsDataToApply, DeviceEquipmentDetailsInputData } from '../../models/device-equipment-details-return-codes';
+import {
+  DeviceEquipmentDetailsDataToApply,
+  DeviceEquipmentDetailsInputData,
+} from '../../models/device-equipment-details-return-codes';
 
 export const GetAddFamilyInformationDialogType = createAction(
   AddFamilyInformationActionsNames.GetAddFamilyInformationDialogType(),
@@ -38,19 +41,14 @@ export const ChangeFamilyInformationDialogDimensionsSuccess = createAction(
   props<{ response: string }>()
 );
 
-export const GetPdfLocationPath = createAction(
-  AddFamilyInformationActionsNames.GetPdfLocationPath()
-);
+export const GetPdfLocationPath = createAction(AddFamilyInformationActionsNames.GetPdfLocationPath());
 
 export const GetPdfLocationPathSuccess = createAction(
   AddFamilyInformationActionsNames.GetPdfLocationPathSuccess(),
   props<{ response: string }>()
 );
 
-export const OpenPdfFile = createAction(
-  AddFamilyInformationActionsNames.OpenPdfFile(),
-  props<{ filePath: string }>()
-);
+export const OpenPdfFile = createAction(AddFamilyInformationActionsNames.OpenPdfFile(), props<{ filePath: string }>());
 
 export const OpenPdfFileSuccess = createAction(
   AddFamilyInformationActionsNames.OpenPdfFileSuccess(),
@@ -86,7 +84,7 @@ export const DeleteServiceTypeSuccess = createAction(
 
 export const GetUserCustomImage = createAction(
   AddFamilyInformationActionsNames.GetUserCustomImage(),
-  props<{ systemName: string, name: string }>()
+  props<{ systemName: string; name: string }>()
 );
 
 export const GetUserCustomImageSuccess = createAction(
@@ -94,9 +92,7 @@ export const GetUserCustomImageSuccess = createAction(
   props<{ response: string }>()
 );
 
-export const ValidateAndGetData = createAction(
-  AddFamilyInformationActionsNames.ValidateAndGetData()
-);
+export const ValidateAndGetData = createAction(AddFamilyInformationActionsNames.ValidateAndGetData());
 
 export const ValidateAndGetDataSuccess = createAction(
   AddFamilyInformationActionsNames.ValidateAndGetDataSuccess(),
@@ -112,4 +108,3 @@ export const ApplyDeviceEquipmentDetailsSuccess = createAction(
   AddFamilyInformationActionsNames.ApplyDeviceEquipmentDetailsSuccess(),
   props<{ response: string }>()
 );
-

@@ -8,7 +8,7 @@ import {
   Contractor,
   DistributorResponse,
   RelationshipStatusEnum,
-  UpdateRelationshipDetailsRequest
+  UpdateRelationshipDetailsRequest,
 } from '@hcworkspace/sxui/manage-contractors/model';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input, provideZoneChangeDetection } from '@angular/core';
@@ -24,16 +24,16 @@ describe('EditRelationshipComponent', () => {
   const statusMockData = [
     {
       status: RelationshipStatusEnum.Approved,
-      expectedValue: 'approved'
+      expectedValue: 'approved',
     },
     {
       status: RelationshipStatusEnum.Pending,
-      expectedValue: 'pending'
+      expectedValue: 'pending',
     },
     {
       status: RelationshipStatusEnum.Rejected,
-      expectedValue: 'rejected'
-    }
+      expectedValue: 'rejected',
+    },
   ];
 
   const mockData: Contractor = {
@@ -63,16 +63,16 @@ describe('EditRelationshipComponent', () => {
         notificationFlag: true,
         attachmentFlag: true,
         id: 1,
-        imageSrc: '/assets/images/profile.svg'
+        imageSrc: '/assets/images/profile.svg',
       },
       {
         userName: 'User Name 2',
         notificationFlag: true,
         attachmentFlag: true,
         id: 2,
-        imageSrc: '/assets/images/profile.svg'
-      }
-    ]
+        imageSrc: '/assets/images/profile.svg',
+      },
+    ],
   };
 
   const mockAddressResponse = {
@@ -81,7 +81,7 @@ describe('EditRelationshipComponent', () => {
     city: 'city-test',
     country: 'country-test',
     stateProvince: 'state-test',
-    postalCode: 'postal-code-test'
+    postalCode: 'postal-code-test',
   } as AddressResponse;
 
   const mockDistributorResponse = {
@@ -89,8 +89,7 @@ describe('EditRelationshipComponent', () => {
     name: 'distributorTestName',
     branchName: 'distributorBranchName',
     phone: '834848309',
-    address: mockAddressResponse
-
+    address: mockAddressResponse,
   } as DistributorResponse;
 
   const mockDistributors = {
@@ -99,9 +98,8 @@ describe('EditRelationshipComponent', () => {
     totalPages: 2,
     totalItems: 2,
     pageNumber: 1,
-    pageSize: 1
+    pageSize: 1,
   } as Paginated<DistributorResponse>;
-
 
   const mockPriceColumns = {
     items: ['100', '200'],
@@ -109,7 +107,7 @@ describe('EditRelationshipComponent', () => {
     totalPages: 2,
     totalItems: 2,
     pageNumber: 1,
-    pageSize: 1
+    pageSize: 1,
   } as Paginated<string>;
 
   const checkBoxStatus = [true, false];
@@ -117,13 +115,13 @@ describe('EditRelationshipComponent', () => {
   const mockUpdateRelationshipOperation: UpdateRelationshipDetailsRequest = {
     op: '/add',
     path: '/status',
-    value: RelationshipStatusEnum.Approved
+    value: RelationshipStatusEnum.Approved,
   };
 
   @Directive({
-  selector: '[dxTemplate]',
-  standalone: false
-})
+    selector: '[dxTemplate]',
+    standalone: false,
+  })
   class DxTemplateStubDirective {
     @Input() dxTemplateOf: any;
   }
@@ -133,22 +131,17 @@ describe('EditRelationshipComponent', () => {
     const manageContractorsFacadeStub = {
       isUpdatedRelationshipDetailsSuccess$: of(),
       isUpdatedRelationshipDetailsFailure$: of(),
-      updateRelationshipDetails: () => {
-      },
+      updateRelationshipDetails: () => {},
       clearEditRelationshipPriceColumnData: () => {},
-      openEditPopUp: () => {
-      },
-      closeEditPopUp: () => {
-      },
+      openEditPopUp: () => {},
+      closeEditPopUp: () => {},
       editRelationshipData$: of(),
       getDistributorBranches$: of(),
       getPriceColumns$: of(),
     };
     const toastServiceStub = MockService(MepToastService, {
-      success: () => {
-      },
-      error: () => {
-      }
+      success: () => {},
+      error: () => {},
     });
 
     await TestBed.configureTestingModule({
@@ -159,10 +152,10 @@ describe('EditRelationshipComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        TranslocoLocaleModule
+        TranslocoLocaleModule,
       ],
       declarations: [EditRelationshipComponent, DxTemplateStubDirective],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -170,8 +163,8 @@ describe('EditRelationshipComponent', () => {
         { provide: FormBuilder, useFactory: () => formBuilder },
         { provide: ManageContractorsFacade, useFactory: () => manageContractorsFacadeStub },
         { provide: MepToastService, useFactory: () => toastServiceStub },
-        provideZoneChangeDetection()
-      ]
+        provideZoneChangeDetection(),
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(EditRelationshipComponent);
@@ -231,7 +224,7 @@ describe('EditRelationshipComponent', () => {
         priceColumn: new FormControl(mockData.priceColumn),
         accountNumber: new FormControl(mockData.accountNumber),
         pricingEnabled: new FormControl(mockData.pricingEnabled),
-        orderingEnabled: new FormControl(mockData.orderingEnabled)
+        orderingEnabled: new FormControl(mockData.orderingEnabled),
       });
 
       expect(component.statusControl.value).toEqual(mockData.status);
@@ -254,7 +247,7 @@ describe('EditRelationshipComponent', () => {
         priceColumn: new FormControl(null),
         accountNumber: new FormControl(null),
         pricingEnabled: new FormControl(false),
-        orderingEnabled: new FormControl(false)
+        orderingEnabled: new FormControl(false),
       });
 
       expect(component.submitDisabled).toEqual(true);
@@ -315,7 +308,7 @@ describe('EditRelationshipComponent', () => {
 
         component.editRelationshipForm = new FormBuilder().group({
           pricingEnabled: new FormControl(testData),
-          orderingEnabled: new FormControl(false)
+          orderingEnabled: new FormControl(false),
         });
         spyOn(component, 'onDirectPricingCheck').and.callThrough();
         component.onDirectPricingCheck(testData);
@@ -332,7 +325,7 @@ describe('EditRelationshipComponent', () => {
 
         component.editRelationshipForm = new FormBuilder().group({
           pricingEnabled: new FormControl(false),
-          orderingEnabled: new FormControl(testData)
+          orderingEnabled: new FormControl(testData),
         });
         spyOn(component, 'onOrderingCheck').and.callThrough();
         component.onOrderingCheck();
@@ -365,11 +358,9 @@ describe('EditRelationshipComponent', () => {
 
   describe('isControlStatusDirty', () => {
     beforeEach(() => {
-
       component.editRelationshipForm = new FormBuilder().group({
-        pricingEnabled: new FormControl(false)
+        pricingEnabled: new FormControl(false),
       });
-
     });
 
     it('should return true if control status is dirty', () => {
@@ -407,10 +398,7 @@ describe('EditRelationshipComponent', () => {
 
       form.get('pricingEnabled')!.setValue(true);
 
-
-      expect(component['updatedFormData']).toEqual([
-        { op: 'add', path: '/details/PricingEnabled', value: 'true' }
-      ]);
+      expect(component['updatedFormData']).toEqual([{ op: 'add', path: '/details/PricingEnabled', value: 'true' }]);
     });
 
     it('should not update formData when control status is not dirty', () => {
@@ -423,11 +411,12 @@ describe('EditRelationshipComponent', () => {
   });
   describe('isUpdatedRelationshipDetailsSuccess$', () => {
     it('should update showSpinner and show success toast', fakeAsync(() => {
-      let isUpdatedRelationshipDetailsSuccess$: Subject<any> = new Subject<any>;
+      let isUpdatedRelationshipDetailsSuccess$: Subject<any> = new Subject<any>();
 
       const manageContractorsFacade = TestBed.inject(ManageContractorsFacade);
 
-      manageContractorsFacade.isUpdatedRelationshipDetailsSuccess$ = isUpdatedRelationshipDetailsSuccess$.asObservable();
+      manageContractorsFacade.isUpdatedRelationshipDetailsSuccess$ =
+        isUpdatedRelationshipDetailsSuccess$.asObservable();
 
       spyOn(component, 'onEditPopUpClose');
       const editFormEmitSpy = spyOn(component.editRelationshipFormStatus, 'emit');
@@ -441,22 +430,27 @@ describe('EditRelationshipComponent', () => {
       tick();
 
       expect(component.showSpinner).toBe(false);
-      expect(toastService.success).toHaveBeenCalledWith('manageContractors.editPopupDialog.updateRelationsDetailsSuccess', null, 1200);
+      expect(toastService.success).toHaveBeenCalledWith(
+        'manageContractors.editPopupDialog.updateRelationsDetailsSuccess',
+        null,
+        1200
+      );
       expect(component.onEditPopUpClose).toHaveBeenCalled();
       expect(editFormEmitSpy).toHaveBeenCalledWith({
         updatedData: component.updatedRowData,
-        relationshipId: mockData.relationshipId
+        relationshipId: mockData.relationshipId,
       });
     }));
   });
 
   describe('isUpdatedRelationshipDetailsFailure$', () => {
     it('should update showSpinner and show failure toast', fakeAsync(() => {
-      let isUpdatedRelationshipDetailsFailure$: Subject<any> = new Subject<any>;
+      let isUpdatedRelationshipDetailsFailure$: Subject<any> = new Subject<any>();
 
       const manageContractorsFacade = TestBed.inject(ManageContractorsFacade);
 
-      manageContractorsFacade.isUpdatedRelationshipDetailsFailure$ = isUpdatedRelationshipDetailsFailure$.asObservable();
+      manageContractorsFacade.isUpdatedRelationshipDetailsFailure$ =
+        isUpdatedRelationshipDetailsFailure$.asObservable();
       const toastService = TestBed.inject(MepToastService);
       toastService.error = jasmine.createSpy('error');
       component.relationshipData = mockData;
@@ -465,7 +459,11 @@ describe('EditRelationshipComponent', () => {
       tick();
 
       expect(component.showSpinner).toBe(false);
-      expect(toastService.error).toHaveBeenCalledWith('manageContractors.editPopupDialog.updateRelationsDetailsFailure', null, 1200);
+      expect(toastService.error).toHaveBeenCalledWith(
+        'manageContractors.editPopupDialog.updateRelationsDetailsFailure',
+        null,
+        1200
+      );
     }));
   });
 });

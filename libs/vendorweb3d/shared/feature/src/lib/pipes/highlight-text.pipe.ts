@@ -15,7 +15,7 @@ export class HighlightTextPipe implements PipeTransform {
       .trim()
       .split(/\s+/)
       .filter(Boolean)
-      .map(word => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+      .map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
 
     if (!words.length) {
       return text;
@@ -24,6 +24,6 @@ export class HighlightTextPipe implements PipeTransform {
     // create a regex that matches any of the words, ignoring case
     const regex = new RegExp(`(${words.join('|')})`, 'gi');
 
-    return text.replace(regex, match => `<b>${match}</b>`);
+    return text.replace(regex, (match) => `<b>${match}</b>`);
   }
 }

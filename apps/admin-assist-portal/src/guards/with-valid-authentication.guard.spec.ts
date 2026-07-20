@@ -12,7 +12,7 @@ describe('canActivateWithValidAuthentication', () => {
   beforeEach(() => {
     mepAuthenticateFacade = MockService(MepAuthenticateFacade, {
       validAuthentication$: EMPTY,
-      authenticatedLogin: jest.fn()
+      authenticatedLogin: jest.fn(),
     });
 
     router = MockService(Router, {

@@ -25,40 +25,36 @@
  * @see src/tests/estimates/create-estimate.spec.ts
  */
 
-import { request as apiRequest } from "@playwright/test";
-import * as fs from "fs";
-import * as path from "path";
-import { AUTH_FILE } from "./src/auth/constants";
-import { extractBearerToken } from "./src/auth/token-helper";
-import { CostLibraries } from "./src/apis/cost-libraries/cost-libraries";
-import { Estimates } from "./src/apis/estimates/estimates";
-import {
-  readPendingCostLibraryCleanupIds,
-  readPendingEstimateCleanupIds,
-} from "./src/utils/save-runtime-ids";
+import { request as apiRequest } from '@playwright/test';
+import * as fs from 'fs';
+import * as path from 'path';
+import { AUTH_FILE } from './src/auth/constants';
+import { extractBearerToken } from './src/auth/token-helper';
+import { CostLibraries } from './src/apis/cost-libraries/cost-libraries';
+import { Estimates } from './src/apis/estimates/estimates';
+import { readPendingCostLibraryCleanupIds, readPendingEstimateCleanupIds } from './src/utils/save-runtime-ids';
 
 const ALLOWED_API_HOSTS =
   /\.stage\.|\.stg\.|\b\.dev\.|\btest\.|localhost|\b(dev|stg|staging|test)-[^.]+\.trimbleplatform\.ninja$/i;
 
 function readApiBaseUrl(): string | undefined {
-  const configDir =
-    process.env["PLAYWRIGHT_CONFIG_DIR"] ?? path.resolve(process.cwd(), "config");
-  const appExecPath = path.resolve(configDir, "app-execution-env.json");
+  const configDir = process.env['PLAYWRIGHT_CONFIG_DIR'] ?? path.resolve(process.cwd(), 'config');
+  const appExecPath = path.resolve(configDir, 'app-execution-env.json');
 
   if (!fs.existsSync(appExecPath)) {
     return undefined;
   }
 
-  const appExec = JSON.parse(fs.readFileSync(appExecPath, "utf-8")) as {
+  const appExec = JSON.parse(fs.readFileSync(appExecPath, 'utf-8')) as {
     executionEnvironment?: string;
   };
-  const envFile = appExec.executionEnvironment ?? "devEnv.json";
-  const envPath = path.resolve(configDir, "environments", envFile);
+  const envFile = appExec.executionEnvironment ?? 'devEnv.json';
+  const envPath = path.resolve(configDir, 'environments', envFile);
   if (!fs.existsSync(envPath)) {
     return undefined;
   }
 
-  const raw = JSON.parse(fs.readFileSync(envPath, "utf-8")) as {
+  const raw = JSON.parse(fs.readFileSync(envPath, 'utf-8')) as {
     PlatformServicesApiBaseUrl?: string;
     BaseUrl?: string;
   };
@@ -70,7 +66,7 @@ export default async function globalTeardown(): Promise<void> {
   const pendingCostLibraryIds = readPendingCostLibraryCleanupIds();
 
   if (pendingEstimateIds.length === 0 && pendingCostLibraryIds.length === 0) {
-    console.log("[global-teardown] No pending resource IDs to clean up.");
+    console.log('[global-teardown] No pending resource IDs to clean up.');
     return;
   }
 
@@ -80,15 +76,13 @@ export default async function globalTeardown(): Promise<void> {
   );
 
   if (!fs.existsSync(AUTH_FILE)) {
-    console.warn(
-      `[global-teardown] Auth file "${AUTH_FILE}" not found — skipping cleanup.`
-    );
+    console.warn(`[global-teardown] Auth file "${AUTH_FILE}" not found — skipping cleanup.`);
     return;
   }
 
-  const apiBaseUrl = readApiBaseUrl()?.replace(/\/$/, "");
+  const apiBaseUrl = readApiBaseUrl()?.replace(/\/$/, '');
   if (!apiBaseUrl) {
-    console.warn("[global-teardown] Could not resolve PlatformServicesApiBaseUrl — skipping cleanup.");
+    console.warn('[global-teardown] Could not resolve PlatformServicesApiBaseUrl — skipping cleanup.');
     return;
   }
 
@@ -116,19 +110,14 @@ export default async function globalTeardown(): Promise<void> {
     // ── 1. Estimates cleanup ───────────────────────────────────────────────
     if (pendingEstimateIds.length > 0) {
       const estimatesApi = new Estimates(ctx, token, apiBaseUrl);
-      console.log(
-        `[global-teardown] Deleting ${pendingEstimateIds.length} pending estimate(s)...`
-      );
+      console.log(`[global-teardown] Deleting ${pendingEstimateIds.length} pending estimate(s)...`);
       for (const id of pendingEstimateIds) {
         await estimatesApi
           .deleteEstimate(id)
-          .then(() =>
-            console.log(`[global-teardown] Deleted estimate ${id}.`)
-          )
+          .then(() => console.log(`[global-teardown] Deleted estimate ${id}.`))
           .catch((e) =>
             console.warn(
-              `[global-teardown] deleteEstimate(${id}) failed: ` +
-                `${e instanceof Error ? e.message : String(e)}`
+              `[global-teardown] deleteEstimate(${id}) failed: ` + `${e instanceof Error ? e.message : String(e)}`
             )
           );
       }
@@ -137,19 +126,14 @@ export default async function globalTeardown(): Promise<void> {
     // ── 2. Cost libraries cleanup ──────────────────────────────────────────
     if (pendingCostLibraryIds.length > 0) {
       const costLibrariesApi = new CostLibraries(ctx, token, apiBaseUrl);
-      console.log(
-        `[global-teardown] Deleting ${pendingCostLibraryIds.length} pending cost library(ies)...`
-      );
+      console.log(`[global-teardown] Deleting ${pendingCostLibraryIds.length} pending cost library(ies)...`);
       for (const id of pendingCostLibraryIds) {
         await costLibrariesApi
           .deleteCostLibrary(id)
-          .then(() =>
-            console.log(`[global-teardown] Deleted cost library ${id}.`)
-          )
+          .then(() => console.log(`[global-teardown] Deleted cost library ${id}.`))
           .catch((e) =>
             console.warn(
-              `[global-teardown] deleteCostLibrary(${id}) failed: ` +
-                `${e instanceof Error ? e.message : String(e)}`
+              `[global-teardown] deleteCostLibrary(${id}) failed: ` + `${e instanceof Error ? e.message : String(e)}`
             )
           );
       }
@@ -158,5 +142,5 @@ export default async function globalTeardown(): Promise<void> {
     await ctx.dispose();
   }
 
-  console.log("[global-teardown] Cleanup complete.");
+  console.log('[global-teardown] Cleanup complete.');
 }

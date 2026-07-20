@@ -16,9 +16,9 @@
  */
 
 export class ReleaseNote {
-    title = '';
-    img = '';
-    url = '';
-    audience = 'all';
-    date = '';
-  }
+  title = '';
+  img = '';
+  url = '';
+  audience = 'all';
+  date = '';
+}

@@ -3,7 +3,7 @@ import { TranslocoLocaleService } from '@jsverse/transloco-locale';
 
 @Pipe({
   name: 'signedDecimal',
-  standalone: false
+  standalone: false,
 })
 export class SignedDecimalPipe implements PipeTransform {
   constructor(private translocoLocaleService: TranslocoLocaleService) {}
@@ -13,11 +13,11 @@ export class SignedDecimalPipe implements PipeTransform {
       ? '+' +
           this.translocoLocaleService.localizeNumber(value, 'decimal', undefined, {
             minimumFractionDigits: 3,
-            maximumFractionDigits: 3
+            maximumFractionDigits: 3,
           })
       : this.translocoLocaleService.localizeNumber(value, 'decimal', undefined, {
           minimumFractionDigits: 3,
-          maximumFractionDigits: 3
+          maximumFractionDigits: 3,
         });
   }
 }

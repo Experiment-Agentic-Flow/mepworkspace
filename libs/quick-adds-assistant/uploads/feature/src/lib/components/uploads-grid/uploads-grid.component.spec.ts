@@ -55,7 +55,7 @@ describe('UploadsGridComponent', () => {
         { provide: QuickAddsAssistantUploadsFacade, useValue: uploadsFacade },
         { provide: UploadsService, useValue: uploadsService },
         { provide: Store, useValue: storeStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
       imports: [DxDataGridModule, DxiColumnModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],

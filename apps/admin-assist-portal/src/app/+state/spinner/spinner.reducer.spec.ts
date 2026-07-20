@@ -1,5 +1,5 @@
-import { HideSpinner, ShowSpinner } from "./spinner.actions";
-import { spinnerInitialState, spinnerReducer, SpinnerState } from "./spinner.reducer";
+import { HideSpinner, ShowSpinner } from './spinner.actions';
+import { spinnerInitialState, spinnerReducer, SpinnerState } from './spinner.reducer';
 
 describe('SpinnerReducer', () => {
   beforeEach(() => {});

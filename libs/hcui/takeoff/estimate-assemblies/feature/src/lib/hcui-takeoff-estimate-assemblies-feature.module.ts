@@ -3,7 +3,7 @@ import { NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Route, RouterModule } from '@angular/router';
 import { HcuiTakeoffEstimateAssembliesDataAccessModule } from '@hcworkspace/hcui/takeoff/estimate-assemblies/data-access';
-import { MepNoDataPlaceholderComponent} from '@hcworkspace/shared/user-interface/mep-no-data-placeholder'
+import { MepNoDataPlaceholderComponent } from '@hcworkspace/shared/user-interface/mep-no-data-placeholder';
 import { HcuiTakeoffAssembliesFeatureModule } from '@hcworkspace/hcui/takeoff/assemblies/feature';
 import { HcuiTakeoffCoreFeatureModule } from '@hcworkspace/hcui/takeoff/core/feature';
 import { SharedEstimatingUserInterfaceContentModule } from '@hcworkspace/shared/estimating/user-interface/content';
@@ -29,12 +29,9 @@ import { featureScopeFactory } from './transloco.scope';
     SharedEstimatingUserInterfaceContentModule,
     TranslocoLocaleModule,
     HcuiTakeoffAssembliesFeatureModule,
-    MepNoDataPlaceholderComponent
+    MepNoDataPlaceholderComponent,
   ],
-  declarations: [
-    EstimateAssembliesGridComponent,
-    EstimateAssembliesTakeoffContainerComponent
-  ],
+  declarations: [EstimateAssembliesGridComponent, EstimateAssembliesTakeoffContainerComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,

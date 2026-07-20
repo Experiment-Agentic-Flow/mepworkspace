@@ -95,28 +95,24 @@ describe('MenuProjectsConfig', () => {
     expect(emissions[0].menuTop[0].id).toEqual('menuAllEstimates');
     expect(emissions[0].menuTop[1].id).toEqual('menuProjects');
     expect(emissions[0].menuTop[4].id).toEqual('menuDocumentManager');
-
   });
 
   ['123456', undefined, null, ''].forEach((projectId) => {
-    it(
-      'should include the attachments menu in the following scenarios (hasProjectAttachmentsFeature, projectId)', () => {
-        const projectsFacade = TestBed.inject(ProjectsFacade);
-        projectsFacade.selectedProjectId$ = of(projectId);
+    it('should include the attachments menu in the following scenarios (hasProjectAttachmentsFeature, projectId)', () => {
+      const projectsFacade = TestBed.inject(ProjectsFacade);
+      projectsFacade.selectedProjectId$ = of(projectId);
 
-        const config = TestBed.inject(MenuProjectsConfig);
+      const config = TestBed.inject(MenuProjectsConfig);
 
-        const emissions = [];
-        config.menuOptions$.subscribe((v) => {
-          emissions.push(v);
-        });
+      const emissions = [];
+      config.menuOptions$.subscribe((v) => {
+        emissions.push(v);
+      });
 
-        expect(emissions[0].menuTop.length).toEqual(5);
-        expect(emissions[0].menuTop[4].id).toEqual('menuDocumentManager');
-      }
-    );
+      expect(emissions[0].menuTop.length).toEqual(5);
+      expect(emissions[0].menuTop[4].id).toEqual('menuDocumentManager');
+    });
   });
-
 
   ['123456', null, ''].forEach((projectId) => {
     it(`should not include the attachments menu when projectId is ${projectId}`, () => {
@@ -170,20 +166,19 @@ describe('MenuProjectsConfig', () => {
   });
 
   it('should set the four menuBottomItems correctly', () => {
-      const subject = TestBed.inject(MenuProjectsConfig);
+    const subject = TestBed.inject(MenuProjectsConfig);
 
-      const emissions: MenuOptions[] = [];
-      subject.menuOptions$.subscribe((opt: MenuOptions) => {
-        emissions.push(opt);
-      });
+    const emissions: MenuOptions[] = [];
+    subject.menuOptions$.subscribe((opt: MenuOptions) => {
+      emissions.push(opt);
+    });
 
-      expect(emissions.length).toBeGreaterThan(0);
+    expect(emissions.length).toBeGreaterThan(0);
 
-      expect(emissions[0].menuBottom.length).toEqual(4);
-      expect(emissions[0].menuBottom[0].id).toEqual('menuMycontent');
-      expect(emissions[0].menuBottom[1].id).toEqual('menuMyDistributors');
-      expect(emissions[0].menuBottom[2].id).toEqual('menuContacts');
-      expect(emissions[0].menuBottom[3].id).toEqual('menuSettings');
+    expect(emissions[0].menuBottom.length).toEqual(4);
+    expect(emissions[0].menuBottom[0].id).toEqual('menuMycontent');
+    expect(emissions[0].menuBottom[1].id).toEqual('menuMyDistributors');
+    expect(emissions[0].menuBottom[2].id).toEqual('menuContacts');
+    expect(emissions[0].menuBottom[3].id).toEqual('menuSettings');
   });
-
 });

@@ -2,7 +2,11 @@
   @if (designationLinkAutocount() && isLinkedItem()) {
     <hr class="wbs-designation-separator" />
 
-    <div id="autoCountWbsDesignation" class="wbs-designation-card" [class.wbs-designation-card--active]="useTakeoffDesignation()">
+    <div
+      id="autoCountWbsDesignation"
+      class="wbs-designation-card"
+      [class.wbs-designation-card--active]="useTakeoffDesignation()"
+    >
       <div class="wbs-designation-toggle">
         <input
           type="checkbox"
@@ -10,7 +14,9 @@
           [ngModel]="useTakeoffDesignation()"
           (ngModelChange)="setUseTakeoffDesignation($event)"
         />
-        <label for="useTakeoffDesignationCheckbox" class="wbs-designation-toggle__label">{{ t('takeoffDesignationLabel') }}</label>
+        <label for="useTakeoffDesignationCheckbox" class="wbs-designation-toggle__label">{{
+          t('takeoffDesignationLabel')
+        }}</label>
       </div>
       @if (useTakeoffDesignation()) {
         @if (autoTakeoffInProgress()) {
@@ -33,10 +39,7 @@
               </tr>
             </tbody>
           </table>
-          <mep-wbs-select
-            [isTitleVisible]="false"
-            [useSuggestedTags]="true">
-          </mep-wbs-select>
+          <mep-wbs-select [isTitleVisible]="false" [useSuggestedTags]="true"> </mep-wbs-select>
         }
       }
     </div>

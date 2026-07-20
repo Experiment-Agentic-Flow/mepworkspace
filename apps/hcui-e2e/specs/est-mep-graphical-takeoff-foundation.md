@@ -112,26 +112,26 @@ estimate from env config across every graphical takeoff test forever.
 
 ### Endpoints used
 
-| Method  | Path                                                       | Used by         |
-|---------|------------------------------------------------------------|-----------------|
-| GET     | `{conversion}/convert/upload?count=N`                      | Seed (upload)   |
-| PUT     | `{presigned}`                                              | Seed (upload)   |
-| PUT     | `{drawings}/document`                                      | Seed (register) |
-| POST    | `{conversion}/convert/begin`                               | Seed (convert)  |
-| GET     | `{drawings}/drawing/list/{estimateId}`                     | Seed (poll Ready) + Fixture (verify reachable) |
-| POST    | `{scales}/drawings/scales`                                 | Seed (create scale) |
-| PATCH   | `{drawings}/drawing/scale/{drawingId}`                     | Seed (apply scale) |
-| GET     | `{estimatedata}/estimate/{id}`                             | Fixture (verify reachable) |
-| POST    | `{takeofforchestrators}/takeofforchestrator/delete`        | Per-test cleanup (line items + annotation groups, atomic) |
-| DELETE  | `{drawings}/drawing/{drawingId}`                           | Cleanup (defensive, on seed failure only) |
+| Method | Path                                                | Used by                                                   |
+| ------ | --------------------------------------------------- | --------------------------------------------------------- |
+| GET    | `{conversion}/convert/upload?count=N`               | Seed (upload)                                             |
+| PUT    | `{presigned}`                                       | Seed (upload)                                             |
+| PUT    | `{drawings}/document`                               | Seed (register)                                           |
+| POST   | `{conversion}/convert/begin`                        | Seed (convert)                                            |
+| GET    | `{drawings}/drawing/list/{estimateId}`              | Seed (poll Ready) + Fixture (verify reachable)            |
+| POST   | `{scales}/drawings/scales`                          | Seed (create scale)                                       |
+| PATCH  | `{drawings}/drawing/scale/{drawingId}`              | Seed (apply scale)                                        |
+| GET    | `{estimatedata}/estimate/{id}`                      | Fixture (verify reachable)                                |
+| POST   | `{takeofforchestrators}/takeofforchestrator/delete` | Per-test cleanup (line items + annotation groups, atomic) |
+| DELETE | `{drawings}/drawing/{drawingId}`                    | Cleanup (defensive, on seed failure only)                 |
 
 Where:
 
 - `{conversion}` = `${estimatesApiBaseUrl}/conversion` (verified against
   `libs/shared/estimating/drawings/tokens.ts:20-28`).
-- `{drawings}`   = `${estimatesApiBaseUrl}/drawings`   (same file, lines
+- `{drawings}` = `${estimatesApiBaseUrl}/drawings` (same file, lines
   5-13).
-- `{scales}`     = `${estimatesApiBaseUrl}` (the scales endpoint is at the
+- `{scales}` = `${estimatesApiBaseUrl}` (the scales endpoint is at the
   root host; the `/drawings/scales` path lives under it — confirmed against
   `apps/hcui/src/environments/environment.dev.ts:49`).
 - `{estimatedata}` = `${estimatesApiBaseUrl}/estimatedata` (existing
@@ -160,10 +160,10 @@ verbatim:
    (`document-to-convert.ts`):
    ```json
    {
-     "documentId":              "<drawingId from step 1>",
-     "estimateId":              "<shared estimate id>",
-     "scaleId":                 "Not Set",
-     "connectFileId":           "",
+     "documentId": "<drawingId from step 1>",
+     "estimateId": "<shared estimate id>",
+     "scaleId": "Not Set",
+     "connectFileId": "",
      "runScaleDetectionOption": 0,
      "runTitleBlockExtraction": false
    }
@@ -175,13 +175,13 @@ verbatim:
 4. `POST /conversion/convert/begin` with body:
    ```json
    {
-     "drawingId":           "<same as above>",
-     "jobId":               "<estimateId>",
-     "incomingFormat":      "pdf",
-     "fileName":            "<filename without extension>",
-     "outputFormat":        "svg;png",
-     "dpi":                 150,
-     "userId":              "<from token>",
+     "drawingId": "<same as above>",
+     "jobId": "<estimateId>",
+     "incomingFormat": "pdf",
+     "fileName": "<filename without extension>",
+     "outputFormat": "svg;png",
+     "dpi": 150,
+     "userId": "<from token>",
      "supportsPageReviews": false
    }
    ```
@@ -203,15 +203,15 @@ after conversion completes:
    the `Scale` interface (`scales.model.ts:4-19`):
    ```json
    {
-     "name":             "FoundationTestScale",
-     "scaleType":        1,
-     "screenLength":     1,
-     "screenUnitType":   "Inches",
-     "screenUoM":        { "id": "uom-in", "name": "Inches", "abbreviation": "In", "isMetric": false },
-     "drawingLength":    10,
-     "drawingUnitType":  "Feet",
-     "drawingUoM":       { "id": "uom-ft", "name": "Feet", "abbreviation": "ft", "isMetric": false },
-     "category":         "Imperial"
+     "name": "FoundationTestScale",
+     "scaleType": 1,
+     "screenLength": 1,
+     "screenUnitType": "Inches",
+     "screenUoM": { "id": "uom-in", "name": "Inches", "abbreviation": "In", "isMetric": false },
+     "drawingLength": 10,
+     "drawingUnitType": "Feet",
+     "drawingUoM": { "id": "uom-ft", "name": "Feet", "abbreviation": "ft", "isMetric": false },
+     "category": "Imperial"
    }
    ```
    `scaleType: 1` = `ScaleType.Imperial`. The 1 in : 10 ft ratio is chosen
@@ -367,18 +367,19 @@ Snapshot: [{
 Most recent failure: drawingId `23ef624d-398b-4907-bf08-5bbe672dcd1b`
 on estimate `c7c1a857-b91d-4c8a-af55-912a83c10542` (Dev tenant
 `MepWbsCustomerForest_<tenant>_dev`). The conversion service either:
+
 - isn't picking up the queued job, OR
 - is picking it up but never writing the status-update back to the
   Drawings projection.
 
 ### Client-side hypotheses already eliminated
 
-| # | Hypothesis | Fix attempted | Outcome |
-|---|---|---|---|
-| 1 | Polling matches the slot id (`mep-{tenant}-{guid}`) instead of the canonical `Drawing.id` (a fresh UUID). The product code learns the pairing via SignalR `drawingCreated`; without that channel, the seed never finds its drawing. | Baseline-diff polling — capture the list before upload, wait for any new drawing to reach Complete. New method: `Drawings.pollUntilNewDrawingComplete`. | ✅ Polling fixed — we now identify the right drawing. Drawing still stuck at None. |
-| 2 | `supportsPageReviews: false` mismatch with the product code (sends `pdfLoader.isSupported`, which is `true` in Chrome). | Set to `true`. | No effect. |
-| 3 | `connectFileId: ""` (empty string) vs product code's `null` for non-Connect uploads. Speculated the conversion service silently parks jobs with an invalid Connect foreign key. | Set to `null`, widened `IDocumentToConvert.connectFileId` type to `string \| null`. | No effect. |
-| 4 | PNG-specific conversion path may not be supported despite the service nominally accepting PNG input. | Switched to a generated minimal PDF (`apps/hcui-e2e/scripts/make-minimal-pdf.cjs` writes a 596-byte valid PDF — passes the seed's sanity check). | No effect — same stall. |
+| #   | Hypothesis                                                                                                                                                                                                                          | Fix attempted                                                                                                                                           | Outcome                                                                            |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| 1   | Polling matches the slot id (`mep-{tenant}-{guid}`) instead of the canonical `Drawing.id` (a fresh UUID). The product code learns the pairing via SignalR `drawingCreated`; without that channel, the seed never finds its drawing. | Baseline-diff polling — capture the list before upload, wait for any new drawing to reach Complete. New method: `Drawings.pollUntilNewDrawingComplete`. | ✅ Polling fixed — we now identify the right drawing. Drawing still stuck at None. |
+| 2   | `supportsPageReviews: false` mismatch with the product code (sends `pdfLoader.isSupported`, which is `true` in Chrome).                                                                                                             | Set to `true`.                                                                                                                                          | No effect.                                                                         |
+| 3   | `connectFileId: ""` (empty string) vs product code's `null` for non-Connect uploads. Speculated the conversion service silently parks jobs with an invalid Connect foreign key.                                                     | Set to `null`, widened `IDocumentToConvert.connectFileId` type to `string \| null`.                                                                     | No effect.                                                                         |
+| 4   | PNG-specific conversion path may not be supported despite the service nominally accepting PNG input.                                                                                                                                | Switched to a generated minimal PDF (`apps/hcui-e2e/scripts/make-minimal-pdf.cjs` writes a 596-byte valid PDF — passes the seed's sanity check).        | No effect — same stall.                                                            |
 
 ### What this rules in / rules out
 
@@ -420,6 +421,7 @@ Hand off to a drawings/conversion-service engineer with the following
 diagnostic set:
 
 **Dev failures (first five attempts)**
+
 - drawingId `b24b71c7-6982-43dd-aa1d-702c6e2ab57e`, estimateId `d57ae41c-1319-4f56-8501-d1a16b57b3f6`
 - drawingId `23ef624d-398b-4907-bf08-5bbe672dcd1b`, estimateId `c7c1a857-b91d-4c8a-af55-912a83c10542`
 - drawingId `55f36f03-ac33-4607-a7c3-ee8899113aed`, estimateId `2ae9a9e6-1eb9-4fb7-8535-abdd31caad4b`
@@ -427,11 +429,13 @@ diagnostic set:
 - drawingId `02a60b6a-86ae-45f4-8857-55beefa6d74d`, estimateId `0129d701-f546-48d5-8047-4d5c02870e4a`
 
 **Stage cross-env failure (sixth attempt)**
+
 - drawingId `ebc5ddfa-7723-4591-bc51-7df96685ea06`, estimateId `0215538e-8456-4090-8001-7adbe0e4dca0`
 
 **Time window**: 2026-06-04 between 12:00 and 14:30 UTC.
 
 Ask the engineer to:
+
 1. Inspect conversion-worker logs for any of the drawingIds above on
    the respective environment and confirm whether the job was ever
    actually consumed.
@@ -454,7 +458,7 @@ issue resolves:
    polling strategy that handles the slot-id vs canonical-id split.
 2. `Drawing.seed.spec.ts` auto-discovers `foundation-grid.pdf` or
    `foundation-grid.png` (PDF preferred) and derives `incomingFormat`
-   + Content-Type from the file extension.
+   - Content-Type from the file extension.
 3. `IDocumentToConvert.connectFileId` widened to `string | null` and
    the seed sends `null` for the non-Connect path.
 4. Seed tracks `slotId` (for `beginConversion`) separately from the

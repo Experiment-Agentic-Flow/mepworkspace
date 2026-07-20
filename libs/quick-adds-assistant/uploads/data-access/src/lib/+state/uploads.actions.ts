@@ -16,7 +16,10 @@ export const uploadFileFailure = createAction(
 
 export const clearFileUploaded = createAction('[Uploads] Clear File Uploaded');
 
-export const uploadResult = createAction('[Uploads] Upload Result File', props<{ files: File[], isTrainingData: boolean }>());
+export const uploadResult = createAction(
+  '[Uploads] Upload Result File',
+  props<{ files: File[]; isTrainingData: boolean }>()
+);
 export const uploadResultSuccess = createAction('[Uploads] Upload Result File Success');
 export const uploadResultFailure = createAction(
   '[Uploads]  Upload Result File Failure',
@@ -114,7 +117,10 @@ export const generateAnalyticsReportFailure = createAction(
 
 export const clearAnalyticsReportDownloadUrl = createAction('[Uploads] Clear Analytics Report Download URL');
 
-export const deleteFromTrainingData = createAction('[Uploads] Delete From Training Data', props<{ reportId: number, reportName: string }>());
+export const deleteFromTrainingData = createAction(
+  '[Uploads] Delete From Training Data',
+  props<{ reportId: number; reportName: string }>()
+);
 export const deleteFromTrainingDataSuccess = createAction('[Uploads] Delete From Training Data Success');
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const deleteFromTrainingDataFailure = createAction(

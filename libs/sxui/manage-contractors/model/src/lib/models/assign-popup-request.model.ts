@@ -1,6 +1,6 @@
-import { Contractor } from "./contractor.model";
+import { Contractor } from './contractor.model';
 
 export interface AssignPopupRequest {
   flag: boolean;
-  data: Contractor
+  data: Contractor;
 }

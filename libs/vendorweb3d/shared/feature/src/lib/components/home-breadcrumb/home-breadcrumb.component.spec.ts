@@ -21,7 +21,7 @@ describe('HomeBreadcrumbComponent', () => {
           provide: Router,
           useValue: routerStub,
         },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();

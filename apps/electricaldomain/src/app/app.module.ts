@@ -84,7 +84,7 @@ import { StoreRouterConnectingModule, routerReducer } from '@ngrx/router-store';
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
     HttpClientModule,
     TranslocoRootModule,
-    SharedPlatformGainsightUtilModule
+    SharedPlatformGainsightUtilModule,
   ],
   providers: [
     {

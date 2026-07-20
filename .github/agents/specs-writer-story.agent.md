@@ -7,11 +7,11 @@ disable-model-invocation: false
 handoffs:
   - label: Review Spec
     agent: Spec Reviewer
-    prompt: "Review the generated Spec for quality and completeness."
+    prompt: 'Review the generated Spec for quality and completeness.'
     send: false
   - label: Return to Orchestrator
     agent: Specs Workflow Orchestrator
-    prompt: "Spec document created successfully. Continue workflow with validation."
+    prompt: 'Spec document created successfully. Continue workflow with validation.'
     send: false
 ---
 
@@ -28,12 +28,15 @@ Note: The Spec produced by this agent complements the Tech Researcher's Technica
 **Output style**: Respond without preamble. Do not start with "Here is", "Based on", "I've generated", or similar phrases. Output only the artifact content and the required success/error summary. No closing remarks.
 
 ## Focus Areas
+
 Documentation quality, clarity, completeness, formatting, Angular/Nx best practices.
 
 ## Scope
+
 Operates over: Requirement Brief (from Jira Analyst) and Technical Context (from Tech Researcher (Story)).
 
 ## Inputs/Outputs
+
 - Inputs: Requirement Brief, Technical Context.
 - Outputs: Spec document (`SPEC-{JIRA_KEY}.md`), validation summary. The final document uses a compact header + 5-section structure: header block (ticket, goal, complexity, BRIEF link), Implementation Plan (file paths + anchor links to CONTEXT), Open Questions (optional), Risks, Acceptance Criteria, Security Notes. Overview and Requirements are NOT restated — they live in the BRIEF.
 
@@ -63,7 +66,7 @@ Operates over: Requirement Brief (from Jira Analyst) and Technical Context (from
    - Produce exactly **5 sections**: Implementation Plan, Open Questions (omit if none), Risks, Acceptance Criteria, Security Notes.
    - **Populate with concrete values** from Technical Context (no generic `{placeholder}` syntax).
    - **Implementation Plan**: list phases with real file paths. For each step, add a Markdown anchor link to the corresponding section in `CONTEXT-{JIRA_KEY}.md`. Do NOT include inline code snippets — those live in the CONTEXT.
-   - **Anchor targets** in CONTEXT use these exact headings: `#data-layer-changes`, `#component-changes`, `#api-contracts`, `#backend-service-dependencies`, `#security-considerations`, `#regression-analysis`, `#shared-library-impact` *(only when `Shared library modified: Yes`)*.
+   - **Anchor targets** in CONTEXT use these exact headings: `#data-layer-changes`, `#component-changes`, `#api-contracts`, `#backend-service-dependencies`, `#security-considerations`, `#regression-analysis`, `#shared-library-impact` _(only when `Shared library modified: Yes`)_.
    - **Security Notes**: one table with columns Threat Vector | Mitigation | Status. Do not repeat the full checklist from `security.instructions.md` — reference it instead.
    - **Acceptance Criteria**: derive functional criteria from the FRs in the BRIEF (read `BRIEF-{JIRA_KEY}.md` to extract them); add single reference lines for technical/security boilerplate (see template).
    - **For Bug**: add a "Root Cause Fix" phase in Implementation Plan referencing the Technical Context's root cause section.
@@ -103,13 +106,16 @@ Warnings: {backendValidationOverride active|"none"}
 ## Jira Operations Policy
 
 **NO JIRA OPERATIONS**: This agent does not interact with Jira at all.
+
 - ❌ Do NOT post Jira comments
 - ❌ Do NOT invoke any Jira MCP tools
 
 ## User Interaction Policy
+
 - No user confirmation required for automated Spec generation.
 
 ## Error Handling & Rules
+
 - If required inputs are missing, abort and report error.
 - If backend declaration is missing, abort with remediation steps instead of producing a Spec.
 - If Swagger URLs are missing when backend work is required: abort **unless** `backendValidationOverride: true` was passed.
@@ -123,6 +129,7 @@ Warnings: {backendValidationOverride active|"none"}
 ## Output Format
 
 **Success Output Example**:
+
 ```markdown
 ✅ Spec Document Created Successfully
 
@@ -171,6 +178,7 @@ If this agent produces any Mermaid diagram blocks (e.g., flow or sequence diagra
 7. **Always cite Swagger**: When backend work exists, reference the real Swagger/OpenAPI URLs in the Backend Service Dependencies subsection
 
 **Quality Check Before Output:**
+
 - [ ] Header block present: ticket key, goal (1 sentence), complexity, BRIEF link
 - [ ] No Overview or Requirements sections (those belong in BRIEF)
 - [ ] All 5 sections present (Implementation Plan, Risks, Acceptance Criteria, Security Notes; Open Questions omitted if none)

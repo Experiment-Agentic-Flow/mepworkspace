@@ -1,4 +1,3 @@
-
 import { ReleaseNotesService } from './release-notes.service';
 
 describe('ReleaseNotesService', () => {
@@ -7,7 +6,6 @@ describe('ReleaseNotesService', () => {
   beforeEach(() => {
     service = new ReleaseNotesService();
   });
-
 
   it('should run historical release notes', () => {
     const arr = service.allReleaseNotesContractor;
@@ -23,5 +21,4 @@ describe('ReleaseNotesService', () => {
     const arr = service.historicalReleaseNotesContractor;
     expect(arr).toEqual([]);
   });
-
 });

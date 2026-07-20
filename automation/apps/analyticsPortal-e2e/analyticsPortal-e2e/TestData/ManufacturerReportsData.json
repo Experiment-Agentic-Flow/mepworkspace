@@ -1,13 +1,6 @@
 {
   "ItemSearch": {
-    "Filters": [
-      "",
-      "Company",
-      "Catalog Code",
-      "Product Category",
-      "Location",
-      "All Brands"
-    ],
+    "Filters": ["", "Company", "Catalog Code", "Product Category", "Location", "All Brands"],
     "SummaryStatistics": [
       "Daily Average",
       "Average Search Value",
@@ -22,19 +15,7 @@
     ]
   },
   "ContentHealth": {
-    "Filters": [
-      "Commodity",
-      "Type",
-      "Status",
-      "Catalog Number",
-      "Product Code",
-      "Product Description"
-    ],
-    "SummaryStatistics": [
-      "Product Count",
-      "Products with Image",
-      "Days",
-      "Products with Extended Description"
-    ]
+    "Filters": ["Commodity", "Type", "Status", "Catalog Number", "Product Code", "Product Description"],
+    "SummaryStatistics": ["Product Count", "Products with Image", "Days", "Products with Extended Description"]
   }
 }

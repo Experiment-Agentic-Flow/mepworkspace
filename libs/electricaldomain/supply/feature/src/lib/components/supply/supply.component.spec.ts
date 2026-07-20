@@ -14,7 +14,6 @@ import { EMPTY, firstValueFrom, Subject } from 'rxjs';
 import * as SupplyActions from '../../../../../data-access/src/lib/+state/supply.actions';
 import { SupplyComponent } from './supply.component';
 
-
 interface TestSchema {
   supply: SupplyState;
 }
@@ -22,9 +21,8 @@ interface TestSchema {
 // Create a mock for the LocaleService
 const mockLocaleService = {
   getLocale: () => 'en-US',
-  registerAllLocales: () => {}
+  registerAllLocales: () => {},
 };
-
 
 describe('SupplyComponent', () => {
   let component: SupplyComponent;
@@ -62,17 +60,20 @@ describe('SupplyComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
-        })
+          },
+        }),
       ],
       providers: [
         { provide: SupplyFacade, useValue: supplyFacade },
         provideMockStore<SupplyEntity>(),
         { provide: LocaleService, useValue: mockLocaleService },
         { provide: GainsightHelperService, useValue: MockService(GainsightHelperService) },
-        { provide: ActivatedRoute, useValue: { params: routeParamsSubject$.asObservable(), snapshot: { queryParamMap: { get: () => '' } } } },
-        provideZoneChangeDetection()
-      ]
+        {
+          provide: ActivatedRoute,
+          useValue: { params: routeParamsSubject$.asObservable(), snapshot: { queryParamMap: { get: () => '' } } },
+        },
+        provideZoneChangeDetection(),
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(SupplyComponent);
@@ -120,8 +121,14 @@ describe('SupplyComponent', () => {
 
       // Should dispatch once per route change
       expect(dispatchSpy).toHaveBeenCalledTimes(2);
-      expect(dispatchSpy).toHaveBeenNthCalledWith(1,SupplyActions.initializeSupply({ projectId: 'prjX', supplyId: 'supX' }));
-      expect(dispatchSpy).toHaveBeenNthCalledWith(2,SupplyActions.initializeSupply({ projectId: 'prjY', supplyId: 'supY' }));
+      expect(dispatchSpy).toHaveBeenNthCalledWith(
+        1,
+        SupplyActions.initializeSupply({ projectId: 'prjX', supplyId: 'supX' })
+      );
+      expect(dispatchSpy).toHaveBeenNthCalledWith(
+        2,
+        SupplyActions.initializeSupply({ projectId: 'prjY', supplyId: 'supY' })
+      );
     });
   }));
 

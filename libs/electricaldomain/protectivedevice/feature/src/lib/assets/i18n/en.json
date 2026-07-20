@@ -1,29 +1,29 @@
 {
-    "general":{
-        "cancel": "Cancel",
-        "select": "Select",
-        "showMore": "Show more",
-        "countShow": "Showing {{current}} of {{total}}",
-        "auto": "Auto"
-    },
-    "selector":{
-        "title": "Protective Devices Selector",
-        "category": "Category",
-        "manufacturer": "Manufacturer",
-        "family": "Family",
-        "type": "Type",
-        "protection": "Protection",
-        "rating" : "Rating (A)",
-        "filters" : "Filters",
-        "clearFilters": "Clear all filters",
-        "currentSelection": "Current selection",
-        "results": "Results"
-    },
-    "combination":{
-        "title": "Protective Device Combination"
-    },
-    "window" :{
-        "applyBtn": "Apply",
-        "applyingState": "Applying"
-    }
+  "general": {
+    "cancel": "Cancel",
+    "select": "Select",
+    "showMore": "Show more",
+    "countShow": "Showing {{current}} of {{total}}",
+    "auto": "Auto"
+  },
+  "selector": {
+    "title": "Protective Devices Selector",
+    "category": "Category",
+    "manufacturer": "Manufacturer",
+    "family": "Family",
+    "type": "Type",
+    "protection": "Protection",
+    "rating": "Rating (A)",
+    "filters": "Filters",
+    "clearFilters": "Clear all filters",
+    "currentSelection": "Current selection",
+    "results": "Results"
+  },
+  "combination": {
+    "title": "Protective Device Combination"
+  },
+  "window": {
+    "applyBtn": "Apply",
+    "applyingState": "Applying"
+  }
 }

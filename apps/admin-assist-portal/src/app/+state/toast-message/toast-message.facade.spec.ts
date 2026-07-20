@@ -1,10 +1,10 @@
-import { TestBed } from "@angular/core/testing";
-import { Store } from "@ngrx/store";
-import { EMPTY } from "rxjs";
+import { TestBed } from '@angular/core/testing';
+import { Store } from '@ngrx/store';
+import { EMPTY } from 'rxjs';
 import { getTestScheduler, hot } from 'jasmine-marbles';
-import { ToastMessageFacade } from "./toast-message.facade";
-import { ResetToastMessageConfig, ShowToastMessage } from "./toast-message.actions";
-import { toastMessageQuery } from "./toast-message.selector";
+import { ToastMessageFacade } from './toast-message.facade';
+import { ResetToastMessageConfig, ShowToastMessage } from './toast-message.actions';
+import { toastMessageQuery } from './toast-message.selector';
 
 describe('ToastMessageFacade', () => {
   beforeEach(() => {

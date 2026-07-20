@@ -39,7 +39,9 @@
 }
 
 :host ::ng-deep {
-  .dx-button, .dx-button .dx-button-content, .dx-button .dx-button-content .dx-icon {
+  .dx-button,
+  .dx-button .dx-button-content,
+  .dx-button .dx-button-content .dx-icon {
     width: 24px;
     height: 24px;
   }

@@ -13,7 +13,7 @@ import {
   EditPopupRequest,
   RelationshipStatusEnum,
   UpdateRelationshipDetailsRequest,
-  UploadPopupRequest
+  UploadPopupRequest,
 } from '@hcworkspace/sxui/manage-contractors/model';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { Store } from '@ngrx/store';
@@ -53,15 +53,15 @@ describe('ManageContractorsFacade', () => {
         notificationFlag: true,
         attachmentFlag: true,
         id: 1,
-        imageSrc: '/assets/images/profile.svg'
-      }
-    ]
+        imageSrc: '/assets/images/profile.svg',
+      },
+    ],
   } as Contractor;
   const testRelationshipId = 'test1';
   const mockUpdateRelationshipOperation: UpdateRelationshipDetailsRequest = {
     op: '/add',
     path: '/status',
-    value: RelationshipStatusEnum.Approved
+    value: RelationshipStatusEnum.Approved,
   };
 
   mockDistributorContactUser = { id: 1, name: 'User Name 1' };
@@ -72,14 +72,14 @@ describe('ManageContractorsFacade', () => {
     attachmentFlag: true,
     id: 1,
     imageSrc: '/assets/images/profile.svg',
-    distributorContactId: 'testId'
+    distributorContactId: 'testId',
   };
 
   mockDistributorContact = {
     attachAnalysisToNotification: true,
     id: 'test1',
     notifyOfRequests: true,
-    distributorUser: mockDistributorContactUser
+    distributorUser: mockDistributorContactUser,
   };
 
   mockDistributorContactsResponse = {
@@ -88,14 +88,14 @@ describe('ManageContractorsFacade', () => {
     totalPages: 1,
     totalItems: 1,
     pageNumber: 1,
-    pageSize: 100
+    pageSize: 100,
   };
 
   actions$ = new ReplaySubject(1);
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [ManageContractorsFacade, provideMockStore({}), provideMockActions(() => actions$)]
+      providers: [ManageContractorsFacade, provideMockStore({}), provideMockActions(() => actions$)],
     });
   });
 
@@ -106,7 +106,7 @@ describe('ManageContractorsFacade', () => {
   describe('assign point of contact popup: ', () => {
     it('should dispatch an action to open assign popup', () => {
       const assignPopupRequest = <AssignPopupRequest>{
-        flag: true
+        flag: true,
       };
       const storeMock = TestBed.inject(Store);
       storeMock.dispatch = jasmine.createSpy('dispatch');
@@ -116,14 +116,14 @@ describe('ManageContractorsFacade', () => {
 
       expect(storeMock.dispatch).toHaveBeenCalledWith(
         ManageContractorsActions.openAssignPopUp({
-          assignPopupRequest
+          assignPopupRequest,
         })
       );
     });
 
     it('should dispatch an action to close assign popup', () => {
       const assignPopupRequest = <AssignPopupRequest>{
-        flag: false
+        flag: false,
       };
       const storeMock = TestBed.inject(Store);
       storeMock.dispatch = jasmine.createSpy('dispatch');
@@ -133,7 +133,7 @@ describe('ManageContractorsFacade', () => {
 
       expect(storeMock.dispatch).toHaveBeenCalledWith(
         ManageContractorsActions.closeAssignPopUp({
-          assignPopupRequest
+          assignPopupRequest,
         })
       );
     });
@@ -142,7 +142,7 @@ describe('ManageContractorsFacade', () => {
   describe('upload price file popup: ', () => {
     it('should dispatch an action to open upload popup', () => {
       const uploadPopupRequest = <UploadPopupRequest>{
-        flag: true
+        flag: true,
       };
 
       const storeMock = TestBed.inject(Store);
@@ -152,14 +152,14 @@ describe('ManageContractorsFacade', () => {
 
       expect(storeMock.dispatch).toHaveBeenCalledWith(
         ManageContractorsActions.openUploadPopUp({
-          uploadPopupRequest
+          uploadPopupRequest,
         })
       );
     });
 
     it('should dispatch an action to close upload popup', () => {
       const uploadPopupRequest = <UploadPopupRequest>{
-        flag: false
+        flag: false,
       };
 
       const storeMock = TestBed.inject(Store);
@@ -169,7 +169,7 @@ describe('ManageContractorsFacade', () => {
 
       expect(storeMock.dispatch).toHaveBeenCalledWith(
         ManageContractorsActions.closeUploadPopUp({
-          uploadPopupRequest
+          uploadPopupRequest,
         })
       );
     });
@@ -178,7 +178,7 @@ describe('ManageContractorsFacade', () => {
   describe('edit popup: ', () => {
     it('should dispatch an action to open edit popup', () => {
       const editPopupRequest = <EditPopupRequest>{
-        flag: true
+        flag: true,
       };
 
       const storeMock = TestBed.inject(Store);
@@ -188,14 +188,14 @@ describe('ManageContractorsFacade', () => {
 
       expect(storeMock.dispatch).toHaveBeenCalledWith(
         ManageContractorsActions.openEditPopUp({
-          editPopupRequest
+          editPopupRequest,
         })
       );
     });
 
     it('should dispatch an action to close edit popup', () => {
       const editPopupRequest = <EditPopupRequest>{
-        flag: false
+        flag: false,
       };
 
       const storeMock = TestBed.inject(Store);
@@ -205,7 +205,7 @@ describe('ManageContractorsFacade', () => {
 
       expect(storeMock.dispatch).toHaveBeenCalledWith(
         ManageContractorsActions.closeEditPopUp({
-          editPopupRequest
+          editPopupRequest,
         })
       );
     });
@@ -316,10 +316,12 @@ describe('ManageContractorsFacade', () => {
       const subject = TestBed.inject(ManageContractorsFacade);
       subject.updateRelationshipDetails(testRelationshipId, [mockUpdateRelationshipOperation]);
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(ManageContractorsActions.updatedRelationshipDetails({
-        relationshipId: testRelationshipId,
-        operations: [mockUpdateRelationshipOperation]
-      }));
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        ManageContractorsActions.updatedRelationshipDetails({
+          relationshipId: testRelationshipId,
+          operations: [mockUpdateRelationshipOperation],
+        })
+      );
     });
   });
 
@@ -366,10 +368,12 @@ describe('ManageContractorsFacade', () => {
       const subject = TestBed.inject(ManageContractorsFacade);
       subject.updateDistributorContacts(mockDistributorUser, testRelationshipId);
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(ManageContractorsActions.updateDistributorContacts({
-        contact: mockDistributorUser,
-        relationshipId: testRelationshipId
-      }));
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        ManageContractorsActions.updateDistributorContacts({
+          contact: mockDistributorUser,
+          relationshipId: testRelationshipId,
+        })
+      );
     });
   });
 
@@ -400,7 +404,7 @@ describe('ManageContractorsFacade', () => {
     const mockDistributorContactOperation: DistributorContactOperationsModel = {
       op: 'replace',
       value: 'True',
-      path: `/details/${DistributorSettings.AttachAnalysisToNotification}`
+      path: `/details/${DistributorSettings.AttachAnalysisToNotification}`,
     };
 
     it('should dispatch an action to update distributor contact', () => {
@@ -409,12 +413,16 @@ describe('ManageContractorsFacade', () => {
       const subject = TestBed.inject(ManageContractorsFacade);
       subject.updateDistributorContact([{ contactId: mockContactId, operation: mockDistributorContactOperation }]);
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(ManageContractorsActions.updateDistributorContact({
-        updatedSettings: [{
-          contactId: mockContactId,
-          operation: mockDistributorContactOperation
-        }]
-      }));
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        ManageContractorsActions.updateDistributorContact({
+          updatedSettings: [
+            {
+              contactId: mockContactId,
+              operation: mockDistributorContactOperation,
+            },
+          ],
+        })
+      );
     });
   });
 
@@ -425,20 +433,29 @@ describe('ManageContractorsFacade', () => {
       const subject = TestBed.inject(ManageContractorsFacade);
       subject.deleteDistributorContact([mockDistributorUser.distributorContactId]);
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(ManageContractorsActions.deleteDistributorContact({ contactIds: [mockDistributorUser.distributorContactId] }));
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        ManageContractorsActions.deleteDistributorContact({ contactIds: [mockDistributorUser.distributorContactId] })
+      );
     });
   });
 
   describe('isUpdatedRelationshipDetailsSuccess$', () => {
-
     it('should capture update relation ship details success action', () => {
       const subject = TestBed.inject(ManageContractorsFacade);
       const emits = [];
       subject.isLoadDistributorContactsSuccess$.subscribe((success) => emits.push(success));
 
-      actions$.next(ManageContractorsActions.loadDistributorContactsSuccess({ distributorContacts: mockDistributorContactsResponse }));
+      actions$.next(
+        ManageContractorsActions.loadDistributorContactsSuccess({
+          distributorContacts: mockDistributorContactsResponse,
+        })
+      );
 
-      expect(emits[0]).toEqual(ManageContractorsActions.loadDistributorContactsSuccess({ distributorContacts: mockDistributorContactsResponse }));
+      expect(emits[0]).toEqual(
+        ManageContractorsActions.loadDistributorContactsSuccess({
+          distributorContacts: mockDistributorContactsResponse,
+        })
+      );
     });
   });
 

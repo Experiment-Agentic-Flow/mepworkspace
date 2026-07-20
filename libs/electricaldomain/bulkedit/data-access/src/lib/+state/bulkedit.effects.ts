@@ -7,7 +7,14 @@ import { catchError, concatMap, exhaustMap, map, mergeMap, switchMap, tap, withL
 import { BulkEditExtraInfoProviderService } from '../services/bulkedit-extraInfo-provider-service';
 import { BulkEditService } from '../services/bulkedit-service';
 import * as BulkEditActions from './bulkedit.actions';
-import { BatchUpdateCablesRequest, BatchUpdateDeviceCombinationRequest, BatchUpdateDistributionBoardsRequest, BatchUpdateLoadsRequest, BulkEditExtraColumnInfo, CustomColumn } from './bulkedit.models';
+import {
+  BatchUpdateCablesRequest,
+  BatchUpdateDeviceCombinationRequest,
+  BatchUpdateDistributionBoardsRequest,
+  BatchUpdateLoadsRequest,
+  BulkEditExtraColumnInfo,
+  CustomColumn,
+} from './bulkedit.models';
 import * as BulkEditSelectors from './bulkedit.selectors';
 
 @Injectable()
@@ -64,25 +71,29 @@ export class BulkEditEffects {
         // Note: do NOT check cached.loading here — the reducer sets loading=true
         // synchronously before the effect reads state, so it's always true at this point.
         if (cached?.stateHash === action.stateHash && cached?.options) {
-          return of(BulkEditActions.getRowCableOptionsWithCurrentStateSuccess({
-            cableId: action.cableId,
-            stateHash: action.stateHash,
-            options: cached.options,
-          }));
-        }
-
-        return this.bulkEditService.getCableOptionsWithCurrentState(action.projectId, action.cableId, action.currentState).pipe(
-          map((response) =>
+          return of(
             BulkEditActions.getRowCableOptionsWithCurrentStateSuccess({
               cableId: action.cableId,
               stateHash: action.stateHash,
-              options: response.options,
+              options: cached.options,
             })
-          ),
-          catchError((error) =>
-            of(BulkEditActions.getRowCableOptionsWithCurrentStateFailure({ cableId: action.cableId, error }))
-          )
-        );
+          );
+        }
+
+        return this.bulkEditService
+          .getCableOptionsWithCurrentState(action.projectId, action.cableId, action.currentState)
+          .pipe(
+            map((response) =>
+              BulkEditActions.getRowCableOptionsWithCurrentStateSuccess({
+                cableId: action.cableId,
+                stateHash: action.stateHash,
+                options: response.options,
+              })
+            ),
+            catchError((error) =>
+              of(BulkEditActions.getRowCableOptionsWithCurrentStateFailure({ cableId: action.cableId, error }))
+            )
+          );
       })
     )
   );
@@ -181,7 +192,7 @@ export class BulkEditEffects {
       exhaustMap((action) => {
         const request: BatchUpdateDeviceCombinationRequest = {
           devicesToUpdate: action.devices,
-          appliedStates: action.toBeAppliedStates
+          appliedStates: action.toBeAppliedStates,
         };
 
         return this.bulkEditService.batchUpdateDeviceCombinations(action.projectId, request).pipe(
@@ -247,8 +258,8 @@ export class BulkEditEffects {
         this.webViewService.postMessage({
           type: 'eventsTriggered',
           data: {
-            eventIds: action.eventIds
-          }
+            eventIds: action.eventIds,
+          },
         });
         return of(BulkEditActions.emitBulkCableTriggeredEventsSuccess());
       })
@@ -271,21 +282,22 @@ export class BulkEditEffects {
         this.webViewService.postMessage({
           type: 'eventsTriggered',
           data: {
-            eventIds: action.eventIds
-          }
+            eventIds: action.eventIds,
+          },
         });
         return of(BulkEditActions.emitBulkLoadTriggeredEventsSuccess());
       })
     )
   );
 
-  waitForExtraInfo$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(BulkEditActions.waitForExtraInfo),
-      tap((action) => {
-        this.extraInfoProviderService.requestExtraInfo(action.discriminator);
-      })
-    ),
+  waitForExtraInfo$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(BulkEditActions.waitForExtraInfo),
+        tap((action) => {
+          this.extraInfoProviderService.requestExtraInfo(action.discriminator);
+        })
+      ),
     { dispatch: false }
   );
 
@@ -312,25 +324,38 @@ export class BulkEditEffects {
         const cached = distributionBoardRowOptions[action.distributionBoardId];
 
         if (cached?.stateHash === action.stateHash && cached?.options) {
-          return of(BulkEditActions.getRowBulkDistributionOptionsWithCurrentStateSuccess({
-            distributionBoardId: action.distributionBoardId,
-            stateHash: action.stateHash,
-            options: cached.options,
-          }));
-        }
-
-        return this.bulkEditService.getDistributionBoardOptionsWithCurrentState(action.projectId, action.distributionBoardId, action.currentState).pipe(
-          map((response) =>
+          return of(
             BulkEditActions.getRowBulkDistributionOptionsWithCurrentStateSuccess({
               distributionBoardId: action.distributionBoardId,
               stateHash: action.stateHash,
-              options: response.options,
+              options: cached.options,
             })
-          ),
-          catchError((error) =>
-            of(BulkEditActions.getRowBulkDistributionOptionsWithCurrentStateFailure({ distributionBoardId: action.distributionBoardId, error }))
+          );
+        }
+
+        return this.bulkEditService
+          .getDistributionBoardOptionsWithCurrentState(
+            action.projectId,
+            action.distributionBoardId,
+            action.currentState
           )
-        );
+          .pipe(
+            map((response) =>
+              BulkEditActions.getRowBulkDistributionOptionsWithCurrentStateSuccess({
+                distributionBoardId: action.distributionBoardId,
+                stateHash: action.stateHash,
+                options: response.options,
+              })
+            ),
+            catchError((error) =>
+              of(
+                BulkEditActions.getRowBulkDistributionOptionsWithCurrentStateFailure({
+                  distributionBoardId: action.distributionBoardId,
+                  error,
+                })
+              )
+            )
+          );
       })
     )
   );
@@ -413,25 +438,29 @@ export class BulkEditEffects {
         const cached = loadRowOptions[action.loadId];
 
         if (cached?.stateHash === action.stateHash && cached?.options) {
-          return of(BulkEditActions.getRowLoadOptionsWithCurrentStateSuccess({
-            loadId: action.loadId,
-            stateHash: action.stateHash,
-            options: cached.options,
-          }));
-        }
-
-        return this.bulkEditService.getLoadOptionsWithCurrentState(action.projectId, action.loadId, action.currentState).pipe(
-          map((response) =>
+          return of(
             BulkEditActions.getRowLoadOptionsWithCurrentStateSuccess({
               loadId: action.loadId,
               stateHash: action.stateHash,
-              options: response.options,
+              options: cached.options,
             })
-          ),
-          catchError((error) =>
-            of(BulkEditActions.getRowLoadOptionsWithCurrentStateFailure({ loadId: action.loadId, error }))
-          )
-        );
+          );
+        }
+
+        return this.bulkEditService
+          .getLoadOptionsWithCurrentState(action.projectId, action.loadId, action.currentState)
+          .pipe(
+            map((response) =>
+              BulkEditActions.getRowLoadOptionsWithCurrentStateSuccess({
+                loadId: action.loadId,
+                stateHash: action.stateHash,
+                options: response.options,
+              })
+            ),
+            catchError((error) =>
+              of(BulkEditActions.getRowLoadOptionsWithCurrentStateFailure({ loadId: action.loadId, error }))
+            )
+          );
       })
     )
   );
@@ -478,8 +507,12 @@ export class BulkEditEffects {
        */
       concatMap((action) => {
         return this.bulkEditService.batchCalculateCurrent(action.request).pipe(
-          map((response) => BulkEditActions.batchCalculateCurrentSuccess({ response, requestItems: action.request.items })),
-          catchError((error) => of(BulkEditActions.batchCalculateCurrentFailure({ error, requestItems: action.request.items })))
+          map((response) =>
+            BulkEditActions.batchCalculateCurrentSuccess({ response, requestItems: action.request.items })
+          ),
+          catchError((error) =>
+            of(BulkEditActions.batchCalculateCurrentFailure({ error, requestItems: action.request.items }))
+          )
         );
       })
     )
@@ -489,14 +522,14 @@ export class BulkEditEffects {
     this.actions$.pipe(
       ofType(BulkEditActions.updateExtraInfo),
       withLatestFrom(this.store.pipe(select(BulkEditSelectors.selectExtraInfo))),
-      switchMap(([action, extraInfo]) => {        
+      switchMap(([action, extraInfo]) => {
         let columns = action.ExtraInfo?.Columns ?? [];
         console.log('Columns length:', columns.length);
-        if(!columns || columns.length === 0) {
+        if (!columns || columns.length === 0) {
           console.log('No columns found in action payload, falling back to extraInfo from state');
-          columns = extraInfo?.Columns as BulkEditExtraColumnInfo[] ?? []; 
+          columns = (extraInfo?.Columns as BulkEditExtraColumnInfo[]) ?? [];
         }
-        const customColumns: CustomColumn[] = columns.map(col => ({
+        const customColumns: CustomColumn[] = columns.map((col) => ({
           colId: col.Name,
           dataField: col.Name,
           caption: col.Caption,
@@ -508,8 +541,8 @@ export class BulkEditEffects {
 
         const columnValues: Record<string, Record<string, any>> = {};
         columns
-          .filter(col => col.Name != null && col.Values != null)
-          .forEach(col => {
+          .filter((col) => col.Name != null && col.Values != null)
+          .forEach((col) => {
             Object.entries(col.Values!).forEach(([key, value]) => {
               if (!columnValues[key]) {
                 columnValues[key] = {};

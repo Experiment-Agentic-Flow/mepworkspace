@@ -22,9 +22,8 @@ describe('Assemblies Selectors', () => {
     note,
     imageId,
     imageName
-  ) =>
-    new AssemblyDto();
-    /*{
+  ) => new AssemblyDto();
+  /*{
       id,
       name: name || `name-${id}`,
       code,

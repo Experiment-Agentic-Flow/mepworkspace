@@ -10,6 +10,6 @@ import { AddFittingBtnComponent } from './add-fitting-btn.component';
   declarations: [AddFittingBtnComponent],
   imports: [CommonModule],
   exports: [AddFittingBtnComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class AddFittingBtnModule {}

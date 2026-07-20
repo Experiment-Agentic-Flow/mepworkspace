@@ -30,9 +30,7 @@ describe('WbsSelectComponent', () => {
           },
         }),
       ],
-      providers: [{ provide: HcuiEstimatesApi, useValue: hcuiEstimatesApi },
-        provideZoneChangeDetection()
-      ],
+      providers: [{ provide: HcuiEstimatesApi, useValue: hcuiEstimatesApi }, provideZoneChangeDetection()],
     }).compileComponents();
   });
 

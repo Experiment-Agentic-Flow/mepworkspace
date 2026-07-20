@@ -88,7 +88,7 @@ describe('AddFittingPopupComponent', () => {
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
     centerRadius: '',
-    height: ''
+    height: '',
   };
 
   beforeEach(async () => {
@@ -131,11 +131,9 @@ describe('AddFittingPopupComponent', () => {
         MockComponent(ResultContainerComponent),
         MockComponent(AddFittingPanelFrameComponent),
         MockComponent(AlertComponent),
-        MockComponent(DxButtonComponent)
+        MockComponent(DxButtonComponent),
       ],
-      imports: [
-        CommonModule
-      ],
+      imports: [CommonModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
         provideMockStore({
@@ -145,7 +143,7 @@ describe('AddFittingPopupComponent', () => {
         { provide: AddFittingPanelFrameComponent, useValue: { removeItem: jest.fn() } },
         { provide: FittingTreeViewComponent, useValue: mockTreeView },
         { provide: SysQueCopyPasteService, useValue: copyPasteService },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -260,7 +258,10 @@ describe('AddFittingPopupComponent', () => {
     expect(component.tabPanel.addFittingtabPanel.dxTabPanel.instance.option).toHaveBeenCalledWith('selectedIndex', 1);
     expect(mockFacade.getTreeViewItem).toHaveBeenCalledWith(component.fittingTreeView.dataSource, 'path\\to');
     expect(component.fittingTreeView.expandItem).toHaveBeenCalledWith(parentItem);
-    expect(component.fittingTreeView.treeView.instance.option).toHaveBeenCalledWith('items', component.fittingTreeView.dataSource);
+    expect(component.fittingTreeView.treeView.instance.option).toHaveBeenCalledWith(
+      'items',
+      component.fittingTreeView.dataSource
+    );
     expect(component.fittingTreeView.onItemClick).toHaveBeenCalledWith(parentItem.items[0]);
     expect(component.fittingTreeView.treeView.instance.selectItem).toHaveBeenCalledWith(parentItem.items[0]);
     expect(component.fittingTreeView.showInEnclosingFolder).toHaveBeenCalledWith(parentItem.items[0]);
@@ -488,7 +489,7 @@ describe('AddFittingPopupComponent', () => {
     component.duplicateItemList = [mockItem1, mockItem2];
     const spy = jest.spyOn(component.copyPasteService, 'setDuplicateItemsList');
     jest.spyOn(facade, 'executePasteItemsAction');
-    
+
     // Act
     component.executePasteLogic();
 

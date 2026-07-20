@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { StepperComponent } from "./stepper.component";
+import { StepperComponent } from './stepper.component';
 
 describe('StepperComponent', () => {
   let component: StepperComponent;
@@ -11,17 +11,16 @@ describe('StepperComponent', () => {
       active: true,
       num: 1,
       text: 'orders.orderItems.orderTitle (1)',
-      splitter: true
+      splitter: true,
     },
     {
       active: false,
       num: 2,
       text: 'orders.orderItems.addressDetails',
-    }
+    },
   ];
 
   beforeEach(async () => {
-
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -29,13 +28,11 @@ describe('StepperComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
-        })
+          },
+        }),
       ],
       declarations: [StepperComponent],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 

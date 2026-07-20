@@ -56,9 +56,7 @@ describe('PricingUpdateEffects', () => {
       };
 
       // Act
-      actions$.next(
-        pricingUpdateActions.createPricingUpdateConnection({ pricingUpdateId })
-      );
+      actions$.next(pricingUpdateActions.createPricingUpdateConnection({ pricingUpdateId }));
 
       // Assert
       expect(emits[0]).toEqual(ngrxSignalr.createSignalRHub(expectedHubConnection));

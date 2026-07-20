@@ -10,19 +10,20 @@ import {
   DistributorUserModel,
   DistributorUserResponseModel,
   Relationship,
-  UpdateRelationshipDetailsRequest
+  UpdateRelationshipDetailsRequest,
 } from '@hcworkspace/sxui/manage-contractors/model';
 import { RELATIONSHIP_MANAGER_BASE_URI } from '@hcworkspace/shared/content/distributor/management/tokens';
 
 const defaultVersion = 'v1';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
-
 export class RelationshipManagerService {
-  constructor(@Inject(RELATIONSHIP_MANAGER_BASE_URI) private baseUri: string, private httpClient: HttpClient) {
-  }
+  constructor(
+    @Inject(RELATIONSHIP_MANAGER_BASE_URI) private baseUri: string,
+    private httpClient: HttpClient
+  ) {}
 
   getRelationships(pageNumber = 1, pageSize = 100, distributorIds: string[]): Observable<Paginated<Relationship>> {
     const paramsObj = { PageNumber: pageNumber.toString(), PageSize: pageSize.toString() };
@@ -38,16 +39,16 @@ export class RelationshipManagerService {
   updateRelationship(relationshipId: string, operations: UpdateRelationshipDetailsRequest[]) {
     const url = `${this.baseUri}/${defaultVersion}/distributors/relationships/${relationshipId}`;
 
-    return this.httpClient.patch(url,
-      operations,
-      { observe: 'response' }
-    );
+    return this.httpClient.patch(url, operations, { observe: 'response' });
   }
 
-  getDistributorUsers(pageNumber = 1, pageSize = 100): Observable<HttpResponse<Paginated<DistributorUserResponseModel>>> {
+  getDistributorUsers(
+    pageNumber = 1,
+    pageSize = 100
+  ): Observable<HttpResponse<Paginated<DistributorUserResponseModel>>> {
     const paramsObj = {
       PageNumber: pageNumber.toString(),
-      PageSize: pageSize.toString()
+      PageSize: pageSize.toString(),
     };
     const searchParams = new URLSearchParams(paramsObj);
 
@@ -56,12 +57,15 @@ export class RelationshipManagerService {
     return this.httpClient.get<Paginated<DistributorUserResponseModel>>(url, { observe: 'response' });
   }
 
-
-  getDistributorContacts(pageNumber = 1, pageSize = 100, relationshipId: string): Observable<HttpResponse<Paginated<DistributorContactModel>>> {
+  getDistributorContacts(
+    pageNumber = 1,
+    pageSize = 100,
+    relationshipId: string
+  ): Observable<HttpResponse<Paginated<DistributorContactModel>>> {
     const paramsObj = {
       PageNumber: pageNumber.toString(),
       PageSize: pageSize.toString(),
-      RelationshipId: relationshipId
+      RelationshipId: relationshipId,
     };
     const searchParams = new URLSearchParams(paramsObj);
 
@@ -77,20 +81,16 @@ export class RelationshipManagerService {
       RelationshipId: relationshipId,
       DistributorUserId: user.id,
       NotifyOfRequests: user.notificationFlag,
-      AttachAnalysisToNotification: user.attachmentFlag
+      AttachAnalysisToNotification: user.attachmentFlag,
     };
 
-    return this.httpClient.post(url,
-      contactPayload
-    );
+    return this.httpClient.post(url, contactPayload);
   }
 
   updateDistributorContact(distributorContactId: string, operation: DistributorContactOperationsModel) {
     const url = `${this.baseUri}/${defaultVersion}/distributorcontacts/${distributorContactId}`;
 
-    return this.httpClient.patch(url,
-      [operation]
-    );
+    return this.httpClient.patch(url, [operation]);
   }
 
   deleteDistributorContact(distributorContactId: string) {
