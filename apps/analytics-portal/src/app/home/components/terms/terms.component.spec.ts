@@ -25,7 +25,7 @@ describe('TermsComponent', () => {
         { provides: IdentityService, useClass: MockIdentityService },
         { provide: DataSharingConfig, useFactory: () => config },
         { provide: StateService, useClass: MockStateService },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
       imports: [ModalModule.forRoot(), HttpClientTestingModule, RouterModule.forRoot([])],
     });

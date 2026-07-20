@@ -2,7 +2,7 @@
 
 > **Status:** Problem defined — direction emerging, ready for solution design  
 > **Date:** 2026-06-15  
-> **Author:** Design team  
+> **Author:** Design team
 
 ---
 
@@ -10,7 +10,7 @@
 
 fabui-design is a **permanent prototype / design sandbox**. It is **never shipped to customers as production software** — the real, production app is the separate `fabui` app. fabui-design exists to design, validate, and communicate features that devs then rebuild in `fabui`.
 
-This is a critical framing: because fabui-design never goes to production, **data correctness, backend integrity, and "real" architecture are NOT hard constraints**. Everything can be mock. The only thing that matters is that it *looks and behaves convincingly* for design exploration, dev reference, and user testing.
+This is a critical framing: because fabui-design never goes to production, **data correctness, backend integrity, and "real" architecture are NOT hard constraints**. Everything can be mock. The only thing that matters is that it _looks and behaves convincingly_ for design exploration, dev reference, and user testing.
 
 It serves **three purposes simultaneously**:
 
@@ -25,10 +25,10 @@ It serves **three purposes simultaneously**:
 
 ### Deployment targets
 
-| Target | URL | Trigger | Audience |
-|--------|-----|---------|----------|
-| Dev site | `https://dev-fabui-design.mepdevelopment.net/` | Auto-deploy on merge to `develop` | Internal |
-| External share-out | `https://fabui-design.trimbleplatform.net/` | Manual build & deploy (triggered by Adrian) | External users |
+| Target             | URL                                            | Trigger                                     | Audience       |
+| ------------------ | ---------------------------------------------- | ------------------------------------------- | -------------- |
+| Dev site           | `https://dev-fabui-design.mepdevelopment.net/` | Auto-deploy on merge to `develop`           | Internal       |
+| External share-out | `https://fabui-design.trimbleplatform.net/`    | Manual build & deploy (triggered by Adrian) | External users |
 
 ### Branch & deployment flow today
 
@@ -102,12 +102,12 @@ The only way to produce a controlled "version" for external testing is to cut a 
 
 The branches took fundamentally different approaches to how data is sourced and connected:
 
-| Aspect | May26 (Seed Registry) | WIP (Live Inference) |
-|--------|----------------------|---------------------|
-| Assembly source | Pre-loaded from a curated seed file | Auto-detected from model spools at runtime |
-| Project list | 2 real TC-gated projects | 200+ generic mock projects |
-| WP data richness | Tags, materials, dates, workshop, status | Name, dates, color, status only |
-| TC integration | Real Trimble Connect UUIDs | Fake placeholder IDs |
+| Aspect           | May26 (Seed Registry)                    | WIP (Live Inference)                       |
+| ---------------- | ---------------------------------------- | ------------------------------------------ |
+| Assembly source  | Pre-loaded from a curated seed file      | Auto-detected from model spools at runtime |
+| Project list     | 2 real TC-gated projects                 | 200+ generic mock projects                 |
+| WP data richness | Tags, materials, dates, workshop, status | Name, dates, color, status only            |
+| TC integration   | Real Trimble Connect UUIDs               | Fake placeholder IDs                       |
 
 **Emerging direction:** Because every external test needs believable, interconnected data (generic mocks aren't convincing enough for real users), the **seed-registry approach should be the foundation**. Live inference can remain as an additional capability, but rich, curated data is the baseline an external version is built on. This means the valuable data work currently trapped in `release/FAB-design-May26` needs to be brought forward into WIP rather than abandoned.
 
@@ -213,9 +213,11 @@ This means the solution space is wide: build-time configuration, environment-dri
 ## Technical Context (from branch analysis)
 
 ### Files that are identical between branches
+
 - NgRx core: `actions.ts`, `effects.ts`, `reducer.ts` (the store skeleton)
 
 ### Key files that diverge
+
 - `assembly.effects.ts` — completely different assembly loading strategies
 - `mock-database.data.ts` — different project sets and gating logic
 - `model-work-packages.mock.ts` — now present in `feature/FAB-design-MergeTest` (5,600+ line seed registry)
@@ -224,6 +226,7 @@ This means the solution space is wide: build-time configuration, environment-dri
 - `viewer-integration.service.ts` — different assembly detection approaches
 
 ### Files deleted in WIP (present only in May26)
+
 - **Update:** these files are present again in `feature/FAB-design-MergeTest` as part of the merge-forward effort:
   - `mock-data/model-work-packages.mock.ts`
   - `mappers/map-fab-item-to-work-package.ts`

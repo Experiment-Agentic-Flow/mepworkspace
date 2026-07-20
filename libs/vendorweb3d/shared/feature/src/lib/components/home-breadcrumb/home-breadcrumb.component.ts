@@ -5,7 +5,7 @@ import { Router } from '@angular/router';
   selector: 'mep-home-breadcrumb',
   templateUrl: './home-breadcrumb.component.html',
   styleUrl: './home-breadcrumb.component.scss',
-  standalone: false
+  standalone: false,
 })
 export class HomeBreadcrumbComponent {
   @Input() isHideCategoriesBtnAvailable?: boolean = true;

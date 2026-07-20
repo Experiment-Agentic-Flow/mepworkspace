@@ -23,7 +23,7 @@ export class TakeoffCustomItemsStateService extends StateService implements OnDe
     private estimatesFacade: HcuiEstimatesFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private contentViewTypeService: ContentViewTypeService,
-    private takeoffOrchestratorFacade: TakeoffOrchestratorFacade,
+    private takeoffOrchestratorFacade: TakeoffOrchestratorFacade
   ) {
     super();
 

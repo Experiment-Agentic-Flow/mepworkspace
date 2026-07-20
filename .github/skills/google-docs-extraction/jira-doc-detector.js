@@ -23,7 +23,7 @@ function findAndMapUrls(sourceText, sourceName, urlSources, pattern, docType) {
   if (!sourceText) return;
 
   const matches = sourceText.match(pattern) || [];
-  matches.forEach(url => {
+  matches.forEach((url) => {
     if (!urlSources.has(url)) urlSources.set(url, []);
     urlSources.get(url).push(`${sourceName} (${docType})`);
   });
@@ -53,7 +53,13 @@ function detectGoogleDocUrls(jiraIssue) {
     jiraIssue.comments.forEach((comment, index) => {
       const commentText = comment.body || '';
       findAndMapUrls(commentText, `Comment #${index + 1}`, urlSources, GOOGLE_DOC_PATTERN, 'Google Doc');
-      findAndMapUrls(commentText, `Comment #${index + 1}`, urlSources, GOOGLE_PRESENTATION_PATTERN, 'Google Presentation');
+      findAndMapUrls(
+        commentText,
+        `Comment #${index + 1}`,
+        urlSources,
+        GOOGLE_PRESENTATION_PATTERN,
+        'Google Presentation'
+      );
     });
   }
 
@@ -62,8 +68,20 @@ function detectGoogleDocUrls(jiraIssue) {
     jiraIssue.fields.attachment.forEach((attachment) => {
       // Check attachment description/filename for embedded Google URLs
       const attachmentInfo = `${attachment.filename || ''} ${attachment.jiraContentType || ''}`;
-      findAndMapUrls(attachmentInfo, `Attachment: ${attachment.filename}`, urlSources, GOOGLE_DOC_PATTERN, 'Google Doc');
-      findAndMapUrls(attachmentInfo, `Attachment: ${attachment.filename}`, urlSources, GOOGLE_PRESENTATION_PATTERN, 'Google Presentation');
+      findAndMapUrls(
+        attachmentInfo,
+        `Attachment: ${attachment.filename}`,
+        urlSources,
+        GOOGLE_DOC_PATTERN,
+        'Google Doc'
+      );
+      findAndMapUrls(
+        attachmentInfo,
+        `Attachment: ${attachment.filename}`,
+        urlSources,
+        GOOGLE_PRESENTATION_PATTERN,
+        'Google Presentation'
+      );
     });
   }
 
@@ -72,7 +90,13 @@ function detectGoogleDocUrls(jiraIssue) {
     Object.entries(jiraIssue.fields).forEach(([fieldKey, fieldValue]) => {
       if (typeof fieldValue === 'string') {
         findAndMapUrls(fieldValue, `Custom Field: ${fieldKey}`, urlSources, GOOGLE_DOC_PATTERN, 'Google Doc');
-        findAndMapUrls(fieldValue, `Custom Field: ${fieldKey}`, urlSources, GOOGLE_PRESENTATION_PATTERN, 'Google Presentation');
+        findAndMapUrls(
+          fieldValue,
+          `Custom Field: ${fieldKey}`,
+          urlSources,
+          GOOGLE_PRESENTATION_PATTERN,
+          'Google Presentation'
+        );
       }
     });
   }
@@ -104,8 +128,8 @@ async function extractAllDocuments(jiraIssue, env) {
     summary: {
       detected: urls.length,
       extracted: 0,
-      failed: 0
-    }
+      failed: 0,
+    },
   };
 
   // Check if environment variables are available
@@ -113,43 +137,45 @@ async function extractAllDocuments(jiraIssue, env) {
     result.errors.push({
       type: 'CONFIG_ERROR',
       message: 'Missing OAuth environment variables: TRIMBLE_CLIENT_ID, TRIMBLE_CLIENT_SECRET',
-      note: 'Google Docs extraction skipped. Configure environment variables to enable.'
+      note: 'Google Docs extraction skipped. Configure environment variables to enable.',
     });
     return result;
   }
 
   // Extract documents in parallel for better performance
-  await Promise.all(urls.map(async (url) => {
-    try {
-      const sourceList = sources[url] || [];
-      const content = await extractDocument(url, env);
+  await Promise.all(
+    urls.map(async (url) => {
+      try {
+        const sourceList = sources[url] || [];
+        const content = await extractDocument(url, env);
 
-      result.documents[url] = {
-        content,
-        sources: sourceList,
-        extractedAt: new Date().toISOString(),
-        status: 'success'
-      };
+        result.documents[url] = {
+          content,
+          sources: sourceList,
+          extractedAt: new Date().toISOString(),
+          status: 'success',
+        };
 
-      result.summary.extracted++;
-    } catch (error) {
-      result.errors.push({
-        type: 'EXTRACTION_ERROR',
-        url,
-        sources: sources[url] || [],
-        message: error.message,
-        note: 'Manual review required. Check URL accessibility and OAuth permissions.'
-      });
+        result.summary.extracted++;
+      } catch (error) {
+        result.errors.push({
+          type: 'EXTRACTION_ERROR',
+          url,
+          sources: sources[url] || [],
+          message: error.message,
+          note: 'Manual review required. Check URL accessibility and OAuth permissions.',
+        });
 
-      result.documents[url] = {
-        sources: sources[url] || [],
-        status: 'failed',
-        error: error.message
-      };
+        result.documents[url] = {
+          sources: sources[url] || [],
+          status: 'failed',
+          error: error.message,
+        };
 
-      result.summary.failed++;
-    }
-  }));
+        result.summary.failed++;
+      }
+    })
+  );
 
   result.success = result.summary.failed === 0;
   return result;
@@ -183,7 +209,7 @@ function formatDocumentsSection(extractionResult) {
   if (extractionResult.summary.failed > 0) {
     markdown += `⚠️ Failed to extract **${extractionResult.summary.failed}** document(s):\n\n`;
 
-    extractionResult.errors.forEach(error => {
+    extractionResult.errors.forEach((error) => {
       if (error.type === 'EXTRACTION_ERROR') {
         markdown += `- **${error.url}** (from: ${error.sources.join(', ')})\n`;
         markdown += `  - Error: ${error.message}\n`;
@@ -192,12 +218,14 @@ function formatDocumentsSection(extractionResult) {
     });
   }
 
-  if (extractionResult.errors.some(e => e.type === 'CONFIG_ERROR')) {
+  if (extractionResult.errors.some((e) => e.type === 'CONFIG_ERROR')) {
     markdown += `⚠️ **Configuration Issue:**\n`;
-    extractionResult.errors.filter(e => e.type === 'CONFIG_ERROR').forEach(error => {
-      markdown += `- ${error.message}\n`;
-      markdown += `  - ${error.note}\n`;
-    });
+    extractionResult.errors
+      .filter((e) => e.type === 'CONFIG_ERROR')
+      .forEach((error) => {
+        markdown += `- ${error.message}\n`;
+        markdown += `  - ${error.note}\n`;
+      });
     markdown += '\n';
   }
 
@@ -209,5 +237,5 @@ module.exports = {
   extractAllDocuments,
   formatDocumentsSection,
   GOOGLE_DOC_PATTERN,
-  GOOGLE_PRESENTATION_PATTERN
+  GOOGLE_PRESENTATION_PATTERN,
 };

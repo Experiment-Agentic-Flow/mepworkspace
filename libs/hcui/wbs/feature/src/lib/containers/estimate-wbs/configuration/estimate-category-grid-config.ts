@@ -4,13 +4,13 @@ import { MEPGridOptions, createGridOptions } from '@hcworkspace/shared/user-inte
 
 @Injectable()
 export class EstimateCategoryGridConfig {
-  constructor(private wbsGridColumnDefinition: WbsGridColumnDefinition) { }
+  constructor(private wbsGridColumnDefinition: WbsGridColumnDefinition) {}
 
   getGridOptions = (): MEPGridOptions =>
     createGridOptions({
       columns: this.getWbsCategoryGridColumns(),
       editing: {
-        mode: 'cell'
+        mode: 'cell',
       },
     });
 

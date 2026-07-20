@@ -1,23 +1,20 @@
 import { InfoModal } from '@hcworkspace/admin-assist-portal/shared/model';
-import * as SharedActions from "./shared.actions";
+import * as SharedActions from './shared.actions';
 
 export interface SharedState {
   infoModal: InfoModal | undefined;
 }
 
 export const sharedInitialState: SharedState = {
-  infoModal: undefined
+  infoModal: undefined,
 };
 
-export function sharedReducer(
-  state = sharedInitialState,
-  action: SharedActions.SharedActionsUnion
-): SharedState {
+export function sharedReducer(state = sharedInitialState, action: SharedActions.SharedActionsUnion): SharedState {
   switch (action.type) {
     case SharedActions.SharedActionTypes.ShowModal:
       return {
         ...state,
-        infoModal: action.infoModal
+        infoModal: action.infoModal,
       };
 
     case SharedActions.SharedActionTypes.OnSubmit:
@@ -25,9 +22,9 @@ export function sharedReducer(
     case SharedActions.SharedActionTypes.ResetModal:
       return {
         ...state,
-        infoModal: undefined
+        infoModal: undefined,
       };
-      
+
     default:
       return state;
   }

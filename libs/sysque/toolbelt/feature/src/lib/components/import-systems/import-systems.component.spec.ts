@@ -6,7 +6,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ImportSystemsComponent } from './import-systems.component';
 import {
   IMPORT_SYSTEMS_FACADE_TOKEN,
-  IImportSystemsFacade
+  IImportSystemsFacade,
 } from '../../../../../data-access/src/lib/domain/facades-models/import-systems-facade-interface';
 import { SysqueFrameModule } from '../../../../../../shared/ui/src/lib/components/sysque-frame';
 import { of } from 'rxjs';
@@ -43,10 +43,8 @@ describe('ImportSystemsComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [ImportSystemsComponent, MockComponent(DxTooltipComponent)],
       imports: [CommonModule, FormsModule, AlertModule, SysqueFrameModule, DxButtonModule],
-      providers: [{ provide: IMPORT_SYSTEMS_FACADE_TOKEN, useValue: facade },
-        provideZoneChangeDetection()
-      ],
-      schemas: [CUSTOM_ELEMENTS_SCHEMA]
+      providers: [{ provide: IMPORT_SYSTEMS_FACADE_TOKEN, useValue: facade }, provideZoneChangeDetection()],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ImportSystemsComponent);

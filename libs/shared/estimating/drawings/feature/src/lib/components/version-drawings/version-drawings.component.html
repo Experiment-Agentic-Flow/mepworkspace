@@ -3,27 +3,23 @@
     <span [innerHTML]="t('batchDrawingVersioning.selectInstructions')"></span>
   </div>
   <div id="version-drawings-list-container">
-      <mep-grid id="version-drawings-grid" [gridOptions]="gridOptions"></mep-grid>
-    </div>
-    <div class="version-drawings-modal-buttons">
-      <span
-        id="selected-drawings-counter"
-        [innerHTML]="t('batchDrawingVersioning.drawingsSelected', {count: drawingsSelectedQuantity})"
-      ></span>
-      <button
-        id="version-drawings-cancel"
-        class="theme-button-outline"
-        (click)="cancelClicked()"
-      >
-        {{ t('batchDrawingVersioning.cancel') }}
-      </button>
-      <button
-        id="version-drawings-continue"
-        class="theme-button-primary btn-primary"
-        [disabled]="drawingsSelectedQuantity <= 0"
-        (click)="continueClicked()"
-      >
-        {{ t('batchDrawingVersioning.continue') }}
-      </button>
-    </div>
+    <mep-grid id="version-drawings-grid" [gridOptions]="gridOptions"></mep-grid>
+  </div>
+  <div class="version-drawings-modal-buttons">
+    <span
+      id="selected-drawings-counter"
+      [innerHTML]="t('batchDrawingVersioning.drawingsSelected', { count: drawingsSelectedQuantity })"
+    ></span>
+    <button id="version-drawings-cancel" class="theme-button-outline" (click)="cancelClicked()">
+      {{ t('batchDrawingVersioning.cancel') }}
+    </button>
+    <button
+      id="version-drawings-continue"
+      class="theme-button-primary btn-primary"
+      [disabled]="drawingsSelectedQuantity <= 0"
+      (click)="continueClicked()"
+    >
+      {{ t('batchDrawingVersioning.continue') }}
+    </button>
+  </div>
 </div>

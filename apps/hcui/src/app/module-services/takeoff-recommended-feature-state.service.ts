@@ -10,9 +10,7 @@ export class TakeoffRecommendedFeatureStateService extends TakeoffRecommendedFea
   searchProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
   annotationGroups$: Observable<AnnotationGroup[]>;
 
-  constructor(
-    private annotationsFacade: AnnotationsFacade
-  ) {
+  constructor(private annotationsFacade: AnnotationsFacade) {
     super();
     this.searchProviderConfigs$ = of([]);
     this.annotationGroups$ = this.annotationsFacade.annotationGroups$;

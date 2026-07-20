@@ -79,7 +79,7 @@ describe('CreateCustomItemDetailComponent', () => {
         { provide: CustomItemValidationService, useValue: customItemValidationServiceSpy },
         { provide: StateService, useValue: stateServiceSpy },
         Store,
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 

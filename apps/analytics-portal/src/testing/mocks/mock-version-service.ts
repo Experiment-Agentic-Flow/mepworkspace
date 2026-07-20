@@ -2,23 +2,22 @@ import { Injectable } from '@angular/core';
 import { of } from 'rxjs';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class MockVersionService {
   public static mockVersion = '1.2.3-beta.99';
 
-  constructor() { }
+  constructor() {}
 
   public getVersion() {
     return of({
       // eslint-disable-next-line @typescript-eslint/naming-convention
-      PingResponse:
-      {
+      PingResponse: {
         // eslint-disable-next-line @typescript-eslint/naming-convention
         Version: MockVersionService.mockVersion,
         // eslint-disable-next-line @typescript-eslint/naming-convention
-        Environment: 'localhost'
-      }
+        Environment: 'localhost',
+      },
     });
   }
 
@@ -28,7 +27,7 @@ export class MockVersionService {
       ping: 'connected',
       serviceDescription: '',
       serviceName: '',
-      version: MockVersionService.mockVersion
+      version: MockVersionService.mockVersion,
     });
   }
 
@@ -38,7 +37,7 @@ export class MockVersionService {
       ping: 'connected',
       serviceDescription: '',
       serviceName: '',
-      version: MockVersionService.mockVersion
+      version: MockVersionService.mockVersion,
     });
   }
 
@@ -48,7 +47,7 @@ export class MockVersionService {
       ping: 'connected',
       serviceDescription: '',
       serviceName: '',
-      buildVersion: MockVersionService.mockVersion
+      buildVersion: MockVersionService.mockVersion,
     });
   }
 }

@@ -15,11 +15,10 @@ interface WbsItemBaseDto {
 // For example, the center panel of the Add Items To Estimate browser dialog
 
 export class BrowserListItem {
-  static wbsItemSeparator = " - ";
-  static itemOrAssemblySeparator = " - ";
+  static wbsItemSeparator = ' - ';
+  static itemOrAssemblySeparator = ' - ';
 
-  constructor() {
-  }
+  constructor() {}
 
   protected dto: ItemDto | AssemblyDto | WbsItemBaseDto = {} as ItemDto;
 
@@ -75,11 +74,11 @@ export class BrowserListItem {
   }
 
   get description(): string {
-    let description = "";
+    let description = '';
     if (this.isItem) {
-      description = (this.dto as ItemDto).description ?? "";
+      description = (this.dto as ItemDto).description ?? '';
     } else if (this.isAssembly) {
-      description = (this.dto as AssemblyDto).description ?? "";
+      description = (this.dto as AssemblyDto).description ?? '';
     } else if (this.isWbsItemHeader) {
       const dto = this.dto as WbsItemBaseDto;
 
@@ -107,30 +106,30 @@ export class BrowserListItem {
     let value: string;
 
     if (this.isItem) {
-      value = ((this.dto) as ItemDto).takeoffUnit;
+      value = (this.dto as ItemDto).takeoffUnit;
     } else if (this.isAssembly) {
-      value = ((this.dto) as AssemblyDto).unit;
+      value = (this.dto as AssemblyDto).unit;
     } else if (this.isWbsItemHeader) {
-      value = "";
+      value = '';
     }
 
-    return value ?? "";
+    return value ?? '';
   }
 
   get partNumber(): string {
     let value: string;
 
     if (this.isItem) {
-      value = ((this.dto) as ItemDto).partNumber;
+      value = (this.dto as ItemDto).partNumber;
     } else if (this.isAssembly) {
-      value = ((this.dto) as AssemblyDto).partNumber;
+      value = (this.dto as AssemblyDto).partNumber;
     }
 
-    return value ?? "";
+    return value ?? '';
   }
 
   get id(): string {
-    return this.dto.id ?? "";
+    return this.dto.id ?? '';
   }
 
   set id(value: string) {
@@ -138,14 +137,14 @@ export class BrowserListItem {
   }
 
   get code(): string {
-    let value = "";
+    let value = '';
     if (this.isItem) {
       value = (this.dto as ItemDto).code;
     } else if (this.isAssembly) {
       value = (this.dto as AssemblyDto).code;
     }
 
-    return value ?? "";
+    return value ?? '';
   }
 
   set code(value: string) {
@@ -157,17 +156,17 @@ export class BrowserListItem {
   }
 
   get keyFieldDisplayValue(): string {
-    let value = "";
+    let value = '';
     // if we someday support compound keys, add code here
-    value += this.dto.code ?? "";
+    value += this.dto.code ?? '';
 
     return value;
   }
 
   get title(): string {
-    let title = "";
+    let title = '';
     if (this.code && this.description) {
-      title =  this.code + BrowserListItem.itemOrAssemblySeparator + this.description;
+      title = this.code + BrowserListItem.itemOrAssemblySeparator + this.description;
     } else if (this.code) {
       title = this.code;
     } else {

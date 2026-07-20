@@ -44,7 +44,7 @@ export class CurateSearchFacade implements ICurateSearchFacade {
   updateSelectorForResult() {
     this.addFittingTabFacade.notifySelectorChange.next('treeView');
   }
-  
+
   public showRequestNewContent(): void {
     this.backendService.messageHandler.sendRequestAsync(GlobalConstants.ShowRequestNewContent);
   }

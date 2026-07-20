@@ -16,11 +16,9 @@ describe('SysqueDropdownConnectorsComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [SysqueDropdownConnectorsComponent, MockComponent(SysqueSelectBoxComponent)],
-      imports: [ CommonModule ],
-      schemas: [ CUSTOM_ELEMENTS_SCHEMA ],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      imports: [CommonModule],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 
@@ -38,9 +36,16 @@ describe('SysqueDropdownConnectorsComponent', () => {
       {
         label: 'C1',
         data: ['Female End1', 'Female End2', 'Plain End'],
-      }
+      },
     ];
-    component.ngOnChanges({connectors: {currentValue: component.connectors, previousValue: null, firstChange: true, isFirstChange: () => true}});
+    component.ngOnChanges({
+      connectors: {
+        currentValue: component.connectors,
+        previousValue: null,
+        firstChange: true,
+        isFirstChange: () => true,
+      },
+    });
     expect(component.items.length).toBe(1);
     expect(component.items[0].label).toBe('C1');
     expect(component.items[0].placeholder).toBe('Connector');
@@ -57,10 +62,17 @@ describe('SysqueDropdownConnectorsComponent', () => {
         placeholder: 'Connector',
         selectedValue: 'Plain End',
         width: '50%',
-        height: '40px'
-      }
+        height: '40px',
+      },
     ];
-    component.ngOnChanges({connectors: {currentValue: component.connectors, previousValue: null, firstChange: true, isFirstChange: () => true}});
+    component.ngOnChanges({
+      connectors: {
+        currentValue: component.connectors,
+        previousValue: null,
+        firstChange: true,
+        isFirstChange: () => true,
+      },
+    });
     expect(component.items.length).toBe(1);
     expect(component.items[0].label).toBe('C1');
     expect(component.items[0].placeholder).toBe('Connector');
@@ -72,7 +84,7 @@ describe('SysqueDropdownConnectorsComponent', () => {
   it('should emit onValueChanged', () => {
     const spy = jest.spyOn(component.valueChanged, 'emit');
     component.onValueChanged('test', 'test', 0);
-    expect(spy).toHaveBeenLastCalledWith({"label": 'test', "value": 'test', "index": 0});
+    expect(spy).toHaveBeenLastCalledWith({ label: 'test', value: 'test', index: 0 });
   });
 
   it('should emit onClick', () => {

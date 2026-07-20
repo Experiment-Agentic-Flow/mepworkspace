@@ -6,7 +6,10 @@ import { createAction, props } from '@ngrx/store';
 
 export const laborHoursUpdated = createAction('[Core Takeoff Labor] Labor Hours Updated', props<{ labor: number }>());
 
-export const laborQuantityUpdated = createAction('[Core Takeoff Labor] Labor Quantity Updated', props<{ laborUnit: number }>());
+export const laborQuantityUpdated = createAction(
+  '[Core Takeoff Labor] Labor Quantity Updated',
+  props<{ laborUnit: number }>()
+);
 
 export const laborHoursCleared = createAction('[Core Takeoff Labor] Labor Hours Cleared');
 

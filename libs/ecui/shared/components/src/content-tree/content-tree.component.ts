@@ -7,19 +7,19 @@ import { ContentTreeItem } from './content-tree-item';
   selector: 'twineworkspace-content-tree',
   templateUrl: './content-tree.component.html',
   styleUrls: ['./content-tree.component.css'],
-  standalone: false
+  standalone: false,
 })
 export class ContentTreeComponent {
   @Input() item: ContentTreeItem;
-  @Output() itemChecked = new EventEmitter<{id: string, checked: boolean}[]>();
+  @Output() itemChecked = new EventEmitter<{ id: string; checked: boolean }[]>();
 
   checkBoxClicked() {
-    const changed: {id: string, checked: boolean}[] = [];
+    const changed: { id: string; checked: boolean }[] = [];
     this.item.checkBoxClicked(!this.item.isChecked, changed);
     this.itemChecked.emit(changed);
   }
 
-  onItemChecked(changed: {id: string, checked: boolean}[]) {
+  onItemChecked(changed: { id: string; checked: boolean }[]) {
     this.itemChecked.emit(changed);
   }
 }

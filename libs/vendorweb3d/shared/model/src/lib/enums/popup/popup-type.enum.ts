@@ -9,5 +9,5 @@ export enum PopupType {
   ConfirmDownload = 'confirmDownload',
   ReportFittingIssues = 'reportFittingIssues',
   RequestStatus = 'requestStatus',
-  DownloadInProgress = 'DownloadInProgress'
+  DownloadInProgress = 'DownloadInProgress',
 }

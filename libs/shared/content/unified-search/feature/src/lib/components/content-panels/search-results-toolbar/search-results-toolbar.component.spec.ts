@@ -35,7 +35,7 @@ describe('SearchResultsToobarComponent', () => {
         { provide: ResultFilterFacade, useFactory: () => resultFilterFacadeStub },
         { provide: SearchFacade, useFactory: () => searchFacadeStub },
         { provide: SearchProviderFacade, useFactory: () => searchProviderFacadeStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA],
     }).compileComponents();

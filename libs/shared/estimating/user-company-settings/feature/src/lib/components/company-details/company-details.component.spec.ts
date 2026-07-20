@@ -71,7 +71,7 @@ describe('CompanyDetailsComponent', () => {
       providers: [
         { provide: TranslocoService },
         { provide: ApplicationSettingsApi, useFactory: () => applicationSettingsApi },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 

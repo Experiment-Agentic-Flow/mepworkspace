@@ -2,10 +2,15 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { DeviceEquipmentDetailsInputData } from "../../models/device-equipment-details-return-codes";
-import { AddFamilyInformationReturnCodes } from "../../models/family-information-model";
-import { GetPdfLocationPathSuccess, GetUserCustomImageSuccess, OpenPdfFileSuccess, ValidateAndGetDataSuccess } from "./add-family-information-actions";
-import { AddFamilyInformationReducer, addFamilyInformationStateInitialState } from "./add-family-information-reducer";
+import { DeviceEquipmentDetailsInputData } from '../../models/device-equipment-details-return-codes';
+import { AddFamilyInformationReturnCodes } from '../../models/family-information-model';
+import {
+  GetPdfLocationPathSuccess,
+  GetUserCustomImageSuccess,
+  OpenPdfFileSuccess,
+  ValidateAndGetDataSuccess,
+} from './add-family-information-actions';
+import { AddFamilyInformationReducer, addFamilyInformationStateInitialState } from './add-family-information-reducer';
 
 describe('AddFamilyInformationReducer', () => {
   it('should return default state', () => {
@@ -19,7 +24,7 @@ describe('AddFamilyInformationReducer', () => {
     const action = GetPdfLocationPathSuccess({ response: 'test' });
     const expectedState = {
       ...addFamilyInformationStateInitialState,
-      pdfLocationPath: 'test'
+      pdfLocationPath: 'test',
     };
     const result = AddFamilyInformationReducer(addFamilyInformationStateInitialState, action);
 
@@ -30,7 +35,7 @@ describe('AddFamilyInformationReducer', () => {
     const action = OpenPdfFileSuccess({ response: 2 as AddFamilyInformationReturnCodes });
     const expectedState = {
       ...addFamilyInformationStateInitialState,
-      openPdfFile: 2 as AddFamilyInformationReturnCodes
+      openPdfFile: 2 as AddFamilyInformationReturnCodes,
     };
     const result = AddFamilyInformationReducer(addFamilyInformationStateInitialState, action);
 
@@ -42,7 +47,7 @@ describe('AddFamilyInformationReducer', () => {
     const expectedState = {
       ...addFamilyInformationStateInitialState,
       openPdfFile: 0 as AddFamilyInformationReturnCodes,
-      userCustomImage: 'test'
+      userCustomImage: 'test',
     };
     const result = AddFamilyInformationReducer(addFamilyInformationStateInitialState, action);
 
@@ -54,7 +59,7 @@ describe('AddFamilyInformationReducer', () => {
     const expectedState = {
       ...addFamilyInformationStateInitialState,
       userCustomImage: '',
-      deviceEquipmentInputData: new DeviceEquipmentDetailsInputData()
+      deviceEquipmentInputData: new DeviceEquipmentDetailsInputData(),
     };
     const result = AddFamilyInformationReducer(addFamilyInformationStateInitialState, action);
 

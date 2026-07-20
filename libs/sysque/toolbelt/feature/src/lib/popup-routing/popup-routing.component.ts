@@ -12,14 +12,16 @@ import { selectSysquePopup } from '../+state/tool-belt.selector';
   selector: 'sysque-popup-routing',
   templateUrl: './popup-routing.component.html',
   styleUrls: ['./popup-routing.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class PopupRoutingComponent implements OnInit {
-
   @ViewChild(SysquePopupAdDirective, { static: true }) adPopupDirective!: SysquePopupAdDirective;
 
-  constructor(private route: ActivatedRoute, private store: Store) {}
-  
+  constructor(
+    private route: ActivatedRoute,
+    private store: Store
+  ) {}
+
   ngOnInit(): void {
     this.store.select(selectSysquePopup).subscribe((comp) => this.resolvePopupVisibility(comp));
 
@@ -28,7 +30,6 @@ export class PopupRoutingComponent implements OnInit {
 
   resolvePopupVisibility(config: SysquePopupConfig) {
     if (config) {
-
       const container = this.adPopupDirective.viewContainerRef;
       container.clear();
       const compRef = container.createComponent(config.component);
@@ -50,7 +51,9 @@ export class PopupRoutingComponent implements OnInit {
 
   showSysquePopup(dialogName: string) {
     const itemName = this.getItemNameBasedOnActionName(dialogName);
-    if(!itemName){return;}
+    if (!itemName) {
+      return;
+    }
     let sysquePopupConfig = new SysquePopupConfig();
     let dialog = createDialog(sysquePopupConfig, itemName);
     if (dialog === null) {

@@ -1,38 +1,80 @@
 @if (!isEditing) {
-  <div [id]="id" class="chip centerVertical d-flex flex-row bd-highlight noSelect" [ngClass]="useBsDropdown? 'dropdown':''" tabindex="0"
-    [style.background-color]="bgColor" [title]="item.text"
-    (mouseenter)="onMouseEnter()" (mouseleave)="onMouseLeave()" (focus)="onFocus()" (focusout)="onFocusOut()"
-    (dblclick)="edit()" (click)="chipClicked($event)" (keydown)="onKeyDown($event)">
+  <div
+    [id]="id"
+    class="chip centerVertical d-flex flex-row bd-highlight noSelect"
+    [ngClass]="useBsDropdown ? 'dropdown' : ''"
+    tabindex="0"
+    [style.background-color]="bgColor"
+    [title]="item.text"
+    (mouseenter)="onMouseEnter()"
+    (mouseleave)="onMouseLeave()"
+    (focus)="onFocus()"
+    (focusout)="onFocusOut()"
+    (dblclick)="edit()"
+    (click)="chipClicked($event)"
+    (keydown)="onKeyDown($event)"
+  >
     <div class="chip-icon">
       @if (showLeftIcon) {
-        <img id="{{id}}-chip-left-icon" src="{{'../assets/images/' + leftIcon}}" class="chip-left-icon"/>
+        <img id="{{ id }}-chip-left-icon" src="{{ '../assets/images/' + leftIcon }}" class="chip-left-icon" />
       } @else {
         <ng-template [ngTemplateOutlet]="noLeftIcon"></ng-template>
       }
     </div>
-    <div id="{{id}}-text" class="chip-text useEllipses" [style.color]="textColor">{{item.text}}</div>
+    <div id="{{ id }}-text" class="chip-text useEllipses" [style.color]="textColor">{{ item.text }}</div>
     <div class="chip-icon centerVertical" style="justify-content: center">
       @if (useBsDropdown) {
-        <button type="button" class="dropdown-toggle chip-btn" data-toggle="dropdown"
-          (focus)="rbtnFocus=true" (focusout)="rbtnFocus=false">
-          <img id="{{id}}-chip-right-button" src="{{'../assets/images/' + rightIcon}}" class="chip-right-icon" [style.color]="rightBtnColor"/>
+        <button
+          type="button"
+          class="dropdown-toggle chip-btn"
+          data-toggle="dropdown"
+          (focus)="rbtnFocus = true"
+          (focusout)="rbtnFocus = false"
+        >
+          <img
+            id="{{ id }}-chip-right-button"
+            src="{{ '../assets/images/' + rightIcon }}"
+            class="chip-right-icon"
+            [style.color]="rightBtnColor"
+          />
         </button>
       } @else {
         @if (showRightIcon) {
-          <img id="{{id}}-chip-right-icon" [attr.tabindex]="item.config.chipType == ChipTypes.Input? 0 : -1"
-            src="{{'../assets/images/' + rightIcon}}" class="chip-right-icon" [style.color]="rightBtnColor" style="margin-top: -3px"
-            (click)="onRightBtnClick()" (keydown)="onRightBtnKeyDown($event)" (focus)="onRightBtnFocus()" (focusout)="onRightBtnFocusOut()"/>
+          <img
+            id="{{ id }}-chip-right-icon"
+            [attr.tabindex]="item.config.chipType == ChipTypes.Input ? 0 : -1"
+            src="{{ '../assets/images/' + rightIcon }}"
+            class="chip-right-icon"
+            [style.color]="rightBtnColor"
+            style="margin-top: -3px"
+            (click)="onRightBtnClick()"
+            (keydown)="onRightBtnKeyDown($event)"
+            (focus)="onRightBtnFocus()"
+            (focusout)="onRightBtnFocusOut()"
+          />
         } @else {
           <ng-template [ngTemplateOutlet]="noRightIcon"></ng-template>
         }
       }
     </div>
     @if (useBsDropdown) {
-      <ul id="{{id}}-list" class="dropdown-menu dropdown-menu-right dropdown-list" [style.width]="item.config.menuWidth">
+      <ul
+        id="{{ id }}-list"
+        class="dropdown-menu dropdown-menu-right dropdown-list"
+        [style.width]="item.config.menuWidth"
+      >
         @for (mi of item.config.menuItems; track mi) {
           <li>
-            <a id="{{id}}-{{mi[0]}}" class="dropdown-item useEllipses" [style.text-align]="item.config.itemTextAlign" href="javascript:void(0)"
-            [title]="mi[1]" (click)="menuItemClicked(mi)" (keyup)="onMenuKeyUp($event, mi)">{{mi[1]}}</a>
+            <a
+              id="{{ id }}-{{ mi[0] }}"
+              class="dropdown-item useEllipses"
+              [style.text-align]="item.config.itemTextAlign"
+              href="javascript:void(0)"
+              [title]="mi[1]"
+              (click)="menuItemClicked(mi)"
+              (keyup)="onMenuKeyUp($event, mi)"
+              >{{ mi[1] }}</a
+            >
           </li>
         }
       </ul>
@@ -42,6 +84,15 @@
 
 @if (item.config.chipType == ChipTypes.Input && isEditing) {
   <!-- TODO: Enter doesn't fire onEditingCompletedEvent, see TI.onKeyUp for moved -->
-  <text-input id="{{item.id}}-editor" class="chip-edtor" [textInput]="item.textInput" [maxLength]="item.config.maxLength + 1" placeHolder="" [isCssMedium]="true"
-  (editingComplete)="applyChanges()" (focus)="onEditorFocus()" (focusout)="onEditorFocusOut()"></text-input>
+  <text-input
+    id="{{ item.id }}-editor"
+    class="chip-edtor"
+    [textInput]="item.textInput"
+    [maxLength]="item.config.maxLength + 1"
+    placeHolder=""
+    [isCssMedium]="true"
+    (editingComplete)="applyChanges()"
+    (focus)="onEditorFocus()"
+    (focusout)="onEditorFocusOut()"
+  ></text-input>
 }

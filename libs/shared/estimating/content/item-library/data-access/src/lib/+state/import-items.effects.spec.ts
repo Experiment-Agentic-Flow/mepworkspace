@@ -388,12 +388,15 @@ describe('ImportItemsEffects', () => {
       actions$.next(ImportItemsActions.startImportSuccess({ fileUploadUrl: 'url' }));
       tick(100);
 
-      expect(blockBlobClient.uploadData).toHaveBeenCalledWith(selectedFile.file, expect.objectContaining({
-        metadata: {
-          source: 'Csv',
-          database: 'filename',
-        },
-      }));
+      expect(blockBlobClient.uploadData).toHaveBeenCalledWith(
+        selectedFile.file,
+        expect.objectContaining({
+          metadata: {
+            source: 'Csv',
+            database: 'filename',
+          },
+        })
+      );
     }));
 
     it('should set metadata as empty when uploading a non-csv file to azure blob storage', fakeAsync(() => {
@@ -416,9 +419,12 @@ describe('ImportItemsEffects', () => {
       actions$.next(ImportItemsActions.startImportSuccess({ fileUploadUrl: 'url' }));
       tick(100);
 
-      expect(blockBlobClient.uploadData).toHaveBeenCalledWith(selectedFile.file, expect.objectContaining({
-        metadata: {},
-      }));
+      expect(blockBlobClient.uploadData).toHaveBeenCalledWith(
+        selectedFile.file,
+        expect.objectContaining({
+          metadata: {},
+        })
+      );
     }));
 
     it('should emit a upload success action when the upload completes', fakeAsync(() => {

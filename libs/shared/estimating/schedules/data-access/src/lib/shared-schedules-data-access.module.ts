@@ -15,13 +15,10 @@ import { SharedContentListManagementDataAccessModule } from '@hcworkspace/shared
   imports: [
     CommonModule,
     SharedContentListManagementDataAccessModule,
-    StoreModule.forFeature(fromSchedules.SCHEDULES_FEATURE_KEY, fromSchedules.reducer,{
+    StoreModule.forFeature(fromSchedules.SCHEDULES_FEATURE_KEY, fromSchedules.reducer, {
       initialState: fromSchedules.initialState,
     }),
-    EffectsModule.forFeature([
-      SchedulesEffects,
-      SignalREffects,
-    ]),
+    EffectsModule.forFeature([SchedulesEffects, SignalREffects]),
   ],
   providers: [
     SchedulesApiService,

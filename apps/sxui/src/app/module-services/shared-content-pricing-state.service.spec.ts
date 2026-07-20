@@ -20,7 +20,7 @@ describe('SharedContentPricingStateService', () => {
               sessionToken$: EMPTY,
             }),
         },
-{
+        {
           provide: FeatureFlagsApi,
           useFactory: () =>
             MockService(FeatureFlagsApi, {

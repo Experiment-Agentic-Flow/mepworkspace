@@ -36,7 +36,7 @@ describe('ComponentPropertyMapper', () => {
         laborValues: {},
         material: 'material-1',
         color: 'color-1',
-        finish: 'finish-1'
+        finish: 'finish-1',
       };
       const result = subject.mapDiscoveryItemToComponent(item);
 
@@ -59,15 +59,15 @@ describe('ComponentPropertyMapper', () => {
         material: item.material,
         color: item.color,
         finish: item.finish,
-        installationType: item.installationType
+        installationType: item.installationType,
       });
     });
 
-    [null, undefined].forEach(testValue => {
+    [null, undefined].forEach((testValue) => {
       it(`should not map any properties when the item specified is ${testValue}`, () => {
         const subject = TestBed.inject(ComponentPropertyMapper);
         const result = subject.mapDiscoveryItemToComponent(testValue);
-  
+
         expect(result).toEqual(null);
       });
     });

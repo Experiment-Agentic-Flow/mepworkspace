@@ -16,8 +16,7 @@ export class DrawingsSelectionGridColumnDefinition {
       customCellTemplate: {
         templateName: 'drawingFullNameCellTemplate',
         component: DrawingFullNameCellTemplateComponent,
-      }
-    
+      },
     });
   }
 

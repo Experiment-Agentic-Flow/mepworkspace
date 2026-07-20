@@ -1,4 +1,4 @@
-import { ExtractedImageText } from "./extracted-image-text.model";
+import { ExtractedImageText } from './extracted-image-text.model';
 
 export interface ImageTextExtractionResponse {
   id: string;

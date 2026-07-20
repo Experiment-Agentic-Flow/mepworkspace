@@ -165,7 +165,7 @@ describe('PriceResultsComponent', () => {
         { provide: DistributorPricingService, useFactory: () => distributorPricingService },
         { provide: PricingResultsGridColumnDefinition, useFactory: () => columnDefinitionsStub },
         provideTranslocoLocale(),
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });

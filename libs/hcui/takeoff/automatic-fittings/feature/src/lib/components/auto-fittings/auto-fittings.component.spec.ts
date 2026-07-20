@@ -32,8 +32,9 @@ describe('AutoFittingsComponent', () => {
         ReactiveFormsModule,
       ],
       declarations: [AutoFittingsComponent, MockComponent(MEPGridComponent), MockComponent(AccordionComponent)],
-      providers: [{ provide: AutomaticFittingsToggleFacade, useFactory: () => toggleFacade },
-        provideZoneChangeDetection()
+      providers: [
+        { provide: AutomaticFittingsToggleFacade, useFactory: () => toggleFacade },
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 

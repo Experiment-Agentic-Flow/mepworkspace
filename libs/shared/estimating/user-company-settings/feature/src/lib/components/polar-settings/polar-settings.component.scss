@@ -75,7 +75,9 @@
   border-right: 2px solid $col_neutral_gray_6;
   border-bottom: 2px solid $col_neutral_gray_6;
   transform: translateY(-65%) rotate(45deg);
-  transition: transform 0.2s ease, border-color 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease;
 }
 
 .polar-dropdown__trigger[aria-expanded='true'] {
@@ -101,7 +103,7 @@
   border-radius: 8px;
   background: $col_neutral_white;
   overflow: hidden;
-  box-shadow: 0 8px 24px #3635454D;
+  box-shadow: 0 8px 24px #3635454d;
 }
 
 .polar-dropdown__option {
@@ -122,7 +124,7 @@
   white-space: nowrap;
 }
 
-.polar-dropdown__option:hover{
+.polar-dropdown__option:hover {
   background: $col_neutral_white;
   outline: none;
 }

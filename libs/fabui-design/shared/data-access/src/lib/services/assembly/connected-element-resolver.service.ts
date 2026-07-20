@@ -71,7 +71,8 @@ export class ConnectedElementResolverService {
       const uniqueIdMapSize = this.index.uniqueIdToEntityId.size;
       const sampleEntityId = priorityOrder[0];
       const sampleGraph = sampleEntityId !== undefined ? this.index.connectionGraph.get(sampleEntityId) : undefined;
-      const sampleUniqueId = sampleEntityId !== undefined ? this.index.entityIdToUniqueId.get(sampleEntityId) : undefined;
+      const sampleUniqueId =
+        sampleEntityId !== undefined ? this.index.entityIdToUniqueId.get(sampleEntityId) : undefined;
       // eslint-disable-next-line no-console -- intentional dev diagnostic
       console.debug(
         `[grow] dir=${direction} priorityOrder=[${priorityOrder.slice(0, 3).join(',')}...] ` +

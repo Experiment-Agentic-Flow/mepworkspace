@@ -14,14 +14,11 @@ describe('SxuiColumnFactory', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
-      providers: [
-        SxuiColumnFactory,
-        { provide: TRANSLOCO_SCOPE, useFactory: () => scopes },
-      ],
+      providers: [SxuiColumnFactory, { provide: TRANSLOCO_SCOPE, useFactory: () => scopes }],
     });
   });
 
@@ -40,11 +37,11 @@ describe('SxuiColumnFactory', () => {
     },
     {
       dataField: 'itemType',
-      caption: 'd'
+      caption: 'd',
     },
     {
       dataField: 'manufacturerName',
-      caption: 'e'
+      caption: 'e',
     },
   ].forEach((expectedColumn) => {
     it(`should provide the component column ${expectedColumn.dataField} definition including a translated caption`, () => {
@@ -79,7 +76,7 @@ describe('SxuiColumnFactory', () => {
   it(`should lazily load translations for the current feature scope`, () => {
     const expectedScope = { scope: featureScopeName };
     let translocoScopes = TestBed.inject<ProviderScope[]>(TRANSLOCO_SCOPE);
-    translocoScopes.push({ scope: 'other-feature-scope'}, expectedScope);
+    translocoScopes.push({ scope: 'other-feature-scope' }, expectedScope);
 
     const transloco = TestBed.inject(TranslocoService);
     const selectTranslateSpy = spyOn(transloco, 'selectTranslate').and.returnValue(of(''));

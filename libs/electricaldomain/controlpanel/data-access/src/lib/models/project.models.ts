@@ -2,7 +2,7 @@
  * Interface for the 'Project' data
  */
 
-import { Regulation } from "libs/electricaldomain/common/data-access/src/lib/common.models";
+import { Regulation } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 export interface Project {
   id?: string;
@@ -12,35 +12,35 @@ export interface Project {
   connections?: Connection[];
 }
 
-export interface ViewComponent{
+export interface ViewComponent {
   Id?: string;
   Name?: string;
   Discriminator?: string;
 }
 
 export interface IViewComponentDictionary {
-  [index:string]: ViewComponent;
+  [index: string]: ViewComponent;
 }
 
 export interface INetworkCalculationDictionary {
-  [index:string]: NetworkCalculation;
+  [index: string]: NetworkCalculation;
 }
 
 export interface IComponentCalculationDictionary {
-  [index:string]: object;
-}
-
-export class ComponentCalculationDictionary implements IComponentCalculationDictionary{
   [index: string]: object;
 }
 
-export class NetworkCalculationDictionary implements INetworkCalculationDictionary{
+export class ComponentCalculationDictionary implements IComponentCalculationDictionary {
+  [index: string]: object;
+}
+
+export class NetworkCalculationDictionary implements INetworkCalculationDictionary {
   [index: string]: NetworkCalculation;
 }
 
 export interface NetworkCalculation {
   ComponentCalculations: IComponentCalculationDictionary;
-  Messages: CalculationMessage[]
+  Messages: CalculationMessage[];
 }
 
 export interface CalculationMessage {
@@ -51,7 +51,7 @@ export interface CalculationMessage {
   MessageType: MessageType;
 }
 
-export enum MessageType{
+export enum MessageType {
   Error,
   Warning,
   Note,
@@ -65,7 +65,7 @@ export interface Connection {
 }
 
 export interface CreateProjectResponse {
-  projectId: string
+  projectId: string;
 }
 
 export interface ProjectCalculation {

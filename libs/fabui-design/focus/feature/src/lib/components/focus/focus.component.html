@@ -91,11 +91,7 @@
     }
 
     <div class="viewer-panel-body">
-      <fabui-viewer-3d
-        [embedded]="true"
-        [focusPage]="true"
-        [shopMode]="focusType() === 'workPackage'"
-      />
+      <fabui-viewer-3d [embedded]="true" [focusPage]="true" [shopMode]="focusType() === 'workPackage'" />
     </div>
   </div>
 
@@ -189,7 +185,12 @@
               </div>
             } @else {
               <div class="focus-loading">
-                <modus-wc-loader variant="ring" color="primary" size="md" ariaLabel="Loading work package"></modus-wc-loader>
+                <modus-wc-loader
+                  variant="ring"
+                  color="primary"
+                  size="md"
+                  ariaLabel="Loading work package"
+                ></modus-wc-loader>
                 <span class="placeholder-label">Loading work package "{{ wpName() }}"...</span>
               </div>
             }
@@ -245,7 +246,12 @@
               </div>
             } @else {
               <div class="focus-loading">
-                <modus-wc-loader variant="ring" color="primary" size="md" ariaLabel="Loading assembly"></modus-wc-loader>
+                <modus-wc-loader
+                  variant="ring"
+                  color="primary"
+                  size="md"
+                  ariaLabel="Loading assembly"
+                ></modus-wc-loader>
                 <span class="placeholder-label">Loading assembly...</span>
               </div>
             }

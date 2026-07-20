@@ -1,11 +1,9 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
-import {
-  SPLIT_WINDOW_TAKEOFF_FEATURE_KEY,
-  SplitWindowTakeoffState,
-} from './split-window-takeoff.reducer';
+import { SPLIT_WINDOW_TAKEOFF_FEATURE_KEY, SplitWindowTakeoffState } from './split-window-takeoff.reducer';
 
-export const selectSplitWindowTakeoffState =
-  createFeatureSelector<SplitWindowTakeoffState>(SPLIT_WINDOW_TAKEOFF_FEATURE_KEY);
+export const selectSplitWindowTakeoffState = createFeatureSelector<SplitWindowTakeoffState>(
+  SPLIT_WINDOW_TAKEOFF_FEATURE_KEY
+);
 
 export const selectScaleChangeInProgress = createSelector(
   selectSplitWindowTakeoffState,

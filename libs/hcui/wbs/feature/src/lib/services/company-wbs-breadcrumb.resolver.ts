@@ -7,7 +7,10 @@ import { combineLatest, filter, map, switchMap, take } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class CompanyWbsBreadcrumbResolver {
-  constructor(private readonly wbsFacade: WbsFacade, private readonly transloco: TranslocoService) {}
+  constructor(
+    private readonly wbsFacade: WbsFacade,
+    private readonly transloco: TranslocoService
+  ) {}
 
   resolve(route: ActivatedRouteSnapshot) {
     const isCategoryRoute = route.routeConfig?.path === ':companyWbsCategory';

@@ -6,7 +6,7 @@ import { SubContractor } from '@hcworkspace/hcui/closeout/data-access';
   selector: 'mep-subquote',
   templateUrl: './subquote.component.html',
   styleUrls: ['./subquote.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class SubquoteComponent implements OnInit {
   @Input() subContractor: SubContractor;
@@ -20,11 +20,9 @@ export class SubquoteComponent implements OnInit {
   @Output() useQuote = new EventEmitter<SubContractor>();
   @Output() updateQuote = new EventEmitter<SubContractor>();
 
-  constructor() { }
+  constructor() {}
 
-  ngOnInit() {
-
-  }
+  ngOnInit() {}
 
   useQuoteForSubContractor(e: SubContractor) {
     this.useQuote.emit(e);
@@ -35,7 +33,7 @@ export class SubquoteComponent implements OnInit {
   }
 
   onFocusInAction(e: any) {
-    const inputEl = e.element.querySelector(".dx-texteditor-input");
+    const inputEl = e.element.querySelector('.dx-texteditor-input');
     inputEl.selectionStart = 0;
     inputEl.selectionEnd = inputEl.value.length;
   }

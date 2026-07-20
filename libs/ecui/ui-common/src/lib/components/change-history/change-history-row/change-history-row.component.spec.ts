@@ -12,7 +12,7 @@ describe(ChangeHistoryRowComponent.name, () => {
   let component: ChangeHistoryRowComponent;
   let fixture: ComponentFixture<ChangeHistoryRowComponent>;
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
         ChangeHistoryRowComponent,
@@ -23,14 +23,12 @@ describe(ChangeHistoryRowComponent.name, () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
 
-        UtilsCommonModule
+        UtilsCommonModule,
       ],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 

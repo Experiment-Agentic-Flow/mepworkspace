@@ -12,13 +12,10 @@ describe('PriceSettingsDistributorsGridConfig', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
       ],
-      providers: [
-        DistributorsSelectGridConfig,
-        DistributorsSelectGridColumnDefinition,
-      ],
+      providers: [DistributorsSelectGridConfig, DistributorsSelectGridColumnDefinition],
     });
   });
 

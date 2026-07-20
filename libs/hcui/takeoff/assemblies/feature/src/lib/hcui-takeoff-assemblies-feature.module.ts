@@ -85,7 +85,7 @@ import { AutocountDesignationPanelComponent } from './components/autocount-desig
     SpecializedTakeoffSearchComponent,
     SpecializedTakeoffPanelComponent,
     AssemblyTotalPricingAndLaborComponent,
-    AutocountDesignationPanelComponent
+    AutocountDesignationPanelComponent,
   ],
 })
 export class HcuiTakeoffAssembliesFeatureModule {}

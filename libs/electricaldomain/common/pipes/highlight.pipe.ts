@@ -10,12 +10,12 @@ export class HighlightPipe implements PipeTransform {
     if (!search) return text;
     const words = search
       .split(/\s+/)
-      .filter(w => w)
-      .map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+      .filter((w) => w)
+      .map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
     if (!words.length) return text;
     const re = new RegExp(`(${words.join('|')})`, 'gi');
     const result = text.replace(re, '<span class="highlight">$1</span>');
-    const safeHtml = DOMPurify.sanitize(result); 
+    const safeHtml = DOMPurify.sanitize(result);
 
     return this.sanitizer.bypassSecurityTrustHtml(safeHtml);
   }

@@ -1,9 +1,6 @@
 import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import {
-  PerformanceLevels,
-  PerformanceSettings,
-} from '@hcworkspace/shared/estimating/user-company-settings/model';
+import { PerformanceLevels, PerformanceSettings } from '@hcworkspace/shared/estimating/user-company-settings/model';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 
 @Component({

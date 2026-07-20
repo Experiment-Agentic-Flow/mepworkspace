@@ -1,10 +1,10 @@
-import { IntegrationDetails } from "../models/responses/integration-details.model";
-import { Integration } from "../models/responses/integration.model";
-import { Transition } from "../models/responses/transition.model";
-import { Comment } from "../models/responses/comment.model";
-import { DistributorOnboardingState } from "./distributor-onboarding.reducer";
-import { distributorOnboardingQuery } from "./distributor-onboarding.selectors";
-import { Activity } from "../models/responses/activity.model";
+import { IntegrationDetails } from '../models/responses/integration-details.model';
+import { Integration } from '../models/responses/integration.model';
+import { Transition } from '../models/responses/transition.model';
+import { Comment } from '../models/responses/comment.model';
+import { DistributorOnboardingState } from './distributor-onboarding.reducer';
+import { distributorOnboardingQuery } from './distributor-onboarding.selectors';
+import { Activity } from '../models/responses/activity.model';
 
 describe('Distributor Onboarding Selectors', () => {
   let storeState: {
@@ -26,7 +26,7 @@ describe('Distributor Onboarding Selectors', () => {
     isPending: false,
     isPaused: false,
     comments: [] as Array<Comment>,
-    transitions: [] as Array<Transition>
+    transitions: [] as Array<Transition>,
   } as IntegrationDetails;
 
   let mockIntegrations = [
@@ -57,7 +57,7 @@ describe('Distributor Onboarding Selectors', () => {
       integrationStatus: 'Active',
       action: 'Integration Completed',
       actionBy: 'Admin User',
-      actionDateTimeUtc: '2024-01-01T12:00:00Z'
+      actionDateTimeUtc: '2024-01-01T12:00:00Z',
     } as Activity,
   ] as Array<Activity>;
 
@@ -66,8 +66,8 @@ describe('Distributor Onboarding Selectors', () => {
       distributorOnboarding: {
         integrations: mockIntegrations,
         integrationDetails: mockIntegrationDetails,
-        activities: mockActivities
-      }
+        activities: mockActivities,
+      },
     };
   });
 

@@ -8,9 +8,7 @@ describe('RegionalSettingsService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [StoreModule.forRoot({})],
-      providers: [
-        RegionalSettingsService,
-      ],
+      providers: [RegionalSettingsService],
     });
   });
 

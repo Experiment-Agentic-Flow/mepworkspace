@@ -14,8 +14,7 @@ const getModelSyncAddedCount = createSelector(getProjectModelsState, (state) => 
 const getModelSyncDeletedCount = createSelector(getProjectModelsState, (state) => state.modelSyncDeletedCount);
 const getModelSyncError = createSelector(getProjectModelsState, (state) => state.modelSyncError);
 
-const selectModelById = (id: string) =>
-  createSelector(getModels, (models) => models.find((m) => m.id === id));
+const selectModelById = (id: string) => createSelector(getModels, (models) => models.find((m) => m.id === id));
 
 const selectModelsByProject = (projectId: string) =>
   createSelector(getModels, (models) => models.filter((m) => m.projectId === projectId));

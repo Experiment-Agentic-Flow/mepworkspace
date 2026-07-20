@@ -1,6 +1,4 @@
-<div
-  class="connect-applications-item"
-  [ngClass]="{'child': type === ConnectItemTypesEnum.Child}" (click)="initFile()">
+<div class="connect-applications-item" [ngClass]="{ child: type === ConnectItemTypesEnum.Child }" (click)="initFile()">
   <img [src]="'/assets/images/icons/download-white.svg'" alt="Download icon" />
-  <div>{{title}}</div>
+  <div>{{ title }}</div>
 </div>

@@ -11,6 +11,6 @@ import { DxTextBoxModule } from 'devextreme-angular';
   declarations: [SysqueLocationOptionsLineComponent],
   imports: [CommonModule, DxTextBoxModule],
   exports: [SysqueLocationOptionsLineComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class SysqueLocationOptionsLineModule {}

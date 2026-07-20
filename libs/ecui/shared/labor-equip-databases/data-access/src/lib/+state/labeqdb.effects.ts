@@ -17,7 +17,6 @@ import { LabEqRateTableMemberDto } from '../models/dto/lab-eq-rate-table-member-
 
 @Injectable()
 export class LabEqDbsEffects {
-
   loadLabEqDbs$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LabEqActions.LoadLabEqDbs),
@@ -114,20 +113,21 @@ export class LabEqDbsEffects {
     )
   );
 
-  updateTrade$ = createEffect(()=>
+  updateTrade$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LabEqActions.TradeUpdate),
-      switchMap((_action)=>{
+      switchMap((_action) => {
         return this.tradeService.updateTrade<LabEqTradeDto>(_action.payload).pipe(
-          map((data)=>{
-            return LabEqActions.TradeUpdated({payload: data});
+          map((data) => {
+            return LabEqActions.TradeUpdated({ payload: data });
           }),
-          catchError((error)=>{
+          catchError((error) => {
             return of(LabEqActions.TradeUpdateError(error));
           })
-        )
+        );
       })
-    ));
+    )
+  );
 
   deleteTrade$ = createEffect(() =>
     this.actions$.pipe(
@@ -142,7 +142,8 @@ export class LabEqDbsEffects {
           })
         );
       })
-    ));
+    )
+  );
 
   loadLabEqCrew$ = createEffect(() =>
     this.actions$.pipe(
@@ -476,5 +477,5 @@ export class LabEqDbsEffects {
     private crewService: CrewService,
     private blendedRateTableService: BlendedRateTableService,
     private rateTableService: RateTableService
-  ) { }
+  ) {}
 }

@@ -14,7 +14,7 @@
 
 .project-list__layout--widget {
   padding: 0.5rem;
-  
+
   background-color: var(--fab-color-surface-primary);
   border: 1px solid var(--fab-color-border-default, #b7b9c3);
   border-radius: var(--fab-radius-lg);
@@ -29,7 +29,6 @@
   &:hover {
     box-shadow: var(--fab-shadow-md);
   }
-
 }
 
 .project-list__layout--widget-icon {

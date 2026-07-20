@@ -3,10 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
-import {
-  LibraryDataDto,
-  LibraryData as LibraryDataVM
-} from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { LibraryDataDto, LibraryData as LibraryDataVM } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -18,7 +15,7 @@ import {
   CostCenterDto,
   CostCenterService,
   CostCenter as CostCenterVM,
-  CostLibraryService
+  CostLibraryService,
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { WbsHierarchy, WbsType } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import {
@@ -27,7 +24,7 @@ import {
   CostCenterErrorCodes,
   KeyboardEventKey,
   TextInputLogic,
-  UiCommonModule
+  UiCommonModule,
 } from '@hcworkspace/ecui/ui-common';
 import { FormatDatePipe } from '@hcworkspace/ecui/utils-common';
 import { TestHelper } from '@hcworkspace/ecui/ui-common';
@@ -42,11 +39,15 @@ describe('CostLibrarySettingsComponent', () => {
 
   let costLibraryServiceStub: any;
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     jest.resetAllMocks();
     costLibraryServiceStub = {
-      update(id, patch) { return of([]); },
-      get() { return of([]); }
+      update(id, patch) {
+        return of([]);
+      },
+      get() {
+        return of([]);
+      },
     };
     featureFlagsApi = MockService(FeatureFlagsApi, {
       getFlagStatus: () => mockFeatureFlagSignal,
@@ -55,7 +56,7 @@ describe('CostLibrarySettingsComponent', () => {
     const costCenterServiceStub = <any>{
       update(id, patch) {
         return of([]);
-      }
+      },
     };
 
     await TestBed.configureTestingModule({
@@ -69,10 +70,10 @@ describe('CostLibrarySettingsComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
         FormatDatePipe,
-        TranslocoLocaleModule
+        TranslocoLocaleModule,
       ],
       // Don't declare UiCommonModule's components here
       declarations: [CostLibrarySettingsComponent],
@@ -81,8 +82,8 @@ describe('CostLibrarySettingsComponent', () => {
         { provide: CostLibraryService, useFactory: () => costLibraryServiceStub },
         { provide: CostCenterService, useFactory: () => costCenterServiceStub },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
-        provideZoneChangeDetection()
-      ]
+        provideZoneChangeDetection(),
+      ],
     }).compileComponents();
   });
 
@@ -97,19 +98,22 @@ describe('CostLibrarySettingsComponent', () => {
   });
 
   describe('component creation', () => {
-    it('should create', () => { // COVERAGE_ONLY
+    it('should create', () => {
+      // COVERAGE_ONLY
       expect(component).toBeTruthy();
     });
 
     it('must have required UI items', () => {
       const helper = new TestHelper(fixture.debugElement);
-      expect(helper.mustHaveIds([
-        'name-',
-        'edit-btn',
-        `${component.library.id}-attribute-list`,
-        'toggleOnlineSwitch',
-        //'togglePricingSwitch'
-      ])).toEqual([]);
+      expect(
+        helper.mustHaveIds([
+          'name-',
+          'edit-btn',
+          `${component.library.id}-attribute-list`,
+          'toggleOnlineSwitch',
+          //'togglePricingSwitch'
+        ])
+      ).toEqual([]);
 
       expect(helper.getById<HTMLInputElement>('toggleOnlineSwitch').checked).toBeFalsy();
 
@@ -248,14 +252,22 @@ describe('CostLibrarySettingsComponent', () => {
 
   describe('onKeyUpEdit', () => {
     it('should not begin edit when non-activating key is pressed', () => {
-      let event = { key: KeyboardEventKey.ArrowUp, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
+      let event = {
+        key: KeyboardEventKey.ArrowUp,
+        preventDefault: () => {},
+        stopPropagation: () => {},
+      } as KeyboardEvent;
 
       component.onKeyUpEdit(event);
       expect(component.name.focused).toBeFalsy();
     });
 
     it('should begin edit and focus name when Space key is pressed', () => {
-      const event = { key: KeyboardEventKey.Space, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
+      const event = {
+        key: KeyboardEventKey.Space,
+        preventDefault: () => {},
+        stopPropagation: () => {},
+      } as KeyboardEvent;
 
       component.onKeyUpEdit(event);
       expect(component.name.focused).toBeTruthy();
@@ -265,7 +277,11 @@ describe('CostLibrarySettingsComponent', () => {
   describe('onKeyUpOnline', () => {
     it('should not toggle online when a non-activating key is pressed', () => {
       const initialOnlineState = component.library.isOnline;
-      const event = { key: KeyboardEventKey.ArrowUp, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
+      const event = {
+        key: KeyboardEventKey.ArrowUp,
+        preventDefault: () => {},
+        stopPropagation: () => {},
+      } as KeyboardEvent;
 
       component.onKeyUpOnline(event);
 
@@ -283,7 +299,11 @@ describe('CostLibrarySettingsComponent', () => {
       const libraryServiceSpy = jest.spyOn(costLibraryService, 'update').mockReturnValue(of(data) as any);
       const emitSpy = jest.spyOn(component.libraryUpdated, 'emit');
 
-      const event = { key: KeyboardEventKey.Enter, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
+      const event = {
+        key: KeyboardEventKey.Enter,
+        preventDefault: () => {},
+        stopPropagation: () => {},
+      } as KeyboardEvent;
       component.onKeyUpOnline(event);
       fixture.detectChanges();
 
@@ -299,7 +319,11 @@ describe('CostLibrarySettingsComponent', () => {
       jest.spyOn(costLibraryService, 'update').mockReturnValue(throwError('error') as any);
       const showSnackbarSpy = jest.spyOn(component, 'showSnackbar');
 
-      const event = { key: KeyboardEventKey.Space, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
+      const event = {
+        key: KeyboardEventKey.Space,
+        preventDefault: () => {},
+        stopPropagation: () => {},
+      } as KeyboardEvent;
       component.onKeyUpOnline(event);
       fixture.detectChanges();
 
@@ -314,7 +338,11 @@ describe('CostLibrarySettingsComponent', () => {
 
       const simpleModalShowSpy = jest.spyOn(component.simpleModal, 'show');
       const confirmModalShowSpy = jest.spyOn(component.confirmModal, 'show');
-      const event = { key: KeyboardEventKey.ArrowUp, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
+      const event = {
+        key: KeyboardEventKey.ArrowUp,
+        preventDefault: () => {},
+        stopPropagation: () => {},
+      } as KeyboardEvent;
       component.onKeyUpPricing(event);
 
       expect(simpleModalShowSpy).not.toHaveBeenCalled();
@@ -325,7 +353,11 @@ describe('CostLibrarySettingsComponent', () => {
       mockFeatureFlagSignal.set(true);
       fixture.detectChanges();
 
-      const event = { key: KeyboardEventKey.Enter, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
+      const event = {
+        key: KeyboardEventKey.Enter,
+        preventDefault: () => {},
+        stopPropagation: () => {},
+      } as KeyboardEvent;
       component.library = new LibraryDataVM();
       component.library.costCenters = new Array<CostCenterVM>();
       component.onKeyUpPricing(event);
@@ -350,7 +382,11 @@ describe('CostLibrarySettingsComponent', () => {
       }
       component.simpleModal = new BsSimpleModalComponent();
 
-      const event = { key: KeyboardEventKey.Space, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
+      const event = {
+        key: KeyboardEventKey.Space,
+        preventDefault: () => {},
+        stopPropagation: () => {},
+      } as KeyboardEvent;
       component.onKeyUpPricing(event);
       component.confirmOk();
 
@@ -522,7 +558,8 @@ describe('CostLibrarySettingsComponent', () => {
   });
 
   describe('onDoubleClick', () => {
-    it('should begin editing cost center when double-clicked', () => { // COVERAGE_ONLY
+    it('should begin editing cost center when double-clicked', () => {
+      // COVERAGE_ONLY
       component.centerName.value = '';
       component.centerName.errorCode = 'fieldMustBeMoreChars';
 
@@ -635,5 +672,4 @@ describe('CostLibrarySettingsComponent', () => {
       expect(component.validateCenterNameBlur(logic)).toBeTruthy();
     });
   });
-
 });

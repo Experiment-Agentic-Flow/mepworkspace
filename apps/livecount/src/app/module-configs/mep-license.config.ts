@@ -6,6 +6,4 @@ export const mepLicenseConfig: MepLicenseConfig = {
   maxPooledLicenseRenewalLimit: 12,
   useLicenseV4: environment.features.useLicenseV4,
   hideFailureToast: true,
-}
-
-
+};

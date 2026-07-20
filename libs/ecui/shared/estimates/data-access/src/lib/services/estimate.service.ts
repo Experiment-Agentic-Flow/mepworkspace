@@ -3,17 +3,23 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { MEPEstimateDto } from '../models/dto/mep-estimate-dto';
 import { CreateMEPEstimateDto } from '../models/dto/create-mep-estimate-dto';
-import { ESTIMATE_DATA_BASE_URI } from "@hcworkspace/shared/estimating/estimates/tokens";
+import { ESTIMATE_DATA_BASE_URI } from '@hcworkspace/shared/estimating/estimates/tokens';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class EstimateService {
-  private headers = new HttpHeaders({ 'Content-Type': 'application/json', 'Accept-Language': 'en-US', 'X-Application': 'EstimationConstruct' });
+  private headers = new HttpHeaders({
+    'Content-Type': 'application/json',
+    'Accept-Language': 'en-US',
+    'X-Application': 'EstimationConstruct',
+  });
   private readonly apiUri: string;
 
-  constructor(protected client: HttpClient,
-    @Inject(ESTIMATE_DATA_BASE_URI) private estimateDataURI) {
+  constructor(
+    protected client: HttpClient,
+    @Inject(ESTIMATE_DATA_BASE_URI) private estimateDataURI
+  ) {
     this.apiUri = this.estimateDataURI + '/estimate';
   }
 

@@ -57,7 +57,7 @@ describe('SysQueCopyPasteService', () => {
     offsetType: '',
     bendType: '',
     imageDescriptionType: ImageDescriptionType.INN,
-    itemPath: ''
+    itemPath: '',
   };
 
   beforeEach(() => {
@@ -81,12 +81,12 @@ describe('SysQueCopyPasteService', () => {
         isReplaceAll: false,
         isCancel: false,
         destCategory: '',
-        isDestCustomContent: ''
-      }
+        isDestCustomContent: '',
+      },
     ];
 
     service.setDuplicateItemsList(duplicateItems);
-    
+
     expect(service.getDuplicateItemsList()).toEqual(duplicateItems);
   });
 
@@ -105,18 +105,20 @@ describe('SysQueCopyPasteService', () => {
   });
 
   it('should set and get copied items name', () => {
-    const copiedItemsName: PastedItemsInfo[] = [{
-      srcSystemName: '',
-      destSystemName: '',
-      category: '',
-      copiedItem: item,
-      isDuplicate: false,
-      isReplace: false,
-      isReplaceAll: false,
-      isCancel: false,
-      destCategory: '',
-      isDestCustomContent: ''
-    }];
+    const copiedItemsName: PastedItemsInfo[] = [
+      {
+        srcSystemName: '',
+        destSystemName: '',
+        category: '',
+        copiedItem: item,
+        isDuplicate: false,
+        isReplace: false,
+        isReplaceAll: false,
+        isCancel: false,
+        destCategory: '',
+        isDestCustomContent: '',
+      },
+    ];
 
     service.setUniqueCopiedItemsList(copiedItemsName);
 
@@ -124,18 +126,20 @@ describe('SysQueCopyPasteService', () => {
   });
 
   it('should set and get copied items list', () => {
-    const copiedItemsName: PastedItemsInfo[] = [{
-      srcSystemName: '',
-      destSystemName: '',
-      category: '',
-      copiedItem: item,
-      isDuplicate: false,
-      isReplace: false,
-      isReplaceAll: false,
-      isCancel: false,
-      destCategory: '',
-      isDestCustomContent: ''
-    }];
+    const copiedItemsName: PastedItemsInfo[] = [
+      {
+        srcSystemName: '',
+        destSystemName: '',
+        category: '',
+        copiedItem: item,
+        isDuplicate: false,
+        isReplace: false,
+        isReplaceAll: false,
+        isCancel: false,
+        destCategory: '',
+        isDestCustomContent: '',
+      },
+    ];
     service.setUniqueCopiedItemsList(copiedItemsName);
 
     expect(service.getUniqueCopiedItemsList()).toEqual(copiedItemsName);

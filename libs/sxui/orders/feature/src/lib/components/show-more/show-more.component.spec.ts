@@ -8,7 +8,6 @@ describe('ShowMoreComponent', () => {
   let fixture: ComponentFixture<ShowMoreComponent>;
 
   beforeEach(async () => {
-
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -16,13 +15,11 @@ describe('ShowMoreComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
-        })
+          },
+        }),
       ],
       declarations: [ShowMoreComponent],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 

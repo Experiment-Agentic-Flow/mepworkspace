@@ -69,7 +69,7 @@ describe('FinalmasterComponent', () => {
         { provide: AptrinsicService, useValue: aptrinsicStub },
         { provide: EstimatesApi, useValue: estimatesApi },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
       declarations: [
         FinalmasterComponent,

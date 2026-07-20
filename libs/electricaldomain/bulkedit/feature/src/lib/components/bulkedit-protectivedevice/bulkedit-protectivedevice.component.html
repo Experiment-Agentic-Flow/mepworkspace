@@ -6,13 +6,13 @@
       @if (bulkProtectiveDevicesSignal().length === 0) {
         <p>{{ t('bulkedit.protectiveDevice.emptyState') }}</p>
       } @else {
-      <bulkedit-grid
-      [dataSource]="gridDataSource()"
-      [gridOptions]="gridOptions()"
-      [loading]="gridLoadingMessage()"
-      [locked]="gridLocked()"
-      >
-      </bulkedit-grid>
+        <bulkedit-grid
+          [dataSource]="gridDataSource()"
+          [gridOptions]="gridOptions()"
+          [loading]="gridLoadingMessage()"
+          [locked]="gridLocked()"
+        >
+        </bulkedit-grid>
       }
     } @loading {
       <div>

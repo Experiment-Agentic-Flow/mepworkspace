@@ -34,7 +34,7 @@ describe('SplitWindowButtonComponent', () => {
       providers: [
         { provide: SplitWindowDrawingFacade, useFactory: () => splitWindowDrawingFacade },
         { provide: TextSearchApiService, useFactory: () => textSearchApiService },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
     TestBed.runInInjectionContext(takeUntilDestroyed);

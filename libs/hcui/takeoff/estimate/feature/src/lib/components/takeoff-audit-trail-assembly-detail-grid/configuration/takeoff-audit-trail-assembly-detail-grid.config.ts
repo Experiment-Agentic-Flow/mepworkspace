@@ -5,16 +5,13 @@ import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable()
 export class TakeoffAuditTrailAssemblyDetailGridConfig {
-
-  constructor(
-    private columnDefinitions: TakeoffAuditTrailAssemblyDetailGridColumnDefinition,
-  ) {}
+  constructor(private columnDefinitions: TakeoffAuditTrailAssemblyDetailGridColumnDefinition) {}
 
   getGridOptions = (assemblyCategory: string): MEPGridOptions => {
-      return createGridOptions({
-        columns: this.getGridColumns(assemblyCategory),
-      });
-  }
+    return createGridOptions({
+      columns: this.getGridColumns(assemblyCategory),
+    });
+  };
 
   private getGridColumns(assemblyCategory: string) {
     const columns = [
@@ -28,7 +25,7 @@ export class TakeoffAuditTrailAssemblyDetailGridConfig {
       this.columnDefinitions.finish,
       this.columnDefinitions.length,
       this.columnDefinitions.count,
-      this.columnDefinitions.source
+      this.columnDefinitions.source,
     ];
 
     if (assemblyCategory === AssemblyCategory.Designation) {
@@ -37,5 +34,4 @@ export class TakeoffAuditTrailAssemblyDetailGridConfig {
 
     return columns;
   }
-
 }

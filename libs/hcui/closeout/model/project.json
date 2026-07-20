@@ -9,12 +9,8 @@
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": [
-          "libs/hcui/closeout/model/**/*.ts",
-          "libs/hcui/closeout/model/**/*.html"
-        ]
+        "lintFilePatterns": ["libs/hcui/closeout/model/**/*.ts", "libs/hcui/closeout/model/**/*.html"]
       }
     }
   }
 }
-

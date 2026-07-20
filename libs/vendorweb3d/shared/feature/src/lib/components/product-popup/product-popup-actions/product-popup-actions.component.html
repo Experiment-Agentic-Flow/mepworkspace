@@ -30,30 +30,32 @@
       [ngClass]="{ active: isAddDownloadsExpanded }"
       [(opened)]="isAddDownloadsExpanded"
     >
-    <div *dxTemplate="let data of 'field'">
-      <div class="drop-down-custom-field">
-        <img [src]="'/assets/images/icons/list-alt-add-24.svg'" alt="List icon" />
-        <div>Add to Download List</div>
-        <dx-text-box [value]="" [width]="0" [readOnly]="true"> </dx-text-box>
+      <div *dxTemplate="let data of 'field'">
+        <div class="drop-down-custom-field">
+          <img [src]="'/assets/images/icons/list-alt-add-24.svg'" alt="List icon" />
+          <div>Add to Download List</div>
+          <dx-text-box [value]="" [width]="0" [readOnly]="true"> </dx-text-box>
+        </div>
       </div>
-    </div>
-    <div *dxTemplate="let data of 'content'">
-      <mep-download-dropdown
-        [onlyRFAOptionAvailable]="false"
-        [onlyITMOptionAvailable]="false"
-        [isAllOptionAvailable]="true"
-        [isDownload]="false"
-        [allActionText]="'Add All to Downloads'"
-        (actionClick)="addToDownloadList($event)"
-      >
-      </mep-download-dropdown>
-    </div>
-    <div *dxTemplate="let data of 'dropDownButton'">
-      <img
-        [src]="isAddDownloadsExpanded ? '/assets/images/icons/expand-less.svg' : '/assets/images/icons/expand-more.svg'"
-        alt="Expand icon"
-      />
-    </div>
+      <div *dxTemplate="let data of 'content'">
+        <mep-download-dropdown
+          [onlyRFAOptionAvailable]="false"
+          [onlyITMOptionAvailable]="false"
+          [isAllOptionAvailable]="true"
+          [isDownload]="false"
+          [allActionText]="'Add All to Downloads'"
+          (actionClick)="addToDownloadList($event)"
+        >
+        </mep-download-dropdown>
+      </div>
+      <div *dxTemplate="let data of 'dropDownButton'">
+        <img
+          [src]="
+            isAddDownloadsExpanded ? '/assets/images/icons/expand-less.svg' : '/assets/images/icons/expand-more.svg'
+          "
+          alt="Expand icon"
+        />
+      </div>
     </dx-drop-down-box>
   }
 
@@ -66,34 +68,34 @@
         [ngClass]="{ active: isDownloadExpanded }"
         [(opened)]="isDownloadExpanded"
       >
-      <div *dxTemplate="let data of 'field'">
-        <div class="drop-down-custom-field">
-          <img [src]="'/assets/images/icons/download-white.svg'" alt="Download icon" />
-          <div>Download Files</div>
-          <dx-text-box [value]="" [width]="0" [readOnly]="true"> </dx-text-box>
+        <div *dxTemplate="let data of 'field'">
+          <div class="drop-down-custom-field">
+            <img [src]="'/assets/images/icons/download-white.svg'" alt="Download icon" />
+            <div>Download Files</div>
+            <dx-text-box [value]="" [width]="0" [readOnly]="true"> </dx-text-box>
+          </div>
         </div>
-      </div>
-      <div *dxTemplate="let data of 'content'">
-        <mep-download-dropdown
-          [onlyRFAOptionAvailable]="false"
-          [onlyITMOptionAvailable]="false"
-          [isAllOptionAvailable]="true"
-          [isDownload]="true"
-          [allActionText]="'Download All'"
-          (actionClick)="downloadFiles($event)"
-        >
-        </mep-download-dropdown>
-      </div>
-      <div *dxTemplate="let data of 'dropDownButton'">
-        <img
-          [src]="
-            isDownloadExpanded
-              ? '/assets/images/icons/expand-less-white.svg'
-              : '/assets/images/icons/expand-more-white.svg'
-          "
-          alt="Expand icon"
-        />
-      </div>
+        <div *dxTemplate="let data of 'content'">
+          <mep-download-dropdown
+            [onlyRFAOptionAvailable]="false"
+            [onlyITMOptionAvailable]="false"
+            [isAllOptionAvailable]="true"
+            [isDownload]="true"
+            [allActionText]="'Download All'"
+            (actionClick)="downloadFiles($event)"
+          >
+          </mep-download-dropdown>
+        </div>
+        <div *dxTemplate="let data of 'dropDownButton'">
+          <img
+            [src]="
+              isDownloadExpanded
+                ? '/assets/images/icons/expand-less-white.svg'
+                : '/assets/images/icons/expand-more-white.svg'
+            "
+            alt="Expand icon"
+          />
+        </div>
       </dx-drop-down-box>
     }
 

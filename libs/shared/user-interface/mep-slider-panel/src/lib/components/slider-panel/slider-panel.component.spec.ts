@@ -22,9 +22,7 @@ describe('SliderPanelComponent', () => {
     TestBed.configureTestingModule({
       imports: [DxTooltipModule],
       declarations: [SliderPanelComponent, CdkTrapFocusStubDirective, MockDirective(SpinnerDirective)],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   }));
 

@@ -11,7 +11,7 @@ import { featureScopeFactory } from './transloco.scope';
   imports: [
     CommonModule,
     StoreModule.forFeature(BID_BREAKDOWN_FEATURE_KEY, bidBreakdownReducer),
-    EffectsModule.forFeature([BidBreakdownEffects])
+    EffectsModule.forFeature([BidBreakdownEffects]),
   ],
   providers: [
     {

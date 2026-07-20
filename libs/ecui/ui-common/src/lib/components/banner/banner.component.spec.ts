@@ -13,7 +13,7 @@ describe('BannerComponent', () => {
     jest.resetAllMocks();
     await TestBed.configureTestingModule({
       imports: [BannerComponent],
-      providers: [provideZoneChangeDetection()]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 

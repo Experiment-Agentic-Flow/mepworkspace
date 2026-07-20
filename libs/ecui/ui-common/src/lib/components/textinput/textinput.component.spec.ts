@@ -16,24 +16,24 @@ describe(TextInputComponent.name, () => {
   let comp: TextInputComponent;
   let fixture: ComponentFixture<TextInputComponent>;
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
-        TextInputComponent, InputLabelComponent, TextInputErrorComponent,
+        TextInputComponent,
+        InputLabelComponent,
+        TextInputErrorComponent,
         FormsModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
-        TranslocoLocaleModule
+        TranslocoLocaleModule,
       ],
-      providers: [
-        provideZoneChangeDetection()
-      ]
-    }).compileComponents();;
+      providers: [provideZoneChangeDetection()],
+    }).compileComponents();
   });
 
   beforeEach(() => {
@@ -53,7 +53,7 @@ describe(TextInputComponent.name, () => {
       expect(helper.mustHaveIds([`${comp.id}Bar`, comp.id])).toEqual([]);
       expect(helper.cantHaveIds([`${comp.id}Error`])).toEqual([]);
       const selectedText = InputUtils.getSelectedText(comp.input.nativeElement);
-      expect(selectedText).toBe("");
+      expect(selectedText).toBe('');
       InputUtils.getSelectedText(undefined);
     });
   });
@@ -139,17 +139,17 @@ describe(TextInputComponent.name, () => {
       comp.onKeyUp({ key: KeyboardEventKey.Enter } as KeyboardEvent);
 
       comp.title = 'title';
-      comp.onKeyUp({ key: KeyboardEventKey.Escape, stopImmediatePropagation: () => { } } as KeyboardEvent);
+      comp.onKeyUp({ key: KeyboardEventKey.Escape, stopImmediatePropagation: () => {} } as KeyboardEvent);
 
       comp.escapeKeyReverts = true;
       let spy = jest.spyOn(comp.collapseDropdown, 'emit');
-      comp.onKeyUp({ key: KeyboardEventKey.Escape, stopImmediatePropagation: () => { } } as KeyboardEvent);
+      comp.onKeyUp({ key: KeyboardEventKey.Escape, stopImmediatePropagation: () => {} } as KeyboardEvent);
       expect(spy).toHaveBeenCalled();
 
-      comp.onKeyUp(({ key: KeyboardEventKey.Shift }) as KeyboardEvent);
-      comp.onKeyUp(({ key: KeyboardEventKey.Control }) as KeyboardEvent);
-      comp.onKeyUp(({ key: KeyboardEventKey.Alt }) as KeyboardEvent);
-      comp.onKeyUp(({ key: KeyboardEventKey.Tab }) as KeyboardEvent);
+      comp.onKeyUp({ key: KeyboardEventKey.Shift } as KeyboardEvent);
+      comp.onKeyUp({ key: KeyboardEventKey.Control } as KeyboardEvent);
+      comp.onKeyUp({ key: KeyboardEventKey.Alt } as KeyboardEvent);
+      comp.onKeyUp({ key: KeyboardEventKey.Tab } as KeyboardEvent);
 
       comp.textInput.completeEditAfterMillisecondDelay = 2;
       comp.onKeyUp({ key: KeyboardEventKey.F1 } as KeyboardEvent);
@@ -162,7 +162,8 @@ describe(TextInputComponent.name, () => {
       comp.onKeyUp({ key: KeyboardEventKey.Enter } as KeyboardEvent);
     });
 
-    it.skip('else part for keyup', () => { // COVERAGE_ONLY
+    it.skip('else part for keyup', () => {
+      // COVERAGE_ONLY
       comp.simulateNextInputControlOnEnter = false;
       comp.onKeyUp({ key: KeyboardEventKey.Enter } as KeyboardEvent);
       comp.onKeyUp({ ctrlKey: true, key: 'x' } as KeyboardEvent);
@@ -214,7 +215,11 @@ describe(TextInputComponent.name, () => {
 
   describe('onKeyDown', () => {
     it('should prevent default and stop propagation when F3 key is pressed', () => {
-      const event = { key: KeyboardEventKey.Enter, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
+      const event = {
+        key: KeyboardEventKey.Enter,
+        preventDefault: () => {},
+        stopPropagation: () => {},
+      } as KeyboardEvent;
       comp.onKeyDown(event);
       expect(comp.textInput.tabDown).toBeFalsy();
       const event1 = { key: KeyboardEventKey.F3, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
@@ -271,7 +276,8 @@ describe(TextInputComponent.name, () => {
   });
 
   describe('autoFocus', () => {
-    it.skip('should check autofocus', () => { // COVERAGE_ONLY
+    it.skip('should check autofocus', () => {
+      // COVERAGE_ONLY
       comp.autoFocus(true);
       fixture.detectChanges();
       expect(comp.textInput.setInitialValue).toBeTruthy();
@@ -281,7 +287,8 @@ describe(TextInputComponent.name, () => {
   });
 
   describe('doFocus', () => {
-    it.skip('Focus input element', () => { // COVERAGE_ONLY
+    it.skip('Focus input element', () => {
+      // COVERAGE_ONLY
       const input = (document.createElement('input').id = comp.id);
       fixture.detectChanges();
 
@@ -331,7 +338,8 @@ describe(TextInputComponent.name, () => {
   });
 
   describe('getBorderBottom', () => {
-    it.skip('can get getborderbottom', () => { // COVERAGE_ONLY
+    it.skip('can get getborderbottom', () => {
+      // COVERAGE_ONLY
       comp.backgroundColor = 'white';
       comp.textInput.focused = false;
 
@@ -341,7 +349,8 @@ describe(TextInputComponent.name, () => {
   });
 
   describe('getBackgroundColor', () => {
-    it.skip('can get getBackgroundColor (not focused)', () => { // COVERAGE_ONLY
+    it.skip('can get getBackgroundColor (not focused)', () => {
+      // COVERAGE_ONLY
       comp.backgroundColor = 'white';
       comp.textInput.focused = false;
 
@@ -540,7 +549,8 @@ describe(TextInputComponent.name, () => {
       expect(text.logicMode).toBe(undefined);
     });
 
-    it.skip('To cover Text Input Error Component', () => { // COVERAGE_ONLY
+    it.skip('To cover Text Input Error Component', () => {
+      // COVERAGE_ONLY
       const translation = TestBed.inject(TranslocoService);
       const textInputError = new TextInputErrorComponent(translation);
       const number = new TextInputLogic(TextInputLogicMode.Integer);

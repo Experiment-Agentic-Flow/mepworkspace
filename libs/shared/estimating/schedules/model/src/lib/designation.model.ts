@@ -1,4 +1,3 @@
-
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 
 export interface Designation {
@@ -8,4 +7,3 @@ export interface Designation {
   scheduleCategory?: string;
   assemblyCategory?: AssemblyCategory;
 }
-

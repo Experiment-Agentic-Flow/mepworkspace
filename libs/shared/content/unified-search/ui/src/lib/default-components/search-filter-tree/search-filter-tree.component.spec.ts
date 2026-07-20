@@ -22,15 +22,13 @@ describe('SearchFilterTreeComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
         TranslocoLocaleModule,
-        DevextremeTestDoublesModule
+        DevextremeTestDoublesModule,
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   }));
 
@@ -150,7 +148,7 @@ describe('SearchFilterTreeComponent', () => {
           navigateToRow() {},
         },
       };
-      component.selectedRowKeys = ['child-filter-id-a',];
+      component.selectedRowKeys = ['child-filter-id-a'];
       component.selectedFilterIds = [];
       fixture.detectChanges();
 
@@ -184,8 +182,9 @@ describe('SearchFilterTreeComponent', () => {
     });
 
     it('should expand the current row on click if is currently collapsed', () => {
-      jest.spyOn(component.treeList.instance, 'getNodeByKey')
-      .mockReturnValue({ key: 'some-filter-id', hasChildren: true } as any);
+      jest
+        .spyOn(component.treeList.instance, 'getNodeByKey')
+        .mockReturnValue({ key: 'some-filter-id', hasChildren: true } as any);
 
       const expandRowSpy = jest.spyOn(component.treeList.instance, 'expandRow');
       component.onFilterCellClicked({ key: 'some-filter-id' } as Node);
@@ -195,8 +194,9 @@ describe('SearchFilterTreeComponent', () => {
     });
 
     it('should collapse the current row on click if is currently expanded', () => {
-      jest.spyOn(component.treeList.instance, 'getNodeByKey')
-      .mockReturnValue({ key: 'parent-filter-id', hasChildren: true } as any);
+      jest
+        .spyOn(component.treeList.instance, 'getNodeByKey')
+        .mockReturnValue({ key: 'parent-filter-id', hasChildren: true } as any);
 
       const collapseRowSpy = jest.spyOn(component.treeList.instance, 'collapseRow');
       component.onFilterCellClicked({ key: 'parent-filter-id' } as Node);
@@ -232,7 +232,7 @@ describe('SearchFilterTreeComponent', () => {
         },
       ];
       component.expandedNodeKeys = ['parent-filter-id'];
-      component.selectedRowKeys = ['child-filter-id'] // leaf node already selected
+      component.selectedRowKeys = ['child-filter-id']; // leaf node already selected
 
       const selectionChangedSpy = jest.spyOn(component.selectionChanged, 'emit');
       component.onFilterCellClicked({ key: 'child-filter-id' } as Node); // select leaf node again
@@ -325,7 +325,7 @@ describe('SearchFilterTreeComponent', () => {
     it('should auto expand single children rows', () => {
       fixture = TestBed.createComponent(SearchFilterTreeComponent);
       component = fixture.componentInstance;
-      component.categorySearchLevel = 'leaf'
+      component.categorySearchLevel = 'leaf';
       component.treeList = <any>{
         instance: <any>{
           getNodeByKey(key: any) {
@@ -534,12 +534,11 @@ describe('SearchFilterTreeComponent', () => {
       component.selectedRowKeys = ['row1', 'row2', 'row3'];
       expect(component.isRowSelected('row4')).toBeFalse();
       expect(component.isRowSelected('row5')).toBeFalse();
-
     });
   });
 
   describe('Auto selected leaf filter', () => {
-    it('should show the leaf filter as selected', () =>{
+    it('should show the leaf filter as selected', () => {
       fixture = TestBed.createComponent(SearchFilterTreeComponent);
       component = fixture.componentInstance;
       component.treeList = <any>{
@@ -555,15 +554,13 @@ describe('SearchFilterTreeComponent', () => {
           filterKey: 'parent-filter-id',
           filterHeading: 'parent-category-heading',
           hasChildren: true,
-          children: [
-            { filterKey: 'child-filter-id-a', filterHeading: 'child-heading-a', hasChildren: false },
-          ],
+          children: [{ filterKey: 'child-filter-id-a', filterHeading: 'child-heading-a', hasChildren: false }],
         },
       ];
       component.selectedFilterIds = ['parent-filter-id', 'child-filter-id-a'];
       fixture.detectChanges();
 
       expect(component.selectedRowKeys[0]).toEqual('child-filter-id-a');
-    })
-  })
+    });
+  });
 });

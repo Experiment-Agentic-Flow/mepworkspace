@@ -17,9 +17,7 @@ describe('ManageProjectComponent', () => {
 
     await TestBed.configureTestingModule({
       declarations: [ManageProjectComponent],
-      providers: [{ provide: Router, useValue: router },
-        provideZoneChangeDetection()
-      ],
+      providers: [{ provide: Router, useValue: router }, provideZoneChangeDetection()],
     }).compileComponents();
   });
 

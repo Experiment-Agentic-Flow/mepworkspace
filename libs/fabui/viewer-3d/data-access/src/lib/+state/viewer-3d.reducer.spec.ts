@@ -24,7 +24,10 @@ describe('viewer3DReducer', () => {
     });
 
     it('should not change other fields', () => {
-      const state = { ...initialViewer3DState, selection: [{ modelId: 'm1', entities: [{ entityId: 1, guid: 'g1' }] }] };
+      const state = {
+        ...initialViewer3DState,
+        selection: [{ modelId: 'm1', entities: [{ entityId: 1, guid: 'g1' }] }],
+      };
       const result = viewer3DReducer(state, Viewer3DActions.viewerReady({ apiVersion: '1.0' }));
       expect(result.selection).toEqual(state.selection);
     });
@@ -32,20 +35,34 @@ describe('viewer3DReducer', () => {
 
   describe('viewerSelectionChanged', () => {
     it('should replace the selection with the new refs', () => {
-      const refs = [{ modelId: 'm1', entities: [{ entityId: 1, guid: 'g1' }, { entityId: 2, guid: 'g2' }] }];
+      const refs = [
+        {
+          modelId: 'm1',
+          entities: [
+            { entityId: 1, guid: 'g1' },
+            { entityId: 2, guid: 'g2' },
+          ],
+        },
+      ];
       const result = viewer3DReducer(initialViewer3DState, Viewer3DActions.viewerSelectionChanged({ refs }));
       expect(result.selection).toEqual(refs);
     });
 
     it('should replace a previous selection entirely', () => {
-      const state = { ...initialViewer3DState, selection: [{ modelId: 'm1', entities: [{ entityId: 1, guid: 'g1' }] }] };
+      const state = {
+        ...initialViewer3DState,
+        selection: [{ modelId: 'm1', entities: [{ entityId: 1, guid: 'g1' }] }],
+      };
       const newRefs = [{ modelId: 'm2', entities: [{ entityId: 2, guid: 'g2' }] }];
       const result = viewer3DReducer(state, Viewer3DActions.viewerSelectionChanged({ refs: newRefs }));
       expect(result.selection).toEqual(newRefs);
     });
 
     it('should clear the selection when refs is an empty array', () => {
-      const state = { ...initialViewer3DState, selection: [{ modelId: 'm1', entities: [{ entityId: 1, guid: 'g1' }] }] };
+      const state = {
+        ...initialViewer3DState,
+        selection: [{ modelId: 'm1', entities: [{ entityId: 1, guid: 'g1' }] }],
+      };
       const result = viewer3DReducer(state, Viewer3DActions.viewerSelectionChanged({ refs: [] }));
       expect(result.selection).toEqual([]);
     });
@@ -124,7 +141,7 @@ describe('viewer3DReducer', () => {
       const state = { ...initialViewer3DState, ready: true, loadedModelIds: ['m1'] };
       const result = viewer3DReducer(
         state,
-        Viewer3DActions.viewerIncompatible({ hostVersion: '2.0.0', remoteVersion: '1.1.0' }),
+        Viewer3DActions.viewerIncompatible({ hostVersion: '2.0.0', remoteVersion: '1.1.0' })
       );
       expect(result.incompatible).toEqual({ hostVersion: '2.0.0', remoteVersion: '1.1.0' });
       expect(result.ready).toBe(false);
@@ -136,7 +153,7 @@ describe('viewer3DReducer', () => {
     it('should set lastError with the modelId and error message', () => {
       const result = viewer3DReducer(
         initialViewer3DState,
-        Viewer3DActions.modelError({ modelId: 'm1', error: 'load failed' }),
+        Viewer3DActions.modelError({ modelId: 'm1', error: 'load failed' })
       );
       expect(result.lastError).toEqual({ modelId: 'm1', error: 'load failed' });
     });
@@ -148,4 +165,3 @@ describe('viewer3DReducer', () => {
     });
   });
 });
-

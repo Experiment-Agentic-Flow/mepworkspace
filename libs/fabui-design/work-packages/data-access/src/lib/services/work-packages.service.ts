@@ -159,11 +159,7 @@ export class WorkPackagesService {
     let priority = 1;
     for (const seed of MODEL_WP_SEED) {
       for (const fabWp of seed.workPackages) {
-        const mapped = mapFabItemToWorkPackage(
-          shiftFabWorkPackageDates(fabWp),
-          seed.projectId,
-          seed.assemblies
-        );
+        const mapped = mapFabItemToWorkPackage(shiftFabWorkPackageDates(fabWp), seed.projectId, seed.assemblies);
         list.push(
           syncWorkPackageReleasedFlag({
             ...mapped,
@@ -190,9 +186,7 @@ export class WorkPackagesService {
 
   constructor() {
     const raw = WorkPackagesService.buildInitialWorkPackagesFromRegistry();
-    this.workPackagesSignal.set(
-      this.autoRouteAndSplit(this.applyPrototypeSeedProfiles(raw))
-    );
+    this.workPackagesSignal.set(this.autoRouteAndSplit(this.applyPrototypeSeedProfiles(raw)));
 
     // In local auth-bypass mode there is no TC token, so the gate would sit
     // undefined for the full MOCK_TRIMBLE_GATE_MS before the timeout fires.
@@ -211,9 +205,7 @@ export class WorkPackagesService {
         filter(([, loaded]) => loaded),
         take(1),
         timeout({ first: MOCK_TRIMBLE_GATE_MS }),
-        map(([accessibleTcProjects]) =>
-          computeVisiblePrototypeCorsaIdsForMocks(accessibleTcProjects)
-        ),
+        map(([accessibleTcProjects]) => computeVisiblePrototypeCorsaIdsForMocks(accessibleTcProjects)),
         catchError(() => of(computeVisiblePrototypeCorsaIdsForMocks(undefined)))
       )
       .subscribe((ids) => {
@@ -279,14 +271,12 @@ export class WorkPackagesService {
             ...(profile.estimatedHoursByWorkArea ?? {}),
             ...(wp.estimatedHoursByWorkArea ?? {}),
           },
-          releasedAt: released ? wp.releasedAt ?? now : undefined,
-          releasedBy: released ? wp.releasedBy ?? 'Prototype' : undefined,
+          releasedAt: released ? (wp.releasedAt ?? now) : undefined,
+          releasedBy: released ? (wp.releasedBy ?? 'Prototype') : undefined,
         });
       }
 
-      const isPipeShop = wp.workshopAssignments.some(
-        (a) => a.workshopSlug === PROTOTYPE_AUTO_RELEASE_WORKSHOP_SLUG
-      );
+      const isPipeShop = wp.workshopAssignments.some((a) => a.workshopSlug === PROTOTYPE_AUTO_RELEASE_WORKSHOP_SLUG);
       if (!isPipeShop || isReleasedToShopStatus(wp.status) || !wp.dueDate) {
         return syncWorkPackageReleasedFlag({
           ...wp,
@@ -319,16 +309,10 @@ export class WorkPackagesService {
 
       if (workAreaSlugs.length <= 1) {
         const workshopAssignments =
-          workAreaSlugs.length > 0
-            ? this.deriveWorkshopAssignments(workAreaSlugs, wp.workshopAssignments, now)
-            : [];
+          workAreaSlugs.length > 0 ? this.deriveWorkshopAssignments(workAreaSlugs, wp.workshopAssignments, now) : [];
         result.push(syncWorkPackageReleasedFlag({ ...wp, workAreaSlugs, workshopAssignments }));
       } else {
-        const allWorkshopAssignments = this.deriveWorkshopAssignments(
-          workAreaSlugs,
-          wp.workshopAssignments,
-          now
-        );
+        const allWorkshopAssignments = this.deriveWorkshopAssignments(workAreaSlugs, wp.workshopAssignments, now);
         result.push(
           syncWorkPackageReleasedFlag({
             ...wp,
@@ -338,11 +322,7 @@ export class WorkPackagesService {
         );
 
         workAreaSlugs.forEach((slug, index) => {
-          const workshopAssignments = this.deriveWorkshopAssignments(
-            [slug],
-            wp.workshopAssignments,
-            now
-          );
+          const workshopAssignments = this.deriveWorkshopAssignments([slug], wp.workshopAssignments, now);
           result.push(
             syncWorkPackageReleasedFlag({
               ...wp,
@@ -534,9 +514,7 @@ export class WorkPackagesService {
    * Get all projects
    */
   getProjects(): Observable<Project[]> {
-    return this.getVisibleProjectIds$().pipe(
-      concatMap(() => this.simulateDelay([...this.projectsSignal()]))
-    );
+    return this.getVisibleProjectIds$().pipe(concatMap(() => this.simulateDelay([...this.projectsSignal()])));
   }
 
   /**
@@ -921,12 +899,18 @@ export class WorkPackagesService {
     const existing = packages[index];
     const now = new Date();
     const parsedDueDate = payload.dueDate ? new Date(payload.dueDate) : existing.dueDate;
-    const parsedVdcDueDate = payload.vdcDueDate !== undefined
-      ? (payload.vdcDueDate ? new Date(payload.vdcDueDate) : undefined)
-      : existing.vdcDueDate;
-    const parsedFabStartDate = payload.fabricationStartDate !== undefined
-      ? (payload.fabricationStartDate ? new Date(payload.fabricationStartDate) : undefined)
-      : existing.fabricationStartDate;
+    const parsedVdcDueDate =
+      payload.vdcDueDate !== undefined
+        ? payload.vdcDueDate
+          ? new Date(payload.vdcDueDate)
+          : undefined
+        : existing.vdcDueDate;
+    const parsedFabStartDate =
+      payload.fabricationStartDate !== undefined
+        ? payload.fabricationStartDate
+          ? new Date(payload.fabricationStartDate)
+          : undefined
+        : existing.fabricationStartDate;
 
     const updated: WorkPackage = {
       ...existing,
@@ -1142,9 +1126,7 @@ export class WorkPackagesService {
       successIds.push(wp.id);
       const workAreaSlugs = this.calculateAutoWorkAreaAssignments(wp);
       const workshopAssignments =
-        workAreaSlugs.length > 0
-          ? this.deriveWorkshopAssignments(workAreaSlugs, wp.workshopAssignments, now)
-          : [];
+        workAreaSlugs.length > 0 ? this.deriveWorkshopAssignments(workAreaSlugs, wp.workshopAssignments, now) : [];
 
       if (workAreaSlugs.length > 0) {
         autoAssignedCount += 1;
@@ -1564,9 +1546,9 @@ export class WorkPackagesService {
     const tags = wp.tags.map((t) => t.toLowerCase());
     const materials = wp.materials;
 
-    const perAreaRules = this.shopStructure.allWorkAreas().flatMap((wa) =>
-      (wa.routingRules ?? []).filter((rule) => rule.enabled)
-    );
+    const perAreaRules = this.shopStructure
+      .allWorkAreas()
+      .flatMap((wa) => (wa.routingRules ?? []).filter((rule) => rule.enabled));
     const globalRules = this.shopStructure.enabledRoutingRules();
     const rules = perAreaRules.length > 0 ? perAreaRules : globalRules;
 

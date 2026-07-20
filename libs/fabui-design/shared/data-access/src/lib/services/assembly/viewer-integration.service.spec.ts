@@ -12,6 +12,8 @@ describe('ViewerIntegrationService', () => {
   beforeEach(() => {
     const assemblyFacadeMock = {
       setSelectedElements: jest.fn(),
+      unloadModelData: jest.fn(),
+      clearModelData: jest.fn(),
       allAssemblies$: of([]),
     };
 
@@ -492,6 +494,43 @@ describe('ViewerIntegrationService', () => {
       });
     });
 
+    describe('assembly data cleanup on unload (stale project-switch data)', () => {
+      it('unloads assembly data for a model that drops out of the loaded set', () => {
+        service.setLoadedFederatedModels(['m1', 'm2']);
+
+        service.setLoadedFederatedModels(['m1']);
+
+        expect(assemblyFacade.unloadModelData).toHaveBeenCalledWith('m2');
+        expect(assemblyFacade.clearModelData).not.toHaveBeenCalled();
+      });
+
+      it('unloads the previous model when the loaded model is replaced (project switch)', () => {
+        service.setLoadedFederatedModels(['tqMrP5EYq4w']);
+
+        service.setLoadedFederatedModels(['rsMneTzaHKY']);
+
+        expect(assemblyFacade.unloadModelData).toHaveBeenCalledWith('tqMrP5EYq4w');
+        expect(assemblyFacade.unloadModelData).not.toHaveBeenCalledWith('rsMneTzaHKY');
+      });
+
+      it('clears all model data when the last model unloads', () => {
+        service.setLoadedFederatedModels(['m1']);
+
+        service.setLoadedFederatedModels([]);
+
+        expect(assemblyFacade.clearModelData).toHaveBeenCalled();
+        expect(assemblyFacade.unloadModelData).not.toHaveBeenCalled();
+      });
+
+      it('does not touch assembly data when nothing was removed', () => {
+        service.setLoadedFederatedModels(['m1']);
+        service.setLoadedFederatedModels(['m1', 'm2']);
+
+        expect(assemblyFacade.unloadModelData).not.toHaveBeenCalled();
+        expect(assemblyFacade.clearModelData).not.toHaveBeenCalled();
+      });
+    });
+
     describe('highlight / isolate (federated branches, review A4)', () => {
       it('highlightElements colorizes via the bridge with the default selection color', async () => {
         await service.highlightElements(guidIds);
@@ -615,7 +654,7 @@ describe('ViewerIntegrationService', () => {
       it('normalizes legacy numeric composites to GUID composites when alias exists', () => {
         service.setLoadedFederatedModels(['m1']);
         bridge.resolveLegacyId.mockImplementation((id: string) =>
-          id === 'm1.trb-379' ? 'm1.trb-2WtyWiXibBUhNqJaGfbFsM' : id,
+          id === 'm1.trb-379' ? 'm1.trb-2WtyWiXibBUhNqJaGfbFsM' : id
         );
 
         expect(service.resolveToViewerIds(['m1.trb-379'])).toEqual(['m1.trb-2WtyWiXibBUhNqJaGfbFsM']);
@@ -624,7 +663,7 @@ describe('ViewerIntegrationService', () => {
       it('normalizes bare legacy numeric ids through model-scoped aliases when available', () => {
         service.setLoadedFederatedModels(['m1']);
         bridge.resolveLegacyId.mockImplementation((id: string) =>
-          id === 'm1.trb-379' ? 'm1.trb-2WtyWiXibBUhNqJaGfbFsM' : id,
+          id === 'm1.trb-379' ? 'm1.trb-2WtyWiXibBUhNqJaGfbFsM' : id
         );
 
         expect(service.resolveToViewerIds(['379'])).toEqual(['m1.trb-2WtyWiXibBUhNqJaGfbFsM']);

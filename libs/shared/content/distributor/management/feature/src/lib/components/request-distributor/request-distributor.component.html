@@ -1,322 +1,299 @@
-<div class="request-supplier-container bg-white" *transloco="let t; read: 'distributorManagement.addDistributors'"
-    [mepSpinner]="showBusy"
-    mepSpinnerSize="medium">
-    <div [formGroup]="formGroup">
-        <div id="topSection">
-            <label id="supplierInfoTitle">{{ t('supplierInfo') }}</label><br>
-            <label id="subtitle">{{ t('supplierRequestsCaveat') }}</label>
-        </div>
-
-        <div id="middleSection">
-            <div id="middleLeftSection">
-                <div id="companyAndSupplierInfo" class="info-section">
-                    <label id="companyInfoHeader" class="section-header">{{ t('companyInfo') }}</label><br>
-
-                    <div id="companyAndBranchRow" class="inline-controls">
-                        <div id="companyNameControl" class="control-with-label left-hand-control">
-                            <label for="companyName">
-                                {{ t('companyName') }}
-                                <span class="dx-field-item-required-mark">&nbsp;*</span>
-                            </label>
-                            <input
-                                id="companyName"
-                                class="form-control"
-                                name="companyName"
-                                formControlName="companyName"
-                                autocomplete="false"
-                            />
-                        </div>
-
-                        <div id="branchControl" class="control-with-label right-hand-control">
-                            <label for="branch">
-                                {{ t('branch') }}
-                            </label>
-                            <input
-                                id="branch"
-                                class="form-control"
-                                name="branch"
-                                formControlName="branch"
-                                autocomplete="false"
-                            />
-                        </div>
-                    </div>
-
-                    <div id="addressControl" class="control-with-label full-width-control">
-                        <label for="address">
-                            {{ t('address') }}
-                            <span class="dx-field-item-required-mark">&nbsp;*</span>
-                        </label>
-                        <input
-                            id="address"
-                            class="form-control"
-                            name="address"
-                            formControlName="address"
-                            autocomplete="false"
-                        />
-                    </div>
-
-                    <div id="CityAndStateRow" class="inline-controls">
-                        <div id="cityControl" class="control-with-label left-hand-control">
-                            <label for="city">
-                                {{ t('city') }}
-                                <span class="dx-field-item-required-mark">&nbsp;*</span>
-                            </label>
-                            <input
-                                id="city"
-                                class="form-control"
-                                name="city"
-                                formControlName="city"
-                                autocomplete="false"
-                            />
-                        </div>
-
-                        <div id="stateControl" class="control-with-label right-hand-control">
-                            <label for="state">
-                                {{ t('state') }}
-                                <span class="dx-field-item-required-mark">&nbsp;*</span>
-                            </label>
-                            <input
-                                id="state"
-                                class="form-control"
-                                name="state"
-                                formControlName="state"
-                                autocomplete="false"
-                            />
-                        </div>
-                    </div>
-
-                    <div id="postalCodeRow" class="inline-controls">
-                        <div id="postalCodeControl" class="control-with-label left-hand-control">
-                            <label for="postalCode">
-                                {{ t('postalCode') }}
-                                <span class="dx-field-item-required-mark">&nbsp;*</span>
-                            </label>
-                            <input
-                                id="postalCode"
-                                class="form-control"
-                                name="postalCode"
-                                formControlName="postalCode"
-                                autocomplete="false"
-                            />
-                        </div>
-
-                        <div class="right-hand-control"></div>
-                    </div>
-
-                    <div id="countryRow" class="inline-controls">
-                        <div id="countrySelectionControl" class="control-with-label left-hand-control">
-                            <label class="control-label" for="countrySelect">
-                                {{t('country')}}
-                                <span class="dx-field-item-required-mark">&nbsp;*</span>
-                            </label>
-                            <mep-country-select
-                                id="countrySelect"
-                                name="countrySelect"
-                                restrictedCodes="CA,US,GB"
-                                (selectedCountryChange)="selectedCountry($event)"
-                            >
-                            </mep-country-select>
-                        </div>
-
-                        <div class="right-hand-control"></div>
-                    </div>
-
-                    <br><br>
-
-                    <label id="supplierContactInfoHeader" class="section-header">{{ t('supplierContactInfo') }}</label><br>
-
-                    <div id="suppContactRow" class="inline-controls">
-                        <div id="suppFirstNameControl" class="control-with-label left-hand-control">
-                            <label for="suppFirstName">
-                                {{ t('contactFirstName') }}
-                            </label>
-                            <input
-                                id="suppFirstName"
-                                class="form-control"
-                                name="suppFirstName"
-                                formControlName="suppFirstName"
-                                autocomplete="false"
-                            />
-                        </div>
-
-                        <div id="suppLastNameControl" class="control-with-label right-hand-control">
-                            <label for="suppLastName">
-                                {{ t('contactLastName') }}
-                            </label>
-                            <input
-                                id="suppLastName"
-                                class="form-control"
-                                name="suppLastName"
-                                formControlName="suppLastName"
-                                autocomplete="false"
-                            />
-                        </div>
-                    </div>
-
-                    <div id="suppPhoneAndEmailRow" class="inline-controls">
-                        <div id="suppPhoneAndExt" class="control-with-label left-hand-control phone-and-ext">
-                            <div id="suppPhoneControl" class="phone-number">
-                                <label for="suppPhone">
-                                    {{ t('phoneNumber') }}
-                                </label>
-                                <input
-                                    id="suppPhone"
-                                    class="form-control"
-                                    name="suppPhone"
-                                    formControlName="suppPhone"
-                                    autocomplete="false"
-                                />
-                            </div>
-
-                            <div id="suppPhoneExtControl">
-                                <label for="suppPhoneExt">
-                                    {{ t('phoneExt') }}
-                                </label>
-                                <input
-                                    id="suppPhoneExt"
-                                    class="form-control"
-                                    name="suppPhoneExt"
-                                    formControlName="suppPhoneExt"
-                                    autocomplete="false"
-                                />
-                            </div>
-                        </div>
-
-                        <div id="suppEmailControl" class="control-with-label right-hand-control">
-                            <label for="suppEmail">
-                                {{ t('emailAddress') }}
-                            </label>
-                            <input
-                                id="suppEmail"
-                                class="form-control"
-                                name="suppEmail"
-                                formControlName="suppEmail"
-                                autocomplete="false"
-                            />
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div id="middleRightSection">
-                <div id="myContactInfo" class="info-section">
-                    <label id="myContactInfoHeader" class="section-header">{{ t('myContactInfo') }}</label><br>
-
-                    <div id="myContactRow" class="inline-controls">
-                        <div id="myFirstNameControl" class="control-with-label left-hand-control">
-                            <label for="myFirstName">
-                                {{ t('contactFirstName') }}
-                            </label>
-                            <input
-                                id="myFirstName"
-                                class="form-control"
-                                name="myFirstName"
-                                formControlName="myFirstName"
-                                autocomplete="false"
-                            />
-                        </div>
-
-                        <div id="myLastNameControl" class="control-with-label right-hand-control">
-                            <label for="myLastName">
-                                {{ t('contactLastName') }}
-                            </label>
-                            <input
-                                id="myLastName"
-                                class="form-control"
-                                name="myLastName"
-                                formControlName="myLastName"
-                                autocomplete="false"
-                            />
-                        </div>
-                    </div>
-
-                    <div id="myPhoneAndEmailRow" class="inline-controls">
-                        <div id="myPhoneAndExt" class="control-with-label left-hand-control phone-and-ext">
-                            <div id="myPhoneControl" class="phone-number">
-                                <label for="myPhone">
-                                    {{ t('phoneNumber') }}
-                                </label>
-                                <input
-                                    id="myPhone"
-                                    class="form-control"
-                                    name="myPhone"
-                                    formControlName="myPhone"
-                                    autocomplete="false"
-                                />
-                            </div>
-
-                            <div id="myPhoneExtControl">
-                                <label for="myPhoneExt">
-                                    {{ t('phoneExt') }}
-                                </label>
-                                <input
-                                    id="myPhoneExt"
-                                    class="form-control"
-                                    name="myPhoneExt"
-                                    formControlName="myPhoneExt"
-                                    autocomplete="false"
-                                />
-                            </div>
-                        </div>
-
-                        <div id="myEmailControl" class="control-with-label right-hand-control">
-                            <label for="myEmail">
-                                {{ t('emailAddress') }}
-                            </label>
-                            <input
-                                id="myEmail"
-                                class="form-control"
-                                name="myEmail"
-                                formControlName="myEmail"
-                                autocomplete="false"
-                            />
-                        </div>
-                    </div>
-
-                    <div id="suppInfoRow" class="inline-controls">
-                        <div id="suppAccNoControl" class="control-with-label left-hand-control">
-                            <label for="suppAccNo">
-                                {{ t('supplierAccountNumber') }}
-                            </label>
-                            <input
-                                id="suppAccNo"
-                                class="form-control"
-                                name="suppAccNo"
-                                formControlName="suppAccNo"
-                                autocomplete="false"
-                            />
-                        </div>
-
-                        <div id="supplierMsgControl" class="control-with-label right-hand-control">
-                            <label for="supplierMsg">
-                                {{ t('messageToSupplier') }}
-                            </label>
-                            <textarea
-                                id="supplierMsg"
-                                class="theme-input input-with-clear"
-                                name="supplierMsg"
-                                formControlName="supplierMsg"
-                                mepClearButton
-                            >
-                            </textarea>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div id="bottomSection">
-            <div class="info-section">
-                <button
-                    id="submitButton"
-                    type="button"
-                    class="theme-button-primary submit-button"
-                    [disabled]="!formGroup.valid"
-                    (click)="onSubmitForm()"
-                >
-                    {{ t('submit') }}
-                </button>
-            </div>
-        </div>
+<div
+  class="request-supplier-container bg-white"
+  *transloco="let t; read: 'distributorManagement.addDistributors'"
+  [mepSpinner]="showBusy"
+  mepSpinnerSize="medium"
+>
+  <div [formGroup]="formGroup">
+    <div id="topSection">
+      <label id="supplierInfoTitle">{{ t('supplierInfo') }}</label
+      ><br />
+      <label id="subtitle">{{ t('supplierRequestsCaveat') }}</label>
     </div>
+
+    <div id="middleSection">
+      <div id="middleLeftSection">
+        <div id="companyAndSupplierInfo" class="info-section">
+          <label id="companyInfoHeader" class="section-header">{{ t('companyInfo') }}</label
+          ><br />
+
+          <div id="companyAndBranchRow" class="inline-controls">
+            <div id="companyNameControl" class="control-with-label left-hand-control">
+              <label for="companyName">
+                {{ t('companyName') }}
+                <span class="dx-field-item-required-mark">&nbsp;*</span>
+              </label>
+              <input
+                id="companyName"
+                class="form-control"
+                name="companyName"
+                formControlName="companyName"
+                autocomplete="false"
+              />
+            </div>
+
+            <div id="branchControl" class="control-with-label right-hand-control">
+              <label for="branch">
+                {{ t('branch') }}
+              </label>
+              <input id="branch" class="form-control" name="branch" formControlName="branch" autocomplete="false" />
+            </div>
+          </div>
+
+          <div id="addressControl" class="control-with-label full-width-control">
+            <label for="address">
+              {{ t('address') }}
+              <span class="dx-field-item-required-mark">&nbsp;*</span>
+            </label>
+            <input id="address" class="form-control" name="address" formControlName="address" autocomplete="false" />
+          </div>
+
+          <div id="CityAndStateRow" class="inline-controls">
+            <div id="cityControl" class="control-with-label left-hand-control">
+              <label for="city">
+                {{ t('city') }}
+                <span class="dx-field-item-required-mark">&nbsp;*</span>
+              </label>
+              <input id="city" class="form-control" name="city" formControlName="city" autocomplete="false" />
+            </div>
+
+            <div id="stateControl" class="control-with-label right-hand-control">
+              <label for="state">
+                {{ t('state') }}
+                <span class="dx-field-item-required-mark">&nbsp;*</span>
+              </label>
+              <input id="state" class="form-control" name="state" formControlName="state" autocomplete="false" />
+            </div>
+          </div>
+
+          <div id="postalCodeRow" class="inline-controls">
+            <div id="postalCodeControl" class="control-with-label left-hand-control">
+              <label for="postalCode">
+                {{ t('postalCode') }}
+                <span class="dx-field-item-required-mark">&nbsp;*</span>
+              </label>
+              <input
+                id="postalCode"
+                class="form-control"
+                name="postalCode"
+                formControlName="postalCode"
+                autocomplete="false"
+              />
+            </div>
+
+            <div class="right-hand-control"></div>
+          </div>
+
+          <div id="countryRow" class="inline-controls">
+            <div id="countrySelectionControl" class="control-with-label left-hand-control">
+              <label class="control-label" for="countrySelect">
+                {{ t('country') }}
+                <span class="dx-field-item-required-mark">&nbsp;*</span>
+              </label>
+              <mep-country-select
+                id="countrySelect"
+                name="countrySelect"
+                restrictedCodes="CA,US,GB"
+                (selectedCountryChange)="selectedCountry($event)"
+              >
+              </mep-country-select>
+            </div>
+
+            <div class="right-hand-control"></div>
+          </div>
+
+          <br /><br />
+
+          <label id="supplierContactInfoHeader" class="section-header">{{ t('supplierContactInfo') }}</label
+          ><br />
+
+          <div id="suppContactRow" class="inline-controls">
+            <div id="suppFirstNameControl" class="control-with-label left-hand-control">
+              <label for="suppFirstName">
+                {{ t('contactFirstName') }}
+              </label>
+              <input
+                id="suppFirstName"
+                class="form-control"
+                name="suppFirstName"
+                formControlName="suppFirstName"
+                autocomplete="false"
+              />
+            </div>
+
+            <div id="suppLastNameControl" class="control-with-label right-hand-control">
+              <label for="suppLastName">
+                {{ t('contactLastName') }}
+              </label>
+              <input
+                id="suppLastName"
+                class="form-control"
+                name="suppLastName"
+                formControlName="suppLastName"
+                autocomplete="false"
+              />
+            </div>
+          </div>
+
+          <div id="suppPhoneAndEmailRow" class="inline-controls">
+            <div id="suppPhoneAndExt" class="control-with-label left-hand-control phone-and-ext">
+              <div id="suppPhoneControl" class="phone-number">
+                <label for="suppPhone">
+                  {{ t('phoneNumber') }}
+                </label>
+                <input
+                  id="suppPhone"
+                  class="form-control"
+                  name="suppPhone"
+                  formControlName="suppPhone"
+                  autocomplete="false"
+                />
+              </div>
+
+              <div id="suppPhoneExtControl">
+                <label for="suppPhoneExt">
+                  {{ t('phoneExt') }}
+                </label>
+                <input
+                  id="suppPhoneExt"
+                  class="form-control"
+                  name="suppPhoneExt"
+                  formControlName="suppPhoneExt"
+                  autocomplete="false"
+                />
+              </div>
+            </div>
+
+            <div id="suppEmailControl" class="control-with-label right-hand-control">
+              <label for="suppEmail">
+                {{ t('emailAddress') }}
+              </label>
+              <input
+                id="suppEmail"
+                class="form-control"
+                name="suppEmail"
+                formControlName="suppEmail"
+                autocomplete="false"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="middleRightSection">
+        <div id="myContactInfo" class="info-section">
+          <label id="myContactInfoHeader" class="section-header">{{ t('myContactInfo') }}</label
+          ><br />
+
+          <div id="myContactRow" class="inline-controls">
+            <div id="myFirstNameControl" class="control-with-label left-hand-control">
+              <label for="myFirstName">
+                {{ t('contactFirstName') }}
+              </label>
+              <input
+                id="myFirstName"
+                class="form-control"
+                name="myFirstName"
+                formControlName="myFirstName"
+                autocomplete="false"
+              />
+            </div>
+
+            <div id="myLastNameControl" class="control-with-label right-hand-control">
+              <label for="myLastName">
+                {{ t('contactLastName') }}
+              </label>
+              <input
+                id="myLastName"
+                class="form-control"
+                name="myLastName"
+                formControlName="myLastName"
+                autocomplete="false"
+              />
+            </div>
+          </div>
+
+          <div id="myPhoneAndEmailRow" class="inline-controls">
+            <div id="myPhoneAndExt" class="control-with-label left-hand-control phone-and-ext">
+              <div id="myPhoneControl" class="phone-number">
+                <label for="myPhone">
+                  {{ t('phoneNumber') }}
+                </label>
+                <input
+                  id="myPhone"
+                  class="form-control"
+                  name="myPhone"
+                  formControlName="myPhone"
+                  autocomplete="false"
+                />
+              </div>
+
+              <div id="myPhoneExtControl">
+                <label for="myPhoneExt">
+                  {{ t('phoneExt') }}
+                </label>
+                <input
+                  id="myPhoneExt"
+                  class="form-control"
+                  name="myPhoneExt"
+                  formControlName="myPhoneExt"
+                  autocomplete="false"
+                />
+              </div>
+            </div>
+
+            <div id="myEmailControl" class="control-with-label right-hand-control">
+              <label for="myEmail">
+                {{ t('emailAddress') }}
+              </label>
+              <input id="myEmail" class="form-control" name="myEmail" formControlName="myEmail" autocomplete="false" />
+            </div>
+          </div>
+
+          <div id="suppInfoRow" class="inline-controls">
+            <div id="suppAccNoControl" class="control-with-label left-hand-control">
+              <label for="suppAccNo">
+                {{ t('supplierAccountNumber') }}
+              </label>
+              <input
+                id="suppAccNo"
+                class="form-control"
+                name="suppAccNo"
+                formControlName="suppAccNo"
+                autocomplete="false"
+              />
+            </div>
+
+            <div id="supplierMsgControl" class="control-with-label right-hand-control">
+              <label for="supplierMsg">
+                {{ t('messageToSupplier') }}
+              </label>
+              <textarea
+                id="supplierMsg"
+                class="theme-input input-with-clear"
+                name="supplierMsg"
+                formControlName="supplierMsg"
+                mepClearButton
+              >
+              </textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="bottomSection">
+      <div class="info-section">
+        <button
+          id="submitButton"
+          type="button"
+          class="theme-button-primary submit-button"
+          [disabled]="!formGroup.valid"
+          (click)="onSubmitForm()"
+        >
+          {{ t('submit') }}
+        </button>
+      </div>
+    </div>
+  </div>
 </div>

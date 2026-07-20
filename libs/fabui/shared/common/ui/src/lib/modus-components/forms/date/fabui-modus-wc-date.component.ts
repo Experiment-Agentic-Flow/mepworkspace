@@ -8,6 +8,7 @@ import {
   output,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { dateStringToUTC } from '@hcworkspace/fabui/shared/common/util';
 import { IInputFeedbackProp, ModusSize, WeekStartDay } from '@trimble-oss/moduswebcomponents';
 import { ModusWcDate } from '@trimble-oss/moduswebcomponents-angular';
 import { FabuiModusWcFeedback } from '../feedback/fabui-modus-wc-feedback.component';
@@ -25,9 +26,10 @@ type ModusDateFormat =
 /**
  * Thin wrapper around `<modus-wc-date>` that implements `ControlValueAccessor`.
  *
- * Form value is always an ISO 8601 date string (`YYYY-MM-DD`) or an empty
- * string when the field is blank or contains an incomplete date — exactly
- * what the underlying web component emits on `inputChange`.
+ * Form value is an ISO 8601 UTC datetime string (`YYYY-MM-DDTHH:mm:ss.sssZ`) or an empty
+ * string when the field is blank or contains an incomplete date. The underlying web component
+ * emits local date strings (`YYYY-MM-DD`), which this wrapper converts to UTC midnight to
+ * account for timezone offsets.
  *
  * Usage with reactive forms:
  * ```html
@@ -71,6 +73,7 @@ type ModusDateFormat =
       [weekStartDay]="weekStartDay()"
       (inputChange)="onInputChange($event)"
       (inputBlur)="onInputBlur($event)"
+      (keydown)="onInputKeydown($event)"
     ></modus-wc-date>
     @if (customFeedback()) {
       <fabui-modus-wc-feedback
@@ -169,10 +172,21 @@ export class FabuiModusWcDate implements ControlValueAccessor {
     this.onTouched();
   }
 
+  onInputKeydown(event: KeyboardEvent): void {
+    // Commit the pending value when Enter is pressed, treating it like a blur
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      this.onInputBlur(event);
+    }
+  }
+
   private commitValue(value: string): void {
-    this.currentValue = value;
-    this.onChange(value);
-    this.valueChange.emit(value);
+    // Convert local date string (YYYY-MM-DD) to UTC datetime string
+    // This ensures timezone-aware storage on the backend
+    const utcValue = value ? dateStringToUTC(value) : '';
+    this.currentValue = utcValue || value; // Fall back to original for display if conversion fails
+    this.onChange(utcValue || value);
+    this.valueChange.emit(utcValue || value);
     this.cdr.markForCheck();
   }
 

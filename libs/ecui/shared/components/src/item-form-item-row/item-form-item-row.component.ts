@@ -8,14 +8,9 @@ import {
   CostLibraryItemService,
   Item as CLItem,
   CostDto,
-  Cost as CostLibraryCostItem
+  Cost as CostLibraryCostItem,
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import {
-  DataTypeUtils,
-  FieldPath,
-  FormatParse,
-  TranslationLanguageChanged
-} from '@hcworkspace/ecui/utils-common';
+import { DataTypeUtils, FieldPath, FormatParse, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { DataType, AlignText } from '@hcworkspace/ecui/utils-common-model';
 import { Formula } from '@hcworkspace/ecui/shared/formulas/model';
 //TODO: import should be start with '@hcworkspace/ecui/'
@@ -25,9 +20,13 @@ import {
   RecalcedChanges,
   ItemUpdate,
   CostItem as CostItemLike,
-  WbsItem
+  WbsItem,
 } from 'libs/ecui/shared/cost-library/feature/src/lib/item-row';
-import { EstimateItem, EstimateItemGroupRow, EstimateItemParentHeader} from 'libs/ecui/shared/estimates/feature/src/lib/data/estimate-item';
+import {
+  EstimateItem,
+  EstimateItemGroupRow,
+  EstimateItemParentHeader,
+} from 'libs/ecui/shared/estimates/feature/src/lib/data/estimate-item';
 import { CostItem as EstimateCostItem } from 'libs/ecui/shared/estimates/feature/src/lib/data/cost-item';
 import { CostCenter } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { nameof } from '@hcworkspace/ecui/utils-common';
@@ -35,9 +34,14 @@ import { FieldUtils } from '@hcworkspace/ecui/utils-common';
 import { TextInputRules, TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
 import { DataEntryMode } from '@hcworkspace/ecui/utils-common-model';
 import { TranslocoService } from '@jsverse/transloco';
-import { SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService, TextInputLogicMode } from '@hcworkspace/ecui/ui-common';
+import {
+  SnackbarEntryActionType,
+  SnackbarEntryMessageType,
+  SnackbarService,
+  TextInputLogicMode,
+} from '@hcworkspace/ecui/ui-common';
 import { Router } from '@angular/router';
-import { KeyQuantityType } from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
+import { KeyQuantityType } from '@hcworkspace/ecui/shared/keyquantitytypes/data-access';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { DataEntryLogic } from '../data-entry/data-entry-logic';
 import { DataEntryInfo } from '../data-entry/data-entry-info';
@@ -49,15 +53,19 @@ import { UnitRepository, UnitWithCode } from '@hcworkspace/ecui/shared/units/dat
   selector: 'item-form-item-row',
   templateUrl: './item-form-item-row.component.html',
   styleUrls: ['./item-form-item-row.component.css'],
-  standalone: false
+  standalone: false,
 })
 export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
   @Input() itemRow: ItemRow;
   @Input() testItemUniqueItemCode: { isUnique: (item: Item, value: string) => boolean };
   @Input() updated$: Observable<ItemUpdate<Item>>;
   @Input() isEstimateItem = false; //to format estimate dialog styles
-  @Output() fieldChanged = new EventEmitter<{ itemRow: ItemRow, item: Item, trackableChangeUpdate: TrackableChangeUpdate }>();
-  @Output() itemRowFieldChanged = new EventEmitter<boolean>()
+  @Output() fieldChanged = new EventEmitter<{
+    itemRow: ItemRow;
+    item: Item;
+    trackableChangeUpdate: TrackableChangeUpdate;
+  }>();
+  @Output() itemRowFieldChanged = new EventEmitter<boolean>();
   @Output() focusChanged = new EventEmitter<boolean>();
 
   public columnInfos: ColumnInfo[] = [];
@@ -71,11 +79,14 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
   private itemKeyFieldName: string;
   private unsubscribe = new Subject<void>();
   private translationLanguageChanged: TranslationLanguageChanged;
-  private booleanComboBoxEntries = [{ id: false.toString(), name: "" }, { id: true.toString(), name: "" }];
+  private booleanComboBoxEntries = [
+    { id: false.toString(), name: '' },
+    { id: true.toString(), name: '' },
+  ];
 
   // this is handy also for unit testing
   // Made this static so the container of the list of items can set focus to the right textInput when it needs to
-  static generateElementId(itemRow: {id: string}, fieldName: string): string {
+  static generateElementId(itemRow: { id: string }, fieldName: string): string {
     let id = '';
     if (itemRow) {
       id = itemRow.id;
@@ -85,9 +96,9 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
   }
 
   static parseItemIdFromElementId(id: string): string {
-    let itemId = "";
-    if (id.startsWith("item")) {
-      const parts = id.split(":");
+    let itemId = '';
+    if (id.startsWith('item')) {
+      const parts = id.split(':');
       if (parts.length === 3) {
         itemId = parts[1];
       }
@@ -97,9 +108,9 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
   }
 
   static parseFieldNameFromElementId(id: string): string {
-    let fieldName = "";
-    if (id.startsWith("item")) {
-      const parts = id.split(":");
+    let fieldName = '';
+    if (id.startsWith('item')) {
+      const parts = id.split(':');
       if (parts.length === 3) {
         fieldName = parts[2];
       }
@@ -113,7 +124,8 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
     private readonly translation: TranslocoService,
     private unitRepository: UnitRepository,
     private readonly _snackbarService: SnackbarService,
-    private router: Router) {
+    private router: Router
+  ) {
     this.label = '';
     this.iconName = '';
     this.columnInfos = [];
@@ -127,25 +139,28 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
 
     this.columnInfos = ItemFormRowColumns.getColumnInfo(this.itemRow);
 
-    if (keys.some(key => key === nameof<ItemFormItemRowComponent>('itemRow'))) {
+    if (keys.some((key) => key === nameof<ItemFormItemRowComponent>('itemRow'))) {
       this.initFromInputs();
     }
 
-    if (this.item && keys.some(key => key === nameof<ItemFormItemRowComponent>('updated$'))) {
+    if (this.item && keys.some((key) => key === nameof<ItemFormItemRowComponent>('updated$'))) {
       this.initFromUpdated();
     }
   }
 
   languageChanged() {
-    this.noneItemText = this.translation.translate("noneItem");
+    this.noneItemText = this.translation.translate('noneItem');
 
-    this.columnInfos.forEach(ci => {
+    this.columnInfos.forEach((ci) => {
       ci.fieldDisplayName = this.translation.translate('itemsContainer.' + ci.fieldName);
     });
 
     const trueText = FormatParse.getYesText();
     const falseText = FormatParse.getNoText();
-    this.booleanComboBoxEntries = [{ id: false.toString(), name: falseText }, { id: true.toString(), name: trueText }];
+    this.booleanComboBoxEntries = [
+      { id: false.toString(), name: falseText },
+      { id: true.toString(), name: trueText },
+    ];
   }
 
   ngOnDestroy() {
@@ -174,16 +189,13 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
     }
 
     this._updatedSubscription = this.updated$.subscribe(
-      update => {
+      (update) => {
         if (update.item === this.item) {
-          this.dataEntryLogics.forEach(logic => {
+          this.dataEntryLogics.forEach((logic) => {
             const updateAllFields = !update.fieldName;
             let doUpdate = updateAllFields || update.fieldName === logic.dataEntryInfo.fieldName;
             // if a field is in an error state, don't update it if we are doing an  "update all" operation
-            if (
-              updateAllFields &&
-              this.itemRow.errorIds.find(e => e.endsWith(':' + logic.dataEntryInfo.fieldName))
-            ) {
+            if (updateAllFields && this.itemRow.errorIds.find((e) => e.endsWith(':' + logic.dataEntryInfo.fieldName))) {
               doUpdate = false;
             }
 
@@ -198,7 +210,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
                   value = this.wbsTypeSelectedIds(this.itemRow.item);
                 }
               } else if (logic.dataEntryInfo.fieldName === FieldPath.nameof<Item>('formulaId')) {
-                const formula = this.itemRow.collections.formulas.find(f => f.id === value);
+                const formula = this.itemRow.collections.formulas.find((f) => f.id === value);
                 if (formula) {
                   value = formula.name;
                 }
@@ -222,7 +234,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
           });
         }
       },
-      error => {
+      (error) => {
         console.log(error);
       }
     );
@@ -234,7 +246,9 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
   }
 
   nextDataLogicBlock(fieldName: string): boolean {
-    const breakAtFieldName = this.isEstimateItem ? EstimateItem.nameof("takeoffQuantity") : FieldPath.nameof<Item>("takeoffUnit");
+    const breakAtFieldName = this.isEstimateItem
+      ? EstimateItem.nameof('takeoffQuantity')
+      : FieldPath.nameof<Item>('takeoffUnit');
 
     if (fieldName === breakAtFieldName) {
       return true;
@@ -292,7 +306,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
       //const formatExtras = ":S-:Z+"; // no seps, show 0
       //const formatExtras = ":S+:Z+"; // show seps, show 0
       const formatExtras = ':S+:Z-'; // show seps, show 0
-      this.columnInfos.forEach(column => {
+      this.columnInfos.forEach((column) => {
         column.fieldDisplayName = this.translation.translate('itemsContainer.' + column.fieldName);
         const entry = new DataEntryInfo(
           column.dataEntryMode,
@@ -312,14 +326,14 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
         entries.push(entry);
       });
 
-      entries.forEach(entry => {
+      entries.forEach((entry) => {
         const elementId = ItemFormItemRowComponent.generateElementId(this.itemRow, entry.fieldName);
         let logic: DataEntryLogic;
 
         if (entry.fieldName === ItemFieldNames.costTypes) {
           const costTypes: CostType[] = [];
           if (this.itemRow.collections.systemCostTypes) {
-            this.itemRow.collections.systemCostTypes.forEach(ct => {
+            this.itemRow.collections.systemCostTypes.forEach((ct) => {
               if (!ct.isDeleted) {
                 costTypes.push(ct);
               } else {
@@ -339,9 +353,9 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
 
           const checkableItems = costTypes;
 
-          logic = new DataEntryLogic(elementId, undefined, entry, this.valueChanged,);
+          logic = new DataEntryLogic(elementId, undefined, entry, this.valueChanged);
           logic.comboBoxSource = checkableItems;
-          logic.dataEntryInfo.dataTestField = 'edit-item-' + entry.fieldName
+          logic.dataEntryInfo.dataTestField = 'edit-item-' + entry.fieldName;
           logic.checkBoxComboBoxSelectedIds = this.costTypeSelectedIds(costTypes);
         } else if (entry.fieldName === ItemFieldNames.wbsTypes) {
           if (this.itemRow.collections.wbsTypes) {
@@ -359,7 +373,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
 
           // Special handling required for columns that display a field of a linked record of a different type.
           // Here the Item's fieldname is formulaId, but we display, and select, from a list of Formula.names.
-          if (entry.fieldName === nameof<Item>("formulaId")) {
+          if (entry.fieldName === nameof<Item>('formulaId')) {
             // It is a shame we have to put special case behavior buried in here. Maybe there is somewhere else this could go?
             if (
               this.itemRow.item instanceof EstimateItem &&
@@ -370,9 +384,13 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
               entry.nonEditable = true;
             }
 
-            value = "";
-            if (this.itemRow.collections.formulas && this.itemRow.item.formulaId && this.itemRow.item.formulaId !== "") {
-              const formula = this.itemRow.collections.formulas.find(f => f.id === this.itemRow.item.formulaId);
+            value = '';
+            if (
+              this.itemRow.collections.formulas &&
+              this.itemRow.item.formulaId &&
+              this.itemRow.item.formulaId !== ''
+            ) {
+              const formula = this.itemRow.collections.formulas.find((f) => f.id === this.itemRow.item.formulaId);
               if (formula) {
                 value = formula.name;
               } else {
@@ -425,7 +443,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
             logic.textInputLogic.completeEditAfterMillisecondDelay = 750;
           }
 
-          if ( ! this.isEstimateItem) {
+          if (!this.isEstimateItem) {
             logic.isNewItemFunc = () => this.itemRow.isNewRow;
             logic.required = entry.required;
           }
@@ -444,7 +462,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
   }
 
   private errorStateChanged = (elementId: string, inErrorState: boolean) => {
-    const alreadyThere = this.itemRow.errorIds.some(id => id === elementId);
+    const alreadyThere = this.itemRow.errorIds.some((id) => id === elementId);
     if (alreadyThere && inErrorState) {
       return;
     }
@@ -461,11 +479,11 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
   };
 
   formulaWasSelected(formula: Formula): string {
-    let newId = formula?.id ?? "";
-    if ( ! newId) {
-      const logic = this.dataEntryLogics.find(del => del.dataEntryInfo.fieldName === nameof<Item>("formulaId"));
+    let newId = formula?.id ?? '';
+    if (!newId) {
+      const logic = this.dataEntryLogics.find((del) => del.dataEntryInfo.fieldName === nameof<Item>('formulaId'));
       if (logic.textInputLogic.value === this.noneItemText) {
-        logic.textInputLogic.setValueDirect(""); // when user selects "(none)" from list, make it blank
+        logic.textInputLogic.setValueDirect(''); // when user selects "(none)" from list, make it blank
       }
     }
 
@@ -505,18 +523,18 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
         // in this case, the formula object is passed in newValue
         // for updating, newValue must be the actual field value: the id of the formula
         if (typeof newValue === 'string') {
-          const formulae = this.itemRow.collections.formulas.find(f => f.name.trim() === newValue.trim());
+          const formulae = this.itemRow.collections.formulas.find((f) => f.name.trim() === newValue.trim());
           const formulaId = formulae !== undefined ? formulae.id : '';
           newValue = formulaId;
         } else {
           newValue = this.formulaWasSelected(newValue as Formula);
         }
-      } else if (fieldName === nameof<Item>("keyQuantityType")) {
+      } else if (fieldName === nameof<Item>('keyQuantityType')) {
         // in this case, the formula object is passed in newValue
         // for updating, newValue must be the actual field value: the id of the formula
         if (typeof newValue === 'string') {
-          const kqt = this.itemRow.collections.keyQuantityTypes.find(kqt => kqt.name.trim() === newValue.trim());
-          newValue = kqt ? kqt.name : "";
+          const kqt = this.itemRow.collections.keyQuantityTypes.find((kqt) => kqt.name.trim() === newValue.trim());
+          newValue = kqt ? kqt.name : '';
         } else {
           newValue = newValue !== '' ? (newValue as KeyQuantityType).name : newValue;
         }
@@ -539,9 +557,9 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
           const estimateItem = this.item as EstimateItem;
           const trackableChangeUpdate = EstimateItem.recalcOnFieldChange(estimateItem, fieldName, oldValue, newValue);
 
-          Object.keys(trackableChangeUpdate.toValues).forEach(itemKey => {
+          Object.keys(trackableChangeUpdate.toValues).forEach((itemKey) => {
             if (itemKey === EstimateItem.nameof('costItemsByCode') || itemKey === EstimateItem.nameof('costs')) {
-              Object.keys(estimateItem.costItemsByCode).forEach(costKey => {
+              Object.keys(estimateItem.costItemsByCode).forEach((costKey) => {
                 const costItem = estimateItem.costItemsByCode[costKey];
                 const changesToThisCostItem = trackableChangeUpdate.toValues[itemKey][costKey];
                 if (costItem && changesToThisCostItem) {
@@ -579,8 +597,8 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
     const costs: { [costTypeCode: string]: CostDto } = {};
     const costCenters = this.costCentersOrNotArray();
     const item = this.itemRow.item;
-    this.itemRow.collections.systemCostTypes.forEach(costType => {
-      costCenters.forEach(costCenter => {
+    this.itemRow.collections.systemCostTypes.forEach((costType) => {
+      costCenters.forEach((costCenter) => {
         const key = CostType.composeCostKey(costType, costCenter);
         //const costsObject = this.itemRow.wbs();
         const existing = item.costItemsByCode[key] as CostLibraryCostItem;
@@ -595,7 +613,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
     // gather up any assigned wbs ids
     if (this.itemRow.item.wbsItemsByCode && this.itemRow.item.wbsItemsByCode != undefined) {
       let wbsItemIds: { [wbsTypeCode: string]: string } = {};
-      Object.keys(this.itemRow.item.wbsItemsByCode).forEach(wbsTypeCode => {
+      Object.keys(this.itemRow.item.wbsItemsByCode).forEach((wbsTypeCode) => {
         const wbsItem = this.itemRow.item.wbsItemsByCode[wbsTypeCode];
         wbsItemIds = { ...wbsItemIds, [wbsItem.wbsType.code]: wbsItem.id };
       });
@@ -604,7 +622,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
     }
 
     // copy over any non-default basic types (we include Date here, default or not)
-    Object.keys(this.item).forEach(key => {
+    Object.keys(this.item).forEach((key) => {
       const value = this.item[key];
       const typeOfValue = typeof value;
       if (
@@ -623,7 +641,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
         .add(values)
         .pipe(takeUntil(this.unsubscribe))
         .subscribe(
-          itemReturned => {
+          (itemReturned) => {
             const idFieldName = nameof<Item>('id');
             const imageFieldName = nameof<Item>('imageId');
             this.item[itemKeyFieldName] = itemKeyValue;
@@ -656,7 +674,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
                             }, 250);
                             */
           },
-          error => {
+          (error) => {
             // TODO: show error state
             console.log('itemService add failed: ' + error);
             if (error) {
@@ -674,7 +692,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
 
   // Snackbar stuff
   public showSnackbar(message: string, messageType: SnackbarEntryMessageType, actionType: SnackbarEntryActionType) {
-    this._snackbarService.show("Assemblies", messageType, message, actionType);
+    this._snackbarService.show('Assemblies', messageType, message, actionType);
   }
 
   private updateItem(fieldName: string, newValue: any) {
@@ -710,7 +728,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
           }
           this.itemRow.itemUpdated(fieldName);
         },
-        error => {
+        (error) => {
           // TODO: show error state
           // console.log('itemService patch failed: ', error);
           // console.log('     Patch data: ' + JSON.stringify(patch));
@@ -727,7 +745,12 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
   }
 
   private emitFieldChanged(fieldName: string, newValue?: any, oldValue?: any) {
-    const trackableChangeUpdate = new TrackableChangeUpdate(this.itemRow.id, this.item.id, this.itemRow.typeId, fieldName);
+    const trackableChangeUpdate = new TrackableChangeUpdate(
+      this.itemRow.id,
+      this.item.id,
+      this.itemRow.typeId,
+      fieldName
+    );
     if (arguments.length > 1) {
       trackableChangeUpdate.addFieldChange(fieldName, oldValue, newValue);
     }
@@ -850,7 +873,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
     const item = this.itemRow.item;
     //const costs = this.itemRow.wbs();
     if (item.costItemsByCode) {
-      Object.keys(item.costItemsByCode).forEach(key => {
+      Object.keys(item.costItemsByCode).forEach((key) => {
         const ci = item.costItemsByCode[key];
         if (ci.costType && ci.costType.id) {
           usedCostTypeIds.push(ci.costType.id);
@@ -864,8 +887,8 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
     // });
 
     if (costTypes) {
-      costTypes.forEach(ct => {
-        const inUse = usedCostTypeIds.find(ctUsedId => ct.id === ctUsedId);
+      costTypes.forEach((ct) => {
+        const inUse = usedCostTypeIds.find((ctUsedId) => ct.id === ctUsedId);
         if (inUse) {
           selectedIds.push(ct.id);
         }
@@ -911,7 +934,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
     const estimateWbsItems = (item.wbsItemsByCode ? Object.values(item.wbsItemsByCode) : []) as WbsItem[];
 
     const hierWbses = estimateWbsItems;
-    hierWbses.filter(wbsItem => {
+    hierWbses.filter((wbsItem) => {
       if (wbsItem.parentWbsItem === undefined) {
         if (wbsItem.name !== undefined) {
           ids.push(wbsItem.wbsType.wbsHierarchy.id);
@@ -919,8 +942,8 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
       }
     });
 
-    ids.forEach(id => {
-      const inUse = this.itemRow.collections.wbsTypes.find(wbsType => id === wbsType.id);
+    ids.forEach((id) => {
+      const inUse = this.itemRow.collections.wbsTypes.find((wbsType) => id === wbsType.id);
       if (inUse) {
         selectedIds.push(inUse.id);
       }
@@ -938,9 +961,9 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
 
     // figure out which types are in use already
     const costs = this.itemRow.item.costItemsByCode;
-    Object.keys(costs).forEach(costItemKey => {
+    Object.keys(costs).forEach((costItemKey) => {
       const ci = costs[costItemKey];
-      const costType = costTypes.find(ct => ct.id === ci.costType.id);
+      const costType = costTypes.find((ct) => ct.id === ci.costType.id);
       if (!costTypesInUse.includes(costType)) {
         costTypesInUse.push(costType);
       }
@@ -949,10 +972,10 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
     // figure out which types are in the new list
     // Changed to costTypes from allCostTypes
     // TODO: Find out where allCostTypes comes from
-    const costTypesInSelectedList = costTypes.filter(costType => selectedIds.some(id => id === costType.id));
+    const costTypesInSelectedList = costTypes.filter((costType) => selectedIds.some((id) => id === costType.id));
 
     // now find the ones to add and the ones to remove
-    costTypes.forEach(costType => {
+    costTypes.forEach((costType) => {
       if (!costTypesInUse.includes(costType) && costTypesInSelectedList.includes(costType)) {
         costTypesToAdd.push(costType);
       }
@@ -962,7 +985,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
       }
     });
 
-    costTypesToAdd.forEach(costType => {
+    costTypesToAdd.forEach((costType) => {
       this.costItemAdd(costType);
       // emit the results of the adds in case anyone is interested
       //if (this.costItemAdded)
@@ -970,7 +993,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
     });
 
     // TODO: add warning?
-    costTypesToRemove.forEach(costType => {
+    costTypesToRemove.forEach((costType) => {
       this.costItemRemove(costType);
       // emit the results of the adds in case anyone is interested
       //if (this.costItemRemoved)
@@ -992,7 +1015,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
     } else {
       // send all the updates in one go.  The service should return success when it has saved everything successfully
       const patch = new JsonPatch();
-      costCenters.forEach(costCenter => {
+      costCenters.forEach((costCenter) => {
         // the service expects a dotted path to the fields that have changed
         const costPath = CostType.composeCostPath(costType, costCenter);
         const costs = {};
@@ -1012,7 +1035,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
           //console.log("itemService patch succeeded: " + JSON.stringify(patch));
           this.updateOnCostItemAdd(costType, costCenters);
         },
-        error => {
+        (error) => {
           // TODO: show error state
           // console.log('itemService patch failed: ' + error);
           // console.log('     Patch data: ' + JSON.stringify(patch));
@@ -1031,7 +1054,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
 
   updateOnCostItemAdd(costType: CostType, costCenters: CostCenter[]) {
     let isGroupRow = false;
-    costCenters.forEach(costCenter => {
+    costCenters.forEach((costCenter) => {
       let costItem: CostItemLike;
       let takeoffQuantityAdjusted = 0;
       if (this.item instanceof CLItem) {
@@ -1042,7 +1065,6 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
         takeoffQuantityAdjusted = this.item.takeoffQuantityAdjusted;
         isGroupRow = this.item instanceof EstimateItemGroupRow || this.item instanceof EstimateItemParentHeader;
       }
-
 
       costItem.costType = costType;
       if (costItem instanceof CostLibraryCostItem) {
@@ -1073,7 +1095,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
       this.updateForRemove(costType, costCenters);
     } else {
       const patch = new JsonPatch();
-      costCenters.forEach(costCenter => {
+      costCenters.forEach((costCenter) => {
         const costPath = CostType.composeCostPath(costType, costCenter);
         const replaceWithEmptyInsteadOfRemove = true;
         if (replaceWithEmptyInsteadOfRemove) {
@@ -1091,7 +1113,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
           //console.log("itemService patch succeeded: " + JSON.stringify(patch));
           this.updateForRemove(costType, costCenters);
         },
-        error => {
+        (error) => {
           // TODO: show error state
           // console.log('itemService patch failed: ' + error);
           // console.log('     Patch data: ' + JSON.stringify(patch));
@@ -1108,7 +1130,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
   }
 
   updateForRemove(costType: CostType, costCenters: CostCenter[]) {
-    costCenters.forEach(costCenter => {
+    costCenters.forEach((costCenter) => {
       const costKey = CostType.composeCostKey(costType, costCenter);
       this.itemRow.deleteFromCostItemsObject(costKey);
     });
@@ -1170,7 +1192,7 @@ class ItemFormRowColumns {
       width: 150,
       dataEntryMode: DataEntryMode.TextInput,
       rules: new TextInputRules(ItemDto.constraints.code.minLength, ItemDto.constraints.code.maxLength),
-      required: true
+      required: true,
     }, //150
     {
       fieldDisplayName: 'Description',
@@ -1180,7 +1202,7 @@ class ItemFormRowColumns {
       align: 'left',
       width: 600,
       dataEntryMode: DataEntryMode.TextInput,
-      rules: new TextInputRules(ItemDto.constraints.description.minLength, ItemDto.constraints.description.maxLength)
+      rules: new TextInputRules(ItemDto.constraints.description.minLength, ItemDto.constraints.description.maxLength),
     }, //500
     {
       fieldDisplayName: 'Part Number',
@@ -1189,7 +1211,7 @@ class ItemFormRowColumns {
       format: '',
       align: 'left',
       width: 150,
-      dataEntryMode: DataEntryMode.TextInput
+      dataEntryMode: DataEntryMode.TextInput,
     },
     {
       fieldDisplayName: 'Cost Types',
@@ -1198,7 +1220,7 @@ class ItemFormRowColumns {
       format: '',
       align: 'left',
       width: 250,
-      dataEntryMode: DataEntryMode.CheckboxComboBox
+      dataEntryMode: DataEntryMode.CheckboxComboBox,
     },
     {
       fieldDisplayName: 'Unit',
@@ -1208,7 +1230,7 @@ class ItemFormRowColumns {
       align: 'center',
       width: 150,
       dataEntryMode: DataEntryMode.AutoComplete,
-      rules: new TextInputRules(ItemDto.constraints.takeoffUnit.minLength, ItemDto.constraints.takeoffUnit.maxLength)
+      rules: new TextInputRules(ItemDto.constraints.takeoffUnit.minLength, ItemDto.constraints.takeoffUnit.maxLength),
     },
     {
       fieldDisplayName: 'Key Quantity Type',
@@ -1218,7 +1240,10 @@ class ItemFormRowColumns {
       align: 'center',
       width: 150,
       dataEntryMode: DataEntryMode.AutoComplete,
-      rules: new TextInputRules(ItemDto.constraints.keyQuantityType.minLength, ItemDto.constraints.keyQuantityType.maxLength)
+      rules: new TextInputRules(
+        ItemDto.constraints.keyQuantityType.minLength,
+        ItemDto.constraints.keyQuantityType.maxLength
+      ),
     },
     {
       fieldDisplayName: 'Formula',
@@ -1227,7 +1252,7 @@ class ItemFormRowColumns {
       format: '',
       align: 'left',
       width: 300,
-      dataEntryMode: DataEntryMode.AutoComplete
+      dataEntryMode: DataEntryMode.AutoComplete,
     }, //250
     {
       fieldDisplayName: 'Taxable',
@@ -1236,7 +1261,7 @@ class ItemFormRowColumns {
       format: '',
       align: 'center',
       width: 100,
-      dataEntryMode: DataEntryMode.ComboBox
+      dataEntryMode: DataEntryMode.ComboBox,
     },
   ];
 
@@ -1250,7 +1275,7 @@ class ItemFormRowColumns {
       width: 150,
       dataEntryMode: DataEntryMode.TextInput,
       rules: new TextInputRules(ItemDto.constraints.code.minLength, ItemDto.constraints.code.maxLength),
-      required: true
+      required: true,
     }, //150
     {
       fieldDisplayName: 'Description',
@@ -1260,7 +1285,7 @@ class ItemFormRowColumns {
       align: 'left',
       width: 600,
       dataEntryMode: DataEntryMode.TextInput,
-      rules: new TextInputRules(ItemDto.constraints.description.minLength, ItemDto.constraints.description.maxLength)
+      rules: new TextInputRules(ItemDto.constraints.description.minLength, ItemDto.constraints.description.maxLength),
     }, //500
     /* will use the "costTypes" as  fieldname for costTypes, it is not a real field on the estimateItem */
     {
@@ -1270,7 +1295,7 @@ class ItemFormRowColumns {
       format: '',
       align: 'left',
       width: 150,
-      dataEntryMode: DataEntryMode.TextInput
+      dataEntryMode: DataEntryMode.TextInput,
     },
     {
       fieldDisplayName: 'Cost Types',
@@ -1279,7 +1304,7 @@ class ItemFormRowColumns {
       format: '',
       align: 'left',
       width: 250,
-      dataEntryMode: DataEntryMode.CheckboxComboBox
+      dataEntryMode: DataEntryMode.CheckboxComboBox,
     },
     {
       fieldDisplayName: 'Takeoff Quantity',
@@ -1288,7 +1313,7 @@ class ItemFormRowColumns {
       format: 'V8',
       align: 'right',
       width: 150,
-      dataEntryMode: DataEntryMode.TextInput
+      dataEntryMode: DataEntryMode.TextInput,
     },
     {
       fieldDisplayName: 'Multiplier',
@@ -1297,7 +1322,7 @@ class ItemFormRowColumns {
       format: 'V8',
       align: 'right',
       width: 150,
-      dataEntryMode: DataEntryMode.TextInput
+      dataEntryMode: DataEntryMode.TextInput,
     },
     {
       fieldDisplayName: 'Adjusted Quantity',
@@ -1306,7 +1331,7 @@ class ItemFormRowColumns {
       format: 'V8',
       align: 'right',
       width: 150,
-      dataEntryMode: DataEntryMode.TextInput
+      dataEntryMode: DataEntryMode.TextInput,
     },
     {
       fieldDisplayName: 'Unit',
@@ -1316,7 +1341,7 @@ class ItemFormRowColumns {
       align: 'center',
       width: 150,
       dataEntryMode: DataEntryMode.AutoComplete,
-      rules: new TextInputRules(ItemDto.constraints.takeoffUnit.minLength, ItemDto.constraints.takeoffUnit.maxLength)
+      rules: new TextInputRules(ItemDto.constraints.takeoffUnit.minLength, ItemDto.constraints.takeoffUnit.maxLength),
     },
     {
       fieldDisplayName: 'Key Quantity Type',
@@ -1326,7 +1351,10 @@ class ItemFormRowColumns {
       align: 'center',
       width: 150,
       dataEntryMode: DataEntryMode.AutoComplete,
-      rules: new TextInputRules(ItemDto.constraints.keyQuantityType.minLength, ItemDto.constraints.keyQuantityType.maxLength)
+      rules: new TextInputRules(
+        ItemDto.constraints.keyQuantityType.minLength,
+        ItemDto.constraints.keyQuantityType.maxLength
+      ),
     },
     {
       fieldDisplayName: 'Formula',
@@ -1335,7 +1363,7 @@ class ItemFormRowColumns {
       format: '',
       align: 'left',
       width: 300,
-      dataEntryMode: DataEntryMode.AutoComplete
+      dataEntryMode: DataEntryMode.AutoComplete,
     }, //250
     {
       fieldDisplayName: 'Taxable',
@@ -1344,7 +1372,7 @@ class ItemFormRowColumns {
       format: '',
       align: 'center',
       width: 100,
-      dataEntryMode: DataEntryMode.ComboBox
+      dataEntryMode: DataEntryMode.ComboBox,
     },
   ];
 
@@ -1358,11 +1386,10 @@ class ItemFormRowColumns {
       columnInfo = ItemFormRowColumns.columnInfosEstimateDefaults;
     }
 
-    if ( ! itemRow.collections.keyQuantityTypes || itemRow.collections.keyQuantityTypes.length === 0) {
-      columnInfo = columnInfo.filter(ci => ci.fieldName !== FieldPath.nameof<Item>("keyQuantityType"));
+    if (!itemRow.collections.keyQuantityTypes || itemRow.collections.keyQuantityTypes.length === 0) {
+      columnInfo = columnInfo.filter((ci) => ci.fieldName !== FieldPath.nameof<Item>('keyQuantityType'));
     }
 
     return columnInfo;
   }
 }
-

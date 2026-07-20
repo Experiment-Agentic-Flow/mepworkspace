@@ -19,8 +19,8 @@ import { MockModalService } from '../../testing/mocks/mock-modal.service';
 import { environment } from '../../environments/environment';
 
 describe('StateService', () => {
-  class MockNotificationService { }
-  class MockMessageService { }
+  class MockNotificationService {}
+  class MockMessageService {}
 
   let service: StateService;
 
@@ -28,10 +28,10 @@ describe('StateService', () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: ModalService, asClass: MockModalService },
-        { provide: StorageService, asClass: MockStorageService},
-        MockProvider(CustomerService)
+        { provide: StorageService, asClass: MockStorageService },
+        MockProvider(CustomerService),
       ],
-      imports: [ModalModule.forRoot(), OAuthModule.forRoot(), HttpClientTestingModule, RouterModule.forRoot([])]
+      imports: [ModalModule.forRoot(), OAuthModule.forRoot(), HttpClientTestingModule, RouterModule.forRoot([])],
     });
 
     service = TestBed.inject(StateService);
@@ -220,7 +220,7 @@ describe('StateService', () => {
     expect(service.effectiveRole).toEqual(CustomerRole.manufacturer);
   });
 
-  it('should return stored role if user is internal, and role is not set', () =>{
+  it('should return stored role if user is internal, and role is not set', () => {
     const user = new UserViewModel();
     user.customerRole = CustomerRole.internal;
     service.setCurrentUser(user);
@@ -228,7 +228,7 @@ describe('StateService', () => {
     expect(service.effectiveRole).toEqual('test');
   });
 
-  it('should return user role if user is internal, role is not set, and storage is empty', () =>{
+  it('should return user role if user is internal, role is not set, and storage is empty', () => {
     const user = new UserViewModel();
     user.customerRole = CustomerRole.internal;
     service.setCurrentUser(user);
@@ -244,7 +244,7 @@ describe('StateService', () => {
     expect(service.effectiveRole).toEqual('test');
   });
 
-  it('should return stored id for parent if user is internal, and id is not set', () =>{
+  it('should return stored id for parent if user is internal, and id is not set', () => {
     const user = new UserViewModel();
     user.customerRole = CustomerRole.internal;
     user.customerId = 888;
@@ -263,7 +263,7 @@ describe('StateService', () => {
     expect(service.effectiveParentCustomer.id).toEqual(999);
   });
 
-  it('should return user id for parent if user is internal, role is not set, and storage is empty', () =>{
+  it('should return user id for parent if user is internal, role is not set, and storage is empty', () => {
     const user = new UserViewModel();
     user.customerRole = CustomerRole.internal;
     user.customerId = 888;
@@ -280,7 +280,7 @@ describe('StateService', () => {
     service.setEffectiveParentCustomer({
       name: 'test',
       id: 999,
-      role: CustomerRole.manufacturer
+      role: CustomerRole.manufacturer,
     });
     expect(service.effectiveParentCustomer.id).toEqual(999);
   });
@@ -301,12 +301,12 @@ describe('StateService', () => {
     service.setEffectiveChildCustomer({
       name: 'testchild',
       id: 888,
-      role: CustomerRole.manufacturer
+      role: CustomerRole.manufacturer,
     });
     expect(service.effectiveChildCustomer.id).toEqual(888);
   });
 
-  it('should return user id for child if user is internal, role is not set, and storage is empty', () =>{
+  it('should return user id for child if user is internal, role is not set, and storage is empty', () => {
     const user = new UserViewModel();
     user.customerRole = CustomerRole.internal;
     user.customerId = 888;
@@ -323,12 +323,12 @@ describe('StateService', () => {
     service.setEffectiveChildCustomer({
       name: 'test',
       id: 999,
-      role: CustomerRole.manufacturer
+      role: CustomerRole.manufacturer,
     });
     expect(service.effectiveChildCustomer.id).toEqual(999);
   });
 
-  it('should return stored id for child if user is internal, and id is not set', () =>{
+  it('should return stored id for child if user is internal, and id is not set', () => {
     const user = new UserViewModel();
     user.customerRole = CustomerRole.internal;
     user.customerId = 888;
@@ -368,5 +368,4 @@ describe('StateService', () => {
     const url = service.getDefaultRouterPath();
     expect(url).toEqual('/home');
   });
-
 });

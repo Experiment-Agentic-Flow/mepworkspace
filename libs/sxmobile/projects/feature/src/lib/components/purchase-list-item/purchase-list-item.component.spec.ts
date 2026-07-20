@@ -21,9 +21,7 @@ describe('PurchaseListItemComponent', () => {
       ],
       declarations: [PurchaseListItemComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(PurchaseListItemComponent);

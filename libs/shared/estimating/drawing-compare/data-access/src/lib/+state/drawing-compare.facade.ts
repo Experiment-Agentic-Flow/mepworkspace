@@ -72,7 +72,7 @@ export class DrawingCompareFacade {
   }
 
   manuallyAlignDrawings(drawingPoints: Array<{ key: string; value: number }>) {
-    this.store.dispatch(DrawingCompareActions.manuallyAlignDrawings({drawingPoints}));
+    this.store.dispatch(DrawingCompareActions.manuallyAlignDrawings({ drawingPoints }));
   }
 
   setActiveOverlay(overlay: DrawingOverlay): void {
@@ -88,7 +88,14 @@ export class DrawingCompareFacade {
     rotation: number = 0
   ) {
     this.store.dispatch(
-      DrawingCompareActions.automaticallyAlignDrawings({image1Url, image2Url, features, percent, baseMatrix, rotation})
+      DrawingCompareActions.automaticallyAlignDrawings({
+        image1Url,
+        image2Url,
+        features,
+        percent,
+        baseMatrix,
+        rotation,
+      })
     );
   }
 

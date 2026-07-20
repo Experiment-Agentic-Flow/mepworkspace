@@ -9,8 +9,11 @@ import { StateService } from '../../application-services/state.service';
 })
 // This guard is designed to disallow a user from navigating to a route IF they have a provided feature flag.
 // This is the opposite of the feature-flag guard, which can only allow access.
-export class AntiFeatureFlagGuard  {
-  constructor(private stateService: StateService, private router: Router) {}
+export class AntiFeatureFlagGuard {
+  constructor(
+    private stateService: StateService,
+    private router: Router
+  ) {}
 
   buildTree(url: string): Observable<UrlTree> {
     const tree: UrlTree = this.router.parseUrl(url);

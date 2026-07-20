@@ -21,9 +21,7 @@ describe('ProjectFilesSelectorComponent', () => {
         MockComponent(FoldersTreeViewComponent),
         MockComponent(FileListComponent),
       ],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 
@@ -357,9 +355,7 @@ describe('ProjectFilesSelectorComponent', () => {
       createComponent();
 
       // Set initial value
-      const initialFiles = <any>[
-        { id: 'File_1_Id', name: 'File_1', parentId: 'Folder_1_Id', type: FILE_TYPE },
-      ];
+      const initialFiles = <any>[{ id: 'File_1_Id', name: 'File_1', parentId: 'Folder_1_Id', type: FILE_TYPE }];
       component.filesOrFolders$.next(initialFiles);
 
       // Call ngOnChanges with a different property

@@ -128,9 +128,7 @@ export const partialModelsReducer = createReducer<ModelsState>(
             ? { ...model.activeVersion, ...version, isModelConverted: model.activeVersion.isModelConverted }
             : model.activeVersion,
           versions: model.versions.map((v) =>
-            v.versionNumber === version.versionNumber
-              ? { ...v, ...version, isModelConverted: v.isModelConverted }
-              : v
+            v.versionNumber === version.versionNumber ? { ...v, ...version, isModelConverted: v.isModelConverted } : v
           ),
         };
       }),

@@ -31,10 +31,7 @@ describe('ModelComponent', () => {
         }),
       ],
       declarations: [ModelsContainerComponent, MockComponent(ModelGridComponent), spinnerDirective],
-      providers: [
-        provideZoneChangeDetection(),
-        { provide: ModelsFacade, useValue: modelsFacade },
-      ],
+      providers: [provideZoneChangeDetection(), { provide: ModelsFacade, useValue: modelsFacade }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ModelsContainerComponent);

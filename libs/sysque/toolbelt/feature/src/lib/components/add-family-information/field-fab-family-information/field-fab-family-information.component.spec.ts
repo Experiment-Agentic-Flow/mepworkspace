@@ -142,7 +142,7 @@ describe('FieldFabFamilyInformation', () => {
       updateLocalStorage: jest.fn(),
       getUpdatedProjectParameters: jest.fn(),
       onClickedToOpenProjectData: jest.fn(),
-      setItemToAdd: jest.fn()
+      setItemToAdd: jest.fn(),
     };
 
     acrylicSurfaceService = {
@@ -166,15 +166,13 @@ describe('FieldFabFamilyInformation', () => {
         MockComponent(LineGraphicsComponent),
         MockComponent(CreateServiceTypeComponent),
         MockComponent(DeleteServiceTypeComponent),
-        MockComponent(SysQueContextMenuComponent)
+        MockComponent(SysQueContextMenuComponent),
       ],
-      imports: [
-        CommonModule
-      ],
+      imports: [CommonModule],
       providers: [
-          { provide: ADD_FAMILY_INFORMATION_FACADE_TOKEN, useValue: addFamilyInformationFacadeMock },
-           { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService },
-        provideZoneChangeDetection()
+        { provide: ADD_FAMILY_INFORMATION_FACADE_TOKEN, useValue: addFamilyInformationFacadeMock },
+        { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService },
+        provideZoneChangeDetection(),
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
@@ -205,9 +203,8 @@ describe('FieldFabFamilyInformation', () => {
     const mockConnectors = [{ connector: 'Connector1' }, { connector: 'Connector2' }];
     jest.spyOn(addFamilyInformationFacade, 'getConduitConnectors').mockReturnValue(mockConnectors);
 
-    component.item = item; 
-    component.item.connectorCount = 2,
-    component.item.connectors = 'Connector1 x Connector2'
+    component.item = item;
+    ((component.item.connectorCount = 2), (component.item.connectors = 'Connector1 x Connector2'));
     component.connectorsItems = [];
 
     // Act
@@ -227,9 +224,8 @@ describe('FieldFabFamilyInformation', () => {
 
   it('should not initialize connectors if connectorCount is 0', () => {
     // Arrange
-    component.item = item; 
-    component.item.connectorCount = 0,
-    component.item.connectors = ''
+    component.item = item;
+    ((component.item.connectorCount = 0), (component.item.connectors = ''));
     component.connectorsItems = [];
 
     // Act
@@ -255,23 +251,25 @@ describe('FieldFabFamilyInformation', () => {
           lstSizes: [],
           isPushOption: true,
           index: 0,
-          isPushedChecked: false
+          isPushedChecked: false,
         },
       ],
     };
-    const mockSpy = jest.spyOn(addFamilyInformationFacade, 'getUpdatedProjectParameters').mockReturnValue({ updatedProjectParameters: [paramList] });
+    const mockSpy = jest
+      .spyOn(addFamilyInformationFacade, 'getUpdatedProjectParameters')
+      .mockReturnValue({ updatedProjectParameters: [paramList] });
     jest.spyOn(component, 'validateInput').mockReturnValue(true);
     component.item = item;
-  
+
     // Act
     component.doneClick();
-  
+
     // Assert
     expect(mockSpy).toHaveBeenCalled();
   });
 
   it('should return false and show alert if item name is empty', () => {
-    component.item.name = '' ;
+    component.item.name = '';
     jest.spyOn(component, 'showAlert');
 
     const result = component.validateInput();
@@ -281,7 +279,7 @@ describe('FieldFabFamilyInformation', () => {
   });
 
   it('should return false and show alert if length is visible and item length is less than or equal to 0', () => {
-    component.item.name = 'Test'
+    component.item.name = 'Test';
     component.item.length = '0';
     component.isLengthVisible = true;
     jest.spyOn(component, 'showAlert');
@@ -289,11 +287,14 @@ describe('FieldFabFamilyInformation', () => {
     const result = component.validateInput();
 
     expect(result).toBe(false);
-    expect(component.showAlert).toHaveBeenCalledWith(GlobalConstants.LENGTH_SHOULD_BE_GREATER_THAN_ZERO, AlertStatus.Warning);
+    expect(component.showAlert).toHaveBeenCalledWith(
+      GlobalConstants.LENGTH_SHOULD_BE_GREATER_THAN_ZERO,
+      AlertStatus.Warning
+    );
   });
 
   it('should return true if item name is not empty and length is valid', () => {
-    component.item.name = 'Test'
+    component.item.name = 'Test';
     component.item.length = '10';
     component.isLengthVisible = true;
 
@@ -303,7 +304,7 @@ describe('FieldFabFamilyInformation', () => {
   });
 
   it('should return true if length is not visible and item name is not empty', () => {
-    component.item.name = 'Test'
+    component.item.name = 'Test';
     component.isLengthVisible = false;
 
     const result = component.validateInput();
@@ -494,7 +495,7 @@ describe('FieldFabFamilyInformation', () => {
     component.hideAlert();
 
     // Assert
-    expect(component.warningMessage).toBe("");
+    expect(component.warningMessage).toBe('');
     expect(component.isAlertVisible).toBe(false);
   });
 
@@ -567,11 +568,13 @@ describe('FieldFabFamilyInformation', () => {
       sizeRange: 'mockSizeRange',
       bendRadius: 'mockBendRadius',
       leadLength: 'mockLeadLength',
-      takeUp: 'mockTakeUp'
+      takeUp: 'mockTakeUp',
     };
 
     component.dataGrid = { sizeRangeItems: mockSizeRangeItems };
-    jest.spyOn(addFamilyInformationFacade, 'convertSysqueSizeRangeItemsVMToFieldFab').mockReturnValue(mockFieldFabSizeRange);
+    jest
+      .spyOn(addFamilyInformationFacade, 'convertSysqueSizeRangeItemsVMToFieldFab')
+      .mockReturnValue(mockFieldFabSizeRange);
 
     component.handleDataGridCellChanges();
 
@@ -598,11 +601,13 @@ describe('FieldFabFamilyInformation', () => {
           lstSizes: [],
           isPushOption: true,
           index: 0,
-          isPushedChecked: false
+          isPushedChecked: false,
         },
       ],
     };
-    const mockSpy = jest.spyOn(addFamilyInformationFacade, 'getUpdatedProjectParameters').mockReturnValue({ updatedProjectParameters: [paramList] });
+    const mockSpy = jest
+      .spyOn(addFamilyInformationFacade, 'getUpdatedProjectParameters')
+      .mockReturnValue({ updatedProjectParameters: [paramList] });
     // Act
     component.doneClick();
 
@@ -958,7 +963,7 @@ describe('FieldFabFamilyInformation', () => {
       nominalSize: '',
       userCustomFamilyID: '',
       isFromAdd: false,
-      hangerAsFitting: false
+      hangerAsFitting: false,
     };
 
     jest.spyOn(addFamilyInformationFacade, 'getPatterns').mockReturnValue(of(patterns));
@@ -1012,7 +1017,7 @@ describe('FieldFabFamilyInformation', () => {
   it('should handle error response from saveFamilyInformationInXml', () => {
     // Arrange
     addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(of(null));
-    component.validateInput = jest.fn().mockReturnValue(true);    
+    component.validateInput = jest.fn().mockReturnValue(true);
 
     const paramList: Parameters = {
       parameters: [
@@ -1028,18 +1033,20 @@ describe('FieldFabFamilyInformation', () => {
           lstSizes: [],
           isPushOption: true,
           index: 0,
-          isPushedChecked: false
+          isPushedChecked: false,
         },
       ],
     };
-    
+
     const item = {
       pushParameters: 'param1,param2,param3',
       parameters: paramList,
     };
 
     const mockSpyFamilyItem = jest.spyOn(addFamilyInformationFacade, 'getFamilyInformationItem').mockReturnValue(item);
-    const mockSpy = jest.spyOn(addFamilyInformationFacade, 'getUpdatedProjectParameters').mockReturnValue({ updatedProjectParameters: [paramList] });
+    const mockSpy = jest
+      .spyOn(addFamilyInformationFacade, 'getUpdatedProjectParameters')
+      .mockReturnValue({ updatedProjectParameters: [paramList] });
     const updateLocalStorageSpy = jest.spyOn(addFamilyInformationFacade, 'updateLocalStorage');
 
     // Act

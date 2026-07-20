@@ -1,4 +1,4 @@
-import { ItemLookupTableVariableCell } from "./item-lookup-table-variable-cell";
+import { ItemLookupTableVariableCell } from './item-lookup-table-variable-cell';
 
 describe(ItemLookupTableVariableCell.name, () => {
   let subject: ItemLookupTableVariableCell;
@@ -15,7 +15,7 @@ describe(ItemLookupTableVariableCell.name, () => {
     });
   });
 
-describe('getTitle', () => {
+  describe('getTitle', () => {
     it('should display title', () => {
       subject.setChoiceCode(0);
       expect(subject.getTitle()).toBe('0');

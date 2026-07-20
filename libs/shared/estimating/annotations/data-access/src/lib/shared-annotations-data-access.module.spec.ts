@@ -2,9 +2,9 @@ import { TestBed } from '@angular/core/testing';
 import { SharedAnnotationsDataAccessModule } from './shared-annotations-data-access.module';
 
 describe('SharedAnnotationsDataAccessModule', () => {
-  beforeEach(async() => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [SharedAnnotationsDataAccessModule]
+      imports: [SharedAnnotationsDataAccessModule],
     }).compileComponents();
   });
 

@@ -88,12 +88,9 @@ import { MepEditableFieldComponent } from '@hcworkspace/shared/user-interface/me
     CompareDrawingsToolbarComponent,
     DrawingCompareSetupContainerComponent,
     ScaleChangeNotificationPopUpComponent,
-    DrawingCompareAlignV2ContainerComponent
-  ],
-  exports: [
     DrawingCompareAlignV2ContainerComponent,
-    DrawingCompareSetupContainerComponent
   ],
+  exports: [DrawingCompareAlignV2ContainerComponent, DrawingCompareSetupContainerComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
@@ -102,6 +99,6 @@ import { MepEditableFieldComponent } from '@hcworkspace/shared/user-interface/me
     },
   ],
 })
-
 export class SharedEstimatingDrawingCompareFeatureModule {}
-{}
+{
+}
