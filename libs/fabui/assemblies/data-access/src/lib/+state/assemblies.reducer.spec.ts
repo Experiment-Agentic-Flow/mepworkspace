@@ -42,10 +42,7 @@ describe('assembliesReducer', () => {
   it('should populate assemblies on loadAssembliesSuccess', () => {
     const assemblies = [createAssembly()];
     const pagination = { pageIndex: 0, pageSize: 10, totalItems: 1 };
-    const state = assembliesReducer(
-      initialState,
-      AssembliesActions.loadAssembliesSuccess({ assemblies, pagination })
-    );
+    const state = assembliesReducer(initialState, AssembliesActions.loadAssembliesSuccess({ assemblies, pagination }));
     expect(state.assemblies).toEqual(assemblies);
     expect(state.pagination).toEqual(pagination);
     expect(state.loading).toBe(false);
@@ -53,10 +50,7 @@ describe('assembliesReducer', () => {
   });
 
   it('should set error on loadAssembliesFailure', () => {
-    const state = assembliesReducer(
-      initialState,
-      AssembliesActions.loadAssembliesFailure({ error: 'boom' })
-    );
+    const state = assembliesReducer(initialState, AssembliesActions.loadAssembliesFailure({ error: 'boom' }));
     expect(state.loading).toBe(false);
     expect(state.error).toBe('boom');
   });
@@ -96,10 +90,7 @@ describe('assembliesReducer', () => {
 
   it('should append new assembly on getAssemblySuccess when not in list', () => {
     const assembly = createAssembly({ id: 'asm-new' });
-    const state = assembliesReducer(
-      initialState,
-      AssembliesActions.getAssemblySuccess({ assembly })
-    );
+    const state = assembliesReducer(initialState, AssembliesActions.getAssemblySuccess({ assembly }));
     expect(state.assemblies).toContainEqual(assembly);
   });
 
@@ -132,10 +123,7 @@ describe('assembliesReducer', () => {
 
   it('should add assembly and set createSuccess on createAssemblySuccess', () => {
     const assembly = createAssembly({ id: 'asm-new' });
-    const state = assembliesReducer(
-      initialState,
-      AssembliesActions.createAssemblySuccess({ assembly })
-    );
+    const state = assembliesReducer(initialState, AssembliesActions.createAssemblySuccess({ assembly }));
     expect(state.assemblies).toContainEqual(assembly);
     expect(state.createSuccess).toEqual(assembly);
     expect(state.loading).toBe(false);
@@ -203,10 +191,7 @@ describe('assembliesReducer', () => {
   });
 
   it('should clear isCreationMode on exitCreationMode', () => {
-    const state = assembliesReducer(
-      { ...initialState, isCreationMode: true },
-      AssembliesActions.exitCreationMode()
-    );
+    const state = assembliesReducer({ ...initialState, isCreationMode: true }, AssembliesActions.exitCreationMode());
     expect(state.isCreationMode).toBe(false);
   });
 

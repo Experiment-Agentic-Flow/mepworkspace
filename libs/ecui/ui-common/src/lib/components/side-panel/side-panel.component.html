@@ -1,36 +1,63 @@
-<div #panel id="panel" [class.side-panel-show]="isVisible" [style.width.px]="isVisible ? width : '0'" [style.display]="isVisible ? 'block' : 'none'" 
-    tabindex="-1" *transloco="let tl; read:'sidePanel'"
-    [style.border-left]="pinUp? '1px solid transparent' : '1px solid rgba(0,0,0,.2)'"
-    [style.border-top]="pinUp? '' : '1px solid #E2E2E7'">
-    <!--(focusout)="onFocusOut($event)"-->
-    <div #content id="content" class="d-flex flex-column" [style.width.px]="width" [style.background-color]="backgroundColors"
-        [style.position]="pinUp? 'relative' : ''">
-        <div class="row m-0 title-padding justify-content-between align-items-center">
-            <div class="col panel-title"> {{title}} </div>
-            <div class="col-auto p-0">
-                <!-- Doesn't work
+<div
+  #panel
+  id="panel"
+  [class.side-panel-show]="isVisible"
+  [style.width.px]="isVisible ? width : '0'"
+  [style.display]="isVisible ? 'block' : 'none'"
+  tabindex="-1"
+  *transloco="let tl; read: 'sidePanel'"
+  [style.border-left]="pinUp ? '1px solid transparent' : '1px solid rgba(0,0,0,.2)'"
+  [style.border-top]="pinUp ? '' : '1px solid #E2E2E7'"
+>
+  <!--(focusout)="onFocusOut($event)"-->
+  <div
+    #content
+    id="content"
+    class="d-flex flex-column"
+    [style.width.px]="width"
+    [style.background-color]="backgroundColors"
+    [style.position]="pinUp ? 'relative' : ''"
+  >
+    <div class="row m-0 title-padding justify-content-between align-items-center">
+      <div class="col panel-title">{{ title }}</div>
+      <div class="col-auto p-0">
+        <!-- Doesn't work
                 <icon-button id="pin" icon="push_pin-24px.svg" pressedColor="#009AD9" [pressed]="!pinUp" (click)="togglePin()"
                     title="{{tl('pinUp')}}" pressedTitle="{{tl('pinDown')}}" [isSvgIcon]="true" [isCircular]="true"
                     style="position: relative">
                 </icon-button>-->
-                <!-- Always pinned down 
+        <!-- Always pinned down 
                 <div id="pin" class="pin-button" [style.color]="pinUp? '#7B7A86' : '#009AD9'" [title]="tl(pinUp? 'pinUp' : 'pinDown')"
                     (click)="togglePin()" click-on-enter-or-space tabindex="0">
                     <img id="pin" src="assets/images/push_pin-24px.svg" style="width: 24px; height: 24px"/>
                 </div>-->
-            </div>
-            <div class="col-auto p-0">
-                <icon-button #close id="close" icon="content_close" (click)="hide()" click-on-enter-or-space
-                    data-toggle="tooltip" data-placement="top" title="{{tl('close')}}" [isCircular]="true"
-                    style="position: relative">
-                </icon-button>
-            </div>
-        </div>
-        <!-- The height is required especially for pinned down mode, w/ experimental value -->
-        <div class="row m-0 flex-grow-1" id="panel-content" [style.overflow]="isOverflow? 'inherit' : 'auto'" style="height: calc(100vh - 235px - 3em);">
-            <div class="col p-0">
-                <ng-content></ng-content>
-            </div>
-        </div>
+      </div>
+      <div class="col-auto p-0">
+        <icon-button
+          #close
+          id="close"
+          icon="content_close"
+          (click)="hide()"
+          click-on-enter-or-space
+          data-toggle="tooltip"
+          data-placement="top"
+          title="{{ tl('close') }}"
+          [isCircular]="true"
+          style="position: relative"
+        >
+        </icon-button>
+      </div>
     </div>
+    <!-- The height is required especially for pinned down mode, w/ experimental value -->
+    <div
+      class="row m-0 flex-grow-1"
+      id="panel-content"
+      [style.overflow]="isOverflow ? 'inherit' : 'auto'"
+      style="height: calc(100vh - 235px - 3em)"
+    >
+      <div class="col p-0">
+        <ng-content></ng-content>
+      </div>
+    </div>
+  </div>
 </div>

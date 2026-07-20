@@ -17,11 +17,7 @@ describe('ModelsApiService', () => {
     };
 
     TestBed.configureTestingModule({
-      providers: [
-        ModelsApiService,
-        provideMockStore({}),
-        { provide: ModelsFacade, useValue: facadeMock },
-      ],
+      providers: [ModelsApiService, provideMockStore({}), { provide: ModelsFacade, useValue: facadeMock }],
     });
 
     service = TestBed.inject(ModelsApiService);
@@ -32,30 +28,28 @@ describe('ModelsApiService', () => {
   });
 
   it('should expose modelsLoaded$ from facade', (done) => {
-    service.modelsLoaded$.subscribe(value => {
+    service.modelsLoaded$.subscribe((value) => {
       expect(value).toBe(true);
       done();
     });
   });
 
   it('should expose models$ from facade', (done) => {
-    service.models$.subscribe(models => {
+    service.models$.subscribe((models) => {
       expect(models).toEqual([{ id: '1' } as Model3D]);
       done();
     });
   });
 
   it('should call updateModels on the facade when updateModels is called', () => {
-    const updateRequests: Update3DModelRequest[] = [
-      { id: '1', fieldName: 'name', updatedValue: 'Updated Model Name' }
-    ];
+    const updateRequests: Update3DModelRequest[] = [{ id: '1', fieldName: 'name', updatedValue: 'Updated Model Name' }];
 
     service.updateModels(updateRequests);
 
     expect(facadeMock.updateModels).toHaveBeenCalledWith(updateRequests);
   });
 
-    it('should call handleDeleteModelsSignalRSuccess on the facade', () => {
+  it('should call handleDeleteModelsSignalRSuccess on the facade', () => {
     facadeMock.handleDeleteModelsSignalRSuccess = jest.fn();
     const modelIds = ['model1', 'model2'];
 
@@ -99,5 +93,4 @@ describe('ModelsApiService', () => {
 
     expect(facadeMock.updateModelConversionInProgress).toHaveBeenCalledWith(percentage);
   });
-  
 });

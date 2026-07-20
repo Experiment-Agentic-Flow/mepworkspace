@@ -1,7 +1,12 @@
-<div style="margin:16px 16px 0px 16px;" *transloco="let tl; read:'filterComboBox'">
+<div style="margin: 16px 16px 0px 16px" *transloco="let tl; read: 'filterComboBox'">
   @if (filterSource.useCondition) {
-    <div class="expandCollapse centerVertical" (click)="toggleCondition()" click-on-enter-or-space
-      [tabindex]="!notifyFilterChanged? 0 : -1" [style.cursor]="!notifyFilterChanged? 'pointer' : 'default'">
+    <div
+      class="expandCollapse centerVertical"
+      (click)="toggleCondition()"
+      click-on-enter-or-space
+      [tabindex]="!notifyFilterChanged ? 0 : -1"
+      [style.cursor]="!notifyFilterChanged ? 'pointer' : 'default'"
+    >
       @if (!notifyFilterChanged) {
         @if (!showFilterCondition) {
           <i class="ticons ticons-arrow_drop_down arrow-button"></i>
@@ -10,17 +15,19 @@
           <i class="ticons ticons-arrow_next arrow-button"></i>
         }
       }
-      <span class="{{notifyFilterChanged? 'filter-by1-label': 'filter-by-label'}}" id="bycondition">{{tl('filterByConditions')}}</span>
+      <span class="{{ notifyFilterChanged ? 'filter-by1-label' : 'filter-by-label' }}" id="bycondition">{{
+        tl('filterByConditions')
+      }}</span>
     </div>
     @if (!showFilterCondition || notifyFilterChanged) {
       <div>
-        <div style="border: 1px solid rgba(0,0,0,.2); height: 32px; margin: 1px">
+        <div style="border: 1px solid rgba(0, 0, 0, 0.2); height: 32px; margin: 1px">
           <!-- For some reason, clicking arrow doesn't add show to ul, hence its dropdown is still hidden
           Possibly caused by inside a Bootstrap dropdown???
           <bs-combo-box [itemsSource]="conditions" keyPath="id" textPath="name" icon="wizard-chevron-down.svg"
           height="100%" width="256px" menuWidth="100%" placeholder="Select an item"></bs-combo-box>-->
           <combo-box
-            id="{{id}}-conds"
+            id="{{ id }}-conds"
             includeMagicLabel="false"
             alwaysShowLabel="false"
             icon="wizard-chevron-down.svg"
@@ -28,24 +35,34 @@
             textAlign="left"
             [source]="conditions"
             [selectedValue]="filterSource.conditionId"
-            (onSelected)="onCondChanged($event)">
+            (onSelected)="onCondChanged($event)"
+          >
           </combo-box>
         </div>
-        <filter-condition [id]="id + '-fc'" [condition]="filterSource.condition" (inputChanged)="onCondInputChanged($event)"></filter-condition>
+        <filter-condition
+          [id]="id + '-fc'"
+          [condition]="filterSource.condition"
+          (inputChanged)="onCondInputChanged($event)"
+        ></filter-condition>
       </div>
     }
     <div>
       @if (!notifyFilterChanged) {
-        <hr style="margin: 8px 0px 8px 0px !important; border-top: 1px solid #ebebeb;">
+        <hr style="margin: 8px 0px 8px 0px !important; border-top: 1px solid #ebebeb" />
       } @else {
-        <span style="line-height: 32px;">&nbsp;</span>
+        <span style="line-height: 32px">&nbsp;</span>
       }
     </div>
   }
 
   @if (!hideFilterByValue) {
-    <div class="expandCollapse centerVertical" (click)="onExpandCollapseClick()" click-on-enter-or-space
-      [tabindex]="!notifyFilterChanged? 0 : -1" [style.cursor]="!notifyFilterChanged? 'pointer' : 'default'">
+    <div
+      class="expandCollapse centerVertical"
+      (click)="onExpandCollapseClick()"
+      click-on-enter-or-space
+      [tabindex]="!notifyFilterChanged ? 0 : -1"
+      [style.cursor]="!notifyFilterChanged ? 'pointer' : 'default'"
+    >
       @if (!notifyFilterChanged) {
         @if (!showFilterOptions) {
           <i class="ticons ticons-arrow_drop_down arrow-button"></i>
@@ -54,8 +71,8 @@
           <i class="ticons ticons-arrow_next arrow-button"></i>
         }
       }
-      <span class="{{notifyFilterChanged? 'filter-by1-label': 'filter-by-label'}}" id="byvalue">
-        {{tl('filterByValues')}}
+      <span class="{{ notifyFilterChanged ? 'filter-by1-label' : 'filter-by-label' }}" id="byvalue">
+        {{ tl('filterByValues') }}
       </span>
     </div>
   }
@@ -66,16 +83,22 @@
         <!--Search textbox-->
         @if (filterSource.dispalySource.length) {
           <div class="d-flex flex-row search-outer-div">
-            <div style="font-size: 2em; color: #6A6976">
+            <div style="font-size: 2em; color: #6a6976">
               <i class="ticons ticons-search"></i>
             </div>
             <div class="flex-fill search-div">
-              <input class="search-input" id="{{id}}-value-input" [(ngModel)]="input" maxlength="256" />
+              <input class="search-input" id="{{ id }}-value-input" [(ngModel)]="input" maxlength="256" />
             </div>
             <!-- hidden may not render icon in 2nd popup; needed to clear text input -->
             @if (input.length > 0) {
-              <div (click)="setClearAndFocus()" class="search-cancel" id="clearsearch" tabindex="0" click-on-enter-or-space>
-                <i class="ticons ticons-cancel" style="font-size: 24px;"></i>
+              <div
+                (click)="setClearAndFocus()"
+                class="search-cancel"
+                id="clearsearch"
+                tabindex="0"
+                click-on-enter-or-space
+              >
+                <i class="ticons ticons-cancel" style="font-size: 24px"></i>
               </div>
             }
           </div>
@@ -83,52 +106,98 @@
         <!--Select all & Clear-->
         @if (hasItems) {
           <div style="margin: 16px">
-            <a (click)="selectAll()" click-on-enter-or-space class="link-btn"
-            style="font-size: 12px" id="select-all" tabindex="0">{{tl('selectAll')}}</a>
-            <span style="margin-left: 24px;">&nbsp;</span>
-            <a (click)="clearFilterOption()" click-on-enter-or-space class="link-btn"
-            style="font-size: 12px" id="clear" tabindex="0">{{tl('clear')}}</a>
+            <a
+              (click)="selectAll()"
+              click-on-enter-or-space
+              class="link-btn"
+              style="font-size: 12px"
+              id="select-all"
+              tabindex="0"
+              >{{ tl('selectAll') }}</a
+            >
+            <span style="margin-left: 24px">&nbsp;</span>
+            <a
+              (click)="clearFilterOption()"
+              click-on-enter-or-space
+              class="link-btn"
+              style="font-size: 12px"
+              id="clear"
+              tabindex="0"
+              >{{ tl('clear') }}</a
+            >
           </div>
         }
       } @else {
         <!--Select all & Clear; used in CL -->
-        <div style="margin-top:6px;padding-bottom: 16px;">
-          <a (click)="selectAll()" [ngClass]="filterSource.dispalySource.length > 0? 'link-btn': 'link-btn-disabled'"
-          id="select-all" tabindex="0" click-on-enter-or-space>{{tl('selectAll')}}</a>
-          <span style="margin: 5px 5px;">&nbsp;</span>
-          <a (click)="clearFilterOption()" [ngClass]="filterSource.dispalySource.length > 0? 'link-btn': 'link-btn-disabled'"
-          id="clear" tabindex="0" click-on-enter-or-space>{{tl('clear')}}</a>
+        <div style="margin-top: 6px; padding-bottom: 16px">
+          <a
+            (click)="selectAll()"
+            [ngClass]="filterSource.dispalySource.length > 0 ? 'link-btn' : 'link-btn-disabled'"
+            id="select-all"
+            tabindex="0"
+            click-on-enter-or-space
+            >{{ tl('selectAll') }}</a
+          >
+          <span style="margin: 5px 5px">&nbsp;</span>
+          <a
+            (click)="clearFilterOption()"
+            [ngClass]="filterSource.dispalySource.length > 0 ? 'link-btn' : 'link-btn-disabled'"
+            id="clear"
+            tabindex="0"
+            click-on-enter-or-space
+            >{{ tl('clear') }}</a
+          >
         </div>
         <!--Search textbox-->
         <div class="d-flex flex-row search-outer-div">
-          <div style="font-size: 2em; color: #6A6976">
+          <div style="font-size: 2em; color: #6a6976">
             <i class="ticons ticons-search"></i>
           </div>
           <div class="flex-fill search-div">
-            <input class="search-input" id="{{id}}-value-input" [(ngModel)]="input" maxlength="256"/>
+            <input class="search-input" id="{{ id }}-value-input" [(ngModel)]="input" maxlength="256" />
           </div>
           <!-- hidden may not render icon in 2nd popup; needed to clear text input -->
           @if (input.length > 0) {
-            <div (click)="setClearAndFocus()" class="search-cancel" id="clearsearch" tabindex="0" click-on-enter-or-space>
-              <i class="ticons ticons-cancel" style="font-size: 24px;"></i>
+            <div
+              (click)="setClearAndFocus()"
+              class="search-cancel"
+              id="clearsearch"
+              tabindex="0"
+              click-on-enter-or-space
+            >
+              <i class="ticons ticons-cancel" style="font-size: 24px"></i>
             </div>
           }
         </div>
       }
       <!--Filter Dropdown Options-->
       @if (hasItems) {
-        <div class="filter-size" [style.border]="notifyFilterChanged? '1px solid #EAEAEF' : ''">
-          <ul style="list-style-type:none; margin-left:-50px;" (click)="onClick($event)">
+        <div class="filter-size" [style.border]="notifyFilterChanged ? '1px solid #EAEAEF' : ''">
+          <ul style="list-style-type: none; margin-left: -50px" (click)="onClick($event)">
             @for (filter of filterSource.foundItems; track filter; let row = $index) {
-              <li class="filter-item" tabindex="0" #item id="{{id}}-filter{{row}}-li"
-                (keydown)="onKeyDownFilter($event, item)" (keyup)="onKeyUpFilterChecked($event, filter)" (click)="filterChecked(filter)">
+              <li
+                class="filter-item"
+                tabindex="0"
+                #item
+                id="{{ id }}-filter{{ row }}-li"
+                (keydown)="onKeyDownFilter($event, item)"
+                (keyup)="onKeyUpFilterChecked($event, filter)"
+                (click)="filterChecked(filter)"
+              >
                 <!-- TODO: Hover style -->
                 <div class="dropdown-menu-div text-overflow">
                   <div>
-                    <custom-checkbox [checked]="filter.checked" [value]="filter.value" noFocus="true" id="{{id}}-filter{{row}}-ccb">
+                    <custom-checkbox
+                      [checked]="filter.checked"
+                      [value]="filter.value"
+                      noFocus="true"
+                      id="{{ id }}-filter{{ row }}-ccb"
+                    >
                     </custom-checkbox>
                   </div>
-                  <span class="dropdown-menu-item text-overflow" id="{{id}}-filter{{row}}-text">{{filter.text}}</span>
+                  <span class="dropdown-menu-item text-overflow" id="{{ id }}-filter{{ row }}-text">{{
+                    filter.text
+                  }}</span>
                 </div>
               </li>
             }

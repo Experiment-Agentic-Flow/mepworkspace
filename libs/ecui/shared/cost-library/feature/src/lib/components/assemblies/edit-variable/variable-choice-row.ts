@@ -20,7 +20,7 @@ export class VariableChoiceRow {
 
   // just for having an id to set focus to
   get id(): string {
-    return (this.variableChoice.code ?? "") + "_" + (this.variableChoice.name ?? "");
+    return (this.variableChoice.code ?? '') + '_' + (this.variableChoice.name ?? '');
   }
 
   get name(): string {

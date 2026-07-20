@@ -2295,7 +2295,15 @@ describe('QuantityTakeoffManagerEffects', () => {
         expect(quantityTakeoffService.deleteTakeoffEntries).toHaveBeenCalledWith(
           expect.objectContaining({
             estimateId: 'test-estimate-id',
-            deletionEntries: [{ deletionType: DeletionType.ManualTakeoff, takeoffEntryIdentifiers: [{ id: 'item-1', parentId: '' }, { id: 'item-2', parentId: '' }] }],
+            deletionEntries: [
+              {
+                deletionType: DeletionType.ManualTakeoff,
+                takeoffEntryIdentifiers: [
+                  { id: 'item-1', parentId: '' },
+                  { id: 'item-2', parentId: '' },
+                ],
+              },
+            ],
             updatedParents,
           })
         );

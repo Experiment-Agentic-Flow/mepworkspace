@@ -1,6 +1,10 @@
 <div class="filter-panel-content">
   @if (config().showActiveFiltersBar !== false) {
-    <fabui-active-filters-bar [activeChips]="activeChips()" (chipRemoved)="chipRemoved.emit($event)" (clearAll)="clearAll.emit()">
+    <fabui-active-filters-bar
+      [activeChips]="activeChips()"
+      (chipRemoved)="chipRemoved.emit($event)"
+      (clearAll)="clearAll.emit()"
+    >
     </fabui-active-filters-bar>
   }
 
@@ -80,6 +84,7 @@
             (selectAll)="onSelectAll(section.id, true)"
             (deselectAll)="onSelectAll(section.id, false)"
             (expandedChanged)="onSectionExpandedChanged(section.id, $event)"
+             [preserveInputOrder]="section.preserveInputOrder ?? false"
           >
           </fabui-filter-section>
         }

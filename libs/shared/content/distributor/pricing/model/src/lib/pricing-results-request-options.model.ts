@@ -1,4 +1,4 @@
 export interface PricingResultsRequestOptions {
-    authorizationToken: string;
-    pricingRequestId: string;
+  authorizationToken: string;
+  pricingRequestId: string;
 }

@@ -9,9 +9,7 @@ import { take } from 'rxjs';
   selector: 'mep-ai-schedules-list',
   templateUrl: './ai-schedules-list.component.html',
   styleUrl: './ai-schedules-list.component.scss',
-  imports: [
-    DxTreeViewModule
-  ],
+  imports: [DxTreeViewModule],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
@@ -24,10 +22,10 @@ import { take } from 'rxjs';
 export class AiSchedulesListComponent {
   treeDataSource = signal<any[]>([]);
   checkedItemsChange = output<AISchedule[]>();
-  
+
   @Input() set aiSchedules(schedules: AISchedule[]) {
     if (schedules) {
-      const copiedSchedules = [...schedules]; 
+      const copiedSchedules = [...schedules];
       const transformed = this.convertToTreeViewItems(copiedSchedules);
       this.treeDataSource.set(transformed);
       this.checkedItemsChange.emit(copiedSchedules);
@@ -35,46 +33,47 @@ export class AiSchedulesListComponent {
   }
 
   translatedScheduleCategories: any[] = [];
-  
-  constructor(  
+
+  constructor(
     private translocoService: TranslocoService,
-     @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[]
+    @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[]
   ) {
-     this.translocoService.selectTranslateObject(`${featureScopeName}.scheduleCategories`).pipe(take(1))
-      .subscribe(translations => {
+    this.translocoService
+      .selectTranslateObject(`${featureScopeName}.scheduleCategories`)
+      .pipe(take(1))
+      .subscribe((translations) => {
         this.translatedScheduleCategories = translations;
       });
   }
 
-   // 1. Force nodes to stay open
+  // 1. Force nodes to stay open
   preventCollapse(e: any) {
     e.cancel = true;
   }
 
   convertToTreeViewItems(schedules: AISchedule[]) {
-
     const groupMap = new Map<string, any>();
 
     schedules.sort((a, b) => {
       return a.name.localeCompare(b.name);
     });
 
-    schedules.forEach(item => {
+    schedules.forEach((item) => {
       const categoryName = item.category || ScheduleCategory.Uncategorized;
-      
+
       if (!groupMap.has(categoryName)) {
         groupMap.set(categoryName, {
           id: `category_${categoryName}`,
-          text: this.translatedScheduleCategories[categoryName .toString()],
+          text: this.translatedScheduleCategories[categoryName.toString()],
           expanded: true,
           selected: true,
-          items: []
+          items: [],
         });
       }
       groupMap.get(categoryName).items.push({
         id: item.id,
         text: item.name,
-        data: item // Store original data
+        data: item, // Store original data
       });
     });
 
@@ -84,7 +83,7 @@ export class AiSchedulesListComponent {
     return categoryArray;
   }
 
- onSelectionChanged(e: any) {
+  onSelectionChanged(e: any) {
     const nodes = e.component.getSelectedNodes();
     const selectedItems: AISchedule[] = [];
 
@@ -92,13 +91,8 @@ export class AiSchedulesListComponent {
       if (node.itemData && node.itemData.data) {
         selectedItems.push(node.itemData.data as AISchedule);
       }
-      });
+    });
 
     this.checkedItemsChange.emit(selectedItems);
   }
-
 }
-
-  
-
-

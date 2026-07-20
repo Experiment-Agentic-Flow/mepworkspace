@@ -14,10 +14,7 @@ import {
 } from '@hcworkspace/fabui-design/shop-floor/data-access';
 import { SettingsCheckpointPoolComponent } from './settings-checkpoint-pool.component';
 import { extractModusValue, FeatureVisibilityService } from '@hcworkspace/fabui-design/shared/util';
-import {
-  SettingsShopSetupNavigationService,
-  WorkAreaPanelTab,
-} from './settings-shop-setup-navigation.service';
+import { SettingsShopSetupNavigationService, WorkAreaPanelTab } from './settings-shop-setup-navigation.service';
 
 @Component({
   selector: 'fabui-settings-workflows',
@@ -44,10 +41,14 @@ export class SettingsWorkflowsComponent {
   private readonly shopSetupNav = inject(SettingsShopSetupNavigationService);
 
   readonly showCheckpointPool = computed(
-    () => this.featureVisibility.isVisible('settingsWorkflows')() && this.featureVisibility.isVisible('settingsCheckpointPool')()
+    () =>
+      this.featureVisibility.isVisible('settingsWorkflows')() &&
+      this.featureVisibility.isVisible('settingsCheckpointPool')()
   );
   readonly showWorkflowBuilder = computed(
-    () => this.featureVisibility.isVisible('settingsWorkflows')() && this.featureVisibility.isVisible('settingsWorkflowBuilder')()
+    () =>
+      this.featureVisibility.isVisible('settingsWorkflows')() &&
+      this.featureVisibility.isVisible('settingsWorkflowBuilder')()
   );
   readonly showAnyWorkflowContent = computed(() => this.showCheckpointPool() || this.showWorkflowBuilder());
   readonly canOpenShopStructure = computed(() => this.shopSetupNav.canNavigateTo('shop-structure'));
@@ -97,9 +98,7 @@ export class SettingsWorkflowsComponent {
   });
 
   readonly availablePoolCheckpoints = computed(() =>
-    this.pool.enabledCheckpoints().filter(
-      (cp) => !this.workflowSteps().some((step) => step.checkpointId === cp.id)
-    )
+    this.pool.enabledCheckpoints().filter((cp) => !this.workflowSteps().some((step) => step.checkpointId === cp.id))
   );
 
   constructor() {

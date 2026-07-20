@@ -1,7 +1,7 @@
-import { Component, OnInit, OnDestroy, AfterViewChecked, signal } from "@angular/core";
-import { TranslocoService, TranslocoDirective } from "@jsverse/transloco";
-import { FieldPath, FocusHelper, TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
-import { DataType, SimpleColumnInfo } from "@hcworkspace/ecui/utils-common-model";
+import { Component, OnInit, OnDestroy, AfterViewChecked, signal } from '@angular/core';
+import { TranslocoService, TranslocoDirective } from '@jsverse/transloco';
+import { FieldPath, FocusHelper, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
+import { DataType, SimpleColumnInfo } from '@hcworkspace/ecui/utils-common-model';
 import {
   SnackbarService,
   SnackbarEntryMessageType,
@@ -17,19 +17,22 @@ import {
   TitleBarService,
   TitleBarMode,
   ComboTitleComponent,
-  SpinnerComponent
-} from "@hcworkspace/ecui/ui-common";
+  SpinnerComponent,
+} from '@hcworkspace/ecui/ui-common';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
-import { KeyQuantityTypeService, KeyQuantityTypeDto, KeyQuantityType} from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
-import { KeyQuantityTypeRow } from "../../editing-keyquantitytype-row";
-import { Subject, takeUntil } from "rxjs";
-
+import {
+  KeyQuantityTypeService,
+  KeyQuantityTypeDto,
+  KeyQuantityType,
+} from '@hcworkspace/ecui/shared/keyquantitytypes/data-access';
+import { KeyQuantityTypeRow } from '../../editing-keyquantitytype-row';
+import { Subject, takeUntil } from 'rxjs';
 
 @Component({
-  selector: "twineworkspace-keyquantitytypetable",
-  templateUrl: "./keyquantitytype-table.component.html",
-  styleUrls: ["./keyquantitytype-table.component.scss"],
-  imports: [TranslocoDirective, ComboTitleComponent, TableComponent, SpinnerComponent]
+  selector: 'twineworkspace-keyquantitytypetable',
+  templateUrl: './keyquantitytype-table.component.html',
+  styleUrls: ['./keyquantitytype-table.component.scss'],
+  imports: [TranslocoDirective, ComboTitleComponent, TableComponent, SpinnerComponent],
 })
 export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterViewChecked {
   private unsubscribe = new Subject<void>();
@@ -38,9 +41,9 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
   private focusHelper = new FocusHelper();
   public emptyStateData: EmptyStateData;
   public tableGetRowInfo: TableGetRowInfo;
-  public initialSortFieldName = "";
+  public initialSortFieldName = '';
   public findState: FindState;
-  public textInputFieldNames = [FieldPath.nameof<KeyQuantityTypeRow>("name")];
+  public textInputFieldNames = [FieldPath.nameof<KeyQuantityTypeRow>('name')];
   keyQuantityTypesLoaded: boolean = false;
   keyQuantityTypesLoadError: boolean = false;
   keyQuantityTypeColumnInfos: SimpleColumnInfo[] = [];
@@ -83,7 +86,7 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
     };
 
     findState.getFindStartAt = () => {
-      if ( ! this.selectedKeyQuantityType) {
+      if (!this.selectedKeyQuantityType) {
         return undefined;
       }
 
@@ -92,8 +95,8 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
     };
 
     findState.getCellTextAt = (rowIndex: number, columnIndex: number) => {
-      if ( ! this.allKeyQuantityTypes[rowIndex]) {
-        return "";
+      if (!this.allKeyQuantityTypes[rowIndex]) {
+        return '';
       }
 
       return this.allKeyQuantityTypes[rowIndex].name;
@@ -105,15 +108,23 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
   }
 
   ngOnInit() {
-    this.keyQuantityTypeService.getAllKeyQuantityTypes().pipe(takeUntil(this.unsubscribe)).subscribe(dtos => {
-      this.getAllSucceeded (dtos);
-    }, error => {
-      this.getAllFailed(error);
-    });
+    this.keyQuantityTypeService
+      .getAllKeyQuantityTypes()
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe(
+        (dtos) => {
+          this.getAllSucceeded(dtos);
+        },
+        (error) => {
+          this.getAllFailed(error);
+        }
+      );
   }
 
   getAllSucceeded(dtos: KeyQuantityTypeDto[]) {
-    this.allKeyQuantityTypes = dtos.filter(dto => ! dto.isDeleted).map(dto => new KeyQuantityTypeRow(KeyQuantityType.fromDto(dto)));
+    this.allKeyQuantityTypes = dtos
+      .filter((dto) => !dto.isDeleted)
+      .map((dto) => new KeyQuantityTypeRow(KeyQuantityType.fromDto(dto)));
     // for some reason, Tim wants no row selected when we first open the page
     this.selectedKeyQuantityType = undefined; //this.allKeyQuantityTypes[0];
     this.keyQuantityTypesLoaded = true;
@@ -121,26 +132,26 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
   }
 
   getAllFailed(error) {
-    const localizationMessage = this.translate("loadFailed");
+    const localizationMessage = this.translate('loadFailed');
     this.showSnackbar(localizationMessage, SnackbarEntryMessageType.Error);
     this.keyQuantityTypesLoadError = true;
     this.disableTableCreateButton(true);
     this.initializeEmptyState(error);
   }
 
-  initializeEmptyState(error?: {error: string, status: number}) {
+  initializeEmptyState(error?: { error: string; status: number }) {
     this.emptyStateData = new EmptyStateData();
     if (this.keyQuantityTypesLoadError) {
-      this.emptyStateData.title = this.translate("emptyStateLoadErrorTitle");
-      const errorText = error ? (error.error ? error.error : (error.status ? error.status.toString() : "")) : "";
-      this.emptyStateData.innerText = this.translate("emptyStateLoadErrorText", { errorText: errorText });
-      this.emptyStateData.icon = "sad-faces.svg";
+      this.emptyStateData.title = this.translate('emptyStateLoadErrorTitle');
+      const errorText = error ? (error.error ? error.error : error.status ? error.status.toString() : '') : '';
+      this.emptyStateData.innerText = this.translate('emptyStateLoadErrorText', { errorText: errorText });
+      this.emptyStateData.icon = 'sad-faces.svg';
     } else if (this.keyQuantityTypesLoaded) {
-      this.emptyStateData.title = this.translate("emptyStateNoRowsTitle");
-      this.emptyStateData.innerText = this.translate("emptyStateNoRowsText");
+      this.emptyStateData.title = this.translate('emptyStateNoRowsTitle');
+      this.emptyStateData.innerText = this.translate('emptyStateNoRowsText');
     } else {
-      this.emptyStateData.title = this.translate("emptyStateLoadingTitle");
-      this.emptyStateData.innerText = this.translate("emptyStateLoadingText");
+      this.emptyStateData.title = this.translate('emptyStateLoadingTitle');
+      this.emptyStateData.innerText = this.translate('emptyStateLoadingText');
       this.emptyStateData.icon = EmptyStateData.noIcon;
     }
   }
@@ -158,14 +169,13 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
   }
 
   translate(key: string, optionalParams?: object): string {
-    return this.translation.translate("keyQuantityTypes." + key, optionalParams);
+    return this.translation.translate('keyQuantityTypes.' + key, optionalParams);
   }
 
-
   setupTitleBarItem() {
-    const title = this.translation.translate("keyQuantityTypes.title");
+    const title = this.translation.translate('keyQuantityTypes.title');
     this.titleBarService.titleBarMode = TitleBarMode.Name;
-    this.titleBarService.setTitleBarItem({name: title, id: ""});
+    this.titleBarService.setTitleBarItem({ name: title, id: '' });
   }
 
   languageChanged() {
@@ -179,32 +189,35 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
   loadMemberMoreMenuItems() {
     this.moreMenuItems.clear();
 
-    let moreMenuItem = new DropdownItem(this.translation.translate("delete"));
+    let moreMenuItem = new DropdownItem(this.translation.translate('delete'));
     moreMenuItem.key = MoreKeys.Delete;
-    moreMenuItem.icon = "delete";
+    moreMenuItem.icon = 'delete';
     moreMenuItem.isSvgIcon = false;
-
 
     this.moreMenuItems.push(moreMenuItem);
   }
 
-  invokeCommandOnRow(event: { row: KeyQuantityTypeRow, menuItem: string }) {
+  invokeCommandOnRow(event: { row: KeyQuantityTypeRow; menuItem: string }) {
     if (event && event.menuItem === MoreKeys.Delete) {
-      this.deleteKeyQuantityType(event.row)
+      this.deleteKeyQuantityType(event.row);
     }
   }
 
   deleteKeyQuantityType(item: KeyQuantityTypeRow) {
-
     if (item.isNewItem) {
       this.deleteSucceeded(item);
     } else {
-      this.keyQuantityTypeService.delete(item.keyQuantityType.id).pipe(takeUntil(this.unsubscribe)).subscribe(uselessResult => {
-        this.deleteSucceeded(item);
-      },
-      error => {
-        this.deleteFailed(item, error);
-      });
+      this.keyQuantityTypeService
+        .delete(item.keyQuantityType.id)
+        .pipe(takeUntil(this.unsubscribe))
+        .subscribe(
+          (uselessResult) => {
+            this.deleteSucceeded(item);
+          },
+          (error) => {
+            this.deleteFailed(item, error);
+          }
+        );
     }
   }
 
@@ -221,14 +234,25 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
   }
 
   deleteFailed(item: KeyQuantityTypeRow, error: any) {
-    console.log("delete failed on " + item.id + ":  " + JSON.stringify(error));
+    console.log('delete failed on ' + item.id + ':  ' + JSON.stringify(error));
   }
 
   createColumnInfos() {
     this.keyQuantityTypeColumnInfos = [
       // plus one maxlength so we can validate long names
-      this.createColumnInfo(FieldPath.nameof<KeyQuantityTypeRow>("name"), this.translate("keyQuantityTypesHeader.keyQuantityType"), 60, DataType.String, KeyQuantityTypeDto.constraints.name.maxLength + 1),
-      this.createColumnInfo(FieldPath.nameof<KeyQuantityTypeRow>("lastModified"), this.translate("keyQuantityTypesHeader.dateModified"), 30, DataType.Date),
+      this.createColumnInfo(
+        FieldPath.nameof<KeyQuantityTypeRow>('name'),
+        this.translate('keyQuantityTypesHeader.keyQuantityType'),
+        60,
+        DataType.String,
+        KeyQuantityTypeDto.constraints.name.maxLength + 1
+      ),
+      this.createColumnInfo(
+        FieldPath.nameof<KeyQuantityTypeRow>('lastModified'),
+        this.translate('keyQuantityTypesHeader.dateModified'),
+        30,
+        DataType.Date
+      ),
       //this.createColumnInfo(FieldPath.nameof<KeyQuantityTypeTableRow>("id"), "ID", 30, DataType.String),
     ];
 
@@ -242,7 +266,7 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
     dataType: DataType,
     maxLength?: number
   ): SimpleColumnInfo {
-    const align = dataType === DataType.Number ? "right" : "left";
+    const align = dataType === DataType.Number ? 'right' : 'left';
     const columnInfo = new SimpleColumnInfo(fieldName, label, dataType, width, align);
 
     columnInfo.label = label;
@@ -250,7 +274,7 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
     return columnInfo;
   }
 
-  onRowClick(event: {row: KeyQuantityTypeRow, textInputFieldName: string} ) {
+  onRowClick(event: { row: KeyQuantityTypeRow; textInputFieldName: string }) {
     this.selectedKeyQuantityType = event.row;
   }
 
@@ -266,22 +290,26 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
     this.focusHelper.requestFocusOnId(TableComponent.getTextInputId(this.selectedKeyQuantityType.id, 0));
   }
 
-  validateFieldChange(row: KeyQuantityTypeRow, fieldName: string, newValue: string): { errorCode: string, errorArgs: object } {
+  validateFieldChange(
+    row: KeyQuantityTypeRow,
+    fieldName: string,
+    newValue: string
+  ): { errorCode: string; errorArgs: object } {
     const value = newValue.trim();
-    const error = { errorCode: "", errorArgs: {} };
+    const error = { errorCode: '', errorArgs: {} };
     const rows = this.allKeyQuantityTypes;
-    const isKeyFieldName = fieldName == FieldPath.nameof<KeyQuantityTypeRow>("name");
+    const isKeyFieldName = fieldName == FieldPath.nameof<KeyQuantityTypeRow>('name');
 
     if (isKeyFieldName) {
-      if ( ! value) {
-        if ( ! row.isNewItem) {
-          error.errorCode = "fieldIsRequired";
+      if (!value) {
+        if (!row.isNewItem) {
+          error.errorCode = 'fieldIsRequired';
         }
       } else {
-        const dupValue = rows.find(kqt => kqt != row && kqt.keyQuantityType[fieldName] === value);
+        const dupValue = rows.find((kqt) => kqt != row && kqt.keyQuantityType[fieldName] === value);
 
         if (dupValue) {
-          error.errorCode = "nameAlreadyExists2";
+          error.errorCode = 'nameAlreadyExists2';
         }
       }
     }
@@ -289,7 +317,7 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
     return error;
   }
 
-  onTextEditChanged(event: { row: KeyQuantityTypeRow, fieldName: string, newValue: string }) {
+  onTextEditChanged(event: { row: KeyQuantityTypeRow; fieldName: string; newValue: string }) {
     const keyQuantityTypeRow = event.row;
     const fieldName = event.fieldName;
     const oldValue = keyQuantityTypeRow.keyQuantityType[fieldName];
@@ -297,7 +325,7 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
 
     keyQuantityTypeRow.keyQuantityType[fieldName] = newValue;
     if (oldValue != newValue) {
-      if ( ! keyQuantityTypeRow.isNewItem) {
+      if (!keyQuantityTypeRow.isNewItem) {
         this.updateFieldToService(keyQuantityTypeRow.keyQuantityType, fieldName, newValue);
       } else if (newValue) {
         this.addRecordToService(keyQuantityTypeRow.keyQuantityType);
@@ -308,31 +336,40 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
   updateFieldToService(keyQuantityType: KeyQuantityType, fieldName: string, newValue: string) {
     const patch = new JsonPatch();
     patch.replace(fieldName, newValue);
-    this.keyQuantityTypeService.update(keyQuantityType.id, patch).pipe(takeUntil(this.unsubscribe)).subscribe(result => {
-      if (result) {
-        // copy back the various modified fields like createdBy and dates
-        Object.assign(keyQuantityType, result);
-      }
-    });
+    this.keyQuantityTypeService
+      .update(keyQuantityType.id, patch)
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((result) => {
+        if (result) {
+          // copy back the various modified fields like createdBy and dates
+          Object.assign(keyQuantityType, result);
+        }
+      });
   }
 
   addRecordToService(keyQuantityType: KeyQuantityType) {
-    this.keyQuantityTypeService.add(keyQuantityType).pipe(takeUntil(this.unsubscribe)).subscribe(result => {
-      if (result) {
-        this.selectedKeyQuantityType.isNewItem = false;
-        // copy back the various modified fields like createdBy and dates
-        Object.assign(this.selectedKeyQuantityType.keyQuantityType, result);
-      }
-    });
+    this.keyQuantityTypeService
+      .add(keyQuantityType)
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((result) => {
+        if (result) {
+          this.selectedKeyQuantityType.isNewItem = false;
+          // copy back the various modified fields like createdBy and dates
+          Object.assign(this.selectedKeyQuantityType.keyQuantityType, result);
+        }
+      });
   }
 
   setBreadcrumbs() {
     this.breadcrumbItems.clear();
     this.breadcrumbItems.push(
-      BreadcrumbItem.createRouteItem(this.translation.translate("keyQuantityTypes.breadcrumbTitle"), "/libraries/system-tables")
+      BreadcrumbItem.createRouteItem(
+        this.translation.translate('keyQuantityTypes.breadcrumbTitle'),
+        '/libraries/system-tables'
+      )
     );
     this.breadcrumbItems.push(
-      BreadcrumbItem.createLabelItem(this.translation.translate("keyQuantityTypes.breadcrumbTableName"))
+      BreadcrumbItem.createLabelItem(this.translation.translate('keyQuantityTypes.breadcrumbTableName'))
     );
   }
 

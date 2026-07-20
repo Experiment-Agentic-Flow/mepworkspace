@@ -186,14 +186,6 @@
     "showPointText": "Afficher le texte de puce",
     "hidePointText": "Masquer le texte de puce",
     "searchText": "Recherche de texte",
-    "close": "Fermer",
-    "previousResult": "Résultat précédent",
-    "nextResult": "Résultat suivant",
-    "searchAllDrawings": "Rechercher tous les dessins",
-    "resultsOnAllDrawings": "Résultats sur tous les tirages",
-    "filterDrawings": "Filtrer les dessins",
-    "noDrawingsFound": "Aucun résultat trouvé. Essayez de modifier vos critères de filtrage.",
-    "of": "sur",
     "toast": {
       "warning": {
         "mustBeSameType": "Impossible de terminer la fusion. Sélectionnez le même type d'annotation pour terminer la fusion.",

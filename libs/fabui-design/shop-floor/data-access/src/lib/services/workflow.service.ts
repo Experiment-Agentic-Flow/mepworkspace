@@ -43,7 +43,9 @@ export class WorkflowService {
         const checkpoint = pool.find((cp) => cp.id === entry.checkpointId);
         return checkpoint ? { ...entry, checkpoint } : null;
       })
-      .filter((entry): entry is WorkflowCheckpoint & { checkpoint: NonNullable<typeof entry>['checkpoint'] } => !!entry);
+      .filter(
+        (entry): entry is WorkflowCheckpoint & { checkpoint: NonNullable<typeof entry>['checkpoint'] } => !!entry
+      );
 
     if (options?.includeDisabled) {
       return ordered;

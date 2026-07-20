@@ -11,7 +11,7 @@ export class FlagField {
   }
 
   static clearFlag(value: number, flag: number): number {
-    return (value ?? 0) & (~flag);
+    return (value ?? 0) & ~flag;
   }
 
   // this is handy if you have a boolean value that determines whther to set or clear
@@ -25,5 +25,4 @@ export class FlagField {
 
     return newValue;
   }
-
 }

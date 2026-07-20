@@ -1,9 +1,9 @@
 .showComponent {
-    visibility:visible;
+  visibility: visible;
 }
 .hideComponent {
-    visibility:hidden;
-    display: none;   
+  visibility: hidden;
+  display: none;
 }
 
 .box-system {
@@ -17,14 +17,14 @@
 }
 
 .title {
-  color: #0063A3;
+  color: #0063a3;
   font-size: 24px;
   font-weight: 400;
   display: inline-block;
 }
 
 .title-bar {
-  padding:16px;
+  padding: 16px;
 }
 
 .button-container {
@@ -54,7 +54,7 @@
 }
 
 .toolbar-row {
-  border: 0.5px solid #E2E2E7;
+  border: 0.5px solid #e2e2e7;
 }
 
 .percent-toggle {
@@ -70,7 +70,7 @@
 
 .percent-toggle-label {
   flex-shrink: 0;
-  color: #6A6976;
+  color: #6a6976;
   font-size: 12px;
   font-weight: 700;
   line-height: 18px;
@@ -85,7 +85,7 @@
 
 .percent-toggle-option input {
   margin: 0;
-  accent-color: #0063A3;
+  accent-color: #0063a3;
 }
 
 .percent-toggle-option label {
@@ -93,23 +93,23 @@
   margin-bottom: 0;
   white-space: nowrap;
   cursor: pointer;
-  color: #6A6976;
+  color: #6a6976;
   font-size: 12px;
   font-weight: 400;
   line-height: 18px;
 }
 
 .header-row {
-  background-color: #F1F1F6;
+  background-color: #f1f1f6;
   height: 48px;
   align-content: center;
   cursor: default;
-  border-bottom: 1px solid #B7B9C3;
+  border-bottom: 1px solid #b7b9c3;
 }
 
 .name-header {
   width: 294px;
-  color: #464B52;
+  color: #464b52;
   font-size: 14px;
   font-weight: 600;
   line-height: 24px;
@@ -117,7 +117,7 @@
 
 .last-modified-header {
   width: 328px;
-  color: #464B52;
+  color: #464b52;
   font-size: 14px;
   font-weight: 600;
   line-height: 24px;
@@ -127,7 +127,7 @@
   background-color: white;
   height: 56px;
   font-size: 14px;
-  border-bottom: 1px solid #B7B9C3;
+  border-bottom: 1px solid #b7b9c3;
 }
 
 .settings-sidepanel {
@@ -198,14 +198,14 @@
 .modal-title {
   font-size: 14px;
   font-weight: 600;
-  color: #252A2E;
+  color: #252a2e;
 }
 
 .modal-label {
   font-size: 10px;
   font-weight: 600;
-  color: #464B52;
-  }
+  color: #464b52;
+}
 
 .modal-content {
   border: 1px solid rgba(0, 0, 0, 0.06);
@@ -218,7 +218,7 @@
   margin-bottom: 5px;
 }
 
-.side-panel-collapse{
+.side-panel-collapse {
   width: 95% !important;
 }
 
@@ -240,7 +240,7 @@
 }
 
 .dialog-x {
-  top:-5px;
+  top: -5px;
   position: relative;
 }
 
@@ -255,13 +255,13 @@
   outline: none;
 }
 .dialog-close:hover {
-  background-color: #EEEEEE;
+  background-color: #eeeeee;
 }
 .dialog-close:focus {
-  background-color: #EEEEEE;
+  background-color: #eeeeee;
 }
 .dialog-close:active {
-  background-color: #DDDDDD;
+  background-color: #dddddd;
 }
 
 .dialog-label {
@@ -292,7 +292,7 @@
   height: 32px;
   border: none;
   color: white;
-  background-color:#0063A3;
+  background-color: #0063a3;
   margin-left: 8px;
   padding: 5px;
   font-size: 14px;
@@ -301,21 +301,21 @@
   outline: none;
 }
 .dialog-ok-button:hover {
-  background-color:#1073B3;
+  background-color: #1073b3;
 }
 .dialog-ok-button:focus {
-  background-color:#1073B3;
+  background-color: #1073b3;
 }
 .dialog-ok-button:active {
-  background-color:#005393;
+  background-color: #005393;
 }
 
 .dialog-cancel-button {
   width: 86px;
   height: 32px;
   border: none;
-  color: #252A2E;
-  background-color:#CBCDD6;
+  color: #252a2e;
+  background-color: #cbcdd6;
   margin-left: 8px;
   padding: 5px;
   font-size: 14px;
@@ -324,11 +324,11 @@
   outline: none;
 }
 .dialog-cancel-button:hover {
-  background-color:#DBDDE6;
+  background-color: #dbdde6;
 }
 .dialog-cancel-button:focus {
-  background-color:#DBDDE6;
+  background-color: #dbdde6;
 }
 .dialog-cancel-button:active {
-  background-color:#BBBDC6;
+  background-color: #bbbdc6;
 }

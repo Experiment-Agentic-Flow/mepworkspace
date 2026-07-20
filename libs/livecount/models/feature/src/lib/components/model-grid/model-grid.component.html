@@ -5,11 +5,12 @@
   mepSpinnerPosition="centre"
 >
   @if (isManageModalVisible) {
-    <mep-manage-models 
-      [isAddNewVersion]="isAddNewVersion" 
+    <mep-manage-models
+      [isAddNewVersion]="isAddNewVersion"
       [modelName]="selectedModelForVersioning?.activeVersion?.name"
       [modelId]="selectedModelForVersioning?.id"
-      (close)="onManageModelClose()">
+      (close)="onManageModelClose()"
+    >
     </mep-manage-models>
   }
   @if (isUpdateVersionDialogVisible()) {
@@ -17,13 +18,11 @@
       [model]="selectedModelForVersioning"
       (update)="onUpdateVersionConfirm()"
       (close)="closeUpdateVersionDialog()"
-      (change)="onUpdateVersionChange()">
+      (change)="onUpdateVersionChange()"
+    >
     </mep-update-model-version-dialog>
   }
   <mep-grid id="newModelListGrid" [gridOptions]="gridOptions">
-    <mep-previous-versions 
-      *mepTemplate="let itemData of 'previousVersionsTemplate'" 
-      [model]="itemData.data"
-    />
+    <mep-previous-versions *mepTemplate="let itemData of 'previousVersionsTemplate'" [model]="itemData.data" />
   </mep-grid>
 </div>

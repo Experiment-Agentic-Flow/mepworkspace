@@ -11,7 +11,7 @@ export enum EstimateLoaderLoadMode {
 // NOTE: This is just a quick wrapper around EstimateDataSource to provide
 // an injectable that can be shared in the app.  EstimateDataSource and
 // this class should probably just be one EstimateService or something like that.
-@Injectable({ providedIn: "root" })
+@Injectable({ providedIn: 'root' })
 export class EstimateLoader {
   public loadMongo(estimate: Estimate, parts: EstimateDataSourceParts) {
     try {

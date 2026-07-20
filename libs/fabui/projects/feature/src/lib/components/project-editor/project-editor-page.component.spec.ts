@@ -7,12 +7,12 @@ jest.mock('@trimble-oss/moduswebcomponents-angular', () => {
   }
   return {
     ModusWcButton: makeStub('modus-wc-button'),
-		ModusWcAlert: makeStub('modus-wc-alert'),
+    ModusWcAlert: makeStub('modus-wc-alert'),
     ModusWcCheckbox: makeStub('modus-wc-checkbox'),
     ModusWcDate: makeStub('modus-wc-date'),
     ModusWcFileDropzone: makeStub('modus-wc-file-dropzone'),
     ModusWcIcon: makeStub('modus-wc-icon'),
-		ModusWcSkeleton: makeStub('modus-wc-skeleton'),
+    ModusWcSkeleton: makeStub('modus-wc-skeleton'),
     ModusWcInputFeedback: makeStub('modus-wc-input-feedback'),
     ModusWcInputLabel: makeStub('modus-wc-input-label'),
     ModusWcModal: makeStub('modus-wc-modal'),
@@ -34,45 +34,45 @@ import { ProjectEditorPageComponent } from './project-editor-page.component';
 import { ProjectEditorComponent } from './project-editor/project-editor.component';
 
 @Component({
-	selector: 'fabui-project-editor',
-	standalone: true,
-	template: '',
+  selector: 'fabui-project-editor',
+  standalone: true,
+  template: '',
 })
 class MockProjectEditorComponent {}
 
 describe('ProjectEditorPageComponent', () => {
-	let component: ProjectEditorPageComponent;
-	let fixture: ComponentFixture<ProjectEditorPageComponent>;
+  let component: ProjectEditorPageComponent;
+  let fixture: ComponentFixture<ProjectEditorPageComponent>;
 
-	beforeEach(async () => {
-		jest.resetAllMocks();
-		TestBed.overrideComponent(ProjectEditorPageComponent, {
-			remove: { imports: [ProjectEditorComponent] },
-			add: { imports: [MockProjectEditorComponent] },
-		});
+  beforeEach(async () => {
+    jest.resetAllMocks();
+    TestBed.overrideComponent(ProjectEditorPageComponent, {
+      remove: { imports: [ProjectEditorComponent] },
+      add: { imports: [MockProjectEditorComponent] },
+    });
 
-		await TestBed.configureTestingModule({
-			imports: [ProjectEditorPageComponent],
-		}).compileComponents();
+    await TestBed.configureTestingModule({
+      imports: [ProjectEditorPageComponent],
+    }).compileComponents();
 
-		fixture = TestBed.createComponent(ProjectEditorPageComponent);
-		component = fixture.componentInstance;
-		fixture.detectChanges();
-	});
+    fixture = TestBed.createComponent(ProjectEditorPageComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
 
-	it('should create', () => {
-		expect(component).toBeTruthy();
-	});
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
 
-	it('should render the page layout container', () => {
-		const layout = fixture.debugElement.query(By.css('.project-editor__layout-container'));
+  it('should render the page layout container', () => {
+    const layout = fixture.debugElement.query(By.css('.project-editor__layout-container'));
 
-		expect(layout).toBeTruthy();
-	});
+    expect(layout).toBeTruthy();
+  });
 
-	it('should render the project editor child component', () => {
-		const editor = fixture.debugElement.query(By.css('fabui-project-editor'));
+  it('should render the project editor child component', () => {
+    const editor = fixture.debugElement.query(By.css('fabui-project-editor'));
 
-		expect(editor).toBeTruthy();
-	});
+    expect(editor).toBeTruthy();
+  });
 });

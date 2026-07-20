@@ -6,18 +6,18 @@ import { GroupOverrideDescripOrName } from './group-override-descrip-or-name';
 import { CombineLikeItemsInfo } from './combine-like-items-info';
 import { ViewRow, ViewGroupRow, ViewGroupEndRow } from './view-row';
 import { ViewRec } from './view-rec.interface';
-import { ViewRecGroupType, ViewGroupRec, GroupRowFactory } from './view-group-rec.interface'
-import { SortCompare } from "@hcworkspace/ecui/utils-common-model";
-import { FieldUtils } from "@hcworkspace/ecui/utils-common";
+import { ViewRecGroupType, ViewGroupRec, GroupRowFactory } from './view-group-rec.interface';
+import { SortCompare } from '@hcworkspace/ecui/utils-common-model';
+import { FieldUtils } from '@hcworkspace/ecui/utils-common';
 import { DataType, SortInfo } from '@hcworkspace/ecui/utils-common-model';
-import { TwineException } from "@hcworkspace/ecui/utils-common";
-import { FieldPath } from "@hcworkspace/ecui/utils-common";
-import { ConditionUtils } from "@hcworkspace/ecui/utils-common";
+import { TwineException } from '@hcworkspace/ecui/utils-common';
+import { FieldPath } from '@hcworkspace/ecui/utils-common';
+import { ConditionUtils } from '@hcworkspace/ecui/utils-common';
 
 export enum AddSubtractZero {
   Add = 1,
   Subtract = -1,
-  Zero = 0
+  Zero = 0,
 }
 
 // this is a local class that collates all the detail in a view's sortinfos and conditions etc into a simple class that is easier to code against.
@@ -43,11 +43,12 @@ class TableBuild {
   public numberOfSorts = 0;
   public sorts: ViewSortInfo[];
 
-  constructor(viewRecTypeId: string,
+  constructor(
+    viewRecTypeId: string,
     sorts: ViewSortInfo[],
     addOrderIfMissing: string | undefined, // name of order field
-    grandTotalRowInfo ?: GrandTotalRowInfo) {
-
+    grandTotalRowInfo?: GrandTotalRowInfo
+  ) {
     let orderFieldName: string | undefined;
 
     if (addOrderIfMissing) {
@@ -73,7 +74,7 @@ class TableBuild {
 
       const grouping = sorts[ix].grouping;
 
-      const headings = (grouping === GroupMode.Headings || grouping === GroupMode.HeadingsAndTailTotals);
+      const headings = grouping === GroupMode.Headings || grouping === GroupMode.HeadingsAndTailTotals;
       this.groupByHeading.push(headings);
       if (headings) {
         this.anyHeads = true;
@@ -85,7 +86,7 @@ class TableBuild {
         this.anyHeads = true;
       }
 
-      const tailTotals = (grouping === GroupMode.TailTotals || grouping === GroupMode.HeadingsAndTailTotals);
+      const tailTotals = grouping === GroupMode.TailTotals || grouping === GroupMode.HeadingsAndTailTotals;
       this.groupByTailTotal.push(tailTotals);
 
       if (tailTotals) {
@@ -105,7 +106,9 @@ class TableBuild {
       // add the tiebreaker "order" sort the record implements it
       const sortsPlus: ViewSortInfo[] = sorts.slice(0);
 
-      sortsPlus.push(new ViewSortInfo(viewRecTypeId, orderFieldName, orderFieldName.toTitleCase(), DataType.Number, GroupMode.None));
+      sortsPlus.push(
+        new ViewSortInfo(viewRecTypeId, orderFieldName, orderFieldName.toTitleCase(), DataType.Number, GroupMode.None)
+      );
 
       this.sorts = sortsPlus;
 
@@ -138,7 +141,13 @@ export class ViewTable {
   private _fieldValueCopier: (rec: object, copyFrom: object, fieldName: string) => any;
   private _objectComparer: (record1: object, record2: object, sortInfos: SortCompare[]) => number;
   private _cloner: (copyTo: object, copyFrom: object) => void;
-  private _rowCreatedNotify: (record: object, row: ViewRow, index?: number, records?: object[], rows?: ViewRow[]) => void;
+  private _rowCreatedNotify: (
+    record: object,
+    row: ViewRow,
+    index?: number,
+    records?: object[],
+    rows?: ViewRow[]
+  ) => void;
   private _objectTotalsCompleteNotify: (record: object, row: ViewRow, rowData: object) => void;
   private _objectTotalsAddSubtractZero: (toRec: object, fromRec: object, operation: number) => void;
   private _orderOverride: (toRec: object, fieldName: string, dataType: DataType, value: any) => number;
@@ -146,9 +155,8 @@ export class ViewTable {
   // Moved to condition-utils.ts: private _conditionSetOfValues: ViewConditionInfo;
 
   constructor(viewRecTypeId?: string, items?: ViewRec[], factory?: GroupRowFactory, groupRowFactoryParams?: any) {
-
     this._viewRecs = items ? items : new Array<ViewRec>();
-    this._viewRecTypeId = viewRecTypeId ? viewRecTypeId : "";
+    this._viewRecTypeId = viewRecTypeId ? viewRecTypeId : '';
     if (factory) {
       this._groupRowFactory = factory;
     }
@@ -188,7 +196,9 @@ export class ViewTable {
     this._cloner = cloner;
   }
 
-  public set rowCreatedNotify(callback: (record: object, row: ViewRow, index?: number, records?: object, rows?: ViewRow[]) => void) {
+  public set rowCreatedNotify(
+    callback: (record: object, row: ViewRow, index?: number, records?: object, rows?: ViewRow[]) => void
+  ) {
     this._rowCreatedNotify = callback;
   }
 
@@ -225,7 +235,6 @@ export class ViewTable {
   }
 
   public getViewRecByIndex(rowIndex: number): ViewRec | undefined {
-
     if (rowIndex < 0 || rowIndex >= this._rows.length) {
       return undefined;
     }
@@ -234,7 +243,6 @@ export class ViewTable {
   }
 
   public getRowByIndex(rowIndex: number): ViewRow | undefined {
-
     if (rowIndex < 0 || rowIndex >= this._rows.length) {
       return undefined;
     }
@@ -258,7 +266,7 @@ export class ViewTable {
   }
 
   public getRowIndexFromId(id: string): number {
-    if (!id.startsWith("@") && id.length < 8) {
+    if (!id.startsWith('@') && id.length < 8) {
       // The actual row index was stored in the id for undoable changes
       // because row ids don't persist.
       return parseInt(id, 10);
@@ -285,7 +293,7 @@ export class ViewTable {
 
   public addToViewRecs(viewRecTypeId: string, viewRecs: ViewRec[]): void {
     if (viewRecs) {
-      viewRecs.forEach(vr => this._viewRecs.push(vr));
+      viewRecs.forEach((vr) => this._viewRecs.push(vr));
     }
   }
 
@@ -294,8 +302,8 @@ export class ViewTable {
     if (viewRecIds) {
       let index = 0;
       // gather all the indexes of the viewrecs that match any id to delete
-      this._viewRecs.forEach(viewRec => {
-        if (viewRec && viewRecIds.some(id => id === viewRec.id)) {
+      this._viewRecs.forEach((viewRec) => {
+        if (viewRec && viewRecIds.some((id) => id === viewRec.id)) {
           indexes.push(index);
         }
         ++index;
@@ -313,9 +321,9 @@ export class ViewTable {
       index = 0;
       indexes.clear();
       // gather all the indexes of the viewrecs that match any id to delete
-      this._rows.forEach(row => {
+      this._rows.forEach((row) => {
         const viewRec = row.dataItem as ViewRec;
-        if (viewRec && viewRecIds.some(id => id === viewRec.id)) {
+        if (viewRec && viewRecIds.some((id) => id === viewRec.id)) {
           indexes.push(index);
         }
         ++index;
@@ -336,7 +344,6 @@ export class ViewTable {
   // We actually allow "gaps" in the grouping (e.g Sort[0] groups and Sort[2] groups but Sort[1] does not).  We will return 3 because
   // users of this routine don't care about gap's.  They want know how many working recs they need to prepare for grouping, indexed by level.
   private getNumberOfGroupLevels(sorts: ViewSortInfo[]): number {
-
     let groupCount = 0;
     for (let ix = 0; ix < sorts.length; ++ix) {
       if (sorts[ix].grouping !== GroupMode.None) {
@@ -364,7 +371,12 @@ export class ViewTable {
       const rows = this._rows;
       const numberOfRecs = rows.length;
       const templateItem: ViewRec = numberOfRecs <= 0 ? undefined : rows[0].dataItem;
-      const grandWorkingRec = this._groupRowFactory(true, this._groupRowFactoryParams, templateItem, ViewRecGroupType.GrandTotal);
+      const grandWorkingRec = this._groupRowFactory(
+        true,
+        this._groupRowFactoryParams,
+        templateItem,
+        ViewRecGroupType.GrandTotal
+      );
       const workingHeadTotalRecs: ViewGroupRec[] = [];
       const workingRecs: ViewGroupRec[] = [];
       const workingAssemblyHeaderRecs: ViewGroupRec[] = [];
@@ -375,7 +387,12 @@ export class ViewTable {
       for (let ix = 0; ix < sorts.length; ++ix) {
         // create places to hold total for tailtoals records, but not headtoatals cuz we work from top to bottom
         if (sorts[ix].grouping === GroupMode.HeadingsAndTailTotals || sorts[ix].grouping === GroupMode.TailTotals) {
-          workingRecs[ix] = this._groupRowFactory(false, this._groupRowFactoryParams, templateItem, ViewRecGroupType.TailTotal);
+          workingRecs[ix] = this._groupRowFactory(
+            false,
+            this._groupRowFactoryParams,
+            templateItem,
+            ViewRecGroupType.TailTotal
+          );
           workingRecs[ix].groupType = ViewRecGroupType.TailTotal;
           workingRecs[ix].level = ix;
           workingRecs[ix].sorts = sorts;
@@ -388,8 +405,9 @@ export class ViewTable {
       for (let ix = 0; ix < numberOfRecs; ++ix) {
         const item: ViewGroupRec = rows[ix].dataItem;
         let groupType = ViewRecGroupType.None;
-        if (item && item.hasOwnProperty("groupType")) { // TODO: this is not generic enough, needs o be better
-          groupType = item["groupType"];
+        if (item && item.hasOwnProperty('groupType')) {
+          // TODO: this is not generic enough, needs o be better
+          groupType = item['groupType'];
         }
 
         rowIndex = ix;
@@ -414,7 +432,6 @@ export class ViewTable {
           if (grandWorkingRec) {
             this.addToTotals(grandWorkingRec, item, totalingFieldNames);
           }
-
         } else if (groupType === ViewRecGroupType.Heading) {
           this.zeroOutTotals(item, totalingFieldNames);
         } else if (item.groupType === ViewRecGroupType.HeadTotal) {
@@ -432,12 +449,12 @@ export class ViewTable {
           workingRecs[itemLevel].level = itemLevel;
           workingRecs[itemLevel].sorts = sorts;
         } else if (item.groupType === ViewRecGroupType.ParentHeader) {
-          const itemLevel = 0;//item.level;
+          const itemLevel = 0; //item.level;
 
           this.zeroOutTotals(item, totalingFieldNames);
           workingAssemblyHeaderRecs[itemLevel] = item;
         } else if (item.groupType === ViewRecGroupType.ParentFooter) {
-          const itemLevel = 0;//item.level;
+          const itemLevel = 0; //item.level;
           if (workingAssemblyHeaderRecs[itemLevel]) {
             this.totalsComplete(workingAssemblyHeaderRecs[itemLevel]);
             workingAssemblyHeaderRecs.splice(0, 1);
@@ -462,7 +479,6 @@ export class ViewTable {
           this.copyTotals(workingHeadTotalRecs[ix], workingRecs[ix], totalingFieldNames);
           this.totalsComplete(workingHeadTotalRecs[ix]);
         }
-
       }
 
       if (grandWorkingRec && grandTotalRow) {
@@ -499,23 +515,16 @@ export class ViewTable {
     return true;
   }
 
-  createSeparatorRow(
-    sorts: ViewSortInfo[],
-    level: number): ViewRow {
-
-    return this.createGroupRow(
-      sorts,
-      ViewRecGroupType.Separator,
-      level,
-      undefined);
+  createSeparatorRow(sorts: ViewSortInfo[], level: number): ViewRow {
+    return this.createGroupRow(sorts, ViewRecGroupType.Separator, level, undefined);
   }
 
   private createGroupRow(
     sorts: ViewSortInfo[],
     groupType: ViewRecGroupType,
     level: number,
-    copyFrom?: ViewRec): ViewRow {
-
+    copyFrom?: ViewRec
+  ): ViewRow {
     let groupRow: ViewGroupRow | ViewRow | undefined;
 
     try {
@@ -529,10 +538,11 @@ export class ViewTable {
       viewRec.level = level;
 
       if (copyFrom !== undefined) {
-        if (groupType === ViewRecGroupType.HeadTotal ||
-                    groupType === ViewRecGroupType.TailTotal ||
-                    groupType === ViewRecGroupType.Heading) {
-
+        if (
+          groupType === ViewRecGroupType.HeadTotal ||
+          groupType === ViewRecGroupType.TailTotal ||
+          groupType === ViewRecGroupType.Heading
+        ) {
           // a group row needs to contain a copy of all the fields it will display
           for (let ix = 0; ix <= levelsToCopy; ix++) {
             const sort = sorts[ix];
@@ -550,21 +560,33 @@ export class ViewTable {
 
             if (groupDescripOrName) {
               const fieldNames = FieldUtils.getCurlyKeyFieldNames(groupDescripOrName.display);
-              fieldNames.forEach(fieldName => {
+              fieldNames.forEach((fieldName) => {
                 this.copyFieldValue(viewRec, copyFrom, fieldName);
               });
 
-              let value = FieldUtils.resolveFieldNameCurlyKeys(copyFrom, {getFieldValue: this.getFieldValue}, groupDescripOrName.display, groupDescripOrName.dataType, groupDescripOrName.dataTypeMap);
+              let value = FieldUtils.resolveFieldNameCurlyKeys(
+                copyFrom,
+                { getFieldValue: this.getFieldValue },
+                groupDescripOrName.display,
+                groupDescripOrName.dataType,
+                groupDescripOrName.dataTypeMap
+              );
               if (groupDescripOrName.displayUnassigned && groupDescripOrName.fieldNameTestUnassigned) {
                 let isUnassigned = false;
                 const valueTest = this.getFieldValue(copyFrom, groupDescripOrName.fieldNameTestUnassigned);
                 isUnassigned = !!valueTest; // a falsy value is typically "unassigned"
                 if (groupDescripOrName.truthyValueMeansUnassigned) {
-                  isUnassigned = ! isUnassigned;
+                  isUnassigned = !isUnassigned;
                 } // however, user of the grid might have a case where a truthy value is "unassigned"
 
                 if (isUnassigned) {
-                  value = FieldUtils.resolveFieldNameCurlyKeys(copyFrom, {getFieldValue: this.getFieldValue}, groupDescripOrName.displayUnassigned, groupDescripOrName.dataType, groupDescripOrName.dataTypeMap);
+                  value = FieldUtils.resolveFieldNameCurlyKeys(
+                    copyFrom,
+                    { getFieldValue: this.getFieldValue },
+                    groupDescripOrName.displayUnassigned,
+                    groupDescripOrName.dataType,
+                    groupDescripOrName.dataTypeMap
+                  );
                 }
               }
 
@@ -578,12 +600,16 @@ export class ViewTable {
       viewRec.groupType = groupType;
       viewRec.level = level;
 
-      if (groupType === ViewRecGroupType.HeadTotal || groupType === ViewRecGroupType.Heading || groupType === ViewRecGroupType.TailTotal) {
+      if (
+        groupType === ViewRecGroupType.HeadTotal ||
+        groupType === ViewRecGroupType.Heading ||
+        groupType === ViewRecGroupType.TailTotal
+      ) {
         viewRec.sorts = sorts;
       }
 
       // Note: tailTotals and separators cannot be a wijmo GroupRow. use regular wijmo Row
-      if ((groupType === ViewRecGroupType.HeadTotal || groupType === ViewRecGroupType.Heading)) {
+      if (groupType === ViewRecGroupType.HeadTotal || groupType === ViewRecGroupType.Heading) {
         const row = new ViewGroupRow();
         row.level = level;
         row.isCollapsed = false;
@@ -628,7 +654,13 @@ export class ViewTable {
   }
 
   private createCombinedItemRow(viewRecCopyFrom: ViewRec, combineLikeItemsInfo: CombineLikeItemsInfo): ViewRow {
-    const viewRec = this._groupRowFactory(false, this._groupRowFactoryParams, viewRecCopyFrom, ViewRecGroupType.CombinedTotal, combineLikeItemsInfo);
+    const viewRec = this._groupRowFactory(
+      false,
+      this._groupRowFactoryParams,
+      viewRecCopyFrom,
+      ViewRecGroupType.CombinedTotal,
+      combineLikeItemsInfo
+    );
     viewRec.groupType = ViewRecGroupType.CombinedTotal;
     const combinedItemRow = new ViewRow();
 
@@ -645,7 +677,11 @@ export class ViewTable {
   // we support two sets of conditions for the following reason: we want to support user definable conditions, where the user gets
   // to create a condition set via UI, but also internal conditions that are create din code to solve a particular
   // case where including or excluding items is required
-  getConditionedViewRecs(viewRecs: ViewRec[], conditions1: ViewConditionInfo[], conditions2: ViewConditionInfo[]): ViewRec[] {
+  getConditionedViewRecs(
+    viewRecs: ViewRec[],
+    conditions1: ViewConditionInfo[],
+    conditions2: ViewConditionInfo[]
+  ): ViewRec[] {
     let numberOfConditions = 0;
     const viewRecsOut: ViewRec[] = [];
 
@@ -661,8 +697,8 @@ export class ViewTable {
       conditions2 = [];
     }
 
-    viewRecs.forEach(viewRec => {
-      const isDeleted = false;//TODO: viewRec.isDeleted;
+    viewRecs.forEach((viewRec) => {
+      const isDeleted = false; //TODO: viewRec.isDeleted;
       // TODO add notion of viewInfo that can display deleted
 
       let matchesConditions = !isDeleted;
@@ -722,8 +758,10 @@ export class ViewTable {
           groupRows.push(row);
         } else if (row instanceof ViewGroupEndRow) {
           row.groupHeaderRow = groupRows[row.level];
-          if ( ! groupRows[row.level]) {
-            console.log("sortViewRecsIntoRows: failed to find group header row for level:" + row.level + " at index: " + index);
+          if (!groupRows[row.level]) {
+            console.log(
+              'sortViewRecsIntoRows: failed to find group header row for level:' + row.level + ' at index: ' + index
+            );
           } else {
             groupRows[row.level].groupFooterRow = row;
           }
@@ -802,29 +840,29 @@ export class ViewTable {
     */
 
   // check for two values being different, but resolve undefined into appropriate default value
-  static valuesAreDifferent(value1: number | boolean | string, value2:number | boolean | string): boolean {
+  static valuesAreDifferent(value1: number | boolean | string, value2: number | boolean | string): boolean {
     let diff = value1 !== value2;
 
     if (diff) {
       const typeofValue1 = typeof value1;
       const typeofValue2 = typeof value2;
 
-      const missingValue1 = (typeofValue1 === "undefined" || value1 == null);
-      const missingValue2 = (typeofValue2 === "undefined" || value2 == null);
+      const missingValue1 = typeofValue1 === 'undefined' || value1 == null;
+      const missingValue2 = typeofValue2 === 'undefined' || value2 == null;
       if (missingValue1) {
-        if (typeofValue2 === "number") {
+        if (typeofValue2 === 'number') {
           diff = value2 !== 0;
-        } else if (typeofValue2 === "string") {
-          diff = value2 !== "";
-        } else if (typeofValue2 === "boolean") {
+        } else if (typeofValue2 === 'string') {
+          diff = value2 !== '';
+        } else if (typeofValue2 === 'boolean') {
           diff = value2 !== false;
         }
       } else if (missingValue2) {
-        if (typeofValue1 === "number") {
+        if (typeofValue1 === 'number') {
           diff = value1 !== 0;
-        } else if (typeofValue1 === "string") {
-          diff = value1 !== "";
-        } else if (typeofValue1 === "boolean") {
+        } else if (typeofValue1 === 'string') {
+          diff = value1 !== '';
+        } else if (typeofValue1 === 'boolean') {
           diff = value1 !== false;
         }
       }
@@ -843,11 +881,20 @@ export class ViewTable {
   // to create a condition set via UI, but also internal conditions that are created in code to solve a particular
   // case where including or excluding items is required
 
-  public createSortedAndGroupedRows(sorts: ViewSortInfo[], conditions1: ViewConditionInfo[], conditions2: ViewConditionInfo[], totalingFieldNames: string[] = [], combineLikeItemsInfo?: CombineLikeItemsInfo, grandTotalRowInfo?: GrandTotalRowInfo): ViewRow[] {
+  public createSortedAndGroupedRows(
+    sorts: ViewSortInfo[],
+    conditions1: ViewConditionInfo[],
+    conditions2: ViewConditionInfo[],
+    totalingFieldNames: string[] = [],
+    combineLikeItemsInfo?: CombineLikeItemsInfo,
+    grandTotalRowInfo?: GrandTotalRowInfo
+  ): ViewRow[] {
     const viewRecs = this._viewRecs;
     const viewRecTypeId = this._viewRecTypeId;
     const noSorts = sorts === undefined || sorts.length === 0;
-    const noConditions = (conditions1 === undefined || conditions1.length === 0) && (conditions2 === undefined || conditions2.length === 0);
+    const noConditions =
+      (conditions1 === undefined || conditions1.length === 0) &&
+      (conditions2 === undefined || conditions2.length === 0);
 
     if (viewRecs.length === 0) {
       return [];
@@ -855,7 +902,7 @@ export class ViewTable {
 
     const addOrderField = this._orderFieldName;
 
-    if (noSorts && grandTotalRowInfo === undefined && noConditions && ! addOrderField) {
+    if (noSorts && grandTotalRowInfo === undefined && noConditions && !addOrderField) {
       let createdRows = this.createRows();
 
       if (combineLikeItemsInfo?.criteriaFieldInfos.length && createdRows.length) {
@@ -869,7 +916,7 @@ export class ViewTable {
     const tableBuild = new TableBuild(viewRecTypeId, sorts, addOrderField, grandTotalRowInfo);
     // TableCreation might create a modified copy of the sort sent in if there is an orderfield
     sorts = tableBuild.sorts;
-    sorts.forEach(s => didSeps.push(false));
+    sorts.forEach((s) => didSeps.push(false));
 
     const numberOfSorts = sorts.length;
 
@@ -882,7 +929,11 @@ export class ViewTable {
         tableBuild.showGrandTotal = false;
       } // TODO: decide if this is what we want
 
-      if (!(tableBuild.anyHeads || tableBuild.anyTails || tableBuild.anySeps) || !this._groupRowFactory || sortedRows.length === 0) {
+      if (
+        !(tableBuild.anyHeads || tableBuild.anyTails || tableBuild.anySeps) ||
+        !this._groupRowFactory ||
+        sortedRows.length === 0
+      ) {
         newRows = sortedRows;
       } else {
         let sortedRowsIndex = 0;
@@ -954,7 +1005,6 @@ export class ViewTable {
           sortedRowsIndex++;
 
           if (transition > 0) {
-
             if (tableBuild.anySeps) {
               for (let ix = 0; ix < numberOfSorts; ++ix) {
                 didSeps[ix] = false;
@@ -980,7 +1030,9 @@ export class ViewTable {
               // do any heading rows before the next item
               for (let headLevel = transition - 1; headLevel < numberOfSorts; ++headLevel) {
                 if (tableBuild.groupByHeading[headLevel] || tableBuild.groupByHeadTotal[headLevel]) {
-                  const groupType = tableBuild.groupByHeading[headLevel] ? ViewRecGroupType.Heading : ViewRecGroupType.HeadTotal;
+                  const groupType = tableBuild.groupByHeading[headLevel]
+                    ? ViewRecGroupType.Heading
+                    : ViewRecGroupType.HeadTotal;
                   if (tableBuild.anySeps) {
                     if (tableBuild.numberOfSeparators[headLevel] && !didSeps[headLevel]) {
                       for (let ixSep = 0; ixSep < tableBuild.numberOfSeparators[headLevel]; ++ixSep) {
@@ -1054,7 +1106,11 @@ export class ViewTable {
   }
 
   // copy the input sortedRows element one by one into a new array and combine like items as we go
-  combineLikeItems(sortedRows: ViewRow[], totalingFieldNames: string[], combineLikeItemsInfo: CombineLikeItemsInfo): ViewRow[] {
+  combineLikeItems(
+    sortedRows: ViewRow[],
+    totalingFieldNames: string[],
+    combineLikeItemsInfo: CombineLikeItemsInfo
+  ): ViewRow[] {
     const fieldInfos = combineLikeItemsInfo.criteriaFieldInfos;
     const newRows: ViewRow[] = [];
 
@@ -1064,7 +1120,7 @@ export class ViewTable {
 
     let sortedRowsIndex = 0;
 
-    let lastNewRow = sortedRows[sortedRowsIndex]
+    let lastNewRow = sortedRows[sortedRowsIndex];
     ++sortedRowsIndex;
     newRows.push(lastNewRow);
 
@@ -1077,14 +1133,19 @@ export class ViewTable {
 
       // Is the last item added to the newRows array a group row that is not a combined item row? Or is the next sortedRow item a group row?
       // If so, we can just copy that next sortedRow item over, no possibility of combining
-      if ((lastNewRow.dataItem?.groupType && lastNewRow.dataItem.groupType != ViewRecGroupType.CombinedTotal) || rowNext.dataItem?.groupType) {
+      if (
+        (lastNewRow.dataItem?.groupType && lastNewRow.dataItem.groupType != ViewRecGroupType.CombinedTotal) ||
+        rowNext.dataItem?.groupType
+      ) {
         ++sortedRowsIndex;
         lastNewRow = rowNext;
         newRows.push(lastNewRow);
         continue;
       }
 
-      viewRecCurrent = lastNewRow.combinedLikeItems?.length ? lastNewRow.combinedLikeItems[0].dataItem : lastNewRow.dataItem;
+      viewRecCurrent = lastNewRow.combinedLikeItems?.length
+        ? lastNewRow.combinedLikeItems[0].dataItem
+        : lastNewRow.dataItem;
       viewRecNext = rowNext.dataItem;
 
       let canCombine = true;
@@ -1129,12 +1190,12 @@ export class ViewTable {
       if (row.dataItem?.groupType === ViewRecGroupType.CombinedTotal) {
         if (combineLikeItemsInfo.prefixedFieldName) {
           const countText = row.combinedLikeItems.length.toString();
-          const prefix = combineLikeItemsInfo.prefixTemplate.replace("2", countText);
+          const prefix = combineLikeItemsInfo.prefixTemplate.replace('2', countText);
           const firstChildItem = row.combinedLikeItems[0].dataItem;
           // grab the value of the first child item's prefixedFieldName (normally this would the description field)
-          const descripOrName = firstChildItem[combineLikeItemsInfo.prefixedFieldName] ?? "";
+          const descripOrName = firstChildItem[combineLikeItemsInfo.prefixedFieldName] ?? '';
           // make the same field on the combine row be the childs value but prefixed with the count
-          row.dataItem[combineLikeItemsInfo.prefixedFieldName] = prefix + " " + descripOrName;
+          row.dataItem[combineLikeItemsInfo.prefixedFieldName] = prefix + ' ' + descripOrName;
         }
 
         // inform the row that any totaling action is done, so the row can do any internal recalculations
@@ -1234,9 +1295,14 @@ export class ViewTable {
     }
   }
 
-  private addSubtractZeroTotals(totalingFieldNames: string[], toRec: object, fromRec: object, mode: AddSubtractZero): void {
+  private addSubtractZeroTotals(
+    totalingFieldNames: string[],
+    toRec: object,
+    fromRec: object,
+    mode: AddSubtractZero
+  ): void {
     if (totalingFieldNames) {
-      totalingFieldNames.forEach(fieldName => {
+      totalingFieldNames.forEach((fieldName) => {
         this.addSubtractZeroField(toRec, fromRec, mode, fieldName);
       });
     }
@@ -1248,15 +1314,15 @@ export class ViewTable {
     } else {
       let fromValue = this.getFieldValue(fromRec, fieldName);
       let isFromNumber = false;
-      if ( ! fromValue) {
+      if (!fromValue) {
         fromValue = 0;
         isFromNumber = true;
       } else {
         const fromType = typeof fromValue;
 
-        isFromNumber = (fromType === "number");
+        isFromNumber = fromType === 'number';
 
-        if ( ! isFromNumber) {
+        if (!isFromNumber) {
           fromValue = 0;
           isFromNumber = true;
         }
@@ -1265,7 +1331,7 @@ export class ViewTable {
       if (isFromNumber) {
         let toVal = this.getFieldValue(toRec, fieldName);
 
-        if ( ! toVal || typeof (toVal) !== "number") {
+        if (!toVal || typeof toVal !== 'number') {
           //this.setFieldValue(toRec, fieldName, 0);
           toVal = 0;
         }
@@ -1274,7 +1340,7 @@ export class ViewTable {
           case AddSubtractZero.Add:
             toVal = toVal + fromValue;
             break;
-                    /* TODO: Uncomment when needed
+          /* TODO: Uncomment when needed
                     case AddSubtractZero.Subtract:
                         toVal = toVal - fromValue;
                         break;*/

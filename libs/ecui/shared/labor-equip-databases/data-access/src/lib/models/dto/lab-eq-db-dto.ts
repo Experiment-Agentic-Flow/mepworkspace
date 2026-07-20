@@ -1,10 +1,10 @@
 export enum LabEqType {
   Labor,
-  Equipment
+  Equipment,
 }
 
 export class LabEqDbDto {
-  static constraints = {name: {minLength: 3, maxLength: 80}};
+  static constraints = { name: { minLength: 3, maxLength: 80 } };
   id: string;
   name: string;
   type: LabEqType;

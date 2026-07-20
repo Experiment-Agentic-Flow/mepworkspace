@@ -10,18 +10,28 @@ import { GrandTotalRowInfo } from './grand-total-row-info';
 import { CombineLikeItemsInfo } from './combine-like-items-info';
 import { DataType, SortCompare, ConditionCriteria, FieldInfo } from '@hcworkspace/ecui/utils-common-model';
 import { ViewRow, ViewGroupRow, ViewGroupEndRow } from './view-row';
-import { ConditionUtils, } from '@hcworkspace/ecui/utils-common';
+import { ConditionUtils } from '@hcworkspace/ecui/utils-common';
 import { TestBed } from '@angular/core/testing';
 import { Guid } from 'guid-typescript';
 
 class SimpleGroupRec implements ViewGroupRec {
-  constructor(public id: string, public name: string, public quantity: number, public quantity2 = 0) {}
+  constructor(
+    public id: string,
+    public name: string,
+    public quantity: number,
+    public quantity2 = 0
+  ) {}
 
   level: number;
   groupType: ViewRecGroupType;
   sorts: ViewSortInfo[]; // can be used by the record to display group rows the way it wants
 
-  static factory(forTotalize: boolean, params: any, template: object, viewRecGroupType?: ViewRecGroupType, ): SimpleGroupRec {
+  static factory(
+    forTotalize: boolean,
+    params: any,
+    template: object,
+    viewRecGroupType?: ViewRecGroupType
+  ): SimpleGroupRec {
     // TODO: this is temp code
     const rand = Guid.create().toString();
     const dataItem = new SimpleGroupRec('@' + rand, '', 0);
@@ -31,7 +41,13 @@ class SimpleGroupRec implements ViewGroupRec {
   }
 }
 class SimpleRec implements ViewRec {
-  constructor(public id: string, public name?: string, public quantity?: number, public hasCost?: boolean, public quantity2 = 0) {
+  constructor(
+    public id: string,
+    public name?: string,
+    public quantity?: number,
+    public hasCost?: boolean,
+    public quantity2 = 0
+  ) {
     this.total = this.quantity;
   }
   total?: number;
@@ -63,7 +79,7 @@ describe('ViewTable', () => {
       id: 'dummy',
       level: 1,
       groupType: ViewRecGroupType.CombinedTotal,
-      sorts: [sortName, sortQuantity]
+      sorts: [sortName, sortQuantity],
     };
     return viewGroupRec;
   };
@@ -89,7 +105,8 @@ describe('ViewTable', () => {
 
   // component creation
   describe('component creation', () => {
-    it('should be created', () => { // COVERAGE_ONLY
+    it('should be created', () => {
+      // COVERAGE_ONLY
       expect(viewTable).toBeTruthy();
     });
   });
@@ -126,14 +143,7 @@ describe('ViewTable', () => {
 
       viewTable.orderFieldName = 'group';
       const grandInfo = new GrandTotalRowInfo(true, 'any', ' ');
-      rows = viewTable.createSortedAndGroupedRows(
-        [sortName, sortQuantity],
-        [],
-        [],
-        [],
-        undefined,
-        grandInfo
-      );
+      rows = viewTable.createSortedAndGroupedRows([sortName, sortQuantity], [], [], [], undefined, grandInfo);
 
       expect(rows.length).toEqual(11);
       expect(rows[0].dataItem.name).toEqual('hello1');
@@ -142,14 +152,7 @@ describe('ViewTable', () => {
       viewTable.getConditionedViewRecs([], undefined, []);
 
       grandInfo.showAsFirstRow = true;
-      rows = viewTable.createSortedAndGroupedRows(
-        [sortName, sortQuantity],
-        [],
-        [],
-        [],
-        undefined,
-        grandInfo
-      );
+      rows = viewTable.createSortedAndGroupedRows([sortName, sortQuantity], [], [], [], undefined, grandInfo);
       expect(rows.length).toEqual(11);
       expect(rows[0].dataItem.groupType).toEqual(ViewRecGroupType.GrandTotal);
 
@@ -184,7 +187,8 @@ describe('ViewTable', () => {
       viewTable.createSortedAndGroupedRows([sortName], [condQty10], [], totalingFieldNames);
     });
 
-    it('should create group totals', () => { // COVERAGE_ONLY
+    it('should create group totals', () => {
+      // COVERAGE_ONLY
       const rows = viewTable.createSortedAndGroupedRows([sortQuantityHeadTotals, sortName], [], []);
 
       expect(rows).toBeTruthy();
@@ -279,7 +283,14 @@ describe('ViewTable', () => {
     });
 
     it('should filter by string conditions when applying conditions', () => {
-      const condHello = new ViewConditionInfo('dummy', 'name', 'Name', DataType.String, ConditionCriteria.Contains, 'h');
+      const condHello = new ViewConditionInfo(
+        'dummy',
+        'name',
+        'Name',
+        DataType.String,
+        ConditionCriteria.Contains,
+        'h'
+      );
 
       let rows = viewTable.createSortedAndGroupedRows([], [condHello], []);
       expect(rows.length).toEqual(5);
@@ -375,7 +386,6 @@ describe('ViewTable', () => {
       const rows = viewTable.createSortedAndGroupedRows([sort], [condQty10], []);
       expect(rows.length).toBeGreaterThan(0);
     });
-
   });
 
   describe('valuesAreDifferent', () => {
@@ -420,17 +430,17 @@ describe('ViewTable', () => {
     });
 
     it('should work with no rows data', () => {
-      let fieldInfos = [new FieldInfo("name", "Name", DataType.String)];
-      let totalingFieldNames = ["quantity"];
-      let combineLikeItemsInfo = new CombineLikeItemsInfo(fieldInfos, [], "(x 2)", "name");
+      let fieldInfos = [new FieldInfo('name', 'Name', DataType.String)];
+      let totalingFieldNames = ['quantity'];
+      let combineLikeItemsInfo = new CombineLikeItemsInfo(fieldInfos, [], '(x 2)', 'name');
       expect(viewTable.combineLikeItems([], totalingFieldNames, combineLikeItemsInfo).length).toBe(0);
     });
 
     it('should work with unsorted data', () => {
-      let fieldInfos = [new FieldInfo("name", "Name", DataType.String)];
+      let fieldInfos = [new FieldInfo('name', 'Name', DataType.String)];
 
-      let totalingFieldNames = ["quantity"];
-      let combineLikeItemsInfo = new CombineLikeItemsInfo(fieldInfos, [], "(x 2)", "name");
+      let totalingFieldNames = ['quantity'];
+      let combineLikeItemsInfo = new CombineLikeItemsInfo(fieldInfos, [], '(x 2)', 'name');
 
       viewTable.setViewRecs('dummy', [], SimpleGroupRec.factory, '');
       let rows = viewTable.createSortedAndGroupedRows([], [], [], totalingFieldNames, combineLikeItemsInfo);
@@ -457,10 +467,10 @@ describe('ViewTable', () => {
     });
 
     it('should not fill in name if not requested', () => {
-      let fieldInfos = [new FieldInfo("name", "Name", DataType.String)];
+      let fieldInfos = [new FieldInfo('name', 'Name', DataType.String)];
 
-      let totalingFieldNames = ["quantity"];
-      let combineLikeItemsInfo = new CombineLikeItemsInfo(fieldInfos, [], "(x 2)", "");
+      let totalingFieldNames = ['quantity'];
+      let combineLikeItemsInfo = new CombineLikeItemsInfo(fieldInfos, [], '(x 2)', '');
       viewTable.setViewRecs('dummy', recs, SimpleGroupRec.factory, '');
       let rows = viewTable.createSortedAndGroupedRows([], [], [], totalingFieldNames, combineLikeItemsInfo);
 
@@ -471,21 +481,11 @@ describe('ViewTable', () => {
     });
 
     it('should work with sorted data', () => {
-      let fieldInfos = [new FieldInfo("name", "Name", DataType.String)];
-      const sort = new ViewSortInfo(
-        'dummy',
-        "name",
-        "Name",
-        DataType.String,
-        GroupMode.None,
-        null,
-        null,
-        null,
-        null
-      );
+      let fieldInfos = [new FieldInfo('name', 'Name', DataType.String)];
+      const sort = new ViewSortInfo('dummy', 'name', 'Name', DataType.String, GroupMode.None, null, null, null, null);
 
-      let totalingFieldNames = ["quantity"];
-      let combineLikeItemsInfo = new CombineLikeItemsInfo(fieldInfos, [], "(x 2)", "name");
+      let totalingFieldNames = ['quantity'];
+      let combineLikeItemsInfo = new CombineLikeItemsInfo(fieldInfos, [], '(x 2)', 'name');
 
       viewTable.setViewRecs('dummy', recs, SimpleGroupRec.factory, '');
       let rows = viewTable.createSortedAndGroupedRows([sort], [], [], totalingFieldNames, combineLikeItemsInfo);
@@ -506,11 +506,11 @@ describe('ViewTable', () => {
     });
 
     it('should work with sorted data with headers', () => {
-      let fieldInfos = [new FieldInfo("name", "Name", DataType.String)];
+      let fieldInfos = [new FieldInfo('name', 'Name', DataType.String)];
       const sort = new ViewSortInfo(
         'dummy',
-        "name",
-        "Name",
+        'name',
+        'Name',
         DataType.String,
         GroupMode.HeadTotals,
         null,
@@ -519,8 +519,8 @@ describe('ViewTable', () => {
         null
       );
 
-      let totalingFieldNames = ["quantity"];
-      let combineLikeItemsInfo = new CombineLikeItemsInfo(fieldInfos, [], "(x 2)", "name");
+      let totalingFieldNames = ['quantity'];
+      let combineLikeItemsInfo = new CombineLikeItemsInfo(fieldInfos, [], '(x 2)', 'name');
 
       viewTable.setViewRecs('dummy', recs, SimpleGroupRec.factory, '');
       let rows = viewTable.createSortedAndGroupedRows([sort], [], [], totalingFieldNames, combineLikeItemsInfo);
@@ -571,7 +571,6 @@ describe('ViewTable', () => {
       const t2 = new ViewTable('dummy', undefined, undefined, '');
       expect(t2.getRowCount()).toEqual(0);
     });
-
   });
 
   describe('removeViewRecsByIds with separators', () => {
@@ -629,7 +628,6 @@ describe('ViewTable', () => {
       const rows = viewTable.createSortedAndGroupedRows([sort], [condQty10], []);
       expect(rows.length).toBeGreaterThan(0);
     });
-
   });
 
   describe('utilities and setters', () => {
@@ -680,11 +678,10 @@ describe('ViewTable', () => {
         records?: object,
         rows?: ViewRow[]
       ) => {
-        throw 'error'
+        throw 'error';
       };
       viewTable.createSeparatorRow([sortName], 1);
     });
-
   });
 
   describe('ConditionUtils integration', () => {
@@ -694,25 +691,26 @@ describe('ViewTable', () => {
       const result = ConditionUtils.recordMatchesConditions(recs[0], [condQty10]);
       expect(result).toBeFalsy();
     });
-
   });
 
   describe('getViewRecById', () => {
     it('should return view rec when searching by id', () => {
       const viewRow = new ViewRow();
       expect(viewRow.isGroupRow).toBeFalsy();
-      expect(viewTable.getViewRecById('1')).toEqual(Object({ id: '1', name: 'hello5', quantity: 10, hasCost: true, quantity2: 0 }));
+      expect(viewTable.getViewRecById('1')).toEqual(
+        Object({ id: '1', name: 'hello5', quantity: 10, hasCost: true, quantity2: 0 })
+      );
       expect(viewTable.getViewRecById('0')).toBeUndefined();
     });
   });
 
   // totalizeViewRecs
   describe('totalizeViewRecs', () => {
-    const item1 = new SimpleRec("1", "name1", 100, false, 10);
-    const item2 = new SimpleRec("2", "name2", 200, false, 20);
-    const item3 = new SimpleRec("2", "name3", 300, false, 30);
-    const itemOut = new SimpleGroupRec("2", "nameOut", 0);
-    const totalingFieldNames = ["quantity"];
+    const item1 = new SimpleRec('1', 'name1', 100, false, 10);
+    const item2 = new SimpleRec('2', 'name2', 200, false, 20);
+    const item3 = new SimpleRec('2', 'name3', 300, false, 30);
+    const itemOut = new SimpleGroupRec('2', 'nameOut', 0);
+    const totalingFieldNames = ['quantity'];
 
     beforeEach(() => {
       itemOut.quantity = 0;
@@ -726,24 +724,25 @@ describe('ViewTable', () => {
     });
 
     it('should use totalingFieldNames passed in', () => {
-      let totalingFieldNames = ["quantity2"];
+      let totalingFieldNames = ['quantity2'];
       viewTable.totalizeViewRecs(itemOut, [item1, item2, item3], totalingFieldNames);
       expect(itemOut.quantity).toBe(0);
       expect(itemOut.quantity2).toBe(60);
     });
 
     it('should totalize view recs and return false when record does not match condition type', () => {
-      const totalingFieldNames = ["quantity"];
+      const totalingFieldNames = ['quantity'];
       viewTable.objectTotalsCompleteNotify = (record: object, row: ViewRow, rowData: object) => {};
 
-      viewTable.totalizeViewRecs({
-        id: 'dummy',
-        level: 1,
-        groupType: ViewRecGroupType.CombinedTotal,
-        sorts: [sortName, sortQuantity]
-      },
-      viewTable.getViewRecs(),
-      totalingFieldNames
+      viewTable.totalizeViewRecs(
+        {
+          id: 'dummy',
+          level: 1,
+          groupType: ViewRecGroupType.CombinedTotal,
+          sorts: [sortName, sortQuantity],
+        },
+        viewTable.getViewRecs(),
+        totalingFieldNames
       );
 
       condQty10.dataType = DataType.Object;

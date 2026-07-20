@@ -18,9 +18,7 @@ describe('AutoRenameSelectionPreviewComponent', () => {
         }),
       ],
       declarations: [AutoRenameSelectionPreviewComponent],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 

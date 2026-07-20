@@ -12,7 +12,11 @@ export default jestConfigBuilder('fabui-design/viewer-3d/feature', {
     '^apps/fabui-design/src/environments/environment$':
       '<rootDir>/../../../../apps/fabui-design/src/environments/environment.ts',
   },
-  transformIgnorePatterns: ['node_modules/(?!.*\\.mjs$|@trimble-oss|@jsverse)'],
+  // @preact: devextreme's new grid internals (reached via the shared fabui
+  // viewer-3d data-access barrel -> hcui takeoff grid columns -> mep-grid)
+  // import @preact/signals-core, which ships ESM-only. Same pattern as
+  // libs/fabui/viewer-3d/feature.
+  transformIgnorePatterns: ['node_modules/(?!.*\\.mjs$|@trimble-oss|@jsverse|@preact)'],
   coverageThreshold: {
     global: {
       statements: 18,

@@ -60,11 +60,7 @@
       </div>
     }
     @if (loosePartCount() > 0) {
-      <div
-        class="loose-components-card"
-        [class.active]="looseComponentsActive()"
-        (click)="onLooseCardClick($event)"
-      >
+      <div class="loose-components-card" [class.active]="looseComponentsActive()" (click)="onLooseCardClick($event)">
         <div class="color-indicator" [style.background-color]="looseComponentsColor"></div>
         <div class="loose-info">
           <div class="loose-name">Loose Components</div>

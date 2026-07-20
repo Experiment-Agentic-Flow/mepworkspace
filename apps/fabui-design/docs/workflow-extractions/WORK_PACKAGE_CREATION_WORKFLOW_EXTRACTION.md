@@ -5,8 +5,9 @@
 **Format:** Gherkin-style scenarios  
 **Source:** Derived from requirements recording by Ian Struthers (2026-03-18)  
 **Recording:** `Work Package Creation Requirements demo.mp4`  
-**Jira Epics:**  
-- **FAB-116** — Defining work packages (Workflows 1–3, 20 scenarios)  
+**Jira Epics:**
+
+- **FAB-116** — Defining work packages (Workflows 1–3, 20 scenarios)
 - **FAB-118** — Manage work packages: project & master lists (Workflows 4–10, 25 scenarios)
 
 ---
@@ -632,19 +633,19 @@ THEN the following logic determines which actions are visible:
 
 ## Summary
 
-| #         | Workflow                                 | Epic    | Scenarios |
-| --------- | ---------------------------------------- | ------- | --------- |
-| 1         | Create Work Package from Project List    | FAB-116 | 11        |
-| 2         | Create Work Package from Master List     | FAB-116 | 3         |
-| 3         | Create Work Package from 3D Viewer       | FAB-116 | 6         |
-| 4         | View Project Work Package List           | FAB-118 | 3         |
-| 5         | View Master Work Package List            | FAB-118 | 3         |
-| 6         | Search Work Packages                     | FAB-118 | 2         |
-| 7         | Sort Work Packages                       | FAB-118 | 3         |
-| 8         | Filter Work Packages                     | FAB-118 | 5         |
-| 9         | Column Configuration                     | FAB-118 | 3         |
-| 10        | Bulk Status Actions                      | FAB-118 | 6         |
-| **Total** |                                          |         | **45 scenarios** |
+| #         | Workflow                              | Epic    | Scenarios        |
+| --------- | ------------------------------------- | ------- | ---------------- |
+| 1         | Create Work Package from Project List | FAB-116 | 11               |
+| 2         | Create Work Package from Master List  | FAB-116 | 3                |
+| 3         | Create Work Package from 3D Viewer    | FAB-116 | 6                |
+| 4         | View Project Work Package List        | FAB-118 | 3                |
+| 5         | View Master Work Package List         | FAB-118 | 3                |
+| 6         | Search Work Packages                  | FAB-118 | 2                |
+| 7         | Sort Work Packages                    | FAB-118 | 3                |
+| 8         | Filter Work Packages                  | FAB-118 | 5                |
+| 9         | Column Configuration                  | FAB-118 | 3                |
+| 10        | Bulk Status Actions                   | FAB-118 | 6                |
+| **Total** |                                       |         | **45 scenarios** |
 
 ---
 
@@ -676,19 +677,19 @@ flowchart TD
 
 ## Scenario Coverage
 
-| State Category | Covered         | Missing        | Notes |
-|---|---|---|---|
-| Happy path         | Yes             | -              | All 3 creation paths, viewing, management |
-| Loading states     | No              | Loading grid   | Not described in transcript; implement per standard patterns |
-| Empty states       | Partial         | -              | 4.3 covers empty project list |
-| Error states       | No              | Creation errors, network errors | Not described in transcript; implement per standard patterns |
-| Validation         | Partial         | -              | Prefix/number auto-logic, due date/workshop required for "Ready" |
-| Permissions/auth   | No              | Role-based access | Not described in transcript |
-| Offline/degraded   | No              | -              | Not described in transcript |
-| Mobile behavior    | Partial         | -              | Column picker implies device adaptation (15:08 timestamp) |
-| Dark mode          | N/A             | -              | Handled by design system |
-| Accessibility      | No              | Keyboard navigation, screen reader | Not described in transcript |
-| Edge cases         | Partial         | Concurrent edits, large datasets | Prefix collision logic partially covered |
+| State Category   | Covered | Missing                            | Notes                                                            |
+| ---------------- | ------- | ---------------------------------- | ---------------------------------------------------------------- |
+| Happy path       | Yes     | -                                  | All 3 creation paths, viewing, management                        |
+| Loading states   | No      | Loading grid                       | Not described in transcript; implement per standard patterns     |
+| Empty states     | Partial | -                                  | 4.3 covers empty project list                                    |
+| Error states     | No      | Creation errors, network errors    | Not described in transcript; implement per standard patterns     |
+| Validation       | Partial | -                                  | Prefix/number auto-logic, due date/workshop required for "Ready" |
+| Permissions/auth | No      | Role-based access                  | Not described in transcript                                      |
+| Offline/degraded | No      | -                                  | Not described in transcript                                      |
+| Mobile behavior  | Partial | -                                  | Column picker implies device adaptation (15:08 timestamp)        |
+| Dark mode        | N/A     | -                                  | Handled by design system                                         |
+| Accessibility    | No      | Keyboard navigation, screen reader | Not described in transcript                                      |
+| Edge cases       | Partial | Concurrent edits, large datasets   | Prefix collision logic partially covered                         |
 
 **Coverage Score:** 4/11 categories fully covered (happy path, empty states partially, validation partially, edge cases partially)
 
@@ -698,25 +699,25 @@ flowchart TD
 
 ### WorkPackage Fields
 
-| Field               | Type               | Description                                                     |
-| ------------------- | ------------------ | --------------------------------------------------------------- |
-| `id`                | string             | Unique identifier                                               |
-| `packageId`         | string             | Display ID: prefix + number (e.g., "WP-1024")                  |
-| `name`              | string             | Human-readable name                                             |
-| `description`       | string (optional)  | Multi-line free-form description                                |
-| `projectId`         | string             | Reference to the associated Corsa project                      |
-| `status`            | WorkPackageStatus  | Current lifecycle status                                        |
-| `workshopAssignments` | WorkshopAssignment[] | Workshop(s) the WP is assigned to                           |
-| `needByDate`        | Date (optional)    | Primary on-site due date (required before status = "Ready")     |
-| `dueDate`           | Date (optional)    | Alias for needByDate                                            |
-| `tags`              | string[]           | Categorization tags (max 5, each max 20 chars)                  |
-| `workAreaSlugs`     | string[]           | Assigned work area identifiers                                  |
-| `materials`         | Material[]         | Required materials (future scope for this feature set)          |
-| `progress`          | number             | Completion percentage 0-100 (future scope for this feature set) |
-| `isReleasedToShop`  | boolean            | Whether the WP is visible to the shop floor                     |
-| `releasedAt`        | Date (optional)    | Timestamp of release to shop                                    |
-| `createdAt`         | Date               | Creation timestamp                                              |
-| `updatedAt`         | Date               | Last modification timestamp                                     |
+| Field                 | Type                 | Description                                                     |
+| --------------------- | -------------------- | --------------------------------------------------------------- |
+| `id`                  | string               | Unique identifier                                               |
+| `packageId`           | string               | Display ID: prefix + number (e.g., "WP-1024")                   |
+| `name`                | string               | Human-readable name                                             |
+| `description`         | string (optional)    | Multi-line free-form description                                |
+| `projectId`           | string               | Reference to the associated Corsa project                       |
+| `status`              | WorkPackageStatus    | Current lifecycle status                                        |
+| `workshopAssignments` | WorkshopAssignment[] | Workshop(s) the WP is assigned to                               |
+| `needByDate`          | Date (optional)      | Primary on-site due date (required before status = "Ready")     |
+| `dueDate`             | Date (optional)      | Alias for needByDate                                            |
+| `tags`                | string[]             | Categorization tags (max 5, each max 20 chars)                  |
+| `workAreaSlugs`       | string[]             | Assigned work area identifiers                                  |
+| `materials`           | Material[]           | Required materials (future scope for this feature set)          |
+| `progress`            | number               | Completion percentage 0-100 (future scope for this feature set) |
+| `isReleasedToShop`    | boolean              | Whether the WP is visible to the shop floor                     |
+| `releasedAt`          | Date (optional)      | Timestamp of release to shop                                    |
+| `createdAt`           | Date                 | Creation timestamp                                              |
+| `updatedAt`           | Date                 | Last modification timestamp                                     |
 
 ### WorkPackageStatus Values
 
@@ -729,30 +730,30 @@ flowchart TD
 
 ### Additional Date Fields (from transcript)
 
-| Field               | Type               | Description                                     |
-| ------------------- | ------------------ | ----------------------------------------------- |
-| VDC Due Date        | Date (optional)    | Due date for VDC team coordination              |
-| Fabrication Start   | Date (optional)    | Planned fabrication start date                  |
+| Field             | Type            | Description                        |
+| ----------------- | --------------- | ---------------------------------- |
+| VDC Due Date      | Date (optional) | Due date for VDC team coordination |
+| Fabrication Start | Date (optional) | Planned fabrication start date     |
 
 ### Workshop Fields
 
-| Field         | Type           | Description                                    |
-| ------------- | -------------- | ---------------------------------------------- |
-| `id`          | string         | Unique identifier                              |
-| `slug`        | string         | URL-friendly identifier (used in assignments)  |
-| `name`        | string         | Display name (e.g., "Pipe Shop")               |
-| `code`        | string         | Short code for compact display (e.g., "PS")    |
-| `status`      | WorkshopStatus | Operational status                             |
-| `color`       | string         | Brand/accent color for UI                      |
-| `workAreas`   | WorkArea[]     | Child work areas                               |
+| Field       | Type           | Description                                   |
+| ----------- | -------------- | --------------------------------------------- |
+| `id`        | string         | Unique identifier                             |
+| `slug`      | string         | URL-friendly identifier (used in assignments) |
+| `name`      | string         | Display name (e.g., "Pipe Shop")              |
+| `code`      | string         | Short code for compact display (e.g., "PS")   |
+| `status`    | WorkshopStatus | Operational status                            |
+| `color`     | string         | Brand/accent color for UI                     |
+| `workAreas` | WorkArea[]     | Child work areas                              |
 
 ### Project Fields (from transcript context)
 
-| Field       | Type   | Description                                         |
-| ----------- | ------ | --------------------------------------------------- |
-| `id`        | string | Unique identifier                                   |
-| `name`      | string | Project name                                        |
-| `color`     | string | Auto-assigned project color (for master list indicator bar) |
+| Field   | Type   | Description                                                 |
+| ------- | ------ | ----------------------------------------------------------- |
+| `id`    | string | Unique identifier                                           |
+| `name`  | string | Project name                                                |
+| `color` | string | Auto-assigned project color (for master list indicator bar) |
 
 ### Tag Constraints
 
@@ -764,9 +765,9 @@ flowchart TD
 
 The hold status is **independent** of the primary `status` field:
 
-| Property        | Type    | Description                                       |
-| --------------- | ------- | ------------------------------------------------- |
-| `isOnHold`      | boolean | Whether the work package is currently on hold     |
+| Property   | Type    | Description                                   |
+| ---------- | ------- | --------------------------------------------- |
+| `isOnHold` | boolean | Whether the work package is currently on hold |
 
 The primary status is preserved when a work package is put on hold, allowing it to be taken off hold and resume at its previous status.
 

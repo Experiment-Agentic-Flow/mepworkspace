@@ -1,6 +1,6 @@
-import { FieldUtils } from "@hcworkspace/ecui/utils-common";
-import { TextInputLogic, TextInputValidator } from "@hcworkspace/ecui/ui-common";
-import { KeyQuantityTypeDto, KeyQuantityType } from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
+import { FieldUtils } from '@hcworkspace/ecui/utils-common';
+import { TextInputLogic, TextInputValidator } from '@hcworkspace/ecui/ui-common';
+import { KeyQuantityTypeDto, KeyQuantityType } from '@hcworkspace/ecui/shared/keyquantitytypes/data-access';
 
 export class KeyQuantityTypeRow {
   public keyQuantityType: KeyQuantityType;
@@ -10,7 +10,7 @@ export class KeyQuantityTypeRow {
   constructor(keyQuantityType: KeyQuantityType, isNewItem = false) {
     this.isNewItem = isNewItem;
 
-    if (this.isNewItem && ! keyQuantityType.id) {
+    if (this.isNewItem && !keyQuantityType.id) {
       keyQuantityType.id = FieldUtils.createGuidString();
     } // we allow multiple new items, so we don't rely on blank id to find the newly created item
 
@@ -41,7 +41,4 @@ export class KeyQuantityTypeRow {
   set lastModified(value: Date) {
     this.keyQuantityType.lastModified = value;
   }
-
-
-
 }

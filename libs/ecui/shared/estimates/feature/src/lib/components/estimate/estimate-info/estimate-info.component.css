@@ -1,34 +1,34 @@
 .estimate-settings-edit {
-    font-size: 24px;
-    height: 24px;
-    width: 24px;
-    color: #005f9e;
-    cursor: pointer;
-  }
-  
-  :host h1 {
-    font-family: 'Open Sans', sans-serif;
-    font-size: 20px;
-    line-height: 20px;
-    padding: 0;
-    margin: 0;
-  }
+  font-size: 24px;
+  height: 24px;
+  width: 24px;
+  color: #005f9e;
+  cursor: pointer;
+}
 
-  .name-input {
-    font-size: 20px; 
-    margin-left: -6px;
-  }  
+:host h1 {
+  font-family: 'Open Sans', sans-serif;
+  font-size: 20px;
+  line-height: 20px;
+  padding: 0;
+  margin: 0;
+}
 
-  .edit-button {
-    padding-top: 8px; 
-    padding-left: 3px;
-  }  
+.name-input {
+  font-size: 20px;
+  margin-left: -6px;
+}
 
-  .data-entry-row {
-    margin-top: 15px;
-    margin-bottom: 0px;
-  }
+.edit-button {
+  padding-top: 8px;
+  padding-left: 3px;
+}
 
-  .data-entry-rows {
-    margin-bottom: 50px;
-  }    
+.data-entry-row {
+  margin-top: 15px;
+  margin-bottom: 0px;
+}
+
+.data-entry-rows {
+  margin-bottom: 50px;
+}

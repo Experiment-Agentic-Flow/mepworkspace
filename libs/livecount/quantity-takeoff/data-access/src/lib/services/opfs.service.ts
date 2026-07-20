@@ -344,6 +344,10 @@ export class OPFSService {
         `Failed to delete items with IDs ${Array.isArray(itemIds) ? itemIds.join(', ') : itemIds} from estimate ${estimateId}:`,
         err
       );
+      console.error(
+        `Failed to delete items with IDs ${Array.isArray(itemIds) ? itemIds.join(', ') : itemIds} from estimate ${estimateId}:`,
+        err
+      );
       return false; // Operation failed
     }
   }

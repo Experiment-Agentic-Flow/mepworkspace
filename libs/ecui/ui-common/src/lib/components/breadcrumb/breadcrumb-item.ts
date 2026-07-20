@@ -1,14 +1,17 @@
 export class BreadcrumbItem {
   isItalic = false;
 
-  constructor(public label: string, public route?: string, public clickEventArg?: any) {
-  }
+  constructor(
+    public label: string,
+    public route?: string,
+    public clickEventArg?: any
+  ) {}
 
   get isClickItem(): boolean {
     return this.route === undefined && this.clickEventArg !== undefined;
   }
   get isRouteItem(): boolean {
-    return typeof this.route === "string" && this.clickEventArg === undefined;
+    return typeof this.route === 'string' && this.clickEventArg === undefined;
   }
   get isLabelItem(): boolean {
     return !this.route && !this.clickEventArg;

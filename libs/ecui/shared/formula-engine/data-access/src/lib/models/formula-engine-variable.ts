@@ -8,7 +8,14 @@ export class FormulaEngineVariable {
   maxValue: number;
   choices: FormulaEngineVariableChoice[];
 
-  constructor(name: string, unit: string, minValue: number, maxValue: number, dataType: number = 0, choices: {name: string, code: number}[] = []) {
+  constructor(
+    name: string,
+    unit: string,
+    minValue: number,
+    maxValue: number,
+    dataType: number = 0,
+    choices: { name: string; code: number }[] = []
+  ) {
     this.name = name;
     this.unit = unit;
     this.minValue = minValue;

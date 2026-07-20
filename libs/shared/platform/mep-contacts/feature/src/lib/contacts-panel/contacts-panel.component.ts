@@ -8,9 +8,9 @@ import { TranslocoService } from '@jsverse/transloco';
   selector: 'mep-contacts-panel',
   templateUrl: './contacts-panel.component.html',
   styleUrls: ['./contacts-panel.component.scss'],
-  standalone: false
+  standalone: false,
 })
-export class ContactsPanelComponent{
+export class ContactsPanelComponent {
   private currentSelectedContact: Contact;
   @ViewChild('companyInput') companyInput: ElementRef<HTMLInputElement>;
 
@@ -48,7 +48,6 @@ export class ContactsPanelComponent{
     private transloco: TranslocoService
   ) {
     this.initForm();
-
   }
 
   //Happens when you change any field on the form, except the country select.
@@ -75,9 +74,7 @@ export class ContactsPanelComponent{
   }
 
   private quitDialog() {
-    return this.isEdit
-      ? this.dialogService.quitEditingConfirmation()
-      : this.dialogService.quitCreatingConfirmation();
+    return this.isEdit ? this.dialogService.quitEditingConfirmation() : this.dialogService.quitCreatingConfirmation();
   }
 
   private get isContactFormChanged() {
@@ -111,7 +108,6 @@ export class ContactsPanelComponent{
   }
 
   onOpenPanel() {
-
     if (this.awaitingEditing) {
       this.awaitingEditing = false;
       return;

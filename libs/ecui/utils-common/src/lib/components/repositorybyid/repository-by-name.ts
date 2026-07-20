@@ -2,7 +2,7 @@ import { RepositoryByKey } from './repository-by-key';
 
 export class RepositoryByName<T extends { name: string }> extends RepositoryByKey<T> {
   constructor(connectOnAdd?: (element: T) => void, disconnectOnRemove?: (element: T) => void) {
-    super("name", connectOnAdd, disconnectOnRemove);
+    super('name', connectOnAdd, disconnectOnRemove);
   }
 
   public getByName(name: string): T | undefined {

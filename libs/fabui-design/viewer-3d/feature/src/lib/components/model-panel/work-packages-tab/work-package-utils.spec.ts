@@ -83,11 +83,7 @@ describe('work-package-utils', () => {
       const otherProject = { ...baseWp(), id: 'wp-other', projectId: 'PROJ-002' };
 
       // Act
-      const result = filterUnassignedWorkPackages(
-        [pending, assigned, otherProject],
-        'PROJ-001',
-        new Set()
-      );
+      const result = filterUnassignedWorkPackages([pending, assigned, otherProject], 'PROJ-001', new Set());
 
       // Assert
       expect(result).toEqual([pending]);
@@ -189,9 +185,7 @@ describe('work-package-utils', () => {
         vdcDueDate: '',
         fabricationStartDate: '',
       };
-      const assemblies: IFabItem[] = [
-        { fabItemType: 'assembly', id: 'asm-1', name: 'A1', itemIds: ['e1', 'e2'] },
-      ];
+      const assemblies: IFabItem[] = [{ fabItemType: 'assembly', id: 'asm-1', name: 'A1', itemIds: ['e1', 'e2'] }];
 
       // Act
       const ids = collectFormElementIds(formData, assemblies);

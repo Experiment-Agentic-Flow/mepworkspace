@@ -13,7 +13,7 @@ import { StateService } from '../../application-services/state.service';
   selector: 'mep-autocount-repeat-search',
   templateUrl: './autocount-repeat-search.component.html',
   styleUrls: ['./autocount-repeat-search.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class AutocountRepeatSearchComponent {
   @Output() repeatSearch = new EventEmitter();
@@ -40,7 +40,10 @@ export class AutocountRepeatSearchComponent {
       map((searches) => searches.filter((s) => s.isDone && s.isRepeatable))
     );
 
-    this.allActiveDrawings$ = combineLatest([this.stateService.activeDrawing$, this.stateService.allActiveDrawings$]).pipe(
+    this.allActiveDrawings$ = combineLatest([
+      this.stateService.activeDrawing$,
+      this.stateService.allActiveDrawings$,
+    ]).pipe(
       filter(([activeDrawing, _]) => Boolean(activeDrawing)),
       map(([activeDrawing, allActiveDrawings]) =>
         allActiveDrawings.filter((d) => d.isDigitalDrawing && d.pngPath && d.id !== activeDrawing.id)

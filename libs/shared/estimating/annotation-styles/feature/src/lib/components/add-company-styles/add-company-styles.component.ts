@@ -13,7 +13,7 @@ const DEFAULT_STYLE_ID = 'default';
   selector: 'mep-add-company-styles',
   templateUrl: './add-company-styles.component.html',
   styleUrls: ['./add-company-styles.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class AddCompanyStylesComponent implements OnInit {
   styles: DataSource;
@@ -22,7 +22,6 @@ export class AddCompanyStylesComponent implements OnInit {
   private companyStyles: Style[];
   private jobStyles: Style[];
   private estimateId: string;
-
 
   constructor(
     private stylesFacade: StylesFacade,

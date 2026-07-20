@@ -81,7 +81,7 @@ export class EstimateLandingPageComponent {
   });
 
   translateKeys(keys: string[], translateFn: (key: string) => string): string[] {
-    return keys.map(key => translateFn(key));
+    return keys.map((key) => translateFn(key));
   }
 
   onAddDrawings(): void {

@@ -14,7 +14,7 @@ import { featureScopeName } from '../../transloco.scope';
   templateUrl: './drawings-rename-review-popup.component.html',
   styleUrls: ['./drawings-rename-review-popup.component.scss'],
   providers: [DrawingsRenameReviewPopupFacade],
-  standalone: false
+  standalone: false,
 })
 export class DrawingsRenameReviewPopupComponent implements OnInit, OnDestroy {
   isOpen$: Observable<boolean>;
@@ -71,7 +71,7 @@ export class DrawingsRenameReviewPopupComponent implements OnInit, OnDestroy {
   }
 
   getProgressIndicatorMessage(count: number): string {
-    if (this.isImageTextExtractionInProgress$){
+    if (this.isImageTextExtractionInProgress$) {
       return this.translate(`progressIndicator`, count);
     }
   }

@@ -391,7 +391,7 @@ export class CanvasContextMenuComponent {
         });
       }
     }
-  }  
+  }
 
   private addItem_undoInRun(contextInfo: ContextInfo) {
     if (this.contextProcessor.canUndoInRun(contextInfo)) {

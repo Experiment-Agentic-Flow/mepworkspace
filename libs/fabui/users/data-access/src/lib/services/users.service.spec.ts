@@ -17,7 +17,7 @@ describe('UsersService', () => {
 
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [{ provide: UsersDataAccessConfig, useValue: config }]
+      providers: [{ provide: UsersDataAccessConfig, useValue: config }],
     });
 
     service = TestBed.inject(UsersService);
@@ -31,7 +31,7 @@ describe('UsersService', () => {
   it('calls the users endpoint with the configured base url', () => {
     const expected: User[] = [{ id: '1', name: 'Jane Doe', email: 'jane@example.com' }];
 
-    service.getUsers().subscribe(result => {
+    service.getUsers().subscribe((result) => {
       expect(result).toEqual(expected);
     });
 

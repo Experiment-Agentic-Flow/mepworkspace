@@ -298,11 +298,11 @@ describe('DrawingCompareManager', () => {
 
       manager.manualAlignTransform$.subscribe((v) => {
         expect(v).toEqual({
-          offsetX: 100,  // 600 - 1000/2
-          offsetY: 50,   // 450 - 800/2
+          offsetX: 100, // 600 - 1000/2
+          offsetY: 50, // 450 - 800/2
           rotation: 45,
-          width: 400,    // 200 * 2
-          height: 300,   // 100 * 3
+          width: 400, // 200 * 2
+          height: 300, // 100 * 3
         });
         done();
       });
@@ -523,16 +523,18 @@ describe('DrawingCompareManager', () => {
     it('should set the active overlay color from the activeColor option', (done) => {
       buildOverlayCanvas();
 
-      manager.setOverlayImage({
-        overlayDrawingPath: '/path',
-        invertOverlayMatrix: false,
-        activeColor: '#123456',
-      }).then(() => {
-        manager.activeOverlayColor$.subscribe((v) => {
-          expect(v).toBe('#123456');
-          done();
+      manager
+        .setOverlayImage({
+          overlayDrawingPath: '/path',
+          invertOverlayMatrix: false,
+          activeColor: '#123456',
+        })
+        .then(() => {
+          manager.activeOverlayColor$.subscribe((v) => {
+            expect(v).toBe('#123456');
+            done();
+          });
         });
-      });
     });
 
     it('should call requestRenderAll after setup', async () => {
@@ -610,13 +612,25 @@ describe('DrawingCompareManager', () => {
     });
 
     it('should do nothing when image width is 0', () => {
-      manager.manualAlignImage = { width: 0, height: 100, scaleX: 1, scaleY: 1, setCoords: jest.fn() } as unknown as fabric.Image;
+      manager.manualAlignImage = {
+        width: 0,
+        height: 100,
+        scaleX: 1,
+        scaleY: 1,
+        setCoords: jest.fn(),
+      } as unknown as fabric.Image;
       manager.setManualAlignImageDimensions(50, 50);
       expect(ActiveCanvas.canvas.requestRenderAll).not.toHaveBeenCalled();
     });
 
     it('should do nothing when image height is 0', () => {
-      manager.manualAlignImage = { width: 100, height: 0, scaleX: 1, scaleY: 1, setCoords: jest.fn() } as unknown as fabric.Image;
+      manager.manualAlignImage = {
+        width: 100,
+        height: 0,
+        scaleX: 1,
+        scaleY: 1,
+        setCoords: jest.fn(),
+      } as unknown as fabric.Image;
       manager.setManualAlignImageDimensions(50, 50);
       expect(ActiveCanvas.canvas.requestRenderAll).not.toHaveBeenCalled();
     });
@@ -635,7 +649,16 @@ describe('DrawingCompareManager', () => {
     });
 
     it('should request canvas render and emit updated transform', () => {
-      const img = { width: 100, height: 100, scaleX: 1, scaleY: 1, setCoords: jest.fn(), left: 0, top: 0, angle: 0 } as unknown as fabric.Image;
+      const img = {
+        width: 100,
+        height: 100,
+        scaleX: 1,
+        scaleY: 1,
+        setCoords: jest.fn(),
+        left: 0,
+        top: 0,
+        angle: 0,
+      } as unknown as fabric.Image;
       manager.manualAlignImage = img;
       (ActiveCanvas.backgroundCanvas.getWidth as jest.Mock).mockReturnValue(0);
       (ActiveCanvas.backgroundCanvas.getHeight as jest.Mock).mockReturnValue(0);
@@ -658,7 +681,16 @@ describe('DrawingCompareManager', () => {
     });
 
     it('should set the normalized rotation angle and call setCoords', () => {
-      const img = { angle: 0, setCoords: jest.fn(), left: 0, top: 0, width: 100, height: 100, scaleX: 1, scaleY: 1 } as unknown as fabric.Image;
+      const img = {
+        angle: 0,
+        setCoords: jest.fn(),
+        left: 0,
+        top: 0,
+        width: 100,
+        height: 100,
+        scaleX: 1,
+        scaleY: 1,
+      } as unknown as fabric.Image;
       manager.manualAlignImage = img;
       (ActiveCanvas.backgroundCanvas.getWidth as jest.Mock).mockReturnValue(0);
       (ActiveCanvas.backgroundCanvas.getHeight as jest.Mock).mockReturnValue(0);
@@ -670,7 +702,16 @@ describe('DrawingCompareManager', () => {
     });
 
     it('should request canvas render after rotation update', () => {
-      const img = { angle: 0, setCoords: jest.fn(), left: 0, top: 0, width: 100, height: 100, scaleX: 1, scaleY: 1 } as unknown as fabric.Image;
+      const img = {
+        angle: 0,
+        setCoords: jest.fn(),
+        left: 0,
+        top: 0,
+        width: 100,
+        height: 100,
+        scaleX: 1,
+        scaleY: 1,
+      } as unknown as fabric.Image;
       manager.manualAlignImage = img;
       (ActiveCanvas.backgroundCanvas.getWidth as jest.Mock).mockReturnValue(0);
       (ActiveCanvas.backgroundCanvas.getHeight as jest.Mock).mockReturnValue(0);
@@ -817,7 +858,7 @@ describe('DrawingCompareManager', () => {
         angle: 0,
         scaleX: 1,
         scaleY: 1,
-      } as unknown as fabric.Image);
+      }) as unknown as fabric.Image;
 
     beforeEach(() => {
       jest.spyOn(ActiveCanvas.canvas, 'setActiveObject').mockImplementation();

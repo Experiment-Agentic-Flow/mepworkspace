@@ -1,20 +1,21 @@
 <div class="form-group">
   @if (label) {
-    <label id="{{ id }}-label"
-      for="{{ id }}-input">
+    <label id="{{ id }}-label" for="{{ id }}-input">
       {{ label }}
     </label>
   }
-  <input #input id="{{ id }}-input"
+  <input
+    #input
+    id="{{ id }}-input"
     type="text"
     class="form-control"
     placeholder="{{ placeholder }}"
     [text-input-on-input-validator]="inputValidator"
-    [text-input-on-change-validator]="changeValidator" />
+    [text-input-on-change-validator]="changeValidator"
+  />
   @if (input.hasAttribute('data-error-message')) {
-    <small id="{{ id }}-error"
-      class="form-text text-danger">
-      {{ input.getAttribute("data-error-message") }}
+    <small id="{{ id }}-error" class="form-text text-danger">
+      {{ input.getAttribute('data-error-message') }}
     </small>
   }
 </div>

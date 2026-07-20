@@ -26,15 +26,13 @@ export class ExportProcessor {
   private readonly OVERLAY_IMAGE_DEFAULT_OVERLAY_OPACITY = 1.0;
   userCompanySettings = this.sharedUserCompanySettingsApi.userCompanySettings;
 
-
   constructor(
     private annotationObjectLoader: AnnotationObjectLoader,
     private connection: Connection,
     private decoration: Decoration,
     private imageService: ImageService,
     private legendProcessor: LegendProcessor,
-    private sharedUserCompanySettingsApi: SharedUserCompanySettingsApi,
-
+    private sharedUserCompanySettingsApi: SharedUserCompanySettingsApi
   ) {}
 
   async createCanvasForExport(drawing: Drawing, annotationGroups: AnnotationGroup[], options: ExportDrawingOptions) {
@@ -82,10 +80,7 @@ export class ExportProcessor {
 
     let opacity = this.getImageOpacity(false, overlay.initialDrawingTransparency);
     await this.setBackgroundImage(canvas, backgroundImage, 0, overlay.initialDrawingMatrix, opacity);
-    ActiveCanvas.applyColorToImage(
-      backgroundImage,
-      this.userCompanySettings().overlaySettings.initialDrawingColor
-    );
+    ActiveCanvas.applyColorToImage(backgroundImage, this.userCompanySettings().overlaySettings.initialDrawingColor);
 
     opacity = this.getImageOpacity(true, overlay.revisedDrawingTransparency);
     await this.setOverlayImage(
@@ -193,13 +188,12 @@ export class ExportProcessor {
 
     this.connection.bindConnectedObjects(annotationObjects, true);
 
-    if ('includeHorizontalLengths' in options) {
-      this.decoration.showHorizontalLengths = options.includeHorizontalLengths ? 'always' : 'never';
-    }
-    if ('includeVerticalLengths' in options) {
-      this.decoration.showVerticalLengths = options.includeVerticalLengths ? 'always' : 'whenSelected';
-    }
-    this.decoration.bindObjectDecorations(annotationObjects, drawing.scale);
+    this.decoration.bindObjectDecorationsForExport(annotationObjects, drawing.scale, {
+      showSegmentLengths:
+        'includeHorizontalLengths' in options ? (options.includeHorizontalLengths ? 'always' : 'never') : undefined,
+      showVerticalLengths:
+        'includeVerticalLengths' in options ? (options.includeVerticalLengths ? 'always' : 'whenSelected') : undefined,
+    });
 
     const allObjects: FabricObject[] = annotationObjects;
 

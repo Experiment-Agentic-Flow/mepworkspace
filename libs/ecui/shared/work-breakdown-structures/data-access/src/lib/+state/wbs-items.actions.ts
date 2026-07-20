@@ -8,14 +8,14 @@ export enum WbsItemsActionTypes {
   WbsItemsLoadError = '[WbsItems] WbsItems Load Error',
   CreateWbsItem = '[WbsItems] WbsItems Create',
   WbsItemCreated = '[WbsItems] WbsItems Created',
-  WbsItemEdited = "[WbsItems] WbsItems Edited",
-  WbsItemEdit = "[WbsItems] WbsItems Edit",
+  WbsItemEdited = '[WbsItems] WbsItems Edited',
+  WbsItemEdit = '[WbsItems] WbsItems Edit',
   WbsItemDelete = '[WbsItems] WbsItems Delete',
   WbsItemDeleted = '[WbsItems] WbsItems Deleted',
   WbsItemDeleteError = '[WbsItems] WbsItems Delete Error',
-  ClearUpdatedWbsItem = "[WbsItems] Clear Updated WbsItems",
-  ClearCreatedWbsItem = "[WBsItems] Clear Created WbsItems",
-  ClearWbsItemsState = "[WbsItems] Clear WbsItems State"
+  ClearUpdatedWbsItem = '[WbsItems] Clear Updated WbsItems',
+  ClearCreatedWbsItem = '[WBsItems] Clear Created WbsItems',
+  ClearWbsItemsState = '[WbsItems] Clear WbsItems State',
 }
 
 export class LoadWbsItems implements Action {
@@ -46,12 +46,15 @@ export class WbsItemCreated implements Action {
 //Edit WbsItem
 export class WbsItemEdit implements Action {
   readonly type = WbsItemsActionTypes.WbsItemEdit;
-  constructor(public payload: WbsItemDto, public patch: JsonPatch ) { }
+  constructor(
+    public payload: WbsItemDto,
+    public patch: JsonPatch
+  ) {}
 }
 
 export class WbsItemEdited implements Action {
   readonly type = WbsItemsActionTypes.WbsItemEdited;
-  constructor(public payload: WbsItemDto) { }
+  constructor(public payload: WbsItemDto) {}
 }
 
 //Delete wbs
@@ -76,8 +79,7 @@ export class ClearUpdatedWbsItem implements Action {
 }
 
 export class ClearCreatedWbsItem implements Action {
-  readonly type = WbsItemsActionTypes.ClearCreatedWbsItem
-    ;
+  readonly type = WbsItemsActionTypes.ClearCreatedWbsItem;
   constructor() {}
 }
 
@@ -85,7 +87,20 @@ export class ClearWbsItemsState implements Action {
   readonly type = WbsItemsActionTypes.ClearWbsItemsState;
 }
 
-export type WbsItemsAction = LoadWbsItems | WbsItemsLoaded | WbsItemsLoadError | CreateWbsItem | WbsItemCreated | WbsItemDelete | WbsItemDeleted | WbsItemDeleteError | WbsItemEdit | WbsItemEdited | ClearUpdatedWbsItem | ClearCreatedWbsItem | ClearWbsItemsState;
+export type WbsItemsAction =
+  | LoadWbsItems
+  | WbsItemsLoaded
+  | WbsItemsLoadError
+  | CreateWbsItem
+  | WbsItemCreated
+  | WbsItemDelete
+  | WbsItemDeleted
+  | WbsItemDeleteError
+  | WbsItemEdit
+  | WbsItemEdited
+  | ClearUpdatedWbsItem
+  | ClearCreatedWbsItem
+  | ClearWbsItemsState;
 
 export const fromWbsItemsActions = {
   LoadWbsItems,
@@ -100,5 +115,5 @@ export const fromWbsItemsActions = {
   WbsItemDeleteError,
   ClearUpdatedWbsItem,
   ClearCreatedWbsItem,
-  ClearWbsItemsState
+  ClearWbsItemsState,
 };

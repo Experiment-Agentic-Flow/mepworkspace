@@ -659,7 +659,7 @@ export class ConnectFileProcessor {
    * Aggregates a descriptive property by checking for value consistency AND field presence
    * @param values Array of property values to aggregate
    * @param totalRowCount Total number of rows in the group being aggregated
-   * @returns Aggregated PropertyDetail with consistent value or "Varies"
+   * @returns Aggregated PropertyDetail with consistent value, empty value, or "Varies"
    * @private
    * @remarks This method now correctly handles the case where some rows are missing the field entirely.
    * Example: If 2 rows have "Level 1" and 1 row is missing the field, result is "Varies" (not "Level 1")
