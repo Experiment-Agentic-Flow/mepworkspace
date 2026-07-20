@@ -663,12 +663,13 @@ export const assemblyTakeoffReducer = createReducer(
         state.previewItems
           .filter((item) => item.assemblyCategory === state.assemblyCategory)
           .map((item) => item as AssemblyItem) ?? [];
+      const baseAssemblyHeader = getSpecializedBaseHeader(state);
       return {
         ...state,
-        assemblyCount: getSpecializedBaseHeader(state)?.count,
-        assemblyLength: getSpecializedBaseHeader(state)?.length,
-        assemblyType: getSpecializedBaseHeader(state)?.assemblyType,
-        selectedStageHeader: getSpecializedBaseHeader(state),
+        assemblyCount: baseAssemblyHeader?.count,
+        assemblyLength: baseAssemblyHeader?.length,
+        assemblyType: baseAssemblyHeader?.assemblyType,
+        selectedStageHeader: baseAssemblyHeader,
         assemblyItems: items,
       };
     }

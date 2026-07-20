@@ -4671,7 +4671,7 @@ describe('AssemblyTakeoffReducer ', () => {
       expect(result.selectedStageHeader.headerKey).toBe('base-header-1');
     });
 
-     it('should set assemblyType, assemblyCount, assemblyLength with the values from the base header when assembly category is SpecializedBase', () => {
+    it('should set assemblyType, assemblyCount, assemblyLength with the values from the base header when assembly category is SpecializedBase', () => {
       const testState: AssemblyTakeoffState = {
         ...state,
         selectedStageItem: { id: 'stage-item-1' } as any,
@@ -4703,13 +4703,21 @@ describe('AssemblyTakeoffReducer ', () => {
       expect(result.assemblyLength).toBe(10);
     });
 
-     it('should set assemblyItems with the preview items from specialized base header when assembly category is SpecializedBase', () => {
+    it('should set assemblyItems with the preview items from specialized base header when assembly category is SpecializedBase', () => {
       const testState: AssemblyTakeoffState = {
         ...state,
         selectedStageItem: { id: 'stage-item-1' } as any,
         selectedStageHeader: undefined,
         assemblyItems: [],
-        previewItems: [{ assemblyItemId: 'item-1', quantity: 1, frequency: 1, totalQuantity: 1, assemblyCategory: AssemblyCategory.SpecializedBase } as SpecializedPreviewAssemblyItem],
+        previewItems: [
+          {
+            assemblyItemId: 'item-1',
+            quantity: 1,
+            frequency: 1,
+            totalQuantity: 1,
+            assemblyCategory: AssemblyCategory.SpecializedBase,
+          } as SpecializedPreviewAssemblyItem,
+        ],
         assemblyCategory: AssemblyCategory.SpecializedBase,
       };
 
