@@ -185,7 +185,7 @@ Produce the structured **Playwright PR Gatekeeper Report** defined in the Output
 - A `test()` block with zero `expect()` assertions
 - `debugger` statement or `page.pause()` call
 - Accidentally staged `.env` file in the diff
-- **PR size gate:** PR modifies more than 20 test files OR adds more than 800 lines of test code AND no test plan document is linked in the PR description — flag as 🔴 Blocking: `"PR scope exceeds safe review threshold. Attach a test plan document or split into smaller PRs."`
+- **PR size gate:** (PR modifies more than 20 test files OR adds more than 800 lines of test code) AND no test plan document is linked in the PR description — flag as 🔴 Blocking: `"PR scope exceeds safe review threshold. Attach a test plan document or split into smaller PRs."`
 - **Config compliance:** `fullyParallel: true` is set but shared mutable state across spec files is detected (shared `let` variables, shared API-created resources without per-worker teardown)
 
 **High Priority — must fix before merge** (🟠):
