@@ -53,24 +53,6 @@ interface SupportingData {
   customPropertyDefinitions: PsetDefinition[];
 }
 
-/**
- * A raw model payload queued for deferred OPFS cache persistence.
- */
-interface PendingCacheSave {
-  connectFileId: string;
-  connectVersionId: string;
-  rawJsonString: string;
-}
-
-/**
- * Result of loading model data — the data keyed by version plus any downloads
- * that still need to be written to the OPFS cache.
- */
-interface ModelDataLoadResult {
-  connectFilesData: Record<string, ConnectFileItem[]>;
-  pendingCacheSaves: PendingCacheSave[];
-}
-
 // Initialize processor instance
 const connectFileProcessor = new ConnectFileProcessor();
 let isInitialized = false;
@@ -344,6 +326,13 @@ function processAllModels(
       selectedItemTypes
     );
 
+    // Release this model's raw parsed data now that filtering has extracted what's needed —
+    // caps peak memory during multi-model processing instead of holding every model's full
+    // parsed graph resident until all models have been processed.
+    if (request.connectFilesData) {
+      delete request.connectFilesData[activeVersionId];
+    }
+
     // Process each item to replace keys containing commas with new keys that include modelId
     const processedItems = processItemKeys(filteredItems, modelId);
     // Merge manual elements that belong to this 3D model (before conversion & aggregation)
@@ -564,10 +553,14 @@ async function downloadAndProcessConnectFiles(
       return true; // Fast path — nothing changed
     }
 
-    // Step 3: Get model data — OPFS cache first, download the missing ones
-    const { connectFilesData, pendingCacheSaves } = await loadOrDownloadModelData(modelsList, opfsService);
+    // Step 3: Get model data — OPFS cache first, downloading only the misses. Downloads run in
+    // a small concurrency pool and cache their raw bytes to OPFS inline (via a teed stream) —
+    // this bounds peak memory instead of parsing every model in parallel and holding every
+    // parsed graph + a duplicate raw string resident at once.
+    const connectFilesData = await loadOrDownloadModelData(modelsList, opfsService);
 
-    // Step 4: Process everything in-memory
+    // Step 4: Process everything in-memory. Each model's raw parsed data is released from
+    // connectFilesData as soon as it's been filtered, capping peak memory for multi-model runs.
     const processedData = processConnectFileDataForModels({
       modelsList,
       isMetricJob,
@@ -586,10 +579,6 @@ async function downloadAndProcessConnectFiles(
     if (!saved) {
       return false;
     }
-
-    // Step 6: Fire-and-forget cache saves — run after results are saved to avoid
-    // OPFS write contention between cache saves and result saves.
-    flushDeferredCacheSaves(pendingCacheSaves, opfsService);
 
     return true;
   } catch (error) {
@@ -639,39 +628,45 @@ async function fetchSupportingData(
 
 /**
  * Loads each model's data, preferring the OPFS cache and downloading only the misses.
- * Freshly downloaded models are queued as pending cache saves so callers can persist
- * them after the main results are written.
+ * Downloads are processed in a bounded concurrency pool rather than all-at-once — parsing a
+ * model's full JSON response holds the decompressed text plus the parsed object graph in
+ * memory simultaneously, and every model's parsed data stays resident until Step 4 consumes
+ * it. Without a limit, a multi-model estimate can download and parse every model in parallel,
+ * stacking that peak N-times over and exhausting the worker's memory (observed as a renderer
+ * "Out of Memory" crash for 5-model runs).
  *
  * @param modelsList The models to load data for
- * @param opfsService The OPFS service used for cache reads
- * @returns The model data keyed by version and the downloads pending cache persistence
+ * @param opfsService The OPFS service used for cache reads/writes
+ * @returns The model data keyed by version
  */
 async function loadOrDownloadModelData(
   modelsList: Model3D[],
   opfsService: OPFSService
-): Promise<ModelDataLoadResult> {
+): Promise<Record<string, ConnectFileItem[]>> {
   const connectFilesData: Record<string, ConnectFileItem[]> = {};
-  const pendingCacheSaves: PendingCacheSave[] = [];
 
-  await Promise.all(
-    modelsList.map(async (model) => {
-      const { connectFileId, connectVersionId, fileDownloadUrl } = model.activeVersion;
+  // Cap concurrent model downloads/parses to bound peak memory for multi-model estimates.
+  const DOWNLOAD_CONCURRENCY_LIMIT = 3;
 
-      const cachedData = await loadModelFromCache(connectFileId, connectVersionId, opfsService);
-      if (cachedData) {
-        connectFilesData[connectVersionId] = cachedData;
-        return;
-      }
+  for (let i = 0; i < modelsList.length; i += DOWNLOAD_CONCURRENCY_LIMIT) {
+    const batch = modelsList.slice(i, i + DOWNLOAD_CONCURRENCY_LIMIT);
+    await Promise.all(
+      batch.map(async (model) => {
+        const { connectFileId, connectVersionId, fileDownloadUrl } = model.activeVersion;
 
-      const downloaded = await downloadModelFile(connectFileId, fileDownloadUrl);
-      connectFilesData[connectVersionId] = downloaded?.modelData ?? [];
-      if (downloaded) {
-        pendingCacheSaves.push({ connectFileId, connectVersionId, rawJsonString: downloaded.rawJsonString });
-      }
-    })
-  );
+        const cachedData = await loadModelFromCache(connectFileId, connectVersionId, opfsService);
+        if (cachedData) {
+          connectFilesData[connectVersionId] = cachedData;
+          return;
+        }
 
-  return { connectFilesData, pendingCacheSaves };
+        connectFilesData[connectVersionId] =
+          (await downloadAndCacheModelFile(connectFileId, connectVersionId, fileDownloadUrl, opfsService)) ?? [];
+      })
+    );
+  }
+
+  return connectFilesData;
 }
 
 /**
@@ -697,19 +692,23 @@ async function loadModelFromCache(
 }
 
 /**
- * Downloads a model from the Trimble File Service and eagerly serializes the raw payload.
- * The raw JSON is captured before processing can mutate the objects in place — otherwise a
- * later cache save would serialize mutated objects (PropertyDetail wrappers, renamed keys,
- * etc.), producing much larger JSON.
+ * Downloads a model from the Trimble File Service, tees the response body so the raw bytes
+ * can be cached to OPFS on one branch while the other branch is decompressed/parsed for
+ * processing — avoiding a second full in-memory JSON string of the payload (which previously
+ * doubled peak memory per model via an eager `JSON.stringify` of the parsed result).
  *
- * @param connectFileId The connect file ID (used for logging)
+ * @param connectFileId The connect file ID (used for logging and the OPFS cache path)
+ * @param connectVersionId The connect version ID (used for the OPFS cache path)
  * @param fileDownloadUrl The download URL from the model's active version
- * @returns The parsed model data and its raw JSON string, or null on failure / missing URL
+ * @param opfsService The OPFS service used to persist the raw cache copy
+ * @returns The parsed model data, or null on failure / missing URL
  */
-async function downloadModelFile(
+async function downloadAndCacheModelFile(
   connectFileId: string,
-  fileDownloadUrl?: string
-): Promise<{ modelData: ConnectFileItem[]; rawJsonString: string } | null> {
+  connectVersionId: string,
+  fileDownloadUrl: string | undefined,
+  opfsService: OPFSService
+): Promise<ConnectFileItem[] | null> {
   if (!fileDownloadUrl) {
     console.error(`No download URL for model ${connectFileId}`);
     return null;
@@ -717,13 +716,23 @@ async function downloadModelFile(
 
   try {
     const response = await fetch(fileDownloadUrl);
-    if (!response.ok) {
+    if (!response.ok || !response.body) {
       throw new Error(`HTTP ${response.status} downloading ${connectFileId}`);
     }
 
-    const modelData = await parseModelResponse(response, fileDownloadUrl);
-    const rawJsonString = JSON.stringify(modelData);
-    return { modelData, rawJsonString };
+    const isGzipped = isGzipResponse(response, fileDownloadUrl);
+    const [parseStream, cacheStream] = response.body.tee();
+
+    const [modelData] = await Promise.all([
+      parseModelStream(parseStream, isGzipped),
+      opfsService.writeRawStreamToConnectFile(connectFileId, connectVersionId, cacheStream).then((saved) => {
+        if (!saved) {
+          console.warn(`Failed to cache model ${connectFileId} to OPFS`);
+        }
+      }),
+    ]);
+
+    return modelData;
   } catch (error) {
     console.error(`Failed to download model ${connectFileId}:`, error);
     return null;
@@ -731,21 +740,32 @@ async function downloadModelFile(
 }
 
 /**
- * Parses a model download response, transparently decompressing gzip payloads.
+ * Determines whether a download response is gzip-compressed, via content-type or URL extension.
  *
- * @param response The fetch response to parse
+ * @param response The fetch response to inspect
  * @param fileDownloadUrl The download URL, used to detect a `.gz` extension
+ */
+function isGzipResponse(response: Response, fileDownloadUrl: string): boolean {
+  const contentType = response.headers.get('content-type') || '';
+  return contentType.includes('gzip') || fileDownloadUrl.endsWith('.gz');
+}
+
+/**
+ * Parses one branch of a teed download stream, transparently decompressing gzip payloads.
+ *
+ * @param stream The raw byte stream to parse
+ * @param isGzipped Whether the stream is gzip-compressed and needs decompression first
  * @returns The parsed connect file items
  */
-async function parseModelResponse(response: Response, fileDownloadUrl: string): Promise<ConnectFileItem[]> {
-  const contentType = response.headers.get('content-type') || '';
-  const isGzipped = contentType.includes('gzip') || fileDownloadUrl.endsWith('.gz');
-
-  if (isGzipped && response.body) {
-    const decompressedStream = response.body.pipeThrough(new DecompressionStream('gzip'));
-    return await new Response(decompressedStream).json();
-  }
-  return await response.json();
+async function parseModelStream(stream: ReadableStream, isGzipped: boolean): Promise<ConnectFileItem[]> {
+  // Cast needed: current lib.dom.d.ts types DecompressionStream's `writable` as
+  // WritableStream<BufferSource>, which TS's pipeThrough overload resolution rejects against
+  // a ReadableStream<Uint8Array<...>> source (a known lib.dom typing inconsistency around the
+  // generic Uint8Array<TArrayBuffer> introduced in TS 5.7+). Runtime behavior is unaffected.
+  const decodedStream = isGzipped
+    ? (stream as ReadableStream<Uint8Array>).pipeThrough(new DecompressionStream('gzip') as unknown as ReadableWritablePair<Uint8Array, Uint8Array>)
+    : stream;
+  return await new Response(decodedStream).json();
 }
 
 /**
@@ -778,21 +798,6 @@ async function saveResultsAndMetadata(
   };
   await opfsService.saveProcessingMetadata(estimateId, newMetadata);
   return true;
-}
-
-/**
- * Persists queued model downloads to the OPFS cache without awaiting completion, so the
- * main flow can return immediately while writes finish in the background.
- *
- * @param pendingCacheSaves The pre-serialized model payloads to persist
- * @param opfsService The OPFS service used for the cache writes
- */
-function flushDeferredCacheSaves(pendingCacheSaves: PendingCacheSave[], opfsService: OPFSService): void {
-  for (const { connectFileId, connectVersionId, rawJsonString } of pendingCacheSaves) {
-    opfsService
-      .savePreSerializedConnectFileData(connectFileId, connectVersionId, rawJsonString)
-      .catch((err) => console.warn(`Background cache save failed for ${connectFileId}:`, err));
-  }
 }
 
 /**
