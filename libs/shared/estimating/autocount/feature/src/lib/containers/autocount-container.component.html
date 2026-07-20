@@ -76,14 +76,16 @@
 }
 
 @if (autoTakeoffReviewConfig$ | async; as featureConfig) {
-  <mep-feature-snackbar
-    *transloco="let t; read: 'autoCount.autoTakeoffReviewOnDrawing'"
-    [config]="featureConfig"
-    (snackbarCancel)="closeContext()"
-    (snackbarOk)="onAutoTakeoffReviewOpened()"
-  >
-    {{ t('weAutomaticallyDetected') }}
-    <b>{{ autoTakeoffSearchResultsCount() }} {{ t('symbols') }}</b>
-    {{ t('onYourDrawingToReview') }}
-  </mep-feature-snackbar>
+  @if (autoTakeoffSearchResultsCount() > 0) {
+    <mep-feature-snackbar
+      *transloco="let t; read: 'autoCount.autoTakeoffReviewOnDrawing'"
+      [config]="featureConfig"
+      (snackbarCancel)="closeContext()"
+      (snackbarOk)="onAutoTakeoffReviewOpened()"
+    >
+      {{ t('weAutomaticallyDetected') }}
+      <b>{{ autoTakeoffSearchResultsCount() }} {{ t('symbols') }}</b>
+      {{ t('onYourDrawingToReview') }}
+    </mep-feature-snackbar>
+  }
 }

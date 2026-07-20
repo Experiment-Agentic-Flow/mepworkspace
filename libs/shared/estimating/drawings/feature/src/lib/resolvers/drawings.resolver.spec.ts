@@ -1,7 +1,6 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { DrawingsFacade, drawingsLoaded, drawingsLoadError } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
@@ -13,14 +12,8 @@ describe('drawingsResolver', () => {
   let actions$: Observable<any> = <any>{};
   let estimatesApi: EstimatesApi;
   let router: Router;
-  let autocountApi: AutocountApi;
 
   beforeEach(() => {
-    autocountApi = MockService(AutocountApi, {
-      loadDoneAIDetectionsForEstimate: jest.fn().mockName('loadDoneAIDetectionsForEstimate'),
-      activeContext$: EMPTY,
-    });
-
     const drawingsFacade: DrawingsFacade = <any>{
       loadAll() {},
       getDrawingsWithAnnotations() {},
@@ -41,7 +34,6 @@ describe('drawingsResolver', () => {
 
     TestBed.configureTestingModule({
       providers: [
-        { provide: AutocountApi, useValue: autocountApi },
         { provide: DrawingsFacade, useFactory: () => drawingsFacade },
         { provide: Router, useValue: router },
         { provide: EstimatesApi, useValue: estimatesApi },
@@ -101,15 +93,5 @@ describe('drawingsResolver', () => {
       TestBed.runInInjectionContext(() => firstValueFrom(drawingsResolver(undefined, undefined) as Observable<boolean>))
     ).rejects.toEqual({ error: Error('error'), type: '[Drawings] Drawings Load Error' });
     expect(router.navigate).not.toHaveBeenCalled();
-  });
-
-  it('should load done AI detections for the selected estimate', () => {
-    const estimateId = '123';
-
-    estimatesApi.selectedEstimateId$ = of(estimateId);
-
-    TestBed.runInInjectionContext(() => drawingsResolver(undefined, undefined) as Observable<boolean>);
-
-    expect(autocountApi.loadDoneAIDetectionsForEstimate).toHaveBeenCalledExactlyOnceWith(estimateId);
   });
 });

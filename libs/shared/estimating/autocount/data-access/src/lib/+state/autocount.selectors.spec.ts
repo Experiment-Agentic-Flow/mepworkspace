@@ -1,5 +1,4 @@
 import {
-  AIDetectionStatus,
   AISymbol,
   AutocountContext,
   AutocountContextType,
@@ -19,10 +18,9 @@ import {
   getActiveDrawingUrl,
   getAISymbolCategories,
   getAISymbols,
-  getDoneAIDetections,
+  getAiDetections,
   getExtendedMatches,
   getMatchSelections,
-  getPendingAIDetections,
   getPendingMissedSymbolsData,
   getRemainingSelectionCount,
   getResultsToReviewOnDrawing,
@@ -938,39 +936,18 @@ describe('Autocount Selectors', () => {
     });
   });
 
-  describe('getPendingAIDetections', () => {
-    it('should return the pending AI detections list', () => {
-      const pendingAIDetection: AIDetectionStatus[] = [
-        {
-          drawingUrl: 'drawing1.png',
-          symbolCategories: [PatternSymbolCategory.Communications],
-          otherCategories: ['category1', 'category2'],
-        },
-      ];
+  describe('getAiDetections', () => {
+    it('should return the server-provided AI detection status', () => {
+      const aiDetections = {
+        pendingDrawingUrls: ['in-progress-drawing.png'],
+        doneDrawingUrls: ['completed-drawing.png'],
+      };
 
-      state[AUTOCOUNT_FEATURE_KEY].pendingAIDetections = pendingAIDetection;
+      state[AUTOCOUNT_FEATURE_KEY].aiDetections = aiDetections;
 
-      const result = getPendingAIDetections(state);
+      const result = getAiDetections(state);
 
-      expect(result).toEqual(pendingAIDetection);
-    });
-  });
-
-  describe('getDoneAIDetections', () => {
-    it('should return the done AI detections list', () => {
-      const doneAIDetection: AIDetectionStatus[] = [
-        {
-          drawingUrl: 'drawing1.png',
-          symbolCategories: [PatternSymbolCategory.Communications],
-          otherCategories: ['category1', 'category2'],
-        },
-      ];
-
-      state[AUTOCOUNT_FEATURE_KEY].doneAIDetections = doneAIDetection;
-
-      const result = getDoneAIDetections(state);
-
-      expect(result).toEqual(doneAIDetection);
+      expect(result).toEqual(aiDetections);
     });
   });
 

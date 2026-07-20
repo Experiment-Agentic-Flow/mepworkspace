@@ -134,9 +134,7 @@ export const getResultsToReviewOnDrawing = createSelector(
 
 export const getPendingMissedSymbolsData = createSelector(getAutocountState, (state) => state.pendingMissedSymbolsData);
 
-export const getPendingAIDetections = createSelector(getAutocountState, (state) => state.pendingAIDetections);
-
-export const getDoneAIDetections = createSelector(getAutocountState, (state) => state.doneAIDetections);
+export const getAiDetections = createSelector(getAutocountState, (state) => state.aiDetections);
 
 export const getAISymbols = createSelector(getAutocountState, (state) => state.AISymbols);
 

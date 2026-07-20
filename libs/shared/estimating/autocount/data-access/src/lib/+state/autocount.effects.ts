@@ -32,7 +32,7 @@ export class AutocountEffects {
     private translocoService: TranslocoService
   ) {
     this.savePendingMissedSymbolsOnContextChange();
-    this.pollIfPendingAiDetectionsExist();
+    this.setupPollAiDetections();
   }
 
   loadSearches$ = createEffect(() =>
@@ -371,71 +371,71 @@ export class AutocountEffects {
 
   private aiDetectionsPollTimeoutId: ReturnType<typeof setTimeout>;
 
-  private pollIfPendingAiDetectionsExist() {
+  private setupPollAiDetections() {
+    // poll when selected estimate changes
     effect(() => {
-      const pending = this.autoCountFacade.pendingAIDetections();
-      if (pending.length > 0) {
-        clearTimeout(this.aiDetectionsPollTimeoutId);
-        this.aiDetectionsPollTimeoutId = setTimeout(() => {
-          this.autoCountFacade.loadDoneAIDetectionsForEstimate(this.estimatesApi.selectedEstimateId());
-        }, AUTOCOUNT_AI_DETECTION_POLL_INTERVAL_MS);
-      }
+      this.pollAiDetections();
     });
+
+    // poll when we just launched new AI detections...
+    this.actions$
+      .pipe(ofType(AutocountActions.runAIForSelectedDrawingsSuccess), takeUntilDestroyed())
+      .subscribe(() => this.pollAiDetections());
+    // ...including when failed because we optimistically added pending detections to state
+    this.actions$
+      .pipe(ofType(AutocountActions.runAIForSelectedDrawingsFailure), takeUntilDestroyed())
+      .subscribe(() => this.pollAiDetections());
+
+    // keep polling if we still have pending detections...
+    this.actions$
+      .pipe(ofType(AutocountActions.loadAiDetectionsForEstimateSuccess), takeUntilDestroyed())
+      .subscribe((action) => {
+        if (action.aiDetections.pendingDrawingUrls.length > 0) {
+          this.scheduleNextAiDetectionsPoll();
+        }
+      });
+    // ...or if request to server failed
+    this.actions$
+      .pipe(ofType(AutocountActions.loadAiDetectionsForEstimateFailure), takeUntilDestroyed())
+      .subscribe(() => this.scheduleNextAiDetectionsPoll());
+  }
+
+  private pollAiDetections() {
+    clearTimeout(this.aiDetectionsPollTimeoutId);
+
+    const estimateId = this.estimatesApi.selectedEstimateId();
+    if (!estimateId) {
+      return;
+    }
+
+    this.autoCountFacade.loadAiDetectionsForEstimate(estimateId);
+  }
+
+  private scheduleNextAiDetectionsPoll() {
+    clearTimeout(this.aiDetectionsPollTimeoutId);
+    this.aiDetectionsPollTimeoutId = setTimeout(() => {
+      this.pollAiDetections();
+    }, AUTOCOUNT_AI_DETECTION_POLL_INTERVAL_MS);
   }
 
   runAIForSelectedDrawingsV2$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AutocountActions.runAIForSelectedDrawingsV2),
-      withLatestFrom(this.autoCountFacade.pendingAIDetections$, this.autoCountFacade.doneAIDetections$),
-      concatMap(([action, pendingAIDetection, doneAIDetections]) => {
-        const existingDetections = pendingAIDetection.concat(doneAIDetections);
-
-        const finalDrawings = new Set<AiDrawing>();
-        const finalCategories = new Set<PatternSymbolCategory>();
-        const finalScheduleItems = new Set<AiScheduleItem>();
-
-        action.drawingsUrls.forEach((drawing) => {
-          const existingDetectionsForDrawing = existingDetections.filter(
-            (detection) => detection.drawingUrl === drawing.pngDrawingUrl
-          );
-
-          action.categories.forEach((category) => {
-            if (!existingDetectionsForDrawing.some((detection) => detection.symbolCategories.includes(category))) {
-              finalCategories.add(category);
-              finalDrawings.add(drawing);
-            }
-          });
-          action.scheduleItems.forEach((scheduleItem) => {
-            if (
-              !existingDetectionsForDrawing.some((detection) => detection.otherCategories.includes(scheduleItem.key))
-            ) {
-              finalScheduleItems.add(scheduleItem);
-              finalDrawings.add(drawing);
-            }
-          });
-        });
-
-        if (finalDrawings.size < 1) {
-          return of(AutocountActions.runAIForSelectedDrawingsSuccess({ drawings: [] }));
-        }
-
+      concatMap((action) => {
         const request: RunAiForDrawingsRequest = {
           estimateId: action.estimateId,
-          drawings: [...finalDrawings].map((d) => ({ drawingUrl: d.pngDrawingUrl, pdfDrawingUrl: d.pdfDrawingUrl })),
-          categories: [...finalCategories],
-          scheduleItems: [...finalScheduleItems],
+          drawings: action.drawingsUrls.map((d) => ({
+            drawingUrl: d.pngDrawingUrl,
+            pdfDrawingUrl: d.pdfDrawingUrl,
+          })),
+          categories: action.categories,
+          scheduleItems: action.scheduleItems,
         };
 
         return this.autocountService.runAIForSelectedDrawingsV2(request).pipe(
           map((result) => {
             if (result.data) {
-              return AutocountActions.runAIForSelectedDrawingsSuccess({
-                drawings: [...finalDrawings].map((d) => ({
-                  drawingUrl: d.pngDrawingUrl,
-                  symbolCategories: [...finalCategories],
-                  otherCategories: [...finalScheduleItems].map((item) => item.key),
-                })),
-              });
+              return AutocountActions.runAIForSelectedDrawingsSuccess();
             } else {
               return AutocountActions.runAIForSelectedDrawingsFailure({ error: 'Failed to start AI for drawings' });
             }
@@ -448,18 +448,18 @@ export class AutocountEffects {
     )
   );
 
-  loadDoneAIDetectionsForEstimate$ = createEffect(() =>
+  loadAiDetectionsForEstimate$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(AutocountActions.loadDoneAIDetectionsForEstimate),
+      ofType(AutocountActions.loadAiDetectionsForEstimate),
       concatMap((action) => {
-        return this.autocountService.loadDoneAIDetectionsForEstimate(action.estimateId).pipe(
+        return this.autocountService.loadAiDetectionsForEstimate(action.estimateId).pipe(
           map((result) => {
-            return AutocountActions.loadDoneAIDetectionsForEstimateSuccess({
-              drawings: result.data,
+            return AutocountActions.loadAiDetectionsForEstimateSuccess({
+              aiDetections: result.data,
             });
           }),
           catchError((error) => {
-            return of(AutocountActions.loadDoneAIDetectionsForEstimateFailure(error));
+            return of(AutocountActions.loadAiDetectionsForEstimateFailure(error));
           })
         );
       })
