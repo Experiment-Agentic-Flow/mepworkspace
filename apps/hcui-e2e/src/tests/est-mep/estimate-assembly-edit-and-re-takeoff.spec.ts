@@ -167,6 +167,7 @@ test.describe("Estimate Assembly Edit + Re-Takeoff (UI)", () => {
 
   test("edit a count assembly takeoff and re-take it off from Estimate Assemblies tab", async ({
     page,
+    envConfig,
     sharedTakeoffEstimate,
     estimatesApi,
     lineItemCleanup,
@@ -197,7 +198,7 @@ test.describe("Estimate Assembly Edit + Re-Takeoff (UI)", () => {
     // row lookups. Verbatim text from the Trimble Assemblies catalog —
     // re-check if the catalog ever rewords this entry (the search +
     // result-match in Step 3 will surface a clear failure if it does).
-    const assemblyDescription = '1 x 15A S/P Switch (1/2" EMT)';
+    const assemblyDescription = envConfig.testData.trimbleAssemblyNameCount;
 
     // Edited description used in Step 6's Edit Takeoff Assembly modal.
     //

@@ -16,13 +16,19 @@ import {
   normalizeCellText,
   verifyAssemblyDetailChildren,
 } from "../../utils/audit-trail-assertions";
+import { ConfigurationHelper } from "../../core/configuration/configuration-helper";
 
 /**
  * The count-based Trimble Assembly to search and take off.
  * Must exist in the Topaz catalog for the user's region/industry
  * (NA Electrical on the stg tenant the seed runs against).
+ *
+ * Read via the `ConfigurationHelper` static accessor (not the `envConfig`
+ * fixture) because this constant is evaluated at module scope, before any
+ * test/fixture context exists. Inside a test body, prefer the `envConfig`
+ * fixture instead.
  */
-const SEARCH_TERM = '30A 250/600V Non-Fusible Safety Switch NEMA 1';
+const SEARCH_TERM = ConfigurationHelper.environmentConfiguration.testData.trimbleAssemblyNameCanvas;
 
 
 test.describe("HON-38494 — Drawing-backed Assembly Takeoff", () => {

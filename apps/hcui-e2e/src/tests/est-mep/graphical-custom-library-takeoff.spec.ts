@@ -162,6 +162,7 @@ test.describe("Graphical Custom Library Count-Based Takeoff — Drawing-Bearing 
 
   test("take off a count-based Custom Library item via canvas on the seeded drawing estimate and verify audit trail", async ({
     page,
+    envConfig,
     estimatesApi,
     customLibrariesApi,
     sharedDrawingTakeoffEstimate,
@@ -188,7 +189,7 @@ test.describe("Graphical Custom Library Count-Based Takeoff — Drawing-Bearing 
     const runId = generateRunId();
     const customLibraryName = `E2E-CustomLibrary-${runId}`;
     const catalogNumber = `CL-CAT-${runId}`;
-    const sizeString = "1/2 in";
+    const sizeString = envConfig.testData.customLibrarySizeString;
     const unitPrice = 25.5;
     const discountMultiplier = 1;
     const priceQuantity = 1;

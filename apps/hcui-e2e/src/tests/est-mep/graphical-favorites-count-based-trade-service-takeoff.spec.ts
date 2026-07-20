@@ -13,13 +13,19 @@ import { GraphicalTakeoffCanvasPage } from "../../pages/graphical-takeoff-canvas
 import { LibraryTakeoffPanelPage } from "../../pages/library-takeoff-panel.page";
 import { generateRunId } from "../../utils/run-id";
 import { FAVOURITE_LIST_DESCRIPTION_PREFIX } from "../../apis/favorites/favorites";
+import { ConfigurationHelper } from "../../core/configuration/configuration-helper";
 
 /**
  * Catalog number for the Trade Service item taken off in this test.
  * TP7102 is a count-based Trade Service item in the Topaz Component
  * catalog (NA Electrical). Same item used by graphical-trade-service-takeoff.spec.ts.
+ *
+ * Read via the `ConfigurationHelper` static accessor (not the `envConfig`
+ * fixture) because this constant is evaluated at module scope, before any
+ * test/fixture context exists. Inside a test body, prefer the `envConfig`
+ * fixture instead.
  */
-const SEARCH_TERM = "TP7102";
+const SEARCH_TERM = ConfigurationHelper.environmentConfiguration.testData.tradeServiceCountCatalogNumber;
 
 /**
  * UI-rendered label for items whose `source` = `"TradeService"`.
