@@ -1,17 +1,31 @@
 ---
 name: Tech Researcher (Epic)
 description: Research the codebase and produce Technical Context for Epic tickets. Focuses on milestone planning, child ticket aggregation, cross-team coordination, and shared infrastructure identification. Does NOT include regression investigation or bug root cause analysis.
-tools: ['read', 'edit/createFile', 'edit', 'search', 'web', 'azure-mcp/search', 'nx-mcp-server/*', 'vscode', 'agent/runSubagent', 'execute', 'etools/jira_search-issues', 'etools/jira_get-issue']
+tools:
+  [
+    'read',
+    'edit/createFile',
+    'edit',
+    'search',
+    'web',
+    'azure-mcp/search',
+    'nx-mcp-server/*',
+    'vscode',
+    'agent/runSubagent',
+    'execute',
+    'etools/jira_search-issues',
+    'etools/jira_get-issue',
+  ]
 user-invocable: false
 disable-model-invocation: false
 handoffs:
   - label: Generate Spec
     agent: Specs Writer (Epic)
-    prompt: "Create a formal Epic Spec document from the requirement brief and technical context above."
+    prompt: 'Create a formal Epic Spec document from the requirement brief and technical context above.'
     send: false
   - label: Return to Orchestrator
     agent: Specs Workflow Orchestrator
-    prompt: "Technical Context complete. Continue workflow with Spec generation."
+    prompt: 'Technical Context complete. Continue workflow with Spec generation.'
     send: false
 ---
 
@@ -36,6 +50,7 @@ Operates over: Entire workspace (apps, libs), existing documentation, all Epic c
 See `.github/skills/specs-file-creation-constraints/SKILL.md`.
 
 ## Output Format
+
 - Technical Context (Markdown file - MUST save using `edit/createFile` tool)
 - File location: `docs/specs/{JIRA_KEY}/CONTEXT-{JIRA_KEY}.md`
 - Milestone plan, shared infrastructure analysis, cross-team coordination notes
@@ -46,7 +61,7 @@ See `.github/skills/specs-file-creation-constraints/SKILL.md`.
 1. **Input Analysis**: Read the Requirement Brief (including `epicChildren` and `childContexts` from the Jira Analyst). Identify the Epic's primary business goal and the domain(s) affected.
 
 1a. **Stage 1 Complexity Classification (REQUIRED — run before codebase access)**:
-   Follow `.github/skills/specs-complexity-assessment/SKILL.md` Stage 1 (BRIEF-only signals). Epics default to comprehensive; record initial classification.
+Follow `.github/skills/specs-complexity-assessment/SKILL.md` Stage 1 (BRIEF-only signals). Epics default to comprehensive; record initial classification.
 
 2. **Codebase & Architecture Analysis**:
 
@@ -135,6 +150,7 @@ See `.github/skills/specs-file-creation-constraints/SKILL.md`.
 ## Required Deliverables
 
 Technical Context (Markdown) that includes:
+
 - **Issue Type**: Epic
 - `Backend services required: Yes/No` (prominent near top)
 - **Affected Domain(s)** — Nx domain tags and top-level library paths

@@ -11,12 +11,12 @@ Every Playwright `expect(locator)` matcher polls until
 
 ```ts
 // Correct — polls automatically.
-await expect(page.locator("#title-header-text")).toHaveText(costLibraryName);
+await expect(page.locator('#title-header-text')).toHaveText(costLibraryName);
 await expect(page.getByText(costLibraryName)).toBeVisible({ timeout: 15_000 });
 await expect(homePage.content).toBeVisible({ timeout: 30_000 });
 
 // Wrong — single snapshot, no polling.
-expect(await page.locator("#content").isVisible()).toBe(true);
+expect(await page.locator('#content').isVisible()).toBe(true);
 ```
 
 Override the timeout per-call when the action genuinely needs more
@@ -35,8 +35,8 @@ wait after any subsequent `page.goto()`:
 ```ts
 await loginToSite(page, login, envConfig.baseUrl, envConfig.automationLogin ?? true);
 
-await page.goto("/libraries");
-await page.locator("#content").waitFor({ state: "visible" });
+await page.goto('/libraries');
+await page.locator('#content').waitFor({ state: 'visible' });
 ```
 
 ## 3. Spinner overlay before clicks
@@ -46,7 +46,7 @@ Pointer events are intercepted while the spinner is visible. Wait for it
 to clear before clicking interactive elements:
 
 ```ts
-await page.locator(".spinner-container").waitFor({ state: "hidden", timeout: 30_000 });
+await page.locator('.spinner-container').waitFor({ state: 'hidden', timeout: 30_000 });
 await page.locator('[title="Settings"]').click();
 ```
 
@@ -59,13 +59,9 @@ Use when the assertion reads a value through a function (input value,
 parsed JSON, computed total) rather than a Locator state:
 
 ```ts
-await expect.poll(async () => editModal.nameInput.inputValue())
-  .toBe(form.name);
+await expect.poll(async () => editModal.nameInput.inputValue()).toBe(form.name);
 
-await expect.poll(
-  async () => grid.rowByName(name).count(),
-  { timeout: 30_000 }
-).toBeGreaterThan(0);
+await expect.poll(async () => grid.rowByName(name).count(), { timeout: 30_000 }).toBeGreaterThan(0);
 ```
 
 ## 5. `waitForResponse` BEFORE the action
@@ -77,18 +73,15 @@ listener subscribes.
 ```ts
 // Correct ordering.
 const postResponse = page.waitForResponse(
-  (r) =>
-    r.url().includes("/costlibraries/libraries") &&
-    r.request().method() === "POST" &&
-    r.ok(),
+  (r) => r.url().includes('/costlibraries/libraries') && r.request().method() === 'POST' && r.ok(),
   { timeout: 30_000 }
 );
-await page.getByRole("button", { name: "Create", exact: true }).click();
+await page.getByRole('button', { name: 'Create', exact: true }).click();
 const created = (await (await postResponse).json()) as { id: string };
 
 // Wrong — race condition.
-await page.getByRole("button", { name: "Create", exact: true }).click();
-const postResponse = await page.waitForResponse(/* … */);    // may hang
+await page.getByRole('button', { name: 'Create', exact: true }).click();
+const postResponse = await page.waitForResponse(/* … */); // may hang
 ```
 
 In both patterns the `method()` check is non-negotiable — it filters
@@ -102,7 +95,7 @@ When the app navigates to a resource-specific URL after creation, use a
 ```ts
 await page.waitForURL((url) => {
   const path = url.pathname;
-  return path.includes("/libraries/costs/") && !path.endsWith("/create");
+  return path.includes('/libraries/costs/') && !path.endsWith('/create');
 });
 ```
 
@@ -110,12 +103,9 @@ Extract server-assigned IDs from the URL with a precise regex capture
 group:
 
 ```ts
-const idMatch = new URL(page.url()).pathname.match(
-  /\/libraries\/costs\/([a-f0-9-]{36})/
-);
+const idMatch = new URL(page.url()).pathname.match(/\/libraries\/costs\/([a-f0-9-]{36})/);
 costLibraryId = idMatch?.[1] ?? null;
-expect(costLibraryId, "Expected a valid UUID cost library ID in the URL")
-  .toBeTruthy();
+expect(costLibraryId, 'Expected a valid UUID cost library ID in the URL').toBeTruthy();
 ```
 
 Validate captured IDs before using them in cleanup:
@@ -164,7 +154,7 @@ teardown runs:
 
 ```ts
 test.afterEach(async ({ page }, testInfo) => {
-  if (testInfo.status === "passed" || testInfo.status === "skipped") {
+  if (testInfo.status === 'passed' || testInfo.status === 'skipped') {
     await page.close();
   }
 });
@@ -172,11 +162,11 @@ test.afterEach(async ({ page }, testInfo) => {
 
 ## 9. Skip vs. fixme vs. fail
 
-| Situation | Use |
-|-----------|-----|
-| Test is logically irrelevant in this run | `test.skip(condition, reason)` |
-| Test is blocked on an external bug | `test.fixme(true, "reason")` |
-| Test is expected to fail; want to know when it passes | `test.fail()` |
+| Situation                                             | Use                            |
+| ----------------------------------------------------- | ------------------------------ |
+| Test is logically irrelevant in this run              | `test.skip(condition, reason)` |
+| Test is blocked on an external bug                    | `test.fixme(true, "reason")`   |
+| Test is expected to fail; want to know when it passes | `test.fail()`                  |
 
 ## 10. What NOT to assert
 

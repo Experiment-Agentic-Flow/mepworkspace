@@ -20,6 +20,7 @@ Execute this skill if and only if the issue type is **Regression Bug**. Skip ent
 ### Step 1 — Extract the regression window
 
 From the Requirement Brief:
+
 - Look for "was working in version X / broken in version Y", a broken-since date, a broken build number, or a specific environment reference.
 - If no explicit window is stated, use the Jira ticket creation date as the upper bound and fall back to the last 30 days as a search range.
 - Record: `regressionSince` (date or tag), `lastKnownGood` (date or tag).
@@ -27,6 +28,7 @@ From the Requirement Brief:
 ### Step 2 — Identify candidate files
 
 Using the codebase analysis already completed in the calling agent's Step 2:
+
 - Produce a list of file paths most likely to be the source of the bug.
 - If the list is empty, expand with a broader `semantic_search` on keywords from the bug description.
 
@@ -60,6 +62,7 @@ git diff <hash>^ <hash> -- <file_path>
 ```
 
 For each commit note:
+
 - Files changed and lines modified
 - Whether the changed method/property is directly related to the bug symptom
 - Commit message relevance
@@ -67,6 +70,7 @@ For each commit note:
 ### Step 5 — Bitbucket enrichment
 
 Use as a complement when git history lacks PR context:
+
 - Call `mcp_etools_bitbucket_get-commits` filtered to the regression window to obtain PR-associated metadata.
 - For each suspicious commit hash, call `mcp_etools_bitbucket_get-pull-request` to get PR title, description, and linked Jira key.
 
@@ -74,17 +78,18 @@ Use as a complement when git history lacks PR context:
 
 Assign each candidate commit a confidence level:
 
-| Confidence | Criteria |
-|------------|----------|
-| **High** | Commit touches the exact method/property named in the bug report AND was merged within the regression window |
-| **Medium** | Commit touches the same file/component but the changed method is adjacent, not the direct cause |
-| **Low** | Commit is within the time window but only has indirect file overlap |
+| Confidence | Criteria                                                                                                     |
+| ---------- | ------------------------------------------------------------------------------------------------------------ |
+| **High**   | Commit touches the exact method/property named in the bug report AND was merged within the regression window |
+| **Medium** | Commit touches the same file/component but the changed method is adjacent, not the direct cause              |
+| **Low**    | Commit is within the time window but only has indirect file overlap                                          |
 
 Rank candidates High → Medium → Low. Present at most the top 3.
 
 ### Step 7 — Fallback
 
 If `execute` is unavailable or git commands fail:
+
 - Use `etools/bitbucket_get-commits` as the primary investigation tool.
 - Filter by date range and cross-reference file paths manually from PR diffs via `etools/bitbucket_get-pull-request`.
 - If Bitbucket tools also fail: document as a **Manual Investigation Required** blocker with explicit reproduction steps for the developer.
@@ -103,13 +108,15 @@ Embed the result in `CONTEXT-{JIRA_KEY}.md` under `## Regression Analysis`:
 
 ### Suspected Offending Commit(s)
 
-| Commit | Date | Author | Message | Confidence |
-|--------|------|--------|---------|------------|
-| `abc1234` | 2026-04-15 | Jane Doe | refactor: update estimate service loading | High |
+| Commit    | Date       | Author   | Message                                   | Confidence |
+| --------- | ---------- | -------- | ----------------------------------------- | ---------- |
+| `abc1234` | 2026-04-15 | Jane Doe | refactor: update estimate service loading | High       |
 
 ### Evidence
+
 <reasoning linking the commit diff to the bug symptom>
 
 ### Root Cause Hypothesis
+
 <reasoned explanation>
 ```

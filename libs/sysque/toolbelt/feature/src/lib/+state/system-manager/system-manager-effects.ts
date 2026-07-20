@@ -20,7 +20,10 @@ import { of } from 'rxjs';
 
 @Injectable()
 export class SystemManagerEffects {
-  constructor(private readonly actions$: Actions, private backendService: BackendService) {}
+  constructor(
+    private readonly actions$: Actions,
+    private backendService: BackendService
+  ) {}
 
   getVisibleInvisibleSystems$ = createEffect(() => {
     return this.actions$.pipe(
@@ -53,11 +56,13 @@ export class SystemManagerEffects {
     );
   });
 
-  onSystemManagerItemClickAction$ = createEffect(() => this.actions$.pipe(
-    ofType(onSystemManagerItemClickAction),
-    concatMap((action) => {
-      this.backendService.onSystemManagerItemClick(action.route, action.width, action.height);
-      return of(onSystemManagerItemClickActionSuccess());
-    })
-  ));
+  onSystemManagerItemClickAction$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(onSystemManagerItemClickAction),
+      concatMap((action) => {
+        this.backendService.onSystemManagerItemClick(action.route, action.width, action.height);
+        return of(onSystemManagerItemClickActionSuccess());
+      })
+    )
+  );
 }

@@ -13,5 +13,6 @@ export class CustomItemGridFacade {
   refreshCustomItems$: Observable<void>;
 
   constructor(private actions$: Actions) {
-    this.refreshCustomItems$ = this.actions$.pipe(ofType(customItemTakeoffActions.refreshCustomItems));}
+    this.refreshCustomItems$ = this.actions$.pipe(ofType(customItemTakeoffActions.refreshCustomItems));
+  }
 }

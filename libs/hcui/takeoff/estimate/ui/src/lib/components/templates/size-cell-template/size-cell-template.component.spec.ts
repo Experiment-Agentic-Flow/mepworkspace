@@ -10,7 +10,7 @@ validateDevExtremeLicense();
     <dxi-data-grid-column dataField="sizes" caption="Size" cellTemplate="sizeCellTemplate"></dxi-data-grid-column>
     <mep-size-cell-template></mep-size-cell-template>
   </dx-data-grid>`,
-  standalone: false
+  standalone: false,
 })
 class WrapperComponent {
   dataSource = [
@@ -26,9 +26,7 @@ describe('SizeViewTemplateComponent', () => {
     TestBed.configureTestingModule({
       imports: [DxDataGridModule, DxTemplateModule],
       declarations: [SizeCellTemplateComponent, WrapperComponent],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
   afterEach(() => {

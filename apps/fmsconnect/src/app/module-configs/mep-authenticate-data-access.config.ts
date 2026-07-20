@@ -7,5 +7,5 @@ export const mepAuthenticateDataAccessConfig: MepAuthenticateDataAccessConfig = 
   clientIdQ: environment.clientIdQ,
   consumerKey: environment.consumerKey,
   productId: environment.productId,
-  logoutUrl: '' // Logout is not allowed
+  logoutUrl: '', // Logout is not allowed
 };

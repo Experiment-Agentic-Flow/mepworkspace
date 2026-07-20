@@ -9,10 +9,10 @@ describe('MenuHomeConfig', () => {
       return <any>{ id: 'dummyMenuId1' };
     },
     projects() {
-      return <any>{ id: 'dummyMenuId2' }; 
+      return <any>{ id: 'dummyMenuId2' };
     },
   };
-  
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
@@ -36,6 +36,6 @@ describe('MenuHomeConfig', () => {
 
     expect(emissions[0].menuTop.length).toEqual(2);
     expect(emissions[0].menuTop[0].id).toEqual('dummyMenuId1');
-    expect(emissions[0].menuTop[1].id).toEqual('dummyMenuId2'); 
+    expect(emissions[0].menuTop[1].id).toEqual('dummyMenuId2');
   });
 });

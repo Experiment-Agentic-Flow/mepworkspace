@@ -23,7 +23,7 @@ export class SharedContentPricingStateService extends StateService {
   constructor(
     navigationFacade: NavigationFacade,
     translocoService: TranslocoService,
-    mepAuthenticateFacade: MepAuthenticateFacade,
+    mepAuthenticateFacade: MepAuthenticateFacade
   ) {
     super();
     const environmentFeatures = environment.features;

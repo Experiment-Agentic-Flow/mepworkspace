@@ -3,7 +3,7 @@ import { CheckboxAccordionComponent } from './checkbox-accordion.component';
 import { DxButtonModule, DxCheckBoxModule } from 'devextreme-angular';
 import { ElementRef, EventEmitter, Renderer2, provideZoneChangeDetection } from '@angular/core';
 import { FilterType } from '@hcworkspace/sxmobile/projects/model';
-import { SharedUserInterfaceMepSpinnerModule } from "@hcworkspace/shared/user-interface/mep-spinner";
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 describe('CheckboxDropdownComponent', () => {
   let component: CheckboxAccordionComponent;
@@ -16,9 +16,7 @@ describe('CheckboxDropdownComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [CheckboxAccordionComponent],
       imports: [DxButtonModule, DxCheckBoxModule, SharedUserInterfaceMepSpinnerModule],
-      providers: [Renderer2, { provide: ElementRef, useValue: mockElementRef },
-        provideZoneChangeDetection()
-      ],
+      providers: [Renderer2, { provide: ElementRef, useValue: mockElementRef }, provideZoneChangeDetection()],
     }).compileComponents();
   });
 

@@ -6,41 +6,37 @@ describe('PriceFileProcessingStatusCellTemplateComponent', () => {
   let component: PriceFileProcessingStatusCellTemplateComponent;
   let fixture: ComponentFixture<PriceFileProcessingStatusCellTemplateComponent>;
 
-  beforeEach(
-    waitForAsync(() => {
-      TestBed.configureTestingModule({
-        declarations: [PriceFileProcessingStatusCellTemplateComponent],
-        providers: [
-          provideZoneChangeDetection()
-        ]
-      }).compileComponents();
-      fixture = TestBed.createComponent(PriceFileProcessingStatusCellTemplateComponent);
-      component = fixture.componentInstance;
-    })
-  );
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      declarations: [PriceFileProcessingStatusCellTemplateComponent],
+      providers: [provideZoneChangeDetection()],
+    }).compileComponents();
+    fixture = TestBed.createComponent(PriceFileProcessingStatusCellTemplateComponent);
+    component = fixture.componentInstance;
+  }));
 
   describe('getBackgroundColor', () => {
     const cases = [
       {
-        status: "Completed",
+        status: 'Completed',
         expectedBackgroundColor: '#006638',
-        processedPercentage: 100
+        processedPercentage: 100,
       },
       {
-        status: "Failed",
+        status: 'Failed',
         expectedBackgroundColor: '#DA212C',
-        processedPercentage: 0
+        processedPercentage: 0,
       },
       {
-        status: "Completed",
+        status: 'Completed',
         expectedBackgroundColor: '#FBAD26',
-        processedPercentage: 99
+        processedPercentage: 99,
       },
       {
-        status: "statusTest",
+        status: 'statusTest',
         expectedBackgroundColor: '',
-        processedPercentage: 0
-      }
+        processedPercentage: 0,
+      },
     ];
 
     cases.forEach((testData) => {
@@ -55,20 +51,20 @@ describe('PriceFileProcessingStatusCellTemplateComponent', () => {
   describe('getTextColor', () => {
     const cases = [
       {
-        status: "Completed",
+        status: 'Completed',
         expectedColor: '#FFFFFF',
-        processedPercentage: 100
+        processedPercentage: 100,
       },
       {
-        status: "Failed",
+        status: 'Failed',
         expectedColor: '#FFFFFF',
-        processedPercentage: 0
+        processedPercentage: 0,
       },
       {
-        status: "Completed",
+        status: 'Completed',
         expectedColor: '#252A2E',
-        processedPercentage: 99
-      }
+        processedPercentage: 99,
+      },
     ];
 
     cases.forEach((testData) => {

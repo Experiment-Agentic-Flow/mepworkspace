@@ -1,20 +1,20 @@
-import { createReducer, on } from "@ngrx/store";
-import { BrowseClickSuccess } from "./import-schedule-actions";
+import { createReducer, on } from '@ngrx/store';
+import { BrowseClickSuccess } from './import-schedule-actions';
 
-export const ImportScheduleKey = "ImportSchedule";
+export const ImportScheduleKey = 'ImportSchedule';
 
 export interface ImportScheduleState {
-    fileName?: string;
+  fileName?: string;
 }
 
 export const initialImportScheduleState: ImportScheduleState = {
-    fileName: 'initial file name',
+  fileName: 'initial file name',
 };
 
 export const ImportScheduleReducer = createReducer(
-    initialImportScheduleState,
+  initialImportScheduleState,
   on(BrowseClickSuccess, (state, action) => ({
     ...state,
     fileName: action.response,
-  })),
+  }))
 );

@@ -73,13 +73,11 @@ describe('SpecializedAssembliesSearchAdapter', () => {
       const filters = [] as SearchFilterCategory[];
       const pageNumber = 1;
       const pageSize = 50;
-      jest
-        .spyOn(assemblySearchService, 'getSeededAssemblies')
-        .mockReturnValue(
-          of({
-            items: [{ assemblyId: 'test-id', name: 'test-name', assemblyCategory: AssemblyCategory.SpecializedBase }],
-          } as any)
-        );
+      jest.spyOn(assemblySearchService, 'getSeededAssemblies').mockReturnValue(
+        of({
+          items: [{ assemblyId: 'test-id', name: 'test-name', assemblyCategory: AssemblyCategory.SpecializedBase }],
+        } as any)
+      );
 
       const emits = [];
       subject
@@ -100,13 +98,11 @@ describe('SpecializedAssembliesSearchAdapter', () => {
       const filters = [{ filterKey: 'filter-key-1' }] as SearchFilterCategory[];
       const pageNumber = 1;
       const pageSize = 50;
-      jest
-        .spyOn(assemblySearchService, 'getSeededAssemblies')
-        .mockReturnValue(
-          of({
-            items: [{ assemblyId: 'test-id', name: 'test-name', assemblyCategory: AssemblyCategory.SpecializedBase }],
-          } as any)
-        );
+      jest.spyOn(assemblySearchService, 'getSeededAssemblies').mockReturnValue(
+        of({
+          items: [{ assemblyId: 'test-id', name: 'test-name', assemblyCategory: AssemblyCategory.SpecializedBase }],
+        } as any)
+      );
 
       const emits = [];
       subject
@@ -127,13 +123,11 @@ describe('SpecializedAssembliesSearchAdapter', () => {
       const filters = [{ filterKey: 'filter-key-1' }, { filterKey: 'filter-key-2' }] as SearchFilterCategory[];
       const pageNumber = 1;
       const pageSize = 50;
-      jest
-        .spyOn(assemblySearchService, 'getSeededAssemblies')
-        .mockReturnValue(
-          of({
-            items: [{ assemblyId: 'test-id', name: 'test-name', assemblyCategory: AssemblyCategory.SpecializedBase }],
-          } as any)
-        );
+      jest.spyOn(assemblySearchService, 'getSeededAssemblies').mockReturnValue(
+        of({
+          items: [{ assemblyId: 'test-id', name: 'test-name', assemblyCategory: AssemblyCategory.SpecializedBase }],
+        } as any)
+      );
 
       const emits = [];
       subject
@@ -329,13 +323,11 @@ describe('SpecializedAssembliesSearchAdapter with OrderBy', () => {
   describe('runPagedSearchQuery', () => {
     it('should pass orderBy parameter when getting specialized assemblies', () => {
       const assemblyLibrarySearchService = TestBed.inject(AssemblyLibrarySearchService);
-      jest
-        .spyOn(assemblyLibrarySearchService, 'getSeededAssemblies')
-        .mockReturnValue(
-          of({
-            items: [{ assemblyId: 'test-id', name: 'test-name', assemblyCategory: AssemblyCategory.SpecializedBase }],
-          } as any)
-        );
+      jest.spyOn(assemblyLibrarySearchService, 'getSeededAssemblies').mockReturnValue(
+        of({
+          items: [{ assemblyId: 'test-id', name: 'test-name', assemblyCategory: AssemblyCategory.SpecializedBase }],
+        } as any)
+      );
 
       const subject = TestBed.inject(SpecializedAssembliesSearchAdapter);
       const filters = [] as SearchFilterCategory[];

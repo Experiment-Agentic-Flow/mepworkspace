@@ -8,7 +8,7 @@ import { AssemblyCategory } from './assembly-category.enum';
 
 export interface ContentItem<T = any> {
   assemblyType?: AssemblyType;
-  assemblyCategory?: AssemblyCategory; 
+  assemblyCategory?: AssemblyCategory;
   designationKey?: string;
   catalogNumber: string;
   children?: ContentItem[];

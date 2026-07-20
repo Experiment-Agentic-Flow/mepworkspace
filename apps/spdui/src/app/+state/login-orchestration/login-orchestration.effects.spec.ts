@@ -53,7 +53,7 @@ describe('LoginOrchestrationEffects', () => {
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
     actions$ = hot('a', { a: new SetToken({ token: 'dummyToken' } as any) });
-    
+
     expect(subject.setToken$).toSatisfyOnFlush(() => {
       expect(subject.setToken$).toBeObservable(actions$ as ObservableWithSubscriptions);
       expect(routerSpy).toHaveBeenCalledWith(['projects']);
@@ -128,8 +128,7 @@ describe('LoginOrchestrationEffects', () => {
       jest.spyOn(aptrinsicService, 'aptrinsicIdentify');
       const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
       const tokenParserService = TestBed.inject(TokenParserService);
-      jest.spyOn(tokenParserService, 'decodeJwtClaims').mockImplementation(() => 
-      {
+      jest.spyOn(tokenParserService, 'decodeJwtClaims').mockImplementation(() => {
         throw new Error('error');
       });
 

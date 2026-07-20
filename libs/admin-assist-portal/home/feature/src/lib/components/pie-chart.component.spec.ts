@@ -14,9 +14,7 @@ describe('PieChartComponent', () => {
     TestBed.configureTestingModule({
       declarations: [PieChartComponent],
       imports: [],
-      providers: [
-        provideZoneChangeDetection()
-      ],
+      providers: [provideZoneChangeDetection()],
       schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA],
     }).compileComponents();
 

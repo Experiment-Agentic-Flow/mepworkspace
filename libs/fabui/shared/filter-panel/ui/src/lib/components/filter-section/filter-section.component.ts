@@ -67,10 +67,7 @@ export class FilterSectionComponent {
       return [...blankValueOptions, ...remainingOptions];
     }
 
-    return [
-      ...blankValueOptions,
-      ...remainingOptions.sort((left, right) => left.label.localeCompare(right.label)),
-    ];
+    return [...blankValueOptions, ...remainingOptions.sort((left, right) => left.label.localeCompare(right.label))];
   }
 
   // Computed: all selected

@@ -1,6 +1,6 @@
-@import "../../../../modus-imports";
+@import '../../../../modus-imports';
 
-.modus-content{
+.modus-content {
   background: white;
   min-height: calc(100vh - 192px);
   max-width: calc(100vw - 460px);
@@ -8,29 +8,29 @@
     width: 100%;
     max-width: 100%;
 
-    h1.alert-name{
+    h1.alert-name {
       max-width: 100%;
     }
   }
-  .header-body{
+  .header-body {
     display: flex;
     justify-content: space-between;
   }
-  h1{
+  h1 {
     overflow-wrap: break-word;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
     max-width: calc(100vw - 460px);
   }
-  .material-icons{
+  .material-icons {
     cursor: pointer;
     float: right;
     color: #6a6e79;
   }
-  table{
+  table {
     table-layout: fixed;
-    .row-one{
+    .row-one {
       width: 33%;
     }
     border: 1px solid #cbcdd6;
@@ -52,13 +52,13 @@
 
   .report {
     border: 1px solid #cbcdd6;
-    height: calc(1.21*(100vw - 460px));
+    height: calc(1.21 * (100vw - 460px));
     @media only screen and (max-width: 891px) {
-      height: calc(1.21*(100vw - 60px));
+      height: calc(1.21 * (100vw - 60px));
     }
   }
 }
 
-.btn-outline-dark{
+.btn-outline-dark {
   font-weight: normal;
 }

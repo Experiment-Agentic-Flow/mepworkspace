@@ -1,3 +1,3 @@
 export class ConvertOptions {
-    systemName: string;
+  systemName: string;
 }

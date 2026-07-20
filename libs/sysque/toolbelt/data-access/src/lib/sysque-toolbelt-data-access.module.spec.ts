@@ -8,7 +8,6 @@ describe('SysqueToolbeltDataAccessModule', () => {
     }).compileComponents();
   }));
 
-
   it('should have a module definition', () => {
     expect(SysqueToolbeltDataAccessModule).toBeDefined();
   });

@@ -20,5 +20,5 @@ export const estimateAssembliesTakeoffReducer = createReducer(
   on(CoreTakeoffAction.panelCancelled, CoreTakeoffAction.panelClosed, (state) => ({
     ...state,
     isDisplayTakeoffEstimateAssembliesPanel: false,
-  })),
+  }))
 );

@@ -35,9 +35,9 @@ import { SystemOperationsModule } from '../system-operations';
     DxContextMenuModule,
     SysqueProgressBarModule,
     AlertModule,
-    SystemOperationsModule
+    SystemOperationsModule,
   ],
   exports: [SystemPanelFrameComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class SystemPanelFrameModule {}

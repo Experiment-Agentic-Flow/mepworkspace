@@ -1,20 +1,20 @@
 /*
-* Copyright © 2021, Trimble Inc.
-* All rights reserved.
-*
-* The entire contents of this file is protected by U.S. and
-* International Copyright Laws. Unauthorized reproduction,
-* reverse-engineering, and distribution of all or any portion of
-* the code contained in this file is strictly prohibited and may
-* result in severe civil and criminal penalties and will be
-* prosecuted to the maximum extent possible under the law.
-*
-* CONFIDENTIALITY
-*
-* This source code and all resulting intermediate files, as well as the
-* application design, are confidential and proprietary trade secrets of
-* Trimble Inc.
-*/
+ * Copyright © 2021, Trimble Inc.
+ * All rights reserved.
+ *
+ * The entire contents of this file is protected by U.S. and
+ * International Copyright Laws. Unauthorized reproduction,
+ * reverse-engineering, and distribution of all or any portion of
+ * the code contained in this file is strictly prohibited and may
+ * result in severe civil and criminal penalties and will be
+ * prosecuted to the maximum extent possible under the law.
+ *
+ * CONFIDENTIALITY
+ *
+ * This source code and all resulting intermediate files, as well as the
+ * application design, are confidential and proprietary trade secrets of
+ * Trimble Inc.
+ */
 
 import { Component, HostBinding, OnDestroy, OnInit } from '@angular/core';
 import { DataSharingService } from '../services/data-sharing.service';
@@ -36,10 +36,9 @@ import { ReleaseNotesComponent } from './components/release-notes/release-notes.
   selector: 'app-help',
   templateUrl: './help.component.html',
   styleUrls: ['./help.component.scss'],
-  standalone: false
+  standalone: false,
 })
-export class HelpComponent implements OnInit, OnDestroy{
-
+export class HelpComponent implements OnInit, OnDestroy {
   @HostBinding('class') class = 'modus-content-rows';
   public bsModalRef: BsModalRef;
   public userGuideLabel: string;
@@ -56,8 +55,14 @@ export class HelpComponent implements OnInit, OnDestroy{
   public showTerms = false;
   public showDataSharing = false;
 
-  constructor(public stateService: StateService, public modalService: ModalService, public customerService: CustomerService,
-    public releaseNotesService: ReleaseNotesService, public errorService: ErrorService, public dataSharingService: DataSharingService) { }
+  constructor(
+    public stateService: StateService,
+    public modalService: ModalService,
+    public customerService: CustomerService,
+    public releaseNotesService: ReleaseNotesService,
+    public errorService: ErrorService,
+    public dataSharingService: DataSharingService
+  ) {}
 
   ngOnInit(): void {
     const role = this.customerService.getCustomerRoleFromString(this.stateService.effectiveRole);
@@ -65,7 +70,7 @@ export class HelpComponent implements OnInit, OnDestroy{
   }
 
   ngOnDestroy(): void {
-    this.subscriptions.forEach(s => s.unsubscribe());
+    this.subscriptions.forEach((s) => s.unsubscribe());
   }
 
   calculateCardVisibility(role: string): void {

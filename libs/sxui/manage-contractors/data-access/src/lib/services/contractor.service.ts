@@ -5,17 +5,19 @@ import {
   ContactResponseItem,
   Contractor,
   DistributorResponse,
-  Relationship
+  Relationship,
 } from '@hcworkspace/sxui/manage-contractors/model';
 import { Observable } from 'rxjs';
-import { CONTRACTOR_BASE_URI } from "@hcworkspace/sxui/manage-contractors/tokens";
+import { CONTRACTOR_BASE_URI } from '@hcworkspace/sxui/manage-contractors/tokens';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class ContractorService {
-
-  constructor(@Inject(CONTRACTOR_BASE_URI) private baseUri: string, private httpClient: HttpClient) {}
+  constructor(
+    @Inject(CONTRACTOR_BASE_URI) private baseUri: string,
+    private httpClient: HttpClient
+  ) {}
 
   getContractorDetails(contractorIds: string[]): Observable<BatchResponse<ContactResponseItem>> {
     const body = { userIds: contractorIds };
@@ -23,15 +25,21 @@ export class ContractorService {
     return this.httpClient.post<BatchResponse<ContactResponseItem>>(url, body);
   }
 
-  mapToContractor(contractorDetails: ContactResponseItem[], distributorsBranches: DistributorResponse[], relationships: Relationship[]) {
+  mapToContractor(
+    contractorDetails: ContactResponseItem[],
+    distributorsBranches: DistributorResponse[],
+    relationships: Relationship[]
+  ) {
     const contractors: Contractor[] = [];
 
-    distributorsBranches.forEach(distributorBranch => {
+    distributorsBranches.forEach((distributorBranch) => {
       const distributorId = distributorBranch.id;
-      const distributorRelationships = relationships?.filter(x => x.relationship.distributor.id === distributorId);
+      const distributorRelationships = relationships?.filter((x) => x.relationship.distributor.id === distributorId);
 
-      distributorRelationships.forEach(relationship => {
-        const contractorDetail = contractorDetails?.find(x => x.item.contractor.id === relationship.relationship.contractor.id);
+      distributorRelationships.forEach((relationship) => {
+        const contractorDetail = contractorDetails?.find(
+          (x) => x.item.contractor.id === relationship.relationship.contractor.id
+        );
 
         if (contractorDetail !== undefined) {
           const contractor = new Contractor();
@@ -64,6 +72,3 @@ export class ContractorService {
     return contractors;
   }
 }
-
-
-

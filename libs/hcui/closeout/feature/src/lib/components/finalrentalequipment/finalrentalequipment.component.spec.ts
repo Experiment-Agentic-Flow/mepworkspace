@@ -28,9 +28,7 @@ describe('FinalrentalequipmentComponent', () => {
         TranslocoLocaleModule,
       ],
       declarations: [FinalrentalequipmentComponent],
-      providers: [{ provide: CloseoutFacade, useValue: closeoutFacade },
-        provideZoneChangeDetection()
-      ],
+      providers: [{ provide: CloseoutFacade, useValue: closeoutFacade }, provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(FinalrentalequipmentComponent);

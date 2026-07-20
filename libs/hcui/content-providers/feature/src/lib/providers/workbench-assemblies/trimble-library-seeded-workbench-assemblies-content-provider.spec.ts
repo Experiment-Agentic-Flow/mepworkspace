@@ -86,9 +86,9 @@ describe('TrimbleLibrarySeededWorkbenchAssembliesContentProvider', () => {
     const children = [{ itemId: 'child-1' } as ContentItem];
 
     jest.spyOn(assemblyLibrarySearchService, 'getAssemblySeededDetails').mockReturnValue(of({}));
-    jest.spyOn(workbenchAssemblyContentItemMapper, 'mapAssemblyDetailsToContentItem').mockReturnValue(
-      { itemId: assemblyId, children } as ContentItem
-    );
+    jest
+      .spyOn(workbenchAssemblyContentItemMapper, 'mapAssemblyDetailsToContentItem')
+      .mockReturnValue({ itemId: assemblyId, children } as ContentItem);
 
     subject.getContentDetails(assemblyId).subscribe(() => {
       expect(assemblyLibrarySearchService.getAssemblySeededDetails).toHaveBeenCalledWith(assemblyId);
@@ -105,7 +105,9 @@ describe('TrimbleLibrarySeededWorkbenchAssembliesContentProvider', () => {
     const mappedContentItem = { itemId: 'mapped-seeded-id', children: [] } as ContentItem;
 
     jest.spyOn(assemblyLibrarySearchService, 'getAssemblySeededDetails').mockReturnValue(of(seededAssembly));
-    jest.spyOn(workbenchAssemblyContentItemMapper, 'mapAssemblyDetailsToContentItem').mockReturnValue(mappedContentItem);
+    jest
+      .spyOn(workbenchAssemblyContentItemMapper, 'mapAssemblyDetailsToContentItem')
+      .mockReturnValue(mappedContentItem);
 
     subject.getContentDetails(assemblyId).subscribe(() => {
       expect(workbenchAssemblyContentItemMapper.mapAssemblyDetailsToContentItem).toHaveBeenCalledWith(
@@ -124,13 +126,17 @@ describe('TrimbleLibrarySeededWorkbenchAssembliesContentProvider', () => {
     const children = [{ itemId: 'child-1' } as ContentItem];
 
     jest.spyOn(assemblyLibrarySearchService, 'getAssemblySeededDetails').mockReturnValue(of({}));
-    jest.spyOn(workbenchAssemblyContentItemMapper, 'mapAssemblyDetailsToContentItem').mockReturnValue(
-      { itemId: assemblyId, children } as ContentItem
-    );
-    jest.spyOn(trimbleContentExplorerApi, 'updateContentItemsWithCustomProperties').mockReturnValue(Promise.resolve([]));
+    jest
+      .spyOn(workbenchAssemblyContentItemMapper, 'mapAssemblyDetailsToContentItem')
+      .mockReturnValue({ itemId: assemblyId, children } as ContentItem);
+    jest
+      .spyOn(trimbleContentExplorerApi, 'updateContentItemsWithCustomProperties')
+      .mockReturnValue(Promise.resolve([]));
 
     subject.getContentDetails('id-1').subscribe(() => {
-      expect(trimbleContentExplorerApi.updateContentItemsWithCustomProperties.mock.calls).toEqual([[children, LaborUnits.NECADifficult]]);
+      expect(trimbleContentExplorerApi.updateContentItemsWithCustomProperties.mock.calls).toEqual([
+        [children, LaborUnits.NECADifficult],
+      ]);
       done();
     });
   });
@@ -138,9 +144,9 @@ describe('TrimbleLibrarySeededWorkbenchAssembliesContentProvider', () => {
   it('should show a toast and propagate error when seeded assembly details fail to load', (done) => {
     const expectedError = new Error('seeded-load-failed');
 
-    jest.spyOn(assemblyLibrarySearchService, 'getAssemblySeededDetails').mockReturnValue(
-      throwError(() => expectedError)
-    );
+    jest
+      .spyOn(assemblyLibrarySearchService, 'getAssemblySeededDetails')
+      .mockReturnValue(throwError(() => expectedError));
     (translocoService.translate as jest.Mock).mockReturnValue('translated-unavailable-message' as any);
     jest.spyOn(toastService, 'error');
 
@@ -163,9 +169,9 @@ describe('TrimbleLibrarySeededWorkbenchAssembliesContentProvider', () => {
     const children = [{ itemId: 'child-1' } as ContentItem];
 
     jest.spyOn(assemblyLibrarySearchService, 'getAssemblySeededDetails').mockReturnValue(of({}));
-    jest.spyOn(workbenchAssemblyContentItemMapper, 'mapAssemblyDetailsToContentItem').mockReturnValue(
-      { itemId: assemblyId, children } as ContentItem
-    );
+    jest
+      .spyOn(workbenchAssemblyContentItemMapper, 'mapAssemblyDetailsToContentItem')
+      .mockReturnValue({ itemId: assemblyId, children } as ContentItem);
     jest.spyOn(trimbleContentExplorerApi, 'updateContentItemsWithCustomProperties').mockRejectedValue(new Error());
 
     const promiseSpy = jest.spyOn(Promise, 'reject');

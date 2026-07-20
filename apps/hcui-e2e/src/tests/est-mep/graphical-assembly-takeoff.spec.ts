@@ -7,15 +7,12 @@
 //       (HON-38503).
 // seed: src/tests/est-mep/drawing-seed.spec.ts
 
-import { test, expect } from "../../fixtures/index";
-import { AllEstimatesPage } from "../../pages/all-estimates.page";
-import { AuditTrailGridPage } from "../../pages/audit-trail-grid.page";
-import { EstimatePage } from "../../pages/estimate.page";
-import { GraphicalTakeoffCanvasPage } from "../../pages/graphical-takeoff-canvas.page";
-import {
-  normalizeCellText,
-  verifyAssemblyDetailChildren,
-} from "../../utils/audit-trail-assertions";
+import { test, expect } from '../../fixtures/index';
+import { AllEstimatesPage } from '../../pages/all-estimates.page';
+import { AuditTrailGridPage } from '../../pages/audit-trail-grid.page';
+import { EstimatePage } from '../../pages/estimate.page';
+import { GraphicalTakeoffCanvasPage } from '../../pages/graphical-takeoff-canvas.page';
+import { normalizeCellText, verifyAssemblyDetailChildren } from '../../utils/audit-trail-assertions';
 
 /**
  * The count-based Trimble Assembly to search and take off.
@@ -24,8 +21,7 @@ import {
  */
 const SEARCH_TERM = '30A 250/600V Non-Fusible Safety Switch NEMA 1';
 
-
-test.describe("HON-38494 — Drawing-backed Assembly Takeoff", () => {
+test.describe('HON-38494 — Drawing-backed Assembly Takeoff', () => {
   // 10-minute budget: the graphical-takeoff route can take up to 60 s for
   // the drawing background to load on first entry (conversion artefacts
   // are large). Canvas annotation + commit + audit-trail poll add another
@@ -63,7 +59,7 @@ test.describe("HON-38494 — Drawing-backed Assembly Takeoff", () => {
     sharedEstimateId = undefined;
   });
 
-  test("take off a count-based assembly on the seeded drawing estimate and verify audit trail", async ({
+  test('take off a count-based assembly on the seeded drawing estimate and verify audit trail', async ({
     page,
     estimatesApi,
     sharedDrawingTakeoffEstimate,
@@ -156,9 +152,7 @@ test.describe("HON-38494 — Drawing-backed Assembly Takeoff", () => {
     // the orchestrator response adds no value and was the source of the
     // TimeoutError. Verification is done directly against the audit trail.
     await canvas.commitViaContextMenu();
-    console.log(
-      `[graphical-assembly-takeoff] Commit clicked; waiting for audit-trail row.`
-    );
+    console.log(`[graphical-assembly-takeoff] Commit clicked; waiting for audit-trail row.`);
 
     // -------------------------------------------------------------------------
     // Step 6b: Audit trail — parent row + child row verification.
@@ -176,15 +170,12 @@ test.describe("HON-38494 — Drawing-backed Assembly Takeoff", () => {
     // The orchestrator processes asynchronously; allow up to 120 s for the row
     // to materialise (previously gated by the orchestrator waitForResponse).
     await expect
-      .poll(
-        async () => auditTrail.rowByDescription(SEARCH_TERM).count(),
-        {
-          timeout: 120_000,
-          message:
-            `[graphical-assembly-takeoff] Audit trail parent row for ` +
-            `"${SEARCH_TERM}" never appeared within 120 s after graphical commit.`,
-        }
-      )
+      .poll(async () => auditTrail.rowByDescription(SEARCH_TERM).count(), {
+        timeout: 120_000,
+        message:
+          `[graphical-assembly-takeoff] Audit trail parent row for ` +
+          `"${SEARCH_TERM}" never appeared within 120 s after graphical commit.`,
+      })
       .toBeGreaterThan(0);
 
     // Resolve the parent row by full row-signal match (NOT first description
@@ -199,7 +190,7 @@ test.describe("HON-38494 — Drawing-backed Assembly Takeoff", () => {
     const findParentRowIndex = () =>
       auditTrail.findParentRowIndex({
         description: SEARCH_TERM,
-        catalog: "Trimble Assemblies",
+        catalog: 'Trimble Assemblies',
         count: 2,
         requiresDrawing: true,
       });
@@ -207,10 +198,7 @@ test.describe("HON-38494 — Drawing-backed Assembly Takeoff", () => {
     // Row-count delta — proves this run added a new event row even when
     // older rows with the same description exist in the shared estimate.
     await expect
-      .poll(
-        async () => auditTrail.itemDescriptionCells.count(),
-        { timeout: 60_000 }
-      )
+      .poll(async () => auditTrail.itemDescriptionCells.count(), { timeout: 60_000 })
       .toBeGreaterThanOrEqual(rowCountBefore + 1);
 
     // Parent row assertions and selection: wait until at least one row
@@ -247,10 +235,8 @@ test.describe("HON-38494 — Drawing-backed Assembly Takeoff", () => {
     // `estimate-line-item.service.ts`).
     // -------------------------------------------------------------------------
     const targetCell = auditTrail.itemDescriptionCells.nth(parentRowIndex);
-    const parentRow = targetCell.locator(
-      "xpath=ancestor::tr[contains(@class, 'dx-data-row')][1]"
-    );
-    const expandCell = parentRow.locator(".dx-command-expand");
+    const parentRow = targetCell.locator("xpath=ancestor::tr[contains(@class, 'dx-data-row')][1]");
+    const expandCell = parentRow.locator('.dx-command-expand');
     await expect(expandCell).toBeVisible({ timeout: 5_000 });
 
     // Read the DevExtreme row key (= line item id) at parentRowIndex via JS.
@@ -260,8 +246,7 @@ test.describe("HON-38494 — Drawing-backed Assembly Takeoff", () => {
       // Fall back to fetching the audit trail via API and finding the newest
       // matching row by description + drawing id combination.
       console.log(
-        `[graphical-assembly-takeoff] Orchestrator returned no id — ` +
-          `resolving line item id from audit trail API...`
+        `[graphical-assembly-takeoff] Orchestrator returned no id — ` + `resolving line item id from audit trail API...`
       );
       const auditItems = await estimatesApi.getAuditTrailItems(estimateId);
       console.log(
@@ -276,24 +261,24 @@ test.describe("HON-38494 — Drawing-backed Assembly Takeoff", () => {
       // holds the count (not a `count` field).
       for (let i = 0; i < auditItems.length; i++) {
         const item = auditItems[i] as Record<string, unknown>;
-        const desc = typeof item.itemDescription === "string" ? normalize(item.itemDescription) : "";
-        const drawingId = typeof item.drawingId === "string" ? item.drawingId : "";
-        const assemblyCount = typeof item.assemblyCount === "number" ? item.assemblyCount : -1;
+        const desc = typeof item.itemDescription === 'string' ? normalize(item.itemDescription) : '';
+        const drawingId = typeof item.drawingId === 'string' ? item.drawingId : '';
+        const assemblyCount = typeof item.assemblyCount === 'number' ? item.assemblyCount : -1;
         if (
           desc === normalize(SEARCH_TERM) &&
           assemblyCount === 2 &&
-          drawingId !== "" &&
-          typeof item.id === "string" &&
+          drawingId !== '' &&
+          typeof item.id === 'string' &&
           item.id
         ) {
           createdLineItemId = item.id;
           // Also capture annotationGroupId if not already set.
-          if (!createdAnnotationGroupId && typeof item.annotationGroupId === "string" && item.annotationGroupId) {
+          if (!createdAnnotationGroupId && typeof item.annotationGroupId === 'string' && item.annotationGroupId) {
             createdAnnotationGroupId = item.annotationGroupId;
           }
           console.log(
             `[graphical-assembly-takeoff] Resolved line item id from audit trail API: "${createdLineItemId}" ` +
-              `(annotationGroupId="${createdAnnotationGroupId ?? "n/a"}")`
+              `(annotationGroupId="${createdAnnotationGroupId ?? 'n/a'}")`
           );
           break;
         }
@@ -341,7 +326,7 @@ test.describe("HON-38494 — Drawing-backed Assembly Takeoff", () => {
     await verifyAssemblyDetailChildren({
       auditTrail,
       children: expansionChildren,
-      contextLabel: "graphical-assembly-takeoff",
+      contextLabel: 'graphical-assembly-takeoff',
     });
 
     // -------------------------------------------------------------------------

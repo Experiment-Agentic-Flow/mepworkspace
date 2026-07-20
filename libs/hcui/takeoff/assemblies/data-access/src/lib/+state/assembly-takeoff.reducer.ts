@@ -440,7 +440,7 @@ export const assemblyTakeoffReducer = createReducer(
         assemblyItems: items,
         assemblyType: newAssemblyType,
         isAllAbsoluteAssembly,
-        selectedStageHeader: {...state.selectedStageHeader, assemblyType: newAssemblyType },
+        selectedStageHeader: { ...state.selectedStageHeader, assemblyType: newAssemblyType },
       };
     }
 
@@ -625,7 +625,8 @@ export const assemblyTakeoffReducer = createReducer(
       assemblyCategory: currentCategory,
       count: updatedHeader.count,
       length: updatedHeader.length,
-      lengthMultiplier: currentCategory === AssemblyCategory.SpecializedWiring ? updatedHeader.lengthMultiplier : undefined,
+      lengthMultiplier:
+        currentCategory === AssemblyCategory.SpecializedWiring ? updatedHeader.lengthMultiplier : undefined,
       lengthAddition: currentCategory === AssemblyCategory.SpecializedWiring ? updatedHeader.lengthAddition : undefined,
       parallelRuns: currentCategory === AssemblyCategory.SpecializedBase ? updatedHeader.numberOfRuns : undefined,
       runsToFill: currentCategory !== AssemblyCategory.SpecializedBase ? updatedHeader.numberOfRuns : undefined,
@@ -862,10 +863,7 @@ const getNumberOfRuns = (state: AssemblyTakeoffState): number | undefined => {
   }
   // try to use the number of runs from the last created header if it exists and is not the default value
   const lastCreatedHeader = getLastCreatedHeader(state);
-  if (
-    lastCreatedHeader &&
-    lastCreatedHeader.numberOfRuns !== DEFAULT_NUMBER_OF_RUNS
-  ) {
+  if (lastCreatedHeader && lastCreatedHeader.numberOfRuns !== DEFAULT_NUMBER_OF_RUNS) {
     return lastCreatedHeader?.numberOfRuns;
   }
   // if there are any headers for the SpecializedBase category, use the number of runs from the last one

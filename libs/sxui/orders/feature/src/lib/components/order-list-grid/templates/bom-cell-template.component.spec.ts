@@ -13,7 +13,7 @@ import { StateService } from '../../../application-services/state.service';
     <dxi-data-grid-column dataField="bomName" caption="Bom Name" cellTemplate="bomTemplate"></dxi-data-grid-column>
     <mep-bom-cell-template></mep-bom-cell-template>
   </dx-data-grid>`,
-  standalone: false
+  standalone: false,
 })
 class WrapperComponent {
   dataSource = [
@@ -39,9 +39,7 @@ describe('BomNameTemplateComponent', () => {
         RouterTestingModule.withRoutes([{ path: 'bom/1', component: BomCellTemplateComponent }]),
       ],
       declarations: [BomCellTemplateComponent, WrapperComponent, DxTooltipComponent],
-      providers: [{ provide: StateService, useFactory: () => stateServiceStub },
-        provideZoneChangeDetection()
-      ],
+      providers: [{ provide: StateService, useFactory: () => stateServiceStub }, provideZoneChangeDetection()],
     }).compileComponents();
   }));
 

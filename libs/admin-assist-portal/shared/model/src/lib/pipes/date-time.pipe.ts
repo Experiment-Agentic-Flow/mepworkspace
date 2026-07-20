@@ -12,12 +12,6 @@ export class CustomTimeFormatPipe implements PipeTransform {
     const hours = Math.floor((totalMinutes % (24 * 60)) / 60);
     const minutes = totalMinutes % 60;
 
-    return [
-      days > 0 ? `${days}d` : null,
-      hours > 0 ? `${hours}h` : null,
-      `${minutes}m`,
-    ]
-      .filter(Boolean)
-      .join(' ');
+    return [days > 0 ? `${days}d` : null, hours > 0 ? `${hours}h` : null, `${minutes}m`].filter(Boolean).join(' ');
   }
 }

@@ -3,14 +3,13 @@ import { ContactResponseItem, DistributorResponse, Relationship } from '@hcworks
 import { ManageContractorsFacade } from '@hcworkspace/sxui/manage-contractors/data-access';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class ContractorListGridService {
   distributorsBranches: DistributorResponse[];
   relationships: Relationship[];
 
-  constructor(private manageContractorsFacade: ManageContractorsFacade) {
-  }
+  constructor(private manageContractorsFacade: ManageContractorsFacade) {}
 
   async loadAllDistributors() {
     this.manageContractorsFacade.resetContractorsGridData();
@@ -34,7 +33,7 @@ export class ContractorListGridService {
 
   async loadRelationshipsByPage(pageNumber = 1): Promise<{
     relationships: Relationship[];
-    totalPages: number
+    totalPages: number;
   }> {
     return new Promise((resolve) => {
       const distributorIds = [];
@@ -43,35 +42,29 @@ export class ContractorListGridService {
       });
       this.manageContractorsFacade.loadAllRelationships(pageNumber, distributorIds, 100);
 
-      this.manageContractorsFacade.getAllRelationships$
-        .subscribe((response) => {
-          if (response !== null && response?.items.length > 0) {
-            resolve({ relationships: response.items, totalPages: response.totalPages });
-          }
-        });
+      this.manageContractorsFacade.getAllRelationships$.subscribe((response) => {
+        if (response !== null && response?.items.length > 0) {
+          resolve({ relationships: response.items, totalPages: response.totalPages });
+        }
+      });
     });
   }
 
-  async loadDistributorBranchesByPage(
-    pageNumber = 1
-  ): Promise<{
+  async loadDistributorBranchesByPage(pageNumber = 1): Promise<{
     distributors: DistributorResponse[];
-    totalPages: number
+    totalPages: number;
   }> {
     return new Promise((resolve) => {
       this.manageContractorsFacade.loadDistributorBranches(pageNumber);
-      this.manageContractorsFacade.getDistributorBranches$
-        .subscribe((distributorResponse) => {
-          if (distributorResponse !== null && distributorResponse?.items.length > 0) {
-            resolve({ distributors: distributorResponse.items, totalPages: distributorResponse.totalPages });
-          }
-        });
+      this.manageContractorsFacade.getDistributorBranches$.subscribe((distributorResponse) => {
+        if (distributorResponse !== null && distributorResponse?.items.length > 0) {
+          resolve({ distributors: distributorResponse.items, totalPages: distributorResponse.totalPages });
+        }
+      });
     });
   }
 
-  async loadContractorDetails(): Promise<
-    ContactResponseItem[]
-  > {
+  async loadContractorDetails(): Promise<ContactResponseItem[]> {
     return new Promise((resolve) => {
       const contractorUserIds = [];
       this.relationships.forEach((element) => {
@@ -79,13 +72,11 @@ export class ContractorListGridService {
       });
 
       this.manageContractorsFacade.loadContractorDetails(contractorUserIds);
-      this.manageContractorsFacade.getContractorDetails$
-        .subscribe((contractorDetailsResponse) => {
-          if (contractorDetailsResponse) {
-            resolve(contractorDetailsResponse.items);
-          }
-        });
+      this.manageContractorsFacade.getContractorDetails$.subscribe((contractorDetailsResponse) => {
+        if (contractorDetailsResponse) {
+          resolve(contractorDetailsResponse.items);
+        }
+      });
     });
   }
-
 }

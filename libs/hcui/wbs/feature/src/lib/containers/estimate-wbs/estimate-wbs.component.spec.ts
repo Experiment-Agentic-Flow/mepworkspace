@@ -87,7 +87,7 @@ describe('EstimateWbsComponent', () => {
           },
           multi: true,
         },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     })
       .overrideComponent(EstimateWbsComponent, {

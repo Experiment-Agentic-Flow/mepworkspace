@@ -1,4 +1,4 @@
 export enum HomeDisplayMode {
   default = 0,
-  manufacturer = 1
+  manufacturer = 1,
 }

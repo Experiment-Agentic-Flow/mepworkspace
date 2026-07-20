@@ -13,7 +13,7 @@ import { featureScopeFactory } from './transloco.scope';
     HcuiTakeoffCoreFeatureModule,
     HcuiTakeoffLibraryFeatureModule,
     HcuiTakeoffAssembliesFeatureModule,
-    TranslocoModule
+    TranslocoModule,
   ],
   providers: [
     {
@@ -23,6 +23,6 @@ import { featureScopeFactory } from './transloco.scope';
     },
   ],
   declarations: [FavoriteTakeoffSearchComponent],
-  exports:[FavoriteTakeoffSearchComponent]
+  exports: [FavoriteTakeoffSearchComponent],
 })
 export class HcuiTakeoffFavoritesFeatureModule {}

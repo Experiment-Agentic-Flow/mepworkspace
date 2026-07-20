@@ -9,28 +9,23 @@ import { TransitionComponent } from './containers/transition.component';
 export const transitionFeatureRoutes: Routes = [
   {
     path: '',
-    component: TransitionComponent  
+    component: TransitionComponent,
   },
   {
     path: ':code',
-    component: TransitionComponent  
-  }
+    component: TransitionComponent,
+  },
 ];
 
 @NgModule({
-  imports: [
-    CommonModule,
-    TranslocoModule,
-    TranslocoLocaleModule,
-    RouterModule.forChild(transitionFeatureRoutes)
-  ],
+  imports: [CommonModule, TranslocoModule, TranslocoLocaleModule, RouterModule.forChild(transitionFeatureRoutes)],
   declarations: [TransitionComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
       useFactory: featureScopeFactory,
       multi: true,
-    }
+    },
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })

@@ -443,7 +443,7 @@ describe('FabuiModusWcDate', () => {
 
   it('should handle date strings at various dates with UTC conversion', () => {
     const testDates = ['2024-01-15', '2024-06-20', '2024-12-31'];
-    
+
     testDates.forEach((dateStr) => {
       const onChange = jest.fn();
       component.registerOnChange(onChange);
@@ -538,4 +538,3 @@ describe('FabuiModusWcDate', () => {
     expect(onChange).toHaveBeenCalledWith('');
   });
 });
-

@@ -65,6 +65,12 @@ export class LabEqUserRateColumnRowComponent implements OnInit, OnDestroy {
       allBaseRateAndCustomRateColumns.remove(value.userRateColumn); // why???
       this.allBaseRateAndCustomRateColumns = allBaseRateAndCustomRateColumns;
       this.updateSumToColumnName(value.userRateColumn.sumTo);
+      if (value.columnPercentLogic) {
+        value.columnPercentLogic.value =
+          value.userRateColumn.value != null && value.userRateColumn.value !== 0
+            ? String(value.userRateColumn.value)
+            : '';
+      }
     }
   }
 
@@ -79,10 +85,7 @@ export class LabEqUserRateColumnRowComponent implements OnInit, OnDestroy {
   sumToItemsSource: any[] = [];
   checkedBaseRateColumnIds: string[] = [];
   rowlabelTemplate: string;
-  customRateColumnValueType = [
-    { id: LabEqUserRateColumnType.Amount, name: 'Amount' },
-    { id: LabEqUserRateColumnType.Percent, name: 'Percent' },
-  ];
+  customRateColumnValueType: { id: LabEqUserRateColumnType; name: string }[] = [];
   allColumns: any[] = [];
   allBaseRateAndCustomRateColumns: any[] = [];
   selectedType: Object;
@@ -103,6 +106,7 @@ export class LabEqUserRateColumnRowComponent implements OnInit, OnDestroy {
       this.translationLanguageChanged = new TranslationLanguageChanged(transloco, () => this.languageChanged());
     }
 
+    this.setCustomRateColumnValueTypes();
     this.rowlabelTemplate = this.transloco.translate('fieldDisplayNames.labEqRateTable.userRate');
   }
 
@@ -254,17 +258,54 @@ export class LabEqUserRateColumnRowComponent implements OnInit, OnDestroy {
     this.userRateColumnRow.nameLogic.localeChanged();
   }
 
+  private setCustomRateColumnValueTypes() {
+    this.customRateColumnValueType = [
+      {
+        id: LabEqUserRateColumnType.Amount,
+        name: this.transloco.translate('labEqRateTable.showPercentColumnsAs.amount'),
+      },
+      {
+        id: LabEqUserRateColumnType.Percent,
+        name: this.transloco.translate('labEqRateTable.showPercentColumnsAs.percent'),
+      },
+    ];
+
+    this.selectedType = this.customRateColumnValueType.find(
+      (type) => type.id === this.userRateColumnRow?.userRateColumn?.valueType
+    );
+  }
+
+  columnPercentChanged() {
+    const percentLogic = this.userRateColumnRow.columnPercentLogic;
+    percentLogic.parseNumberValues(percentLogic.value);
+    if (percentLogic.hasError) {
+      return;
+    }
+
+    const newValue = percentLogic.floatingPointValue;
+    if (newValue !== this.userRateColumnRow.userRateColumn.value) {
+      this.userRateColumnRow.userRateColumn.value = newValue;
+      if (this.rowUpdated) {
+        this.rowUpdated.emit({ row: this.userRateColumnRow, fieldName: FieldPath.nameof<UserRateColumn>('value') });
+      }
+    }
+  }
+
   typeChanged(key: string) {
     if (key === undefined) {
       return;
     }
     const type = this.customRateColumnValueType.find((x) => x.id === key);
-    if (type.name !== this.userRateColumnRow.userRateColumn.valueType) {
+    if (type.id !== this.userRateColumnRow.userRateColumn.valueType) {
       this.selectedType = type;
       this.userRateColumnRow.userRateColumn.valueType = type.id;
       if (type.id === LabEqUserRateColumnType.Amount) {
         this.userRateColumnRow.userRateColumn.applyTo = '';
         this.selectedRateColumn = undefined;
+        this.userRateColumnRow.userRateColumn.value = 0;
+        if (this.userRateColumnRow.columnPercentLogic) {
+          this.userRateColumnRow.columnPercentLogic.value = '';
+        }
       }
       if (this.rowUpdated) {
         this.rowUpdated.emit({ row: this.userRateColumnRow, fieldName: FieldPath.nameof<UserRateColumn>('valueType') });

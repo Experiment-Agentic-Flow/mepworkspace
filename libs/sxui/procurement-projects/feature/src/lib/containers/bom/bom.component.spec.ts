@@ -28,7 +28,7 @@ describe('BomComponent', () => {
       selectedBom$: EMPTY,
       selectedProject$: of({}),
       bomUnloaded: () => {},
-      bomSelected: () => {}
+      bomSelected: () => {},
     };
 
     const toastServiceStub = MockService(ToastService, {
@@ -56,17 +56,18 @@ describe('BomComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        TranslocoLocaleModule, RouterTestingModule
+        TranslocoLocaleModule,
+        RouterTestingModule,
       ],
       declarations: [BomComponent, MockComponent(MepBreadcrumbComponent), MockComponent(BomItemGridComponent)],
       providers: [
         { provide: SxuiProjectsFacade, useFactory: () => projectsFacadeStub },
         { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   }));
@@ -86,13 +87,13 @@ describe('BomComponent', () => {
 
   it('should create', () => {
     router = TestBed.inject(Router);
-      spyOn(router, 'getCurrentNavigation').and.returnValue(<Navigation>{
-        previousNavigation: <NavigationExtras>{
+    spyOn(router, 'getCurrentNavigation').and.returnValue(<Navigation>{
+      previousNavigation: <NavigationExtras>{
         finalUrl: 'test-router',
       },
     });
 
-    sessionStorage.setItem('previousRoute', JSON.stringify({route: 'test-router'}));
+    sessionStorage.setItem('previousRoute', JSON.stringify({ route: 'test-router' }));
 
     initComponent();
 
@@ -125,9 +126,9 @@ describe('BomComponent', () => {
     it('should add new breadcrumb', () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
       spyOn(ordersFacade, 'addNewBreadcrumb');
-  
+
       initComponent();
-  
+
       expect(ordersFacade.addNewBreadcrumb).toHaveBeenCalled();
     });
   });
@@ -143,11 +144,13 @@ describe('BomComponent', () => {
         });
         spyOn(router, 'navigate');
         const ordersFacade = TestBed.inject(OrdersFacade);
-        ordersFacade.ordersBreadcrumbs$ = of([{
-          id: 'bomName',
-          name: mockBom.name,
-          path: `/bom/${mockBom.id}`,
-        }]);
+        ordersFacade.ordersBreadcrumbs$ = of([
+          {
+            id: 'bomName',
+            name: mockBom.name,
+            path: `/bom/${mockBom.id}`,
+          },
+        ]);
 
         sessionStorage.setItem('previousRoute', JSON.stringify({ route: route }));
         initComponent();
@@ -175,7 +178,7 @@ describe('BomComponent', () => {
   });
 
   describe('Create Orders Failure', () => {
-    [PhaseTypeEnum.Order, PhaseTypeEnum.Quote].forEach(value => {
+    [PhaseTypeEnum.Order, PhaseTypeEnum.Quote].forEach((value) => {
       it(`should show red toast when create ${value} got failure`, () => {
         router = TestBed.inject(Router);
         spyOn(router, 'getCurrentNavigation').and.returnValue(<Navigation>{
@@ -183,10 +186,10 @@ describe('BomComponent', () => {
             finalUrl: '/testRoute',
           },
         });
-  
-        sessionStorage.setItem('previousRoute', JSON.stringify({route: '/testRoute'}));
+
+        sessionStorage.setItem('previousRoute', JSON.stringify({ route: '/testRoute' }));
         initComponent();
-  
+
         const translocoService = TestBed.inject(TranslocoService);
         spyOn(translocoService, 'translateObject')
           .withArgs(`procurementProjects.projectDetails.bomGrid.create${value}sFailure` as any)
@@ -196,9 +199,9 @@ describe('BomComponent', () => {
         const bomItemGridComponent = fixture.debugElement
           .query(By.directive(BomItemGridComponent))
           .injector.get(BomItemGridComponent);
-  
+
         bomItemGridComponent.createOrdersFailure.emit(value);
-  
+
         expect(toastService.error).toHaveBeenCalledWith(`create${value}sFailure`);
       });
     });

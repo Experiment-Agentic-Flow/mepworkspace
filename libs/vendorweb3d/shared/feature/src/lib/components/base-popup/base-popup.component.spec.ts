@@ -11,9 +11,7 @@ describe('BasePopupComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [BasePopupComponent],
       imports: [DxPopupModule],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(BasePopupComponent);
@@ -27,7 +25,6 @@ describe('BasePopupComponent', () => {
   it('should create the component', () => {
     expect(component).toBeTruthy();
   });
-
 
   it('should initialize with default visible value', () => {
     expect(component.visible).toBe(false);

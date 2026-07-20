@@ -8,10 +8,10 @@ import { Route, RouterModule } from '@angular/router';
 
 export const fmsConnectRoutes: Route[] = [
   {
-    path:'',
-    component: FmsComponent
-  }
-]
+    path: '',
+    component: FmsComponent,
+  },
+];
 @NgModule({
   imports: [
     CommonModule,
@@ -19,13 +19,13 @@ export const fmsConnectRoutes: Route[] = [
     StoreModule.forFeature(fromFmsconnect.FMSCONNECT_FEATURE_KEY, fromFmsconnect.reducer),
   ],
   declarations: [FmsComponent],
-  exports: [FmsComponent]
+  exports: [FmsComponent],
 })
 export class FmsConnectFeatureModule {
   static forRoot(config: FmsEnvironmentsConfig): ModuleWithProviders<FmsConnectFeatureModule> {
-    return ({
+    return {
       ngModule: FmsConnectFeatureModule,
       providers: [{ provide: FmsEnvironmentsConfig, useValue: config }],
-    });
+    };
   }
 }

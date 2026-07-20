@@ -23,7 +23,11 @@ import {
   SubContractorGroup,
   SubContractorsPricingModel,
 } from '../models';
-import { CostAllocation, DeleteWbsCostAllocationRequest, UpdateWbsCostAllocation } from '@hcworkspace/hcui/closeout/model';
+import {
+  CostAllocation,
+  DeleteWbsCostAllocationRequest,
+  UpdateWbsCostAllocation,
+} from '@hcworkspace/hcui/closeout/model';
 
 export enum CloseoutActionTypes {
   ApiErrorCloseout = 'API Error Closeout',
@@ -131,7 +135,10 @@ export class LoadTotalLabor implements Action {
 
 export class LoadTotalLaborUsingLineItemData implements Action {
   readonly type = CloseoutActionTypes.LoadTotalLaborUsingLineItemData;
-  constructor(public estimateId: string, public payload: BreakdownsPayload) {}
+  constructor(
+    public estimateId: string,
+    public payload: BreakdownsPayload
+  ) {}
 }
 
 export class LaborLoaded implements Action {
@@ -443,7 +450,7 @@ export class LoadLaborBreakdown implements Action {
   readonly type = CloseoutActionTypes.LoadLaborBreakdown;
   constructor(public selectedEstimateId: string) {}
 }
-  
+
 export class LoadLaborBreakdownSuccess implements Action {
   readonly type = CloseoutActionTypes.LoadLaborBreakdownSuccess;
   constructor(public breakdowns: { drawingBreakdowns: LaborHoursBreakdown[]; wbsBreakdowns: LaborHoursBreakdown[] }) {}

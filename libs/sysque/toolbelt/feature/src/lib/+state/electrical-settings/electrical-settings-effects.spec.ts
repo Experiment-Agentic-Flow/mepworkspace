@@ -2,14 +2,23 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Observable, of } from "rxjs";
-import { TestBed } from "@angular/core/testing";
-import { provideMockActions } from "@ngrx/effects/testing";
-import { provideMockStore } from "@ngrx/store/testing";
+import { Observable, of } from 'rxjs';
+import { TestBed } from '@angular/core/testing';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { provideMockStore } from '@ngrx/store/testing';
 import { ElectricalSettingsEffects } from './electrical-settings-effects';
-import { ApplyPreferences, ApplyPreferencesSuccess, GetElectricalShortcutsModifiersInformation, GetElectricalShortcutsModifiersInformationSuccess, GetElectricalSystemsInformation, GetElectricalSystemsInformationSuccess, GetInvalidShortcuts, GetInvalidShortcutsSuccess } from "./electrical-settings-actions";
-import { ElectricalSettingsInformation } from "../../models/electrical-settings-information";
-import { BackendService } from "../../../../../utils/src/lib/sysque-backend/backend.service";
+import {
+  ApplyPreferences,
+  ApplyPreferencesSuccess,
+  GetElectricalShortcutsModifiersInformation,
+  GetElectricalShortcutsModifiersInformationSuccess,
+  GetElectricalSystemsInformation,
+  GetElectricalSystemsInformationSuccess,
+  GetInvalidShortcuts,
+  GetInvalidShortcutsSuccess,
+} from './electrical-settings-actions';
+import { ElectricalSettingsInformation } from '../../models/electrical-settings-information';
+import { BackendService } from '../../../../../utils/src/lib/sysque-backend/backend.service';
 
 describe('ElectricalSettingsEffects', () => {
   let actions$: Observable<any>;
@@ -36,14 +45,18 @@ describe('ElectricalSettingsEffects', () => {
   });
 
   it('should get the electrical systems information', () => {
-    const electricalInfo = new ElectricalSettingsInformation;
+    const electricalInfo = new ElectricalSettingsInformation();
     electricalInfo.alternateDescription = 'IFN';
     electricalInfo.rotationAngle = '30';
     electricalInfo.tooltips = true;
     actions$ = of(GetElectricalSystemsInformation);
-    const spy = jest.spyOn(backendService, 'getElectricalSystemsInformation').mockReturnValue(of({ result: electricalInfo }));
+    const spy = jest
+      .spyOn(backendService, 'getElectricalSystemsInformation')
+      .mockReturnValue(of({ result: electricalInfo }));
     effects.getElectricalSystemsInformation$.subscribe((result) => {
-      expect(result).toEqual(GetElectricalSystemsInformationSuccess({ electricalInformation: result.electricalInformation }));
+      expect(result).toEqual(
+        GetElectricalSystemsInformationSuccess({ electricalInformation: result.electricalInformation })
+      );
       expect(spy).toHaveBeenCalledTimes(1);
     });
   });

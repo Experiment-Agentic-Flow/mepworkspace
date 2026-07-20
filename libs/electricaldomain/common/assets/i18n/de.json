@@ -1,53 +1,53 @@
 {
-    "device": {
-        "currentDevice": "Aktuelles Gerät",
-        "on": "An",
-        "changeDevice": "Gerät wechseln",
-        "auto": "Automatisch",
-        "rcdCannotBeSelected": "Das ausgewählte Überstromschutzgerät ist mit einer Erdschlussschutzfunktion kombiniert.",
-        "afddCannotBeSelected": "Das ausgewählte Überstromschutzgerät ist mit der Lichtbogenfehlererkennungsfunktion kombiniert.",
-        "setByClientApplication": "Bitte richten Sie das Gerät mit der Client-Anwendung so ein, dass es hier sichtbar ist.",
-        "deviceExemptFromEarthFaultSelectivityChecks": "Gerät ist von Erdschluss-Selektivitätsprüfungen ausgenommen",
-        "isExemptFromEarthFaultSelectivityChecksToolTip": "Dieses Kontrollkästchen bestätigt, dass die Bestimmung {{reg1}} sowie die Bestimmung {{reg2}} berücksichtigt wurden, insbesondere dort, wo der summierte Ableitstrom „nicht mehr als 30 % des Bemessungsfehlerstroms betragen darf“.\n\nVerwenden Sie dieses Kontrollkästchen, um die Prüfung der Erdschlussselektivität auszuschließen, wenn der RCD zum Schutz mehrerer Stromkreise verwendet wird."
-    }, 
-    "protection": {
-        "overcurrentProtectiveDevice": "Überstromschutzgerät",
-        "residualCurrentDevice": "Fehlerstromschutzschalter (RCD)",
-        "arcFaultDetectionDevice": "Lichtbogenfehlererkennungsgerät (AFDD)"
-    },
-    "pageNotFound": {
-        "title": "Seite nicht gefunden",
-        "message": "Leider kann die gesuchte Seite nicht gefunden werden.",
-        "messageContact": "Bitte wenden Sie sich an den Trimble-Systemadministrator."
-    },
-    "filter": {
-        "clearFilter": "Filter löschen",
-        "selected": "ausgewählt"
-    },
-    "connectionType": {
-        "headerText": "Verbindungstyp"
-    },
-    "specificPhase": {
-        "headerText": "Spezifische Phase"
-    },
-    "error": {
-        "error": "{{min}} {{minComparison}} {{propertyName}} {{maxComparison}} {{max}}.",
-        "errorWithMeasurementUnit": "{{min}} {{measurementUnit}} {{minComparison}} {{propertyName}} {{maxComparison}} {{max}} {{measurementUnit}}.",
-        "errorRequired": "Eine Ganzzahl ist erforderlich.",
-        "errorNotInteger": "Die Zahl muss eine ganze Zahl sein.",
-        "errorInteger": "{{propertyName}} muss eine Ganzzahl sein, sodass {{min}} {{minComparison}} {{propertyName}} {{maxComparison}} {{max}}.",
-        "errorIntegerWithMeasurementUnit": "{{propertyName}} muss eine Ganzzahl sein, sodass {{min}} {{measurementUnit}} {{minComparison}} {{propertyName}} {{maxComparison}} {{max}} {{measurementUnit}}."
-    },
-    "earthFaultDisconnectionLimit": {
-        "headerText": "Grenzwert für Abschaltung bei Erdschluss",
-        "earthFaultTable": "Tabelle 41.1"
-    },
-    "overrideButtons": {
-        "auto": "Automatisch",
-        "manual": "Manuell"
-    },
-    "applyButton": {
-        "applyText": "Anwenden",
-        "applyingText": "Anwenden"
-    }
+  "device": {
+    "currentDevice": "Aktuelles Gerät",
+    "on": "An",
+    "changeDevice": "Gerät wechseln",
+    "auto": "Automatisch",
+    "rcdCannotBeSelected": "Das ausgewählte Überstromschutzgerät ist mit einer Erdschlussschutzfunktion kombiniert.",
+    "afddCannotBeSelected": "Das ausgewählte Überstromschutzgerät ist mit der Lichtbogenfehlererkennungsfunktion kombiniert.",
+    "setByClientApplication": "Bitte richten Sie das Gerät mit der Client-Anwendung so ein, dass es hier sichtbar ist.",
+    "deviceExemptFromEarthFaultSelectivityChecks": "Gerät ist von Erdschluss-Selektivitätsprüfungen ausgenommen",
+    "isExemptFromEarthFaultSelectivityChecksToolTip": "Dieses Kontrollkästchen bestätigt, dass die Bestimmung {{reg1}} sowie die Bestimmung {{reg2}} berücksichtigt wurden, insbesondere dort, wo der summierte Ableitstrom „nicht mehr als 30 % des Bemessungsfehlerstroms betragen darf“.\n\nVerwenden Sie dieses Kontrollkästchen, um die Prüfung der Erdschlussselektivität auszuschließen, wenn der RCD zum Schutz mehrerer Stromkreise verwendet wird."
+  },
+  "protection": {
+    "overcurrentProtectiveDevice": "Überstromschutzgerät",
+    "residualCurrentDevice": "Fehlerstromschutzschalter (RCD)",
+    "arcFaultDetectionDevice": "Lichtbogenfehlererkennungsgerät (AFDD)"
+  },
+  "pageNotFound": {
+    "title": "Seite nicht gefunden",
+    "message": "Leider kann die gesuchte Seite nicht gefunden werden.",
+    "messageContact": "Bitte wenden Sie sich an den Trimble-Systemadministrator."
+  },
+  "filter": {
+    "clearFilter": "Filter löschen",
+    "selected": "ausgewählt"
+  },
+  "connectionType": {
+    "headerText": "Verbindungstyp"
+  },
+  "specificPhase": {
+    "headerText": "Spezifische Phase"
+  },
+  "error": {
+    "error": "{{min}} {{minComparison}} {{propertyName}} {{maxComparison}} {{max}}.",
+    "errorWithMeasurementUnit": "{{min}} {{measurementUnit}} {{minComparison}} {{propertyName}} {{maxComparison}} {{max}} {{measurementUnit}}.",
+    "errorRequired": "Eine Ganzzahl ist erforderlich.",
+    "errorNotInteger": "Die Zahl muss eine ganze Zahl sein.",
+    "errorInteger": "{{propertyName}} muss eine Ganzzahl sein, sodass {{min}} {{minComparison}} {{propertyName}} {{maxComparison}} {{max}}.",
+    "errorIntegerWithMeasurementUnit": "{{propertyName}} muss eine Ganzzahl sein, sodass {{min}} {{measurementUnit}} {{minComparison}} {{propertyName}} {{maxComparison}} {{max}} {{measurementUnit}}."
+  },
+  "earthFaultDisconnectionLimit": {
+    "headerText": "Grenzwert für Abschaltung bei Erdschluss",
+    "earthFaultTable": "Tabelle 41.1"
+  },
+  "overrideButtons": {
+    "auto": "Automatisch",
+    "manual": "Manuell"
+  },
+  "applyButton": {
+    "applyText": "Anwenden",
+    "applyingText": "Anwenden"
+  }
 }

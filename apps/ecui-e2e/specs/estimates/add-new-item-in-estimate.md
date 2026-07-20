@@ -11,19 +11,19 @@ Validate end-to-end behavior for creating an estimate item directly in the estim
 
 ## Test Data
 
-| Field | Value |
-|---|---|
-| Code | 0012 |
-| Item Description | Color renderings, matted, eye level, 1 building, 20" x 30", minimum |
-| Takeoff Quantity | 10 |
-| Unit | SF |
-| Labor Hours | 100 |
-| Labor Rate | 20 |
-| Subcontractor Productivity | 10 |
-| Subcontractor Unit Cost | 60 |
-| Material Price | 200 |
-| Equipment Hours | 60 |
-| Equipment Rate | 12 |
+| Field                      | Value                                                               |
+| -------------------------- | ------------------------------------------------------------------- |
+| Code                       | 0012                                                                |
+| Item Description           | Color renderings, matted, eye level, 1 building, 20" x 30", minimum |
+| Takeoff Quantity           | 10                                                                  |
+| Unit                       | SF                                                                  |
+| Labor Hours                | 100                                                                 |
+| Labor Rate                 | 20                                                                  |
+| Subcontractor Productivity | 10                                                                  |
+| Subcontractor Unit Cost    | 60                                                                  |
+| Material Price             | 200                                                                 |
+| Equipment Hours            | 60                                                                  |
+| Equipment Rate             | 12                                                                  |
 
 ## Execution Flow
 

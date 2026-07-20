@@ -26,7 +26,7 @@ export const initialLoadState: LoadState = {
   // set initial required properties
   loaded: false,
   isApplying: false,
-  validationErrors: {}
+  validationErrors: {},
 };
 
 const reducer = createReducer(
@@ -39,31 +39,31 @@ const reducer = createReducer(
     loaded: true,
     loadEntity: load,
     validationErrors: {},
-    calculatedValues:
-    {
+    calculatedValues: {
       ...state.calculatedValues,
       is30mARcdRequired: load.options?.loadType?.is30mARcdRequired,
       isAfddRequired: load.options?.loadType?.isAfddRequired,
-    }
+    },
   })),
   on(LoadActions.getLoadOptionsFailure, (state, { error }) => ({ ...state, error, loaded: true })),
 
   on(LoadActions.updateLoadOptions, (state) => {
-    return ({
-      ...state, loaded: false, error: null
-    });
+    return {
+      ...state,
+      loaded: false,
+      error: null,
+    };
   }),
   on(LoadActions.updateLoadOptionsSuccess, (state, { load }) => ({
     ...state,
     loaded: true,
     loadEntity: load,
     validationErrors: {},
-    calculatedValues:
-    {
+    calculatedValues: {
       ...state.calculatedValues,
       is30mARcdRequired: load.options?.loadType?.is30mARcdRequired,
       isAfddRequired: load.options?.loadType?.isAfddRequired,
-    }
+    },
   })),
   on(LoadActions.updateLoadOptionsFailure, (state, { error }) => ({ ...state, error, loaded: true })),
 
@@ -71,7 +71,7 @@ const reducer = createReducer(
     ...state,
     loaded: false,
     isApplying: true,
-    error: null
+    error: null,
   })),
 
   on(LoadActions.applyLoadChangesSuccess, (state, { applyResponse }) => ({
@@ -79,231 +79,210 @@ const reducer = createReducer(
     loaded: true,
     isApplying: false,
     applySuccess: applyResponse.success,
-    applyErrors: applyResponse.errors
+    applyErrors: applyResponse.errors,
   })),
 
-  on(LoadActions.applyLoadChangesFailure, (state, { error }) => ({ 
-    ...state, 
-    error: error, 
-    loaded: true, 
-    isApplying: false
+  on(LoadActions.applyLoadChangesFailure, (state, { error }) => ({
+    ...state,
+    error: error,
+    loaded: true,
+    isApplying: false,
   })),
 
   /* Region Load Type*/
 
   on(LoadActions.setLoadTypeId, (state, { id }) => ({
     ...state,
-    loadEntity:
-    {
+    loadEntity: {
       ...state.loadEntity,
-      currentState:
-      {
+      currentState: {
         ...state.loadEntity?.currentState,
-        loadType:
-        {
-          ...state.loadEntity?.currentState?.loadType!, id: id
-        }
-      }
-    }
+        loadType: {
+          ...state.loadEntity?.currentState?.loadType!,
+          id: id,
+        },
+      },
+    },
   })),
 
   on(LoadActions.setLoadTypeIsDomesticLighting, (state, { isDomesticLighting }) => ({
     ...state,
-    loadEntity:
-    {
+    loadEntity: {
       ...state.loadEntity,
-      currentState:
-      {
+      currentState: {
         ...state.loadEntity?.currentState,
-        loadType:
-        {
-          ...state.loadEntity?.currentState?.loadType!, isDomesticLighting: isDomesticLighting
-        }
-      }
-    }
+        loadType: {
+          ...state.loadEntity?.currentState?.loadType!,
+          isDomesticLighting: isDomesticLighting,
+        },
+      },
+    },
   })),
 
   on(LoadActions.setLoadTypeLengthToFirstFitting, (state, { lengthToFirstFitting }) => ({
     ...state,
-    loadEntity:
-    {
+    loadEntity: {
       ...state.loadEntity,
-      currentState:
-      {
+      currentState: {
         ...state.loadEntity?.currentState,
-        loadType:
-        {
-          ...state.loadEntity?.currentState?.loadType!, lengthToFirstFitting: lengthToFirstFitting
-        }
-      }
-    }
+        loadType: {
+          ...state.loadEntity?.currentState?.loadType!,
+          lengthToFirstFitting: lengthToFirstFitting,
+        },
+      },
+    },
   })),
 
-  on(LoadActions.setLoadTypeInstalledInLocationWhichRequiresAfdd, (state, { installedInLocationWhichRequiresAfdd }) => ({
-    ...state,
-    loadEntity:
-    {
-      ...state.loadEntity,
-      currentState:
-      {
-        ...state.loadEntity?.currentState,
-        loadType:
-        {
-          ...state.loadEntity?.currentState?.loadType!, installedInLocationWhichRequiresAfdd: installedInLocationWhichRequiresAfdd
-        }
-      }
-    }
-  })),
+  on(
+    LoadActions.setLoadTypeInstalledInLocationWhichRequiresAfdd,
+    (state, { installedInLocationWhichRequiresAfdd }) => ({
+      ...state,
+      loadEntity: {
+        ...state.loadEntity,
+        currentState: {
+          ...state.loadEntity?.currentState,
+          loadType: {
+            ...state.loadEntity?.currentState?.loadType!,
+            installedInLocationWhichRequiresAfdd: installedInLocationWhichRequiresAfdd,
+          },
+        },
+      },
+    })
+  ),
 
   on(LoadActions.setLoadTypeSocketIsForSpecificEquipment, (state, { socketIsForSpecificEquipment }) => ({
     ...state,
-    loadEntity:
-    {
+    loadEntity: {
       ...state.loadEntity,
-      currentState:
-      {
+      currentState: {
         ...state.loadEntity?.currentState,
-        loadType:
-        {
-          ...state.loadEntity?.currentState?.loadType!, socketIsForSpecificEquipment: socketIsForSpecificEquipment
-        }
-      }
-    }
+        loadType: {
+          ...state.loadEntity?.currentState?.loadType!,
+          socketIsForSpecificEquipment: socketIsForSpecificEquipment,
+        },
+      },
+    },
   })),
 
-  on(LoadActions.setLoadTypeSocketUsedByInstructedOrSkilledPerson, (state, { socketUsedByInstructedOrSkilledPerson }) => ({
-    ...state,
-    loadEntity:
-    {
-      ...state.loadEntity,
-      currentState:
-      {
-        ...state.loadEntity?.currentState,
-        loadType:
-        {
-          ...state.loadEntity?.currentState?.loadType!, socketUsedByInstructedOrSkilledPerson: socketUsedByInstructedOrSkilledPerson
-        }
-      }
-    }
-  })),
+  on(
+    LoadActions.setLoadTypeSocketUsedByInstructedOrSkilledPerson,
+    (state, { socketUsedByInstructedOrSkilledPerson }) => ({
+      ...state,
+      loadEntity: {
+        ...state.loadEntity,
+        currentState: {
+          ...state.loadEntity?.currentState,
+          loadType: {
+            ...state.loadEntity?.currentState?.loadType!,
+            socketUsedByInstructedOrSkilledPerson: socketUsedByInstructedOrSkilledPerson,
+          },
+        },
+      },
+    })
+  ),
 
   on(LoadActions.setLoadTypeSocketUsedUnderSupervision, (state, { socketUsedUnderSupervision }) => ({
     ...state,
-    loadEntity:
-    {
+    loadEntity: {
       ...state.loadEntity,
-      currentState:
-      {
+      currentState: {
         ...state.loadEntity?.currentState,
-        loadType:
-        {
-          ...state.loadEntity?.currentState?.loadType!, socketUsedUnderSupervision: socketUsedUnderSupervision
-        }
-      }
-    }
+        loadType: {
+          ...state.loadEntity?.currentState?.loadType!,
+          socketUsedUnderSupervision: socketUsedUnderSupervision,
+        },
+      },
+    },
   })),
 
   on(LoadActions.setLoadTypeSocketNotInDwelling, (state, { socketNotInDwelling }) => ({
     ...state,
-    loadEntity:
-    {
+    loadEntity: {
       ...state.loadEntity,
-      currentState:
-      {
+      currentState: {
         ...state.loadEntity?.currentState,
-        loadType:
-        {
-          ...state.loadEntity?.currentState?.loadType!, socketNotInDwelling: socketNotInDwelling
-        }
-      }
-    }
+        loadType: {
+          ...state.loadEntity?.currentState?.loadType!,
+          socketNotInDwelling: socketNotInDwelling,
+        },
+      },
+    },
   })),
 
   /* End of Region Load Type*/
 
   on(LoadActions.setCurrent, (state, { current }) => ({
     ...state,
-    loadEntity:
-    {
+    loadEntity: {
       ...state.loadEntity,
-      currentState:
-      {
+      currentState: {
         ...state.loadEntity?.currentState,
-        loading:
-        {
+        loading: {
           ...state.loadEntity?.currentState?.loading!,
-          current: current
-        }
-      }
-    }
+          current: current,
+        },
+      },
+    },
   })),
 
   on(LoadActions.setPowerFactor, (state, { powerFactor }) => ({
     ...state,
-    loadEntity:
-    {
+    loadEntity: {
       ...state.loadEntity,
-      currentState:
-      {
+      currentState: {
         ...state.loadEntity?.currentState,
-        loading:
-        {
+        loading: {
           ...state.loadEntity?.currentState?.loading!,
-          powerFactor: powerFactor
-        }
-      }
-    }
+          powerFactor: powerFactor,
+        },
+      },
+    },
   })),
 
   on(LoadActions.setThirdHarmonic, (state, { thirdHarmonic }) => ({
     ...state,
-    loadEntity:
-    {
+    loadEntity: {
       ...state.loadEntity,
-      currentState:
-      {
+      currentState: {
         ...state.loadEntity?.currentState,
-        loading:
-        {
+        loading: {
           ...state.loadEntity?.currentState?.loading!,
-          thirdHarmonic: thirdHarmonic
-        }
-      }
-    }
+          thirdHarmonic: thirdHarmonic,
+        },
+      },
+    },
   })),
 
-  on(LoadActions.setLoadName, (state, { loadName }) =>
-  ({
+  on(LoadActions.setLoadName, (state, { loadName }) => ({
     ...state,
     loadEntity: {
       ...state.loadEntity,
       currentState: {
         ...state.loadEntity?.currentState,
         name: loadName,
-      }
-    }
+      },
+    },
   })),
 
   on(LoadActions.setConnectionType, (state, { connectionType }) => ({
     ...state,
-    loadEntity:
-    {
+    loadEntity: {
       ...state.loadEntity,
-      currentState:
-      {
-        ...state.loadEntity?.currentState, connectionType: connectionType
-      }
-    }
+      currentState: {
+        ...state.loadEntity?.currentState,
+        connectionType: connectionType,
+      },
+    },
   })),
 
   on(LoadActions.getIs30mARcdRequired, (state) => ({ ...state, loaded: false, error: null })),
   on(LoadActions.getIs30mARcdRequiredSuccess, (state, { is30mARcdRequired }) => ({
     ...state,
     loaded: true,
-    calculatedValues:
-    {
-      ...state.calculatedValues, is30mARcdRequired: is30mARcdRequired
-    }
+    calculatedValues: {
+      ...state.calculatedValues,
+      is30mARcdRequired: is30mARcdRequired,
+    },
   })),
   on(LoadActions.getIs30mARcdRequiredFailure, (state, { error }) => ({ ...state, error, loaded: true })),
 
@@ -311,43 +290,45 @@ const reducer = createReducer(
   on(LoadActions.getIsAfddRequiredSuccess, (state, { isAfddRequired }) => ({
     ...state,
     loaded: true,
-    calculatedValues:
-    {
-      ...state.calculatedValues, isAfddRequired: isAfddRequired
-    }
+    calculatedValues: {
+      ...state.calculatedValues,
+      isAfddRequired: isAfddRequired,
+    },
   })),
   on(LoadActions.getIsAfddRequiredFailure, (state, { error }) => ({ ...state, error, loaded: true })),
 
   on(LoadActions.setMaxDisconnectionTimeMode, (state, { maxDisconnectionTimeMode }) => {
     //console.log("LoadActions.setMaxDisconnectionTimeMode -> inside load.reducer.ts");
-    return ({
+    return {
       ...state,
       loadEntity: {
         ...state.loadEntity,
         currentState: {
           ...state.loadEntity?.currentState,
           disconnection: {
-            ...state.loadEntity?.currentState?.disconnection!, maxDisconnectionTimeMode: maxDisconnectionTimeMode
-          }
-        }
-      }
-    });
+            ...state.loadEntity?.currentState?.disconnection!,
+            maxDisconnectionTimeMode: maxDisconnectionTimeMode,
+          },
+        },
+      },
+    };
   }),
 
   on(LoadActions.setDisconnectionTime, (state, { disconnectionTime }) => {
     //console.log("LoadActions.setDisconnectionTime -> inside load.reducer.ts");
-    return ({
+    return {
       ...state,
       loadEntity: {
         ...state.loadEntity,
         currentState: {
           ...state.loadEntity?.currentState,
           disconnection: {
-            ...state.loadEntity?.currentState?.disconnection!, disconnectionTime: disconnectionTime
-          }
-        }
-      }
-    });
+            ...state.loadEntity?.currentState?.disconnection!,
+            disconnectionTime: disconnectionTime,
+          },
+        },
+      },
+    };
   }),
 
   on(LoadActions.setDiversityFactor, (state, { diversityFactor }) => ({
@@ -357,10 +338,11 @@ const reducer = createReducer(
       currentState: {
         ...state.loadEntity?.currentState,
         diversity: {
-          ...state.loadEntity?.currentState?.diversity!, diversityFactor: diversityFactor
-        }
-      }
-    }
+          ...state.loadEntity?.currentState?.diversity!,
+          diversityFactor: diversityFactor,
+        },
+      },
+    },
   })),
 
   on(LoadActions.setIsDuty, (state, { isDuty }) => ({
@@ -370,10 +352,11 @@ const reducer = createReducer(
       currentState: {
         ...state.loadEntity?.currentState,
         diversity: {
-          ...state.loadEntity?.currentState?.diversity!, isDuty: isDuty
-        }
-      }
-    }
+          ...state.loadEntity?.currentState?.diversity!,
+          isDuty: isDuty,
+        },
+      },
+    },
   })),
 
   on(LoadActions.setMaxCableSize, (state, { maxCableSize }) => ({
@@ -383,10 +366,11 @@ const reducer = createReducer(
       currentState: {
         ...state.loadEntity?.currentState,
         cableSizing: {
-          ...state.loadEntity?.currentState?.cableSizing!, maxCableSize: maxCableSize
-        }
-      }
-    }
+          ...state.loadEntity?.currentState?.cableSizing!,
+          maxCableSize: maxCableSize,
+        },
+      },
+    },
   })),
 
   on(LoadActions.setLimitPercentage, (state, { limitPercentage }) => ({
@@ -396,12 +380,12 @@ const reducer = createReducer(
       currentState: {
         ...state.loadEntity?.currentState,
         voltageDrop: {
-          ...state.loadEntity?.currentState?.voltageDrop!, limitPercentage: limitPercentage
-        }
-      }
-    }
+          ...state.loadEntity?.currentState?.voltageDrop!,
+          limitPercentage: limitPercentage,
+        },
+      },
+    },
   })),
-
 
   on(LoadActions.setUseGlobalLimit, (state, { useGlobalLimit }) => ({
     ...state,
@@ -410,20 +394,21 @@ const reducer = createReducer(
       currentState: {
         ...state.loadEntity?.currentState,
         voltageDrop: {
-          ...state.loadEntity?.currentState?.voltageDrop!, useGlobalLimit: useGlobalLimit
-        }
-      }
-    }
+          ...state.loadEntity?.currentState?.voltageDrop!,
+          useGlobalLimit: useGlobalLimit,
+        },
+      },
+    },
   })),
 
-  on(LoadActions.calculateTruePower, (state) => ({ 
-    ...state, 
-    loaded: false, 
-    error: null 
+  on(LoadActions.calculateTruePower, (state) => ({
+    ...state,
+    loaded: false,
+    error: null,
   })),
   on(LoadActions.calculateTruePowerSuccess, LoadActions.setTruePower, (state, { truePower }) => ({
     ...state,
-    error: null, 
+    error: null,
     loaded: true,
     loadEntity: {
       ...state.loadEntity,
@@ -432,24 +417,24 @@ const reducer = createReducer(
         truePowerOptions: {
           ...state.loadEntity?.options?.truePowerOptions!,
           calculatedTruePower: truePower!,
-        }
-      }
-    }
+        },
+      },
+    },
   })),
-  on(LoadActions.calculateTruePowerFailure, (state, { error }) => ({ 
-    ...state, 
-    error: error, 
-    loaded: true 
+  on(LoadActions.calculateTruePowerFailure, (state, { error }) => ({
+    ...state,
+    error: error,
+    loaded: true,
   })),
 
-  on(LoadActions.calculateCurrent, (state) => ({ 
-    ...state, 
-    loaded: false, 
-    error: null 
+  on(LoadActions.calculateCurrent, (state) => ({
+    ...state,
+    loaded: false,
+    error: null,
   })),
   on(LoadActions.calculateCurrentSuccess, LoadActions.setCurrent, (state, { current }) => ({
     ...state,
-    error: null, 
+    error: null,
     loaded: true,
     loadEntity: {
       ...state.loadEntity,
@@ -458,41 +443,42 @@ const reducer = createReducer(
         loading: {
           ...state.loadEntity?.currentState?.loading!,
           current: current!,
-        }
-      }
-    }
+        },
+      },
+    },
   })),
-  on(LoadActions.calculateCurrentFailure, (state, { error }) => ({ 
-    ...state, 
-    error: error, 
-    loaded: true 
+  on(LoadActions.calculateCurrentFailure, (state, { error }) => ({
+    ...state,
+    error: error,
+    loaded: true,
   })),
 
-  on(LoadActions.validityChecked, (state: LoadState, { isValid, validationSection, validationGroup, validationName }) => {
-    if (isValid) {
-      return ({
-        ...state,
-        validationErrors: {
-          ...state.validationErrors,
-          [validationSection]: (
-            ({[`${validationGroup}.${validationName}`]: removedKey, ...remainingDictionary }) => remainingDictionary
-          )(state.validationErrors[validationSection] ?? {}),
-        },
-      })
-    }
-    else {
-      return ({
-        ...state,
-        validationErrors: {
-          ...state.validationErrors,
-          [validationSection]: {
-            ...(state.validationErrors[validationSection] ?? {}),
-            [`${validationGroup}.${validationName}`]: true,
+  on(
+    LoadActions.validityChecked,
+    (state: LoadState, { isValid, validationSection, validationGroup, validationName }) => {
+      if (isValid) {
+        return {
+          ...state,
+          validationErrors: {
+            ...state.validationErrors,
+            [validationSection]: (({ [`${validationGroup}.${validationName}`]: removedKey, ...remainingDictionary }) =>
+              remainingDictionary)(state.validationErrors[validationSection] ?? {}),
           },
-        },
-      })
+        };
+      } else {
+        return {
+          ...state,
+          validationErrors: {
+            ...state.validationErrors,
+            [validationSection]: {
+              ...(state.validationErrors[validationSection] ?? {}),
+              [`${validationGroup}.${validationName}`]: true,
+            },
+          },
+        };
+      }
     }
-  }),
+  )
 );
 
 export function loadReducer(state: LoadState | undefined, action: Action) {
