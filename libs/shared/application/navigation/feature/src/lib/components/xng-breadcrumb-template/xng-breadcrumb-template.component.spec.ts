@@ -14,9 +14,7 @@ describe('XngBreadcrumbTemplateComponent', () => {
       navigate: jest.fn(),
     });
     TestBed.configureTestingModule({
-      providers: [{ provide: Router, useValue: router },
-        provideZoneChangeDetection()
-      ],
+      providers: [{ provide: Router, useValue: router }, provideZoneChangeDetection()],
       declarations: [XngBreadcrumbTemplateComponent],
     }).compileComponents();
   });

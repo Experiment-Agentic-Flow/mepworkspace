@@ -10,7 +10,7 @@ import { BomSupplierGroupingTemplateComponent } from './bom-supplier-grouping-te
     <mep-bom-supplier-grouping-template [extensionMethods]="extensionMethods" [isGroupingApplied]="isGroupingApplied">
     </mep-bom-supplier-grouping-template>
   </dx-data-grid>`,
-  standalone: false
+  standalone: false,
 })
 class WrapperComponent {
   dataSource = [];
@@ -27,15 +27,13 @@ describe('BomSupplierGroupingTemplateComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        DxDataGridModule
+        DxDataGridModule,
       ],
       declarations: [BomSupplierGroupingTemplateComponent, WrapperComponent],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 

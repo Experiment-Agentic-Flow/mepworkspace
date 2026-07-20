@@ -1,8 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import {
-  CoreTakeoffBroadcast,
-  CoreTakeoffAction,
-} from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffBroadcast, CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
 import * as PriceAndLaborTotals from '@hcworkspace/hcui/takeoff/core/util';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
@@ -42,7 +39,7 @@ export class CustomItemsTakeoffCalculationEffects {
         CoreTakeoffBroadcast.takeoffPriceChanged,
         CoreTakeoffBroadcast.takeoffPriceQuantityChanged,
         CoreTakeoffBroadcast.takeoffPriceCleared,
-        CoreTakeoffBroadcast.takeoffPriceQuantityCleared,
+        CoreTakeoffBroadcast.takeoffPriceQuantityCleared
       ),
       withLatestFrom(this.coreTakeoffApi.activeTakeoff$, this.customItemsTakeoffFacade.contentCatalog$),
       filter(([action, activeTakeoff, contentCatalog]) => contentCatalog === activeTakeoff.catalog),
@@ -68,7 +65,7 @@ export class CustomItemsTakeoffCalculationEffects {
         CoreTakeoffBroadcast.takeoffLaborChanged,
         CoreTakeoffBroadcast.takeoffLaborUnitChanged,
         CoreTakeoffBroadcast.takeoffLaborCleared,
-        CoreTakeoffBroadcast.takeoffLaborUnitCleared,
+        CoreTakeoffBroadcast.takeoffLaborUnitCleared
       ),
       withLatestFrom(this.coreTakeoffApi.activeTakeoff$, this.customItemsTakeoffFacade.contentCatalog$),
       filter(([action, activeTakeoff, contentCatalog]) => contentCatalog === activeTakeoff.catalog),

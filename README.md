@@ -127,7 +127,8 @@ Sample code for adding validation:
 import { validateWijmoLicense } from 'wijmo-validator';
 import { environment } from '../environments/environment';
 
-validateWijmoLicense(environment);import { validateWijmoLicense } from 'wijmo-validator';
+validateWijmoLicense(environment);
+import { validateWijmoLicense } from 'wijmo-validator';
 import { environment } from '../environments/environment';
 
 validateWijmoLicense(environment);
@@ -172,7 +173,7 @@ For a full reference of agents, skills, and prompts, see [`.github/README.md`](.
    - Coding conventions and standards
 
 2. **Security Patterns**
-    See also: [Security Practices Skill](.github/skills/security-practices/SKILL.md)
+   See also: [Security Practices Skill](.github/skills/security-practices/SKILL.md)
 
    ```typescript
    // ✓ Correct: inject DomSanitizer and sanitize explicitly
@@ -208,7 +209,7 @@ For a full reference of agents, skills, and prompts, see [`.github/README.md`](.
      standalone: true,
      // ...
    })
-   export class FeatureComponent { }
+   export class FeatureComponent {}
 
    // UI library example
    @Component({
@@ -216,7 +217,7 @@ For a full reference of agents, skills, and prompts, see [`.github/README.md`](.
      standalone: true,
      // ...
    })
-   export class UiComponent { }
+   export class UiComponent {}
    ```
 
 5. **State Management**
@@ -225,9 +226,9 @@ For a full reference of agents, skills, and prompts, see [`.github/README.md`](.
    // NgRx pattern example
    @Injectable()
    export class MyEffects {
-     loadData$ = createEffect(() => 
+     loadData$ = createEffect(() =>
        this.actions$.pipe(
-         ofType(MyActions.load),
+         ofType(MyActions.load)
          // ...
        )
      );
@@ -238,20 +239,20 @@ For a full reference of agents, skills, and prompts, see [`.github/README.md`](.
 
 Use repository prompt commands for guided workflows:
 
-| Command | Purpose |
-| --- | --- |
-| `/create-impact-map <JIRA-EPIC-KEY>` | Build architecture impact map from Jira Epic requirements and child issues |
-| `/create-high-level-design <JIRA-EPIC-KEY>` | Create high-level design and ADRs aligned with existing impact map |
-| `/create-specs <JIRA-KEY>` | Generate Story/Epic/Spike specs via multi-agent workflow |
-| `/create-unit-tests [base-branch]` | Generate/update/delete unit tests from branch changes and validate affected Nx projects |
-| `/start-implementation [JIRA_KEY]` | Implement a validated Spec via PREFLIGHT → IMPLEMENT → REVIEW → COMMIT pipeline |
-| `/accept-spec <JIRA_KEY>` | Mark a Spec as accepted; logs quality signal to `docs/specs/METRICS.md` |
-| `/reject-spec <JIRA_KEY> --reason <code>` | Mark a Spec as rejected with categorized reason; logs to METRICS.md |
-| `/review-harness-health` | Analyze spec accept/reject metrics and propose workflow improvements |
-| `/review pr <ID>` | Run PR review workflow |
-| `/fix pr <ID>` | Apply PR review fixes workflow |
-| `/review branch` | Compare current branch vs develop |
-| `/snippet [component\|service\|test]` | Generate Angular code templates |
+| Command                                     | Purpose                                                                                 |
+| ------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `/create-impact-map <JIRA-EPIC-KEY>`        | Build architecture impact map from Jira Epic requirements and child issues              |
+| `/create-high-level-design <JIRA-EPIC-KEY>` | Create high-level design and ADRs aligned with existing impact map                      |
+| `/create-specs <JIRA-KEY>`                  | Generate Story/Epic/Spike specs via multi-agent workflow                                |
+| `/create-unit-tests [base-branch]`          | Generate/update/delete unit tests from branch changes and validate affected Nx projects |
+| `/start-implementation [JIRA_KEY]`          | Implement a validated Spec via PREFLIGHT → IMPLEMENT → REVIEW → COMMIT pipeline         |
+| `/accept-spec <JIRA_KEY>`                   | Mark a Spec as accepted; logs quality signal to `docs/specs/METRICS.md`                 |
+| `/reject-spec <JIRA_KEY> --reason <code>`   | Mark a Spec as rejected with categorized reason; logs to METRICS.md                     |
+| `/review-harness-health`                    | Analyze spec accept/reject metrics and propose workflow improvements                    |
+| `/review pr <ID>`                           | Run PR review workflow                                                                  |
+| `/fix pr <ID>`                              | Apply PR review fixes workflow                                                          |
+| `/review branch`                            | Compare current branch vs develop                                                       |
+| `/snippet [component\|service\|test]`       | Generate Angular code templates                                                         |
 
 #### Customization
 
@@ -267,18 +268,9 @@ Example `.copilotrc`:
 ```json
 {
   "framework": "angular",
-  "patterns": [
-    "feature",
-    "ui",
-    "data-access"
-  ],
+  "patterns": ["feature", "ui", "data-access"],
   "componentPrefix": "mep",
-  "domainTerminology": [
-    "MEP",
-    "HVAC",
-    "Electrical",
-    "Plumbing"
-  ]
+  "domainTerminology": ["MEP", "HVAC", "Electrical", "Plumbing"]
 }
 ```
 
@@ -319,14 +311,14 @@ The workspace uses the Model Context Protocol (MCP) eTools server to integrate w
 
 Once configured, you can use these commands in GitHub Copilot Chat:
 
-| Command | Purpose |
-| --------- | --------- |
-| `/review pr <id>` | Full PR review with risk assessment |
-| `/review` | Review current file or staged changes |
-| `/review performance` | Performance-focused review |
-| `/review security` | Security vulnerability scan |
-| `/review architecture` | Check Nx layering and dependencies |
-| `/review accessibility` | Accessibility compliance check |
+| Command                 | Purpose                               |
+| ----------------------- | ------------------------------------- |
+| `/review pr <id>`       | Full PR review with risk assessment   |
+| `/review`               | Review current file or staged changes |
+| `/review performance`   | Performance-focused review            |
+| `/review security`      | Security vulnerability scan           |
+| `/review architecture`  | Check Nx layering and dependencies    |
+| `/review accessibility` | Accessibility compliance check        |
 
 **Note:** When you use `/review pr <id>`, the system automatically includes the project (`MP`) and repository (`mepworkspace`) parameters when communicating with the eTools MCP server.
 
@@ -334,8 +326,8 @@ Once configured, you can use these commands in GitHub Copilot Chat:
 
 The `/fix pr` command helps PR authors automatically apply fixes based on reviewer comments already published on their pull request.
 
-| Command | Purpose |
-| --------- | --------- |
+| Command        | Purpose                                                |
+| -------------- | ------------------------------------------------------ |
 | `/fix pr <id>` | Auto-fix reviewer comments already published on the PR |
 
 **Important Notes:**
@@ -567,7 +559,7 @@ When importing an existing project into the monorepo, follow these steps:
    ```bash
    # Create a new library
    npx nx g @nx/angular:lib {domain}/{feature-name}/{type}
-   
+
    # Create a component in a library
    npx nx g @nx/angular:component {component-name} --project={domain}-{feature-name}-{type}
    ```
@@ -658,7 +650,6 @@ If all else fails after following these instructions and checking you have the e
 To set up the environment variable:
 
 - on Windows
-
   1. From the Start button search for the word _Environment_ and choose the option _Edit environment variables for your account_.
   1. Confirm you don’t have the variable already set (or delete one of either user or system if you have both already set).
 
@@ -714,13 +705,13 @@ mepworkspace/
 
 The monorepo follows a standardized library pattern for better organization:
 
-| Library Type | Purpose | Path Pattern |
-| -------------- | --------- | -------------- |
-| **feature** | Smart components with business logic | `libs/{domain}/{feature-name}/feature` |
-| **ui** | Presentational components | `libs/{domain}/{feature-name}/ui` |
-| **data-access** | State management and API services | `libs/{domain}/{feature-name}/data-access` |
-| **util** | Utility functions and helpers | `libs/{domain}/{feature-name}/util` |
-| **model** | Domain models and interfaces | `libs/{domain}/{feature-name}/model` |
+| Library Type    | Purpose                              | Path Pattern                               |
+| --------------- | ------------------------------------ | ------------------------------------------ |
+| **feature**     | Smart components with business logic | `libs/{domain}/{feature-name}/feature`     |
+| **ui**          | Presentational components            | `libs/{domain}/{feature-name}/ui`          |
+| **data-access** | State management and API services    | `libs/{domain}/{feature-name}/data-access` |
+| **util**        | Utility functions and helpers        | `libs/{domain}/{feature-name}/util`        |
+| **model**       | Domain models and interfaces         | `libs/{domain}/{feature-name}/model`       |
 
 ### Dependency Management Rules
 
@@ -737,15 +728,15 @@ To maintain architectural integrity and avoid circular dependencies, follow thes
 
 The monorepo uses NX to manage its dependencies and provide an efficient development workflow:
 
-| Command | Description |
-| --------- | ------------- |
-| `npx nx serve [app-name]` | Serve a specific application |
-| `npx nx build [app-name]` | Build a specific application |
-| `npx nx test [project]` | Run tests for a specific project |
-| `npx nx affected:test` | Run tests affected by changes |
-| `npx nx affected:build` | Build projects affected by changes |
-| `npx nx g @nx/angular:lib {library-name}` | Generate a new Angular library |
-| `npx nx g @nx/angular:component {component-name} --project={project}` | Generate a new component |
+| Command                                                               | Description                        |
+| --------------------------------------------------------------------- | ---------------------------------- |
+| `npx nx serve [app-name]`                                             | Serve a specific application       |
+| `npx nx build [app-name]`                                             | Build a specific application       |
+| `npx nx test [project]`                                               | Run tests for a specific project   |
+| `npx nx affected:test`                                                | Run tests affected by changes      |
+| `npx nx affected:build`                                               | Build projects affected by changes |
+| `npx nx g @nx/angular:lib {library-name}`                             | Generate a new Angular library     |
+| `npx nx g @nx/angular:component {component-name} --project={project}` | Generate a new component           |
 
 ## Other Info
 

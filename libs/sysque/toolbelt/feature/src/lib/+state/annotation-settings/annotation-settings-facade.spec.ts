@@ -129,8 +129,10 @@ describe('AnnotationSettingsEffects', () => {
 
   it('should get display units from store', () => {
     // Arrange
-    const select = jest.spyOn(store, 'select').mockReturnValue(of({revitVersion: '2022', displayUnits: DisplayUnit.Metric}));
-    
+    const select = jest
+      .spyOn(store, 'select')
+      .mockReturnValue(of({ revitVersion: '2022', displayUnits: DisplayUnit.Metric }));
+
     // Act
     facade.getRevitInformationFromStore();
 
@@ -237,7 +239,7 @@ describe('AnnotationSettingsEffects', () => {
   it('should get cable tray data from xml', () => {
     // Arrange
     const annotations: Annotation[] = [
-     new Annotation (GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.SPOOL_ANNOTATION_NAME, '2022'),
+      new Annotation(GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.SPOOL_ANNOTATION_NAME, '2022'),
     ];
     annotationSettingsService.getCableTrayDataFromXml = jest.fn(() => annotations);
 
@@ -251,7 +253,7 @@ describe('AnnotationSettingsEffects', () => {
   it('should get conduit settings data from xml', () => {
     // Arrange
     const annotations: Annotation[] = [
-     new Annotation (GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.SPOOL_ANNOTATION_NAME, '2022')
+      new Annotation(GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.SPOOL_ANNOTATION_NAME, '2022'),
     ];
     annotationSettingsService.getConduitSettingsDataFromXml = jest.fn(() => annotations);
 
@@ -265,7 +267,7 @@ describe('AnnotationSettingsEffects', () => {
   it('should get active property by tag name', () => {
     // Arrange
     const annotations: Annotation[] = [
-     new Annotation (GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.SPOOL_ANNOTATION_NAME, '2022')
+      new Annotation(GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.SPOOL_ANNOTATION_NAME, '2022'),
     ];
     annotationSettingsService.getActivePropertyByTagName = jest.fn(() => true);
 
@@ -347,7 +349,7 @@ describe('AnnotationSettingsEffects', () => {
 
     // Act
     const result = facade.getPropertiesPropertyByName('test', data);
-    
+
     // Assert
     expect(result).toEqual(true);
   });

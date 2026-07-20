@@ -21,8 +21,8 @@ describe('AppComponent', () => {
               sessionToken$: EMPTY,
             }),
         },
-        provideZoneChangeDetection()
-      ]
+        provideZoneChangeDetection(),
+      ],
     }).compileComponents();
   });
 

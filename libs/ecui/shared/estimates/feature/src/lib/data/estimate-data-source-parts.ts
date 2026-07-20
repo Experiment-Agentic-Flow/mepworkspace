@@ -1,14 +1,14 @@
-import { EstimateItem } from './estimate-item'
-import { WbsLink } from './wbs-link'
-import { WbsItem } from './WbsItem'
-import { WbsType } from './WbsType'
+import { EstimateItem } from './estimate-item';
+import { WbsLink } from './wbs-link';
+import { WbsItem } from './WbsItem';
+import { WbsType } from './WbsType';
 import { WbsHierarchy } from './WbsHierarchy';
 import { CostItem } from './cost-item';
-import { CostType } from './cost-type'
-import { CostCenter } from './cost-center'
-import { TotalsPageItem } from './totalspageitem'
-import { WbsEstimateIntersectDto } from "@hcworkspace/ecui/shared/work-breakdown-structures/data-access"
-import { KeyQuantityType } from "@hcworkspace/ecui/shared/keyquantitytypes/data-access"
+import { CostType } from './cost-type';
+import { CostCenter } from './cost-center';
+import { TotalsPageItem } from './totalspageitem';
+import { WbsEstimateIntersectDto } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { KeyQuantityType } from '@hcworkspace/ecui/shared/keyquantitytypes/data-access';
 import { WbsHierarchy as WbsHierarchyVM } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 
 export class EstimateDataSourceParts {
@@ -40,6 +40,5 @@ export class EstimateDataSourceParts {
     this.costCenters = [];
     this.costTypes = [];
     this.costItems = [];
-
   }
 }

@@ -8,7 +8,7 @@ import { Actions } from '@ngrx/effects';
 import * as HangersApplyModelActions from './hangers-apply-model.actions';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class HangersApplyModelFacade {
   constructor(
@@ -18,9 +18,9 @@ export class HangersApplyModelFacade {
 
   dispatchPollApplyModel(spinnerLabel: string, spinnerVisible: boolean): void {
     this.store.dispatch(
-      HangersApplyModelActions.PollApplyModel({ 
-        spinnerLabel, 
-        spinnerVisible 
+      HangersApplyModelActions.PollApplyModel({
+        spinnerLabel,
+        spinnerVisible,
       })
     );
   }
@@ -35,9 +35,9 @@ export class HangersApplyModelFacade {
 
   dispatchApplyModelFinished(spinnerLabel: string = '', spinnerVisible: boolean = false): void {
     this.store.dispatch(
-      HangersApplyModelActions.ApplyModelFinished({ 
-        spinnerLabel, 
-        spinnerVisible 
+      HangersApplyModelActions.ApplyModelFinished({
+        spinnerLabel,
+        spinnerVisible,
       })
     );
   }

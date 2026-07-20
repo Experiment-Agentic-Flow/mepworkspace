@@ -16,9 +16,7 @@ describe('ReplaceSizeHeaderCellTemplateComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       declarations: [ReplaceSizeHeaderCellTemplateComponent, MockDirective(DxTemplateDirective)],
-      providers: [ReplaceSizeHeaderCellTemplateComponent,
-        provideZoneChangeDetection()
-      ],
+      providers: [ReplaceSizeHeaderCellTemplateComponent, provideZoneChangeDetection()],
     }).compileComponents();
   });
 

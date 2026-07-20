@@ -12,7 +12,10 @@ import { Observable } from 'rxjs';
   providedIn: 'root',
 })
 export class HangersPropertiesClientService {
-  constructor(private httpService: HttpService, private configservice: URLProvider) {}
+  constructor(
+    private httpService: HttpService,
+    private configservice: URLProvider
+  ) {}
 
   public getProperties(sessionId: string): Observable<any> {
     const baseUrl = this.configservice.getURL();

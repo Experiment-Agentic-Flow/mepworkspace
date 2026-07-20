@@ -100,7 +100,7 @@ describe('CompanyWbsComponent', () => {
           multi: true,
         },
         { provide: FeatureFlagsApi, useValue: featureFlagsApiStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     })
       .overrideComponent(CompanyWbsComponent, {

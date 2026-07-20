@@ -9,9 +9,8 @@ import { AlertStatus, IAlert } from './alert-types';
   selector: 'alert',
   templateUrl: './alert.component.html',
   styleUrl: './alert.component.scss',
-  standalone: false
+  standalone: false,
 })
-
 export class AlertComponent {
   @Input() alert: IAlert;
   @Output() alertClosed = new EventEmitter<void>();
@@ -69,8 +68,8 @@ export class AlertComponent {
   public get hasMaxHeight(): boolean {
     return this.alert.maxHeight !== undefined;
   }
-  
-  constructor() { }
+
+  constructor() {}
 
   public hideAlert(): void {
     this.alertClosed.emit();

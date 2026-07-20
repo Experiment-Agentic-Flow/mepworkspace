@@ -12,12 +12,12 @@ Favourites list via API before the UI flow starts.
 
 HON-38417 and HON-38503 each cover one half of this path separately:
 
-| Spec | Provider | Tab | Canvas |
-|------|----------|-----|--------|
-| `estimate-custom-library-item-takeoff.spec.ts` | Custom Library | Items | No (panel commit) |
-| `graphical-custom-library-takeoff.spec.ts` | Custom Library | Items | Yes |
-| `favorites-assembly-takeoff.spec.ts` | Trimble Assemblies | Favourites | No |
-| **`graphical-favorites-custom-library-takeoff.ts`** | **Custom Library** | **Favourites** | **Yes** |
+| Spec                                                | Provider           | Tab            | Canvas            |
+| --------------------------------------------------- | ------------------ | -------------- | ----------------- |
+| `estimate-custom-library-item-takeoff.spec.ts`      | Custom Library     | Items          | No (panel commit) |
+| `graphical-custom-library-takeoff.spec.ts`          | Custom Library     | Items          | Yes               |
+| `favorites-assembly-takeoff.spec.ts`                | Trimble Assemblies | Favourites     | No                |
+| **`graphical-favorites-custom-library-takeoff.ts`** | **Custom Library** | **Favourites** | **Yes**           |
 
 The distinguishing combination is routing a Custom Library item through the
 Favourites tab on a drawing-bearing estimate, exercising:
@@ -50,13 +50,13 @@ resolve and display it via the List Management service at search time.
 
 #### API setup (beforeEach)
 
-| Step | Call | Captures |
-|------|------|----------|
-| 0a | `customLibrariesApi.deleteResidualLists("E2E-CustomLibrary-")` | — |
-| 0b | `customLibrariesApi.createCountBasedCustomLibrary(name, { ... })` | `clList.id`, `clItem.id` |
-| 1a | `favoritesApi.deleteRunCreatedListsForCurrentUser()` | — |
-| 1b | `favoritesApi.createList("FavouriteList-<runId>")` | `favoriteListId` |
-| 1c | `favoritesApi.addCustomLibraryItemById(favoriteListId, clItem.id, name)` | — |
+| Step | Call                                                                     | Captures                 |
+| ---- | ------------------------------------------------------------------------ | ------------------------ |
+| 0a   | `customLibrariesApi.deleteResidualLists("E2E-CustomLibrary-")`           | —                        |
+| 0b   | `customLibrariesApi.createCountBasedCustomLibrary(name, { ... })`        | `clList.id`, `clItem.id` |
+| 1a   | `favoritesApi.deleteRunCreatedListsForCurrentUser()`                     | —                        |
+| 1b   | `favoritesApi.createList("FavouriteList-<runId>")`                       | `favoriteListId`         |
+| 1c   | `favoritesApi.addCustomLibraryItemById(favoriteListId, clItem.id, name)` | —                        |
 
 The Custom Library name and Favourites list description share the same `runId`
 suffix so CI logs are easy to correlate without colliding on identical strings.

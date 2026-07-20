@@ -1,8 +1,6 @@
 <div *transloco="let tl">
   <twn-tabs>
-    <twn-tab
-      id="tab-job-estimate"
-      [tabTitle]="jobEstimateTabLabel">
+    <twn-tab id="tab-job-estimate" [tabTitle]="jobEstimateTabLabel">
       <div class="row m-0 p-0 mt-3 d-flex flex-row">
         <div class="col m-0 p-0">
           <!-- Move it a bit left -->
@@ -22,14 +20,16 @@
               [simulateNextInputControlOnEnter]="false"
               (editingComplete)="changeName()"
               (keyup)="onKeyUpName($event)"
-              >
+            >
             </text-input>
           </h1>
         </div>
         <div class="col-xs-6 m-0 edit-button" id="edit-btn">
           <i
             class="ticons ticons-edit estimate-settings-edit"
-            tabindex="0" (click)="beginEdit()" click-on-enter-or-space
+            tabindex="0"
+            (click)="beginEdit()"
+            click-on-enter-or-space
           ></i>
         </div>
       </div>
@@ -43,31 +43,34 @@
               attribute
               attribute-name="{{ tl('lastModified') }}"
               [attribute-value]="estimate.lastModifiedOn | formatDate"
-              />
+            />
             <input
               type="hidden"
               attribute
               attribute-name="{{ tl('lastModifiedBy') }}"
               [attribute-value]="estimate.lastModifiedBy"
-              />
+            />
             <input
               type="hidden"
               attribute
               attribute-name="{{ tl('createdOn') }}"
               [attribute-value]="estimate.createdOn | formatDate"
-              />
+            />
           </attribute-list-panel>
         </div>
       </div>
 
       <div>
-        @if (estimateInfoData?.estimateDataEntryLogicRows)
-          {
+        @if (estimateInfoData?.estimateDataEntryLogicRows) {
           <div class="data-entry-rows">
-            @for (dataEntryLogicRow of estimateInfoData.estimateDataEntryLogicRows; track dataEntryLogicRow; let ix = $index) {
+            @for (
+              dataEntryLogicRow of estimateInfoData.estimateDataEntryLogicRows;
+              track dataEntryLogicRow;
+              let ix = $index
+            ) {
               <div class="row data-entry-row">
                 @for (dataEntryLogic of dataEntryLogicRow; track dataEntryLogic; let columnIndex = $index) {
-                  <div [ngClass]="['col-'+ (dataEntryLogic.colClassNumber ?? (12/dataEntryLogicRow.length))]">
+                  <div [ngClass]="['col-' + (dataEntryLogic.colClassNumber ?? 12 / dataEntryLogicRow.length)]">
                     <data-entry [id]="dataEntryLogic.id" [logic]="dataEntryLogic"></data-entry>
                   </div>
                 }
@@ -76,19 +79,19 @@
           </div>
         }
       </div>
-
     </twn-tab>
-    <twn-tab
-      id="tab-client"
-      [tabTitle]="clientTabLabel">
+    <twn-tab id="tab-client" [tabTitle]="clientTabLabel">
       <div>
-        @if (estimateInfoData?.clientDataEntryLogicRows)
-          {
+        @if (estimateInfoData?.clientDataEntryLogicRows) {
           <div class="data-entry-rows">
-            @for (dataEntryLogicRow of estimateInfoData.clientDataEntryLogicRows; track dataEntryLogicRow; let ix = $index) {
+            @for (
+              dataEntryLogicRow of estimateInfoData.clientDataEntryLogicRows;
+              track dataEntryLogicRow;
+              let ix = $index
+            ) {
               <div class="row data-entry-row">
                 @for (dataEntryLogic of dataEntryLogicRow; track dataEntryLogic; let columnIndex = $index) {
-                  <div [ngClass]="['col-'+ (dataEntryLogic.colClassNumber ?? (12/dataEntryLogicRow.length))]">
+                  <div [ngClass]="['col-' + (dataEntryLogic.colClassNumber ?? 12 / dataEntryLogicRow.length)]">
                     <data-entry [id]="dataEntryLogic.id" [logic]="dataEntryLogic"></data-entry>
                   </div>
                 }

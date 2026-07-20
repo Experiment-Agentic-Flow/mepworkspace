@@ -17,11 +17,9 @@ describe('SysqueRadiobuttonOptionsLineComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [SysqueRadioButtonOptionsLineComponent, MockComponent(DxRadioGroupComponent)],
-      imports: [ CommonModule ],
-      schemas: [ CUSTOM_ELEMENTS_SCHEMA ],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      imports: [CommonModule],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 
@@ -36,8 +34,8 @@ describe('SysqueRadiobuttonOptionsLineComponent', () => {
 
   it('should create items for numberBoxItems in ngOnInit', () => {
     component.radioGroupItems = [
-      {label: 'title1', isChecked: false},
-      {label: 'title2', isChecked: true}
+      { label: 'title1', isChecked: false },
+      { label: 'title2', isChecked: true },
     ] as SysqueRadioButtonVM[];
     component.ngOnInit();
     expect(component.items.length).toBe(2);
@@ -47,8 +45,8 @@ describe('SysqueRadiobuttonOptionsLineComponent', () => {
 
   it('should update value and emit event when onValueChanged is called', () => {
     component.radioGroupItems = [
-      {label: 'title1', isChecked: false},
-      {label: 'title2', isChecked: true}
+      { label: 'title1', isChecked: false },
+      { label: 'title2', isChecked: true },
     ] as SysqueRadioButtonVM[];
     jest.spyOn(component.valueChanged, 'emit');
     component.onValueChanged(component.radioGroupItems[0].label);

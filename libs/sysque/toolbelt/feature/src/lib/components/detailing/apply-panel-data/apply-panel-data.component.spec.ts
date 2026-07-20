@@ -41,14 +41,14 @@ describe('ApplyPanelDataComponent', () => {
   };
 
   beforeEach(async () => {
-     await TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       declarations: [ApplyPanelDataComponent, MockComponent(DxSelectBoxComponent), MockComponent(DxButtonComponent)],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       imports: [CommonModule, FormsModule, SysqueFrameModule, AlertModule],
       providers: [
-        { provide: PANEL_DATA_FACADE_TOKEN, useValue: mockPanelDataFacade },       
+        { provide: PANEL_DATA_FACADE_TOKEN, useValue: mockPanelDataFacade },
         { provide: DxSelectBoxComponent, useValue: mockDxSelectBoxComponent },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -69,7 +69,7 @@ describe('ApplyPanelDataComponent', () => {
 
   it('should dispatch InitializeProjectData on init', () => {
     const mockData = [{ projectName: 'project1', id: 1 }];
-    const spy = jest.spyOn(mockPanelDataFacade, 'initializeProjectData').mockResolvedValue((mockData));
+    const spy = jest.spyOn(mockPanelDataFacade, 'initializeProjectData').mockResolvedValue(mockData);
     component.ngOnInit();
     expect(spy).toHaveBeenCalled();
   });
@@ -343,7 +343,7 @@ describe('ApplyPanelDataComponent', () => {
       GlobalConstants.MSG_CONTENT,
       GlobalConstants.SelectApplyPanelSelectConduit
     );
-  }); 
+  });
 
   it('should close the window and emit the close event', () => {
     // Arrange
@@ -381,17 +381,17 @@ describe('ApplyPanelDataComponent', () => {
     // Assert
     expect(windowResizeSpy).toHaveBeenCalledWith(alertHeight);
     expect(component.warningMessage).toBe('');
-  }); 
+  });
 
   it('should set isProjectDropDownOpened to true and reset drop-down', () => {
     // Arrange
     component.isProjectDropDownOpened = false;
     component.selectBox = mockDxSelectBoxComponent;
     jest.spyOn(component, 'resetDropDown');
-  
+
     // Act
     component.onProjectOpened();
-  
+
     // Assert
     expect(component.isProjectDropDownOpened).toBe(true);
     expect(component.resetDropDown).toHaveBeenCalled();

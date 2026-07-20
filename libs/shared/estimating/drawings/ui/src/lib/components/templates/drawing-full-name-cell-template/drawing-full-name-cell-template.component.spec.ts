@@ -6,7 +6,7 @@ import { DrawingFullNamePipe } from '../../../pipes/drawing-full-name.pipe';
   selector: 'mep-test-host',
   standalone: true,
   imports: [DrawingFullNamePipe],
-  template: `<div>{{ cell?.data ? (cell.data.numberText | drawingFullName:cell.data.name) : '' }}</div>`
+  template: `<div>{{ cell?.data ? (cell.data.numberText | drawingFullName: cell.data.name) : '' }}</div>`,
 })
 class DummyDrawingFullNameHostComponent {
   cell: any;
@@ -19,9 +19,7 @@ describe('DrawingFullNameCellTemplateComponent (dummy host)', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [DummyDrawingFullNameHostComponent],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 

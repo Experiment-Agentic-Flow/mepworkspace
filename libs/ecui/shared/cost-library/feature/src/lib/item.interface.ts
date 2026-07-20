@@ -8,7 +8,7 @@ export interface Item {
   takeoffUnit: string;
   keyQuantityType: string;
   description: string;
-  memo:string;
+  memo: string;
   imageId: string;
   imageName: string;
   isTaxable: boolean;

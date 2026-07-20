@@ -1,28 +1,55 @@
-<div style="align-items: center; display: flex; margin-right:15px;" *transloco="let tl; read:'filterComboBox'">
-    <div class="dropdown button">
-        <button id="{{id}}" class="dropdown-toggle btn btn-primary filter-size" type="button" data-toggle="dropdown" data-placement="top" aria-expanded="false" 
-            (click)="openDropDown()">
-            <span id="{{id}}-text">{{filterSource.displayName}}</span>
-            <!-- No filter count 
+<div style="align-items: center; display: flex; margin-right: 15px" *transloco="let tl; read:'filterComboBox'">
+  <div class="dropdown button">
+    <button
+      id="{{id}}"
+      class="dropdown-toggle btn btn-primary filter-size"
+      type="button"
+      data-toggle="dropdown"
+      data-placement="top"
+      aria-expanded="false"
+      (click)="openDropDown()"
+    >
+      <span id="{{id}}-text">{{filterSource.displayName}}</span>
+      <!-- No filter count 
             <div *ngIf="filterSource.filterCount>0" class="rectangle"> <span class="userCountNumber">{{filterSource.filterCount}}</span></div>
             -->
-            <span style="margin-left: 17px;" class="caret"></span>
-        </button>
-        <div id="{{id}}-dropdown" class="dropdown-menu dropdown-size" (click)="onClickEvent($event)">
-            <inner-filter [id]="id" [filterSource]="filterSource" [selectedOptionsToFilter]="selectedOptionsToFilter" [backupItems]="backupItems" [isActiveState]= "isActiveState">
-            </inner-filter>
-            <div class="d-flex flex-row" style="margin: 16px;">
-                <div id="ok-button" style="padding-left: 8px; padding-right: 8px;">
-                    <secondary-button [isButtonMedium]="true" text="{{tl('cancelButton')}}" title="{{tl('cancelButton')}}" (onButton)="cancelFilter()" width="9em" height="2.5em">
-                    </secondary-button>
-                </div>
-                <div class="flex-fill"></div>
-                <div id="cancel-button">
-                    <primary-button text="{{tl('okButton')}}" title="{{tl('okButton')}}" (onButton)="filterData()" isButtonMedium="true" width="7em" height="2.5em"
-                        [disabled]="false">
-                    </primary-button>
-                </div>
-            </div>
+      <span style="margin-left: 17px" class="caret"></span>
+    </button>
+    <div id="{{id}}-dropdown" class="dropdown-menu dropdown-size" (click)="onClickEvent($event)">
+      <inner-filter
+        [id]="id"
+        [filterSource]="filterSource"
+        [selectedOptionsToFilter]="selectedOptionsToFilter"
+        [backupItems]="backupItems"
+        [isActiveState]="isActiveState"
+      >
+      </inner-filter>
+      <div class="d-flex flex-row" style="margin: 16px">
+        <div id="ok-button" style="padding-left: 8px; padding-right: 8px">
+          <secondary-button
+            [isButtonMedium]="true"
+            text="{{tl('cancelButton')}}"
+            title="{{tl('cancelButton')}}"
+            (onButton)="cancelFilter()"
+            width="9em"
+            height="2.5em"
+          >
+          </secondary-button>
         </div>
+        <div class="flex-fill"></div>
+        <div id="cancel-button">
+          <primary-button
+            text="{{tl('okButton')}}"
+            title="{{tl('okButton')}}"
+            (onButton)="filterData()"
+            isButtonMedium="true"
+            width="7em"
+            height="2.5em"
+            [disabled]="false"
+          >
+          </primary-button>
+        </div>
+      </div>
     </div>
+  </div>
 </div>

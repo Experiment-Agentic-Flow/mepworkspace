@@ -6,14 +6,8 @@ import { MEPTimeFormattedTooltipDirective } from './components/mep-time-formatte
 import { featureScopeFactory } from './transloco.scope';
 
 @NgModule({
-  imports: [
-    CommonModule,
-    TranslocoModule,
-    TranslocoLocaleModule,
-  ],
-  declarations: [
-    MEPTimeFormattedTooltipDirective,
-  ],
+  imports: [CommonModule, TranslocoModule, TranslocoLocaleModule],
+  declarations: [MEPTimeFormattedTooltipDirective],
   exports: [MEPTimeFormattedTooltipDirective],
   providers: [
     {

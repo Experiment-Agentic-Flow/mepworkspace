@@ -27,9 +27,7 @@ describe('TakeoffPricingAndLaborComponent', () => {
         MockComponent(TakeoffLaborComponent),
         MockComponent(TakeoffPricingComponent),
       ],
-      providers: [
-        provideZoneChangeDetection()
-      ],
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 

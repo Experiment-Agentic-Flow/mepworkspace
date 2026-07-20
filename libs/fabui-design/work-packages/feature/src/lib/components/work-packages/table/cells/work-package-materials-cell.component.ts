@@ -1,6 +1,10 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Material, MATERIAL_COLORS, getDisplayMaterialsForWorkArea } from '@hcworkspace/fabui-design/work-packages/data-access';
+import {
+  Material,
+  MATERIAL_COLORS,
+  getDisplayMaterialsForWorkArea,
+} from '@hcworkspace/fabui-design/work-packages/data-access';
 import { WorkPackageMaterialOverflowComponent } from '../../shared/work-package-material-overflow.component';
 
 @Component({

@@ -30,22 +30,22 @@
  *   network errors or 5xx responses are logged as failures.
  */
 
-import { request as apiRequest } from "@playwright/test";
-import * as fs from "fs";
-import * as path from "path";
-import { AUTH_FILE } from "../src/auth/constants";
-import { extractBearerToken, readTokenExpiry } from "../src/auth/token-helper";
-import { Estimates } from "../src/apis/estimates/estimates";
-import { Projects } from "../src/apis/projects/projects";
-import { purgeAutomationEstimates } from "../src/utils/purge-automation-estimates";
+import { request as apiRequest } from '@playwright/test';
+import * as fs from 'fs';
+import * as path from 'path';
+import { AUTH_FILE } from '../src/auth/constants';
+import { extractBearerToken, readTokenExpiry } from '../src/auth/token-helper';
+import { Estimates } from '../src/apis/estimates/estimates';
+import { Projects } from '../src/apis/projects/projects';
+import { purgeAutomationEstimates } from '../src/utils/purge-automation-estimates';
 
 // ── Resolve API base URLs from active env JSON ──────────────────────────────
 function resolveApiUrls(): {
   estimatesBase: string;
   projectsBase: string;
 } {
-  const configDir = path.resolve(process.cwd(), "config");
-  const appExecPath = path.resolve(configDir, "app-execution-env.json");
+  const configDir = path.resolve(process.cwd(), 'config');
+  const appExecPath = path.resolve(configDir, 'app-execution-env.json');
 
   if (!fs.existsSync(appExecPath)) {
     throw new Error(
@@ -54,37 +54,30 @@ function resolveApiUrls(): {
     );
   }
 
-  const appExec = JSON.parse(fs.readFileSync(appExecPath, "utf-8")) as {
+  const appExec = JSON.parse(fs.readFileSync(appExecPath, 'utf-8')) as {
     executionEnvironment?: string;
   };
-  const envFile = appExec.executionEnvironment ?? "dev-env.json";
-  const envPath = path.resolve(configDir, "environments", envFile);
+  const envFile = appExec.executionEnvironment ?? 'dev-env.json';
+  const envPath = path.resolve(configDir, 'environments', envFile);
 
   if (!fs.existsSync(envPath)) {
-    throw new Error(
-      `[purge-automation-data] Active env file "${envFile}" not found at ${envPath}.`
-    );
+    throw new Error(`[purge-automation-data] Active env file "${envFile}" not found at ${envPath}.`);
   }
 
-  const raw = JSON.parse(fs.readFileSync(envPath, "utf-8")) as Record<
-    string,
-    unknown
-  >;
+  const raw = JSON.parse(fs.readFileSync(envPath, 'utf-8')) as Record<string, unknown>;
   const estimatesBase = (
-    (raw["EstimatesApiBaseUrl"] as string | undefined) ??
-    (raw["BaseUrl"] as string | undefined) ??
-    ""
-  ).replace(/\/$/, "");
+    (raw['EstimatesApiBaseUrl'] as string | undefined) ??
+    (raw['BaseUrl'] as string | undefined) ??
+    ''
+  ).replace(/\/$/, '');
   const projectsBase = (
-    (raw["ProjectsApiBaseUrl"] as string | undefined) ??
-    (raw["BaseUrl"] as string | undefined) ??
-    ""
-  ).replace(/\/$/, "");
+    (raw['ProjectsApiBaseUrl'] as string | undefined) ??
+    (raw['BaseUrl'] as string | undefined) ??
+    ''
+  ).replace(/\/$/, '');
 
   if (!estimatesBase) {
-    throw new Error(
-      `[purge-automation-data] Could not resolve EstimatesApiBaseUrl from ${envFile}.`
-    );
+    throw new Error(`[purge-automation-data] Could not resolve EstimatesApiBaseUrl from ${envFile}.`);
   }
 
   console.log(`[purge-automation-data] Active env: ${envFile}`);
@@ -94,15 +87,9 @@ function resolveApiUrls(): {
 
 // ── Main ─────────────────────────────────────────────────────────────────────
 async function main(): Promise<void> {
-  console.log(
-    `\n╔══════════════════════════════════════════════════════════╗`
-  );
-  console.log(
-    `║         hcui-e2e — purge automation data                 ║`
-  );
-  console.log(
-    `╚══════════════════════════════════════════════════════════╝\n`
-  );
+  console.log(`\n╔══════════════════════════════════════════════════════════╗`);
+  console.log(`║         hcui-e2e — purge automation data                 ║`);
+  console.log(`╚══════════════════════════════════════════════════════════╝\n`);
 
   if (!fs.existsSync(AUTH_FILE)) {
     throw new Error(
@@ -120,7 +107,7 @@ async function main(): Promise<void> {
   const TOKEN_WARN_BUFFER_MS = 2 * 60 * 1_000;
   const tokenExpiry = readTokenExpiry(AUTH_FILE);
   if (!tokenExpiry || tokenExpiry.getTime() - Date.now() < TOKEN_WARN_BUFFER_MS) {
-    const expiryStr = tokenExpiry ? tokenExpiry.toISOString() : "(unreadable)";
+    const expiryStr = tokenExpiry ? tokenExpiry.toISOString() : '(unreadable)';
     console.warn(
       `[purge-automation-data] ⚠ Auth token is expired or will expire within ` +
         `2 minutes (expiry: ${expiryStr}).\n` +
@@ -138,11 +125,7 @@ async function main(): Promise<void> {
     const estimatesApi = new Estimates(ctx, token, estimatesBase);
     const projectsApi = new Projects(ctx, token, projectsBase);
 
-    const result = await purgeAutomationEstimates(
-      estimatesApi,
-      projectsApi,
-      "[purge-automation-data]"
-    );
+    const result = await purgeAutomationEstimates(estimatesApi, projectsApi, '[purge-automation-data]');
 
     console.log(`\n[purge-automation-data] Done.`);
     console.log(`  Deleted: ${result.deleted}`);
@@ -150,8 +133,7 @@ async function main(): Promise<void> {
 
     if (result.failed > 0) {
       console.warn(
-        `[purge-automation-data] ${result.failed} delete call(s) failed. ` +
-          `See warnings above for details.`
+        `[purge-automation-data] ${result.failed} delete call(s) failed. ` + `See warnings above for details.`
       );
       process.exit(1);
     }
@@ -161,9 +143,6 @@ async function main(): Promise<void> {
 }
 
 main().catch((err) => {
-  console.error(
-    `[purge-automation-data] Fatal error: ` +
-      `${err instanceof Error ? err.message : String(err)}`
-  );
+  console.error(`[purge-automation-data] Fatal error: ` + `${err instanceof Error ? err.message : String(err)}`);
   process.exit(1);
 });

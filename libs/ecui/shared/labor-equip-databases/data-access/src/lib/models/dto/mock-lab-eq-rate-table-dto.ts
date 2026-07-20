@@ -1,7 +1,7 @@
-import { FieldUtils } from "@hcworkspace/ecui/utils-common";
-import { BaseRateColumn } from "./base-rate-column";
-import { LabEqRateTableDto } from "./lab-eq-rate-table-dto";
-import { LabEqUserRateColumnType, UserRateColumn } from "./user-rate-column";
+import { FieldUtils } from '@hcworkspace/ecui/utils-common';
+import { BaseRateColumn } from './base-rate-column';
+import { LabEqRateTableDto } from './lab-eq-rate-table-dto';
+import { LabEqUserRateColumnType, UserRateColumn } from './user-rate-column';
 
 // This mock data is constructed to work with the other LabEq mock datas.  Do not edit it
 // in a way that would break the other mock data.  Don't remove it either.
@@ -28,16 +28,16 @@ export class MockLabEqRateTableDto {
     const rateTables: LabEqRateTableDto[] = [];
 
     let rateTable = new LabEqRateTableDto();
-    rateTable.id = "rt1";
-    rateTable.databaseId = "db1";
-    rateTable.name = "Seattle";
+    rateTable.id = 'rt1';
+    rateTable.databaseId = 'db1';
+    rateTable.name = 'Seattle';
     let brt1 = new BaseRateColumn();
     let brt2 = new BaseRateColumn();
-    brt1.id = 'brc1'
-    brt1.name = "Base rate"
-    brt2.id = 'brc2'
-    brt2.name = "Overtime"
-    rateTable.baseRateColumns = [ brt1, brt2 ];
+    brt1.id = 'brc1';
+    brt1.name = 'Base rate';
+    brt2.id = 'brc2';
+    brt2.name = 'Overtime';
+    rateTable.baseRateColumns = [brt1, brt2];
 
     let ur = new UserRateColumn();
     ur.id = 'urc1';
@@ -58,32 +58,31 @@ export class MockLabEqRateTableDto {
     let rateTable1 = new LabEqRateTableDto();
     rateTable1.baseRateColumns = [];
     rateTable1.userRateColumns = [];
-    rateTable1.id = "rt2";
-    rateTable1.databaseId = "db1";
-    rateTable1.name = "Los Angeles";
+    rateTable1.id = 'rt2';
+    rateTable1.databaseId = 'db1';
+    rateTable1.name = 'Los Angeles';
     rateTables.push(rateTable1);
 
     //third rt
     let rateTable2 = new LabEqRateTableDto();
-    rateTable2.id = "rt3";
-    rateTable2.databaseId = "db1";
-    rateTable2.name = "Phoenix";
+    rateTable2.id = 'rt3';
+    rateTable2.databaseId = 'db1';
+    rateTable2.name = 'Phoenix';
     rateTable2.baseRateColumns = [];
     rateTable2.userRateColumns = [];
     rateTables.push(rateTable2);
 
     // fourth rt
     let rateTable3 = new LabEqRateTableDto();
-    rateTable3.id = "rt4";
-    rateTable3.databaseId = "db2";
-    rateTable3.name = "Denver";
+    rateTable3.id = 'rt4';
+    rateTable3.databaseId = 'db2';
+    rateTable3.name = 'Denver';
     brt1 = new BaseRateColumn();
     brt1.id = 'brc1';
-    brt1.name = "Base rate";
+    brt1.name = 'Base rate';
     rateTable3.baseRateColumns = [brt1];
     rateTable3.userRateColumns = [];
     rateTables.push(rateTable3);
-
 
     return rateTables;
   }

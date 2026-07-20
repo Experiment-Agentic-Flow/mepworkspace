@@ -63,12 +63,8 @@ export class WpFormDatesComponent {
       this.validityChange.emit(this.form.valid);
     });
 
-    this.form.valueChanges.pipe(takeUntilDestroyed()).subscribe((value) => {
-      this.valueChange.emit({
-        dueDate: value.dueDate ?? null,
-        vdcDueDate: value.vdcDueDate ?? null,
-        fabricationStartDate: value.fabricationStartDate ?? null,
-      });
+    this.form.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.emitValueChange();
       this.validityChange.emit(this.form.valid);
     });
 
@@ -82,6 +78,29 @@ export class WpFormDatesComponent {
       }
       dueDateControl.updateValueAndValidity({ emitEvent: false });
       this.validityChange.emit(this.form.valid);
+    });
+  }
+
+  /**
+   * Extract date-only portion (YYYY-MM-DD) from UTC datetime string.
+   * FabuiModusWcDate now emits ISO 8601 UTC datetime strings (YYYY-MM-DDTHH:mm:ss.sssZ),
+   * but the backend expects date-only strings (YYYY-MM-DD).
+   */
+  private extractDateOnly(utcDateTime: string | null | undefined): string | null {
+    if (!utcDateTime) return null;
+    // Extract first 10 characters: YYYY-MM-DD from YYYY-MM-DDTHH:mm:ss.sssZ
+    return utcDateTime.substring(0, 10);
+  }
+
+  /**
+   * Emit form value changes with date-only strings.
+   */
+  private emitValueChange(): void {
+    const value = this.form.value;
+    this.valueChange.emit({
+      dueDate: this.extractDateOnly(value.dueDate),
+      vdcDueDate: this.extractDateOnly(value.vdcDueDate),
+      fabricationStartDate: this.extractDateOnly(value.fabricationStartDate),
     });
   }
 }

@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { UserAppDataResolverService } from './userappdata-resolve.service';
-import { StateService } from "../../application-services/state.service";
+import { StateService } from '../../application-services/state.service';
 import { BehaviorSubject, EMPTY, Observable } from 'rxjs';
 
 describe('UserAppDataResolverService', () => {
@@ -12,16 +12,14 @@ describe('UserAppDataResolverService', () => {
     stateServiceMock = { isUserSettingsLoaded$: EMPTY };
 
     TestBed.configureTestingModule({
-      providers: [
-        UserAppDataResolverService,
-        { provide: StateService, useValue: stateServiceMock }
-      ]
+      providers: [UserAppDataResolverService, { provide: StateService, useValue: stateServiceMock }],
     });
 
     subject = TestBed.inject(UserAppDataResolverService);
   });
 
-  it('should be created', () => { // COVERAGE_ONLY
+  it('should be created', () => {
+    // COVERAGE_ONLY
     expect(subject).toBeTruthy();
   });
 
@@ -31,7 +29,7 @@ describe('UserAppDataResolverService', () => {
       stateServiceMock.isUserSettingsLoaded$ = loaded$.asObservable();
 
       const emits: boolean[] = [];
-      subject.resolve().subscribe(result => emits.push(result));
+      subject.resolve().subscribe((result) => emits.push(result));
 
       expect(emits.length).toEqual(0);
 
@@ -46,7 +44,7 @@ describe('UserAppDataResolverService', () => {
       stateServiceMock.isUserSettingsLoaded$ = loaded$.asObservable();
 
       const emits: boolean[] = [];
-      subject.resolve().subscribe(result => emits.push(result));
+      subject.resolve().subscribe((result) => emits.push(result));
 
       loaded$.next(false);
 
@@ -60,8 +58,10 @@ describe('UserAppDataResolverService', () => {
       const emits: boolean[] = [];
       let completed = false;
       subject.resolve().subscribe({
-        next: result => emits.push(result),
-        complete: () => { completed = true; }
+        next: (result) => emits.push(result),
+        complete: () => {
+          completed = true;
+        },
       });
 
       loaded$.next(true);

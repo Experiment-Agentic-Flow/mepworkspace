@@ -28,7 +28,7 @@ describe('PricingResultsGridConfig', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
       ],
       providers: [
@@ -41,7 +41,7 @@ describe('PricingResultsGridConfig', () => {
   });
 
   it('should add base columns by default', () => {
-    const dataFields = ['groupAlternate','itemDescription', 'size', 'uom', 'quantity', 'acceptedPrice', 'budget'];
+    const dataFields = ['groupAlternate', 'itemDescription', 'size', 'uom', 'quantity', 'acceptedPrice', 'budget'];
     const config = TestBed.inject(PricingResultsGridConfig);
 
     expect(config.options.columns.length).toEqual(dataFields.length);
@@ -52,7 +52,7 @@ describe('PricingResultsGridConfig', () => {
 
   [
     {
-      dataFields: ['groupAlternate','itemDescription', 'size', 'uom', 'quantity', '1', '2', 'acceptedPrice', 'budget'],
+      dataFields: ['groupAlternate', 'itemDescription', 'size', 'uom', 'quantity', '1', '2', 'acceptedPrice', 'budget'],
       isDistributorStockVisible: false,
     },
     {
@@ -126,7 +126,19 @@ describe('PricingResultsGridConfig', () => {
     });
   });
   it('should add distributor column in alphabatical order', () => {
-    const dataFields = ['groupAlternate','itemDescription', 'size', 'uom', 'quantity', '4', '1', '3', '2', 'acceptedPrice', 'budget'];
+    const dataFields = [
+      'groupAlternate',
+      'itemDescription',
+      'size',
+      'uom',
+      'quantity',
+      '4',
+      '1',
+      '3',
+      '2',
+      'acceptedPrice',
+      'budget',
+    ];
     const config = TestBed.inject(PricingResultsGridConfig);
     const transloco = TestBed.inject(TranslocoService);
     transloco.translate = () => {

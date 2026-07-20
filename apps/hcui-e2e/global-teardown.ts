@@ -46,16 +46,16 @@
  * @see src/tests/est-mep/Drawing.seed.spec.ts  for the one-time provisioning seed
  */
 
-import { request as apiRequest } from "@playwright/test";
-import { AUTH_FILE } from "./src/auth/constants";
-import { extractBearerToken, extractUserId } from "./src/auth/token-helper";
-import { Estimates } from "./src/apis/estimates/estimates";
-import { Drawings } from "./src/apis/drawings/drawings";
-import { Projects } from "./src/apis/projects/projects";
-import { purgeAutomationEstimates } from "./src/utils/purge-automation-estimates";
-import { clearRuntimeIdsFile } from "./src/utils/save-env-ids";
-import * as fs from "fs";
-import * as path from "path";
+import { request as apiRequest } from '@playwright/test';
+import { AUTH_FILE } from './src/auth/constants';
+import { extractBearerToken, extractUserId } from './src/auth/token-helper';
+import { Estimates } from './src/apis/estimates/estimates';
+import { Drawings } from './src/apis/drawings/drawings';
+import { Projects } from './src/apis/projects/projects';
+import { purgeAutomationEstimates } from './src/utils/purge-automation-estimates';
+import { clearRuntimeIdsFile } from './src/utils/save-env-ids';
+import * as fs from 'fs';
+import * as path from 'path';
 
 /**
  * Read the active env JSON directly (bypassing ConfigurationHelper's
@@ -71,18 +71,17 @@ function readActiveEnvIds(): {
   projectsApiBaseUrl: string | undefined;
   baseUrl: string | undefined;
 } {
-  const configDir =
-    process.env["PLAYWRIGHT_CONFIG_DIR"] ?? path.resolve(process.cwd(), "config");
-  const appExecPath = path.resolve(configDir, "app-execution-env.json");
+  const configDir = process.env['PLAYWRIGHT_CONFIG_DIR'] ?? path.resolve(process.cwd(), 'config');
+  const appExecPath = path.resolve(configDir, 'app-execution-env.json');
 
   // Read the active env JSON for API base URLs (always needed).
   let raw: Record<string, unknown> = {};
   if (fs.existsSync(appExecPath)) {
-    const appExec = JSON.parse(fs.readFileSync(appExecPath, "utf-8")) as { executionEnvironment?: string };
-    const envFile = appExec.executionEnvironment ?? "dev-env.json";
-    const envPath = path.resolve(configDir, "environments", envFile);
+    const appExec = JSON.parse(fs.readFileSync(appExecPath, 'utf-8')) as { executionEnvironment?: string };
+    const envFile = appExec.executionEnvironment ?? 'dev-env.json';
+    const envPath = path.resolve(configDir, 'environments', envFile);
     if (fs.existsSync(envPath)) {
-      raw = JSON.parse(fs.readFileSync(envPath, "utf-8")) as Record<string, unknown>;
+      raw = JSON.parse(fs.readFileSync(envPath, 'utf-8')) as Record<string, unknown>;
     }
   }
 
@@ -95,7 +94,7 @@ function readActiveEnvIds(): {
   // If the file does not exist it means the fixture's own post-suite
   // teardown already ran successfully and cleared it — return undefined
   // IDs so globalTeardown's Phase-1 block is skipped entirely.
-  const runtimePath = path.resolve(configDir, "environments", ".runtime-ids.json");
+  const runtimePath = path.resolve(configDir, 'environments', '.runtime-ids.json');
   if (!fs.existsSync(runtimePath)) {
     console.log(
       `[global-teardown] Runtime IDs file absent (${runtimePath}) — ` +
@@ -104,39 +103,35 @@ function readActiveEnvIds(): {
     return {
       estimateId: undefined,
       projectId: undefined,
-      estimatesApiBaseUrl: (raw["EstimatesApiBaseUrl"] as string | undefined) || undefined,
-      projectsApiBaseUrl: (raw["ProjectsApiBaseUrl"] as string | undefined) || undefined,
-      baseUrl: (raw["BaseUrl"] as string | undefined) || undefined,
+      estimatesApiBaseUrl: (raw['EstimatesApiBaseUrl'] as string | undefined) || undefined,
+      projectsApiBaseUrl: (raw['ProjectsApiBaseUrl'] as string | undefined) || undefined,
+      baseUrl: (raw['BaseUrl'] as string | undefined) || undefined,
     };
   }
 
   let runtimeIds: Record<string, unknown> = {};
   try {
-    runtimeIds = JSON.parse(fs.readFileSync(runtimePath, "utf-8")) as Record<string, unknown>;
+    runtimeIds = JSON.parse(fs.readFileSync(runtimePath, 'utf-8')) as Record<string, unknown>;
     console.log(`[global-teardown] Reading provisioned IDs from runtime temp file: ${runtimePath}`);
   } catch {
-    console.warn(
-      `[global-teardown] Could not parse runtime temp file ${runtimePath} — Phase 1 will be skipped.`
-    );
+    console.warn(`[global-teardown] Could not parse runtime temp file ${runtimePath} — Phase 1 will be skipped.`);
   }
 
-  const estimateId = (runtimeIds["SharedDrawingTakeoffEstimateId"] as string | undefined) || undefined;
-  const projectId = (runtimeIds["SharedDrawingTakeoffProjectId"] as string | undefined) || undefined;
+  const estimateId = (runtimeIds['SharedDrawingTakeoffEstimateId'] as string | undefined) || undefined;
+  const projectId = (runtimeIds['SharedDrawingTakeoffProjectId'] as string | undefined) || undefined;
 
   return {
     estimateId,
     projectId,
-    estimatesApiBaseUrl: (raw["EstimatesApiBaseUrl"] as string | undefined) || undefined,
-    projectsApiBaseUrl: (raw["ProjectsApiBaseUrl"] as string | undefined) || undefined,
-    baseUrl: (raw["BaseUrl"] as string | undefined) || undefined,
+    estimatesApiBaseUrl: (raw['EstimatesApiBaseUrl'] as string | undefined) || undefined,
+    projectsApiBaseUrl: (raw['ProjectsApiBaseUrl'] as string | undefined) || undefined,
+    baseUrl: (raw['BaseUrl'] as string | undefined) || undefined,
   };
 }
 
 export default async function globalTeardown(): Promise<void> {
   if (!fs.existsSync(AUTH_FILE)) {
-    console.warn(
-      `[global-teardown] Auth file "${AUTH_FILE}" not found — skipping cleanup.`
-    );
+    console.warn(`[global-teardown] Auth file "${AUTH_FILE}" not found — skipping cleanup.`);
     return;
   }
 
@@ -153,11 +148,10 @@ export default async function globalTeardown(): Promise<void> {
     return;
   }
 
-  const { estimateId, projectId, estimatesApiBaseUrl, projectsApiBaseUrl, baseUrl } =
-    readActiveEnvIds();
+  const { estimateId, projectId, estimatesApiBaseUrl, projectsApiBaseUrl, baseUrl } = readActiveEnvIds();
 
-  const estimatesBase = (estimatesApiBaseUrl ?? baseUrl ?? "").replace(/\/$/, "");
-  const projectsBase = (projectsApiBaseUrl ?? baseUrl ?? "").replace(/\/$/, "");
+  const estimatesBase = (estimatesApiBaseUrl ?? baseUrl ?? '').replace(/\/$/, '');
+  const projectsBase = (projectsApiBaseUrl ?? baseUrl ?? '').replace(/\/$/, '');
 
   if (!estimatesBase) {
     console.warn(`[global-teardown] No EstimatesApiBaseUrl resolvable — skipping cleanup.`);
@@ -179,17 +173,15 @@ export default async function globalTeardown(): Promise<void> {
     if (estimateId || projectId) {
       console.log(
         `[global-teardown] Phase 1 (fallback) — shared drawing estimate cleanup:\n` +
-          `  estimateId = ${estimateId ?? "(not set)"}\n` +
-          `  projectId  = ${projectId ?? "(not set)"}`
+          `  estimateId = ${estimateId ?? '(not set)'}\n` +
+          `  projectId  = ${projectId ?? '(not set)'}`
       );
 
       if (estimateId) {
         let drawings: { id: string; scaleId?: string }[] = [];
         try {
           drawings = await drawingsApi.listDrawingsForEstimate(estimateId);
-          console.log(
-            `[global-teardown] Found ${drawings.length} drawing(s) on estimate ${estimateId}.`
-          );
+          console.log(`[global-teardown] Found ${drawings.length} drawing(s) on estimate ${estimateId}.`);
         } catch (e) {
           console.warn(
             `[global-teardown] listDrawingsForEstimate(${estimateId}) failed: ` +
@@ -197,7 +189,7 @@ export default async function globalTeardown(): Promise<void> {
           );
         }
         for (const drawing of drawings) {
-          if (drawing.scaleId && drawing.scaleId !== "Not Set") {
+          if (drawing.scaleId && drawing.scaleId !== 'Not Set') {
             await drawingsApi
               .deleteScale(drawing.scaleId)
               .catch((e) =>
@@ -231,8 +223,7 @@ export default async function globalTeardown(): Promise<void> {
           .deleteProject(projectId)
           .catch((e) =>
             console.warn(
-              `[global-teardown] deleteProject(${projectId}) failed: ` +
-                `${e instanceof Error ? e.message : String(e)}`
+              `[global-teardown] deleteProject(${projectId}) failed: ` + `${e instanceof Error ? e.message : String(e)}`
             )
           );
       }
@@ -257,7 +248,7 @@ export default async function globalTeardown(): Promise<void> {
     //     drawing fixture left behind
     // Already-deleted resources return 404, which is caught and ignored.
     console.log(`[global-teardown] Phase 2 — full automation prefix sweep…`);
-    await purgeAutomationEstimates(estimatesApi, projectsApi, "[global-teardown]");
+    await purgeAutomationEstimates(estimatesApi, projectsApi, '[global-teardown]');
     console.log(`[global-teardown] Phase 2 complete.`);
   } finally {
     await ctx.dispose();

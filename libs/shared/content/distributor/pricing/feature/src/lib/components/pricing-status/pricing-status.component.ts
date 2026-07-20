@@ -10,7 +10,7 @@ import { PricingStatusService } from '../../services/pricing-status.service';
   selector: 'mep-pricing-status',
   templateUrl: './pricing-status.component.html',
   styleUrls: ['./pricing-status.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class PricingStatusComponent implements OnInit, OnDestroy {
   statusHeading = '';
@@ -39,9 +39,10 @@ export class PricingStatusComponent implements OnInit, OnDestroy {
     this.isVisible$ = this.isVisibleSubject.asObservable();
     this.pricingStatusService.pricingStatuses$
       .pipe(
-        map(([status, arg]) =>
-          [status ? this.pricingStatuses.find((pricingStatus) => pricingStatus.status === status) : undefined, arg]
-        ),
+        map(([status, arg]) => [
+          status ? this.pricingStatuses.find((pricingStatus) => pricingStatus.status === status) : undefined,
+          arg,
+        ]),
         takeUntil(this.unsubscribe$)
       )
       .subscribe(([pricingStatus, arg]) => {
@@ -97,7 +98,7 @@ export class PricingStatusComponent implements OnInit, OnDestroy {
         status: PricingStatuses.DistributorPricesReceivedProgressUpdated,
         translation: { headerKey: 'priceReceivingHeader', messageKey: 'priceReceivingMessage' },
         isProgressBarVisible: true,
-        isProgressUpdated: true
+        isProgressUpdated: true,
       },
       {
         id: 'pricesReceived',

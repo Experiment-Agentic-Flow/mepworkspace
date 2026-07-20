@@ -17,10 +17,9 @@ import { filter, map, mergeMap, switchMap, take, tap, withLatestFrom } from 'rxj
 import * as LoginOrchestrationActions from './login-orchestration.actions';
 import { FeatureFlags } from '../../flags';
 import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
-import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api'; 
+import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { LOGIN_ORCHESTRATION_SKU } from '../../token';
-
 
 @Injectable()
 export class LoginOrchestrationEffects {
@@ -54,9 +53,7 @@ export class LoginOrchestrationEffects {
 
   loadProfileAfterAuthentication$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(
-        MepAuthenticateActions.MepAuthenticateActionTypes.AuthenticatedLogin
-      ),
+      ofType(MepAuthenticateActions.MepAuthenticateActionTypes.AuthenticatedLogin),
       switchMap(() =>
         this.featureFlagsApi.flagsByGroupLoaded$.pipe(
           filter((loaded) => loaded),

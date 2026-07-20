@@ -181,7 +181,7 @@ describe('ProjectsComponent', () => {
           provide: MepDialogService,
           useFactory: () => MockService(MepDialogService, { deleteConfirmation() {} } as any),
         },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });

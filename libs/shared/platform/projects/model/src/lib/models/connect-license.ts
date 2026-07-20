@@ -1,4 +1,4 @@
-import { ConnectProjectAccount } from "./connect-project-account";
+import { ConnectProjectAccount } from './connect-project-account';
 
 export class ConnectLicense {
   id: string;
@@ -24,4 +24,4 @@ export class ConnectLicense {
   usedStorage: number;
   upgradeLink: string;
   ecomAdminPortalUrl: string;
-};
+}

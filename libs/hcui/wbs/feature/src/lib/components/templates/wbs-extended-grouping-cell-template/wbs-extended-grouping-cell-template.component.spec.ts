@@ -11,9 +11,7 @@ describe('WbsExtendedGroupingCellTemplateComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [WbsExtendedGroupingCellTemplateComponent, MockDirective(DxTemplateDirective)],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 
@@ -36,9 +34,11 @@ describe('WbsExtendedGroupingCellTemplateComponent', () => {
 
   it('should return the proper color when the group is collapsed', () => {
     const rowData = {
-      collapsedItems: [{
-        color: 'red'
-      }],
+      collapsedItems: [
+        {
+          color: 'red',
+        },
+      ],
     };
 
     expect(component.getColor(rowData)).toEqual(rowData.collapsedItems[0].color);
@@ -46,9 +46,11 @@ describe('WbsExtendedGroupingCellTemplateComponent', () => {
 
   it('should return the proper color when the group is not collapsed', () => {
     const rowData = {
-      items: [{
-        color: 'red'
-      }],
+      items: [
+        {
+          color: 'red',
+        },
+      ],
     };
 
     expect(component.getColor(rowData)).toEqual(rowData.items[0].color);

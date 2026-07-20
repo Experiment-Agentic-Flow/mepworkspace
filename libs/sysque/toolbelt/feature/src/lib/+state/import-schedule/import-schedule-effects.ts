@@ -39,11 +39,7 @@ export class ImportScheduleEffects {
   browseClick$ = createEffect(() =>
     this.actions$.pipe(
       ofType(BrowseClick),
-      concatMap(() =>
-        this.backendService.browseClick().pipe(
-          map(response => BrowseClickSuccess({ response }))
-        )
-      )
+      concatMap(() => this.backendService.browseClick().pipe(map((response) => BrowseClickSuccess({ response }))))
     )
   );
 

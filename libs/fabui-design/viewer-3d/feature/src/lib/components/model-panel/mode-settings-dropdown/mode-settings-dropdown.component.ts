@@ -1,4 +1,13 @@
-import { ChangeDetectionStrategy, Component, input, output, ElementRef, inject, OnDestroy, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  input,
+  output,
+  ElementRef,
+  inject,
+  OnDestroy,
+  signal,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   ModusWcSwitchComponent,

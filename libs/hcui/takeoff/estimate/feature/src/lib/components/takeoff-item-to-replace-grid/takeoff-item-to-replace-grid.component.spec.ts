@@ -33,8 +33,8 @@ describe('TakeoffItemToReplaceGridComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       declarations: [
@@ -44,7 +44,7 @@ describe('TakeoffItemToReplaceGridComponent', () => {
       ],
       providers: [
         { provide: TakeoffItemToReplaceGridConfig, useFactory: () => gridConfigStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     })
       .overrideComponent(TakeoffItemToReplaceGridComponent, {

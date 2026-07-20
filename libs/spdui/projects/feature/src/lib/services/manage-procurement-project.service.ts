@@ -11,7 +11,8 @@ export class ManageProcurementProjectService {
 
   constructor(
     private formBuilder: FormBuilder,
-    private datePipe: DatePipe) {}
+    private datePipe: DatePipe
+  ) {}
 
   createProjectForm(): FormGroup {
     this.projectForm = this.formBuilder.group({
@@ -26,7 +27,7 @@ export class ManageProcurementProjectService {
       projectManager: [],
       internalProjectId: [],
       accountProjectId: [],
-      erpJobCode: []
+      erpJobCode: [],
     });
 
     return this.projectForm;
@@ -45,7 +46,7 @@ export class ManageProcurementProjectService {
     // See MEPCSF-215 for additional information
     //
     // The objective is to convert the date to the yyyy-mm-dd format, which is compatible with Trimble Connect
-    if (date === undefined || date === null ) {
+    if (date === undefined || date === null) {
       return null;
     }
 
@@ -67,7 +68,7 @@ export class ManageProcurementProjectService {
         internalProjectId: projectForm.value.internalProjectId ?? '',
         accountProjectId: projectForm.value.accountProjectId ?? '',
         suppliers: [],
-        erpJobCode: projectForm.value.erpJobCode ?? ''
+        erpJobCode: projectForm.value.erpJobCode ?? '',
       },
     };
   }
@@ -86,7 +87,7 @@ export class ManageProcurementProjectService {
       internalProjectId: projectData?.procurement?.internalProjectId ?? null,
       accountProjectId: projectData?.procurement?.accountProjectId ?? null,
       suppliers: projectData?.procurement?.suppliers ?? [],
-      erpJobCode: projectData?.procurement?.erpJobCode ?? null
+      erpJobCode: projectData?.procurement?.erpJobCode ?? null,
     });
   }
 

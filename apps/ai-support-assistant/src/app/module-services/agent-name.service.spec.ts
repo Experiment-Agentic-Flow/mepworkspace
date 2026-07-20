@@ -3,13 +3,9 @@ import { AgentNameService } from './agent-name.service';
 
 describe('AgentNameService', () => {
   beforeEach(() => {
-
     TestBed.configureTestingModule({
-      providers: [
-        AgentNameService
-      ],
+      providers: [AgentNameService],
     });
-    
   });
 
   it('should be created', () => {
@@ -17,7 +13,6 @@ describe('AgentNameService', () => {
     expect(subject).toBeTruthy();
   });
 
- 
   it('should provide the Agent Name', () => {
     const subject = TestBed.inject(AgentNameService);
 

@@ -44,7 +44,7 @@ export function resolveDesignAllowanceDisplayText(rowData: any): string {
 }
 
 export function resolveTotalLengthDisplayText(rowData: any): string {
-  if (!rowData.designAllowance || !rowData.length ) {
+  if (!rowData.designAllowance || !rowData.length) {
     return '';
   }
   let displayText = '';

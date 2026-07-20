@@ -119,7 +119,7 @@
       transition:
         background-color 0.2s ease-in-out,
         border-color 0.2s ease-in-out;
-    
+
       & .modus-dz-container {
         position: absolute;
         top: 0;
@@ -139,7 +139,6 @@
             opacity: 0;
           }
         }
-    
       }
       & .wizard-step-form__photo-preview-placeholder {
         display: flex;
@@ -168,12 +167,12 @@
         }
       }
     }
-    
+
     & .wizard-step-form__photo-preview:hover {
       background-color: var(--fab-color-interactive-pale);
       border-color: var(--fab-color-interactive-primary);
     }
-    
+
     & .wizard-step-form__photo-preview-image {
       border-radius: var(--fab-radius-lg);
       object-fit: cover;

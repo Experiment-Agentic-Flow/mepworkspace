@@ -2,7 +2,7 @@ import { Pipe, PipeTransform } from '@angular/core';
 
 @Pipe({
   name: 'letterList',
-  standalone: false
+  standalone: false,
 })
 export class LetterListPipe implements PipeTransform {
   baseAsciiCode = 97;

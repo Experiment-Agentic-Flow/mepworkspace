@@ -43,10 +43,7 @@ describe('AutoCountReviewInGridComponent', () => {
         MockComponent(AutocountResultMatchesComponent),
         MockComponent(AutocountReviewPanelComponent),
       ],
-      providers: [
-        { provide: AutocountFacade, useValue: autocountFacade },
-        provideZoneChangeDetection(),
-      ],
+      providers: [{ provide: AutocountFacade, useValue: autocountFacade }, provideZoneChangeDetection()],
     }).compileComponents();
   });
 

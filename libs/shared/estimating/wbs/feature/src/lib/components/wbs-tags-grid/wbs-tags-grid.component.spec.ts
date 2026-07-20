@@ -15,11 +15,11 @@ describe('WbsTagsGridComponent', () => {
   let fixture: ComponentFixture<WbsTagsGridComponent>;
   let component: WbsTagsGridComponent;
   let dialogServiceStub: MepDialogService;
-  
+
   @Component({
-  selector: 'mep-grid',
+    selector: 'mep-grid',
     standalone: true,
-})
+  })
   class MepGridComponentStub {}
 
   beforeEach(async () => {
@@ -52,7 +52,7 @@ describe('WbsTagsGridComponent', () => {
       providers: [
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: MepDialogService, useFactory: () => dialogServiceStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
       declarations: [MockComponent(MEPGridComponent), MockComponent(MepToolbarComponent)],
     }).compileComponents();
@@ -288,7 +288,7 @@ describe('WbsTagsGridComponent', () => {
         selectedRowsData: [{ id: '1', name: 'test', forestId: '1', treeId: '1' }] as any,
       });
       component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe((tooltipText) => {
-        expect(tooltipText).toEqual("wbs.deleteTag");
+        expect(tooltipText).toEqual('wbs.deleteTag');
         done();
       });
     });
@@ -313,7 +313,6 @@ describe('WbsTagsGridComponent', () => {
         },
       } as MEPGridOptions;
 
-
       fixture.detectChanges();
 
       component.mepGrid = <any>{
@@ -326,7 +325,7 @@ describe('WbsTagsGridComponent', () => {
 
       component.onSelectionChanged(null);
       component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe((tooltipText) => {
-        expect(tooltipText).toEqual("wbs.selectTagToDelete");
+        expect(tooltipText).toEqual('wbs.selectTagToDelete');
         done();
       });
     });
@@ -358,12 +357,12 @@ describe('WbsTagsGridComponent', () => {
     { data: { isCellEditing: false, event: <any>{ selectedRowsData: [] } }, expected: true },
     { data: { isCellEditing: false, event: null }, expected: true },
   ].forEach((testData) => {
-    it(`should set disableDeleteTag$ to true when isCellEditing is ${testData.data.isCellEditing} and a row is not selected on onSelectionChanged`, () => {    
+    it(`should set disableDeleteTag$ to true when isCellEditing is ${testData.data.isCellEditing} and a row is not selected on onSelectionChanged`, () => {
       initializeComponent();
 
       fixture.detectChanges();
       component.isCellEditing = testData.data.isCellEditing;
- 
+
       jest.spyOn(component, 'onSelectionChanged');
       jest.spyOn(component.disableDeleteTag$, 'next');
 
@@ -447,19 +446,17 @@ describe('WbsTagsGridComponent', () => {
     });
     component.gridOptions.toolbarOptions.items.find((item) => item.id === 'deleteWbsTag').itemClicked({});
 
-    expect(dialogServiceStub.customDialog).toHaveBeenCalledWith(
-      {
-        dialogHeight: "auto", 
-        dialogMinHeight: "120px",
-        dialogWidth: "445px", 
-        isCloseDisabled: false, 
-        message: "wbs.deleteTagDialogDescription",
-        primaryButtonText: "wbs.yesDeleteTag", 
-        secondaryButtonText: "wbs.noCancel",
-        title: "wbs.deleteTag", 
-        useInnerHTML: true
-      } as MEPDialogOptions
-    );
+    expect(dialogServiceStub.customDialog).toHaveBeenCalledWith({
+      dialogHeight: 'auto',
+      dialogMinHeight: '120px',
+      dialogWidth: '445px',
+      isCloseDisabled: false,
+      message: 'wbs.deleteTagDialogDescription',
+      primaryButtonText: 'wbs.yesDeleteTag',
+      secondaryButtonText: 'wbs.noCancel',
+      title: 'wbs.deleteTag',
+      useInnerHTML: true,
+    } as MEPDialogOptions);
     expect(component.mepGrid.dxGrid.instance.deleteRow).toHaveBeenCalled();
   });
 
@@ -483,7 +480,7 @@ describe('WbsTagsGridComponent', () => {
 
     const event = {
       event: {
-        stopImmediatePropagation: jest.fn()
+        stopImmediatePropagation: jest.fn(),
       },
       component: {
         hasEditData: () => {

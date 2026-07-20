@@ -1,4 +1,4 @@
-import { Component } from "@angular/core";
+import { Component } from '@angular/core';
 
 @Component({
   selector: 'mep-address-cell-template',
@@ -9,25 +9,29 @@ import { Component } from "@angular/core";
       [attr.data-test-field]="cell.column.dataField"
       class="address-container"
     >
-      <span [ngClass]="{ 'grey-text': !cell.data.billingAddress && !cell.data.shippingAddress }" id="address">{{ (cell.data.billingAddress ?? cell.data.shippingAddress) | addressFormat }}</span>
+      <span [ngClass]="{ 'grey-text': !cell.data.billingAddress && !cell.data.shippingAddress }" id="address">{{
+        cell.data.billingAddress ?? cell.data.shippingAddress | addressFormat
+      }}</span>
     </div>
   `,
-  styles: [`      
-    .address-container {
-      display: flex;
-      align-items: center;
-      white-space: normal;
-      word-break: break-word;
-      overflow: visible;
-      text-overflow: unset;
-      line-height: 1.5 !important;
-    }
-      
-    .grey-text {
-      color: #6A6E79;
-    }
-  `],
-  standalone: false
+  styles: [
+    `
+      .address-container {
+        display: flex;
+        align-items: center;
+        white-space: normal;
+        word-break: break-word;
+        overflow: visible;
+        text-overflow: unset;
+        line-height: 1.5 !important;
+      }
+
+      .grey-text {
+        color: #6a6e79;
+      }
+    `,
+  ],
+  standalone: false,
 })
 export class AddressCellTemplateComponent {
   constructor() {}

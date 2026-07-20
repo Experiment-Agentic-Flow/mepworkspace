@@ -1,5 +1,5 @@
 import { EstimatingEntity } from './estimating-entity';
-import { Estimate } from "./estimate";
+import { Estimate } from './estimate';
 import { TypeId } from './TypeId';
 import { CostItemBase } from './cost-item-base';
 import { Pass } from './pass';

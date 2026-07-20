@@ -4,7 +4,7 @@ import * as McaaActions from './mcaa.actions';
 export const MCAA_FEATURE_KEY = 'mcaa';
 
 export interface McaaState {
-  mcaaAuthDetails: McaaAuthDetails
+  mcaaAuthDetails: McaaAuthDetails;
 }
 
 export interface McaaPartialState {
@@ -16,20 +16,17 @@ export const initialState: McaaState = {
     mcaaToken: undefined,
     mcaaLinkDate: undefined,
     mcaaTokenExpired: undefined,
-    invalidMcaaToken: undefined
-  }
+    invalidMcaaToken: undefined,
+  },
 };
 
-export function mcaaReducer(
-  state: McaaState = initialState,
-  action: McaaActions.mcaaActionsUnion
-): McaaState {
+export function mcaaReducer(state: McaaState = initialState, action: McaaActions.mcaaActionsUnion): McaaState {
   switch (action.type) {
     case McaaActions.saveMcaaDetails.type: {
       state = {
         ...state,
-        mcaaAuthDetails: action.payload
-      }
+        mcaaAuthDetails: action.payload,
+      };
       break;
     }
 
@@ -39,9 +36,9 @@ export function mcaaReducer(
         mcaaAuthDetails: {
           mcaaToken: action.payload.mcaaToken,
           mcaaLinkDate: action.payload.mcaaLinkDate,
-          mcaaTokenExpired: true
-        }
-      }
+          mcaaTokenExpired: true,
+        },
+      };
       break;
     }
 
@@ -52,18 +49,17 @@ export function mcaaReducer(
           mcaaToken: undefined,
           mcaaLinkDate: undefined,
           mcaaTokenExpired: undefined,
-          invalidMcaaToken: true
-        }
-      }
+          invalidMcaaToken: true,
+        },
+      };
       break;
     }
 
     case McaaActions.clearMcaaToken.type: {
       state = {
-        ...initialState
-      }
+        ...initialState,
+      };
     }
   }
   return state;
 }
-

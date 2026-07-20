@@ -64,13 +64,13 @@ describe('BomItemGridConfig', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [
         BomItemGridConfig,
-        { provide: BomGridColumnDefinition, useFactory: () => bomGridColumnDefinitionStub }
+        { provide: BomGridColumnDefinition, useFactory: () => bomGridColumnDefinitionStub },
       ],
     });
   });

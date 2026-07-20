@@ -52,7 +52,7 @@ export class EstimateAssembliesDataSourceBuilderService {
 
     this.dataSource = new DataSource({
       store: customStore,
-      filter: ['catalog', '=', Catalog.EstimateAssembly]
+      filter: ['catalog', '=', Catalog.EstimateAssembly],
     });
     return this.dataSource;
   }

@@ -16,7 +16,7 @@ import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 @Component({
   selector: 'mep-ai-schedules-preview-grid',
   template: '',
-  standalone: true
+  standalone: true,
 })
 class MockAiSchedulesPreviewGridComponent {
   @Input() schedule: any;
@@ -38,51 +38,51 @@ describe('AiSchedulesPreviewPanelItemComponent', () => {
   let estimateApi: EstimatesApi;
 
   beforeEach(async () => {
-   translocoServiceMock = <any>{
+    translocoServiceMock = <any>{
       selectTranslateObject: jest.fn().mockImplementation((key: string) => {
         return of(mockTranslations);
       }),
       config: {
         reRenderOnLangChange: true,
-        defaultLang: 'en'
+        defaultLang: 'en',
       },
-      langChanges$: of('en'), 
-      translate: jest.fn().mockReturnValue('mock-value')
+      langChanges$: of('en'),
+      translate: jest.fn().mockReturnValue('mock-value'),
     };
 
     mockTranslations = {
-      "Communications": "Communications",
-      "ConduitsAndRaceways": "Conduits and Raceways",
-      "ControlsAndSensors": "Controls and Sensors",
-      "Fittings": "Fittings",
-      "GrillesAndDiffusers": "Grilles and Diffusers",
-      "Pumps": "Pumps",
-      "Security": "Security",
-      "SwitchesAndSensors": "Switches and Sensors",
-      "TanksAndStorage": "Tanks and Storage",
-      "TerminalUnits": "Terminal Units",
-      "TrapsAndDrains": "Traps and Drains",
-      "Valves": "Valves",
-      "VentsAndLouvers": "Vents and Louvers",
-      "HeatExchangers": "Heat Exchangers",
-      "HvacSystems": "HVAC Systems",
-      "Dampers": "Dampers",
-      "Ductwork": "Ductwork",
-      "ExpansionTanks": "Expansion Tanks",
-      "FansAndBlowers": "Fans and Blowers",
-      "Filters": "Filters",
-      "FireAlarm": "Fire Alarm",
-      "FireProtectionSystems": "Fire Protection Systems",
-      "Insulation": "Insulation",
-      "ScheduleLightingFixtures": "Lighting Fixtures",
-      "MechanicalEquipment": "Mechanical Equipment",
-      "Meters": "Meters",
-      "MotorizedAndHVACEquipment": "Motorized and HVAC Equipment",
-      "MotorsAndControls": "Motors and Controls",
-      "OutletsAndReceptacles": "Outlets and Receptacles",
-      "PipingSystems": "Piping Systems",
-      "PlumbingFixtures": "Plumbing Fixtures",
-      "PowerDistributionEquipment": "Power Distribution Equipment",
+      Communications: 'Communications',
+      ConduitsAndRaceways: 'Conduits and Raceways',
+      ControlsAndSensors: 'Controls and Sensors',
+      Fittings: 'Fittings',
+      GrillesAndDiffusers: 'Grilles and Diffusers',
+      Pumps: 'Pumps',
+      Security: 'Security',
+      SwitchesAndSensors: 'Switches and Sensors',
+      TanksAndStorage: 'Tanks and Storage',
+      TerminalUnits: 'Terminal Units',
+      TrapsAndDrains: 'Traps and Drains',
+      Valves: 'Valves',
+      VentsAndLouvers: 'Vents and Louvers',
+      HeatExchangers: 'Heat Exchangers',
+      HvacSystems: 'HVAC Systems',
+      Dampers: 'Dampers',
+      Ductwork: 'Ductwork',
+      ExpansionTanks: 'Expansion Tanks',
+      FansAndBlowers: 'Fans and Blowers',
+      Filters: 'Filters',
+      FireAlarm: 'Fire Alarm',
+      FireProtectionSystems: 'Fire Protection Systems',
+      Insulation: 'Insulation',
+      ScheduleLightingFixtures: 'Lighting Fixtures',
+      MechanicalEquipment: 'Mechanical Equipment',
+      Meters: 'Meters',
+      MotorizedAndHVACEquipment: 'Motorized and HVAC Equipment',
+      MotorsAndControls: 'Motors and Controls',
+      OutletsAndReceptacles: 'Outlets and Receptacles',
+      PipingSystems: 'Piping Systems',
+      PlumbingFixtures: 'Plumbing Fixtures',
+      PowerDistributionEquipment: 'Power Distribution Equipment',
     };
 
     mockSchedulesFacade = {
@@ -97,22 +97,26 @@ describe('AiSchedulesPreviewPanelItemComponent', () => {
       imports: [
         AiSchedulesPreviewPanelItemComponent, // Import the standalone component
         NgSelectModule,
-        FormsModule
+        FormsModule,
       ],
       providers: [
         { provide: TranslocoService, useValue: translocoServiceMock },
         { provide: SchedulesFacade, useValue: mockSchedulesFacade },
         { provide: EstimatesApi, useValue: estimateApi },
-        provideZoneChangeDetection()
-      ]
+        provideZoneChangeDetection(),
+      ],
     })
-    .overrideComponent(AiSchedulesPreviewPanelItemComponent, {
-      // Replace the real child component with the mock
-      remove: { imports: [ require('../ai-schedules-preview-grid/ai-schedules-preview-grid.component').AiSchedulesPreviewGridComponent ] }, 
-      add: { imports: [ MockAiSchedulesPreviewGridComponent ] } 
-    })
-    .compileComponents();
-    
+      .overrideComponent(AiSchedulesPreviewPanelItemComponent, {
+        // Replace the real child component with the mock
+        remove: {
+          imports: [
+            require('../ai-schedules-preview-grid/ai-schedules-preview-grid.component').AiSchedulesPreviewGridComponent,
+          ],
+        },
+        add: { imports: [MockAiSchedulesPreviewGridComponent] },
+      })
+      .compileComponents();
+
     fixture = TestBed.createComponent(AiSchedulesPreviewPanelItemComponent);
     component = fixture.componentInstance;
   });
@@ -130,33 +134,33 @@ describe('AiSchedulesPreviewPanelItemComponent', () => {
       fixture.detectChanges();
 
       expect(translocoServiceMock.selectTranslateObject).toHaveBeenCalledWith('schedules.scheduleCategories');
-      
+
       // We expect the list to be populated based on the Enum keys
       // Note: This assertion depends on Object.values(ScheduleCategory) returning the keys we mocked in the spy
       expect(component.translatedScheduleCategories.length).toBeGreaterThan(0);
     });
 
-   describe('translate scheduled categories and sort', () => {
-    it('should create a list of translated schedule categories based on industry', () => {
-      estimateApi.selectedEstimateIndustry = signal(Industry.Electrical);
-     
-      component.ngOnInit();
-      
-      expect(translocoServiceMock.selectTranslateObject).toHaveBeenCalledWith('schedules.scheduleCategories');
-      expect(component.translatedScheduleCategories).toEqual([
-        { key: 'OutletsAndReceptacles', value: 'Outlets and Receptacles' },
-        { key: 'SwitchesAndSensors', value: 'Switches and Sensors' },
-        { key: 'ScheduleLightingFixtures', value: 'Lighting Fixtures' },
-        { key: 'FireAlarm', value: 'Fire Alarm' },
-        { key: 'Security', value: 'Security' }, 
-        { key: 'Communications', value: 'Communications' },
-        { key: 'MotorsAndControls', value: 'Motors and Controls' },
-        { key: 'MotorizedAndHVACEquipment', value: 'Motorized and HVAC Equipment' },
-        { key: 'PowerDistributionEquipment', value: 'Power Distribution Equipment' },
-        { key: 'ConduitsAndRaceways', value: 'Conduits and Raceways' },
-      ]);
+    describe('translate scheduled categories and sort', () => {
+      it('should create a list of translated schedule categories based on industry', () => {
+        estimateApi.selectedEstimateIndustry = signal(Industry.Electrical);
+
+        component.ngOnInit();
+
+        expect(translocoServiceMock.selectTranslateObject).toHaveBeenCalledWith('schedules.scheduleCategories');
+        expect(component.translatedScheduleCategories).toEqual([
+          { key: 'OutletsAndReceptacles', value: 'Outlets and Receptacles' },
+          { key: 'SwitchesAndSensors', value: 'Switches and Sensors' },
+          { key: 'ScheduleLightingFixtures', value: 'Lighting Fixtures' },
+          { key: 'FireAlarm', value: 'Fire Alarm' },
+          { key: 'Security', value: 'Security' },
+          { key: 'Communications', value: 'Communications' },
+          { key: 'MotorsAndControls', value: 'Motors and Controls' },
+          { key: 'MotorizedAndHVACEquipment', value: 'Motorized and HVAC Equipment' },
+          { key: 'PowerDistributionEquipment', value: 'Power Distribution Equipment' },
+          { key: 'ConduitsAndRaceways', value: 'Conduits and Raceways' },
+        ]);
+      });
     });
-  });
   });
 
   describe('Signals & Effects', () => {
@@ -166,10 +170,12 @@ describe('AiSchedulesPreviewPanelItemComponent', () => {
       fixture.detectChanges(); // Run effects
 
       // Expect translation to have been called for the current category
-      expect(translocoServiceMock.translate).toHaveBeenCalledWith(`schedules.scheduleCategories.${mockSchedule.category}`);
+      expect(translocoServiceMock.translate).toHaveBeenCalledWith(
+        `schedules.scheduleCategories.${mockSchedule.category}`
+      );
       expect(component.currentScheduleCategory).toEqual({
         key: mockSchedule.category,
-        value: 'mock-value'
+        value: 'mock-value',
       });
 
       // 2. Change signal input (simulate parent changing binding)
@@ -187,14 +193,11 @@ describe('AiSchedulesPreviewPanelItemComponent', () => {
       fixture.detectChanges();
 
       const selectedCategory = { key: ScheduleCategory.Ductwork, value: 'Ductwork' };
-      
+
       // Trigger the method bound to (change)
       component.onCategoryChange(selectedCategory as any);
 
-      expect(mockSchedulesFacade.updateScheduleCategory).toHaveBeenCalledWith(
-        mockSchedule.id,
-        selectedCategory.key
-      );
+      expect(mockSchedulesFacade.updateScheduleCategory).toHaveBeenCalledWith(mockSchedule.id, selectedCategory.key);
     });
   });
 });

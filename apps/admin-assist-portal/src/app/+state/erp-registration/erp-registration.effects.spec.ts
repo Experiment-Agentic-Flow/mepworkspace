@@ -1,12 +1,12 @@
-import { Observable, of, ReplaySubject, throwError } from "rxjs";
-import { PricingConfiguration } from "../../models/erp-registration-service/responses/pricing-configuration.model";
-import { DistributorErpRegistration } from "../../models/erp-registration-service/responses/distributor-erp-registration.model";
-import { ErpRegistrationService } from "../../services/erp-registration.service";
-import { TestBed } from "@angular/core/testing";
-import { provideMockActions } from "@ngrx/effects/testing";
-import { ErpRegistrationEffects } from "./erp-registration.effects";
+import { Observable, of, ReplaySubject, throwError } from 'rxjs';
+import { PricingConfiguration } from '../../models/erp-registration-service/responses/pricing-configuration.model';
+import { DistributorErpRegistration } from '../../models/erp-registration-service/responses/distributor-erp-registration.model';
+import { ErpRegistrationService } from '../../services/erp-registration.service';
+import { TestBed } from '@angular/core/testing';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { ErpRegistrationEffects } from './erp-registration.effects';
 import * as ErpRegistrationActions from './erp-registration.actions';
-import { HttpErrorResponse } from "@angular/common/http";
+import { HttpErrorResponse } from '@angular/common/http';
 
 describe('ErpRegistrationEffects', () => {
   let actions$: Observable<any> | ReplaySubject<any>;
@@ -21,12 +21,12 @@ describe('ErpRegistrationEffects', () => {
       erpSystem: 'ERP1',
       pricingEnabled: true,
       pricingErpCode: 'PRC123',
-      pricingSource: 'Source1'
-    } as PricingConfiguration
+      pricingSource: 'Source1',
+    } as PricingConfiguration,
   } as DistributorErpRegistration;
 
   const mockErpRegistrationService = {
-    getDistributorErpRegistration: jest.fn()
+    getDistributorErpRegistration: jest.fn(),
   } as Partial<ErpRegistrationService>;
 
   beforeEach(() => {
@@ -40,7 +40,7 @@ describe('ErpRegistrationEffects', () => {
   });
 
   afterEach(() => {
-    jest.clearAllMocks(); 
+    jest.clearAllMocks();
   });
 
   it('should be created', () => {
@@ -64,9 +64,11 @@ describe('ErpRegistrationEffects', () => {
       });
 
       expect(loadDistributorErpRegistrationSpy).toHaveBeenCalled();
-      expect(emits[0]).toStrictEqual(new ErpRegistrationActions.LoadDistributorErpRegistrationSuccess(mockDistributorErpRegistration));
+      expect(emits[0]).toStrictEqual(
+        new ErpRegistrationActions.LoadDistributorErpRegistrationSuccess(mockDistributorErpRegistration)
+      );
     });
-  
+
     it('should dispatch the LoadDistributorErpRegistrationFailure action when load succeeds but the response is invalid', () => {
       actions$ = of(new ErpRegistrationActions.LoadDistributorErpRegistration(undefined));
 
@@ -86,7 +88,7 @@ describe('ErpRegistrationEffects', () => {
         new ErpRegistrationActions.LoadDistributorErpRegistrationFailure('No distributor ERP registration found.')
       );
     });
-  
+
     it('should dispatch the LoadDistributorErpRegistrationFailure action when load fails', () => {
       const consoleSpy = jest.spyOn(console, 'error').mockImplementation();
       actions$ = of(new ErpRegistrationActions.LoadDistributorErpRegistration(undefined));
@@ -117,7 +119,7 @@ describe('ErpRegistrationEffects', () => {
         status: 404,
         statusText: 'Not Found',
       });
-  
+
       const emits = [];
       const erpRegistrationService = TestBed.inject(ErpRegistrationService);
       const loadDistributorErpRegistrationSpy = jest

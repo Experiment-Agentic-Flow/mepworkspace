@@ -467,7 +467,7 @@ describe('EstimateAssembliesGridComponent', () => {
     // Act
     component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: 1 }] } as any);
 
-    expect(emittedData).toEqual({id: 1});
+    expect(emittedData).toEqual({ id: 1 });
   });
 
   it('should NOT emit selected event when an asembly is deselected', () => {
@@ -766,7 +766,9 @@ describe('EstimateAssembliesGridComponent', () => {
       const component = fixture.componentInstance;
       component.dataSource = {} as DataSource;
       component.deselectRow = of(false);
-      component.mepGrid = <MEPGridComponent>{ dxGrid: <DxDataGridComponent>{ instance: { refresh() {}, deselectAll() {} } } };
+      component.mepGrid = <MEPGridComponent>{
+        dxGrid: <DxDataGridComponent>{ instance: { refresh() {}, deselectAll() {} } },
+      };
       const refreshGridSpy = jest.spyOn(component.mepGrid.dxGrid.instance, 'refresh');
 
       fixture.detectChanges();
@@ -799,7 +801,9 @@ describe('EstimateAssembliesGridComponent', () => {
       const component = fixture.componentInstance;
       component.dataSource = {} as DataSource;
       component.deselectRow = of(false);
-      component.mepGrid = <MEPGridComponent>{ dxGrid: <DxDataGridComponent>{ instance: { refresh() {}, deselectAll() {} } } };
+      component.mepGrid = <MEPGridComponent>{
+        dxGrid: <DxDataGridComponent>{ instance: { refresh() {}, deselectAll() {} } },
+      };
       const refreshGridSpy = jest.spyOn(component.mepGrid.dxGrid.instance, 'refresh');
 
       fixture.detectChanges();
@@ -816,7 +820,9 @@ describe('EstimateAssembliesGridComponent', () => {
       const component = fixture.componentInstance;
       component.dataSource = {} as DataSource;
       component.deselectRow = of(false);
-      component.mepGrid = <MEPGridComponent>{ dxGrid: <DxDataGridComponent>{ instance: { refresh() {}, deselectAll() {} } } };
+      component.mepGrid = <MEPGridComponent>{
+        dxGrid: <DxDataGridComponent>{ instance: { refresh() {}, deselectAll() {} } },
+      };
       const refreshGridSpy = jest.spyOn(component.mepGrid.dxGrid.instance, 'refresh');
 
       fixture.detectChanges();

@@ -11,9 +11,7 @@ describe('LabelBadgeComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [LabelBadgeComponent, ModusWcBadge],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(LabelBadgeComponent);
@@ -79,10 +77,16 @@ describe('LabelBadgeComponent', () => {
   });
 
   describe('color variants', () => {
-    const colors: Array<'success' | 'primary' | 'secondary' | 'warning' | 'danger' | 'tertiary'> =
-      ['success', 'primary', 'secondary', 'warning', 'danger', 'tertiary'];
+    const colors: Array<'success' | 'primary' | 'secondary' | 'warning' | 'danger' | 'tertiary'> = [
+      'success',
+      'primary',
+      'secondary',
+      'warning',
+      'danger',
+      'tertiary',
+    ];
 
-    colors.forEach(color => {
+    colors.forEach((color) => {
       it(`should support ${color} color`, () => {
         componentRef.setInput('label', 'Test');
         componentRef.setInput('color', color);
@@ -97,7 +101,7 @@ describe('LabelBadgeComponent', () => {
   describe('badge variants', () => {
     const variants: Array<string> = ['filled', 'counter', 'outlined'];
 
-    variants.forEach(variant => {
+    variants.forEach((variant) => {
       it(`should support ${variant} variant`, () => {
         componentRef.setInput('label', 'Test');
         componentRef.setInput('variant', variant);

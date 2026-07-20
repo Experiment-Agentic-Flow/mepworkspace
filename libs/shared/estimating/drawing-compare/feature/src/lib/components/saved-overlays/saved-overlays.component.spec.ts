@@ -1,5 +1,5 @@
 import { signal, SimpleChange, SimpleChanges, provideZoneChangeDetection } from '@angular/core';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -8,7 +8,7 @@ import { DxNumberBoxModule, DxTemplateModule, DxTooltipModule } from 'devextreme
 import { Subject, of } from 'rxjs';
 import { SavedOverlaysService } from '../../services/saved-overlays.service';
 import { SavedOverlaysComponent } from './saved-overlays.component';
-import { Drawing, DrawingOverlay } from "@hcworkspace/shared/estimating/drawings/model";
+import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { MockService } from 'ng-mocks';
 import { By } from '@angular/platform-browser';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
@@ -17,7 +17,6 @@ import { validateDevExtremeLicense } from 'devextreme-validator';
 import { DrawingCompareFacade } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
 
 validateDevExtremeLicense();
-
 
 describe('SavedOverlaysComponent', () => {
   let component: SavedOverlaysComponent;
@@ -41,7 +40,6 @@ describe('SavedOverlaysComponent', () => {
     revisedDrawingMatrix: {},
     revisedDrawingColor: 'blue',
     revisedDrawingTransparency: 50,
-
   } as DrawingOverlay;
 
   beforeEach(async () => {
@@ -54,6 +52,7 @@ describe('SavedOverlaysComponent', () => {
       toggleNewVersionOverlay: () => {},
       realignDrawingActivated: () => {},
     });
+    (drawingCompareFacade as any).activeOverlay = signal(mockOverlay);
 
     drawingsApi = MockService(DrawingsApi, {
       selectedDrawing$: new Subject<any>(),
@@ -71,8 +70,8 @@ describe('SavedOverlaysComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
         TranslocoLocaleModule,
         FormsModule,
@@ -82,16 +81,14 @@ describe('SavedOverlaysComponent', () => {
         DxNumberBoxModule,
         DevextremeTestDoublesModule,
       ],
-      declarations: [
-        SavedOverlaysComponent
-      ],
+      declarations: [SavedOverlaysComponent],
       providers: [
         { provide: SavedOverlaysService, useFactory: () => savedOverlaysService },
         { provide: FeatureFlagsApi, useFactory: () => featureFlagsApi },
         { provide: DrawingCompareFacade, useFactory: () => drawingCompareFacade },
         { provide: DrawingsApi, useFactory: () => drawingsApi },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -108,10 +105,10 @@ describe('SavedOverlaysComponent', () => {
 
   describe('ngOnChanges', () => {
     it('should respond to ngOnChanges', () => {
-      const changes = { } as SimpleChanges;
+      const changes = {} as SimpleChanges;
       const nameof = <T>(name: keyof T) => name as string;
-      const fieldName = nameof<SavedOverlaysComponent>("overlaysForDrawing");
-      const change1 = { } as SimpleChange;
+      const fieldName = nameof<SavedOverlaysComponent>('overlaysForDrawing');
+      const change1 = {} as SimpleChange;
       jest.spyOn(component, 'resetActiveOverlay');
 
       component.ngOnChanges(changes);
@@ -144,33 +141,87 @@ describe('SavedOverlaysComponent', () => {
       expect(component.resetActiveOverlay).not.toHaveBeenCalled();
 
       component.setCurrentOverlayToggleState = (state: boolean) => {};
-      component.getCurrentOverlayToggleState = () => { return false };
-      change1.currentValue = [{id: "1"}];
-      change1.previousValue = [{id: "2"}];
+      component.getCurrentOverlayToggleState = () => {
+        return false;
+      };
+      change1.currentValue = [{ id: '1' }];
+      change1.previousValue = [{ id: '2' }];
       component.ngOnChanges(changes);
       expect(component.resetActiveOverlay).toHaveBeenCalled();
+    });
+
+    it('should restore currentToggledOnId and schedule setCurrentOverlayToggleState(true) on firstChange when activeOverlay matches an overlay', fakeAsync(() => {
+      const nameof = <T>(name: keyof T) => name as string;
+      const fieldName = nameof<SavedOverlaysComponent>('overlaysForDrawing');
+      const change: SimpleChange = {
+        firstChange: true,
+        currentValue: [mockOverlay],
+        previousValue: undefined,
+        isFirstChange: () => true,
+      };
+      jest.spyOn(component, 'setCurrentOverlayToggleState');
+
+      component.ngOnChanges({ [fieldName]: change });
+
+      expect(component.currentToggledOnId).toBe('mockOverlayId1');
+      tick();
+      expect(component.setCurrentOverlayToggleState).toHaveBeenCalledWith(true);
+    }));
+
+    it('should NOT set currentToggledOnId on firstChange when activeOverlay id does not match any overlay', () => {
+      const nameof = <T>(name: keyof T) => name as string;
+      const fieldName = nameof<SavedOverlaysComponent>('overlaysForDrawing');
+      const change: SimpleChange = {
+        firstChange: true,
+        currentValue: [{ ...mockOverlay, id: 'differentId' }],
+        previousValue: undefined,
+        isFirstChange: () => true,
+      };
+      jest.spyOn(component, 'setCurrentOverlayToggleState');
+
+      component.ngOnChanges({ [fieldName]: change });
+
+      expect(component.currentToggledOnId).toBeUndefined();
+      expect(component.setCurrentOverlayToggleState).not.toHaveBeenCalled();
+    });
+
+    it('should NOT call resetActiveOverlay when currentToggledOnId is still present in the updated overlay list', () => {
+      component.currentToggledOnId = 'mockOverlayId1';
+      const nameof = <T>(name: keyof T) => name as string;
+      const fieldName = nameof<SavedOverlaysComponent>('overlaysForDrawing');
+      const change: SimpleChange = {
+        firstChange: false,
+        previousValue: [{ ...mockOverlay, id: 'oldId' }],
+        currentValue: [mockOverlay],
+        isFirstChange: () => false,
+      };
+      jest.spyOn(component, 'resetActiveOverlay');
+
+      component.ngOnChanges({ [fieldName]: change });
+
+      expect(component.resetActiveOverlay).not.toHaveBeenCalled();
     });
   });
 
   describe('Realign', () => {
     it('should show button when featureRealignDrawingsEnabled is true', () => {
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) =>
-        signal(flag === 'TruEst_LC_RealignDrawings' ? true : false)
-      );
+      jest
+        .spyOn(featureFlagsApi, 'getFlagStatus')
+        .mockImplementation((flag) => signal(flag === 'TruEst_LC_RealignDrawings' ? true : false));
       fixture.detectChanges();
       const realignButtons = fixture.debugElement.queryAll(By.css('.realign-button'));
-      realignButtons.forEach(button => {
+      realignButtons.forEach((button) => {
         expect(button.nativeElement.hidden).toBe(false);
       });
     });
 
     it('should not show button when featureRealignDrawingsEnabled is false', () => {
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) =>
-        signal(flag === 'TruEst_LC_RealignDrawings' ? false : true)
-      );
+      jest
+        .spyOn(featureFlagsApi, 'getFlagStatus')
+        .mockImplementation((flag) => signal(flag === 'TruEst_LC_RealignDrawings' ? false : true));
       fixture.detectChanges();
       const realignButtons = fixture.debugElement.queryAll(By.css('.realign-button'));
-      realignButtons.forEach(button => {
+      realignButtons.forEach((button) => {
         expect(button.nativeElement.hidden).toBe(true);
       });
     });
@@ -181,7 +232,7 @@ describe('SavedOverlaysComponent', () => {
       component.userToggleInProgress = true;
       component.selectedItem = { name: 'Test 1' } as DrawingOverlay;
       component.selectedKeys = [{ name: 'Test 2' } as DrawingOverlay];
-      jest.spyOn(component.selectedItemChanged,"emit");
+      jest.spyOn(component.selectedItemChanged, 'emit');
 
       const event = {
         addedItems: [{ name: 'Test 3' } as DrawingOverlay],
@@ -197,7 +248,7 @@ describe('SavedOverlaysComponent', () => {
       component.userToggleInProgress = true;
       component.selectedItem = undefined;
       component.selectedKeys = [{ name: 'Test 1' } as DrawingOverlay];
-      jest.spyOn(component.selectedItemChanged,"emit");
+      jest.spyOn(component.selectedItemChanged, 'emit');
 
       const event = {
         addedItems: [{ name: 'Test 3' } as DrawingOverlay],
@@ -217,7 +268,7 @@ describe('SavedOverlaysComponent', () => {
         addedItems: [{ name: 'Test 3' } as DrawingOverlay],
         removedItems: [],
       };
-      jest.spyOn(component.selectedItemChanged,"emit");
+      jest.spyOn(component.selectedItemChanged, 'emit');
 
       component.onSelectionChanged(event);
 
@@ -234,8 +285,7 @@ describe('SavedOverlaysComponent', () => {
         addedItems: [],
         removedItems: [],
       };
-      jest.spyOn(component.selectedItemChanged,"emit");
-
+      jest.spyOn(component.selectedItemChanged, 'emit');
 
       component.onSelectionChanged(event);
 
@@ -246,10 +296,7 @@ describe('SavedOverlaysComponent', () => {
     it('should change the selected item if a different row is selected if clicked anywhere but the toggle button and emit selectedItemChanged', () => {
       component.userToggleInProgress = false;
       component.selectedItem = { name: 'Test 1' } as DrawingOverlay;
-      component.selectedKeys = [
-        { name: 'Test 1' } as DrawingOverlay,
-        { name: 'Test 3' } as DrawingOverlay,
-      ];
+      component.selectedKeys = [{ name: 'Test 1' } as DrawingOverlay, { name: 'Test 3' } as DrawingOverlay];
       const event = {
         addedItems: [{ name: 'Test 2' } as DrawingOverlay],
         removedItems: [{ name: 'Test 1' } as DrawingOverlay],
@@ -261,8 +308,6 @@ describe('SavedOverlaysComponent', () => {
       expect(component.selectedKeys).toEqual([{ name: 'Test 2' } as DrawingOverlay]);
     });
   });
-
-
 
   describe('onToggleClick', () => {
     it('should set userToggleInProgress to true and the lastItemClicked to the item id passed in', () => {
@@ -402,7 +447,7 @@ describe('SavedOverlaysComponent', () => {
   describe('onRealignButtonClick', () => {
     it(`should emit realignDrawingsClicked`, () => {
       const event = {
-        name: 'Test 1'
+        name: 'Test 1',
       } as DrawingOverlay;
 
       jest.spyOn(drawingCompareFacade, 'realignDrawingActivated');
@@ -416,12 +461,11 @@ describe('SavedOverlaysComponent', () => {
 
   describe('saved overlays service', () => {
     it('should update current overlay if notifyOverlayClosed$ emits', () => {
-
       let previousOverlayValue = true;
 
       component.currentOverlayToggleComponent = {
         option(property, value) {
-          if (typeof value === "boolean") {
+          if (typeof value === 'boolean') {
             previousOverlayValue = value;
             return value;
           } else {
@@ -441,7 +485,7 @@ describe('SavedOverlaysComponent', () => {
       component.selectedItem = { name: 'Test 1' } as DrawingOverlay;
       component.selectedKeys = [{ name: 'Test 2' } as DrawingOverlay];
       let toggleValue = true;
-      let toggleProperty = "";
+      let toggleProperty = '';
       component.currentOverlayToggleComponent = {
         option(property, value) {
           toggleValue = value;
@@ -481,7 +525,7 @@ describe('SavedOverlaysComponent', () => {
 
       component.overlaysForDrawing = [mockOverlay];
 
-      activeDrawings$.next([{id: 'mockInitialDrawingId2'}] as Drawing[]);
+      activeDrawings$.next([{ id: 'mockInitialDrawingId2' }] as Drawing[]);
       showNewVersionOverlay$.next(true);
       selectedDrawing$.next({ id: 'mockRevisedDrawingId1' } as Drawing);
 
@@ -497,7 +541,7 @@ describe('SavedOverlaysComponent', () => {
 
       component.overlaysForDrawing = [mockOverlay];
 
-      activeDrawings$.next([{id: 'mockInitialDrawingId1'}, {id: 'mockInitialDrawingId2'}] as Drawing[]);
+      activeDrawings$.next([{ id: 'mockInitialDrawingId1' }, { id: 'mockInitialDrawingId2' }] as Drawing[]);
       showNewVersionOverlay$.next(true);
       selectedDrawing$.next({ id: 'mockRevisedDrawingId1' } as Drawing);
 

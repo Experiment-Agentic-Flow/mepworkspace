@@ -251,9 +251,15 @@
           [enabled]="false"
           (onCellPrepared)="onCellPrepared($event)"
         >
-          <dxo-data-grid-editing mode="cell" [allowDeleting]="false" [allowUpdating]="true" [allowAdding]="true"> </dxo-data-grid-editing>
+          <dxo-data-grid-editing mode="cell" [allowDeleting]="false" [allowUpdating]="true" [allowAdding]="true">
+          </dxo-data-grid-editing>
           <dxo-data-grid-toolbar>
-            <dxi-data-grid-item id="quotesAndOrdersDetailsListCount" location="before" cssClass="list-count" name="listCount">
+            <dxi-data-grid-item
+              id="quotesAndOrdersDetailsListCount"
+              location="before"
+              cssClass="list-count"
+              name="listCount"
+            >
               {{ ordersDetailsListDataSource.totalCount() }} {{ t('lines') }}
             </dxi-data-grid-item>
           </dxo-data-grid-toolbar>

@@ -36,7 +36,11 @@ import {
 } from '@hcworkspace/fabui-design/work-packages/data-access';
 import { ProjectsFacade, ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
-import { extractModusValue, extractModusExpandedState, FeatureVisibilityService } from '@hcworkspace/fabui-design/shared/util';
+import {
+  extractModusValue,
+  extractModusExpandedState,
+  FeatureVisibilityService,
+} from '@hcworkspace/fabui-design/shared/util';
 import { FSObject } from 'trimble-connect-sdk';
 import { Store } from '@ngrx/store';
 import { MODEL_WP_SEED } from '@hcworkspace/fabui-design/shared/data-access';
@@ -351,7 +355,7 @@ export class WorkPackageCreatePanelContentComponent implements OnInit {
           target.scrollLeft = 0;
         }
       },
-      { capture: true },
+      { capture: true }
     );
   }
 

@@ -1,12 +1,12 @@
-import { TestBed } from "@angular/core/testing";
-import { Store } from "@ngrx/store";
-import { EMPTY } from "rxjs";
+import { TestBed } from '@angular/core/testing';
+import { Store } from '@ngrx/store';
+import { EMPTY } from 'rxjs';
 import { getTestScheduler, hot } from 'jasmine-marbles';
-import { SpinnerFacade } from "./spinner.facade";
-import { HideSpinner, ShowSpinner } from "./spinner.actions";
-import { spinnerQuery } from "./spinner.selector";
+import { SpinnerFacade } from './spinner.facade';
+import { HideSpinner, ShowSpinner } from './spinner.actions';
+import { spinnerQuery } from './spinner.selector';
 
-describe('SpinnerFacade', () => {  
+describe('SpinnerFacade', () => {
   beforeEach(() => {
     const storeStub = {
       select: () => EMPTY,

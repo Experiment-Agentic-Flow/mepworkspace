@@ -1,7 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { 
-  Vendorweb3dSearchFacade
-} from '@hcworkspace/vendorweb3d/search/data-access';
+import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { Vendorweb3dManufacturersFacade } from '@hcworkspace/vendorweb3d/manufacturers/data-access';
 import { Router } from '@angular/router';
 import {
@@ -12,9 +10,7 @@ import {
 } from '@hcworkspace/vendorweb3d/shared/model';
 import { Observable, Subject, takeUntil } from 'rxjs';
 import { Manufacturer } from '@hcworkspace/vendorweb3d/manufacturers/model';
-import { 
-  SearchLoadTypes
-} from '@hcworkspace/vendorweb3d/search/model';
+import { SearchLoadTypes } from '@hcworkspace/vendorweb3d/search/model';
 import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
 
 @Component({
@@ -50,7 +46,7 @@ export class ManufacturersComponent implements OnInit {
     private readonly router: Router,
     private readonly searchFacade: Vendorweb3dSearchFacade,
     private readonly manufacturersFacade: Vendorweb3dManufacturersFacade,
-    private readonly popupControlService: PopupControlService,
+    private readonly popupControlService: PopupControlService
   ) {}
 
   ngOnInit() {
@@ -91,21 +87,19 @@ export class ManufacturersComponent implements OnInit {
   }
 
   subscribeToProductSuggestions(): void {
-    this.searchFacade.productSuggestions$
-    .pipe(takeUntil(this.unsubscribe$))
-    .subscribe(suggestions => {
-      this.productSuggestions = suggestions.map(item => item.description);
+    this.searchFacade.productSuggestions$.pipe(takeUntil(this.unsubscribe$)).subscribe((suggestions) => {
+      this.productSuggestions = suggestions.map((item) => item.description);
     });
   }
 
   onPageChange(event: CustomEvent): void {
     const newPage = event.detail;
-    
+
     // Prevent duplicate calls if page hasn't changed
     if (newPage === this.currentPage) {
       return;
     }
-    
+
     this.currentPage = newPage;
     this.manufacturersFacade.loadManufacturersData(newPage, this.manufacturersPageSize);
   }

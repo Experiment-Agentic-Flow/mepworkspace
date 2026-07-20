@@ -80,7 +80,37 @@ describe('cell-validator.util', () => {
     it('should return true when shouldSkip returns true', () => {
       const { validator } = setupValidator((data) => (data as { isDesignation?: boolean })?.isDesignation === true);
 
-      const result = validator({ value: 100, data: { unitPrice: 4, isDesignation: true }, rule: { message: '' } } as any);
+      const result = validator({
+        value: 100,
+        data: { unitPrice: 4, isDesignation: true },
+        rule: { message: '' },
+      } as any);
+
+      expect(result).toBe(true);
+      expect(messageMock).not.toHaveBeenCalled();
+    });
+
+    it('should use custom getUnitPrice to resolve unit price from nested data', () => {
+      const validator = createNetPriceRangeValidator(
+        { message: messageMock },
+        (data: any) => data?.itemProps?.unitPrice
+      );
+      const rule = { message: '' };
+
+      const result = validator({ value: 41, data: { itemProps: { unitPrice: 4 } }, rule } as any);
+
+      expect(result).toBe(false);
+      expect(messageMock).toHaveBeenCalledWith([40]);
+      expect(rule.message).toBe('translated message');
+    });
+
+    it('should skip validation when custom getUnitPrice returns zero', () => {
+      const validator = createNetPriceRangeValidator(
+        { message: messageMock },
+        (data: any) => data?.itemProps?.unitPrice
+      );
+
+      const result = validator({ value: 41, data: { itemProps: { unitPrice: 0 } }, rule: { message: '' } } as any);
 
       expect(result).toBe(true);
       expect(messageMock).not.toHaveBeenCalled();

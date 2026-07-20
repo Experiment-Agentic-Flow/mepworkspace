@@ -117,7 +117,7 @@ import { CustomerSelectComponent } from './reports/contractor/customer-select.co
     DataSharingWrapperComponent,
     AlertsComponent,
     AlertSetupComponent,
-    AlertsReportComponent
+    AlertsReportComponent,
     // ForecastComponent,
     // ForecastSelectionComponent,
     // ForecastReportComponent,
@@ -167,6 +167,6 @@ import { CustomerSelectComponent } from './reports/contractor/customer-select.co
     },
     ProfilesService,
   ],
-  bootstrap: [AppComponent]
+  bootstrap: [AppComponent],
 })
 export class AppModule {}

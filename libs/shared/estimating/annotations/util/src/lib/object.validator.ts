@@ -25,10 +25,10 @@ export class ObjectValidator {
       default: {
         return Boolean(
           scale.name &&
-            scale.screenLength &&
-            scale.drawingLength &&
-            ObjectValidator.isValidUoM(scale.drawingUoM) &&
-            ObjectValidator.isValidUoM(scale.screenUoM)
+          scale.screenLength &&
+          scale.drawingLength &&
+          ObjectValidator.isValidUoM(scale.drawingUoM) &&
+          ObjectValidator.isValidUoM(scale.screenUoM)
         );
       }
     }

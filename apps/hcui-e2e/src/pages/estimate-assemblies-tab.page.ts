@@ -2,9 +2,9 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { expect, type Locator, type Page } from "@playwright/test";
-import { BasePage } from "./base.page";
-import { AssemblyTakeoffPanelPage } from "./assembly-takeoff-panel.page";
+import { expect, type Locator, type Page } from '@playwright/test';
+import { BasePage } from './base.page';
+import { AssemblyTakeoffPanelPage } from './assembly-takeoff-panel.page';
 
 /**
  * Page Object Model for the **Estimate Assemblies** tab on the Estimate
@@ -108,10 +108,10 @@ export class EstimateAssembliesTabPage extends BasePage {
 
   constructor(page: Page) {
     super(page);
-    this.container = page.locator("#estimateAssembliesTakeoffContainer");
-    this.grid = this.container.locator("#estimateAssembliesTakeoffGrid");
-    this.rows = this.grid.locator(".dx-data-row");
-    this.takeoffButton = this.container.locator("#createButton");
+    this.container = page.locator('#estimateAssembliesTakeoffContainer');
+    this.grid = this.container.locator('#estimateAssembliesTakeoffGrid');
+    this.rows = this.grid.locator('.dx-data-row');
+    this.takeoffButton = this.container.locator('#createButton');
   }
 
   /**
@@ -122,8 +122,8 @@ export class EstimateAssembliesTabPage extends BasePage {
    */
   async goto(): Promise<void> {
     throw new Error(
-      "EstimateAssembliesTabPage is not reachable via direct navigation. " +
-        "Open via EstimatePage.openEstimateAssembliesTab()."
+      'EstimateAssembliesTabPage is not reachable via direct navigation. ' +
+        'Open via EstimatePage.openEstimateAssembliesTab().'
     );
   }
 
@@ -150,7 +150,7 @@ export class EstimateAssembliesTabPage extends BasePage {
    *   `EstimateItemsTabPage`).
    */
   async expectVisible(): Promise<void> {
-    await this.grid.waitFor({ state: "visible", timeout: 30_000 });
+    await this.grid.waitFor({ state: 'visible', timeout: 30_000 });
   }
 
   /**
@@ -208,7 +208,7 @@ export class EstimateAssembliesTabPage extends BasePage {
     // `.first()` on the read-only cell deterministically picks the
     // createdDate column (the first read-only column in the
     // definition order).
-    await row.first().locator(".read-only-cell").first().click();
+    await row.first().locator('.read-only-cell').first().click();
 
     // Stability gate — the Takeoff toolbar item becomes enabled
     // once `onSelectionChanged` fires. Waiting for it here surfaces
@@ -251,9 +251,9 @@ export class EstimateAssembliesTabPage extends BasePage {
     await expect(this.takeoffButton, {
       message:
         "Estimate Assemblies Takeoff button never enabled. The grid's " +
-        "toolbar gates the button on `selectedRows.length > 0` — a row " +
-        "must be selected (via the leftmost row-selector cell) BEFORE " +
-        "calling clickTakeoff().",
+        'toolbar gates the button on `selectedRows.length > 0` — a row ' +
+        'must be selected (via the leftmost row-selector cell) BEFORE ' +
+        'calling clickTakeoff().',
     }).toBeEnabled({ timeout: 10_000 });
     await this.takeoffButton.click();
 

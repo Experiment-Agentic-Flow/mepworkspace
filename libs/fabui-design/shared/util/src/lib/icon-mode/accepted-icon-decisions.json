@@ -421,9 +421,7 @@
       "selectedIcon": "traffic-cone",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "apps/fabui-design/src/app/layout/fabui-layout.component.html"
-      ],
+      "files": ["apps/fabui-design/src/app/layout/fabui-layout.component.html"],
       "notes": ""
     },
     {
@@ -433,9 +431,7 @@
       "selectedIcon": "calendar",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/home/feature/src/lib/components/dashboard-metrics/dashboard-metrics.component.ts"
-      ],
+      "files": ["libs/fabui-design/home/feature/src/lib/components/dashboard-metrics/dashboard-metrics.component.ts"],
       "notes": ""
     },
     {
@@ -445,9 +441,7 @@
       "selectedIcon": "pause-circle",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/home/feature/src/lib/components/dashboard-metrics/dashboard-metrics.component.ts"
-      ],
+      "files": ["libs/fabui-design/home/feature/src/lib/components/dashboard-metrics/dashboard-metrics.component.ts"],
       "notes": ""
     },
     {
@@ -457,9 +451,7 @@
       "selectedIcon": "upload",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/home/feature/src/lib/components/dashboard-metrics/dashboard-metrics.component.ts"
-      ],
+      "files": ["libs/fabui-design/home/feature/src/lib/components/dashboard-metrics/dashboard-metrics.component.ts"],
       "notes": ""
     },
     {
@@ -469,9 +461,7 @@
       "selectedIcon": "warning",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/home/feature/src/lib/components/dashboard-metrics/dashboard-metrics.component.ts"
-      ],
+      "files": ["libs/fabui-design/home/feature/src/lib/components/dashboard-metrics/dashboard-metrics.component.ts"],
       "notes": ""
     },
     {
@@ -529,9 +519,7 @@
       "selectedIcon": "check-circle",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/home/feature/src/lib/components/issues-section/issues-section.component.html"
-      ],
+      "files": ["libs/fabui-design/home/feature/src/lib/components/issues-section/issues-section.component.html"],
       "notes": ""
     },
     {
@@ -541,9 +529,7 @@
       "selectedIcon": "warning",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/home/feature/src/lib/components/issues-section/issues-section.component.html"
-      ],
+      "files": ["libs/fabui-design/home/feature/src/lib/components/issues-section/issues-section.component.html"],
       "notes": ""
     },
     {
@@ -553,9 +539,7 @@
       "selectedIcon": "info",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/home/data-access/src/lib/models/dashboard.model.ts"
-      ],
+      "files": ["libs/fabui-design/home/data-access/src/lib/models/dashboard.model.ts"],
       "notes": ""
     },
     {
@@ -565,9 +549,7 @@
       "selectedIcon": "info",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/home/data-access/src/lib/models/dashboard.model.ts"
-      ],
+      "files": ["libs/fabui-design/home/data-access/src/lib/models/dashboard.model.ts"],
       "notes": ""
     },
     {
@@ -577,9 +559,7 @@
       "selectedIcon": "warning",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/home/data-access/src/lib/models/dashboard.model.ts"
-      ],
+      "files": ["libs/fabui-design/home/data-access/src/lib/models/dashboard.model.ts"],
       "notes": ""
     },
     {
@@ -589,9 +569,7 @@
       "selectedIcon": "plus",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/projects/feature/src/lib/components/projects/projects.component.html"
-      ],
+      "files": ["libs/fabui-design/projects/feature/src/lib/components/projects/projects.component.html"],
       "notes": ""
     },
     {
@@ -601,9 +579,7 @@
       "selectedIcon": "check-circle",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/projects/feature/src/lib/components/projects/projects.component.html"
-      ],
+      "files": ["libs/fabui-design/projects/feature/src/lib/components/projects/projects.component.html"],
       "notes": ""
     },
     {
@@ -613,9 +589,7 @@
       "selectedIcon": "magnifying-glass",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/projects/feature/src/lib/components/projects/projects.component.html"
-      ],
+      "files": ["libs/fabui-design/projects/feature/src/lib/components/projects/projects.component.html"],
       "notes": ""
     },
     {
@@ -625,9 +599,7 @@
       "selectedIcon": "list",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/projects/feature/src/lib/components/projects/projects.component.html"
-      ],
+      "files": ["libs/fabui-design/projects/feature/src/lib/components/projects/projects.component.html"],
       "notes": ""
     },
     {
@@ -794,9 +766,7 @@
       "selectedIcon": "plus",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/projects/feature/src/lib/components/project-details/project-details.component.html"
-      ],
+      "files": ["libs/fabui-design/projects/feature/src/lib/components/project-details/project-details.component.html"],
       "notes": ""
     },
     {
@@ -806,9 +776,7 @@
       "selectedIcon": "arrow-left",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/projects/feature/src/lib/components/project-details/project-details.component.html"
-      ],
+      "files": ["libs/fabui-design/projects/feature/src/lib/components/project-details/project-details.component.html"],
       "notes": ""
     },
     {
@@ -818,9 +786,7 @@
       "selectedIcon": "arrow-right",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/projects/feature/src/lib/components/project-details/project-details.component.html"
-      ],
+      "files": ["libs/fabui-design/projects/feature/src/lib/components/project-details/project-details.component.html"],
       "notes": ""
     },
     {
@@ -830,9 +796,7 @@
       "selectedIcon": "calendar",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/projects/feature/src/lib/components/project-details/project-details.component.html"
-      ],
+      "files": ["libs/fabui-design/projects/feature/src/lib/components/project-details/project-details.component.html"],
       "notes": ""
     },
     {
@@ -842,9 +806,7 @@
       "selectedIcon": "check-circle",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/projects/feature/src/lib/components/project-details/project-details.component.html"
-      ],
+      "files": ["libs/fabui-design/projects/feature/src/lib/components/project-details/project-details.component.html"],
       "notes": ""
     },
     {
@@ -854,9 +816,7 @@
       "selectedIcon": "caret-right",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/projects/feature/src/lib/components/project-details/project-details.component.html"
-      ],
+      "files": ["libs/fabui-design/projects/feature/src/lib/components/project-details/project-details.component.html"],
       "notes": ""
     },
     {
@@ -866,9 +826,7 @@
       "selectedIcon": "cloud",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/projects/feature/src/lib/components/project-details/project-details.component.html"
-      ],
+      "files": ["libs/fabui-design/projects/feature/src/lib/components/project-details/project-details.component.html"],
       "notes": ""
     },
     {
@@ -878,9 +836,7 @@
       "selectedIcon": "cube",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/projects/feature/src/lib/components/project-details/project-details.component.html"
-      ],
+      "files": ["libs/fabui-design/projects/feature/src/lib/components/project-details/project-details.component.html"],
       "notes": ""
     },
     {
@@ -890,9 +846,7 @@
       "selectedIcon": "file-text",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/projects/feature/src/lib/components/project-details/project-details.component.html"
-      ],
+      "files": ["libs/fabui-design/projects/feature/src/lib/components/project-details/project-details.component.html"],
       "notes": ""
     },
     {
@@ -902,9 +856,7 @@
       "selectedIcon": "caret-up",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/projects/feature/src/lib/components/project-details/project-details.component.html"
-      ],
+      "files": ["libs/fabui-design/projects/feature/src/lib/components/project-details/project-details.component.html"],
       "notes": ""
     },
     {
@@ -914,9 +866,7 @@
       "selectedIcon": "caret-down",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/projects/feature/src/lib/components/project-details/project-details.component.html"
-      ],
+      "files": ["libs/fabui-design/projects/feature/src/lib/components/project-details/project-details.component.html"],
       "notes": ""
     },
     {
@@ -926,9 +876,7 @@
       "selectedIcon": "file",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/projects/feature/src/lib/components/project-details/project-details.component.html"
-      ],
+      "files": ["libs/fabui-design/projects/feature/src/lib/components/project-details/project-details.component.html"],
       "notes": ""
     },
     {
@@ -938,9 +886,7 @@
       "selectedIcon": "folder",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/projects/feature/src/lib/components/project-details/project-details.component.html"
-      ],
+      "files": ["libs/fabui-design/projects/feature/src/lib/components/project-details/project-details.component.html"],
       "notes": ""
     },
     {
@@ -950,9 +896,7 @@
       "selectedIcon": "folder",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/projects/feature/src/lib/components/project-details/project-details.component.html"
-      ],
+      "files": ["libs/fabui-design/projects/feature/src/lib/components/project-details/project-details.component.html"],
       "notes": ""
     },
     {
@@ -962,9 +906,7 @@
       "selectedIcon": "folder-open",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/projects/feature/src/lib/components/project-details/project-details.component.html"
-      ],
+      "files": ["libs/fabui-design/projects/feature/src/lib/components/project-details/project-details.component.html"],
       "notes": ""
     },
     {
@@ -974,9 +916,7 @@
       "selectedIcon": "house",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/projects/feature/src/lib/components/project-details/project-details.component.html"
-      ],
+      "files": ["libs/fabui-design/projects/feature/src/lib/components/project-details/project-details.component.html"],
       "notes": ""
     },
     {
@@ -986,9 +926,7 @@
       "selectedIcon": "file",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/projects/feature/src/lib/components/project-details/project-details.component.html"
-      ],
+      "files": ["libs/fabui-design/projects/feature/src/lib/components/project-details/project-details.component.html"],
       "notes": ""
     },
     {
@@ -998,9 +936,7 @@
       "selectedIcon": "pencil",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/projects/feature/src/lib/components/project-details/project-details.component.html"
-      ],
+      "files": ["libs/fabui-design/projects/feature/src/lib/components/project-details/project-details.component.html"],
       "notes": ""
     },
     {
@@ -1010,9 +946,7 @@
       "selectedIcon": "user",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/projects/feature/src/lib/components/project-details/project-details.component.html"
-      ],
+      "files": ["libs/fabui-design/projects/feature/src/lib/components/project-details/project-details.component.html"],
       "notes": ""
     },
     {
@@ -1022,9 +956,7 @@
       "selectedIcon": "clock",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/projects/feature/src/lib/components/project-details/project-details.component.html"
-      ],
+      "files": ["libs/fabui-design/projects/feature/src/lib/components/project-details/project-details.component.html"],
       "notes": ""
     },
     {
@@ -1034,9 +966,7 @@
       "selectedIcon": "upload",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/projects/feature/src/lib/components/project-details/project-details.component.html"
-      ],
+      "files": ["libs/fabui-design/projects/feature/src/lib/components/project-details/project-details.component.html"],
       "notes": ""
     },
     {
@@ -1046,9 +976,7 @@
       "selectedIcon": "squares-four",
       "selectedFrom": "alternative",
       "usage": "",
-      "files": [
-        "libs/fabui-design/projects/feature/src/lib/components/project-details/project-details.component.html"
-      ],
+      "files": ["libs/fabui-design/projects/feature/src/lib/components/project-details/project-details.component.html"],
       "notes": ""
     },
     {
@@ -1058,9 +986,7 @@
       "selectedIcon": "cube",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/projects/feature/src/lib/components/project-details/project-details.component.html"
-      ],
+      "files": ["libs/fabui-design/projects/feature/src/lib/components/project-details/project-details.component.html"],
       "notes": ""
     },
     {
@@ -1070,9 +996,7 @@
       "selectedIcon": "list",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/projects/feature/src/lib/components/project-details/project-details.component.html"
-      ],
+      "files": ["libs/fabui-design/projects/feature/src/lib/components/project-details/project-details.component.html"],
       "notes": ""
     },
     {
@@ -1310,9 +1234,7 @@
       "selectedIcon": "<i-class=\"modus-icon-hard-hat\"></i>",
       "selectedFrom": "custom",
       "usage": "",
-      "files": [
-        "libs/fabui-design/projects/feature/src/lib/components/project-settings/project-settings.component.ts"
-      ],
+      "files": ["libs/fabui-design/projects/feature/src/lib/components/project-settings/project-settings.component.ts"],
       "notes": ""
     },
     {
@@ -1322,9 +1244,7 @@
       "selectedIcon": "gear",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/projects/feature/src/lib/components/project-settings/project-settings.component.ts"
-      ],
+      "files": ["libs/fabui-design/projects/feature/src/lib/components/project-settings/project-settings.component.ts"],
       "notes": ""
     },
     {
@@ -1974,9 +1894,7 @@
       "selectedIcon": "check-circle",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/work-packages/data-access/src/lib/models/work-package.model.ts"
-      ],
+      "files": ["libs/fabui-design/work-packages/data-access/src/lib/models/work-package.model.ts"],
       "notes": ""
     },
     {
@@ -1986,9 +1904,7 @@
       "selectedIcon": "pencil",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/work-packages/data-access/src/lib/models/work-package.model.ts"
-      ],
+      "files": ["libs/fabui-design/work-packages/data-access/src/lib/models/work-package.model.ts"],
       "notes": ""
     },
     {
@@ -1998,9 +1914,7 @@
       "selectedIcon": "pause-circle",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/work-packages/data-access/src/lib/models/work-package.model.ts"
-      ],
+      "files": ["libs/fabui-design/work-packages/data-access/src/lib/models/work-package.model.ts"],
       "notes": ""
     },
     {
@@ -2010,9 +1924,7 @@
       "selectedIcon": "play-circle",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/work-packages/data-access/src/lib/models/work-package.model.ts"
-      ],
+      "files": ["libs/fabui-design/work-packages/data-access/src/lib/models/work-package.model.ts"],
       "notes": ""
     },
     {
@@ -2022,9 +1934,7 @@
       "selectedIcon": "warning",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/work-packages/data-access/src/lib/models/work-package.model.ts"
-      ],
+      "files": ["libs/fabui-design/work-packages/data-access/src/lib/models/work-package.model.ts"],
       "notes": ""
     },
     {
@@ -2034,9 +1944,7 @@
       "selectedIcon": "sparkle",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/settings/feature/src/lib/settings.component.ts"
-      ],
+      "files": ["libs/fabui-design/settings/feature/src/lib/settings.component.ts"],
       "notes": ""
     },
     {
@@ -2046,9 +1954,7 @@
       "selectedIcon": "plug",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/settings/feature/src/lib/settings.component.html"
-      ],
+      "files": ["libs/fabui-design/settings/feature/src/lib/settings.component.html"],
       "notes": ""
     },
     {
@@ -2058,9 +1964,7 @@
       "selectedIcon": "sparkle",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/settings/feature/src/lib/settings.component.html"
-      ],
+      "files": ["libs/fabui-design/settings/feature/src/lib/settings.component.html"],
       "notes": ""
     },
     {
@@ -2070,9 +1974,7 @@
       "selectedIcon": "identification-badge",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/settings/feature/src/lib/settings.component.html"
-      ],
+      "files": ["libs/fabui-design/settings/feature/src/lib/settings.component.html"],
       "notes": ""
     },
     {
@@ -2082,9 +1984,7 @@
       "selectedIcon": "check-circle",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/settings/feature/src/lib/settings.component.html"
-      ],
+      "files": ["libs/fabui-design/settings/feature/src/lib/settings.component.html"],
       "notes": ""
     },
     {
@@ -2094,9 +1994,7 @@
       "selectedIcon": "code",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/settings/feature/src/lib/settings.component.html"
-      ],
+      "files": ["libs/fabui-design/settings/feature/src/lib/settings.component.html"],
       "notes": ""
     },
     {
@@ -2106,9 +2004,7 @@
       "selectedIcon": "factory",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/settings/feature/src/lib/settings.component.ts"
-      ],
+      "files": ["libs/fabui-design/settings/feature/src/lib/settings.component.ts"],
       "notes": ""
     },
     {
@@ -2118,9 +2014,7 @@
       "selectedIcon": "flag",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/settings/feature/src/lib/settings.component.ts"
-      ],
+      "files": ["libs/fabui-design/settings/feature/src/lib/settings.component.ts"],
       "notes": ""
     },
     {
@@ -2130,9 +2024,7 @@
       "selectedIcon": "info",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/settings/feature/src/lib/settings.component.html"
-      ],
+      "files": ["libs/fabui-design/settings/feature/src/lib/settings.component.html"],
       "notes": ""
     },
     {
@@ -2142,9 +2034,7 @@
       "selectedIcon": "map-pin",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/settings/feature/src/lib/settings.component.ts"
-      ],
+      "files": ["libs/fabui-design/settings/feature/src/lib/settings.component.ts"],
       "notes": ""
     },
     {
@@ -2154,9 +2044,7 @@
       "selectedIcon": "users",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/settings/feature/src/lib/settings.component.html"
-      ],
+      "files": ["libs/fabui-design/settings/feature/src/lib/settings.component.html"],
       "notes": ""
     },
     {
@@ -2166,9 +2054,7 @@
       "selectedIcon": "user",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/settings/feature/src/lib/settings.component.html"
-      ],
+      "files": ["libs/fabui-design/settings/feature/src/lib/settings.component.html"],
       "notes": ""
     },
     {
@@ -2178,9 +2064,7 @@
       "selectedIcon": "clock",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/settings/feature/src/lib/settings.component.html"
-      ],
+      "files": ["libs/fabui-design/settings/feature/src/lib/settings.component.html"],
       "notes": ""
     },
     {
@@ -2190,9 +2074,7 @@
       "selectedIcon": "graduation-cap",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/settings/feature/src/lib/settings.component.html"
-      ],
+      "files": ["libs/fabui-design/settings/feature/src/lib/settings.component.html"],
       "notes": ""
     },
     {
@@ -2202,9 +2084,7 @@
       "selectedIcon": "gear",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/settings/feature/src/lib/settings.component.ts"
-      ],
+      "files": ["libs/fabui-design/settings/feature/src/lib/settings.component.ts"],
       "notes": ""
     },
     {
@@ -2214,9 +2094,7 @@
       "selectedIcon": "gear-six",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/settings/feature/src/lib/settings.component.html"
-      ],
+      "files": ["libs/fabui-design/settings/feature/src/lib/settings.component.html"],
       "notes": ""
     },
     {
@@ -2226,9 +2104,7 @@
       "selectedIcon": "sliders",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/settings/feature/src/lib/settings.component.ts"
-      ],
+      "files": ["libs/fabui-design/settings/feature/src/lib/settings.component.ts"],
       "notes": ""
     },
     {
@@ -2251,9 +2127,7 @@
       "selectedIcon": "shield-check",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/settings/feature/src/lib/settings.component.html"
-      ],
+      "files": ["libs/fabui-design/settings/feature/src/lib/settings.component.html"],
       "notes": ""
     },
     {
@@ -2263,9 +2137,7 @@
       "selectedIcon": "tree-structure",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/settings/feature/src/lib/settings-tags.component.html"
-      ],
+      "files": ["libs/fabui-design/settings/feature/src/lib/settings-tags.component.html"],
       "notes": ""
     },
     {
@@ -2275,9 +2147,7 @@
       "selectedIcon": "chart-bar",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/settings/feature/src/lib/settings-tags.component.html"
-      ],
+      "files": ["libs/fabui-design/settings/feature/src/lib/settings-tags.component.html"],
       "notes": ""
     },
     {
@@ -2287,9 +2157,7 @@
       "selectedIcon": "folder-simple",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/settings/feature/src/lib/settings-tags.component.html"
-      ],
+      "files": ["libs/fabui-design/settings/feature/src/lib/settings-tags.component.html"],
       "notes": ""
     },
     {
@@ -2299,9 +2167,7 @@
       "selectedIcon": "check-circle",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/settings/feature/src/lib/settings-tags.component.html"
-      ],
+      "files": ["libs/fabui-design/settings/feature/src/lib/settings-tags.component.html"],
       "notes": ""
     },
     {
@@ -2311,9 +2177,7 @@
       "selectedIcon": "x",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/settings/feature/src/lib/settings-tags.component.html"
-      ],
+      "files": ["libs/fabui-design/settings/feature/src/lib/settings-tags.component.html"],
       "notes": ""
     },
     {
@@ -2323,9 +2187,7 @@
       "selectedIcon": "trash",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/settings/feature/src/lib/settings-tags.component.html"
-      ],
+      "files": ["libs/fabui-design/settings/feature/src/lib/settings-tags.component.html"],
       "notes": ""
     },
     {
@@ -2335,9 +2197,7 @@
       "selectedIcon": "trash",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/settings/feature/src/lib/settings-tags.component.html"
-      ],
+      "files": ["libs/fabui-design/settings/feature/src/lib/settings-tags.component.html"],
       "notes": ""
     },
     {
@@ -2347,9 +2207,7 @@
       "selectedIcon": "funnel",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/settings/feature/src/lib/settings-tags.component.html"
-      ],
+      "files": ["libs/fabui-design/settings/feature/src/lib/settings-tags.component.html"],
       "notes": ""
     },
     {
@@ -2359,9 +2217,7 @@
       "selectedIcon": "info",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/settings/feature/src/lib/settings-tags.component.html"
-      ],
+      "files": ["libs/fabui-design/settings/feature/src/lib/settings-tags.component.html"],
       "notes": ""
     },
     {
@@ -2371,9 +2227,7 @@
       "selectedIcon": "chart-line",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/settings/feature/src/lib/settings-tags.component.html"
-      ],
+      "files": ["libs/fabui-design/settings/feature/src/lib/settings-tags.component.html"],
       "notes": ""
     },
     {
@@ -2383,9 +2237,7 @@
       "selectedIcon": "tag",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/settings/feature/src/lib/settings-tags.component.html"
-      ],
+      "files": ["libs/fabui-design/settings/feature/src/lib/settings-tags.component.html"],
       "notes": ""
     },
     {
@@ -2395,9 +2247,7 @@
       "selectedIcon": "map-pin",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/settings/feature/src/lib/settings-tags.component.html"
-      ],
+      "files": ["libs/fabui-design/settings/feature/src/lib/settings-tags.component.html"],
       "notes": ""
     },
     {
@@ -2407,9 +2257,7 @@
       "selectedIcon": "pencil",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/settings/feature/src/lib/settings-tags.component.html"
-      ],
+      "files": ["libs/fabui-design/settings/feature/src/lib/settings-tags.component.html"],
       "notes": ""
     },
     {
@@ -2419,9 +2267,7 @@
       "selectedIcon": "user",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/settings/feature/src/lib/settings-tags.component.html"
-      ],
+      "files": ["libs/fabui-design/settings/feature/src/lib/settings-tags.component.html"],
       "notes": ""
     },
     {
@@ -2431,9 +2277,7 @@
       "selectedIcon": "globe",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/settings/feature/src/lib/settings-tags.component.html"
-      ],
+      "files": ["libs/fabui-design/settings/feature/src/lib/settings-tags.component.html"],
       "notes": ""
     },
     {
@@ -2443,9 +2287,7 @@
       "selectedIcon": "minus-circle",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/settings/feature/src/lib/settings-tags.component.html"
-      ],
+      "files": ["libs/fabui-design/settings/feature/src/lib/settings-tags.component.html"],
       "notes": ""
     },
     {
@@ -2455,9 +2297,7 @@
       "selectedIcon": "clock",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/settings/feature/src/lib/settings-tags.component.html"
-      ],
+      "files": ["libs/fabui-design/settings/feature/src/lib/settings-tags.component.html"],
       "notes": ""
     },
     {
@@ -2467,9 +2307,7 @@
       "selectedIcon": "tag",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/settings/feature/src/lib/settings-tags.component.html"
-      ],
+      "files": ["libs/fabui-design/settings/feature/src/lib/settings-tags.component.html"],
       "notes": ""
     },
     {
@@ -2479,9 +2317,7 @@
       "selectedIcon": "identification-badge",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/settings/feature/src/lib/settings-team-members.component.html"
-      ],
+      "files": ["libs/fabui-design/settings/feature/src/lib/settings-team-members.component.html"],
       "notes": ""
     },
     {
@@ -2491,9 +2327,7 @@
       "selectedIcon": "wrench",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/settings/feature/src/lib/settings-team-members.component.html"
-      ],
+      "files": ["libs/fabui-design/settings/feature/src/lib/settings-team-members.component.html"],
       "notes": ""
     },
     {
@@ -2503,9 +2337,7 @@
       "selectedIcon": "envelope",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/settings/feature/src/lib/settings-team-members.component.html"
-      ],
+      "files": ["libs/fabui-design/settings/feature/src/lib/settings-team-members.component.html"],
       "notes": ""
     },
     {
@@ -2515,9 +2347,7 @@
       "selectedIcon": "factory",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/settings/feature/src/lib/settings-team-members.component.html"
-      ],
+      "files": ["libs/fabui-design/settings/feature/src/lib/settings-team-members.component.html"],
       "notes": ""
     },
     {
@@ -2527,9 +2357,7 @@
       "selectedIcon": "info",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/settings/feature/src/lib/settings-team-members.component.html"
-      ],
+      "files": ["libs/fabui-design/settings/feature/src/lib/settings-team-members.component.html"],
       "notes": ""
     },
     {
@@ -2539,9 +2367,7 @@
       "selectedIcon": "users",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/settings/feature/src/lib/settings-team-members.component.html"
-      ],
+      "files": ["libs/fabui-design/settings/feature/src/lib/settings-team-members.component.html"],
       "notes": ""
     },
     {
@@ -2551,9 +2377,7 @@
       "selectedIcon": "phone",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/settings/feature/src/lib/settings-team-members.component.html"
-      ],
+      "files": ["libs/fabui-design/settings/feature/src/lib/settings-team-members.component.html"],
       "notes": ""
     },
     {
@@ -2563,9 +2387,7 @@
       "selectedIcon": "clock",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/settings/feature/src/lib/settings-team-members.component.html"
-      ],
+      "files": ["libs/fabui-design/settings/feature/src/lib/settings-team-members.component.html"],
       "notes": ""
     },
     {
@@ -2575,9 +2397,7 @@
       "selectedIcon": "briefcase",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/settings/feature/src/lib/settings-team-members.component.html"
-      ],
+      "files": ["libs/fabui-design/settings/feature/src/lib/settings-team-members.component.html"],
       "notes": ""
     },
     {
@@ -2587,9 +2407,7 @@
       "selectedIcon": "plus",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/settings/feature/src/lib/settings-shop-structure.component.html"
-      ],
+      "files": ["libs/fabui-design/settings/feature/src/lib/settings-shop-structure.component.html"],
       "notes": ""
     },
     {
@@ -2599,9 +2417,7 @@
       "selectedIcon": "folder-simple",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/settings/feature/src/lib/settings-shop-structure.component.html"
-      ],
+      "files": ["libs/fabui-design/settings/feature/src/lib/settings-shop-structure.component.html"],
       "notes": ""
     },
     {
@@ -2611,9 +2427,7 @@
       "selectedIcon": "check",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/settings/feature/src/lib/settings-shop-structure.component.html"
-      ],
+      "files": ["libs/fabui-design/settings/feature/src/lib/settings-shop-structure.component.html"],
       "notes": ""
     },
     {
@@ -2623,9 +2437,7 @@
       "selectedIcon": "x",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/settings/feature/src/lib/settings-shop-structure.component.html"
-      ],
+      "files": ["libs/fabui-design/settings/feature/src/lib/settings-shop-structure.component.html"],
       "notes": ""
     },
     {
@@ -2635,9 +2447,7 @@
       "selectedIcon": "palette",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/settings/feature/src/lib/settings-shop-structure.component.html"
-      ],
+      "files": ["libs/fabui-design/settings/feature/src/lib/settings-shop-structure.component.html"],
       "notes": ""
     },
     {
@@ -2647,9 +2457,7 @@
       "selectedIcon": "trash",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/settings/feature/src/lib/settings-shop-structure.component.html"
-      ],
+      "files": ["libs/fabui-design/settings/feature/src/lib/settings-shop-structure.component.html"],
       "notes": ""
     },
     {
@@ -2659,9 +2467,7 @@
       "selectedIcon": "dots-six-vertical",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/settings/feature/src/lib/settings-shop-structure.component.html"
-      ],
+      "files": ["libs/fabui-design/settings/feature/src/lib/settings-shop-structure.component.html"],
       "notes": ""
     },
     {
@@ -2671,9 +2477,7 @@
       "selectedIcon": "warehouse",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/settings/feature/src/lib/settings-shop-structure.component.html"
-      ],
+      "files": ["libs/fabui-design/settings/feature/src/lib/settings-shop-structure.component.html"],
       "notes": ""
     },
     {
@@ -2683,9 +2487,7 @@
       "selectedIcon": "warning",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/settings/feature/src/lib/settings-shop-structure.component.html"
-      ],
+      "files": ["libs/fabui-design/settings/feature/src/lib/settings-shop-structure.component.html"],
       "notes": ""
     },
     {
@@ -2695,9 +2497,7 @@
       "selectedIcon": "arrow-right",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/settings/feature/src/lib/settings-routing-rules.component.html"
-      ],
+      "files": ["libs/fabui-design/settings/feature/src/lib/settings-routing-rules.component.html"],
       "notes": ""
     },
     {
@@ -2707,9 +2507,7 @@
       "selectedIcon": "trash",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/settings/feature/src/lib/settings-routing-rules.component.html"
-      ],
+      "files": ["libs/fabui-design/settings/feature/src/lib/settings-routing-rules.component.html"],
       "notes": ""
     },
     {
@@ -2719,9 +2517,7 @@
       "selectedIcon": "path",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/settings/feature/src/lib/settings-routing-rules.component.html"
-      ],
+      "files": ["libs/fabui-design/settings/feature/src/lib/settings-routing-rules.component.html"],
       "notes": ""
     },
     {
@@ -2731,9 +2527,7 @@
       "selectedIcon": "file-text",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/settings/feature/src/lib/settings-templates.component.html"
-      ],
+      "files": ["libs/fabui-design/settings/feature/src/lib/settings-templates.component.html"],
       "notes": ""
     },
     {
@@ -2743,9 +2537,7 @@
       "selectedIcon": "user",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/settings/feature/src/lib/settings-templates.component.html"
-      ],
+      "files": ["libs/fabui-design/settings/feature/src/lib/settings-templates.component.html"],
       "notes": ""
     },
     {
@@ -2755,9 +2547,7 @@
       "selectedIcon": "clock",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/settings/feature/src/lib/settings-templates.component.html"
-      ],
+      "files": ["libs/fabui-design/settings/feature/src/lib/settings-templates.component.html"],
       "notes": ""
     },
     {
@@ -2767,9 +2557,7 @@
       "selectedIcon": "plus",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/settings/feature/src/lib/settings-tag-storybook.component.html"
-      ],
+      "files": ["libs/fabui-design/settings/feature/src/lib/settings-tag-storybook.component.html"],
       "notes": ""
     },
     {
@@ -2779,9 +2567,7 @@
       "selectedIcon": "arrows-clockwise",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/settings/feature/src/lib/settings-tag-storybook.component.html"
-      ],
+      "files": ["libs/fabui-design/settings/feature/src/lib/settings-tag-storybook.component.html"],
       "notes": ""
     },
     {
@@ -2791,9 +2577,7 @@
       "selectedIcon": "check-circle",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/settings/feature/src/lib/settings-tag-storybook.component.html"
-      ],
+      "files": ["libs/fabui-design/settings/feature/src/lib/settings-tag-storybook.component.html"],
       "notes": ""
     },
     {
@@ -2803,9 +2587,7 @@
       "selectedIcon": "x",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/settings/feature/src/lib/settings-tag-storybook.component.html"
-      ],
+      "files": ["libs/fabui-design/settings/feature/src/lib/settings-tag-storybook.component.html"],
       "notes": ""
     },
     {
@@ -2815,9 +2597,7 @@
       "selectedIcon": "file-arrow-down",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/settings/feature/src/lib/settings-tag-storybook.component.html"
-      ],
+      "files": ["libs/fabui-design/settings/feature/src/lib/settings-tag-storybook.component.html"],
       "notes": ""
     },
     {
@@ -2827,9 +2607,7 @@
       "selectedIcon": "funnel",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/settings/feature/src/lib/settings-tag-storybook.component.html"
-      ],
+      "files": ["libs/fabui-design/settings/feature/src/lib/settings-tag-storybook.component.html"],
       "notes": ""
     },
     {
@@ -2839,9 +2617,7 @@
       "selectedIcon": "flag",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/settings/feature/src/lib/settings-tag-storybook.component.html"
-      ],
+      "files": ["libs/fabui-design/settings/feature/src/lib/settings-tag-storybook.component.html"],
       "notes": ""
     },
     {
@@ -2851,9 +2627,7 @@
       "selectedIcon": "map-pin-area",
       "selectedFrom": "alternative",
       "usage": "",
-      "files": [
-        "libs/fabui-design/settings/feature/src/lib/settings-tag-storybook.component.html"
-      ],
+      "files": ["libs/fabui-design/settings/feature/src/lib/settings-tag-storybook.component.html"],
       "notes": ""
     },
     {
@@ -2863,9 +2637,7 @@
       "selectedIcon": "map-pin",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/settings/feature/src/lib/settings-tag-storybook.component.html"
-      ],
+      "files": ["libs/fabui-design/settings/feature/src/lib/settings-tag-storybook.component.html"],
       "notes": ""
     },
     {
@@ -2875,9 +2647,7 @@
       "selectedIcon": "user",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/settings/feature/src/lib/settings-tag-storybook.component.html"
-      ],
+      "files": ["libs/fabui-design/settings/feature/src/lib/settings-tag-storybook.component.html"],
       "notes": ""
     },
     {
@@ -2887,9 +2657,7 @@
       "selectedIcon": "star",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/settings/feature/src/lib/settings-tag-storybook.component.html"
-      ],
+      "files": ["libs/fabui-design/settings/feature/src/lib/settings-tag-storybook.component.html"],
       "notes": ""
     },
     {
@@ -2899,9 +2667,7 @@
       "selectedIcon": "clock",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/settings/feature/src/lib/settings-tag-storybook.component.html"
-      ],
+      "files": ["libs/fabui-design/settings/feature/src/lib/settings-tag-storybook.component.html"],
       "notes": ""
     },
     {
@@ -2911,9 +2677,7 @@
       "selectedIcon": "share",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/settings/feature/src/lib/settings-tag-storybook.component.html"
-      ],
+      "files": ["libs/fabui-design/settings/feature/src/lib/settings-tag-storybook.component.html"],
       "notes": ""
     },
     {
@@ -2935,9 +2699,7 @@
       "selectedIcon": "clock",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/shared/feature/src/lib/components/card/card.component.html"
-      ],
+      "files": ["libs/fabui-design/shared/feature/src/lib/components/card/card.component.html"],
       "notes": ""
     },
     {
@@ -2971,9 +2733,7 @@
       "selectedIcon": "check-circle",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/shared/feature/src/lib/components/card/card.component.html"
-      ],
+      "files": ["libs/fabui-design/shared/feature/src/lib/components/card/card.component.html"],
       "notes": ""
     },
     {
@@ -2983,9 +2743,7 @@
       "selectedIcon": "cube",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/shared/feature/src/lib/components/card/card.component.html"
-      ],
+      "files": ["libs/fabui-design/shared/feature/src/lib/components/card/card.component.html"],
       "notes": ""
     },
     {
@@ -3007,9 +2765,7 @@
       "selectedIcon": "hard-hat",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/shared/feature/src/lib/components/card/card.component.html"
-      ],
+      "files": ["libs/fabui-design/shared/feature/src/lib/components/card/card.component.html"],
       "notes": ""
     },
     {
@@ -3019,9 +2775,7 @@
       "selectedIcon": "map-pin",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/shared/feature/src/lib/components/card/card.component.html"
-      ],
+      "files": ["libs/fabui-design/shared/feature/src/lib/components/card/card.component.html"],
       "notes": ""
     },
     {
@@ -3043,9 +2797,7 @@
       "selectedIcon": "package",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/shared/feature/src/lib/components/card/card.component.html"
-      ],
+      "files": ["libs/fabui-design/shared/feature/src/lib/components/card/card.component.html"],
       "notes": ""
     },
     {
@@ -3055,9 +2807,7 @@
       "selectedIcon": "pencil",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/shared/feature/src/lib/components/card/card.component.html"
-      ],
+      "files": ["libs/fabui-design/shared/feature/src/lib/components/card/card.component.html"],
       "notes": ""
     },
     {
@@ -3067,9 +2817,7 @@
       "selectedIcon": "user",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/shared/feature/src/lib/components/card/card.component.html"
-      ],
+      "files": ["libs/fabui-design/shared/feature/src/lib/components/card/card.component.html"],
       "notes": ""
     },
     {
@@ -3079,9 +2827,7 @@
       "selectedIcon": "eye",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/shared/feature/src/lib/components/card/card.component.html"
-      ],
+      "files": ["libs/fabui-design/shared/feature/src/lib/components/card/card.component.html"],
       "notes": ""
     },
     {
@@ -3103,9 +2849,7 @@
       "selectedIcon": "x",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/shared/feature/src/lib/components/modal/modal.component.html"
-      ],
+      "files": ["libs/fabui-design/shared/feature/src/lib/components/modal/modal.component.html"],
       "notes": ""
     },
     {
@@ -3175,9 +2919,7 @@
       "selectedIcon": "arrows-in",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/shared/feature/src/lib/components/custom-panels/side-panel/side-panel.component.ts"
-      ],
+      "files": ["libs/fabui-design/shared/feature/src/lib/components/custom-panels/side-panel/side-panel.component.ts"],
       "notes": ""
     },
     {
@@ -3187,9 +2929,7 @@
       "selectedIcon": "browsers",
       "selectedFrom": "alternative",
       "usage": "",
-      "files": [
-        "libs/fabui-design/shared/feature/src/lib/components/custom-panels/side-panel/side-panel.component.ts"
-      ],
+      "files": ["libs/fabui-design/shared/feature/src/lib/components/custom-panels/side-panel/side-panel.component.ts"],
       "notes": ""
     },
     {
@@ -3235,9 +2975,7 @@
       "selectedIcon": "arrows-clockwise",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/shared/feature/src/lib/components/tag-badge/status-chip.component.ts"
-      ],
+      "files": ["libs/fabui-design/shared/feature/src/lib/components/tag-badge/status-chip.component.ts"],
       "notes": ""
     },
     {
@@ -3247,9 +2985,7 @@
       "selectedIcon": "prohibit",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/shared/feature/src/lib/components/tag-badge/status-chip.component.ts"
-      ],
+      "files": ["libs/fabui-design/shared/feature/src/lib/components/tag-badge/status-chip.component.ts"],
       "notes": ""
     },
     {
@@ -3259,9 +2995,7 @@
       "selectedIcon": "x-circle",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/shared/feature/src/lib/components/tag-badge/status-chip.component.ts"
-      ],
+      "files": ["libs/fabui-design/shared/feature/src/lib/components/tag-badge/status-chip.component.ts"],
       "notes": ""
     },
     {
@@ -3271,9 +3005,7 @@
       "selectedIcon": "check-circle",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/shared/feature/src/lib/components/tag-badge/status-chip.component.ts"
-      ],
+      "files": ["libs/fabui-design/shared/feature/src/lib/components/tag-badge/status-chip.component.ts"],
       "notes": ""
     },
     {
@@ -3283,9 +3015,7 @@
       "selectedIcon": "x-circle",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/shared/feature/src/lib/components/tag-badge/status-chip.component.ts"
-      ],
+      "files": ["libs/fabui-design/shared/feature/src/lib/components/tag-badge/status-chip.component.ts"],
       "notes": ""
     },
     {
@@ -3295,9 +3025,7 @@
       "selectedIcon": "info",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/shared/feature/src/lib/components/tag-badge/status-chip.component.ts"
-      ],
+      "files": ["libs/fabui-design/shared/feature/src/lib/components/tag-badge/status-chip.component.ts"],
       "notes": ""
     },
     {
@@ -3307,9 +3035,7 @@
       "selectedIcon": "map-pin",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/shared/feature/src/lib/components/tag-badge/tag-badge.component.html"
-      ],
+      "files": ["libs/fabui-design/shared/feature/src/lib/components/tag-badge/tag-badge.component.html"],
       "notes": ""
     },
     {
@@ -3319,9 +3045,7 @@
       "selectedIcon": "pause-circle",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/shared/feature/src/lib/components/tag-badge/status-chip.component.ts"
-      ],
+      "files": ["libs/fabui-design/shared/feature/src/lib/components/tag-badge/status-chip.component.ts"],
       "notes": ""
     },
     {
@@ -3331,9 +3055,7 @@
       "selectedIcon": "star",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/shared/feature/src/lib/components/tag-badge/status-chip.component.ts"
-      ],
+      "files": ["libs/fabui-design/shared/feature/src/lib/components/tag-badge/status-chip.component.ts"],
       "notes": ""
     },
     {
@@ -3343,9 +3065,7 @@
       "selectedIcon": "clock",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/shared/feature/src/lib/components/tag-badge/status-chip.component.ts"
-      ],
+      "files": ["libs/fabui-design/shared/feature/src/lib/components/tag-badge/status-chip.component.ts"],
       "notes": ""
     },
     {
@@ -3355,9 +3075,7 @@
       "selectedIcon": "arrow-left",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/focus/feature/src/lib/components/focus/focus.component.html"
-      ],
+      "files": ["libs/fabui-design/focus/feature/src/lib/components/focus/focus.component.html"],
       "notes": ""
     },
     {
@@ -3367,9 +3085,7 @@
       "selectedIcon": "<i-class=\"modus-icon-lightning\"></i>",
       "selectedFrom": "custom",
       "usage": "",
-      "files": [
-        "libs/fabui-design/focus/feature/src/lib/components/focus/focus.component.html"
-      ],
+      "files": ["libs/fabui-design/focus/feature/src/lib/components/focus/focus.component.html"],
       "notes": ""
     },
     {
@@ -3379,9 +3095,7 @@
       "selectedIcon": "caret-left",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/focus/feature/src/lib/components/focus/focus.component.html"
-      ],
+      "files": ["libs/fabui-design/focus/feature/src/lib/components/focus/focus.component.html"],
       "notes": ""
     },
     {
@@ -3391,9 +3105,7 @@
       "selectedIcon": "list-bullets",
       "selectedFrom": "alternative",
       "usage": "",
-      "files": [
-        "libs/fabui-design/focus/feature/src/lib/components/focus/focus.component.html"
-      ],
+      "files": ["libs/fabui-design/focus/feature/src/lib/components/focus/focus.component.html"],
       "notes": ""
     },
     {
@@ -3403,9 +3115,7 @@
       "selectedIcon": "gear",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/focus/feature/src/lib/components/focus/focus.component.html"
-      ],
+      "files": ["libs/fabui-design/focus/feature/src/lib/components/focus/focus.component.html"],
       "notes": ""
     },
     {
@@ -3415,9 +3125,7 @@
       "selectedIcon": "arrow-left",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/viewer-3d/feature/src/lib/viewer-3d.component.html"
-      ],
+      "files": ["libs/fabui-design/viewer-3d/feature/src/lib/viewer-3d.component.html"],
       "notes": ""
     },
     {
@@ -3427,9 +3135,7 @@
       "selectedIcon": "cube",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/viewer-3d/feature/src/lib/viewer-3d.component.html"
-      ],
+      "files": ["libs/fabui-design/viewer-3d/feature/src/lib/viewer-3d.component.html"],
       "notes": ""
     },
     {
@@ -3439,9 +3145,7 @@
       "selectedIcon": "database",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/viewer-3d/feature/src/lib/viewer-3d.component.html"
-      ],
+      "files": ["libs/fabui-design/viewer-3d/feature/src/lib/viewer-3d.component.html"],
       "notes": ""
     },
     {
@@ -3451,9 +3155,7 @@
       "selectedIcon": "gear",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/viewer-3d/feature/src/lib/viewer-3d.component.ts"
-      ],
+      "files": ["libs/fabui-design/viewer-3d/feature/src/lib/viewer-3d.component.ts"],
       "notes": ""
     },
     {
@@ -3463,9 +3165,7 @@
       "selectedIcon": "arrows-clockwise",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/viewer-3d/feature/src/lib/viewer-3d.component.html"
-      ],
+      "files": ["libs/fabui-design/viewer-3d/feature/src/lib/viewer-3d.component.html"],
       "notes": ""
     },
     {
@@ -3475,9 +3175,7 @@
       "selectedIcon": "eye-slash",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/viewer-3d/feature/src/lib/viewer-3d.component.html"
-      ],
+      "files": ["libs/fabui-design/viewer-3d/feature/src/lib/viewer-3d.component.html"],
       "notes": ""
     },
     {
@@ -3559,9 +3257,7 @@
       "selectedIcon": "tree-structure",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/viewer-3d/feature/src/lib/components/assembly-panel/assembly-panel.component.html"
-      ],
+      "files": ["libs/fabui-design/viewer-3d/feature/src/lib/components/assembly-panel/assembly-panel.component.html"],
       "notes": ""
     },
     {
@@ -3571,9 +3267,7 @@
       "selectedIcon": "check-circle",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/viewer-3d/feature/src/lib/components/assembly-panel/assembly-panel.component.html"
-      ],
+      "files": ["libs/fabui-design/viewer-3d/feature/src/lib/components/assembly-panel/assembly-panel.component.html"],
       "notes": ""
     },
     {
@@ -3583,9 +3277,7 @@
       "selectedIcon": "cube-focus",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/viewer-3d/feature/src/lib/components/assembly-panel/assembly-panel.component.html"
-      ],
+      "files": ["libs/fabui-design/viewer-3d/feature/src/lib/components/assembly-panel/assembly-panel.component.html"],
       "notes": ""
     },
     {
@@ -3595,9 +3287,7 @@
       "selectedIcon": "highlighter",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/viewer-3d/feature/src/lib/components/assembly-panel/assembly-panel.component.html"
-      ],
+      "files": ["libs/fabui-design/viewer-3d/feature/src/lib/components/assembly-panel/assembly-panel.component.html"],
       "notes": ""
     },
     {
@@ -3607,9 +3297,7 @@
       "selectedIcon": "archive",
       "selectedFrom": "alternative",
       "usage": "",
-      "files": [
-        "libs/fabui-design/viewer-3d/feature/src/lib/components/assembly-panel/assembly-panel.component.html"
-      ],
+      "files": ["libs/fabui-design/viewer-3d/feature/src/lib/components/assembly-panel/assembly-panel.component.html"],
       "notes": ""
     },
     {
@@ -3619,9 +3307,7 @@
       "selectedIcon": "tag",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/viewer-3d/feature/src/lib/components/assembly-panel/assembly-panel.component.html"
-      ],
+      "files": ["libs/fabui-design/viewer-3d/feature/src/lib/components/assembly-panel/assembly-panel.component.html"],
       "notes": ""
     },
     {
@@ -3631,9 +3317,7 @@
       "selectedIcon": "hand-pointing",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/viewer-3d/feature/src/lib/components/assembly-panel/assembly-panel.component.html"
-      ],
+      "files": ["libs/fabui-design/viewer-3d/feature/src/lib/components/assembly-panel/assembly-panel.component.html"],
       "notes": ""
     },
     {
@@ -3643,9 +3327,7 @@
       "selectedIcon": "eye",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/viewer-3d/feature/src/lib/components/assembly-panel/assembly-panel.component.html"
-      ],
+      "files": ["libs/fabui-design/viewer-3d/feature/src/lib/components/assembly-panel/assembly-panel.component.html"],
       "notes": ""
     },
     {
@@ -4019,9 +3701,7 @@
       "selectedIcon": "x-circle",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/viewer-3d/feature/src/lib/components/model-panel/bom-tab/bom-tab.component.html"
-      ],
+      "files": ["libs/fabui-design/viewer-3d/feature/src/lib/components/model-panel/bom-tab/bom-tab.component.html"],
       "notes": ""
     },
     {
@@ -4031,9 +3711,7 @@
       "selectedIcon": "list-bullets",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/viewer-3d/feature/src/lib/components/model-panel/bom-tab/bom-tab.component.html"
-      ],
+      "files": ["libs/fabui-design/viewer-3d/feature/src/lib/components/model-panel/bom-tab/bom-tab.component.html"],
       "notes": ""
     },
     {
@@ -4043,9 +3721,7 @@
       "selectedIcon": "arrow-clockwise",
       "selectedFrom": "alternative",
       "usage": "",
-      "files": [
-        "libs/fabui-design/viewer-3d/feature/src/lib/components/model-panel/bom-tab/bom-tab.component.html"
-      ],
+      "files": ["libs/fabui-design/viewer-3d/feature/src/lib/components/model-panel/bom-tab/bom-tab.component.html"],
       "notes": ""
     },
     {
@@ -4103,9 +3779,7 @@
       "selectedIcon": "plus-circle",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/viewer-3d/feature/src/lib/components/bom-panel/bom-grid/bom-grid.component.html"
-      ],
+      "files": ["libs/fabui-design/viewer-3d/feature/src/lib/components/bom-panel/bom-grid/bom-grid.component.html"],
       "notes": ""
     },
     {
@@ -4115,9 +3789,7 @@
       "selectedIcon": "x",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/viewer-3d/feature/src/lib/components/bom-panel/bom-grid/bom-grid.component.html"
-      ],
+      "files": ["libs/fabui-design/viewer-3d/feature/src/lib/components/bom-panel/bom-grid/bom-grid.component.html"],
       "notes": ""
     },
     {
@@ -4127,9 +3799,7 @@
       "selectedIcon": "columns",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/viewer-3d/feature/src/lib/components/bom-panel/bom-grid/bom-grid.component.html"
-      ],
+      "files": ["libs/fabui-design/viewer-3d/feature/src/lib/components/bom-panel/bom-grid/bom-grid.component.html"],
       "notes": ""
     },
     {
@@ -4139,9 +3809,7 @@
       "selectedIcon": "file-text",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/viewer-3d/feature/src/lib/components/bom-panel/bom-grid/bom-grid.component.html"
-      ],
+      "files": ["libs/fabui-design/viewer-3d/feature/src/lib/components/bom-panel/bom-grid/bom-grid.component.html"],
       "notes": ""
     },
     {
@@ -4151,9 +3819,7 @@
       "selectedIcon": "download",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/viewer-3d/feature/src/lib/components/bom-panel/bom-grid/bom-grid.component.html"
-      ],
+      "files": ["libs/fabui-design/viewer-3d/feature/src/lib/components/bom-panel/bom-grid/bom-grid.component.html"],
       "notes": ""
     },
     {
@@ -4163,9 +3829,7 @@
       "selectedIcon": "funnel",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/viewer-3d/feature/src/lib/components/bom-panel/bom-grid/bom-grid.component.html"
-      ],
+      "files": ["libs/fabui-design/viewer-3d/feature/src/lib/components/bom-panel/bom-grid/bom-grid.component.html"],
       "notes": ""
     },
     {
@@ -4175,9 +3839,7 @@
       "selectedIcon": "folder-plus",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/viewer-3d/feature/src/lib/components/bom-panel/bom-grid/bom-grid.component.html"
-      ],
+      "files": ["libs/fabui-design/viewer-3d/feature/src/lib/components/bom-panel/bom-grid/bom-grid.component.html"],
       "notes": ""
     },
     {
@@ -4187,9 +3849,7 @@
       "selectedIcon": "eye",
       "selectedFrom": "recommended",
       "usage": "",
-      "files": [
-        "libs/fabui-design/viewer-3d/feature/src/lib/components/bom-panel/bom-grid/bom-grid.component.html"
-      ],
+      "files": ["libs/fabui-design/viewer-3d/feature/src/lib/components/bom-panel/bom-grid/bom-grid.component.html"],
       "notes": ""
     },
     {
@@ -4626,7 +4286,9 @@
       "selectedIcon": "kanban",
       "selectedFrom": "explicit",
       "usage": "fabui-work-packages-filter-bar board button when Modus icons set is new (modus-icon-kanban)",
-      "files": ["libs/fabui-design/work-packages/feature/src/lib/components/work-packages/filter-bar/work-packages-filter-bar.component.html"],
+      "files": [
+        "libs/fabui-design/work-packages/feature/src/lib/components/work-packages/filter-bar/work-packages-filter-bar.component.html"
+      ],
       "notes": "Identity mapping so IconModeService applies --modus-icon-kanban mask in new mode."
     },
     {
@@ -4636,7 +4298,9 @@
       "selectedIcon": "square-split-horizontal",
       "selectedFrom": "explicit",
       "usage": "fabui-work-packages-filter-bar column chooser when Modus icons set is new (modus-icon-square-split-horizontal)",
-      "files": ["libs/fabui-design/work-packages/feature/src/lib/components/work-packages/filter-bar/work-packages-filter-bar.component.html"],
+      "files": [
+        "libs/fabui-design/work-packages/feature/src/lib/components/work-packages/filter-bar/work-packages-filter-bar.component.html"
+      ],
       "notes": "Identity mapping so IconModeService applies --modus-icon-square-split-horizontal mask in new mode."
     }
   ]

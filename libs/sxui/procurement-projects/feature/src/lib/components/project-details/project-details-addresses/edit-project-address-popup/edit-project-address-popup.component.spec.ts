@@ -56,7 +56,7 @@ describe('EditProjectAddressPopupComponent', () => {
       providers: [
         { provide: ProjectsFacade, useValue: projectsFacade },
         { provide: StateService, useValue: stateService },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });

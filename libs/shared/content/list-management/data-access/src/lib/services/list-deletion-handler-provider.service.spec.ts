@@ -26,7 +26,10 @@ describe('ListItemResolverProvider', () => {
 
   describe('getCurrentHandler', () => {
     it('should return the handler that matches the current scope', () => {
-      mockHandlers = [{ scope: 'A', canDelete: jest.fn() }, { scope: 'B', canDelete: jest.fn() }];
+      mockHandlers = [
+        { scope: 'A', canDelete: jest.fn() },
+        { scope: 'B', canDelete: jest.fn() },
+      ];
       const scopeService = TestBed.inject(ScopeService);
       jest.spyOn(scopeService, 'scope', 'get').mockReturnValue('A');
 

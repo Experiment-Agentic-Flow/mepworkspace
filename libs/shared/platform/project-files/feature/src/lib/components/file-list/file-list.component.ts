@@ -5,7 +5,7 @@ import { ConnectFileOrFolderItem } from '@hcworkspace/shared/estimating/drawings
   selector: 'mep-file-list',
   templateUrl: './file-list.component.html',
   styleUrls: ['./file-list.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class FileListComponent {
   @Input() fileName: string;

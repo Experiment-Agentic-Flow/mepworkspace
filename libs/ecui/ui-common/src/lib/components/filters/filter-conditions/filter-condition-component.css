@@ -1,9 +1,9 @@
 .condition-input {
-    width: 100%; 
-    height: 32px; 
-    padding-left: 0.75em; 
-    padding-right: 0.75em; 
-    font-size: 14px; 
-    border: 1px solid #BFBFC6;
-    border-radius: 2px;
+  width: 100%;
+  height: 32px;
+  padding-left: 0.75em;
+  padding-right: 0.75em;
+  font-size: 14px;
+  border: 1px solid #bfbfc6;
+  border-radius: 2px;
 }

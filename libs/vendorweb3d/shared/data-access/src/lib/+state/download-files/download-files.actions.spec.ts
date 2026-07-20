@@ -26,8 +26,8 @@ describe('DownloadFilesActions Actions', () => {
 
   it('should create downloadFiles action with payload', () => {
     const params = [
-      { 
-        productId: 1, 
+      {
+        productId: 1,
         files: [
           {
             id: 'file1',
@@ -37,8 +37,8 @@ describe('DownloadFilesActions Actions', () => {
             fileType: 'itm',
             applicationVersion: null,
           },
-        ]
-      }
+        ],
+      },
     ];
     const challenge = 'jbereuvuio388483u93u4t0innorbinrb';
     const action = DownloadFilesActions.downloadFiles({ params, challenge });
@@ -51,9 +51,9 @@ describe('DownloadFilesActions Actions', () => {
       {
         productId: 1,
         path: '',
-        downloadPath: { 
-          advanced: '', 
-          basic: '' 
+        downloadPath: {
+          advanced: '',
+          basic: '',
         },
         fileDownloads: [
           {
@@ -63,7 +63,7 @@ describe('DownloadFilesActions Actions', () => {
             fileType: 'itm',
             applicationVersion: null,
           },
-        ]
+        ],
       } as DownloadFile,
     ];
     const action = DownloadFilesActions.downloadFilesSuccess({ downloadFiles });

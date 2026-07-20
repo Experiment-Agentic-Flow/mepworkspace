@@ -13,7 +13,7 @@ export class TakeoffSelectedReplacementItemGridConfig {
 
   constructor(
     private columnDefinitions: TakeoffSelectedReplacementItemGridColumnDefinition,
-    private  hcuiEstimatesApi: HcuiEstimatesApi
+    private hcuiEstimatesApi: HcuiEstimatesApi
   ) {
     this.options = createGridOptions({
       columns: this.getGridColumns(),

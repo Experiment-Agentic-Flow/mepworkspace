@@ -26,10 +26,7 @@ const createAssembly = (overrides: Partial<IAssembly> = {}): IAssembly => ({
 describe('assembliesQuery', () => {
   const state: AssembliesState = {
     ...initialState,
-    assemblies: [
-      createAssembly({ id: 'asm-1' }),
-      createAssembly({ id: 'asm-2', color: '#0000ff' }),
-    ],
+    assemblies: [createAssembly({ id: 'asm-1' }), createAssembly({ id: 'asm-2', color: '#0000ff' })],
     loading: true,
     error: 'oops',
     selectedPartIds: ['p1', 'p2'],

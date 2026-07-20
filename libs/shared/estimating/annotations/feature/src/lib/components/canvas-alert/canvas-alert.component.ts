@@ -4,7 +4,7 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
   selector: 'mep-canvas-alert',
   templateUrl: './canvas-alert.component.html',
   styleUrls: ['./canvas-alert.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class CanvasAlertComponent {
   @Input() message: string;

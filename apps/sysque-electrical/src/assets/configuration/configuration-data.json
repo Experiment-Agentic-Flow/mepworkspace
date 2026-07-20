@@ -1,8 +1,8 @@
 {
   "buildingDataService": {
-    "DevelopmentDomain":  "https://dev-buildingdata.mepdevelopment.net",
-    "StagingDomain":      "https://stg-buildingdata.trimbleplatform.net",
-    "ProductionDomain":   "https://buildingdata.trimbleplatform.net",
-    "LocalHost":          "http://localhost:61618"
+    "DevelopmentDomain": "https://dev-buildingdata.mepdevelopment.net",
+    "StagingDomain": "https://stg-buildingdata.trimbleplatform.net",
+    "ProductionDomain": "https://buildingdata.trimbleplatform.net",
+    "LocalHost": "http://localhost:61618"
   }
 }

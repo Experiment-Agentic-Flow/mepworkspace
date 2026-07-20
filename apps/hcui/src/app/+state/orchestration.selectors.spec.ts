@@ -3,9 +3,7 @@ import { orchestrationQuery } from './orchestration.selectors';
 describe('Orchestration Selectors', () => {
   it('should select the feature state', () => {
     const expectedState = {
-      actionsWithFeatureFlag: [
-
-      ],
+      actionsWithFeatureFlag: [],
     };
     const storeState = {
       orchestration: expectedState,
@@ -18,9 +16,7 @@ describe('Orchestration Selectors', () => {
 
   it('should select the actionsWithFeatureFlag from state', () => {
     const expectedState = {
-      actionsWithFeatureFlag: [
-  
-      ],
+      actionsWithFeatureFlag: [],
     };
     const storeState = {
       orchestration: expectedState,

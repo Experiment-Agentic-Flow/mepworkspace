@@ -6,7 +6,11 @@ import {
   ContentListManagementFacade,
   ContextFacade,
 } from '@hcworkspace/shared/content/list-management/data-access';
-import { ImportOption, ListItemOptions, createContentListOptions } from '@hcworkspace/shared/content/list-management/model';
+import {
+  ImportOption,
+  ListItemOptions,
+  createContentListOptions,
+} from '@hcworkspace/shared/content/list-management/model';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
@@ -38,7 +42,7 @@ describe('ContentListContainerComponent', () => {
         { provide: ContentListFacade, useFactory: () => contentListFacade },
         { provide: ContextFacade, useFactory: () => contextFacade },
         { provide: ContentListManagementFacade, useFactory: () => contentListManagementFacade },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   }));
