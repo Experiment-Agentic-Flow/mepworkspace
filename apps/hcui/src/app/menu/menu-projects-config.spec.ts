@@ -9,7 +9,6 @@ import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-acces
 import { StoreModule } from '@ngrx/store';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
-import { MyContentMenuService } from '../services/my-content-menu.service';
 import { MenuDefinition } from './menu-definition';
 import { MenuProjectsConfig } from './menu-projects-config';
 import { AllEstimatesMenuService } from '../services/all-estimates-menu.service';
@@ -41,10 +40,9 @@ describe('MenuProjectsConfig', () => {
     myDistributors() {
       return { id: 'menuMyDistributors' } as Menu;
     },
-  };
-
-  const myContentMenuServiceStub = {
-    myContentManagement$: of({ id: 'menuMycontent' } as Menu),
+    myContent() {
+      return { id: 'menuMycontent' } as Menu;
+    },
   };
 
   const projectsFacadeStub = {
@@ -64,10 +62,6 @@ describe('MenuProjectsConfig', () => {
         {
           provide: MenuDefinition,
           useFactory: () => MockService(MenuDefinition, menuDefinitionOverrides),
-        },
-        {
-          provide: MyContentMenuService,
-          useFactory: () => MockService(MyContentMenuService, myContentMenuServiceStub),
         },
         {
           provide: AllEstimatesMenuService,
