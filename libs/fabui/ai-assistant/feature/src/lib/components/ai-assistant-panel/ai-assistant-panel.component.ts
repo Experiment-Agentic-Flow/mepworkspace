@@ -14,6 +14,7 @@ import {
   ChatUiVariants,
   ContentVariants,
   listenToChatUi,
+  updateConfig,
 } from '@trimble-agentic-external-npm-local/agentic-platform-sdk-iframe-typescript';
 import { firstValueFrom, filter } from 'rxjs';
 import { AiAssistantFacade, AiToolBridgeService } from '@hcworkspace/fabui/ai-assistant/data-access';
@@ -52,6 +53,8 @@ export class AiAssistantPanelComponent implements OnDestroy {
   private iframeElement?: HTMLIFrameElement;
   private boundIframe?: HTMLIFrameElement;
   private cleanupListener?: () => void;
+  private readonly colorSchemeQuery = window.matchMedia('(prefers-color-scheme: dark)');
+  private readonly onColorSchemeChange = (): void => this.pushConfigToIframe();
 
   readonly chatUiSrc: SafeResourceUrl = this.sanitizer.bypassSecurityTrustResourceUrl(
     CHAT_UI_URLS[this.config.chatUiEnvironment]
@@ -62,6 +65,8 @@ export class AiAssistantPanelComponent implements OnDestroy {
   }
 
   constructor() {
+    this.colorSchemeQuery.addEventListener('change', this.onColorSchemeChange);
+
     effect(() => {
       const isOpen = this.facade.isPanelOpen();
 
@@ -85,29 +90,12 @@ export class AiAssistantPanelComponent implements OnDestroy {
 
     this.disposeListener();
 
-    const chatUiConfig: ChatUiConfiguration = {
-      environment: this.config.chatUiEnvironment,
-      agentId: this.config.agentId,
-      uiConfig: {
-        variant: ChatUiVariants.Full,
-        theme: 'light',
-        contentVariant: ContentVariants.Chat,
-        chatInput: {
-          buttons: [],
-          hideModelSelection: false,
-        },
-      },
-      localization: {
-        locale: 'en-US',
-      },
-    };
-
     try {
       this.cleanupListener = listenToChatUi(
         this.iframeElement,
         this.targetOrigin,
         // Config provider — called by the iframe when it mounts
-        () => chatUiConfig,
+        () => this.buildChatUiConfig(),
         // Token provider — supplies the current TID JWT
         () =>
           firstValueFrom(
@@ -129,6 +117,42 @@ export class AiAssistantPanelComponent implements OnDestroy {
     }
   }
 
+  private buildChatUiConfig(): ChatUiConfiguration {
+    return {
+      environment: this.config.chatUiEnvironment,
+      agentId: this.config.agentId,
+      uiConfig: {
+        variant: ChatUiVariants.Full,
+        theme: this.getHostTheme(),
+        contentVariant: ContentVariants.Chat,
+        chatInput: {
+          buttons: [],
+          hideModelSelection: false,
+        },
+      },
+      localization: {
+        locale: 'en-US',
+      },
+    };
+  }
+
+  /** fabui follows system color scheme (see apps/fabui styles). */
+  private getHostTheme(): 'light' | 'dark' {
+    return this.colorSchemeQuery.matches ? 'dark' : 'light';
+  }
+
+  private pushConfigToIframe(): void {
+    if (!this.iframeElement || !this.facade.isPanelOpen() || !this.cleanupListener) {
+      return;
+    }
+
+    try {
+      updateConfig(this.iframeElement, this.targetOrigin, this.buildChatUiConfig());
+    } catch (error) {
+      console.error('[AiAssistantPanel] Failed to update chat UI config', error);
+    }
+  }
+
   private disposeListener(): void {
     this.cleanupListener?.();
     this.cleanupListener = undefined;
@@ -136,6 +160,7 @@ export class AiAssistantPanelComponent implements OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.colorSchemeQuery.removeEventListener('change', this.onColorSchemeChange);
     this.disposeListener();
   }
 }
