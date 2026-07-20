@@ -11,22 +11,16 @@ describe('ManageDialogComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [
-        FormsModule,
-        ManageDialogComponent
-      ],
+      imports: [FormsModule, ManageDialogComponent],
       declarations: [UniqueItemNameDirective],
-      providers: [
-        provideZoneChangeDetection()
-      ]
-    })
-      .compileComponents();
+      providers: [provideZoneChangeDetection()],
+    }).compileComponents();
 
     TestBed.overrideComponent(ManageDialogComponent, {
       set: {
         imports: [],
-        schemas: [CUSTOM_ELEMENTS_SCHEMA]
-      }
+        schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      },
     });
   }));
 

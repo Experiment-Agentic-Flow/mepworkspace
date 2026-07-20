@@ -6,10 +6,14 @@ import { ContractorCustomCellTemplateComponent } from './contractor-custom-cell-
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
-    <dxi-data-grid-column [dataField]="dataField" [caption]="caption" cellTemplate="customCellTemplate"></dxi-data-grid-column>
+    <dxi-data-grid-column
+      [dataField]="dataField"
+      [caption]="caption"
+      cellTemplate="customCellTemplate"
+    ></dxi-data-grid-column>
     <mep-contractor-custom-cell-template></mep-contractor-custom-cell-template>
   </dx-data-grid>`,
-  standalone: false
+  standalone: false,
 })
 class WrapperComponent {
   dataSource = [
@@ -97,9 +101,7 @@ describe('CustomTemplateComponent', () => {
     TestBed.configureTestingModule({
       imports: [DxDataGridModule, DxTemplateModule],
       declarations: [ContractorCustomCellTemplateComponent, WrapperComponent],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   }));
 

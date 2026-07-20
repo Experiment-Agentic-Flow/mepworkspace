@@ -88,5 +88,4 @@ describe('DrawingCompareApiService', () => {
       expect(drawingCompareFacade.hideDrawingCompareSidePanel).toHaveBeenCalled();
     });
   });
-  
 });

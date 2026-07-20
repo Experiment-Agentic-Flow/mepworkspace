@@ -271,9 +271,7 @@ describe('ManagePropertyRowComponent', () => {
       component.ngOnChanges({ dataSource: new SimpleChange(null, data, true) });
 
       // Act & Assert — no dispose method on plain array, should not throw
-      expect(() =>
-        component.ngOnChanges({ dataSource: new SimpleChange(data, data, false) })
-      ).not.toThrow();
+      expect(() => component.ngOnChanges({ dataSource: new SimpleChange(data, data, false) })).not.toThrow();
       expect(component.listDataSource).toBe(data);
     });
   });

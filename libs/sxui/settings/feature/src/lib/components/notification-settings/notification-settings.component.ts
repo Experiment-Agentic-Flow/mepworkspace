@@ -13,7 +13,7 @@ import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog'
   selector: 'mep-notification-settings',
   templateUrl: './notification-settings.component.html',
   styleUrls: ['./notification-settings.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class NotificationSettingsComponent implements OnDestroy {
   processingOptions: ProcessingOption[] = mockData.processingOptionsData;

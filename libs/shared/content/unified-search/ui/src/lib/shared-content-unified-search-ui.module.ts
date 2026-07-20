@@ -2,7 +2,14 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { DxDataGridModule, DxListModule, DxPopupModule, DxScrollViewModule, DxTooltipModule, DxTreeListModule } from 'devextreme-angular';
+import {
+  DxDataGridModule,
+  DxListModule,
+  DxPopupModule,
+  DxScrollViewModule,
+  DxTooltipModule,
+  DxTreeListModule,
+} from 'devextreme-angular';
 import { TranslocoModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { SearchBarComponent } from './default-components/search-bar/search-bar.component';
@@ -43,7 +50,7 @@ import { SearchResultDetailsGridComponent } from './default-components/search-re
     SharedUserInterfaceMepSpinnerModule,
     DataLoadErrorComponent,
     DxListModule,
-    SearchResultDetailsGridComponent
+    SearchResultDetailsGridComponent,
   ],
   exports: [
     SearchBarComponent,
@@ -55,7 +62,7 @@ import { SearchResultDetailsGridComponent } from './default-components/search-re
     SearchFilterTreeComponent,
     ResultsGridColumnFilterComponent,
     SearchResultsTotalCountComponent,
-    SearchResultDetailsGridComponent
+    SearchResultDetailsGridComponent,
   ],
   declarations: [
     SearchBarComponent,
@@ -66,7 +73,7 @@ import { SearchResultDetailsGridComponent } from './default-components/search-re
     AppliedResultFilterComponent,
     SearchFilterTreeComponent,
     ResultsGridColumnFilterComponent,
-    SearchResultsTotalCountComponent
+    SearchResultsTotalCountComponent,
   ],
 })
 export class SharedContentUnifiedSearchUiModule {}

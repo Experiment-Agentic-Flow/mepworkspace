@@ -18,7 +18,7 @@ describe('UserNameFormatPipe', () => {
       firstName: 'Vlad',
       lastName: 'Dancu',
       tsoUserId: 12345,
-      userStatus: 'Active'
+      userStatus: 'Active',
     };
 
     const result = pipe.transform(user);

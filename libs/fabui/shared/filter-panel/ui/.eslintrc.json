@@ -29,10 +29,7 @@
             "depConstraints": [
               {
                 "sourceTag": "scope:fabui-shared-filter-panel",
-                "onlyDependOnLibsWithTags": [
-                  "scope:fabui-shared-filter-panel",
-                  "scope:shared"
-                ]
+                "onlyDependOnLibsWithTags": ["scope:fabui-shared-filter-panel", "scope:shared"]
               }
             ]
           }

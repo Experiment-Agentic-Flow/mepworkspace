@@ -23,14 +23,14 @@ This skill provides comprehensive architectural guidance for the MEP workspace N
 
 Enforced by eslint `@nx/enforce-module-boundaries` depConstraints in `.eslintrc.json`.
 
-| Type        | Directory Pattern           | Purpose                                                | Allowed Dependencies                  |
-| ----------- | --------------------------- | ------------------------------------------------------ | ------------------------------------- |
-| feature     | `.../{feature}/feature`     | Orchestrating (smart) components & feature composition | ui, data-access, util, model, api     |
-| ui          | `.../{feature}/ui`          | Presentational / dumb components                       | ui, util, model                       |
-| data-access | `.../{feature}/data-access` | State (NgRx), facades, services, queries, effects      | data-access, util, model, api         |
-| util        | `.../{feature}/util`        | Pure functions, mappers, lightweight helpers           | util, model                           |
-| api         | `.../{feature}/api`         | Typed API contracts (interfaces, DTOs), adapters       | model                                 |
-| model       | `.../{feature}/model`       | Domain interfaces and types (no logic)                 | nothing                               |
+| Type        | Directory Pattern           | Purpose                                                | Allowed Dependencies              |
+| ----------- | --------------------------- | ------------------------------------------------------ | --------------------------------- |
+| feature     | `.../{feature}/feature`     | Orchestrating (smart) components & feature composition | ui, data-access, util, model, api |
+| ui          | `.../{feature}/ui`          | Presentational / dumb components                       | ui, util, model                   |
+| data-access | `.../{feature}/data-access` | State (NgRx), facades, services, queries, effects      | data-access, util, model, api     |
+| util        | `.../{feature}/util`        | Pure functions, mappers, lightweight helpers           | util, model                       |
+| api         | `.../{feature}/api`         | Typed API contracts (interfaces, DTOs), adapters       | model                             |
+| model       | `.../{feature}/model`       | Domain interfaces and types (no logic)                 | nothing                           |
 
 **Optional types** (only if already in use): `testing`, `config`. Keep minimal to avoid taxonomy bloat.
 
@@ -56,6 +56,7 @@ Feature Layer (Smart Components)
 ```
 
 **Rules**:
+
 - All library dependencies must follow Nx module boundaries enforced in `.eslintrc.json`
 - No circular imports; respect the layering hierarchy
 - Cross-domain feature imports are forbidden; use API contracts instead
@@ -68,11 +69,7 @@ Add tags in each `project.json` for enforcement and discoverability:
 ```jsonc
 {
   "name": "hcui-estimate-data-access",
-  "tags": [
-    "domain:hcui",
-    "type:data-access",
-    "scope:lib"
-  ]
+  "tags": ["domain:hcui", "type:data-access", "scope:lib"],
 }
 ```
 
@@ -83,24 +80,24 @@ Add tags in each `project.json` for enforcement and discoverability:
 
 ### Cross-Domain Sharing (Boundary Anti-Patterns)
 
-| Smell | Why It's Bad | Solution |
-|-------|------------|----------|
-| Feature importing another feature's component directly | Tight coupling | Move shared piece to ui or api lib in shared domain |
-| Data-access importing feature component | Violates layering | Extract interface/event contract in api lib |
-| Wildcard barrel (`export *`) across feature root | Accidental exposure | Explicit exports in `index.ts` |
-| Util holding stateful singletons | Hidden global state | Move to data-access service |
+| Smell                                                  | Why It's Bad        | Solution                                            |
+| ------------------------------------------------------ | ------------------- | --------------------------------------------------- |
+| Feature importing another feature's component directly | Tight coupling      | Move shared piece to ui or api lib in shared domain |
+| Data-access importing feature component                | Violates layering   | Extract interface/event contract in api lib         |
+| Wildcard barrel (`export *`) across feature root       | Accidental exposure | Explicit exports in `index.ts`                      |
+| Util holding stateful singletons                       | Hidden global state | Move to data-access service                         |
 
 ## Naming Conventions
 
 Use consistent, path-based naming. Short names with intentional hierarchy.
 
-| Artifact        | Example                                  | Pattern                    |
-| --------------- | ---------------------------------------- | -------------------------- |
-| Feature lib     | `hcui-takeoff-graphical-feature`         | `{domain}-{feature}-feature` |
-| UI lib          | `shared-navigation-ui`                   | `{domain}-{feature}-ui`    |
+| Artifact        | Example                                  | Pattern                          |
+| --------------- | ---------------------------------------- | -------------------------------- |
+| Feature lib     | `hcui-takeoff-graphical-feature`         | `{domain}-{feature}-feature`     |
+| UI lib          | `shared-navigation-ui`                   | `{domain}-{feature}-ui`          |
 | Data access lib | `shared-estimating-drawings-data-access` | `{domain}-{feature}-data-access` |
-| Util lib        | `shared-datetime-util`                   | `{domain}-{feature}-util`  |
-| API lib         | `shared-estimate-api`                    | `{domain}-{feature}-api`   |
+| Util lib        | `shared-datetime-util`                   | `{domain}-{feature}-util`        |
+| API lib         | `shared-estimate-api`                    | `{domain}-{feature}-api`         |
 
 **Guideline**: Avoid duplicating domain name inside feature segment (already implied by path).
 
@@ -120,42 +117,43 @@ libs/livecount-estimate-ui-lib/
 ```
 
 **Command example**:
+
 ```bash
 npx nx g @nx/angular:lib estimate/feature --directory libs/livecount --prefix livecount
 ```
 
 ## Common Nx Commands
 
-| Command | Purpose |
-|---------|---------|
-| `npx nx graph --file=<project-name-graph>.json` | Visualize full dependency graph |
-| `npx nx graph --focus=<project-name> --file=<focused-project-name-graph>.json` | Focus on single project dependencies |
-| `npx nx build <app>` | Production build |
-| `npx nx test <project>` | Run Jest tests |
-| `npx nx lint <project>` | Lint project |
-| `npx nx affected:test --base=origin/develop` | Test only changed projects |
-| `npx nx affected --target=build --parallel` | Build changed projects in parallel |
-| `npx nx format:write` | Auto-format entire workspace |
-| `npx nx g @nx/angular:lib <name>` | Generate Angular library (standalone) |
-| `npx nx g @nx/angular:component <name> --project=<proj>` | Generate component in lib |
-| `npx nx migrate latest` | Start framework upgrade |
+| Command                                                                        | Purpose                               |
+| ------------------------------------------------------------------------------ | ------------------------------------- |
+| `npx nx graph --file=<project-name-graph>.json`                                | Visualize full dependency graph       |
+| `npx nx graph --focus=<project-name> --file=<focused-project-name-graph>.json` | Focus on single project dependencies  |
+| `npx nx build <app>`                                                           | Production build                      |
+| `npx nx test <project>`                                                        | Run Jest tests                        |
+| `npx nx lint <project>`                                                        | Lint project                          |
+| `npx nx affected:test --base=origin/develop`                                   | Test only changed projects            |
+| `npx nx affected --target=build --parallel`                                    | Build changed projects in parallel    |
+| `npx nx format:write`                                                          | Auto-format entire workspace          |
+| `npx nx g @nx/angular:lib <name>`                                              | Generate Angular library (standalone) |
+| `npx nx g @nx/angular:component <name> --project=<proj>`                       | Generate component in lib             |
+| `npx nx migrate latest`                                                        | Start framework upgrade               |
 
 ## Decision Checklist (When Adding Code)
 
-| Question | If Yes | If No |
-|----------|--------|-------|
-| Is it deployable? | **App** in `apps/` | **Library** in `libs/` |
-| Combines multiple UI + state pieces? | **Feature lib** | Split into UI + data-access |
-| Pure transformation / formatting? | **Util lib** | Keep in feature/data-access |
-| Reusable API contract? | **API lib** | Keep local first |
+| Question                             | If Yes             | If No                       |
+| ------------------------------------ | ------------------ | --------------------------- |
+| Is it deployable?                    | **App** in `apps/` | **Library** in `libs/`      |
+| Combines multiple UI + state pieces? | **Feature lib**    | Split into UI + data-access |
+| Pure transformation / formatting?    | **Util lib**       | Keep in feature/data-access |
+| Reusable API contract?               | **API lib**        | Keep local first            |
 
 ## CI/CD Pattern Tips
 
-| Goal | Command |
-|------|---------|
-| Enforce affected-only builds | `npx nx affected --target=test --parallel` |
-| Track graph evolution | `npx nx graph --file=project-graph.json` in docs pipeline |
-| Monitor bundle size | `npx nx build <app> --stats-json` + analyzer |
+| Goal                         | Command                                                   |
+| ---------------------------- | --------------------------------------------------------- |
+| Enforce affected-only builds | `npx nx affected --target=test --parallel`                |
+| Track graph evolution        | `npx nx graph --file=project-graph.json` in docs pipeline |
+| Monitor bundle size          | `npx nx build <app> --stats-json` + analyzer              |
 
 ## Migration & Upgrades
 

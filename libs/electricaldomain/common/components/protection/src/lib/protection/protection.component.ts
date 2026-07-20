@@ -1,12 +1,13 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { TranslocoDirective, provideTranslocoScope } from '@jsverse/transloco';
-import {
-  CircuitProtectionDeviceType,
-  DeviceCombinationEntity,
-} from '../../../../../data-access/src/lib/common.models';
+import { CircuitProtectionDeviceType, DeviceCombinationEntity } from '../../../../../data-access/src/lib/common.models';
 import { DeviceComponent } from '../../../../device/src/lib/device/device.component';
 import { loader } from '../transloco.scope';
-import { LV_AFDD_USE_CASE, LV_OCPD_USE_CASE, LV_RCD_USE_CASE } from 'libs/electricaldomain/common/data-access/src/lib/common.use-cases';
+import {
+  LV_AFDD_USE_CASE,
+  LV_OCPD_USE_CASE,
+  LV_RCD_USE_CASE,
+} from 'libs/electricaldomain/common/data-access/src/lib/common.use-cases';
 
 @Component({
   selector: 'mep-electricaldomain-protection',

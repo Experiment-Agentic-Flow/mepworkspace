@@ -54,13 +54,13 @@ test.describe('Estimate creation (UI)', () => {
 
   test('Create Estimate via UI', async ({ page, envConfig }, testInfo) => {
     const estimateName = `Playwright E2E test ${Date.now()}`;
-    const estimateId   = 'Playwright Estimate Id';
+    const estimateId = 'Playwright Estimate Id';
 
     const today = new Date();
     const oneYearOut = new Date(today);
     oneYearOut.setFullYear(today.getFullYear() + 1);
     const submitByDateStr = fmtDate(oneYearOut);
-    const todayStr        = fmtDate(today);
+    const todayStr = fmtDate(today);
 
     // Display name is read dynamically from the mepauthenticate localStorage entry
     // (token.name) so it reflects whichever account ran the auth setup, regardless
@@ -104,9 +104,7 @@ test.describe('Estimate creation (UI)', () => {
     // The create endpoint shares the /estimatedata/estimate namespace used by DELETE.
     const createDone = page.waitForResponse(
       (resp) =>
-        resp.url().includes('estimatedata/estimate') &&
-        resp.request().method() === 'POST' &&
-        resp.status() < 300,
+        resp.url().includes('estimatedata/estimate') && resp.request().method() === 'POST' && resp.status() < 300,
       { timeout: 60_000 }
     );
     await createModal.clickCreate();
@@ -128,9 +126,7 @@ test.describe('Estimate creation (UI)', () => {
     // attempt; a plain reload + single API round-trip is enough to refresh the
     // grid data, giving many more retries within the 2-minute budget.
     await expect(async () => {
-      const count = await allEstimatesPage.mainContent
-        .getByText('Not Invited to Project')
-        .count();
+      const count = await allEstimatesPage.mainContent.getByText('Not Invited to Project').count();
       if (count > 0) {
         const dataLoaded = page.waitForResponse(
           (resp) =>
@@ -147,16 +143,14 @@ test.describe('Estimate creation (UI)', () => {
 
     // ── 7. Capture estimate and project IDs for afterEach cleanup ──────────
     const idCapture = page.waitForResponse(
-      (resp) =>
-        resp.url().includes('estimateinfo/allEstimates') &&
-        resp.request().method() === 'GET',
+      (resp) => resp.url().includes('estimateinfo/allEstimates') && resp.request().method() === 'GET',
       { timeout: 30_000 }
     );
     await allEstimatesPage.goto();
     await allEstimatesPage.waitForGrid();
 
     const resp = await idCapture;
-    const body = await resp.json() as unknown;
+    const body = (await resp.json()) as unknown;
 
     await testInfo.attach('allEstimates response', {
       body: Buffer.from(JSON.stringify(body, null, 2)),
@@ -164,18 +158,21 @@ test.describe('Estimate creation (UI)', () => {
     });
 
     const list: IEstimate[] = Array.isArray(body)
-      ? body as IEstimate[]
+      ? (body as IEstimate[])
       : Array.isArray((body as Record<string, unknown>)['data'])
-        ? (body as Record<string, unknown[]>)['data'] as IEstimate[]
+        ? ((body as Record<string, unknown[]>)['data'] as IEstimate[])
         : [];
     // Pick the most recently created estimate with this name.
     const found = list
-      .filter(e => e.name === estimateName)
+      .filter((e) => e.name === estimateName)
       .sort((a, b) => new Date(b.createdDate ?? 0).getTime() - new Date(a.createdDate ?? 0).getTime())[0];
 
-    expect(found, 'failed to capture estimate id for cleanup — API response body is attached to this test').toBeDefined();
+    expect(
+      found,
+      'failed to capture estimate id for cleanup — API response body is attached to this test'
+    ).toBeDefined();
     createdEstimateId = found!.id;
-    createdProjectId  = found!.projectId;
+    createdProjectId = found!.projectId;
 
     // ── 8. Locate the estimate row ─────────────────────────────────────────
     // Use getByRole('row').filter() rather than an XPath ancestor traversal so
@@ -204,9 +201,7 @@ test.describe('Estimate creation (UI)', () => {
     // Project (col 2) — auto-named after the estimate. The grid renders the
     // estimate name in both the Name cell and Project cell, so assert exactly
     // 2 gridcells in this row contain the estimate name.
-    await expect(
-      estimateRow.getByRole('gridcell').filter({ hasText: estimateName })
-    ).toHaveCount(2);
+    await expect(estimateRow.getByRole('gridcell').filter({ hasText: estimateName })).toHaveCount(2);
     // Status (col 3) — toHaveText (exact) prevents "Drafted" / "Draft (Pending)"
     // from passing, and scoping to the cell prevents a match in any other column.
     await expect(estimateRow.locator('[aria-colindex="3"]')).toHaveText('Draft');
@@ -232,18 +227,18 @@ test.describe('Estimate creation (UI)', () => {
     const editValues = await editModal.getFormValues();
 
     // Fields explicitly set during creation.
-    expect(editValues.name,            'Name round-trip').toBe(capturedValues.name);
-    expect(editValues.estimateId,      'Estimate ID round-trip').toBe(capturedValues.estimateId);
-    expect(editValues.measurementUnits,'Measurement Units round-trip').toBe(capturedValues.measurementUnits);
-    expect(editValues.submitByDate,    'Submit By Date round-trip').toBe(capturedValues.submitByDate);
+    expect(editValues.name, 'Name round-trip').toBe(capturedValues.name);
+    expect(editValues.estimateId, 'Estimate ID round-trip').toBe(capturedValues.estimateId);
+    expect(editValues.measurementUnits, 'Measurement Units round-trip').toBe(capturedValues.measurementUnits);
+    expect(editValues.submitByDate, 'Submit By Date round-trip').toBe(capturedValues.submitByDate);
     // Fields that used modal defaults — assert they persisted unchanged.
-    expect(editValues.industry,        'Industry round-trip').toBe(capturedValues.industry);
-    expect(editValues.laborUnits,      'Labor Units round-trip').toBe(capturedValues.laborUnits);
-    expect(editValues.status,          'Status round-trip').toBe(capturedValues.status);
+    expect(editValues.industry, 'Industry round-trip').toBe(capturedValues.industry);
+    expect(editValues.laborUnits, 'Labor Units round-trip').toBe(capturedValues.laborUnits);
+    expect(editValues.status, 'Status round-trip').toBe(capturedValues.status);
     // Project was auto-created by the orchestrator and named after the estimate.
     // capturedValues.projectName reflects the create-modal dropdown state before
     // the project existed, so compare against the known expected name instead.
-    expect(editValues.projectName,     'Project round-trip').toBe(estimateName);
+    expect(editValues.projectName, 'Project round-trip').toBe(estimateName);
 
     await editModal.clickCancel();
   });

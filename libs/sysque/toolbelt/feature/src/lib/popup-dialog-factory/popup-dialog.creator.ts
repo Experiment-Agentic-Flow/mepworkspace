@@ -70,9 +70,9 @@ export class RenameSystemCategoryDialogCreator extends PopupDialogCreator {
 
 //Create an instance for DeleteSystemCategoryDialog
 export class DeleteSystemCategoryDialogCreator extends PopupDialogCreator {
-    public createDialog(sysquePopupConfig: SysquePopupConfig, componentTitle?: string): PopupDialog {
-        return new DeleteSystemCategoryDialog().create(sysquePopupConfig, componentTitle);
-    }
+  public createDialog(sysquePopupConfig: SysquePopupConfig, componentTitle?: string): PopupDialog {
+    return new DeleteSystemCategoryDialog().create(sysquePopupConfig, componentTitle);
+  }
 }
 
 //Create an instance for DuplicateSystemCategoryDialog

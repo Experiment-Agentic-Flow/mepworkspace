@@ -11,7 +11,7 @@ export class HierarchicalItem extends BsBaseItem {
     itemCreator: (text: string) => HierarchicalItem,
     textPath: string,
     keyPath: string,
-    hierarchySeparatorChar: string = "@",
+    hierarchySeparatorChar: string = '@',
     parentId?: string,
     hierarchy?: any,
     hierarchyTextPath?: string,
@@ -27,13 +27,13 @@ export class HierarchicalItem extends BsBaseItem {
         throw 'textPath and keyPath are required';
       }
 
-      if (!FieldUtils.hasOwnPropertyOrGetter(first, textPath) || ! FieldUtils.hasOwnPropertyOrGetter(first, keyPath)) {
+      if (!FieldUtils.hasOwnPropertyOrGetter(first, textPath) || !FieldUtils.hasOwnPropertyOrGetter(first, keyPath)) {
         throw `Properties or getters were not found for ${textPath} and ${keyPath}`;
       }
 
       if (textPath && keyPath) {
         // Object must have textPath and keyPath
-        itemsSource.forEach(item =>
+        itemsSource.forEach((item) =>
           items.push(
             HierarchicalItem.createHierarchichalItem(
               itemCreator,
@@ -69,19 +69,19 @@ export class HierarchicalItem extends BsBaseItem {
   ): HierarchicalItem {
     // let is just shorter than const:)
     const bbi = creator(text, disabled);
-    bbi.hierarchySeparatorChar = hierarchySeparatorChar,
-    bbi.key = parentId ? `${parentId}${hierarchySeparatorChar}${key}` : key;
+    ((bbi.hierarchySeparatorChar = hierarchySeparatorChar),
+      (bbi.key = parentId ? `${parentId}${hierarchySeparatorChar}${key}` : key));
     bbi.icon = icon;
     bbi.disabled = disabled;
     bbi.childList = hierarchy
       ? HierarchicalItem.sourceToHierachichalItems(
-        hierarchy,
-        (text: string) => new HierarchicalItem(text),
-        hierarchyTextPath,
-        hierarchyKeyPath,
-        hierarchySeparatorChar,
-        bbi.key
-      )
+          hierarchy,
+          (text: string) => new HierarchicalItem(text),
+          hierarchyTextPath,
+          hierarchyKeyPath,
+          hierarchySeparatorChar,
+          bbi.key
+        )
       : undefined;
 
     return bbi;

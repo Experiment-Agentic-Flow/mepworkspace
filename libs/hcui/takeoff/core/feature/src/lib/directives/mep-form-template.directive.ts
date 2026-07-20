@@ -2,7 +2,7 @@ import { Directive, Input, TemplateRef } from '@angular/core';
 
 @Directive({
   selector: '[mepFormTemplate]',
-  standalone: false
+  standalone: false,
 })
 export class MEPFormTemplateDirective {
   // eslint-disable-next-line @angular-eslint/no-input-rename

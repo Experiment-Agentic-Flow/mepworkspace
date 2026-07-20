@@ -12,9 +12,6 @@ export class AiSchedulesPreviewGridConfig {
 
   getGridOptions = (): MEPGridOptions =>
     createGridOptions({
-      columns: [
-        this.columnDefinitions.designationKey,
-        this.columnDefinitions.designationDescription
-      ],
+      columns: [this.columnDefinitions.designationKey, this.columnDefinitions.designationDescription],
     });
 }

@@ -50,7 +50,8 @@ describe('EcuiSharedTakeoffCalculatorStateService', () => {
   });
 
   describe('component creation', () => {
-    it('should be created', () => { // COVERAGE_ONLY
+    it('should be created', () => {
+      // COVERAGE_ONLY
       expect(service).toBeTruthy();
     });
   });
@@ -154,7 +155,8 @@ describe('EcuiSharedTakeoffCalculatorStateService', () => {
   });
 
   describe('general', () => {
-    it('coverage', () => { // COVERAGE_ONLY
+    it('coverage', () => {
+      // COVERAGE_ONLY
       const service: EcuiSharedTakeoffCalculatorStateService = TestBed.inject(EcuiSharedTakeoffCalculatorStateService);
       const a = { id: '1', area: 3, length: 2 } as Annotation;
       const ag = { id: '1', annotations: [a] } as AnnotationGroup;

@@ -1,17 +1,27 @@
-<div class="row align-items-center w-100 formula-rows pl-2 pr-2" *transloco="let tl; read:'formula'">
-  <div class="col-auto" style="width:calc(100% - 40px); height: 24px;" tabindex="0" (keyup)="onKeyUp($event)" (click)="onClickRow()">
+<div class="row align-items-center w-100 formula-rows pl-2 pr-2" *transloco="let tl; read: 'formula'">
+  <div
+    class="col-auto"
+    style="width: calc(100% - 40px); height: 24px"
+    tabindex="0"
+    (keyup)="onKeyUp($event)"
+    (click)="onClickRow()"
+  >
     <div class="row">
-      <div [id]="'name_' + formula.id" class="col-10 pl-2 useEllipses"  [title]="formula.name">
-        {{formula.name}}
+      <div [id]="'name_' + formula.id" class="col-10 pl-2 useEllipses" [title]="formula.name">
+        {{ formula.name }}
       </div>
-      <div [id]="'unit_' + formula.id" class="col-2 pl-2 useEllipses"  [title]="formula.unit">
-        {{formula.unit}}
+      <div [id]="'unit_' + formula.id" class="col-2 pl-2 useEllipses" [title]="formula.unit">
+        {{ formula.unit }}
       </div>
     </div>
   </div>
-  <div id="unit-more-menu" class="col-auto pr-1 pl-0 text-right" style="width:40px; cursor: pointer;">
-    <more-menu [id]="'more_' + formula.id" [items]="moreItems"
-      [disabled]="false" (onItem)="onMoreMenuItem($event, formula)">
+  <div id="unit-more-menu" class="col-auto pr-1 pl-0 text-right" style="width: 40px; cursor: pointer">
+    <more-menu
+      [id]="'more_' + formula.id"
+      [items]="moreItems"
+      [disabled]="false"
+      (onItem)="onMoreMenuItem($event, formula)"
+    >
       <!-- TODO: Put back when ready: (focus)="onFormulaRowFocus($event)" -->
     </more-menu>
   </div>

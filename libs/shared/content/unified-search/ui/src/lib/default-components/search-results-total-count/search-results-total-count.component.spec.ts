@@ -20,9 +20,7 @@ describe('SearchResultsTotalCountComponent', () => {
         }),
       ],
       declarations: [SearchResultsTotalCountComponent],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   }));
 
@@ -41,6 +39,8 @@ describe('SearchResultsTotalCountComponent', () => {
     fixture.detectChanges();
 
     const totalCountLabel = fixture.debugElement.query(By.css('.total-count-label')).nativeElement;
-    expect(totalCountLabel.textContent.trim()).toEqual("2 contentSearch.defaultComponents.searchResultsTotalCount.results");
+    expect(totalCountLabel.textContent.trim()).toEqual(
+      '2 contentSearch.defaultComponents.searchResultsTotalCount.results'
+    );
   });
 });

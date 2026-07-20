@@ -1,18 +1,39 @@
-import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
-import { FormsModule } from "@angular/forms";
-import { HttpClientModule } from "@angular/common/http";
-import { StoreModule } from "@ngrx/store";
-import { TranslocoService, TranslocoTestingModule } from "@jsverse/transloco";
-import { TranslocoLocaleModule } from "@jsverse/transloco-locale";
-import { BreadcrumbItem, ISearchType, MoreKeys, NameSearchProvider, NameSearchType, SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService, SuggestionSelection, UiCommonModule, ViewColumnInfo } from "@hcworkspace/ecui/ui-common";
-import { FieldPath, UtilsCommonModule } from "@hcworkspace/ecui/utils-common";
-import { BaseRateColumn, CrewMember, LabEqCrewDto, LabEqRateTableDto, LabEqRateTableMemberDto, LabEqTradeDto, MemberBaseRate, MockLabEqCrewDto, MockLabEqTradeDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
-import { LabEqCrewFleetComponent } from "./labeq-crewfleet.component";
-import { LabEqCrewMemberRow } from "./labeq-crew-member-row";
-import { TradePieceListCheckBox } from "../../containers/tradepiecelist-sidepanel/trade-piece-list-check-box";
-import { TradePieceListCheckBoxChange } from "../../containers/tradepiecelist-sidepanel/trade-piece-list-check-box-change";
-
+import { FormsModule } from '@angular/forms';
+import { HttpClientModule } from '@angular/common/http';
+import { StoreModule } from '@ngrx/store';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
+import {
+  BreadcrumbItem,
+  ISearchType,
+  MoreKeys,
+  NameSearchProvider,
+  NameSearchType,
+  SnackbarEntryActionType,
+  SnackbarEntryMessageType,
+  SnackbarService,
+  SuggestionSelection,
+  UiCommonModule,
+  ViewColumnInfo,
+} from '@hcworkspace/ecui/ui-common';
+import { FieldPath, UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
+import {
+  BaseRateColumn,
+  CrewMember,
+  LabEqCrewDto,
+  LabEqRateTableDto,
+  LabEqRateTableMemberDto,
+  LabEqTradeDto,
+  MemberBaseRate,
+  MockLabEqCrewDto,
+  MockLabEqTradeDto,
+} from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { LabEqCrewFleetComponent } from './labeq-crewfleet.component';
+import { LabEqCrewMemberRow } from './labeq-crew-member-row';
+import { TradePieceListCheckBox } from '../../containers/tradepiecelist-sidepanel/trade-piece-list-check-box';
+import { TradePieceListCheckBoxChange } from '../../containers/tradepiecelist-sidepanel/trade-piece-list-check-box-change';
 
 describe(LabEqCrewFleetComponent.name, () => {
   let component: LabEqCrewFleetComponent;
@@ -23,8 +44,8 @@ describe(LabEqCrewFleetComponent.name, () => {
   let member2: CrewMember;
 
   const snackBarServiceStub = <any>{
-    show() { },
-    clearEntry() { }
+    show() {},
+    clearEntry() {},
   };
 
   beforeEach(async () => {
@@ -39,16 +60,13 @@ describe(LabEqCrewFleetComponent.name, () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
         TranslocoLocaleModule,
         StoreModule.forRoot({}),
-        LabEqCrewFleetComponent
+        LabEqCrewFleetComponent,
       ],
-      providers: [
-        { provide: SnackbarService, useFactory: () => snackBarServiceStub },
-        provideZoneChangeDetection()
-      ]
+      providers: [{ provide: SnackbarService, useFactory: () => snackBarServiceStub }, provideZoneChangeDetection()],
     }).compileComponents();
   });
 
@@ -76,104 +94,106 @@ describe(LabEqCrewFleetComponent.name, () => {
     fixture.detectChanges();
   });
 
-  describe("component creation", () => {
-    it("should create the component", () => { // COVERAGE_ONLY
+  describe('component creation', () => {
+    it('should create the component', () => {
+      // COVERAGE_ONLY
       expect(component).toBeTruthy();
     });
   });
 
-  describe("onTextEditChanged", () => {
-    it("should emit updateCrewFleet with updated quantity when value changes", () => {
-      const spy = jest.spyOn(component.updateCrewFleet, "emit");
+  describe('onTextEditChanged', () => {
+    it('should emit updateCrewFleet with updated quantity when value changes', () => {
+      const spy = jest.spyOn(component.updateCrewFleet, 'emit');
       const row = new LabEqCrewMemberRow(member1, trades);
       const eventArg = <any>{
         row,
-        fieldName: "quantity",
-        newValue: "9999"
+        fieldName: 'quantity',
+        newValue: '9999',
       };
       component.onTextEditChanged(eventArg);
       expect(spy).toHaveBeenCalledWith(component.crewOrFleet);
       expect(row.quantity).toBe(9999);
     });
 
-    it("should not emit updateCrewFleet when the new value is the same as current quantity", () => {
-      const spy = jest.spyOn(component.updateCrewFleet, "emit");
+    it('should not emit updateCrewFleet when the new value is the same as current quantity', () => {
+      const spy = jest.spyOn(component.updateCrewFleet, 'emit');
       const row = new LabEqCrewMemberRow(member1, trades);
       const originalQuantity = row.quantity;
       const eventArg = <any>{
         row,
-        fieldName: "quantity",
-        newValue: String(originalQuantity)
+        fieldName: 'quantity',
+        newValue: String(originalQuantity),
       };
       component.onTextEditChanged(eventArg);
       expect(spy).not.toHaveBeenCalled();
     });
 
-    it("should not emit updateCrewFleet when new value is non-numeric", () => {
-      const spy = jest.spyOn(component.updateCrewFleet, "emit");
+    it('should not emit updateCrewFleet when new value is non-numeric', () => {
+      const spy = jest.spyOn(component.updateCrewFleet, 'emit');
       const row = new LabEqCrewMemberRow(member1, trades);
       const eventArg = <any>{
         row,
-        fieldName: "quantity",
-        newValue: "abc"
+        fieldName: 'quantity',
+        newValue: 'abc',
       };
       component.onTextEditChanged(eventArg);
       expect(spy).not.toHaveBeenCalled();
     });
   });
 
-  describe("invokeCommandOnRow", () => {
-    it("should keep the row unchanged when the command is ignored", () => { // COVERAGE_ONLY
-      const event = { row: undefined, menuItem: "nothing" };
+  describe('invokeCommandOnRow', () => {
+    it('should keep the row unchanged when the command is ignored', () => {
+      // COVERAGE_ONLY
+      const event = { row: undefined, menuItem: 'nothing' };
       component.invokeCommandOnRow(event);
       expect(event.row).toBeUndefined();
     });
   });
 
-  describe("onTradeOrPieceChecked", () => {
-    it("should addTradeOrPiece and removeTradeOrPiece", () => {
+  describe('onTradeOrPieceChecked', () => {
+    it('should addTradeOrPiece and removeTradeOrPiece', () => {
       let tradePieceIsChecked = new TradePieceListCheckBoxChange(trades[0].id, true);
       let tradePieceIsNotChecked = new TradePieceListCheckBoxChange(trades[1].id, false);
 
       component.onTradeOrPieceChecked(tradePieceIsChecked);
-      let row = component.memberRows.find(mr => mr.tradeId === trades[0].id);
+      let row = component.memberRows.find((mr) => mr.tradeId === trades[0].id);
       expect(row).toBeInstanceOf(LabEqCrewMemberRow);
       expect(row.member.tradeId).toBe(component.selectedRow.member.tradeId);
       component.onTradeOrPieceChecked(tradePieceIsNotChecked);
-      row = component.memberRows.find(mr => mr.tradeId === trades[1].id);
+      row = component.memberRows.find((mr) => mr.tradeId === trades[1].id);
       expect(row).toBeUndefined();
 
       let memberRow = new LabEqCrewMemberRow(member1, trades);
       let memberRow_1 = new LabEqCrewMemberRow(member2, trades);
       component.memberRows = [memberRow, memberRow_1];
 
-      let row1 = component.memberRows.find(mr => mr.tradeId === trades[1].id);
+      let row1 = component.memberRows.find((mr) => mr.tradeId === trades[1].id);
       component.selectedRow = row1;
-      expect( component.memberRows[1]).toEqual(component.selectedRow);
-      component.onTradeOrPieceChecked(tradePieceIsChecked);;
-      expect( component.memberRows[1].member.tradeId).toEqual(trades[0].id);
+      expect(component.memberRows[1]).toEqual(component.selectedRow);
+      component.onTradeOrPieceChecked(tradePieceIsChecked);
+      expect(component.memberRows[1].member.tradeId).toEqual(trades[0].id);
     });
   });
 
-  describe("onTableKey", () => {
-    it("should call stopPropagation and preventDefault when Ctrl+F is pressed", () => {
+  describe('onTableKey', () => {
+    it('should call stopPropagation and preventDefault when Ctrl+F is pressed', () => {
       const eventArg = <any>{
         ctrlKey: true,
-        key: "f",
+        key: 'f',
         stopPropagation: jest.fn(),
-        preventDefault: jest.fn()
+        preventDefault: jest.fn(),
       };
       component.onTableKeyUp(eventArg);
       expect(eventArg.stopPropagation).toHaveBeenCalledTimes(1);
       expect(eventArg.preventDefault).toHaveBeenCalledTimes(1);
     });
 
-    it("should not call stopPropagation when non-Ctrl+F key is pressed", () => {
+    it('should not call stopPropagation when non-Ctrl+F key is pressed', () => {
       const eventArg = <any>{
         ctrlKey: false,
-        key: "f",
+        key: 'f',
         stopPropagation: jest.fn(),
-        preventDefault: jest.fn()
+        preventDefault: jest.fn(),
       };
       component.onTableKeyDown(eventArg);
       expect(eventArg.stopPropagation).not.toHaveBeenCalled();
@@ -181,8 +201,8 @@ describe(LabEqCrewFleetComponent.name, () => {
     });
   });
 
-  describe("languageChanged", () => {
-    it("should reload labels and empty state when language changes", () => {
+  describe('languageChanged', () => {
+    it('should reload labels and empty state when language changes', () => {
       component.ngOnInit();
       component.languageChanged();
       expect(component.membersLabel).toBeDefined();
@@ -192,19 +212,19 @@ describe(LabEqCrewFleetComponent.name, () => {
     });
   });
 
-  describe("LabEqCrewMemberRow", () => {
-    describe("code", () => {
-      it("should return the trade code when the row has a matching trade", () => {
+  describe('LabEqCrewMemberRow', () => {
+    describe('code', () => {
+      it('should return the trade code when the row has a matching trade', () => {
         let memberRow = new LabEqCrewMemberRow(member1, trades);
         component.memberRows = [memberRow];
         const item = component.memberRows[0];
-        item._code = "CLAB";
-        expect(item.code).toBe("CLAB");
+        item._code = 'CLAB';
+        expect(item.code).toBe('CLAB');
       });
     });
 
-    describe("quantity", () => {
-      it("should return the assigned quantity when set", () => {
+    describe('quantity', () => {
+      it('should return the assigned quantity when set', () => {
         let memberRow = new LabEqCrewMemberRow(member1, trades);
         component.memberRows = [memberRow];
         const item = component.memberRows[0];
@@ -214,43 +234,61 @@ describe(LabEqCrewFleetComponent.name, () => {
     });
   });
 
-  describe("validateFieldChange", () => {
-    it("should return no error when quantity is numeric and error when quantity is non-numeric", () => {
+  describe('validateFieldChange', () => {
+    it('should return no error when quantity is numeric and error when quantity is non-numeric', () => {
       const member = new CrewMember();
       let row = new LabEqCrewMemberRow(member, trades);
 
-      let result = component.validateFieldChange(row, "quantity", "10");
+      let result = component.validateFieldChange(row, 'quantity', '10');
       expect(result.errorCode).toBeFalsy();
 
-      result = component.validateFieldChange(row, "quantity", "A10");
+      result = component.validateFieldChange(row, 'quantity', 'A10');
       expect(result.errorCode).toBeTruthy();
     });
   });
 
-  describe("showSnackbar", () => {
-    it("should call show of snackbar with correct arguments when no action data is provided", () => {
+  describe('showSnackbar', () => {
+    it('should call show of snackbar with correct arguments when no action data is provided', () => {
       const snackbarStub = TestBed.inject(SnackbarService);
-      const showSpy = jest.spyOn(snackbarStub, "show");
+      const showSpy = jest.spyOn(snackbarStub, 'show');
 
-      component.showSnackbar("message", SnackbarEntryMessageType.Success);
-      expect(showSpy).toHaveBeenCalledWith("labeqdbs", SnackbarEntryMessageType.Success, "message", SnackbarEntryActionType.None);
+      component.showSnackbar('message', SnackbarEntryMessageType.Success);
+      expect(showSpy).toHaveBeenCalledWith(
+        'labeqdbs',
+        SnackbarEntryMessageType.Success,
+        'message',
+        SnackbarEntryActionType.None
+      );
     });
 
-    it("should call show with action data and callback when retry action is provided", () => {
+    it('should call show with action data and callback when retry action is provided', () => {
       const snackbarStub = TestBed.inject(SnackbarService);
-      const showSpy = jest.spyOn(snackbarStub, "show");
+      const showSpy = jest.spyOn(snackbarStub, 'show');
       const callback = jest.fn();
 
-      component.showSnackbar("message", SnackbarEntryMessageType.Success, SnackbarEntryActionType.Retry, "test data", callback);
-      expect(showSpy).toHaveBeenCalledWith("labeqdbs", SnackbarEntryMessageType.Success, "message", SnackbarEntryActionType.Retry, expect.any(Function), "test data");
+      component.showSnackbar(
+        'message',
+        SnackbarEntryMessageType.Success,
+        SnackbarEntryActionType.Retry,
+        'test data',
+        callback
+      );
+      expect(showSpy).toHaveBeenCalledWith(
+        'labeqdbs',
+        SnackbarEntryMessageType.Success,
+        'message',
+        SnackbarEntryActionType.Retry,
+        expect.any(Function),
+        'test data'
+      );
     });
   });
 
-  describe("setBreadcrumbItems", () => {
-    it("should load breadcrumb data when breadcrumb items are provided", () => {
+  describe('setBreadcrumbItems', () => {
+    it('should load breadcrumb data when breadcrumb items are provided', () => {
       const breadcrumb1 = new BreadcrumbItem('test1');
       const breadcrumb2 = new BreadcrumbItem('test2');
-      let breadcrumbs:BreadcrumbItem[] = [];
+      let breadcrumbs: BreadcrumbItem[] = [];
       breadcrumbs.push(breadcrumb1);
       breadcrumbs.push(breadcrumb2);
 
@@ -260,49 +298,49 @@ describe(LabEqCrewFleetComponent.name, () => {
     });
   });
 
-  describe("onCrewCodeChanged", () => {
-    it("should emit the updated code when validation passes", () => {
+  describe('onCrewCodeChanged', () => {
+    it('should emit the updated code when validation passes', () => {
       component.crewCodeLogic.value = 'test';
-      const spy = jest.spyOn(component.codeUpdated,'emit');
+      const spy = jest.spyOn(component.codeUpdated, 'emit');
       component.onCrewCodeChanged();
       expect(spy).toHaveBeenCalledWith('test');
     });
 
-    it("should not emit when crew code has an error", () => {
+    it('should not emit when crew code has an error', () => {
       component.crewCodeLogic.value = 'test';
       component.crewCodeLogic.errorCode = 'fieldMustBeFewerChars';
-      const spy = jest.spyOn(component.codeUpdated,'emit');
+      const spy = jest.spyOn(component.codeUpdated, 'emit');
       component.onCrewCodeChanged();
       expect(spy).not.toHaveBeenCalled();
     });
   });
 
-  describe("onCrewNameChanged", () => {
-    it("should emit the updated name when validation passes", () => {
+  describe('onCrewNameChanged', () => {
+    it('should emit the updated name when validation passes', () => {
       component.crewNameLogic.value = 'test';
-      const spy = jest.spyOn(component.nameUpdated,'emit');
+      const spy = jest.spyOn(component.nameUpdated, 'emit');
       component.onCrewNameChanged();
       expect(spy).toHaveBeenCalledWith('test');
     });
 
-    it("should not emit when crew name has an error", () => {
+    it('should not emit when crew name has an error', () => {
       component.crewNameLogic.value = 'test';
       component.crewNameLogic.errorCode = 'fieldMustBeFewerChars';
-      const spy = jest.spyOn(component.nameUpdated,'emit');
+      const spy = jest.spyOn(component.nameUpdated, 'emit');
       component.onCrewNameChanged();
       expect(spy).not.toHaveBeenCalled();
     });
   });
 
-  describe("onRateTableLogicEntered", () => {
-    it("should clear errors when the entered value is empty or matched", ()=> {
+  describe('onRateTableLogicEntered', () => {
+    it('should clear errors when the entered value is empty or matched', () => {
       component.rateTableLogic.value = '';
       component.onRateTableLogicEntered();
       expect(component.rateTableLogic.errorCode).toBe('');
       expect(component.selectedBaseRate).toBe('');
 
       const rt = new LabEqRateTableDto();
-      rt.name = "new";
+      rt.name = 'new';
       rt.baseRateColumns = [new BaseRateColumn()];
 
       const rateTables = [rt];
@@ -315,38 +353,38 @@ describe(LabEqCrewFleetComponent.name, () => {
     });
   });
 
-  describe("onRateTableSelected", () => {
-    it("should emit the selected rate table id and clear the base rate", ()=> {
+  describe('onRateTableSelected', () => {
+    it('should emit the selected rate table id and clear the base rate', () => {
       const rt = new LabEqRateTableDto();
-      rt.name = "new";
+      rt.name = 'new';
       rt.baseRateColumns = [new BaseRateColumn()];
 
       let suggest = new SuggestionSelection();
       suggest.suggestion = new NameSearchType(rt);
       component.rateTableSearchProvider.setItems([rt], false);
 
-      const spy = jest.spyOn(component.selectedRateTable,'emit');
+      const spy = jest.spyOn(component.selectedRateTable, 'emit');
       component.onRateTableSelected(suggest);
       expect(spy).toHaveBeenCalledWith(rt.id);
       expect(component.selectedBaseRate).toBe('');
     });
   });
 
-  describe("onBaseRateColumnSelected", () => {
-    it("should update the selected base rate when a suggestion is chosen", () => {
-      const baseRate = [{ id: "1", name: "base_1" }];
+  describe('onBaseRateColumnSelected', () => {
+    it('should update the selected base rate when a suggestion is chosen', () => {
+      const baseRate = [{ id: '1', name: 'base_1' }];
       let suggest = new SuggestionSelection();
       suggest.suggestion = new NameSearchType(baseRate[0]);
       component.rateTableSearchProvider.setItems(baseRate, false);
 
-      const spy = jest.spyOn(component.selectedRateTable,'emit');
+      const spy = jest.spyOn(component.selectedRateTable, 'emit');
       component.onBaseRateColumnSelected(suggest);
       expect(component.selectedBaseRate).toBe('1');
     });
   });
 
-  describe("validateCrewName", () => {
-    it("should clear the error for valid names and flag names that exceed the limit", () => {
+  describe('validateCrewName', () => {
+    it('should clear the error for valid names and flag names that exceed the limit', () => {
       component.crewNameLogic.value = undefined;
       component.validateCrewName();
       expect(component.crewNameLogic.errorCode).toBe('');
@@ -355,15 +393,16 @@ describe(LabEqCrewFleetComponent.name, () => {
       component.validateCrewName();
       expect(component.crewNameLogic.errorCode).toBe('');
 
-      component.crewNameLogic.value = 'The Validation of crew name should not exceed more than 80 characters of the length.'
+      component.crewNameLogic.value =
+        'The Validation of crew name should not exceed more than 80 characters of the length.';
       component.validateCrewName();
       expect(component.crewNameLogic.errorCode).toBe('fieldMustBeFewerChars');
       expect(component.crewNameLogic.validatorBlur()).toBeFalsy();
     });
   });
 
-  describe("validateCrewCodeKey", () => {
-    it("should clear the error for valid codes and flag codes that exceed the limit", () => {
+  describe('validateCrewCodeKey', () => {
+    it('should clear the error for valid codes and flag codes that exceed the limit', () => {
       component.crewCodeLogic.value = undefined;
       component.validateCrewCodeKey();
       expect(component.crewCodeLogic.errorCode).toBe('');
@@ -372,15 +411,16 @@ describe(LabEqCrewFleetComponent.name, () => {
       component.validateCrewCodeKey();
       expect(component.crewCodeLogic.errorCode).toBe('');
 
-      component.crewCodeLogic.value = 'The Validation of crew code should not exceed more than 40 characters of the length.'
+      component.crewCodeLogic.value =
+        'The Validation of crew code should not exceed more than 40 characters of the length.';
       component.validateCrewCodeKey();
       expect(component.crewCodeLogic.errorCode).toBe('fieldMustBeFewerChars');
       expect(component.crewCodeLogic.validatorKey()).toBeFalsy();
     });
   });
 
-  describe("validateCrewCodeBlur", () => {
-    it("should validate required, duplicate, and length rules for crew codes", () => {
+  describe('validateCrewCodeBlur', () => {
+    it('should validate required, duplicate, and length rules for crew codes', () => {
       component.crewCodeLogic.value = undefined;
       component.validateCrewCodeBlur();
       expect(component.crewCodeLogic.errorCode).toBe('fieldIsRequired');
@@ -406,15 +446,16 @@ describe(LabEqCrewFleetComponent.name, () => {
       component.crewCodeLogic.validateBlur();
       expect(component.crewCodeLogic.errorCode).toBe('');
 
-      component.crewCodeLogic.value = 'The Validation of crew code should not exceed more than 40 characters of the length.'
+      component.crewCodeLogic.value =
+        'The Validation of crew code should not exceed more than 40 characters of the length.';
       component.validateCrewCodeBlur();
       expect(component.crewCodeLogic.errorCode).toBe('fieldMustBeFewerChars');
       expect(component.crewCodeLogic.validatorBlur()).toBeFalsy();
     });
   });
 
-  describe("initialization", () => {
-    it("should initialize crew data when trades and crew are available", ()=> {
+  describe('initialization', () => {
+    it('should initialize crew data when trades and crew are available', () => {
       component.crewOrFleet = crews[0];
       component.tradesOrPieces = trades;
       component.ngOnInit();
@@ -423,7 +464,7 @@ describe(LabEqCrewFleetComponent.name, () => {
       expect(component.memberRows.length).toBe(2);
     });
 
-    it("should determine the member rate and total members rate when rate table members are present", ()=> {
+    it('should determine the member rate and total members rate when rate table members are present', () => {
       let memberBaseRate = new MemberBaseRate();
       memberBaseRate.baseRateColumnId = 'baseRate_1';
       memberBaseRate.rates = [1];
@@ -465,8 +506,8 @@ describe(LabEqCrewFleetComponent.name, () => {
     });
   });
 
-  describe("statusbarEntryTextGetter", () => {
-    it("should format crew totals for the configured status bar columns", () => {
+  describe('statusbarEntryTextGetter', () => {
+    it('should format crew totals for the configured status bar columns', () => {
       let memberBaseRate = new MemberBaseRate();
       memberBaseRate.baseRateColumnId = 'baseRate_1';
       memberBaseRate.rates = [1];
@@ -502,10 +543,21 @@ describe(LabEqCrewFleetComponent.name, () => {
       let memberRow_1 = new LabEqCrewMemberRow(crews[0].crewMembers[1], trades, rateTableMembers, selectedBaseRate);
       component.memberRows = [memberRow, memberRow_1];
 
-      expect(component.statusbarEntryTextGetter({ fieldName: component.prefixCrewMembers + "." + FieldPath.nameof<LabEqCrewMemberRow>("totalCrewMembers") } as ViewColumnInfo)).toBe('4');
-      expect(component.statusbarEntryTextGetter({ fieldName: component.prefixCrewRate + "." + FieldPath.nameof<LabEqCrewMemberRow>("totalCrewRate") } as ViewColumnInfo)).toBe('96');
-      expect(component.statusbarEntryTextGetter({ fieldName: component.prefixCompositeRate + "." + FieldPath.nameof<LabEqCrewMemberRow>("totalCompositeRate") } as ViewColumnInfo)).toBe('24');
+      expect(
+        component.statusbarEntryTextGetter({
+          fieldName: component.prefixCrewMembers + '.' + FieldPath.nameof<LabEqCrewMemberRow>('totalCrewMembers'),
+        } as ViewColumnInfo)
+      ).toBe('4');
+      expect(
+        component.statusbarEntryTextGetter({
+          fieldName: component.prefixCrewRate + '.' + FieldPath.nameof<LabEqCrewMemberRow>('totalCrewRate'),
+        } as ViewColumnInfo)
+      ).toBe('96');
+      expect(
+        component.statusbarEntryTextGetter({
+          fieldName: component.prefixCompositeRate + '.' + FieldPath.nameof<LabEqCrewMemberRow>('totalCompositeRate'),
+        } as ViewColumnInfo)
+      ).toBe('24');
     });
   });
-
 });

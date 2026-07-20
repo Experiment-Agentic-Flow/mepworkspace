@@ -23,7 +23,7 @@ export class OrderItemsGridConfig {
       this.columnDefinitions.totalPrice,
       this.columnDefinitions.supplierPrice,
       this.columnDefinitions.supplierQuantity,
-      this.columnDefinitions.resolution
+      this.columnDefinitions.resolution,
     ];
   }
 }

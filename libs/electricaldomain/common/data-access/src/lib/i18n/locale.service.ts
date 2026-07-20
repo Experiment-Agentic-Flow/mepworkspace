@@ -35,7 +35,7 @@ export class LocaleService {
     registerLocaleData(localeEn, languageEnglishGB);
     registerLocaleData(localeDe, languageGerman);
     registerLocaleData(localeNl, languageDutch);
-    
+
     console.log('LocaleService: All locales registered successfully');
   }
   /**

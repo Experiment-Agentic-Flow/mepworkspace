@@ -1,4 +1,4 @@
-export class ForceOption{
+export class ForceOption {
   id!: number;
   name!: string;
 }

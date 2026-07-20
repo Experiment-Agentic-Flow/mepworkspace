@@ -211,7 +211,6 @@ describe('TakeoffReplaceAssemblyComponent', () => {
       expect(component.contentSearchOptions.search.lastUsedProviderLocalStorageKey).toBe(
         'last-used-provider-replace-item-test-user-123'
       );
-
     });
 
     it('should call configureSearchProviders', () => {

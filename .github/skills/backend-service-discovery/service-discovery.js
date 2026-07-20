@@ -33,7 +33,7 @@ const PLATFORM_SERVICES_URI_MAP = {
   prod: {
     NA: 'https://services.trimbleplatform.com',
     EU: 'https://euservices.trimbleplatform.com',
-  }
+  },
 };
 
 /**
@@ -274,12 +274,12 @@ function inferServiceName(propertyName, url) {
     name = propertyName
       .replace(/_BASE_URI|_BASE_URL|_HOST_URI|_HOST_URL|_URL|_URI$/i, '') // Remove suffix
       .split('_')
-      .map(word => {
+      .map((word) => {
         if (word.length === 0) return '';
         // Capitalize first letter, lowercase the rest
         return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
       })
-      .filter(word => word.length > 0)
+      .filter((word) => word.length > 0)
       .join(' ');
   } else {
     // For camelCase property names
@@ -304,8 +304,8 @@ function inferServiceName(propertyName, url) {
   // Capitalize first letter of each word
   return name
     .split(' ')
-    .filter(word => word.length > 0)
-    .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+    .filter((word) => word.length > 0)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
     .join(' ');
 }
 
@@ -362,12 +362,7 @@ function findTokensFiles(libsDir, domains = null) {
  * @returns {Promise<Object>} Discovered services catalog
  */
 async function discoverServices(options = {}) {
-  const {
-    workspaceRoot = process.cwd(),
-    environment = 'dev',
-    region = 'NA',
-    domains = null,
-  } = options;
+  const { workspaceRoot = process.cwd(), environment = 'dev', region = 'NA', domains = null } = options;
 
   const libsDir = path.join(workspaceRoot, 'libs');
   const services = [];
@@ -386,7 +381,7 @@ async function discoverServices(options = {}) {
     // Fallback to scanning environment files in apps
     const appsDir = path.join(workspaceRoot, 'apps');
     if (fs.existsSync(appsDir)) {
-      const appDirs = fs.readdirSync(appsDir).filter(name => {
+      const appDirs = fs.readdirSync(appsDir).filter((name) => {
         const appPath = path.join(appsDir, name);
         return fs.statSync(appPath).isDirectory();
       });
@@ -488,7 +483,7 @@ async function findServicesForDomain(domainName, options = {}) {
  */
 async function findServicesForApp(appName, options = {}) {
   const catalog = await discoverServices(options);
-  return catalog.services.filter(s => s.app === appName);
+  return catalog.services.filter((s) => s.app === appName);
 }
 
 module.exports = {

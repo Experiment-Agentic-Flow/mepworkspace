@@ -15,12 +15,9 @@ import { TrimbleLibraryApi } from '@hcworkspace/shared/estimating/content-provid
   providedIn: 'root',
 })
 export class TrimbleLibraryApiService implements TrimbleLibraryApi {
-  constructor(
-    private trimbleLibrarySearchConfigFactory: TrimbleLibrarySearchConfigFactory,
-  ) { }
+  constructor(private trimbleLibrarySearchConfigFactory: TrimbleLibrarySearchConfigFactory) {}
 
   getSearchConfig(provider: TopazComponentProvider, laborUnits: LaborUnits, region: string = '') {
     return this.trimbleLibrarySearchConfigFactory.getSearchConfig(provider, laborUnits, region);
   }
 }
-  

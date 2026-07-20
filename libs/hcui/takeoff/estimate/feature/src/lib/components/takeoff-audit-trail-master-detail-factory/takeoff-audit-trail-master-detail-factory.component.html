@@ -1,17 +1,17 @@
-@if (rowData?.data?.isAssembly){
-    <mep-takeoff-audit-trail-assembly-detail-grid
-        [data]="rowData.data"
-        [estimateId]="rowData.data.estimateId"
-        [assemblyLineItemId]="rowData.data.id"
-    >
-    </mep-takeoff-audit-trail-assembly-detail-grid>
+@if (rowData?.data?.isAssembly) {
+  <mep-takeoff-audit-trail-assembly-detail-grid
+    [data]="rowData.data"
+    [estimateId]="rowData.data.estimateId"
+    [assemblyLineItemId]="rowData.data.id"
+  >
+  </mep-takeoff-audit-trail-assembly-detail-grid>
 }
 
-@if (rowData?.data?.catalog === 'Typical'){
-    <mep-takeoff-audit-trail-typical-detail-grid
-        [data]="rowData.data"
-        [estimateId]="rowData.data.estimateId"
-        [typicalHeaderId]="rowData.data.id"
-    >
-    </mep-takeoff-audit-trail-typical-detail-grid>
+@if (rowData?.data?.catalog === 'Typical') {
+  <mep-takeoff-audit-trail-typical-detail-grid
+    [data]="rowData.data"
+    [estimateId]="rowData.data.estimateId"
+    [typicalHeaderId]="rowData.data.id"
+  >
+  </mep-takeoff-audit-trail-typical-detail-grid>
 }

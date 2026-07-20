@@ -7,8 +7,15 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { TranslocoModule } from '@jsverse/transloco';
 
 @NgModule({
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, TranslocoModule, NgSelectModule, SharedUserInterfaceDirectivesModule],
+  imports: [
+    CommonModule,
+    FormsModule,
+    ReactiveFormsModule,
+    TranslocoModule,
+    NgSelectModule,
+    SharedUserInterfaceDirectivesModule,
+  ],
   declarations: [ContactSelectComponent],
   exports: [ContactSelectComponent],
 })
-export class SharedContactsUiModule { }
+export class SharedContactsUiModule {}

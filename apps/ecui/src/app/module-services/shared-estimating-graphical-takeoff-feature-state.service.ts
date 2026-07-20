@@ -6,10 +6,7 @@ import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-acc
 import { DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
-import {
-  CanvasSettings,
-  KeyboardShortcuts,
-} from '@hcworkspace/shared/estimating/user-company-settings/model';
+import { CanvasSettings, KeyboardShortcuts } from '@hcworkspace/shared/estimating/user-company-settings/model';
 import { StateService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { of } from 'rxjs';
 import { map } from 'rxjs/operators';
@@ -36,7 +33,7 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
 
   selectedSubJob$ = of(<SubJob>{});
-  
+
   deleteDrawingOverlay = (drawingOverlayId: string) => {
     this.drawingsFacade.deleteDrawingOverlay(drawingOverlayId);
   };

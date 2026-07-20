@@ -2,14 +2,13 @@ import { Injectable } from '@angular/core';
 import { Subject } from 'rxjs';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class WebViewService {
-
   public webViewMessage = new Subject<WebViewMessage>();
 
   constructor() {
-    document?.addEventListener('messageReceiveEvent', event => {
+    document?.addEventListener('messageReceiveEvent', (event) => {
       let customEvent = event as CustomEvent;
       let messageData = customEvent?.detail as WebViewMessage;
       if (messageData !== null && messageData !== undefined) {
@@ -37,12 +36,12 @@ declare global {
   }
 }
 
-export interface WebViewMessage{
+export interface WebViewMessage {
   type: string;
   data: any;
 }
 
-export interface ClientAppInfo{
+export interface ClientAppInfo {
   AppName: string;
   AppVersion: string;
 }

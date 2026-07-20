@@ -11,7 +11,17 @@ import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
 import { TakeoffContainerType } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
 import { Guid } from 'guid-typescript';
-import { BehaviorSubject, Subject, combineLatest, distinctUntilChanged, filter, map, take, takeUntil, withLatestFrom } from 'rxjs';
+import {
+  BehaviorSubject,
+  Subject,
+  combineLatest,
+  distinctUntilChanged,
+  filter,
+  map,
+  take,
+  takeUntil,
+  withLatestFrom,
+} from 'rxjs';
 
 @Component({
   selector: 'mep-split-window-takeoff',
@@ -41,13 +51,11 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
   isTakeoffBottomPanelDisabled$ = new BehaviorSubject(false);
 
   constructor() {
-    this.coreTakeoffApi.takeoffContext$
-      .pipe(takeUntilDestroyed(this.destroy))
-      .subscribe((ctx) => {
-        if (ctx.isTwoStageCommit) {
-          this.splitWindowDrawingFacade.setIsWindowDrawingDisabled(ctx.isLinkedMeasureCommitted);
-        }
-      });
+    this.coreTakeoffApi.takeoffContext$.pipe(takeUntilDestroyed(this.destroy)).subscribe((ctx) => {
+      if (ctx.isTwoStageCommit) {
+        this.splitWindowDrawingFacade.setIsWindowDrawingDisabled(ctx.isLinkedMeasureCommitted);
+      }
+    });
   }
 
   private isWindowDrawingLoaded = toSignal(
@@ -91,12 +99,10 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
       this.isTakeoffToolbarDisabled$.next(isPrimaryDrawingDisabled);
     });
 
-    this.coreTakeoffApi.takeoffFinished$
-      .pipe(takeUntilDestroyed(this.destroy))
-      .subscribe(() => {
-        this.splitWindowDrawingFacade.setIsWindowDrawingDisabled(false);
-        this.isTakeoffToolbarDisabled$.next(false);
-      });
+    this.coreTakeoffApi.takeoffFinished$.pipe(takeUntilDestroyed(this.destroy)).subscribe(() => {
+      this.splitWindowDrawingFacade.setIsWindowDrawingDisabled(false);
+      this.isTakeoffToolbarDisabled$.next(false);
+    });
 
     this.coreTakeoffApi.takeoffError$.pipe(takeUntilDestroyed(this.destroy)).subscribe((takeoff) => {
       //On takeoff error reenable primary drawing nad toolbar

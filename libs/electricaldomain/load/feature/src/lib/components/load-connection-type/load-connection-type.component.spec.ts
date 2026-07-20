@@ -6,35 +6,51 @@ import { of } from 'rxjs';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { signal, provideZoneChangeDetection } from '@angular/core';
 
-describe('LoadConnectionTypeComponent', () => { 
+describe('LoadConnectionTypeComponent', () => {
   let component: LoadConnectionTypeComponent;
   let fixture: ComponentFixture<LoadConnectionTypeComponent>;
 
   let connectionTypeOptions: SelectionOptions<ElectricalConnectionType> = {
     availableOptions: [
-      { available: true, displayValue: "AcThreePhaseNeutral", value: ElectricalConnectionType.AcThreePhaseNeutral, notAvailableReason: "" },
-      { available: true, displayValue: "AcThreePhase", value: ElectricalConnectionType.AcThreePhase, notAvailableReason: "" },
-      { available: true, displayValue: "AcSinglePhaseNeutral", value: ElectricalConnectionType.AcSinglePhaseNeutral, notAvailableReason: "" }
+      {
+        available: true,
+        displayValue: 'AcThreePhaseNeutral',
+        value: ElectricalConnectionType.AcThreePhaseNeutral,
+        notAvailableReason: '',
+      },
+      {
+        available: true,
+        displayValue: 'AcThreePhase',
+        value: ElectricalConnectionType.AcThreePhase,
+        notAvailableReason: '',
+      },
+      {
+        available: true,
+        displayValue: 'AcSinglePhaseNeutral',
+        value: ElectricalConnectionType.AcSinglePhaseNeutral,
+        notAvailableReason: '',
+      },
     ],
     available: true,
-    notAvailableReason: ''
-  }
+    notAvailableReason: '',
+  };
 
   let loadFacade: Partial<LoadFacade> = {
     connectionType$: of(ElectricalConnectionType.AcThreePhaseNeutral),
     connectionTypeOptions$: of(connectionTypeOptions),
     inputEnabledSignal: signal(true),
-  }
+  };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [LoadConnectionTypeComponent,
+      imports: [
+        LoadConnectionTypeComponent,
         TranslocoTestingModule.forRoot({
-          langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }
-        }),],
-      providers: [{ provide: LoadFacade, useValue: loadFacade },
-        provideZoneChangeDetection()
-      ]
+          langs: { en: {} },
+          translocoConfig: { availableLangs: ['en'], defaultLang: 'en' },
+        }),
+      ],
+      providers: [{ provide: LoadFacade, useValue: loadFacade }, provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(LoadConnectionTypeComponent);

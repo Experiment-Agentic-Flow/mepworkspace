@@ -39,14 +39,14 @@ describe('ImportCrossReferenceComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [
         { provide: JobAnalysisFacade, useFactory: () => jobAnalysisFacadeStub },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 

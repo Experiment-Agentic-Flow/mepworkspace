@@ -16,7 +16,7 @@ validateDevExtremeLicense();
     >
     </mep-summary-supplier-grouping-template>
   </dx-data-grid>`,
-  standalone: false
+  standalone: false,
 })
 class WrapperComponent {
   dataSource = [];
@@ -40,9 +40,7 @@ describe('SummarySupplierGroupingTemplateComponent', () => {
         DxDataGridModule,
       ],
       declarations: [SummarySupplierGroupingTemplateComponent, WrapperComponent],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 

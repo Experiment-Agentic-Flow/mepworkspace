@@ -8,12 +8,10 @@ describe('ConfirmationPopupComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [ ConfirmationPopupComponent ],
+      declarations: [ConfirmationPopupComponent],
       imports: [],
       schemas: [NO_ERRORS_SCHEMA],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ConfirmationPopupComponent);

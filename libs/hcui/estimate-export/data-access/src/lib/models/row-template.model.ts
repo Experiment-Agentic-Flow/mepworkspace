@@ -1,10 +1,10 @@
-import { CellFormat } from "./cell-format.enum";
+import { CellFormat } from './cell-format.enum';
 
 export interface RowTemplate {
   cellValue?: number | string;
   translatedHeader: string;
   removableRowForRegion?: string[];
-  deleteRow?: boolean
+  deleteRow?: boolean;
   childRows?: RowTemplate[];
   cellFormat?: CellFormat;
 }

@@ -8,10 +8,7 @@ import {
   ClassificationsResponse,
   LengthCountAssemblyComponent,
 } from '@hcworkspace/shared/content/provider/model';
-import {
-  AssemblyPropertyFilter,
-  AssemblySearchFilter,
-} from '@hcworkspace/shared/estimating/content/topaz/model';
+import { AssemblyPropertyFilter, AssemblySearchFilter } from '@hcworkspace/shared/estimating/content/topaz/model';
 import { DiscoverySearchService } from '@hcworkspace/shared/estimating/content/topaz/data-access';
 import { DiscoveryItemResponse } from '@hcworkspace/shared/estimating/content/topaz/model';
 import { discoveryItemMapper } from '@hcworkspace/shared/estimating/content/topaz/util';
@@ -21,7 +18,11 @@ import { TOPAZ_ASSEMBLIES_URI } from '@hcworkspace/shared/estimating/content/top
   providedIn: 'root',
 })
 export class AssemblySearchService {
-  constructor(@Inject(TOPAZ_ASSEMBLIES_URI) private topazAssembliesURI, private httpClient: HttpClient, private discoverySearchService: DiscoverySearchService) {}
+  constructor(
+    @Inject(TOPAZ_ASSEMBLIES_URI) private topazAssembliesURI,
+    private httpClient: HttpClient,
+    private discoverySearchService: DiscoverySearchService
+  ) {}
 
   assemblyClassifications(classification: string, searchOptions: AssemblySearchFilter) {
     const pageNumber = 1;
@@ -89,12 +90,13 @@ export class AssemblySearchService {
 
   mapItemDetailsToAssemblyComponents(
     disoveryItems: DiscoveryItemResponse[],
-    components: LengthCountAssemblyComponent[]) {
+    components: LengthCountAssemblyComponent[]
+  ) {
     return components.map((component) => {
       return discoveryItemMapper.mapFromDiscoveryItemResponse(
         disoveryItems.find((x) => x.componentId === component.componentId),
         component
-      )
+      );
     });
   }
 }

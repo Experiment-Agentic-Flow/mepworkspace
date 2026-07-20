@@ -10,9 +10,7 @@ describe('GuestPopupTitleComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [GuestPopupTitleComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(GuestPopupTitleComponent);

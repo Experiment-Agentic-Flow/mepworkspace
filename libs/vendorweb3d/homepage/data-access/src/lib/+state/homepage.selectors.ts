@@ -13,5 +13,5 @@ export const homePageQuery = {
   selectHomePageState,
   selectCategoriesData,
   selectCategoriesItems,
-  selectCategoriesLoading
+  selectCategoriesLoading,
 };

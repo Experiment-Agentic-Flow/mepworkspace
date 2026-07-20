@@ -1,10 +1,10 @@
-import { CalculationBaseType, ItemMeasureType } from "@hcworkspace/data-models/estimate-models";
-import { LaborUnits } from "@hcworkspace/shared/estimating/estimates/model";
-import { LaborOrigin, Origin, PriceOrigin } from "@hcworkspace/takeoff/estimate/model";
+import { CalculationBaseType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { LaborOrigin, Origin, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 
 /// Definition of a component that makes up an assembly, as returned by the ELI (Estimate Line Item) service.
 ///
-/// This model represents the payload shape returned from the remote ELI API when fetching an assembly definition. 
+/// This model represents the payload shape returned from the remote ELI API when fetching an assembly definition.
 // It contains all necessary information to perform takeoff calculations for the component, such as labor and price details.
 ///
 /// Remark: Do not extend this type with UI-specific concerns (for example transient flags, view-state fields).
@@ -38,4 +38,4 @@ export type AssemblyComponentDefinition = {
   tsi?: string;
   unitPrice: number;
   upc?: string;
-}
+};

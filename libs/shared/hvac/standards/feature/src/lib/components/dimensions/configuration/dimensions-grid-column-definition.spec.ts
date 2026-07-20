@@ -28,9 +28,15 @@ describe('DimensionsGridColumnDefinition', () => {
   let definitions: DimensionsGridColumnDefinition;
   const unitConversionServiceStub = <any>{
     isMetric: true,
-    convertToDisplay() { return 0.0 },
-    getDisplayMinLongSideDimension() { return 25 },
-    getDisplayMaxLongSideDimension() { return 9982 },
+    convertToDisplay() {
+      return 0.0;
+    },
+    getDisplayMinLongSideDimension() {
+      return 25;
+    },
+    getDisplayMaxLongSideDimension() {
+      return 9982;
+    },
   };
 
   beforeEach(() => {
@@ -41,9 +47,9 @@ describe('DimensionsGridColumnDefinition', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
-        SharedUserInterfaceMepGridModule
+        SharedUserInterfaceMepGridModule,
       ],
       providers: [
         DimensionsGridColumnDefinition,
@@ -53,12 +59,10 @@ describe('DimensionsGridColumnDefinition', () => {
           useFactory: () => unitConversionServiceStub,
         },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
-      
-      ]
+      ],
     });
 
     definitions = TestBed.inject(DimensionsGridColumnDefinition);
-
   });
 
   it('should create', () => {
@@ -78,7 +82,7 @@ describe('DimensionsGridColumnDefinition', () => {
       const options = definitions.getDefaultEditorOptions();
       expect(options).toEqual({
         elementAttr: { class: 'right-align' },
-        inputAttr: { class: 'right-align' }
+        inputAttr: { class: 'right-align' },
       });
     });
   });
@@ -102,7 +106,7 @@ describe('DimensionsGridColumnDefinition', () => {
     it('should call keyDownValidator when onKeyDown is triggered', () => {
       const event = {};
       const propertiesConfigS = TestBed.inject(PropertiesConfigurationService);
-      jest.spyOn(propertiesConfigS, 'keyDownValidator').mockImplementation(() => { });
+      jest.spyOn(propertiesConfigS, 'keyDownValidator').mockImplementation(() => {});
 
       const options = definitions.getDimensionEditorOptions();
       options.onKeyDown(event);
@@ -113,7 +117,7 @@ describe('DimensionsGridColumnDefinition', () => {
     it('should call pasteEvent when onPaste is triggered', () => {
       const event = {};
       const propertiesConfigS = TestBed.inject(PropertiesConfigurationService);
-      jest.spyOn(propertiesConfigS, 'pasteEvent').mockImplementation(() => { });
+      jest.spyOn(propertiesConfigS, 'pasteEvent').mockImplementation(() => {});
 
       const options = definitions.getDimensionEditorOptions();
       options.onPaste(event);
@@ -138,7 +142,7 @@ describe('DimensionsGridColumnDefinition', () => {
     it('should call keyDownValidator when onKeyDown is triggered', () => {
       const event = {};
       const propertiesConfigS = TestBed.inject(PropertiesConfigurationService);
-      jest.spyOn(propertiesConfigS, 'keyDownValidator').mockImplementation(() => { });
+      jest.spyOn(propertiesConfigS, 'keyDownValidator').mockImplementation(() => {});
 
       const options = definitions.getLookupEditorOptions();
       options.onKeyDown(event);
@@ -146,7 +150,6 @@ describe('DimensionsGridColumnDefinition', () => {
       expect(propertiesConfigS.keyDownValidator).toHaveBeenCalledWith(event);
     });
   });
-
 
   describe('onDuplicateValidation', () => {
     it('should call the event if event is set', () => {
@@ -161,5 +164,4 @@ describe('DimensionsGridColumnDefinition', () => {
       expect(result).toBe(true);
     });
   });
-
 });

@@ -1,45 +1,24 @@
-import { createAction, props } from "@ngrx/store";
-import { CloseoutQuote } from "../../models";
+import { createAction, props } from '@ngrx/store';
+import { CloseoutQuote } from '../../models';
 
-export const quoteCreated = createAction(
-  '[Closeout] Quote Created',
-  props<{ quote: CloseoutQuote }>()
-);
+export const quoteCreated = createAction('[Closeout] Quote Created', props<{ quote: CloseoutQuote }>());
 
-export const quoteCreatedSent = createAction(
-  '[Closeout] Quote Created Sent',
-  props<{ quote: CloseoutQuote }>()
-);
+export const quoteCreatedSent = createAction('[Closeout] Quote Created Sent', props<{ quote: CloseoutQuote }>());
 
-export const quoteCreatedSuccess = createAction(
-  '[Closeout] Quote Created Success',
-  props<{ quote: CloseoutQuote }>()
-);
+export const quoteCreatedSuccess = createAction('[Closeout] Quote Created Success', props<{ quote: CloseoutQuote }>());
 
 export const quoteCreatedFailure = createAction(
   '[Closeout] Quote Created Failure',
   props<{ quoteId: string; error: any }>()
 );
 
-export const loadQuotes = createAction(
-  '[Closeout] Load Quotes',
-  props<{ estimateId: string }>()
-);
+export const loadQuotes = createAction('[Closeout] Load Quotes', props<{ estimateId: string }>());
 
-export const loadQuotesSuccess = createAction(
-  '[Closeout] Load Quotes Success',
-  props<{ quotes: CloseoutQuote[] }>()
-);
+export const loadQuotesSuccess = createAction('[Closeout] Load Quotes Success', props<{ quotes: CloseoutQuote[] }>());
 
-export const loadQuotesFailure = createAction(
-  '[Closeout] Load Quotes Failure',
-  props<{ error: any }>()
-);
+export const loadQuotesFailure = createAction('[Closeout] Load Quotes Failure', props<{ error: any }>());
 
-export const createQuotesSignalR = createAction(
-  '[Closeout] Create Quotes SignalR',
-  props<{ estimateId: string }>()
-);
+export const createQuotesSignalR = createAction('[Closeout] Create Quotes SignalR', props<{ estimateId: string }>());
 
 export const updateQuoteCost = createAction(
   '[Closeout] Update Quote Cost',
@@ -93,7 +72,14 @@ export const updateQuoteOverheadSent = createAction(
 
 export const updateQuoteCostSuccess = createAction(
   '[Closeout] Update Quote Cost Success',
-  props<{ quoteId: string; cost: number; costAdjPercent?: number; costAdjAmount?: number; netCost: number; quoteTotal: number }>()
+  props<{
+    quoteId: string;
+    cost: number;
+    costAdjPercent?: number;
+    costAdjAmount?: number;
+    netCost: number;
+    quoteTotal: number;
+  }>()
 );
 
 export const updateQuoteCostAdjustmentSuccess = createAction(
@@ -151,20 +137,11 @@ export const updateQuotesDetailsFailure = createAction(
   props<{ quoteId: string; error: any }>()
 );
 
-export const quoteDeleted = createAction(
-  '[Closeout] Quote Deleted',
-  props<{ estimateId: string; quoteId: string }>()
-);
+export const quoteDeleted = createAction('[Closeout] Quote Deleted', props<{ estimateId: string; quoteId: string }>());
 
-export const quoteDeletedSent = createAction(
-  '[Closeout] Quote Deleted Sent',
-  props<{ quoteId: string }>()
-);
+export const quoteDeletedSent = createAction('[Closeout] Quote Deleted Sent', props<{ quoteId: string }>());
 
-export const quoteDeletedSuccess = createAction(
-  '[Closeout] Quote Deleted Success',
-  props<{ quoteId: string }>()
-);
+export const quoteDeletedSuccess = createAction('[Closeout] Quote Deleted Success', props<{ quoteId: string }>());
 
 export const quoteDeletedFailure = createAction(
   '[Closeout] Quote Deleted Failure',

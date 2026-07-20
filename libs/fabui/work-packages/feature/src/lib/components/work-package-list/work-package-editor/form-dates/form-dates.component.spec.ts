@@ -19,8 +19,14 @@ describe('WpFormDatesComponent', () => {
     const valueChangeSpy = jest.spyOn(subject.valueChange, 'emit');
     const validityChangeSpy = jest.spyOn(subject.validityChange, 'emit');
 
-    subject.form.setValue({ dueDate: '2025-01-01', vdcDueDate: '2025-02-01', fabricationStartDate: '2025-03-01' });
+    // Form receives UTC datetime strings from FabuiModusWcDate
+    subject.form.setValue({
+      dueDate: '2025-01-01T00:00:00.000Z',
+      vdcDueDate: '2025-02-01T00:00:00.000Z',
+      fabricationStartDate: '2025-03-01T00:00:00.000Z',
+    });
 
+    // Component extracts date-only and emits date-only strings
     expect(valueChangeSpy).toHaveBeenCalledWith({
       dueDate: '2025-01-01',
       vdcDueDate: '2025-02-01',
@@ -55,7 +61,11 @@ describe('WpFormDatesComponent', () => {
 
   it('should fall back to null for undefined date fields in workPackage', () => {
     const validityChangeSpy = jest.spyOn(subject.validityChange, 'emit');
-    (subject as any).workPackage = signal({ dueDate: undefined, vdcDueDate: undefined, fabricationStartDate: undefined });
+    (subject as any).workPackage = signal({
+      dueDate: undefined,
+      vdcDueDate: undefined,
+      fabricationStartDate: undefined,
+    });
     TestBed.flushEffects();
     expect(subject.form.getRawValue().dueDate).toBeNull();
     expect(subject.form.getRawValue().vdcDueDate).toBeNull();

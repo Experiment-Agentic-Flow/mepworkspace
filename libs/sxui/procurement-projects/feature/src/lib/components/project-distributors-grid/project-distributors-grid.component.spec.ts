@@ -37,15 +37,15 @@ describe('ProjectDistributorsGridComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       declarations: [ProjectDistributorsGridComponent, MockComponent(MEPGridComponent)],
       providers: [
         { provide: ProjectDistributorsGridConfig, useFactory: () => gridConfigStub },
         { provide: ProjectFeatureStateServiceInterface, useFactory: () => stateService },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -66,7 +66,7 @@ describe('ProjectDistributorsGridComponent', () => {
         items: [
           { distributor: { name: 'First Distributor', id: '1' } },
           { distributor: { name: 'Second Distributor', id: '2' } },
-        ]
+        ],
       };
 
       const stateService = TestBed.inject(ProjectFeatureStateServiceInterface);
@@ -112,9 +112,9 @@ describe('ProjectDistributorsGridComponent', () => {
         {
           distributor: {
             id: 'testId',
-            name: 'name'
-          }
-        }
+            name: 'name',
+          },
+        },
       ] as RelationshipResponse[];
       component.onRelationshipSelected(testRelationshipArray);
 
@@ -135,13 +135,13 @@ describe('ProjectDistributorsGridComponent', () => {
           id: 'testId',
           distributor: {
             id: '1',
-            name: 'distributor 1'
-          }
+            name: 'distributor 1',
+          },
         },
       ] as RelationshipResponse[];
 
       fixture.detectChanges();
-      fixture.componentInstance.mepGrid =  <any>{
+      fixture.componentInstance.mepGrid = <any>{
         dxGrid: {
           instance: { deselectAll() {} },
         },
@@ -166,8 +166,8 @@ describe('ProjectDistributorsGridComponent', () => {
           id: 'testId',
           distributor: {
             id: '1',
-            name: 'distributor 1'
-          }
+            name: 'distributor 1',
+          },
         },
       ] as RelationshipResponse[];
       component.mepGrid = <any>{
@@ -196,8 +196,8 @@ describe('ProjectDistributorsGridComponent', () => {
           id: 'testId',
           distributor: {
             id: '1',
-            name: 'distributor 1'
-          }
+            name: 'distributor 1',
+          },
         },
       ] as RelationshipResponse[];
       component.mepGrid = <any>{
@@ -226,8 +226,8 @@ describe('ProjectDistributorsGridComponent', () => {
           id: 'testId',
           distributor: {
             id: '1',
-            name: 'distributor 1'
-          }
+            name: 'distributor 1',
+          },
         },
       ] as RelationshipResponse[];
       component.mepGrid = <any>{

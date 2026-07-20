@@ -5,7 +5,7 @@ export class MEPEstimateDto extends EstimateViewModel {
     name: { minLength: 1, maxLength: 256 },
   };
 
-  constructor(user = "") {
+  constructor(user = '') {
     super(user);
   }
 

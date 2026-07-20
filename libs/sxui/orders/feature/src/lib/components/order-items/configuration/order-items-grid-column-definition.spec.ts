@@ -11,15 +11,12 @@ describe('OrderItemsGridColumnDefinitions', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        TranslocoLocaleModule
+        TranslocoLocaleModule,
       ],
-      providers: [
-        OrderItemsGridColumnDefinitions,
-        provideTranslocoLocale(),
-      ],
+      providers: [OrderItemsGridColumnDefinitions, provideTranslocoLocale()],
     });
   });
 
@@ -104,7 +101,7 @@ describe('OrderItemsGridColumnDefinitions', () => {
           dataField: 'requestPricing.uomQuantity',
           name: 'uomQuantity',
           alignment: 'right',
-        }
+        },
       },
       {
         propertyName: 'unitPrice',
@@ -112,7 +109,7 @@ describe('OrderItemsGridColumnDefinitions', () => {
           dataField: 'requestPricing.unitPrice',
           alignment: 'right',
           name: 'unitPrice',
-        }
+        },
       },
     ];
 
@@ -158,5 +155,5 @@ describe('OrderItemsGridColumnDefinitions', () => {
     const orderItemsGridColumnDefinitions = TestBed.inject(OrderItemsGridColumnDefinitions);
 
     expect(orderItemsGridColumnDefinitions.unitPrice.customizeText({ value: 1000.1234 })).toEqual('1,000.12');
-  })
+  });
 });

@@ -20,7 +20,7 @@ const getAllLabEqDbs = createSelector(getLabEqDbsState, getLaborDatabasesLoaded,
 const getSelectedDbId = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.selectedDbId);
 
 const getSelectedDb = createSelector(getAllLabEqDbs, getSelectedDbId, (allLabEqDbs: LabEqDbDto[], dbId: string) => {
-  let selectedDb = allLabEqDbs.find(d => d.id === dbId);
+  let selectedDb = allLabEqDbs.find((d) => d.id === dbId);
   return selectedDb;
 });
 
@@ -28,26 +28,17 @@ const getSelectedRateTableId = createSelector(getLabEqDbsState, (state: LabEqDbs
 
 const getCreatedDb = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.createdDb);
 
-const getRestoredLabEqDbId = createSelector(
-  getLabEqDbsState,
-  (state: LabEqDbsState) => {
-    return state.restoredLabEqDbId;
-  }
-);
+const getRestoredLabEqDbId = createSelector(getLabEqDbsState, (state: LabEqDbsState) => {
+  return state.restoredLabEqDbId;
+});
 
-const getRestoredLabEqDb = createSelector(
-  getLabEqDbsState,
-  (state: LabEqDbsState) => {
-    return state.restoredLabEqDb;
-  }
-);
+const getRestoredLabEqDb = createSelector(getLabEqDbsState, (state: LabEqDbsState) => {
+  return state.restoredLabEqDb;
+});
 
-const getDeletedLabEqDb = createSelector(
-  getLabEqDbsState,
-  (state: LabEqDbsState) => {
-    return state.deletedLabEqDbId;
-  }
-);
+const getDeletedLabEqDb = createSelector(getLabEqDbsState, (state: LabEqDbsState) => {
+  return state.deletedLabEqDbId;
+});
 //Trades
 const getTradesLoaded = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.loadedTrades);
 const getTradesError = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.errorOnTrades);
@@ -55,7 +46,7 @@ const getCreatedTrade = createSelector(getLabEqDbsState, (state: LabEqDbsState) 
 const getCreatedTradeId = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.createdTradeId);
 const getUpdatedTrade = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.updatedTrade);
 const getUpdateTradeError = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.updatedTradeError);
-const getDeletedTrade = createSelector(getLabEqDbsState,(state:LabEqDbsState)=>state.deletedTradeId);
+const getDeletedTrade = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.deletedTradeId);
 const getAllTrades = createSelector(getLabEqDbsState, getTradesLoaded, (state: LabEqDbsState, isLoaded) => {
   return isLoaded ? state.trades : [];
 });
@@ -72,29 +63,45 @@ const getAllCrews = createSelector(getLabEqDbsState, getCrewLoaded, (state: LabE
 
 const getCreatedCrew = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.createdCrew);
 
-const getDeletedCrew = createSelector(
-  getLabEqDbsState,
-  (state: LabEqDbsState) => {
-    return state.deletedCrewId;
-  }
-);
+const getDeletedCrew = createSelector(getLabEqDbsState, (state: LabEqDbsState) => {
+  return state.deletedCrewId;
+});
 
 // BlendedRateTable
-const getBlendedRateTablesLoaded = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.blendedRateTablesLoaded);
-const getBlendedRateTableError = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.errorOnBlendedRateTable);
-const getUpdatedBlendedRateTable = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.updatedBlendedRateTable);
-const getUpdatedBlendedRateTableError = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.updatedBlendedRateTableError);
-const getBlendedRateTableCreatedId = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.createdBlendedRateTableId);
-const getAllBlendedRateTables = createSelector(getLabEqDbsState, getBlendedRateTablesLoaded, (state: LabEqDbsState, isLoaded) => {
-  return isLoaded ? state.blendedRateTable : [];
-});
-const getCreatedBlendedRateTable = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.createdBlendedRateTable);
-const getDeletedBlendedRateTable = createSelector(
+const getBlendedRateTablesLoaded = createSelector(
   getLabEqDbsState,
-  (state: LabEqDbsState) => {
-    return state.deletedBlendedRateTableId;
+  (state: LabEqDbsState) => state.blendedRateTablesLoaded
+);
+const getBlendedRateTableError = createSelector(
+  getLabEqDbsState,
+  (state: LabEqDbsState) => state.errorOnBlendedRateTable
+);
+const getUpdatedBlendedRateTable = createSelector(
+  getLabEqDbsState,
+  (state: LabEqDbsState) => state.updatedBlendedRateTable
+);
+const getUpdatedBlendedRateTableError = createSelector(
+  getLabEqDbsState,
+  (state: LabEqDbsState) => state.updatedBlendedRateTableError
+);
+const getBlendedRateTableCreatedId = createSelector(
+  getLabEqDbsState,
+  (state: LabEqDbsState) => state.createdBlendedRateTableId
+);
+const getAllBlendedRateTables = createSelector(
+  getLabEqDbsState,
+  getBlendedRateTablesLoaded,
+  (state: LabEqDbsState, isLoaded) => {
+    return isLoaded ? state.blendedRateTable : [];
   }
 );
+const getCreatedBlendedRateTable = createSelector(
+  getLabEqDbsState,
+  (state: LabEqDbsState) => state.createdBlendedRateTable
+);
+const getDeletedBlendedRateTable = createSelector(getLabEqDbsState, (state: LabEqDbsState) => {
+  return state.deletedBlendedRateTableId;
+});
 
 //RateTable
 const getRateTablesLoaded = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.rateTablesLoaded);
@@ -102,8 +109,14 @@ const getRateTableError = createSelector(getLabEqDbsState, (state: LabEqDbsState
 const getCreatedRateTable = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.createdRateTable);
 const getRateTableCreatedId = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.createdRateTableId);
 const getUpdatedRateTable = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.updatedRateTable);
-const getUpdatedRateTableSettings = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.updatedRateTableColumnFields);
-const getUpdatedRateTableError = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.updatedRateTableError);
+const getUpdatedRateTableSettings = createSelector(
+  getLabEqDbsState,
+  (state: LabEqDbsState) => state.updatedRateTableColumnFields
+);
+const getUpdatedRateTableError = createSelector(
+  getLabEqDbsState,
+  (state: LabEqDbsState) => state.updatedRateTableError
+);
 const getAllRateTables = createSelector(getLabEqDbsState, getRateTablesLoaded, (state: LabEqDbsState, isLoaded) => {
   return isLoaded ? state.rateTablesList : [];
 });
@@ -112,15 +125,37 @@ const getDeletedRateTable = createSelector(getLabEqDbsState, (state: LabEqDbsSta
 });
 
 //RateTableMembers
-const getRateTableMembersLoaded = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.rateTableMembersLoaded);
-const getRateTableMemberError = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.errorOnRateTableMembersLoad);
-const getCreatedRateTableMember = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.createdRateTableMember);
-const getRateTableMemberCreatedId = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.createdRateTableMemberId);
-const getUpdatedRateTableMember = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.updatedRateTableMember);
-const getUpdatedRateTableMemberError = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.updatedRateTableMemberError);
-const getAllRateTableMembers = createSelector(getLabEqDbsState, getRateTableMembersLoaded, (state: LabEqDbsState, isLoaded) => {
-  return isLoaded ? state.rateTableMembersList : [];
-});
+const getRateTableMembersLoaded = createSelector(
+  getLabEqDbsState,
+  (state: LabEqDbsState) => state.rateTableMembersLoaded
+);
+const getRateTableMemberError = createSelector(
+  getLabEqDbsState,
+  (state: LabEqDbsState) => state.errorOnRateTableMembersLoad
+);
+const getCreatedRateTableMember = createSelector(
+  getLabEqDbsState,
+  (state: LabEqDbsState) => state.createdRateTableMember
+);
+const getRateTableMemberCreatedId = createSelector(
+  getLabEqDbsState,
+  (state: LabEqDbsState) => state.createdRateTableMemberId
+);
+const getUpdatedRateTableMember = createSelector(
+  getLabEqDbsState,
+  (state: LabEqDbsState) => state.updatedRateTableMember
+);
+const getUpdatedRateTableMemberError = createSelector(
+  getLabEqDbsState,
+  (state: LabEqDbsState) => state.updatedRateTableMemberError
+);
+const getAllRateTableMembers = createSelector(
+  getLabEqDbsState,
+  getRateTableMembersLoaded,
+  (state: LabEqDbsState, isLoaded) => {
+    return isLoaded ? state.rateTableMembersList : [];
+  }
+);
 const getDeletedRateTableMembers = createSelector(getLabEqDbsState, (state: LabEqDbsState) => {
   return state.deletedRateTableMemberId;
 });
@@ -181,5 +216,5 @@ export const LabEqDbsQuery = {
   getRateTableMemberCreatedId,
   getUpdatedRateTableMember,
   getUpdatedRateTableMemberError,
-  getDeletedRateTableMembers
+  getDeletedRateTableMembers,
 };

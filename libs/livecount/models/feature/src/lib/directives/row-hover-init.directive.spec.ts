@@ -8,11 +8,7 @@ import { RowHoverInitDirective } from './row-hover-init.directive';
   imports: [RowHoverInitDirective],
   template: `
     <div class="ancestor-row">
-      <button
-        mepRowHoverInit
-        ancestorSelector=".ancestor-row"
-        (rowHoverChange)="hovered = $event"
-      ></button>
+      <button mepRowHoverInit ancestorSelector=".ancestor-row" (rowHoverChange)="hovered = $event"></button>
     </div>
   `,
 })
@@ -25,11 +21,7 @@ class TestHostComponent {
   imports: [RowHoverInitDirective],
   template: `
     <div class="ancestor-row">
-      <button
-        mepRowHoverInit
-        ancestorSelector=".no-such-ancestor"
-        (rowHoverChange)="hovered = $event"
-      ></button>
+      <button mepRowHoverInit ancestorSelector=".no-such-ancestor" (rowHoverChange)="hovered = $event"></button>
     </div>
   `,
 })

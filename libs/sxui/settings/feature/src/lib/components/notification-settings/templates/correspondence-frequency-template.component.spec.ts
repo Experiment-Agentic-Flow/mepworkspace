@@ -10,30 +10,33 @@ validateDevExtremeLicense();
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
-    <dxi-data-grid-column [dataField]="dataField" [caption]="caption" cellTemplate="correspondenceFrequencyTemplate"></dxi-data-grid-column>
+    <dxi-data-grid-column
+      [dataField]="dataField"
+      [caption]="caption"
+      cellTemplate="correspondenceFrequencyTemplate"
+    ></dxi-data-grid-column>
     <mep-correspondence-frequency-template></mep-correspondence-frequency-template>
   </dx-data-grid>`,
-  standalone: false
+  standalone: false,
 })
-
 class WrapperComponent {
   dataSource = [
     {
+      id: 1,
+      type: 'contractorRequestDistributorRelationship',
+      typeValue: false,
+      selectedFrequency: '40hz',
+      selectedContacts: [
+        {
           id: 1,
-          type: 'contractorRequestDistributorRelationship',
-          typeValue: false,
-          selectedFrequency: '40hz',
-          selectedContacts: [
-            {
-              "id": 1,
-              "email": "abc@xyz.com"
-            }
-          ]
+          email: 'abc@xyz.com',
+        },
+      ],
     },
   ];
   dataField = '';
   caption = '';
-};
+}
 describe('CorrespondenceFrequencyTemplateComponent', () => {
   let component: WrapperComponent;
   let fixture: ComponentFixture<WrapperComponent>;
@@ -56,23 +59,22 @@ describe('CorrespondenceFrequencyTemplateComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        DxDataGridModule, DxTemplateModule, DxSelectBoxModule
+        DxDataGridModule,
+        DxTemplateModule,
+        DxSelectBoxModule,
       ],
-      declarations: [
-        CorrespondenceFrequencyTemplateComponent,WrapperComponent
-      ],
+      declarations: [CorrespondenceFrequencyTemplateComponent, WrapperComponent],
       providers: [
         {
           provide: TranslocoLocaleService,
           useFactory: () => translocoLocaleServiceStub,
         },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
-    })
-    .compileComponents();
+    }).compileComponents();
 
     fixture = TestBed.createComponent(WrapperComponent);
     component = fixture.componentInstance;

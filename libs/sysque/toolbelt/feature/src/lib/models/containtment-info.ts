@@ -3,7 +3,7 @@
  */
 
 export class ContainmentsInfo {
-    containmentFrom:string;
-    containmentTo:string;
-    circuitName:string;
-    }
+  containmentFrom: string;
+  containmentTo: string;
+  circuitName: string;
+}

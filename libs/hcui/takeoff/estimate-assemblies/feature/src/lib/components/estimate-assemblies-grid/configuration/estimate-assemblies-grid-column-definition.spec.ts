@@ -17,8 +17,8 @@ describe('EstimateAssembliesGridColumnDefinition', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [
@@ -42,7 +42,6 @@ describe('EstimateAssembliesGridColumnDefinition', () => {
               data: { itemId: 'item-id', estimateId: 'estimate-id', itemDescription: 'new-value', sizeString: '14' },
               value: 'new-value',
             },
-
           ],
           asyncValidationRuleParams: [['item-id', 'estimate-id', 'new-value']],
         },

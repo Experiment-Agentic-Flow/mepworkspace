@@ -8,5 +8,5 @@ export interface EstimateItemModel {
   description: string;
   takeoffId: string;
   childItems: EstimateItemModel[];
-  passesByNumber: { [passNumberAsString: string]: PassModel; };
+  passesByNumber: { [passNumberAsString: string]: PassModel };
 }

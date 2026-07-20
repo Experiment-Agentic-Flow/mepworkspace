@@ -2,11 +2,7 @@ import { Component, InputSignal, input, output, signal } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { featureScopeFactory } from '../../../transloco.scope';
-import {
-  ModusWcButton,
-  ModusWcIcon,
-  ModusWcButtonGroup,
-} from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcButton, ModusWcIcon, ModusWcButtonGroup } from '@trimble-oss/moduswebcomponents-angular';
 import { FabuiModusWcText } from '@hcworkspace/fabui/shared/common/ui';
 
 @Component({

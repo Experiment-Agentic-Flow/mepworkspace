@@ -1,11 +1,21 @@
 import { ComponentFixture, TestBed, fakeAsync, flush } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
-import { AssemblyCategory, AssemblyType, CalculationBaseType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import {
+  AssemblyCategory,
+  AssemblyType,
+  CalculationBaseType,
+  Catalog,
+  ItemMeasureType,
+} from '@hcworkspace/data-models/estimate-models';
 import { AssemblyFacade, AssemblyItemsFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { AssemblyItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { MEPGridComponent, MEPGridHelperService, SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
+import {
+  MEPGridComponent,
+  MEPGridHelperService,
+  SharedUserInterfaceMepGridModule,
+} from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { MockModule, MockService } from 'ng-mocks';
@@ -104,17 +114,16 @@ describe('AssemblyItemsGridComponent', () => {
           useValue: assemblyItemsGridDefinitionStub,
         },
         { provide: MepDialogService, useValue: MockService(MepDialogService) },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
-    })
-      .overrideComponent(AssemblyItemsGridComponent, {
-        remove: {
-          imports: [SharedUserInterfaceMepGridModule],
-        },
-        add: {
-          imports: [MockModule(SharedUserInterfaceMepGridModule)],
-        },
-      });
+    }).overrideComponent(AssemblyItemsGridComponent, {
+      remove: {
+        imports: [SharedUserInterfaceMepGridModule],
+      },
+      add: {
+        imports: [MockModule(SharedUserInterfaceMepGridModule)],
+      },
+    });
 
     TestBed.overrideProvider(AssemblyItemsFacade, {
       useFactory: () => itemsFacadeStub,
@@ -536,10 +545,7 @@ describe('AssemblyItemsGridComponent', () => {
 
       expect(component.gridOptions.noDataText).toEqual('No designation items found.');
     });
-
   });
-
-
 
   it('should set the dataSource with changes to asssemblyItems', () => {
     TestBed.inject(AssemblyItemsFacade);

@@ -8,8 +8,8 @@ describe('IntervalUtils', () => {
       const callback = jest.fn();
 
       @Component({
-  standalone: false
-})
+        standalone: false,
+      })
       class TestComponent {
         constructor(intervalUtils: IntervalUtils) {
           intervalUtils.intervalUntilDestroyed(callback, 100);

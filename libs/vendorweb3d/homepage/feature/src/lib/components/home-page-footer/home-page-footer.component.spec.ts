@@ -10,9 +10,7 @@ describe('HomePageFooterComponent', () => {
     await TestBed.configureTestingModule({
       imports: [],
       declarations: [HomePageFooterComponent],
-      providers: [
-        provideZoneChangeDetection()
-      ],
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 

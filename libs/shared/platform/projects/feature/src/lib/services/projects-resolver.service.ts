@@ -9,8 +9,12 @@ import { StateService } from '../application-services/state.service';
 @Injectable({
   providedIn: 'root',
 })
-export class ProjectsResolverService  {
-  constructor(private actions$: Actions, private projectsFacade: ProjectsFacade, private stateService: StateService) {}
+export class ProjectsResolverService {
+  constructor(
+    private actions$: Actions,
+    private projectsFacade: ProjectsFacade,
+    private stateService: StateService
+  ) {}
 
   resolve() {
     this.stateService.license$.pipe(take(1)).subscribe((license) => {

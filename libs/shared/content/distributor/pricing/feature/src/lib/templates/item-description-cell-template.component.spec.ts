@@ -11,43 +11,46 @@ validateDevExtremeLicense();
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
-    <dxi-data-grid-column dataField="itemDescription" caption="Item Description" cellTemplate="itemDescriptionTemplate"></dxi-data-grid-column>
+    <dxi-data-grid-column
+      dataField="itemDescription"
+      caption="Item Description"
+      cellTemplate="itemDescriptionTemplate"
+    ></dxi-data-grid-column>
     <mep-item-description-cell-template></mep-item-description-cell-template>
   </dx-data-grid>`,
-  standalone: false
-}) class WrapperComponent {
+  standalone: false,
+})
+class WrapperComponent {
   dataSource = [
     {
       catalogNumber: 'catalogNumber-test',
       size: 'size-test',
       itemDescription: 'itemDescription-test',
       manufacturer: 'manufacturer-test',
-      isAlternate: true
-    }
+      isAlternate: true,
+    },
   ];
 }
 
 describe('ItemDescriptionCellTemplateComponent', () => {
-  beforeEach(
-    waitForAsync(() => {
-      TestBed.configureTestingModule({
-        imports: [
-          DxDataGridModule, DxTemplateModule, DxTooltipModule,
-          TranslocoTestingModule.forRoot({
-            langs: { en: {} },
-            translocoConfig: {
-              availableLangs: ['en'],
-              defaultLang: 'en',
-            }
-          }),
-        ],
-        declarations: [WrapperComponent, ItemDescriptionCellTemplateComponent, MockComponent(AlternateDialogComponent)],
-        providers: [
-          provideZoneChangeDetection()
-        ]
-      }).compileComponents();
-    })
-  );
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      imports: [
+        DxDataGridModule,
+        DxTemplateModule,
+        DxTooltipModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
+      ],
+      declarations: [WrapperComponent, ItemDescriptionCellTemplateComponent, MockComponent(AlternateDialogComponent)],
+      providers: [provideZoneChangeDetection()],
+    }).compileComponents();
+  }));
 
   it('should create', () => {
     const fixture = TestBed.createComponent(WrapperComponent);

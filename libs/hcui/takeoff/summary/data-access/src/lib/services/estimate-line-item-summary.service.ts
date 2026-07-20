@@ -19,7 +19,6 @@ import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-a
   providedIn: 'root',
 })
 export class EstimateLineItemSummaryService {
-
   constructor(
     @Inject(ESTIMATE_LINE_ITEM_BASE_URI) private estimateLineItemBaseURI,
     private httpClient: HttpClient,
@@ -29,8 +28,7 @@ export class EstimateLineItemSummaryService {
   ) {}
 
   getSummaryDataSource(estimateId: string, groupKeys: Signal<string[]>): DataSource {
-    if (!estimateId)
-      throw new Error('Invalid options provided: estimate id was not provided!');
+    if (!estimateId) throw new Error('Invalid options provided: estimate id was not provided!');
 
     let errorHandler: (error) => void;
     const options: Options = {
@@ -39,7 +37,9 @@ export class EstimateLineItemSummaryService {
         options.cache = true;
 
         if (method === 'load' && groupKeys().length > 0) {
-          options.url = `${options.url}?${groupKeys().map(key => `rollUpKeys=${encodeURIComponent(key)}`).join('&')}`;
+          options.url = `${options.url}?${groupKeys()
+            .map((key) => `rollUpKeys=${encodeURIComponent(key)}`)
+            .join('&')}`;
         }
 
         if (method === 'update' && options.data?.values) {
@@ -59,7 +59,7 @@ export class EstimateLineItemSummaryService {
         }
 
         errorHandler = (error) => this.onErrorHandler(error);
-        return options.headers = { Authorization: `Bearer ${this.authenticateApi.accessToken()}` };
+        return (options.headers = { Authorization: `Bearer ${this.authenticateApi.accessToken()}` });
       },
       loadUrl: `${this.estimateLineItemBaseURI}/v1/${estimateId}/view/summary`,
       updateUrl: `${this.estimateLineItemBaseURI}/v2/estimatelineitem/records`,
@@ -119,7 +119,9 @@ export class EstimateLineItemSummaryService {
   }
 
   getReplacedItemDetail(estimateId: string, replacedId: string): Observable<ReplacedItemDetail> {
-    return this.httpClient.get<ReplacedItemDetail>(`${this.estimateLineItemBaseURI}/v1/${estimateId}/components/replacement/${replacedId}`);
+    return this.httpClient.get<ReplacedItemDetail>(
+      `${this.estimateLineItemBaseURI}/v1/${estimateId}/components/replacement/${replacedId}`
+    );
   }
 
   quoteExists(estimateId: string, quoteName: string): Observable<boolean> {

@@ -14,15 +14,12 @@ describe('AssemblyItemsGridDefinition', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        TranslocoLocaleModule
+        TranslocoLocaleModule,
       ],
-      providers: [
-        AssemblyItemsGridDefinition,
-        provideTranslocoLocale(),
-      ],
+      providers: [AssemblyItemsGridDefinition, provideTranslocoLocale()],
     });
   });
 
@@ -147,9 +144,7 @@ describe('AssemblyItemsGridDefinition', () => {
     it('should check the cellTemplate definition for howOften column', () => {
       const assemblyGridDefinition = TestBed.inject(AssemblyItemsGridDefinition);
 
-      expect(assemblyGridDefinition.howOften.customCellTemplate.templateName).toEqual(
-        'itemFrequencyCellTemplate'
-      );
+      expect(assemblyGridDefinition.howOften.customCellTemplate.templateName).toEqual('itemFrequencyCellTemplate');
       expect(typeof assemblyGridDefinition.howOften.customCellTemplate.component).toEqual(
         typeof AssemblyItemFrequencyCellTemplateComponent
       );

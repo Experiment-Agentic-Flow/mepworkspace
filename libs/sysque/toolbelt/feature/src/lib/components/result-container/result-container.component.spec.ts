@@ -25,7 +25,7 @@ describe('ResultContainerComponent', () => {
   let component: ResultContainerComponent;
   let fixture: ComponentFixture<ResultContainerComponent>;
   let cd: ChangeDetectorRef = <ChangeDetectorRef>(<unknown>{
-    detectChanges: jest.fn()
+    detectChanges: jest.fn(),
   });
 
   let facade: ResultContainerFacade = <ResultContainerFacade>(<unknown>{
@@ -44,13 +44,17 @@ describe('ResultContainerComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [ResultContainerComponent, MockComponent(SysqueProgressBarComponent), MockComponent(DxContextMenuComponent)],
+      declarations: [
+        ResultContainerComponent,
+        MockComponent(SysqueProgressBarComponent),
+        MockComponent(DxContextMenuComponent),
+      ],
       imports: [CommonModule, FormsModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
         { provide: RESULT_CONTAINER_FACADE_TOKEN, useValue: facade },
         { provide: ChangeDetectorRef, useValue: cd },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -338,7 +342,7 @@ describe('ResultContainerComponent', () => {
       imageDescriptionType: ImageDescriptionType.IDS,
       itemPath: '',
       centerRadius: '',
-      height: ''
+      height: '',
     };
 
     const item = component.setItemProperties();

@@ -1,28 +1,22 @@
-import * as fs from "fs";
-import * as path from "path";
-import { AppConfigurationClient, ConfigurationSetting } from "@azure/app-configuration";
-import { SecretClient } from "@azure/keyvault-secrets";
-import { DefaultAzureCredential, TokenCredential } from "@azure/identity";
-import type {
-  IAppExecutionEnv,
-  IEnvironmentConfiguration,
-  ILogin,
-  IUrlQueryParam,
-} from "./types";
+import * as fs from 'fs';
+import * as path from 'path';
+import { AppConfigurationClient, ConfigurationSetting } from '@azure/app-configuration';
+import { SecretClient } from '@azure/keyvault-secrets';
+import { DefaultAzureCredential, TokenCredential } from '@azure/identity';
+import type { IAppExecutionEnv, IEnvironmentConfiguration, ILogin, IUrlQueryParam } from './types';
 
 // ---------------------------------------------------------------------------
 // Path resolution — uses process.cwd() (the Playwright project root).
 // Override by setting PLAYWRIGHT_CONFIG_DIR env var if needed.
 // ---------------------------------------------------------------------------
 function configDir(): string {
-  return process.env["PLAYWRIGHT_CONFIG_DIR"] ?? path.resolve(process.cwd(), "config");
+  return process.env['PLAYWRIGHT_CONFIG_DIR'] ?? path.resolve(process.cwd(), 'config');
 }
 
 // Stricter email regex: requires <local>@<domain>.<tld> with no consecutive @.
 const VALID_EMAIL_RE = /^[^@]+@[^@]+\.[^@]+$/;
 
-const KEY_VAULT_REF_CONTENT_TYPE =
-  "application/vnd.microsoft.appconfig.keyvaultref+json";
+const KEY_VAULT_REF_CONTENT_TYPE = 'application/vnd.microsoft.appconfig.keyvaultref+json';
 
 let _environmentConfiguration: IEnvironmentConfiguration | null = null;
 let _appExecutionEnv: IAppExecutionEnv | null = null;
@@ -71,11 +65,7 @@ export class ConfigurationHelper {
   }
 
   private static getEnvConfig(appExec: IAppExecutionEnv): IEnvironmentConfiguration {
-    const envFilePath = path.resolve(
-      configDir(),
-      "environments",
-      appExec.executionEnvironment
-    );
+    const envFilePath = path.resolve(configDir(), 'environments', appExec.executionEnvironment);
 
     if (!fs.existsSync(envFilePath)) {
       throw new Error(
@@ -84,7 +74,7 @@ export class ConfigurationHelper {
       );
     }
 
-    const raw = JSON.parse(fs.readFileSync(envFilePath, "utf-8"));
+    const raw = JSON.parse(fs.readFileSync(envFilePath, 'utf-8'));
     return ConfigurationHelper.mapEnvironmentConfig(raw);
   }
 
@@ -122,15 +112,19 @@ export class ConfigurationHelper {
         const domainConnStr = await ConfigurationHelper.resolveDomainConnectionString(platform, domain);
         if (domainConnStr) {
           clients.push(new AppConfigurationClient(domainConnStr));
-          const endpoint = domainConnStr.split(";")[0].replace(/^Endpoint=/, "");
-          const domainHost = (() => { try { return new URL(endpoint).hostname; } catch { return "<unknown>"; } })();
+          const endpoint = domainConnStr.split(';')[0].replace(/^Endpoint=/, '');
+          const domainHost = (() => {
+            try {
+              return new URL(endpoint).hostname;
+            } catch {
+              return '<unknown>';
+            }
+          })();
           console.log(`[ConfigurationHelper] Resolved domain "${domain}" → App Config connected (${domainHost}).`);
         }
       } catch (e: unknown) {
         const msg = e instanceof Error ? e.message : String(e);
-        console.warn(
-          `[ConfigurationHelper] Failed to resolve domain "${domain}": ${msg}. Skipping.`
-        );
+        console.warn(`[ConfigurationHelper] Failed to resolve domain "${domain}": ${msg}. Skipping.`);
       }
     }
     clients.push(platform);
@@ -139,8 +133,8 @@ export class ConfigurationHelper {
   }
 
   private static getPlatformConnectionString(): string | undefined {
-    if (process.env["AppConfigConnStr"]) return process.env["AppConfigConnStr"];
-    const env = (_environmentConfiguration?.environment ?? "dev").toUpperCase();
+    if (process.env['AppConfigConnStr']) return process.env['AppConfigConnStr'];
+    const env = (_environmentConfiguration?.environment ?? 'dev').toUpperCase();
     return process.env[`${env}_AppConfigConnStr`];
   }
 
@@ -209,7 +203,7 @@ export class ConfigurationHelper {
 
   private static buildKeyCandidates(key: string, namespaces: string[]): string[] {
     if (namespaces.length === 0) return [key];
-    const firstSegment = key.includes(":") ? key.split(":", 1)[0] : "";
+    const firstSegment = key.includes(':') ? key.split(':', 1)[0] : '';
     const isAlreadyNamespaced = namespaces.includes(firstSegment);
     if (isAlreadyNamespaced) return [key];
     const candidates: string[] = [];
@@ -239,7 +233,7 @@ export class ConfigurationHelper {
             if (err.statusCode === 404) continue;
             throw new Error(
               `[ConfigurationHelper] Azure App Config request failed for key "${candidate}" ` +
-                `(label: ${JSON.stringify(lbl)}, status: ${err.statusCode ?? "unknown"}): ${err.message ?? String(e)}`
+                `(label: ${JSON.stringify(lbl)}, status: ${err.statusCode ?? 'unknown'}): ${err.message ?? String(e)}`
             );
           }
         }
@@ -251,8 +245,7 @@ export class ConfigurationHelper {
   private static async resolveValue(setting: ConfigurationSetting): Promise<string | undefined> {
     if (!setting.value) return undefined;
 
-    const isKeyVaultRef =
-      setting.contentType?.startsWith(KEY_VAULT_REF_CONTENT_TYPE) ?? false;
+    const isKeyVaultRef = setting.contentType?.startsWith(KEY_VAULT_REF_CONTENT_TYPE) ?? false;
     if (!isKeyVaultRef) return setting.value;
 
     let ref: { uri?: string };
@@ -267,8 +260,8 @@ export class ConfigurationHelper {
 
     const url = new URL(ref.uri);
     const vaultUrl = url.origin;
-    const parts = url.pathname.split("/").filter(Boolean);
-    if (parts[0] !== "secrets" || !parts[1]) {
+    const parts = url.pathname.split('/').filter(Boolean);
+    if (parts[0] !== 'secrets' || !parts[1]) {
       throw new Error(`Unexpected Key Vault URI shape: ${ref.uri}`);
     }
     const secretName = parts[1];
@@ -282,7 +275,7 @@ export class ConfigurationHelper {
   }
 
   private static resolveFromProcessEnv(envConfig: IEnvironmentConfiguration): void {
-    const sanitise = (key: string): string => key.replace(/:/g, "_");
+    const sanitise = (key: string): string => key.replace(/:/g, '_');
     for (const login of envConfig.users.userList) {
       if (login.userName && !VALID_EMAIL_RE.test(login.userName)) {
         const envKey = sanitise(login.userName);
@@ -299,7 +292,9 @@ export class ConfigurationHelper {
         if (resolved) {
           login.password = resolved;
         } else {
-          console.warn(`[ConfigurationHelper] Env var "${envKey}" not found (derived from key "${login.credentialsKey}").`);
+          console.warn(
+            `[ConfigurationHelper] Env var "${envKey}" not found (derived from key "${login.credentialsKey}").`
+          );
         }
       }
     }
@@ -324,37 +319,43 @@ export class ConfigurationHelper {
   }
 
   private static mapEnvironmentConfig(raw: Record<string, unknown>): IEnvironmentConfiguration {
-    const users = (raw["Users"] ?? {}) as Record<string, unknown>;
+    const users = (raw['Users'] ?? {}) as Record<string, unknown>;
     const config: IEnvironmentConfiguration = {
-      environment: (raw["Environment"] as string) ?? "",
-      baseUrl: (raw["BaseUrl"] as string) ?? "",
-      region: (raw["Region"] as string | null) ?? null,
-      productName: (raw["ProductName"] as string) ?? "",
-      componentName: (raw["ComponentName"] as string) ?? "",
-      linuxLogFolder: (raw["LinuxLogFolder"] as string | null) ?? null,
-      mongoDbSettings: raw["MongoDbSettings"]
-        ? { databaseName: ((raw["MongoDbSettings"] as Record<string, string>)["DatabaseName"]) ?? "" }
+      environment: (raw['Environment'] as string) ?? '',
+      baseUrl: (raw['BaseUrl'] as string) ?? '',
+      region: (raw['Region'] as string | null) ?? null,
+      productName: (raw['ProductName'] as string) ?? '',
+      componentName: (raw['ComponentName'] as string) ?? '',
+      linuxLogFolder: (raw['LinuxLogFolder'] as string | null) ?? null,
+      mongoDbSettings: raw['MongoDbSettings']
+        ? { databaseName: (raw['MongoDbSettings'] as Record<string, string>)['DatabaseName'] ?? '' }
         : undefined,
-      mepAuthorizationSettings: (raw["MepAuthorizationSettings"] ?? raw["EcuiAuthorizationSettings"])
-        ? { transformClaims: (((raw["MepAuthorizationSettings"] ?? raw["EcuiAuthorizationSettings"]) as Record<string, boolean>)["TransformClaims"]) ?? false }
-        : undefined,
-      automationLogin: (raw["AutomationLogin"] as boolean | undefined) ?? undefined,
-      projectsApiBaseUrl: (raw["ProjectsApiBaseUrl"] as string | undefined) ?? undefined,
-      platformServicesApiBaseUrl: (raw["PlatformServicesApiBaseUrl"] as string | undefined) ?? undefined,
-      layersApiBaseUrl: (raw["LayersApiBaseUrl"] as string | undefined) ?? undefined,
+      mepAuthorizationSettings:
+        (raw['MepAuthorizationSettings'] ?? raw['EcuiAuthorizationSettings'])
+          ? {
+              transformClaims:
+                ((raw['MepAuthorizationSettings'] ?? raw['EcuiAuthorizationSettings']) as Record<string, boolean>)[
+                  'TransformClaims'
+                ] ?? false,
+            }
+          : undefined,
+      automationLogin: (raw['AutomationLogin'] as boolean | undefined) ?? undefined,
+      projectsApiBaseUrl: (raw['ProjectsApiBaseUrl'] as string | undefined) ?? undefined,
+      platformServicesApiBaseUrl: (raw['PlatformServicesApiBaseUrl'] as string | undefined) ?? undefined,
+      layersApiBaseUrl: (raw['LayersApiBaseUrl'] as string | undefined) ?? undefined,
       users: {
-        userList: ((users["UserList"] ?? []) as Record<string, unknown>[]).map(
+        userList: ((users['UserList'] ?? []) as Record<string, unknown>[]).map(
           (u): ILogin => ({
-            companyName: (u["CompanyName"] as string) ?? "",
-            credentialsKey: (u["CredentialsKey"] as string) ?? "",
-            password: (u["Password"] as string) ?? "",
-            regionIndustryId: (u["RegionIndustryId"] as string) ?? "",
-            userAccountType: (u["UserAccountType"] as string) ?? "",
-            userName: (u["UserName"] as string) ?? "",
-            additionalUrlQueryParams: ((u["AdditionalUrlQueryParams"] ?? []) as Record<string, string>[]).map(
+            companyName: (u['CompanyName'] as string) ?? '',
+            credentialsKey: (u['CredentialsKey'] as string) ?? '',
+            password: (u['Password'] as string) ?? '',
+            regionIndustryId: (u['RegionIndustryId'] as string) ?? '',
+            userAccountType: (u['UserAccountType'] as string) ?? '',
+            userName: (u['UserName'] as string) ?? '',
+            additionalUrlQueryParams: ((u['AdditionalUrlQueryParams'] ?? []) as Record<string, string>[]).map(
               (p): IUrlQueryParam => ({
-                name: p["Name"],
-                value: p["Value"],
+                name: p['Name'],
+                value: p['Value'],
               })
             ),
           })
@@ -363,11 +364,10 @@ export class ConfigurationHelper {
     };
 
     // CI/CD override: TARGET_URL lets the pipeline point tests at a specific deployment.
-    const targetUrl = process.env["TARGET_URL"];
+    const targetUrl = process.env['TARGET_URL'];
     if (targetUrl) {
       console.log(
-        `[ConfigurationHelper] TARGET_URL override: baseUrl set to "${targetUrl}" ` +
-          `(was "${config.baseUrl}").`
+        `[ConfigurationHelper] TARGET_URL override: baseUrl set to "${targetUrl}" ` + `(was "${config.baseUrl}").`
       );
       config.baseUrl = targetUrl;
     }
@@ -377,26 +377,24 @@ export class ConfigurationHelper {
 
   private static readAppExecutionEnv(): IAppExecutionEnv {
     if (_appExecutionEnv) return _appExecutionEnv;
-    const appExecPath = path.resolve(configDir(), "app-execution-env.json");
+    const appExecPath = path.resolve(configDir(), 'app-execution-env.json');
     if (!fs.existsSync(appExecPath)) {
       throw new Error(
         `[ConfigurationHelper] app-execution-env.json not found at "${appExecPath}". ` +
           `Ensure the file exists in the config/ directory or set PLAYWRIGHT_CONFIG_DIR.`
       );
     }
-    _appExecutionEnv = JSON.parse(fs.readFileSync(appExecPath, "utf-8")) as IAppExecutionEnv;
+    _appExecutionEnv = JSON.parse(fs.readFileSync(appExecPath, 'utf-8')) as IAppExecutionEnv;
 
     // CI/CD override: TARGET_ENV selects the environment JSON without mutating app-execution-env.json.
-    const targetEnv = process.env["TARGET_ENV"];
+    const targetEnv = process.env['TARGET_ENV'];
     if (targetEnv) {
       const FILE_MAP: Record<string, string> = {
-        dev: "DevEnv.json",
-        stg: "StgEnv.json",
-        local: "LocalEnv.json",
+        dev: 'DevEnv.json',
+        stg: 'StgEnv.json',
+        local: 'LocalEnv.json',
       };
-      const resolved =
-        FILE_MAP[targetEnv.toLowerCase()] ??
-        (targetEnv.endsWith(".json") ? targetEnv : undefined);
+      const resolved = FILE_MAP[targetEnv.toLowerCase()] ?? (targetEnv.endsWith('.json') ? targetEnv : undefined);
       if (!resolved) {
         throw new Error(
           `[ConfigurationHelper] TARGET_ENV="${targetEnv}" is not a recognised environment. ` +

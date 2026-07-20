@@ -30,9 +30,9 @@ describe('SysQueGaugeFacade', () => {
       sendRequestAsync: jest.fn(),
     } as any,
   });
-  systemStateManager = <SystemStateManager>(<unknown>{ 
-    setDockedState: jest.fn(),    
-  }) as SystemStateManager;
+  systemStateManager = (<SystemStateManager>(<unknown>{
+    setDockedState: jest.fn(),
+  })) as SystemStateManager;
 
   const state: SysqueElectricalState = {
     selectedSystem: 'system',
@@ -54,7 +54,7 @@ describe('SysQueGaugeFacade', () => {
     wirefillSpec: '',
     panelName: '',
     releaseVersion: '',
-    isLicenseValid: false
+    isLicenseValid: false,
   };
   beforeEach(() => {
     localStorageService.getStorage = jest.fn().mockReturnValue(state);
@@ -88,7 +88,7 @@ describe('SysQueGaugeFacade', () => {
     jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
     facade.updateLocalStorage(key, value);
     expect(localStorageService.updateDispatchLocalStorage).toHaveBeenCalledWith(key, value);
-  });  
+  });
 
   it('should get system state', () => {
     const expectedState: SysqueElectricalState = {
@@ -111,7 +111,7 @@ describe('SysQueGaugeFacade', () => {
       wirefillSpec: '',
       panelName: '',
       releaseVersion: '',
-      isLicenseValid: false
+      isLicenseValid: false,
     };
     jest.spyOn(localStorageService, 'getStorage').mockReturnValue(expectedState);
     const result = facade.getSystemState();
@@ -146,7 +146,7 @@ describe('SysQueGaugeFacade', () => {
     expect(gaugeService.getSysQueConnectFittingVariables).toHaveBeenCalled();
     expect(result).toEqual(expectedVariables);
   });
-  
+
   it('should get selected system name', () => {
     const expectedSystemName = 'testSystemName';
     jest.spyOn(localStorageService, 'getStorage').mockReturnValue(expectedSystemName);
@@ -178,7 +178,7 @@ describe('SysQueGaugeFacade', () => {
       wirefillSpec: '',
       panelName: '',
       releaseVersion: '',
-      isLicenseValid: false
+      isLicenseValid: false,
     };
 
     jest.spyOn(systemStateManager, 'setDockedState');
@@ -197,4 +197,3 @@ describe('SysQueGaugeFacade', () => {
     expect(result).toEqual(expectedSystemName);
   });
 });
-

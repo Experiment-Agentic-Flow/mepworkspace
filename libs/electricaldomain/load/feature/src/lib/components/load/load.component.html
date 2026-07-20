@@ -1,39 +1,44 @@
-<div class="common-window-container" style="width:100%; height: 100vh;" fullscreen *transloco="let t">
-  <div style="width:100%">
-    <mat-toolbar id="common-toolbar" class="common-toolbar" style="width:100%">
-      <span class="common-toolbar-text">{{t('load.window.headerTitle')}}</span>
+<div class="common-window-container" style="width: 100%; height: 100vh" fullscreen *transloco="let t">
+  <div style="width: 100%">
+    <mat-toolbar id="common-toolbar" class="common-toolbar" style="width: 100%">
+      <span class="common-toolbar-text">{{ t('load.window.headerTitle') }}</span>
       <span class="common-toolbar-spacer"></span>
     </mat-toolbar>
   </div>
-  <div class="common-contentarea" style="width:100%">
-    <mat-sidenav-container  class="common-side-nav-container" autosize="true">
+  <div class="common-contentarea" style="width: 100%">
+    <mat-sidenav-container class="common-side-nav-container" autosize="true">
       <mat-sidenav #drawer opened="true" mode="side" position="start" class="common-side-nav" [disableClose]="true">
         <mat-nav-list>
-          <mat-list-item id="loadDetailsTab"
+          <mat-list-item
+            id="loadDetailsTab"
             routerLink="details"
             queryParamsHandling="merge"
             class="common-nav-list-item"
             [routerLinkActive]="['is-active']"
-            >
-            <span [ngClass]="{'error':  hasDetailsValidationErrorsSignal()}">{{t('load.navigation.details')}}</span>
+          >
+            <span [ngClass]="{ error: hasDetailsValidationErrorsSignal() }">{{ t('load.navigation.details') }}</span>
           </mat-list-item>
 
-          <mat-list-item id="loadConnectionTab"
+          <mat-list-item
+            id="loadConnectionTab"
             routerLink="connection"
             queryParamsHandling="merge"
             class="common-nav-list-item"
             [routerLinkActive]="['is-active']"
-            >
-            {{t('load.navigation.connection')}}
+          >
+            {{ t('load.navigation.connection') }}
           </mat-list-item>
 
-          <mat-list-item id="loadVoltageDropTab"
+          <mat-list-item
+            id="loadVoltageDropTab"
             routerLink="voltageDrop"
             queryParamsHandling="merge"
             class="common-nav-list-item"
             [routerLinkActive]="['is-active']"
-            >
-            <span [ngClass]="{'error':  hasVoltageDropValidationErrorsSignal()}">{{t('load.navigation.voltageDrop')}}</span>
+          >
+            <span [ngClass]="{ error: hasVoltageDropValidationErrorsSignal() }">{{
+              t('load.navigation.voltageDrop')
+            }}</span>
           </mat-list-item>
         </mat-nav-list>
       </mat-sidenav>
@@ -45,20 +50,24 @@
   </div>
   <div class="common-footer">
     <div class="common-footer-button-container">
-      <button id="applyLoadChanges" class="common-footer-button" style="width: 100%;" (click)="saveLoad(projectId,loadId, load)"
+      <button
+        id="applyLoadChanges"
+        class="common-footer-button"
+        style="width: 100%"
+        (click)="saveLoad(projectId, loadId, load)"
         [disabled]="!isApplyEnabledSignal()"
         (mouseenter)="onMouseOverApply()"
-        (mouseleave)="onMouseOutApply()">
-          @if (isApplying$ | async) {
-            <span>
-              <modus-spinner color="white" size=".5rem"></modus-spinner>
-              &nbsp;{{t('load.window.applyingState')}}...
-            </span>
-          } @else {
-            <span>{{t('load.window.applyBtn')}}</span>
-          }
+        (mouseleave)="onMouseOutApply()"
+      >
+        @if (isApplying$ | async) {
+          <span>
+            <modus-spinner color="white" size=".5rem"></modus-spinner>
+            &nbsp;{{ t('load.window.applyingState') }}...
+          </span>
+        } @else {
+          <span>{{ t('load.window.applyBtn') }}</span>
+        }
       </button>
     </div>
-
   </div>
 </div>

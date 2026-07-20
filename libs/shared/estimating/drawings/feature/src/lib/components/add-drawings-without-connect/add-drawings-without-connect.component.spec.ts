@@ -100,7 +100,7 @@ describe('AddDrawingsWithoutConnectComponent', () => {
           autoRenameDrawings: true,
           autoRenamePrefix: '',
           autoRenameSuffix: '',
-          storeFileTextData: false
+          storeFileTextData: false,
         }
       );
     });
@@ -126,7 +126,7 @@ describe('AddDrawingsWithoutConnectComponent', () => {
             autoRenameDrawings: expected,
             autoRenamePrefix: undefined,
             autoRenameSuffix: undefined,
-            storeFileTextData: false
+            storeFileTextData: false,
           }
         );
       });
@@ -146,7 +146,7 @@ describe('AddDrawingsWithoutConnectComponent', () => {
         {
           estimateId: 'selected_estimate_Id',
           autoRenameDrawings: false,
-          storeFileTextData: false
+          storeFileTextData: false,
         }
       );
     });
@@ -184,7 +184,7 @@ describe('AddDrawingsWithoutConnectComponent', () => {
           autoRenameDrawings: true,
           autoRenamePrefix: 'PREFIX_',
           autoRenameSuffix: '_SUFFIX',
-          storeFileTextData: false
+          storeFileTextData: false,
         }
       );
 
@@ -205,7 +205,7 @@ describe('AddDrawingsWithoutConnectComponent', () => {
         {
           estimateId: 'selected_estimate_Id',
           autoRenameDrawings: false,
-          storeFileTextData: false
+          storeFileTextData: false,
         }
       );
     });
@@ -223,7 +223,7 @@ describe('AddDrawingsWithoutConnectComponent', () => {
         {
           estimateId: 'selected_estimate_Id',
           autoRenameDrawings: false,
-          storeFileTextData: true
+          storeFileTextData: true,
         }
       );
     });

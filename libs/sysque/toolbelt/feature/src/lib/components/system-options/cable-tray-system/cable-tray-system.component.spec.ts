@@ -30,7 +30,7 @@ describe('CableTraySystemComponent', () => {
       close: jest.fn(),
     },
   } as unknown as DxSelectBoxComponent;
-  
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [CableTraySystemComponent, MockComponent(DxSelectBoxComponent), MockComponent(DxButtonComponent)],
@@ -39,7 +39,7 @@ describe('CableTraySystemComponent', () => {
       providers: [
         { provide: CABLE_TRAY_SYSTEM_FACADE_TOKEN, useValue: facade },
         { provide: DxSelectBoxComponent, useValue: mockDxSelectBoxComponent },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 

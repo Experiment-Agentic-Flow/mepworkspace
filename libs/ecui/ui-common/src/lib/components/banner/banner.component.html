@@ -1,5 +1,11 @@
 <div [hidden]="!bannerService.caller" class="row centerVertical alert alert-primary" role="alert">
-    <i class="col-auto modus-icon material-icons alert-icon">info</i>
-    <div id="banner-msg" class="col">{{bannerService.message}}</div>
-    <a id="banner-btn" href="javascript:void(0)" class="col-auto btn btn-sm btn-text-primary" (click)="bannerService.readMessage()">{{bannerService.buttonText}}</a>
+  <i class="col-auto modus-icon material-icons alert-icon">info</i>
+  <div id="banner-msg" class="col">{{ bannerService.message }}</div>
+  <a
+    id="banner-btn"
+    href="javascript:void(0)"
+    class="col-auto btn btn-sm btn-text-primary"
+    (click)="bannerService.readMessage()"
+    >{{ bannerService.buttonText }}</a
+  >
 </div>

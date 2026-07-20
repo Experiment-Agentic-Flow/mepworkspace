@@ -133,8 +133,7 @@ describe('TakeoffMeasureComponent', () => {
         component.isMeasureTypeVisible = true;
         fixture.detectChanges();
 
-        const measureTypeSelect = fixture.debugElement
-            .query(By.css(`[data-test-select='measureType']`));
+        const measureTypeSelect = fixture.debugElement.query(By.css(`[data-test-select='measureType']`));
 
         expect(measureTypeSelect).not.toBeNull();
       });
@@ -146,8 +145,7 @@ describe('TakeoffMeasureComponent', () => {
         component.isMeasureTypeVisible = false;
         fixture.detectChanges();
 
-        const measureTypeSelect = fixture.debugElement
-            .query(By.css(`[data-test-select='measureType']`));
+        const measureTypeSelect = fixture.debugElement.query(By.css(`[data-test-select='measureType']`));
 
         expect(measureTypeSelect).toBeNull();
       });
@@ -438,9 +436,8 @@ describe('TakeoffMeasureComponent', () => {
         component.isMeasureTypeVisible = false;
         component.measureForm.controls.measureType.setValue(ItemMeasureType.Length);
         fixture.detectChanges();
-        
-        const countInput = fixture.debugElement
-          .query(By.css(`[data-test-input='count']`))
+
+        const countInput = fixture.debugElement.query(By.css(`[data-test-input='count']`));
 
         expect(countInput).not.toBeNull();
       });
@@ -538,7 +535,7 @@ describe('TakeoffMeasureComponent', () => {
         fixture.detectChanges();
 
         // Assert
-         const lengthInput = fixture.debugElement
+        const lengthInput = fixture.debugElement
           .query(By.css(`[data-test-input='length']`))
           .injector.get(DxNumberBoxComponent);
         expect(lengthInput.disabled).toBe(true);
@@ -784,8 +781,7 @@ describe('TakeoffMeasureComponent', () => {
         component.measureForm.controls.measureType.setValue(ItemMeasureType.Count);
         fixture.detectChanges();
 
-        const lengthInput = fixture.debugElement
-          .query(By.css(`[data-test-input='length']`))
+        const lengthInput = fixture.debugElement.query(By.css(`[data-test-input='length']`));
 
         expect(lengthInput).not.toBeNull();
       });

@@ -11,10 +11,19 @@
 >
   <div slot="header" class="title">{{ t('title') }}</div>
   <div slot="content" class="modal-container">
-    <modus-wc-loader *ngIf="isLoading" aria-label="Loading spinner" color="primary" size="lg" variant="bars"></modus-wc-loader>
-  
+    <modus-wc-loader
+      *ngIf="isLoading"
+      aria-label="Loading spinner"
+      color="primary"
+      size="lg"
+      variant="bars"
+    ></modus-wc-loader>
+
     <ng-container *ngIf="!isLoading">
-      <mep-update-history-grid *ngIf="activities.length > 0; else noDataTemplate" [activities]="activities"></mep-update-history-grid>
+      <mep-update-history-grid
+        *ngIf="activities.length > 0; else noDataTemplate"
+        [activities]="activities"
+      ></mep-update-history-grid>
 
       <ng-template #noDataTemplate>
         <span id="noResultsTitle" class="message">{{ t('noResults') }}</span>
@@ -23,6 +32,8 @@
   </div>
 
   <div slot="footer">
-    <modus-wc-button id="closeBtn" (click)="closeBtnClick()" color="primary" shape="rectangle" size="md">{{ t('close') }}</modus-wc-button>
+    <modus-wc-button id="closeBtn" (click)="closeBtnClick()" color="primary" shape="rectangle" size="md">{{
+      t('close')
+    }}</modus-wc-button>
   </div>
 </modus-wc-modal>

@@ -157,9 +157,13 @@
             <span id="branchConfigurationMessage">{{ t('searchFor') }}</span>
 
             <div class="modus-wc-justify-end margin-top-10">
-              <modus-wc-button id="searchForDistributorBranch" aria-label="Search" (click)="onSearchClick()" size="sm">{{
-                t('searchBtn')
-              }}</modus-wc-button>
+              <modus-wc-button
+                id="searchForDistributorBranch"
+                aria-label="Search"
+                (click)="onSearchClick()"
+                size="sm"
+                >{{ t('searchBtn') }}</modus-wc-button
+              >
             </div>
           } @else {
             <div class="flex-column gap-15">
@@ -186,7 +190,12 @@
             <span id="distributorIntegrationInProgressMessage">{{ t('monitorStatus') }}</span>
 
             <div class="modus-wc-justify-end margin-top-10">
-              <modus-wc-button id="trackIntegrations" aria-label="Track Integrations" (click)="onTrackIntegrationsClick()" size="sm">
+              <modus-wc-button
+                id="trackIntegrations"
+                aria-label="Track Integrations"
+                (click)="onTrackIntegrationsClick()"
+                size="sm"
+              >
                 {{ t('trackIntegrations') }}
               </modus-wc-button>
             </div>
@@ -215,9 +224,13 @@
             <span id="viewIntegratedDistributorsMessage">{{ t('seeAllDistributors') }}</span>
 
             <div class="modus-wc-justify-end margin-top-10">
-              <modus-wc-button id="viewIntegrations" aria-label="View Integrations" (click)="onViewIntegrationsClick()" size="sm">{{
-                t('integrationsBtn')
-              }}</modus-wc-button>
+              <modus-wc-button
+                id="viewIntegrations"
+                aria-label="View Integrations"
+                (click)="onViewIntegrationsClick()"
+                size="sm"
+                >{{ t('integrationsBtn') }}</modus-wc-button
+              >
             </div>
           } @else {
             <div class="flex-column gap-15">
@@ -242,7 +255,14 @@
               <div class="flex-row flex-space-between">
                 <modus-wc-icon name="alert" size="md" custom-class="outlined-icon"></modus-wc-icon>
 
-                <modus-wc-chip shape="circle" [label]="t('ai')" show-remove="false" size="md" variant="filled" custom-class="purple-chip">
+                <modus-wc-chip
+                  shape="circle"
+                  [label]="t('ai')"
+                  show-remove="false"
+                  size="md"
+                  variant="filled"
+                  custom-class="purple-chip"
+                >
                   <img src="assets/icons/ai.svg" alt="AI Icon" width="16" height="16" />
                 </modus-wc-chip>
               </div>
@@ -278,7 +298,14 @@
               <div class="flex-row flex-space-between">
                 <modus-wc-icon name="monetarization" size="md" custom-class="outlined-icon"></modus-wc-icon>
 
-                <modus-wc-chip shape="circle" [label]="t('ai')" show-remove="false" size="md" variant="filled" custom-class="purple-chip">
+                <modus-wc-chip
+                  shape="circle"
+                  [label]="t('ai')"
+                  show-remove="false"
+                  size="md"
+                  variant="filled"
+                  custom-class="purple-chip"
+                >
                   <img src="assets/icons/ai.svg" alt="AI Icon" width="16" height="16" />
                 </modus-wc-chip>
               </div>

@@ -1,5 +1,6 @@
 jest.mock('@trimble-oss/moduswebcomponents-angular', () => {
-  const { Component, EventEmitter, Input, Output } = jest.requireActual<typeof import('@angular/core')>('@angular/core');
+  const { Component, EventEmitter, Input, Output } =
+    jest.requireActual<typeof import('@angular/core')>('@angular/core');
 
   @Component({
     // eslint-disable-next-line @angular-eslint/component-selector
@@ -112,9 +113,7 @@ describe('FabuiModusWcSelect', () => {
     const onChange = jest.fn();
     component.registerOnChange(onChange);
 
-    component.onInputChange(
-      new CustomEvent('inputChange', { detail: { target: { value: 'option1' } } })
-    );
+    component.onInputChange(new CustomEvent('inputChange', { detail: { target: { value: 'option1' } } }));
 
     expect(onChange).toHaveBeenCalledWith('option1');
   });
@@ -136,9 +135,7 @@ describe('FabuiModusWcSelect', () => {
     const onChange = jest.fn();
     component.registerOnChange(onChange);
 
-    component.onInputChange(
-      new CustomEvent('inputChange', { detail: { target: { value: 'selected' } } })
-    );
+    component.onInputChange(new CustomEvent('inputChange', { detail: { target: { value: 'selected' } } }));
 
     expect(component.currentValue()).toBe('selected');
     expect(onChange).toHaveBeenCalledWith('selected');
@@ -229,9 +226,7 @@ describe('FabuiModusWcSelect', () => {
   it('should emit valueChange with the selected string on input change', () => {
     const emitSpy = jest.spyOn(component.valueChange, 'emit');
 
-    component.onInputChange(
-      new CustomEvent('inputChange', { detail: { target: { value: 'chosen' } } })
-    );
+    component.onInputChange(new CustomEvent('inputChange', { detail: { target: { value: 'chosen' } } }));
 
     expect(emitSpy).toHaveBeenCalledWith('chosen');
   });

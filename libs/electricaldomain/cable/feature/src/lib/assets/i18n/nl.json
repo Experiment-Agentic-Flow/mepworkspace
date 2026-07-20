@@ -1,108 +1,108 @@
 {
-    "window": {
-        "headerTitle": "Instellingen kabel",
-        "applyBtn": "Toepassen",
-        "applyingState": "Aan het toepassen"
-    },
-    "navigation": {
-        "overview": "Overzicht",
-        "details": "Details",
-        "connection": "Aansluiten",
-        "grouping": "Groeperen",
-        "protection": "Beveiliging",
-        "cpc": "Beveiligingsgeleider"
-    },
-    "details": {
-        "cableType": "Kabel type",
-        "type": "Type",
-        "euroClass": "Euroklasse",
-        "euroClassToolTip": "Klasse Aca = Een product dat in aanmerking moet komen voor klasse Aca moet worden getest volgens EN ISO 1716.\n\nKlasse B1ca = Een product dat in aanmerking moet komen voor klasse B1ca moet worden getest volgens EN 60332-1-2. Producten die voldoen aan de criteria van EN 60332-1-2 moeten aanvullend worden getest volgens EN 50399 (ontstekingsbron van 30 kW).\n\nKlassen B2ca, Cca, Dca = Een product dat in aanmerking moet komen voor klasse Dca, Cca of B2ca moet worden getest volgens EN 60332-1-2. Producten die voldoen aan de criteria van EN 60332-1-2 moeten aanvullend worden getest volgens EN 50399 (ontstekingsbron van 20,5 kW).\n\nKlasse Eca = Een product dat in aanmerking moet komen voor klasse Eca moet worden getest volgens EN 60332-1-2.\n\nKlasse Fca = Is niet opgenomen in Electricaldomain omdat dit geen geldige optie voor kabels is volgens Electricaldomain.",
-        "smokeProduction": "Rook ontwikkeling",
-        "flamingDroplets": "Brandende Druppels",
-        "acidity": "Zuurgraad",
-        "neutralConductorSizing": "Dimensionering nulgeleider",
-        "method": "Methode",
-        "size": "Doorsnede",
-        "installationMethod": "Installatiemethode",
-        "groundTemp": "Grondtemp.",
-        "ambTemp": "Omgevingstemp.",
-        "designLength": "Ontwerplengte",
-        "cableLength": "Kabel lengte (m)",
-        "designAllowance": "Ontwerptolerantie",
-        "resetDesignAllowance": "Ontwerptolerantie resetten",
-        "setDesignAllowance": "Ontwerptolerantie instellen",
-        "meters": "meters",
-        "percentage": "percentage",
-        "overriddenDesignAllowance": "Overschreven ontwerptolerantie",
-        "calcDesignAllowance": "Berekende ontwerptolerantie (m)",
-        "totalLength": "Totale lengte (m)",
-        "sizeRating": "Doorsnede & nominale waarde",
-        "depthOfLay": "Diepte van ligging",
-        "depthOfLayMeasure": "m",
-        "soilThermalRes": "Thermisch weerstandsvermogen bodem",
-        "soilThermalResMeasure": "K.m/W",
-        "complies2Reg": "Conformt met regulatie {{reg1}} and/or {{reg2}}",
-        "complies1Reg": "Conformt met regulatie {{reg1}}",
-        "concealCables": "Kabels geinstalleerde in ",
-        "ceilingsOrFloors": "plafonds of vloeren",
-        "wallsOrPartitions": "wanden of afscheidingen",
-        "compliant": "Conform",
-        "nonCompliant": "Niet-Conform",
-        "distance": "Afstand door isolatie",
-        "conduit": "Buis",
-        "trunking": "Kabelgoot",
-        "30mARCD": "30 mA aardlekschakelaar is vereist",
-        "configuration": "Configuratie",
-        "search": "Zoeken...",
-        "errors": {
-            "cableLength": "Lengte van kabel moet tussen {{min}} m en {{max}} m zijn.",
-            "overriddenDesignAllowance": "Ontwerptolerantie moet tussen {{min}} {{unit}} en {{max}} {{unit}} zijn.",
-            "soilThermalRes": "Thermisch weerstandsvermogen bodem moet tussen {{min}} K.m/W en {{max}} K.m/W zijn.",
-            "overriddenDeratingFactor": "Overschreven {{deratingFactor}} moet tussen {{min}} en {{max}} zijn.",
-            "temperature": "Temperatuur moet een geheel getal tussen {{min}} °C en {{max}} °C zijn.",
-            "depthOfLay": "Diepte van ligging moet tussen {{min}} m en {{max}} m zijn.",
-            "distance": "Afstand moet tussen {{min}} mm en {{max}} mm zijn."
-        }
-    },
-    "connection": {
-        "phase": "Fase",
-        "earthFaultDiscLimit": "Grenswaarde voor afschakeling wegens aardlekstroom",
-        "fixed": "Vast"
-    },
-    "grouping": {
-        "parallelCables": "Parallelle Kabels",
-        "noOfParallelCables": "Aantal kabels in parallel (geleiders per fase)",
-        "spacedMoreThan": "Met tussenruimtes van meer dan twee kabeldiameters (groepering niet toegepast)",
-        "noInGroup": "Groepering",
-        "totalNoGrpCkts": "Totaal aantal gegroepeerde stroomkringen",
-        "arrangement": "Rangschikking",
-        "spacing": "Tussenruimte",
-        "supports": "Aantal Dragers",
-        "supportsPerGroup": "Totaal aantal dragers per groep",
-        "simOverLoad": "Vatbaar voor gelijktijdige overbelasting",
-        "notApplicable": "N.v.t.",
-        "errors": {
-            "spacing": "Tussenruimte moet een geheel getaal tussen {{min}} en {{max}} zijn.*",
-            "noInGroup": "Aantal in groep moet een geheel getaal tussen {{min}} en {{max}} zijn.*",
-            "parallelCables": "Aantal kabels in parallel moet een geheel getaal tussen {{min}} en {{max}} zijn.*"
-        }
-    },
-    "cpc": {
-        "headerLabel": "Beveiligingsgeleider",
-        "separateConductor": "Afzonderlijke geleider",
-        "sheathedConductor": "Afscherming",
-        "armouredConductor": "Aardegeleider",
-        "integralConductor": "Geïntegreerde geleider",
-        "earthConductor": "Aardscherm",
-        "metallicConduitConductor": "Metalen buis",
-        "metallicTrunkingConductor": "Metalen kabelgoten",
-        "size": "Doorsnede",
-        "errors": {
-            "intSepBothChecked": "Afzonderlijke en geïntegreerde beveiligingsgeleider mogen niet tegelijkertijd geselecteerd worden!",
-            "atleastOneCpc": "Er moet tenminste één beveiligingsgeleider geselecteerd worden!"
-        }
-    },
-    "cableProtection": {
-        "isNotConnectedUpstream": "Geen beveiligingstoestellen beschikbaar omdat de kabel niet verbonden is met een stroomopwaartse component."
+  "window": {
+    "headerTitle": "Instellingen kabel",
+    "applyBtn": "Toepassen",
+    "applyingState": "Aan het toepassen"
+  },
+  "navigation": {
+    "overview": "Overzicht",
+    "details": "Details",
+    "connection": "Aansluiten",
+    "grouping": "Groeperen",
+    "protection": "Beveiliging",
+    "cpc": "Beveiligingsgeleider"
+  },
+  "details": {
+    "cableType": "Kabel type",
+    "type": "Type",
+    "euroClass": "Euroklasse",
+    "euroClassToolTip": "Klasse Aca = Een product dat in aanmerking moet komen voor klasse Aca moet worden getest volgens EN ISO 1716.\n\nKlasse B1ca = Een product dat in aanmerking moet komen voor klasse B1ca moet worden getest volgens EN 60332-1-2. Producten die voldoen aan de criteria van EN 60332-1-2 moeten aanvullend worden getest volgens EN 50399 (ontstekingsbron van 30 kW).\n\nKlassen B2ca, Cca, Dca = Een product dat in aanmerking moet komen voor klasse Dca, Cca of B2ca moet worden getest volgens EN 60332-1-2. Producten die voldoen aan de criteria van EN 60332-1-2 moeten aanvullend worden getest volgens EN 50399 (ontstekingsbron van 20,5 kW).\n\nKlasse Eca = Een product dat in aanmerking moet komen voor klasse Eca moet worden getest volgens EN 60332-1-2.\n\nKlasse Fca = Is niet opgenomen in Electricaldomain omdat dit geen geldige optie voor kabels is volgens Electricaldomain.",
+    "smokeProduction": "Rook ontwikkeling",
+    "flamingDroplets": "Brandende Druppels",
+    "acidity": "Zuurgraad",
+    "neutralConductorSizing": "Dimensionering nulgeleider",
+    "method": "Methode",
+    "size": "Doorsnede",
+    "installationMethod": "Installatiemethode",
+    "groundTemp": "Grondtemp.",
+    "ambTemp": "Omgevingstemp.",
+    "designLength": "Ontwerplengte",
+    "cableLength": "Kabel lengte (m)",
+    "designAllowance": "Ontwerptolerantie",
+    "resetDesignAllowance": "Ontwerptolerantie resetten",
+    "setDesignAllowance": "Ontwerptolerantie instellen",
+    "meters": "meters",
+    "percentage": "percentage",
+    "overriddenDesignAllowance": "Overschreven ontwerptolerantie",
+    "calcDesignAllowance": "Berekende ontwerptolerantie (m)",
+    "totalLength": "Totale lengte (m)",
+    "sizeRating": "Doorsnede & nominale waarde",
+    "depthOfLay": "Diepte van ligging",
+    "depthOfLayMeasure": "m",
+    "soilThermalRes": "Thermisch weerstandsvermogen bodem",
+    "soilThermalResMeasure": "K.m/W",
+    "complies2Reg": "Conformt met regulatie {{reg1}} and/or {{reg2}}",
+    "complies1Reg": "Conformt met regulatie {{reg1}}",
+    "concealCables": "Kabels geinstalleerde in ",
+    "ceilingsOrFloors": "plafonds of vloeren",
+    "wallsOrPartitions": "wanden of afscheidingen",
+    "compliant": "Conform",
+    "nonCompliant": "Niet-Conform",
+    "distance": "Afstand door isolatie",
+    "conduit": "Buis",
+    "trunking": "Kabelgoot",
+    "30mARCD": "30 mA aardlekschakelaar is vereist",
+    "configuration": "Configuratie",
+    "search": "Zoeken...",
+    "errors": {
+      "cableLength": "Lengte van kabel moet tussen {{min}} m en {{max}} m zijn.",
+      "overriddenDesignAllowance": "Ontwerptolerantie moet tussen {{min}} {{unit}} en {{max}} {{unit}} zijn.",
+      "soilThermalRes": "Thermisch weerstandsvermogen bodem moet tussen {{min}} K.m/W en {{max}} K.m/W zijn.",
+      "overriddenDeratingFactor": "Overschreven {{deratingFactor}} moet tussen {{min}} en {{max}} zijn.",
+      "temperature": "Temperatuur moet een geheel getal tussen {{min}} °C en {{max}} °C zijn.",
+      "depthOfLay": "Diepte van ligging moet tussen {{min}} m en {{max}} m zijn.",
+      "distance": "Afstand moet tussen {{min}} mm en {{max}} mm zijn."
     }
+  },
+  "connection": {
+    "phase": "Fase",
+    "earthFaultDiscLimit": "Grenswaarde voor afschakeling wegens aardlekstroom",
+    "fixed": "Vast"
+  },
+  "grouping": {
+    "parallelCables": "Parallelle Kabels",
+    "noOfParallelCables": "Aantal kabels in parallel (geleiders per fase)",
+    "spacedMoreThan": "Met tussenruimtes van meer dan twee kabeldiameters (groepering niet toegepast)",
+    "noInGroup": "Groepering",
+    "totalNoGrpCkts": "Totaal aantal gegroepeerde stroomkringen",
+    "arrangement": "Rangschikking",
+    "spacing": "Tussenruimte",
+    "supports": "Aantal Dragers",
+    "supportsPerGroup": "Totaal aantal dragers per groep",
+    "simOverLoad": "Vatbaar voor gelijktijdige overbelasting",
+    "notApplicable": "N.v.t.",
+    "errors": {
+      "spacing": "Tussenruimte moet een geheel getaal tussen {{min}} en {{max}} zijn.*",
+      "noInGroup": "Aantal in groep moet een geheel getaal tussen {{min}} en {{max}} zijn.*",
+      "parallelCables": "Aantal kabels in parallel moet een geheel getaal tussen {{min}} en {{max}} zijn.*"
+    }
+  },
+  "cpc": {
+    "headerLabel": "Beveiligingsgeleider",
+    "separateConductor": "Afzonderlijke geleider",
+    "sheathedConductor": "Afscherming",
+    "armouredConductor": "Aardegeleider",
+    "integralConductor": "Geïntegreerde geleider",
+    "earthConductor": "Aardscherm",
+    "metallicConduitConductor": "Metalen buis",
+    "metallicTrunkingConductor": "Metalen kabelgoten",
+    "size": "Doorsnede",
+    "errors": {
+      "intSepBothChecked": "Afzonderlijke en geïntegreerde beveiligingsgeleider mogen niet tegelijkertijd geselecteerd worden!",
+      "atleastOneCpc": "Er moet tenminste één beveiligingsgeleider geselecteerd worden!"
+    }
+  },
+  "cableProtection": {
+    "isNotConnectedUpstream": "Geen beveiligingstoestellen beschikbaar omdat de kabel niet verbonden is met een stroomopwaartse component."
+  }
 }

@@ -17,9 +17,7 @@ describe('CheckboxDropdownComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [CheckboxDropdownComponent],
       imports: [DxButtonModule, DxCheckBoxModule, SharedUserInterfaceMepSpinnerModule],
-      providers: [Renderer2, { provide: ElementRef, useValue: mockElementRef },
-        provideZoneChangeDetection()
-      ],
+      providers: [Renderer2, { provide: ElementRef, useValue: mockElementRef }, provideZoneChangeDetection()],
     }).compileComponents();
   });
 
@@ -147,11 +145,11 @@ describe('CheckboxDropdownComponent', () => {
     expect(component.selectedItemsText).toBe(2);
   });
 
-    it('should return the count of active items when multiple are active', () => {
+  it('should return the count of active items when multiple are active', () => {
     component.config = {
       id: FilterType.Commodity,
       text: 'Dropdown',
-      items: undefined
+      items: undefined,
     };
     expect(component.selectedItemsText).toBe(0);
   });

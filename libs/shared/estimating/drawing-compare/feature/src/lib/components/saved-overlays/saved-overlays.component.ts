@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, Output, OnChanges, SimpleChanges, OnDestroy } from '@angular/core';
-import { DrawingOverlay } from "@hcworkspace/shared/estimating/drawings/model";
+import { DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { SavedOverlaysService } from '../../services/saved-overlays.service';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { combineLatest, map, Subject, take, takeUntil, withLatestFrom } from 'rxjs';
@@ -12,7 +12,7 @@ import { DrawingCompareFacade } from '@hcworkspace/shared/estimating/drawing-com
   templateUrl: './saved-overlays.component.html',
   styleUrls: ['./saved-overlays.component.scss'],
   providers: [SavedOverlaysService],
-  standalone: false
+  standalone: false,
 })
 export class SavedOverlaysComponent implements OnChanges, OnDestroy {
   @Input() overlaysForDrawing: DrawingOverlay[];
@@ -24,69 +24,66 @@ export class SavedOverlaysComponent implements OnChanges, OnDestroy {
   selectedItem: DrawingOverlay;
   selectedKeys: DrawingOverlay[] = [];
   userToggleInProgress = false;
-  currentOverlayToggleComponent: { component?: {id: string}, option?: (key: string, value?: boolean) => boolean};
-  lastItemClicked : string;
-  currentToggledOnId : string;
+  currentOverlayToggleComponent: { component?: { id: string }; option?: (key: string, value?: boolean) => boolean };
+  lastItemClicked: string;
+  currentToggledOnId: string;
   showNewVersionOverlay: boolean = false;
   unsubscribe = new Subject<void>();
 
   constructor(
     private savedOverlaysService: SavedOverlaysService,
     private featureFlagsApi: FeatureFlagsApi,
-    private drawingCompareFacade:DrawingCompareFacade,
+    private drawingCompareFacade: DrawingCompareFacade,
     private drawingsApi: DrawingsApi
   ) {
-
     // this gets invoked, at minimum, when the user clicks the Close Overlay button on the Alert that appears above the drawing window
-    this.savedOverlaysService.notifyOverlayClosed$.pipe(takeUntil(this.unsubscribe)).subscribe(x => {
+    this.savedOverlaysService.notifyOverlayClosed$.pipe(takeUntil(this.unsubscribe)).subscribe((x) => {
       this.resetActiveOverlay();
-    })
-
-    combineLatest([
-      this.drawingCompareFacade.showNewVersionOverlay$,
-      this.drawingsApi.selectedDrawing$
-    ])
-    .pipe(
-      withLatestFrom(this.drawingsApi.allActiveDrawings$),
-      map(([[toggleState, selectedDrawing], activeDrawings]) => ({ toggleState, selectedDrawing, activeDrawings })),
-      takeUntilDestroyed()
-    )
-    .subscribe(({ toggleState, selectedDrawing, activeDrawings }) => {
-      this.showNewVersionOverlay = toggleState;
-      const newOverlay = this.overlaysForDrawing?.find((overlay) =>
-        overlay?.revisedDrawingId === selectedDrawing?.id
-        && !activeDrawings.some((activeDrawing) => activeDrawing.id === overlay.initialDrawingId)
-      );
-
-      if (this.showNewVersionOverlay && !!newOverlay) {
-        this.currentToggledOnId = newOverlay.id;
-        this.showOverlayClicked.emit({ show: true, overlayId: newOverlay.id });
-      }
     });
+
+    combineLatest([this.drawingCompareFacade.showNewVersionOverlay$, this.drawingsApi.selectedDrawing$])
+      .pipe(
+        withLatestFrom(this.drawingsApi.allActiveDrawings$),
+        map(([[toggleState, selectedDrawing], activeDrawings]) => ({ toggleState, selectedDrawing, activeDrawings })),
+        takeUntilDestroyed()
+      )
+      .subscribe(({ toggleState, selectedDrawing, activeDrawings }) => {
+        this.showNewVersionOverlay = toggleState;
+        const newOverlay = this.overlaysForDrawing?.find(
+          (overlay) =>
+            overlay?.revisedDrawingId === selectedDrawing?.id &&
+            !activeDrawings.some((activeDrawing) => activeDrawing.id === overlay.initialDrawingId)
+        );
+
+        if (this.showNewVersionOverlay && !!newOverlay) {
+          this.currentToggledOnId = newOverlay.id;
+          this.showOverlayClicked.emit({ show: true, overlayId: newOverlay.id });
+        }
+      });
   }
 
   ngOnChanges(changes: SimpleChanges) {
     const nameof = <T>(name: keyof T) => name as string;
-    const fieldName = nameof<SavedOverlaysComponent>("overlaysForDrawing");
+    const fieldName = nameof<SavedOverlaysComponent>('overlaysForDrawing');
     const change = changes[fieldName];
 
     if (change?.firstChange) {
-    const activeId = this.drawingCompareFacade.activeOverlay()?.id;
-    if (activeId && change.currentValue?.some((ol: DrawingOverlay) => ol.id === activeId)) {
-      this.currentToggledOnId = activeId;
-      setTimeout(() => this.setCurrentOverlayToggleState(true));
+      const activeId = this.drawingCompareFacade.activeOverlay()?.id;
+      if (activeId && change.currentValue?.some((ol: DrawingOverlay) => ol.id === activeId)) {
+        this.currentToggledOnId = activeId;
+        setTimeout(() => this.setCurrentOverlayToggleState(true));
+      }
+      return;
     }
-    return;
-  }
 
-    if (change && ! change.firstChange) {
+    if (change && !change.firstChange) {
       const previousValue = change.previousValue as DrawingOverlay[];
       const currentValue = change.currentValue as DrawingOverlay[];
-      const idsPrevious = previousValue ? previousValue.map(ol => ol.id).join() : "";
-      const idsCurrent = currentValue ? currentValue.map(ol => ol.id).join(): "";
+      const idsPrevious = previousValue ? previousValue.map((ol) => ol.id).join() : '';
+      const idsCurrent = currentValue ? currentValue.map((ol) => ol.id).join() : '';
 
       if (idsPrevious != idsCurrent) {
-        const currentStillPresent = currentValue?.some(ol => ol.id === this.currentToggledOnId);
+        const currentStillPresent = currentValue?.some((ol) => ol.id === this.currentToggledOnId);
         if (!currentStillPresent) {
           this.resetActiveOverlay();
         }
@@ -108,8 +105,7 @@ export class SavedOverlaysComponent implements OnChanges, OnDestroy {
   // DevExtreme 'switch' does seem to initialize from a value property binding, but it does not seem to respond to
   // value property binding *changes*, so we talk to it directly.
   setCurrentOverlayToggleState(state: boolean) {
-    if (this.currentOverlayToggleComponent?.option)
-      this.currentOverlayToggleComponent.option('value', state);
+    if (this.currentOverlayToggleComponent?.option) this.currentOverlayToggleComponent.option('value', state);
   }
 
   // DevExtreme 'switch' does seem to initialize from a value property binding, but it does not seem to respond to
@@ -117,22 +113,20 @@ export class SavedOverlaysComponent implements OnChanges, OnDestroy {
   getCurrentOverlayToggleState(): boolean {
     let state = false;
     this.drawingCompareFacade.toggleNewVersionOverlay(false);
-    if (this.currentOverlayToggleComponent?.option)
-      state = this.currentOverlayToggleComponent.option('value');
+    if (this.currentOverlayToggleComponent?.option) state = this.currentOverlayToggleComponent.option('value');
 
     return state;
   }
 
   onToggleValueChanged(e, itemId) {
-    const valueWasChangedByUser = (itemId && itemId === this.lastItemClicked);
+    const valueWasChangedByUser = itemId && itemId === this.lastItemClicked;
 
     if (valueWasChangedByUser) {
       this.userToggleInProgress = false;
 
       if (
-        this.currentOverlayToggleComponent
-        && this.currentOverlayToggleComponent !== e.component
-        || this.showNewVersionOverlay
+        (this.currentOverlayToggleComponent && this.currentOverlayToggleComponent !== e.component) ||
+        this.showNewVersionOverlay
       ) {
         this.setCurrentOverlayToggleState(false);
         this.showOverlayClicked.emit({ show: false, overlayId: this.currentToggledOnId });
@@ -148,7 +142,7 @@ export class SavedOverlaysComponent implements OnChanges, OnDestroy {
     }
   }
 
-  onSelectionChanged(e: { addedItems: DrawingOverlay[], removedItems: DrawingOverlay[]}) {
+  onSelectionChanged(e: { addedItems: DrawingOverlay[]; removedItems: DrawingOverlay[] }) {
     if (this.userToggleInProgress) {
       this.selectedKeys = this.selectedItem ? [this.selectedItem] : [];
     } else {
@@ -196,7 +190,7 @@ export class SavedOverlaysComponent implements OnChanges, OnDestroy {
     }
   }
 
-  deselectAll(){
+  deselectAll() {
     this.lastItemClicked = undefined;
     this.currentToggledOnId = undefined;
 

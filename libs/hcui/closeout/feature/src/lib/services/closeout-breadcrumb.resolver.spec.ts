@@ -13,13 +13,13 @@ describe('CloseoutBreadcrumbResolver', () => {
   let mainPageBreadcrumbResolver: MainPageBreadcrumbResolver;
   let estimateNameBreadcrumbResolver: EstimateNameBreadcrumbResolver;
   let translocoService: TranslocoService;
- 
+
   beforeEach(() => {
     mainPageBreadcrumbResolver = MockService(MainPageBreadcrumbResolver);
     estimateNameBreadcrumbResolver = MockService(EstimateNameBreadcrumbResolver);
     translocoService = MockService(TranslocoService);
 
-    TestBed.configureTestingModule({     
+    TestBed.configureTestingModule({
       providers: [
         CloseoutBreadcrumbResolver,
         { provide: TranslocoService, useValue: translocoService },
@@ -32,7 +32,6 @@ describe('CloseoutBreadcrumbResolver', () => {
           },
           multi: true,
         },
-       
       ],
     });
 

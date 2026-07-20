@@ -72,7 +72,7 @@ export const uploadsRoutes: Route[] = [
     DxTabsModule,
     ResultFileNamesPipe,
     ResultFileNamesTooltipPipe,
-    DxContextMenuModule
+    DxContextMenuModule,
   ],
   declarations: [
     UploadsComponent,
@@ -87,7 +87,7 @@ export const uploadsRoutes: Route[] = [
     GenerateAnalyticsComponent,
     ReportsGridComponent,
     ReportDownloadOptionsPopupComponent,
-    ModelDataSetPopupComponent
+    ModelDataSetPopupComponent,
   ],
   exports: [
     UploadsComponent,
@@ -101,7 +101,7 @@ export const uploadsRoutes: Route[] = [
     ConfirmationPopupComponent,
     GenerateAnalyticsComponent,
     ReportsGridComponent,
-    ReportDownloadOptionsPopupComponent
+    ReportDownloadOptionsPopupComponent,
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })

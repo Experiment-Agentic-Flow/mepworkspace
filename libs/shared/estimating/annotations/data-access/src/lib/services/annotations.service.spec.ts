@@ -15,10 +15,7 @@ describe('AnnotationsService', () => {
   beforeEach(() =>
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [
-        AnnotationsService,
-        { provide: ANNOTATIONS_BASE_URI, useValue: annotationsBaseUri },
-      ],
+      providers: [AnnotationsService, { provide: ANNOTATIONS_BASE_URI, useValue: annotationsBaseUri }],
     })
   );
 

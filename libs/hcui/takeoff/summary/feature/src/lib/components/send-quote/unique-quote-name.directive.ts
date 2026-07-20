@@ -14,7 +14,7 @@ import { of } from 'rxjs';
       multi: true,
     },
   ],
-  standalone: false
+  standalone: false,
 })
 @Injectable()
 export class UniqueQuoteNameValidatorDirective implements AsyncValidator, OnDestroy {
@@ -25,7 +25,10 @@ export class UniqueQuoteNameValidatorDirective implements AsyncValidator, OnDest
   alreadyExists: string = null;
   estimate: Estimate;
 
-  constructor(stateService: StateService, private lineItemSummaryService: EstimateLineItemSummaryService) {
+  constructor(
+    stateService: StateService,
+    private lineItemSummaryService: EstimateLineItemSummaryService
+  ) {
     stateService.selectedEstimate$
       .pipe(takeWhile(() => this.alive))
       .subscribe((estimate) => (this.estimate = estimate));

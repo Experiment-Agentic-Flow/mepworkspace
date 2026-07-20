@@ -11,15 +11,15 @@ import { UiConfigReaderService } from '../services/uiconfigreader.services';
 import { UiconfigDirective } from './uiconfig.directive';
 
 jest.mock('@hcworkspace/shared/platform/gainsight/util', () => ({
-  AptrinsicService: jest.fn().mockImplementation(() => ({}))
+  AptrinsicService: jest.fn().mockImplementation(() => ({})),
 }));
 
-export const providerUiConfig: ProviderUiConfig[] = supportedClientCfgs.map<ProviderUiConfig>(s => ({
+export const providerUiConfig: ProviderUiConfig[] = supportedClientCfgs.map<ProviderUiConfig>((s) => ({
   client: s,
   loader: import(`./../../assets/i18n/uiConfig/${s}.json`)
-    .then(x => x.default ? x.default : x)
+    .then((x) => (x.default ? x.default : x))
     .catch((error) => console.log(`Loading client config for ${s} => Failed. Error:`, error)),
-  alias: "",
+  alias: '',
 }));
 
 @Component({
@@ -30,7 +30,7 @@ export const providerUiConfig: ProviderUiConfig[] = supportedClientCfgs.map<Prov
 })
 class TestComponentHide {
   value: string = 'cable.navigation.protection';
-  public constructor() { }
+  public constructor() {}
 }
 
 describe('UiconfigDirective', () => {
@@ -41,12 +41,12 @@ describe('UiconfigDirective', () => {
           return true;
         },
         get: function (name: string): string | null {
-          return "nova";
+          return 'nova';
         },
         getAll: function (name: string): string[] {
-          return ["nova"];
+          return ['nova'];
         },
-        keys: []
+        keys: [],
       },
       url: [],
       params: {},
@@ -57,7 +57,7 @@ describe('UiconfigDirective', () => {
       component: null,
       routeConfig: null,
       title: undefined,
-      root: new ActivatedRouteSnapshot,
+      root: new ActivatedRouteSnapshot(),
       parent: null,
       firstChild: null,
       children: [],
@@ -72,8 +72,8 @@ describe('UiconfigDirective', () => {
         getAll: function (name: string): string[] {
           throw new Error('Function not implemented.');
         },
-        keys: []
-      }
+        keys: [],
+      },
     },
     outlet: '',
     component: null,
@@ -84,30 +84,27 @@ describe('UiconfigDirective', () => {
     fragment: of(),
     data: of(),
     routeConfig: null,
-    root: new ActivatedRoute,
+    root: new ActivatedRoute(),
     parent: null,
     firstChild: null,
     children: [],
     pathFromRoot: [],
     paramMap: of(),
-    queryParamMap: of()
+    queryParamMap: of(),
   };
   beforeEach(async () => {
-    MockBuilder(UiconfigDirective),
+    (MockBuilder(UiconfigDirective),
       await TestBed.configureTestingModule({
-        imports: [DeviceComponent,
-          RouterModule.forRoot([]),
-          TestComponentHide
-        ],
-        providers: [UiConfigReaderService,
+        imports: [DeviceComponent, RouterModule.forRoot([]), TestComponentHide],
+        providers: [
+          UiConfigReaderService,
           { provide: ActivatedRoute, useValue: activatedRoute },
-          provideUiConfig(...providerUiConfig)
-        ]
-      }).compileComponents();
-  })
+          provideUiConfig(...providerUiConfig),
+        ],
+      }).compileComponents());
+  });
   it('should hide item', () => {
     const fixture = MockRender(TestComponentHide);
     expect(fixture.nativeElement.innerHTML).not.toContain('content');
   });
-  
 });

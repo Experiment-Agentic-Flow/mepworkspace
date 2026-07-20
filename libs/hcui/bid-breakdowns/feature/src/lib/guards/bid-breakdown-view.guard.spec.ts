@@ -15,7 +15,7 @@ describe('BidBreakdownViewGuard', () => {
   let router: Router;
   let selectedBidBreakdownDefinitionSignal: WritableSignal<BidBreakdownDefinition | null>;
 
-  const mockUrlTree = (path: string): UrlTree => ({ toString: () => path } as unknown as UrlTree);
+  const mockUrlTree = (path: string): UrlTree => ({ toString: () => path }) as unknown as UrlTree;
 
   beforeEach(() => {
     selectedBidBreakdownDefinitionSignal = signal<BidBreakdownDefinition | null>(null);

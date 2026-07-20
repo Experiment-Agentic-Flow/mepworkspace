@@ -18,11 +18,11 @@ describe('Product Reducer', () => {
           path: null,
           downloadPath: {
             advanced: null,
-            basic: null
+            basic: null,
           },
           productLine: null,
         },
-        loading: false
+        loading: false,
       },
       action
     );

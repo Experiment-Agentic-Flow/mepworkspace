@@ -18,7 +18,8 @@
           class="wp-status-chip"
           [style.background-color]="statusConfig()!.bgColor"
           [style.color]="statusConfig()!.textColor"
-        >{{ statusConfig()!.label }}</span>
+          >{{ statusConfig()!.label }}</span
+        >
       }
     </div>
     <div class="wp-meta">
@@ -174,12 +175,7 @@
             <modus-wc-icon name="add" decorative size="sm"></modus-wc-icon>
             Group
           </modus-wc-button>
-          <modus-wc-button
-            variant="outlined"
-            color="primary"
-            size="sm"
-            (buttonClick)="onCreateAssembly()"
-          >
+          <modus-wc-button variant="outlined" color="primary" size="sm" (buttonClick)="onCreateAssembly()">
             <modus-wc-icon name="add" decorative size="sm"></modus-wc-icon>
             Assembly
           </modus-wc-button>

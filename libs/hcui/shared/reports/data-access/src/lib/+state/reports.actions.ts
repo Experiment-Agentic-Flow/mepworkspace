@@ -1,10 +1,7 @@
 import { ReportConfiguration, EmbedToken } from '@hcworkspace/hcui/shared/reports/model';
 import { createAction, props } from '@ngrx/store';
 
-export const getReportEmbedConfig = createAction(
-  '[Reports] Get Report Embed Config',
-  props<{ endpoint: string }>()
-);
+export const getReportEmbedConfig = createAction('[Reports] Get Report Embed Config', props<{ endpoint: string }>());
 
 export const getReportEmbedConfigSuccess = createAction(
   '[Reports] Get Report Embed Config Success',

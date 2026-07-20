@@ -7,9 +7,9 @@ describe('VersionIconCellTemplateComponent', () => {
   let modelActionsService: jest.Mocked<ModelActionsService>;
 
   beforeEach(() => {
-    modelActionsService = { 
+    modelActionsService = {
       triggerAddVersion: jest.fn(),
-      triggerUpdateVersion: jest.fn()
+      triggerUpdateVersion: jest.fn(),
     } as any;
     component = new VersionIconCellTemplateComponent(modelActionsService);
   });

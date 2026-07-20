@@ -51,7 +51,7 @@ export function resolveTotalLengthDisplayText(rowData: any): string {
 }
 
 function parseTotalLength(rowData: any): number | null {
-  if (!rowData.designAllowance || rowData.length == null) {
+  if (!rowData.designAllowance || rowData.length== null) {
     return null;
   }
 

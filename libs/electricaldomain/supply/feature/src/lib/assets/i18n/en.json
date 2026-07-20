@@ -1,62 +1,62 @@
 {
-    "window": {
-        "headerTitle": "Supply Settings",
-        "applyBtn": "Apply",
-        "applyingState": "Applying"
-    },
-    "navigation": {
-        "connectionAndVoltage": "Connection & Voltage",
-        "faultConditions": "Fault Conditions",
-        "protection": "Protection"
-    },
-    "connectionVoltage": {
-        "supplyFrequency": "Supply Frequency",
-        "supplyVoltage": "Supply Voltage",
-        "phaseConductorAutoSizing": "Phase conductor auto sizing",
-        "voltageDropSettings": "Voltage Drop Settings",
-        "parallelSupplies": "Parallel Supplies"
-    },
-    "voltage": {
-        "phase": "Phase",
-        "error": "Enter a valid integer between {{min}} V and {{max}} V",
-        "neutral": "Neutral"
-    },
-    "voltageDropSetting": {
-        "publicSupply": "Public Supply",
-        "privateSupply": "Private Supply",
-        "userDefinedLimit": "User-defined limit",
-        "lighting": "Lighting",
-        "other": "Other",
-        "minimumVoltageAtLoadTerminals": "Minimum voltage at load terminals",
-        "limits": "Limits", 
-        "percentage": "Percentage", 
-        "voltage": "Voltage",
-        "addAdditionalAllowanceDescription": "Add additional allowance for wiring system over 100 m",
-        "limit": "Limit",
-        "error": "Please enter a number with max. {{decimalPlaces}} decimal places, between {{min}} and {{max}}, limits included."
-    },
-    "parallelSupplies": {
-        "numberOfSuppliesInParallel": "Number of supplies in parallel",
-        "error": "Number of parallel supplies should be between 0 and 20, limits included. 0 indicates no parallel supplies."
-    },
-    "faultLevels": {
-        "faultLevelsTooltipText": "The value defined here is per supply. When using supply in parallel, the number defined here is multiplied by the number of parallel supplies to give the total Fault Current.",
-        "supplySystemNetwork": "Supply System Network",
-        "tn": "TN",
-        "tt": "TT",
-        "protectiveEquipotentialBonding": "Comply Protective Equipotential Bonding connections with 411.3.1.2",
-        "faultLevels": "Fault Levels",
-        "lineFault": "Line Fault",
-        "lineFaultImpedance": "Ze",
-        "pf": "PF",
-        "powerFactor": "Power Factor",
-        "lineFaultReactance": "Xe",
-        "lineFaultResistance": "Re",
-        "earthFault": "Earth Fault",
-        "earthFaultImpedance": "Ze",
-        "earthFaultReactance": "Xe",
-        "earthFaultResistance": "Re",
-        "error": "{{propertyName}} must be a number with a maximum of {{decimalPlaces}} decimal places, such that {{min}} ≤ {{propertyName}} ≤ {{max}}.",
-        "errorWithMeasurementUnit": "{{propertyName}} must be a number with a maximum of {{decimalPlaces}} decimal places, such that {{min}} {{measurementUnit}} ≤ {{propertyName}} ≤ {{max}} {{measurementUnit}}."
-    }
+  "window": {
+    "headerTitle": "Supply Settings",
+    "applyBtn": "Apply",
+    "applyingState": "Applying"
+  },
+  "navigation": {
+    "connectionAndVoltage": "Connection & Voltage",
+    "faultConditions": "Fault Conditions",
+    "protection": "Protection"
+  },
+  "connectionVoltage": {
+    "supplyFrequency": "Supply Frequency",
+    "supplyVoltage": "Supply Voltage",
+    "phaseConductorAutoSizing": "Phase conductor auto sizing",
+    "voltageDropSettings": "Voltage Drop Settings",
+    "parallelSupplies": "Parallel Supplies"
+  },
+  "voltage": {
+    "phase": "Phase",
+    "error": "Enter a valid integer between {{min}} V and {{max}} V",
+    "neutral": "Neutral"
+  },
+  "voltageDropSetting": {
+    "publicSupply": "Public Supply",
+    "privateSupply": "Private Supply",
+    "userDefinedLimit": "User-defined limit",
+    "lighting": "Lighting",
+    "other": "Other",
+    "minimumVoltageAtLoadTerminals": "Minimum voltage at load terminals",
+    "limits": "Limits",
+    "percentage": "Percentage",
+    "voltage": "Voltage",
+    "addAdditionalAllowanceDescription": "Add additional allowance for wiring system over 100 m",
+    "limit": "Limit",
+    "error": "Please enter a number with max. {{decimalPlaces}} decimal places, between {{min}} and {{max}}, limits included."
+  },
+  "parallelSupplies": {
+    "numberOfSuppliesInParallel": "Number of supplies in parallel",
+    "error": "Number of parallel supplies should be between 0 and 20, limits included. 0 indicates no parallel supplies."
+  },
+  "faultLevels": {
+    "faultLevelsTooltipText": "The value defined here is per supply. When using supply in parallel, the number defined here is multiplied by the number of parallel supplies to give the total Fault Current.",
+    "supplySystemNetwork": "Supply System Network",
+    "tn": "TN",
+    "tt": "TT",
+    "protectiveEquipotentialBonding": "Comply Protective Equipotential Bonding connections with 411.3.1.2",
+    "faultLevels": "Fault Levels",
+    "lineFault": "Line Fault",
+    "lineFaultImpedance": "Ze",
+    "pf": "PF",
+    "powerFactor": "Power Factor",
+    "lineFaultReactance": "Xe",
+    "lineFaultResistance": "Re",
+    "earthFault": "Earth Fault",
+    "earthFaultImpedance": "Ze",
+    "earthFaultReactance": "Xe",
+    "earthFaultResistance": "Re",
+    "error": "{{propertyName}} must be a number with a maximum of {{decimalPlaces}} decimal places, such that {{min}} ≤ {{propertyName}} ≤ {{max}}.",
+    "errorWithMeasurementUnit": "{{propertyName}} must be a number with a maximum of {{decimalPlaces}} decimal places, such that {{min}} {{measurementUnit}} ≤ {{propertyName}} ≤ {{max}} {{measurementUnit}}."
+  }
 }

@@ -23,7 +23,8 @@ describe('BulkEditGridComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      imports: [BulkEditGridComponent,
+      imports: [
+        BulkEditGridComponent,
         TranslocoTestingModule.forRoot({
           langs: {
             en: {
@@ -186,11 +187,7 @@ describe('BulkEditGridComponent', () => {
     it('should clear context menu items when right-clicking on header', () => {
       const event: any = {
         target: 'header',
-        items: [
-          { text: 'Sort Ascending' },
-          { text: 'Sort Descending' },
-          { text: 'Group by This Column' },
-        ],
+        items: [{ text: 'Sort Ascending' }, { text: 'Sort Descending' }, { text: 'Group by This Column' }],
       };
 
       component.handleContextMenuPreparing(event);
@@ -279,9 +276,7 @@ describe('BulkEditGridComponent', () => {
 
     column.headerFilter?.dataSource?.(options);
 
-    expect(options.dataSource.store).toEqual([
-      { text: 'Three Phase and Neutral', value: 'Three Phase and Neutral' },
-    ]);
+    expect(options.dataSource.store).toEqual([{ text: 'Three Phase and Neutral', value: 'Three Phase and Neutral' }]);
   });
 
   it('should match header filter selection against displayed values', () => {
@@ -462,9 +457,7 @@ describe('BulkEditGridComponent', () => {
     column.headerFilter?.dataSource?.(options);
 
     expect(originalHeaderFilterDataSource).toHaveBeenCalledWith(options);
-    expect(options.dataSource.postProcess([])).toEqual([
-      { value: null, description: 'Run through joists' },
-    ]);
+    expect(options.dataSource.postProcess([])).toEqual([{ value: null, description: 'Run through joists' }]);
   });
 
   describe.each([
@@ -487,9 +480,7 @@ describe('BulkEditGridComponent', () => {
 
       const originalHeaderFilterDataSource = jest.fn((options: any) => {
         options.dataSource = {
-          postProcess: () => [
-            { value: null, text: localizedBlank },
-          ],
+          postProcess: () => [{ value: null, text: localizedBlank }],
         };
       });
 

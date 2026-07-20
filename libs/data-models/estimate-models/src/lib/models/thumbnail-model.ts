@@ -1,27 +1,25 @@
+export interface DrawingView {
+  id: string;
 
-export interface DrawingView
-{
-    id: string;
-    
-    userId: string;
+  userId: string;
 
-    name: string;
+  name: string;
 
-    originalFileName: string;
+  originalFileName: string;
 
-    imagePath: string;
+  imagePath: string;
 
-    thumbnailPath: string;
+  thumbnailPath: string;
 
-    estimateId: string;
+  estimateId: string;
 
-    scaleId: string;
+  scaleId: string;
 
-    rotation: number;
+  rotation: number;
 
-    pageNumber: number;
+  pageNumber: number;
 
-    order: number;
+  order: number;
 
-    createdDate: Date | string;
+  createdDate: Date | string;
 }

@@ -33,5 +33,5 @@ export const initialStateUnits: UnitsState = {
   createdId: undefined,
   updated: undefined,
   deletedUnitId: undefined,
-  restoredUnitId: undefined
+  restoredUnitId: undefined,
 };

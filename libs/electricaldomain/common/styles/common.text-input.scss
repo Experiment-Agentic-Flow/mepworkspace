@@ -1,73 +1,71 @@
 .common-unit-container-symbol {
-    display: flex;
-    height: 16px;
-    padding: 0px 4px;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
+  display: flex;
+  height: 16px;
+  padding: 0px 4px;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
 
-    border-radius: 4px;
+  border-radius: 4px;
 }
 
 .common-unit-container-text {
-    display: flex;
-    height: 16px;
-    padding: 0px 10px;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
+  display: flex;
+  height: 16px;
+  padding: 0px 10px;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
 
-    border-radius: 4px;
+  border-radius: 4px;
 }
 
 .common-unit-text {
-    display: flex;
-    width: 10px;
-    height: 16px;
-    flex-direction: column;
-    justify-content: center;
-    flex-shrink: 0;
+  display: flex;
+  width: 10px;
+  height: 16px;
+  flex-direction: column;
+  justify-content: center;
+  flex-shrink: 0;
 
-    color: var(--neutral-gray-8, #464B52);
-    font-family: 'Open Sans', sans-serif;
-    font-size: 12px;
-    font-style: normal;
-    font-weight: 600;
-    line-height: 24px;
-    /* 200% */
-    letter-spacing: 0.018px;
+  color: var(--neutral-gray-8, #464b52);
+  font-family: 'Open Sans', sans-serif;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 24px;
+  /* 200% */
+  letter-spacing: 0.018px;
 }
-
 
 //Remove up and down arrows on input fields of type number.
 input::-webkit-outer-spin-button,
 input::-webkit-inner-spin-button {
-    -webkit-appearance: none;
-    margin: 0;
+  -webkit-appearance: none;
+  margin: 0;
 }
 
 /* Firefox */
-input[type=number] {
-    -moz-appearance: textfield;
+input[type='number'] {
+  -moz-appearance: textfield;
 }
 
 .modus-text-input {
-    padding: 0px 0px 0px 5px;
-    width: 150px;
+  padding: 0px 0px 0px 5px;
+  width: 150px;
 }
 
 .modus-text-input .label-container2 {
-    display: flex;
-    color: var(--modus-input-label-color, #464b52);
-    font-size: 0.75rem;
-    margin-bottom: 0.25rem;
+  display: flex;
+  color: var(--modus-input-label-color, #464b52);
+  font-size: 0.75rem;
+  margin-bottom: 0.25rem;
 }
 
 .modus-text-input-custom {
-   
 }
 
 .modus-text-input-custom.readonly {
-    background-color: var(--modus-input-readonly-bg, #e0e1e9);
-    border-bottom-color: var(--modus-input-disabled-bottom-line-color, #a3a6b1);
+  background-color: var(--modus-input-readonly-bg, #e0e1e9);
+  border-bottom-color: var(--modus-input-disabled-bottom-line-color, #a3a6b1);
 }

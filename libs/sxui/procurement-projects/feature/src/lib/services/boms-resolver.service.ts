@@ -9,11 +9,12 @@ import { BomsService } from './boms.services';
 @Injectable({
   providedIn: 'root',
 })
-export class BomsResolverService  {
+export class BomsResolverService {
   constructor(
     private actions$: Actions,
     private projectsFacade: SxuiProjectsFacade,
-    private bomsService: BomsService) {}
+    private bomsService: BomsService
+  ) {}
 
   resolve() {
     this.projectsFacade.selectedProjectId$.pipe(take(1)).subscribe((selectedProjectId) => {

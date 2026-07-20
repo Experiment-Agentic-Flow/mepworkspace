@@ -5,20 +5,21 @@
 
   <div popup-body>
     <p class="info-text">
-      Please <strong> supply detailed information</strong>  to clearly <strong> describe the error</strong>  that you have discovered so that our content team
-      can make the correction accurately and in a timely manner.
+      Please <strong> supply detailed information</strong> to clearly <strong> describe the error</strong> that you have
+      discovered so that our content team can make the correction accurately and in a timely manner.
     </p>
 
     <div class="file-section">
       <div class="file-text">File</div>
       <div class="file-value">
-        {{reportFittingIssueProductInfo.fileName}}
-        <span class="file-details">{{fileDetails}}</span>
+        {{ reportFittingIssueProductInfo.fileName }}
+        <span class="file-details">{{ fileDetails }}</span>
       </div>
     </div>
-    <mep-report-fitting-issues-popup-form 
+    <mep-report-fitting-issues-popup-form
       [reportFittingIssueProductInfo]="reportFittingIssueProductInfo"
-      (cancel)="close()">
+      (cancel)="close()"
+    >
     </mep-report-fitting-issues-popup-form>
   </div>
 </mep-base-popup>

@@ -3,13 +3,9 @@ import { NgModule } from '@angular/core';
 import { MEPCellNotificationDirective } from './components/mep-grid/templates/mep-cell-notification.directive';
 
 @NgModule({
-  imports: [CommonModule, ],
-  declarations: [
-    MEPCellNotificationDirective,
-  ],
-  exports: [
-    MEPCellNotificationDirective
-  ],
-  providers: [ ],
+  imports: [CommonModule],
+  declarations: [MEPCellNotificationDirective],
+  exports: [MEPCellNotificationDirective],
+  providers: [],
 })
-export class SharedUserInterfaceMepGridNotificationsModule { }
+export class SharedUserInterfaceMepGridNotificationsModule {}

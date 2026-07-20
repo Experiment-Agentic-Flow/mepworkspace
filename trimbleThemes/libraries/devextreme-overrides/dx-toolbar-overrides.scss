@@ -12,13 +12,11 @@
     .dx-datagrid-search-panel {
       margin: 0;
     }
-    
   }
   .dx-toolbar-after {
     padding: 0 8px;
   }
 }
-
 
 @mixin trimble-toolbar-icon-wrapper {
   @include icons.trimble-icon-wrapper;

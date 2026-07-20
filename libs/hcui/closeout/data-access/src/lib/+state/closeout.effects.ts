@@ -20,7 +20,7 @@ export class CloseoutEffects {
     private closeoutFacade: CloseoutFacade,
     private closeoutPartialStateStore$: Store<CloseoutPartialState>,
     private closeoutService: CloseoutService,
-    private mepToastService: MepToastService,
+    private mepToastService: MepToastService
   ) {}
   // This handles the button text of Start or Review on the libs>closeout>labor>labor.component
 
@@ -73,13 +73,11 @@ export class CloseoutEffects {
       ofType(CloseoutActions.CloseoutActionTypes.LoadTotalLaborUsingLineItemData),
       fetch({
         run: (action: CloseoutActions.LoadTotalLaborUsingLineItemData) => {
-          return this.closeoutService
-            .getTotalLaborUsingLineItemData(action.estimateId, action.payload)
-            .pipe(
-              map((data) => {
-                return new CloseoutActions.TotalLaborLoaded(data);
-              })
-            );
+          return this.closeoutService.getTotalLaborUsingLineItemData(action.estimateId, action.payload).pipe(
+            map((data) => {
+              return new CloseoutActions.TotalLaborLoaded(data);
+            })
+          );
         },
         onError: (action: CloseoutActions.LoadTotalLaborUsingLineItemData, error) => {
           console.error('Error', error);
@@ -1089,7 +1087,7 @@ export class CloseoutEffects {
     )
   );
 
-   updateQuotesFinalPricingUsingLineItemData$ = createEffect(() =>
+  updateQuotesFinalPricingUsingLineItemData$ = createEffect(() =>
     this.actions$.pipe(
       ofType(CloseoutActions.updateQuotesPricingModelUsingLineItem),
       withLatestFrom(this.closeoutFacade.finalPricing$),
@@ -1198,7 +1196,7 @@ export class CloseoutEffects {
           map((data) => {
             this.closeoutFacade.takeoffTagIds.set(data.takeoffTagIds);
             return CloseoutActions.costAllocationLoaded({
-              payload: data.costAllocations
+              payload: data.costAllocations,
             });
           }),
           catchError((error) => {

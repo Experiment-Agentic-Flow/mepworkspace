@@ -11,7 +11,7 @@ import dxDataGrid from 'devextreme/ui/data_grid';
   selector: 'mep-applied-result-filter',
   templateUrl: './mep-applied-result-filter.component.html',
   styleUrls: ['./mep-applied-result-filter.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class MEPAppliedResultFilterComponent implements OnInit {
   @Input() appliedResultFilters: Array<MEPAppliedResultFilter> = [];
@@ -115,7 +115,8 @@ export class MEPAppliedResultFilterComponent implements OnInit {
 
       if (column.filterValues) {
         if (filterType && filterType.toLowerCase() === 'exclude') {
-          this.gridInstance.getDataSource()
+          this.gridInstance
+            .getDataSource()
             .store()
             .load({ group: column.dataField })
             .then((loadResult) => {

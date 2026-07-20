@@ -9,21 +9,18 @@ import { CellFormat } from '../../../../models/cell-format.enum';
 describe('EstimateDetailsAndTotalsSection', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, 
+      imports: [
+        HttpClientTestingModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        TranslocoLocaleModule
+        TranslocoLocaleModule,
       ],
-      providers: [
-        EstimateDetailsAndTotalsSection,
-        TranslocoService,
-        provideTranslocoLocale(),
-      ],
+      providers: [EstimateDetailsAndTotalsSection, TranslocoService, provideTranslocoLocale()],
     });
   });
 
@@ -33,7 +30,7 @@ describe('EstimateDetailsAndTotalsSection', () => {
       const estimateDetailsAndTotalsSection = TestBed.inject(EstimateDetailsAndTotalsSection);
       const closeOutState = <any>{
         labor: {
-          directLaborTotalHours: 33
+          directLaborTotalHours: 33,
         },
         breakdown: {
           totalLaborHours: 15,
@@ -42,10 +39,10 @@ describe('EstimateDetailsAndTotalsSection', () => {
         finalPricing: <any>{
           footerProjectTotal: 215.65,
           materialPricing: {
-            total: 10.00,
+            total: 10.0,
           },
           laborPricing: {
-            total: 10.00,
+            total: 10.0,
           },
           rentalEquipmentPricing: {
             total: 20.15,
@@ -53,19 +50,19 @@ describe('EstimateDetailsAndTotalsSection', () => {
             adjustment: 0.115,
           },
           generalExpensePricing: {
-            total: 10.00,
+            total: 10.0,
           },
           subContractorsPricing: {
-            total: 10.00,
+            total: 10.0,
           },
         },
       };
       const estimate = <any>{
         estimateid: '123456',
         currency: Currency.USD,
-        name: "Test estimate",
-        contentLanguage: "english",
-        dueDate: new Date()
+        name: 'Test estimate',
+        contentLanguage: 'english',
+        dueDate: new Date(),
       };
 
       const estimateData = estimateDetailsAndTotalsSection.getData(closeOutState, estimate);
@@ -94,9 +91,21 @@ describe('EstimateDetailsAndTotalsSection', () => {
           removableRowForRegion: ['UK'],
         },
         globalFinalMarkupsAndTotal: { translatedHeader: 'estimateExport.finalPricing.globalFinalMarkupsAndTotal' },
-        projectSubTotal: { cellValue: 60.15, translatedHeader: 'estimateExport.finalPricing.projectSubTotal ($):', cellFormat: CellFormat.TwoDecimalsWithComma },
-        totalLabourHours: { cellValue: 43, translatedHeader: 'estimateExport.finalPricing.totalDirectLabourHours', cellFormat: CellFormat.ThreeDecimalsWithComma },
-        projectTotal: { cellValue: 215.65, translatedHeader: 'estimateExport.finalPricing.projectTotal ($):', cellFormat: CellFormat.TwoDecimalsWithComma },
+        projectSubTotal: {
+          cellValue: 60.15,
+          translatedHeader: 'estimateExport.finalPricing.projectSubTotal ($):',
+          cellFormat: CellFormat.TwoDecimalsWithComma,
+        },
+        totalLabourHours: {
+          cellValue: 43,
+          translatedHeader: 'estimateExport.finalPricing.totalDirectLabourHours',
+          cellFormat: CellFormat.ThreeDecimalsWithComma,
+        },
+        projectTotal: {
+          cellValue: 215.65,
+          translatedHeader: 'estimateExport.finalPricing.projectTotal ($):',
+          cellFormat: CellFormat.TwoDecimalsWithComma,
+        },
       });
     });
   });
