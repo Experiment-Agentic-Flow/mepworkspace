@@ -62,7 +62,7 @@ export class WorkPackageListPageComponent {
   private readonly defaultSearchFields: KeywordSearchField[] = [
     ...WORKPACKAGE_KEYWORD_SEARCH_FIELDS.filter(
       (f): f is KeywordSearchField =>
-        f === 'name' || f === 'description' || f === 'project.name' || f === 'status' || f === 'workshop.name'
+        f === 'name' || f === 'description' || f === 'project.name' || f === 'workshop.name'
     ),
   ];
   private readonly route = inject(ActivatedRoute);
