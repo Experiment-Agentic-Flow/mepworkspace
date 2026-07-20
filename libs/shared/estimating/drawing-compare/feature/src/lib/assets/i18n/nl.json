@@ -55,10 +55,6 @@
     "manualAlign": "Handmatig uitlijnen",
     "doneButton": "Klaar"
   },
-  "drawingNewVersion": {
-    "toastContent": "Van deze tekening is onlangs een versie gemaakt. Wilt u deze vergelijken met de vorige versie en uw kwantificaties aanpassen?",
-    "compareButton": "Vergelijken"
-  },
   "overlayCanvasControls": {
     "dimensionsAndRotation": "Afmetingen en rotatie",
     "overlayColors": "Overlay kleuren"
