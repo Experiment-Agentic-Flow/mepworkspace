@@ -48,7 +48,6 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.BasicDraw
     private GraphicalTakeoffSideBarHelper _graphicalTakeoffSideBarHelper;
     private bool _isMetric;
     private PolygonWorkspaceHelper _polygonWorkspaceHelper;
-    private WaitHelper _waitHelper;
 
     #endregion Private Variables
 
@@ -69,8 +68,7 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.BasicDraw
         GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
         GraphicalTakeoffSideBarHelper graphicalTakeoffSideBarHelper,
         PolygonWorkspaceHelper polygonWorkspaceHelper,
-        ScenarioContext scenarioContext,
-        WaitHelper waitHelper
+        ScenarioContext scenarioContext
       )
     {
       _assertHelper = assertHelper;
@@ -86,7 +84,6 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.BasicDraw
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
       _graphicalTakeoffSideBarHelper = graphicalTakeoffSideBarHelper;
       _polygonWorkspaceHelper = polygonWorkspaceHelper;
-      _waitHelper = waitHelper;
       _isMetric = scenarioContext.IsMetric();
       InitializeData();
     }
@@ -395,10 +392,8 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.BasicDraw
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectAreaCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectAreaCoords);
       _graphicalTakeoffAnnotationSidePanelPage.IsAnnotationDetailsSidePanelOpen();
-      _graphicalTakeoffAnnotationSidePanelPage.WaitForExpectedAreaText(expectedArea);
-      _graphicalTakeoffAnnotationSidePanelPage.WaitForExpectedPerimeterText(expectedPerimeter);
-      Assert.Equal(expectedArea, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
-      Assert.Equal(expectedPerimeter, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
+      _graphicalTakeoffAnnotationSidePanelPage.WaitForExpectedElementTextByIndex(expectedArea, 1);
+      _graphicalTakeoffAnnotationSidePanelPage.WaitForExpectedElementTextByIndex(expectedPerimeter, 2);
     }
 
     private void ValidateCircleAnnotationForPolygonWorkspace(string expectedArea, string expectedPerimeter)
