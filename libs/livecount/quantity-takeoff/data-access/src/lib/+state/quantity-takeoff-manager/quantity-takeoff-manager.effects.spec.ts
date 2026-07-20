@@ -1395,7 +1395,7 @@ describe('QuantityTakeoffManagerEffects', () => {
     });
 
     describe('itemType Updates', () => {
-      it('should propagate itemType changes to child elements', (done) => {
+      it('should update parent itemType without cascading to child elements', (done) => {
         // Arrange
         const itemToUpdate = {
           id: 'parent-1',
@@ -1417,49 +1417,49 @@ describe('QuantityTakeoffManagerEffects', () => {
         // Act
         actions$.next(action);
 
-        // Assert
+        // Assert - verify parent updated but no child cascading occurred
         effects.updateTakeoffEntry$.pipe(take(1)).subscribe((resultAction) => {
           expect(resultAction).toEqual(QuantityTakeoffAction.updateTakeoffEntrySuccess({ result: true }));
-          expect(quantityTakeoffOPFSService.updateEstimateItem).toHaveBeenCalled();
+          expect(quantityTakeoffOPFSService.updateEstimateItem).toHaveBeenCalledWith(
+            'parent-1',
+            'itemType',
+            ArchitecturalItemTypes.objectType
+          );
+          // Verify no child element update was attempted
+          expect(quantityTakeoffOPFSService.updateEstimateElement).not.toHaveBeenCalled();
           done();
         });
       });
 
-      it('should persist element updates and aggregate parent properties', (done) => {
+      it('should return failure if itemType propagation fails', (done) => {
         // Arrange
         const itemToUpdate = {
-          id: 'element-1',
-          parentId: 'parent-1',
-          estimateId: 'est1',
-          origin: OriginType.model3D,
-          itemType: 'window',
-        } as ConnectFileItem;
-        const parentItem = {
           id: 'parent-1',
           estimateId: 'est1',
           origin: OriginType.model3D,
-          itemDescription: 'Updated parent',
+          itemType: ArchitecturalItemTypes.objectType,
         } as ConnectFileItem;
-        const propertyName = 'itemDescription';
+        const propertyName = 'itemType';
         const action = QuantityTakeoffAction.updateTakeoffEntry({
           itemToUpdate,
           propertyName,
-          parentToUpdate: parentItem,
+          parentToUpdate: undefined,
         });
 
-        // Mock service calls
+        // Mock service calls with failure
         jest.spyOn(quantityTakeoffService, 'updateTakeoffItem').mockReturnValue(of(true));
-        jest.spyOn(quantityTakeoffOPFSService, 'updateEstimateElement').mockResolvedValue(true);
-        jest.spyOn(quantityTakeoffOPFSService, 'updateEstimateItem').mockResolvedValue(true);
+        jest.spyOn(quantityTakeoffOPFSService, 'updateEstimateItem').mockResolvedValue(false);
 
         // Act
         actions$.next(action);
 
-        // Assert
+        // Assert - verify failure propagation
         effects.updateTakeoffEntry$.pipe(take(1)).subscribe((resultAction) => {
-          expect(resultAction).toEqual(QuantityTakeoffAction.updateTakeoffEntrySuccess({ result: true }));
-          expect(quantityTakeoffOPFSService.updateEstimateElement).toHaveBeenCalled();
-          expect(quantityTakeoffOPFSService.updateEstimateItem).toHaveBeenCalled();
+          expect(resultAction).toEqual(
+            QuantityTakeoffAction.updateTakeoffEntryFailure({
+              error: new Error('Failed to update OPFS after takeoff entry update'),
+            })
+          );
           done();
         });
       });
