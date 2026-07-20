@@ -754,12 +754,12 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     const fieldName = FieldPath.nameof<LabEqRateTableMemberRow>('memberUserRates') + '[' + index + '].' + memberField;
     const fieldDisplayName = userRateColumnName ?? this.defaultUserRateColumnDisplayName();
 
-    const isColumnPercentNonZero =
-      isPercent && userRateColumn?.applyToEntireColumn && (userRateColumn?.value ?? 0) !== 0;
+    const isColumnPercentNonZero = isPercent && (userRateColumn?.value ?? 0) !== 0;
 
     const rateColumnInfo = new ViewColumnInfo(fieldName, fieldDisplayName, DataType.Number, 80, 'right', format);
     rateColumnInfo.dataEntryMode = isColumnPercentNonZero ? DataEntryMode.None : DataEntryMode.TextInput;
     rateColumnInfo.nonEditable = isColumnPercentNonZero;
+    rateColumnInfo.readOnly = isColumnPercentNonZero;
     return rateColumnInfo;
   }
 
@@ -1605,14 +1605,6 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     }, 1);
   }
 
-  gridCellClicked(event: { event: MouseEvent | KeyboardEvent; rowIndex: number; columnIndex: number }) {}
-
-  gridCellDblClicked(event: { event: MouseEvent; rowIndex: number; columnIndex: number }) {}
-
-  gridRowHeaderDblClicked(event: { event: MouseEvent; rowIndex: number }) {}
-
-  gridRowHeaderClicked(event: boolean) {}
-
   gridClipboardChanged() {
     this.spreadSheetClipboardChanged();
   }
@@ -2048,21 +2040,14 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
           this.refreshGrid();
         }
       }
-      if (fieldName === FieldPath.nameof<UserRateColumn>('valueType')) {
+      if (
+        fieldName === FieldPath.nameof<UserRateColumn>('valueType') ||
+        fieldName === FieldPath.nameof<UserRateColumn>('value')
+      ) {
         this.initializeColumnsFromRateTable(this.labEqRateTable);
         this.viewState.columnsChanged(true);
       }
       this.labEqDbsFacade.updateRateTable(cloneDeep(this.labEqRateTable.labEqRateTableDto));
-      this.getSelectedCellValue();
-    }
-  }
-
-  getSelectedCellValue() {
-    const selection = this.viewState.getSelection();
-    if (selection) {
-      const columIndex = selection.range.column1;
-      const rowIndex = selection.range.row1;
-      this.gridCellClicked({ event: {} as MouseEvent, rowIndex: rowIndex, columnIndex: columIndex });
     }
   }
 
