@@ -46,7 +46,6 @@ export class AssemblyFacade {
   ) {
     this.assemblyCount$ = this.store.select(AssemblyTakeoffQuery.getAssemblyCount);
     this.assemblyLength$ = this.store.select(AssemblyTakeoffQuery.getAssemblyLength);
-    this.assemblyLength = this.store.selectSignal(AssemblyTakeoffQuery.getAssemblyLength);
     this.assemblyType = this.store.selectSignal(AssemblyTakeoffQuery.getAssemblyType);
     this.assemblyType$ = this.store.select(AssemblyTakeoffQuery.getAssemblyType);
     this.assemblyCatalog = this.store.selectSignal(AssemblyTakeoffQuery.getAssemblyCatalog);

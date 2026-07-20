@@ -121,6 +121,7 @@ export class SpecializedTakeoffPanelComponent {
     const category = categoryMap[stageIndex];
     if (category) {
       this.assemblyFacade.assemblyCategoryChanged(category);
+      setTimeout(() => this.assemblyFacade.specializedStageItemDeselected());
     }
   }
 
