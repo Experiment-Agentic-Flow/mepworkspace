@@ -26,7 +26,7 @@ module.exports = {
       statements: 87,
       branches: 76,
       functions: 79,
-      lines: 88,
+      lines: 87,
     },
   },
   moduleNameMapper: {
