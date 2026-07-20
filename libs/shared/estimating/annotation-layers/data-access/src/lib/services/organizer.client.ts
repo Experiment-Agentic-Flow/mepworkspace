@@ -9,7 +9,10 @@ import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-a
 })
 export class OrganizerClient extends TC.Organizer implements OnDestroy {
   isAlive = true;
-  constructor(@Inject(LayersConfig) private layersConfig: LayersConfig, private authenticateApi: AuthenticateApi) {
+  constructor(
+    @Inject(LayersConfig) private layersConfig: LayersConfig,
+    private authenticateApi: AuthenticateApi
+  ) {
     super();
     this.authenticateApi.accessToken$
       .pipe(

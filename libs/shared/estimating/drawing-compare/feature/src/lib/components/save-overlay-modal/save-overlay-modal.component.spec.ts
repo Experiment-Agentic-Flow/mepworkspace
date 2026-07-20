@@ -17,16 +17,14 @@ describe('SaveOverlayModalComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
         TranslocoLocaleModule,
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA],
       declarations: [SaveOverlayModalComponent],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 
@@ -49,9 +47,8 @@ describe('SaveOverlayModalComponent', () => {
     component.data.secondaryCallback();
     component.data.submitButtonIsEnabled();
 
-
-    expect(component.data.primaryCallback).toHaveBeenCalled()
-    expect(component.data.secondaryCallback).toHaveBeenCalled()
-    expect(component.data.submitButtonIsEnabled).toHaveBeenCalled()
+    expect(component.data.primaryCallback).toHaveBeenCalled();
+    expect(component.data.secondaryCallback).toHaveBeenCalled();
+    expect(component.data.submitButtonIsEnabled).toHaveBeenCalled();
   });
 });

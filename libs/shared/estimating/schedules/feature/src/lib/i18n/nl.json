@@ -42,7 +42,7 @@
     "TrapsAndDrains": "Sifonnen en afvoeren",
     "Valves": "Kleppen"
   },
-   "previewPanel": {
+  "previewPanel": {
     "category": "Categorie",
     "selectCategory": "Selecteer categorie"
   }

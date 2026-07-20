@@ -127,7 +127,7 @@ describe('StylesOverviewComponent', () => {
         { provide: StylesOverviewGridConfig, useFactory: () => stylesGridConfigMock },
         { provide: StateService, useFactory: () => stateService },
         { provide: MepDialogService, useValue: dialogService },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });

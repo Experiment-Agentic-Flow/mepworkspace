@@ -1,35 +1,36 @@
 import { CommonModule } from '@angular/common';
 import {
-  CUSTOM_ELEMENTS_SCHEMA,
   ChangeDetectionStrategy,
   Component,
   computed,
+  CUSTOM_ELEMENTS_SCHEMA,
+  effect,
   inject,
   input,
   output,
   signal,
-  effect,
   ViewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { PickListItem } from '@hcworkspace/fabui/shared/picklist/models';
 import { WorkPackagesFacade } from '@hcworkspace/fabui/work-packages/data-access';
 import {
+  isWorkPackageSortFieldKey,
   IWorkPackage,
   SearchCriteria,
   SearchWorkPackagesRequest,
   SortField,
   SortOrder,
   WorkPackageSortFieldKey,
-  isWorkPackageSortFieldKey,
+  WorkPackageStatus,
 } from '@hcworkspace/fabui/work-packages/models';
-import { PickListItem } from '@hcworkspace/fabui/shared/picklist/models';
-import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
+import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { ModusWcBadge, ModusWcButton, ModusWcIcon } from '@trimble-oss/moduswebcomponents-angular';
 import { DxDataGridComponent, DxDataGridModule } from 'devextreme-angular';
 import CustomStore from 'devextreme/data/custom_store';
 import { LoadOptions } from 'devextreme/data/load_options';
 import { filter, firstValueFrom, map, skipWhile, withLatestFrom } from 'rxjs';
 import { featureScopeFactory } from '../../../transloco.scope';
-import { ModusWcButton, ModusWcIcon, ModusWcBadge } from '@trimble-oss/moduswebcomponents-angular';
 
 @Component({
   selector: 'fabui-work-package-list',
@@ -49,6 +50,7 @@ import { ModusWcButton, ModusWcIcon, ModusWcBadge } from '@trimble-oss/moduswebc
 })
 export class WorkPackageListComponent {
   private readonly workPackagesFacade = inject(WorkPackagesFacade);
+  private readonly translocoService = inject(TranslocoService);
   private readonly emptyValue = '\u2014';
 
   public readonly mappedPickLists = input<Record<string, PickListItem[]>>({});
@@ -301,16 +303,16 @@ export class WorkPackageListComponent {
 
   private resolveStatusColor(status: string | null | undefined): string {
     switch (this.normalizeStatusKey(status)) {
-      case 'draft':
+      case WorkPackageStatus.draft:
         return 'tertiary';
-      case 'ready':
+      case WorkPackageStatus.ready:
         return 'primary';
-      case 'in-progress':
+      case WorkPackageStatus.inProgress:
         return 'warning';
-      case 'at-risk':
-        return 'danger';
-      case 'complete':
+      case WorkPackageStatus.complete:
         return 'success';
+      // case WorkPackageStatus.atRisk:
+      //   return 'danger';
       default:
         return '';
     }
@@ -332,6 +334,12 @@ export class WorkPackageListComponent {
     }
 
     const key = this.normalizeStatusKey(rawValue);
+    const translationKey = `workPackages.status.${key}`;
+    const translated = this.translocoService.translate(translationKey);
+    if (translated !== translationKey) {
+      return translated;
+    }
+
     return this.statusMetaMap()[key]?.label ?? rawValue;
   }
 
