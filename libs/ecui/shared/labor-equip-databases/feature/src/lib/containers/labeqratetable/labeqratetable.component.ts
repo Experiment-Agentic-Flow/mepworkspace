@@ -1852,8 +1852,14 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
   }
 
   deleteBaseRateColumnRow(event: { row: BaseRateColumnRow }) {
-    const baseRateColumnRow = event.row;
-    let index = this.baseRateColumnRows.indexOf(baseRateColumnRow);
+    // Resolve by id: the child row component can replace its row instance after
+    // rate table updates, so reference equality (indexOf) is unreliable and a -1
+    // index deletes the wrong column and posts an undefined payload (HTTP 415).
+    const index = this.baseRateColumnRows.findIndex((br) => br.id === event.row.id);
+    if (index < 0) {
+      return;
+    }
+    const baseRateColumnRow = this.baseRateColumnRows[index];
 
     baseRateColumnRow.isDeleted = true;
     this.baseRateColumnRows = this.baseRateColumnRows.filter((ur) => !ur.isDeleted);
@@ -2069,8 +2075,14 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
   }
 
   deleteUserRateColumnRow(event: { row: UserRateColumnRow }) {
-    const userRateColumnRow = event.row;
-    let index = this.userRateColumnRows.indexOf(userRateColumnRow);
+    // Resolve by id: the child row component can replace its row instance after
+    // rate table updates, so reference equality (indexOf) is unreliable and a -1
+    // index deletes the wrong column and posts an undefined payload (HTTP 415).
+    const index = this.userRateColumnRows.findIndex((ur) => ur.id === event.row.id);
+    if (index < 0) {
+      return;
+    }
+    const userRateColumnRow = this.userRateColumnRows[index];
     userRateColumnRow.isDeleted = true;
     this.userRateColumnRows = this.userRateColumnRows.filter((ur) => !ur.isDeleted);
     const errorRows = this.userRateColumnRows.filter(

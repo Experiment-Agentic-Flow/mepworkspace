@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
-import { catchError, map, mapTo, mergeMap, switchMap } from 'rxjs/operators';
+import { catchError, concatMap, map, switchMap } from 'rxjs/operators';
 import { LabEqDbDto } from '../models/dto/lab-eq-db-dto';
 import { DatabaseService } from '../services/databases.service';
 import { CrewService } from '../services/crew.service';
@@ -408,7 +408,9 @@ export class LabEqDbsEffects {
   addBaseRateColumn$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LabEqActions.BaseRateColumnAdd),
-      switchMap((_action) => {
+      // concatMap (not switchMap): rapid successive adds must all reach the backend;
+      // switchMap cancelled the in-flight AddBaseRate POST, dropping columns.
+      concatMap((_action) => {
         return this.rateTableService.addBaseRate(_action.rateTableId, _action.payload).pipe(
           map((data) => {
             return LabEqActions.BaseRateColumnAdded({ payload: data });
@@ -424,7 +426,9 @@ export class LabEqDbsEffects {
   removeBaseRateColumn$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LabEqActions.BaseRateColumnRemove),
-      switchMap((_action) => {
+      // concatMap (not switchMap): rapid successive deletes must all reach the backend;
+      // switchMap cancelled the in-flight RemoveBaseRate POST, desyncing grid and server.
+      concatMap((_action) => {
         return this.rateTableService.removeBaseRate(_action.rateTableId, _action.payload).pipe(
           map((data) => {
             return LabEqActions.BaseRateColumnRemoved({ payload: data });
@@ -441,7 +445,7 @@ export class LabEqDbsEffects {
   addUserRateColumn$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LabEqActions.UserRateColumnAdd),
-      switchMap((_action) => {
+      concatMap((_action) => {
         return this.rateTableService.addUserRate(_action.rateTableId, _action.payload).pipe(
           map((data) => {
             return LabEqActions.UserRateColumnAdded({ payload: data });
@@ -457,7 +461,7 @@ export class LabEqDbsEffects {
   removeUserRateColumn$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LabEqActions.UserRateColumnRemove),
-      switchMap((_action) => {
+      concatMap((_action) => {
         return this.rateTableService.removeUserRate(_action.rateTableId, _action.payload).pipe(
           map((data) => {
             return LabEqActions.UserRateColumnRemoved({ payload: data });

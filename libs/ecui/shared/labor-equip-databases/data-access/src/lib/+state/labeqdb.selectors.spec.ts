@@ -695,6 +695,31 @@ describe('LabEqDbsQuery', () => {
       result = LabEqDbsQuery.getUpdatedRateTable(storeState);
       expect(result.id).toBe('RATETABLEID1');
     });
+
+    it('getUpdatedRateTable() should return undefined while column operations are pending', () => {
+      storeState = {
+        labeqdb: {
+          ...storeState.labeqdb,
+          updatedRateTable: storeState.labeqdb.rateTablesList[0],
+          pendingColumnOps: 2,
+        },
+      };
+      const result = LabEqDbsQuery.getUpdatedRateTable(storeState);
+      expect(result).toBeUndefined();
+    });
+  });
+
+  describe('getPendingColumnOps', () => {
+    it("getPendingColumnOps() should return the current 'pendingColumnOps' count", () => {
+      storeState = {
+        labeqdb: {
+          ...storeState.labeqdb,
+          pendingColumnOps: 3,
+        },
+      };
+      const result = LabEqDbsQuery.getPendingColumnOps(storeState);
+      expect(result).toBe(3);
+    });
   });
 
   describe('getDeletedRateTable', () => {
