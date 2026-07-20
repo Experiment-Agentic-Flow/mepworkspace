@@ -106,6 +106,7 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
 
     decoration = MockService(Decoration);
     spyOnAllFunctions(decoration);
+    decoration.showSegmentLengthsDuringCreation = false;
     jest.spyOn(decoration, 'showSegmentLengths', 'get').mockReturnValue('whenSelected');
     (decoration.drawLengthText as jest.Mock).mockImplementation((text: string, options: any) =>
       Object.assign(
@@ -543,6 +544,8 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
         tool.onMouseUp({ e: event });
 
         const circleOptions = getBuildCircleOptions();
+
+        expect(decoration.showSegmentLengthsDuringCreation).toBe(true);
 
         expect(circleOptions).toEqual(
           expect.objectContaining({
@@ -1271,6 +1274,8 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
       tool.onMouseUp({ e: new MouseEvent('upTest') });
 
       tool.endRun({});
+
+      expect(decoration.showSegmentLengthsDuringCreation).toBe(false);
 
       const saveCall = (annotationSaveProcessor.saveAnnotationObjects as jest.Mock).mock.calls[0];
       expect(saveCall[0].length).toBeGreaterThanOrEqual(3);

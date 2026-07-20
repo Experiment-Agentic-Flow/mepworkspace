@@ -1348,6 +1348,26 @@ describe('Decoration', () => {
           expect(decoration.attach).not.toHaveBeenCalled();
           expect(line.showDecorations).not.toHaveBeenCalled();
         });
+
+        it('should show length decoration when it is being created', function () {
+          const line = {
+            type: AnnotationType.line,
+            id: 'aid',
+            groupType: AnnotationGroupType.lengthTakeoff,
+            isIsometric: false,
+            counted: true,
+            showDecorations: jest.fn() as any,
+            sendBackwards: jest.fn() as any,
+          } as FabricLengthTakeoffLineAnnotation & Decorated;
+
+          decoration.showSegmentLengthsDuringCreation = true;
+
+          decoration.bindObjectDecorations([line], { drawingUoM: { abbreviation: 'ft' } } as Scale);
+
+          expect(decoration.drawLengthText).toHaveBeenCalled();
+          expect(decoration.attach).toHaveBeenCalledWith(line, expect.any(Object), true, 'ft');
+          expect(line.showDecorations).toHaveBeenCalledWith(true);
+        });
       });
     });
 
