@@ -1,5 +1,5 @@
 <div class="guest-popup-form">
-  <p>Please provide information for <b>Guest Mode</b> to browse and <b>download individual products</b> </p>
+  <p>Please provide information for <b>Guest Mode</b> to browse and <b>download individual products</b></p>
 
   <form [formGroup]="guestForm" (ngSubmit)="onSubmit()">
     <div class="input-container">
@@ -42,27 +42,24 @@
     </div>
 
     <div class="terms-of-use-checkbox">
-      <dx-check-box
-        id="terms-agreement"
-        ngDefaultControl
-        [formControl]="termsAgreement"
-      ></dx-check-box>
+      <dx-check-box id="terms-agreement" ngDefaultControl [formControl]="termsAgreement"></dx-check-box>
       <div class="terms-of-use-content">
-        <p>By checking this box, I agree on my own behalf or, if I have named a company above ("Company"),
-          I am authorized on behalf of such Company to agree that use of the Guest Mode as described
-          above is subject to the <a href="{{offerTermsLink}}" target="_blank">Trimble Offering Terms</a>
+        <p>
+          By checking this box, I agree on my own behalf or, if I have named a company above ("Company"), I am
+          authorized on behalf of such Company to agree that use of the Guest Mode as described above is subject to the
+          <a href="{{ offerTermsLink }}" target="_blank">Trimble Offering Terms</a>
         </p>
       </div>
     </div>
 
     <altcha-widget
-      challengeurl="{{challengeUrl}}"
+      challengeurl="{{ challengeUrl }}"
       formControlName="challenge"
       ngDefaultControl
       floating
       hidelogo
       hidefooter
-      style="--altcha-max-width:100%"
+      style="--altcha-max-width: 100%"
       (statechange)="onAltchaComplete($event)"
     ></altcha-widget>
 

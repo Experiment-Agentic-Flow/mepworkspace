@@ -1,20 +1,20 @@
 /*
-* Copyright © 2021, Trimble Inc.
-* All rights reserved.
-*
-* The entire contents of this file is protected by U.S. and
-* International Copyright Laws. Unauthorized reproduction,
-* reverse-engineering, and distribution of all or any portion of
-* the code contained in this file is strictly prohibited and may
-* result in severe civil and criminal penalties and will be
-* prosecuted to the maximum extent possible under the law.
-*
-* CONFIDENTIALITY
-*
-* This source code and all resulting intermediate files, as well as the
-* application design, are confidential and proprietary trade secrets of
-* Trimble Inc.
-*/
+ * Copyright © 2021, Trimble Inc.
+ * All rights reserved.
+ *
+ * The entire contents of this file is protected by U.S. and
+ * International Copyright Laws. Unauthorized reproduction,
+ * reverse-engineering, and distribution of all or any portion of
+ * the code contained in this file is strictly prohibited and may
+ * result in severe civil and criminal penalties and will be
+ * prosecuted to the maximum extent possible under the law.
+ *
+ * CONFIDENTIALITY
+ *
+ * This source code and all resulting intermediate files, as well as the
+ * application design, are confidential and proprietary trade secrets of
+ * Trimble Inc.
+ */
 
 export const environment = {
   //  General App Settings
@@ -55,7 +55,7 @@ export const environment = {
    * =====================================================================================================
    * NOTE: Only select one set of web service URLs when debugging
    * =====================================================================================================
-  */
+   */
 
   // Web Service Urls (When running services on localhast)
   // reportServiceUrl: 'http://localhost:2502/',
@@ -74,7 +74,7 @@ export const environment = {
    * =====================================================================================================
    * NOTE: Only select one set of versions when debugging (Use the same environment as web services above)
    * =====================================================================================================
-  */
+   */
 
   // Version URLs (Localhost)
   // portalVersionUrl: 'http://localhost:4200/assets/data/version.json',
@@ -112,8 +112,8 @@ export const environment = {
       downloads: '966fa176-7b2b-45a1-b44f-e219ca3c31d0',
       quotes: 'ad868bc2-4465-455a-b89d-30564c64bb04',
       search: 'baa38f06-e148-4293-9d7d-fd2360e4c4e4',
-      models: '73a653f9-53bd-4e9c-9f02-53547db09479'
-    }
+      models: '73a653f9-53bd-4e9c-9f02-53547db09479',
+    },
   },
 
   reportIds: {
@@ -125,7 +125,7 @@ export const environment = {
       estimates: 'dbc3899e-18c7-4222-a11b-6a2996b5fa05',
       quotes: 'c503fad1-c5be-49f3-b277-cf4b2410bbe7',
       purchaseRequests: 'b393bbe7-33a1-482a-81b3-b7b468d5dbce',
-      models: '4f8e966a-d743-430d-831d-5e3e9cafcff9'
+      models: '4f8e966a-d743-430d-831d-5e3e9cafcff9',
     },
     contractor: {
       sysque: '865a9159-dab8-43cb-8124-69c27e44a402',
@@ -148,8 +148,8 @@ export const environment = {
       qbr: 'b07f5360-253c-4ce7-a9cf-bde129a0e190',
       sellerMap: 'f2b11782-d022-4c3b-8ffc-50a1f717d06d',
       contractorPrioritization: '3eac81b8-130c-4752-a482-06668ddc9264',
-      sxQuoteAndOrderSupport: '38fd17cd-71a2-4306-ae79-4fec2135a98f'
+      sxQuoteAndOrderSupport: '38fd17cd-71a2-4306-ae79-4fec2135a98f',
       //fergusonBuildableContent : '88b37a54-c1eb-4fbf-aa5d-a45a82d74db6'
-    }
-  }
+    },
+  },
 };

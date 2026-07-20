@@ -2,39 +2,43 @@
 @let disabled = !(circuits$ | async) || !(deviceByLocationId$ | async) || !isInputEnabledSignal();
 
 @if (noOfWaysSettings.opts) {
-    <div class="modus-text-input" [class.disabled]="disabled" *transloco="let t">
-        <div>
-            <label class="label-text-normal" style="line-height: 32px;">{{t('distributionboard.noOfWays.numberOfWays')}}</label>
-        </div>
-        
-        @let isValidNoOfWays = isNoOfWaysValid(noOfWaysModel.value, noOfWaysSettings.opts);
-
-        <div class="input-container medium" [ngClass]="{'error' : !isValidNoOfWays}">
-            
-            <input id="noOfWays"
-                name="{{noOfWaysInputName}}"
-                type="number"
-                [disabled]="disabled"
-                placeholder="{{t('distributionboard.noOfWays.numberOfWays')}}"
-                #noOfWaysModel="ngModel"
-                [(ngModel)]="noOfWaysSettings.ways"
-                (input)="onNoOfWaysEditing(noOfWaysModel, noOfWaysSettings.opts)" 
-                (change)="onNoOfWaysEditComplete(noOfWaysModel.value, noOfWaysSettings.opts)"
-                />
-        </div>
-        @if (validateNoOfWaysModel(noOfWaysModel, noOfWaysSettings.ways, isValidNoOfWays, true, true)) {
-            @if (noOfWaysModel.errors?.['errorRequired']) {
-                <div class="sub-text error">{{t('common.error.errorRequired')}}</div>
-            }
-            @if (noOfWaysModel.errors?.['errorNotInteger']) {
-                <div class="sub-text error">{{t('common.error.errorNotInteger')}}</div>
-            }
-            @if (noOfWaysModel.invalid) {
-                <div class="sub-text error">{{getNoOfWaysError(t('distributionboard.noOfWays.numberOfWays'), noOfWaysSettings.opts)}}</div>
-            }
-        }
+  <div class="modus-text-input" [class.disabled]="disabled" *transloco="let t">
+    <div>
+      <label class="label-text-normal" style="line-height: 32px">{{
+        t('distributionboard.noOfWays.numberOfWays')
+      }}</label>
     </div>
-}
-@else {<!-- noOfWaysSettings.opts is null -->
-    <!-- todo: display a message and disable the Apply button. -->
+
+    @let isValidNoOfWays = isNoOfWaysValid(noOfWaysModel.value, noOfWaysSettings.opts);
+
+    <div class="input-container medium" [ngClass]="{ error: !isValidNoOfWays }">
+      <input
+        id="noOfWays"
+        name="{{ noOfWaysInputName }}"
+        type="number"
+        [disabled]="disabled"
+        placeholder="{{ t('distributionboard.noOfWays.numberOfWays') }}"
+        #noOfWaysModel="ngModel"
+        [(ngModel)]="noOfWaysSettings.ways"
+        (input)="onNoOfWaysEditing(noOfWaysModel, noOfWaysSettings.opts)"
+        (change)="onNoOfWaysEditComplete(noOfWaysModel.value, noOfWaysSettings.opts)"
+      />
+    </div>
+    @if (validateNoOfWaysModel(noOfWaysModel, noOfWaysSettings.ways, isValidNoOfWays, true, true)) {
+      @if (noOfWaysModel.errors?.['errorRequired']) {
+        <div class="sub-text error">{{ t('common.error.errorRequired') }}</div>
+      }
+      @if (noOfWaysModel.errors?.['errorNotInteger']) {
+        <div class="sub-text error">{{ t('common.error.errorNotInteger') }}</div>
+      }
+      @if (noOfWaysModel.invalid) {
+        <div class="sub-text error">
+          {{ getNoOfWaysError(t('distributionboard.noOfWays.numberOfWays'), noOfWaysSettings.opts) }}
+        </div>
+      }
+    }
+  </div>
+} @else {
+  <!-- noOfWaysSettings.opts is null -->
+  <!-- todo: display a message and disable the Apply button. -->
 }

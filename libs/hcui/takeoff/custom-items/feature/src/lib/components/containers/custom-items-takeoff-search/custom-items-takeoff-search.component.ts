@@ -9,7 +9,7 @@ import { Observable, Subject } from 'rxjs';
   templateUrl: './custom-items-takeoff-search.component.html',
   styleUrls: ['./custom-items-takeoff-search.component.scss'],
   providers: [CustomItemsTakeoffSearchFacade],
-  standalone: false
+  standalone: false,
 })
 export class CustomItemsTakeoffSearchComponent implements OnInit, OnDestroy {
   private unsubscribe$ = new Subject<void>();
@@ -34,7 +34,7 @@ export class CustomItemsTakeoffSearchComponent implements OnInit, OnDestroy {
     this.customItemsTakeoffSearchFacade.createCustomItem();
   }
 
-  onReplaceSelectedItem(item: EstimateLineItem) {    
+  onReplaceSelectedItem(item: EstimateLineItem) {
     const itemToReplace = cloneDeep(item);
     //reset with the first, the itemId is used on server in case of custom items all items are replaced
     if (Array.isArray(itemToReplace?.id) && itemToReplace.id.length) {

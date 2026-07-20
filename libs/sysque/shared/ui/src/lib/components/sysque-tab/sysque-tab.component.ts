@@ -10,11 +10,10 @@ import { DxTabPanelComponent } from 'devextreme-angular';
   selector: 'sysque-tab',
   templateUrl: './sysque-tab.component.html',
   styleUrls: ['./sysque-tab.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class SysqueTabComponent {
   @Input() content: SysqueTabModel[] = [];
   @Input() titleClick: Function;
   @ViewChild('dxTabPanel') dxTabPanel: DxTabPanelComponent;
-  
 }

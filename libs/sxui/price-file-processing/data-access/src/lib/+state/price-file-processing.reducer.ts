@@ -1,8 +1,8 @@
 import { createReducer, on, Action } from '@ngrx/store';
 
 import * as PriceFileProcessingActions from './price-file-processing.actions';
-import { Paginated } from "@hcworkspace/shared/content/distributor/management/model";
-import { MetricsResponseModel } from "@hcworkspace/sxui/price-file-processing/model";
+import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
+import { MetricsResponseModel } from '@hcworkspace/sxui/price-file-processing/model';
 
 export const PRICE_FILE_PROCESSING_FEATURE_KEY = 'priceFileProcessing';
 
@@ -44,19 +44,19 @@ const reducer = createReducer(
     ...state,
     metrics: {
       ...action.metrics,
-      items: action.metrics?.items.map(metric => {
+      items: action.metrics?.items.map((metric) => {
         const totalItems = Number(metric.totalItems);
         const totalErrors = Number(metric.totalErrors);
         const processedItems = totalItems - totalErrors;
-        const processedPercentage = totalErrors ? (processedItems / totalItems * 100) : 100;
+        const processedPercentage = totalErrors ? (processedItems / totalItems) * 100 : 100;
         return {
           ...metric,
           processedItems,
-          processedPercentage
-        }
-      })
-    }
-  })),
+          processedPercentage,
+        };
+      }),
+    },
+  }))
 );
 
 export function priceFileProcessingReducer(state: PriceFileProcessingState | undefined, action: Action) {

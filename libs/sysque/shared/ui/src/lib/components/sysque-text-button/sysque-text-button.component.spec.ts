@@ -13,14 +13,11 @@ describe('SysqueTextButtonComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ SysqueTextButtonComponent, MockComponent(DxButtonComponent) ],
-      imports: [ CommonModule ],
-      schemas: [ CUSTOM_ELEMENTS_SCHEMA ],
-      providers: [
-        provideZoneChangeDetection()
-      ]
-    })
-    .compileComponents();
+      declarations: [SysqueTextButtonComponent, MockComponent(DxButtonComponent)],
+      imports: [CommonModule],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      providers: [provideZoneChangeDetection()],
+    }).compileComponents();
   });
 
   beforeEach(() => {
@@ -30,7 +27,7 @@ describe('SysqueTextButtonComponent', () => {
       name: 'Test Button',
       isBordered: true,
       imageSrc: 'test-image-src',
-      click: () => of({ title: 'Clicked' })
+      click: () => of({ title: 'Clicked' }),
     };
     fixture.detectChanges();
   });
@@ -44,7 +41,7 @@ describe('SysqueTextButtonComponent', () => {
     component.ngOnInit();
     expect(setImmutableFieldsSpy).toHaveBeenCalled();
   });
-  
+
   it('should handle button click', () => {
     const handleClickResultSpy = jest.spyOn(component, 'handleClickResult');
     component.onButtonClick();
@@ -54,11 +51,11 @@ describe('SysqueTextButtonComponent', () => {
   it('should return the correct isBorder value', () => {
     expect(component.isBordered).toBeTruthy();
   });
-  
+
   it('should return true if imageSrc is not undefined or empty', () => {
     expect(component.hasImage).toBeTruthy();
   });
-  
+
   it('should return the correct imageSrc value', () => {
     expect(component.imageSrc).toBe('test-image-src');
   });

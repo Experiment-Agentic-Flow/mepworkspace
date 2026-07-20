@@ -19,7 +19,7 @@ import { AlertStatus, IAlert } from '../../../../../../shared/ui/src/lib/compone
   selector: 'sysque-assign-project-parameter-values',
   templateUrl: './assign-project-parameter-values.component.html',
   styleUrls: ['./assign-project-parameter-values.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class AssignProjectParameterValuesComponent implements OnInit {
   public componentTitle = '';

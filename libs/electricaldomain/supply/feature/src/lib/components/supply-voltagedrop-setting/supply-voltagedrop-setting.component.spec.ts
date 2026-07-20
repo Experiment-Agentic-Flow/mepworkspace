@@ -11,10 +11,10 @@ describe('SupplyVoltagedropsettingComponent', () => {
   let component: SupplyVoltagedropSettingComponent;
   let fixture: ComponentFixture<SupplyVoltagedropSettingComponent>;
   let supplyFacade: SupplyFacade;
-    let supply: ViewSupply = {
-      nominalSinglePhaseVoltage: 100,
-      nominalThreePhaseVoltage: 200
-    }
+  let supply: ViewSupply = {
+    nominalSinglePhaseVoltage: 100,
+    nominalThreePhaseVoltage: 200,
+  };
 
   beforeEach(async () => {
     supplyFacade = MockService(SupplyFacade);
@@ -23,7 +23,7 @@ describe('SupplyVoltagedropsettingComponent', () => {
     supplyFacade.nominalSinglePhaseVoltage$ = of(230);
     supplyFacade.fetchedVoltageDropSettingOptions$ = EMPTY;
 
-  await TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [
         SupplyVoltagedropSettingComponent,
         TranslocoTestingModule.forRoot({
@@ -31,12 +31,14 @@ describe('SupplyVoltagedropsettingComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
-        })
+          },
+        }),
       ],
-      providers:[provideMockStore({}), {provide: SupplyFacade, useValue: supplyFacade},
-        provideZoneChangeDetection()
-      ]
+      providers: [
+        provideMockStore({}),
+        { provide: SupplyFacade, useValue: supplyFacade },
+        provideZoneChangeDetection(),
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(SupplyVoltagedropSettingComponent);

@@ -18,8 +18,18 @@ import { HangersPrepareEffects } from './+state/hangers-prepare.effects';
 import { DistributionServiceClientModule } from './distribution-service-client.module';
 import { HangerURLProvider } from './services/hangers-url-provider';
 import { BrowserModule } from '@angular/platform-browser';
-import { FormsModule ,ReactiveFormsModule} from '@angular/forms';
-import { DxSelectBoxModule, DxDataGridModule, DxTreeListModule, DxFormModule, DxCheckBoxModule, DxTemplateModule, DxTextBoxModule, DxDropDownButtonModule, DxButtonModule } from 'devextreme-angular';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import {
+  DxSelectBoxModule,
+  DxDataGridModule,
+  DxTreeListModule,
+  DxFormModule,
+  DxCheckBoxModule,
+  DxTemplateModule,
+  DxTextBoxModule,
+  DxDropDownButtonModule,
+  DxButtonModule,
+} from 'devextreme-angular';
 import { TranslocoModule } from '@jsverse/transloco';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { HangersStatusEffects } from './+state/hangers-status.effects';
@@ -30,7 +40,13 @@ import { HangersApplyModelEffects } from './+state/hangers-apply-model.effects';
   imports: [
     CommonModule,
     HttpClientModule,
-    EffectsModule.forFeature([HangersInitializeEffects, HangersPrepareEffects, HangersStatusEffects, HangersStartEffects, HangersApplyModelEffects]),
+    EffectsModule.forFeature([
+      HangersInitializeEffects,
+      HangersPrepareEffects,
+      HangersStatusEffects,
+      HangersStartEffects,
+      HangersApplyModelEffects,
+    ]),
     StoreModule.forFeature(fromHangers.HANGERS_FEATURE_KEY, fromHangers.hangersReducer),
     DistributionServiceClientModule.forRoot(HangerURLProvider),
     BrowserModule,
@@ -46,15 +62,9 @@ import { HangersApplyModelEffects } from './+state/hangers-apply-model.effects';
     DxDataGridModule,
     DxTreeListModule,
     MatProgressSpinnerModule,
-    DxButtonModule
+    DxButtonModule,
   ],
-  declarations: [
-    FooterComponent,
-    DistributionComponent,
-    SelectionComponent,
-    OptionsComponent,
-    HangersShellComponent
-  ],
+  declarations: [FooterComponent, DistributionComponent, SelectionComponent, OptionsComponent, HangersShellComponent],
   exports: [HangersShellComponent],
 })
 export class HangersDataAccessModule {

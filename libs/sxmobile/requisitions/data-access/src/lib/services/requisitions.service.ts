@@ -30,7 +30,7 @@ export class SxmobileRequisitionsService {
       paramsObj['status'] = status;
     }
 
-    if(projectId) {
+    if (projectId) {
       paramsObj['projectId'] = projectId;
     }
 

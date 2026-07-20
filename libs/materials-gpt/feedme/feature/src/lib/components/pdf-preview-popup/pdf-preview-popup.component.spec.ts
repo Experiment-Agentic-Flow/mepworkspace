@@ -20,9 +20,7 @@ describe('PdfPreviewPopupComponent', () => {
         DxButtonModule,
         SharedUserInterfaceMepSpinnerModule,
       ],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
     fixture = TestBed.createComponent(PdfPreviewPopupComponent);
     component = fixture.componentInstance;

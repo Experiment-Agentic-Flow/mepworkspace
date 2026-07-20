@@ -15,7 +15,7 @@ import {
   DistributorResponse,
   DistributorSummary,
   Relationship,
-  RelationshipResponse
+  RelationshipResponse,
 } from '@hcworkspace/sxui/manage-contractors/model';
 
 describe('ContractorListGridService', () => {
@@ -36,25 +36,21 @@ describe('ContractorListGridService', () => {
     getAllRelationships$: EMPTY,
     getDistributorBranches$: EMPTY,
     getContractorDetails$: EMPTY,
-    resetContractorsGridData() {
-    },
-    loadAllRelationships() {
-    },
-    loadDistributorBranches() {
-    },
-    loadContractorDetails() {
-    }
+    resetContractorsGridData() {},
+    loadAllRelationships() {},
+    loadDistributorBranches() {},
+    loadContractorDetails() {},
   };
 
   mockDistributorSummary = {
     id: '1',
     name: 'distributorTestName',
-    url: 'distributorTestUrl'
+    url: 'distributorTestUrl',
   } as DistributorSummary;
   mockContractorSummary = {
     id: '2',
     name: 'contractorTestName',
-    url: 'contractorTestUrl'
+    url: 'contractorTestUrl',
   } as ContractorSummary;
 
   mockRelationshipResponse = {
@@ -63,7 +59,7 @@ describe('ContractorListGridService', () => {
     contractor: mockContractorSummary,
     status: 'pending',
     statusUtc: '2020-10-10',
-    details: []
+    details: [],
   } as RelationshipResponse;
 
   mockRelationship = {
@@ -72,7 +68,7 @@ describe('ContractorListGridService', () => {
     orderingEnabled: false,
     accountNumber: 12314,
     priceColumn: '100',
-    contractorPointOfContact: '12'
+    contractorPointOfContact: '12',
   } as Relationship;
 
   mockRelationships = {
@@ -81,7 +77,7 @@ describe('ContractorListGridService', () => {
     totalPages: 1,
     totalItems: 1,
     pageNumber: 1,
-    pageSize: 100
+    pageSize: 100,
   } as Paginated<Relationship>;
 
   mockAddressResponse = {
@@ -90,7 +86,7 @@ describe('ContractorListGridService', () => {
     city: 'city-test',
     country: 'country-test',
     stateProvince: 'state-test',
-    postalCode: 'postal-code-test'
+    postalCode: 'postal-code-test',
   } as AddressResponse;
 
   mockDistributorResponse = {
@@ -98,8 +94,7 @@ describe('ContractorListGridService', () => {
     name: 'distributorTestName',
     branchName: 'distributorBranchName',
     phone: '834848309',
-    address: mockAddressResponse
-
+    address: mockAddressResponse,
   } as DistributorResponse;
 
   mockDistributors = {
@@ -108,33 +103,33 @@ describe('ContractorListGridService', () => {
     totalPages: 2,
     totalItems: 2,
     pageNumber: 1,
-    pageSize: 1
+    pageSize: 1,
   } as Paginated<DistributorResponse>;
 
   mockContractorResponse = {
     id: '2',
     name: 'contractorTestName',
     phone: '2134232-322',
-    address: mockAddressResponse
+    address: mockAddressResponse,
   } as ContractorResponse;
 
   mockContactResponse = {
     userId: '10',
     name: 'testUser',
     contractor: mockContractorResponse,
-    email: 'something@gmail.com'
+    email: 'something@gmail.com',
   } as ContactResponse;
 
   mockContactResponseItem = {
     identifier: '10',
-    item: mockContactResponse
+    item: mockContactResponse,
   } as ContactResponseItem;
 
   mockContractorDetails = {
     requestCount: 1,
     missingCount: 0,
     itemCount: 1,
-    items: [mockContactResponseItem]
+    items: [mockContactResponseItem],
   } as BatchResponse<ContactResponseItem>;
 
   beforeEach(() => {
@@ -143,9 +138,9 @@ describe('ContractorListGridService', () => {
       providers: [
         {
           provide: ManageContractorsFacade,
-          useFactory: () => MockService(ManageContractorsFacade, manageContractorsFacade)
-        }
-      ]
+          useFactory: () => MockService(ManageContractorsFacade, manageContractorsFacade),
+        },
+      ],
     });
   });
 
@@ -162,10 +157,13 @@ describe('ContractorListGridService', () => {
       spyOn(manageContractorsFacade, 'loadDistributorBranches');
 
       let result = undefined;
-      service.loadDistributorBranchesByPage().then(() => result = {
-        distributors: mockDistributors.items,
-        totalPages: mockDistributors.totalPages
-      });
+      service.loadDistributorBranchesByPage().then(
+        () =>
+          (result = {
+            distributors: mockDistributors.items,
+            totalPages: mockDistributors.totalPages,
+          })
+      );
       tick(100);
 
       expect(manageContractorsFacade.loadDistributorBranches).toHaveBeenCalled();
@@ -182,7 +180,7 @@ describe('ContractorListGridService', () => {
       spyOn(manageContractorsFacade, 'loadContractorDetails');
 
       let result = undefined;
-      service.loadContractorDetails().then(() => result = mockContractorDetails);
+      service.loadContractorDetails().then(() => (result = mockContractorDetails));
 
       tick(100);
 
@@ -199,7 +197,7 @@ describe('ContractorListGridService', () => {
       spyOn(manageContractorsFacade, 'loadAllRelationships');
 
       let result = undefined;
-      service.loadRelationshipsByPage().then(() => result = mockRelationships);
+      service.loadRelationshipsByPage().then(() => (result = mockRelationships));
 
       tick(100);
 

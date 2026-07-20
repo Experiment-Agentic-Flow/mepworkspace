@@ -66,7 +66,7 @@ describe('SysqueSystemCategoryOptionsComponent', () => {
     wirefillSpec: '',
     panelName: '',
     releaseVersion: '',
-    isLicenseValid: false
+    isLicenseValid: false,
   };
   const buttonLabel = GlobalConstants.CreateButton;
   const data = new SystemOptions();
@@ -78,7 +78,7 @@ describe('SysqueSystemCategoryOptionsComponent', () => {
       value: {
         removeItem: jest.fn(),
         setItem: jest.fn(),
-        getItem: jest.fn()
+        getItem: jest.fn(),
       },
       writable: true,
     });
@@ -92,28 +92,35 @@ describe('SysqueSystemCategoryOptionsComponent', () => {
     } as unknown as jest.Mocked<AcrylicSurfaceService>;
 
     facade = {
-      requestSystemOptions: jest.fn().mockReturnValue(of({ returnCode: SystemOptionsReturnCodes.Success, systems: [] } as SysQueSystemsOperationsResult)),
+      requestSystemOptions: jest
+        .fn()
+        .mockReturnValue(
+          of({ returnCode: SystemOptionsReturnCodes.Success, systems: [] } as SysQueSystemsOperationsResult)
+        ),
       getSystemState: jest.fn().mockReturnValue(state),
       updateSystemInfo: jest.fn(),
       closeWindow: jest.fn().mockReturnValue(of(true)),
       windowResize: jest.fn(),
-      requestCategoryOptions: jest.fn().mockReturnValue(of({ returnCode: CategoryOptionsReturnCodes.Success, categories: [] } as SysQueCategoryOperationsResult)),
-      updateStateService: jest.fn()
+      requestCategoryOptions: jest
+        .fn()
+        .mockReturnValue(
+          of({ returnCode: CategoryOptionsReturnCodes.Success, categories: [] } as SysQueCategoryOperationsResult)
+        ),
+      updateStateService: jest.fn(),
     } as unknown as ISystemCategoryOptionsFacade;
 
     await TestBed.configureTestingModule({
-      declarations: [SysqueSystemCategoryOptionsComponent, MockComponent(DxButtonComponent), MockComponent(DxSelectBoxComponent)],
-      imports: [
-        CommonModule,
-        SysqueFrameModule,
-        FormsModule,
-        AlertModule
-      ],     
-       providers: [
+      declarations: [
+        SysqueSystemCategoryOptionsComponent,
+        MockComponent(DxButtonComponent),
+        MockComponent(DxSelectBoxComponent),
+      ],
+      imports: [CommonModule, SysqueFrameModule, FormsModule, AlertModule],
+      providers: [
         { provide: SYSTEM_CATEGORY_OPTIONS_FACADE_TOKEN, useValue: facade },
         { provide: ActivatedRoute, useValue: mockActivatedRoute },
         { provide: AcrylicSurfaceService, useValue: mockAcrylicSurfaceService },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
@@ -400,13 +407,11 @@ describe('SysqueSystemCategoryOptionsComponent', () => {
   it('should call showAlertMessage when response is systemExists', () => {
     // Arrange
     component.data.buttonLabel = GlobalConstants.CreateButton;
-    const result: SysQueSystemsOperationsResult  = {
+    const result: SysQueSystemsOperationsResult = {
       returnCode: SystemOptionsReturnCodes.SystemExists,
-      systems: null
+      systems: null,
     };
-    const spy = jest
-      .spyOn(facade, 'requestSystemOptions')
-      .mockReturnValue(of(result));
+    const spy = jest.spyOn(facade, 'requestSystemOptions').mockReturnValue(of(result));
     component.systemShape = 'Conduit';
     jest.spyOn(component, 'showAlertMessage');
 
@@ -420,9 +425,9 @@ describe('SysqueSystemCategoryOptionsComponent', () => {
   it('should call closeWindow when response is not null and not systemExists', () => {
     // Arrange
     component.data.buttonLabel = GlobalConstants.ApplyButton;
-    const result: SysQueSystemsOperationsResult  = {
+    const result: SysQueSystemsOperationsResult = {
       returnCode: SystemOptionsReturnCodes.Success,
-      systems: []
+      systems: [],
     };
     const spy = jest.spyOn(facade, 'requestSystemOptions').mockReturnValue(of(result));
     component.systemShape = 'Conduit';
@@ -439,9 +444,9 @@ describe('SysqueSystemCategoryOptionsComponent', () => {
   it('should call notifyForUpdateSystemList when response is Succes for Create', () => {
     // Arrange
     component.data.buttonLabel = 'Create';
-    const result: SysQueSystemsOperationsResult  = {
+    const result: SysQueSystemsOperationsResult = {
       returnCode: SystemOptionsReturnCodes.Success,
-      systems: []
+      systems: [],
     };
     const spy = jest.spyOn(facade, 'requestSystemOptions').mockReturnValue(of(result));
     component.systemShape = 'Conduit';
@@ -458,9 +463,9 @@ describe('SysqueSystemCategoryOptionsComponent', () => {
   it('should call notifyForUpdateSystemList when response is Succes for Apply', () => {
     // Arrange
     component.data.buttonLabel = GlobalConstants.ApplyButton;
-    const result: SysQueSystemsOperationsResult  = {
+    const result: SysQueSystemsOperationsResult = {
       returnCode: SystemOptionsReturnCodes.Success,
-      systems: []
+      systems: [],
     };
     const spy = jest.spyOn(facade, 'requestSystemOptions').mockReturnValue(of(result));
     component.systemShape = 'Conduit';
@@ -558,15 +563,15 @@ describe('SysqueSystemCategoryOptionsComponent', () => {
   it('should call requestCategoryOptions with response Succeess for Category Create', () => {
     // Arrange
     component.systemOrCategoryName = 'Conduit';
-    const result: SysQueCategoryOperationsResult  = {
+    const result: SysQueCategoryOperationsResult = {
       returnCode: CategoryOptionsReturnCodes.Success,
-      categories: []
+      categories: [],
     };
     component.windowType = GlobalConstants.Category;
     component.data.buttonLabel = GlobalConstants.CreateButton;
     jest.spyOn(facade, 'requestCategoryOptions').mockReturnValue(of(result));
     jest.spyOn(component, 'requestCategoryOptions');
-    
+
     // Act
     component.create();
 
@@ -579,9 +584,9 @@ describe('SysqueSystemCategoryOptionsComponent', () => {
     component.systemOrCategoryName = 'Conduit';
     component.windowType = GlobalConstants.Category;
     component.data.buttonLabel = GlobalConstants.ApplyBtnClick;
-    const result: SysQueCategoryOperationsResult  = {
+    const result: SysQueCategoryOperationsResult = {
       returnCode: CategoryOptionsReturnCodes.Success,
-      categories: []
+      categories: [],
     };
     jest.spyOn(facade, 'requestCategoryOptions').mockReturnValue(of(result));
     jest.spyOn(component, 'requestCategoryOptions');
@@ -596,9 +601,9 @@ describe('SysqueSystemCategoryOptionsComponent', () => {
   it('should call requestCategoryOptions with response CategoryExists', () => {
     // Arrange
     component.windowType = GlobalConstants.Category;
-    const result: SysQueCategoryOperationsResult  = {
+    const result: SysQueCategoryOperationsResult = {
       returnCode: CategoryOptionsReturnCodes.CategoryExists,
-      categories: null
+      categories: null,
     };
     jest.spyOn(facade, 'requestCategoryOptions').mockReturnValue(of(result));
     jest.spyOn(component, 'showAlertMessage');
@@ -626,9 +631,9 @@ describe('SysqueSystemCategoryOptionsComponent', () => {
   it('should call requestCategoryOptions with response Error', () => {
     // Arrange
     component.windowType = GlobalConstants.Category;
-    const result: SysQueCategoryOperationsResult  = {
+    const result: SysQueCategoryOperationsResult = {
       returnCode: CategoryOptionsReturnCodes.Error,
-      categories: null
+      categories: null,
     };
     jest.spyOn(facade, 'requestCategoryOptions').mockReturnValue(of(result));
     jest.spyOn(component, 'showAlertMessage');
@@ -647,9 +652,9 @@ describe('SysqueSystemCategoryOptionsComponent', () => {
     component.data.buttonLabel = GlobalConstants.DuplicateButton;
     component.systemOrCategoryName = 'Test System';
     component.oldSystemName = 'Old Test System';
-    const result: SysQueSystemsOperationsResult  = {
+    const result: SysQueSystemsOperationsResult = {
       returnCode: SystemOptionsReturnCodes.Success,
-      systems: []
+      systems: [],
     };
     jest.spyOn(facade, 'requestSystemOptions').mockReturnValue(of(result));
     jest.spyOn(component, 'notifyForUpdateSystemList');
@@ -675,9 +680,9 @@ describe('SysqueSystemCategoryOptionsComponent', () => {
     component.windowType = GlobalConstants.System;
     component.data.buttonLabel = GlobalConstants.DuplicateButton;
     component.systemOrCategoryName = 'Test System';
-    const result: SysQueSystemsOperationsResult  = {
+    const result: SysQueSystemsOperationsResult = {
       returnCode: SystemOptionsReturnCodes.Failed,
-      systems: []
+      systems: [],
     };
     jest.spyOn(facade, 'requestSystemOptions').mockReturnValue(of(result));
     jest.spyOn(component, 'showAlertMessage');
@@ -695,9 +700,9 @@ describe('SysqueSystemCategoryOptionsComponent', () => {
     component.windowType = GlobalConstants.System;
     component.data.buttonLabel = GlobalConstants.DuplicateButton;
     component.systemOrCategoryName = 'Test System';
-    const result: SysQueSystemsOperationsResult  = {
+    const result: SysQueSystemsOperationsResult = {
       returnCode: SystemOptionsReturnCodes.SystemExists,
-      systems: null
+      systems: null,
     };
     jest.spyOn(facade, 'requestSystemOptions').mockReturnValue(of(result));
     jest.spyOn(component, 'showAlertMessage');

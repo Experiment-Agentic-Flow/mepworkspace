@@ -4,5 +4,5 @@ import { environment } from '../../environments/environment';
 
 export const loadConfig: LoadDataAccessConfig = {
   production: environment.production,
-  loadLogic_URI: environment.loadLogic_URI
+  loadLogic_URI: environment.loadLogic_URI,
 };

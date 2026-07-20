@@ -28,10 +28,11 @@ describe('BulkEditFacade', () => {
     id,
     name: name || `name-${id}`,
   });
-  const createProtectiveDeviceCombination = (ownerId: string, locationId: string): DisplayableDeviceCombination => ({
-    ownerId,
-    locationId,
-  } as DisplayableDeviceCombination);
+  const createProtectiveDeviceCombination = (ownerId: string, locationId: string): DisplayableDeviceCombination =>
+    ({
+      ownerId,
+      locationId,
+    }) as DisplayableDeviceCombination;
 
   describe('used in NgModule', () => {
     beforeEach(() => {
@@ -47,10 +48,7 @@ describe('BulkEditFacade', () => {
       };
 
       @NgModule({
-        imports: [
-          StoreModule.forFeature('bulkEdit', bulkEditReducer),
-          EffectsModule.forFeature([BulkEditEffects]),
-        ],
+        imports: [StoreModule.forFeature('bulkEdit', bulkEditReducer), EffectsModule.forFeature([BulkEditEffects])],
         providers: [
           BulkEditFacade,
           provideHttpClient(),
@@ -149,10 +147,10 @@ describe('BulkEditFacade', () => {
           response: { devices, regulation: Regulation.Vde2023 },
         })
       );
-    
+
       // Act
       const result = facade.bulkProtectiveDevicesSignal();
-    
+
       // Assert
       expect(result).toHaveLength(2);
       expect(result[0].ownerId).toBe('owner-1');
@@ -167,10 +165,10 @@ describe('BulkEditFacade', () => {
           response: { devices: [], regulation },
         })
       );
-    
+
       // Act
       const result = facade.regulationSignal();
-    
+
       // Assert
       expect(result).toBe(regulation);
     });

@@ -45,22 +45,22 @@ describe('Hangers Distribution Status Effects Tests', () => {
     const hangersUIClientService: HangersUiClientService = <any>{
       getDistributionStatus() {},
       getTicketFromSession() {},
-      startDistribution() {}
-    }
+      startDistribution() {},
+    };
 
     const clientController: ClientController = <any>{
       getTransferStatus() {},
       getSessionId() {},
       isAvailable() {},
-    }
+    };
 
     const hangersStatusFacade: HangersStatusFacade = <any>{
       dispatchPollDistributionSuccess() {},
       dispatchPollDistributionStatus() {},
       dispatchPollDistributionCanceled() {},
       dispatchStartApplyModel() {},
-      delayPollDistributionStatus() {}
-    }
+      delayPollDistributionStatus() {},
+    };
 
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule, StoreModule.forRoot({})],
@@ -68,7 +68,7 @@ describe('Hangers Distribution Status Effects Tests', () => {
         provideMockActions(() => actions),
         HangersStatusEffects,
         provideMockStore({ initialState }),
-        { provide: ClientController, useFactory: () => clientController  },
+        { provide: ClientController, useFactory: () => clientController },
         { provide: HangersUiClientService, useFactory: () => hangersUIClientService },
         { provide: HangersStatusFacade, useFactory: () => hangersStatusFacade },
         URLProvider,
@@ -109,9 +109,7 @@ describe('Hangers Distribution Status Effects Tests', () => {
       })
     );
 
-    effects.pollDistribution.subscribe(() =>
-      expect(spyFacade).toHaveBeenCalled()
-    );
+    effects.pollDistribution.subscribe(() => expect(spyFacade).toHaveBeenCalled());
   });
 
   it('PollDistributionStatus should dispatch PollDistributionCanceled', () => {
@@ -143,9 +141,7 @@ describe('Hangers Distribution Status Effects Tests', () => {
       })
     );
 
-    effects.pollDistribution.subscribe(() =>
-      expect(spyFacade).toHaveBeenCalled()
-    );
+    effects.pollDistribution.subscribe(() => expect(spyFacade).toHaveBeenCalled());
   });
 
   it('PollDistributionStatus should dispatch PollDistributionStatus - status is InProgress', () => {
@@ -178,9 +174,7 @@ describe('Hangers Distribution Status Effects Tests', () => {
     );
 
     jest.advanceTimersByTime(500);
-    effects.pollDistribution.subscribe(() =>
-      expect(spyFacade).toHaveBeenCalledWith(500)
-    );
+    effects.pollDistribution.subscribe(() => expect(spyFacade).toHaveBeenCalledWith(500));
   });
 
   it('PollDistributionStatus should dispatch PollDistributionStatus - status is Created', () => {
@@ -213,9 +207,7 @@ describe('Hangers Distribution Status Effects Tests', () => {
     );
 
     jest.advanceTimersByTime(500);
-    effects.pollDistribution.subscribe(() =>
-      expect(spyFacade).toHaveBeenCalledWith(500)
-    );
+    effects.pollDistribution.subscribe(() => expect(spyFacade).toHaveBeenCalledWith(500));
   });
 
   it('PollDistributionStatus should dispatch PollDistributionStatus - no retrived status', () => {
@@ -244,9 +236,7 @@ describe('Hangers Distribution Status Effects Tests', () => {
     );
 
     jest.advanceTimersByTime(500);
-    effects.pollDistribution.subscribe(() =>
-      expect(spyFacade).toHaveBeenCalledWith(500)
-    );
+    effects.pollDistribution.subscribe(() => expect(spyFacade).toHaveBeenCalledWith(500));
   });
 
   it('PollDistributionStatusSuccess should dispatch PollDistributionFinished', () => {
@@ -274,8 +264,6 @@ describe('Hangers Distribution Status Effects Tests', () => {
       })
     );
 
-    effects.pollDistributionSuccess.subscribe(() =>
-      expect(spyFacade).toHaveBeenCalled()
-    );
+    effects.pollDistributionSuccess.subscribe(() => expect(spyFacade).toHaveBeenCalled());
   });
 });

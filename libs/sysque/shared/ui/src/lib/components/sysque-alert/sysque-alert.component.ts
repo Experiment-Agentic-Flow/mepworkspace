@@ -9,7 +9,7 @@ import { AlertType } from '../../enums/alert-types';
   selector: 'sysque-alert',
   templateUrl: './sysque-alert.component.html',
   styleUrls: ['./sysque-alert.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class SysqueAlertComponent {
   @Input() message: string;

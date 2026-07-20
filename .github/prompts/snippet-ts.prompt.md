@@ -1,6 +1,16 @@
 ---
 agent: 'agent'
-tools: ['search/codebase', 'nx-mcp-server/*', 'read/readFile', 'edit/createFile', 'search/textSearch', 'search/fileSearch', 'search/listDirectory', 'execute']
+tools:
+  [
+    'search/codebase',
+    'nx-mcp-server/*',
+    'read/readFile',
+    'edit/createFile',
+    'search/textSearch',
+    'search/fileSearch',
+    'search/listDirectory',
+    'execute',
+  ]
 description: 'Generate code snippets and templates for the MEP Workspace monorepo'
 argument-hint: 'component | service | test'
 ---
@@ -41,7 +51,7 @@ import { Observable } from 'rxjs';
 export class {Name}Facade {
   // Selectors
   public readonly state$: Observable<{Name}State> = this.store.select({Name}Selectors.getState);
-  
+
   constructor(private store: Store) {}
 
   // Action dispatchers
@@ -67,9 +77,7 @@ export class MyComponent {
 
   // Can be used in constructor or lifecycle hooks with explicit DestroyRef
   ngOnInit(): void {
-    this.someObservable$.pipe(
-      takeUntilDestroyed(this.destroyRef)
-    ).subscribe(data => {
+    this.someObservable$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((data) => {
       // Handle data
     });
   }
@@ -134,3 +142,4 @@ describe('{ComponentName}Component', () => {
     expect(el.nativeElement.textContent).toContain('expected');
   });
 });
+```

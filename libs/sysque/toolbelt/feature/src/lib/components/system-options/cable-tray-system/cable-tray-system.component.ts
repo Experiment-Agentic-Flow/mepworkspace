@@ -2,12 +2,26 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, Output, EventEmitter, Input, Inject, OnInit, ViewChild, HostListener, ElementRef, ChangeDetectorRef } from '@angular/core';
+import {
+  Component,
+  Output,
+  EventEmitter,
+  Input,
+  Inject,
+  OnInit,
+  ViewChild,
+  HostListener,
+  ElementRef,
+  ChangeDetectorRef,
+} from '@angular/core';
 import { DxSelectBoxComponent } from 'devextreme-angular';
 import { SysqueNumberBoxVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-number-box-vm';
 import { Observable } from 'rxjs';
 import { GlobalConstants } from '../../../constants/global-constants';
-import { CABLE_TRAY_SYSTEM_FACADE_TOKEN, ICableTraySystemFacade,} from '../../../../../../data-access/src/lib/domain/facades-models/cable-tray-system-facade-interface';
+import {
+  CABLE_TRAY_SYSTEM_FACADE_TOKEN,
+  ICableTraySystemFacade,
+} from '../../../../../../data-access/src/lib/domain/facades-models/cable-tray-system-facade-interface';
 import { SysqueElectricalState } from '../../../models/sysque-electrical-state';
 import { SelectedPanelDataItem } from '../../../models/selected-panel-data-item';
 
@@ -15,9 +29,8 @@ import { SelectedPanelDataItem } from '../../../models/selected-panel-data-item'
   selector: 'sysque-cable-tray-system',
   templateUrl: './cable-tray-system.component.html',
   styleUrls: ['./cable-tray-system.component.scss'],
-  standalone: false
+  standalone: false,
 })
-
 export class CableTraySystemComponent implements OnInit {
   @Output() updateIsClearance = new EventEmitter<boolean>();
   @Output() onProjectChanged: EventEmitter<any> = new EventEmitter<any>();
@@ -46,8 +59,10 @@ export class CableTraySystemComponent implements OnInit {
   @ViewChild('topInputValue') topInput: ElementRef;
   @ViewChild('bottomInputValue') bottomInput: ElementRef;
 
-
-  constructor(@Inject(CABLE_TRAY_SYSTEM_FACADE_TOKEN) public facade: ICableTraySystemFacade, private cd: ChangeDetectorRef,) { }
+  constructor(
+    @Inject(CABLE_TRAY_SYSTEM_FACADE_TOKEN) public facade: ICableTraySystemFacade,
+    private cd: ChangeDetectorRef
+  ) {}
 
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent): void {
@@ -74,7 +89,7 @@ export class CableTraySystemComponent implements OnInit {
     const clickedInside = this.projectBoxContainer.nativeElement.contains(event.target);
     if (!clickedInside) {
       this.projectSelectBox.opened = false;
-        }
+    }
   }
 
   ngOnInit(): void {
@@ -113,7 +128,7 @@ export class CableTraySystemComponent implements OnInit {
     }
   }
 
-  enableApplyBtn(elementSelected: boolean): void {    
+  enableApplyBtn(elementSelected: boolean): void {
     if (elementSelected && this.selectedProject && this.selectedWireFill) {
       this.disableApplyBtn = false;
     } else {
@@ -163,7 +178,7 @@ export class CableTraySystemComponent implements OnInit {
         selectBox.instance.reset();
         this.disableApplyBtn = true;
         this.cd.detectChanges();
-      }      
+      }
       selectBox.instance.close();
     }
     if (this.isWireFillOpened || this.isProjectOpened) {
@@ -172,7 +187,7 @@ export class CableTraySystemComponent implements OnInit {
   }
 
   onProjectOpened(): void {
-    this.isProjectOpened = true;   
+    this.isProjectOpened = true;
     this.projectSelectBox.instance.option('isDirty', true);
     this.resetDropDown(this.wireFillSelectBox);
   }

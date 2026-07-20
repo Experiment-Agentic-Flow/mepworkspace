@@ -20,7 +20,7 @@ import { OrderStatusService } from '../../services/order-status.service';
   selector: 'mep-sxui-order-details',
   templateUrl: './order-details.component.html',
   styleUrls: ['./order-details.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class OrderDetailsComponent implements OnInit {
   @ViewChild(ContactSelectComponent) contactSelectComponent: ContactSelectComponent;

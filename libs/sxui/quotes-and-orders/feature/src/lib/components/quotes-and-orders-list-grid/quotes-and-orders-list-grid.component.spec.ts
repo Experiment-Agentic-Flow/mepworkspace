@@ -14,22 +14,19 @@ describe('QuotesAndOrdersListGridComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ QuotesAndOrdersListGridComponent, MockComponent(MEPGridComponent) ],
+      declarations: [QuotesAndOrdersListGridComponent, MockComponent(MEPGridComponent)],
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      providers: [
-        provideZoneChangeDetection()
-      ]
-    })
-    .compileComponents();
+      providers: [provideZoneChangeDetection()],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(QuotesAndOrdersListGridComponent);
     component = fixture.componentInstance;
@@ -42,20 +39,20 @@ describe('QuotesAndOrdersListGridComponent', () => {
 
   it(`should redirect to quotes and orders details page: `, () => {
     const event = {
-      data:{
-      contractor:"Trade Service Distributor-1",
-      distributorBranch: "Distributor Branch 1",
-      lineCount: "20",
-      needByDate: "2020-04-30T02:15:12.356Z",
-      requestId:  "SX 761",
-      requestType : "Order",
-      shipTo : "15092 Avenue",
-      status : "Approved",
-      submittedBy : "Melisa Glundberg",
-      submittedOn : "2020-05-30T02:15:12.356Z",
-      totalCost  : "$3463.75",
-    }
-  }
+      data: {
+        contractor: 'Trade Service Distributor-1',
+        distributorBranch: 'Distributor Branch 1',
+        lineCount: '20',
+        needByDate: '2020-04-30T02:15:12.356Z',
+        requestId: 'SX 761',
+        requestType: 'Order',
+        shipTo: '15092 Avenue',
+        status: 'Approved',
+        submittedBy: 'Melisa Glundberg',
+        submittedOn: '2020-05-30T02:15:12.356Z',
+        totalCost: '$3463.75',
+      },
+    };
     const transloco = TestBed.inject(TranslocoService);
     fixture.detectChanges();
     const router = TestBed.inject(Router);
@@ -64,7 +61,7 @@ describe('QuotesAndOrdersListGridComponent', () => {
 
     const breadCrumbs = [
       {
-        id:'quotesAndOrdersLink',
+        id: 'quotesAndOrdersLink',
         name: transloco.translate(`quotesAndOrders.quotesAndOrdersListGrid.quotes&Orders`),
         path: '/quotesAndOrders',
       },
@@ -73,11 +70,11 @@ describe('QuotesAndOrdersListGridComponent', () => {
         name: `${event.data.requestType} ${event.data.requestId}`,
         path: '',
       },
-    ]
+    ];
     expect(router.navigate).toHaveBeenCalledWith(['/quotesAndOrders/details'], {
       state: {
         breadCrumbs: breadCrumbs,
-        data:event.data
+        data: event.data,
       },
     });
   });
@@ -139,8 +136,8 @@ describe('QuotesAndOrdersListGridComponent', () => {
 
     component.mepGrid = {
       dxGrid: {
-        instance: dxGridSpy
-      }
+        instance: dxGridSpy,
+      },
     } as any;
 
     component.ngAfterViewInit();
@@ -209,9 +206,7 @@ describe('QuotesAndOrdersListGridComponent', () => {
     it('should set the header filter', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       expect(mepGrid.gridOptions.headerFilter.visible).toBeTrue();
-      expect(component.gridOptions.headerFilter.texts.ok).toEqual(
-        `${'quotesAndOrders.quotesAndOrdersListGrid.apply'}`
-      );
+      expect(component.gridOptions.headerFilter.texts.ok).toEqual(`${'quotesAndOrders.quotesAndOrdersListGrid.apply'}`);
     });
 
     it('should set the "No Data" message when there is no data available', () => {

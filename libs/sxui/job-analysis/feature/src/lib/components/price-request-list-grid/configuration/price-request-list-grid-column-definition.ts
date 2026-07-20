@@ -1,25 +1,31 @@
 import { Injectable } from '@angular/core';
 import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@jsverse/transloco';
-import { DistributorPriceAltCellTemplateComponent } from "../templates/distributor-price-alt-cell-template.component";
-import { DistributorPriceItemCellTemplateComponent } from "../templates/distributor-price-item-cell-template.component";
+import { DistributorPriceAltCellTemplateComponent } from '../templates/distributor-price-alt-cell-template.component';
+import { DistributorPriceItemCellTemplateComponent } from '../templates/distributor-price-item-cell-template.component';
 
 @Injectable()
 export class PriceRequestListGridColumnDefinition {
-
   readonly translationBaseSelector = 'jobAnalysis.jobAnalysisListGrid';
 
-  constructor(
-    private translocoService: TranslocoService,
-  ) {}
+  constructor(private translocoService: TranslocoService) {}
 
   get job() {
-   return createColumnOptions({
-     caption: this.translocoService.translate(`${this.translationBaseSelector}.job`),
-     dataField: 'job',
-     name: 'groupHeaderJob',
-     columns: [this.id,this.branch,this.requestType,this.requested,this.contractor,this.requestedBy,this.priceColumn,this.items ],
-   });
+    return createColumnOptions({
+      caption: this.translocoService.translate(`${this.translationBaseSelector}.job`),
+      dataField: 'job',
+      name: 'groupHeaderJob',
+      columns: [
+        this.id,
+        this.branch,
+        this.requestType,
+        this.requested,
+        this.contractor,
+        this.requestedBy,
+        this.priceColumn,
+        this.items,
+      ],
+    });
   }
 
   id = createColumnOptions({
@@ -31,7 +37,7 @@ export class PriceRequestListGridColumnDefinition {
     filterType: 'exclude',
     allowSorting: true,
     sortOrder: 'asc',
-    allowHeaderFiltering: false
+    allowHeaderFiltering: false,
   });
 
   branch = createColumnOptions({
@@ -42,7 +48,7 @@ export class PriceRequestListGridColumnDefinition {
     allowFiltering: true,
     filterType: 'exclude',
     allowSorting: true,
-    allowHeaderFiltering: true
+    allowHeaderFiltering: true,
   });
 
   requestType = createColumnOptions({
@@ -53,7 +59,7 @@ export class PriceRequestListGridColumnDefinition {
     allowFiltering: true,
     filterType: 'exclude',
     allowSorting: true,
-    allowHeaderFiltering: true
+    allowHeaderFiltering: true,
   });
 
   requested = createColumnOptions({
@@ -114,7 +120,7 @@ export class PriceRequestListGridColumnDefinition {
       caption: this.translocoService.translate(`${this.translationBaseSelector}.distributorPrice`),
       dataField: 'distributorPrice',
       name: 'groupHeaderDistributorPrice',
-      columns: [ this.mainItem, this.altOnly, this.noPrice, this.noMatch, this.alt ],
+      columns: [this.mainItem, this.altOnly, this.noPrice, this.noMatch, this.alt],
     });
   }
 
@@ -187,5 +193,4 @@ export class PriceRequestListGridColumnDefinition {
       component: DistributorPriceAltCellTemplateComponent,
     },
   });
-
 }

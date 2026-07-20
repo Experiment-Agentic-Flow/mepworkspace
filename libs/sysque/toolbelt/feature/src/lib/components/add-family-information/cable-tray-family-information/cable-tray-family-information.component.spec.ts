@@ -140,13 +140,12 @@ describe('CableTrayFamilyInformation', () => {
       saveServiceType: jest.fn(),
       applyDeleteServiceTypeChanges: jest.fn(),
       deleteServiceType: jest.fn(),
-      setItemToAdd: jest.fn()
+      setItemToAdd: jest.fn(),
     };
 
     acrylicSurfaceService = {
       hide: jest.fn(),
     } as unknown as jest.Mocked<AcrylicSurfaceService>;
-
 
     TestBed.configureTestingModule({
       declarations: [
@@ -163,16 +162,14 @@ describe('CableTrayFamilyInformation', () => {
         MockComponent(LineGraphicsComponent),
         MockComponent(CreateServiceTypeComponent),
         MockComponent(DeleteServiceTypeComponent),
-        MockComponent(SysQueContextMenuComponent)
+        MockComponent(SysQueContextMenuComponent),
       ],
-      imports: [
-        CommonModule
-      ],
+      imports: [CommonModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
-          { provide: ADD_FAMILY_INFORMATION_FACADE_TOKEN, useValue: addFamilyInformationFacadeMock },
-           { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService },
-        provideZoneChangeDetection()
+        { provide: ADD_FAMILY_INFORMATION_FACADE_TOKEN, useValue: addFamilyInformationFacadeMock },
+        { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService },
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 
@@ -203,9 +200,8 @@ describe('CableTrayFamilyInformation', () => {
     const mockConnectors = [{ connector: 'Connector1' }, { connector: 'Connector2' }];
     jest.spyOn(addFamilyInformationFacade, 'getCableTrayConnectors').mockReturnValue(mockConnectors);
 
-    component.item = item; 
-    component.item.connectorCount = 2,
-    component.item.connectors = 'Connector1 x Connector2'
+    component.item = item;
+    ((component.item.connectorCount = 2), (component.item.connectors = 'Connector1 x Connector2'));
     component.connectorsItems = [];
 
     // Act
@@ -225,9 +221,8 @@ describe('CableTrayFamilyInformation', () => {
 
   it('should not initialize connectors if connectorCount is 0', () => {
     // Arrange
-    component.item = item; 
-    component.item.connectorCount = 0,
-    component.item.connectors = ''
+    component.item = item;
+    ((component.item.connectorCount = 0), (component.item.connectors = ''));
     component.connectorsItems = [];
 
     // Act
@@ -264,7 +259,7 @@ describe('CableTrayFamilyInformation', () => {
   it('should call onPropertiesValueChanged when onPropertiesValueChanged is called', () => {
     // Act
     component.onPropertiesValueChanged({ value: 'value1', label: GlobalConstants.CABLE_TRAY_NAME_LABEL });
-    
+
     // Assert
     expect(component.item.name).toEqual('value1');
   });
@@ -272,7 +267,7 @@ describe('CableTrayFamilyInformation', () => {
   it('should call onPropertiesValueChanged when onPropertiesValueChanged is called', () => {
     // Act
     component.onPropertiesValueChanged({ value: 'value2', label: GlobalConstants.ITEM_TYPE_LABEL });
-    
+
     // Assert
     expect(component.item.partType).toEqual('value2');
   });
@@ -280,7 +275,7 @@ describe('CableTrayFamilyInformation', () => {
   it('should call onPropertiesValueChanged when onPropertiesValueChanged is called', () => {
     // Act
     component.onPropertiesValueChanged({ value: 'value3', label: GlobalConstants.MANUFACTURER_LABEL });
-    
+
     // Assert
     expect(component.item.manufacturer).toEqual('value3');
   });
@@ -288,7 +283,7 @@ describe('CableTrayFamilyInformation', () => {
   it('should call onPropertiesValueChanged when onPropertiesValueChanged is called', () => {
     // Act
     component.onPropertiesValueChanged({ value: 'value4', label: GlobalConstants.ID_LABEL });
-    
+
     // Assert
     expect(component.item.id).toEqual('value4');
   });
@@ -296,13 +291,13 @@ describe('CableTrayFamilyInformation', () => {
   it('should call onAngleValueChanged when onAngleValueChanged is called', () => {
     // Act
     component.onAngleValueChanged({ value: 'value', label: 'value' });
-    
+
     // Assert
     expect(component.item.angle).toEqual('value');
   });
 
   it('should call onConnectorValueChanged when onConnectorCountValueChanged is called', () => {
-  // Arrange
+    // Arrange
     component.item.connectors = 'test x test';
 
     // Act
@@ -331,7 +326,7 @@ describe('CableTrayFamilyInformation', () => {
     component.hideAlert();
 
     // Assert
-    expect(component.warningMessage).toBe("");
+    expect(component.warningMessage).toBe('');
     expect(component.isWarningVisible).toBe(false);
   });
 
@@ -432,7 +427,7 @@ describe('CableTrayFamilyInformation', () => {
       color: '255,255,255',
       patterns: [],
       apply: jest.fn(),
-      close: jest.fn()
+      close: jest.fn(),
     };
     const item: Param = {
       name: 'param1',
@@ -446,7 +441,7 @@ describe('CableTrayFamilyInformation', () => {
       lstSizes: [],
       isPushOption: true,
       index: 0,
-      isPushedChecked: false
+      isPushedChecked: false,
     };
     const mockSpy = jest
       .spyOn(addFamilyInformationFacade, 'getUpdatedProjectParameters')
@@ -517,7 +512,7 @@ describe('CableTrayFamilyInformation', () => {
       lstSizes: [],
       isPushOption: true,
       index: 0,
-      isPushedChecked: false
+      isPushedChecked: false,
     };
     item.pushParameters = 'param1,param2,param3';
     jest.spyOn(addFamilyInformationFacade, 'getFamilyInformationItem').mockReturnValue({ item });
@@ -658,7 +653,7 @@ describe('CableTrayFamilyInformation', () => {
       enabled: false,
       labelForEnabled: 'Enabled',
       labelForDisabled: 'Disabled',
-      hasOptionButton: true
+      hasOptionButton: true,
     };
 
     // Act
@@ -706,7 +701,7 @@ describe('CableTrayFamilyInformation', () => {
     // Arrange
     component.deleteServiceTypeDialogConfig = {
       apply: jest.fn(),
-      close: jest.fn()
+      close: jest.fn(),
     };
     jest.spyOn(component, 'openDeleteServiceTypeDialog');
 
@@ -725,9 +720,12 @@ describe('CableTrayFamilyInformation', () => {
       serviceTypeName: 'ServiceType',
       serviceTypes: ['ServiceType1', 'ServiceType2'],
       apply: jest.fn(),
-      close: jest.fn()
+      close: jest.fn(),
     };
-    item.serviceTypes = [{ Id: '1', ServiceName: 'ServiceType1' }, { Id: '2', ServiceName: 'ServiceType2' }];
+    item.serviceTypes = [
+      { Id: '1', ServiceName: 'ServiceType1' },
+      { Id: '2', ServiceName: 'ServiceType2' },
+    ];
     jest.spyOn(addFamilyInformationFacade, 'getFamilyInformationItem').mockReturnValue({ item });
 
     // Act
@@ -753,9 +751,12 @@ describe('CableTrayFamilyInformation', () => {
       serviceTypeName: 'ServiceType1',
       serviceTypes: ['ServiceType1', 'ServiceType2'],
       apply: jest.fn(),
-      close: jest.fn()
+      close: jest.fn(),
     };
-    component.item.serviceTypes = [{ Id: '1', ServiceName: 'ServiceType1' }, { Id: '2', ServiceName: 'ServiceType2' }];
+    component.item.serviceTypes = [
+      { Id: '1', ServiceName: 'ServiceType1' },
+      { Id: '2', ServiceName: 'ServiceType2' },
+    ];
 
     jest.spyOn(addFamilyInformationFacade, 'applyCreateServiceTypeChanges').mockReturnValue(createdServiceType);
 
@@ -763,7 +764,10 @@ describe('CableTrayFamilyInformation', () => {
     component.applyCreateServiceTypeChanges();
 
     // Assert
-    expect(component.item.serviceTypes).toEqual([{ Id: '1', ServiceName: 'ServiceType1' }, { Id: '2', ServiceName: 'ServiceType2' }]);
+    expect(component.item.serviceTypes).toEqual([
+      { Id: '1', ServiceName: 'ServiceType1' },
+      { Id: '2', ServiceName: 'ServiceType2' },
+    ]);
     expect(component.isCreateServiceTypeDialogOpen).toBeFalsy();
   });
 
@@ -774,7 +778,7 @@ describe('CableTrayFamilyInformation', () => {
     // Arrange
     component.deleteServiceTypeDialogConfig = {
       apply: jest.fn(),
-      close: jest.fn()
+      close: jest.fn(),
     };
     jest.spyOn(addFamilyInformationFacade, 'getFamilyInformationItem').mockReturnValue({ item });
 
@@ -797,9 +801,12 @@ describe('CableTrayFamilyInformation', () => {
     };
     component.deleteServiceTypeDialogConfig = {
       apply: jest.fn(),
-      close: jest.fn()
+      close: jest.fn(),
     };
-    component.item.serviceTypes = [{ Id: '1', ServiceName: 'ServiceType1' }, { Id: '2', ServiceName: 'ServiceType2' }];
+    component.item.serviceTypes = [
+      { Id: '1', ServiceName: 'ServiceType1' },
+      { Id: '2', ServiceName: 'ServiceType2' },
+    ];
 
     jest.spyOn(addFamilyInformationFacade, 'applyDeleteServiceTypeChanges').mockReturnValue(true);
 
@@ -807,7 +814,10 @@ describe('CableTrayFamilyInformation', () => {
     component.applyDeleteServiceTypeChanges();
 
     // Assert
-    expect(component.item.serviceTypes).toEqual([{ Id: '1', ServiceName: 'ServiceType1' }, { Id: '2', ServiceName: 'ServiceType2' }]);
+    expect(component.item.serviceTypes).toEqual([
+      { Id: '1', ServiceName: 'ServiceType1' },
+      { Id: '2', ServiceName: 'ServiceType2' },
+    ]);
     expect(component.isDeleteServiceTypeDialogOpen).toBeFalsy();
   });
 
@@ -899,7 +909,7 @@ describe('CableTrayFamilyInformation', () => {
       nominalSize: '',
       userCustomFamilyID: '',
       isFromAdd: false,
-      hangerAsFitting: false
+      hangerAsFitting: false,
     };
 
     // Act
@@ -930,7 +940,7 @@ describe('CableTrayFamilyInformation', () => {
       currentPattern: 'pattern1',
       lineWeight: 2,
       apply: jest.fn(),
-      close: jest.fn()
+      close: jest.fn(),
     };
     component.item.linePattern = 'pattern2';
     component.item.lineWeight = '3';

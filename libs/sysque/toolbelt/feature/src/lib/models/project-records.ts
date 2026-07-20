@@ -1,4 +1,4 @@
 export class ProjectRecords {
-    project_Name: string
-    id: string
+  project_Name: string;
+  id: string;
 }

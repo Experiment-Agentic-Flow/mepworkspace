@@ -10,7 +10,7 @@ export class HangerSpecificationFamilyInformationDialog implements PopupDialog {
   create(sysquePopupConfig: SysquePopupConfig): any {
     sysquePopupConfig.component = HangerSpecificationFamilyInformation;
     sysquePopupConfig.width = 750;
-      sysquePopupConfig.height = 685;
+    sysquePopupConfig.height = 685;
     sysquePopupConfig.componentTitle = '';
     sysquePopupConfig.visible = true;
   }

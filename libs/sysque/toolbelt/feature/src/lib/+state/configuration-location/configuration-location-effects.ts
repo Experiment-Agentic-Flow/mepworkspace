@@ -7,11 +7,17 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { GetFolderPath, GetFolderSuccess } from './configuration-location-actions';
 import { concatMap, map } from 'rxjs/operators';
 import { DataInitializerService } from '../../../../../utils/src';
-import { ConfigurationLocationPathPicker, ConfigurationLocationPathPickerObject } from '../../models/configuration-location-return-codes';
+import {
+  ConfigurationLocationPathPicker,
+  ConfigurationLocationPathPickerObject,
+} from '../../models/configuration-location-return-codes';
 
 @Injectable()
 export class ConfigurationLocationEffects {
-  constructor(private readonly actions$: Actions, private dataInitializerService: DataInitializerService) {}
+  constructor(
+    private readonly actions$: Actions,
+    private dataInitializerService: DataInitializerService
+  ) {}
 
   GetFolderPath$ = createEffect(() => {
     return this.actions$.pipe(

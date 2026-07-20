@@ -9,7 +9,6 @@ import { SummaryGridUkConfig } from './summary-grid-uk.config';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 
-
 describe('SummaryGridUkConfig', () => {
   let currencySymbolSubject: ReplaySubject<string>;
   let userIdSubject: ReplaySubject<string>;

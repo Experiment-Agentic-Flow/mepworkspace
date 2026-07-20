@@ -39,8 +39,8 @@ describe('SystemManagerFacade', () => {
       },
     };
     callsService = {
-      onWindowResize: jest.fn()
-    }
+      onWindowResize: jest.fn(),
+    };
     TestBed.configureTestingModule({
       imports: [],
       providers: [
@@ -131,15 +131,16 @@ describe('SystemManagerFacade', () => {
   it('should call from backendService sendRequestAsync for saveSystemsChanges', () => {
     // Arrange
     const systems: SystemInfo[] = [];
-    jest.spyOn(backendService.messageHandler, 'sendRequestAsync').mockReturnValue(Promise.resolve(SystemManagerExportReturnCodes.Success));
+    jest
+      .spyOn(backendService.messageHandler, 'sendRequestAsync')
+      .mockReturnValue(Promise.resolve(SystemManagerExportReturnCodes.Success));
 
     // Act
     facade.saveSystemsChanges(systems);
 
     // Assert
-    expect(backendService.messageHandler.sendRequestAsync).toHaveBeenCalledWith(
-      GlobalConstants.SaveSystemsChanges,
-      [systems]
-    );
+    expect(backendService.messageHandler.sendRequestAsync).toHaveBeenCalledWith(GlobalConstants.SaveSystemsChanges, [
+      systems,
+    ]);
   });
 });

@@ -28,13 +28,7 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { AngularSvgIconModule, SvgLoader } from 'angular-svg-icon';
-import {
-  DxButtonModule,
-  DxCheckBoxModule,
-  DxDataGridModule,
-  DxPopupModule,
-  DxTooltipModule,
-} from 'devextreme-angular';
+import { DxButtonModule, DxCheckBoxModule, DxDataGridModule, DxPopupModule, DxTooltipModule } from 'devextreme-angular';
 import { DxSelectBoxModule } from 'devextreme-angular/ui/select-box';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { TakeoffAuditTrailGridConfigFactory } from './components/takeoff-audit-trail-grid/configuration/takeoff-audit-trail-grid-config-factory';
@@ -120,7 +114,7 @@ import { TakeoffSelectedReplacementAssemblyGridComponent } from './components/ta
     TakeoffAssemblyToReplaceGridComponent,
     TakeoffSelectedReplacementAssemblyGridComponent,
     SourceCellTemplateComponent,
-],
+  ],
   declarations: [
     EstimateTakeoffComponent,
     TakeoffAuditTrailComponent,
@@ -136,7 +130,7 @@ import { TakeoffSelectedReplacementAssemblyGridComponent } from './components/ta
     TakeoffAuditTrailMasterDetailFactoryComponent,
     TakeoffAuditTrailAssemblyDetailGridComponent,
     TakeoffAuditTrailTypicalDetailGridComponent,
-    TakeoffContainerSwitcherComponent
+    TakeoffContainerSwitcherComponent,
   ],
   providers: [
     TakeoffAuditTrailGridConfigFactory,
@@ -152,7 +146,7 @@ import { TakeoffSelectedReplacementAssemblyGridComponent } from './components/ta
     TakeoffContainerComponent,
     AdaptiveLayoutTakeoffContainerComponent,
     EstimateTakeoffComponent,
-    TakeoffContainerSwitcherComponent
+    TakeoffContainerSwitcherComponent,
   ],
 })
 export class HcuiTakeoffEstimateFeatureModule {}

@@ -23,7 +23,7 @@ export class SysqueElectricalState {
   onlyFittingProcess = false;
   processingEnabled: any;
   showNonStandard: any;
-  cableTrayNumberText:SysqueNumberBoxVM[]=[];
+  cableTrayNumberText: SysqueNumberBoxVM[] = [];
   projectName: string = '';
   projectAndPanelName: string[] = [];
   wirefillSpec: string = '';

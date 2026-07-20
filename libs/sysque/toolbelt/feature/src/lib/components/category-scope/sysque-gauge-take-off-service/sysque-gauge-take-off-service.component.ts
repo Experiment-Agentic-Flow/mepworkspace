@@ -9,7 +9,7 @@ import { AlertStatus, IAlert } from '../../../../../../../shared/ui/src/lib/comp
   selector: 'sysque-gauge-take-off-service',
   templateUrl: './sysque-gauge-take-off-service.component.html',
   styleUrls: ['./sysque-gauge-take-off-service.component.scss'],
-  standalone: false
+  standalone: false,
 })
 /**
  * Component responsible for handling the gauge take-off service functionality.

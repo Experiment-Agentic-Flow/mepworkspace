@@ -4,7 +4,10 @@ import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { SharedGraphicalTakeoffApi, SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import {
+  SharedGraphicalTakeoffApi,
+  SharedGraphicalTakeoffFeatures,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { SchedulesApi } from '@hcworkspace/shared/estimating/schedules/api';
 import { filter, skipWhile, take } from 'rxjs/operators';
 
@@ -46,7 +49,9 @@ export class AutocountDesignationPanelComponent {
   readonly linkedItemDescription = computed(() => this.linkedDesignation()?.description);
   readonly linkedItemLoading = computed(() => this.designationLinkAutocount() && !this.schedulesApi.schedulesLoaded());
   readonly useTakeoffDesignation = linkedSignal(() => this.isLinkedItem());
-  readonly autoTakeoffInProgress = computed(() => this.sharedGraphicalTakeoffApi.takeoffInProgress()?.presentation === 'none');
+  readonly autoTakeoffInProgress = computed(
+    () => this.sharedGraphicalTakeoffApi.takeoffInProgress()?.presentation === 'none'
+  );
 
   setUseTakeoffDesignation(value: boolean) {
     this.useTakeoffDesignation.set(value);
@@ -56,11 +61,13 @@ export class AutocountDesignationPanelComponent {
     if (this.useTakeoffDesignation()) {
       const designation = this.linkedDesignation();
       this.assemblyFacade.commitDesignationTakeoff(resultsToDraw, designation.id, designation.description);
-      this.takeoffInProgressChanges$.pipe(
-        skipWhile((tip) => tip?.presentation !== 'none'),
-        filter((tip) => !tip || tip.presentation !== 'none'),
-        take(1)
-      ).subscribe(() => this.autocountApi.closeContext());
+      this.takeoffInProgressChanges$
+        .pipe(
+          skipWhile((tip) => tip?.presentation !== 'none'),
+          filter((tip) => !tip || tip.presentation !== 'none'),
+          take(1)
+        )
+        .subscribe(() => this.autocountApi.closeContext());
     } else {
       this.autocountApi.drawAndSaveSearchResults(resultsToDraw);
       this.autocountApi.closeContext();

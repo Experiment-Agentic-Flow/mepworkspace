@@ -1,4 +1,9 @@
-import { BulkEditColumnOptions, DisplayableLoading, DisplayableTruePower, NumberValidation } from '@hcworkspace/electricaldomain/bulkedit/data-access';
+import {
+  BulkEditColumnOptions,
+  DisplayableLoading,
+  DisplayableTruePower,
+  NumberValidation,
+} from '@hcworkspace/electricaldomain/bulkedit/data-access';
 import { TranslocoService } from '@jsverse/transloco';
 import { validateNumber } from '../../common/helper';
 import { LOAD_COLUMNS } from '../bulkedit-load.constants';
@@ -10,7 +15,11 @@ import { LOAD_COLUMNS } from '../bulkedit-load.constants';
  * @param translocoService The Transloco service used to translate validation error messages
  * @return BulkEditColumnOptions configured for the Design Current column.
  */
-export function getDesignCurrentColumn(textContent: string, title: string, translocoService: TranslocoService): BulkEditColumnOptions {
+export function getDesignCurrentColumn(
+  textContent: string,
+  title: string,
+  translocoService: TranslocoService
+): BulkEditColumnOptions {
   return {
     dataField: LOAD_COLUMNS.designCurrent,
     headerCellTemplate: (container) => {
@@ -28,7 +37,7 @@ export function getDesignCurrentColumn(textContent: string, title: string, trans
         validationCallback: (options: { data: any; value: any; rule: any }) => {
           const validation = options.data?.designCurrentValidation as NumberValidation | null;
           return validateNumber(options.value, validation, textContent, options.rule, translocoService);
-        }
+        },
       },
     ],
   };
@@ -60,7 +69,7 @@ export function getTruePowerColumn(textContent: string, translocoService: Transl
           if (!options.data?.truePowerAvailable) return true;
           const validation = options.data?.truePowerValidation as NumberValidation | null;
           return validateNumber(options.value, validation, textContent, options.rule, translocoService);
-        }
+        },
       },
     ],
   };
@@ -87,7 +96,7 @@ export function getPowerFactorColumn(textContent: string, translocoService: Tran
         validationCallback: (options: { data: any; value: any; rule: any }) => {
           const validation = options.data?.powerFactorValidation as NumberValidation | null;
           return validateNumber(options.value, validation, textContent, options.rule, translocoService);
-        }
+        },
       },
     ],
   };
@@ -114,7 +123,7 @@ export function getThirdHarmonicColumn(textContent: string, translocoService: Tr
         validationCallback: (options: { data: any; value: any; rule: any }) => {
           const validation = options.data?.thirdHarmonicValidation as NumberValidation | null;
           return validateNumber(options.value, validation, textContent, options.rule, translocoService);
-        }
+        },
       },
     ],
   };
@@ -126,7 +135,10 @@ export function getThirdHarmonicColumn(textContent: string, translocoService: Tr
  * @param displayableLoading The displayable loading metadata (provides isCalculated flag and decimal places).
  * @return The formatted current value, or null if no value is provided.
  */
-export function getDesignCurrentValue(current: number | null | undefined, displayableLoading: DisplayableLoading | null | undefined): number | null {
+export function getDesignCurrentValue(
+  current: number | null | undefined,
+  displayableLoading: DisplayableLoading | null | undefined
+): number | null {
   if (current == null) return null;
   if (displayableLoading?.currentIsCalculated ?? true) {
     const dp = displayableLoading?.currentDecimalPlaces ?? 0;
@@ -141,7 +153,10 @@ export function getDesignCurrentValue(current: number | null | undefined, displa
  * @param notApplicableText The text to display when true power is not available.
  * @return The calculated display value or the not-applicable text.
  */
-export function getTruePowerDisplayValue(displayableTruePower: DisplayableTruePower | null | undefined, notApplicableText: string): string | null | undefined {
+export function getTruePowerDisplayValue(
+  displayableTruePower: DisplayableTruePower | null | undefined,
+  notApplicableText: string
+): string | null | undefined {
   return displayableTruePower?.available
     ? String(displayableTruePower.calculatedTruePowerDisplayValue ?? '')
     : notApplicableText;

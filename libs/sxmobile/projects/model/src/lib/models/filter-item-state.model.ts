@@ -1,4 +1,4 @@
-import { FilterType } from "../enums/filter-type.enum";
+import { FilterType } from '../enums/filter-type.enum';
 
 export interface FilterItemState {
   type: FilterType;

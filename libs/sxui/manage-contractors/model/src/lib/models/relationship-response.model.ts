@@ -1,20 +1,20 @@
-import { ContractorSummary } from "./contractor-summary.model";
-import { DistributorSummary } from "./distributor.-summary.model";
+import { ContractorSummary } from './contractor-summary.model';
+import { DistributorSummary } from './distributor.-summary.model';
 
-export class RelationshipResponse{
+export class RelationshipResponse {
   id: string;
   distributor: DistributorSummary;
-  contractor:  ContractorSummary;
+  contractor: ContractorSummary;
   status: string;
-  statusUtc:string;
+  statusUtc: string;
   details: [];
 }
 
-export class Relationship{
+export class Relationship {
   relationship: RelationshipResponse;
   pricingEnabled: boolean;
   orderingEnabled: boolean;
   accountNumber: number;
-  priceColumn: string
+  priceColumn: string;
   contractorPointOfContact: string;
 }

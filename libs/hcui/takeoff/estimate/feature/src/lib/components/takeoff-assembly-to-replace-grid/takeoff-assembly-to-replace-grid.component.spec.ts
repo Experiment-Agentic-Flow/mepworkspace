@@ -34,16 +34,14 @@ describe('TakeoffAssemblyToReplaceGridComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
         MockModule(SharedUserInterfaceMepGridModule),
       ],
-      declarations: [
-        TakeoffAssemblyToReplaceGridComponent,
-      ],
+      declarations: [TakeoffAssemblyToReplaceGridComponent],
       providers: [
         { provide: TakeoffAssemblyToReplaceGridConfig, useFactory: () => gridConfigStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     })
       .overrideComponent(TakeoffAssemblyToReplaceGridComponent, {
@@ -60,7 +58,7 @@ describe('TakeoffAssemblyToReplaceGridComponent', () => {
     expect(component).toBeTruthy();
   });
 
-   describe('set grid configuration', () => {
+  describe('set grid configuration', () => {
     it('should set specific configuration to the grid', () => {
       const fixture = TestBed.createComponent(TakeoffAssemblyToReplaceGridComponent);
       const component = fixture.componentInstance;
@@ -69,9 +67,7 @@ describe('TakeoffAssemblyToReplaceGridComponent', () => {
         store: {
           type: 'array',
           key: 'id',
-          data: [
-            <any>{ itemDescription: 'Assembly', takeoffType: "Count" },
-          ],
+          data: [<any>{ itemDescription: 'Assembly', takeoffType: 'Count' }],
         },
       });
       fixture.detectChanges();

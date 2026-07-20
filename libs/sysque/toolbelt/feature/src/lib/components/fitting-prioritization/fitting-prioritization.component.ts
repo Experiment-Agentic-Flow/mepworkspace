@@ -16,13 +16,13 @@ import { FittingPrioritizationRowVm } from '../../models/fitting-prioritization-
 import { FittingPrioritization } from '../../../../../data-access/src/lib/domain/fitting-prioritization-types';
 import { FittingPrioritizationReturnCodes } from '../../models/fitting-prioritization-return-codes-types';
 import { DropdownItem } from '../../../../../../shared/ui/src/lib/models/dropdown-item-types';
-import { AlertStatus, IAlert } from "../../../../../../shared/ui/src/lib/components/alert/alert-types";
+import { AlertStatus, IAlert } from '../../../../../../shared/ui/src/lib/components/alert/alert-types';
 
 @Component({
   selector: 'fitting-prioritization',
   templateUrl: './fitting-prioritization.component.html',
   styleUrls: ['./fitting-prioritization.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class FittingPrioritizationComponent implements OnInit {
   @Output() close = new EventEmitter();
@@ -262,7 +262,7 @@ export class FittingPrioritizationComponent implements OnInit {
 
           // The user will be notified that the changes were saved successfully
           this.showAlert(GlobalConstants.ChangesSaveSuccessfully, AlertStatus.Success);
-          
+
           // All fittings will be unselected
           this.resetSelectedFittings();
         } else {

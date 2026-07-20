@@ -33,7 +33,7 @@ import { AlertStatus, IAlert } from '../../../../../../shared/ui/src/lib/compone
   selector: 'sysque-add-fitting-mode',
   templateUrl: './add-fitting-mode.component.html',
   styleUrls: ['./add-fitting-mode.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class AddFittingModeComponent implements OnInit, OnDestroy {
   public warningMessage: string = '';

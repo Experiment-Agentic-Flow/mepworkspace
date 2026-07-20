@@ -27,7 +27,7 @@ export const distributorIntegrationsFeatureRoutes: Routes = [
   {
     path: '',
     component: DistributorIntegrationsComponent,
-  }
+  },
 ];
 
 @NgModule({
@@ -41,7 +41,7 @@ export const distributorIntegrationsFeatureRoutes: Routes = [
     SharedUserInterfaceMepGridModule,
     AdminAssistPortalSharedFeatureModule,
     AdminAssistPortalDistributorIntegrationsDataAccessModule,
-    RouterModule.forChild(distributorIntegrationsFeatureRoutes)
+    RouterModule.forChild(distributorIntegrationsFeatureRoutes),
   ],
   declarations: [
     ActionPipe,
@@ -56,14 +56,14 @@ export const distributorIntegrationsFeatureRoutes: Routes = [
     ActionCellTemplateComponent,
     EditedByCellTemplateComponent,
     DateCellTemplateComponent,
-    DistributorIntegrationsComponent
+    DistributorIntegrationsComponent,
   ],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
       useFactory: featureScopeFactory,
       multi: true,
-    }
+    },
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })

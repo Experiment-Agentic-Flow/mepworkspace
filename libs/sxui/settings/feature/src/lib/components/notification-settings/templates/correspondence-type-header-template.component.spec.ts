@@ -11,23 +11,26 @@ import { CorrespondenceTypeTemplateComponent } from './correspondence-type-templ
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
-    <dxi-data-grid-column [dataField]="dataField" [caption]="caption" cellTemplate="correspondenceTypeHeaderTemplate"></dxi-data-grid-column>
+    <dxi-data-grid-column
+      [dataField]="dataField"
+      [caption]="caption"
+      cellTemplate="correspondenceTypeHeaderTemplate"
+    ></dxi-data-grid-column>
     <mep-correspondence-type-template></mep-correspondence-type-template>
   </dx-data-grid>`,
-  standalone: false
+  standalone: false,
 })
-
 class WrapperComponent {
   dataSource = [
     {
       type: '',
       frequency: '',
-      contacts: ''
+      contacts: '',
     },
   ];
   caption = '';
   name = '';
-};
+}
 
 describe('correspondenceTypeHeaderTemplate', () => {
   let component: WrapperComponent;
@@ -53,14 +56,10 @@ describe('correspondenceTypeHeaderTemplate', () => {
       declarations: [
         CorrespondenceTypeHeaderTemplateComponent,
         WrapperComponent,
-        MockComponent(CorrespondenceTypeTemplateComponent)
+        MockComponent(CorrespondenceTypeTemplateComponent),
       ],
-      providers: [
-        { provide: TranslocoService, useFactory: () => translocoServiceStub },
-        provideZoneChangeDetection()
-      ]
-    })
-      .compileComponents();
+      providers: [{ provide: TranslocoService, useFactory: () => translocoServiceStub }, provideZoneChangeDetection()],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(WrapperComponent);
     component = fixture.componentInstance;
@@ -74,13 +73,13 @@ describe('correspondenceTypeHeaderTemplate', () => {
 
 describe('CorrespondenceTypeHeaderTemplateComponent', () => {
   const translocoLocaleServiceStub = <any>{
-    localizeNumber() { },
+    localizeNumber() {},
   };
 
   @Directive({
-  selector: '[dxTemplate]',
-  standalone: false
-})
+    selector: '[dxTemplate]',
+    standalone: false,
+  })
   class DxTemplateStubDirective {
     @Input() dxTemplateOf: any;
   }
@@ -104,7 +103,7 @@ describe('CorrespondenceTypeHeaderTemplateComponent', () => {
       fixture.detectChanges();
       const event = { value: true };
       const cell = {
-        typeValue: false
+        typeValue: false,
       };
       const emitSpy = spyOn(component.onHeaderToggleSwitchClick, 'emit');
 

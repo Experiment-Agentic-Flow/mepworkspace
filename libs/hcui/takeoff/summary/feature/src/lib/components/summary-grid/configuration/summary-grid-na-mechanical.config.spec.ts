@@ -25,7 +25,7 @@ describe('SummaryGridNaMechanicalConfig', () => {
       estimateWbsTrees$: of(<any>[]),
       isSplitPriceLabourUnitEnabled$: of(false),
       selectedEstimateId: selectedEstimateIdSubject.asObservable(),
-       contentViewType$: of(ContentViewType.NAMechanical),
+      contentViewType$: of(ContentViewType.NAMechanical),
     };
 
     TestBed.configureTestingModule({

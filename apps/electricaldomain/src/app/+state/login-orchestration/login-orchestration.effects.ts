@@ -4,7 +4,10 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { GainsightHelperService } from 'libs/electricaldomain/common/data-access/src/lib/services/gainsight-helper-service';
 import { TokenStorageService } from 'libs/electricaldomain/common/data-access/src/lib/token-storage.service';
 import { map, withLatestFrom } from 'rxjs/operators';
-import { MepAuthenticateActionTypes, MepAuthenticateFacade } from '../../../../../../libs/shared/platform/mep-authenticate/data-access/src';
+import {
+  MepAuthenticateActionTypes,
+  MepAuthenticateFacade,
+} from '../../../../../../libs/shared/platform/mep-authenticate/data-access/src';
 import * as OrchestrationActions from '../orchestration.actions';
 
 @Injectable()
@@ -19,17 +22,14 @@ export class LoginOrchestrationEffects {
   setToken$ = createEffect(() =>
     this.actions$.pipe(
       ofType(MepAuthenticateActionTypes.SetToken),
-      withLatestFrom(
-        this.authenticateFacade.sessionToken$,
-      ),
+      withLatestFrom(this.authenticateFacade.sessionToken$),
       map(([_, sessionToken]) => {
         this.tokenStorageService.setToken(sessionToken.accessToken);
         let returnUrl = localStorage.getItem('returnUrl');
         localStorage.removeItem('returnUrl');
         this.router.navigateByUrl(returnUrl);
         return OrchestrationActions.sendGainsightInfo();
-      }
-      )
+      })
     )
   );
 

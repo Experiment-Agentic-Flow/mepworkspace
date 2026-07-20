@@ -331,8 +331,8 @@ describe('WorkbenchAssembliesContentProvider', () => {
 
     it('should map the details of the selected assembly', (done) => {
       const searchService = TestBed.inject(AssemblyLibrarySearchService);
-      searchService.getAssemblyDetails = jest.fn(
-        () => of({
+      searchService.getAssemblyDetails = jest.fn(() =>
+        of({
           assemblyId: '42336',
           name: '100A 480V SERVICE',
           components: [
@@ -399,8 +399,7 @@ describe('WorkbenchAssembliesContentProvider', () => {
           ],
         };
 
-        jest.spyOn(assemblyLibrarySearchService, 'getAssemblyDetails')
-          .mockReturnValue(of(assemblyDetails));
+        jest.spyOn(assemblyLibrarySearchService, 'getAssemblyDetails').mockReturnValue(of(assemblyDetails));
         subject.getContentDetails('42336').subscribe((assemblyDetail) => {
           expect(assemblyDetail.children).toEqual(
             expect.arrayContaining([
@@ -444,8 +443,7 @@ describe('WorkbenchAssembliesContentProvider', () => {
           ],
         };
 
-        jest.spyOn(assemblyLibrarySearchService, 'getAssemblyDetails')
-          .mockReturnValue(of(assemblyDetails));
+        jest.spyOn(assemblyLibrarySearchService, 'getAssemblyDetails').mockReturnValue(of(assemblyDetails));
 
         subject.getContentDetails('42336').subscribe((assemblyDetail) => {
           expect(assemblyDetail.children).toEqual(
@@ -472,8 +470,7 @@ describe('WorkbenchAssembliesContentProvider', () => {
           ],
         };
 
-        jest.spyOn(assemblyLibrarySearchService, 'getAssemblyDetails')
-          .mockReturnValue(of(assemblyDetails));
+        jest.spyOn(assemblyLibrarySearchService, 'getAssemblyDetails').mockReturnValue(of(assemblyDetails));
 
         subject.getContentDetails('42336').subscribe((assemblyDetail) => {
           expect(assemblyDetail.children).toEqual(
@@ -500,8 +497,7 @@ describe('WorkbenchAssembliesContentProvider', () => {
           ],
         };
 
-        jest.spyOn(assemblyLibrarySearchService, 'getAssemblyDetails')
-          .mockReturnValue(of(assemblyDetails));
+        jest.spyOn(assemblyLibrarySearchService, 'getAssemblyDetails').mockReturnValue(of(assemblyDetails));
 
         subject.getContentDetails('42336').subscribe((assemblyDetail) => {
           expect(assemblyDetail.children).toEqual(
@@ -751,8 +747,7 @@ describe('WorkbenchAssembliesContentProvider', () => {
             },
           ],
         };
-        jest.spyOn(assemblyLibrarySearchService, 'getAssemblyDetails')
-          .mockReturnValue(of(assemblyDetails));
+        jest.spyOn(assemblyLibrarySearchService, 'getAssemblyDetails').mockReturnValue(of(assemblyDetails));
 
         subject.getContentDetails('12345').subscribe((assemblyDetail) => {
           expect(assemblyDetail.children).toEqual(
@@ -772,5 +767,4 @@ describe('WorkbenchAssembliesContentProvider', () => {
       });
     });
   });
-
 });

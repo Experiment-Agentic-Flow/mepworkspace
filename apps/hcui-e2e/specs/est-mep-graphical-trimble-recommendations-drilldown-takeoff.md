@@ -22,26 +22,26 @@ The Recommendations roots are seeded by platform content.
 
 ### Coverage intent
 
-| Spec | Entry tab | Runtime source | Commit mode | Drawing assertion |
-|---|---|---|---|---|
-| `trimble-recommendations-drilldown-takeoff.spec.ts` | Favorites | TrimbleAssemblies or TradeService | Panel form commit | No |
-| `graphical-favorites-assembly-takeoff-length-count.spec.ts` | Favorites | TrimbleAssemblies | Canvas commit | Yes |
-| `graphical-trimble-recommendations-drilldown-takeoff.spec.ts` | Favorites | TrimbleAssemblies or TradeService | Canvas commit | Yes |
+| Spec                                                          | Entry tab | Runtime source                    | Commit mode       | Drawing assertion |
+| ------------------------------------------------------------- | --------- | --------------------------------- | ----------------- | ----------------- |
+| `trimble-recommendations-drilldown-takeoff.spec.ts`           | Favorites | TrimbleAssemblies or TradeService | Panel form commit | No                |
+| `graphical-favorites-assembly-takeoff-length-count.spec.ts`   | Favorites | TrimbleAssemblies                 | Canvas commit     | Yes               |
+| `graphical-trimble-recommendations-drilldown-takeoff.spec.ts` | Favorites | TrimbleAssemblies or TradeService | Canvas commit     | Yes               |
 
 ## UI surface inventory
 
-| Component | Selector | Purpose |
-|---|---|---|
-| Favorites tab trigger | `#favoritesTakeoff` | Open Favorites tab |
-| Favorites container | `#favoritesTakeoffContainer` | Root-ready gate |
-| Filter tree host | `#categoryFilters -> #categoryTreeList` | Drilldown traversal |
-| Results grid | `#resultsGrid` | First result selection |
-| Takeoff button | `#buttonAddItem` | Enter takeoff mode |
-| Graphical route | `/graphical-takeoff` or `/drawings` | Route invariant |
-| Canvas surface | `#canvasContainer` | Annotation placement |
-| Canvas toolbar | `.canvas-toolbar-controls` | Canvas ready/active gate |
-| Commit menu item | `#commitRunMenuItem` | Graphical commit action |
-| Audit Trail grid | `#auditTrailGrid` | Post-commit verification |
+| Component             | Selector                                | Purpose                  |
+| --------------------- | --------------------------------------- | ------------------------ |
+| Favorites tab trigger | `#favoritesTakeoff`                     | Open Favorites tab       |
+| Favorites container   | `#favoritesTakeoffContainer`            | Root-ready gate          |
+| Filter tree host      | `#categoryFilters -> #categoryTreeList` | Drilldown traversal      |
+| Results grid          | `#resultsGrid`                          | First result selection   |
+| Takeoff button        | `#buttonAddItem`                        | Enter takeoff mode       |
+| Graphical route       | `/graphical-takeoff` or `/drawings`     | Route invariant          |
+| Canvas surface        | `#canvasContainer`                      | Annotation placement     |
+| Canvas toolbar        | `.canvas-toolbar-controls`              | Canvas ready/active gate |
+| Commit menu item      | `#commitRunMenuItem`                    | Graphical commit action  |
+| Audit Trail grid      | `#auditTrailGrid`                       | Post-commit verification |
 
 ### Drilldown contract
 
@@ -72,10 +72,10 @@ Navigation path:
 
 The first grid row source is read at runtime:
 
-| Resolved source | Takeoff click path |
-|---|---|
-| `TrimbleAssemblies` | `clickTakeoff()` |
-| `TradeService` | `clickTakeoffAsLibraryItem()` |
+| Resolved source     | Takeoff click path            |
+| ------------------- | ----------------------------- |
+| `TrimbleAssemblies` | `clickTakeoff()`              |
+| `TradeService`      | `clickTakeoffAsLibraryItem()` |
 
 Canvas commit is common to both branches:
 
@@ -90,17 +90,18 @@ Graphical takeoff commit is orchestrator-driven and async (`202`).
 The spec does not depend on inline response payload ids.
 IDs are resolved from the audit-trail API after UI confirmation.
 
-| Phase | Endpoint shape | Usage in this spec |
-|---|---|---|
-| Graphical commit | `POST /takeofforchestrators/takeofforchestrator/...` | Commit trigger only; no id extraction from 202 |
-| Audit lookup | `GET .../audit-trail` via `estimatesApi.getAuditTrailItems` | Resolve `id` and optional `annotationGroupId` |
-| Cleanup | `POST .../lineitem/delete` via `estimatesApi.deleteLineItems` | Delete parent line item + annotation group |
+| Phase            | Endpoint shape                                                | Usage in this spec                             |
+| ---------------- | ------------------------------------------------------------- | ---------------------------------------------- |
+| Graphical commit | `POST /takeofforchestrators/takeofforchestrator/...`          | Commit trigger only; no id extraction from 202 |
+| Audit lookup     | `GET .../audit-trail` via `estimatesApi.getAuditTrailItems`   | Resolve `id` and optional `annotationGroupId`  |
+| Cleanup          | `POST .../lineitem/delete` via `estimatesApi.deleteLineItems` | Delete parent line item + annotation group     |
 
 ### Two-Stage verification gate
 
 The audit-trail assertion uses a staged model:
 
 Stage 1 (row delta):
+
 $$
 	ext{rowCountAfter} \ge \text{rowCountBefore} + 1
 $$
@@ -143,10 +144,10 @@ Then apply source-specific length assertion:
 
 **Constants used**
 
-| Constant | Value | Role |
-|---|---|---|
-| `seededRootName` | `Trimble Recommendations - Electrical` | Drilldown anchor |
-| `COUNT_PLACED` | `3` | Number of count annotations placed on canvas |
+| Constant         | Value                                  | Role                                         |
+| ---------------- | -------------------------------------- | -------------------------------------------- |
+| `seededRootName` | `Trimble Recommendations - Electrical` | Drilldown anchor                             |
+| `COUNT_PLACED`   | `3`                                    | Number of count annotations placed on canvas |
 
 **Steps**
 

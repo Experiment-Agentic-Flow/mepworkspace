@@ -1,27 +1,27 @@
 <div *transloco="let t">
-  @if(isWaitingForFilterSignal()) {
+  @if (isWaitingForFilterSignal()) {
     <p>{{ t('bulkedit.window.waitingState') }}</p>
-  } @else {  
-  @defer (when bulkCablesLoadedSignal()) {
-    @if (bulkCablesSignal().length === 0) {
-    <p>{{ t('bulkedit.cable.emptyState') }}</p>
-    } @else {
-      <bulkedit-grid
-        class="cable-bulk-edit-grid"
-        [dataSource]="gridDataSource()"
-        [gridOptions]="gridOptions()"
-        [loading]="gridLoadingMessage()"
-        [locked]="gridLocked()"
-        (onValidationErrorsChanged)="onValidationErrorsChanged($event)"
+  } @else {
+    @defer (when bulkCablesLoadedSignal()) {
+      @if (bulkCablesSignal().length === 0) {
+        <p>{{ t('bulkedit.cable.emptyState') }}</p>
+      } @else {
+        <bulkedit-grid
+          class="cable-bulk-edit-grid"
+          [dataSource]="gridDataSource()"
+          [gridOptions]="gridOptions()"
+          [loading]="gridLoadingMessage()"
+          [locked]="gridLocked()"
+          (onValidationErrorsChanged)="onValidationErrorsChanged($event)"
         >
-      </bulkedit-grid>
+        </bulkedit-grid>
+      }
+    } @loading {
+      <div>
+        <p>{{ t('bulkedit.cable.loadingState') }}</p>
+      </div>
+    } @placeholder {
+      <p>{{ t('bulkedit.window.fetchingState') }}</p>
     }
-  } @loading {
-    <div>
-      <p>{{ t('bulkedit.cable.loadingState') }}</p>
-    </div>
-  } @placeholder {
-    <p>{{ t('bulkedit.window.fetchingState') }}</p>
   }
-}
 </div>
