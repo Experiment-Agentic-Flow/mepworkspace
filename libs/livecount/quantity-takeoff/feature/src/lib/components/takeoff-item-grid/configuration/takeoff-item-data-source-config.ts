@@ -9,7 +9,6 @@ import {
   DEFAULT_CONNECT_FILE_ITEM_FIELDS,
   resolveParentSourceFileId,
   SOURCE_FILE_ID_KEY,
-         
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { OriginType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import DataSource from 'devextreme/data/data_source';

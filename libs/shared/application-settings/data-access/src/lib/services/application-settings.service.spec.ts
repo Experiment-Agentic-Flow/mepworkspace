@@ -137,60 +137,62 @@ describe('ApplicationSettingsService', () => {
       expect(handleErrorSpy).toHaveBeenCalledWith('Something went wrong. Please try again later.');
     });
   });
-describe('getCompanyDetails', () => {
-  it('should call getCompanyDetails() from applicationsettings URL', () => {
-    const service: ApplicationSettingsService = TestBed.inject(ApplicationSettingsService);
-    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-    const applicationSettingsURI = TestBed.inject(APPLICATION_SETTINGS_BASE_URI);
+  describe('getCompanyDetails', () => {
+    it('should call getCompanyDetails() from applicationsettings URL', () => {
+      const service: ApplicationSettingsService = TestBed.inject(ApplicationSettingsService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const applicationSettingsURI = TestBed.inject(APPLICATION_SETTINGS_BASE_URI);
 
-    const results = [];
-    service.getCompanyDetails("customerID").subscribe((result) => {
-      results.push(result);
+      const results = [];
+      service.getCompanyDetails('customerID').subscribe((result) => {
+        results.push(result);
+      });
+
+      const resultToReturn = <any>{
+        name: 'Test Company',
+        address: '123 Main St',
+      };
+
+      const testRequest = httpTestingController.expectOne(
+        applicationSettingsURI + '/companydetails?customerId=customerID'
+      );
+      testRequest.flush(resultToReturn);
+
+      expect(results.length).toEqual(1);
+      expect(results[0]).toEqual(resultToReturn);
+
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(applicationSettingsURI + '/companydetails?customerId=customerID');
     });
-
-    const resultToReturn = <any>{
-      name: 'Test Company',
-      address: '123 Main St',
-    };
-
-    const testRequest = httpTestingController.expectOne(applicationSettingsURI + '/companydetails?customerId=customerID');
-    testRequest.flush(resultToReturn);
-
-    expect(results.length).toEqual(1);
-    expect(results[0]).toEqual(resultToReturn);
-
-    expect(testRequest.request.method).toEqual('GET');
-    expect(testRequest.request.url).toEqual(applicationSettingsURI + '/companydetails?customerId=customerID');
   });
-});
 
-describe('saveCompanyDetails', () => {
-  it('should call saveCompanyDetails from applicationsettings', () => {
-    const service: ApplicationSettingsService = TestBed.inject(ApplicationSettingsService);
-    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-    const applicationSettingsURI = TestBed.inject(APPLICATION_SETTINGS_BASE_URI);
+  describe('saveCompanyDetails', () => {
+    it('should call saveCompanyDetails from applicationsettings', () => {
+      const service: ApplicationSettingsService = TestBed.inject(ApplicationSettingsService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const applicationSettingsURI = TestBed.inject(APPLICATION_SETTINGS_BASE_URI);
 
-    const companyDetails = <any>{
-      name: 'Test Company',
-      address: '123 Main St',
-    };
+      const companyDetails = <any>{
+        name: 'Test Company',
+        address: '123 Main St',
+      };
 
-    const results = [];
-    service.saveCompanyDetails(companyDetails).subscribe((result) => {
-      results.push(result);
+      const results = [];
+      service.saveCompanyDetails(companyDetails).subscribe((result) => {
+        results.push(result);
+      });
+
+      const testRequest = httpTestingController.expectOne(applicationSettingsURI + '/companydetails', companyDetails);
+      testRequest.flush(companyDetails);
+
+      expect(results).toBeDefined();
+      expect(results[0]).toBeDefined();
+      expect(results[0].name).toEqual(companyDetails.name);
+      expect(results[0].address).toEqual(companyDetails.address);
+
+      expect(testRequest.request.method).toEqual('POST');
+      expect(testRequest.request.url).toEqual(applicationSettingsURI + '/companydetails');
+      expect(testRequest.request.body).toEqual(companyDetails);
     });
-
-    const testRequest = httpTestingController.expectOne(applicationSettingsURI + '/companydetails', companyDetails);
-    testRequest.flush(companyDetails);
-
-    expect(results).toBeDefined();
-    expect(results[0]).toBeDefined();
-    expect(results[0].name).toEqual(companyDetails.name);
-    expect(results[0].address).toEqual(companyDetails.address);
-
-    expect(testRequest.request.method).toEqual('POST');
-    expect(testRequest.request.url).toEqual(applicationSettingsURI + '/companydetails');
-    expect(testRequest.request.body).toEqual(companyDetails);
   });
-});
 });

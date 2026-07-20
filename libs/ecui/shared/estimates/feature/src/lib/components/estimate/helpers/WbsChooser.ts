@@ -1,5 +1,12 @@
 import { TranslocoService } from '@jsverse/transloco';
-import { ChoiceSelected, ChooseBoxAccept, ChooseBoxChooser, ChooseBoxData, ChooseBoxSelection, GetChooseBoxData } from '@hcworkspace/ecui/ui-common';
+import {
+  ChoiceSelected,
+  ChooseBoxAccept,
+  ChooseBoxChooser,
+  ChooseBoxData,
+  ChooseBoxSelection,
+  GetChooseBoxData,
+} from '@hcworkspace/ecui/ui-common';
 import { FieldPath, FieldUtils } from '@hcworkspace/ecui/utils-common';
 import { ChangeMethod } from '@hcworkspace/ecui/utils-common-model';
 import { Estimate } from '../../../data/estimate';
@@ -12,7 +19,10 @@ import { WbsType } from '../../../data/WbsType';
 export class WbsChooser implements ChooseBoxChooser {
   estimate: Estimate;
   wbsTypeChoosing: WbsType;
-  constructor(private translation: TranslocoService, private estimateViewRecManager: EstimateViewRecManager) {}
+  constructor(
+    private translation: TranslocoService,
+    private estimateViewRecManager: EstimateViewRecManager
+  ) {}
 
   getChooseBoxData: GetChooseBoxData = (item: any, fieldName: string, value: any) => {
     const data = new ChooseBoxData();
@@ -71,7 +81,9 @@ export class WbsChooser implements ChooseBoxChooser {
             //this already includes the fake, unassigned wbs item
             siblings = wbsItems
               .filter(
-                (w) => w.wbsTypeId === hier[hierindex].id && (!w.id || w.isUnassignedWbsItem || WbsChooser.wbsHasCompletePath(w, hier))
+                (w) =>
+                  w.wbsTypeId === hier[hierindex].id &&
+                  (!w.id || w.isUnassignedWbsItem || WbsChooser.wbsHasCompletePath(w, hier))
               )
               .sort(FieldUtils.compareCodeAndName);
           }
@@ -101,9 +113,7 @@ export class WbsChooser implements ChooseBoxChooser {
               wbsItem = wbsItem.parentWbsItem;
             } else {
               //unassigned wbs items in a hierarchy are not always connected
-              wbsItem = wbsItems.find(
-                w => w.wbsTypeId === hier[hierindex].id && (!w.id || w.isUnassignedWbsItem)
-              )
+              wbsItem = wbsItems.find((w) => w.wbsTypeId === hier[hierindex].id && (!w.id || w.isUnassignedWbsItem));
             }
           }
         }
@@ -117,7 +127,7 @@ export class WbsChooser implements ChooseBoxChooser {
     //do one or more lists need to be updated?
     if (wbsFieldNameParts) {
       const wbsTypeCode = wbsFieldNameParts[1];
-      const wbsType = this.estimate.wbsTypes.find((wt) => wt.code === wbsTypeCode);;
+      const wbsType = this.estimate.wbsTypes.find((wt) => wt.code === wbsTypeCode);
 
       //let hierName = wbsType.wbsHierarchy.name;
       const hier = wbsType.wbsHierarchy.wbsTypes;
@@ -254,7 +264,10 @@ export class WbsChooser implements ChooseBoxChooser {
         // makeObjectPath will change wbsItemsByCode.UniFormat_3#UniFormat.code/name to wbsItemsByCode.UniFormat_3#UniFormat
         // So back it up for later use
         //this.estimateViewRecManager.estimateDataAccess.wbsChangeCodeName = data.fieldName;
-        const fieldName = FieldPath.makeObjectPath(EstimateItem.nameof("wbsItemsByCode"), newBottomWbsItem.wbsType.code);
+        const fieldName = FieldPath.makeObjectPath(
+          EstimateItem.nameof('wbsItemsByCode'),
+          newBottomWbsItem.wbsType.code
+        );
         this.estimateViewRecManager.fieldWasChanged(item, fieldName, newBottomWbsItem, ChangeMethod.SelectFromList);
         // //In an estimate we must assign every level of a wbs hierarchy to the estimate item.
         // //This is just for runtime. In reality, only the assignment to the bottom level is saved to the back end.
@@ -265,7 +278,6 @@ export class WbsChooser implements ChooseBoxChooser {
         // });
       }
     }
-
   };
 
   // There're 2 more versions of this in attribute.component.ts and wbs-row.ts, which operate on similar but different data types.
@@ -313,9 +325,9 @@ export class WbsChooser implements ChooseBoxChooser {
   }
 
   private get unassignedText(): string {
-    let text = "(Unassigned)";
+    let text = '(Unassigned)';
     if (this.translation) {
-      text = this.translation.translate("spreadsheet.headerText.unassigned");
+      text = this.translation.translate('spreadsheet.headerText.unassigned');
     }
     return text;
   }

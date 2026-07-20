@@ -30,16 +30,16 @@ export class WorkPackagesEffects {
             action.apiMessagesContext ?? WorkPackagesEffects.API_CONTEXTS.getByProject
           )
           .pipe(
-          map((response) =>
-            WorkPackagesActions.getWorkPackagesByProjectSuccess({
-              workPackages: response.data ?? [],
-              pagination: response.pagination ?? {},
-            })
-          ),
-          catchError((error) =>
-            of(WorkPackagesActions.getWorkPackagesByProjectFailure({ error: error?.message ?? String(error) }))
+            map((response) =>
+              WorkPackagesActions.getWorkPackagesByProjectSuccess({
+                workPackages: response.data ?? [],
+                pagination: response.pagination ?? {},
+              })
+            ),
+            catchError((error) =>
+              of(WorkPackagesActions.getWorkPackagesByProjectFailure({ error: error?.message ?? String(error) }))
+            )
           )
-        )
       )
     )
   );
@@ -51,16 +51,16 @@ export class WorkPackagesEffects {
         this.workPackagesService
           .getAllWorkPackages(action.request, action.apiMessagesContext ?? WorkPackagesEffects.API_CONTEXTS.getAll)
           .pipe(
-          map((response) =>
-            WorkPackagesActions.getAllWorkPackagesSuccess({
-              workPackages: response.data ?? [],
-              pagination: response.pagination ?? {},
-            })
-          ),
-          catchError((error) =>
-            of(WorkPackagesActions.getAllWorkPackagesFailure({ error: error?.message ?? String(error) }))
+            map((response) =>
+              WorkPackagesActions.getAllWorkPackagesSuccess({
+                workPackages: response.data ?? [],
+                pagination: response.pagination ?? {},
+              })
+            ),
+            catchError((error) =>
+              of(WorkPackagesActions.getAllWorkPackagesFailure({ error: error?.message ?? String(error) }))
+            )
           )
-        )
       )
     )
   );
@@ -108,11 +108,11 @@ export class WorkPackagesEffects {
         this.workPackagesService
           .createWorkPackage(action.request, action.apiMessagesContext ?? WorkPackagesEffects.API_CONTEXTS.create)
           .pipe(
-          map((workPackage) => WorkPackagesActions.createWorkPackageSuccess({ workPackage })),
-          catchError((error) =>
-            of(WorkPackagesActions.createWorkPackageFailure({ error: error?.message ?? String(error) }))
+            map((workPackage) => WorkPackagesActions.createWorkPackageSuccess({ workPackage })),
+            catchError((error) =>
+              of(WorkPackagesActions.createWorkPackageFailure({ error: error?.message ?? String(error) }))
+            )
           )
-        )
       )
     )
   );
@@ -128,11 +128,11 @@ export class WorkPackagesEffects {
             action.apiMessagesContext ?? WorkPackagesEffects.API_CONTEXTS.update
           )
           .pipe(
-          map((workPackage) => WorkPackagesActions.updateWorkPackageSuccess({ workPackage })),
-          catchError((error) =>
-            of(WorkPackagesActions.updateWorkPackageFailure({ error: error?.message ?? String(error) }))
+            map((workPackage) => WorkPackagesActions.updateWorkPackageSuccess({ workPackage })),
+            catchError((error) =>
+              of(WorkPackagesActions.updateWorkPackageFailure({ error: error?.message ?? String(error) }))
+            )
           )
-        )
       )
     )
   );
@@ -144,11 +144,11 @@ export class WorkPackagesEffects {
         this.workPackagesService
           .deleteWorkPackage(action.id, action.apiMessagesContext ?? WorkPackagesEffects.API_CONTEXTS.delete)
           .pipe(
-          map(() => WorkPackagesActions.deleteWorkPackageSuccess({ id: action.id })),
-          catchError((error) =>
-            of(WorkPackagesActions.deleteWorkPackageFailure({ error: error?.message ?? String(error) }))
+            map(() => WorkPackagesActions.deleteWorkPackageSuccess({ id: action.id })),
+            catchError((error) =>
+              of(WorkPackagesActions.deleteWorkPackageFailure({ error: error?.message ?? String(error) }))
+            )
           )
-        )
       )
     )
   );

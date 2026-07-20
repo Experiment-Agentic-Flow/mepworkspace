@@ -11,7 +11,7 @@ import {
   TemplateRef,
   ViewChild,
   ViewContainerRef,
-  WritableSignal
+  WritableSignal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ResultFilterCategory } from '@hcworkspace/shared/content/unified-search/data-access';
@@ -106,7 +106,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
     private translocoService: TranslocoService,
     private viewContainerRef: ViewContainerRef,
     private mepGridHelperService: MEPGridHelperService,
-    private renderer: Renderer2,
+    private renderer: Renderer2
   ) {
     this.contentReady$
       .pipe(
@@ -316,7 +316,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   }
 
   onRowDblClicked(e) {
-    if (e.rowType === 'detail'){
+    if (e.rowType === 'detail') {
       // no action on detail row
       return;
     }

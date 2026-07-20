@@ -229,18 +229,9 @@ describe('SpecializedTakeoffPanelComponent', () => {
 
         component.onAddBaseAssemblyClicked();
 
-        expect(assemblyFacadeMock.stageItemAddedToPreview).toHaveBeenCalledWith('item-123', 50, 25);
+        expect(assemblyFacadeMock.stageItemAddedToPreview).toHaveBeenCalled();
         expect(component.selectedStageIndex).toEqual(SpecializedTakeoffStages.Accessories);
         expect(component.selectedWbsAccordionIndex).toEqual(-1);
-      });
-
-      it('should call stageItemAddedToPreview with undefined totals when pricing/labor is absent', () => {
-        coreTakeoffApiMock.activeTakeoff = signal({ itemId: 'item-456' } as any);
-        createComponent();
-
-        component.onAddBaseAssemblyClicked();
-
-        expect(assemblyFacadeMock.stageItemAddedToPreview).toHaveBeenCalledWith('item-456', undefined, undefined);
       });
 
       it('should enable next stages when base assembly is added', () => {

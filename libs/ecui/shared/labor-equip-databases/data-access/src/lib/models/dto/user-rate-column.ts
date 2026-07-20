@@ -1,10 +1,10 @@
 export enum LabEqUserRateColumnType {
-  Percent = "percent",
-  Amount = "amount"
+  Percent = 'percent',
+  Amount = 'amount',
 }
 
 export class UserRateColumn {
-  static constraints = {code: {minLength: 1, maxLength: 40}, name: {minLength: 0, maxLength: 80}};
+  static constraints = { code: { minLength: 1, maxLength: 40 }, name: { minLength: 0, maxLength: 80 } };
   id: string;
   name: string;
   sumTo: string[];

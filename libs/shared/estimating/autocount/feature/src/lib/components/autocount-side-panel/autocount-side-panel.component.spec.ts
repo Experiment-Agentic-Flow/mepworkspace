@@ -1,7 +1,13 @@
 import { provideZoneChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
-import { AutocountContext, AutocountContextType, Match, PatternSymbolCategory, SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
+import {
+  AutocountContext,
+  AutocountContextType,
+  Match,
+  PatternSymbolCategory,
+  SearchResult,
+} from '@hcworkspace/shared/estimating/autocount/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
@@ -1537,7 +1543,10 @@ describe('AutoCountSidePanelComponent', () => {
       component.onReviewInGrid(event);
 
       // Assert
-      expect(component.reviewInGridClicked.emit).toHaveBeenCalledWith({ searchId: 'search-123', subSearchId: undefined });
+      expect(component.reviewInGridClicked.emit).toHaveBeenCalledWith({
+        searchId: 'search-123',
+        subSearchId: undefined,
+      });
     });
   });
 

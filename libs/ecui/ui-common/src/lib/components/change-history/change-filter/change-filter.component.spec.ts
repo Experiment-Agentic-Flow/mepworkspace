@@ -16,10 +16,13 @@ describe(ChangeFilterComponent.name, () => {
   let component: ChangeFilterComponent;
   let fixture: ComponentFixture<ChangeFilterComponent>;
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
-        ChangeFilterComponent, AutoCompleteComponent, TextInputErrorComponent, TextInputComponent,
+        ChangeFilterComponent,
+        AutoCompleteComponent,
+        TextInputErrorComponent,
+        TextInputComponent,
         FormsModule,
         RouterTestingModule,
         TranslocoTestingModule.forRoot({
@@ -27,12 +30,10 @@ describe(ChangeFilterComponent.name, () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
       ],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 
@@ -41,8 +42,8 @@ describe(ChangeFilterComponent.name, () => {
     fixture = TestBed.createComponent(ChangeFilterComponent);
     component = fixture.componentInstance;
     const group = new ChangeHistoryGroup('ch-ei', 'typeId');
-    group.filters.push({id: undefined, name: ''});
-    group.filters.push({id: '1', name: 'name'});
+    group.filters.push({ id: undefined, name: '' });
+    group.filters.push({ id: '1', name: 'name' });
     component.group = group;
     fixture.detectChanges();
   });
@@ -80,7 +81,7 @@ describe(ChangeFilterComponent.name, () => {
     it('should set filterLogic value, set selectedFilter, and emit filterSelected when filter with valid id is selected', () => {
       const filterSelectedSpy = jest.spyOn(component.filterSelected, 'next');
       const ss = new SuggestionSelection();
-      ss.suggestion = new NameSearchType<{id: string, name: string}>({id: '1', name: 'name'});
+      ss.suggestion = new NameSearchType<{ id: string; name: string }>({ id: '1', name: 'name' });
       component.onFilterSelected(ss);
       expect(component.filterLogic.value).toBe('name');
       expect(component.group.selectedFilter).toBe('1');
@@ -90,7 +91,7 @@ describe(ChangeFilterComponent.name, () => {
     it('should clear filterLogic value, set selectedFilter to undefined, and emit filterSelected when filter has no id', () => {
       const filterSelectedSpy = jest.spyOn(component.filterSelected, 'next');
       const ss = new SuggestionSelection();
-      ss.suggestion = new NameSearchType<{id: string, name: string}>({id: undefined, name: ''});
+      ss.suggestion = new NameSearchType<{ id: string; name: string }>({ id: undefined, name: '' });
       component.onFilterSelected(ss);
       expect(component.filterLogic.value).toBe('');
       expect(component.group.selectedFilter).toBeUndefined();
@@ -123,12 +124,13 @@ describe(ChangeFilterComponent.name, () => {
   });
 
   describe('general', () => {
-    it('should execute change filter flows when methods are invoked', () => { // COVERAGE_ONLY
+    it('should execute change filter flows when methods are invoked', () => {
+      // COVERAGE_ONLY
       expect(component).toBeTruthy();
       expect(component.group.ascending).toBeTruthy();
 
       const ss = new SuggestionSelection();
-      ss.suggestion = new NameSearchType<{id: string, name: string}>({id: '1', name: 'name'});
+      ss.suggestion = new NameSearchType<{ id: string; name: string }>({ id: '1', name: 'name' });
       component.onFilterSelected(ss);
 
       component.toggleSortDirection(true);
@@ -140,7 +142,7 @@ describe(ChangeFilterComponent.name, () => {
       component.filterLogic.value = 'id';
       component.onSuggestionEntered(component.group.id);
 
-      ss.suggestion = new NameSearchType<{id: string, name: string}>({id: undefined, name: ''});
+      ss.suggestion = new NameSearchType<{ id: string; name: string }>({ id: undefined, name: '' });
       component.onFilterSelected(ss);
       component.filterLogic.value = '';
       component.onSuggestionEntered(component.group.id);

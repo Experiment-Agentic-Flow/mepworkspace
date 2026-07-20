@@ -10,7 +10,7 @@ validateDevExtremeLicense();
   template: `<dx-data-grid id="gridContainer" [dataSource]="[]" [columns]="columns">
     <mep-common-header-cell-templates [currencySymbol]="currencySymbol"></mep-common-header-cell-templates>
   </dx-data-grid>`,
-  standalone: false
+  standalone: false,
 })
 class WrapperComponent {
   currencySymbol: string;
@@ -18,17 +18,13 @@ class WrapperComponent {
 }
 
 describe('CommonHeaderCellTemplatesComponent', () => {
-  beforeEach(
-    waitForAsync(() => {
-      TestBed.configureTestingModule({
-        imports: [DxDataGridModule, DxTemplateModule],
-        declarations: [WrapperComponent, CommonHeaderCellTemplatesComponent],
-        providers: [
-          provideZoneChangeDetection()
-        ]
-      }).compileComponents();
-    })
-  );
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      imports: [DxDataGridModule, DxTemplateModule],
+      declarations: [WrapperComponent, CommonHeaderCellTemplatesComponent],
+      providers: [provideZoneChangeDetection()],
+    }).compileComponents();
+  }));
 
   it('should create', () => {
     const fixture = TestBed.createComponent(WrapperComponent);

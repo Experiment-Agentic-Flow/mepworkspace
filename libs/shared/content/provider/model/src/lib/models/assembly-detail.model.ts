@@ -1,4 +1,4 @@
-import { AssemblyComponent } from "./assembly-component.model";
+import { AssemblyComponent } from './assembly-component.model';
 
 export interface AssemblyDetail {
   assemblyId: string;

@@ -10,7 +10,6 @@ import { SchedulesApi } from '@hcworkspace/shared/estimating/schedules/api';
   providedIn: 'root',
 })
 export class LassoToolbarButtonsConfig {
-
   constructor(
     private readonly sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private readonly stateService: StateService,
@@ -56,7 +55,10 @@ export class LassoToolbarButtonsConfig {
       this.sharedGraphicalTakeoffFacade.canvasTool$,
     ]).pipe(
       map(([drawing, selectionRectangleInProgress, canvasTool]) => {
-        if ((canvasTool?.name === MiscFabricGroupType.selectionRectangle) || (!!drawing && !!selectionRectangleInProgress)) {
+        if (
+          canvasTool?.name === MiscFabricGroupType.selectionRectangle ||
+          (!!drawing && !!selectionRectangleInProgress)
+        ) {
           return this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.lassoActiveToolTip');
         } else {
           return this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.lassoNotInUseToolTip');
@@ -81,10 +83,10 @@ export class LassoToolbarButtonsConfig {
     },
     isActive$: combineLatest([
       this.sharedGraphicalTakeoffFacade.canvasMode$,
-      this.schedulesApi.aiSelectedDrawing$, 
+      this.schedulesApi.aiSelectedDrawing$,
     ]).pipe(map(([canvasMode, drawing]) => canvasMode === MODES.pan && !!drawing)),
     //TODO: Logic for disabled state
-    isDisabled$:  this.schedulesApi.aiSelectedDrawing$.pipe(map((drawing) => !drawing)),
+    isDisabled$: this.schedulesApi.aiSelectedDrawing$.pipe(map((drawing) => !drawing)),
     tooltipText$: of(this.translocoService.translate(this.translatePath('pan'))),
     icon$: of({ svgSrc: this.assetPath('pan.svg') }),
     id: 'canvasToolPan',
@@ -116,7 +118,7 @@ export class LassoToolbarButtonsConfig {
     },
     isActive$: of(false),
     //TODO: Logic for disabled state
-    isDisabled$:  this.schedulesApi.aiSelectedDrawing$.pipe(map((drawing) => !drawing)),
+    isDisabled$: this.schedulesApi.aiSelectedDrawing$.pipe(map((drawing) => !drawing)),
     tooltipText$: of(this.translocoService.translate(this.translatePath('zoomOut'))),
     icon$: of({ svgSrc: this.assetPath('zoom-out.svg') }),
     id: 'canvasToolZoomOut',

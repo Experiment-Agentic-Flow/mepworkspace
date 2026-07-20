@@ -1,14 +1,17 @@
-import { Inject, Injectable } from "@angular/core";
-import { HttpClient } from "@angular/common/http";
-import { Observable } from "rxjs";
-import { ErpVendorResponse, Paginated } from "@hcworkspace/shared/content/distributor/management/model";
-import { CONTRACTOR_INTEGRATION_BASE_URI } from "@hcworkspace/shared/content/distributor/management/tokens";
+import { Inject, Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { ErpVendorResponse, Paginated } from '@hcworkspace/shared/content/distributor/management/model';
+import { CONTRACTOR_INTEGRATION_BASE_URI } from '@hcworkspace/shared/content/distributor/management/tokens';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class ContractorIntegrationService {
-  constructor(@Inject(CONTRACTOR_INTEGRATION_BASE_URI) private baseUri: string,  private httpClient: HttpClient) { }
+  constructor(
+    @Inject(CONTRACTOR_INTEGRATION_BASE_URI) private baseUri: string,
+    private httpClient: HttpClient
+  ) {}
 
   getErpVendors(pageNumber = 1, pageSize = 100): Observable<Paginated<ErpVendorResponse>> {
     const paramsObj = { PageNumber: pageNumber.toString(), PageSize: pageSize.toString() };

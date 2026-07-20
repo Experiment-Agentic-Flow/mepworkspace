@@ -22,8 +22,8 @@ export default class FabricCanvasMock {
           eventHandler.get(eventType).forEach((handler) => handler(args));
         }
       }),
-      forEachObject: () => { },
-      getActiveObject: jasmine.createSpy('canvas.getActiveObject').and.callFake(() => { }),
+      forEachObject: () => {},
+      getActiveObject: jasmine.createSpy('canvas.getActiveObject').and.callFake(() => {}),
       getActiveObjects: jasmine.createSpy('canvas.getActiveObjects').and.callFake(() => []),
       getCenter: jasmine.createSpy('canvas.getCenter').and.callFake(() => ({ top: 0, left: 0 })),
       getHeight: jasmine.createSpy('canvas.getHeight'),
@@ -57,7 +57,7 @@ export default class FabricCanvasMock {
       zoomToPoint: jasmine.createSpy('canvas.zoomToPoint'),
       cancelSelection: jasmine.createSpy('canvas.cancelSelection'),
       getCanvasPanZoom: {},
-      Canvas: function () { },
+      Canvas: function () {},
     };
     canvas.clear.and.callFake(() => {
       canvas._objects.length = 0;
@@ -66,6 +66,6 @@ export default class FabricCanvasMock {
       canvas._objects.push(obj);
     });
     canvas.getObjects.and.callFake(() => canvas._objects);
-    return (canvas as any) as fabric.MepCanvas;
+    return canvas as any as fabric.MepCanvas;
   }
 }

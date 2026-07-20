@@ -271,54 +271,45 @@ Includes everything in Minimal + :
 #### Additional Features
 
 1. **File Download**
-
    - Use existing `ProjectFilesService.downloadConnectFile(fileId)`
    - Show download progress
    - Handle large files
 
 2. **File Upload**
-
    - Use existing `ProjectFilesService.uploadFileToConnect(file, parentId)`
    - Drag & drop interface
    - Upload progress indicators
 
 3. **Folder Navigation**
-
    - Already implemented in Project Details (breadcrumbs exist)
    - Just needs real data
 
 4. **File Preview**
-
    - PDF preview (use browser native)
    - Image preview (IFC, TRB thumbnails via TC API)
    - 3D model preview integration
 
 5. **Search & Filter**
-
    - Already implemented (type filters, search box)
    - Works automatically with real data
 
 6. **Bulk Operations**
-
    - Select multiple files
    - Bulk download
    - Bulk move/copy
 
 7. **ProjectSight Integration**
-
    - Separate API endpoint for ProjectSight
    - Similar implementation to Trimble Connect
    - Different authentication flow (may need research)
 
 8. **Error Handling**
-
    - Rate limiting
    - Network errors
    - Permission errors
    - Large file handling
 
 9. **Caching**
-
    - Cache file list in NgRx store
    - Refresh on demand
    - Stale-while-revalidate pattern

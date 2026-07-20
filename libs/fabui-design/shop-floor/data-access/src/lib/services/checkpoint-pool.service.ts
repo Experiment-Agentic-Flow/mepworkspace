@@ -15,9 +15,7 @@ export class CheckpointPoolService {
     [...this.checkpointsSignal()].filter((cp) => cp.isEnabled).sort((a, b) => a.sortOrder - b.sortOrder)
   );
 
-  readonly sortedCheckpoints = computed(() =>
-    [...this.checkpointsSignal()].sort((a, b) => a.sortOrder - b.sortOrder)
-  );
+  readonly sortedCheckpoints = computed(() => [...this.checkpointsSignal()].sort((a, b) => a.sortOrder - b.sortOrder));
 
   getById(id: string): Checkpoint | undefined {
     return this.checkpointsSignal().find((cp) => cp.id === id);
@@ -31,7 +29,10 @@ export class CheckpointPoolService {
     });
   }
 
-  updateCheckpoint(id: string, changes: Partial<Pick<Checkpoint, 'name' | 'department' | 'description' | 'icon'>>): void {
+  updateCheckpoint(
+    id: string,
+    changes: Partial<Pick<Checkpoint, 'name' | 'department' | 'description' | 'icon'>>
+  ): void {
     this.checkpointsSignal.update((checkpoints) => {
       const next = checkpoints.map((cp) => (cp.id === id ? { ...cp, ...changes } : cp));
       persistCheckpointPool(next);

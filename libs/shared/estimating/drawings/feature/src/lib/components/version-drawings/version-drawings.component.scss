@@ -36,12 +36,12 @@
   }
 }
 
-#version-drawings-list-container{
+#version-drawings-list-container {
   height: calc(100% - 85px);
 }
 
 ::ng-deep #version-drawings-grid {
-  & .dx-toolbar-before{
+  & .dx-toolbar-before {
     width: 100%;
   }
   & .dx-toolbar-after {

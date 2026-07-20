@@ -19,7 +19,7 @@ describe('Contacts effects', () => {
 
   beforeEach(() => {
     const toastServiceStub = <ToastService>{
-      error(message: string) { },
+      error(message: string) {},
     };
 
     const contactsFacadeStub = <ContactsFacade>{
@@ -32,13 +32,15 @@ describe('Contacts effects', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule, TranslocoTestingModule.forRoot({
-        langs: { en: {} },
-        translocoConfig: {
-          availableLangs: ['en'],
-          defaultLang: 'en',
-        }
-      })
+      imports: [
+        RouterTestingModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
       ],
       providers: [
         ContactsEffects,
@@ -49,7 +51,7 @@ describe('Contacts effects', () => {
           useValue: {
             getContacts: jest.fn(),
             saveContact: jest.fn(),
-            deleteContact: jest.fn()
+            deleteContact: jest.fn(),
           },
         },
         { provide: ContactsFacade, useFactory: () => contactsFacadeStub },
@@ -143,8 +145,8 @@ describe('Contacts effects', () => {
       const outcome = ContactsActions.loadContactsSuccess({ payload: dummyContacts });
 
       const contactsFacade = TestBed.inject(ContactsFacade);
-      jest.spyOn(contactsFacade, 'contacts$', "get").mockReturnValue(hot('-a', { a: dummyContacts }));
-      jest.spyOn(contactsFacade, 'loadedContactsStatus$', "get").mockReturnValue(hot('-a', { a: true }));
+      jest.spyOn(contactsFacade, 'contacts$', 'get').mockReturnValue(hot('-a', { a: dummyContacts }));
+      jest.spyOn(contactsFacade, 'loadedContactsStatus$', 'get').mockReturnValue(hot('-a', { a: true }));
 
       effects = TestBed.inject(ContactsEffects);
       const contactsService = TestBed.inject(ContactsService);
@@ -298,7 +300,7 @@ describe('Contacts effects', () => {
     it('should redirect to contacts overview after SaveContactSuccess dispatched when not using contacts on a popup', () => {
       const router = TestBed.inject(Router);
       jest.spyOn(router, 'navigate');
-      jest.spyOn(router, 'url', "get").mockReturnValue('/contacts/details');
+      jest.spyOn(router, 'url', 'get').mockReturnValue('/contacts/details');
 
       effects = TestBed.inject(ContactsEffects);
       const contact: Contact = {
@@ -357,7 +359,7 @@ describe('Contacts effects', () => {
     it('should redirect to contacts overview after DeleteContactSuccess dispatched when not using contacts on a popup', () => {
       const router = TestBed.inject(Router);
       jest.spyOn(router, 'navigate');
-      jest.spyOn(router, 'url', "get").mockReturnValue('/contacts/details');
+      jest.spyOn(router, 'url', 'get').mockReturnValue('/contacts/details');
 
       effects = TestBed.inject(ContactsEffects);
       const action = ContactsActions.deleteContactSuccess({ payload: 'id' });

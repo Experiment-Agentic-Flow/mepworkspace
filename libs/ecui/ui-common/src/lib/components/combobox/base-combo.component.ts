@@ -1,18 +1,18 @@
-import { Component, Input, AfterContentChecked } from "@angular/core"
+import { Component, Input, AfterContentChecked } from '@angular/core';
 
 // Base class for combo box like components
 @Component({
   template: '',
   host: {
     // Needed for positioning
-    '(document:wheel)': 'onWheel($event)'
-  }
+    '(document:wheel)': 'onWheel($event)',
+  },
 })
 export class BaseComboComponent<TItem> implements AfterContentChecked {
   @Input() id: string;
   @Input() icon: string;
   @Input() iconIsMaterial: boolean;
-  @Input() rightIcon: string = "arrow_drop_down";
+  @Input() rightIcon: string = 'arrow_drop_down';
   @Input() rightIconIsMaterial: boolean = true;
   @Input() placeHolder: string;
   @Input() disabled: boolean;

@@ -386,18 +386,6 @@ describe('SharedGraphicalTakeoff Reducer', () => {
     });
   });
 
-  describe('setPointText', () => {
-    it('should set pointText', () => {
-      const action = SharedGraphicalTakeoffActions.setPointText({
-        isActive: true,
-      });
-
-      const result = sharedGraphicalTakeoffReducer(initialSharedGraphicalTakeoffState, action);
-
-      expect(result.pointText).toBe(true);
-    });
-  });
-
   describe('annotationGroupsLoaded', () => {
     it('should set loadedAnnotationGroups', () => {
       const annotationGroups = [
@@ -421,6 +409,16 @@ describe('SharedGraphicalTakeoff Reducer', () => {
       const result = sharedGraphicalTakeoffReducer(initialSharedGraphicalTakeoffState, action);
 
       expect(result.areAnnotationsHidden).toBe(!initialSharedGraphicalTakeoffState.areAnnotationsHidden);
+    });
+  });
+
+  describe('togglePointText', () => {
+    it('should toggle isPointTextHidden', () => {
+      const action = SharedGraphicalTakeoffActions.togglePointText();
+
+      const result = sharedGraphicalTakeoffReducer(initialSharedGraphicalTakeoffState, action);
+
+      expect(result.isPointTextHidden).toBe(!initialSharedGraphicalTakeoffState.isPointTextHidden);
     });
   });
 

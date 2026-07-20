@@ -16,7 +16,7 @@ describe(ProjectTypeService.name, () => {
     jest.resetAllMocks();
     TestBed.configureTestingModule({
       imports: [HttpClientModule, HttpClientTestingModule],
-      providers: [{ provide: ProjectConfig, useValue: { projectURI: PROJECT_URI } }]
+      providers: [{ provide: ProjectConfig, useValue: { projectURI: PROJECT_URI } }],
     });
     subject = TestBed.inject(ProjectTypeService);
   });
@@ -37,10 +37,10 @@ describe(ProjectTypeService.name, () => {
       inject([HttpTestingController], (backend: HttpTestingController) => {
         const mockProjectTypes: ProjectTypeDto[] = [
           { id: '1', name: 'commercial' } as ProjectTypeDto,
-          { id: '2', name: 'residential' } as ProjectTypeDto
+          { id: '2', name: 'residential' } as ProjectTypeDto,
         ];
 
-        subject.getAllProjectTypes().subscribe(result => {
+        subject.getAllProjectTypes().subscribe((result) => {
           expect(result).toEqual(mockProjectTypes);
           expect(result.length).toBe(2);
           expect(result[0].id).toBe('1');
@@ -58,7 +58,7 @@ describe(ProjectTypeService.name, () => {
       inject([HttpTestingController], (backend: HttpTestingController) => {
         const errors: any[] = [];
 
-        subject.getAllProjectTypes().subscribe({ error: err => errors.push(err) });
+        subject.getAllProjectTypes().subscribe({ error: (err) => errors.push(err) });
 
         const req = backend.expectOne(`${BASE_URL}/`);
         req.flush(null, { status: 500, statusText: 'Server Error' });

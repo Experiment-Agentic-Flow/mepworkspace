@@ -175,7 +175,10 @@ export function filterModelPanelBomParts(
   });
 }
 
-/** Collects Revit UniqueIds from filtered BOM rows for ConnectivityIndexService → viewer entity IDs. */
+/**
+ * Collects Revit UniqueIds from filtered BOM rows; the caller resolves them to
+ * viewer composite ids via `ViewerIntegrationService.resolveToViewerIds`.
+ */
 export function getVisibleElementIdsForFilters(parts: ModelPanelBomPart[], filterState: ModelFilterState): string[] {
   const filteredParts = filterModelPanelBomParts(parts, filterState);
   const out: string[] = [];

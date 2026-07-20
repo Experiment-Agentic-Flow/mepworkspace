@@ -13,7 +13,7 @@ export class NameSearchProvider<T> extends SearchProvider {
     this.items.clear();
     this.suggestions.clear();
 
-    value.forEach(v => {
+    value.forEach((v) => {
       const nst = new NameSearchType(v);
       this.items.push(nst);
       this.suggestions.push(nst);
@@ -25,13 +25,13 @@ export class NameSearchProvider<T> extends SearchProvider {
   }
 
   matchItem(name: string): NameSearchType<T> {
-    if ( ! this.items) {
+    if (!this.items) {
       return undefined;
     }
 
     // It returns the matched item
     let text = name.toString().trim().trimExtraSpaces();
-    let match = this.items.find(i => i.toString().trim().trimExtraSpaces() === text);
+    let match = this.items.find((i) => i.toString().trim().trimExtraSpaces() === text);
     return match;
   }
 
@@ -66,13 +66,13 @@ export class NameSearchProvider<T> extends SearchProvider {
 
   findItem(name: string): NameSearchType<T> {
     const lower = FieldUtils.toLocaleLowerCase(name);
-    return this.items.find(i => FieldUtils.sameLocaleLowerCase(i.toString(), lower));
+    return this.items.find((i) => FieldUtils.sameLocaleLowerCase(i.toString(), lower));
   }
 
   // Reload suggestions for showing them all
-  reloadSuggestions( noSortNeeded: boolean = false) {
+  reloadSuggestions(noSortNeeded: boolean = false) {
     this.suggestions.clear();
-    this.items.forEach(item => this.suggestions.push(item));
+    this.items.forEach((item) => this.suggestions.push(item));
     if (!noSortNeeded) {
       this.sortSuggestions();
     }

@@ -6,14 +6,15 @@ describe('SharedWorkBreakdownStructuresDataAccessModule', () => {
   beforeEach(() => {
     jest.resetAllMocks();
     TestBed.configureTestingModule({
-      imports: [SharedWorkBreakdownStructuresDataAccessModule]
+      imports: [SharedWorkBreakdownStructuresDataAccessModule],
     });
   });
 
   describe('forRoot', () => {
-    it('should return module providers when configured', () => { // COVERAGE_ONLY
+    it('should return module providers when configured', () => {
+      // COVERAGE_ONLY
       expect(SharedWorkBreakdownStructuresDataAccessModule).toBeDefined();
-      SharedWorkBreakdownStructuresDataAccessModule.forRoot({wbsURI: 'wbsURI'});
+      SharedWorkBreakdownStructuresDataAccessModule.forRoot({ wbsURI: 'wbsURI' });
     });
 
     it('should return ModuleWithProviders with correct ngModule and config provider when called with config', () => {

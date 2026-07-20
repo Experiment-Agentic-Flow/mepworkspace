@@ -3,7 +3,6 @@ import { EstimateItem, EstimateItemParentFooter, EstimateItemParentHeader } from
 import { EstimateItemHelper } from './EstimateItemHelper';
 import { EstimateItemDto } from '@hcworkspace/ecui/shared/estimates/model';
 
-
 describe('EstimateItemHelper', () => {
   describe('parseEstimateItems', () => {
     let estimate: Estimate;
@@ -16,17 +15,17 @@ describe('EstimateItemHelper', () => {
 
       estimate = new Estimate('1', 'test');
 
-      header = { estimateId: estimate.id, id: '1'} as EstimateItemDto;
+      header = { estimateId: estimate.id, id: '1' } as EstimateItemDto;
       header.description = 'Test Assembly';
       header.assemblyHeaderId = '1';
 
-      member1 = { estimateId: estimate.id, id: '2'} as EstimateItemDto;
+      member1 = { estimateId: estimate.id, id: '2' } as EstimateItemDto;
       member1.description = 'M1';
       member1.assemblyHeaderId = header.id;
       member1.assemblyMemberId = '2';
       member1.parentItemId = header.id;
 
-      member2 = { estimateId: estimate.id, id: '3'} as EstimateItemDto;
+      member2 = { estimateId: estimate.id, id: '3' } as EstimateItemDto;
       member2.description = 'M2';
       member2.assemblyHeaderId = header.id;
       member2.assemblyMemberId = '3';
@@ -34,7 +33,7 @@ describe('EstimateItemHelper', () => {
     });
 
     it('should skip existing assembly footer items and generate a new footer when parsing an assembly with an explicit footer dto', () => {
-      const existingFooter = { estimateId: estimate.id, id: '4'} as EstimateItemDto;
+      const existingFooter = { estimateId: estimate.id, id: '4' } as EstimateItemDto;
       existingFooter.description = '(End Assembly: Test Assembly)';
       existingFooter.assemblyHeaderId = header.id;
 
@@ -52,7 +51,7 @@ describe('EstimateItemHelper', () => {
     });
 
     it('should generate an assembly footer before a normal item when parsing a mixed sequence', () => {
-      const normal = { estimateId: estimate.id, id: '5'} as EstimateItemDto;
+      const normal = { estimateId: estimate.id, id: '5' } as EstimateItemDto;
       normal.description = 'Normal';
 
       const items: EstimateItem[] = [];
@@ -109,7 +108,9 @@ describe('EstimateItemHelper', () => {
       expect(items[3] instanceof EstimateItemParentFooter).toBe(true);
       expect(items[3].description).toBe('(End Assembly: Test Assembly)');
       expect((items[3] as EstimateItemParentFooter).parentItemId).toBe(items[0].id);
-      expect((items[3] as EstimateItemParentFooter).estimateItemParentHeader).toBe(items[0] as EstimateItemParentHeader);
+      expect((items[3] as EstimateItemParentFooter).estimateItemParentHeader).toBe(
+        items[0] as EstimateItemParentHeader
+      );
     });
   });
 });

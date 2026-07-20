@@ -10,50 +10,45 @@ describe('MepDynamicFormComponent', () => {
   let component: MepDynamicFormComponent;
   let fixture: ComponentFixture<MepDynamicFormComponent>;
   const formFields = [
+    {
+      fieldGroupClassName: 'field-group',
+      fieldGroup: [
         {
-          fieldGroupClassName: 'field-group',
-          fieldGroup: [
-            {
-              key: 'w1',
-              type: 'customNumberInput', //custom input type uses the custom wrapper, this is configured in the SharedUserInterfaceMepDynamicFormModule
-              defaultValue: 10,
-              props: {
-                required: true,
-                id: 'w1',
-                label: 'W1',
-                min: 1,
-                max: 10000,
-                maxIntegerDigits: 5,
-                numberFormat: '#,##0.##',
-              },
-            },
-            {
-              key: 'h1',
-              type: 'customNumberInput',
-              defaultValue: 20,
-              props: {
-                required: true,
-                id: 'h1',
-                label: 'H1',
-                min: 1,
-                max: 10000,
-                maxIntegerDigits: 5,
-                numberFormat: '#,##0.##',
-              },
-            },
-          ],
+          key: 'w1',
+          type: 'customNumberInput', //custom input type uses the custom wrapper, this is configured in the SharedUserInterfaceMepDynamicFormModule
+          defaultValue: 10,
+          props: {
+            required: true,
+            id: 'w1',
+            label: 'W1',
+            min: 1,
+            max: 10000,
+            maxIntegerDigits: 5,
+            numberFormat: '#,##0.##',
+          },
         },
-      ];
+        {
+          key: 'h1',
+          type: 'customNumberInput',
+          defaultValue: 20,
+          props: {
+            required: true,
+            id: 'h1',
+            label: 'H1',
+            min: 1,
+            max: 10000,
+            maxIntegerDigits: 5,
+            numberFormat: '#,##0.##',
+          },
+        },
+      ],
+    },
+  ];
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [
-        MepDynamicFormComponent,
-        MockComponent(FormlyForm),
-      ],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      declarations: [MepDynamicFormComponent, MockComponent(FormlyForm)],
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(MepDynamicFormComponent);
@@ -68,7 +63,7 @@ describe('MepDynamicFormComponent', () => {
   describe('formly-form', () => {
     it('should set the model on the formly form', () => {
       const expectedModel = {
-        test: "test"
+        test: 'test',
       };
 
       const fixture = TestBed.createComponent(MepDynamicFormComponent);
@@ -76,9 +71,7 @@ describe('MepDynamicFormComponent', () => {
       component.formModel = expectedModel;
       fixture.detectChanges();
 
-      const formlyForm = fixture.debugElement
-        .query(By.directive(FormlyForm))
-        .injector.get(FormlyForm);
+      const formlyForm = fixture.debugElement.query(By.directive(FormlyForm)).injector.get(FormlyForm);
 
       expect(formlyForm.model).toBe(expectedModel);
     });
@@ -90,20 +83,18 @@ describe('MepDynamicFormComponent', () => {
 
       fixture.detectChanges();
 
-      const formlyForm = fixture.debugElement
-        .query(By.directive(FormlyForm))
-        .injector.get(FormlyForm);
+      const formlyForm = fixture.debugElement.query(By.directive(FormlyForm)).injector.get(FormlyForm);
 
-      formlyForm.fields.forEach(fields => {
-        fields.fieldGroup.forEach(field => {
+      formlyForm.fields.forEach((fields) => {
+        fields.fieldGroup.forEach((field) => {
           expect(field.props).toEqual({
-              min: field.props.min,
-              max: field.props.max,
-              required: field.props.required,
-              id: field.key,
-              label: field.key.toString().toUpperCase(),
-              maxIntegerDigits: 5,
-              numberFormat: '#,##0.##'
+            min: field.props.min,
+            max: field.props.max,
+            required: field.props.required,
+            id: field.key,
+            label: field.key.toString().toUpperCase(),
+            maxIntegerDigits: 5,
+            numberFormat: '#,##0.##',
           });
         });
       });
@@ -120,9 +111,7 @@ describe('MepDynamicFormComponent', () => {
       component.form = expectedForm;
       fixture.detectChanges();
 
-      const formlyForm = fixture.debugElement
-        .query(By.directive(FormlyForm))
-        .injector.get(FormlyForm);
+      const formlyForm = fixture.debugElement.query(By.directive(FormlyForm)).injector.get(FormlyForm);
 
       expect(formlyForm.form).toBe(expectedForm);
     });

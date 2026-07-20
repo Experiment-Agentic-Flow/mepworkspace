@@ -771,4 +771,5 @@ export interface ViewDistributionBoardPatch {
   diversityMode?: string | null;
   diversityBreakdownByPhase?: string | null;
   demandThreshold?: number | null;
+  noOfWays?: number | null;
 }

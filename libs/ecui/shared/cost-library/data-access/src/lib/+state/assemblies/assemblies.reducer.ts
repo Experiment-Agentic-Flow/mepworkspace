@@ -23,31 +23,36 @@ export const initialAssembliesState: AssembliesState = {
 
 const assembliesReducer = createReducer(
   initialAssembliesState,
-  on(AssembliesActions.loadAssemblies, state => ({ ...state, loaded: false, loadAssembliesError: null })),
+  on(AssembliesActions.loadAssemblies, (state) => ({ ...state, loaded: false, loadAssembliesError: null })),
   on(AssembliesActions.loadAssembliesSuccess, (state, action) => ({
     ...state,
     loaded: true,
-    assemblies: action.payload
+    assemblies: action.payload,
   })),
   on(AssembliesActions.loadAssembliesFailure, (state, action) => ({
     ...state,
     loaded: false,
-    loadAssembliesError: action.error
+    loadAssembliesError: action.error,
   })),
-  on(AssembliesActions.loadAssembliesByLibraryId, state => ({ ...state, loaded: false, error: undefined, loadAssembliesError: undefined })),
+  on(AssembliesActions.loadAssembliesByLibraryId, (state) => ({
+    ...state,
+    loaded: false,
+    error: undefined,
+    loadAssembliesError: undefined,
+  })),
   on(AssembliesActions.loadAssembliesByLibraryIdSuccess, (state, action) => ({
     ...state,
     loaded: true,
-    assembliesByLibraryId: action.payload
+    assembliesByLibraryId: action.payload,
   })),
   on(AssembliesActions.loadAssembliesByLibraryIdFailure, (state, action) => ({
     ...state,
     loaded: false,
-    error: action.error
+    error: action.error,
   })),
-  on(AssembliesActions.addAssembly, state => {
+  on(AssembliesActions.addAssembly, (state) => {
     return {
-      ...state
+      ...state,
     };
   }),
   on(AssembliesActions.addAssemblySuccess, (state, action) => {
@@ -55,105 +60,104 @@ const assembliesReducer = createReducer(
       ...state,
       assemblies: [...state.assemblies, action.payload],
       createdAssembly: action.payload,
-      updatedAssembly: action.payload
+      updatedAssembly: action.payload,
     };
   }),
   on(AssembliesActions.addAssemblyFailure, (state, action) => {
     return {
       ...state,
-      createAssemblyError: action.error.error
+      createAssemblyError: action.error.error,
     };
   }),
   on(AssembliesActions.updateAssemblySuccess, (state, action) => {
     return {
       ...state,
       assemblies: [...state.assemblies, action.payload],
-      updatedAssembly: action.payload
+      updatedAssembly: action.payload,
     };
   }),
   on(AssembliesActions.updateAssemblyFailure, (state, action) => {
     return {
       ...state,
-      updatedAssemblyError: action.error.error
+      updatedAssemblyError: action.error.error,
     };
   }),
-  on(AssembliesActions.clearAssembly, state => {
+  on(AssembliesActions.clearAssembly, (state) => {
     return {
-      ...initialAssembliesState
-    }
+      ...initialAssembliesState,
+    };
   }),
   on(AssembliesActions.deleteAssemblySuccess, (state, action) => {
     return {
       ...state,
-      assemblies: state.assemblies.filter(a => a.id !== action.payload),
-      deletedAssemblyId: action.payload
-    }
+      assemblies: state.assemblies.filter((a) => a.id !== action.payload),
+      deletedAssemblyId: action.payload,
+    };
   }),
   on(AssembliesActions.deleteAssemblyFailure, (state, action) => {
     return {
       ...state,
-      deletedAssemblyError: action.error.error
+      deletedAssemblyError: action.error.error,
     };
   }),
-  on(AssembliesActions.clearDeletedAssembly, state => {
+  on(AssembliesActions.clearDeletedAssembly, (state) => {
     return {
       ...state,
-      deletedAssemblyId: undefined
-    }
+      deletedAssemblyId: undefined,
+    };
   }),
-  on(AssembliesActions.uploadImage, state => {
+  on(AssembliesActions.uploadImage, (state) => {
     return {
       ...state,
-    }
+    };
   }),
   on(AssembliesActions.uploadImageSuccess, (state, action) => {
     return {
       ...state,
-      uploadImage: action.payload
-    }
+      uploadImage: action.payload,
+    };
   }),
   on(AssembliesActions.uploadImageFailure, (state, action) => {
     return {
       ...state,
-      uploadImageError: action.error
+      uploadImageError: action.error,
     };
   }),
-  on(AssembliesActions.deleteImage, state => {
+  on(AssembliesActions.deleteImage, (state) => {
     return {
       ...state,
-    }
+    };
   }),
   on(AssembliesActions.deleteImageSuccess, (state, action) => {
     return {
       ...state,
-      deleteImage: action.payload
-    }
+      deleteImage: action.payload,
+    };
   }),
   on(AssembliesActions.deleteImageFailure, (state, action) => {
     return {
       ...state,
-      deleteImageError: action.error
+      deleteImageError: action.error,
     };
   }),
-  on(AssembliesActions.downloadImage, state => {
+  on(AssembliesActions.downloadImage, (state) => {
     return {
       ...state,
-    }
+    };
   }),
   on(AssembliesActions.downloadImageSuccess, (state, action) => {
     return {
       ...state,
-      downloadImage: action.payload
-    }
+      downloadImage: action.payload,
+    };
   }),
   on(AssembliesActions.downloadImageFailure, (state, action) => {
     return {
       ...state,
-      downloadImageError: action.error
-
-    }
+      downloadImageError: action.error,
+    };
   }),
-  on(AssembliesActions.clearAssemblyError, state => {
+  on(AssembliesActions.clearAssemblyError, (state) => {
     return {
       ...state,
       error: undefined,
@@ -161,8 +165,8 @@ const assembliesReducer = createReducer(
       uploadImageError: undefined,
       deleteImageError: undefined,
       downloadImageError: undefined,
-    }
-  }),
+    };
+  })
 );
 
 export function reducer(state: AssembliesState | undefined, action: Action) {

@@ -34,6 +34,7 @@ export class FilterSectionComponent {
   readonly title = input<string>('');
   readonly options = input<FilterOption[]>([]);
   readonly selectedValues = input<string[]>([]);
+  readonly preserveInputOrder = input<boolean>(false);
   readonly showSearch = input<boolean>(false); // Only show search if > 8 items
   readonly expanded = input<boolean>(true); // Default to expanded
 
@@ -50,22 +51,27 @@ export class FilterSectionComponent {
   readonly filteredOptions = computed(() => {
     const opts = this.options();
     const search = this.searchTerm().toLowerCase().trim();
+    const filteredOptions = !search
+      ? opts
+      : opts.filter((opt) => opt.label.toLowerCase().includes(search) || opt.value.toLowerCase().includes(search));
 
-    const sortOptions = (list: FilterOption[]): FilterOption[] =>
-      [...list].sort((a, b) => {
-        if (a.value === '' && b.value !== '') return -1;
-        if (b.value === '' && a.value !== '') return 1;
-        return a.label.localeCompare(b.label);
-      });
+    return this.orderOptions(filteredOptions);
+  });
 
-    if (!search) {
-      return sortOptions(opts);
+  private orderOptions(options: FilterOption[]): FilterOption[] {
+    const preserveInputOrder = this.preserveInputOrder();
+    const blankValueOptions = options.filter((option) => option.value === '');
+    const remainingOptions = options.filter((option) => option.value !== '');
+
+    if (preserveInputOrder) {
+      return [...blankValueOptions, ...remainingOptions];
     }
 
-    return sortOptions(
-      opts.filter((opt) => opt.label.toLowerCase().includes(search) || opt.value.toLowerCase().includes(search))
-    );
-  });
+    return [
+      ...blankValueOptions,
+      ...remainingOptions.sort((left, right) => left.label.localeCompare(right.label)),
+    ];
+  }
 
   // Computed: all selected
   readonly allSelected = computed(() => {

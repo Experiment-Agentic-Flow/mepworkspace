@@ -5,18 +5,14 @@ import { FabuiTagsDataAccessModule } from './fabui-tags-data-access.module';
 import { TagsDataAccessConfig } from './config/tags.config';
 
 describe('FabuiTagsDataAccessModule', () => {
-	it('should provide config via forRoot', () => {
-		const config = { corsaApiUrl: 'http://api.test' } as TagsDataAccessConfig;
+  it('should provide config via forRoot', () => {
+    const config = { corsaApiUrl: 'http://api.test' } as TagsDataAccessConfig;
 
-		TestBed.configureTestingModule({
-			imports: [
-				StoreModule.forRoot({}, {}),
-				EffectsModule.forRoot([]),
-				FabuiTagsDataAccessModule.forRoot(config),
-			],
-		});
+    TestBed.configureTestingModule({
+      imports: [StoreModule.forRoot({}, {}), EffectsModule.forRoot([]), FabuiTagsDataAccessModule.forRoot(config)],
+    });
 
-		const injected = TestBed.inject(TagsDataAccessConfig);
-		expect(injected.corsaApiUrl).toBe('http://api.test');
-	});
+    const injected = TestBed.inject(TagsDataAccessConfig);
+    expect(injected.corsaApiUrl).toBe('http://api.test');
+  });
 });

@@ -21,13 +21,13 @@ import { ProjectsFacade } from './+state/projects.facade';
       { initialState: SharedPlatformProjectsDataAccess.initialState }
     ),
   ],
-  providers: [ProjectsFacade]
+  providers: [ProjectsFacade],
 })
 export class SharedProjectsDataAccessModule {
   static forRoot(config: ProjectConfig): ModuleWithProviders<SharedProjectsDataAccessModule> {
     return {
       ngModule: SharedProjectsDataAccessModule,
-      providers: [{ provide: ProjectConfig, useValue: config }]
+      providers: [{ provide: ProjectConfig, useValue: config }],
     };
   }
 }

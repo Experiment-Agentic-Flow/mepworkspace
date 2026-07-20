@@ -12,7 +12,7 @@ import { SearchOptions } from './search-panel.options';
   templateUrl: './search-panel.component.html',
   styleUrls: ['./search-panel.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false
+  standalone: false,
 })
 export class SearchPanelComponent extends ContentPanelBase<ISearchPanelComponent> implements OnInit, OnDestroy {
   @Input() options: SearchOptions = new SearchOptions();

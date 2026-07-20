@@ -8,7 +8,7 @@ export function provideAssembliesState(): EnvironmentProviders {
   return makeEnvironmentProviders([
     importProvidersFrom(
       StoreModule.forFeature(ASSEMBLIES_FEATURE_KEY, assembliesReducer),
-      EffectsModule.forFeature([AssembliesEffects]),
+      EffectsModule.forFeature([AssembliesEffects])
     ),
   ]);
 }

@@ -10,15 +10,10 @@ import { TextInputLogic, UiCommonModule, UnitSearchProvider, SuggestionSelection
   selector: 'twineworkspace-edit-formula-definition',
   templateUrl: './edit-formula-definition.component.html',
   styleUrls: ['./edit-formula-definition.component.scss'],
-  imports: [
-    CommonModule,
-    FormsModule,
-    TranslocoModule,
-    UiCommonModule,
-  ],
+  imports: [CommonModule, FormsModule, TranslocoModule, UiCommonModule],
 })
 export class EditFormulaDefinitionComponent implements OnInit, AfterViewInit {
-  @ViewChild("definitionTextArea") definitionTextArea: ElementRef;
+  @ViewChild('definitionTextArea') definitionTextArea: ElementRef;
 
   id: string;
   elementID: string;
@@ -30,7 +25,7 @@ export class EditFormulaDefinitionComponent implements OnInit, AfterViewInit {
   //formulaMetaData = new FormulaMetaData();
   hasErrorInitially = false;
   variables: Variable[] = [];
-  errorMessage = "";
+  errorMessage = '';
   units: UnitWithCode[] = [];
   //formula: Formula;
   definitionElement: HTMLInputElement;
@@ -41,9 +36,9 @@ export class EditFormulaDefinitionComponent implements OnInit, AfterViewInit {
   @Output() onChanges = new EventEmitter<FormulaDefinitionChanges>();
   @Input('id') set setId(id: string) {
     /**
-         * MEPTW-3018
-         * Added an unique id for an element
-         */
+     * MEPTW-3018
+     * Added an unique id for an element
+     */
     this.elementID = id;
     const e: string[] = this.elementID?.split('@');
     if (e && e.length > 1) {
@@ -54,12 +49,12 @@ export class EditFormulaDefinitionComponent implements OnInit, AfterViewInit {
   }
 
   @Input('formulaDefinition') set setDefinition(definition: string) {
-    this.formulaDefinition = definition ? definition.trim() : "";
+    this.formulaDefinition = definition ? definition.trim() : '';
     this.formulaDefinitionLogic.value = this.formulaDefinition;
   }
 
   @Input('unit') set setUnit(unit: string) {
-    this.unit = unit ? unit.trim() : "";
+    this.unit = unit ? unit.trim() : '';
     this.unitLogic = new TextInputLogic();
     this.unitLogic.value = this.unit;
   }
@@ -67,19 +62,19 @@ export class EditFormulaDefinitionComponent implements OnInit, AfterViewInit {
   @Input('formulaMetaData') set setMetaData(metaData: FormulaMetaData) {
     const formulaMetaData = new FormulaMetaData(metaData);
     if (formulaMetaData.errors.length) {
-      this.errorMessage = formulaMetaData.errors.join("\r\n");
+      this.errorMessage = formulaMetaData.errors.join('\r\n');
     } else {
-      this.errorMessage = "";
+      this.errorMessage = '';
     }
   }
 
   @Input('variables') set setVariables(variables: Variable[]) {
     if (variables) {
-      this.variables = variables.map(v => Variable.clone(v));
+      this.variables = variables.map((v) => Variable.clone(v));
     }
   }
 
-  definitionRowCount = "5";
+  definitionRowCount = '5';
   @Input('definitionRowCount') set set_definitionRowCount(value: number) {
     if (value) {
       this.definitionRowCount = value.toString();
@@ -90,17 +85,18 @@ export class EditFormulaDefinitionComponent implements OnInit, AfterViewInit {
 
   constructor(
     //private readonly unitsFacade: UnitsFacade,
-    private unitRepository: UnitRepository,
+    private unitRepository: UnitRepository
     //private translation: TranslocoService,
     //private formulaEngineManager: FormulaEngineManager,
   ) {
-    this.formulaDefinitionLogic.value = "";
+    this.formulaDefinitionLogic.value = '';
     this.unitLogic.showError = false;
   }
 
   ngOnInit() {
-    this.unitRepository.getUnits().subscribe(units => {
-      this.units = units; this.unitSearchProvider.setItems(units);
+    this.unitRepository.getUnits().subscribe((units) => {
+      this.units = units;
+      this.unitSearchProvider.setItems(units);
     });
   }
 
@@ -109,12 +105,12 @@ export class EditFormulaDefinitionComponent implements OnInit, AfterViewInit {
   }
 
   onDefinitionFocusOut() {
-    const newDefinition = this.formulaDefinitionLogic.hasValue ? this.formulaDefinitionLogic.value : "";
+    const newDefinition = this.formulaDefinitionLogic.hasValue ? this.formulaDefinitionLogic.value : '';
     if (!this.formulaDefinition) {
-      this.formulaDefinition = "";
+      this.formulaDefinition = '';
     }
 
-    const changed = (newDefinition !== this.formulaDefinition);
+    const changed = newDefinition !== this.formulaDefinition;
 
     if (changed) {
       if (this.definitionElement) {
@@ -150,7 +146,7 @@ export class EditFormulaDefinitionComponent implements OnInit, AfterViewInit {
 
   isNonDigitCharacterKey(event: KeyboardEvent): boolean {
     const isCharacterKey = event.key.length === 1 && !event.altKey && !event.ctrlKey;
-    const isDigitKey = isCharacterKey && event.key >= "0" && event.key <= "9";
+    const isDigitKey = isCharacterKey && event.key >= '0' && event.key <= '9';
     return isCharacterKey && !isDigitKey;
   }
 
@@ -160,15 +156,15 @@ export class EditFormulaDefinitionComponent implements OnInit, AfterViewInit {
 
     if (caretPos > 0 && caretPos <= text.length) {
       let dollarSignFound = false;
-      let digitText = "";
+      let digitText = '';
 
       while (caretPos) {
         const charScan = text[caretPos - 1];
-        if (charScan >= "0" && charScan <= "9") {
+        if (charScan >= '0' && charScan <= '9') {
           digitText = charScan + digitText;
         }
 
-        if (charScan === "$") {
+        if (charScan === '$') {
           dollarSignFound = true;
           break;
         }
@@ -179,7 +175,8 @@ export class EditFormulaDefinitionComponent implements OnInit, AfterViewInit {
         let varNum = parseInt(digitText);
         if (varNum >= 1 && varNum <= variables.length) {
           varNum--; // 0-based index
-          formulaDefinitionLogic.value = text.substr(0, caretPos - 1) + variables[varNum].name + text.substr(caretPos + digitText.length);
+          formulaDefinitionLogic.value =
+            text.substr(0, caretPos - 1) + variables[varNum].name + text.substr(caretPos + digitText.length);
           newCaretPos = caretPos + variables[varNum].name.length;
         }
       }
@@ -188,9 +185,8 @@ export class EditFormulaDefinitionComponent implements OnInit, AfterViewInit {
     return newCaretPos;
   }
 
-
   getCaretPosition(ctrl: HTMLInputElement) {
-    return { start: ctrl.selectionStart ?? 0, end: ctrl.selectionStart ?? 0 }
+    return { start: ctrl.selectionStart ?? 0, end: ctrl.selectionStart ?? 0 };
   }
 
   setCaretPosition(ctrl: HTMLInputElement, start: number, end: number) {
@@ -207,7 +203,7 @@ export class EditFormulaDefinitionComponent implements OnInit, AfterViewInit {
   }
 
   onUnitEntered() {
-    this.unitLogic.errorCode = "";
+    this.unitLogic.errorCode = '';
     if (this.unitLogic.hasValue) {
       const value = this.unitSearchProvider.getEnteredValue(this.unitLogic.value);
       if (!value) {
@@ -227,13 +223,13 @@ export class EditFormulaDefinitionComponent implements OnInit, AfterViewInit {
     const diffUnit = value !== this.unit;
 
     if (diffUnit) {
-      this.updateUnit();//AndFormula();
+      this.updateUnit(); //AndFormula();
     }
   }
 
   updateDefinition() {
     const changes = new FormulaDefinitionChanges(this.id);
-    const definition = this.formulaDefinitionLogic.hasValue ? this.formulaDefinitionLogic.value : "";
+    const definition = this.formulaDefinitionLogic.hasValue ? this.formulaDefinitionLogic.value : '';
 
     changes.formulaDefinition = definition;
     this.onChanges.emit(changes);
@@ -241,7 +237,7 @@ export class EditFormulaDefinitionComponent implements OnInit, AfterViewInit {
 
   updateUnit() {
     const changes = new FormulaDefinitionChanges(this.id);
-    const unit = this.unitLogic.hasValue ? this.unitLogic.value : "";
+    const unit = this.unitLogic.hasValue ? this.unitLogic.value : '';
 
     changes.unit = unit;
     this.onChanges.emit(changes);

@@ -17,7 +17,15 @@ import {
 @Component({
   selector: 'fabui-project-list-controls',
   standalone: true,
-  imports: [RouterModule, TranslocoModule, FabuiModusWcText, FabuiModusWcSelect, ModusWcButton, ModusWcIcon, ModusWcButtonGroup],
+  imports: [
+    RouterModule,
+    TranslocoModule,
+    FabuiModusWcText,
+    FabuiModusWcSelect,
+    ModusWcButton,
+    ModusWcIcon,
+    ModusWcButtonGroup,
+  ],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
@@ -32,9 +40,7 @@ export class ProjectListControlsComponent {
   private readonly defaultSearchFields: KeywordSearchField[] = ['name', 'number'];
   readonly viewMode: InputSignal<'grid' | 'list' | 'table'> = input<'grid' | 'list' | 'table'>('grid');
   readonly searchTerm: InputSignal<string> = input('');
-  readonly searchFields: InputSignal<KeywordSearchField[]> = input<KeywordSearchField[]>([
-    ...this.defaultSearchFields,
-  ]);
+  readonly searchFields: InputSignal<KeywordSearchField[]> = input<KeywordSearchField[]>([...this.defaultSearchFields]);
   readonly searchTags: InputSignal<string[]> = input<string[]>([]);
   readonly sortField: InputSignal<SortFieldKey> = input<SortFieldKey>('name');
   readonly sortOrder: InputSignal<SortOrder> = input<SortOrder>('asc');
@@ -48,7 +54,7 @@ export class ProjectListControlsComponent {
     company: 'Company',
     createdat: 'Create Date',
     description: 'Description',
-    estimatedcompletion: 'Estimated Completion',
+    estimatedcompletion: 'End Date',
     'generalcontractor.name': 'General Contractor',
     jobsitecity: 'Jobsite City',
     jobsitecountry: 'Jobsite Country',
@@ -156,8 +162,7 @@ export class ProjectListControlsComponent {
   private normalizeSearchFields(value: unknown): KeywordSearchField[] {
     if (Array.isArray(value)) {
       return value.filter(
-        (entry): entry is KeywordSearchField =>
-          typeof entry === 'string' && isKeywordSearchField(entry)
+        (entry): entry is KeywordSearchField => typeof entry === 'string' && isKeywordSearchField(entry)
       );
     }
 

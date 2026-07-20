@@ -45,5 +45,4 @@ export class UserSettingsService {
     this.mepToastService.error('Something went wrong. Please try again later.');
     return throwError(() => error);
   }
-  
 }

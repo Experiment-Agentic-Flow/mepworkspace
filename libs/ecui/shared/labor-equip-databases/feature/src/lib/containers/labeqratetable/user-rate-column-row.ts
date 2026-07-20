@@ -1,4 +1,8 @@
-import { MemberUserRate, UserRateColumn, LabEqUserRateColumnType } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import {
+  MemberUserRate,
+  UserRateColumn,
+  LabEqUserRateColumnType,
+} from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { TextInputLogic, TextInputLogicMode, TextInputValidator } from '@hcworkspace/ecui/ui-common';
 
 export class UserRateColumnRow {
@@ -22,7 +26,9 @@ export class UserRateColumnRow {
     this.columnPercentLogic = new TextInputLogic(TextInputLogicMode.FloatingPoint);
     // Floating point has a default of right aligned, but we want left aligned for this column in order to align with other fields
     this.columnPercentLogic.textAlign = 'left';
-    this.columnPercentLogic.setInitialValue(userRateColumn.value != null && userRateColumn.value !== 0 ? String(userRateColumn.value) : '');
+    this.columnPercentLogic.setInitialValue(
+      userRateColumn.value != null && userRateColumn.value !== 0 ? String(userRateColumn.value) : ''
+    );
     this.nameLogic.validatorKey = () => this.validateNameKey();
     this.nameLogic.validatorBlur = () => this.validateNameBlur();
   }

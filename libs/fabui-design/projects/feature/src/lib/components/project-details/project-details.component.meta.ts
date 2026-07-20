@@ -13,14 +13,14 @@ export const meta: ComponentMeta = {
     'Tab navigation must support keyboard arrow keys',
     'Back button needs descriptive aria-label',
     'File list items need accessible names',
-    'Loading overlay must announce to screen readers'
+    'Loading overlay must announce to screen readers',
   ],
   analytics: [
     'project_details_viewed',
     'project_tab_changed',
     'project_viewer_opened',
     'project_file_clicked',
-    'project_model_loaded'
+    'project_model_loaded',
   ],
-  relatedScenarios: []
+  relatedScenarios: [],
 };

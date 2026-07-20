@@ -2,73 +2,73 @@
 TODO: Factor out for sharing?
 */
 .cost-library-card-image {
-    width: 272px;
-    height: 163px;
-    background-color: #f9f9fb;
-    position: relative;
-    cursor: pointer;
+  width: 272px;
+  height: 163px;
+  background-color: #f9f9fb;
+  position: relative;
+  cursor: pointer;
 }
 
 .cost-library-card {
-    margin-bottom: 12px;
-    border-radius: 2px;
-    box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2);
-    height: 240px;
-    transition: 0.3s;
-    width: 272px;
-    background-color: #ffffff;
+  margin-bottom: 12px;
+  border-radius: 2px;
+  box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2);
+  height: 240px;
+  transition: 0.3s;
+  width: 272px;
+  background-color: #ffffff;
 }
 .cost-library-card:hover {
-    box-shadow: 0 8px 16px 0 rgba(0, 0, 0, 0.2);
+  box-shadow: 0 8px 16px 0 rgba(0, 0, 0, 0.2);
 }
 
 .cost-library-card-container {
-    -webkit-flex-wrap: wrap;
-    display: -webkit-box;
-    display: flex;
-    flex-wrap: wrap;
-    padding-left: 9px;
-    padding-top: 8px;
-    cursor: default;
+  -webkit-flex-wrap: wrap;
+  display: -webkit-box;
+  display: flex;
+  flex-wrap: wrap;
+  padding-left: 9px;
+  padding-top: 8px;
+  cursor: default;
 }
 
 .cost-library-info {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    width: 100%;
-    font-size: 14px;
-    font-weight: normal;
-    color: #363545;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  width: 100%;
+  font-size: 14px;
+  font-weight: normal;
+  color: #363545;
 }
 
-    .cost-library-info .cost-library-owner-info {
-        font-family: 'Open Sans', sans-serif;
-        font-size: 13px;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-        font-weight: 400;
-        color: #6A6976;
-    }
+.cost-library-info .cost-library-owner-info {
+  font-family: 'Open Sans', sans-serif;
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 400;
+  color: #6a6976;
+}
 
-    .cost-library-info .cost-library-date-info {
-        font-family: 'Open Sans', sans-serif;
-        font-size: 11px;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-        font-weight: 400;
-        color: #8C8B96;
-        padding-top: 4px;
-    }
+.cost-library-info .cost-library-date-info {
+  font-family: 'Open Sans', sans-serif;
+  font-size: 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 400;
+  color: #8c8b96;
+  padding-top: 4px;
+}
 
 .cost-library-name {
-    height: 19.1px;
-    width: 235.71px;
-    color: #363545;
-    font-family: 'Open Sans', sans-serif;
-    font-size: 16px;
-    line-height: 19px;
-    font-weight: 600;
+  height: 19.1px;
+  width: 235.71px;
+  color: #363545;
+  font-family: 'Open Sans', sans-serif;
+  font-size: 16px;
+  line-height: 19px;
+  font-weight: 600;
 }

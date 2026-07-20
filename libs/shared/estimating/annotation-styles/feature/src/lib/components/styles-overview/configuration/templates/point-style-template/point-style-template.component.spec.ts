@@ -11,9 +11,7 @@ describe('PointStyleTemplateComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [PointStyleTemplateComponent, DxTemplateTestDoubleDirective],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 

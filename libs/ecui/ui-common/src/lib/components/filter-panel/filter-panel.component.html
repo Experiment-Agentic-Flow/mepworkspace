@@ -1,14 +1,23 @@
-<div class="mt-3 mb-3" *transloco="let tl; read:'filteringPanel'">
+<div class="mt-3 mb-3" *transloco="let tl; read: 'filteringPanel'">
   <div>
-    <div class="row mb-2" [style.border-bottom]="filters.length == 0? '1px solid #eaeaef' : 'inherit'">
-      <div id="addNewFilterButton" class="col-auto pr-3 focus-button mt-3 mb-3" title="{{tl('addFilter')}}" tabindex="0"
+    <div class="row mb-2" [style.border-bottom]="filters.length == 0 ? '1px solid #eaeaef' : 'inherit'">
+      <div
+        id="addNewFilterButton"
+        class="col-auto pr-3 focus-button mt-3 mb-3"
+        title="{{ tl('addFilter') }}"
+        tabindex="0"
         [class.disabled]="disabled"
-        (click)="addNewRow()" click-on-enter-or-space>
+        (click)="addNewRow()"
+        click-on-enter-or-space
+      >
         <div id="add-filter-group" class="row align-items-center">
-          <i id="add-circle-icon" ngClass="ticons ticons ticons-add_circle" class="col-auto"
-          style="line-height: inherit !important; font-size:23px"></i>
-          <span style="font-size: 12px; padding-left: 5px;"
-          class="col-auto">{{tl('addFilter')}}</span>
+          <i
+            id="add-circle-icon"
+            ngClass="ticons ticons ticons-add_circle"
+            class="col-auto"
+            style="line-height: inherit !important; font-size: 23px"
+          ></i>
+          <span style="font-size: 12px; padding-left: 5px" class="col-auto">{{ tl('addFilter') }}</span>
         </div>
       </div>
     </div>
@@ -17,11 +26,24 @@
     <div>
       @for (filter of visibleFilters; track filter; let row = $index) {
         <div #divRow>
-          @if ( ! filter.isHidden) {
-            <twineworkspace-filter-row [editingInfo]="filter" [allEditingInfo]="filters" [row]="row" [divRow]="divRow" [isActiveState]= "isActiveState"
-              [fieldInfoDisplayCategories]="fieldInfoDisplayCategories" [showTrashIcon]="showTrashIcon" (filterCreated)="updateRow($event)"
-              (andToggled)="editingInfoUpdated.emit([filter.condition, $event])" (filterChanged)="onFilterChanged(filter, $event)" (filterRemoved)="filterRemoved.emit($event)"
-              [isCssNoBorder]="isCssNoBorder" [includeMagicLabel]="includeMagicLabel"  [alwaysShowLabel]="alwaysShowLabel" [label]="label">
+          @if (!filter.isHidden) {
+            <twineworkspace-filter-row
+              [editingInfo]="filter"
+              [allEditingInfo]="filters"
+              [row]="row"
+              [divRow]="divRow"
+              [isActiveState]="isActiveState"
+              [fieldInfoDisplayCategories]="fieldInfoDisplayCategories"
+              [showTrashIcon]="showTrashIcon"
+              (filterCreated)="updateRow($event)"
+              (andToggled)="editingInfoUpdated.emit([filter.condition, $event])"
+              (filterChanged)="onFilterChanged(filter, $event)"
+              (filterRemoved)="filterRemoved.emit($event)"
+              [isCssNoBorder]="isCssNoBorder"
+              [includeMagicLabel]="includeMagicLabel"
+              [alwaysShowLabel]="alwaysShowLabel"
+              [label]="label"
+            >
             </twineworkspace-filter-row>
           }
         </div>
@@ -34,8 +56,9 @@
       iconWidth="60px"
       [isHorizontal]="false"
       maxTextWidth="320px"
-      [title]="(disabled && disabledEmptyStateData) ? disabledEmptyStateData.title : emptyStateData.title"
-      [innerText]="(disabled && disabledEmptyStateData) ? disabledEmptyStateData.innerText : emptyStateData.innerText">
+      [title]="disabled && disabledEmptyStateData ? disabledEmptyStateData.title : emptyStateData.title"
+      [innerText]="disabled && disabledEmptyStateData ? disabledEmptyStateData.innerText : emptyStateData.innerText"
+    >
     </twineworkspace-empty-state>
   }
 </div>

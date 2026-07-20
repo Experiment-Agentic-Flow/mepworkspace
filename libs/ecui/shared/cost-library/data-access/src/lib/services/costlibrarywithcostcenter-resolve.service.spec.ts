@@ -16,21 +16,24 @@ describe('CostLibraryWithCostCenterResolverService', () => {
 
     const costLibrariesFacadeStub: CostLibrariesFacade = <any>{
       loaded$: loaded$,
-      costLibrariesWithCostCenters() {}
+      costLibrariesWithCostCenters() {},
     };
 
     TestBed.configureTestingModule({
       providers: [
         CostLibraryWithCostCenterResolverService,
         { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadeStub },
-        provideMockActions(() => actions$)
-      ]
+        provideMockActions(() => actions$),
+      ],
     });
   });
 
   describe('component creation', () => {
-    it('should be created', () => { // COVERAGE_ONLY
-      const service: CostLibraryWithCostCenterResolverService = TestBed.inject(CostLibraryWithCostCenterResolverService);
+    it('should be created', () => {
+      // COVERAGE_ONLY
+      const service: CostLibraryWithCostCenterResolverService = TestBed.inject(
+        CostLibraryWithCostCenterResolverService
+      );
       expect(service).toBeTruthy();
     });
   });
@@ -53,7 +56,9 @@ describe('CostLibraryWithCostCenterResolverService', () => {
 
       service.resolve().subscribe({
         next: (value) => emittedValues.push(value as boolean),
-        complete: () => { isCompleted = true; }
+        complete: () => {
+          isCompleted = true;
+        },
       });
 
       actions$.next(new CostLibrariesLoaded(<any>{}));
@@ -69,7 +74,9 @@ describe('CostLibraryWithCostCenterResolverService', () => {
 
       service.resolve().subscribe({
         next: () => {},
-        error: (err) => { caughtError = err; }
+        error: (err) => {
+          caughtError = err;
+        },
       });
 
       const errorAction = new CostLibrariesLoadError(<any>{});

@@ -44,10 +44,8 @@ import {
   NAVIGATION_STATE_SERVICE,
   SharedApplicationNavigationFeatureModule,
 } from '@hcworkspace/shared/application/navigation/feature';
-import {
-  StateService as DistributorManagementFeatureStateServiceInterface,
-  SharedContentDistributorManagementFeatureModule,
-} from '@hcworkspace/shared/content/distributor/management/feature';
+import { SharedContentDistributorManagementFeatureModule } from '@hcworkspace/shared/content/distributor/management/feature';
+import { DISTRIBUTOR_MANAGEMENT_CONFIG } from '@hcworkspace/shared/content/distributor/management/feature';
 import {
   SharedContentDistributorPricingFeatureModule,
   StateService as SharedContentPricingStateServiceInterface,
@@ -73,6 +71,7 @@ import { SharedEstimatingContentProviderTrimbleLibraryDataAccessModule } from '@
 import { SharedEstimatingContentProviderTrimbleLibraryFeatureModule } from '@hcworkspace/shared/estimating/content-provider/trimble-library/feature';
 import { SharedEstimatingContentProviderWorkbenchAssembliesFeatureModule } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/feature';
 import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/content/assembly-library/api';
+import { TRIMBLE_SEARCH_PROVIDER_CONFIGS } from '@hcworkspace/shared/estimating/content/item-library/feature';
 import {
   CustomAssembliesApiService,
   SharedAssembliesDataAccessModule,
@@ -103,10 +102,7 @@ import {
   StateService as FavoriteListsFeatureStateServiceInterface,
   SharedEstimatingFavoriteListsFeatureModule,
 } from '@hcworkspace/shared/estimating/content/favorites/feature';
-import {
-  StateService as ItemLibraryFeatureStateServiceInterface,
-  SharedEstimatingItemLibraryFeatureModule,
-} from '@hcworkspace/shared/estimating/content/item-library/feature';
+import { SharedEstimatingItemLibraryFeatureModule } from '@hcworkspace/shared/estimating/content/item-library/feature';
 import { SharedEstimatingItemLibraryUtilModule } from '@hcworkspace/shared/estimating/content/item-library/util';
 import { DrawingsNavigationService } from '@hcworkspace/shared/estimating/drawings/feature';
 import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
@@ -191,9 +187,7 @@ import { scalesConfig } from './module-configs/scales.config';
 import { sharedEstimatingDrawingsConfig } from './module-configs/shared-estimating-drawings.config';
 import { userSettingsConfig } from './module-configs/user-settings.config';
 import { viewsConfig } from './module-configs/views.config';
-import { DistributorManagementFeatureStateService } from './module-services/distributor-management-feature-state.service';
 import { FavoriteListsFeatureStateService } from './module-services/favorite-lists-feature-state.service';
-import { ItemLibraryFeatureStateService } from './module-services/item-library-feature-state.service';
 import { NavigationStateService } from './module-services/navigation-state.service';
 import { SharedAnnotationStateService } from './module-services/shared-annotations-state.service';
 import { SharedAutocountFeatureStateService } from './module-services/shared-autocount-feature-state.service';
@@ -219,6 +213,8 @@ import { NavigationService } from './services/navigation.service';
 import { stateSanitizer } from './stateSanitizer';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
 import { provideUserProfileConfig, UserProfileConfig } from '@hcworkspace/shared/user-profile/api';
+import { of } from 'rxjs';
+import { TrimbleContentExplorerSearchConfigFactory } from './services/factories/trimble-content-explorer-search-config.factory';
 import { LOGIN_ORCHESTRATION_SKU } from '@hcworkspace/shared/application/login-orchestration/data-access';
 
 
@@ -228,8 +224,22 @@ const providers: EnvironmentProviders | Provider = [
     useFactory: () => env.environment.type,
   },
   {
+    provide: DISTRIBUTOR_MANAGEMENT_CONFIG,
+    useFactory: () => ({
+      showRelationsAdditionalColumns$: of(env.environment.features.showRelationsAdditionalColumns),
+      requestSupplierFromAddress: env.environment.requestSupplierFromAddress,
+      requestSupplierFromName: env.environment.requestSupplierFromName,
+      requestSupplierToAddress: env.environment.requestSupplierToAddress,
+      requestSupplierToName: env.environment.requestSupplierToName,
+    }),
+  },
+  {
     provide: ENVIRONMENT_REGION,
     useFactory: () => env.environment.region,
+  },
+  {
+    provide: TRIMBLE_SEARCH_PROVIDER_CONFIGS,
+    useFactory: () => inject(TrimbleContentExplorerSearchConfigFactory).getSearchConfigs(),
   },
   {
     provide: TERMS_CONFIG_COMMON_TAG,
@@ -308,6 +318,7 @@ const providers: EnvironmentProviders | Provider = [
     return {
       feature_addersElevation: featureFlagsApi.getFlagStatus('TruEst_LC_AddersElevation'),
       feature_areaTool: featureFlagsApi.getFlagStatus('TruEst_LC_AreaAnnotation'),
+      feature_debugPanel: featureFlagsApi.getFlagStatus('LC_DebugTools'),
       feature_mergeSplit: featureFlagsApi.getFlagStatus('TruEst_LC_MergeSplitAnnotations'),
       feature_multiPage: featureFlagsApi.getFlagStatus('TruEst_LC_MultiPageRuns'),
       feature_ai_takeoff_receptacles: featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffReceptacles'),
@@ -351,10 +362,6 @@ const providers: EnvironmentProviders | Provider = [
   {
     provide: ProjectSharedFeatureStateServiceInterface,
     useExisting: ProjectsSharedFeatureStateService,
-  },
-  {
-    provide: DistributorManagementFeatureStateServiceInterface,
-    useExisting: DistributorManagementFeatureStateService,
   },
   {
     provide: ViewsDataAccessStateServiceInterface,
@@ -406,7 +413,6 @@ const providers: EnvironmentProviders | Provider = [
     provide: SharedEstimatingContentProviderFavoriteListsFeatureStateServiceInterface,
     useExisting: SharedEstimatingContentProviderFavoriteListsFeatureStateService,
   },
-  { provide: ItemLibraryFeatureStateServiceInterface, useExisting: ItemLibraryFeatureStateService },
   provideDrawingsConfig(() => {
     // Presence of `delegateScaleChangeHandling` is used as a boolean flag by DrawingsConfigService.
     // Provide a no-op to indicate delegation is configured without dispatching actions.

@@ -39,7 +39,14 @@ describe('DefineTakeoffItemsComponent', () => {
           groupingDefinition: ['A', 'B'],
           selectedItemTypes: [],
           activeProperties: [...mockActiveProperties],
-          activeVersion: { connectVersionId: '1', connectFileId: '', name: 'Model1', versionNumber: 1, isModelConverted: false, uploadedAt: '' },
+          activeVersion: {
+            connectVersionId: '1',
+            connectFileId: '',
+            name: 'Model1',
+            versionNumber: 1,
+            isModelConverted: false,
+            uploadedAt: '',
+          },
           versions: [],
         } as Model3D,
         {
@@ -49,7 +56,14 @@ describe('DefineTakeoffItemsComponent', () => {
           groupingDefinition: ['A'],
           selectedItemTypes: [],
           activeProperties: [...mockActiveProperties],
-          activeVersion: { connectVersionId: '1', connectFileId: '', name: 'Model2', versionNumber: 1, isModelConverted: false, uploadedAt: '' },
+          activeVersion: {
+            connectVersionId: '1',
+            connectFileId: '',
+            name: 'Model2',
+            versionNumber: 1,
+            isModelConverted: false,
+            uploadedAt: '',
+          },
           versions: [],
         } as Model3D,
       ]),
@@ -67,9 +81,7 @@ describe('DefineTakeoffItemsComponent', () => {
           },
         }),
       ],
-      providers: [{ provide: ModelsApi, useValue: mockModelsApi },
-        provideZoneChangeDetection()
-      ],
+      providers: [{ provide: ModelsApi, useValue: mockModelsApi }, provideZoneChangeDetection()],
       schemas: [NO_ERRORS_SCHEMA], // Added to handle unknown properties like 'translocoRead'
     }).compileComponents();
 
@@ -130,7 +142,14 @@ describe('DefineTakeoffItemsComponent', () => {
           groupingDefinition: undefined,
           selectedItemTypes: [],
           activeProperties: [...mockActiveProperties],
-          activeVersion: { connectVersionId: '1', connectFileId: '', name: 'ModelWithoutDefinition', versionNumber: 1, isModelConverted: false, uploadedAt: '' },
+          activeVersion: {
+            connectVersionId: '1',
+            connectFileId: '',
+            name: 'ModelWithoutDefinition',
+            versionNumber: 1,
+            isModelConverted: false,
+            uploadedAt: '',
+          },
           versions: [],
         } as Model3D,
       ]);
@@ -164,7 +183,6 @@ describe('DefineTakeoffItemsComponent', () => {
       // Assert
       expect(button.nativeElement.disabled).toBeTrue();
       expect(component.openDefineTakeoffItemsModal).not.toHaveBeenCalled();
-
     });
 
     it('should allow openDefineTakeoffItemsModal to be called when button is enabled', () => {

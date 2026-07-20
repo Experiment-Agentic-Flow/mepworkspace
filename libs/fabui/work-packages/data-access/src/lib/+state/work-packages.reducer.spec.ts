@@ -58,10 +58,7 @@ describe('workPackagesReducer', () => {
   });
 
   it('should set error on getAllWorkPackagesFailure', () => {
-    const state = workPackagesReducer(
-      initialState,
-      WorkPackagesActions.getAllWorkPackagesFailure({ error: 'failed' })
-    );
+    const state = workPackagesReducer(initialState, WorkPackagesActions.getAllWorkPackagesFailure({ error: 'failed' }));
 
     expect(state.loading).toBe(false);
     expect(state.error).toBe('failed');
@@ -98,8 +95,14 @@ describe('workPackagesReducer', () => {
   it('should handle getWorkPackage lifecycle', () => {
     const loadingState = workPackagesReducer(initialState, WorkPackagesActions.getWorkPackage({ id: 'wp-1' }));
     const loaded = createWorkPackage({ id: 'wp-1', name: 'MEP-100' });
-    const successState = workPackagesReducer(loadingState, WorkPackagesActions.getWorkPackageSuccess({ workPackage: loaded }));
-    const failureState = workPackagesReducer(successState, WorkPackagesActions.getWorkPackageFailure({ error: 'single failed' }));
+    const successState = workPackagesReducer(
+      loadingState,
+      WorkPackagesActions.getWorkPackageSuccess({ workPackage: loaded })
+    );
+    const failureState = workPackagesReducer(
+      successState,
+      WorkPackagesActions.getWorkPackageFailure({ error: 'single failed' })
+    );
 
     expect(loadingState.loading).toBe(true);
     expect(loadingState.error).toBeNull();
@@ -158,10 +161,7 @@ describe('workPackagesReducer', () => {
   it('should append created item and set createSuccess on createWorkPackageSuccess', () => {
     const workPackage = createWorkPackage({ id: 'wp-created' });
 
-    const state = workPackagesReducer(
-      initialState,
-      WorkPackagesActions.createWorkPackageSuccess({ workPackage })
-    );
+    const state = workPackagesReducer(initialState, WorkPackagesActions.createWorkPackageSuccess({ workPackage }));
 
     expect(state.workPackages).toEqual([workPackage]);
     expect(state.createSuccess).toEqual(workPackage);
@@ -169,7 +169,10 @@ describe('workPackagesReducer', () => {
   });
 
   it('should set error on createWorkPackageFailure', () => {
-    const state = workPackagesReducer(initialState, WorkPackagesActions.createWorkPackageFailure({ error: 'create failed' }));
+    const state = workPackagesReducer(
+      initialState,
+      WorkPackagesActions.createWorkPackageFailure({ error: 'create failed' })
+    );
 
     expect(state.loading).toBe(false);
     expect(state.error).toBe('create failed');
@@ -208,7 +211,10 @@ describe('workPackagesReducer', () => {
   });
 
   it('should set error on updateWorkPackageFailure', () => {
-    const state = workPackagesReducer(initialState, WorkPackagesActions.updateWorkPackageFailure({ error: 'update failed' }));
+    const state = workPackagesReducer(
+      initialState,
+      WorkPackagesActions.updateWorkPackageFailure({ error: 'update failed' })
+    );
 
     expect(state.loading).toBe(false);
     expect(state.error).toBe('update failed');
@@ -234,10 +240,7 @@ describe('workPackagesReducer', () => {
       workPackages: [createWorkPackage({ id: 'wp-1' }), createWorkPackage({ id: 'wp-2' })],
     };
 
-    const state = workPackagesReducer(
-      populated,
-      WorkPackagesActions.deleteWorkPackageSuccess({ id: 'wp-1' })
-    );
+    const state = workPackagesReducer(populated, WorkPackagesActions.deleteWorkPackageSuccess({ id: 'wp-1' }));
 
     expect(state.workPackages.map((wp) => wp.id)).toEqual(['wp-2']);
     expect(state.deleteSuccess).toBe('wp-1');
@@ -245,7 +248,10 @@ describe('workPackagesReducer', () => {
   });
 
   it('should set error on deleteWorkPackageFailure', () => {
-    const state = workPackagesReducer(initialState, WorkPackagesActions.deleteWorkPackageFailure({ error: 'delete failed' }));
+    const state = workPackagesReducer(
+      initialState,
+      WorkPackagesActions.deleteWorkPackageFailure({ error: 'delete failed' })
+    );
 
     expect(state.loading).toBe(false);
     expect(state.error).toBe('delete failed');
@@ -268,5 +274,3 @@ describe('workPackagesReducer', () => {
     expect(state.error).toBeNull();
   });
 });
-
-

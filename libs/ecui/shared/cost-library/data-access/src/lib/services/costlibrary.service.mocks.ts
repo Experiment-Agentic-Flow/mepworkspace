@@ -33,7 +33,7 @@ export class MockCostLibraryItemService extends MockCrudService {
   getFileImage(url: string): any {
     return this.http
       .get(url, {
-        responseType: 'blob'
+        responseType: 'blob',
       })
       .pipe(
         map((res: any) => {

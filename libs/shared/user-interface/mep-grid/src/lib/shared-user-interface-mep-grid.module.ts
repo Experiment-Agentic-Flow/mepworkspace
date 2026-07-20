@@ -48,7 +48,7 @@ import { MepGridCellComponent } from './components/mep-grid/templates/mep-grid-c
     GridFiltersCountComponent,
     SharedUserInterfaceMepGridNotificationsModule,
     CommonCellTemplatesComponent,
-    MepGridCellComponent
+    MepGridCellComponent,
   ],
   declarations: [
     MEPGridComponent,

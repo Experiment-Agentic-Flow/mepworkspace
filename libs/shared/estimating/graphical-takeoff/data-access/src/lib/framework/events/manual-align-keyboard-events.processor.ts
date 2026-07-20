@@ -19,9 +19,7 @@ export class ManualAlignKeyboardEventsProcessor {
       return;
     }
 
-    const step = e.shiftKey
-      ? ManualAlignKeyboardEventsProcessor.STEP_LARGE
-      : ManualAlignKeyboardEventsProcessor.STEP;
+    const step = e.shiftKey ? ManualAlignKeyboardEventsProcessor.STEP_LARGE : ManualAlignKeyboardEventsProcessor.STEP;
 
     switch (e.key) {
       case 'ArrowUp':

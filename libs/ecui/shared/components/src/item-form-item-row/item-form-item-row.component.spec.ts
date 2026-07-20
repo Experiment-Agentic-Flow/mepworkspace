@@ -11,15 +11,11 @@ import { Store } from '@ngrx/store';
 import { ItemFormItemRowComponent } from './item-form-item-row.component';
 //TODO: Import should start with @hcworkspace/ecui/
 import { CostCenter } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import {
-  ItemRow,
-  ItemRowCollections,
-  ItemUpdate
-} from '@hcworkspace/ecui/shared/cost-library/feature';
+import { ItemRow, ItemRowCollections, ItemUpdate } from '@hcworkspace/ecui/shared/cost-library/feature';
 
 import { CostType } from '@hcworkspace/ecui/shared/cost-types/model';
 import { CostTypeTemplates } from '@hcworkspace/ecui/shared/cost-types/model';
-import { CostLibraryConfig} from '@hcworkspace/ecui/shared/cost-library-service/data-access';
+import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
 import {
   MockCostLibraryItemService,
   CostLibraryItemService,
@@ -27,18 +23,30 @@ import {
   ItemFieldNames,
   Item,
   Item as ItemVM,
-  Cost as CostItem
+  Cost as CostItem,
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { Observable, of, throwError } from 'rxjs';
-import { WbsType as WbsTypeEst, Estimate, EstimateItem, EstimateComponent } from '@hcworkspace/ecui/shared/estimates/feature';
+import {
+  WbsType as WbsTypeEst,
+  Estimate,
+  EstimateItem,
+  EstimateComponent,
+} from '@hcworkspace/ecui/shared/estimates/feature';
 import { WbsItem as WbsItemEst } from '@hcworkspace/ecui/shared/estimates/feature';
 import { TestHelper } from '@hcworkspace/ecui/ui-common';
 import { FieldPath, RepositoryByKey, TextInputRules, TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
 import { DataEntryMode, DataType } from '@hcworkspace/ecui/utils-common-model';
-import { TextInputLogic, TextInputLogicMode, UiCommonModule, SnackbarEntryMessageType, SnackbarEntryActionType, SnackbarService } from '@hcworkspace/ecui/ui-common';
-import { KeyQuantityType } from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
+import {
+  TextInputLogic,
+  TextInputLogicMode,
+  UiCommonModule,
+  SnackbarEntryMessageType,
+  SnackbarEntryActionType,
+  SnackbarService,
+} from '@hcworkspace/ecui/ui-common';
+import { KeyQuantityType } from '@hcworkspace/ecui/shared/keyquantitytypes/data-access';
 import { WbsHierarchy, WbsItem, WbsType } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { WbsTypeDto } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { UnitRepository, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
@@ -49,7 +57,7 @@ describe('ItemFormItemRowComponent', () => {
   const descriptionText = 'Concrete Slab';
   let addSpy;
   let updateSpy;
-  const repositoryByKeyForUnits = new RepositoryByKey<UnitWithCode>("code");
+  const repositoryByKeyForUnits = new RepositoryByKey<UnitWithCode>('code');
 
   beforeEach(async () => {
     const createComponentStub = <any>{};
@@ -71,19 +79,17 @@ describe('ItemFormItemRowComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
         TranslocoLocaleModule,
-        RouterTestingModule.withRoutes([
-          { path: 'estimates', component: EstimateComponent }
-        ])
+        RouterTestingModule.withRoutes([{ path: 'estimates', component: EstimateComponent }]),
       ],
       providers: [
         { provide: Store },
         { provide: UnitRepository, useFactory: () => unitRepositoryStub },
         { provide: ItemFormItemRowComponent, useFactory: () => createComponentStub },
         { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://service/costlibraries' } },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -91,14 +97,18 @@ describe('ItemFormItemRowComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(ItemFormItemRowComponent);
     component = fixture.componentInstance;
-    localStorage.setItem('selectedFeature',"estimates");
+    localStorage.setItem('selectedFeature', 'estimates');
     const item = new Item();
     const mockCostTypes = CostTypeTemplates.getMockCostTypes();
 
     // https://angular.io/guide/testing#component-with-inputs-and-outputs
 
     // set up inputs and outputs
-    const fieldChanged = new EventEmitter<{ itemRow: ItemRow, item: Item, trackableChangeUpdate: TrackableChangeUpdate }>();
+    const fieldChanged = new EventEmitter<{
+      itemRow: ItemRow;
+      item: Item;
+      trackableChangeUpdate: TrackableChangeUpdate;
+    }>();
     const systemCostTypes = mockCostTypes; //: CostType[] = [];
     //const costItemAdded = new EventEmitter<CostType>();
     //const costItemRemoved = new EventEmitter<CostType>();
@@ -115,7 +125,7 @@ describe('ItemFormItemRowComponent', () => {
       systemCostTypes: systemCostTypes,
       keyQuantityTypes: keyQuantityTypes,
       formulas: formulas,
-      units: units
+      units: units,
     } as ItemRowCollections;
 
     const itemRow = new ItemRow(item, collections, wbsTypes);
@@ -142,20 +152,22 @@ describe('ItemFormItemRowComponent', () => {
     // simulate angular reporting changes to inputs
 
     const itemService = TestBed.inject(CostLibraryItemService);
-    addSpy = jest.spyOn(itemService,"add").mockReturnValue(of({idFieldName: 'fname', imageFieldName:"image"}) as any);
-    updateSpy = jest.spyOn(itemService,"update");
-    updateSpy.mockReturnValue(throwError({status: 404}) as any);
+    addSpy = jest
+      .spyOn(itemService, 'add')
+      .mockReturnValue(of({ idFieldName: 'fname', imageFieldName: 'image' }) as any);
+    updateSpy = jest.spyOn(itemService, 'update');
+    updateSpy.mockReturnValue(throwError({ status: 404 }) as any);
 
     component.ngOnChanges({
-      itemRow: new SimpleChange(undefined, undefined, true)
+      itemRow: new SimpleChange(undefined, undefined, true),
     });
     component.ngOnChanges({
       systemCostTypes: new SimpleChange(undefined, systemCostTypes, true),
-      updated$: new SimpleChange(undefined, systemCostTypes, true)
+      updated$: new SimpleChange(undefined, systemCostTypes, true),
     });
     component.ngOnChanges({
       itemRow: new SimpleChange(undefined, itemRow, true),
-      systemCostTypes: new SimpleChange(undefined, systemCostTypes, true)
+      systemCostTypes: new SimpleChange(undefined, systemCostTypes, true),
     });
 
     let column = {
@@ -165,13 +177,14 @@ describe('ItemFormItemRowComponent', () => {
       format: '',
       align: 'left',
       width: '19%',
-      dataEntryMode: DataEntryMode.CheckboxComboBox
+      dataEntryMode: DataEntryMode.CheckboxComboBox,
     };
 
     component.columnInfos.push(<any>column);
   });
   describe('component creation', () => {
-    it('should create', () => { // COVERAGE_ONLY
+    it('should create', () => {
+      // COVERAGE_ONLY
       expect(component).toBeDefined();
     });
 
@@ -180,7 +193,7 @@ describe('ItemFormItemRowComponent', () => {
 
       const helper = new TestHelper(fixture.debugElement);
 
-      component.dataEntryLogics.forEach(logic => {
+      component.dataEntryLogics.forEach((logic) => {
         const lid = logic.id;
         const elem = helper.getById(logic.id);
         expect(elem).toBeDefined();
@@ -208,7 +221,7 @@ describe('ItemFormItemRowComponent', () => {
 
       expect(component.itemRow.costItems.length).toBe(selectedIds.length * numberOfSelectedCostCenters);
 
-      let matches = component.itemRow.costItems.filter(ci => ci.costType.id === mockCostTypes[1].id);
+      let matches = component.itemRow.costItems.filter((ci) => ci.costType.id === mockCostTypes[1].id);
       expect(matches.length).toBe(1 * numberOfSelectedCostCenters);
 
       // remove a cost
@@ -218,7 +231,7 @@ describe('ItemFormItemRowComponent', () => {
 
       expect(component.itemRow.costItems.length).toBe(selectedIds.length * numberOfSelectedCostCenters);
 
-      matches = component.itemRow.costItems.filter(ci => ci.costType.id === mockCostTypes[1].id);
+      matches = component.itemRow.costItems.filter((ci) => ci.costType.id === mockCostTypes[1].id);
       expect(matches.length).toBe(1 * numberOfSelectedCostCenters);
 
       component.itemService = undefined;
@@ -228,16 +241,16 @@ describe('ItemFormItemRowComponent', () => {
 
       expect(component.itemRow.costItems.length).toBe(selectedIds.length * numberOfSelectedCostCenters);
 
-      matches = component.itemRow.costItems.filter(ci => ci.costType.id === mockCostTypes[1].id);
+      matches = component.itemRow.costItems.filter((ci) => ci.costType.id === mockCostTypes[1].id);
       expect(matches.length).toBe(0);
 
       selectedIds = [mockCostTypes[1].id];
-      component.itemRow.item = new EstimateItem('1','1');
+      component.itemRow.item = new EstimateItem('1', '1');
       component.changeSetOfCostsForItem(selectedIds);
 
       expect(component.itemRow.costItems.length).toBe(selectedIds.length * numberOfSelectedCostCenters);
 
-      matches = component.itemRow.costItems.filter(ci => ci.costType.id === mockCostTypes[1].id);
+      matches = component.itemRow.costItems.filter((ci) => ci.costType.id === mockCostTypes[1].id);
       expect(matches.length).toBe(1 * numberOfSelectedCostCenters);
     });
 
@@ -277,7 +290,7 @@ describe('ItemFormItemRowComponent', () => {
 
       expect(component.itemRow.costItems.length).toBe(selectedIds.length * numberOfSelectedCostCenters);
 
-      const matches = component.itemRow.costItems.filter(ci => ci.costType.id === mockCostTypes[1].id);
+      const matches = component.itemRow.costItems.filter((ci) => ci.costType.id === mockCostTypes[1].id);
       expect(matches.length).toBe(1 * numberOfSelectedCostCenters);
       // if (matches.length) {
       //   expect(matches[0].costCenter.name).toBe(costCenters[0].name);
@@ -289,7 +302,7 @@ describe('ItemFormItemRowComponent', () => {
     it('should retrieve same value from representative UI element when loaded from inputs', () => {
       const helper = new TestHelper(fixture.debugElement);
 
-      component.dataEntryLogics.forEach(logic => {
+      component.dataEntryLogics.forEach((logic) => {
         const id = ItemFormItemRowComponent.generateElementId(component.itemRow, logic.dataEntryInfo.fieldName);
 
         if (logic.dataEntryInfo.dataEntryMode === DataEntryMode.TextInput) {
@@ -317,7 +330,7 @@ describe('ItemFormItemRowComponent', () => {
 
           if (input) {
             const costTypeIds: string[] = [];
-            component.itemRow.costItems.forEach(costItem => {
+            component.itemRow.costItems.forEach((costItem) => {
               if (!costTypeIds.includes(costItem.costType.id)) {
                 costTypeIds.push(costItem.costType.id);
               }
@@ -361,7 +374,7 @@ describe('ItemFormItemRowComponent', () => {
         width: '19%',
         dataEntryMode: DataEntryMode.TextInput,
         rules: new TextInputRules(ItemDto.constraints.code.minLength, ItemDto.constraints.code.maxLength),
-        required: true
+        required: true,
       };
       component.columnInfos.push(<any>columnInfo1);
       component.languageChanged();
@@ -373,13 +386,13 @@ describe('ItemFormItemRowComponent', () => {
       wbsType.name = 'Minor';
 
       const wbs = new WbsItemEst('1', '1');
-      wbs.wbsType = (wbsType as unknown) as WbsTypeEst;
+      wbs.wbsType = wbsType as unknown as WbsTypeEst;
       wbs.wbsTypeId = wbsType.id;
 
       component.itemRow.item['wbsItems'] = {
         getAll: () => {
           return [wbsType.name];
-        }
+        },
       };
 
       component.itemRow.collections.wbsTypes.push(wbsType);
@@ -406,7 +419,7 @@ describe('ItemFormItemRowComponent', () => {
         width: '19%',
         dataEntryMode: DataEntryMode.ComboBox,
         required: true,
-        nonEditable: false
+        nonEditable: false,
       };
 
       const columnInfo4 = {
@@ -418,7 +431,7 @@ describe('ItemFormItemRowComponent', () => {
         width: '19%',
         rules: new TextInputRules(ItemDto.constraints.code.minLength, ItemDto.constraints.code.maxLength),
         required: true,
-        nonEditable: false
+        nonEditable: false,
       };
       component.columnInfos.push(<any>columnInfo4);
 
@@ -436,8 +449,8 @@ describe('ItemFormItemRowComponent', () => {
       component.itemRow.item.keyQuantityType = 'abc';
       component.initFromInputs();
       fixture.detectChanges();
-      const entry = component.dataEntryLogics.find(entry => entry.id === "item:1:keyQuantityType");
-      expect(entry.value).toEqual("abc");
+      const entry = component.dataEntryLogics.find((entry) => entry.id === 'item:1:keyQuantityType');
+      expect(entry.value).toEqual('abc');
     });
   });
 
@@ -460,7 +473,7 @@ describe('ItemFormItemRowComponent', () => {
       component.updated$ = of(updatedItem);
       component.initFromUpdated();
 
-      component.updated$ = throwError("Error");
+      component.updated$ = throwError('Error');
       component.initFromUpdated();
 
       updatedItem.item = new Item();
@@ -473,12 +486,11 @@ describe('ItemFormItemRowComponent', () => {
 
       updatedItem.item.isTaxable = true;
       component.dataEntryLogics[0].isCustomCheckBoxChecked = true;
-      updatedItem.fieldName = "isTaxable";
+      updatedItem.fieldName = 'isTaxable';
       component.initFromUpdated();
       expect(component.dataEntryLogics[0].isCustomCheckBoxChecked).toBeTruthy();
 
       //jest.spyOn(component.updated$,'subscribe').mockReturnValue(throwError("error"));
-
     });
   });
 
@@ -586,7 +598,7 @@ describe('ItemFormItemRowComponent', () => {
 
       fixture.detectChanges();
 
-      component.dataEntryLogics.forEach(logic => {
+      component.dataEntryLogics.forEach((logic) => {
         if (logic.dataEntryInfo.fieldName === fieldName) {
           const id = ItemFormItemRowComponent.generateElementId(component.itemRow, fieldName);
           const newValue = logic.textInputLogic.value + '1'; // change the existing value
@@ -602,7 +614,7 @@ describe('ItemFormItemRowComponent', () => {
 
       fixture.detectChanges();
 
-      component.dataEntryLogics.forEach(logic => {
+      component.dataEntryLogics.forEach((logic) => {
         if (logic.dataEntryInfo.fieldName === fieldName) {
           const id = ItemFormItemRowComponent.generateElementId(component.itemRow, fieldName);
           const newValue = logic.textInputLogic.value + '1'; // change the existing value
@@ -611,7 +623,7 @@ describe('ItemFormItemRowComponent', () => {
       });
 
       component.itemRow.item.code = 'abc123';
-      component.dataEntryLogics.forEach(logic => {
+      component.dataEntryLogics.forEach((logic) => {
         if (logic.dataEntryInfo.fieldName === fieldName) {
           const id = ItemFormItemRowComponent.generateElementId(component.itemRow, fieldName);
           const newValue = logic.textInputLogic.value + '1'; // change the existing value
@@ -623,7 +635,7 @@ describe('ItemFormItemRowComponent', () => {
       // logic.dataChanged will try to save the data
       fixture.detectChanges();
 
-      component.dataEntryLogics.forEach(logic => {
+      component.dataEntryLogics.forEach((logic) => {
         if (logic.dataEntryInfo.fieldName === fieldName) {
           const id = ItemFormItemRowComponent.generateElementId(component.itemRow, fieldName);
           const newValue = logic.textInputLogic === undefined ? '' : logic.textInputLogic.value + '1'; // change the existing value
@@ -638,7 +650,7 @@ describe('ItemFormItemRowComponent', () => {
       // logic.dataChanged will try to save the data
       fixture.detectChanges();
 
-      component.dataEntryLogics.forEach(logic => {
+      component.dataEntryLogics.forEach((logic) => {
         if (logic.dataEntryInfo.fieldName === field) {
           let id = ItemFormItemRowComponent.generateElementId(component.itemRow, fieldName);
           const newValue = []; // change the existing value
@@ -647,22 +659,23 @@ describe('ItemFormItemRowComponent', () => {
       });
     });
 
-    it('should invoke valueChanged callback and handle field changes for cost types, wbs, formulas and estimate items', () => { // COVERAGE_ONLY
+    it('should invoke valueChanged callback and handle field changes for cost types, wbs, formulas and estimate items', () => {
+      // COVERAGE_ONLY
       component['valueChanged']('1', ItemFieldNames.costTypes, DataType.Array, ['Labor', 'Material']);
       component['valueChanged']('1', ItemFieldNames.wbsTypes, DataType.Array, ['Minor', 'JobCostPhase']);
-      component['valueChanged']('1', FieldPath.nameof<Item>("takeoffUnit"), DataType.String, 'sqft');
-      component['valueChanged']('1', FieldPath.nameof<Item>("formulaId"), DataType.String, '123');
-      component['valueChanged']('1', FieldPath.nameof<Item>("keyQuantityType"), DataType.String, 'abc');
+      component['valueChanged']('1', FieldPath.nameof<Item>('takeoffUnit'), DataType.String, 'sqft');
+      component['valueChanged']('1', FieldPath.nameof<Item>('formulaId'), DataType.String, '123');
+      component['valueChanged']('1', FieldPath.nameof<Item>('keyQuantityType'), DataType.String, 'abc');
 
       const formula = new Formula();
       formula.id = '1';
       formula.name = '123';
       component.itemRow.collections.formulas = [formula];
-      component['valueChanged']('1', FieldPath.nameof<Item>("formulaId"), DataType.String, '123');
-      component['valueChanged']('1', FieldPath.nameof<Item>("imageId"), DataType.String, '12');
+      component['valueChanged']('1', FieldPath.nameof<Item>('formulaId'), DataType.String, '123');
+      component['valueChanged']('1', FieldPath.nameof<Item>('imageId'), DataType.String, '12');
 
       component.item.code = undefined;
-      component['valueChanged']('1', FieldPath.nameof<Item>("code"), DataType.String, 'abc');
+      component['valueChanged']('1', FieldPath.nameof<Item>('code'), DataType.String, 'abc');
 
       const keyQuantityType = new KeyQuantityType();
       keyQuantityType.id = 'a';
@@ -673,29 +686,28 @@ describe('ItemFormItemRowComponent', () => {
       const item = new Item();
       component.itemRow.item = item;
       item.id = '1';
-      item.code = 'abc',
-      item.formulaId = '123',
-      item.keyQuantityType = 'abc',
-      item.description = 'Hello there',
-      item.takeoffUnit = 'each',
-      item.memo = 'memo',
-      item.imageName = 'testUrl',
-      item.imageId = '1',
-      item.isTaxable = true,
-      item.costs = {},
-      item.wbsItemsByCode = {}
+      ((item.code = 'abc'),
+        (item.formulaId = '123'),
+        (item.keyQuantityType = 'abc'),
+        (item.description = 'Hello there'),
+        (item.takeoffUnit = 'each'),
+        (item.memo = 'memo'),
+        (item.imageName = 'testUrl'),
+        (item.imageId = '1'),
+        (item.isTaxable = true),
+        (item.costs = {}),
+        (item.wbsItemsByCode = {}));
 
-      component.itemRow.item.wbsItemsByCode = {'101': new WbsItemEst('1','2')};
+      component.itemRow.item.wbsItemsByCode = { '101': new WbsItemEst('1', '2') };
       component['valueChanged']('1', 'description', DataType.String, 'Something completely different');
 
-      component.itemRow.item = new EstimateItem(new Estimate('1','estimate'),'1');
+      component.itemRow.item = new EstimateItem(new Estimate('1', 'estimate'), '1');
       const costItem = new CostItem();
       costItem.unit = 'sqft';
       costItem.costType = new CostType();
       costItem.unitCost = 0;
 
       component['valueChanged']('1', 'costItemsByCode.labor.unit', DataType.String, 'cm');
-
     });
   });
 
@@ -709,7 +721,12 @@ describe('ItemFormItemRowComponent', () => {
 
       component.showSnackbar('test', SnackbarEntryMessageType.Error, SnackbarEntryActionType.None);
       expect(spy).toHaveBeenCalledTimes(1);
-      expect(spy).toHaveBeenCalledWith('Assemblies', SnackbarEntryMessageType.Error, 'test', SnackbarEntryActionType.None);
+      expect(spy).toHaveBeenCalledWith(
+        'Assemblies',
+        SnackbarEntryMessageType.Error,
+        'test',
+        SnackbarEntryActionType.None
+      );
     });
   });
 
@@ -720,18 +737,18 @@ describe('ItemFormItemRowComponent', () => {
       costType.name = 'labor';
       costType.code = '111';
 
-      updateSpy.mockReturnValue(throwError("error") as any);
+      updateSpy.mockReturnValue(throwError('error') as any);
       component.costItemAdd(costType);
 
       const mockCostTypes = CostTypeTemplates.getMockCostTypes();
-      component.itemRow.item = new EstimateItem('1','111');
+      component.itemRow.item = new EstimateItem('1', '111');
       component.itemRow.item.code = '101';
       component.itemRow.item.description = 'estimate 1';
-      component.itemRow.item["estimate"] = new Estimate('1');
+      component.itemRow.item['estimate'] = new Estimate('1');
       component.ngOnChanges({
         itemRow: new SimpleChange(undefined, component.itemRow, true),
-        updated$: new SimpleChange(undefined, mockCostTypes, true)
-      })
+        updated$: new SimpleChange(undefined, mockCostTypes, true),
+      });
       component.costItemAdd(costType);
       component.initFromInputs();
       expect(component.dataEntryLogics[1].showPlaceHolders).toBe(false);
@@ -750,22 +767,21 @@ describe('ItemFormItemRowComponent', () => {
     it('should return selected wbs type ids based on item wbs items when wbs types are configured', () => {
       const item = new Item();
       const wbs = new WbsItem();
-      wbs.id = "1";
-      wbs.code = "101";
-      wbs.name = "wbs";
+      wbs.id = '1';
+      wbs.code = '101';
+      wbs.name = 'wbs';
       wbs.parentWbsItem = undefined;
-      const wbsTypeDto = { id:"1", code: "101", name: "wbs"} as WbsTypeDto;
+      const wbsTypeDto = { id: '1', code: '101', name: 'wbs' } as WbsTypeDto;
       wbs.wbsType = new WbsType(wbsTypeDto);
       wbs.wbsType.wbsHierarchy = new WbsHierarchy();
-      wbs.wbsType.wbsHierarchy.id = "1";
+      wbs.wbsType.wbsHierarchy.id = '1';
 
-      const id = ItemFormItemRowComponent.generateElementId(undefined, "");
-      item.wbsItemsByCode = {"wbs": wbs}
+      const id = ItemFormItemRowComponent.generateElementId(undefined, '');
+      item.wbsItemsByCode = { wbs: wbs };
       expect(component.wbsTypeSelectedIds(item)).toEqual([]);
 
       component.itemRow.collections.wbsTypes.push(new WbsType(wbsTypeDto));
       expect(component.wbsTypeSelectedIds(item).length).toEqual(1);
-
     });
   });
 
@@ -773,40 +789,39 @@ describe('ItemFormItemRowComponent', () => {
     it('should not show snackbar when cost item remove succeeds and show nothing when item is an estimate item', () => {
       const snackbarService = TestBed.inject(SnackbarService);
 
-      const snackBarSpy = jest.spyOn(snackbarService,'show');
+      const snackBarSpy = jest.spyOn(snackbarService, 'show');
 
-      component.itemRow.item = new EstimateItem('1','111');
+      component.itemRow.item = new EstimateItem('1', '111');
       component.itemRow.item.code = '101';
       component.itemRow.item.description = 'estimate 1';
-      component.itemRow.item["estimate"] = new Estimate('1');
+      component.itemRow.item['estimate'] = new Estimate('1');
 
       component.costItemRemove(new CostType());
       updateSpy.mockReturnValue(of({}) as any);
 
       component.costItemRemove(new CostType());
       expect(snackBarSpy).not.toHaveBeenCalled();
-
     });
   });
 
   describe('parseItemIdFromElementId', () => {
     it('should parse item id and field name from generated element id when id is well-formed', () => {
-      let id = ItemFormItemRowComponent.generateElementId({id: "hello"}, "name");
+      let id = ItemFormItemRowComponent.generateElementId({ id: 'hello' }, 'name');
 
-      expect(ItemFormItemRowComponent.parseItemIdFromElementId(id)).toBe("hello");
-      expect(ItemFormItemRowComponent.parseFieldNameFromElementId(id)).toBe("name");
+      expect(ItemFormItemRowComponent.parseItemIdFromElementId(id)).toBe('hello');
+      expect(ItemFormItemRowComponent.parseFieldNameFromElementId(id)).toBe('name');
     });
 
     it('should return empty strings when element id does not match expected format', () => {
-      expect(ItemFormItemRowComponent.parseItemIdFromElementId("not-an-item-id")).toBe("");
-      expect(ItemFormItemRowComponent.parseFieldNameFromElementId("not-an-item-id")).toBe("");
+      expect(ItemFormItemRowComponent.parseItemIdFromElementId('not-an-item-id')).toBe('');
+      expect(ItemFormItemRowComponent.parseFieldNameFromElementId('not-an-item-id')).toBe('');
     });
   });
 
   beforeAll(() => {
-    const unit1 = UnitWithCode.createBasic("sqft", "sqft", "Area", "Length^2");
-    const unit2 = UnitWithCode.createBasic("metre", "metre", "Length", "Length");
-    const unit3 = UnitWithCode.createBasic("ft", "ft", "Length", "Length");
+    const unit1 = UnitWithCode.createBasic('sqft', 'sqft', 'Area', 'Length^2');
+    const unit2 = UnitWithCode.createBasic('metre', 'metre', 'Length', 'Length');
+    const unit3 = UnitWithCode.createBasic('ft', 'ft', 'Length', 'Length');
     repositoryByKeyForUnits.add(unit1);
     repositoryByKeyForUnits.add(unit2);
     repositoryByKeyForUnits.add(unit3);
@@ -814,47 +829,47 @@ describe('ItemFormItemRowComponent', () => {
 
   describe('canConvertUnits', () => {
     it('should return true when units are in same dimension and false when incompatible units are compared', () => {
-      expect(component.canConvertUnits("ft", "metre")).toBe(true);
-      expect(component.canConvertUnits("sqft", "metre")).toBe(false);
-      expect(component.canConvertUnits("ft", "ft")).toBe(true);
+      expect(component.canConvertUnits('ft', 'metre')).toBe(true);
+      expect(component.canConvertUnits('sqft', 'metre')).toBe(false);
+      expect(component.canConvertUnits('ft', 'ft')).toBe(true);
     });
   });
 
   describe('getFormulasForSelect', () => {
     it('should filter formulas by compatible units and prepend a none option when called with takeoff unit set', () => {
-      const formula1 = { id: "f1", name: "f1", unit: "ft"} as Formula;
-      const formula2 = { id: "f2", name: "f2", unit: "metre"} as Formula;
-      const formula3 = { id: "f3", name: "f3", unit: "sqft"} as Formula;
+      const formula1 = { id: 'f1', name: 'f1', unit: 'ft' } as Formula;
+      const formula2 = { id: 'f2', name: 'f2', unit: 'metre' } as Formula;
+      const formula3 = { id: 'f3', name: 'f3', unit: 'sqft' } as Formula;
 
-      component.itemRow.item.takeoffUnit = "ft";
+      component.itemRow.item.takeoffUnit = 'ft';
 
       let result = component.getFormulasForSelect([formula1, formula2, formula3]);
       expect(result.length).toBe(3); //2 + none
       expect(result[0].name).toBe(component.noneItemText); // none formula at index 0
 
-      component.itemRow.item.takeoffUnit = "sqft";
+      component.itemRow.item.takeoffUnit = 'sqft';
 
       result = component.getFormulasForSelect([formula1, formula2, formula3]);
       expect(result.length).toBe(2); // 1 + none
       expect(result[0].name).toBe(component.noneItemText); // none formula at index 0
-      expect(result[1].id).toBe("f3");
+      expect(result[1].id).toBe('f3');
     });
   });
 
   describe('formulaWasSelected', () => {
     it('should return empty string when none formula is selected and formula id when valid formula is selected', () => {
-      const formula1 = { id: "", name: "(none)", unit: ""} as Formula;
-      const formula2 = { id: "f2", name: "f2", unit: "metre"} as Formula;
-      const logic = component.dataEntryLogics.find(del => del.dataEntryInfo.fieldName === "formulaId");
+      const formula1 = { id: '', name: '(none)', unit: '' } as Formula;
+      const formula2 = { id: 'f2', name: 'f2', unit: 'metre' } as Formula;
+      const logic = component.dataEntryLogics.find((del) => del.dataEntryInfo.fieldName === 'formulaId');
 
-      component.noneItemText = "(None)"
+      component.noneItemText = '(None)';
       logic.textInputLogic.setValueDirect(component.noneItemText);
       let result = component.formulaWasSelected(formula1);
-      expect(result).toBe("");
-      expect(logic.textInputLogic.value).toBe("");
+      expect(result).toBe('');
+      expect(logic.textInputLogic.value).toBe('');
 
       result = component.formulaWasSelected(formula2);
-      expect(result).toBe("f2");
+      expect(result).toBe('f2');
     });
   });
 });
