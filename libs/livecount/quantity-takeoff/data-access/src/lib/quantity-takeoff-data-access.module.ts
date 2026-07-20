@@ -28,7 +28,7 @@ import { mergePropertiesReducer, MERGE_PROPERTIES_FEATURE_KEY } from './+state/m
   providers: [
     QuantityTakeoffManagerFacade,
     CustomPropertiesFacade,
-    MergePropertiesFacade
+    MergePropertiesFacade,
     QuantityTakeoffOPFSService,
     { provide: QuantityTakeoffApi, useExisting: QuantityTakeoffApiService },
   ],
