@@ -64,9 +64,7 @@ describe('MyContentMenuService', () => {
   });
 
   describe('Access CraftTable', () => {
-    [
-      { feature: 'FEA-MEP-OTHER' },
-    ].forEach((testCase) =>
+    [{ feature: 'FEA-MEP-OTHER' }].forEach((testCase) =>
       it(`should NOT contain the assemblies sub-menu in myContentManagement when
         feature is ${testCase.feature}`, async () => {
         const licenseFacade = TestBed.inject(LicenseFacade);

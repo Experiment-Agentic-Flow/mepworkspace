@@ -48,5 +48,3 @@ to render against a different drawing. After replacing:
    `SharedDrawingTakeoffProjectId` fields from the active env JSON.
 3. Re-run `Drawing.seed.spec.ts`.
 4. Commit the updated `foundation-grid.pdf`.
-
-

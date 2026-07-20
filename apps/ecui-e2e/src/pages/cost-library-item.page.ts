@@ -61,33 +61,33 @@ export class CostLibraryItemPage extends BasePage {
 
   constructor(page: Page) {
     super(page);
-    this.spinner                   = page.locator('.spinner-container');
+    this.spinner = page.locator('.spinner-container');
     // #title-header-text (combo-title) is commented out (MEPTW-3566).
     // The Settings panel renders the library name via <text-input [id]="'name-'">,
     // which produces <input id="name-"> — assert with toHaveValue(), not toHaveText().
-    this.titleHeader               = page.locator('[id="name-"]');
-    this.createButton              = page.getByRole('button', { name: /create/i });
-    this.itemCodeInput             = page.getByRole('textbox', { name: /item code/i });
-    this.itemCodeField             = page.locator('[data-test-field="edit-item-code"]');
-    this.descriptionField          = page.locator('[data-test-field="edit-item-description"]');
-    this.partNumberField           = page.locator('[data-test-field="edit-item-partNumber"]');
-    this.costTypesButton           = page.locator('[data-test-field="edit-item-costTypes-button"]');
-    this.costTypesList             = page.locator('[data-test-field="edit-item-costTypes-list"]');
-    this.takeoffUnitInput          = page.locator('[data-test-field="edit-item-takeoffUnit"]');
-    this.takeoffUnitDropdown       = page.locator('#item\\:\\:takeoffUnitDropDown');
-    this.formulaInput              = page.locator('[data-test-field="edit-item-formulaId"]');
-    this.formulaDropdown           = page.locator('#item\\:\\:formulaIdDropDown');
-    this.costsTab                  = page.locator('[datatestfield="costs-tab"]');
+    this.titleHeader = page.locator('[id="name-"]');
+    this.createButton = page.getByRole('button', { name: /create/i });
+    this.itemCodeInput = page.getByRole('textbox', { name: /item code/i });
+    this.itemCodeField = page.locator('[data-test-field="edit-item-code"]');
+    this.descriptionField = page.locator('[data-test-field="edit-item-description"]');
+    this.partNumberField = page.locator('[data-test-field="edit-item-partNumber"]');
+    this.costTypesButton = page.locator('[data-test-field="edit-item-costTypes-button"]');
+    this.costTypesList = page.locator('[data-test-field="edit-item-costTypes-list"]');
+    this.takeoffUnitInput = page.locator('[data-test-field="edit-item-takeoffUnit"]');
+    this.takeoffUnitDropdown = page.locator('#item\\:\\:takeoffUnitDropDown');
+    this.formulaInput = page.locator('[data-test-field="edit-item-formulaId"]');
+    this.formulaDropdown = page.locator('#item\\:\\:formulaIdDropDown');
+    this.costsTab = page.locator('[datatestfield="costs-tab"]');
     this.costConversionByUnitField = page.locator('[data-test-field="edit-item-cost-conversionByUnit"]');
-    this.breadcrumb                = page.locator('#bcrumb1');
-    this.settingsButton            = page.locator('[title="Settings"]');
-    this.addCostLibraryButton      = page.locator('#add-cost-libraryButton');
+    this.breadcrumb = page.locator('#bcrumb1');
+    this.settingsButton = page.locator('[title="Settings"]');
+    this.addCostLibraryButton = page.locator('#add-cost-libraryButton');
   }
 
   /**
    * Navigate to the Cost Library detail page and wait for spinner to hide.
    */
-  async goto(costLibraryId = ""): Promise<void> {
+  async goto(costLibraryId = ''): Promise<void> {
     await this.page.goto(`/libraries/costs/${costLibraryId}`);
     await this.spinner.waitFor({ state: 'hidden', timeout: 30_000 });
   }
@@ -171,11 +171,7 @@ export class CostLibraryItemPage extends BasePage {
   awaitCostPatch(pathSuffix: string): Promise<Response> {
     return this.page.waitForResponse(
       (res) => {
-        if (
-          res.request().method() !== 'PATCH' ||
-          !res.url().includes('costlibraries/items/') ||
-          !res.ok()
-        ) {
+        if (res.request().method() !== 'PATCH' || !res.url().includes('costlibraries/items/') || !res.ok()) {
           return false;
         }
         try {
@@ -185,7 +181,7 @@ export class CostLibraryItemPage extends BasePage {
           return false;
         }
       },
-      { timeout: 30_000 },
+      { timeout: 30_000 }
     );
   }
 

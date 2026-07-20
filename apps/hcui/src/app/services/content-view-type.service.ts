@@ -10,10 +10,7 @@ import { map } from 'rxjs/operators';
 export class ContentViewTypeService {
   viewType$: Observable<ContentViewType>;
 
-  constructor(
-    featureFlagsApi: FeatureFlagsApi, 
-    estimatesFacade: EstimatesFacade
-  ) {
+  constructor(featureFlagsApi: FeatureFlagsApi, estimatesFacade: EstimatesFacade) {
     this.viewType$ = combineLatest([featureFlagsApi.isUkLicenseFlag$, estimatesFacade.selectedEstimateIndustry$]).pipe(
       map(([isUkLicense, estimateIndustry]) => {
         if (isUkLicense) {

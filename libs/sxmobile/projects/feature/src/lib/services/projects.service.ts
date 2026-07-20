@@ -8,7 +8,6 @@ export class ProjectsService {
   constructor(private readonly projectsFacade: SxmobileProjectsFacade) {}
 
   async loadAllProjects(pageNumber = 1, pageSize = 100) {
-
     const response = await this.loadProjectsPerPage(pageNumber, pageSize);
 
     for (let index = 2; index <= response.totalPages; index++) {

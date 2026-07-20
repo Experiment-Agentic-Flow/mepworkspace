@@ -8,10 +8,7 @@
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": [
-          "libs/sxui/search/model/**/*.ts",
-          "libs/sxui/search/model/**/*.html"
-        ]
+        "lintFilePatterns": ["libs/sxui/search/model/**/*.ts", "libs/sxui/search/model/**/*.html"]
       }
     }
   },

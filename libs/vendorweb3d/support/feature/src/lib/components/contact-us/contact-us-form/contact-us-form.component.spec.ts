@@ -46,7 +46,7 @@ describe('ContactUsFormComponent', () => {
         { provide: ContactUsService, useValue: contactUsServiceStub },
         { provide: MepToastService, useValue: mepToastService },
         { provide: ENVIRONMENT_TYPE, useValue: 'dev' },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
       imports: [ReactiveFormsModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],

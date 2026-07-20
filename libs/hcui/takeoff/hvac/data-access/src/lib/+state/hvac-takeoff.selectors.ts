@@ -3,7 +3,4 @@ import { HvacTakeoffState, HVAC_TAKEOFF_FEATURE_KEY } from './hvac-takeoff.reduc
 
 export const getHvacTakeoffState = createFeatureSelector<HvacTakeoffState>(HVAC_TAKEOFF_FEATURE_KEY);
 
-export const getContentCatalog = createSelector(
-  getHvacTakeoffState,
-  (state: HvacTakeoffState) => state.catalog
-);
+export const getContentCatalog = createSelector(getHvacTakeoffState, (state: HvacTakeoffState) => state.catalog);

@@ -1,13 +1,19 @@
-<mep-takeoff-panel id="hvacTakeoffPanel" [title]="'coreTakeoffFeature.takeoffPanel.takeoffItem' | transloco"
-  data-test="hvacTakeoffPanel" (committed)="onTakeoffItemCommitted()">
+<mep-takeoff-panel
+  id="hvacTakeoffPanel"
+  [title]="'coreTakeoffFeature.takeoffPanel.takeoffItem' | transloco"
+  data-test="hvacTakeoffPanel"
+  (committed)="onTakeoffItemCommitted()"
+>
   <div *mepFormTemplate="let form of 'details'">
     <div class="theme-form-group">
       <mep-item-description [description]="takeoffDetail.description"></mep-item-description>
     </div>
 
-    <mep-hvac-takeoff-toolbar [activeToolbarOption]="activeToolbarOption"
-      (activeToolbarOptionChange)="onActiveToolbarOptionChange($event)"></mep-hvac-takeoff-toolbar>
-   
+    <mep-hvac-takeoff-toolbar
+      [activeToolbarOption]="activeToolbarOption"
+      (activeToolbarOptionChange)="onActiveToolbarOptionChange($event)"
+    ></mep-hvac-takeoff-toolbar>
+
     <!-- Used hidden instead of ngIf otherwise the values are reset when the tab is clicked off and back on -->
     <div id="hvacDimensionsTabContainer" [hidden]="activeToolbarOption !== toolbarOptions.Dimensions">
       <mep-hvac-dimensions-tab [isRequired]="true" [takeoffForm]="form"></mep-hvac-dimensions-tab>

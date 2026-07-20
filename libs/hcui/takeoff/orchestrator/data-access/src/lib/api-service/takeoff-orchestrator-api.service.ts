@@ -79,7 +79,7 @@ export class TakeoffOrchestratorApiService implements TakeoffOrchestratorApi {
   }) {
     this.takeoffOrchestratorFacade.linkLineItemAnnotation(linkItem);
   }
-  
+
   setTakeoffAnnotationGroups(annotationGroups: TakeoffAnnotationGroup[]) {
     this.takeoffOrchestratorFacade.setTakeoffAnnotationGroups(annotationGroups);
   }

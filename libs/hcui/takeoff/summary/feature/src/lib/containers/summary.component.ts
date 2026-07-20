@@ -241,7 +241,7 @@ export class SummaryComponent implements CanComponentDeactivate {
 
   onUpdatePricesConfirmed(selection: UpdatePricesSelection) {
     this.showUpdatePricesDialog.set(false);
-    if (!selection.updatePrices){
+    if (!selection.updatePrices) {
       return;
     }
 

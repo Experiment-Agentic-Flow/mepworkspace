@@ -1,10 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import * as applyIdReducer from './apply-id-reducer';
-import {
-  selectApplyIdState,
-  selectValidSelection,
-} from './apply-id-selector';
+import { selectApplyIdState, selectValidSelection } from './apply-id-selector';
 
 describe('ApplyId Selectors', () => {
   let store: MockStore<applyIdReducer.ApplyIdState>;
@@ -24,7 +21,7 @@ describe('ApplyId Selectors', () => {
 
     store = TestBed.inject(MockStore);
     state = {
-      validSelection: true
+      validSelection: true,
     };
     store.setState(state);
   });
@@ -33,5 +30,4 @@ describe('ApplyId Selectors', () => {
     const result = selectValidSelection.projector(state);
     expect(result).toEqual(true);
   });
-
 });

@@ -1,7 +1,9 @@
 .btn {
   width: 30px;
   height: 30px;
-  &:hover, &:active, &:focus {
+  &:hover,
+  &:active,
+  &:focus {
     background-color: rgba(0, 99, 163, 0.2) !important;
   }
 }

@@ -45,7 +45,7 @@ describe('SummaryNotificationsComponent', () => {
       providers: [
         { provide: NotificationService, useFactory: () => notificationServiceStub },
         { provide: SummaryFacade, useFactory: () => summaryFacadeStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });

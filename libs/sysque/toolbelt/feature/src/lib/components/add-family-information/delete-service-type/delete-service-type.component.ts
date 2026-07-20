@@ -9,28 +9,28 @@ import { DeleteServiceTypeDialogConfig } from './types';
   selector: 'sysque-delete-service-type',
   templateUrl: './delete-service-type.component.html',
   styleUrl: './delete-service-type.component.scss',
-  standalone: false
+  standalone: false,
 })
 export class DeleteServiceTypeComponent {
   @Input() config: DeleteServiceTypeDialogConfig;
 
   /**
- * Change service type name
- */
+   * Change service type name
+   */
   public applyChanges(): void {
     this.config.apply();
   }
 
   /**
- * Discard all changes
- */
+   * Discard all changes
+   */
   public discardChanges(): void {
     this.config.close();
   }
 
   /**
- * Close the dialog
- */
+   * Close the dialog
+   */
   public closeDialog(): void {
     this.config.close();
   }

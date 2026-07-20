@@ -1,12 +1,12 @@
-import { IntegrationCreated } from "../../models/distributor-onboarding-service/responses/integration-created.model";
-import * as DistributorOnboardingActions from "./distributor-onboarding.actions";
+import { IntegrationCreated } from '../../models/distributor-onboarding-service/responses/integration-created.model';
+import * as DistributorOnboardingActions from './distributor-onboarding.actions';
 
 export interface DistributorOnboardingState {
   integrationCreated: IntegrationCreated | null;
 }
 
 export const distributorOnboardingInitialState: DistributorOnboardingState = {
-  integrationCreated: null
+  integrationCreated: null,
 };
 
 export function distributorOnboardingReducer(
@@ -17,13 +17,13 @@ export function distributorOnboardingReducer(
     case DistributorOnboardingActions.DistributorOnboardingActionTypes.CreateIntegrationSuccess:
       return {
         ...state,
-        integrationCreated: action.integrationCreated
+        integrationCreated: action.integrationCreated,
       };
 
     case DistributorOnboardingActions.DistributorOnboardingActionTypes.CreateIntegrationFailure:
       return {
         ...state,
-        integrationCreated: null
+        integrationCreated: null,
       };
 
     default:

@@ -5,9 +5,9 @@
 // spec: specs/est-mep-estimate-assembly-length-takeoff.md
 // seed: src/tests/est-mep/estimate.seed.spec.ts
 
-import { test, expect } from "../../fixtures/index";
-import { assertSingleAuditRowMatches } from "../../utils/audit-trail-assertions";
-import { runAssemblyTakeoffFlow } from "../../utils/assembly-takeoff-helpers";
+import { test, expect } from '../../fixtures/index';
+import { assertSingleAuditRowMatches } from '../../utils/audit-trail-assertions';
+import { runAssemblyTakeoffFlow } from '../../utils/assembly-takeoff-helpers';
 
 /**
  * HON-38341 — Length-Based Estimate Assembly Takeoff via UI
@@ -46,7 +46,7 @@ import { runAssemblyTakeoffFlow } from "../../utils/assembly-takeoff-helpers";
  *      was entered for a length-only assembly.
  */
 
-test.describe("Estimate Assembly Length Takeoff (UI)", () => {
+test.describe('Estimate Assembly Length Takeoff (UI)', () => {
   // Same 300 s budget as the count / length / length+count scenarios.
   // The assembly takeoff flow has comparable timing because the heavy
   // phases are the same: `goToEstimate`'s 2×90 s dblclick retry window
@@ -54,35 +54,34 @@ test.describe("Estimate Assembly Length Takeoff (UI)", () => {
   // post-navigation tab-switching / search / panel-fill / audit-trail-poll.
   test.setTimeout(300_000);
 
-  test("take off a length-only Trimble assembly and verify audit-trail row", async ({
+  test('take off a length-only Trimble assembly and verify audit-trail row', async ({
     page,
     sharedTakeoffEstimate,
     estimatesApi,
     lineItemCleanup,
   }) => {
     const assemblyName = '12 x 3" EB Duct Bank';
-    const length = "10";
+    const length = '10';
 
-    const { auditTrail, rowCountBefore, parentDescription } =
-      await runAssemblyTakeoffFlow({
-        page,
-        sharedTakeoffEstimate,
-        lineItemCleanup,
-        assemblyName,
-        length,
-        // count is intentionally omitted — '12 x 3" EB Duct Bank' is a
-        // length-only assembly whose count input is disabled on the panel.
-        // The helper skips `fillCount` when `count` is undefined so the
-        // disabled input is never interacted with.
-      });
+    const { auditTrail, rowCountBefore, parentDescription } = await runAssemblyTakeoffFlow({
+      page,
+      sharedTakeoffEstimate,
+      lineItemCleanup,
+      assemblyName,
+      length,
+      // count is intentionally omitted — '12 x 3" EB Duct Bank' is a
+      // length-only assembly whose count input is disabled on the panel.
+      // The helper skips `fillCount` when `count` is undefined so the
+      // disabled input is never interacted with.
+    });
 
     expect(
       parentDescription,
       "[EstimateAssemblyLengthTakeoff] could not resolve the parent assembly's " +
-        "exact description text — the row-existence poll passed but no description " +
-        "cell matches `assemblyName` on re-read. This indicates a grid re-render " +
-        "race or that the audit-trail cell renders the assembly name with characters " +
-        "that differ from the search term (typographic quote vs straight, etc.)."
+        'exact description text — the row-existence poll passed but no description ' +
+        'cell matches `assemblyName` on re-read. This indicates a grid re-render ' +
+        'race or that the audit-trail cell renders the assembly name with characters ' +
+        'that differ from the search term (typographic quote vs straight, etc.).'
     ).toBeTruthy();
 
     // Row-count delta — at least one new row (the parent assembly's
@@ -92,10 +91,7 @@ test.describe("Estimate Assembly Length Takeoff (UI)", () => {
     // absolute count because worker-scoped estimate reuse means residual
     // rows from a previous cleanup failure are possible.
     await expect
-      .poll(
-        async () => auditTrail.itemDescriptionCells.count(),
-        { timeout: 30_000 }
-      )
+      .poll(async () => auditTrail.itemDescriptionCells.count(), { timeout: 30_000 })
       .toBeGreaterThanOrEqual(rowCountBefore + 1);
 
     // Assert the parent row's cell values.
@@ -114,8 +110,8 @@ test.describe("Estimate Assembly Length Takeoff (UI)", () => {
     // evolution between releases).
     await assertSingleAuditRowMatches(auditTrail, parentDescription, {
       text: {
-        origin: "Manual",
-        drawingId: "No drawing",
+        origin: 'Manual',
+        drawingId: 'No drawing',
       },
       numeric: {
         length: Number(length),

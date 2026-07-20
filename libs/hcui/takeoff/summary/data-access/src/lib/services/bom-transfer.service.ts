@@ -13,7 +13,7 @@ export class BomTransferService {
     private httpClient: HttpClient
   ) {}
 
-  createBom(createBomRequest: CreateBomRequest) : Observable<PublishItemsForContentProcurementResponse> {
+  createBom(createBomRequest: CreateBomRequest): Observable<PublishItemsForContentProcurementResponse> {
     const url = `${this.bomTransferBaseURI}/Boms`;
     return this.httpClient.post<PublishItemsForContentProcurementResponse>(url, createBomRequest);
   }

@@ -25,7 +25,7 @@ import { ElectricalCategoryNames } from '../../../../../shared/ui/src/lib/enums/
   selector: 'sysque-electrical-toolbelt',
   templateUrl: './electrical-toolbelt.component.html',
   styleUrls: ['./electrical-toolbelt.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class ElectricalToolbeltComponent implements OnInit {
   @Input() toolItems: ToolGroup[];
@@ -105,13 +105,12 @@ export class ElectricalToolbeltComponent implements OnInit {
         this.cdr.detectChanges();
         break;
       case GlobalConstants.UPDATE_PROCESS_FITTINGS_ONLY:
-        if(result === 'true' || result === true){
+        if (result === 'true' || result === true) {
           this.processFittings = true;
-        }
-        else {
+        } else {
           this.processFittings = false;
         }
-        this.cdr.detectChanges();       
+        this.cdr.detectChanges();
         this.dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
         this.selectedCategory = this.dockedState.selectedCategory;
         this.facade.updateOnlyFitting(this.selectedCategory, result as boolean);
@@ -207,7 +206,7 @@ export class ElectricalToolbeltComponent implements OnInit {
     }
   }
 
-    public onFocusOut(event: FocusEvent | MouseEvent): void {
+  public onFocusOut(event: FocusEvent | MouseEvent): void {
     // Delay closing to allow click events to register
     this.closeMenuTimeoutId = setTimeout(() => {
       if (!event.relatedTarget || !(event.relatedTarget as HTMLElement).closest('.pop-up-menu')) {

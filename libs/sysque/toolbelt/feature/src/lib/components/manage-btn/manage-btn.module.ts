@@ -10,6 +10,6 @@ import { ManageBtnComponent } from './manage-btn.component';
   declarations: [ManageBtnComponent],
   imports: [CommonModule],
   exports: [ManageBtnComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class ManageBtnModule {}

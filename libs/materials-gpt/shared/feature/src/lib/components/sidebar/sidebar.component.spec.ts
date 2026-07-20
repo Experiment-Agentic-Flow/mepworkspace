@@ -33,7 +33,7 @@ describe('SidebarComponent', () => {
         { provide: ActivatedRoute, useValue: {} },
         { provide: MepAuthenticateFacade, useClass: MepAuthenticateFacadeMock },
         { provide: DestroyRef, useValue: {} },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 

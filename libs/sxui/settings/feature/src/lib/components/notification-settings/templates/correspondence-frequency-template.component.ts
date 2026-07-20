@@ -9,18 +9,17 @@ import mockData from './../../../assets/json/mockdata.json';
   >
     <div id="frequencySelectBox" *transloco="let t; read: 'settings.settings'">
       <dx-select-box
-        [inputAttr]="{ id: 'correspondenceFrequency'}"
+        [inputAttr]="{ id: 'correspondenceFrequency' }"
         [disabled]="!cell.data.typeValue"
         [dataSource]="frequencyData"
         displayExpr="frequency"
         valueExpr="id"
-        placeholder="{{t('select')}}"
+        placeholder="{{ t('select') }}"
       ></dx-select-box>
     </div>
   </div>`,
-  standalone: false
+  standalone: false,
 })
-
 export class CorrespondenceFrequencyTemplateComponent {
   frequencyData = mockData.frequencyMockData;
 }

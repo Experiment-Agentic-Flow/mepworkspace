@@ -1,20 +1,20 @@
 /*
-* Copyright © 2021, Trimble Inc.
-* All rights reserved.
-*
-* The entire contents of this file is protected by U.S. and
-* International Copyright Laws. Unauthorized reproduction,
-* reverse-engineering, and distribution of all or any portion of
-* the code contained in this file is strictly prohibited and may
-* result in severe civil and criminal penalties and will be
-* prosecuted to the maximum extent possible under the law.
-*
-* CONFIDENTIALITY
-*
-* This source code and all resulting intermediate files, as well as the
-* application design, are confidential and proprietary trade secrets of
-* Trimble Inc.
-*/
+ * Copyright © 2021, Trimble Inc.
+ * All rights reserved.
+ *
+ * The entire contents of this file is protected by U.S. and
+ * International Copyright Laws. Unauthorized reproduction,
+ * reverse-engineering, and distribution of all or any portion of
+ * the code contained in this file is strictly prohibited and may
+ * result in severe civil and criminal penalties and will be
+ * prosecuted to the maximum extent possible under the law.
+ *
+ * CONFIDENTIALITY
+ *
+ * This source code and all resulting intermediate files, as well as the
+ * application design, are confidential and proprietary trade secrets of
+ * Trimble Inc.
+ */
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
@@ -29,7 +29,8 @@ import { ProfileComponent } from './profile.component';
 import { HttpClientModule } from '@angular/common/http';
 import { CustomerRole } from '../../models/customer-role';
 import { ErrorComponent } from '../error/error.component';
-import {TypeaheadModule} from 'ngx-bootstrap/typeahead';import { TabbedReportsComponent } from '../../reports/tabbed-reports.component';
+import { TypeaheadModule } from 'ngx-bootstrap/typeahead';
+import { TabbedReportsComponent } from '../../reports/tabbed-reports.component';
 import { ReportsService } from '../../services/reports.service';
 import { MockReportsService } from '../../../testing/mocks/mock-reports.service';
 import { CustomerService } from '../../services/customer.service';
@@ -57,14 +58,19 @@ describe('ProfileComponent', () => {
         { provide: UserService, useClass: MockUserService },
         { provide: ModalService, useClass: MockModalService },
         { provide: StateService, useValue: mockStateService },
-        { provide: ReportsService, useClass: MockReportsService},
-        provideZoneChangeDetection()
+        { provide: ReportsService, useClass: MockReportsService },
+        provideZoneChangeDetection(),
       ],
-      imports: [FormsModule, ReactiveFormsModule, HttpClientModule, TypeaheadModule.forRoot(),
+      imports: [
+        FormsModule,
+        ReactiveFormsModule,
+        HttpClientModule,
+        TypeaheadModule.forRoot(),
         RouterTestingModule.withRoutes([
-        {path: 'error', component: ErrorComponent},
-        {path: 'dummy', component: TabbedReportsComponent}
-      ])]
+          { path: 'error', component: ErrorComponent },
+          { path: 'dummy', component: TabbedReportsComponent },
+        ]),
+      ],
     });
 
     await TestBed.compileComponents();
@@ -81,12 +87,12 @@ describe('ProfileComponent', () => {
     mockStateService.setEffectiveParentCustomer({
       name: 'test',
       id: 999,
-      role: CustomerRole.manufacturer
+      role: CustomerRole.manufacturer,
     });
     mockStateService.setEffectiveChildCustomer({
       name: 'testchild',
       id: 888,
-      role: CustomerRole.manufacturer
+      role: CustomerRole.manufacturer,
     });
     component.ngOnInit();
   });

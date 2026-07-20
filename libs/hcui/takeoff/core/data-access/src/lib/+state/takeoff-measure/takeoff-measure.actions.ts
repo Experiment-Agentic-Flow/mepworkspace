@@ -7,10 +7,7 @@ import { createAction, props } from '@ngrx/store';
 
 export const countUpdated = createAction('[Core Takeoff Measure] Count Updated', props<{ quantity: number }>());
 
-export const lengthUpdated = createAction(
-  '[Core Takeoff Measure] Length Updated',
-  props<{ quantity: number }>()
-);
+export const lengthUpdated = createAction('[Core Takeoff Measure] Length Updated', props<{ quantity: number }>());
 
 export const countCleared = createAction('[Core Takeoff Measure] Count Cleared');
 

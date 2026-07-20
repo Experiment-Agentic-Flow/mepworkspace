@@ -6,28 +6,26 @@ import { Observable } from 'rxjs';
   selector: 'mep-finallabordetail',
   templateUrl: './finallabordetail.component.html',
   styleUrls: ['./finallabordetail.component.scss', '../finalmaster/finalmaster.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class FinallabordetailComponent implements OnInit {
   @Input() currencySymbol$: Observable<string>;
   @Input() isV2Estimate: boolean;
 
-  laborPricing = this.closeoutFacade.laborPricing$
-  constructor(private closeoutFacade: CloseoutFacade) { }
+  laborPricing = this.closeoutFacade.laborPricing$;
+  constructor(private closeoutFacade: CloseoutFacade) {}
 
-  ngOnInit() {
+  ngOnInit() {}
 
+  onViewDirectLabor() {
+    this.closeoutFacade.setCloseoutNavModel({ startTab: 'labor', subSection: 'DirectLabor' });
   }
 
-  onViewDirectLabor(){
-    this.closeoutFacade.setCloseoutNavModel( { startTab: 'labor', subSection: 'DirectLabor' } );
+  onViewBreakdownFactoring() {
+    this.closeoutFacade.setCloseoutNavModel({ startTab: 'labor', subSection: 'BreakdownFactoring' });
   }
 
-  onViewBreakdownFactoring(){
-    this.closeoutFacade.setCloseoutNavModel( { startTab: 'labor', subSection: 'BreakdownFactoring' } );
-  }
-
-  onViewIndirectLabor(){
-    this.closeoutFacade.setCloseoutNavModel( { startTab: 'labor', subSection: 'IndirectLabor' } );
+  onViewIndirectLabor() {
+    this.closeoutFacade.setCloseoutNavModel({ startTab: 'labor', subSection: 'IndirectLabor' });
   }
 }

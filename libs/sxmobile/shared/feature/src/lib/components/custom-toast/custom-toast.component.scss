@@ -1,59 +1,59 @@
 @import 'trimbleThemes/theme.scss';
 
 ::ng-deep .sx-mobile-custom-toast {
-    &.custom-error .dx-toast-custom {
-      background-color: $col_red_pale;
-      border: 1px solid $col_red_dark;
+  &.custom-error .dx-toast-custom {
+    background-color: $col_red_pale;
+    border: 1px solid $col_red_dark;
+  }
+
+  &.custom-success .dx-toast-custom {
+    background-color: $col_green_pale;
+    border: 1px solid $col_green_dark;
+  }
+
+  &.custom-warning .dx-toast-custom {
+    background-color: $col_yellow_pale;
+    border: 1px solid $col_yellow_dark;
+  }
+
+  .dx-toast-custom {
+    border-radius: 4px;
+    padding: 8px 16px;
+    box-shadow: 0 0 4px 0 rgba(37, 42, 46, 0.3);
+
+    .dx-template-wrapper {
+      height: auto;
     }
 
-    &.custom-success .dx-toast-custom {
-      background-color: $col_green_pale;
-      border: 1px solid $col_green_dark;
+    .toast-message-wrapper {
+      font-family: $primary-font;
+      line-height: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
 
-    &.custom-warning .dx-toast-custom {
-      background-color: $col_yellow_pale;
-      border: 1px solid $col_yellow_dark;
+    .toast-icon {
+      margin-right: 8px;
     }
 
-    .dx-toast-custom {
-      border-radius: 4px;
-      padding: 8px 16px;
-      box-shadow: 0 0 4px 0 rgba(37, 42, 46, 0.3);
+    .toast-message {
+      color: $col_trimble_brand_neutral_gray;
+      font-size: $font-size-10;
+      font-weight: $font-weight-semi-bold;
+    }
 
-      .dx-template-wrapper {
-        height: auto;
-      }
+    .toast-action-button {
+      color: $col_trimble_brand_neutral_gray;
+      font-size: $font-size-12;
+      cursor: pointer;
+      font-weight: $font-weight-semi-bold;
+      margin-left: 20px;
+    }
 
-      .toast-message-wrapper {
-        font-family: $primary-font;
-        line-height: 16px;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-      }
-
-      .toast-icon {
-        margin-right: 8px;
-      }
-
-      .toast-message {
-        color: $col_trimble_brand_neutral_gray;
-        font-size: $font-size-10;
-        font-weight: $font-weight-semi-bold;
-      }
-
-      .toast-action-button {
-        color: $col_trimble_brand_neutral_gray;
-        font-size: $font-size-12;
-        cursor: pointer;
-        font-weight: $font-weight-semi-bold;
-        margin-left: 20px;
-      }
-
-      .toast-close-button {
-        margin-left: 20px;
-        cursor: pointer;
-      }
+    .toast-close-button {
+      margin-left: 20px;
+      cursor: pointer;
     }
   }
+}

@@ -7,9 +7,9 @@ import notify from 'devextreme/ui/notify';
 
 /**
  * Wraps DevExtreme's filter hook to support lookup-like columns.
- * Preserves default filter behavior for non-filterRow targets while enabling 
+ * Preserves default filter behavior for non-filterRow targets while enabling
  * text search against the resolved display value for filter-row operations.
- * 
+ *
  * @param displayResolver A function that extracts the display text from row data
  * @return A filter expression function compatible with DevExtreme's calculateFilterExpression hook
  */
@@ -27,7 +27,7 @@ export function createLookupFilterExpression(displayResolver: (rowData: any) => 
  * Builds a case-insensitive text filter function for lookup-like columns.
  * Enables filter-row search to work on display text instead of raw IDs or composite keys.
  * Returns undefined for non-filterRow targets or empty filter values to maintain default behavior.
- * 
+ *
  * @param filterValue The user-entered filter text
  * @param target The filter target (e.g., "filterRow", "headerFilter")
  * @param displayResolver A function that extracts the display text from row data
@@ -79,7 +79,7 @@ function calculateLookupTextFilterExpression(
  *   - Used by DevExtreme to resolve the display text for the current value.
  *   - Returns the stub item for the current value.
  *   - Ensures the editor always shows the correct text, even before the full list loads.
- * 
+ *
  * @template TValue The type of the value (string or number). Defaults to string.
  * @param rowId The row identifier (e.g., cableId or loadId)
  * @param currentValue The current value for the row (type TValue; may be composite like "auto" or "fixed:0.4", or a simple ID)
@@ -113,12 +113,11 @@ export function createLookupCustomStore<TValue extends string | number = string>
 
       // 2. Build a stub item for the current value so the editor can resolve it instantly
       // This prevents the "Select..." flash while waiting for the API
-      const stubItem = currentValue != null && currentDisplayText
-        ? [{ value: currentValue, description: currentDisplayText }]
-        : [];
+      const stubItem =
+        currentValue != null && currentDisplayText ? [{ value: currentValue, description: currentDisplayText }] : [];
 
       // 3. Wait for the real options to arrive (API response)
-      // - firstValueFrom converts an observable stream (which can emit many values over time) into a single Promise (which resolves once). 
+      // - firstValueFrom converts an observable stream (which can emit many values over time) into a single Promise (which resolves once).
       //   DevExtreme's CustomStore.load() requires a Promise, so this is the bridge.
       //   Without it, the observable would keep emitting every time the store changes — but we only need the first valid result.
       // - filter: Only passes when options are loaded and not loading
@@ -154,7 +153,7 @@ export function createLookupCustomStore<TValue extends string | number = string>
  * @return Array of dropdown items with value, description, and disabled status
  */
 export function mapSelectionOptions<TValue>(
-  availableOptions: Array<{ value: TValue; available: boolean;[key: string]: any }>,
+  availableOptions: Array<{ value: TValue; available: boolean; [key: string]: any }>,
   displayField: string
 ): { value: TValue; description: string; disabled: boolean }[] {
   return availableOptions.map((opt) => ({
@@ -235,9 +234,8 @@ export function validateNumber(
   return true;
 }
 
-export function showToast(message : string) : void {
-  notify(
-  {
+export function showToast(message: string): void {
+  notify({
     message: message,
     type: 'error',
     displayTime: 4000,

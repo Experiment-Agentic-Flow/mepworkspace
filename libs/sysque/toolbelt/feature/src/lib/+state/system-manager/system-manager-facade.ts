@@ -51,14 +51,14 @@ export class SystemManagerFacade implements ISystemManagerFacade {
       this.store.dispatch(onSystemManagerItemClickAction({ route: route, width: width, height: height }));
     }
   }
-  
+
   public browseFile(): Observable<string> {
     this.store.dispatch(BrowseClick());
     return this.store.select(selectFileName).pipe(
-        map(filename => {
-          console.log('facade', filename);
-          return filename;
-        })
+      map((filename) => {
+        console.log('facade', filename);
+        return filename;
+      })
     );
   }
 

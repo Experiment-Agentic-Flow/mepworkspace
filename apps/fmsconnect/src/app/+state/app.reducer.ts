@@ -32,10 +32,7 @@ export class Storage implements Action {
 }
 export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionReducer<any> {
   return (state: State<AppState>, action: any) => {
-    const keys = [
-      MEP_AUTHENTICATE_FEATURE_KEY,
-      FMSCONNECT_FEATURE_KEY
-    ];
+    const keys = [MEP_AUTHENTICATE_FEATURE_KEY, FMSCONNECT_FEATURE_KEY];
 
     if (action.type === STORAGE && keys.includes(action.payload)) {
       // https://www.npmjs.com/package/ngrx-store-localstorage/v/9.0.0

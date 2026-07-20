@@ -19,9 +19,7 @@ describe('FileReplacementPopupComponent', () => {
 
     await TestBed.configureTestingModule({
       declarations: [FileReplacementPopupComponent],
-      providers: [{ provide: PopupControlService, useValue: popupControlServiceMock },
-        provideZoneChangeDetection()
-      ],
+      providers: [{ provide: PopupControlService, useValue: popupControlServiceMock }, provideZoneChangeDetection()],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
 
@@ -57,7 +55,9 @@ describe('FileReplacementPopupComponent', () => {
   it('should set description correctly for multiple files', () => {
     const description: ReplaceFilesPopupDescription = { filesCount: 3, fileName: 'test' };
     component['setDescription'](description);
-    expect(component.description).toBe('Multiple files, including “test”, already exist. Replacing them will overwrite their content.');
+    expect(component.description).toBe(
+      'Multiple files, including “test”, already exist. Replacing them will overwrite their content.'
+    );
     expect(component.isDownloadingSingleFile).toBe(false);
   });
 
@@ -65,7 +65,9 @@ describe('FileReplacementPopupComponent', () => {
     const description: ReplaceFilesPopupDescription = { filesCount: 2, fileName: 'test' };
     popupControlService.replaceFilesPopupDescription.next(description);
     fixture.detectChanges();
-    expect(component.description).toBe('Multiple files, including “test”, already exist. Replacing them will overwrite their content.');
+    expect(component.description).toBe(
+      'Multiple files, including “test”, already exist. Replacing them will overwrite their content.'
+    );
     expect(component.isDownloadingSingleFile).toBe(false);
   });
 });

@@ -14,36 +14,31 @@ describe('OrderSelectionComponent', () => {
   let component: OrderSelectionComponent;
   let fixture: ComponentFixture<OrderSelectionComponent>;
 
-  beforeEach(
-    waitForAsync(() => {
-      const ordersFacadeStub = MockService(OrdersFacade, {
-        orderIds$: of(['1', '2', '3']),
-        order$: EMPTY,
-      });
+  beforeEach(waitForAsync(() => {
+    const ordersFacadeStub = MockService(OrdersFacade, {
+      orderIds$: of(['1', '2', '3']),
+      order$: EMPTY,
+    });
 
-      TestBed.configureTestingModule({
-        imports: [
-          TranslocoTestingModule.forRoot({
-            langs: { en: {} },
-            translocoConfig: {
-              availableLangs: ['en'],
-               defaultLang: 'en',
-            }
-          }),
-          TranslocoLocaleModule
-        ],
-        declarations: [OrderSelectionComponent],
-        providers: [
-            { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
-        provideZoneChangeDetection()
+    TestBed.configureTestingModule({
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
+        TranslocoLocaleModule,
       ],
-      }).compileComponents();
+      declarations: [OrderSelectionComponent],
+      providers: [{ provide: OrdersFacade, useFactory: () => ordersFacadeStub }, provideZoneChangeDetection()],
+    }).compileComponents();
 
-      fixture = TestBed.createComponent(OrderSelectionComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-    })
-  );
+    fixture = TestBed.createComponent(OrderSelectionComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  }));
 
   it('should create', () => {
     expect(component).toBeTruthy();

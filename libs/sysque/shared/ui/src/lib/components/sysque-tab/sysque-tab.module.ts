@@ -11,6 +11,6 @@ import { DxTabPanelModule, DxTemplateModule } from 'devextreme-angular';
   declarations: [SysqueTabComponent],
   imports: [CommonModule, DxTabPanelModule, DxTemplateModule],
   exports: [SysqueTabComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class SysqueTabModule {}

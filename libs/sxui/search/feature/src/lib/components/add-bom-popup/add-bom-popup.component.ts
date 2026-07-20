@@ -11,7 +11,7 @@ import { StateService } from '../../application-services/state.service';
   selector: 'mep-add-bom-popup',
   templateUrl: './add-bom-popup.component.html',
   styleUrls: ['./add-bom-popup.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class AddBomPopupComponent implements OnInit {
   @Input() popupVisible: boolean;
@@ -30,12 +30,13 @@ export class AddBomPopupComponent implements OnInit {
 
   private readonly unsubscribe$ = new Subject<void>();
 
-  constructor(private formBuilder: FormBuilder,
-              private toastService: MepToastService,
-              private translocoService: TranslocoService,
-              private stateService: StateService
+  constructor(
+    private formBuilder: FormBuilder,
+    private toastService: MepToastService,
+    private translocoService: TranslocoService,
+    private stateService: StateService
   ) {
-    this.boms$ = this.stateService.boms$.pipe(map(response => response?.items));
+    this.boms$ = this.stateService.boms$.pipe(map((response) => response?.items));
   }
 
   get submitDisabled() {
@@ -77,7 +78,7 @@ export class AddBomPopupComponent implements OnInit {
 
     this.stateService.isAddNewBomFailure$.subscribe(() => {
       this.toastService.error(this.translocoService.translate(`${this.translationBaseSelector}.bomCreationFailed`));
-    })
+    });
 
     this.boms$.subscribe((boms: BomModel[]) => {
       const bom = boms?.find((bom) => bom.id === this.bomId);

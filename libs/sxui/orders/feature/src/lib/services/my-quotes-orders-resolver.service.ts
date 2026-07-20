@@ -1,16 +1,18 @@
 import { mapTo, take } from 'rxjs/operators';
-import { Injectable } from "@angular/core";
-import { OrdersActions } from "@hcworkspace/sxui/orders/data-access";
-import { Actions, ofType } from "@ngrx/effects";
+import { Injectable } from '@angular/core';
+import { OrdersActions } from '@hcworkspace/sxui/orders/data-access';
+import { Actions, ofType } from '@ngrx/effects';
 import { merge } from 'rxjs';
 import { QuotesOrdersService } from './quotes-orders.service';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
-
 export class MyQuotesOrdersResolver {
-  constructor(private service: QuotesOrdersService, private actions$: Actions) { }
+  constructor(
+    private service: QuotesOrdersService,
+    private actions$: Actions
+  ) {}
 
   resolve() {
     this.service.loadQuotesAndOrders();
@@ -20,5 +22,4 @@ export class MyQuotesOrdersResolver {
 
     return merge(success$, error$).pipe(take(1));
   }
-
 }

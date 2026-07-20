@@ -5,25 +5,24 @@
 export class DeviceEquipmentDetailsInputData {
   discipline: string;
   category: string;
-  partType: string; 
-  connectorCount : number;
+  partType: string;
+  connectorCount: number;
   unit: DisplayUnit;
-  returnCode : DeviceEquipmentDetailsReturnCodes
+  returnCode: DeviceEquipmentDetailsReturnCodes;
 }
 
 export enum DisplayUnit {
   Metric = 0,
-  Imperial = 1
+  Imperial = 1,
 }
 
-export enum DeviceEquipmentDetailsReturnCodes
-{
+export enum DeviceEquipmentDetailsReturnCodes {
   Success = 0,
   SelectionMismatchEquipment = 1,
   FamilyNotExists = 2,
   ValidSelection = 3,
-  NoMessage = 4
-};
+  NoMessage = 4,
+}
 
 export class DeviceEquipmentDetailsDataToApply {
   discipline: string;
@@ -39,7 +38,7 @@ export class DeviceEquipmentDetailsDataToApply {
   constructor() {
     this.discipline = '';
     this.category = '';
-    this.partType = ''; 
+    this.partType = '';
     this.manufacturer = '';
     this.model = '';
     this.nominalSize = '';

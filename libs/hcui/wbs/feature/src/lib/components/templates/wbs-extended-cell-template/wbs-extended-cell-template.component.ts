@@ -5,7 +5,7 @@ import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/sha
   selector: 'mep-wbs-extended-cell-template',
   templateUrl: './wbs-extended-cell-template.component.html',
   styleUrls: ['./wbs-extended-cell-template.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class WbsExtendedCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;

@@ -2,9 +2,9 @@
  */
 
 export interface ItemReorderInfo {
-    name: string;
-    itemType: string;
-    specId: string;
-    displayPosition: string;
-    dispPosition: string;
+  name: string;
+  itemType: string;
+  specId: string;
+  displayPosition: string;
+  dispPosition: string;
 }

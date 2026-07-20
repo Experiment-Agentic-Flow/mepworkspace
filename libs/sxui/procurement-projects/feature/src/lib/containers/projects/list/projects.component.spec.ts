@@ -33,7 +33,7 @@ describe('ProjectsComponent', () => {
       providers: [
         { provide: SxuiProjectsFacade, useFactory: () => MockService(SxuiProjectsFacade, projectsFacadeStub) },
         { provide: Router, useFactory: () => MockService(Router, routerStub) },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
@@ -87,7 +87,6 @@ describe('ProjectsComponent', () => {
     it('should call bomSelected and loadErpProjectsEvent.emit', () => {
       const projectsFacade = TestBed.inject(SxuiProjectsFacade);
       spyOn(projectsFacade, 'bomSelected');
-
 
       const fixture = TestBed.createComponent(ProjectsComponent);
       const component = fixture.componentInstance;

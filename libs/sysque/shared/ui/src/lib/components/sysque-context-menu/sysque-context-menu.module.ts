@@ -10,6 +10,6 @@ import { SysQueContextMenuComponent } from './sysque-context-menu.component';
   declarations: [SysQueContextMenuComponent],
   imports: [CommonModule],
   exports: [SysQueContextMenuComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class SysqueContextMenuModule {}

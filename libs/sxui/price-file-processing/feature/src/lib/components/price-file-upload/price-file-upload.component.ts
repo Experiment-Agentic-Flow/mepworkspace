@@ -10,7 +10,7 @@ import { Observable } from 'rxjs';
   selector: 'mep-price-file-upload',
   templateUrl: './price-file-upload.component.html',
   styleUrls: ['./price-file-upload.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class PriceFileUploadComponent implements OnInit {
   translationBaseSelector: string = 'priceFileProcessing.priceFileProcessingListGrid';

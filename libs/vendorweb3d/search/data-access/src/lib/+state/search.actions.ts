@@ -10,32 +10,17 @@ import {
 import { ProductDetails } from '@hcworkspace/vendorweb3d/shared/model';
 import { Vendorweb3dSearchState } from './search.reducer';
 
-export const loadTreeData = createAction(
-  '[TreeView] Load Tree Data', 
-  props<{ isBasicTreeStructure: boolean }>()
-);
+export const loadTreeData = createAction('[TreeView] Load Tree Data', props<{ isBasicTreeStructure: boolean }>());
 
-export const loadTreeDataSuccess = createAction(
-  '[TreeView] Load Tree Data Success', 
-  props<{ nodes: TreeNode[] }>()
-);
+export const loadTreeDataSuccess = createAction('[TreeView] Load Tree Data Success', props<{ nodes: TreeNode[] }>());
 
-export const loadTreeDataFailure = createAction(
-  '[TreeView] Load Tree Data Failure', 
-  props<{ errorMessage: any }>()
-);
+export const loadTreeDataFailure = createAction('[TreeView] Load Tree Data Failure', props<{ errorMessage: any }>());
 
-export const selectSchedule = createAction(
-  '[TreeView] Select Schedule',
-  props<{ selectedSchedule: Schedule }>()
-);
+export const selectSchedule = createAction('[TreeView] Select Schedule', props<{ selectedSchedule: Schedule }>());
 
 export const clearSelectedSchedule = createAction('[TreeView] Clear Selected Schedule');
 
-export const toggleTreeView = createAction(
-  '[TreeView] Toggle Tree View',
-  props<{ toggleTreeView: boolean }>()
-);
+export const toggleTreeView = createAction('[TreeView] Toggle Tree View', props<{ toggleTreeView: boolean }>());
 
 export const toggleTreeViewBasicStructure = createAction(
   '[TreeView] Toggle Tree View Basic Structure',
@@ -62,14 +47,11 @@ export const loadProductsSuccess = createAction(
   props<{ products: PaginatedProduct; mode: string; filters: Filters }>()
 );
 
-export const loadProductsFailure = createAction(
-  '[Search] Load Products Failure',
-  props<{ errorMessage: any }>()
-);
+export const loadProductsFailure = createAction('[Search] Load Products Failure', props<{ errorMessage: any }>());
 
 export const loadProductSuggestions = createAction(
   '[Search] Load Product Suggestions',
-  props<{ searchWords: string, filters?: FilterParam[] }>()
+  props<{ searchWords: string; filters?: FilterParam[] }>()
 );
 
 export const loadProductSuggestionsSuccess = createAction(
@@ -82,17 +64,11 @@ export const loadProductSuggestionsFailure = createAction(
   props<{ errorMessage: any }>()
 );
 
-export const setProductViewType = createAction(
-  '[Search] Set Product View Type', 
-  props<{ viewType: string }>()
-);
+export const setProductViewType = createAction('[Search] Set Product View Type', props<{ viewType: string }>());
 
 export const clearSearchResults = createAction('[Search] Clear Search Results');
 
-export const setFiltersState = createAction(
-  '[Filter] Set Filters State',
-  props<{ filtersState: FiltersState }>()
-);
+export const setFiltersState = createAction('[Filter] Set Filters State', props<{ filtersState: FiltersState }>());
 
 export const selectProductsWithFiles = createAction(
   '[Products] Select Products With Files',

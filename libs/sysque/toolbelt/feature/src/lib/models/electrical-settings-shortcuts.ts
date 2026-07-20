@@ -3,10 +3,10 @@
  */
 
 export class ElectricalSettingsObject {
-    result: ElectricalSettingsShortcuts;
+  result: ElectricalSettingsShortcuts;
 }
 export class ElectricalSettingsShortcuts {
-    shortcutsKeyOne: string[];
-    shortcutsKeyTwo: string[];
-    shortcutsKeyThree: string[];
+  shortcutsKeyOne: string[];
+  shortcutsKeyTwo: string[];
+  shortcutsKeyThree: string[];
 }
