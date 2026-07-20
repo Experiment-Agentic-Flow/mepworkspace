@@ -51,6 +51,11 @@ export class SpecializedTakeoffPanelComponent {
   private translocoService = inject(TranslocoService);
   private baseAssemblyDescription = computed(() => this.coreTakeoffApi.activeTakeoff().description || '');
   private baseAssemblyAdded = signal(false);
+  private readonly stageToCategory: Record<SpecializedTakeoffStages, AssemblyCategory> = {
+    [SpecializedTakeoffStages.BaseAssembly]: AssemblyCategory.SpecializedBase,
+    [SpecializedTakeoffStages.Accessories]: AssemblyCategory.SpecializedAccessories,
+    [SpecializedTakeoffStages.Wiring]: AssemblyCategory.SpecializedWiring,
+  };
 
   featureScope = featureScopeName;
   visible = model<boolean>(true);
@@ -115,25 +120,14 @@ export class SpecializedTakeoffPanelComponent {
   }
 
   onStageChanged(stageIndex: SpecializedTakeoffStages) {
-    const categoryMap: Record<SpecializedTakeoffStages, AssemblyCategory> = {
-      [SpecializedTakeoffStages.BaseAssembly]: AssemblyCategory.SpecializedBase,
-      [SpecializedTakeoffStages.Accessories]: AssemblyCategory.SpecializedAccessories,
-      [SpecializedTakeoffStages.Wiring]: AssemblyCategory.SpecializedWiring,
-    };
-    const category = categoryMap[stageIndex];
+    const category = this.stageToCategory[stageIndex];
     if (category) {
       this.assemblyFacade.assemblyCategoryChanged(category);
     }
   }
 
   getStepBadgeColor(stageKey: SpecializedTakeoffStages): string {
-    const categoryByStage: Record<SpecializedTakeoffStages, AssemblyCategory> = {
-      [SpecializedTakeoffStages.BaseAssembly]: AssemblyCategory.SpecializedBase,
-      [SpecializedTakeoffStages.Accessories]: AssemblyCategory.SpecializedAccessories,
-      [SpecializedTakeoffStages.Wiring]: AssemblyCategory.SpecializedWiring,
-    };
-
-    return PREVIEW_SPECIALIZED_ASSEMBLY_CATEGORY_COLORS[categoryByStage[stageKey]] ?? 'transparent';
+    return PREVIEW_SPECIALIZED_ASSEMBLY_CATEGORY_COLORS[this.stageToCategory[stageKey]] ?? 'transparent';
   }
 
   private syncDescriptionToFormControl() {

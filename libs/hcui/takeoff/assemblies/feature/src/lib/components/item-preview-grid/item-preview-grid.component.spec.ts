@@ -11,8 +11,7 @@ import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
 import {
   PREVIEW_SPECIALIZED_ASSEMBLY_CATEGORY_COLORS,
-  PREVIEW_SPECIALIZED_ASSEMBLY_STEP_ORDER_BY_CATEGORY,
-  PREVIEW_SPECIALIZED_ASSEMBLY_UNKNOWN_STEP_ORDER,
+  SpecializedTakeoffStages,
 } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { featureScopeName } from '../../transloco.scope';
 
@@ -118,25 +117,25 @@ describe('ItemPreviewGridComponent', () => {
         assemblyItemId: 'item-base',
         groupHeaderLabel: 'Base Assembly Name',
         categoryColor: PREVIEW_SPECIALIZED_ASSEMBLY_CATEGORY_COLORS[AssemblyCategory.SpecializedBase],
-        stepOrder: PREVIEW_SPECIALIZED_ASSEMBLY_STEP_ORDER_BY_CATEGORY[AssemblyCategory.SpecializedBase],
+        stepOrder: SpecializedTakeoffStages.BaseAssembly,
       }),
       expect.objectContaining({
         assemblyItemId: 'item-accessories',
         groupHeaderLabel: `${featureScopeName}.specializedTakeoffPanel.accessoriesTitle`,
         categoryColor: PREVIEW_SPECIALIZED_ASSEMBLY_CATEGORY_COLORS[AssemblyCategory.SpecializedAccessories],
-        stepOrder: PREVIEW_SPECIALIZED_ASSEMBLY_STEP_ORDER_BY_CATEGORY[AssemblyCategory.SpecializedAccessories],
+        stepOrder: SpecializedTakeoffStages.Accessories,
       }),
       expect.objectContaining({
         assemblyItemId: 'item-wiring',
         groupHeaderLabel: `${featureScopeName}.specializedTakeoffPanel.wiringTitle`,
         categoryColor: PREVIEW_SPECIALIZED_ASSEMBLY_CATEGORY_COLORS[AssemblyCategory.SpecializedWiring],
-        stepOrder: PREVIEW_SPECIALIZED_ASSEMBLY_STEP_ORDER_BY_CATEGORY[AssemblyCategory.SpecializedWiring],
+        stepOrder: SpecializedTakeoffStages.Wiring,
       }),
       expect.objectContaining({
         assemblyItemId: 'item-unknown',
         groupHeaderLabel: 'Unknown item',
         categoryColor: 'transparent',
-        stepOrder: PREVIEW_SPECIALIZED_ASSEMBLY_UNKNOWN_STEP_ORDER,
+        stepOrder: Number.MAX_SAFE_INTEGER,
       }),
     ]);
   });
