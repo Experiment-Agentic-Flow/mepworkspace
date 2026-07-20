@@ -2,8 +2,8 @@ import { Component, Inject, Input, Signal, computed, effect, signal } from '@ang
 import { AngularSplitModule } from 'angular-split';
 import { ProviderScope, TRANSLOCO_SCOPE, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { cloneDeep } from 'lodash';
-import { filter, switchMap, take, takeUntil } from 'rxjs/operators';
-import { AssembliesFacade, AssembliesService } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
+import { filter, take, takeUntil } from 'rxjs/operators';
+import { AssembliesFacade } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
 import { SplitterConfig } from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { AssembliesGridComponent } from '../../components/assemblies/assemblies-grid.component';
 import { featureScopeFactory, featureScopeName } from '../../transloco.scope';
@@ -11,7 +11,6 @@ import { SharedContentListManagementFeatureModule } from '@hcworkspace/shared/co
 import { ContentListManagementApi } from '@hcworkspace/shared/content/list-management/api';
 import {
   ContentListManagementApiService,
-  ContentListManagementService,
 } from '@hcworkspace/shared/content/list-management/data-access';
 import { ContentListFacade } from '@hcworkspace/shared/content/list-management/data-access';
 import { Subject, of } from 'rxjs';
@@ -66,12 +65,10 @@ export class AssembliesComponent {
   scheduleReaderDescription: string = '';
   processButtonText: string = '';
 
-  // True when the selected list (or any of its sub lists) contains Designations that are in use, so it cannot be deleted.
-  readonly isDeleteDisabled = signal(false);
-
-
+  
+  
   @Input() assemblyCategory: string;
-
+  
   readonly designationsAutoCreateEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
     FeatureFlags.TruEst_Designations_AutoCreate
   );
@@ -79,11 +76,13 @@ export class AssembliesComponent {
   readonly designationLinkAutocount: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
     FeatureFlags.TruEst_DesignationLinkAutocount
   );
-
+  
   readonly showScheduleCategories = computed(
     () => this.assemblyCategory === AssemblyCategory.Designation && this.designationLinkAutocount()
   );
-
+  
+  readonly isDeleteDisabled = signal(false);
+  
   constructor(
     private assembliesFacade: AssembliesFacade,
     private contentListManagementApi: ContentListManagementApi,
@@ -93,27 +92,10 @@ export class AssembliesComponent {
     private translocoService: TranslocoService,
     private toastService: MepToastService,
     private schedulesApi: SchedulesApi,
-    private contentListManagementService: ContentListManagementService,
-    private assembliesService: AssembliesService,
+    
     @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[]
   ) {
     this.contentListManagementApi.showOrderedContent();
-
-    effect((onCleanup) => {
-      const selectedList = this.contentListFacade.selectedList();
-
-      if (!selectedList) {
-        this.isDeleteDisabled.set(false);
-        return;
-      }
-
-      const subscription = this.contentListManagementService
-        .getDescendantsListIds(selectedList.id)
-        .pipe(switchMap((descendantIds) => this.assembliesService.isDesignationInUse(null, [selectedList.id, ...descendantIds])))
-        .subscribe((inUse) => this.isDeleteDisabled.set(inUse));
-
-      onCleanup(() => subscription.unsubscribe());
-    });
     this.assembliesFacade.splitterConfigurationForAssemblies$.pipe(take(1)).subscribe((config) => {
       this.config = cloneDeep(config);
 
@@ -124,10 +106,17 @@ export class AssembliesComponent {
         )
         .subscribe((selectedAssembly) => (this.selectedAssemblyId = selectedAssembly.id));
 
-      this.contentListManagementApi.selectedList$.subscribe((list) => {
+      this.contentListManagementApi.selectedList$.pipe(takeUntil(this.unsubscribe$)).subscribe((list) => {
         this.assembliesFacade.selectedListChanged(list);
         this.selectedList = list;
       });
+
+      this.assembliesFacade.selectedDesignationInUse$
+        .pipe(takeUntil(this.unsubscribe$))
+        .subscribe((inUse) => {
+          this.isDeleteDisabled.set(!!inUse);
+        });
+
     });
 
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);

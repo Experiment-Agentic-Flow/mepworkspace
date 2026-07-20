@@ -32,6 +32,7 @@ import { AssembliesContentSearchProviders } from '../services/assemblies-content
 import { Store } from '@ngrx/store';
 import { assembliesQuery } from './assemblies.selectors';
 import { AssemblyCategory, assemblyTypeStringToEnum } from '@hcworkspace/data-models/estimate-models';
+import { ContentListManagementService } from '@hcworkspace/shared/content/list-management/data-access';
 
 @Injectable()
 export class AssembliesEffects {
@@ -48,7 +49,8 @@ export class AssembliesEffects {
     private trimbleContentExplorerApi: TrimbleContentExplorerApi,
     private itemConverterFactoryService: ItemConverterFactoryService,
     private assembliesContentSearchProviders: AssembliesContentSearchProviders,
-    private store: Store
+    private store: Store,
+    private contentListManagementService: ContentListManagementService
   ) {}
 
   loadAssemblyItems$ = createEffect(() =>
@@ -569,6 +571,42 @@ export class AssembliesEffects {
           );
         }
         return EMPTY;
+      })
+    )
+  );
+
+  loadDesignations$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssembliesActions.loadDesignations),
+      withLatestFrom(this.store.select(assembliesQuery.getIsOrderedContentShown)),
+      switchMap(([action, isOrderedContentShown]) => {
+        const orderBy = isOrderedContentShown ? 'orderKey' : null;
+
+        return this.contentListManagementService.getDescendantsListIds(action.listId).pipe(
+          switchMap((descendantIds) =>
+            this.assembliesService.getDesignations(action.listId, descendantIds, orderBy)
+          ),
+          map((response) => {
+            const assemblies = response.designations.map((designation) => ({
+              id: designation.id,
+              key: designation.key,
+              description: designation.description,
+              created: new Date(designation.created),
+              modified: new Date(designation.modified),
+              assemblyType: assemblyTypeStringToEnum(designation.assemblyType),
+              category: designation.assemblyCategory,
+            } as Assembly));
+
+            return AssembliesActions.loadDesignationsSuccess({
+              assemblies,
+              selectedDesignationInUse: response.selectedListInUse,
+            });
+          }),
+          catchError((error) => {
+            this.toastService.error(error.message);
+            return of(AssembliesActions.loadDesignationsFailure({ error }));
+          })
+        );
       })
     )
   );

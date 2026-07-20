@@ -7,7 +7,7 @@ import {
   SplitterConfig,
 } from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { MockComponent, MockService } from 'ng-mocks';
-import { EMPTY, of, Subject } from 'rxjs';
+import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
 import { AssembliesComponent } from './assemblies.component';
 import {
   ContentListManagementApiService,
@@ -122,6 +122,7 @@ describe('AssembliesComponent', () => {
     assembliesFacade.splitterConfigurationForAssemblies$ = of(defaultAssembliesConfig);
     assembliesFacade.setSelectedCategories = jest.fn();
     assembliesFacade.selectedAssembly$ = of({ id: '1' } as Assembly);
+    assembliesFacade.selectedDesignationInUse$ = of(false);
 
     TestBed.configureTestingModule({
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -170,18 +171,7 @@ describe('AssembliesComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('isDeleteDisabled', () => {
-    it('should be true when the selected list or its descendants contain designations in use', () => {
-      contentListManagementApiMock.selectedList$ = of({ id: '1' } as ContentList);
-      contentListManagementServiceMock.getDescendantsListIds = jest.fn().mockReturnValue(of(['2', '3']));
-      assembliesServiceMock.isDesignationInUse = jest.fn().mockReturnValue(of(true));
-
-      initComponent();
-
-      expect(contentListManagementServiceMock.getDescendantsListIds).toHaveBeenCalledWith('1');
-      expect(assembliesServiceMock.isDesignationInUse).toHaveBeenCalledWith(null, ['1', '2', '3']);
-      expect(component.isDeleteDisabled()).toBe(true);
-    });
+  describe('isDeleteDisabled', () => {    
 
     it('should be false when no designations are in use', () => {
       contentListManagementApiMock.selectedList$ = of({ id: '1' } as ContentList);
@@ -199,6 +189,19 @@ describe('AssembliesComponent', () => {
       initComponent();
 
       expect(component.isDeleteDisabled()).toBe(false);
+    });
+
+    it('should update isDeleteDisabled when selectedDesignationInUse$ emits', () => {
+      const selectedDesignationInUse$ = new BehaviorSubject<boolean>(false);
+      assembliesFacade.selectedDesignationInUse$ = selectedDesignationInUse$.asObservable();
+
+      initComponent();
+
+      expect(component.isDeleteDisabled()).toBe(false);
+
+      selectedDesignationInUse$.next(true);
+
+      expect(component.isDeleteDisabled()).toBe(true);
     });
   });
 

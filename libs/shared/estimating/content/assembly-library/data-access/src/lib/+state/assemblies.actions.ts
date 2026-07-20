@@ -169,3 +169,18 @@ export const isDesignationInUseSuccess = createAction(
   '[Assemblies] Is Designation In Use Success',
   props<{ inUse: boolean }>()
 );
+
+export const loadDesignations = createAction(
+  '[Assemblies] Load Designations', 
+  props<{ listId: string }>()
+);
+
+export const loadDesignationsSuccess = createAction(
+  '[Assemblies] Load Designations Success',
+  props<{ assemblies: Assembly[]; selectedDesignationInUse: boolean }>()
+);
+
+export const loadDesignationsFailure = createAction(
+  '[Assemblies] Load Designations Failure', 
+  props<{ error: any }>()
+);
