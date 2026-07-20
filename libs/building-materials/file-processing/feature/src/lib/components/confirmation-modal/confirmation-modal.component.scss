@@ -3,7 +3,7 @@
 :host ::ng-deep {
   .bm-confirmation-modal {
     .modus-wc-modal-box {
-      max-width: 383px;
+      max-width: var(--bm-modal-width, 383px);
       background-color: $col_neutral_white;
     }
   }
@@ -11,5 +11,13 @@
 
 .confirmation-modal-title {
   font-weight: $font-weight-bold;
+  font-size: $font-size-18;
+  line-height: 32px;
   color: $col_neutral_gray_10;
+}
+
+.confirmation-modal-message {
+  font-weight: $font-weight-regular;
+  font-size: $font-size-16;
+  line-height: 24px;
 }
