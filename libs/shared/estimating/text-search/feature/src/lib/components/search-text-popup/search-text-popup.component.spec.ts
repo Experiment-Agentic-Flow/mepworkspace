@@ -50,6 +50,7 @@ describe('SearchTextPopupComponent', () => {
   let component: SearchTextPopupComponent;
   const isSearchTextVisibleSignal = signal(false);
   const isTextScanningInProgressSignal = signal(false);
+  const isDrawingRescanningEnabledSignal = signal(true);
   const loadedDrawingId$ = new BehaviorSubject<string>('DWG-001');
   const allActiveDrawings$ = new BehaviorSubject<Drawing[]>([createMockDrawing('DWG-001', 'Drawing 1')]);
 
@@ -65,6 +66,7 @@ describe('SearchTextPopupComponent', () => {
   const textSearchFacadeMock = MockService(TextSearchFacade, {
     isSearchTextVisible: isSearchTextVisibleSignal,
     isTextScanningInProgress: isTextScanningInProgressSignal,
+    isDrawingRescanningEnabled: isDrawingRescanningEnabledSignal,
     toggleSearchText: jest.fn(),
     highlightTextSearchResults: jest.fn(),
     clearTextSearchHighlights: jest.fn(),
@@ -104,6 +106,7 @@ describe('SearchTextPopupComponent', () => {
     jest.clearAllMocks();
     isSearchTextVisibleSignal.set(false);
     isTextScanningInProgressSignal.set(false);
+    isDrawingRescanningEnabledSignal.set(true);
   });
 
   function showPopup(): void {

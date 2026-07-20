@@ -32,6 +32,7 @@ export interface IFeatureToggle {
   TruEst_CostAllocation: boolean;
   TruEst_LC_ProfilePanelUpdate: boolean;
   TruEst_LC_2DCanvas_RestoreVersion: boolean;
+  TruEst_LC_2DCanvas_EnableDrawingRescanning: boolean;
   TruEst_DesignationLinkAutocount: boolean;
 }
 
@@ -76,6 +77,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_CostAllocation: boolean;
   TruEst_LC_ProfilePanelUpdate: boolean;
   TruEst_LC_2DCanvas_RestoreVersion: boolean;
+  TruEst_LC_2DCanvas_EnableDrawingRescanning: boolean;
   TruEst_DesignationLinkAutocount: boolean;
 }
 
@@ -119,5 +121,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_CostAllocation: false,
   TruEst_LC_ProfilePanelUpdate: false,
   TruEst_LC_2DCanvas_RestoreVersion: false,
+  TruEst_LC_2DCanvas_EnableDrawingRescanning: false,
   TruEst_DesignationLinkAutocount: false,
 };
