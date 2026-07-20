@@ -153,6 +153,26 @@ namespace MEP.automation.core.Helpers
       });
     }
 
+    public IWebElement WaitUntilElementAtIndexWithEqualTextIsVisible(By locator, string elementText, int index, double maxWaitMs = Times.MINUTE)
+    {
+      return WaitUntil(driver =>
+      {
+        var elements = driver.FindElements(locator);
+        var visibleElements = elements.Where(el => el.Displayed).ToList();
+
+        if (index < visibleElements.Count)
+        {
+          var targetElement = visibleElements[index];
+          if (!string.IsNullOrEmpty(targetElement.Text) && string.Equals(targetElement.Text.Trim(), elementText.Trim(), StringComparison.OrdinalIgnoreCase))
+          {
+            return targetElement;
+          }
+        }
+
+        return null;
+      }, maxWaitMs);
+    }
+
     public IWebElement WaitUntilElementIsVisible(By locator, double maxWaitMs = Times.MINUTE)
     {
       _wait.Timeout = TimeSpan.FromMilliseconds(maxWaitMs);
