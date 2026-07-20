@@ -66,7 +66,11 @@ describe('Filtering Service', () => {
         filterResult = filter;
       });
 
-      expect(filterResult).toEqual([['estimateId', '=', 'selected-estimate-id'], 'and', [['netPrice', '=', 0], 'and', ['isDesignation', '=', false]]]);
+      expect(filterResult).toEqual([
+        ['estimateId', '=', 'selected-estimate-id'],
+        'and',
+        [['netPrice', '=', 0], 'and', ['isDesignation', '=', false]],
+      ]);
     });
 
     it('should generate a filter for items with missing labor values that excludes designation items', () => {
@@ -83,7 +87,11 @@ describe('Filtering Service', () => {
       let filterResult;
       fixture.filter$.subscribe((filter) => (filterResult = filter));
 
-      expect(filterResult).toEqual([['estimateId', '=', 'selected-estimate-id'], 'and', [['labor', '=', 0], 'and', ['isDesignation', '=', false]]]);
+      expect(filterResult).toEqual([
+        ['estimateId', '=', 'selected-estimate-id'],
+        'and',
+        [['labor', '=', 0], 'and', ['isDesignation', '=', false]],
+      ]);
     });
 
     it('should generate a filter for items with a price update', () => {
@@ -170,7 +178,11 @@ describe('Filtering Service', () => {
       isFilteringLaborSubject.next(false);
       isFilteringPriceUpdateSubject.next(false);
 
-      expect(filterResult).toEqual([['estimateId', '=', 'selected-estimate-1'], 'and', [['netPrice', '=', 0], 'and', ['isDesignation', '=', false]]]);
+      expect(filterResult).toEqual([
+        ['estimateId', '=', 'selected-estimate-1'],
+        'and',
+        [['netPrice', '=', 0], 'and', ['isDesignation', '=', false]],
+      ]);
     });
   });
 });

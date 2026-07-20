@@ -17,7 +17,7 @@
     [clearOnBackspace]="false"
     [clearable]="isClearIconVisible()"
     [attr.data-test-field]="wbsTree().name"
-    >
+  >
     <ng-template ng-header-tmp *transloco="let tc">
       <div class="drawing-select-filter">
         <div class="theme-input-icon ticons ticons-search"></div>
@@ -31,7 +31,12 @@
           [attr.data-test-field]="'wbsTagSearchFilter'"
         />
         @if (searchText() !== '') {
-          <button #btnClear class="btn-clear theme-input-icon clear ticons ticons-clear" (click)="onClearSearch()" [attr.data-test-field]="'clearWbsTagSearchFilter'">
+          <button
+            #btnClear
+            class="btn-clear theme-input-icon clear ticons ticons-clear"
+            (click)="onClearSearch()"
+            [attr.data-test-field]="'clearWbsTagSearchFilter'"
+          >
             <dx-tooltip [target]="btnClear" position="top" showEvent="dxhoverstart" hideEvent="dxhoverend">
               <div *dxTemplate="let data of 'content'">
                 {{ tc('clear') }}
@@ -57,7 +62,7 @@
       </dx-tooltip>
     </ng-template>
     <ng-template ng-option-tmp let-item="item" let-index="index">
-      <span class="preserve-whitespace font-size-12"  [attr.data-test-field]="item.nodeName">{{ item.nodeName }}</span>
+      <span class="preserve-whitespace font-size-12" [attr.data-test-field]="item.nodeName">{{ item.nodeName }}</span>
     </ng-template>
     <ng-template ng-footer-tmp>
       <div class="btn create-tag" (click)="onCreateNewTagClick()" [attr.data-test-field]="'createNewTag'">

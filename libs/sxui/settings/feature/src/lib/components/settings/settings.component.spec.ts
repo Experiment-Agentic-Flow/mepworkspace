@@ -51,15 +51,15 @@ describe('SettingsComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        TranslocoLocaleModule
+        TranslocoLocaleModule,
       ],
       providers: [
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: MepDialogService, useFactory: () => dialogServiceStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
       declarations: [SettingsComponent],
     }).compileComponents();
@@ -98,10 +98,10 @@ describe('SettingsComponent', () => {
         });
         const canDeactivateSpy = spyOn(component, 'canDeactivate').and.callThrough();
         const result = component.canDeactivate();
-        result.then(value => {
+        result.then((value) => {
           expect(canDeactivateSpy).toHaveBeenCalled();
           expect(value).toEqual(dialogReturnValue);
-        })
+        });
       });
     });
   });

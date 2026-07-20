@@ -1,32 +1,32 @@
-import { EMPTY, ReplaySubject } from "rxjs";
+import { EMPTY, ReplaySubject } from 'rxjs';
 import * as DistributorOnboardingActions from './distributor-onboarding.actions';
-import { TestBed } from "@angular/core/testing";
-import { Store } from "@ngrx/store";
-import { provideMockActions } from "@ngrx/effects/testing";
-import { DistributorOnboardingFacade } from "./distributor-onboarding.facade";
-import { 
-  AddComment, 
-  AddTransition, 
-  AddTransitionStep, 
-  ClearCache, 
-  GenerateIntegrationsReport, 
-  LoadActivities, 
-  LoadIntegrationDetails, 
-  LoadIntegrations, 
-  ModifyComment, 
-  ModifyTransition, 
-  ModifyTransitionStep
-} from "./distributor-onboarding.actions";
+import { TestBed } from '@angular/core/testing';
+import { Store } from '@ngrx/store';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { DistributorOnboardingFacade } from './distributor-onboarding.facade';
+import {
+  AddComment,
+  AddTransition,
+  AddTransitionStep,
+  ClearCache,
+  GenerateIntegrationsReport,
+  LoadActivities,
+  LoadIntegrationDetails,
+  LoadIntegrations,
+  ModifyComment,
+  ModifyTransition,
+  ModifyTransitionStep,
+} from './distributor-onboarding.actions';
 import { getTestScheduler, hot } from 'jasmine-marbles';
-import { distributorOnboardingQuery } from "./distributor-onboarding.selectors";
-import { IntegrationDetails } from "../models/responses/integration-details.model";
-import { Transition } from "../models/responses/transition.model";
-import { Comment } from "../models/responses/comment.model";
-import { PatchOperation } from "../models/requests/patch-operation.model";
-import { Activity } from "../models/responses/activity.model";
-import { CreateTransition } from "../models/requests/create-transition.model";
-import { CreateComment } from "../models/requests/create-comment.model";
-import { CreateTransitionStep } from "../models/requests/create-transition-step.model";
+import { distributorOnboardingQuery } from './distributor-onboarding.selectors';
+import { IntegrationDetails } from '../models/responses/integration-details.model';
+import { Transition } from '../models/responses/transition.model';
+import { Comment } from '../models/responses/comment.model';
+import { PatchOperation } from '../models/requests/patch-operation.model';
+import { Activity } from '../models/responses/activity.model';
+import { CreateTransition } from '../models/requests/create-transition.model';
+import { CreateComment } from '../models/requests/create-comment.model';
+import { CreateTransitionStep } from '../models/requests/create-transition-step.model';
 
 describe('Distributor Onboarding Facade', () => {
   let actions$: ReplaySubject<any>;
@@ -46,7 +46,7 @@ describe('Distributor Onboarding Facade', () => {
     isPending: false,
     isPaused: false,
     comments: [] as Array<Comment>,
-    transitions: [] as Array<Transition>
+    transitions: [] as Array<Transition>,
   } as IntegrationDetails;
 
   let mockReports = [
@@ -60,7 +60,7 @@ describe('Distributor Onboarding Facade', () => {
       totalHoldTime: 30,
       totalElapsedTime: 150,
       lastUpdateBy: 'Admin User',
-      isOnHold: false
+      isOnHold: false,
     } as Report,
     {
       distributorName: 'Test Distributor 2',
@@ -72,8 +72,8 @@ describe('Distributor Onboarding Facade', () => {
       totalHoldTime: 20,
       totalElapsedTime: 120,
       lastUpdateBy: 'Admin User',
-      isOnHold: true
-    } as Report
+      isOnHold: true,
+    } as Report,
   ] as Array<Report>;
 
   let mockActivities = [
@@ -83,7 +83,7 @@ describe('Distributor Onboarding Facade', () => {
       integrationStatus: 'Active',
       action: 'Integration Completed',
       actionBy: 'Admin User',
-      actionDateTimeUtc: '2024-01-01T12:00:00Z'
+      actionDateTimeUtc: '2024-01-01T12:00:00Z',
     } as Activity,
   ] as Array<Activity>;
 
@@ -97,7 +97,11 @@ describe('Distributor Onboarding Facade', () => {
     } as any;
 
     TestBed.configureTestingModule({
-      providers: [DistributorOnboardingFacade, { provide: Store, useValue: storeStub }, provideMockActions(() => actions$)],
+      providers: [
+        DistributorOnboardingFacade,
+        { provide: Store, useValue: storeStub },
+        provideMockActions(() => actions$),
+      ],
     });
   });
 
@@ -128,7 +132,11 @@ describe('Distributor Onboarding Facade', () => {
   it(`should dispatch 'AddTransitionStep' action`, () => {
     const storeStub = TestBed.inject(Store);
     const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
-    const request = { startTransitionStep: true, transitionId: 'transition-123', transitionStepStatus: 'test' } as CreateTransitionStep;
+    const request = {
+      startTransitionStep: true,
+      transitionId: 'transition-123',
+      transitionStepStatus: 'test',
+    } as CreateTransitionStep;
 
     const component = TestBed.inject(DistributorOnboardingFacade);
     component.createTransitionStep(request);
@@ -141,7 +149,7 @@ describe('Distributor Onboarding Facade', () => {
     const storeStub = TestBed.inject(Store);
     const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
     const commentId = 'comment-123';
-    const updateRequest: PatchOperation = { op: "Add", path: "/comment", value: "updated" };
+    const updateRequest: PatchOperation = { op: 'Add', path: '/comment', value: 'updated' };
 
     const component = TestBed.inject(DistributorOnboardingFacade);
     component.updateComment(commentId, [updateRequest]);
@@ -154,7 +162,7 @@ describe('Distributor Onboarding Facade', () => {
     const storeStub = TestBed.inject(Store);
     const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
     const transitionId = 'transition-123';
-    const updateRequest: PatchOperation = { op: "Add", path: "/transition", value: "updated" };
+    const updateRequest: PatchOperation = { op: 'Add', path: '/transition', value: 'updated' };
 
     const component = TestBed.inject(DistributorOnboardingFacade);
     component.updateTransition(transitionId, [updateRequest]);
@@ -167,7 +175,7 @@ describe('Distributor Onboarding Facade', () => {
     const storeStub = TestBed.inject(Store);
     const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
     const transitionStepId = 'transition-step-123';
-    const updateRequest: PatchOperation = { op: "Add", path: "/transitionStep", value: "updated" };
+    const updateRequest: PatchOperation = { op: 'Add', path: '/transitionStep', value: 'updated' };
 
     const component = TestBed.inject(DistributorOnboardingFacade);
     component.updateTransitionStep(transitionStepId, [updateRequest]);
@@ -203,10 +211,10 @@ describe('Distributor Onboarding Facade', () => {
     const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
     const component = TestBed.inject(DistributorOnboardingFacade);
-    component.getIntegrationDetails("integration-123");
+    component.getIntegrationDetails('integration-123');
     getTestScheduler().flush();
 
-    expect(dispatchSpy).toHaveBeenCalledWith(new LoadIntegrationDetails("integration-123"));
+    expect(dispatchSpy).toHaveBeenCalledWith(new LoadIntegrationDetails('integration-123'));
   });
 
   it(`should dispatch 'GenerateIntegrationsReport' action`, () => {
@@ -260,7 +268,9 @@ describe('Distributor Onboarding Facade', () => {
     jest
       .spyOn(storeStub, 'select')
       .mockImplementation((selector: any) =>
-        selector === distributorOnboardingQuery.getIntegrationDetails ? hot('a', { a: mockIntegrationDetails }) : hot('-')
+        selector === distributorOnboardingQuery.getIntegrationDetails
+          ? hot('a', { a: mockIntegrationDetails })
+          : hot('-')
       );
 
     const component = TestBed.inject(DistributorOnboardingFacade);
@@ -283,9 +293,9 @@ describe('Distributor Onboarding Facade', () => {
 
     subject.isAddCommentSuccess$.subscribe((success) => emits.push(success));
 
-    actions$.next(new DistributorOnboardingActions.AddCommentSuccess("123"));
+    actions$.next(new DistributorOnboardingActions.AddCommentSuccess('123'));
 
-    expect(emits[0]).toEqual(new DistributorOnboardingActions.AddCommentSuccess("123"));
+    expect(emits[0]).toEqual(new DistributorOnboardingActions.AddCommentSuccess('123'));
   });
 
   it('should capture add comment failure action', () => {
@@ -304,9 +314,9 @@ describe('Distributor Onboarding Facade', () => {
 
     subject.isAddTransitionSuccess$.subscribe((success) => emits.push(success));
 
-    actions$.next(new DistributorOnboardingActions.AddTransitionSuccess("123"));
+    actions$.next(new DistributorOnboardingActions.AddTransitionSuccess('123'));
 
-    expect(emits[0]).toEqual(new DistributorOnboardingActions.AddTransitionSuccess("123"));
+    expect(emits[0]).toEqual(new DistributorOnboardingActions.AddTransitionSuccess('123'));
   });
 
   it('should capture add transition failure action', () => {
@@ -325,9 +335,9 @@ describe('Distributor Onboarding Facade', () => {
 
     subject.isAddTransitionStepSuccess$.subscribe((success) => emits.push(success));
 
-    actions$.next(new DistributorOnboardingActions.AddTransitionStepSuccess("123"));
+    actions$.next(new DistributorOnboardingActions.AddTransitionStepSuccess('123'));
 
-    expect(emits[0]).toEqual(new DistributorOnboardingActions.AddTransitionStepSuccess("123"));
+    expect(emits[0]).toEqual(new DistributorOnboardingActions.AddTransitionStepSuccess('123'));
   });
 
   it('should capture add transition step failure action', () => {

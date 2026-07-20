@@ -23,16 +23,14 @@ describe('LoadDiversityComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
-        })
+          },
+        }),
       ],
-      providers: [{ provide: LoadFacade, loadFacadeStub }, provideMockStore(),
-        provideZoneChangeDetection()
-      ]
+      providers: [{ provide: LoadFacade, loadFacadeStub }, provideMockStore(), provideZoneChangeDetection()],
     }).compileComponents();
   });
 
-  function createComponent(){
+  function createComponent() {
     fixture = TestBed.createComponent(LoadDiversityComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();

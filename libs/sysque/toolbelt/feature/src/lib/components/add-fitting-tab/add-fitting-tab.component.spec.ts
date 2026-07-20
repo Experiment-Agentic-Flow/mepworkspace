@@ -25,20 +25,20 @@ describe('AddFittingTabComponent', () => {
   let component: AddFittingTabComponent;
   let fixture: ComponentFixture<AddFittingTabComponent>;
   let store: Store<ToolBeltState>;
-  let facade= <AddFittingTabFacade> { };
+  let facade = <AddFittingTabFacade>{};
   facade.getTreeViewRootDirectory = jest.fn();
   facade.initializeRootPath = jest.fn();
   facade.getLocalStorageUpdate = jest.fn().mockReturnValue(new BehaviorSubject<string>(''));
-  facade.notifySelectorChange = new BehaviorSubject("");
+  facade.notifySelectorChange = new BehaviorSubject('');
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [
-        AddFittingTabComponent, 
+        AddFittingTabComponent,
         CurateSearchComponent,
         MockComponent(SysqueTabComponent),
         MockComponent(CurateSearchComponent),
-        MockComponent(FittingTreeViewComponent)
+        MockComponent(FittingTreeViewComponent),
       ],
       imports: [CommonModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -47,10 +47,9 @@ describe('AddFittingTabComponent', () => {
           initialState,
         }),
         { provide: ADD_FITTING_TAB_FACADE_TOKEN, useValue: facade },
-        provideZoneChangeDetection()
-      ]
+        provideZoneChangeDetection(),
+      ],
     }).compileComponents();
-
   });
 
   beforeEach(() => {
@@ -87,29 +86,25 @@ describe('AddFittingTabComponent', () => {
     expect(component.content[1].name).toEqual('Tree View');
     expect(component.content[1].inputs).toBeNull();
   });
-  
 
+  it('should call initializeRootPath on init', () => {
+    const spy = jest.spyOn(component.addFittingTabFacade, 'initializeRootPath');
+    component.ngOnInit();
+    expect(spy).toHaveBeenCalled();
+  });
 
-it('should call initializeRootPath on init', () => {
-  const spy = jest.spyOn(component.addFittingTabFacade, 'initializeRootPath');
-  component.ngOnInit();
-  expect(spy).toHaveBeenCalled();
-});
+  it('should call getTreeViewRootDirectory on init', () => {
+    const spy = jest.spyOn(component.addFittingTabFacade, 'getTreeViewRootDirectory');
+    component.ngOnInit();
+    expect(spy).toHaveBeenCalled();
+  });
 
-it('should call getTreeViewRootDirectory on init', () => {
-  const spy = jest.spyOn(component.addFittingTabFacade, 'getTreeViewRootDirectory');
-  component.ngOnInit();
-  expect(spy).toHaveBeenCalled();
-});
-
-it('should call notifySelectorChange with correct argument on title click', () => {
-  const testEvent = { itemData: { name: 'testName' } };
-  const spy = jest.spyOn(component.addFittingTabFacade.notifySelectorChange, 'next');
-  const spy2 = jest.spyOn(component.addFittingTabFacade,'getLocalStorageUpdate');
-  component.titleClick(testEvent);
-  expect(spy).toHaveBeenCalledWith(testEvent.itemData.name);
-  expect(spy2).toHaveBeenCalled();
-});
-
-
+  it('should call notifySelectorChange with correct argument on title click', () => {
+    const testEvent = { itemData: { name: 'testName' } };
+    const spy = jest.spyOn(component.addFittingTabFacade.notifySelectorChange, 'next');
+    const spy2 = jest.spyOn(component.addFittingTabFacade, 'getLocalStorageUpdate');
+    component.titleClick(testEvent);
+    expect(spy).toHaveBeenCalledWith(testEvent.itemData.name);
+    expect(spy2).toHaveBeenCalled();
+  });
 });

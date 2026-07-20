@@ -1,8 +1,13 @@
 import { Observable } from 'rxjs';
-import { CompanyDetail, DistributorErpRegistration, ToastMessageConfig, UserProfile } from '@hcworkspace/admin-assist-portal/app';
+import {
+  CompanyDetail,
+  DistributorErpRegistration,
+  ToastMessageConfig,
+  UserProfile,
+} from '@hcworkspace/admin-assist-portal/app';
 
 export abstract class StateService {
-  abstract companyDetail$ : Observable<CompanyDetail>;
+  abstract companyDetail$: Observable<CompanyDetail>;
   abstract distributorErpRegistration$: Observable<DistributorErpRegistration>;
   abstract userProfile$: Observable<UserProfile>;
 

@@ -44,9 +44,7 @@ describe('WbsEditCellTemplateComponent', () => {
           },
         }),
       ],
-      providers: [{ provide: HcuiEstimatesApi, useValue: mockEstimatesApi },
-        provideZoneChangeDetection()
-      ],
+      providers: [{ provide: HcuiEstimatesApi, useValue: mockEstimatesApi }, provideZoneChangeDetection()],
     }).compileComponents();
 
     translocoService = TestBed.inject(TranslocoService);

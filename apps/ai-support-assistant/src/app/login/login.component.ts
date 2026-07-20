@@ -1,6 +1,10 @@
 import { Component } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { MepAuthenticateFacade, MepCredentialService, SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import {
+  MepAuthenticateFacade,
+  MepCredentialService,
+  SessionToken,
+} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { take } from 'rxjs';
 
 @Component({
@@ -26,15 +30,15 @@ export class LoginComponent {
 
       const accessToken = accesstoken || token;
       if (accessToken) {
-        const sessionToken : SessionToken = {
-                      uuid: '',
-                      expires: '',
-                      accessToken: accessToken,
-                      idToken: '',
-                      name: '',
-                      email: '',
-                      roles: [],
-                      jwt: ''
+        const sessionToken: SessionToken = {
+          uuid: '',
+          expires: '',
+          accessToken: accessToken,
+          idToken: '',
+          name: '',
+          email: '',
+          roles: [],
+          jwt: '',
         };
         mepAuthenticateFacade.authorize(accessToken);
         mepAuthenticateFacade.setToken(sessionToken);
@@ -42,12 +46,11 @@ export class LoginComponent {
         const tpaasUrl = isAutomation
           ? mepCredentialService.tpaasUrl?.replace('?', '?identity_provider=trimble_automation&')
           : mepCredentialService.tpaasUrl;
-          
-          this.window.location.href = tpaasUrl + redirectUrl + clientIdQ + clientId;
+
+        this.window.location.href = tpaasUrl + redirectUrl + clientIdQ + clientId;
       } else {
         mepAuthenticateFacade.login(code, productId);
       }
     });
   }
-  
 }

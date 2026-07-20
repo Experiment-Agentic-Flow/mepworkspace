@@ -8,8 +8,11 @@ import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared-platfor
   providedIn: 'root',
 })
 // This guard is used to prevent the user from accessing the home page without an accessToken (common use case when manually testing)
-export class DesktopAccessTokenGuard  {
-  constructor(private mepAuthenticateFacade: MepAuthenticateFacade, private router: Router) {}
+export class DesktopAccessTokenGuard {
+  constructor(
+    private mepAuthenticateFacade: MepAuthenticateFacade,
+    private router: Router
+  ) {}
 
   buildTree(): Observable<UrlTree> {
     const url = 'login';

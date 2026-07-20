@@ -16,11 +16,8 @@ describe('NetworkSummaryComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [NetworkSummaryComponent],
       imports: [StoreModule.forRoot({}), RouterModule.forRoot([])],
-      providers: [ProjectFacade,
-        provideZoneChangeDetection()
-      ]
+      providers: [ProjectFacade, provideZoneChangeDetection()],
     }).compileComponents();
-
   });
 
   beforeEach(() => {

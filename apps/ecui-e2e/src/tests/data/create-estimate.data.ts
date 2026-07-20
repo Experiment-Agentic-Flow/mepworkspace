@@ -10,7 +10,7 @@
  */
 export const CREATE_ESTIMATE_DATA = {
   /** Job size entered into the Size field (raw string as typed by the user). */
-  jobSize: "1000",
+  jobSize: '1000',
 
   /**
    * Expected formatted display value of jobSize inside the Estimate Info panel.
@@ -19,5 +19,5 @@ export const CREATE_ESTIMATE_DATA = {
   jobSizeFormatted: /^1[,.]000$/,
 
   /** Unit option selected from the Units SelectBox. */
-  jobUnit: "ton",
+  jobUnit: 'ton',
 } as const;

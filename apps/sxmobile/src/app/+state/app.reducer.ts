@@ -47,7 +47,7 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
     const commonKeys = [
       MEP_AUTHENTICATE_FEATURE_KEY,
       CUSTOMER_FEATURE_KEY,
-      LICENSE_FEATURE_KEY,      
+      LICENSE_FEATURE_KEY,
       TERMS_FEATURE_KEY,
       PROJECTS_FEATURE_KEY,
       NAVIGATION_FEATURE_KEY,

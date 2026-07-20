@@ -1,109 +1,109 @@
 {
-    "window": {
-        "headerTitle": "Cable Settings",
-        "applyBtn": "Apply",
-        "applyingState": "Applying"
-    },
-    "navigation": {
-        "overview": "Overview",
-        "details": "Details",
-        "connection": "Connection",
-        "grouping": "Grouping",
-        "protection": "Protection",
-        "cpc": "CPC"
-    },
-    "details": {
-        "cableType": "Cable Type",
-        "type": "Type",
-        "euroClass": "Euro class",
-        "euroClassToolTip": "Class Aca = A product applying for class Aca shall be tested in accordance with EN ISO 1716.\n\nClass B1ca = A product applying for class B1ca shall be tested in accordance with EN 60332-1-2. Products satisfying the EN 60332-1-2 criteria, shall additionally be tested in accordance with EN 50399 (30 kW flame source).\n\nClasses B2ca, Cca, Dca = A product applying for class Dca, Cca or B2ca shall be tested in accordance with EN 60332-1-2. Products satisfying the EN 60332-1-2 criteria, shall additionally be tested in accordance with EN 50399 (20,5 kW flame source).\n\nClass Eca = A product applying for class Eca shall be tested in accordance with EN 60332-1-2.\n\nClass Fca = Has not been included in Electricaldomain as it is not a valid cable option under Electricaldomain",
-        "smokeProduction": "Smoke Production",
-        "flamingDroplets": "Flaming Droplets",
-        "acidity": "Acidity",
-        "neutralConductorSizing": "Neutral Conductor Sizing",
-        "method": "Method",
-        "size": "Size",
-        "installationMethod": "Installation Method",
-        "groundTemp": "Ground temperature",
-        "ambTemp": "Ambient temperature",
-        "designLength": "Design Length",
-        "cableLength": "Cable Length (m)",
-        "designAllowance": "Design allowance",
-        "resetDesignAllowance": "Reset design allowance",
-        "setDesignAllowance": "Set design allowance",
-        "meters": "meters",
-        "percentage": "percentage",
-        "overriddenDesignAllowance": "Overridden Design allowance",
-        "calcDesignAllowance": "Calculated Design allowance (m)",
-        "totalLength": "Total Length (m)",
-        "sizeRating": "Size and Rating",
-        "depthOfLay": "Depth of Lay",
-        "depthOfLayMeasure": "m",
-        "soilThermalRes": "Soil Thermal Resistivity",
-        "soilThermalResMeasure": "K.m/W",
-        "complies2Reg": "Complies with regulation {{reg1}} and/or {{reg2}}",
-        "complies1Reg": "Complies with regulation {{reg1}}",
-        "concealCables": "Cables concealed  in ",
-        "ceilingsOrFloors": "ceilings or floors",
-        "wallsOrPartitions": "walls or partitions",
-        "compliant": "Compliant",
-        "nonCompliant": "Non-Compliant",
-        "distance": "Distance through insulation",
-        "conduit": "Conduit",
-        "trunking": "Trunking",
-        "30mARCD": "30 mA RCD is required",
-        "configuration": "Configuration",
-        "search": "Search...",
-        "errors": {
-            "cableLength": "Cable length should be between {{min}} m and {{max}} m",
-            "overriddenDesignAllowance": "Overridden design allowance should be between {{min}} {{unit}} and {{max}} {{unit}}.",
-            "soilThermalRes": "Soil thermal resistivity should be between {{min}} K.m/W and {{max}} K.m/W.",
-            "overriddenDeratingFactor": "Overridden {{deratingFactor}} should be between {{min}} and {{max}}.",
-            "temperature": "Temperature should be an integer between {{min}} °C and {{max}} °C.",
-            "depthOfLay": "Depth of lay should be between {{min}} m and {{max}} m.",
-            "distance": "Distance should be between {{min}} mm and {{max}} mm."
-        }
-    },
-    "connection": {
-        "phase": "Phase",
-        "earthFaultDiscLimit": "Earth Fault Disconnection Limit",
-        "auto": "{{details.auto}}",
-        "fixed": "Fixed"
-    },
-    "grouping": {
-        "parallelCables": "Parallel Cables",
-        "noOfParallelCables": "Number of cables in parallel (per phase)",
-        "spacedMoreThan": "Spaced more than two cable diameter (grouping not applied)",
-        "noInGroup": "Grouped Cables",
-        "totalNoGrpCkts": "Total number of grouped circuits",
-        "arrangement": "Arrangement",
-        "spacing": "Spacing",
-        "supports": "No. of Supports",
-        "supportsPerGroup": "Number of supports per group",
-        "simOverLoad": "Liable to simultaneous overload",
-        "notApplicable": "N/A",
-        "errors": {
-            "spacing": "Spacing should be a number between {{min}} and {{max}}.",
-            "noInGroup": "No. in group should be an integer between {{min}} and {{max}}.",
-            "parallelCables": "No. of parallel cables should be an integer between {{min}} and {{max}}."
-        }
-    },
-    "cpc": {
-        "headerLabel": "CPC",
-        "separateConductor": "Separate Conductor",
-        "sheathedConductor": "Sheath",
-        "armouredConductor": "Armour",
-        "integralConductor": "Integral Conductor",
-        "earthConductor": "Earth Conductor",
-        "metallicConduitConductor": "Metallic Conduit",
-        "metallicTrunkingConductor": "Metallic Trunking",
-        "size": "Size",
-        "errors": {
-            "intSepBothChecked": "Separate and Integral Cpc conductor cannot be selected together.",
-            "atleastOneCpc": "At least one Cpc should be selected."
-        }
-    },
-    "cableProtection": {
-        "isNotConnectedUpstream": "No protection devices are available because the cable is not connected to an upstream component."
+  "window": {
+    "headerTitle": "Cable Settings",
+    "applyBtn": "Apply",
+    "applyingState": "Applying"
+  },
+  "navigation": {
+    "overview": "Overview",
+    "details": "Details",
+    "connection": "Connection",
+    "grouping": "Grouping",
+    "protection": "Protection",
+    "cpc": "CPC"
+  },
+  "details": {
+    "cableType": "Cable Type",
+    "type": "Type",
+    "euroClass": "Euro class",
+    "euroClassToolTip": "Class Aca = A product applying for class Aca shall be tested in accordance with EN ISO 1716.\n\nClass B1ca = A product applying for class B1ca shall be tested in accordance with EN 60332-1-2. Products satisfying the EN 60332-1-2 criteria, shall additionally be tested in accordance with EN 50399 (30 kW flame source).\n\nClasses B2ca, Cca, Dca = A product applying for class Dca, Cca or B2ca shall be tested in accordance with EN 60332-1-2. Products satisfying the EN 60332-1-2 criteria, shall additionally be tested in accordance with EN 50399 (20,5 kW flame source).\n\nClass Eca = A product applying for class Eca shall be tested in accordance with EN 60332-1-2.\n\nClass Fca = Has not been included in Electricaldomain as it is not a valid cable option under Electricaldomain",
+    "smokeProduction": "Smoke Production",
+    "flamingDroplets": "Flaming Droplets",
+    "acidity": "Acidity",
+    "neutralConductorSizing": "Neutral Conductor Sizing",
+    "method": "Method",
+    "size": "Size",
+    "installationMethod": "Installation Method",
+    "groundTemp": "Ground temperature",
+    "ambTemp": "Ambient temperature",
+    "designLength": "Design Length",
+    "cableLength": "Cable Length (m)",
+    "designAllowance": "Design allowance",
+    "resetDesignAllowance": "Reset design allowance",
+    "setDesignAllowance": "Set design allowance",
+    "meters": "meters",
+    "percentage": "percentage",
+    "overriddenDesignAllowance": "Overridden Design allowance",
+    "calcDesignAllowance": "Calculated Design allowance (m)",
+    "totalLength": "Total Length (m)",
+    "sizeRating": "Size and Rating",
+    "depthOfLay": "Depth of Lay",
+    "depthOfLayMeasure": "m",
+    "soilThermalRes": "Soil Thermal Resistivity",
+    "soilThermalResMeasure": "K.m/W",
+    "complies2Reg": "Complies with regulation {{reg1}} and/or {{reg2}}",
+    "complies1Reg": "Complies with regulation {{reg1}}",
+    "concealCables": "Cables concealed  in ",
+    "ceilingsOrFloors": "ceilings or floors",
+    "wallsOrPartitions": "walls or partitions",
+    "compliant": "Compliant",
+    "nonCompliant": "Non-Compliant",
+    "distance": "Distance through insulation",
+    "conduit": "Conduit",
+    "trunking": "Trunking",
+    "30mARCD": "30 mA RCD is required",
+    "configuration": "Configuration",
+    "search": "Search...",
+    "errors": {
+      "cableLength": "Cable length should be between {{min}} m and {{max}} m",
+      "overriddenDesignAllowance": "Overridden design allowance should be between {{min}} {{unit}} and {{max}} {{unit}}.",
+      "soilThermalRes": "Soil thermal resistivity should be between {{min}} K.m/W and {{max}} K.m/W.",
+      "overriddenDeratingFactor": "Overridden {{deratingFactor}} should be between {{min}} and {{max}}.",
+      "temperature": "Temperature should be an integer between {{min}} °C and {{max}} °C.",
+      "depthOfLay": "Depth of lay should be between {{min}} m and {{max}} m.",
+      "distance": "Distance should be between {{min}} mm and {{max}} mm."
     }
+  },
+  "connection": {
+    "phase": "Phase",
+    "earthFaultDiscLimit": "Earth Fault Disconnection Limit",
+    "auto": "{{details.auto}}",
+    "fixed": "Fixed"
+  },
+  "grouping": {
+    "parallelCables": "Parallel Cables",
+    "noOfParallelCables": "Number of cables in parallel (per phase)",
+    "spacedMoreThan": "Spaced more than two cable diameter (grouping not applied)",
+    "noInGroup": "Grouped Cables",
+    "totalNoGrpCkts": "Total number of grouped circuits",
+    "arrangement": "Arrangement",
+    "spacing": "Spacing",
+    "supports": "No. of Supports",
+    "supportsPerGroup": "Number of supports per group",
+    "simOverLoad": "Liable to simultaneous overload",
+    "notApplicable": "N/A",
+    "errors": {
+      "spacing": "Spacing should be a number between {{min}} and {{max}}.",
+      "noInGroup": "No. in group should be an integer between {{min}} and {{max}}.",
+      "parallelCables": "No. of parallel cables should be an integer between {{min}} and {{max}}."
+    }
+  },
+  "cpc": {
+    "headerLabel": "CPC",
+    "separateConductor": "Separate Conductor",
+    "sheathedConductor": "Sheath",
+    "armouredConductor": "Armour",
+    "integralConductor": "Integral Conductor",
+    "earthConductor": "Earth Conductor",
+    "metallicConduitConductor": "Metallic Conduit",
+    "metallicTrunkingConductor": "Metallic Trunking",
+    "size": "Size",
+    "errors": {
+      "intSepBothChecked": "Separate and Integral Cpc conductor cannot be selected together.",
+      "atleastOneCpc": "At least one Cpc should be selected."
+    }
+  },
+  "cableProtection": {
+    "isNotConnectedUpstream": "No protection devices are available because the cable is not connected to an upstream component."
+  }
 }

@@ -31,7 +31,9 @@ export class CoreTakeoffApiService implements CoreTakeoffApi {
   isMeasureLinked$: Observable<boolean> = this.store.select(TakeoffMeasureQuery.getIsTakeoffMeasureLinked);
   takeoffContext$: Observable<TakeoffContext> = this.store.select(TakeoffContextQuery.getTakeoffContext);
   contentLoadFailed$: Observable<boolean> = this.store.select(TakeoffPanelQuery.getContentLoadFailed);
-  linkedMeasureCommitRequested$: Observable<void> = this.actions$.pipe(ofType(TakeoffPanelAction.requestLinkedMeasureCommit));
+  linkedMeasureCommitRequested$: Observable<void> = this.actions$.pipe(
+    ofType(TakeoffPanelAction.requestLinkedMeasureCommit)
+  );
   measureTypeChanged$: Observable<{ measureType: ItemMeasureType }> = this.actions$.pipe(
     ofType(TakeoffMeasureAction.measureTypeSelected, CoreTakeoffAction.measureTypeChanged)
   );

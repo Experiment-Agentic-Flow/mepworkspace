@@ -2,14 +2,14 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import * as path from "path";
-import { type Page, type TestInfo } from "@playwright/test";
-import { AllEstimatesPage } from "../pages/all-estimates.page";
+import * as path from 'path';
+import { type Page, type TestInfo } from '@playwright/test';
+import { AllEstimatesPage } from '../pages/all-estimates.page';
 
 // ─── Public Types ────────────────────────────────────────────────────────────
 
 /** Phase at which recovery runs (kept for legacy `IUiRecoveryOptions`). */
-type RecoveryPhase = "before" | "after";
+type RecoveryPhase = 'before' | 'after';
 
 export interface IUiRecoveryOptions {
   phase: RecoveryPhase;
@@ -21,7 +21,7 @@ export interface IUiRecoveryOptions {
  *   "graphical" — canvas-based takeoff via /graphical-takeoff route.
  *   "standard"  — grid-based takeoff via /estimate-takeoff route.
  */
-export type TestProfile = "graphical" | "standard";
+export type TestProfile = 'graphical' | 'standard';
 
 // ─── Spinner / Overlay Budgets ───────────────────────────────────────────────
 
@@ -71,11 +71,11 @@ const SPINNER_BUDGETS = {
  * ```
  */
 export function resolveTestProfile(testInfo: TestInfo): TestProfile {
-  if (testInfo.tags.includes("@graphical")) return "graphical";
-  if (testInfo.tags.includes("@standard")) return "standard";
+  if (testInfo.tags.includes('@graphical')) return 'graphical';
+  if (testInfo.tags.includes('@standard')) return 'standard';
   const fileName = path.basename(testInfo.file);
-  if (fileName.startsWith("graphical-")) return "graphical";
-  return "standard";
+  if (fileName.startsWith('graphical-')) return 'graphical';
+  return 'standard';
 }
 
 // ─── Overlay Dismissal ───────────────────────────────────────────────────────
@@ -103,17 +103,19 @@ export function resolveTestProfile(testInfo: TestInfo): TestProfile {
  * does not throw.
  */
 async function dismissDevExtremeOverlays(page: Page): Promise<void> {
-  const overlaySelector = ".dx-overlay-wrapper:visible";
+  const overlaySelector = '.dx-overlay-wrapper:visible';
   const closeButton =
-    ".dx-overlay-wrapper .dx-closebutton:visible, " +
-    ".dx-overlay-wrapper [aria-label='Close']:visible";
+    '.dx-overlay-wrapper .dx-closebutton:visible, ' + ".dx-overlay-wrapper [aria-label='Close']:visible";
 
   for (let i = 0; i < 3; i++) {
-    const overlayCount = await page.locator(overlaySelector).count().catch(() => 0);
+    const overlayCount = await page
+      .locator(overlaySelector)
+      .count()
+      .catch(() => 0);
     if (overlayCount === 0) break;
 
     // Pass 1: keyboard dismiss
-    await page.keyboard.press("Escape").catch(() => undefined);
+    await page.keyboard.press('Escape').catch(() => undefined);
 
     // Pass 2: close-button click
     const closer = page.locator(closeButton).first();
@@ -125,25 +127,25 @@ async function dismissDevExtremeOverlays(page: Page): Promise<void> {
     await page
       .locator(overlaySelector)
       .first()
-      .waitFor({ state: "hidden", timeout: 1_500 })
+      .waitFor({ state: 'hidden', timeout: 1_500 })
       .catch(() => undefined);
   }
 
   // Pass 3: DOM poison-pill — forcibly detach any overlays that survived
   // the keyboard/button passes. Rare in practice (requires a broken close
   // handler AND the animation not completing within 1.5 s × 3 = 4.5 s).
-  const survivingCount = await page.locator(overlaySelector).count().catch(() => 0);
+  const survivingCount = await page
+    .locator(overlaySelector)
+    .count()
+    .catch(() => 0);
   if (survivingCount > 0) {
     await page
       .evaluate(() => {
-        document
-          .querySelectorAll<HTMLElement>(".dx-overlay-wrapper")
-          .forEach((el) => el.remove());
+        document.querySelectorAll<HTMLElement>('.dx-overlay-wrapper').forEach((el) => el.remove());
       })
       .catch(() => undefined);
     console.warn(
-      `[ui-recovery] Forcibly removed ${survivingCount} stuck ` +
-        `DevExtreme overlay wrapper(s) from the DOM.`
+      `[ui-recovery] Forcibly removed ${survivingCount} stuck ` + `DevExtreme overlay wrapper(s) from the DOM.`
     );
   }
 }
@@ -173,23 +175,21 @@ async function dismissDevExtremeOverlays(page: Page): Promise<void> {
  */
 async function settleGlobalBusyOverlays(page: Page): Promise<void> {
   await page
-    .locator(".dx-loadpanel")
+    .locator('.dx-loadpanel')
     .first()
-    .waitFor({ state: "hidden", timeout: SPINNER_BUDGETS.dxLoadPanel })
+    .waitFor({ state: 'hidden', timeout: SPINNER_BUDGETS.dxLoadPanel })
     .catch(() => undefined);
 
   // 10 s budget — fail-fast drop-out. If the spinner has not hidden by then,
   // forcibly remove it from the DOM so it cannot block the recovery navigate.
   await page
-    .locator(".mep-spinner-background")
+    .locator('.mep-spinner-background')
     .first()
-    .waitFor({ state: "hidden", timeout: SPINNER_BUDGETS.mepSpinnerBackground })
+    .waitFor({ state: 'hidden', timeout: SPINNER_BUDGETS.mepSpinnerBackground })
     .catch(async () => {
       await page
         .evaluate(() => {
-          document
-            .querySelectorAll<HTMLElement>(".mep-spinner-background")
-            .forEach((el) => el.remove());
+          document.querySelectorAll<HTMLElement>('.mep-spinner-background').forEach((el) => el.remove());
         })
         .catch(() => undefined);
       console.warn(
@@ -199,9 +199,9 @@ async function settleGlobalBusyOverlays(page: Page): Promise<void> {
     });
 
   await page
-    .locator("mep-connection-interrupted")
+    .locator('mep-connection-interrupted')
     .first()
-    .waitFor({ state: "hidden", timeout: SPINNER_BUDGETS.connectionInterrupted })
+    .waitFor({ state: 'hidden', timeout: SPINNER_BUDGETS.connectionInterrupted })
     .catch(() => undefined);
 }
 
@@ -226,17 +226,13 @@ async function safeNavigateToBase(page: Page): Promise<void> {
   try {
     currentPath = new URL(page.url()).pathname;
   } catch {
-    currentPath = "";
+    currentPath = '';
   }
 
-  if (currentPath === "/all-estimates") {
-    await page
-      .reload({ waitUntil: "commit", timeout: 20_000 })
-      .catch(() => undefined);
+  if (currentPath === '/all-estimates') {
+    await page.reload({ waitUntil: 'commit', timeout: 20_000 }).catch(() => undefined);
   } else {
-    await page
-      .goto("/all-estimates", { waitUntil: "commit", timeout: 20_000 })
-      .catch(() => undefined);
+    await page.goto('/all-estimates', { waitUntil: 'commit', timeout: 20_000 }).catch(() => undefined);
   }
 }
 
@@ -290,9 +286,7 @@ async function fullBootstrapNavigate(page: Page): Promise<void> {
  */
 export async function sanitiseAfterTest(page: Page, testLabel: string): Promise<void> {
   if (page.isClosed()) {
-    console.warn(
-      `[ui-recovery] Skipping after-test sanitisation for "${testLabel}": page is already closed.`
-    );
+    console.warn(`[ui-recovery] Skipping after-test sanitisation for "${testLabel}": page is already closed.`);
     return;
   }
 
@@ -345,9 +339,7 @@ export async function recoverBeforeTest(
   profile: TestProfile
 ): Promise<void> {
   if (page.isClosed()) {
-    console.warn(
-      `[ui-recovery] Skipping before-test recovery for "${testLabel}": page is already closed.`
-    );
+    console.warn(`[ui-recovery] Skipping before-test recovery for "${testLabel}": page is already closed.`);
     return;
   }
 
@@ -377,9 +369,6 @@ export async function recoverBeforeTest(
  * Behaviour: delegates to `sanitiseAfterTest` regardless of phase (matches
  * the prior implementation which ran the same routine for both phases).
  */
-export async function recoverInterTestUiState(
-  page: Page,
-  options: IUiRecoveryOptions
-): Promise<void> {
+export async function recoverInterTestUiState(page: Page, options: IUiRecoveryOptions): Promise<void> {
   await sanitiseAfterTest(page, options.testLabel);
 }

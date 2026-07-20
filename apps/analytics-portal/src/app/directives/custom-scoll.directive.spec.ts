@@ -12,14 +12,10 @@ class MockElementRef {
 }
 
 @Component({
-  template: `
-  <div appCustomScroll  ></div>
-  `,
-  standalone: false
+  template: ` <div appCustomScroll></div> `,
+  standalone: false,
 })
-class DirectiveTestComponent {
-
-}
+class DirectiveTestComponent {}
 
 describe('CustomScrollDirective', () => {
   let fixture: ComponentFixture<DirectiveTestComponent>;
@@ -30,11 +26,8 @@ describe('CustomScrollDirective', () => {
   beforeEach(async () => {
     TestBed.configureTestingModule({
       declarations: [CustomScrollDirective, DirectiveTestComponent],
-      providers: [
-        { provide: ElementRef, useClass: MockElementRef },
-        provideZoneChangeDetection()
-      ],
-      schemas: [ CUSTOM_ELEMENTS_SCHEMA ]
+      providers: [{ provide: ElementRef, useClass: MockElementRef }, provideZoneChangeDetection()],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
     fixture = TestBed.createComponent(DirectiveTestComponent);
     component = fixture.componentInstance;
@@ -52,7 +45,7 @@ describe('CustomScrollDirective', () => {
     directive.eleRef.nativeElement = {
       scrollTop: {},
       offsetHeight: {},
-      scrollHeight: {}
+      scrollHeight: {},
     };
     directive.onScrollEvent({});
   });
@@ -62,9 +55,9 @@ describe('CustomScrollDirective', () => {
     directive.eleRef.nativeElement = {
       scrollTop: {},
       offsetHeight: {},
-      scrollHeight: {}
+      scrollHeight: {},
     };
-    directive.onScrollEvent({top: 0});
+    directive.onScrollEvent({ top: 0 });
     expect(directive.disableBtn).toBe(true);
   });
 });

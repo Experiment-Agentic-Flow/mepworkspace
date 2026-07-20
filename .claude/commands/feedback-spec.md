@@ -21,11 +21,11 @@ disable-model-invocation: true
 
 **`--accuracy` levels**:
 
-| Level | When to use |
-| --- | --- |
-| `accurate` | Spec was correct and complete — implementation matched the plan closely |
-| `partially-accurate` | Mostly right but required adjustments during implementation |
-| `inaccurate` | Wrong or incomplete enough to cause significant rework |
+| Level                | When to use                                                             |
+| -------------------- | ----------------------------------------------------------------------- |
+| `accurate`           | Spec was correct and complete — implementation matched the plan closely |
+| `partially-accurate` | Mostly right but required adjustments during implementation             |
+| `inaccurate`         | Wrong or incomplete enough to cause significant rework                  |
 
 **`--section <N>` (optional)**: Pin feedback to a specific section (1–5):
 `1`=Implementation Plan, `2`=Open Questions, `3`=Risks, `4`=Acceptance Criteria,
@@ -48,13 +48,13 @@ disable-model-invocation: true
 
 3. **Append to Spec frontmatter** — add or extend `implementationFeedback` array.
    Do NOT overwrite existing entries — append:
-  
+
    ```yaml
    implementationFeedback:
-     - submittedAt: {ISO-8601 timestamp}
+     - submittedAt: { ISO-8601 timestamp }
        accuracy: accurate | partially-accurate | inaccurate
-       section: {section-number | null}
-       comments: {user-provided notes | null}
+       section: { section-number | null }
+       comments: { user-provided notes | null }
    ```
 
 4. **Append to metrics log** (`docs/specs/METRICS.md`, create if absent — see
@@ -66,16 +66,16 @@ disable-model-invocation: true
 
 5. **Surface guidance**:
 
-   | Accuracy | Suggested action |
-   | --- | --- |
-   | `accurate` | No action. Signal recorded for harness health tracking. |
-   | `partially-accurate` | Consider updating spec section `{N}` with corrected information before the next developer uses it. |
-   | `inaccurate` | Consider re-running `/create-specs $key` or correcting the spec manually. Run `/review-harness-health` if this pattern recurs. |
+   | Accuracy             | Suggested action                                                                                                               |
+   | -------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+   | `accurate`           | No action. Signal recorded for harness health tracking.                                                                        |
+   | `partially-accurate` | Consider updating spec section `{N}` with corrected information before the next developer uses it.                             |
+   | `inaccurate`         | Consider re-running `/create-specs $key` or correcting the spec manually. Run `/review-harness-health` if this pattern recurs. |
 
 6. **Confirm to user**:
 
    ```markdown
-   📝 Feedback recorded: docs/specs/$key/SPEC-$key-*.md
+   📝 Feedback recorded: docs/specs/$key/SPEC-$key-\*.md
    Accuracy: {level}{, Section {N}}
    Metrics recorded in docs/specs/METRICS.md
    {Suggested action}

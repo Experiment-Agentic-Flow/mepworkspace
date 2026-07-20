@@ -25,9 +25,15 @@ export const getPlatformURL = createSelector(getHangersState, (state: HangersSta
 
 export const getHangersOptions = createSelector(getHangersState, (state: HangersState) => state.hangersOptions);
 
-export const getHangersOptionsLoaded = createSelector(getHangersState, (state: HangersState) => state.hangersOptionsLoaded);
+export const getHangersOptionsLoaded = createSelector(
+  getHangersState,
+  (state: HangersState) => state.hangersOptionsLoaded
+);
 
-export const getDistributionPreferences = createSelector(getHangersState, (state: HangersState) => state.distributionPreferences);
+export const getDistributionPreferences = createSelector(
+  getHangersState,
+  (state: HangersState) => state.distributionPreferences
+);
 
 export const getTablePreferences = createSelector(getHangersState, (state: HangersState) => state.table);
 

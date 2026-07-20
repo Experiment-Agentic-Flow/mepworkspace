@@ -11,7 +11,7 @@ import { Component } from '@angular/core';
       <b title="{{ cell.data.contractorName }}">{{ cell.data.contractorName }}</b>
     </div>
   `,
-  standalone: false
+  standalone: false,
 })
 export class ContractorNameCellTemplateComponent {
   constructor() {}

@@ -11,9 +11,10 @@ import {
   PurchaseOrderItem,
   SyncOrder,
   SyncPricing,
-  WorkBreakDown } from '@hcworkspace/sxui/orders/model';
-import { Inject, Injectable } from "@angular/core";
-import { Observable } from "rxjs";
+  WorkBreakDown,
+} from '@hcworkspace/sxui/orders/model';
+import { Inject, Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
 import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { HttpClient } from '@angular/common/http';
 import { CivicAddress } from '@hcworkspace/shared/user-interface/mep-civic-address';
@@ -23,7 +24,10 @@ import { CONTRACTOR_INTEGRATION_BASE_URI } from '@hcworkspace/shared/content/dis
   providedIn: 'root',
 })
 export class SyncOrderService {
-  constructor(@Inject(CONTRACTOR_INTEGRATION_BASE_URI) private baseUri: string, private httpClient: HttpClient) {}
+  constructor(
+    @Inject(CONTRACTOR_INTEGRATION_BASE_URI) private baseUri: string,
+    private httpClient: HttpClient
+  ) {}
 
   syncOrder(order: OrderResponse, orderLines: OrderLineResponse[], sessionToken: SessionToken): Observable<string> {
     const syncOrder = new SyncOrder();
@@ -31,13 +35,13 @@ export class SyncOrderService {
     // Base Fields
     syncOrder.number = order.number.toString();
     syncOrder.orderDate = new Date().toLocaleDateString();
-    syncOrder.orderStatus = "Confirmed";
+    syncOrder.orderStatus = 'Confirmed';
     syncOrder.glCode = order.erpSync.glCode;
 
     // Cost Fields
     syncOrder.cost = new Cost();
     syncOrder.cost.total = order.totalCost;
-    syncOrder.cost.currency = "USD";
+    syncOrder.cost.currency = 'USD';
 
     // Created By Fields
     syncOrder.createdBy = new CreatedBy();
@@ -68,7 +72,7 @@ export class SyncOrderService {
     shipTo.address1 = order.delivery.address1;
     shipTo.address2 = order.delivery.address2;
     shipTo.city = order.delivery.city;
-    shipTo.country = order.delivery.country
+    shipTo.country = order.delivery.country;
     shipTo.postalCode = order.delivery.postalCode;
     shipTo.stateProvince = order.delivery.stateProvince;
     syncOrder.delivery.shipTo = this.allPropertiesAreNull(shipTo) ? null : shipTo;
@@ -87,34 +91,37 @@ export class SyncOrderService {
     // Item Fields
     syncOrder.items = new Array<PurchaseOrderItem>();
     orderLines.forEach((item, index) => {
-    // Items Base Fields
-    syncOrder.items[index] = new PurchaseOrderItem();
-    syncOrder.items[index].componentName = item.componentName;
-    syncOrder.items[index].manufacturerName = item.manufacturerName;
-    syncOrder.items[index].quantity = item.requestPricing.quantity;
-    syncOrder.items[index].totalCost = item.requestPricing.totalPrice;
+      // Items Base Fields
+      syncOrder.items[index] = new PurchaseOrderItem();
+      syncOrder.items[index].componentName = item.componentName;
+      syncOrder.items[index].manufacturerName = item.manufacturerName;
+      syncOrder.items[index].quantity = item.requestPricing.quantity;
+      syncOrder.items[index].totalCost = item.requestPricing.totalPrice;
 
-    // Items Pricing Fields
-    syncOrder.items[index].pricing = new SyncPricing();
-    syncOrder.items[index].pricing.currency = "USD";
-    syncOrder.items[index].pricing.unitPrice = item.requestPricing.unitPrice;
-    syncOrder.items[index].pricing.uom = item.requestPricing.uomQuantity === 1000 ? "M" : item.requestPricing.uomQuantity === 100 ? "C": "E"
-    syncOrder.items[index].pricing.uomQuantity = item.requestPricing.uomQuantity;
-    syncOrder.items[index].pricing.uomType = item.requestPricing.uomQuantity === 1000 ? "M" : item.requestPricing.uomQuantity === 100 ? "C": "E"
+      // Items Pricing Fields
+      syncOrder.items[index].pricing = new SyncPricing();
+      syncOrder.items[index].pricing.currency = 'USD';
+      syncOrder.items[index].pricing.unitPrice = item.requestPricing.unitPrice;
+      syncOrder.items[index].pricing.uom =
+        item.requestPricing.uomQuantity === 1000 ? 'M' : item.requestPricing.uomQuantity === 100 ? 'C' : 'E';
+      syncOrder.items[index].pricing.uomQuantity = item.requestPricing.uomQuantity;
+      syncOrder.items[index].pricing.uomType =
+        item.requestPricing.uomQuantity === 1000 ? 'M' : item.requestPricing.uomQuantity === 100 ? 'C' : 'E';
 
-    // Items WorkBreakDown Fields
-    syncOrder.items[index].workBreakDown = new WorkBreakDown();
-    syncOrder.items[index].workBreakDown.costCode = item.costCode;
-    syncOrder.items[index].workBreakDown.phase = 'phase';
+      // Items WorkBreakDown Fields
+      syncOrder.items[index].workBreakDown = new WorkBreakDown();
+      syncOrder.items[index].workBreakDown.costCode = item.costCode;
+      syncOrder.items[index].workBreakDown.phase = 'phase';
 
-    // Items Reference Fields
-    syncOrder.items[index].references = new Array<CrossReference>();
-    if (item.catalogNumber != null) {
-      syncOrder.items[index].references.push({
-        source: "CatalogNumber", identifier: item.catalogNumber
-      });
-    }
-  });
+      // Items Reference Fields
+      syncOrder.items[index].references = new Array<CrossReference>();
+      if (item.catalogNumber != null) {
+        syncOrder.items[index].references.push({
+          source: 'CatalogNumber',
+          identifier: item.catalogNumber,
+        });
+      }
+    });
 
     return this.httpClient.post<string>(`${this.baseUri}/v3/purchaseOrders`, syncOrder);
   }

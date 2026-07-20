@@ -76,9 +76,9 @@ describe('PurchaseListDetailsComponent', () => {
         {
           provide: SxmobileProjectsFacade,
           useFactory: () => projectsFacadeStub,
- },
+        },
         { provide: PopupControlService, useValue: mockPopupControlService },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 
@@ -535,9 +535,9 @@ describe('PurchaseListDetailsComponent', () => {
     it('should call switchPopup with false and IndustrySwitcher type', () => {
       const popupControlService = TestBed.inject(PopupControlService);
       const popupControlServiceSpy = jest.spyOn(popupControlService, 'switchPopup');
-      
+
       component.onCancelIndustrySwitcherPopup();
-      
+
       expect(popupControlServiceSpy).toHaveBeenCalledWith(false, PopupTypes.IndustrySwitcher);
       expect(component.isPopupVisible).toBe(false);
     });
@@ -686,7 +686,7 @@ describe('PurchaseListDetailsComponent', () => {
       component.currentIndustry = industry;
 
       component.onIndustrySelected(industry);
-      
+
       expect(component.currentIndustry).toBe(industry);
     });
   });
@@ -706,6 +706,5 @@ describe('PurchaseListDetailsComponent', () => {
     component.redirectToAddCustomItem();
 
     expect(navigateSpy).toHaveBeenCalledWith(['quick-list/123']);
-  })
-
+  });
 });

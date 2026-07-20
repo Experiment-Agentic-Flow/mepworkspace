@@ -1,5 +1,13 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { Directive, Input, Pipe, PipeTransform, CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
+import {
+  Directive,
+  Input,
+  Pipe,
+  PipeTransform,
+  CUSTOM_ELEMENTS_SCHEMA,
+  NO_ERRORS_SCHEMA,
+  provideZoneChangeDetection,
+} from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -13,7 +21,7 @@ import { TrackingComponent } from './tracking.component';
 // eslint-disable-next-line @angular-eslint/directive-selector
 @Directive({
   selector: '[oneviewPermitted]',
-  standalone: false
+  standalone: false,
 })
 class OneviewPermittedDirective {
   @Input() oneviewPermitted;
@@ -21,26 +29,32 @@ class OneviewPermittedDirective {
 
 @Pipe({
   name: 'translate',
-  standalone: false
+  standalone: false,
 })
 class TranslatePipe implements PipeTransform {
-  transform(value) { return value; }
+  transform(value) {
+    return value;
+  }
 }
 
 @Pipe({
   name: 'phoneNumber',
-  standalone: false
+  standalone: false,
 })
 class PhoneNumberPipe implements PipeTransform {
-  transform(value) { return value; }
+  transform(value) {
+    return value;
+  }
 }
 
 @Pipe({
   name: 'safeHtml',
-  standalone: false
+  standalone: false,
 })
 class SafeHtmlPipe implements PipeTransform {
-  transform(value) { return value; }
+  transform(value) {
+    return value;
+  }
 }
 
 class MockAuthService {
@@ -64,20 +78,13 @@ describe('TrackingComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [ FormsModule, ReactiveFormsModule, HttpClientTestingModule,
-        ModalModule.forRoot(), RouterTestingModule ],
-      declarations: [
-        TrackingComponent,
-        TranslatePipe, PhoneNumberPipe, SafeHtmlPipe,
-        OneviewPermittedDirective
-      ],
-      schemas: [ CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA ],
-      providers: [ MockProvider(BsModalService), BsModalRef,
-        provideZoneChangeDetection()
-      ]
-    }).overrideComponent(TrackingComponent, {
-
-    }).compileComponents();
+      imports: [FormsModule, ReactiveFormsModule, HttpClientTestingModule, ModalModule.forRoot(), RouterTestingModule],
+      declarations: [TrackingComponent, TranslatePipe, PhoneNumberPipe, SafeHtmlPipe, OneviewPermittedDirective],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA],
+      providers: [MockProvider(BsModalService), BsModalRef, provideZoneChangeDetection()],
+    })
+      .overrideComponent(TrackingComponent, {})
+      .compileComponents();
     fixture = TestBed.createComponent(TrackingComponent);
     component = fixture.debugElement.componentInstance;
   });
@@ -92,7 +99,7 @@ describe('TrackingComponent', () => {
   // }));
 
   afterEach(() => {
-    component.ngOnDestroy = () => { };
+    component.ngOnDestroy = () => {};
     fixture.destroy();
   });
 
@@ -101,7 +108,7 @@ describe('TrackingComponent', () => {
   // }));
 
   afterEach(() => {
-    component.ngOnDestroy = () => { };
+    component.ngOnDestroy = () => {};
     fixture.destroy();
   });
 

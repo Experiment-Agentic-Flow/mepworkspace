@@ -4,7 +4,7 @@ import { provideZoneChangeDetection } from '@angular/core';
 import { MockComponent } from 'ng-mocks';
 import { MyBomsComponent } from './my-boms.component';
 import { BomListGridComponent } from '../../components/bom-list-grid/bom-list-grid.component';
-import { ProjectsFacade } from "@hcworkspace/shared/platform/projects/data-access";
+import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 
 describe('MyBomsComponent', () => {
   let component: MyBomsComponent;
@@ -17,10 +17,7 @@ describe('MyBomsComponent', () => {
 
     await TestBed.configureTestingModule({
       declarations: [MyBomsComponent, MockComponent(BomListGridComponent)],
-      providers: [
-        { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },
-        provideZoneChangeDetection()
-      ]
+      providers: [{ provide: ProjectsFacade, useFactory: () => projectsFacadeStub }, provideZoneChangeDetection()],
     }).compileComponents();
   });
 

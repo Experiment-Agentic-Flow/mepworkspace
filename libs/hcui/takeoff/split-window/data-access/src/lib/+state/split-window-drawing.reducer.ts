@@ -29,14 +29,10 @@ export const initialState: WindowDrawingState = {
 
 const reducer = createReducer(
   initialState,
-  on(
-    SplitWindowDrawingActions.splitWindowDrawing,
-    SplitWindowDrawingActions.setIsWindowDrawingDetached,
-    (state) => ({
-      ...state,
-      isWindowDrawingDetached: true,
-    })
-  ),
+  on(SplitWindowDrawingActions.splitWindowDrawing, SplitWindowDrawingActions.setIsWindowDrawingDetached, (state) => ({
+    ...state,
+    isWindowDrawingDetached: true,
+  })),
   on(
     SplitWindowDrawingActions.combineWindowDrawing,
     SplitWindowDrawingBroadcastActions.broadcastCombineWindowDrawing,

@@ -1,12 +1,12 @@
-import { Action } from "@ngrx/store";
-import { DistributorSummary } from "../../models/admin-assist-service/responses/distributor-summary.model";
-import { SearchDistributorBranches as SearchDistributorBranchesRequest } from "../../models/admin-assist-service/requests/search-distributor-branches.model";
-import { CompanySearchResults } from "../../models/admin-assist-service/responses/company-search-results.model";
-import { CompanySummary } from "../../models/admin-assist-service/responses/company-summary.model";
-import { CompanyDetail } from "../../models/admin-assist-service/responses/company-detail.model";
-import { ReportResults } from "../../models/admin-assist-service/responses/report-results.model";
-import { ExtractReport as ExtractReportRequest } from "../../models/admin-assist-service/requests/extract-report.model";
-import { IntegratedDistributorsFilters } from "../../models/admin-assist-service/responses/integrated-distributors-filter.model";
+import { Action } from '@ngrx/store';
+import { DistributorSummary } from '../../models/admin-assist-service/responses/distributor-summary.model';
+import { SearchDistributorBranches as SearchDistributorBranchesRequest } from '../../models/admin-assist-service/requests/search-distributor-branches.model';
+import { CompanySearchResults } from '../../models/admin-assist-service/responses/company-search-results.model';
+import { CompanySummary } from '../../models/admin-assist-service/responses/company-summary.model';
+import { CompanyDetail } from '../../models/admin-assist-service/responses/company-detail.model';
+import { ReportResults } from '../../models/admin-assist-service/responses/report-results.model';
+import { ExtractReport as ExtractReportRequest } from '../../models/admin-assist-service/requests/extract-report.model';
+import { IntegratedDistributorsFilters } from '../../models/admin-assist-service/responses/integrated-distributors-filter.model';
 
 export enum AdminAssistActionTypes {
   ResetDistributorSummaryCache = '[Admin Assist] Reset Distributor Summary Cache',
@@ -29,7 +29,7 @@ export enum AdminAssistActionTypes {
 
   SearchDistributorBranches = '[Admin Assist] Search Distributor Branches',
   SearchDistributorBranchesSuccess = '[Admin Assist] Search Distributor Branches Success',
-  SearchDistributorBranchesFailure = '[Admin Assist] Search Distributor Branches Failure'
+  SearchDistributorBranchesFailure = '[Admin Assist] Search Distributor Branches Failure',
 }
 
 export class ResetDistributorSummaryCache implements Action {

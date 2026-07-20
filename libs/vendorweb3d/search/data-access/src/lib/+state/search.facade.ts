@@ -56,7 +56,7 @@ export class Vendorweb3dSearchFacade {
   loadProductSuggestions(searchWords: string, filters?: FilterParam[]): void {
     this.store.dispatch(SearchActions.loadProductSuggestions({ searchWords, filters }));
   }
-  
+
   clearSearchResults(): void {
     this.store.dispatch(SearchActions.clearSearchResults());
   }

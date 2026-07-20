@@ -35,8 +35,11 @@
             </div>
 
             <ng-template #commentTmpl>
-              <div class="d-flex w-100 comment-text-container align-items-center" role="button"
-                   (mousedown)="startEditName()">
+              <div
+                class="d-flex w-100 comment-text-container align-items-center"
+                role="button"
+                (mousedown)="startEditName()"
+              >
                 <span class="comment-text">{{ productItem?.description }}</span>
               </div>
             </ng-template>
@@ -84,7 +87,7 @@
   </div>
 
   <div class="d-flex comment-wrapper w-100" *ngIf="isCommentFieldVisible">
-    <div *ngIf="isEditing; else commentTmpl" class="comment-edit-container"> 
+    <div *ngIf="isEditing; else commentTmpl" class="comment-edit-container">
       <textarea
         [(ngModel)]="comment"
         maxlength="150"
@@ -92,7 +95,8 @@
         (blur)="onFocusOut()"
         autofocus
         #editIconEl
-        placeholder="">
+        placeholder=""
+      >
       </textarea>
 
       <i class="d-inline-block icon icon-comment icon-smallest"></i>

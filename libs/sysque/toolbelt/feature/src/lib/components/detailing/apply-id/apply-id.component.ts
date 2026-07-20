@@ -13,13 +13,13 @@ import {
 import { ActivatedRoute } from '@angular/router';
 import { GlobalConstants } from '../../../constants/global-constants';
 import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
-import { AlertStatus, IAlert } from "../../../../../../../shared/ui/src/lib/components/alert/alert-types";
+import { AlertStatus, IAlert } from '../../../../../../../shared/ui/src/lib/components/alert/alert-types';
 
 @Component({
   selector: 'sysque-apply-id',
   templateUrl: './apply-id.component.html',
   styleUrls: ['./apply-id.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class ApplyIdComponent implements OnInit, OnDestroy {
   @Output() close = new EventEmitter();
@@ -139,7 +139,7 @@ export class ApplyIdComponent implements OnInit, OnDestroy {
       ) {
         this.hideAlert();
         this.invalidSelection = false;
-      }  else if (
+      } else if (
         response == ApplyConduitIdReturnCodes.NoSelection ||
         response == ApplyEquipmentDeviceIdReturnCodes.NoSelection
       ) {

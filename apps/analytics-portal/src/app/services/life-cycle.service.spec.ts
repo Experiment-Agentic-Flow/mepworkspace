@@ -17,11 +17,13 @@ describe('LifeCycleService', () => {
 
   it('should unsubscribe from all subscriptions when calling ngOnDestroy', () => {
     const subscriptions = [];
-    subscriptions.push(of('test').subscribe(() => {
-      service.unsubscribeSubscriptions(subscriptions);
-      subscriptions.forEach((s: Subscription) => {
-        expect(s.closed).toEqual(true);
-      });
-    }));
+    subscriptions.push(
+      of('test').subscribe(() => {
+        service.unsubscribeSubscriptions(subscriptions);
+        subscriptions.forEach((s: Subscription) => {
+          expect(s.closed).toEqual(true);
+        });
+      })
+    );
   });
 });

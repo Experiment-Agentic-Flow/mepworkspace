@@ -1,5 +1,5 @@
 {
-    "addItem": {
-        "luckinsError":"Unable to takeoff from Favorites, please re-add/replace this item in the Favorite List"
-    }
+  "addItem": {
+    "luckinsError": "Unable to takeoff from Favorites, please re-add/replace this item in the Favorite List"
+  }
 }

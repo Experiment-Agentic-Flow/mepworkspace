@@ -4,7 +4,7 @@ import { HcuiCloseoutDataAccessModule } from './hcui-closeout-data-access.module
 describe('HcuiCloseoutDataAccessModule', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [HcuiCloseoutDataAccessModule]
+      imports: [HcuiCloseoutDataAccessModule],
     }).compileComponents();
   }));
 

@@ -1,4 +1,4 @@
-import { DeliveryAddresses } from "./delivery-addresses.model";
+import { DeliveryAddresses } from './delivery-addresses.model';
 
 export interface ProcurementProject {
   id: string;

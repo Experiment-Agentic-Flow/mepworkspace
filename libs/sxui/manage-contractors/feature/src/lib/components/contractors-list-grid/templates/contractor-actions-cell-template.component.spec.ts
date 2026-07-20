@@ -12,7 +12,7 @@ import { ContractorActionsCellTemplateComponent } from './contractor-actions-cel
     <dxi-data-grid-column dataField="actions" caption="actions" cellTemplate="actionsTemplate"></dxi-data-grid-column>
     <mep-contractor-actions-cell-template></mep-contractor-actions-cell-template>
   </dx-data-grid>`,
-  standalone: false
+  standalone: false,
 })
 class WrapperComponent {
   dataSource = [
@@ -24,7 +24,7 @@ class WrapperComponent {
 
 describe('ContractorActionsWrapperComponent', () => {
   const translocoLocaleServiceStub = <any>{
-    localizeNumber() { },
+    localizeNumber() {},
   };
 
   beforeEach(waitForAsync(() => {
@@ -42,10 +42,12 @@ describe('ContractorActionsWrapperComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        DxDataGridModule, DxTemplateModule, DxTooltipModule
+        DxDataGridModule,
+        DxTemplateModule,
+        DxTooltipModule,
       ],
       declarations: [ContractorActionsCellTemplateComponent, WrapperComponent],
       providers: [
@@ -54,7 +56,7 @@ describe('ContractorActionsWrapperComponent', () => {
           useFactory: () => translocoLocaleServiceStub,
         },
         { provide: ManageContractorsFacade, useFactory: () => manageContractorsFacadeStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   }));
@@ -107,31 +109,30 @@ describe('ContractorActionsTemplateComponent', () => {
     ],
   };
   const translocoLocaleServiceStub = <any>{
-    localizeNumber() { },
+    localizeNumber() {},
   };
 
-  beforeEach(
-    waitForAsync(() => {
-      const manageContractorsFacadeStub = MockService(ManageContractorsFacade, {
-        openAssignPopUp: () => {},
-        closeAssignPopUp: () => {},
-        openUploadPopUp: () => {},
-        closeUploadPopUp: () => {},
-        openEditPopUp: () => {},
-        closeEditPopUp: () => {},
-      });
+  beforeEach(waitForAsync(() => {
+    const manageContractorsFacadeStub = MockService(ManageContractorsFacade, {
+      openAssignPopUp: () => {},
+      closeAssignPopUp: () => {},
+      openUploadPopUp: () => {},
+      closeUploadPopUp: () => {},
+      openEditPopUp: () => {},
+      closeEditPopUp: () => {},
+    });
 
-      TestBed.configureTestingModule({
-        declarations: [ContractorActionsCellTemplateComponent],
-        providers: [
-          {
-            provide: TranslocoLocaleService,
-            useFactory: () => translocoLocaleServiceStub,
-          },
-          { provide: ManageContractorsFacade, useFactory: () => manageContractorsFacadeStub },
-        ],
-      }).compileComponents();
-    }));
+    TestBed.configureTestingModule({
+      declarations: [ContractorActionsCellTemplateComponent],
+      providers: [
+        {
+          provide: TranslocoLocaleService,
+          useFactory: () => translocoLocaleServiceStub,
+        },
+        { provide: ManageContractorsFacade, useFactory: () => manageContractorsFacadeStub },
+      ],
+    }).compileComponents();
+  }));
 
   describe('onAssignClick', () => {
     it(`should open assign popup`, () => {
@@ -159,5 +160,4 @@ describe('ContractorActionsTemplateComponent', () => {
       component.onEditClick(mockData);
     });
   });
-
 });

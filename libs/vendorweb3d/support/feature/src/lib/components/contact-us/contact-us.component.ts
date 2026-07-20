@@ -4,8 +4,6 @@ import { Component } from '@angular/core';
   selector: 'mep-contact-us',
   templateUrl: './contact-us.component.html',
   styleUrl: './contact-us.component.scss',
-  standalone: false
+  standalone: false,
 })
-export class ContactUsComponent {
-
-}
+export class ContactUsComponent {}

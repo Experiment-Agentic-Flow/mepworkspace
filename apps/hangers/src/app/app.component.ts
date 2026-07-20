@@ -14,7 +14,7 @@ validateDevExtremeLicense();
   selector: 'hcworkspace-root',
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class AppComponent implements OnInit {
   title = 'hangers';
@@ -25,16 +25,16 @@ export class AppComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    let language = this.getUILanguage()
-    language.subscribe(language => {
+    let language = this.getUILanguage();
+    language.subscribe((language) => {
       this.translocoService.setActiveLang(language);
     });
   }
 
   getUILanguage(): Observable<string> {
     return from<any>(this.messageHandler.sendRequestAsync('GetUILanguage')).pipe(
-      map(language => {
-        switch(language) {
+      map((language) => {
+        switch (language) {
           case 'en-en':
             return 'en';
           case 'nl-nl':

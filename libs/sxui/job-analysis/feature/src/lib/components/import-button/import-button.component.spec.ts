@@ -21,7 +21,7 @@ describe('ImportButtonComponent', () => {
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
         { provide: JobAnalysisFacade, useFactory: () => jobAnalysisFacadeStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 

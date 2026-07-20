@@ -21,8 +21,8 @@ describe('DistributionboardLoadingMethodComponent', () => {
     decimalPlaces: 2,
     selectAlternativeStep: 1,
     preferredAlternativeValue: 0,
-    additionalInfo: ''
-  }
+    additionalInfo: '',
+  };
   let loadNumberOptions = {
     available: true,
     notAvailableReason: '',
@@ -33,8 +33,8 @@ describe('DistributionboardLoadingMethodComponent', () => {
     decimalPlaces: 2,
     selectAlternativeStep: 1,
     preferredAlternativeValue: 1,
-    additionalInfo: ''
-  }
+    additionalInfo: '',
+  };
   let powerFactorNumberOptions = {
     available: true,
     notAvailableReason: '',
@@ -45,8 +45,8 @@ describe('DistributionboardLoadingMethodComponent', () => {
     decimalPlaces: 2,
     selectAlternativeStep: 1,
     preferredAlternativeValue: 0,
-    additionalInfo: ''
-  }
+    additionalInfo: '',
+  };
   let thirdHarmoniocNumberOptions = {
     available: true,
     notAvailableReason: '',
@@ -57,8 +57,8 @@ describe('DistributionboardLoadingMethodComponent', () => {
     decimalPlaces: 2,
     selectAlternativeStep: 1,
     preferredAlternativeValue: 0,
-    additionalInfo: ''
-  }
+    additionalInfo: '',
+  };
   let voltageDropReserveInPercentOptions = {
     available: true,
     notAvailableReason: '',
@@ -69,30 +69,30 @@ describe('DistributionboardLoadingMethodComponent', () => {
     decimalPlaces: 2,
     selectAlternativeStep: 1,
     preferredAlternativeValue: 0,
-    additionalInfo: ""
-  }
+    additionalInfo: '',
+  };
   let diversityOptions = {
     diversityBreakdownByPhase: {
       threePhaseOrSinglePhaseA: {
         manualDiversity: manualDiversityNumberOptions,
         loadCurrent: loadNumberOptions,
         powerFactor: powerFactorNumberOptions,
-        thirdHarmonic: thirdHarmoniocNumberOptions
+        thirdHarmonic: thirdHarmoniocNumberOptions,
       },
       singlePhaseB: {
         manualDiversity: manualDiversityNumberOptions,
         loadCurrent: loadNumberOptions,
         powerFactor: powerFactorNumberOptions,
-        thirdHarmonic: thirdHarmoniocNumberOptions
+        thirdHarmonic: thirdHarmoniocNumberOptions,
       },
       singlePhaseC: {
         manualDiversity: manualDiversityNumberOptions,
         loadCurrent: loadNumberOptions,
         powerFactor: powerFactorNumberOptions,
-        thirdHarmonic: thirdHarmoniocNumberOptions
-      }
+        thirdHarmonic: thirdHarmoniocNumberOptions,
+      },
     },
-    voltageDropReserveInPercent: voltageDropReserveInPercentOptions
+    voltageDropReserveInPercent: voltageDropReserveInPercentOptions,
   };
 
   let diversity = {
@@ -104,24 +104,23 @@ describe('DistributionboardLoadingMethodComponent', () => {
         manualDiversity: 1,
         loadCurrent: 10,
         powerFactor: 0.1,
-        thirdHarmonic: 75
+        thirdHarmonic: 75,
       },
       singlePhaseB: {
         manualDiversity: 1,
         loadCurrent: 4,
         powerFactor: 0.4,
-        thirdHarmonic: 15
+        thirdHarmonic: 15,
       },
       singlePhaseC: {
         manualDiversity: 1,
         loadCurrent: 89,
         powerFactor: 0.2,
-        thirdHarmonic: 25
-      }
-
-    }
+        thirdHarmonic: 25,
+      },
+    },
   };
-  
+
   const dbFacadeStub = MockService(DistributionBoardFacade);
   dbFacadeStub.diversity$ = of(diversity);
   dbFacadeStub.diversityOptions$ = of(diversityOptions);
@@ -138,12 +137,10 @@ describe('DistributionboardLoadingMethodComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
-        })
+          },
+        }),
       ],
-      providers: [ { provide: DistributionBoardFacade, useFactory: () => dbFacadeStub },
-        provideZoneChangeDetection()
-      ]
+      providers: [{ provide: DistributionBoardFacade, useFactory: () => dbFacadeStub }, provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(DistributionBoardLoadingMethodComponent);

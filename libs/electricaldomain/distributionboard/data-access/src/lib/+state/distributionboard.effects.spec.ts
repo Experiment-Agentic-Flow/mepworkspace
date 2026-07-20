@@ -19,7 +19,7 @@ describe('DistributionboardEffects', () => {
   let dbFacadeStub = {
     projectId$: of('projectId'),
     dbId$: of('dbId'),
-    distributionBoard$: of({ id: 'dbId', name: 'Distribution Board 1'}),
+    distributionBoard$: of({ id: 'dbId', name: 'Distribution Board 1' }),
   } as Partial<DistributionBoardFacade>;
 
   beforeEach(() => {
@@ -32,18 +32,18 @@ describe('DistributionboardEffects', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
-        })
+          },
+        }),
       ],
       providers: [
-        DistributionBoardFacade, 
-        DistributionBoardEffects, 
-        provideMockActions(() => actions$), 
-        provideMockStore(), 
+        DistributionBoardFacade,
+        DistributionBoardEffects,
+        provideMockActions(() => actions$),
+        provideMockStore(),
         DbDataAccessConfig,
         { provide: ApplyStateService, useValue: applyService },
-        { provide: DistributionBoardFacade, useFactory: () => dbFacadeStub},
-        ],
+        { provide: DistributionBoardFacade, useFactory: () => dbFacadeStub },
+      ],
     });
 
     effects = TestBed.inject(DistributionBoardEffects);
@@ -56,7 +56,9 @@ describe('DistributionboardEffects', () => {
   describe('applyAfterUpdateDbOptionsSuccess$', () => {
     it('should NOT dispatch applyDbChanges if applyAfterChangeState is false', () => {
       applyService.applyAfterChangeState = false;
-      const action = DistributionBoardActions.updateDbOptionsSuccess({ distributionBoard: { currentState: {}, options: {}}});
+      const action = DistributionBoardActions.updateDbOptionsSuccess({
+        distributionBoard: { currentState: {}, options: {} },
+      });
       actions$ = hot('-a', { a: action });
       const expected = cold('---'); // no emissions
       expect(effects.applyAfterUpdateDbOptionsSuccess$).toBeObservable(expected);
@@ -64,15 +66,17 @@ describe('DistributionboardEffects', () => {
 
     it('should dispatch applyDbChanges when applyAfterChangeState is true', () => {
       applyService.applyAfterChangeState = true;
-      const action = DistributionBoardActions.updateDbOptionsSuccess({ distributionBoard: { currentState: {}, options: {}}});
+      const action = DistributionBoardActions.updateDbOptionsSuccess({
+        distributionBoard: { currentState: {}, options: {} },
+      });
       actions$ = hot('-a', { a: action });
       const expected = cold('-a', {
         a: {
           projectId: 'projectId',
           dbId: 'dbId',
           distributionBoard: { id: 'dbId', name: 'Distribution Board 1' },
-          type: '[Apply Db Changes]'
-        }
+          type: '[Apply Db Changes]',
+        },
       });
       expect(effects.applyAfterUpdateDbOptionsSuccess$).toBeObservable(expected);
       expect(applyService.applyAfterChangeState).toBe(false);

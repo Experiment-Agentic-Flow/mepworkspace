@@ -19,19 +19,19 @@
 The graphical assembly takeoff workflow layers the canvas annotation engine
 (Fabric.js) on top of the existing Assemblies-tab + Audit Trail surface:
 
-| Component | Selector / Location |
-|---|---|
-| Assemblies tab content | `#assembliesTakeoffContainer` |
-| Provider dropdown | `ng-select#content-sources` |
-| Search input | `#contentSearchInput` |
-| Search button | `#btnSearch` |
-| Results panel | `#results-panel-view` (DevExtreme grid) |
-| Takeoff button | `#buttonAddItem` |
-| Canvas container | `#canvasContainer` (Fabric.js upper canvas) |
-| Canvas toolbar | `.canvas-toolbar-controls` |
-| Context-menu commit item | `#commitRunMenuItem` |
-| Audit Trail grid | `#auditTrailGrid` |
-| Assembly detail grid | scoped inside `#auditTrailGrid .dx-master-detail-cell` |
+| Component                | Selector / Location                                    |
+| ------------------------ | ------------------------------------------------------ |
+| Assemblies tab content   | `#assembliesTakeoffContainer`                          |
+| Provider dropdown        | `ng-select#content-sources`                            |
+| Search input             | `#contentSearchInput`                                  |
+| Search button            | `#btnSearch`                                           |
+| Results panel            | `#results-panel-view` (DevExtreme grid)                |
+| Takeoff button           | `#buttonAddItem`                                       |
+| Canvas container         | `#canvasContainer` (Fabric.js upper canvas)            |
+| Canvas toolbar           | `.canvas-toolbar-controls`                             |
+| Context-menu commit item | `#commitRunMenuItem`                                   |
+| Audit Trail grid         | `#auditTrailGrid`                                      |
+| Assembly detail grid     | scoped inside `#auditTrailGrid .dx-master-detail-cell` |
 
 ### Pre-conditions
 
@@ -88,12 +88,12 @@ Cleanup (afterEach + global teardown):
 
 ### Key API differences from grid-based takeoff (HON-38340)
 
-| | Grid-based (HON-38340) | Graphical (HON-38494) |
-|---|---|---|
-| Takeoff POST | `POST /estimatelineitem/v2/assemblylineitem` — 200, returns line item id | `POST /takeofforchestrators/takeofforchestrator/assembly-line-item` — **202**, body `{}` |
-| ID resolution | Directly from POST response | Via `GET /audit-trail` (newest-first, scan by description + assemblyCount + drawingId) |
-| Annotation group | Not applicable | Present — must be included in delete payload |
-| Canvas steps | None | Click ×2 to place count circles, right-click → Commit |
+|                  | Grid-based (HON-38340)                                                   | Graphical (HON-38494)                                                                    |
+| ---------------- | ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
+| Takeoff POST     | `POST /estimatelineitem/v2/assemblylineitem` — 200, returns line item id | `POST /takeofforchestrators/takeofforchestrator/assembly-line-item` — **202**, body `{}` |
+| ID resolution    | Directly from POST response                                              | Via `GET /audit-trail` (newest-first, scan by description + assemblyCount + drawingId)   |
+| Annotation group | Not applicable                                                           | Present — must be included in delete payload                                             |
+| Canvas steps     | None                                                                     | Click ×2 to place count circles, right-click → Commit                                    |
 
 ---
 
@@ -106,34 +106,34 @@ Cleanup (afterEach + global teardown):
 
 #### Steps
 
-| # | Step | Expected Outcome |
-|---|------|-----------------|
-| 1 | Navigate to the All Estimates page; wait for estimate row; double-click to open | URL matches `/graphical-takeoff\|drawings` within 60 s |
-| 2 | Open Assemblies tab | Assemblies tab content visible |
-| 3 | Ensure "Trimble Assemblies" provider is selected | Provider dropdown shows Trimble Assemblies |
-| 4 | Search for `'1 1/2" PVC in Slab - 3 #1 THHN Copper'` | At least one result row appears |
-| 5 | Select first result row | Row is highlighted |
-| 6 | Click Takeoff | Assembly takeoff panel opens; canvas enters "Draw new" mode |
-| 6a | Open Audit Trail — capture baseline row count | `rowCountBefore` stored |
-| 6b | Confirm still on graphical-takeoff/drawings URL | URL matches |
-| 7 | Wait for canvas toolbar to exit `toolbar-disabled` state (drawing loaded) | `.canvas-toolbar-controls:not(.toolbar-disabled)` visible |
-| 8 | Left-click canvas at `(bbox.x+100, bbox.y+100)` | Count annotation circle 1 placed |
-| 9 | Left-click canvas at `(bbox.x+150, bbox.y+150)` | Count annotation circle 2 placed |
-| 10 | Right-click canvas at `(bbox.x+150, bbox.y+150)` | Context menu opens |
-| 11 | Wait for `#commitRunMenuItem` to be visible | Commit menu item present |
-| 12 | Register `waitForResponse` for the orchestrator POST (before clicking Commit) | Listener registered |
-| 13 | Mouse-click `#commitRunMenuItem` (native pointer events) | Menu item fires |
-| 14 | Await orchestrator `POST /assembly-line-item` → 202 | Response received with status 202 |
-| 15 | Open Audit Trail | Audit trail grid visible |
-| 16 | Poll until a new row for `SEARCH_TERM` appears (`rowCount ≥ rowCountBefore + 1`) | New event row confirmed within 60 s |
-| 17 | `findParentRowIndex()` — scan DOM rows newest-to-oldest for: `catalog="Trimble Assemblies"`, `count=2`, `drawingId≠"No drawing"` | Index ≥ 0 |
-| 18 | If `createdLineItemId` not in orchestrator body: call `getAuditTrailItems(estimateId)`, scan newest-first by `assemblyCount=2` + `drawingId≠""` | `createdLineItemId` resolved |
-| 19 | Click expand cell on parent row | Assembly detail grid visible; at least one child row rendered |
-| 20 | Call `getAssemblyContents(estimateId, createdLineItemId)` → `{ header, components[] }` | Response is array with > 0 items |
-| 21 | Assert `components.length === detailSnapshot.length` (cardinality) | No mismatch |
-| 22 | For each child: positional description match (API index i = grid row i) | All descriptions match |
-| 23 | For each child: `verifyRowAgainstApi` — dynamic field comparison (discovered via `data-test-field`, skip `catalog`, `priceOrigin`, `drawingId`) | Diff array is empty for every child |
-| 24 | Delete line item via `estimatesApi.deleteLineItems(estimateId, [createdLineItemId], [createdAnnotationGroupId])` | 202 returned; `createdLineItemId` cleared |
+| #   | Step                                                                                                                                            | Expected Outcome                                              |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| 1   | Navigate to the All Estimates page; wait for estimate row; double-click to open                                                                 | URL matches `/graphical-takeoff\|drawings` within 60 s        |
+| 2   | Open Assemblies tab                                                                                                                             | Assemblies tab content visible                                |
+| 3   | Ensure "Trimble Assemblies" provider is selected                                                                                                | Provider dropdown shows Trimble Assemblies                    |
+| 4   | Search for `'1 1/2" PVC in Slab - 3 #1 THHN Copper'`                                                                                            | At least one result row appears                               |
+| 5   | Select first result row                                                                                                                         | Row is highlighted                                            |
+| 6   | Click Takeoff                                                                                                                                   | Assembly takeoff panel opens; canvas enters "Draw new" mode   |
+| 6a  | Open Audit Trail — capture baseline row count                                                                                                   | `rowCountBefore` stored                                       |
+| 6b  | Confirm still on graphical-takeoff/drawings URL                                                                                                 | URL matches                                                   |
+| 7   | Wait for canvas toolbar to exit `toolbar-disabled` state (drawing loaded)                                                                       | `.canvas-toolbar-controls:not(.toolbar-disabled)` visible     |
+| 8   | Left-click canvas at `(bbox.x+100, bbox.y+100)`                                                                                                 | Count annotation circle 1 placed                              |
+| 9   | Left-click canvas at `(bbox.x+150, bbox.y+150)`                                                                                                 | Count annotation circle 2 placed                              |
+| 10  | Right-click canvas at `(bbox.x+150, bbox.y+150)`                                                                                                | Context menu opens                                            |
+| 11  | Wait for `#commitRunMenuItem` to be visible                                                                                                     | Commit menu item present                                      |
+| 12  | Register `waitForResponse` for the orchestrator POST (before clicking Commit)                                                                   | Listener registered                                           |
+| 13  | Mouse-click `#commitRunMenuItem` (native pointer events)                                                                                        | Menu item fires                                               |
+| 14  | Await orchestrator `POST /assembly-line-item` → 202                                                                                             | Response received with status 202                             |
+| 15  | Open Audit Trail                                                                                                                                | Audit trail grid visible                                      |
+| 16  | Poll until a new row for `SEARCH_TERM` appears (`rowCount ≥ rowCountBefore + 1`)                                                                | New event row confirmed within 60 s                           |
+| 17  | `findParentRowIndex()` — scan DOM rows newest-to-oldest for: `catalog="Trimble Assemblies"`, `count=2`, `drawingId≠"No drawing"`                | Index ≥ 0                                                     |
+| 18  | If `createdLineItemId` not in orchestrator body: call `getAuditTrailItems(estimateId)`, scan newest-first by `assemblyCount=2` + `drawingId≠""` | `createdLineItemId` resolved                                  |
+| 19  | Click expand cell on parent row                                                                                                                 | Assembly detail grid visible; at least one child row rendered |
+| 20  | Call `getAssemblyContents(estimateId, createdLineItemId)` → `{ header, components[] }`                                                          | Response is array with > 0 items                              |
+| 21  | Assert `components.length === detailSnapshot.length` (cardinality)                                                                              | No mismatch                                                   |
+| 22  | For each child: positional description match (API index i = grid row i)                                                                         | All descriptions match                                        |
+| 23  | For each child: `verifyRowAgainstApi` — dynamic field comparison (discovered via `data-test-field`, skip `catalog`, `priceOrigin`, `drawingId`) | Diff array is empty for every child                           |
+| 24  | Delete line item via `estimatesApi.deleteLineItems(estimateId, [createdLineItemId], [createdAnnotationGroupId])`                                | 202 returned; `createdLineItemId` cleared                     |
 
 #### Cleanup (afterEach)
 
@@ -171,11 +171,11 @@ Fields skipped by the auto-skip logic (no comparable API value):
 
 ## Fixtures Used
 
-| Fixture | Scope | Purpose |
-|---|---|---|
+| Fixture                        | Scope  | Purpose                                                                             |
+| ------------------------------ | ------ | ----------------------------------------------------------------------------------- |
 | `sharedDrawingTakeoffEstimate` | worker | Reads persistent shared estimate from env config; validates drawing + scale present |
-| `estimatesApi` | test | `getAuditTrailItems`, `getAssemblyContents`, `deleteLineItems` |
-| `page` | worker | Shared live page with NgRx state preserved (see `loggedInPage` rationale) |
+| `estimatesApi`                 | test   | `getAuditTrailItems`, `getAssemblyContents`, `deleteLineItems`                      |
+| `page`                         | worker | Shared live page with NgRx state preserved (see `loggedInPage` rationale)           |
 
 ---
 

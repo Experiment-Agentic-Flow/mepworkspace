@@ -13,7 +13,7 @@ validateDevExtremeLicense();
     <mep-summary-wbs-grouping-template [extensionMethods]="extensionMethods" [isGroupingApplied]="isGroupingApplied">
     </mep-summary-wbs-grouping-template>
   </dx-data-grid>`,
-  standalone: false
+  standalone: false,
 })
 class WrapperComponent {
   dataSource = [];
@@ -37,9 +37,7 @@ describe('SummaryWbsGroupingTemplateComponent', () => {
         DxDataGridModule,
       ],
       declarations: [SummaryWbsGroupingTemplateComponent, WrapperComponent],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 

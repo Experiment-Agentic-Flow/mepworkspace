@@ -11,7 +11,7 @@ describe('PointOfContactListComponent', () => {
     notificationFlag: true,
     attachmentFlag: false,
     id: 1,
-    imageSrc: '/assets/images/profile.svg'
+    imageSrc: '/assets/images/profile.svg',
   };
 
   const mockUser2 = {
@@ -19,18 +19,15 @@ describe('PointOfContactListComponent', () => {
     notificationFlag: false,
     attachmentFlag: true,
     id: 2,
-    imageSrc: '/assets/images/profile.svg'
+    imageSrc: '/assets/images/profile.svg',
   };
   const basPath = '/assets/images/';
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [PointOfContactListComponent],
-      providers: [
-        provideZoneChangeDetection()
-      ]
-    })
-      .compileComponents();
+      providers: [provideZoneChangeDetection()],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(PointOfContactListComponent);
     component = fixture.componentInstance;
@@ -40,7 +37,6 @@ describe('PointOfContactListComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
-
 
   describe('deleteUser', () => {
     it(`should delete user`, () => {
@@ -55,10 +51,13 @@ describe('PointOfContactListComponent', () => {
   });
 
   describe('getNotificationImageUrl', () => {
-    const cases = [{ ...mockUser1, expectedUrl: basPath + 'active-notification.svg' }, {
-      ...mockUser2,
-      expectedUrl: basPath + 'notification.svg'
-    }];
+    const cases = [
+      { ...mockUser1, expectedUrl: basPath + 'active-notification.svg' },
+      {
+        ...mockUser2,
+        expectedUrl: basPath + 'notification.svg',
+      },
+    ];
     cases.forEach((testData) => {
       it(`should get the correct image url for flag ${testData.notificationFlag}`, () => {
         const fixture = TestBed.createComponent(PointOfContactListComponent);
@@ -73,10 +72,13 @@ describe('PointOfContactListComponent', () => {
 
   describe('getAttachmentImageUrl', () => {
     const basPath = '/assets/images/';
-    const cases = [{ ...mockUser2, expectedUrl: basPath + 'active-attachment.svg' }, {
-      ...mockUser1,
-      expectedUrl: basPath + 'attachment.svg'
-    }];
+    const cases = [
+      { ...mockUser2, expectedUrl: basPath + 'active-attachment.svg' },
+      {
+        ...mockUser1,
+        expectedUrl: basPath + 'attachment.svg',
+      },
+    ];
 
     cases.forEach((testData) => {
       it(`should get the correct image url for flag ${testData.attachmentFlag}`, () => {

@@ -9,7 +9,7 @@ import {
   DistributorUserModel,
   EditPopupRequest,
   UpdateRelationshipDetailsRequest,
-  UploadPopupRequest
+  UploadPopupRequest,
 } from '@hcworkspace/sxui/manage-contractors/model';
 import { Actions, ofType } from '@ngrx/effects';
 
@@ -32,31 +32,57 @@ export class ManageContractorsFacade {
   editRelationshipData$ = this.store.select(ManageContractorsSelectors.getRelationshipData);
   uploadPriceData$ = this.store.select(ManageContractorsSelectors.getUploadPriceData);
 
-  isUpdatedRelationshipDetailsSuccess$ = this.actions$.pipe(ofType(ManageContractorsActions.updatedRelationshipDetailsSuccess));
-  isUpdatedRelationshipDetailsFailure$ = this.actions$.pipe(ofType(ManageContractorsActions.updatedRelationshipDetailsFailure));
+  isUpdatedRelationshipDetailsSuccess$ = this.actions$.pipe(
+    ofType(ManageContractorsActions.updatedRelationshipDetailsSuccess)
+  );
+  isUpdatedRelationshipDetailsFailure$ = this.actions$.pipe(
+    ofType(ManageContractorsActions.updatedRelationshipDetailsFailure)
+  );
   isLoadDistributorUsersFailure$ = this.actions$.pipe(ofType(ManageContractorsActions.loadDistributorUsersFailure));
-  isLoadDistributorContactsSuccess$ = this.actions$.pipe(ofType(ManageContractorsActions.loadDistributorContactsSuccess));
-  isLoadDistributorContactFailure$ = this.actions$.pipe(ofType(ManageContractorsActions.loadDistributorContactsFailure));
-  isUpdateDistributorContactsSuccess$ = this.actions$.pipe(ofType(ManageContractorsActions.updateDistributorContactsSuccess));
-  isUpdateDistributorContactsFailure$ = this.actions$.pipe(ofType(ManageContractorsActions.updateDistributorContactsFailure));
-  isUpdateDistributorContactSuccess$ = this.actions$.pipe(ofType(ManageContractorsActions.updateDistributorContactSuccess));
-  isDeleteDistributorContactSuccess$ = this.actions$.pipe(ofType(ManageContractorsActions.deleteDistributorContactSuccess));
-  isDeleteDistributorContactFailure$ = this.actions$.pipe(ofType(ManageContractorsActions.deleteDistributorContactFailure));
+  isLoadDistributorContactsSuccess$ = this.actions$.pipe(
+    ofType(ManageContractorsActions.loadDistributorContactsSuccess)
+  );
+  isLoadDistributorContactFailure$ = this.actions$.pipe(
+    ofType(ManageContractorsActions.loadDistributorContactsFailure)
+  );
+  isUpdateDistributorContactsSuccess$ = this.actions$.pipe(
+    ofType(ManageContractorsActions.updateDistributorContactsSuccess)
+  );
+  isUpdateDistributorContactsFailure$ = this.actions$.pipe(
+    ofType(ManageContractorsActions.updateDistributorContactsFailure)
+  );
+  isUpdateDistributorContactSuccess$ = this.actions$.pipe(
+    ofType(ManageContractorsActions.updateDistributorContactSuccess)
+  );
+  isDeleteDistributorContactSuccess$ = this.actions$.pipe(
+    ofType(ManageContractorsActions.deleteDistributorContactSuccess)
+  );
+  isDeleteDistributorContactFailure$ = this.actions$.pipe(
+    ofType(ManageContractorsActions.deleteDistributorContactFailure)
+  );
 
-  constructor(private readonly store: Store, protected actions$: Actions) {
-  }
+  constructor(
+    private readonly store: Store,
+    protected actions$: Actions
+  ) {}
 
-  openAssignPopUp = (assignPopupRequest: AssignPopupRequest) => this.store.dispatch(ManageContractorsActions.openAssignPopUp({ assignPopupRequest }));
+  openAssignPopUp = (assignPopupRequest: AssignPopupRequest) =>
+    this.store.dispatch(ManageContractorsActions.openAssignPopUp({ assignPopupRequest }));
 
-  closeAssignPopUp = (assignPopupRequest: AssignPopupRequest) => this.store.dispatch(ManageContractorsActions.closeAssignPopUp({ assignPopupRequest }));
+  closeAssignPopUp = (assignPopupRequest: AssignPopupRequest) =>
+    this.store.dispatch(ManageContractorsActions.closeAssignPopUp({ assignPopupRequest }));
 
-  openUploadPopUp = (uploadPopupRequest: UploadPopupRequest) => this.store.dispatch(ManageContractorsActions.openUploadPopUp({ uploadPopupRequest }));
+  openUploadPopUp = (uploadPopupRequest: UploadPopupRequest) =>
+    this.store.dispatch(ManageContractorsActions.openUploadPopUp({ uploadPopupRequest }));
 
-  closeUploadPopUp = (uploadPopupRequest: UploadPopupRequest) => this.store.dispatch(ManageContractorsActions.closeUploadPopUp({ uploadPopupRequest }));
+  closeUploadPopUp = (uploadPopupRequest: UploadPopupRequest) =>
+    this.store.dispatch(ManageContractorsActions.closeUploadPopUp({ uploadPopupRequest }));
 
-  openEditPopUp = (editPopupRequest: EditPopupRequest) => this.store.dispatch(ManageContractorsActions.openEditPopUp({ editPopupRequest }));
+  openEditPopUp = (editPopupRequest: EditPopupRequest) =>
+    this.store.dispatch(ManageContractorsActions.openEditPopUp({ editPopupRequest }));
 
-  closeEditPopUp = (editPopupRequest: EditPopupRequest) => this.store.dispatch(ManageContractorsActions.closeEditPopUp({ editPopupRequest }));
+  closeEditPopUp = (editPopupRequest: EditPopupRequest) =>
+    this.store.dispatch(ManageContractorsActions.closeEditPopUp({ editPopupRequest }));
 
   loadAllRelationships(pageNumber: number, distributorIds: string[], pageSize?: number) {
     this.store.dispatch(ManageContractorsActions.loadAllRelationships({ pageNumber, pageSize, distributorIds }));
@@ -83,17 +109,19 @@ export class ManageContractorsFacade {
   }
 
   updateRelationshipDetails(relationshipId: string, relationshipDetails: UpdateRelationshipDetailsRequest[]) {
-    this.store.dispatch(ManageContractorsActions.updatedRelationshipDetails({
-      relationshipId,
-      operations: relationshipDetails
-    }));
+    this.store.dispatch(
+      ManageContractorsActions.updatedRelationshipDetails({
+        relationshipId,
+        operations: relationshipDetails,
+      })
+    );
   }
 
   updateDistributorContacts(contact: DistributorUserModel, relationshipId: string) {
     this.store.dispatch(ManageContractorsActions.updateDistributorContacts({ contact, relationshipId }));
   }
 
-  updateDistributorContact(settings: { contactId: string, operation: DistributorContactOperationsModel }[]) {
+  updateDistributorContact(settings: { contactId: string; operation: DistributorContactOperationsModel }[]) {
     this.store.dispatch(ManageContractorsActions.updateDistributorContact({ updatedSettings: settings }));
   }
 

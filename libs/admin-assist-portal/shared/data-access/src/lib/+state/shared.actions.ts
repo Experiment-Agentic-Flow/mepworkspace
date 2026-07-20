@@ -1,4 +1,4 @@
-import { Action } from "@ngrx/store";
+import { Action } from '@ngrx/store';
 import { InfoModal } from '@hcworkspace/admin-assist-portal/shared/model';
 
 export enum SharedActionTypes {
@@ -25,8 +25,4 @@ export class ResetModal implements Action {
   readonly type = SharedActionTypes.ResetModal;
 }
 
-export type SharedActionsUnion =
-  | ShowModal
-  | OnSubmit
-  | OnCancel
-  | ResetModal;
+export type SharedActionsUnion = ShowModal | OnSubmit | OnCancel | ResetModal;

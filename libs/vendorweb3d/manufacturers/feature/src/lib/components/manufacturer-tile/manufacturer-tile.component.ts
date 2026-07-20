@@ -6,7 +6,7 @@ import { DEFAULT_IMAGE, SearchViewModes } from '@hcworkspace/vendorweb3d/shared/
   selector: 'mep-manufacturer-tile',
   templateUrl: './manufacturer-tile.component.html',
   styleUrl: './manufacturer-tile.component.scss',
-  standalone: false
+  standalone: false,
 })
 export class ManufacturerTileComponent {
   @Input() manufacturer: Manufacturer;

@@ -11,9 +11,7 @@ describe('WbsExtendedCellTemplateComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [WbsExtendedCellTemplateComponent, MockDirective(DxTemplateDirective)],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 

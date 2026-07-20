@@ -12,11 +12,8 @@ describe('FileReplacementPopupTitleComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [FileReplacementPopupTitleComponent],
       imports: [DxButtonModule],
-      providers: [
-        provideZoneChangeDetection()
-      ]
-    })
-    .compileComponents();
+      providers: [provideZoneChangeDetection()],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(FileReplacementPopupTitleComponent);
     component = fixture.componentInstance;

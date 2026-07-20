@@ -7,5 +7,5 @@ export const bulkEditConfig: BulkEditDataAccessConfig = {
   cableLogic_URI: environment.cableLogic_URI,
   protectiveDeviceLogic_URI: environment.protectivedeviceLogic_URI,
   loadLogic_URI: environment.loadLogic_URI,
-  distributionBoardLogic_URI: environment.distributionboardLogic_URI
+  distributionBoardLogic_URI: environment.distributionboardLogic_URI,
 };

@@ -16,12 +16,15 @@ describe('TakeoffAuditTrailTypicalDetailGridConfig', () => {
       catalogNumber: { dataField: 'catalogNumber', name: 'catalogNumber' },
       itemDescription: { dataField: 'itemDescription', name: 'itemDescription' },
       size: { dataField: 'sizeString', name: 'sizeString' },
-      installationType: { dataField: 'installationType', name: 'installationType'},
+      installationType: { dataField: 'installationType', name: 'installationType' },
       manufacturer: { dataField: 'manufacturer', name: 'manufacturer' },
-      material: { dataField: 'material', name: 'material'},
-      color: { dataField: 'color', name: 'color'},
-      finish: { dataField: 'finish', name: 'finish'},
-      wbsColumns: [{ dataField: 'wbs1', name: 'wbs1'}, { dataField: 'wbs2', name: 'wbs2'}],
+      material: { dataField: 'material', name: 'material' },
+      color: { dataField: 'color', name: 'color' },
+      finish: { dataField: 'finish', name: 'finish' },
+      wbsColumns: [
+        { dataField: 'wbs1', name: 'wbs1' },
+        { dataField: 'wbs2', name: 'wbs2' },
+      ],
       drawing: { dataField: 'drawingId', name: 'drawing' },
       length: { dataField: length, name: 'length' },
       count: { dataField: 'count', name: 'count' },
@@ -33,8 +36,8 @@ describe('TakeoffAuditTrailTypicalDetailGridConfig', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [
@@ -68,8 +71,4 @@ describe('TakeoffAuditTrailTypicalDetailGridConfig', () => {
       expect(config.options.columns[index].name).toEqual(name);
     });
   });
-
- 
-
-   
 });

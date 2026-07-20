@@ -34,7 +34,7 @@ UI surfaces used (all verified in the `/graphical-takeoff` URL context):
     `AssemblyTakeoffPanelPage`.
 
 - **Assembly Takeoff Panel** (`<mep-assembly-takeoff-panel
-  id="assemblyTakeoffPanel">`) — shared POM for the seed takeoff (Step
+id="assemblyTakeoffPanel">`) — shared POM for the seed takeoff (Step
   3), the Edit modal (Step 5), and the re-takeoff (Step 7).
 
 - **Audit Trail grid** (`#auditTrailGrid`) — per-row verification via
@@ -54,12 +54,12 @@ UI surfaces used (all verified in the `/graphical-takeoff` URL context):
 
 Three request cycles are exercised:
 
-| Step                 | Action                            | Endpoint                                                |
-|----------------------|-----------------------------------|---------------------------------------------------------|
-| 3 — Seed             | Canvas annotation commit          | `POST /takeofforchestrators/takeofforchestrator/assembly-line-item` (202 async)|
-| 5 — Edit             | Update existing assembly          | `POST /estimatelineitem/v2/assemblylineitem/update`     |
-| 7 — Re-takeoff       | Canvas annotation commit          | `POST /takeofforchestrators/takeofforchestrator/assembly-line-item` (202 async)|
-| 9 — Delete (Step 9)  | Bulk-delete all created items     | `POST /takeofforchestrators/takeofforchestrator/delete` |
+| Step                | Action                        | Endpoint                                                                        |
+| ------------------- | ----------------------------- | ------------------------------------------------------------------------------- |
+| 3 — Seed            | Canvas annotation commit      | `POST /takeofforchestrators/takeofforchestrator/assembly-line-item` (202 async) |
+| 5 — Edit            | Update existing assembly      | `POST /estimatelineitem/v2/assemblylineitem/update`                             |
+| 7 — Re-takeoff      | Canvas annotation commit      | `POST /takeofforchestrators/takeofforchestrator/assembly-line-item` (202 async) |
+| 9 — Delete (Step 9) | Bulk-delete all created items | `POST /takeofforchestrators/takeofforchestrator/delete`                         |
 
 The orchestrator endpoints (Steps 3 and 7) are **async 202 accepted** — the response body may be empty or carry partial IDs. Line item IDs are extracted from the response when available and resolved via `estimatesApi.getAuditTrailItems()` API fallback once the audit-trail row appears.
 
@@ -142,12 +142,12 @@ starts.
 
 **Constants used in the test**
 
-| Constant              | Value                                       | Role                                                |
-|-----------------------|---------------------------------------------|-----------------------------------------------------|
-| `assemblyDescription` | `1 x 15A S/P Switch (1/2" EMT)`             | Catalog name searched in Step 3 + audit-trail key   |
-| `editedDescription`   | `<assemblyDescription> - Estimate Assembly` | Description set by Step 5's edit                    |
-| `seedCount`           | `5`                                         | Count filled in Step 3's panel                      |
-| `reTakeoffCount`      | `10`                                        | Count filled in Step 8's re-takeoff panel           |
+| Constant              | Value                                       | Role                                              |
+| --------------------- | ------------------------------------------- | ------------------------------------------------- |
+| `assemblyDescription` | `1 x 15A S/P Switch (1/2" EMT)`             | Catalog name searched in Step 3 + audit-trail key |
+| `editedDescription`   | `<assemblyDescription> - Estimate Assembly` | Description set by Step 5's edit                  |
+| `seedCount`           | `5`                                         | Count filled in Step 3's panel                    |
+| `reTakeoffCount`      | `10`                                        | Count filled in Step 8's re-takeoff panel         |
 
 The two counts are intentionally different so the Step 8 audit-trail
 assertion can distinguish the edited-seed row (`count = 5`) from the
@@ -188,10 +188,10 @@ row-id-based disambiguator.
       `assemblyDescription` has `count > 0` (row appeared).
    2. Assert stable subset (numeric normalization: empty → 0):
 
-      | Column  | Expected    |
-      |---------|-------------|
-      | `count` | `seedCount` |
-      | `length`| `0`         |
+      | Column   | Expected    |
+      | -------- | ----------- |
+      | `count`  | `seedCount` |
+      | `length` | `0`         |
 
    3. Assert `drawingId ≠ "No drawing"` — canvas annotation links the row
       to the actual drawing (not the sentinel "No drawing" value).
@@ -206,16 +206,16 @@ row-id-based disambiguator.
 
 6. **Mutate description only, then commit.** `fillDescription(editedDescription)`
    → `clickCommit()`. Assert response `ok()`. Assert echoed `id ===
-   seedLineItem.id` (in-place mutation, not delete + recreate).
+seedLineItem.id` (in-place mutation, not delete + recreate).
    Stability gate: panel hidden.
 
 7. **Verify edited row in Audit Trail.** Re-open Audit Trail tab; poll
    until row keyed on `editedDescription` appears; assert:
 
-   | Column  | Expected    |
-   |---------|-------------|
-   | `count` | `seedCount` |
-   | `length`| `0`         |
+   | Column   | Expected    |
+   | -------- | ----------- |
+   | `count`  | `seedCount` |
+   | `length` | `0`         |
 
    Count must still be `seedCount` — the edit was description-only.
 
@@ -245,10 +245,10 @@ row-id-based disambiguator.
       order-independently via `assertRowCountsForDescription`.
    3. **Verify re-takeoff row columns** — stable-subset check:
 
-      | Column  | Expected         |
-      |---------|------------------|
-      | `count` | `reTakeoffCount` |
-      | `length`| `0`              |
+      | Column   | Expected         |
+      | -------- | ---------------- |
+      | `count`  | `reTakeoffCount` |
+      | `length` | `0`              |
 
    4. Assert re-takeoff row `drawingId ≠ "No drawing"` — canvas annotation
       links this row to the actual drawing as well.

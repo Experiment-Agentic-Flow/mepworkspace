@@ -19,7 +19,7 @@ import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-inter
     TranslocoModule,
     HcuiSharedLegacyUiModule,
     HcuiTakeoffCoreFeatureModule,
-    SharedUserInterfaceMepGridModule
+    SharedUserInterfaceMepGridModule,
   ],
   declarations: [TakeoffAutoFittingsToggleComponent, AutoFittingsComponent, TakeoffAutoFittingsPreviewComponent],
   exports: [TakeoffAutoFittingsToggleComponent, AutoFittingsComponent, TakeoffAutoFittingsPreviewComponent],

@@ -12,7 +12,7 @@ describe('TakeoffAuditTrailGridNaElectricalConfig', () => {
   beforeEach(() => {
     currencySymbolSubject = new ReplaySubject(1);
     userIdSubject = new ReplaySubject(1);
-    
+
     const hcuiEstimatesApiStub = <any>{
       currencySymbol$: currencySymbolSubject.asObservable(),
     };
@@ -95,7 +95,7 @@ describe('TakeoffAuditTrailGridNaElectricalConfig', () => {
       'laborTotal',
       'origin',
       'catalog',
-      'metadata.createdDate'
+      'metadata.createdDate',
     ];
 
     currencySymbolSubject.next('$e');

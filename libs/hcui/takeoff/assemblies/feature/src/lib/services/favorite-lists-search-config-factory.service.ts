@@ -15,7 +15,6 @@ export class FavoriteListsSearchConfigFactoryService {
   constructor(
     private estimatesApi: EstimatesApi,
     private favoriteListsApi: FavoriteListsApi
-    
   ) {
     this.favoritesSearchProviderConfigs$ = this.estimatesApi.selectedEstimate$.pipe(
       switchMap((selectedEstimate) => {
@@ -29,5 +28,3 @@ export class FavoriteListsSearchConfigFactoryService {
     );
   }
 }
-
-  

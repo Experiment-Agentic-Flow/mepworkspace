@@ -1,20 +1,20 @@
 /*
-* Copyright © 2021, Trimble Inc.
-* All rights reserved.
-*
-* The entire contents of this file is protected by U.S. and
-* International Copyright Laws. Unauthorized reproduction,
-* reverse-engineering, and distribution of all or any portion of
-* the code contained in this file is strictly prohibited and may
-* result in severe civil and criminal penalties and will be
-* prosecuted to the maximum extent possible under the law.
-*
-* CONFIDENTIALITY
-*
-* This source code and all resulting intermediate files, as well as the
-* application design, are confidential and proprietary trade secrets of
-* Trimble Inc.
-*/
+ * Copyright © 2021, Trimble Inc.
+ * All rights reserved.
+ *
+ * The entire contents of this file is protected by U.S. and
+ * International Copyright Laws. Unauthorized reproduction,
+ * reverse-engineering, and distribution of all or any portion of
+ * the code contained in this file is strictly prohibited and may
+ * result in severe civil and criminal penalties and will be
+ * prosecuted to the maximum extent possible under the law.
+ *
+ * CONFIDENTIALITY
+ *
+ * This source code and all resulting intermediate files, as well as the
+ * application design, are confidential and proprietary trade secrets of
+ * Trimble Inc.
+ */
 
 export const environment = {
   // General App Settings
@@ -89,8 +89,8 @@ export const environment = {
       downloads: '37a92d11-0d22-4397-9f51-0cf1152b0b37',
       quotes: '0c53c512-836c-450b-9ea1-31f23a5ffb98',
       search: 'f626ca68-c4ba-4cf6-b535-c07e816246e6',
-      models: '413c679d-5cdc-4424-9663-40df7ed399b1'
-    }
+      models: '413c679d-5cdc-4424-9663-40df7ed399b1',
+    },
   },
 
   reportIds: {
@@ -102,13 +102,13 @@ export const environment = {
       estimates: 'dad82167-2939-4c57-9018-19fb3d9e4c73',
       quotes: '505bc6fb-393c-46e0-969e-5e74b08df6c8',
       purchaseRequests: '8d1b05d1-b579-404f-af6f-5914f6f592a6',
-      models: '5f098fb4-23f7-40fa-898b-a287ee506b44'
+      models: '5f098fb4-23f7-40fa-898b-a287ee506b44',
     },
     contractor: {
       sysque: '2b9ae69f-f055-4e3d-b93a-439132b80a2e',
       fabShop: 'b9d40ee5-a2c2-4d93-8680-23ed69e95554',
       accubid: 'b248b695-7cce-4e49-aba7-8f0fe3715d10',
-      connect2fab: '6777acce-4eec-4af9-80a8-badd71d5f3a3'
+      connect2fab: '6777acce-4eec-4af9-80a8-badd71d5f3a3',
     },
     internal: {
       trimbleConstructionContent: '7feb83fc-9384-433b-88f8-d7ebe79810cf',
@@ -124,8 +124,8 @@ export const environment = {
       qbr: 'dbd115d6-b100-4d31-8c9c-054a6ad19f60',
       sellerMap: 'a46d3c4d-ee21-43df-90d2-75d68175bfb0',
       contractorPrioritization: '028d5a74-4502-4d73-a361-6e8c1a4fadd7',
-      sxQuoteAndOrderSupport: 'ae7c8693-2c31-4e22-82b6-9ef950d86da9'
+      sxQuoteAndOrderSupport: 'ae7c8693-2c31-4e22-82b6-9ef950d86da9',
       //fergusonBuildableContent : '695619cc-9d08-4cec-b65e-01ea9506761c'
-    }
-  }
+    },
+  },
 };

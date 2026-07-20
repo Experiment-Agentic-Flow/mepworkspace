@@ -54,7 +54,8 @@
 }
 
 :host ::ng-deep #summaryGrid {
-  .dx-command-select, .dx-command-expand {
+  .dx-command-select,
+  .dx-command-expand {
     width: $spacing-06;
     min-width: $spacing-06;
   }

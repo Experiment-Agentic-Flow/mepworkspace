@@ -10,14 +10,13 @@ import {
   Relationship,
   RelationshipResponse,
   RelationshipStatusEnum,
-  UpdateRelationshipDetailsRequest
+  UpdateRelationshipDetailsRequest,
 } from '@hcworkspace/sxui/manage-contractors/model';
 import { Paginated } from '@hcworkspace/sxui/orders/model';
 import { ContractorSummary } from 'libs/sxui/manage-contractors/model/src/lib/models/contractor-summary.model';
 import { DistributorSummary } from 'libs/sxui/manage-contractors/model/src/lib/models/distributor.-summary.model';
 import { HttpResponse } from '@angular/common/http';
 import { RELATIONSHIP_MANAGER_BASE_URI } from '@hcworkspace/shared/content/distributor/management/tokens';
-
 
 describe('DistributorService', () => {
   let service: RelationshipManagerService;
@@ -35,7 +34,10 @@ describe('DistributorService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [DistributorService, { provide: RELATIONSHIP_MANAGER_BASE_URI, useFactory: () => 'http://relationshipManagerServiceUrl' }]
+      providers: [
+        DistributorService,
+        { provide: RELATIONSHIP_MANAGER_BASE_URI, useFactory: () => 'http://relationshipManagerServiceUrl' },
+      ],
     });
     service = TestBed.inject(RelationshipManagerService);
     httpTestingController = TestBed.inject(HttpTestingController);
@@ -46,7 +48,7 @@ describe('DistributorService', () => {
       contractor: mockContractorSummary,
       status: 'pending',
       statusUtc: '2020-10-10',
-      details: []
+      details: [],
     } as RelationshipResponse;
 
     mockRelationship = {
@@ -55,7 +57,7 @@ describe('DistributorService', () => {
       orderingEnabled: false,
       accountNumber: 12314,
       priceColumn: '100',
-      contractorPointOfContact: '12'
+      contractorPointOfContact: '12',
     } as Relationship;
 
     mockRelationships = {
@@ -64,7 +66,7 @@ describe('DistributorService', () => {
       totalPages: 1,
       totalItems: 1,
       pageNumber: 1,
-      pageSize: 100
+      pageSize: 100,
     } as Paginated<Relationship>;
   });
 
@@ -75,7 +77,7 @@ describe('DistributorService', () => {
     id: 1,
     imageSrc: '/assets/images/profile.svg',
     notificationFlag: false,
-    userName: 'User Name 1'
+    userName: 'User Name 1',
   };
 
   mockDistributorUsersResponse = {
@@ -84,7 +86,7 @@ describe('DistributorService', () => {
     totalPages: 1,
     totalItems: 1,
     pageNumber: 1,
-    pageSize: 100
+    pageSize: 100,
   };
 
   mockDistributorContactsResponse = {
@@ -93,7 +95,7 @@ describe('DistributorService', () => {
     totalPages: 1,
     totalItems: 1,
     pageNumber: 1,
-    pageSize: 100
+    pageSize: 100,
   };
 
   it('should be created', () => {
@@ -103,8 +105,8 @@ describe('DistributorService', () => {
   describe('getContractorDetails', () => {
     [
       { pageNumber: undefined, pageSize: undefined },
-      { pageNumber: 1, pageSize: 100 }
-    ].forEach(testData => {
+      { pageNumber: 1, pageSize: 100 },
+    ].forEach((testData) => {
       it('should get contractor details', () => {
         const relationshipManagerURI = TestBed.inject(RELATIONSHIP_MANAGER_BASE_URI);
         let expectedUrl = `${relationshipManagerURI}/v1/distributors/relationships?PageNumber=${testData.pageNumber}&PageSize=${testData.pageSize}`;
@@ -115,8 +117,9 @@ describe('DistributorService', () => {
           expectedUrl = `${relationshipManagerURI}/v1/distributors/relationships?PageNumber=1&PageSize=100`;
         }
 
-
-        service.getRelationships(testData.pageNumber, testData.pageSize, []).subscribe((result) => results.push(result));
+        service
+          .getRelationships(testData.pageNumber, testData.pageSize, [])
+          .subscribe((result) => results.push(result));
 
         const request = httpTestingController.expectOne(expectedUrl);
         request.flush(mockRelationships);
@@ -137,13 +140,15 @@ describe('DistributorService', () => {
       const mockUpdateRelationshipOperation: UpdateRelationshipDetailsRequest = {
         op: '/add',
         path: '/status',
-        value: RelationshipStatusEnum.Approved
+        value: RelationshipStatusEnum.Approved,
       };
       let expectedUrl = `${relationshipManagerURI}/v1/distributors/relationships/${testRelationshipId}`;
 
       const results = [];
 
-      service.updateRelationship(testRelationshipId, [mockUpdateRelationshipOperation]).subscribe((result) => results.push(result));
+      service
+        .updateRelationship(testRelationshipId, [mockUpdateRelationshipOperation])
+        .subscribe((result) => results.push(result));
 
       const request = httpTestingController.expectOne(expectedUrl);
       request.flush(true);
@@ -157,8 +162,10 @@ describe('DistributorService', () => {
   });
 
   describe('getDistributorUsers', () => {
-    [{ pageNumber: undefined, pageSize: undefined },
-      { pageNumber: 1, pageSize: 100 }].forEach((testCase) =>
+    [
+      { pageNumber: undefined, pageSize: undefined },
+      { pageNumber: 1, pageSize: 100 },
+    ].forEach((testCase) =>
       it('should get distributor users', () => {
         const relationshipManagerURI = TestBed.inject(RELATIONSHIP_MANAGER_BASE_URI);
         let expectedUrl = `${relationshipManagerURI}/v1/distributorcontacts/distributorusers?PageNumber=${testCase.pageNumber}&PageSize=${testCase.pageSize}`;
@@ -166,12 +173,11 @@ describe('DistributorService', () => {
         if (testCase.pageSize === undefined || testCase.pageNumber === undefined) {
           expectedUrl = `${relationshipManagerURI}/v1/distributorcontacts/distributorusers?PageNumber=1&PageSize=100`;
         }
-        const mockHttpResponse = new HttpResponse(
-          {
-            status: 200,
-            body: mockDistributorUsersResponse,
-            url: `${relationshipManagerURI}/v1/distributorcontacts/distributorusers?PageNumber=1&PageSize=100`
-          });
+        const mockHttpResponse = new HttpResponse({
+          status: 200,
+          body: mockDistributorUsersResponse,
+          url: `${relationshipManagerURI}/v1/distributorcontacts/distributorusers?PageNumber=1&PageSize=100`,
+        });
 
         const results = [];
 
@@ -188,8 +194,10 @@ describe('DistributorService', () => {
   });
 
   describe('getDistributorContacts', () => {
-    [{ pageNumber: undefined, pageSize: undefined },
-      { pageNumber: 1, pageSize: 100 }].forEach((testCase) =>
+    [
+      { pageNumber: undefined, pageSize: undefined },
+      { pageNumber: 1, pageSize: 100 },
+    ].forEach((testCase) =>
       it('should get distributor contacts', () => {
         const testRelationshipId = 'testId';
         const relationshipManagerURI = TestBed.inject(RELATIONSHIP_MANAGER_BASE_URI);
@@ -198,16 +206,17 @@ describe('DistributorService', () => {
         if (testCase.pageSize === undefined || testCase.pageNumber === undefined) {
           expectedUrl = `${relationshipManagerURI}/v1/distributorcontacts?PageNumber=1&PageSize=100&RelationshipId=testId`;
         }
-        const mockHttpResponse = new HttpResponse(
-          {
-            status: 200,
-            body: mockDistributorContactsResponse,
-            url: `${relationshipManagerURI}/v1/distributorcontacts?PageNumber=1&PageSize=100&RelationshipId=testId`
-          });
+        const mockHttpResponse = new HttpResponse({
+          status: 200,
+          body: mockDistributorContactsResponse,
+          url: `${relationshipManagerURI}/v1/distributorcontacts?PageNumber=1&PageSize=100&RelationshipId=testId`,
+        });
 
         const results = [];
 
-        service.getDistributorContacts(testCase.pageNumber, testCase.pageSize, testRelationshipId).subscribe((result) => results.push(result));
+        service
+          .getDistributorContacts(testCase.pageNumber, testCase.pageSize, testRelationshipId)
+          .subscribe((result) => results.push(result));
 
         const request = httpTestingController.expectOne(expectedUrl);
         request.flush(mockDistributorContactsResponse);
@@ -222,18 +231,20 @@ describe('DistributorService', () => {
   describe('updateDistributorContacts', () => {
     it('should update distributor contacts details', () => {
       const relationshipManagerURI = TestBed.inject(RELATIONSHIP_MANAGER_BASE_URI);
-      const relationshipId ='id1'
+      const relationshipId = 'id1';
 
       let expectedUrl = `${relationshipManagerURI}/v1/distributorContacts`;
       const mockUserPayload = {
         RelationshipId: relationshipId,
         DistributorUserId: mockDistributorContact.id,
         NotifyOfRequests: mockDistributorContact.notificationFlag,
-        AttachAnalysisToNotification: mockDistributorContact.attachmentFlag
+        AttachAnalysisToNotification: mockDistributorContact.attachmentFlag,
       };
       const results = [];
 
-      service.updateDistributorContacts(mockDistributorContact, relationshipId).subscribe((result) => results.push(result));
+      service
+        .updateDistributorContacts(mockDistributorContact, relationshipId)
+        .subscribe((result) => results.push(result));
 
       const request = httpTestingController.expectOne(expectedUrl);
 
@@ -250,18 +261,20 @@ describe('DistributorService', () => {
   describe('updateDistributorContact', () => {
     it('should update distributor contact', () => {
       const relationshipManagerURI = TestBed.inject(RELATIONSHIP_MANAGER_BASE_URI);
-      const testDistributorContactId = "testId";
+      const testDistributorContactId = 'testId';
       const mockUpdateRelationshipOperation: DistributorContactOperationsModel = {
         op: 'replace',
         path: DistributorSettings.NotifyOfRequests,
-        value: 'True'
+        value: 'True',
       };
 
       let expectedUrl = `${relationshipManagerURI}/v1/distributorcontacts/${testDistributorContactId}`;
 
       const results = [];
 
-      service.updateDistributorContact(testDistributorContactId, mockUpdateRelationshipOperation).subscribe((result) => results.push(result));
+      service
+        .updateDistributorContact(testDistributorContactId, mockUpdateRelationshipOperation)
+        .subscribe((result) => results.push(result));
 
       const request = httpTestingController.expectOne(expectedUrl);
       request.flush(true);
@@ -277,7 +290,7 @@ describe('DistributorService', () => {
   describe('deleteDistributorContact', () => {
     it('should delete distributor contact', () => {
       const relationshipManagerURI = TestBed.inject(RELATIONSHIP_MANAGER_BASE_URI);
-      const testDistributorContactId = "testId";
+      const testDistributorContactId = 'testId';
 
       let expectedUrl = `${relationshipManagerURI}/v1/distributorcontacts/${testDistributorContactId}`;
 

@@ -13,7 +13,7 @@ import { TranslocoLocaleService } from '@jsverse/transloco-locale';
     </div>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false
+  standalone: false,
 })
 export class SummaryPricePerUnitCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;

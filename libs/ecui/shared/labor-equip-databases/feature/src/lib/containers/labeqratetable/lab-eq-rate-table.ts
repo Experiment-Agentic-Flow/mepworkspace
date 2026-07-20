@@ -286,9 +286,7 @@ export class LabEqRateTableMemberRow {
           const userRate = memberRow.memberUserRates.find((mbr) => mbr.userRateColumnId == mur.id);
 
           if (mur && mur.valueType == LabEqUserRateColumnType.Percent) {
-            const effectivePercent = (mur.value != null && mur.value !== 0)
-              ? mur.value
-              : (userRate?.value ?? 0);
+            const effectivePercent = mur.value != null && mur.value !== 0 ? mur.value : (userRate?.value ?? 0);
             let isApplyToIsBaseRateOrUserRate: UserRateColumn | BaseRateColumn;
             let applyToColumnValue: number = 0;
             const baseAndUser = [
