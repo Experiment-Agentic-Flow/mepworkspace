@@ -2,7 +2,6 @@ import { ConnectFileItem } from '../models/connect-file-data.interface';
 import { Model3D } from '@hcworkspace/livecount/models/model';
 import {
   ConnectFilePsetDefinition,
-  ConnectFileVersion,
   ElementCustomPropertyValues,
   PropertyDetail,
   PsetDefinition,

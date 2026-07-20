@@ -28,10 +28,12 @@ import {
  * receives it, regardless of how long models take to load.
  *
  * Flow:
- * 1. Wait for modelsLoaded$ to be true
- * 2. Fetch the current models data
- * 3. Trigger loadQuantityTakeoffData with the fetched models
- * 4. Resolve to allow navigation
+ * 1. Start listening for the custom properties load outcome, and dispatch loadCustomProperties
+ * 2. Wait for modelsLoaded$ to be true
+ * 3. Fetch the current models data
+ * 4. Wait for custom properties to settle (success or failure) — replayed if already settled
+ * 5. Trigger loadQuantityTakeoffData with the fetched models
+ * 6. Resolve to allow navigation
  */
 export const QuantityTakeoffResolver: ResolveFn<boolean> = (): Observable<boolean> => {
   const modelsApi = inject(ModelsApi);
@@ -55,6 +57,10 @@ export const QuantityTakeoffResolver: ResolveFn<boolean> = (): Observable<boolea
 
     // Once models are loaded, fetch the models data
     switchMap(() => modelsApi.models$.pipe(take(1))),
+
+    // Before triggering reprocessing, ensure custom properties have settled (success or failure) —
+    // this is the last gate before downloadConnectModelsData to avoid the race condition
+    switchMap(models => customPropertiesLoaded$.pipe(map(() => models))),
 
     // Trigger the load/process flow with the fetched models
     tap((models) => {
