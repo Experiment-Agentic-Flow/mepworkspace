@@ -29,6 +29,8 @@ import { QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/quantity-takeo
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { DeletionType } from '../../models/delete-takeoff-entries-request';
 import { QuantityTakeoffManagerFacade } from './quantity-takeoff-manager.facade';
+import { CustomPropertiesService } from '../../services/custom-properties.service';
+import { CustomPropertiesFacade } from '../custom-properties/custom-properties.facade';
 
 describe('QuantityTakeoffManagerEffects', () => {
   let actions$: ReplaySubject<Action>;
@@ -131,6 +133,8 @@ describe('QuantityTakeoffManagerEffects', () => {
         { provide: AnnotationsApi, useValue: annotationsApiMock },
         { provide: QUANTITY_TAKEOFF_BASE_URI, useValue: 'http://test-quantity-takeoff-api' },
         { provide: QuantityTakeoffManagerFacade, useValue: quantityTakeoffManagerFacade },
+        { provide: CustomPropertiesService, useValue: MockService(CustomPropertiesService) },
+        { provide: CustomPropertiesFacade, useValue: MockService(CustomPropertiesFacade, { customProperties: signal([]) }) },
       ],
     });
   });
@@ -1599,6 +1603,167 @@ describe('QuantityTakeoffManagerEffects', () => {
           );
           done();
         });
+      });
+    });
+
+    describe('Custom Property Updates', () => {
+      let customPropertiesService: CustomPropertiesService;
+      let customPropertiesFacade: CustomPropertiesFacade;
+
+      beforeEach(() => {
+        customPropertiesService = TestBed.inject(CustomPropertiesService);
+        customPropertiesFacade = TestBed.inject(CustomPropertiesFacade);
+      });
+
+      it('should call patchCustomPropertyData for 3D element with custom property', (done) => {
+        // Arrange
+        (customPropertiesFacade.customProperties as any) = signal([
+          { id: 'cp-001', propertyName: 'Wall Thickness', pSetName: '', propertyType: 0 },
+        ]);
+        const itemToUpdate = {
+          id: 'model-1_element-abc',
+          estimateId: 'est1',
+          origin: OriginType.model3D,
+          parentId: 'model-1_parent-1',
+          jobModelId: 'model-1',
+          'cp-001': { value: 42 },
+        } as ConnectFileItem;
+        const action = QuantityTakeoffAction.updateTakeoffEntry({
+          itemToUpdate,
+          propertyName: 'cp-001',
+          parentToUpdate: undefined,
+        });
+
+        jest.spyOn(customPropertiesService, 'patchCustomPropertyData').mockReturnValue(of(true));
+        jest.spyOn(quantityTakeoffOPFSService, 'updateEstimateElement').mockResolvedValue(true);
+
+        // Act
+        actions$.next(action);
+
+        // Assert
+        effects.updateTakeoffEntry$.pipe(take(1)).subscribe((resultAction) => {
+          expect(resultAction).toEqual(QuantityTakeoffAction.updateTakeoffEntrySuccess({ result: true }));
+          expect(customPropertiesService.patchCustomPropertyData).toHaveBeenCalledWith('element-abc', 'cp-001', 42);
+          done();
+        });
+      });
+
+      it('should use execute3DModelUpdate for parent row even if property is custom', (done) => {
+        // Arrange
+        (customPropertiesFacade.customProperties as any) = signal([
+          { id: 'cp-001', propertyName: 'Wall Thickness', pSetName: '', propertyType: 0 },
+        ]);
+        const itemToUpdate = {
+          id: 'model-1_parent-key',
+          estimateId: 'est1',
+          origin: OriginType.model3D,
+          parentId: null, // Parent row — no parentId
+          'cp-001': { value: 100 },
+        } as ConnectFileItem;
+        const action = QuantityTakeoffAction.updateTakeoffEntry({
+          itemToUpdate,
+          propertyName: 'cp-001',
+          parentToUpdate: undefined,
+        });
+
+        jest.spyOn(quantityTakeoffService, 'updateTakeoffItem').mockReturnValue(of(true));
+        jest.spyOn(quantityTakeoffOPFSService, 'updateEstimateItem').mockResolvedValue(true);
+        jest.spyOn(customPropertiesService, 'patchCustomPropertyData');
+
+        // Act
+        actions$.next(action);
+
+        // Assert
+        effects.updateTakeoffEntry$.pipe(take(1)).subscribe((resultAction) => {
+          expect(resultAction).toEqual(QuantityTakeoffAction.updateTakeoffEntrySuccess({ result: true }));
+          // Should NOT call patchCustomPropertyData for parent rows
+          expect(customPropertiesService.patchCustomPropertyData).not.toHaveBeenCalled();
+          // Should use the 3D model changeset API instead
+          expect(quantityTakeoffService.updateTakeoffItem).toHaveBeenCalled();
+          done();
+        });
+      });
+
+      it('should extract element ID by stripping modelId prefix', (done) => {
+        // Arrange
+        (customPropertiesFacade.customProperties as any) = signal([
+          { id: 'cp-002', propertyName: 'Category', pSetName: '', propertyType: 5 },
+        ]);
+        const itemToUpdate = {
+          id: 'my-model_my-element-id',
+          estimateId: 'est1',
+          origin: OriginType.model3D,
+          parentId: 'my-model_parent',
+          jobModelId: 'my-model',
+          'cp-002': { value: 'Steel' },
+        } as ConnectFileItem;
+        const action = QuantityTakeoffAction.updateTakeoffEntry({
+          itemToUpdate,
+          propertyName: 'cp-002',
+          parentToUpdate: undefined,
+        });
+
+        jest.spyOn(customPropertiesService, 'patchCustomPropertyData').mockReturnValue(of(true));
+        jest.spyOn(quantityTakeoffOPFSService, 'updateEstimateElement').mockResolvedValue(true);
+
+        // Act
+        actions$.next(action);
+
+        // Assert
+        effects.updateTakeoffEntry$.pipe(take(1)).subscribe(() => {
+          expect(customPropertiesService.patchCustomPropertyData).toHaveBeenCalledWith(
+            'my-element-id',
+            'cp-002',
+            'Steel'
+          );
+          done();
+        });
+      });
+    });
+
+    describe('extractElementId', () => {
+      it('should strip the jobModelId prefix when id starts with it', () => {
+        // Arrange
+        const item = { id: 'modelId_elementId', jobModelId: 'modelId' } as ConnectFileItem;
+
+        // Act
+        const result = (effects as any).extractElementId(item);
+
+        // Assert
+        expect(result).toBe('elementId');
+      });
+
+      it('should not truncate element IDs that themselves contain underscores', () => {
+        // Arrange
+        const item = { id: 'modelId_element_with_underscores', jobModelId: 'modelId' } as ConnectFileItem;
+
+        // Act
+        const result = (effects as any).extractElementId(item);
+
+        // Assert
+        expect(result).toBe('element_with_underscores');
+      });
+
+      it('should return id as-is when jobModelId is not set', () => {
+        // Arrange
+        const item = { id: 'elementId' } as ConnectFileItem;
+
+        // Act
+        const result = (effects as any).extractElementId(item);
+
+        // Assert
+        expect(result).toBe('elementId');
+      });
+
+      it('should return id as-is when id does not start with the jobModelId prefix', () => {
+        // Arrange
+        const item = { id: 'elementId', jobModelId: 'someOtherModel' } as ConnectFileItem;
+
+        // Act
+        const result = (effects as any).extractElementId(item);
+
+        // Assert
+        expect(result).toBe('elementId');
       });
     });
   });
