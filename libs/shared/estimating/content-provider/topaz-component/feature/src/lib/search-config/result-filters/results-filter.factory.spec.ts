@@ -19,29 +19,58 @@ describe('ResultFilterFactory', () => {
           },
         }),
       ],
-      providers: [
-        ResultFilterFactory, 
-        { provide: TRANSLOCO_SCOPE, useFactory: () => scopes },
-      ],
+      providers: [ResultFilterFactory, { provide: TRANSLOCO_SCOPE, useFactory: () => scopes }],
     });
   });
 
   [
     {
       provider: TopazComponentProvider.ElectricalNA,
-      expectedFilterProperties: ['manufacturerName', 'productType', 'componentName', 'installType', 'material', 'color', 'finish'],
+      expectedFilterProperties: [
+        'manufacturerName',
+        'productType',
+        'componentName',
+        'installType',
+        'material',
+        'color',
+        'finish',
+      ],
     },
     {
       provider: TopazComponentProvider.MechanicalNA,
-      expectedFilterProperties: ['manufacturerName', 'productType', 'componentName', 'installType', 'material', 'color', 'finish'],
+      expectedFilterProperties: [
+        'manufacturerName',
+        'productType',
+        'componentName',
+        'installType',
+        'material',
+        'color',
+        'finish',
+      ],
     },
     {
       provider: TopazComponentProvider.ElectricalUK,
-      expectedFilterProperties: ['manufacturerName', 'productType', 'componentName', 'installType', 'material', 'color', 'finish'],
+      expectedFilterProperties: [
+        'manufacturerName',
+        'productType',
+        'componentName',
+        'installType',
+        'material',
+        'color',
+        'finish',
+      ],
     },
     {
       provider: TopazComponentProvider.MechanicalUK,
-      expectedFilterProperties: ['manufacturerName', 'productType', 'componentName', 'installType', 'material', 'color', 'finish'],
+      expectedFilterProperties: [
+        'manufacturerName',
+        'productType',
+        'componentName',
+        'installType',
+        'material',
+        'color',
+        'finish',
+      ],
     },
   ].forEach((testCase) => {
     it(`should return the filter properties for provider: ${testCase.provider} `, () => {
@@ -54,7 +83,6 @@ describe('ResultFilterFactory', () => {
       expect(categories.length).toEqual(testCase.expectedFilterProperties.length);
     });
   });
-
 
   it(`should throw an error when no filters have been configured for the given provider`, () => {
     const subject = TestBed.inject(ResultFilterFactory);

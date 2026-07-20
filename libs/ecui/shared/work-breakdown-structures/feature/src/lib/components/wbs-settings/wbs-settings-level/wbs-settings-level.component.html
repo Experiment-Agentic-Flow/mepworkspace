@@ -1,9 +1,19 @@
-<div style="margin-top: 15px; width: 99%;" *transloco="let tl; read:'wbs.settingLevel'">
-  <text-input [id]="id" #textInput [textInput]="hierarchyLevel?.nameLogic"
-    [includeMagicLabel]="true" label="{{tl('settingLevelLabel', {value: hierarchyLevel?.levelNumber})}}"
-    placeHolder="{{tl('settingLevelLabel', {value: hierarchyLevel?.levelNumber})}}" [isCssTextInput]="true"
-    [maxLength]="consts.maxLengths.wbsTypeName + 1" (editingComplete)="hierarchyLevelNameChanged()"
-    [restoreFocusOnError]="false" (focus)="onFocus($event)"
-    [simulateNextInputControlOnEnter]="false" [isBubbleErrorToolTip]="true" [title]="hierarchyLevel?.name">
+<div style="margin-top: 15px; width: 99%" *transloco="let tl; read: 'wbs.settingLevel'">
+  <text-input
+    [id]="id"
+    #textInput
+    [textInput]="hierarchyLevel?.nameLogic"
+    [includeMagicLabel]="true"
+    label="{{ tl('settingLevelLabel', { value: hierarchyLevel?.levelNumber }) }}"
+    placeHolder="{{ tl('settingLevelLabel', { value: hierarchyLevel?.levelNumber }) }}"
+    [isCssTextInput]="true"
+    [maxLength]="consts.maxLengths.wbsTypeName + 1"
+    (editingComplete)="hierarchyLevelNameChanged()"
+    [restoreFocusOnError]="false"
+    (focus)="onFocus($event)"
+    [simulateNextInputControlOnEnter]="false"
+    [isBubbleErrorToolTip]="true"
+    [title]="hierarchyLevel?.name"
+  >
   </text-input>
 </div>

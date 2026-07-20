@@ -21,9 +21,6 @@ export class DistributorsSelectGridConfig {
   };
 
   private getGridColumns() {
-    return [
-      this.columnDefinitions.name,
-      this.columnDefinitions.distributorAddress,
-    ];
+    return [this.columnDefinitions.name, this.columnDefinitions.distributorAddress];
   }
 }

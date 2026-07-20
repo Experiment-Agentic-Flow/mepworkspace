@@ -5,8 +5,9 @@
 import { Component, Input } from '@angular/core';
 
 @Component({
-  selector: 'dx-tab-panel', template: '',
-  standalone: false
+  selector: 'dx-tab-panel',
+  template: '',
+  standalone: false,
 })
 export class DxTabPanelTestDoubleComponent {
   @Input() dataSource;

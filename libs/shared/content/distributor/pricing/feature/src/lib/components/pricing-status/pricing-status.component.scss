@@ -1,52 +1,52 @@
 .status-container {
-    position: absolute;
+  position: absolute;
+  height: 100%;
+  width: 100%;
+  top: 0px;
+  left: 0px;
+  .status-background {
     height: 100%;
     width: 100%;
-    top: 0px;
-    left: 0px;
-    .status-background {
-      height: 100%;
+    background-color: black;
+    opacity: 0.5;
+    position: absolute;
+  }
+  .status-information {
+    width: 355px;
+    min-height: 114px;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 16px;
+    background: #ffffff;
+    border: 1px solid #f3f3f7;
+    box-sizing: border-box;
+    .status-information-heading {
       width: 100%;
-      background-color: black;
-      opacity: 0.5;
-      position: absolute;
+      font-weight: 600;
+      font-size: 18px;
+      color: #363545;
     }
-    .status-information {
-      width: 355px;
-      min-height: 114px;
-      left: 50%;
-      top: 50%;
-      transform: translate(-50%, -50%);
-      position: relative;
+    .status-information-message {
+      width: 100%;
+      margin-top: 7px;
+      color: #363545;
+    }
+
+    .status-progress-bar {
+      width: 100%;
+      margin: 10px 0;
       display: flex;
       flex-direction: column;
-      align-items: flex-start;
-      padding: 16px;
-      background: #ffffff;
-      border: 1px solid #f3f3f7;
-      box-sizing: border-box;
-      .status-information-heading {
-        width: 100%;
-        font-weight: 600;
-        font-size: 18px;
-        color: #363545;
-      }
-      .status-information-message {
-        width: 100%;
+
+      .progress-message {
         margin-top: 7px;
-        color: #363545;
-      }
-
-      .status-progress-bar {
-        width: 100%;
-        margin: 10px 0;
-        display: flex;
-        flex-direction: column;
-
-        .progress-message {
-          margin-top: 7px;
-          font-weight: bold;
-        }
+        font-weight: bold;
       }
     }
   }
+}

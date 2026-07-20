@@ -28,15 +28,10 @@ export class FabuiDesignSessionPersistenceEffects {
   validateRestoredSessionOnStartup$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ROOT_EFFECTS_INIT),
-      withLatestFrom(
-        this.mepAuthenticateFacade.sessionToken$,
-        this.sessionRestore.restoredSessionValidationStatus$
-      ),
+      withLatestFrom(this.mepAuthenticateFacade.sessionToken$, this.sessionRestore.restoredSessionValidationStatus$),
       filter(
         ([_, sessionToken, sessionValidationStatus]) =>
-          Boolean(sessionToken?.accessToken) &&
-          sessionValidationStatus === 'pending' &&
-          !this.isDetachedPopupWindow()
+          Boolean(sessionToken?.accessToken) && sessionValidationStatus === 'pending' && !this.isDetachedPopupWindow()
       ),
       map(() => new GetSession())
     )
@@ -50,15 +45,10 @@ export class FabuiDesignSessionPersistenceEffects {
     () =>
       this.actions$.pipe(
         ofType(ROOT_EFFECTS_INIT),
-        withLatestFrom(
-          this.mepAuthenticateFacade.sessionToken$,
-          this.sessionRestore.restoredSessionValidationStatus$
-        ),
+        withLatestFrom(this.mepAuthenticateFacade.sessionToken$, this.sessionRestore.restoredSessionValidationStatus$),
         filter(
           ([_, sessionToken, sessionValidationStatus]) =>
-            Boolean(sessionToken?.accessToken) &&
-            sessionValidationStatus === 'pending' &&
-            this.isDetachedPopupWindow()
+            Boolean(sessionToken?.accessToken) && sessionValidationStatus === 'pending' && this.isDetachedPopupWindow()
         ),
         tap(() => {
           this.sessionRestore.markRestoredSessionValidationValid();
@@ -70,10 +60,7 @@ export class FabuiDesignSessionPersistenceEffects {
   completeRestoredSessionValidation$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(
-          MepAuthenticateActionTypes.SessionAcquired,
-          MepAuthenticateActionTypes.GetSessionError
-        ),
+        ofType(MepAuthenticateActionTypes.SessionAcquired, MepAuthenticateActionTypes.GetSessionError),
         tap((action: { type: string }) => {
           if (action.type === MepAuthenticateActionTypes.SessionAcquired) {
             this.sessionRestore.markRestoredSessionValidationValid();

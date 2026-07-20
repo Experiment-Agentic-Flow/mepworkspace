@@ -48,7 +48,7 @@ describe('CostLibrariesComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
         TranslocoLocaleModule,
         StoreModule.forRoot({}),
@@ -57,7 +57,7 @@ describe('CostLibrariesComponent', () => {
         { provide: Store },
         { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadeStub },
         WbsLoadSaveServiceStub.provide(),
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -69,7 +69,8 @@ describe('CostLibrariesComponent', () => {
   });
 
   describe('component creation', () => {
-    it('should create', () => { // COVERAGE_ONLY
+    it('should create', () => {
+      // COVERAGE_ONLY
       expect(component).toBeTruthy();
     });
   });

@@ -281,7 +281,7 @@ describe('NewStyleComponent', () => {
         { provide: SymbolPointsFacade, useFactory: () => symbolPointsFacadeStub },
         { provide: StateService, useValue: stateService },
         { provide: IndustriesApi, useValue: industriesApi },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });

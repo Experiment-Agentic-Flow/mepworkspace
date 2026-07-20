@@ -30,15 +30,15 @@ describe('LabEqDatabasesContainer', () => {
     get databases$() {
       return of([]);
     },
-    createLabEqDb: () => { },
-    updateLabEqDb: () => { },
-    deleteLabEqDb: () => { },
-    setSelectedDbId: () => { },
+    createLabEqDb: () => {},
+    updateLabEqDb: () => {},
+    deleteLabEqDb: () => {},
+    setSelectedDbId: () => {},
   };
 
   const snackBarServiceStub = <any>{
-    show() { },
-    clearEntry() { }
+    show() {},
+    clearEntry() {},
   };
 
   beforeEach(async () => {
@@ -53,21 +53,21 @@ describe('LabEqDatabasesContainer', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
         TranslocoLocaleModule,
         RouterTestingModule.withRoutes([{ path: 'labor/fleets/f1', component: LabEqDatabaseTablesContainer }]),
         StoreModule.forRoot({}),
         LabEqDatabasesContainer,
-        MockComponent(LabEqDbTableComponent)
+        MockComponent(LabEqDbTableComponent),
       ],
       providers: [
         { provide: Store },
         { provide: LabEqDbsFacade, useFactory: () => labEqDbFacadeStub },
         { provide: LaborEquipDatabasesConfig, useValue: { costLibraryURI: 'http://localhost:49792/labeqdbs' } },
         { provide: SnackbarService, useFactory: () => snackBarServiceStub },
-        provideZoneChangeDetection()
-      ]
+        provideZoneChangeDetection(),
+      ],
     }).compileComponents();
   });
 
@@ -81,7 +81,8 @@ describe('LabEqDatabasesContainer', () => {
   });
 
   describe('component creation', () => {
-    it('should create the component', () => { // COVERAGE_ONLY
+    it('should create the component', () => {
+      // COVERAGE_ONLY
       expect(component).toBeTruthy();
     });
   });
@@ -94,7 +95,7 @@ describe('LabEqDatabasesContainer', () => {
       const item = <LabEqItem>{
         id: 'test-1',
         name: 'test-item-name',
-        code: 'item-code'
+        code: 'item-code',
       };
 
       component.onCreateItem(item);
@@ -111,7 +112,7 @@ describe('LabEqDatabasesContainer', () => {
       const item = <LabEqItem>{
         id: 'test-1',
         name: 'test-item-name',
-        code: 'item-code'
+        code: 'item-code',
       };
 
       component.onUpdateItem(item);
@@ -126,7 +127,7 @@ describe('LabEqDatabasesContainer', () => {
       const item = <LabEqItem>{
         id: 'test-1',
         name: 'test-item-name',
-        code: 'item-code'
+        code: 'item-code',
       };
 
       component.onDeleteItem(item.id);
@@ -142,7 +143,7 @@ describe('LabEqDatabasesContainer', () => {
       const item = <LabEqItem>{
         id: 'test-1',
         name: 'test-item-name',
-        code: 'item-code'
+        code: 'item-code',
       };
 
       component.onEditItem(item);
@@ -151,5 +152,4 @@ describe('LabEqDatabasesContainer', () => {
       expect(navigateSpy).toHaveBeenCalledWith(['labor/tables/' + item.id]);
     });
   });
-
 });

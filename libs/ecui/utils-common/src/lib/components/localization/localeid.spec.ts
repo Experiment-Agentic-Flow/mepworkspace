@@ -1,4 +1,4 @@
-import { LocaleId } from "./localeid";
+import { LocaleId } from './localeid';
 
 describe('LocaleId', () => {
   beforeEach(() => {

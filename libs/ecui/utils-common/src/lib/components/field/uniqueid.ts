@@ -1,9 +1,8 @@
-import { Guid } from "guid-typescript";
+import { Guid } from 'guid-typescript';
 
 export class UniqueId {
-
   public getId(pseudo: boolean = false): string {
-    let id = pseudo ? "@" : "";
+    let id = pseudo ? '@' : '';
 
     const guid = Guid.create();
 

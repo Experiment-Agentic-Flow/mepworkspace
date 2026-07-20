@@ -22,15 +22,15 @@ import {
 } from '@hcworkspace/shared/content/distributor/management/model';
 import CustomStore from 'devextreme/data/custom_store';
 import { featureScopeName } from '../../transloco.scope';
-import { StateService } from '../../application-services/state.service';
 import { DistributorService } from '@hcworkspace/shared/content/distributor/management/data-access';
+import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 
 @Component({
   selector: 'mep-add-distributor',
   templateUrl: './add-distributor.component.html',
   styleUrls: ['./add-distributor.component.scss'],
   providers: [AddDistributorGridConfig, AddDistributorGridColumnDefinition],
-  standalone: false
+  standalone: false,
 })
 export class AddDistributorComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
@@ -43,19 +43,49 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
   industries: { industryKey: string; industryValue: any }[];
   distances: DistributorDistance[] = [
     { description: this.translocoService.translate(`${featureScopeName}.addDistributors.within1Mile`), distance: 1609 },
-    { description: this.translocoService.translate(`${featureScopeName}.addDistributors.within5Miles`), distance: 8047 },
-    { description: this.translocoService.translate(`${featureScopeName}.addDistributors.within10Miles`), distance: 16093 },
-    { description: this.translocoService.translate(`${featureScopeName}.addDistributors.within15Miles`), distance: 24140 },
-    { description: this.translocoService.translate(`${featureScopeName}.addDistributors.within20Miles`), distance: 32187 },
-    { description: this.translocoService.translate(`${featureScopeName}.addDistributors.within50Miles`), distance: 80467 },
-    { description: this.translocoService.translate(`${featureScopeName}.addDistributors.within100Miles`), distance: 160934 },
-    { description: this.translocoService.translate(`${featureScopeName}.addDistributors.within150Miles`), distance: 241402 },
-    { description: this.translocoService.translate(`${featureScopeName}.addDistributors.within200Miles`), distance: 321869 },
-    { description: this.translocoService.translate(`${featureScopeName}.addDistributors.within350Miles`), distance: 563270 },
-    { description: this.translocoService.translate(`${featureScopeName}.addDistributors.within500Miles`), distance: 804672 },
+    {
+      description: this.translocoService.translate(`${featureScopeName}.addDistributors.within5Miles`),
+      distance: 8047,
+    },
+    {
+      description: this.translocoService.translate(`${featureScopeName}.addDistributors.within10Miles`),
+      distance: 16093,
+    },
+    {
+      description: this.translocoService.translate(`${featureScopeName}.addDistributors.within15Miles`),
+      distance: 24140,
+    },
+    {
+      description: this.translocoService.translate(`${featureScopeName}.addDistributors.within20Miles`),
+      distance: 32187,
+    },
+    {
+      description: this.translocoService.translate(`${featureScopeName}.addDistributors.within50Miles`),
+      distance: 80467,
+    },
+    {
+      description: this.translocoService.translate(`${featureScopeName}.addDistributors.within100Miles`),
+      distance: 160934,
+    },
+    {
+      description: this.translocoService.translate(`${featureScopeName}.addDistributors.within150Miles`),
+      distance: 241402,
+    },
+    {
+      description: this.translocoService.translate(`${featureScopeName}.addDistributors.within200Miles`),
+      distance: 321869,
+    },
+    {
+      description: this.translocoService.translate(`${featureScopeName}.addDistributors.within350Miles`),
+      distance: 563270,
+    },
+    {
+      description: this.translocoService.translate(`${featureScopeName}.addDistributors.within500Miles`),
+      distance: 804672,
+    },
   ];
 
-  private countryCode: string;
+  private countryCode = '';
 
   get zipCodeControl() {
     return this.searchCriteriaForm?.get('zipCodeFormControl');
@@ -80,7 +110,7 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
     private dialog: DialogService,
     private distributorService: DistributorService,
     private router: Router,
-    private stateService: StateService
+    private applicationSettingsApi: ApplicationSettingsApi
   ) {}
 
   ngOnInit() {
@@ -94,7 +124,7 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
       distanceFormControl: new FormControl(null, [Validators.required]),
       industryFormControl: new FormControl(null, [Validators.required]),
     });
-    this.stateService.countryCode$.pipe(take(1)).subscribe((countryCode) => {
+    this.applicationSettingsApi.countryCode$.pipe(take(1)).subscribe((countryCode) => {
       this.countryCode = countryCode;
     });
   }

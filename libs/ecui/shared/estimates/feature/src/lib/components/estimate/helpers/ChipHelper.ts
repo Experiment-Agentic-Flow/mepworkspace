@@ -1,6 +1,12 @@
 // Remember to add DragDropModule to your module
 import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
-import { FilterModel, ViewState, ViewConditionInfo, ViewSortInfo, EditingViewSortInfo } from '@hcworkspace/ecui/ui-common';
+import {
+  FilterModel,
+  ViewState,
+  ViewConditionInfo,
+  ViewSortInfo,
+  EditingViewSortInfo,
+} from '@hcworkspace/ecui/ui-common';
 
 // Helper to manage an estimate's chips
 export class ChipHelper {

@@ -147,7 +147,11 @@ describe('Variable', () => {
     it('should return the matching choice when MustBeExact and exact match exists', () => {
       const variableChoice1 = { code: 1, name: 'One' } as VariableChoice;
       const variableChoice3 = { code: 3, name: 'Three' } as VariableChoice;
-      const choice = Variable.getChoiceByRoundingOption([variableChoice1, variableChoice3], RoundingOption.MustBeExact, 3);
+      const choice = Variable.getChoiceByRoundingOption(
+        [variableChoice1, variableChoice3],
+        RoundingOption.MustBeExact,
+        3
+      );
       expect(choice).toBe(variableChoice3);
     });
 
@@ -161,7 +165,11 @@ describe('Variable', () => {
       const variableChoice1 = { code: 1, name: 'One' } as VariableChoice;
       const variableChoice3 = { code: 3, name: 'Three' } as VariableChoice;
       const variableChoice10 = { code: 10, name: 'Ten' } as VariableChoice;
-      const choice = Variable.getChoiceByRoundingOption([variableChoice1, variableChoice3, variableChoice10], RoundingOption.RoundToNearest, 7);
+      const choice = Variable.getChoiceByRoundingOption(
+        [variableChoice1, variableChoice3, variableChoice10],
+        RoundingOption.RoundToNearest,
+        7
+      );
       expect(choice).toBe(variableChoice10);
     });
 
@@ -169,7 +177,11 @@ describe('Variable', () => {
       const variableChoice1 = { code: 1, name: 'One' } as VariableChoice;
       const variableChoice3 = { code: 3, name: 'Three' } as VariableChoice;
       const variableChoice10 = { code: 10, name: 'Ten' } as VariableChoice;
-      const choice = Variable.getChoiceByRoundingOption([variableChoice1, variableChoice3, variableChoice10], RoundingOption.RoundToNearest, 6);
+      const choice = Variable.getChoiceByRoundingOption(
+        [variableChoice1, variableChoice3, variableChoice10],
+        RoundingOption.RoundToNearest,
+        6
+      );
       expect(choice).toBe(variableChoice3);
     });
 
@@ -177,7 +189,11 @@ describe('Variable', () => {
       const variableChoice1 = { code: 1, name: 'One' } as VariableChoice;
       const variableChoice3 = { code: 3, name: 'Three' } as VariableChoice;
       const variableChoice10 = { code: 10, name: 'Ten' } as VariableChoice;
-      const choice = Variable.getChoiceByRoundingOption([variableChoice1, variableChoice3, variableChoice10], RoundingOption.RoundDown, 7);
+      const choice = Variable.getChoiceByRoundingOption(
+        [variableChoice1, variableChoice3, variableChoice10],
+        RoundingOption.RoundDown,
+        7
+      );
       expect(choice).toBe(variableChoice3);
     });
 
@@ -185,7 +201,11 @@ describe('Variable', () => {
       const variableChoice1 = { code: 1, name: 'One' } as VariableChoice;
       const variableChoice3 = { code: 3, name: 'Three' } as VariableChoice;
       const variableChoice10 = { code: 10, name: 'Ten' } as VariableChoice;
-      const choice = Variable.getChoiceByRoundingOption([variableChoice1, variableChoice3, variableChoice10], RoundingOption.RoundDown, 0);
+      const choice = Variable.getChoiceByRoundingOption(
+        [variableChoice1, variableChoice3, variableChoice10],
+        RoundingOption.RoundDown,
+        0
+      );
       expect(choice).toBe(variableChoice1);
     });
 
@@ -193,7 +213,11 @@ describe('Variable', () => {
       const variableChoice1 = { code: 1, name: 'One' } as VariableChoice;
       const variableChoice3 = { code: 3, name: 'Three' } as VariableChoice;
       const variableChoice10 = { code: 10, name: 'Ten' } as VariableChoice;
-      const choice = Variable.getChoiceByRoundingOption([variableChoice1, variableChoice3, variableChoice10], RoundingOption.RoundUp, 100);
+      const choice = Variable.getChoiceByRoundingOption(
+        [variableChoice1, variableChoice3, variableChoice10],
+        RoundingOption.RoundUp,
+        100
+      );
       expect(choice).toBe(variableChoice10);
     });
 
@@ -201,7 +225,11 @@ describe('Variable', () => {
       const variableChoice1 = { code: 1, name: 'One' } as VariableChoice;
       const variableChoice3 = { code: 3, name: 'Three' } as VariableChoice;
       const variableChoice10 = { code: 10, name: 'Ten' } as VariableChoice;
-      const choice = Variable.getChoiceByRoundingOption([variableChoice1, variableChoice3, variableChoice10], RoundingOption.RoundUp, 1.00001);
+      const choice = Variable.getChoiceByRoundingOption(
+        [variableChoice1, variableChoice3, variableChoice10],
+        RoundingOption.RoundUp,
+        1.00001
+      );
       expect(choice).toBe(variableChoice3);
     });
   });

@@ -12,19 +12,18 @@ import { EMPTY, of, Subject, throwError } from 'rxjs';
 import { MockComponent, MockService } from 'ng-mocks';
 import { PassModel, PassValueModel } from '@hcworkspace/ecui/shared/estimates/model';
 import { EstimateComponent, PtbItemNames } from './estimate.component';
-import { WbsHierarchy as WbsHierarchyForService, WbsItem as WbsItemForService } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import {
-  Variable,
-  Formula,
-  FormulaResult
-} from '@hcworkspace/ecui/shared/formulas/model';
+  WbsHierarchy as WbsHierarchyForService,
+  WbsItem as WbsItemForService,
+} from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { Variable, Formula, FormulaResult } from '@hcworkspace/ecui/shared/formulas/model';
 import {
   CostLibrariesFacade,
   DuplicateImage,
   AssembliesFacade,
   BrowserListItem,
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { CostCategory } from "@hcworkspace/ecui/shared/cost-types/model";
+import { CostCategory } from '@hcworkspace/ecui/shared/cost-types/model';
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
 import { ItemDto, CostLibraryItemService } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { UnitRepository, UnitsFacade } from '@hcworkspace/ecui/shared/units/data-access';
@@ -47,25 +46,48 @@ import { StateService } from '../../application-services/state.service';
 import { EstimateInfoComponent } from './estimate-info/estimate-info.component';
 import { WbsCreateComponent } from '@hcworkspace/ecui/shared/work-breakdown-structures/feature';
 import { EstimateWbsComponent } from './estimate-wbs/estimate-wbs/estimate-wbs.component';
-import { MultiWindowMessage, MultiWindowManager, RepositoryById, TrackableChangeAddRecord, TrackableChangeDeleteRecord, TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
-import { ChangeMethod, ChangeType, ConditionCriteria, DataType, ValueAndUnit } from '@hcworkspace/ecui/utils-common-model';
+import {
+  MultiWindowMessage,
+  MultiWindowManager,
+  RepositoryById,
+  TrackableChangeAddRecord,
+  TrackableChangeDeleteRecord,
+  TrackableChangeUpdate,
+} from '@hcworkspace/ecui/utils-common';
+import {
+  ChangeMethod,
+  ChangeType,
+  ConditionCriteria,
+  DataType,
+  ValueAndUnit,
+} from '@hcworkspace/ecui/utils-common-model';
 import { ProjectViewService } from '@hcworkspace/ecui/shared/projects/data-access';
 import {
   WbsHierarchy as WbsHierarchyVM,
   WbsLoadSaveServiceStub,
-  WbsLoadSaveService
+  WbsLoadSaveService,
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
-import { MoreKeys, SnackbarEntryMessageType, SnackbarService, TestHelper, ViewRecGroupType } from '@hcworkspace/ecui/ui-common';
+import {
+  MoreKeys,
+  SnackbarEntryMessageType,
+  SnackbarService,
+  TestHelper,
+  ViewRecGroupType,
+} from '@hcworkspace/ecui/ui-common';
 import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { AssemblyFormulaRepository } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { UnitDto, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
-import { CostType, EstimateChangeNotifier, EstimateInfo, EstimateItemGroupRow, ItemExplorerComponent, ModalAdapterIds, SharedEstimatesFeatureModule, TypeId } from '@hcworkspace/ecui/shared/estimates/feature';
 import {
-  Estimate,
-  EstimateItem,
-  CostItem,
-  EstimateItemParentFooter,
-} from '../../..';
+  CostType,
+  EstimateChangeNotifier,
+  EstimateInfo,
+  EstimateItemGroupRow,
+  ItemExplorerComponent,
+  ModalAdapterIds,
+  SharedEstimatesFeatureModule,
+  TypeId,
+} from '@hcworkspace/ecui/shared/estimates/feature';
+import { Estimate, EstimateItem, CostItem, EstimateItemParentFooter } from '../../..';
 import { TotalsPageItem, TotalsPageItemType, MarkupCalcType } from '../../data/totalspageitem';
 import { TotalsPageRowItem, TotalsPageRowItemType } from '../../data/totals-page-row-item';
 import { EstimateFieldsLoader } from '../../data/EstimateFieldsLoader';
@@ -90,7 +112,7 @@ import {
   ItemFormItemRowComponent,
   ItemFormCostRowComponent,
   ItemFormGrandRowComponent,
-  AddEstimateItemComponent
+  AddEstimateItemComponent,
 } from '@hcworkspace/ecui/shared/components';
 import { By } from '@angular/platform-browser';
 import { FormatDatePipe } from '@hcworkspace/ecui/utils-common';
@@ -117,11 +139,17 @@ import {
   TakeoffCalculatorResult,
   TakeoffCalculatorService,
   TakeoffCalculatorState,
-  TakeoffCalculatorMessageKey
+  TakeoffCalculatorMessageKey,
 } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 import { StateService as EcuiUiCommonStateService } from '@hcworkspace/ecui/ui-common';
-import { ChooseCrewComponent, SharedLabEqDbFeatureModule } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
-import { LaborEquipDatabasesConfig, SharedLabEqDbDataAccessModule } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import {
+  ChooseCrewComponent,
+  SharedLabEqDbFeatureModule,
+} from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
+import {
+  LaborEquipDatabasesConfig,
+  SharedLabEqDbDataAccessModule,
+} from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { LabEqDbsFacadeStub } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access-testing';
 import { EffectsModule } from '@ngrx/effects';
 import { FormulasModule } from '@hcworkspace/ecui/shared/formulas/feature';
@@ -132,7 +160,12 @@ import { RateTableServiceStub } from '@hcworkspace/ecui/shared/labor-equip-datab
 import { Pass } from '../../data/pass';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { signal } from '@angular/core';
-import { EstimateItemCommandNames, SpreadsheetComponent, SpreadsheetRowCellCommandNames, TwineSpreadsheetModule } from '@hcworkspace/ecui/shared/spreadsheet/feature';
+import {
+  EstimateItemCommandNames,
+  SpreadsheetComponent,
+  SpreadsheetRowCellCommandNames,
+  TwineSpreadsheetModule,
+} from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { GridOptions, RowHeight } from '@hcworkspace/ecui/ui-common-model';
 import { LinkedMeasurementsService } from './services/update-from-linked-measurements/linked-measurements.service';
 import { Measurement } from '@hcworkspace/shared/estimating/measurements/model';
@@ -152,7 +185,7 @@ function addPassWithAnnotationId(item: EstimateItem, annotationId: string): void
   const passValue: PassValueModel = {
     annotationId: annotationId,
     valueName: 'test',
-    drawingId: 'drawing1'
+    drawingId: 'drawing1',
   };
 
   // Create pass model with the value containing the annotation ID
@@ -162,7 +195,7 @@ function addPassWithAnnotationId(item: EstimateItem, annotationId: string): void
     type: 'test',
     remark: '',
     values: [passValue],
-    result: passValue
+    result: passValue,
   };
 
   // Set pass for item with annotation ID
@@ -175,7 +208,7 @@ const repositoryByKeyForUnits = UnitRepository.loadFromUnitsAndTypes(
   'Number'
 );
 
-let messageSubject : Subject<MultiWindowMessage>;
+let messageSubject: Subject<MultiWindowMessage>;
 
 export async function estCompBeforeEachAsync() {
   const featureFlagsApiStub = {
@@ -216,14 +249,14 @@ export async function estCompBeforeEachAsync() {
       return of([]);
     },
     getBaseLengthUnit: () => {
-      return "ft";
+      return 'ft';
     },
     getBaseAreaUnit: () => {
-      return "sqft";
+      return 'sqft';
     },
-    doUnitConversion: (num: number, unit1: string, unit2: string, ) => {
+    doUnitConversion: (num: number, unit1: string, unit2: string) => {
       return num * 2;
-    }
+    },
   };
   const navigationFacadeStub = {
     setIsSidebarExpanded() {},
@@ -235,7 +268,7 @@ export async function estCompBeforeEachAsync() {
     saveUserSettings: () => {},
     clearSelectedAnnotationGroup: () => {},
     linkAnnotationGroup: (groupId: string, takeoffId: string) => {},
-    unlinkTakeoffs: (unlinkTakeoffIds) => {}
+    unlinkTakeoffs: (unlinkTakeoffIds) => {},
   };
 
   const estimateItemFacadeStub = <any>{
@@ -262,39 +295,38 @@ export async function estCompBeforeEachAsync() {
       return of();
     },
 
-    setSettingByKeys(value, key) {
-    },
-  }
+    setSettingByKeys(value, key) {},
+  };
 
   const assembliesFacadeStub = <any>{
     get allAssemblies$() {
       return of([]);
     },
     get error$() {
-      return of("error");
+      return of('error');
     },
-    loadAllAssemblies: (value: any) => { },
-    clearAssemblyError() { }
+    loadAllAssemblies: (value: any) => {},
+    clearAssemblyError() {},
   };
 
   const assemblyFormulaRepositoryStub = <any>{
     getFormulas() {
-      return of([])
+      return of([]);
     },
     getAssemblyFormulaById() {
-      return of(undefined)
+      return of(undefined);
     },
     getAssemblyMemberFormulaById() {
-      return of(undefined)
+      return of(undefined);
     },
     reset() {},
   };
 
-  const linkedMeasurementsServiceStub = <LinkedMeasurementsService> {
+  const linkedMeasurementsServiceStub = <LinkedMeasurementsService>{
     getUpdatedValuesFromOneChangedMeasurement(estimateItems: Map<string, EstimateItem>, measurement: Measurement) {
-      return of({ itemsWithOutOfSyncMeasurements: []});
-    }
-  }
+      return of({ itemsWithOutOfSyncMeasurements: [] });
+    },
+  };
 
   messageSubject = new Subject<MultiWindowMessage>();
 
@@ -304,7 +336,7 @@ export async function estCompBeforeEachAsync() {
     isAnyChildRegistered: jest.fn(),
     sendMessageToChild: jest.fn(),
     promoteToParent: jest.fn(),
-    unregister: jest.fn()
+    unregister: jest.fn(),
   };
 
   let takeoffCalculatorService: TakeoffCalculatorService;
@@ -323,7 +355,7 @@ export async function estCompBeforeEachAsync() {
     removeItem: (key: string) => delete store[key],
     clear: () => {
       store = {};
-    }
+    },
   } as unknown as Storage; // Avoid mocking unused methods
 
   jest.spyOn(window, 'localStorage', 'get').mockReturnValue(mockLocalStorage);
@@ -342,7 +374,7 @@ export async function estCompBeforeEachAsync() {
         translocoConfig: {
           availableLangs: ['en'],
           defaultLang: 'en',
-        }
+        },
       }),
       FormulasModule,
       SharedLabEqDbDataAccessModule.forRoot(new LaborEquipDatabasesConfig()),
@@ -368,7 +400,7 @@ export async function estCompBeforeEachAsync() {
       ItemFormGrandRowComponent,
       MockComponent(AddEstimateItemComponent),
       TakeoffCalculatorComponent,
-      SpreadsheetComponent
+      SpreadsheetComponent,
     ],
     providers: [
       { provide: Store },
@@ -409,7 +441,7 @@ export async function estCompBeforeEachAsync() {
       LabEqTradeServiceStub.provide(),
       CrewServiceStub.provide(),
       RateTableServiceStub.provide(),
-      provideZoneChangeDetection()
+      provideZoneChangeDetection(),
     ],
   }).compileComponents();
 }
@@ -434,7 +466,7 @@ export function setupGrid(component: EstimateComponent) {
   component.loadEstimateData(estimate.id, estimate.projectId);
 }
 
-function setupRows(numRows: number, component: EstimateComponent) : EstimateItem[] {
+function setupRows(numRows: number, component: EstimateComponent): EstimateItem[] {
   const estimateItems: EstimateItem[] = [];
 
   for (let i = 1; i <= numRows; i++) {
@@ -458,7 +490,7 @@ describe('EstimateComponent', () => {
 
   const takeoffCalculatorComponent = { takeoffCalculator: jest.fn() } as any;
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     await estCompBeforeEachAsync();
   });
 
@@ -490,7 +522,8 @@ describe('EstimateComponent', () => {
   });
 
   describe('component creation', () => {
-    it('should create', () => { // COVERAGE_ONLY
+    it('should create', () => {
+      // COVERAGE_ONLY
       expect(component).toBeTruthy();
       expect(component.editEstimateDialogStyle).toBeTruthy();
       expect(component.chooseModalStyle).toBeTruthy();
@@ -510,8 +543,8 @@ describe('EstimateComponent', () => {
           data: {
             costLibraryItemId: 'item1',
             costCenterId: 'center1',
-            costLibraryId: 'library1'
-          }
+            costLibraryId: 'library1',
+          },
         } as MultiWindowMessage;
 
         messageSubject.next(message);
@@ -548,7 +581,9 @@ describe('EstimateComponent', () => {
       });
 
       it('should handle graphicalTakeoffAnnotationChanged event', () => {
-        const spy = jest.spyOn(component.takeoffQuantityChange, 'updateEstimateItemsFromAnnotationChange').mockImplementation(() => {});
+        const spy = jest
+          .spyOn(component.takeoffQuantityChange, 'updateEstimateItemsFromAnnotationChange')
+          .mockImplementation(() => {});
 
         // Setup
         const message = {
@@ -557,8 +592,8 @@ describe('EstimateComponent', () => {
             id: 'annotation1',
             count: new ValueAndUnit(0, 'each'),
             length: new ValueAndUnit(0, 'ft'),
-            area: new ValueAndUnit(0, 'sqft')
-          }
+            area: new ValueAndUnit(0, 'sqft'),
+          },
         } as MultiWindowMessage;
 
         messageSubject.next(message);
@@ -598,7 +633,7 @@ describe('EstimateComponent', () => {
         // Trigger the method via multiWindowMessage
         const message = {
           event: 'showLinkedItems',
-          data: { annotationId: 'annotation123' }
+          data: { annotationId: 'annotation123' },
         } as MultiWindowMessage;
         messageSubject.next(message);
 
@@ -636,7 +671,7 @@ describe('EstimateComponent', () => {
         // Trigger the method via multiWindowMessage
         const message = {
           event: 'showLinkedItems',
-          data: { annotationId: 'annotation123' }
+          data: { annotationId: 'annotation123' },
         } as MultiWindowMessage;
         messageSubject.next(message);
 
@@ -665,7 +700,7 @@ describe('EstimateComponent', () => {
         // Trigger the method via multiWindowMessage
         const message = {
           event: 'showLinkedItems',
-          data: { annotationId: 'annotation123' }
+          data: { annotationId: 'annotation123' },
         } as MultiWindowMessage;
         messageSubject.next(message);
 
@@ -700,7 +735,7 @@ describe('EstimateComponent', () => {
         // Trigger the method via multiWindowMessage for an annotation ID that doesn't match
         const message = {
           event: 'showLinkedItems',
-          data: { annotationId: 'annotation123' }
+          data: { annotationId: 'annotation123' },
         } as MultiWindowMessage;
         messageSubject.next(message);
 
@@ -709,10 +744,9 @@ describe('EstimateComponent', () => {
         fixture.detectChanges();
 
         // Verify the correct message was sent
-        expect(multiWindowManager.sendMessageToChild).toHaveBeenCalledWith(
-          'showLinkedItemsMessage',
-          { messageKey: 'annotationNotLinked' }
-        );
+        expect(multiWindowManager.sendMessageToChild).toHaveBeenCalledWith('showLinkedItemsMessage', {
+          messageKey: 'annotationNotLinked',
+        });
       });
 
       it('should send no linked items message', () => {
@@ -738,7 +772,7 @@ describe('EstimateComponent', () => {
         // Trigger the method via multiWindowMessage
         const message = {
           event: 'showLinkedItems',
-          data: { annotationId: 'annotation123' }
+          data: { annotationId: 'annotation123' },
         } as MultiWindowMessage;
         messageSubject.next(message);
 
@@ -747,10 +781,9 @@ describe('EstimateComponent', () => {
         fixture.detectChanges();
 
         // Verify the correct message was sent
-        expect(multiWindowManager.sendMessageToChild).toHaveBeenCalledWith(
-          'showLinkedItemsMessage',
-          { messageKey: 'noLinkedItemsInView' }
-        );
+        expect(multiWindowManager.sendMessageToChild).toHaveBeenCalledWith('showLinkedItemsMessage', {
+          messageKey: 'noLinkedItemsInView',
+        });
       });
     });
 
@@ -795,7 +828,10 @@ describe('EstimateComponent', () => {
     it('should not call clearCreateWbsItemsFailed when no estimate is loaded', () => {
       const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
       const spy = jest.spyOn(wbsLoadSaveStub, 'clearCreateWbsItemsFailed');
-      const failure: {wbsItems: WbsItemForService[], error: HttpErrorResponse } = { wbsItems: [], error: { error: { status: 404}} as HttpErrorResponse }
+      const failure: { wbsItems: WbsItemForService[]; error: HttpErrorResponse } = {
+        wbsItems: [],
+        error: { error: { status: 404 } } as HttpErrorResponse,
+      };
       jest.spyOn(wbsLoadSaveStub, 'wbsItemsCreateFailed$', 'get').mockReturnValue(of(failure) as any);
       let comp = TestBed.createComponent(EstimateComponent);
       expect(spy).toHaveBeenCalledTimes(0); // no estimate
@@ -804,12 +840,14 @@ describe('EstimateComponent', () => {
     it('should not call clearCreateWbsHierarchiesFailed when no estimate is loaded', () => {
       const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
       const spy = jest.spyOn(wbsLoadSaveStub, 'clearCreateWbsHierarchiesFailed');
-      const failure: {wbsHierarchies: WbsHierarchyForService[], error: HttpErrorResponse} = { wbsHierarchies: [], error: { error: { status: 404}} as HttpErrorResponse };
+      const failure: { wbsHierarchies: WbsHierarchyForService[]; error: HttpErrorResponse } = {
+        wbsHierarchies: [],
+        error: { error: { status: 404 } } as HttpErrorResponse,
+      };
       jest.spyOn(wbsLoadSaveStub, 'wbsHierarchiesCreateFailed$', 'get').mockReturnValue(of(failure) as any);
       let comp = TestBed.createComponent(EstimateComponent);
       expect(spy).toHaveBeenCalledTimes(0); // no estimate
     });
-
   });
 
   describe('showServiceFailureSnackBar', () => {
@@ -817,8 +855,11 @@ describe('EstimateComponent', () => {
       const spy = jest.spyOn(component, 'showSnackbar');
       const translation = { translate: (key: string, params?: any) => key } as TranslocoService;
       const httpErrorResponse = { status: 404 } as HttpErrorResponse;
-      component.showServiceFailureSnackBar(translation, "key", { count: 0}, httpErrorResponse);
-      expect(spy).toHaveBeenCalledWith("errorMessageForServiceFailures.key : httpStatus.404", SnackbarEntryMessageType.Error);
+      component.showServiceFailureSnackBar(translation, 'key', { count: 0 }, httpErrorResponse);
+      expect(spy).toHaveBeenCalledWith(
+        'errorMessageForServiceFailures.key : httpStatus.404',
+        SnackbarEntryMessageType.Error
+      );
     });
   });
 
@@ -828,7 +869,7 @@ describe('EstimateComponent', () => {
       setupRows(3, component);
 
       let viewRow = component.viewState.getRowAtIndex(0);
-      const estimateItemCombineLikeItems = new EstimateItemGroupRow("1", "2", ViewRecGroupType.CombinedTotal);
+      const estimateItemCombineLikeItems = new EstimateItemGroupRow('1', '2', ViewRecGroupType.CombinedTotal);
       viewRow.dataItem = estimateItemCombineLikeItems;
       component.viewState.combineLikeItemsIsEnabled = true;
 
@@ -985,71 +1026,123 @@ describe('EstimateComponent', () => {
 
   describe('showTrackableChangeAddErrorMessage', () => {
     it('should display add error snackbar when estimate item add operation fails', () => {
-      const estimateItem = new EstimateItem(component.estimate, "estitem1");
+      const estimateItem = new EstimateItem(component.estimate, 'estitem1');
       const trackableChangeAdd = new TrackableChangeAddRecord(estimateItem, ChangeMethod.AddItemFromBrowser);
       const error = {} as HttpErrorResponse;
-      const data1 = {estimateId :component.estimate.id, trackableChanges: [trackableChangeAdd], error: error};
-      const spySnack = jest.spyOn(component, "showSnackbar");
+      const data1 = { estimateId: component.estimate.id, trackableChanges: [trackableChangeAdd], error: error };
+      const spySnack = jest.spyOn(component, 'showSnackbar');
       const ecNotifier = TestBed.inject(EstimateChangeNotifier);
       ecNotifier.itemsAddFailed$.next(data1);
-      expect(spySnack).toHaveBeenCalledWith("errorMessageForServiceFailures.creatingItem", SnackbarEntryMessageType.Error);
+      expect(spySnack).toHaveBeenCalledWith(
+        'errorMessageForServiceFailures.creatingItem',
+        SnackbarEntryMessageType.Error
+      );
     });
   });
 
   describe('showTrackableChangeUpdateErrorMessage', () => {
     it('should display update-by-method error snackbar when all changes use the same change method', () => {
-      const estimateItem = new EstimateItem(component.estimate, "123");
-      const trackableChangeUpdate = new TrackableChangeUpdate (estimateItem.id, estimateItem.id, estimateItem.typeId, "id");
-      const trackableChangeUpdate2 = new TrackableChangeUpdate (estimateItem.id, estimateItem.id, estimateItem.typeId, "id");
+      const estimateItem = new EstimateItem(component.estimate, '123');
+      const trackableChangeUpdate = new TrackableChangeUpdate(
+        estimateItem.id,
+        estimateItem.id,
+        estimateItem.typeId,
+        'id'
+      );
+      const trackableChangeUpdate2 = new TrackableChangeUpdate(
+        estimateItem.id,
+        estimateItem.id,
+        estimateItem.typeId,
+        'id'
+      );
       const error = {} as HttpErrorResponse;
-      const data2 = {estimateId :component.estimate.id, trackableChanges: [trackableChangeUpdate, trackableChangeUpdate2], error: error};
-      const spySnack = jest.spyOn(component, "showSnackbar");
+      const data2 = {
+        estimateId: component.estimate.id,
+        trackableChanges: [trackableChangeUpdate, trackableChangeUpdate2],
+        error: error,
+      };
+      const spySnack = jest.spyOn(component, 'showSnackbar');
       const ecNotifier = TestBed.inject(EstimateChangeNotifier);
       trackableChangeUpdate.changeMethod = ChangeMethod.CellModify;
       trackableChangeUpdate2.changeMethod = ChangeMethod.CellModify;
       ecNotifier.itemsUpdateFailed$.next(data2);
-      expect(spySnack).toHaveBeenCalledWith("errorMessageForServiceFailures.updatingByMethod", SnackbarEntryMessageType.Error);
+      expect(spySnack).toHaveBeenCalledWith(
+        'errorMessageForServiceFailures.updatingByMethod',
+        SnackbarEntryMessageType.Error
+      );
     });
   });
 
   describe('showTrackableChangeUpdateErrorMessage', () => {
     it('should display generic update error snackbar when changes use different change methods', () => {
-      const estimateItem = new EstimateItem(component.estimate, "123");
-      const trackableChangeUpdate = new TrackableChangeUpdate (estimateItem.id, estimateItem.id, estimateItem.typeId, "id");
-      const trackableChangeUpdate2 = new TrackableChangeUpdate (estimateItem.id, estimateItem.id, estimateItem.typeId, "id");
+      const estimateItem = new EstimateItem(component.estimate, '123');
+      const trackableChangeUpdate = new TrackableChangeUpdate(
+        estimateItem.id,
+        estimateItem.id,
+        estimateItem.typeId,
+        'id'
+      );
+      const trackableChangeUpdate2 = new TrackableChangeUpdate(
+        estimateItem.id,
+        estimateItem.id,
+        estimateItem.typeId,
+        'id'
+      );
       const error = {} as HttpErrorResponse;
-      const data2 = {estimateId :component.estimate.id, trackableChanges: [trackableChangeUpdate, trackableChangeUpdate2], error: error};
-      const spySnack = jest.spyOn(component, "showSnackbar");
+      const data2 = {
+        estimateId: component.estimate.id,
+        trackableChanges: [trackableChangeUpdate, trackableChangeUpdate2],
+        error: error,
+      };
+      const spySnack = jest.spyOn(component, 'showSnackbar');
       const ecNotifier = TestBed.inject(EstimateChangeNotifier);
       trackableChangeUpdate.changeMethod = ChangeMethod.CellModify;
       trackableChangeUpdate2.changeMethod = ChangeMethod.CellPaste;
       ecNotifier.itemsUpdateFailed$.next(data2);
-      expect(spySnack).toHaveBeenCalledWith("errorMessageForServiceFailures.updatingItems", SnackbarEntryMessageType.Error);
+      expect(spySnack).toHaveBeenCalledWith(
+        'errorMessageForServiceFailures.updatingItems',
+        SnackbarEntryMessageType.Error
+      );
     });
   });
 
   describe('showTrackableChangeUpdateErrorMessage', () => {
     it('should display estimate info update error snackbar when estimate info update fails', () => {
-      const trackableChangeUpdateEstInfo = new TrackableChangeUpdate (component.estimate.id, component.estimate.id, component.estimate.typeId, "id");
+      const trackableChangeUpdateEstInfo = new TrackableChangeUpdate(
+        component.estimate.id,
+        component.estimate.id,
+        component.estimate.typeId,
+        'id'
+      );
       const error = {} as HttpErrorResponse;
-      const data2 = {estimateId :component.estimate.id, trackableChanges: [trackableChangeUpdateEstInfo], error: error};
-      const spySnack = jest.spyOn(component, "showSnackbar");
+      const data2 = {
+        estimateId: component.estimate.id,
+        trackableChanges: [trackableChangeUpdateEstInfo],
+        error: error,
+      };
+      const spySnack = jest.spyOn(component, 'showSnackbar');
       const ecNotifier = TestBed.inject(EstimateChangeNotifier);
       ecNotifier.itemsUpdateFailed$.next(data2);
-      expect(spySnack).toHaveBeenCalledWith("estimateInfo.errorMessage.updateFailedSectionFieldName", SnackbarEntryMessageType.Error);
+      expect(spySnack).toHaveBeenCalledWith(
+        'estimateInfo.errorMessage.updateFailedSectionFieldName',
+        SnackbarEntryMessageType.Error
+      );
     });
   });
 
   describe('showTrackableChangeDeleteErrorMessage', () => {
     it('should display delete error snackbar when estimate item delete operation fails', () => {
-      const estimateItem = new EstimateItem(component.estimate, "estitem1");
+      const estimateItem = new EstimateItem(component.estimate, 'estitem1');
       const trackableChangeDelete = new TrackableChangeDeleteRecord(estimateItem, ChangeMethod.AddItemFromBrowser);
       const error = {} as HttpErrorResponse;
-      const data3 = {estimateId :component.estimate.id, trackableChanges: [trackableChangeDelete], error: error};
-      const spySnack = jest.spyOn(component, "showSnackbar");
+      const data3 = { estimateId: component.estimate.id, trackableChanges: [trackableChangeDelete], error: error };
+      const spySnack = jest.spyOn(component, 'showSnackbar');
       const ecNotifier = TestBed.inject(EstimateChangeNotifier);
       ecNotifier.itemsDeleteFailed$.next(data3);
-      expect(spySnack).toHaveBeenCalledWith("errorMessageForServiceFailures.deletingItem", SnackbarEntryMessageType.Error);
+      expect(spySnack).toHaveBeenCalledWith(
+        'errorMessageForServiceFailures.deletingItem',
+        SnackbarEntryMessageType.Error
+      );
     });
   });
 
@@ -1065,7 +1158,8 @@ describe('EstimateComponent', () => {
   });
 
   describe('gridCellInteraction', () => {
-    it('should show delete option when user click on a single cell', () => { // COVERAGE_ONLY
+    it('should show delete option when user click on a single cell', () => {
+      // COVERAGE_ONLY
       setupGrid(component);
 
       const ei = new EstimateItem(component.estimate, 'ei1');
@@ -1099,7 +1193,7 @@ describe('EstimateComponent', () => {
       expect(component.attributeWbsTypeIds.length).toBe(1);
 
       // Cancel to hide
-      component.closeEstimateAddItemPopup({ takeoffItems: []}, false);
+      component.closeEstimateAddItemPopup({ takeoffItems: [] }, false);
 
       // Show w/o attributeWbsTypeIds
       component.estimate.estimateInfo.sections.wbs.attributeWbsTypeIds = undefined;
@@ -1112,21 +1206,21 @@ describe('EstimateComponent', () => {
       itemDto.code = '10:0001';
 
       // Requires ids
-      const item1 = new AddEstimateTakeoffItem()
+      const item1 = new AddEstimateTakeoffItem();
       item1.loadFromBrowserListItem(BrowserListItem.createFromItemDto(itemDto, ''));
 
       // Hide it
       component.estimate = new Estimate('test', 'test');
       const spy2 = jest.spyOn(component.estimateAddItemPopup, 'hide');
 
-      component.closeEstimateAddItemPopup({takeoffItems: [item1], attributeWbsTypeIds: ['wt1']}, true);
+      component.closeEstimateAddItemPopup({ takeoffItems: [item1], attributeWbsTypeIds: ['wt1'] }, true);
       expect(spy2).toHaveBeenCalled();
 
       component.estimateAddItemPopup = undefined;
       component.showEstimateAddItemPopup();
       expect(spy1).toHaveBeenCalled();
 
-      component.closeEstimateAddItemPopup({takeoffItems: [item1], attributeWbsTypeIds: ['wt1']}, true);
+      component.closeEstimateAddItemPopup({ takeoffItems: [item1], attributeWbsTypeIds: ['wt1'] }, true);
       expect(spy2).toHaveBeenCalled();
     });
   });
@@ -1145,14 +1239,20 @@ describe('EstimateComponent', () => {
     component.takeoffCalculator.takeoffCalculatorState.formulaResult.unit = 'acre';
 
     const resultValue = new TakeoffCalculatorResult();
-    resultValue.formulaResults = [ {value: 11, name: "", id: "", unit: "acre"}];
+    resultValue.formulaResults = [{ value: 11, name: '', id: '', unit: 'acre' }];
     resultValue.values = [];
 
-    let doUnitConversionSpy = jest.spyOn(component.unitRepository, 'doUnitConversion').mockReturnValue(resultValue.formulaResults[0].value);
+    let doUnitConversionSpy = jest
+      .spyOn(component.unitRepository, 'doUnitConversion')
+      .mockReturnValue(resultValue.formulaResults[0].value);
 
     component.takeoffQuantityChange.applyTakeoffCalculatorResult(resultValue, ChangeMethod.AddQuantity);
 
-    expect(doUnitConversionSpy).toHaveBeenCalledWith(resultValue.formulaResults[0].value, component.takeoffCalculator.takeoffCalculatorState.formulaResult.unit, item.takeoffUnit);
+    expect(doUnitConversionSpy).toHaveBeenCalledWith(
+      resultValue.formulaResults[0].value,
+      component.takeoffCalculator.takeoffCalculatorState.formulaResult.unit,
+      item.takeoffUnit
+    );
     expect(component.takeoffCalculator.takeoffCalculatorState.formulaResult.value).toBe(11);
     expect(component.takeoffCalculatorEstimateItem.takeoffQuantity).toBe(16);
   });
@@ -1179,7 +1279,7 @@ describe('EstimateComponent', () => {
       component.takeoffCalculator.takeoffCalculatorState.formulaResult.unit = 'acre';
 
       const resultValue = new TakeoffCalculatorResult();
-      resultValue.formulaResults = [ {value: 11, name: "", id: "", unit: "acre"}];
+      resultValue.formulaResults = [{ value: 11, name: '', id: '', unit: 'acre' }];
       resultValue.values = [];
 
       component.takeoffQuantityChange.applyTakeoffCalculatorResult(resultValue, ChangeMethod.SubtractQuantity);
@@ -1207,10 +1307,14 @@ describe('EstimateComponent', () => {
       component.takeoffCalculator.takeoffCalculatorState.formulaResult.unit = 'acre';
 
       const resultValue = new TakeoffCalculatorResult();
-      resultValue.formulaResults = [ {value: 11, name: "", id: "", unit: ""}];
+      resultValue.formulaResults = [{ value: 11, name: '', id: '', unit: '' }];
       resultValue.values = [];
 
-      const updateItemTakeoffQtySpy = jest.spyOn(component.takeoffQuantityChange, 'updateItemTakeoffQty').mockImplementation(() => { throw new Error('error'); });
+      const updateItemTakeoffQtySpy = jest
+        .spyOn(component.takeoffQuantityChange, 'updateItemTakeoffQty')
+        .mockImplementation(() => {
+          throw new Error('error');
+        });
       component.takeoffQuantityChange.applyTakeoffCalculatorResult(resultValue, ChangeMethod.AddQuantity);
       expect(updateItemTakeoffQtySpy).toHaveBeenCalled();
     });
@@ -1220,10 +1324,14 @@ describe('EstimateComponent', () => {
     it('should not allow to add takeoffqty result value to estimate grid takeoffqty cell if estimate item is undefined', () => {
       component.setTakeoffCalculatorEstimateItem(undefined);
       const resultValue = new TakeoffCalculatorResult();
-      resultValue.formulaResults = [ {value: 11, name: "", id: "", unit: ""}];
+      resultValue.formulaResults = [{ value: 11, name: '', id: '', unit: '' }];
       resultValue.values = [];
 
-      const updateItemTakeoffQtySpy = jest.spyOn(component.takeoffQuantityChange, 'updateItemTakeoffQty').mockImplementation(() => { throw new Error('error'); });
+      const updateItemTakeoffQtySpy = jest
+        .spyOn(component.takeoffQuantityChange, 'updateItemTakeoffQty')
+        .mockImplementation(() => {
+          throw new Error('error');
+        });
       component.takeoffQuantityChange.applyTakeoffCalculatorResult(resultValue, ChangeMethod.AddQuantity);
       expect(updateItemTakeoffQtySpy).not.toHaveBeenCalled();
     });
@@ -1283,7 +1391,7 @@ describe('EstimateComponent', () => {
     const esSvc = TestBed.inject(EstimateService);
     jest.spyOn(esSvc, 'getById').mockReturnValue(of(estimate) as any);
 
-    const wbsHierarchy = WbsHierarchyVM.createSimpleHierarchy("Est Wbs", 2, estimate.id);
+    const wbsHierarchy = WbsHierarchyVM.createSimpleHierarchy('Est Wbs', 2, estimate.id);
 
     const item = new EstimateItem(eid, '1');
     const workBreakDownIds: { [wbsTypeCode: string]: string } = {};
@@ -1329,7 +1437,7 @@ describe('EstimateComponent', () => {
       cellIndexes = component.viewState.getSelectedCellIndexes();
       expect(cellIndexes[0].rowIndex).toBe(3);
 
-      let estimateItemCombined = new EstimateItemGroupRow(component.estimate, "cti");
+      let estimateItemCombined = new EstimateItemGroupRow(component.estimate, 'cti');
       estimateItemCombined.groupType = ViewRecGroupType.CombinedTotal;
 
       row4.dataItem = estimateItemCombined;
@@ -1378,7 +1486,6 @@ describe('EstimateComponent', () => {
       viewInfo.key = ViewInfoKey;
     });
   });
-
 
   describe('findItems', () => {
     it('should find items and navigate with find next and find previous when items match', () => {
@@ -1499,20 +1606,23 @@ describe('EstimateComponent', () => {
   });
 
   describe('isChoosable', () => {
-    const wbsType = new WbsType("1", "2", "Uniformat 3", "Uniformat#3");
+    const wbsType = new WbsType('1', '2', 'Uniformat 3', 'Uniformat#3');
 
     it('should return true for normal item wbs fields ', () => {
-      const estimateItem = new EstimateItem("1", "2");
+      const estimateItem = new EstimateItem('1', '2');
 
-      const result = component.isChoosable(estimateItem, EstimateItem.composeWbsItemFieldName(wbsType, "name"));
+      const result = component.isChoosable(estimateItem, EstimateItem.composeWbsItemFieldName(wbsType, 'name'));
       expect(result.isChoosableColumn).toBe(true);
       expect(result.canOpenChooser).toBe(true);
       expect(result.isReadOnly).toBe(false);
     });
 
     it('should return true for combineLikeItem wbs fields ', () => {
-      const estimateItemCombineLikeItems = new EstimateItemGroupRow("1", "2", ViewRecGroupType.CombinedTotal);
-      const result = component.isChoosable(estimateItemCombineLikeItems, EstimateItem.composeWbsItemFieldName(wbsType, "name"));
+      const estimateItemCombineLikeItems = new EstimateItemGroupRow('1', '2', ViewRecGroupType.CombinedTotal);
+      const result = component.isChoosable(
+        estimateItemCombineLikeItems,
+        EstimateItem.composeWbsItemFieldName(wbsType, 'name')
+      );
       expect(result.isChoosableColumn).toBe(true);
       expect(result.canOpenChooser).toBe(true);
       expect(result.isReadOnly).toBe(false);
@@ -1570,7 +1680,7 @@ describe('EstimateComponent', () => {
 
   describe('changeView', () => {
     it('should refresh combineLikeItems toolbar button on changeView', () => {
-      const spy = jest.spyOn(component.estimateCommands, "queryCommand");
+      const spy = jest.spyOn(component.estimateCommands, 'queryCommand');
       component.changeView(ViewInfoKeys.TotalsPage);
       expect(spy).toHaveBeenCalledWith(SpreadsheetRowCellCommandNames.CombineLikeItems, true);
     });
@@ -1579,7 +1689,11 @@ describe('EstimateComponent', () => {
   describe('gridCellDblClicked', () => {
     it('should handle estimateItem choose crew', () => {
       const costType = estimate.costTypes.getAll()[0];
-      const columnInfo = new ViewColumnInfo(EstimateItem.composeCostItemFieldName(costType, 'code'), 'Crew', DataType.String);
+      const columnInfo = new ViewColumnInfo(
+        EstimateItem.composeCostItemFieldName(costType, 'code'),
+        'Crew',
+        DataType.String
+      );
       const estimateItem = estimate.estimateItems.getAll()[0];
       const viewRow = new ViewRow(estimateItem);
 
@@ -1587,14 +1701,17 @@ describe('EstimateComponent', () => {
       jest.spyOn(component.viewState, 'getRowAtIndex').mockReturnValue(viewRow);
       const spyChooseCrew = jest.spyOn(component, 'openChooseCrewDialog');
 
-      const handled = component.gridCellDblClicked({event: new MouseEvent('type'), rowIndex: 0, columnIndex: 0});
+      const handled = component.gridCellDblClicked({ event: new MouseEvent('type'), rowIndex: 0, columnIndex: 0 });
       expect(handled).toBe(true);
       expect(spyChooseCrew).toHaveBeenCalled();
     });
 
     it('should handle estimateItem choose wbs', () => {
-
-      const columnInfo = new ViewColumnInfo(EstimateItem.composeWbsItemFieldName('minor', 'code'), 'Minor Section Code', DataType.String);
+      const columnInfo = new ViewColumnInfo(
+        EstimateItem.composeWbsItemFieldName('minor', 'code'),
+        'Minor Section Code',
+        DataType.String
+      );
       const estimateItem = estimate.estimateItems.getAll()[0];
       const viewRow = new ViewRow(estimateItem);
 
@@ -1603,7 +1720,7 @@ describe('EstimateComponent', () => {
 
       const spyChooseWbs = jest.spyOn(component, 'showChooseWbsItemDialog');
 
-      const handled = component.gridCellDblClicked({event: new MouseEvent('type'), rowIndex: 0, columnIndex: 0});
+      const handled = component.gridCellDblClicked({ event: new MouseEvent('type'), rowIndex: 0, columnIndex: 0 });
       expect(handled).toBe(true);
       expect(spyChooseWbs).toHaveBeenCalled();
     });
@@ -1614,7 +1731,7 @@ describe('EstimateComponent', () => {
       jest.spyOn(component.viewState, 'getColumnAtIndex').mockReturnValue(columnInfo);
       jest.spyOn(component.viewState, 'getRowAtIndex').mockReturnValue(viewRow);
 
-      const handled = component.gridCellDblClicked({event: new MouseEvent('type'), rowIndex: 0, columnIndex: 0});
+      const handled = component.gridCellDblClicked({ event: new MouseEvent('type'), rowIndex: 0, columnIndex: 0 });
       expect(handled).toBe(false);
     });
   });
@@ -1670,9 +1787,9 @@ describe('EstimateComponent', () => {
       component.estimate = new Estimate('1', 'Test');
       component.estimate.projectId = estimate.projectId;
 
-      const allEstimates = jest.spyOn(TestBed.inject(EstimatesFacade), 'allEstimates$', 'get').mockReturnValue(
-        of([estimate]) as any
-      );
+      const allEstimates = jest
+        .spyOn(TestBed.inject(EstimatesFacade), 'allEstimates$', 'get')
+        .mockReturnValue(of([estimate]) as any);
       component.ngOnInit();
       expect(allEstimates).toHaveBeenCalled();
 
@@ -1682,11 +1799,9 @@ describe('EstimateComponent', () => {
       expect(allEstimates).toHaveBeenCalled();
 
       component.onOpenSidePanel();
-      const sharedEstSpy = jest.spyOn(
-        TestBed.inject(SharedEstimateService),
-        'selectedEstimateId$',
-        'get'
-      ).mockReturnValue(of('1') as any);
+      const sharedEstSpy = jest
+        .spyOn(TestBed.inject(SharedEstimateService), 'selectedEstimateId$', 'get')
+        .mockReturnValue(of('1') as any);
       component.ngOnInit();
       expect(sharedEstSpy).toHaveBeenCalled();
 
@@ -1826,12 +1941,14 @@ describe('EstimateComponent', () => {
       child.assemblyHeaderId = undefined;
       child.assemblyMemberId = '1';
 
-      jest.spyOn(TestBed.inject(AssemblyFormulaRepository), 'getAssemblyFormulaById').mockReturnValue(of(formula) as any);
+      jest
+        .spyOn(TestBed.inject(AssemblyFormulaRepository), 'getAssemblyFormulaById')
+        .mockReturnValue(of(formula) as any);
       component.setTakeoffCalculatorEstimateItem(header);
 
-      jest.spyOn(TestBed.inject(AssemblyFormulaRepository), 'getAssemblyMemberFormulaById').mockReturnValue(
-        of(formula) as any
-      );
+      jest
+        .spyOn(TestBed.inject(AssemblyFormulaRepository), 'getAssemblyMemberFormulaById')
+        .mockReturnValue(of(formula) as any);
       component.setTakeoffCalculatorEstimateItem(child);
     });
 
@@ -1839,7 +1956,9 @@ describe('EstimateComponent', () => {
       const header = new EstimateItem(eid, '1');
       header.assemblyHeaderId = '1';
       jest.spyOn(TestBed.inject(FormulaRepository), 'getById').mockReturnValue(of(undefined) as any);
-      jest.spyOn(TestBed.inject(AssemblyFormulaRepository), 'getAssemblyFormulaById').mockReturnValue(of(undefined) as any);
+      jest
+        .spyOn(TestBed.inject(AssemblyFormulaRepository), 'getAssemblyFormulaById')
+        .mockReturnValue(of(undefined) as any);
 
       component.setTakeoffCalculatorEstimateItem(header);
       expect(component.takeoffCalculatorEstimateItem).toBeDefined();
@@ -1869,7 +1988,7 @@ describe('EstimateComponent', () => {
       const eid = '1';
       setupServices(eid);
 
-      const wbsHierarchy = WbsHierarchyVM.createSimpleHierarchy("Alternate 1", 2, eid);
+      const wbsHierarchy = WbsHierarchyVM.createSimpleHierarchy('Alternate 1', 2, eid);
 
       const data = { wbsHierarchy: wbsHierarchy, caller: 'alternate' };
       component.onWBSCreate(data);
@@ -1877,7 +1996,7 @@ describe('EstimateComponent', () => {
       expect(component.wbsCreateCaller).toBe(data.caller);
 
       // Coverage
-      component.onEditWbsItems({wbsTypeId : wbsHierarchy.id, caller: "alternate"});
+      component.onEditWbsItems({ wbsTypeId: wbsHierarchy.id, caller: 'alternate' });
 
       let wbsType = { code: '1', id: '1', isOnline: false, name: 'wbs' } as WbsType;
       wbsType.wbsItems = new RepositoryById<WbsItem>();
@@ -1888,7 +2007,13 @@ describe('EstimateComponent', () => {
       component.estimate.estimateInfo.sections.wbs.alternateWbsTypeIds = ['wt1'];
       component.editingWbsInEstimateWbsHierarchyId = 'id';
 
-      component.onCloseWbsItemsTable({ code: '1', id: '1', isOnline: true, name: 'wbs edited', wbsTypes: [{ id: "3", isOnline: true, name: "name"}] });
+      component.onCloseWbsItemsTable({
+        code: '1',
+        id: '1',
+        isOnline: true,
+        name: 'wbs edited',
+        wbsTypes: [{ id: '3', isOnline: true, name: 'name' }],
+      });
       expect(component.estimate.wbsHierarchies.getAll()[0].name).toEqual('wbs edited');
       expect(component.alternateWbsTypeIds).toBeDefined();
     });
@@ -1899,7 +2024,7 @@ describe('EstimateComponent', () => {
       const eid = '1';
       setupServices(eid);
 
-      const wbsHierarchy = WbsHierarchyVM.createSimpleHierarchy("Alternate 1", 2, eid);
+      const wbsHierarchy = WbsHierarchyVM.createSimpleHierarchy('Alternate 1', 2, eid);
 
       const data = { wbsHierarchy: wbsHierarchy, caller: 'alternate' };
       component.onWBSCreate(data);
@@ -1951,7 +2076,9 @@ describe('EstimateComponent', () => {
   describe('updateFromLinkedMeasurementsConfirmOk', () => {
     it('should hide modal and emit confirm clicked when ok is pressed', () => {
       const spyHide = jest.spyOn(component.updateFromLinkedMeasurementsConfirmModal, 'hide');
-      const modalAdapter = component.modalAdapters.find((mw) => mw.id == ModalAdapterIds.UpdateFromLinkedMeasurementsConfirmModal);
+      const modalAdapter = component.modalAdapters.find(
+        (mw) => mw.id == ModalAdapterIds.UpdateFromLinkedMeasurementsConfirmModal
+      );
       const spyConfirmClicked = jest.spyOn(modalAdapter, 'confirmClicked');
       component.updateFromLinkedMeasurementsConfirmOk();
 
@@ -1963,7 +2090,9 @@ describe('EstimateComponent', () => {
   describe('updateFromLinkedMeasurementsConfirmCancel', () => {
     it('should hide modal and emit cancel clicked when cancel is pressed', () => {
       const spyHide = jest.spyOn(component.updateFromLinkedMeasurementsConfirmModal, 'hide');
-      const modalAdapter = component.modalAdapters.find((mw) => mw.id == ModalAdapterIds.UpdateFromLinkedMeasurementsConfirmModal);
+      const modalAdapter = component.modalAdapters.find(
+        (mw) => mw.id == ModalAdapterIds.UpdateFromLinkedMeasurementsConfirmModal
+      );
       const spyCancelClicked = jest.spyOn(modalAdapter, 'cancelClicked');
       component.updateFromLinkedMeasurementsConfirmCancel();
 
@@ -2019,7 +2148,7 @@ describe('EstimateComponent', () => {
       createComponent();
       const onAddOrSubtractSpy = jest.spyOn(component.takeoffQuantityChange, 'applyTakeoffCalculatorResult');
       const result = new TakeoffCalculatorResult();
-      result.formulaResults = [ new FormulaResult("1", "", 3, "ft")];
+      result.formulaResults = [new FormulaResult('1', '', 3, 'ft')];
       var change = { key: TakeoffCalculatorMessageKey.Add, value: result };
       takeoffCalculatorService.changes$ = of(change);
 
@@ -2033,7 +2162,7 @@ describe('EstimateComponent', () => {
       createComponent();
       const onAddOrSubtractSpy = jest.spyOn(component.takeoffQuantityChange, 'applyTakeoffCalculatorResult');
       const result = new TakeoffCalculatorResult();
-      result.formulaResults = [ new FormulaResult("1", "", 3, "ft")];
+      result.formulaResults = [new FormulaResult('1', '', 3, 'ft')];
       var change = { key: TakeoffCalculatorMessageKey.Subtract, value: result };
       takeoffCalculatorService.changes$ = of(change);
 
@@ -2121,7 +2250,8 @@ describe('EstimateComponent', () => {
 
   // This file was TOO long (2400+ lines), and below is just one way to break it apart
   describe('estimateWbsAlternates', () => {
-    it('estWbsAlterTests', () => { // COVERAGE_ONLY
+    it('estWbsAlterTests', () => {
+      // COVERAGE_ONLY
       estWbsAlterTests(component);
     });
   });
@@ -2147,7 +2277,9 @@ describe('EstimateComponent', () => {
 
   describe('featureTakeoffCalculatorRefactoring', () => {
     it('should call getFlagStatus with Twine_TakeoffCalculatorRefactoring', () => {
-      expect((component as any).featureFlagsApi.getFlagStatus).toHaveBeenCalledWith('Twine_TakeoffCalculatorRefactoring');
+      expect((component as any).featureFlagsApi.getFlagStatus).toHaveBeenCalledWith(
+        'Twine_TakeoffCalculatorRefactoring'
+      );
     });
 
     it('should return false by default from featureTakeoffCalculatorRefactoring signal', () => {
@@ -2205,12 +2337,12 @@ describe('EstimateComponent', () => {
   describe('toolbarItems', () => {
     it('toolbarItems should contain expected items and separators', () => {
       const items = component.toolbarItems;
-      const separators = items.filter(i => i.isSeparator());
-      const nonSeparators = items.filter(i => !i.isSeparator());
+      const separators = items.filter((i) => i.isSeparator());
+      const nonSeparators = items.filter((i) => !i.isSeparator());
 
       expect(separators.length).toBe(4);
 
-      const ids = nonSeparators.map(i => i.id);
+      const ids = nonSeparators.map((i) => i.id);
       expect(ids).toEqual([
         'refresh',
         'undo',
@@ -2226,7 +2358,7 @@ describe('EstimateComponent', () => {
         'delete',
       ]);
 
-      const cmdNames = nonSeparators.map(i => i.cmdName);
+      const cmdNames = nonSeparators.map((i) => i.cmdName);
       expect(cmdNames).toEqual([
         SpreadsheetRowCellCommandNames.Refresh,
         SpreadsheetRowCellCommandNames.Undo,
@@ -2255,20 +2387,22 @@ describe('EstimateComponent', () => {
 
       //set up estimate costtypes
       component.estimate.costTypes.clear();
-      const costType = new CostType("estId", "ctId", "Labor", "Labor");
+      const costType = new CostType('estId', 'ctId', 'Labor', 'Labor');
       costType.costCategory = CostCategory.Labor;
       component.estimate.costTypes.add(costType);
 
       //add a Labor costitem to the estimate item
-      const labor = new CostItem("estId", "itemId");
+      const labor = new CostItem('estId', 'itemId');
       labor.costType = costType;
       item.costItemsByCode[costType.code] = labor;
 
       //add a Labor Crew column and set spread selection
-      const fieldName = EstimateItem.composeCostItemFieldName(costType, "code"); //"costItemsByCode.Labor.code"
-      const col = new ViewColumnInfo(fieldName, "Labor Crew", DataType.String);
+      const fieldName = EstimateItem.composeCostItemFieldName(costType, 'code'); //"costItemsByCode.Labor.code"
+      const col = new ViewColumnInfo(fieldName, 'Labor Crew', DataType.String);
       component.spreadsheet.viewState.columns.push(col);
-      const laborColIndex = component.spreadsheet.viewState.columns.findIndex((col) => col.fieldDisplayName === "Labor Crew");
+      const laborColIndex = component.spreadsheet.viewState.columns.findIndex(
+        (col) => col.fieldDisplayName === 'Labor Crew'
+      );
       component.viewState.setSelectionToCell(0, laborColIndex);
 
       const chooseCrewComponent = { state: jest.fn(), showSelectedValues: jest.fn() } as any;
@@ -2277,11 +2411,11 @@ describe('EstimateComponent', () => {
       component.chooseCrewComponent = chooseCrewComponent;
 
       //test init choose crew dialog
-      component.gridCellDblClicked({"event": new MouseEvent("dblclick"), "rowIndex": 0, "columnIndex": laborColIndex});
-      expect(item.costItemsByCode["Labor"].code).toBeFalsy();
-      expect(item.costItemsByCode["Labor"].rateTableDatabaseId).toBeFalsy();
-      expect(item.costItemsByCode["Labor"].rateTableName).toBeFalsy();
-      expect(item.costItemsByCode["Labor"].rateTableColumnName).toBeFalsy();
+      component.gridCellDblClicked({ event: new MouseEvent('dblclick'), rowIndex: 0, columnIndex: laborColIndex });
+      expect(item.costItemsByCode['Labor'].code).toBeFalsy();
+      expect(item.costItemsByCode['Labor'].rateTableDatabaseId).toBeFalsy();
+      expect(item.costItemsByCode['Labor'].rateTableName).toBeFalsy();
+      expect(item.costItemsByCode['Labor'].rateTableColumnName).toBeFalsy();
 
       // TODO: Fix ChooseCrewComponent state set up
       //set up the selections in the ChooseCrew dialog
@@ -2329,7 +2463,10 @@ describe('EstimateComponent', () => {
 
       jest.spyOn(component.transition.defaultTwineViews, 'createTotalsByWbsView').mockReturnValue(viewInfo);
       let fieldDisplayNameChangedSpy = jest.spyOn(component.transition, 'fieldDisplayNameChanged');
-      let setEstimateItemFieldInfoDisplayCategories = jest.spyOn(component, 'setEstimateItemFieldInfoDisplayCategories');
+      let setEstimateItemFieldInfoDisplayCategories = jest.spyOn(
+        component,
+        'setEstimateItemFieldInfoDisplayCategories'
+      );
 
       const newWbsName = 'wbs: level 1';
 
@@ -2352,7 +2489,6 @@ describe('EstimateComponent', () => {
       component.closeGridOptionsModal(new GridOptions());
       component.closeTableModal(undefined);
       component.closeTableModal({});
-
     });
   });
 
@@ -2380,7 +2516,6 @@ describe('EstimateComponent', () => {
       expect(spyModal).toHaveBeenCalled();
       expect(component.gridOptionsPopup.gridOptions.rowHeight).toBe(RowHeight.thin);
     });
-
   });
 
   describe('closeGridOptionsModal', () => {
@@ -2396,7 +2531,6 @@ describe('EstimateComponent', () => {
 
   describe('takeoffQuantityChange', () => {
     it('should onAdd/onSubtract', () => {
-
       const item = new EstimateItem('1', '3');
       item.takeoffQuantity = 5;
       item.takeoffUnit = 'acre';
@@ -2407,8 +2541,10 @@ describe('EstimateComponent', () => {
       component.takeoffQuantityChange.onUpdateQuantity(undefined);
 
       const resultValue = new TakeoffCalculatorResult();
-      resultValue.formulaResults = [ {value: 11, name: "", id: "", unit: "acre"}];
-      resultValue.values = [ {value: 11, name: "Area", unit: "acre", valueName: "", drawingId: undefined, annotationId: undefined}];
+      resultValue.formulaResults = [{ value: 11, name: '', id: '', unit: 'acre' }];
+      resultValue.values = [
+        { value: 11, name: 'Area', unit: 'acre', valueName: '', drawingId: undefined, annotationId: undefined },
+      ];
 
       component.takeoffQuantityChange.onAddToQuantity(resultValue);
       component.takeoffQuantityChange.onSubtractFromQuantity(resultValue);
@@ -2418,7 +2554,6 @@ describe('EstimateComponent', () => {
 
       component.onShowPassReview(undefined);
       component.onShowPassReview(new Pass());
-
     });
   });
 
@@ -2446,7 +2581,6 @@ describe('EstimateComponent', () => {
     });
   });
 
-
   describe('isSortingViewDisabled', () => {
     it('should be disabled when view is Takeoff or TotalsPage and enabled otherwise', () => {
       const viewState = TestBed.inject(ViewState);
@@ -2463,7 +2597,6 @@ describe('EstimateComponent', () => {
       expect(component.isSortingViewDisabled).toBe(true);
     });
   });
-
 
   describe('isFilteringViewDisabled', () => {
     it('should be disabled when view is Takeoff or TotalsPage and enabled otherwise', () => {
@@ -2503,7 +2636,7 @@ describe('EstimateComponent', () => {
 
       expect(emptyState.innerText).toBeDefined();
 
-      viewInfo.key = "";
+      viewInfo.key = '';
       emptyState = component.filteringViewDisabledEmptyStateData;
 
       expect(emptyState).toBeUndefined();
@@ -2531,7 +2664,7 @@ describe('EstimateComponent', () => {
 
       expect(emptyState.innerText).toBeDefined();
 
-      viewInfo.key = "";
+      viewInfo.key = '';
       emptyState = component.sortingViewDisabledEmptyStateData;
 
       expect(emptyState).toBeUndefined();
@@ -2542,7 +2675,7 @@ describe('EstimateComponent', () => {
     it('should return default field display name by wbsHierarchy and field names', () => {
       const wbsHierachyName = 'WBS 1';
       const fieldName = 'Level 1';
-      const expectedFieldDisplayName = wbsHierachyName + ": " + fieldName;
+      const expectedFieldDisplayName = wbsHierachyName + ': ' + fieldName;
 
       expect(WbsType.defaultFieldDisplayName(wbsHierachyName, fieldName)).toBe(expectedFieldDisplayName);
     });
@@ -2567,11 +2700,12 @@ describe('EstimateComponent', () => {
       expect(updateItemSpy).toHaveBeenCalled();
       expect(receiveChangeSpy).toHaveBeenCalled();
 
-      expect(multiWindowManager.sendMessageToChild).toHaveBeenCalledWith('renameEstimate', { estimate: mockEstimate.mepEstimateDto });
+      expect(multiWindowManager.sendMessageToChild).toHaveBeenCalledWith('renameEstimate', {
+        estimate: mockEstimate.mepEstimateDto,
+      });
       expect(updateEstimateSpy).toHaveBeenCalledWith(mockEstimate.mepEstimateDto);
     });
   });
-
 
   describe('updateEstimateInfo', () => {
     it('should update the item when updateEstimateInfo called, and also refresh the grid if field is jobSize or jobUnit', () => {
@@ -2610,7 +2744,7 @@ describe('EstimateComponent', () => {
   describe('hideItemExplorer', () => {
     it('should send message to child and close dialog when hideItemExplorer is called with an estimate item', () => {
       const multiWindowManager = TestBed.inject(MultiWindowManager);
-      const estimateItem = new EstimateItem("estid", "estItemId");
+      const estimateItem = new EstimateItem('estid', 'estItemId');
 
       component.hideItemExplorer(undefined);
       expect(multiWindowManager.sendMessageToChild).not.toHaveBeenCalled();
@@ -2654,7 +2788,7 @@ describe('EstimateComponent', () => {
 
   describe('gridCommandKeyPressed', () => {
     it('should gridCommandKeyPressed', () => {
-      const event = { key: KeyboardEventKey.Enter } as KeyboardEvent
+      const event = { key: KeyboardEventKey.Enter } as KeyboardEvent;
       const spy = jest.spyOn(component.estimateCommands, 'gridCommandKeyPressed');
       component.gridCommandKeyPressed(event);
       expect(spy).toHaveBeenCalled();
@@ -2663,7 +2797,12 @@ describe('EstimateComponent', () => {
 
   describe('findTextOnKeyDown', () => {
     it('should findTextOnKeyDown FindNext', () => {
-      const event = { key: KeyboardEventKey.Enter, shiftKey: false, stopPropagation: () =>{} , preventDefault: () =>{} } as KeyboardEvent
+      const event = {
+        key: KeyboardEventKey.Enter,
+        shiftKey: false,
+        stopPropagation: () => {},
+        preventDefault: () => {},
+      } as KeyboardEvent;
       const spy = jest.spyOn(component.estimateCommands, 'executeCommand');
       component.findTextOnKeyDown(event);
       expect(spy).toHaveBeenCalledWith(FindCommandNames.FindNext, undefined);
@@ -2672,7 +2811,12 @@ describe('EstimateComponent', () => {
 
   describe('findTextOnKeyDown', () => {
     it('should findTextOnKeyDown FindPrevious', () => {
-      const event = { key: KeyboardEventKey.Enter, shiftKey: true, stopPropagation: () =>{} , preventDefault: () =>{} } as KeyboardEvent
+      const event = {
+        key: KeyboardEventKey.Enter,
+        shiftKey: true,
+        stopPropagation: () => {},
+        preventDefault: () => {},
+      } as KeyboardEvent;
       const spy = jest.spyOn(component.estimateCommands, 'executeCommand');
       component.findTextOnKeyDown(event);
       expect(spy).toHaveBeenCalledWith(FindCommandNames.FindPrevious, undefined);
@@ -2842,12 +2986,13 @@ describe('EstimateComponent', () => {
         expect(component.changeHelper.isLoading).toBe(false);
       }));
 
-
       it('should handle service error gracefully', fakeAsync(() => {
-        setupRows(2, component)
+        setupRows(2, component);
 
         jest.spyOn(component.changeHelper, 'containsChangesForId').mockReturnValue(false);
-        jest.spyOn(estimateItemHistoryService, 'getItemsHistory').mockReturnValue(throwError(() => new Error('Service error')));
+        jest
+          .spyOn(estimateItemHistoryService, 'getItemsHistory')
+          .mockReturnValue(throwError(() => new Error('Service error')));
 
         const snackbarService = TestBed.inject(SnackbarService);
         const snackbarSpy = jest.spyOn(snackbarService, 'show');
@@ -2863,10 +3008,10 @@ describe('EstimateComponent', () => {
 
   describe('onViewMenu', () => {
     it('should invoke Pin command', () => {
-      const view = new ViewInfo('typeid', "pinname");
-      view.id = "idtopin";
-      view.type = "typepin" as ViewInfoType;
-      const alreadyPinned = [{ id: "id", name: "already", type: "type"}];
+      const view = new ViewInfo('typeid', 'pinname');
+      view.id = 'idtopin';
+      view.type = 'typepin' as ViewInfoType;
+      const alreadyPinned = [{ id: 'id', name: 'already', type: 'type' }];
 
       jest.spyOn(component.viewState, 'getViewInfo').mockReturnValue(view);
       jest.spyOn(component.viewInfoLoader, 'getPinnedViews').mockReturnValue(of(alreadyPinned));
@@ -2874,14 +3019,20 @@ describe('EstimateComponent', () => {
 
       component.onViewMenu(MoreKeys.Pin);
 
-      expect(spySave).toHaveBeenCalledWith([{ id: "id", name: "already", type: "type"}, { id: "idtopin", name: "pinname", type: "typepin"}]);
+      expect(spySave).toHaveBeenCalledWith([
+        { id: 'id', name: 'already', type: 'type' },
+        { id: 'idtopin', name: 'pinname', type: 'typepin' },
+      ]);
     });
 
     it('should invoke UnPin command', () => {
-      const view = new ViewInfo('typeid', "pinname");
-      view.id = "idtopin";
-      view.type = "typepin" as ViewInfoType;
-      const alreadyPinned = [{ id: "idtopin", name: "pinname", type: "typepin"}, { id: "id", name: "already", type: "type"} ];
+      const view = new ViewInfo('typeid', 'pinname');
+      view.id = 'idtopin';
+      view.type = 'typepin' as ViewInfoType;
+      const alreadyPinned = [
+        { id: 'idtopin', name: 'pinname', type: 'typepin' },
+        { id: 'id', name: 'already', type: 'type' },
+      ];
 
       jest.spyOn(component.viewState, 'getViewInfo').mockReturnValue(view);
       jest.spyOn(component.viewInfoLoader, 'getPinnedViews').mockReturnValue(of(alreadyPinned));
@@ -2889,9 +3040,8 @@ describe('EstimateComponent', () => {
 
       component.onViewMenu(MoreKeys.UnPin);
 
-      expect(spySave).toHaveBeenCalledWith([{ id: "id", name: "already", type: "type"}]);
+      expect(spySave).toHaveBeenCalledWith([{ id: 'id', name: 'already', type: 'type' }]);
     });
-
   });
 
   describe('totals page view helpers', () => {

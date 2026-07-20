@@ -151,16 +151,12 @@ export class SearchEffects extends ScopedEffects {
       switchMap(([[action, selectedProvider], resultDetails]) => {
         const details = resultDetails.find((details) => details.id === action.itemId);
         if (details) {
-          return of(
-            SearchActions.loadResultDetailsSuccess({ itemId: action.itemId, result: details.items })
-          );
+          return of(SearchActions.loadResultDetailsSuccess({ itemId: action.itemId, result: details.items }));
         }
-        return selectedProvider.searchAdapter
-          .loadResultDetails(action.itemId)
-          .pipe(
-            map((result) => SearchActions.loadResultDetailsSuccess({ itemId: action.itemId, result })),
-            catchError(() => of(SearchActions.loadResultDetailsFailed({ itemId: action.itemId })))
-          );
+        return selectedProvider.searchAdapter.loadResultDetails(action.itemId).pipe(
+          map((result) => SearchActions.loadResultDetailsSuccess({ itemId: action.itemId, result })),
+          catchError(() => of(SearchActions.loadResultDetailsFailed({ itemId: action.itemId })))
+        );
       })
     )
   );

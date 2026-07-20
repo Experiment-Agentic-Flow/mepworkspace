@@ -26,11 +26,7 @@ import {
 @Component({
   selector: 'fabui-wp-create-panel',
   standalone: true,
-  imports: [
-    CommonModule,
-    ModusWcSidePanelComponent,
-    WorkPackageCreatePanelContentComponent,
-  ],
+  imports: [CommonModule, ModusWcSidePanelComponent, WorkPackageCreatePanelContentComponent],
   templateUrl: './work-package-create-panel.component.html',
   styleUrls: ['./work-package-create-panel.component.scss'],
   host: {

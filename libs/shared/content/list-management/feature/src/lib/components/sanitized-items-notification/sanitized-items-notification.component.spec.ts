@@ -18,7 +18,7 @@ describe('SanitizedItemsNotificationComponent', () => {
           provide: ContextFacade,
           useFactory: () => contextFacade,
         },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });

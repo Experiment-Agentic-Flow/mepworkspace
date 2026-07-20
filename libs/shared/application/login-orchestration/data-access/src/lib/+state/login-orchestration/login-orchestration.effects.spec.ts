@@ -27,7 +27,6 @@ import { LoginOrchestrationEffects } from './login-orchestration.effects';
 import { MockService } from 'ng-mocks';
 import { LOGIN_ORCHESTRATION_SKU } from '../../token';
 
-
 describe('LoginOrchestrationEffects', () => {
   let actions$;
   let isNewUserProfileFFEnabledSignal: WritableSignal<boolean>;

@@ -1,15 +1,16 @@
-import { Estimate } from "./estimate"
+import { Estimate } from './estimate';
 import { EstimateDataSource } from './estimate-data-source';
 
 describe('MockEstimate', () => {
   let estimate: Estimate;
 
   beforeEach(() => {
-    estimate = new Estimate("@test", "test estimate");
+    estimate = new Estimate('@test', 'test estimate');
   });
 
   describe('component creation', () => {
-    it('should be created', () => { // COVERAGE_ONLY
+    it('should be created', () => {
+      // COVERAGE_ONLY
       expect(estimate).toBeTruthy();
     });
   });
@@ -58,7 +59,7 @@ describe('MockEstimate', () => {
     it('should assign estimateId to each estimateItem when loaded', () => {
       EstimateDataSource.buildMockEstimate(estimate);
 
-      estimate.estimateItems.forEach(item => {
+      estimate.estimateItems.forEach((item) => {
         expect(item.estimateId).toBe('@test');
       });
     });
@@ -66,7 +67,7 @@ describe('MockEstimate', () => {
     it('should assign estimateId to each costType when loaded', () => {
       EstimateDataSource.buildMockEstimate(estimate);
 
-      estimate.costTypes.forEach(ct => {
+      estimate.costTypes.forEach((ct) => {
         expect(ct.estimateId).toBe('@test');
       });
     });

@@ -7,4 +7,3 @@ export interface GeneralContractorAssociation {
   id: string;
   name: string;
 }
-

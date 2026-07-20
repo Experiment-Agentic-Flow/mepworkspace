@@ -27,7 +27,7 @@ describe('GainsightHelpCenterComponent', () => {
       providers: [
         { provide: NavigationFacade, useValue: navigationFacade },
         { provide: AptrinsicService, useValue: aptrinsicService },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });

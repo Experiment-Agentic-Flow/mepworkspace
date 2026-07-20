@@ -1,4 +1,4 @@
-import { Component, computed } from '@angular/core';
+import { Component, computed, viewChild, ElementRef } from '@angular/core';
 import {
   AbstractControl,
   FormControl,
@@ -36,6 +36,8 @@ import { DxPopupModule, DxTooltipModule } from 'devextreme-angular';
   styleUrls: ['./add-endpoint.component.scss'],
 })
 export class AddEndpointComponent {
+  readonly endpointNameInput = viewChild<ElementRef<HTMLInputElement>>('endpointNameInput');
+
   endPointForm: FormGroup<{
     name: FormControl<string>;
     includeAdder: FormControl<boolean>;
@@ -85,6 +87,10 @@ export class AddEndpointComponent {
 
     // by removing the 'dx-popup-normal' class we remove padding=16px on dx-popup container
     contentElement.parentElement.classList.remove('dx-popup-normal');
+  }
+
+  onPopupShown() {
+    this.endpointNameInput().nativeElement.focus();
   }
 
   onSubmit() {

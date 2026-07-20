@@ -1,17 +1,17 @@
-import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
-import { HttpClientTestingModule } from "@angular/common/http/testing";
-import { FormsModule } from "@angular/forms";
-import { RouterTestingModule } from "@angular/router/testing";
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { FormsModule } from '@angular/forms';
+import { RouterTestingModule } from '@angular/router/testing';
 
-import { TranslocoTestingModule } from "@jsverse/transloco";
-import { TradePieceListSidePanelComponent } from "./tradepiecelist-sidepanel.component";
-import { TradePieceListCheckBox } from "./trade-piece-list-check-box";
-import { CustomCheckBoxComponent, TextInputComponent, UiCommonModule } from "@hcworkspace/ecui/ui-common";
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TradePieceListSidePanelComponent } from './tradepiecelist-sidepanel.component';
+import { TradePieceListCheckBox } from './trade-piece-list-check-box';
+import { CustomCheckBoxComponent, TextInputComponent, UiCommonModule } from '@hcworkspace/ecui/ui-common';
 
-import { LabEqTradeDto, MockLabEqTradeDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
-import { KeyboardEventKey } from "@hcworkspace/ecui/ui-common";
-import { TradePieceListCheckBoxChange } from "./trade-piece-list-check-box-change";
+import { LabEqTradeDto, MockLabEqTradeDto } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
+import { TradePieceListCheckBoxChange } from './trade-piece-list-check-box-change';
 
 describe('TradePieceListSidePanelComponent', () => {
   let component: TradePieceListSidePanelComponent;
@@ -19,7 +19,7 @@ describe('TradePieceListSidePanelComponent', () => {
   let tradeDtos: ReturnType<typeof MockLabEqTradeDto.getMockTrades>;
   let tradeCheckboxes: TradePieceListCheckBox[];
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
         FormsModule,
@@ -31,14 +31,13 @@ describe('TradePieceListSidePanelComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
-        CustomCheckBoxComponent, TextInputComponent,
-        TradePieceListSidePanelComponent
+        CustomCheckBoxComponent,
+        TextInputComponent,
+        TradePieceListSidePanelComponent,
       ],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 
@@ -46,7 +45,7 @@ describe('TradePieceListSidePanelComponent', () => {
     jest.resetAllMocks();
 
     tradeDtos = MockLabEqTradeDto.getMockTrades();
-    tradeCheckboxes = tradeDtos.map(t => new TradePieceListCheckBox(t));
+    tradeCheckboxes = tradeDtos.map((t) => new TradePieceListCheckBox(t));
 
     fixture = TestBed.createComponent(TradePieceListSidePanelComponent);
     component = fixture.componentInstance;
@@ -58,15 +57,16 @@ describe('TradePieceListSidePanelComponent', () => {
   });
 
   describe('component creation', () => {
-    it('should create the component', () => { // COVERAGE_ONLY
+    it('should create the component', () => {
+      // COVERAGE_ONLY
       expect(component).toBeTruthy();
     });
   });
 
   describe('checkBoxClicked', () => {
     it('should select all trades and emit when the select-all checkbox is clicked', () => {
-      const carp = tradeDtos.find(t => t.code == 'CARP');
-      const carpCheckBox = tradeCheckboxes.find(t => t.id == carp.id);
+      const carp = tradeDtos.find((t) => t.code == 'CARP');
+      const carpCheckBox = tradeCheckboxes.find((t) => t.id == carp.id);
 
       const spy = jest.spyOn(component.checkBoxChanged, 'emit');
 
@@ -75,15 +75,15 @@ describe('TradePieceListSidePanelComponent', () => {
       expect(spy).toHaveBeenCalledWith(new TradePieceListCheckBoxChange(component.allCheckBoxId, true));
       expect(component.allChecked).toBe(true);
       expect(carpCheckBox.isChecked).toBe(true);
-      expect(component.tradePieceList.every(t => t.isChecked)).toBe(true);
+      expect(component.tradePieceList.every((t) => t.isChecked)).toBe(true);
       expect(component.isDisabled(carp.id)).toBe(true);
       expect(component.isDisabled(component.allCheckBoxId)).toBe(false);
     });
 
     it('should keep all trades selected when a trade is clicked after select-all', () => {
-      component.setIncludeSelectAllOption = {id: 'alltrades', code: undefined, isChecked: true, name: 'alltrades'};
+      component.setIncludeSelectAllOption = { id: 'alltrades', code: undefined, isChecked: true, name: 'alltrades' };
       const trades = MockLabEqTradeDto.getMockTrades();
-      component.tradePieceList = trades.map(trade => new TradePieceListCheckBox(trade));
+      component.tradePieceList = trades.map((trade) => new TradePieceListCheckBox(trade));
 
       const emitSpy = jest.spyOn(component.checkBoxChangedWithAllOption, 'emit');
 
@@ -100,8 +100,8 @@ describe('TradePieceListSidePanelComponent', () => {
     });
 
     it('should toggle a trade checkbox and emit when a trade is clicked', () => {
-      const carp = tradeDtos.find(t => t.code == 'CARP');
-      const carpCheckBox = tradeCheckboxes.find(t => t.id == carp.id);
+      const carp = tradeDtos.find((t) => t.code == 'CARP');
+      const carpCheckBox = tradeCheckboxes.find((t) => t.id == carp.id);
 
       const spy = jest.spyOn(component.checkBoxChanged, 'emit');
 

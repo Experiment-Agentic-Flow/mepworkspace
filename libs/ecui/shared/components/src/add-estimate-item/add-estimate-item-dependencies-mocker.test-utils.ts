@@ -196,12 +196,12 @@ export function loadAddEstimateItemFixture(
   // clone everything handed to the component: require() caches the JSON module and the
   // component mutates the DTOs it receives (cleanupItemDto, buildWbsHierarchiesFromDtos, ...)
   const costLibraryService = TestBed.inject(CostLibraryService);
-  jest
-    .spyOn(costLibraryService, 'getCostLibrariesWithCostCenters')
-    .mockReturnValue(
-      // failInitialLoad makes ngOnInit's forkJoin error, exercising the load-failure branch
-      options.failInitialLoad ? throwError(() => new Error('cost library load failed')) : of(cloneDeep(data.costLibraries ?? []))
-    );
+  jest.spyOn(costLibraryService, 'getCostLibrariesWithCostCenters').mockReturnValue(
+    // failInitialLoad makes ngOnInit's forkJoin error, exercising the load-failure branch
+    options.failInitialLoad
+      ? throwError(() => new Error('cost library load failed'))
+      : of(cloneDeep(data.costLibraries ?? []))
+  );
   jest
     .spyOn(costLibraryService, 'getCostLibraryAssemblies')
     .mockImplementation((libraryId: string) =>

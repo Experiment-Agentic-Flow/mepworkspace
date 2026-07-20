@@ -27,9 +27,7 @@ describe('AutoRenameResultEditCellTemplateComponent', () => {
         TranslocoLocaleModule,
       ],
       declarations: [AutoRenameResultEditCellTemplateComponent, MockDirective(DxTemplateDirective)],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 

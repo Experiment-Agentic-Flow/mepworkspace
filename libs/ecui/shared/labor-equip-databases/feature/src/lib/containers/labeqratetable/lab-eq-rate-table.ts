@@ -1,10 +1,20 @@
-import { FieldPath, FieldUtils, TrackableChangeUpdate } from "@hcworkspace/ecui/utils-common";
+import { FieldPath, FieldUtils, TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
 import { ChangeMethod } from '@hcworkspace/ecui/utils-common-model';
-import { BaseRateColumn, LabEqRateTableDto, LabEqRateTableMemberDto, LabEqTradeDto, LabEqType, LabEqUserRateColumnType, MemberBaseRate, MemberUserRate, UserRateColumn } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
+import {
+  BaseRateColumn,
+  LabEqRateTableDto,
+  LabEqRateTableMemberDto,
+  LabEqTradeDto,
+  LabEqType,
+  LabEqUserRateColumnType,
+  MemberBaseRate,
+  MemberUserRate,
+  UserRateColumn,
+} from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 
 export enum LabEqTypeId {
-  RateTableTypeId = "RateTableTypeId",
-  RateTableMemberRowTypeId = "RateTableMemberRowTypeId"
+  RateTableTypeId = 'RateTableTypeId',
+  RateTableMemberRowTypeId = 'RateTableMemberRowTypeId',
 }
 
 export class LabEqRateTable {
@@ -15,47 +25,46 @@ export class LabEqRateTable {
 
   //public labEqType: LabEqType;
 
-
   public get id() {
     return this.labEqRateTableDto.id;
-  };
-  public set id(value : string) {
+  }
+  public set id(value: string) {
     this.labEqRateTableDto.id = value;
-  };
+  }
   public get databaseId() {
     return this.labEqRateTableDto.databaseId;
-  };
-  public set databaseId(value : string) {
+  }
+  public set databaseId(value: string) {
     this.labEqRateTableDto.databaseId = value;
-  };
+  }
 
   public get name() {
     return this.labEqRateTableDto.name;
-  };
-  public set name(value : string) {
+  }
+  public set name(value: string) {
     this.labEqRateTableDto.name = value;
-  };
+  }
 
   public get currency() {
     return this.labEqRateTableDto.currency;
-  };
-  public set currency(value : string) {
+  }
+  public set currency(value: string) {
     this.labEqRateTableDto.currency = value;
-  };
+  }
 
   public get multiplier() {
     return this.labEqRateTableDto.multiplier;
-  };
-  public set multiplier(value : number) {
+  }
+  public set multiplier(value: number) {
     this.labEqRateTableDto.multiplier = value;
-  };
+  }
 
   public get notes() {
     return this.labEqRateTableDto.notes;
-  };
-  public set notes(value : string) {
+  }
+  public set notes(value: string) {
     this.labEqRateTableDto.notes = value;
-  };
+  }
 
   public get baseRateColumns(): BaseRateColumn[] {
     return this.labEqRateTableDto.baseRateColumns;
@@ -66,12 +75,16 @@ export class LabEqRateTable {
 
   public get userRateColumns(): UserRateColumn[] {
     return this.labEqRateTableDto.userRateColumns;
-  };
+  }
   public set userRateColumns(value: UserRateColumn[]) {
     this.labEqRateTableDto.userRateColumns = value;
   }
 
-  constructor(labEqRateTableDto: LabEqRateTableDto, public databaseName: string, public labEqType: LabEqType) {
+  constructor(
+    labEqRateTableDto: LabEqRateTableDto,
+    public databaseName: string,
+    public labEqType: LabEqType
+  ) {
     this.labEqRateTableDto = labEqRateTableDto;
     this.memberRows = [];
   }
@@ -81,14 +94,13 @@ export class LabEqRateTable {
   }
 
   get memberCount(): number {
-    return this.memberRows.filter(member => ! (member.hidden || member.isDeleted)).length;
+    return this.memberRows.filter((member) => !(member.hidden || member.isDeleted)).length;
   }
 
   public getFieldValue(fieldName: string): any {
     const value = FieldPath.getValueFromPropertyPath(this, fieldName);
     return value;
   }
-
 }
 
 export class LabEqRateTableMemberRow {
@@ -98,26 +110,31 @@ export class LabEqRateTableMemberRow {
   public isNewItem = false;
   public labEqRateTable: LabEqRateTable;
 
-
   get id(): string {
     return this.memberDto.id;
   }
-  set id(value: string) { /* readonly, but certain UTs work better when there is a setter */ }
+  set id(value: string) {
+    /* readonly, but certain UTs work better when there is a setter */
+  }
   get databaseId() {
     return this.memberDto.databaseId;
-  };
-  set databaseId(value : string) {
+  }
+  set databaseId(value: string) {
     this.memberDto.databaseId = value;
-  };
+  }
 
   get code(): string {
     return this.tradeDto.code;
   }
-  set code(value: string) { /* readonly, but certain UTs work better when there is a setter */ }
+  set code(value: string) {
+    /* readonly, but certain UTs work better when there is a setter */
+  }
   get name(): string {
     return this.tradeDto.name;
   }
-  set name(value: string) { /* readonly, but certain UTs work better when there is a setter */ }
+  set name(value: string) {
+    /* readonly, but certain UTs work better when there is a setter */
+  }
 
   get hidden(): boolean {
     return this.memberDto.hidden;
@@ -154,9 +171,14 @@ export class LabEqRateTableMemberRow {
     return this.memberDto.memberUserRates;
   }
 
-  constructor(memberDto: LabEqRateTableMemberDto, tradeDto: LabEqTradeDto, isNewItem = false, labEqRateTable?: LabEqRateTable) {
+  constructor(
+    memberDto: LabEqRateTableMemberDto,
+    tradeDto: LabEqTradeDto,
+    isNewItem = false,
+    labEqRateTable?: LabEqRateTable
+  ) {
     this.isNewItem = isNewItem;
-    if (this.isNewItem && ! memberDto.id) {
+    if (this.isNewItem && !memberDto.id) {
       memberDto.id = FieldUtils.createGuidString();
     } // we allow multiple new items, so we don't rely on blank id to find the newly created item
 
@@ -168,10 +190,10 @@ export class LabEqRateTableMemberRow {
     }
 
     this.memberDto = memberDto;
-    if ( ! memberDto.memberUserRates) {
+    if (!memberDto.memberUserRates) {
       memberDto.memberUserRates = [];
     }
-    if ( ! memberDto.memberBaseRates) {
+    if (!memberDto.memberBaseRates) {
       memberDto.memberBaseRates = [];
     }
 
@@ -180,15 +202,21 @@ export class LabEqRateTableMemberRow {
   }
 
   static isUserRateColumnFieldName(fieldName: string): boolean {
-    return fieldName.startsWith(FieldPath.nameof<LabEqRateTableMemberRow>("memberUserRates") + "[");
+    return fieldName.startsWith(FieldPath.nameof<LabEqRateTableMemberRow>('memberUserRates') + '[');
   }
 
   static isBaseRateColumnFieldName(fieldName: string): boolean {
-    return fieldName.startsWith(FieldPath.nameof<LabEqRateTableMemberRow>("memberBaseRates") + "[") && fieldName.endsWith("]." + FieldPath.nameof<MemberBaseRate>("baseRate"));
+    return (
+      fieldName.startsWith(FieldPath.nameof<LabEqRateTableMemberRow>('memberBaseRates') + '[') &&
+      fieldName.endsWith('].' + FieldPath.nameof<MemberBaseRate>('baseRate'))
+    );
   }
 
   static isTotalsRateColumnFieldName(fieldName: string): boolean {
-    return fieldName.startsWith(FieldPath.nameof<LabEqRateTableMemberRow>("memberBaseRates") + "[") && fieldName.endsWith("]." + FieldPath.nameof<MemberBaseRate>("totalRate"));
+    return (
+      fieldName.startsWith(FieldPath.nameof<LabEqRateTableMemberRow>('memberBaseRates') + '[') &&
+      fieldName.endsWith('].' + FieldPath.nameof<MemberBaseRate>('totalRate'))
+    );
   }
 
   public setFieldValue(fieldName: string, value: any): any {
@@ -197,7 +225,6 @@ export class LabEqRateTableMemberRow {
 
   // we need a static method that we can bind to the viewrec manager
   public static setFieldValueTo(member: LabEqRateTableMemberRow, fieldName: string, value: any): any {
-
     return FieldPath.setValueFromPropertyPath(member, fieldName, value);
   }
 
@@ -216,9 +243,8 @@ export class LabEqRateTableMemberRow {
     memberFrom: LabEqRateTableMemberRow,
     fieldName: string
   ): any {
-
     const value = FieldPath.getValueFromPropertyPath(memberFrom, fieldName);
-    if (typeof value === "undefined") {
+    if (typeof value === 'undefined') {
       return value;
     }
 
@@ -241,11 +267,11 @@ export class LabEqRateTableMemberRow {
   }
 
   public getBaseRate(fieldNameChanged: string): MemberBaseRate {
-    let parts = fieldNameChanged.split("[");
-    if (parts.length > 1 && parts[0] == FieldPath.nameof<LabEqRateTableMemberRow>("memberBaseRates")) {
-      parts = parts[1].split("]");
+    let parts = fieldNameChanged.split('[');
+    if (parts.length > 1 && parts[0] == FieldPath.nameof<LabEqRateTableMemberRow>('memberBaseRates')) {
+      parts = parts[1].split(']');
       let index = parseInt(parts[0]);
-      if (typeof index === "number") {
+      if (typeof index === 'number') {
         return this.memberBaseRates[index];
       }
     }
@@ -260,19 +286,31 @@ export class LabEqRateTableMemberRow {
           const userRate = memberRow.memberUserRates.find((mbr) => mbr.userRateColumnId == mur.id);
 
           if (mur && mur.valueType == LabEqUserRateColumnType.Percent) {
+            const effectivePercent = (mur.value != null && mur.value !== 0)
+              ? mur.value
+              : (userRate?.value ?? 0);
             let isApplyToIsBaseRateOrUserRate: UserRateColumn | BaseRateColumn;
             let applyToColumnValue: number = 0;
-            const baseAndUser = [...memberRow.labEqRateTable.baseRateColumns, ...memberRow.labEqRateTable.userRateColumns];
+            const baseAndUser = [
+              ...memberRow.labEqRateTable.baseRateColumns,
+              ...memberRow.labEqRateTable.userRateColumns,
+            ];
             isApplyToIsBaseRateOrUserRate = baseAndUser.find((i) => i.id == mur.applyTo);
             if (mur.applyTo && isApplyToIsBaseRateOrUserRate) {
-              const appliedUserRate = memberRow.memberUserRates.find((mbr) => mbr.userRateColumnId == isApplyToIsBaseRateOrUserRate.id);
-              const appliedBaseRate = memberRow.memberBaseRates.find((mbr) => mbr.baseRateColumnId == isApplyToIsBaseRateOrUserRate.id);
+              const appliedUserRate = memberRow.memberUserRates.find(
+                (mbr) => mbr.userRateColumnId == isApplyToIsBaseRateOrUserRate.id
+              );
+              const appliedBaseRate = memberRow.memberBaseRates.find(
+                (mbr) => mbr.baseRateColumnId == isApplyToIsBaseRateOrUserRate.id
+              );
               if (appliedUserRate && userRate) {
-                applyToColumnValue = appliedUserRate.amount * (userRate.value / 100);
+                applyToColumnValue = appliedUserRate.amount * (effectivePercent / 100);
                 userRate.amount = applyToColumnValue;
+                userRate.value = effectivePercent;
               } else if (appliedBaseRate && userRate) {
-                applyToColumnValue = appliedBaseRate.baseRate * (userRate.value / 100);
+                applyToColumnValue = appliedBaseRate.baseRate * (effectivePercent / 100);
                 userRate.amount = applyToColumnValue;
+                userRate.value = effectivePercent;
               } else {
                 userRate.amount = 0;
               }
@@ -285,12 +323,14 @@ export class LabEqRateTableMemberRow {
                 userRate.value = 0;
                 userRate.amount = 0;
                 if (mur.applyTo) {
-                  mur.applyTo = ''
+                  mur.applyTo = '';
                 }
               }
             }
           }
-          const usedMemberBaseRates = memberRow.memberBaseRates.filter((mbr) => mur.sumTo.find((sumTo) => sumTo == mbr.baseRateColumnId));
+          const usedMemberBaseRates = memberRow.memberBaseRates.filter((mbr) =>
+            mur.sumTo.find((sumTo) => sumTo == mbr.baseRateColumnId)
+          );
           if (usedMemberBaseRates.length) {
             usedMemberBaseRates.forEach((memberBaseRate) => {
               if (memberBaseRate) {
@@ -298,11 +338,11 @@ export class LabEqRateTableMemberRow {
               }
             });
           } else {
-            memberRow.memberBaseRates.forEach(baseRate => {
+            memberRow.memberBaseRates.forEach((baseRate) => {
               if (baseRate) {
                 baseRate.totalRate = baseRate.baseRate;
               }
-            })
+            });
           }
         });
         //If multiple baseRate columns used in URC
@@ -314,11 +354,15 @@ export class LabEqRateTableMemberRow {
   doCalcForAllMemberRows(memberRow: LabEqRateTableMemberRow) {
     memberRow.memberBaseRates.forEach((memberBaseRate) => {
       if (memberBaseRate) {
-        let memberBaseRateInSumTo = memberRow.labEqRateTable.userRateColumns.filter((i) => i.sumTo.find((sumto) => sumto == memberBaseRate.baseRateColumnId));
+        let memberBaseRateInSumTo = memberRow.labEqRateTable.userRateColumns.filter((i) =>
+          i.sumTo.find((sumto) => sumto == memberBaseRate.baseRateColumnId)
+        );
         memberBaseRateInSumTo.forEach((userRateColumn) => {
           if (userRateColumn) {
             let value: number = 0;
-            let memberUserRates = memberRow.memberUserRates.filter((i) =>memberBaseRateInSumTo.find((userRateColumn) => userRateColumn.id == i.userRateColumnId));
+            let memberUserRates = memberRow.memberUserRates.filter((i) =>
+              memberBaseRateInSumTo.find((userRateColumn) => userRateColumn.id == i.userRateColumnId)
+            );
             for (let i = 0; i < memberUserRates.length; i++) {
               value = value + memberUserRates[i].amount;
             }
@@ -330,11 +374,11 @@ export class LabEqRateTableMemberRow {
   }
 
   public getUserRate(fieldNameChanged: string): MemberUserRate {
-    let parts = fieldNameChanged.split("[");
-    if (parts.length > 1 && parts[0] == FieldPath.nameof<LabEqRateTableMemberRow>("memberUserRates")) {
-      parts = parts[1].split("]");
+    let parts = fieldNameChanged.split('[');
+    if (parts.length > 1 && parts[0] == FieldPath.nameof<LabEqRateTableMemberRow>('memberUserRates')) {
+      parts = parts[1].split(']');
       let index = parseInt(parts[0]);
-      if (typeof index === "number") {
+      if (typeof index === 'number') {
         return this.memberUserRates[index];
       }
     }
@@ -342,7 +386,12 @@ export class LabEqRateTableMemberRow {
     return undefined;
   }
 
-  public recalcOnFieldChange(fieldNameChanged: string, oldValue: any, newValue: any, isSettingsChanged?: boolean): TrackableChangeUpdate {
+  public recalcOnFieldChange(
+    fieldNameChanged: string,
+    oldValue: any,
+    newValue: any,
+    isSettingsChanged?: boolean
+  ): TrackableChangeUpdate {
     return LabEqRateTableMemberRow.recalcOnFieldChange(this, fieldNameChanged, oldValue, newValue, isSettingsChanged);
   }
 
@@ -353,9 +402,14 @@ export class LabEqRateTableMemberRow {
     fieldNameChanged: string,
     oldValue: any,
     newValue: any,
-    isSettingsChanged?: boolean,
+    isSettingsChanged?: boolean
   ): TrackableChangeUpdate {
-    const trackableChangeUpdate = new TrackableChangeUpdate(memberRow.id, memberRow.id, memberRow.typeId, fieldNameChanged);
+    const trackableChangeUpdate = new TrackableChangeUpdate(
+      memberRow.id,
+      memberRow.id,
+      memberRow.typeId,
+      fieldNameChanged
+    );
     trackableChangeUpdate.addFieldChange(fieldNameChanged, oldValue, newValue);
     try {
       if (isSettingsChanged) {
@@ -366,7 +420,6 @@ export class LabEqRateTableMemberRow {
         if (baseRate) {
           baseRate.totalRate = baseRate.baseRate;
           memberRow.doCalculationForRateTableMembers([memberRow]);
-
         } else {
           const userRate = memberRow.getUserRate(fieldNameChanged);
           if (userRate) {
@@ -378,8 +431,7 @@ export class LabEqRateTableMemberRow {
           memberRow.memberBaseRates[index].rates = [];
         }
       }
-    } catch (error) {
-    }
+    } catch (error) {}
 
     return trackableChangeUpdate;
   }

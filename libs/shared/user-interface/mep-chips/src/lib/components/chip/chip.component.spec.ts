@@ -7,9 +7,7 @@ describe('ChipComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [ChipComponent],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 

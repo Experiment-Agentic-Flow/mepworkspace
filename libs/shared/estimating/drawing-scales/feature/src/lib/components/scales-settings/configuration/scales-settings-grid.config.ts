@@ -13,7 +13,10 @@ import { StateService } from '../../../application-services/state.service';
 export class ScalesSettingsGridConfig {
   options: MEPGridOptions;
 
-  constructor(private columnDefinitions: ScalesSettingsGridColumnDefinition, private stateService: StateService) {
+  constructor(
+    private columnDefinitions: ScalesSettingsGridColumnDefinition,
+    private stateService: StateService
+  ) {
     this.options = createGridOptions({
       columns: this.getGridColumns(),
       toolbarOptions: createToolbarOptions(),

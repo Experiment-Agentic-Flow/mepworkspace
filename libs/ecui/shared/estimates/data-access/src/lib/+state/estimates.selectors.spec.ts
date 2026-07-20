@@ -178,13 +178,13 @@ describe('estimatesQuery', () => {
   });
 
   describe('getLoaded', () => {
-    it("should return true when estimates are loaded", () => {
+    it('should return true when estimates are loaded', () => {
       const result = estimatesQuery.getLoaded(storeState);
 
       expect(result).toBe(true);
     });
 
-    it("should return false when estimates are not loaded", () => {
+    it('should return false when estimates are not loaded', () => {
       storeState = { estimates: { ...storeState.estimates, loaded: false } };
 
       const result = estimatesQuery.getLoaded(storeState);
@@ -194,14 +194,14 @@ describe('estimatesQuery', () => {
   });
 
   describe('getError', () => {
-    it("should return the error with its type and message when an error exists", () => {
+    it('should return the error with its type and message when an error exists', () => {
       const result = estimatesQuery.getError(storeState);
 
       expect(result.type).toBe('add');
       expect(result.message).toBe('error');
     });
 
-    it("should return undefined when there is no error", () => {
+    it('should return undefined when there is no error', () => {
       storeState = { estimates: { ...storeState.estimates, error: undefined } };
 
       const result = estimatesQuery.getError(storeState);
@@ -211,13 +211,13 @@ describe('estimatesQuery', () => {
   });
 
   describe('getCreatedEstimateId', () => {
-    it("should return undefined when no estimate has been created", () => {
+    it('should return undefined when no estimate has been created', () => {
       const result = estimatesQuery.getCreatedEstimateId(storeState);
 
       expect(result).toBeUndefined();
     });
 
-    it("should return the created estimate id when an estimate was created", () => {
+    it('should return the created estimate id when an estimate was created', () => {
       storeState = {
         estimates: {
           ...storeState.estimates,
@@ -232,13 +232,13 @@ describe('estimatesQuery', () => {
   });
 
   describe('getSelectedEstimate', () => {
-    it("should return undefined when no estimate is selected", () => {
+    it('should return undefined when no estimate is selected', () => {
       const result = estimatesQuery.getSelectedEstimate(storeState);
 
       expect(result).toBeUndefined();
     });
 
-    it("should return the selected estimate when one is set", () => {
+    it('should return the selected estimate when one is set', () => {
       const estimate = createEstimate(
         '1',
         'test 2',
@@ -285,13 +285,13 @@ describe('estimatesQuery', () => {
   });
 
   describe('getDeletedEstimateId', () => {
-    it("should return undefined when no estimate has been deleted", () => {
+    it('should return undefined when no estimate has been deleted', () => {
       const result = estimatesQuery.getDeletedEstimateId(storeState);
 
       expect(result).toBeUndefined();
     });
 
-    it("should return the deleted estimate id when an estimate was deleted", () => {
+    it('should return the deleted estimate id when an estimate was deleted', () => {
       storeState = {
         estimates: {
           ...storeState.estimates,

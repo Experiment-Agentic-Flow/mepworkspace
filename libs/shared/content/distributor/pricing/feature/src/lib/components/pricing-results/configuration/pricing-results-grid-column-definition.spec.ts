@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslocoService, TranslocoTestingModule} from '@jsverse/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { PricingResultsGridColumnDefinition } from './pricing-results-grid-column-definition';
 import { StateService } from '../../../application-services/state.service';
 import { MockService } from 'ng-mocks';
@@ -20,13 +20,10 @@ describe('PricingResultsGridColumnDefinition', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
       ],
-      providers: [
-        PricingResultsGridColumnDefinition,
-        { provide: StateService, useFactory: () => stateServiceStub },
-      ],
+      providers: [PricingResultsGridColumnDefinition, { provide: StateService, useFactory: () => stateServiceStub }],
     });
   });
   describe('configure pricing results grid columns', () => {
@@ -41,8 +38,8 @@ describe('PricingResultsGridColumnDefinition', () => {
           customGroupCellTemplate: {
             templateName: 'alternatesGroupTemplate',
             component: AlternatesGroupingTemplateComponent,
-          }
-        }
+          },
+        },
       },
       {
         propertyName: 'itemDescription',
@@ -52,7 +49,7 @@ describe('PricingResultsGridColumnDefinition', () => {
           customCellTemplate: {
             templateName: 'itemDescriptionTemplate',
             component: ItemDescriptionCellTemplateComponent,
-          }
+          },
         },
       },
       {

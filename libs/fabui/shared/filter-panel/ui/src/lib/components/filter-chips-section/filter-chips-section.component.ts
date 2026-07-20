@@ -19,14 +19,7 @@ import { FilterOption } from '../filter-panel.models';
 @Component({
   selector: 'fabui-filter-chips-section',
   standalone: true,
-  imports: [
-    CommonModule,
-    TranslocoModule,
-    ModusWcChip,
-    ModusWcButton,
-    ModusWcCollapse,
-    ModusWcTextInput,
-  ],
+  imports: [CommonModule, TranslocoModule, ModusWcChip, ModusWcButton, ModusWcCollapse, ModusWcTextInput],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,

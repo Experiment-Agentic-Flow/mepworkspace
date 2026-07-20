@@ -5,7 +5,7 @@ import { costtypesQuery } from './costtypes.selectors';
 //TODO: Implementation in progress - Remove skip (x)describe when it has ready
 describe('Costtypes Selectors', () => {
   const ERROR_MSG = 'No Error Available';
-  const getCosttypesId = it => it['id'];
+  const getCosttypesId = (it) => it['id'];
   const UPDATEDERROR_MSG = 'No Updated Error';
 
   let storeState;
@@ -76,7 +76,7 @@ describe('Costtypes Selectors', () => {
       displayNameUnit,
       displayNameUnitCost,
       displayNameUnitCostAdjusted,
-      conversionFlags
+      conversionFlags,
     });
     storeState = {
       costtypes: {
@@ -183,7 +183,7 @@ describe('Costtypes Selectors', () => {
             '',
             '',
             0
-          )
+          ),
         ],
         selectedId: 'PRODUCT-BBB',
         error: ERROR_MSG,
@@ -193,8 +193,8 @@ describe('Costtypes Selectors', () => {
         duplicatedId: undefined,
         deletedCostTypeId: undefined,
         restoredCostTypeId: undefined,
-        updatedError: undefined
-      }
+        updatedError: undefined,
+      },
     };
   });
 
@@ -232,8 +232,8 @@ describe('Costtypes Selectors', () => {
       storeState = {
         costtypes: {
           ...storeState.costtypes,
-          updatedError: { costType: costType, error: 'error' }
-        }
+          updatedError: { costType: costType, error: 'error' },
+        },
       };
 
       result = costtypesQuery.getUpdatedError(storeState);
@@ -249,8 +249,8 @@ describe('Costtypes Selectors', () => {
       storeState = {
         costtypes: {
           ...storeState.costtypes,
-          created: storeState.costtypes.list[0]
-        }
+          created: storeState.costtypes.list[0],
+        },
       };
       result = costtypesQuery.getCreated(storeState);
       expect(result.id).toBe('PRODUCT-AAA');
@@ -264,8 +264,8 @@ describe('Costtypes Selectors', () => {
       storeState = {
         costtypes: {
           ...storeState.costtypes,
-          duplicatedId: storeState.costtypes.list[1].id
-        }
+          duplicatedId: storeState.costtypes.list[1].id,
+        },
       };
       result = costtypesQuery.getDuplicatedCostTypeId(storeState);
       expect(result).toBe('PRODUCT-BBB');
@@ -279,8 +279,8 @@ describe('Costtypes Selectors', () => {
       storeState = {
         costtypes: {
           ...storeState.costtypes,
-          createdId: storeState.costtypes.list[1].id
-        }
+          createdId: storeState.costtypes.list[1].id,
+        },
       };
       result = costtypesQuery.getCreatedId(storeState);
       expect(result).toBe('PRODUCT-BBB');
@@ -294,8 +294,8 @@ describe('Costtypes Selectors', () => {
       storeState = {
         costtypes: {
           ...storeState.costtypes,
-          deletedCostTypeId: storeState.costtypes.list[1].id
-        }
+          deletedCostTypeId: storeState.costtypes.list[1].id,
+        },
       };
       result = costtypesQuery.getDeletedCostType(storeState);
       expect(result).toBe('PRODUCT-BBB');
@@ -309,8 +309,8 @@ describe('Costtypes Selectors', () => {
       storeState = {
         costtypes: {
           ...storeState.costtypes,
-          restoredCostTypeId: storeState.costtypes.list[1].id
-        }
+          restoredCostTypeId: storeState.costtypes.list[1].id,
+        },
       };
       result = costtypesQuery.getRestoredCostTypeId(storeState);
       expect(result).toBe('PRODUCT-BBB');

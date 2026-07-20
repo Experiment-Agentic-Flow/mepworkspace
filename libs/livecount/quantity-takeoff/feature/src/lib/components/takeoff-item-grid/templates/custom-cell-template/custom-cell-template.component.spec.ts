@@ -8,7 +8,7 @@ import { DxDataGridModule } from 'devextreme-angular';
   template: ` <dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
     <mep-custom-cell-template [extensionMethods]="extensionMethods"></mep-custom-cell-template>
   </dx-data-grid>`,
-  standalone: false
+  standalone: false,
 })
 class WrapperComponent {
   dataSource = [];
@@ -24,9 +24,7 @@ describe('CustomCellTemplateComponent', () => {
     await TestBed.configureTestingModule({
       imports: [DxDataGridModule],
       declarations: [CustomCellTemplateComponent, WrapperComponent],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 

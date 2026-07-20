@@ -122,8 +122,8 @@ describe('FabricExtensionLengthDecoration', () => {
       const lengthDecoration = new fabric.LengthDecoration('mock-text');
       lengthDecoration.canvas = canvas;
 
-      const setSpy = jest.spyOn(lengthDecoration, 'set').mockImplementation();;
-      const callSuperSpy = jest.spyOn(lengthDecoration, 'callSuper').mockImplementation();;
+      const setSpy = jest.spyOn(lengthDecoration, 'set').mockImplementation();
+      const callSuperSpy = jest.spyOn(lengthDecoration, 'callSuper').mockImplementation();
       const calculateFontSizeBasedOnCanvasZoomSpy = jest
         .spyOn(lengthDecoration, 'calculateFontSizeBasedOnCanvasZoom')
         .mockImplementation(() => {

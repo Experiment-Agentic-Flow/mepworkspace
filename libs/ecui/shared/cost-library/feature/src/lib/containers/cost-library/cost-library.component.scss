@@ -15,7 +15,9 @@
 }
 
 /* Remove margins and paddings from all rows and columns in the component by default */
-.row, .col, [class*="col-"] {
+.row,
+.col,
+[class*='col-'] {
   padding: 0;
   margin: 0;
 }
@@ -27,7 +29,7 @@
 }
 
 ::-webkit-scrollbar-track {
-  background-color: #F9F9FB;
+  background-color: #f9f9fb;
   width: 8px;
   height: 8px;
   border-width: 0px;
@@ -65,11 +67,10 @@
   font-size: 14px;
 }
 
-
 /* Modal */
-.modal-content{
+.modal-content {
   font-size: 12px;
-  color: #6A6976;
+  color: #6a6976;
   border: 1px solid rgba(0, 0, 0, 0.06);
   border-radius: 0px;
 }
@@ -81,12 +82,12 @@
 }
 
 .modal-heading {
-    color: #6A6976;
-    font-size: 16px;
-  }
+  color: #6a6976;
+  font-size: 16px;
+}
 
 .modal-line {
-  color: #6A6976;
+  color: #6a6976;
   font-size: 12px;
 }
 

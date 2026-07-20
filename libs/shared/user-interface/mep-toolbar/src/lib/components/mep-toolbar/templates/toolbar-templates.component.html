@@ -310,13 +310,19 @@
       @let tooltipText = action.useSignals ? action.tooltip() : action.tooltipText || (action.tooltipText$ | async);
       <span class="tooltip-text">
         @for (line of getTooltipLines(tooltipText); track $index) {
-          {{ line }}@if (!$last) {<br>}
+          {{ line }}
+          @if (!$last) {
+            <br />
+          }
         }
       </span>
       <div *dxTemplate="let data of 'content'">
         <span class="tooltip-text">
           @for (line of getTooltipLines(tooltipText); track $index) {
-            {{ line }}@if (!$last) {<br>}
+            {{ line }}
+            @if (!$last) {
+              <br />
+            }
           }
         </span>
       </div>

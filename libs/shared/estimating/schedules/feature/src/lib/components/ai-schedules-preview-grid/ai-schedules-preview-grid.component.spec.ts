@@ -1,11 +1,14 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MEPGridComponent, MEPGridOptions, SharedUserInterfaceMepGridModule  } from '@hcworkspace/shared/user-interface/mep-grid';
+import {
+  MEPGridComponent,
+  MEPGridOptions,
+  SharedUserInterfaceMepGridModule,
+} from '@hcworkspace/shared/user-interface/mep-grid';
 import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { AiSchedulesPreviewGridConfig } from './configuration/ai-schedules-preview-grid-config';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input, signal, provideZoneChangeDetection } from '@angular/core';
 import { AiSchedulesPreviewGridComponent } from './ai-schedules-preview-grid.component';
 import { SchedulesFacade } from '@hcworkspace/shared/estimating/schedules/data-access';
-
 
 @Directive({
   selector: '[mepSpinner]',
@@ -44,15 +47,11 @@ describe('AiSchedulesPreviewGridComponent', () => {
     });
 
     await TestBed.configureTestingModule({
-      imports: [
-        AiSchedulesPreviewGridComponent, 
-        MockModule(SharedUserInterfaceMepGridModule),
-        MepSpinnerDirectiveStub,
-      ],
+      imports: [AiSchedulesPreviewGridComponent, MockModule(SharedUserInterfaceMepGridModule), MepSpinnerDirectiveStub],
       providers: [
         { provide: AiSchedulesPreviewGridConfig, useFactory: () => aiDesignationsPreviewGridConfig },
         { provide: SchedulesFacade, useValue: schedulesFacade },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
@@ -108,11 +107,7 @@ describe('AiSchedulesPreviewGridComponent', () => {
 
       component.onSaving(event);
 
-      expect(schedulesFacade.aiDesignationsKeyChanged).toHaveBeenCalledWith(
-        'schedule-1',
-        'designation-1',
-        'New Key'
-      );
+      expect(schedulesFacade.aiDesignationsKeyChanged).toHaveBeenCalledWith('schedule-1', 'designation-1', 'New Key');
     });
     it('should call SchedulesFacade.aiDesignationsDescriptionChanged with correct parameters', () => {
       initializeComponent();

@@ -3,5 +3,5 @@ export enum TotalsPageItemType {
   Subtotal = 1,
   Spacer = 2,
   NetCosts = 3,
-  GrandTotal = 4
+  GrandTotal = 4,
 }

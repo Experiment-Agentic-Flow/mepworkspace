@@ -47,7 +47,12 @@ export class KeyboardShortcutsComponent {
         dataSource.forEach((data) => {
           data.combo$.pipe(takeUntil(this.dataSourceChanged), takeUntilDestroyed(this.destroyRef)).subscribe({
             next: (combo) => {
-              this.addOrReplaceHotkey({ combo, description: data.description, callback: data.callback, allowIn: data.allowIn });
+              this.addOrReplaceHotkey({
+                combo,
+                description: data.description,
+                callback: data.callback,
+                allowIn: data.allowIn,
+              });
             },
             complete: () => {
               this.removeExistingHotkeyByDescription(data.description);

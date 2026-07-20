@@ -91,27 +91,23 @@ flowchart TD
 Before starting the extraction, ensure you have:
 
 - [ ] **Running application (MANDATORY)**
-
   - Dev server running (`nx serve fabui-design`)
   - Feature accessible in browser
   - You have visually verified each UI element exists
   - **Do NOT rely solely on code - always verify in running app**
 
 - [ ] **Access to the codebase**
-
   - Component files (`.component.ts`, `.component.html`)
   - Service files
   - Model/interface definitions
   - README or existing documentation
 
 - [ ] **Understanding of the feature**
-
   - What problem does it solve?
   - Who are the primary users?
   - What are the main user goals?
 
 - [ ] **Working implementation**
-
   - Feature is functional and tested
   - UI is stable (no major changes pending)
   - Edge cases are handled
@@ -130,13 +126,11 @@ Before starting the extraction, ensure you have:
 **Start with the main component:**
 
 1. **Read the component TypeScript file**
-
    - Look for `@Input()` and `@Output()` decorators
    - Identify event handlers (`onClick`, `onChange`, etc.)
    - Note state management (signals, observables)
 
 2. **Read the component template**
-
    - Map UI elements to TypeScript methods
    - Identify user interaction points
    - Note conditional rendering (`@if`, `*ngIf`)
@@ -170,15 +164,12 @@ onFilterChange(filter: string) { ... }
 **Think like a user:**
 
 1. **Entry point:** How does the user access this feature?
-
    - Button click? Navigation? Page load?
 
 2. **Primary actions:** What can the user do?
-
    - View data? Filter? Select? Export? Create?
 
 3. **Secondary actions:** Supporting interactions?
-
    - Resize panels? Configure columns? Toggle settings?
 
 4. **Exit points:** How does the user finish?
@@ -208,19 +199,16 @@ onFilterChange(filter: string) { ... }
 **Catalog all interactive elements:**
 
 1. **Buttons**
-
    - What does each button do?
    - When is it enabled/disabled?
    - What happens after click?
 
 2. **Inputs**
-
    - Text inputs, dropdowns, checkboxes
    - What triggers changes?
    - How does UI respond?
 
 3. **Data displays**
-
    - Tables, grids, lists
    - What interactions are possible?
    - Sorting? Filtering? Selection?
@@ -552,7 +540,6 @@ Use the template file for consistent structure:
    ```
 
 2. **Navigate to the feature being documented**
-
    - Open the feature in the browser
    - Visually confirm each UI element you plan to document actually appears
 
@@ -564,7 +551,6 @@ Use the template file for consistent structure:
 ### Step 5b: Check Code Quality
 
 1. **Look for placeholder implementations**
-
    - Check for `// TODO:` comments in event handlers
    - Check for `alert()` calls that are the only implementation
    - Verify handlers don't just log to console (`console.log()` only)

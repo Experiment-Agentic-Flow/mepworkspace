@@ -17,44 +17,28 @@ export class MyDistributorsBreadcrumbResolver {
     }
     const currentSegment = leaf.routeConfig?.path ?? '';
 
-    const t = (key: string) =>
-      this.transloco
-        .selectTranslate(key, {}, 'distributorManagement')
-        .pipe(take(1));
+    const t = (key: string) => this.transloco.selectTranslate(key, {}, 'distributorManagement').pipe(take(1));
 
-    const root$ = t('myDistributors').pipe(
-      map(label => <BreadcrumbData>{ path: 'mydistributors', name: label })
-    );
+    const root$ = t('myDistributors').pipe(map((label) => <BreadcrumbData>{ path: 'mydistributors', name: label }));
 
     switch (currentSegment) {
       case '':
       case 'mydistributors':
-        return root$.pipe(map(root => [root]));
+        return root$.pipe(map((root) => [root]));
 
       case 'add':
         return combineLatest([root$, t('addDistributor')]).pipe(
-          map(([root, add]) => [
-            root,
-            { path: 'mydistributors/add', name: add }
-          ])
+          map(([root, add]) => [root, { path: 'mydistributors/add', name: add }])
         );
 
       case 'recommendSupplier':
-        return combineLatest([
-          root$,
-          t('addDistributor'),
-          t('addDistributors.recommendSupplier')
-        ]).pipe(
-          map(([root, add, recommend]) => [
-            root,
-            { path: 'mydistributors/add', name: add },
-            { name: recommend }
-          ])
+        return combineLatest([root$, t('addDistributor'), t('addDistributors.recommendSupplier')]).pipe(
+          map(([root, add, recommend]) => [root, { path: 'mydistributors/add', name: add }, { name: recommend }])
         );
 
       default:
         // Fallback: just show root; extend here for future segments
-        return root$.pipe(map(root => [root]));
+        return root$.pipe(map((root) => [root]));
     }
   }
 }

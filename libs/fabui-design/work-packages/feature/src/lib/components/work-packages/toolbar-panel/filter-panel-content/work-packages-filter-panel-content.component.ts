@@ -1,4 +1,15 @@
-import { ChangeDetectionStrategy, Component, signal, output, computed, input, effect, inject, ViewChild, ElementRef } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  signal,
+  output,
+  computed,
+  input,
+  effect,
+  inject,
+  ViewChild,
+  ElementRef,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   FilterPanelConfig,

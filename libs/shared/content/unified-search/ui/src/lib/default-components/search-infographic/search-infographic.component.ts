@@ -4,7 +4,7 @@ import { Component, Input, OnInit } from '@angular/core';
   selector: 'mep-search-infographic',
   templateUrl: './search-infographic.component.html',
   styleUrls: ['./search-infographic.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class SearchInfographicComponent implements OnInit {
   @Input() title: string;

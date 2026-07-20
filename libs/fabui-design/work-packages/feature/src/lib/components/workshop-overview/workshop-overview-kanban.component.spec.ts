@@ -19,10 +19,7 @@ import {
 import { FeatureVisibilityService } from '@hcworkspace/fabui-design/shared/util';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { WpFocusContextService } from '@hcworkspace/fabui-design/shared/data-access';
-import {
-  StageColumnData,
-  WorkshopOverviewKanbanComponent,
-} from './workshop-overview-kanban.component';
+import { StageColumnData, WorkshopOverviewKanbanComponent } from './workshop-overview-kanban.component';
 
 function baseWp(overrides: Partial<WorkPackage> = {}): WorkPackage {
   return {
@@ -90,10 +87,9 @@ describe('WorkshopOverviewKanbanComponent', () => {
   };
 
   const workflowServiceMock = {
-    getOrderedCheckpointsForWorkflow: jest.fn().mockReturnValue([
-      { checkpoint: cuttingCheckpoint },
-      { checkpoint: shippingCheckpoint },
-    ]),
+    getOrderedCheckpointsForWorkflow: jest
+      .fn()
+      .mockReturnValue([{ checkpoint: cuttingCheckpoint }, { checkpoint: shippingCheckpoint }]),
     getWorkflowForWorkArea: jest.fn().mockReturnValue({ id: 'wf-copper' }),
   };
 
@@ -134,7 +130,13 @@ describe('WorkshopOverviewKanbanComponent', () => {
         { provide: ShopStructureService, useValue: shopStructureMock },
         { provide: CheckpointService, useValue: checkpointServiceMock },
         { provide: WorkflowService, useValue: workflowServiceMock },
-        { provide: StatusRollupService, useValue: { isBottleneck: jest.fn().mockReturnValue(false), getWorkPackageShopStatus: jest.fn().mockReturnValue('queued') } },
+        {
+          provide: StatusRollupService,
+          useValue: {
+            isBottleneck: jest.fn().mockReturnValue(false),
+            getWorkPackageShopStatus: jest.fn().mockReturnValue('queued'),
+          },
+        },
         { provide: AssemblyFacade, useValue: assemblyFacadeMock },
         { provide: WpFocusContextService, useValue: { navigateWorkPackageToFocusPage: jest.fn() } },
         { provide: Router, useValue: { navigate: jest.fn() } },
@@ -155,9 +157,7 @@ describe('WorkshopOverviewKanbanComponent', () => {
   });
 
   it('should populate stage lanes from scoped work packages', () => {
-    assemblyFacadeMock.allAssemblies$ = of([
-      { id: 'assy-1', name: 'Spool 1', workPackageId: 'wp-1' },
-    ] as never[]);
+    assemblyFacadeMock.allAssemblies$ = of([{ id: 'assy-1', name: 'Spool 1', workPackageId: 'wp-1' }] as never[]);
     checkpointServiceMock.getCurrentCheckpointForAssembly.mockReturnValue('cp-cutting');
     checkpointServiceMock.getAssemblyStatus.mockReturnValue({ status: 'InProgress' });
 
@@ -185,8 +185,30 @@ describe('WorkshopOverviewKanbanComponent', () => {
   it('should count only visible lanes for in-progress mode', () => {
     const stage: StageColumnData = {
       checkpoint: cuttingCheckpoint,
-      queued: [{ workPackage: baseWp(), projectName: 'P', projectColor: '#000', assemblyCount: 1, bottleneck: false, dueLabel: null, dueUrgency: null, lane: 'queued' }],
-      inProgress: [{ workPackage: baseWp({ id: 'wp-2' }), projectName: 'P', projectColor: '#000', assemblyCount: 1, bottleneck: false, dueLabel: null, dueUrgency: null, lane: 'in-progress' }],
+      queued: [
+        {
+          workPackage: baseWp(),
+          projectName: 'P',
+          projectColor: '#000',
+          assemblyCount: 1,
+          bottleneck: false,
+          dueLabel: null,
+          dueUrgency: null,
+          lane: 'queued',
+        },
+      ],
+      inProgress: [
+        {
+          workPackage: baseWp({ id: 'wp-2' }),
+          projectName: 'P',
+          projectColor: '#000',
+          assemblyCount: 1,
+          bottleneck: false,
+          dueLabel: null,
+          dueUrgency: null,
+          lane: 'in-progress',
+        },
+      ],
       hold: [],
     };
 
@@ -199,8 +221,30 @@ describe('WorkshopOverviewKanbanComponent', () => {
   it('should count only visible lanes for queued mode', () => {
     const stage: StageColumnData = {
       checkpoint: cuttingCheckpoint,
-      queued: [{ workPackage: baseWp(), projectName: 'P', projectColor: '#000', assemblyCount: 1, bottleneck: false, dueLabel: null, dueUrgency: null, lane: 'queued' }],
-      inProgress: [{ workPackage: baseWp({ id: 'wp-2' }), projectName: 'P', projectColor: '#000', assemblyCount: 1, bottleneck: false, dueLabel: null, dueUrgency: null, lane: 'in-progress' }],
+      queued: [
+        {
+          workPackage: baseWp(),
+          projectName: 'P',
+          projectColor: '#000',
+          assemblyCount: 1,
+          bottleneck: false,
+          dueLabel: null,
+          dueUrgency: null,
+          lane: 'queued',
+        },
+      ],
+      inProgress: [
+        {
+          workPackage: baseWp({ id: 'wp-2' }),
+          projectName: 'P',
+          projectColor: '#000',
+          assemblyCount: 1,
+          bottleneck: false,
+          dueLabel: null,
+          dueUrgency: null,
+          lane: 'in-progress',
+        },
+      ],
       hold: [],
     };
 
@@ -268,9 +312,7 @@ describe('WorkshopOverviewKanbanComponent', () => {
   });
 
   it('should render lifecycle status badge on work package cards', () => {
-    assemblyFacadeMock.allAssemblies$ = of([
-      { id: 'assy-1', name: 'Spool 1', workPackageId: 'wp-1' },
-    ] as never[]);
+    assemblyFacadeMock.allAssemblies$ = of([{ id: 'assy-1', name: 'Spool 1', workPackageId: 'wp-1' }] as never[]);
     checkpointServiceMock.getCurrentCheckpointForAssembly.mockReturnValue('cp-cutting');
     checkpointServiceMock.getAssemblyStatus.mockReturnValue({ status: 'InProgress' });
 

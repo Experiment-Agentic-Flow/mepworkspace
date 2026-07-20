@@ -280,7 +280,7 @@ export class FlexGridUpdatableWrapper {
   // this does not include dummy rows
   get rowCount(): number {
     let count = 0;
-    this._flexGrid.rows.forEach(row => {
+    this._flexGrid.rows.forEach((row) => {
       if (ViewRow.isDataItemRow(row)) {
         ++count;
       }
@@ -309,7 +309,7 @@ export class FlexGridUpdatableWrapper {
       let wjColumn = this._flexGrid.columns[index];
       if (!wjColumn || wjColumn.name != column.fieldName) {
         // but if they are not, find by unique name/fieldName
-        wjColumn = this._flexGrid.columns.find((c) => c.name === column.fieldName)
+        wjColumn = this._flexGrid.columns.find((c) => c.name === column.fieldName);
       }
 
       // it is possible that the column is not found while the grid is getting set up, no worries
@@ -745,7 +745,7 @@ export class FlexGridUpdatableWrapper {
             level = groupRow.level + 1;
           }
         } else if (viewState.itemsHaveLevels) {
-          if (typeof row.dataItem.level == "number") {
+          if (typeof row.dataItem.level == 'number') {
             level = row.dataItem.level;
           }
         }
@@ -759,12 +759,12 @@ export class FlexGridUpdatableWrapper {
           level = groupRow.level;
         }
 
-        let color = "black";
-        let weight = "normal";
-        let textIndent = "0px"
+        let color = 'black';
+        let weight = 'normal';
+        let textIndent = '0px';
 
         if (column.fieldName === viewState.getDescriptionOrNameFieldName()) {
-          textIndent = "" + (level * 20) + "px";
+          textIndent = '' + level * 20 + 'px';
         }
 
         // TODO:
@@ -776,9 +776,9 @@ export class FlexGridUpdatableWrapper {
           //let increment = 10;
           const increment = 30 / viewState.getDetailItemLevel();
 
-          const lightness = starting + (level * increment);
+          const lightness = starting + level * increment;
           color = `hsl(240, 75%, ${lightness}%)`;
-          weight = "bold";
+          weight = 'bold';
         }
 
         cell.style.color = color;
@@ -792,7 +792,7 @@ export class FlexGridUpdatableWrapper {
             }
           });
 
-          if (overrideStyle.fontStyle === "italic" && column.align === "right") {
+          if (overrideStyle.fontStyle === 'italic' && column.align === 'right') {
             if (cell.textContent && cell.textContent.trim()) {
               // TODO: someone who is good at CSS need sto figure out a way to fix clipping of right-justified italic text
               // https://stackoverflow.com/questions/26146549/chrome-cuts-off-parts-of-type-on-the-left-firefox-and-ie-display-fine-chrome-b/26147290#26147290

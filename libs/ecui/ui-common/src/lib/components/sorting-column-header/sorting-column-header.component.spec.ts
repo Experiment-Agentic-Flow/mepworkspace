@@ -14,9 +14,13 @@ import { SortingColumnHeadersLogic } from './sorting-column-headers-logic';
 describe('SortingColumnHeaderComponent', () => {
   let component: SortingColumnHeaderComponent<object>;
   let fixture: ComponentFixture<SortingColumnHeaderComponent<object>>;
-  const rows: object[] = [{ name: 'dog', qty: 3 }, { name: 'cat', qty: 2 }, { name: 'rabbit', qty: 0 }];
+  const rows: object[] = [
+    { name: 'dog', qty: 3 },
+    { name: 'cat', qty: 2 },
+    { name: 'rabbit', qty: 0 },
+  ];
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     jest.resetAllMocks();
     await TestBed.configureTestingModule({
       imports: [
@@ -30,14 +34,12 @@ describe('SortingColumnHeaderComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
-        TranslocoLocaleModule
+        TranslocoLocaleModule,
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
     fixture = TestBed.createComponent<SortingColumnHeaderComponent<object>>(SortingColumnHeaderComponent);
     component = fixture.componentInstance;
@@ -47,7 +49,8 @@ describe('SortingColumnHeaderComponent', () => {
   });
 
   describe('component creation', () => {
-    it('should create', () => { // COVERAGE_ONLY
+    it('should create', () => {
+      // COVERAGE_ONLY
       expect(component).toBeDefined();
     });
 

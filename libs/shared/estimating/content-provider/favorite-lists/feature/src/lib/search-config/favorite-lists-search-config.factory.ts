@@ -25,7 +25,7 @@ export class FavoriteListsSearchConfigFactory {
     private listManagementSearchAdapterFactory: ListManagementSearchAdapterFactory,
     private translocoService: TranslocoService,
     private columnFactory: ColumnFactory,
-    private authenticateApi: AuthenticateApi,
+    private authenticateApi: AuthenticateApi
   ) {
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
   }
@@ -45,7 +45,7 @@ export class FavoriteListsSearchConfigFactory {
             listCategories,
             sourceFilters,
             undefined,
-            'orderKey',
+            'orderKey'
           ),
           providerName,
           providerKey: FAVORITE_LISTS_PROVIDER_KEY,
@@ -55,12 +55,12 @@ export class FavoriteListsSearchConfigFactory {
                 gridOptions: createGridOptions({
                   columns,
                   stateStoring: {
-                      enabled: true,
-                      type: 'custom',
-                      customSave: createLocalStorageSave({ storageKey: gridStoreKey }),
-                      customLoad: createLocalStorageLoad({ storageKey: gridStoreKey }),
-                    },
-               }),
+                    enabled: true,
+                    type: 'custom',
+                    customSave: createLocalStorageSave({ storageKey: gridStoreKey }),
+                    customLoad: createLocalStorageLoad({ storageKey: gridStoreKey }),
+                  },
+                }),
                 beginYourSearchTextTitle,
                 beginYourSearchTextMessage,
               },

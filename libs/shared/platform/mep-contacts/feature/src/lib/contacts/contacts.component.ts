@@ -23,7 +23,7 @@ import { ContactsPanelComponent } from '../contacts-panel/contacts-panel.compone
   selector: 'mep-contacts',
   templateUrl: './contacts.component.html',
   styleUrls: ['./contacts.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class ContactsComponent implements OnInit, CanComponentDeactivate, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();

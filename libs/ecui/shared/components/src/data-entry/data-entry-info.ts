@@ -1,11 +1,12 @@
-import { DataEntryMode, DataType, AlignText, ValueToText } from "@hcworkspace/ecui/utils-common-model";
+import { DataEntryMode, DataType, AlignText, ValueToText } from '@hcworkspace/ecui/utils-common-model';
 import { TextInputLogicMode } from '@hcworkspace/ecui/ui-common';
-import { TextInputRules } from "@hcworkspace/ecui/utils-common";
+import { TextInputRules } from '@hcworkspace/ecui/utils-common';
 
-export class DataEntryInfo { // TODO: restore: implements ColumnInfo {
+export class DataEntryInfo {
+  // TODO: restore: implements ColumnInfo {
   fieldName: string;
   fieldDisplayName: string;
-  dataTestField?: string = "";
+  dataTestField?: string = '';
   dataType: DataType;
   align: AlignText;
   width: any;
@@ -29,12 +30,13 @@ export class DataEntryInfo { // TODO: restore: implements ColumnInfo {
     dataType: DataType,
     fieldDisplayName: string,
     width: any = 60,
-    align: AlignText = "left",
+    align: AlignText = 'left',
     format?: string,
     textInputLogicMode?: TextInputLogicMode,
     textInputRules?: TextInputRules,
     isReadOnly: boolean = false,
-    valueToTextMap?: ValueToText[]) {
+    valueToTextMap?: ValueToText[]
+  ) {
     //this.index = index;
     this.dataEntryMode = dataEntryMode;
     this.dataType = dataType;
@@ -43,13 +45,12 @@ export class DataEntryInfo { // TODO: restore: implements ColumnInfo {
     this.width = width;
     this.align = align;
     this.isReadOnly = isReadOnly;
-    this.format = format ? format : "";
+    this.format = format ? format : '';
     this.hidden = false;
     this.nonEditable = false;
     this.locked = false;
     this.visible = true;
     this.textInputRules = textInputRules;
-    this.textInputLogicMode = textInputLogicMode,
-    this.valueToTextMap = valueToTextMap;
+    ((this.textInputLogicMode = textInputLogicMode), (this.valueToTextMap = valueToTextMap));
   }
 }

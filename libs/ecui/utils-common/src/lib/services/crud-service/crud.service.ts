@@ -9,7 +9,11 @@ import { JsonPatch } from './json-patch';
 export class CrudService {
   // serviceUri: Value like "http://localhost:49792" to be injected from config svc, for given type (and its related ones like item to library)
   // area: E.g. libraries. Must match of controller's
-  constructor(serviceUri: string, area: string, protected client: HttpClient) {
+  constructor(
+    serviceUri: string,
+    area: string,
+    protected client: HttpClient
+  ) {
     // TODO: Move costlibraries to micro services in case they have different URI
     this.apiUri = `${serviceUri}/${area}`;
   }

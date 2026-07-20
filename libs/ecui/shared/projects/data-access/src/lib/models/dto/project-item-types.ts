@@ -6,5 +6,5 @@
   AssociatedDocs = 4,
   EstimateFolder = 5,
   Folder = 6,
-  File = 7
+  File = 7,
 }

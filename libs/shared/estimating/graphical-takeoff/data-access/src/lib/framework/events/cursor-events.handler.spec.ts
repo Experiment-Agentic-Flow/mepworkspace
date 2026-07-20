@@ -93,7 +93,10 @@ describe('CursorEventsHandler', () => {
 
       callback(fabricEvent);
 
-      expect(processor.onMouseOver).toHaveBeenCalledWith(fabricEvent.e as MouseEvent, fabricEvent.target as FabricObject);
+      expect(processor.onMouseOver).toHaveBeenCalledWith(
+        fabricEvent.e as MouseEvent,
+        fabricEvent.target as FabricObject
+      );
     });
 
     it('should bind mouse:move', () => {

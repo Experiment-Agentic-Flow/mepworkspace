@@ -9,7 +9,10 @@ import { MepAuthenticateFacade } from '../+state/mep-authenticate.facade';
   providedIn: 'root',
 })
 export class HttpInterceptService implements HttpInterceptor {
-  constructor(private mepAuthenticateFacade: MepAuthenticateFacade, private translocoService: TranslocoService) {}
+  constructor(
+    private mepAuthenticateFacade: MepAuthenticateFacade,
+    private translocoService: TranslocoService
+  ) {}
 
   intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
     // Azure Blob Storage API requires that no "Authorization" be present
