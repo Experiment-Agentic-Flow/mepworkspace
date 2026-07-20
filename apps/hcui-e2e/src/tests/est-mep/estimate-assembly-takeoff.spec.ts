@@ -44,11 +44,12 @@ test.describe("Estimate Assembly Takeoff (UI)", () => {
 
   test("take off a length+count Trimble assembly and verify audit-trail row", async ({
     page,
+    envConfig,
     sharedTakeoffEstimate,
     estimatesApi,
     lineItemCleanup,
   }) => {
-    const assemblyName = '1 1/2" PVC in Slab - 3 #1 THHN Copper';
+    const assemblyName = envConfig.testData.trimbleAssemblyNameLength;
     const length = "10";
     const count = "5";
 

@@ -312,7 +312,7 @@ test.describe(
 
     test(
       "drills into Trimble Recommendations - Electrical, takes off the first leaf item via canvas annotation, and verifies the audit trail",
-      async ({ page, estimatesApi, sharedDrawingTakeoffEstimate }) => {
+      async ({ page, envConfig, estimatesApi, sharedDrawingTakeoffEstimate }) => {
         // Assign BEFORE any UI step so `afterEach` can still delete the line
         // item if the test throws during navigation (HON-38505 pattern).
         estimateIdForCleanup = sharedDrawingTakeoffEstimate.estimateId;
@@ -324,7 +324,7 @@ test.describe(
         // industry user has this row; if it's missing the test fails as a
         // pre-condition failure (account region mismatch), not a takeoff
         // failure (HON-38431 rationale preserved here).
-        const seededRootName = "Trimble Recommendations - Electrical";
+        const seededRootName = envConfig.testData.trimbleRecommendationsRootName;
 
         // -----------------------------------------------------------------------
         // Step 1 — [Via fixture] Drawing-bearing estimate is pre-provisioned by

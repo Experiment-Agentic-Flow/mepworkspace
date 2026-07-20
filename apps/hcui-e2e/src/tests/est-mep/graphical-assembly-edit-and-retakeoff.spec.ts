@@ -266,6 +266,7 @@ test.describe("Assembly Edit + Re-Takeoff — Drawing-Bearing Estimate", () => {
 
   test("edit a count assembly on a drawing-bearing estimate and re-take it off from Estimate Assemblies tab", async ({
     page,
+    envConfig,
     estimatesApi,
     sharedDrawingTakeoffEstimate,
   }) => {
@@ -286,7 +287,7 @@ test.describe("Assembly Edit + Re-Takeoff — Drawing-Bearing Estimate", () => {
 
     // Verbatim catalog entry. Re-check if the Trimble Assemblies catalog
     // renames this entry — the search in Step 3 surfaces a clear failure.
-    const assemblyDescription = '1 x 15A S/P Switch (1/2" EMT)';
+    const assemblyDescription = envConfig.testData.trimbleAssemblyNameCount;
 
     // The " - Estimate Assembly" suffix flips the assembly's catalog from
     // TrimbleAssemblies → EstimateAssembly so the row appears in the

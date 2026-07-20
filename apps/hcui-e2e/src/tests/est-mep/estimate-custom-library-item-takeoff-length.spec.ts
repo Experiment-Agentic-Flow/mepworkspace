@@ -146,6 +146,7 @@ test.describe("Estimate Items Tab — Custom Library length-based takeoff (UI)",
 
   test("take off a length-based Custom Library item and verify audit-trail row", async ({
     page,
+    envConfig,
     sharedTakeoffEstimate,
     customLibrariesApi,
   }) => {
@@ -188,7 +189,7 @@ test.describe("Estimate Items Tab — Custom Library length-based takeoff (UI)",
     //     audit-trail `labor` column. Produces a non-trivial
     //     `laborTotal` once multiplied by the length quantity.
     const catalogNumber = `CL-LEN-${runId}`;
-    const sizeString = "1/2 in";
+    const sizeString = envConfig.testData.customLibrarySizeString;
     const unitPrice = 25.5;
     const discountMultiplier = 1;
     const priceQuantity = 1;

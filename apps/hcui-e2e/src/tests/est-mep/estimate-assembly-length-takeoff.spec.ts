@@ -56,11 +56,12 @@ test.describe("Estimate Assembly Length Takeoff (UI)", () => {
 
   test("take off a length-only Trimble assembly and verify audit-trail row", async ({
     page,
+    envConfig,
     sharedTakeoffEstimate,
     estimatesApi,
     lineItemCleanup,
   }) => {
-    const assemblyName = '12 x 3" EB Duct Bank';
+    const assemblyName = envConfig.testData.trimbleAssemblyNameDuct;
     const length = "10";
 
     const { auditTrail, rowCountBefore, parentDescription } =

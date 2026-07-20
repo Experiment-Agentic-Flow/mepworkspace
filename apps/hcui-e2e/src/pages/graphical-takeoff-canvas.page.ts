@@ -6,6 +6,22 @@ import { type Page, type Response as PlaywrightResponse } from "@playwright/test
 import { BasePage } from "./base.page";
 
 /**
+ * Named coordinates for `placeCountAnnotations()`'s click layout, extracted
+ * from the previously inline magic numbers so the annotation geometry has
+ * a single, documented source of truth.
+ */
+const CANVAS_ANNOTATION_CONFIG = {
+  /** px left of center to start the first annotation in a row. */
+  xOffsetFromCenter: 50,
+  /** px between annotations in the same row. */
+  xStep: 50,
+  /** px below center for the first call's row. */
+  yOffsetFromCenter: 0,
+  /** px between rows across successive calls (keeps re-takeoff clicks clear of prior seed annotations). */
+  yRowSpacing: 60,
+} as const;
+
+/**
  * Page Object for the Fabric.js graphical-takeoff canvas surface.
  *
  * Centralises the repeated canvas interaction pattern shared by:
@@ -187,11 +203,15 @@ export class GraphicalTakeoffCanvasPage extends BasePage {
     // annotations close to the center and well clear of either side panel.
     // Each call occupies its own horizontal row (60 px apart) so re-takeoff
     // clicks never coincide with seed annotation circles from a prior call.
-    const xStart = bbox.x + Math.floor(bbox.width / 2) - 50;
-    const yBase = bbox.y + Math.floor(bbox.height / 2) + this._callCount * 60;
+    const xStart = bbox.x + Math.floor(bbox.width / 2) - CANVAS_ANNOTATION_CONFIG.xOffsetFromCenter;
+    const yStart =
+      bbox.y +
+      Math.floor(bbox.height / 2) +
+      CANVAS_ANNOTATION_CONFIG.yOffsetFromCenter +
+      this._callCount * CANVAS_ANNOTATION_CONFIG.yRowSpacing;
     const offsets = Array.from({ length: count }, (_, i) => ({
-      x: xStart + i * 50,
-      y: yBase,
+      x: xStart + i * CANVAS_ANNOTATION_CONFIG.xStep,
+      y: yStart,
     }));
 
     for (const { x, y } of offsets) {

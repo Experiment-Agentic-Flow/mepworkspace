@@ -57,11 +57,12 @@ test.describe("Estimate Assembly Count Takeoff (UI)", () => {
 
   test("take off a count-only Trimble assembly and verify audit-trail row", async ({
     page,
+    envConfig,
     sharedTakeoffEstimate,
     estimatesApi,
     lineItemCleanup,
   }) => {
-    const assemblyName = '1 x 15A S/P Switch (1/2" EMT)';
+    const assemblyName = envConfig.testData.trimbleAssemblyNameCount;
     const count = "5";
 
     const { auditTrail, rowCountBefore, parentDescription } =

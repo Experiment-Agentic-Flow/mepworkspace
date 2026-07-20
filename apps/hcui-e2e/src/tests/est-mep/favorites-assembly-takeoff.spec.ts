@@ -10,6 +10,7 @@ import { AllEstimatesPage } from "../../pages/all-estimates.page";
 import { EstimatePage } from "../../pages/estimate.page";
 import type { AuditTrailGridPage } from "../../pages/audit-trail-grid.page";
 import type { IEstimateLineItem } from "../../core/configuration/types";
+import { ConfigurationHelper } from "../../core/configuration/configuration-helper";
 import { generateRunId } from "../../utils/run-id";
 import { FAVOURITE_LIST_DESCRIPTION_PREFIX } from "../../apis/favorites/favorites";
 
@@ -121,7 +122,12 @@ test.describe("HON-38428 — Favourites tab assembly takeoff", () => {
   // catalog name HON-38340 already validates against the Assemblies
   // tab flow, so the Topaz catalog id is known to be resolvable for
   // the test customer's region (US/CA Electrical NA).
-  const assemblyName = '1 1/2" PVC in Slab - 3 #1 THHN Copper';
+  //
+  // Read via the `ConfigurationHelper` static accessor (not the `envConfig`
+  // fixture) because this constant is evaluated at `describe` scope, before
+  // any test/fixture context exists. Inside a test body, prefer the
+  // `envConfig` fixture instead.
+  const assemblyName = ConfigurationHelper.environmentConfiguration.testData.trimbleAssemblyNameLength;
 
   // Length + count match HON-38340's values. Aligning these is
   // intentional — if a future regression breaks the assembly takeoff

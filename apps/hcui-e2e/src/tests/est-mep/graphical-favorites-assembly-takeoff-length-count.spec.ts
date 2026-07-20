@@ -13,6 +13,7 @@ import { EstimatePage } from "../../pages/estimate.page";
 import { GraphicalTakeoffCanvasPage } from "../../pages/graphical-takeoff-canvas.page";
 import { generateRunId } from "../../utils/run-id";
 import { FAVOURITE_LIST_DESCRIPTION_PREFIX } from "../../apis/favorites/favorites";
+import { ConfigurationHelper } from "../../core/configuration/configuration-helper";
 
 /** Convenience alias — avoids repeating the class-qualified name at every call site. */
 const normalize = AuditTrailGridPage.normalizeCellText;
@@ -22,8 +23,13 @@ const normalize = AuditTrailGridPage.normalizeCellText;
  * list, and take off. Same assembly as HON-38428 (`favorites-assembly-takeoff.
  * spec.ts`) so the Topaz catalog id is known to be resolvable for the test
  * customer's region (US/CA Electrical NA).
+ *
+ * Read via the `ConfigurationHelper` static accessor (not the `envConfig`
+ * fixture) because this constant is evaluated at module scope, before any
+ * test/fixture context exists. Inside a test body, prefer the `envConfig`
+ * fixture instead.
  */
-const ASSEMBLY_NAME = '1 1/2" PVC in Slab - 3 #1 THHN Copper';
+const ASSEMBLY_NAME = ConfigurationHelper.environmentConfiguration.testData.trimbleAssemblyNameLength;
 
 /**
  * Number of count-circle annotations placed on the canvas in Step 6.

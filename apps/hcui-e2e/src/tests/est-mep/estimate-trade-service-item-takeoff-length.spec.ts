@@ -128,6 +128,7 @@ test.describe("Estimate Items Tab — Trade Service length-based takeoff (UI)", 
 
   test("take off a length-based Trade Service item and verify audit-trail row", async ({
     page,
+    envConfig,
     sharedTakeoffEstimate,
   }) => {
     // Assigned BEFORE any UI step so `afterEach` can still delete the
@@ -142,7 +143,7 @@ test.describe("Estimate Items Tab — Trade Service length-based takeoff (UI)", 
     // itemDescription is supplied by the catalog, not by the test.
     // We capture that description from the create POST response
     // (below) and use it to match the audit-trail row.
-    const searchTerm = "THHN-2-RED-STR-AL-1000R";
+    const searchTerm = envConfig.testData.tradeServiceLengthCatalogNumber;
     // Numeric constant so fillLength(String(lengthQuantity)) and
     // extraInvariants: { length: lengthQuantity } share a single
     // source of truth — no Number("...") conversion needed.

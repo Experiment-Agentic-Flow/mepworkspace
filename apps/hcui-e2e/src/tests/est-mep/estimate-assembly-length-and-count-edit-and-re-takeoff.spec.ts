@@ -82,6 +82,7 @@ test.describe("Estimate Assembly Length + Count Edit + Re-Takeoff (UI)", () => {
 
   test("edit a length+count assembly takeoff and re-take it off from Estimate Assemblies tab", async ({
     page,
+    envConfig,
     sharedTakeoffEstimate,
     estimatesApi,
     lineItemCleanup,
@@ -104,7 +105,7 @@ test.describe("Estimate Assembly Length + Count Edit + Re-Takeoff (UI)", () => {
 
     // Length+count composite assembly. Both length and count inputs are
     // enabled for this assembly type.
-    const assemblyDescription = '1 1/2" PVC in Slab - 3 #1 THHN Copper';
+    const assemblyDescription = envConfig.testData.trimbleAssemblyNameLength;
 
     // " - Estimate Assembly" suffix mirrors HON-38421/38422 convention:
     // self-documenting in screenshots, ASCII-only, no collision with the

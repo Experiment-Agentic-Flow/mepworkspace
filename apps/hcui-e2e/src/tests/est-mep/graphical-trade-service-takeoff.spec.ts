@@ -10,6 +10,7 @@ import { AllEstimatesPage } from "../../pages/all-estimates.page";
 import { AuditTrailGridPage } from "../../pages/audit-trail-grid.page";
 import { EstimatePage } from "../../pages/estimate.page";
 import { GraphicalTakeoffCanvasPage } from "../../pages/graphical-takeoff-canvas.page";
+import { ConfigurationHelper } from "../../core/configuration/configuration-helper";
 
 /**
  * Catalog number for the Trade Service item taken off in this test.
@@ -20,8 +21,13 @@ import { GraphicalTakeoffCanvasPage } from "../../pages/graphical-takeoff-canvas
  * description is catalog-supplied; we do NOT know it in advance,
  * so the audit-trail scan keys on catalog, drawingId, count, and
  * length rather than description.
+ *
+ * Read via the `ConfigurationHelper` static accessor (not the `envConfig`
+ * fixture) because this constant is evaluated at module scope, before any
+ * test/fixture context exists. Inside a test body, prefer the `envConfig`
+ * fixture instead.
  */
-const SEARCH_TERM = "TP7102";
+const SEARCH_TERM = ConfigurationHelper.environmentConfiguration.testData.tradeServiceCountCatalogNumber;
 
 test.describe("Graphical Trade Service Item Takeoff — Drawing-Bearing Estimate (UI)", () => {
   // 10-minute budget: drawing background load can take up to 60 s on
