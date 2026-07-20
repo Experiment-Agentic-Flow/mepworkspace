@@ -41,7 +41,7 @@ describe('AddImageComponent', () => {
         { provide: EstimatesFacade, useValue: estimatesFacade },
         { provide: ImageAnnotationProcessor, useValue: imageAnnotationProcessor },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     });
   });

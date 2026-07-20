@@ -376,9 +376,7 @@ describe('VersionDrawingsEffects', () => {
       actions$ = of(
         restoreDrawingVersion({ drawingTobeRestoredId: 'drawing-to-restore', currentDrawingId: 'current-drawing' })
       );
-      const serviceSpy = jest
-        .spyOn(versionDrawingsService, 'restoreDrawingVersion')
-        .mockReturnValue(of(undefined));
+      const serviceSpy = jest.spyOn(versionDrawingsService, 'restoreDrawingVersion').mockReturnValue(of(undefined));
 
       const effects: VersionDrawingsEffects = TestBed.inject(VersionDrawingsEffects);
       const result = await firstValueFrom(effects.restoreDrawingVersion$);

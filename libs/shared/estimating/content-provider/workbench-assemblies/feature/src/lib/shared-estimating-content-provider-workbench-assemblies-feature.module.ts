@@ -14,7 +14,7 @@ import { WorkbenchAssembliesApiService } from './api-services/workbench-assembli
       useFactory: featureScopeFactory,
       multi: true,
     },
-    { provide: WorkbenchAssembliesApi, useExisting: WorkbenchAssembliesApiService }
+    { provide: WorkbenchAssembliesApi, useExisting: WorkbenchAssembliesApiService },
   ],
 })
 export class SharedEstimatingContentProviderWorkbenchAssembliesFeatureModule {}

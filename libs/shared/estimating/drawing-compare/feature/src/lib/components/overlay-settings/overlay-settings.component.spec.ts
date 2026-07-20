@@ -34,8 +34,9 @@ describe('OverlaySettingsComponent', () => {
         MockComponent(ColorPickerInputComponent),
         MockDirective(ColorPickerDirective),
       ],
-      providers: [{ provide: OverlaySettingsService, useFactory: () => overlaySettingsService },
-        provideZoneChangeDetection()
+      providers: [
+        { provide: OverlaySettingsService, useFactory: () => overlaySettingsService },
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });

@@ -21,7 +21,7 @@ describe('SymbolPoints Selectors', () => {
       symbolPoints: {
         allSymbolPoints: null,
         selectedCompanySymbolPointIds: null,
-        selectedDefaultSymbolPointIds: null
+        selectedDefaultSymbolPointIds: null,
       },
     };
   });

@@ -25,14 +25,9 @@ describe('LinkEstimateWithoutProjectComponent', () => {
         }),
         RouterTestingModule,
       ],
-      declarations: [
-        LinkEstimateWithoutProjectComponent,
-        MockComponent(SetProjectComponent),
-      ],
+      declarations: [LinkEstimateWithoutProjectComponent, MockComponent(SetProjectComponent)],
 
-      providers: [{ provide: TranslocoService },
-        provideZoneChangeDetection()
-      ],
+      providers: [{ provide: TranslocoService }, provideZoneChangeDetection()],
     }).compileComponents();
   });
 

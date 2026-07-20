@@ -179,16 +179,16 @@
             </button>
 
             <dx-tooltip
-            [target]="retryImportButton"
-            position="top"
-            showEvent="dxhoverstart"
-            hideEvent="dxhoverend"
-            [hideOnOutsideClick]="false"
-          >
-            <div *dxTemplate="let data of 'content'">
-              <p>{{ t('retryImport') }}</p>
-            </div>
-          </dx-tooltip>
+              [target]="retryImportButton"
+              position="top"
+              showEvent="dxhoverstart"
+              hideEvent="dxhoverend"
+              [hideOnOutsideClick]="false"
+            >
+              <div *dxTemplate="let data of 'content'">
+                <p>{{ t('retryImport') }}</p>
+              </div>
+            </dx-tooltip>
           }
 
           <button

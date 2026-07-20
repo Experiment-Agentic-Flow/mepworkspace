@@ -144,7 +144,9 @@ describe('TopazAssembliesSearchConfigFactory', () => {
         const subject = TestBed.inject(TopazAssembliesSearchConfigFactory);
         subject.getSearchConfig(provider).subscribe((result) => (searchConfig = result));
 
-        expect(searchConfig.components.resultsComponent.componentConfig.detailsOptions.columns).toEqual(expectedColumns);
+        expect(searchConfig.components.resultsComponent.componentConfig.detailsOptions.columns).toEqual(
+          expectedColumns
+        );
       });
     });
   });

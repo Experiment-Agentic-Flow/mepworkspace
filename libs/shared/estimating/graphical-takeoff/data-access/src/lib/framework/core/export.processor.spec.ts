@@ -647,7 +647,8 @@ describe('ExportProcessor', () => {
         { includeHorizontalLengths: true }
       );
       expect(decoration.bindObjectDecorationsForExport).toHaveBeenCalledWith(
-        expect.anything(), undefined,
+        expect.anything(),
+        undefined,
         expect.objectContaining({ showSegmentLengths: 'always' })
       );
       await exportProcessor.createCanvasForExport(
@@ -658,7 +659,8 @@ describe('ExportProcessor', () => {
         { includeHorizontalLengths: false }
       );
       expect(decoration.bindObjectDecorationsForExport).toHaveBeenCalledWith(
-        expect.anything(), undefined,
+        expect.anything(),
+        undefined,
         expect.objectContaining({ showSegmentLengths: 'never' })
       );
       await exportProcessor.createCanvasForExport(
@@ -671,7 +673,8 @@ describe('ExportProcessor', () => {
         }
       );
       expect(decoration.bindObjectDecorationsForExport).toHaveBeenCalledWith(
-        expect.anything(), undefined,
+        expect.anything(),
+        undefined,
         expect.objectContaining({ showSegmentLengths: undefined })
       );
     });
@@ -730,7 +733,8 @@ describe('ExportProcessor', () => {
         { includeVerticalLengths: true }
       );
       expect(decoration.bindObjectDecorationsForExport).toHaveBeenCalledWith(
-        expect.anything(), undefined,
+        expect.anything(),
+        undefined,
         expect.objectContaining({ showVerticalLengths: 'always' })
       );
       await exportProcessor.createCanvasForExport(
@@ -741,7 +745,8 @@ describe('ExportProcessor', () => {
         { includeVerticalLengths: false }
       );
       expect(decoration.bindObjectDecorationsForExport).toHaveBeenCalledWith(
-        expect.anything(), undefined,
+        expect.anything(),
+        undefined,
         expect.objectContaining({ showVerticalLengths: 'whenSelected' })
       );
 
@@ -755,7 +760,8 @@ describe('ExportProcessor', () => {
         }
       );
       expect(decoration.bindObjectDecorationsForExport).toHaveBeenCalledWith(
-        expect.anything(), undefined,
+        expect.anything(),
+        undefined,
         expect.objectContaining({ showVerticalLengths: undefined })
       );
     });
@@ -894,11 +900,17 @@ describe('ExportProcessor', () => {
       expect(canvas.setWidth).toHaveBeenCalledWith(640);
       expect(canvas.setHeight).toHaveBeenCalledWith(840);
       expect(ActiveCanvas.applyImageOptions).toHaveBeenCalledWith(overlayImage, mockOverlay.revisedDrawingMatrix, 0);
-      expect(ActiveCanvas.applyColorToImage).toHaveBeenCalledWith(overlayImage, defaultData.overlaySettings.revisedDrawingColor);
+      expect(ActiveCanvas.applyColorToImage).toHaveBeenCalledWith(
+        overlayImage,
+        defaultData.overlaySettings.revisedDrawingColor
+      );
       expect(ActiveCanvas.removeWhiteFromImage).toHaveBeenCalledWith(overlayImage);
 
       expect(ActiveCanvas.applyImageOptions).toHaveBeenCalledWith(backgroundImage, mockOverlay.initialDrawingMatrix, 0);
-      expect(ActiveCanvas.applyColorToImage).toHaveBeenCalledWith(backgroundImage, defaultData.overlaySettings.initialDrawingColor);
+      expect(ActiveCanvas.applyColorToImage).toHaveBeenCalledWith(
+        backgroundImage,
+        defaultData.overlaySettings.initialDrawingColor
+      );
       expect(ActiveCanvas.setCanvasTextureSize).toHaveBeenCalledWith([backgroundImage, overlayImage]);
     });
 

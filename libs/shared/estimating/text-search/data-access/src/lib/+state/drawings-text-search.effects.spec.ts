@@ -18,16 +18,7 @@ describe('DrawingsTextSearchEffects', () => {
     {
       drawingId: 'd1',
       fileKey: 'key1',
-      boundingBox: [0, 0, 10, 0, 10, 10, 0, 10] as [
-        number,
-        number,
-        number,
-        number,
-        number,
-        number,
-        number,
-        number,
-      ],
+      boundingBox: [0, 0, 10, 0, 10, 10, 0, 10] as [number, number, number, number, number, number, number, number],
     },
   ];
 
@@ -90,7 +81,12 @@ describe('DrawingsTextSearchEffects', () => {
     });
 
     it('should trigger scanning when service reports TEXT_SCAN_NOT_SCANNED', () => {
-      const notScannedError = { textScanStatus: 'TEXT_SCAN_NOT_SCANNED', httpStatus: 404, message: 'not scanned', cause: {} };
+      const notScannedError = {
+        textScanStatus: 'TEXT_SCAN_NOT_SCANNED',
+        httpStatus: 404,
+        message: 'not scanned',
+        cause: {},
+      };
       drawingTextSearchService.searchDrawing = jest.fn(() => throwError(() => notScannedError));
 
       actions$ = hot('-a', {
@@ -98,7 +94,12 @@ describe('DrawingsTextSearchEffects', () => {
       });
 
       const expected = cold('-b', {
-        b: TextSearchActions.triggerTextScanning({ drawingId: 'd1', fileKey: 'key1', pdfPath: 'path.pdf', query: 'test' }),
+        b: TextSearchActions.triggerTextScanning({
+          drawingId: 'd1',
+          fileKey: 'key1',
+          pdfPath: 'path.pdf',
+          query: 'test',
+        }),
       });
 
       expect(effects.searchDrawing$).toBeObservable(expected);
@@ -110,7 +111,12 @@ describe('DrawingsTextSearchEffects', () => {
       const fileKey = 'key1';
       const query = 'test';
       let emittedAction: unknown = null;
-      const inProgressError = { textScanStatus: 'TEXT_SCAN_IN_PROGRESS', httpStatus: 404, message: 'in progress', cause: {} };
+      const inProgressError = {
+        textScanStatus: 'TEXT_SCAN_IN_PROGRESS',
+        httpStatus: 404,
+        message: 'in progress',
+        cause: {},
+      };
 
       drawingTextSearchService.searchDrawing = jest.fn(() => throwError(() => inProgressError));
       actions$ = of(TextSearchActions.searchDrawing({ drawingId, fileKey, query, retryCount: 1 }));
@@ -128,7 +134,12 @@ describe('DrawingsTextSearchEffects', () => {
     });
 
     it('should fail with timeout when TEXT_SCAN_IN_PROGRESS persists at max retries', () => {
-      const inProgressError = { textScanStatus: 'TEXT_SCAN_IN_PROGRESS', httpStatus: 404, message: 'in progress', cause: {} };
+      const inProgressError = {
+        textScanStatus: 'TEXT_SCAN_IN_PROGRESS',
+        httpStatus: 404,
+        message: 'in progress',
+        cause: {},
+      };
       drawingTextSearchService.searchDrawing = jest.fn(() => throwError(() => inProgressError));
 
       actions$ = hot('-a', {
@@ -190,7 +201,9 @@ describe('DrawingsTextSearchEffects', () => {
       let emittedAction: unknown = null;
 
       drawingTextSearchService.searchDrawing = jest.fn(() => of([]));
-      actions$ = of(TextSearchActions.searchDrawing({ drawingId, fileKey, query, retryCount: 0, isPostScanning: true }));
+      actions$ = of(
+        TextSearchActions.searchDrawing({ drawingId, fileKey, query, retryCount: 0, isPostScanning: true })
+      );
 
       effects.searchDrawing$.subscribe((action) => {
         emittedAction = action;
@@ -247,7 +260,9 @@ describe('DrawingsTextSearchEffects', () => {
       // Advance timers to trigger the delay
       jest.advanceTimersByTime(1500);
 
-      expect(emittedAction).toEqual(TextSearchActions.triggerTextScanningSuccess({ drawingId, fileKey, pdfPath, query }));
+      expect(emittedAction).toEqual(
+        TextSearchActions.triggerTextScanningSuccess({ drawingId, fileKey, pdfPath, query })
+      );
       expect(drawingTextSearchService.triggerTextScanning).toHaveBeenCalledWith('estimate-123', fileKey, pdfPath);
     });
 

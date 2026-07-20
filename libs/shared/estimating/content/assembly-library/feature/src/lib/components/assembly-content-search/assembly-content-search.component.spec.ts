@@ -107,7 +107,7 @@ describe('AssemblyContentSearchComponent', () => {
           useFactory: () => assembliesContentSearchConfigFactoryService,
         },
         { provide: AuthenticateApi, useValue: authenticateApi },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 

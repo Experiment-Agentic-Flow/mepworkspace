@@ -48,7 +48,10 @@ export const startImportSuccess = createAction(
   props<{ fileUploadUrl: string }>()
 );
 
-export const startImport = createAction('[ImportItems] Start Import', props<{ file: File, columnMappings?: Record<string, string> }>());
+export const startImport = createAction(
+  '[ImportItems] Start Import',
+  props<{ file: File; columnMappings?: Record<string, string> }>()
+);
 
 export const startImportFailed = createAction('[ImportItems] Start Import Failed');
 
