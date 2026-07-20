@@ -25,7 +25,9 @@ describe('LayoutMenuFacade', () => {
     facade.setLayoutMenuVisibility(true);
 
     expect(facade.isSideBarVisible()).toBe(true);
-    expect(store.dispatch).toHaveBeenCalledWith(LayoutMenuActions.fabDesignSetLayoutMenuVisibility({ isVisible: true }));
+    expect(store.dispatch).toHaveBeenCalledWith(
+      LayoutMenuActions.fabDesignSetLayoutMenuVisibility({ isVisible: true })
+    );
   });
 
   it('should set sidebar visibility to false and dispatch action', () => {

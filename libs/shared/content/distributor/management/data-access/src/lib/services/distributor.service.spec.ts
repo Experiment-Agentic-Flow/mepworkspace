@@ -1,7 +1,7 @@
-import { TestBed, getTestBed } from "@angular/core/testing";
-import { HttpClientTestingModule, HttpTestingController } from "@angular/common/http/testing";
-import { DistributorService } from "./distributor.service";
-import { Paginated, SearchedDistributor } from "@hcworkspace/shared/content/distributor/management/model";
+import { TestBed, getTestBed } from '@angular/core/testing';
+import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import { DistributorService } from './distributor.service';
+import { Paginated, SearchedDistributor } from '@hcworkspace/shared/content/distributor/management/model';
 import { DISTRIBUTOR_BASE_URI } from '@hcworkspace/shared/content/distributor/management/tokens';
 
 describe('DistributorService', () => {
@@ -11,10 +11,7 @@ describe('DistributorService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [
-        DistributorService,
-        { provide: DISTRIBUTOR_BASE_URI, useFactory: () => uri }
-      ]
+      providers: [DistributorService, { provide: DISTRIBUTOR_BASE_URI, useFactory: () => uri }],
     });
 
     injector = getTestBed();
@@ -26,7 +23,9 @@ describe('DistributorService', () => {
   });
 
   describe('Search Distributors', () => {
-    const searchUri = uri + '/v1/distributors/locations?CountryCode=US&PostalCode=12345&Distance=5&IndustryTypes=E&PageNumber=1&PageSize=100';
+    const searchUri =
+      uri +
+      '/v1/distributors/locations?CountryCode=US&PostalCode=12345&Distance=5&IndustryTypes=E&PageNumber=1&PageSize=100';
 
     it('should search for and return an observable list of distributors', () => {
       const dummyDistributors: Paginated<SearchedDistributor> = <any>{

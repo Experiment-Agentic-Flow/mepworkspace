@@ -137,7 +137,7 @@ div.rotate > div > span {
 }
 
 .filter-by1-label {
-  color: #6A6976;
+  color: #6a6976;
   font-size: 12px;
   line-height: 18px;
   padding-bottom: 6px;
@@ -154,31 +154,31 @@ div.rotate > div > span {
 }
 
 .search-input {
-  border: none; 
-  outline: none; 
-  width: 100%; 
+  border: none;
+  outline: none;
+  width: 100%;
   font-size: 14px;
 }
 
 .search-div {
-  height: 25px; 
-  margin-left: 0.75em; 
+  height: 25px;
+  margin-left: 0.75em;
   margin-right: 0.75em;
 }
 
 .search-outer-div {
-  border: 1px solid rgba(0,0,0,.2); 
+  border: 1px solid rgba(0, 0, 0, 0.2);
   border-radius: 2px;
-  height: 32px; 
-  width: 100%; 
-  padding: 0.25em 1.0em; 
-  margin-bottom: 1px; 
+  height: 32px;
+  width: 100%;
+  padding: 0.25em 1em;
+  margin-bottom: 1px;
   margin-left: 1px;
 }
 
 .search-cancel {
-  cursor: pointer; 
-  color: #6A6976;
+  cursor: pointer;
+  color: #6a6976;
 }
 
 /* TODO: Reduce this copy-n-paste */

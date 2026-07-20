@@ -68,7 +68,7 @@ describe('AutoRenameDrawingsContainerComponent', () => {
           provide: SharedGraphicalTakeoffApi,
           useValue: sharedGraphicalTakeoffApi,
         },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     })
       .overrideComponent(AutoRenameDrawingsContainerComponent, {

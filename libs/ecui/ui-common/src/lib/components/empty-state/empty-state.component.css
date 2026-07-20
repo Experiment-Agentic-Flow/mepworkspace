@@ -1,33 +1,33 @@
 .empty-state-container {
-    display: flex;
-    justify-content: center;
-    background-color: transparent;
-    height: 100%;
+  display: flex;
+  justify-content: center;
+  background-color: transparent;
+  height: 100%;
 }
 
 .empty-state {
-    position: relative;
-    top: 20%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding-top: 16px;
-    padding-left: 40px;
-    padding-right: 40px;
-    border-radius: 32px;
-    width:fit-content;
-    height:fit-content;
+  position: relative;
+  top: 20%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: 16px;
+  padding-left: 40px;
+  padding-right: 40px;
+  border-radius: 32px;
+  width: fit-content;
+  height: fit-content;
 }
 
 .empty-state-title {
-    margin-top: 8px;
-    color: #363845;
-    font-size: 16px;
-    font-weight: 600;
+  margin-top: 8px;
+  color: #363845;
+  font-size: 16px;
+  font-weight: 600;
 }
 .empty-state-text {
-    margin-top: 8px;
-    color: black;
-    font-size: 14px;
-    font-weight: 400;
+  margin-top: 8px;
+  color: black;
+  font-size: 14px;
+  font-weight: 400;
 }

@@ -1,5 +1,5 @@
 export enum ChangeType {
-  Update = "Update",
-  Add = "Add",
-  Delete = "Delete"
+  Update = 'Update',
+  Add = 'Add',
+  Delete = 'Delete',
 }

@@ -1,21 +1,12 @@
-import {
-  Component,
-  Input,
-  Output,
-  ContentChild,
-  TemplateRef,
-  EventEmitter,
-  ViewChild,
-  OnInit
-} from '@angular/core';
-import { DisplayCategory } from "@hcworkspace/ecui/utils-common";
+import { Component, Input, Output, ContentChild, TemplateRef, EventEmitter, ViewChild, OnInit } from '@angular/core';
+import { DisplayCategory } from '@hcworkspace/ecui/utils-common';
 import { TextInputComponent } from '../textinput/textinput.component';
 import { KeyboardEventKey } from '../common/keyboard';
 import { FieldChooserFieldInfo, FieldInfoSelectionMode } from '../field-list/field-chooser-field-info';
 import { FieldInfoHeaderMode } from '../field-list/field-info-header';
 import { TextInputLogic } from '../textinput/logic/text-input-logic';
 import { FieldListComponent } from '../field-list/field-list.component';
-import $ from "jquery";
+import $ from 'jquery';
 import { NgClass } from '@angular/common';
 import { TextInputErrorComponent } from '../textinput/text-input-error/textinput-error.component';
 
@@ -23,7 +14,7 @@ import { TextInputErrorComponent } from '../textinput/text-input-error/textinput
   selector: 'field-list-dropdown',
   templateUrl: './field-list-dropdown.component.html',
   styleUrls: ['./../bs-dropdown/base-dropdown/base-dropdown.css', './field-list-dropdown.component.scss'],
-  imports: [NgClass, TextInputComponent, FieldListComponent, TextInputErrorComponent]
+  imports: [NgClass, TextInputComponent, FieldListComponent, TextInputErrorComponent],
 })
 export class FieldListDropdownComponent implements OnInit {
   // Need true for valid itemTemplate
@@ -118,7 +109,7 @@ export class FieldListDropdownComponent implements OnInit {
           element.focus();
         }
       }
-    } else if (event.key >= "0" || event.key <= "z") {
+    } else if (event.key >= '0' || event.key <= 'z') {
       const dropdown = document.getElementById(this.id + 'List');
       if (dropdown && !dropdown.classList.contains('show')) {
         dropdown.classList.add('show');

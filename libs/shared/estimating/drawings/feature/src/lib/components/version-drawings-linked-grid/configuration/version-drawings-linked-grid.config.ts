@@ -9,7 +9,7 @@ export class VersionDrawingsLinkedGridConfig {
     this.options = createGridOptions({
       columns: this.getGridColumns(),
       toolbarOptions: createToolbarOptions(),
-      height: '100px'   
+      height: '100px',
     });
   }
 

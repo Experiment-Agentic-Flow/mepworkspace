@@ -30,15 +30,14 @@ export class ApplicationSettingsService {
       .pipe(catchError((error) => this.handleError(error)));
   }
 
-   getCompanyDetails(customerId :string): Observable<CompanyDetails> {
-    return this.httpClient
-      .get<CompanyDetails>(`${this.applicationSettingsBaseURI}/companydetails?customerId=${customerId}`);
+  getCompanyDetails(customerId: string): Observable<CompanyDetails> {
+    return this.httpClient.get<CompanyDetails>(
+      `${this.applicationSettingsBaseURI}/companydetails?customerId=${customerId}`
+    );
   }
 
   saveCompanyDetails(companyDetails: CompanyDetails): Observable<CompanyDetails> {
-    return this.httpClient
-      .post<CompanyDetails>(this.applicationSettingsBaseURI + '/companydetails', companyDetails);
-
+    return this.httpClient.post<CompanyDetails>(this.applicationSettingsBaseURI + '/companydetails', companyDetails);
   }
 
   private handleError(error): Observable<any> {

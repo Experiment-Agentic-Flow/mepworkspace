@@ -29,7 +29,7 @@ import { TitleBarMode, TitleBarService } from '@hcworkspace/ecui/ui-common';
     './projects.component.scss',
     '../../../../../../estimates/feature/src/lib/containers/estimates/estimates.component.css',
   ],
-  standalone: false
+  standalone: false,
 })
 export class ProjectsComponent implements OnInit, OnDestroy {
   @ViewChild('confirmModal', { static: true }) confirmModal: BsConfirmModalComponent;
@@ -98,9 +98,9 @@ export class ProjectsComponent implements OnInit, OnDestroy {
   }
 
   setupTitleBarItem() {
-    const title = this.translation.translate("projects.title");
+    const title = this.translation.translate('projects.title');
     this.titleBarService.titleBarMode = TitleBarMode.Name;
-    this.titleBarService.setTitleBarItem({name: title, id: ""});
+    this.titleBarService.setTitleBarItem({ name: title, id: '' });
   }
 
   private languageChanged() {
@@ -172,8 +172,8 @@ export class ProjectsComponent implements OnInit, OnDestroy {
       }),
     ];
 
-    const keywordToType = this.translation.translate("projects.deleteProject.keywordToType");
-    data.inputLabel = this.translation.translate("projects.deleteProject.label", { keywordToType: keywordToType });
+    const keywordToType = this.translation.translate('projects.deleteProject.keywordToType');
+    data.inputLabel = this.translation.translate('projects.deleteProject.label', { keywordToType: keywordToType });
     data.okText = this.translation.translate('delete');
     data.confirmText = keywordToType;
 

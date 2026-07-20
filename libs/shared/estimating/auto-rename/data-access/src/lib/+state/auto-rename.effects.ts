@@ -208,7 +208,10 @@ export class AutoRenameEffects {
   drawingsSelectionContinueFinished$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AutoRenameActions.drawingsSelectionContinueFinished),
-      withLatestFrom(this.store.select(AutoRenameSelectors.getExtractedDrawings), this.drawingsFacade.allActiveAndInactiveDrawings$),
+      withLatestFrom(
+        this.store.select(AutoRenameSelectors.getExtractedDrawings),
+        this.drawingsFacade.allActiveAndInactiveDrawings$
+      ),
       mergeMap(([_, extractedDrawings, drawings]) => {
         return of(
           AutoRenameActions.imageTextExtractionFinished({

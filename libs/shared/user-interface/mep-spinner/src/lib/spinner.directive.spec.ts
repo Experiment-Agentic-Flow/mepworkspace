@@ -12,7 +12,7 @@ import { SpinnerDirective } from './spinner.directive';
       [mepSpinnerText]="spinnerText"
     />
   `,
-  standalone: false
+  standalone: false,
 })
 class TestSpinnerComponent {
   busy = false;
@@ -28,9 +28,7 @@ describe('SpinnerDirective', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [TestSpinnerComponent, SpinnerDirective],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   }));
 

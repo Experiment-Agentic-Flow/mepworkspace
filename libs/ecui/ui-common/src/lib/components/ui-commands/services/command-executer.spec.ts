@@ -39,9 +39,9 @@ describe(CommandExecuter.name, () => {
           return 'test.Refresh';
         }
       }
-      expect(
-        () => new CommandNameMap('test', new InstanceCommandNames(), 'test.Refresh', 'test.Refresh')
-      ).toThrow('CommandNameMap: commandThis[executeName] is invalid');
+      expect(() => new CommandNameMap('test', new InstanceCommandNames(), 'test.Refresh', 'test.Refresh')).toThrow(
+        'CommandNameMap: commandThis[executeName] is invalid'
+      );
     });
 
     it('should throw when executeName resolves to a non-function value on a class commandThis', () => {
@@ -51,9 +51,9 @@ describe(CommandExecuter.name, () => {
         }
         static error: 'error';
       }
-      expect(
-        () => new CommandNameMap('test', ClassCommandNames, 'error', 'error')
-      ).toThrow('CommandNameMap: commandThis[executeName] is invalid');
+      expect(() => new CommandNameMap('test', ClassCommandNames, 'error', 'error')).toThrow(
+        'CommandNameMap: commandThis[executeName] is invalid'
+      );
     });
   });
 
@@ -131,7 +131,7 @@ describe(CommandExecuter.name, () => {
       const router = new CommandRouter();
       router.addCommandExecuter(executer);
       let emitted: { commandName: string; executionResult: boolean } | undefined;
-      router.commandExecuted$.subscribe(val => (emitted = val));
+      router.commandExecuted$.subscribe((val) => (emitted = val));
 
       router.execute('test.Refresh');
 

@@ -160,7 +160,8 @@ describe('FocusHelper', () => {
       jest.useRealTimers();
     });
 
-    it('should leave state unchanged when nothing is pending', () => { // COVERAGE_ONLY
+    it('should leave state unchanged when nothing is pending', () => {
+      // COVERAGE_ONLY
       focusHelper.setFocus();
 
       expect(focusHelper.pendingFocusId).toBeFalsy();
@@ -169,7 +170,8 @@ describe('FocusHelper', () => {
   });
 
   describe('timeoutFocus', () => {
-    it('should call focus for the element id after the delay', () => { // COVERAGE_ONLY
+    it('should call focus for the element id after the delay', () => {
+      // COVERAGE_ONLY
       // TODO: Test it w/ input in a component
       const input = document.createElement('input') as HTMLInputElement;
       input.id = 'input';

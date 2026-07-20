@@ -1,6 +1,6 @@
-import { CanvasLinkDto } from "./canvas-link-dto.model";
-import { CostItemDto } from "./cost-item-dto.model";
-import { PassDto } from "./pass-dto.model";
+import { CanvasLinkDto } from './canvas-link-dto.model';
+import { CostItemDto } from './cost-item-dto.model';
+import { PassDto } from './pass-dto.model';
 
 // This is the Estimate Item model as received from the backend on a get by estimateId call
 export interface EstimateItemDto {

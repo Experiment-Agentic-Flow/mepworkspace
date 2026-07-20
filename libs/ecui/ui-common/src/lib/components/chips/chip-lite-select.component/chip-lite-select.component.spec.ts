@@ -11,7 +11,7 @@ describe('ChipLiteSelectComponent', () => {
     jest.resetAllMocks();
     await TestBed.configureTestingModule({
       imports: [ChipLiteSelectComponent, FormsModule],
-      providers: [provideZoneChangeDetection()]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ChipLiteSelectComponent);

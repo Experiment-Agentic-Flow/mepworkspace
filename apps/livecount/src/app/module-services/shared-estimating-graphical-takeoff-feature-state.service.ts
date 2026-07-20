@@ -33,7 +33,7 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
 
   selectedSubJob$ = this.estimatesFacade.selectedSubJob$;
- 
+
   deleteDrawingOverlay = (drawingOverlayId: string) => {
     this.drawingsFacade.deleteDrawingOverlay(drawingOverlayId);
   };

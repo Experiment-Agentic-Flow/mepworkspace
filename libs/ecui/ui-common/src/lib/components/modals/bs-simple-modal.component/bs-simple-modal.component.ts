@@ -7,7 +7,7 @@ import { PrimaryButtonComponent } from '../../buttons/primary-button/primary-but
   selector: 'bs-simple-modal',
   templateUrl: './bs-simple-modal.component.html',
   styleUrls: ['./../bs-modal.css'],
-  imports: [NgClass, PrimaryButtonComponent]
+  imports: [NgClass, PrimaryButtonComponent],
 })
 export class BsSimpleModalComponent extends BsBaseModal {
   show() {

@@ -18,8 +18,7 @@ describe('DrawingsPageCardFooterComponent', () => {
   let component: DrawingsPageCardFooterComponent;
   let fixture: ComponentFixture<DrawingsPageCardFooterComponent>;
   let allActiveDrawings: WritableSignal<Drawing[]>;
-  let doneAIDetections$: BehaviorSubject<AIDetectionStatus[]>;
-  let pendingAIDetections$: BehaviorSubject<AIDetectionStatus[]>;
+  let aiDetections$: BehaviorSubject<AIDetectionStatus>;
 
   beforeEach(async () => {
     jest.resetAllMocks();
@@ -27,8 +26,7 @@ describe('DrawingsPageCardFooterComponent', () => {
       { id: 'drawing-1', pngPath: 'drawing-1.png', hasAnnotations: false, createdDate: '2024-01-15' },
       { id: 'annotated-1', pngPath: 'annotated-1.png', hasAnnotations: true, createdDate: '2024-01-16' },
     ] as unknown as Drawing[]);
-    doneAIDetections$ = new BehaviorSubject<AIDetectionStatus[]>([]);
-    pendingAIDetections$ = new BehaviorSubject<AIDetectionStatus[]>([]);
+    aiDetections$ = new BehaviorSubject<AIDetectionStatus>({ pendingDrawingUrls: [], doneDrawingUrls: [] });
 
     await TestBed.configureTestingModule({
       imports: [
@@ -40,7 +38,7 @@ describe('DrawingsPageCardFooterComponent', () => {
       ],
       providers: [
         { provide: DrawingsFacade, useValue: MockService(DrawingsFacade, { allActiveDrawings }) },
-        { provide: AutocountApi, useValue: MockService(AutocountApi, { doneAIDetections$, pendingAIDetections$ }) },
+        { provide: AutocountApi, useValue: MockService(AutocountApi, { aiDetections$ }) },
       ],
     })
       .overrideComponent(DrawingsPageCardFooterComponent, {
@@ -76,7 +74,7 @@ describe('DrawingsPageCardFooterComponent', () => {
   });
 
   it('should report a pending AI takeoff when a pending detection matches the drawing', () => {
-    pendingAIDetections$.next([{ drawingUrl: 'drawing-1.png' } as AIDetectionStatus]);
+    aiDetections$.next({ pendingDrawingUrls: ['drawing-1.png'], doneDrawingUrls: [] });
 
     const subject = createComponent('drawing-1');
 
@@ -86,9 +84,26 @@ describe('DrawingsPageCardFooterComponent', () => {
   });
 
   it('should report a completed AI takeoff when a done detection matches the drawing', () => {
-    doneAIDetections$.next([{ drawingUrl: 'drawing-1.png' } as AIDetectionStatus]);
+    aiDetections$.next({ pendingDrawingUrls: [], doneDrawingUrls: ['drawing-1.png'] });
 
     const subject = createComponent('drawing-1');
+
+    expect(subject.hasPendingAiTakeoff()).toBe(false);
+    expect(subject.hasAiTakeoff()).toBe(true);
+    expect(fixture.debugElement.query(By.css('[data-testId="done-ai-takeoff-icon"]'))).toBeTruthy();
+  });
+
+  it('should update an AI takeoff from in-progress to completed when the server status changes', () => {
+    const subject = createComponent('drawing-1');
+
+    aiDetections$.next({ pendingDrawingUrls: ['drawing-1.png'], doneDrawingUrls: [] });
+    fixture.detectChanges();
+
+    expect(subject.hasPendingAiTakeoff()).toBe(true);
+    expect(fixture.debugElement.query(By.css('[data-testId="pending-ai-takeoff-icon"]'))).toBeTruthy();
+
+    aiDetections$.next({ pendingDrawingUrls: [], doneDrawingUrls: ['drawing-1.png'] });
+    fixture.detectChanges();
 
     expect(subject.hasPendingAiTakeoff()).toBe(false);
     expect(subject.hasAiTakeoff()).toBe(true);

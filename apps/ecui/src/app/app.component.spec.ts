@@ -69,12 +69,13 @@ describe('AppComponent', () => {
   let component: AppComponent;
   let fixture: ComponentFixture<AppComponent>;
 
-  const createStorageEvent = (key: string): StorageEvent => ({ key } as StorageEvent);
+  const createStorageEvent = (key: string): StorageEvent => ({ key }) as StorageEvent;
   const getRenderer = (subject: AppComponent): Renderer2 => (subject as unknown as { renderer: Renderer2 }).renderer;
-  const getTranslocoState = (service: TranslocoService) => service as unknown as {
-    getAvailableLangs: () => Array<string | { id: string; label?: string }>;
-    translations: Map<string, object>;
-  };
+  const getTranslocoState = (service: TranslocoService) =>
+    service as unknown as {
+      getAvailableLangs: () => Array<string | { id: string; label?: string }>;
+      translations: Map<string, object>;
+    };
 
   beforeEach(async () => {
     jest.resetAllMocks();
@@ -115,7 +116,7 @@ describe('AppComponent', () => {
       removeItem: (key: string) => delete localStorageState[key],
       clear: () => {
         localStorageState = {};
-      }
+      },
     } as unknown as Storage; // Avoid mocking unused methods
 
     jest.spyOn(window, 'localStorage', 'get').mockReturnValue(mockLocalStorage);
@@ -139,17 +140,14 @@ describe('AppComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
         TranslocoLocaleModule,
         StoreModule.forRoot(reducers, { metaReducers }),
         StoreRouterConnectingModule.forRoot(),
-        StoreDevtoolsModule.instrument({connectInZone: true}),
+        StoreDevtoolsModule.instrument({ connectInZone: true }),
       ],
-      declarations: [
-        AppComponent,
-        MockLayoutComponent,
-      ],
+      declarations: [AppComponent, MockLayoutComponent],
       providers: [
         Store,
         provideHttpClient(),
@@ -167,7 +165,7 @@ describe('AppComponent', () => {
               initLogRocket(): void {},
             }),
         },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
     TestBed.inject(Store);
@@ -188,7 +186,8 @@ describe('AppComponent', () => {
   });
 
   describe('component creation', () => {
-    it('should create the app', () => { // COVERAGE_ONLY
+    it('should create the app', () => {
+      // COVERAGE_ONLY
       const subject = fixture.debugElement.componentInstance;
       expect(subject).toBeTruthy();
     });
@@ -231,7 +230,6 @@ describe('AppComponent', () => {
       app.ngOnInit();
       expect(initLogRocketSpy).toHaveBeenCalled();
     });
-
 
     it('should disable gainsight tracking when logging is disabled', () => {
       const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
@@ -313,7 +311,9 @@ describe('AppComponent', () => {
       subject.ngOnInit();
 
       expect(rendererListenSpy).toHaveBeenCalledWith('window', 'storage', expect.any(Function));
-      expect(dispatchSpy).toHaveBeenCalledWith(expect.objectContaining({ type: '@ngrx/store/storage', payload: 'selectedEstimate' }));
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        expect.objectContaining({ type: '@ngrx/store/storage', payload: 'selectedEstimate' })
+      );
     });
 
     it('should ignore multi-window storage events when syncing ngrx store', () => {
@@ -389,7 +389,7 @@ describe('AppComponent', () => {
         estimateId: '123',
         connectionStatus: ConnectionStatus.Connected,
         selfWasParent: true,
-        selfWasChild: false
+        selfWasChild: false,
       });
       fixture.detectChanges();
 
@@ -401,7 +401,7 @@ describe('AppComponent', () => {
         estimateId: '123',
         connectionStatus: ConnectionStatus.Disconnected,
         selfWasParent: true,
-        selfWasChild: false
+        selfWasChild: false,
       });
       fixture.detectChanges();
 
@@ -413,7 +413,7 @@ describe('AppComponent', () => {
         estimateId: '123',
         connectionStatus: ConnectionStatus.Pending,
         selfWasParent: true,
-        selfWasChild: false
+        selfWasChild: false,
       });
       fixture.detectChanges();
 
@@ -425,7 +425,7 @@ describe('AppComponent', () => {
       multiWindowManagerStub.multiWindowRelationStatusChanged$.next({
         estimateId: '123',
         connectionStatus: ConnectionStatus.Disconnected,
-        selfWasChild: true
+        selfWasChild: true,
       });
 
       // Verify the application is disabled

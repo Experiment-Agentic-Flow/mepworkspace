@@ -1,6 +1,6 @@
 @use 'trimbleThemes/theme.scss' as *;
 
-//Text Only Primary button 
+//Text Only Primary button
 .btn-primary-text-only {
   background-color: transparent;
   color: $col_blue_light;
@@ -11,7 +11,6 @@
   &:hover:enabled {
     background-color: $col_blue_pale;
     color: $col_blue_light;
-
   }
   &:hover:disabled {
     background-color: transparent;

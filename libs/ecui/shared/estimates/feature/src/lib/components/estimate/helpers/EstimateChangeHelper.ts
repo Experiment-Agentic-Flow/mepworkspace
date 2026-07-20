@@ -27,11 +27,7 @@ import { TotalsPageItem } from '../../../data/totalspageitem';
 import { WbsItem } from '../../../data/WbsItem';
 import { Pass, PassValue } from '../../../data/pass';
 import { CostItem } from '../../../data/cost-item';
-import {
-  ChangeHistoryRow,
-  ChangeHistoryRowEntry,
-  ChangeHistoryRowSection,
-} from '@hcworkspace/ecui/utils-common-model';
+import { ChangeHistoryRow, ChangeHistoryRowEntry, ChangeHistoryRowSection } from '@hcworkspace/ecui/utils-common-model';
 import { TrackableChangeDto } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { ViewConditionInfo } from '@hcworkspace/ecui/ui-common';
 import { EstimatingEntity } from '../../../data/estimating-entity';
@@ -41,7 +37,6 @@ import { cloneDeep } from 'lodash';
 import { ConversionUnitKey } from '@hcworkspace/ecui/shared/cost-types/model';
 import { Guid } from 'guid-typescript';
 import { TypeId } from '../../../data/TypeId';
-
 
 // Helper class to handle Estimate and EstiatemItem change history so that EstimateComponent won't be more and more complicated
 
@@ -187,9 +182,7 @@ export class EstimateChangeHelper extends ChangeHelper {
   private getFieldInfo(fieldName: string, objectTypeId: string): FieldInfo {
     if (objectTypeId === EstimateItem.typeId && this.estimate) {
       // Just use estimate's for latest change instead of caching it
-      let fi = this.estimate
-        .getFieldInfosByTypeId(EstimateItem.typeId)
-        .find((fi) => fi.fieldName === fieldName);
+      let fi = this.estimate.getFieldInfosByTypeId(EstimateItem.typeId).find((fi) => fi.fieldName === fieldName);
       // Extra for imageName, memo and notes
       if (!fi) {
         switch (fieldName) {
@@ -220,10 +213,12 @@ export class EstimateChangeHelper extends ChangeHelper {
       // sees in history could be ambiguous.  For example, if the client name is changed, we want the fieldDisplayName to be "Client - Name", not just "Name"
       if (objectTypeId === Estimate.typeId && fi) {
         const parts = FieldPath.getObjectPathAsPartArray(fi.fieldName);
-        if (parts[1] === "sections" && parts[2]) {
-          const sectionName = this.translation.translate("fieldDisplayNames.estimate.estimateInfo.sectionNames." + parts[2]);
+        if (parts[1] === 'sections' && parts[2]) {
+          const sectionName = this.translation.translate(
+            'fieldDisplayNames.estimate.estimateInfo.sectionNames.' + parts[2]
+          );
           fi = cloneDeep(fi);
-          fi.fieldDisplayName = sectionName + " - " + fi.fieldDisplayName;
+          fi.fieldDisplayName = sectionName + ' - ' + fi.fieldDisplayName;
         }
       }
 
@@ -235,9 +230,7 @@ export class EstimateChangeHelper extends ChangeHelper {
         fieldName = 'applyToMarkupsAndTotals';
       }
 
-      let fi = this.estimate
-        .getFieldInfosByTypeId(TotalsPageItem.typeId)
-        .find((fi) => fi.fieldName === fieldName);
+      let fi = this.estimate.getFieldInfosByTypeId(TotalsPageItem.typeId).find((fi) => fi.fieldName === fieldName);
       if (fi) {
         if (fieldName === 'applyToMarkupsAndTotals') {
           fi = this.cloneFieldInfoWithMap(fi, this.createApplyToValuesToTextMap());
@@ -284,7 +277,7 @@ export class EstimateChangeHelper extends ChangeHelper {
     map.push(new ValueToText('', defaultText));
     // Just use all since Manage Totals Page also includes inactive ones
     //all.filter(tpi => tpi.active && (tpi.isMarkup || tpi.isSubtotal)
-    const all = this.estimate.totalsPageItems.getAll().sort((a,b) => TotalsPageItem.sort(a,b));
+    const all = this.estimate.totalsPageItems.getAll().sort((a, b) => TotalsPageItem.sort(a, b));
 
     let index = 1;
     all.forEach((tpi) => {
@@ -466,7 +459,7 @@ export class EstimateChangeHelper extends ChangeHelper {
   public receiveTrackableChanges(estimate: Estimate, dtos: TrackableChangeDto[]): void {
     const newChangeModels: ChangeModel[] = [];
     for (const dto of dtos) {
-      if (!this.changes.some(ch => ch.id === dto.id)) {
+      if (!this.changes.some((ch) => ch.id === dto.id)) {
         const cm = this.toChangeModelFromDto(estimate, dto);
         newChangeModels.push(cm);
       }
@@ -583,14 +576,15 @@ export class EstimateChangeHelper extends ChangeHelper {
         EstimateItem.nameof('passesByNumber'),
       ];
     } else if (trackableChangeUpdate.typeIdOfRecord === Estimate.typeId) {
-      keys = [
-        Estimate.nameof('estimateInfo')
-      ];
-    } else if (trackableChangeUpdate.typeIdOfRecord === TotalsPageItem.typeId || trackableChangeUpdate.typeIdOfRecord === TotalsPageRowItem.typeId) {
+      keys = [Estimate.nameof('estimateInfo')];
+    } else if (
+      trackableChangeUpdate.typeIdOfRecord === TotalsPageItem.typeId ||
+      trackableChangeUpdate.typeIdOfRecord === TotalsPageRowItem.typeId
+    ) {
       keys = [
         TotalsPageItem.nameof('restrictToCostTypes'),
         TotalsPageItem.nameof('applyToMarkupsAndTotals'),
-        TotalsPageItem.nameof('conditions')
+        TotalsPageItem.nameof('conditions'),
       ];
     }
 
@@ -625,9 +619,7 @@ export class EstimateChangeHelper extends ChangeHelper {
         }
       });
     } else if (dto.typeIdOfRecord === Estimate.typeId) {
-      const keys = [
-        Estimate.nameof('estimateInfo'),
-      ];
+      const keys = [Estimate.nameof('estimateInfo')];
       keys.forEach((key) => {
         let value = dto.fromValues[key];
         if (value && typeof value === 'string') {
@@ -644,11 +636,7 @@ export class EstimateChangeHelper extends ChangeHelper {
       // Plus TCU doesn't store updated TPI, so we store display texts instead (reflecting TPIs at the moment of change)
       //let hasApplyToMarkupsAndTotals = false;
       const keyApply = TotalsPageItem.nameof('applyToMarkupsAndTotals');
-      const keys = [
-        TotalsPageItem.nameof('restrictToCostTypes'),
-        keyApply,
-        TotalsPageItem.nameof('conditions')
-      ];
+      const keys = [TotalsPageItem.nameof('restrictToCostTypes'), keyApply, TotalsPageItem.nameof('conditions')];
 
       // Parse arrays as usual
       keys.forEach((key) => {
@@ -684,14 +672,13 @@ export class EstimateChangeHelper extends ChangeHelper {
   }
 
   public static beforeUpdateItem(tcu: TrackableChangeUpdate, estimateItem: EstimateItem) {
-
     // do not send these to service
     if (tcu.fromValues[EstimateItem.nameof('grossTotal')] != undefined)
       delete tcu.fromValues[EstimateItem.nameof('grossTotal')];
 
     if (tcu.fromValues[EstimateItem.nameof('grossUnitCost')] != undefined)
       delete tcu.fromValues[EstimateItem.nameof('grossUnitCost')];
-    
+
     // Do special processing on cost items
     if (tcu.fromValues.costItemsByCode) {
       Object.keys(tcu.fromValues.costItemsByCode).forEach((ciKey) => {
@@ -703,7 +690,7 @@ export class EstimateChangeHelper extends ChangeHelper {
             costItem.conversionUnit = costItem.flags ? ConversionUnitKey.QtyPerTime : ConversionUnitKey.TimePerQty;
             delete costItem.flags;
           }
-        
+
           // do not send these to service
           if (costItem.grossTotal != undefined) {
             delete costItem.grossTotal;
@@ -713,8 +700,8 @@ export class EstimateChangeHelper extends ChangeHelper {
             delete costItem.grossUnitCost;
           }
         } else {
-          // this really should never happen, it would require something like { costItemsByCode: { Labor: null } } } which is 
-          // something we should not generate.           
+          // this really should never happen, it would require something like { costItemsByCode: { Labor: null } } } which is
+          // something we should not generate.
           delete tcu.fromValues.costItemsByCode[ciKey];
         }
       });
@@ -743,7 +730,7 @@ export class EstimateChangeHelper extends ChangeHelper {
           if (costItem.grossTotal != undefined) {
             delete costItem.grossTotal;
           }
-          
+
           if (costItem.grossUnitCost != undefined) {
             delete costItem.grossUnitCost;
           }
@@ -751,13 +738,15 @@ export class EstimateChangeHelper extends ChangeHelper {
           // catch empty cost item
           if (
             !costItem ||
-            (CostItem.isCostItemEmpty(costItem) && costItemEstimateItem && CostItem.isCostItemEmpty(costItemEstimateItem))
+            (CostItem.isCostItemEmpty(costItem) &&
+              costItemEstimateItem &&
+              CostItem.isCostItemEmpty(costItemEstimateItem))
           ) {
             delete tcu.toValues.costItemsByCode[ciKey];
           }
         } else {
-          // this really should never happen, it would require something like { costItemsByCode: { Labor: null } } } which is 
-          // something we should not generate. 
+          // this really should never happen, it would require something like { costItemsByCode: { Labor: null } } } which is
+          // something we should not generate.
           delete tcu.toValues.costItemsByCode[ciKey];
         }
       });
@@ -1303,7 +1292,11 @@ export class EstimateChangeHelper extends ChangeHelper {
           (entry) => this.isPassFieldName(entry.fieldName) && entry.fieldName.endsWith('.' + resultKey)
         );
 
-        if (passResult && cm.changeType == ChangeType.Update && (cm.changeMethod === ChangeMethod.AddQuantity || cm.changeMethod === ChangeMethod.SubtractQuantity)) {
+        if (
+          passResult &&
+          cm.changeType == ChangeType.Update &&
+          (cm.changeMethod === ChangeMethod.AddQuantity || cm.changeMethod === ChangeMethod.SubtractQuantity)
+        ) {
           changeHistoryRow.changeMethodText += ' ' + passResult.formatFromValue();
         }
 

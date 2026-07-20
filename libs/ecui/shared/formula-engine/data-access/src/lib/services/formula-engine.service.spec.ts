@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpTestingController, HttpClientTestingModule } from '@angular/common/http/testing';
 import { FormulaEngineConfig } from '../config/formula-engine.config';
-import { FormulaEngineService } from "./formula-engine.service"
+import { FormulaEngineService } from './formula-engine.service';
 import { CompiledFormulaResult } from '../models/compiled-formula-result';
 import { EvaluatableFormula } from '../models/evaluatable-formula';
 import { EvaluatedFormulaResult } from '../models/evaluated-formula-result';
@@ -20,9 +20,7 @@ describe(FormulaEngineService.name, () => {
     jest.resetAllMocks();
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [
-        { provide: FormulaEngineConfig, useFactory: () => config }
-      ]
+      providers: [{ provide: FormulaEngineConfig, useFactory: () => config }],
     });
     service = TestBed.inject(FormulaEngineService);
     httpTestingController = TestBed.inject(HttpTestingController);
@@ -47,7 +45,7 @@ describe(FormulaEngineService.name, () => {
       mockResult.variablesReferenced = ['var1'];
 
       let capturedResult: EvaluatedFormulaResult;
-      service.evaluateFormula(ef).subscribe(result => {
+      service.evaluateFormula(ef).subscribe((result) => {
         capturedResult = result;
       });
 
@@ -108,11 +106,13 @@ describe(FormulaEngineService.name, () => {
       const mockResults = [new EvaluatedFormulaResult('result-1'), new EvaluatedFormulaResult('result-2')];
 
       let capturedResults: EvaluatedFormulaResult[];
-      service.evaluateFormulas(efs).subscribe(results => {
+      service.evaluateFormulas(efs).subscribe((results) => {
         capturedResults = results;
       });
 
-      const testRequest = httpTestingController.expectOne(`${config.formulaEngineURI}/FormulaEvaluate/evaluateformulas`);
+      const testRequest = httpTestingController.expectOne(
+        `${config.formulaEngineURI}/FormulaEvaluate/evaluateformulas`
+      );
       testRequest.flush(mockResults);
 
       expect(testRequest.request.method).toEqual('POST');
@@ -135,7 +135,9 @@ describe(FormulaEngineService.name, () => {
 
       service.evaluateFormulas(efs).subscribe();
 
-      const testRequest = httpTestingController.expectOne(`${config.formulaEngineURI}/FormulaEvaluate/evaluateformulas`);
+      const testRequest = httpTestingController.expectOne(
+        `${config.formulaEngineURI}/FormulaEvaluate/evaluateformulas`
+      );
       testRequest.flush([]);
 
       expect(testRequest.request.headers.get('Accept-Language')).toEqual('en-US');
@@ -155,7 +157,7 @@ describe(FormulaEngineService.name, () => {
       mockResult.variablesReferenced = ['var1'];
 
       let capturedResult: CompiledFormulaResult;
-      service.validateFormula(ef).subscribe(result => {
+      service.validateFormula(ef).subscribe((result) => {
         capturedResult = result;
       });
 
@@ -187,11 +189,13 @@ describe(FormulaEngineService.name, () => {
       const mockResults: { [id: string]: CompiledFormulaResult } = { 'formula-1': compiledResult };
 
       let capturedResults: { [id: string]: CompiledFormulaResult };
-      service.validateFormulas(efs).subscribe(results => {
+      service.validateFormulas(efs).subscribe((results) => {
         capturedResults = results;
       });
 
-      const testRequest = httpTestingController.expectOne(`${config.formulaEngineURI}/FormulaEvaluate/validateformulas`);
+      const testRequest = httpTestingController.expectOne(
+        `${config.formulaEngineURI}/FormulaEvaluate/validateformulas`
+      );
       testRequest.flush(mockResults);
 
       expect(testRequest.request.method).toEqual('POST');

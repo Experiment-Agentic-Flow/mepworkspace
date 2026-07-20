@@ -6,6 +6,6 @@ import { ToggleButtonComponent } from './components/toggle-button/toggle-button.
 @NgModule({
   imports: [CommonModule, DxSwitchModule],
   declarations: [ToggleButtonComponent],
-  exports: [ToggleButtonComponent]
+  exports: [ToggleButtonComponent],
 })
 export class SharedUserInterfaceToggleButtonModule {}

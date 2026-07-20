@@ -19,10 +19,7 @@ export const searchModelsSuccess = createAction(
   '[FabProjectModels] Search Models Success',
   props<{ models: IModel[]; pagination: PaginationMetadata }>()
 );
-export const searchModelsFailure = createAction(
-  '[FabProjectModels] Search Models Failure',
-  props<{ error: string }>()
-);
+export const searchModelsFailure = createAction('[FabProjectModels] Search Models Failure', props<{ error: string }>());
 
 export const searchModelsByProject = createAction(
   '[FabProjectModels] Search Models By Project',
@@ -62,10 +59,7 @@ export const ingestModelSuccess = createAction(
   '[FabProjectModels] Ingest Model Success',
   props<{ response: IIngestModelResponse }>()
 );
-export const ingestModelFailure = createAction(
-  '[FabProjectModels] Ingest Model Failure',
-  props<{ error: string }>()
-);
+export const ingestModelFailure = createAction('[FabProjectModels] Ingest Model Failure', props<{ error: string }>());
 
 // --- Sync / SignalR ---------------------------------------------------------
 
@@ -106,6 +100,4 @@ export const modelSyncErrored = createAction(
 
 // --- Lifecycle ---------------------------------------------------------------
 
-export const resetProjectModelsMutationState = createAction(
-  '[FabProjectModels] Reset Mutation State'
-);
+export const resetProjectModelsMutationState = createAction('[FabProjectModels] Reset Mutation State');

@@ -7,8 +7,7 @@ export interface ConnectFileVersion {
   name: string;
   /** The revision number (1-based, most recent first in API response) */
   revision: number;
-
-} 
+}
 
 export interface SelectableFileVersion extends ConnectFileVersion {
   disabled: boolean;

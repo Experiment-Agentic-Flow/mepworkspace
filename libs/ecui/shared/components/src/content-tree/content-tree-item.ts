@@ -1,10 +1,13 @@
 export enum ContentTreeState {
   Basic = 0,
-  Checkbox = 1
+  Checkbox = 1,
 }
 
 export class ContentTreeItem {
-  constructor(public id: string, public text: string) {
+  constructor(
+    public id: string,
+    public text: string
+  ) {
     this.isChecked = false;
   }
 
@@ -25,20 +28,20 @@ export class ContentTreeItem {
     child.paddingWidth = `${child.level * 32}px`;
   }
 
-  checkBoxClicked(checked: boolean, changed: {id: string, checked: boolean}[]) {
+  checkBoxClicked(checked: boolean, changed: { id: string; checked: boolean }[]) {
     // Add me to the list
-    changed.push({id: this.id, checked: checked});
+    changed.push({ id: this.id, checked: checked });
 
     // Turn off sibling w/ radio button
     if (this.parent && this.state === ContentTreeState.Checkbox && !this.useCheckbox) {
-      const checked = this.parent.children.find(child => child.isChecked === true && child.id !== this.id);
+      const checked = this.parent.children.find((child) => child.isChecked === true && child.id !== this.id);
       if (checked) {
         checked.checkBoxClicked(false, changed);
       }
     }
 
     this.isChecked = checked;
-    this.children.forEach(child => {
+    this.children.forEach((child) => {
       // Change my children
       child.checkBoxClicked(checked, changed);
     });
@@ -51,7 +54,7 @@ export class ContentTreeItem {
   checkChecked(): boolean | undefined {
     let check = 0;
     let clear = 0;
-    this.children.forEach(child => {
+    this.children.forEach((child) => {
       if (child.isChecked === true) {
         check++;
       } else if (child.isChecked === false) {
@@ -68,15 +71,15 @@ export class ContentTreeItem {
     }
   }
 
-  private childChecked(changed: {id: string, checked: boolean}[]) {
+  private childChecked(changed: { id: string; checked: boolean }[]) {
     this.isChecked = this.checkChecked();
     if (this.isChecked === true) {
-      if (!changed.some(af => af.id === this.id)) {
-        changed.push({id: this.id, checked: this.isChecked});
+      if (!changed.some((af) => af.id === this.id)) {
+        changed.push({ id: this.id, checked: this.isChecked });
       }
     } else if (this.isChecked === false) {
-      if (!changed.some(af => af.id === this.id)) {
-        changed.push({id: this.id, checked: this.isChecked});
+      if (!changed.some((af) => af.id === this.id)) {
+        changed.push({ id: this.id, checked: this.isChecked });
       }
     }
     // Don't count intermediate since backend cares about true/false only

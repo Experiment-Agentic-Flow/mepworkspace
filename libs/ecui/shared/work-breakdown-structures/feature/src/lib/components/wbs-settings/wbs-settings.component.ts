@@ -10,15 +10,9 @@ import {
   WbsType,
   WbsLoadSaveService,
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
-import {
-  HierarchyLevel,
-} from '../../hierarchy-level';
-import {
-  WbsCreationComponentConsts,
-} from '../../wbs-creation-component-consts';
-import {
-  WbsHierarchySettings,
-} from '../../wbs-hierarchy-settings';
+import { HierarchyLevel } from '../../hierarchy-level';
+import { WbsCreationComponentConsts } from '../../wbs-creation-component-consts';
+import { WbsHierarchySettings } from '../../wbs-hierarchy-settings';
 import {
   BaseModalData,
   BsSimpleModalComponent,
@@ -42,7 +36,18 @@ import { WbsSettingsLevelComponent } from './wbs-settings-level/wbs-settings-lev
   selector: 'twineworkspace-wbssettings',
   templateUrl: './wbs-settings.component.html',
   styleUrls: ['./wbs-settings.component.scss'],
-  imports: [TranslocoDirective, TextInputComponent, AttributeListPanelComponent, Attribute, NgClass, FormsModule, WbsSettingsLevelComponent, BsSimpleModalComponent, FormatDatePipe, TranslocoPipe]
+  imports: [
+    TranslocoDirective,
+    TextInputComponent,
+    AttributeListPanelComponent,
+    Attribute,
+    NgClass,
+    FormsModule,
+    WbsSettingsLevelComponent,
+    BsSimpleModalComponent,
+    FormatDatePipe,
+    TranslocoPipe,
+  ],
 })
 export class WbsSettingsComponent implements OnInit, OnDestroy {
   @ViewChild(PlusMinusTextInputComponent) child: PlusMinusTextInputComponent;
@@ -57,7 +62,7 @@ export class WbsSettingsComponent implements OnInit, OnDestroy {
   public nameLogic = new TextInputLogic();
   public numberOfLevelsLogic: TextInputLogic = new TextInputLogic(TextInputLogicMode.Integer);
   public levels: HierarchyLevel[] = [];
-  private allBareWbsHierarchies: {id: string, name: string, wbsTypeClient: WbsTypeClients, clientId: string}[]; // this is just so we can check for duplicate name // WbsHierarchy[]
+  private allBareWbsHierarchies: { id: string; name: string; wbsTypeClient: WbsTypeClients; clientId: string }[]; // this is just so we can check for duplicate name // WbsHierarchy[]
   onlineFocused = false;
   lastModified: Date;
   lastModifiedBy: string;
@@ -96,7 +101,7 @@ export class WbsSettingsComponent implements OnInit, OnDestroy {
 
     if (this.wbsTypes && this.wbsTypes.length > 0) {
       this.numberOfLevelsLogic.setInitialValue(this.wbsTypes.length);
-      this.levels = (this.wbsTypes).map((wt, index) => {
+      this.levels = this.wbsTypes.map((wt, index) => {
         const hierarchyLevel = new HierarchyLevel();
         hierarchyLevel.id = wt.id;
         hierarchyLevel.nameLogic.setInitialValue(wt.name);
@@ -120,9 +125,12 @@ export class WbsSettingsComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    this.wbsLoadSave.getBareWbsHierarchies().pipe(takeUntil(this.ngUnsubscrbe)).subscribe((wbsHierarchies) => {
-      this.allBareWbsHierarchies = wbsHierarchies ?? [];
-    });
+    this.wbsLoadSave
+      .getBareWbsHierarchies()
+      .pipe(takeUntil(this.ngUnsubscrbe))
+      .subscribe((wbsHierarchies) => {
+        this.allBareWbsHierarchies = wbsHierarchies ?? [];
+      });
 
     this.wbsLoadSave.wbsTypeUpdated$.pipe(takeUntil(this.ngUnsubscrbe)).subscribe((update) => {
       if (update) {
@@ -133,7 +141,6 @@ export class WbsSettingsComponent implements OnInit, OnDestroy {
     this.wbsLoadSave.wbsHierarchyUpdated$.pipe(takeUntil(this.ngUnsubscrbe)).subscribe((update) => {
       if (update) {
         this.wbsHierarchyUpdate(update);
-
       }
     });
 
@@ -169,13 +176,13 @@ export class WbsSettingsComponent implements OnInit, OnDestroy {
     this.nameLogic.validateBlur = () => this.validateNameBlur();
   }
 
-  wbsHierarchyUpdate(update: {wbsHierarchy: WbsHierarchy, patch: JsonPatch}) {
+  wbsHierarchyUpdate(update: { wbsHierarchy: WbsHierarchy; patch: JsonPatch }) {
     if (this.wbsHierarchy && update.wbsHierarchy) {
       this.lastModified = update.wbsHierarchy.lastModified;
       this.lastModifiedBy = update.wbsHierarchy.lastModifiedBy;
 
       if (this.wbsHierarchy.id === update.wbsHierarchy.id) {
-        if (update.patch.items.some(item => item.path.includes("isOnline"))) {
+        if (update.patch.items.some((item) => item.path.includes('isOnline'))) {
           if (update.wbsHierarchy.isOnline) {
             this.showSnackbar(
               this.translation.translate('libraries.systemLevelTables.snackBar.successfullySetToOnline'),
@@ -230,7 +237,11 @@ export class WbsSettingsComponent implements OnInit, OnDestroy {
 
   beginEdit() {
     setTimeout(() => {
-      if (this.wbsTypeNameInput != undefined && this.wbsTypeNameInput.input && this.wbsTypeNameInput.input.nativeElement) {
+      if (
+        this.wbsTypeNameInput != undefined &&
+        this.wbsTypeNameInput.input &&
+        this.wbsTypeNameInput.input.nativeElement
+      ) {
         if (this.wbsTypeNameInput.input.nativeElement.setSelectionRange) {
           const len = this.wbsTypeNameInput.input.nativeElement.value.length;
           this.wbsTypeNameInput.input.nativeElement.setSelectionRange(len, len);
@@ -285,9 +296,10 @@ export class WbsSettingsComponent implements OnInit, OnDestroy {
         if (
           wbsHierarchy.id !== this.wbsHierarchy.id &&
           (wbsHierarchy.clientId === this.wbsHierarchy.clientId || // both are system, or both in same estimate
-           !wbsHierarchy.clientId && this.wbsHierarchy.clientId || // this estimate has same as in system
-           wbsHierarchy.clientId && !this.wbsHierarchy.clientId) && // this system same as in an estimate
-           FieldUtils.toLocaleLowerCase(wbsHierarchy.name.trim()) === FieldUtils.toLocaleLowerCase(this.nameLogic.value.trim())
+            (!wbsHierarchy.clientId && this.wbsHierarchy.clientId) || // this estimate has same as in system
+            (wbsHierarchy.clientId && !this.wbsHierarchy.clientId)) && // this system same as in an estimate
+          FieldUtils.toLocaleLowerCase(wbsHierarchy.name.trim()) ===
+            FieldUtils.toLocaleLowerCase(this.nameLogic.value.trim())
         ) {
           nameInUse1 = true;
           break;
@@ -415,16 +427,15 @@ export class WbsSettingsComponent implements OnInit, OnDestroy {
     });
   }
 
-  showSpaceAndScrollDown(value: boolean) {
-  }
+  showSpaceAndScrollDown(value: boolean) {}
 
   // Snackbar stuff
-  public showSnackbar(messageId: string, actionType: SnackbarEntryActionType, messageType:SnackbarEntryMessageType, data: any) {
-    this._snackbarService.show(
-      'Cost library',
-      messageType,
-      messageId,
-      SnackbarEntryActionType.None
-    );
+  public showSnackbar(
+    messageId: string,
+    actionType: SnackbarEntryActionType,
+    messageType: SnackbarEntryMessageType,
+    data: any
+  ) {
+    this._snackbarService.show('Cost library', messageType, messageId, SnackbarEntryActionType.None);
   }
 }

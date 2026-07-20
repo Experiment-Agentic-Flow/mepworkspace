@@ -4,8 +4,9 @@
 **Date:** March 2026  
 **Total Scenarios:** 45  
 **User Stories:** 11 (+ 4 deferred)  
-**Jira Epics:**  
-- **FAB-116** — Defining work packages (US-1 – US-3)  
+**Jira Epics:**
+
+- **FAB-116** — Defining work packages (US-1 – US-3)
 - **FAB-118** — Manage work packages: project & master lists (US-4 – US-11)
 
 ---
@@ -58,7 +59,7 @@ The Site Superintendent (field foreman) navigates to a project's work package li
 **Acceptance Criteria:**
 
 - **Open modal:** Clicking "New Work Package" opens a creation modal with fields for Prefix, Number, Due Date, Status, Workshop, Description, and expandable sections for Dates and Tags
-- **Default Prefix** The prefix field is populated with the prefix of the last work package created for the selected project. If this is the first work package for this project, prefix should be blank 
+- **Default Prefix** The prefix field is populated with the prefix of the last work package created for the selected project. If this is the first work package for this project, prefix should be blank
 - **Auto-number by prefix:** Entering a prefix auto-populates the Number field with the next sequential number for that prefix within the project
 - **Prefix change resets number:** Changing the prefix recalculates the next number; if no WPs exist with the new prefix, the number resets to 1
 - **Due date optional at creation:** The due date (primary on-site date) is optional during creation but must be specified before status can be set to "Ready"
@@ -269,7 +270,7 @@ The user navigates to a project and clicks "Work Packages" to view the project w
 **Jira Ref:** `FAB-258` — UI master list view (API: FAB-220)  
 **Jira Status:** `Published: FAB-258`
 
-**As a** Shop Foreman 
+**As a** Shop Foreman
 **I want to** view all work packages across all open projects in a single list  
 **So that** I can get a holistic view of workload and scheduling across the organization
 
@@ -414,8 +415,7 @@ A filter panel opens on the right side of the screen and provides filter control
 **Acceptance Criteria:**
 
 - **Filter panel opens on right:** Clicking the filter toggle opens a panel on the right side
-- **Available filter work package fields:** Filters available for: Project (master list only), Workshop, Status, Due Date range, VDC Due Date range, Fabrication Start range, Tags, and future fields (Materials, Work Area)
--**Available filter project fields** On the master WP list only additional project Filters will be: Project type, General contractor, project manager, shop foreman, site superintendent, and future fields (eg. project status)
+- **Available filter work package fields:** Filters available for: Project (master list only), Workshop, Status, Due Date range, VDC Due Date range, Fabrication Start range, Tags, and future fields (Materials, Work Area) -**Available filter project fields** On the master WP list only additional project Filters will be: Project type, General contractor, project manager, shop foreman, site superintendent, and future fields (eg. project status)
 - **Live filtering:** Selecting a filter criterion immediately updates the grid without an "Apply" button
 - **Multiple filters (AND):** Multiple active filters are combined with AND logic
 - **Visual filter state:** Active filters are visually indicated in the filter panel
@@ -541,7 +541,7 @@ Each row in the work package grid displays a delete icon at the end of the row (
 
 - Deletion is permanent; there is no soft-delete or undo mechanism in this story
 - Bulk deletion (deleting multiple WPs at once) is out of scope for this story
-- Additional delete logic to be defined based on future functionality 
+- Additional delete logic to be defined based on future functionality
 
 **Dependencies:**
 
@@ -589,7 +589,7 @@ A column picker allows users to show/hide columns. Columns are also reorderable 
 **Acceptance Criteria:**
 
 - **Column picker:** A column picker control is available that shows all columns with checkboxes
-- **Search column name** A search bar in the column picker allows the user to search for the available column names 
+- **Search column name** A search bar in the column picker allows the user to search for the available column names
 - **Toggle visibility:** Unchecking a column hides it; checking it makes it visible again
 - **Grid adjusts:** The grid layout adjusts to fill available space when columns are hidden/shown
 - **Drag-and-drop reorder:** Column headers can be dragged to reorder columns within the grid
@@ -619,12 +619,12 @@ A column picker allows users to show/hide columns. Columns are also reorderable 
 
 The following stories were identified during workflow extraction but are deferred to a future phase:
 
-| Story | Title | Reason |
-| ----- | ----- | ------ |
-| ~~US-12~~ | Release Work Packages to Shop | Requires downstream shop floor visibility scope |
-| ~~US-13~~ | Unrelease Work Packages from Shop | Depends on Release flow |
-| ~~US-14~~ | Put Work Package on Hold | Requires data model extension (isOnHold flag) |
-| ~~US-15~~ | Take Work Package off Hold | Depends on Hold flow |
+| Story     | Title                             | Reason                                          |
+| --------- | --------------------------------- | ----------------------------------------------- |
+| ~~US-12~~ | Release Work Packages to Shop     | Requires downstream shop floor visibility scope |
+| ~~US-13~~ | Unrelease Work Packages from Shop | Depends on Release flow                         |
+| ~~US-14~~ | Put Work Package on Hold          | Requires data model extension (isOnHold flag)   |
+| ~~US-15~~ | Take Work Package off Hold        | Depends on Hold flow                            |
 
 These stories are fully documented in the [Workflow Extraction](WORK_PACKAGE_CREATION_WORKFLOW_EXTRACTION.md) (scenarios 10.1–10.6) and can be picked up in a subsequent iteration.
 
@@ -632,26 +632,24 @@ These stories are fully documented in the [Workflow Extraction](WORK_PACKAGE_CRE
 
 ## Summary
 
-
-| # | User Story | Persona | Priority | Epic | Scenarios | Jira Ref | Jira Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| US-1 | Create Placeholder WP from Project List | Site Superintendent | High | FAB-116 | 11 | FAB-254 | Published |
-| US-2 | Create Placeholder WP from Master List | Project Manager | High | FAB-116 | 3 | FAB-255 | Published |
-| US-3 | Create Placeholder WP from 3D Viewer | Site Superintendent | Medium | FAB-116 | 4 | FAB-256 | Published |
-| US-4 | View Project Work Package List | Site Superintendent | High | FAB-118 | 3 | FAB-257 | Published |
-| US-5 | View Master Work Package List | Project Manager | High | FAB-118 | 3 | FAB-258 | Published |
-| US-6 | Search Work Packages | Site Superintendent | High | FAB-118 | 2 | FAB-259 | Published |
-| US-7 | Sort Work Packages | Site Superintendent | Medium | FAB-118 | 3 | FAB-260 | Published |
-| US-8 | Filter Work Packages | Project Manager | High | FAB-118 | 5 | FAB-261 | Published |
-| US-9 | Edit Work Package Properties | Site Superintendent | High | FAB-118 | – | FAB-262 | Published |
-| US-10 | Delete Work Package | Site Superintendent | High | FAB-118 | – | FAB-263 | Published |
-| US-11 | Configure Work Package List Columns | Site Superintendent | Medium | FAB-118 | 3 | FAB-264 | Published |
-| ~~US-12~~ | ~~Release Work Packages to Shop~~ | | | *Deferred* | | | |
-| ~~US-13~~ | ~~Unrelease Work Packages from Shop~~ | | | *Deferred* | | | |
-| ~~US-14~~ | ~~Put Work Package on Hold~~ | | | *Deferred* | | | |
-| ~~US-15~~ | ~~Take Work Package off Hold~~ | | | *Deferred* | | | |
-| **In Scope** | | | | | **11 stories** | | |
-
+| #            | User Story                              | Persona             | Priority | Epic       | Scenarios      | Jira Ref | Jira Status |
+| ------------ | --------------------------------------- | ------------------- | -------- | ---------- | -------------- | -------- | ----------- |
+| US-1         | Create Placeholder WP from Project List | Site Superintendent | High     | FAB-116    | 11             | FAB-254  | Published   |
+| US-2         | Create Placeholder WP from Master List  | Project Manager     | High     | FAB-116    | 3              | FAB-255  | Published   |
+| US-3         | Create Placeholder WP from 3D Viewer    | Site Superintendent | Medium   | FAB-116    | 4              | FAB-256  | Published   |
+| US-4         | View Project Work Package List          | Site Superintendent | High     | FAB-118    | 3              | FAB-257  | Published   |
+| US-5         | View Master Work Package List           | Project Manager     | High     | FAB-118    | 3              | FAB-258  | Published   |
+| US-6         | Search Work Packages                    | Site Superintendent | High     | FAB-118    | 2              | FAB-259  | Published   |
+| US-7         | Sort Work Packages                      | Site Superintendent | Medium   | FAB-118    | 3              | FAB-260  | Published   |
+| US-8         | Filter Work Packages                    | Project Manager     | High     | FAB-118    | 5              | FAB-261  | Published   |
+| US-9         | Edit Work Package Properties            | Site Superintendent | High     | FAB-118    | –              | FAB-262  | Published   |
+| US-10        | Delete Work Package                     | Site Superintendent | High     | FAB-118    | –              | FAB-263  | Published   |
+| US-11        | Configure Work Package List Columns     | Site Superintendent | Medium   | FAB-118    | 3              | FAB-264  | Published   |
+| ~~US-12~~    | ~~Release Work Packages to Shop~~       |                     |          | _Deferred_ |                |          |             |
+| ~~US-13~~    | ~~Unrelease Work Packages from Shop~~   |                     |          | _Deferred_ |                |          |             |
+| ~~US-14~~    | ~~Put Work Package on Hold~~            |                     |          | _Deferred_ |                |          |             |
+| ~~US-15~~    | ~~Take Work Package off Hold~~          |                     |          | _Deferred_ |                |          |             |
+| **In Scope** |                                         |                     |          |            | **11 stories** |          |             |
 
 ---
 

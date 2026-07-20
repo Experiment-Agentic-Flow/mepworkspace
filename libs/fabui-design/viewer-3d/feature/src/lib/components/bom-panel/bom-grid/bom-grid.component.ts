@@ -35,9 +35,7 @@ import {
   MaterialTotalBySize,
 } from '../bom.models';
 import { ModelFilterState } from '../../model-panel/filters-tab/filter.models';
-import {
-  BOMGridFilterState,
-} from '@hcworkspace/fabui-design/shared/data-access';
+import { BOMGridFilterState } from '@hcworkspace/fabui-design/shared/data-access';
 import { STATUS_CONFIG, WorkPackageStatus } from '@hcworkspace/fabui-design/work-packages/data-access';
 import {
   STORAGE_KEYS,
@@ -128,7 +126,6 @@ const EMPTY_BOM_SUMMARY: BOMSummary = {
   materialTotalsBySize: [],
 };
 
-
 @Component({
   selector: 'fabui-bom-grid',
   standalone: true,
@@ -164,7 +161,7 @@ export class BomGridComponent implements OnInit, OnDestroy {
   });
 
   readonly columnChooserIconName = computed(() =>
-    this.iconSetMode() === 'new' ? 'square-split-horizontal' : 'columns',
+    this.iconSetMode() === 'new' ? 'square-split-horizontal' : 'columns'
   );
 
   // Inputs
@@ -539,7 +536,6 @@ export class BomGridComponent implements OnInit, OnDestroy {
     });
   }
 
-
   private bannerDismissTimer: ReturnType<typeof setTimeout> | null = null;
 
   ngOnInit(): void {
@@ -876,7 +872,7 @@ export class BomGridComponent implements OnInit, OnDestroy {
       ...((grid.getSelectedRowsData() as BOMItem[]) || []),
     ];
     const rowDataDedup = mergedRowData.filter(
-      (row, idx, arr) => row && arr.findIndex((x) => x && String(x.id) === String(row.id)) === idx,
+      (row, idx, arr) => row && arr.findIndex((x) => x && String(x.id) === String(row.id)) === idx
     );
 
     // Check if any group rows are selected - if so, convert to child selection
@@ -1478,11 +1474,11 @@ export class BomGridComponent implements OnInit, OnDestroy {
       fabricated: 'warning',
       shipped: 'secondary',
       installed: 'success',
-      'Draft': 'tertiary',
+      Draft: 'tertiary',
       'Ready for Fab': 'tertiary',
       'Released to Shop': 'primary',
       'In Progress': 'warning',
-      'Completed': 'success',
+      Completed: 'success',
     };
     return colorMap[status] || 'tertiary';
   }

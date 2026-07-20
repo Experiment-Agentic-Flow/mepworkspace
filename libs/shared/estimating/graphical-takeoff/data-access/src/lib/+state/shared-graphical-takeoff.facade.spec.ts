@@ -548,7 +548,9 @@ describe('SharedGraphicalTakeoffFacade', () => {
 
       subject.drawAndSaveSearchResults(resultsToDraw);
       expect(dispatchSpy).toHaveBeenCalledTimes(1);
-      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.drawAndSaveSearchResults({ resultsToDraw }));
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        SharedGraphicalTakeoffActions.drawAndSaveSearchResults({ resultsToDraw })
+      );
     });
   });
 
@@ -2366,5 +2368,4 @@ describe('SharedGraphicalTakeoffFacade', () => {
       expect(facade.resetActiveTool).toHaveBeenCalled();
     });
   });
-
 });

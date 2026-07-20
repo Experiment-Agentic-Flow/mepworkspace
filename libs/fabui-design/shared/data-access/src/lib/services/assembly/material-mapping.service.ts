@@ -20,11 +20,7 @@ export class MaterialMappingService {
    * Resolve Corsa abbreviation from raw material text and domain.
    * Hanger parts always map to "Hanger" per product rules.
    */
-  mapToCorsaAbbreviation(
-    rawMaterial: string | undefined,
-    domain: DomainType,
-    partType: PartType
-  ): string | null {
+  mapToCorsaAbbreviation(rawMaterial: string | undefined, domain: DomainType, partType: PartType): string | null {
     if (partType === 'hanger') {
       return 'Hanger';
     }

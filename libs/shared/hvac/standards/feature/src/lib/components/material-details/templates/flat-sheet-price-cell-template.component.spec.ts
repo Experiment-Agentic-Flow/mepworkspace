@@ -6,7 +6,9 @@ import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/cor
 describe('FlatSheetPriceCellTemplateComponent', () => {
   const unitConversionServiceStub = <any>{
     isMetric: true,
-    convertToLocaleNumberFormat() { return 0.0 },
+    convertToLocaleNumberFormat() {
+      return 0.0;
+    },
   };
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
@@ -16,15 +18,15 @@ describe('FlatSheetPriceCellTemplateComponent', () => {
           provide: UnitConversionService,
           useFactory: () => unitConversionServiceStub,
         },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
-    
+
     TestBed.overrideComponent(FlatSheetPriceCellTemplateComponent, {
       set: {
         imports: [],
-        schemas: [CUSTOM_ELEMENTS_SCHEMA]
-      }
+        schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      },
     });
   }));
 
@@ -38,7 +40,10 @@ describe('FlatSheetPriceCellTemplateComponent', () => {
 
       component.formatFlatSheetPrice(100);
 
-      expect(unitConversionService.convertToLocaleNumberFormat).toHaveBeenCalledWith(100, MeasurementType.UnitlessPerMass);
+      expect(unitConversionService.convertToLocaleNumberFormat).toHaveBeenCalledWith(
+        100,
+        MeasurementType.UnitlessPerMass
+      );
     });
   });
 });

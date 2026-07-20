@@ -8,7 +8,7 @@ export class VersionDrawingsSelectionGridConfig {
   constructor(private columnDefinitions: VersionDrawingsSelectionGridColumnDefinition) {
     this.options = createGridOptions({
       columns: this.getGridColumns(),
-      toolbarOptions: createToolbarOptions(),      
+      toolbarOptions: createToolbarOptions(),
     });
   }
 

@@ -238,9 +238,9 @@ describe('WorkflowToolbarButtonsConfig', () => {
       },
     ].forEach((data) => {
       it(`should ${data.description}`, async () => {
-        jest.spyOn(autocountApi, 'activeContext$', 'get').mockReturnValue(
-          of({ type: data.contextType } as AutocountContext)
-        );
+        jest
+          .spyOn(autocountApi, 'activeContext$', 'get')
+          .mockReturnValue(of({ type: data.contextType } as AutocountContext));
 
         expect(await firstValueFrom(config().autoCount.isActive$)).toBe(data.isActive);
       });
@@ -285,7 +285,7 @@ describe('WorkflowToolbarButtonsConfig', () => {
       it(`should ${description}`, async () => {
         jest
           .spyOn(sharedGraphicalTakeoffFacade, 'rightCanvasPanelData')
-          .mockImplementation(signal(id ? { id } as RightCanvasPanelData : undefined));
+          .mockImplementation(signal(id ? ({ id } as RightCanvasPanelData) : undefined));
 
         expect(await firstValueFrom(config().drawingCompare.isActive$)).toBe(isActive);
       });

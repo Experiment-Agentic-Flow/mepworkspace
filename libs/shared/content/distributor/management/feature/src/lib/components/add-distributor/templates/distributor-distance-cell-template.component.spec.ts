@@ -3,16 +3,12 @@ import { provideZoneChangeDetection } from '@angular/core';
 import { DistributorDistanceCellTemplateComponent } from './distributor-distance-cell-template.component';
 
 describe('DistributorDistanceCellTemplateComponent', () => {
-  beforeEach(
-    waitForAsync(() => {
-      TestBed.configureTestingModule({
-        declarations: [DistributorDistanceCellTemplateComponent],
-        providers: [
-          provideZoneChangeDetection()
-        ]
-      }).compileComponents();
-    })
-  );
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      declarations: [DistributorDistanceCellTemplateComponent],
+      providers: [provideZoneChangeDetection()],
+    }).compileComponents();
+  }));
 
   describe('convertMetresToMiles', () => {
     const cases = [
