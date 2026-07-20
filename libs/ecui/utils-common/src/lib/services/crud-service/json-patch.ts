@@ -30,7 +30,7 @@ export class JsonPatch {
   // TODO: More ops when needed
 
   getReplacePatchItemByFieldName(fieldName: string) {
-    return this.items.find(item => item.op === "replace" && item.path == "/" + fieldName);
+    return this.items.find((item) => item.op === 'replace' && item.path == '/' + fieldName);
   }
 
   private checkPath(path: string): string {

@@ -198,11 +198,7 @@
               }
 
               @for (contact of filteredContacts(); track contact.name) {
-                <div
-                  class="contact-option"
-                  (mousedown)="$event.preventDefault()"
-                  (click)="selectContact(contact.name)"
-                >
+                <div class="contact-option" (mousedown)="$event.preventDefault()" (click)="selectContact(contact.name)">
                   <div class="contact-avatar">{{ contact.initials || contact.name.charAt(0) }}</div>
                   <div class="contact-info">
                     <span class="contact-name">

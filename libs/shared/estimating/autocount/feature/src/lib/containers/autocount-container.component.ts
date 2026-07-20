@@ -113,7 +113,7 @@ export class AutoCountContainerComponent implements OnDestroy {
     private translocoService: TranslocoService,
     private drawingsApi: DrawingsApi,
     private annotationsFacade: AnnotationsFacade,
-    private annotationObjectInfo: AnnotationObjectInfo,
+    private annotationObjectInfo: AnnotationObjectInfo
   ) {
     this.autocountFacade.drawAndSaveSearchResults$.pipe(takeUntilDestroyed()).subscribe((action) => {
       this.sharedGraphicalTakeoffApi.drawAndSaveSearchResults(action.resultsToDraw);
@@ -302,14 +302,23 @@ export class AutoCountContainerComponent implements OnDestroy {
             title: this.translocoService.translate('autoCount.panel.autoCount'),
             templateRef: this.rightCanvasPanelTemplate,
             onClose: () => {
+              const activeContextType = this.autocountFacade.activeContext()?.type;
+
+              if (
+                activeContextType === AutocountContextType.DrawingPrimarySearch ||
+                activeContextType === AutocountContextType.DefiningPrimarySearch ||
+                activeContextType === AutocountContextType.DrawingSecondarySearch ||
+                activeContextType === AutocountContextType.DefiningSecondarySearch ||
+                activeContextType === AutocountContextType.DefiningRepeatSearch
+              ) {
+                return;
+              }
+
               this.autocountFacade.resetContext();
             },
           });
           if (context?.type === AutocountContextType.AddingMissedSymbols) {
-            this.sharedGraphicalTakeoffApi.setCanvasTool(
-              { name: MiscFabricGroupType.autocountMissedSymbol },
-              false
-            );
+            this.sharedGraphicalTakeoffApi.setCanvasTool({ name: MiscFabricGroupType.autocountMissedSymbol }, false);
           }
           break;
         }

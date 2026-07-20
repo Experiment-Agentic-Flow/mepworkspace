@@ -138,7 +138,7 @@ describe('AssemblyBuilderComponent', () => {
         { provide: ContentListManagementApiService, useValue: contentListManagementApiMock },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: SchedulesApi, useValue: schedulesApi },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
     TestBed.overrideComponent(AssemblyBuilderComponent, {
@@ -770,7 +770,12 @@ describe('AssemblyBuilderComponent', () => {
     it('should update key when key is provided in event', () => {
       component.key = undefined;
 
-      component.onChangeAssemblyDetails({ assemblyName: 'test', key: 'newKey', takeoffTypeCount: true, takeoffTypeLength: false });
+      component.onChangeAssemblyDetails({
+        assemblyName: 'test',
+        key: 'newKey',
+        takeoffTypeCount: true,
+        takeoffTypeLength: false,
+      });
 
       expect(component.key).toEqual('newKey');
     });
@@ -778,7 +783,12 @@ describe('AssemblyBuilderComponent', () => {
     it('should not update key when key is undefined in event', () => {
       component.key = 'existingKey';
 
-      component.onChangeAssemblyDetails({ assemblyName: 'test', key: undefined, takeoffTypeCount: true, takeoffTypeLength: false });
+      component.onChangeAssemblyDetails({
+        assemblyName: 'test',
+        key: undefined,
+        takeoffTypeCount: true,
+        takeoffTypeLength: false,
+      });
 
       expect(component.key).toEqual('existingKey');
     });
@@ -1285,9 +1295,10 @@ describe('AssemblyBuilderComponent', () => {
       } as AssemblyItemUi,
     ];
 
-    const dataGrid = () => ({
-      hasEditData: jest.fn().mockReturnValue(false),
-    } as any);
+    const dataGrid = () =>
+      ({
+        hasEditData: jest.fn().mockReturnValue(false),
+      }) as any;
 
     beforeEach(() => {
       jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {

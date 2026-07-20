@@ -212,6 +212,4 @@ describe('SelectionRectangleToolHandler', () => {
       expect(sharedGraphicalTakeoffFacade.resetActiveTool).toHaveBeenCalled();
     });
   });
-
-  
 });

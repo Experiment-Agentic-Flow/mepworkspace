@@ -13,7 +13,7 @@ export const meta: ComponentMeta = {
     'Grid must support keyboard navigation and row selection',
     'Detach/attach action needs descriptive aria-label',
     'Export button needs aria-label',
-    'Auto-select toggle needs accessible label'
+    'Auto-select toggle needs accessible label',
   ],
   analytics: [
     'bom_panel_opened',
@@ -21,7 +21,7 @@ export const meta: ComponentMeta = {
     'bom_exported',
     'bom_detached',
     'bom_attached',
-    'bom_viewer_synced'
+    'bom_viewer_synced',
   ],
-  relatedScenarios: ['BOM_WORKFLOW_EXTRACTION.md']
+  relatedScenarios: ['BOM_WORKFLOW_EXTRACTION.md'],
 };

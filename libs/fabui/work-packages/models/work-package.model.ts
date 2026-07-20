@@ -1,10 +1,8 @@
-// ─── Associations ────────────────────────────────────────────────────────────
+import { IProjectAssociation } from '@hcworkspace/fabui/shared/common/models';
 
-export interface IProjectAssociation {
-  id: string;
-  name: string;
-  color: string;
-}
+export type { IProjectAssociation };
+
+// ─── Associations ────────────────────────────────────────────────────────────
 
 export interface IWorkshopAssociation {
   id: string;
@@ -32,35 +30,42 @@ export interface IAuditInfo {
 
 // ─── Status ──────────────────────────────────────────────────────────────────
 
-/** 'Hold' is intentionally excluded — reserved for a future story with a separate isOnHold flag. */
-export type WorkPackageStatus = 'draft' | 'ready' | 'in-progress' | 'at-risk' | 'complete';
+// Important: These must match the Corsa API picklists 'workpackageStatus' values
+export enum WorkPackageStatus {
+  draft = 'draft',
+  ready = 'ready',
+  released = 'released',
+  inProgress = 'in-progress',
+  complete = 'complete',
+  // atRisk = 'at-risk',
+}
 
-export const STATUS_CONFIG: Record<WorkPackageStatus, { label: string; color: string; textColor: string }> = {
-  draft: {
-    label: 'Draft',
+export const STATUS_CONFIG: Record<WorkPackageStatus, { /*label: string;*/ color: string; textColor: string }> = {
+  [WorkPackageStatus.draft]: {
     color: 'var(--fab-color-text-secondary, #6a6e79)',
     textColor: '#ffffff',
   },
-  ready: {
-    label: 'Ready',
+  [WorkPackageStatus.ready]: {
     color: 'var(--fab-color-status-info-alt, #0891b2)',
     textColor: '#ffffff',
   },
-  'in-progress': {
-    label: 'In Progress',
-    color: 'var(--fab-color-status-info, #0063a3)',
+  [WorkPackageStatus.released]: {
+    color: 'var(--fab-color-status-info-alt, #0063a3)',
     textColor: '#ffffff',
   },
-  'at-risk': {
-    label: 'At Risk',
-    color: 'var(--fab-color-status-warning, #e87722)',
-    textColor: '#ffffff',
+  [WorkPackageStatus.inProgress]: {
+    color: 'var(--fab-color-status-info, #fbad26)',
+    textColor: '#171c1e',
   },
-  complete: {
-    label: 'Complete',
+  [WorkPackageStatus.complete]: {
     color: 'var(--fab-color-status-success, #1e8a44)',
     textColor: '#ffffff',
   },
+  // [WorkPackageStatus.atRisk]: {
+  //   label: 'At Risk',
+  //   color: 'var(--fab-color-status-warning, #e87722)',
+  //   textColor: '#ffffff',
+  // },
 };
 
 // ─── Core Model ──────────────────────────────────────────────────────────────

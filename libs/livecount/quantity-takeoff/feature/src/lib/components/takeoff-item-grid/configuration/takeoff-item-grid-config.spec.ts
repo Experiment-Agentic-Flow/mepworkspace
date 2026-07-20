@@ -773,7 +773,7 @@ describe('TakeoffItemGridConfig', () => {
       expect(console.warn).toHaveBeenCalledWith('getDataSourceConfiguration called without a valid estimate ID');
     });
 
-     it('should dispatch loadTakeoffManager with parentId', () => {
+    it('should dispatch loadTakeoffManager with parentId', () => {
       jest.spyOn(quantityTakeoffManagerFacadeStub, 'loadTakeoffManager');
       const parentId = 'parent-id-1';
       const spy = jest.spyOn(TakeoffItemDataSourceConfig.prototype, 'getDataSourceConfiguration');

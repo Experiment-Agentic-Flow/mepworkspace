@@ -9,12 +9,14 @@ export interface DrawingCompareState {
   showNewVersionOverlay: boolean;
   showNewVersionToast: boolean;
   drawingCompareMode: boolean;
-  drawingCompareConfig: DrawingCompareConfig,
-  realignDrawingOverlay: DrawingOverlay,
+  drawingCompareConfig: DrawingCompareConfig;
+  realignDrawingOverlay: DrawingOverlay;
   manualAlignmentInProgress: boolean;
   currentDrawingCompareMatrix: TransformMatrix | {};
   isAutoAlignComplete: boolean;
   isDrawingAlignError: boolean;
+  drawingComparePanelVisible: boolean;
+  activeOverlay: DrawingOverlay;
 }
 
 export interface DrawingComparePartialState {
@@ -31,6 +33,8 @@ export const initialDrawingCompareState: DrawingCompareState = {
   currentDrawingCompareMatrix: null,
   isAutoAlignComplete: false,
   isDrawingAlignError: false,
+  drawingComparePanelVisible: false,
+  activeOverlay: null,
 };
 
 const reducer = createReducer(
@@ -57,7 +61,7 @@ const reducer = createReducer(
   })),
   on(DrawingCompareActions.toggleNewVersionToast, (state, action) => ({
     ...state,
-    showNewVersionToast: action.value
+    showNewVersionToast: action.value,
   })),
   on(DrawingCompareActions.setDrawingCompareMode, (state, action) => ({
     ...state,
@@ -113,6 +117,14 @@ const reducer = createReducer(
     isAutoAlignComplete: false,
     isDrawingAlignError: false,
   })),
+  on(DrawingCompareActions.setDrawingComparePanelVisible, (state, action) => ({
+    ...state,
+    drawingComparePanelVisible: action.visible,
+  })),
+  on(DrawingCompareActions.setActiveOverlay, (state, action) => ({
+    ...state,
+    activeOverlay: action.overlay,
+  }))
 );
 
 export function drawingCompareReducer(state: DrawingCompareState | undefined, action: Action) {

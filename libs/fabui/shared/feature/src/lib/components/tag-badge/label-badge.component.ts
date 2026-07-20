@@ -1,9 +1,8 @@
-import { Component, input, ChangeDetectionStrategy } from '@angular/core';
-
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { ModusWcBadge } from '@trimble-oss/moduswebcomponents-angular';
 
 type BadgeColor = 'success' | 'primary' | 'secondary' | 'warning' | 'danger' | 'tertiary';
-type BadgeVariant = 'filled' | 'counter' | 'outlined';
+type BadgeVariant = 'counter' | 'filled' | 'outlined' | 'text';
 
 /**
  * Automatic label badge component

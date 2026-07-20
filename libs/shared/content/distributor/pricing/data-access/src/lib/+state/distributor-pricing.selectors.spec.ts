@@ -13,7 +13,7 @@ describe('Distributor Pricing Selectors', () => {
         pricingRequestId: undefined,
         selectedDistributors: [],
         isApplyingPrices: false,
-        displayAlternatesItems: false
+        displayAlternatesItems: false,
       },
     };
   });
@@ -59,5 +59,4 @@ describe('Distributor Pricing Selectors', () => {
       expect(result).toEqual(true);
     });
   });
-
 });

@@ -6,14 +6,13 @@ import { WbsHierarchyDto } from '../models/dto/wbshierarchy';
 
 // DEV: If you change any signature of the CRUD methods, please sync it up with WbsHierarchyServiceStub (in spec)
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class WbsHierarchyService {
   constructor(
     public httpClient: HttpClient,
     @Inject(WorkBreakdownStructuresConfig) public env: WorkBreakdownStructuresConfig
-  ) {
-  }
+  ) {}
 
   batchAddHierarchies(wbsHierarchies: WbsHierarchyDto[]): Observable<WbsHierarchyDto[]> {
     return this.httpClient.post<WbsHierarchyDto[]>(this.env.wbsURI + '/wbshierarchies/batchadd', wbsHierarchies);

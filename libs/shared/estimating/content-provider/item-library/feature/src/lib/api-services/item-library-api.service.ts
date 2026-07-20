@@ -18,8 +18,11 @@ import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 export class ItemLibraryApiService implements ItemLibraryApi {
   constructor(private itemLibrarySearchConfigFactory: ItemLibrarySearchConfigFactory) {}
 
- getSearchConfig(
-    region: string = '',laborUnit: LaborUnits = LaborUnits.TrimbleLabor, sourceFilters: string[] = []): Observable<ContentSearchProviderConfig> {
+  getSearchConfig(
+    region: string = '',
+    laborUnit: LaborUnits = LaborUnits.TrimbleLabor,
+    sourceFilters: string[] = []
+  ): Observable<ContentSearchProviderConfig> {
     return this.itemLibrarySearchConfigFactory.getSearchConfig(region, laborUnit, sourceFilters);
   }
 }

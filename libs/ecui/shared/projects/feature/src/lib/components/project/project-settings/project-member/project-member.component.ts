@@ -4,7 +4,14 @@ import { Subject } from 'rxjs';
 import { takeUntil, filter } from 'rxjs/operators';
 import { FieldUtils } from '@hcworkspace/ecui/utils-common';
 import { ProjectService } from '@hcworkspace/ecui/shared/projects/data-access';
-import { TextInputLogic, TextInputValidator, DropdownItem, BsConfirmModalComponent, ConfirmModalData, KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
+import {
+  TextInputLogic,
+  TextInputValidator,
+  DropdownItem,
+  BsConfirmModalComponent,
+  ConfirmModalData,
+  KeyboardEventKey,
+} from '@hcworkspace/ecui/ui-common';
 import { ConnectRoles } from './connect-roles';
 import { ConnectProjectMember } from './connect-project-member';
 
@@ -12,7 +19,7 @@ import { ConnectProjectMember } from './connect-project-member';
   selector: 'twineworkspace-project-member',
   templateUrl: './project-member.component.html',
   styleUrls: ['./project-member.component.css'],
-  standalone: false
+  standalone: false,
 })
 export class ProjectMemberComponent {
   @ViewChild('confirmModal', { static: true }) confirmModal: BsConfirmModalComponent;
@@ -21,13 +28,14 @@ export class ProjectMemberComponent {
   @Input() set projectId(value: string) {
     this._projectId = value;
     if (value) {
-      this.projectService.getMembers(value).pipe(takeUntil(this.ngUnSubscribe)).subscribe(
-        data => {
+      this.projectService
+        .getMembers(value)
+        .pipe(takeUntil(this.ngUnSubscribe))
+        .subscribe((data) => {
           // Return ProjectMembersGroups
           this.members = data.members.map((m: any) => new ConnectProjectMember(m));
-          this.members.sort((a, b) => FieldUtils.compareStrings(a.fullname, b.fullname))
-        }
-      );
+          this.members.sort((a, b) => FieldUtils.compareStrings(a.fullname, b.fullname));
+        });
     }
   }
   get projectId() {
@@ -39,14 +47,20 @@ export class ProjectMemberComponent {
   readonly inviteLogic = new TextInputLogic();
   moreMenuItems: DropdownItem[] = [];
 
-  constructor(private projectService: ProjectService, private translation: TranslocoService) {
+  constructor(
+    private projectService: ProjectService,
+    private translation: TranslocoService
+  ) {
     this.inviteLogic.validateBlur = () => this.validateInviteBlur(); // Use mine instead
     this.inviteLogic.validatorKey = () => this.validateInviteKey();
   }
 
   ngOnInit() {
     this.translation.langChanges$.pipe(takeUntil(this.ngUnSubscribe)).subscribe(() => this.loadMoreMenu());
-    this.translation.events$.pipe(filter(e => e.type === 'translationLoadSuccess')).pipe(takeUntil(this.ngUnSubscribe)).subscribe(() => this.loadMoreMenu());
+    this.translation.events$
+      .pipe(filter((e) => e.type === 'translationLoadSuccess'))
+      .pipe(takeUntil(this.ngUnSubscribe))
+      .subscribe(() => this.loadMoreMenu());
   }
 
   ngOnDestroy() {
@@ -55,7 +69,9 @@ export class ProjectMemberComponent {
   }
 
   getRole(connectRole: string): string {
-    return this.translation.translate(`projects.projectMember.${connectRole === ConnectRoles.Admin ? 'admin' : 'user'}`);
+    return this.translation.translate(
+      `projects.projectMember.${connectRole === ConnectRoles.Admin ? 'admin' : 'user'}`
+    );
   }
 
   get inviteDisabled(): boolean {
@@ -87,7 +103,7 @@ export class ProjectMemberComponent {
       return false;
     }
     const email = FieldUtils.toLocaleLowerCase(this.inviteLogic.value.trim());
-    const person = this.members.find(m => FieldUtils.compareStrings(m.email, email, false, true) === 0); //m.email.toLocaleLowerCase().localeCompare(email)
+    const person = this.members.find((m) => FieldUtils.compareStrings(m.email, email, false, true) === 0); //m.email.toLocaleLowerCase().localeCompare(email)
     if (person) {
       this.inviteLogic.errorCode = 'emailAddressInProject';
       return false;
@@ -103,17 +119,19 @@ export class ProjectMemberComponent {
     this.inviting = true;
     const value = this.inviteLogic.value.trim();
 
-    this.projectService.inviteMember(this._projectId, value).subscribe(person => {
-      const member = new ConnectProjectMember(person);
-      this.members.push(member);
-      this.members.sort((a, b) => FieldUtils.compareStrings(a.fullname, b.fullname));
-      this.inviteLogic.value = undefined;
-      this.inviting = false;
-    },
-    () => {
-      // TODO: Error message?
-      this.inviting = false;
-    })
+    this.projectService.inviteMember(this._projectId, value).subscribe(
+      (person) => {
+        const member = new ConnectProjectMember(person);
+        this.members.push(member);
+        this.members.sort((a, b) => FieldUtils.compareStrings(a.fullname, b.fullname));
+        this.inviteLogic.value = undefined;
+        this.inviting = false;
+      },
+      () => {
+        // TODO: Error message?
+        this.inviting = false;
+      }
+    );
   }
   private inviting: boolean = false;
 
@@ -139,8 +157,10 @@ export class ProjectMemberComponent {
     data.title = this.translation.translate('projects.projectMember.removeTitle');
     data.paragraphs = [this.translation.translate('projects.projectMember.removePara')];
 
-    const keywordToType = this.translation.translate("projects.projectMember.keywordToType");
-    data.inputLabel = this.translation.translate("projects.projectMember.removeLabel", { keywordToType: keywordToType });
+    const keywordToType = this.translation.translate('projects.projectMember.keywordToType');
+    data.inputLabel = this.translation.translate('projects.projectMember.removeLabel', {
+      keywordToType: keywordToType,
+    });
     data.confirmText = keywordToType;
     data.validatorBlur = (logic): boolean => {
       logic.value = logic.value.trim();
@@ -155,13 +175,11 @@ export class ProjectMemberComponent {
   }
 
   confirmOk() {
-    this.projectService.removeMember(this._projectId, this.userIdToRemove).subscribe(
-      () => {
-        const member = this.members.mustFind(m => m.id === this.userIdToRemove);
-        this.members.remove(member);
-        this.confirmCancel();
-      }
-    );
+    this.projectService.removeMember(this._projectId, this.userIdToRemove).subscribe(() => {
+      const member = this.members.mustFind((m) => m.id === this.userIdToRemove);
+      this.members.remove(member);
+      this.confirmCancel();
+    });
   }
 
   confirmCancel() {
@@ -169,13 +187,13 @@ export class ProjectMemberComponent {
   }
 
   changeRole(userid: string) {
-    const member = this.members.mustFind(m => m.id === userid);
-    this.projectService.changeRole(this._projectId, userid, member.isAdmin ? ConnectRoles.User : ConnectRoles.Admin).subscribe(
-      () => {
+    const member = this.members.mustFind((m) => m.id === userid);
+    this.projectService
+      .changeRole(this._projectId, userid, member.isAdmin ? ConnectRoles.User : ConnectRoles.Admin)
+      .subscribe(() => {
         // Just flip role
         member.role = member.isAdmin ? ConnectRoles.User : ConnectRoles.Admin;
-      }
-    );
+      });
   }
 
   private loadMoreMenu() {
@@ -192,7 +210,7 @@ export class ProjectMemberComponent {
   private _projectId: string;
   private ngUnSubscribe = new Subject<void>();
   private get adminCount(): number {
-    return this.members.filter(m => m.isAdmin).length;
+    return this.members.filter((m) => m.isAdmin).length;
   }
   private userIdToRemove: string;
 }

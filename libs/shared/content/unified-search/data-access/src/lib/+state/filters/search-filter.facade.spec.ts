@@ -18,7 +18,7 @@ describe('SearchFilterFacade', () => {
 
     TestBed.configureTestingModule({
       providers: [
-        SearchFilterFacade, 
+        SearchFilterFacade,
         { provide: ScopedStore, useFactory: () => scopedStoreStub },
         { provide: ResultFilterFacade, useFactory: () => resultFilterFacade },
       ],
@@ -28,12 +28,15 @@ describe('SearchFilterFacade', () => {
   describe('filterCategories$', () => {
     it('should query state for filter categories', () => {
       const mockStore = TestBed.inject(ScopedStore);
-      mockStore.select = jest.fn().mockName('select').mockImplementation((selector) => {
-        if (selector === SearchFilterQuery.getFilterCategories) {
-          return of(['filter-1', 'filter-2']);
-        }
-        return EMPTY;
-      });
+      mockStore.select = jest
+        .fn()
+        .mockName('select')
+        .mockImplementation((selector) => {
+          if (selector === SearchFilterQuery.getFilterCategories) {
+            return of(['filter-1', 'filter-2']);
+          }
+          return EMPTY;
+        });
 
       const subject = TestBed.inject(SearchFilterFacade);
 
@@ -47,12 +50,15 @@ describe('SearchFilterFacade', () => {
   describe('selectedFilterCategories$', () => {
     it('should query state for filter categories', () => {
       const mockStore = TestBed.inject(ScopedStore);
-      mockStore.select = jest.fn().mockName('select').mockImplementation((selector) => {
-        if (selector === SearchFilterQuery.getSelectedFilterCategories) {
-          return of(['selected-filter-1', 'selected-filter-2']);
-        }
-        return EMPTY;
-      });
+      mockStore.select = jest
+        .fn()
+        .mockName('select')
+        .mockImplementation((selector) => {
+          if (selector === SearchFilterQuery.getSelectedFilterCategories) {
+            return of(['selected-filter-1', 'selected-filter-2']);
+          }
+          return EMPTY;
+        });
 
       const subject = TestBed.inject(SearchFilterFacade);
 
@@ -70,12 +76,15 @@ describe('SearchFilterFacade', () => {
         { filterKey: 'manufacturer', filterItems: ['ABB, EDD'] } as ResultFilterCategory,
       ]);
       const mockStore = TestBed.inject(ScopedStore);
-      mockStore.select = jest.fn().mockName('select').mockImplementation((selector) => {
-        if (selector === SearchFilterQuery.getSelectedFilterCategories) {
-          return of([{ filterKey: 'productClass', filterValue: ['product-class-1'] }]);
-        }
-        return EMPTY;
-      });
+      mockStore.select = jest
+        .fn()
+        .mockName('select')
+        .mockImplementation((selector) => {
+          if (selector === SearchFilterQuery.getSelectedFilterCategories) {
+            return of([{ filterKey: 'productClass', filterValue: ['product-class-1'] }]);
+          }
+          return EMPTY;
+        });
 
       const subject = TestBed.inject(SearchFilterFacade);
 
@@ -88,7 +97,6 @@ describe('SearchFilterFacade', () => {
       ]);
     });
   });
-
 
   describe('filterCategorySelected', () => {
     it('should dispatch an action to store the selected filter', () => {

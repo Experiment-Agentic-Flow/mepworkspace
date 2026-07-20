@@ -9,7 +9,7 @@ import { MEPGridOptionsDirective } from './mep-grid-options.directive';
 
 @Component({
   template: ` <dx-data-grid [mepGridOptions]="gridOptions"></dx-data-grid> `,
-  standalone: false
+  standalone: false,
 })
 class WrapperComponent {
   gridOptions;
@@ -20,9 +20,7 @@ describe('MEPGridOptionsDirective', () => {
     TestBed.configureTestingModule({
       imports: [DevextremeTestDoublesModule],
       declarations: [WrapperComponent, MEPGridOptionsDirective],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   }));
 
@@ -152,7 +150,10 @@ describe('MEPGridOptionsDirective', () => {
 
         Object.defineProperty(window, 'localStorage', {
           value: {
-            getItem: jest.fn().mockImplementation(() => 'storage-key').mockReturnValue(JSON.stringify(storedGridState)),
+            getItem: jest
+              .fn()
+              .mockImplementation(() => 'storage-key')
+              .mockReturnValue(JSON.stringify(storedGridState)),
           },
         });
         fixture.detectChanges();

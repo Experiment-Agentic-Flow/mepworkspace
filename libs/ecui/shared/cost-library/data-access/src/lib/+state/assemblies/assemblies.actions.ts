@@ -35,7 +35,7 @@ export enum AssembliesActionTypes {
   DeleteImage = '[Assemblies] Delete Image',
   DeleteImageSuccess = '[Assemblies] Delete Image Success',
   DeleteImageFailure = '[Assemblies] Delete Image Failure',
-  ClearAssemblyError = '[Assemblies] Clear Assembly Error'
+  ClearAssemblyError = '[Assemblies] Clear Assembly Error',
 }
 
 export const loadAssemblies = createAction(AssembliesActionTypes.LoadAssemblies);
@@ -95,18 +95,12 @@ export const deleteAssemblySuccess = createAction(
 export const deleteAssemblyFailure = createAction(AssembliesActionTypes.DeleteAssemblyFailure, props<{ error: any }>());
 
 export const clearDeletedAssembly = createAction(AssembliesActionTypes.ClearAssembly);
-export const clearAssemblyError = createAction(AssembliesActionTypes.ClearAssemblyError)
+export const clearAssemblyError = createAction(AssembliesActionTypes.ClearAssemblyError);
 export const uploadImage = createAction(AssembliesActionTypes.UploadImage, props<{ payload: FormData }>());
 
-export const uploadImageSuccess = createAction(
-  AssembliesActionTypes.UploadImageSuccess,
-  props<{ payload: string }>()
-);
+export const uploadImageSuccess = createAction(AssembliesActionTypes.UploadImageSuccess, props<{ payload: string }>());
 
-export const uploadImageFailure = createAction(
-  AssembliesActionTypes.UploadImageFailure,
-  props<{ error: any }>()
-);
+export const uploadImageFailure = createAction(AssembliesActionTypes.UploadImageFailure, props<{ error: any }>());
 
 export const downloadImage = createAction(AssembliesActionTypes.DownloadImage, props<{ payload: string }>());
 
@@ -119,9 +113,6 @@ export const downloadImageFailure = createAction(AssembliesActionTypes.DownloadI
 
 export const deleteImage = createAction(AssembliesActionTypes.DeleteImage, props<{ payload: FormData }>());
 
-export const deleteImageSuccess = createAction(
-  AssembliesActionTypes.DeleteImageSuccess,
-  props<{ payload: boolean }>()
-);
+export const deleteImageSuccess = createAction(AssembliesActionTypes.DeleteImageSuccess, props<{ payload: boolean }>());
 
 export const deleteImageFailure = createAction(AssembliesActionTypes.DeleteImageFailure, props<{ error: any }>());

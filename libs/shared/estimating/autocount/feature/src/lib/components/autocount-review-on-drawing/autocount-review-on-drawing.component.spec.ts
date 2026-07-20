@@ -30,14 +30,8 @@ describe('AutocountReviewOnDrawingComponent', () => {
           },
         }),
       ],
-      declarations: [
-        AutocountReviewOnDrawingComponent,
-        MockComponent(AutocountReviewPanelComponent),
-      ],
-      providers: [
-        { provide: AutocountFacade, useValue: autocountFacade },
-        provideZoneChangeDetection(),
-      ],
+      declarations: [AutocountReviewOnDrawingComponent, MockComponent(AutocountReviewPanelComponent)],
+      providers: [{ provide: AutocountFacade, useValue: autocountFacade }, provideZoneChangeDetection()],
     }).compileComponents();
   });
 
@@ -74,7 +68,10 @@ describe('AutocountReviewOnDrawingComponent', () => {
       component.onReviewInGrid();
 
       // Assert
-      expect(component.reviewInGridClicked.emit).toHaveBeenCalledWith({ searchId: 'search-123', subSearchId: 'sub-456' });
+      expect(component.reviewInGridClicked.emit).toHaveBeenCalledWith({
+        searchId: 'search-123',
+        subSearchId: 'sub-456',
+      });
       expect(autocountFacade.reviewInGrid).toHaveBeenCalled();
     });
 
@@ -89,13 +86,18 @@ describe('AutocountReviewOnDrawingComponent', () => {
       component.onReviewInGrid();
 
       // Assert
-      expect(component.reviewInGridClicked.emit).toHaveBeenCalledWith({ searchId: 'search-123', subSearchId: undefined });
+      expect(component.reviewInGridClicked.emit).toHaveBeenCalledWith({
+        searchId: 'search-123',
+        subSearchId: undefined,
+      });
     });
   });
 
   describe('ngOnDestroy', () => {
     it('should call closeContext when context is ReviewingOnDrawing', () => {
-      autocountFacade.activeContext = jest.fn().mockReturnValue({ type: AutocountContextType.ReviewingOnDrawing } as any);
+      autocountFacade.activeContext = jest
+        .fn()
+        .mockReturnValue({ type: AutocountContextType.ReviewingOnDrawing } as any);
       createComponent();
 
       component.ngOnDestroy();
@@ -104,7 +106,9 @@ describe('AutocountReviewOnDrawingComponent', () => {
     });
 
     it('should call closeContext when context is AddingMissedSymbols', () => {
-      autocountFacade.activeContext = jest.fn().mockReturnValue({ type: AutocountContextType.AddingMissedSymbols } as any);
+      autocountFacade.activeContext = jest
+        .fn()
+        .mockReturnValue({ type: AutocountContextType.AddingMissedSymbols } as any);
       createComponent();
 
       component.ngOnDestroy();

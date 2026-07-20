@@ -123,7 +123,7 @@ export class FabuiLayoutComponent {
   private readonly hostWidth = signal(0);
 
   constructor() {
-    const ro = new ResizeObserver(entries => {
+    const ro = new ResizeObserver((entries) => {
       const rect = entries[0]?.contentRect;
       if (rect) this.hostWidth.set(rect.width);
     });

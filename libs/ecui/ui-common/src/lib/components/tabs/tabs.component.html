@@ -1,21 +1,38 @@
-<div style="background-color:white;"  [style.backgroundColor]="backgroundColor" [style.padding-left]="linePadding" [style.padding-right]="linePadding">
+<div
+  style="background-color: white"
+  [style.backgroundColor]="backgroundColor"
+  [style.padding-left]="linePadding"
+  [style.padding-right]="linePadding"
+>
   <div class="tab-headers">
     @for (tab of tabs; track tab) {
       @if (tab.visible) {
-        <div [id]="tab.id" [tabindex]="tab.disabled? -1 : 0"
+        <div
+          [id]="tab.id"
+          [tabindex]="tab.disabled ? -1 : 0"
           [attr.data-test-field]="tab.datatestfield"
-          [ngClass]="tab.disabled? 'tab-header-disabled' : (tab.active? 'tab-header-active' : 'tab-header')" [style.width]="width"
-          (focus)="selectTab(tab)" (focusout)="tab.hilite=false" (mouseenter)="tab.hilite=true" (mouseleave)="tab.hilite=false" (keydown)="onKeyDownTab($event)">
-          <div class="centerVertical" style="justify-content: center;">
+          [ngClass]="tab.disabled ? 'tab-header-disabled' : tab.active ? 'tab-header-active' : 'tab-header'"
+          [style.width]="width"
+          (focus)="selectTab(tab)"
+          (focusout)="tab.hilite = false"
+          (mouseenter)="tab.hilite = true"
+          (mouseleave)="tab.hilite = false"
+          (keydown)="onKeyDownTab($event)"
+        >
+          <div class="centerVertical" style="justify-content: center">
             @if (!tab.isTrimbleIcon && tab.icon) {
-              <img src="{{'../assets/images/' + tab.icon}}" [ngClass]="tab.active? 'tab-icon-active' : 'tab-icon'"/>
+              <img src="{{ '../assets/images/' + tab.icon }}" [ngClass]="tab.active ? 'tab-icon-active' : 'tab-icon'" />
             }
             @if (tab.isTrimbleIcon && tab.icon) {
-              <div [style.font-size]="tab.iconSize" class="centerVertical" [ngClass]="tab.active? 'tab-icon-active' : 'tab-icon'">
+              <div
+                [style.font-size]="tab.iconSize"
+                class="centerVertical"
+                [ngClass]="tab.active ? 'tab-icon-active' : 'tab-icon'"
+              >
                 <i [ngClass]="'ticons ticons-' + tab.icon"></i>
               </div>
             }
-            <span [ngClass]="tab.hilite? 'tab-header-hilite' : ''">{{tab.tabTitle}}</span>
+            <span [ngClass]="tab.hilite ? 'tab-header-hilite' : ''">{{ tab.tabTitle }}</span>
           </div>
         </div>
       }

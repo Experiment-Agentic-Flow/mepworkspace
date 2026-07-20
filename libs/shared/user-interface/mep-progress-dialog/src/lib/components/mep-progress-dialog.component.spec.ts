@@ -15,9 +15,7 @@ describe('MepProgressDialogComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       declarations: [MepProgressDialogComponent],
-      providers: [{ provide: DialogRef, useFactory: () => dialogRefStub },
-        provideZoneChangeDetection()
-      ],
+      providers: [{ provide: DialogRef, useFactory: () => dialogRefStub }, provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(MepProgressDialogComponent);

@@ -17,7 +17,6 @@ jest.mock('jquery', () => {
   };
 });
 
-
 describe('BsComponentModalComponent', () => {
   let component: BsComponentModalComponent;
   let fixture: ComponentFixture<BsComponentModalComponent>;
@@ -26,9 +25,7 @@ describe('BsComponentModalComponent', () => {
     jest.clearAllMocks();
     await TestBed.configureTestingModule({
       imports: [BsComponentModalComponent],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 
@@ -39,7 +36,8 @@ describe('BsComponentModalComponent', () => {
   });
 
   describe('component creation', () => {
-    it('should create', () => { // COVERAGE_ONLY
+    it('should create', () => {
+      // COVERAGE_ONLY
       expect(component).toBeTruthy();
     });
   });
@@ -98,5 +96,4 @@ describe('BsComponentModalComponent', () => {
       expect(remaining.length).toBe(0);
     });
   });
-
 });

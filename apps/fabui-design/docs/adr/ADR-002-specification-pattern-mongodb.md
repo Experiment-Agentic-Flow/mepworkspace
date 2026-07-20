@@ -1,17 +1,18 @@
-# **Specification Pattern** 
+# **Specification Pattern**
 
-## *MongoDB Repository*
+## _MongoDB Repository_
 
-* Status: Accepted  
-* Deciders: [Heath Hodgert](mailto:heath_hodgert@trimble.com) 
-* Date: 2025-05-06
-* Updated: 2025-01-17
+- Status: Accepted
+- Deciders: [Heath Hodgert](mailto:heath_hodgert@trimble.com)
+- Date: 2025-05-06
+- Updated: 2025-01-17
 
 ## **1\. Introduction**
 
-This document describes the architecture design for implementing the Specification pattern in a MongoDB repository for the Corsa Pre-Fabrication API. The pattern encapsulates query logic, including filtering, sorting, and pagination, within specification classes using LINQ expressions. 
+This document describes the architecture design for implementing the Specification pattern in a MongoDB repository for the Corsa Pre-Fabrication API. The pattern encapsulates query logic, including filtering, sorting, and pagination, within specification classes using LINQ expressions.
 
 The implementation includes an advanced search architecture that supports:
+
 - **Dynamic Filtering**: Type-aware field filtering with operators (eq, ne, between, gte, lte, gt, lt, beq, bne)
 - **Keyword Search**: Full-text search across configurable string fields
 - **Multi-Field Sorting**: Ascending/descending sort on any defined field
@@ -22,14 +23,14 @@ This approach promotes code reusability, readability, maintainability, and seaml
 
 ## **2\. Objectives**
 
-* Encapsulate query logic within specification classes
-* Support dynamic search with type-aware filtering
-* Enable keyword search across configurable fields
-* Provide flexible sorting and pagination
-* Promote code reusability and maintainability
-* Enhance error handling and logging for repository operations
-* Implement retry policies for robust database operations
-* Ensure type safety through strongly-typed field definitions
+- Encapsulate query logic within specification classes
+- Support dynamic search with type-aware filtering
+- Enable keyword search across configurable fields
+- Provide flexible sorting and pagination
+- Promote code reusability and maintainability
+- Enhance error handling and logging for repository operations
+- Implement retry policies for robust database operations
+- Ensure type safety through strongly-typed field definitions
 
 ## **3\. System Overview**
 
@@ -66,15 +67,15 @@ public abstract class AuditableDocument : IMongoDocument, IShardedDocument
     [BsonId]
     [BsonRequired]
     public string? Id { get; set; }
-    
+
     [BsonRequired]
     public required string TenantId { get; set; }
-    
+
     /// <summary>
     /// Audit information for document creation
     /// </summary>
     public AuditInfo? CreateInfo { get; set; }
-    
+
     /// <summary>
     /// Audit information for last update
     /// </summary>
@@ -442,14 +443,14 @@ public static class ProjectSearchFieldDefinitions
         ["status"] = FieldDefinition<Project>.String(p => p.Status, p => p.Status ?? string.Empty),
         ["priority"] = FieldDefinition<Project>.String(p => p.Priority, p => p.Priority ?? string.Empty),
         ["projecttype"] = FieldDefinition<Project>.String(p => p.ProjectType, p => p.ProjectType ?? string.Empty),
-        
+
         // DateTime fields - support filtering (between, gte, lte, gt, lt) and sorting
         ["startdate"] = FieldDefinition<Project>.DateTime(p => p.StartDate, p => p.StartDate),
         ["estimatedcompletion"] = FieldDefinition<Project>.DateTime(
-            p => p.EstimatedCompletion!.Value, 
+            p => p.EstimatedCompletion!.Value,
             p => p.EstimatedCompletion ?? DateTime.MinValue),
         ["createdat"] = FieldDefinition<Project>.DateTime(
-            p => p.CreateInfo!.Timestamp, 
+            p => p.CreateInfo!.Timestamp,
             p => p.CreateInfo!.Timestamp)
     };
 
@@ -488,7 +489,7 @@ The processor uses `SearchSpecificationBuilder` to construct specifications from
 ```csharp
 public async Task<SearchProjectsResponse> SearchAsync(SearchProjectsRequest request)
 {
-    logger.LogInformation("Searching projects with keyword: {Keyword}, PageIndex: {PageIndex}", 
+    logger.LogInformation("Searching projects with keyword: {Keyword}, PageIndex: {PageIndex}",
         request.Search?.Keyword?.Value, request.Pagination.PageIndex);
 
     try
@@ -539,7 +540,7 @@ private ProjectSearchSpecification BuildSearchSpecification(SearchProjectsReques
         {
             request.Search.Keyword.Fields = ProjectSearchFieldDefinitions.TextSearchableFields.ToList();
         }
-        
+
         builder.WithKeyword(request.Search.Keyword);
     }
 
@@ -576,9 +577,7 @@ private ProjectSearchSpecification BuildSearchSpecification(SearchProjectsReques
       ]
     }
   },
-  "sort": [
-    { "field": "createdat", "order": "desc" }
-  ],
+  "sort": [{ "field": "createdat", "order": "desc" }],
   "pagination": {
     "pageIndex": 0,
     "pageSize": 20
@@ -587,6 +586,7 @@ private ProjectSearchSpecification BuildSearchSpecification(SearchProjectsReques
 ```
 
 The response includes:
+
 - `Data`: Collection of entities for the current page
 - `Pagination.CurrentPage`: Current page number (0-based index)
 - `Pagination.PageSize`: Number of items per page
@@ -642,7 +642,7 @@ public class SearchSpecificationBuilder<TEntity, TSpecification>
     /// Applies sorting to the specification
     /// </summary>
     public SearchSpecificationBuilder<TEntity, TSpecification> WithSorting(
-        List<SortField>? sortFields, 
+        List<SortField>? sortFields,
         string defaultSortField = "createdat")
     {
         // Applies first sort field (MongoDB limitation)
@@ -719,8 +719,8 @@ Type-specific filter strategies handle operator application for different field 
 internal interface IFieldFilterStrategy<TEntity> where TEntity : class
 {
     void ApplyFilter(
-        FieldDefinition<TEntity> fieldDefinition, 
-        string @operator, 
+        FieldDefinition<TEntity> fieldDefinition,
+        string @operator,
         List<FilterValue> values,
         Action<Expression<Func<TEntity, bool>>> addCriteria);
 }
@@ -734,12 +734,12 @@ internal interface IFieldFilterStrategy<TEntity> where TEntity : class
 
 **Supported Operators by Field Type:**
 
-| Field Type | Operators | Example |
-|------------|-----------|---------|
-| String | `eq`, `ne` | `{"field": "status", "operator": "eq", "values": [{"value": "active"}]}` |
-| Boolean | `beq`, `bne` | `{"field": "isactive", "operator": "beq", "values": [{"value": "true"}]}` |
-| DateTime | `between`, `gte`, `lte`, `gt`, `lt` | `{"field": "startdate", "operator": "gte", "values": [{"value": "2024-01-01"}]}` |
-| Number | `eq`, `ne`, `between`, `gte`, `lte`, `gt`, `lt` | `{"field": "price", "operator": "between", "values": [{"value": "100"}, {"value": "500"}]}` |
+| Field Type | Operators                                       | Example                                                                                     |
+| ---------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| String     | `eq`, `ne`                                      | `{"field": "status", "operator": "eq", "values": [{"value": "active"}]}`                    |
+| Boolean    | `beq`, `bne`                                    | `{"field": "isactive", "operator": "beq", "values": [{"value": "true"}]}`                   |
+| DateTime   | `between`, `gte`, `lte`, `gt`, `lt`             | `{"field": "startdate", "operator": "gte", "values": [{"value": "2024-01-01"}]}`            |
+| Number     | `eq`, `ne`, `between`, `gte`, `lte`, `gt`, `lt` | `{"field": "price", "operator": "between", "values": [{"value": "100"}, {"value": "500"}]}` |
 
 ### **4a.4 Search Request Models**
 
@@ -813,12 +813,12 @@ A retry policy using Polly is implemented to handle transient errors during Mong
 ```c
 _retryPolicy = policyProvider.CreateMongoConnectionRetryPolicy(
   message => logger.LogWarning(message),
-  "An error occurred while accessing MongoDB");		
+  "An error occurred while accessing MongoDB");
 ```
 
 ## **7\. Conclusion**
 
-The Specification pattern combined with an advanced search architecture and robust MongoDB repository implementation promotes code reusability, maintainability, and separation of concerns. 
+The Specification pattern combined with an advanced search architecture and robust MongoDB repository implementation promotes code reusability, maintainability, and separation of concerns.
 
 Key achievements of this implementation:
 
@@ -839,34 +839,33 @@ This architecture design document outlines the key components and their interact
 
 ### **Books**
 
-* "Domain-Driven Design: Tackling Complexity in the Heart of Software" by Eric Evans
-* "Patterns of Enterprise Application Architecture" by Martin Fowler
-* "Clean Architecture: A Craftsman's Guide to Software Structure and Design" by Robert C. Martin
+- "Domain-Driven Design: Tackling Complexity in the Heart of Software" by Eric Evans
+- "Patterns of Enterprise Application Architecture" by Martin Fowler
+- "Clean Architecture: A Craftsman's Guide to Software Structure and Design" by Robert C. Martin
 
 ### **Articles and Documentation**
 
-* "Specification Pattern" by Martin Fowler
-  * URL: [Martin Fowler's Website](https://martinfowler.com/apsupp/spec.pdf)
+- "Specification Pattern" by Martin Fowler
+  - URL: [Martin Fowler's Website](https://martinfowler.com/apsupp/spec.pdf)
 
-* "Specification Pattern in C#" by Vladimir Khorikov
-  * URL: [Vladimir Khorikov's Blog](https://enterprisecraftsmanship.com/posts/specification-pattern-c-implementation/)
+- "Specification Pattern in C#" by Vladimir Khorikov
+  - URL: [Vladimir Khorikov's Blog](https://enterprisecraftsmanship.com/posts/specification-pattern-c-implementation/)
 
-* "MongoDB.Driver Documentation"
-  * URL: [MongoDB .NET Driver Documentation](https://mongodb.github.io/mongo-csharp-driver/)
+- "MongoDB.Driver Documentation"
+  - URL: [MongoDB .NET Driver Documentation](https://mongodb.github.io/mongo-csharp-driver/)
 
-* "Pagination Best Practices"
-  * URL: [Microsoft REST API Guidelines - Pagination](https://github.com/microsoft/api-guidelines/blob/vNext/Guidelines.md#97-pagination)
+- "Pagination Best Practices"
+  - URL: [Microsoft REST API Guidelines - Pagination](https://github.com/microsoft/api-guidelines/blob/vNext/Guidelines.md#97-pagination)
 
 ### **Internal Documentation**
 
-* Corsa API Architecture Instructions (`.github/copilot-instructions.md`)
-* ADR-001: API Search and Pagination
-* MEP Platform Extensions Documentation
+- Corsa API Architecture Instructions (`.github/copilot-instructions.md`)
+- ADR-001: API Search and Pagination
+- MEP Platform Extensions Documentation
 
 ### **Design Patterns**
 
-* "Strategy Pattern" - Used for type-specific filter strategies
-* "Builder Pattern" - Used in SearchSpecificationBuilder for fluent API construction
-* "Specification Pattern" - Core pattern for encapsulating query logic
-* MEP Platform Extensions Documentation
-
+- "Strategy Pattern" - Used for type-specific filter strategies
+- "Builder Pattern" - Used in SearchSpecificationBuilder for fluent API construction
+- "Specification Pattern" - Core pattern for encapsulating query logic
+- MEP Platform Extensions Documentation

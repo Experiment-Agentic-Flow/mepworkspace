@@ -21,7 +21,7 @@ describe(ChipWbsBoxComponent.name, () => {
   let component: ChipWbsBoxComponent;
   let fixture: ComponentFixture<ChipWbsBoxComponent>;
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
         ChipWbsBoxComponent,
@@ -29,19 +29,18 @@ describe(ChipWbsBoxComponent.name, () => {
         TextInputComponent,
         TextInputErrorComponent,
         InputLabelComponent,
-        FormsModule, HttpClientModule,
+        FormsModule,
+        HttpClientModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
-        TranslocoLocaleModule
+        TranslocoLocaleModule,
       ],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 
@@ -62,7 +61,8 @@ describe(ChipWbsBoxComponent.name, () => {
   // shared - component creation
   describe('component creation', () => {
     // TODO: Find out why sometimes it fails w/ null caller of getBoundingClientRect() elsewhere
-    it('should create', () => { // COVERAGE_ONLY
+    it('should create', () => {
+      // COVERAGE_ONLY
       component.isReadOnly = true;
       expect(component).toBeTruthy();
     });
@@ -74,7 +74,7 @@ describe(ChipWbsBoxComponent.name, () => {
 
       // And this by className
       const cls = 'chip-wbsbox-title';
-      const el = TestHelper.findElement(fixture.debugElement, nl => nl.className === cls);
+      const el = TestHelper.findElement(fixture.debugElement, (nl) => nl.className === cls);
       expect(el).toBeTruthy();
       expect(el.hidden).toBeFalsy();
 
@@ -89,7 +89,6 @@ describe(ChipWbsBoxComponent.name, () => {
       expect(component.textInput.value).toBeUndefined();
       expect(component.textInput.hasError).toBeFalsy();
     });
-
   });
 
   describe('ngOnChanges', () => {
@@ -132,7 +131,7 @@ describe(ChipWbsBoxComponent.name, () => {
     });
 
     it('should handle Enter and Escape key releases correctly', () => {
-      component.onKeyUp({ } as KeyboardEvent);
+      component.onKeyUp({} as KeyboardEvent);
 
       component.onKeyUp({ key: KeyboardEventKey.Enter } as KeyboardEvent);
       fixture.detectChanges();
@@ -181,13 +180,11 @@ describe(ChipWbsBoxComponent.name, () => {
       component.restoreFocusOnError = true;
       component.onKeyDown({ key: KeyboardEventKey.Tab } as KeyboardEvent);
       expect(component.textInput.tabDown).toBeTruthy();
-
     });
   });
 
   describe('placeHolderText', () => {
     it('should emit onTogglePlaceholder and update placeholder text based on items', () => {
-
       component.placeHolder = 'Type here...';
       component.placeHolderCache = 'Type here...';
       const spy = jest.spyOn(component.onTogglePlaceholder, 'emit').mockImplementation(() => {});
@@ -203,12 +200,12 @@ describe(ChipWbsBoxComponent.name, () => {
       component.placeHolderText();
 
       expect(spy).toHaveBeenCalledTimes(2);
-
     });
   });
 
   describe('addChip', () => {
-    it('should add chip in ChipItem[]', () => { // COVERAGE_ONLY
+    it('should add chip in ChipItem[]', () => {
+      // COVERAGE_ONLY
       component.config = new InputChipConfig(false);
       const obj = new ChipItem('1', 'west', component.config);
       component.items.push(obj);
@@ -255,7 +252,7 @@ describe(ChipWbsBoxComponent.name, () => {
       component.textInput.errorCode = 'error';
       component.validateNameBlur();
       component.addingCostCenter();
-      expect(component.textInput.hasError).toBeTruthy()
+      expect(component.textInput.hasError).toBeTruthy();
 
       const obj1 = new ChipItem('1', 'east', component.config);
       component.items.push(obj1);
@@ -280,7 +277,8 @@ describe(ChipWbsBoxComponent.name, () => {
   });
 
   describe('setInputWidth', () => {
-    it('setInputWidth', () => { // COVERAGE_ONLY
+    it('setInputWidth', () => {
+      // COVERAGE_ONLY
       component.setInputWidth();
       fixture.detectChanges();
 
@@ -305,7 +303,6 @@ describe(ChipWbsBoxComponent.name, () => {
       component.textInput.focused = false;
       component.setInputWidth();
       expect(component.items).toBeTruthy();
-
     });
   });
 
@@ -328,7 +325,7 @@ describe(ChipWbsBoxComponent.name, () => {
       const spy = jest.spyOn(component.onErrorValidator, 'emit');
       component.items.push(obj);
 
-      const item = component.items.find(i => i.id === '2');
+      const item = component.items.find((i) => i.id === '2');
       component.textInput.value = 'west123';
       component.updateChipItem(component.items[0]);
       fixture.detectChanges();
@@ -349,7 +346,7 @@ describe(ChipWbsBoxComponent.name, () => {
       component.items.push({ id: '2', text: 'east', config: component.config } as ChipItem);
       component.items.push(obj);
 
-      const item = component.items.find(i => i.id === '2');
+      const item = component.items.find((i) => i.id === '2');
       component.textInput.value = 'west';
       item.text = component.textInput.value;
       component.updateChipItem(item);
@@ -367,7 +364,7 @@ describe(ChipWbsBoxComponent.name, () => {
       component.items.push({ id: '2', text: 'east', config: component.config } as ChipItem);
       component.items.push(obj);
 
-      const item = component.items.find(i => i.id === '1');
+      const item = component.items.find((i) => i.id === '1');
       component.textInput.value = '';
       item.text = component.textInput.value;
       component.removeEditingChip(item.id);
@@ -407,7 +404,7 @@ describe(ChipWbsBoxComponent.name, () => {
       component.isReadOnly = true;
       const obj = new ChipItem('1', 'west', component.config);
       component.items.push(obj);
-      const item = component.items.find(i => i.id === '1');
+      const item = component.items.find((i) => i.id === '1');
 
       const spy = jest.spyOn(component.selectedWbs, 'emit');
       component.chipClicked([item.id, { shiftKey: true } as MouseEvent], item);
@@ -416,7 +413,8 @@ describe(ChipWbsBoxComponent.name, () => {
   });
 
   describe('onInputDivFocus', () => {
-    it('should be focused on wbs-chip box', () => { // COVERAGE_ONLY
+    it('should be focused on wbs-chip box', () => {
+      // COVERAGE_ONLY
 
       component.chipComPonentChildrenList = new QueryList<ChipComponent>();
       component.onInputDivFocus();
@@ -427,16 +425,19 @@ describe(ChipWbsBoxComponent.name, () => {
       expect(elem.focus).toBeTruthy();
     });
 
-    it('on Input Div Focus', () => { // COVERAGE_ONLY
+    it('on Input Div Focus', () => {
+      // COVERAGE_ONLY
 
       component.onInputDivFocus();
       const chip = new ChipComponent();
       chip.isEditing = true;
 
-      component.inputElem = { } as ElementRef;
+      component.inputElem = {} as ElementRef;
       component.onInputDivFocus();
 
-      component.inputElem = { nativeElement: { style: { width: '50%', minWidth: '30px' }, focus: () => { } } as HTMLElement } as ElementRef;
+      component.inputElem = {
+        nativeElement: { style: { width: '50%', minWidth: '30px' }, focus: () => {} } as HTMLElement,
+      } as ElementRef;
       component.onInputDivFocus();
       expect(component.inputElem.nativeElement.focus).toBeTruthy();
     });
@@ -474,7 +475,6 @@ describe(ChipWbsBoxComponent.name, () => {
 
   describe('checkClearDuplicateError', () => {
     it('should remove duplicate error', () => {
-
       component.textInput.errorCode = CostCenterErrorCodes.costCenterAlreadyExists;
       const spy = jest.spyOn(component.onErrorValidator, 'emit');
       component.checkClearDuplicateError();
@@ -486,7 +486,7 @@ describe(ChipWbsBoxComponent.name, () => {
       component.items.push(obj);
       component.items.push(obj1);
 
-      const item = component.items.find(i => i.id === '2');
+      const item = component.items.find((i) => i.id === '2');
       component.textInput.value = 'west';
       item.text = component.textInput.value;
       component.textInput.errorCode = CostCenterErrorCodes.costCenterAlreadyExists;
@@ -498,13 +498,11 @@ describe(ChipWbsBoxComponent.name, () => {
       component.textInput.errorCode = CostCenterErrorCodes.costCenterAlreadyExists;
       component.checkClearDuplicateError();
       expect(component.textInput.errorCode.length).toBe(0);
-
     });
   });
 
   describe('editCompleted', () => {
     it('should call edit completed', () => {
-
       const spy = jest.spyOn(component.onEditingCompletedEvent, 'emit');
       component.editCompleted();
       fixture.detectChanges();
@@ -513,20 +511,23 @@ describe(ChipWbsBoxComponent.name, () => {
       component.onEditingCompletedEvent = undefined;
       component.editCompleted();
       expect(spy).toHaveBeenCalled();
-
     });
   });
 
   describe('disableEditWhileAdding', () => {
-    it('should disable existing chip while adding', () => { // COVERAGE_ONLY
+    it('should disable existing chip while adding', () => {
+      // COVERAGE_ONLY
       component.disableEditWhileAdding(null);
 
       component.textInput.value = 'test';
-      const event = { onResult: (result: boolean) => {
-        if (result) {
-          return true
-        }; return false;
-      } };
+      const event = {
+        onResult: (result: boolean) => {
+          if (result) {
+            return true;
+          }
+          return false;
+        },
+      };
       component.disableEditWhileAdding(event.onResult);
       fixture.detectChanges();
       expect(component.textInput.hasValue).toBeTruthy();
@@ -542,7 +543,8 @@ describe(ChipWbsBoxComponent.name, () => {
   });
 
   describe('getNextInputControl', () => {
-    it('should get next input control', () => { // COVERAGE_ONLY
+    it('should get next input control', () => {
+      // COVERAGE_ONLY
       component.textInput.value = 'test';
       const me = document.activeElement as HTMLInputElement;
       component.getNextInputControl(me, true);
@@ -552,7 +554,8 @@ describe(ChipWbsBoxComponent.name, () => {
   });
 
   describe('onTabKeyAddCostCenter', () => {
-    it('should create cost center on tab focus', () => { // COVERAGE_ONLY
+    it('should create cost center on tab focus', () => {
+      // COVERAGE_ONLY
       component.onTabKeyAddCostCenter({ key: KeyboardEventKey.ArrowUp } as KeyboardEvent);
       fixture.detectChanges();
       expect(component.items.length).toBe(0);
@@ -566,25 +569,28 @@ describe(ChipWbsBoxComponent.name, () => {
 
   describe('errorEditingChip', () => {
     it('should emit onErrorValidator with true for non-empty error code and false for empty code', () => {
-      let error = "";
-      let errorCode = "chipNameMaxLength";
+      let error = '';
+      let errorCode = 'chipNameMaxLength';
       const spy = jest.spyOn(component.onErrorValidator, 'emit').mockImplementation(() => {});
-      component.errorEditingChip({ 'code': errorCode, 'args': error });
+      component.errorEditingChip({ code: errorCode, args: error });
       expect(spy).toHaveBeenCalledWith(true);
 
-      error = "new";
-      errorCode = "";
-      component.errorEditingChip({ 'code': errorCode, 'args': error });
+      error = 'new';
+      errorCode = '';
+      component.errorEditingChip({ code: errorCode, args: error });
       expect(spy).toHaveBeenCalledWith(false);
     });
   });
 
   describe('calculateWidth', () => {
-    it('Should Calculate Width', () => { // COVERAGE_ONLY
+    it('Should Calculate Width', () => {
+      // COVERAGE_ONLY
       component.items = [];
       component.calculateWidth();
 
-      component.inputElem = { nativeElement: { style: { width: '50%', minWidth: '30px' } } as HTMLElement } as ElementRef;
+      component.inputElem = {
+        nativeElement: { style: { width: '50%', minWidth: '30px' } } as HTMLElement,
+      } as ElementRef;
       const obj = new ChipItem('1', 'west', component.config);
       component.items.push(obj);
       component.calculateWidth();
@@ -598,7 +604,8 @@ describe(ChipWbsBoxComponent.name, () => {
   });
 
   describe('general', () => {
-    it('should get border-bottom, backgroung-color & margin-bottom', () => { // COVERAGE_ONLY
+    it('should get border-bottom, backgroung-color & margin-bottom', () => {
+      // COVERAGE_ONLY
       component.textInput.value = 'abcdefghijklmnopqrstuvwxyzABCDE';
       component.validateNameKey();
       expect(component.getBorderBottom).toBeTruthy();

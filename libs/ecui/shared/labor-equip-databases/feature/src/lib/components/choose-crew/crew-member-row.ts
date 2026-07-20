@@ -1,4 +1,4 @@
-import { LabEqTradeDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
+import { LabEqTradeDto } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 
 export class CrewMemberRow {
   trade: LabEqTradeDto;

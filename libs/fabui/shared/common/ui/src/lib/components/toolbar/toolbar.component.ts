@@ -99,9 +99,7 @@ export class FabuiToolbarComponent {
 
   readonly renderedTools = computed(() => {
     const uniqueIds = Array.from(new Set(this.tools()));
-    return uniqueIds
-      .map((id) => TOOL_REGISTRY[id])
-      .filter((tool): tool is ToolbarToolConfig => Boolean(tool));
+    return uniqueIds.map((id) => TOOL_REGISTRY[id]).filter((tool): tool is ToolbarToolConfig => Boolean(tool));
   });
 
   readonly hostClass = computed(() => {

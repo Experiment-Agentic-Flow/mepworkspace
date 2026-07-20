@@ -1,11 +1,11 @@
 .chip-close-button {
-    cursor: pointer;
-    margin-right: 8px;
-    font-size: 14px;
+  cursor: pointer;
+  margin-right: 8px;
+  font-size: 14px;
 }
 .chip-close-button:focus {
-    outline: none;
+  outline: none;
 }
 .icon {
-    filter: invert(100%) sepia(0%) saturate(0%) hue-rotate(93deg) brightness(168%) contrast(103%); 
+  filter: invert(100%) sepia(0%) saturate(0%) hue-rotate(93deg) brightness(168%) contrast(103%);
 }

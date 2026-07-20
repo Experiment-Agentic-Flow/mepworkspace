@@ -1,5 +1,4 @@
 export class FieldPath {
-
   // This is a simple static class with functions that take a string like "subrecord.name"
   // (which represents an object path) and a object and set or get the value that the path describes.
   // So if the object you pass in is a record with property that is "subrecord" and subrecord has
@@ -11,14 +10,14 @@ export class FieldPath {
   static getObjectPathAsPartArray(fieldName: string): (string | number)[] {
     let parts = FieldPath.objectPathMap.get(fieldName);
     if (parts === undefined) {
-      if (fieldName.indexOf("[") > 0) {
-        fieldName = fieldName.replace("[", ".");
-        fieldName = fieldName.replace("]", "");
+      if (fieldName.indexOf('[') > 0) {
+        fieldName = fieldName.replace('[', '.');
+        fieldName = fieldName.replace(']', '');
       }
-      parts = fieldName.split(".");
+      parts = fieldName.split('.');
       for (let ix = 0; ix < parts.length; ++ix) {
         const part = parts[ix] as string;
-        if (part[0] >= "0" && part[0] <= "9") {
+        if (part[0] >= '0' && part[0] <= '9') {
           const index = parseInt(part);
           if (!isNaN(index)) {
             parts[ix] = index;
@@ -38,9 +37,9 @@ export class FieldPath {
       return undefined;
     }
 
-    let havePath = fieldName.indexOf(".") > 0;
+    let havePath = fieldName.indexOf('.') > 0;
     if (!havePath) {
-      havePath = fieldName.indexOf("[") > 0;
+      havePath = fieldName.indexOf('[') > 0;
     }
 
     if (havePath) {
@@ -49,7 +48,7 @@ export class FieldPath {
 
       for (let ix = 0; ix < parts.length; ++ix) {
         const part = parts[ix];
-        if (obj == undefined || typeof obj !== "object" || obj[part] == undefined) {
+        if (obj == undefined || typeof obj !== 'object' || obj[part] == undefined) {
           return undefined;
         }
 
@@ -63,26 +62,30 @@ export class FieldPath {
   }
 
   // returns the object that had the property set (normally dataItem, may be a descendant property of dataItem)
-  static setValueFromPropertyPath(dataItem: object, fieldName: string, value: any/*DVRBCB, createPath: boolean = true*/): any {
+  static setValueFromPropertyPath(
+    dataItem: object,
+    fieldName: string,
+    value: any /*DVRBCB, createPath: boolean = true*/
+  ): any {
     if (dataItem == undefined || fieldName == undefined) {
       return undefined;
     }
 
-    let havePath = fieldName.indexOf(".") > 0;
+    let havePath = fieldName.indexOf('.') > 0;
     if (!havePath) {
-      havePath = fieldName.indexOf("[") > 0;
+      havePath = fieldName.indexOf('[') > 0;
     }
 
     if (havePath) {
       const parts = FieldPath.getObjectPathAsPartArray(fieldName);
       let obj = dataItem;
-      let part: string | number = "";
+      let part: string | number = '';
 
       for (let ix = 0; ix < parts.length; ++ix) {
         part = parts[ix];
-        if (obj == undefined || typeof obj !== "object" || obj[part] == undefined) {
+        if (obj == undefined || typeof obj !== 'object' || obj[part] == undefined) {
           // DVRBCBif (!createPath || !obj)
-          if ( ! obj || typeof obj !== "object") {
+          if (!obj || typeof obj !== 'object') {
             return undefined;
           }
 
@@ -116,29 +119,31 @@ export class FieldPath {
   }
 
   // returns the object that had the property set (normally dataItem, may be a descendant property of dataItem)
-  static resolveRecordAndPropertyPath(dataItem: object, fieldName: string): { record: any, fieldName: string } | undefined {
+  static resolveRecordAndPropertyPath(
+    dataItem: object,
+    fieldName: string
+  ): { record: any; fieldName: string } | undefined {
     if (dataItem == undefined) {
       return undefined;
     }
 
-    let havePath = fieldName.indexOf(".") > 0;
+    let havePath = fieldName.indexOf('.') > 0;
     if (!havePath) {
-      havePath = fieldName.indexOf("[") > 0;
+      havePath = fieldName.indexOf('[') > 0;
     }
 
     if (havePath) {
       const parts = FieldPath.getObjectPathAsPartArray(fieldName);
       let obj = dataItem;
-      let part: string | number = "";
+      let part: string | number = '';
 
       for (let ix = 0; ix < parts.length; ++ix) {
         part = parts[ix];
-        if (obj == undefined || typeof obj !== "object") {
+        if (obj == undefined || typeof obj !== 'object') {
           return undefined;
         }
 
         if (obj[part] == undefined) {
-
           if (ix < parts.length - 1) {
             obj[part] = {};
           }
@@ -161,15 +166,15 @@ export class FieldPath {
     let path = string1;
 
     if (string2 !== undefined) {
-      path += "." + string2;
+      path += '.' + string2;
     }
 
     if (string3 !== undefined) {
-      path += "." + string3;
+      path += '.' + string3;
     }
 
     if (string4 !== undefined) {
-      path += "." + string4;
+      path += '.' + string4;
     }
 
     return path;
@@ -180,27 +185,27 @@ export class FieldPath {
       return 0;
     }
 
-    return path.split(".").length;
+    return path.split('.').length;
   }
 
   // this returns 0 for not matching at all, or positive number of parts that matched
   static matchPartialPaths(string1: string, string2: string): number {
     if (string1 == string2) {
-      return string1.split(".").length;
+      return string1.split('.').length;
     } // this will be 1 plus the number of '.' present
 
     // both paths are not dotted, then failing to match above means they are not the same
-    if (string1.indexOf(".") < 0 && string2.indexOf(".") < 0) {
+    if (string1.indexOf('.') < 0 && string2.indexOf('.') < 0) {
       return 0;
     }
 
-    const string1Parts = string1.split(".");
-    const string2Parts = string2.split(".");
+    const string1Parts = string1.split('.');
+    const string2Parts = string2.split('.');
     const count = Math.min(string1Parts.length, string2Parts.length);
 
     let result = 0;
     for (let index = 0; index < count; ++index) {
-      if (string1Parts[index] != string2Parts[index] && string1Parts[index] != "*" && string2Parts[index] != "*") {
+      if (string1Parts[index] != string2Parts[index] && string1Parts[index] != '*' && string2Parts[index] != '*') {
         break;
       }
 
@@ -212,10 +217,10 @@ export class FieldPath {
 
   static getPartialObjectPath(path: string, count: number): string {
     if (path === undefined) {
-      return "";
+      return '';
     }
 
-    let parts = path.split(".");
+    let parts = path.split('.');
     if (count > parts.length) {
       count = parts.length;
     }
@@ -225,9 +230,8 @@ export class FieldPath {
       newParts.push(parts[index]);
     }
 
-    return newParts.join(".");
+    return newParts.join('.');
   }
-
 
   static combinePathArrays(pathArray1: string[], pathArray2: string[]): string[] {
     let pathArray = [];
@@ -236,7 +240,7 @@ export class FieldPath {
     }
 
     if (pathArray2 && Array.isArray(pathArray2)) {
-      pathArray2.forEach(path => {
+      pathArray2.forEach((path) => {
         if (pathArray.indexOf(path) < 0) {
           pathArray.push(path);
         }
@@ -256,7 +260,6 @@ export class FieldPath {
       }
     }
     return count;
-
   }
 
   static sortPropertyPaths(paths: string[]): string[] {
@@ -279,7 +282,7 @@ export class FieldPath {
     let fieldNames: string[] = [];
     const nextMaxDepth = maxDepth == undefined ? undefined : maxDepth - 1;
 
-    if ( ! obj) {
+    if (!obj) {
       return [];
     }
 
@@ -287,12 +290,12 @@ export class FieldPath {
       let breakhere = 0;
     }
 
-    Object.keys(obj).forEach(fieldName => {
+    Object.keys(obj).forEach((fieldName) => {
       const typeOfField = typeof obj[fieldName]; //careful here: typeof null === "object"
       const isArrayField = Array.isArray(obj[fieldName]);
 
       //typeof null === "object", but wbs unit is initially null instead of ""
-      const isData = obj[fieldName] === null || typeOfField != "object" || isArrayField;
+      const isData = obj[fieldName] === null || typeOfField != 'object' || isArrayField;
 
       if (isData || nextMaxDepth === 0) {
         let fieldNameToAdd = soFar ? FieldPath.makeObjectPath(soFar, fieldName) : fieldName;
@@ -309,7 +312,7 @@ export class FieldPath {
 
   // this is for property names and such, not translated text!
   static downCaseIdentifierFirstCharacter(text: string) {
-    if (text && text.length && text[0] >= "A" && text[0] <= "Z") {
+    if (text && text.length && text[0] >= 'A' && text[0] <= 'Z') {
       text = text[0].toLowerCase() + text.substring(1);
     }
 

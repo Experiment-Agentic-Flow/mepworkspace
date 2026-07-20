@@ -7,6 +7,6 @@ import { Directive } from '@angular/core';
  */
 @Directive({
   selector: '[xngBreadcrumbItem]',
-  standalone: false
+  standalone: false,
 })
 export class BreadcrumbItemDirective {}

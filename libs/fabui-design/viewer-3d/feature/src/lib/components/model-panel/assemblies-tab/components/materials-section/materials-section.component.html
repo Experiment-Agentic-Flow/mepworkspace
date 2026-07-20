@@ -47,12 +47,7 @@
 
       @if (availableToAdd().length > 0) {
         <div class="add-row">
-          <modus-wc-button
-            variant="borderless"
-            color="primary"
-            size="sm"
-            (buttonClick)="toggleAddPicker()"
-          >
+          <modus-wc-button variant="borderless" color="primary" size="sm" (buttonClick)="toggleAddPicker()">
             <modus-wc-icon name="add" decorative size="sm"></modus-wc-icon>
             {{ showAddPicker() ? 'Hide materials' : 'Add material' }}
           </modus-wc-button>

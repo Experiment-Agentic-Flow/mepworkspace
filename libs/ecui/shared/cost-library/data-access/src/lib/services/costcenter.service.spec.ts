@@ -16,7 +16,7 @@ describe(CostCenterService.name, () => {
     jest.resetAllMocks();
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [{ provide: CostLibraryConfig, useValue: config }]
+      providers: [{ provide: CostLibraryConfig, useValue: config }],
     });
     subject = TestBed.inject(CostCenterService);
     httpController = TestBed.inject(HttpTestingController);
@@ -25,17 +25,21 @@ describe(CostCenterService.name, () => {
   afterEach(() => httpController.verify());
 
   describe('component creation', () => {
-    it('should be created', () => { // COVERAGE_ONLY
+    it('should be created', () => {
+      // COVERAGE_ONLY
       expect(subject).toBeTruthy();
     });
   });
 
   describe('get', () => {
     it('should fetch all cost centers when called', () => {
-      const mockData = [{ id: '1', name: 'Center A' }, { id: '2', name: 'Center B' }];
+      const mockData = [
+        { id: '1', name: 'Center A' },
+        { id: '2', name: 'Center B' },
+      ];
       let result: any;
 
-      subject.get().subscribe(data => (result = data));
+      subject.get().subscribe((data) => (result = data));
 
       const req = httpController.expectOne(`${baseUrl}/`);
       req.flush(mockData);
@@ -52,7 +56,7 @@ describe(CostCenterService.name, () => {
       const mockData = [{ id: '3', name: 'Deleted Center', isDeleted: true }];
       let result: any;
 
-      subject.getDeleted().subscribe(data => (result = data));
+      subject.getDeleted().subscribe((data) => (result = data));
 
       const req = httpController.expectOne(`${baseUrl}/deleted`);
       req.flush(mockData);
@@ -69,7 +73,7 @@ describe(CostCenterService.name, () => {
       const mockData = { id, name: 'Center A' };
       let result: any;
 
-      subject.getById(id).subscribe(data => (result = data));
+      subject.getById(id).subscribe((data) => (result = data));
 
       const req = httpController.expectOne(`${baseUrl}/${id}`);
       req.flush(mockData);
@@ -87,7 +91,7 @@ describe(CostCenterService.name, () => {
       const created = { id: 'new-id', name: 'New Center' };
       let result: any;
 
-      subject.add(newCenter).subscribe(data => (result = data));
+      subject.add(newCenter).subscribe((data) => (result = data));
 
       const req = httpController.expectOne(`${baseUrl}/`);
       req.flush(created);
@@ -107,7 +111,7 @@ describe(CostCenterService.name, () => {
       patch.replace('name', 'Updated Center');
       let result: any;
 
-      subject.update(id, patch).subscribe(data => (result = data));
+      subject.update(id, patch).subscribe((data) => (result = data));
 
       const req = httpController.expectOne(`${baseUrl}/${id}`);
       req.flush({ id, name: 'Updated Center' });
@@ -125,7 +129,7 @@ describe(CostCenterService.name, () => {
       const id = 'abc-123';
       let result: any;
 
-      subject.delete(id).subscribe(data => (result = data));
+      subject.delete(id).subscribe((data) => (result = data));
 
       const req = httpController.expectOne(`${baseUrl}/${id}`);
       req.flush(true);
@@ -142,7 +146,7 @@ describe(CostCenterService.name, () => {
       const mockData = { id, name: 'Restored Center', isDeleted: false };
       let result: any;
 
-      subject.restore(id).subscribe(data => (result = data));
+      subject.restore(id).subscribe((data) => (result = data));
 
       const req = httpController.expectOne(`${baseUrl}/${id}/restore`);
       req.flush(mockData);

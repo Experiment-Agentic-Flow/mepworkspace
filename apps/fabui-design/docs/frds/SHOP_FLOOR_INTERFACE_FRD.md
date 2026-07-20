@@ -1,6 +1,6 @@
 **Note:** Focus is strictly on the Shop Floor Interface ("Corsa Shop") epic.
 
-**Related FRDs:** BOM data grid, cut list export, procurement export, label printing, QR codes, and N1/N2 pipe end data are specified in [`BOM_EXPORTS_AND_LABELS_FRD.md`](BOM_EXPORTS_AND_LABELS_FRD.md). Hold *application* is in [`WORK_PACKAGE_PLANNING_AND_PRIORITIZATION_FRD.md`](WORK_PACKAGE_PLANNING_AND_PRIORITIZATION_FRD.md); hold *checkpoint behavior and office indicators* are in [`FABRICATION_TRACKING_FRD.md`](FABRICATION_TRACKING_FRD.md). This document covers shop floor navigation, kanban, focus view, and shop-specific 3D fabrication visualization.
+**Related FRDs:** BOM data grid, cut list export, procurement export, label printing, QR codes, and N1/N2 pipe end data are specified in [`BOM_EXPORTS_AND_LABELS_FRD.md`](BOM_EXPORTS_AND_LABELS_FRD.md). Hold _application_ is in [`WORK_PACKAGE_PLANNING_AND_PRIORITIZATION_FRD.md`](WORK_PACKAGE_PLANNING_AND_PRIORITIZATION_FRD.md); hold _checkpoint behavior and office indicators_ are in [`FABRICATION_TRACKING_FRD.md`](FABRICATION_TRACKING_FRD.md). This document covers shop floor navigation, kanban, focus view, and shop-specific 3D fabrication visualization.
 
 # **1. Initiative Definition**
 
@@ -47,11 +47,11 @@ Today, fabrication workers must navigate a full office-oriented interface design
 
 ### **2a. Personas**
 
-| Name/Role | Description | Goals | Needs | Pain points | Behaviors | Environment/constraints |
-| --- | --- | --- | --- | --- | --- | --- |
-| **Shop Worker (SW)** | Fabrication worker on the shop floor who consumes assembly/spool information and BOM data to build physical assemblies. | Get to the assembly focus view fast; complete assemblies; see what's queued next. | Minimal login friction; persistent filters; prev/next assembly navigation; clear BOM data; no extraneous UI. | MFA friction on shared devices; context loss across shifts; office-oriented interface clutter; no quick way to see "what's next." | Goes straight to focus view; rarely uses board; works through assemblies sequentially within a work package; shares devices with other shift workers. | Large monitors with micro PCs; keyboard + mouse primary; tablet secondary; large TVs on shop floor; shared devices across shifts. |
-| **Workshop Superintendent (WS)** | Manages the fabrication workshop; oversees queue status, worker progress, and workflow across work areas. | Track queue depth and progress; see what's in progress and what's done; identify bottlenecks. | Kanban board with Queue/In Progress/Done; WP tiles with counts; ability to expand tiles to see assemblies; completed item filtering. | No consolidated view of shop floor status; must ask workers or check multiple systems; completed work hard to audit. | Uses the Kanban board as primary view; drills into WP tiles when needed; toggles completed items by time range; rarely enters focus view directly. | Office adjacent to shop floor; large monitor; may use tablet for floor walks. |
-| **Production Manager (ProdM)** | Oversees production across workshops; may view shop floor status for planning and reporting. | Monitor overall fabrication progress; identify delays; coordinate with office team. | Read-only visibility into shop floor status; ability to toggle between office and shop views. | Shop floor visibility requires walking the floor or calling superintendents; no digital overview. | Primarily uses office interface; occasionally switches to shop view for status checks; does not interact with individual assemblies. | Desktop office environment; dual monitors. |
+| Name/Role                        | Description                                                                                                             | Goals                                                                                         | Needs                                                                                                                                | Pain points                                                                                                                       | Behaviors                                                                                                                                             | Environment/constraints                                                                                                           |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| **Shop Worker (SW)**             | Fabrication worker on the shop floor who consumes assembly/spool information and BOM data to build physical assemblies. | Get to the assembly focus view fast; complete assemblies; see what's queued next.             | Minimal login friction; persistent filters; prev/next assembly navigation; clear BOM data; no extraneous UI.                         | MFA friction on shared devices; context loss across shifts; office-oriented interface clutter; no quick way to see "what's next." | Goes straight to focus view; rarely uses board; works through assemblies sequentially within a work package; shares devices with other shift workers. | Large monitors with micro PCs; keyboard + mouse primary; tablet secondary; large TVs on shop floor; shared devices across shifts. |
+| **Workshop Superintendent (WS)** | Manages the fabrication workshop; oversees queue status, worker progress, and workflow across work areas.               | Track queue depth and progress; see what's in progress and what's done; identify bottlenecks. | Kanban board with Queue/In Progress/Done; WP tiles with counts; ability to expand tiles to see assemblies; completed item filtering. | No consolidated view of shop floor status; must ask workers or check multiple systems; completed work hard to audit.              | Uses the Kanban board as primary view; drills into WP tiles when needed; toggles completed items by time range; rarely enters focus view directly.    | Office adjacent to shop floor; large monitor; may use tablet for floor walks.                                                     |
+| **Production Manager (ProdM)**   | Oversees production across workshops; may view shop floor status for planning and reporting.                            | Monitor overall fabrication progress; identify delays; coordinate with office team.           | Read-only visibility into shop floor status; ability to toggle between office and shop views.                                        | Shop floor visibility requires walking the floor or calling superintendents; no digital overview.                                 | Primarily uses office interface; occasionally switches to shop view for status checks; does not interact with individual assemblies.                  | Desktop office environment; dual monitors.                                                                                        |
 
 ### **2b. User Journeys / Workflows**
 
@@ -96,26 +96,26 @@ Today, fabrication workers must navigate a full office-oriented interface design
 
 ### **2c. High-Level Use Cases (Table Required)**
 
-| Use Case | Description | Priority (P0/P1/P2) |
-| --- | --- | --- |
-| **Device Authentication & Session Persistence** | Authenticate a shared shop floor device once; maintain persistent session across shifts. | P0 |
-| **User Switching** | After device authentication, allow workers to switch identity by selecting their name from a list without re-login. | P0 |
-| **Filter Selection & Persistence** | Select and persist filter preferences (workshop, work area, department, checkpoint, search) per user. | P0 |
-| **Focus View Entry** | Click a WP or assembly from the board/landing page to enter the assembly focus view (3D model + BOM). | P0 |
-| **Assembly Completion from Focus View** | Complete an assembly exclusively from within the focus view (no complete button on the board). | P0 |
-| **Prev/Next Assembly Navigation** | Navigate between assemblies within a work package using Prev/Next buttons. | P0 |
-| **Kanban Board Display** | Display a mini Kanban board per work area/checkpoint with Queue, In Progress, Done columns. | P1 |
-| **WP Tile Counts & Expansion** | Show work package tiles with numerical counts; click to expand and see individual assemblies. | P1 |
-| **Office/Shop Interface Toggle** | Switch between office mode and shop mode via distinct sidebar icons. | P1 |
-| **Tag-Based Worker Identification** | Identify workers via tags at the WP level; manual name selection when starting an assembly. | P1 |
-| **Completed Items Toggle** | Show/hide completed items in the Done column; filter by time range (today, this week, last 14 days). | P2 |
-| **Auto-Queue to Next Checkpoint** | When an item completes in one work area, automatically queue it for the next checkpoint. | P2 |
-| **Contextual Header** | Display work package name and job name in the focus view header. | P2 |
-| **Assembly Tags in Spool Map** | Display assembly tags/labels in the spool map view. See also `BOM_EXPORTS_AND_LABELS_FRD.md` REQ-08. | P2 |
-| **Dimension Toggle Repositioning & Persistence** | Move measurement toggles to the main 3D model interface; persist toggle state across assembly navigation and user sessions. | P1 |
-| **Color-Coded Measurement Display** | Display end-to-end, center-to-center, bounding box (XYZ), and parallel spacing measurements with distinct color coding and a legend. | P1 |
-| **Adjoining Assembly Ghosting** | Toggle visibility of neighboring assemblies in a ghosted state to verify connections without losing focus on the primary assembly. | P2 |
-| **Multi-Viewport 3D Viewing** | Split-pane 3D viewer with simultaneous orthographic views (front, top, isometric) for reading complex dimensions. | P2 |
+| Use Case                                         | Description                                                                                                                          | Priority (P0/P1/P2) |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------- |
+| **Device Authentication & Session Persistence**  | Authenticate a shared shop floor device once; maintain persistent session across shifts.                                             | P0                  |
+| **User Switching**                               | After device authentication, allow workers to switch identity by selecting their name from a list without re-login.                  | P0                  |
+| **Filter Selection & Persistence**               | Select and persist filter preferences (workshop, work area, department, checkpoint, search) per user.                                | P0                  |
+| **Focus View Entry**                             | Click a WP or assembly from the board/landing page to enter the assembly focus view (3D model + BOM).                                | P0                  |
+| **Assembly Completion from Focus View**          | Complete an assembly exclusively from within the focus view (no complete button on the board).                                       | P0                  |
+| **Prev/Next Assembly Navigation**                | Navigate between assemblies within a work package using Prev/Next buttons.                                                           | P0                  |
+| **Kanban Board Display**                         | Display a mini Kanban board per work area/checkpoint with Queue, In Progress, Done columns.                                          | P1                  |
+| **WP Tile Counts & Expansion**                   | Show work package tiles with numerical counts; click to expand and see individual assemblies.                                        | P1                  |
+| **Office/Shop Interface Toggle**                 | Switch between office mode and shop mode via distinct sidebar icons.                                                                 | P1                  |
+| **Tag-Based Worker Identification**              | Identify workers via tags at the WP level; manual name selection when starting an assembly.                                          | P1                  |
+| **Completed Items Toggle**                       | Show/hide completed items in the Done column; filter by time range (today, this week, last 14 days).                                 | P2                  |
+| **Auto-Queue to Next Checkpoint**                | When an item completes in one work area, automatically queue it for the next checkpoint.                                             | P2                  |
+| **Contextual Header**                            | Display work package name and job name in the focus view header.                                                                     | P2                  |
+| **Assembly Tags in Spool Map**                   | Display assembly tags/labels in the spool map view. See also `BOM_EXPORTS_AND_LABELS_FRD.md` REQ-08.                                 | P2                  |
+| **Dimension Toggle Repositioning & Persistence** | Move measurement toggles to the main 3D model interface; persist toggle state across assembly navigation and user sessions.          | P1                  |
+| **Color-Coded Measurement Display**              | Display end-to-end, center-to-center, bounding box (XYZ), and parallel spacing measurements with distinct color coding and a legend. | P1                  |
+| **Adjoining Assembly Ghosting**                  | Toggle visibility of neighboring assemblies in a ghosted state to verify connections without losing focus on the primary assembly.   | P2                  |
+| **Multi-Viewport 3D Viewing**                    | Split-pane 3D viewer with simultaneous orthographic views (front, top, isometric) for reading complex dimensions.                    | P2                  |
 
 # **3. Requirements w/ supporting material**
 
@@ -143,7 +143,7 @@ Today, fabrication workers must navigate a full office-oriented interface design
 - **REQ-12:** The system shall allow users to click on a WP tile to expand it and view the individual assemblies/spools contained within.
 - **REQ-13:** The system shall provide a toggle to show/hide completed items in the Done column, with time-based filtering options (today, this week, last 14 days).
 - **REQ-14:** The system shall automatically queue a work item for the next checkpoint when it completes in the current work area.
-- **REQ-15:** The system shall display "On Hold" status items in **red** in the progress column of the Kanban board. *(Hold application logic: `WORK_PACKAGE_PLANNING_AND_PRIORITIZATION_FRD.md`; assembly checkpoint behavior: `FABRICATION_TRACKING_FRD.md`.)*
+- **REQ-15:** The system shall display "On Hold" status items in **red** in the progress column of the Kanban board. _(Hold application logic: `WORK_PACKAGE_PLANNING_AND_PRIORITIZATION_FRD.md`; assembly checkpoint behavior: `FABRICATION_TRACKING_FRD.md`.)_
 - **REQ-16:** The system shall NOT provide completion, start, pause, restart, or stop buttons on the Kanban board — "In Progress" is a status indicator only.
 
 **Focus View Entry & Navigation (P0)**
@@ -153,7 +153,7 @@ Today, fabrication workers must navigate a full office-oriented interface design
 - **REQ-19:** The system shall provide **Prev/Next buttons** to navigate between assemblies within a single work package.
 - **REQ-20:** The system shall scope Prev/Next navigation to assemblies within the current work package only — no cross-work-package navigation from the assembly view.
 - **REQ-21:** The system shall display a contextual header in the focus view showing the work package name and job name.
-- **REQ-22:** The system shall display assembly tags/labels in the spool map view within the focus view. *(See also `BOM_EXPORTS_AND_LABELS_FRD.md` REQ-08.)*
+- **REQ-22:** The system shall display assembly tags/labels in the spool map view within the focus view. _(See also `BOM_EXPORTS_AND_LABELS_FRD.md` REQ-08.)_
 - **REQ-23:** The system shall show which other fabricators are currently working on assemblies in the same work package.
 
 **Worker Identification & Assignment (P1)**
@@ -231,15 +231,15 @@ Today, fabrication workers must navigate a full office-oriented interface design
 
 ### **3d. Epics (Non-Exhaustive)**
 
-| Epic | Description | Goals Supported | Related Use Cases |
-| --- | --- | --- | --- |
-| **1. Shop Floor Authentication & User Switching** | Device-level authentication, persistent sessions, user-switching mechanism (select name from list), PIN-based login exploration. | Minimize login-to-work time, Enable shift-based work continuity | Device Authentication & Session Persistence, User Switching |
-| **2. Landing Page & Filter Preferences** | Empty-state landing page, top-of-page filter controls (workshop, work area, department, checkpoint, search), multi-select filters, per-user persistence. | Eliminate context reconfiguration | Filter Selection & Persistence |
-| **3. Kanban Board (Worker Queue)** | Mini Kanban board per work area/checkpoint with Queue/In Progress/Done columns, WP tiles with counts, expand to assemblies, completed items toggle, auto-queue to next checkpoint, On Hold in red. | Separate concerns by role | Kanban Board Display, WP Tile Counts & Expansion, Completed Items Toggle, Auto-Queue to Next Checkpoint |
-| **4. Focus View Entry & Navigation** | Click-to-focus from board/landing page, Prev/Next assembly navigation within WP, contextual header (WP name, job name), assembly tags in spool map, completion only from focus view. | Minimize login-to-work time | Focus View Entry, Assembly Completion from Focus View, Prev/Next Assembly Navigation, Contextual Header, Assembly Tags in Spool Map |
-| **5. Office/Shop Interface Toggle** | Distinct sidebar navigation icons per mode, toggle/menu for mode switching, role-appropriate view scoping (office = full features, shop = focused Kanban + focus view). | Separate concerns by role | Office/Shop Interface Toggle |
-| **6. Shop Floor 3D Measurement Experience** | Reposition measurement toggles to main 3D interface in shop focus view, persist toggle state across assembly navigation and sessions, color-coded measurement semantics (pink end-to-end, green center-to-center, XYZ bounding box, parallel spacing), dimension color legend. | Minimize login-to-work time, Separate concerns by role | Dimension Toggle Repositioning & Persistence, Color-Coded Measurement Display |
-| **7. Shop Floor 3D Visualization Aids** | Adjoining assembly ghosting toggle for connection verification, split-pane multi-viewport 3D viewer (front, top, isometric), orthographic view presets, synchronized dimension annotations across panes. | Minimize login-to-work time | Adjoining Assembly Ghosting, Multi-Viewport 3D Viewing |
+| Epic                                              | Description                                                                                                                                                                                                                                                                    | Goals Supported                                                 | Related Use Cases                                                                                                                   |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| **1. Shop Floor Authentication & User Switching** | Device-level authentication, persistent sessions, user-switching mechanism (select name from list), PIN-based login exploration.                                                                                                                                               | Minimize login-to-work time, Enable shift-based work continuity | Device Authentication & Session Persistence, User Switching                                                                         |
+| **2. Landing Page & Filter Preferences**          | Empty-state landing page, top-of-page filter controls (workshop, work area, department, checkpoint, search), multi-select filters, per-user persistence.                                                                                                                       | Eliminate context reconfiguration                               | Filter Selection & Persistence                                                                                                      |
+| **3. Kanban Board (Worker Queue)**                | Mini Kanban board per work area/checkpoint with Queue/In Progress/Done columns, WP tiles with counts, expand to assemblies, completed items toggle, auto-queue to next checkpoint, On Hold in red.                                                                             | Separate concerns by role                                       | Kanban Board Display, WP Tile Counts & Expansion, Completed Items Toggle, Auto-Queue to Next Checkpoint                             |
+| **4. Focus View Entry & Navigation**              | Click-to-focus from board/landing page, Prev/Next assembly navigation within WP, contextual header (WP name, job name), assembly tags in spool map, completion only from focus view.                                                                                           | Minimize login-to-work time                                     | Focus View Entry, Assembly Completion from Focus View, Prev/Next Assembly Navigation, Contextual Header, Assembly Tags in Spool Map |
+| **5. Office/Shop Interface Toggle**               | Distinct sidebar navigation icons per mode, toggle/menu for mode switching, role-appropriate view scoping (office = full features, shop = focused Kanban + focus view).                                                                                                        | Separate concerns by role                                       | Office/Shop Interface Toggle                                                                                                        |
+| **6. Shop Floor 3D Measurement Experience**       | Reposition measurement toggles to main 3D interface in shop focus view, persist toggle state across assembly navigation and sessions, color-coded measurement semantics (pink end-to-end, green center-to-center, XYZ bounding box, parallel spacing), dimension color legend. | Minimize login-to-work time, Separate concerns by role          | Dimension Toggle Repositioning & Persistence, Color-Coded Measurement Display                                                       |
+| **7. Shop Floor 3D Visualization Aids**           | Adjoining assembly ghosting toggle for connection verification, split-pane multi-viewport 3D viewer (front, top, isometric), orthographic view presets, synchronized dimension annotations across panes.                                                                       | Minimize login-to-work time                                     | Adjoining Assembly Ghosting, Multi-Viewport 3D Viewing                                                                              |
 
 ### **3e. High-level acceptance criteria**
 
@@ -289,8 +289,8 @@ Today, fabrication workers must navigate a full office-oriented interface design
 
 #### **Related FRDs**
 
-| FRD | Scope covered elsewhere |
-| --- | --- |
+| FRD                                                              | Scope covered elsewhere                                                                                                                                                         |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [`BOM_EXPORTS_AND_LABELS_FRD.md`](BOM_EXPORTS_AND_LABELS_FRD.md) | BOM data grid, BOM-to-3D linking, cut list export, procurement export, role-based export access, assembly labels, QR codes, N1/N2 pipe end data, shop-specific BOM field hiding |
 
 - **Internal Teams:** Authentication/Identity team (Ryan Vander Plaats) for device subscription model decision; Kaisen for technical auth implementation feasibility.
@@ -300,15 +300,15 @@ Today, fabrication workers must navigate a full office-oriented interface design
 
 ### **5c. Risks & Mitigations**
 
-| Risk | Probability | Impact | Mitigation | Human Review |
-| --- | --- | --- | --- | --- |
-| Authentication model decision (device vs. named-user vs. PIN) delays development. | High | High | Begin UI development with an abstracted auth interface; swap implementation when decision is made. | Yes |
-| Device-specific subscription model (EMS v4) is not technically feasible or not supported by licensing. | Medium | High | Fall back to named-user licenses with streamlined re-login flow; explore shared email approach as interim. | Yes |
-| Filter persistence fails on browser/device restarts (storage limitations on shared devices). | Medium | Medium | Use server-side persistence (API-backed) in addition to localStorage; fall back gracefully to empty state. | No |
-| Workers resist switching from paper-based or existing digital workflows. | Medium | Medium | Ensure < 30-second login-to-work time; involve shop floor workers in usability testing during Phase 1. | No |
-| Kanban board performance degrades with large numbers of work packages or assemblies per checkpoint. | Low | Medium | Implement virtual scrolling for tile lists; paginate assembly expansion; lazy-load completed items. | No |
-| FAB 3D Viewer cannot support multi-viewport or ghosting within existing iframe architecture. | Medium | High | Prototype split-pane and ghosting in Phase 5 spike; evaluate iframe extension vs. native multi-camera implementation before Phase 6 commitment. | Yes |
-| Automated measurement detection fails for complex geometries (fish mouth, run and rise). | Medium | Medium | Define manual fallback measurement entry in BOM grid; limit auto-detection scope to well-defined measurement types in MVP. | Yes |
+| Risk                                                                                                   | Probability | Impact | Mitigation                                                                                                                                      | Human Review |
+| ------------------------------------------------------------------------------------------------------ | ----------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
+| Authentication model decision (device vs. named-user vs. PIN) delays development.                      | High        | High   | Begin UI development with an abstracted auth interface; swap implementation when decision is made.                                              | Yes          |
+| Device-specific subscription model (EMS v4) is not technically feasible or not supported by licensing. | Medium      | High   | Fall back to named-user licenses with streamlined re-login flow; explore shared email approach as interim.                                      | Yes          |
+| Filter persistence fails on browser/device restarts (storage limitations on shared devices).           | Medium      | Medium | Use server-side persistence (API-backed) in addition to localStorage; fall back gracefully to empty state.                                      | No           |
+| Workers resist switching from paper-based or existing digital workflows.                               | Medium      | Medium | Ensure < 30-second login-to-work time; involve shop floor workers in usability testing during Phase 1.                                          | No           |
+| Kanban board performance degrades with large numbers of work packages or assemblies per checkpoint.    | Low         | Medium | Implement virtual scrolling for tile lists; paginate assembly expansion; lazy-load completed items.                                             | No           |
+| FAB 3D Viewer cannot support multi-viewport or ghosting within existing iframe architecture.           | Medium      | High   | Prototype split-pane and ghosting in Phase 5 spike; evaluate iframe extension vs. native multi-camera implementation before Phase 6 commitment. | Yes          |
+| Automated measurement detection fails for complex geometries (fish mouth, run and rise).               | Medium      | Medium | Define manual fallback measurement entry in BOM grid; limit auto-detection scope to well-defined measurement types in MVP.                      | Yes          |
 
 ### **5d. Links to Analytics & Telemetry**
 

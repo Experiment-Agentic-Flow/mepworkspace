@@ -1,36 +1,62 @@
 <div id="print-option" style="padding: 24px" tabindex="0" (keydown)="onKeyDown($event)" *transloco="let tl">
-    <div id="print-title" class="modal-title">{{tl('printOptions.title')}}</div>
+  <div id="print-title" class="modal-title">{{ tl('printOptions.title') }}</div>
 
-    <div class="row" style="margin-top: 6px;">
-      <div class="centerVertical choose-item" style="margin-top: 5px; cursor: pointer" (click)="toggleShowGridlines()">
-        <custom-checkbox id="showGridlines" [checked]="printOptions.showGridlines"></custom-checkbox>
-        {{tl('printOptions.showGridlines')}}
-      </div>
+  <div class="row" style="margin-top: 6px">
+    <div class="centerVertical choose-item" style="margin-top: 5px; cursor: pointer" (click)="toggleShowGridlines()">
+      <custom-checkbox id="showGridlines" [checked]="printOptions.showGridlines"></custom-checkbox>
+      {{ tl('printOptions.showGridlines') }}
     </div>
-    <div class="row" style="margin-top: 6px;">
-      <div class="centerVertical choose-item" style="margin-top: 5px; cursor: pointer" (click)="toggleIndentLevels()">
-        <custom-checkbox id="indentLevels" [checked]="printOptions.indentLevels"></custom-checkbox>
-        {{tl('printOptions.indentLevels')}}
-      </div>
+  </div>
+  <div class="row" style="margin-top: 6px">
+    <div class="centerVertical choose-item" style="margin-top: 5px; cursor: pointer" (click)="toggleIndentLevels()">
+      <custom-checkbox id="indentLevels" [checked]="printOptions.indentLevels"></custom-checkbox>
+      {{ tl('printOptions.indentLevels') }}
     </div>
-    <div class="row" style="margin-top: 6px;">
-      <div class="centerVertical choose-item" style="margin-top: 5px; cursor: pointer" (click)="toggleIncludeGrandTotal()">
-        <custom-checkbox id="includeGrandTotal" [checked]="printOptions.includeGrandTotal"></custom-checkbox>
-        {{tl('printOptions.includeGrandTotal')}}
-      </div>
+  </div>
+  <div class="row" style="margin-top: 6px">
+    <div
+      class="centerVertical choose-item"
+      style="margin-top: 5px; cursor: pointer"
+      (click)="toggleIncludeGrandTotal()"
+    >
+      <custom-checkbox id="includeGrandTotal" [checked]="printOptions.includeGrandTotal"></custom-checkbox>
+      {{ tl('printOptions.includeGrandTotal') }}
     </div>
-    <div class="row" style="margin-top: 6px;">
-      <div class="centerVertical choose-item" style="margin-top: 5px; cursor: pointer" (click)="toggleUseSpreadsheetColors()">
-        <custom-checkbox id="useSpreadsheetColors" [checked]="printOptions.useSpreadsheetColors"></custom-checkbox>
-        {{tl('printOptions.useSpreadsheetColors')}}
-      </div>
+  </div>
+  <div class="row" style="margin-top: 6px">
+    <div
+      class="centerVertical choose-item"
+      style="margin-top: 5px; cursor: pointer"
+      (click)="toggleUseSpreadsheetColors()"
+    >
+      <custom-checkbox id="useSpreadsheetColors" [checked]="printOptions.useSpreadsheetColors"></custom-checkbox>
+      {{ tl('printOptions.useSpreadsheetColors') }}
     </div>
+  </div>
 
-    <div id="print-buttons" class="modal-footer flex-row d-flex justify-content-between" style="margin-top: 15px">
-        <primary-button text="{{tl('cancelButton')}}" title="{{tl('cancelButton')}}" (onButton)="onCancel()" isButtonMedium="true" width="112px"
-          height="32px" borderRadius="2px" isColorChanged="true" [id]="'print-cancel'"></primary-button>
-    
-        <primary-button text="{{tl('okButton')}}" title="{{tl('okButton')}}" [disabled]="okDisabled" (onButton)="onOk()" isButtonMedium="true"
-          width="112px" height="32px" borderRadius="2px" [id]="'print-ok'"></primary-button>
-      </div>
+  <div id="print-buttons" class="modal-footer flex-row d-flex justify-content-between" style="margin-top: 15px">
+    <primary-button
+      text="{{ tl('cancelButton') }}"
+      title="{{ tl('cancelButton') }}"
+      (onButton)="onCancel()"
+      isButtonMedium="true"
+      width="112px"
+      height="32px"
+      borderRadius="2px"
+      isColorChanged="true"
+      [id]="'print-cancel'"
+    ></primary-button>
+
+    <primary-button
+      text="{{ tl('okButton') }}"
+      title="{{ tl('okButton') }}"
+      [disabled]="okDisabled"
+      (onButton)="onOk()"
+      isButtonMedium="true"
+      width="112px"
+      height="32px"
+      borderRadius="2px"
+      [id]="'print-ok'"
+    ></primary-button>
+  </div>
 </div>

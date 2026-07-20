@@ -52,7 +52,7 @@ NREUM.info = {
           sU: () => P,
         });
         var n = {};
-        r.r(n), r.d(n, { agent: () => A, match: () => D, version: () => x });
+        (r.r(n), r.d(n, { agent: () => A, match: () => D, version: () => x }));
         var i = r(6797),
           o = r(909),
           a = r(8610);
@@ -62,11 +62,11 @@ NREUM.info = {
               if (!e || 'object' != typeof e) return (0, a.Z)('New setting a Configurable requires an object as input');
               if (!t || 'object' != typeof t)
                 return (0, a.Z)('Setting a Configurable requires a model to set its initial properties');
-              Object.assign(this, t),
+              (Object.assign(this, t),
                 Object.entries(e).forEach((e) => {
                   let [t, r] = e;
                   const n = (0, o.q)(t);
-                  n.length &&
+                  (n.length &&
                     r &&
                     'object' == typeof r &&
                     n.forEach((e) => {
@@ -78,8 +78,8 @@ NREUM.info = {
                         ),
                         delete r[e]);
                     }),
-                    (this[t] = r);
-                });
+                    (this[t] = r));
+                }));
             } catch (e) {
               (0, a.Z)('An error occured while setting a Configurable', e);
             }
@@ -112,7 +112,7 @@ NREUM.info = {
         }
         function f(e, t) {
           if (!e) throw new Error('All info objects require an agent identifier!');
-          (u[e] = new s(t, c)), (0, i.Qy)(e, u[e], 'info');
+          ((u[e] = new s(t, c)), (0, i.Qy)(e, u[e], 'info'));
         }
         const l = {
             allow_bfcache: !0,
@@ -143,7 +143,7 @@ NREUM.info = {
         }
         function p(e, t) {
           if (!e) throw new Error('All configuration objects require an agent identifier!');
-          (h[e] = new s(t, l)), (0, i.Qy)(e, h[e], 'config');
+          ((h[e] = new s(t, l)), (0, i.Qy)(e, h[e], 'config'));
         }
         function v(e, t) {
           if (!e) throw new Error('All configuration objects require an agent identifier!');
@@ -170,7 +170,7 @@ NREUM.info = {
         }
         function w(e, t) {
           if (!e) throw new Error('All loader-config objects require an agent identifier!');
-          (b[e] = new s(t, m)), (0, i.Qy)(e, b[e], 'loader_config');
+          ((b[e] = new s(t, m)), (0, i.Qy)(e, b[e], 'loader_config'));
         }
         const E = (0, i.mF)().o;
         var A = null,
@@ -221,7 +221,7 @@ NREUM.info = {
         }
         function P(e, t) {
           if (!e) throw new Error('All runtime objects require an agent identifier!');
-          (C[e] = new s(t, R(e))), (0, i.Qy)(e, C[e], 'runtime');
+          ((C[e] = new s(t, R(e))), (0, i.Qy)(e, C[e], 'runtime'));
         }
         function k(e) {
           return (function (e) {
@@ -250,12 +250,12 @@ NREUM.info = {
           constructor(e) {
             try {
               if ('object' != typeof e) return (0, n.Z)('shared context requires an object as input');
-              (this.sharedContext = {}),
+              ((this.sharedContext = {}),
                 Object.assign(this.sharedContext, i),
                 Object.entries(e).forEach((e) => {
                   let [t, r] = e;
                   Object.keys(i).includes(t) && (this.sharedContext[t] = r);
-                });
+                }));
             } catch (e) {
               (0, n.Z)('An error occured while setting SharedContext', e);
             }
@@ -272,7 +272,7 @@ NREUM.info = {
         const s = {};
         function c(e, t) {
           const r = { staged: !1, priority: a.p[t] || 0 };
-          u(e), s[e].get(t) || s[e].set(t, r);
+          (u(e), s[e].get(t) || s[e].set(t, r));
         }
         function u(e) {
           e && (s[e] || (s[e] = new Map()));
@@ -297,7 +297,7 @@ NREUM.info = {
                   });
                 });
               }
-              delete a[t], (r.backlog[t] = null), r.emit('drain-' + t, []);
+              (delete a[t], (r.backlog[t] = null), r.emit('drain-' + t, []));
             }
           }
           r.every((e) => {
@@ -341,7 +341,7 @@ NREUM.info = {
           return new d();
         }
         function h() {
-          (u.aborted = !0), (u.backlog = {});
+          ((u.aborted = !0), (u.backlog = {}));
         }
         c.ee
           ? (u = c.ee)
@@ -377,7 +377,7 @@ NREUM.info = {
                   t && o && t.emit(e, r, n);
                   for (var a = v(n), s = w(e), d = s.length, f = 0; f < d; f++) s[f].apply(a, r);
                   var l = T()[c[e]];
-                  return l && l.push([p, e, r, a]), a;
+                  return (l && l.push([p, e, r, a]), a);
                 }
               }
               function b(e, t) {
@@ -397,7 +397,7 @@ NREUM.info = {
                 var r = T();
                 p.aborted ||
                   (0, o.D)(e, function (e, n) {
-                    (t = t || 'feature'), (c[n] = t), t in r || (r[t] = []);
+                    ((t = t || 'feature'), (c[n] = t), t in r || (r[t] = []));
                   });
               }
               function x(e) {
@@ -427,7 +427,7 @@ NREUM.info = {
           a(o || n.E, i, e, t, r);
         }
         function a(e, t, r, i, o) {
-          o || (o = 'feature'), e || (e = n.E);
+          (o || (o = 'feature'), e || (e = n.E));
           var a = (t[o] = t[o] || {});
           (a[r] = a[r] || []).push([e, i]);
         }
@@ -441,13 +441,13 @@ NREUM.info = {
         try {
           const e = {
             get passive() {
-              return (i = !0), !1;
+              return ((i = !0), !1);
             },
             get signal() {
-              return (o = !0), !1;
+              return ((o = !0), !1);
             },
           };
-          n._A.addEventListener('test', null, e), n._A.removeEventListener('test', null, e);
+          (n._A.addEventListener('test', null, e), n._A.removeEventListener('test', null, e));
         } catch (e) {}
         function a(e, t) {
           return i || o ? { capture: !!e, passive: i, signal: t } : !!e;
@@ -515,7 +515,7 @@ NREUM.info = {
           let t;
           var r = n._A?.location,
             o = {};
-          if (n.il) (t = document.createElement('a')), (t.href = e);
+          if (n.il) ((t = document.createElement('a')), (t.href = e));
           else
             try {
               t = new URL(e, r.href);
@@ -524,15 +524,15 @@ NREUM.info = {
             }
           o.port = t.port;
           var a = t.href.split('://');
-          !o.port && a[1] && (o.port = a[1].split('/')[0].split('@').pop().split(':')[1]),
+          (!o.port && a[1] && (o.port = a[1].split('/')[0].split('@').pop().split(':')[1]),
             (o.port && '0' !== o.port) || (o.port = 'https' === a[0] ? '443' : '80'),
             (o.hostname = t.hostname || r.hostname),
             (o.pathname = t.pathname),
             (o.protocol = a[0]),
-            '/' !== o.pathname.charAt(0) && (o.pathname = '/' + o.pathname);
+            '/' !== o.pathname.charAt(0) && (o.pathname = '/' + o.pathname));
           var s = !t.protocol || ':' === t.protocol || t.protocol === r.protocol,
             c = t.hostname === r.hostname && t.port === r.port;
-          return (o.sameOrigin = s && (!t.hostname || c)), '/' === o.pathname && (i[e] = o), o;
+          return ((o.sameOrigin = s && (!t.hostname || c)), '/' === o.pathname && (i[e] = o), o);
         }
       },
       8610: (e, t, r) => {
@@ -551,9 +551,9 @@ NREUM.info = {
           var i = r();
           if (Object.defineProperty && Object.keys)
             try {
-              return Object.defineProperty(e, t, { value: i, writable: !0, enumerable: !1 }), i;
+              return (Object.defineProperty(e, t, { value: i, writable: !0, enumerable: !1 }), i);
             } catch (e) {}
-          return (e[t] = i), i;
+          return ((e[t] = i), i);
         }
       },
       2374: (e, t, r) => {
@@ -628,7 +628,11 @@ NREUM.info = {
           i = r(2374);
         const o = { beacon: 'bam.nr-data.net', errorBeacon: 'bam.nr-data.net' };
         function a() {
-          return i._A.NREUM || (i._A.NREUM = {}), void 0 === i._A.newrelic && (i._A.newrelic = i._A.NREUM), i._A.NREUM;
+          return (
+            i._A.NREUM || (i._A.NREUM = {}),
+            void 0 === i._A.newrelic && (i._A.newrelic = i._A.NREUM),
+            i._A.NREUM
+          );
         }
         function s() {
           let e = a();
@@ -703,7 +707,7 @@ NREUM.info = {
         function o(e, t) {
           let r = arguments.length > 2 && void 0 !== arguments[2] ? arguments[2] : '';
           try {
-            return window.sessionStorage.setItem(i + r + e, t), !0;
+            return (window.sessionStorage.setItem(i + r + e, t), !0);
           } catch (e) {
             return !1;
           }
@@ -721,7 +725,7 @@ NREUM.info = {
         function c() {
           try {
             let e;
-            return null === (e = a('SESSION_ID')) && ((e = (0, n.ky)(16)), o('SESSION_ID', e)), e;
+            return (null === (e = a('SESSION_ID')) && ((e = (0, n.ky)(16)), o('SESSION_ID', e)), e);
           } catch (e) {
             return null;
           }
@@ -787,7 +791,7 @@ NREUM.info = {
       },
       2628: (e, t, r) => {
         'use strict';
-        r.r(t),
+        (r.r(t),
           r.d(t, {
             ADD_EVENT_LISTENER: () => p,
             BST_RESOURCE: () => a,
@@ -801,7 +805,7 @@ NREUM.info = {
             RESOURCE: () => s,
             RESOURCE_TIMING_BUFFER_FULL: () => o,
             START: () => c,
-          });
+          }));
         var n = r(27);
         const i = r(2325).D.sessionTrace,
           o = 'resourcetimingbufferfull',
@@ -818,7 +822,7 @@ NREUM.info = {
       },
       755: (e, t, r) => {
         'use strict';
-        r.r(t),
+        (r.r(t),
           r.d(t, {
             BODY: () => A,
             CB_END: () => x,
@@ -842,7 +846,7 @@ NREUM.info = {
             SPA_NODE: () => h,
             START: () => w,
             originalSetTimeout: () => y,
-          });
+          }));
         var n = r(27);
         r(2374);
         const i = r(2325).D.spa,
@@ -877,12 +881,12 @@ NREUM.info = {
           a = r(6797);
         class s {
           constructor(e, t, r) {
-            (this.agentIdentifier = e),
+            ((this.agentIdentifier = e),
               (this.aggregator = t),
               (this.ee = i.ee.get(e, (0, n.OP)(this.agentIdentifier).isolatedBacklog)),
               (this.featureName = r),
               (this.blocked = !1),
-              this.checkConfiguration();
+              this.checkConfiguration());
           }
           checkConfiguration() {
             if (!(0, n.lF)(this.agentIdentifier)) {
@@ -961,7 +965,7 @@ NREUM.info = {
             let e = (0, g.J8)(p);
             Object.assign(x.jsAttributes, e);
           }
-          (0, i.CX)(e, x), (0, i.Dg)(e, A || {}), (0, i.GE)(e, T || {}), (0, i.sU)(e, _), v();
+          ((0, i.CX)(e, x), (0, i.Dg)(e, A || {}), (0, i.GE)(e, T || {}), (0, i.sU)(e, _), v());
           const N = (function (e, t) {
             t || (0, c.R)(e, 'api');
             const h = {};
@@ -980,7 +984,7 @@ NREUM.info = {
               );
             }
             function E() {}
-            ['setErrorHandler', 'finished', 'addToTrace', 'inlineHit', 'addRelease'].forEach(
+            (['setErrorHandler', 'finished', 'addToTrace', 'inlineHit', 'addRelease'].forEach(
               (e) => (h[e] = x(b, e, !0, 'api'))
             ),
               (h.addPageAction = x(b, 'addPageAction', !0, n.D.pageAction)),
@@ -1022,7 +1026,7 @@ NREUM.info = {
               }),
               (h.interaction = function () {
                 return new E().get();
-              });
+              }));
             var A = (E.prototype = {
               createTracer: function (e, t) {
                 var r = {},
@@ -1057,7 +1061,7 @@ NREUM.info = {
                 .then(r.bind(r, 5692))
                 .then((t) => {
                   let { setAPI: r } = t;
-                  r(e), (0, c.L)(e, 'api');
+                  (r(e), (0, c.L)(e, 'api'));
                 })
                 .catch(() => (0, f.Z)('Downloading runtime APIs failed...'));
             }
@@ -1068,9 +1072,9 @@ NREUM.info = {
                 }
               ),
               (h.noticeError = function (e, t) {
-                'string' == typeof e && (e = new Error(e)),
+                ('string' == typeof e && (e = new Error(e)),
                   (0, o.p)(l.xS, ['API/noticeError/called'], void 0, n.D.metrics, v),
-                  (0, o.p)('err', [e, (0, s.z)(), !1, t], void 0, n.D.jserrors, v);
+                  (0, o.p)('err', [e, (0, s.z)(), !1, t], void 0, n.D.jserrors, v));
               }),
               d.v6 ? T() : (0, u.b)(() => T(), !0),
               h
@@ -1145,7 +1149,7 @@ NREUM.info = {
       },
       8683: (e) => {
         e.exports = function (e, t, r) {
-          t || (t = 0), void 0 === r && (r = e ? e.length : 0);
+          (t || (t = 0), void 0 === r && (r = e ? e.length : 0));
           for (var n = -1, i = r - t || 0, o = Array(i < 0 ? 0 : i); ++n < i; ) o[n] = e[t + n];
           return o;
         };
@@ -1156,12 +1160,12 @@ NREUM.info = {
     var t = n[e];
     if (void 0 !== t) return t.exports;
     var o = (n[e] = { exports: {} });
-    return r[e](o, o.exports, i), o.exports;
+    return (r[e](o, o.exports, i), o.exports);
   }
-  (i.m = r),
+  ((i.m = r),
     (i.n = (e) => {
       var t = e && e.__esModule ? () => e.default : () => e;
-      return i.d(t, { a: t }), t;
+      return (i.d(t, { a: t }), t);
     }),
     (i.d = (e, t) => {
       for (var r in t) i.o(t, r) && !i.o(e, r) && Object.defineProperty(e, r, { enumerable: !0, get: t[r] });
@@ -1180,7 +1184,7 @@ NREUM.info = {
         786: 'page_view_event-aggregate',
         873: 'spa-aggregate',
         898: 'ajax-aggregate',
-      }[e] || e) +
+      })[e] || e) +
       '.' +
       {
         78: '42c392aa',
@@ -1195,7 +1199,7 @@ NREUM.info = {
         873: '19ebdf8d',
         898: 'b0da4738',
       }[e] +
-      '-1.231.0.min.js')),
+      '-1.231.0.min.js'),
     (i.o = (e, t) => Object.prototype.hasOwnProperty.call(e, t)),
     (e = {}),
     (t = 'NRBA:'),
@@ -1211,28 +1215,28 @@ NREUM.info = {
               break;
             }
           }
-        s ||
+        (s ||
           ((c = !0),
           ((s = document.createElement('script')).charset = 'utf-8'),
           (s.timeout = 120),
           i.nc && s.setAttribute('nonce', i.nc),
           s.setAttribute('data-webpack', t + o),
           (s.src = r)),
-          (e[r] = [n]);
+          (e[r] = [n]));
         var l = (t, n) => {
-            (s.onerror = s.onload = null), clearTimeout(h);
+            ((s.onerror = s.onload = null), clearTimeout(h));
             var i = e[r];
             if ((delete e[r], s.parentNode && s.parentNode.removeChild(s), i && i.forEach((e) => e(n)), t)) return t(n);
           },
           h = setTimeout(l.bind(null, void 0, { type: 'timeout', target: s }), 12e4);
-        (s.onerror = l.bind(null, s.onerror)), (s.onload = l.bind(null, s.onload)), c && document.head.appendChild(s);
+        ((s.onerror = l.bind(null, s.onerror)), (s.onload = l.bind(null, s.onload)), c && document.head.appendChild(s));
       }
     }),
     (i.r = (e) => {
-      'undefined' != typeof Symbol &&
+      ('undefined' != typeof Symbol &&
         Symbol.toStringTag &&
         Object.defineProperty(e, Symbol.toStringTag, { value: 'Module' }),
-        Object.defineProperty(e, '__esModule', { value: !0 });
+        Object.defineProperty(e, '__esModule', { value: !0 }));
     }),
     (i.p = 'https://js-agent.newrelic.com/'),
     (() => {
@@ -1252,11 +1256,11 @@ NREUM.info = {
                 if (i.o(e, t) && (0 !== (n = e[t]) && (e[t] = void 0), n)) {
                   var o = r && ('load' === r.type ? 'missing' : r.type),
                     a = r && r.target && r.target.src;
-                  (s.message = 'Loading chunk ' + t + ' failed.\n(' + o + ': ' + a + ')'),
+                  ((s.message = 'Loading chunk ' + t + ' failed.\n(' + o + ': ' + a + ')'),
                     (s.name = 'ChunkLoadError'),
                     (s.type = o),
                     (s.request = a),
-                    n[1](s);
+                    n[1](s));
                 }
               },
               'chunk-' + t,
@@ -1273,13 +1277,13 @@ NREUM.info = {
             for (n in s) i.o(s, n) && (i.m[n] = s[n]);
             if (c) c(i);
           }
-          for (t && t(r); u < a.length; u++) (o = a[u]), i.o(e, o) && e[o] && e[o][0](), (e[o] = 0);
+          for (t && t(r); u < a.length; u++) ((o = a[u]), i.o(e, o) && e[o] && e[o][0](), (e[o] = 0));
         },
         r = (window.webpackChunkNRBA = window.webpackChunkNRBA || []);
-      r.forEach(t.bind(null, 0)), (r.push = t.bind(null, r.push.bind(r)));
-    })();
+      (r.forEach(t.bind(null, 0)), (r.push = t.bind(null, r.push.bind(r))));
+    })());
   var o = {};
-  (() => {
+  ((() => {
     'use strict';
     i.r(o);
     var e = i(2325),
@@ -1308,7 +1312,7 @@ NREUM.info = {
     class p extends f.W {
       constructor(e, t, r) {
         let n = !(arguments.length > 3 && void 0 !== arguments[3]) || arguments[3];
-        super(e, t, r), (this.hasAggregator = !1), (this.auto = n), this.abortHandler, n && (0, d.R)(e, r);
+        (super(e, t, r), (this.hasAggregator = !1), (this.auto = n), this.abortHandler, n && (0, d.R)(e, r));
       }
       importAggregator() {
         if (this.hasAggregator || !this.auto) return;
@@ -1319,7 +1323,7 @@ NREUM.info = {
               { Aggregate: t } = await e(this.featureName, 'aggregate');
             new t(this.agentIdentifier, this.aggregator);
           } catch (e) {
-            (0, g.Z)('Downloading '.concat(this.featureName, ' failed...')), this.abortHandler?.();
+            ((0, g.Z)('Downloading '.concat(this.featureName, ' failed...')), this.abortHandler?.());
           }
         };
         h.v6 ? e() : (0, l.b)(() => e(), !0);
@@ -1336,13 +1340,13 @@ NREUM.info = {
           ('undefined' == typeof PerformanceNavigationTiming || u.T) && 'undefined' != typeof PerformanceTiming)
         ) {
           const n = (0, t.OP)(r);
-          (n[v.Dz] = Math.max(Date.now() - n.offset, 0)),
+          ((n[v.Dz] = Math.max(Date.now() - n.offset, 0)),
             (0, l.K)(() => (n[v.qw] = Math.max((0, m.z)() - n[v.Dz], 0))),
             (0, l.b)(() => {
               const t = (0, m.z)();
-              (n[v.OJ] = Math.max(t - n[v.Dz], 0)),
-                (0, c.p)('timing', ['load', t], void 0, e.D.pageViewTiming, this.ee);
-            });
+              ((n[v.OJ] = Math.max(t - n[v.Dz], 0)),
+                (0, c.p)('timing', ['load', t], void 0, e.D.pageViewTiming, this.ee));
+            }));
         }
         this.importAggregator();
       }
@@ -1351,7 +1355,7 @@ NREUM.info = {
       w = i(7022);
     class E extends y.w {
       constructor(e) {
-        super(e), (this.aggregatedData = {});
+        (super(e), (this.aggregatedData = {}));
       }
       store(e, t, r, n, i) {
         var o = this.getBucket(e, t, r, i);
@@ -1373,7 +1377,7 @@ NREUM.info = {
         var o = this.getBucket(e, t, n, i);
         if (o.metrics) {
           var a = o.metrics;
-          (a.count += r.count),
+          ((a.count += r.count),
             (0, w.D)(r, function (e, t) {
               if ('count' !== e) {
                 var n = a[e],
@@ -1393,24 +1397,24 @@ NREUM.info = {
                       );
                     })(i, a[e]));
               }
-            });
+            }));
         } else o.metrics = r;
       }
       storeMetric(e, t, r, n) {
         var i = this.getBucket(e, t, r);
-        return (i.stats = A(n, i.stats)), i;
+        return ((i.stats = A(n, i.stats)), i);
       }
       getBucket(e, t, r, n) {
         this.aggregatedData[e] || (this.aggregatedData[e] = {});
         var i = this.aggregatedData[e][t];
-        return i || ((i = this.aggregatedData[e][t] = { params: r || {} }), n && (i.custom = n)), i;
+        return (i || ((i = this.aggregatedData[e][t] = { params: r || {} }), n && (i.custom = n)), i);
       }
       get(e, t) {
         return t ? this.aggregatedData[e] && this.aggregatedData[e][t] : this.aggregatedData[e];
       }
       take(e) {
         for (var t = {}, r = '', n = !1, i = 0; i < e.length; i++)
-          (t[(r = e[i])] = T(this.aggregatedData[r])), t[r].length && (n = !0), delete this.aggregatedData[r];
+          ((t[(r = e[i])] = T(this.aggregatedData[r])), t[r].length && (n = !0), delete this.aggregatedData[r]);
         return n ? t : null;
       }
     }
@@ -1421,14 +1425,14 @@ NREUM.info = {
             return e;
           })(t)
         : t
-        ? (t.c || (t = x(t.t)),
-          (t.c += 1),
-          (t.t += e),
-          (t.sos += e * e),
-          e > t.max && (t.max = e),
-          e < t.min && (t.min = e),
-          t)
-        : { t: e };
+          ? (t.c || (t = x(t.t)),
+            (t.c += 1),
+            (t.t += e),
+            (t.sos += e * e),
+            e > t.max && (t.max = e),
+            e < t.min && (t.min = e),
+            t)
+          : { t: e };
     }
     function x(e) {
       return { t: e, min: e, max: e, sos: e * e, c: 1 };
@@ -1449,12 +1453,12 @@ NREUM.info = {
       static featureName = R.t;
       constructor(e, r) {
         let n = !(arguments.length > 2 && void 0 !== arguments[2]) || arguments[2];
-        super(e, r, R.t, n),
+        (super(e, r, R.t, n),
           h.il &&
             (((0, t.OP)(e).initHidden = Boolean('hidden' === document.visibilityState)),
             (0, O.N)(() => (0, c.p)('docHidden', [(0, m.z)()], void 0, R.t, this.ee), !0),
             (0, j.bP)('pagehide', () => (0, c.p)('winPagehide', [(0, m.z)()], void 0, R.t, this.ee)),
-            this.importAggregator());
+            this.importAggregator()));
       }
     }
     const I = Boolean(h._A?.Worker),
@@ -1466,7 +1470,7 @@ NREUM.info = {
       static featureName = M.t9;
       constructor(t, r) {
         let n = !(arguments.length > 2 && void 0 !== arguments[2]) || arguments[2];
-        super(t, r, M.t9, n),
+        (super(t, r, M.t9, n),
           (function (e) {
             if (!H) {
               if (I) {
@@ -1491,7 +1495,7 @@ NREUM.info = {
                       ((t = z),
                       function () {
                         for (var e = arguments.length, r = new Array(e), n = 0; n < e; n++) r[n] = arguments[n];
-                        return i('Service', r[1]?.type), t.apply(navigator.serviceWorker, r);
+                        return (i('Service', r[1]?.type), t.apply(navigator.serviceWorker, r));
                       });
                   } catch (e) {
                     o(e, 'Service');
@@ -1514,11 +1518,11 @@ NREUM.info = {
               e('Workers/'.concat(t, 'module' === r ? '/Module' : '/Classic'));
             }
             function o(t, r) {
-              e('Workers/'.concat(r, '/SM/Unsupported')),
-                (0, g.Z)('NR Agent: Unable to capture '.concat(r, ' workers.'), t);
+              (e('Workers/'.concat(r, '/SM/Unsupported')),
+                (0, g.Z)('NR Agent: Unable to capture '.concat(r, ' workers.'), t));
             }
           })((t) => (0, c.p)(M.xS, [t], void 0, e.D.metrics, this.ee)),
-          this.importAggregator();
+          this.importAggregator());
       }
     }
     var F = i(3916),
@@ -1547,7 +1551,7 @@ NREUM.info = {
         function nrWrapper() {
           var s, c, u, d;
           try {
-            (c = this), (s = G()(arguments)), (u = 'function' == typeof i ? i(s, c) : i || {});
+            ((c = this), (s = G()(arguments)), (u = 'function' == typeof i ? i(s, c) : i || {}));
           } catch (t) {
             $([t, '', [s, c, o], u], e);
           }
@@ -1590,7 +1594,7 @@ NREUM.info = {
                   return e[r];
                 },
                 set: function (t) {
-                  return (e[r] = t), t;
+                  return ((e[r] = t), t);
                 },
               });
             }),
@@ -1673,13 +1677,13 @@ NREUM.info = {
             var e,
               r = G()(arguments),
               o = {};
-            t.emit(n + 'before-start', [r], o), o[de] && o[de].dt && (e = o[de].dt);
+            (t.emit(n + 'before-start', [r], o), o[de] && o[de].dt && (e = o[de].dt));
             var a = i.apply(this, r);
             return (
               t.emit(n + 'start', [r, e], a),
               a.then(
                 function (e) {
-                  return t.emit(n + 'end', [null, e], a), e;
+                  return (t.emit(n + 'end', [null, e], a), e);
                 },
                 function (e) {
                   throw (t.emit(n + 'end', [e], a), e);
@@ -1691,14 +1695,14 @@ NREUM.info = {
       return (
         (fe[t.debugId] = 1),
         ae.forEach((e) => {
-          r(se[ue], e, oe), r(ce[ue], e, oe);
+          (r(se[ue], e, oe), r(ce[ue], e, oe));
         }),
         r(h._A, 'fetch', ie),
         t.on(ie + 'end', function (e, r) {
           var n = this;
           if (r) {
             var i = r.headers.get('content-length');
-            null !== i && (n.rxSize = i), t.emit(ie + 'done', [null, r], n);
+            (null !== i && (n.rxSize = i), t.emit(ie + 'done', [null, r], n));
           } else t.emit(ie + 'done', [e], n);
         }),
         t
@@ -1710,7 +1714,7 @@ NREUM.info = {
       const t = (function (e) {
         return (e || U.ee).get('history');
       })(e);
-      return !h.il || he[t.debugId]++ || ((he[t.debugId] = 1), Z(t).inPlace(window.history, ge, '-')), t;
+      return (!h.il || he[t.debugId]++ || ((he[t.debugId] = 1), Z(t).inPlace(window.history, ge, '-')), t);
     }
     const ve = {},
       me = ['appendChild', 'insertBefore', 'replaceChild'];
@@ -1747,20 +1751,20 @@ NREUM.info = {
             if ('function' != typeof u.parent[u.key]) return;
             var d = {};
             function f() {
-              t.emit('jsonp-end', [], d),
+              (t.emit('jsonp-end', [], d),
                 e.removeEventListener('load', f, (0, j.m$)(!1)),
-                e.removeEventListener('error', l, (0, j.m$)(!1));
+                e.removeEventListener('error', l, (0, j.m$)(!1)));
             }
             function l() {
-              t.emit('jsonp-error', [], d),
+              (t.emit('jsonp-error', [], d),
                 t.emit('jsonp-end', [], d),
                 e.removeEventListener('load', f, (0, j.m$)(!1)),
-                e.removeEventListener('error', l, (0, j.m$)(!1));
+                e.removeEventListener('error', l, (0, j.m$)(!1)));
             }
-            r.inPlace(u.parent, [u.key], 'cb-', d),
+            (r.inPlace(u.parent, [u.key], 'cb-', d),
               e.addEventListener('load', f, (0, j.m$)(!1)),
               e.addEventListener('error', l, (0, j.m$)(!1)),
-              t.emit('new-jsonp', [e.src], d);
+              t.emit('new-jsonp', [e.src], d));
           })(e[0]);
         }),
         t
@@ -1808,7 +1812,7 @@ NREUM.info = {
                 s
               );
             }
-            (h._A.Promise = e),
+            ((h._A.Promise = e),
               Object.defineProperty(e, 'name', { value: 'Promise' }),
               (e.toString = function () {
                 return o.toString();
@@ -1825,7 +1829,7 @@ NREUM.info = {
                   return o;
                   function a(e) {
                     return function () {
-                      r.emit('propagate', [null, !i], o, !1, !1), (i = i || !e);
+                      (r.emit('propagate', [null, !i], o, !1, !1), (i = i || !e));
                     };
                   }
                 };
@@ -1834,23 +1838,23 @@ NREUM.info = {
                 const n = o[t];
                 e[t] = function (e) {
                   const t = n.apply(this, arguments);
-                  return e !== t && r.emit('propagate', [e, !0], t, !1, !1), t;
+                  return (e !== t && r.emit('propagate', [e, !0], t, !1, !1), t);
                 };
               }),
-              (e.prototype = o.prototype);
+              (e.prototype = o.prototype));
             const t = o.prototype.then;
-            (o.prototype.then = function () {
+            ((o.prototype.then = function () {
               var e = this,
                 o = n(e);
               o.promise = e;
               for (var a = arguments.length, s = new Array(a), c = 0; c < a; c++) s[c] = arguments[c];
-              (s[0] = i(s[0], 'cb-', o, null, !1)), (s[1] = i(s[1], 'cb-', o, null, !1));
+              ((s[0] = i(s[0], 'cb-', o, null, !1)), (s[1] = i(s[1], 'cb-', o, null, !1)));
               const u = t.apply(this, s);
-              return (o.nextPromise = u), r.emit('propagate', [e, !0], u, !1, !1), u;
+              return ((o.nextPromise = u), r.emit('propagate', [e, !0], u, !1, !1), u);
             }),
               (o.prototype.then[W] = t),
               r.on('executor-start', function (e) {
-                (e[0] = i(e[0], 'resolve-', this, null, !1)), (e[1] = i(e[1], 'resolve-', this, null, !1));
+                ((e[0] = i(e[0], 'resolve-', this, null, !1)), (e[1] = i(e[1], 'resolve-', this, null, !1)));
               }),
               r.on('executor-err', function (e, t, r) {
                 e[1](r);
@@ -1864,7 +1868,7 @@ NREUM.info = {
                     if (e instanceof Promise) var t = r.context(e);
                     return t && t.getCtx ? t.getCtx() : this;
                   });
-              });
+              }));
           })(),
         r
       );
@@ -1906,7 +1910,7 @@ NREUM.info = {
           e[0] = r(e[0], 'fn-', null, n);
         }),
         t.on(Se + Oe, function (e, t, n) {
-          (this.method = n), (this.timerDuration = isNaN(e[1]) ? 0 : +e[1]), (e[0] = r(e[0], 'fn-', this, n));
+          ((this.method = n), (this.timerDuration = isNaN(e[1]) ? 0 : +e[1]), (e[0] = r(e[0], 'fn-', this, n)));
         }),
         t
       );
@@ -1919,7 +1923,7 @@ NREUM.info = {
         return (e || U.ee).get('xhr');
       })(r);
       if (Ce[n.debugId]++) return n;
-      (Ce[n.debugId] = 1), re(r);
+      ((Ce[n.debugId] = 1), re(r));
       var i = Z(n),
         o = t.Yu.XHR,
         a = t.Yu.MO,
@@ -1933,7 +1937,7 @@ NREUM.info = {
           var t = new o(e);
           function r() {
             try {
-              n.emit('new-xhr', [t], t), t.addEventListener(u, m, (0, j.m$)(!1));
+              (n.emit('new-xhr', [t], t), t.addEventListener(u, m, (0, j.m$)(!1)));
             } catch (e) {
               (0, g.Z)('An error occured while intercepting XHR', e);
               try {
@@ -1941,7 +1945,7 @@ NREUM.info = {
               } catch (e) {}
             }
           }
-          return (this.listeners = l ? [...l, r] : [r]), this.listeners.forEach((e) => e()), t;
+          return ((this.listeners = l ? [...l, r] : [r]), this.listeners.forEach((e) => e()), t);
         });
       function v(e, t) {
         i.inPlace(t, ['onreadystatechange'], 'fn-', A);
@@ -1949,8 +1953,8 @@ NREUM.info = {
       function m() {
         var e = this,
           t = n.context(e);
-        e.readyState > 3 && !t.resolved && ((t.resolved = !0), n.emit('xhr-resolved', [], e)),
-          i.inPlace(e, d, 'fn-', A);
+        (e.readyState > 3 && !t.resolved && ((t.resolved = !0), n.emit('xhr-resolved', [], e)),
+          i.inPlace(e, d, 'fn-', A));
       }
       if (
         ((function (e, t) {
@@ -1959,10 +1963,10 @@ NREUM.info = {
         (p.prototype = o.prototype),
         i.inPlace(p.prototype, Ie, '-xhr-', A),
         n.on('send-xhr-start', function (e, t) {
-          v(e, t),
+          (v(e, t),
             (function (e) {
-              f.push(e), a && (b ? b.then(E) : c ? c(E) : ((y = -y), (w.data = y)));
-            })(t);
+              (f.push(e), a && (b ? b.then(E) : c ? c(E) : ((y = -y), (w.data = y))));
+            })(t));
         }),
         n.on('open-xhr-start', v),
         a)
@@ -1989,19 +1993,19 @@ NREUM.info = {
     var ke,
       He = {};
     try {
-      (ke = localStorage.getItem('__nr_flags').split(',')),
+      ((ke = localStorage.getItem('__nr_flags').split(',')),
         console &&
           'function' == typeof console.log &&
           ((He.console = !0),
           -1 !== ke.indexOf('dev') && (He.dev = !0),
-          -1 !== ke.indexOf('nr_dev') && (He.nrDev = !0));
+          -1 !== ke.indexOf('nr_dev') && (He.nrDev = !0)));
     } catch (e) {}
     function Le(e) {
       try {
         He.console && Le(e);
       } catch (e) {}
     }
-    He.nrDev &&
+    (He.nrDev &&
       U.ee.on('internal-error', function (e) {
         Le(e.stack);
       }),
@@ -2016,18 +2020,18 @@ NREUM.info = {
             (0, w.D)(He, function (e, t) {
               return e;
             }).join(', ')
-        ));
+        )));
     var ze = i(8322);
     class Me extends p {
       static featureName = ze.t;
       constructor(r, n) {
         let i = !(arguments.length > 2 && void 0 !== arguments[2]) || arguments[2];
-        super(r, n, ze.t, i), (this.skipNext = 0);
+        (super(r, n, ze.t, i), (this.skipNext = 0));
         try {
           this.removeOnAbort = new AbortController();
         } catch (e) {}
         const o = this;
-        o.ee.on('fn-start', function (e, t, r) {
+        (o.ee.on('fn-start', function (e, t, r) {
           o.abortHandler && (o.skipNext += 1);
         }),
           o.ee.on('fn-err', function (e, t, r) {
@@ -2054,7 +2058,7 @@ NREUM.info = {
                 let t = 'Unhandled Promise Rejection: ';
                 if (e instanceof Error)
                   try {
-                    return (e.message = t + e.message), e;
+                    return ((e.message = t + e.message), e);
                   } catch (t) {
                     return e;
                   }
@@ -2074,10 +2078,10 @@ NREUM.info = {
           re(this.ee),
           (0, t.OP)(r).xhrWrappable && Pe(this.ee),
           (this.abortHandler = this.#e),
-          this.importAggregator();
+          this.importAggregator());
       }
       #e() {
-        this.removeOnAbort?.abort(), (this.abortHandler = void 0);
+        (this.removeOnAbort?.abort(), (this.abortHandler = void 0));
       }
       onerrorHandler(t, r, n, i, o) {
         'function' == typeof this.origOnerror && this.origOnerror(...arguments);
@@ -2092,7 +2096,7 @@ NREUM.info = {
       }
     }
     function Be(e, t, r) {
-      (this.message = e || 'Uncaught error with no additional information'), (this.sourceURL = t), (this.line = r);
+      ((this.message = e || 'Uncaught error with no additional information'), (this.sourceURL = t), (this.line = r));
     }
     function Fe(t, r, n) {
       var i = r ? null : (0, m.z)();
@@ -2105,10 +2109,10 @@ NREUM.info = {
       return !e || ('object' !== t && 'function' !== t)
         ? -1
         : e === h._A
-        ? 0
-        : (0, F.X)(e, qe, function () {
-            return Ue++;
-          });
+          ? 0
+          : (0, F.X)(e, qe, function () {
+              return Ue++;
+            });
     }
     var We = i(9071);
     function Ve(e) {
@@ -2127,9 +2131,9 @@ NREUM.info = {
     var Xe = i(6368);
     class Ze {
       constructor(e) {
-        (this.agentIdentifier = e),
+        ((this.agentIdentifier = e),
           (this.generateTracePayload = this.generateTracePayload.bind(this)),
-          (this.shouldGenerateTrace = this.shouldGenerateTrace.bind(this));
+          (this.shouldGenerateTrace = this.shouldGenerateTrace.bind(this)));
       }
       generateTracePayload(e) {
         if (!this.shouldGenerateTrace(e)) return null;
@@ -2162,7 +2166,7 @@ NREUM.info = {
       generateTraceHeader(e, t, r, n, i, o) {
         if (!('function' == typeof h._A?.btoa)) return null;
         var a = { v: [0, 1], d: { ty: 'Browser', ac: n, ap: i, id: e, tr: t, ti: r } };
-        return o && n !== o && (a.d.tk = o), btoa((0, N.P)(a));
+        return (o && n !== o && (a.d.tk = o), btoa((0, N.P)(a)));
       }
       shouldGenerateTrace(e) {
         return this.isDtEnabled() && this.isAllowedOrigin(e);
@@ -2212,7 +2216,7 @@ NREUM.info = {
       static featureName = $e.t;
       constructor(r, n) {
         let i = !(arguments.length > 2 && void 0 !== arguments[2]) || arguments[2];
-        super(r, n, $e.t, i),
+        (super(r, n, $e.t, i),
           (0, t.OP)(r).xhrWrappable &&
             ((this.dt = new Ze(r)),
             (this.handler = (e, t, r, n) => (0, c.p)(e, t, r, n, this.ee)),
@@ -2221,7 +2225,7 @@ NREUM.info = {
             (function (r, n, i, o) {
               function a(e) {
                 var t = this;
-                (t.totalCbs = 0),
+                ((t.totalCbs = 0),
                   (t.called = 0),
                   (t.cbTime = 0),
                   (t.end = x),
@@ -2245,10 +2249,10 @@ NREUM.info = {
                         t.lastSize = e.loaded;
                       },
                       (0, j.m$)(!1)
-                    );
+                    ));
               }
               function s(e) {
-                (this.params = { method: e[0] }), T(this, e[1]), (this.metrics = {});
+                ((this.params = { method: e[0] }), T(this, e[1]), (this.metrics = {}));
               }
               function c(e, n) {
                 var i = (0, t.DL)(r);
@@ -2256,12 +2260,12 @@ NREUM.info = {
                 var a = o.generateTracePayload(this.parsedOrigin);
                 if (a) {
                   var s = !1;
-                  a.newrelicHeader && (n.setRequestHeader('newrelic', a.newrelicHeader), (s = !0)),
+                  (a.newrelicHeader && (n.setRequestHeader('newrelic', a.newrelicHeader), (s = !0)),
                     a.traceContextParentHeader &&
                       (n.setRequestHeader('traceparent', a.traceContextParentHeader),
                       a.traceContextStateHeader && n.setRequestHeader('tracestate', a.traceContextStateHeader),
                       (s = !0)),
-                    s && (this.dt = a);
+                    s && (this.dt = a));
                 }
               }
               function u(e, t) {
@@ -2272,30 +2276,30 @@ NREUM.info = {
                   var a = Ve(i);
                   a && (r.txSize = a);
                 }
-                (this.startTime = (0, m.z)()),
+                ((this.startTime = (0, m.z)()),
                   (this.listener = function (e) {
                     try {
-                      'abort' !== e.type || o.loadCaptureCalled || (o.params.aborted = !0),
+                      ('abort' !== e.type || o.loadCaptureCalled || (o.params.aborted = !0),
                         ('load' !== e.type ||
                           (o.called === o.totalCbs &&
                             (o.onloadCalled || 'function' != typeof t.onload) &&
                             'function' == typeof o.end)) &&
-                          o.end(t);
+                          o.end(t));
                     } catch (e) {
                       try {
                         n.emit('internal-error', [e]);
                       } catch (e) {}
                     }
-                  });
+                  }));
                 for (var s = 0; s < Qe; s++) t.addEventListener(Ye[s], this.listener, (0, j.m$)(!1));
               }
               function d(e, t, r) {
-                (this.cbTime += e),
+                ((this.cbTime += e),
                   t ? (this.onloadCalled = !0) : (this.called += 1),
                   this.called !== this.totalCbs ||
                     (!this.onloadCalled && 'function' == typeof r.onload) ||
                     'function' != typeof this.end ||
-                    this.end(r);
+                    this.end(r));
               }
               function f(e, t) {
                 var r = '' + Ge(e) + !!t;
@@ -2325,20 +2329,20 @@ NREUM.info = {
               function w(e) {
                 var t,
                   r = e[1] || {};
-                'string' == typeof e[0]
+                ('string' == typeof e[0]
                   ? (t = e[0])
                   : e[0] && e[0].url
-                  ? (t = e[0].url)
-                  : h._A?.URL && e[0] && e[0] instanceof URL && (t = e[0].href),
-                  t && ((this.parsedOrigin = (0, Xe.e)(t)), (this.sameOrigin = this.parsedOrigin.sameOrigin));
+                    ? (t = e[0].url)
+                    : h._A?.URL && e[0] && e[0] instanceof URL && (t = e[0].href),
+                  t && ((this.parsedOrigin = (0, Xe.e)(t)), (this.sameOrigin = this.parsedOrigin.sameOrigin)));
                 var n = o.generateTracePayload(this.parsedOrigin);
                 if (n && (n.newrelicHeader || n.traceContextParentHeader))
                   if ('string' == typeof e[0] || (h._A?.URL && e[0] && e[0] instanceof URL)) {
                     var i = {};
                     for (var a in r) i[a] = r[a];
-                    (i.headers = new Headers(r.headers || {})),
+                    ((i.headers = new Headers(r.headers || {})),
                       s(i.headers, n) && (this.dt = n),
-                      e.length > 1 ? (e[1] = i) : e.push(i);
+                      e.length > 1 ? (e[1] = i) : e.push(i));
                   } else e[0] && e[0].headers && s(e[0].headers, n) && (this.dt = n);
                 function s(e, t) {
                   var r = !1;
@@ -2353,30 +2357,30 @@ NREUM.info = {
                 }
               }
               function E(e, t) {
-                (this.params = {}),
+                ((this.params = {}),
                   (this.metrics = {}),
                   (this.startTime = (0, m.z)()),
                   (this.dt = t),
                   e.length >= 1 && (this.target = e[0]),
-                  e.length >= 2 && (this.opts = e[1]);
+                  e.length >= 2 && (this.opts = e[1]));
                 var r,
                   n = this.opts || {},
                   i = this.target;
-                'string' == typeof i
+                ('string' == typeof i
                   ? (r = i)
                   : 'object' == typeof i && i instanceof Je
-                  ? (r = i.url)
-                  : h._A?.URL && 'object' == typeof i && i instanceof URL && (r = i.href),
-                  T(this, r);
+                    ? (r = i.url)
+                    : h._A?.URL && 'object' == typeof i && i instanceof URL && (r = i.href),
+                  T(this, r));
                 var o = ('' + ((i && i instanceof Je && i.method) || n.method || 'GET')).toUpperCase();
-                (this.params.method = o), (this.txSize = Ve(n.body) || 0);
+                ((this.params.method = o), (this.txSize = Ve(n.body) || 0));
               }
               function A(t, r) {
                 var n;
-                (this.endTime = (0, m.z)()),
+                ((this.endTime = (0, m.z)()),
                   this.params || (this.params = {}),
                   (this.params.status = r ? r.status : 0),
-                  'string' == typeof this.rxSize && this.rxSize.length > 0 && (n = +this.rxSize);
+                  'string' == typeof this.rxSize && this.rxSize.length > 0 && (n = +this.rxSize));
                 var o = { txSize: this.txSize, rxSize: n, duration: (0, m.z)() - this.startTime };
                 i('xhr', [this.params, o, this.startTime, this.endTime, 'fetch'], this, e.D.ajax);
               }
@@ -2396,13 +2400,13 @@ NREUM.info = {
               function T(e, t) {
                 var r = (0, Xe.e)(t),
                   n = e.params;
-                (n.hostname = r.hostname),
+                ((n.hostname = r.hostname),
                   (n.port = r.port),
                   (n.protocol = r.protocol),
                   (n.host = r.hostname + ':' + r.port),
                   (n.pathname = r.pathname),
                   (e.parsedOrigin = r),
-                  (e.sameOrigin = r.sameOrigin);
+                  (e.sameOrigin = r.sameOrigin));
               }
               function _(e, t) {
                 e.params.status = t.status;
@@ -2411,10 +2415,10 @@ NREUM.info = {
                   return 'json' === r && null !== t
                     ? t
                     : 'arraybuffer' === r || 'blob' === r || 'json' === r
-                    ? Ve(e.response)
-                    : 'text' === r || '' === r || void 0 === r
-                    ? Ve(e.responseText)
-                    : void 0;
+                      ? Ve(e.response)
+                      : 'text' === r || '' === r || void 0 === r
+                        ? Ve(e.responseText)
+                        : void 0;
                 })(t, e.lastSize);
                 if ((r && (e.metrics.rxSize = r), e.sameOrigin)) {
                   var n = t.getResponseHeader('X-NewRelic-App-Data');
@@ -2422,7 +2426,7 @@ NREUM.info = {
                 }
                 e.loadCaptureCalled = !0;
               }
-              n.on('new-xhr', a),
+              (n.on('new-xhr', a),
                 n.on('open-xhr-start', s),
                 n.on('open-xhr-end', c),
                 n.on('send-xhr-start', u),
@@ -2436,9 +2440,9 @@ NREUM.info = {
                 n.on('fetch-before-start', w),
                 n.on('fetch-start', E),
                 n.on('fn-start', b),
-                n.on('fetch-done', A);
+                n.on('fetch-done', A));
             })(r, this.ee, this.handler, this.dt),
-            this.importAggregator());
+            this.importAggregator()));
       }
     }
     var tt = i(6408),
@@ -2476,19 +2480,19 @@ NREUM.info = {
       static featureName = Dt.t;
       constructor(e, t) {
         let r = !(arguments.length > 2 && void 0 !== arguments[2]) || arguments[2];
-        super(e, t, Dt.t, r), this.importAggregator();
+        (super(e, t, Dt.t, r), this.importAggregator());
       }
     }
     new (class {
       constructor(e) {
         let t = arguments.length > 1 && void 0 !== arguments[1] ? arguments[1] : (0, D.ky)(16);
-        (this.agentIdentifier = t),
+        ((this.agentIdentifier = t),
           (this.sharedAggregator = new E({ agentIdentifier: this.agentIdentifier })),
           (this.features = {}),
           (this.desiredFeatures = new Set(e.features || [])),
           this.desiredFeatures.add(b),
           Object.assign(this, (0, a.j)(this.agentIdentifier, e, e.loaderType || 'agent')),
-          this.start();
+          this.start());
       }
       get config() {
         return {
@@ -2503,20 +2507,20 @@ NREUM.info = {
         try {
           const r = n(this.agentIdentifier),
             i = Array.from(this.desiredFeatures);
-          i.sort((t, r) => e.p[t.featureName] - e.p[r.featureName]),
+          (i.sort((t, r) => e.p[t.featureName] - e.p[r.featureName]),
             i.forEach((t) => {
               if (r[t.featureName] || t.featureName === e.D.pageViewEvent) {
                 const e = (0, s.Z)(t.featureName);
-                e.every((e) => r[e]) ||
+                (e.every((e) => r[e]) ||
                   (0, g.Z)(
                     ''
                       .concat(t.featureName, ' is enabled but one or more dependent features has been disabled (')
                       .concat((0, N.P)(e), '). This may cause unintended consequences or missing data...')
                   ),
-                  (this.features[t.featureName] = new t(this.agentIdentifier, this.sharedAggregator));
+                  (this.features[t.featureName] = new t(this.agentIdentifier, this.sharedAggregator)));
               }
             }),
-            (0, S.Qy)(this.agentIdentifier, this.features, t);
+            (0, S.Qy)(this.agentIdentifier, this.features, t));
         } catch (e) {
           (0, g.Z)('Failed to initialize all enabled instrument classes (agent aborted) -', e);
           for (const e in this.features) this.features[e].abortHandler?.();
@@ -2541,7 +2545,7 @@ NREUM.info = {
           constructor(t, r) {
             if ((super(t, r, at, !(arguments.length > 2 && void 0 !== arguments[2]) || arguments[2]), !h.il)) return;
             const n = this.ee;
-            (this.timerEE = Re(n)),
+            ((this.timerEE = Re(n)),
               (this.rafEE = Te(n)),
               pe(n),
               re(n),
@@ -2553,7 +2557,7 @@ NREUM.info = {
                 i instanceof gt && (0, c.p)('bst', [i, r, this.bstStart, (0, m.z)()], void 0, e.D.sessionTrace, n);
               }),
               this.timerEE.on(ct, function (e, t, r) {
-                (this.bstStart = (0, m.z)()), (this.bstType = r);
+                ((this.bstStart = (0, m.z)()), (this.bstType = r));
               }),
               this.timerEE.on(st, function (t, r) {
                 (0, c.p)(it, [r, this.bstStart, (0, m.z)(), this.bstType], void 0, e.D.sessionTrace, n);
@@ -2565,11 +2569,16 @@ NREUM.info = {
                 (0, c.p)(it, [r, this.bstStart, (0, m.z)(), 'requestAnimationFrame'], void 0, e.D.sessionTrace, n);
               }),
               n.on(dt + ht, function (e) {
-                (this.time = (0, m.z)()), (this.startPath = location.pathname + location.hash);
+                ((this.time = (0, m.z)()), (this.startPath = location.pathname + location.hash));
               }),
               n.on(dt + ot, function (t) {
-                (0,
-                c.p)('bstHist', [location.pathname + location.hash, this.startPath, this.time], void 0, e.D.sessionTrace, n);
+                (0, c.p)(
+                  'bstHist',
+                  [location.pathname + location.hash, this.startPath, this.time],
+                  void 0,
+                  e.D.sessionTrace,
+                  n
+                );
               }),
               (0, tt.W)()
                 ? ((0, c.p)(nt, [window.performance.getEntriesByType('resource')], void 0, e.D.sessionTrace, n),
@@ -2589,11 +2598,11 @@ NREUM.info = {
               document.addEventListener('keypress', this.noOp, (0, j.m$)(!1)),
               document.addEventListener('click', this.noOp, (0, j.m$)(!1)),
               (this.abortHandler = this.#e),
-              this.importAggregator();
+              this.importAggregator());
           }
           #e() {
-            window.performance.removeEventListener(lt, this.onResourceTimingBufferFull, !1),
-              (this.abortHandler = void 0);
+            (window.performance.removeEventListener(lt, this.onResourceTimingBufferFull, !1),
+              (this.abortHandler = void 0));
           }
           noOp(e) {}
           onResourceTimingBufferFull(t) {
@@ -2632,19 +2641,19 @@ NREUM.info = {
               l.emit('newURL', ['' + window.location, t]);
             }
             function v() {
-              i++, (n = window.location.hash), (this[Tt] = (0, m.z)());
+              (i++, (n = window.location.hash), (this[Tt] = (0, m.z)()));
             }
             function b() {
-              i--, window.location.hash !== n && p(0, !0);
+              (i--, window.location.hash !== n && p(0, !0));
               var e = (0, m.z)();
-              (this[At] = ~~this[At] + e - this[Tt]), (this[St] = e);
+              ((this[At] = ~~this[At] + e - this[Tt]), (this[St] = e));
             }
             function y(e, t) {
               e.on(t, function () {
                 this[t] = (0, m.z)();
               });
             }
-            this.ee.on(Tt, v),
+            (this.ee.on(Tt, v),
               s.on(_t, v),
               a.on(_t, v),
               this.ee.on(St, b),
@@ -2677,15 +2686,15 @@ NREUM.info = {
                 (0, j.m$)(!0, this.removeOnAbort?.signal)
               ),
               (this.abortHandler = this.#e),
-              this.importAggregator();
+              this.importAggregator());
           }
           #e() {
-            this.removeOnAbort?.abort(), (this.abortHandler = void 0);
+            (this.removeOnAbort?.abort(), (this.abortHandler = void 0));
           }
         },
       ],
       loaderType: 'spa',
     });
   })(),
-    (window.NRBA = o);
+    (window.NRBA = o));
 })();

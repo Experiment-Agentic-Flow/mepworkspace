@@ -1,4 +1,4 @@
 export enum ColumnInfoOperations {
-  EditColumnFormat = "columnFormat",
-  EditColumnLabel = "columnLabel"
+  EditColumnFormat = 'columnFormat',
+  EditColumnLabel = 'columnLabel',
 }

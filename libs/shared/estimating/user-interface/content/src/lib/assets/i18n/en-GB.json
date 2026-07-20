@@ -12,7 +12,7 @@
     "size": "Size",
     "placeHolder": "Select size",
     "sizePlaceholder": "Enter Size",
-    "sizeOneLabel" :"Size One",
+    "sizeOneLabel": "Size One",
     "sizeTwoLabel": "Size Two",
     "sizeThreeLabel": "Size Three",
     "sizeInvalidFormatError": "Invalid format, previous size values required"

@@ -760,7 +760,7 @@ describe('AssemblyLibrarySearchService', () => {
           listId: 'listid',
           created: new Date(),
           modified: new Date(),
-          key: 'key'
+          key: 'key',
         } as AssemblyLibraryDetailResponse)
       );
 

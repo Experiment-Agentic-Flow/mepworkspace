@@ -13,9 +13,7 @@ import { featureScopeName } from '../transloco.scope';
 export class SchedulesListDeletionHandler implements ListDeletionHandler {
   scope = featureScopeName;
 
-  constructor(
-    @Inject(TRANSLOCO_SCOPE) readonly translationScopes: ProviderScope[]
-  ) {}
+  constructor(@Inject(TRANSLOCO_SCOPE) readonly translationScopes: ProviderScope[]) {}
 
   /**
    * Checks if a list can be deleted by verifying if any schedules in the list

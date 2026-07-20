@@ -9,32 +9,34 @@ export class Item {
   static readonly KeyCostCenterId = 'costs.costCenterId';
   static nameof = <T>(name: keyof T) => name;
   static readonly updateableFieldNames: string[] = [
-    Item.nameof<Item>("code"),
-    Item.nameof<Item>("description"),
-    Item.nameof<Item>("takeoffUnit"),
-    Item.nameof<Item>("keyQuantityType"),
-    Item.nameof<Item>("partNumber"),
-    Item.nameof<Item>("priceCode"),
-    Item.nameof<Item>("note"),
-    Item.nameof<Item>("memo"),
-    Item.nameof<Item>("imageName"),
+    Item.nameof<Item>('code'),
+    Item.nameof<Item>('description'),
+    Item.nameof<Item>('takeoffUnit'),
+    Item.nameof<Item>('keyQuantityType'),
+    Item.nameof<Item>('partNumber'),
+    Item.nameof<Item>('priceCode'),
+    Item.nameof<Item>('note'),
+    Item.nameof<Item>('memo'),
+    Item.nameof<Item>('imageName'),
     //Item.nameof<Item>("formulaId"),
-    "formulaName", // TODO: figure out formulaName
-    Item.nameof<Item>("isTaxable")];
+    'formulaName', // TODO: figure out formulaName
+    Item.nameof<Item>('isTaxable'),
+  ];
 
   static readonly importableFieldNames: string[] = [
-    Item.nameof<Item>("code"),
-    Item.nameof<Item>("description"),
-    Item.nameof<Item>("takeoffUnit"),
-    Item.nameof<Item>("keyQuantityType"),
-    Item.nameof<Item>("partNumber"),
-    Item.nameof<Item>("priceCode"),
-    Item.nameof<Item>("note"),
-    Item.nameof<Item>("memo"),
-    Item.nameof<Item>("imageName"),
+    Item.nameof<Item>('code'),
+    Item.nameof<Item>('description'),
+    Item.nameof<Item>('takeoffUnit'),
+    Item.nameof<Item>('keyQuantityType'),
+    Item.nameof<Item>('partNumber'),
+    Item.nameof<Item>('priceCode'),
+    Item.nameof<Item>('note'),
+    Item.nameof<Item>('memo'),
+    Item.nameof<Item>('imageName'),
     //Item.nameof<Item>("formulaId"),
-    "formulaName", // TODO: figure out formulaName
-    Item.nameof<Item>("isTaxable")];
+    'formulaName', // TODO: figure out formulaName
+    Item.nameof<Item>('isTaxable'),
+  ];
 
   id: string;
   libraryId: string;
@@ -58,11 +60,19 @@ export class Item {
 
   // make it easier to code against both estmateItems and CL Items
   get costItemsByCode(): { [costTypeCode: string]: CostVM } {
-    return this.costs
-  };
+    return this.costs;
+  }
   set costItemsByCode(value: { [costTypeCode: string]: CostVM }) {
-    this.costs = value
-  };
+    this.costs = value;
+  }
+  static cleanupItemDto(item: ItemDto) {
+    // get rid of any "empty" costs
+    const costs = item.costs;
+    item.costs = {};
+    Object.keys(costs).forEach((costTypeCode) => {
+      if (costs[costTypeCode].costTypeId) item.costs[costTypeCode] = costs[costTypeCode];
+    });
+  }
 
   static fromDto(
     dto: ItemDto,
@@ -92,7 +102,7 @@ export class Item {
 
     vm.costItemsByCode = {};
     if (dto.costs) {
-      Object.keys(dto.costs).forEach(costTypeCode => {
+      Object.keys(dto.costs).forEach((costTypeCode) => {
         const costDto = dto.costs[costTypeCode];
         //if (costDto) {
         if (costDto && costDto.costTypeId) {
@@ -100,9 +110,9 @@ export class Item {
           const cost = CostVM.fromDto(costDto, systemWbsTypes, systemCostTypes, costCenters);
 
           // Absense of a costType on a costItem is very bad, so we will only add the cost Item to this item if it has a cost type.
-          if ( ! cost.costType) {
+          if (!cost.costType) {
             // We can try to try to fix the reference and carron if we do
-            cost.costType = systemCostTypes.find(ct => ct.code == costTypeCode);
+            cost.costType = systemCostTypes.find((ct) => ct.code == costTypeCode);
             if (cost.costType) {
               vm.costItemsByCode[costTypeCode] = cost;
             }
@@ -122,53 +132,64 @@ export class Item {
     //map the item's wbs assignments.  Clean up any old style keys first, then do new keys.  This will ensure we overwrite new data if there is some stray old data
     vm.wbsItemsByCode = {};
     if (dto.workBreakDownIds) {
-      const allKeys = Object.keys(dto.workBreakDownIds);
-      const oldKeys = [];
-      const newKeys = [];
-      allKeys.forEach(key => {
-        if ( ! key.includes("#")) {
-          oldKeys.push(key);
-        } else {
-          newKeys.push(key);
-        }
-      });
+      const keys = Object.keys(dto.workBreakDownIds);
 
-      const deleteKeys = [];
-      oldKeys.forEach(key => {
+      keys.forEach((key) => {
         const wbsid = dto.workBreakDownIds[key];
         if (wbsid) {
-          const wbsItem = Array.isArray(systemWbses) ? systemWbses.find(w => w.id === wbsid) : systemWbses.getById(wbsid);
-          if (wbsItem && wbsItem.wbsType) {
-            const wbsType = Array.isArray(systemWbsTypes) ? systemWbsTypes.find(wt => wt.id === wbsItem.wbsType.id) : systemWbsTypes.getById(wbsItem.wbsType.id);
-            if (wbsType) {
-              if (key != wbsType.code) {
-                deleteKeys.push(key);
-              }
-
-              key = wbsType.code;
-            }
-          }
-
-          vm.wbsItemsByCode[key] = wbsItem;
-        }
-      });
-
-      newKeys.forEach(key => {
-        const wbsid = dto.workBreakDownIds[key];
-        if (wbsid) {
-          const wbsItem = Array.isArray(systemWbses) ? systemWbses.find(w => w.id === wbsid) : systemWbses.getById(wbsid);
+          const wbsItem = Array.isArray(systemWbses)
+            ? systemWbses.find((w) => w.id === wbsid)
+            : systemWbses.getById(wbsid);
           if (wbsItem) {
             vm.wbsItemsByCode[key] = wbsItem;
           }
         }
       });
-
-      deleteKeys.forEach(key => {
-        delete dto.workBreakDownIds[key];
-      });
     }
 
     return vm;
+  }
+
+  toDto(): ItemDto {
+    const itemDto = new ItemDto();
+    itemDto.code = this.code;
+    itemDto.description = this.description;
+    itemDto.formulaId = this.formulaId;
+    itemDto.id = this.id;
+    itemDto.isAssemblyHeader = this.isAssemblyHeader;
+    itemDto.libraryId = this.libraryId;
+    itemDto.note = this.note;
+    itemDto.memo = this.memo;
+    itemDto.imageId = this.imageId;
+    itemDto.imageName = this.imageName;
+    itemDto.partNumber = this.partNumber;
+    itemDto.keyQuantityType = this.keyQuantityType;
+    itemDto.priceCode = this.priceCode;
+    itemDto.takeoffUnit = this.takeoffUnit;
+    itemDto.isDeleted = this.isDeleted;
+    itemDto.isTaxable = this.isTaxable;
+
+    itemDto.costs = {};
+    const sourceCosts = this.costItemsByCode ?? {};
+    Object.keys(sourceCosts).forEach((costTypeCode) => {
+      const costItem = sourceCosts[costTypeCode];
+      if (costItem) {
+        const costItemDto = costItem.toDto();
+        itemDto.costs[costTypeCode] = costItemDto;
+      }
+    });
+
+    itemDto.workBreakDownIds = {};
+    if (this.wbsItemsByCode) {
+      Object.keys(this.wbsItemsByCode).forEach((wbsTypeCode) => {
+        const wbsItem = this.wbsItemsByCode[wbsTypeCode];
+        if (wbsItem && !wbsItem.isUnassigedWbsItem) {
+          itemDto.workBreakDownIds[wbsTypeCode] = wbsItem.id;
+        }
+      });
+    }
+
+    return itemDto;
   }
 
   // New/duplicated ones have id but no code

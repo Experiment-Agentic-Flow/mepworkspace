@@ -56,7 +56,7 @@ export class BaseDropdown {
   }
 
   get visibleItems(): BsBaseItem[] {
-    return this.items ? this.items.filter(i => i.visible) : [];
+    return this.items ? this.items.filter((i) => i.visible) : [];
   }
 
   itemClicked(item: BsBaseItem, event) {}
@@ -67,7 +67,13 @@ export class BaseDropdown {
 
       const dropdownListElements = document.getElementsByClassName('dropdown-list show');
       const dropdownElements = document.getElementsByClassName('dropdown show');
-      if (dropdownListElements && dropdownListElements.length > 0 && dropdownElements && dropdownElements.item && dropdownElements.item.length > 0) {
+      if (
+        dropdownListElements &&
+        dropdownListElements.length > 0 &&
+        dropdownElements &&
+        dropdownElements.item &&
+        dropdownElements.item.length > 0
+      ) {
         const dropdownElement = dropdownElements.item(0) as HTMLElement;
         const dropdownListElement = dropdownListElements.item(0) as HTMLElement;
 
@@ -81,7 +87,7 @@ export class BaseDropdown {
 
   onInputKeyDown(event: KeyboardEvent) {
     if (event.key === KeyboardEventKey.Escape) {
-      const dropdown = document.getElementById(this.id + "List");
+      const dropdown = document.getElementById(this.id + 'List');
       if (dropdown && !dropdown.classList.contains('show')) {
         event.stopPropagation();
       }
