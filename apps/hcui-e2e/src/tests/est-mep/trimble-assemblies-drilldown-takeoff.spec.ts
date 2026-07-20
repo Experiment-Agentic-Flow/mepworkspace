@@ -5,14 +5,11 @@
 // spec: specs/est-mep-trimble-assemblies-drilldown-takeoff.md
 // seed: src/tests/est-mep/estimate.seed.spec.ts
 
-import { test, expect } from "../../fixtures/index";
-import type { IEstimateLineItem } from "../../core/configuration/types";
-import { AllEstimatesPage } from "../../pages/all-estimates.page";
-import { EstimatePage } from "../../pages/estimate.page";
-import {
-  verifyRowAgainstApi,
-  verifyAssemblyDetailChildren,
-} from "../../utils/audit-trail-assertions";
+import { test, expect } from '../../fixtures/index';
+import type { IEstimateLineItem } from '../../core/configuration/types';
+import { AllEstimatesPage } from '../../pages/all-estimates.page';
+import { EstimatePage } from '../../pages/estimate.page';
+import { verifyRowAgainstApi, verifyAssemblyDetailChildren } from '../../utils/audit-trail-assertions';
 
 /**
  * HON-38420 â€” Takeoff a Trimble Assemblies using Drilldowns.
@@ -80,7 +77,7 @@ import {
  *      at least 1.
  */
 
-test.describe("Trimble Assemblies Drilldown Takeoff (UI)", () => {
+test.describe('Trimble Assemblies Drilldown Takeoff (UI)', () => {
   // Same 300 s budget as the count / length / search-assembly scenarios.
   // The drilldown walker adds at most one or two extra clicks (expand a
   // container, click a leaf) plus a single filter-search round-trip, all
@@ -106,16 +103,9 @@ test.describe("Trimble Assemblies Drilldown Takeoff (UI)", () => {
   });
 
   test.afterEach(async ({ estimatesApi }) => {
-    if (
-      createdLineItemIds &&
-      createdLineItemIds.length > 0 &&
-      estimateIdForCleanup
-    ) {
+    if (createdLineItemIds && createdLineItemIds.length > 0 && estimateIdForCleanup) {
       try {
-        await estimatesApi.deleteLineItems(
-          estimateIdForCleanup,
-          createdLineItemIds
-        );
+        await estimatesApi.deleteLineItems(estimateIdForCleanup, createdLineItemIds);
       } catch (e) {
         // `console.error` rather than `console.warn`: CI log dashboards
         // commonly collapse warn-level lines but surface error-level
@@ -124,9 +114,7 @@ test.describe("Trimble Assemblies Drilldown Takeoff (UI)", () => {
         console.error(
           `[TrimbleAssembliesDrilldownTakeoff] Failed to delete line items ` +
             `${JSON.stringify(createdLineItemIds)} from estimate ` +
-            `${estimateIdForCleanup}: ${
-              e instanceof Error ? e.message : String(e)
-            }`
+            `${estimateIdForCleanup}: ${e instanceof Error ? e.message : String(e)}`
         );
       }
     }
@@ -134,7 +122,7 @@ test.describe("Trimble Assemblies Drilldown Takeoff (UI)", () => {
     estimateIdForCleanup = undefined;
   });
 
-  test("walk the drilldown tree to the first leaf, take off the discovered assembly with adaptive length/count fill, and verify the audit-trail row", async ({
+  test('walk the drilldown tree to the first leaf, take off the discovered assembly with adaptive length/count fill, and verify the audit-trail row', async ({
     page,
     sharedTakeoffEstimate,
   }) => {
@@ -147,15 +135,13 @@ test.describe("Trimble Assemblies Drilldown Takeoff (UI)", () => {
     // Length is deliberately decimal (12.5) â€” exercises the dx-number-box
     // decimal handling path (locale separator + format round-trip) that
     // HON-38340's whole-number length (10) never touches.
-    const length = "12.5";
-    const count = "8";
+    const length = '12.5';
+    const count = '8';
 
     // Step 2 â€” Navigate to the Estimate detail page.
     const allEstimatesPage = new AllEstimatesPage(page);
     await allEstimatesPage.goto();
-    await allEstimatesPage.waitForEstimateRow(
-      sharedTakeoffEstimate.estimateName
-    );
+    await allEstimatesPage.waitForEstimateRow(sharedTakeoffEstimate.estimateName);
     await allEstimatesPage.goToEstimate(sharedTakeoffEstimate.estimateName);
 
     const estimatePage = new EstimatePage(page);
@@ -199,7 +185,7 @@ test.describe("Trimble Assemblies Drilldown Takeoff (UI)", () => {
     const commitResponse = page.waitForResponse(
       (resp) =>
         /\/estimatelineitem\/v1\/[^/]+\/assemblies\/create(?:\?|$)/.test(resp.url()) &&
-        resp.request().method() === "POST",
+        resp.request().method() === 'POST',
       { timeout: 60_000 }
     );
 
@@ -221,8 +207,7 @@ test.describe("Trimble Assemblies Drilldown Takeoff (UI)", () => {
     // `customizeText` mapping and the en-US i18n strings.)
     const takeoffType = await assembliesTab.getFirstResultTakeoffType();
     console.log(
-      `[TrimbleAssembliesDrilldownTakeoff] Discovered Takeoff Type ` +
-        `"${takeoffType}" for the first result row.`
+      `[TrimbleAssembliesDrilldownTakeoff] Discovered Takeoff Type ` + `"${takeoffType}" for the first result row.`
     );
 
     // Step 7 â€” Select the first result; click Takeoff.
@@ -274,9 +259,7 @@ test.describe("Trimble Assemblies Drilldown Takeoff (UI)", () => {
       // error rather than a downstream JSON-parse exception when the
       // next line tries to read an error-shaped payload as an
       // `IEstimateLineItem`. Identical pattern to HON-38340.
-      const body = await createResponse
-        .text()
-        .catch(() => "<unreadable body>");
+      const body = await createResponse.text().catch(() => '<unreadable body>');
       throw new Error(
         `[TrimbleAssembliesDrilldownTakeoff] POST /estimatelineitem/v1/<estimateId>/assemblies/create returned ` +
           `${createResponse.status()} ${createResponse.statusText()} â€” ${body}`
@@ -337,11 +320,9 @@ test.describe("Trimble Assemblies Drilldown Takeoff (UI)", () => {
       readonly manufacturer?: unknown;
       readonly measureType?: unknown;
       readonly quantity?: unknown;
-    }[] = Array.isArray(created.children)
-      ? (created.children as readonly Record<string, unknown>[])
-      : [];
+    }[] = Array.isArray(created.children) ? (created.children as readonly Record<string, unknown>[]) : [];
     const childIds = createdChildren
-      .map((c) => (typeof c.id === "string" ? c.id : null))
+      .map((c) => (typeof c.id === 'string' ? c.id : null))
       .filter((id): id is string => id !== null);
 
     // `createdLineItemIds` is assigned ONLY after the id-truthy
@@ -369,10 +350,7 @@ test.describe("Trimble Assemblies Drilldown Takeoff (UI)", () => {
     // exact match misses; the exact-match poll further down catches
     // any false positive from the substring gate).
     await expect
-      .poll(
-        async () => auditTrail.rowByDescription(assemblyDescription).count(),
-        { timeout: 60_000 }
-      )
+      .poll(async () => auditTrail.rowByDescription(assemblyDescription).count(), { timeout: 60_000 })
       .toBeGreaterThan(0);
 
     // Row-count delta â€” at least one new row. Asserting a delta
@@ -380,10 +358,7 @@ test.describe("Trimble Assemblies Drilldown Takeoff (UI)", () => {
     // stale row left over from a previous-run cleanup failure masking
     // a missing new row. Mirrors HON-38340.
     await expect
-      .poll(
-        async () => auditTrail.itemDescriptionCells.count(),
-        { timeout: 30_000 }
-      )
+      .poll(async () => auditTrail.itemDescriptionCells.count(), { timeout: 30_000 })
       .toBeGreaterThanOrEqual(rowCountBefore + 1);
 
     // Resolve the PARENT row's exact description text by exact-match.
@@ -394,12 +369,8 @@ test.describe("Trimble Assemblies Drilldown Takeoff (UI)", () => {
     // (typographic quote substitution by an i18n pipe, NBSP
     // normalisation, etc.) `find` returns undefined and the truthy
     // assertion below fails with a clear message.
-    const allDescriptions =
-      await auditTrail.itemDescriptionCells.allInnerTexts();
-    const parentDescription =
-      allDescriptions
-        .map((s) => s.trim())
-        .find((t) => t === assemblyDescription) ?? "";
+    const allDescriptions = await auditTrail.itemDescriptionCells.allInnerTexts();
+    const parentDescription = allDescriptions.map((s) => s.trim()).find((t) => t === assemblyDescription) ?? '';
     expect(
       parentDescription,
       "[TrimbleAssembliesDrilldownTakeoff] could not resolve the parent assembly's exact description text â€” the row-existence poll above passed but no description cell matches `assemblyDescription` on re-read. This indicates a grid re-render race between the poll and this read, OR that the audit-trail cell renders the assembly name with characters that differ from the create POST's `itemDescription` (typographic quote vs straight, em-dash vs hyphen, NBSP normalisation, etc.)."
@@ -470,18 +441,15 @@ test.describe("Trimble Assemblies Drilldown Takeoff (UI)", () => {
     // routes the comparison through the verifier's `null â†’
     // looksLikeNullOrZero(cell)` branch, which is the right
     // semantic for "API said no value, grid renders empty / 0.00".
-    const parentLengthCountDerivations: Record<
-      string,
-      (api: Record<string, unknown>) => unknown
-    > = {
+    const parentLengthCountDerivations: Record<string, (api: Record<string, unknown>) => unknown> = {
       length: (api) => {
-        if (typeof api.length === "number") return api.length;
-        if (typeof api.assemblyLength === "number") return api.assemblyLength;
+        if (typeof api.length === 'number') return api.length;
+        if (typeof api.assemblyLength === 'number') return api.assemblyLength;
         return null;
       },
       count: (api) => {
-        if (typeof api.count === "number") return api.count;
-        if (typeof api.assemblyCount === "number") return api.assemblyCount;
+        if (typeof api.count === 'number') return api.count;
+        if (typeof api.assemblyCount === 'number') return api.assemblyCount;
         return null;
       },
     };
@@ -489,7 +457,7 @@ test.describe("Trimble Assemblies Drilldown Takeoff (UI)", () => {
     await verifyRowAgainstApi({
       auditTrail,
       apiRecord: created as unknown as Record<string, unknown>,
-      scope: "parent",
+      scope: 'parent',
       rowIdentifierValue: parentDescription,
       // Default skip set â€” see verifier JSDoc. We add nothing to it
       // for the parent grid; the three documented skip entries
@@ -499,9 +467,9 @@ test.describe("Trimble Assemblies Drilldown Takeoff (UI)", () => {
       // presence in the skip set is a no-op, but stating it
       // explicitly makes the policy uniform across both verifier
       // calls.
-      skipFields: new Set(["catalog", "priceOrigin", "drawingId"]),
+      skipFields: new Set(['catalog', 'priceOrigin', 'drawingId']),
       derivedFields: parentLengthCountDerivations,
-      contextLabel: "TrimbleAssembliesDrilldownTakeoff:parent",
+      contextLabel: 'TrimbleAssembliesDrilldownTakeoff:parent',
     });
 
     // WBS stop-gap check â€” sibling enforcement of the "no WBS tag was
@@ -583,7 +551,7 @@ test.describe("Trimble Assemblies Drilldown Takeoff (UI)", () => {
     await verifyAssemblyDetailChildren({
       auditTrail,
       children: createdChildren as readonly Record<string, unknown>[],
-      contextLabel: "TrimbleAssembliesDrilldownTakeoff",
+      contextLabel: 'TrimbleAssembliesDrilldownTakeoff',
     });
   });
 });

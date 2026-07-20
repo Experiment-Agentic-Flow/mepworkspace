@@ -3,7 +3,7 @@ import {
   manufacturersTitleText,
   manufacturersTitleIcon,
   manufacturersLinkText,
-  manufacturersLinkIcon
+  manufacturersLinkIcon,
 } from '@hcworkspace/vendorweb3d/homepage/model';
 import { Manufacturer } from '@hcworkspace/vendorweb3d/manufacturers/model';
 
@@ -11,7 +11,7 @@ import { Manufacturer } from '@hcworkspace/vendorweb3d/manufacturers/model';
   selector: 'mep-manufacturers-list',
   templateUrl: './manufacturers-list.component.html',
   styleUrls: ['./manufacturers-list.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class ManufacturersListComponent {
   @Input() manufacturers: Manufacturer[];

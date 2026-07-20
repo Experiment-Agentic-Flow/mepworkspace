@@ -6,22 +6,21 @@ import DataSource from 'devextreme/data/data_source';
 import { CellClickEvent } from 'devextreme/ui/data_grid';
 import mockData from './../../assets/json/mockdata.json';
 import { TranslocoService } from '@jsverse/transloco';
-import { JobAnalysisFacade } from "@hcworkspace/sxui/job-analysis/data-access";
-import { defaultMEPGridOptions, MEPGridComponent, MEPGridOptions } from "@hcworkspace/shared/user-interface/mep-grid";
-import { PriceRequestListGridConfig } from "./configuration/price-request-list-grid.config";
-import { PriceRequestListGridColumnDefinition } from "./configuration/price-request-list-grid-column-definition";
-import { MEPToolbarItem } from "@hcworkspace/shared/user-interface/mep-toolbar";
-import { TranslocoLocaleService } from "@jsverse/transloco-locale";
+import { JobAnalysisFacade } from '@hcworkspace/sxui/job-analysis/data-access';
+import { defaultMEPGridOptions, MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { PriceRequestListGridConfig } from './configuration/price-request-list-grid.config';
+import { PriceRequestListGridColumnDefinition } from './configuration/price-request-list-grid-column-definition';
+import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { TranslocoLocaleService } from '@jsverse/transloco-locale';
 
 @Component({
   selector: 'mep-price-request-list-grid',
   templateUrl: './price-request-list-grid.component.html',
   styleUrls: ['./price-request-list-grid.component.scss'],
   providers: [PriceRequestListGridConfig, PriceRequestListGridColumnDefinition],
-  standalone: false
+  standalone: false,
 })
 export class PriceRequestListGridComponent implements OnInit, AfterViewInit {
-
   readonly translationBaseSelector = 'jobAnalysis.jobAnalysisListGrid';
   priceRequestListDataSource: DataSource;
   priceRequestList: JobDetails[] = mockData.jobAnalysisMockData;
@@ -42,7 +41,7 @@ export class PriceRequestListGridComponent implements OnInit, AfterViewInit {
     private translocoLocaleService: TranslocoLocaleService,
     private jobAnalysisFacade: JobAnalysisFacade,
     private gridConfig: PriceRequestListGridConfig,
-    private priceRequestListGridColumnDefinition: PriceRequestListGridColumnDefinition,
+    private priceRequestListGridColumnDefinition: PriceRequestListGridColumnDefinition
   ) {}
 
   ngOnInit(): void {
@@ -57,7 +56,7 @@ export class PriceRequestListGridComponent implements OnInit, AfterViewInit {
     this.gridOptions.dataSource = this.priceRequestListDataSource;
 
     // todo: this is just for testing spinner, will remove setTimeout once we have real data on this page
-    setTimeout(() => this.isBusy = false);
+    setTimeout(() => (this.isBusy = false));
   }
 
   setupGridOptions(): void {
@@ -83,9 +82,7 @@ export class PriceRequestListGridComponent implements OnInit, AfterViewInit {
       visible: true,
       texts: { ok: `${this.translocoService.translate(`${this.translationBaseSelector}.apply`)}` },
     };
-    this.gridOptions.noDataText = `${this.translocoService.translate(
-      `${this.translationBaseSelector}.noData`
-    )}`;
+    this.gridOptions.noDataText = `${this.translocoService.translate(`${this.translationBaseSelector}.noData`)}`;
 
     this.gridOptions.onRowDblClick = this.onRowDoubleClick.bind(this);
     this.gridOptions.onContentReady = (e) => {
@@ -158,52 +155,51 @@ export class PriceRequestListGridComponent implements OnInit, AfterViewInit {
     this.jobAnalysisFacade.setSelectedPriceRequestId(e.data.id);
     const breadCrumbs = [
       {
-        id:"jobAnalysisLink",
+        id: 'jobAnalysisLink',
         name: this.translocoService?.translate(`${this.translationBaseSelector}.jobAnalysis`),
         path: '/jobAnalysis',
       },
       {
-        id:"jobAnalysisId",
+        id: 'jobAnalysisId',
         name: e.data.id,
         path: '',
       },
-    ]
-    localStorage.setItem('breadCrumbs', JSON.stringify(breadCrumbs))
+    ];
+    localStorage.setItem('breadCrumbs', JSON.stringify(breadCrumbs));
     this.router.navigate(['/jobAnalysis/priceRequestDetails'], {
       state: {
         breadCrumbs: breadCrumbs,
       },
     });
-  }
+  };
 
   onDateFilterPreparing(e) {
-    if (e.parentType === "filterRow" && e.dataField === "requested") {
-      if (e.placeholder === "Start") {
+    if (e.parentType === 'filterRow' && e.dataField === 'requested') {
+      if (e.placeholder === 'Start') {
         e.editorOptions.onInitialized = (args) => {
           this.startDate = args.component;
-        }
+        };
 
         const defaultHandler = e.editorOptions.onValueChanged;
         e.editorOptions.onValueChanged = (args) => {
-          const min = args.component.option("value");
-          this.endDate.option("min", min);
+          const min = args.component.option('value');
+          this.endDate.option('min', min);
 
           defaultHandler(args);
-        }
-      } else if (e.placeholder === "End") {
+        };
+      } else if (e.placeholder === 'End') {
         e.editorOptions.onInitialized = (args) => {
           this.endDate = args.component;
-        }
+        };
 
         const defaultHandler = e.editorOptions.onValueChanged;
         e.editorOptions.onValueChanged = (args) => {
-          const min = args.component.option("value");
-          this.startDate.option("max", min);
+          const min = args.component.option('value');
+          this.startDate.option('max', min);
 
           defaultHandler(args);
-        }
+        };
       }
     }
   }
-
 }

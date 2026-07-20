@@ -4,7 +4,7 @@ import { INTEGER_ONLY_PATTERN } from '@hcworkspace/vendorweb3d/request-license/m
 
 @Directive({
   selector: '[mepIntegerOnly]',
-  standalone: false
+  standalone: false,
 })
 export class IntegerOnlyDirective {
   constructor(private readonly ngControl: NgControl) {}

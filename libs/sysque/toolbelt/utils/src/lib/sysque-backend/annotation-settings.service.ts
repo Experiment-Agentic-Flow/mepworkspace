@@ -13,14 +13,17 @@ import {
   AnnotationSettingsTabType,
   CurrentSelectionResult,
   RevitInformation,
-  TagsState
+  TagsState,
 } from '../../../../feature/src/lib/models/annotation-settings';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class AnnotationSettingsService {
-  constructor(private messageHandler: DotNetRequestMessageService, private localStorageService: LocalStorageService) {}
+  constructor(
+    private messageHandler: DotNetRequestMessageService,
+    private localStorageService: LocalStorageService
+  ) {}
 
   // Get all the data from the xml file
   public getAnnotationSettings(): Observable<AnnotationSettings> {
@@ -32,7 +35,7 @@ export class AnnotationSettingsService {
   public saveAnnotationSettings(annotationSettings: AnnotationSettings): Observable<void> {
     return from<Promise<void>>(
       this.messageHandler.sendRequestAsync(GlobalConstants.SAVE_ANNOTATION_SETTINGS_INFO_METHOD_NAME, [
-        annotationSettings
+        annotationSettings,
       ])
     );
   }
@@ -81,25 +84,25 @@ export class AnnotationSettingsService {
     }
     switch (name) {
       case GlobalConstants.SIZE_TAG_NAME:
-        return items.find(x => x?.annotationName === GlobalConstants.SIZE_ANNOTATION_NAME)?.active ===
+        return items.find((x) => x?.annotationName === GlobalConstants.SIZE_ANNOTATION_NAME)?.active ===
           GlobalConstants.TRUE
           ? true
           : false;
 
       case GlobalConstants.ELEVATION_TAG_NAME:
-        return items.find(x => x?.annotationName === GlobalConstants.ELEVATION_ANNOTATION_NAME)?.active ===
+        return items.find((x) => x?.annotationName === GlobalConstants.ELEVATION_ANNOTATION_NAME)?.active ===
           GlobalConstants.TRUE
           ? true
           : false;
 
       case GlobalConstants.ITEM_NUMBER_TAG_NAME:
-        return items.find(x => x?.annotationName === GlobalConstants.ITEM_NUMBER_ANNOTATION_NAME)?.active ===
+        return items.find((x) => x?.annotationName === GlobalConstants.ITEM_NUMBER_ANNOTATION_NAME)?.active ===
           GlobalConstants.TRUE
           ? true
           : false;
 
       case GlobalConstants.SPOOL_TAG_NAME:
-        return items.find(x => x?.annotationName === GlobalConstants.SPOOL_ANNOTATION_NAME)?.active ===
+        return items.find((x) => x?.annotationName === GlobalConstants.SPOOL_ANNOTATION_NAME)?.active ===
           GlobalConstants.TRUE
           ? true
           : false;
@@ -125,25 +128,25 @@ export class AnnotationSettingsService {
     switch (tagName) {
       case GlobalConstants.SIZE_ANNOTATION_NAME:
         return (
-          tagDataFromXml.find(x => x.annotationName === GlobalConstants.SIZE_ANNOTATION_NAME) ?? 
+          tagDataFromXml.find((x) => x.annotationName === GlobalConstants.SIZE_ANNOTATION_NAME) ??
           new Annotation(tabName, tagName, revitVersion)
         );
 
       case GlobalConstants.ELEVATION_ANNOTATION_NAME:
         return (
-          tagDataFromXml.find(x => x.annotationName === GlobalConstants.ELEVATION_ANNOTATION_NAME) ??
+          tagDataFromXml.find((x) => x.annotationName === GlobalConstants.ELEVATION_ANNOTATION_NAME) ??
           new Annotation(tabName, tagName, revitVersion)
         );
 
       case GlobalConstants.ITEM_NUMBER_ANNOTATION_NAME:
         return (
-          tagDataFromXml.find(x => x.annotationName === GlobalConstants.ITEM_NUMBER_ANNOTATION_NAME) ??
+          tagDataFromXml.find((x) => x.annotationName === GlobalConstants.ITEM_NUMBER_ANNOTATION_NAME) ??
           new Annotation(tabName, tagName, revitVersion)
         );
 
       case GlobalConstants.SPOOL_ANNOTATION_NAME:
         return (
-          tagDataFromXml.find(x => x.annotationName === GlobalConstants.SPOOL_ANNOTATION_NAME) ??
+          tagDataFromXml.find((x) => x.annotationName === GlobalConstants.SPOOL_ANNOTATION_NAME) ??
           new Annotation(tabName, tagName, revitVersion)
         );
 
@@ -286,7 +289,11 @@ export class AnnotationSettingsService {
       : (this.localStorageService.getStorage(GlobalConstants.CONDUIT_SETTINGS_TAGS_STATE) as TagsState);
   }
 
-  public getDataToLoadByTabAndAnnonationName(tabName: string, annotationName: string, dataSelectionName: string): Annotation {
+  public getDataToLoadByTabAndAnnonationName(
+    tabName: string,
+    annotationName: string,
+    dataSelectionName: string
+  ): Annotation {
     //retrieve data selections from local storage
     const dataSelection = this.getTagDataFromLocalStorageByTagName(dataSelectionName);
 

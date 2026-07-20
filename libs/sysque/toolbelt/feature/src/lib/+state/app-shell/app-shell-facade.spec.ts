@@ -18,7 +18,12 @@ import { from, of } from 'rxjs';
 import { LocalStorageService } from '../../../../../../toolbelt/utils/src/lib/local-storage/local-storage.service';
 import { TestBed } from '@angular/core/testing';
 import { APP_SHELL_FACADE_TOKEN } from '../../../../../../toolbelt/data-access/src/lib/domain/facades-models/app-shell-facade-interface';
-import { selectAddFittingMode, selectInvalidShortcut, selectSysquePopup, selectToolBeltItems } from '../tool-belt.selector';
+import {
+  selectAddFittingMode,
+  selectInvalidShortcut,
+  selectSysquePopup,
+  selectToolBeltItems,
+} from '../tool-belt.selector';
 import { selectShowAddFittingResultPanel } from '../curate-search/curate-search-selector';
 import { BackendService } from '../../../../../utils/src/lib/sysque-backend/backend.service';
 import { jest } from '@jest/globals';
@@ -33,7 +38,7 @@ describe('AppShellFacade', () => {
     localStorageUpdate$: of('test'),
     getStorage: jest.fn().mockReturnValue('testValue'),
     updateDispatchLocalStorage: jest.fn().mockReturnValue('testValue'),
-    updateStorage: jest.fn().mockReturnValue('testValue')
+    updateStorage: jest.fn().mockReturnValue('testValue'),
   });
   let backendServiceMock = <BackendService>(<unknown>{
     messageHandler: {
@@ -199,7 +204,7 @@ describe('AppShellFacade', () => {
     const spy = jest.spyOn(backendServiceMock, 'downloadMissingFamilies').mockReturnValue(of(true));
 
     // Act
-    facade.downloadMissingFamilies().subscribe(result => {
+    facade.downloadMissingFamilies().subscribe((result) => {
       // Assert
       expect(spy).toHaveBeenCalled();
       expect(result).toBe(true);
@@ -215,14 +220,16 @@ describe('AppShellFacade', () => {
     facade.updateLocalStorage(key, value);
 
     expect(updateStorageSpy).toHaveBeenCalledWith('testKey', value);
-  }); 
+  });
 
   it('should call backendService.updateGenericFittings and return the result', (done) => {
     // Arrange
-    const spy = jest.spyOn(backendServiceMock, 'updateGenericFittings').mockReturnValue(of(DownloadFamiliesReturnCodes.Download));
-  
+    const spy = jest
+      .spyOn(backendServiceMock, 'updateGenericFittings')
+      .mockReturnValue(of(DownloadFamiliesReturnCodes.Download));
+
     // Act
-    facade.updateGenericFittings().subscribe(result => {
+    facade.updateGenericFittings().subscribe((result) => {
       // Assert
       expect(spy).toHaveBeenCalled();
       expect(result).toBe(DownloadFamiliesReturnCodes.Download);
@@ -242,12 +249,12 @@ describe('AppShellFacade', () => {
     // Assert
     expect(spy).toHaveBeenCalledWith(key);
     expect(result).toBe(value);
-  });  
+  });
 
   it('should call backendService.downloadMissingFamilies and return the result', (done) => {
     const spy = jest.spyOn(backendServiceMock, 'downloadMissingFamilies').mockReturnValue(of(true));
 
-    facade.downloadMissingFamilies().subscribe(result => {
+    facade.downloadMissingFamilies().subscribe((result) => {
       expect(spy).toHaveBeenCalled();
       expect(result).toBe(true);
       done();
@@ -258,7 +265,7 @@ describe('AppShellFacade', () => {
     const dispatchSpy = jest.spyOn(facade.store, 'dispatch');
     const selectSpy = jest.spyOn(facade.store, 'select').mockReturnValue(of(ElectricalSettingsReturnCodes.Success));
 
-    facade.checkInvalidShortcuts().subscribe(result => {
+    facade.checkInvalidShortcuts().subscribe((result) => {
       expect(dispatchSpy).toHaveBeenCalledWith(CheckInvalidShortcuts());
       expect(selectSpy).toHaveBeenCalledWith(selectInvalidShortcut);
       expect(result).toBe(ElectricalSettingsReturnCodes.Success);
@@ -279,10 +286,12 @@ describe('AppShellFacade', () => {
 
   it('should call backendService.checkIfMissingFamilies and return the result', (done) => {
     // Arrange
-    const spy = jest.spyOn(backendServiceMock.messageHandler, 'sendRequestAsync').mockReturnValue(Promise.resolve(DownloadFamiliesReturnCodes.Download));
-  
+    const spy = jest
+      .spyOn(backendServiceMock.messageHandler, 'sendRequestAsync')
+      .mockReturnValue(Promise.resolve(DownloadFamiliesReturnCodes.Download));
+
     // Act
-    facade.checkIfMissingFamilies().subscribe(result => {
+    facade.checkIfMissingFamilies().subscribe((result) => {
       // Assert
       expect(spy).toHaveBeenCalledWith(GlobalConstants.CheckMissingFamilies);
       expect(result).toBe(DownloadFamiliesReturnCodes.Download);

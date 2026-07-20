@@ -1,9 +1,9 @@
-import { Directive, ViewContainerRef } from "@angular/core";
+import { Directive, ViewContainerRef } from '@angular/core';
 
 @Directive({
   selector: '[adPopupDirective]',
-  standalone: false
+  standalone: false,
 })
-export class SysquePopupAdDirective{
-    constructor(public viewContainerRef: ViewContainerRef){}
+export class SysquePopupAdDirective {
+  constructor(public viewContainerRef: ViewContainerRef) {}
 }

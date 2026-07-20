@@ -1,13 +1,13 @@
-import { ContractorResponse } from "./contractor-response.model";
+import { ContractorResponse } from './contractor-response.model';
 
 export class ContactResponse {
   userId: string;
   name: string;
   contractor: ContractorResponse;
-  email:string;
+  email: string;
 }
 
-export class ContactResponseItem{
-    identifier: string;
-    item: ContactResponse;
+export class ContactResponseItem {
+  identifier: string;
+  item: ContactResponse;
 }

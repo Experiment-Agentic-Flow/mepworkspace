@@ -1,7 +1,11 @@
 import { signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
-import { BulkEditApplyService, BulkEditFacade, BulkEditFilterProviderService } from '@hcworkspace/electricaldomain/bulkedit/data-access';
+import {
+  BulkEditApplyService,
+  BulkEditFacade,
+  BulkEditFilterProviderService,
+} from '@hcworkspace/electricaldomain/bulkedit/data-access';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { BehaviorSubject, EMPTY } from 'rxjs';
 import { BulkEditDistributionBoardComponent } from './bulkedit-distributionboard.component';
@@ -330,8 +334,12 @@ describe('BulkEditDistributionBoardComponent', () => {
       component['onRowUpdating'](event);
 
       // Assert
-      expect(bulkEditFacadeMock.updateBulkDistributionBoardRow).toHaveBeenNthCalledWith(1, 'db-1', { connectionType: 2 });
-      expect(bulkEditFacadeMock.updateBulkDistributionBoardRow).toHaveBeenNthCalledWith(2, 'db-2', { connectionType: 2 });
+      expect(bulkEditFacadeMock.updateBulkDistributionBoardRow).toHaveBeenNthCalledWith(1, 'db-1', {
+        connectionType: 2,
+      });
+      expect(bulkEditFacadeMock.updateBulkDistributionBoardRow).toHaveBeenNthCalledWith(2, 'db-2', {
+        connectionType: 2,
+      });
       expect(bulkEditFacadeMock.batchUpdateDistributionBoards).toHaveBeenCalledWith(
         'proj-1',
         [
@@ -382,14 +390,15 @@ describe('BulkEditDistributionBoardComponent', () => {
       component['onRowUpdating'](event);
 
       // Assert
-      expect(bulkEditFacadeMock.updateBulkDistributionBoardRow).toHaveBeenNthCalledWith(1, 'db-1', { numberOfWays: 20 });
-      expect(bulkEditFacadeMock.updateBulkDistributionBoardRow).toHaveBeenNthCalledWith(2, 'db-2', { numberOfWays: 20 });
+      expect(bulkEditFacadeMock.updateBulkDistributionBoardRow).toHaveBeenNthCalledWith(1, 'db-1', {
+        numberOfWays: 20,
+      });
+      expect(bulkEditFacadeMock.updateBulkDistributionBoardRow).toHaveBeenNthCalledWith(2, 'db-2', {
+        numberOfWays: 20,
+      });
       expect(bulkEditFacadeMock.batchUpdateDistributionBoards).toHaveBeenCalledWith(
         'proj-1',
-        [
-          expect.objectContaining({ id: 'db-1', noOfWays: 8 }),
-          expect.objectContaining({ id: 'db-2', noOfWays: 16 }),
-        ],
+        [expect.objectContaining({ id: 'db-1', noOfWays: 8 }), expect.objectContaining({ id: 'db-2', noOfWays: 16 })],
         { noOfWays: 20 }
       );
     });

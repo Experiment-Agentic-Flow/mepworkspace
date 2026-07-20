@@ -14,7 +14,7 @@ import { WorkBreakdownCategoryColorDirective } from './work-breakdown-category-c
       [selectedBreakdown]="selectedBreakdown"
     ></div>
   `,
-  standalone: false
+  standalone: false,
 })
 class WrapperComponent {
   workBreakdownTrees = [
@@ -41,9 +41,7 @@ describe('WorkBreakdownCategoryColorDirective', () => {
     TestBed.configureTestingModule({
       imports: [CommonModule],
       declarations: [WrapperComponent, WorkBreakdownCategoryColorDirective],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(WrapperComponent);

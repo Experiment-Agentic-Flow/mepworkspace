@@ -12,6 +12,6 @@ import { SysqueSelectBoxModule } from '../sysque-select-box';
   declarations: [SysqueDatagridSizeRangeComponent],
   imports: [CommonModule, DxDataGridModule, SysqueSelectBoxModule, DxSortableModule],
   exports: [SysqueDatagridSizeRangeComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class SysqueDatagridSizeRangeModule {}

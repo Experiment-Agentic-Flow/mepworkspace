@@ -88,7 +88,7 @@ describe('WorkBreakdownQuantityGridComponent', () => {
         { provide: WorkBreakdownQuantityGridColumnDefinition, useFactory: () => columnDefinitionsStub },
         { provide: HcuiWbsApi, useFactory: () => hcuiWbsApiStub },
         { provide: HcuiEstimatesApi, useValue: hcuiEstimatesApiStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     })
       .overrideComponent(WorkBreakdownQuantityGridComponent, {
@@ -473,7 +473,6 @@ describe('WorkBreakdownQuantityGridComponent', () => {
       expect(hcuiWbsApi.categoryWbsTagId()).toBe('treeId1');
       expect(component.isCreateWbsPopupVisible()).toBe(true);
     });
-
   });
 
   describe('closeCreateNewTagPopUp', () => {

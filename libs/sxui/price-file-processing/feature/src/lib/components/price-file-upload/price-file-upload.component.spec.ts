@@ -52,9 +52,9 @@ describe('PriceFileUploadComponent', () => {
   ];
 
   @Directive({
-  selector: '[dxTemplate]',
-  standalone: false
-})
+    selector: '[dxTemplate]',
+    standalone: false,
+  })
   class DxTemplateStubDirective {
     @Input() dxTemplateOf: any;
   }
@@ -62,19 +62,19 @@ describe('PriceFileUploadComponent', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [PriceFileUploadComponent, DxTemplateStubDirective],
-      schemas:[CUSTOM_ELEMENTS_SCHEMA],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [
         { provide: PriceFileProcessingFacade, useFactory: () => priceFileProcessingFacadeStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 

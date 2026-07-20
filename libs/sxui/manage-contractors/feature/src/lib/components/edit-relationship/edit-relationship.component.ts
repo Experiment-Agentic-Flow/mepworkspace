@@ -8,7 +8,7 @@ import {
   DistributorResponse,
   EditPopupRequest,
   RelationshipStatusEnum,
-  UpdateRelationshipDetailsRequest
+  UpdateRelationshipDetailsRequest,
 } from '@hcworkspace/sxui/manage-contractors/model';
 import { ManageContractorsFacade } from '@hcworkspace/sxui/manage-contractors/data-access';
 import { TranslocoService } from '@jsverse/transloco';
@@ -18,7 +18,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
   selector: 'mep-sxui-edit-relationship',
   templateUrl: './edit-relationship.component.html',
   styleUrls: ['./edit-relationship.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class EditRelationshipComponent implements OnInit, OnDestroy {
   relationshipData: Contractor;
@@ -71,15 +71,21 @@ export class EditRelationshipComponent implements OnInit, OnDestroy {
     return JSON.stringify(this.formOriginalValues) === JSON.stringify(this.editRelationshipForm?.getRawValue());
   }
 
-  constructor(private manageContractorsFacade: ManageContractorsFacade,
-              private formBuilder: FormBuilder,
-              private translocoService: TranslocoService,
-              private toastService: MepToastService) {
+  constructor(
+    private manageContractorsFacade: ManageContractorsFacade,
+    private formBuilder: FormBuilder,
+    private translocoService: TranslocoService,
+    private toastService: MepToastService
+  ) {
     this.isEditPopupVisible$ = this.manageContractorsFacade.isEditPopupVisible$;
   }
 
   ngOnInit(): void {
-    combineLatest([this.manageContractorsFacade.editRelationshipData$, this.manageContractorsFacade.getDistributorBranches$, this.manageContractorsFacade.getPriceColumns$])
+    combineLatest([
+      this.manageContractorsFacade.editRelationshipData$,
+      this.manageContractorsFacade.getDistributorBranches$,
+      this.manageContractorsFacade.getPriceColumns$,
+    ])
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(([relationshipData, branchesData, priceColumns]) => {
         this.relationshipData = JSON.parse(JSON.stringify(relationshipData));
@@ -94,31 +100,33 @@ export class EditRelationshipComponent implements OnInit, OnDestroy {
         this.handleFormChange();
       });
 
-    this.manageContractorsFacade.isUpdatedRelationshipDetailsSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-      this.showSpinner = false;
-      this.toastService.success(
-        this.translocoService.translate('manageContractors.editPopupDialog.updateRelationsDetailsSuccess'
-        ),
-        null,
-        1200
-      );
-      this.onEditPopUpClose();
+    this.manageContractorsFacade.isUpdatedRelationshipDetailsSuccess$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(() => {
+        this.showSpinner = false;
+        this.toastService.success(
+          this.translocoService.translate('manageContractors.editPopupDialog.updateRelationsDetailsSuccess'),
+          null,
+          1200
+        );
+        this.onEditPopUpClose();
 
-      this.editRelationshipFormStatus.emit({
-        updatedData: this.updatedRowData,
-        relationshipId: this.relationshipData?.relationshipId
+        this.editRelationshipFormStatus.emit({
+          updatedData: this.updatedRowData,
+          relationshipId: this.relationshipData?.relationshipId,
+        });
       });
-    });
 
-    this.manageContractorsFacade.isUpdatedRelationshipDetailsFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-      this.showSpinner = false;
-      this.toastService.error(
-        this.translocoService.translate('manageContractors.editPopupDialog.updateRelationsDetailsFailure'
-        ),
-        null,
-        1200
-      );
-    });
+    this.manageContractorsFacade.isUpdatedRelationshipDetailsFailure$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(() => {
+        this.showSpinner = false;
+        this.toastService.error(
+          this.translocoService.translate('manageContractors.editPopupDialog.updateRelationsDetailsFailure'),
+          null,
+          1200
+        );
+      });
   }
 
   ngOnDestroy(): void {
@@ -131,13 +139,16 @@ export class EditRelationshipComponent implements OnInit, OnDestroy {
     this.editRelationshipForm = this.formBuilder.group({
       status: new FormControl(this.relationshipData?.status),
       branch: new FormControl(this.relationshipBranch?.id, [Validators.required, Validators.maxLength(50)]),
-      priceColumn: new FormControl({
-        value: this.relationshipData?.priceColumn,
-        disabled: this.relationshipData?.pricingEnabled
-      }, [Validators.required]),
+      priceColumn: new FormControl(
+        {
+          value: this.relationshipData?.priceColumn,
+          disabled: this.relationshipData?.pricingEnabled,
+        },
+        [Validators.required]
+      ),
       accountNumber: new FormControl(this.relationshipData?.accountNumber, [Validators.maxLength(128)]),
       pricingEnabled: new FormControl(this.relationshipData?.pricingEnabled),
-      orderingEnabled: new FormControl(this.relationshipData?.orderingEnabled)
+      orderingEnabled: new FormControl(this.relationshipData?.orderingEnabled),
     });
 
     this.getAccountNumberStatus();
@@ -153,11 +164,11 @@ export class EditRelationshipComponent implements OnInit, OnDestroy {
           const updateRequest = {
             op: 'add',
             path: this.getPathName(key),
-            value: String(formChanges[key])
+            value: String(formChanges[key]),
           };
 
           this.updatedFormData.push(updateRequest);
-          this.updatedRowData = { ...this.updatedRowData, [key]: formChanges[key]};
+          this.updatedRowData = { ...this.updatedRowData, [key]: formChanges[key] };
         }
       }
     });
@@ -193,7 +204,7 @@ export class EditRelationshipComponent implements OnInit, OnDestroy {
   onEditPopUpClose() {
     const editPopupRequest: EditPopupRequest = {
       flag: false,
-      data: null
+      data: null,
     };
     this.manageContractorsFacade.closeEditPopUp(editPopupRequest);
   }
@@ -213,7 +224,6 @@ export class EditRelationshipComponent implements OnInit, OnDestroy {
     this.getAccountNumberStatus();
   }
 
-
   getAccountNumberStatus() {
     if (this.directPricing.value || this.ordering.value) {
       this.editRelationshipForm.get('accountNumber')?.addValidators([Validators.required]);
@@ -225,7 +235,7 @@ export class EditRelationshipComponent implements OnInit, OnDestroy {
   }
 
   toTitleCase(str: string) {
-    return str.replace(/(?:^|\s)\w/g, match => match.toUpperCase());
+    return str.replace(/(?:^|\s)\w/g, (match) => match.toUpperCase());
   }
 
   onFormSubmit(): void {

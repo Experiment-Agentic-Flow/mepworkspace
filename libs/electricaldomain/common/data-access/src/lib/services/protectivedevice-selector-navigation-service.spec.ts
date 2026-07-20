@@ -22,19 +22,19 @@ describe('ProtectivedeviceSelectorNavigationService', () => {
       currentState: {
         ocpd: {} as ProtectiveDevice,
         rcd: {} as ProtectiveDevice,
-        afdd: {} as ProtectiveDevice
+        afdd: {} as ProtectiveDevice,
       } as DeviceCombination,
       options: {
-        ocpd: null
-      } as DeviceCombinationOptions
+        ocpd: null,
+      } as DeviceCombinationOptions,
     };
     showPdc = service.showPdc(deviceCombinationEntity);
     expect(showPdc).toBe(false);
 
     deviceCombinationEntity.options = {
-      ocpd: {} as OcpdOptions
+      ocpd: {} as OcpdOptions,
     } as DeviceCombinationOptions;
-    showPdc = service.showPdc(deviceCombinationEntity)
+    showPdc = service.showPdc(deviceCombinationEntity);
     expect(showPdc).toBe(true);
   });
 });

@@ -43,10 +43,7 @@ describe('FileProcessingStatusPollingService', () => {
     };
 
     TestBed.configureTestingModule({
-      providers: [
-        FileProcessingStatusPollingService,
-        { provide: FilesService, useValue: filesService },
-      ],
+      providers: [FileProcessingStatusPollingService, { provide: FilesService, useValue: filesService }],
     });
 
     service = TestBed.inject(FileProcessingStatusPollingService);
@@ -273,9 +270,7 @@ describe('FileProcessingStatusPollingService', () => {
   });
 
   it('swallows polling request errors and continues polling later', () => {
-    filesService.getFile
-      .mockReturnValueOnce(throwError(() => new Error('boom')))
-      .mockReturnValueOnce(of(makeJob()));
+    filesService.getFile.mockReturnValueOnce(throwError(() => new Error('boom'))).mockReturnValueOnce(of(makeJob()));
     const refreshDashboard = jest.fn();
 
     service.sync([makeJob()], refreshDashboard);
@@ -579,7 +574,7 @@ describe('FileProcessingStatusPollingService', () => {
           file2,
         ],
         jest.fn(),
-        onComparisonCompleted,
+        onComparisonCompleted
       );
 
       expect(onComparisonCompleted).toHaveBeenCalledTimes(1);
@@ -590,12 +585,14 @@ describe('FileProcessingStatusPollingService', () => {
   it('clears previousComparisonStatus in stopAll()', () => {
     const onComparisonCompleted = jest.fn();
     service.sync(
-      [makeJob({
-        activeStep: FileJobStepName.MatchingAndComparison,
-        steps: [{ name: FileJobStepName.MatchingAndComparison, status: FileJobStepStatus.Processing }],
-      })],
+      [
+        makeJob({
+          activeStep: FileJobStepName.MatchingAndComparison,
+          steps: [{ name: FileJobStepName.MatchingAndComparison, status: FileJobStepStatus.Processing }],
+        }),
+      ],
       jest.fn(),
-      onComparisonCompleted,
+      onComparisonCompleted
     );
 
     expect((service as any).previousComparisonStatus.size).toBe(1);

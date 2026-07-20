@@ -18,7 +18,7 @@
     "takeoffFailure": "Erreur lors de l'ajout à la liste d'articles",
     "takeoffWithAutomaticFittingsSuccess": "{{itemDescription}} et {{numberOfFittings}} raccord(s) ajoutés avec succès à la liste d'articles"
   },
-    "deleteTakeoff": {
-      "successDelete": "Supprimé avec succès"
-    }
+  "deleteTakeoff": {
+    "successDelete": "Supprimé avec succès"
+  }
 }

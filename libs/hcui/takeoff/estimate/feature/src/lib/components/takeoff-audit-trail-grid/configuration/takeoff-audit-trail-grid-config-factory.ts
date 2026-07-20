@@ -16,7 +16,9 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 @Injectable()
 export class TakeoffAuditTrailGridConfigFactory {
   isModelBased: boolean;
-  isAutomaticFittingsEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_AutomaticFittings);
+  isAutomaticFittingsEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.TruEst_AutomaticFittings
+  );
 
   constructor(
     private gridConfigNAMechancial: TakeoffAuditTrailGridNaMechanicalConfig,
@@ -24,7 +26,7 @@ export class TakeoffAuditTrailGridConfigFactory {
     private gridConfigUK: TakeoffAuditTrailGridUkConfig,
     private translocoService: TranslocoService,
     private featureFlagsApi: FeatureFlagsApi,
-    private estiamtesApi: EstimatesApi,
+    private estiamtesApi: EstimatesApi
   ) {
     this.estiamtesApi.selectedEstimate$.pipe(take(1)).subscribe((selectedEstimate) => {
       this.isModelBased = selectedEstimate.isModelBased;

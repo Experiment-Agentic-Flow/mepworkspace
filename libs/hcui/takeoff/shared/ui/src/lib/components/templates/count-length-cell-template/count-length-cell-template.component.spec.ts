@@ -34,7 +34,7 @@ describe('CountLengthCellTemplateComponent', () => {
         },
         { provide: TranslocoService, useValue: translocoServiceStub },
         DxTemplateHost,
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });

@@ -26,7 +26,7 @@ describe('RequestLicenseComponent', () => {
       providers: [
         { provide: Router, useValue: mockRouter },
         { provide: Vendorweb3dRequestLicenseFacade, useValue: requestLicenseFacadeStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();

@@ -61,7 +61,7 @@ describe('createDialog', () => {
     const popupDialog: PopupDialog = createDialog(sysquePopupConfig, dialogName);
     expect(popupDialog).not.toBeNull();
   });
-  
+
   it('should create an instance of ApplyConduitIdDialog', () => {
     const dialogName = GlobalConstants.APPLY_CONDUIT_ID_DIALOG;
     const popupDialog: PopupDialog = createDialog(sysquePopupConfig, dialogName);
@@ -179,21 +179,21 @@ describe('createDialog', () => {
   it('should create an instance of ImportSystemsDialog', () => {
     const dialogName = GlobalConstants.IMPORT_SYSTEMS_DIALOG;
     const popupDialog: PopupDialog = createDialog(sysquePopupConfig, dialogName);
-    
+
     expect(popupDialog).not.toBeNull();
   });
 
   it('should create an instance of FittingPrioritizationDialog', () => {
     const dialogName = GlobalConstants.CHANGE_PRIORITY_DIALOG;
     const popupDialog: PopupDialog = createDialog(sysquePopupConfig, dialogName);
-    
+
     expect(popupDialog).not.toBeNull();
   });
 
   it('should create an instance of SysQue Gauge Dialog', () => {
     const dialogName = GlobalConstants.SYSQUE_GAUGE_DIALOG;
     const popupDialog: PopupDialog = createDialog(sysquePopupConfig, dialogName);
-    
+
     expect(popupDialog).not.toBeNull();
   });
 });

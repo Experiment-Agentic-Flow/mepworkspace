@@ -3,7 +3,6 @@
  */
 
 export const addProjectParameterData = {
-
   discipline: ['Common', 'Structural', 'HVAC', 'Energy', 'Electrical', 'Piping', 'Infrastructure'],
 
   common: [
@@ -158,5 +157,5 @@ export const addProjectParameterData = {
     'Temperature Difference',
   ],
 
-  infrastructure: ['Stationing']
+  infrastructure: ['Stationing'],
 };

@@ -59,18 +59,18 @@ describe('Electrical Settings Selectors', () => {
   it('should select the electrical informations from state', () => {
     const information = {
       result: {
-        editDeleteAddFitting : true,
-        rotationAngle : '30',
-        imageDescription : '',
-        alternateDescription : '45',
-        tooltips : false,
-        worksharingNotification : false,
-        connectSize : '',
-        isNominalSize : false,
-        menuInfo : []
-      }
-    }
-    
+        editDeleteAddFitting: true,
+        rotationAngle: '30',
+        imageDescription: '',
+        alternateDescription: '45',
+        tooltips: false,
+        worksharingNotification: false,
+        connectSize: '',
+        isNominalSize: false,
+        menuInfo: [],
+      },
+    };
+
     const result = selectElectricalInformation.projector(state);
     expect(result).toEqual(information);
   });
@@ -83,14 +83,14 @@ describe('Electrical Settings Selectors', () => {
         shortcutsKeyThree: ['e', 'f'],
       },
     };
-  
+
     const result = selectElectricalShortcuts.projector(state);
     expect(result).toEqual(expectedShortcuts);
   });
 
   it('should select the electrical invalid shortcuts from state', () => {
     const result = selectInvalidShortcuts.projector(state);
-    expect(result).toEqual({result: []});
+    expect(result).toEqual({ result: [] });
   });
 
   it('should select the result from the apply preferences from state', () => {

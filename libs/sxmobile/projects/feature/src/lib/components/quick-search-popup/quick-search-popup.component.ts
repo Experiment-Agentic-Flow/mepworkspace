@@ -8,10 +8,10 @@ import { filter } from 'rxjs/operators';
 import { Router } from '@angular/router';
 
 @Component({
-    selector: 'mep-quick-search-popup',
-    templateUrl: './quick-search-popup.component.html',
-    styleUrl: './quick-search-popup.component.scss',
-    standalone: false
+  selector: 'mep-quick-search-popup',
+  templateUrl: './quick-search-popup.component.html',
+  styleUrl: './quick-search-popup.component.scss',
+  standalone: false,
 })
 export class QuickSearchPopupComponent implements OnInit, OnDestroy {
   @Input() searchString: string;
@@ -35,9 +35,9 @@ export class QuickSearchPopupComponent implements OnInit, OnDestroy {
   purchaseListPopupVisible$: Observable<boolean>;
   extendFooter: boolean = false;
   purchaseLists: PurchaseList[] | PresetList[];
-  purchaseListsPopupTitle: string = "Select List";
-  saveBtn: string = "Save";
-  cancelBtn: string = "Cancel";
+  purchaseListsPopupTitle: string = 'Select List';
+  saveBtn: string = 'Save';
+  cancelBtn: string = 'Cancel';
   temporaryPurchaseList: PurchaseList | PresetList = null;
   private readonly unsubscribe$ = new Subject<void>();
 
@@ -65,23 +65,18 @@ export class QuickSearchPopupComponent implements OnInit, OnDestroy {
   }
 
   productsSearchHandler(): void {
+    combineLatest([this.projectsFacade.allPurchaseListItems$, this.projectsFacade.allPresetListItems$])
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(([purchaseLists, presetListItems]) => {
+        // Combine the purchase and preset list
+        this.purchaseLists = [...purchaseLists, ...presetListItems];
 
-    combineLatest([
-      this.projectsFacade.allPurchaseListItems$,
-      this.projectsFacade.allPresetListItems$
-    ])
-    .pipe(takeUntil(this.unsubscribe$))
-    .subscribe(([purchaseLists, presetListItems]) => {
-      // Combine the purchase and preset list
-      this.purchaseLists = [...purchaseLists, ...presetListItems];
+        this.selectedPurchaseList = this.purchaseLists[0];
 
-      this.selectedPurchaseList = this.purchaseLists[0];
-  
-      //this is used for the purchase lists popup, default is set to first item in the list
-      this.temporaryPurchaseList = this.purchaseLists[0];
-      this.projectsFacade.setSelectedList(this.selectedPurchaseList);
-    });
-
+        //this is used for the purchase lists popup, default is set to first item in the list
+        this.temporaryPurchaseList = this.purchaseLists[0];
+        this.projectsFacade.setSelectedList(this.selectedPurchaseList);
+      });
 
     this.productPopupVisible$ = this.popupControlService.showProductPopup;
     this.purchaseListPopupVisible$ = this.popupControlService.showPurchaseListPopup;
@@ -137,7 +132,7 @@ export class QuickSearchPopupComponent implements OnInit, OnDestroy {
         this.productsLength = length;
       });
 
-      this.loadProducts();
+    this.loadProducts();
   }
 
   onSearchChange(searchString: string): void {
@@ -173,13 +168,13 @@ export class QuickSearchPopupComponent implements OnInit, OnDestroy {
     );
   }
 
-  handlePurchaseListsBtnClick(isDisabled: boolean){
-    if(!isDisabled){
+  handlePurchaseListsBtnClick(isDisabled: boolean) {
+    if (!isDisabled) {
       this.popupControlService.switchPopup(true, PopupTypes.PurchaseList);
-    } 
+    }
   }
 
-  onSavePurchaseList(){
+  onSavePurchaseList() {
     this.selectedPurchaseList = this.temporaryPurchaseList;
     this.projectsFacade.setSelectedList(this.selectedPurchaseList);
     this.popupControlService.switchPopup(false, PopupTypes.PurchaseList);
@@ -187,12 +182,12 @@ export class QuickSearchPopupComponent implements OnInit, OnDestroy {
     this.loadProducts();
   }
 
-  onCancelPurchasePopup(){
+  onCancelPurchasePopup() {
     this.popupControlService.switchPopup(false, PopupTypes.PurchaseList);
   }
 
   // we need to keep track of the selected list from the popup in case the user clicks on Save to know what purchase list was selected
-  onListSelected(event: CustomEvent){
+  onListSelected(event: CustomEvent) {
     this.temporaryPurchaseList = event as any as PurchaseList | PresetList;
   }
 
@@ -202,7 +197,7 @@ export class QuickSearchPopupComponent implements OnInit, OnDestroy {
     this.projectsFacade.refreshProducts();
   }
 
-  redirectToAddCustomItem(){
+  redirectToAddCustomItem() {
     this.router.navigate([`quick-list/${this.selectedProject.id}`]);
     this.popupControlService.switchPopup(false, PopupTypes.QuickSearch);
   }

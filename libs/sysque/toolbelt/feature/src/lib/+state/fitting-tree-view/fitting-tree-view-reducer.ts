@@ -25,7 +25,7 @@ export const initialFittingTreeViewState: FittingTreeViewState = {
 };
 
 export const FittingTreeViewReducer = createReducer(
-  initialFittingTreeViewState,  
+  initialFittingTreeViewState,
 
   on(GetResultInformationFromTreeViewFolderSuccess, (state, action) => ({
     ...state,

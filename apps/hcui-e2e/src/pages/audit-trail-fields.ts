@@ -101,19 +101,19 @@
  */
 export const BACKEND_TO_GRID_FIELD: Readonly<Record<string, string>> = {
   // Identity mappings — same name on both sides.
-  itemDescription: "itemDescription",
-  catalogNumber: "catalogNumber",
-  manufacturer: "manufacturer",
-  sizeString: "sizeString",
-  unitPrice: "unitPrice",
-  labor: "labor",
-  priceQuantity: "priceQuantity",
-  laborQuantity: "laborQuantity",
-  netPrice: "netPrice",
-  priceTotal: "priceTotal",
-  laborTotal: "laborTotal",
-  discountMultiplier: "discountMultiplier",
-  origin: "origin",
+  itemDescription: 'itemDescription',
+  catalogNumber: 'catalogNumber',
+  manufacturer: 'manufacturer',
+  sizeString: 'sizeString',
+  unitPrice: 'unitPrice',
+  labor: 'labor',
+  priceQuantity: 'priceQuantity',
+  laborQuantity: 'laborQuantity',
+  netPrice: 'netPrice',
+  priceTotal: 'priceTotal',
+  laborTotal: 'laborTotal',
+  discountMultiplier: 'discountMultiplier',
+  origin: 'origin',
 
   // Nested backend fields — flat dotted attribute names in the DOM
   // (e.g. `<td data-test-field="componentProperties.material">`).
@@ -127,11 +127,10 @@ export const BACKEND_TO_GRID_FIELD: Readonly<Record<string, string>> = {
   // asserts the "null → empty cell" rendering contract. If the UI
   // ever starts rendering null as "N/A" / "(blank)" / "null" literally,
   // this map starts catching the regression on the next run.
-  "componentProperties.installationType":
-    "componentProperties.installationType",
-  "componentProperties.material": "componentProperties.material",
-  "componentProperties.color": "componentProperties.color",
-  "componentProperties.finish": "componentProperties.finish",
+  'componentProperties.installationType': 'componentProperties.installationType',
+  'componentProperties.material': 'componentProperties.material',
+  'componentProperties.color': 'componentProperties.color',
+  'componentProperties.finish': 'componentProperties.finish',
 
   // Renames — backend uses one name, the grid uses another.
   // `quantity` → `count`: for non-assembly count-based items the backend
@@ -141,8 +140,8 @@ export const BACKEND_TO_GRID_FIELD: Readonly<Record<string, string>> = {
   // `assemblyLength` → `length`: for count-based items the backend returns
   //   0 for length. The grid renders this as an empty cell; the
   //   validator's `parseGridNumber("")` normalises empty to 0.
-  quantity: "count",
-  assemblyLength: "length",
+  quantity: 'count',
+  assemblyLength: 'length',
 };
 
 /**
@@ -159,16 +158,16 @@ export const BACKEND_TO_GRID_FIELD: Readonly<Record<string, string>> = {
  * read-only / unpopulated cells on count-based rows.
  */
 export const NUMERIC_GRID_FIELDS: ReadonlySet<string> = new Set<string>([
-  "count",
-  "length",
-  "unitPrice",
-  "labor",
-  "priceQuantity",
-  "laborQuantity",
-  "netPrice",
-  "priceTotal",
-  "laborTotal",
-  "discountMultiplier",
+  'count',
+  'length',
+  'unitPrice',
+  'labor',
+  'priceQuantity',
+  'laborQuantity',
+  'netPrice',
+  'priceTotal',
+  'laborTotal',
+  'discountMultiplier',
 ]);
 
 /**
@@ -322,7 +321,7 @@ export const NUMERIC_GRID_FIELDS: ReadonlySet<string> = new Set<string>([
  * test selected, so any global default would mislead other specs.
  */
 export const SETUP_INVARIANT_EXPECTATIONS: Readonly<Record<string, string>> = {
-  drawingId: "No drawing",
+  drawingId: 'No drawing',
 };
 
 /**
@@ -349,34 +348,32 @@ export const SETUP_INVARIANT_EXPECTATIONS: Readonly<Record<string, string>> = {
  *
  * Used by {@link AuditTrailGridPage.verifyRowAfterReplace}.
  */
-export const BACKEND_TO_GRID_FIELD_AFTER_REPLACE: Readonly<
-  Record<string, string>
-> = {
+export const BACKEND_TO_GRID_FIELD_AFTER_REPLACE: Readonly<Record<string, string>> = {
   // Identity mappings — same fields present in the replace payload.
-  itemDescription: "itemDescription",
-  catalogNumber: "catalogNumber",
-  manufacturer: "manufacturer",
-  sizeString: "sizeString",
-  unitPrice: "unitPrice",
-  labor: "labor",
-  priceQuantity: "priceQuantity",
-  laborQuantity: "laborQuantity",
-  netPrice: "netPrice",
-  priceTotal: "priceTotal",
-  laborTotal: "laborTotal",
-  discountMultiplier: "discountMultiplier",
-  origin: "origin",
+  itemDescription: 'itemDescription',
+  catalogNumber: 'catalogNumber',
+  manufacturer: 'manufacturer',
+  sizeString: 'sizeString',
+  unitPrice: 'unitPrice',
+  labor: 'labor',
+  priceQuantity: 'priceQuantity',
+  laborQuantity: 'laborQuantity',
+  netPrice: 'netPrice',
+  priceTotal: 'priceTotal',
+  laborTotal: 'laborTotal',
+  discountMultiplier: 'discountMultiplier',
+  origin: 'origin',
 
   // Flat → nested remaps.
   // The replace payload sends these at the top level while the grid
   // renders them under the `componentProperties.*` data-test-field.
-  installationType: "componentProperties.installationType",
-  material: "componentProperties.material",
+  installationType: 'componentProperties.installationType',
+  material: 'componentProperties.material',
 
   // These are absent from the replace payload entirely.
   // `getDottedField` returns `undefined` → text-null rule → Expected `""`.
   // This actively asserts the "absent → empty cell" rendering contract,
   // mirroring what BACKEND_TO_GRID_FIELD does for null text fields.
-  color: "componentProperties.color",
-  finish: "componentProperties.finish",
+  color: 'componentProperties.color',
+  finish: 'componentProperties.finish',
 };

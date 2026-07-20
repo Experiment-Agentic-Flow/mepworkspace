@@ -10,7 +10,10 @@ import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 
 @Injectable({ providedIn: 'root' })
 export class AuthGuard {
-  constructor(private router: Router, private messageHandler: DotNetRequestMessageService) {}
+  constructor(
+    private router: Router,
+    private messageHandler: DotNetRequestMessageService
+  ) {}
 
   canActivate(next: ActivatedRouteSnapshot): boolean | UrlTree | Observable<boolean | UrlTree> {
     const token = next.queryParams['accesstoken'];
@@ -20,7 +23,7 @@ export class AuthGuard {
           localStorage.setItem('token', token);
           return of(true);
         }
-  
+
         var tempToken = localStorage.getItem('token');
         if (tempToken && this.checkExpProp(tempToken)) {
           return from<Promise<string>>(this.messageHandler.sendRequestAsync('GetValidAccessToken')).pipe(
@@ -30,10 +33,11 @@ export class AuthGuard {
             })
           );
         }
-  
+
         this.router.navigate(['/no-access']);
         return of(false);
-      }))
+      })
+    );
   }
 
   checkTokenExpiration(token: string) {

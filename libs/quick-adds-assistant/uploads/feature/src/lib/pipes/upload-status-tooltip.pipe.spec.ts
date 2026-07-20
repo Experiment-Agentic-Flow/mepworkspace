@@ -37,4 +37,3 @@ describe('UploadStatusTooltipPipe', () => {
     expect(pipe.transform(UploadStatus.Processing, '1/4')).toBe('File is processing (25%): 1/4 products');
   });
 });
-

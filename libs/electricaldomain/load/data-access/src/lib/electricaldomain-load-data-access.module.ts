@@ -15,7 +15,7 @@ import { LoadDataAccessConfig } from './config/load.config';
     StoreModule.forFeature(fromLoad.LOAD_FEATURE_KEY, fromLoad.loadReducer),
     EffectsModule.forFeature([LoadEffects]),
     BrowserModule,
-    HttpClientModule
+    HttpClientModule,
   ],
   providers: [LoadFacade],
 })
@@ -23,7 +23,7 @@ export class ElectricaldomainLoadDataAccessModule {
   static forRoot(config: LoadDataAccessConfig): ModuleWithProviders<ElectricaldomainLoadDataAccessModule> {
     return {
       ngModule: ElectricaldomainLoadDataAccessModule,
-      providers: [{ provide: LoadDataAccessConfig, useValue: config }]
+      providers: [{ provide: LoadDataAccessConfig, useValue: config }],
     };
   }
 }

@@ -17,7 +17,7 @@ import { AlertStatus, IAlert } from '../../../../../../../shared/ui/src/lib/comp
   selector: 'sysque-project-data',
   templateUrl: './project-data-component.html',
   styleUrls: ['./project-data-component.scss'],
-  standalone: false
+  standalone: false,
 })
 
 /**
@@ -40,7 +40,7 @@ export class ProjectDataComponent implements OnInit {
   public projectParameters: Param[] = [];
   public projectParamNeedToModify: Param;
   public pushParameters: string;
- 
+
   public get alert(): IAlert {
     return {
       message: this.warningMessage,

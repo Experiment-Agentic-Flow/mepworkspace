@@ -4,7 +4,7 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@jsverse/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { combineLatest, forkJoin, of, throwError } from 'rxjs';
-import { catchError, concatMap, filter, map, mergeMap, retryWhen, switchMap, tap, timeout} from 'rxjs/operators';
+import { catchError, concatMap, filter, map, mergeMap, retryWhen, switchMap, tap, timeout } from 'rxjs/operators';
 import { BomService } from '../services/bom.service';
 import * as SxuiProjectsActions from './projects.actions';
 import { SxuiProjectsFacade } from './projects.facade';
@@ -19,7 +19,6 @@ import { ProcurementProjectsService } from '../services/procurement-projects.ser
 
 @Injectable()
 export class SxuiProjectsEffects extends ProjectsEffects {
-
   loadBoms$ = createEffect(() =>
     this.actions$.pipe(
       ofType(SxuiProjectsActions.loadBoms),
@@ -86,7 +85,7 @@ export class SxuiProjectsEffects extends ProjectsEffects {
           catchError((error) => {
             return of(SxuiProjectsActions.loadErpProjectsFailure({ errorMessage: error }));
           })
-        )
+        );
       })
     )
   );
@@ -136,11 +135,13 @@ export class SxuiProjectsEffects extends ProjectsEffects {
       concatMap((action) => {
         return this.bomService.getBomLinesByBomLineIds(action.request).pipe(
           map((batchResponse) => {
-            if(batchResponse.missingCount === 0) {
+            if (batchResponse.missingCount === 0) {
               return SxuiProjectsActions.loadBomLinesBatchSuccess({ batchResponse });
             }
 
-            return SxuiProjectsActions.loadBomLinesBatchFailure({ errorMessage: `Were missed ${batchResponse.missingCount} items in the GET operation.` });
+            return SxuiProjectsActions.loadBomLinesBatchFailure({
+              errorMessage: `Were missed ${batchResponse.missingCount} items in the GET operation.`,
+            });
           }),
           catchError((error) => {
             return of(SxuiProjectsActions.loadBomLinesBatchFailure({ errorMessage: error }));
@@ -156,7 +157,7 @@ export class SxuiProjectsEffects extends ProjectsEffects {
       concatMap((action) => {
         return this.bomService.updateBomLine(action.bomLineId, action.operations).pipe(
           map((response) => {
-            if(response.status === 204) {
+            if (response.status === 204) {
               return SxuiProjectsActions.updateBomLineSuccess();
             }
 
@@ -165,7 +166,7 @@ export class SxuiProjectsEffects extends ProjectsEffects {
           catchError((error) => {
             return of(SxuiProjectsActions.updateBomLineFailure({ errorMessage: error }));
           })
-        )
+        );
       })
     )
   );
@@ -176,7 +177,7 @@ export class SxuiProjectsEffects extends ProjectsEffects {
       concatMap((action) => {
         return this.bomService.addNewBomLines(action.value, action.bomId).pipe(
           map((response) => {
-            if(response.status === 201) {
+            if (response.status === 201) {
               return SxuiProjectsActions.addNewBomLinesSuccess();
             }
 
@@ -185,7 +186,7 @@ export class SxuiProjectsEffects extends ProjectsEffects {
           catchError((error) => {
             return of(SxuiProjectsActions.addNewBomLinesFailure({ errorMessage: error }));
           })
-        )
+        );
       })
     )
   );
@@ -196,7 +197,7 @@ export class SxuiProjectsEffects extends ProjectsEffects {
       concatMap((action) => {
         return this.bomService.batchDeleteBomLines(action.operation).pipe(
           map((response: any) => {
-            if(response.status === 204) {
+            if (response.status === 204) {
               return SxuiProjectsActions.deleteBomLinesSuccess({ bomLineIds: action.operation.Ids });
             }
             const errorMessage = response.body;
@@ -218,7 +219,7 @@ export class SxuiProjectsEffects extends ProjectsEffects {
           map((response) => {
             if (response.status === 204) {
               return SxuiProjectsActions.deleteBomSuccess({ bomId: action.bomId });
-            } else  {
+            } else {
               return SxuiProjectsActions.deleteBomFailure({ errorMessage: '' });
             }
           }),
@@ -263,39 +264,34 @@ export class SxuiProjectsEffects extends ProjectsEffects {
   );
 
   private handleCreateBomDefinition(action) {
-    return combineLatest([
-      this.signalRService.signalRConnected$,
-      this.getBomFileUploadData(action)
-    ]).pipe(
-      filter(([signalRConnected, _]) => { return signalRConnected }),
-      switchMap(([_, uploadResponse]) =>
-        this.uploadBomFileAndCreateBomDefinition(action, uploadResponse)
-      ),
+    return combineLatest([this.signalRService.signalRConnected$, this.getBomFileUploadData(action)]).pipe(
+      filter(([signalRConnected, _]) => {
+        return signalRConnected;
+      }),
+      switchMap(([_, uploadResponse]) => this.uploadBomFileAndCreateBomDefinition(action, uploadResponse)),
       mergeMap((result) => this.handleCreateBomDefinitionResult(result)),
       catchError((error) => this.handleCreateBomDefinitionResult(error))
     );
   }
 
   private getBomFileUploadData(action) {
-    return this.bomService
-      .getBomFileUploadUri(action.createBomDefinitionRequest.applicationName, action.source)
-      .pipe(
-        timeout(15000),
-        retryWhen(errors =>
-          errors.pipe(
-            mergeMap((error, index) => {
-              if (error.name === 'TimeoutError' && index < 1) {
-                return of(error);
-              } else {
-                return throwError(error);
-              }
-            })
-          )
-        ),
-        tap((uploadResponse) => {
-          this.signalRService.createBomRequest.next(uploadResponse.metadata.sourceId);
-        })
-      );
+    return this.bomService.getBomFileUploadUri(action.createBomDefinitionRequest.applicationName, action.source).pipe(
+      timeout(15000),
+      retryWhen((errors) =>
+        errors.pipe(
+          mergeMap((error, index) => {
+            if (error.name === 'TimeoutError' && index < 1) {
+              return of(error);
+            } else {
+              return throwError(error);
+            }
+          })
+        )
+      ),
+      tap((uploadResponse) => {
+        this.signalRService.createBomRequest.next(uploadResponse.metadata.sourceId);
+      })
+    );
   }
 
   private uploadBomFileAndCreateBomDefinition(action, uploadResponse) {
@@ -304,28 +300,20 @@ export class SxuiProjectsEffects extends ProjectsEffects {
       sourceId: uploadResponse.metadata.sourceId,
     };
 
-    const uploadBomFileMetadata = {...uploadResponse.metadata};
+    const uploadBomFileMetadata = { ...uploadResponse.metadata };
 
     if (action.createBomDefinitionRequest.costCode) {
       uploadBomFileMetadata.costCode = action.createBomDefinitionRequest.costCode;
     }
 
-    return this.bomService
-      .createBomDefinition(createBomDefinitionRequest)
-      .pipe(
-        switchMap((bomDefinitionId) =>
-          this.bomService
-            .uploadBomFile(
-              uploadResponse.sharedUploadUrl,
-              uploadBomFileMetadata,
-              action.file
-            )
-            .pipe(
-              map(() => bomDefinitionId),
-              catchError((error) => of(error))
-            )
+    return this.bomService.createBomDefinition(createBomDefinitionRequest).pipe(
+      switchMap((bomDefinitionId) =>
+        this.bomService.uploadBomFile(uploadResponse.sharedUploadUrl, uploadBomFileMetadata, action.file).pipe(
+          map(() => bomDefinitionId),
+          catchError((error) => of(error))
         )
-      );
+      )
+    );
   }
 
   private handleCreateBomDefinitionResult(result) {

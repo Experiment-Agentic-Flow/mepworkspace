@@ -14,13 +14,7 @@ const routes: Routes = [{ path: 'dialog/create-service-type-dialog', component: 
 
 @NgModule({
   declarations: [CreateServiceTypeComponent],
-  imports: [
-    CommonModule,
-    FormsModule,
-    AngularDraggableModule,
-    AlertModule,
-    RouterModule.forChild(routes)
-  ],
-  exports: [CreateServiceTypeComponent]
+  imports: [CommonModule, FormsModule, AngularDraggableModule, AlertModule, RouterModule.forChild(routes)],
+  exports: [CreateServiceTypeComponent],
 })
-export class CreateServiceTypeModule { }
+export class CreateServiceTypeModule {}

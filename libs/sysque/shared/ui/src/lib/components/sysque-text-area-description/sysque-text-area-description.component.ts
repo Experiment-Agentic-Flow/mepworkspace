@@ -8,7 +8,7 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
   selector: 'sysque-text-area-description',
   templateUrl: './sysque-text-area-description.component.html',
   styleUrls: ['./sysque-text-area-description.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class SysqueTextBoxDescriptionComponent {
   @Input() label: string;

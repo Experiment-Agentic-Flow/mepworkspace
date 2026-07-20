@@ -11,9 +11,9 @@ describe('TakeoffItemToReplaceGridConfig', () => {
   beforeEach(() => {
     currencySymbolSubject = new ReplaySubject(1);
 
-    const hcuiEstimatesApiStub = <any> {
+    const hcuiEstimatesApiStub = <any>{
       currencySymbol$: currencySymbolSubject.asObservable(),
-    }
+    };
     const columnDefinitionsStub = {
       catalogNumber: { dataField: 'catalogNumber' },
       itemDescription: { dataField: 'itemDescription' },
@@ -34,8 +34,8 @@ describe('TakeoffItemToReplaceGridConfig', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [

@@ -8,24 +8,26 @@ import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
 import { Observable } from 'rxjs';
 
-defineCustomElements()
+defineCustomElements();
 
 @Component({
-    selector: 'mep-cable-support-ui',
-    imports: [CommonModule, FormsModule, MatSelectModule, TranslocoDirective],
-    templateUrl: './cable-support.ui.html',
-    styleUrls: ['./cable-support.ui.scss'],
-    schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  selector: 'mep-cable-support-ui',
+  imports: [CommonModule, FormsModule, MatSelectModule, TranslocoDirective],
+  templateUrl: './cable-support.ui.html',
+  styleUrls: ['./cable-support.ui.scss'],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class CableSupportUi {
-
   noOfSupports$: Observable<number | undefined>;
   noOfSupportsOpts$: Observable<SelectionOptions<number> | undefined>;
   noInGroup$: Observable<number | undefined>;
   isNoOfSupportsValid: boolean;
-  isInputEnabledSignal: Signal<boolean>; 
+  isInputEnabledSignal: Signal<boolean>;
 
-  constructor(private cableFacade: CableFacade, private tlService: TranslocoService) {
+  constructor(
+    private cableFacade: CableFacade,
+    private tlService: TranslocoService
+  ) {
     this.noOfSupports$ = cableFacade.groupedNoOfSupports$;
     this.noOfSupportsOpts$ = cableFacade.groupedNoOfSupportsOpts$;
     this.noInGroup$ = cableFacade.groupedNoInGroup$;
@@ -38,6 +40,10 @@ export class CableSupportUi {
   }
 
   getNumberOfCircuitsPerSupport(noOfSupports: number, noInGroup: number): string {
-    return getNumberOfCircuitsPerSupport(noOfSupports, noInGroup, this.tlService.translate("cable.grouping.notApplicable"));
+    return getNumberOfCircuitsPerSupport(
+      noOfSupports,
+      noInGroup,
+      this.tlService.translate('cable.grouping.notApplicable')
+    );
   }
 }

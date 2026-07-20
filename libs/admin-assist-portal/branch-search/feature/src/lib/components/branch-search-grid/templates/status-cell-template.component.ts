@@ -1,4 +1,4 @@
-import { Component } from "@angular/core";
+import { Component } from '@angular/core';
 
 @Component({
   selector: 'mep-status-cell-template',
@@ -8,11 +8,17 @@ import { Component } from "@angular/core";
       [attr.data-test-row]="cell.rowIndex"
       [attr.data-test-field]="cell.column.dataField"
     >
-      <modus-wc-badge id="statusBadge" [color]="cell.data.companyStatus | companyStatusBadge" size="md" variant="outlined">{{ cell.data.companyStatus }}</modus-wc-badge>
+      <modus-wc-badge
+        id="statusBadge"
+        [color]="cell.data.companyStatus | companyStatusBadge"
+        size="md"
+        variant="outlined"
+        >{{ cell.data.companyStatus }}</modus-wc-badge
+      >
     </div>
   `,
   styles: [],
-  standalone: false
+  standalone: false,
 })
 export class StatusCellTemplateComponent {
   constructor() {}

@@ -5,7 +5,7 @@ import { MockComponent } from 'ng-mocks';
 
 import { ProjectDistributorsGridComponent } from '../project-distributors-grid/project-distributors-grid.component';
 import { ProjectDetailsComponent } from './project-details.component';
-import { ProcurementProject } from "@hcworkspace/sxui/procurement-projects/model";
+import { ProcurementProject } from '@hcworkspace/sxui/procurement-projects/model';
 
 describe('ProjectDetailsComponent', () => {
   let component: ProjectDetailsComponent;
@@ -18,14 +18,12 @@ describe('ProjectDetailsComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       declarations: [ProjectDetailsComponent, MockComponent(ProjectDistributorsGridComponent)],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 
@@ -69,8 +67,8 @@ describe('ProjectDetailsComponent', () => {
         },
         isFirstChange: () => true,
         firstChange: true,
-        previousValue: null
-      }
+        previousValue: null,
+      },
     });
 
     expect(component.startDateControl.value).toBe('2023-12-11');

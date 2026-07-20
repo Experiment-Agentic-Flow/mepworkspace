@@ -76,8 +76,11 @@ describe('FooterComponent', () => {
     await TestBed.configureTestingModule({
       imports: [DevextremeTestDoublesModule, StoreModule.forRoot({})],
       declarations: [FooterComponent],
-      providers: [Store, provideMockStore({ initialState: mockedState }), DotNetRequestMessageService,
-        provideZoneChangeDetection()
+      providers: [
+        Store,
+        provideMockStore({ initialState: mockedState }),
+        DotNetRequestMessageService,
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -89,8 +92,8 @@ describe('FooterComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
     });
@@ -127,10 +130,12 @@ describe('FooterComponent', () => {
   it('should send place command', () => {
     const requestHandler = TestBed.inject<DotNetRequestMessageService>(DotNetRequestMessageService);
     const requestHandlerSpy = jest.spyOn(requestHandler, 'sendRequestAsync').mockReturnValue(
-      Promise.resolve({result : {
-        item1: 'dummy-access-token',
-        item2: 'dummy-sessionId',
-      }})
+      Promise.resolve({
+        result: {
+          item1: 'dummy-access-token',
+          item2: 'dummy-sessionId',
+        },
+      })
     );
 
     component.sendPlaceRequest();
@@ -141,43 +146,43 @@ describe('FooterComponent', () => {
 
   it('should change spinner visibility to false', () => {
     component.spinnerVisible = true;
-    
+
     store.setState({
       ...mockedState,
-      spinnerVisible: undefined
+      spinnerVisible: undefined,
     });
-    
+
     store.overrideSelector(getSpinnerVisible, undefined);
 
     store.refreshState();
 
-
     fixture.detectChanges();
 
-    expect(component.spinnerVisible).toEqual(false)
+    expect(component.spinnerVisible).toEqual(false);
   });
 
   it('should change spinner visibility to false', () => {
     component.warningVisible = true;
-    
+
     store.setState({
       ...mockedState,
-      warningVisible: undefined
+      warningVisible: undefined,
     });
-    
+
     store.overrideSelector(getWarningVisible, undefined);
 
     store.refreshState();
 
-
     fixture.detectChanges();
 
-    expect(component.warningVisible).toEqual(false)
+    expect(component.warningVisible).toEqual(false);
   });
 
   it('should send cancel command', () => {
     const requestHandler = TestBed.inject<DotNetRequestMessageService>(DotNetRequestMessageService);
-    const requestHandlerSpy = jest.spyOn(requestHandler, 'sendRequestAsync').mockReturnValue(Promise.resolve('response'));
+    const requestHandlerSpy = jest
+      .spyOn(requestHandler, 'sendRequestAsync')
+      .mockReturnValue(Promise.resolve('response'));
 
     component.sendCancelRequest();
 
@@ -186,9 +191,9 @@ describe('FooterComponent', () => {
 
   it('should send place command - failed', async () => {
     const requestHandler = TestBed.inject<DotNetRequestMessageService>(DotNetRequestMessageService);
-    const requestHandlerSpy = jest.spyOn(requestHandler, 'sendRequestAsync').mockReturnValue(
-      Promise.resolve({result: null}
-    ));
+    const requestHandlerSpy = jest
+      .spyOn(requestHandler, 'sendRequestAsync')
+      .mockReturnValue(Promise.resolve({ result: null }));
 
     const consoleSpy = jest.spyOn(window.console, 'log');
 

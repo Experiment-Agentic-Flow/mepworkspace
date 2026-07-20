@@ -35,10 +35,7 @@ describe('TypicalItemsGridConfig', () => {
   });
 
   it('should provide the right columns to TypicalItemsGrid grid', () => {
-    const columnNames = [
-      'name',
-      'quantity',
-    ];
+    const columnNames = ['name', 'quantity'];
 
     const config = TestBed.inject(TypicalWbsGridConfig);
 

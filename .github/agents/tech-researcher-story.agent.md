@@ -1,17 +1,32 @@
 ---
 name: Tech Researcher (Story)
 description: Research the codebase and produce Technical Context for Story, Task, Bug, and Regression Bug tickets. Includes root cause analysis for Bug and regression commit investigation for Regression Bug.
-tools: ['read', 'edit/createFile', 'edit', 'search', 'web', 'azure-mcp/search', 'nx-mcp-server/*', 'vscode', 'agent/runSubagent', 'execute', 'etools/bitbucket_get-commits', 'etools/bitbucket_get-pr-commits', 'etools/bitbucket_get-pull-request']
+tools:
+  [
+    'read',
+    'edit/createFile',
+    'edit',
+    'search',
+    'web',
+    'azure-mcp/search',
+    'nx-mcp-server/*',
+    'vscode',
+    'agent/runSubagent',
+    'execute',
+    'etools/bitbucket_get-commits',
+    'etools/bitbucket_get-pr-commits',
+    'etools/bitbucket_get-pull-request',
+  ]
 user-invocable: false
 disable-model-invocation: false
 handoffs:
   - label: Generate Spec
     agent: Specs Writer (Story)
-    prompt: "Create a formal Spec document from the requirement brief and technical context above."
+    prompt: 'Create a formal Spec document from the requirement brief and technical context above.'
     send: false
   - label: Return to Orchestrator
     agent: Specs Workflow Orchestrator
-    prompt: "Technical Context complete. Continue workflow with Spec generation."
+    prompt: 'Technical Context complete. Continue workflow with Spec generation.'
     send: false
 ---
 
@@ -44,6 +59,7 @@ Operates over: Entire workspace (apps, libs), existing documentation.
 See `.github/skills/specs-file-creation-constraints/SKILL.md`.
 
 ## Output Format
+
 - Technical Context (Markdown file - MUST save using `edit/createFile` tool)
 - File location: `docs/specs/{JIRA_KEY}/CONTEXT-{JIRA_KEY}.md`
 - Implementation plan, risk/feasibility notes
@@ -54,7 +70,7 @@ See `.github/skills/specs-file-creation-constraints/SKILL.md`.
 1. **Input Analysis**: Read the Requirement Brief produced by the Jira Analyst and confirm any missing context (tickets, links).
 
 1a. **Stage 1 Complexity Classification (REQUIRED — run before codebase access)**:
-   Follow `.github/skills/specs-complexity-assessment/SKILL.md` Stage 1 (BRIEF-only signals). Record initial classification (minimal / standard / comprehensive).
+Follow `.github/skills/specs-complexity-assessment/SKILL.md` Stage 1 (BRIEF-only signals). Record initial classification (minimal / standard / comprehensive).
 
 2. **Codebase & Architecture Analysis**:
 
@@ -151,6 +167,7 @@ See `.github/skills/specs-file-creation-constraints/SKILL.md`.
 ## Required Deliverables
 
 Technical Context (Markdown) that includes:
+
 - **Issue Type**: Story/Task/Bug/Regression Bug
 - `Backend services required: Yes/No` (prominent near top)
 - **Impacted Components** — exact file paths with line numbers and before/after code snippets
@@ -171,16 +188,17 @@ Technical Context (Markdown) that includes:
 
 The Specs Writer links its Implementation Plan steps directly to CONTEXT sections using Markdown anchors. Use **exactly** these heading names so anchors resolve correctly:
 
-| Heading | Anchor generated |
-|---------|-----------------|
-| `## Data Layer Changes` | `#data-layer-changes` |
-| `## Component Changes` | `#component-changes` |
-| `## API Contracts` | `#api-contracts` |
-| `## Backend Service Dependencies` | `#backend-service-dependencies` |
-| `## Security Considerations` | `#security-considerations` |
-| `## Regression Analysis` *(Regression Bug only)* | `#regression-analysis` |
+| Heading                                          | Anchor generated                |
+| ------------------------------------------------ | ------------------------------- |
+| `## Data Layer Changes`                          | `#data-layer-changes`           |
+| `## Component Changes`                           | `#component-changes`            |
+| `## API Contracts`                               | `#api-contracts`                |
+| `## Backend Service Dependencies`                | `#backend-service-dependencies` |
+| `## Security Considerations`                     | `#security-considerations`      |
+| `## Regression Analysis` _(Regression Bug only)_ | `#regression-analysis`          |
 
 Map your "Proposed Changes" and "Impact Analysis" content into these headings. Additional headings (e.g., `## Implementation Plan`, `## Feasibility Analysis`) are unrestricted.
+
 - **Additional for Bug / Regression Bug**:
   - Root cause hypothesis
   - Affected file(s) with relevant code snippet showing the bug

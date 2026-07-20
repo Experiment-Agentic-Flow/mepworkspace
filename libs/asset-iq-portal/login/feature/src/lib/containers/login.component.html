@@ -1,22 +1,24 @@
 <div class="page-container">
-    <div class="container-left">
-        <img class="trimble-logo" src="/assets/images/trimble-logo-white.png" alt="Trimble Logo">
-    </div>
+  <div class="container-left">
+    <img class="trimble-logo" src="/assets/images/trimble-logo-white.png" alt="Trimble Logo" />
+  </div>
 
-    <div class="container-right">
-        <div class="flex-column">
-            <modus-wc-card layout="vertical" padding="normal">
-              <span id="welcomeMessage" slot="title" class="title">Welcome to <span class="medium-bold">Asset IQ Portal</span></span>
-              <span id="signInMessage" slot="subtitle">Sign in to access your account</span>
+  <div class="container-right">
+    <div class="flex-column">
+      <modus-wc-card layout="vertical" padding="normal">
+        <span id="welcomeMessage" slot="title" class="title"
+          >Welcome to <span class="medium-bold">Asset IQ Portal</span></span
+        >
+        <span id="signInMessage" slot="subtitle">Sign in to access your account</span>
 
-              <div slot="actions" class="modus-wc-justify-end">
-                <modus-wc-button id="signInButton" aria-label="Sign In" (click)="signInClick()">Sign In</modus-wc-button>
-              </div>
-            </modus-wc-card>
-
-            <a id="copyrightLink" class="copyright" href="https://www.trimble.com/en/about" target="blank">
-                <span>© Copyright {{copyrightStartYear}} - {{copyrightCurrentYear}}, Trimble Inc.</span>
-            </a>
+        <div slot="actions" class="modus-wc-justify-end">
+          <modus-wc-button id="signInButton" aria-label="Sign In" (click)="signInClick()">Sign In</modus-wc-button>
         </div>
+      </modus-wc-card>
+
+      <a id="copyrightLink" class="copyright" href="https://www.trimble.com/en/about" target="blank">
+        <span>© Copyright {{ copyrightStartYear }} - {{ copyrightCurrentYear }}, Trimble Inc.</span>
+      </a>
     </div>
+  </div>
 </div>

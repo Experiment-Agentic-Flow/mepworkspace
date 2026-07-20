@@ -8,7 +8,7 @@ describe('TakeoffItemDetailsViewComponent', () => {
   let component: TakeoffItemBasicDetailComponent;
   let fixture: ComponentFixture<TakeoffItemBasicDetailComponent>;
 
-  beforeEach(()=> {
+  beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -20,9 +20,7 @@ describe('TakeoffItemDetailsViewComponent', () => {
         }),
       ],
       declarations: [TakeoffItemBasicDetailComponent],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 
@@ -58,7 +56,8 @@ describe('TakeoffItemDetailsViewComponent', () => {
       fixture = TestBed.createComponent(TakeoffItemBasicDetailComponent);
       fixture.detectChanges();
 
-      const fieldHeading = fixture.debugElement.query(By.css(`${testCase.fieldId} .theme-input-label`)).nativeElement as HTMLLabelElement;
+      const fieldHeading = fixture.debugElement.query(By.css(`${testCase.fieldId} .theme-input-label`))
+        .nativeElement as HTMLLabelElement;
       expect(fieldHeading.innerHTML).toEqual('translated-heading');
     });
 

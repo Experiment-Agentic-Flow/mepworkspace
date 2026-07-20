@@ -14,7 +14,7 @@ import { RouterModule } from '@angular/router';
 
 @Directive({
   selector: '[mepSpinner]',
-  standalone: false
+  standalone: false,
 })
 class MepSpinnerStubDirective {
   @Input() mepSpinner;
@@ -56,7 +56,7 @@ describe('AppComponent', () => {
         { provide: Router, useValue: mockRouter },
         { provide: MepAuthenticateFacade, useValue: mockMepAuthenticateFacade },
         { provide: AptrinsicService, useValue: mockAptrinsicService },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 

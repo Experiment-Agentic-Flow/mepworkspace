@@ -21,5 +21,5 @@ export const getFittingsSolutions = createSelector(
 export const automaticFittingsQuery = {
   getConnectorToSolve,
   getLineSegments,
-  getFittingsSolutions
+  getFittingsSolutions,
 };

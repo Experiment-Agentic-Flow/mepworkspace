@@ -1,4 +1,8 @@
-import { DeviceDataId, DeviceUseCase, Regulation } from "libs/electricaldomain/common/data-access/src/lib/common.models";
+import {
+  DeviceDataId,
+  DeviceUseCase,
+  Regulation,
+} from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 /**
  * Interface for the 'Protectivedevice' data
@@ -63,10 +67,10 @@ export interface SelectionDevice {
   // Data about a device.
   deviceData: DeviceData;
 
-  // The rating.  
+  // The rating.
   rating: number;
 
-  // The ratings that are available for this device.  
+  // The ratings that are available for this device.
   ratings: Array<number>;
 }
 
@@ -90,7 +94,7 @@ export interface DeviceData {
   // Protection.
   protection: string | null;
 
-  // The ratings that are available for this protective device.  
+  // The ratings that are available for this protective device.
   ratings: Array<number> | null;
 
   // Specifies whether the device has RCD.
@@ -105,10 +109,10 @@ export interface DeviceData {
 
 // The options based on the filtered devices.
 export interface GetFilteredResponseOptions {
-  // The categories options. 
+  // The categories options.
   categories: Array<FilterResponseOption<string>>;
 
-  // The manufacturers options. 
+  // The manufacturers options.
   manufacturers: Array<FilterResponseOption<string>>;
 
   // The family options.
@@ -135,7 +139,7 @@ export enum PdSelectorAction {
   ModifyTypeFilter,
   ModifyProtectionFilter,
   ModifyCategoryFilter,
-  ClearFilters
+  ClearFilters,
 }
 
 // Request body that contains the information used for getting the device data.

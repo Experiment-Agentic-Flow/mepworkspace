@@ -15,7 +15,7 @@ describe('SharedEstimatingDrawingsConfig', () => {
   });
 
   it('should set isNoDrawingRequired$ to an Observable of true', (done) => {
-    config.isNoDrawingRequired$.subscribe(value => {
+    config.isNoDrawingRequired$.subscribe((value) => {
       expect(value).toBe(true);
       done();
     });
@@ -26,7 +26,7 @@ describe('SharedEstimatingDrawingsConfig', () => {
   });
 
   it('should set enableTrimbleConnectProjects$ to an Observable of true', (done) => {
-    config.enableTrimbleConnectProjects$.subscribe(value => {
+    config.enableTrimbleConnectProjects$.subscribe((value) => {
       expect(value).toBe(true);
       done();
     });

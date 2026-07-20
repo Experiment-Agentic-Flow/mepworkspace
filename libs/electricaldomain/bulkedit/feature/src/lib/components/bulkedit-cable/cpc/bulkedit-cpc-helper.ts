@@ -29,11 +29,9 @@ export function resolveCpcDisplayText(rowData: any, translocoService: TranslocoS
     if (cpcValue.separateConductor?.isAuto) {
       const autoLabel = translocoService.translate('bulkedit.common.auto');
       const calculatedSize = rowData.calculatedSeparateCpcSizeDisplay as string | null | undefined;
-      displayText += calculatedSize
-        ? ` (${autoLabel} ${calculatedSize})`
-        : ` (${autoLabel})`;
+      displayText += calculatedSize ? ` (${autoLabel} ${calculatedSize})` : ` (${autoLabel})`;
     } else {
-        const sizeValue = cpcDisplayName?.separateConductorSizeDisplayName;
+      const sizeValue = cpcDisplayName?.separateConductorSizeDisplayName;
       if (sizeValue) {
         displayText += ` (${sizeValue})`;
       }

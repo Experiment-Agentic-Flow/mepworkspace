@@ -7,41 +7,81 @@
       <div class="calc-title">{{ 'labor' | transloco }}</div>
     </div>
     <div class="col-xl-2 col-2">
-        <div class="final-pricing-subtotal">
-          <div>{{ t('subTotal') }}</div>
-        <p> {{ _laborPricingModel.subtotal | translocoCurrency:"symbol":{ minimumFractionDigits: 2 , maximumFractionDigits: 2 }:(currencySymbol$ | async)}} </p>
+      <div class="final-pricing-subtotal">
+        <div>{{ t('subTotal') }}</div>
+        <p>
+          {{
+            _laborPricingModel.subtotal
+              | translocoCurrency
+                : 'symbol'
+                : { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+                : (currencySymbol$ | async)
+          }}
+        </p>
       </div>
     </div>
     <div class="col-xl-8 col-10">
-      <div class="row" style="padding: 10px 0;">
+      <div class="row" style="padding: 10px 0">
         <div class="col-3 col-xl-3">
           <div *featureToggle="'!TruEst_UKLicense'" class="final-pricing-adjustment" id="labor-tax-box">
             <div>{{ t('tax') }}</div>
-            <dx-number-box id="tax" [(value)]="_laborPricingModel.tax" format="#0.##%"  (onValueChanged)="onDataChange($event)" valueChangeEvent="change"
-              [step]="0" (onFocusIn)="onFocusInAction($event)" class="numberAlign">
+            <dx-number-box
+              id="tax"
+              [(value)]="_laborPricingModel.tax"
+              format="#0.##%"
+              (onValueChanged)="onDataChange($event)"
+              valueChangeEvent="change"
+              [step]="0"
+              (onFocusIn)="onFocusInAction($event)"
+              class="numberAlign"
+            >
             </dx-number-box>
           </div>
         </div>
         <div class="col-3 col-xl-3">
           <div *featureToggle="'!TruEst_UKLicense'" class="final-pricing-adjustment" id="labor-overhead-box">
             <div>{{ t('overhead') }}</div>
-            <dx-number-box id="overhead" [(value)]="_laborPricingModel.overhead" format="#0.##%"
-            (onValueChanged)="onDataChange($event)" valueChangeEvent="change" [step]="0" (onFocusIn)="onFocusInAction($event)" class="numberAlign">
+            <dx-number-box
+              id="overhead"
+              [(value)]="_laborPricingModel.overhead"
+              format="#0.##%"
+              (onValueChanged)="onDataChange($event)"
+              valueChangeEvent="change"
+              [step]="0"
+              (onFocusIn)="onFocusInAction($event)"
+              class="numberAlign"
+            >
             </dx-number-box>
           </div>
         </div>
         <div class="col-3 col-xl-3">
           <div class="final-pricing-adjustment">
             <div>{{ t('markup') }}</div>
-            <dx-number-box id="markup" [(value)]="_laborPricingModel.markup" format="#0.##%"
-            (onValueChanged)="onDataChange($event)" valueChangeEvent="change" [step]="0" (onFocusIn)="onFocusInAction($event)" class="numberAlign">
+            <dx-number-box
+              id="markup"
+              [(value)]="_laborPricingModel.markup"
+              format="#0.##%"
+              (onValueChanged)="onDataChange($event)"
+              valueChangeEvent="change"
+              [step]="0"
+              (onFocusIn)="onFocusInAction($event)"
+              class="numberAlign"
+            >
             </dx-number-box>
           </div>
         </div>
         <div class="col-3 col-xl-3">
           <div class="final-pricing-total">
             <div>{{ 'total' | transloco }}</div>
-            <p> {{ _laborPricingModel.total | translocoCurrency:"symbol":{ minimumFractionDigits: 2 , maximumFractionDigits: 2 }:(currencySymbol$ | async)}} </p>
+            <p>
+              {{
+                _laborPricingModel.total
+                  | translocoCurrency
+                    : 'symbol'
+                    : { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+                    : (currencySymbol$ | async)
+              }}
+            </p>
           </div>
         </div>
       </div>

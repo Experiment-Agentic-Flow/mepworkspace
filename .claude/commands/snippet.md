@@ -46,11 +46,11 @@ export class {ComponentName}Component {
 ```html
 <!-- {component-name}.component.html -->
 @if (loading()) {
-  <div class="loading-state">Loading...</div>
+<div class="loading-state">Loading...</div>
 } @else {
-  <div class="mep-{component-name}">
-    <!-- component content -->
-  </div>
+<div class="mep-{component-name}">
+  <!-- component content -->
+</div>
 }
 ```
 

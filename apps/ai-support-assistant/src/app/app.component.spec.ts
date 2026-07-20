@@ -9,16 +9,14 @@ import { SessionToken } from 'libs/shared/platform/mep-authenticate/data-access/
 describe('AppComponent', () => {
   let mockStateService: { agentName: jest.Mock };
   beforeEach(async () => {
-     mockStateService = {
-      agentName: jest.fn()
+    mockStateService = {
+      agentName: jest.fn(),
     };
     await TestBed.configureTestingModule({
       imports: [],
       declarations: [],
       schemas: [],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 
@@ -33,6 +31,4 @@ describe('AppComponent', () => {
     const app = fixture.componentInstance;
     expect(app.title).toEqual('ai-support-assistant-app');
   });
-
 });
-

@@ -1,76 +1,88 @@
-@let grp = {
+@let grp =
+  {
     noInGrp: (groupedNoInGroup$ | async) ?? null,
-    opts : (groupedNoInGroupOpts$ | async) ?? null
-};
+    opts: (groupedNoInGroupOpts$ | async) ?? null,
+  };
 @if (grp.opts) {
-    <div class="grouping-cable-container" *transloco="let t">
-        <label class="grouping-section-header">{{t('cable.grouping.noInGroup')}}</label>
-        <div class="grouping-content-section">
-            <label class="grouping-content-section-label">{{t('cable.grouping.totalNoGrpCkts')}}</label>
+  <div class="grouping-cable-container" *transloco="let t">
+    <label class="grouping-section-header">{{ t('cable.grouping.noInGroup') }}</label>
+    <div class="grouping-content-section">
+      <label class="grouping-content-section-label">{{ t('cable.grouping.totalNoGrpCkts') }}</label>
 
-            @let isNoInGroupValid = checkNoInGroupValid(noGrpdCablesModel.value, grp.opts);
+      @let isNoInGroupValid = checkNoInGroupValid(noGrpdCablesModel.value, grp.opts);
 
-            <div class="number-stepper-section-container" [ngClass]="{'error': !isNoInGroupValid}"
-                [class.disabled]="!isInputEnabledSignal()">
+      <div
+        class="number-stepper-section-container"
+        [ngClass]="{ error: !isNoInGroupValid }"
+        [class.disabled]="!isInputEnabledSignal()"
+      >
+        <modus-button
+          id="remGrpdCable"
+          class="remove-button"
+          button-style="borderless"
+          color="secondary"
+          (buttonClick)="onRemoveGrpdCable(noGrpdCablesModel, grp.opts)"
+          [disabled]="!isInputEnabledSignal()"
+        >
+        </modus-button>
 
-                <modus-button id="remGrpdCable" class="remove-button" button-style="borderless" color="secondary"
-                    (buttonClick)="onRemoveGrpdCable(noGrpdCablesModel, grp.opts)"
-                    [disabled]="!isInputEnabledSignal()">
-                </modus-button>
+        <input
+          id="noGrpdCables"
+          name="{{ noGroupedCablesInputName }}"
+          type="number"
+          style="width: -webkit-fill-available"
+          class="grouping-cable-text"
+          [disabled]="!isInputEnabledSignal()"
+          #noGrpdCablesModel="ngModel"
+          [(ngModel)]="grp.noInGrp"
+          (input)="onNoGrpdCablesEditing(noGrpdCablesModel, grp.opts)"
+          (change)="onNoGrpdCablesEditComplete(noGrpdCablesModel.value, grp.opts)"
+        />
 
-                <input id="noGrpdCables" 
-                    name="{{noGroupedCablesInputName}}" 
-                    type="number"
-                    style="width: -webkit-fill-available" 
-                    class="grouping-cable-text"
-                    [disabled]="!isInputEnabledSignal()"
-                    #noGrpdCablesModel="ngModel"
-                    [(ngModel)]="grp.noInGrp"
-                    (input)="onNoGrpdCablesEditing(noGrpdCablesModel, grp.opts)"
-                    (change)="onNoGrpdCablesEditComplete(noGrpdCablesModel.value, grp.opts)"
-                    />
-
-                <modus-button id="addGrpdCable" class="add-button" button-style="borderless"
-                    (buttonClick)="onAddGrpdCable(noGrpdCablesModel, grp.opts)"
-                    [disabled]="!isInputEnabledSignal()">
-                </modus-button>
-            </div>
-        </div>
-        @if (validateNoOfGroupedCablesModel(noGrpdCablesModel, grp.noInGrp, isNoInGroupValid, true, true)) {
-            @if (noGrpdCablesModel.errors?.['errorRequired']) {
-                <div class="grp-subtext-error">{{t('common.error.errorRequired')}}</div>
-            }
-            @if (noGrpdCablesModel.errors?.['errorNotInteger']) {
-                <div class="grp-subtext-error">{{t('common.error.errorNotInteger')}}</div>
-            }
-            @if (noGrpdCablesModel.invalid) {
-                <div class="grp-subtext-error">
-                    <!-- todo: improve the error message so that the range of valid values is
-                     more explicitly stated, e.g. 15 ≤ Grouped Cables ≤ 60 -->
-                    {{
-                        t('cable.grouping.errors.noInGroup',
-                          {min:grp.opts.minValue,
-                           max:grp.opts.maxValue})
-                    }}
-                </div>
-            }
-        }
-
-        @let simOverload = {
-            isSimOverload: (groupedIsSimulataneousOverload$ | async) ?? false,
-            opts : (groupedIsSimulataneousOverloadOpts$ | async) ?? null
-        };
-        @if (simOverload.opts?.available) {
-            <modus-checkbox #isSimultaneousOverload
-                class="grouping-checkbox"
-                label="{{t('cable.grouping.simOverLoad')}}" 
-                [disabled]="!isInputEnabledSignal()"
-                [checked]="simOverload.isSimOverload"
-                (checkboxClick)="onUpdateIsSimultaneousOverload(isSimultaneousOverload.checked)">
-            </modus-checkbox>
-        }
+        <modus-button
+          id="addGrpdCable"
+          class="add-button"
+          button-style="borderless"
+          (buttonClick)="onAddGrpdCable(noGrpdCablesModel, grp.opts)"
+          [disabled]="!isInputEnabledSignal()"
+        >
+        </modus-button>
+      </div>
     </div>
-}
-@else {<!-- one of the required objects is null or undefined -->
-    <!-- todo: display a message and disable the Apply button. -->
+    @if (validateNoOfGroupedCablesModel(noGrpdCablesModel, grp.noInGrp, isNoInGroupValid, true, true)) {
+      @if (noGrpdCablesModel.errors?.['errorRequired']) {
+        <div class="grp-subtext-error">{{ t('common.error.errorRequired') }}</div>
+      }
+      @if (noGrpdCablesModel.errors?.['errorNotInteger']) {
+        <div class="grp-subtext-error">{{ t('common.error.errorNotInteger') }}</div>
+      }
+      @if (noGrpdCablesModel.invalid) {
+        <div class="grp-subtext-error">
+          <!-- todo: improve the error message so that the range of valid values is
+                     more explicitly stated, e.g. 15 ≤ Grouped Cables ≤ 60 -->
+          {{ t('cable.grouping.errors.noInGroup', { min: grp.opts.minValue, max: grp.opts.maxValue }) }}
+        </div>
+      }
+    }
+
+    @let simOverload =
+      {
+        isSimOverload: (groupedIsSimulataneousOverload$ | async) ?? false,
+        opts: (groupedIsSimulataneousOverloadOpts$ | async) ?? null,
+      };
+    @if (simOverload.opts?.available) {
+      <modus-checkbox
+        #isSimultaneousOverload
+        class="grouping-checkbox"
+        label="{{ t('cable.grouping.simOverLoad') }}"
+        [disabled]="!isInputEnabledSignal()"
+        [checked]="simOverload.isSimOverload"
+        (checkboxClick)="onUpdateIsSimultaneousOverload(isSimultaneousOverload.checked)"
+      >
+      </modus-checkbox>
+    }
+  </div>
+} @else {
+  <!-- one of the required objects is null or undefined -->
+  <!-- todo: display a message and disable the Apply button. -->
 }

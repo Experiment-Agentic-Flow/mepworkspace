@@ -51,12 +51,12 @@ describe('AllBomsGridComponent', () => {
       selectedBom$: EMPTY,
       boms$: EMPTY,
       loadBoms: () => {},
-      refreshBoms: () => {}
+      refreshBoms: () => {},
     });
 
     const bomsServiceStub = {
-      loadAllBoms: () => { }
-    }
+      loadAllBoms: () => {},
+    };
 
     const toastServiceStub = MockService(MepToastService, {
       success: () => {},
@@ -86,15 +86,15 @@ describe('AllBomsGridComponent', () => {
     } as BomModel;
 
     const mockBom2 = {
-        id: 'id-2',
-        projectId: 'project-id',
-        name: 'name',
-        description: 'description',
-        applicationName: 'application-name',
-        createDate: new Date(),
-        createdBy: 'createdBy',
-        lastUpdatedDate: new Date(),
-      } as BomModel;
+      id: 'id-2',
+      projectId: 'project-id',
+      name: 'name',
+      description: 'description',
+      applicationName: 'application-name',
+      createDate: new Date(),
+      createdBy: 'createdBy',
+      lastUpdatedDate: new Date(),
+    } as BomModel;
 
     mockBoms = {
       items: [mockBom1, mockBom2],
@@ -123,7 +123,7 @@ describe('AllBomsGridComponent', () => {
         { provide: SxuiProjectsFacade, useFactory: () => projectsFacadeStub },
         { provide: MepToastService, useFactory: () => toastServiceStub },
         { provice: BomService, useFactory: () => bomsServiceStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 
@@ -182,7 +182,7 @@ describe('AllBomsGridComponent', () => {
 
     beforeEach(() => {
       isLoadBomsFailure = new Subject();
-      
+
       projectsFacade = TestBed.inject(SxuiProjectsFacade);
       spyOn(projectsFacade, 'refreshBoms');
       spyOn(projectsFacade, 'loadBoms');
@@ -259,7 +259,12 @@ describe('AllBomsGridComponent', () => {
       const projectsFacade = TestBed.inject(SxuiProjectsFacade);
 
       const selectedBomStub = spyOn(projectsFacade, 'selectedBoms');
-      const event = { selectedRowsData: [{ id: '1', name: 'Name1' }, { id: '2', name: 'Name2' }] } as any;
+      const event = {
+        selectedRowsData: [
+          { id: '1', name: 'Name1' },
+          { id: '2', name: 'Name2' },
+        ],
+      } as any;
       fixture.detectChanges();
       component.onSelectionChanged(event);
 
@@ -285,14 +290,14 @@ describe('AllBomsGridComponent', () => {
       const component = fixture.componentInstance;
       const event = {
         index: 0,
-        parentType: "filterRow",
-        editorName: "dxTextBox"
+        parentType: 'filterRow',
+        editorName: 'dxTextBox',
       } as any;
 
       fixture.detectChanges();
       component.onEditorPreparing(event);
 
-      expect(event.editorOptions.inputAttr.id).toEqual("bomNameSearchField"); 
+      expect(event.editorOptions.inputAttr.id).toEqual('bomNameSearchField');
     });
 
     it('should set right id for dataBox search field of grid', () => {
@@ -300,14 +305,14 @@ describe('AllBomsGridComponent', () => {
       const component = fixture.componentInstance;
       const event = {
         index: 2,
-        parentType: "filterRow",
-        editorName: "dxDateBox"
+        parentType: 'filterRow',
+        editorName: 'dxDateBox',
       } as any;
 
       fixture.detectChanges();
       component.onEditorPreparing(event);
 
-      expect(event.editorOptions.inputAttr.id).toEqual("lastUpdateSearchField"); 
+      expect(event.editorOptions.inputAttr.id).toEqual('lastUpdateSearchField');
     });
   });
 });
