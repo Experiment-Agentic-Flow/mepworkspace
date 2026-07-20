@@ -10,9 +10,13 @@ import { AllEstimatesPage } from "../../pages/all-estimates.page";
 import { AuditTrailGridPage } from "../../pages/audit-trail-grid.page";
 import { EstimatePage } from "../../pages/estimate.page";
 import { AUTH_FILE } from "../../auth/constants";
-import { extractBearerToken, readConnectLicenseId, readUserApplicationSettings } from "../../auth/token-helper";
+import { readConnectLicenseId, readUserApplicationSettings } from "../../auth/token-helper";
 import { EstimateWithTakeoffItem } from "../../apis/estimates/estimateWithTakeoffItem";
 import { v4 as uuidv4 } from "uuid";
+import {
+  prepareTradeServiceReplacement,
+  submitReplaceAndReadPayload,
+} from "../../utils/replace-item-helpers";
 
 /**
  * Replace a count-based Trade Service item from the audit trail via the
@@ -120,94 +124,28 @@ test.describe("Audit trail - Trade Service Replace Item (Single instance)", asyn
     // Click the Replace toolbar button — opens the Replace Item slider panel
     const replacePanel = await auditTrail.clickReplaceItem();
 
-    // Search is the default replace dialog tab. Click it explicitly
-    // in case the panel opened on a different toolbar item.
-    await replacePanel.clickSearchTab();
-
     // Ensure the provider is set to Trade Service and search for a replacement.
     // TP7152 is a different count-based Trade Service item from the same
     // ElectricalNA catalog — using a distinct catalog number from TP7102
     // ensures verifyRowAfterReplace asserts a real component swap, not a
     // no-op replace against the same item.
     const replaceSearchTerm = "TP7152";
-    await replacePanel.ensureProvider(replacePanel.providerDropdown, "Trade Service", {
-      dropdownNotVisibleMessage:
-        "Replace Item panel did not render the provider dropdown. " +
-        "The search panel must be open before a replacement provider can be selected.",
-      optionNotFoundMessage:
-        '"Trade Service" provider option not found in the Replace panel\'s #content-sources dropdown.',
-      message: 'Provider dropdown did not switch to "Trade Service".',
+    await prepareTradeServiceReplacement({
+      replacePanel,
+      replaceSearchTerm,
     });
-    await replacePanel.search(replaceSearchTerm);
 
-    // Select the first result as the replacement item
-    await replacePanel.selectFirstResult();
+    const { rawPayload, replacementComponent } = await submitReplaceAndReadPayload({
+      page,
+      replacePanel,
+      errorContext: "ReplaceItemTradeServiceItem",
+    });
 
-    // Verify the Selected Replacement grid populated with the chosen item
-    // before proceeding — guards against the grid not reflecting the
-    // selection (e.g. a timing issue between the click and the NgRx
-    // store update that feeds the grid's input binding).
-    await replacePanel.verifySelectedReplacement(replaceSearchTerm);
-
-    // Register the replace-POST listener BEFORE clicking Replace Item so
-    // the listener is in place when the button fires the request
-    // (same HON-38228 race-prevention pattern as the initial takeoff POST).
-    // The replace endpoint is POST /estimatelineitem/v1/{estimateId}/components/replace.
-    const replaceLineItemResponse = page.waitForResponse(
-      (resp) =>
-        /\/estimatelineitem\/v1\/[^/]+\/components\/replace/.test(resp.url()) &&
-        resp.request().method() === "POST",
-      { timeout: 60_000 }
-    );
-
-    // Click the Replace Item button to confirm
-    await replacePanel.clickReplaceItem();
-
-    // Validate the replace response
-    // NOTE: POST /estimatelineitem/v1/.../components/replace returns an
-    // empty body (the effect maps the response to a success action without
-    // reading it — see estimate-takeoff.effects.ts replaceEstimateLineItem$).
-    // Parsing with .json() would throw "Unexpected end of JSON input".
-    // We assert ok() only; post-replace verification is done via the
-    // audit trail grid below.
-    const replaceResponse = await replaceLineItemResponse;
-    if (!replaceResponse.ok()) {
-      const body = await replaceResponse
-        .text()
-        .catch(() => "<unreadable body>");
-      throw new Error(
-        `[ReplaceItemTradeServiceItem] POST /estimatelineitem/v1/.../components/replace ` +
-          `returned ${replaceResponse.status()} ${replaceResponse.statusText()} — ${body}`
-      );
-    }
-
-    // The request PAYLOAD has catalog fields nested under `replacementComponent`:
-    //   { isReplaceAllInstances, estimateLineItemId, replacementComponent: { ... } }
-    let rawPayload: Record<string, unknown> | undefined;
-    try {
-      rawPayload = replaceResponse.request().postDataJSON() as Record<string, unknown>;
-    } catch (e) {
-      throw new Error(
-        `[ReplaceItemTradeServiceItem] Could not parse replace request body as JSON: ${
-          e instanceof Error ? e.message : String(e)
-        }`
-      );
-    }
-    expect(
-      rawPayload,
-      "Replace request must carry a JSON body with a replacementComponent field"
-    ).toBeTruthy();
     expect(
       rawPayload?.["isReplaceAllInstances"],
       "Replace request must target a single instance only"
     ).toBe(false);
-    const rc = rawPayload?.["replacementComponent"];
-    expect(rc, "replacementComponent must be present in the replace request payload").toBeTruthy();
-    const rcObj = rc as Record<string, unknown>;
-    expect(
-      rcObj["itemDescription"],
-      "replacementComponent.itemDescription must be a non-empty string"
-    ).toBeTruthy();
+    const rcObj = replacementComponent;
 
     // The replace payload sends installationType/material flat on rc —
     // verifyRowAfterReplace uses BACKEND_TO_GRID_FIELD_AFTER_REPLACE which

@@ -10,6 +10,10 @@ import { randomUUID } from "crypto";
 import { AUTH_FILE } from "../../auth/constants";
 import { readConnectLicenseId, readUserApplicationSettings } from "../../auth/token-helper";
 import { EstimateWithTakeoffItem } from "../../apis/estimates/estimateWithTakeoffItem";
+import {
+	prepareTradeServiceReplacement,
+	submitReplaceAndReadPayload,
+} from "../../utils/replace-item-helpers";
 
 /**
  * Replace all identical Trade Service rows from audit trail in one action.
@@ -174,57 +178,22 @@ test.describe("Audit trail - Trade Service Replace Item (Multiple identical inst
 		await auditTrail.selectRowByDescription(originalItemDescription);
 		const replacePanel = await auditTrail.clickReplaceItem();
 
-		await replacePanel.clickSearchTab();
-		await replacePanel.ensureProvider(replacePanel.providerDropdown, "Trade Service", {
-			dropdownNotVisibleMessage:
-				"Replace Item panel did not render the provider dropdown. " +
-				"The search panel must be open before a replacement provider can be selected.",
-			optionNotFoundMessage:
-				'"Trade Service" provider option not found in the Replace panel\'s #content-sources dropdown.',
-			message: 'Provider dropdown did not switch to "Trade Service".',
+		await prepareTradeServiceReplacement({
+			replacePanel,
+			replaceSearchTerm,
 		});
-		await replacePanel.search(replaceSearchTerm);
-		await replacePanel.selectFirstResult();
-		await replacePanel.verifySelectedReplacement(replaceSearchTerm);
 
 		// Replace all identical instances from the audit trail.
 		await replacePanel.setReplaceIdenticalItems(true);
 
-		const replaceLineItemResponse = page.waitForResponse(
-			(resp) =>
-				/\/estimatelineitem\/v1\/[^/]+\/components\/replace/.test(resp.url()) &&
-				resp.request().method() === "POST",
-			{ timeout: 60_000 }
-		);
-
-		await replacePanel.clickReplaceItem();
-
-		const replaceResponse = await replaceLineItemResponse;
-		if (!replaceResponse.ok()) {
-			const body = await replaceResponse.text().catch(() => "<unreadable body>");
-			throw new Error(
-				`[ReplaceItemTradeServiceItemMultiple] POST /estimatelineitem/v1/.../components/replace ` +
-					`returned ${replaceResponse.status()} ${replaceResponse.statusText()} — ${body}`
-			);
-		}
-
-		let rawPayload: Record<string, unknown> | undefined;
-		try {
-			rawPayload = replaceResponse.request().postDataJSON() as Record<string, unknown>;
-		} catch (e) {
-			throw new Error(
-				`[ReplaceItemTradeServiceItemMultiple] Could not parse replace request body as JSON: ${
-					e instanceof Error ? e.message : String(e)
-				}`
-			);
-		}
-
-		expect(rawPayload).toBeTruthy();
+		const { rawPayload, replacementComponent } = await submitReplaceAndReadPayload({
+			page,
+			replacePanel,
+			errorContext: "ReplaceItemTradeServiceItemMultiple",
+		});
 		expect(rawPayload?.["isReplaceAllInstances"]).toBe(true);
 
-		const rc = rawPayload?.["replacementComponent"] as Record<string, unknown>;
-		expect(rc).toBeTruthy();
-		expect(rc["itemDescription"]).toBeTruthy();
+		const rc = replacementComponent;
 
 		await expect(replacePanel.openPanel).toBeHidden({ timeout: 15_000 });
 
