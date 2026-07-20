@@ -212,8 +212,7 @@ describe('ScalesService', () => {
       scalesFacade.scales$ = of(mockScales);
       estimatesApi.selectedEstimateMeasurementSystem$ = of(MeasurementSystem.UsScale);
       estimatesApi.isMetric$ = of(false);
-      authenticateApi
-      .userId$ = of('user-id');
+      authenticateApi.userId$ = of('user-id');
 
       const calibratedScale = {
         id: 'calibrated_scale_id',
@@ -605,7 +604,7 @@ describe('ScalesService', () => {
     it('should return only the imperial scales', () => {
       estimatesApi.isMetric$ = of(false);
       authenticateApi.userId$ = of('user-id');
-      
+
       (storage.getItem as jest.Mock).mockReturnValue(undefined);
 
       const subject = TestBed.inject(ScalesService);

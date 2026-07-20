@@ -13,7 +13,7 @@ describe('ChatBotApiService', () => {
 
   beforeEach(() => {
     mockCmsAuthService = {
-      agentName: 'TestAgent'
+      agentName: 'TestAgent',
     };
 
     mockChatBotFacade = {
@@ -24,21 +24,21 @@ describe('ChatBotApiService', () => {
       openChatBot: jest.fn(),
       closeChatBot: jest.fn(),
       initializeSession: jest.fn(),
-      sessionStarted: jest.fn()
+      sessionStarted: jest.fn(),
     };
 
     mockAuthenticationFacade = {
       userName$: of('mockUser'),
-      userEmail$: of('mockEmail')
-    }
+      userEmail$: of('mockEmail'),
+    };
 
     TestBed.configureTestingModule({
       providers: [
         ChatBotApiService,
         { provide: CmsAuthService, useValue: mockCmsAuthService },
         { provide: MepChatBotFacade, useValue: mockChatBotFacade },
-        { provide: MepAuthenticateFacade, useValue: mockAuthenticationFacade }
-      ]
+        { provide: MepAuthenticateFacade, useValue: mockAuthenticationFacade },
+      ],
     });
 
     service = TestBed.inject(ChatBotApiService);
@@ -83,7 +83,7 @@ describe('ChatBotApiService', () => {
       });
     });
 
-     it('should expose isInitializeSessionFailure$ from store', () => {
+    it('should expose isInitializeSessionFailure$ from store', () => {
       service.isInitializeSessionFailure$.subscribe((value) => {
         expect(value).toBe(EMPTY);
       });

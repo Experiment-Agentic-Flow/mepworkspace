@@ -16,12 +16,8 @@ export class DrawingsAllTextSearchEffects {
       ofType(AllDrawingsTextSearchActions.countAllDrawings),
       switchMap(({ estimateId, query }) =>
         this.drawingTextSearchService.countAllDrawings(estimateId, query).pipe(
-          map((counts: FileCountResult[]) =>
-            AllDrawingsTextSearchActions.countAllDrawingsSuccess({ counts })
-          ),
-          catchError((error: unknown) =>
-            of(AllDrawingsTextSearchActions.countAllDrawingsFailure({ error }))
-          )
+          map((counts: FileCountResult[]) => AllDrawingsTextSearchActions.countAllDrawingsSuccess({ counts })),
+          catchError((error: unknown) => of(AllDrawingsTextSearchActions.countAllDrawingsFailure({ error })))
         )
       )
     )

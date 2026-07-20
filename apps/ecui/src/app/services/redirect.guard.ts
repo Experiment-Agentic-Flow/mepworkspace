@@ -1,13 +1,12 @@
-import { ActivatedRouteSnapshot, RouterStateSnapshot, CanActivate } from "@angular/router";
-import { Injectable, Component } from "@angular/core";
+import { ActivatedRouteSnapshot, RouterStateSnapshot, CanActivate } from '@angular/router';
+import { Injectable, Component } from '@angular/core';
 
 @Injectable()
 @Component({
   template: '',
-  standalone: false
+  standalone: false,
 })
 export class RedirectGuard implements CanActivate {
-
   constructor() {}
 
   canActivate(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): boolean {

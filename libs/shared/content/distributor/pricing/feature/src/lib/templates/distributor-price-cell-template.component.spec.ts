@@ -38,18 +38,14 @@ describe('DistributorPriceCellTemplateComponent', () => {
     },
   ];
 
-  beforeEach(
-    waitForAsync(() => {
-      TestBed.configureTestingModule({
-        declarations: [DistributorPriceCellTemplateComponent],
-        providers: [
-          provideZoneChangeDetection()
-        ]
-      }).compileComponents();
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      declarations: [DistributorPriceCellTemplateComponent],
+      providers: [provideZoneChangeDetection()],
+    }).compileComponents();
 
-      fixture = TestBed.createComponent(DistributorPriceCellTemplateComponent);
-    })
-  );
+    fixture = TestBed.createComponent(DistributorPriceCellTemplateComponent);
+  }));
 
   describe('getDistributorPrice', () => {
     it('should show distributor price based on distributor id', () => {
@@ -84,4 +80,4 @@ describe('DistributorPriceCellTemplateComponent', () => {
       expect(distributorPrice).toEqual('');
     });
   });
-})
+});

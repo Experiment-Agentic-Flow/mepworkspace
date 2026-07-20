@@ -2,7 +2,7 @@
 // See https://stackoverflow.com/questions/67440036/navigator-clipboard-readtext-is-not-working-in-js
 
 export class BrowserClipboard {
-  private errorUnsupported = "Not supported by this browser"; // this does not need to be translated
+  private errorUnsupported = 'Not supported by this browser'; // this does not need to be translated
   // NOTE:
   // We have to make the calls to the clipboard in this strange way:
   //    navigator.clipboard["readText"]();
@@ -19,7 +19,7 @@ export class BrowserClipboard {
       return false;
     }
 
-    return this.hasClipboard && typeof (navigator.clipboard[propName]) === "function";
+    return this.hasClipboard && typeof navigator.clipboard[propName] === 'function';
   }
 
   public canReadText(): boolean {
@@ -35,15 +35,14 @@ export class BrowserClipboard {
       return Promise.reject(new Error(this.errorUnsupported));
     }
 
-    return navigator.clipboard["readText"]();
+    return navigator.clipboard['readText']();
   }
 
   writeText(data: string): Promise<void> {
-    ;
     if (!this.canWriteText()) {
       return Promise.reject(new Error(this.errorUnsupported));
     }
 
-    return navigator.clipboard["writeText"](data);
+    return navigator.clipboard['writeText'](data);
   }
 }

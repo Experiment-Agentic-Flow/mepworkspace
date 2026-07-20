@@ -84,13 +84,12 @@ export abstract class TwineRec implements ViewRec {
     return TwineRec.defaultObjectKeys();
   }
 
-
   // JSON.stringify looks for this 'toJSON()' method
   public toJSON(): object {
     const json: object = {};
     const defaultKeys = this.defaultObjectKeys();
 
-    defaultKeys.forEach(key => {
+    defaultKeys.forEach((key) => {
       if (this[key] !== undefined) {
         json[key] = this[key];
       }
@@ -158,7 +157,14 @@ export abstract class TwineRec implements ViewRec {
 
   public recalcOnFieldChange(fieldNameChanged: string, oldValue: any, newValue: any): TrackableChangeUpdate {
     // nothing to do
-    const trackableChangeUpdate = new TrackableChangeUpdate(this.id, this.id, this.typeId, fieldNameChanged, oldValue, newValue);
+    const trackableChangeUpdate = new TrackableChangeUpdate(
+      this.id,
+      this.id,
+      this.typeId,
+      fieldNameChanged,
+      oldValue,
+      newValue
+    );
 
     return trackableChangeUpdate;
   }

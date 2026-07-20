@@ -3,11 +3,11 @@ import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { ViewPopupComponent } from './view-popup.component';
-import { FieldUtils } from "@hcworkspace/ecui/utils-common";
+import { FieldUtils } from '@hcworkspace/ecui/utils-common';
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { EventEmitter, provideZoneChangeDetection } from '@angular/core';
 import { of } from 'rxjs';
-import { StateService } from "../../application-services/state.service";
+import { StateService } from '../../application-services/state.service';
 import { HttpClientModule } from '@angular/common/http';
 import { UiCommonModule } from '../../ui-common.module';
 import { MoreKeys } from '../more-menu/more-menu.component';
@@ -20,30 +20,31 @@ describe(ViewPopupComponent.name, () => {
   let component: ViewPopupComponent;
   let fixture: ComponentFixture<ViewPopupComponent>;
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     const stateServiceStub = <any>{
       get userSettings$() {
-        return of({ value: { views: { pinnedViews: [], userViews: [], defaultViewId: "" }}});
+        return of({ value: { views: { pinnedViews: [], userViews: [], defaultViewId: '' } } });
       },
-      saveUserSettings: () => {}
+      saveUserSettings: () => {},
     };
 
     await TestBed.configureTestingModule({
-      imports: [ViewPopupComponent, FormsModule, RouterTestingModule, UiCommonModule,
+      imports: [
+        ViewPopupComponent,
+        FormsModule,
+        RouterTestingModule,
+        UiCommonModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
-        HttpClientModule
+        HttpClientModule,
       ],
-      declarations:[],
-      providers: [
-        { provide: StateService, useFactory: () => stateServiceStub },
-        provideZoneChangeDetection()
-      ]
+      declarations: [],
+      providers: [{ provide: StateService, useFactory: () => stateServiceStub }, provideZoneChangeDetection()],
     }).compileComponents();
   });
 
@@ -71,7 +72,7 @@ describe(ViewPopupComponent.name, () => {
       expect(component.okDisabled).toBeTruthy();
       expect(component.name.errorCode).toBe('');
 
-      component.name.value = "My Takeoff";
+      component.name.value = 'My Takeoff';
       fixture.detectChanges();
       expect(component.okDisabled).toBeFalsy();
 
@@ -88,7 +89,7 @@ describe(ViewPopupComponent.name, () => {
       expect(helper.mustHaveIds([`${component.id}-paras`])).toEqual([]);
       expect(helper.cantHaveIds([`${component.id}-combo`])).toEqual([]);
 
-      component.deleteText = component.name.value = "delete";
+      component.deleteText = component.name.value = 'delete';
       fixture.detectChanges();
       expect(component.okDisabled).toBeFalsy();
       expect(component.inputLabel).toBe('');
@@ -109,7 +110,8 @@ describe(ViewPopupComponent.name, () => {
 
     it('should return false when name exceeds max length', () => {
       component.operation = ViewInfoOperations.Rename;
-      component.name.value = "0123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789a";
+      component.name.value =
+        '0123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789a';
       expect(component.validateNameKey()).toBeFalsy();
     });
   });
@@ -128,12 +130,15 @@ describe(ViewPopupComponent.name, () => {
 
     it('should return false when name is empty', () => {
       component.operation = ViewInfoOperations.Rename;
-      component.name.value = "";
+      component.name.value = '';
       expect(component.validateNameBlur()).toBeFalsy();
     });
 
     it('should return false and set viewAlreadyExists error when duplicate name exists when operation is Duplicate', () => {
-      const views = [ViewInfo.create(ViewInfoType.User, 'User1', '1'), ViewInfo.create(ViewInfoType.User, 'User2', '2')];
+      const views = [
+        ViewInfo.create(ViewInfoType.User, 'User1', '1'),
+        ViewInfo.create(ViewInfoType.User, 'User2', '2'),
+      ];
       component.init(MoreKeys.Duplicate, views[0], views);
       component.name.setValueDirect('User2');
       expect(component.validateNameBlur()).toBeFalsy();
@@ -144,7 +149,10 @@ describe(ViewPopupComponent.name, () => {
 
   describe('onOk', () => {
     it('should set replacingId and disable ok button when SaveAs name matches existing view', () => {
-      const views = [ViewInfo.create(ViewInfoType.User, 'User1', '1'), ViewInfo.create(ViewInfoType.User, 'User2', '2')];
+      const views = [
+        ViewInfo.create(ViewInfoType.User, 'User1', '1'),
+        ViewInfo.create(ViewInfoType.User, 'User2', '2'),
+      ];
       component.init(ViewInfoOperations.SaveAs, views[0], views);
       component.name.setValueDirect('User2');
       fixture.detectChanges();
@@ -206,7 +214,7 @@ describe(ViewPopupComponent.name, () => {
       expect(views[1].columns.length).toBe(0);
       expect(closeEmit).toHaveBeenCalled();
 
-      views[0].columns = [new ViewColumnInfo("code", "Code", DataType.String)];
+      views[0].columns = [new ViewColumnInfo('code', 'Code', DataType.String)];
       component.validateNameBlur();
       component.yesReplace = true;
       component.onOk();
@@ -275,5 +283,4 @@ describe(ViewPopupComponent.name, () => {
       expect(component.name.errorArgs).toBe(undefined);
     });
   });
-
 });

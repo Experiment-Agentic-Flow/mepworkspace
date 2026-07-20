@@ -32,8 +32,8 @@ describe('MEPGridHelperService', () => {
       indexOf: jest.fn(),
       remove: jest.fn(),
       detach: jest.fn(),
-      length: 0
-  } as unknown as ViewContainerRef;
+      length: 0,
+    } as unknown as ViewContainerRef;
     const mockTemplateRef = {} as TemplateRef<any>;
     const mockGrid = {
       element: () => {

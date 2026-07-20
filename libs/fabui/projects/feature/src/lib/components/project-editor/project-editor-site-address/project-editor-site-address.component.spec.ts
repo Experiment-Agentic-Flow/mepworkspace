@@ -7,7 +7,7 @@ jest.mock('@trimble-oss/moduswebcomponents-angular', () => {
   }
   return {
     ModusWcButton: makeStub('modus-wc-button'),
-		ModusWcAlert: makeStub('modus-wc-alert'),
+    ModusWcAlert: makeStub('modus-wc-alert'),
     ModusWcCheckbox: makeStub('modus-wc-checkbox'),
     ModusWcDate: makeStub('modus-wc-date'),
     ModusWcFileDropzone: makeStub('modus-wc-file-dropzone'),
@@ -29,38 +29,38 @@ import { ProjectEditorSiteAddressComponent } from './project-editor-site-address
 import { PickListFacade } from '@hcworkspace/fabui/shared/picklist/data-access';
 
 describe('ProjectEditorSiteAddressComponent', () => {
-	let component: ProjectEditorSiteAddressComponent;
-	let fixture: ComponentFixture<ProjectEditorSiteAddressComponent>;
+  let component: ProjectEditorSiteAddressComponent;
+  let fixture: ComponentFixture<ProjectEditorSiteAddressComponent>;
 
-	beforeEach(async () => {
-		const picklist$ = new BehaviorSubject([]);
+  beforeEach(async () => {
+    const picklist$ = new BehaviorSubject([]);
 
-		await TestBed.configureTestingModule({
-			imports: [
-				ProjectEditorSiteAddressComponent,
-				TranslocoTestingModule.forRoot({
-					langs: { en: {} },
-					translocoConfig: { availableLangs: ['en'], defaultLang: 'en' },
-				}),
-			],
-			providers: [
-				{
-					provide: PickListFacade,
-					useValue: {
-						getPickList: jest.fn(),
-						picklist$: picklist$.asObservable(),
-					},
-				},
-			],
-		}).compileComponents();
+    await TestBed.configureTestingModule({
+      imports: [
+        ProjectEditorSiteAddressComponent,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: { availableLangs: ['en'], defaultLang: 'en' },
+        }),
+      ],
+      providers: [
+        {
+          provide: PickListFacade,
+          useValue: {
+            getPickList: jest.fn(),
+            picklist$: picklist$.asObservable(),
+          },
+        },
+      ],
+    }).compileComponents();
 
-		fixture = TestBed.createComponent(ProjectEditorSiteAddressComponent);
-		fixture.componentRef.setInput('project', {});
-		component = fixture.componentInstance;
-		fixture.detectChanges();
-	});
+    fixture = TestBed.createComponent(ProjectEditorSiteAddressComponent);
+    fixture.componentRef.setInput('project', {});
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
 
-	it('should create', () => {
-		expect(component).toBeTruthy();
-	});
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
 });

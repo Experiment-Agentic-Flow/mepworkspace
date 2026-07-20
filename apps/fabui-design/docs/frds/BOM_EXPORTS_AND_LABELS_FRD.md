@@ -43,12 +43,12 @@ Today, shop workers and material managers lack a unified digital interface to ex
 
 ### **2a. Personas**
 
-| Name/Role | Description | Goals | Needs | Pain Points | Behaviors | Environment/Constraints |
-| --- | --- | --- | --- | --- | --- | --- |
-| **Workshop Superintendent (WS)** | Manages exports and label printing for the fabrication shop. | Produce accurate cut lists and procurement reports; ensure labels are printed at release. | Access to both export types, bulk label printing, QR verification. | Manual data re-entry for exports; disconnected label workflows. | Uses the WP focus view daily; triggers exports and printing. | Office with desktop; access to label printers. |
-| **Shop Worker (SW)** | Consumes cut lists and uses labels during fabrication. | Get correct cut dimensions and assembly context quickly. | Filtered BOM view, cut list access, scannable QR labels on assemblies. | Unclear material groupings; no link from label to 3D model. | Works from printed cut lists and labels on shop floor; scans QR codes on tablet. | Shop floor; tablet/phone for QR scanning; label printers nearby. |
-| **Material Manager (MM)** | Uses procurement exports for purchasing materials. | Generate accurate procurement reports categorized by material type. | Procurement CSV with pipes, fittings, accessories categorized; BOM filtering. | Manual extraction of quantities from models; error-prone spreadsheets. | Exports procurement data weekly; shares with suppliers. | Office environment; ERP/spreadsheet tools. |
-| **Production Manager (ProdM)** | Oversees export access and fabrication process flow. | Ensure correct personnel have appropriate export access; monitor release pipeline. | Role-based access controls; visibility into label generation status. | No centralized control over who can access procurement vs cut data. | Reviews WP status; manages license assignments. | Office; admin dashboards. |
+| Name/Role                        | Description                                                  | Goals                                                                                     | Needs                                                                         | Pain Points                                                            | Behaviors                                                                        | Environment/Constraints                                          |
+| -------------------------------- | ------------------------------------------------------------ | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- | ---------------------------------------------------------------------- | -------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| **Workshop Superintendent (WS)** | Manages exports and label printing for the fabrication shop. | Produce accurate cut lists and procurement reports; ensure labels are printed at release. | Access to both export types, bulk label printing, QR verification.            | Manual data re-entry for exports; disconnected label workflows.        | Uses the WP focus view daily; triggers exports and printing.                     | Office with desktop; access to label printers.                   |
+| **Shop Worker (SW)**             | Consumes cut lists and uses labels during fabrication.       | Get correct cut dimensions and assembly context quickly.                                  | Filtered BOM view, cut list access, scannable QR labels on assemblies.        | Unclear material groupings; no link from label to 3D model.            | Works from printed cut lists and labels on shop floor; scans QR codes on tablet. | Shop floor; tablet/phone for QR scanning; label printers nearby. |
+| **Material Manager (MM)**        | Uses procurement exports for purchasing materials.           | Generate accurate procurement reports categorized by material type.                       | Procurement CSV with pipes, fittings, accessories categorized; BOM filtering. | Manual extraction of quantities from models; error-prone spreadsheets. | Exports procurement data weekly; shares with suppliers.                          | Office environment; ERP/spreadsheet tools.                       |
+| **Production Manager (ProdM)**   | Oversees export access and fabrication process flow.         | Ensure correct personnel have appropriate export access; monitor release pipeline.        | Role-based access controls; visibility into label generation status.          | No centralized control over who can access procurement vs cut data.    | Reviews WP status; manages license assignments.                                  | Office; admin dashboards.                                        |
 
 ### **2b. User Journeys / Workflows**
 
@@ -66,22 +66,22 @@ Today, shop workers and material managers lack a unified digital interface to ex
 
 ### **2c. High-Level Use Cases**
 
-| Use Case | Description | Priority (P0/P1/P2) |
-| --- | --- | --- |
-| **BOM Data Grid Display** | Display BOM as the primary data grid in the WP focus view with filtering and grouping. | P0 |
-| **BOM-to-3D Linking** | Click a row in the BOM grid to highlight the corresponding element in the 3D viewer. | P0 |
-| **Cut List Export** | Generate and download a CSV cut list from the WP or assembly level. | P0 |
-| **Procurement Export** | Generate and download a CSV procurement report categorized by material type. | P0 |
-| **Role-Based Export Access** | Restrict procurement export to office roles; allow cut list for all users. | P0 |
-| **Assembly Label Generation** | Generate labels with QR codes at "Release to Shop" status. | P0 |
-| **On-Demand Label Printing** | Select specific assemblies and print their labels. | P1 |
-| **Bulk Label Printing** | Print all labels for a WP at once. | P1 |
-| **Pipe Server API Integration** | Expose BOM data via API for Pipe Server ingestion. | P1 |
-| **Data Grid Grouping & Totals** | Group BOM items by material/size and show total length calculations. | P1 |
-| **Assembly Selection Interface** | Search/scroll interface for selecting assemblies (up to 50 per WP) for printing. | P1 |
-| **Schedule View Toggle** | Toggle between pipe schedule and hanger schedule views (auto-hide irrelevant columns). | P2 |
-| **N1/N2 Pipe End Data** | Display pipe end connection info in the data grid. | P2 |
-| **Random Length & Cut Tolerances** | Add random-length tolerances to BOM line items for cut list processing (e.g., +6 inches). | P1 |
+| Use Case                           | Description                                                                               | Priority (P0/P1/P2) |
+| ---------------------------------- | ----------------------------------------------------------------------------------------- | ------------------- |
+| **BOM Data Grid Display**          | Display BOM as the primary data grid in the WP focus view with filtering and grouping.    | P0                  |
+| **BOM-to-3D Linking**              | Click a row in the BOM grid to highlight the corresponding element in the 3D viewer.      | P0                  |
+| **Cut List Export**                | Generate and download a CSV cut list from the WP or assembly level.                       | P0                  |
+| **Procurement Export**             | Generate and download a CSV procurement report categorized by material type.              | P0                  |
+| **Role-Based Export Access**       | Restrict procurement export to office roles; allow cut list for all users.                | P0                  |
+| **Assembly Label Generation**      | Generate labels with QR codes at "Release to Shop" status.                                | P0                  |
+| **On-Demand Label Printing**       | Select specific assemblies and print their labels.                                        | P1                  |
+| **Bulk Label Printing**            | Print all labels for a WP at once.                                                        | P1                  |
+| **Pipe Server API Integration**    | Expose BOM data via API for Pipe Server ingestion.                                        | P1                  |
+| **Data Grid Grouping & Totals**    | Group BOM items by material/size and show total length calculations.                      | P1                  |
+| **Assembly Selection Interface**   | Search/scroll interface for selecting assemblies (up to 50 per WP) for printing.          | P1                  |
+| **Schedule View Toggle**           | Toggle between pipe schedule and hanger schedule views (auto-hide irrelevant columns).    | P2                  |
+| **N1/N2 Pipe End Data**            | Display pipe end connection info in the data grid.                                        | P2                  |
+| **Random Length & Cut Tolerances** | Add random-length tolerances to BOM line items for cut list processing (e.g., +6 inches). | P1                  |
 
 ---
 
@@ -98,7 +98,7 @@ Today, shop workers and material managers lack a unified digital interface to ex
 - **REQ-05:** The system shall hide fields irrelevant to shop users (e.g., WP identifiers) when viewed by the Shop Worker role.
 - **REQ-06:** The system shall display pipe length for each item in the BOM data grid.
 - **REQ-07:** The system shall display N1/N2 pipe end connection information in the data grid columns (not in the 3D model).
-- **REQ-08:** The system shall display assembly tags/labels in the spool map view. *(See also `SHOP_FLOOR_INTERFACE_FRD.md` REQ-22.)*
+- **REQ-08:** The system shall display assembly tags/labels in the spool map view. _(See also `SHOP_FLOOR_INTERFACE_FRD.md` REQ-22.)_
 
 **Cut List Export (P0)**
 
@@ -122,13 +122,13 @@ Today, shop workers and material managers lack a unified digital interface to ex
 
 **Assembly Labels & Printing (P0/P1)**
 
-- **REQ-20:** The system shall generate assembly labels when a Work Package transitions to "Release to Shop" status (status-driven printing). *(P0)*
-- **REQ-21:** Each label shall contain: assembly name, service name, pipe lengths, company info, project number, WP number, and assembly number. *(P0)*
-- **REQ-22:** Each label shall include a QR code that links to the specific assembly in the 3D model view. *(P0)*
-- **REQ-23:** The system shall support on-demand printing where a user selects specific assemblies and triggers print. *(P1)*
-- **REQ-24:** The system shall support bulk printing of all labels for a Work Package at once. *(P1)*
-- **REQ-25:** The system shall support individual assembly label printing. *(P1)*
-- **REQ-26:** The system shall provide an assembly selection interface with search functionality and a scrollable list (supporting up to 50 assemblies per WP). *(P1)*
+- **REQ-20:** The system shall generate assembly labels when a Work Package transitions to "Release to Shop" status (status-driven printing). _(P0)_
+- **REQ-21:** Each label shall contain: assembly name, service name, pipe lengths, company info, project number, WP number, and assembly number. _(P0)_
+- **REQ-22:** Each label shall include a QR code that links to the specific assembly in the 3D model view. _(P0)_
+- **REQ-23:** The system shall support on-demand printing where a user selects specific assemblies and triggers print. _(P1)_
+- **REQ-24:** The system shall support bulk printing of all labels for a Work Package at once. _(P1)_
+- **REQ-25:** The system shall support individual assembly label printing. _(P1)_
+- **REQ-26:** The system shall provide an assembly selection interface with search functionality and a scrollable list (supporting up to 50 assemblies per WP). _(P1)_
 
 **Pipe Server Integration (P1)**
 
@@ -180,15 +180,15 @@ Today, shop workers and material managers lack a unified digital interface to ex
 
 ### **3d. Epics**
 
-| Epic | Description | Goals Supported | Related Use Cases |
-| --- | --- | --- | --- |
-| **1. BOM Data Grid & Visualization** | Linked data grid with filtering, grouping, total calculations, schedule toggles, and 3D viewer integration. | Centralize BOM consumption | BOM Data Grid Display, BOM-to-3D Linking, Data Grid Grouping & Totals, Schedule View Toggle, N1/N2 Data |
-| **2. Cut List Export** | Cut list button, modal with formatted preview, CSV download at assembly-level and WP-level. | Digitize export workflows | Cut List Export |
-| **3. Procurement Export** | Procurement button, modal with categorized format, CSV download with material categorization. | Digitize export workflows | Procurement Export |
-| **4. Role-Based Export Access** | Office vs shop access control for export buttons, license type differentiation. | Enable role-appropriate access | Role-Based Export Access |
-| **5. Assembly Label Generation** | Label layout design, QR code generation, "Release to Shop" trigger, bulk/individual/on-demand printing workflows. | Bridge digital-to-physical | Assembly Label Generation, On-Demand Printing, Bulk Printing |
-| **6. Pipe Server Integration** | API data ingestion endpoint, data source redirection for WPs, authentication and rate limiting. | Streamline Pipe Server integration | Pipe Server API Integration |
-| **7. Random Length & Cut Tolerances** | "Add Random Length" action on BOM grid, tolerance storage per line item, adjusted length display, inclusion in cut list export. | Digitize export workflows | Random Length & Cut Tolerances |
+| Epic                                  | Description                                                                                                                     | Goals Supported                    | Related Use Cases                                                                                       |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| **1. BOM Data Grid & Visualization**  | Linked data grid with filtering, grouping, total calculations, schedule toggles, and 3D viewer integration.                     | Centralize BOM consumption         | BOM Data Grid Display, BOM-to-3D Linking, Data Grid Grouping & Totals, Schedule View Toggle, N1/N2 Data |
+| **2. Cut List Export**                | Cut list button, modal with formatted preview, CSV download at assembly-level and WP-level.                                     | Digitize export workflows          | Cut List Export                                                                                         |
+| **3. Procurement Export**             | Procurement button, modal with categorized format, CSV download with material categorization.                                   | Digitize export workflows          | Procurement Export                                                                                      |
+| **4. Role-Based Export Access**       | Office vs shop access control for export buttons, license type differentiation.                                                 | Enable role-appropriate access     | Role-Based Export Access                                                                                |
+| **5. Assembly Label Generation**      | Label layout design, QR code generation, "Release to Shop" trigger, bulk/individual/on-demand printing workflows.               | Bridge digital-to-physical         | Assembly Label Generation, On-Demand Printing, Bulk Printing                                            |
+| **6. Pipe Server Integration**        | API data ingestion endpoint, data source redirection for WPs, authentication and rate limiting.                                 | Streamline Pipe Server integration | Pipe Server API Integration                                                                             |
+| **7. Random Length & Cut Tolerances** | "Add Random Length" action on BOM grid, tolerance storage per line item, adjusted length display, inclusion in cut list export. | Digitize export workflows          | Random Length & Cut Tolerances                                                                          |
 
 ### **3e. High-Level Acceptance Criteria**
 
@@ -257,14 +257,14 @@ Today, shop workers and material managers lack a unified digital interface to ex
 
 ### **5c. Risks & Mitigations**
 
-| Risk | Probability | Impact | Mitigation | Human Review |
-| --- | --- | --- | --- | --- |
-| Procurement export format undefined — may delay Phase 2 | High | Medium | Begin materials team interviews in Phase 1; use placeholder format for development. | Yes |
-| Label printer incompatibility with generated format | Medium | High | Research Zebra printer models in pilot shops during Phase 1; validate label dimensions early. | Yes |
-| Pipe Server API contract changes during development | Medium | Medium | Define API contract with versioning in Phase 1; use contract-first development with OpenAPI spec. | No |
-| Large BOM datasets (500+ items) cause grid performance issues | Medium | Medium | Implement virtual scrolling and server-side pagination; test with realistic data volumes. | No |
-| QR code URLs become invalid after system updates | Low | High | Use permanent URL scheme with redirect layer; include version-independent identifiers. | No |
-| Role-based access bypass via direct API calls | Low | High | Enforce access control at API layer (not just UI); add integration tests for unauthorized access attempts. | No |
+| Risk                                                          | Probability | Impact | Mitigation                                                                                                 | Human Review |
+| ------------------------------------------------------------- | ----------- | ------ | ---------------------------------------------------------------------------------------------------------- | ------------ |
+| Procurement export format undefined — may delay Phase 2       | High        | Medium | Begin materials team interviews in Phase 1; use placeholder format for development.                        | Yes          |
+| Label printer incompatibility with generated format           | Medium      | High   | Research Zebra printer models in pilot shops during Phase 1; validate label dimensions early.              | Yes          |
+| Pipe Server API contract changes during development           | Medium      | Medium | Define API contract with versioning in Phase 1; use contract-first development with OpenAPI spec.          | No           |
+| Large BOM datasets (500+ items) cause grid performance issues | Medium      | Medium | Implement virtual scrolling and server-side pagination; test with realistic data volumes.                  | No           |
+| QR code URLs become invalid after system updates              | Low         | High   | Use permanent URL scheme with redirect layer; include version-independent identifiers.                     | No           |
+| Role-based access bypass via direct API calls                 | Low         | High   | Enforce access control at API layer (not just UI); add integration tests for unauthorized access attempts. | No           |
 
 ### **5d. Open Questions**
 

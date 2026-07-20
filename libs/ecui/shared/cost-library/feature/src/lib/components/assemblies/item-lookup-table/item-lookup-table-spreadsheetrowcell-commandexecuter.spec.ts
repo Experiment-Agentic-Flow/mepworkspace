@@ -1,18 +1,28 @@
-import { TestBed } from "@angular/core/testing";
-import { throwError } from "rxjs";
-import { TranslocoService, TranslocoTestingModule } from "@jsverse/transloco";
-import { TranslocoLocaleModule } from "@jsverse/transloco-locale";
-import { CommandState, ModalAdapter, SelectionCellRange, SnackbarService, UserAppSettingManager, ViewColumnInfo, ViewRow, ViewSelection, ViewState } from "@hcworkspace/ecui/ui-common";
+import { TestBed } from '@angular/core/testing';
+import { throwError } from 'rxjs';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
+import {
+  CommandState,
+  ModalAdapter,
+  SelectionCellRange,
+  SnackbarService,
+  UserAppSettingManager,
+  ViewColumnInfo,
+  ViewRow,
+  ViewSelection,
+  ViewState,
+} from '@hcworkspace/ecui/ui-common';
 import { FieldPath, UndoRedoStack } from '@hcworkspace/ecui/utils-common';
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
-import { SpreadsheetClipboard, SpreadsheetClipboardCell } from "@hcworkspace/ecui/ui-common";
-import { ItemLookupTableSpreadsheetRowCellCommandExecuter } from "./item-lookup-table-spreadsheetrowcell-commandexecuter";
-import { ItemLookupTableRow } from "./item-lookup-table-row";
-import { Variable } from "@hcworkspace/ecui/shared/formulas/model";
-import { ItemLookupTableVariableCell } from "./item-lookup-table-variable-cell";
-import { ItemLookupTableItemCell } from "./item-lookup-table-item-cell";
-import { ItemLookupTableViewRecManager } from "./item-lookup-table-viewrec-manager";
-import { ItemLookupTable } from "./item-lookup-table";
+import { SpreadsheetClipboard, SpreadsheetClipboardCell } from '@hcworkspace/ecui/ui-common';
+import { ItemLookupTableSpreadsheetRowCellCommandExecuter } from './item-lookup-table-spreadsheetrowcell-commandexecuter';
+import { ItemLookupTableRow } from './item-lookup-table-row';
+import { Variable } from '@hcworkspace/ecui/shared/formulas/model';
+import { ItemLookupTableVariableCell } from './item-lookup-table-variable-cell';
+import { ItemLookupTableItemCell } from './item-lookup-table-item-cell';
+import { ItemLookupTableViewRecManager } from './item-lookup-table-viewrec-manager';
+import { ItemLookupTable } from './item-lookup-table';
 
 describe(ItemLookupTableSpreadsheetRowCellCommandExecuter.name, () => {
   let subject: ItemLookupTableSpreadsheetRowCellCommandExecuter;
@@ -28,8 +38,8 @@ describe(ItemLookupTableSpreadsheetRowCellCommandExecuter.name, () => {
   const row1 = new ViewRow();
   const row2 = new ViewRow();
   const rows = [row1, row2];
-  const itemLookupTableRow1 = new ItemLookupTableRow ();
-  const itemLookupTableRow2 = new ItemLookupTableRow ();
+  const itemLookupTableRow1 = new ItemLookupTableRow();
+  const itemLookupTableRow2 = new ItemLookupTableRow();
   let ranges: SelectionCellRange[];
   let selection: ViewSelection;
 
@@ -37,25 +47,33 @@ describe(ItemLookupTableSpreadsheetRowCellCommandExecuter.name, () => {
   row1.dataItem = itemLookupTableRow1;
   row2.dataItem = itemLookupTableRow2;
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
-          imports: [
-            TranslocoTestingModule.forRoot({
-              langs: { en: {} },
-              translocoConfig: {
-                availableLangs: ['en'],
-                  defaultLang: 'en',
-              }
-            }),
-            TranslocoLocaleModule
-          ],
-      }).compileComponents();
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
+        TranslocoLocaleModule,
+      ],
+    }).compileComponents();
   });
 
   beforeEach(() => {
     viewState = new ViewState();
-    viewState.columns[0] = new ViewColumnInfo(FieldPath.nameof<ItemLookupTableRow>("itemCell"), "Item", DataType.Object);
-    viewState.columns[1] = new ViewColumnInfo(FieldPath.nameof<ItemLookupTableRow>("variableCells") + "[0]", "Item", DataType.Object);
+    viewState.columns[0] = new ViewColumnInfo(
+      FieldPath.nameof<ItemLookupTableRow>('itemCell'),
+      'Item',
+      DataType.Object
+    );
+    viewState.columns[1] = new ViewColumnInfo(
+      FieldPath.nameof<ItemLookupTableRow>('variableCells') + '[0]',
+      'Item',
+      DataType.Object
+    );
 
     // Mirror production wiring: the component shares a single UndoRedoStack between the
     // view-rec manager (which records changes) and the command executer (which reads
@@ -78,17 +96,24 @@ describe(ItemLookupTableSpreadsheetRowCellCommandExecuter.name, () => {
     snackbarService = TestBed.inject(SnackbarService);
     translation = TestBed.inject(TranslocoService);
     spreadsheetClipboard = new SpreadsheetClipboard();
-    subject = new ItemLookupTableSpreadsheetRowCellCommandExecuter(viewState, spreadsheetClipboard, undoRedoStack, snackbarService, translation, userAppSettingManager);
+    subject = new ItemLookupTableSpreadsheetRowCellCommandExecuter(
+      viewState,
+      spreadsheetClipboard,
+      undoRedoStack,
+      snackbarService,
+      translation,
+      userAppSettingManager
+    );
 
-    itemLookupTableRow1.itemCell = new ItemLookupTableItemCell("itemId1", "", "Item 1");
+    itemLookupTableRow1.itemCell = new ItemLookupTableItemCell('itemId1', '', 'Item 1');
     const vc1 = new ItemLookupTableVariableCell();
     vc1.setChoiceCode(123);
-    vc1.choiceName = "123 name";
+    vc1.choiceName = '123 name';
     itemLookupTableRow1.variableCells = [vc1];
-    itemLookupTableRow2.itemCell = new ItemLookupTableItemCell("itemId2", "", "Item 2");
+    itemLookupTableRow2.itemCell = new ItemLookupTableItemCell('itemId2', '', 'Item 2');
     const vc2 = new ItemLookupTableVariableCell();
     vc2.setChoiceCode(345);
-    vc2.choiceName = "345 name";
+    vc2.choiceName = '345 name';
     itemLookupTableRow2.variableCells = [vc2];
 
     // default to upper left cell
@@ -96,46 +121,55 @@ describe(ItemLookupTableSpreadsheetRowCellCommandExecuter.name, () => {
     selection = new ViewSelection();
     selection.ranges = ranges;
 
-    jest.spyOn(subject.viewState, "getRowAtIndex").mockImplementation((index) => rows[index]);
-    jest.spyOn(subject.viewState.viewTable, "getRowByIndex").mockImplementation((index) => rows[index]);
+    jest.spyOn(subject.viewState, 'getRowAtIndex').mockImplementation((index) => rows[index]);
+    jest.spyOn(subject.viewState.viewTable, 'getRowByIndex').mockImplementation((index) => rows[index]);
   });
 
   describe('queryFilldown', () => {
-    it("should query Filldown and fail if only one cell selected", () => {
+    it('should query Filldown and fail if only one cell selected', () => {
       let state = new CommandState();
-      jest.spyOn(subject.viewState, "getSelection").mockReturnValue(selection);
-      jest.spyOn(subject.viewState, "getSelectedCellIndexes").mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
+      jest.spyOn(subject.viewState, 'getSelection').mockReturnValue(selection);
+      jest.spyOn(subject.viewState, 'getSelectedCellIndexes').mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
       expect(subject.queryFilldown(state)).toBeFalsy();
     });
 
-    it("should query Filldown fail if not the itemCell column", () => {
+    it('should query Filldown fail if not the itemCell column', () => {
       ranges[0] = SelectionCellRange.createCellSelection(0, 1, 1, 1);
-      jest.spyOn(subject.viewState, "getSelection").mockReturnValue(selection);
-      jest.spyOn(subject.viewState, "getSelectedCellIndexes").mockReturnValue([{ rowIndex: 0, colIndex: 1 }, { rowIndex: 1, colIndex: 1 }]);
+      jest.spyOn(subject.viewState, 'getSelection').mockReturnValue(selection);
+      jest.spyOn(subject.viewState, 'getSelectedCellIndexes').mockReturnValue([
+        { rowIndex: 0, colIndex: 1 },
+        { rowIndex: 1, colIndex: 1 },
+      ]);
       let state = new CommandState(true);
       expect(subject.queryFilldown(state)).toBeTruthy();
-    });  
-    it("should query Filldown succeed", () => {
+    });
+    it('should query Filldown succeed', () => {
       ranges[0] = SelectionCellRange.createCellSelection(0, 0, 1, 0);
-      jest.spyOn(subject.viewState, "getSelection").mockReturnValue(selection);
-      jest.spyOn(subject.viewState, "getSelectedCellIndexes").mockReturnValue([{ rowIndex: 0, colIndex: 0 }, { rowIndex: 1, colIndex: 0 }]);
+      jest.spyOn(subject.viewState, 'getSelection').mockReturnValue(selection);
+      jest.spyOn(subject.viewState, 'getSelectedCellIndexes').mockReturnValue([
+        { rowIndex: 0, colIndex: 0 },
+        { rowIndex: 1, colIndex: 0 },
+      ]);
       let state = new CommandState(true);
       expect(subject.queryFilldown(state)).toBeTruthy();
-    });      
+    });
   });
 
   describe('executeFilldown', () => {
-    it("should execute Filldown and fail if only one cell selected", () => {
-      jest.spyOn(subject.viewState, "getSelection").mockReturnValue(selection);
-      jest.spyOn(subject.viewState, "getSelectedCellIndexes").mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
+    it('should execute Filldown and fail if only one cell selected', () => {
+      jest.spyOn(subject.viewState, 'getSelection').mockReturnValue(selection);
+      jest.spyOn(subject.viewState, 'getSelectedCellIndexes').mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
       expect(subject.executeFilldown()).toBeFalsy();
     });
 
-    it("should executeFilldown and succeed", () => {
+    it('should executeFilldown and succeed', () => {
       ranges[0] = SelectionCellRange.createCellSelection(0, 0, 1, 0);
-      jest.spyOn(subject.viewState, "getSelection").mockReturnValue(selection);
-      jest.spyOn(subject.viewState, "getSelectedCellIndexes").mockReturnValue([{ rowIndex: 0, colIndex: 0 }, { rowIndex: 1, colIndex: 0 }]);
-      
+      jest.spyOn(subject.viewState, 'getSelection').mockReturnValue(selection);
+      jest.spyOn(subject.viewState, 'getSelectedCellIndexes').mockReturnValue([
+        { rowIndex: 0, colIndex: 0 },
+        { rowIndex: 1, colIndex: 0 },
+      ]);
+
       let cellvalueid = itemLookupTableRow1.itemCell.itemId;
 
       subject.executeFilldown();
@@ -161,21 +195,21 @@ describe(ItemLookupTableSpreadsheetRowCellCommandExecuter.name, () => {
     // behavior itself is a product change outside the scope of this UT-coverage work.
     it.failing('should fill all rows below from a single selected Item cell down to the end', () => {
       ranges[0] = SelectionCellRange.createCellSelection(0, 0, 0, 0); // single top Item cell
-      jest.spyOn(subject.viewState, "getSelection").mockReturnValue(selection);
-      jest.spyOn(subject.viewState, "getSelectedCellIndexes").mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
+      jest.spyOn(subject.viewState, 'getSelection').mockReturnValue(selection);
+      jest.spyOn(subject.viewState, 'getSelectedCellIndexes').mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
 
-      itemLookupTableRow1.itemCell = new ItemLookupTableItemCell("itemId1", "", "Item 1");
-      itemLookupTableRow2.itemCell = new ItemLookupTableItemCell("", "", "");
+      itemLookupTableRow1.itemCell = new ItemLookupTableItemCell('itemId1', '', 'Item 1');
+      itemLookupTableRow2.itemCell = new ItemLookupTableItemCell('', '', '');
 
       const result = subject.executeFilldown();
 
       expect(result).toBe(true);
-      expect(itemLookupTableRow2.itemCell.itemId).toBe("itemId1");
+      expect(itemLookupTableRow2.itemCell.itemId).toBe('itemId1');
     });
   });
 
   describe('executeClipboardPasteInsert', () => {
-    it("should query and execute paste Insert", () => {
+    it('should query and execute paste Insert', () => {
       let state = new CommandState(true);
       expect(subject.queryClipboardPasteInsert(state)).toBeFalsy();
       expect(subject.executeClipboardPasteInsert()).toBeFalsy();
@@ -183,7 +217,7 @@ describe(ItemLookupTableSpreadsheetRowCellCommandExecuter.name, () => {
   });
 
   describe('executeExpandAllRows', () => {
-    it("should query and execute executeExpandAllRows", () => {
+    it('should query and execute executeExpandAllRows', () => {
       let state = new CommandState(true);
       expect(subject.queryExpandAllRows(state)).toBeFalsy();
       expect(subject.executeExpandAllRows()).toBeTruthy();
@@ -191,7 +225,7 @@ describe(ItemLookupTableSpreadsheetRowCellCommandExecuter.name, () => {
   });
 
   describe('executeCollapseAllRows', () => {
-    it("should query and execute executeCollapseAllRows", () => {
+    it('should query and execute executeCollapseAllRows', () => {
       let state = new CommandState(true);
       expect(subject.queryCollapseAllRows(state)).toBeFalsy();
       expect(subject.executeCollapseAllRows()).toBeTruthy();
@@ -199,20 +233,20 @@ describe(ItemLookupTableSpreadsheetRowCellCommandExecuter.name, () => {
   });
 
   describe('queryDelete', () => {
-    it("should queryDelete Cell and fail", () => {
+    it('should queryDelete Cell and fail', () => {
       let state = new CommandState();
-      jest.spyOn(subject.viewState, "getSelection").mockReturnValue(selection);
-      jest.spyOn(subject.viewState, "getSelectedCellIndexes").mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
-      
+      jest.spyOn(subject.viewState, 'getSelection').mockReturnValue(selection);
+      jest.spyOn(subject.viewState, 'getSelectedCellIndexes').mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
+
       let canDelete = subject.queryDelete(state);
       expect(canDelete).toBeTruthy();
     });
 
-    it("should queryDelete Cell", () => {
+    it('should queryDelete Cell', () => {
       let state = new CommandState();
-      jest.spyOn(subject.viewState, "getSelection").mockReturnValue(selection);
-      jest.spyOn(subject.viewState, "getSelectedCellIndexes").mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
-      
+      jest.spyOn(subject.viewState, 'getSelection').mockReturnValue(selection);
+      jest.spyOn(subject.viewState, 'getSelectedCellIndexes').mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
+
       let canDelete = subject.queryDelete(state);
       expect(canDelete).toBeTruthy();
     });
@@ -220,26 +254,26 @@ describe(ItemLookupTableSpreadsheetRowCellCommandExecuter.name, () => {
     it('should be false when a selected row is not an ItemLookupTableRow', () => {
       const foreignRow = new ViewRow();
       foreignRow.dataItem = {} as any; // a data-item row whose item is NOT an ItemLookupTableRow
-      jest.spyOn(subject.viewState, "getSelection").mockReturnValue(selection);
-      jest.spyOn(subject.viewState, "getSelectedCellIndexes").mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
-      jest.spyOn(subject.viewState.viewTable, "getRowByIndex").mockReturnValue(foreignRow);
+      jest.spyOn(subject.viewState, 'getSelection').mockReturnValue(selection);
+      jest.spyOn(subject.viewState, 'getSelectedCellIndexes').mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
+      jest.spyOn(subject.viewState.viewTable, 'getRowByIndex').mockReturnValue(foreignRow);
 
       expect(subject.queryDelete(new CommandState())).toBe(false);
     });
 
     it('should be false when the selected column has no column info', () => {
-      jest.spyOn(subject.viewState, "getSelection").mockReturnValue(selection);
-      jest.spyOn(subject.viewState, "getSelectedCellIndexes").mockReturnValue([{ rowIndex: 0, colIndex: 99 }]);
+      jest.spyOn(subject.viewState, 'getSelection').mockReturnValue(selection);
+      jest.spyOn(subject.viewState, 'getSelectedCellIndexes').mockReturnValue([{ rowIndex: 0, colIndex: 99 }]);
 
       expect(subject.queryDelete(new CommandState())).toBe(false);
     });
   });
 
   describe('executeDelete', () => {
-    it("should query and execute Delete Cell", () => {
+    it('should query and execute Delete Cell', () => {
       let state = new CommandState(true);
-      jest.spyOn(subject.viewState, "getSelection").mockReturnValue(selection);
-      jest.spyOn(subject.viewState, "getSelectedCellIndexes").mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
+      jest.spyOn(subject.viewState, 'getSelection').mockReturnValue(selection);
+      jest.spyOn(subject.viewState, 'getSelectedCellIndexes').mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
 
       expect(subject.executeDelete()).toBeTruthy();
       expect(itemLookupTableRow1.itemCell.itemId).toBeFalsy();
@@ -248,17 +282,17 @@ describe(ItemLookupTableSpreadsheetRowCellCommandExecuter.name, () => {
     it('should be a no-op when delete is not allowed for the selection', () => {
       // a column-1 (variable) selection is not an item-cell selection -> queryDelete is false
       ranges[0] = SelectionCellRange.createCellSelection(0, 1, 1, 1);
-      jest.spyOn(subject.viewState, "getSelection").mockReturnValue(selection);
-      jest.spyOn(subject.viewState, "getSelectedCellIndexes").mockReturnValue([{ rowIndex: 0, colIndex: 1 }]);
-      const applySpy = jest.spyOn(subject.viewState, "applyUserChange");
+      jest.spyOn(subject.viewState, 'getSelection').mockReturnValue(selection);
+      jest.spyOn(subject.viewState, 'getSelectedCellIndexes').mockReturnValue([{ rowIndex: 0, colIndex: 1 }]);
+      const applySpy = jest.spyOn(subject.viewState, 'applyUserChange');
 
       expect(subject.executeDelete()).toBe(true);
       expect(applySpy).not.toHaveBeenCalled();
     });
 
-    it("should push an undoable entry onto the undo/redo stack", () => {
-      jest.spyOn(subject.viewState, "getSelection").mockReturnValue(selection);
-      jest.spyOn(subject.viewState, "getSelectedCellIndexes").mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
+    it('should push an undoable entry onto the undo/redo stack', () => {
+      jest.spyOn(subject.viewState, 'getSelection').mockReturnValue(selection);
+      jest.spyOn(subject.viewState, 'getSelectedCellIndexes').mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
 
       expect(undoRedoStack.canUndo).toBeFalsy();
 
@@ -269,10 +303,10 @@ describe(ItemLookupTableSpreadsheetRowCellCommandExecuter.name, () => {
       expect(undoRedoStack.indexForTest).toBeGreaterThan(0);
     });
 
-    it("should restore the deleted item when the delete is undone", () => {
-      jest.spyOn(subject.viewState, "getSelection").mockReturnValue(selection);
-      jest.spyOn(subject.viewState, "getSelectedCellIndexes").mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
-      jest.spyOn(subject.viewState, "gridSelectionChangedHandler").mockImplementation(() => {});
+    it('should restore the deleted item when the delete is undone', () => {
+      jest.spyOn(subject.viewState, 'getSelection').mockReturnValue(selection);
+      jest.spyOn(subject.viewState, 'getSelectedCellIndexes').mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
+      jest.spyOn(subject.viewState, 'gridSelectionChangedHandler').mockImplementation(() => {});
 
       const originalItemId = itemLookupTableRow1.itemCell.itemId;
 
@@ -287,10 +321,10 @@ describe(ItemLookupTableSpreadsheetRowCellCommandExecuter.name, () => {
       expect(itemLookupTableRow1.itemCell.itemId).toBeFalsy();
     });
 
-    it("should not push an undo entry when the selected cell is already empty", () => {
-      itemLookupTableRow1.itemCell = new ItemLookupTableItemCell("", "", "");
-      jest.spyOn(subject.viewState, "getSelection").mockReturnValue(selection);
-      jest.spyOn(subject.viewState, "getSelectedCellIndexes").mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
+    it('should not push an undo entry when the selected cell is already empty', () => {
+      itemLookupTableRow1.itemCell = new ItemLookupTableItemCell('', '', '');
+      jest.spyOn(subject.viewState, 'getSelection').mockReturnValue(selection);
+      jest.spyOn(subject.viewState, 'getSelectedCellIndexes').mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
 
       subject.executeDelete();
 
@@ -299,10 +333,9 @@ describe(ItemLookupTableSpreadsheetRowCellCommandExecuter.name, () => {
   });
 
   describe('executeClipboardCut', () => {
-    it("should query and execute ClipboardCut Cell", () => {
-
-      jest.spyOn(subject.viewState, "getSelection").mockReturnValue(selection);
-      jest.spyOn(subject.viewState, "getSelectedCellIndexes").mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
+    it('should query and execute ClipboardCut Cell', () => {
+      jest.spyOn(subject.viewState, 'getSelection').mockReturnValue(selection);
+      jest.spyOn(subject.viewState, 'getSelectedCellIndexes').mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
 
       let cellvalueid = itemLookupTableRow1.itemCell.itemId;
       let state = new CommandState(true);
@@ -317,17 +350,19 @@ describe(ItemLookupTableSpreadsheetRowCellCommandExecuter.name, () => {
       expect(undoRedoStack.canUndo).toBeTruthy();
     });
 
-    it("should handle thrown error on executeClipboardCut", () => {
-      let viewStateSpy = jest.spyOn(subject.viewState, "getSelection").mockReturnValue(throwError(() => new Error("error")) as any);
-      jest.spyOn(subject.viewState, "getSelectedCellIndexes").mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
+    it('should handle thrown error on executeClipboardCut', () => {
+      let viewStateSpy = jest
+        .spyOn(subject.viewState, 'getSelection')
+        .mockReturnValue(throwError(() => new Error('error')) as any);
+      jest.spyOn(subject.viewState, 'getSelectedCellIndexes').mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
 
       expect(subject.executeClipboardCut()).toBeFalsy();
     });
 
-    it("should query and execute ClipboardCopy", () => {
+    it('should query and execute ClipboardCopy', () => {
       const selection = { isSingleCell: true, isRowSelection: false } as any;
-      jest.spyOn(subject.viewState, "getSelection").mockReturnValue(selection);
-      jest.spyOn(subject.viewState, "getSelectedCellIndexes").mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
+      jest.spyOn(subject.viewState, 'getSelection').mockReturnValue(selection);
+      jest.spyOn(subject.viewState, 'getSelectedCellIndexes').mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
 
       expect(subject.executeClipboardCopy()).toBeFalsy();
 
@@ -338,19 +373,18 @@ describe(ItemLookupTableSpreadsheetRowCellCommandExecuter.name, () => {
     });
 
     it('should return false when the copy step does not complete', () => {
-      jest.spyOn(subject.viewState, "getSelection").mockReturnValue(selection);
-      jest.spyOn(subject.viewState, "getSelectedCellIndexes").mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
-      jest.spyOn(subject, "doClipboardCopyCells").mockReturnValue(false);
+      jest.spyOn(subject.viewState, 'getSelection').mockReturnValue(selection);
+      jest.spyOn(subject.viewState, 'getSelectedCellIndexes').mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
+      jest.spyOn(subject, 'doClipboardCopyCells').mockReturnValue(false);
 
       expect(subject.executeClipboardCut()).toBe(false);
     });
   });
 
   describe('executeClipboardCopy', () => {
-    it("should query and execute ClipboardCopy", () => {
-
-      jest.spyOn(subject.viewState, "getSelection").mockReturnValue(selection);
-      jest.spyOn(subject.viewState, "getSelectedCellIndexes").mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
+    it('should query and execute ClipboardCopy', () => {
+      jest.spyOn(subject.viewState, 'getSelection').mockReturnValue(selection);
+      jest.spyOn(subject.viewState, 'getSelectedCellIndexes').mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
 
       let cellvalueid = itemLookupTableRow1.itemCell.itemId;
 
@@ -364,16 +398,18 @@ describe(ItemLookupTableSpreadsheetRowCellCommandExecuter.name, () => {
       expect(clipcell.itemId).toBe(cellvalueid);
     });
 
-    it("should handle thrown error on executeClipboardCopy", () => {
-      let viewStateSpy = jest.spyOn(subject.viewState, "getSelection").mockReturnValue(throwError(() => new Error("error")) as any);
-      jest.spyOn(subject.viewState, "getSelectedCellIndexes").mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
+    it('should handle thrown error on executeClipboardCopy', () => {
+      let viewStateSpy = jest
+        .spyOn(subject.viewState, 'getSelection')
+        .mockReturnValue(throwError(() => new Error('error')) as any);
+      jest.spyOn(subject.viewState, 'getSelectedCellIndexes').mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
 
       expect(subject.executeClipboardCopy()).toBeFalsy();
     });
 
     it('should swallow exceptions and return false', () => {
-      jest.spyOn(subject.viewState, "getSelection").mockReturnValue(selection);
-      jest.spyOn(subject.viewState, "getSelectedCellIndexes").mockImplementation(() => {
+      jest.spyOn(subject.viewState, 'getSelection').mockReturnValue(selection);
+      jest.spyOn(subject.viewState, 'getSelectedCellIndexes').mockImplementation(() => {
         throw new Error('boom');
       });
 
@@ -381,70 +417,76 @@ describe(ItemLookupTableSpreadsheetRowCellCommandExecuter.name, () => {
     });
 
     it('should return false when the copy step does not complete', () => {
-      jest.spyOn(subject.viewState, "getSelection").mockReturnValue(selection);
-      jest.spyOn(subject.viewState, "getSelectedCellIndexes").mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
-      jest.spyOn(subject, "doClipboardCopyCells").mockReturnValue(false);
+      jest.spyOn(subject.viewState, 'getSelection').mockReturnValue(selection);
+      jest.spyOn(subject.viewState, 'getSelectedCellIndexes').mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
+      jest.spyOn(subject, 'doClipboardCopyCells').mockReturnValue(false);
 
       expect(subject.executeClipboardCopy()).toBe(false);
     });
   });
 
   describe('queryClipboardPaste', () => {
-    it("should fail query Clipboard Paste when no clip data", () => {
+    it('should fail query Clipboard Paste when no clip data', () => {
       subject.clipboard = new SpreadsheetClipboard();
-      jest.spyOn(subject.viewState, "getSelection").mockReturnValue(selection);
-      jest.spyOn(subject.viewState, "getSelectedCellIndexes").mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
+      jest.spyOn(subject.viewState, 'getSelection').mockReturnValue(selection);
+      jest.spyOn(subject.viewState, 'getSelectedCellIndexes').mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
 
       let state = new CommandState();
       expect(subject.queryClipboardPaste(state)).toBeFalsy();
     });
 
-    it("should fail query Clipboard Paste when clip data is not cell data", () => {
+    it('should fail query Clipboard Paste when clip data is not cell data', () => {
       subject.clipboard = new SpreadsheetClipboard();
-      subject.clipboard.clipboardRawTextEntry = "test";
-      jest.spyOn(subject.viewState, "getSelection").mockReturnValue(selection);
-      jest.spyOn(subject.viewState, "getSelectedCellIndexes").mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
+      subject.clipboard.clipboardRawTextEntry = 'test';
+      jest.spyOn(subject.viewState, 'getSelection').mockReturnValue(selection);
+      jest.spyOn(subject.viewState, 'getSelectedCellIndexes').mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
 
       let state = new CommandState();
       expect(subject.queryClipboardPaste(state)).toBeFalsy();
     });
 
-    it("should fail query Clipboard Paste when selection is not itemCell field", () => {
+    it('should fail query Clipboard Paste when selection is not itemCell field', () => {
       subject.clipboard = new SpreadsheetClipboard();
       const clipCell = new SpreadsheetClipboardCell(0, 0);
-      clipCell.value = new ItemLookupTableItemCell("itemId1", "", "Item 1");
+      clipCell.value = new ItemLookupTableItemCell('itemId1', '', 'Item 1');
 
       subject.clipboard.cellEntries = [clipCell];
       ranges[0] = SelectionCellRange.createCellSelection(0, 1, 1, 1);
-      jest.spyOn(subject.viewState, "getSelection").mockReturnValue(selection);
-      jest.spyOn(subject.viewState, "getSelectedCellIndexes").mockReturnValue([{ rowIndex: 0, colIndex: 1 }, { rowIndex: 1, colIndex: 1 }]);
+      jest.spyOn(subject.viewState, 'getSelection').mockReturnValue(selection);
+      jest.spyOn(subject.viewState, 'getSelectedCellIndexes').mockReturnValue([
+        { rowIndex: 0, colIndex: 1 },
+        { rowIndex: 1, colIndex: 1 },
+      ]);
       let state = new CommandState();
       expect(subject.queryClipboardPaste(state)).toBeFalsy();
     });
 
-    it("should fail query Clipboard Paste when clip data is not same shape as selection", () => {
+    it('should fail query Clipboard Paste when clip data is not same shape as selection', () => {
       subject.clipboard = new SpreadsheetClipboard();
       const clipCell = new SpreadsheetClipboardCell(0, 0);
-      clipCell.value = new ItemLookupTableItemCell("itemId1", "", "Item 1");
+      clipCell.value = new ItemLookupTableItemCell('itemId1', '', 'Item 1');
 
       subject.clipboard.cellEntries = [clipCell];
       ranges[0] = SelectionCellRange.createCellSelection(0, 0, 1, 0);
-      jest.spyOn(subject.viewState, "getSelection").mockReturnValue(selection);
-      jest.spyOn(subject.viewState, "getSelectedCellIndexes").mockReturnValue([{ rowIndex: 0, colIndex: 0 }, { rowIndex: 1, colIndex: 0 }]);
+      jest.spyOn(subject.viewState, 'getSelection').mockReturnValue(selection);
+      jest.spyOn(subject.viewState, 'getSelectedCellIndexes').mockReturnValue([
+        { rowIndex: 0, colIndex: 0 },
+        { rowIndex: 1, colIndex: 0 },
+      ]);
 
       let state = new CommandState();
       expect(subject.queryClipboardPaste(state)).toBeFalsy();
     });
 
-    it("should succeed query Clipboard Paste when selection matches data", () => {
+    it('should succeed query Clipboard Paste when selection matches data', () => {
       subject.clipboard = new SpreadsheetClipboard();
       const clipCell = new SpreadsheetClipboardCell(0, 0);
-      clipCell.value = new ItemLookupTableItemCell("itemId1", "", "Item 1");
+      clipCell.value = new ItemLookupTableItemCell('itemId1', '', 'Item 1');
 
       subject.clipboard.cellEntries = [clipCell];
       ranges[0] = SelectionCellRange.createCellSelection(0, 0, 0, 0);
-      jest.spyOn(subject.viewState, "getSelection").mockReturnValue(selection);
-      jest.spyOn(subject.viewState, "getSelectedCellIndexes").mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
+      jest.spyOn(subject.viewState, 'getSelection').mockReturnValue(selection);
+      jest.spyOn(subject.viewState, 'getSelectedCellIndexes').mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
 
       let state = new CommandState();
       expect(subject.queryClipboardPaste(state)).toBeTruthy();
@@ -453,11 +495,11 @@ describe(ItemLookupTableSpreadsheetRowCellCommandExecuter.name, () => {
     it('should not touch state when called without a CommandState', () => {
       subject.clipboard = new SpreadsheetClipboard();
       const clipCell = new SpreadsheetClipboardCell(0, 0);
-      clipCell.value = new ItemLookupTableItemCell("itemId1", "", "Item 1");
+      clipCell.value = new ItemLookupTableItemCell('itemId1', '', 'Item 1');
       subject.clipboard.cellEntries = [clipCell];
       ranges[0] = SelectionCellRange.createCellSelection(0, 0, 0, 0);
-      jest.spyOn(subject.viewState, "getSelection").mockReturnValue(selection);
-      jest.spyOn(subject.viewState, "getSelectedCellIndexes").mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
+      jest.spyOn(subject.viewState, 'getSelection').mockReturnValue(selection);
+      jest.spyOn(subject.viewState, 'getSelectedCellIndexes').mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
 
       expect(() => subject.queryClipboardPaste(undefined as any)).not.toThrow();
       expect(subject.queryClipboardPaste(undefined as any)).toBe(true);
@@ -466,34 +508,34 @@ describe(ItemLookupTableSpreadsheetRowCellCommandExecuter.name, () => {
     it('should be false when the clipboard cells are not item cells', () => {
       subject.clipboard = new SpreadsheetClipboard();
       const clipCell = new SpreadsheetClipboardCell(0, 0);
-      clipCell.value = "not-an-item-cell" as any; // not an ItemLookupTableItemCell
+      clipCell.value = 'not-an-item-cell' as any; // not an ItemLookupTableItemCell
       subject.clipboard.cellEntries = [clipCell];
       ranges[0] = SelectionCellRange.createCellSelection(0, 0, 0, 0);
-      jest.spyOn(subject.viewState, "getSelection").mockReturnValue(selection);
-      jest.spyOn(subject.viewState, "getSelectedCellIndexes").mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
+      jest.spyOn(subject.viewState, 'getSelection').mockReturnValue(selection);
+      jest.spyOn(subject.viewState, 'getSelectedCellIndexes').mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
 
       expect(subject.queryClipboardPaste(new CommandState())).toBe(false);
     });
   });
 
   describe('executeClipboardPaste', () => {
-    it("should succeed execute Clipboard Paste when selection matches data", () => {
+    it('should succeed execute Clipboard Paste when selection matches data', () => {
       subject.clipboard = new SpreadsheetClipboard();
       const clipCell = new SpreadsheetClipboardCell(0, 0);
-      clipCell.value = new ItemLookupTableItemCell("itemId1", "", "Item 1");
+      clipCell.value = new ItemLookupTableItemCell('itemId1', '', 'Item 1');
 
       subject.clipboard.cellEntries = [clipCell];
       ranges[0] = SelectionCellRange.createCellSelection(1, 0, 1, 0);
-      jest.spyOn(subject.viewState, "getSelection").mockReturnValue(selection);
-      jest.spyOn(subject.viewState, "getSelectedCellIndexes").mockReturnValue([{ rowIndex: 1, colIndex: 1 }]);
+      jest.spyOn(subject.viewState, 'getSelection').mockReturnValue(selection);
+      jest.spyOn(subject.viewState, 'getSelectedCellIndexes').mockReturnValue([{ rowIndex: 1, colIndex: 1 }]);
 
       subject.executeClipboardPaste();
-      expect(itemLookupTableRow2.itemCell.itemId).toBe("itemId1");
+      expect(itemLookupTableRow2.itemCell.itemId).toBe('itemId1');
     });
 
     it('should be a no-op when the clipboard has no cell data', () => {
       subject.clipboard = new SpreadsheetClipboard();
-      jest.spyOn(subject.viewState, "getSelection").mockReturnValue(selection);
+      jest.spyOn(subject.viewState, 'getSelection').mockReturnValue(selection);
 
       expect(subject.executeClipboardPaste()).toBe(false);
     });
@@ -501,11 +543,11 @@ describe(ItemLookupTableSpreadsheetRowCellCommandExecuter.name, () => {
     it('should report not-completed when no cell pastes', () => {
       subject.clipboard = new SpreadsheetClipboard();
       const clipCell = new SpreadsheetClipboardCell(0, 0);
-      clipCell.value = new ItemLookupTableItemCell("itemId1", "", "Item 1");
+      clipCell.value = new ItemLookupTableItemCell('itemId1', '', 'Item 1');
       subject.clipboard.cellEntries = [clipCell];
       ranges[0] = SelectionCellRange.createCellSelection(0, 0, 0, 0);
-      jest.spyOn(subject.viewState, "getSelection").mockReturnValue(selection);
-      jest.spyOn(subject, "checkAndPasteValueToCell").mockReturnValue(false);
+      jest.spyOn(subject.viewState, 'getSelection').mockReturnValue(selection);
+      jest.spyOn(subject, 'checkAndPasteValueToCell').mockReturnValue(false);
 
       expect(subject.executeClipboardPaste()).toBe(false);
     });
@@ -514,10 +556,10 @@ describe(ItemLookupTableSpreadsheetRowCellCommandExecuter.name, () => {
       subject.clipboard = new SpreadsheetClipboard();
       // clipboard cell at row 5 (non-zero) to exercise the minRow shift
       const clipCell = new SpreadsheetClipboardCell(5, 0);
-      clipCell.value = new ItemLookupTableItemCell("itemId1", "", "Item 1");
+      clipCell.value = new ItemLookupTableItemCell('itemId1', '', 'Item 1');
       subject.clipboard.cellEntries = [clipCell];
       ranges[0] = SelectionCellRange.createCellSelection(0, 0, 0, 0);
-      jest.spyOn(subject.viewState, "getSelection").mockReturnValue(selection);
+      jest.spyOn(subject.viewState, 'getSelection').mockReturnValue(selection);
 
       subject.executeClipboardPaste();
 
@@ -527,15 +569,15 @@ describe(ItemLookupTableSpreadsheetRowCellCommandExecuter.name, () => {
     it('should paste correctly on a second call without corrupting the result', () => {
       subject.clipboard = new SpreadsheetClipboard();
       const clipCell = new SpreadsheetClipboardCell(5, 0);
-      clipCell.value = new ItemLookupTableItemCell("itemId1", "", "Item 1");
+      clipCell.value = new ItemLookupTableItemCell('itemId1', '', 'Item 1');
       subject.clipboard.cellEntries = [clipCell];
       ranges[0] = SelectionCellRange.createCellSelection(1, 0, 1, 0);
-      jest.spyOn(subject.viewState, "getSelection").mockReturnValue(selection);
+      jest.spyOn(subject.viewState, 'getSelection').mockReturnValue(selection);
 
       subject.executeClipboardPaste();
       subject.executeClipboardPaste();
 
-      expect(itemLookupTableRow2.itemCell.itemId).toBe("itemId1");
+      expect(itemLookupTableRow2.itemCell.itemId).toBe('itemId1');
     });
   });
 
@@ -543,20 +585,20 @@ describe(ItemLookupTableSpreadsheetRowCellCommandExecuter.name, () => {
     it('should be false when a selected row is not an ItemLookupTableRow', () => {
       const foreignRow = new ViewRow();
       foreignRow.dataItem = {} as any;
-      jest.spyOn(subject.viewState, "getSelection").mockReturnValue(selection);
-      jest.spyOn(subject.viewState, "getSelectedCellIndexes").mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
-      jest.spyOn(subject.viewState.viewTable, "getRowByIndex").mockReturnValue(foreignRow);
+      jest.spyOn(subject.viewState, 'getSelection').mockReturnValue(selection);
+      jest.spyOn(subject.viewState, 'getSelectedCellIndexes').mockReturnValue([{ rowIndex: 0, colIndex: 0 }]);
+      jest.spyOn(subject.viewState.viewTable, 'getRowByIndex').mockReturnValue(foreignRow);
 
       expect(subject.queryClipboardCopy(new CommandState())).toBe(false);
     });
 
     it('queryClipboardCopy should be false when the selected column has no column info', () => {
-      jest.spyOn(subject.viewState, "getSelection").mockReturnValue(selection);
-      jest.spyOn(subject.viewState, "getSelectedCellIndexes").mockReturnValue([{ rowIndex: 0, colIndex: 99 }]);
+      jest.spyOn(subject.viewState, 'getSelection').mockReturnValue(selection);
+      jest.spyOn(subject.viewState, 'getSelectedCellIndexes').mockReturnValue([{ rowIndex: 0, colIndex: 99 }]);
 
       expect(subject.queryClipboardCopy(new CommandState())).toBe(false);
     });
-  });  
+  });
 
   describe('checkAndPasteValueToCell', () => {
     it('checkAndPasteValueToCell should return false when the target cell is not the item column', () => {
@@ -570,7 +612,9 @@ describe(ItemLookupTableSpreadsheetRowCellCommandExecuter.name, () => {
       const entry = new SpreadsheetClipboardCell(0, 0);
       entry.value = new ItemLookupTableItemCell('x', '', '');
 
-      expect(subject.checkAndPasteValueToCell(undefined as any, subject.viewState.columns[0] as any, entry)).toBe(false);
+      expect(subject.checkAndPasteValueToCell(undefined as any, subject.viewState.columns[0] as any, entry)).toBe(
+        false
+      );
     });
 
     it('should return false when there is no column info', () => {
@@ -582,7 +626,7 @@ describe(ItemLookupTableSpreadsheetRowCellCommandExecuter.name, () => {
 
     it('should return false when the value is not pasteable', () => {
       const entry = new SpreadsheetClipboardCell(0, 0);
-      entry.value = "not-an-item-cell" as any; // allowPaste resolves to false
+      entry.value = 'not-an-item-cell' as any; // allowPaste resolves to false
 
       expect(subject.checkAndPasteValueToCell(row1, subject.viewState.columns[0] as any, entry)).toBe(false);
     });
@@ -625,11 +669,23 @@ describe(ItemLookupTableSpreadsheetRowCellCommandExecuter.name, () => {
   describe('allowPasteToCell', () => {
     it('should be false for a non-item destination field', () => {
       const value = new ItemLookupTableItemCell('x', '', '');
-      expect(subject.allowPasteToCell(value, itemLookupTableRow1, FieldPath.nameof<ItemLookupTableRow>("variableCells") + "[0]")).toBe(false);
+      expect(
+        subject.allowPasteToCell(
+          value,
+          itemLookupTableRow1,
+          FieldPath.nameof<ItemLookupTableRow>('variableCells') + '[0]'
+        )
+      ).toBe(false);
     });
 
     it('should be false when the value is not an item cell', () => {
-      expect(subject.allowPasteToCell("not-an-item-cell" as any, itemLookupTableRow1, FieldPath.nameof<ItemLookupTableRow>("itemCell"))).toBe(false);
+      expect(
+        subject.allowPasteToCell(
+          'not-an-item-cell' as any,
+          itemLookupTableRow1,
+          FieldPath.nameof<ItemLookupTableRow>('itemCell')
+        )
+      ).toBe(false);
     });
   });
 });

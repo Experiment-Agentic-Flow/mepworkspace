@@ -2,8 +2,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
-import { TranslocoTestingModule } from "@jsverse/transloco";
-import { TranslocoLocaleModule } from "@jsverse/transloco-locale";
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { KeyboardEventKey } from '../../common/keyboard';
 import { ChipLiteDeleteComponent } from './chip-lite-delete.component';
 
@@ -12,22 +12,22 @@ describe('ChipLiteDeleteComponent', () => {
   let fixture: ComponentFixture<ChipLiteDeleteComponent>;
   let deleteSpy: jest.SpyInstance;
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ChipLiteDeleteComponent,
-        FormsModule, RouterTestingModule,
+      imports: [
+        ChipLiteDeleteComponent,
+        FormsModule,
+        RouterTestingModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
-        TranslocoLocaleModule
+        TranslocoLocaleModule,
       ],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 
@@ -86,5 +86,4 @@ describe('ChipLiteDeleteComponent', () => {
       expect(deleteSpy).not.toHaveBeenCalled();
     });
   });
-
 });

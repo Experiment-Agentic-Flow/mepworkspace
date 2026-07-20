@@ -13,7 +13,7 @@ import { AutoCompleteComponent } from '../../autoComplete/auto-complete.componen
   selector: 'twineworkspace-change-filter',
   templateUrl: './change-filter.component.html',
   styleUrls: ['./change-filter.component.css'],
-  imports: [TranslocoDirective, ClickOnEnterOrSpaceDirective, NgClass, AutoCompleteComponent]
+  imports: [TranslocoDirective, ClickOnEnterOrSpaceDirective, NgClass, AutoCompleteComponent],
 })
 export class ChangeFilterComponent {
   private _group: ChangeHistoryGroup;
@@ -24,14 +24,14 @@ export class ChangeFilterComponent {
     this.filterProvider.reloadSuggestions();
   }
   get group() {
-    return this._group
+    return this._group;
   }
 
   @Output() sortChanged = new EventEmitter<string>();
   @Output() filterSelected = new EventEmitter<string>();
 
   filterLogic = new TextInputLogic();
-  filterProvider = new NameSearchProvider<{id: string, name: string}>();
+  filterProvider = new NameSearchProvider<{ id: string; name: string }>();
 
   toggleSortDirection(value: boolean) {
     if (this._group.ascending !== value) {
@@ -46,7 +46,7 @@ export class ChangeFilterComponent {
   }
 
   onFilterSelected(filterSelected: SuggestionSelection) {
-    const filter = (filterSelected.suggestion as NameSearchType<{id: string, name: string}>).getValue();
+    const filter = (filterSelected.suggestion as NameSearchType<{ id: string; name: string }>).getValue();
     this.filterLogic.value = Object.throwIfUndefined(filter.name);
     this.onFilter(filter.id);
   }

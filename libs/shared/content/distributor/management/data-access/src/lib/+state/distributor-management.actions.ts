@@ -6,7 +6,7 @@ import {
   ErpVendorResponse,
   Paginated,
   RelationshipResponse,
-  UpdateRelationshipRequest
+  UpdateRelationshipRequest,
 } from '@hcworkspace/shared/content/distributor/management/model';
 
 export enum ContractorActionTypes {
@@ -28,7 +28,7 @@ export enum RelationshipActionType {
   LoadRelationships = '[Relationship Manager] Load Relationships',
   LoadRelationshipsSuccess = '[Relationship Manager] Load Relationships Success',
   LoadRelationshipsFailure = '[Relationship Manager] Load Relationships Failure',
-  SelectedRelationship = '[Relationship Manager] Selected Relationship'
+  SelectedRelationship = '[Relationship Manager] Selected Relationship',
 }
 
 export enum ContactActionType {
@@ -43,42 +43,87 @@ export enum ContactActionType {
   DeleteContactFailure = '[Relationship Manager] Delete Contact Failure',
 }
 
-export const loadRelationships = createAction(RelationshipActionType.LoadRelationships,  props<{pageNumber: number; pageSize: number, status: string }>());
+export const loadRelationships = createAction(
+  RelationshipActionType.LoadRelationships,
+  props<{ pageNumber: number; pageSize: number; status: string }>()
+);
 
 export const loadRelationshipsSuccess = createAction(
   RelationshipActionType.LoadRelationshipsSuccess,
   props<{ relationships: Paginated<RelationshipResponse> }>()
 );
 
-export const loadRelationshipsFailure = createAction(RelationshipActionType.LoadRelationshipsFailure, props<{ errorMessage: any }>());
+export const loadRelationshipsFailure = createAction(
+  RelationshipActionType.LoadRelationshipsFailure,
+  props<{ errorMessage: any }>()
+);
 
-export const loadErpVendors = createAction(ContractorActionTypes.LoadErpVendors, props<{ pageNumber: number; pageSize: number }>());
+export const loadErpVendors = createAction(
+  ContractorActionTypes.LoadErpVendors,
+  props<{ pageNumber: number; pageSize: number }>()
+);
 
-export const loadErpVendorsSuccess = createAction(ContractorActionTypes.LoadErpVendorsSuccess, props<{ erpVendors: Paginated<ErpVendorResponse> }>());
+export const loadErpVendorsSuccess = createAction(
+  ContractorActionTypes.LoadErpVendorsSuccess,
+  props<{ erpVendors: Paginated<ErpVendorResponse> }>()
+);
 
-export const loadErpVendorsFailure = createAction(ContractorActionTypes.LoadErpVendorsFailure, props<{ errorMessage: any }>());
+export const loadErpVendorsFailure = createAction(
+  ContractorActionTypes.LoadErpVendorsFailure,
+  props<{ errorMessage: any }>()
+);
 
-export const updateRelationship = createAction(RelationshipActionType.UpdateRelationship, props<{ relationshipId: string; operations: UpdateRelationshipRequest[] }>());
+export const updateRelationship = createAction(
+  RelationshipActionType.UpdateRelationship,
+  props<{ relationshipId: string; operations: UpdateRelationshipRequest[] }>()
+);
 
 export const updateRelationshipSuccess = createAction(RelationshipActionType.UpdateRelationshipSuccess);
 
-export const updateRelationshipFailure = createAction(RelationshipActionType.UpdateRelationshipFailure, props<{ errorMessage: any }>());
+export const updateRelationshipFailure = createAction(
+  RelationshipActionType.UpdateRelationshipFailure,
+  props<{ errorMessage: any }>()
+);
 
-export const createRelationship = createAction(RelationshipActionType.CreateRelationship, props<{ createRelationshipRequest: CreateRelationshipRequest }>());
+export const createRelationship = createAction(
+  RelationshipActionType.CreateRelationship,
+  props<{ createRelationshipRequest: CreateRelationshipRequest }>()
+);
 
-export const createRelationshipSuccess = createAction(RelationshipActionType.CreateRelationshipSuccess, props<{ relationshipId: string }>());
+export const createRelationshipSuccess = createAction(
+  RelationshipActionType.CreateRelationshipSuccess,
+  props<{ relationshipId: string }>()
+);
 
-export const createRelationshipFailure = createAction(RelationshipActionType.CreateRelationshipFailure, props<{ errorMessage: any }>());
+export const createRelationshipFailure = createAction(
+  RelationshipActionType.CreateRelationshipFailure,
+  props<{ errorMessage: any }>()
+);
 
-export const deleteRelationship = createAction(RelationshipActionType.DeleteRelationship, props<{ relationshipId: string }>());
+export const deleteRelationship = createAction(
+  RelationshipActionType.DeleteRelationship,
+  props<{ relationshipId: string }>()
+);
 
-export const deleteRelationshipSuccess = createAction(RelationshipActionType.DeleteRelationshipSuccess, props<{ relationshipId: string }>());
+export const deleteRelationshipSuccess = createAction(
+  RelationshipActionType.DeleteRelationshipSuccess,
+  props<{ relationshipId: string }>()
+);
 
-export const deleteRelationshipFailure = createAction(RelationshipActionType.DeleteRelationshipFailure, props<{ errorMessage: any }>());
+export const deleteRelationshipFailure = createAction(
+  RelationshipActionType.DeleteRelationshipFailure,
+  props<{ errorMessage: any }>()
+);
 
-export const selectedRelationship = createAction(RelationshipActionType.SelectedRelationship, props<{ selectedRelationship: any }>());
+export const selectedRelationship = createAction(
+  RelationshipActionType.SelectedRelationship,
+  props<{ selectedRelationship: any }>()
+);
 
-export const loadContacts = createAction(ContactActionType.LoadContacts,  props<{pageNumber: number; pageSize: number, distributorId: string }>());
+export const loadContacts = createAction(
+  ContactActionType.LoadContacts,
+  props<{ pageNumber: number; pageSize: number; distributorId: string }>()
+);
 
 export const loadContactsSuccess = createAction(
   ContactActionType.LoadContactsSuccess,
@@ -87,14 +132,29 @@ export const loadContactsSuccess = createAction(
 
 export const loadContactsFailure = createAction(ContactActionType.LoadContactsFailure, props<{ errorMessage: any }>());
 
-export const createContact = createAction(ContactActionType.CreateContact, props<{ createContactRequest: CreateContactRequest }>());
+export const createContact = createAction(
+  ContactActionType.CreateContact,
+  props<{ createContactRequest: CreateContactRequest }>()
+);
 
-export const createContactSuccess = createAction(ContactActionType.CreateContactSuccess, props<{ contactId: string }>());
+export const createContactSuccess = createAction(
+  ContactActionType.CreateContactSuccess,
+  props<{ contactId: string }>()
+);
 
-export const createContactFailure = createAction(ContactActionType.CreateContactFailure, props<{ errorMessage: any }>());
+export const createContactFailure = createAction(
+  ContactActionType.CreateContactFailure,
+  props<{ errorMessage: any }>()
+);
 
 export const deleteContact = createAction(ContactActionType.DeleteContact, props<{ contactId: string }>());
 
-export const deleteContactSuccess = createAction(ContactActionType.DeleteContactSuccess, props<{ contactId: string }>());
+export const deleteContactSuccess = createAction(
+  ContactActionType.DeleteContactSuccess,
+  props<{ contactId: string }>()
+);
 
-export const deleteContactFailure = createAction(ContactActionType.DeleteContactFailure, props<{ errorMessage: any }>());
+export const deleteContactFailure = createAction(
+  ContactActionType.DeleteContactFailure,
+  props<{ errorMessage: any }>()
+);

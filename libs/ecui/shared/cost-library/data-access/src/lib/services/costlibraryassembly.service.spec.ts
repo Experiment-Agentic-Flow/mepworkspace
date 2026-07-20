@@ -14,7 +14,7 @@ describe(CostLibraryAssemblyService.name, () => {
     jest.resetAllMocks();
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [{ provide: CostLibraryConfig, useFactory: () => config }]
+      providers: [{ provide: CostLibraryConfig, useFactory: () => config }],
     });
     service = TestBed.inject(CostLibraryAssemblyService);
     httpTestingController = TestBed.inject(HttpTestingController);
@@ -25,7 +25,8 @@ describe(CostLibraryAssemblyService.name, () => {
   });
 
   describe('component creation', () => {
-    it('should be created', () => { // COVERAGE_ONLY
+    it('should be created', () => {
+      // COVERAGE_ONLY
       expect(service).toBeTruthy();
     });
   });
@@ -37,7 +38,7 @@ describe(CostLibraryAssemblyService.name, () => {
       const mockResponse = { inUse: false };
       const results = [];
 
-      service.checkWbsIsInUse(wbsIds).subscribe(result => results.push(result));
+      service.checkWbsIsInUse(wbsIds).subscribe((result) => results.push(result));
 
       const testRequest = httpTestingController.expectOne(expectedUrl);
       testRequest.flush(mockResponse);
@@ -58,7 +59,7 @@ describe(CostLibraryAssemblyService.name, () => {
       const mockResponse = { result: true };
       const results = [];
 
-      service.deleteImage(formData).subscribe(result => results.push(result));
+      service.deleteImage(formData).subscribe((result) => results.push(result));
 
       const testRequest = httpTestingController.expectOne(expectedUrl);
       testRequest.flush(mockResponse);
@@ -78,7 +79,7 @@ describe(CostLibraryAssemblyService.name, () => {
       const mockResponse = 'uploaded-image-url';
       const results = [];
 
-      service.uploadImage(formData).subscribe(result => results.push(result));
+      service.uploadImage(formData).subscribe((result) => results.push(result));
 
       const testRequest = httpTestingController.expectOne(expectedUrl);
       testRequest.flush(mockResponse);
@@ -98,7 +99,7 @@ describe(CostLibraryAssemblyService.name, () => {
       const mockResponse = [1, 2, 3];
       const results = [];
 
-      service.downloadImage(imgId).subscribe(result => results.push(result));
+      service.downloadImage(imgId).subscribe((result) => results.push(result));
 
       const testRequest = httpTestingController.expectOne(expectedUrl);
       testRequest.flush(mockResponse);

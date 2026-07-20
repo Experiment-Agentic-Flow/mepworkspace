@@ -5,9 +5,9 @@
     height="calc(100% - 15px)"
     [searchEnabled]="true"
     searchExpr="name"
-    [searchEditorOptions]="{ 
+    [searchEditorOptions]="{
       placeholder: t('search'),
-      inputAttr: { 'aria-label': t('search') } 
+      inputAttr: { 'aria-label': t('search') },
     }"
     selectionMode="single"
     (onItemClick)="onDrawingSelected($event)"

@@ -34,7 +34,7 @@ export class UnitOfMeasureToFrom {
     if (toCode) {
       definition += multChar + toCode;
       if (this.toPower) {
-        definition += "^" + this.toPower;
+        definition += '^' + this.toPower;
       }
 
       definition += divChar + fromFactor;

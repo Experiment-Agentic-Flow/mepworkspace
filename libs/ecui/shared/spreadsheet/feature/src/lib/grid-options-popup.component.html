@@ -1,30 +1,74 @@
-<div class="w-100 h-100" style="padding: 16px" *transloco="let tl; read: 'spreadsheet.options'" id="grid-options" tabindex="-1" (keydown)="onKeyDown($event)">
+<div
+  class="w-100 h-100"
+  style="padding: 16px"
+  *transloco="let tl; read: 'spreadsheet.options'"
+  id="grid-options"
+  tabindex="-1"
+  (keydown)="onKeyDown($event)"
+>
   <div class="row">
-    <div class="modal-title">{{titleText}}</div>
+    <div class="modal-title">{{ titleText }}</div>
   </div>
 
   <div class="row">
-    <div class="modal-heading" style="padding-top: 10px;">{{rowHeightText}}</div>
+    <div class="modal-heading" style="padding-top: 10px">{{ rowHeightText }}</div>
   </div>
 
-  <div class="row p-2 align-items-center" style="font-size: 12pt;" (click)="changeRowHeight(rowHeightThinEnum)">
-    <input class="col-auto pl-3 pr-4" type="radio" id="thin-row-height" name="rowHeight" value="thin" [checked]="gridOptions?.rowHeight === rowHeightThinEnum">
-    <label class="col-auto pl-3 pr-4" for="thin">{{thinText}}</label>
+  <div class="row p-2 align-items-center" style="font-size: 12pt" (click)="changeRowHeight(rowHeightThinEnum)">
+    <input
+      class="col-auto pl-3 pr-4"
+      type="radio"
+      id="thin-row-height"
+      name="rowHeight"
+      value="thin"
+      [checked]="gridOptions?.rowHeight === rowHeightThinEnum"
+    />
+    <label class="col-auto pl-3 pr-4" for="thin">{{ thinText }}</label>
   </div>
-  <div class="row p-2 align-items-center" style="font-size: 12pt;" (click)="changeRowHeight(rowHeightMediumEnum)">
-    <input class="col-auto pl-3 pr-4" type="radio" id="medium-row-height" name="rowHeight" value="medium" [checked]="gridOptions?.rowHeight === rowHeightMediumEnum">
-    <label class="col-auto pl-3 pr-4" for="medium">{{mediumText}}</label>
+  <div class="row p-2 align-items-center" style="font-size: 12pt" (click)="changeRowHeight(rowHeightMediumEnum)">
+    <input
+      class="col-auto pl-3 pr-4"
+      type="radio"
+      id="medium-row-height"
+      name="rowHeight"
+      value="medium"
+      [checked]="gridOptions?.rowHeight === rowHeightMediumEnum"
+    />
+    <label class="col-auto pl-3 pr-4" for="medium">{{ mediumText }}</label>
   </div>
-  <div class="row p-2 align-items-center" style="font-size: 12pt;" (click)="changeRowHeight(rowHeightTallEnum)">
-    <input class="col-auto pl-3 pr-4" type="radio" id="tall-row-height" name="rowHeight" value="tall" [checked]="gridOptions?.rowHeight === rowHeightTallEnum">
-    <label class="col-auto pl-3 pr-4" for="tall">{{tallText}}</label>
+  <div class="row p-2 align-items-center" style="font-size: 12pt" (click)="changeRowHeight(rowHeightTallEnum)">
+    <input
+      class="col-auto pl-3 pr-4"
+      type="radio"
+      id="tall-row-height"
+      name="rowHeight"
+      value="tall"
+      [checked]="gridOptions?.rowHeight === rowHeightTallEnum"
+    />
+    <label class="col-auto pl-3 pr-4" for="tall">{{ tallText }}</label>
   </div>
 
-  <div id="{{id}}-buttons" class="modal-footer flex-row d-flex justify-content-between" style="margin-top: 40px">
-    <primary-button [text]="cancelText" (onButton)="onCancel()" isButtonMedium="true" width="112px"
-      height="32px" borderRadius="2px" isColorChanged="true" [id]="id + '-cancel'"></primary-button>
+  <div id="{{ id }}-buttons" class="modal-footer flex-row d-flex justify-content-between" style="margin-top: 40px">
+    <primary-button
+      [text]="cancelText"
+      (onButton)="onCancel()"
+      isButtonMedium="true"
+      width="112px"
+      height="32px"
+      borderRadius="2px"
+      isColorChanged="true"
+      [id]="id + '-cancel'"
+    ></primary-button>
 
-    <primary-button [text]="okText" [disabled]="okDisabled" (onButton)="onOk()" isButtonMedium="true"
-      width="112px" height="32px" borderRadius="2px" [id]="id + '-ok'"></primary-button>
+    <primary-button
+      [text]="okText"
+      [disabled]="okDisabled"
+      (onButton)="onOk()"
+      isButtonMedium="true"
+      width="112px"
+      height="32px"
+      borderRadius="2px"
+      [id]="id + '-ok'"
+    ></primary-button>
   </div>
 </div>

@@ -9,21 +9,22 @@ describe(SearchbarComponent.name, () => {
   let component: SearchbarComponent;
   let fixture: ComponentFixture<SearchbarComponent>;
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     jest.resetAllMocks();
     await TestBed.configureTestingModule({
-      imports: [SearchbarComponent, RouterTestingModule, UtilsCommonModule,
+      imports: [
+        SearchbarComponent,
+        RouterTestingModule,
+        UtilsCommonModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
       ],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 
@@ -34,7 +35,8 @@ describe(SearchbarComponent.name, () => {
   });
 
   describe('component creation', () => {
-    it('should create', () => { // COVERAGE_ONLY
+    it('should create', () => {
+      // COVERAGE_ONLY
       expect(component).toBeTruthy();
     });
   });
@@ -84,28 +86,28 @@ describe(SearchbarComponent.name, () => {
 
   describe('addToRecentText', () => {
     it('should move an existing recent text to the front when it is added again', () => {
-      let recentTexts = ["hello", "goodbye"];
+      let recentTexts = ['hello', 'goodbye'];
       component.recentSearchSource = component.loadRecentSearchSource(recentTexts);
-      component.addToRecentText("goodbye");
+      component.addToRecentText('goodbye');
       recentTexts = component.getRecentTextsFromSource();
-      expect(recentTexts[0]).toBe("goodbye");
+      expect(recentTexts[0]).toBe('goodbye');
       expect(recentTexts).toHaveLength(2);
     });
 
     it('should prepend a new recent text when recent items are already loaded', () => {
-      let recentTexts = ["hello", "goodbye"];
+      let recentTexts = ['hello', 'goodbye'];
       component.recentSearchSource = component.loadRecentSearchSource(recentTexts);
-      component.addToRecentText("first");
+      component.addToRecentText('first');
       recentTexts = component.getRecentTextsFromSource();
-      expect(recentTexts[0]).toBe("first");
+      expect(recentTexts[0]).toBe('first');
       expect(recentTexts).toHaveLength(3);
     });
 
     it('should not change the list when the same text is already at the front', () => {
-      const recentTexts = ["hello", "goodbye"];
+      const recentTexts = ['hello', 'goodbye'];
       component.recentSearchSource = component.loadRecentSearchSource(recentTexts);
-      component.addToRecentText("hello");
-      expect(component.getRecentTextsFromSource()).toEqual(["hello", "goodbye"]);
+      component.addToRecentText('hello');
+      expect(component.getRecentTextsFromSource()).toEqual(['hello', 'goodbye']);
     });
   });
 
@@ -153,22 +155,24 @@ describe(SearchbarComponent.name, () => {
 
   describe('onSearchedTextChanged', () => {
     it('should update searchInputText when the searched text changes', () => {
-      component.searchInputText = "";
-      component.onSearchedTextChanged("hello");
-      expect(component.searchInputText).toBe("hello");
+      component.searchInputText = '';
+      component.onSearchedTextChanged('hello');
+      expect(component.searchInputText).toBe('hello');
     });
 
     it('should emit searchSettingsChanged with recentTexts when the search text changes', () => {
       const spy = jest.spyOn(component.searchSettingsChanged, 'emit');
-      component.searchInputText = "";
-      component.onSearchedTextChanged("hello");
-      expect(spy).toHaveBeenCalledWith(expect.objectContaining({ property: 'recentTexts', value: expect.arrayContaining(["hello"]) }));
+      component.searchInputText = '';
+      component.onSearchedTextChanged('hello');
+      expect(spy).toHaveBeenCalledWith(
+        expect.objectContaining({ property: 'recentTexts', value: expect.arrayContaining(['hello']) })
+      );
     });
 
     it('should not emit searchSettingsChanged when the search text is unchanged', () => {
-      component.searchInputText = "hello";
+      component.searchInputText = 'hello';
       const spy = jest.spyOn(component.searchSettingsChanged, 'emit');
-      component.onSearchedTextChanged("hello");
+      component.onSearchedTextChanged('hello');
       expect(spy).not.toHaveBeenCalled();
     });
   });
@@ -176,11 +180,11 @@ describe(SearchbarComponent.name, () => {
   describe('onSearchGo', () => {
     it('should emit searchGoClicked with current search state when search is triggered', () => {
       const spy = jest.spyOn(component.searchGoClicked, 'emit');
-      component.searchInputText = "query";
+      component.searchInputText = 'query';
       component.matchCase = true;
       component.matchWholeWord = false;
       component.onSearchGo();
-      expect(spy).toHaveBeenCalledWith({ searchText: "query", matchCase: true, matchWholeWord: false });
+      expect(spy).toHaveBeenCalledWith({ searchText: 'query', matchCase: true, matchWholeWord: false });
     });
   });
 

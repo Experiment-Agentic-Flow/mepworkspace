@@ -132,7 +132,10 @@ function getByKey(key: string): BOMItem | undefined {
   return idToItem.get(key);
 }
 
-function runQueryAllAsJson(filter: BomQueryFilterPack, sort?: BomWorkerLoadOptions['sort']): { json: string; totalCount: number } {
+function runQueryAllAsJson(
+  filter: BomQueryFilterPack,
+  sort?: BomWorkerLoadOptions['sort']
+): { json: string; totalCount: number } {
   const filtered = filterBomItemsForPack(items, filter);
   const sorted =
     sort && sort.length > 0

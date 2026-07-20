@@ -11,17 +11,17 @@ export enum EstimateItemsActionTypes {
 
 export class SelectEstimateItems implements Action {
   readonly type = EstimateItemsActionTypes.SelectEstimateItems;
-  constructor(public payload: string) { }
+  constructor(public payload: string) {}
 }
 
 export class EstimateItemsSelected implements Action {
   readonly type = EstimateItemsActionTypes.EstimateItemsSelected;
-  constructor(public payload: any) { }
+  constructor(public payload: any) {}
 }
 
 export class SelectEstimateItemsError implements Action {
   readonly type = EstimateItemsActionTypes.SelectEstimateItemsError;
-  constructor(public payload: any) { }
+  constructor(public payload: any) {}
 }
 
 export class ClearEstimateItemsState implements Action {
@@ -30,20 +30,20 @@ export class ClearEstimateItemsState implements Action {
 
 export class SelectEstimateItem implements Action {
   readonly type = EstimateItemsActionTypes.SelectEstimateItem;
-  constructor(public payload: EstimateItemModel) { }
+  constructor(public payload: EstimateItemModel) {}
 }
 
 export type EstimateItemsAction =
-SelectEstimateItems |
-EstimateItemsSelected |
-SelectEstimateItemsError |
-ClearEstimateItemsState |
-SelectEstimateItem;
+  | SelectEstimateItems
+  | EstimateItemsSelected
+  | SelectEstimateItemsError
+  | ClearEstimateItemsState
+  | SelectEstimateItem;
 
 export const fromEstimateItemsActions = {
   SelectEstimateItems,
   EstimateItemsSelected,
   SelectEstimateItemsError,
   ClearEstimateItemsState,
-  SelectEstimateItem
+  SelectEstimateItem,
 };

@@ -16,7 +16,11 @@ import {
   ModusWcIconComponent,
   ModusWcLoaderComponent,
 } from '@hcworkspace/fabui-design/ui-components';
-import { formatDate as formatDateHelper, isPastDue as isPastDueHelper, DropdownDismissDirective } from '@hcworkspace/fabui-design/shared/util';
+import {
+  formatDate as formatDateHelper,
+  isPastDue as isPastDueHelper,
+  DropdownDismissDirective,
+} from '@hcworkspace/fabui-design/shared/util';
 import {
   WorkPackage,
   WorkPackageStatus,
@@ -31,7 +35,14 @@ import { WorkPackageDepartmentStatusComponent } from '../shared/work-package-dep
 @Component({
   selector: 'fabui-work-packages-modus-table',
   standalone: true,
-  imports: [CommonModule, ModusWcCheckboxComponent, ModusWcIconComponent, ModusWcLoaderComponent, WorkPackageDepartmentStatusComponent, DropdownDismissDirective],
+  imports: [
+    CommonModule,
+    ModusWcCheckboxComponent,
+    ModusWcIconComponent,
+    ModusWcLoaderComponent,
+    WorkPackageDepartmentStatusComponent,
+    DropdownDismissDirective,
+  ],
   templateUrl: './work-packages-modus-table.component.html',
   styleUrls: ['./work-packages-modus-table.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,

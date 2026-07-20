@@ -36,31 +36,31 @@ describe('AdditionalProjectFieldsComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
         ReactiveFormsModule,
         FormsModule,
-        AdditionalProjectFieldsComponent
+        AdditionalProjectFieldsComponent,
       ],
       providers: [
         {
           provide: AdditionalProjectFieldsService,
-          useFactory: () => MockService(AdditionalProjectFieldsService, {
-            getProjectForm() {
-              return formBuilder.group({
-                estimator: [],
-                projectManager: [],
-                internalProjectId: [],
-                accountProjectId: [],
-                erpJobCode: []
-              });
-            },
-          }),
+          useFactory: () =>
+            MockService(AdditionalProjectFieldsService, {
+              getProjectForm() {
+                return formBuilder.group({
+                  estimator: [],
+                  projectManager: [],
+                  internalProjectId: [],
+                  accountProjectId: [],
+                  erpJobCode: [],
+                });
+              },
+            }),
         },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
-
     }).compileComponents();
   });
 

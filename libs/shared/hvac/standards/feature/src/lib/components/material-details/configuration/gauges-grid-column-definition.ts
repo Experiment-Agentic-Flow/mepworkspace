@@ -21,10 +21,11 @@ export class GaugesGridColumnDefinition implements OnDestroy {
     private translocoService: TranslocoService,
     private readonly stateService: StateService,
     private readonly unitConversionService: UnitConversionService,
-    private readonly propertiesService: PropertiesConfigurationService) {
-    this.stateService.region$.pipe(takeUntil(this.unsubscribe$)).subscribe(region => {
+    private readonly propertiesService: PropertiesConfigurationService
+  ) {
+    this.stateService.region$.pipe(takeUntil(this.unsubscribe$)).subscribe((region) => {
       this.currency = this.getCurrencySymbolBasedOnRegion(region);
-    })
+    });
   }
 
   get gauge() {
@@ -36,7 +37,7 @@ export class GaugesGridColumnDefinition implements OnDestroy {
       caption: this.translocoService.translate(`${featureScopeName}.materials.gaugesGrid.gauge`),
       dataField: 'label',
       name: 'gauge',
-    })
+    });
   }
 
   get weight() {
@@ -51,16 +52,18 @@ export class GaugesGridColumnDefinition implements OnDestroy {
       validationRules: [
         createRangeRule({
           min: 0.0,
-          max: this.unitConversionService.isMetric ? UnitConversionService.maxMetricWeightValue : UnitConversionService.maxImperialWeightValue,
-          message: this.getValidationErrorMessage(MeasurementType.MassPerArea)
-        })
+          max: this.unitConversionService.isMetric
+            ? UnitConversionService.maxMetricWeightValue
+            : UnitConversionService.maxImperialWeightValue,
+          message: this.getValidationErrorMessage(MeasurementType.MassPerArea),
+        }),
       ],
       editorOptions: this.getEditorOptions(MeasurementType.MassPerArea),
       customCellTemplate: {
         templateName: 'weightTemplate',
-        component: WeightCellTemplateComponent
+        component: WeightCellTemplateComponent,
       },
-    })
+    });
   }
 
   get flatSheetPrice() {
@@ -75,16 +78,18 @@ export class GaugesGridColumnDefinition implements OnDestroy {
       validationRules: [
         createRangeRule({
           min: 0.0,
-          max: this.unitConversionService.isMetric ? UnitConversionService.maxMetricFlatSheetPriceValue : UnitConversionService.maxImperialFlatSheetPriceValue,
-          message: this.getValidationErrorMessage(MeasurementType.UnitlessPerMass)
-        })
+          max: this.unitConversionService.isMetric
+            ? UnitConversionService.maxMetricFlatSheetPriceValue
+            : UnitConversionService.maxImperialFlatSheetPriceValue,
+          message: this.getValidationErrorMessage(MeasurementType.UnitlessPerMass),
+        }),
       ],
       editorOptions: this.getEditorOptions(MeasurementType.UnitlessPerMass),
       customCellTemplate: {
         templateName: 'flatSheetPriceTemplate',
-        component: FlatSheetPriceCellTemplateComponent
+        component: FlatSheetPriceCellTemplateComponent,
       },
-    })
+    });
   }
 
   private getValidationErrorMessage(measurementType: MeasurementType): string {
@@ -92,33 +97,47 @@ export class GaugesGridColumnDefinition implements OnDestroy {
     let precision = 0;
     switch (measurementType) {
       case MeasurementType.MassPerArea:
-        maxValue = this.unitConversionService.isMetric ? UnitConversionService.maxMetricWeightValue : UnitConversionService.maxImperialWeightValue;
+        maxValue = this.unitConversionService.isMetric
+          ? UnitConversionService.maxMetricWeightValue
+          : UnitConversionService.maxImperialWeightValue;
         precision = 11;
         break;
       case MeasurementType.UnitlessPerMass:
-        maxValue = this.unitConversionService.isMetric ? UnitConversionService.maxMetricFlatSheetPriceValue : UnitConversionService.maxImperialFlatSheetPriceValue;
+        maxValue = this.unitConversionService.isMetric
+          ? UnitConversionService.maxMetricFlatSheetPriceValue
+          : UnitConversionService.maxImperialFlatSheetPriceValue;
         precision = 10;
         break;
     }
-    return this.translocoService.translate(`${featureScopeName}.materials.validationErrorMessage`, { maxValue: maxValue.toPrecision(precision) });
+    return this.translocoService.translate(`${featureScopeName}.materials.validationErrorMessage`, {
+      maxValue: maxValue.toPrecision(precision),
+    });
   }
 
   private getWeightsCaption() {
-    const weightUnitSymbol = this.unitConversionService.isMetric ? this.translocoService.translate(`${featureScopeName}.materials.units.kilogram`)
+    const weightUnitSymbol = this.unitConversionService.isMetric
+      ? this.translocoService.translate(`${featureScopeName}.materials.units.kilogram`)
       : this.translocoService.translate(`${featureScopeName}.materials.units.pound`);
-    const areaUnitSymbol = this.unitConversionService.isMetric ? this.translocoService.translate(`${featureScopeName}.materials.units.squareMeter`)
+    const areaUnitSymbol = this.unitConversionService.isMetric
+      ? this.translocoService.translate(`${featureScopeName}.materials.units.squareMeter`)
       : this.translocoService.translate(`${featureScopeName}.materials.units.squareFoot`);
 
-    const caption = this.translocoService.translate(`${featureScopeName}.materials.gaugesGrid.weight`) + ' ' + `(${weightUnitSymbol}/${areaUnitSymbol})`;
+    const caption =
+      this.translocoService.translate(`${featureScopeName}.materials.gaugesGrid.weight`) +
+      ' ' +
+      `(${weightUnitSymbol}/${areaUnitSymbol})`;
     return caption;
   }
 
   private getFlatSheetPriceCaption() {
-    const weightUnitSymbol = this.unitConversionService.isMetric ? this.translocoService.translate(`${featureScopeName}.materials.units.kilogram`)
+    const weightUnitSymbol = this.unitConversionService.isMetric
+      ? this.translocoService.translate(`${featureScopeName}.materials.units.kilogram`)
       : this.translocoService.translate(`${featureScopeName}.materials.units.pound`);
 
-    const caption = this.translocoService.translate(`${featureScopeName}.materials.gaugesGrid.flatSheetPrice`)
-      + ' ' + `(${this.currency}/${weightUnitSymbol})`;
+    const caption =
+      this.translocoService.translate(`${featureScopeName}.materials.gaugesGrid.flatSheetPrice`) +
+      ' ' +
+      `(${this.currency}/${weightUnitSymbol})`;
     return caption;
   }
 
@@ -131,16 +150,16 @@ export class GaugesGridColumnDefinition implements OnDestroy {
       precision: measurementType === MeasurementType.UnitlessPerMass ? 4 : 5,
       pattern: '[^-]+',
       onKeyDown: (event) => this.propertiesService.keyDownValidator(event),
-      onPaste: (event) => this.propertiesService.pasteEvent(event, measurementType, /[^0-9.]/g)
+      onPaste: (event) => this.propertiesService.pasteEvent(event, measurementType, /[^0-9.]/g),
     };
   }
 
   // Will return the currency based on the region specified
   private getCurrencySymbolBasedOnRegion(region: Region): string {
     if (region === 'UK') {
-        return "£";
+      return '£';
     } else {
-        return "$";
+      return '$';
     }
   }
 

@@ -1,11 +1,11 @@
-<div class="centerVertical row" style="height: 40px;">
+<div class="centerVertical row" style="height: 40px">
   @for (entry of columnInfos; track entry.fieldName) {
     <div [ngClass]="[isSectionLabel(entry) ? 'status-cell-section' : 'status-cell', 'align-items-center']">
       @if (isSectionLabel(entry)) {
-        <div class="status-cell-section-caption">{{getEntryLabel(entry)}}</div>
+        <div class="status-cell-section-caption">{{ getEntryLabel(entry) }}</div>
       } @else {
-        <div class="status-cell-caption">{{getEntryLabel(entry)}}</div>
-        <div class="status-cell-text" [style.text-align]="entryAlign(entry)">{{getEntryText(entry)}}</div>
+        <div class="status-cell-caption">{{ getEntryLabel(entry) }}</div>
+        <div class="status-cell-text" [style.text-align]="entryAlign(entry)">{{ getEntryText(entry) }}</div>
       }
     </div>
   }

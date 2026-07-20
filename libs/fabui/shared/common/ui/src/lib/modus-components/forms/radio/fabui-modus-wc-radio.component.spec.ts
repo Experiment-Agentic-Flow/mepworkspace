@@ -1,5 +1,6 @@
 jest.mock('@trimble-oss/moduswebcomponents-angular', () => {
-  const { Component, EventEmitter, Input, Output } = jest.requireActual<typeof import('@angular/core')>('@angular/core');
+  const { Component, EventEmitter, Input, Output } =
+    jest.requireActual<typeof import('@angular/core')>('@angular/core');
 
   @Component({
     // eslint-disable-next-line @angular-eslint/component-selector
@@ -131,9 +132,7 @@ describe('FabuiModusWcRadio', () => {
     const onChange = jest.fn();
     component.registerOnChange(onChange);
 
-    component.onInputChange(
-      new CustomEvent('inputChange', { detail: { target: { checked: true } } })
-    );
+    component.onInputChange(new CustomEvent('inputChange', { detail: { target: { checked: true } } }));
 
     expect(onChange).toHaveBeenCalledWith(true);
   });
@@ -155,9 +154,7 @@ describe('FabuiModusWcRadio', () => {
     const onChange = jest.fn();
     component.registerOnChange(onChange);
 
-    component.onInputChange(
-      new CustomEvent('inputChange', { detail: { target: { checked: true } } })
-    );
+    component.onInputChange(new CustomEvent('inputChange', { detail: { target: { checked: true } } }));
 
     expect(component.currentValue).toBe(true);
     expect(onChange).toHaveBeenCalledWith(true);
@@ -168,9 +165,7 @@ describe('FabuiModusWcRadio', () => {
     component.registerOnChange(onChange);
     component.writeValue(true);
 
-    component.onInputChange(
-      new CustomEvent('inputChange', { detail: { target: { checked: false } } })
-    );
+    component.onInputChange(new CustomEvent('inputChange', { detail: { target: { checked: false } } }));
 
     expect(component.currentValue).toBe(false);
     expect(onChange).toHaveBeenCalledWith(false);
@@ -260,9 +255,7 @@ describe('FabuiModusWcRadio', () => {
   it('should emit valueChange with true on input change', () => {
     const emitSpy = jest.spyOn(component.valueChange, 'emit');
 
-    component.onInputChange(
-      new CustomEvent('inputChange', { detail: { target: { checked: true } } })
-    );
+    component.onInputChange(new CustomEvent('inputChange', { detail: { target: { checked: true } } }));
 
     expect(emitSpy).toHaveBeenCalledWith(true);
   });
@@ -270,9 +263,7 @@ describe('FabuiModusWcRadio', () => {
   it('should emit valueChange with false on input change', () => {
     const emitSpy = jest.spyOn(component.valueChange, 'emit');
 
-    component.onInputChange(
-      new CustomEvent('inputChange', { detail: { target: { checked: false } } })
-    );
+    component.onInputChange(new CustomEvent('inputChange', { detail: { target: { checked: false } } }));
 
     expect(emitSpy).toHaveBeenCalledWith(false);
   });
@@ -316,9 +307,7 @@ describe('FabuiModusWcRadio', () => {
       const onChange = jest.fn();
       component.registerOnChange(onChange);
 
-      component.onInputChange(
-        new CustomEvent('inputChange', { detail: { target: { checked: true } } })
-      );
+      component.onInputChange(new CustomEvent('inputChange', { detail: { target: { checked: true } } }));
 
       expect(onChange).toHaveBeenCalledWith('option-a');
       expect(component.currentValue).toBe(true);
@@ -330,9 +319,7 @@ describe('FabuiModusWcRadio', () => {
       const onChange = jest.fn();
       component.registerOnChange(onChange);
 
-      component.onInputChange(
-        new CustomEvent('inputChange', { detail: { target: { checked: false } } })
-      );
+      component.onInputChange(new CustomEvent('inputChange', { detail: { target: { checked: false } } }));
 
       expect(onChange).not.toHaveBeenCalled();
       expect(component.currentValue).toBe(false);

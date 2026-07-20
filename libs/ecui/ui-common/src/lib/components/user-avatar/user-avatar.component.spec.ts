@@ -1,22 +1,20 @@
-import { HttpClientModule } from "@angular/common/http";
+import { HttpClientModule } from '@angular/common/http';
 import { provideZoneChangeDetection } from '@angular/core';
-import { ComponentFixture, TestBed } from "@angular/core/testing";
-import { By } from "@angular/platform-browser";
-import { FormsModule } from "@angular/forms";
-import { RouterTestingModule } from "@angular/router/testing";
-import { UserAvatarComponent } from "./user-avatar.component";
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { FormsModule } from '@angular/forms';
+import { RouterTestingModule } from '@angular/router/testing';
+import { UserAvatarComponent } from './user-avatar.component';
 
 describe(UserAvatarComponent.name, () => {
   let component: UserAvatarComponent;
   let fixture: ComponentFixture<UserAvatarComponent>;
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     jest.resetAllMocks();
     await TestBed.configureTestingModule({
       imports: [UserAvatarComponent, RouterTestingModule, FormsModule, HttpClientModule],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(UserAvatarComponent);
@@ -25,7 +23,8 @@ describe(UserAvatarComponent.name, () => {
   });
 
   describe('component creation', () => {
-    it('should create', () => { // COVERAGE_ONLY
+    it('should create', () => {
+      // COVERAGE_ONLY
       expect(component).toBeTruthy();
     });
   });
@@ -41,8 +40,9 @@ describe(UserAvatarComponent.name, () => {
   });
 
   describe('usesEmailMember flag', () => {
-    it('should keep avatar defined after initialization', () => { // COVERAGE_ONLY
-      component.avatar = "a";
+    it('should keep avatar defined after initialization', () => {
+      // COVERAGE_ONLY
+      component.avatar = 'a';
       UserAvatarComponent.constEmailMember;
       component.ngOnInit();
       expect(component.avatar).toBeDefined();
@@ -109,5 +109,4 @@ describe(UserAvatarComponent.name, () => {
       expect(container.styles['height']).toBe('64px');
     });
   });
-
 });

@@ -1,9 +1,9 @@
-import { Variable } from "./variable";
-import { FormulaMetaDataDto } from "./formula-meta-data-dto";
+import { Variable } from './variable';
+import { FormulaMetaDataDto } from './formula-meta-data-dto';
 
 export class FormulaDto {
   static constraints = {
-    name: {minLength: 1 , maxLength: 300},
+    name: { minLength: 1, maxLength: 300 },
   };
 
   id: string;

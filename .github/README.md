@@ -12,6 +12,7 @@ Central hub for AI-assisted development workflows, code templates, workspace sta
 ├── instructions/                                     # Scoped coding standards & guardrails
 │   ├── security.instructions.md                      # Security practices (scoped to .ts/.html)
 │   ├── testing.instructions.md                       # Prohibited rules & 100% coverage mandate (full conventions in skills/unit-testing/SKILL.md)
+│   ├── spec-companion.instructions.md                # New/changed production classes must have a co-located *.spec.ts (scoped to **/*.ts)
 │   └── fabui.instructions.md                         # FabUI app/lib rules (scoped to apps/fabui, libs/fabui)
 ├── prompts/                                          # Entry prompts / slash commands (14 commands)
 └── skills/                                           # Domain-specific knowledge modules (22 skills)
@@ -77,6 +78,7 @@ Instruction files apply coding standards automatically to matching files via `ap
 | --------- | --------- | --------- |
 | **[security.instructions.md](instructions/security.instructions.md)** | `**/*.ts`, `**/*.html` | XSS/CSRF prevention, `bypassSecurityTrust*` prohibition, `takeUntilDestroyed()` mandate |
 | **[testing.instructions.md](instructions/testing.instructions.md)** | `**/*.spec.ts` | Prohibited rules & 100% coverage mandate. Full conventions in [skills/unit-testing/SKILL.md](skills/unit-testing/SKILL.md) |
+| **[spec-companion.instructions.md](instructions/spec-companion.instructions.md)** | `**/*.ts` | Companion-spec mandate — new/changed production classes must create/update their co-located `*.spec.ts` in the same change |
 | **[fabui.instructions.md](instructions/fabui.instructions.md)** | `apps/fabui/**`, `libs/fabui/**` | FabUI-specific component, service, and state rules |
 
 ## Skills

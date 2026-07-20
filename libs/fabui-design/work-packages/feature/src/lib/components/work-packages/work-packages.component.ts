@@ -26,7 +26,14 @@ import {
   countActiveWorkPackageFilters,
   ShopStructureService,
 } from '@hcworkspace/fabui-design/work-packages/data-access';
-import { WorkPackage, WorkPackageStatus, Material, canOpenWorkPackageFocusView, BOARD_FILTERABLE_STATUSES, DEFAULT_BOARD_STATUS_FILTERS } from '@hcworkspace/fabui-design/work-packages/data-access';
+import {
+  WorkPackage,
+  WorkPackageStatus,
+  Material,
+  canOpenWorkPackageFocusView,
+  BOARD_FILTERABLE_STATUSES,
+  DEFAULT_BOARD_STATUS_FILTERS,
+} from '@hcworkspace/fabui-design/work-packages/data-access';
 import { findRuntimeModelKeyForWorkPackageId } from '@hcworkspace/fabui-design/shared/data-access';
 import { Project, Workshop } from '@hcworkspace/fabui-design/work-packages/data-access';
 import {
@@ -36,7 +43,12 @@ import {
   WpFocusParentProjectRef,
   WpFocusReturnTarget,
 } from '@hcworkspace/fabui-design/shared/data-access';
-import { ModusWcButtonComponent, ModusWcIconComponent, ModusWcSkeletonComponent, ModusWcTextInputComponent } from '@hcworkspace/fabui-design/ui-components';
+import {
+  ModusWcButtonComponent,
+  ModusWcIconComponent,
+  ModusWcSkeletonComponent,
+  ModusWcTextInputComponent,
+} from '@hcworkspace/fabui-design/ui-components';
 import { MOBILE_BREAKPOINT, ModalComponent } from '@hcworkspace/fabui-design/shared/feature';
 import { extractModusValue, FeatureVisibilityService } from '@hcworkspace/fabui-design/shared/util';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -224,7 +236,6 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
   selectedCount = computed(() => this.selectedIds().size);
   hasSelection = computed(() => this.selectedIds().size > 0);
 
-
   // Delete confirmation
   showDeleteModal = signal(false);
   deleteTarget = signal<WorkPackage | null>(null);
@@ -274,8 +285,7 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
     if (this.isMobileViewport()) return 0;
     if (this.embedded()) return 0;
     if (!this.showWorkPackagesToolbarPanel()) return 0;
-    const panelWidth =
-      this.toolbarPanelOpen() && !this.toolbarPanelClosing() ? this.toolbarPanelWidth() : 0;
+    const panelWidth = this.toolbarPanelOpen() && !this.toolbarPanelClosing() ? this.toolbarPanelWidth() : 0;
     return this.toolbarWidth + panelWidth;
   });
   readonly showWorkPackagesBoardView = this.featureVisibility.isVisible('workPackagesBoardView');
@@ -289,13 +299,9 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
   readonly showWorkPackagesEdit = this.featureVisibility.isVisible('workPackagesEdit');
   readonly showWorkPackagesDelete = this.featureVisibility.isVisible('workPackagesDelete');
 
-  readonly isPrioritizeView = computed(
-    () => this.viewMode() === 'board' && this.showWorkPackagesBoardView()
-  );
+  readonly isPrioritizeView = computed(() => this.viewMode() === 'board' && this.showWorkPackagesBoardView());
 
-  readonly showCreateInCurrentView = computed(
-    () => this.showWorkPackagesCreate() && !this.isPrioritizeView()
-  );
+  readonly showCreateInCurrentView = computed(() => this.showWorkPackagesCreate() && !this.isPrioritizeView());
 
   constructor() {
     // React to externalFilter changes driven by an embedding parent (e.g. project-details filter panel).
@@ -319,16 +325,19 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
       { allowSignalWrites: true }
     );
 
-    effect(() => {
-      if (!this.showWorkPackagesBoardView() && this.viewMode() === 'board') {
-        this.viewMode.set('table');
-      }
-      if (!this.showWorkPackagesTableView() && this.viewMode() === 'table') {
-        if (this.showWorkPackagesBoardView()) {
-          this.viewMode.set('board');
+    effect(
+      () => {
+        if (!this.showWorkPackagesBoardView() && this.viewMode() === 'board') {
+          this.viewMode.set('table');
         }
-      }
-    }, { allowSignalWrites: true });
+        if (!this.showWorkPackagesTableView() && this.viewMode() === 'table') {
+          if (this.showWorkPackagesBoardView()) {
+            this.viewMode.set('board');
+          }
+        }
+      },
+      { allowSignalWrites: true }
+    );
   }
 
   ngOnInit(): void {
@@ -410,9 +419,11 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
   }
 
   private filterNonDraftBoardPackages(filter: WorkPackageFilter): WorkPackage[] {
-    return applyWorkPackageFilters(this.workPackagesService.workPackagesForBoard(), filter, this.boardFilterContext()).filter(
-      (wp) => wp.status !== 'Draft'
-    );
+    return applyWorkPackageFilters(
+      this.workPackagesService.workPackagesForBoard(),
+      filter,
+      this.boardFilterContext()
+    ).filter((wp) => wp.status !== 'Draft');
   }
 
   private loadWorkPackages(): void {
@@ -439,10 +450,20 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
    */
   private passesActiveFilters(wp: WorkPackage): boolean {
     const f = this.resolveTableFilter();
-    const hasAnyFilter = f.projectIds?.length || f.statuses?.length || f.materials?.length ||
-      f.tags?.length || f.workshopSlugs?.length || f.workAreaSlugs?.length ||
-      f.searchTerm || f.packageIdSearch || f.dueDateRange ||
-      f.needByDateFrom || f.needByDateTo || f.isReleasedToShop !== undefined || f.isAssigned !== undefined;
+    const hasAnyFilter =
+      f.projectIds?.length ||
+      f.statuses?.length ||
+      f.materials?.length ||
+      f.tags?.length ||
+      f.workshopSlugs?.length ||
+      f.workAreaSlugs?.length ||
+      f.searchTerm ||
+      f.packageIdSearch ||
+      f.dueDateRange ||
+      f.needByDateFrom ||
+      f.needByDateTo ||
+      f.isReleasedToShop !== undefined ||
+      f.isAssigned !== undefined;
 
     if (!hasAnyFilter) return true;
 
@@ -450,7 +471,8 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
     if (f.statuses?.length && !f.statuses.includes(wp.status)) return false;
     if (f.materials?.length && !wp.materials.some((m) => f.materials!.includes(m))) return false;
     if (f.tags?.length && !wp.tags.some((t) => f.tags!.includes(t))) return false;
-    if (f.workshopSlugs?.length && !wp.workshopAssignments.some((a) => f.workshopSlugs!.includes(a.workshopSlug))) return false;
+    if (f.workshopSlugs?.length && !wp.workshopAssignments.some((a) => f.workshopSlugs!.includes(a.workshopSlug)))
+      return false;
     if (f.workAreaSlugs?.length && !wp.workAreaSlugs?.some((s) => f.workAreaSlugs!.includes(s))) return false;
     if (f.isReleasedToShop !== undefined && wp.isReleasedToShop !== f.isReleasedToShop) return false;
     if (f.isOnHold !== undefined && wp.isOnHold !== f.isOnHold) return false;
@@ -500,9 +522,7 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
       const current = (f.statuses ?? []).filter((s): s is WorkPackageStatus =>
         (BOARD_FILTERABLE_STATUSES as readonly WorkPackageStatus[]).includes(s)
       );
-      const next = current.includes(status)
-        ? current.filter((s) => s !== status)
-        : [...current, status];
+      const next = current.includes(status) ? current.filter((s) => s !== status) : [...current, status];
       return { ...f, statuses: next.length > 0 ? next : undefined };
     });
   }
@@ -784,9 +804,7 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
       });
   }
 
-  onPriorityChange(
-    event: { workAreaSlug: string; orderedIds: string[] } | { id: string; priority: number }
-  ): void {
+  onPriorityChange(event: { workAreaSlug: string; orderedIds: string[] } | { id: string; priority: number }): void {
     if ('orderedIds' in event) {
       this.workPackagesService
         .reorderPrioritiesInWorkArea(event.workAreaSlug, event.orderedIds)
@@ -1101,9 +1119,7 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
     }
     // Split portions have ids like `<originalId>-S1`. The assembly store and seed data
     // only know the original id, so resolve to it for focus navigation.
-    const focusWp = wp.isSplit && wp.splitFromId
-      ? { ...wp, id: wp.splitFromId }
-      : wp;
+    const focusWp = wp.isSplit && wp.splitFromId ? { ...wp, id: wp.splitFromId } : wp;
     this.wpFocusContext.navigateWorkPackageToFocusPage(
       focusWp,
       this.resolveFocusParent(wp),
