@@ -3,11 +3,17 @@
  */
 
 import {
-  BooleanOptions, EarthFaultDisconnectionTime, EarthFaultDisconnectionTimeOptions, ElectricalConnectionType, NumberOptions, Regulation, RegulatoryAuthority,
+  BooleanOptions,
+  EarthFaultDisconnectionTime,
+  EarthFaultDisconnectionTimeOptions,
+  ElectricalConnectionType,
+  NumberOptions,
+  Regulation,
+  RegulatoryAuthority,
   SelectionOption,
   SelectionOptions,
-  SpacingOptions
-} from "../../../../../common/data-access/src/lib/common.models";
+  SpacingOptions,
+} from '../../../../../common/data-access/src/lib/common.models';
 
 export interface CableEntity {
   currentState?: ViewCable | null;
@@ -19,7 +25,7 @@ export interface ViewCable {
   name?: string;
   discriminator?: string;
   description?: string;
-  connectionType? : ElectricalConnectionType;
+  connectionType?: ElectricalConnectionType;
   cableType?: CableType;
   installationMethod?: InstallationMethod;
   configuration?: CableConfig;
@@ -47,7 +53,7 @@ export interface CableOptions {
   euroClassification?: CableEuroClassificationOptions;
   complianceRules?: ComplianceRuleOptions;
   installationMethod?: InstallationMethodOptions;
-  conduitTrunkingMaterial? : ConduitTrunkingMaterialOptions;
+  conduitTrunkingMaterial?: ConduitTrunkingMaterialOptions;
   inGroundProperties?: InGroundPropertiesOptions;
   configuration?: SelectionOptions<CableConfig>;
   thermalInsulation?: CableThermalInsulationOptions;
@@ -74,18 +80,18 @@ export enum CableConfig {
   FlatTouching,
   HorizontalFlatSpaced,
   VerticalFlatSpaced,
-  Trefoil
+  Trefoil,
 }
 
 export enum CableMaterial {
   Copper,
   Aluminium,
-  Steel
+  Steel,
 }
 
 export enum ConduitTrunkingMaterial {
   Plastic,
-  Metal
+  Metal,
 }
 
 export interface CableGrouping {
@@ -111,7 +117,7 @@ export interface CableLength {
 
 export enum AllowanceType {
   Meters,
-  Percentage
+  Percentage,
 }
 
 export interface CableEuroClassification {
@@ -128,7 +134,7 @@ export enum EuroClass {
   ClassB2ca,
   ClassCca,
   ClassDca,
-  ClassEca
+  ClassEca,
 }
 
 export enum SmokeProduction {
@@ -137,21 +143,21 @@ export enum SmokeProduction {
   S1a,
   S1b,
   S2,
-  S3
+  S3,
 }
 
 export enum Acidity {
   Undefined,
   A1,
   A2,
-  A3
+  A3,
 }
 
 export enum FlamingDroplets {
   Undefined,
   D0,
   D1,
-  D2
+  D2,
 }
 
 export interface ComplianceRule {
@@ -223,7 +229,7 @@ export interface CableNeutral {
 export enum ReducedNeutral {
   Auto,
   Double,
-  Manual
+  Manual,
 }
 
 export interface ParallelCablesSettings {
@@ -248,7 +254,7 @@ export enum GroupingArrangement {
   VerticalTouching,
   HorizontalTrefoilSpaced,
   VerticalTrefoilSpaced,
-  SingleLayer
+  SingleLayer,
 }
 
 export interface CableTypeOptions {
@@ -487,7 +493,7 @@ export interface CpcOptions {
 }
 
 export interface ConduitTrunkingMaterialOptions {
-  conduitTrunkingMaterial? : SelectionOptions<ConduitTrunkingMaterial>;
+  conduitTrunkingMaterial?: SelectionOptions<ConduitTrunkingMaterial>;
   isConduitInstMethod?: boolean;
   available?: boolean;
   notAvailableReason?: string;

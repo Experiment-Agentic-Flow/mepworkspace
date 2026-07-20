@@ -1,6 +1,11 @@
 import { Injectable } from '@angular/core';
 import { EstimateGridColumnDefinition } from '@hcworkspace/shared/estimating/estimates/feature';
-import { MEPColumnOptions, MEPGridOptions, createGridOptions, createToolbarOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import {
+  MEPColumnOptions,
+  MEPGridOptions,
+  createGridOptions,
+  createToolbarOptions,
+} from '@hcworkspace/shared/user-interface/mep-grid';
 
 @Injectable({
   providedIn: 'root',
@@ -53,8 +58,8 @@ export class EstimateGridConfig {
   }
 
   private allowReorderingResizingAndSorting(column: MEPColumnOptions) {
-      column.allowReordering = true;
-      column.allowResizing = true;
-      column.allowSorting = true;
-    }
+    column.allowReordering = true;
+    column.allowResizing = true;
+    column.allowSorting = true;
+  }
 }

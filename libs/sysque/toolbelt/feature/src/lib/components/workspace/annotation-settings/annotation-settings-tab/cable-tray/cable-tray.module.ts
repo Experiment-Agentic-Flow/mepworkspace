@@ -19,9 +19,9 @@ import { CableTrayElevationTagModule } from './tag-options/elevation-tag';
     CableTraySpoolTagModule,
     CableTraySizeTagModule,
     CableTrayItemNumberTagModule,
-    CableTrayElevationTagModule
+    CableTrayElevationTagModule,
   ],
   exports: [CableTrayComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class CableTrayModule {}

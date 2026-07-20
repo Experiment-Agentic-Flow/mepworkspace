@@ -1,4 +1,3 @@
-
 import { ExplorerConfig } from '@hcworkspace/fmsconnect/model';
 import * as FmsconnectActions from './fmsconnect.actions';
 import { FmsconnectState, initialState, reducer } from './fmsconnect.reducer';
@@ -49,4 +48,3 @@ describe('Fmsconnect Reducer', () => {
     });
   });
 });
-

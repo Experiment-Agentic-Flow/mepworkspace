@@ -3,5 +3,5 @@
   "useAzureAppConfig": true,
   "azureAppConfigEnvironment": "dev",
   "azureAppConfigDomains": ["Estimating"],
-  "azureAppConfigNamespaces": ["EcuiAuthorization", "EcuiAuthentication", "EstimationConstruct"] 
+  "azureAppConfigNamespaces": ["EcuiAuthorization", "EcuiAuthentication", "EstimationConstruct"]
 }

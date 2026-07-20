@@ -66,13 +66,13 @@ export class PricingUpdateEffects {
       filter((action) => action.hubName === this.pricingUpdateSignalrBaseConfig.hubName),
       ngrxSignalr.switchMapHubToAction(({ hub }) => {
         const onCheckingPrices$ = hub.on(PricingUpdateStatus.CheckingPrices).pipe(
-          map((e: { pricingSource: string}) => {
-            return PricingUpdateActions.checkingPrices({ pricingSource: e.pricingSource});
+          map((e: { pricingSource: string }) => {
+            return PricingUpdateActions.checkingPrices({ pricingSource: e.pricingSource });
           })
         );
         const onApplyingPrices$ = hub.on(PricingUpdateStatus.ApplyingPrices).pipe(
-          map((e: { pricingSource: string}) => {
-            return PricingUpdateActions.applyingPrices({ pricingSource: e.pricingSource});
+          map((e: { pricingSource: string }) => {
+            return PricingUpdateActions.applyingPrices({ pricingSource: e.pricingSource });
           })
         );
 

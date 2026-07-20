@@ -1,18 +1,18 @@
 @use '../cable-grouping/cable-grouping.component.scss' as *;
 
 .arrangement-text-container {
-    display: flex;
-    padding: 7px 0px;
-    align-items: center;
-    gap: 8px;
-    align-self: stretch;
+  display: flex;
+  padding: 7px 0px;
+  align-items: center;
+  gap: 8px;
+  align-self: stretch;
 }
 
-.supports-dropdown-container{
-    width: 50%;
+.supports-dropdown-container {
+  width: 50%;
 }
 
-.support-input-text-container{
-    width: 50%;
-    line-height: 33px;
+.support-input-text-container {
+  width: 50%;
+  line-height: 33px;
 }

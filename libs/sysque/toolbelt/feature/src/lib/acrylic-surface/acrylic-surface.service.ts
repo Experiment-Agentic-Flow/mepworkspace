@@ -8,10 +8,9 @@ import { GlobalConstants } from '../constants/global-constants';
 import { LocalStorageService } from '../../../../utils/src/lib/local-storage/local-storage.service';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class AcrylicSurfaceService {
-
   private readonly localStorageKey = GlobalConstants.ACRYLIC_OVERLAY;
   private isVisibleSubject = new BehaviorSubject<boolean>(false);
   public isVisible$ = this.isVisibleSubject.asObservable();

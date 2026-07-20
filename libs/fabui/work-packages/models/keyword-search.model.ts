@@ -3,7 +3,6 @@ export const WORKPACKAGE_KEYWORD_SEARCH_FIELDS = [
   'description',
   'name',
   'project.name',
-  'status',
   'workshop.name',
 ] as const;
 

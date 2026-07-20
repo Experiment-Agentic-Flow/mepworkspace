@@ -3,6 +3,6 @@ export enum SourceEnum {
   CatalogNumber = 'CatalogNumber',
   ComponentId = 'ComponentId',
   UpcCode = 'UpcCode',
-  Luckins = "Luckins",
-  Project = "Project"
+  Luckins = 'Luckins',
+  Project = 'Project',
 }

@@ -19,9 +19,9 @@ import { ConduitSettingsElevationTagModule } from './tag-options/elevation-tag';
     ConduitSettingsSpoolTagModule,
     ConduitSettingsSizeTagModule,
     ConduitSettingsItemNumberTagModule,
-    ConduitSettingsElevationTagModule
+    ConduitSettingsElevationTagModule,
   ],
   exports: [ConduitSettingsComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class ConduitSettingsModule {}

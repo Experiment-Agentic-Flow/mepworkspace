@@ -8,7 +8,7 @@ import { combineLatest } from 'rxjs';
   selector: 'mep-login',
   templateUrl: './login.component.html',
   styleUrl: './login.component.scss',
-  standalone: false
+  standalone: false,
 })
 export class LoginComponent implements OnInit {
   copyrightStartYear = 2018;
@@ -21,14 +21,13 @@ export class LoginComponent implements OnInit {
   ) {}
 
   ngOnInit() {
-    combineLatest([
-      this.stateService.isAuthenticated$,
-      this.stateService.validAuthentication$
-    ]).subscribe(([isAuthenticated, validAuthentication]) => {
-      if (isAuthenticated && validAuthentication) {
-        this.router.navigate(['/', AdminAssistPortalRoutes.Home]);
+    combineLatest([this.stateService.isAuthenticated$, this.stateService.validAuthentication$]).subscribe(
+      ([isAuthenticated, validAuthentication]) => {
+        if (isAuthenticated && validAuthentication) {
+          this.router.navigate(['/', AdminAssistPortalRoutes.Home]);
+        }
       }
-    });
+    );
 
     this.tradeServiceLink = this.stateService.tradeServiceUrl;
     window.addEventListener('load', () => this.showErrorModal());

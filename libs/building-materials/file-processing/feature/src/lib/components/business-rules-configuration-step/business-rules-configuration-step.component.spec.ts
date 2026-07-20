@@ -95,7 +95,8 @@ describe('BusinessRulesConfigurationStepComponent', () => {
       overrides?.getCalculationChangesSuccess$ ?? new Subject<{ changes: CalculationChangesResponse }>();
     const getCalculationChangesFailure$ = overrides?.getCalculationChangesFailure$ ?? new Subject<{ error: string }>();
     const confirmCalculationsSuccess$ = overrides?.confirmCalculationsSuccess$ ?? new Subject<void>();
-    const saveAndConfirmCalculationsFailure$ = overrides?.saveAndConfirmCalculationsFailure$ ?? new Subject<{ error: string }>();
+    const saveAndConfirmCalculationsFailure$ =
+      overrides?.saveAndConfirmCalculationsFailure$ ?? new Subject<{ error: string }>();
     const confirmCalculationsFailure$ = overrides?.confirmCalculationsFailure$ ?? new Subject<{ error: string }>();
     const fileId = overrides?.fileId !== undefined ? overrides.fileId : 'test-file-id';
     const mockFacade = {
@@ -159,7 +160,10 @@ describe('BusinessRulesConfigurationStepComponent', () => {
         FileProcessingToastService,
         { provide: FileProcessingPermissionService, useValue: { isReadOnly: jest.fn().mockReturnValue(false) } },
         { provide: FileProcessingStepStateService, useValue: { isStepCompleted: jest.fn().mockReturnValue(false) } },
-        { provide: FileProcessingNavigationService, useValue: { skipGuard: jest.fn().mockReturnValue(false), setSkipGuard: jest.fn(), resetSkipGuard: jest.fn() } },
+        {
+          provide: FileProcessingNavigationService,
+          useValue: { skipGuard: jest.fn().mockReturnValue(false), setSkipGuard: jest.fn(), resetSkipGuard: jest.fn() },
+        },
       ],
     }).compileComponents();
 
@@ -1274,7 +1278,13 @@ describe('BusinessRulesConfigurationStepComponent', () => {
 
     it('should set requiresDeleteConfirmation to true when no source but has formula', async () => {
       const calcNoSourceWithFormula: CalcWithPk[] = [
-        { targetField: 'NO_SOURCE_FORMULA', dataType: 'string', sourceFields: [], formula: 'TRIM(Field)', isPrimaryKey: false },
+        {
+          targetField: 'NO_SOURCE_FORMULA',
+          dataType: 'string',
+          sourceFields: [],
+          formula: 'TRIM(Field)',
+          isPrimaryKey: false,
+        },
       ];
       const { component: c } = await setupComponent(calcNoSourceWithFormula);
       const row = c.calculationRows().find((r) => r.targetField === 'NO_SOURCE_FORMULA')!;
@@ -1300,7 +1310,13 @@ describe('BusinessRulesConfigurationStepComponent', () => {
 
     it('should set requiresDeleteConfirmation to false when no source and no formula', async () => {
       const calcNoSourceNoFormula: CalcWithPk[] = [
-        { targetField: 'NO_SOURCE_NO_FORMULA', dataType: 'string', sourceFields: [], formula: null, isPrimaryKey: false },
+        {
+          targetField: 'NO_SOURCE_NO_FORMULA',
+          dataType: 'string',
+          sourceFields: [],
+          formula: null,
+          isPrimaryKey: false,
+        },
       ];
       const { component: c } = await setupComponent(calcNoSourceNoFormula);
       const row = c.calculationRows().find((r) => r.targetField === 'NO_SOURCE_NO_FORMULA')!;
@@ -1358,7 +1374,14 @@ describe('BusinessRulesConfigurationStepComponent', () => {
           FileProcessingToastService,
           { provide: FileProcessingPermissionService, useValue: { isReadOnly: jest.fn().mockReturnValue(false) } },
           { provide: FileProcessingStepStateService, useValue: { isStepCompleted: jest.fn().mockReturnValue(false) } },
-          { provide: FileProcessingNavigationService, useValue: { skipGuard: jest.fn().mockReturnValue(false), setSkipGuard: jest.fn(), resetSkipGuard: jest.fn() } },
+          {
+            provide: FileProcessingNavigationService,
+            useValue: {
+              skipGuard: jest.fn().mockReturnValue(false),
+              setSkipGuard: jest.fn(),
+              resetSkipGuard: jest.fn(),
+            },
+          },
         ],
       }).compileComponents();
 
@@ -1382,14 +1405,18 @@ describe('BusinessRulesConfigurationStepComponent', () => {
 
   describe('canDeactivate()', () => {
     it('should return true when skipGuard returns true', async () => {
-      const mockNavService = TestBed.inject(FileProcessingNavigationService) as jest.Mocked<FileProcessingNavigationService>;
+      const mockNavService = TestBed.inject(
+        FileProcessingNavigationService
+      ) as jest.Mocked<FileProcessingNavigationService>;
       (mockNavService.skipGuard as jest.Mock).mockReturnValue(true);
 
       expect(component.canDeactivate()).toBe(true);
     });
 
     it('should return true when hasBusinessRulesChanged is false', async () => {
-      const mockNavService = TestBed.inject(FileProcessingNavigationService) as jest.Mocked<FileProcessingNavigationService>;
+      const mockNavService = TestBed.inject(
+        FileProcessingNavigationService
+      ) as jest.Mocked<FileProcessingNavigationService>;
       (mockNavService.skipGuard as jest.Mock).mockReturnValue(false);
 
       expect(component.canDeactivate()).toBe(true);
@@ -1443,7 +1470,14 @@ describe('BusinessRulesConfigurationStepComponent', () => {
           FileProcessingToastService,
           { provide: FileProcessingPermissionService, useValue: { isReadOnly: jest.fn().mockReturnValue(false) } },
           { provide: FileProcessingStepStateService, useValue: { isStepCompleted: jest.fn().mockReturnValue(false) } },
-          { provide: FileProcessingNavigationService, useValue: { skipGuard: jest.fn().mockReturnValue(false), setSkipGuard: jest.fn(), resetSkipGuard: jest.fn() } },
+          {
+            provide: FileProcessingNavigationService,
+            useValue: {
+              skipGuard: jest.fn().mockReturnValue(false),
+              setSkipGuard: jest.fn(),
+              resetSkipGuard: jest.fn(),
+            },
+          },
         ],
       }).compileComponents();
 
@@ -1511,7 +1545,14 @@ describe('BusinessRulesConfigurationStepComponent', () => {
           FileProcessingToastService,
           { provide: FileProcessingPermissionService, useValue: { isReadOnly: jest.fn().mockReturnValue(false) } },
           { provide: FileProcessingStepStateService, useValue: { isStepCompleted: jest.fn().mockReturnValue(false) } },
-          { provide: FileProcessingNavigationService, useValue: { skipGuard: jest.fn().mockReturnValue(false), setSkipGuard: jest.fn(), resetSkipGuard: jest.fn() } },
+          {
+            provide: FileProcessingNavigationService,
+            useValue: {
+              skipGuard: jest.fn().mockReturnValue(false),
+              setSkipGuard: jest.fn(),
+              resetSkipGuard: jest.fn(),
+            },
+          },
         ],
       }).compileComponents();
 
@@ -1598,7 +1639,14 @@ describe('BusinessRulesConfigurationStepComponent', () => {
           FileProcessingToastService,
           { provide: FileProcessingPermissionService, useValue: { isReadOnly: jest.fn().mockReturnValue(false) } },
           { provide: FileProcessingStepStateService, useValue: { isStepCompleted: jest.fn().mockReturnValue(false) } },
-          { provide: FileProcessingNavigationService, useValue: { skipGuard: jest.fn().mockReturnValue(false), setSkipGuard: jest.fn(), resetSkipGuard: jest.fn() } },
+          {
+            provide: FileProcessingNavigationService,
+            useValue: {
+              skipGuard: jest.fn().mockReturnValue(false),
+              setSkipGuard: jest.fn(),
+              resetSkipGuard: jest.fn(),
+            },
+          },
         ],
       }).compileComponents();
 
@@ -1660,7 +1708,14 @@ describe('BusinessRulesConfigurationStepComponent', () => {
           FileProcessingToastService,
           { provide: FileProcessingPermissionService, useValue: { isReadOnly: jest.fn().mockReturnValue(false) } },
           { provide: FileProcessingStepStateService, useValue: { isStepCompleted: jest.fn().mockReturnValue(false) } },
-          { provide: FileProcessingNavigationService, useValue: { skipGuard: jest.fn().mockReturnValue(false), setSkipGuard: jest.fn(), resetSkipGuard: jest.fn() } },
+          {
+            provide: FileProcessingNavigationService,
+            useValue: {
+              skipGuard: jest.fn().mockReturnValue(false),
+              setSkipGuard: jest.fn(),
+              resetSkipGuard: jest.fn(),
+            },
+          },
         ],
       }).compileComponents();
 
@@ -1729,7 +1784,14 @@ describe('BusinessRulesConfigurationStepComponent', () => {
           FileProcessingToastService,
           { provide: FileProcessingPermissionService, useValue: { isReadOnly: jest.fn().mockReturnValue(false) } },
           { provide: FileProcessingStepStateService, useValue: { isStepCompleted: jest.fn().mockReturnValue(false) } },
-          { provide: FileProcessingNavigationService, useValue: { skipGuard: jest.fn().mockReturnValue(false), setSkipGuard: jest.fn(), resetSkipGuard: jest.fn() } },
+          {
+            provide: FileProcessingNavigationService,
+            useValue: {
+              skipGuard: jest.fn().mockReturnValue(false),
+              setSkipGuard: jest.fn(),
+              resetSkipGuard: jest.fn(),
+            },
+          },
         ],
       }).compileComponents();
 
@@ -1797,7 +1859,14 @@ describe('BusinessRulesConfigurationStepComponent', () => {
           FileProcessingToastService,
           { provide: FileProcessingPermissionService, useValue: { isReadOnly: jest.fn().mockReturnValue(false) } },
           { provide: FileProcessingStepStateService, useValue: { isStepCompleted: jest.fn().mockReturnValue(false) } },
-          { provide: FileProcessingNavigationService, useValue: { skipGuard: jest.fn().mockReturnValue(false), setSkipGuard: jest.fn(), resetSkipGuard: jest.fn() } },
+          {
+            provide: FileProcessingNavigationService,
+            useValue: {
+              skipGuard: jest.fn().mockReturnValue(false),
+              setSkipGuard: jest.fn(),
+              resetSkipGuard: jest.fn(),
+            },
+          },
         ],
       }).compileComponents();
 
@@ -1886,7 +1955,14 @@ describe('BusinessRulesConfigurationStepComponent', () => {
           FileProcessingToastService,
           { provide: FileProcessingPermissionService, useValue: { isReadOnly: jest.fn().mockReturnValue(true) } },
           { provide: FileProcessingStepStateService, useValue: { isStepCompleted: jest.fn().mockReturnValue(false) } },
-          { provide: FileProcessingNavigationService, useValue: { skipGuard: jest.fn().mockReturnValue(false), setSkipGuard: jest.fn(), resetSkipGuard: jest.fn() } },
+          {
+            provide: FileProcessingNavigationService,
+            useValue: {
+              skipGuard: jest.fn().mockReturnValue(false),
+              setSkipGuard: jest.fn(),
+              resetSkipGuard: jest.fn(),
+            },
+          },
         ],
       }).compileComponents();
 
@@ -1941,7 +2017,9 @@ describe('BusinessRulesConfigurationStepComponent', () => {
   describe('ngOnInit — resetSkipGuard', () => {
     it('should call resetSkipGuard on navigation service', async () => {
       await setupComponent();
-      const navService = TestBed.inject(FileProcessingNavigationService) as jest.Mocked<FileProcessingNavigationService>;
+      const navService = TestBed.inject(
+        FileProcessingNavigationService
+      ) as jest.Mocked<FileProcessingNavigationService>;
 
       expect(navService.resetSkipGuard).toHaveBeenCalled();
     });
@@ -1994,7 +2072,14 @@ describe('BusinessRulesConfigurationStepComponent', () => {
           FileProcessingToastService,
           { provide: FileProcessingPermissionService, useValue: { isReadOnly: jest.fn().mockReturnValue(false) } },
           { provide: FileProcessingStepStateService, useValue: { isStepCompleted: jest.fn().mockReturnValue(false) } },
-          { provide: FileProcessingNavigationService, useValue: { skipGuard: jest.fn().mockReturnValue(false), setSkipGuard: jest.fn(), resetSkipGuard: jest.fn() } },
+          {
+            provide: FileProcessingNavigationService,
+            useValue: {
+              skipGuard: jest.fn().mockReturnValue(false),
+              setSkipGuard: jest.fn(),
+              resetSkipGuard: jest.fn(),
+            },
+          },
         ],
       }).compileComponents();
 
@@ -2021,17 +2106,17 @@ describe('BusinessRulesConfigurationStepComponent', () => {
     it('should allow setting collapsedSampleValues', async () => {
       const { component: c } = await setupComponent();
 
-      c.collapsedSampleValues.set({ 'GTIN': true });
+      c.collapsedSampleValues.set({ GTIN: true });
 
-      expect(c.collapsedSampleValues()).toEqual({ 'GTIN': true });
+      expect(c.collapsedSampleValues()).toEqual({ GTIN: true });
     });
 
     it('should allow setting visibleValuesCount', async () => {
       const { component: c } = await setupComponent();
 
-      c.visibleValuesCount.set({ 'GTIN': 3 });
+      c.visibleValuesCount.set({ GTIN: 3 });
 
-      expect(c.visibleValuesCount()).toEqual({ 'GTIN': 3 });
+      expect(c.visibleValuesCount()).toEqual({ GTIN: 3 });
     });
   });
 

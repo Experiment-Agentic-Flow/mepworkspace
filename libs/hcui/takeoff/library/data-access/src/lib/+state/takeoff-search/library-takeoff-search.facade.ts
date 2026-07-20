@@ -4,7 +4,7 @@ import * as LibraryTakeoffAction from '../library-takeoff.actions';
 
 /**
  * Ngrx facade that exposes state that is relevant for the LibraryTakeoffSearchComponent
- * @remarks 
+ * @remarks
  * This class is not being provided to the root injector as it is intended to be used by the specified component only.
  */
 @Injectable()

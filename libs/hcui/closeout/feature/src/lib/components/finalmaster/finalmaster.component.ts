@@ -10,7 +10,7 @@ import {
   RentalEquipmentPricingModel,
   GeneralExpensePricingModel,
   SubContractorsPricingModel,
-  QuotesPricingModel
+  QuotesPricingModel,
 } from '@hcworkspace/hcui/closeout/data-access';
 import { aptrinsicEvents } from '../../aptrinsic/aptrinsic-events';
 import { filter } from 'rxjs/operators';
@@ -22,7 +22,7 @@ import { FeatureFlags } from '../../closeout-flags';
   selector: 'mep-finalmaster',
   templateUrl: './finalmaster.component.html',
   styleUrls: ['./finalmaster.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class FinalmasterComponent implements OnInit, OnDestroy {
   @Input() currencySymbol$: Observable<string>;
@@ -59,11 +59,14 @@ export class FinalmasterComponent implements OnInit, OnDestroy {
   index: number;
   isInitFinalPricing = false;
   ngOnInit() {
-    this.closeoutFacade.finalPricing$.pipe(
-      filter((data) => !!data),
-      takeWhile(() => this.alive)).subscribe((finalPricing) => {
-      //making copy so component values are immutable and redux takes care of state change
-      //without the if, page gets f12 errors
+    this.closeoutFacade.finalPricing$
+      .pipe(
+        filter((data) => !!data),
+        takeWhile(() => this.alive)
+      )
+      .subscribe((finalPricing) => {
+        //making copy so component values are immutable and redux takes care of state change
+        //without the if, page gets f12 errors
         this.materialPricingModel = { ...finalPricing.materialPricing };
         this.laborPricingModel = { ...finalPricing.laborPricing };
         this.rentalEquipmentPricingModel = { ...finalPricing.rentalEquipmentPricing };
@@ -78,8 +81,7 @@ export class FinalmasterComponent implements OnInit, OnDestroy {
         this.laborPricingState = { ...finalPricing.laborPricing };
         this.materialPricingState = { ...finalPricing.materialPricing };
         this.isInitFinalPricing = true;
-
-    });
+      });
 
     this.estimatesApi.selectedEstimate$.pipe(takeWhile(() => this.alive)).subscribe((selectedEstimate) => {
       if (selectedEstimate?.version === 2) {
@@ -123,7 +125,7 @@ export class FinalmasterComponent implements OnInit, OnDestroy {
 
   onFinalQuotesChanged(e) {
     this.aptrinsicHandleQuotePricingChange(e);
-    this.closeoutFacade.updateQuotesPricingModelUsingLineItemData(e)
+    this.closeoutFacade.updateQuotesPricingModelUsingLineItemData(e);
   }
 
   //  ** begin aptrinsic

@@ -53,12 +53,7 @@ describe('TakeoffAssemblyToReplaceGridConfig', () => {
   });
 
   it('should provide the right columns to TakeoffAssemblyToReplace grid', () => {
-    const dataFields = [
-      'itemDescription',
-      'assemblyType', 
-      'priceTotal',
-      'laborTotal',
-    ];
+    const dataFields = ['itemDescription', 'assemblyType', 'priceTotal', 'laborTotal'];
     const config = TestBed.inject(TakeoffAssemblyToReplaceGridConfig);
 
     expect(config.options.columns.length).toEqual(dataFields.length);
@@ -69,16 +64,16 @@ describe('TakeoffAssemblyToReplaceGridConfig', () => {
 
   it('should configure grid with editing disabled', () => {
     const config = TestBed.inject(TakeoffAssemblyToReplaceGridConfig);
-    
+
     expect(config.options.editing.allowUpdating).toBe(false);
   });
 
   it('should update currency symbol when HcuiEstimatesApi emits new value', () => {
     const config = TestBed.inject(TakeoffAssemblyToReplaceGridConfig);
-    
+
     currencySymbolSubject.next('£');
     expect(config.options.currencySymbol).toEqual('£');
-    
+
     currencySymbolSubject.next('€');
     expect(config.options.currencySymbol).toEqual('€');
   });

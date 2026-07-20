@@ -1,11 +1,10 @@
 import { Injectable } from '@angular/core';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
-
 export class MockToastService {
-  public error(message: string) { }
+  public error(message: string) {}
 
-  public success(message: string) { }
+  public success(message: string) {}
 }

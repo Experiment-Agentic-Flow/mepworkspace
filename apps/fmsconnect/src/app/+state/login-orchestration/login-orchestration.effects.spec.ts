@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { hot, ObservableWithSubscriptions } from 'jest-marbles';
-import { MepAuthenticateFacade, SetToken} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { MepAuthenticateFacade, SetToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 import { LoginOrchestrationEffects } from './login-orchestration.effects';
 
@@ -34,7 +34,7 @@ describe('LoginOrchestrationEffects', () => {
     const routerSpy = jest.spyOn(router, 'navigate');
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
-    actions$ = hot('a',  { a: new SetToken({token: 'dummyToken'} as any) });
+    actions$ = hot('a', { a: new SetToken({ token: 'dummyToken' } as any) });
 
     expect(subject.setToken$).toSatisfyOnFlush(() => {
       expect(subject.setToken$).toBeObservable(actions$ as ObservableWithSubscriptions);

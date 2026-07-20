@@ -24,10 +24,11 @@ describe('RootPathSelectorComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [RootPathSelectorComponent],
       imports: [CommonModule, FormsModule],
-      providers: [{ provide: ROOT_PATH_FACADE_TOKEN, useValue: mockRootPathSelectorFacade },
-        provideZoneChangeDetection()
+      providers: [
+        { provide: ROOT_PATH_FACADE_TOKEN, useValue: mockRootPathSelectorFacade },
+        provideZoneChangeDetection(),
       ],
-      schemas: [CUSTOM_ELEMENTS_SCHEMA]
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
   });
 
@@ -42,9 +43,9 @@ describe('RootPathSelectorComponent', () => {
   });
 
   it('should unsubscribe on destroy', () => {
-    const subscription: Subscription = new Subscription;
+    const subscription: Subscription = new Subscription();
     component.isRootPathValueSubscription = subscription;
-    const spy = jest.spyOn(subscription, "unsubscribe");
+    const spy = jest.spyOn(subscription, 'unsubscribe');
     component.ngOnDestroy();
     expect(spy).toHaveBeenCalled();
   });
@@ -52,7 +53,7 @@ describe('RootPathSelectorComponent', () => {
   it('should handle storage event correctly', (done) => {
     const event = { key: 'rootPath', newValue: 'newRootPath' } as StorageEvent;
     component.handleStorageEvent(event);
-    component.rootPath$.subscribe(value => {
+    component.rootPath$.subscribe((value) => {
       expect(value).toEqual(event.newValue);
       done();
     });
@@ -83,71 +84,71 @@ describe('RootPathSelectorComponent', () => {
     expect(emitSpy).toHaveBeenCalledWith(event);
   });
 
-    //#region manage mode styling tests
-    it('should have the rp-txt-1-manage-mode class when in manage mode', () => {
-      component.manageMode = true;
-      fixture.detectChanges();
-      const element = fixture.debugElement.query(By.css('.rp-txt-1'));
-      expect(element).toBeTruthy();
-      const className = element.nativeElement.className;
-      expect(className).toContain('rp-txt-1-manage-mode');
-      //assert default values because Jest doesn't seem to be able to get the computed styles
-      const width = window.getComputedStyle(element.nativeElement).width;
-      expect(width).toEqual('');
-    });
+  //#region manage mode styling tests
+  it('should have the rp-txt-1-manage-mode class when in manage mode', () => {
+    component.manageMode = true;
+    fixture.detectChanges();
+    const element = fixture.debugElement.query(By.css('.rp-txt-1'));
+    expect(element).toBeTruthy();
+    const className = element.nativeElement.className;
+    expect(className).toContain('rp-txt-1-manage-mode');
+    //assert default values because Jest doesn't seem to be able to get the computed styles
+    const width = window.getComputedStyle(element.nativeElement).width;
+    expect(width).toEqual('');
+  });
 
-    it('should not have the rp-txt-1-manage-mode class when not in manage mode', () => {
-      component.manageMode = false;
-      fixture.detectChanges();
-      const element = fixture.debugElement.query(By.css('.rp-txt-1'));
-      expect(element).toBeTruthy();
-      const className = element.nativeElement.className;
-      expect(className).toContain('rp-txt-1');
-      expect(className).not.toContain('rp-txt-1-manage-mode');
-      //assert default values because Jest doesn't seem to be able to get the computed styles
-      const width = window.getComputedStyle(element.nativeElement).width;
-      expect(width).toEqual('');
-      const justifyContent = window.getComputedStyle(element.nativeElement).justifyContent;
-      expect(justifyContent).toEqual('');
-      const alignItems = window.getComputedStyle(element.nativeElement).alignItems;
-      expect(alignItems).toEqual('');
-      const gap = window.getComputedStyle(element.nativeElement).gap;
-      expect(gap).toEqual('');
-      const display = window.getComputedStyle(element.nativeElement).display;
-      expect(display).toEqual('block');
-    });
+  it('should not have the rp-txt-1-manage-mode class when not in manage mode', () => {
+    component.manageMode = false;
+    fixture.detectChanges();
+    const element = fixture.debugElement.query(By.css('.rp-txt-1'));
+    expect(element).toBeTruthy();
+    const className = element.nativeElement.className;
+    expect(className).toContain('rp-txt-1');
+    expect(className).not.toContain('rp-txt-1-manage-mode');
+    //assert default values because Jest doesn't seem to be able to get the computed styles
+    const width = window.getComputedStyle(element.nativeElement).width;
+    expect(width).toEqual('');
+    const justifyContent = window.getComputedStyle(element.nativeElement).justifyContent;
+    expect(justifyContent).toEqual('');
+    const alignItems = window.getComputedStyle(element.nativeElement).alignItems;
+    expect(alignItems).toEqual('');
+    const gap = window.getComputedStyle(element.nativeElement).gap;
+    expect(gap).toEqual('');
+    const display = window.getComputedStyle(element.nativeElement).display;
+    expect(display).toEqual('block');
+  });
 
-    it('should have the rp-txt-2-manage-mode class when in manage mode', () => {
-      component.manageMode = true;
-      fixture.detectChanges();
-      const element = fixture.debugElement.query(By.css('.rp-txt-2'));
-      expect(element).toBeTruthy();
-      const className = element.nativeElement.className;
-      expect(className).toContain('rp-txt-2-manage-mode');
-      //assert default values because Jest doesn't seem to be able to get the computed styles
-      const width = window.getComputedStyle(element.nativeElement).width;
-      expect(width).toEqual('');
-    });
+  it('should have the rp-txt-2-manage-mode class when in manage mode', () => {
+    component.manageMode = true;
+    fixture.detectChanges();
+    const element = fixture.debugElement.query(By.css('.rp-txt-2'));
+    expect(element).toBeTruthy();
+    const className = element.nativeElement.className;
+    expect(className).toContain('rp-txt-2-manage-mode');
+    //assert default values because Jest doesn't seem to be able to get the computed styles
+    const width = window.getComputedStyle(element.nativeElement).width;
+    expect(width).toEqual('');
+  });
 
-    it('should not have the rp-txt-2-manage-mode class when not in manage mode', () => {
-      component.manageMode = false;
-      fixture.detectChanges();
-      const element = fixture.debugElement.query(By.css('.rp-txt-2'));
-      expect(element).toBeTruthy();
-      const className = element.nativeElement.className;
-      expect(className).toContain('rp-txt-2');
-      expect(className).not.toContain('rp-txt-2-manage-mode');
-      //assert default values because Jest doesn't seem to be able to get the computed styles
-      const width = window.getComputedStyle(element.nativeElement).width;
-      expect(width).toEqual('');
-      const height = window.getComputedStyle(element.nativeElement).height;
-      expect(height).toEqual('');
-      const position = window.getComputedStyle(element.nativeElement).position;
-      expect(position).toEqual('');
-      const borderRight = window.getComputedStyle(element.nativeElement).borderRight;
-      expect(borderRight).toEqual('canvastext');
-      const backgroundColor = window.getComputedStyle(element.nativeElement).backgroundColor;
-      expect(backgroundColor).toEqual('rgba(0, 0, 0, 0)');
-    });
-    //#endregion manage mode styling tests
+  it('should not have the rp-txt-2-manage-mode class when not in manage mode', () => {
+    component.manageMode = false;
+    fixture.detectChanges();
+    const element = fixture.debugElement.query(By.css('.rp-txt-2'));
+    expect(element).toBeTruthy();
+    const className = element.nativeElement.className;
+    expect(className).toContain('rp-txt-2');
+    expect(className).not.toContain('rp-txt-2-manage-mode');
+    //assert default values because Jest doesn't seem to be able to get the computed styles
+    const width = window.getComputedStyle(element.nativeElement).width;
+    expect(width).toEqual('');
+    const height = window.getComputedStyle(element.nativeElement).height;
+    expect(height).toEqual('');
+    const position = window.getComputedStyle(element.nativeElement).position;
+    expect(position).toEqual('');
+    const borderRight = window.getComputedStyle(element.nativeElement).borderRight;
+    expect(borderRight).toEqual('canvastext');
+    const backgroundColor = window.getComputedStyle(element.nativeElement).backgroundColor;
+    expect(backgroundColor).toEqual('rgba(0, 0, 0, 0)');
+  });
+  //#endregion manage mode styling tests
 });

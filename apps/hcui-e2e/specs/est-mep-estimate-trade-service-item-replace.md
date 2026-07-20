@@ -4,7 +4,7 @@ Jira: HON-38725
 
 ## Application overview
 
-HCUI's Estimate detail page (`/estimate-takeoff`) exposes the Estimate Audit Trail grid and a left sidebar of takeoff sources. This scenario exercises the audit-trail *Replace* flow for a Trade Service line item, not the Catalog Create / Takeoff flow documented in the existing Trade Service takeoff specs.
+HCUI's Estimate detail page (`/estimate-takeoff`) exposes the Estimate Audit Trail grid and a left sidebar of takeoff sources. This scenario exercises the audit-trail _Replace_ flow for a Trade Service line item, not the Catalog Create / Takeoff flow documented in the existing Trade Service takeoff specs.
 
 The audit-trail grid is rendered by `<mep-takeoff-audit-trail>` and exposes a DevExtreme context menu on each data row. For non-assembly items the Replace action opens the bottom slider panel rendered by `<mep-takeoff-replace-item>`, which hosts a replacement search surface and a selected-replacement summary. The replace flow is triggered by the audit-trail grid's context menu item and commits via the shared replace endpoint.
 

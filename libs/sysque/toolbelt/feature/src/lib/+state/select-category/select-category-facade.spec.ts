@@ -45,7 +45,7 @@ describe('SelectCategoryFacade', () => {
     dockVariables: [false, false],
     isHangerUpdated: { value: false } as BooleanObject,
     isClearanceUpdated: { value: false } as BooleanObject,
-    isProcessFittingsOnly: ''
+    isProcessFittingsOnly: '',
   };
 
   beforeEach(() => {
@@ -57,8 +57,8 @@ describe('SelectCategoryFacade', () => {
         {
           provide: LocalStorageService,
           useValue: localStorage,
-        }, 
-        provideMockStore({ initialState })
+        },
+        provideMockStore({ initialState }),
       ],
     });
     store = TestBed.inject(MockStore);
@@ -116,7 +116,7 @@ describe('SelectCategoryFacade', () => {
   it('should call getStorage with SYSQUE_ELECTRICAL_STATE_KEY and return the result', () => {
     // Arrange
     jest.spyOn(localStorage, 'getStorage').mockReturnValue(GlobalConstants.SYSTEM_STATE);
-   
+
     // Act
     const result = facade.getElectricalState();
 
@@ -124,5 +124,4 @@ describe('SelectCategoryFacade', () => {
     expect(result).toBe(GlobalConstants.SYSTEM_STATE);
     expect(localStorage.getStorage).toHaveBeenCalled();
   });
-
 });

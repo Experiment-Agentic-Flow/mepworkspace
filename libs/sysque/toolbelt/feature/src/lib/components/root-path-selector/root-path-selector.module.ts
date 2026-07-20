@@ -11,6 +11,6 @@ import { FormsModule } from '@angular/forms';
   declarations: [RootPathSelectorComponent],
   imports: [CommonModule, FormsModule],
   exports: [RootPathSelectorComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class RootPathSelectorModule {}

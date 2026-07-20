@@ -28,7 +28,9 @@ export class BidBreakdownDefinitionsGridColumnDefinition {
   private getUnallocatedCostColumn(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'unallocatedCost',
-      caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownDefinitionsGrid.columns.unallocatedCost'),
+      caption: this.translocoService.translate(
+        'bidBreakdownFeature.bidBreakdownDefinitionsGrid.columns.unallocatedCost'
+      ),
       dataType: 'number',
       allowSorting: true,
       headerCellTemplate: 'currencyHeaderCell',
@@ -58,7 +60,9 @@ export class BidBreakdownDefinitionsGridColumnDefinition {
   private getAutoAllocationMethodColumn(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'autoAllocationMethod',
-      caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownDefinitionsGrid.columns.autoAllocationMethod'),
+      caption: this.translocoService.translate(
+        'bidBreakdownFeature.bidBreakdownDefinitionsGrid.columns.autoAllocationMethod'
+      ),
       dataType: 'string',
       allowSorting: true,
     });

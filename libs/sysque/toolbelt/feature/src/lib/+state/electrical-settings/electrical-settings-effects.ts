@@ -33,7 +33,7 @@ export class ElectricalSettingsEffects {
         this.backendService.getElectricalSystemsInformation().pipe(
           map((data) =>
             GetElectricalSystemsInformationSuccess({
-              electricalInformation: data
+              electricalInformation: data,
             })
           ),
           catchError((error) => of(error))
@@ -47,9 +47,7 @@ export class ElectricalSettingsEffects {
       ofType(GetElectricalShortcutsModifiersInformation),
       concatMap(() =>
         this.backendService.getElectricalShortcutsModifiersInformation().pipe(
-          map((data) =>
-            GetElectricalShortcutsModifiersInformationSuccess({ shortcuts: data })
-          ),
+          map((data) => GetElectricalShortcutsModifiersInformationSuccess({ shortcuts: data })),
           catchError((error) => of(error))
         )
       )

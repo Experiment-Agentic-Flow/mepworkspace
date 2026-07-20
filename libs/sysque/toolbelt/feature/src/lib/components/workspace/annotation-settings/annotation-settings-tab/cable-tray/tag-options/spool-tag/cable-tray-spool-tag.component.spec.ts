@@ -19,11 +19,21 @@ import { MockComponent } from 'ng-mocks';
 describe('CableTraySpoolTagComponent', () => {
   let component: CableTraySpoolTagComponent;
   let fixture: ComponentFixture<CableTraySpoolTagComponent>;
-  let xmlAnnotation = new Annotation(GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.SPOOL_ANNOTATION_NAME, '2022');
-  let cableTraySpoolDataSelection = new Annotation(GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.SPOOL_ANNOTATION_NAME, '2022');
+  let xmlAnnotation = new Annotation(
+    GlobalConstants.CABLE_TRAY_TAB_NAME,
+    GlobalConstants.SPOOL_ANNOTATION_NAME,
+    '2022'
+  );
+  let cableTraySpoolDataSelection = new Annotation(
+    GlobalConstants.CABLE_TRAY_TAB_NAME,
+    GlobalConstants.SPOOL_ANNOTATION_NAME,
+    '2022'
+  );
 
   const mockAnnotationSettingsFacade = {
-    getRevitInformationFromStore : jest.fn().mockReturnValue(of({ revitDisplayUnit: DisplayUnit.Metric, revitVersion: '2022'})),
+    getRevitInformationFromStore: jest
+      .fn()
+      .mockReturnValue(of({ revitDisplayUnit: DisplayUnit.Metric, revitVersion: '2022' })),
     getTagDataFromLocalStorageByTagName: jest.fn().mockReturnValue(cableTraySpoolDataSelection),
     getOccurrencePropertyByName: jest.fn().mockReturnValue(true),
     getPropertiesPropertyByName: jest.fn().mockReturnValue(true),
@@ -48,12 +58,12 @@ describe('CableTraySpoolTagComponent', () => {
         MockComponent(SysqueDropdownOptionsLineComponent),
         MockComponent(SysqueNumberBoxOptionsLineComponent),
         MockComponent(SysqueCheckboxOptionsLineComponent),
-        MockComponent(SysqueLocationOptionsLineComponent)],
-      imports: [
-        CommonModule
+        MockComponent(SysqueLocationOptionsLineComponent),
       ],
-      providers: [{ provide: ANNOTATION_SETTINGS_FACADE_TOKEN, useValue: mockAnnotationSettingsFacade },
-        provideZoneChangeDetection()
+      imports: [CommonModule],
+      providers: [
+        { provide: ANNOTATION_SETTINGS_FACADE_TOKEN, useValue: mockAnnotationSettingsFacade },
+        provideZoneChangeDetection(),
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
@@ -76,7 +86,7 @@ describe('CableTraySpoolTagComponent', () => {
   });
 
   it('should have a value location placeholder', () => {
-    expect(component.locationPlaceholder).toBe("");
+    expect(component.locationPlaceholder).toBe('');
   });
 
   it('should have a value occurrence label', () => {
@@ -110,7 +120,7 @@ describe('CableTraySpoolTagComponent', () => {
   it('should have a value offsetItems', () => {
     expect(component.offsetItems).toEqual([
       { label: GlobalConstants.X_OFFSET, value: 0, isMetric: true },
-      { label: GlobalConstants.Y_OFFSET, value: 0, isMetric: true }
+      { label: GlobalConstants.Y_OFFSET, value: 0, isMetric: true },
     ]);
   });
 
@@ -127,9 +137,7 @@ describe('CableTraySpoolTagComponent', () => {
   });
 
   it('should have a value ignoreStraightsItems', () => {
-    expect(component.ignoreStraightsItems).toEqual([
-      { label: '', value: 0, isMetric: true, minValue: 0 }
-    ]);
+    expect(component.ignoreStraightsItems).toEqual([{ label: '', value: 0, isMetric: true, minValue: 0 }]);
   });
 
   it('should have a value cableTrayElevationDataSelection', () => {
@@ -187,9 +195,7 @@ describe('CableTraySpoolTagComponent', () => {
     component.loadData(xmlAnnotation);
 
     // Assert
-    expect(component.occurrenceItems).toEqual([
-      { label: GlobalConstants.PER_SPOOL, isChecked: true },
-    ]);
+    expect(component.occurrenceItems).toEqual([{ label: GlobalConstants.PER_SPOOL, isChecked: true }]);
   });
 
   it('should set propertiesItems', () => {
@@ -230,7 +236,7 @@ describe('CableTraySpoolTagComponent', () => {
     jest.spyOn(mockAnnotationSettingsFacade, 'setOffsetValueToStorage');
 
     // Act
-    component.onOffsetValueChanged({label:'test', value: 1});
+    component.onOffsetValueChanged({ label: 'test', value: 1 });
 
     // Assert
     expect(mockAnnotationSettingsFacade.setOffsetValueToStorage).toHaveBeenCalled();
@@ -241,7 +247,7 @@ describe('CableTraySpoolTagComponent', () => {
     jest.spyOn(mockAnnotationSettingsFacade, 'setOccurrenceValueToStorage');
 
     // Act
-    component.onOccurrenceValueChanged({ label: 'test', isChecked: true});
+    component.onOccurrenceValueChanged({ label: 'test', isChecked: true });
 
     // Assert
     expect(mockAnnotationSettingsFacade.setPropertiesValueToStorage).toHaveBeenCalled();
@@ -263,7 +269,7 @@ describe('CableTraySpoolTagComponent', () => {
     jest.spyOn(mockAnnotationSettingsFacade, 'setIgnoreStraightsValueToStorage');
 
     // Act
-    component.onIgnoreStraightValueChanged({label:'test', value: 1});
+    component.onIgnoreStraightValueChanged({ label: 'test', value: 1 });
 
     // Assert
     expect(mockAnnotationSettingsFacade.setIgnoreStraightsValueToStorage).toHaveBeenCalled();

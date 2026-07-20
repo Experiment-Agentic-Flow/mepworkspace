@@ -1,5 +1,12 @@
 import { FileJobStatusVariantPipe } from './file-job-status-variant.pipe';
-import { FileJob, FileJobStatus, FileJobStepStatus, FileJobPriority, Country, FileJobStepName } from '@hcworkspace/building-materials/file-processing/model';
+import {
+  FileJob,
+  FileJobStatus,
+  FileJobStepStatus,
+  FileJobPriority,
+  Country,
+  FileJobStepName,
+} from '@hcworkspace/building-materials/file-processing/model';
 
 describe('FileJobStatusVariantPipe', () => {
   let pipe: FileJobStatusVariantPipe;

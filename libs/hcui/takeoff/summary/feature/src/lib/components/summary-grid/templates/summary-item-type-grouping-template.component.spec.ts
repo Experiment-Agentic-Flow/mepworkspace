@@ -22,9 +22,7 @@ describe('SummaryItemTypeGroupingTemplateComponent', () => {
         }),
       ],
       declarations: [SummaryItemTypeGroupingTemplateComponent],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(SummaryItemTypeGroupingTemplateComponent);

@@ -19,7 +19,7 @@ export interface ISystemPanelFrameFacade {
   getHangerSetUpStatus(): boolean;
   getAddFittingState(): SysqueElectricalState;
   getDockedState(): SysqueElectricalState;
-  getFittingsList(system: string, category: string, isSysQueConnect: boolean): Promise<Item[]>
+  getFittingsList(system: string, category: string, isSysQueConnect: boolean): Promise<Item[]>;
   getCategories(systemName: string): Promise<TabDescription[]>;
   updateLocalStorage(key: string, value: any): any;
   sendPopupRoutingAction(route: string, width: number, height: number): any;
@@ -48,8 +48,7 @@ export interface ISystemPanelFrameFacade {
   checkForDuplicateItems(items: PastedItemsInfo[]): Observable<PastedItemsInfo[]>;
   checkIfCurrentWindowIsDockable(): boolean;
   getSysQueConnectOnState(): boolean;
-  
-};
+}
 
 export const SYSTEM_PANEL_FRAME_FACADE_TOKEN = new InjectionToken<ISystemPanelFrameFacade>(
   'SYSTEM_PANEL_FRAME_FACADE_TOKEN'

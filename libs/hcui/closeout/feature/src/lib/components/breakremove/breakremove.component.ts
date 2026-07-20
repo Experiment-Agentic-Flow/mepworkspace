@@ -6,7 +6,7 @@ import { TranslocoService } from '@jsverse/transloco';
   selector: 'mep-breakremove',
   templateUrl: './breakremove.component.html',
   styleUrls: ['./breakremove.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class BreakremoveComponent implements OnInit, OnChanges {
   @Input() selectedBreakdownType: BreakdownType;
@@ -15,7 +15,10 @@ export class BreakremoveComponent implements OnInit, OnChanges {
   buttonText: string;
   translatedContent: string;
 
-  constructor(private closeoutFacade: CloseoutFacade, private translocoService: TranslocoService) {}
+  constructor(
+    private closeoutFacade: CloseoutFacade,
+    private translocoService: TranslocoService
+  ) {}
 
   ngOnInit() {
     this.buttonText = this.translocoService.translate('breakdownFactoring.removeBreakdown');

@@ -2,7 +2,6 @@ import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { ToastConfig, ToastMode } from '@hcworkspace/materials-gpt/feedme/model';
 
-
 @Component({
   selector: 'mep-toast',
   templateUrl: './toast.component.html',

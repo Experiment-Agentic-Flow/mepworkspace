@@ -1,4 +1,4 @@
 export class ApplyIdInfo {
-    textId! : string;
-    buttonName! : string;
+  textId!: string;
+  buttonName!: string;
 }

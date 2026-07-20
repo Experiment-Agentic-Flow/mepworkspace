@@ -22,4 +22,3 @@ export class StepStrategyRegistryService {
     this._actionSuccess$.next();
   }
 }
-

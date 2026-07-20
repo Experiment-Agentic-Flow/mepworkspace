@@ -66,7 +66,7 @@ describe('MultiDownloadToolbarComponent', () => {
         { provide: DownloadFilesService, useValue: mockFileDownloadService },
         { provide: CONTENT_BASE_URI, useFactory: () => 'https://cloud.dev.api.trimblecloud.com' },
         DownloadService,
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
@@ -259,7 +259,11 @@ describe('MultiDownloadToolbarComponent', () => {
       },
     ];
 
-    expect(downloadFilesFacade.addDownloads).toHaveBeenCalledWith(productFiles, DownloadScreenType.ProductView, mockDownloadsList.items.length);
+    expect(downloadFilesFacade.addDownloads).toHaveBeenCalledWith(
+      productFiles,
+      DownloadScreenType.ProductView,
+      mockDownloadsList.items.length
+    );
   });
 
   it('should call initDownloadFiles when downloadFilesInit emits true', () => {

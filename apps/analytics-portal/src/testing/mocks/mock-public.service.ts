@@ -2,10 +2,9 @@ import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class MockPublicService {
-
   public readonly showManufacturerFeature$: Observable<boolean>;
   public readonly showDistributorFeature$: Observable<boolean>;
 
@@ -32,5 +31,4 @@ export class MockPublicService {
   public setShowDistributorFeature(showFlag: boolean) {
     this.subjectShowDistributorFeature.next(showFlag);
   }
-
 }

@@ -11,10 +11,14 @@ validateDevExtremeLicense();
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
-    <dxi-data-grid-column [dataField]="dataField" [caption]="caption" cellTemplate="customCellTemplate"></dxi-data-grid-column>
+    <dxi-data-grid-column
+      [dataField]="dataField"
+      [caption]="caption"
+      cellTemplate="customCellTemplate"
+    ></dxi-data-grid-column>
     <mep-quotes-and-orders-details-custom-cell-template></mep-quotes-and-orders-details-custom-cell-template>
   </dx-data-grid>`,
-  standalone: false
+  standalone: false,
 })
 class WrapperComponent {
   dataSource = [
@@ -129,10 +133,11 @@ describe('CustomTemplateComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        DxDataGridModule, DxTemplateModule
+        DxDataGridModule,
+        DxTemplateModule,
       ],
       declarations: [QuotesAndOrdersDetailsCustomCellTemplateComponent, WrapperComponent],
       providers: [
@@ -140,7 +145,7 @@ describe('CustomTemplateComponent', () => {
           provide: TranslocoLocaleService,
           useFactory: () => translocoLocaleServiceStub,
         },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   }));
@@ -178,15 +183,15 @@ describe('QuotesAndOrdersDetailsCustomCellTemplateComponent', () => {
   const cellMockData = [
     {
       dataField: 'requestPrice',
-      expectedResult: true
+      expectedResult: true,
     },
     {
       dataField: 'responseUom',
-      expectedResult: false
+      expectedResult: false,
     },
     {
       dataField: 'responsePrice',
-      expectedResult: true
+      expectedResult: true,
     },
   ];
 

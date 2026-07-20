@@ -1,5 +1,5 @@
 export enum CalculationBaseType {
-    Count = 'Count',
-    Length = 'Length',
-    Absolute = 'Absolute'
+  Count = 'Count',
+  Length = 'Length',
+  Absolute = 'Absolute',
 }

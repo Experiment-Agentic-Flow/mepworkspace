@@ -19,7 +19,7 @@ interface DialogType {
   templateUrl: './project-distributors-grid.component.html',
   styleUrls: ['./project-distributors-grid.component.scss'],
   providers: [ProjectDistributorsGridConfig, ProjectDistributorsGridColumnDefinition],
-  standalone: false
+  standalone: false,
 })
 export class ProjectDistributorsGridComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
@@ -98,9 +98,14 @@ export class ProjectDistributorsGridComponent implements OnInit, OnDestroy {
   }
 
   setupDatasource(): void {
-    this.stateService.relationships$.pipe(takeUntil(this.unsubscribe$), filter((relationships) => !!relationships)).subscribe((relationships) => {
-      this.gridOptions.dataSource = relationships.items;
-    });
+    this.stateService.relationships$
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter((relationships) => !!relationships)
+      )
+      .subscribe((relationships) => {
+        this.gridOptions.dataSource = relationships.items;
+      });
   }
 
   ngOnDestroy(): void {
