@@ -559,6 +559,39 @@ describe('TakeoffItemGridConfig', () => {
       const propertyCell4 = { column: { name: 'UnknownProperty' } };
       expect(config.getQuantityCellPropertyType(propertyCell4)).toBeUndefined();
     });
+
+    it('should return custom property type when column matches a custom property', () => {
+      const config = TestBed.inject(TakeoffItemGridConfig);
+      config.is3DViewerVisible = false;
+
+      // Set custom properties with a known ID
+      customPropertiesFacadeMock.customProperties = signal([
+        { id: 'cp-001', propertyName: 'Wall Thickness', pSetName: '', propertyType: PropertyType.LengthMeasure },
+        { id: 'cp-002', propertyName: 'Category', pSetName: '', propertyType: PropertyType.StringValue },
+      ]);
+
+      const customPropCell = { column: { name: 'cp-001' } };
+      expect(config.getQuantityCellPropertyType(customPropCell)).toBe(PropertyType.LengthMeasure);
+
+      const customPropCell2 = { column: { name: 'cp-002' } };
+      expect(config.getQuantityCellPropertyType(customPropCell2)).toBe(PropertyType.StringValue);
+    });
+
+    it('should prioritize custom property over model property lookup', () => {
+      const config = TestBed.inject(TakeoffItemGridConfig);
+      config.is3DViewerVisible = false;
+
+      const findPropertyInfoByColumnNameSpy = jest.spyOn(config as any, 'findPropertyInfoByColumnName');
+
+      customPropertiesFacadeMock.customProperties = signal([
+        { id: 'cp-overlap', propertyName: 'Overlap', pSetName: '', propertyType: PropertyType.AreaMeasure },
+      ]);
+
+      const cell = { column: { name: 'cp-overlap' } };
+      expect(config.getQuantityCellPropertyType(cell)).toBe(PropertyType.AreaMeasure);
+      // Should NOT fall through to model property lookup
+      expect(findPropertyInfoByColumnNameSpy).not.toHaveBeenCalled();
+    });
   });
 
   describe('getPropertiesColumnConfiguration ', () => {

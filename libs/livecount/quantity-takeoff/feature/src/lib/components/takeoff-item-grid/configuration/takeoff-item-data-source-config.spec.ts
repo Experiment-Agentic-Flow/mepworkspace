@@ -18,6 +18,7 @@ import {
   QuantityTakeoffOPFSService,
   ConnectFileItem,
   QuantityTakeoffManagerFacade,
+  CustomPropertiesFacade,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import {} from '../../../constants/constants';
 import { AdditionalPsets, Model3D, ProductPsetProperties, PropertyType } from '@hcworkspace/livecount/models/model';
@@ -118,6 +119,7 @@ describe('TakeoffItemDataSourceConfig', () => {
         { provide: Store, useValue: storeMock },
         { provide: ModelsApi, useValue: mockModelsApi },
         { provide: EstimatesApi, useFactory: () => estimatesApi },
+        { provide: CustomPropertiesFacade, useValue: MockService(CustomPropertiesFacade, { customProperties: signal([]) }) },
       ],
     });
   });
@@ -447,6 +449,40 @@ describe('TakeoffItemDataSourceConfig', () => {
         );
         expect(result).toBe(true);
       });
+
+      it('should resolve custom property type from customPropertiesFacade', () => {
+        // Arrange
+        const customPropId = 'custom-color';
+        const customPropType = PropertyType.StringValue;
+
+        const customPropertiesFacade = TestBed.inject(CustomPropertiesFacade);
+        jest.spyOn(customPropertiesFacade, 'customProperties').mockReturnValue([
+          { id: customPropId, propertyType: customPropType } as PsetDefinition,
+          { id: 'custom-size', propertyType: PropertyType.LengthMeasure } as PsetDefinition,
+        ]);
+
+        // Act
+        const result = config['getPropertyTypeForItemProperty'](customPropId);
+
+        // Assert
+        expect(result).toBe(customPropType);
+        expect(customPropertiesFacade.customProperties).toHaveBeenCalled();
+      });
+
+      it('should return true when property name matches a custom property id', () => {
+        // Arrange
+        const customPropertiesFacade = TestBed.inject(CustomPropertiesFacade);
+        jest.spyOn(customPropertiesFacade, 'customProperties').mockReturnValue([
+          { id: 'custom-color', propertyType: PropertyType.StringValue} as PsetDefinition,
+          { id: 'custom-size', propertyType: PropertyType.LengthMeasure} as PsetDefinition,
+        ]);
+
+        // Act
+        const result = config['isCustomProperty']('custom-color');
+
+        // Assert
+        expect(result).toBe(true);
+      });
     });
 
     describe('Element updates (with parent)', () => {
@@ -605,6 +641,8 @@ describe('TakeoffItemDataSourceConfig', () => {
         await expect((ds as any).store().update(itemId, { count: { value: 5 } })).rejects.toThrow('Facade error');
       });
     });
+
+
   });
 
   describe('handleGridInsert', () => {
@@ -1255,6 +1293,76 @@ describe('TakeoffItemDataSourceConfig', () => {
           value: 42, // Kept as-is — no enrichment when propertyType is unresolvable
         });
       });
+
+      it('should convert string values to numbers for quantitative properties (manual element added under a 3D item)', async () => {
+        // Arrange - reproduces the bug where DevExtreme hands back a string for a number-typed
+        // column when the property wasn't previously present on the row (e.g. a new manual
+        // element added under a 3D item, with a value entered for a property other rows lack).
+        const mockParent = {
+          id: 'parent-1',
+          jobModelId: 'model-1',
+          itemType: ArchitecturalItemTypes.objectType,
+          origin: OriginType.model3D,
+        } as ConnectFileItem;
+
+        jest.spyOn(opfsService, 'getEstimateItemById').mockResolvedValue(mockParent);
+        jest.spyOn(quantityTakeoffOPFSServiceStub, 'loadEstimateElementsByParentId').mockReturnValue(of([]));
+        jest
+          .spyOn(quantityTakeoffOPFSServiceStub, 'recomputeItemProperties')
+          .mockReturnValue(of({ propertyValues: {} }));
+        jest.spyOn(quantityTakeoffOPFSServiceStub, 'replaceEstimateItems').mockResolvedValue(true);
+
+        const rowData = {
+          estimateId,
+          parentId: 'parent-1',
+          origin: OriginType.manual,
+          'Length,Dimensions_model-1': { value: '25' }, // string value, as DevExtreme may return
+        };
+
+        const ds = config.getDataSourceConfiguration();
+
+        // Act
+        await (ds as any).store().insert(rowData);
+
+        // Assert - value converted to a real number, not left as a string
+        const callArgs = (quantityTakeoffManagerFacade.addTakeoffEntry as jest.Mock).mock.calls[0][0];
+        const element = callArgs[0];
+
+        expect(element['Length,Dimensions_model-1'].value).toBe(25);
+        expect(typeof element['Length,Dimensions_model-1'].value).toBe('number');
+      });
+
+      it('should convert string values to numbers when updating an element with a quantitative property it did not previously have', async () => {
+        // Arrange - reproduces the bug for editing (not just inserting): another row didn't
+        // previously have this quantitative property, so updateNonPrimitiveProperty takes the
+        // "create new PropertyDetail" branch, which must still convert the incoming string value.
+        const elementWithoutProperty = {
+          id: 'element-1',
+          parentId: 'parent-1',
+          jobModelId: 'model-1',
+          itemType: ArchitecturalItemTypes.objectType,
+          origin: OriginType.model3D,
+        } as ConnectFileItem;
+
+        jest.spyOn(opfsService, 'getEstimateElementById').mockResolvedValue({ ...elementWithoutProperty });
+        jest.spyOn(opfsService, 'getEstimateItemById').mockResolvedValue(undefined);
+        jest.spyOn(quantityTakeoffManagerFacadeStub, 'updateTakeoffEntry');
+        const responseSubject = new Subject<{ isSuccess: boolean }>();
+        quantityTakeoffManagerFacadeStub.updateTakeoffEntryResponse$ = responseSubject;
+
+        const ds = config.getDataSourceConfiguration('parent-1');
+
+        // Act - DevExtreme hands back a string value for the number-typed column
+        const updatePromise = (ds as any).store().update('element-1', { 'Length,Dimensions_model-1': { value: '42' } });
+        await new Promise((resolve) => setTimeout(resolve, 0));
+        responseSubject.next({ isSuccess: true });
+        await updatePromise;
+
+        // Assert
+        const updatedItem = (quantityTakeoffManagerFacadeStub.updateTakeoffEntry as jest.Mock).mock.calls[0][0];
+        expect(updatedItem['Length,Dimensions_model-1'].value).toBe(42);
+        expect(typeof updatedItem['Length,Dimensions_model-1'].value).toBe('number');
+      });
     });
   });
 
@@ -1489,6 +1597,7 @@ describe('Property Reset', () => {
         { provide: Store, useValue: propertyResetStoreMock },
         { provide: ModelsApi, useValue: localMockModelsApi },
         { provide: EstimatesApi, useValue: localEstimatesApi },
+        { provide: CustomPropertiesFacade, useValue: MockService(CustomPropertiesFacade, { customProperties: signal([]) }) },
       ],
     });
 
