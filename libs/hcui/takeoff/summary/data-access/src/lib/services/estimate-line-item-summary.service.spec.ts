@@ -425,10 +425,7 @@ describe('Estimate Line Item Summary Service', () => {
           const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
           const createStoreSpy = jest.spyOn(AspNetData, 'createStore').mockReturnValue(getStore(options));
 
-          var dataSource = estimateLineItemSummaryService.getSummaryDataSource(
-            'test-estimate-id',
-            signal(['testKey'])
-          );
+          var dataSource = estimateLineItemSummaryService.getSummaryDataSource('test-estimate-id', signal(['testKey']));
 
           const updateItem = {
             id: [1, 2],
@@ -470,10 +467,7 @@ describe('Estimate Line Item Summary Service', () => {
       const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
       const createStoreSpy = jest.spyOn(AspNetData, 'createStore').mockReturnValue(getStore(options));
 
-      var dataSource = estimateLineItemSummaryService.getSummaryDataSource(
-        'test-estimate-id',
-        signal(['testKey']),
-      );
+      var dataSource = estimateLineItemSummaryService.getSummaryDataSource('test-estimate-id', signal(['testKey']));
 
       const updateItem = {
         id: [1, 2],

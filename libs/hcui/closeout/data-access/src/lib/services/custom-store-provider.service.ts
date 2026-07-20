@@ -10,9 +10,7 @@ import { Guid } from 'guid-typescript';
 export class CustomStoreProviderService {
   public cachedItems: CloseoutQuote[] = [];
 
-  constructor(
-    private closeoutQuotesFacade: CloseoutQuotesFacade,
-  ) {}
+  constructor(private closeoutQuotesFacade: CloseoutQuotesFacade) {}
 
   createCustomStore(estimateId: string): CustomStore {
     const dataSource = new CustomStore({
@@ -21,7 +19,9 @@ export class CustomStoreProviderService {
         newQuote.id = Guid.create().toString();
         this.closeoutQuotesFacade.quoteCreated(newQuote);
         const success$ = this.closeoutQuotesFacade.quoteCreatedSuccess$.pipe(filter((quote) => !!quote));
-        const failure$ = this.closeoutQuotesFacade.quoteCreatedFailure$.pipe(filter((quote) => quote.quoteId === newQuote.id));
+        const failure$ = this.closeoutQuotesFacade.quoteCreatedFailure$.pipe(
+          filter((quote) => quote.quoteId === newQuote.id)
+        );
 
         return this.convertToPromise(success$, failure$);
       },
@@ -34,7 +34,7 @@ export class CustomStoreProviderService {
           if (values.tax === null) values.tax = 0;
           this.closeoutQuotesFacade.updateQuoteTax(estimateId, key, values.tax);
         }
-        
+
         if (key && values.markup !== undefined) {
           if (values.markup === null) values.markup = 0;
           this.closeoutQuotesFacade.updateQuoteMarkup(estimateId, key, values.markup);
@@ -58,14 +58,10 @@ export class CustomStoreProviderService {
         }
 
         if (key && (values.description !== undefined || values.supplier !== undefined)) {
-          this.closeoutQuotesFacade.updateQuotesDetails(
-            key,
-            values.description,
-            values.supplier
-          );
+          this.closeoutQuotesFacade.updateQuotesDetails(key, values.description, values.supplier);
         }
 
-        const success$ = of({ 'id': key, ...values }); // Update immediately new values (without calcs) in UI
+        const success$ = of({ id: key, ...values }); // Update immediately new values (without calcs) in UI
         const failure$ = this.closeoutQuotesFacade.quoteUpdatedFailure$.pipe(filter((quote) => quote.quoteId === key));
         return this.convertToPromise(success$, failure$);
       },
@@ -79,7 +75,9 @@ export class CustomStoreProviderService {
               return [];
             }
             this.cachedItems = quotes;
-            quotes.sort((a, b) => (a.createdDate && b.createdDate) ? (new Date(b.createdDate).getTime() - new Date(a.createdDate).getTime()) : 0);
+            quotes.sort((a, b) =>
+              a.createdDate && b.createdDate ? new Date(b.createdDate).getTime() - new Date(a.createdDate).getTime() : 0
+            );
             return quotes;
           })
         );

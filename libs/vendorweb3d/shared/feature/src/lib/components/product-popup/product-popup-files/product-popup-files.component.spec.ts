@@ -27,8 +27,9 @@ describe('ProductPopupFilesComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [ProductPopupFilesComponent, ImageFallbackDirective],
       imports: [DxDataGridModule, DxoSelectionModule, DxiColumnModule],
-      providers: [{ provide: Vendorweb3dDownloadFilesFacade, useValue: downloadFilesFacadeMock },
-        provideZoneChangeDetection()
+      providers: [
+        { provide: Vendorweb3dDownloadFilesFacade, useValue: downloadFilesFacadeMock },
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 
@@ -46,7 +47,7 @@ describe('ProductPopupFilesComponent', () => {
     expect(component.dataSource).toEqual([...MOCK_FILES]);
   });
 
- it('should set icon based on hasBasicAccess input', () => {
+  it('should set icon based on hasBasicAccess input', () => {
     component.hasBasicAccess = true;
     component.ngOnInit();
     expect(component.icon).toBe('/assets/images/icons/list-alt-add-24.svg');

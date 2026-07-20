@@ -12,5 +12,5 @@ export enum ActionEnum {
   TransitionStepResumed = 'TransitionStepResumed',
   TransitionPending = 'TransitionPending',
   IntegrationStarted = 'IntegrationStarted',
-  IntegrationCompleted = 'IntegrationCompleted'
+  IntegrationCompleted = 'IntegrationCompleted',
 }

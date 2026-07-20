@@ -48,7 +48,7 @@ export const itemLibraryRoutes: Route[] = [
     TrimbleContentExplorerContainerComponent,
     SharedUserInterfaceMepSpinnerModule,
     WithoutFileExtensionPipe,
-    LaborHoursCellTemplateComponent
+    LaborHoursCellTemplateComponent,
   ],
   declarations: [ItemLibraryContainerComponent, ImportItemsComponent],
   exports: [ItemLibraryContainerComponent, ImportItemsComponent],

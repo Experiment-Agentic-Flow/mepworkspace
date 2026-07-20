@@ -1,13 +1,21 @@
-import { AssemblyType, CalculationBaseType, ItemMeasureType } from "@hcworkspace/data-models/estimate-models";
-import { AssemblyItem } from "@hcworkspace/hcui/takeoff/assemblies/model";
+import { AssemblyType, CalculationBaseType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
 
-export const calculateLengthBasedTotalQuantity = (quantity: number, assemblyLength: number, assemblyItemFrequency: number): number => {
+export const calculateLengthBasedTotalQuantity = (
+  quantity: number,
+  assemblyLength: number,
+  assemblyItemFrequency: number
+): number => {
   return (quantity * (assemblyLength ? assemblyLength : 0)) / assemblyItemFrequency;
 };
 
-export const calculateCountBasedTotalQuantity = (quantity: number, count: number, assemblyItemFrequency: number): number => {
+export const calculateCountBasedTotalQuantity = (
+  quantity: number,
+  count: number,
+  assemblyItemFrequency: number
+): number => {
   return (quantity * (count ? count : 0)) / assemblyItemFrequency;
-}
+};
 
 export const recalculateAssemblyType = (items: AssemblyItem[]): AssemblyType => {
   let countEnabled = false;
@@ -43,5 +51,5 @@ export const recalculateAssemblyTypeCalculationBase = (items: AssemblyItem[]): A
 };
 
 export const isAllAbsoluteAssembly = (items: AssemblyItem[]): boolean => {
-  return items.every((item) => item.calculationBase === CalculationBaseType.Absolute);;
+  return items.every((item) => item.calculationBase === CalculationBaseType.Absolute);
 };

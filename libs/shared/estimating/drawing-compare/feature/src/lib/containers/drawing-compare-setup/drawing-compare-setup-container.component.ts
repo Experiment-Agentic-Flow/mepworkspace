@@ -47,7 +47,7 @@ export class DrawingCompareSetupContainerComponent implements OnDestroy {
     private drawingsApi: DrawingsApi,
     private estimatesApi: EstimatesApi,
     private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
-    private translocoService: TranslocoService,
+    private translocoService: TranslocoService
   ) {
     this.estimatesApi.selectedEstimateId$.pipe(takeUntilDestroyed()).subscribe((estimateId) => {
       this.drawingsApi.getDrawingOverlays(estimateId);

@@ -36,7 +36,7 @@ import {
   KickHandAndMachineBendFamilyInformationDialogCreator,
   UserCustomContentFamilyInformationDialogCreator,
   DeviceEquipmentFamilyInformationDialogCreator,
-  HangerSpecificationFamilyInformationDialogCreator
+  HangerSpecificationFamilyInformationDialogCreator,
 } from './popup-dialog.creator';
 import { ElectricalSettingsComponent } from '../components/tools/electrical-settings/electrical-settings.component';
 import { AnnotationSettingsComponent } from '../components/workspace/annotation-settings/annotation-settings.component';
@@ -266,7 +266,7 @@ describe('PopupDialogCreator', () => {
   });
 
   it('should create an instance of SysQueGaugeDialog', () => {
-    sysQueGaugeDialogCreator.createDialog(sysquePopupConfig);    
+    sysQueGaugeDialogCreator.createDialog(sysquePopupConfig);
     expect(sysquePopupConfig.component).toEqual(SysqueGaugeComponent);
   });
 });

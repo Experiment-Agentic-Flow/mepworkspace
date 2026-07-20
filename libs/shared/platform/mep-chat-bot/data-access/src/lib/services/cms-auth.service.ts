@@ -11,7 +11,10 @@ export class CmsAuthService {
   public cmsAuthUrl: string;
   public agentName: string;
 
-  constructor(@Inject(MepChatBotDataAccessConfig) private env: MepChatBotDataAccessConfig, private httpClient: HttpClient) {
+  constructor(
+    @Inject(MepChatBotDataAccessConfig) private env: MepChatBotDataAccessConfig,
+    private httpClient: HttpClient
+  ) {
     this.cmsAuthUrl = env.cmsAuthUrl;
     this.agentName = env.agentName;
   }

@@ -3,7 +3,7 @@ import { DEFAULT_IMAGE } from '@hcworkspace/vendorweb3d/shared/model';
 
 @Directive({
   selector: 'img[mepImageFallback]',
-  standalone: false
+  standalone: false,
 })
 export class ImageFallbackDirective {
   @Input() mepImageFallback: string = '';

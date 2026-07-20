@@ -18,9 +18,7 @@ describe('GuestPopupComponent', () => {
 
     await TestBed.configureTestingModule({
       declarations: [GuestPopupComponent],
-      providers: [{ provide: PopupControlService, useValue: popupControlServiceStub },
-        provideZoneChangeDetection()
-      ],
+      providers: [{ provide: PopupControlService, useValue: popupControlServiceStub }, provideZoneChangeDetection()],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
 

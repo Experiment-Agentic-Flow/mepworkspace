@@ -5,26 +5,23 @@
 // spec: specs/estimates/add-new-item-in-estimate.md
 // seed: src/tests/estimates/create-estimate.seed.spec.ts
 
-import { test, expect } from "../../fixtures/index";
-import { EstimatesPage } from "../../pages/estimates.page";
-import { EstimateSpreadsheetPage } from "../../pages/estimate-spreadsheet.page";
-import {
-  clearPendingEstimateCleanup,
-  registerPendingEstimateCleanup,
-} from "../../utils/save-runtime-ids";
+import { test, expect } from '../../fixtures/index';
+import { EstimatesPage } from '../../pages/estimates.page';
+import { EstimateSpreadsheetPage } from '../../pages/estimate-spreadsheet.page';
+import { clearPendingEstimateCleanup, registerPendingEstimateCleanup } from '../../utils/save-runtime-ids';
 
 const ITEM_DATA = {
-  code: "0012",
+  code: '0012',
   description: 'Color renderings, matted, eye level, 1 building, 20" x 30", minimum',
-  takeoffQuantity: "10",
-  takeoffUnit: "SF",
-  laborHours: "100",
-  laborRate: "20",
-  subcontractorProductivity: "10",
-  subcontractorUnitCost: "60",
-  materialPrice: "200",
-  equipmentHours: "60",
-  equipmentRate: "12",
+  takeoffQuantity: '10',
+  takeoffUnit: 'SF',
+  laborHours: '100',
+  laborRate: '20',
+  subcontractorProductivity: '10',
+  subcontractorUnitCost: '60',
+  materialPrice: '200',
+  equipmentHours: '60',
+  equipmentRate: '12',
 } as const;
 
 /**
@@ -35,28 +32,28 @@ const ITEM_DATA = {
  * libs/ecui/shared/estimates/feature/.../view/transition.spec.ts.
  */
 const FIELDS = {
-  code: "code",
-  description: "description",
-  takeoffQuantity: "takeoffQuantity",
-  takeoffUnit: "takeoffUnit",
-  laborHours: "costItemsByCode.Labor.quantity",
-  laborRate: "costItemsByCode.Labor.rate",
-  laborUnitCost: "costItemsByCode.Labor.unitCost",
-  laborTotal: "costItemsByCode.Labor.total",
-  subcontractorProductivity: "costItemsByCode.Subcontractor.conversionByUnit",
-  subcontractorHours: "costItemsByCode.Subcontractor.quantity",
-  subcontractorUnitCost: "costItemsByCode.Subcontractor.unitCost",
-  subcontractorTotal: "costItemsByCode.Subcontractor.total",
-  materialPrice: "costItemsByCode.Material.rate",
-  materialQuantity: "costItemsByCode.Material.quantityAdjusted",
-  materialUnitCost: "costItemsByCode.Material.unitCost",
-  materialTotal: "costItemsByCode.Material.total",
-  equipmentHours: "costItemsByCode.Equipment.quantity",
-  equipmentRate: "costItemsByCode.Equipment.rate",
-  equipmentUnitCost: "costItemsByCode.Equipment.unitCost",
-  equipmentTotal: "costItemsByCode.Equipment.total",
-  totalUnitCost: "totalUnitCost",
-  total: "total",
+  code: 'code',
+  description: 'description',
+  takeoffQuantity: 'takeoffQuantity',
+  takeoffUnit: 'takeoffUnit',
+  laborHours: 'costItemsByCode.Labor.quantity',
+  laborRate: 'costItemsByCode.Labor.rate',
+  laborUnitCost: 'costItemsByCode.Labor.unitCost',
+  laborTotal: 'costItemsByCode.Labor.total',
+  subcontractorProductivity: 'costItemsByCode.Subcontractor.conversionByUnit',
+  subcontractorHours: 'costItemsByCode.Subcontractor.quantity',
+  subcontractorUnitCost: 'costItemsByCode.Subcontractor.unitCost',
+  subcontractorTotal: 'costItemsByCode.Subcontractor.total',
+  materialPrice: 'costItemsByCode.Material.rate',
+  materialQuantity: 'costItemsByCode.Material.quantityAdjusted',
+  materialUnitCost: 'costItemsByCode.Material.unitCost',
+  materialTotal: 'costItemsByCode.Material.total',
+  equipmentHours: 'costItemsByCode.Equipment.quantity',
+  equipmentRate: 'costItemsByCode.Equipment.rate',
+  equipmentUnitCost: 'costItemsByCode.Equipment.unitCost',
+  equipmentTotal: 'costItemsByCode.Equipment.total',
+  totalUnitCost: 'totalUnitCost',
+  total: 'total',
 } as const;
 
 const EXPECTED_DERIVED = {
@@ -74,7 +71,7 @@ const EXPECTED_DERIVED = {
 } as const;
 
 function parseGridNumber(text: string): number {
-  const parsed = Number(text.replace(/[^0-9.-]/g, ""));
+  const parsed = Number(text.replace(/[^0-9.-]/g, ''));
   return Number.isFinite(parsed) ? parsed : NaN;
 }
 
@@ -84,11 +81,11 @@ function parseGridNumber(text: string): number {
  * customPayload format matches MEPEstimateCustomPayload.toString() output.
  */
 const ADD_ESTIMATE_PAYLOAD = {
-  laborUnits: "Trimble Labor",
-  contentLanguage: "en",
+  laborUnits: 'Trimble Labor',
+  contentLanguage: 'en',
   customPayload: JSON.stringify({
     misc: {},
-    jobEstimate: { jobSize: 2000, jobUnit: "sqft" },
+    jobEstimate: { jobSize: 2000, jobUnit: 'sqft' },
     client: {},
     wbs: {},
   }),
@@ -96,8 +93,8 @@ const ADD_ESTIMATE_PAYLOAD = {
 
 test.setTimeout(180_000);
 
-test.describe("Add Item to Estimate", () => {
-  test.describe.configure({ mode: "serial" });
+test.describe('Add Item to Estimate', () => {
+  test.describe.configure({ mode: 'serial' });
 
   let estimateName: string;
   let estimateId: string | null = null;
@@ -107,14 +104,14 @@ test.describe("Add Item to Estimate", () => {
     estimateId = null;
   });
 
-   test.afterEach(async ({ estimatesApi }) => {
+  test.afterEach(async ({ estimatesApi }) => {
     if (estimateId && /^[a-f0-9-]{36}$/.test(estimateId)) {
       registerPendingEstimateCleanup(estimateId);
       try {
         await estimatesApi.deleteEstimate(estimateId);
         clearPendingEstimateCleanup(estimateId);
       } catch (e) {
-        const safeId = estimateId.replace(/[^a-f0-9-]/g, "");
+        const safeId = estimateId.replace(/[^a-f0-9-]/g, '');
         const msg = `[afterEach] Failed to delete estimate "${safeId}": ${e instanceof Error ? e.message : String(e)}`;
         console.error(msg);
         expect.soft(false, msg).toBe(true);
@@ -122,9 +119,9 @@ test.describe("Add Item to Estimate", () => {
     }
   });
 
-  test("Add new item, verify values, delete item row", async ({ page, estimatesApi, getLogin }) => {
+  test('Add new item, verify values, delete item row', async ({ page, estimatesApi, getLogin }) => {
     const spreadsheetPage = new EstimateSpreadsheetPage(page);
-    const ownerEmail = getLogin("ProjectOwner").userName;
+    const ownerEmail = getLogin('ProjectOwner').userName;
 
     // 1. Create estimate via API (POST /estimatedata/estimate — same endpoint as ECUI state layer)
     const estimate = await estimatesApi.addEstimate({
@@ -133,7 +130,7 @@ test.describe("Add Item to Estimate", () => {
       ...ADD_ESTIMATE_PAYLOAD,
     });
     estimateId = estimate.id;
-    expect(estimateId, "Expected a valid UUID estimate ID from addEstimate").toMatch(/^[a-f0-9-]{36}$/);
+    expect(estimateId, 'Expected a valid UUID estimate ID from addEstimate').toMatch(/^[a-f0-9-]{36}$/);
 
     // 2. Navigate directly to the estimate spreadsheet using the known ID
     await page.goto(`/estimates/${estimateId}`);
@@ -142,11 +139,11 @@ test.describe("Add Item to Estimate", () => {
     await spreadsheetPage.waitForLoad();
 
     let rowY = 0;
-    await test.step("Click Add new and assert placeholder row", async () => {
+    await test.step('Click Add new and assert placeholder row', async () => {
       rowY = await spreadsheetPage.clickAddNewRowAndGetCenterY();
     });
 
-    await test.step("Fill item cells per spec data", async () => {
+    await test.step('Fill item cells per spec data', async () => {
       await spreadsheetPage.editCell(FIELDS.code, rowY, ITEM_DATA.code);
       await spreadsheetPage.editCell(FIELDS.description, rowY, ITEM_DATA.description);
       await spreadsheetPage.editCell(FIELDS.takeoffQuantity, rowY, ITEM_DATA.takeoffQuantity);
@@ -163,7 +160,7 @@ test.describe("Add Item to Estimate", () => {
       await spreadsheetPage.scrollColumnIntoView(FIELDS.code);
     });
 
-    await test.step("Assert row values", async () => {
+    await test.step('Assert row values', async () => {
       // Scope assertions to the grid row that carries the item code —
       // page-wide text lookups can match unrelated chrome (e.g. "Default Views (10)").
       // NOTE: the Wijmo .wj-row wrapper reports zero size (cells are absolutely
@@ -176,7 +173,7 @@ test.describe("Add Item to Estimate", () => {
       await expect(itemRow).toContainText(ITEM_DATA.takeoffUnit);
     });
 
-    await test.step("Assert calculated cells populated by ECUI", async () => {
+    await test.step('Assert calculated cells populated by ECUI', async () => {
       const assertComputed = async (field: string, expected: number): Promise<void> => {
         const text = await spreadsheetPage.readCellText(field, rowY);
         const actual = parseGridNumber(text);
@@ -197,7 +194,7 @@ test.describe("Add Item to Estimate", () => {
       await assertComputed(FIELDS.total, EXPECTED_DERIVED.total);
     });
 
-    await test.step("Delete row and verify it is removed", async () => {
+    await test.step('Delete row and verify it is removed', async () => {
       // Select the row by clicking its Code cell, then use the toolbar Delete
       // button (icon-button renders id="{itemId}Button" from ToolbarItem id).
       await spreadsheetPage.scrollColumnIntoView(FIELDS.code);
@@ -205,7 +202,7 @@ test.describe("Add Item to Estimate", () => {
       await expect(spreadsheetPage.deleteButton).toBeEnabled({ timeout: 15_000 });
       await spreadsheetPage.deleteSelectedRow();
 
-      await expect(page.getByRole("gridcell", { name: ITEM_DATA.code, exact: true })).toHaveCount(0, {
+      await expect(page.getByRole('gridcell', { name: ITEM_DATA.code, exact: true })).toHaveCount(0, {
         timeout: 30_000,
       });
     });

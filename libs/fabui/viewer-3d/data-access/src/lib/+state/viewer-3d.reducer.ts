@@ -39,9 +39,7 @@ export const viewer3DReducer = createReducer(
   })),
   on(Viewer3DActions.modelLoaded, (state, { modelId }) => ({
     ...state,
-    loadedModelIds: state.loadedModelIds.includes(modelId)
-      ? state.loadedModelIds
-      : [...state.loadedModelIds, modelId],
+    loadedModelIds: state.loadedModelIds.includes(modelId) ? state.loadedModelIds : [...state.loadedModelIds, modelId],
   })),
   // Written on the viewer-originated NOTIFICATION (fab3d:model-unloaded), never
   // on the unloadModel command - the viewer is the source of truth for what is
@@ -61,5 +59,5 @@ export const viewer3DReducer = createReducer(
   on(Viewer3DActions.viewerIncompatible, (state, { hostVersion, remoteVersion }) => ({
     ...initialViewer3DState,
     incompatible: { hostVersion, remoteVersion },
-  })),
+  }))
 );

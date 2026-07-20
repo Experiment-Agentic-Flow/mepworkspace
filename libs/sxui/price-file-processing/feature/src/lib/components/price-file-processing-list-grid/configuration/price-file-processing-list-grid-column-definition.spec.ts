@@ -17,13 +17,11 @@ describe('PriceListProcessingListGridColumnDefinition', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
-      providers: [
-        PriceFileProcessingListGridColumnDefinition,
-      ],
+      providers: [PriceFileProcessingListGridColumnDefinition],
     });
   });
 

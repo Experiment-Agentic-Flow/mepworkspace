@@ -1,4 +1,4 @@
-export interface SysqueCheckBoxVM{
-    label: string;
-    isChecked?: boolean;
-  }
+export interface SysqueCheckBoxVM {
+  label: string;
+  isChecked?: boolean;
+}

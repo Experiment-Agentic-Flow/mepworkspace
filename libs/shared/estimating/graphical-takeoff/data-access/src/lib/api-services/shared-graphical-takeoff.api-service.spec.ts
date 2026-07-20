@@ -97,7 +97,6 @@ describe('SharedGraphicalTakeoffApiService', () => {
 
     textSearchHighlightService = MockService(TextSearchHighlightService);
 
-
     drawingCompareManager = MockService(DrawingCompareManager, {
       removeOverlayImage: jest.fn().mockName('removeOverlayImage'),
     });
@@ -874,4 +873,3 @@ describe('SharedGraphicalTakeoffApiService', () => {
     });
   });
 });
-

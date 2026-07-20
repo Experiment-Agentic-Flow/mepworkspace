@@ -35,7 +35,7 @@ describe('ConversationsComponent', () => {
       providers: [
         { provide: SidebarFacade, useValue: sidebarFacade },
         { provide: Router, useValue: router },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
     fixture = TestBed.createComponent(ConversationsComponent);

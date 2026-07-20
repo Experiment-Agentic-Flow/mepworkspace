@@ -40,7 +40,7 @@ describe('TakeoffLaborComponent', () => {
       providers: [
         { provide: TakeoffLaborFacade, useFactory: () => takeoffLaborFacade },
         TakeoffLaborGridColumnDefinition,
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     })
       .overrideComponent(TakeoffLaborComponent, {
@@ -339,7 +339,10 @@ describe('TakeoffLaborComponent', () => {
       component.takeoffForm = new FormGroup([]);
       component.isEditable = true;
       fixture.detectChanges();
-      const updateValueAndValiditySpy = jest.spyOn(component.takeoffForm.controls.takeoffLabor, 'updateValueAndValidity');
+      const updateValueAndValiditySpy = jest.spyOn(
+        component.takeoffForm.controls.takeoffLabor,
+        'updateValueAndValidity'
+      );
 
       const onRowValidatingEvent = { isValid: false };
       component.onRowValidating(onRowValidatingEvent);
@@ -355,7 +358,10 @@ describe('TakeoffLaborComponent', () => {
       component.takeoffForm = new FormGroup([]);
       component.isEditable = true;
       fixture.detectChanges();
-      const updateValueAndValiditySpy = jest.spyOn(component.takeoffForm.controls.takeoffLabor, 'updateValueAndValidity');
+      const updateValueAndValiditySpy = jest.spyOn(
+        component.takeoffForm.controls.takeoffLabor,
+        'updateValueAndValidity'
+      );
 
       const onKeyDownEvent = { event: { key: 'Escape' } };
       component.onKeyDown(onKeyDownEvent);

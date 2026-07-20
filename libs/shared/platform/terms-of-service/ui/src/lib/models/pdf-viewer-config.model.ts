@@ -35,5 +35,5 @@ export const defaultPdfViewerConfig: PdfViewerConfig = {
   useBrowserLocale: true,
   zoom: 'auto',
   height: '75vh',
-  filenameForDownload: 'Trimble Terms of Service'
+  filenameForDownload: 'Trimble Terms of Service',
 };

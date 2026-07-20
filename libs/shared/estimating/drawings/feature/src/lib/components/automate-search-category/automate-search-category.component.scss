@@ -27,9 +27,8 @@
 }
 
 .receptacles-title {
- margin-bottom: 8px;
+  margin-bottom: 8px;
 }
-
 
 .schedules-title-container {
   display: flex;
@@ -59,7 +58,7 @@
 .scan-schedules-container:hover {
   cursor: pointer;
 }
-  
+
 .scan-schedules {
   font-size: $font-size-14;
   color: $col_trimble_brand_blue;
@@ -67,9 +66,9 @@
 }
 
 .ai-schedules-section {
- display: flex;
- flex-direction: column;
- gap: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
 .no-schedules-container {

@@ -1,5 +1,5 @@
-import { EstimateLineItem } from "@hcworkspace/takeoff/estimate/model";
-import { createAction, props } from "@ngrx/store";
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { createAction, props } from '@ngrx/store';
 
 // The actions declared within this file are to be dispatched exclusively by the CustomItemsTakeoffSearchComponent via the CustomItemsTakeoffSearchFacade
 // No other component or part of the system should be allowed dispatch these actions.

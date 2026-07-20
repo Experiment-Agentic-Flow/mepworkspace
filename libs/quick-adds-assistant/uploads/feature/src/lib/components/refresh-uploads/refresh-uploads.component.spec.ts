@@ -11,9 +11,7 @@ describe('RefreshUploadsComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [RefreshUploadsComponent],
       imports: [DxTooltipModule],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(RefreshUploadsComponent);

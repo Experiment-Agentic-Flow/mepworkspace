@@ -94,31 +94,31 @@ describe('Requisitions Reducer', () => {
     });
 
     it('should handle undefined existing items and only use new items', () => {
-    // Simulate a state where requisitions.items is undefined
-    const initialStateWithUndefinedItems = {
-      ...initialState,
-      requisitions: {
-        ...initialState.requisitions,
-        items: undefined, // <-- This triggers the [] branch
-      },
-    };
+      // Simulate a state where requisitions.items is undefined
+      const initialStateWithUndefinedItems = {
+        ...initialState,
+        requisitions: {
+          ...initialState.requisitions,
+          items: undefined, // <-- This triggers the [] branch
+        },
+      };
 
-    const newItems = [mockRequisitions[0], mockRequisitions[1]];
-    const mockedRequisitions = {
-      items: newItems,
-      itemCount: 2,
-      totalPages: 1,
-      totalItems: 2,
-      pageNumber: 1,
-      pageSize: 25,
-    } as Paginated<RequisitionDetails>;
+      const newItems = [mockRequisitions[0], mockRequisitions[1]];
+      const mockedRequisitions = {
+        items: newItems,
+        itemCount: 2,
+        totalPages: 1,
+        totalItems: 2,
+        pageNumber: 1,
+        pageSize: 25,
+      } as Paginated<RequisitionDetails>;
 
-    const action = RequisitionsActions.loadRequisitionsSuccess({requisitions: mockedRequisitions});
+      const action = RequisitionsActions.loadRequisitionsSuccess({ requisitions: mockedRequisitions });
 
-    const state = requisitionsReducer(initialStateWithUndefinedItems, action);
+      const state = requisitionsReducer(initialStateWithUndefinedItems, action);
 
-    expect(state.requisitions.items).toEqual(newItems);
-  });
+      expect(state.requisitions.items).toEqual(newItems);
+    });
 
     it('should set an empty items array if requisitions items are undefined', () => {
       const mockedRequisitions = {
@@ -144,32 +144,33 @@ describe('Requisitions Reducer', () => {
       expect(state.requisitions).toEqual(expectedRequisitions);
     });
 
-    it('should append new requisition items to existing ones', () =>{
+    it('should append new requisition items to existing ones', () => {
       const existingItems = [mockRequisitions[0]];
       const newItems = [mockRequisitions[1], mockRequisitions[2]];
 
-      const initialStateWithItems = 
-      {...initialState,
-      requisitions: {
-      ...initialState.requisitions,
-      items: existingItems,
-      itemCount: 1,
-      totalPages: 2,
-      totalItems: 3,
-      pageNumber: 1,
-      pageSize: 25,
-      }};
+      const initialStateWithItems = {
+        ...initialState,
+        requisitions: {
+          ...initialState.requisitions,
+          items: existingItems,
+          itemCount: 1,
+          totalPages: 2,
+          totalItems: 3,
+          pageNumber: 1,
+          pageSize: 25,
+        },
+      };
 
       const mockedRequisitions = {
-      items: newItems,
-      itemCount: 3,
-      totalPages: 1,
-      totalItems: 3,
-      pageNumber: 1,
-      pageSize: 25,
+        items: newItems,
+        itemCount: 3,
+        totalPages: 1,
+        totalItems: 3,
+        pageNumber: 1,
+        pageSize: 25,
       } as Paginated<RequisitionDetails>;
 
-      const action = RequisitionsActions.loadRequisitionsSuccess({requisitions: mockedRequisitions});
+      const action = RequisitionsActions.loadRequisitionsSuccess({ requisitions: mockedRequisitions });
 
       const state = requisitionsReducer(initialStateWithItems, action);
 
@@ -239,7 +240,7 @@ describe('Requisitions Reducer', () => {
         pageSize: null,
       });
     });
-  })
+  });
 
   describe('setActiveTabId', () => {
     it('should set active tab id for the requisitions page', () => {

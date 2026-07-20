@@ -16,7 +16,7 @@ import {
 } from '@hcworkspace/vendorweb3d/shared/model';
 import { ToastControlService } from '../../services/toast-control/toast-control.service';
 import {
-  UserAccessLevelFacade ,
+  UserAccessLevelFacade,
   Vendorweb3dDownloadFilesFacade,
   Vendorweb3dGuestTermsFacade,
 } from '@hcworkspace/vendorweb3d/shared/data-access';
@@ -71,10 +71,7 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-
- this.userAccessLevelFacade.authenticationState$
-    .pipe(takeUntil(this.unsubscribe$))
-    .subscribe(state => {
+    this.userAccessLevelFacade.authenticationState$.pipe(takeUntil(this.unsubscribe$)).subscribe((state) => {
       this.hasBasicAccess = state.hasBasicAccess;
       this.hasExtendedAccess = state.hasExtendedAccess;
     });
@@ -103,10 +100,7 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
     this.downloadFilesFacade.downloadsList$.pipe(first()).subscribe((downloadsList) => {
       this.previousDownloadsListLength = downloadsList.items.length;
     });
-    this.downloadFilesFacade.addDownloads(
-      this.getFilesToDownload(),
-      DownloadScreenType.ProductPopup,
-    );
+    this.downloadFilesFacade.addDownloads(this.getFilesToDownload(), DownloadScreenType.ProductPopup);
     this.downloadFilesFacade.downloadsList$.pipe(first()).subscribe((downloadsList) => {
       this.currentDownloadListLength = downloadsList.items.length;
     });
@@ -211,7 +205,7 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
       '560px',
       this.hasBasicAccess || this.hasExtendedAccess,
       this.previousDownloadsListLength,
-      this.currentDownloadListLength,
+      this.currentDownloadListLength
     );
   }
 

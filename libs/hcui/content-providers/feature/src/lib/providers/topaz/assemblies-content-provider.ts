@@ -45,7 +45,7 @@ export class AssembliesContentProvider implements ContentProvider<Assembly> {
     return this.processAssemblyDetails(itemDetails$);
   }
 
-   private processAssemblyDetails(itemDetails$: Observable<any>): Observable<ContentItem> {
+  private processAssemblyDetails(itemDetails$: Observable<any>): Observable<ContentItem> {
     return itemDetails$.pipe(
       map((assembly: LengthCountAssemblyDetail) => {
         const item: ContentItem = {
@@ -99,7 +99,7 @@ export class AssembliesContentProvider implements ContentProvider<Assembly> {
         return item;
       })
     );
-   }
+  }
 
   private mapSplitPriceLaborAssemblyComponentToContentItem(
     assemblyComponents: AssemblyComponent[] | LengthCountAssemblyComponent[]
@@ -127,7 +127,7 @@ export class AssembliesContentProvider implements ContentProvider<Assembly> {
           itemProps: {
             upc: component?.upc,
             tsi: component?.tsi,
-          }
+          },
         }
     );
     return mappedItems;

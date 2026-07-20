@@ -11,7 +11,7 @@ describe('BomOrderCalculationService', () => {
 
   describe('calculateOrderedQuantiy', () => {
     it('should return ordered quantity for requested bom line', () => {
-      const orders = [{ quantity: 1 } , { quantity: 2 }] as OrderLineModel[];
+      const orders = [{ quantity: 1 }, { quantity: 2 }] as OrderLineModel[];
 
       const bomOrderCalculationService = TestBed.inject(BomOrderCalculationService);
       const orderedQuantity = bomOrderCalculationService.calculateOrderedQuantity(orders);
@@ -29,23 +29,23 @@ describe('BomOrderCalculationService', () => {
 
   describe('calculateOutstandingQuantity', () => {
     it('should return outstanding quantity for requested bom line', () => {
-        const requiredQuantity = 8;
-        const orders = [{ quantity: 1 } , { quantity: 2 }] as OrderLineModel[];
+      const requiredQuantity = 8;
+      const orders = [{ quantity: 1 }, { quantity: 2 }] as OrderLineModel[];
 
-        const bomOrderCalculationService = TestBed.inject(BomOrderCalculationService);
-        const outstandingQuantity = bomOrderCalculationService.calculateOutstandingQuantity(requiredQuantity, orders);
+      const bomOrderCalculationService = TestBed.inject(BomOrderCalculationService);
+      const outstandingQuantity = bomOrderCalculationService.calculateOutstandingQuantity(requiredQuantity, orders);
 
-        expect(outstandingQuantity).toEqual(5);
-      });
+      expect(outstandingQuantity).toEqual(5);
+    });
 
-      it('should return zero outstanding quantity if quantity ordered more than required quantity', () => {
-        const requiredQuantity = 8;
-        const orders = [{ quantity: 10 } , { quantity: 2 }] as OrderLineModel[];
+    it('should return zero outstanding quantity if quantity ordered more than required quantity', () => {
+      const requiredQuantity = 8;
+      const orders = [{ quantity: 10 }, { quantity: 2 }] as OrderLineModel[];
 
-        const bomOrderCalculationService = TestBed.inject(BomOrderCalculationService);
-        const outstandingQuantity = bomOrderCalculationService.calculateOutstandingQuantity(requiredQuantity, orders);
+      const bomOrderCalculationService = TestBed.inject(BomOrderCalculationService);
+      const outstandingQuantity = bomOrderCalculationService.calculateOutstandingQuantity(requiredQuantity, orders);
 
-        expect(outstandingQuantity).toEqual(0);
-      });
+      expect(outstandingQuantity).toEqual(0);
+    });
   });
 });

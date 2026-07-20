@@ -6,7 +6,7 @@
   &::ng-deep {
     .dx-checkbox.dx-state-hover {
       .dx-checkbox-icon {
-        border: 1px solid #265a87 !important; 
+        border: 1px solid #265a87 !important;
       }
     }
 
@@ -18,7 +18,7 @@
       }
     }
   }
-    ::ng-deep .dx-treeview-item {
+  ::ng-deep .dx-treeview-item {
     .dx-treeview-item-content {
       padding-right: 30px !important;
       font-family: $primary-font;

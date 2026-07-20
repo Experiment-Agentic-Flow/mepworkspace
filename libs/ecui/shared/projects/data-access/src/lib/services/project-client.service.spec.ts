@@ -16,7 +16,7 @@ describe(ProjectClientService.name, () => {
     jest.resetAllMocks();
     TestBed.configureTestingModule({
       imports: [HttpClientModule, HttpClientTestingModule],
-      providers: [{ provide: ProjectConfig, useValue: { projectURI: PROJECT_URI } }]
+      providers: [{ provide: ProjectConfig, useValue: { projectURI: PROJECT_URI } }],
     });
     subject = TestBed.inject(ProjectClientService);
   });
@@ -37,7 +37,7 @@ describe(ProjectClientService.name, () => {
       inject([HttpTestingController], (backend: HttpTestingController) => {
         const mockData = [{ id: '1', name: 'Client A' }];
 
-        subject.get<typeof mockData>().subscribe(data => {
+        subject.get<typeof mockData>().subscribe((data) => {
           expect(data).toEqual(mockData);
           expect(data.length).toBe(1);
         });
@@ -52,7 +52,7 @@ describe(ProjectClientService.name, () => {
     it('should propagate error when get request fails with server error', waitForAsync(
       inject([HttpTestingController], (backend: HttpTestingController) => {
         const errors: any[] = [];
-        subject.get().subscribe({ error: err => errors.push(err) });
+        subject.get().subscribe({ error: (err) => errors.push(err) });
 
         const req = backend.expectOne(`${BASE_URL}/`);
         req.flush(null, { status: 500, statusText: 'Server Error' });
@@ -69,7 +69,7 @@ describe(ProjectClientService.name, () => {
         const id = 'abc123';
         const mockData = { id, name: 'Client A' };
 
-        subject.getById<typeof mockData>(id).subscribe(data => {
+        subject.getById<typeof mockData>(id).subscribe((data) => {
           expect(data).toEqual(mockData);
           expect(data.id).toBe(id);
         });
@@ -84,7 +84,7 @@ describe(ProjectClientService.name, () => {
       inject([HttpTestingController], (backend: HttpTestingController) => {
         const id = 'missing-id';
         const errors: any[] = [];
-        subject.getById(id).subscribe({ error: err => errors.push(err) });
+        subject.getById(id).subscribe({ error: (err) => errors.push(err) });
 
         const req = backend.expectOne(`${BASE_URL}/${id}`);
         req.flush(null, { status: 404, statusText: 'Not Found' });
@@ -100,7 +100,7 @@ describe(ProjectClientService.name, () => {
       inject([HttpTestingController], (backend: HttpTestingController) => {
         const mockData = [{ id: '2', name: 'Deleted Client' }];
 
-        subject.getDeleted<typeof mockData>().subscribe(data => {
+        subject.getDeleted<typeof mockData>().subscribe((data) => {
           expect(data).toEqual(mockData);
         });
 
@@ -117,7 +117,7 @@ describe(ProjectClientService.name, () => {
         const newClient = { name: 'New Client' };
         const mockResponse = { id: 'new-id', name: 'New Client' };
 
-        subject.add<typeof mockResponse>(newClient).subscribe(data => {
+        subject.add<typeof mockResponse>(newClient).subscribe((data) => {
           expect(data).toEqual(mockResponse);
           expect(data.id).toBe('new-id');
         });
@@ -132,7 +132,7 @@ describe(ProjectClientService.name, () => {
     it('should propagate error when add request fails with server error', waitForAsync(
       inject([HttpTestingController], (backend: HttpTestingController) => {
         const errors: any[] = [];
-        subject.add({ name: 'Test' }).subscribe({ error: err => errors.push(err) });
+        subject.add({ name: 'Test' }).subscribe({ error: (err) => errors.push(err) });
 
         const req = backend.expectOne(`${BASE_URL}/`);
         req.flush(null, { status: 500, statusText: 'Server Error' });
@@ -151,7 +151,7 @@ describe(ProjectClientService.name, () => {
         patch.replace('name', 'Updated Client');
         const mockResponse = { id, name: 'Updated Client' };
 
-        subject.update<typeof mockResponse>(id, patch).subscribe(data => {
+        subject.update<typeof mockResponse>(id, patch).subscribe((data) => {
           expect(data).toEqual(mockResponse);
         });
 
@@ -169,7 +169,7 @@ describe(ProjectClientService.name, () => {
         patch.replace('name', 'Updated Name');
         const errors: any[] = [];
 
-        subject.update(id, patch).subscribe({ error: err => errors.push(err) });
+        subject.update(id, patch).subscribe({ error: (err) => errors.push(err) });
 
         const req = backend.expectOne(`${BASE_URL}/${id}`);
         req.flush(null, { status: 500, statusText: 'Server Error' });
@@ -185,7 +185,7 @@ describe(ProjectClientService.name, () => {
       inject([HttpTestingController], (backend: HttpTestingController) => {
         const id = 'delete-id';
 
-        subject.delete(id).subscribe(result => {
+        subject.delete(id).subscribe((result) => {
           expect(result).toBeTruthy();
         });
 
@@ -200,7 +200,7 @@ describe(ProjectClientService.name, () => {
         const id = 'delete-id';
         const errors: any[] = [];
 
-        subject.delete(id).subscribe({ error: err => errors.push(err) });
+        subject.delete(id).subscribe({ error: (err) => errors.push(err) });
 
         const req = backend.expectOne(`${BASE_URL}/${id}`);
         req.flush(null, { status: 500, statusText: 'Server Error' });
@@ -217,7 +217,7 @@ describe(ProjectClientService.name, () => {
         const id = 'restore-id';
         const mockResponse = { id, name: 'Restored Client' };
 
-        subject.restore<typeof mockResponse>(id).subscribe(data => {
+        subject.restore<typeof mockResponse>(id).subscribe((data) => {
           expect(data).toEqual(mockResponse);
         });
 

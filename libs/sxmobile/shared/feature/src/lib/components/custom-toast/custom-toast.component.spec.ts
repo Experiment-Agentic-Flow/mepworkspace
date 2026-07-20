@@ -11,9 +11,7 @@ describe('CustomToastComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [CustomToastComponent],
       schemas: [NO_ERRORS_SCHEMA],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(CustomToastComponent);

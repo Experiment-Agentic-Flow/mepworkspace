@@ -8,7 +8,10 @@
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": ["libs/vendorweb3d/manufacturers/model/**/*.ts", "libs/vendorweb3d/manufacturers/model/**/*.html"]
+        "lintFilePatterns": [
+          "libs/vendorweb3d/manufacturers/model/**/*.ts",
+          "libs/vendorweb3d/manufacturers/model/**/*.html"
+        ]
       }
     }
   },

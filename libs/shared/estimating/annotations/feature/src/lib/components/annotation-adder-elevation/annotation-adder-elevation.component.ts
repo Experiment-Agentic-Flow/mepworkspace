@@ -23,9 +23,7 @@ export class AnnotationAdderElevationComponent {
   private readonly formValue = toSignal(this.formControl.valueChanges);
   private readonly formStatus = toSignal(this.formControl.statusChanges);
 
-  private readonly verticalLengthSetting = computed(
-    () => this.userCompanySettingsApi.canvasSettings().verticalLength
-  );
+  private readonly verticalLengthSetting = computed(() => this.userCompanySettingsApi.canvasSettings().verticalLength);
 
   readonly mode = computed(() => {
     const value =

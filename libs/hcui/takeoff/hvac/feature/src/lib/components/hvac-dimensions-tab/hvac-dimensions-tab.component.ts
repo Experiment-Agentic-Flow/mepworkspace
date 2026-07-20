@@ -12,25 +12,27 @@ import { FeatureFlags } from '../../../../../hvac-flags';
   templateUrl: './hvac-dimensions-tab.component.html',
   styleUrls: ['./hvac-dimensions-tab.component.scss'],
   providers: [FieldsService],
-  standalone: false
+  standalone: false,
 })
-export class HvacDimensionsTabComponent implements OnInit{
+export class HvacDimensionsTabComponent implements OnInit {
   @Input() isRequired = false;
   @Input() takeoffForm: FormGroup;
-  
-  dimensionsForm: FormGroup; 
+
+  dimensionsForm: FormGroup;
   hasErrors$: Observable<boolean>;
   rows: FormArray;
   errors$: Observable<string[]>;
 
   dynamicFormfields: FormlyFieldConfig[];
-  readonly isDynamicFormsEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_Hvac_Dynamic_Forms);
-  
+  readonly isDynamicFormsEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.TruEst_Hvac_Dynamic_Forms
+  );
+
   constructor(
-    private formBuilder: FormBuilder, 
+    private formBuilder: FormBuilder,
     private fieldsService: FieldsService,
-    private featureFlagsApi: FeatureFlagsApi 
-  ) { 
+    private featureFlagsApi: FeatureFlagsApi
+  ) {
     this.dynamicFormfields = this.fieldsService.getFields();
   }
 
@@ -50,14 +52,14 @@ export class HvacDimensionsTabComponent implements OnInit{
       map((status) => status === 'INVALID')
     );
 
-    this.errors$ = this.hasErrors$.pipe(map(_ => this.getErrors()));
+    this.errors$ = this.hasErrors$.pipe(map((_) => this.getErrors()));
   }
-   
+
   private getErrors() {
-    const errorList = []
+    const errorList = [];
     Object.values(this.dimensionsForm.controls).forEach((control) => {
-      if (control){
-        if (control.errors){
+      if (control) {
+        if (control.errors) {
           Object.values(control.errors).forEach((error) => {
             errorList.push(error);
           });
@@ -66,5 +68,4 @@ export class HvacDimensionsTabComponent implements OnInit{
     });
     return errorList;
   }
-
 }

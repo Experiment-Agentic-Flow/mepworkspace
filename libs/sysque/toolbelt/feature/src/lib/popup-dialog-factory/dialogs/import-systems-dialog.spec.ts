@@ -4,8 +4,8 @@
 
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
 import { ImportSystemsDialog } from './import-systems-dialog';
-import { ImportSystemsComponent } from "../../components/import-systems/import-systems.component";
-import { GlobalConstants } from "../../constants/global-constants";
+import { ImportSystemsComponent } from '../../components/import-systems/import-systems.component';
+import { GlobalConstants } from '../../constants/global-constants';
 
 describe('ImportSystemsDialog', () => {
   let importSystemsDialog: ImportSystemsDialog;

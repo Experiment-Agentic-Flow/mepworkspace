@@ -95,7 +95,10 @@
   border: 1px solid var(--fab-color-border-default, #e0e1e9);
   border-radius: 0.5rem;
   overflow: hidden;
-  transition: min-width 180ms ease, flex-basis 180ms ease, max-width 180ms ease;
+  transition:
+    min-width 180ms ease,
+    flex-basis 180ms ease,
+    max-width 180ms ease;
 
   &--collapsed {
     flex: 0 0 2.75rem;
@@ -340,11 +343,7 @@
   }
 
   &.wp-card--in-progress {
-    border-left-color: color-mix(
-      in srgb,
-      var(--modus-wc-color-primary, #0063a3) 55%,
-      var(--project-color, #6a6e79)
-    );
+    border-left-color: color-mix(in srgb, var(--modus-wc-color-primary, #0063a3) 55%, var(--project-color, #6a6e79));
   }
 
   &.wp-card--hold {

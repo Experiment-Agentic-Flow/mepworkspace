@@ -1,9 +1,9 @@
-import { Action } from "@ngrx/store";
-import { ToastMessageConfig } from "../../models/shared/toast-message-config.model";
+import { Action } from '@ngrx/store';
+import { ToastMessageConfig } from '../../models/shared/toast-message-config.model';
 
 export enum ToastMessageActionTypes {
   ShowToastMessage = '[Toast Message] Show Message',
-  ResetToastMessageConfig = '[Toast Message] Reset Config'
+  ResetToastMessageConfig = '[Toast Message] Reset Config',
 }
 
 export class ShowToastMessage implements Action {
@@ -15,6 +15,4 @@ export class ResetToastMessageConfig implements Action {
   readonly type = ToastMessageActionTypes.ResetToastMessageConfig;
 }
 
-export type ToastMessageActionsUnion =
-  | ShowToastMessage
-  | ResetToastMessageConfig;
+export type ToastMessageActionsUnion = ShowToastMessage | ResetToastMessageConfig;

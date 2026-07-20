@@ -23,8 +23,8 @@ describe('BomsResolverService', () => {
   const bomsServiceStub = {
     loadAllBoms: (projectId, pageNumber = 1, pageSize = 100) => {
       return of(projectId, pageNumber, pageSize);
-    }
-  }
+    },
+  };
 
   beforeEach(() => {
     actions$ = new Subject();

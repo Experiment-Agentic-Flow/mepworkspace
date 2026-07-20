@@ -9,15 +9,14 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { CableConduittrunkingMaterialComponent } from '../cable-conduittrunking-material/cable-conduittrunking-material.component';
 
 @Component({
-    selector: 'mep-cable-configuration-ui',
-    imports: [CommonModule, FormsModule, MatSelectModule, TranslocoDirective, CableConduittrunkingMaterialComponent],
-    templateUrl: './cable-configuration.ui.html',
-    styleUrls: ['./cable-configuration.ui.scss']
+  selector: 'mep-cable-configuration-ui',
+  imports: [CommonModule, FormsModule, MatSelectModule, TranslocoDirective, CableConduittrunkingMaterialComponent],
+  templateUrl: './cable-configuration.ui.html',
+  styleUrls: ['./cable-configuration.ui.scss'],
 })
-export class CableConfigurationUi { 
-
-  cableConfig$ : Observable<CableConfig | undefined>;
-  cableConfigOpts$ : Observable<SelectionOptions<CableConfig> | undefined>;
+export class CableConfigurationUi {
+  cableConfig$: Observable<CableConfig | undefined>;
+  cableConfigOpts$: Observable<SelectionOptions<CableConfig> | undefined>;
 
   isInputEnabledSignal: Signal<boolean>;
 
@@ -30,5 +29,4 @@ export class CableConfigurationUi {
   onUpdateConfig(event: MatSelectChange): void {
     this.cableFacade.configUpdated(event.value);
   }
-
 }

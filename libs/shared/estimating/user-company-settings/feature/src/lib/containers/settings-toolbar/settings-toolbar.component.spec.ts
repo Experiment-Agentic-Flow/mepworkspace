@@ -28,9 +28,7 @@ describe('SettingsToolbarComponent', () => {
         DevextremeTestDoublesModule,
       ],
       declarations: [SettingsToolbarComponent],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 

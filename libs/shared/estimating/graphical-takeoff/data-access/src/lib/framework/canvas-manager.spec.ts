@@ -1834,10 +1834,9 @@ describe('CanvasManager', () => {
         const canvasManager = TestBed.inject(CanvasManager);
         canvasManager.drawAndSaveSearchResults(resultsToDraw);
 
-        expect(annotationSaveProcessor.saveAnnotationObjects).toHaveBeenCalledWith(
-          expect.anything(),
-          { actionType: ActionType.createGroup }
-        );
+        expect(annotationSaveProcessor.saveAnnotationObjects).toHaveBeenCalledWith(expect.anything(), {
+          actionType: ActionType.createGroup,
+        });
       });
 
       it('should not save if there are no matches to draw', () => {

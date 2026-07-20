@@ -1,5 +1,5 @@
-import { ItemMeasureType } from "@hcworkspace/data-models/estimate-models";
-import { LaborOrigin, Origin, PriceOrigin } from "@hcworkspace/takeoff/estimate/model";
+import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { LaborOrigin, Origin, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 
 /**

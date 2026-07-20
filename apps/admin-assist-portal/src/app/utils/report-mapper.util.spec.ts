@@ -1,12 +1,12 @@
-import { ExtractFieldEnum } from "../models/admin-assist-service/enums/extract-field-type.enum";
-import { IntegratedDistributor } from "../models/admin-assist-service/responses/integrated-distributor.model";
-import { ReportExtractField } from "../models/admin-assist-service/responses/report-extract-field.model";
-import { ReportResultsSet } from "../models/admin-assist-service/responses/report-results-set.model";
-import { ReportResults } from "../models/admin-assist-service/responses/report-results.model";
-import { ReportMapper } from "./report-mapper.util";
+import { ExtractFieldEnum } from '../models/admin-assist-service/enums/extract-field-type.enum';
+import { IntegratedDistributor } from '../models/admin-assist-service/responses/integrated-distributor.model';
+import { ReportExtractField } from '../models/admin-assist-service/responses/report-extract-field.model';
+import { ReportResultsSet } from '../models/admin-assist-service/responses/report-results-set.model';
+import { ReportResults } from '../models/admin-assist-service/responses/report-results.model';
+import { ReportMapper } from './report-mapper.util';
 
 describe('ReportMapper', () => {
-  let mockResultSet = { 
+  let mockResultSet = {
     fields: [
       { name: 'CompanyName', type: ExtractFieldEnum.String },
       { name: 'ParentCompanyName', type: ExtractFieldEnum.String },
@@ -25,33 +25,35 @@ describe('ReportMapper', () => {
       { name: 'SXProEnabled', type: ExtractFieldEnum.Boolean },
       { name: 'TransactionalBillingEnabled', type: ExtractFieldEnum.Boolean },
       { name: 'DirectConnectUrl', type: ExtractFieldEnum.String },
-      { name: 'ItemConfigurationLastProcessedDateTimeUtc', type: ExtractFieldEnum.DateTime }
+      { name: 'ItemConfigurationLastProcessedDateTimeUtc', type: ExtractFieldEnum.DateTime },
     ] as ReportExtractField[],
-    rows: [[ 
-      "Test Company",
-      "Test Parent Company",
-      1234,
-      12345,
-      true,
-      true,
-      false,
-      true,
-      false,
-      "Direct Connect Method",
-      true,
-      10,
-      10,
-      false,
-      true,
-      false,
-      "https://test-url.com",
-      "2024-03-20T10:30:00Z"
-    ]] 
+    rows: [
+      [
+        'Test Company',
+        'Test Parent Company',
+        1234,
+        12345,
+        true,
+        true,
+        false,
+        true,
+        false,
+        'Direct Connect Method',
+        true,
+        10,
+        10,
+        false,
+        true,
+        false,
+        'https://test-url.com',
+        '2024-03-20T10:30:00Z',
+      ],
+    ],
   } as ReportResultsSet;
 
-  let mockIntegratedDistributor = { 
-    companyName: "Test Company",
-    parentCompanyName: "Test Parent Company",
+  let mockIntegratedDistributor = {
+    companyName: 'Test Company',
+    parentCompanyName: 'Test Parent Company',
     companyId: 1234,
     parentCompanyId: 12345,
     isIntegratedForPricing: true,
@@ -59,20 +61,20 @@ describe('ReportMapper', () => {
     directConnectCheckDistributorItems: false,
     directConnectEnabled: true,
     directConnectUseBoomi: false,
-    directConnectMethod: "Direct Connect Method",
+    directConnectMethod: 'Direct Connect Method',
     directConnectUseParentProfile: true,
     directConnectRelationshipsCount: 10,
     priceFileRelationshipsCount: 10,
     checkParentDuringSXItemMatch: false,
     sxProEnabled: true,
     transactionalBillingEnabled: false,
-    directConnectUrl: "https://test-url.com",
-    itemConfigurationLastProcessedDateTimeUtc: "2024-03-20T10:30:00Z",
+    directConnectUrl: 'https://test-url.com',
+    itemConfigurationLastProcessedDateTimeUtc: '2024-03-20T10:30:00Z',
   } as IntegratedDistributor;
 
   it('should correctly map raw report results to IntegratedDistributor objects for single set', () => {
-    const mockReportResult = { resultSets: [ mockResultSet ] } as ReportResults;
-    const integratedDistributorsExpectedResult = [ mockIntegratedDistributor ];
+    const mockReportResult = { resultSets: [mockResultSet] } as ReportResults;
+    const integratedDistributorsExpectedResult = [mockIntegratedDistributor];
     const result = ReportMapper.mapResult(mockReportResult, IntegratedDistributor);
 
     expect(result.length).toBe(1);
@@ -80,8 +82,8 @@ describe('ReportMapper', () => {
   });
 
   it('should correctly map raw report results to IntegratedDistributor objects for multiple sets', () => {
-    const mockReportResult = { resultSets: [ mockResultSet, mockResultSet ] } as ReportResults;
-    const integratedDistributorsExpectedResult = [ [ mockIntegratedDistributor ], [ mockIntegratedDistributor ] ];
+    const mockReportResult = { resultSets: [mockResultSet, mockResultSet] } as ReportResults;
+    const integratedDistributorsExpectedResult = [[mockIntegratedDistributor], [mockIntegratedDistributor]];
     const result = ReportMapper.mapResult(mockReportResult, [IntegratedDistributor, IntegratedDistributor]);
 
     expect(result.length).toBe(2);
@@ -91,11 +93,8 @@ describe('ReportMapper', () => {
   it('should return raw rows and log a warning when a result set index has no corresponding mapping class', () => {
     const mockReportResult = { resultSets: [mockResultSet, mockResultSet] } as ReportResults;
     const consoleSpy = jest.spyOn(console, 'warn').mockImplementation();
-    
-    const expected = [
-      [mockIntegratedDistributor],
-      mockResultSet.rows
-    ];
+
+    const expected = [[mockIntegratedDistributor], mockResultSet.rows];
 
     const result = ReportMapper.mapResult(mockReportResult, [IntegratedDistributor]);
 

@@ -104,7 +104,13 @@ describe('ModelsFacade', () => {
       subject.loadModels('estimateId', true, true);
 
       const action = dispatchSpy.mock.calls[0][0];
-      expect(action).toEqual(ModelsAction.loadModels({ estimateId: 'estimateId', includeFileDownloadURL: true, checkNewVersionAvailability: true }));
+      expect(action).toEqual(
+        ModelsAction.loadModels({
+          estimateId: 'estimateId',
+          includeFileDownloadURL: true,
+          checkNewVersionAvailability: true,
+        })
+      );
     });
   });
 
@@ -283,7 +289,7 @@ describe('ModelsFacade', () => {
     });
   });
 
-   describe('updateVersionField', () => {
+  describe('updateVersionField', () => {
     it('should dispatch a updateModelVersionField action', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
@@ -367,5 +373,4 @@ describe('ModelsFacade', () => {
       expect(action).toEqual(ModelsAction.deleteModelsFailure({ error: new Error(errorMessage) }));
     });
   });
-
 });

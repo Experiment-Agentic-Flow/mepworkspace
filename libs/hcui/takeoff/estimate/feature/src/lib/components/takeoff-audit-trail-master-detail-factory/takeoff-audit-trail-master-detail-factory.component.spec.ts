@@ -17,9 +17,7 @@ fdescribe('TakeoffAuditTrailMasterDetailFactoryComponent', () => {
         TakeoffAuditTrailMasterDetailFactoryComponent,
         ...MockComponents(TakeoffAuditTrailAssemblyDetailGridComponent, TakeoffAuditTrailTypicalDetailGridComponent),
       ],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 
@@ -33,9 +31,7 @@ fdescribe('TakeoffAuditTrailMasterDetailFactoryComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('', () => {
-    
-  })
+  describe('', () => {});
 
   it('should ONLY show the assmebly detail grid if the row is an assembly', () => {
     component.rowData = <any>{

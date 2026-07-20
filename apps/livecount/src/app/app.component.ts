@@ -159,9 +159,9 @@ export class AppComponent implements OnInit, OnDestroy {
           map(([isStandaloneBrowserApp, selectedProjectId, isTrimbleConnectProjectsFeatureEnabled]) => {
             return Boolean(
               !isStandaloneBrowserApp &&
-                selectedProjectId &&
-                selectedProjectId !== NO_PROJECT &&
-                isTrimbleConnectProjectsFeatureEnabled
+              selectedProjectId &&
+              selectedProjectId !== NO_PROJECT &&
+              isTrimbleConnectProjectsFeatureEnabled
             );
           }),
           distinctUntilChanged()

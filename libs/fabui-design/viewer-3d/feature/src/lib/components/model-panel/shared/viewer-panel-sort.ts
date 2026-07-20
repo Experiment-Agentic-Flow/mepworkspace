@@ -152,8 +152,7 @@ export function sortAssembliesForViewer(
         break;
       case 'status':
         cmpAsc =
-          assemblyStatusRank(a.fabDataAssembly?.assemblyStatus) -
-          assemblyStatusRank(b.fabDataAssembly?.assemblyStatus);
+          assemblyStatusRank(a.fabDataAssembly?.assemblyStatus) - assemblyStatusRank(b.fabDataAssembly?.assemblyStatus);
         if (cmpAsc === 0) cmpAsc = compareStrings(a.name ?? '', b.name ?? '');
         break;
       case 'material':

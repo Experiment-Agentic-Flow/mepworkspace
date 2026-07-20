@@ -1,8 +1,28 @@
 import { ChangeDetectorRef, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
-import { EditingUnitRow, UnitDto, UnitOfMeasureAndMetadata, UnitRepository, UnitsFacade, UnitSystemDto, UnitSystem as UnitSystemVM, UnitTypeDto, UnitType as UnitTypeVM, Unit as UnitVM } from '@hcworkspace/ecui/shared/units/data-access';
-import { BreadcrumbComponent, BsSimpleModalComponent, ComboTitleComponent, MoreMenuComponent, SectionHeaderComponent, SnackbarService, SpinnerComponent, TextInputComponent } from '@hcworkspace/ecui/ui-common';
+import {
+  EditingUnitRow,
+  UnitDto,
+  UnitOfMeasureAndMetadata,
+  UnitRepository,
+  UnitsFacade,
+  UnitSystemDto,
+  UnitSystem as UnitSystemVM,
+  UnitTypeDto,
+  UnitType as UnitTypeVM,
+  Unit as UnitVM,
+} from '@hcworkspace/ecui/shared/units/data-access';
+import {
+  BreadcrumbComponent,
+  BsSimpleModalComponent,
+  ComboTitleComponent,
+  MoreMenuComponent,
+  SectionHeaderComponent,
+  SnackbarService,
+  SpinnerComponent,
+  TextInputComponent,
+} from '@hcworkspace/ecui/ui-common';
 import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
@@ -22,11 +42,11 @@ describe('UnitComponent', () => {
   let allUnitDtos: UnitDto[];
   let newUnit: EditingUnitRow;
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     const unitRepositoryStub = <any>{
       reset: () => {
         return false;
-      }
+      },
     };
 
     //Unit Systems
@@ -146,7 +166,7 @@ describe('UnitComponent', () => {
       clearRestoredUnit: () => {},
       clearUnits: () => {},
       clearUpdatedUnit: () => {},
-      clearCreatedUnit: () => {}
+      clearCreatedUnit: () => {},
     };
 
     await TestBed.configureTestingModule({
@@ -159,20 +179,26 @@ describe('UnitComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
         TranslocoLocaleModule,
         StoreModule.forRoot({}),
-        UnitComponent, UnitRowContainerComponent, UnitRowExpandedComponent, SectionHeaderComponent,
-        BreadcrumbComponent, SpinnerComponent, BsSimpleModalComponent, MockComponent(MoreMenuComponent)
+        UnitComponent,
+        UnitRowContainerComponent,
+        UnitRowExpandedComponent,
+        SectionHeaderComponent,
+        BreadcrumbComponent,
+        SpinnerComponent,
+        BsSimpleModalComponent,
+        MockComponent(MoreMenuComponent),
       ],
       providers: [
         SnackbarService,
         { provide: Store },
         { provide: UnitRepository, useFactory: () => unitRepositoryStub },
         { provide: UnitsFacade, useFactory: () => unitsFacadeStub },
-        provideZoneChangeDetection()
-      ]
+        provideZoneChangeDetection(),
+      ],
     }).compileComponents();
   });
 
@@ -181,20 +207,20 @@ describe('UnitComponent', () => {
     fixture = TestBed.createComponent(UnitComponent);
     component = fixture.componentInstance;
     component.unitTypes = [
-      ...unitTypes.map(ut => {
+      ...unitTypes.map((ut) => {
         const utvm = new UnitTypeVM();
         utvm.loadFromDto(ut);
         return utvm;
-      })
+      }),
     ];
     component.unitSystems = [
-      ...unitSystems.map(us => {
+      ...unitSystems.map((us) => {
         const usvm = new UnitSystemVM();
         usvm.loadFromDto(us);
         return usvm;
-      })
+      }),
     ];
-    allUnits = allUnitDtos.map(unitDto => {
+    allUnits = allUnitDtos.map((unitDto) => {
       const unitVM = new UnitVM();
       unitVM.loadFromDto(unitDto, component.unitTypes, component.unitSystems);
       return EditingUnitRow.fromUnitVM(unitVM, allUnitDtos);
@@ -214,22 +240,20 @@ describe('UnitComponent', () => {
   });
 
   describe('component creation', () => {
-
-    it('should create', () => { // COVERAGE_ONLY
+    it('should create', () => {
+      // COVERAGE_ONLY
       expect(component).toBeTruthy();
     });
-
   });
 
   describe('ngOnInit', () => {
-
     it('should populate unit rows, types, systems, and displayed rows when allUnitOfMeasureAndMetadata$ emits data', () => {
       component.allUnitRows = [];
       component.allUnitsDto = [];
       const unitOfMeasureAndMetadata: UnitOfMeasureAndMetadata = {
         uom: [...allUnitDtos],
         unitType: unitTypes,
-        unitSystem: unitSystems
+        unitSystem: unitSystems,
       };
       const unitsFacade = TestBed.inject(UnitsFacade);
       const allUnitsSpy = jest.spyOn(unitsFacade, 'allUnitOfMeasureAndMetadata$', 'get');
@@ -395,24 +419,20 @@ describe('UnitComponent', () => {
       component.ngOnInit();
       expect(component.unitsLoaded).toBeFalsy();
     });
-
   });
 
   describe('onNewRowDelete', () => {
-
     it('should remove the specified unit row from allUnitRows and displayedUnitRows when onNewRowDelete is called', () => {
       component.displayedUnitRows = [...component.allUnitRows];
       component.onNewRowDelete(allUnits[1]);
       expect(component.allUnitRows.length).toBe(7);
-      expect(component.allUnitRows.find(unit => unit.unit.id === '2')).toBeUndefined();
-      expect(component.displayedUnitRows.find(unit => unit.unit.id === '2')).toBeUndefined();
+      expect(component.allUnitRows.find((unit) => unit.unit.id === '2')).toBeUndefined();
+      expect(component.displayedUnitRows.find((unit) => unit.unit.id === '2')).toBeUndefined();
       expect(component.columnHeadersLogic.rows).toBe(component.displayedUnitRows);
     });
-
   });
 
   describe('unitCantDeleteOkClick', () => {
-
     it('should call setFocusOnErrorElement on the unit with an error when unitCantDeleteOkClick is called', () => {
       const unit = component.allUnitRows[0];
       component.allUnitRows = [component.allUnitRows[0]];
@@ -423,11 +443,9 @@ describe('UnitComponent', () => {
       component.unitCantDeleteOkClick();
       expect(unit.setFocusOnErrorElement).toHaveBeenCalled();
     });
-
   });
 
   describe('onUndoDelete', () => {
-
     it('should not call restoreUnit when onUndoDelete is called with undefined data, and should restore unit when called with valid data', () => {
       const unitsFacade = TestBed.inject(UnitsFacade);
       jest.spyOn(unitsFacade, 'restoreUnit');
@@ -440,11 +458,9 @@ describe('UnitComponent', () => {
       expect(targetUnit.pendingRestore).toBeTruthy();
       expect(unitsFacade.restoreUnit).toHaveBeenCalledWith(targetUnit.unit.id);
     });
-
   });
 
   describe('addUnit', () => {
-
     it('should add one new unit row and prevent adding more when hasUnitError is true', () => {
       component.allUnitRows = [];
       component.addUnit();
@@ -486,11 +502,9 @@ describe('UnitComponent', () => {
       component.addUnit();
       expect(component.allUnitRows.length).toBe(1);
     });
-
   });
 
   describe('setUpUnits', () => {
-
     it('should build unit rows correctly given various existing unit states when setUpUnits is called', () => {
       component.setUpUnits([]);
       expect(component.allUnitRows.length).toBe(0);
@@ -508,8 +522,8 @@ describe('UnitComponent', () => {
       component.allUnitRows[0].unitInput = new TextInputComponent({ detectChanges: () => {} } as ChangeDetectorRef);
       component.allUnitRows[0].unitInput.input = {
         nativeElement: {
-          focus: () => {}
-        }
+          focus: () => {},
+        },
       };
       component.allUnitRows[0].isCreateSave = true;
       component.setUpUnits([allUnitDtos[1]]);
@@ -548,11 +562,9 @@ describe('UnitComponent', () => {
       component.setUpUnits([allUnitDtos[1]]);
       expect(component.allUnitRows[0].isCreateSave).toBeFalsy();
     });
-
   });
 
   describe('showSpaceOnNewRowError', () => {
-
     it('should set showSpace to true when showSpaceOnNewRowError is called with true', () => {
       component.showSpace = false;
       component.allUnitRows = allUnits;
@@ -565,34 +577,28 @@ describe('UnitComponent', () => {
       component.showSpaceOnNewRowError(true);
       expect(component.showSpace).toBeTruthy();
     });
-
   });
 
   describe('onSearchGo', () => {
-
     it('should filter displayed rows to only matching units when onSearchGo is called with search text', () => {
       component.allUnitRows = allUnits;
-      component.searchState.searchInputText = "acre";
+      component.searchState.searchInputText = 'acre';
       component.onSearchGo();
       expect(component.columnHeadersLogic.rows.length).toBe(1);
       expect(component.columnHeadersLogic.rows[0].unitCode).toBe('acre');
     });
-
   });
 
   describe('onSearchClear', () => {
-
     it('should restore all unit rows to displayedUnitRows when onSearchClear is called', () => {
       component.allUnitRows = allUnits;
-      component.searchState.searchInputText = "acre";
+      component.searchState.searchInputText = 'acre';
       component.onSearchClear();
       expect(component.columnHeadersLogic.rows.length).toBe(component.allUnitRows.length);
     });
-
   });
 
   describe('resortedRows', () => {
-
     it('should update displayedUnitRows to reflect current columnHeadersLogic rows when resortedRows is called', () => {
       component.columnHeadersLogic.rows = allUnits;
       component.displayedUnitRows = [];
@@ -600,7 +606,5 @@ describe('UnitComponent', () => {
       expect(component.displayedUnitRows.length).toBe(allUnits.length);
       expect(component.displayedUnitRows).toEqual(allUnits);
     });
-
   });
-
 });

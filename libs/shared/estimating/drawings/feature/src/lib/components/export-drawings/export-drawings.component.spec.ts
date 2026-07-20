@@ -68,7 +68,7 @@ describe('ExportDrawingsComponent', () => {
         { provide: ProjectFilesFacade, useValue: projectFilesFacade },
         { provide: MepToastService, useValue: toastService },
         { provide: UserSettingsApi, useValue: userSettingsApi },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });

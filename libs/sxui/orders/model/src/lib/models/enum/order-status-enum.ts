@@ -4,5 +4,5 @@ export enum OrderStatusEnum {
   Ordered = 'Ordered',
   Declined = 'Declined',
   ChangesPending = 'ChangesPending',
-  Resubmitted = 'Resubmitted'
+  Resubmitted = 'Resubmitted',
 }

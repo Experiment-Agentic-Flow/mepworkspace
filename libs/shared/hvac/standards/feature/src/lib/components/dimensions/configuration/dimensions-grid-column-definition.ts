@@ -9,10 +9,11 @@ import { PropertiesConfigurationService } from '../../../services/properties-con
 
 @Injectable()
 export class DimensionsGridColumnDefinition {
-
-  constructor(private translocoService: TranslocoService,
+  constructor(
+    private translocoService: TranslocoService,
     private unitConversionService: UnitConversionService,
-    private readonly properiesConfigurationService: PropertiesConfigurationService) { }
+    private readonly properiesConfigurationService: PropertiesConfigurationService
+  ) {}
 
   public shape: string;
   public onDimensionColumnDuplicateValidation: (event: any) => boolean = undefined;
@@ -30,7 +31,7 @@ export class DimensionsGridColumnDefinition {
       showEditorAlways: true,
       lookup: { allowClearing: false },
       editorOptions: this.getLookupEditorOptions(),
-    })
+    });
   }
 
   get dimension() {
@@ -57,17 +58,21 @@ export class DimensionsGridColumnDefinition {
       editorOptions: this.getDimensionEditorOptions(),
       customCellTemplate: {
         templateName: 'dimensionTemplate',
-        component: DimensionCellTemplateComponent
+        component: DimensionCellTemplateComponent,
       },
-    })
+    });
   }
 
   private getDimensionRangeValidationMessage(): string {
     return this.shape === Shape[Shape.Rectangular]
-      ? this.translocoService.translate(`${featureScopeName}.dimensions.validationRangeErrorMessageRectangular`,
-        { minValue: this.unitConversionService.getDisplayMinLongSideDimension(), maxValue: this.unitConversionService.getDisplayMaxLongSideDimension() })
-      : this.translocoService.translate(`${featureScopeName}.dimensions.validationRangeErrorMessageRound`,
-        { minValue: this.unitConversionService.getDisplayMinLongSideDimension(), maxValue: this.unitConversionService.getDisplayMaxLongSideDimension() })
+      ? this.translocoService.translate(`${featureScopeName}.dimensions.validationRangeErrorMessageRectangular`, {
+          minValue: this.unitConversionService.getDisplayMinLongSideDimension(),
+          maxValue: this.unitConversionService.getDisplayMaxLongSideDimension(),
+        })
+      : this.translocoService.translate(`${featureScopeName}.dimensions.validationRangeErrorMessageRound`, {
+          minValue: this.unitConversionService.getDisplayMinLongSideDimension(),
+          maxValue: this.unitConversionService.getDisplayMaxLongSideDimension(),
+        });
   }
 
   private getDimensionUnicityValidationMessage(): string {
@@ -82,14 +87,16 @@ export class DimensionsGridColumnDefinition {
   }
 
   private getDimensionCaption(): string {
-    const caption = this.translocoService.translate(`${featureScopeName}.standards.pressureClass.${this.shape.toLowerCase()}.label`);
+    const caption = this.translocoService.translate(
+      `${featureScopeName}.standards.pressureClass.${this.shape.toLowerCase()}.label`
+    );
     return caption;
   }
 
   getDefaultEditorOptions() {
     return {
       elementAttr: { class: 'right-align' },
-      inputAttr: { class: 'right-align' }
+      inputAttr: { class: 'right-align' },
     };
   }
 
@@ -103,7 +110,7 @@ export class DimensionsGridColumnDefinition {
       showSpinButtons: false,
       valueChangeEvent: 'keyup',
       onKeyDown: (event) => this.properiesConfigurationService.keyDownValidator(event),
-      onPaste: (event) => this.properiesConfigurationService.pasteEvent(event, MeasurementType.Length, /\D/g)
+      onPaste: (event) => this.properiesConfigurationService.pasteEvent(event, MeasurementType.Length, /\D/g),
     };
   }
   getLookupEditorOptions() {

@@ -9,7 +9,10 @@ import { combineLatest } from 'rxjs';
   providedIn: 'root',
 })
 export class NotificationService {
-  constructor(private summaryFacade: SummaryFacade, private transloco: TranslocoService) {}
+  constructor(
+    private summaryFacade: SummaryFacade,
+    private transloco: TranslocoService
+  ) {}
 
   priceUpdateNotification$ = this.summaryFacade.priceUpdateEstimateLineItems$.pipe(
     map((priceUpdatedEstimateLineItems) => {

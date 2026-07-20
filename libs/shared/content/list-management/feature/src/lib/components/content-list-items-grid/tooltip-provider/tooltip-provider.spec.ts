@@ -44,7 +44,10 @@ describe('TooltipProvider', () => {
   ].forEach(([isListReadonly, isNewRowActive, value]: [boolean, boolean, string]) => {
     it(`should return ${value} tooltip for creating an item when isListReadonly is ${isListReadonly} and isNewRowActive is ${isNewRowActive}`, () => {
       const subject = TestBed.inject(TooltipProvider);
-      const tooltip = subject.getCreateItemTooltip(computed(() => isListReadonly), isNewRowActive);
+      const tooltip = subject.getCreateItemTooltip(
+        computed(() => isListReadonly),
+        isNewRowActive
+      );
       expect(tooltip).toEqual(`${featureScopeName}.contentListsGrid.toolbar.${value}`);
     });
   });
@@ -61,7 +64,11 @@ describe('TooltipProvider', () => {
   ].forEach(([isListReadonly, selectedItemId, isNewRowActive, value]: [boolean, any, boolean, string]) => {
     it(`should return ${value} tooltip for creating an item when isListReadonly is ${isListReadonly} and isNewRowActive is ${isNewRowActive}`, () => {
       const subject = TestBed.inject(TooltipProvider);
-      const tooltip = subject.getDeleteItemTooltip(computed(() => isListReadonly), computed(() => selectedItemId), isNewRowActive);
+      const tooltip = subject.getDeleteItemTooltip(
+        computed(() => isListReadonly),
+        computed(() => selectedItemId),
+        isNewRowActive
+      );
       expect(tooltip).toEqual(`${featureScopeName}.contentListsGrid.toolbar.${value}`);
     });
   });

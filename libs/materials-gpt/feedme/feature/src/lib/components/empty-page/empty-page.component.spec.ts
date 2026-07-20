@@ -10,9 +10,7 @@ describe('EmptyPageComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [EmptyPageComponent],
-      providers: [{ provide: MaterialsGptUploadsFacade, useValue: {} },
-        provideZoneChangeDetection()
-      ],
+      providers: [{ provide: MaterialsGptUploadsFacade, useValue: {} }, provideZoneChangeDetection()],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
 

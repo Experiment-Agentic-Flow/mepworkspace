@@ -19,9 +19,9 @@ import { RootPathSelectorModule } from '../root-path-selector';
     SelectCategoryModule,
     CategoryScopeModule,
     DxContextMenuModule,
-    RootPathSelectorModule
+    RootPathSelectorModule,
   ],
   exports: [ManageModeDestPanelFrameComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class ManageModeDestPanelFrameModule {}

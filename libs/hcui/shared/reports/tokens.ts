@@ -11,7 +11,10 @@ export const REPORTS_MANAGER_SERVICE_BASE_URI = new InjectionToken<string>('REPO
   },
 });
 
-export const REPORTS_MANAGER_SERVICE_HOST_URI_OVERRIDE = new InjectionToken<string>('REPORTS_MANAGER_SERVICE_URI_BASE_OVERRIDE', {
-  providedIn: 'root',
-  factory: () => '',
-});
+export const REPORTS_MANAGER_SERVICE_HOST_URI_OVERRIDE = new InjectionToken<string>(
+  'REPORTS_MANAGER_SERVICE_URI_BASE_OVERRIDE',
+  {
+    providedIn: 'root',
+    factory: () => '',
+  }
+);

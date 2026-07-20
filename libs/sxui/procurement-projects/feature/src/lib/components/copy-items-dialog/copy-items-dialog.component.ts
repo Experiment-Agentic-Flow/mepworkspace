@@ -1,18 +1,18 @@
-import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, ViewChild } from "@angular/core";
-import { MepToastService } from "@hcworkspace/shared/user-interface/mep-toast";
-import { SxuiProjectsFacade } from "@hcworkspace/sxui/procurement-projects/data-access";
-import { TranslocoService } from "@jsverse/transloco";
-import { Subject, take, takeUntil } from "rxjs";
-import { AllBomsGridComponent } from "../all-boms-grid/all-boms-grid.component";
-import { BomLineInterface, BomModel, SourceEnum } from "@hcworkspace/sxui/procurement-projects/model";
-import { AddNewBomComponent } from "../add-new-bom/add-new-bom.component";
-import { Router } from "@angular/router";
+import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
+import { TranslocoService } from '@jsverse/transloco';
+import { Subject, take, takeUntil } from 'rxjs';
+import { AllBomsGridComponent } from '../all-boms-grid/all-boms-grid.component';
+import { BomLineInterface, BomModel, SourceEnum } from '@hcworkspace/sxui/procurement-projects/model';
+import { AddNewBomComponent } from '../add-new-bom/add-new-bom.component';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'mep-copy-items-dialog',
   templateUrl: './copy-items-dialog.component.html',
   styleUrls: ['./copy-items-dialog.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class CopyItemsDialogComponent implements OnInit, OnChanges, OnDestroy {
   @Input() isPopUpVisible: boolean;
@@ -77,13 +77,13 @@ export class CopyItemsDialogComponent implements OnInit, OnChanges, OnDestroy {
           CrossReferences: [
             {
               source: SourceEnum.CatalogNumber,
-              identifier: selectedBomLine.catalogNumber
+              identifier: selectedBomLine.catalogNumber,
             },
             {
               source: selectedBomLine.catalog,
-              identifier: selectedBomLine.componentId
-            }
-          ]
+              identifier: selectedBomLine.componentId,
+            },
+          ],
         };
 
         bomLines.push(bomLine);
@@ -97,22 +97,28 @@ export class CopyItemsDialogComponent implements OnInit, OnChanges, OnDestroy {
 
         this.projectsFacade.isAddNewBomLinesFailure$.pipe(take(1)).subscribe((_) => {
           this.showSpinner = false;
-          this.toastService.error(this.translocoService.translateObject(`${this.translationBaseSelector}.errorMessage`));
+          this.toastService.error(
+            this.translocoService.translateObject(`${this.translationBaseSelector}.errorMessage`)
+          );
         });
 
         this.projectsFacade.isAddNewBomLinesSuccess$.pipe(take(1)).subscribe((_) => {
           selectedBoms = selectedBoms.filter((bom) => bom.id !== selectedBom.id);
           this.projectsFacade.selectedBoms(selectedBoms);
 
-          if(selectedBoms.length === 0) {
+          if (selectedBoms.length === 0) {
             this.showSpinner = false;
             this.closePopUp(true);
 
-            if(boms.length === 1) {
+            if (boms.length === 1) {
               const bomName = boms[0].name;
-              this.toastService.success(this.translocoService.translateObject(`${this.translationBaseSelector}.successMessageBom`, { bomName }));
+              this.toastService.success(
+                this.translocoService.translateObject(`${this.translationBaseSelector}.successMessageBom`, { bomName })
+              );
             } else {
-              this.toastService.success(this.translocoService.translateObject(`${this.translationBaseSelector}.successMessageBoms`));
+              this.toastService.success(
+                this.translocoService.translateObject(`${this.translationBaseSelector}.successMessageBoms`)
+              );
             }
           }
         });
@@ -126,14 +132,14 @@ export class CopyItemsDialogComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   onTabChange(event: any) {
-    this.tabs.forEach(x => x.active = false);
-    this.tabs.find(x => x.id === event.detail).active = true;
+    this.tabs.forEach((x) => (x.active = false));
+    this.tabs.find((x) => x.id === event.detail).active = true;
 
     this.allBomsTabActive = this.isAllBomsTabActive();
   }
 
   isAllBomsTabActive(): boolean {
-    return this.tabs.find(x => x.active).id === 'allBomsTab';
+    return this.tabs.find((x) => x.active).id === 'allBomsTab';
   }
 
   closePopUp(deselectItems = false) {

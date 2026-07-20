@@ -145,11 +145,13 @@ describe('SummaryEffects', () => {
       const storeMock = TestBed.inject(MockStore);
       storeMock.overrideSelector(summaryQuery.getReplacedItemDetails, []);
       const lineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
-      jest.spyOn(lineItemSummaryService, 'getReplacedItemDetail').mockImplementation((estimateId: string, replacedId: string) => {
-        if (estimateId === 'estimate-id' && replacedId === '1') {
-          return of(replacedItemDetail);
-        }
-      });
+      jest
+        .spyOn(lineItemSummaryService, 'getReplacedItemDetail')
+        .mockImplementation((estimateId: string, replacedId: string) => {
+          if (estimateId === 'estimate-id' && replacedId === '1') {
+            return of(replacedItemDetail);
+          }
+        });
 
       const subject = TestBed.inject(SummaryEffects);
 
@@ -194,11 +196,13 @@ describe('SummaryEffects', () => {
       const storeMock = TestBed.inject(MockStore);
       storeMock.overrideSelector(summaryQuery.getReplacedItemDetails, []);
       const lineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
-      jest.spyOn(lineItemSummaryService, 'getReplacedItemDetail').mockImplementation((estimateId: string, replacedId: string) => {
-        if (estimateId === 'estimate-id' && replacedId === '1') {
-          return throwError('error');
-        }
-      });
+      jest
+        .spyOn(lineItemSummaryService, 'getReplacedItemDetail')
+        .mockImplementation((estimateId: string, replacedId: string) => {
+          if (estimateId === 'estimate-id' && replacedId === '1') {
+            return throwError('error');
+          }
+        });
 
       const subject = TestBed.inject(SummaryEffects);
 

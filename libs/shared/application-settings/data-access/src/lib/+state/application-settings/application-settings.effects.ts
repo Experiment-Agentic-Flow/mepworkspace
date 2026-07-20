@@ -108,7 +108,7 @@ export class ApplicationSettingsEffects {
               companyDetails.companyLogoDetails.fileContent = fileContent;
               companyDetails.companyLogoDetails.mimeType = mimeType;
               companyDetails.companyLogoDetails.fileName = fileName;
-            }               
+            }
             return ApplicationActions.saveCompanyDetailsSuccess({ companyDetails });
           }),
           catchError((error) => {

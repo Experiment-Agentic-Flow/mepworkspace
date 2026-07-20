@@ -1,4 +1,4 @@
-import { Component } from "@angular/core";
+import { Component } from '@angular/core';
 
 @Component({
   selector: 'mep-date-cell-template',
@@ -8,11 +8,11 @@ import { Component } from "@angular/core";
       [attr.data-test-row]="cell.rowIndex"
       [attr.data-test-field]="cell.column.dataField"
     >
-      <span id="date">{{ cell.data.actionDateTimeUtc | date:'MMM d yyyy, hh:mm a z':browserTimeZone }}</span>
+      <span id="date">{{ cell.data.actionDateTimeUtc | date: 'MMM d yyyy, hh:mm a z' : browserTimeZone }}</span>
     </div>
   `,
   styles: [],
-  standalone: false
+  standalone: false,
 })
 export class DateCellTemplateComponent {
   browserTimeZone: string = Intl.DateTimeFormat().resolvedOptions().timeZone;

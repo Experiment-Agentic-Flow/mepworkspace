@@ -5,4 +5,4 @@ import { Observable } from 'rxjs';
 export abstract class StateService {
   abstract customer$: Observable<Customer>;
   abstract applicationSettings$: Observable<ApplicationSettings>;
-};
+}

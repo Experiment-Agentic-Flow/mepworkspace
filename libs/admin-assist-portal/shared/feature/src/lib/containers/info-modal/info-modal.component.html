@@ -14,11 +14,16 @@
 
     <div slot="footer" class="button-group">
       @if (infoModal.secondaryBtnText) {
-        <modus-wc-button (click)="secondaryBtnClick()" color="tertiary" shape="rectangle" size="md" variant="outlined">{{
-          infoModal.secondaryBtnText
-        }}</modus-wc-button>
+        <modus-wc-button
+          (click)="secondaryBtnClick()"
+          color="tertiary"
+          shape="rectangle"
+          size="md"
+          variant="outlined"
+          >{{ infoModal.secondaryBtnText }}</modus-wc-button
+        >
       }
-      
+
       @if (infoModal.primaryBtnText) {
         <modus-wc-button (click)="primaryBtnClick()" color="primary" shape="rectangle" size="md" variant="filled">{{
           infoModal.primaryBtnText

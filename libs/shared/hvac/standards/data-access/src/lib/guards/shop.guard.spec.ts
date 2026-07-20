@@ -12,14 +12,11 @@ describe('ShopGuard', () => {
     const hvacStandardsFacaedStub = <any>{
       get selectedShopId$() {
         return of('');
-      }
+      },
     };
 
     TestBed.configureTestingModule({
-      providers: [
-        ShopGuard,
-        { provide: HvacStandardsFacade, useFactory: () => hvacStandardsFacaedStub }
-      ],
+      providers: [ShopGuard, { provide: HvacStandardsFacade, useFactory: () => hvacStandardsFacaedStub }],
     });
     subject = TestBed.inject(ShopGuard);
 
@@ -31,16 +28,19 @@ describe('ShopGuard', () => {
   }));
 
   it('should build a tree', () => {
-    subject.buildTree('url').pipe(take(1)).subscribe((tree) => {
-      expect(tree).toBeTruthy();
-    })
+    subject
+      .buildTree('url')
+      .pipe(take(1))
+      .subscribe((tree) => {
+        expect(tree).toBeTruthy();
+      });
   });
 
   it('should activate', () => {
-    const validShopId$ = hot('a', { a: "shopId" });
+    const validShopId$ = hot('a', { a: 'shopId' });
     const expected$ = hot('d', { d: true });
-    
-    jest.spyOn(hvacStandardsFacade, 'selectedShopId$', "get").mockReturnValue(validShopId$);
+
+    jest.spyOn(hvacStandardsFacade, 'selectedShopId$', 'get').mockReturnValue(validShopId$);
 
     expect(subject.canActivate()).toBeObservable(expected$);
   });
@@ -48,8 +48,8 @@ describe('ShopGuard', () => {
   it('should not activate, shopId null', () => {
     const invalidShopId$ = hot('a', { a: null });
     const expected$ = hot('d', { d: 'test' });
-    
-    jest.spyOn(hvacStandardsFacade, 'selectedShopId$', "get").mockReturnValue(invalidShopId$);
+
+    jest.spyOn(hvacStandardsFacade, 'selectedShopId$', 'get').mockReturnValue(invalidShopId$);
     jest.spyOn(subject, 'buildTree').mockImplementation(() => expected$);
 
     expect(subject.canActivate()).toBeObservable(expected$);
@@ -59,7 +59,7 @@ describe('ShopGuard', () => {
     const invalidShopId$ = hot('a', { a: '' });
     const expected$ = hot('d', { d: 'test' });
 
-    jest.spyOn(hvacStandardsFacade, 'selectedShopId$', "get").mockReturnValue(invalidShopId$);
+    jest.spyOn(hvacStandardsFacade, 'selectedShopId$', 'get').mockReturnValue(invalidShopId$);
 
     jest.spyOn(subject, 'buildTree').mockImplementation(() => expected$);
     expect(subject.canActivate()).toBeObservable(expected$);

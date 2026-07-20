@@ -1,5 +1,5 @@
 export class TooltipItem {
-    header!: string;
-    value!: string;
-    valueAsArray!: string[];
+  header!: string;
+  value!: string;
+  valueAsArray!: string[];
 }

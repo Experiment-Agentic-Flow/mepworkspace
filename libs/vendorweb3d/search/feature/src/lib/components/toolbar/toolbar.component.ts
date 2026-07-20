@@ -9,7 +9,7 @@ import { SearchViewModes } from '@hcworkspace/vendorweb3d/shared/model';
   selector: 'mep-toolbar',
   templateUrl: './toolbar.component.html',
   styleUrl: './toolbar.component.scss',
-  standalone: false
+  standalone: false,
 })
 export class ToolbarComponent implements OnInit {
   @Input() isHideCategoriesBtnAvailable?: boolean = true;
@@ -73,7 +73,7 @@ export class ToolbarComponent implements OnInit {
       this.searchFacade.clearSelectedSchedule();
     }
   }
-  
+
   clearSelectedProducts(): void {
     if (!this.isToggled) {
       this.searchFacade.clearSelectedProductsWithFiles();

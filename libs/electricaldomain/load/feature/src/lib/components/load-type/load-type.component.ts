@@ -3,30 +3,32 @@ import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, Signal } from '@angular/core
 import { FormsModule, NgModel } from '@angular/forms';
 import { MatSelectChange, MatSelectModule } from '@angular/material/select';
 import {
-  LoadEntity, LoadFacade, LoadType, LoadTypeOptions,
+  LoadEntity,
+  LoadFacade,
+  LoadType,
+  LoadTypeOptions,
   setLoadTypeId,
   setLoadTypeInstalledInLocationWhichRequiresAfdd,
   setLoadTypeIsDomesticLighting,
   setLoadTypeSocketIsForSpecificEquipment,
   setLoadTypeSocketNotInDwelling,
-  setLoadTypeSocketUsedByInstructedOrSkilledPerson, setLoadTypeSocketUsedUnderSupervision
+  setLoadTypeSocketUsedByInstructedOrSkilledPerson,
+  setLoadTypeSocketUsedUnderSupervision,
 } from '@hcworkspace/electricaldomain/load/data-access';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { Store } from '@ngrx/store';
-import { isNumberValid, numberValidationErrorShort } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
+import {
+  isNumberValid,
+  numberValidationErrorShort,
+} from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { NumberOptions, Regulation } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 @Component({
-    selector: 'mep-load-type',
-    templateUrl: './load-type.component.html',
-    styleUrls: ['./load-type.component.scss', '../../../../../../common/styles/common.styles.scss'],
-    schemas: [CUSTOM_ELEMENTS_SCHEMA],
-    imports: [
-        CommonModule,
-        FormsModule,
-        MatSelectModule,
-        TranslocoDirective
-    ]
+  selector: 'mep-load-type',
+  templateUrl: './load-type.component.html',
+  styleUrls: ['./load-type.component.scss', '../../../../../../common/styles/common.styles.scss'],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  imports: [CommonModule, FormsModule, MatSelectModule, TranslocoDirective],
 })
 export class LoadTypeComponent implements OnInit {
   static validationGroup = 'Type';
@@ -45,31 +47,36 @@ export class LoadTypeComponent implements OnInit {
 
   isInputEnabledSignal: Signal<boolean>;
 
-  constructor(public loadFacade: LoadFacade, private readonly store: Store<LoadEntity>) {
+  constructor(
+    public loadFacade: LoadFacade,
+    private readonly store: Store<LoadEntity>
+  ) {
     this.isInputEnabledSignal = loadFacade.inputEnabledSignal;
     this.isValidLengthToFirstFitting = true;
     this.initialize();
   }
 
-  ngOnInit(): void { }
+  ngOnInit(): void {}
 
   initialize(): void {
     //console.log('initialize in mep-load-type');
-    this.loadFacade.fetchedLoad$.subscribe((load => {
+    this.loadFacade.fetchedLoad$.subscribe((load) => {
       //console.log('%cIn fetchedLoad$ in mep-load-type', 'background: black; color: LightGreen');
       if (load) {
         this.loadType = load.loadType;
         this.lengthToFirstFitting = load.loadType?.lengthToFirstFitting ?? null;
       }
-    }));
+    });
 
-    this.loadFacade.fetchedLoadTypeOptions$.subscribe(loadTypeOpts => {
+    this.loadFacade.fetchedLoadTypeOptions$.subscribe((loadTypeOpts) => {
       //console.log('%cIn fetchedLoadTypeOptions$', 'background: black; color: LightGreen');
       this.loadTypeOptions = loadTypeOpts;
-      
+
       if (this.loadType?.lengthToFirstFitting && this.loadTypeOptions?.lengthToFirstFitting) {
-        this.isValidLengthToFirstFitting = 
-          isNumberValid(this.loadType.lengthToFirstFitting, this.loadTypeOptions.lengthToFirstFitting);
+        this.isValidLengthToFirstFitting = isNumberValid(
+          this.loadType.lengthToFirstFitting,
+          this.loadTypeOptions.lengthToFirstFitting
+        );
       }
 
       this.loadFacade.updateDetailsValidationErrors(
@@ -78,20 +85,20 @@ export class LoadTypeComponent implements OnInit {
         this.lengthToFirstFittingInputName
       );
     });
-    
-    this.loadFacade.fetchedRegulation$.subscribe(regulation => {
+
+    this.loadFacade.fetchedRegulation$.subscribe((regulation) => {
       //console.log('%cIn fetchedRegulation$', 'background: black; color: LightGreen');
       if (regulation) {
         this.regulation = regulation;
       }
     });
 
-    this.loadFacade.is30mARcdRequired$.subscribe(is30mARcdRequired => {
+    this.loadFacade.is30mARcdRequired$.subscribe((is30mARcdRequired) => {
       //console.log('%cIn is30mARcdRequired$', 'background: black; color: LightGreen');
       this.is30mARcdRequired = is30mARcdRequired;
     });
-    
-    this.loadFacade.isAfddRequired$.subscribe(isAfddRequired => {
+
+    this.loadFacade.isAfddRequired$.subscribe((isAfddRequired) => {
       //console.log('%cIn isAfddRequired$', 'background: black; color: LightGreen');
       this.isAfddRequired = isAfddRequired;
     });
@@ -105,16 +112,20 @@ export class LoadTypeComponent implements OnInit {
     this.store.dispatch(setLoadTypeId({ id: event.value }));
   }
 
-  // 
+  //
   // IsDomesticLighting
   // Identifies whether the load type is domestic lighting
   // Only applicable for certain load type ids
   //
 
   showIsDomesticLighting(): boolean {
-    return this.loadType !== undefined && this.loadTypeOptions !== undefined &&
-      this.loadTypeOptions.isDomesticLighting !== undefined && this.loadTypeOptions.isDomesticLighting.available !== undefined &&
-      this.loadTypeOptions.isDomesticLighting.available;
+    return (
+      this.loadType !== undefined &&
+      this.loadTypeOptions !== undefined &&
+      this.loadTypeOptions.isDomesticLighting !== undefined &&
+      this.loadTypeOptions.isDomesticLighting.available !== undefined &&
+      this.loadTypeOptions.isDomesticLighting.available
+    );
   }
 
   onUpdateIsDomesticLighting(isDomesticLighting: boolean) {
@@ -126,15 +137,16 @@ export class LoadTypeComponent implements OnInit {
     this.store.dispatch(setLoadTypeIsDomesticLighting({ isDomesticLighting: this.loadType!.isDomesticLighting }));
   }
 
-  // 
+  //
   // LengthToFirstFitting
   // Identifies the length to the first fitting in the circuit
   // Only applicable for certain load type ids
   //
 
   onLengthToFirstFittingEditing(model: NgModel): void {
-    
-    if (!this.loadTypeOptions?.lengthToFirstFitting) { return; }
+    if (!this.loadTypeOptions?.lengthToFirstFitting) {
+      return;
+    }
 
     this.isValidLengthToFirstFitting = isNumberValid(model.value, this.loadTypeOptions.lengthToFirstFitting);
 
@@ -146,8 +158,9 @@ export class LoadTypeComponent implements OnInit {
   }
 
   onLengthToFirstFittingEditComplete(lengthToFirstFitting: number | null): void {
-    
-    if (!this.loadTypeOptions?.lengthToFirstFitting) { return; }
+    if (!this.loadTypeOptions?.lengthToFirstFitting) {
+      return;
+    }
 
     this.isValidLengthToFirstFitting = isNumberValid(lengthToFirstFitting, this.loadTypeOptions.lengthToFirstFitting);
 
@@ -156,7 +169,7 @@ export class LoadTypeComponent implements OnInit {
     }
   }
 
-  // 
+  //
   // InstalledInLocationWhichRequiresAfdd
   // Identifies whether the load type is installed in a location which requires an AFDD
   //  - Higher Risk Residential Buildings
@@ -167,9 +180,13 @@ export class LoadTypeComponent implements OnInit {
   //
 
   showInstalledInLocationWhichRequiresAfdd(): boolean {
-    return this.loadType !== undefined && this.loadTypeOptions !== undefined &&
-      this.loadTypeOptions.installedInLocationWhichRequiresAfdd !== undefined && this.loadTypeOptions.installedInLocationWhichRequiresAfdd.available !== undefined &&
-      this.loadTypeOptions.installedInLocationWhichRequiresAfdd.available;
+    return (
+      this.loadType !== undefined &&
+      this.loadTypeOptions !== undefined &&
+      this.loadTypeOptions.installedInLocationWhichRequiresAfdd !== undefined &&
+      this.loadTypeOptions.installedInLocationWhichRequiresAfdd.available !== undefined &&
+      this.loadTypeOptions.installedInLocationWhichRequiresAfdd.available
+    );
   }
 
   onUpdateInstalledInLocationWhichRequiresAfdd(installedInLocationWhichDoesNotRequireAfdd: boolean) {
@@ -181,10 +198,14 @@ export class LoadTypeComponent implements OnInit {
     this.loadType!.installedInLocationWhichRequiresAfdd = !installedInLocationWhichDoesNotRequireAfdd;
 
     //console.log("Called the \"setLoadTypeInstalledInLocationWhichRequiresAfdd\" action");
-    this.store.dispatch(setLoadTypeInstalledInLocationWhichRequiresAfdd({ installedInLocationWhichRequiresAfdd: this.loadType!.installedInLocationWhichRequiresAfdd }));
+    this.store.dispatch(
+      setLoadTypeInstalledInLocationWhichRequiresAfdd({
+        installedInLocationWhichRequiresAfdd: this.loadType!.installedInLocationWhichRequiresAfdd,
+      })
+    );
   }
 
-  // 
+  //
   // SocketIsForSpecificEquipment
   // Identifies whether the socket is identified for use with a particular item of equipment.
   // Sometimes this property is named "SocketIdentified"
@@ -193,9 +214,13 @@ export class LoadTypeComponent implements OnInit {
   //
 
   showSocketIsForSpecificEquipment(): boolean {
-    return this.loadType !== undefined && this.loadTypeOptions !== undefined &&
-      this.loadTypeOptions.socketIsForSpecificEquipment !== undefined && this.loadTypeOptions.socketIsForSpecificEquipment.available !== undefined &&
-      this.loadTypeOptions.socketIsForSpecificEquipment.available;
+    return (
+      this.loadType !== undefined &&
+      this.loadTypeOptions !== undefined &&
+      this.loadTypeOptions.socketIsForSpecificEquipment !== undefined &&
+      this.loadTypeOptions.socketIsForSpecificEquipment.available !== undefined &&
+      this.loadTypeOptions.socketIsForSpecificEquipment.available
+    );
   }
 
   onUpdateSocketIsForSpecificEquipment(socketIsForSpecificEquipment: boolean) {
@@ -204,10 +229,14 @@ export class LoadTypeComponent implements OnInit {
     this.loadType!.socketIsForSpecificEquipment = socketIsForSpecificEquipment;
 
     //console.log("Called the \"setLoadTypeSocketIsForSpecificEquipment\" action");
-    this.store.dispatch(setLoadTypeSocketIsForSpecificEquipment({ socketIsForSpecificEquipment: this.loadType!.socketIsForSpecificEquipment }));
+    this.store.dispatch(
+      setLoadTypeSocketIsForSpecificEquipment({
+        socketIsForSpecificEquipment: this.loadType!.socketIsForSpecificEquipment,
+      })
+    );
   }
 
-  // 
+  //
   // SocketUsedByInstructedOrSkilledPerson
   // Identifies whether the socket will be used by an instructed (BA4) or skilled (BA5) and has a documented risk assessment
   // person and a documented risk assessment is provided.
@@ -217,9 +246,13 @@ export class LoadTypeComponent implements OnInit {
   //
 
   showSocketUsedByInstructedOrSkilledPerson(): boolean {
-    return this.loadType !== undefined && this.loadTypeOptions !== undefined &&
-      this.loadTypeOptions.socketUsedByInstructedOrSkilledPerson !== undefined && this.loadTypeOptions.socketUsedByInstructedOrSkilledPerson.available !== undefined &&
-      this.loadTypeOptions.socketUsedByInstructedOrSkilledPerson.available;
+    return (
+      this.loadType !== undefined &&
+      this.loadTypeOptions !== undefined &&
+      this.loadTypeOptions.socketUsedByInstructedOrSkilledPerson !== undefined &&
+      this.loadTypeOptions.socketUsedByInstructedOrSkilledPerson.available !== undefined &&
+      this.loadTypeOptions.socketUsedByInstructedOrSkilledPerson.available
+    );
   }
 
   onUpdateSocketUsedByInstructedOrSkilledPerson(socketUsedByInstructedOrSkilledPerson: boolean) {
@@ -228,10 +261,14 @@ export class LoadTypeComponent implements OnInit {
     this.loadType!.socketUsedByInstructedOrSkilledPerson = socketUsedByInstructedOrSkilledPerson;
 
     //console.log("Called the \"setLoadTypeSocketUsedByInstructedOrSkilledPerson\" action");
-    this.store.dispatch(setLoadTypeSocketUsedByInstructedOrSkilledPerson({ socketUsedByInstructedOrSkilledPerson: this.loadType!.socketUsedByInstructedOrSkilledPerson }));
+    this.store.dispatch(
+      setLoadTypeSocketUsedByInstructedOrSkilledPerson({
+        socketUsedByInstructedOrSkilledPerson: this.loadType!.socketUsedByInstructedOrSkilledPerson,
+      })
+    );
   }
 
-  // 
+  //
   // SocketUsedUnderSupervision
   // Identifies whether the socket is in use under the supervision of qualified or adequately instructed persons
   // Sometimes this property is named "SocketInstructed"
@@ -240,9 +277,13 @@ export class LoadTypeComponent implements OnInit {
   //
 
   showSocketUsedUnderSupervision(): boolean {
-    return this.loadType !== undefined && this.loadTypeOptions !== undefined &&
-      this.loadTypeOptions.socketUsedUnderSupervision !== undefined && this.loadTypeOptions.socketUsedUnderSupervision.available !== undefined &&
-      this.loadTypeOptions.socketUsedUnderSupervision.available;
+    return (
+      this.loadType !== undefined &&
+      this.loadTypeOptions !== undefined &&
+      this.loadTypeOptions.socketUsedUnderSupervision !== undefined &&
+      this.loadTypeOptions.socketUsedUnderSupervision.available !== undefined &&
+      this.loadTypeOptions.socketUsedUnderSupervision.available
+    );
   }
 
   onUpdateSocketUsedUnderSupervision(socketUsedUnderSupervision: boolean) {
@@ -251,10 +292,12 @@ export class LoadTypeComponent implements OnInit {
     this.loadType!.socketUsedUnderSupervision = socketUsedUnderSupervision;
 
     //console.log("Called the \"setLoadTypeSocketUsedUnderSupervision\" action");
-    this.store.dispatch(setLoadTypeSocketUsedUnderSupervision({ socketUsedUnderSupervision: this.loadType!.socketUsedUnderSupervision }));
+    this.store.dispatch(
+      setLoadTypeSocketUsedUnderSupervision({ socketUsedUnderSupervision: this.loadType!.socketUsedUnderSupervision })
+    );
   }
 
-  // 
+  //
   // SocketNotInDwelling
   // Identifies whether the socket is not in a dwelling and has a documented risk assessment
   // person and a documented risk assessment is provided.
@@ -264,9 +307,13 @@ export class LoadTypeComponent implements OnInit {
   //
 
   showSocketNotInDwelling(): boolean {
-    return this.loadType !== undefined && this.loadTypeOptions !== undefined &&
-      this.loadTypeOptions.socketNotInDwelling !== undefined && this.loadTypeOptions.socketNotInDwelling.available !== undefined &&
-      this.loadTypeOptions.socketNotInDwelling.available;
+    return (
+      this.loadType !== undefined &&
+      this.loadTypeOptions !== undefined &&
+      this.loadTypeOptions.socketNotInDwelling !== undefined &&
+      this.loadTypeOptions.socketNotInDwelling.available !== undefined &&
+      this.loadTypeOptions.socketNotInDwelling.available
+    );
   }
 
   onUpdateSocketNotInDwelling(socketNotInDwelling: boolean) {
@@ -278,26 +325,36 @@ export class LoadTypeComponent implements OnInit {
     this.store.dispatch(setLoadTypeSocketNotInDwelling({ socketNotInDwelling: this.loadType!.socketNotInDwelling }));
   }
 
-  // 
+  //
   // 30mARcdIsRequiredMessage
   // Specify whether the "30mA RCD: Required/May not be required" message should be shown.
   //
 
   show30mARcdIsRequiredMessage(): boolean {
-    return this.loadType !== undefined && this.loadTypeOptions !== undefined &&
-      this.loadTypeOptions.show30mARcdIsRequiredMessage !== undefined && this.is30mARcdRequired !== undefined &&
-      this.loadTypeOptions.show30mARcdIsRequiredMessage && this.is30mARcdRequired !== null;
+    return (
+      this.loadType !== undefined &&
+      this.loadTypeOptions !== undefined &&
+      this.loadTypeOptions.show30mARcdIsRequiredMessage !== undefined &&
+      this.is30mARcdRequired !== undefined &&
+      this.loadTypeOptions.show30mARcdIsRequiredMessage &&
+      this.is30mARcdRequired !== null
+    );
   }
 
-  // 
+  //
   // AfddIsRequiredMessage
   // Specify whether the "AFDD: Required/May not be required" message should be shown.
   //
 
   showAfddIsRequiredMessage(): boolean {
-    return this.loadType !== undefined && this.loadTypeOptions !== undefined &&
-      this.loadTypeOptions.showAfddIsRequiredMessage !== undefined && this.isAfddRequired !== undefined &&
-      this.loadTypeOptions.showAfddIsRequiredMessage && this.isAfddRequired !== null;
+    return (
+      this.loadType !== undefined &&
+      this.loadTypeOptions !== undefined &&
+      this.loadTypeOptions.showAfddIsRequiredMessage !== undefined &&
+      this.isAfddRequired !== undefined &&
+      this.loadTypeOptions.showAfddIsRequiredMessage &&
+      this.isAfddRequired !== null
+    );
   }
 
   getStringError(propertyName: string, numberOpts: NumberOptions): string {

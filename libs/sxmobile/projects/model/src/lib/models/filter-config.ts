@@ -1,4 +1,4 @@
-import { FacetsItem, FilterType } from "@hcworkspace/sxmobile/projects/model";
+import { FacetsItem, FilterType } from '@hcworkspace/sxmobile/projects/model';
 
 export interface FilterConfig {
   id: FilterType;

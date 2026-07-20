@@ -24,7 +24,11 @@ import { ConnectFileItem } from '../models/connect-file-data.interface';
 import { Model3D } from '@hcworkspace/livecount/models/model';
 import { SegregatedConnectFileItems } from '../models/data-processor';
 import { DEFAULT_CONNECT_FILE_ITEM_FIELDS, DEFAULT_PRODUCT_NAME_FIELD } from '../constants/connect-file.constants';
-import { ConnectFilePsetDefinition, ConnectFileVersion } from '@hcworkspace/livecount/quantity-takeoff/model';
+import {
+  ConnectFilePsetDefinition,
+  ConnectFileVersion,
+  ElementCustomPropertyValues,
+} from '@hcworkspace/livecount/quantity-takeoff/model';
 import { ChangeSetDetails } from '../models/change-set-details';
 import { resolveParentSourceFileId } from '../utils/connect-file-processor.utils';
 
@@ -266,11 +270,11 @@ function assignSourceIdToParent(manualOnlyItems: ConnectFileItem[]): ConnectFile
 
     if (!item.parentId && children?.length) {
       const sourceId = resolveParentSourceFileId(children);
-      
+
       // Return a new object only if the parent needs the sourceId
-      return { 
-        ...item, 
-        sourceFileId: sourceId 
+      return {
+        ...item,
+        sourceFileId: sourceId,
       };
     }
 
@@ -299,8 +303,7 @@ function processAllModels(
     const { activeVersionId, groupingDefinition, selectedItemTypes } = modelProcessingConfigMap[modelId];
     const items = request.connectFilesData ? request.connectFilesData[activeVersionId] : [];
     const psetDefinitions =
-      (request.psetDefinitions?.find((def) => def.connectVersionId === activeVersionId)?.pSetDefinitions) ||
-      [];
+      request.psetDefinitions?.find((def) => def.connectVersionId === activeVersionId)?.pSetDefinitions || [];
 
     if (!items?.length) return;
 
@@ -329,6 +332,8 @@ function processAllModels(
       isMetricJob: request.isMetricJob,
       changeSetDetails: request.changeSetDetails || [],
       psetDefinitions,
+      customPropertiesData: request.customPropertiesData || [],
+      estimateCustomProperties: request.estimateCustomProperties || [],
     };
     // Converts item property values based on the unit of measurement
     // and aggregates items based on the grouping definition (includes manual elements now)
@@ -428,17 +433,17 @@ async function loadAndProcessConnectFiles(
   opfsService: OPFSService
 ): Promise<boolean> {
   try {
-    const { modelsList, isMetricJob, estimateId, estimateIndustry } = request;
-    
+    const { modelsList, isMetricJob, estimateId, estimateIndustry, estimateCustomProperties } = request;
+
     // Build connectFileVersions from modelsList for version-aware OPFS loading
     const connectFileVersions: ConnectFileVersion[] = modelsList.map((model) => ({
       connectFileId: model.activeVersion.connectFileId,
       versionId: model.activeVersion.connectVersionId,
     }));
-    
+
     // Step 1: Load all required data from OPFS in parallel
     const fileData = await loadRequiredFileData(connectFileVersions, estimateId, opfsService);
-    
+
     // Step 2: Process the data directly using the loaded file data
     const dataProcessingRequest: ConnectFileDataProcessingRequest = {
       modelsList,
@@ -449,10 +454,12 @@ async function loadAndProcessConnectFiles(
       psetDefinitions: fileData.psetDefinitions,
       changeSetDetails: fileData.changeSetDetails,
       manualTakeoffData: fileData.manualTakeoffData,
+      customPropertiesData: fileData.customPropertiesData,
+      estimateCustomProperties: estimateCustomProperties || [],
     };
 
     const processedData = processConnectFileDataForModels(dataProcessingRequest);
-    
+
     // Step 3: Save processed data back to OPFS
     return await saveProcessedData(estimateId, processedData, opfsService);
   } catch (error) {
@@ -463,7 +470,7 @@ async function loadAndProcessConnectFiles(
 
 /**
  * Loads all required file data from OPFS storage
- * 
+ *
  * @param connectFileVersions Array of connect file IDs with their version IDs
  * @param estimateId The estimate ID to load data for
  * @param opfsService The OPFS service to use for file access
@@ -478,29 +485,35 @@ async function loadRequiredFileData(
   psetDefinitions: ConnectFilePsetDefinition[];
   changeSetDetails: ChangeSetDetails[];
   manualTakeoffData: ConnectFileItem[];
+  customPropertiesData: ElementCustomPropertyValues[];
 }> {
   // Load all data in parallel for maximum efficiency
   const [
     connectFilesEntries,
     pSetDefinitions,
     changeSetDetails = [],
-    manualTakeoffData = []
+    manualTakeoffData = [],
+    customPropertiesData = [],
   ] = await Promise.all([
     // Load connect files data — keyed by versionId since it's globally unique
-    Promise.all(connectFileVersions.map(async ({ connectFileId, versionId }) => {
-      const data = await opfsService.loadConnectFileData(connectFileId, versionId);
-      return [versionId, data] as [string, ConnectFileItem[]];
-    })),
-    
+    Promise.all(
+      connectFileVersions.map(async ({ connectFileId, versionId }) => {
+        const data = await opfsService.loadConnectFileData(connectFileId, versionId);
+        return [versionId, data] as [string, ConnectFileItem[]];
+      })
+    ),
+
     // Load PSet definitions with versioning
     opfsService.loadPSetDefinitions(connectFileVersions),
-    
+
     // Load change sets
     opfsService.loadChangesets(estimateId),
     // Load manual takeoff data
     opfsService.loadManualTakeoffData(estimateId),
+    // Load custom properties data
+    opfsService.loadCustomPropertiesData(estimateId),
   ]);
-  
+
   // Convert entries to a record keyed by versionId
   const connectFilesData: Record<string, ConnectFileItem[]> = connectFilesEntries.reduce(
     (acc, [versionId, data]) => {
@@ -513,7 +526,8 @@ async function loadRequiredFileData(
     connectFilesData,
     psetDefinitions: pSetDefinitions,
     changeSetDetails,
-    manualTakeoffData
+    manualTakeoffData,
+    customPropertiesData: customPropertiesData ?? [],
   };
 }
 
@@ -555,7 +569,7 @@ async function saveProcessedData(
     }
     // If there are no child items to save, consider it successful (nothing to fail)
     // Otherwise, all saves must have succeeded
-    const allElementsSaved = elementSaveResults.length === 0 || elementSaveResults.every(result => result === true);
+    const allElementsSaved = elementSaveResults.length === 0 || elementSaveResults.every((result) => result === true);
 
     if (!allElementsSaved) {
       console.error('Failed to save all element groups to OPFS');

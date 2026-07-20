@@ -1,27 +1,27 @@
 @use '../cable-details/cable-details.component.scss' as *;
 
 .neutral-size-container {
-    display: flex;
-    margin-left: 16px;
-    padding: 16px;
-    flex-direction: column;
-    align-items: flex-start;
-    align-self: stretch;
-    border-radius: 4px;
-    background: #F1F1F6;
-    width: 508px;
+  display: flex;
+  margin-left: 16px;
+  padding: 16px;
+  flex-direction: column;
+  align-items: flex-start;
+  align-self: stretch;
+  border-radius: 4px;
+  background: #f1f1f6;
+  width: 508px;
 }
 
 .neutral-size-dropdown-set-container {
-    display: flex;
-    align-items: flex-end;
-    gap: 9px;
-    align-self: stretch;
+  display: flex;
+  align-items: flex-end;
+  gap: 9px;
+  align-self: stretch;
 }
 
 .neutral-size-dropdown {
-    display: flex;
-    width: 240px;
-    flex-direction: column;
-    align-items: flex-start;
+  display: flex;
+  width: 240px;
+  flex-direction: column;
+  align-items: flex-start;
 }

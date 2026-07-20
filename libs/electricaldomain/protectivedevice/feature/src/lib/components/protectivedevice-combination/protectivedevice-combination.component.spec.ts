@@ -1,7 +1,10 @@
 import { provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, RouterModule } from '@angular/router';
-import { ProtectivedeviceFacade, applyCombinationChanges } from '@hcworkspace/electricaldomain/protectivedevice/data-access';
+import {
+  ProtectivedeviceFacade,
+  applyCombinationChanges,
+} from '@hcworkspace/electricaldomain/protectivedevice/data-access';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { Store } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
@@ -13,25 +16,24 @@ import { of } from 'rxjs';
 import { ProtectivedeviceCombinationComponent } from './protectivedevice-combination.component';
 
 jest.mock('libs/shared/platform/gainsight/model/src/lib/models/gainsight-account', () => ({
-    GainsightAccount: jest.fn().mockImplementation(() => ({}))
+  GainsightAccount: jest.fn().mockImplementation(() => ({})),
 }));
 
 jest.mock('libs/electricaldomain/common/data-access/src/lib/gainsight-models/gainsight-user-electrical-domain', () => ({
-    ElectricalDomainGainSightUser: jest.fn().mockImplementation(() => ({}))
+  ElectricalDomainGainSightUser: jest.fn().mockImplementation(() => ({})),
 }));
 
 jest.mock('@hcworkspace/shared/platform/gainsight/util', () => ({
-    AptrinsicService: jest.fn().mockImplementation(() => ({}))
+  AptrinsicService: jest.fn().mockImplementation(() => ({})),
 }));
 
 jest.mock('libs/shared/platform/mep-authenticate/data-access/src/lib/services/token-parser.service', () => ({
-    TokenParserService: jest.fn().mockImplementation(() => ({}))
+  TokenParserService: jest.fn().mockImplementation(() => ({})),
 }));
 
 jest.mock('libs/shared/platform/mep-authenticate/data-access/src/lib/+state/mep-authenticate.facade', () => ({
-    MepAuthenticateFacade: jest.fn().mockImplementation(() => ({}))
+  MepAuthenticateFacade: jest.fn().mockImplementation(() => ({})),
 }));
-
 
 describe('ProtectivedeviceCombinationComponent', () => {
   let component: ProtectivedeviceCombinationComponent;
@@ -56,12 +58,12 @@ describe('ProtectivedeviceCombinationComponent', () => {
     };
 
     gainsightHelperService = {
-      prepareGainsightWhenAccessModeExternal : jest.fn(),
+      prepareGainsightWhenAccessModeExternal: jest.fn(),
       identifyGainsightUser: jest.fn(),
-    } as unknown as jest.Mocked<GainsightHelperService>
+    } as unknown as jest.Mocked<GainsightHelperService>;
     uiConfigReaderService = {
-      getUiConfig : jest.fn(),
-      setClientConfiguration : jest.fn()
+      getUiConfig: jest.fn(),
+      setClientConfiguration: jest.fn(),
     } as unknown as jest.Mocked<UiConfigReaderService>;
 
     await TestBed.configureTestingModule({
@@ -155,18 +157,27 @@ describe('ProtectivedeviceCombinationComponent', () => {
     const deviceType = CircuitProtectionDeviceType.AddOnRcd;
     const event = { isExempt: true, deviceType: deviceType };
     component.onUpdateIsExemptFromEarthFaultSelectivityChecks(event);
-    expect(protectivedeviceFacadeStub.updateIsExemptFromEarthFaultSelectivityChecks).toHaveBeenCalledWith(event.isExempt, event.deviceType);
+    expect(protectivedeviceFacadeStub.updateIsExemptFromEarthFaultSelectivityChecks).toHaveBeenCalledWith(
+      event.isExempt,
+      event.deviceType
+    );
   });
 
   it('should dispatch applyCombinationChanges with correct parameters', () => {
-  const dispatchSpy = jest.spyOn(store, 'dispatch');
-  const projectId = 'proj1';
-  const ownerId = 'owner1';
-  const locationId = 'loc1';
+    const dispatchSpy = jest.spyOn(store, 'dispatch');
+    const projectId = 'proj1';
+    const ownerId = 'owner1';
+    const locationId = 'loc1';
 
-  component.saveProtectionDevice(projectId, ownerId, locationId);
+    component.saveProtectionDevice(projectId, ownerId, locationId);
 
-  expect(dispatchSpy).toHaveBeenCalledWith(applyCombinationChanges({ projectId, ownerId, locationId, triggeredFrom: "Triggered from protective device combination UI" }));
+    expect(dispatchSpy).toHaveBeenCalledWith(
+      applyCombinationChanges({
+        projectId,
+        ownerId,
+        locationId,
+        triggeredFrom: 'Triggered from protective device combination UI',
+      })
+    );
   });
 });
-

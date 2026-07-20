@@ -8,7 +8,7 @@ import { TranslocoService } from '@jsverse/transloco';
 })
 export class TakeoffWbsBuilderService {
   private readonly MULTIPLE_VALUES = 'Multiple Values';
-  constructor(private translocoService: TranslocoService) { }
+  constructor(private translocoService: TranslocoService) {}
 
   setWbsPropertiesForLineItem(estimateLineItem: EstimateLineItem, nodes: WbsNodeExtended[]) {
     if (nodes == null || nodes.length === 0) {
@@ -30,7 +30,7 @@ export class TakeoffWbsBuilderService {
   setWbsDataForUpdate(estimateId: string, estimateLineItem: EstimateLineItem[], nodes: WbsNodeExtended[]): WbsUpdate {
     if (nodes == null || nodes.length === 0) {
       return;
-    };
+    }
     let wbsUpdate: WbsUpdate = {
       estimateId: estimateId,
       lineIds: estimateLineItem.map((item) => item.id),
@@ -40,7 +40,7 @@ export class TakeoffWbsBuilderService {
       workBreakdown4: null,
       workBreakdown5: null,
       workBreakdown6: null,
-    }
+    };
 
     const tagsToUpdate = nodes.filter((node) => this.shouldIncludeNodeInUpdate(node, estimateLineItem));
     const tagsToRemove = nodes.filter((node) => !node.id);
@@ -51,12 +51,12 @@ export class TakeoffWbsBuilderService {
         wbsUpdate[wbsProperty] = {
           action: WbsUpdateAction.Set,
           value: node.nodeName,
-          metadata:{
+          metadata: {
             nodeId: node.id,
             forestId: node.forestId,
             treeId: node.treeId,
             categoryName: this.translocoService.translate(`${wbsProperty}`, {}, 'en-US'),
-          }
+          },
         };
       });
     }

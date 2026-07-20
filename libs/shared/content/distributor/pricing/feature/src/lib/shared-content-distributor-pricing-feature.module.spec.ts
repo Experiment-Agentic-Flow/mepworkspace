@@ -33,7 +33,7 @@ describe('Shared Content Distributor Pricing Feature Module', () => {
     const activatedRouteSnapshot = {
       data: {
         breadcrumbData: [pricingBreadCrumb],
-      }
+      },
     };
 
     const label = route.data.breadcrumb.label({}, activatedRouteSnapshot);

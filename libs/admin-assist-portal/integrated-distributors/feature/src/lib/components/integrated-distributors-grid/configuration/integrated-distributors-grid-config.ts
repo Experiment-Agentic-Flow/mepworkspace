@@ -1,9 +1,14 @@
-import { Injectable } from "@angular/core";
-import { AuthenticateApi } from "@hcworkspace/shared-platform-mep-authenticate-api";
-import { TranslocoService } from "@jsverse/transloco";
-import { IntegratedDistributorsGridColumnDefinition } from "./integrated-distributors-grid-column-definition";
-import { createGridOptions, createLocalStorageLoad, createLocalStorageSave, MEPGridOptions } from "@hcworkspace/shared/user-interface/mep-grid";
-import { formatDate } from "@angular/common";
+import { Injectable } from '@angular/core';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { TranslocoService } from '@jsverse/transloco';
+import { IntegratedDistributorsGridColumnDefinition } from './integrated-distributors-grid-column-definition';
+import {
+  createGridOptions,
+  createLocalStorageLoad,
+  createLocalStorageSave,
+  MEPGridOptions,
+} from '@hcworkspace/shared/user-interface/mep-grid';
+import { formatDate } from '@angular/common';
 
 @Injectable()
 export class IntegratedDistributorsGridConfig {
@@ -20,8 +25,9 @@ export class IntegratedDistributorsGridConfig {
     const value = cell.value;
     const dataField = cell.column.dataField;
 
-    const colDef = Object.values(this.columnDefinitions.getGridColumns())
-      .find(def => typeof def === 'object' && def?.dataField === dataField);
+    const colDef = Object.values(this.columnDefinitions.getGridColumns()).find(
+      (def) => typeof def === 'object' && def?.dataField === dataField
+    );
 
     if (!colDef) return value;
 
@@ -30,8 +36,8 @@ export class IntegratedDistributorsGridConfig {
     switch (templateName) {
       case 'badgeCellTemplate':
         if (typeof value === 'boolean') {
-          return value 
-            ? this.translocoService.translate(`${this.translationBaseSelector}.cellTrue`) 
+          return value
+            ? this.translocoService.translate(`${this.translationBaseSelector}.cellTrue`)
             : this.translocoService.translate(`${this.translationBaseSelector}.cellFalse`);
         }
         return value;
@@ -45,7 +51,7 @@ export class IntegratedDistributorsGridConfig {
       default:
         return value;
     }
-  }
+  };
 
   getGridOptions = (): MEPGridOptions =>
     createGridOptions({
@@ -57,7 +63,7 @@ export class IntegratedDistributorsGridConfig {
         type: 'custom',
         storageKey: this.gridStoreKey,
         customSave: createLocalStorageSave({ storageKey: this.gridStoreKey }),
-        customLoad: createLocalStorageLoad({ storageKey: this.gridStoreKey })
+        customLoad: createLocalStorageLoad({ storageKey: this.gridStoreKey }),
       },
       wordWrapEnabled: true,
       height: '33vh',
@@ -67,6 +73,6 @@ export class IntegratedDistributorsGridConfig {
       sorting: { mode: 'multiple' },
       editing: { mode: 'cell' },
       showColumnLines: true,
-      showRowLines: true
+      showRowLines: true,
     });
 }

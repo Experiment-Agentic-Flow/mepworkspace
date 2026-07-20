@@ -5,7 +5,10 @@
 import { Component, Inject, OnInit } from '@angular/core';
 import { CurateSearchVm } from '../../../models/curate-search-vm';
 import { Observable, Subscription } from 'rxjs';
-import { CURATE_SEARCH_FACADE_TOKEN ,ICurateSearchFacade} from '../../../../../../../toolbelt/data-access/src/lib/domain/facades-models/curate-search-facade-interface';
+import {
+  CURATE_SEARCH_FACADE_TOKEN,
+  ICurateSearchFacade,
+} from '../../../../../../../toolbelt/data-access/src/lib/domain/facades-models/curate-search-facade-interface';
 import { LocalStorageService } from '../../../../../../utils/src/lib/local-storage/local-storage.service';
 import { GlobalConstants } from '../../../constants/global-constants';
 import { SysqueElectricalState } from '../../../models/sysque-electrical-state';
@@ -14,10 +17,10 @@ import { SysqueElectricalState } from '../../../models/sysque-electrical-state';
   selector: 'sysque-curate-search',
   templateUrl: './curate-search.component.html',
   styleUrls: ['./curate-search.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class CurateSearchComponent implements OnInit {
-  curateSearchVm: CurateSearchVm = new CurateSearchVm();;
+  curateSearchVm: CurateSearchVm = new CurateSearchVm();
   curateSearchOptions$: Observable<any>;
   curateSearchOptionsSub: Subscription;
   groups = [];
@@ -33,13 +36,16 @@ export class CurateSearchComponent implements OnInit {
   public reporIssueTooltip = GlobalConstants.FeatureIncludedOnlyInSubscription;
   public releaseVersion: string;
 
-  private excludedVersions = [ '11.4', '11.4.1' ];
+  private excludedVersions = ['11.4', '11.4.1'];
   private state: SysqueElectricalState;
 
-  constructor(@Inject(CURATE_SEARCH_FACADE_TOKEN)public curateSearchFacade: ICurateSearchFacade, private localStorageService: LocalStorageService) { }
+  constructor(
+    @Inject(CURATE_SEARCH_FACADE_TOKEN) public curateSearchFacade: ICurateSearchFacade,
+    private localStorageService: LocalStorageService
+  ) {}
 
   public async ngOnInit(): Promise<void> {
-    this.curateSearchOptions$ = this.curateSearchFacade.getCreateSearchOptions(); 
+    this.curateSearchOptions$ = this.curateSearchFacade.getCreateSearchOptions();
     this.curateSearchOptionsSub = this.curateSearchOptions$.subscribe((data) => {
       const sortByName = (a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase());
       this.groups = data.groups?.sort(sortByName);
@@ -49,7 +55,7 @@ export class CurateSearchComponent implements OnInit {
       this.subProductTypes = data.subProductTypes?.sort(sortByName);
       this.materialTypes = data.materialTypes?.sort(sortByName);
     });
-    
+
     this.state = this.curateSearchFacade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     this.isLicenseValid = this.state.isLicenseValid;
     this.releaseVersion = this.state.releaseVersion;
@@ -61,13 +67,13 @@ export class CurateSearchComponent implements OnInit {
       this.setSearchButtonVisibility();
       return;
     }
-    var item =  collection.find(x => e.value === x.name)
-    if(item.hasOwnProperty('id')) {
-      this.curateSearchVm[d] =  item.id;
+    var item = collection.find((x) => e.value === x.name);
+    if (item.hasOwnProperty('id')) {
+      this.curateSearchVm[d] = item.id;
     }
 
-    if(item.hasOwnProperty('ids')) {
-      this.curateSearchVm[d] =  item.ids;
+    if (item.hasOwnProperty('ids')) {
+      this.curateSearchVm[d] = item.ids;
     }
 
     this.setSearchButtonVisibility();
@@ -93,8 +99,9 @@ export class CurateSearchComponent implements OnInit {
 
   setSearchButtonVisibility() {
     const check =
-      Object.keys(this.curateSearchVm).filter((k) => 
-        k !== 'recordCount' &&
+      Object.keys(this.curateSearchVm).filter(
+        (k) =>
+          k !== 'recordCount' &&
           k !== 'startRecordIndex' &&
           k !== 'discontinued' &&
           this.curateSearchVm[k] &&

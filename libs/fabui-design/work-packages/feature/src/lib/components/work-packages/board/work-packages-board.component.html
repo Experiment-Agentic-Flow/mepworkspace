@@ -29,12 +29,7 @@
   }
 
   @if (selectedWorkshop(); as workshop) {
-    <div
-      kanbanBoard
-      #kanbanBoard
-      class="board-container"
-      cdkDropListGroup
-    >
+    <div kanbanBoard #kanbanBoard class="board-container" cdkDropListGroup>
       <!-- Unassigned Column (always visible; collapsed when empty) -->
       <div class="board-column unassigned-column" [class.collapsed]="isUnassignedCollapsed()">
         @if (isUnassignedCollapsed()) {
@@ -48,7 +43,9 @@
             <span class="package-count">{{ unassignedPackages().length }}</span>
             @if (unassignedPackages().length > 0) {
               <modus-wc-tooltip [content]="columnHoursTooltip()">
-                <span class="column-hours-total" tabindex="0">{{ columnHoursTotal(unassignedPackages(), undefined, true) }}</span>
+                <span class="column-hours-total" tabindex="0">{{
+                  columnHoursTotal(unassignedPackages(), undefined, true)
+                }}</span>
               </modus-wc-tooltip>
             }
           </div>

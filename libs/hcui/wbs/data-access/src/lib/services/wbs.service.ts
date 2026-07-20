@@ -11,14 +11,16 @@ import { ListTreesResponse } from 'trimble-connect-sdk';
 import * as TC from 'trimble-connect-sdk';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class WbsService {
-  constructor(@Inject(WBS_REFERENCE_DATA_BASE_URI) private wbsReferenceDataURI: string,
-              @Inject(ORGANIZER_URI) private organizerURI: string,
-              @Inject(CONNECT_ECOM_URI) private connectEcomURI: string,
-              private httpClient: HttpClient,
-              private organizerClient: OrganizerClient) {}
+  constructor(
+    @Inject(WBS_REFERENCE_DATA_BASE_URI) private wbsReferenceDataURI: string,
+    @Inject(ORGANIZER_URI) private organizerURI: string,
+    @Inject(CONNECT_ECOM_URI) private connectEcomURI: string,
+    private httpClient: HttpClient,
+    private organizerClient: OrganizerClient
+  ) {}
 
   loadReferenceData(): Observable<WbsReferenceData[]> {
     return this.httpClient.get<WbsReferenceData[]>(this.wbsReferenceDataURI + '/referencedata');
@@ -27,40 +29,44 @@ export class WbsService {
   createForest(categoryToCreate: WbsTreeToCreate): Observable<WbsTreeResponse> {
     return this.httpClient.post<WbsTreeResponse>(`${this.wbsReferenceDataURI}/wbs/forest`, categoryToCreate).pipe(
       catchError((error) => {
-        if(error.status === 409) {
-          return this.refreshConnectActivations()
-          .pipe(concatMap(() => this.refreshClaimsCache()))
-          .pipe(switchMap(() => throwError({ retry: true })));
-        }
-        return throwError(error);
-      })
-    );;
-  }
-
-  createCategories(categoriesToCreate: WbsTreeToCreate[]): Observable<WbsTreeResponse[]> {
-    return this.httpClient.post<WbsTreeResponse[]>(`${this.wbsReferenceDataURI}/wbs/categories`, categoriesToCreate).pipe(
-      catchError((error) => {
-        if(error.status === 409) {
-          return this.refreshConnectActivations()
-          .pipe(concatMap(() => this.refreshClaimsCache()))
-          .pipe(switchMap(() => throwError({ retry: true })));
-        }
-        return throwError(error);
-      })
-    );
-  }
-
-  loadTags(forestId: string, categoryId: string, deletedTags: boolean): Observable<WbsNode[]>{
-    return this.httpClient.get<WbsNode[]>(`${this.wbsReferenceDataURI}/wbs/tags/${forestId}/${categoryId}/${deletedTags}`).pipe(
-      catchError((error) => {
-        if (error.status === 403) {
+        if (error.status === 409) {
           return this.refreshConnectActivations()
             .pipe(concatMap(() => this.refreshClaimsCache()))
             .pipe(switchMap(() => throwError({ retry: true })));
         }
         return throwError(error);
       })
-    )
+    );
+  }
+
+  createCategories(categoriesToCreate: WbsTreeToCreate[]): Observable<WbsTreeResponse[]> {
+    return this.httpClient
+      .post<WbsTreeResponse[]>(`${this.wbsReferenceDataURI}/wbs/categories`, categoriesToCreate)
+      .pipe(
+        catchError((error) => {
+          if (error.status === 409) {
+            return this.refreshConnectActivations()
+              .pipe(concatMap(() => this.refreshClaimsCache()))
+              .pipe(switchMap(() => throwError({ retry: true })));
+          }
+          return throwError(error);
+        })
+      );
+  }
+
+  loadTags(forestId: string, categoryId: string, deletedTags: boolean): Observable<WbsNode[]> {
+    return this.httpClient
+      .get<WbsNode[]>(`${this.wbsReferenceDataURI}/wbs/tags/${forestId}/${categoryId}/${deletedTags}`)
+      .pipe(
+        catchError((error) => {
+          if (error.status === 403) {
+            return this.refreshConnectActivations()
+              .pipe(concatMap(() => this.refreshClaimsCache()))
+              .pipe(switchMap(() => throwError({ retry: true })));
+          }
+          return throwError(error);
+        })
+      );
   }
 
   getCategory(treeId: string, forestId: string): Observable<WbsTreeResponse> {
@@ -71,13 +77,13 @@ export class WbsService {
     const bodyRequest = {
       tagsToUpdate: tagsToUpdate,
       forestId: forestId,
-      categoryId: categoryId
+      categoryId: categoryId,
     };
     return this.httpClient.post<WbsNode[]>(`${this.wbsReferenceDataURI}/wbs/tags`, bodyRequest);
   }
 
   listTrees(customerForestId: string): Observable<TC.ServiceResponse<ListTreesResponse>> {
-    return from(this.organizerClient.listTrees(customerForestId))
+    return from(this.organizerClient.listTrees(customerForestId));
   }
 
   refreshClaimsCache() {

@@ -23,7 +23,12 @@ import { LoginOrchestrationEffects } from './login-orchestration.effects';
 import { Observable, EMPTY, of } from 'rxjs';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { getBrowserCultureLang } from '@jsverse/transloco';
-import { DownloadFilesActions, GuestTermsActions, ProductActions, FittingIssuesActions } from '@hcworkspace/vendorweb3d/shared/data-access';
+import {
+  DownloadFilesActions,
+  GuestTermsActions,
+  ProductActions,
+  FittingIssuesActions,
+} from '@hcworkspace/vendorweb3d/shared/data-access';
 import { HomePageActions } from '@hcworkspace/vendorweb3d/homepage/data-access';
 import { ManufacturersActions } from '@hcworkspace/vendorweb3d/manufacturers/data-access';
 import { RequestLicenseActions } from '@hcworkspace/vendorweb3d/request-license/data-access';
@@ -345,7 +350,9 @@ describe('LoginOrchestrationEffects', () => {
       const aptrinsicService = TestBed.inject(AptrinsicService);
       const aptrinsicSpy = jest.spyOn(aptrinsicService, 'aptrinsicIdentify');
       const tokenParserService = TestBed.inject(TokenParserService);
-      jest.spyOn(tokenParserService, 'decodeJwtClaims').mockImplementation(() => { throw new Error('parse error'); });
+      jest.spyOn(tokenParserService, 'decodeJwtClaims').mockImplementation(() => {
+        throw new Error('parse error');
+      });
       const subject = TestBed.inject(LoginOrchestrationEffects);
 
       actions$ = hot('a', { a: OrchestrationActions.sendGainsightInfo() });

@@ -11,7 +11,7 @@ import { SysQueContextMenuComponent } from '../../../../../../../shared/ui/src/l
   selector: 'system-manager-row-template',
   templateUrl: './system-manager-row-template.component.html',
   styleUrls: ['./system-manager-row-template.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class SystemManagerRowTemplateComponent {
   @Input() rowVm: SystemManagerRowVm;
@@ -89,6 +89,6 @@ export class SystemManagerRowTemplateComponent {
    * @returns - If the drag is enabled
    */
   public isDragEnabled(): boolean {
-    return !this.exportClicked && this.allSystemsSelected && this.rowVm.selected && !this.isSearching
+    return !this.exportClicked && this.allSystemsSelected && this.rowVm.selected && !this.isSearching;
   }
 }

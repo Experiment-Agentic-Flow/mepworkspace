@@ -19,8 +19,9 @@ export class SharedMepChatBotDataAccessModule {
   static forRoot(config: MepChatBotDataAccessConfig): ModuleWithProviders<SharedMepChatBotDataAccessModule> {
     return {
       ngModule: SharedMepChatBotDataAccessModule,
-      providers: [{ provide: MepChatBotDataAccessConfig, useValue: config },
-      { provide: ChatBotApi, useExisting: ChatBotApiService }
+      providers: [
+        { provide: MepChatBotDataAccessConfig, useValue: config },
+        { provide: ChatBotApi, useExisting: ChatBotApiService },
       ],
     };
   }

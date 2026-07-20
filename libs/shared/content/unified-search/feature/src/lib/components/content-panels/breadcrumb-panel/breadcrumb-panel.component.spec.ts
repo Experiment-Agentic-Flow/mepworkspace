@@ -39,7 +39,7 @@ describe('BreadcrumbPanelComponent', () => {
         { provide: ComponentCreatorService, useFactory: () => componentCreatorServiceStub },
         { provide: SearchProviderFacade, useFactory: () => searchproviderFacadeStub },
         { provide: SearchFilterFacade, useFactory: () => searchFilterFacadeStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   }));
@@ -55,7 +55,9 @@ describe('BreadcrumbPanelComponent', () => {
     searchProviderService.selectedSearchProvider$ = of(<any>{ id: '1' });
 
     const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
-    componentCreatorService.loadComponent = jest.fn().mockName('loadComponent')
+    componentCreatorService.loadComponent = jest
+      .fn()
+      .mockName('loadComponent')
       .mockReturnValue(of(breadcrumbComponentMock));
 
     // Act

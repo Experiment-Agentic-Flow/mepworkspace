@@ -1,10 +1,7 @@
 import { HttpErrorResponse, HttpHandler, HttpRequest, HttpResponse } from '@angular/common/http';
 import { firstValueFrom, of, throwError } from 'rxjs';
 import { fakeAsync, tick } from '@angular/core/testing';
-import {
-  ElectricalDomainAuthInterceptor,
-  shouldRetry,
-} from './auth.interceptor';
+import { ElectricalDomainAuthInterceptor, shouldRetry } from './auth.interceptor';
 
 describe('auth.interceptor retry policy', () => {
   it('should not retry 401 errors', (done) => {

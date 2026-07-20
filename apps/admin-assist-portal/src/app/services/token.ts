@@ -12,10 +12,10 @@ export const ADMIN_ASSIST_BASE_URI = new InjectionToken<string>('ADMIN_ASSIST_BA
     const uriFactory = inject(TRIMBLE_CLOUD_API_URI_FACTORY_STAGE_DEFAULT);
     const environment = inject(ENVIRONMENT_TYPE);
     const region = inject(ENVIRONMENT_REGION);
-    const basePath = environment === "prod" ? 'admin-assist' : `admin-assist-${environment}`;
+    const basePath = environment === 'prod' ? 'admin-assist' : `admin-assist-${environment}`;
 
     let cloudApiURI = `${uriFactory(environment, region)}/${basePath}`;
-    
+
     return `${serviceHostOverrideURI || cloudApiURI}/v1`;
   },
 });
@@ -32,10 +32,10 @@ export const ERP_REGISTRATION_BASE_URI = new InjectionToken<string>('ERP_REGISTR
     const uriFactory = inject(TRIMBLE_CLOUD_API_URI_FACTORY_STAGE_DEFAULT);
     const environment = inject(ENVIRONMENT_TYPE);
     const region = inject(ENVIRONMENT_REGION);
-    const basePath = environment === "prod" ? 'erp-registration' : `erp-registration-${environment}`;
+    const basePath = environment === 'prod' ? 'erp-registration' : `erp-registration-${environment}`;
 
     let cloudApiURI = `${uriFactory(environment, region)}/${basePath}`;
-    
+
     return `${serviceHostOverrideURI || cloudApiURI}/v1`;
   },
 });
@@ -52,15 +52,18 @@ export const DISTRIBUTOR_ONBOARDING_BASE_URI = new InjectionToken<string>('DISTR
     const uriFactory = inject(TRIMBLE_CLOUD_API_URI_FACTORY_STAGE_DEFAULT);
     const environment = inject(ENVIRONMENT_TYPE);
     const region = inject(ENVIRONMENT_REGION);
-    const basePath = environment === "prod" ? 'distributor-onboarding' : `distributor-onboarding-${environment}`;
+    const basePath = environment === 'prod' ? 'distributor-onboarding' : `distributor-onboarding-${environment}`;
 
     let cloudApiURI = `${uriFactory(environment, region)}/${basePath}`;
-    
+
     return `${serviceHostOverrideURI || cloudApiURI}/v1`;
   },
 });
 
-export const DISTRIBUTOR_ONBOARDING_HOST_OVERRIDE_URI = new InjectionToken<string>('DISTRIBUTOR_ONBOARDING_HOST_OVERRIDE_URI', {
-  providedIn: 'root',
-  factory: () => '',
-});
+export const DISTRIBUTOR_ONBOARDING_HOST_OVERRIDE_URI = new InjectionToken<string>(
+  'DISTRIBUTOR_ONBOARDING_HOST_OVERRIDE_URI',
+  {
+    providedIn: 'root',
+    factory: () => '',
+  }
+);

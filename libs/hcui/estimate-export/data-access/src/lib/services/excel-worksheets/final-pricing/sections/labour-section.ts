@@ -9,13 +9,12 @@ import { CellFormat } from '../../../../models/cell-format.enum';
 
 @Injectable()
 export class LabourSection {
-
   constructor(
     private translocoService: TranslocoService,
-    private translocoLocaleService: TranslocoLocaleService,
-  ) { }
-  
-  getData(closeoutState: CloseoutState, estimate: Estimate) {   
+    private translocoLocaleService: TranslocoLocaleService
+  ) {}
+
+  getData(closeoutState: CloseoutState, estimate: Estimate) {
     const finalPricingState: FinalPricingPayloadModel = closeoutState.finalPricing;
     const childRowsDirect = [];
 
@@ -23,38 +22,47 @@ export class LabourSection {
       closeoutState.labor?.crewItemList.forEach((crewItem) => {
         if (crewItem.quantity > 0) {
           const total = crewItem.total;
-          const header = this.translocoService.translate('estimateExport.finalPricing.quantityEqualsCrewItemQuantity',
-          {
+          const header = this.translocoService.translate('estimateExport.finalPricing.quantityEqualsCrewItemQuantity', {
             crewItemDescription: crewItem.description,
             crewItemQuantity: crewItem.quantity,
           });
-          
+
           const childRow = {
             cellValue: total,
             translatedHeader: header,
-            cellFormat: CellFormat.TwoDecimalsWithComma
+            cellFormat: CellFormat.TwoDecimalsWithComma,
           };
           childRowsDirect.push(childRow);
         }
       });
     }
 
-    const crewRateType = childRowsDirect.length == 0 ? 
-      'estimateExport.finalPricing.averageCrewRate' :
-      'estimateExport.finalPricing.calculatedCrewRate';
+    const crewRateType =
+      childRowsDirect.length == 0
+        ? 'estimateExport.finalPricing.averageCrewRate'
+        : 'estimateExport.finalPricing.calculatedCrewRate';
 
     const childRows = [];
     closeoutState.labor.indirectLaborCrewItemList?.forEach((indirectLabourItem) => {
       if (indirectLabourItem.total > 0) {
         const description = indirectLabourItem.description;
         const hours = this.translocoLocaleService.localizeNumber(indirectLabourItem.hours, 'decimal');
-        const indirectLabourItemRate = this.translocoLocaleService.localizeNumber(indirectLabourItem.hourlyCost,'decimal', undefined, { minimumFractionDigits: 2 });
+        const indirectLabourItemRate = this.translocoLocaleService.localizeNumber(
+          indirectLabourItem.hourlyCost,
+          'decimal',
+          undefined,
+          { minimumFractionDigits: 2 }
+        );
         const totalText = indirectLabourItem.total;
         const translatedHrs = this.translocoService.translate('estimateExport.finalPricing.hrs');
-       
+
         const translatedHeader = `${description} (${hours} ${translatedHrs} @ ${indirectLabourItemRate})`;
-        const childRow = { cellValue: totalText, translatedHeader: translatedHeader, cellFormat: CellFormat.TwoDecimalsWithComma}; 
-       
+        const childRow = {
+          cellValue: totalText,
+          translatedHeader: translatedHeader,
+          cellFormat: CellFormat.TwoDecimalsWithComma,
+        };
+
         childRows.push(childRow);
       }
     });
@@ -65,18 +73,18 @@ export class LabourSection {
       },
       averageCrewRate: {
         translatedHeader:
-          this.translocoService.translate(crewRateType) + 
+          this.translocoService.translate(crewRateType) +
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
         childRows: childRowsDirect,
         cellValue: closeoutState.labor.crewCostPerHour,
-        cellFormat: CellFormat.TwoDecimalsWithComma
+        cellFormat: CellFormat.TwoDecimalsWithComma,
       },
       directLabourSubTotal: {
         cellValue: this.getDirectLaborSubTotal(closeoutState),
         translatedHeader:
           this.translocoService.translate('estimateExport.finalPricing.directLabourSubTotal') +
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
-        cellFormat: CellFormat.TwoDecimalsWithComma
+        cellFormat: CellFormat.TwoDecimalsWithComma,
       },
       indirectLabour: {
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.indirectLabour'),
@@ -87,14 +95,14 @@ export class LabourSection {
         translatedHeader:
           this.translocoService.translate('estimateExport.finalPricing.indirectLabourSubTotal') +
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
-        cellFormat: CellFormat.TwoDecimalsWithComma
+        cellFormat: CellFormat.TwoDecimalsWithComma,
       },
       laborPricing_subtotal: {
         cellValue: finalPricingState.laborPricing.subtotal,
         translatedHeader:
           this.translocoService.translate('estimateExport.finalPricing.labourSubTotal') +
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
-        cellFormat: CellFormat.TwoDecimalsWithComma
+        cellFormat: CellFormat.TwoDecimalsWithComma,
       },
       laborPricing_tax: {
         cellValue: this.translocoLocaleService.localizeNumber(
@@ -130,18 +138,16 @@ export class LabourSection {
         translatedHeader:
           this.translocoService.translate('estimateExport.finalPricing.total') +
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
-        cellFormat: CellFormat.TwoDecimalsWithComma
+        cellFormat: CellFormat.TwoDecimalsWithComma,
       },
-     
     } as FinalPricingSheetTemplate;
     return data;
   }
 
   private getDirectLaborSubTotal(closeoutState: CloseoutState): number {
     const factoredHours = closeoutState.breakdown.totalLaborHours - closeoutState.breakdown.unfactoredLaborHours;
-    const breakdownFactoringTotalCost =  closeoutState.labor.crewCostPerHour * factoredHours;
-    
+    const breakdownFactoringTotalCost = closeoutState.labor.crewCostPerHour * factoredHours;
+
     return closeoutState.labor.directLaborCostTotal + breakdownFactoringTotalCost;
   }
-
 }

@@ -67,12 +67,10 @@ describe('LoadCircuitCableSizingComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
-        })
+          },
+        }),
       ],
-      providers: [{ provide: LoadFacade, loadFacadeStub }, provideMockStore(),
-        provideZoneChangeDetection()
-      ],
+      providers: [{ provide: LoadFacade, loadFacadeStub }, provideMockStore(), provideZoneChangeDetection()],
     }).compileComponents();
   });
 

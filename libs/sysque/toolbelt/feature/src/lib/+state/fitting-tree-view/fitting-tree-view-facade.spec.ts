@@ -5,9 +5,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import { FittingTreeViewFacade } from './fitting-tree-view-facade';
-import {
-  GetResultInformationFromTreeViewFolder,
-} from './fitting-tree-view-actions';
+import { GetResultInformationFromTreeViewFolder } from './fitting-tree-view-actions';
 import { ADD_FITTING_TAB_FACADE_TOKEN } from '../../../../../../toolbelt/data-access/src/lib/domain/facades-models/add-fitting-tab-facade-interface';
 import { BehaviorSubject, of } from 'rxjs';
 import { FittingTreeView } from '../../models/fitting-tree-view-vm';
@@ -22,9 +20,9 @@ describe('FittingTreeViewFacade', () => {
     addFittingTabFacade: { notifySelectorChange: { next: jest.fn().mockReturnValue('treeView') } },
   };
   let fittingTreeViewServiceMock: any;
-  fittingTreeViewServiceMock = { 
+  fittingTreeViewServiceMock = {
     setFittingTreeViewInstance: jest.fn(),
-    fittingTreeView$: of(new FittingTreeView()) as any
+    fittingTreeView$: of(new FittingTreeView()) as any,
   };
 
   beforeEach(() => {
@@ -33,7 +31,7 @@ describe('FittingTreeViewFacade', () => {
         FittingTreeViewFacade,
         provideMockStore(),
         { provide: ADD_FITTING_TAB_FACADE_TOKEN, useValue: addFittingTabFacade },
-        { provide: FittingTreeViewService, useValue: fittingTreeViewServiceMock }
+        { provide: FittingTreeViewService, useValue: fittingTreeViewServiceMock },
       ],
     });
 
@@ -49,7 +47,7 @@ describe('FittingTreeViewFacade', () => {
     facade.setFittingTreeViewInstance = jest.fn();
     facade.getResultInformationFromTreeViewFolder(validItems);
     expect(store.dispatch).toHaveBeenCalledWith(GetResultInformationFromTreeViewFolder({ treeViewItems: validItems }));
-  }); 
+  });
 
   it('should call notifySelectorChange.next and backendService.updateTreeViewNodeOnExpansionChanged when updateTreeViewNodeOnExpansionChanged is called', async () => {
     const itemData = { id: 1, name: 'Test Item' };
@@ -87,7 +85,7 @@ describe('FittingTreeViewFacade', () => {
   });
 
   it('should call setFittingTreeViewInstance when setFittingTreeViewInstance is called', () => {
-    const fittingTreeView = new FittingTreeViewComponent(this); 
+    const fittingTreeView = new FittingTreeViewComponent(this);
     facade.setFittingTreeViewInstance(fittingTreeView);
     expect(fittingTreeViewServiceMock.setFittingTreeViewInstance).toHaveBeenCalledWith(fittingTreeView);
   });

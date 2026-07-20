@@ -1,1 +1,1 @@
-export const TOPAZ_COMPONENT_PROVIDER_KEY = "TopazComponent";
+export const TOPAZ_COMPONENT_PROVIDER_KEY = 'TopazComponent';

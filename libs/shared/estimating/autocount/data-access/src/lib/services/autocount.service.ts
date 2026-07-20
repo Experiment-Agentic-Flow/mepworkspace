@@ -138,8 +138,10 @@ export class AutocountService {
     return this.httpClient.post<{ data: boolean }>(`${this.patternBaseUri}/pattern/ai/start`, request);
   }
 
-  loadDoneAIDetectionsForEstimate(estimateId: string): Observable<{ data: AIDetectionStatus[] }> {
-    return this.httpClient.get<{ data: AIDetectionStatus[] }>(`${this.patternBaseUri}/pattern/ai/status/${estimateId}`);
+  loadAiDetectionsForEstimate(estimateId: string) {
+    return this.httpClient.get<{ data: AIDetectionStatus }>(
+      `${this.patternBaseUri}/pattern/ai/status?estimateId=${estimateId}`
+    );
   }
 }
 

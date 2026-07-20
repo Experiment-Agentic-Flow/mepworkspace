@@ -5,13 +5,20 @@ import { ViewRecManager } from './view-rec-manager';
 import { CssStyleOverride } from './css-style-override';
 import { AddSubtractZero } from './view-table';
 import { FieldPath, TrackableChange } from '@hcworkspace/ecui/utils-common';
-import { DataType, ChangeMethod, ChangeType, ValueToText} from '@hcworkspace/ecui/utils-common-model';
+import { DataType, ChangeMethod, ChangeType, ValueToText } from '@hcworkspace/ecui/utils-common-model';
 
 export class DefaultViewRecManager implements ViewRecManager {
   public fieldValueGetter: (dataItem: object, fieldName: string) => any = this.doGetValue;
   public fieldValueSetter: (dataItem: object, fieldName: string, value: any) => any;
   public fieldValueCopier: (dataItemDst: object, dataItemSrc: object, fieldName: string) => any;
-  public fieldValueFormatter: (dataItem: object, value: any, fieldName: string, dataType: DataType, format: string, valueToTextMap: ValueToText[]) => string;
+  public fieldValueFormatter: (
+    dataItem: object,
+    value: any,
+    fieldName: string,
+    dataType: DataType,
+    format: string,
+    valueToTextMap: ValueToText[]
+  ) => string;
   public fieldValueStyler: (row: ViewRow, value: any, fieldName: string, dataType: DataType) => CssStyleOverride;
   public fieldChangeCheckerRequiresRetotal: (dataItem: object, fieldName: string) => boolean;
   public fieldChangeCheckerAllowed: (dataItem: object, fieldName: string) => boolean;
@@ -20,7 +27,7 @@ export class DefaultViewRecManager implements ViewRecManager {
   public orderOverride: (dataItem: object, fieldName: string, value: any) => number;
   public viewGroupRecFactory: GroupRowFactory;
   public batchChangeBegin: (type: ChangeType, method: ChangeMethod) => void = (type, method) => {
-    this.doBatchChangeBegin(type, method)
+    this.doBatchChangeBegin(type, method);
   };
   public batchChangeEnd: (type: ChangeType, method: ChangeMethod) => void = (type, method) => {
     this.doBatchChangeEnd(type, method);
@@ -37,9 +44,7 @@ export class DefaultViewRecManager implements ViewRecManager {
 
   public uiContext: { components: { component: object; data: any }[] };
   public uiContextActiveComponent: { component: object; data: any };
-  public applyUiContext(uiContext: { components: { component: any; data: any }[] }) {
-
-  }
+  public applyUiContext(uiContext: { components: { component: any; data: any }[] }) {}
 
   private _viewRecs: ViewRec[] = [];
 
@@ -56,8 +61,8 @@ export class DefaultViewRecManager implements ViewRecManager {
 
   constructor(
     //public viewRecParent: ViewRecParent | undefined,
-    public viewRecTypeId: string) {
-  }
+    public viewRecTypeId: string
+  ) {}
 
   fieldWasChanged(viewRec: ViewRec, fieldName: string, value: any, chanegMethod: ChangeMethod): boolean {
     // do nothing
@@ -81,7 +86,11 @@ export class DefaultViewRecManager implements ViewRecManager {
     return undefined;
   }
 
-  resolveToRecsAndField(viewRec: ViewRec, fieldName: string, recTypeIdTo: string): { viewRecs: ViewRec[], fieldName: string } {
+  resolveToRecsAndField(
+    viewRec: ViewRec,
+    fieldName: string,
+    recTypeIdTo: string
+  ): { viewRecs: ViewRec[]; fieldName: string } {
     const viewRecs: ViewRec[] = [];
 
     //if (this.getRecTypeId(viewRec) == this.viewRecTypeId) {
@@ -91,7 +100,7 @@ export class DefaultViewRecManager implements ViewRecManager {
     return { viewRecs: viewRecs, fieldName: fieldName };
   }
 
-  rowWasDeleted (viewRec: ViewRec, changeMethod: ChangeMethod): boolean {
+  rowWasDeleted(viewRec: ViewRec, changeMethod: ChangeMethod): boolean {
     return true;
   }
 }

@@ -8,5 +8,4 @@ export class OrchestrationEffects {
     private actions$: Actions,
     private router: Router
   ) {}
-
 }

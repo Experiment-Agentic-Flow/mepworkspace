@@ -16,6 +16,6 @@ import { AutoRenameApi } from '@hcworkspace/shared/estimating/auto-rename/api';
     }),
     EffectsModule.forFeature([AutoRenameEffects]),
   ],
-  providers:[ { provide: AutoRenameApi , useExisting: AutoRenameApiService }]
+  providers: [{ provide: AutoRenameApi, useExisting: AutoRenameApiService }],
 })
 export class SharedEstimatingAutoRenameDataAccessModule {}

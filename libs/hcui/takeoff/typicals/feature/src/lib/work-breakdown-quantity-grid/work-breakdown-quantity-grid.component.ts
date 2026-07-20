@@ -89,13 +89,11 @@ export class WorkBreakdownQuantityGridComponent implements OnInit, OnChanges {
     this.gridOptions.noDataText = '';
     this.gridOptions.onSaved = (event) => this.onSaved(event);
 
-    this.hcuiWbsApi.createNodeSuccess$
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => {
-        if (this.selectedCategoryId) {
-          this.updateDataSource();
-        }
-      });
+    this.hcuiWbsApi.createNodeSuccess$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      if (this.selectedCategoryId) {
+        this.updateDataSource();
+      }
+    });
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -196,5 +194,4 @@ export class WorkBreakdownQuantityGridComponent implements OnInit, OnChanges {
   closeCreateTagPopup(): void {
     this.isCreateWbsPopupVisible.set(false);
   }
-
 }

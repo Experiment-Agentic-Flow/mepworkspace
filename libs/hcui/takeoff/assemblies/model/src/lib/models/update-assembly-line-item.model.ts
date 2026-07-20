@@ -1,7 +1,6 @@
-import { WbsFieldUpdate } from "@hcworkspace/hcui/wbs/model";
+import { WbsFieldUpdate } from '@hcworkspace/hcui/wbs/model';
 import { ComponentDefinition } from '@hcworkspace/takeoff/estimate/model';
-import { CalculationBaseType } from "@hcworkspace/data-models/estimate-models";
-
+import { CalculationBaseType } from '@hcworkspace/data-models/estimate-models';
 
 export interface AssemblyHeaderUpdate {
   description?: string;
@@ -28,7 +27,7 @@ export interface NewAssemblyComponent extends ComponentDefinition {
 export interface UpdateAssemblyLineItemRequest {
   lineItemId: string;
   estimateId: string;
-  headerUpdate?: AssemblyHeaderUpdate
+  headerUpdate?: AssemblyHeaderUpdate;
   newComponents?: NewAssemblyComponent[];
   componentUpdates?: AssemblyComponentUpdate[];
   deletedComponentIds?: string[];

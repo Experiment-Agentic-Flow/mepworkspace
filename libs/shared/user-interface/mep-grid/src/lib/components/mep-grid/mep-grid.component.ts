@@ -792,17 +792,19 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
   private setupInfoGraphic() {
     let isInitialLoad = true;
-    this.itemCountService.totalCount$.pipe(
-      map(
-        (count) =>
-          (count <= 0 && !this.gridOptions.noDataInfoGraphic.showOnlyOnInitialLoad) ||
-          (count <= 0 && this.gridOptions.noDataInfoGraphic.showOnlyOnInitialLoad && isInitialLoad)
-      ),
-      tap(() => {
-        isInitialLoad = false;
-      }),
-      takeUntil(this.destroyed$)
-    ).subscribe(visible => this.isInfoGraphicVisible.set(visible));
+    this.itemCountService.totalCount$
+      .pipe(
+        map(
+          (count) =>
+            (count <= 0 && !this.gridOptions.noDataInfoGraphic.showOnlyOnInitialLoad) ||
+            (count <= 0 && this.gridOptions.noDataInfoGraphic.showOnlyOnInitialLoad && isInitialLoad)
+        ),
+        tap(() => {
+          isInitialLoad = false;
+        }),
+        takeUntil(this.destroyed$)
+      )
+      .subscribe((visible) => this.isInfoGraphicVisible.set(visible));
   }
 
   onGroupingChanged() {

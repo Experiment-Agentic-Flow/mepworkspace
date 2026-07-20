@@ -12,23 +12,24 @@ describe(GridOptionsPopupComponent.name, () => {
   let component: GridOptionsPopupComponent;
   let fixture: ComponentFixture<GridOptionsPopupComponent>;
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [FormsModule, RouterTestingModule, UiCommonModule,
+      imports: [
+        FormsModule,
+        RouterTestingModule,
+        UiCommonModule,
         GridOptionsPopupComponent,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
         HttpClientModule,
       ],
-      declarations:[],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      declarations: [],
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 
@@ -40,7 +41,8 @@ describe(GridOptionsPopupComponent.name, () => {
   });
 
   describe('component creation', () => {
-    it('should create', () => { // COVERAGE_ONLY
+    it('should create', () => {
+      // COVERAGE_ONLY
       expect(component).toBeTruthy();
     });
   });
@@ -64,7 +66,7 @@ describe(GridOptionsPopupComponent.name, () => {
 
   describe('onOk', () => {
     it('should emit the current grid options when OK is triggered', () => {
-      const spy = jest.spyOn(component.close, "emit");
+      const spy = jest.spyOn(component.close, 'emit');
       const expectedOptions = component.gridOptions;
       component.onOk();
       expect(spy).toHaveBeenCalledWith(expectedOptions);
@@ -73,7 +75,7 @@ describe(GridOptionsPopupComponent.name, () => {
 
   describe('onCancel', () => {
     it('should emit undefined when cancel is triggered', () => {
-      const spy = jest.spyOn(component.close, "emit");
+      const spy = jest.spyOn(component.close, 'emit');
       component.onCancel();
       expect(spy).toHaveBeenCalledWith(undefined);
     });
@@ -81,7 +83,7 @@ describe(GridOptionsPopupComponent.name, () => {
 
   describe('onKeyDown', () => {
     it('should emit current grid options when Enter is pressed', () => {
-      const spy = jest.spyOn(component.close, "emit");
+      const spy = jest.spyOn(component.close, 'emit');
       const eventEnter = { key: KeyboardEventKey.Enter } as KeyboardEvent;
       const expectedOptions = component.gridOptions;
       component.onKeyDown(eventEnter);
@@ -89,7 +91,7 @@ describe(GridOptionsPopupComponent.name, () => {
     });
 
     it('should emit undefined when Escape is pressed', () => {
-      const spy = jest.spyOn(component.close, "emit");
+      const spy = jest.spyOn(component.close, 'emit');
       const eventEscape = { key: KeyboardEventKey.Escape } as KeyboardEvent;
       component.onKeyDown(eventEscape);
       expect(spy).toHaveBeenCalledWith(undefined);

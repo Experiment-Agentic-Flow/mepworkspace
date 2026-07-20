@@ -4,7 +4,7 @@ import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/sha
   selector: 'mep-wbs-extended-grouping-cell-template',
   templateUrl: './wbs-extended-grouping-cell-template.component.html',
   styleUrls: ['./wbs-extended-grouping-cell-template.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class WbsExtendedGroupingCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;

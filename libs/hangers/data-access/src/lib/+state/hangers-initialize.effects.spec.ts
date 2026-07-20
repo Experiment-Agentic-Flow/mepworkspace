@@ -61,7 +61,9 @@ describe('Initialize Distribution Effects Test', () => {
     const effects = TestBed.inject<HangersInitializeEffects>(HangersInitializeEffects);
 
     // Act
-    actions = hot('-a', { a: initActions.InitDistribution({ spinnerLabel: 'Processing distribution', spinnerVisible: true }) });
+    actions = hot('-a', {
+      a: initActions.InitDistribution({ spinnerLabel: 'Processing distribution', spinnerVisible: true }),
+    });
 
     // Assert
     const expected = hot('-a', {
@@ -85,7 +87,9 @@ describe('Initialize Distribution Effects Test', () => {
     });
 
     // Act
-    actions = hot('a', { a: initActions.InitDistribution({ spinnerLabel: 'Processing distribution', spinnerVisible: true }) });
+    actions = hot('a', {
+      a: initActions.InitDistribution({ spinnerLabel: 'Processing distribution', spinnerVisible: true }),
+    });
 
     // Assert
     const expected = hot('a', {

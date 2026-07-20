@@ -49,9 +49,7 @@ describe('FittingPrioritizationComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [
-        CommonModule
-      ],
+      imports: [CommonModule],
       declarations: [
         FittingPrioritizationComponent,
         MockComponent(DxButtonComponent),
@@ -63,11 +61,9 @@ describe('FittingPrioritizationComponent', () => {
         MockComponent(DxListComponent),
         MockComponent(FittingPrioritizationRowTemplateComponent),
         MockComponent(DxoItemDraggingComponent),
-        MockComponent(AlertComponent)
+        MockComponent(AlertComponent),
       ],
-      providers: [{ provide: FITTING_PRIORITIZATION_FACADE_TOKEN, useValue: facade },
-        provideZoneChangeDetection()
-      ],
+      providers: [{ provide: FITTING_PRIORITIZATION_FACADE_TOKEN, useValue: facade }, provideZoneChangeDetection()],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
 
@@ -103,7 +99,7 @@ describe('FittingPrioritizationComponent', () => {
       wirefillSpec: '',
       panelName: '',
       releaseVersion: '',
-      isLicenseValid: false
+      isLicenseValid: false,
     };
     const systems: SystemInfo[] = [
       {

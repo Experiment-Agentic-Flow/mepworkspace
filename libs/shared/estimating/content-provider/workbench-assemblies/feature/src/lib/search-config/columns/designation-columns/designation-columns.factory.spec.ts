@@ -79,7 +79,7 @@ describe('DesignationColumnsFactory', () => {
         jest.spyOn(transloco, 'translate').mockImplementation((arg1) => {
           if (arg1 === `${featureScopeName}.designation.assemblyType.${testCase.expectedTranslation}`) {
             return testCase.expectedTranslation;
-          } 
+          }
 
           return '';
         });
@@ -88,7 +88,7 @@ describe('DesignationColumnsFactory', () => {
         let columns: MEPColumnOptions[];
         subject.getColumns().subscribe((result) => (columns = result));
 
-       expect(columns[2].customizeText({value: testCase.assemblyType})).toEqual(testCase.expectedTranslation);
+        expect(columns[2].customizeText({ value: testCase.assemblyType })).toEqual(testCase.expectedTranslation);
       });
     });
   });

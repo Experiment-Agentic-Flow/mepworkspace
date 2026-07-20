@@ -3,10 +3,7 @@ import { CoreTakeoffState, getCoreTakeoffState } from '../core-takeoff.reducer';
 import { TakeoffMeasureState } from './takeoff-measure.reducer';
 import { TakeoffMeasure } from '@hcworkspace/hcui/takeoff/core/model';
 
-export const getTakeoffMeasureState = createSelector(
-  getCoreTakeoffState,
-  (state: CoreTakeoffState) => state.measure
-);
+export const getTakeoffMeasureState = createSelector(getCoreTakeoffState, (state: CoreTakeoffState) => state.measure);
 
 export const getIsTakeoffMeasureLinked = createSelector(
   getTakeoffMeasureState,

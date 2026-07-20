@@ -28,15 +28,17 @@ Mark a validated Spec document as accepted, recording the acceptance signal that
 2. **Read existing frontmatter**: Extract current values of `issueType`, `qualityScore`, `qualityBucket` if present.
 
 3. **Update Spec frontmatter**: Add or update the following fields in the YAML frontmatter block:
+
    ```yaml
    status: accepted
-   acceptedAt: {ISO-8601 timestamp}
-   acceptedComments: {user-provided comments | null}
+   acceptedAt: { ISO-8601 timestamp }
+   acceptedComments: { user-provided comments | null }
    ```
 
 4. **Append to metrics log**: Add a row to `docs/specs/METRICS.md` (create the file if it does not exist):
 
    **METRICS.md format** (if creating for the first time):
+
    ```markdown
    # Spec Quality Metrics
 
@@ -44,10 +46,11 @@ Mark a validated Spec document as accepted, recording the acceptance signal that
    Rejection reasons help identify which workflow steps produce the most rework.
 
    | Date | Key | Type | Status | Reason | Section | Score | Comments | WorkflowId |
-   |------|-----|------|--------|--------|---------|-------|----------|------------|
+   | ---- | --- | ---- | ------ | ------ | ------- | ----- | -------- | ---------- |
    ```
 
    **Row to append**:
+
    ```
    | {date} | {JIRA_KEY} | {issueType | unknown} | accepted | — | — | {qualityScore | N/A} | {comments | —} | {workflowId from spec frontmatter | legacy} |
    ```

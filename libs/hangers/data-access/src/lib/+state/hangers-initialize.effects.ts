@@ -13,7 +13,7 @@ import { map, withLatestFrom } from 'rxjs/operators';
 export class HangersInitializeEffects {
   constructor(
     private readonly action$: Actions,
-    private readonly store$: Store<any>,
+    private readonly store$: Store<any>
   ) {}
 
   initDistribution = createEffect(() =>
@@ -21,13 +21,13 @@ export class HangersInitializeEffects {
       ofType(HangersInitializeActions.InitDistribution),
       withLatestFrom(this.store$.select((store) => store.hangers)),
       map(([_, storeState]) => {
-          if ( storeState.distributionKey === '' || typeof storeState.distributionKey === 'undefined') {
-            return HangersInitializeActions.InitDistributionSuccess({
-              distributionKey: 'CALC-HANGERS',
-            });
-          }
-          return HangersInitializeActions.InitDistributionNoAction();
-        })
+        if (storeState.distributionKey === '' || typeof storeState.distributionKey === 'undefined') {
+          return HangersInitializeActions.InitDistributionSuccess({
+            distributionKey: 'CALC-HANGERS',
+          });
+        }
+        return HangersInitializeActions.InitDistributionNoAction();
+      })
     )
   );
 
