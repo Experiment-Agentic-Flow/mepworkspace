@@ -26,10 +26,10 @@ describe('MepResizablePanelComponent', () => {
   });
 
   describe('default input values', () => {
-    it('should default width to 580', () => {
+    it('should default width to 576', () => {
       createComponent();
 
-      expect(component.width()).toBe(580);
+      expect(component.width()).toBe(576);
     });
 
     it('should default minWidth to 576', () => {
