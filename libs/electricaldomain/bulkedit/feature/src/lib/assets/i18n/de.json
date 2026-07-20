@@ -50,7 +50,6 @@
             "configurationValue": "Konfiguration",
             "conduitTrunkingMaterialValue": "Leerrohr / Kabelkanal",
             "depthOfLay": "Verlegetiefe (m)",
-            "soilThermalResistivityGroup": "Thermischer Widerstand (K.m/W)",
             "biccThermalResistivity": "BICC",
             "groundThermalResistivity": "Boden",
             "isInGroundDisplay": "Temperaturmodus",

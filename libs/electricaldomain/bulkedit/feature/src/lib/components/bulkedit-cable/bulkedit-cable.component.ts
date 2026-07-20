@@ -300,14 +300,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
     })
   );
 
-  readonly showBiccThermalResistivityColumn = computed(() =>
-    this.gridDataSource().some((row) => row.biccThermalResistivityAvailable === true)
-  );
-
-  readonly showGroundThermalResistivityColumn = computed(() =>
-    this.gridDataSource().some((row) => row.groundThermalResistivityAvailable === true)
-  );
-
   private readonly columnStrings = {
     name: this.translocoService.translate('bulkedit.cable.columns.name'),
     description: this.translocoService.translate('bulkedit.cable.columns.description'),
@@ -318,7 +310,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
     configurationValue: this.translocoService.translate('bulkedit.cable.columns.configurationValue'),
     conduitTrunkingMaterialValue: this.translocoService.translate('bulkedit.cable.columns.conduitTrunkingMaterialValue'),
     depthOfLay: this.translocoService.translate('bulkedit.cable.columns.depthOfLay'),
-    soilThermalResistivityGroup: this.translocoService.translate('bulkedit.cable.columns.soilThermalResistivityGroup'),
     biccThermalResistivity: this.translocoService.translate('bulkedit.cable.columns.biccThermalResistivity'),
     groundThermalResistivity: this.translocoService.translate('bulkedit.cable.columns.groundThermalResistivity'),
     isInGroundDisplay: this.translocoService.translate('bulkedit.cable.columns.isInGroundDisplay'),
@@ -349,6 +340,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
     complianceRulesNonCompliant: this.translocoService.translate('bulkedit.cable.complianceRules.nonCompliant'),
     complianceRulesCompliantWithWarning: this.translocoService.translate('bulkedit.cable.complianceRules.compliantWithWarning')
   } as const;
+
   /**
    * Converts extra columns from the store into grid column definitions.
    */
@@ -494,46 +486,40 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         ],
       },
       {
-        caption: this.columnStrings.soilThermalResistivityGroup,
-        cssClass: 'group-column-header',
-        columns: [
+        dataField: 'biccThermalResistivity',
+        caption: this.columnStrings.biccThermalResistivity,
+        cssClass: 'column-header',
+        allowEditing: true,
+        dataType: 'number',
+        width: 110,
+        minWidth: 80,
+        calculateDisplayValue: (rowData: any) => this.resolveBiccThermalResistivityDisplayText(rowData),
+        validationRules: [
           {
-            dataField: 'biccThermalResistivity',
-            caption: this.columnStrings.biccThermalResistivity,
-            cssClass: 'column-header',
-            allowEditing: true,
-            dataType: 'number',
-            width: 135,
-            minWidth: 110,
-            calculateDisplayValue: (rowData: any) => this.resolveBiccThermalResistivityDisplayText(rowData),
-            validationRules: [
-              {
-                type: 'custom',
-                validationCallback: (options: { data: any; value: any; rule: any }) => {
-                  if (!options.data?.biccThermalResistivityAvailable) {
-                    return true;
-                  }
-                  const validation = options.data?.biccThermalResistivityValidation as NumberValidation | null;
-                  return validateNumber(options.value, validation, this.columnStrings.biccThermalResistivity, options.rule, this.translocoService);
-                }
-              },
-            ],
+            type: 'custom',
+            validationCallback: (options: { data: any; value: any; rule: any }) => {
+              if (!options.data?.biccThermalResistivityAvailable) {
+                return true;
+              }
+              const validation = options.data?.biccThermalResistivityValidation as NumberValidation | null;
+              return validateNumber(options.value, validation, this.columnStrings.biccThermalResistivity, options.rule, this.translocoService);
+            }
           },
-          {
-            dataField: 'groundThermalResistivity',
-            caption: this.columnStrings.groundThermalResistivity,
-            cssClass: 'column-header',
-            allowEditing: true,
-            lookup: {
-              dataSource: [],
-              valueExpr: 'value',
-              displayExpr: 'description',
-            },
-            width: 135,
-            minWidth: 110,
-            calculateDisplayValue: (rowData: any) => this.resolveGroundThermalResistivityDisplayText(rowData)
-          },
-        ]
+        ],
+      },
+      {
+        dataField: 'groundThermalResistivity',
+        caption: this.columnStrings.groundThermalResistivity,
+        cssClass: 'column-header',
+        allowEditing: true,
+        lookup: {
+          dataSource: [],
+          valueExpr: 'value',
+          displayExpr: 'description',
+        },
+        width: 130,
+        minWidth: 80,
+        calculateDisplayValue: (rowData: any) => this.resolveGroundThermalResistivityDisplayText(rowData)
       },
 
       // {
@@ -916,9 +902,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
    */
   gridOptions = computed<BulkEditGridOptions>(() => {
     const extraCols = this.extraGridColumns();
-    // Apply thermal resistivity column visibility logic to the base columns before merging with extra columns
-    const visibleColumns = this.applyThermalResistivityColumnVisibility(this.baseGridOptions.columns);
-    const allColumns = [...visibleColumns, ...extraCols];
+    const allColumns = [...this.baseGridOptions.columns, ...extraCols];
     return {
       ...this.baseGridOptions,
       columns: allColumns,
@@ -2198,48 +2182,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
   }
 
   //#region Soil Thermal Resistivity helpers
-
-  /**
-   * Applies visibility rules to the thermal resistivity columns based on the cable's properties and installation method.
-   * @param columns The array of BulkEditColumnOptions to apply visibility rules to.
-   * @returns The updated array of BulkEditColumnOptions with visibility rules applied.
-   */
-  private applyThermalResistivityColumnVisibility(columns: BulkEditColumnOptions[]): BulkEditColumnOptions[] {
-    return columns.map((column) => {
-      // If the column has nested columns, recursively apply visibility rules to them
-      if (column.columns?.length) {
-        // Recursively apply visibility rules to nested columns
-        const nestedColumns = this.applyThermalResistivityColumnVisibility(column.columns);
-
-        // Check if any of the nested columns are thermal resistivity columns
-        const isThermalResistivityGroup = nestedColumns.some(
-          (nestedColumn) => nestedColumn.dataField === 'biccThermalResistivity' || nestedColumn.dataField === 'groundThermalResistivity'
-        );
-
-        // If the group contains thermal resistivity columns, 
-        // set the visibility of the group based on the visibility of its nested columns
-        return {
-          ...column,
-          columns: nestedColumns,
-          ...(isThermalResistivityGroup
-            ? { visible: this.showBiccThermalResistivityColumn() || this.showGroundThermalResistivityColumn() }
-            : {}),
-        };
-      }
-
-      // If the column is a thermal resistivity column, apply visibility rules
-      if (column.dataField === 'biccThermalResistivity') {
-        return { ...column, visible: this.showBiccThermalResistivityColumn() };
-      }
-
-      // If the column is a ground thermal resistivity column, apply visibility rules
-      if (column.dataField === 'groundThermalResistivity') {
-        return { ...column, visible: this.showGroundThermalResistivityColumn() };
-      }
-
-      return column;
-    });
-  }
 
   /**
    * Resolves the display text for the BICC thermal resistivity column
