@@ -1799,6 +1799,80 @@ describe('OPFSService', () => {
         consoleWarnSpy.mockRestore();
       });
     });
+
+    describe('saveCustomPropertiesData and loadCustomPropertiesData', () => {
+      const mockCustomPropertiesData = [
+        { elementId: 'elem-001', propertyValues: { 'cp-001': 42, 'cp-002': 'Steel' } },
+        { elementId: 'elem-002', propertyValues: { 'cp-001': 15 } },
+      ];
+
+      it('should save custom properties data successfully', async () => {
+        const writeJsonSpy = jest.spyOn(service as any, 'writeJsonToFile').mockResolvedValueOnce(true);
+        const getEstimatesDirSpy = jest.spyOn(service as any, 'getEstimatesDirectory').mockResolvedValueOnce({
+          getDirectoryHandle: jest.fn().mockResolvedValueOnce({
+            getFileHandle: jest.fn().mockResolvedValueOnce('fileHandle'),
+          }),
+        });
+
+        const result = await service.saveCustomPropertiesData(mockEstimateId, mockCustomPropertiesData);
+
+        expect(result).toEqual(true);
+        expect(getEstimatesDirSpy).toHaveBeenCalled();
+        expect(writeJsonSpy).toHaveBeenCalledWith(
+          'fileHandle',
+          mockCustomPropertiesData,
+          expect.stringContaining(mockEstimateId)
+        );
+
+        writeJsonSpy.mockRestore();
+        getEstimatesDirSpy.mockRestore();
+      });
+
+      it('should handle errors when saving custom properties data', async () => {
+        jest.spyOn(service as any, 'getEstimatesDirectory').mockRejectedValueOnce(new Error('Directory access failed'));
+        const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+
+        const result = await service.saveCustomPropertiesData(mockEstimateId, mockCustomPropertiesData);
+
+        expect(result).toEqual(false);
+        expect(consoleErrorSpy).toHaveBeenCalledWith(
+          `Failed to save custom properties data for estimate ${mockEstimateId}:`,
+          expect.any(Error)
+        );
+        consoleErrorSpy.mockRestore();
+      });
+
+      it('should load custom properties data successfully', async () => {
+        const readJsonSpy = jest.spyOn(service as any, 'readJsonFromFile').mockResolvedValueOnce(mockCustomPropertiesData);
+        const getEstimatesDirSpy = jest.spyOn(service as any, 'getEstimatesDirectory').mockResolvedValueOnce({
+          getDirectoryHandle: jest.fn().mockResolvedValueOnce({
+            getFileHandle: jest.fn().mockResolvedValueOnce('fileHandle'),
+          }),
+        });
+
+        const result = await service.loadCustomPropertiesData(mockEstimateId);
+
+        expect(result).toEqual(mockCustomPropertiesData);
+        expect(getEstimatesDirSpy).toHaveBeenCalled();
+        expect(readJsonSpy).toHaveBeenCalledWith('fileHandle', expect.stringContaining(mockEstimateId), null);
+
+        readJsonSpy.mockRestore();
+        getEstimatesDirSpy.mockRestore();
+      });
+
+      it('should return null when custom properties data file is not found', async () => {
+        jest.spyOn(service as any, 'getEstimatesDirectory').mockRejectedValueOnce(new Error('Directory not found'));
+        const consoleWarnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
+
+        const result = await service.loadCustomPropertiesData(mockEstimateId);
+
+        expect(result).toBeNull();
+        expect(consoleWarnSpy).toHaveBeenCalledWith(
+          `Custom properties data for estimate ${mockEstimateId} not found or corrupted: Directory not found`
+        );
+        consoleWarnSpy.mockRestore();
+      });
+    });
   });
 
   // Add tests for compression and decompression
