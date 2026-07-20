@@ -286,6 +286,9 @@ export class LabEqRateTableMemberRow {
           const userRate = memberRow.memberUserRates.find((mbr) => mbr.userRateColumnId == mur.id);
 
           if (mur && mur.valueType == LabEqUserRateColumnType.Percent) {
+            const effectivePercent = (mur.value != null && mur.value !== 0)
+              ? mur.value
+              : (userRate?.value ?? 0);
             let isApplyToIsBaseRateOrUserRate: UserRateColumn | BaseRateColumn;
             let applyToColumnValue: number = 0;
             const baseAndUser = [
@@ -301,11 +304,13 @@ export class LabEqRateTableMemberRow {
                 (mbr) => mbr.baseRateColumnId == isApplyToIsBaseRateOrUserRate.id
               );
               if (appliedUserRate && userRate) {
-                applyToColumnValue = appliedUserRate.amount * (userRate.value / 100);
+                applyToColumnValue = appliedUserRate.amount * (effectivePercent / 100);
                 userRate.amount = applyToColumnValue;
+                userRate.value = effectivePercent;
               } else if (appliedBaseRate && userRate) {
-                applyToColumnValue = appliedBaseRate.baseRate * (userRate.value / 100);
+                applyToColumnValue = appliedBaseRate.baseRate * (effectivePercent / 100);
                 userRate.amount = applyToColumnValue;
+                userRate.value = effectivePercent;
               } else {
                 userRate.amount = 0;
               }

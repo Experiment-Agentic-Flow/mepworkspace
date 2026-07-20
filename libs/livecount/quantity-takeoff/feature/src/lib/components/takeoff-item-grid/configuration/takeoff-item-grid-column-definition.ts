@@ -10,6 +10,7 @@ import { CellValidationComponent } from '../templates/cell-validation/cell-valid
 import { featureScopeName } from '../../../transloco.scope';
 import { OriginType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { ConnectFileItem, SOURCE_FILE_ID_KEY } from '@hcworkspace/livecount/quantity-takeoff/data-access';
+import { PropertyType } from '@hcworkspace/livecount/models/model';
 
 @Injectable({ providedIn: 'root' })
 export class TakeoffItemGridColumnDefinition {
@@ -165,14 +166,14 @@ export class TakeoffItemGridColumnDefinition {
     });
   }
 
-  getCustomPropertyColumnConfiguration(id: string, name: string, unitSuffix: string) {
-    const isQuantitativeProperty = !!unitSuffix;
+  getCustomPropertyColumnConfiguration(id: string, name: string, unitSuffix: string, propertyType?: PropertyType) {
+    const isQuantitativeProperty = !!unitSuffix || propertyType === PropertyType.Count || propertyType === PropertyType.Number;
     return createColumnOptions({
       width: 85,
       alignment: isQuantitativeProperty ? 'right' : 'left',
       dataField: id + '.value',
       name: id,
-      dataType: unitSuffix ? 'number' : 'string',
+      dataType: isQuantitativeProperty ? 'number' : 'string',
       visible: true,
       caption: name + unitSuffix,
       allowEditing: true,

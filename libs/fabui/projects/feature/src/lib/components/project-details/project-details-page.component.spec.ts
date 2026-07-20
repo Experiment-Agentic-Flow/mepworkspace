@@ -72,6 +72,7 @@ describe('ProjectDetailsPageComponent', () => {
     TestBed.overrideComponent(ProjectDetailsPageComponent, {
       set: {
         imports: [MockProjectDetailsComponent, MockProjectSummaryComponent, MockFabuiPanelToolbarLayoutComponent],
+        schemas: [NO_ERRORS_SCHEMA],
       },
     });
 
