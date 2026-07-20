@@ -1229,6 +1229,7 @@ describe('AutoCountContainerComponent', () => {
     it('should show the feature snackbar when autoTakeoffReviewConfig$ emits a value', async () => {
       // Arrange
       autocountFacade.activeContext$ = of({ type: AutocountContextType.NotifyingAutomatedFound } as AutocountContext);
+      autocountFacade.activeDrawingSearches = signal([{ isAutomated: true, matches: [{} as Match] } as SearchResult]);
       annotationsFacade.annotationGroups$ = of([]);
 
       // Act
@@ -1239,6 +1240,21 @@ describe('AutoCountContainerComponent', () => {
       // Assert
       const featureSnackbar = fixture.debugElement.query(By.directive(FeatureSnackbarComponent));
       expect(featureSnackbar).toBeTruthy();
+    });
+
+    it('should not show the feature snackbar when no automated search results exist', async () => {
+      // Arrange
+      autocountFacade.activeContext$ = of({ type: AutocountContextType.NotifyingAutomatedFound } as AutocountContext);
+      annotationsFacade.annotationGroups$ = of([]);
+
+      // Act
+      createComponent();
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      // Assert
+      const featureSnackbar = fixture.debugElement.query(By.directive(FeatureSnackbarComponent));
+      expect(featureSnackbar).toBeFalsy();
     });
 
     it('should not show the feature snackbar when autoTakeoffReviewConfig$ emits undefined', async () => {
