@@ -794,9 +794,7 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
       const matrix = { a: 2, b: 0, c: 0, d: 2, tx: 5, ty: 5 };
       component.currentMatrix = matrix;
       component.onDrawingsRealigned();
-      expect(drawingsApi.realignDrawingOverlay).toHaveBeenCalledWith(
-        expect.objectContaining({ id: 'overlay-id' })
-      );
+      expect(drawingsApi.realignDrawingOverlay).toHaveBeenCalledWith(expect.objectContaining({ id: 'overlay-id' }));
       expect(drawingsApi.updateDrawingMatrix).toHaveBeenCalledWith('rev-id', matrix);
     });
 
@@ -1224,14 +1222,14 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
       createComponent();
       (drawingCompareManager.setCanvasBackgroundColor as jest.Mock).mockClear();
       await component.configureManualAlignView();
-     
+
       expect(drawingCompareManager.setCanvasBackgroundColor).toHaveBeenCalledWith('#E0E1E9');
     });
 
     it('should call setBackgroundImageColor with the active drawing color after background color is set', async () => {
       createComponent();
       await component.configureManualAlignView();
-      
+
       expect(drawingCompareManager.setBackgroundImageColor).toHaveBeenCalledWith('#A10000');
     });
 
@@ -1243,8 +1241,12 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
       } as DrawingCompareConfig);
       createComponent();
       await component.configureManualAlignView();
-     
-      expect(drawingCompareManager.addManualAlignImageToCanvas).toHaveBeenCalledWith('revised.png', '#012394', '#A10000');
+
+      expect(drawingCompareManager.addManualAlignImageToCanvas).toHaveBeenCalledWith(
+        'revised.png',
+        '#012394',
+        '#A10000'
+      );
     });
 
     it('should call addManualAlignImageToCanvas with imagePath when it is available', async () => {
@@ -1255,8 +1257,12 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
       } as DrawingCompareConfig);
       createComponent();
       await component.configureManualAlignView();
-     
-      expect(drawingCompareManager.addManualAlignImageToCanvas).toHaveBeenCalledWith('revised-image.png', '#012394', '#A10000');
+
+      expect(drawingCompareManager.addManualAlignImageToCanvas).toHaveBeenCalledWith(
+        'revised-image.png',
+        '#012394',
+        '#A10000'
+      );
     });
 
     it('should emit toggleSpinner false after addManualAlignImageToCanvas resolves', async () => {

@@ -9,7 +9,7 @@ import { firstValueFrom } from 'rxjs';
   selector: 'mep-rename-drawing-popup',
   templateUrl: './rename-drawing-popup.component.html',
   styleUrls: ['./rename-drawing-popup.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class RenameDrawingPopupComponent {
   /**

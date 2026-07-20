@@ -428,14 +428,14 @@ describe('ProjectWizardBasicsComponent', () => {
       projectType: 'Type',
       prefix: 'ab',
       sequence: '12',
-      startDate: new Date(2024, 1, 10),
-      estimatedCompletion: new Date(2024, 2, 1),
+      startDate: '2024-02-10T00:00:00.000Z',
+      estimatedCompletion: '2024-03-01T00:00:00.000Z',
     });
 
     const lastCall = emitSpy.mock.calls[emitSpy.mock.calls.length - 1]?.[0];
     expect(lastCall?.number).toBe('AB-12');
-    expect(lastCall?.startDate).toMatch(/^\d{4}-\d{2}-\d{2}T/);
-    expect(lastCall?.estimatedCompletion).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+    expect(lastCall?.startDate).toBe('2024-02-10T00:00:00.000Z');
+    expect(lastCall?.estimatedCompletion).toBe('2024-03-01T00:00:00.000Z');
   });
 
   it('should emit null mapped dates when date fields are not set', () => {

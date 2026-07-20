@@ -93,17 +93,13 @@ const reducer = createReducer(
       isTextScanningInProgress: true,
     },
   })),
-  on(
-    TextSearchActions.triggerTextScanningSuccess,
-    TextSearchActions.triggerTextScanningFailure,
-    (state) => ({
-      ...state,
-      textSearch: {
-        ...state.textSearch,
-        isTextScanningInProgress: false,
-      },
-    })
-  ),
+  on(TextSearchActions.triggerTextScanningSuccess, TextSearchActions.triggerTextScanningFailure, (state) => ({
+    ...state,
+    textSearch: {
+      ...state.textSearch,
+      isTextScanningInProgress: false,
+    },
+  })),
   on(AllDrawingsTextSearchActions.countAllDrawings, (state, action) => ({
     ...state,
     allDrawingsTextSearch: {

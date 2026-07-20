@@ -8,7 +8,7 @@ import { TranslocoService } from '@jsverse/transloco';
   selector: 'mep-export-overlay-popup',
   templateUrl: './export-overlay-popup.component.html',
   styleUrls: ['./export-overlay-popup.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class ExportOverlayPopupComponent {
   @Input() overlays: DrawingOverlay[] = [];
@@ -22,7 +22,8 @@ export class ExportOverlayPopupComponent {
   constructor(
     public sharedEstimatingGraphicalTakeoffFeatureApi: SharedEstimatingGraphicalTakeoffFeatureApi,
     private mepToastService: MepToastService,
-    private translation: TranslocoService) {}
+    private translation: TranslocoService
+  ) {}
 
   exportOverlays(drawingOverlays: DrawingOverlay[]): Promise<void> {
     return this.sharedEstimatingGraphicalTakeoffFeatureApi.exportOverlays(drawingOverlays);
@@ -51,7 +52,11 @@ export class ExportOverlayPopupComponent {
   }
 
   exportPromiseError(err) {
-    this.mepToastService.error(this.translation.translate('sharedDrawingCompareFeature.exportOverlayPopup.exportErrorMessage'), 'toastError', 4000);
+    this.mepToastService.error(
+      this.translation.translate('sharedDrawingCompareFeature.exportOverlayPopup.exportErrorMessage'),
+      'toastError',
+      4000
+    );
   }
 
   cancel() {

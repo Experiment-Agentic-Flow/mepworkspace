@@ -119,7 +119,7 @@ describe('AddCompanyStylesComponent', () => {
         { provide: TranslocoService },
         { provide: StylesFacade, useFactory: () => stylesFacadeStub },
         { provide: StateService, useFactory: () => stateServiceStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });

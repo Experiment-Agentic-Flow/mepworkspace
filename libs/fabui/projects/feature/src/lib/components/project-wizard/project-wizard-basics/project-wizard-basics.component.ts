@@ -2,24 +2,22 @@ import { CommonModule } from '@angular/common';
 import { Component, computed, effect, inject, input, InputSignal, output, signal, ViewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { getProjectColors, isLightColor, ProjectColor, Project, TCProject } from '@hcworkspace/fabui/projects/models';
+import { getProjectColors, isLightColor, Project, ProjectColor, TCProject } from '@hcworkspace/fabui/projects/models';
+import type { IInputFeedbackProp, ISelectOption } from '@hcworkspace/fabui/shared/common/ui';
 import {
+  FabuiModusWCAutocomplete,
   FabuiModusWcDate,
+  FabuiModusWcLabel,
+  FabuiModusWcSelect,
   FabuiModusWcText,
   FabuiModusWcTextarea,
-  FabuiModusWcSelect,
-  FabuiModusWcLabel,
-  FabuiModusWCAutocomplete,
 } from '@hcworkspace/fabui/shared/common/ui';
-import type { ISelectOption, IInputFeedbackProp } from '@hcworkspace/fabui/shared/common/ui';
 import { PickListFacade } from '@hcworkspace/fabui/shared/picklist/data-access';
 import { PickListItem, PickListName } from '@hcworkspace/fabui/shared/picklist/models';
-import { GeneralContractorAssociation } from '@hcworkspace/fabui/shared/settings/models';
 import { GeneralContractorService } from '@hcworkspace/fabui/shared/settings/data-access';
+import { GeneralContractorAssociation } from '@hcworkspace/fabui/shared/settings/models';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { featureScopeFactory } from '../../../transloco.scope';
-
-import { TDateISODateTime } from '@hcworkspace/fabui/shared/common/models';
 
 import { ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
 import { ModusWcFileDropzone, ModusWcIcon } from '@trimble-oss/moduswebcomponents-angular';
@@ -251,20 +249,7 @@ export class ProjectWizardBasicsComponent {
   }
 
   private mapFormValueToProject(value: BasicsFormGroup['value']): Partial<Project> {
-    //--- convert local yyyy-mm-dd to ISO UTC suitable for backend storage
-    //--- convert local YYYY-MM-DD from modus date picker to ISO UTC for backend storage
-    let utcStartDate: TDateISODateTime | null = null;
-    if (value.startDate) {
-      const dateObject = new Date(value.startDate);
-      dateObject.setHours(0, 0, 0, 0); //set to local midnight
-      utcStartDate = dateObject.toISOString() as TDateISODateTime;
-    }
-    let utcEstimatedCompletion: TDateISODateTime | null = null;
-    if (value.estimatedCompletion) {
-      const dateObject = new Date(value.estimatedCompletion);
-      dateObject.setHours(0, 0, 0, 0); //set to local midnight
-      utcEstimatedCompletion = dateObject.toISOString() as TDateISODateTime;
-    }
+    //--- FabuiModusWcDate now handles timezone-aware conversion to UTC automatically
     return {
       name: value.name ?? null,
       prefix: value.prefix ?? null,
@@ -273,8 +258,8 @@ export class ProjectWizardBasicsComponent {
       number: this.composeProjectNumber(value) ?? null,
       description: value.description ?? null,
       status: value.status ?? null,
-      startDate: utcStartDate,
-      estimatedCompletion: utcEstimatedCompletion,
+      startDate: value.startDate ?? null,
+      estimatedCompletion: value.estimatedCompletion ?? null,
       projectType: value.projectType ?? null,
       generalContractor: value.generalContractor ?? null,
       assignedShop: value.assignedShop ?? null,
