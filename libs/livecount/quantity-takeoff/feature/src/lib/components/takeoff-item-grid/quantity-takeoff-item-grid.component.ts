@@ -494,7 +494,32 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   onMergePropertiesRequested(event: { mergedName: string; selectedProperties: PropertyInfo[] }): void {
     const { mergedName, selectedProperties } = event;
 
-    const sources: MergedPropertySourceDetail[] = selectedProperties.map((property, index) => {
+    const sources = this.mapSelectedPropertiesToSources(selectedProperties);
+    const mergeProperty = this.buildMergePropertiesDetail(mergedName, selectedProperties, sources);
+    const sourcePropertyIds = selectedProperties.map((property) => property.id);
+
+    this.mergePropertiesFacade.saveMergeProperty(mergeProperty);
+
+    merge(
+      this.mergePropertiesFacade.saveMergePropertySuccess$.pipe(map(({ mergeProperty: saved }) => ({ isSuccess: true, saved }))),
+      this.mergePropertiesFacade.saveMergePropertyFailure$.pipe(map(() => ({ isSuccess: false, saved: undefined })))
+    )
+      .pipe(take(1), takeUntilDestroyed(this.destroyRef))
+      .subscribe(({ isSuccess, saved }) => {
+        if (isSuccess && saved) {
+          this.applyMergedPropertyToColumns(saved, sourcePropertyIds);
+          this.toastService.success(
+            this.translocoService.translate('quantityTakeoffFeature.mergeProperties.saveSuccessful')
+          );
+          this.finalizeColumnConfigurationChange();
+        } else {
+          this.toastService.error(this.translocoService.translate('quantityTakeoffFeature.mergeProperties.saveFailed'));
+        }
+      });
+  }
+
+  private mapSelectedPropertiesToSources(selectedProperties: PropertyInfo[]): MergedPropertySourceDetail[] {
+    return selectedProperties.map((property, index) => {
       if (property.propertyOrigin === PropertyOrigin.Custom) {
         return {
           id: property.id,
@@ -519,8 +544,14 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         order: index,
       };
     });
+  }
 
-    const mergeProperty: MergePropertiesDetail = {
+  private buildMergePropertiesDetail(
+    mergedName: string,
+    selectedProperties: PropertyInfo[],
+    sources: MergedPropertySourceDetail[]
+  ): MergePropertiesDetail {
+    return {
       id: '',
       jobId: this.selectedEstimateId,
       name: mergedName,
@@ -529,43 +560,21 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       activatedDate: new Date(),
       sources,
     };
+  }
 
-    const sourcePropertyIds = selectedProperties.map((property) => property.id);
+  private applyMergedPropertyToColumns(saved: MergePropertiesDetail, sourcePropertyIds: string[]): void {
+    const mergedPropertyInfo: PropertyInfo = {
+      id: saved.id,
+      name: saved.name,
+      type: PropertyType[saved.dataType as keyof typeof PropertyType],
+      propertyOrigin: PropertyOrigin.Merged,
+      activatedDate: saved.activatedDate,
+    };
 
-    this.mergePropertiesFacade.saveMergeProperty(mergeProperty);
-
-    merge(
-      this.mergePropertiesFacade.saveMergePropertySuccess$.pipe(
-        map(({ mergeProperty: saved }) => ({ isSuccess: true, saved }))
-      ),
-      this.mergePropertiesFacade.saveMergePropertyFailure$.pipe(map(() => ({ isSuccess: false, saved: undefined })))
-    )
-      .pipe(take(1), takeUntilDestroyed(this.destroyRef))
-      .subscribe(({ isSuccess, saved }) => {
-        if (isSuccess && saved) {
-          const mergedPropertyInfo: PropertyInfo = {
-            id: saved.id,
-            name: saved.name,
-            type: PropertyType[saved.dataType as keyof typeof PropertyType],
-            propertyOrigin: PropertyOrigin.Merged,
-            activatedDate: saved.activatedDate,
-          };
-
-          this.activeColumnsList = [
-            ...this.activeColumnsList.map((col) =>
-              sourcePropertyIds.includes(col.id) ? { ...col, isHidden: true } : col
-            ),
-            mergedPropertyInfo,
-          ];
-
-          this.toastService.success(
-            this.translocoService.translate('quantityTakeoffFeature.mergeProperties.saveSuccessful')
-          );
-          this.finalizeColumnConfigurationChange();
-        } else {
-          this.toastService.error(this.translocoService.translate('quantityTakeoffFeature.mergeProperties.saveFailed'));
-        }
-      });
+    this.activeColumnsList = [
+      ...this.activeColumnsList.map((col) => (sourcePropertyIds.includes(col.id) ? { ...col, isHidden: true } : col)),
+      mergedPropertyInfo,
+    ];
   }
 
   private finalizeColumnConfigurationChange(): void {

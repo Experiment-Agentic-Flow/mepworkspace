@@ -186,7 +186,7 @@ export class ManagePropertyContainerComponent implements OnInit, OnDestroy {
   getExistingCustomPropertyNames(): string[] {
     // Only check for duplicates against existing custom properties (isCustomProperty flag),
     // not against model properties (e.g. NAME, MATERIAL) from the inactive list.
-    return this.activeColumnsList.filter((col) => col.isCustomProperty).map((col) => col.name);
+    return this.activeColumnsList.filter((col) => col.propertyOrigin === PropertyOrigin.Custom).map((col) => col.name);
   }
 
   onInlineEditConfirmed(event: { name: string; type: number }): void {
