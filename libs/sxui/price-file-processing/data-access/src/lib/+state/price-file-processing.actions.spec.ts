@@ -14,20 +14,14 @@ describe('Price File Processing Actions', () => {
   });
 
   it('should return getMetrics action', () => {
-    expect(PriceFileProcessingActions.getMetrics.type).toEqual(
-      '[DistributorFiles/API] Get Metrics'
-    );
+    expect(PriceFileProcessingActions.getMetrics.type).toEqual('[DistributorFiles/API] Get Metrics');
   });
 
   it('should return getMetricsSuccess action', () => {
-    expect(PriceFileProcessingActions.getMetricsSuccess.type).toEqual(
-      '[DistributorFiles/API] Get Metrics Success'
-    );
+    expect(PriceFileProcessingActions.getMetricsSuccess.type).toEqual('[DistributorFiles/API] Get Metrics Success');
   });
 
   it('should return getMetricsFailure action', () => {
-    expect(PriceFileProcessingActions.getMetricsFailure.type).toEqual(
-      '[DistributorFiles/API] Get Metrics Failure'
-    );
+    expect(PriceFileProcessingActions.getMetricsFailure.type).toEqual('[DistributorFiles/API] Get Metrics Failure');
   });
 });

@@ -1,5 +1,5 @@
-export interface DistributionPreferences{
-    equalDistances: boolean;
-    distanceFromFitting: number;
-    tableId: string;
+export interface DistributionPreferences {
+  equalDistances: boolean;
+  distanceFromFitting: number;
+  tableId: string;
 }

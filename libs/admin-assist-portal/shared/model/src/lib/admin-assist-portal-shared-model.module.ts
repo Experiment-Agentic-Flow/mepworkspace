@@ -28,7 +28,7 @@ import { CompanyStatusFormatPipe } from './pipes/company-status.pipe';
     PhoneNumberFormatPipe,
     ShortNameFormatPipe,
     UserNameFormatPipe,
-    UserRoleTypeDisplayPipe
+    UserRoleTypeDisplayPipe,
   ],
   exports: [
     //Pipes
@@ -44,8 +44,8 @@ import { CompanyStatusFormatPipe } from './pipes/company-status.pipe';
     PhoneNumberFormatPipe,
     ShortNameFormatPipe,
     UserNameFormatPipe,
-    UserRoleTypeDisplayPipe
-  ], 
+    UserRoleTypeDisplayPipe,
+  ],
   providers: [
     //Pipes
     AddressFormatPipe,
@@ -60,7 +60,7 @@ import { CompanyStatusFormatPipe } from './pipes/company-status.pipe';
     PhoneNumberFormatPipe,
     ShortNameFormatPipe,
     UserNameFormatPipe,
-    UserRoleTypeDisplayPipe
-  ]
+    UserRoleTypeDisplayPipe,
+  ],
 })
 export class AdminAssistPortalSharedModelModule {}

@@ -59,10 +59,10 @@ describe('SearchComponent', () => {
   let productDetailsSubject: Subject<any>;
   let isBasicTreeStructure$: BehaviorSubject<boolean>;
   let authenticationStateSubject: BehaviorSubject<{
-      hasBasicAccess: boolean;
-      hasExtendedAccess: boolean;
-      isAuthenticated: boolean;
-    }>;
+    hasBasicAccess: boolean;
+    hasExtendedAccess: boolean;
+    isAuthenticated: boolean;
+  }>;
   let router: Router;
   let searchFacadeStub: any;
 
@@ -206,7 +206,7 @@ describe('SearchComponent', () => {
         { provide: DownloadNotificationsService, useValue: downloadNotificationsServiceMock },
         { provide: ProductSelectionService, useValue: selectionServiceMock },
         { provide: Router, useValue: routerStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
       schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
@@ -393,7 +393,7 @@ describe('SearchComponent', () => {
         downloadPath: { advanced: '', basic: '' },
         files: [],
         material: '',
-      } as ProductDetails
+      } as ProductDetails;
 
       (component as any).productFacade.loadProductDetails = jest.fn();
 
@@ -541,50 +541,44 @@ describe('SearchComponent', () => {
 
   describe('openDownloadList', () => {
     test.each([
-      { hasBasicAccess: false, hasExtendedAccess: true,  shouldCall: true },
-      { hasBasicAccess: true,  hasExtendedAccess: false, shouldCall: true },
-      { hasBasicAccess: true,  hasExtendedAccess: true,  shouldCall: true },
+      { hasBasicAccess: false, hasExtendedAccess: true, shouldCall: true },
+      { hasBasicAccess: true, hasExtendedAccess: false, shouldCall: true },
+      { hasBasicAccess: true, hasExtendedAccess: true, shouldCall: true },
       { hasBasicAccess: false, hasExtendedAccess: false, shouldCall: false },
-    ])(
-      'openDownloadList should call switchPopups when openDownloadList is called',
-      (testCase) => {
-        component.hasBasicAccess = testCase.hasBasicAccess;
-        component.hasExtendedAccess = testCase.hasExtendedAccess;
+    ])('openDownloadList should call switchPopups when openDownloadList is called', (testCase) => {
+      component.hasBasicAccess = testCase.hasBasicAccess;
+      component.hasExtendedAccess = testCase.hasExtendedAccess;
 
-        component.openDownloadList();
+      component.openDownloadList();
 
-        if (testCase.shouldCall) {
-          expect(popupService.switchPopup).toHaveBeenCalledWith(true, PopupType.Downloads);
-        } else {
-          expect(popupService.switchPopup).not.toHaveBeenCalled();
-        }
+      if (testCase.shouldCall) {
+        expect(popupService.switchPopup).toHaveBeenCalledWith(true, PopupType.Downloads);
+      } else {
+        expect(popupService.switchPopup).not.toHaveBeenCalled();
       }
-    );
+    });
   });
 
   describe('openDownloadHistory', () => {
     test.each([
-      { hasBasicAccess: false, hasExtendedAccess: true,  shouldCall: true },
-      { hasBasicAccess: true,  hasExtendedAccess: false, shouldCall: true },
-      { hasBasicAccess: true,  hasExtendedAccess: true,  shouldCall: true },
+      { hasBasicAccess: false, hasExtendedAccess: true, shouldCall: true },
+      { hasBasicAccess: true, hasExtendedAccess: false, shouldCall: true },
+      { hasBasicAccess: true, hasExtendedAccess: true, shouldCall: true },
       { hasBasicAccess: false, hasExtendedAccess: false, shouldCall: false },
-    ])(
-      'openDownloadHistory should call switchPopups when openDownloadHistory is called',
-      (testCase) => {
-        component.hasBasicAccess = testCase.hasBasicAccess;
-        component.hasExtendedAccess = testCase.hasExtendedAccess;
+    ])('openDownloadHistory should call switchPopups when openDownloadHistory is called', (testCase) => {
+      component.hasBasicAccess = testCase.hasBasicAccess;
+      component.hasExtendedAccess = testCase.hasExtendedAccess;
 
-        component.openDownloadHistory();
+      component.openDownloadHistory();
 
-        if (testCase.shouldCall) {
-          expect(popupService.switchPopup).toHaveBeenCalledWith(true, PopupType.Downloads);
-          expect((component as any).fileDownloadService.openHistoryTab.next).toHaveBeenCalledWith(true);
-        } else {
-          expect(popupService.switchPopup).not.toHaveBeenCalled();
-          expect((component as any).fileDownloadService.openHistoryTab.next).not.toHaveBeenCalled();
-        }
+      if (testCase.shouldCall) {
+        expect(popupService.switchPopup).toHaveBeenCalledWith(true, PopupType.Downloads);
+        expect((component as any).fileDownloadService.openHistoryTab.next).toHaveBeenCalledWith(true);
+      } else {
+        expect(popupService.switchPopup).not.toHaveBeenCalled();
+        expect((component as any).fileDownloadService.openHistoryTab.next).not.toHaveBeenCalled();
       }
-    );
+    });
   });
 
   it('onPageChange should not call loadProducts if areProductsLoading is true', () => {
@@ -889,40 +883,34 @@ describe('SearchComponent', () => {
     });
 
     test.each([
-      { hasBasicAccess: false, hasExtendedAccess: true,  expectedValue: true },
-      { hasBasicAccess: true,  hasExtendedAccess: false, expectedValue: true },
-      { hasBasicAccess: true,  hasExtendedAccess: true,  expectedValue: true },
+      { hasBasicAccess: false, hasExtendedAccess: true, expectedValue: true },
+      { hasBasicAccess: true, hasExtendedAccess: false, expectedValue: true },
+      { hasBasicAccess: true, hasExtendedAccess: true, expectedValue: true },
       { hasBasicAccess: false, hasExtendedAccess: false, expectedValue: false },
-    ])(
-      'should initialize download notifications',
-      (testCase) => {
-        component.hasBasicAccess = testCase.hasBasicAccess;
-        component.hasExtendedAccess = testCase.hasExtendedAccess;
+    ])('should initialize download notifications', (testCase) => {
+      component.hasBasicAccess = testCase.hasBasicAccess;
+      component.hasExtendedAccess = testCase.hasExtendedAccess;
 
-        component.initDownloadNotifications();
+      component.initDownloadNotifications();
 
-        expect(downloadNotificationsService.initDownloadNotifications).toHaveBeenCalledWith(testCase.expectedValue);
-      }
-    );
+      expect(downloadNotificationsService.initDownloadNotifications).toHaveBeenCalledWith(testCase.expectedValue);
+    });
 
     test.each([
       { hasBasicAccess: false, hasExtendedAccess: true },
-      { hasBasicAccess: true,  hasExtendedAccess: false },
-      { hasBasicAccess: true,  hasExtendedAccess: true },
+      { hasBasicAccess: true, hasExtendedAccess: false },
+      { hasBasicAccess: true, hasExtendedAccess: true },
       { hasBasicAccess: false, hasExtendedAccess: false },
-    ])(
-      'should update toastConfig and show toast notification for all access levels',
-      (testCase) => {
-        component.hasBasicAccess = testCase.hasBasicAccess;
-        component.hasExtendedAccess = testCase.hasExtendedAccess;
-        
-        component.initDownloadNotifications();
+    ])('should update toastConfig and show toast notification for all access levels', (testCase) => {
+      component.hasBasicAccess = testCase.hasBasicAccess;
+      component.hasExtendedAccess = testCase.hasExtendedAccess;
 
-        expect(component.toastConfig).toEqual({ message: 'Test Toast' });
-        expect(component.showToastNotification).toBe(true);
-        expect(selectionService.removeItemsFromAllPages).toHaveBeenCalledWith([22, 34]);
-      }
-    );
+      component.initDownloadNotifications();
+
+      expect(component.toastConfig).toEqual({ message: 'Test Toast' });
+      expect(component.showToastNotification).toBe(true);
+      expect(selectionService.removeItemsFromAllPages).toHaveBeenCalledWith([22, 34]);
+    });
   });
 
   describe('initProductView', () => {
@@ -1171,10 +1159,7 @@ describe('SearchComponent', () => {
 
   describe('subscribeToProductSuggestions', () => {
     it('should set productSuggestions from productSuggestions$ observable', () => {
-      const mockSuggestions = [
-        { description: 'Product 1' },
-        { description: 'Product 2' }
-      ];
+      const mockSuggestions = [{ description: 'Product 1' }, { description: 'Product 2' }];
       Object.defineProperty(searchFacadeStub, 'productSuggestions$', {
         get: () => of(mockSuggestions),
         configurable: true,

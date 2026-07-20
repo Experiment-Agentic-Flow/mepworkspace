@@ -17,7 +17,7 @@
   display: none;
 }
 
-::ng-deep div > div[fxlayoutalign="start center"] {
+::ng-deep div > div[fxlayoutalign='start center'] {
   display: none !important;
 }
 

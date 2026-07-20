@@ -9,23 +9,23 @@ import { of } from 'rxjs';
 import { GlobalConstants } from '../../constants/global-constants';
 
 describe('AboutDialogFacade', () => {
-    let facade: AboutDialogFacade;
-    let messageHandler: DotNetRequestMessageService;
-    messageHandler = {} as DotNetRequestMessageService;
-    messageHandler.sendRequestAsync = jest.fn().mockReturnValue(of('response'));
-  
-    beforeEach(() => {
-      TestBed.configureTestingModule({
-        imports: [],
-        providers: [
-          AboutDialogFacade,
-          {
-            provide: DotNetRequestMessageService,
-            useValue: messageHandler,
-          },
-        ],
-      });
-      facade = new AboutDialogFacade(messageHandler);
+  let facade: AboutDialogFacade;
+  let messageHandler: DotNetRequestMessageService;
+  messageHandler = {} as DotNetRequestMessageService;
+  messageHandler.sendRequestAsync = jest.fn().mockReturnValue(of('response'));
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [],
+      providers: [
+        AboutDialogFacade,
+        {
+          provide: DotNetRequestMessageService,
+          useValue: messageHandler,
+        },
+      ],
+    });
+    facade = new AboutDialogFacade(messageHandler);
   });
 
   it('should be created', () => {
@@ -50,5 +50,5 @@ describe('AboutDialogFacade', () => {
     const sendRequestSpy = jest.spyOn(messageHandler, 'sendRequestAsync');
     facade.openUrl(url);
     expect(sendRequestSpy).toHaveBeenCalledWith(GlobalConstants.OpenUrl, [url]);
-  });  
+  });
 });

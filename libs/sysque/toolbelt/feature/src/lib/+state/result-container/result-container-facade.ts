@@ -32,7 +32,7 @@ export class ResultContainerFacade implements IResultContainerFacade {
     @Inject(ADD_FITTING_TAB_FACADE_TOKEN) private addFittingTabFacade: IAddFittingTabFacade,
     private localStorageService: LocalStorageService,
     private stateManager: SystemStateManager,
-    private messageHandler: DotNetRequestMessageService,
+    private messageHandler: DotNetRequestMessageService
   ) {
     this.addFittingTabFacade.notifySelectorChange.subscribe((data) => {
       if (data.toLowerCase() === 'treeview') {

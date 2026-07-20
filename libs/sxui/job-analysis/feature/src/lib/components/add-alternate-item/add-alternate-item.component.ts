@@ -9,7 +9,7 @@ import { AltItemsSearchConfigFactory } from '../../search-config/alt-items-searc
   selector: 'mep-add-alternate-item',
   templateUrl: './add-alternate-item.component.html',
   styleUrls: ['./add-alternate-item.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class AddAlternateItemComponent implements OnInit {
   breadcrumbList: Breadcrumb[];

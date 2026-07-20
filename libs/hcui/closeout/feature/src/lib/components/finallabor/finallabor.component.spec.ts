@@ -10,12 +10,9 @@ describe('FinallaborComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [ FinallaborComponent, MockComponent(FinallaborcalculatorComponent) ],
-      providers: [
-        provideZoneChangeDetection()
-      ]
-    })
-    .compileComponents();
+      declarations: [FinallaborComponent, MockComponent(FinallaborcalculatorComponent)],
+      providers: [provideZoneChangeDetection()],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(FinallaborComponent);
     component = fixture.componentInstance;

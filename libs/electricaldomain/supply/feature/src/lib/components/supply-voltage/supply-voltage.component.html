@@ -1,58 +1,82 @@
 <ng-container *transloco="let t">
-  @let supplyWithOptions = {supply: supply$ | async, op1v: options1pV$ | async, op3v: options3pV$ | async };
-  @if(supplyWithOptions.supply && supplyWithOptions.op1v && supplyWithOptions.op3v) {
+  @let supplyWithOptions = { supply: supply$ | async, op1v: options1pV$ | async, op3v: options3pV$ | async };
+  @if (supplyWithOptions.supply && supplyWithOptions.op1v && supplyWithOptions.op3v) {
     <div class="common-content-area-section">
-      <label class="common-content-area-section-header-text">{{t('supply.connectionVoltage.supplyVoltage')}} (V)</label>
+      <label class="common-content-area-section-header-text"
+        >{{ t('supply.connectionVoltage.supplyVoltage') }} (V)</label
+      >
       <div class="supply-voltage-section">
         @if (supplyWithOptions.op3v.available) {
-<div class="modus-text-input" style="width: 106px" [class.disabled]="!isInputEnabledSignal()">
-          <div class="label-container">
-            <span style="display: flex; align-items: center; gap: 4px;">
-              <label class="label-text-normal">{{t('supply.voltage.phase')}} /</label>
-              <label class="label-text-normal" style="font-weight: 700;">{{t('supply.voltage.phase')}}</label>
-            </span> 
+          <div class="modus-text-input" style="width: 106px" [class.disabled]="!isInputEnabledSignal()">
+            <div class="label-container">
+              <span style="display: flex; align-items: center; gap: 4px">
+                <label class="label-text-normal">{{ t('supply.voltage.phase') }} /</label>
+                <label class="label-text-normal" style="font-weight: 700">{{ t('supply.voltage.phase') }}</label>
+              </span>
+            </div>
+            <div
+              class="input-container medium"
+              [class.error]="
+                !isVoltageValid(supplyWithOptions.supply.nominalThreePhaseVoltage ?? null, supplyWithOptions.op3v)
+              "
+            >
+              <input
+                id="ThreePhaseVoltage"
+                name="{{ ThreePhaseVoltageInputName }}"
+                type="number"
+                #threePhaseVoltageModel="ngModel"
+                [(ngModel)]="supplyWithOptions.supply.nominalThreePhaseVoltage"
+                (input)="onVoltageEditing(threePhaseVoltageModel, supplyWithOptions.op3v)"
+                (change)="on3pVoltageEditComplete(threePhaseVoltageModel.value, supplyWithOptions.op3v)"
+              />
+            </div>
+            @if (!isVoltageValid(supplyWithOptions.supply.nominalThreePhaseVoltage ?? null, supplyWithOptions.op3v)) {
+              <label class="sub-text error">
+                {{
+                  t('supply.voltage.error', {
+                    min: supplyWithOptions.op3v.minValue | number,
+                    max: supplyWithOptions.op3v.maxValue | number,
+                  })
+                }}
+              </label>
+            }
           </div>
-          <div class="input-container medium" 
-            [class.error]="!isVoltageValid(supplyWithOptions.supply.nominalThreePhaseVoltage ?? null, supplyWithOptions.op3v)"> 
-            <input id="ThreePhaseVoltage"
-              name="{{ThreePhaseVoltageInputName}}" 
-              type="number"
-              #threePhaseVoltageModel="ngModel"
-              [(ngModel)]="supplyWithOptions.supply.nominalThreePhaseVoltage"
-              (input)="onVoltageEditing(threePhaseVoltageModel, supplyWithOptions.op3v)"
-              (change)="on3pVoltageEditComplete(threePhaseVoltageModel.value, supplyWithOptions.op3v)" 
-            />
-          </div>
-          @if (!isVoltageValid(supplyWithOptions.supply.nominalThreePhaseVoltage ?? null, supplyWithOptions.op3v)) {
-<label class="sub-text error">
-            {{t('supply.voltage.error', {min: supplyWithOptions.op3v.minValue | number, max: supplyWithOptions.op3v.maxValue | number})}}
-          </label>
-}
-        </div>
-}
+        }
         <div class="modus-text-input" style="width: 106px" [class.disabled]="!isInputEnabledSignal()">
           <div class="label-container">
-            <span style="display: flex; align-items: center; gap: 4px;">
-              <label class="label-text-normal">{{t('supply.voltage.phase')}} /</label>
-              <label class="label-text-normal" style="font-weight: 700; width: 20px;">{{t('supply.voltage.neutral')}}</label>
+            <span style="display: flex; align-items: center; gap: 4px">
+              <label class="label-text-normal">{{ t('supply.voltage.phase') }} /</label>
+              <label class="label-text-normal" style="font-weight: 700; width: 20px">{{
+                t('supply.voltage.neutral')
+              }}</label>
             </span>
           </div>
-          <div class="input-container medium" 
-            [class.error]="!isVoltageValid(supplyWithOptions.supply.nominalSinglePhaseVoltage ?? null, supplyWithOptions.op1v)">
-            <input id="SinglePhaseVoltageInputName"
-              name="{{SinglePhaseVoltageInputName}}"
+          <div
+            class="input-container medium"
+            [class.error]="
+              !isVoltageValid(supplyWithOptions.supply.nominalSinglePhaseVoltage ?? null, supplyWithOptions.op1v)
+            "
+          >
+            <input
+              id="SinglePhaseVoltageInputName"
+              name="{{ SinglePhaseVoltageInputName }}"
               type="number"
               #singlePhaseVoltageModel="ngModel"
-              [(ngModel)]="supplyWithOptions.supply.nominalSinglePhaseVoltage" 
-              (input)="onVoltageEditing(singlePhaseVoltageModel, supplyWithOptions.op1v )" 
-              (change)="on1pVoltageEditComplete(singlePhaseVoltageModel.value, supplyWithOptions.op1v )" 
-              />
+              [(ngModel)]="supplyWithOptions.supply.nominalSinglePhaseVoltage"
+              (input)="onVoltageEditing(singlePhaseVoltageModel, supplyWithOptions.op1v)"
+              (change)="on1pVoltageEditComplete(singlePhaseVoltageModel.value, supplyWithOptions.op1v)"
+            />
           </div>
           @if (!isVoltageValid(supplyWithOptions.supply.nominalSinglePhaseVoltage ?? null, supplyWithOptions.op1v)) {
-<label class="sub-text error">
-            {{t('supply.voltage.error', {min: supplyWithOptions.op1v.minValue | number, max: supplyWithOptions.op1v.maxValue | number})}}
-          </label>
-}
+            <label class="sub-text error">
+              {{
+                t('supply.voltage.error', {
+                  min: supplyWithOptions.op1v.minValue | number,
+                  max: supplyWithOptions.op1v.maxValue | number,
+                })
+              }}
+            </label>
+          }
         </div>
       </div>
     </div>

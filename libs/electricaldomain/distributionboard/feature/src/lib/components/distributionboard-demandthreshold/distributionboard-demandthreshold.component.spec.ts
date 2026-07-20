@@ -8,7 +8,7 @@ import { of } from 'rxjs';
 import { signal, provideZoneChangeDetection } from '@angular/core';
 
 describe('DistributionboardDemandthresholdComponent', () => {
-    let component: DistributionboardDemandthresholdComponent;
+  let component: DistributionboardDemandthresholdComponent;
   let fixture: ComponentFixture<DistributionboardDemandthresholdComponent>;
 
   let numberOptions = {
@@ -21,9 +21,8 @@ describe('DistributionboardDemandthresholdComponent', () => {
     decimalPlaces: 2,
     selectAlternativeStep: 1,
     preferredAlternativeValue: 1,
-    additionalInfo: ''
-  }
-
+    additionalInfo: '',
+  };
 
   let manualDiversityNumberOptions = {
     available: true,
@@ -35,8 +34,8 @@ describe('DistributionboardDemandthresholdComponent', () => {
     decimalPlaces: 2,
     selectAlternativeStep: 1,
     preferredAlternativeValue: 0,
-    additionalInfo: ''
-  }
+    additionalInfo: '',
+  };
   let loadNumberOptions = {
     available: true,
     notAvailableReason: '',
@@ -47,8 +46,8 @@ describe('DistributionboardDemandthresholdComponent', () => {
     decimalPlaces: 2,
     selectAlternativeStep: 1,
     preferredAlternativeValue: 1,
-    additionalInfo: ''
-  }
+    additionalInfo: '',
+  };
   let powerFactorNumberOptions = {
     available: true,
     notAvailableReason: '',
@@ -59,8 +58,8 @@ describe('DistributionboardDemandthresholdComponent', () => {
     decimalPlaces: 2,
     selectAlternativeStep: 1,
     preferredAlternativeValue: 0,
-    additionalInfo: ''
-  }
+    additionalInfo: '',
+  };
   let thirdHarmoniocNumberOptions = {
     available: true,
     notAvailableReason: '',
@@ -71,8 +70,8 @@ describe('DistributionboardDemandthresholdComponent', () => {
     decimalPlaces: 2,
     selectAlternativeStep: 1,
     preferredAlternativeValue: 0,
-    additionalInfo: ''
-  }
+    additionalInfo: '',
+  };
 
   let diversityOptions = {
     diversityBreakdownByPhase: {
@@ -80,22 +79,21 @@ describe('DistributionboardDemandthresholdComponent', () => {
         manualDiversity: manualDiversityNumberOptions,
         loadCurrent: loadNumberOptions,
         powerFactor: powerFactorNumberOptions,
-        thirdHarmonic: thirdHarmoniocNumberOptions
+        thirdHarmonic: thirdHarmoniocNumberOptions,
       },
       singlePhaseB: {
         manualDiversity: manualDiversityNumberOptions,
         loadCurrent: loadNumberOptions,
         powerFactor: powerFactorNumberOptions,
-        thirdHarmonic: thirdHarmoniocNumberOptions
+        thirdHarmonic: thirdHarmoniocNumberOptions,
       },
       singlePhaseC: {
         manualDiversity: manualDiversityNumberOptions,
         loadCurrent: loadNumberOptions,
         powerFactor: powerFactorNumberOptions,
-        thirdHarmonic: thirdHarmoniocNumberOptions
-      }
-
-    }
+        thirdHarmonic: thirdHarmoniocNumberOptions,
+      },
+    },
   };
 
   let diversity = {
@@ -107,22 +105,21 @@ describe('DistributionboardDemandthresholdComponent', () => {
         manualDiversity: 1,
         loadCurrent: 10,
         powerFactor: 0.1,
-        thirdHarmonic: 75
+        thirdHarmonic: 75,
       },
       singlePhaseB: {
         manualDiversity: 1,
         loadCurrent: 4,
         powerFactor: 0.4,
-        thirdHarmonic: 15
+        thirdHarmonic: 15,
       },
       singlePhaseC: {
         manualDiversity: 1,
         loadCurrent: 89,
         powerFactor: 0.2,
-        thirdHarmonic: 25
-      }
-
-    }
+        thirdHarmonic: 25,
+      },
+    },
   };
 
   const dbFacadeStub = MockService(DistributionBoardFacade);
@@ -130,7 +127,7 @@ describe('DistributionboardDemandthresholdComponent', () => {
   dbFacadeStub.diversityOptions$ = of(diversityOptions);
   dbFacadeStub.isInputEnabledSignal = signal<boolean>(true);
   dbFacadeStub.diversityOptionsSignal = signal(diversityOptions);
-    
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
@@ -141,12 +138,10 @@ describe('DistributionboardDemandthresholdComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
-        })
+          },
+        }),
       ],
-      providers: [{ provide: DistributionBoardFacade, useFactory: () => dbFacadeStub },
-        provideZoneChangeDetection()
-      ],
+      providers: [{ provide: DistributionBoardFacade, useFactory: () => dbFacadeStub }, provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(DistributionboardDemandthresholdComponent);
@@ -174,17 +169,17 @@ describe('DistributionboardDemandthresholdComponent', () => {
   });
 
   it('should defined load diversity be true', () => {
-    let diversity = {diversityMode: DiversityMode.DefineLoad};
+    let diversity = { diversityMode: DiversityMode.DefineLoad };
     component.diversity = diversity;
     expect(component.isDefinedLoadDiversity()).toBe(true);
   });
 
   it('should defined load diversity be false', () => {
-    let diversity = {diversityMode: DiversityMode.Manual};
+    let diversity = { diversityMode: DiversityMode.Manual };
     component.diversity = diversity;
     expect(component.isDefinedLoadDiversity()).toBe(false);
   });
- 
+
   it('should update local demand threshold be called', () => {
     const localDemandThreshold = 100;
 
@@ -196,7 +191,7 @@ describe('DistributionboardDemandthresholdComponent', () => {
   });
 
   it('should update local demand threshold be called for invalid values', () => {
-    let localDemandThreshold = 1001; 
+    let localDemandThreshold = 1001;
     var spy = jest.spyOn(dbFacadeStub, 'updateLocalDemandThreshold');
     component.onLocalDemandThresholdEditComplete(localDemandThreshold, numberOptions);
     expect(spy).toHaveBeenCalled();
@@ -204,6 +199,6 @@ describe('DistributionboardDemandthresholdComponent', () => {
 
   it('should update local demand threshold not be called', () => {
     var errorMessage = component.getLocalDemandThresholdError('Local Demand Threshold', numberOptions);
-    expect(errorMessage).toBe("1 ≤ Local Demand Threshold ≤ 1,000");
+    expect(errorMessage).toBe('1 ≤ Local Demand Threshold ≤ 1,000');
   });
 });

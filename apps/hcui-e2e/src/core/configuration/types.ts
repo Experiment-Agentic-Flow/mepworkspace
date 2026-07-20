@@ -383,7 +383,7 @@ export interface ICreateCustomLibraryItemRequest {
     readonly laborHours: number;
     readonly laborQuantity: number;
     /** `"count"` or `"length"` — the count/length discriminator. */
-    readonly measureType: "count" | "length";
+    readonly measureType: 'count' | 'length';
     readonly labor2Hours: number;
     readonly labor3Hours: number;
     readonly necaNormal: number;
@@ -430,7 +430,7 @@ export const SCALE_TYPE_NO_SCALE = 4;
  * `IDocumentToConvert` payload before the real scale is applied via the
  * `Scales` create + `Drawings` scale-patch sequence.
  */
-export const NOT_SET_SCALE_ID = "Not Set";
+export const NOT_SET_SCALE_ID = 'Not Set';
 
 /**
  * Mirrors the product-side `Scale` interface
@@ -679,7 +679,7 @@ export interface IBeginConversionRequest {
 export interface IAddFavoriteAssemblyRequest {
   readonly description: string;
   readonly sourceIdentifier: string;
-  readonly source: "Assemblies";
+  readonly source: 'Assemblies';
   readonly itemProps: {
     readonly itemType: string;
   };

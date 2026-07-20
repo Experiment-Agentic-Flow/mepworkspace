@@ -4,35 +4,26 @@ import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
 import { UrlCellTemplateComponent } from './url-cell-template.component';
 
 @Component({
-  template: `
-    <dx-data-grid id="gridContainer" [dataSource]="dataSource">
-      <dxi-data-grid-column
-        dataField="website"
-        cellTemplate="urlCellTemplate"
-      ></dxi-data-grid-column>
-      <mep-url-cell-template></mep-url-cell-template>
-    </dx-data-grid>`,
-  standalone: false
+  template: ` <dx-data-grid id="gridContainer" [dataSource]="dataSource">
+    <dxi-data-grid-column dataField="website" cellTemplate="urlCellTemplate"></dxi-data-grid-column>
+    <mep-url-cell-template></mep-url-cell-template>
+  </dx-data-grid>`,
+  standalone: false,
 })
 class UrlWrapperComponent {
-  dataSource = [
-    { website: 'https://trimble.com' },
-    { website: null }
-  ];
+  dataSource = [{ website: 'https://trimble.com' }, { website: null }];
 }
 
 describe('UrlCellTemplateComponent', () => {
   let fixture: ComponentFixture<UrlWrapperComponent>;
 
-  beforeEach(
-    waitForAsync(() => {
-      TestBed.configureTestingModule({
-        imports: [DxDataGridModule, DxTemplateModule],
-        declarations: [UrlWrapperComponent, UrlCellTemplateComponent],
-        schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA]
-      }).compileComponents();
-    })
-  );
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      imports: [DxDataGridModule, DxTemplateModule],
+      declarations: [UrlWrapperComponent, UrlCellTemplateComponent],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA],
+    }).compileComponents();
+  }));
 
   it('should create', () => {
     fixture = TestBed.createComponent(UrlWrapperComponent);

@@ -12,7 +12,7 @@ import { getDistributionPreferences } from '../../+state/hangers.selectors';
   selector: 'mep-hangers-options',
   templateUrl: './options.component.html',
   styleUrls: ['./options.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class OptionsComponent implements OnInit {
   equalDistance: boolean;
@@ -24,17 +24,17 @@ export class OptionsComponent implements OnInit {
   }
 
   setPreferences() {
-    this.store.pipe(select(getDistributionPreferences)).subscribe(value => {
+    this.store.pipe(select(getDistributionPreferences)).subscribe((value) => {
       this.equalDistance = value.equalDistances;
       this.distanceFromFitting = value.distanceFromFitting + ' mm';
     });
   }
 
   updateEqualDistance(event: any) {
-    this.store.dispatch(UpdateEqualDistance({useEqualDistance: event.value}))
+    this.store.dispatch(UpdateEqualDistance({ useEqualDistance: event.value }));
   }
 
   updateDistanceFromFitting(event: any) {
-    this.store.dispatch(UpdateDistanceFromFitting({distance: parseFloat(event.value)}))
+    this.store.dispatch(UpdateDistanceFromFitting({ distance: parseFloat(event.value) }));
   }
 }

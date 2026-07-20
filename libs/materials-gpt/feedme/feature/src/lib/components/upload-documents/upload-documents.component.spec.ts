@@ -21,14 +21,8 @@ describe('UploadDocumentsComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      imports: [
-        UploadDocumentsComponent,
-        CommonModule,
-        DxDropDownButtonModule
-      ],
-      providers: [{ provide: MaterialsGptUploadsFacade, useValue: uploadsFacadeMock },
-        provideZoneChangeDetection()
-      ],
+      imports: [UploadDocumentsComponent, CommonModule, DxDropDownButtonModule],
+      providers: [{ provide: MaterialsGptUploadsFacade, useValue: uploadsFacadeMock }, provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(UploadDocumentsComponent);

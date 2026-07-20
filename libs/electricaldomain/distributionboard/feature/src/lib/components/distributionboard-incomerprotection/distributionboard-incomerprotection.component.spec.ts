@@ -25,24 +25,21 @@ describe('DistributionBoardIncomerProtectionComponent', () => {
       updateIsExemptFromEarthFaultSelectivityChecks: jest.fn(),
     };
     const mockService = {
-      saveProtectionEvent: new EventEmitter<void>()
+      saveProtectionEvent: new EventEmitter<void>(),
     };
 
     saveService = mockService as unknown as jest.Mocked<ProtectivedeviceSaveService>;
     navigationService = { showPdc: jest.fn() } as unknown as jest.Mocked<ProtectivedeviceSelectorNavigationService>;
 
     await TestBed.configureTestingModule({
-      imports: [
-        DistributionBoardIncomerProtectionComponent,
-        RouterModule.forRoot([])
-      ],
+      imports: [DistributionBoardIncomerProtectionComponent, RouterModule.forRoot([])],
       providers: [
         { provide: ProtectivedeviceFacade, useFactory: () => protectivedeviceFacadeStub },
         { provide: ProtectivedeviceSaveService, useValue: saveService },
         { provide: ProtectivedeviceSelectorNavigationService, useValue: navigationService },
         provideMockStore(),
-        provideZoneChangeDetection()
-      ]
+        provideZoneChangeDetection(),
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(DistributionBoardIncomerProtectionComponent);
@@ -66,7 +63,7 @@ describe('DistributionBoardIncomerProtectionComponent', () => {
     component.dbId = dbId;
     component.locationId = locationId;
 
-    component.ngOnInit()
+    component.ngOnInit();
     expect(protectivedeviceFacadeStub.handleNavigationAction).toHaveBeenCalledWith(projectId, dbId, locationId);
   });
 
@@ -124,7 +121,10 @@ describe('DistributionBoardIncomerProtectionComponent', () => {
     const deviceType = CircuitProtectionDeviceType.AddOnRcd;
     const event = { isExempt: true, deviceType: deviceType };
     component.onUpdateIsExemptFromEarthFaultSelectivityChecks(event);
-    expect(protectivedeviceFacadeStub.updateIsExemptFromEarthFaultSelectivityChecks).toHaveBeenCalledWith(event.isExempt, event.deviceType);
+    expect(protectivedeviceFacadeStub.updateIsExemptFromEarthFaultSelectivityChecks).toHaveBeenCalledWith(
+      event.isExempt,
+      event.deviceType
+    );
   });
 
   it('should saveDbIncomerProtection', () => {

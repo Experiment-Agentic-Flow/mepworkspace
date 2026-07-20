@@ -13,7 +13,11 @@ import { provideTranslocoLocale, TranslocoLocaleModule } from '@jsverse/transloc
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { OrderDetailsComponent } from '../../components/order-details/order-details.component';
 import { OrdersComponent } from './orders.component';
-import { defaultCustomButtonToolbarItem, MepToolbarComponent, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import {
+  defaultCustomButtonToolbarItem,
+  MepToolbarComponent,
+  MEPToolbarItem,
+} from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { OrderService, OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import {
   DeliveryMethodEnum,
@@ -24,7 +28,7 @@ import {
   Paginated,
   PhaseTypeEnum,
   ProgressStatusEnum,
-  ResolutionEnum
+  ResolutionEnum,
 } from '@hcworkspace/sxui/orders/model';
 import { OrderSelectionComponent } from '../../components/order-selection/order-selection.component';
 import { OrderItemsComponent } from '../../components/order-items/order-items.component';
@@ -32,7 +36,7 @@ import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service'
 import {
   defaultDialogOptions,
   MEPDialogOptions,
-  MepDialogService
+  MepDialogService,
 } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { BehaviorSubject, EMPTY, Observable, of, ReplaySubject, Subject } from 'rxjs';
@@ -42,13 +46,13 @@ import { StateService } from '../../application-services/state.service';
 import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { CivicAddress } from '@hcworkspace/shared/user-interface/mep-civic-address';
-import { PROCUREMENT_ORDER_BASE_URI } from "@hcworkspace/sxui/orders/tokens";
-import { ProcurementProjectResponse } from "@hcworkspace/sxui/procurement-projects/model";
-import { RelationshipResponse, RelationshipStatus } from "@hcworkspace/shared/content/distributor/management/model";
-import { OrderItemsCardComponent } from "../../components/order-items-card/order-items-card.component";
-import { OrderDetailsCardComponent } from "../../components/order-details-card/order-details-card.component";
+import { PROCUREMENT_ORDER_BASE_URI } from '@hcworkspace/sxui/orders/tokens';
+import { ProcurementProjectResponse } from '@hcworkspace/sxui/procurement-projects/model';
+import { RelationshipResponse, RelationshipStatus } from '@hcworkspace/shared/content/distributor/management/model';
+import { OrderItemsCardComponent } from '../../components/order-items-card/order-items-card.component';
+import { OrderDetailsCardComponent } from '../../components/order-details-card/order-details-card.component';
 import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { FeatureToggleData } from "@hcworkspace/shared/feature-flags/model";
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('OrdersComponent', () => {
@@ -130,7 +134,7 @@ describe('OrdersComponent', () => {
             uomQuantity: 100,
             quantity: 10,
             totalPrice: 10,
-          }
+          },
         },
       ],
       itemCount: 2,
@@ -159,7 +163,7 @@ describe('OrdersComponent', () => {
             quantity: 10,
             totalPrice: 10,
           },
-          resolution: ResolutionEnum.Accepted
+          resolution: ResolutionEnum.Accepted,
         },
         {
           id: 'id-2',
@@ -179,7 +183,7 @@ describe('OrdersComponent', () => {
             quantity: 10,
             totalPrice: 11,
           },
-          resolution: ResolutionEnum.Declined
+          resolution: ResolutionEnum.Declined,
         },
       ],
       itemCount: 2,
@@ -189,17 +193,17 @@ describe('OrdersComponent', () => {
     } as Paginated<OrderLineResponse>;
 
     mockSelectedProject = {
-      id: "id",
-      name: "name",
-      rootId: "rootId",
+      id: 'id',
+      name: 'name',
+      rootId: 'rootId',
       procurement: {
-        erpJobCode: "erpJobCode",
-        estimator: "estimator",
-        projectManager: "projectManager",
-        accountProjectId: "accountProjectId",
-        internalProjectId: "internalProjectId",
-        suppliers: []
-      }
+        erpJobCode: 'erpJobCode',
+        estimator: 'estimator',
+        projectManager: 'projectManager',
+        accountProjectId: 'accountProjectId',
+        internalProjectId: 'internalProjectId',
+        suppliers: [],
+      },
     } as ProcurementProjectResponse;
 
     mockRelationships = {
@@ -209,26 +213,26 @@ describe('OrdersComponent', () => {
           distributor: {
             id: 'distributor-id-1',
             name: 'Distributor one',
-            url: 'url-test'
+            url: 'url-test',
           },
           status: RelationshipStatus.Approved,
-          erpVendorCode: '1234'
+          erpVendorCode: '1234',
         },
         {
           id: '2',
           distributor: {
             id: 'distributor-id-2',
             name: 'Distributor two',
-            url: 'url-test'
+            url: 'url-test',
           },
-          status: RelationshipStatus.Approved
-        }
+          status: RelationshipStatus.Approved,
+        },
       ],
       totalItems: 2,
       totalPages: 1,
       itemCount: 2,
       pageNumber: 1,
-      pageSize: 25
+      pageSize: 25,
     } as Paginated<RelationshipResponse>;
 
     const projectsFacadeStub = MockService(SxuiProjectsFacade, {
@@ -279,12 +283,12 @@ describe('OrdersComponent', () => {
       relationships$: EMPTY,
       sessionToken$: EMPTY,
       getProject: () => mockSelectedProject,
-      loadRelationships:() => {},
+      loadRelationships: () => {},
       loadContacts: () => {},
       loadErpRegistrations: () => {},
       updateBomLine: () => {},
       createHubConnection: () => {},
-      stopExistingHubConnection: () => {}
+      stopExistingHubConnection: () => {},
     });
 
     const ordersTranslocoLoadServiceStub = MockService(OrdersTranslocoLoadService, {
@@ -310,7 +314,7 @@ describe('OrdersComponent', () => {
       calculateOrderLineTotalPrice: () => EMPTY,
       deleteOrder: () => EMPTY,
       updateOrder: () => EMPTY,
-      sendOrder: () => EMPTY
+      sendOrder: () => EMPTY,
     });
 
     const featureFlagsApiStub = <any>{
@@ -323,10 +327,11 @@ describe('OrdersComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        TranslocoLocaleModule, RouterTestingModule
+        TranslocoLocaleModule,
+        RouterTestingModule,
       ],
       declarations: [
         OrdersComponent,
@@ -353,7 +358,7 @@ describe('OrdersComponent', () => {
         { provide: PROCUREMENT_ORDER_BASE_URI, useFactory: () => 'http://procurementorder' },
         provideMockActions(() => actions$),
         provideTranslocoLocale(),
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   }));
@@ -819,7 +824,7 @@ describe('OrdersComponent', () => {
         ordersFacade.order$ = of({ status: { value: OrderStatusEnum.Draft } } as OrderResponse);
         ordersFacade.saveOrder = jasmine.createSpy('saveOrder');
         const orderDetailsChangedSpy = spyOn(ordersFacade, 'orderDetailsChanged');
-        stateService.sessionToken$ = of<SessionToken>({"name": "Trimble Tech"} as SessionToken);
+        stateService.sessionToken$ = of<SessionToken>({ name: 'Trimble Tech' } as SessionToken);
 
         initComponent();
         component['setupToolbar']();
@@ -837,7 +842,7 @@ describe('OrdersComponent', () => {
         const now = new Date();
 
         expect(component.order.lastModified.toTimeString()).toEqual(now.toTimeString());
-        expect(component.order.modifiedBy).toEqual("Trimble Tech");
+        expect(component.order.modifiedBy).toEqual('Trimble Tech');
         expect(orderDetailsChangedSpy).toHaveBeenCalledTimes(1);
       });
     });
@@ -920,7 +925,7 @@ describe('OrdersComponent', () => {
         component.order.requiredByDate = new Date('0001-01-01T00:00:00Z');
         saveToolbarItem.itemClicked(null);
 
-        expect(component.order.requiredByDate).toEqual(null)
+        expect(component.order.requiredByDate).toEqual(null);
       });
 
       [PhaseTypeEnum.Order, PhaseTypeEnum.Quote].forEach((phaseType) => {
@@ -1103,7 +1108,7 @@ describe('OrdersComponent', () => {
       it('should send order when it was successfully saved', () => {
         initComponent();
         component['setupToolbar']();
-        const sendOrderSpy = spyOn((component as any), 'sendOrder');
+        const sendOrderSpy = spyOn(component as any, 'sendOrder');
         fixture.detectChanges();
 
         component.onOrderDetailsValidationChanged({ isValid: true });
@@ -1358,7 +1363,7 @@ describe('OrdersComponent', () => {
         ordersFacade.isSendOrderSuccess$ = sendSuccessSubject.asObservable();
         ordersFacade.activeOrderLines$ = orderLinesSubject.asObservable();
         ordersFacade.sendOrder = jasmine.createSpy('sendOrder');
-        stateService.sessionToken$ = of<SessionToken>({"name": "Trimble Tech"} as SessionToken);
+        stateService.sessionToken$ = of<SessionToken>({ name: 'Trimble Tech' } as SessionToken);
 
         initComponent();
         component['setupToolbar']();
@@ -1377,7 +1382,7 @@ describe('OrdersComponent', () => {
         const now = new Date();
 
         expect(component.order.lastModified.toTimeString()).toEqual(now.toTimeString());
-        expect(component.order.modifiedBy).toEqual("Trimble Tech");
+        expect(component.order.modifiedBy).toEqual('Trimble Tech');
         expect(ordersFacade.orderDetailsChanged).toHaveBeenCalledTimes(1);
       });
 
@@ -1817,7 +1822,7 @@ describe('OrdersComponent', () => {
 
             dialogConfirmation = new Subject<boolean>();
             dialogService = TestBed.inject(MepDialogService);
-              spyOn(dialogService, 'customDialog').and.returnValue({
+            spyOn(dialogService, 'customDialog').and.returnValue({
               afterClosed$: dialogConfirmation.asObservable(),
             });
 
@@ -1854,7 +1859,7 @@ describe('OrdersComponent', () => {
             OrderStatusEnum.Draft,
             OrderStatusEnum.Ordered,
             OrderStatusEnum.Resubmitted,
-            OrderStatusEnum.Submitted
+            OrderStatusEnum.Submitted,
           ].forEach((status) => {
             it('should not be visible when status of order is not changes pending', () => {
               mockOrder.status = { value: status };
@@ -1987,8 +1992,6 @@ describe('OrdersComponent', () => {
             dialogConfirmation.next(true);
             isSaveOrderFailure.next(true);
 
-
-
             expect(ordersFacade.deleteOrderLine).not.toHaveBeenCalled();
             expect(ordersFacade.saveOrder).toHaveBeenCalled();
             expect(toastService.error).toHaveBeenCalled();
@@ -2048,7 +2051,6 @@ describe('OrdersComponent', () => {
         //});
         //});
       });
-
 
       describe('Click', () => {
         it('should validate the order/quote details before sending', () => {
@@ -2188,7 +2190,10 @@ describe('OrdersComponent', () => {
           sendSuccessSubject.next(true);
           fixture.detectChanges();
 
-          expect(toastService.success).toHaveBeenCalledWith(`Send ${phaseType} Success`, `send${phaseType}ToastSuccess`);
+          expect(toastService.success).toHaveBeenCalledWith(
+            `Send ${phaseType} Success`,
+            `send${phaseType}ToastSuccess`
+          );
         });
 
         it(`should show toast message when click on confirm ${phaseType.toLowerCase}`, () => {
@@ -2211,7 +2216,10 @@ describe('OrdersComponent', () => {
           sendSuccessSubject.next(true);
           fixture.detectChanges();
 
-          expect(toastService.success).toHaveBeenCalledWith(`${phaseType} successfully confirmed`, `send${phaseType}ToastSuccess`);
+          expect(toastService.success).toHaveBeenCalledWith(
+            `${phaseType} successfully confirmed`,
+            `send${phaseType}ToastSuccess`
+          );
         });
       });
     });
@@ -2278,7 +2286,7 @@ describe('OrdersComponent', () => {
       ordersFacade.order$ = of({
         isDigital: true,
         status: { value: OrderStatusEnum.ChangesPending },
-        phaseType: PhaseTypeEnum.Order
+        phaseType: PhaseTypeEnum.Order,
       } as OrderResponse);
       initComponent();
       component['setupToolbar']();
@@ -2334,9 +2342,9 @@ describe('OrdersComponent', () => {
         ...mockOrderLinesResponse.items[0],
         resolution: ResolutionEnum.NoAction,
         responsePricing: {
-            ...mockOrderLinesResponse.items[0].responsePricing,
-            totalPrice: 11
-        }
+          ...mockOrderLinesResponse.items[0].responsePricing,
+          totalPrice: 11,
+        },
       };
       ordersFacade.orderLines$ = of(mockOrderLinesResponse);
 
@@ -2363,8 +2371,8 @@ describe('OrdersComponent', () => {
       ordersFacade.order$ = of({
         isDigital: false,
         status: { value: OrderStatusEnum.ChangesPending },
-        phaseType: PhaseTypeEnum.Quote
-      } as OrderResponse );
+        phaseType: PhaseTypeEnum.Quote,
+      } as OrderResponse);
 
       initComponent();
       component['setupToolbar']();
@@ -2381,8 +2389,8 @@ describe('OrdersComponent', () => {
       ordersFacade.order$ = of({
         isDigital: true,
         status: { value: OrderStatusEnum.ChangesPending },
-        phaseType: PhaseTypeEnum.Quote
-      } as OrderResponse );
+        phaseType: PhaseTypeEnum.Quote,
+      } as OrderResponse);
 
       initComponent();
       component['setupToolbar']();
@@ -2394,34 +2402,34 @@ describe('OrdersComponent', () => {
       expect(emit).toBeFalsy();
     });
 
-  [
-    { order: { isDigital: true, status: { value: OrderStatusEnum.Draft } } as OrderResponse },
-    { order: { isDigital: true, status: { value: OrderStatusEnum.Ordered } } as OrderResponse },
-    { order: { isDigital: true, status: { value: OrderStatusEnum.Submitted } } as OrderResponse },
-    { order: { isDigital: true, status: { value: OrderStatusEnum.Declined } } as OrderResponse },
-  ].forEach((testData) => {
-  it('should be not visible if order has status not changes pending and is digital', () => {
-    const ordersFacade = TestBed.inject(OrdersFacade);
-    ordersFacade.order$ = of(testData.order as OrderResponse);
+    [
+      { order: { isDigital: true, status: { value: OrderStatusEnum.Draft } } as OrderResponse },
+      { order: { isDigital: true, status: { value: OrderStatusEnum.Ordered } } as OrderResponse },
+      { order: { isDigital: true, status: { value: OrderStatusEnum.Submitted } } as OrderResponse },
+      { order: { isDigital: true, status: { value: OrderStatusEnum.Declined } } as OrderResponse },
+    ].forEach((testData) => {
+      it('should be not visible if order has status not changes pending and is digital', () => {
+        const ordersFacade = TestBed.inject(OrdersFacade);
+        ordersFacade.order$ = of(testData.order as OrderResponse);
 
-    initComponent();
-    component['setupToolbar']();
+        initComponent();
+        component['setupToolbar']();
 
-    let emit: boolean;
-    const applyChangesButton = component.ordersToolbarItems.find((x) => x.id === 'applyChangesButton');
-    applyChangesButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
+        let emit: boolean;
+        const applyChangesButton = component.ordersToolbarItems.find((x) => x.id === 'applyChangesButton');
+        applyChangesButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
 
-    expect(emit).toBeTruthy();
-  });
- });
+        expect(emit).toBeTruthy();
+      });
+    });
 
- it('should dispatch success action if you click button and no resolution is accepted', () => {
-    const ordersFacade = TestBed.inject(OrdersFacade);
-    ordersFacade.order$ = of({
-       id: '1',
-       bomId: '1',
-       isDigital: true,
-       status: { value: OrderStatusEnum.ChangesPending },
+    it('should dispatch success action if you click button and no resolution is accepted', () => {
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      ordersFacade.order$ = of({
+        id: '1',
+        bomId: '1',
+        isDigital: true,
+        status: { value: OrderStatusEnum.ChangesPending },
       } as OrderResponse);
       mockOrderLinesResponse.items[0].resolution = ResolutionEnum.Declined;
       mockOrderLinesResponse.items[1].resolution = ResolutionEnum.Declined;
@@ -2442,9 +2450,9 @@ describe('OrdersComponent', () => {
 
       expect(toastService.success).toHaveBeenCalledWith('Changes successfully applied', null, 1000);
       expect(router.navigate).toHaveBeenCalledWith([`/bom/1`]);
-  });
+    });
 
-  it('should dispatch success action if you click the button', () => {
+    it('should dispatch success action if you click the button', () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
       ordersFacade.order$ = of({
         id: '1',
@@ -2479,9 +2487,9 @@ describe('OrdersComponent', () => {
       expect(stateService.updateBomLine).toHaveBeenCalled();
       expect(toastService.success).toHaveBeenCalledWith('Changes successfully applied', null, 1000);
       expect(router.navigate).toHaveBeenCalledWith([`/bom/1`]);
-  });
+    });
 
-  it('should dispatch failure action if you click button', () => {
+    it('should dispatch failure action if you click button', () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
       ordersFacade.order$ = of({
         id: '1',
@@ -2495,7 +2503,10 @@ describe('OrdersComponent', () => {
       mockOrderLinesResponse.items[1].resolution = ResolutionEnum.Accepted;
       ordersFacade.orderLines$ = of(mockOrderLinesResponse);
 
-      mockTranslateObject('orders.applyChanges.applyChangesFailure', 'Failed to apply pricing updates, please try again');
+      mockTranslateObject(
+        'orders.applyChanges.applyChangesFailure',
+        'Failed to apply pricing updates, please try again'
+      );
       initComponent();
       component['setupToolbar']();
 
@@ -2561,10 +2572,14 @@ describe('OrdersComponent', () => {
   describe('Breadcrumbs', () => {
     [PhaseTypeEnum.Order, PhaseTypeEnum.Quote].forEach((phaseType) => {
       it('should setup breadcrumbs with current page name', () => {
-        const pageName = phaseType === PhaseTypeEnum.Quote ? 'quoting' : 'ordering'
+        const pageName = phaseType === PhaseTypeEnum.Quote ? 'quoting' : 'ordering';
         mockTranslateObject(`orders.${pageName}`, pageName);
         const ordersFacade = TestBed.inject(OrdersFacade);
-        ordersFacade.order$ = of({ id: '1', status: { value: OrderStatusEnum.Draft }, phaseType: phaseType } as OrderResponse);
+        ordersFacade.order$ = of({
+          id: '1',
+          status: { value: OrderStatusEnum.Draft },
+          phaseType: phaseType,
+        } as OrderResponse);
         ordersFacade.ordersBreadcrumbs$ = of([
           {
             path: '/orders',
@@ -2593,7 +2608,6 @@ describe('OrdersComponent', () => {
         ]);
       });
     });
-
   });
 
   describe('CanDeactivate', () => {
@@ -2692,7 +2706,7 @@ describe('OrdersComponent', () => {
       expect(ordersFacade.orderSelected).toHaveBeenCalledWith('1');
     });
 
-    [true, false].forEach(afterClosed => {
+    [true, false].forEach((afterClosed) => {
       it('should show unsaved changes dialog for submitted order', () => {
         const dialogService = TestBed.inject(MepDialogService);
         spyOn(dialogService, 'customDialog').and.returnValue({ afterClosed$: of(afterClosed) });
@@ -2729,7 +2743,7 @@ describe('OrdersComponent', () => {
       component.isSubmitted = true;
       const ordersFacade = TestBed.inject(OrdersFacade);
       const toastService = TestBed.inject(MepToastService);
-      const toastServiceSpy = toastService.success = jasmine.createSpy('success');
+      const toastServiceSpy = (toastService.success = jasmine.createSpy('success'));
       const saveSuccessSubject = new Subject<any>();
       spyOn(ordersFacade, 'saveOrder');
       ordersFacade.isSaveOrderSuccess$ = saveSuccessSubject.asObservable();
@@ -2749,7 +2763,7 @@ describe('OrdersComponent', () => {
       component.isSubmitted = true;
       const ordersFacade = TestBed.inject(OrdersFacade);
       const toastService = TestBed.inject(MepToastService);
-      const toastServiceSpy = toastService.error = jasmine.createSpy('error');
+      const toastServiceSpy = (toastService.error = jasmine.createSpy('error'));
       const isSaveOrderFailureSubject = new Subject<any>();
       spyOn(ordersFacade, 'saveOrder');
       ordersFacade.isSaveOrderFailure$ = isSaveOrderFailureSubject.asObservable();
@@ -2853,8 +2867,8 @@ describe('OrdersComponent', () => {
       fixture.detectChanges();
 
       const orderItemsCardComponent = fixture.debugElement
-          .query(By.directive(OrderItemsCardComponent))
-          .injector.get(OrderItemsCardComponent);
+        .query(By.directive(OrderItemsCardComponent))
+        .injector.get(OrderItemsCardComponent);
 
       component.orderItemsCardComponent = orderItemsCardComponent;
 
@@ -2872,8 +2886,8 @@ describe('OrdersComponent', () => {
       fixture.detectChanges();
 
       const orderDetailsCardComponent = fixture.debugElement
-          .query(By.directive(OrderDetailsCardComponent))
-          .injector.get(OrderDetailsCardComponent);
+        .query(By.directive(OrderDetailsCardComponent))
+        .injector.get(OrderDetailsCardComponent);
 
       component.orderDetailsCardComponent = orderDetailsCardComponent;
 
@@ -2891,8 +2905,8 @@ describe('OrdersComponent', () => {
       fixture.detectChanges();
 
       const orderDetailsComponent = fixture.debugElement
-          .query(By.directive(OrderDetailsComponent))
-          .injector.get(OrderDetailsComponent);
+        .query(By.directive(OrderDetailsComponent))
+        .injector.get(OrderDetailsComponent);
 
       component.orderDetailsComponent = orderDetailsComponent;
 
@@ -3007,7 +3021,7 @@ describe('OrdersComponent', () => {
     it('should setup Order Lines', () => {
       const fixture = TestBed.createComponent(OrdersComponent);
       component = fixture.componentInstance;
-      component.order = {...mockOrder, id: 'id-1'};
+      component.order = { ...mockOrder, id: 'id-1' };
       const orderService = TestBed.inject(OrderService);
       mockOrderLinesResponse.totalPages = 5;
       spyOn(orderService, 'getOrderLinesByOrderId').withArgs('id-1').and.returnValue(of(mockOrderLinesResponse));
@@ -3055,7 +3069,6 @@ describe('OrdersComponent', () => {
     });
   });
 
-
   describe('setup vendorCode, erpJobCode', () => {
     const currentDate = new Date();
     const futureDate = new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate() + 1);
@@ -3064,86 +3077,81 @@ describe('OrdersComponent', () => {
     let mockDeliveryAddress: CivicAddress;
 
     mockBillingAddress = {
-      address1: "billing-address-1",
-      address2: "billing-address-2",
-      stateProvince: "billing-state",
-      city: "billing-city",
-      postalCode: "billing-postalCode",
-      country: "billing-country"
+      address1: 'billing-address-1',
+      address2: 'billing-address-2',
+      stateProvince: 'billing-state',
+      city: 'billing-city',
+      postalCode: 'billing-postalCode',
+      country: 'billing-country',
     } as CivicAddress;
 
     mockDeliveryAddress = {
-      address1: "delivery-address-1",
-      address2: "delivery-address-2",
-      stateProvince: "delivery-state",
-      city: "delivery-city",
-      postalCode: "delivery-postalCode",
-      country: "delivery-country"
+      address1: 'delivery-address-1',
+      address2: 'delivery-address-2',
+      stateProvince: 'delivery-state',
+      city: 'delivery-city',
+      postalCode: 'delivery-postalCode',
+      country: 'delivery-country',
     } as CivicAddress;
 
-    [
-      null,
-      '',
-      undefined
-    ].forEach((erpJobCode) =>
-        it('should update the erpJobCode value from form with the erpJobCod from project procurement', () => {
-          const mockOrder = {
-            accountNumber: 'account-no-1',
-            billing: mockBillingAddress,
-            bomName: 'bom-name-1',
-            contactEmails: ['contact-email-1'],
-            erpSync: mockErp,
-            id: 'id-1',
-            internalNotes: 'internal-notes-1',
-            isDigital: false,
-            isEmailToSupplier: false,
-            projectName: 'project-name-1',
-            projectId: 'project-id-1',
-            number: 'purchase-order-no-1',
-            requiredByDate: futureDate,
-            delivery: mockDeliveryAddress,
-            status: {value: OrderStatusEnum.Ordered},
-            supplierId: 'supplier-id',
-            supplierName: 'supplier-name-1',
-            totalCost: 1000,
-            totalQuantity: 10,
-            lastModified: new Date(),
-            phaseType: "Order",
-            deliveryMethod: DeliveryMethodEnum.Delivery
-          } as OrderResponse;
-          const fixture = TestBed.createComponent(OrdersComponent);
-          const component = fixture.componentInstance;
-          const stateService = TestBed.inject(StateService);
-          const ordersFacade = TestBed.inject(OrdersFacade);
+    [null, '', undefined].forEach((erpJobCode) =>
+      it('should update the erpJobCode value from form with the erpJobCod from project procurement', () => {
+        const mockOrder = {
+          accountNumber: 'account-no-1',
+          billing: mockBillingAddress,
+          bomName: 'bom-name-1',
+          contactEmails: ['contact-email-1'],
+          erpSync: mockErp,
+          id: 'id-1',
+          internalNotes: 'internal-notes-1',
+          isDigital: false,
+          isEmailToSupplier: false,
+          projectName: 'project-name-1',
+          projectId: 'project-id-1',
+          number: 'purchase-order-no-1',
+          requiredByDate: futureDate,
+          delivery: mockDeliveryAddress,
+          status: { value: OrderStatusEnum.Ordered },
+          supplierId: 'supplier-id',
+          supplierName: 'supplier-name-1',
+          totalCost: 1000,
+          totalQuantity: 10,
+          lastModified: new Date(),
+          phaseType: 'Order',
+          deliveryMethod: DeliveryMethodEnum.Delivery,
+        } as OrderResponse;
+        const fixture = TestBed.createComponent(OrdersComponent);
+        const component = fixture.componentInstance;
+        const stateService = TestBed.inject(StateService);
+        const ordersFacade = TestBed.inject(OrdersFacade);
 
-          mockOrder.erpSync = {
-            erpJobCode: erpJobCode
-          } as ErpSync;
-          ordersFacade.isLoadOrderSuccess$ = of({orderResponse: mockOrder} as any);
-          stateService.selectedProject$ = of({
-            id: "id",
-            name: "name",
-            rootId: "rootId",
-            procurement: {
-              erpJobCode: "erpJobCode",
-              estimator: "estimator",
-              projectManager: "projectManager",
-              accountProjectId: "accountProjectId",
-              internalProjectId: "internalProjectId",
-              suppliers: []
-            }
-          });
-          stateService.relationships$ = of({...mockRelationships, totalPages: 2});
-          spyOn(stateService, 'loadRelationships');
-          spyOn(stateService, 'loadContacts');
+        mockOrder.erpSync = {
+          erpJobCode: erpJobCode,
+        } as ErpSync;
+        ordersFacade.isLoadOrderSuccess$ = of({ orderResponse: mockOrder } as any);
+        stateService.selectedProject$ = of({
+          id: 'id',
+          name: 'name',
+          rootId: 'rootId',
+          procurement: {
+            erpJobCode: 'erpJobCode',
+            estimator: 'estimator',
+            projectManager: 'projectManager',
+            accountProjectId: 'accountProjectId',
+            internalProjectId: 'internalProjectId',
+            suppliers: [],
+          },
+        });
+        stateService.relationships$ = of({ ...mockRelationships, totalPages: 2 });
+        spyOn(stateService, 'loadRelationships');
+        spyOn(stateService, 'loadContacts');
 
-          component.setupVendorCode();
-          fixture.detectChanges();
+        component.setupVendorCode();
+        fixture.detectChanges();
 
-          expect(component.erpJobCode).toEqual('erpJobCode');
-        })
+        expect(component.erpJobCode).toEqual('erpJobCode');
+      })
     );
-
 
     it("should setup vendorCode when it's present in order response", fakeAsync(() => {
       const fixture = TestBed.createComponent(OrdersComponent);
@@ -3152,12 +3160,12 @@ describe('OrdersComponent', () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
       mockOrder = {
         ...mockOrder,
-        phaseType: "Quote",
+        phaseType: 'Quote',
         erpSync: {
-          vendorCode: 'vendorCode'
-        } as ErpSync
+          vendorCode: 'vendorCode',
+        } as ErpSync,
       };
-      ordersFacade.isLoadOrderSuccess$ = of({orderResponse: mockOrder} as any);
+      ordersFacade.isLoadOrderSuccess$ = of({ orderResponse: mockOrder } as any);
       stateService.relationships$ = of(mockRelationships);
       spyOn(stateService, 'loadRelationships');
       spyOn(stateService, 'loadContacts');
@@ -3174,10 +3182,10 @@ describe('OrdersComponent', () => {
       const component = fixture.componentInstance;
 
       mockOrder.erpSync = {
-        erpJobCode: '1234'
+        erpJobCode: '1234',
       } as ErpSync;
 
-      ordersFacade.isLoadOrderSuccess$ = of({orderResponse: mockOrder} as any);
+      ordersFacade.isLoadOrderSuccess$ = of({ orderResponse: mockOrder } as any);
 
       component.setupVendorCode();
       fixture.detectChanges();
@@ -3220,5 +3228,4 @@ describe('OrdersComponent', () => {
       expect(component.newQuoteOrderUI).toBeTrue();
     });
   });
-
 });

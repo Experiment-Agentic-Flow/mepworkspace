@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { ElectricaldomainCableFeatureModule } from './electricaldomain-cable-feature.module';
 
 describe('ElectricaldomainCableFeatureModule', () => {
-  beforeEach(async() => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [ElectricaldomainCableFeatureModule],
     }).compileComponents();

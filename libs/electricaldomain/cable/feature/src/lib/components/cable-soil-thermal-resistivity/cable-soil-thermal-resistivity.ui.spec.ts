@@ -1,9 +1,16 @@
 import { provideZoneChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { CableFacade, InGroundProperties, InGroundPropertiesOptions } from '@hcworkspace/electricaldomain/cable/data-access';
+import {
+  CableFacade,
+  InGroundProperties,
+  InGroundPropertiesOptions,
+} from '@hcworkspace/electricaldomain/cable/data-access';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { ElectableNumberWithOptions, NumberWithOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import {
+  ElectableNumberWithOptions,
+  NumberWithOptions,
+} from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { of } from 'rxjs';
 import { defNumberOptions, soilThermalResistivityNumberOptions } from '../../../test-setup';
 import { CableSoilThermalResistivityUi } from './cable-soil-thermal-resistivity.ui';
@@ -12,16 +19,16 @@ import { EVENT_ED_COMPONENT_CHANGE_CABLE } from 'libs/electricaldomain/common/da
 describe('CableSoilThermalResistivityUi', () => {
   let component: CableSoilThermalResistivityUi;
   let fixture: ComponentFixture<CableSoilThermalResistivityUi>;
-  let inGrdProp : InGroundProperties = {
+  let inGrdProp: InGroundProperties = {
     depthOfLay: 0,
     shouldOverrideCd: false,
     overrideCd: 0,
     soilThermalResistivity: 0,
     shouldOverrideCs: false,
-    overrideCs: 0
-  }
+    overrideCs: 0,
+  };
 
-  let inGrdOpts : InGroundPropertiesOptions = {
+  let inGrdOpts: InGroundPropertiesOptions = {
     depthOfLay: {
       minValue: 0,
       minValueInclusive: false,
@@ -32,11 +39,11 @@ describe('CableSoilThermalResistivityUi', () => {
       decimalPlaces: 0,
       selectAlternativeStep: 1,
       preferredAlternativeValue: 0,
-      additionalInfo: ''
+      additionalInfo: '',
     },
     shouldOverrideCd: {
       available: false,
-      notAvailableReason: ''
+      notAvailableReason: '',
     },
     overrideCd: {
       minValue: 0,
@@ -48,7 +55,7 @@ describe('CableSoilThermalResistivityUi', () => {
       decimalPlaces: 0,
       selectAlternativeStep: 1,
       preferredAlternativeValue: 0,
-      additionalInfo: ''
+      additionalInfo: '',
     },
     calculatedCd: 0,
     soilThermalResistivity: {
@@ -61,11 +68,11 @@ describe('CableSoilThermalResistivityUi', () => {
       decimalPlaces: 0,
       selectAlternativeStep: 1,
       preferredAlternativeValue: 0,
-      additionalInfo: ''
+      additionalInfo: '',
     },
     shouldOverrideCs: {
       available: false,
-      notAvailableReason: ''
+      notAvailableReason: '',
     },
     overrideCs: {
       minValue: 0,
@@ -77,33 +84,37 @@ describe('CableSoilThermalResistivityUi', () => {
       decimalPlaces: 0,
       selectAlternativeStep: 1,
       preferredAlternativeValue: 0,
-      additionalInfo: ''
+      additionalInfo: '',
     },
     soilThermalResistivitySelOptions: {
       availableOptions: [],
       available: false,
-      notAvailableReason: ''
+      notAvailableReason: '',
     },
     calculatedCs: 0,
-    showSoilResistivityDropDown: false
-  }
+    showSoilResistivityDropDown: false,
+  };
 
   let cableFacade: Partial<CableFacade> = {
-    inGroudProperties$ : of(inGrdProp),
-    fetchedInGroundPropertiesOptions$ : of(inGrdOpts),
-    fetchedCalculatedCs$ : of(0.567),
+    inGroudProperties$: of(inGrdProp),
+    fetchedInGroundPropertiesOptions$: of(inGrdOpts),
+    fetchedCalculatedCs$: of(0.567),
     inputEnabledSignal: signal(true),
-    soilThermalResistivityWithOptionsSignal: signal<NumberWithOptions>({value: 1, options: defNumberOptions}),
+    soilThermalResistivityWithOptionsSignal: signal<NumberWithOptions>({ value: 1, options: defNumberOptions }),
     updateDetailsValidationErrors: jest.fn(),
-    overrideCsWithOptionsSignal: signal<ElectableNumberWithOptions>({value: 15, options: defNumberOptions, elected: false}),
+    overrideCsWithOptionsSignal: signal<ElectableNumberWithOptions>({
+      value: 15,
+      options: defNumberOptions,
+      elected: false,
+    }),
     updateShouldOverrideCs: jest.fn(),
     projectIdSignal: signal<string | undefined>('test-project-id'),
     cableIdSignal: signal<string | undefined>('test-cable-id'),
-  }
+  };
   let dropdownOpts: InGroundPropertiesOptions = {
     ...inGrdOpts,
     showSoilResistivityDropDown: true,
-    soilThermalResistivity: soilThermalResistivityNumberOptions
+    soilThermalResistivity: soilThermalResistivityNumberOptions,
   };
 
   let dropdownFacade: Partial<CableFacade> = {
@@ -111,7 +122,7 @@ describe('CableSoilThermalResistivityUi', () => {
     fetchedInGroundPropertiesOptions$: of(dropdownOpts),
     soilThermalResistivityWithOptionsSignal: signal<NumberWithOptions>({
       value: 3,
-      options: dropdownOpts.soilThermalResistivity
+      options: dropdownOpts.soilThermalResistivity,
     }),
     updateDetailsValidationErrors: jest.fn(),
   };
@@ -121,7 +132,7 @@ describe('CableSoilThermalResistivityUi', () => {
     fetchedInGroundPropertiesOptions$: of({ ...inGrdOpts, showSoilResistivityDropDown: false }),
     soilThermalResistivityWithOptionsSignal: signal<NumberWithOptions>({
       value: 3,
-      options: soilThermalResistivityNumberOptions
+      options: soilThermalResistivityNumberOptions,
     }),
     updateDetailsValidationErrors: jest.fn(),
   };
@@ -131,16 +142,22 @@ describe('CableSoilThermalResistivityUi', () => {
   const csInputName: string = 'cs';
 
   async function configureTestBed(cableFacade: Partial<CableFacade>) {
-    await TestBed.resetTestingModule().configureTestingModule({
-      imports: [CableSoilThermalResistivityUi, TranslocoTestingModule.forRoot({
-        langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }
-      })],
-      providers: [
-        { provide: CableFacade, useValue: cableFacade },
-        { provide: AptrinsicService, useValue: aptrinsicService },
-        provideZoneChangeDetection()
-      ]
-    }).compileComponents();
+    await TestBed.resetTestingModule()
+      .configureTestingModule({
+        imports: [
+          CableSoilThermalResistivityUi,
+          TranslocoTestingModule.forRoot({
+            langs: { en: {} },
+            translocoConfig: { availableLangs: ['en'], defaultLang: 'en' },
+          }),
+        ],
+        providers: [
+          { provide: CableFacade, useValue: cableFacade },
+          { provide: AptrinsicService, useValue: aptrinsicService },
+          provideZoneChangeDetection(),
+        ],
+      })
+      .compileComponents();
 
     fixture = TestBed.createComponent(CableSoilThermalResistivityUi);
     fixture.detectChanges();
@@ -148,7 +165,6 @@ describe('CableSoilThermalResistivityUi', () => {
   }
 
   beforeEach(async () => {
-
     aptrinsicService = {
       aptrinsicTrack: jest.fn(),
     } as unknown as jest.Mocked<AptrinsicService>;
@@ -166,14 +182,13 @@ describe('CableSoilThermalResistivityUi', () => {
   });
 
   describe('onUpdateShouldOverrideCs', () => {
-    
     it('should send Gainsight event and update facade when onUpdateShouldOverrideCs is called', () => {
-    
       component.onUpdateShouldOverrideCs(true);
 
-      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_COMPONENT_CHANGE_CABLE, { 
+      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_COMPONENT_CHANGE_CABLE, {
         ComponentId: 'test-cable-id',
-        IsSoilThermalResistivityManual: true });
+        IsSoilThermalResistivityManual: true,
+      });
       expect(cableFacade.updateShouldOverrideCs).toHaveBeenCalledWith(true);
     });
 
@@ -182,14 +197,14 @@ describe('CableSoilThermalResistivityUi', () => {
 
       expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_COMPONENT_CHANGE_CABLE, {
         ComponentId: 'test-cable-id',
-        IsSoilThermalResistivityManual: false });
+        IsSoilThermalResistivityManual: false,
+      });
       expect(cableFacade.updateDetailsValidationErrors).toHaveBeenCalledWith(true, validationGroup, csInputName);
       expect(cableFacade.updateShouldOverrideCs).toHaveBeenCalledWith(false);
     });
   });
 
   describe('checkIfSoilThermalResistivityValid', () => {
-
     it('should return true when value is within range and not dropdown mode', () => {
       expect(component.checkIfSoilThermalResistivityValid(1.5, soilThermalResistivityNumberOptions, false)).toBe(true);
     });
@@ -203,7 +218,9 @@ describe('CableSoilThermalResistivityUi', () => {
     });
 
     it('should return false when value is null and not dropdown mode', () => {
-      expect(component.checkIfSoilThermalResistivityValid(null, soilThermalResistivityNumberOptions, false)).toBe(false);
+      expect(component.checkIfSoilThermalResistivityValid(null, soilThermalResistivityNumberOptions, false)).toBe(
+        false
+      );
     });
 
     it('should return true when value exceeds max but is dropdown mode', () => {
@@ -224,7 +241,9 @@ describe('CableSoilThermalResistivityUi', () => {
       await configureTestBed(dropdownFacade);
 
       expect(dropdownFacade.updateDetailsValidationErrors).toHaveBeenCalledWith(
-        true, validationGroup, 'soilThermalResistivity'
+        true,
+        validationGroup,
+        'soilThermalResistivity'
       );
     });
 
@@ -232,7 +251,9 @@ describe('CableSoilThermalResistivityUi', () => {
       await configureTestBed(inputFacade);
 
       expect(inputFacade.updateDetailsValidationErrors).toHaveBeenCalledWith(
-        false, validationGroup, 'soilThermalResistivity'
+        false,
+        validationGroup,
+        'soilThermalResistivity'
       );
     });
   });

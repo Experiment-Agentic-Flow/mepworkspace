@@ -40,7 +40,6 @@ describe('UploadStatusPipe', () => {
     expect(pipe.transform(UploadStatus.Cancelled)).toBe('Cancelled');
   });
 
-
   it('should return "Unknown status" for unknown value', () => {
     expect(pipe.transform('UnexpectedValue')).toBe('Unknown status');
   });

@@ -25,13 +25,13 @@ import { featureScopeFactory } from '../../../transloco.scope';
     DxNumberBoxModule,
     AngularSvgIconModule,
   ],
-    providers: [
-      {
-        provide: TRANSLOCO_SCOPE,
-        useFactory: featureScopeFactory,
-        multi: true,
-      },
-    ],
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    },
+  ],
 })
 export class CountLengthEditCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: CountLengthCellTemplateExtensionMethods;
@@ -41,15 +41,15 @@ export class CountLengthEditCellTemplateComponent extends BaseCellTemplateCompon
     super();
   }
 
- onEditorInitialized(e: { component?: any }) {
+  onEditorInitialized(e: { component?: any }) {
     const component = e.component;
     if (component) {
       requestAnimationFrame(() => {
-          const inputElement = component.element().querySelector('.dx-texteditor-input');
-          if (inputElement) {
-            inputElement.select();
-          }
-        });
+        const inputElement = component.element().querySelector('.dx-texteditor-input');
+        if (inputElement) {
+          inputElement.select();
+        }
+      });
     }
   }
 

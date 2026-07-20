@@ -1,53 +1,55 @@
 <div *transloco="let t" class="common-window-container this-window-container">
-    <mat-toolbar id="common-toolbar" class="common-toolbar">
-        <span class="common-toolbar-text">{{t('common.protection.overcurrentProtectiveDevice')}}</span>
-        <span class="common-toolbar-spacer"></span>
-    </mat-toolbar>
+  <mat-toolbar id="common-toolbar" class="common-toolbar">
+    <span class="common-toolbar-text">{{ t('common.protection.overcurrentProtectiveDevice') }}</span>
+    <span class="common-toolbar-spacer"></span>
+  </mat-toolbar>
 
-    <div class="addon-contentarea">
-        @if (haveProtectiveDeviceCombo()) {
-            <div class="common-item-content-area" *uiconfig="let v">
-                <mep-electricaldomain-device header=""
-                    [device]="deviceCombinationEntity?.currentState?.ocpd ?? null"
-                    [deviceType]="pdType"
-                    [isDeviceMandatory]="deviceCombinationEntity?.options?.ocpd?.isMandatory ?? false"
-                    [useCase]="useCase"
-                    [regulation]="deviceCombinationEntity?.options?.regulation ?? undefined"
-                    [isInputEnabledValue]= "isInputEnabledSignal()"
-                    [calculatedNominalRating]="deviceCombinationEntity?.options?.ocpd?.calculatedNominalRating"
-                    [selectivityChecksOptsAvailable]="deviceCombinationEntity.options?.ocpd?.isExemptFromEarthFaultSelectivityChecks?.available"
-                    [showSwitch]="v('ocpd.switch').visible"
-                     (addDevice)="onAddDevice($event)" 
-                    (removeDevice)="onRemoveDevice($event)"
-                    (updateIsExemptFromEarthFaultSelectivityChecks)="onUpdateIsExemptFromEarthFaultSelectivityChecks($event)">
-                </mep-electricaldomain-device>
-            </div>
+  <div class="addon-contentarea">
+    @if (haveProtectiveDeviceCombo()) {
+      <div class="common-item-content-area" *uiconfig="let v">
+        <mep-electricaldomain-device
+          header=""
+          [device]="deviceCombinationEntity?.currentState?.ocpd ?? null"
+          [deviceType]="pdType"
+          [isDeviceMandatory]="deviceCombinationEntity?.options?.ocpd?.isMandatory ?? false"
+          [useCase]="useCase"
+          [regulation]="deviceCombinationEntity?.options?.regulation ?? undefined"
+          [isInputEnabledValue]="isInputEnabledSignal()"
+          [calculatedNominalRating]="deviceCombinationEntity?.options?.ocpd?.calculatedNominalRating"
+          [selectivityChecksOptsAvailable]="
+            deviceCombinationEntity.options?.ocpd?.isExemptFromEarthFaultSelectivityChecks?.available
+          "
+          [showSwitch]="v('ocpd.switch').visible"
+          (addDevice)="onAddDevice($event)"
+          (removeDevice)="onRemoveDevice($event)"
+          (updateIsExemptFromEarthFaultSelectivityChecks)="onUpdateIsExemptFromEarthFaultSelectivityChecks($event)"
+        >
+        </mep-electricaldomain-device>
+      </div>
+    } @else {
+      <!-- todo: Add a delayed spinner -->
+    }
+  </div>
 
-        }
-        @else {
-            <!-- todo: Add a delayed spinner -->
-        }
+  <div class="addon-footer">
+    <div class="common-footer-button-container">
+      @if (haveProtectiveDeviceCombo()) {
+        <button
+          id="applyCableChanges"
+          class="common-footer-button this-footer-button"
+          (click)="saveCableProtection()"
+          [disabled]="!isApplyEnabledSignal()"
+        >
+          @if (isApplyingSignal()) {
+            <span>
+              <modus-spinner color="white" size=".5rem"></modus-spinner>
+              &nbsp;{{ t('common.applyButton.applyingText') }}...
+            </span>
+          } @else {
+            <span>{{ t('common.applyButton.applyText') }}</span>
+          }
+        </button>
+      }
     </div>
-
-    <div class="addon-footer">
-        <div class="common-footer-button-container">
-            @if (haveProtectiveDeviceCombo()) {
-                <button id="applyCableChanges" 
-                    class="common-footer-button this-footer-button" 
-                    (click)="saveCableProtection()"
-                    [disabled]="!isApplyEnabledSignal()"
-                    >
-                    @if (isApplyingSignal()) {
-                        <span>
-                            <modus-spinner color="white" size=".5rem"></modus-spinner>
-                            &nbsp;{{t('common.applyButton.applyingText')}}...
-                        </span>
-                    }
-                    @else {
-                        <span>{{t('common.applyButton.applyText')}}</span>
-                    }
-                </button>
-            }
-        </div>
-    </div>
+  </div>
 </div>

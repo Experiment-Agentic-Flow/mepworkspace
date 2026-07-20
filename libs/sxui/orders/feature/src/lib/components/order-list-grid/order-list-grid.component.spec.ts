@@ -13,7 +13,7 @@ import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { By } from '@angular/platform-browser';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
-import {MEPAppliedResultFilterComponent } from '@hcworkspace/shared/user-interface/mep-applied-result-filter';
+import { MEPAppliedResultFilterComponent } from '@hcworkspace/shared/user-interface/mep-applied-result-filter';
 import { Navigation, NavigationExtras, Router } from '@angular/router';
 import { OrderStatusEnum, OrderSummaryResponse, ProcurementPage } from '@hcworkspace/sxui/orders/model';
 
@@ -93,7 +93,7 @@ describe('OrderListGridComponent', () => {
       lastModifiedDate: new Date(),
       totalCost: 1,
       totalQuantity: 1,
-      status: { value: OrderStatusEnum.Draft }
+      status: { value: OrderStatusEnum.Draft },
     } as OrderSummaryResponse;
 
     const mockOrderSummary2 = {
@@ -108,7 +108,7 @@ describe('OrderListGridComponent', () => {
       lastModifiedDate: new Date(),
       totalCost: 2,
       totalQuantity: 2,
-      status: { value: OrderStatusEnum.Draft }
+      status: { value: OrderStatusEnum.Draft },
     } as OrderSummaryResponse;
 
     mockOrderSummaries = {
@@ -119,8 +119,8 @@ describe('OrderListGridComponent', () => {
       pageNumber: 1,
       pageSize: 2,
       totalOrders: 1,
-      totalQuotes: 1
-    } as ProcurementPage<OrderSummaryResponse>
+      totalQuotes: 1,
+    } as ProcurementPage<OrderSummaryResponse>;
 
     TestBed.configureTestingModule({
       imports: [
@@ -128,10 +128,11 @@ describe('OrderListGridComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        TranslocoLocaleModule, MEPAppliedResultFilterComponent
+        TranslocoLocaleModule,
+        MEPAppliedResultFilterComponent,
       ],
       declarations: [OrderListGridComponent, MockComponent(MEPGridComponent), MockDirective(SpinnerDirective)],
       providers: [
@@ -139,7 +140,7 @@ describe('OrderListGridComponent', () => {
         { provide: OrderListGridConfig, useFactory: () => gridConfigFactoryStub },
         { provide: OrdersTranslocoLoadService, useFactory: () => ordersTranslocoLoadServiceStub },
         { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 
@@ -210,7 +211,7 @@ describe('OrderListGridComponent', () => {
       component.hiddenProjectColumn = true;
       fixture.detectChanges();
 
-      expect(mepGrid.gridOptions.columns.find(column => column.dataField === 'projectName')).toEqual(undefined);
+      expect(mepGrid.gridOptions.columns.find((column) => column.dataField === 'projectName')).toEqual(undefined);
       expect(mepGrid.gridOptions.columns.length).toEqual(10);
     });
 
@@ -232,7 +233,7 @@ describe('OrderListGridComponent', () => {
 
     [
       { defaultConfiguration: true, exepected: false },
-      { defaultConfiguration: false, exepected: true }
+      { defaultConfiguration: false, exepected: true },
     ].forEach((testCase) => {
       it('should show/not show the title of grid', () => {
         const fixture = TestBed.createComponent(OrderListGridComponent);
@@ -242,9 +243,7 @@ describe('OrderListGridComponent', () => {
         fixture.detectChanges();
 
         const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-        const gridTitle = mepGrid.gridOptions.toolbarOptions.items.find(
-          (i) => i.id === 'quotesAndOrdersGridTitle'
-        );
+        const gridTitle = mepGrid.gridOptions.toolbarOptions.items.find((i) => i.id === 'quotesAndOrdersGridTitle');
 
         expect(gridTitle).toBeTruthy();
         expect(gridTitle.id).toEqual('quotesAndOrdersGridTitle');
@@ -256,7 +255,7 @@ describe('OrderListGridComponent', () => {
 
     [
       { defaultConfiguration: true, exepected: false },
-      { defaultConfiguration: false, exepected: true }
+      { defaultConfiguration: false, exepected: true },
     ].forEach((testCase) => {
       it('should show/not show the count of quotes and orders', () => {
         const fixture = TestBed.createComponent(OrderListGridComponent);
@@ -266,9 +265,7 @@ describe('OrderListGridComponent', () => {
         fixture.detectChanges();
 
         const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-        const counts = mepGrid.gridOptions.toolbarOptions.items.find(
-          (i) => i.id === 'counts'
-        );
+        const counts = mepGrid.gridOptions.toolbarOptions.items.find((i) => i.id === 'counts');
 
         expect(counts).toBeTruthy();
         expect(counts.id).toEqual('counts');
@@ -280,7 +277,7 @@ describe('OrderListGridComponent', () => {
 
     [
       { defaultConfiguration: true, exepected: false },
-      { defaultConfiguration: false, exepected: true }
+      { defaultConfiguration: false, exepected: true },
     ].forEach((testCase) => {
       it('should show/not show the dividerLine', () => {
         const fixture = TestBed.createComponent(OrderListGridComponent);
@@ -290,9 +287,7 @@ describe('OrderListGridComponent', () => {
         fixture.detectChanges();
 
         const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-        const counts = mepGrid.gridOptions.toolbarOptions.items.find(
-          (i) => i.id === 'dividerLine'
-        );
+        const counts = mepGrid.gridOptions.toolbarOptions.items.find((i) => i.id === 'dividerLine');
 
         expect(counts).toBeTruthy();
         expect(counts.id).toEqual('dividerLine');
@@ -304,7 +299,7 @@ describe('OrderListGridComponent', () => {
 
     [
       { defaultConfiguration: true, exepected: false },
-      { defaultConfiguration: false, exepected: true }
+      { defaultConfiguration: false, exepected: true },
     ].forEach((testCase) => {
       it('should dispaly/not display the showAll button', () => {
         const fixture = TestBed.createComponent(OrderListGridComponent);
@@ -314,23 +309,21 @@ describe('OrderListGridComponent', () => {
         fixture.detectChanges();
 
         const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-        const showAll = mepGrid.gridOptions.toolbarOptions.items.find(
-          (i) => i.id === 'showAllQuotesAndOrders'
-        );
+        const showAll = mepGrid.gridOptions.toolbarOptions.items.find((i) => i.id === 'showAllQuotesAndOrders');
 
         expect(showAll).toBeTruthy();
         expect(showAll.id).toEqual('showAllQuotesAndOrders');
         expect(showAll.location).toEqual('after');
         expect(showAll.template).toEqual('linkWithImageAction');
         expect(showAll.imageSrc).toEqual('assets/icons/show-all.svg');
-        expect(showAll.url).toEqual('/orders/quoteandorderlist')
+        expect(showAll.url).toEqual('/orders/quoteandorderlist');
         expect(showAll.visible).toEqual(testCase.exepected);
       });
     });
 
     it('should set the previous route when the show all is clicked', () => {
       const showAllBtn = fixture.componentInstance.gridOptions.toolbarOptions.items.find(
-        (i) => i.id === "showAllQuotesAndOrders"
+        (i) => i.id === 'showAllQuotesAndOrders'
       );
       const router = TestBed.inject(Router);
 
@@ -344,7 +337,7 @@ describe('OrderListGridComponent', () => {
 
       let previousRoute = JSON.parse(sessionStorage.getItem('previousRoute'));
 
-      expect(previousRoute.route).toEqual("/order/1");
+      expect(previousRoute.route).toEqual('/order/1');
     });
 
     it('should populate grid with data from state', () => {

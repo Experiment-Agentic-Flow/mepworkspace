@@ -1,31 +1,30 @@
 {
-	"selection": {
-		"select": "Sélectionner",
-		"elementsSelected": "{{numberOfSelectedElements}} Élément sélectionné",
-		"systemsElementsSelected": "{{numberOfSelectedSystems}} Système(s), {{numberOfSelectedElements}} Éléments sélectionnés",
-		"systemsOfSelectedElements": "Systèmes d'éléments sélectionnés",
-		"selectedElements": "Éléments sélectionnés",
-		"currentView": "Vue courante",
-		"entireModel": "Modèle entier"
-	},
-	"distribution": {
-		"diametersAndDistances": "Diamètres et distances",
-		"diameter": "Diamètre (mm)",
-		"maximumSpacing": "Espacement maximum des supports (m)",
-		"edit": "Éditer",
-		"insert": "Insérer",
-		"delete": "Supprimer"
-	},
-	"options": {
-		"distributeWithEqualDistances": "Distribuer à distances égales",
-		"distanceFromFitting": "Distance du raccord"
-	},
-	"footer": {
-		"place": "Placer",
-		"cancel": "Annuler",
-		"processingDistribution": "Distribution en cours",
-		"updatingModel": "Mise à jour du modèle",
-		"unableToProcessDistribution": "Impossible de procéder à la distribution"
-	}
+  "selection": {
+    "select": "Sélectionner",
+    "elementsSelected": "{{numberOfSelectedElements}} Élément sélectionné",
+    "systemsElementsSelected": "{{numberOfSelectedSystems}} Système(s), {{numberOfSelectedElements}} Éléments sélectionnés",
+    "systemsOfSelectedElements": "Systèmes d'éléments sélectionnés",
+    "selectedElements": "Éléments sélectionnés",
+    "currentView": "Vue courante",
+    "entireModel": "Modèle entier"
+  },
+  "distribution": {
+    "diametersAndDistances": "Diamètres et distances",
+    "diameter": "Diamètre (mm)",
+    "maximumSpacing": "Espacement maximum des supports (m)",
+    "edit": "Éditer",
+    "insert": "Insérer",
+    "delete": "Supprimer"
+  },
+  "options": {
+    "distributeWithEqualDistances": "Distribuer à distances égales",
+    "distanceFromFitting": "Distance du raccord"
+  },
+  "footer": {
+    "place": "Placer",
+    "cancel": "Annuler",
+    "processingDistribution": "Distribution en cours",
+    "updatingModel": "Mise à jour du modèle",
+    "unableToProcessDistribution": "Impossible de procéder à la distribution"
+  }
 }
-

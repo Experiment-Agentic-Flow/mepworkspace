@@ -8,11 +8,9 @@
   [position]="{
     my: 'center',
     at: 'bottom',
-    offset: '0 10'
+    offset: '0 10',
   }"
   [hideOnOutsideClick]="false"
 >
-  <div *dxTemplate="let data = data; of: 'content'">
-    Connect Applications
-  </div>
+  <div *dxTemplate="let data = data of 'content'">Connect Applications</div>
 </dx-tooltip>

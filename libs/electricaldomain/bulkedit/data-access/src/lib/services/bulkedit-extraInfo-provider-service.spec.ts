@@ -145,12 +145,16 @@ describe('BulkEditExtraInfoProviderService', () => {
       subject.subscribeToExtraInfoProvider();
       (mockWebViewService.webViewMessage as Subject<any>).next({
         type: 'provideextrainfo',
-        data: { extraInfo: { columns: [{ name: 'col1', caption: 'Column 1', columnIndex: 0, width: 100, values: { 'row1': 'val1' } }] } },
+        data: {
+          extraInfo: {
+            columns: [{ name: 'col1', caption: 'Column 1', columnIndex: 0, width: 100, values: { row1: 'val1' } }],
+          },
+        },
       });
 
       // Assert
       expect(mockBulkEditFacade.updateExtraInfo).toHaveBeenCalledWith({
-        columns: [{ name: 'col1', caption: 'Column 1', columnIndex: 0, width: 100, values: { 'row1': 'val1' } }],
+        columns: [{ name: 'col1', caption: 'Column 1', columnIndex: 0, width: 100, values: { row1: 'val1' } }],
       });
     });
 
@@ -179,18 +183,14 @@ describe('BulkEditExtraInfoProviderService', () => {
         type: 'provideextrainfo',
         data: {
           ExtraInfo: {
-            Columns: [
-              { Name: 'col1', Caption: 'Column 1', ColumnIndex: 0, Width: 120, Values: { 'row1': 'val1' } },
-            ],
+            Columns: [{ Name: 'col1', Caption: 'Column 1', ColumnIndex: 0, Width: 120, Values: { row1: 'val1' } }],
           },
         },
       });
 
       // Assert
       expect(mockBulkEditFacade.updateExtraInfo).toHaveBeenCalledWith({
-        columns: [
-          { name: 'col1', caption: 'Column 1', columnIndex: 0, width: 120, values: { 'row1': 'val1' } },
-        ],
+        columns: [{ name: 'col1', caption: 'Column 1', columnIndex: 0, width: 120, values: { row1: 'val1' } }],
       });
     });
 

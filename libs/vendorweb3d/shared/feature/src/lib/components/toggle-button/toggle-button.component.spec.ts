@@ -17,9 +17,7 @@ describe('ToggleButtonComponent', () => {
 
     await TestBed.configureTestingModule({
       declarations: [ToggleButtonComponent],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ToggleButtonComponent);
@@ -74,8 +72,8 @@ describe('ToggleButtonComponent', () => {
 
     it('should keep isSelected true if the button is already selected', () => {
       component.buttons = [
-      { label: 'currentLabel', isSelected: true },
-      { label: 'newLabel', isSelected: false },
+        { label: 'currentLabel', isSelected: true },
+        { label: 'newLabel', isSelected: false },
       ];
       const selectedButton = component.buttons[0];
       const spy = jest.spyOn(component.selectedChange, 'emit');

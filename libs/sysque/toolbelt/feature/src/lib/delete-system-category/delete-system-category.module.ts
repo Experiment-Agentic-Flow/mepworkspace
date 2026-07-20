@@ -20,13 +20,13 @@ const routes: Routes = [
     path: 'dialog/delete-category-dialog',
     component: DeleteSystemCategoryComponent,
     data: { isSystemOperation: false },
-  }
+  },
 ];
 
 @NgModule({
   declarations: [DeleteSystemCategoryComponent],
   imports: [CommonModule, RouterModule.forChild(routes), SysqueFrameModule, DxButtonModule, AlertModule],
   exports: [DeleteSystemCategoryComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class DeleteSystemCategoryModule {}

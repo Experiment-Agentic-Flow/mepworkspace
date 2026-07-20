@@ -3,5 +3,5 @@ export enum OperationEnum {
   Edit = 'Edit',
   Advance = 'Advance',
   PlaceOnHold = 'PlaceOnHold',
-  Resume = 'Resume'
+  Resume = 'Resume',
 }

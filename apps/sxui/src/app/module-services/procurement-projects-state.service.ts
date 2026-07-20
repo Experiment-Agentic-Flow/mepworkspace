@@ -8,7 +8,13 @@ import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-acc
 import { TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
-import { CreateOrdersRequest, OrderSummaryResponse, ProcurementPage, ProjectInfo, Paginated } from '@hcworkspace/sxui/orders/model';
+import {
+  CreateOrdersRequest,
+  OrderSummaryResponse,
+  ProcurementPage,
+  ProjectInfo,
+  Paginated,
+} from '@hcworkspace/sxui/orders/model';
 import { StateService } from '@hcworkspace/sxui/procurement-projects/feature';
 import { Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
@@ -47,7 +53,7 @@ export class ProcurementProjectsStateService extends StateService {
     private projectsFacade: ProjectsFacade,
     private ordersFacade: OrdersFacade,
     private pricingService: PricingStatusService,
-    private featureFlagsApi: FeatureFlagsApi,
+    private featureFlagsApi: FeatureFlagsApi
   ) {
     super();
 
@@ -59,7 +65,9 @@ export class ProcurementProjectsStateService extends StateService {
     this.isPublishItemsForDistributorPricingFailure$ = this.distributorPricingFacade.isPublishPricingItemsFailure$;
     this.isCreateOrdersSuccess$ = this.ordersFacade.isCreateOrdersSuccess$;
     this.isCreateOrdersFailure$ = this.ordersFacade.isCreateOrdersFailure$;
-    this.isDigitalOrdersEnabled$ = this.featureFlagsApi.featureFlagData$.pipe(map((data) => data.SX_DEV_Digital_Orders));
+    this.isDigitalOrdersEnabled$ = this.featureFlagsApi.featureFlagData$.pipe(
+      map((data) => data.SX_DEV_Digital_Orders)
+    );
     this.orderSummaries$ = this.ordersFacade.orderSummaries$;
     this.isCreateBomEnabled$ = this.featureFlagsApi.featureFlagData$.pipe(map((data) => data.SX_DEV_CreateBOM));
     this.projectInfo$ = this.ordersFacade.projectInfo$;

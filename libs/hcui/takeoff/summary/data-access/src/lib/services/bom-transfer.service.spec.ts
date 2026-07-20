@@ -32,8 +32,8 @@ describe('Bom Transfer Service', () => {
     const estimateId = '123';
     const estimateName = 'Test Estimate';
     const projectName = 'Project Name';
-    const response: PublishItemsForContentProcurementResponse = { bomId: 'BOM Created'};
-    const createBomRequest: CreateBomRequest  = { estimateId, estimateName, projectName };
+    const response: PublishItemsForContentProcurementResponse = { bomId: 'BOM Created' };
+    const createBomRequest: CreateBomRequest = { estimateId, estimateName, projectName };
     service.createBom(createBomRequest).subscribe((res) => {
       expect(res).toEqual(response);
     });

@@ -9,56 +9,55 @@ import { BaseApiService } from './base-api.service';
 import { selectCurateSearchLastIndex } from '../../../../feature/src/lib/+state/tool-belt.selector';
 import { selectLastCurateSearchQuery } from '../../../../feature/src/lib/+state/curate-search/curate-search-selector';
 
-const massageService = <DotNetRequestMessageService>{}
-const baseApiService = <BaseApiService>{}
-const mockResponse : any =
- {
+const massageService = <DotNetRequestMessageService>{};
+const baseApiService = <BaseApiService>{};
+const mockResponse: any = {
   data: {
     document: [
       {
         isFittingDataDocument: true,
         base64Image: null,
-        catalogLocation: ".\\Imperial\\Conduit\\Prime Conduit\\E_PVC Rigid Conduit Sch40 Solvent\\PVC\\Sch40",
-        catalogName: "E_PVC Rigid Conduit Sch40 Solvent.pdf",
-        componentGroup: "Conduit",
+        catalogLocation: '.\\Imperial\\Conduit\\Prime Conduit\\E_PVC Rigid Conduit Sch40 Solvent\\PVC\\Sch40',
+        catalogName: 'E_PVC Rigid Conduit Sch40 Solvent.pdf',
+        componentGroup: 'Conduit',
         componentGroupID: 13,
         discontinued: false,
         fittingEntryID: 223743,
-        fittingIDNumber: "242237431297658611",
+        fittingIDNumber: '242237431297658611',
         fittingTypeID: 105,
-        fittingUnitsName: "Imperial",
-        _id: "64c36bba5523b8ffb42ceebc",
-        installType: "SolventWeld",
+        fittingUnitsName: 'Imperial',
+        _id: '64c36bba5523b8ffb42ceebc',
+        installType: 'SolventWeld',
         installTypeID: 8,
-        longDescription: "PVC 490-010 Rigid Nonmetallic Conduit Sch40 PExBELL",
-        manufacturerAbbreviation: "PCI",
+        longDescription: 'PVC 490-010 Rigid Nonmetallic Conduit Sch40 PExBELL',
+        manufacturerAbbreviation: 'PCI',
         manufacturerID: 683,
-        manufacturerName: "Prime Conduit",
+        manufacturerName: 'Prime Conduit',
         manufProductLineID: 12976,
         materialID: 25,
-        materialName: "PVC",
-        materialSchedule: "Sch40",
+        materialName: 'PVC',
+        materialSchedule: 'Sch40',
         numberOfConnections: 2,
-        product: "Conduit",
-        productDiscipline: "Electrical",
+        product: 'Conduit',
+        productDiscipline: 'Electrical',
         productDisciplineID: 4,
-        productLine: "E_PVC Rigid Conduit Sch40 Solvent",
-        productURL: "0",
-        schedule: "Sch40",
+        productLine: 'E_PVC Rigid Conduit Sch40 Solvent',
+        productURL: '0',
+        schedule: 'Sch40',
         scheduleID: 5,
-        shortDescription: "Conduit",
+        shortDescription: 'Conduit',
         subProductID: 586,
-        subProductName: "E-Conduit",
-        sysQueLongDescription: "PCI PVC 490-010 Rigid Nonmetallic Conduit Sch40 PExHUB",
+        subProductName: 'E-Conduit',
+        sysQueLongDescription: 'PCI PVC 490-010 Rigid Nonmetallic Conduit Sch40 PExHUB',
         textMatchScore: null,
-        unitsName: "Imperial",
+        unitsName: 'Imperial',
         unitsOriginID: 1,
-        valveClass: "None",
-        valveClassID: 1
-      }
-    ]
-  }
- };
+        valveClass: 'None',
+        valveClassID: 1,
+      },
+    ],
+  },
+};
 
 describe('BuildingDataApiService', () => {
   let service: BuildingDataApiService;
@@ -73,23 +72,22 @@ describe('BuildingDataApiService', () => {
     baseApiService.initHeaders = jest.fn();
     baseApiService.createBasicHeaders = jest.fn().mockReturnValue('123');
     baseApiService.post = jest.fn().mockReturnValue(mockResponse);
-    
+
     massageService.sendRequestAsync = jest.fn().mockReturnValue('123');
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [
         BuildingDataApiService,
-        { provide: DotNetRequestMessageService, useValue: massageService},
-        { provide: BaseApiService, useValue: baseApiService},
+        { provide: DotNetRequestMessageService, useValue: massageService },
+        { provide: BaseApiService, useValue: baseApiService },
         provideMockStore({
-          initialState: {curateSearchLastIndex:0},
+          initialState: { curateSearchLastIndex: 0 },
           selectors: [
             { selector: selectLastCurateSearchQuery, value: new CurateSearchVm() },
-            {selector: selectCurateSearchLastIndex, value:0}
-          ]
+            { selector: selectCurateSearchLastIndex, value: 0 },
+          ],
         }),
-        { provide: 'APP_ENVIRONMENT', useValue: environment }
-
+        { provide: 'APP_ENVIRONMENT', useValue: environment },
       ],
     });
 
@@ -102,7 +100,7 @@ describe('BuildingDataApiService', () => {
   });
 
   it('should get fitting data by query', async () => {
-    service.apiDomain ="localhost";
+    service.apiDomain = 'localhost';
     const mockQuery = new QueryParams();
     service.GetFittingDataByQuery(mockQuery).then((result) => {
       expect(result).toEqual(mockResponse.data.documents);
@@ -110,7 +108,7 @@ describe('BuildingDataApiService', () => {
   });
 
   it('should get fitting data by query', async () => {
-    service.apiDomain ="localhost";
+    service.apiDomain = 'localhost';
     const mockQuery = new QueryParams();
     service.GetFittingDataByQuery(mockQuery).then((result) => {
       expect(result).toEqual(mockResponse.data.documents);
@@ -118,13 +116,11 @@ describe('BuildingDataApiService', () => {
   });
 
   it('should get fitting data by query', async () => {
-    service.apiDomain ="localhost";
+    service.apiDomain = 'localhost';
     const mockQuery = new QueryParams();
     service.GetFittingDataByQuery(mockQuery).then((result) => {
       expect(result).toEqual(mockResponse.data.documents);
-     
     });
-
   });
 
   it('should return the correct sizes when fittingSize.decSizes is not null', async () => {
@@ -147,12 +143,9 @@ describe('BuildingDataApiService', () => {
   it('should return the correct sizes when fittingSize.decSizes is not null', async () => {
     const fittingEntryId = 123;
     const mockResponse = {
-      sizes: [
-        { decSizes: null },
-        { decSizes: null},
-      ],
+      sizes: [{ decSizes: null }, { decSizes: null }],
     };
-    const expectedSizes:any[] = [];
+    const expectedSizes: any[] = [];
 
     jest.spyOn(service, 'get').mockReturnValue(Promise.resolve(mockResponse));
 

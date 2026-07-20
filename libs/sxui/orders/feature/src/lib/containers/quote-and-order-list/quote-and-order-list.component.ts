@@ -8,24 +8,23 @@ import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 @Component({
   templateUrl: './quote-and-order-list.component.html',
   styleUrls: ['./quote-and-order-list.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class QuoteAndOrderListComponent implements OnInit, OnDestroy {
-
   private readonly unsubscribe$ = new Subject<void>();
   breadCrumbs$: Observable<Breadcrumb[]>;
   readonly translationBaseSelector = 'orders';
 
   constructor(
     private translocoService: TranslocoService,
-    private ordersFacade: OrdersFacade,
+    private ordersFacade: OrdersFacade
   ) {}
 
   ngOnInit(): void {
     this.ordersFacade.addNewBreadcrumb({
       id: 'orderList',
       name: this.translocoService.translate(`${this.translationBaseSelector}.quotesAndOrders`),
-      path: '/orders/quoteandorderlist'
+      path: '/orders/quoteandorderlist',
     });
 
     this.breadCrumbs$ = this.ordersFacade.ordersBreadcrumbs$;

@@ -1,17 +1,22 @@
-import { TestBed } from "@angular/core/testing";
-import { EMPTY, ReplaySubject } from "rxjs";
-import { DistributorOnboardingFacade } from "./distributor-onboarding.facade";
-import { Store } from "@ngrx/store";
-import { provideMockActions } from "@ngrx/effects/testing";
-import { getTestScheduler } from "jasmine-marbles";
-import { CreateIntegration, CreateIntegrationFailure, CreateIntegrationSuccess, OpenCreateIntegrationModal } from "./distributor-onboarding.actions";
-import { IntegrationCreated } from "../../models/distributor-onboarding-service/responses/integration-created.model";
+import { TestBed } from '@angular/core/testing';
+import { EMPTY, ReplaySubject } from 'rxjs';
+import { DistributorOnboardingFacade } from './distributor-onboarding.facade';
+import { Store } from '@ngrx/store';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { getTestScheduler } from 'jasmine-marbles';
+import {
+  CreateIntegration,
+  CreateIntegrationFailure,
+  CreateIntegrationSuccess,
+  OpenCreateIntegrationModal,
+} from './distributor-onboarding.actions';
+import { IntegrationCreated } from '../../models/distributor-onboarding-service/responses/integration-created.model';
 
 describe('DistributorOnboardingFacade', () => {
   let actions$: ReplaySubject<any>;
 
   const mockIntegrationCreated = {
-    integrationId: '12345'
+    integrationId: '12345',
   } as IntegrationCreated;
 
   beforeEach(() => {
@@ -23,7 +28,11 @@ describe('DistributorOnboardingFacade', () => {
     } as any;
 
     TestBed.configureTestingModule({
-      providers: [DistributorOnboardingFacade, { provide: Store, useValue: storeStub }, provideMockActions(() => actions$)],
+      providers: [
+        DistributorOnboardingFacade,
+        { provide: Store, useValue: storeStub },
+        provideMockActions(() => actions$),
+      ],
     });
   });
 

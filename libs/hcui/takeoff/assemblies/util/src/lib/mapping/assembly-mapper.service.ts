@@ -440,7 +440,10 @@ export class AssemblyMapperService {
     };
   }
 
-  mapLengthCountAssemblyDetailToSpecializedStageAssembly(assembly: LengthCountAssemblyDetail, listId?: string): SpecializedStageItem {
+  mapLengthCountAssemblyDetailToSpecializedStageAssembly(
+    assembly: LengthCountAssemblyDetail,
+    listId?: string
+  ): SpecializedStageItem {
     return {
       id: assembly.assemblyId,
       contentType: SpecializedItemContentType.Assembly,

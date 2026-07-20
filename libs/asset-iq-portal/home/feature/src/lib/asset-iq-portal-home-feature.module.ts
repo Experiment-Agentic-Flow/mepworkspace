@@ -7,14 +7,11 @@ export const homeFeatureRoutes: Routes = [
   {
     path: '',
     component: HomeComponent,
-  }
+  },
 ];
 
 @NgModule({
-  imports: [
-    CommonModule,
-    RouterModule.forChild(homeFeatureRoutes)
-  ],
+  imports: [CommonModule, RouterModule.forChild(homeFeatureRoutes)],
   declarations: [HomeComponent],
   providers: [],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],

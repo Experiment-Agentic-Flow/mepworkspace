@@ -19,9 +19,8 @@ describe('Assemblies Reducer', () => {
     note,
     imageId,
     imageName
-  ) =>
-    new AssemblyDto();
-    /*{
+  ) => new AssemblyDto();
+  /*{
       id,
       name: name || `name-${id}`,
       code,

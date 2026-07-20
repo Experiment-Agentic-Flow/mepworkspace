@@ -11,8 +11,14 @@
 
   <div class="expenses-grid-holder">
     <div *transloco="let t; read: 'closeout'">
-      <dx-data-grid id="gridGeneralExpense" #generalExpenseGrid showRowLines="true" [showBorders]="true" [allowColumnResizing]="true" [columnMinWidth]="40">
-
+      <dx-data-grid
+        id="gridGeneralExpense"
+        #generalExpenseGrid
+        showRowLines="true"
+        [showBorders]="true"
+        [allowColumnResizing]="true"
+        [columnMinWidth]="40"
+      >
         <dxo-data-grid-load-panel [enabled]="false"></dxo-data-grid-load-panel>
         <dxo-data-grid-filter-row [visible]="false" [applyFilter]="currentFilter"></dxo-data-grid-filter-row>
         <dxo-data-grid-scrolling mode="virtual"></dxo-data-grid-scrolling>
@@ -22,71 +28,158 @@
 
         <!--Column Definitions-->
 
-        <dxi-data-grid-column dataField="generalExpense" headerCellTemplate="descriptionHeader" cellTemplate="descriptionCell"
-          [allowEditing]="true" [editorOptions]="{ placeholder: t('generalExpenses.descriptionPlaceholder') }" [cssClass]="'editable-cell'"
-          [width]="currentColumnWidths.description">
-          <dxi-data-grid-validation-rule
-            type="required"
-            message="{{ t('generalExpenses.descriptionRequired') }}">
+        <dxi-data-grid-column
+          dataField="generalExpense"
+          headerCellTemplate="descriptionHeader"
+          cellTemplate="descriptionCell"
+          [allowEditing]="true"
+          [editorOptions]="{ placeholder: t('generalExpenses.descriptionPlaceholder') }"
+          [cssClass]="'editable-cell'"
+          [width]="currentColumnWidths.description"
+        >
+          <dxi-data-grid-validation-rule type="required" message="{{ t('generalExpenses.descriptionRequired') }}">
           </dxi-data-grid-validation-rule>
         </dxi-data-grid-column>
 
-        <dxi-data-grid-column dataField="quantity" headerCellTemplate="quantityHeader" cellTemplate="descriptionCell"
-          [allowEditing]="true" [cssClass]="'editable-cell'"
-          [width]="currentColumnWidths.quantity"
-          [editorOptions]="{onKeyPress: onKeyPress, step:0}">
-          <dxo-data-grid-format type="fixedPoint" [precision]="0"></dxo-data-grid-format>
-          <dxi-data-grid-validation-rule type="range" min="0" max="1000000000" ignoreEmptyValue="false"
-            message="{{ t('quantityMessage') }}"></dxi-data-grid-validation-rule>
-          <dxi-data-grid-validation-rule type="required" message="{{ t('quantityRequired') }}"></dxi-data-grid-validation-rule>
-        </dxi-data-grid-column>
-
-        <dxi-data-grid-column dataField="cost" headerCellTemplate="costTotalHeader" cellTemplate="defaultCell"
-          [width]="currentColumnWidths.cost"
-          [allowEditing]="true" [cssClass]="'editable-cell'" [editorOptions]="{ step:0 }">
-        </dxi-data-grid-column>
-
-        <dxi-data-grid-column dataField="initialTotal" headerCellTemplate="initialTotalHeader" cellTemplate="defaultCell"
-          [width]="currentColumnWidths.initialTotal" [allowEditing]="false">
-        </dxi-data-grid-column>
-
-        <dxi-data-grid-column dataField="tax" headerCellTemplate="taxHeader" cellTemplate="defaultCell"
-          [width]="currentColumnWidths.tax"
-          [allowEditing]="true" [cssClass]="'editable-cell'" [editorOptions]="{ step:0 }">
-          <dxi-data-grid-validation-rule type="range" min="0.00" max="100.00" ignoreEmptyValue="false"
-            message="{{ t('taxMessage') }}"></dxi-data-grid-validation-rule>
-          <dxi-data-grid-validation-rule type="required" message="{{ t('taxRequiredMessage') }}"></dxi-data-grid-validation-rule>
-        </dxi-data-grid-column>
-
-        <dxi-data-grid-column dataField="overhead" headerCellTemplate="overheadHeader" cellTemplate="defaultCell"
-          [width]="currentColumnWidths.overhead"
-          [allowEditing]="true" [cssClass]="'editable-cell'" alignment="right"
-          [editorOptions]="{ step:0 }">
-          <dxi-data-grid-validation-rule type="range" min="0.00" max="100.00" ignoreEmptyValue="false"
-            message="{{ t('generalExpenses.overheadMessage') }}"></dxi-data-grid-validation-rule>
-          <dxi-data-grid-validation-rule type="required" message="{{ t('overheadRequired') }}"></dxi-data-grid-validation-rule>
-        </dxi-data-grid-column>
-
-        <dxi-data-grid-column dataField="markup" headerCellTemplate="markupHeader" cellTemplate="defaultCell"
-          [width]="currentColumnWidths.markup"
-          [allowEditing]="true" [cssClass]="'editable-cell'" alignment="right" [visible]="true"
-          [editorOptions]="{ step:0 }">
-          <dxi-data-grid-validation-rule type="range" min="0.00" max="100.00" ignoreEmptyValue="false"
-            message="{{ t('markupMessage') }}"></dxi-data-grid-validation-rule>
-          <dxi-data-grid-validation-rule type="required" message="{{ t('markupRequired') }}"></dxi-data-grid-validation-rule>
-        </dxi-data-grid-column>
-
-        <dxi-data-grid-column dataField="adjustedTotal" headerCellTemplate="adjustedTotalHeader" cellTemplate="adjustedTotalCell"
-          [width]="currentColumnWidths.adjustedTotal" [allowEditing]="false" alignment="right" [editorOptions]="{format: '#,##0.##' }">
-        </dxi-data-grid-column>
-
-        <dxi-data-grid-column caption="" [allowFiltering]="false" [allowSorting]="false" cellTemplate="commandTemplate"
+        <dxi-data-grid-column
+          dataField="quantity"
+          headerCellTemplate="quantityHeader"
+          cellTemplate="descriptionCell"
+          [allowEditing]="true"
           [cssClass]="'editable-cell'"
-          editCellTemplate="commandEditTemplate" alignment="center" [width]="30">
+          [width]="currentColumnWidths.quantity"
+          [editorOptions]="{ onKeyPress: onKeyPress, step: 0 }"
+        >
+          <dxo-data-grid-format type="fixedPoint" [precision]="0"></dxo-data-grid-format>
+          <dxi-data-grid-validation-rule
+            type="range"
+            min="0"
+            max="1000000000"
+            ignoreEmptyValue="false"
+            message="{{ t('quantityMessage') }}"
+          ></dxi-data-grid-validation-rule>
+          <dxi-data-grid-validation-rule
+            type="required"
+            message="{{ t('quantityRequired') }}"
+          ></dxi-data-grid-validation-rule>
+        </dxi-data-grid-column>
+
+        <dxi-data-grid-column
+          dataField="cost"
+          headerCellTemplate="costTotalHeader"
+          cellTemplate="defaultCell"
+          [width]="currentColumnWidths.cost"
+          [allowEditing]="true"
+          [cssClass]="'editable-cell'"
+          [editorOptions]="{ step: 0 }"
+        >
+        </dxi-data-grid-column>
+
+        <dxi-data-grid-column
+          dataField="initialTotal"
+          headerCellTemplate="initialTotalHeader"
+          cellTemplate="defaultCell"
+          [width]="currentColumnWidths.initialTotal"
+          [allowEditing]="false"
+        >
+        </dxi-data-grid-column>
+
+        <dxi-data-grid-column
+          dataField="tax"
+          headerCellTemplate="taxHeader"
+          cellTemplate="defaultCell"
+          [width]="currentColumnWidths.tax"
+          [allowEditing]="true"
+          [cssClass]="'editable-cell'"
+          [editorOptions]="{ step: 0 }"
+        >
+          <dxi-data-grid-validation-rule
+            type="range"
+            min="0.00"
+            max="100.00"
+            ignoreEmptyValue="false"
+            message="{{ t('taxMessage') }}"
+          ></dxi-data-grid-validation-rule>
+          <dxi-data-grid-validation-rule
+            type="required"
+            message="{{ t('taxRequiredMessage') }}"
+          ></dxi-data-grid-validation-rule>
+        </dxi-data-grid-column>
+
+        <dxi-data-grid-column
+          dataField="overhead"
+          headerCellTemplate="overheadHeader"
+          cellTemplate="defaultCell"
+          [width]="currentColumnWidths.overhead"
+          [allowEditing]="true"
+          [cssClass]="'editable-cell'"
+          alignment="right"
+          [editorOptions]="{ step: 0 }"
+        >
+          <dxi-data-grid-validation-rule
+            type="range"
+            min="0.00"
+            max="100.00"
+            ignoreEmptyValue="false"
+            message="{{ t('generalExpenses.overheadMessage') }}"
+          ></dxi-data-grid-validation-rule>
+          <dxi-data-grid-validation-rule
+            type="required"
+            message="{{ t('overheadRequired') }}"
+          ></dxi-data-grid-validation-rule>
+        </dxi-data-grid-column>
+
+        <dxi-data-grid-column
+          dataField="markup"
+          headerCellTemplate="markupHeader"
+          cellTemplate="defaultCell"
+          [width]="currentColumnWidths.markup"
+          [allowEditing]="true"
+          [cssClass]="'editable-cell'"
+          alignment="right"
+          [visible]="true"
+          [editorOptions]="{ step: 0 }"
+        >
+          <dxi-data-grid-validation-rule
+            type="range"
+            min="0.00"
+            max="100.00"
+            ignoreEmptyValue="false"
+            message="{{ t('markupMessage') }}"
+          ></dxi-data-grid-validation-rule>
+          <dxi-data-grid-validation-rule
+            type="required"
+            message="{{ t('markupRequired') }}"
+          ></dxi-data-grid-validation-rule>
+        </dxi-data-grid-column>
+
+        <dxi-data-grid-column
+          dataField="adjustedTotal"
+          headerCellTemplate="adjustedTotalHeader"
+          cellTemplate="adjustedTotalCell"
+          [width]="currentColumnWidths.adjustedTotal"
+          [allowEditing]="false"
+          alignment="right"
+          [editorOptions]="{ format: '#,##0.##' }"
+        >
+        </dxi-data-grid-column>
+
+        <dxi-data-grid-column
+          caption=""
+          [allowFiltering]="false"
+          [allowSorting]="false"
+          cellTemplate="commandTemplate"
+          [cssClass]="'editable-cell'"
+          editCellTemplate="commandEditTemplate"
+          alignment="center"
+          [width]="30"
+        >
           <div *dxTemplate="let data of 'commandTemplate'">
-            <span (click)="deleteGeneralExpense(data)"
+            <span
+              (click)="deleteGeneralExpense(data)"
               title="{{ t('generalExpenses.deleteGeneralExpense') }}"
-              class="btn deleteGeneralExpenseIcon">
+              class="btn deleteGeneralExpenseIcon"
+            >
               <i class="ticons ticons-trash_outline" id="deleteGEImage"></i>
             </span>
           </div>
@@ -94,34 +187,58 @@
 
         <!--Column Header Templates-->
 
-        <div *dxTemplate="let cell of 'costTotalHeader'" [attr.data-test-header]="cell.column.dataField">{{ t('cost') }}
-          ({{currencySymbol$ | async}})</div>
-        <div *dxTemplate="let cell of 'initialTotalHeader'" [attr.data-test-header]="cell.column.dataField">{{ t('subTotal') }}
-          ({{currencySymbol$ | async}})</div>
-        <div *dxTemplate="let cell of 'adjustedTotalHeader'" [attr.data-test-header]="cell.column.dataField">{{ 'total' | transloco}}
-          ({{currencySymbol$ | async}})</div>
+        <div *dxTemplate="let cell of 'costTotalHeader'" [attr.data-test-header]="cell.column.dataField">
+          {{ t('cost') }} ({{ currencySymbol$ | async }})
+        </div>
+        <div *dxTemplate="let cell of 'initialTotalHeader'" [attr.data-test-header]="cell.column.dataField">
+          {{ t('subTotal') }} ({{ currencySymbol$ | async }})
+        </div>
+        <div *dxTemplate="let cell of 'adjustedTotalHeader'" [attr.data-test-header]="cell.column.dataField">
+          {{ 'total' | transloco }} ({{ currencySymbol$ | async }})
+        </div>
 
-        <div *dxTemplate="let cell of 'descriptionHeader'" [attr.data-test-header]="cell.column.dataField">{{ t('description') }}</div>
-        <div *dxTemplate="let cell of 'quantityHeader'" [attr.data-test-header]="cell.column.dataField">{{ 'quantity' | transloco }}</div>
-        <div *dxTemplate="let cell of 'taxHeader'" [attr.data-test-header]="cell.column.dataField">{{ t('tax') }} (%)</div>
-        <div *dxTemplate="let cell of 'overheadHeader'" [attr.data-test-header]="cell.column.dataField">{{ t('overhead') }} (%)</div>
-        <div *dxTemplate="let cell of 'markupHeader'" [attr.data-test-header]="cell.column.dataField">{{ t('markup') }} (%)</div>
+        <div *dxTemplate="let cell of 'descriptionHeader'" [attr.data-test-header]="cell.column.dataField">
+          {{ t('description') }}
+        </div>
+        <div *dxTemplate="let cell of 'quantityHeader'" [attr.data-test-header]="cell.column.dataField">
+          {{ 'quantity' | transloco }}
+        </div>
+        <div *dxTemplate="let cell of 'taxHeader'" [attr.data-test-header]="cell.column.dataField">
+          {{ t('tax') }} (%)
+        </div>
+        <div *dxTemplate="let cell of 'overheadHeader'" [attr.data-test-header]="cell.column.dataField">
+          {{ t('overhead') }} (%)
+        </div>
+        <div *dxTemplate="let cell of 'markupHeader'" [attr.data-test-header]="cell.column.dataField">
+          {{ t('markup') }} (%)
+        </div>
 
         <!--Cell Templates-->
 
-        <div *dxTemplate="let cell of 'defaultCell'" [attr.data-test-row]="cell.rowIndex"
-          [attr.data-test-field]="cell.column.dataField">
-          {{cell.text | translocoDecimal:{ minimumFractionDigits: 2, maximumFractionDigits: 2 } }}
+        <div
+          *dxTemplate="let cell of 'defaultCell'"
+          [attr.data-test-row]="cell.rowIndex"
+          [attr.data-test-field]="cell.column.dataField"
+        >
+          {{ cell.text | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 } }}
         </div>
 
-        <div *dxTemplate="let cell of 'descriptionCell'" [attr.data-test-row]="cell.rowIndex"
-          [attr.data-test-field]="cell.column.dataField">
-          {{cell.text}}
+        <div
+          *dxTemplate="let cell of 'descriptionCell'"
+          [attr.data-test-row]="cell.rowIndex"
+          [attr.data-test-field]="cell.column.dataField"
+        >
+          {{ cell.text }}
         </div>
 
-        <div *dxTemplate="let cell of 'adjustedTotalCell'" [attr.data-test-row]="cell.rowIndex"
-          [attr.data-test-field]="cell.column.dataField">
-          <div style="font-weight: bold;">{{ cell.text | translocoDecimal:{ minimumFractionDigits: 2, maximumFractionDigits: 2 } }}</div>
+        <div
+          *dxTemplate="let cell of 'adjustedTotalCell'"
+          [attr.data-test-row]="cell.rowIndex"
+          [attr.data-test-field]="cell.column.dataField"
+        >
+          <div style="font-weight: bold">
+            {{ cell.text | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 } }}
+          </div>
         </div>
       </dx-data-grid>
     </div>
@@ -130,12 +247,22 @@
 
 <div class="closeout-footer" *transloco="let t; read: 'closeout.generalExpenses'">
   <div class="closeout-footer-initialcost">
-    <div class="closeout-footer-title"> {{ t('geInitialCost') }}</div>
-    <div class="closeout-footer-value"> {{ (generalExpense$ | async)?.generalExpenseInitialCost | translocoCurrency:"symbol":{ minimumFractionDigits: 2 , maximumFractionDigits: 2 }:(currency$ | async)}}</div>
+    <div class="closeout-footer-title">{{ t('geInitialCost') }}</div>
+    <div class="closeout-footer-value">
+      {{
+        (generalExpense$ | async)?.generalExpenseInitialCost
+          | translocoCurrency: 'symbol' : { minimumFractionDigits: 2, maximumFractionDigits: 2 } : (currency$ | async)
+      }}
+    </div>
   </div>
 
   <div class="closeout-footer-totalcost">
     <div class="closeout-footer-title">{{ t('totalGeneralExpensesCost') }}</div>
-    <div class="closeout-footer-value"> {{ (generalExpense$ | async)?.generalExpenseTotalCost | translocoCurrency:"symbol":{ minimumFractionDigits: 2 , maximumFractionDigits: 2 }:(currency$ | async)}}</div>
+    <div class="closeout-footer-value">
+      {{
+        (generalExpense$ | async)?.generalExpenseTotalCost
+          | translocoCurrency: 'symbol' : { minimumFractionDigits: 2, maximumFractionDigits: 2 } : (currency$ | async)
+      }}
+    </div>
   </div>
 </div>

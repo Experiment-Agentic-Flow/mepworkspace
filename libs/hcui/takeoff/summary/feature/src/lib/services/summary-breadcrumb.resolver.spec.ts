@@ -7,10 +7,7 @@ import { MockService } from 'ng-mocks';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { BreadcrumbData } from '@hcworkspace/shared/user-interface/breadcrumb-data';
 import { ActivatedRouteSnapshot } from '@angular/router';
-import {
-  EstimateNameBreadcrumbResolver,
-  MainPageBreadcrumbResolver,
-} from '@hcworkspace/hcui/shared/util/breadcrumbs';
+import { EstimateNameBreadcrumbResolver, MainPageBreadcrumbResolver } from '@hcworkspace/hcui/shared/util/breadcrumbs';
 
 describe('SummaryBreadcrumbResolver', () => {
   let subject: SummaryBreadcrumbResolver;
@@ -95,8 +92,10 @@ describe('SummaryBreadcrumbResolver', () => {
     jest.spyOn(estimateNameBreadcrumbResolver, 'resolve').mockReturnValue(of([estimateBreadcrumb]));
 
     const transloco = TestBed.inject(TranslocoService);
-    jest.spyOn(transloco, 'translate')
-      .mockImplementation(() => ['summary', Object({}), 'en']).mockReturnValue('Summary')
+    jest
+      .spyOn(transloco, 'translate')
+      .mockImplementation(() => ['summary', Object({}), 'en'])
+      .mockReturnValue('Summary');
 
     const route: ActivatedRouteSnapshot = <any>{
       data: {

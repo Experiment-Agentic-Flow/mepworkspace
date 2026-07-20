@@ -3,7 +3,7 @@
  */
 
 export enum DeleteItemReturnCodes {
-    Success = 0,
-    NotAvailable = 1,
-    Error = 2
+  Success = 0,
+  NotAvailable = 1,
+  Error = 2,
 }

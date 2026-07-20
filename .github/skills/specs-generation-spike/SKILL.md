@@ -13,9 +13,9 @@ Every Spike Spec MUST begin with a YAML frontmatter block (see schema in `specs-
 
 ```yaml
 ---
-issueKey: {JIRA_KEY}
+issueKey: { JIRA_KEY }
 issueType: Spike
-title: {Primary question this spike answers}
+title: { Primary question this spike answers }
 complexity: Low | Medium | High
 backendValidationOverride: false
 qualityScore: null
@@ -29,14 +29,14 @@ status: pending
 
 ## Section Reference
 
-| # | Section | Required fields | Gate |
-|---|---------|-----------------|------|
-| 1 | Objective & Background | Primary Question, Secondary Questions, Success Definition, Background | Primary question answerable within timebox |
-| 2 | Timebox & Experiment Plan | Start/End dates, Effort, ≥2 Experiments (Objective + Approach + Expected Outcome + Time) | Total experiment time ≤ timebox |
-| 3 | Backend Service Dependencies | Services table, Key Endpoints, Auth setup | Omit section if no backend needed |
-| 4 | Success/Failure Criteria | Success checkboxes, Failure checkboxes, Metrics | All criteria measurable |
-| 5 | Minimal Repro Steps | Numbered steps to run each experiment, Code Locations | Steps are executable without extra context |
-| 6 | Recommended Follow-up Stories | Table: Title, Purpose, Effort, Labels; Next Steps per outcome | Each story references which experiment result it depends on |
+| #   | Section                       | Required fields                                                                          | Gate                                                        |
+| --- | ----------------------------- | ---------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| 1   | Objective & Background        | Primary Question, Secondary Questions, Success Definition, Background                    | Primary question answerable within timebox                  |
+| 2   | Timebox & Experiment Plan     | Start/End dates, Effort, ≥2 Experiments (Objective + Approach + Expected Outcome + Time) | Total experiment time ≤ timebox                             |
+| 3   | Backend Service Dependencies  | Services table, Key Endpoints, Auth setup                                                | Omit section if no backend needed                           |
+| 4   | Success/Failure Criteria      | Success checkboxes, Failure checkboxes, Metrics                                          | All criteria measurable                                     |
+| 5   | Minimal Repro Steps           | Numbered steps to run each experiment, Code Locations                                    | Steps are executable without extra context                  |
+| 6   | Recommended Follow-up Stories | Table: Title, Purpose, Effort, Labels; Next Steps per outcome                            | Each story references which experiment result it depends on |
 
 ---
 
@@ -75,9 +75,9 @@ status: pending
 ```markdown
 ## 3. Backend Service Dependencies
 
-| Service | Environment | Base URL | Auth |
-|---------|-------------|----------|------|
-| {Name} | dev | `{url}` | {type} |
+| Service | Environment | Base URL | Auth   |
+| ------- | ----------- | -------- | ------ |
+| {Name}  | dev         | `{url}`  | {type} |
 
 Key endpoints, DTOs, and auth setup from Technical Context.
 ```
@@ -90,9 +90,11 @@ Key endpoints, DTOs, and auth setup from Technical Context.
 ## 4. Success/Failure Criteria
 
 **Success** (spike is successful if):
+
 - [ ] {Specific, measurable criterion}
 
 **Failure** (spike inconclusive if):
+
 - [ ] {Specific blocking issue}
 
 **Metrics**: {Metric}: {How to measure}
@@ -110,6 +112,7 @@ Key endpoints, DTOs, and auth setup from Technical Context.
 3. Run Experiment 1: `{command}` — Expected: {output}
 
 **Code Locations**:
+
 - Experiment 1: `libs/{domain}/{feature}/src/lib/{file}.ts`
 ```
 
@@ -120,8 +123,8 @@ Key endpoints, DTOs, and auth setup from Technical Context.
 ```markdown
 ## 6. Recommended Follow-up Stories
 
-| Title | Purpose | Effort | Labels |
-|-------|---------|--------|--------|
+| Title              | Purpose                      | Effort   | Labels                            |
+| ------------------ | ---------------------------- | -------- | --------------------------------- |
 | `FR-{ID}`: {Title} | {Learning from Experiment N} | {points} | `domain:{domain}`, `type:feature` |
 
 **Next Steps**: Positive → {action}; Negative → {action}; Inconclusive → {action}

@@ -37,7 +37,7 @@ export class HcuiEstimatesApiService implements HcuiEstimatesApi, OnDestroy {
     return this.hcuiEstimatesFacade.wbsTreeList().find((tree) => tree.name === treeName);
   }
 
-  clearSelectedEstimate(){
+  clearSelectedEstimate() {
     this.hcuiEstimatesFacade.clearSelectedEstimate();
   }
 

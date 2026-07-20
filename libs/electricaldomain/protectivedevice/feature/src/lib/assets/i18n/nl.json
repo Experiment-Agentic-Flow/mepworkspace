@@ -1,29 +1,29 @@
 {
-    "general":{
-        "cancel": "Annuleren",
-        "select": "Selecteer",
-        "showMore": "Meer tonen",
-        "countShow": "Tonen {{current}} van {{total}}",
-        "auto": "Automatisch"
-    },
-    "selector":{
-        "title": "Stroomkringbeveiliging selecteren",
-        "category": "Toestel sort",
-        "manufacturer": "Fabrikant",
-        "family": "Categorie",
-        "type": "Type",
-        "protection": "Beveiliging",
-        "rating" : "Nominale stroom (A)",
-        "filters" : "Filters",
-        "clearFilters": "Alle filters wissen",
-        "currentSelection": "Huidige selectie",
-        "results": "Resultaten"
-    },
-    "combination":{
-        "title": "Beveiliging toestellen"
-    },
-    "window" :{
-        "applyBtn": "Toepassen",
-        "applyingState": "Aan het toepassen"
-    }
+  "general": {
+    "cancel": "Annuleren",
+    "select": "Selecteer",
+    "showMore": "Meer tonen",
+    "countShow": "Tonen {{current}} van {{total}}",
+    "auto": "Automatisch"
+  },
+  "selector": {
+    "title": "Stroomkringbeveiliging selecteren",
+    "category": "Toestel sort",
+    "manufacturer": "Fabrikant",
+    "family": "Categorie",
+    "type": "Type",
+    "protection": "Beveiliging",
+    "rating": "Nominale stroom (A)",
+    "filters": "Filters",
+    "clearFilters": "Alle filters wissen",
+    "currentSelection": "Huidige selectie",
+    "results": "Resultaten"
+  },
+  "combination": {
+    "title": "Beveiliging toestellen"
+  },
+  "window": {
+    "applyBtn": "Toepassen",
+    "applyingState": "Aan het toepassen"
+  }
 }

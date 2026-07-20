@@ -14,7 +14,7 @@ const scrollable = {
     if (event === 'scroll') {
       scrollHandler.mockImplementation(handler);
     }
-  })
+  }),
 };
 
 import { Store } from '@ngrx/store';
@@ -68,7 +68,7 @@ describe('ReportsGridComponent', () => {
         { provide: QuickAddsAssistantUploadsFacade, useValue: uploadsFacade },
         { provide: UploadsService, useValue: uploadsService },
         { provide: Store, useValue: storeStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
       imports: [DxDataGridModule],
     }).compileComponents();

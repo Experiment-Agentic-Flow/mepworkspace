@@ -7,26 +7,24 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
   selector: 'mep-subgroupfooter',
   templateUrl: './subgroupfooter.component.html',
   styleUrls: ['./subgroupfooter.component.scss'],
-  standalone: false
+  standalone: false,
 })
-
 export class SubgroupfooterComponent implements OnInit {
-
   @Input() subContractorGroup: SubContractorGroup;
   @Input() currencySymbol$: Observable<string>;
   @Output() dataChanged: EventEmitter<SubContractorGroup> = new EventEmitter();
 
   featureFlagData$ = this.featureFlagApi.featureFlagData$;
-  constructor(private featureFlagApi: FeatureFlagsApi) { }
+  constructor(private featureFlagApi: FeatureFlagsApi) {}
 
-  ngOnInit() { }
+  ngOnInit() {}
 
   onDataChange(e) {
     this.dataChanged.emit(this.subContractorGroup);
   }
 
   onFocusInAction(e: any) {
-    const inputEl = e.element.querySelector(".dx-texteditor-input");
+    const inputEl = e.element.querySelector('.dx-texteditor-input');
     inputEl.selectionStart = 0;
     inputEl.selectionEnd = inputEl.value.length;
   }

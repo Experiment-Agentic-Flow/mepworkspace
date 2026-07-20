@@ -5,9 +5,7 @@ import { SearchViewModes } from '@hcworkspace/vendorweb3d/shared/model';
 import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
 import { BehaviorSubject, of } from 'rxjs';
-import { 
-  Vendorweb3dSearchFacade
-} from '@hcworkspace/vendorweb3d/search/data-access';
+import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { MockService } from 'ng-mocks';
 
 describe('SupportComponent', () => {
@@ -22,8 +20,8 @@ describe('SupportComponent', () => {
     loadProductSuggestions: jest.fn(),
     setFiltersState: jest.fn(),
   });
-  
-  const routerStub = { 
+
+  const routerStub = {
     navigateByUrl: jest.fn(),
     navigate: jest.fn(),
   };
@@ -43,7 +41,7 @@ describe('SupportComponent', () => {
         { provide: Vendorweb3dSearchFacade, useFactory: () => searchFacadeStub },
         { provide: PopupControlService, useValue: popupControlServiceStub },
         { provide: Router, useValue: routerStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
@@ -85,10 +83,7 @@ describe('SupportComponent', () => {
 
   describe('subscribeToProductSuggestions', () => {
     it('should set productSuggestions from productSuggestions$ observable', () => {
-      const mockSuggestions = [
-        { description: 'Product 1' },
-        { description: 'Product 2' }
-      ];
+      const mockSuggestions = [{ description: 'Product 1' }, { description: 'Product 2' }];
       Object.defineProperty(searchFacadeStub, 'productSuggestions$', {
         get: () => of(mockSuggestions),
         configurable: true,

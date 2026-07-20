@@ -14,7 +14,7 @@ describe('Load Selectors', () => {
 
   beforeEach(() => {
     state = {
-      load: { ...initialLoadState, loaded: true }
+      load: { ...initialLoadState, loaded: true },
     };
   });
 

@@ -9,25 +9,24 @@ import { CellFormat } from '../../../../models/cell-format.enum';
 
 @Injectable()
 export class EstimateDetailsAndTotalsSection {
-
   constructor(
     private translocoService: TranslocoService,
-    private translocoLocaleService: TranslocoLocaleService,
-  ) { }
-  
-  getData(closeoutState: CloseoutState, estimate: Estimate) {   
+    private translocoLocaleService: TranslocoLocaleService
+  ) {}
+
+  getData(closeoutState: CloseoutState, estimate: Estimate) {
     const finalPricingState: FinalPricingPayloadModel = closeoutState.finalPricing;
-    const projectSubTotal = 
+    const projectSubTotal =
       finalPricingState.materialPricing.total +
       finalPricingState.laborPricing.total +
       finalPricingState.rentalEquipmentPricing.total +
       finalPricingState.generalExpensePricing.total +
       finalPricingState.subContractorsPricing.total;
     const totalDirectLaborHours =
-      closeoutState.labor.directLaborTotalHours + 
-      closeoutState.breakdown.totalLaborHours - 
+      closeoutState.labor.directLaborTotalHours +
+      closeoutState.breakdown.totalLaborHours -
       closeoutState.breakdown.unfactoredLaborHours;
-    const language = this.translocoService.getActiveLang(); 
+    const language = this.translocoService.getActiveLang();
     const data: FinalPricingSheetTemplate = {
       estimateExport: {
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.estimateExport'),
@@ -83,8 +82,9 @@ export class EstimateDetailsAndTotalsSection {
       },
       projectSubTotal: {
         cellValue: projectSubTotal,
-        translatedHeader: this.translocoService.translate('estimateExport.finalPricing.projectSubTotal') +
-        ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
+        translatedHeader:
+          this.translocoService.translate('estimateExport.finalPricing.projectSubTotal') +
+          ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
         cellFormat: CellFormat.TwoDecimalsWithComma,
       },
       totalLabourHours: {
@@ -97,7 +97,7 @@ export class EstimateDetailsAndTotalsSection {
         translatedHeader:
           this.translocoService.translate('estimateExport.finalPricing.projectTotal') +
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
-          cellFormat: CellFormat.TwoDecimalsWithComma,
+        cellFormat: CellFormat.TwoDecimalsWithComma,
       },
     } as FinalPricingSheetTemplate;
     return data;

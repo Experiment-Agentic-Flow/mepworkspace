@@ -14,14 +14,13 @@ describe('ContractorListGridResolverService', () => {
   let service: ContractorListGridResolverService;
 
   const storeStub = {
-    dispatch() {
-    }
+    dispatch() {},
   };
 
   const contractorListGridServiceStub = {
     loadAllDistributors: () => {
       return of();
-    }
+    },
   };
 
   beforeEach(() => {
@@ -33,18 +32,16 @@ describe('ContractorListGridResolverService', () => {
         ContractorListGridResolverService,
         { provide: Store, useFactory: () => storeStub },
         { provide: ContractorListGridService, useFactory: () => contractorListGridServiceStub },
-        provideMockActions(() => actions$)
-      ]
+        provideMockActions(() => actions$),
+      ],
     });
     service = TestBed.inject(ContractorListGridResolverService);
     contractorListGridService = TestBed.inject(ContractorListGridService);
   });
 
-
   it('should be created', () => {
     expect(service).toBeTruthy();
   });
-
 
   it('should provide success on action loadContractorDetailsSuccess', () => {
     const spy = spyOn(contractorListGridService, 'loadAllDistributors');
