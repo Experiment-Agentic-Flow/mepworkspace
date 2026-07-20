@@ -99,21 +99,40 @@ export class OPFSService {
   }
 
   /**
-   * Save pre-serialized connect file data to OPFS.
-   * Accepts a raw JSON string captured before in-place processing mutations,
-   * avoiding re-serialization of mutated (larger) objects.
+   * Write a raw byte stream directly to a connect file's data.json, without re-serializing.
+   * Used to persist a downloaded model payload straight from the download response — one
+   * branch of a teed stream is parsed for processing while this branch is piped verbatim to
+   * OPFS, avoiding a duplicate in-memory JSON string of the full payload.
+   *
+   * @param connectFileId The Trimble Connect file ID
+   * @param versionId The Trimble Connect version ID (optional for legacy models)
+   * @param stream The raw byte stream to write verbatim
+   * @returns Promise<boolean> indicating whether the write succeeded
    */
-  async savePreSerializedConnectFileData(
+  async writeRawStreamToConnectFile(
     connectFileId: string,
     versionId: string | null,
-    jsonString: string
+    stream: ReadableStream<Uint8Array>
   ): Promise<boolean> {
     const path = this.buildConnectFilePath(connectFileId, versionId);
     try {
       const fileHandle = await this.getConnectFileHandle(connectFileId, versionId, 'data.json', true);
-      return this.writeToFile(fileHandle, jsonString, `connect file ${path}`);
+      const writableStream = await fileHandle.createWritable();
+
+      try {
+        await stream.pipeTo(writableStream);
+        return true;
+      } catch (err) {
+        console.error(`Error saving raw stream for connect file ${path}:`, err);
+        try {
+          await writableStream.close();
+        } catch {
+          // Stream may already be closed by pipeTo on error
+        }
+        return false;
+      }
     } catch (err) {
-      console.error(`Failed to save pre-serialized connect file data for ${path}:`, err);
+      console.error(`Failed to write raw stream for connect file ${path}:`, err);
       return false;
     }
   }
