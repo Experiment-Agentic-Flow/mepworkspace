@@ -8,7 +8,7 @@ import {
   FormulaDefinitionChanges,
   FormulaMetaData,
   Variable,
-  VariableChoice
+  VariableChoice,
 } from '@hcworkspace/ecui/shared/formulas/model';
 import {
   Assembly,
@@ -29,7 +29,7 @@ import {
   TableComponent,
   MoreKeys,
   UiCommonModule,
-  BsSimpleModalComponent
+  BsSimpleModalComponent,
 } from '@hcworkspace/ecui/ui-common';
 import { FieldPath, JsonPatch, RepositoryByKey, UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 import { CompiledFormulaResult, FormulaEngineErrorReturn } from '@hcworkspace/ecui/shared/formula-engine/data-access';
@@ -37,7 +37,7 @@ import {
   AssemblyDto,
   AssemblyMember,
   AssemblyMemberType,
-  ItemDto
+  ItemDto,
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { HttpClientModule } from '@angular/common/http';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
@@ -67,9 +67,9 @@ describe(EditAssembliesContainerComponent.name, () => {
     },
 
     get createAssemblyError$() {
-      return of("error");
+      return of('error');
     },
-    clearAssemblyError() {}
+    clearAssemblyError() {},
   };
 
   const formulaEngineManagerStub = <any>{
@@ -84,7 +84,7 @@ describe(EditAssembliesContainerComponent.name, () => {
     },
     deleteAssemblyMemberById(id: any) {
       return;
-    }
+    },
   };
 
   // the component copies the emitted array reference, so tests can push units into stubUnits
@@ -94,17 +94,17 @@ describe(EditAssembliesContainerComponent.name, () => {
     getUnits: () => {
       return of(stubUnits);
     },
-    getRepositoryByKey: () => new RepositoryByKey<UnitWithCode>('code')
+    getRepositoryByKey: () => new RepositoryByKey<UnitWithCode>('code'),
   };
 
   const routerStub = <any>{
     navigate() {},
     get queryParams() {
-      return of({ isNotFound: false })
+      return of({ isNotFound: false });
     },
   };
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -112,7 +112,7 @@ describe(EditAssembliesContainerComponent.name, () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
         HttpClientModule,
         TranslocoLocaleModule,
@@ -120,17 +120,17 @@ describe(EditAssembliesContainerComponent.name, () => {
         FormsModule,
         UiCommonModule,
         UtilsCommonModule,
-        EditAssembliesContainerComponent
+        EditAssembliesContainerComponent,
       ],
       providers: [
         { provide: AssembliesFacade, useFactory: () => assembliesFacadeStub },
         { provide: FormulaEngineManager, useFactory: () => formulaEngineManagerStub },
-        { provide: AssemblyFormulaRepository, useFactory: () =>assemblyFormulaRepositoryStub },
+        { provide: AssemblyFormulaRepository, useFactory: () => assemblyFormulaRepositoryStub },
         { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://localhost:49792/costlibraries' } },
         { provide: UnitRepository, useFactory: () => unitRepositoryStub },
         { provide: Router, useFactory: () => routerStub },
-        provideZoneChangeDetection()
-      ]
+        provideZoneChangeDetection(),
+      ],
     }).compileComponents();
   });
 
@@ -219,7 +219,7 @@ describe(EditAssembliesContainerComponent.name, () => {
     it('should return selected hier wbs types', () => {
       component.library.wbsHierarchies = [];
 
-      const wbsHierarchy = WbsHierarchy.createSimpleHierarchy("Test 1", 2);
+      const wbsHierarchy = WbsHierarchy.createSimpleHierarchy('Test 1', 2);
       component.library.wbsHierarchies.push(wbsHierarchy);
 
       expect(component.selectedWbsHierarchies.length).toBe(1);
@@ -243,7 +243,7 @@ describe(EditAssembliesContainerComponent.name, () => {
       expect(component.selectedFlatWbsTypes.length).toBe(0);
       component.library.wbsHierarchies = [];
 
-      let wbsHierarchy = WbsHierarchy.createSimpleHierarchy("Test 1", 1);
+      let wbsHierarchy = WbsHierarchy.createSimpleHierarchy('Test 1', 1);
       component.library.wbsHierarchies.push(wbsHierarchy);
 
       expect(component.selectedFlatWbsTypes.length).toBe(1);
@@ -251,7 +251,7 @@ describe(EditAssembliesContainerComponent.name, () => {
       component.library.wbsHierarchies = [];
 
       // else part
-      wbsHierarchy = WbsHierarchy.createSimpleHierarchy("Test 1", 2);
+      wbsHierarchy = WbsHierarchy.createSimpleHierarchy('Test 1', 2);
       component.library.wbsHierarchies.push(wbsHierarchy);
 
       expect(component.selectedFlatWbsTypes.length).toBe(0);
@@ -337,8 +337,8 @@ describe(EditAssembliesContainerComponent.name, () => {
       expect(component.showEditMemberPanel).toBe(false);
       expect(component.showEditVariablePanel).toBe(false);
 
-      expect(component.assemblyMember).toBeUndefined()
-      expect(component.selectedMemberRow).toBeUndefined()
+      expect(component.assemblyMember).toBeUndefined();
+      expect(component.selectedMemberRow).toBeUndefined();
       expect(component.selectedVariableRow).toBeUndefined();
 
       expect(component.formulaForCalculator).toBeTruthy();
@@ -369,7 +369,7 @@ describe(EditAssembliesContainerComponent.name, () => {
 
       const variable = new Variable();
       component.assemblyVariables = [variable];
-      component.onMemberRowClick({row: new AssemblyMember()});
+      component.onMemberRowClick({ row: new AssemblyMember() });
       expect(component.assemblyVariables.length).toBe(1);
     });
   });
@@ -377,11 +377,11 @@ describe(EditAssembliesContainerComponent.name, () => {
   describe('onVariableRowClick', () => {
     it('should show the variable panel and hide the member panel', () => {
       component.selectedVariableIsNew = true;
-      component.onMemberRowClick({ row: new AssemblyMember()});
+      component.onMemberRowClick({ row: new AssemblyMember() });
 
       const variable = new Variable();
       variable.id = 'v1';
-      component.onVariableRowClick({row: variable});
+      component.onVariableRowClick({ row: variable });
 
       expect(component.showEditMemberPanel).toBeFalsy();
       expect(component.showEditVariablePanel).toBeTruthy();
@@ -417,7 +417,7 @@ describe(EditAssembliesContainerComponent.name, () => {
       component.assemblyMember = new AssemblyMember();
       component.assemblyMember.id = '1';
       component.assembly.formulaMetaData = new FormulaMetaData();
-      component.assembly.formulaMetaData.variablesUsed = ["old"];
+      component.assembly.formulaMetaData.variablesUsed = ['old'];
       component.assemblyMembers.push(component.assemblyMember);
       const addSpy = jest.spyOn(assembliesFacadeStub, 'addAssembly').mockClear();
 
@@ -452,13 +452,13 @@ describe(EditAssembliesContainerComponent.name, () => {
   // (size x color) with one item per cell, a lookup member with a variable assigned but no items
   // placed yet, and a regular item member that must never be touched by lookup fix-ups.
   function createLookupMembersFixture() {
-    const sizeVariable = new Variable("size-id", "size", "ft", [
-      { code: 11, name: "small", order: 1 } as VariableChoice,
-      { code: 12, name: "large", order: 2 } as VariableChoice
+    const sizeVariable = new Variable('size-id', 'size', 'ft', [
+      { code: 11, name: 'small', order: 1 } as VariableChoice,
+      { code: 12, name: 'large', order: 2 } as VariableChoice,
     ]);
-    const colorVariable = new Variable("color-id", "color", "ea", [
-      { code: 21, name: "red", order: 1 } as VariableChoice,
-      { code: 22, name: "blue", order: 2 } as VariableChoice
+    const colorVariable = new Variable('color-id', 'color', 'ea', [
+      { code: 21, name: 'red', order: 1 } as VariableChoice,
+      { code: 22, name: 'blue', order: 2 } as VariableChoice,
     ]);
 
     const createItem = (id: string, itemId: string, specifications: AssemblyMemberItemSpecification[]) => {
@@ -475,10 +475,22 @@ describe(EditAssembliesContainerComponent.name, () => {
     lookupMember.memberType = AssemblyMemberType.Lookup;
     lookupMember.lookupVariables = ['size', 'color'];
     lookupMember.items = [
-      createItem('a', 'costItemA', [new AssemblyMemberItemSpecification('size', 11, 'small'), new AssemblyMemberItemSpecification('color', 21, 'red')]),
-      createItem('b', 'costItemB', [new AssemblyMemberItemSpecification('size', 11, 'small'), new AssemblyMemberItemSpecification('color', 22, 'blue')]),
-      createItem('c', 'costItemC', [new AssemblyMemberItemSpecification('size', 12, 'large'), new AssemblyMemberItemSpecification('color', 21, 'red')]),
-      createItem('d', 'costItemD', [new AssemblyMemberItemSpecification('size', 12, 'large'), new AssemblyMemberItemSpecification('color', 22, 'blue')]),
+      createItem('a', 'costItemA', [
+        new AssemblyMemberItemSpecification('size', 11, 'small'),
+        new AssemblyMemberItemSpecification('color', 21, 'red'),
+      ]),
+      createItem('b', 'costItemB', [
+        new AssemblyMemberItemSpecification('size', 11, 'small'),
+        new AssemblyMemberItemSpecification('color', 22, 'blue'),
+      ]),
+      createItem('c', 'costItemC', [
+        new AssemblyMemberItemSpecification('size', 12, 'large'),
+        new AssemblyMemberItemSpecification('color', 21, 'red'),
+      ]),
+      createItem('d', 'costItemD', [
+        new AssemblyMemberItemSpecification('size', 12, 'large'),
+        new AssemblyMemberItemSpecification('color', 22, 'blue'),
+      ]),
     ];
 
     const emptyLookupMember = new AssemblyMember();
@@ -498,7 +510,11 @@ describe(EditAssembliesContainerComponent.name, () => {
     return { sizeVariable, colorVariable, lookupMember, emptyLookupMember, itemMember };
   }
 
-  const expectedSpec = (variableName: string, choiceCode: number, choiceName: string) => ({ variableName, choiceCode, choiceName });
+  const expectedSpec = (variableName: string, choiceCode: number, choiceName: string) => ({
+    variableName,
+    choiceCode,
+    choiceName,
+  });
 
   const expectedEmptyLookupMember = (lookupVariables: string[] = ['size']) => ({
     id: 'member-empty-lookup',
@@ -651,28 +667,57 @@ describe(EditAssembliesContainerComponent.name, () => {
       expect(savedDto.formulaMetaData).toEqual(emptyMetaDataDto);
       // a rename revalidates every member formula, normalizing an undefined definition to ""
       expect(savedDto.members).toEqual([
-        { ...expectedLookupMemberDto([
-          itemDto('costItemA', [expectedSpec('size_2', 11, 'small'), expectedSpec('color', 21, 'red')]),
-          itemDto('costItemB', [expectedSpec('size_2', 11, 'small'), expectedSpec('color', 22, 'blue')]),
-          itemDto('costItemC', [expectedSpec('size_2', 12, 'large'), expectedSpec('color', 21, 'red')]),
-          itemDto('costItemD', [expectedSpec('size_2', 12, 'large'), expectedSpec('color', 22, 'blue')]),
-        ], ['size_2', 'color']), formulaDefinition: '' },
+        {
+          ...expectedLookupMemberDto(
+            [
+              itemDto('costItemA', [expectedSpec('size_2', 11, 'small'), expectedSpec('color', 21, 'red')]),
+              itemDto('costItemB', [expectedSpec('size_2', 11, 'small'), expectedSpec('color', 22, 'blue')]),
+              itemDto('costItemC', [expectedSpec('size_2', 12, 'large'), expectedSpec('color', 21, 'red')]),
+              itemDto('costItemD', [expectedSpec('size_2', 12, 'large'), expectedSpec('color', 22, 'blue')]),
+            ],
+            ['size_2', 'color']
+          ),
+          formulaDefinition: '',
+        },
         { ...expectedEmptyLookupMemberDto(['size_2']), formulaDefinition: '' },
         { ...expectedItemMemberDto(), formulaDefinition: '' },
       ]);
       expect(savedDto.variables).toEqual([
-        { id: 'size-id', name: 'size_2', unit: 'ft', choices: [{ code: 11, name: 'small', order: 1 }, { code: 12, name: 'large', order: 2 }] },
-        { id: 'color-id', name: 'color', unit: 'ea', choices: [{ code: 21, name: 'red', order: 1 }, { code: 22, name: 'blue', order: 2 }] },
+        {
+          id: 'size-id',
+          name: 'size_2',
+          unit: 'ft',
+          choices: [
+            { code: 11, name: 'small', order: 1 },
+            { code: 12, name: 'large', order: 2 },
+          ],
+        },
+        {
+          id: 'color-id',
+          name: 'color',
+          unit: 'ea',
+          choices: [
+            { code: 21, name: 'red', order: 1 },
+            { code: 22, name: 'blue', order: 2 },
+          ],
+        },
       ]);
     });
 
     it('should not touch any member when the renamed variable is not referenced by any lookup table', () => {
       const addSpy = jest.spyOn(assembliesFacadeStub, 'addAssembly').mockClear();
-      const unusedVariable = new Variable('unused-id', 'unused', 'ft', [{ code: 31, name: 'u 1', order: 1 } as VariableChoice]);
+      const unusedVariable = new Variable('unused-id', 'unused', 'ft', [
+        { code: 31, name: 'u 1', order: 1 } as VariableChoice,
+      ]);
       component.assemblyVariables.push(unusedVariable);
       component.assemblyVariable = unusedVariable;
 
-      component.onChangedVariable({ id: unusedVariable.id, fieldName: 'name', oldValue: 'unused', newValue: 'unused_2' });
+      component.onChangedVariable({
+        id: unusedVariable.id,
+        fieldName: 'name',
+        oldValue: 'unused',
+        newValue: 'unused_2',
+      });
 
       expect(component.assemblyVariables[2]).toEqual({
         id: 'unused-id',
@@ -689,10 +734,28 @@ describe(EditAssembliesContainerComponent.name, () => {
       // renaming an unused variable still revalidates the assembly's own formula the same way
       expect(savedDto.formulaDefinition).toBe('');
       expect(savedDto.formulaMetaData).toEqual(emptyMetaDataDto);
-      expect(savedDto.members).toEqual(baseFixtureMemberDtos().map((memberDto) => ({ ...memberDto, formulaDefinition: '' })));
+      expect(savedDto.members).toEqual(
+        baseFixtureMemberDtos().map((memberDto) => ({ ...memberDto, formulaDefinition: '' }))
+      );
       expect(savedDto.variables).toEqual([
-        { id: 'size-id', name: 'size', unit: 'ft', choices: [{ code: 11, name: 'small', order: 1 }, { code: 12, name: 'large', order: 2 }] },
-        { id: 'color-id', name: 'color', unit: 'ea', choices: [{ code: 21, name: 'red', order: 1 }, { code: 22, name: 'blue', order: 2 }] },
+        {
+          id: 'size-id',
+          name: 'size',
+          unit: 'ft',
+          choices: [
+            { code: 11, name: 'small', order: 1 },
+            { code: 12, name: 'large', order: 2 },
+          ],
+        },
+        {
+          id: 'color-id',
+          name: 'color',
+          unit: 'ea',
+          choices: [
+            { code: 21, name: 'red', order: 1 },
+            { code: 22, name: 'blue', order: 2 },
+          ],
+        },
         { id: 'unused-id', name: 'unused_2', unit: 'ft', choices: [{ code: 31, name: 'u 1', order: 1 }] },
       ]);
     });
@@ -709,43 +772,88 @@ describe(EditAssembliesContainerComponent.name, () => {
       component.assemblyVariable.initialValue = 2;
       component.assemblyVariables = [component.assemblyVariable];
 
-      component.onChangedVariable({ id: 'varid1', fieldName: FieldPath.nameof<Variable>('name'), oldValue: '', newValue: 'variable' });
+      component.onChangedVariable({
+        id: 'varid1',
+        fieldName: FieldPath.nameof<Variable>('name'),
+        oldValue: '',
+        newValue: 'variable',
+      });
       expect(component.assemblyVariable.name).toBe('variable');
 
-      component.onChangedVariable({ id: 'varid1', fieldName: FieldPath.nameof<Variable>('note'), oldValue: '', newValue: 'note' });
+      component.onChangedVariable({
+        id: 'varid1',
+        fieldName: FieldPath.nameof<Variable>('note'),
+        oldValue: '',
+        newValue: 'note',
+      });
       expect(component.assemblyVariable.note).toBe('note');
 
-      component.onChangedVariable({ id: 'varid1', fieldName: FieldPath.nameof<Variable>('minimum'), oldValue: 2, newValue: 1 });
+      component.onChangedVariable({
+        id: 'varid1',
+        fieldName: FieldPath.nameof<Variable>('minimum'),
+        oldValue: 2,
+        newValue: 1,
+      });
       expect(component.assemblyVariable.minimum).toBe(1);
 
-      component.onChangedVariable({ id: 'varid1', fieldName: FieldPath.nameof<Variable>('maximum'), oldValue: 6, newValue: 5 });
+      component.onChangedVariable({
+        id: 'varid1',
+        fieldName: FieldPath.nameof<Variable>('maximum'),
+        oldValue: 6,
+        newValue: 5,
+      });
       expect(component.assemblyVariable.maximum).toBe(5);
 
-      component.onChangedVariable({ id: 'varid1', fieldName: FieldPath.nameof<Variable>("initialValue"), oldValue: 2, newValue: 1 });
+      component.onChangedVariable({
+        id: 'varid1',
+        fieldName: FieldPath.nameof<Variable>('initialValue'),
+        oldValue: 2,
+        newValue: 1,
+      });
       expect(component.assemblyVariable.initialValue).toBe(1);
 
-      component.onChangedVariable({ id: 'varid1', fieldName: FieldPath.nameof<Variable>('minimum'), oldValue: 1, newValue: undefined });
+      component.onChangedVariable({
+        id: 'varid1',
+        fieldName: FieldPath.nameof<Variable>('minimum'),
+        oldValue: 1,
+        newValue: undefined,
+      });
       expect(component.assemblyVariable.minimum).toBe(undefined);
 
-      component.onChangedVariable({ id: 'varid1', fieldName: FieldPath.nameof<Variable>('maximum'), oldValue: 5, newValue: undefined });
+      component.onChangedVariable({
+        id: 'varid1',
+        fieldName: FieldPath.nameof<Variable>('maximum'),
+        oldValue: 5,
+        newValue: undefined,
+      });
       expect(component.assemblyVariable.maximum).toBe(undefined);
 
-      component.onChangedVariable({ id: 'varid1', fieldName: FieldPath.nameof<Variable>("initialValue"), oldValue: 1, newValue: undefined });
+      component.onChangedVariable({
+        id: 'varid1',
+        fieldName: FieldPath.nameof<Variable>('initialValue'),
+        oldValue: 1,
+        newValue: undefined,
+      });
       expect(component.assemblyVariable.initialValue).toBe(undefined);
 
-      component.assemblyVariable.name = "variable";
+      component.assemblyVariable.name = 'variable';
       component.assemblyVariables = [component.assemblyVariable];
       component.assemblyMember.formulaMetaData = new FormulaMetaData();
       component.assemblyMember.formulaMetaData.hasDefinitionError = true;
-      component.assemblyMember.formulaMetaData.variablesUsed = ["old"];
+      component.assemblyMember.formulaMetaData.variablesUsed = ['old'];
       component.assemblyMember.formulaDefinition = 'old * 2';
 
       component.assemblyMembers = [component.assemblyMember];
       component.assembly.formulaMetaData = new FormulaMetaData();
       component.assembly.formulaMetaData.hasDefinitionError = true;
-      component.assembly.formulaMetaData.variablesUsed = ["old"];
+      component.assembly.formulaMetaData.variablesUsed = ['old'];
       const addSpy = jest.spyOn(assembliesFacadeStub, 'addAssembly').mockClear();
-      component.onChangedVariable({ id: 'varid1', fieldName: FieldPath.nameof<Variable>('name'), oldValue: 'old', newValue: 'variable' });
+      component.onChangedVariable({
+        id: 'varid1',
+        fieldName: FieldPath.nameof<Variable>('name'),
+        oldValue: 'old',
+        newValue: 'variable',
+      });
       expect(component.assemblyVariable.name).toBe('variable');
       // a definition error forces revalidation (not a direct save) before the assembly is saved
       expect(addSpy).toHaveBeenCalled();
@@ -753,8 +861,13 @@ describe(EditAssembliesContainerComponent.name, () => {
       addSpy.mockClear();
       component.assemblyMembers = [component.assemblyMember];
       component.assembly.formulaMetaData = new FormulaMetaData();
-      component.assembly.formulaMetaData.variablesUsed = ["old"];
-      component.onChangedVariable({ id: 'varid1', fieldName: FieldPath.nameof<Variable>('name'), oldValue: 'old', newValue: 'variable' });
+      component.assembly.formulaMetaData.variablesUsed = ['old'];
+      component.onChangedVariable({
+        id: 'varid1',
+        fieldName: FieldPath.nameof<Variable>('name'),
+        oldValue: 'old',
+        newValue: 'variable',
+      });
       expect(component.assemblyVariable.name).toBe('variable');
       // no definition error this time - the rename saves directly through the patch path
       expect(addSpy).toHaveBeenCalled();
@@ -765,7 +878,7 @@ describe(EditAssembliesContainerComponent.name, () => {
       component.assemblyMember = new AssemblyMember();
       component.assemblyMember.id = '1';
       component.assembly.formulaMetaData = new FormulaMetaData();
-      component.assembly.formulaMetaData.variablesUsed = ["old"];
+      component.assembly.formulaMetaData.variablesUsed = ['old'];
       component.assemblyMembers = [component.assemblyMember];
 
       component.assemblyVariable = new Variable();
@@ -776,13 +889,26 @@ describe(EditAssembliesContainerComponent.name, () => {
 
       // the field is assigned unconditionally, even before a matching unit exists - the mismatch
       // instead routes the assembly through the (re)validation path
-      component.onChangedVariable({ id: 'varid1', fieldName: FieldPath.nameof<Variable>('unit'), oldValue: 'old', newValue: 'bag' });
+      component.onChangedVariable({
+        id: 'varid1',
+        fieldName: FieldPath.nameof<Variable>('unit'),
+        oldValue: 'old',
+        newValue: 'bag',
+      });
       expect(component.assemblyVariable.unit).toEqual('bag');
       expect(validateSpy).toHaveBeenCalled();
 
       validateSpy.mockClear();
-      stubUnits.push(new UnitWithCode('old',new UnitBase('unit','type','unit type',1,1)), new UnitWithCode('bag',new UnitBase('unit','type','unit type',1,1)));
-      component.onChangedVariable({ id: 'varid1', fieldName: FieldPath.nameof<Variable>('unit'), oldValue: 'old', newValue: 'bag' });
+      stubUnits.push(
+        new UnitWithCode('old', new UnitBase('unit', 'type', 'unit type', 1, 1)),
+        new UnitWithCode('bag', new UnitBase('unit', 'type', 'unit type', 1, 1))
+      );
+      component.onChangedVariable({
+        id: 'varid1',
+        fieldName: FieldPath.nameof<Variable>('unit'),
+        oldValue: 'old',
+        newValue: 'bag',
+      });
       expect(component.assemblyVariable.unit).toEqual('bag');
       // once the unit types match, the assembly saves directly without another validation round-trip
       expect(validateSpy).not.toHaveBeenCalled();
@@ -812,7 +938,7 @@ describe(EditAssembliesContainerComponent.name, () => {
         id: 'vrename',
         fieldName: FieldPath.nameof<Variable>('name'),
         oldValue: 'old',
-        newValue: 'renamed'
+        newValue: 'renamed',
       });
 
       // member rename path executed: variablesUsed updated and member definition rewritten
@@ -846,7 +972,7 @@ describe(EditAssembliesContainerComponent.name, () => {
           id: 'vnochange',
           fieldName: FieldPath.nameof<Variable>('name'),
           oldValue: 'old',
-          newValue: 'unrelated'
+          newValue: 'unrelated',
         })
       ).not.toThrow();
 
@@ -887,10 +1013,26 @@ describe(EditAssembliesContainerComponent.name, () => {
           memberType: AssemblyMemberType.Lookup,
           lookupVariables: ['size', 'color'],
           items: [
-            { id: 'a', itemId: 'costItemA', specifications: [expectedSpec('size', 111, 'small'), expectedSpec('color', 21, 'red')] },
-            { id: 'b', itemId: 'costItemB', specifications: [expectedSpec('size', 111, 'small'), expectedSpec('color', 22, 'blue')] },
-            { id: 'c', itemId: 'costItemC', specifications: [expectedSpec('size', 12, 'large'), expectedSpec('color', 21, 'red')] },
-            { id: 'd', itemId: 'costItemD', specifications: [expectedSpec('size', 12, 'large'), expectedSpec('color', 22, 'blue')] },
+            {
+              id: 'a',
+              itemId: 'costItemA',
+              specifications: [expectedSpec('size', 111, 'small'), expectedSpec('color', 21, 'red')],
+            },
+            {
+              id: 'b',
+              itemId: 'costItemB',
+              specifications: [expectedSpec('size', 111, 'small'), expectedSpec('color', 22, 'blue')],
+            },
+            {
+              id: 'c',
+              itemId: 'costItemC',
+              specifications: [expectedSpec('size', 12, 'large'), expectedSpec('color', 21, 'red')],
+            },
+            {
+              id: 'd',
+              itemId: 'costItemD',
+              specifications: [expectedSpec('size', 12, 'large'), expectedSpec('color', 22, 'blue')],
+            },
           ],
         },
         expectedEmptyLookupMember(),
@@ -910,8 +1052,24 @@ describe(EditAssembliesContainerComponent.name, () => {
         expectedItemMemberDto(),
       ]);
       expect(savedDto.variables).toEqual([
-        { id: 'size-id', name: 'size', unit: 'ft', choices: [{ code: 111, name: 'small', order: 1 }, { code: 12, name: 'large', order: 2 }] },
-        { id: 'color-id', name: 'color', unit: 'ea', choices: [{ code: 21, name: 'red', order: 1 }, { code: 22, name: 'blue', order: 2 }] },
+        {
+          id: 'size-id',
+          name: 'size',
+          unit: 'ft',
+          choices: [
+            { code: 111, name: 'small', order: 1 },
+            { code: 12, name: 'large', order: 2 },
+          ],
+        },
+        {
+          id: 'color-id',
+          name: 'color',
+          unit: 'ea',
+          choices: [
+            { code: 21, name: 'red', order: 1 },
+            { code: 22, name: 'blue', order: 2 },
+          ],
+        },
       ]);
     });
 
@@ -932,10 +1090,26 @@ describe(EditAssembliesContainerComponent.name, () => {
           memberType: AssemblyMemberType.Lookup,
           lookupVariables: ['size', 'color'],
           items: [
-            { id: 'a', itemId: 'costItemA', specifications: [expectedSpec('size', 11, 'tiny'), expectedSpec('color', 21, 'red')] },
-            { id: 'b', itemId: 'costItemB', specifications: [expectedSpec('size', 11, 'tiny'), expectedSpec('color', 22, 'blue')] },
-            { id: 'c', itemId: 'costItemC', specifications: [expectedSpec('size', 12, 'large'), expectedSpec('color', 21, 'red')] },
-            { id: 'd', itemId: 'costItemD', specifications: [expectedSpec('size', 12, 'large'), expectedSpec('color', 22, 'blue')] },
+            {
+              id: 'a',
+              itemId: 'costItemA',
+              specifications: [expectedSpec('size', 11, 'tiny'), expectedSpec('color', 21, 'red')],
+            },
+            {
+              id: 'b',
+              itemId: 'costItemB',
+              specifications: [expectedSpec('size', 11, 'tiny'), expectedSpec('color', 22, 'blue')],
+            },
+            {
+              id: 'c',
+              itemId: 'costItemC',
+              specifications: [expectedSpec('size', 12, 'large'), expectedSpec('color', 21, 'red')],
+            },
+            {
+              id: 'd',
+              itemId: 'costItemD',
+              specifications: [expectedSpec('size', 12, 'large'), expectedSpec('color', 22, 'blue')],
+            },
           ],
         },
         expectedEmptyLookupMember(),
@@ -955,14 +1129,32 @@ describe(EditAssembliesContainerComponent.name, () => {
         expectedItemMemberDto(),
       ]);
       expect(savedDto.variables).toEqual([
-        { id: 'size-id', name: 'size', unit: 'ft', choices: [{ code: 11, name: 'tiny', order: 1 }, { code: 12, name: 'large', order: 2 }] },
-        { id: 'color-id', name: 'color', unit: 'ea', choices: [{ code: 21, name: 'red', order: 1 }, { code: 22, name: 'blue', order: 2 }] },
+        {
+          id: 'size-id',
+          name: 'size',
+          unit: 'ft',
+          choices: [
+            { code: 11, name: 'tiny', order: 1 },
+            { code: 12, name: 'large', order: 2 },
+          ],
+        },
+        {
+          id: 'color-id',
+          name: 'color',
+          unit: 'ea',
+          choices: [
+            { code: 21, name: 'red', order: 1 },
+            { code: 22, name: 'blue', order: 2 },
+          ],
+        },
       ]);
     });
 
     it('should update only the variable when the changed choice is not referenced by any specification', () => {
       const addSpy = jest.spyOn(assembliesFacadeStub, 'addAssembly').mockClear();
-      const finishVariable = new Variable('finish-id', 'finish', 'ea', [{ code: 41, name: 'matte', order: 1 } as VariableChoice]);
+      const finishVariable = new Variable('finish-id', 'finish', 'ea', [
+        { code: 41, name: 'matte', order: 1 } as VariableChoice,
+      ]);
       component.assemblyVariables.push(finishVariable);
       component.assemblyVariable = finishVariable;
       itemMember.items[0].specifications = undefined; // items without specifications must be skipped, not crash
@@ -976,15 +1168,33 @@ describe(EditAssembliesContainerComponent.name, () => {
       expect(addSpy).toHaveBeenCalledTimes(1);
       const savedDto = addSpy.mock.calls[0][0] as AssemblyDto;
       expect(savedDto.variables).toEqual([
-        { id: 'size-id', name: 'size', unit: 'ft', choices: [{ code: 11, name: 'small', order: 1 }, { code: 12, name: 'large', order: 2 }] },
-        { id: 'color-id', name: 'color', unit: 'ea', choices: [{ code: 21, name: 'red', order: 1 }, { code: 22, name: 'blue', order: 2 }] },
+        {
+          id: 'size-id',
+          name: 'size',
+          unit: 'ft',
+          choices: [
+            { code: 11, name: 'small', order: 1 },
+            { code: 12, name: 'large', order: 2 },
+          ],
+        },
+        {
+          id: 'color-id',
+          name: 'color',
+          unit: 'ea',
+          choices: [
+            { code: 21, name: 'red', order: 1 },
+            { code: 22, name: 'blue', order: 2 },
+          ],
+        },
         { id: 'finish-id', name: 'finish', unit: 'ea', choices: [{ code: 42, name: 'matte', order: 1 }] },
       ]);
     });
 
     it('should update only the variable when the renamed choice is not referenced by any specification', () => {
       const addSpy = jest.spyOn(assembliesFacadeStub, 'addAssembly').mockClear();
-      const finishVariable = new Variable('finish-id', 'finish', 'ea', [{ code: 41, name: 'matte', order: 1 } as VariableChoice]);
+      const finishVariable = new Variable('finish-id', 'finish', 'ea', [
+        { code: 41, name: 'matte', order: 1 } as VariableChoice,
+      ]);
       component.assemblyVariables.push(finishVariable);
       component.assemblyVariable = finishVariable;
       const membersBefore = JSON.parse(JSON.stringify(component.assemblyMembers));
@@ -997,7 +1207,12 @@ describe(EditAssembliesContainerComponent.name, () => {
       expect(addSpy).toHaveBeenCalledTimes(1);
       const savedDto = addSpy.mock.calls[0][0] as AssemblyDto;
       expect(savedDto.members).toEqual(baseFixtureMemberDtos());
-      expect(savedDto.variables[2]).toEqual({ id: 'finish-id', name: 'finish', unit: 'ea', choices: [{ code: 41, name: 'gloss', order: 1 }] });
+      expect(savedDto.variables[2]).toEqual({
+        id: 'finish-id',
+        name: 'finish',
+        unit: 'ea',
+        choices: [{ code: 41, name: 'gloss', order: 1 }],
+      });
     });
 
     it('should change nothing when no choice matches the code', () => {
@@ -1015,22 +1230,34 @@ describe(EditAssembliesContainerComponent.name, () => {
 
   describe('onReorderedVariableChoice', () => {
     it('should reorder the choices', () => {
-      const variable1 = new Variable("id1", "twoChoices", "ft", [{ code: 11, name: "one 1", order: 1 } as VariableChoice, { code: 12, name: "one 2", order: 2} as VariableChoice]);
+      const variable1 = new Variable('id1', 'twoChoices', 'ft', [
+        { code: 11, name: 'one 1', order: 1 } as VariableChoice,
+        { code: 12, name: 'one 2', order: 2 } as VariableChoice,
+      ]);
       component.assemblyVariable = variable1;
       component.assemblyVariables = [component.assemblyVariable];
 
-      component.onReorderedVariableChoice([{ code: 11, order: 2 }, { code: 12, order: 1 }]);
+      component.onReorderedVariableChoice([
+        { code: 11, order: 2 },
+        { code: 12, order: 1 },
+      ]);
 
       expect(component.assemblyVariable.choices[0].code).toBe(12);
       expect(component.assemblyVariable.choices[1].code).toBe(11);
     });
 
     it('should not change with no matching code', () => {
-      const variable1 = new Variable("id1", "twoChoices", "ft", [{ code: 11, name: "one 1", order: 1 } as VariableChoice, { code: 12, name: "one 2", order: 2} as VariableChoice]);
+      const variable1 = new Variable('id1', 'twoChoices', 'ft', [
+        { code: 11, name: 'one 1', order: 1 } as VariableChoice,
+        { code: 12, name: 'one 2', order: 2 } as VariableChoice,
+      ]);
       component.assemblyVariable = variable1;
       component.assemblyVariables = [component.assemblyVariable];
 
-      component.onReorderedVariableChoice([{ code: 1111, order: 2 }, { code: 1222, order: 1 }]);
+      component.onReorderedVariableChoice([
+        { code: 1111, order: 2 },
+        { code: 1222, order: 1 },
+      ]);
 
       expect(component.assemblyVariable.choices[0].code).toBe(11);
       expect(component.assemblyVariable.choices[1].code).toBe(12);
@@ -1045,35 +1272,54 @@ describe(EditAssembliesContainerComponent.name, () => {
       component.assemblyVariables = [variable];
       const addSpy = jest.spyOn(assembliesFacadeStub, 'addAssembly').mockClear();
 
-      component.onReorderedVariableChoice([{ code: 11, order: 2 }, { code: 12, order: 1 }]);
+      component.onReorderedVariableChoice([
+        { code: 11, order: 2 },
+        { code: 12, order: 1 },
+      ]);
 
       expect(addSpy).toHaveBeenCalledTimes(1);
       const savedDto = addSpy.mock.calls[0][0] as AssemblyDto;
       expect(savedDto.variables).toEqual([
-        { id: 'v1', name: 'sorted', unit: 'ft', choices: [{ code: 12, name: 'two', order: 1 }, { code: 11, name: 'one', order: 2 }] },
+        {
+          id: 'v1',
+          name: 'sorted',
+          unit: 'ft',
+          choices: [
+            { code: 12, name: 'two', order: 1 },
+            { code: 11, name: 'one', order: 2 },
+          ],
+        },
       ]);
     });
   });
 
   describe('onAddedVariableChoice', () => {
     it('should add and save the variable with the new choice', () => {
-      const variable1 = new Variable("id1", "twoChoices", "ft", [{ code: 11, name: "one 1", order: 1 } as VariableChoice, { code: 12, name: "one 2", order: 2} as VariableChoice]);
+      const variable1 = new Variable('id1', 'twoChoices', 'ft', [
+        { code: 11, name: 'one 1', order: 1 } as VariableChoice,
+        { code: 12, name: 'one 2', order: 2 } as VariableChoice,
+      ]);
       component.assemblyVariable = variable1;
       component.assemblyVariables = [component.assemblyVariable];
       const addSpy = jest.spyOn(assembliesFacadeStub, 'addAssembly').mockClear();
 
-      component.onAddedVariableChoice({ code: 13, name: "one 3", order: 3 } as VariableChoice);
+      component.onAddedVariableChoice({ code: 13, name: 'one 3', order: 3 } as VariableChoice);
 
       expect(component.assemblyVariable.choices.length).toBe(3);
       expect(component.assemblyVariable.choices[2].code).toBe(13);
       expect(addSpy).toHaveBeenCalledTimes(1);
       const savedDto = addSpy.mock.calls[0][0] as AssemblyDto;
       expect(savedDto.variables).toEqual([
-        { id: 'id1', name: 'twoChoices', unit: 'ft', choices: [
-          { code: 11, name: 'one 1', order: 1 },
-          { code: 12, name: 'one 2', order: 2 },
-          { code: 13, name: 'one 3', order: 3 },
-        ] },
+        {
+          id: 'id1',
+          name: 'twoChoices',
+          unit: 'ft',
+          choices: [
+            { code: 11, name: 'one 1', order: 1 },
+            { code: 12, name: 'one 2', order: 2 },
+            { code: 13, name: 'one 3', order: 3 },
+          ],
+        },
       ]);
     });
   });
@@ -1106,8 +1352,16 @@ describe(EditAssembliesContainerComponent.name, () => {
           memberType: AssemblyMemberType.Lookup,
           lookupVariables: ['size', 'color'],
           items: [
-            { id: 'c', itemId: 'costItemC', specifications: [expectedSpec('size', 12, 'large'), expectedSpec('color', 21, 'red')] },
-            { id: 'd', itemId: 'costItemD', specifications: [expectedSpec('size', 12, 'large'), expectedSpec('color', 22, 'blue')] },
+            {
+              id: 'c',
+              itemId: 'costItemC',
+              specifications: [expectedSpec('size', 12, 'large'), expectedSpec('color', 21, 'red')],
+            },
+            {
+              id: 'd',
+              itemId: 'costItemD',
+              specifications: [expectedSpec('size', 12, 'large'), expectedSpec('color', 22, 'blue')],
+            },
           ],
         },
         expectedEmptyLookupMember(),
@@ -1126,7 +1380,15 @@ describe(EditAssembliesContainerComponent.name, () => {
       ]);
       expect(savedDto.variables).toEqual([
         { id: 'size-id', name: 'size', unit: 'ft', choices: [{ code: 12, name: 'large', order: 2 }] },
-        { id: 'color-id', name: 'color', unit: 'ea', choices: [{ code: 21, name: 'red', order: 1 }, { code: 22, name: 'blue', order: 2 }] },
+        {
+          id: 'color-id',
+          name: 'color',
+          unit: 'ea',
+          choices: [
+            { code: 21, name: 'red', order: 1 },
+            { code: 22, name: 'blue', order: 2 },
+          ],
+        },
       ]);
     });
 
@@ -1144,8 +1406,16 @@ describe(EditAssembliesContainerComponent.name, () => {
           memberType: AssemblyMemberType.Lookup,
           lookupVariables: ['size', 'color'],
           items: [
-            { id: 'b', itemId: 'costItemB', specifications: [expectedSpec('size', 11, 'small'), expectedSpec('color', 22, 'blue')] },
-            { id: 'd', itemId: 'costItemD', specifications: [expectedSpec('size', 12, 'large'), expectedSpec('color', 22, 'blue')] },
+            {
+              id: 'b',
+              itemId: 'costItemB',
+              specifications: [expectedSpec('size', 11, 'small'), expectedSpec('color', 22, 'blue')],
+            },
+            {
+              id: 'd',
+              itemId: 'costItemD',
+              specifications: [expectedSpec('size', 12, 'large'), expectedSpec('color', 22, 'blue')],
+            },
           ],
         },
         expectedEmptyLookupMember(),
@@ -1183,7 +1453,15 @@ describe(EditAssembliesContainerComponent.name, () => {
       ]);
       expect(savedDto.variables).toEqual([
         { id: 'size-id', name: 'size', unit: 'ft', choices: [] },
-        { id: 'color-id', name: 'color', unit: 'ea', choices: [{ code: 21, name: 'red', order: 1 }, { code: 22, name: 'blue', order: 2 }] },
+        {
+          id: 'color-id',
+          name: 'color',
+          unit: 'ea',
+          choices: [
+            { code: 21, name: 'red', order: 1 },
+            { code: 22, name: 'blue', order: 2 },
+          ],
+        },
       ]);
     });
 
@@ -1202,7 +1480,10 @@ describe(EditAssembliesContainerComponent.name, () => {
 
     it('should update only the variable when the deleted choice is not referenced by any member', () => {
       const addSpy = jest.spyOn(assembliesFacadeStub, 'addAssembly').mockClear();
-      const finishVariable = new Variable('finish-id', 'finish', 'ea', [{ code: 41, name: 'matte', order: 1 } as VariableChoice, { code: 42, name: 'gloss', order: 2 } as VariableChoice]);
+      const finishVariable = new Variable('finish-id', 'finish', 'ea', [
+        { code: 41, name: 'matte', order: 1 } as VariableChoice,
+        { code: 42, name: 'gloss', order: 2 } as VariableChoice,
+      ]);
       component.assemblyVariables.push(finishVariable);
       component.assemblyVariable = finishVariable;
       const membersBefore = JSON.parse(JSON.stringify(component.assemblyMembers));
@@ -1215,7 +1496,12 @@ describe(EditAssembliesContainerComponent.name, () => {
       expect(addSpy).toHaveBeenCalledTimes(1);
       const savedDto = addSpy.mock.calls[0][0] as AssemblyDto;
       expect(savedDto.members).toEqual(baseFixtureMemberDtos());
-      expect(savedDto.variables[2]).toEqual({ id: 'finish-id', name: 'finish', unit: 'ea', choices: [{ code: 42, name: 'gloss', order: 2 }] });
+      expect(savedDto.variables[2]).toEqual({
+        id: 'finish-id',
+        name: 'finish',
+        unit: 'ea',
+        choices: [{ code: 42, name: 'gloss', order: 2 }],
+      });
     });
 
     it('should change nothing when no choice matches the code', () => {
@@ -1272,8 +1558,24 @@ describe(EditAssembliesContainerComponent.name, () => {
       expect(addSpy).toHaveBeenCalledTimes(1);
       const savedDto = addSpy.mock.calls[0][0] as AssemblyDto;
       expect(savedDto.members).toEqual([
-        { id: 'm1', order: 1, description: 'one', unit: '', memberType: AssemblyMemberType.Item, formulaMetaData: emptyMetaDataDto, items: [] },
-        { id: 'm2', order: 2, description: 'two', unit: '', memberType: AssemblyMemberType.Item, formulaMetaData: emptyMetaDataDto, items: [] },
+        {
+          id: 'm1',
+          order: 1,
+          description: 'one',
+          unit: '',
+          memberType: AssemblyMemberType.Item,
+          formulaMetaData: emptyMetaDataDto,
+          items: [],
+        },
+        {
+          id: 'm2',
+          order: 2,
+          description: 'two',
+          unit: '',
+          memberType: AssemblyMemberType.Item,
+          formulaMetaData: emptyMetaDataDto,
+          items: [],
+        },
       ]);
     });
   });
@@ -1357,8 +1659,25 @@ describe(EditAssembliesContainerComponent.name, () => {
       expect(addSpy).toHaveBeenCalledTimes(1);
       const savedDto = addSpy.mock.calls[0][0] as AssemblyDto;
       expect(savedDto.members).toEqual([
-        { id: 'm0', description: 'first', unit: '', memberType: AssemblyMemberType.Item, formulaMetaData: emptyMetaDataDto, items: [], updateMember: true },
-        { id: component.assemblyMember.id, order: 1, description: '', unit: '', memberType: AssemblyMemberType.Item, formulaMetaData: emptyMetaDataDto, items: [], updateMember: false },
+        {
+          id: 'm0',
+          description: 'first',
+          unit: '',
+          memberType: AssemblyMemberType.Item,
+          formulaMetaData: emptyMetaDataDto,
+          items: [],
+          updateMember: true,
+        },
+        {
+          id: component.assemblyMember.id,
+          order: 1,
+          description: '',
+          unit: '',
+          memberType: AssemblyMemberType.Item,
+          formulaMetaData: emptyMetaDataDto,
+          items: [],
+          updateMember: false,
+        },
       ]);
     });
   });
@@ -1439,10 +1758,12 @@ describe(EditAssembliesContainerComponent.name, () => {
       component.moreMenuItemSelectedOnMember({ row: assemblyMember, menuItem: MoreKeys.Delete });
 
       expect(showModalSpy).toHaveBeenCalled();
-      expect(spyInit).toHaveBeenCalledWith(expect.objectContaining({
-        title: "costLibrary.deleteMemberModalPopup.deleteConfirmationTitle",
-        paragraphs: ["costLibrary.deleteMemberModalPopup.deleteConfirmationDescription"],
-      }));
+      expect(spyInit).toHaveBeenCalledWith(
+        expect.objectContaining({
+          title: 'costLibrary.deleteMemberModalPopup.deleteConfirmationTitle',
+          paragraphs: ['costLibrary.deleteMemberModalPopup.deleteConfirmationDescription'],
+        })
+      );
       expect(component.assemblyMembers.length).toBe(1);
     });
 
@@ -1506,7 +1827,9 @@ describe(EditAssembliesContainerComponent.name, () => {
       assemblyMember.items = [];
       component.assemblyMembers.push(assemblyMember);
 
-      expect(() => component.moreMenuItemSelectedOnMember({ row: assemblyMember, menuItem: MoreKeys.Delete })).not.toThrow();
+      expect(() =>
+        component.moreMenuItemSelectedOnMember({ row: assemblyMember, menuItem: MoreKeys.Delete })
+      ).not.toThrow();
       expect(component.assemblyMembers.length).toBe(1);
     });
 
@@ -1666,7 +1989,14 @@ describe(EditAssembliesContainerComponent.name, () => {
       expect(addSpy).toHaveBeenCalledTimes(1);
       const savedDto = addSpy.mock.calls[0][0] as AssemblyDto;
       expect(savedDto.members).toEqual([
-        { id: 'm-kept', description: 'kept', unit: '', memberType: AssemblyMemberType.Item, formulaMetaData: emptyMetaDataDto, items: [] },
+        {
+          id: 'm-kept',
+          description: 'kept',
+          unit: '',
+          memberType: AssemblyMemberType.Item,
+          formulaMetaData: emptyMetaDataDto,
+          items: [],
+        },
       ]);
     });
   });
@@ -1698,10 +2028,12 @@ describe(EditAssembliesContainerComponent.name, () => {
 
       component.moreMenuItemSelectedOnVariable({ row: usedVariable, menuItem: MoreKeys.Delete });
 
-      expect(spyInit).toHaveBeenCalledWith(expect.objectContaining({
-        title: "costLibrary.deleteVariableModalPopup.deleteNotAllowedTitle",
-        paragraphs: ["costLibrary.deleteVariableModalPopup.deleteConfirmationDescriptionInUseAssemblyMember"],
-      }));
+      expect(spyInit).toHaveBeenCalledWith(
+        expect.objectContaining({
+          title: 'costLibrary.deleteVariableModalPopup.deleteNotAllowedTitle',
+          paragraphs: ['costLibrary.deleteVariableModalPopup.deleteConfirmationDescriptionInUseAssemblyMember'],
+        })
+      );
       expect(component.assemblyVariables).toEqual([usedVariable]);
     });
 
@@ -1715,9 +2047,11 @@ describe(EditAssembliesContainerComponent.name, () => {
 
       component.moreMenuItemSelectedOnVariable({ row: usedVariable, menuItem: MoreKeys.Delete });
 
-      expect(spyInit).toHaveBeenCalledWith(expect.objectContaining({
-        paragraphs: ["costLibrary.deleteVariableModalPopup.deleteConfirmationDescriptionInUseAssembly"],
-      }));
+      expect(spyInit).toHaveBeenCalledWith(
+        expect.objectContaining({
+          paragraphs: ['costLibrary.deleteVariableModalPopup.deleteConfirmationDescriptionInUseAssembly'],
+        })
+      );
       expect(component.assemblyVariables).toEqual([usedVariable]);
     });
 
@@ -1728,7 +2062,9 @@ describe(EditAssembliesContainerComponent.name, () => {
       component.assemblyVariables = [usedVariable];
       component.assemblyVariableDeleteNotAllowedModal = undefined as any;
 
-      expect(() => component.moreMenuItemSelectedOnVariable({ row: usedVariable, menuItem: MoreKeys.Delete })).not.toThrow();
+      expect(() =>
+        component.moreMenuItemSelectedOnVariable({ row: usedVariable, menuItem: MoreKeys.Delete })
+      ).not.toThrow();
       expect(component.assemblyVariables).toEqual([usedVariable]);
     });
 
@@ -1747,9 +2083,11 @@ describe(EditAssembliesContainerComponent.name, () => {
 
       component.moreMenuItemSelectedOnVariable({ row: usedVariable, menuItem: MoreKeys.Delete });
 
-      expect(spyInit).toHaveBeenCalledWith(expect.objectContaining({
-        paragraphs: ["costLibrary.deleteVariableModalPopup.deleteConfirmationDescriptionInUseLookupAssemblyMember"],
-      }));
+      expect(spyInit).toHaveBeenCalledWith(
+        expect.objectContaining({
+          paragraphs: ['costLibrary.deleteVariableModalPopup.deleteConfirmationDescriptionInUseLookupAssemblyMember'],
+        })
+      );
       expect(component.assemblyVariables).toEqual([usedVariable]);
     });
 
@@ -1776,7 +2114,9 @@ describe(EditAssembliesContainerComponent.name, () => {
       component.assemblyVariableDeleteConfirmModal = new BsConfirmModalComponent();
       const confirmShowSpy = jest.spyOn(component.assemblyVariableDeleteConfirmModal, 'show');
 
-      expect(() => component.moreMenuItemSelectedOnVariable({ row: variable, menuItem: MoreKeys.Delete })).not.toThrow();
+      expect(() =>
+        component.moreMenuItemSelectedOnVariable({ row: variable, menuItem: MoreKeys.Delete })
+      ).not.toThrow();
 
       expect(notAllowedInitSpy).not.toHaveBeenCalled();
       expect(confirmShowSpy).toHaveBeenCalled();
@@ -1815,7 +2155,7 @@ describe(EditAssembliesContainerComponent.name, () => {
 
       component.moreMenuItemSelectedOnVariable({ row: variable, menuItem: MoreKeys.Delete });
 
-      expect(component.assemblyVariableDeleteConfirmModal.okText).toBe("delete");
+      expect(component.assemblyVariableDeleteConfirmModal.okText).toBe('delete');
       expect(showSpy).toHaveBeenCalled();
       expect(component.assemblyVariables).toEqual([variable]);
     });
@@ -1829,7 +2169,9 @@ describe(EditAssembliesContainerComponent.name, () => {
       component.assemblyVariables = [variable];
       component.assemblyVariableDeleteConfirmModal = undefined as any;
 
-      expect(() => component.moreMenuItemSelectedOnVariable({ row: variable, menuItem: MoreKeys.Delete })).not.toThrow();
+      expect(() =>
+        component.moreMenuItemSelectedOnVariable({ row: variable, menuItem: MoreKeys.Delete })
+      ).not.toThrow();
       expect(component.assemblyVariables).toEqual([variable]);
     });
 
@@ -2053,17 +2395,15 @@ describe(EditAssembliesContainerComponent.name, () => {
       component.assembly.formulaMetaData = new FormulaMetaData();
 
       // case 1: errors present, variablesReferenced present -> metadata kept, errors mapped
-      const engineSpy = jest
-        .spyOn(formulaEngineManagerStub, 'validateFormula')
-        .mockReturnValue(
-          of(
-            Object.assign(new CompiledFormulaResult(), {
-              variablesReferenced: ['v'],
-              errors: [{} as any],
-              isProcedure: false
-            })
-          )
-        );
+      const engineSpy = jest.spyOn(formulaEngineManagerStub, 'validateFormula').mockReturnValue(
+        of(
+          Object.assign(new CompiledFormulaResult(), {
+            variablesReferenced: ['v'],
+            errors: [{} as any],
+            isProcedure: false,
+          })
+        )
+      );
       const errorChanges = new FormulaDefinitionChanges('asm-v');
       errorChanges.formulaDefinition = 'x';
       component.onFormulaDefinitionChanged(errorChanges, false);
@@ -2077,7 +2417,7 @@ describe(EditAssembliesContainerComponent.name, () => {
           Object.assign(new CompiledFormulaResult(), {
             variablesReferenced: [],
             errors: [],
-            isProcedure: false
+            isProcedure: false,
           })
         )
       );
@@ -2206,14 +2546,14 @@ describe(EditAssembliesContainerComponent.name, () => {
       assembly.code = '1';
 
       const assemblyMember = new AssemblyMember();
-      assemblyMember.id = "memberId1";
+      assemblyMember.id = 'memberId1';
       assemblyMember.description = 'test';
       assemblyMember.formulaDefinition = 'sqft * 2';
       assemblyMember.memberType = AssemblyMemberType.Item;
 
       const assemblyVariable = new Variable();
       assemblyVariable.name = 'variable 1';
-      assemblyVariable.id = "variableId1";
+      assemblyVariable.id = 'variableId1';
 
       assembly.variables = [assemblyVariable];
       assembly.members = [assemblyMember];
@@ -2348,17 +2688,15 @@ describe(EditAssembliesContainerComponent.name, () => {
     });
 
     it('should not save when the validated metadata is the same as the old (no wasted assembly-wide save)', () => {
-      const engineSpy = jest
-        .spyOn(formulaEngineManagerStub, 'validateFormula')
-        .mockReturnValue(
-          of(
-            Object.assign(new CompiledFormulaResult(), {
-              variablesReferenced: [],
-              errors: [],
-              isProcedure: false
-            })
-          )
-        );
+      const engineSpy = jest.spyOn(formulaEngineManagerStub, 'validateFormula').mockReturnValue(
+        of(
+          Object.assign(new CompiledFormulaResult(), {
+            variablesReferenced: [],
+            errors: [],
+            isProcedure: false,
+          })
+        )
+      );
       const addSpy = jest.spyOn(assembliesFacadeStub, 'addAssembly').mockClear();
       const md = new FormulaMetaData();
       md.isProcedure = false;
@@ -2401,7 +2739,14 @@ describe(EditAssembliesContainerComponent.name, () => {
       expect(addSpy).toHaveBeenCalledTimes(1);
       const savedDto = addSpy.mock.calls[0][0] as AssemblyDto;
       expect(savedDto.members).toEqual([
-        { id: 'm1', description: 'new desc', unit: '', memberType: AssemblyMemberType.Item, formulaMetaData: emptyMetaDataDto, items: [] },
+        {
+          id: 'm1',
+          description: 'new desc',
+          unit: '',
+          memberType: AssemblyMemberType.Item,
+          formulaMetaData: emptyMetaDataDto,
+          items: [],
+        },
       ]);
     });
 
@@ -2438,7 +2783,7 @@ describe(EditAssembliesContainerComponent.name, () => {
       itemDto.description = 'desc';
       itemDto.takeoffUnit = 'ft';
 
-      const assemblyMemberData = BrowserListItem.createFromItemDto(itemDto, "");
+      const assemblyMemberData = BrowserListItem.createFromItemDto(itemDto, '');
 
       component.assembly.wbsItemsByCode = {};
 
@@ -2491,7 +2836,7 @@ describe(EditAssembliesContainerComponent.name, () => {
       expect(emitted).toBe(false); // a falsy input is a no-op and does not emit
 
       let wbsItem = new WbsItem();
-      wbsItem.id = "001";
+      wbsItem.id = '001';
       wbsItem.wbsType = new WbsType();
       wbsItem.wbsType.code = 'testWbs';
       wbsItem.wbsType.wbsHierarchyId = 'removewbs';

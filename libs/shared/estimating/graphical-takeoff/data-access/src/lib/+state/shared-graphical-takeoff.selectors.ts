@@ -43,7 +43,10 @@ export const getSelectionRectangles = createSelector(
 );
 export const getSelectionRectangleInProgress = createSelector(
   getSharedGraphicalTakeoffState,
-  (state) => state.selectionRectangles.find((r) => r.status === SelectionRectangleStatus.InProgress || r.status === SelectionRectangleStatus.NoResultsFound) || null
+  (state) =>
+    state.selectionRectangles.find(
+      (r) => r.status === SelectionRectangleStatus.InProgress || r.status === SelectionRectangleStatus.NoResultsFound
+    ) || null
 );
 
 export const getLoadedDrawingName = createSelector(
@@ -91,11 +94,6 @@ export const getIsCanvasViewportSet = createSelector(
   (state: SharedGraphicalTakeoffState) => state.isCanvasViewportSet
 );
 
-export const getPointText = createSelector(
-  getSharedGraphicalTakeoffState,
-  (state: SharedGraphicalTakeoffState) => state.pointText
-);
-
 export const getLoadedAnnotationGroups = createSelector(
   getSharedGraphicalTakeoffState,
   (state: SharedGraphicalTakeoffState) => state.loadedAnnotationGroups
@@ -104,6 +102,11 @@ export const getLoadedAnnotationGroups = createSelector(
 export const getAreAnnotationsHidden = createSelector(
   getSharedGraphicalTakeoffState,
   (state: SharedGraphicalTakeoffState) => state.areAnnotationsHidden
+);
+
+export const getIsPointTextHidden = createSelector(
+  getSharedGraphicalTakeoffState,
+  (state: SharedGraphicalTakeoffState) => state.isPointTextHidden
 );
 
 export const getTakeoffInProgress = createSelector(

@@ -9,7 +9,6 @@ import { PickListDataAccessConfig } from '../config/picklist.config';
   providedIn: 'root',
 })
 export class PickListService {
-  
   private readonly httpClient = inject(HttpClient);
   private dataAccessConfig: PickListDataAccessConfig = inject(PickListDataAccessConfig);
 

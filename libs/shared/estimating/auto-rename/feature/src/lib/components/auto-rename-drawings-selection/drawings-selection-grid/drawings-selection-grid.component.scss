@@ -15,7 +15,9 @@
   & div.dx-template-wrapper {
     background-color: transparent !important;
   }
-  &.dx-state-hover:not(.dx-selection):not(.dx-row-inserted):not(.dx-row-removed):not(.dx-edit-row):not(.dx-row-focused) {
+  &.dx-state-hover:not(.dx-selection):not(.dx-row-inserted):not(.dx-row-removed):not(.dx-edit-row):not(
+      .dx-row-focused
+    ) {
     & > td.editable-cell:not(.dx-focused),
     & > td:not(.dx-focused) {
       background-color: $col_blue_pale !important;

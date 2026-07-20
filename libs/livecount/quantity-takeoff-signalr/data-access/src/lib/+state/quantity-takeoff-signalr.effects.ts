@@ -10,18 +10,7 @@ import {
   stopSignalRHub,
   switchMapHubToAction,
 } from 'ngrx-signalr-core';
-import {
-  combineLatest,
-  filter,
-  ignoreElements,
-  map,
-  merge,
-  of,
-  pairwise,
-  startWith,
-  switchMap,
-  tap,
-} from 'rxjs';
+import { combineLatest, filter, ignoreElements, map, merge, of, pairwise, startWith, switchMap, tap } from 'rxjs';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api';
@@ -145,7 +134,9 @@ export class QuantityTakeoffSignalREffects {
         );
 
         const deleteTakeoffEntriesSuccess$ = hub.on<string>(QTO_HUB_EVENTS.DeleteTakeoffEntriesSuccess).pipe(
-          tap((transactionId: string) => this.quantityTakeoffApi.handleDeleteTakeoffEntriesSignalRSuccess(transactionId)),
+          tap((transactionId: string) =>
+            this.quantityTakeoffApi.handleDeleteTakeoffEntriesSignalRSuccess(transactionId)
+          ),
           ignoreElements()
         );
 
@@ -154,15 +145,21 @@ export class QuantityTakeoffSignalREffects {
           ignoreElements()
         );
 
-        const saveTakeoffWithAnnotationsSuccess$ = hub.on<string[]>(QTO_HUB_EVENTS.SaveTakeoffWithAnnotationsSuccess).pipe(
-          tap((takeoffEntryIds: string[]) => this.quantityTakeoffApi.handleSaveTakeoffWithAnnotationsSignalRSuccess(takeoffEntryIds)),
-          ignoreElements()
-        );
+        const saveTakeoffWithAnnotationsSuccess$ = hub
+          .on<string[]>(QTO_HUB_EVENTS.SaveTakeoffWithAnnotationsSuccess)
+          .pipe(
+            tap((takeoffEntryIds: string[]) =>
+              this.quantityTakeoffApi.handleSaveTakeoffWithAnnotationsSignalRSuccess(takeoffEntryIds)
+            ),
+            ignoreElements()
+          );
 
-        const saveTakeoffWithAnnotationsFailure$ = hub.on<string>(QTO_HUB_EVENTS.SaveTakeoffWithAnnotationsFailure).pipe(
-          tap((error: string) => this.quantityTakeoffApi.handleSaveTakeoffWithAnnotationsSignalRFailure(error)),
-          ignoreElements()
-        );
+        const saveTakeoffWithAnnotationsFailure$ = hub
+          .on<string>(QTO_HUB_EVENTS.SaveTakeoffWithAnnotationsFailure)
+          .pipe(
+            tap((error: string) => this.quantityTakeoffApi.handleSaveTakeoffWithAnnotationsSignalRFailure(error)),
+            ignoreElements()
+          );
 
         return merge(
           deleteModelsSuccess$,
@@ -186,23 +183,29 @@ export class QuantityTakeoffSignalREffects {
       ofType(ngrxSignalr.signalrHubUnstarted),
       filter((action) => action.hubName === ORCHESTRATOR_HUB_NAME),
       ngrxSignalr.switchMapHubToAction(({ hub }) => {
-        const modelConversionCompleted$ = hub.on<ModelConversionResponse>(ORCHESTRATOR_HUB_EVENTS.ModelConversionCompleted).pipe(
-          tap((response: ModelConversionResponse) => this.modelsApi.handleModelConversionSuccess(response.jobModelId)),
-          ignoreElements()
-        );
+        const modelConversionCompleted$ = hub
+          .on<ModelConversionResponse>(ORCHESTRATOR_HUB_EVENTS.ModelConversionCompleted)
+          .pipe(
+            tap((response: ModelConversionResponse) =>
+              this.modelsApi.handleModelConversionSuccess(response.jobModelId)
+            ),
+            ignoreElements()
+          );
 
         const modelConversionFailed$ = hub.on<any>(ORCHESTRATOR_HUB_EVENTS.ModelConversionFailed).pipe(
           tap((response: any) => this.modelsApi.handleModelConversionFailure(response.jobModelId)),
           ignoreElements()
         );
 
-        const modelConversionProgress$ = hub.on<ModelConversionProgress>(ORCHESTRATOR_HUB_EVENTS.ModelConversionProgressUpdated).pipe(
-          tap((progress: ModelConversionProgress) => {
-            const percentage = STAGE_PROGRESS_MAP[progress.currentStage] || 0;
-            this.modelsApi.updateModelConversionInProgress(percentage);
-          }),
-          ignoreElements()
-        );
+        const modelConversionProgress$ = hub
+          .on<ModelConversionProgress>(ORCHESTRATOR_HUB_EVENTS.ModelConversionProgressUpdated)
+          .pipe(
+            tap((progress: ModelConversionProgress) => {
+              const percentage = STAGE_PROGRESS_MAP[progress.currentStage] || 0;
+              this.modelsApi.updateModelConversionInProgress(percentage);
+            }),
+            ignoreElements()
+          );
 
         return merge(
           modelConversionCompleted$,

@@ -33,13 +33,7 @@
   <dxo-data-grid-paging [pageSize]="50" />
 
   <!-- Column Chooser with checkboxes -->
-  <dxo-data-grid-column-chooser
-    [enabled]="true"
-    mode="select"
-    [width]="300"
-    [height]="400"
-    title="Column Chooser"
-  >
+  <dxo-data-grid-column-chooser [enabled]="true" mode="select" [width]="300" [height]="400" title="Column Chooser">
     <dxo-data-grid-column-chooser-search [enabled]="true" />
   </dxo-data-grid-column-chooser>
 
@@ -70,12 +64,7 @@
   />
 
   <!-- Package ID — no fixed width; fills remaining space -->
-  <dxi-data-grid-column
-    dataField="packageId"
-    caption="Package ID"
-    [minWidth]="120"
-    cellTemplate="nameTemplate"
-  />
+  <dxi-data-grid-column dataField="packageId" caption="Package ID" [minWidth]="120" cellTemplate="nameTemplate" />
 
   <!-- Project — no fixed width; fills remaining space -->
   <dxi-data-grid-column
@@ -239,7 +228,8 @@
       class="status-chip"
       [style.--chip-bg]="statusConfig[data.data.status]?.bgColor || '#6a6e79'"
       [style.--chip-color]="statusConfig[data.data.status]?.textColor || '#ffffff'"
-    >{{ statusConfig[data.data.status]?.label || data.data.status }}</span>
+      >{{ statusConfig[data.data.status]?.label || data.data.status }}</span
+    >
   </div>
 
   <!-- Project -->
@@ -249,22 +239,16 @@
 
   <!-- Workshop -->
   <div *dxTemplate="let data of 'workshopTemplate'">
-    <fabui-work-package-workshops-cell
-      [assignments]="data.data.workshopAssignments"
-      [workshops]="workshops()"
-    />
+    <fabui-work-package-workshops-cell [assignments]="data.data.workshopAssignments" [workshops]="workshops()" />
   </div>
 
   <!-- Workflow -->
   <div *dxTemplate="let data of 'workflowTemplate'">
-  @if (showWorkflowStatus(data.data)) {
-    <fabui-work-package-department-status
-      [status]="data.data.departmentStatus"
-      [minimal]="true"
-    />
-  } @else {
-    <span class="workflow-empty">—</span>
-  }
+    @if (showWorkflowStatus(data.data)) {
+      <fabui-work-package-department-status [status]="data.data.departmentStatus" [minimal]="true" />
+    } @else {
+      <span class="workflow-empty">—</span>
+    }
   </div>
 
   <!-- Materials -->
@@ -287,10 +271,7 @@
 
   <!-- Work Areas -->
   <div *dxTemplate="let data of 'workAreasTemplate'">
-    <fabui-work-package-work-areas-cell
-      [workAreaSlugs]="data.data.workAreaSlugs"
-      [workAreas]="workAreas()"
-    />
+    <fabui-work-package-work-areas-cell [workAreaSlugs]="data.data.workAreaSlugs" [workAreas]="workAreas()" />
   </div>
 
   <!-- Due Date -->
@@ -316,22 +297,22 @@
   <!-- Actions -->
   <div *dxTemplate="let cell of 'actionsTemplate'" class="actions-cell">
     @if (showEditAction()) {
-    <button
-      class="action-icon-btn edit"
-      (click)="onEditClick(cell.data); $event.stopPropagation()"
-      title="Edit work package"
-    >
-      <modus-wc-icon name="pencil" decorative size="sm"></modus-wc-icon>
-    </button>
+      <button
+        class="action-icon-btn edit"
+        (click)="onEditClick(cell.data); $event.stopPropagation()"
+        title="Edit work package"
+      >
+        <modus-wc-icon name="pencil" decorative size="sm"></modus-wc-icon>
+      </button>
     }
     @if (showDeleteAction()) {
-    <button
-      class="action-icon-btn delete"
-      (click)="onDeleteClick(cell.data); $event.stopPropagation()"
-      title="Delete work package"
-    >
-      <modus-wc-icon name="delete" decorative size="sm"></modus-wc-icon>
-    </button>
+      <button
+        class="action-icon-btn delete"
+        (click)="onDeleteClick(cell.data); $event.stopPropagation()"
+        title="Delete work package"
+      >
+        <modus-wc-icon name="delete" decorative size="sm"></modus-wc-icon>
+      </button>
     }
   </div>
 </dx-data-grid>
@@ -349,22 +330,22 @@
     (mouseenter)="onFloatingActionsEnter()"
   >
     @if (showEditAction()) {
-    <button
-      class="action-icon-btn edit"
-      (click)="onEditClick(hoveredRow()!); $event.stopPropagation()"
-      title="Edit work package"
-    >
-      <modus-wc-icon name="pencil" decorative size="sm"></modus-wc-icon>
-    </button>
+      <button
+        class="action-icon-btn edit"
+        (click)="onEditClick(hoveredRow()!); $event.stopPropagation()"
+        title="Edit work package"
+      >
+        <modus-wc-icon name="pencil" decorative size="sm"></modus-wc-icon>
+      </button>
     }
     @if (showDeleteAction()) {
-    <button
-      class="action-icon-btn delete"
-      (click)="onDeleteClick(hoveredRow()!); $event.stopPropagation()"
-      title="Delete work package"
-    >
-      <modus-wc-icon name="delete" decorative size="sm"></modus-wc-icon>
-    </button>
+      <button
+        class="action-icon-btn delete"
+        (click)="onDeleteClick(hoveredRow()!); $event.stopPropagation()"
+        title="Delete work package"
+      >
+        <modus-wc-icon name="delete" decorative size="sm"></modus-wc-icon>
+      </button>
     }
   </div>
 }
@@ -388,15 +369,25 @@
     @for (i of skeletonRows; track i) {
       <div class="skeleton-row" [style.animation-delay.ms]="i * 60">
         <div class="skeleton-cell skel-checkbox"><div class="skel-box skel-check-box"></div></div>
-        <div class="skeleton-cell skel-stripe"><div class="skel-color-bar" [style.animation-delay.ms]="i * 60"></div></div>
-        <div class="skeleton-cell skel-id"><div class="skel-box skel-text-sm" [style.animation-delay.ms]="i * 60"></div></div>
+        <div class="skeleton-cell skel-stripe">
+          <div class="skel-color-bar" [style.animation-delay.ms]="i * 60"></div>
+        </div>
+        <div class="skeleton-cell skel-id">
+          <div class="skel-box skel-text-sm" [style.animation-delay.ms]="i * 60"></div>
+        </div>
         <div class="skeleton-cell skel-project">
           <div class="skel-box skel-dot" [style.animation-delay.ms]="i * 60"></div>
           <div class="skel-box skel-text-md" [style.animation-delay.ms]="i * 60"></div>
         </div>
-        <div class="skeleton-cell skel-status"><div class="skel-box skel-badge" [style.animation-delay.ms]="i * 60"></div></div>
-        <div class="skeleton-cell skel-area"><div class="skel-box skel-chip" [style.animation-delay.ms]="i * 60"></div></div>
-        <div class="skeleton-cell skel-date"><div class="skel-box skel-text-date" [style.animation-delay.ms]="i * 60"></div></div>
+        <div class="skeleton-cell skel-status">
+          <div class="skel-box skel-badge" [style.animation-delay.ms]="i * 60"></div>
+        </div>
+        <div class="skeleton-cell skel-area">
+          <div class="skel-box skel-chip" [style.animation-delay.ms]="i * 60"></div>
+        </div>
+        <div class="skeleton-cell skel-date">
+          <div class="skel-box skel-text-date" [style.animation-delay.ms]="i * 60"></div>
+        </div>
         <div class="skeleton-cell skel-workflow">
           <div class="skeleton-pipeline">
             <div class="skel-box skel-pipeline-segment" [style.animation-delay.ms]="i * 60"></div>
@@ -404,7 +395,9 @@
             <div class="skel-box skel-pipeline-segment" [style.animation-delay.ms]="i * 60 + 40"></div>
           </div>
         </div>
-        <div class="skeleton-cell skel-material"><div class="skel-box skel-chip-sm" [style.animation-delay.ms]="i * 60"></div></div>
+        <div class="skeleton-cell skel-material">
+          <div class="skel-box skel-chip-sm" [style.animation-delay.ms]="i * 60"></div>
+        </div>
         <div class="skeleton-cell skel-tags">
           <div class="skel-box skel-chip" [style.animation-delay.ms]="i * 60"></div>
           <div class="skel-box skel-chip" [style.animation-delay.ms]="i * 60 + 30"></div>
@@ -420,11 +413,11 @@
     <modus-wc-icon name="clipboard_empty" decorative size="lg" class="notranslate empty-icon"></modus-wc-icon>
     <h3>No work packages found</h3>
     <p>Create a new work package to get started.</p>
-      @if (showCreateAction()) {
-        <modus-wc-button color="primary" (buttonClick)="onCreateClick()">
-          <modus-wc-icon name="add" decorative></modus-wc-icon>
-          New Work Package
-        </modus-wc-button>
-      }
+    @if (showCreateAction()) {
+      <modus-wc-button color="primary" (buttonClick)="onCreateClick()">
+        <modus-wc-icon name="add" decorative></modus-wc-icon>
+        New Work Package
+      </modus-wc-button>
+    }
   </div>
 }

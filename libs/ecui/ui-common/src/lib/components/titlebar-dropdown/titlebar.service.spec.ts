@@ -1,8 +1,8 @@
-import { TestBed } from "@angular/core/testing";
-import { NameAndId } from "@hcworkspace/ecui/utils-common-model";
-import { TitleBarMode, TitleBarService } from "./titlebar.service";
+import { TestBed } from '@angular/core/testing';
+import { NameAndId } from '@hcworkspace/ecui/utils-common-model';
+import { TitleBarMode, TitleBarService } from './titlebar.service';
 
-describe("TitleBarService", () => {
+describe('TitleBarService', () => {
   let subject: TitleBarService;
 
   beforeEach(() => {
@@ -12,12 +12,13 @@ describe("TitleBarService", () => {
   });
 
   describe('general', () => {
-    it('should be created', () => { // COVERAGE_ONLY
+    it('should be created', () => {
+      // COVERAGE_ONLY
       expect(subject).toBeTruthy();
       subject.setTitleBarItem(undefined);
       subject.setAllTitleBarItems([]);
-      subject.selectTitleBarItem("1");
-      subject.updateTitleBarItemName("1", "name");
+      subject.selectTitleBarItem('1');
+      subject.updateTitleBarItemName('1', 'name');
       subject.titleBarMode = TitleBarMode.Estimate;
       subject.clear();
       expect(subject.titleBarMode).toBe(TitleBarMode.None);
@@ -28,7 +29,7 @@ describe("TitleBarService", () => {
     it('should emit the provided item when setTitleBarItem is called', () => {
       const item: NameAndId = { id: '1', name: 'Test Item' };
       let emitted: NameAndId;
-      subject.titleBarItem$.subscribe(value => (emitted = value));
+      subject.titleBarItem$.subscribe((value) => (emitted = value));
 
       subject.setTitleBarItem(item);
 
@@ -38,7 +39,7 @@ describe("TitleBarService", () => {
     it('should emit undefined when setTitleBarItem is called with undefined', () => {
       subject.setTitleBarItem({ id: '1', name: 'Pre-existing' });
       let emitted: NameAndId = { id: 'sentinel', name: 'sentinel' };
-      subject.titleBarItem$.subscribe(value => (emitted = value));
+      subject.titleBarItem$.subscribe((value) => (emitted = value));
 
       subject.setTitleBarItem(undefined);
 
@@ -53,7 +54,7 @@ describe("TitleBarService", () => {
         { id: '2', name: 'Item 2' },
       ];
       let emitted: NameAndId[];
-      subject.allTitleBarItems$.subscribe(value => (emitted = value));
+      subject.allTitleBarItems$.subscribe((value) => (emitted = value));
 
       subject.setAllTitleBarItems(items);
 
@@ -62,7 +63,7 @@ describe("TitleBarService", () => {
 
     it('should emit an empty array when setAllTitleBarItems is called with an empty array', () => {
       let emitted: NameAndId[];
-      subject.allTitleBarItems$.subscribe(value => (emitted = value));
+      subject.allTitleBarItems$.subscribe((value) => (emitted = value));
 
       subject.setAllTitleBarItems([]);
 
@@ -73,7 +74,7 @@ describe("TitleBarService", () => {
   describe('selectTitleBarItem', () => {
     it('should emit the given id when selectTitleBarItem is called', () => {
       let emittedId: string;
-      subject.selectedId$.subscribe(value => (emittedId = value));
+      subject.selectedId$.subscribe((value) => (emittedId = value));
 
       subject.selectTitleBarItem('42');
 
@@ -84,7 +85,7 @@ describe("TitleBarService", () => {
   describe('updateTitleBarItemName', () => {
     it('should emit an object with the given id and name when updateTitleBarItemName is called', () => {
       let emitted: NameAndId;
-      subject.titleBarItemName$.subscribe(value => (emitted = value));
+      subject.titleBarItemName$.subscribe((value) => (emitted = value));
 
       subject.updateTitleBarItemName('5', 'Updated Name');
 
@@ -116,7 +117,7 @@ describe("TitleBarService", () => {
     it('should emit undefined for titleBarItem$ when clear is called', () => {
       subject.setTitleBarItem({ id: '1', name: 'Test' });
       let emitted: NameAndId = { id: 'sentinel', name: 'sentinel' };
-      subject.titleBarItem$.subscribe(value => (emitted = value));
+      subject.titleBarItem$.subscribe((value) => (emitted = value));
 
       subject.clear();
 

@@ -12,7 +12,7 @@ import { Observable, combineLatest, Subject } from 'rxjs';
   templateUrl: './filter-panel.component.html',
   styleUrls: ['./filter-panel.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false
+  standalone: false,
 })
 export class FilterPanelComponent extends ContentPanelBase<ISearchFilterPanelComponent> implements OnInit, OnDestroy {
   isLoadingFilters$: Observable<boolean>;

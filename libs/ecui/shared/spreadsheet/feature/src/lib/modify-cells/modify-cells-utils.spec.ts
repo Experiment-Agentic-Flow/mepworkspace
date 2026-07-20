@@ -24,7 +24,11 @@ describe('ModifyCellsUtils', () => {
     });
 
     it('should return undefined when operation is not a number operation', () => {
-      const result = ModifyCellsUtils.getModifiedNumberValue(ModifyCellsOperation.PrefixText as unknown as ModifyCellsOperation, 10, 20);
+      const result = ModifyCellsUtils.getModifiedNumberValue(
+        ModifyCellsOperation.PrefixText as unknown as ModifyCellsOperation,
+        10,
+        20
+      );
       expect(result).toBeUndefined();
     });
 
@@ -56,7 +60,11 @@ describe('ModifyCellsUtils', () => {
     });
 
     it('should return undefined when operation is not a string operation', () => {
-      const result = ModifyCellsUtils.getModifiedStringValue(ModifyCellsOperation.AddValue as unknown as ModifyCellsOperation, 'val', 'oldvalue');
+      const result = ModifyCellsUtils.getModifiedStringValue(
+        ModifyCellsOperation.AddValue as unknown as ModifyCellsOperation,
+        'val',
+        'oldvalue'
+      );
       expect(result).toBeUndefined();
     });
 

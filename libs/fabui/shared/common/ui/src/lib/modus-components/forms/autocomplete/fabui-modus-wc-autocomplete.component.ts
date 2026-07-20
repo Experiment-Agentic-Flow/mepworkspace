@@ -29,8 +29,6 @@ export interface AutocompleteAssociation {
 export type SearchAutocompleteItemsFn = (nameFilter?: string) => Observable<AutocompleteAssociation[]>;
 export type CreateAutocompleteItemFn = (name: string) => Observable<AutocompleteAssociation>;
 
-const CREATE_PREFIX = '__create__::';
-
 @Component({
   selector: 'fabui-modus-wc-autocomplete',
   standalone: true,
@@ -54,6 +52,7 @@ const CREATE_PREFIX = '__create__::';
       #autocomplete
       [inputId]="inputId()"
       [label]="label()"
+      [placeholder]="placeholder()"
       [bordered]="bordered()"
       [size]="size() ?? 'md'"
       [items]="items()"
@@ -71,9 +70,32 @@ const CREATE_PREFIX = '__create__::';
       [feedback]="feedback()"
       (inputFocus)="handleInputFocus()"
       (inputChange)="handleInputChange($event)"
+      (inputBlur)="handleInputBlur()"
+      (focusout)="handleFocusOut($event)"
       (itemSelect)="handleItemSelect($event)"
       (clearClick)="handleClear()"
-    ></modus-wc-autocomplete>
+    >
+      <div slot="menu-items">
+        @if (showCreateOption()) {
+          <div class="autocomplete-create-section">
+            @if (hasRegularSuggestions()) {
+              <div class="autocomplete-create-divider" aria-hidden="true"></div>
+            }
+            <div
+              class="autocomplete-create-option"
+              (mousedown)="$event.preventDefault()"
+              (click)="handleCreateOptionClick()"
+            >
+              <modus-wc-icon name="add" decorative size="sm"></modus-wc-icon>
+              <span
+                >{{ createNewLabel() }} "<strong>{{ inputValue().trim() }}</strong
+                >"</span
+              >
+            </div>
+          </div>
+        }
+      </div>
+    </modus-wc-autocomplete>
     @if (customFeedback()) {
       <fabui-modus-wc-feedback
         [level]="customFeedback()!.level"
@@ -92,6 +114,7 @@ export class FabuiModusWCAutocomplete implements ControlValueAccessor {
   readonly includeClear = input<boolean>(true);
   readonly includeSearch = input<boolean>(true);
   readonly inputId = input<string | undefined>(undefined);
+  readonly placeholder = input<string | undefined>(undefined);
   readonly size = input<ModusSize | undefined>(undefined);
   readonly required = input(false);
   readonly feedback = input<IInputFeedbackProp | undefined>(undefined);
@@ -105,6 +128,7 @@ export class FabuiModusWCAutocomplete implements ControlValueAccessor {
   protected readonly inputValue = signal('');
   protected readonly isCreating = signal(false);
   protected readonly isDisabled = signal(false);
+  private readonly hasUserTyped = signal(false);
 
   private readonly autocomplete = viewChild<ElementRef<{ closeMenu?: () => Promise<void> }>>('autocomplete');
   private readonly translocoService = inject(TranslocoService);
@@ -112,27 +136,25 @@ export class FabuiModusWCAutocomplete implements ControlValueAccessor {
 
   private readonly searchTerms = new Subject<string>();
   private readonly suggestions = signal<AutocompleteAssociation[]>([]);
-  private readonly newSuffix = signal('new');
+  protected readonly createNewLabel = signal('Create new');
 
   protected readonly items = computed<IAutocompleteItem[]>(() => {
+    const suggestions = this.suggestions();
+    return suggestions.map((s) => ({ label: s.name, value: s.id, visibleInMenu: true }));
+  });
+
+  protected readonly showCreateOption = computed(() => {
     const typedValue = this.inputValue().trim();
     const suggestions = this.suggestions();
-    const base = suggestions.map((s) => ({ label: s.name, value: s.id, visibleInMenu: true }));
-    const canCreate =
+    return !!(
       this.createFn() &&
       typedValue &&
-      !suggestions.some((s) => s.name.trim().toLowerCase() === typedValue.toLowerCase());
-    return canCreate
-      ? [
-          ...base,
-          {
-            label: `${typedValue} (${this.newSuffix()})`,
-            value: `${CREATE_PREFIX}${typedValue}`,
-            visibleInMenu: true,
-          },
-        ]
-      : base;
+      this.hasUserTyped() &&
+      !suggestions.some((s) => s.name.trim().toLowerCase() === typedValue.toLowerCase())
+    );
   });
+
+  protected readonly hasRegularSuggestions = computed(() => this.suggestions().length > 0);
 
   private onChange: (value: AutocompleteAssociation | null) => void = () => undefined;
   private onTouched: () => void = () => undefined;
@@ -144,10 +166,10 @@ export class FabuiModusWCAutocomplete implements ControlValueAccessor {
     );
 
     this.translocoService
-      .selectTranslate('autocomplete.new', {}, translationScope)
+      .selectTranslate('autocomplete.createNew', {}, translationScope)
       .pipe(takeUntilDestroyed())
       .subscribe((value) => {
-        this.newSuffix.set(value || 'new');
+        this.createNewLabel.set(value || 'Create new');
       });
 
     this.searchTerms
@@ -157,7 +179,10 @@ export class FabuiModusWCAutocomplete implements ControlValueAccessor {
         switchMap((nameFilter) => this.searchFn()(nameFilter.trim() || undefined)),
         takeUntilDestroyed()
       )
-      .subscribe((results) => this.suggestions.set(results));
+      .subscribe((results) => {
+        this.suggestions.set(results);
+        this.commitExactTypedMatch(results);
+      });
   }
 
   handleInputFocus(): void {
@@ -169,42 +194,100 @@ export class FabuiModusWCAutocomplete implements ControlValueAccessor {
 
   handleInputChange(event: CustomEvent<InputEvent> | Event): void {
     const value = FabuiModusWCAutocomplete.extractValue(event);
+    const typedValue = value.trim();
     this.inputValue.set(value);
-    this.searchTerms.next(value.trim());
-    if (!value.trim()) this.onChange(null);
+    this.hasUserTyped.set(true);
+
+    if (!typedValue) {
+      this.onChange(null);
+      this.onTouched();
+      return;
+    }
+
+    const localMatch = this.findExactMatch(this.suggestions(), typedValue);
+    if (localMatch) {
+      this.commitAssociation(localMatch);
+      return;
+    }
+
+    // User changed text to a non-matching value, so clear any previously selected model value.
+    this.onChange(null);
+    this.searchTerms.next(typedValue);
     this.onTouched();
+  }
+
+  handleInputBlur(): void {
+    const rawValue = this.inputValue();
+    const typedValue = rawValue.trim();
+    if (!typedValue) {
+      this.onTouched();
+      return;
+    }
+
+    if (!this.hasUserTyped()) {
+      this.onTouched();
+      return;
+    }
+
+    const localMatch = this.findExactMatch(this.suggestions(), typedValue);
+    if (localMatch) {
+      this.commitAssociation(localMatch);
+      return;
+    }
+
+    this.searchFn()(typedValue)
+      .pipe(take(1))
+      .subscribe((results) => {
+        this.suggestions.set(results);
+        const remoteMatch = this.findExactMatch(results, typedValue);
+        if (remoteMatch) {
+          this.commitAssociation(remoteMatch);
+          return;
+        }
+
+        this.clearUnmatchedTypedValue();
+      });
+  }
+
+  handleFocusOut(event: FocusEvent): void {
+    const relatedTarget = event.relatedTarget;
+    const hostElement = this.autocomplete()?.nativeElement as HTMLElement | undefined;
+    if (hostElement && relatedTarget instanceof Node && hostElement.contains(relatedTarget)) {
+      return;
+    }
+
+    this.handleInputBlur();
+  }
+
+  handleCreateOptionClick(): void {
+    const name = this.inputValue().trim();
+    const create = this.createFn();
+    if (!create || !name) return;
+    this.isCreating.set(true);
+    this.closeMenu();
+
+    create(name)
+      .pipe(take(1))
+      .subscribe({
+        next: (createdItem) => {
+          this.isCreating.set(false);
+          this.hasUserTyped.set(false);
+          this.inputValue.set(createdItem.name);
+          this.onChange(createdItem);
+          this.onTouched();
+        },
+        error: () => {
+          this.isCreating.set(false);
+        },
+      });
   }
 
   handleItemSelect(event: CustomEvent<IAutocompleteItem> | IAutocompleteItem): void {
     const item = event instanceof CustomEvent ? event.detail : event;
 
-    if (item.value.startsWith(CREATE_PREFIX)) {
-      const name = item.value.slice(CREATE_PREFIX.length);
-      const create = this.createFn();
-      if (!create) return;
-      this.isCreating.set(true);
-
-      create(name)
-        .pipe(take(1))
-        .subscribe({
-          next: (createdItem) => {
-            this.isCreating.set(false);
-
-            this.inputValue.set(createdItem.name);
-            this.onChange(createdItem);
-            this.onTouched();
-            this.closeMenu();
-          },
-          error: () => {
-            this.isCreating.set(false);
-          },
-        });
-
-      return;
-    }
-
     const selected = this.suggestions().find((s) => s.id === item.value) ?? { id: item.value, name: item.label };
     this.inputValue.set(selected.name);
+    this.hasUserTyped.set(false);
     this.onChange(selected);
     this.onTouched();
     this.closeMenu();
@@ -214,13 +297,19 @@ export class FabuiModusWCAutocomplete implements ControlValueAccessor {
     this.searchTerms.next('');
     this.inputValue.set('');
     this.suggestions.set([]);
+    this.hasUserTyped.set(false);
     this.onChange(null);
     this.onTouched();
     this.closeMenu();
   }
 
   writeValue(value: AutocompleteAssociation | null): void {
+    if (value === null && this.hasUserTyped() && this.inputValue().trim()) {
+      return;
+    }
+
     this.inputValue.set(value?.name ?? '');
+    this.hasUserTyped.set(false);
   }
 
   registerOnChange(fn: (value: AutocompleteAssociation | null) => void): void {
@@ -237,6 +326,48 @@ export class FabuiModusWCAutocomplete implements ControlValueAccessor {
 
   private closeMenu(): void {
     void this.autocomplete()?.nativeElement.closeMenu?.();
+  }
+
+  private commitAssociation(association: AutocompleteAssociation): void {
+    this.inputValue.set(association.name);
+    this.hasUserTyped.set(false);
+    this.onChange(association);
+    this.onTouched();
+  }
+
+  private clearUnmatchedTypedValue(): void {
+    this.searchTerms.next('');
+    this.inputValue.set('');
+    this.suggestions.set([]);
+    this.hasUserTyped.set(false);
+    this.onChange(null);
+    this.onTouched();
+  }
+
+  private commitExactTypedMatch(suggestions: AutocompleteAssociation[]): void {
+    if (!this.hasUserTyped()) {
+      return;
+    }
+
+    const typedValue = this.inputValue().trim();
+    if (!typedValue) {
+      return;
+    }
+
+    const match = this.findExactMatch(suggestions, typedValue);
+    if (!match) {
+      return;
+    }
+
+    this.commitAssociation(match);
+  }
+
+  private findExactMatch(
+    suggestions: AutocompleteAssociation[],
+    typedValue: string
+  ): AutocompleteAssociation | undefined {
+    const normalizedTypedValue = typedValue.trim().toLowerCase();
+    return suggestions.find((suggestion) => suggestion.name.trim().toLowerCase() === normalizedTypedValue);
   }
 
   private static extractValue(event: CustomEvent<InputEvent> | Event): string {

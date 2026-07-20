@@ -105,13 +105,11 @@ FAB UI is fully responsive and supports three device categories:
 ### Key Responsive Features
 
 - **Adaptive Side Navigation**
-
   - Mobile: Slide-in overlay (250px) with dark backdrop
   - Tablet: Icon-only (60px) by default, expandable to 250px
   - Desktop: Full sidebar (250px) with icons and labels
 
 - **Responsive Page Headers**
-
   - Desktop: Full buttons with icon + text
   - Mobile: Icon-only buttons to save space
   - Subtitles scale down but remain visible
@@ -492,7 +490,6 @@ node --inspect-brk ./node_modules/.bin/jest --runInBand
    ```
 
 2. **Make changes** following code standards
-
    - Write tests for new features
    - Follow responsive design patterns
    - Update documentation as needed

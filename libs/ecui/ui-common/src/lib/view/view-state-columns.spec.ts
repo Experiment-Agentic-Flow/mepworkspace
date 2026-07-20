@@ -5,7 +5,7 @@ import { ViewSortInfo } from './view-sort-info';
 import { ViewConditionInfo } from './view-condition-info';
 import { GroupMode } from './group-mode';
 import { ViewColumnInfo } from './view-column-info';
-import { ConditionCriteria } from "@hcworkspace/ecui/utils-common-model";
+import { ConditionCriteria } from '@hcworkspace/ecui/utils-common-model';
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
 
 describe('ViewStateColumns', () => {
@@ -19,20 +19,29 @@ describe('ViewStateColumns', () => {
 
   beforeEach(() => {
     jest.resetAllMocks();
-    condQty10 = new ViewConditionInfo("dummy", "quantity", "Quantity", DataType.Number, ConditionCriteria.EqualTo, 10);
-    sortName = new ViewSortInfo("dummy", "name", "name", DataType.String, GroupMode.None);
-    sortQuantity = new ViewSortInfo("dummy", "quantity", "Quantity", DataType.Number, GroupMode.None);
-    columnName = new ViewColumnInfo("name", "Name", DataType.String);
-    columnQuantity = new ViewColumnInfo("quantity", "Quantity", DataType.Number);
+    condQty10 = new ViewConditionInfo('dummy', 'quantity', 'Quantity', DataType.Number, ConditionCriteria.EqualTo, 10);
+    sortName = new ViewSortInfo('dummy', 'name', 'name', DataType.String, GroupMode.None);
+    sortQuantity = new ViewSortInfo('dummy', 'quantity', 'Quantity', DataType.Number, GroupMode.None);
+    columnName = new ViewColumnInfo('name', 'Name', DataType.String);
+    columnQuantity = new ViewColumnInfo('quantity', 'Quantity', DataType.Number);
 
-    viewInfo = new ViewInfo("test", "test", "test", undefined, [columnName, columnQuantity], [sortName, sortQuantity], [condQty10]);
+    viewInfo = new ViewInfo(
+      'test',
+      'test',
+      'test',
+      undefined,
+      [columnName, columnQuantity],
+      [sortName, sortQuantity],
+      [condQty10]
+    );
     viewState = new ViewState();
 
     viewState.setViewInfo(viewInfo);
   });
 
   describe('component creation', () => {
-    it('should be created', () => { // COVERAGE_ONLY
+    it('should be created', () => {
+      // COVERAGE_ONLY
       expect(viewState.viewStateColumns).toBeTruthy();
     });
   });
@@ -116,8 +125,8 @@ describe('ViewStateColumns', () => {
 
       viewState.viewStateColumns.reorderColumns(newOrder);
 
-      expect(viewInfo.columns[0].fieldName).toBe("quantity");
-      expect(viewInfo.columns[1].fieldName).toBe("name");
+      expect(viewInfo.columns[0].fieldName).toBe('quantity');
+      expect(viewInfo.columns[1].fieldName).toBe('name');
     });
 
     it('should notify of column changes when reorderColumns is called', () => {
@@ -169,12 +178,12 @@ describe('ViewStateColumns', () => {
   describe('insertedColumns', () => {
     it('should insert new columns at the specified position and notify when insertedColumns is called', () => {
       const spy = jest.spyOn(viewState, 'columnsChanged');
-      const ci = new ViewColumnInfo("desc", "Description", DataType.String);
+      const ci = new ViewColumnInfo('desc', 'Description', DataType.String);
 
       viewState.viewStateColumns.insertedColumns([ci], 0);
 
       expect(viewInfo.columns.length).toBe(3);
-      expect(viewInfo.columns[0].fieldName).toBe("desc");
+      expect(viewInfo.columns[0].fieldName).toBe('desc');
       expect(spy).toHaveBeenCalledWith(true);
     });
   });

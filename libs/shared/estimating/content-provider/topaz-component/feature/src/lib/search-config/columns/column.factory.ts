@@ -12,7 +12,7 @@ export class ColumnFactory {
 
   constructor(
     private translocoService: TranslocoService,
-    @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[],
+    @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[]
   ) {
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
   }
@@ -72,7 +72,7 @@ export class ColumnFactory {
         dataType: 'number',
         customCellTemplate: {
           templateName: 'mepLaborHoursCell',
-          component: LaborHoursCellTemplateComponent
+          component: LaborHoursCellTemplateComponent,
         },
       }),
       createColumnOptions({
@@ -83,7 +83,7 @@ export class ColumnFactory {
 
     const translatedColumns = columns.map((column) => {
       return this.translocoService.selectTranslate(`columns.${column.dataField}`, {}, this.translationScope).pipe(
-        map((translatedCaption) => ({ ...column, caption: translatedCaption } as MEPColumnOptions)),
+        map((translatedCaption) => ({ ...column, caption: translatedCaption }) as MEPColumnOptions),
         take(1)
       );
     });

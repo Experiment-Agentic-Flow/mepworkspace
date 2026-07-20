@@ -7,7 +7,7 @@ import { QuantityTakeoffGridExtensionMethods } from '../../configuration/quantit
   templateUrl: './custom-cell-template.component.html',
   styleUrls: ['./custom-cell-template.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false
+  standalone: false,
 })
 export class CustomCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: QuantityTakeoffGridExtensionMethods;

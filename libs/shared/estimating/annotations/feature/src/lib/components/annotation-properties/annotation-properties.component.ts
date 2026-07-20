@@ -18,7 +18,10 @@ import {
   AnnotationGroup,
   AnnotationGroupType,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { SharedGraphicalTakeoffApi, SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import {
+  SharedGraphicalTakeoffApi,
+  SharedGraphicalTakeoffFeatures,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 import { TranslocoService } from '@jsverse/transloco';
 import { Subject } from 'rxjs';
@@ -81,9 +84,11 @@ export class AnnotationPropertiesComponent implements OnDestroy {
     distinctUntilChanged()
   );
 
-  private readonly sectionsOrder = this.userSettingsApi.linkedSetting(annotationDetailsSectionsOrder_settingsKey,
-    [STYLE_SECTION_ID, LAYER_SECTION_ID, ANNOTATION_PROPERTIES_SECTION_ID]
-  );
+  private readonly sectionsOrder = this.userSettingsApi.linkedSetting(annotationDetailsSectionsOrder_settingsKey, [
+    STYLE_SECTION_ID,
+    LAYER_SECTION_ID,
+    ANNOTATION_PROPERTIES_SECTION_ID,
+  ]);
 
   private readonly annotationDetailsSectionsCollapsed = signal<AnnotationDetailsSectionCollapsed[]>([
     { id: STYLE_SECTION_ID, collapsed: false },
@@ -120,7 +125,6 @@ export class AnnotationPropertiesComponent implements OnDestroy {
             templateRef: this.annotationDetailsPropertiesTemplate,
             collapsed: section.collapsed,
           };
-        
       }
     });
   });
@@ -134,7 +138,7 @@ export class AnnotationPropertiesComponent implements OnDestroy {
     effect(() => {
       const sectionsOrder = this.sectionsOrder();
       if (sectionsOrder.includes(ANNOTATION_CUSTOM_SECTION_ID)) {
-        // remove custom section since the custom panel no longer exists, this code remains for backwards compatibility reasons. Will be removed when MEPTW-6303 is completed.        
+        // remove custom section since the custom panel no longer exists, this code remains for backwards compatibility reasons. Will be removed when MEPTW-6303 is completed.
         this.sectionsOrder.set(sectionsOrder.filter((x) => x !== ANNOTATION_CUSTOM_SECTION_ID));
       }
     });
@@ -145,8 +149,14 @@ export class AnnotationPropertiesComponent implements OnDestroy {
     });
 
     effect(() => {
-      const groupSupported = this.selectedAnnotationGroupSupported();
-      if (this.graphicalTakeoffFeatures.showAutoOpenAnnotationDetails() && this.autoOpenEnabled() && this.rightCanvasPanelTemplate && this.rightCanvasPanelHeaderTemplate) {
+      const selectedGroup = this.selectedAnnotationGroup();
+      const groupSupported = this.annotationGroupSupportsPanel(selectedGroup);
+      if (
+        this.graphicalTakeoffFeatures.showAutoOpenAnnotationDetails() &&
+        this.autoOpenEnabled() &&
+        this.rightCanvasPanelTemplate &&
+        this.rightCanvasPanelHeaderTemplate
+      ) {
         this.setAnnotationDetailsRightCanvasPanel(groupSupported);
       }
     });

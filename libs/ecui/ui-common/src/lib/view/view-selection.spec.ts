@@ -3,7 +3,8 @@ import { SelectionCellRange } from './selection-cell-range';
 
 describe('ViewSelection', () => {
   describe('general', () => {
-    it('should exercise selection helpers when validating coverage paths', () => { // COVERAGE_ONLY
+    it('should exercise selection helpers when validating coverage paths', () => {
+      // COVERAGE_ONLY
       const subject = new ViewSelection(0, 0);
       expect(subject).toBeDefined();
 

@@ -6,7 +6,7 @@ export enum EmailInputState {
   none,
   possible, // @
   likely, // .
-  valid
+  valid,
 }
 
 export class SearchPersonLogic extends BaseInputLogic {
@@ -19,7 +19,7 @@ export class SearchPersonLogic extends BaseInputLogic {
 
   init(members: UserDto[]) {
     if (members !== undefined && members !== null) {
-      members.forEach(m => {
+      members.forEach((m) => {
         this.members.push(m);
         // Don't include email
         this.lowerFullnames.push(`${Object.throwIfUndefined(m.userName).toLowerCase()}`);

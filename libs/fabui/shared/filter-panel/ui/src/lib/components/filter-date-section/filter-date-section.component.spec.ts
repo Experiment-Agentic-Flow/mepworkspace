@@ -414,14 +414,16 @@ describe('FilterDateSectionComponent', () => {
 
   describe('Event Handlers - onDateFromChange', () => {
     it('should update pendingDateFrom when a date string is provided', () => {
-      component.onDateFromChange('2024-01-15');
+      // FabuiModusWcDate emits UTC datetime strings
+      component.onDateFromChange('2024-01-15T00:00:00.000Z');
       fixture.detectChanges();
 
-      expect(component.pendingDateFrom()).toBe('2024-01-15');
+      // pendingDateFrom stores the UTC datetime string
+      expect(component.pendingDateFrom()).toBe('2024-01-15T00:00:00.000Z');
     });
 
     it('should clear pendingDateFrom when empty string is provided', () => {
-      component.pendingDateFrom.set('2024-01-15');
+      component.pendingDateFrom.set('2024-01-15T00:00:00.000Z');
       component.onDateFromChange('');
       fixture.detectChanges();
 
@@ -431,7 +433,7 @@ describe('FilterDateSectionComponent', () => {
     it('should clear hasCleared flag on date change', () => {
       component.pendingDateFrom.set(null);
       component.pendingDateTo.set(null);
-      component.onDateFromChange('2024-01-15');
+      component.onDateFromChange('2024-01-15T00:00:00.000Z');
       fixture.detectChanges();
 
       expect(component.hasCleared()).toBe(false);
@@ -439,8 +441,10 @@ describe('FilterDateSectionComponent', () => {
 
     it('should emit dateChanged event on date change', () => {
       jest.spyOn(component.dateChanged, 'emit');
-      component.onDateFromChange('2024-01-15');
+      // FabuiModusWcDate emits UTC datetime strings
+      component.onDateFromChange('2024-01-15T00:00:00.000Z');
 
+      // Component extracts date-only and emits
       expect(component.dateChanged.emit).toHaveBeenCalledWith({
         dateFrom: '2024-01-15',
         dateTo: null,
@@ -450,14 +454,16 @@ describe('FilterDateSectionComponent', () => {
 
   describe('Event Handlers - onDateToChange', () => {
     it('should update pendingDateTo when a date string is provided', () => {
-      component.onDateToChange('2024-02-15');
+      // FabuiModusWcDate emits UTC datetime strings
+      component.onDateToChange('2024-02-15T00:00:00.000Z');
       fixture.detectChanges();
 
-      expect(component.pendingDateTo()).toBe('2024-02-15');
+      // pendingDateTo stores the UTC datetime string
+      expect(component.pendingDateTo()).toBe('2024-02-15T00:00:00.000Z');
     });
 
     it('should clear pendingDateTo when empty string is provided', () => {
-      component.pendingDateTo.set('2024-02-15');
+      component.pendingDateTo.set('2024-02-15T00:00:00.000Z');
       component.onDateToChange('');
       fixture.detectChanges();
 
@@ -467,7 +473,7 @@ describe('FilterDateSectionComponent', () => {
     it('should clear hasCleared flag on date change', () => {
       component.pendingDateFrom.set(null);
       component.pendingDateTo.set(null);
-      component.onDateToChange('2024-02-15');
+      component.onDateToChange('2024-02-15T00:00:00.000Z');
       fixture.detectChanges();
 
       expect(component.hasCleared()).toBe(false);
@@ -475,8 +481,10 @@ describe('FilterDateSectionComponent', () => {
 
     it('should emit dateChanged event on date change', () => {
       jest.spyOn(component.dateChanged, 'emit');
-      component.onDateToChange('2024-02-15');
+      // FabuiModusWcDate emits UTC datetime strings
+      component.onDateToChange('2024-02-15T00:00:00.000Z');
 
+      // Component extracts date-only and emits
       expect(component.dateChanged.emit).toHaveBeenCalledWith({
         dateFrom: null,
         dateTo: '2024-02-15',
@@ -730,6 +738,5 @@ describe('FilterDateSectionComponent', () => {
         component.onExpandedChange(event as any);
       }).not.toThrow();
     });
-
   });
 });

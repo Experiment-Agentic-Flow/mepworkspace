@@ -25,7 +25,9 @@ export const picklistReducer = createReducer(
   })),
   on(PickListActions.getPickListSuccess, (state, { picklist }) => {
     const merged = new Map(state.picklist.filter((p) => !!p.name).map((p) => [p.name!, p]));
-    picklist.forEach((p) => { if (p.name) merged.set(p.name, p); });
+    picklist.forEach((p) => {
+      if (p.name) merged.set(p.name, p);
+    });
     return {
       ...state,
       picklist: Array.from(merged.values()),

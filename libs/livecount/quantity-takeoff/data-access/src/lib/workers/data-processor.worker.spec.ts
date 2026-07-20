@@ -8,7 +8,11 @@ import {
   ConnectFileDataProcessingRequest,
 } from '../models/data-processor';
 import { Model3D } from '@hcworkspace/livecount/models/model';
-import { ArchitecturalItemTypes, ConnectFilePsetDefinition, OriginType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import {
+  ArchitecturalItemTypes,
+  ConnectFilePsetDefinition,
+  OriginType,
+} from '@hcworkspace/livecount/quantity-takeoff/model';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 
 // Mock the entire worker file so we can control `self` and its interactions

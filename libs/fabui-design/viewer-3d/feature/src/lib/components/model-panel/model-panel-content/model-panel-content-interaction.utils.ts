@@ -89,9 +89,7 @@ export async function loadThumbnailUrl(
     const signedUrl = response?.thumbnailUrl?.[0];
     if (!signedUrl) return null;
 
-    const blob = await firstValueFrom(
-      httpClient.get(signedUrl, { responseType: 'blob' })
-    );
+    const blob = await firstValueFrom(httpClient.get(signedUrl, { responseType: 'blob' }));
 
     if (!blob) return null;
     return URL.createObjectURL(blob);

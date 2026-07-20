@@ -301,11 +301,11 @@ function assignSourceIdToParent(manualOnlyItems: ConnectFileItem[]): ConnectFile
 
     if (!item.parentId && children?.length) {
       const sourceId = resolveParentSourceFileId(children);
-      
+
       // Return a new object only if the parent needs the sourceId
-      return { 
-        ...item, 
-        sourceFileId: sourceId 
+      return {
+        ...item,
+        sourceFileId: sourceId,
       };
     }
 
@@ -334,8 +334,7 @@ function processAllModels(
     const { activeVersionId, groupingDefinition, selectedItemTypes } = modelProcessingConfigMap[modelId];
     const items = request.connectFilesData ? request.connectFilesData[activeVersionId] : [];
     const psetDefinitions =
-      (request.psetDefinitions?.find((def) => def.connectVersionId === activeVersionId)?.pSetDefinitions) ||
-      [];
+      request.psetDefinitions?.find((def) => def.connectVersionId === activeVersionId)?.pSetDefinitions || [];
 
     if (!items?.length) return;
 

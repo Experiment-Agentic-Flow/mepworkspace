@@ -14,7 +14,7 @@ import { TopazAssembliesApiService } from './api-services/topaz-assemblies-api.s
       useFactory: featureScopeFactory,
       multi: true,
     },
-    { provide: TopazAssembliesApi, useExisting: TopazAssembliesApiService }
+    { provide: TopazAssembliesApi, useExisting: TopazAssembliesApiService },
   ],
 })
 export class SharedEstimatingContentProviderTopazAssembliesFeatureModule {}

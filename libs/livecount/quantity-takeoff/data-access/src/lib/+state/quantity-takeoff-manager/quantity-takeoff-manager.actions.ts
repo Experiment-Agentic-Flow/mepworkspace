@@ -197,9 +197,7 @@ export const deleteTakeoffEntries = createAction(
   props<{ entriesToDelete: ConnectFileItem[]; updatedParents: ConnectFileItem[] }>()
 );
 
-export const deleteTakeoffEntriesSuccess = createAction(
-  QuantityTakeoffManagerActionTypes.DeleteTakeoffEntriesSuccess
-);
+export const deleteTakeoffEntriesSuccess = createAction(QuantityTakeoffManagerActionTypes.DeleteTakeoffEntriesSuccess);
 
 export const deleteTakeoffEntriesFailure = createAction(
   QuantityTakeoffManagerActionTypes.DeleteTakeoffEntriesFailure,

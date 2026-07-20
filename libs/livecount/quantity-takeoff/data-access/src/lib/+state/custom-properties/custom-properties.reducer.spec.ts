@@ -24,7 +24,13 @@ describe('customPropertiesReducer', () => {
   describe('loadCustomPropertiesSuccess', () => {
     it('should replace customProperties with the loaded list', () => {
       const customProperties: PsetDefinition[] = [
-        { id: 'cp-001', propertyName: 'Wall Thickness', pSetName: 'Custom', propertyType: 1 as any, activatedDate: new Date() },
+        {
+          id: 'cp-001',
+          propertyName: 'Wall Thickness',
+          pSetName: 'Custom',
+          propertyType: 1 as any,
+          activatedDate: new Date(),
+        },
       ];
 
       const result = customPropertiesReducer(

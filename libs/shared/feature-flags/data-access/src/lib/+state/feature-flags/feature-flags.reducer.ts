@@ -1,5 +1,5 @@
-import { FeatureToggleData } from "@hcworkspace/shared/feature-flags/model";
-import { Action, createReducer, on } from "@ngrx/store";
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
+import { Action, createReducer, on } from '@ngrx/store';
 import * as FeatureFlagsActions from './feature-flags.actions';
 
 export const FEATURE_FLAGS_FEATURE_KEY = 'feature-flags';
@@ -19,7 +19,7 @@ export const initialState: FeatureFlagsState = {
   flagsLoaded: false,
   flagsByGroupLoaded: false,
   featureFlagsData: null,
-  flagEMS4: false
+  flagEMS4: false,
 };
 
 const featureFlagsReducer = createReducer(
@@ -37,7 +37,7 @@ const featureFlagsReducer = createReducer(
   on(FeatureFlagsActions.checkFlagAvailabilitySuccess, (state, action) => ({
     ...state,
     flagEMS4: action.isAvailable,
-  })),
+  }))
 );
 
 export function reducer(state: FeatureFlagsState | undefined, action: Action) {

@@ -31,7 +31,7 @@ describe('AppMenuComponent', () => {
       providers: [
         { provide: Router, useValue: router },
         { provide: NavigationFacade, useValue: navigationFacade },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
       declarations: [AppMenuComponent, MockComponent(DxTooltipComponent), MockDirective(DxTemplateDirective)],
     }).compileComponents();
@@ -220,7 +220,6 @@ describe('AppMenuComponent', () => {
       }, 300);
     });
   });
-
 
   it('subMenuNavigateTo should call router navigate and set expandedMenu to false', () => {
     const url = '/estimates';

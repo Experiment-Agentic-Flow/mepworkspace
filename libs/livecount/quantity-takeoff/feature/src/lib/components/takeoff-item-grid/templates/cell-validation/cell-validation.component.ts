@@ -52,9 +52,7 @@ export class CellValidationComponent extends BaseCellTemplateComponent {
     const propertyType = this.extensionMethods?.getQuantityCellPropertyType?.(cell);
     const scale = this.selectedDrawing()?.scale;
     return (
-      propertyType !== undefined &&
-      this.annotationSupportedPropertyTypes.includes(propertyType) &&
-      !!scale // Checking scale implicitly validates drawing exists (scale is a property of drawing)
+      propertyType !== undefined && this.annotationSupportedPropertyTypes.includes(propertyType) && !!scale // Checking scale implicitly validates drawing exists (scale is a property of drawing)
     );
   }
 

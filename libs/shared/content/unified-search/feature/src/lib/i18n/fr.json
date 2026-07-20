@@ -39,13 +39,13 @@
       "seeLess": "Voir moins"
     },
     "appliedResultFilter": {
-       "filtersApplied": "Filtres appliqués",
+      "filtersApplied": "Filtres appliqués",
       "clear": "Tout effacer"
     },
-    "searchResultsTotalCount":{
+    "searchResultsTotalCount": {
       "results": "résultat(s)"
     },
-    "sorting":{
+    "sorting": {
       "sortingDisabledWithDetails": "Appliquez des filtres pour réduire vos résultats à moins de {{pageSize}}, afin de pouvoir les trier.",
       "sortingDisabled": "Vous ne pouvez effectuer un tri que lorsque le nombre de résultats est inférieur à {{pageSize}}"
     }

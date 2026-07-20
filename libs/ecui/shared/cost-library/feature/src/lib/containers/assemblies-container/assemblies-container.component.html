@@ -1,6 +1,5 @@
-<div class="container" *transloco="let tl;">
+<div class="container" *transloco="let tl">
   <div class="flex-row" style="background-color: white">
-
     <div class="row mb-2 align-items-center">
       <div class="col-auto mr-1 ml-2 dropdown-label">{{ tl('itemsOrAssembliesBrowser.browseByWbsLabel') }}</div>
       <div class="col-auto dropdown">
@@ -20,7 +19,7 @@
           itemFontSize="12px"
           iconSize="24px"
           [isCssNoBorder]="true"
-          >
+        >
         </bs-combo-box>
       </div>
     </div>
@@ -28,13 +27,15 @@
     <div id="wbsCLRowLabels" class="row mb-2">
       <div [ngClass]="isBrowseByWbsNone ? 'd-none' : 'col-3 pr-3'">
         <div class="row justify-content-between">
-            <div class="col-auto pl-1 pr-1">{{wbsListResultsLabel}}</div>
+          <div class="col-auto pl-1 pr-1">{{ wbsListResultsLabel }}</div>
         </div>
       </div>
       <div [ngClass]="isBrowseByWbsNone ? 'col' : 'col-9'">
         <div class="row">
-          <div class="col-3 pl-1">{{assemblyListCountLabel}}</div>
-          <div class="col-9 pr-1" style="text-align: right; text-overflow: ellipsis;">{{assemblyListResultsLabel}}</div>
+          <div class="col-3 pl-1">{{ assemblyListCountLabel }}</div>
+          <div class="col-9 pr-1" style="text-align: right; text-overflow: ellipsis">
+            {{ assemblyListResultsLabel }}
+          </div>
         </div>
       </div>
     </div>
@@ -48,7 +49,7 @@
                 [wbsItems]="displayedWbsItems"
                 [leafWbsHierarchyId]="leafWbsHierarchyId"
                 (wbsItemClicked)="onBrowserWbsItemClicked($event)"
-                >
+              >
               </twineworkspace-estimate-wbs-item-container>
             } @else {
               <twineworkspace-empty-state
@@ -58,7 +59,8 @@
                 [isHorizontal]="false"
                 maxTextWidth="320px"
                 [title]="emptyStateDataForWbsItems.title"
-                [innerText]="emptyStateDataForWbsItems.innerText">
+                [innerText]="emptyStateDataForWbsItems.innerText"
+              >
               </twineworkspace-empty-state>
             }
           </div>
@@ -66,7 +68,6 @@
       </div>
 
       <div [ngClass]="isBrowseByWbsNone ? 'col' : 'col-9'">
-
         <div class="row">
           <div class="column-header-row pl-5 col centerVertical">
             <div class="row w-100 h-100">
@@ -117,57 +118,57 @@
                   [id]="'assembly-row:' + assemblyRow.id"
                   class="row assembly-row centerVertical pl-5"
                   [ngClass]="{ focused: assemblyRow.focused }"
-                  >
+                >
                   <div
                     class="col w-100"
-                    style="height: 56px;"
+                    style="height: 56px"
                     (click)="navigateToAssembly(assemblyRow.id)"
                     (focus)="assemblyRow.focused = true"
                     (focusout)="assemblyRow.focused = false"
                     click-on-enter-or-space
                     (keypress)="onKeyPress($event)"
                     tabindex="0"
-                    >
+                  >
                     <div class="row">
                       <div
                         [id]="'assembly-code:' + assemblyRow.id"
-                        style="width: 10px;"
-                        class="col-2 useEllipses assembly-cell "
+                        style="width: 10px"
+                        class="col-2 useEllipses assembly-cell"
                         [title]="assemblyRow.code"
                         (click)="navigateToAssembly(assemblyRow.id)"
-                        >
+                      >
                         {{ assemblyRow.code }}
                       </div>
                       <div
                         [id]="'assembly-description:' + assemblyRow.id"
-                        style="width: 10px;"
+                        style="width: 10px"
                         class="col-5 useEllipses assembly-cell"
                         [title]="assemblyRow.description"
                         (click)="navigateToAssembly(assemblyRow.id)"
-                        >
+                      >
                         {{ assemblyRow.description }}
                       </div>
                       <div
                         [id]="'assembly-formulaDefinition:' + assemblyRow.id"
-                        style="width: 10px;"
+                        style="width: 10px"
                         class="col-3 useEllipses assembly-cell"
                         [title]="assemblyRow.formulaDefinition"
                         (click)="navigateToAssembly(assemblyRow.id)"
-                        >
+                      >
                         {{ assemblyRow.formulaDefinition }}
                       </div>
                       <div
                         [id]="'assembly-unit:' + assemblyRow.id"
-                        style="width: 10px;"
+                        style="width: 10px"
                         class="col-2 useEllipses assembly-cell"
                         [title]="assemblyRow.unit"
                         (click)="navigateToAssembly(assemblyRow.id)"
-                        >
+                      >
                         {{ assemblyRow.unit }}
                       </div>
                     </div>
                   </div>
-                  <div class="col-auto more-menu" style="width: 40px;">
+                  <div class="col-auto more-menu" style="width: 40px">
                     <more-menu [items]="menuItems" (onItem)="moreClicked($event, assemblyRow.id)"></more-menu>
                   </div>
                 </div>
@@ -179,7 +180,8 @@
                 iconWidth="154px"
                 [isHorizontal]="false"
                 [title]="emptyStateData.title"
-                [innerText]="emptyStateData.innerText">
+                [innerText]="emptyStateData.innerText"
+              >
               </twineworkspace-empty-state>
             }
           </div>
@@ -194,5 +196,5 @@
   (okClicked)="assemblyDeleteConfirmOk()"
   (cancelClicked)="assemblyDeleteConfirmCancel()"
   [isBubbleErrorToolTip]="true"
-  >
+>
 </bs-confirm-modal>

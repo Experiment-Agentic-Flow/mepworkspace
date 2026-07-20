@@ -1,9 +1,18 @@
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule, Routes } from '@angular/router';
-import { ChangeAssociatedProjectComponent, JobsComponent, jobsRoutes, AllJobsBreadcrumbResolver } from '@hcworkspace/livecount/jobs/feature';
+import {
+  ChangeAssociatedProjectComponent,
+  JobsComponent,
+  jobsRoutes,
+  AllJobsBreadcrumbResolver,
+} from '@hcworkspace/livecount/jobs/feature';
 import { ModelsResolver } from '@hcworkspace/livecount/models/feature';
-import { ManageProjectComponent, projectRoutes, ProjectsBreadcrumbResolver } from '@hcworkspace/livecount/projects/feature';
+import {
+  ManageProjectComponent,
+  projectRoutes,
+  ProjectsBreadcrumbResolver,
+} from '@hcworkspace/livecount/projects/feature';
 import { QuantityTakeoffResolver } from '@hcworkspace/livecount/quantity-takeoff/feature';
 import { ROUTE_PATHS } from '@hcworkspace/livecount/utilities/routing';
 import {
@@ -211,7 +220,7 @@ const routes: Routes = [
       menuItemIds: ['menuModels'],
       featureFlagGuard: { name: 'LC_3dQuantityTakeoff', redirectTo: ROUTE_PATHS.JOBS, useDefaultRedirect: false },
       includeFileDownloadURL: false,
-      checkNewVersionAvailability: true
+      checkNewVersionAvailability: true,
     },
   },
   {
@@ -256,7 +265,7 @@ const routes: Routes = [
       menuItemIds: ['menuQuantityTakeoff'],
       featureFlagGuard: { name: 'LC_3dQuantityTakeoff', redirectTo: ROUTE_PATHS.JOBS, useDefaultRedirect: false },
       includeFileDownloadURL: true,
-      checkNewVersionAvailability: false
+      checkNewVersionAvailability: false,
     },
   },
   {

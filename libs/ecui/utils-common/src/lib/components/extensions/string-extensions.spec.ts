@@ -34,7 +34,7 @@ describe('String', () => {
   });
 
   describe('isAlphaNumericSpecials', () => {
-    const str = "\"aZ09'. _+-!@#$%&*^\"";
+    const str = '"aZ09\'. _+-!@#$%&*^"';
 
     it('should return true when the string contains allowed special characters', () => {
       expect(str.isAlphaNumericSpecials()).toBe(true);
@@ -46,7 +46,7 @@ describe('String', () => {
   });
 
   describe('isAlphaNumericSpecials1', () => {
-    const str = "\"aZ09'. _+-!@#$%&*;:',?=~()[]\"";
+    const str = '"aZ09\'. _+-!@#$%&*;:\',?=~()[]"';
 
     it('should return true when the string contains the extended allowed characters', () => {
       expect(str.isAlphaNumericSpecials1()).toBe(true);

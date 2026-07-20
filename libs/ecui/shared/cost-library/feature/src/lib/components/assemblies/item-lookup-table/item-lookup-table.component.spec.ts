@@ -1,14 +1,24 @@
-import { GridCellType, SelectionCellRange, TitleBarService, UserAppSettingManager, ViewColumnInfo, ViewInfo, ViewRow, ViewSelection, ViewTableRowsChangedReason } from "@hcworkspace/ecui/ui-common";
-import { waitForAsync, ComponentFixture, TestBed, tick, fakeAsync } from "@angular/core/testing";
-import { ItemLookupTableComponent } from "./item-lookup-table.component";
-import { RouterTestingModule } from "@angular/router/testing";
-import { FormsModule } from "@angular/forms";
-import { HttpClientModule } from "@angular/common/http";
-import { StoreModule } from "@ngrx/store";
-import { Store } from "@ngrx/store";
-import { of } from "rxjs";
-import { TranslocoTestingModule } from "@jsverse/transloco";
-import { TranslocoLocaleModule } from "@jsverse/transloco-locale";
+import {
+  GridCellType,
+  SelectionCellRange,
+  TitleBarService,
+  UserAppSettingManager,
+  ViewColumnInfo,
+  ViewInfo,
+  ViewRow,
+  ViewSelection,
+  ViewTableRowsChangedReason,
+} from '@hcworkspace/ecui/ui-common';
+import { waitForAsync, ComponentFixture, TestBed, tick, fakeAsync } from '@angular/core/testing';
+import { ItemLookupTableComponent } from './item-lookup-table.component';
+import { RouterTestingModule } from '@angular/router/testing';
+import { FormsModule } from '@angular/forms';
+import { HttpClientModule } from '@angular/common/http';
+import { StoreModule } from '@ngrx/store';
+import { Store } from '@ngrx/store';
+import { of } from 'rxjs';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import {
   SnackbarService,
   TextInputComponent,
@@ -20,28 +30,40 @@ import {
   CustomCheckBoxComponent,
   UiCommonModule,
   SnackbarEntryMessageType,
-} from "@hcworkspace/ecui/ui-common";
-import { UtilsCommonModule } from "@hcworkspace/ecui/utils-common";
+} from '@hcworkspace/ecui/ui-common';
+import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { WjContextMenu, WjMenu } from '@mescius/wijmo.angular2.input';
 import { WjFlexGrid, WjFlexGridCellTemplate, WjFlexGridColumn } from '@mescius/wijmo.angular2.grid';
 import { FormatDatePipe } from 'libs/ecui/utils-common/src/lib/components/pipes/format-date.pipe';
-import { FeatureFlagsApi } from "@hcworkspace/shared/feature-flags/api";
-import { ContextMenu, ContextMenuCommand, SpreadsheetRowCellCommandNames, TwineSpreadsheetModule } from "@hcworkspace/ecui/shared/spreadsheet/feature";
-import { StateService } from "../../../application-services/state.service";
-import { ItemLookupTable } from "./item-lookup-table";
-import { AssemblyMember, BrowserListItem, ItemDto } from "@hcworkspace/ecui/shared/cost-library/data-access";
-import { Variable, VariableChoice } from "@hcworkspace/ecui/shared/formulas/model";
-import { ItemLookupTableRow } from "./item-lookup-table-row";
-import { ItemLookupTableVariableCell } from "./item-lookup-table-variable-cell";
-import { DataEntryMode, DataType } from "@hcworkspace/ecui/utils-common-model";
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import {
+  ContextMenu,
+  ContextMenuCommand,
+  SpreadsheetRowCellCommandNames,
+  TwineSpreadsheetModule,
+} from '@hcworkspace/ecui/shared/spreadsheet/feature';
+import { StateService } from '../../../application-services/state.service';
+import { ItemLookupTable } from './item-lookup-table';
+import { AssemblyMember, BrowserListItem, ItemDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { Variable, VariableChoice } from '@hcworkspace/ecui/shared/formulas/model';
+import { ItemLookupTableRow } from './item-lookup-table-row';
+import { ItemLookupTableVariableCell } from './item-lookup-table-variable-cell';
+import { DataEntryMode, DataType } from '@hcworkspace/ecui/utils-common-model';
 
 describe(ItemLookupTableComponent.name, () => {
   let component: ItemLookupTableComponent;
   let fixture: ComponentFixture<ItemLookupTableComponent>;
-  const variable1 = new Variable("id1", "twoChoices", "ft", [{ code: 11, name: "one 1" } as VariableChoice, { code: 12, name: "one 2"} as VariableChoice]);
-  const variable2 = new Variable("id2", "threeChoices", "ft", [{ code: 21, name: "two 1"} as VariableChoice, { code: 22, name: "two 2"} as VariableChoice, {code: 23, name: "two 3"} as VariableChoice]);
-  const variable3 = new Variable("id3", "zeroChoices", "ft");
+  const variable1 = new Variable('id1', 'twoChoices', 'ft', [
+    { code: 11, name: 'one 1' } as VariableChoice,
+    { code: 12, name: 'one 2' } as VariableChoice,
+  ]);
+  const variable2 = new Variable('id2', 'threeChoices', 'ft', [
+    { code: 21, name: 'two 1' } as VariableChoice,
+    { code: 22, name: 'two 2' } as VariableChoice,
+    { code: 23, name: 'two 3' } as VariableChoice,
+  ]);
+  const variable3 = new Variable('id3', 'zeroChoices', 'ft');
 
   // Builds a data-item ViewRow whose dataItem carries the given item id, so that
   // ViewRow.isDataItemRow(row) is true and selection-derived state can be asserted.
@@ -53,19 +75,18 @@ describe(ItemLookupTableComponent.name, () => {
     return row;
   };
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     const stateServiceStub = <any>{
       get userSettings$() {
-        return of({ value: { } });
+        return of({ value: {} });
       },
       saveUserSettings: (settings: any) => {},
-      updateUserSettings: (propertyPath: string, data: any) => {}
+      updateUserSettings: (propertyPath: string, data: any) => {},
     };
-
 
     const snackBarServiceStub = <any>{
       show() {},
-      clearEntry() {}
+      clearEntry() {},
     };
 
     const navigationFacadeStub = {
@@ -75,8 +96,12 @@ describe(ItemLookupTableComponent.name, () => {
     };
 
     const featureFlagsApiStub = {
-      get featureFlagData$() { return of({ Twine_LaborRate: true }) },
-      get flagsLoaded$() { return of(true) }
+      get featureFlagData$() {
+        return of({ Twine_LaborRate: true });
+      },
+      get flagsLoaded$() {
+        return of(true);
+      },
     };
 
     const userAppSettingManagerStub = <any>{
@@ -84,17 +109,15 @@ describe(ItemLookupTableComponent.name, () => {
         return of();
       },
 
-      setSettingByKeys(value, key) {
-      },
+      setSettingByKeys(value, key) {},
 
       getSettings() {
-        return of({})
-      }
-    }
+        return of({});
+      },
+    };
 
     await TestBed.configureTestingModule({
       imports: [
-
         CustomCheckBoxComponent,
         TextInputComponent,
         FormatDatePipe,
@@ -112,20 +135,14 @@ describe(ItemLookupTableComponent.name, () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
         TranslocoLocaleModule,
         StoreModule.forRoot({}),
         ItemLookupTableComponent,
       ],
-      declarations: [
-        WjMenu,
-        WjContextMenu,
-        WjFlexGrid,
-        WjFlexGridColumn,
-        WjFlexGridCellTemplate,
-      ],
+      declarations: [WjMenu, WjContextMenu, WjFlexGrid, WjFlexGridColumn, WjFlexGridCellTemplate],
       providers: [
         { provide: Store },
         { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiStub },
@@ -134,8 +151,7 @@ describe(ItemLookupTableComponent.name, () => {
         { provide: SnackbarService, useFactory: () => snackBarServiceStub },
         { provide: NavigationFacade, useFactory: () => navigationFacadeStub },
       ],
-    })
-      .compileComponents();
+    }).compileComponents();
   });
 
   beforeEach(() => {
@@ -152,22 +168,24 @@ describe(ItemLookupTableComponent.name, () => {
     component.variables = [variable1, variable2, variable3];
     component['viewInfo'] = new ViewInfo('', '', '', undefined, []);
     const titleBarService = TestBed.inject(TitleBarService);
-    jest.spyOn(titleBarService, "selectedId$", "get").mockReturnValue(of(undefined));
+    jest.spyOn(titleBarService, 'selectedId$', 'get').mockReturnValue(of(undefined));
     fixture.detectChanges();
   });
 
   describe('create', () => {
     it('should create', () => {
       expect(component).toBeTruthy();
-      expect(component['variablesLabel']).toEqual("costLibrary.createAssembly.itemLookupTable.variablesLabel");
-      expect(component['variablesPlaceholder']).toEqual("costLibrary.createAssembly.itemLookupTable.variablesPlaceholder");
+      expect(component['variablesLabel']).toEqual('costLibrary.createAssembly.itemLookupTable.variablesLabel');
+      expect(component['variablesPlaceholder']).toEqual(
+        'costLibrary.createAssembly.itemLookupTable.variablesPlaceholder'
+      );
     });
   });
 
   describe('ngAfterViewChecked', () => {
     it('should apply pending focus without forcing change detection', () => {
-      const focusSpy = jest.spyOn(component['focusHelper'], "setFocusOnPendingId");
-      const detectSpy = jest.spyOn(component['changeDetectionRef'], "detectChanges");
+      const focusSpy = jest.spyOn(component['focusHelper'], 'setFocusOnPendingId');
+      const detectSpy = jest.spyOn(component['changeDetectionRef'], 'detectChanges');
 
       component.ngAfterViewChecked();
 
@@ -180,7 +198,7 @@ describe(ItemLookupTableComponent.name, () => {
   describe('initializeGridInteractions', () => {
     it('should do nothing (and not mark for check) when the spreadsheet is not yet available', () => {
       component['spreadsheet'] = undefined;
-      const markSpy = jest.spyOn(component['changeDetectionRef'], "markForCheck");
+      const markSpy = jest.spyOn(component['changeDetectionRef'], 'markForCheck');
 
       expect(() => component['initializeGridInteractions']()).not.toThrow();
       expect(markSpy).not.toHaveBeenCalled();
@@ -190,13 +208,15 @@ describe(ItemLookupTableComponent.name, () => {
       const updateMenuForSelection = jest.fn();
       const menu = { menuItemFilter: undefined } as any;
       component['spreadsheet'] = { menu, updateMenuForSelection } as any;
-      const markSpy = jest.spyOn(component['changeDetectionRef'], "markForCheck");
+      const markSpy = jest.spyOn(component['changeDetectionRef'], 'markForCheck');
 
       component['initializeGridInteractions']();
 
       expect(menu.menuItemFilter).toBeDefined();
       expect(menu.menuItemFilter({ name: SpreadsheetRowCellCommandNames.Delete } as ContextMenuCommand)).toBe(true);
-      expect(menu.menuItemFilter({ name: SpreadsheetRowCellCommandNames.ClipboardCopy } as ContextMenuCommand)).toBe(true);
+      expect(menu.menuItemFilter({ name: SpreadsheetRowCellCommandNames.ClipboardCopy } as ContextMenuCommand)).toBe(
+        true
+      );
       expect(menu.menuItemFilter({ name: 'unsupportedCommand' } as ContextMenuCommand)).toBe(false);
       // gridSelectionChanged(true) was invoked as part of seeding.
       expect(updateMenuForSelection).toHaveBeenCalled();
@@ -206,8 +226,8 @@ describe(ItemLookupTableComponent.name, () => {
 
   describe('onFocus', () => {
     it('should refresh selection state on window focus', () => {
-      const cmdSpy = jest.spyOn(component['itemLookupTableCommands'], "spreadSheetSelectionChanged");
-      const markSpy = jest.spyOn(component['changeDetectionRef'], "markForCheck");
+      const cmdSpy = jest.spyOn(component['itemLookupTableCommands'], 'spreadSheetSelectionChanged');
+      const markSpy = jest.spyOn(component['changeDetectionRef'], 'markForCheck');
 
       component['onFocus'](new FocusEvent('focus'));
 
@@ -218,121 +238,119 @@ describe(ItemLookupTableComponent.name, () => {
 
   describe('ngOnDestroy', () => {
     it('should ngOnDestroy', () => {
-      const spy = jest.spyOn(component['translationLanguageChanged'], "destroy");
+      const spy = jest.spyOn(component['translationLanguageChanged'], 'destroy');
       component.ngOnDestroy();
       expect(spy).toHaveBeenCalled();
     });
   });
 
-
   describe('onGridCommandKeyPressed', () => {
-	  it("should invoke itemLookupTableCommands.gridCommandKeyPressed()", () => {
-      const spy = jest.spyOn(component['itemLookupTableCommands'], "gridCommandKeyPressed");
+    it('should invoke itemLookupTableCommands.gridCommandKeyPressed()', () => {
+      const spy = jest.spyOn(component['itemLookupTableCommands'], 'gridCommandKeyPressed');
       const event = new KeyboardEvent('key');
       component['onGridCommandKeyPressed'](event);
-	    expect(spy).toHaveBeenCalledWith(event);
-	  });
+      expect(spy).toHaveBeenCalledWith(event);
+    });
   });
 
   describe('onToolbarButton', () => {
-	  it("should invoke itemLookupTableCommands.onToolbarButton()", () => {
-      const spy = jest.spyOn(component['itemLookupTableCommands'], "onToolbarButton");
+    it('should invoke itemLookupTableCommands.onToolbarButton()', () => {
+      const spy = jest.spyOn(component['itemLookupTableCommands'], 'onToolbarButton');
       component['onToolbarButton']('copy');
-	    expect(spy).toHaveBeenCalledWith('copy');
-	  });
+      expect(spy).toHaveBeenCalledWith('copy');
+    });
   });
 
   describe('onGridClipboardChanged', () => {
-	  it("should invoke itemLookupTableCommands.spreadSheetClipboardChanged()", () => {
-      const spy = jest.spyOn(component['itemLookupTableCommands'], "spreadSheetClipboardChanged");
+    it('should invoke itemLookupTableCommands.spreadSheetClipboardChanged()', () => {
+      const spy = jest.spyOn(component['itemLookupTableCommands'], 'spreadSheetClipboardChanged');
       component['onGridClipboardChanged']();
-	    expect(spy).toHaveBeenCalled();
-	  });
+      expect(spy).toHaveBeenCalled();
+    });
   });
 
   describe('onSpreadSheetSelectionChanged', () => {
-	  it("should invoke itemLookupTableCommands.spreadSheetSelectionChanged()", () => {
-
-      const spy = jest.spyOn(component['itemLookupTableCommands'], "spreadSheetSelectionChanged");
+    it('should invoke itemLookupTableCommands.spreadSheetSelectionChanged()', () => {
+      const spy = jest.spyOn(component['itemLookupTableCommands'], 'spreadSheetSelectionChanged');
       component['onSpreadSheetSelectionChanged']();
-	    expect(spy).toHaveBeenCalled();
+      expect(spy).toHaveBeenCalled();
 
-	    component['onGridClipboardChanged']();
-	  });
+      component['onGridClipboardChanged']();
+    });
   });
 
-   describe('onGridCellDblClicked', () => {
-	  it("should fail if not an Item column cell selection", () => {
+  describe('onGridCellDblClicked', () => {
+    it('should fail if not an Item column cell selection', () => {
       const ranges = [SelectionCellRange.createCellSelection(0, 1, 0, 1)];
       const selection = new ViewSelection();
       selection.ranges = ranges;
-      jest.spyOn(component['viewState'], "getSelection").mockReturnValue(selection);
+      jest.spyOn(component['viewState'], 'getSelection').mockReturnValue(selection);
       component['changeItemBrowserModal'] = new BsComponentModalComponent();
-      const snackbarSpy = jest.spyOn(component['snackbarService'], "show");
+      const snackbarSpy = jest.spyOn(component['snackbarService'], 'show');
 
       const event = { event: new MouseEvent('cblclick'), rowIndex: 0, columnIndex: 0 };
-	    component['onGridCellDblClicked'](event);
+      component['onGridCellDblClicked'](event);
 
       // chooseItemForRow is not reached, so no snackbar/modal side-effect happens.
-	    expect(snackbarSpy).not.toHaveBeenCalled();
-	  });
+      expect(snackbarSpy).not.toHaveBeenCalled();
+    });
 
-    it("should succeed when an Item column cell is selected", () => {
+    it('should succeed when an Item column cell is selected', () => {
       const ranges = [SelectionCellRange.createCellSelection(0, 0, 0, 0)];
       const selection = new ViewSelection();
       selection.ranges = ranges;
-      jest.spyOn(component['viewState'], "getSelection").mockReturnValue(selection);
+      jest.spyOn(component['viewState'], 'getSelection').mockReturnValue(selection);
       component['changeItemBrowserModal'] = new BsComponentModalComponent();
       // No rows -> chooseItemForRow advises the user via the snackbar.
-      const snackbarSpy = jest.spyOn(component['snackbarService'], "show");
+      const snackbarSpy = jest.spyOn(component['snackbarService'], 'show');
 
       const event = { event: new MouseEvent('dblclick'), rowIndex: 0, columnIndex: 0 };
-	    component['onGridCellDblClicked'](event);
+      component['onGridCellDblClicked'](event);
 
-	    expect(snackbarSpy).toHaveBeenCalled();
-	  });
+      expect(snackbarSpy).toHaveBeenCalled();
+    });
   });
 
-   describe('onGridRowHeaderDblClicked', () => {
-	  it("should fail if not a row selection", () => {
+  describe('onGridRowHeaderDblClicked', () => {
+    it('should fail if not a row selection', () => {
       const ranges = [SelectionCellRange.createCellSelection(0, 0, 0, 0)];
       const selection = new ViewSelection();
       selection.ranges = ranges;
-      jest.spyOn(component['viewState'], "getSelection").mockReturnValue(selection);
+      jest.spyOn(component['viewState'], 'getSelection').mockReturnValue(selection);
       component['changeItemBrowserModal'] = new BsComponentModalComponent();
-      const snackbarSpy = jest.spyOn(component['snackbarService'], "show");
+      const snackbarSpy = jest.spyOn(component['snackbarService'], 'show');
 
       const event = { event: new MouseEvent('dblclick'), rowIndex: 0 };
-	    component['onGridRowHeaderDblClicked'](event);
+      component['onGridRowHeaderDblClicked'](event);
 
-	    expect(snackbarSpy).not.toHaveBeenCalled();
-	  });
+      expect(snackbarSpy).not.toHaveBeenCalled();
+    });
 
-    it("should succeed when a row selection", () => {
+    it('should succeed when a row selection', () => {
       const ranges = [SelectionCellRange.createRowSelection(0, 0)];
       const selection = new ViewSelection();
       selection.ranges = ranges;
-      jest.spyOn(component['viewState'], "getSelection").mockReturnValue(selection);
+      jest.spyOn(component['viewState'], 'getSelection').mockReturnValue(selection);
       component['changeItemBrowserModal'] = new BsComponentModalComponent();
-      const snackbarSpy = jest.spyOn(component['snackbarService'], "show");
+      const snackbarSpy = jest.spyOn(component['snackbarService'], 'show');
 
       const event = { event: new MouseEvent('cblclick'), rowIndex: 0 };
-	    component['onGridRowHeaderDblClicked'](event);
+      component['onGridRowHeaderDblClicked'](event);
 
-	    expect(snackbarSpy).toHaveBeenCalled();
-	  });
-	 });
+      expect(snackbarSpy).toHaveBeenCalled();
+    });
+  });
 
-   describe('findTextOnKeyDown', () => {
+  describe('findTextOnKeyDown', () => {
     it('should findTextOnKeyDown', () => {
       component['findState'].findIsExpanded = true;
       fixture.detectChanges();
 
-      let event = new KeyboardEvent("keyup", {key: KeyboardEventKey.Enter});
+      let event = new KeyboardEvent('keyup', { key: KeyboardEventKey.Enter });
       component['findTextOnKeyDown'](event);
-      event = new KeyboardEvent("keyup", {key: KeyboardEventKey.Enter, shiftKey: true});
+      event = new KeyboardEvent('keyup', { key: KeyboardEventKey.Enter, shiftKey: true });
       component['findTextOnKeyDown'](event);
-      event = new KeyboardEvent("keyup", {key: KeyboardEventKey.F3, shiftKey: true});
+      event = new KeyboardEvent('keyup', { key: KeyboardEventKey.F3, shiftKey: true });
       component['findTextOnKeyDown'](event);
 
       component['findTextInputEscaped']();
@@ -342,9 +360,8 @@ describe(ItemLookupTableComponent.name, () => {
     });
   });
 
-
-  describe("createItemColumnInfo", () => {
-    it("should createItemColumnInfo", () => {
+  describe('createItemColumnInfo', () => {
+    it('should createItemColumnInfo', () => {
       const columnInfo = component['createItemColumnInfo']();
 
       expect(columnInfo.fieldName).toBe('itemCell');
@@ -353,8 +370,8 @@ describe(ItemLookupTableComponent.name, () => {
     });
   });
 
-  describe("createVariableColumnInfo", () => {
-    it("should createVariableColumnInfo", () => {
+  describe('createVariableColumnInfo', () => {
+    it('should createVariableColumnInfo', () => {
       const columnInfo = component['createVariableColumnInfo'](2, 'Test Variable');
 
       expect(columnInfo.fieldName).toBe('variableCells[2]');
@@ -364,12 +381,11 @@ describe(ItemLookupTableComponent.name, () => {
     });
   });
 
-
   describe('onRefreshGrid', () => {
     it('should refresh grid', () => {
-    const refreshGridSpy = jest.spyOn(component['viewState'], 'refreshGrid');
-    component['onRefreshGrid']();
-    expect(refreshGridSpy).toHaveBeenCalledWith(ViewTableRowsChangedReason.refresh)
+      const refreshGridSpy = jest.spyOn(component['viewState'], 'refreshGrid');
+      component['onRefreshGrid']();
+      expect(refreshGridSpy).toHaveBeenCalledWith(ViewTableRowsChangedReason.refresh);
     });
   });
 
@@ -397,7 +413,7 @@ describe(ItemLookupTableComponent.name, () => {
       expect(result).toBe(true);
     });
 
-    it("should default reloadCommandState to false", () => {
+    it('should default reloadCommandState to false', () => {
       const spy = jest.spyOn(component['itemLookupTableCommands'], 'queryCommand').mockReturnValue(false);
 
       component['queryCommand']('someCommand');
@@ -411,18 +427,18 @@ describe(ItemLookupTableComponent.name, () => {
       component.assemblyMember.lookupVariables = [variable1.name];
       component.ngOnChanges({});
       expect(component['specificationVariablesCheckedItemIds'].length).toBe(1);
-      expect(component['specificationVariablesCheckedItemIds'][0]).toEqual("twoChoices");
+      expect(component['specificationVariablesCheckedItemIds'][0]).toEqual('twoChoices');
 
       expect(component['specificationVariablesSource'].length).toBe(2);
-      expect(component['specificationVariablesSource'][0].id).toEqual("twoChoices");
-      expect(component['specificationVariablesSource'][1].id).toEqual("threeChoices");
+      expect(component['specificationVariablesSource'][0].id).toEqual('twoChoices');
+      expect(component['specificationVariablesSource'][1].id).toEqual('threeChoices');
     });
 
-    it("should not clear undo/redo or refresh when the lookup table is unchanged", () => {
+    it('should not clear undo/redo or refresh when the lookup table is unchanged', () => {
       // same() returning true => changed=false => both guarded blocks are skipped
-      jest.spyOn(component['itemLookupTable'], "same").mockReturnValue(true);
-      const clearSpy = jest.spyOn(component['undoRedoStack'], "clear");
-      const refreshSpy = jest.spyOn(component as any, "onRefreshGrid");
+      jest.spyOn(component['itemLookupTable'], 'same').mockReturnValue(true);
+      const clearSpy = jest.spyOn(component['undoRedoStack'], 'clear');
+      const refreshSpy = jest.spyOn(component as any, 'onRefreshGrid');
 
       component.ngOnChanges({});
 
@@ -433,7 +449,7 @@ describe(ItemLookupTableComponent.name, () => {
 
   describe('onSpecificationVariablesChanged', () => {
     it('should check on via onSpecificationVariablesChanged when there are no variables yet', () => {
-      const spy = jest.spyOn(component.assemblyMemberChanged, "emit");
+      const spy = jest.spyOn(component.assemblyMemberChanged, 'emit');
       component.assemblyMember.lookupVariables = undefined;
       component['itemLookupTable'].variables = [];
 
@@ -451,7 +467,7 @@ describe(ItemLookupTableComponent.name, () => {
     });
 
     it('should check off via onSpecificationVariablesChanged', () => {
-      const spy = jest.spyOn(component.assemblyMemberChanged, "emit");
+      const spy = jest.spyOn(component.assemblyMemberChanged, 'emit');
       component.assemblyMember.lookupVariables = [variable1.name, variable2.name];
       component['itemLookupTable'].variables = [variable1, variable2];
 
@@ -479,7 +495,7 @@ describe(ItemLookupTableComponent.name, () => {
     });
 
     it('should check on onSpecificationVariablesChanged', () => {
-      const spy = jest.spyOn(component.assemblyMemberChanged, "emit");
+      const spy = jest.spyOn(component.assemblyMemberChanged, 'emit');
       component.assemblyMember.lookupVariables = [variable1.name];
       component['itemLookupTable'].variables = [variable1];
 
@@ -494,7 +510,7 @@ describe(ItemLookupTableComponent.name, () => {
     });
 
     it('should check on onSpecificationVariablesChanged again', () => {
-      const spy = jest.spyOn(component.assemblyMemberChanged, "emit");
+      const spy = jest.spyOn(component.assemblyMemberChanged, 'emit');
       component.assemblyMember.lookupVariables = [variable1.name];
       component['itemLookupTable'].variables = [variable1];
 
@@ -521,12 +537,12 @@ describe(ItemLookupTableComponent.name, () => {
       expect(component['itemLookupTable'].variables.length).toEqual(0);
     });
 
-    it("should not re-add a checked variable that is already a lookup variable", () => {
+    it('should not re-add a checked variable that is already a lookup variable', () => {
       // currentIds=[twoChoices], checked adds threeChoices, but it is already in lookupVariables
       component['itemLookupTable'].variables = [variable1];
       component.assemblyMember.lookupVariables = [variable2.name];
       component['specificationVariablesCheckedItemIds'] = [variable1.name, variable2.name];
-      const emitSpy = jest.spyOn(component.assemblyMemberChanged, "emit");
+      const emitSpy = jest.spyOn(component.assemblyMemberChanged, 'emit');
 
       component['onSpecificationVariablesChanged']();
 
@@ -535,12 +551,12 @@ describe(ItemLookupTableComponent.name, () => {
       expect(emitSpy).not.toHaveBeenCalled();
     });
 
-    it("should ignore an unchecked variable that is not in lookupVariables", () => {
+    it('should ignore an unchecked variable that is not in lookupVariables', () => {
       // currentIds=[twoChoices] is unchecked, but lookupVariables does not contain it
       component['itemLookupTable'].variables = [variable1];
       component.assemblyMember.lookupVariables = [];
       component['specificationVariablesCheckedItemIds'] = [];
-      const emitSpy = jest.spyOn(component.assemblyMemberChanged, "emit");
+      const emitSpy = jest.spyOn(component.assemblyMemberChanged, 'emit');
 
       component['onSpecificationVariablesChanged']();
 
@@ -552,12 +568,12 @@ describe(ItemLookupTableComponent.name, () => {
   describe('gridSelectionChanged', () => {
     it('should update tooltips, update the menu and mark for check', () => {
       const selection = new ViewSelection();
-      jest.spyOn(component['viewState'], "getSelection").mockReturnValue(selection);
-      jest.spyOn(component['viewState'], "getActiveRow").mockReturnValue(undefined);
+      jest.spyOn(component['viewState'], 'getSelection').mockReturnValue(selection);
+      jest.spyOn(component['viewState'], 'getActiveRow').mockReturnValue(undefined);
       const updateMenuForSelection = jest.fn();
       component['spreadsheet'] = { updateMenuForSelection } as any;
-      const tooltipSpy = jest.spyOn(component['toolbarHelper'], "updateTooltips");
-      const markSpy = jest.spyOn(component['changeDetectionRef'], "markForCheck");
+      const tooltipSpy = jest.spyOn(component['toolbarHelper'], 'updateTooltips');
+      const markSpy = jest.spyOn(component['changeDetectionRef'], 'markForCheck');
 
       component['gridSelectionChanged']();
 
@@ -568,11 +584,11 @@ describe(ItemLookupTableComponent.name, () => {
 
     it('should run the selected-item handler when the active row changes', () => {
       const row = makeDataRow('item-9');
-      jest.spyOn(component['viewState'], "getSelection").mockReturnValue(new ViewSelection());
-      jest.spyOn(component['viewState'], "getActiveRow").mockReturnValue(row);
+      jest.spyOn(component['viewState'], 'getSelection').mockReturnValue(new ViewSelection());
+      jest.spyOn(component['viewState'], 'getActiveRow').mockReturnValue(row);
       component['spreadsheet'] = undefined;
       component['activeGridRow'] = undefined;
-      const selectedSpy = jest.spyOn(component as any, "gridSelectedItemChanged");
+      const selectedSpy = jest.spyOn(component as any, 'gridSelectedItemChanged');
 
       component['gridSelectionChanged']();
 
@@ -583,12 +599,12 @@ describe(ItemLookupTableComponent.name, () => {
 
     it('should only notify selection change when the active row is unchanged', () => {
       const row = new ViewRow();
-      jest.spyOn(component['viewState'], "getSelection").mockReturnValue(new ViewSelection());
-      jest.spyOn(component['viewState'], "getActiveRow").mockReturnValue(row);
+      jest.spyOn(component['viewState'], 'getSelection').mockReturnValue(new ViewSelection());
+      jest.spyOn(component['viewState'], 'getActiveRow').mockReturnValue(row);
       component['spreadsheet'] = undefined;
       component['activeGridRow'] = row;
-      const cmdSpy = jest.spyOn(component['itemLookupTableCommands'], "spreadSheetSelectionChanged");
-      const selectedSpy = jest.spyOn(component as any, "gridSelectedItemChanged");
+      const cmdSpy = jest.spyOn(component['itemLookupTableCommands'], 'spreadSheetSelectionChanged');
+      const selectedSpy = jest.spyOn(component as any, 'gridSelectedItemChanged');
 
       component['gridSelectionChanged']();
 
@@ -599,11 +615,11 @@ describe(ItemLookupTableComponent.name, () => {
 
     it('should refresh even when the active row is unchanged if forceRefresh is set', () => {
       const row = makeDataRow('item-5');
-      jest.spyOn(component['viewState'], "getSelection").mockReturnValue(new ViewSelection());
-      jest.spyOn(component['viewState'], "getActiveRow").mockReturnValue(row);
+      jest.spyOn(component['viewState'], 'getSelection').mockReturnValue(new ViewSelection());
+      jest.spyOn(component['viewState'], 'getActiveRow').mockReturnValue(row);
       component['spreadsheet'] = undefined;
       component['activeGridRow'] = row;
-      const selectedSpy = jest.spyOn(component as any, "gridSelectedItemChanged");
+      const selectedSpy = jest.spyOn(component as any, 'gridSelectedItemChanged');
 
       component['gridSelectionChanged'](true);
 
@@ -613,8 +629,8 @@ describe(ItemLookupTableComponent.name, () => {
 
   describe('gridSelectedItemChanged', () => {
     it('should notify selection change and mark for check', () => {
-      const cmdSpy = jest.spyOn(component['itemLookupTableCommands'], "spreadSheetSelectionChanged");
-      const markSpy = jest.spyOn(component['changeDetectionRef'], "markForCheck");
+      const cmdSpy = jest.spyOn(component['itemLookupTableCommands'], 'spreadSheetSelectionChanged');
+      const markSpy = jest.spyOn(component['changeDetectionRef'], 'markForCheck');
 
       component['gridSelectedItemChanged']();
 
@@ -625,11 +641,11 @@ describe(ItemLookupTableComponent.name, () => {
 
   describe('languageChanged', () => {
     it('should refresh labels and mark for check on a language change', () => {
-      const markSpy = jest.spyOn(component['changeDetectionRef'], "markForCheck");
+      const markSpy = jest.spyOn(component['changeDetectionRef'], 'markForCheck');
 
       component['languageChanged']();
 
-      expect(component['variablesLabel']).toEqual("costLibrary.createAssembly.itemLookupTable.variablesLabel");
+      expect(component['variablesLabel']).toEqual('costLibrary.createAssembly.itemLookupTable.variablesLabel');
       expect(markSpy).toHaveBeenCalled();
     });
   });
@@ -640,9 +656,9 @@ describe(ItemLookupTableComponent.name, () => {
       const selection = new ViewSelection();
       selection.ranges = ranges;
 
-      const row  = new ItemLookupTableRow ();
+      const row = new ItemLookupTableRow();
       component['itemLookupTable'].tableRows = [row];
-      jest.spyOn(component['viewState'], "getSelection").mockReturnValue(selection);
+      jest.spyOn(component['viewState'], 'getSelection').mockReturnValue(selection);
       const selectedRow = component['getSelectedRow']();
 
       expect(selectedRow).toBe(row);
@@ -652,7 +668,7 @@ describe(ItemLookupTableComponent.name, () => {
       const ranges = [SelectionCellRange.createColumnSelection(0, 0)];
       const selection = new ViewSelection();
       selection.ranges = ranges;
-      jest.spyOn(component['viewState'], "getSelection").mockReturnValue(selection);
+      jest.spyOn(component['viewState'], 'getSelection').mockReturnValue(selection);
       const selectedRow = component['getSelectedRow']();
 
       expect(selectedRow).toBeUndefined();
@@ -675,11 +691,11 @@ describe(ItemLookupTableComponent.name, () => {
       const ranges = [SelectionCellRange.createCellSelection(1, 0, 1, 0)];
       selection.ranges = ranges;
 
-      const row  = new ItemLookupTableRow ();
+      const row = new ItemLookupTableRow();
       component['itemLookupTable'].tableRows = [row];
 
-      jest.spyOn(component['viewState'], "getSelection").mockReturnValue(selection);
-      jest.spyOn(component['viewState'], "getRowAtIndex").mockReturnValue(viewRowBottom);
+      jest.spyOn(component['viewState'], 'getSelection').mockReturnValue(selection);
+      jest.spyOn(component['viewState'], 'getRowAtIndex').mockReturnValue(viewRowBottom);
 
       expect(component['chooseItemButtonIsDisabled']).toBe(true);
     });
@@ -688,12 +704,12 @@ describe(ItemLookupTableComponent.name, () => {
       const ranges = [SelectionCellRange.createCellSelection(0, 0, 0, 0)];
       selection.ranges = ranges;
 
-      const row  = new ItemLookupTableRow ();
+      const row = new ItemLookupTableRow();
       viewRow.dataItem = row;
       component['itemLookupTable'].tableRows = [row];
 
-      jest.spyOn(component['viewState'], "getSelection").mockReturnValue(selection);
-      jest.spyOn(component['viewState'], "getRowAtIndex").mockReturnValue(viewRow);
+      jest.spyOn(component['viewState'], 'getSelection').mockReturnValue(selection);
+      jest.spyOn(component['viewState'], 'getRowAtIndex').mockReturnValue(viewRow);
 
       expect(component['chooseItemButtonIsDisabled']).toBe(false);
     });
@@ -702,10 +718,10 @@ describe(ItemLookupTableComponent.name, () => {
       const ranges = [SelectionCellRange.createRowSelection(0, 0)];
       selection.ranges = ranges;
 
-      const row  = new ItemLookupTableRow ();
+      const row = new ItemLookupTableRow();
       component['itemLookupTable'].tableRows = [row];
-      jest.spyOn(component['viewState'], "getSelection").mockReturnValue(selection);
-      jest.spyOn(component['viewState'], "getRowAtIndex").mockReturnValue(viewRow);
+      jest.spyOn(component['viewState'], 'getSelection').mockReturnValue(selection);
+      jest.spyOn(component['viewState'], 'getRowAtIndex').mockReturnValue(viewRow);
 
       expect(component['chooseItemButtonIsDisabled']).toBe(false);
     });
@@ -714,12 +730,12 @@ describe(ItemLookupTableComponent.name, () => {
       const ranges = [SelectionCellRange.createColumnSelection(0, 0)];
       selection.ranges = ranges;
 
-      const row  = new ItemLookupTableRow ();
+      const row = new ItemLookupTableRow();
       viewRow.dataItem = row;
       component['itemLookupTable'].tableRows = [row];
 
-      jest.spyOn(component['viewState'], "getSelection").mockReturnValue(selection);
-      jest.spyOn(component['viewState'], "getRowAtIndex").mockReturnValue(viewRow);
+      jest.spyOn(component['viewState'], 'getSelection').mockReturnValue(selection);
+      jest.spyOn(component['viewState'], 'getRowAtIndex').mockReturnValue(viewRow);
 
       expect(component['chooseItemButtonIsDisabled']).toBe(true);
     });
@@ -743,12 +759,12 @@ describe(ItemLookupTableComponent.name, () => {
       const ranges = [SelectionCellRange.createCellSelection(1, 0, 1, 0)];
       selection.ranges = ranges;
 
-      const row  = new ItemLookupTableRow ();
+      const row = new ItemLookupTableRow();
       viewRow.dataItem = row;
       component['itemLookupTable'].tableRows = [row];
 
-      jest.spyOn(component['viewState'], "getSelection").mockReturnValue(selection);
-      jest.spyOn(component['viewState'], "getRowAtIndex").mockReturnValue(viewRowBottom);
+      jest.spyOn(component['viewState'], 'getSelection').mockReturnValue(selection);
+      jest.spyOn(component['viewState'], 'getRowAtIndex').mockReturnValue(viewRowBottom);
 
       component['changeItemBrowserModal'] = new BsComponentModalComponent();
       const spy = jest.spyOn(component['changeItemBrowserModal'], 'show');
@@ -762,10 +778,10 @@ describe(ItemLookupTableComponent.name, () => {
       const ranges = [SelectionCellRange.createCellSelection(0, 0, 0, 0)];
       selection.ranges = ranges;
 
-      const row  = new ItemLookupTableRow ();
+      const row = new ItemLookupTableRow();
       component['itemLookupTable'].tableRows = [row];
-      jest.spyOn(component['viewState'], "getSelection").mockReturnValue(selection);
-      jest.spyOn(component['viewState'], "getRowAtIndex").mockReturnValue(viewRow);
+      jest.spyOn(component['viewState'], 'getSelection').mockReturnValue(selection);
+      jest.spyOn(component['viewState'], 'getRowAtIndex').mockReturnValue(viewRow);
 
       viewRow.dataItem = row;
       component['changeItemBrowserModal'] = new BsComponentModalComponent();
@@ -777,7 +793,7 @@ describe(ItemLookupTableComponent.name, () => {
       expect(spy).toHaveBeenCalled();
     });
 
-    it("should do nothing when there is no browser modal", () => {
+    it('should do nothing when there is no browser modal', () => {
       component['changeItemBrowserModal'] = undefined;
       const row = new ItemLookupTableRow();
       component['itemLookupTable'].tableRows = [row];
@@ -786,7 +802,7 @@ describe(ItemLookupTableComponent.name, () => {
       expect(component['showingUpdateItemBrowserDialog']).toBeFalsy();
     });
 
-    it("should show the browser dialog for the selected row", () => {
+    it('should show the browser dialog for the selected row', () => {
       const ranges = [SelectionCellRange.createCellSelection(0, 0, 0, 0)];
       const selection = new ViewSelection();
       selection.ranges = ranges;
@@ -802,7 +818,7 @@ describe(ItemLookupTableComponent.name, () => {
       rvc2.variableName = 'threeChoices';
       row.variableCells = [rvc1, rvc2];
       component['itemLookupTable'].tableRows = [row];
-      jest.spyOn(component['viewState'], "getSelection").mockReturnValue(selection);
+      jest.spyOn(component['viewState'], 'getSelection').mockReturnValue(selection);
 
       component['changeItemBrowserModal'] = new BsComponentModalComponent();
       const showSpy = jest.spyOn(component['changeItemBrowserModal'], 'show');
@@ -822,10 +838,10 @@ describe(ItemLookupTableComponent.name, () => {
       const ranges = [SelectionCellRange.createCellSelection(0, 0, 0, 0)];
       selection.ranges = ranges;
 
-      const row  = new ItemLookupTableRow ();
+      const row = new ItemLookupTableRow();
       component['itemLookupTable'].tableRows = [row];
-      jest.spyOn(component['viewState'], "getSelection").mockReturnValue(selection);
-      jest.spyOn(component['viewState'], "getRowAtIndex").mockReturnValue(viewRow);
+      jest.spyOn(component['viewState'], 'getSelection').mockReturnValue(selection);
+      jest.spyOn(component['viewState'], 'getRowAtIndex').mockReturnValue(viewRow);
 
       viewRow.dataItem = row;
       component['changeItemBrowserModal'] = new BsComponentModalComponent();
@@ -849,7 +865,7 @@ describe(ItemLookupTableComponent.name, () => {
 
   describe('onContextMenuItemClicked', () => {
     it('should not call executeCommand with no arg', () => {
-      const spy = jest.spyOn(component['itemLookupTableCommands'], "executeCommand");
+      const spy = jest.spyOn(component['itemLookupTableCommands'], 'executeCommand');
 
       component['onContextMenuItemClicked'](undefined);
 
@@ -860,17 +876,17 @@ describe(ItemLookupTableComponent.name, () => {
       const command = { disabled: false, name: 'test' } as ContextMenuCommand;
       const sender = { selectedItem: command } as ContextMenu;
 
-      const spy = jest.spyOn(component['itemLookupTableCommands'], "executeCommand");
+      const spy = jest.spyOn(component['itemLookupTableCommands'], 'executeCommand');
 
       component['onContextMenuItemClicked'](sender);
 
       expect(spy).toHaveBeenCalledWith('test', undefined);
     });
 
-    it("should not call executeCommand for a disabled command", () => {
+    it('should not call executeCommand for a disabled command', () => {
       const command = { disabled: true, name: 'test' } as ContextMenuCommand;
       const sender = { selectedItem: command } as ContextMenu;
-      const spy = jest.spyOn(component['itemLookupTableCommands'], "executeCommand");
+      const spy = jest.spyOn(component['itemLookupTableCommands'], 'executeCommand');
 
       component['onContextMenuItemClicked'](sender);
 
@@ -879,21 +895,21 @@ describe(ItemLookupTableComponent.name, () => {
   });
 
   describe('writeUserSettings', () => {
-	  it("should invoke writeUserSettings()", () => {
+    it('should invoke writeUserSettings()', () => {
       component['viewInfo'].columns = [new ViewColumnInfo('itemCell', 'Item', DataType.Object, 100)];
       component['viewInfo'].changedByUser = true;
       const userAppSettingManager = TestBed.inject(UserAppSettingManager);
-      const spy = jest.spyOn(userAppSettingManager, "setSettingByKeys");
-	    component['writeUserSettings']();
-	    expect(spy).toHaveBeenCalled();
-	  });
+      const spy = jest.spyOn(userAppSettingManager, 'setSettingByKeys');
+      component['writeUserSettings']();
+      expect(spy).toHaveBeenCalled();
+    });
 
-    it("should not persist when the width equals the default column width", () => {
+    it('should not persist when the width equals the default column width', () => {
       // defaultItemColumnWidth is 250 - the typeof-number && != default branch must be false
       component['viewInfo'].columns = [new ViewColumnInfo('itemCell', 'Item', DataType.Object, 250)];
       component['viewInfo'].changedByUser = true;
       const userAppSettingManager = TestBed.inject(UserAppSettingManager);
-      const spy = jest.spyOn(userAppSettingManager, "setSettingByKeys");
+      const spy = jest.spyOn(userAppSettingManager, 'setSettingByKeys');
 
       component['writeUserSettings']();
 
@@ -902,16 +918,16 @@ describe(ItemLookupTableComponent.name, () => {
   });
 
   describe('loadUserSettings', () => {
-	  it("should invoke loadUserSettings()", () => {
+    it('should invoke loadUserSettings()', () => {
       const userAppSettingManager = TestBed.inject(UserAppSettingManager);
-      const spy = jest.spyOn(userAppSettingManager, "getSettingByKeys");
-	    component['loadUserSettings']();
-	    expect(spy).toHaveBeenCalled();
-	  });
+      const spy = jest.spyOn(userAppSettingManager, 'getSettingByKeys');
+      component['loadUserSettings']();
+      expect(spy).toHaveBeenCalled();
+    });
 
-    it("should store the persisted item-cell width when one is returned", () => {
+    it('should store the persisted item-cell width when one is returned', () => {
       const userAppSettingManager = TestBed.inject(UserAppSettingManager);
-      jest.spyOn(userAppSettingManager, "getSettingByKeys").mockReturnValue(of(321));
+      jest.spyOn(userAppSettingManager, 'getSettingByKeys').mockReturnValue(of(321));
 
       component['itemCellColumnWidth'] = undefined;
       component['loadUserSettings']();
@@ -919,9 +935,9 @@ describe(ItemLookupTableComponent.name, () => {
       expect(component['itemCellColumnWidth']).toBe(321);
     });
 
-    it("should ignore a falsy persisted item-cell width", () => {
+    it('should ignore a falsy persisted item-cell width', () => {
       const userAppSettingManager = TestBed.inject(UserAppSettingManager);
-      jest.spyOn(userAppSettingManager, "getSettingByKeys").mockReturnValue(of(0));
+      jest.spyOn(userAppSettingManager, 'getSettingByKeys').mockReturnValue(of(0));
 
       component['itemCellColumnWidth'] = undefined;
       component['loadUserSettings']();
@@ -931,16 +947,16 @@ describe(ItemLookupTableComponent.name, () => {
   });
 
   describe('viewState subscriptions', () => {
-    it("should refresh selection state when selectionChanged$ emits", () => {
-      const gridSpy = jest.spyOn(component as any, "gridSelectionChanged");
+    it('should refresh selection state when selectionChanged$ emits', () => {
+      const gridSpy = jest.spyOn(component as any, 'gridSelectionChanged');
 
       (component['viewState'] as any)['selectionChangedSubject'].next(new ViewSelection());
 
       expect(gridSpy).toHaveBeenCalled();
     });
 
-    it("should handle the selected item when selectedItemChanged$ emits", () => {
-      const selectedSpy = jest.spyOn(component as any, "gridSelectedItemChanged");
+    it('should handle the selected item when selectedItemChanged$ emits', () => {
+      const selectedSpy = jest.spyOn(component as any, 'gridSelectedItemChanged');
 
       (component['viewState'] as any)['selectedItemChangedSubject'].next();
 
@@ -949,7 +965,7 @@ describe(ItemLookupTableComponent.name, () => {
   });
 
   describe('unsubscribeAndClearSubscriptions', () => {
-    it("should unsubscribe a present changeSubject", () => {
+    it('should unsubscribe a present changeSubject', () => {
       const unsubscribe = jest.fn();
       component['changeSubject'] = { unsubscribe } as any;
 
@@ -961,10 +977,10 @@ describe(ItemLookupTableComponent.name, () => {
   });
 
   describe('setFocusOnGrid', () => {
-    it("should set focus on the grid even when there is no active element", () => {
+    it('should set focus on the grid even when there is no active element', () => {
       const descriptor = Object.getOwnPropertyDescriptor(Document.prototype, 'activeElement');
       Object.defineProperty(document, 'activeElement', { configurable: true, get: () => null });
-      const focusSpy = jest.spyOn(component['viewState'], "setFocusOnGrid").mockImplementation(() => {});
+      const focusSpy = jest.spyOn(component['viewState'], 'setFocusOnGrid').mockImplementation(() => {});
 
       try {
         expect(() => component['setFocusOnGrid']()).not.toThrow();
@@ -980,13 +996,13 @@ describe(ItemLookupTableComponent.name, () => {
   });
 
   describe('showSnackbar', () => {
-    it("should default to a success message", () => {
-      const spy = jest.spyOn(component['snackbarService'], "show");
+    it('should default to a success message', () => {
+      const spy = jest.spyOn(component['snackbarService'], 'show');
 
       component['showSnackbar']('hello');
 
       expect(spy).toHaveBeenCalledWith(
-        "twineworkspace-estimates",
+        'twineworkspace-estimates',
         SnackbarEntryMessageType.Success,
         'hello',
         expect.anything(),
@@ -995,5 +1011,4 @@ describe(ItemLookupTableComponent.name, () => {
       );
     });
   });
-
 });

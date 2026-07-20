@@ -23,7 +23,7 @@ readonly volumeControl = new FormControl<number>(50);
 ```html
 <form [formGroup]="form">
   <fabui-modus-wc-slider formControlName="brightness" [label]="'Brightness'" [min]="0" [max]="100" [step]="5" />
-  <fabui-modus-wc-slider formControlName="contrast"   [label]="'Contrast'"   [min]="0" [max]="100" [step]="5" />
+  <fabui-modus-wc-slider formControlName="contrast" [label]="'Contrast'" [min]="0" [max]="100" [step]="5" />
 </form>
 ```
 
@@ -45,25 +45,25 @@ readonly volumeControl = new FormControl<number>(50);
 
 All inputs mirror the underlying `modus-wc-slider` props. None are required.
 
-| Input           | Type                    | Default     | Description                                                                  |
-|-----------------|-------------------------|-------------|------------------------------------------------------------------------------|
-| `customClass`   | `string`                | `undefined` | Additional CSS class applied to the inner element.                           |
-| `inputId`       | `string`                | `undefined` | `id` attribute on the underlying `<input type="range">`.                     |
-| `inputTabIndex` | `number`                | `undefined` | Tab index for sequential focus navigation.                                   |
-| `label`         | `string`                | `undefined` | Label text rendered above the slider.                                        |
-| `max`           | `number`                | `undefined` | Maximum selectable value. Defaults to 100 in the browser.                   |
-| `min`           | `number`                | `undefined` | Minimum selectable value. Defaults to 0 in the browser.                     |
-| `name`          | `string`                | `undefined` | `name` attribute for form submission.                                        |
-| `required`      | `boolean`               | `false`     | Marks the field as required.                                                 |
-| `size`          | `'sm' \| 'md' \| 'lg'` | `undefined` | Controls the height/visual size of the slider.                               |
-| `step`          | `number`                | `undefined` | Granularity of the slider. Defaults to 1 in the browser.                    |
+| Input           | Type                   | Default     | Description                                               |
+| --------------- | ---------------------- | ----------- | --------------------------------------------------------- |
+| `customClass`   | `string`               | `undefined` | Additional CSS class applied to the inner element.        |
+| `inputId`       | `string`               | `undefined` | `id` attribute on the underlying `<input type="range">`.  |
+| `inputTabIndex` | `number`               | `undefined` | Tab index for sequential focus navigation.                |
+| `label`         | `string`               | `undefined` | Label text rendered above the slider.                     |
+| `max`           | `number`               | `undefined` | Maximum selectable value. Defaults to 100 in the browser. |
+| `min`           | `number`               | `undefined` | Minimum selectable value. Defaults to 0 in the browser.   |
+| `name`          | `string`               | `undefined` | `name` attribute for form submission.                     |
+| `required`      | `boolean`              | `false`     | Marks the field as required.                              |
+| `size`          | `'sm' \| 'md' \| 'lg'` | `undefined` | Controls the height/visual size of the slider.            |
+| `step`          | `number`               | `undefined` | Granularity of the slider. Defaults to 1 in the browser.  |
 
 ---
 
 ## Outputs
 
-| Output        | Type     | Description                                                                    |
-|---------------|----------|--------------------------------------------------------------------------------|
+| Output        | Type     | Description                                                                                            |
+| ------------- | -------- | ------------------------------------------------------------------------------------------------------ |
 | `valueChange` | `number` | Emits the numeric slider value on every change. Use this for template bindings without a form control. |
 
 ---
@@ -86,7 +86,7 @@ The component uses `OnPush` change detection and renders `modus-wc-slider` to th
 
 ```scss
 .my-form {
-  --modus-wc-color-primary: #005f9e;  // thumb and filled track color
+  --modus-wc-color-primary: #005f9e; // thumb and filled track color
 }
 ```
 
@@ -98,11 +98,11 @@ The component uses `OnPush` change detection and renders `modus-wc-slider` to th
 
 ### Key CSS selectors
 
-| Selector                                                    | Targets                      |
-|-------------------------------------------------------------|------------------------------|
-| `modus-wc-slider .modus-wc-slider`                          | The `<input type="range">`   |
-| `modus-wc-slider .modus-wc-slider-container`                | Outer wrapper                |
-| `modus-wc-slider .modus-wc-slider-label`                    | The label text               |
+| Selector                                     | Targets                    |
+| -------------------------------------------- | -------------------------- |
+| `modus-wc-slider .modus-wc-slider`           | The `<input type="range">` |
+| `modus-wc-slider .modus-wc-slider-container` | Outer wrapper              |
+| `modus-wc-slider .modus-wc-slider-label`     | The label text             |
 
 ---
 

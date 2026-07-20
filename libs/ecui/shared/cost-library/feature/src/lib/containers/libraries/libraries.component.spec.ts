@@ -7,7 +7,16 @@ import { BrowserModule } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
 import { CostLibrariesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
-import { BsConfirmModalComponent, BsDropdownComponent, BsSimpleModalComponent, ComboTitleComponent, SectionHeaderComponent, SpinnerComponent, TextInputErrorComponent, TitleBarService } from '@hcworkspace/ecui/ui-common';
+import {
+  BsConfirmModalComponent,
+  BsDropdownComponent,
+  BsSimpleModalComponent,
+  ComboTitleComponent,
+  SectionHeaderComponent,
+  SpinnerComponent,
+  TextInputErrorComponent,
+  TitleBarService,
+} from '@hcworkspace/ecui/ui-common';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
@@ -32,10 +41,10 @@ describe(LibrariesComponent.name, () => {
     },
     get flagsLoaded$() {
       return of(true);
-    }
+    },
   };
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [
         LibrariesComponent,
@@ -47,7 +56,7 @@ describe(LibrariesComponent.name, () => {
         BsConfirmModalComponent,
         BsSimpleModalComponent,
         SectionHeaderComponent,
-        TextInputErrorComponent
+        TextInputErrorComponent,
       ],
       imports: [
         RouterTestingModule,
@@ -60,10 +69,10 @@ describe(LibrariesComponent.name, () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
         TranslocoLocaleModule,
-        StoreModule.forRoot({})
+        StoreModule.forRoot({}),
       ],
       providers: [
         CreateCostlibraryComponent,
@@ -71,8 +80,8 @@ describe(LibrariesComponent.name, () => {
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadeStub },
         { provide: CostLibraryConfig, useValue: {} },
-        provideZoneChangeDetection()
-      ]
+        provideZoneChangeDetection(),
+      ],
     }).compileComponents();
   });
 
@@ -84,7 +93,8 @@ describe(LibrariesComponent.name, () => {
   });
 
   describe('component creation', () => {
-    it('should create', () => { // COVERAGE_ONLY
+    it('should create', () => {
+      // COVERAGE_ONLY
       expect(component).toBeTruthy();
     });
   });

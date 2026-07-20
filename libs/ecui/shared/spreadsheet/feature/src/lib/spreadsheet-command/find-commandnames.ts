@@ -1,18 +1,18 @@
 export class FindCommandNames {
   static get ToggleFind(): string {
-    return "find.ToggleFind";
+    return 'find.ToggleFind';
   }
   static get FindNext(): string {
-    return "find.FindNext";
+    return 'find.FindNext';
   }
   static get FindPrevious(): string {
-    return "find.FindPrevious";
+    return 'find.FindPrevious';
   }
   static get MatchCase(): string {
-    return "find.MatchCase";
+    return 'find.MatchCase';
   }
   static get MatchWholeWord(): string {
-    return "find.MatchWholeWord";
+    return 'find.MatchWholeWord';
   }
   //static get FindTextInput(): string { return "find.FindTextInput"; }
 }

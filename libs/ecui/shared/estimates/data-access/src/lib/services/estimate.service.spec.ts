@@ -96,7 +96,8 @@ describe(EstimateService.name, () => {
   });
 
   describe('constructor', () => {
-    it('should be created', () => { // COVERAGE_ONLY
+    it('should be created', () => {
+      // COVERAGE_ONLY
       expect(service).toBeTruthy();
     });
   });
@@ -247,7 +248,9 @@ describe(EstimateService.name, () => {
 
   describe('add', () => {
     it('should create estimate and send correct request when add is called with valid dto', () => {
-      jest.spyOn(Storage.prototype, 'getItem').mockImplementation((key: string) => key === 'languageId' ? 'nl' : null);
+      jest
+        .spyOn(Storage.prototype, 'getItem')
+        .mockImplementation((key: string) => (key === 'languageId' ? 'nl' : null));
 
       const results = [];
       const est = new CreateMEPEstimateDto('user', 'test');
@@ -285,7 +288,9 @@ describe(EstimateService.name, () => {
 
   describe('delete', () => {
     it('should delete estimate when delete is called with id', () => {
-      jest.spyOn(Storage.prototype, 'getItem').mockImplementation((key: string) => key === 'languageId' ? 'nl' : null);
+      jest
+        .spyOn(Storage.prototype, 'getItem')
+        .mockImplementation((key: string) => (key === 'languageId' ? 'nl' : null));
 
       const results = [];
       service.delete('1').subscribe((result) => {
@@ -320,7 +325,9 @@ describe(EstimateService.name, () => {
 
   describe('update', () => {
     it('should update estimate and send correct request when update is called with valid dto', () => {
-      jest.spyOn(Storage.prototype, 'getItem').mockImplementation((key: string) => key === 'languageId' ? 'nl' : null);
+      jest
+        .spyOn(Storage.prototype, 'getItem')
+        .mockImplementation((key: string) => (key === 'languageId' ? 'nl' : null));
 
       const results = [];
       const est = estimate(
@@ -378,9 +385,33 @@ describe(EstimateService.name, () => {
       jest.spyOn(Storage.prototype, 'getItem').mockReturnValue(null);
 
       const est = estimate(
-        '1', 'code', 'ABC', undefined, undefined, '', false, '1', '1',
-        new Date(), null, null, [], false, new Date(), [], null, false,
-        null, null, null, '', false, 'projectName', '', 1, []
+        '1',
+        'code',
+        'ABC',
+        undefined,
+        undefined,
+        '',
+        false,
+        '1',
+        '1',
+        new Date(),
+        null,
+        null,
+        [],
+        false,
+        new Date(),
+        [],
+        null,
+        false,
+        null,
+        null,
+        null,
+        '',
+        false,
+        'projectName',
+        '',
+        1,
+        []
       );
       service.update(est).subscribe();
 

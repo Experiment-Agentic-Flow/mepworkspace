@@ -1,21 +1,21 @@
 import { Component, Input, OnDestroy, Output, EventEmitter } from '@angular/core';
-import $ from "jquery";
+import $ from 'jquery';
 import { NgClass, NgStyle } from '@angular/common';
 
 @Component({
   selector: 'twineworkspace-bs-component-modal',
   templateUrl: './bs-component-modal.component.html',
   styleUrls: ['./bs-component-modal.component.scss'],
-  imports: [NgClass, NgStyle]
+  imports: [NgClass, NgStyle],
 })
 export class BsComponentModalComponent implements OnDestroy {
-
-  @Input() id = "bs-component-modal";
+  @Input() id = 'bs-component-modal';
   @Input() closeClickOutside = false;
   @Input() modalDialog = true;
   @Input() closeOnEsc = false;
   @Input() backgroundColor = 'white';
-  @Input() class: string[] = [];
+  @Input() border = false;
+  @Input() class: string[] | string = [];
   @Input() style: { [key: string]: string } = {};
   @Output() onKeyUp = new EventEmitter<KeyboardEvent>();
 
@@ -39,8 +39,8 @@ export class BsComponentModalComponent implements OnDestroy {
 
   show() {
     $(`#${this.id}`).modal({
-      backdrop: (this.modalDialog ? (this.closeClickOutside ? true : 'static') : false),
-      keyboard: this.closeOnEsc
+      backdrop: this.modalDialog ? (this.closeClickOutside ? true : 'static') : false,
+      keyboard: this.closeOnEsc,
     });
   }
 

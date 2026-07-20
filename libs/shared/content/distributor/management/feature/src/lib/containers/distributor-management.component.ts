@@ -9,7 +9,7 @@ import { filter, map, takeUntil } from 'rxjs/operators';
   selector: 'mep-distributor-management',
   templateUrl: './distributor-management.component.html',
   styleUrls: ['./distributor-management.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class DistributorManagementComponent implements OnInit, OnDestroy {
   private urlChange = new BehaviorSubject<string>('');
@@ -17,7 +17,10 @@ export class DistributorManagementComponent implements OnInit, OnDestroy {
 
   breadcrumbList$ = this.urlChange.pipe(map((url) => this.setupBreadCrumb(url)));
 
-  constructor(private router: Router, private translocoService: TranslocoService) {
+  constructor(
+    private router: Router,
+    private translocoService: TranslocoService
+  ) {
     this.router.events
       .pipe(
         filter((event) => event instanceof NavigationEnd),
@@ -35,15 +38,15 @@ export class DistributorManagementComponent implements OnInit, OnDestroy {
   private setupBreadCrumb(url: string): Breadcrumb[] {
     if (url === '/mydistributors/add' || url === '/mydistributors/recommendSupplier') {
       const breadcrumb: Breadcrumb[] = [
-      {
-        name: this.translocoService.translateObject('distributorManagement.myDistributors'),
-        path: '/mydistributors',
-      },
+        {
+          name: this.translocoService.translateObject('distributorManagement.myDistributors'),
+          path: '/mydistributors',
+        },
         {
           name: this.translocoService.translateObject('distributorManagement.addDistributor'),
           path: '/mydistributors/add',
         },
-    ];
+      ];
 
       if (url === '/mydistributors/recommendSupplier') {
         breadcrumb.push({
@@ -55,7 +58,7 @@ export class DistributorManagementComponent implements OnInit, OnDestroy {
     }
 
     return [];
-    }
+  }
 
   ngOnDestroy() {
     this.unsubscribe.next();

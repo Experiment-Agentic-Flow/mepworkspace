@@ -23,7 +23,7 @@ describe('MeasurementsApiService', () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: MeasurementsFacade, useValue: measurementsFacade },
-        { provide: MeasurementService, useValue: measurementService }
+        { provide: MeasurementService, useValue: measurementService },
       ],
     });
   });

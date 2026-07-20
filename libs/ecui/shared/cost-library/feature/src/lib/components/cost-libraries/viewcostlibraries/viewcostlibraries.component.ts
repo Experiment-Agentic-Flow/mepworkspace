@@ -28,7 +28,7 @@ enum VclMoreKeys {
   selector: 'twineworkspace-viewcostlibraries',
   templateUrl: './viewcostlibraries.component.html',
   styleUrls: ['./viewcostlibraries.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
   // Also used as snackbar id
@@ -61,24 +61,26 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
     this.costLibraryFacade.allCostlibraries$.subscribe(
       (data: CostLibraryDto[]) => {
         this.loaderStatus.emit({ showLoader: false, showAlert: false });
-        let defaultClList = data.filter(item => item.isDefault);
-        let otherClList = data.filter(item => !item.isDefault).sort((a, b) => {
-          const sampleCostLibrary = 'Sample Cost Library';
-          if (a.name === sampleCostLibrary) {
-            return -1;
-          } else if (b.name === sampleCostLibrary) {
-            return 1;
-          } else {
-            return FieldUtils.compareStrings(a.name, b.name);
-          }
-        });
-        this.costLibraryCollection = [...defaultClList, ...otherClList]
+        let defaultClList = data.filter((item) => item.isDefault);
+        let otherClList = data
+          .filter((item) => !item.isDefault)
+          .sort((a, b) => {
+            const sampleCostLibrary = 'Sample Cost Library';
+            if (a.name === sampleCostLibrary) {
+              return -1;
+            } else if (b.name === sampleCostLibrary) {
+              return 1;
+            } else {
+              return FieldUtils.compareStrings(a.name, b.name);
+            }
+          });
+        this.costLibraryCollection = [...defaultClList, ...otherClList];
       },
       () => {
         this.loaderStatus.emit({ showLoader: false, showAlert: false });
       }
     );
-    this.costLibraryFacade.loadError$.pipe(takeUntil(this.unsubscribe)).subscribe(error => {
+    this.costLibraryFacade.loadError$.pipe(takeUntil(this.unsubscribe)).subscribe((error) => {
       if (error) {
         this.loaderStatus.emit({ showLoader: false, showAlert: false });
         this.showSnackbar(
@@ -104,7 +106,7 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
       }
       this.costLibraryFacade.clearDeletedLibrary();
     });
-    this.costLibraryFacade.deleteError$.pipe(takeUntil(this.unsubscribe)).subscribe(error => {
+    this.costLibraryFacade.deleteError$.pipe(takeUntil(this.unsubscribe)).subscribe((error) => {
       if (error) {
         this.loaderStatus.emit({ showLoader: false, showAlert: false });
         this.showSnackbar(
@@ -119,7 +121,7 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.costLibraryFacade.updateError$.pipe(takeUntil(this.unsubscribe)).subscribe(error => {
+    this.costLibraryFacade.updateError$.pipe(takeUntil(this.unsubscribe)).subscribe((error) => {
       if (error) {
         this.showSnackbar(
           this.translation.translate('errorMessageForServiceFailures.updatingLibrary'),
@@ -236,7 +238,12 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
   }
 
   // Snackbar stuff
-  public showSnackbar(messageId: string, actionType: SnackbarEntryActionType, messageType: SnackbarEntryMessageType, data: any) {
+  public showSnackbar(
+    messageId: string,
+    actionType: SnackbarEntryActionType,
+    messageType: SnackbarEntryMessageType,
+    data: any
+  ) {
     this._snackbarService.show(
       ViewCostLibrariesComponent.constRouter,
       messageType,
@@ -277,7 +284,7 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
         this.translation.translate('libraries.costLibraries.view.modalPopup.deleteConfirmationDescription'),
       ];
 
-      const keywordToType = this.translation.translate("libraries.costLibraries.view.modalPopup.keywordToType");
+      const keywordToType = this.translation.translate('libraries.costLibraries.view.modalPopup.keywordToType');
       data.confirmText = keywordToType;
       data.inputLabel = this.translation.translate('libraries.costLibraries.view.modalPopup.deleteText', {
         keywordToType: keywordToType,

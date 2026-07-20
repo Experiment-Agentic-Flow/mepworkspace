@@ -1,6 +1,11 @@
 @for (data of source; track data; let row = $index) {
-  <td>
-    <filter-combobox [id]="'fcb'+row" [filterSource]="data" [selectedOptionsToFilter] ="selectedOptionsToFilter" (searchFilter)="search()"
-    (clearFilter)="clearFilters($event)"></filter-combobox>
-  </td>
+<td>
+  <filter-combobox
+    [id]="'fcb'+row"
+    [filterSource]="data"
+    [selectedOptionsToFilter]="selectedOptionsToFilter"
+    (searchFilter)="search()"
+    (clearFilter)="clearFilters($event)"
+  ></filter-combobox>
+</td>
 }

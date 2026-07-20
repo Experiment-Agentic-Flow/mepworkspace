@@ -1,7 +1,14 @@
-import { TranslocoService } from "@jsverse/transloco";
-import { WbsItemsBrowser } from "./wbs-items-browser";
-import { WbsHierarchy, WbsItemDto, BrowserListWbsItem, WbsItem, WbsTypeDto, WbsType } from "@hcworkspace/ecui/shared/work-breakdown-structures/data-access";
-import { SearchState } from "@hcworkspace/ecui/ui-common";
+import { TranslocoService } from '@jsverse/transloco';
+import { WbsItemsBrowser } from './wbs-items-browser';
+import {
+  WbsHierarchy,
+  WbsItemDto,
+  BrowserListWbsItem,
+  WbsItem,
+  WbsTypeDto,
+  WbsType,
+} from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { SearchState } from '@hcworkspace/ecui/ui-common';
 
 describe('WbsItemsBrowser', () => {
   let subject: WbsItemsBrowser;
@@ -11,7 +18,7 @@ describe('WbsItemsBrowser', () => {
   beforeEach(() => {
     jest.resetAllMocks();
     translation = { translate: jest.fn((key: string) => key) } as unknown as TranslocoService;
-    wbsHierarchy = WbsHierarchy.createSimpleHierarchy("test", 2);
+    wbsHierarchy = WbsHierarchy.createSimpleHierarchy('test', 2);
     subject = new WbsItemsBrowser(translation);
   });
 
@@ -19,15 +26,15 @@ describe('WbsItemsBrowser', () => {
     it('should refresh unassigned labels and empty state when the language changes', () => {
       subject.displayedWbsItems = [];
       subject.languageChanged();
-      expect(subject.emptyStateData.title).toBe("itemsOrAssembliesBrowser.noWbsItemsAvailable");
+      expect(subject.emptyStateData.title).toBe('itemsOrAssembliesBrowser.noWbsItemsAvailable');
 
-      const localHierarchy = WbsHierarchy.createSimpleHierarchy("testwbs");
+      const localHierarchy = WbsHierarchy.createSimpleHierarchy('testwbs');
       const noneItem = subject.createNoneWbsItem(localHierarchy.wbsTypes[0]);
-      noneItem.unassignedName = "changed";
+      noneItem.unassignedName = 'changed';
       subject.flatWbsItems.push(noneItem);
       subject.languageChanged();
-      expect(noneItem.unassignedName).toBe("itemsOrAssembliesBrowser.noneWbsItem");
-      expect(noneItem.name).not.toBe("changed");
+      expect(noneItem.unassignedName).toBe('itemsOrAssembliesBrowser.noneWbsItem');
+      expect(noneItem.name).not.toBe('changed');
     });
   });
 
@@ -54,10 +61,10 @@ describe('WbsItemsBrowser', () => {
 
       subject.setSelectedWbsItemById(leafWbsItem.id);
 
-      const selectedBrowserItem = subject.flatWbsItems.find(wi => wi.id === leafWbsItem.id);
+      const selectedBrowserItem = subject.flatWbsItems.find((wi) => wi.id === leafWbsItem.id);
       expect(selectedBrowserItem.isSelected).toBe(true);
 
-      const parentBrowserItem = subject.flatWbsItems.find(wi => wi.id === wbsHierarchy.wbsTypes[0].wbsItems[0].id);
+      const parentBrowserItem = subject.flatWbsItems.find((wi) => wi.id === wbsHierarchy.wbsTypes[0].wbsItems[0].id);
       expect(parentBrowserItem.isExpanded).toBe(true);
     });
 
@@ -68,7 +75,7 @@ describe('WbsItemsBrowser', () => {
 
       subject.clearSelectedWbsItem();
 
-      subject.flatWbsItems.forEach(wi => {
+      subject.flatWbsItems.forEach((wi) => {
         expect(wi.isSelected).toBe(false);
         expect(wi.isExpanded).toBe(false);
       });
@@ -76,9 +83,9 @@ describe('WbsItemsBrowser', () => {
 
     it('should return undefined and not change selection when the id does not exist', () => {
       subject.setWbsHierarchy(wbsHierarchy);
-      const result = subject.setSelectedWbsItemById("nonexistent-id");
+      const result = subject.setSelectedWbsItemById('nonexistent-id');
       expect(result).toBeUndefined();
-      subject.flatWbsItems.forEach(wi => expect(wi.isSelected).toBe(false));
+      subject.flatWbsItems.forEach((wi) => expect(wi.isSelected).toBe(false));
     });
   });
 
@@ -99,8 +106,8 @@ describe('WbsItemsBrowser', () => {
       const none = subject.createNoneWbsHierarchy();
       expect(none.id).toBe(subject.noneWbsId);
       expect(none.wbsTypes).toEqual([]);
-      expect(none.name).toBe("itemsOrAssembliesBrowser.noneWbsHierarchy");
-      expect(translation.translate).toHaveBeenCalledWith("itemsOrAssembliesBrowser.noneWbsHierarchy");
+      expect(none.name).toBe('itemsOrAssembliesBrowser.noneWbsHierarchy');
+      expect(translation.translate).toHaveBeenCalledWith('itemsOrAssembliesBrowser.noneWbsHierarchy');
     });
   });
 
@@ -118,7 +125,7 @@ describe('WbsItemsBrowser', () => {
     it('should filter displayed items to those matching the search text when search text is provided', () => {
       subject.setWbsHierarchy(wbsHierarchy);
       const searchState = new SearchState();
-      searchState.searchInputText = "wbsitem";
+      searchState.searchInputText = 'wbsitem';
       subject.setSearchState(searchState);
       expect(subject.showingSearchResults).toBe(true);
       expect(subject.displayedWbsItems.length).toBeGreaterThan(0);
@@ -127,7 +134,7 @@ describe('WbsItemsBrowser', () => {
     it('should perform a case-insensitive search when matchCase is false', () => {
       subject.setWbsHierarchy(wbsHierarchy);
       const searchState = new SearchState();
-      searchState.searchInputText = "WBSITEM";
+      searchState.searchInputText = 'WBSITEM';
       searchState.matchCase = false;
       subject.setSearchState(searchState);
       expect(subject.displayedWbsItems.length).toBeGreaterThan(0);
@@ -136,7 +143,7 @@ describe('WbsItemsBrowser', () => {
     it('should return no results when search text does not match any item and matchCase is true', () => {
       subject.setWbsHierarchy(wbsHierarchy);
       const searchState = new SearchState();
-      searchState.searchInputText = "WBSITEM";
+      searchState.searchInputText = 'WBSITEM';
       searchState.matchCase = true;
       subject.setSearchState(searchState);
       expect(subject.displayedWbsItems.length).toBe(0);
@@ -146,26 +153,26 @@ describe('WbsItemsBrowser', () => {
   describe('initializeEmptyState', () => {
     it('should set the loading, empty, and search result messages for each state', () => {
       subject.initializeEmptyState(true);
-      expect(subject.emptyStateData.title).toBe("loadingProgressText");
-      expect(subject.emptyStateData.innerText).toBe("");
+      expect(subject.emptyStateData.title).toBe('loadingProgressText');
+      expect(subject.emptyStateData.innerText).toBe('');
 
       subject.displayedWbsItems = [];
 
       subject.initializeEmptyState();
-      expect(subject.emptyStateData.title).toBe("itemsOrAssembliesBrowser.noWbsItemsAvailable");
-      expect(subject.emptyStateData.innerText).toBe("");
+      expect(subject.emptyStateData.title).toBe('itemsOrAssembliesBrowser.noWbsItemsAvailable');
+      expect(subject.emptyStateData.innerText).toBe('');
 
       subject.showingSearchResults = true;
       subject.initializeEmptyState();
-      expect(subject.emptyStateData.title).toBe("itemsOrAssembliesBrowser.noWbsItemsMatchSearch");
-      expect(subject.emptyStateData.innerText).toBe("itemsOrAssembliesBrowser.noWbsItemsMatchSearchGuide");
+      expect(subject.emptyStateData.title).toBe('itemsOrAssembliesBrowser.noWbsItemsMatchSearch');
+      expect(subject.emptyStateData.innerText).toBe('itemsOrAssembliesBrowser.noWbsItemsMatchSearchGuide');
     });
 
     it('should return an empty state data with no title when displayed items exist and not loading', () => {
       subject.setWbsHierarchy(wbsHierarchy);
       const result = subject.initializeEmptyState();
-      expect(result.title).toBe("");
-      expect(result.innerText).toBe("");
+      expect(result.title).toBe('');
+      expect(result.innerText).toBe('');
     });
   });
 
@@ -181,12 +188,12 @@ describe('WbsItemsBrowser', () => {
       expect(emptyResult.length).toBe(0);
 
       const rows = [
-        { name: "match", workBreakDownIds: { [wbsTypeCode]: wbsItem.id } },
-        { name: "no-match", workBreakDownIds: { [wbsTypeCode]: "other-id" } },
+        { name: 'match', workBreakDownIds: { [wbsTypeCode]: wbsItem.id } },
+        { name: 'no-match', workBreakDownIds: { [wbsTypeCode]: 'other-id' } },
       ];
       const result = subject.filterToWbsItem(rows, subject.wbsHierarchy, wbsItem, callback);
       expect(result.length).toBe(1);
-      expect((result[0] as typeof rows[0]).name).toBe("match");
+      expect((result[0] as (typeof rows)[0]).name).toBe('match');
     });
 
     it('should filter rows that have no WBS assignment when the item is unassigned', () => {
@@ -198,20 +205,20 @@ describe('WbsItemsBrowser', () => {
       expect(noneItem.isUnassignedWbsItem).toBe(true);
 
       const rows = [
-        { name: "unassigned", workBreakDownIds: {} },
-        { name: "assigned", workBreakDownIds: { [leafWbsType.code]: "some-id" } },
+        { name: 'unassigned', workBreakDownIds: {} },
+        { name: 'assigned', workBreakDownIds: { [leafWbsType.code]: 'some-id' } },
       ];
       const result = subject.filterToWbsItem(rows, subject.wbsHierarchy, noneItem, callback);
       expect(result.length).toBe(1);
-      expect((result[0] as typeof rows[0]).name).toBe("unassigned");
+      expect((result[0] as (typeof rows)[0]).name).toBe('unassigned');
     });
   });
 
   describe('BrowserListWbsItem.compare', () => {
     it('should compare WBS items by code and name', () => {
-      const wbsItem1 = { code: "11", name: "22"};
-      const wbsItem2 = { code: "11", name: "23"};
-      const wbsItem3 = { code: "12", name: "22"};
+      const wbsItem1 = { code: '11', name: '22' };
+      const wbsItem2 = { code: '11', name: '23' };
+      const wbsItem3 = { code: '12', name: '22' };
 
       expect(BrowserListWbsItem.compare(wbsItem1, wbsItem2)).toBe(-1);
       expect(BrowserListWbsItem.compare(wbsItem1, wbsItem1)).toBe(0);
@@ -222,15 +229,15 @@ describe('WbsItemsBrowser', () => {
   describe('BrowserListWbsItem.wbsTypeId', () => {
     it('should expose the wrapped WBS type id', () => {
       const wbsItemDto = new WbsItemDto();
-      wbsItemDto.id = "wi1";
+      wbsItemDto.id = 'wi1';
       const wbsItem = new WbsItem(wbsItemDto);
       const wbsTypeDto = new WbsTypeDto();
-      wbsTypeDto.id = "wt1";
+      wbsTypeDto.id = 'wt1';
       const wbsType = new WbsType(wbsTypeDto);
       wbsItem.wbsType = wbsType;
       const blwi = new BrowserListWbsItem(wbsItem);
 
-      expect(blwi.wbsTypeId).toBe("wt1");
+      expect(blwi.wbsTypeId).toBe('wt1');
     });
   });
 });
