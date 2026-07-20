@@ -411,44 +411,34 @@ describe('LabEqRateTableComponent', () => {
   });
 
   describe('deleteBaseRateColumnRow', () => {
-    xit('should deleteBaseRateColumnRow', () => {
-      let ur = new UserRateColumn();
-      ur.id = '123';
-      ur.name = 'name';
-      ur.sumTo = ['test id'];
-      ur.applyTo = 'ur1';
-      ur.valueType = 'Percent';
-      let userRateColumn = new UserRateColumnRow(ur);
-      component.userRateColumnRows.push(userRateColumn);
-      let rtDto = new LabEqRateTableDto();
-      rtDto.userRateColumns = [ur];
-      let baseRateColumn = new BaseRateColumn();
-      baseRateColumn.id = 'test id';
-      baseRateColumn.name = 'test id';
-      let brRow = new BaseRateColumnRow(baseRateColumn);
-      component.baseRateColumnRows.push(brRow);
-      rtDto.baseRateColumns = [baseRateColumn];
-      component.labEqRateTable = new LabEqRateTable(rtDto, '', LabEqType.Labor);
+    it('should delete the targeted column when the emitted row is a different instance with the same id', () => {
+      const labEqDbsFacade = TestBed.inject(LabEqDbsFacade);
+      const removeBaseRateSpy = jest.spyOn(labEqDbsFacade, 'removeBaseRate');
+
       component.addBaseRateColumn();
-      component.deleteBaseRateColumnRow({ row: component.baseRateColumnRows[0] });
+      component.addBaseRateColumn();
+      const target = component.labEqRateTable.baseRateColumns[1];
+
+      component.deleteBaseRateColumnRow({ row: new BaseRateColumnRow(target) });
+
+      expect(removeBaseRateSpy).toHaveBeenCalledWith(component.labEqRateTable.id, target);
+      expect(component.baseRateColumnRows.length).toBe(1);
+      expect(component.labEqRateTable.baseRateColumns).not.toContain(target);
     });
 
-    xit('should call facade to remove base rate column', () => {
-      let labEqDbsFacade = TestBed.inject(LabEqDbsFacade);
-      let removeBaseRateSpy = jest.spyOn(labEqDbsFacade, 'removeBaseRate');
+    it('should not remove anything when the emitted row id is not found', () => {
+      const labEqDbsFacade = TestBed.inject(LabEqDbsFacade);
+      const removeBaseRateSpy = jest.spyOn(labEqDbsFacade, 'removeBaseRate');
 
-      // Add Base rate column
       component.addBaseRateColumn();
+      const unknown = new BaseRateColumn();
+      unknown.id = 'unknown-id';
 
-      const baseRateColumn = component.labEqRateTable.baseRateColumns[0];
-      const expectedBaseRate = new BaseRateColumn();
-      expectedBaseRate.id = baseRateColumn.id;
-      expectedBaseRate.name = baseRateColumn.name;
+      component.deleteBaseRateColumnRow({ row: new BaseRateColumnRow(unknown) });
 
-      // Delete Base rate column
-      component.deleteBaseRateColumnRow({ row: component.baseRateColumnRows[0] });
-
-      expect(removeBaseRateSpy).toHaveBeenCalledWith(component.labEqRateTable.id, expectedBaseRate);
+      expect(removeBaseRateSpy).not.toHaveBeenCalled();
+      expect(component.baseRateColumnRows.length).toBe(1);
+      expect(component.labEqRateTable.baseRateColumns.length).toBe(1);
     });
   });
 
@@ -675,30 +665,34 @@ describe('LabEqRateTableComponent', () => {
   });
 
   describe('deleteUserRateColumnRow', () => {
-    xit('should deleteUserRateColumnRow', () => {
+    it('should delete the targeted column when the emitted row is a different instance with the same id', () => {
+      const labEqDbsFacade = TestBed.inject(LabEqDbsFacade);
+      const removeUserRateSpy = jest.spyOn(labEqDbsFacade, 'removeUserRate');
+
       component.addUserRateColumn();
-      component.deleteUserRateColumnRow({ row: component.userRateColumnRows[0] });
+      component.addUserRateColumn();
+      const target = component.labEqRateTable.userRateColumns[1];
+
+      component.deleteUserRateColumnRow({ row: new UserRateColumnRow(target) });
+
+      expect(removeUserRateSpy).toHaveBeenCalledWith(component.labEqRateTable.id, target);
+      expect(component.userRateColumnRows.length).toBe(1);
+      expect(component.labEqRateTable.userRateColumns).not.toContain(target);
     });
 
-    xit('should call facade to remove user rate column', () => {
-      let labEqDbsFacade = TestBed.inject(LabEqDbsFacade);
-      let removeUserRateSpy = jest.spyOn(labEqDbsFacade, 'removeUserRate');
+    it('should not remove anything when the emitted row id is not found', () => {
+      const labEqDbsFacade = TestBed.inject(LabEqDbsFacade);
+      const removeUserRateSpy = jest.spyOn(labEqDbsFacade, 'removeUserRate');
 
-      // Add User rate column
       component.addUserRateColumn();
+      const unknown = new UserRateColumn();
+      unknown.id = 'unknown-id';
 
-      const userRateColumn = component.labEqRateTable.userRateColumns[0];
-      const expectedUserRate = new UserRateColumn();
-      expectedUserRate.id = userRateColumn.id;
-      expectedUserRate.name = userRateColumn.name;
-      expectedUserRate.valueType = LabEqUserRateColumnType.Amount;
-      expectedUserRate.sumTo = [];
-      expectedUserRate.applyTo = '';
+      component.deleteUserRateColumnRow({ row: new UserRateColumnRow(unknown) });
 
-      // Delete User rate column
-      component.deleteUserRateColumnRow({ row: component.userRateColumnRows[0] });
-
-      expect(removeUserRateSpy).toHaveBeenCalledWith(component.labEqRateTable.id, expectedUserRate);
+      expect(removeUserRateSpy).not.toHaveBeenCalled();
+      expect(component.userRateColumnRows.length).toBe(1);
+      expect(component.labEqRateTable.userRateColumns.length).toBe(1);
     });
   });
 

@@ -108,7 +108,12 @@ const getRateTablesLoaded = createSelector(getLabEqDbsState, (state: LabEqDbsSta
 const getRateTableError = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.errorOnRateTableLoad);
 const getCreatedRateTable = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.createdRateTable);
 const getRateTableCreatedId = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.createdRateTableId);
-const getUpdatedRateTable = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.updatedRateTable);
+const getPendingColumnOps = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.pendingColumnOps);
+// Emit the updated rate table only when no column operations are in flight, so
+// consumers rebuild once from the final snapshot instead of per intermediate response.
+const getUpdatedRateTable = createSelector(getLabEqDbsState, (state: LabEqDbsState) =>
+  state.pendingColumnOps > 0 ? undefined : state.updatedRateTable
+);
 const getUpdatedRateTableSettings = createSelector(
   getLabEqDbsState,
   (state: LabEqDbsState) => state.updatedRateTableColumnFields
@@ -205,6 +210,7 @@ export const LabEqDbsQuery = {
   getAllRateTables,
   getCreatedRateTable,
   getRateTableCreatedId,
+  getPendingColumnOps,
   getUpdatedRateTable,
   getUpdatedRateTableSettings,
   getUpdatedRateTableError,
