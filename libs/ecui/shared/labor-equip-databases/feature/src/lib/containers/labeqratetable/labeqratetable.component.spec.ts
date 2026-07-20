@@ -275,16 +275,6 @@ describe('LabEqRateTableComponent', () => {
     });
   });
 
-  describe('gridCellClicked', () => {
-    it('should gridCellClicked, gridCellDblClicked, gridRowHeaderDblClicked', () => {
-      // COVERAGE_ONLY
-      const event = { event: new MouseEvent('click'), rowIndex: 0, columnIndex: 0 };
-      component.gridCellClicked(event);
-      component.gridCellDblClicked(event);
-      component.gridRowHeaderDblClicked(event);
-    });
-  });
-
   describe('gridCommandKeyPressed', () => {
     it('should gridCommandKeyPressed, onToolbarButton', () => {
       // COVERAGE_ONLY
@@ -599,6 +589,32 @@ describe('LabEqRateTableComponent', () => {
       expect(initColsSpy).toHaveBeenCalledWith(component.labEqRateTable);
       expect(columnsChangedSpy).toHaveBeenCalledWith(true);
     });
+
+    it('should call initializeColumnsFromRateTable when fieldName is value', () => {
+      // Arrange
+      const ur = new UserRateColumn();
+      ur.id = 'urc-2';
+      ur.name = 'Percent Rate';
+      ur.valueType = LabEqUserRateColumnType.Percent;
+      ur.sumTo = [];
+      ur.applyTo = '';
+      component.labEqRateTable.labEqRateTableDto.baseRateColumns = [];
+      component.labEqRateTable.labEqRateTableDto.userRateColumns = [ur];
+      component.userRateColumnRows = [new UserRateColumnRow(ur)];
+
+      const initColsSpy = jest.spyOn(component, 'initializeColumnsFromRateTable');
+      const columnsChangedSpy = jest.spyOn(component.viewState, 'columnsChanged');
+
+      const row = component.userRateColumnRows[0];
+      row.userRateColumn.value = 15;
+
+      // Act
+      component.updateUserRateColumnRow({ row, fieldName: 'value' });
+
+      // Assert
+      expect(initColsSpy).toHaveBeenCalledWith(component.labEqRateTable);
+      expect(columnsChangedSpy).toHaveBeenCalledWith(true);
+    });
   });
 
   describe('changeBaseRateColumnName', () => {
@@ -858,7 +874,6 @@ describe('LabEqRateTableComponent', () => {
 
       expect(component.showSidePanel).toBeTruthy();
 
-      component.gridRowHeaderClicked(false);
       const functors = component.printExportFunctors;
       expect(functors).toBeFalsy();
     });
@@ -908,13 +923,12 @@ describe('LabEqRateTableComponent', () => {
       expect(colInfo.fieldName).toBe('memberUserRates[0].value');
     });
 
-    it('should set nonEditable to true and DataEntryMode.None when applyToEntireColumn is true and value is nonzero', () => {
+    it('should set nonEditable to true when value is non-zero', () => {
       // Arrange
       const percentColumn = new UserRateColumn();
       percentColumn.id = 'pc-1';
       percentColumn.name = 'Percent Col';
       percentColumn.valueType = LabEqUserRateColumnType.Percent;
-      percentColumn.applyToEntireColumn = true;
       percentColumn.value = 10;
 
       // Act
@@ -922,16 +936,16 @@ describe('LabEqRateTableComponent', () => {
 
       // Assert
       expect(colInfo.nonEditable).toBe(true);
+      expect(colInfo.readOnly).toBe(true);
       expect(colInfo.dataEntryMode).toBe(DataEntryMode.None);
     });
 
-    it('should set nonEditable to false and DataEntryMode.TextInput when applyToEntireColumn is true and value is zero', () => {
+    it('should set nonEditable to false when value is zero', () => {
       // Arrange
       const percentColumn = new UserRateColumn();
       percentColumn.id = 'pc-1';
       percentColumn.name = 'Percent Col';
       percentColumn.valueType = LabEqUserRateColumnType.Percent;
-      percentColumn.applyToEntireColumn = true;
       percentColumn.value = 0;
 
       // Act
@@ -939,11 +953,13 @@ describe('LabEqRateTableComponent', () => {
 
       // Assert
       expect(colInfo.nonEditable).toBe(false);
+      expect(colInfo.readOnly).toBe(false);
       expect(colInfo.dataEntryMode).toBe(DataEntryMode.TextInput);
     });
 
-    it('should set nonEditable to false and DataEntryMode.TextInput when applyToEntireColumn is false', () => {
-      // Arrange
+    it('should set nonEditable to true when value is non-zero regardless of applyToEntireColumn', () => {
+      // Arrange — applyToEntireColumn is no longer part of the lock condition;
+      // a non-zero value alone is sufficient to lock the cell.
       const percentColumn = new UserRateColumn();
       percentColumn.id = 'pc-1';
       percentColumn.name = 'Percent Col';
@@ -955,8 +971,8 @@ describe('LabEqRateTableComponent', () => {
       const colInfo = component.createUserRateColumnInfo(0, 'Percent Col', percentColumn);
 
       // Assert
-      expect(colInfo.nonEditable).toBe(false);
-      expect(colInfo.dataEntryMode).toBe(DataEntryMode.TextInput);
+      expect(colInfo.nonEditable).toBe(true);
+      expect(colInfo.dataEntryMode).toBe(DataEntryMode.None);
     });
   });
 
