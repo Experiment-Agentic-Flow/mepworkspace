@@ -1,11 +1,5 @@
 /**Valid extension to check against processing status for an uploaded file */
-export type ValidFileProcessingFormats = 
-  'trb' |
-  'pdf' |
-  'thumbnail' |
-  'geojson' |
-  'bsq' |
-  'f3d';
+export type ValidFileProcessingFormats = 'trb' | 'pdf' | 'thumbnail' | 'geojson' | 'bsq' | 'f3d';
 
 /**
  * Interface for the response from GetprocessingstatusofaFile
@@ -18,4 +12,4 @@ export interface FileProcessingStatus {
   status: number;
 }
 
-export const ProcessedStatusCode = 100
+export const ProcessedStatusCode = 100;

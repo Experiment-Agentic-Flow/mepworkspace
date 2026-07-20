@@ -8,7 +8,7 @@ import { NAVIGATION_STATE_SERVICE, StateService } from '../../application-servic
   selector: 'mep-left-navigation',
   templateUrl: './left-navigation.component.html',
   styleUrls: ['./left-navigation.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class LeftNavigationComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();

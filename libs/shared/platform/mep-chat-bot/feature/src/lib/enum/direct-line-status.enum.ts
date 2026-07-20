@@ -4,5 +4,5 @@ export enum DirectLineStatus {
   Online = 2,
   ExpiredToken = 3,
   FailedToConnect = 4,
-  Ended = 5
+  Ended = 5,
 }

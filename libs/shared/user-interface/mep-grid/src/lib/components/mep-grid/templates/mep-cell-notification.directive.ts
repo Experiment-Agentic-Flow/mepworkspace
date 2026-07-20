@@ -67,7 +67,7 @@ export class MEPCellNotificationDirective implements OnChanges, OnDestroy {
       return;
     }
 
-    // Create wrapper cell that contains the original cell content to which we will add the notification icon. 
+    // Create wrapper cell that contains the original cell content to which we will add the notification icon.
     // i.e. maintain the original cell content and styling while adding the notification functionality on top of it.
     const cellWrapper = this.buildCellWrapper();
     cellWrapper.classList.add(...this.notificationOption.notificationCssClass.split(' '));
@@ -83,7 +83,7 @@ export class MEPCellNotificationDirective implements OnChanges, OnDestroy {
     }
 
     this.hostElement.replaceChild(cellWrapper, this.hostElement.childNodes[0]);
-    
+
     // If no tooltip text exists, ensure that any existing tooltip is disposed of to prevent stale tooltips from lingering.
     const tooltipText = this.notificationOption.tooltip;
     if (!tooltipText) {

@@ -72,14 +72,8 @@ export function formatFilterCountDisplay(filtered: number, total: number): strin
 }
 
 /** Accessible label for compact filter counts (full phrase for screen readers). */
-export function formatFilterCountAriaLabel(
-  filtered: number,
-  total: number,
-  entityLabel: string,
-): string {
-  return total > 0
-    ? `Showing ${filtered} of ${total} ${entityLabel}`
-    : `${filtered} ${entityLabel}`;
+export function formatFilterCountAriaLabel(filtered: number, total: number, entityLabel: string): string {
+  return total > 0 ? `Showing ${filtered} of ${total} ${entityLabel}` : `${filtered} ${entityLabel}`;
 }
 
 /** Generate initials from a name (e.g., "John Doe" -> "JD") */

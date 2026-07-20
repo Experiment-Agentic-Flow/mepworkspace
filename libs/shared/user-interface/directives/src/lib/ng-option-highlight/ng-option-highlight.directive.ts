@@ -1,18 +1,10 @@
-import {
-  AfterViewInit,
-  Directive,
-  ElementRef,
-  Input,
-  OnChanges,
-  Renderer2
-} from '@angular/core';
+import { AfterViewInit, Directive, ElementRef, Input, OnChanges, Renderer2 } from '@angular/core';
 
 @Directive({
   selector: '[mepNgOptionHighlight]',
-  standalone: false
+  standalone: false,
 })
 export class NgOptionHighlightDirective implements OnChanges, AfterViewInit {
-
   @Input('mepNgOptionHighlight') term: string;
 
   private element: HTMLElement;
@@ -20,7 +12,8 @@ export class NgOptionHighlightDirective implements OnChanges, AfterViewInit {
 
   constructor(
     private elementRef: ElementRef,
-    private renderer: Renderer2) {
+    private renderer: Renderer2
+  ) {
     this.element = this.elementRef.nativeElement;
   }
 
@@ -50,7 +43,7 @@ export class NgOptionHighlightDirective implements OnChanges, AfterViewInit {
 
     const alternationString = this._escapeRegExp(this.term).replace(' ', '|');
     const termRegex = new RegExp(alternationString, 'gi');
-    this._setInnerHtml(label.replace(termRegex, `<span class=\"highlighted\">$&</span>`))
+    this._setInnerHtml(label.replace(termRegex, `<span class=\"highlighted\">$&</span>`));
   }
 
   private get _canHighlight() {
@@ -64,5 +57,4 @@ export class NgOptionHighlightDirective implements OnChanges, AfterViewInit {
   private _isDefined(value: any) {
     return value !== undefined && value !== null;
   }
-
 }

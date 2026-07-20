@@ -14,9 +14,14 @@ import { SchedulesApi } from '@hcworkspace/shared/estimating/schedules/api';
   providedIn: 'root',
 })
 export class SchedulesApiService implements SchedulesApi {
-  readonly createAiDesignationsSuccess$: Observable<{drawingId: string}> = this.schedulesFacade.createAiDesignationsSuccess$;
-  readonly createAiDesignationsFailed$: Observable<{ correlationId: string, description: string, errorMessage: string }> = this.schedulesFacade.createAiDesignationsFailed$;
-  readonly loadSchedulesSuccess$: Observable<{schedules: AISchedule[]}> = this.schedulesFacade.loadSchedulesSuccess$;
+  readonly createAiDesignationsSuccess$: Observable<{ drawingId: string }> =
+    this.schedulesFacade.createAiDesignationsSuccess$;
+  readonly createAiDesignationsFailed$: Observable<{
+    correlationId: string;
+    description: string;
+    errorMessage: string;
+  }> = this.schedulesFacade.createAiDesignationsFailed$;
+  readonly loadSchedulesSuccess$: Observable<{ schedules: AISchedule[] }> = this.schedulesFacade.loadSchedulesSuccess$;
   readonly aiSelectedDrawing: Signal<Drawing | undefined> = this.schedulesFacade.aiSelectedDrawing;
   readonly aiSelectedDrawing$: Observable<Drawing | undefined> = this.schedulesFacade.aiSelectedDrawing$;
   readonly aiSchedulesPending: Signal<AISchedule[]> = this.schedulesFacade.aiSchedulesPending;
@@ -25,14 +30,14 @@ export class SchedulesApiService implements SchedulesApi {
   readonly loadedSchedules$: Observable<AISchedule[]> = this.schedulesFacade.loadedSchedules$;
   readonly loadSchedulesFailed$: Observable<any> = this.schedulesFacade.loadSchedulesFailed$;
   readonly schedulesLoaded: Signal<boolean> = this.schedulesFacade.schedulesLoaded;
-  
+
   constructor(private schedulesFacade: SchedulesFacade) {}
 
   scheduleDrawingSelected(drawing: Drawing | null) {
     this.schedulesFacade.scheduleDrawingSelected(drawing);
   }
 
-  deleteAllSchedules(){
+  deleteAllSchedules() {
     this.schedulesFacade.deleteAllSchedules();
   }
 
@@ -52,11 +57,11 @@ export class SchedulesApiService implements SchedulesApi {
     this.schedulesFacade.onShowHideAISChedulesPreviewPanelClicked();
   }
 
-  loadSchedules(estimateId: string, listCategories: string[][]): void { 
+  loadSchedules(estimateId: string, listCategories: string[][]): void {
     this.schedulesFacade.loadSchedules(estimateId, listCategories);
   }
 
-  createSchedulesComplete(): void { 
+  createSchedulesComplete(): void {
     this.schedulesFacade.createSchedulesComplete();
   }
 }

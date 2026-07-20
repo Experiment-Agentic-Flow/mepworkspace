@@ -1,6 +1,6 @@
-import { estimateItemsQuery } from "./estimate-items.selectors";
-import { EstimateError } from "../../models/model";
-import { EstimateItemModel } from "@hcworkspace/ecui/shared/estimates/model";
+import { estimateItemsQuery } from './estimate-items.selectors';
+import { EstimateError } from '../../models/model';
+import { EstimateItemModel } from '@hcworkspace/ecui/shared/estimates/model';
 
 describe('estimateItemsQuery', () => {
   const createEstimateItem = (
@@ -16,16 +16,18 @@ describe('estimateItemsQuery', () => {
     description,
     takeoffId,
     childItems,
-    passesByNumber
+    passesByNumber,
   });
 
-  const createState = (overrides: Partial<{ item: any; error: EstimateError; selectedEstimateItem: EstimateItemModel }> = {}) => ({
+  const createState = (
+    overrides: Partial<{ item: any; error: EstimateError; selectedEstimateItem: EstimateItemModel }> = {}
+  ) => ({
     estimateItems: {
       item: [createEstimateItem('1'), createEstimateItem('2')],
       error: undefined as EstimateError,
       selectedEstimateItem: createEstimateItem('21'),
-      ...overrides
-    }
+      ...overrides,
+    },
   });
 
   describe('getSelectedEstimateItem', () => {

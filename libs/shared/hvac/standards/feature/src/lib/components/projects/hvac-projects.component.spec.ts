@@ -17,19 +17,19 @@ import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-acces
 describe('ProjectsComponent', () => {
   const projectsGridStub = <any>{
     toolbarItemDisabled$: of('toolbarItemDisabled'),
-    createProject: () => { },
-    editProject: () => { },
-    setEmptyGridToolbarItems: () => { },
+    createProject: () => {},
+    editProject: () => {},
+    setEmptyGridToolbarItems: () => {},
     gridOptions: {
       toolbarOptions: {
         items: [
           {
             template: 'createAction',
-            itemClicked: (e) => { },
+            itemClicked: (e) => {},
           },
           {
             template: 'editAction',
-            itemClicked: (e) => { },
+            itemClicked: (e) => {},
           },
         ],
       },
@@ -37,9 +37,9 @@ describe('ProjectsComponent', () => {
   };
 
   const projectsFacadeStub = <any>{
-    selectProject() { },
-    clearSelectedProjectUsers() { },
-    getProject() { },
+    selectProject() {},
+    clearSelectedProjectUsers() {},
+    getProject() {},
     selectedProjectId$: of('selectedProjectId'),
     allUserProjects$: of(['allUserProjects']),
   };
@@ -50,7 +50,7 @@ describe('ProjectsComponent', () => {
     hvacFacade = MockService(HvacStandardsFacade);
 
     const routerStub: Router = <any>{
-      navigate() { },
+      navigate() {},
     };
 
     const translocoServiceStub: TranslocoService = <any>{
@@ -72,10 +72,12 @@ describe('ProjectsComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      imports: [HvacProjectsComponent,
+      imports: [
+        HvacProjectsComponent,
         MockComponent(SharedProjectsComponent),
         MockComponent(SharedManageProjectComponent),
-        MockComponent(AdditionalProjectFieldsComponent),],
+        MockComponent(AdditionalProjectFieldsComponent),
+      ],
       providers: [
         {
           provide: ProjectsFacade,
@@ -85,7 +87,7 @@ describe('ProjectsComponent', () => {
         { provide: Router, useFactory: () => MockService(Router, routerStub) },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: SharedProjectsComponent, useFactory: () => projectsGridStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
@@ -93,8 +95,8 @@ describe('ProjectsComponent', () => {
     TestBed.overrideComponent(HvacProjectsComponent, {
       set: {
         imports: [],
-        schemas: [CUSTOM_ELEMENTS_SCHEMA]
-      }
+        schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      },
     });
   });
 
@@ -127,7 +129,7 @@ describe('ProjectsComponent', () => {
       [false, true, false],
       [false, false, false],
       [true, true, true],
-    ]) ('toolbarItemDisabled$ should be set with projectsGrid.toolbarItemDisabled$', (scenario) => {
+    ])('toolbarItemDisabled$ should be set with projectsGrid.toolbarItemDisabled$', (scenario) => {
       const projectsGridStub = <any>{
         toolbarItemDisabled$: of(scenario[0]),
       };
@@ -141,13 +143,13 @@ describe('ProjectsComponent', () => {
     [
       [null, true],
       [undefined, true],
-      ["", true],
-      ["test", false]
+      ['', true],
+      ['test', false],
     ].forEach((scenario) => {
       it('isNoProjectSelected$ should be set with the boolean inverse of selectedProjectId', () => {
         const projectsFacadeStub = <any>{
           selectedProjectId$: of(scenario[0]),
-          allUserProjects$: <any>of([])
+          allUserProjects$: <any>of([]),
         };
         component.projectsFacade = projectsFacadeStub;
         fixture.detectChanges();
@@ -227,10 +229,7 @@ describe('ProjectsComponent', () => {
       expect(selectSpy).toHaveBeenCalled();
     });
 
-    [
-      true,
-      false
-    ].forEach((scenario) => {
+    [true, false].forEach((scenario) => {
       it(`should set selectProject to ${scenario} when isNoProjectSelected$ is ${scenario}`, () => {
         fixture.detectChanges();
         component.isNoProjectSelected$.next(scenario);
@@ -242,7 +241,7 @@ describe('ProjectsComponent', () => {
 
         expect(item.disableItem$.value).toBe(scenario);
       });
-    })
+    });
 
     it('should set the tooltipText for editItem and selectItem', () => {
       component.projectsGrid = projectsGridStub;
@@ -276,7 +275,9 @@ describe('ProjectsComponent', () => {
   describe('onCloseManageProjectPopup', () => {
     it('should set isManageProjectPopupVisible to false and clear selected project users', () => {
       const projectsFacade = TestBed.inject(ProjectsFacade);
-      const clearSelectedProjectUsersSpy = jest.spyOn(projectsFacade, 'clearSelectedProjectUsers').mockImplementation(() => { });
+      const clearSelectedProjectUsersSpy = jest
+        .spyOn(projectsFacade, 'clearSelectedProjectUsers')
+        .mockImplementation(() => {});
 
       const fixture = TestBed.createComponent(HvacProjectsComponent);
       const component = fixture.componentInstance;
@@ -292,7 +293,7 @@ describe('ProjectsComponent', () => {
   describe('onEditClick', () => {
     it('should dispatch an action from the facade to get the project', () => {
       const projectsFacade = TestBed.inject(ProjectsFacade);
-      const getProjectSpy = jest.spyOn(projectsFacade, 'getProject').mockImplementation(() => { });
+      const getProjectSpy = jest.spyOn(projectsFacade, 'getProject').mockImplementation(() => {});
       const fixture = TestBed.createComponent(HvacProjectsComponent);
       const component = fixture.componentInstance;
 
@@ -398,7 +399,7 @@ describe('ProjectsComponent', () => {
 
       component.setTooltips();
 
-       expect(translateSpy.mock.calls[0][0]).toEqual('hvacStandards.projects.tooltips.editProject');
+      expect(translateSpy.mock.calls[0][0]).toEqual('hvacStandards.projects.tooltips.editProject');
       expect(translateSpy.mock.calls[1][0]).toEqual('hvacStandards.projects.tooltips.selectProjectDisabled');
 
       expect(component.editTooltipText$.value).toEqual('call 0');

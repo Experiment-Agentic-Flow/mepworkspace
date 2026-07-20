@@ -1,20 +1,19 @@
-import { Component, Input, Output, EventEmitter, ChangeDetectorRef, ChangeDetectionStrategy } from "@angular/core";
+import { Component, Input, Output, EventEmitter, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
 
 /**
  * Represents a data source that maintains a current selected item.
  */
 @Component({
-  selector: "selected-item-data-source",
-  template: "",
+  selector: 'selected-item-data-source',
+  template: '',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SelectedItemDataSourceComponent {
-
-  constructor(private _cdr: ChangeDetectorRef) { }
+  constructor(private _cdr: ChangeDetectorRef) {}
 
   @Output() readonly itemSelected = new EventEmitter<any>();
 
-  private _selectedItem: any | undefined
+  private _selectedItem: any | undefined;
   @Input()
   set selectedItem(value: any | undefined) {
     this._selectedItem = value;
@@ -38,7 +37,7 @@ export class SelectedItemDataSourceComponent {
   // This makes no sense and it doesn't appear to be used anywhere.
   // How could you possibly write a predicate that knows which item is the one to be selected?
   select(predicate: (item: any) => boolean) {
-    this.selectedItem = this.items.find(i => predicate(i));
+    this.selectedItem = this.items.find((i) => predicate(i));
   }
 
   onBlur() {

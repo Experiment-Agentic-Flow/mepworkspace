@@ -17,11 +17,11 @@ describe('ArrayExtensions.ts tests', () => {
 
   describe('mustFind', () => {
     it('should return the first matching element when predicate is satisfied', () => {
-      expect(subject.mustFind(a => a > 2)).toEqual(3);
+      expect(subject.mustFind((a) => a > 2)).toEqual(3);
     });
 
     it('should throw an error when no element matches the predicate', () => {
-      expect(() => subject.mustFind(a => a < 1)).toThrow('Sequence contains no matching element');
+      expect(() => subject.mustFind((a) => a < 1)).toThrow('Sequence contains no matching element');
     });
   });
 
@@ -53,13 +53,13 @@ describe('ArrayExtensions.ts tests', () => {
 
   describe('findAndRemove', () => {
     it('should return the found element and remove it from the array when predicate matches', () => {
-      const result = subject.findAndRemove(a => a === 2);
+      const result = subject.findAndRemove((a) => a === 2);
       expect(result).toEqual(2);
       expect(subject).toEqual([1, 3]);
     });
 
     it('should return undefined and leave the array unchanged when no element matches', () => {
-      const result = subject.findAndRemove(a => a === 7);
+      const result = subject.findAndRemove((a) => a === 7);
       expect(result).toBeUndefined();
       expect(subject).toEqual([1, 3, 2]);
     });
@@ -123,15 +123,15 @@ describe('ArrayExtensions.ts tests', () => {
 
   describe('some', () => {
     it('should return true when some element satisfies the predicate', () => {
-      expect(subject.some(a => a === 3)).toBe(true);
+      expect(subject.some((a) => a === 3)).toBe(true);
     });
 
     it('should return false when no element satisfies the predicate', () => {
-      expect(subject.some(a => a === 0)).toBe(false);
+      expect(subject.some((a) => a === 0)).toBe(false);
     });
 
     it('should return false when array is empty and predicate is checked', () => {
-      expect(([] as number[]).some(a => a === 3)).toBe(false);
+      expect(([] as number[]).some((a) => a === 3)).toBe(false);
     });
   });
 });

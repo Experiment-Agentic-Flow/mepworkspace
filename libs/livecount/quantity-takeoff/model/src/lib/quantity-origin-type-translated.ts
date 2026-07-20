@@ -1,4 +1,4 @@
 export interface OriginTypeTranslated {
-    key: string;
-    translation: string;
-  }
+  key: string;
+  translation: string;
+}

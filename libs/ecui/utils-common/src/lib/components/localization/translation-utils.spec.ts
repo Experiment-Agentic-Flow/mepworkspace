@@ -1,5 +1,5 @@
-import { TranslocoEvents, TranslocoService } from "@jsverse/transloco";
-import { TranslationLanguageChanged } from "./translation-language-changed";
+import { TranslocoEvents, TranslocoService } from '@jsverse/transloco';
+import { TranslationLanguageChanged } from './translation-language-changed';
 
 describe('TranslationLanguageChanged', () => {
   let translation: Partial<TranslocoService>;
@@ -35,14 +35,14 @@ describe('TranslationLanguageChanged', () => {
   describe('translationEvent', () => {
     it('should call languageChanged with event when scope is not a non-est-con scope', () => {
       const tlc = new TranslationLanguageChanged(translation as TranslocoService, languageChanged);
-      const event = { payload: { scope: "sharedAnnotations" } } as TranslocoEvents;
+      const event = { payload: { scope: 'sharedAnnotations' } } as TranslocoEvents;
 
-      jest.spyOn(tlc, "isNonEstConScope").mockReturnValue(false);
+      jest.spyOn(tlc, 'isNonEstConScope').mockReturnValue(false);
 
       tlc.translationEvent(event);
 
       expect(tlc.isNonEstConScope).toHaveBeenCalledTimes(1);
-      expect(tlc.isNonEstConScope).toHaveBeenCalledWith("sharedAnnotations");
+      expect(tlc.isNonEstConScope).toHaveBeenCalledWith('sharedAnnotations');
       expect(languageChanged).toHaveBeenCalledWith(event);
     });
 
@@ -50,12 +50,12 @@ describe('TranslationLanguageChanged', () => {
       const tlc = new TranslationLanguageChanged(translation as TranslocoService, languageChanged);
       const event = { payload: {} } as TranslocoEvents;
 
-      jest.spyOn(tlc, "isNonEstConScope").mockReturnValue(true);
+      jest.spyOn(tlc, 'isNonEstConScope').mockReturnValue(true);
 
       tlc.translationEvent(event);
 
       expect(tlc.isNonEstConScope).toHaveBeenCalledTimes(1);
-      expect(tlc.isNonEstConScope).toHaveBeenCalledWith("");
+      expect(tlc.isNonEstConScope).toHaveBeenCalledWith('');
       expect(languageChanged).not.toHaveBeenCalled();
     });
   });

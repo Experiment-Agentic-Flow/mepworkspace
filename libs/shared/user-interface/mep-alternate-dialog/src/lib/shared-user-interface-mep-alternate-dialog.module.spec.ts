@@ -1,5 +1,5 @@
 import { waitForAsync, TestBed } from '@angular/core/testing';
-import {SharedUserInterfaceMepAlternateDialogModule} from './shared-user-interface-mep-alternate-dialog.module';
+import { SharedUserInterfaceMepAlternateDialogModule } from './shared-user-interface-mep-alternate-dialog.module';
 
 describe('SharedUserInterfaceMepAlternateDialogModule', () => {
   beforeEach(waitForAsync(() => {

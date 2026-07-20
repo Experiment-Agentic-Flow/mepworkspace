@@ -146,7 +146,7 @@ const reducer = createReducer(
         const drawingImage = state.selectedDrawingImages.find(
           (selectedDrawingImage) => selectedDrawingImage.imageUrl === autoRenameResult.imageUrl
         );
-        
+
         return {
           extractedDrawingName: autoRenameResult.name,
           extractedNumberText: autoRenameResult.sheetNumber,
@@ -176,16 +176,24 @@ const reducer = createReducer(
     ...state,
     isRenameDrawingsInProgress: false,
   })),
-   on(AutoRenameActions.drawingNameAndNumberOverwritten, (state, action) => {
+  on(AutoRenameActions.drawingNameAndNumberOverwritten, (state, action) => {
     const renameDrawings = state.renameDrawings.map((renameDrawing) => {
       if (renameDrawing.id === action.drawing.id) {
-        return { ...renameDrawing, extractedDrawingName: action.newDrawingName, extractedNumberText: action.newNumberText };
+        return {
+          ...renameDrawing,
+          extractedDrawingName: action.newDrawingName,
+          extractedNumberText: action.newNumberText,
+        };
       }
       return renameDrawing;
     });
     const selectedRenameDrawings = state.selectedRenameDrawings.map((selectedRenameDrawing) => {
       if (selectedRenameDrawing.id === action.drawing.id) {
-        return { ...selectedRenameDrawing, extractedDrawingName: action.newDrawingName, extractedNumberText: action.newNumberText };
+        return {
+          ...selectedRenameDrawing,
+          extractedDrawingName: action.newDrawingName,
+          extractedNumberText: action.newNumberText,
+        };
       }
       return selectedRenameDrawing;
     });

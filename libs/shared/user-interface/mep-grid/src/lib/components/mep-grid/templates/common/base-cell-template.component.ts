@@ -4,17 +4,14 @@ import { MEPExtensionMethods } from '../../extensions/extension-methods';
 
 @Component({
   template: '',
-  standalone: false
+  standalone: false,
 })
 export abstract class BaseCellTemplateComponent {
   abstract extensionMethods: MEPExtensionMethods;
   isGroupingApplied?: boolean;
 
   isCellManuallyChanged(cell: { data?: any; component?: dxDataGrid; column?: Column }) {
-    return (
-      this.extensionMethods?.isCellManuallyChanged &&
-      this.extensionMethods.isCellManuallyChanged(cell)
-    );
+    return this.extensionMethods?.isCellManuallyChanged && this.extensionMethods.isCellManuallyChanged(cell);
   }
 
   showCellNotification(cell: { data?: any; component?: dxDataGrid; column?: Column }) {

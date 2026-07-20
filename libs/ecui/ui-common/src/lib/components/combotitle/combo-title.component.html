@@ -1,7 +1,11 @@
-<div class="flexColumnContainer" [ngClass]="[ isEstimatePage? 'header-alignment': 'project-header' ]" style="align-items: center; display: flex;">
+<div
+  class="flexColumnContainer"
+  [ngClass]="[isEstimatePage ? 'header-alignment' : 'project-header']"
+  style="align-items: center; display: flex"
+>
   <div id="title-header-text" class="flexColumnStatic project-header-text useEllipses">
     @if (!canWrite && title) {
-      <span title="" style="cursor: default;">{{title}}</span>
+      <span title="" style="cursor: default">{{ title }}</span>
     }
     @if (canWrite) {
       <div>TODO: text-input</div>

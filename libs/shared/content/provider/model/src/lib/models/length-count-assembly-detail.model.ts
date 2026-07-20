@@ -1,4 +1,4 @@
-import { LengthCountAssemblyComponent } from "./length-count-assembly-component.model";
+import { LengthCountAssemblyComponent } from './length-count-assembly-component.model';
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 
 export interface LengthCountAssemblyDetail {

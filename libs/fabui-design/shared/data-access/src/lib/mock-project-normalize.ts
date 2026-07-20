@@ -18,7 +18,10 @@ function toIso(d: Date | string | undefined | null): string | undefined {
  * and may use `Date` instances for date fields that are ISO strings on the wire.
  * `normalizeMockProject` converts those into the nested Corsa-shaped fields.
  */
-export type ProjectSeed = Omit<Partial<Project>, 'startDate' | 'estimatedCompletion' | 'actualCompletion' | 'endDate'> & {
+export type ProjectSeed = Omit<
+  Partial<Project>,
+  'startDate' | 'estimatedCompletion' | 'actualCompletion' | 'endDate'
+> & {
   startDate?: Date | string | null;
   estimatedCompletion?: Date | string | null;
   actualCompletion?: Date | string | null;
@@ -68,7 +71,15 @@ export function normalizeMockProject(p: ProjectSeed): Project {
   const created = toIso(p.createdAt);
   const modified = toIso(p.lastModifiedAt);
 
-  const { trimbleConnectProjectId, trimbleConnectProjectName, createdAt, createdBy, lastModifiedAt, lastModifiedBy, ...rest } = p;
+  const {
+    trimbleConnectProjectId,
+    trimbleConnectProjectName,
+    createdAt,
+    createdBy,
+    lastModifiedAt,
+    lastModifiedBy,
+    ...rest
+  } = p;
   void trimbleConnectProjectId;
   void trimbleConnectProjectName;
   void createdAt;
@@ -81,7 +92,8 @@ export function normalizeMockProject(p: ProjectSeed): Project {
     jobsiteAddress: jobsiteAddressFromFlat,
     trimbleConnect: trimbleFromFlat,
     createInfo: p.createInfo ?? (created ? { timestamp: created, fullName: p.createdBy ?? 'mock-user' } : undefined),
-    updateInfo: p.updateInfo ?? (modified ? { timestamp: modified, fullName: p.lastModifiedBy ?? 'mock-user' } : undefined),
+    updateInfo:
+      p.updateInfo ?? (modified ? { timestamp: modified, fullName: p.lastModifiedBy ?? 'mock-user' } : undefined),
     startDate: toIso(p.startDate as Date | string | undefined) ?? (p.startDate as string),
     estimatedCompletion:
       toIso(p.estimatedCompletion as Date | string | undefined) ?? (p.estimatedCompletion as string | undefined),

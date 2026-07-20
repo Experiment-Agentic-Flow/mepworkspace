@@ -1,4 +1,4 @@
-import { TextInputLogic } from "@hcworkspace/ecui/ui-common";
+import { TextInputLogic } from '@hcworkspace/ecui/ui-common';
 
 export class HierarchyLevel {
   nameLogic: TextInputLogic = new TextInputLogic();

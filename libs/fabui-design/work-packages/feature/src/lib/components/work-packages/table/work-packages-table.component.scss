@@ -326,7 +326,6 @@
       border-top: 1px solid var(--fab-color-border-default, #e0e1e9);
     }
 
-
     // Clean up header area borders
     .dx-datagrid-headers .dx-datagrid-table {
       border: none;
@@ -675,16 +674,47 @@
 }
 
 // Column widths matching the grid
-.skel-checkbox { width: 44px; flex-shrink: 0; }
-.skel-stripe   { width: 4px; flex-shrink: 0; padding: 0 !important; }
-.skel-id       { flex: 1; min-width: 100px; }
-.skel-project  { flex: 1.2; min-width: 140px; }
-.skel-status   { width: 120px; flex-shrink: 0; }
-.skel-area     { width: 130px; flex-shrink: 0; }
-.skel-date     { width: 120px; flex-shrink: 0; }
-.skel-workflow { width: 110px; flex-shrink: 0; }
-.skel-material { width: 140px; flex-shrink: 0; }
-.skel-tags     { flex: 1; min-width: 120px; }
+.skel-checkbox {
+  width: 44px;
+  flex-shrink: 0;
+}
+.skel-stripe {
+  width: 4px;
+  flex-shrink: 0;
+  padding: 0 !important;
+}
+.skel-id {
+  flex: 1;
+  min-width: 100px;
+}
+.skel-project {
+  flex: 1.2;
+  min-width: 140px;
+}
+.skel-status {
+  width: 120px;
+  flex-shrink: 0;
+}
+.skel-area {
+  width: 130px;
+  flex-shrink: 0;
+}
+.skel-date {
+  width: 120px;
+  flex-shrink: 0;
+}
+.skel-workflow {
+  width: 110px;
+  flex-shrink: 0;
+}
+.skel-material {
+  width: 140px;
+  flex-shrink: 0;
+}
+.skel-tags {
+  flex: 1;
+  min-width: 120px;
+}
 
 // Skeleton shapes
 .skel-box {
@@ -777,8 +807,12 @@
 // ============================================
 
 @keyframes fade-in-actions {
-  from { opacity: 0; }
-  to   { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 @keyframes row-highlight {

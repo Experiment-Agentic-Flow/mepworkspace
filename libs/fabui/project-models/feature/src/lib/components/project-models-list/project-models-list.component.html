@@ -1,27 +1,74 @@
-<fabui-layout *transloco="let t; prefix: 'projectModels'" [direction]="'column'" [fill]="'content'" class="models--layout">
+<fabui-layout
+  *transloco="let t; prefix: 'projectModels'"
+  [direction]="'column'"
+  [fill]="'content'"
+  class="models--layout"
+>
   <div fabuiHeader class="models--header">
     <fabui-layout [direction]="'row'" [fill]="'content'" class="models--header-layout">
       <div fabuiLeft class="slot-title">{{ t('header.title') }}</div>
       <div fabuiContent>
-        <modus-wc-badge [color]="'primary'" [size]="'md'" [variant]="'counter'">{{ modelCountsLabel() }}</modus-wc-badge>
+        <modus-wc-badge [color]="'primary'" [size]="'md'" [variant]="'counter'">{{
+          modelCountsLabel()
+        }}</modus-wc-badge>
       </div>
       <div fabuiRight></div>
     </fabui-layout>
-    <div class="models--header-actions">
-      <modus-wc-button
-        [type]="'button'"
-        [size]="'md'"
-        [shape]="'rectangle'"
-        [variant]="'outlined'"
-        [color]="'primary'"
-        [fullWidth]="true"
-        (buttonClick)="fetchNewModels()"
-      >
-        <modus-wc-icon name="cloud_download" size="md"></modus-wc-icon>
-        {{ t('header.fetchNewModels') }}
-      </modus-wc-button>
-      <div class="models--header-actions-note">{{ t('header.fetchNewModelsNote') }}</div>
-    </div>
+    @switch (newModelScanState()) {
+      @case ('scanning') {
+        <div class="models--header-actions">
+          <div class="new-models-fetch-panel">
+            <modus-wc-button
+              id="btnFetchNewModels"
+              [type]="'button'"
+              [size]="'md'"
+              [shape]="'rectangle'"
+              [variant]="'outlined'"
+              [color]="'primary'"
+              [fullWidth]="true"
+              [disabled]="true"
+              (buttonClick)="fetchNewModels()"
+            >
+              <modus-wc-loader variant="ring" color="primary" size="xs"></modus-wc-loader>
+              {{ t('header.fetchNewModels') }}
+            </modus-wc-button>
+            <div class="models--header-actions-note">{{ t('header.fetchNewModelsNote') }}</div>
+          </div>
+          <div class="new-model-connect-scan" role="status" aria-live="polite">
+            <modus-wc-loader variant="ring" color="primary" size="md"></modus-wc-loader>
+            <p class="new-model-connect-scan__text">{{ t('list.scanInProgress') }}</p>
+            <div class="new-model-connect-scan__bar">
+              <span class="new-model-connect-scan__bar-fill"></span>
+            </div>
+          </div>
+        </div>
+      }
+      @default {
+        <div class="models--header-actions">
+          <div class="new-models-fetch-panel">
+            <modus-wc-button
+              id="btnFetchNewModels"
+              [type]="'button'"
+              [size]="'md'"
+              [shape]="'rectangle'"
+              [variant]="'outlined'"
+              [color]="'primary'"
+              [fullWidth]="true"
+              [disabled]="newModelScanState() === 'scanning'"
+              (buttonClick)="fetchNewModels()"
+            >
+              @if (newModelScanState() === 'scanning') {
+                <modus-wc-loader variant="ring" color="primary" size="xs"></modus-wc-loader>
+              } @else {
+                <modus-wc-icon name="cloud_download" size="md"></modus-wc-icon>
+              }
+              {{ t('header.fetchNewModels') }}
+            </modus-wc-button>
+            <div class="models--header-actions-note">{{ t('header.fetchNewModelsNote') }}</div>
+          </div>
+        </div>
+      }
+    }
   </div>
   <div fabuiContent class="models--content">
     @if (loading()) {
@@ -31,7 +78,8 @@
       <modus-wc-collapse
         [options]="{
           title:
-            t('list.fabrication.title') + (fabricationModels().length > 0 ? ' (' + fabricationModels().length + ')' : ''),
+            t('list.fabrication.title') +
+            (fabricationModels().length > 0 ? ' (' + fabricationModels().length + ')' : ''),
           description: '',
           icon: '',
         }"
@@ -67,7 +115,7 @@
               </modus-wc-button>
             }
           } @else if (!fabricationStore.loading()) {
-            <p>{{ t('list.fabrication.empty') }}</p>
+            <p class="project-models--empty">{{ t('list.fabrication.empty') }}</p>
           }
         </div>
       </modus-wc-collapse>
@@ -109,7 +157,7 @@
               </modus-wc-button>
             }
           } @else if (!otherStore.loading()) {
-            <p>{{ t('list.other.empty') }}</p>
+            <p class="project-models--empty">{{ t('list.other.empty') }}</p>
           }
         </div>
       </modus-wc-collapse>

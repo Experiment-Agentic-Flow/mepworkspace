@@ -1,11 +1,13 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
+import { TranslocoService } from '@jsverse/transloco';
 import { Subject, of, throwError } from 'rxjs';
 
 import type { IAutocompleteItem } from '@trimble-oss/moduswebcomponents';
 
 jest.mock('@trimble-oss/moduswebcomponents-angular', () => {
-  const { Component, EventEmitter, Input, Output } = jest.requireActual<typeof import('@angular/core')>('@angular/core');
+  const { Component, EventEmitter, Input, Output } =
+    jest.requireActual<typeof import('@angular/core')>('@angular/core');
 
   @Component({
     // eslint-disable-next-line @angular-eslint/component-selector
@@ -33,6 +35,7 @@ jest.mock('@trimble-oss/moduswebcomponents-angular', () => {
 
     @Output() inputFocus = new EventEmitter<void>();
     @Output() inputChange = new EventEmitter<CustomEvent<InputEvent> | Event>();
+    @Output() inputBlur = new EventEmitter<void>();
     @Output() itemSelect = new EventEmitter<CustomEvent<IAutocompleteItem> | IAutocompleteItem>();
     @Output() clearClick = new EventEmitter<void>();
   }
@@ -58,8 +61,8 @@ jest.mock('@trimble-oss/moduswebcomponents-angular', () => {
 
 import {
   FabuiModusWCAutocomplete,
-  type SearchAutocompleteItemsFn,
   type CreateAutocompleteItemFn,
+  type SearchAutocompleteItemsFn,
 } from './fabui-modus-wc-autocomplete.component';
 
 describe('FabuiModusWCAutocomplete', () => {
@@ -84,6 +87,7 @@ describe('FabuiModusWCAutocomplete', () => {
 
     TestBed.configureTestingModule({
       imports: [FabuiModusWCAutocomplete],
+      providers: [{ provide: TranslocoService, useValue: { selectTranslate: jest.fn().mockReturnValue(of('new')) } }],
     });
 
     await TestBed.compileComponents();
@@ -134,6 +138,22 @@ describe('FabuiModusWCAutocomplete', () => {
     jest.useRealTimers();
   });
 
+  it('should commit exact typed match when debounced search returns without blur', () => {
+    searchFn.mockReturnValue(of([{ id: 'gc-1', name: 'Alpha Mechanical' }]));
+
+    const component = createComponent();
+    const onChange = jest.fn();
+    component.registerOnChange(onChange);
+
+    jest.useFakeTimers();
+    component.handleInputChange({ target: { value: 'alpha mechanical' } } as unknown as Event);
+    jest.advanceTimersByTime(300);
+    jest.useRealTimers();
+
+    expect(onChange).toHaveBeenLastCalledWith({ id: 'gc-1', name: 'Alpha Mechanical' });
+    expect((component as any).inputValue()).toBe('Alpha Mechanical');
+  });
+
   it('should suppress Create option when typed value exactly matches result', () => {
     searchFn.mockReturnValue(of([{ id: 'gc-1', name: 'Alpha Mechanical' }]));
 
@@ -148,9 +168,7 @@ describe('FabuiModusWCAutocomplete', () => {
 
     fixture.detectChanges();
 
-    expect((component as any).items()).toEqual([
-      { label: 'Alpha Mechanical', value: 'gc-1', visibleInMenu: true },
-    ]);
+    expect((component as any).items()).toEqual([{ label: 'Alpha Mechanical', value: 'gc-1', visibleInMenu: true }]);
   });
 
   it('should show Create option when typed value has no exact match', () => {
@@ -167,10 +185,27 @@ describe('FabuiModusWCAutocomplete', () => {
 
     fixture.detectChanges();
 
-    expect((component as any).items()).toEqual([
-      { label: 'Alpha Mechanical', value: 'gc-1', visibleInMenu: true },
-      { label: "Create 'Gamma Corp'", value: '__create__::Gamma Corp', visibleInMenu: true },
-    ]);
+    expect((component as any).items()).toEqual([{ label: 'Alpha Mechanical', value: 'gc-1', visibleInMenu: true }]);
+    expect((component as any).showCreateOption()).toBe(true);
+  });
+
+  it('should keep typed unmatched value when form writes back null and still show Create option', () => {
+    searchFn.mockReturnValue(of([{ id: 'gc-1', name: 'Alpha Mechanical' }]));
+
+    const component = createComponent();
+
+    component.registerOnChange((value) => {
+      component.writeValue(value as { id: string; name: string } | null);
+    });
+
+    component.handleInputChange({ target: { value: 'Gamma Corp' } } as unknown as Event);
+
+    jest.useFakeTimers();
+    jest.advanceTimersByTime(300);
+    jest.useRealTimers();
+
+    expect((component as any).inputValue()).toBe('Gamma Corp');
+    expect((component as any).showCreateOption()).toBe(true);
   });
 
   it('should emit selected association when existing item is chosen', () => {
@@ -186,18 +221,110 @@ describe('FabuiModusWCAutocomplete', () => {
     expect(onChange).toHaveBeenCalledWith({ id: 'gc-1', name: 'Alpha Mechanical' });
   });
 
-  it('should create a new association when Create item is selected', () => {
+  it('should clear previous selected model value when typing a non-matching value', () => {
+    searchFn.mockReturnValue(of([{ id: 'gc-1', name: 'Alpha Mechanical' }]));
+
+    const component = createComponent();
+    const onChange = jest.fn();
+    component.registerOnChange(onChange);
+
+    component.handleItemSelect({ label: 'Alpha Mechanical', value: 'gc-1', visibleInMenu: true } as IAutocompleteItem);
+    component.handleInputChange({ target: { value: 'Zeta Contractor' } } as unknown as Event);
+
+    expect(onChange).toHaveBeenLastCalledWith(null);
+  });
+
+  it('should commit exact local typed match on blur', () => {
+    searchFn.mockReturnValue(of([{ id: 'gc-1', name: 'Alpha Mechanical' }]));
+
+    const component = createComponent();
+    const onChange = jest.fn();
+
+    component.registerOnChange(onChange);
+    component.handleInputFocus();
+    component.handleInputChange({ target: { value: 'alpha mechanical' } } as unknown as Event);
+    component.handleInputBlur();
+
+    expect(onChange).toHaveBeenLastCalledWith({ id: 'gc-1', name: 'Alpha Mechanical' });
+    expect((component as any).inputValue()).toBe('Alpha Mechanical');
+  });
+
+  it('should resolve exact remote typed match on blur when local suggestions are empty', () => {
+    searchFn.mockReturnValue(of([{ id: 'gc-1', name: 'Alpha Mechanical' }]));
+
+    const component = createComponent();
+    const onChange = jest.fn();
+
+    component.registerOnChange(onChange);
+    component.handleInputChange({ target: { value: 'alpha mechanical' } } as unknown as Event);
+    component.handleInputBlur();
+
+    expect(searchFn).toHaveBeenLastCalledWith('alpha mechanical');
+    expect(onChange).toHaveBeenLastCalledWith({ id: 'gc-1', name: 'Alpha Mechanical' });
+    expect((component as any).inputValue()).toBe('Alpha Mechanical');
+  });
+
+  it('should clear unmatched typed value on blur', () => {
+    searchFn.mockReturnValue(of([{ id: 'gc-1', name: 'Alpha Mechanical' }]));
+
+    const component = createComponent();
+    const onChange = jest.fn();
+
+    component.registerOnChange(onChange);
+    component.handleInputChange({ target: { value: 'Unknown GC' } } as unknown as Event);
+    component.handleInputBlur();
+
+    expect(searchFn).toHaveBeenLastCalledWith('Unknown GC');
+    expect(onChange).toHaveBeenLastCalledWith(null);
+    expect((component as any).inputValue()).toBe('');
+  });
+
+  it('should clear unmatched typed value on focusout to outside element', () => {
+    searchFn.mockReturnValue(of([{ id: 'gc-1', name: 'Alpha Mechanical' }]));
+
+    const component = createComponent();
+    const onChange = jest.fn();
+
+    component.registerOnChange(onChange);
+    component.handleInputChange({ target: { value: 'Unknown GC' } } as unknown as Event);
+    component.handleFocusOut({ relatedTarget: null } as unknown as FocusEvent);
+
+    expect(onChange).toHaveBeenLastCalledWith(null);
+    expect((component as any).inputValue()).toBe('');
+  });
+
+  it('should ignore focusout when focus moves within autocomplete host', () => {
+    searchFn.mockReturnValue(of([{ id: 'gc-1', name: 'Alpha Mechanical' }]));
+
+    const component = createComponent();
+    const onChange = jest.fn();
+
+    const related = document.createElement('span');
+    const host = {
+      contains: (node: Node | null) => node === related,
+      closeMenu: async () => undefined,
+    };
+
+    (component as any).autocomplete = () => ({ nativeElement: host });
+
+    component.registerOnChange(onChange);
+    component.handleInputChange({ target: { value: 'Unknown GC' } } as unknown as Event);
+    component.handleFocusOut({ relatedTarget: related } as unknown as FocusEvent);
+
+    expect((component as any).inputValue()).toBe('Unknown GC');
+    expect((component as any).showCreateOption()).toBe(true);
+    expect(onChange).toHaveBeenLastCalledWith(null);
+  });
+
+  it('should create a new association when Create option is clicked', () => {
     createFn.mockReturnValue(of({ id: 'gc-new', name: 'Gamma Corp' }));
 
     const component = createComponent();
     const onChange = jest.fn();
 
     component.registerOnChange(onChange);
-    component.handleItemSelect({
-      label: "Create 'Gamma Corp'",
-      value: '__create__::Gamma Corp',
-      visibleInMenu: true,
-    } as IAutocompleteItem);
+    component.handleInputChange({ target: { value: 'Gamma Corp' } } as unknown as Event);
+    component.handleCreateOptionClick();
 
     expect(createFn).toHaveBeenCalledWith('Gamma Corp');
     expect(onChange).toHaveBeenCalledWith({ id: 'gc-new', name: 'Gamma Corp' });
@@ -210,11 +337,8 @@ describe('FabuiModusWCAutocomplete', () => {
 
     const component = createComponent();
 
-    component.handleItemSelect({
-      label: "Create 'Pending GC'",
-      value: '__create__::Pending GC',
-      visibleInMenu: true,
-    } as IAutocompleteItem);
+    component.handleInputChange({ target: { value: 'Pending GC' } } as unknown as Event);
+    component.handleCreateOptionClick();
 
     expect((component as any).isCreating()).toBe(true);
 
@@ -266,13 +390,9 @@ describe('FabuiModusWCAutocomplete', () => {
 
     const component = createComponent();
 
-    component.handleItemSelect({
-      label: "Create 'Fail Corp'",
-      value: '__create__::Fail Corp',
-      visibleInMenu: true,
-    } as IAutocompleteItem);
+    component.handleInputChange({ target: { value: 'Fail Corp' } } as unknown as Event);
+    component.handleCreateOptionClick();
 
     expect((component as any).isCreating()).toBe(false);
   });
 });
-

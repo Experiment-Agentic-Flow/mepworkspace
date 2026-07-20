@@ -1,8 +1,8 @@
 @if (isTextInput) {
-  <div [style]="logic.width ? { width: logic.width} : null" class="data-ctrl">
+  <div [style]="logic.width ? { width: logic.width } : null" class="data-ctrl">
     <!-- Text inputs no longer retain focus upon error to avoid "fighting" for focus -->
     <text-input
-      id="{{id}}"
+      id="{{ id }}"
       [textInput]="logic.textInputLogic"
       [dataTestField]="logic.dataEntryInfo.dataTestField"
       [alwaysShowLabel]="logic.alwaysShowLabel"
@@ -10,7 +10,7 @@
       [isReadOnly]="isReadOnly"
       [maxLength]="logic.maxLength ? logic.maxLength + 1 : undefined"
       [includeMagicLabel]="logic.includeMagicLabel"
-      [placeHolder]="logic.showPlaceHolders ? (logic.placeHolder || logic.label) : ''"
+      [placeHolder]="logic.showPlaceHolders ? logic.placeHolder || logic.label : ''"
       [label]="logic.label"
       [isCssMedium]="isCssMedium"
       [isCssNoBorder]="logic.noBorder"
@@ -23,20 +23,20 @@
       (focusOut)="logic.onFocusOut(id)"
       (onFocusEvent)="onFocusEvent.emit()"
       [isBubbleErrorToolTip]="logic.isBubbleErrorToolTip"
-      >
+    >
     </text-input>
   </div>
 }
 @if (isAutoComplete) {
-  <div [style]="logic.width ? { width: logic.width} : null" class="data-ctrl">
+  <div [style]="logic.width ? { width: logic.width } : null" class="data-ctrl">
     <div [ngClass]="'combo-box-no-border'">
       <auto-complete
-        id="{{id}}"
+        id="{{ id }}"
         [textInput]="logic.textInputLogic"
         [dataTestField]="logic.dataEntryInfo.dataTestField"
         [disabled]="disabled"
         [includeMagicLabel]="logic.includeMagicLabel"
-        [placeHolder]="logic.showPlaceHolders ? (logic.placeHolder || logic.label) : ''"
+        [placeHolder]="logic.showPlaceHolders ? logic.placeHolder || logic.label : ''"
         [alwaysShowLabel]="logic.alwaysShowLabel"
         [label]="logic.label"
         [maxLength]="logic.maxLength + 1"
@@ -55,17 +55,17 @@
         (suggestionSelected)="logic.onSuggestionSelected($event)"
         (suggestionEntered)="logic.onSuggestionEntered($event)"
         [isBubbleErrorToolTip]="logic.isBubbleErrorToolTip"
-        >
+      >
       </auto-complete>
     </div>
   </div>
 }
 @if (isComboBox) {
-  <div [style]="logic.width ? { width: logic.width} : null" class="data-ctrl">
+  <div [style]="logic.width ? { width: logic.width } : null" class="data-ctrl">
     @if (logic.alwaysShowLabel) {
       <input-label
         [label]="logic.label"
-        inputId="{{id}}"
+        inputId="{{ id }}"
         [hasValue]="logic.hasValue"
         [alwaysShowLabel]="logic.alwaysShowLabel"
         [asterisk]="false"
@@ -76,7 +76,7 @@
         [id]="id"
         [dataTestField]="logic.dataEntryInfo.dataTestField"
         fontSize="14px"
-        [placeholder]="logic.showPlaceHolders ? (logic.placeHolder || logic.label) : ''"
+        [placeholder]="logic.showPlaceHolders ? logic.placeHolder || logic.label : ''"
         [disabled]="disabled"
         [isCssNoBorder]="logic.noBorder"
         [isSvgIcon]="false"
@@ -87,9 +87,9 @@
         menuWidth="100%"
         [itemsSource]="logic.comboBoxSource"
         [selectedValue]="logic.comboBoxSelectedId"
-        (onItem)="logic.onComboChanged({'id': $event})"
-        >
-      <!-- Example of using BS4 template
+        (onItem)="logic.onComboChanged({ id: $event })"
+      >
+        <!-- Example of using BS4 template
       References:
       https://stackoverflow.com/questions/25016848/bootstrap-putting-checkbox-in-a-dropdown
       https://codepen.io/bseth99/pen/fboKH
@@ -100,9 +100,9 @@
         </a>
       </ng-template>
       -->
-    </bs-combo-box>
+      </bs-combo-box>
+    </div>
   </div>
-</div>
 }
 <!--When we have a checkboxComboBox, change this component out-->
 @if (isCheckBoxComboBox) {
@@ -111,13 +111,13 @@
       @if (logic.alwaysShowLabel) {
         <input-label
           [label]="logic.label"
-          inputId="{{id}}"
+          inputId="{{ id }}"
           [hasValue]="logic.hasValue"
           [alwaysShowLabel]="logic.alwaysShowLabel"
         ></input-label>
       }
       <bs-check-box-combo-box
-        id="{{id}}"
+        id="{{ id }}"
         [dataTestField]="logic.dataEntryInfo.dataTestField"
         [isSvgIcon]="false"
         icon="arrow_drop_down"
@@ -128,17 +128,17 @@
         menuWidth="100%"
         [disabled]="disabled"
         [isCssNoBorder]="logic.noBorder"
-        [placeholder]="logic.showPlaceHolders ? (logic.placeHolder || logic.label) : ''"
+        [placeholder]="logic.showPlaceHolders ? logic.placeHolder || logic.label : ''"
         [itemsSource]="logic.comboBoxSource"
         [checkedItemIds]="logic.checkBoxComboBoxSelectedIds"
         [includeOkCancel]="false"
         [required]="logic.dataEntryInfo.required"
         (buttonClicked)="logic.onButtonClicked($event)"
         (checkBoxChanged)="logic.onCheckboxComboChanged($event)"
-        >
-    </bs-check-box-combo-box>
+      >
+      </bs-check-box-combo-box>
+    </div>
   </div>
-</div>
 }
 @if (isSpacer) {
   <div [style.width]="logic.width" class="data-ctrl">
@@ -151,42 +151,42 @@
 @if (isCustomCheckBox) {
   <div [style.width]="logic.width" style="text-align: center; padding-left: 19px">
     <custom-checkbox
-      id="{{id}}"
+      id="{{ id }}"
       [dataTestField]="logic.dataEntryInfo.dataTestField"
       [checked]="logic.isCustomCheckBoxChecked"
       (onCheckbox)="logic.onCustomCheckbox()"
       [disabled]="disabled"
-      >
+    >
     </custom-checkbox>
   </div>
 }
 
-@if (isDateTimePicker)
-  {
-  <div [style]="logic.width ? { width: logic.width} : null" class="data-ctrl">
+@if (isDateTimePicker) {
+  <div [style]="logic.width ? { width: logic.width } : null" class="data-ctrl">
     @if (logic.alwaysShowLabel) {
       <input-label
         [label]="logic.label"
-        inputId="{{id}}"
+        inputId="{{ id }}"
         [hasValue]="logic.hasValue"
         [alwaysShowLabel]="logic.alwaysShowLabel"
         [asterisk]="false"
       ></input-label>
     }
     <datetime-input
-      id="{{id}}"
+      id="{{ id }}"
       [dateTimeValue]="logic.dateTimeValue"
       [showShort]="logic.dateTimeShowShort"
       [showDate]="logic.dateTimeShowDate"
       [showTime]="logic.dateTimeShowTime"
       [dateTimeValidator]="logic.dateTimeValidator"
       [isCssMedium]="isCssMedium"
-      (dateTimeValueChanged)="logic.onDateValueChanged($event)">
-  </datetime-input>
-</div>
+      (dateTimeValueChanged)="logic.onDateValueChanged($event)"
+    >
+    </datetime-input>
+  </div>
 }
 @if (isButton) {
-  <div class="flex-row d-flex align-self-end" [style.width]="logic.width" style="padding-top: 22px; padding-left: 5px;">
+  <div class="flex-row d-flex align-self-end" [style.width]="logic.width" style="padding-top: 22px; padding-left: 5px">
     <primary-button
       [dataTestField]="logic.dataEntryInfo.dataTestField"
       [text]="logic.label"
@@ -196,7 +196,7 @@
       width="100%"
       height="37px"
       borderRadius="2px"
-      >
+    >
     </primary-button>
   </div>
 }

@@ -9,7 +9,10 @@ function toElements(m: { elements: Float32Array | number[] } | Float32Array | nu
 }
 
 /** out = a * b (column-major, Three.js layout). */
-export function multiplyMatrices4(aIn: { elements: Float32Array | number[] }, bIn: { elements: Float32Array | number[] }): number[] {
+export function multiplyMatrices4(
+  aIn: { elements: Float32Array | number[] },
+  bIn: { elements: Float32Array | number[] }
+): number[] {
   const ae = toElements(aIn);
   const be = toElements(bIn);
   const te = new Array<number>(16);
@@ -72,7 +75,13 @@ export function multiplyMatrices4(aIn: { elements: Float32Array | number[] }, bI
 }
 
 /** clip = m * (x,y,z,w); m is column-major 16-element array. */
-export function applyMatrix4ToVector4(m: number[], x: number, y: number, z: number, w: number): [number, number, number, number] {
+export function applyMatrix4ToVector4(
+  m: number[],
+  x: number,
+  y: number,
+  z: number,
+  w: number
+): [number, number, number, number] {
   const e = m;
   const wx = e[0] * x + e[4] * y + e[8] * z + e[12] * w;
   const wy = e[1] * x + e[5] * y + e[9] * z + e[13] * w;

@@ -22,7 +22,7 @@ export class IconModeDirective implements OnInit, OnDestroy {
     this.sub.add(
       this.iconMode.observeMode().subscribe(() => {
         this.iconMode.syncHost(this.host.nativeElement);
-      }),
+      })
     );
     this.iconMode.syncHost(this.host.nativeElement);
   }

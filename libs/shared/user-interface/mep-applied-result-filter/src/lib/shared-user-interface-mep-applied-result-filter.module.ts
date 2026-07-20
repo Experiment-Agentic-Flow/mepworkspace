@@ -8,7 +8,13 @@ import { SharedUserInterfaceMepChipsModule } from '@hcworkspace/shared/user-inte
 import { RouterModule } from '@angular/router';
 
 @NgModule({
-  imports: [CommonModule, TranslocoModule, RouterModule, SharedUserInterfaceMepGridModule, SharedUserInterfaceMepChipsModule],
+  imports: [
+    CommonModule,
+    TranslocoModule,
+    RouterModule,
+    SharedUserInterfaceMepGridModule,
+    SharedUserInterfaceMepChipsModule,
+  ],
   declarations: [MEPAppliedResultFilterComponent],
   exports: [MEPAppliedResultFilterComponent],
   providers: [

@@ -1,31 +1,28 @@
-import { ComponentFixture, TestBed } from "@angular/core/testing"
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
-import { RouterTestingModule } from "@angular/router/testing"
+import { RouterTestingModule } from '@angular/router/testing';
 import { TestHelper } from '../../test-helper';
 
-import { BsDropdownComponent } from "./bs-dropdown.component"
-import { Router } from "@angular/router";
-import { DropdownItem } from "./base-dropdown/dropdown-item";
+import { BsDropdownComponent } from './bs-dropdown.component';
+import { Router } from '@angular/router';
+import { DropdownItem } from './base-dropdown/dropdown-item';
 
 describe(BsDropdownComponent.name, () => {
   let component: BsDropdownComponent;
   let fixture: ComponentFixture<BsDropdownComponent>;
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [BsDropdownComponent, RouterTestingModule],
-      providers: [
-        provideZoneChangeDetection()
-      ]
-    })
-      .compileComponents();
+      providers: [provideZoneChangeDetection()],
+    }).compileComponents();
   });
 
   beforeEach(() => {
     jest.resetAllMocks();
     fixture = TestBed.createComponent(BsDropdownComponent);
     component = fixture.componentInstance;
-    component.id = "bsd";
+    component.id = 'bsd';
     fixture.detectChanges();
   });
 
@@ -41,7 +38,7 @@ describe(BsDropdownComponent.name, () => {
     });
 
     it('should render text when text is provided', () => {
-      component.text = "BsDropdown";
+      component.text = 'BsDropdown';
       fixture.detectChanges();
 
       const helper = new TestHelper(fixture.debugElement);
@@ -51,7 +48,7 @@ describe(BsDropdownComponent.name, () => {
     });
 
     it('should render char icon when charIcon is provided', () => {
-      component.charIcon = "+";
+      component.charIcon = '+';
       fixture.detectChanges();
 
       const helper = new TestHelper(fixture.debugElement);
@@ -123,34 +120,33 @@ describe(BsDropdownComponent.name, () => {
 
   describe('ngOnChanges', () => {
     it('should map itemsSource to items using textPath and keyPath when itemsSource changes', () => {
-      component.textPath = "name";
-      component.keyPath = "id";
+      component.textPath = 'name';
+      component.keyPath = 'id';
       const available = [
-        { name: "item1", id: "1" },
-        { name: "item2", id: "2" },
-        { name: "item3", id: "3" }
+        { name: 'item1', id: '1' },
+        { name: 'item2', id: '2' },
+        { name: 'item3', id: '3' },
       ];
       component.itemsSource = available;
 
       component.ngOnChanges({ itemsSource: <any>{ currentValue: available } });
 
       expect(component.items.length).toBe(3);
-      expect(component.items[0].text).toBe("item1");
-      expect(component.items[0].key).toBe("1");
-      expect(component.items[2].text).toBe("item3");
-      expect(component.items[2].key).toBe("3");
+      expect(component.items[0].text).toBe('item1');
+      expect(component.items[0].key).toBe('1');
+      expect(component.items[2].text).toBe('item3');
+      expect(component.items[2].key).toBe('3');
     });
 
     it('should not update items when itemsSource change has no currentValue', () => {
-      component.textPath = "name";
-      component.keyPath = "id";
-      component.items = [{ text: "existing", key: "0" } as DropdownItem];
+      component.textPath = 'name';
+      component.keyPath = 'id';
+      component.items = [{ text: 'existing', key: '0' } as DropdownItem];
 
       component.ngOnChanges({ itemsSource: <any>{ currentValue: undefined } });
 
       expect(component.items.length).toBe(1);
-      expect(component.items[0].text).toBe("existing");
+      expect(component.items[0].text).toBe('existing');
     });
   });
-
 });

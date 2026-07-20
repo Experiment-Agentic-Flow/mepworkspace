@@ -21,8 +21,7 @@ import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
     TranslocoLocaleModule,
     UnitComponent,
     UnitRowContainerComponent,
-    UnitRowExpandedComponent
-  ]
+    UnitRowExpandedComponent,
+  ],
 })
-
 export class SharedUnitsFeatureModule {}

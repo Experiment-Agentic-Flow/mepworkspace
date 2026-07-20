@@ -1,13 +1,8 @@
-<dx-toolbar 
-    [elementAttr]="{ class: 'mep-toolbar' }"
-    [hoverStateEnabled]="true"
-    [items]="toolbarItems"
-    [ngStyle]="{'height': toolbarHeight + 'px'}"
-   >    
-
-    <mep-toolbar-templates  
-        (toolbarItemClicked)="onToolbarItemClicked($event)"
-    ></mep-toolbar-templates>
-
+<dx-toolbar
+  [elementAttr]="{ class: 'mep-toolbar' }"
+  [hoverStateEnabled]="true"
+  [items]="toolbarItems"
+  [ngStyle]="{ height: toolbarHeight + 'px' }"
+>
+  <mep-toolbar-templates (toolbarItemClicked)="onToolbarItemClicked($event)"></mep-toolbar-templates>
 </dx-toolbar>
-

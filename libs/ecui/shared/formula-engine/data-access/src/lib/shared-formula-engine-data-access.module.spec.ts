@@ -2,14 +2,15 @@ import { TestBed } from '@angular/core/testing';
 import { SharedFormulaEngineDataAccessModule } from './shared-formula-engine-data-access.module';
 
 describe('SharedFormulaEngineDataAccessModule', () => {
-  beforeEach(async() => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [SharedFormulaEngineDataAccessModule]
+      imports: [SharedFormulaEngineDataAccessModule],
     }).compileComponents();
   });
 
   describe('forRoot', () => {
-    it('should create', () => { // COVERAGE_ONLY
+    it('should create', () => {
+      // COVERAGE_ONLY
       expect(SharedFormulaEngineDataAccessModule).toBeDefined();
       SharedFormulaEngineDataAccessModule.forRoot(undefined);
     });

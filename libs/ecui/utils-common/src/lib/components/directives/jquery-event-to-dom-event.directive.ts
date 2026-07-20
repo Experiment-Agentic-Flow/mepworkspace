@@ -18,7 +18,7 @@ export class JQueryEventToDomEventDirective implements OnChanges, OnDestroy {
   constructor(private _host: ElementRef) {}
 
   private eventHandler = (e: any): any => {
-    const evn = this.evtNames.find(en => en.startsWith(e.type));
+    const evn = this.evtNames.find((en) => en.startsWith(e.type));
     if (!evn) {
       return;
     }
@@ -27,8 +27,8 @@ export class JQueryEventToDomEventDirective implements OnChanges, OnDestroy {
       bubbles: true,
       cancelable: true,
       detail: {
-        jqueryEvent: e
-      }
+        jqueryEvent: e,
+      },
     });
 
     //console.log(ce.detail);
@@ -43,7 +43,7 @@ export class JQueryEventToDomEventDirective implements OnChanges, OnDestroy {
       return;
     }
 
-    this.eventName.split(',').forEach(tok => {
+    this.eventName.split(',').forEach((tok) => {
       tok = tok.trim();
       if (tok.length) {
         this.evtNames.push(tok);
@@ -54,7 +54,7 @@ export class JQueryEventToDomEventDirective implements OnChanges, OnDestroy {
       this.cleanUpEvent(eventName.previousValue);
     }
 
-    this.evtNames.forEach(en => $(this._host.nativeElement).on(en, this.eventHandler));
+    this.evtNames.forEach((en) => $(this._host.nativeElement).on(en, this.eventHandler));
   }
 
   ngOnDestroy(): void {
@@ -62,7 +62,7 @@ export class JQueryEventToDomEventDirective implements OnChanges, OnDestroy {
   }
 
   private cleanUpEvent(eventName: string) {
-    eventName.split(',').forEach(tok => {
+    eventName.split(',').forEach((tok) => {
       tok = tok.trim();
       if (tok.length) {
         $(this._host.nativeElement).off(tok, this.eventHandler);

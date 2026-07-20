@@ -51,7 +51,7 @@ describe('AntiFeatureFlagGuard', () => {
     });
 
     const expected$ = hot('d|', { d: 'TEST' });
-    jest.spyOn(antiFeatureFlagGuard, 'buildTree'). mockImplementation(() => expected$);
+    jest.spyOn(antiFeatureFlagGuard, 'buildTree').mockImplementation(() => expected$);
     expect(antiFeatureFlagGuard.canActivate(next)).toBeObservable(expected$);
   });
 
@@ -103,7 +103,7 @@ describe('AntiFeatureFlagGuard', () => {
     });
     const expected$ = hot('d|', { d: 'testData' });
 
-    jest.spyOn(antiFeatureFlagGuard, 'buildTree'). mockImplementation(() => expected$);
+    jest.spyOn(antiFeatureFlagGuard, 'buildTree').mockImplementation(() => expected$);
     expect(antiFeatureFlagGuard.canActivateChild(next)).toBeObservable(expected$);
   });
 

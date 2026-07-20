@@ -1,3 +1,3 @@
 export type LaborValues = {
-    [key: string]: number;
+  [key: string]: number;
 };

@@ -1,0 +1,51 @@
+{
+  "takeoffItems": [
+    {
+      "id": "item-roof-membrane",
+      "code": "0752",
+      "description": "TPO roofing membrane, 60 mil, mechanically attached",
+      "editedDescription": "TPO roofing membrane, 60 mil, mechanically attached",
+      "hasDescriptionError": false,
+      "unit": "SF",
+      "partNumber": "",
+      "title": "0752 - TPO roofing membrane, 60 mil, mechanically attached",
+      "keyFieldDisplayValue": "0752",
+      "isItem": true,
+      "isAssembly": false,
+      "isWbsItemHeader": false,
+      "costLibraryId": "lib-concrete",
+      "workBreakDownIds": {
+        "CSI#1": "wbs-div-07"
+      },
+      "costItemsByCode": {
+        "Labor": {
+          "code": "ROOF",
+          "conversion": 0.02,
+          "unit": "",
+          "rate": 72,
+          "quantityAdjustment": 0,
+          "unitCost": 1.44,
+          "flags": 0,
+          "jobCostCategoryId": null,
+          "costTypeId": "ct-labor",
+          "costCenterId": ""
+        },
+        "Material": {
+          "code": "",
+          "conversion": 0,
+          "unit": "",
+          "rate": 0,
+          "quantityAdjustment": 0,
+          "unitCost": 2.15,
+          "flags": 0,
+          "jobCostCategoryId": null,
+          "costTypeId": "ct-material",
+          "costCenterId": ""
+        }
+      },
+      "assemblySpecVariablesResolved": [],
+      "assemblyMembersResolved": []
+    }
+  ],
+  "attributeWbsTypeIds": []
+}

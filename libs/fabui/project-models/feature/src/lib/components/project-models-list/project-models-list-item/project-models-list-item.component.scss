@@ -1,5 +1,10 @@
 :host {
+  display: block;
   width: 100%;
+  min-width: 0;
+  // overflow:hidden clips the row fabui-layout's white-space:nowrap text before it
+  // can contribute max-content width to the parent layout chain.
+  overflow: hidden;
 
   & fabui-layout.project-models--list-item {
     align-items: center;
@@ -100,7 +105,7 @@
           visibility: visible;
         }
       }
-      
+
       & .project-models--list-item-action-unload {
         //visibility: hidden;
         //--- for now, we will keep the unload button visible, we don't have a "loaded" visual state just yet
@@ -109,7 +114,6 @@
           visibility: visible;
         }
       }
-
     }
   }
 }

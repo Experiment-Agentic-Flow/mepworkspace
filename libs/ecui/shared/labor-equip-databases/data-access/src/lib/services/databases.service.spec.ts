@@ -21,9 +21,14 @@ describe('DatabaseService', () => {
         DatabaseService,
         {
           provide: LaborEquipDatabasesConfig,
-          useFactory: () => ({ get laborEquipDatabasesURI() { return ''; } } as LaborEquipDatabasesConfig)
+          useFactory: () =>
+            ({
+              get laborEquipDatabasesURI() {
+                return '';
+              },
+            }) as LaborEquipDatabasesConfig,
         },
-      ]
+      ],
     });
 
     config = TestBed.inject(LaborEquipDatabasesConfig);
@@ -37,7 +42,8 @@ describe('DatabaseService', () => {
   });
 
   describe('service creation', () => {
-    it('should be created', () => { // COVERAGE_ONLY
+    it('should be created', () => {
+      // COVERAGE_ONLY
       expect(subject).toBeTruthy();
     });
   });
@@ -50,7 +56,9 @@ describe('DatabaseService', () => {
       ];
       let result: LabEqDbDto[] | undefined;
 
-      subject.getRateTableDbs().subscribe((dbs) => { result = dbs; });
+      subject.getRateTableDbs().subscribe((dbs) => {
+        result = dbs;
+      });
 
       const req = httpTestingController.expectOne(`${BASE_URL}/db`);
       expect(req.request.method).toEqual('GET');
@@ -69,7 +77,9 @@ describe('DatabaseService', () => {
       const mockResponse = [{ id: 'test-id', name: 'test-db-name' }];
       let result: unknown;
 
-      subject.createRateTableDb(db).subscribe((res) => { result = res; });
+      subject.createRateTableDb(db).subscribe((res) => {
+        result = res;
+      });
 
       const req = httpTestingController.expectOne(`${BASE_URL}/db`);
       expect(req.request.method).toEqual('POST');
@@ -89,7 +99,9 @@ describe('DatabaseService', () => {
       const mockResponse = [{ id: 'test-id', name: 'test-db-name' }];
       let result: unknown;
 
-      subject.updateRateTableDb(db).subscribe((res) => { result = res; });
+      subject.updateRateTableDb(db).subscribe((res) => {
+        result = res;
+      });
 
       const req = httpTestingController.expectOne(`${BASE_URL}/db`);
       expect(req.request.method).toEqual('PUT');
@@ -105,7 +117,9 @@ describe('DatabaseService', () => {
       const dbId = 'test-id';
       let result: boolean | undefined;
 
-      subject.deleteRateTableDb(dbId).subscribe((response) => { result = response; });
+      subject.deleteRateTableDb(dbId).subscribe((response) => {
+        result = response;
+      });
 
       const req = httpTestingController.expectOne(`${BASE_URL}/db/${dbId}`);
       expect(req.request.method).toEqual('DELETE');
@@ -117,7 +131,8 @@ describe('DatabaseService', () => {
   });
 
   describe('general', () => {
-    it('should return stubbed data when the stub is used', () => { // COVERAGE_ONLY
+    it('should return stubbed data when the stub is used', () => {
+      // COVERAGE_ONLY
       const stub = new DatabaseServiceStub();
       const provide = DatabaseServiceStub.provide();
       provide.useFactory();

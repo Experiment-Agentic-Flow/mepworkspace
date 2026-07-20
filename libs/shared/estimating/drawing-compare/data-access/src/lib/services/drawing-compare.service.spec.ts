@@ -9,10 +9,7 @@ describe('DrawingCompareService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [
-        DrawingCompareService,
-        { provide: DRAWING_COMPARE_BASE_URI, useValue: mockDrawingCompareBaseUri },
-      ],
+      providers: [DrawingCompareService, { provide: DRAWING_COMPARE_BASE_URI, useValue: mockDrawingCompareBaseUri }],
     });
   });
 
@@ -35,15 +32,13 @@ describe('DrawingCompareService', () => {
         ])
         .subscribe();
 
-      const request = httpTestingController.expectOne(
-        mockDrawingCompareBaseUri + '/manual'
-      );
+      const request = httpTestingController.expectOne(mockDrawingCompareBaseUri + '/manual');
       expect(request.request.method).toEqual('POST');
       expect(request.request.body).toEqual({
         x1: 100,
         y1: 200,
         x2: 300,
-        y2: 400
+        y2: 400,
       });
     });
 
@@ -64,9 +59,7 @@ describe('DrawingCompareService', () => {
         ])
         .subscribe();
 
-      const request = httpTestingController.expectOne(
-        mockDrawingCompareBaseUri + '/manual'
-      );
+      const request = httpTestingController.expectOne(mockDrawingCompareBaseUri + '/manual');
       expect(request.request.method).toEqual('POST');
       expect(request.request.body).toEqual({
         x1: 10,
@@ -76,7 +69,7 @@ describe('DrawingCompareService', () => {
         x3: 50,
         y3: 60,
         x4: 70,
-        y4: 80
+        y4: 80,
       });
     });
   });
@@ -96,7 +89,7 @@ describe('DrawingCompareService', () => {
         features: 5,
         percent: 10,
         matrix: null,
-        rotation: -90
+        rotation: -90,
       });
     });
 
@@ -114,7 +107,7 @@ describe('DrawingCompareService', () => {
         features: 3,
         percent: 15,
         matrix: 'matrixValue',
-        rotation: 180
+        rotation: 180,
       });
     });
   });

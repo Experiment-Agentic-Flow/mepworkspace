@@ -12,8 +12,8 @@ export class AllEstimatesResolverService {
   constructor(
     private estimatesFacade: EstimatesFacade,
     private actions$: Actions,
-    private projectsApi: ProjectsApi,
-  ) { }
+    private projectsApi: ProjectsApi
+  ) {}
 
   resolve() {
     this.projectsApi.isProjectsLoaded$
@@ -23,15 +23,12 @@ export class AllEstimatesResolverService {
       )
       .subscribe(([, allUserProjects]) => {
         this.estimatesFacade.loadAllEstimatesInfo(allUserProjects);
-
       });
 
-
-    const success$ =
-      this.actions$.pipe(
-        ofType(EstimateActions.loadAllEstimatesInfoSuccess),
-        map(() => true)
-      );
+    const success$ = this.actions$.pipe(
+      ofType(EstimateActions.loadAllEstimatesInfoSuccess),
+      map(() => true)
+    );
 
     const error$ = this.actions$.pipe(
       ofType(EstimateActions.loadAllEstimatesInfoFailure),

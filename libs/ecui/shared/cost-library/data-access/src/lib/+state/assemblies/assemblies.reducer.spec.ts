@@ -20,7 +20,7 @@ describe('Assemblies Reducer', () => {
     imageId,
     imageName
   ) =>
-    (new AssemblyDto()
+    new AssemblyDto();
     /*{
       id,
       name: name || `name-${id}`,
@@ -34,7 +34,7 @@ describe('Assemblies Reducer', () => {
       wbses,
       note,
       imageId
-    } as AssemblyDto*/);
+    } as AssemblyDto*/
 
   beforeEach(() => {});
 
@@ -42,8 +42,8 @@ describe('Assemblies Reducer', () => {
     describe('loadAssembliesSuccess', () => {
       it('loadAssembliesSuccess should return set the list of known Assemblies', () => {
         const assemblies = [
-          createAssembly('1', 'AAA', '12', '1', 'AAS', '', '', '', '', '', '','',''),
-          createAssembly('2', 'BBB', '12', '1', 'BBS', '', '', '', '', '', '','','')
+          createAssembly('1', 'AAA', '12', '1', 'AAS', '', '', '', '', '', '', '', ''),
+          createAssembly('2', 'BBB', '12', '1', 'BBS', '', '', '', '', '', '', '', ''),
         ];
         const action = AssembliesActions.loadAssembliesSuccess({ payload: assemblies });
 
@@ -57,8 +57,8 @@ describe('Assemblies Reducer', () => {
     describe('loadAssembliesFailure', () => {
       it('loadAssembliesFailure should not return the list of known Assemblies', () => {
         const assemblies = [
-          createAssembly('1', 'AAA', '12', '1', 'AAS', '', '', '', '', '', '','',''),
-          createAssembly('2', 'BBB', '12', '1', 'BBS', '', '', '', '', '', '','','')
+          createAssembly('1', 'AAA', '12', '1', 'AAS', '', '', '', '', '', '', '', ''),
+          createAssembly('2', 'BBB', '12', '1', 'BBS', '', '', '', '', '', '', '', ''),
         ];
         const action = AssembliesActions.loadAssembliesFailure({ error: 'load assemblies failure' });
 
@@ -71,8 +71,8 @@ describe('Assemblies Reducer', () => {
     describe('loadAssembliesByLibraryIdSuccess', () => {
       it('loadAssembliesByLibraryIdSuccess should return set the list of known Assemblies', () => {
         const assemblies = [
-          createAssembly('1', 'AAA', '12', '1', 'AAS', '', '', '', '', '', '','',''),
-          createAssembly('2', 'BBB', '12', '1', 'BBS', '', '', '', '', '', '','','')
+          createAssembly('1', 'AAA', '12', '1', 'AAS', '', '', '', '', '', '', '', ''),
+          createAssembly('2', 'BBB', '12', '1', 'BBS', '', '', '', '', '', '', '', ''),
         ];
         const action = AssembliesActions.loadAssembliesByLibraryIdSuccess({ payload: assemblies });
 
@@ -85,7 +85,9 @@ describe('Assemblies Reducer', () => {
 
     describe('loadAssembliesByLibraryIdFailure', () => {
       it('loadAssembliesByLibraryIdFailure should not return the list of known Assemblies', () => {
-        const action = AssembliesActions.loadAssembliesByLibraryIdFailure({ error: 'load assemblies by libraryId failure' });
+        const action = AssembliesActions.loadAssembliesByLibraryIdFailure({
+          error: 'load assemblies by libraryId failure',
+        });
 
         const result: AssembliesState = reducer(initialAssembliesState, action);
 
@@ -94,10 +96,11 @@ describe('Assemblies Reducer', () => {
     });
 
     describe('addAssembly', () => {
-      it('should add assembly', () => { // COVERAGE_ONLY
+      it('should add assembly', () => {
+        // COVERAGE_ONLY
         const assemblies = [
-          createAssembly('1', 'AAA', '12', '1', 'AAS', '', '', '', '', '', '','',''),
-          createAssembly('2', 'BBB', '12', '1', 'BBS', '', '', '', '', '', '','','')
+          createAssembly('1', 'AAA', '12', '1', 'AAS', '', '', '', '', '', '', '', ''),
+          createAssembly('2', 'BBB', '12', '1', 'BBS', '', '', '', '', '', '', '', ''),
         ];
         const action = AssembliesActions.addAssembly({ payload: assemblies[0] });
 
@@ -110,8 +113,8 @@ describe('Assemblies Reducer', () => {
     describe('addAssemblySuccess', () => {
       it('should add assembly success', () => {
         const assemblies = [
-          createAssembly('1', 'AAA', '12', '1', 'AAS', '', '', '', '', '', '','',''),
-          createAssembly('2', 'BBB', '12', '1', 'BBS', '', '', '', '', '', '','','')
+          createAssembly('1', 'AAA', '12', '1', 'AAS', '', '', '', '', '', '', '', ''),
+          createAssembly('2', 'BBB', '12', '1', 'BBS', '', '', '', '', '', '', '', ''),
         ];
         const action = AssembliesActions.addAssemblySuccess({ payload: assemblies[0] });
 
@@ -123,7 +126,8 @@ describe('Assemblies Reducer', () => {
     });
 
     describe('addAssemblyFailure', () => {
-      it('should add assembly failure', () => { // COVERAGE_ONLY
+      it('should add assembly failure', () => {
+        // COVERAGE_ONLY
         const action = AssembliesActions.addAssemblyFailure({ error: 'add assembly failure' });
 
         const result: AssembliesState = reducer(initialAssembliesState, action);
@@ -135,10 +139,10 @@ describe('Assemblies Reducer', () => {
     describe('updateAssemblySuccess', () => {
       it('should update assembly success', () => {
         const assemblies = [
-          createAssembly('1', 'AAA', '12', '1', 'AAS', '', '', '', '', '', '','',''),
-          createAssembly('2', 'BBB', '12', '1', 'BBS', '', '', '', '', '', '','','')
+          createAssembly('1', 'AAA', '12', '1', 'AAS', '', '', '', '', '', '', '', ''),
+          createAssembly('2', 'BBB', '12', '1', 'BBS', '', '', '', '', '', '', '', ''),
         ];
-        const action = AssembliesActions.updateAssemblySuccess({ payload: assemblies[1]});
+        const action = AssembliesActions.updateAssemblySuccess({ payload: assemblies[1] });
 
         const result: AssembliesState = reducer(initialAssembliesState, action);
 
@@ -148,8 +152,9 @@ describe('Assemblies Reducer', () => {
     });
 
     describe('updateAssemblyFailure', () => {
-      it('should update assembly failure', () => { // COVERAGE_ONLY
-        const action = AssembliesActions.updateAssemblyFailure({ error: 'error updating assembly'});
+      it('should update assembly failure', () => {
+        // COVERAGE_ONLY
+        const action = AssembliesActions.updateAssemblyFailure({ error: 'error updating assembly' });
 
         const result: AssembliesState = reducer(initialAssembliesState, action);
 
@@ -158,13 +163,14 @@ describe('Assemblies Reducer', () => {
     });
 
     describe('deleteAssemblySuccess', () => {
-      it('should delete assembly success', () => { // COVERAGE_ONLY
+      it('should delete assembly success', () => {
+        // COVERAGE_ONLY
         const assemblies = [
-          createAssembly('1', 'AAA', '12', '1', 'AAS', '', '', '', '', '', '','',''),
-          createAssembly('2', 'BBB', '12', '1', 'BBS', '', '', '', '', '', '','','')
+          createAssembly('1', 'AAA', '12', '1', 'AAS', '', '', '', '', '', '', '', ''),
+          createAssembly('2', 'BBB', '12', '1', 'BBS', '', '', '', '', '', '', '', ''),
         ];
 
-        const action = AssembliesActions.deleteAssemblySuccess({ payload: '1'});
+        const action = AssembliesActions.deleteAssemblySuccess({ payload: '1' });
 
         const result: AssembliesState = reducer(initialAssembliesState, action);
 
@@ -175,8 +181,9 @@ describe('Assemblies Reducer', () => {
     });
 
     describe('deleteAssemblyFailure', () => {
-      it('should delete assembly failure', () => { // COVERAGE_ONLY
-        const action = AssembliesActions.deleteAssemblyFailure({ error: 'error deleting assembly'});
+      it('should delete assembly failure', () => {
+        // COVERAGE_ONLY
+        const action = AssembliesActions.deleteAssemblyFailure({ error: 'error deleting assembly' });
 
         const result: AssembliesState = reducer(initialAssembliesState, action);
 
@@ -185,7 +192,8 @@ describe('Assemblies Reducer', () => {
     });
 
     describe('clearDeletedAssembly', () => {
-      it('should clear deleted assembly', () => { // COVERAGE_ONLY
+      it('should clear deleted assembly', () => {
+        // COVERAGE_ONLY
         const action = AssembliesActions.clearDeletedAssembly();
 
         const result: AssembliesState = reducer(initialAssembliesState, action);
@@ -195,7 +203,8 @@ describe('Assemblies Reducer', () => {
     });
 
     describe('clearAssembly', () => {
-      it('should clear assembly', () => { // COVERAGE_ONLY
+      it('should clear assembly', () => {
+        // COVERAGE_ONLY
         const action = AssembliesActions.clearAssembly();
 
         const result: AssembliesState = reducer(initialAssembliesState, action);
@@ -205,8 +214,9 @@ describe('Assemblies Reducer', () => {
     });
 
     describe('uploadImage', () => {
-      it('should upload Image', () => { // COVERAGE_ONLY
-        const action = AssembliesActions.uploadImage({payload: new FormData()});
+      it('should upload Image', () => {
+        // COVERAGE_ONLY
+        const action = AssembliesActions.uploadImage({ payload: new FormData() });
 
         const result: AssembliesState = reducer(initialAssembliesState, action);
 
@@ -215,8 +225,9 @@ describe('Assemblies Reducer', () => {
     });
 
     describe('uploadImageSuccess', () => {
-      it('should upload Image success', () => { // COVERAGE_ONLY
-        const action = AssembliesActions.uploadImageSuccess({payload: ""});
+      it('should upload Image success', () => {
+        // COVERAGE_ONLY
+        const action = AssembliesActions.uploadImageSuccess({ payload: '' });
 
         const result: AssembliesState = reducer(initialAssembliesState, action);
 
@@ -225,8 +236,9 @@ describe('Assemblies Reducer', () => {
     });
 
     describe('uploadImageFailure', () => {
-      it('should upload Image failure', () => { // COVERAGE_ONLY
-        const action = AssembliesActions.uploadImageFailure({error: ""});
+      it('should upload Image failure', () => {
+        // COVERAGE_ONLY
+        const action = AssembliesActions.uploadImageFailure({ error: '' });
 
         const result: AssembliesState = reducer(initialAssembliesState, action);
 
@@ -235,8 +247,9 @@ describe('Assemblies Reducer', () => {
     });
 
     describe('deleteImage', () => {
-      it('should delete Image', () => { // COVERAGE_ONLY
-        const action = AssembliesActions.deleteImage({payload: new FormData()});
+      it('should delete Image', () => {
+        // COVERAGE_ONLY
+        const action = AssembliesActions.deleteImage({ payload: new FormData() });
 
         const result: AssembliesState = reducer(initialAssembliesState, action);
 
@@ -245,8 +258,9 @@ describe('Assemblies Reducer', () => {
     });
 
     describe('deleteImageSuccess', () => {
-      it('should delete Image success', () => { // COVERAGE_ONLY
-        const action = AssembliesActions.deleteImageSuccess({payload: true});
+      it('should delete Image success', () => {
+        // COVERAGE_ONLY
+        const action = AssembliesActions.deleteImageSuccess({ payload: true });
 
         const result: AssembliesState = reducer(initialAssembliesState, action);
 
@@ -255,8 +269,9 @@ describe('Assemblies Reducer', () => {
     });
 
     describe('deleteImageFailure', () => {
-      it('should delete Image failure', () => { // COVERAGE_ONLY
-        const action = AssembliesActions.deleteImageFailure({error: ""});
+      it('should delete Image failure', () => {
+        // COVERAGE_ONLY
+        const action = AssembliesActions.deleteImageFailure({ error: '' });
 
         const result: AssembliesState = reducer(initialAssembliesState, action);
 
@@ -265,8 +280,9 @@ describe('Assemblies Reducer', () => {
     });
 
     describe('downloadImage', () => {
-      it('should download Image', () => { // COVERAGE_ONLY
-        const action = AssembliesActions.downloadImage({payload: ""});
+      it('should download Image', () => {
+        // COVERAGE_ONLY
+        const action = AssembliesActions.downloadImage({ payload: '' });
 
         const result: AssembliesState = reducer(initialAssembliesState, action);
 
@@ -275,8 +291,9 @@ describe('Assemblies Reducer', () => {
     });
 
     describe('downloadImageSuccess', () => {
-      it('should download Image success', () => { // COVERAGE_ONLY
-        const action = AssembliesActions.downloadImageSuccess({payload: new ArrayBuffer(5)});
+      it('should download Image success', () => {
+        // COVERAGE_ONLY
+        const action = AssembliesActions.downloadImageSuccess({ payload: new ArrayBuffer(5) });
 
         const result: AssembliesState = reducer(initialAssembliesState, action);
 
@@ -285,8 +302,9 @@ describe('Assemblies Reducer', () => {
     });
 
     describe('downloadImageFailure', () => {
-      it('should download Image failure', () => { // COVERAGE_ONLY
-        const action = AssembliesActions.downloadImageFailure({error: ""});
+      it('should download Image failure', () => {
+        // COVERAGE_ONLY
+        const action = AssembliesActions.downloadImageFailure({ error: '' });
 
         const result: AssembliesState = reducer(initialAssembliesState, action);
 

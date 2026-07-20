@@ -1,4 +1,4 @@
 export enum ConnectRoles {
   Admin = 'ADMIN',
-  User = 'USER'
+  User = 'USER',
 }

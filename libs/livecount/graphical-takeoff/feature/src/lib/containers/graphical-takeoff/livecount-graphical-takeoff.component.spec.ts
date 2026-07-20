@@ -77,7 +77,7 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
         { provide: MepToastService, useValue: toastService },
         { provide: NavigationFacade, useValue: navigationFacade },
         { provide: TranslocoService, useValue: translocoService },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });

@@ -8,7 +8,7 @@ import { ClickOnEnterOrSpaceDirective } from '@hcworkspace/ecui/utils-common';
   selector: 'search',
   templateUrl: './search.component.html',
   styleUrls: ['./search.component.css'],
-  imports: [NgStyle, FormsModule, ClickOnEnterOrSpaceDirective]
+  imports: [NgStyle, FormsModule, ClickOnEnterOrSpaceDirective],
 })
 export class SearchComponent {
   @Input() id: string;
@@ -22,7 +22,7 @@ export class SearchComponent {
   @Output() searching = new EventEmitter<string>();
   @Output() searchCleared = new EventEmitter();
 
-  private _input = "";
+  private _input = '';
   get input() {
     return this._input;
   }
@@ -40,7 +40,7 @@ export class SearchComponent {
   }
 
   clearSearch() {
-    this._input = "";
+    this._input = '';
     this.searchCleared.emit();
   }
 
