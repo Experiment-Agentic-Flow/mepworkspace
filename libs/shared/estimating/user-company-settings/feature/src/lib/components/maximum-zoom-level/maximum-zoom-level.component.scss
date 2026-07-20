@@ -14,19 +14,19 @@
 }
 
 .maximum-zoom-level-card {
-    gap: 8px;
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    min-height: 112px;
-    height: auto;
-    max-width: 336px;
-    padding: 8px 16px 16px 16px;
-    border-radius: 8px;
-    background: $col_neutral_gray_light;
-    margin: 0 0 20px 0;
+  gap: 8px;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 112px;
+  height: auto;
+  max-width: 336px;
+  padding: 8px 16px 16px 16px;
+  border-radius: 8px;
+  background: $col_neutral_gray_light;
+  margin: 0 0 20px 0;
 
-  .max-zoom-level-card-header{
+  .max-zoom-level-card-header {
     font-family: $sans-serif;
     font-weight: 700;
     font-size: 12px;

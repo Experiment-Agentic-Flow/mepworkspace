@@ -253,8 +253,7 @@ describe('TokenStorageService', () => {
     });
 
     it('should handle long token strings', () => {
-      const longToken =
-        'test-token-' + 'a'.repeat(300) + '-' + 'b'.repeat(200);
+      const longToken = 'test-token-' + 'a'.repeat(300) + '-' + 'b'.repeat(200);
 
       service.setToken(longToken);
       expect(service.getToken()).toBe(longToken);

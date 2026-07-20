@@ -21,9 +21,9 @@ import { SysqueLocationOptionsLineModule } from '../../../../../../../../../../.
     SysqueNumberBoxOptionsLineModule,
     SysqueRadioButtonOptionsLineModule,
     SysqueCheckBoxOptionsLineModule,
-    SysqueLocationOptionsLineModule
+    SysqueLocationOptionsLineModule,
   ],
   exports: [ConduitSettingsSizeTagComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class ConduitSettingsSizeTagModule {}

@@ -10,9 +10,8 @@ import { CustomerModel } from '../../models/customer-model';
   selector: 'app-customer-select',
   templateUrl: './customer-select.component.html',
   encapsulation: ViewEncapsulation.None,
-  standalone: false
+  standalone: false,
 })
-
 export class CustomerSelectComponent implements OnInit {
   @Output() selectEvent: EventEmitter<AccountViewModel> = new EventEmitter<AccountViewModel>();
   @Output() errorEvent: EventEmitter<boolean> = new EventEmitter<boolean>();
@@ -24,23 +23,21 @@ export class CustomerSelectComponent implements OnInit {
   constructor(
     public identityService: IdentityService,
     public stateService: StateService
-  ){
+  ) {}
+  public ngOnInit() {}
 
-  }
-  public ngOnInit(){
-  }
-
-  public pick(item: AccountViewModel){
+  public pick(item: AccountViewModel) {
     this.selection = item;
   }
 
-  public select(){
+  public select() {
     // call # 2 to licensing
-    if(this.selection.customerSource === 'EMS'){
+    if (this.selection.customerSource === 'EMS') {
       this.loading = true;
-      this.identityService.createLicenseRequest(this.selection.accountNumber, 'sku')
-        .subscribe((res) => {
-          if(res){ // if checking out license succeeded
+      this.identityService.createLicenseRequest(this.selection.accountNumber, 'sku').subscribe(
+        (res) => {
+          if (res) {
+            // if checking out license succeeded
             //adding selection to state
             this.companies.filter((acc) => acc.customerName === this.selection.customerName);
             this.selection.isLicensed = true;
@@ -48,8 +45,7 @@ export class CustomerSelectComponent implements OnInit {
             this.stateService.setLicenseAccounts(this.companies);
             //sets claims if snowflake id is ok
             this.identityService.setContractorLicense(this.selection);
-          }
-          else{
+          } else {
             this.selection.isLicensed = false;
           }
           this.selectEvent.emit(this.selection);
@@ -57,9 +53,9 @@ export class CustomerSelectComponent implements OnInit {
         (error) => {
           this.selection.isLicensed = false;
           this.errorEvent.emit(true);
-        });
-    }
-    else{
+        }
+      );
+    } else {
       this.identityService.setContractorLicense(this.selection);
 
       this.selectEvent.emit(this.selection);

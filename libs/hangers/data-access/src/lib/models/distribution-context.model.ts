@@ -3,6 +3,6 @@
  */
 
 export class DistributionContext {
-    public key: string;
-    public properties: Map<string, any>;
+  public key: string;
+  public properties: Map<string, any>;
 }

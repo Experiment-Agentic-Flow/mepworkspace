@@ -8,15 +8,11 @@ describe('AccordionComponent', () => {
     await TestBed.configureTestingModule({
       imports: [DevextremeTestDoublesModule],
       declarations: [AccordionComponent],
-      providers: [
-        provideZoneChangeDetection()
-      ]
-    })
-      .compileComponents();
+      providers: [provideZoneChangeDetection()],
+    }).compileComponents();
   });
 
-  beforeEach(() => {
-  });
+  beforeEach(() => {});
 
   it('should create', () => {
     const fixture = TestBed.createComponent(AccordionComponent);
@@ -48,7 +44,11 @@ describe('AccordionComponent', () => {
     const component = fixture.componentInstance;
 
     component.storageKey = 'storage-key';
-    window.localStorage.getItem =  jest.fn().mockName('getItem').mockImplementation((arg) => component.storageKey).mockReturnValue('expand');
+    window.localStorage.getItem = jest
+      .fn()
+      .mockName('getItem')
+      .mockImplementation((arg) => component.storageKey)
+      .mockReturnValue('expand');
     fixture.detectChanges();
 
     expect(window.localStorage.getItem).toHaveBeenCalled();
@@ -61,7 +61,11 @@ describe('AccordionComponent', () => {
 
     component.storageKey = 'storage-key';
 
-    window.localStorage.getItem = jest.fn().mockName('getItem').mockImplementation((arg) => component.storageKey).mockReturnValue('collapse');
+    window.localStorage.getItem = jest
+      .fn()
+      .mockName('getItem')
+      .mockImplementation((arg) => component.storageKey)
+      .mockReturnValue('collapse');
     fixture.detectChanges();
 
     expect(window.localStorage.getItem).toHaveBeenCalled();
@@ -73,9 +77,9 @@ describe('AccordionComponent', () => {
     const component = fixture.componentInstance;
 
     component.storageKey = undefined;
-    
+
     // let mockFunction = jest.fn().mockName('setItem');
-    window.localStorage.setItem = jest.fn().mockName('setItem')
+    window.localStorage.setItem = jest.fn().mockName('setItem');
     component.onSelectionChanged({ removedItems: [] });
     fixture.detectChanges();
 
@@ -88,7 +92,7 @@ describe('AccordionComponent', () => {
 
     component.storageKey = 'storage-key';
     // let mockFunction = jest.fn().mockName('setItem');
-    window.localStorage.setItem = jest.fn().mockName('setItem')
+    window.localStorage.setItem = jest.fn().mockName('setItem');
     component.onSelectionChanged({ removedItems: [] });
     fixture.detectChanges();
 
@@ -100,8 +104,7 @@ describe('AccordionComponent', () => {
     const component = fixture.componentInstance;
 
     component.storageKey = 'storage-key';
-    window.localStorage.setItem = jest.fn().mockName('setItem')
-    
+    window.localStorage.setItem = jest.fn().mockName('setItem');
 
     component.onSelectionChanged({ removedItems: [{}] });
     fixture.detectChanges();

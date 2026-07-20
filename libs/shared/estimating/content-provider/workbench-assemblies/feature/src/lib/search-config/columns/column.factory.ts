@@ -34,7 +34,9 @@ export class ColumnFactory {
             case AssemblyType.Length:
               return this.translocoService.translate(`${this.translationScope.scope}.designation.assemblyType.length`);
             case AssemblyType.LengthAndCount:
-              return this.translocoService.translate(`${this.translationScope.scope}.designation.assemblyType.countAndLength`);
+              return this.translocoService.translate(
+                `${this.translationScope.scope}.designation.assemblyType.countAndLength`
+              );
             default:
               return assemblyType?.toString() || '';
           }

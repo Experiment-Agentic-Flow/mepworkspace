@@ -1,4 +1,4 @@
-import * as MepChatBotActions from "./mep-chat-bot.actions";
+import * as MepChatBotActions from './mep-chat-bot.actions';
 
 describe('Mep Chat Bot Actions', () => {
   it('should return open chat bot action', () => {
@@ -21,12 +21,12 @@ describe('Mep Chat Bot Actions', () => {
     expect(action.type).toEqual('[ChatBot] Initialize Session Success');
   });
 
-   it('should return initialize session failure action', () => {
+  it('should return initialize session failure action', () => {
     const action = new MepChatBotActions.InitializeSessionFailure(undefined);
     expect(action.type).toEqual('[ChatBot] Initialize Session Failure');
   });
 
-   it('should return session started action', () => {
+  it('should return session started action', () => {
     const action = new MepChatBotActions.SessionStarted();
     expect(action.type).toEqual('[ChatBot] Session Started');
   });
@@ -41,7 +41,7 @@ describe('Mep Chat Bot Actions', () => {
     expect(action.type).toEqual('[ChatBot] Refresh Session Success');
   });
 
-   it('should return refresh session failure action', () => {
+  it('should return refresh session failure action', () => {
     const action = new MepChatBotActions.RefreshSessionFailure(undefined);
     expect(action.type).toEqual('[ChatBot] Refresh Session Failure');
   });

@@ -20,8 +20,7 @@ describe('TakeoffOrchestratorDataAccessStateService', () => {
     currentAnnotation$: of({ id: '12345' }),
   };
 
-  const wbsFacadeStub = <any>{
-  };
+  const wbsFacadeStub = <any>{};
 
   beforeEach(() => {
     TestBed.configureTestingModule({

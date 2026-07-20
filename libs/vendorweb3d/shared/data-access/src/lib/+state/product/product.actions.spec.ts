@@ -17,7 +17,7 @@ describe('Product Actions', () => {
           {
             fileName: 'Test name',
             image: 'Test image',
-            fileType: 'Test type'
+            fileType: 'Test type',
           },
         ],
         id: 1,
@@ -28,8 +28,8 @@ describe('Product Actions', () => {
         productLine: 'Test product line',
         downloadPath: {
           advanced: '',
-          basic: ''
-        }
+          basic: '',
+        },
       };
       const action = ProductActions.loadProductDetailsSuccess({ productDetails: result });
 

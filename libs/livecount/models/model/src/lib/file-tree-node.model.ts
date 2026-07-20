@@ -16,4 +16,3 @@ export interface VersionTreeNode extends Omit<FileTreeNode, 'items'> {
   /** Tooltip text explaining why this version is disabled. */
   disableInfo?: string;
 }
-

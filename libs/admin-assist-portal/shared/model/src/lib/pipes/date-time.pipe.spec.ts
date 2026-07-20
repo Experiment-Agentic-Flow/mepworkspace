@@ -1,4 +1,4 @@
-import { CustomTimeFormatPipe } from "./date-time.pipe";
+import { CustomTimeFormatPipe } from './date-time.pipe';
 
 describe('DateTimeFormatPipe', () => {
   let pipe: CustomTimeFormatPipe;

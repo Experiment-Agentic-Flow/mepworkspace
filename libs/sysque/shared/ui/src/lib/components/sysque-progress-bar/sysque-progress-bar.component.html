@@ -5,8 +5,7 @@
         <div class="pb-c-s4">
           <div class="pb-c-s6">
             <img class="ticons" alt="info" src="assets/img/Information.png" />
-            <div class="pb-c-s7">
-            </div>
+            <div class="pb-c-s7"></div>
           </div>
         </div>
         <div class="pb-c-s5">
@@ -20,8 +19,7 @@
       </div>
     </div>
   </div>
-  <div class="bar-p" [ngClass]="{'disabled': isDisabled}">
-    <dx-progress-bar [min]="0" [max]="99" [value]="value" [statusFormat]="format">
-    </dx-progress-bar>
+  <div class="bar-p" [ngClass]="{ disabled: isDisabled }">
+    <dx-progress-bar [min]="0" [max]="99" [value]="value" [statusFormat]="format"> </dx-progress-bar>
   </div>
 </div>

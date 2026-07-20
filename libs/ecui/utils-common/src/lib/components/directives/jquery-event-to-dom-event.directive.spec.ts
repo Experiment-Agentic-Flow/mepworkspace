@@ -42,7 +42,8 @@ describe('JQueryEventToDomEventDirective', () => {
   });
 
   describe('ngOnDestroy', () => {
-    it('ngOnDestroy', () => { // COVERAGE_ONLY
+    it('ngOnDestroy', () => {
+      // COVERAGE_ONLY
       subject.eventName = 'test,2';
       subject.ngOnDestroy();
 

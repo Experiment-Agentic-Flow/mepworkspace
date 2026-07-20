@@ -1,16 +1,24 @@
-import { TestBed } from "@angular/core/testing";
-import { Store } from "@ngrx/store";
-import { EMPTY, ReplaySubject } from "rxjs";
+import { TestBed } from '@angular/core/testing';
+import { Store } from '@ngrx/store';
+import { EMPTY, ReplaySubject } from 'rxjs';
 import { getTestScheduler, hot } from 'jasmine-marbles';
-import { AdminAssistFacade } from "./admin-assist.facade";
-import { LoadDistributorSummary, SearchDistributorBranches, ResetSearchResultsCache, LoadCompanyDetail, ResetSearchRequestCache, ExtractReport, FilterIntegratedDistributors } from "./admin-assist.actions";
-import { adminAssistQuery } from "./admin-assist.selector";
-import { provideMockActions } from "@ngrx/effects/testing";
-import * as AdminAssistActions from "./admin-assist.actions";
+import { AdminAssistFacade } from './admin-assist.facade';
+import {
+  LoadDistributorSummary,
+  SearchDistributorBranches,
+  ResetSearchResultsCache,
+  LoadCompanyDetail,
+  ResetSearchRequestCache,
+  ExtractReport,
+  FilterIntegratedDistributors,
+} from './admin-assist.actions';
+import { adminAssistQuery } from './admin-assist.selector';
+import { provideMockActions } from '@ngrx/effects/testing';
+import * as AdminAssistActions from './admin-assist.actions';
 
 describe('AdminAssistFacade', () => {
   let actions$: ReplaySubject<any>;
-  
+
   beforeEach(() => {
     actions$ = new ReplaySubject();
 
@@ -131,11 +139,15 @@ describe('AdminAssistFacade', () => {
     jest
       .spyOn(storeStub, 'select')
       .mockImplementation((selector: any) =>
-        selector === adminAssistQuery.getFilteredIntegratedDistributors ? hot('a', { a: 'filtered integrated distributors' }) : hot('-')
+        selector === adminAssistQuery.getFilteredIntegratedDistributors
+          ? hot('a', { a: 'filtered integrated distributors' })
+          : hot('-')
       );
 
     const component = TestBed.inject(AdminAssistFacade);
-    expect(component.filteredIntegratedDistributors$).toBeObservable(hot('a', { a: 'filtered integrated distributors' }));
+    expect(component.filteredIntegratedDistributors$).toBeObservable(
+      hot('a', { a: 'filtered integrated distributors' })
+    );
   });
 
   it('should provide the company search request object from the store session', () => {

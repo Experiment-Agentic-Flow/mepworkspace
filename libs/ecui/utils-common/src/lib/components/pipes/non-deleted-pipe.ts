@@ -1,4 +1,4 @@
-import { Pipe, PipeTransform } from "@angular/core";
+import { Pipe, PipeTransform } from '@angular/core';
 
 @Pipe({ name: 'nonDeleted' })
 export class NonDeletedPipe implements PipeTransform {
@@ -6,7 +6,7 @@ export class NonDeletedPipe implements PipeTransform {
     if (!items) {
       return [];
     }
-    return items.filter(item => (property ? this.getPropertyValue(item, property) : item.isDeleted) !== true);
+    return items.filter((item) => (property ? this.getPropertyValue(item, property) : item.isDeleted) !== true);
   }
 
   getPropertyValue(item, property) {

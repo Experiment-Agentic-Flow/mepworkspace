@@ -21,7 +21,7 @@ import { from, of } from 'rxjs';
 @Injectable()
 export class ApplyIdEffects {
   constructor(
-    private readonly actions$: Actions, 
+    private readonly actions$: Actions,
     private backendService: BackendService
   ) {}
 
@@ -39,9 +39,9 @@ export class ApplyIdEffects {
     return this.actions$.pipe(
       ofType(ValidateSelection),
       concatMap(() =>
-        this.backendService.validateSelection().pipe(
-          map((data) => data && ValidateSelectionSuccess({ response: data }))
-        )
+        this.backendService
+          .validateSelection()
+          .pipe(map((data) => data && ValidateSelectionSuccess({ response: data })))
       )
     );
   });

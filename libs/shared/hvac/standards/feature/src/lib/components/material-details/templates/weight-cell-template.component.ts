@@ -7,11 +7,11 @@ import { DxTemplateModule } from 'devextreme-angular/core';
   selector: 'mep-weight-cell-template',
   template: `
     <div
-      *dxTemplate="let cell of 'weightTemplate'" 
+      *dxTemplate="let cell of 'weightTemplate'"
       [attr.data-test-row]="cell.rowIndex"
       [attr.data-test-field]="cell.column.dataField"
     >
-    {{ formatWeight(cell.data[cell.column.dataField]) }}
+      {{ formatWeight(cell.data[cell.column.dataField]) }}
     </div>
   `,
   standalone: true,
@@ -26,7 +26,6 @@ export class WeightCellTemplateComponent extends BaseCellTemplateComponent {
   }
 
   formatWeight = (value) => {
-
     return this.unitConversionService.convertToLocaleNumberFormat(value, MeasurementType.MassPerArea);
-  }
+  };
 }

@@ -11,6 +11,6 @@ import { SysqueOptionsLineComponent } from './sysque-options-line.component';
   declarations: [SysqueOptionsLineComponent],
   imports: [CommonModule, FormsModule],
   exports: [SysqueOptionsLineComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class SysqueOptionsLineModule {}

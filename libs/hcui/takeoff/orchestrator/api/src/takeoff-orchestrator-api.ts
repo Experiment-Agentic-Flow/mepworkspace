@@ -40,6 +40,6 @@ export abstract class TakeoffOrchestratorApi {
     drawingId: string;
     annotationGroupsToSave?: AnnotationGroup[];
   });
-  
+
   abstract setTakeoffAnnotationGroups(annotationGroups: TakeoffAnnotationGroup[]);
 }

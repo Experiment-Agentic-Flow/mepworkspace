@@ -16,13 +16,13 @@ Mark a Spec document as rejected with a categorized reason, recording the reject
 
 **`--reason` codes**:
 
-| Code | When to use |
-|------|-------------|
-| `wrong-requirements` | The spec misunderstood or misrepresented the Jira requirements |
-| `wrong-architecture` | The technical approach contradicts existing architecture or Nx patterns |
+| Code                  | When to use                                                               |
+| --------------------- | ------------------------------------------------------------------------- |
+| `wrong-requirements`  | The spec misunderstood or misrepresented the Jira requirements            |
+| `wrong-architecture`  | The technical approach contradicts existing architecture or Nx patterns   |
 | `wrong-api-contracts` | Endpoint paths, DTO shapes, or service names were incorrect or fabricated |
-| `missing-edge-cases` | Important acceptance criteria or edge cases were omitted |
-| `other` | None of the above — add `--comments` to explain |
+| `missing-edge-cases`  | Important acceptance criteria or edge cases were omitted                  |
+| `other`               | None of the above — add `--comments` to explain                           |
 
 **`--section <N>` (optional)**: Pin the rejection to a specific SPEC section. Valid values by spec type:
 
@@ -47,17 +47,19 @@ Omit if the rejection spans multiple sections, is unclear, or relates to the BRI
 2. **Read existing frontmatter**: Extract current values of `issueType`, `qualityScore`, `qualityBucket` if present.
 
 3. **Update Spec frontmatter**: Add or update the following fields in the YAML frontmatter block:
+
    ```yaml
    status: rejected
-   rejectedAt: {ISO-8601 timestamp}
-   rejectedReason: {reason-code}
-   rejectedSection: {section-number | null}
-   rejectedComments: {user-provided comments | null}
+   rejectedAt: { ISO-8601 timestamp }
+   rejectedReason: { reason-code }
+   rejectedSection: { section-number | null }
+   rejectedComments: { user-provided comments | null }
    ```
 
 4. **Append to metrics log**: Add a row to `docs/specs/METRICS.md` (create the file if it does not exist):
 
    **METRICS.md format** (if creating for the first time):
+
    ```markdown
    # Spec Quality Metrics
 
@@ -65,23 +67,24 @@ Omit if the rejection spans multiple sections, is unclear, or relates to the BRI
    Rejection reasons help identify which workflow steps produce the most rework.
 
    | Date | Key | Type | Status | Reason | Section | Score | Comments | WorkflowId |
-   |------|-----|------|--------|--------|---------|-------|----------|------------|
+   | ---- | --- | ---- | ------ | ------ | ------- | ----- | -------- | ---------- |
    ```
 
    **Row to append**:
+
    ```
    | {date} | {JIRA_KEY} | {issueType | unknown} | rejected | {reason-code} | {section-number | —} | {qualityScore | N/A} | {comments | —} | {workflowId from spec frontmatter | legacy} |
    ```
 
 5. **Surface remediation guidance** based on rejection reason:
 
-   | Reason | Suggested action | Harness guide to inspect |
-   |--------|-----------------|--------------------------|
-   | `wrong-requirements` | Re-run `/create-specs {KEY}` — the Jira Analyst may have missed requirements | `.github/agents/jira-analyst.agent.md` |
-   | `wrong-architecture` | Re-run `/create-specs {KEY}` — check Tech Researcher's scope-narrowing step | `.github/agents/tech-researcher-story.agent.md`, `.github/skills/nx-patterns/SKILL.md` |
-   | `wrong-api-contracts` | Re-run `/create-specs {KEY}` — ensure backend services are accessible for Swagger fetch | `.github/skills/specs-backend-validation-gate/SKILL.md` |
-   | `missing-edge-cases` | Re-run `/create-specs {KEY}` — review spec Acceptance Criteria against Jira ACs | `.github/skills/specs-generation-story/SKILL.md` |
-   | `other` | Review comments and decide whether to re-run or revise manually | Run `/review-harness-health` if pattern recurs |
+   | Reason                | Suggested action                                                                        | Harness guide to inspect                                                               |
+   | --------------------- | --------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+   | `wrong-requirements`  | Re-run `/create-specs {KEY}` — the Jira Analyst may have missed requirements            | `.github/agents/jira-analyst.agent.md`                                                 |
+   | `wrong-architecture`  | Re-run `/create-specs {KEY}` — check Tech Researcher's scope-narrowing step             | `.github/agents/tech-researcher-story.agent.md`, `.github/skills/nx-patterns/SKILL.md` |
+   | `wrong-api-contracts` | Re-run `/create-specs {KEY}` — ensure backend services are accessible for Swagger fetch | `.github/skills/specs-backend-validation-gate/SKILL.md`                                |
+   | `missing-edge-cases`  | Re-run `/create-specs {KEY}` — review spec Acceptance Criteria against Jira ACs         | `.github/skills/specs-generation-story/SKILL.md`                                       |
+   | `other`               | Review comments and decide whether to re-run or revise manually                         | Run `/review-harness-health` if pattern recurs                                         |
 
 6. **Confirm to user**:
    ```

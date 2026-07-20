@@ -18,7 +18,7 @@ import { HcuiCloseoutDataAccessModule } from '@hcworkspace/hcui/closeout/data-ac
     CommonModule,
     TranslocoModule,
     EffectsModule.forFeature([ExportEstimateEffects]),
-    HcuiCloseoutDataAccessModule
+    HcuiCloseoutDataAccessModule,
   ],
   providers: [
     {
@@ -31,7 +31,7 @@ import { HcuiCloseoutDataAccessModule } from '@hcworkspace/hcui/closeout/data-ac
     EstimateExportService,
     FinalPricingWorksheet,
     DrawingsWorksheet,
-    BomWorksheet
-  ]
+    BomWorksheet,
+  ],
 })
 export class HcuiEstimateExportDataAccessModule {}

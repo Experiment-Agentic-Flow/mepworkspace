@@ -36,11 +36,9 @@ import { ExportButtonComponent } from './components/export-button/export-button.
 import { SxuiUtilsCommonModule } from 'libs/sxui/utils-common/src';
 import { SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/content/unified-search/feature';
 import { AltItemsCustomCellTemplateComponent } from './search-config/templates/alt-items-custom-cell-template.component';
-import { SharedUserInterfaceMepSpinnerModule } from "@hcworkspace/shared/user-interface/mep-spinner";
-import { PriceRequestDetailsListResolverService } from "./services/price-request-details-list-resolver.service";
-import {
-  SharedUserInterfaceMepAppliedResultFilterModule
-} from "@hcworkspace/shared/user-interface/mep-applied-result-filter";
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { PriceRequestDetailsListResolverService } from './services/price-request-details-list-resolver.service';
+import { SharedUserInterfaceMepAppliedResultFilterModule } from '@hcworkspace/shared/user-interface/mep-applied-result-filter';
 
 export const JobAnalysisFeatureRoute: Route[] = [
   {

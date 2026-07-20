@@ -14,7 +14,7 @@ import { ScalesSettingsGridConfig } from './configuration/scales-settings-grid.c
   selector: 'mep-scales-settings',
   templateUrl: './scales-settings.component.html',
   styleUrls: ['./scales-settings.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class ScalesSettingsComponent implements OnInit {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;

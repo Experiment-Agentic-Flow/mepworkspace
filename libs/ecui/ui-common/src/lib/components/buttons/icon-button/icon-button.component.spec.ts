@@ -1,33 +1,30 @@
 import { SimpleChange, SimpleChanges, provideZoneChangeDetection } from '@angular/core';
-import { ComponentFixture, TestBed } from "@angular/core/testing";
-import { RouterTestingModule } from "@angular/router/testing";
-import { FieldPath } from "@hcworkspace/ecui/utils-common";
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { RouterTestingModule } from '@angular/router/testing';
+import { FieldPath } from '@hcworkspace/ecui/utils-common';
 
 import { KeyboardEventKey } from '../../common/keyboard';
-import { BaseButton } from "../base-button";
-import { IconButtonComponent } from "./icon-button.component";
-import { TestHelper } from "../../../test-helper";
+import { BaseButton } from '../base-button';
+import { IconButtonComponent } from './icon-button.component';
+import { TestHelper } from '../../../test-helper';
 
 describe(IconButtonComponent.name, () => {
   let component: IconButtonComponent;
   let fixture: ComponentFixture<IconButtonComponent>;
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [IconButtonComponent, RouterTestingModule],
-      providers: [
-        provideZoneChangeDetection()
-      ]
-    })
-      .compileComponents();
+      providers: [provideZoneChangeDetection()],
+    }).compileComponents();
   });
 
   beforeEach(() => {
     jest.resetAllMocks();
     fixture = TestBed.createComponent(IconButtonComponent);
     component = fixture.componentInstance;
-    component.id = "ib";
-    component.icon = "navigation:settings";
+    component.id = 'ib';
+    component.icon = 'navigation:settings';
     component.disabled = false;
     component.pressed = false;
     component.clickCount = 0;
@@ -88,11 +85,11 @@ describe(IconButtonComponent.name, () => {
     });
 
     it('should use explicit iconColor when iconColor input is provided', () => {
-      component.iconColor = "blue";
+      component.iconColor = 'blue';
 
       component.setRenderState();
 
-      expect(component.state.iconColor).toBe("blue");
+      expect(component.state.iconColor).toBe('blue');
     });
 
     it('should use default pressed color when button is pressed and no pressedColor is provided', () => {
@@ -105,29 +102,29 @@ describe(IconButtonComponent.name, () => {
 
     it('should use pressedColor when button is pressed and pressedColor is provided', () => {
       component.pressed = true;
-      component.pressedColor = "red";
+      component.pressedColor = 'red';
 
       component.setRenderState();
 
-      expect(component.state.iconColor).toBe("red");
+      expect(component.state.iconColor).toBe('red');
     });
 
     it('should use pressedTitle when button is pressed and pressedTitle is provided', () => {
       component.pressed = true;
-      component.pressedTitle = "hello";
+      component.pressedTitle = 'hello';
 
       component.setRenderState();
 
-      expect(component.state.title).toBe("hello");
+      expect(component.state.title).toBe('hello');
     });
 
     it('should use pressedIcon when button is pressed and pressedIcon is provided', () => {
       component.pressed = true;
-      component.pressedIcon = "yes";
+      component.pressedIcon = 'yes';
 
       component.setRenderState();
 
-      expect(component.state.iconName).toBe("yes");
+      expect(component.state.iconName).toBe('yes');
     });
 
     it('should use default disabled color when button is disabled and no disabledColor is provided', () => {
@@ -141,7 +138,7 @@ describe(IconButtonComponent.name, () => {
 
     it('should use provided disabledColor when button is disabled and disabledColor is provided', () => {
       component.disabled = true;
-      component.disabledColor = "#006638";
+      component.disabledColor = '#006638';
 
       component.setRenderState();
 
@@ -284,9 +281,9 @@ describe(IconButtonComponent.name, () => {
       const eventTab = { key: KeyboardEventKey.Tab } as KeyboardEvent;
 
       component.clickCount = 0;
-      component.onKeyUpItem(eventEnter, "");
-      component.onKeyUpItem(eventSpace, "");
-      component.onKeyUpItem(eventTab, "");
+      component.onKeyUpItem(eventEnter, '');
+      component.onKeyUpItem(eventSpace, '');
+      component.onKeyUpItem(eventTab, '');
 
       expect(component.clickCount).toBe(2);
     });
@@ -304,9 +301,9 @@ describe(IconButtonComponent.name, () => {
 
     it('should call setRenderState when pressed input changes', () => {
       const spy = jest.spyOn(component, 'setRenderState');
-      const pressedKey = FieldPath.nameof<IconButtonComponent>("pressed");
+      const pressedKey = FieldPath.nameof<IconButtonComponent>('pressed');
       const changes: SimpleChanges = {
-        [pressedKey]: new SimpleChange(false, true, false)
+        [pressedKey]: new SimpleChange(false, true, false),
       };
 
       component.ngOnChanges(changes);
@@ -317,9 +314,9 @@ describe(IconButtonComponent.name, () => {
     it('should clear focused and hovering when button becomes disabled', () => {
       component.focused = true;
       component.hovering = true;
-      const disabledKey = FieldPath.nameof<IconButtonComponent>("disabled");
+      const disabledKey = FieldPath.nameof<IconButtonComponent>('disabled');
       const changes: SimpleChanges = {
-        [disabledKey]: new SimpleChange(false, true, false)
+        [disabledKey]: new SimpleChange(false, true, false),
       };
 
       component.ngOnChanges(changes);
@@ -330,9 +327,9 @@ describe(IconButtonComponent.name, () => {
 
     it('should not clear focused when disabled changes from true to false', () => {
       component.focused = true;
-      const disabledKey = FieldPath.nameof<IconButtonComponent>("disabled");
+      const disabledKey = FieldPath.nameof<IconButtonComponent>('disabled');
       const changes: SimpleChanges = {
-        [disabledKey]: new SimpleChange(true, false, false)
+        [disabledKey]: new SimpleChange(true, false, false),
       };
 
       component.ngOnChanges(changes);
@@ -355,7 +352,11 @@ describe(IconButtonComponent.name, () => {
 
   describe('onKeyPress', () => {
     it('should prevent default and stop propagation when Space key is pressed', () => {
-      const event = { key: KeyboardEventKey.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+      const event = {
+        key: KeyboardEventKey.Space,
+        preventDefault: () => {},
+        stopPropagation: () => {},
+      } as KeyboardEvent;
       jest.spyOn(event, 'preventDefault');
       jest.spyOn(event, 'stopPropagation');
 
@@ -366,7 +367,11 @@ describe(IconButtonComponent.name, () => {
     });
 
     it('should prevent default and stop propagation when Enter key is pressed', () => {
-      const event = { key: KeyboardEventKey.Enter, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+      const event = {
+        key: KeyboardEventKey.Enter,
+        preventDefault: () => {},
+        stopPropagation: () => {},
+      } as KeyboardEvent;
       jest.spyOn(event, 'preventDefault');
       jest.spyOn(event, 'stopPropagation');
 
@@ -377,7 +382,7 @@ describe(IconButtonComponent.name, () => {
     });
 
     it('should not prevent default or stop propagation when Tab key is pressed', () => {
-      const event = { key: KeyboardEventKey.Tab, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+      const event = { key: KeyboardEventKey.Tab, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
       jest.spyOn(event, 'preventDefault');
       jest.spyOn(event, 'stopPropagation');
 
@@ -387,5 +392,4 @@ describe(IconButtonComponent.name, () => {
       expect(event.stopPropagation).not.toHaveBeenCalled();
     });
   });
-
 });

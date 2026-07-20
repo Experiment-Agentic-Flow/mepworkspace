@@ -21,7 +21,7 @@ describe('SelectEstimateComponent', () => {
       { id: 'id-1', name: 'First Estimate' },
       { id: 'id-2', name: 'Estimate 2' },
     ] as Estimate[]);
-    
+
     const authenticateApiStub = {
       userId$: EMPTY,
     };
@@ -40,10 +40,10 @@ describe('SelectEstimateComponent', () => {
       ],
       declarations: [SelectEstimateComponent],
       providers: [
-        { provide: AuthenticateApi, useFactory: () => authenticateApiStub},
+        { provide: AuthenticateApi, useFactory: () => authenticateApiStub },
         { provide: HcuiEstimatesFacade, useFactory: () => estimateFacade },
         provideNgReflectAttributes(),
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 

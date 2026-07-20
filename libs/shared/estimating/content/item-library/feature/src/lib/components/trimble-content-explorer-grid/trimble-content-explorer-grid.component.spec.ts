@@ -132,7 +132,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
         { provide: TrimbleContentExplorerHelperService, useValue: trimbleContentExplorerHelperService },
         { provide: MEPGridHelperService, useValue: mepGridHelperService },
         { provide: Renderer2, useValue: renderer2 },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     })
       .overrideProvider(TrimbleContentExplorerGridColumnDefinition, {

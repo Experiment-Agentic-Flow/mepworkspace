@@ -1,13 +1,15 @@
 import { TestBed } from '@angular/core/testing';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
-import { ComponentSearchConfigFactory, TopazComponentSearchConfig } from '@hcworkspace/shared/estimating/content-provider/topaz-component/feature';
+import {
+  ComponentSearchConfigFactory,
+  TopazComponentSearchConfig,
+} from '@hcworkspace/shared/estimating/content-provider/topaz-component/feature';
 import { TopazComponentProvider } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { TrimbleContentExplorerSearchConfigFactory } from './trimble-content-explorer-search-config.factory';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-
 
 describe('TrimbleContentExplorerSearchConfigFactory', () => {
   let featureFlagsApi;
@@ -36,13 +38,12 @@ describe('TrimbleContentExplorerSearchConfigFactory', () => {
   it('should return the UK config when UK license is used', () => {
     const componentConfig = { providerKey: 'TopazComponent' } as TopazComponentSearchConfig;
     const componentSearchConfigFactory = TestBed.inject(ComponentSearchConfigFactory);
-    jest.spyOn(componentSearchConfigFactory, 'getSearchConfig')
-      .mockImplementation((provider, laborUnits) => {
-        if (provider === TopazComponentProvider.UK && laborUnits === LaborUnits.TrimbleLabor) {
-          return of(componentConfig);
-        }
-        return EMPTY;
-      });
+    jest.spyOn(componentSearchConfigFactory, 'getSearchConfig').mockImplementation((provider, laborUnits) => {
+      if (provider === TopazComponentProvider.UK && laborUnits === LaborUnits.TrimbleLabor) {
+        return of(componentConfig);
+      }
+      return EMPTY;
+    });
 
     featureFlagsApi.isUkLicenseFlag$ = of(true);
 
@@ -58,13 +59,12 @@ describe('TrimbleContentExplorerSearchConfigFactory', () => {
   it('should return the NA config when UK license is not used', () => {
     const componentConfig = { providerKey: 'TopazComponent' } as TopazComponentSearchConfig;
     const componentSearchConfigFactory = TestBed.inject(ComponentSearchConfigFactory);
-    jest.spyOn(componentSearchConfigFactory, 'getSearchConfig')
-      .mockImplementation((provider, laborUnits) => {
-        if (provider === TopazComponentProvider.NA && laborUnits === LaborUnits.TrimbleLabor) {
-          return of(componentConfig);
-        }
-        return EMPTY;
-      });
+    jest.spyOn(componentSearchConfigFactory, 'getSearchConfig').mockImplementation((provider, laborUnits) => {
+      if (provider === TopazComponentProvider.NA && laborUnits === LaborUnits.TrimbleLabor) {
+        return of(componentConfig);
+      }
+      return EMPTY;
+    });
 
     featureFlagsApi.isUkLicenseFlag$ = of(false);
 
@@ -94,5 +94,4 @@ describe('TrimbleContentExplorerSearchConfigFactory', () => {
 
     expect(spy).toHaveBeenCalledTimes(1);
   });
-
 });

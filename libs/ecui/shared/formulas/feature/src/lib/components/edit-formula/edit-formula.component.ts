@@ -1,53 +1,73 @@
-import { Component, OnDestroy, OnInit, AfterViewChecked, AfterViewInit, ViewChild, ElementRef, signal } from '@angular/core';
+import {
+  Component,
+  OnDestroy,
+  OnInit,
+  AfterViewChecked,
+  AfterViewInit,
+  ViewChild,
+  ElementRef,
+  signal,
+} from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { ActivatedRoute } from '@angular/router';
-import { RepositoryByKey, TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
-import { ColumnInfo, DataType } from "@hcworkspace/ecui/utils-common-model";
+import { RepositoryByKey, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
+import { ColumnInfo, DataType } from '@hcworkspace/ecui/utils-common-model';
 import { Guid } from 'guid-typescript';
-import { FieldPath } from "@hcworkspace/ecui/utils-common";
-import { AutoCompleteComponent, EmptyStateData, TitleBarMode, TitleBarService } from "@hcworkspace/ecui/ui-common";
-import { TextInputComponent } from "@hcworkspace/ecui/ui-common";
-import { TextInputLogic } from "@hcworkspace/ecui/ui-common";
-import { DropdownItem } from "@hcworkspace/ecui/ui-common";
-import { MoreKeys } from "@hcworkspace/ecui/ui-common";
-import { FocusHelper } from "@hcworkspace/ecui/utils-common";
+import { FieldPath } from '@hcworkspace/ecui/utils-common';
+import { AutoCompleteComponent, EmptyStateData, TitleBarMode, TitleBarService } from '@hcworkspace/ecui/ui-common';
+import { TextInputComponent } from '@hcworkspace/ecui/ui-common';
+import { TextInputLogic } from '@hcworkspace/ecui/ui-common';
+import { DropdownItem } from '@hcworkspace/ecui/ui-common';
+import { MoreKeys } from '@hcworkspace/ecui/ui-common';
+import { FocusHelper } from '@hcworkspace/ecui/utils-common';
 import { BreadcrumbItem, BsConfirmModalComponent, ConfirmModalData } from '@hcworkspace/ecui/ui-common';
 import { FormulaDefinitionChanges } from '@hcworkspace/ecui/shared/formulas/model';
-import { FormulaRepository, FormulaEngineManager, VariableUtilities } from '@hcworkspace/ecui/shared/formulas/data-access';
+import {
+  FormulaRepository,
+  FormulaEngineManager,
+  VariableUtilities,
+} from '@hcworkspace/ecui/shared/formulas/data-access';
 import { CompiledFormulaResult } from '@hcworkspace/ecui/shared/formula-engine/data-access';
-import { SimpleColumnInfo } from "@hcworkspace/ecui/utils-common-model";
+import { SimpleColumnInfo } from '@hcworkspace/ecui/utils-common-model';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
-import { Formula, FormulaDto, FormulaMetaData, Variable, VariableChoice, FormulaTools} from '@hcworkspace/ecui/shared/formulas/model';
+import {
+  Formula,
+  FormulaDto,
+  FormulaMetaData,
+  Variable,
+  VariableChoice,
+  FormulaTools,
+} from '@hcworkspace/ecui/shared/formulas/model';
 
 @Component({
   selector: 'twineworkspace-edit-formula',
   templateUrl: './edit-formula.component.html',
   styleUrls: ['./edit-formula.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked, AfterViewInit {
-  @ViewChild("nameInput") nameInput: TextInputComponent;
-  @ViewChild("formulaUnitsCombo") formulaUnitsCombo: AutoCompleteComponent;
+  @ViewChild('nameInput') nameInput: TextInputComponent;
+  @ViewChild('formulaUnitsCombo') formulaUnitsCombo: AutoCompleteComponent;
   @ViewChild('formulaVariableDeleteConfirmModal') formulaVariableDeleteConfirmModal: BsConfirmModalComponent;
-  @ViewChild("rightPanelContainer", { static: false }) rightPanelContainer: ElementRef;
+  @ViewChild('rightPanelContainer', { static: false }) rightPanelContainer: ElementRef;
 
   focusHelper: FocusHelper;
   formulaId: string;
   formula: Formula;
   allFormulas: Formula[];
   formulaForCalculator: Formula;
-  nameLogic: TextInputLogic = new TextInputLogic();;
+  nameLogic: TextInputLogic = new TextInputLogic();
   private unsubscribe = new Subject<void>();
   breadcrumbItems: BreadcrumbItem[] = [];
   moreVariableMenuItems: DropdownItem[] = [];
   variables: Variable[] = [];
   variablesColumnInfos: ColumnInfo[] = [];
   //variablesColumnHeadersLogic: SortingColumnHeadersLogic<Variable>;
-  formulaDefinitionChanges : FormulaDefinitionChanges;
+  formulaDefinitionChanges: FormulaDefinitionChanges;
   showVariables = true;
   showEditVariablePanel = false;
   showFormula = true;
@@ -55,7 +75,7 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
 
   selectedVariable: Variable;
   selectedVariableIsNew = false;
-  editVariableId = "variable";
+  editVariableId = 'variable';
   emptyStateData: EmptyStateData;
   isVariableAddDisabled = false;
   nameMax = FormulaDto.constraints.name.maxLength;
@@ -65,7 +85,7 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
   private translationLanguageChanged: TranslationLanguageChanged;
   private variableUtilities: VariableUtilities;
   showTitleInTitleBar = true;
-  unitByCodeRepository = new RepositoryByKey<UnitWithCode>("code");
+  unitByCodeRepository = new RepositoryByKey<UnitWithCode>('code');
   private rightPanelHeight = signal(800);
 
   constructor(
@@ -74,7 +94,8 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
     private readonly formulaEngineManager: FormulaEngineManager,
     private translation: TranslocoService,
     private titleBarService: TitleBarService,
-    private route: ActivatedRoute) {
+    private route: ActivatedRoute
+  ) {
     this.variableUtilities = new VariableUtilities(translation);
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
     this.focusHelper = new FocusHelper();
@@ -85,9 +106,9 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
 
   setupTitleBarItem() {
     if (this.showTitleInTitleBar) {
-      const title = this.translation.translate("editFormula.title");
+      const title = this.translation.translate('editFormula.title');
       this.titleBarService.titleBarMode = TitleBarMode.Name;
-      this.titleBarService.setTitleBarItem({name: title, id: ""});
+      this.titleBarService.setTitleBarItem({ name: title, id: '' });
     }
   }
 
@@ -106,7 +127,7 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
     valueToTextMap?: any,
     displayAsIcon?: boolean
   ): ColumnInfo {
-    const columnInfo = new SimpleColumnInfo(fieldName, label, dataType, width, "", format);
+    const columnInfo = new SimpleColumnInfo(fieldName, label, dataType, width, '', format);
 
     columnInfo.label = label;
     columnInfo.valueToTextMap = valueToTextMap;
@@ -116,14 +137,48 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
   }
 
   createColumnInfos() {
-    const formatNumbers = "V8:Z-";
+    const formatNumbers = 'V8:Z-';
     this.variablesColumnInfos = [
-      this.createColumnInfo(FieldPath.nameof<Variable>("name"), this.CostLibraryTl("nameColumnLabel"), 130, DataType.String),
-      this.createColumnInfo(FieldPath.nameof<Variable>("unit"), this.CostLibraryTl("unitColumnLabel"), 30, DataType.String),
-      this.createColumnInfo(FieldPath.nameof<Variable>("initialValue"), this.CostLibraryTl("initialValueColumnLabel"), 30, DataType.Number, formatNumbers),
-      this.createColumnInfo(FieldPath.nameof<Variable>("minimum"), this.CostLibraryTl("minimumColumnLabel"), 30, DataType.Number, formatNumbers),
-      this.createColumnInfo(FieldPath.nameof<Variable>("maximum"), this.CostLibraryTl("maximumColumnLabel"), 30, DataType.Number, formatNumbers),
-      this.createColumnInfo(FieldPath.makeObjectPath(FieldPath.nameof<Variable>("choices"), "length"), this.CostLibraryTl("choicesColumnLabel"), 30, DataType.Number, formatNumbers)
+      this.createColumnInfo(
+        FieldPath.nameof<Variable>('name'),
+        this.CostLibraryTl('nameColumnLabel'),
+        130,
+        DataType.String
+      ),
+      this.createColumnInfo(
+        FieldPath.nameof<Variable>('unit'),
+        this.CostLibraryTl('unitColumnLabel'),
+        30,
+        DataType.String
+      ),
+      this.createColumnInfo(
+        FieldPath.nameof<Variable>('initialValue'),
+        this.CostLibraryTl('initialValueColumnLabel'),
+        30,
+        DataType.Number,
+        formatNumbers
+      ),
+      this.createColumnInfo(
+        FieldPath.nameof<Variable>('minimum'),
+        this.CostLibraryTl('minimumColumnLabel'),
+        30,
+        DataType.Number,
+        formatNumbers
+      ),
+      this.createColumnInfo(
+        FieldPath.nameof<Variable>('maximum'),
+        this.CostLibraryTl('maximumColumnLabel'),
+        30,
+        DataType.Number,
+        formatNumbers
+      ),
+      this.createColumnInfo(
+        FieldPath.makeObjectPath(FieldPath.nameof<Variable>('choices'), 'length'),
+        this.CostLibraryTl('choicesColumnLabel'),
+        30,
+        DataType.Number,
+        formatNumbers
+      ),
     ];
   }
 
@@ -163,34 +218,32 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
   init(formulaId: string) {
     this.formulaId = formulaId;
 
-    this.formulaRepository.getFormulas().subscribe(
-      (data) => {
-        this.allFormulas = data;
-        this.formula = this.allFormulas.find(f => f.id === formulaId);
-        if (this.formula) {
-          this.formula.variables.sort((a, b) => a.order - b.order);
-          if (this.formula.formulaDefinition === undefined) {
-            this.formula.formulaDefinition = "";
-          }
-
-          if (this.formula.formulaMetaData === undefined) {
-            this.formula.formulaMetaData = new FormulaMetaData();
-          }
-
-          this.nameLogic.setInitialValue(this.formula.name, false);
-          this.variables = this.formula.variables;
-
-          this.formulaForCalculator = this.getFormulaForCalculator();
-
-          //fix variableTypes from string to number
-          //TODO: fix this when we add specification variables feature (variableType = 1)
-          //this.formula.variables.forEach( v => v.variableType = 0); //0 is dimensional variable
-          this.formulaEngineManager.validateFormula(this.formula).subscribe(result => {
-            this.processValidateResult(result);
-          });
+    this.formulaRepository.getFormulas().subscribe((data) => {
+      this.allFormulas = data;
+      this.formula = this.allFormulas.find((f) => f.id === formulaId);
+      if (this.formula) {
+        this.formula.variables.sort((a, b) => a.order - b.order);
+        if (this.formula.formulaDefinition === undefined) {
+          this.formula.formulaDefinition = '';
         }
+
+        if (this.formula.formulaMetaData === undefined) {
+          this.formula.formulaMetaData = new FormulaMetaData();
+        }
+
+        this.nameLogic.setInitialValue(this.formula.name, false);
+        this.variables = this.formula.variables;
+
+        this.formulaForCalculator = this.getFormulaForCalculator();
+
+        //fix variableTypes from string to number
+        //TODO: fix this when we add specification variables feature (variableType = 1)
+        //this.formula.variables.forEach( v => v.variableType = 0); //0 is dimensional variable
+        this.formulaEngineManager.validateFormula(this.formula).subscribe((result) => {
+          this.processValidateResult(result);
+        });
       }
-    );
+    });
   }
 
   public CostLibraryTl(key: string): string {
@@ -201,19 +254,18 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
     this.nameLogic.validatorKey = () => this.validateNameKey();
     this.setBreadcrumbs();
 
-    this.route.params.pipe(takeUntil(this.unsubscribe)).subscribe(params => {
+    this.route.params.pipe(takeUntil(this.unsubscribe)).subscribe((params) => {
       const formulaId = params['formulaId'];
       if (formulaId) {
         this.init(formulaId);
       }
     });
 
-    this.unitRepository.getUnits().subscribe(units => {
+    this.unitRepository.getUnits().subscribe((units) => {
       //this.unitSearchProvider.setItems(units);
       this.units = units;
       this.unitByCodeRepository = this.unitRepository.getRepositoryByKey();
     });
-
 
     setTimeout(() => {
       if (this.nameInput && this.nameInput.input && this.nameInput.input.nativeElement) {
@@ -241,23 +293,28 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
 
   initializeEmptyState() {
     this.emptyStateData = new EmptyStateData();
-    this.emptyStateData.icon = "empty-variable-member.svg";
-    this.emptyStateData.title = this.translation.translate("editFormula.emptyCard.noVariable1");
-    this.emptyStateData.innerText = this.translation.translate("editFormula.emptyCard.noVariable2");
+    this.emptyStateData.icon = 'empty-variable-member.svg';
+    this.emptyStateData.title = this.translation.translate('editFormula.emptyCard.noVariable1');
+    this.emptyStateData.innerText = this.translation.translate('editFormula.emptyCard.noVariable2');
   }
-
 
   setBreadcrumbs() {
     this.breadcrumbItems = [];
-    this.breadcrumbItems.push(BreadcrumbItem.createRouteItem(this.translation.translate('formulas.breadcrumbTitle'), 'libraries/system-tables'));
-    this.breadcrumbItems.push(BreadcrumbItem.createRouteItem(this.translation.translate("formulas.breadcrumbTableName"), '/formulas/list'));
-    this.breadcrumbItems.push(BreadcrumbItem.createLabelItem(this.translation.translate('editFormula.breadcrumbFormula')));
+    this.breadcrumbItems.push(
+      BreadcrumbItem.createRouteItem(this.translation.translate('formulas.breadcrumbTitle'), 'libraries/system-tables')
+    );
+    this.breadcrumbItems.push(
+      BreadcrumbItem.createRouteItem(this.translation.translate('formulas.breadcrumbTableName'), '/formulas/list')
+    );
+    this.breadcrumbItems.push(
+      BreadcrumbItem.createLabelItem(this.translation.translate('editFormula.breadcrumbFormula'))
+    );
   }
 
   // for twineworkspace-edit-formula
   get formulaDefinition(): string {
     if (this.formula) {
-      return this.formula.formulaDefinition ? this.formula.formulaDefinition : "";
+      return this.formula.formulaDefinition ? this.formula.formulaDefinition : '';
     }
   }
 
@@ -276,7 +333,7 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
       return this.formula.unit;
     }
 
-    return "";
+    return '';
   }
 
   saveFormula() {
@@ -285,16 +342,15 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
 
     this.formulaRepository.add(this.formula).subscribe((resultDto) => {
       // nothing we need to do with this resultDto
-    }
-    );
+    });
   }
 
   changeFormulaName(name: string) {
     this.formula.name = name;
     const patch = new JsonPatch();
-    patch.replace("name", name);
+    patch.replace('name', name);
     this.formulaRepository.update(this.formulaId, patch).subscribe(
-      data => {
+      (data) => {
         //this.formula = data as FormulaDto;
       }
       // ,error => {
@@ -306,7 +362,7 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
   onChangeFormulaName() {
     const name = this.nameLogic.value;
 
-    if ( ! this.formula) {
+    if (!this.formula) {
       return;
     }
     //if name is not different, nothing to do
@@ -316,30 +372,35 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
 
     if (!name) {
       //the name is blank
-      this.nameLogic.errorCode = "fieldIsRequired";
+      this.nameLogic.errorCode = 'fieldIsRequired';
       this.nameInput.input.nativeElement.focus();
       return;
     } else if (this.nameLogic.value.length > this.nameMax) {
       this.nameLogic.errorCode = 'fieldMustBeFewerChars';
       this.nameLogic.errorArgs = { maxLength: this.nameMax };
       return;
-    } else if (this.allFormulas.some(f => f.name === name)) {
+    } else if (this.allFormulas.some((f) => f.name === name)) {
       //the name is not unique
-      this.nameLogic.errorCode = "formulaNameExists";
+      this.nameLogic.errorCode = 'formulaNameExists';
       this.nameInput.input.nativeElement.focus();
       return;
     } else {
-      this.nameLogic.errorCode = "";
+      this.nameLogic.errorCode = '';
     }
 
     this.changeFormulaName(name);
   }
 
   toStringSafe(value: any) {
-    return typeof value === "string" ? value : "";
+    return typeof value === 'string' ? value : '';
   }
 
-  onChangedVariableChoice(event: { code: number, fieldName: string; oldValue: string | number, newValue: string | number }) {
+  onChangedVariableChoice(event: {
+    code: number;
+    fieldName: string;
+    oldValue: string | number;
+    newValue: string | number;
+  }) {
     this.saveFormula();
   }
 
@@ -347,18 +408,18 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
     this.saveFormula();
   }
 
-  onAddedVariableChoice(event: VariableChoice ) {
+  onAddedVariableChoice(event: VariableChoice) {
     this.saveFormula();
   }
 
-  onDeletedVariableChoice(event: number ) {
+  onDeletedVariableChoice(event: number) {
     this.saveFormula();
   }
 
-  onChangedVariable(event: { fieldName: string, oldValue: string | number, newValue: string | number }) {
+  onChangedVariable(event: { fieldName: string; oldValue: string | number; newValue: string | number }) {
     let validate = false;
 
-    if ( ! this.formula) {
+    if (!this.formula) {
       return;
     }
 
@@ -372,15 +433,22 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
       const newName = this.toStringSafe(event.newValue);
 
       this.updateVariable = true;
-      this.formula.formulaDefinition = FormulaTools.updateDefinitionOnVariableRename(this.formula.variables, formulaNames, this.formula.formulaDefinition, this.formula.formulaMetaData, oldName, newName);
-      const variableIndex = this.formula.formulaMetaData.variablesUsed.findIndex(variable => variable === oldName);
+      this.formula.formulaDefinition = FormulaTools.updateDefinitionOnVariableRename(
+        this.formula.variables,
+        formulaNames,
+        this.formula.formulaDefinition,
+        this.formula.formulaMetaData,
+        oldName,
+        newName
+      );
+      const variableIndex = this.formula.formulaMetaData.variablesUsed.findIndex((variable) => variable === oldName);
       if (variableIndex > -1) {
         this.formula.formulaMetaData.variablesUsed[variableIndex] = newName;
       }
     } else if (event.fieldName === 'unit') {
       const oldUnit = this.toStringSafe(event.oldValue);
       const newUnit = this.toStringSafe(event.newValue);
-      if ( ! FormulaTools.unitTypesMatch(oldUnit, newUnit, this.units)) {
+      if (!FormulaTools.unitTypesMatch(oldUnit, newUnit, this.units)) {
         validate = true;
       }
       this.updateVariable = true;
@@ -390,10 +458,10 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
 
     this.formulaForCalculator = this.getFormulaForCalculator();
 
-    if ( ! validate) {
+    if (!validate) {
       this.saveFormula();
     } else {
-      this.formulaEngineManager.validateFormula(this.formula).subscribe(result => {
+      this.formulaEngineManager.validateFormula(this.formula).subscribe((result) => {
         this.processValidateResult(result);
         this.saveFormula();
       });
@@ -409,7 +477,9 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
 
     this.formula.formulaMetaData.isProcedure = result.isProcedure;
     if (result.errors?.length > 0) {
-      this.formula.formulaMetaData.errors = result.errors.map(e => FormulaEngineManager.errorMessagesToString(e, this.translation));
+      this.formula.formulaMetaData.errors = result.errors.map((e) =>
+        FormulaEngineManager.errorMessagesToString(e, this.translation)
+      );
       this.formula.formulaMetaData.hasDefinitionError = true;
     }
 
@@ -426,7 +496,7 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
     this.selectedVariable.minimum = 0;
     this.selectedVariable.maximum = 0;
 
-    this.selectedVariable.order = 1 + this.formula.variables.map(f => f.order).max();
+    this.selectedVariable.order = 1 + this.formula.variables.map((f) => f.order).max();
     this.formula.variables = [...this.formula.variables, this.selectedVariable];
     this.variables = [...this.formula.variables];
     this.showEditVariablePanel = true;
@@ -437,14 +507,14 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
     this.onFormulaDefinitionChanged(this.formulaDefinitionChanges);
   }
 
-  onVariableRowClick(event: {row: Variable}) {
+  onVariableRowClick(event: { row: Variable }) {
     this.selectedVariableIsNew = false;
     this.selectedVariable = event.row;
     this.showEditVariablePanel = true;
     this.showCalculatorPanel = false;
   }
 
-  moreMenuSelectedOnVariable(event: { row: Variable, menuItem: string }) {
+  moreMenuSelectedOnVariable(event: { row: Variable; menuItem: string }) {
     if (event.menuItem === MoreKeys.Delete) {
       this.deleteVariable(event.row);
     }
@@ -453,10 +523,10 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
   deleteVariable(variable: Variable) {
     if (variable) {
       const formulaMetaData = this.formula.formulaMetaData;
-      const variableHasDetail = (variable.note || variable.minimum || variable.initialValue || variable.maximum);
+      const variableHasDetail = variable.note || variable.minimum || variable.initialValue || variable.maximum;
       let variableInUse = false;
 
-      if (formulaMetaData.variablesUsed.find(name => name === variable.name)) {
+      if (formulaMetaData.variablesUsed.find((name) => name === variable.name)) {
         variableInUse = true;
       }
 
@@ -470,19 +540,19 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
   }
 
   showFormulaVariableDeleteConfirmModal(variableInUse: boolean) {
-    const messageKey = variableInUse ? "deleteConfirmationDescriptionInUse" : "deleteConfirmationDescription";
+    const messageKey = variableInUse ? 'deleteConfirmationDescriptionInUse' : 'deleteConfirmationDescription';
     if (this.formulaVariableDeleteConfirmModal) {
       const data = new ConfirmModalData();
       data.width = '500px';
 
       data.title = this.translation.translate('costLibrary.deleteVariableModalPopup.deleteConfirmationTitle');
-      data.paragraphs = [
-        this.translation.translate('costLibrary.deleteVariableModalPopup.' + messageKey)
-      ];
+      data.paragraphs = [this.translation.translate('costLibrary.deleteVariableModalPopup.' + messageKey)];
 
-      const keywordToType = this.translation.translate("libraries.systemLevelTables.modalPopup.keywordToType");
+      const keywordToType = this.translation.translate('libraries.systemLevelTables.modalPopup.keywordToType');
       data.confirmText = keywordToType;
-      data.inputLabel = this.translation.translate('libraries.systemLevelTables.modalPopup.deleteText', { keywordToType: keywordToType });
+      data.inputLabel = this.translation.translate('libraries.systemLevelTables.modalPopup.deleteText', {
+        keywordToType: keywordToType,
+      });
 
       data.cancelText = this.translation.translate('cancel');
       data.okText = this.translation.translate('delete');
@@ -502,7 +572,7 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
   }
 
   handleVariableDelete(variable: Variable) {
-    if ( ! this.formula) {
+    if (!this.formula) {
       return;
     }
 
@@ -511,8 +581,19 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
     let validate = false;
 
     if (variable.name) {
-      const replacementName = (this.translation.translate("costLibrary.variables.deletedNamePrefix").trim() + "_" + variable.name).toIdentifier();
-      definition = FormulaTools.updateDefinitionOnVariableDelete(this.formula.variables, formulaNames, this.formula.formulaDefinition, this.formula.formulaMetaData, variable.name, replacementName);
+      const replacementName = (
+        this.translation.translate('costLibrary.variables.deletedNamePrefix').trim() +
+        '_' +
+        variable.name
+      ).toIdentifier();
+      definition = FormulaTools.updateDefinitionOnVariableDelete(
+        this.formula.variables,
+        formulaNames,
+        this.formula.formulaDefinition,
+        this.formula.formulaMetaData,
+        variable.name,
+        replacementName
+      );
     }
 
     if (this.formula.formulaDefinition !== definition) {
@@ -540,7 +621,7 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
     this.formulaForCalculator = this.getFormulaForCalculator();
 
     if (validate) {
-      this.formulaEngineManager.validateFormula(this.formula).subscribe(result => {
+      this.formulaEngineManager.validateFormula(this.formula).subscribe((result) => {
         this.processValidateResult(result);
         this.saveFormula();
       });
@@ -608,7 +689,7 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
       }
 
       if (changed || this.formula?.formulaMetaData?.hasDefinitionError) {
-        this.formulaEngineManager.validateFormula(this.formula).subscribe(result => {
+        this.formulaEngineManager.validateFormula(this.formula).subscribe((result) => {
           this.processValidateResult(result);
           this.saveFormula();
           this.formulaForCalculator = this.getFormulaForCalculator();

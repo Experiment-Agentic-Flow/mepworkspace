@@ -29,22 +29,20 @@ export class SearchBarComponent implements OnInit, OnDestroy {
   @Output() startSearch = new EventEmitter<string>();
   @Output() suggestionSelected = new EventEmitter<{ suggestion: string }>();
   @Output() findProductSuggestions = new EventEmitter<string>();
- 
+
   showSuggestions = false;
   suggestions: string[] = [];
   searchInput$ = new Subject<string>();
 
   private readonly unsubscribe$ = new Subject<void>();
 
-  constructor(
-    private readonly searchFacade: Vendorweb3dSearchFacade,
-  ) {}
+  constructor(private readonly searchFacade: Vendorweb3dSearchFacade) {}
 
   ngOnInit(): void {
     this.showSuggestions = false;
-    
-    if(!this.filters && !this.filtersState) {
-      // this is the only way to get filters by calling loadProducts(), it will return the first page 
+
+    if (!this.filters && !this.filtersState) {
+      // this is the only way to get filters by calling loadProducts(), it will return the first page
       // with one item and the filters collection
       this.searchFacade.loadProducts(SearchLoadTypes.New, '', 1, 1);
       this.subscribeToFilters();
@@ -54,13 +52,13 @@ export class SearchBarComponent implements OnInit, OnDestroy {
       .pipe(
         debounceTime(300),
         distinctUntilChanged(),
-        filter(userInput => userInput.length >= 3),
+        filter((userInput) => userInput.length >= 3),
         takeUntil(this.unsubscribe$)
       )
-      .subscribe(userInput => {
+      .subscribe((userInput) => {
         this.findSuggestionsProcess(userInput);
       });
-  } 
+  }
 
   subscribeToFilters(): void {
     this.searchFacade.filtersState$.pipe(takeUntil(this.unsubscribe$)).subscribe((filtersState) => {
@@ -106,9 +104,9 @@ export class SearchBarComponent implements OnInit, OnDestroy {
     // clean up user input: keep only alphanumeric characters, hyphens, underscores, and hashes
     userInput = this.sanitizeUserInput(userInput);
 
-    Object.values(this.filters ?? {}).forEach(subFilters => {
+    Object.values(this.filters ?? {}).forEach((subFilters) => {
       if (Array.isArray(subFilters)) {
-        subFilters.forEach(item => {
+        subFilters.forEach((item) => {
           if (
             item.name?.toLowerCase().startsWith(userInput.toLowerCase()) ||
             item.value?.toLowerCase().startsWith(userInput.toLowerCase())
@@ -126,7 +124,7 @@ export class SearchBarComponent implements OnInit, OnDestroy {
     // limit results to 10 suggestions
     this.suggestions = this.suggestions.slice(0, 10);
 
-    if(!this.suggestions.length) {
+    if (!this.suggestions.length) {
       // find suggestions in product if there are no filters available
       this.findProductSuggestions.emit(userInput);
     }
@@ -142,4 +140,3 @@ export class SearchBarComponent implements OnInit, OnDestroy {
     this.unsubscribe$.next();
   }
 }
-

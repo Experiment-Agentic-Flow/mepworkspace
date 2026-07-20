@@ -33,9 +33,7 @@ describe('AddImageWithoutConnectComponent', () => {
         MockComponent(LinkEstimateWithoutProjectComponent),
         AddImageWithoutConnectComponent,
       ],
-      providers: [{ provide: EstimatesFacade, useValue: estimatesFacade },
-        provideZoneChangeDetection()
-      ],
+      providers: [{ provide: EstimatesFacade, useValue: estimatesFacade }, provideZoneChangeDetection()],
     }).compileComponents();
   });
 

@@ -1,4 +1,4 @@
-import { Component } from "@angular/core";
+import { Component } from '@angular/core';
 
 /**
  * Represents a header for a section of a page.
@@ -13,11 +13,8 @@ import { Component } from "@angular/core";
  * Action buttons: .section-actions
  */
 @Component({
-  selector: "section-header",
-  templateUrl: "./section-header.component.html",
-  styleUrls: [
-    "./section-header.component.css"
-  ]
+  selector: 'section-header',
+  templateUrl: './section-header.component.html',
+  styleUrls: ['./section-header.component.css'],
 })
-export class SectionHeaderComponent {
-}
+export class SectionHeaderComponent {}

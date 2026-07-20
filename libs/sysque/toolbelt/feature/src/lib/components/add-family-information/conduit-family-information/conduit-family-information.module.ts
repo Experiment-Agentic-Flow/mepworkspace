@@ -39,9 +39,9 @@ const routes: Routes = [{ path: 'dialog/conduit-family-information-dialog', comp
     CreateServiceTypeModule,
     DeleteServiceTypeModule,
     SysqueContextMenuModule,
-    RouterModule.forChild(routes)
+    RouterModule.forChild(routes),
   ],
   exports: [ConduitFamilyInformation],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class ConduitFamilyInformationModule {}

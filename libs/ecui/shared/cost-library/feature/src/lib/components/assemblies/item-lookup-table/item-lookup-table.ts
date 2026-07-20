@@ -1,24 +1,28 @@
-import { FieldPath } from "@hcworkspace/ecui/utils-common";
-import { Variable } from "@hcworkspace/ecui/shared/formulas/model";
-import { AssemblyMember, AssemblyMemberItem, AssemblyMemberItemSpecification } from "@hcworkspace/ecui/shared/cost-library/data-access";
-import { ItemLookupTableRow } from "./item-lookup-table-row";
-import { ItemLookupTableVariableCell } from "./item-lookup-table-variable-cell";
+import { FieldPath } from '@hcworkspace/ecui/utils-common';
+import { Variable } from '@hcworkspace/ecui/shared/formulas/model';
+import {
+  AssemblyMember,
+  AssemblyMemberItem,
+  AssemblyMemberItemSpecification,
+} from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { ItemLookupTableRow } from './item-lookup-table-row';
+import { ItemLookupTableVariableCell } from './item-lookup-table-variable-cell';
 
 export class ItemLookupTable {
-  static typeId = "itemLookupTableTypeId";
+  static typeId = 'itemLookupTableTypeId';
   public typeId = ItemLookupTable.typeId;
-  public id : string; // satisfy ViewRecParent
-  public name : string; // satisfy ViewRecParent
+  public id: string; // satisfy ViewRecParent
+  public name: string; // satisfy ViewRecParent
 
   public itemId: string;
   public tableRows: ItemLookupTableRow[];
   public variables: Variable[];
-  
+
   constructor() {
-    this.id = "itemLookupTableId";
-    this.name = ItemLookupTable.name;     
+    this.id = 'itemLookupTableId';
+    this.name = ItemLookupTable.name;
     this.tableRows = [];
-    this.variables = [];    
+    this.variables = [];
   }
 
   public getAllChildren() {
@@ -54,9 +58,7 @@ export class ItemLookupTable {
     return true;
   }
 
-  public loadIntoAssemblyMember(
-    assemblyMember: AssemblyMember
-  ) {
+  public loadIntoAssemblyMember(assemblyMember: AssemblyMember) {
     assemblyMember.items = [];
 
     // for each row, convert the assigned cost library items to an AssemblyMemberItem to put into the AssemblyMember
@@ -76,16 +78,16 @@ export class ItemLookupTable {
           spec.variableName = variableCell.variableName;
           item.specifications.push(spec);
         });
-        
+
         assemblyMember.items.push(item);
       }
     });
   }
 
   public loadFromAssemblyMember(
-    assemblyMember: AssemblyMember, 
-    variables: Variable[], 
-    costLibraryItems: { id: string, code: string, description: string }[]
+    assemblyMember: AssemblyMember,
+    variables: Variable[],
+    costLibraryItems: { id: string; code: string; description: string }[]
   ) {
     const allVariablesWithChoices = variables.filter((variable) => variable.choices?.length > 0);
 
@@ -95,7 +97,7 @@ export class ItemLookupTable {
       assemblyMember.lookupVariables.forEach((variableName) => {
         const variable = allVariablesWithChoices.find((v) => v.name === variableName);
         if (variable) {
-          this.variables.push(variable);      
+          this.variables.push(variable);
         }
       });
     }
@@ -117,7 +119,7 @@ export class ItemLookupTable {
         const cell = new ItemLookupTableVariableCell();
         row.variableCells.push(cell);
       });
-      
+
       this.tableRows.push(row);
     }
 
@@ -128,7 +130,7 @@ export class ItemLookupTable {
     let rowIndex = 0;
     let repeatcount = 1;
     specVariablesReversed.forEach((sv, svIndex) => {
-      const cellIndex = specVariablesReversed.length-svIndex-1;
+      const cellIndex = specVariablesReversed.length - svIndex - 1;
       rowIndex = 0;
       while (rowIndex < totalNumberOrRows) {
         sv.choices.forEach((svc) => {
@@ -160,7 +162,7 @@ export class ItemLookupTable {
               rowsThatMatch.push(row);
             }
           });
-          
+
           // if there is more than one specification variable, we will loop through on the restricted set of rows
           rows = rowsThatMatch;
         });
@@ -175,5 +177,5 @@ export class ItemLookupTable {
         }
       });
     });
-  }  
+  }
 }

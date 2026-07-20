@@ -5,25 +5,17 @@ import { By } from '@angular/platform-browser';
 import { MEPTemplateDirective } from './mep-template.directive';
 
 @Component({
-  template: `
-      <div *mepTemplate="let data of 'customTemplate'"></div>
-    `,
-  standalone: false
+  template: ` <div *mepTemplate="let data of 'customTemplate'"></div> `,
+  standalone: false,
 })
 class WrapperComponent {}
 describe('MEPTemplateDirective', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [CommonModule],
-      declarations: [
-        WrapperComponent,
-        MEPTemplateDirective,
-      ],
-      providers: [
-        provideZoneChangeDetection()
-      ]
-    })
-    .compileComponents();
+      declarations: [WrapperComponent, MEPTemplateDirective],
+      providers: [provideZoneChangeDetection()],
+    }).compileComponents();
   }));
 
   it('should create', () => {

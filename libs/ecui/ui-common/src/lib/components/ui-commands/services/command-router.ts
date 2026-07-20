@@ -1,22 +1,22 @@
 ﻿// code copied from the retired MasterCommandExecuter, which was a lousy name
 // Contact Dan Roberts for further details.
 
-import { Injectable } from '@angular/core'
-import { TwineException } from "@hcworkspace/ecui/utils-common";
-import { CommandExecuter } from './command-executer'
-import { CommandNameMap } from './command-name-map'
-import { Subject } from "rxjs";
+import { Injectable } from '@angular/core';
+import { TwineException } from '@hcworkspace/ecui/utils-common';
+import { CommandExecuter } from './command-executer';
+import { CommandNameMap } from './command-name-map';
+import { Subject } from 'rxjs';
 import { CommandState } from './command-state';
 
 // This is a first pass at a central command router. Components that are available for "commanding" using standard
 // two part dotted commands (like "spreadsheet.HideColumn") can register a CommandExecuter here to process commands
 // At some point may wrap this around the messaging service.
 
-@Injectable({ providedIn: "root" })
+@Injectable({ providedIn: 'root' })
 export class CommandRouter {
   private _subExecuters: Object;
   //private _changeListeners: CommandChangeListener[];
-  private readonly commandExecutedSubject = new Subject<{commandName: string; executionResult: boolean}>();
+  private readonly commandExecutedSubject = new Subject<{ commandName: string; executionResult: boolean }>();
   public readonly commandExecuted$ = this.commandExecutedSubject.asObservable();
 
   constructor() {
@@ -56,7 +56,8 @@ export class CommandRouter {
         this._changeListeners.remove(listener);
     }*/
 
-  public notifyListeners(commandPrefix: string) {// | Array<string>) {
+  public notifyListeners(commandPrefix: string) {
+    // | Array<string>) {
     /*this._changeListeners.forEach(listener => {
             const found = !listener.commandPrefixes || listener.commandPrefixes.find(prefix => prefix === commandPrefix);
             if (found)
@@ -66,13 +67,13 @@ export class CommandRouter {
 
   private lookupCommand(commandName: string): CommandNameMap | undefined {
     try {
-      const parts = commandName.split(".");
+      const parts = commandName.split('.');
       if (parts.length > 1) {
         const prefix = parts[0];
         const subExecuter = this._subExecuters[prefix] as CommandExecuter;
         const commandName = parts[1];
         if (subExecuter && subExecuter.commandNameMap) {
-          return subExecuter.commandNameMap.find(entry => commandName === entry.name);
+          return subExecuter.commandNameMap.find((entry) => commandName === entry.name);
         }
       }
     } catch (error) {
@@ -86,7 +87,6 @@ export class CommandRouter {
   // command executers should return true if the command was executed and false if it was not
   // (reason for not executing could be that the command is disabled).
   public execute(name: string, arg?: unknown): boolean | undefined {
-
     if (String.undefinedOrEmpty(name)) {
       return undefined;
     }
@@ -95,11 +95,10 @@ export class CommandRouter {
       const command = this.lookupCommand(name);
       if (command) {
         const result = command.execute(arg);
-        this.commandExecutedSubject.next({commandName: name, executionResult: result});
+        this.commandExecutedSubject.next({ commandName: name, executionResult: result });
         return result;
       }
       return undefined;
-
     } catch (ex) {
       TwineException.logException(ex);
     }
@@ -113,7 +112,6 @@ export class CommandRouter {
   // If cannot find the command, and a commandState is passed in, we fill in the state
   // with disabled=true, checked=false, and hidded=true
   public query(name: string, commandState?: CommandState, arg?: unknown): boolean | undefined {
-
     if (commandState) {
       commandState.cmdName = name;
     }
@@ -137,7 +135,6 @@ export class CommandRouter {
       }
 
       return undefined;
-
     } catch (ex) {
       TwineException.logException(ex);
     }

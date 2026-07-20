@@ -27,19 +27,19 @@ describe('AlertsReportComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ AlertsReportComponent ],
+      declarations: [AlertsReportComponent],
       providers: [
         { provide: ModalService, useClass: MockModalService },
         { provide: UserService, useClass: MockUserService },
         { provide: StateService, useClass: MockStateService },
         { provide: ReportsService, useClass: MockReportsService },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
-      imports: [HttpClientModule, RouterTestingModule.withRoutes([
-        {path: 'quotes', component: TabbedReportsComponent}
-      ])]
-    })
-    .compileComponents();
+      imports: [
+        HttpClientModule,
+        RouterTestingModule.withRoutes([{ path: 'quotes', component: TabbedReportsComponent }]),
+      ],
+    }).compileComponents();
   });
 
   beforeEach(() => {
@@ -48,7 +48,7 @@ describe('AlertsReportComponent', () => {
     fixture = TestBed.createComponent(AlertsReportComponent);
     component = fixture.componentInstance;
     component.stateService.setEffectiveRole(CustomerRole.manufacturer);
-    component.alert =  {
+    component.alert = {
       alertDefinitionId: 'alert1',
       name: 'abra',
       trigger: AlertTrigger.COUNT,
@@ -60,7 +60,7 @@ describe('AlertsReportComponent', () => {
       notificationEndDate: new Date(2025, 5, 17).toISOString(),
       dataStartDate: new Date(2020, 2, 3).toISOString(),
       dataEndDate: new Date(2022, 4, 15).toISOString(),
-      emailSharing: null
+      emailSharing: null,
     };
     fixture.detectChanges();
   });
@@ -82,38 +82,40 @@ describe('AlertsReportComponent', () => {
         currentValue: component.alert,
         isFirstChange: () => true,
         firstChange: true,
-        previousValue: null
-      }
+        previousValue: null,
+      },
     });
     expect(spy).not.toHaveBeenCalled();
   });
 
   it('should create the email list in ngOnChanges', () => {
-    component.alert.emailSharing = [{
-      email: 'test1@test.com',
-      alertSharingGuid: 'guid',
-      isDeleted: false,
-      sendWelcomeNotification: false
-    },
-    {
-      email: 'test2@test.com',
-      alertSharingGuid: 'guid',
-      isDeleted: false,
-      sendWelcomeNotification: false
-    },
-    {
-      email: 'test2@test.com',
-      alertSharingGuid: 'guid',
-      isDeleted: true,
-      sendWelcomeNotification: false
-    }];
+    component.alert.emailSharing = [
+      {
+        email: 'test1@test.com',
+        alertSharingGuid: 'guid',
+        isDeleted: false,
+        sendWelcomeNotification: false,
+      },
+      {
+        email: 'test2@test.com',
+        alertSharingGuid: 'guid',
+        isDeleted: false,
+        sendWelcomeNotification: false,
+      },
+      {
+        email: 'test2@test.com',
+        alertSharingGuid: 'guid',
+        isDeleted: true,
+        sendWelcomeNotification: false,
+      },
+    ];
     component.ngOnChanges({
       alert: {
         currentValue: component.alert,
         isFirstChange: () => true,
         firstChange: true,
-        previousValue: null
-      }
+        previousValue: null,
+      },
     });
     expect(component.emails.length).toEqual(2);
   });
@@ -123,13 +125,14 @@ describe('AlertsReportComponent', () => {
 
     component.ngOnChanges({
       alert: {
-        currentValue:{
+        currentValue: {
           alertDefinitionId: 'alert2',
-          name: 'abra'} ,
+          name: 'abra',
+        },
         isFirstChange: () => false,
         firstChange: false,
-        previousValue: component.alert
-      }
+        previousValue: component.alert,
+      },
     });
     expect(spy).toHaveBeenCalled();
   });
@@ -178,7 +181,7 @@ describe('AlertsReportComponent', () => {
   });
 
   it('should return null from trigger for an invalid AlertTrigger', () => {
-    let invalid = 20
+    let invalid = 20;
 
     component.alert.trigger = invalid;
     expect(component.trigger).toBeNull();
@@ -211,12 +214,12 @@ describe('AlertsReportComponent', () => {
     expect(component.monitor).toBeNull();
   });
 
-  it('should return Multiple Ads Selected from dataFilter if ads array has multiple', () =>{
+  it('should return Multiple Ads Selected from dataFilter if ads array has multiple', () => {
     component.alert.ads = ['ad1', 'ad2'];
     expect(component.dataFilter).toEqual('Multiple Ads Selected');
   });
 
-  it('should return No Ads Selected from dataFilter if ads array has multiple', () =>{
+  it('should return No Ads Selected from dataFilter if ads array has multiple', () => {
     component.alert.ads = [];
     expect(component.dataFilter).toEqual('No Ads Selected');
   });
@@ -240,7 +243,7 @@ describe('AlertsReportComponent', () => {
     component.catalogKeys = [];
     component.regions = [];
     component.regionsAll = [];
-    component.alert.catalogKeys = ['a1', 'a2', 'a3','b1', 'b2', 'b3'];
+    component.alert.catalogKeys = ['a1', 'a2', 'a3', 'b1', 'b2', 'b3'];
     component.formatRegionsAndCatalogs();
     expect(component.catalogKeys.length).toEqual(6);
   });
@@ -250,20 +253,28 @@ describe('AlertsReportComponent', () => {
     component.regions = [];
     component.regionsAll = [];
     component.regionFilters = [
-      {stateCode: 'OH', stateName: 'Ohio', counties: [
-        {countyId: 1, countyName: 'Athens', stateName: 'Ohio', stateCode: 'OH'},
-        {countyId: 2, countyName: 'Portage', stateName: 'Ohio', stateCode: 'OH'},
-      ]},
-      {stateCode: 'MI', stateName: 'Michigan', counties: [
-        {countyId: 3, countyName: 'Clark', stateName: 'Michigan', stateCode: 'MI'},
-        {countyId: 4, countyName: 'Bay', stateName: 'Michigan', stateCode: 'MI'},
-        {countyId: 5, countyName: 'Clare', stateName: 'Michigan', stateCode: 'MI'},
-        {countyId: 6, countyName: 'Delta', stateName: 'Michigan', stateCode: 'MI'}
-      ]}
+      {
+        stateCode: 'OH',
+        stateName: 'Ohio',
+        counties: [
+          { countyId: 1, countyName: 'Athens', stateName: 'Ohio', stateCode: 'OH' },
+          { countyId: 2, countyName: 'Portage', stateName: 'Ohio', stateCode: 'OH' },
+        ],
+      },
+      {
+        stateCode: 'MI',
+        stateName: 'Michigan',
+        counties: [
+          { countyId: 3, countyName: 'Clark', stateName: 'Michigan', stateCode: 'MI' },
+          { countyId: 4, countyName: 'Bay', stateName: 'Michigan', stateCode: 'MI' },
+          { countyId: 5, countyName: 'Clare', stateName: 'Michigan', stateCode: 'MI' },
+          { countyId: 6, countyName: 'Delta', stateName: 'Michigan', stateCode: 'MI' },
+        ],
+      },
     ];
     component.alert.regionalFilters = [
-      {state: 'OH', counties: [1, 2]},
-      {state: 'MI', counties:[3, 6, 5]}
+      { state: 'OH', counties: [1, 2] },
+      { state: 'MI', counties: [3, 6, 5] },
     ];
     component.formatRegionsAndCatalogs();
     expect(component.regionsAll.length).toEqual(1);
@@ -275,39 +286,47 @@ describe('AlertsReportComponent', () => {
     component.regions = [];
     component.regionsAll = [];
     component.regionFilters = [
-      {stateCode: 'OH', stateName: 'Ohio', counties: [
-        {countyId: 1, countyName: 'Athens', stateName: 'Ohio', stateCode: 'OH'},
-        {countyId: 2, countyName: 'Portage', stateName: 'Ohio', stateCode: 'OH'},
-      ]},
-      {stateCode: 'MI', stateName: 'Michigan', counties: [
-        {countyId: 3, countyName: 'Clark', stateName: 'Michigan', stateCode: 'MI'},
-        {countyId: 4, countyName: 'Bay', stateName: 'Michigan', stateCode: 'MI'},
-        {countyId: 5, countyName: 'Clare', stateName: 'Michigan', stateCode: 'MI'},
-        {countyId: 6, countyName: 'Delta', stateName: 'Michigan', stateCode: 'MI'}
-      ]}
+      {
+        stateCode: 'OH',
+        stateName: 'Ohio',
+        counties: [
+          { countyId: 1, countyName: 'Athens', stateName: 'Ohio', stateCode: 'OH' },
+          { countyId: 2, countyName: 'Portage', stateName: 'Ohio', stateCode: 'OH' },
+        ],
+      },
+      {
+        stateCode: 'MI',
+        stateName: 'Michigan',
+        counties: [
+          { countyId: 3, countyName: 'Clark', stateName: 'Michigan', stateCode: 'MI' },
+          { countyId: 4, countyName: 'Bay', stateName: 'Michigan', stateCode: 'MI' },
+          { countyId: 5, countyName: 'Clare', stateName: 'Michigan', stateCode: 'MI' },
+          { countyId: 6, countyName: 'Delta', stateName: 'Michigan', stateCode: 'MI' },
+        ],
+      },
     ];
     component.alert.regionalFilters = [
-      {state: 'OH', counties: [1, 2]},
-      {state: 'MI', counties:[4, 3, 6, 5]}
+      { state: 'OH', counties: [1, 2] },
+      { state: 'MI', counties: [4, 3, 6, 5] },
     ];
     component.formatRegionsAndCatalogs();
     expect(component.regionsAll.length).toEqual(2);
   });
 
-  it('should call embedReport() when calling initReportsExternal()', ()=> {
-    const spy = jest.spyOn(component, 'embedReport',);
+  it('should call embedReport() when calling initReportsExternal()', () => {
+    const spy = jest.spyOn(component, 'embedReport');
     const state = TestBed.inject(StateService);
     state.setCurrentUser(MockFactory.getMockUserManufacturer());
     state.setEffectiveRole(CustomerRole.manufacturer);
     state.setEffectiveParentCustomer({
       name: 'test',
       id: 999,
-      role: CustomerRole.manufacturer
+      role: CustomerRole.manufacturer,
     });
     state.setEffectiveChildCustomer({
       name: 'test',
       id: 999,
-      role: CustomerRole.manufacturer
+      role: CustomerRole.manufacturer,
     });
     component.initReportsExternal();
     expect(spy).toHaveBeenCalled();
@@ -325,7 +344,7 @@ describe('AlertsReportComponent', () => {
     state.setCurrentUser(MockFactory.getMockUserManufacturer());
     const token: EmbedTokenViewModel = {
       token: 'token',
-      expiration: (new Date()).toString()
+      expiration: new Date().toString(),
     };
     component.setTokenExpirationListener(token, null, 10);
     expect(spy).toHaveBeenCalled();
@@ -335,7 +354,7 @@ describe('AlertsReportComponent', () => {
     const mockModalService = TestBed.inject(ModalService);
     const modal = TestBed.createComponent(ConfirmDeleteComponent);
     const mockModalRef = {
-      content: modal.componentInstance
+      content: modal.componentInstance,
     } as BsModalRef;
 
     const spy = jest.spyOn(mockModalService, 'show').mockReturnValue(mockModalRef);
@@ -347,7 +366,7 @@ describe('AlertsReportComponent', () => {
     const mockModalService = TestBed.inject(ModalService);
     const modal = TestBed.createComponent(ConfirmDeleteComponent);
     const mockModalRef = {
-      content: modal.componentInstance
+      content: modal.componentInstance,
     } as BsModalRef;
 
     jest.spyOn(mockModalService, 'show').mockReturnValue(mockModalRef);
@@ -361,7 +380,7 @@ describe('AlertsReportComponent', () => {
     const mockModalService = TestBed.inject(ModalService);
     const modal = TestBed.createComponent(ConfirmDeleteComponent);
     const mockModalRef = {
-      content: modal.componentInstance
+      content: modal.componentInstance,
     } as BsModalRef;
 
     jest.spyOn(mockModalService, 'show').mockReturnValue(mockModalRef);

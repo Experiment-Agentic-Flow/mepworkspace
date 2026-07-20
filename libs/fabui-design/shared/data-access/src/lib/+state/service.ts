@@ -34,7 +34,10 @@ export interface ProjectAggregateStats {
 }
 
 export class ProjectSearchContractError extends Error {
-  constructor(message: string, readonly payload?: unknown) {
+  constructor(
+    message: string,
+    readonly payload?: unknown
+  ) {
     super(message);
     this.name = 'ProjectSearchContractError';
   }
@@ -90,12 +93,18 @@ function normalizeProjectSearchResult(result: unknown, requestedPage: number, re
 
   const envelope = asRecord(result);
   if (!envelope) {
-    throw new ProjectSearchContractError('Invalid /project/search response: expected object envelope or array.', result);
+    throw new ProjectSearchContractError(
+      'Invalid /project/search response: expected object envelope or array.',
+      result
+    );
   }
 
   const dataValue = envelope['data'];
   if (dataValue != null && !Array.isArray(dataValue)) {
-    throw new ProjectSearchContractError('Invalid /project/search response: `data` must be an array when present.', result);
+    throw new ProjectSearchContractError(
+      'Invalid /project/search response: `data` must be an array when present.',
+      result
+    );
   }
 
   const rows = (dataValue ?? []) as FabuiProject[];
@@ -184,10 +193,7 @@ export class DataAccessService {
     return of(['Alpha', 'Bravo', 'Charlie']);
   }
 
-  getProjects(
-    page: number = 1,
-    pageSize: number = 100
-  ): Observable<SearchResponse<Project, ProjectAggregateStats>> {
+  getProjects(page: number = 1, pageSize: number = 100): Observable<SearchResponse<Project, ProjectAggregateStats>> {
     if (this.dataAccessFacade.mockDataMode()) {
       const pageIndex = Math.max(0, page - 1);
 
@@ -204,8 +210,7 @@ export class DataAccessService {
         concatMap((gatedMocks) => {
           const totalActiveProjects = gatedMocks.filter((p) => p.status === ProjectStatus.Active).length;
           const totalCompletion = gatedMocks.reduce((sum, p) => sum + (p.completion ?? 0), 0);
-          const totalAvgCompletion =
-            gatedMocks.length > 0 ? Math.round(totalCompletion / gatedMocks.length) : 0;
+          const totalAvgCompletion = gatedMocks.length > 0 ? Math.round(totalCompletion / gatedMocks.length) : 0;
 
           const response = mockSearchResponse<Project, ProjectAggregateStats>(gatedMocks, pageIndex, pageSize, {
             meta: { totalActiveProjects, totalAvgCompletion },
@@ -230,7 +235,9 @@ export class DataAccessService {
       const p = availableMockProjects.find((x) => x.id === id);
       return p ? of(p as Project).pipe(delay(100)) : throwError(() => new Error(`Project not found: ${id}`));
     }
-    return this.httpClient.get<FabuiProject>(`${this.corsaApiUri}/project/${id}`).pipe(map((p) => toProjectViewModel(p) as Project));
+    return this.httpClient
+      .get<FabuiProject>(`${this.corsaApiUri}/project/${id}`)
+      .pipe(map((p) => toProjectViewModel(p) as Project));
   }
 
   getUsers(): Observable<User[]> {
@@ -267,7 +274,9 @@ export class DataAccessService {
         estimatedCompletion: projectData.estimatedCompletion
           ? toIso(projectData.estimatedCompletion as string | Date)
           : startDate,
-        actualCompletion: projectData.actualCompletion ? toIso(projectData.actualCompletion as string | Date) : undefined,
+        actualCompletion: projectData.actualCompletion
+          ? toIso(projectData.actualCompletion as string | Date)
+          : undefined,
         color: projectData.color || '#0e416c',
         trimbleConnect: projectData.trimbleConnect ?? undefined,
         createInfo: { timestamp: new Date().toISOString(), fullName: 'current-user' },
@@ -276,7 +285,9 @@ export class DataAccessService {
       return of(newProject).pipe(delay(500));
     }
     const vm = { ...projectData } as ProjectViewModel;
-    return this.httpClient.post<FabuiProject>(`${this.corsaApiUri}/project`, toCreateRequest(vm)).pipe(map((p) => toProjectViewModel(p) as Project));
+    return this.httpClient
+      .post<FabuiProject>(`${this.corsaApiUri}/project`, toCreateRequest(vm))
+      .pipe(map((p) => toProjectViewModel(p) as Project));
   }
 
   updateProject(id: string, projectData: Partial<Project>): Observable<Project> {

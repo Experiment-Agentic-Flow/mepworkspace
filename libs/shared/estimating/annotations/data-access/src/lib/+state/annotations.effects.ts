@@ -266,7 +266,7 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
     this.actions$.pipe(
       ofType(AnnotationActions.saveAnnotationGroups),
       withLatestFrom(
-        this.authenticateApi.userId$, 
+        this.authenticateApi.userId$,
         this.authenticateApi.userName$,
         this.annotationsFacade.pendingAnnotationGroupsById$
       ),

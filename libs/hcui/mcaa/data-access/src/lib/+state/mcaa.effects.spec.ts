@@ -61,7 +61,7 @@ describe('Mcaa Effects', () => {
       );
 
       expect(emits[0]).toEqual(McaaActions.saveMcaaDetails(mcaaAuthDetails));
-      expect(cookieService.set).toHaveBeenCalledWith('MEPMcaa', JSON.stringify(mcaaAuthDetails), {expires:90});
+      expect(cookieService.set).toHaveBeenCalledWith('MEPMcaa', JSON.stringify(mcaaAuthDetails), { expires: 90 });
     });
 
     it('should set the Mcaa details are expired if Mcaa Token not valid and happen on login', () => {
@@ -87,7 +87,7 @@ describe('Mcaa Effects', () => {
       expect(cookieService.set).toHaveBeenCalledWith(
         'MEPMcaa',
         JSON.stringify({ ...mcaaAuthDetails, mcaaTokenExpired: true }),
-        {expires:90}
+        { expires: 90 }
       );
     });
 
@@ -172,10 +172,10 @@ describe('Mcaa Effects', () => {
       );
 
       expect(emits[0]).toEqual(McaaActions.saveMcaaDetails(mcaaAuthDetails));
-      expect(cookieService.set).toHaveBeenCalledWith('MEPMcaa', JSON.stringify(mcaaAuthDetails), {expires:90});
+      expect(cookieService.set).toHaveBeenCalledWith('MEPMcaa', JSON.stringify(mcaaAuthDetails), { expires: 90 });
     });
 
-   // For code coverage added this test. we should remove once problem fixed.
+    // For code coverage added this test. we should remove once problem fixed.
     it('should set the mcaa token as valid with authenticated date is today when server return error', () => {
       const mcaaAuthService: McaaAuthService = TestBed.inject(McaaAuthService);
       const mcaaAuthDetails: McaaAuthDetails = {
@@ -188,7 +188,7 @@ describe('Mcaa Effects', () => {
         if (arg === 'mcaaToken') {
           return throwError(() => new Error('Error'));
         }
-      });      
+      });
       jest.spyOn(cookieService, 'set');
       const subject: McaaEffects = TestBed.inject(McaaEffects);
 
@@ -219,21 +219,21 @@ describe('Mcaa Effects', () => {
         },
       },
     ];
-    test.each(cases)
-      ('should return mcaaAuthenticationTokenNotFound action when MEPMcaa cookie is not found or is invalid on authenticateMcaaTokenOnLogin action',
-        (cookie) => {
-          const cookieService: CookieService = TestBed.inject(CookieService);
-          jest.spyOn(cookieService, 'get').mockReturnValue(JSON.stringify(cookie.mcaaAuthDetails));
+    test.each(cases)(
+      'should return mcaaAuthenticationTokenNotFound action when MEPMcaa cookie is not found or is invalid on authenticateMcaaTokenOnLogin action',
+      (cookie) => {
+        const cookieService: CookieService = TestBed.inject(CookieService);
+        jest.spyOn(cookieService, 'get').mockReturnValue(JSON.stringify(cookie.mcaaAuthDetails));
 
-          actions$.next(McaaActions.authenticateMcaaTokenOnLogin());
+        actions$.next(McaaActions.authenticateMcaaTokenOnLogin());
 
-          const subject: McaaEffects = TestBed.inject(McaaEffects);
-          expect(subject.checkMcaaAuthentication$).toBeObservable(
-            hot('a', { a: McaaActions.mcaaAuthenticationTokenNotFound() })
-          );
-        }
-      );
-       
+        const subject: McaaEffects = TestBed.inject(McaaEffects);
+        expect(subject.checkMcaaAuthentication$).toBeObservable(
+          hot('a', { a: McaaActions.mcaaAuthenticationTokenNotFound() })
+        );
+      }
+    );
+
     it('should return authenticateMcaaToken and authenticateMcaaTokenOnLoginCalled actions when mcaaAuthDetails are valid on authenticateMcaaTokenOnLogin action', () => {
       const cookieService: CookieService = TestBed.inject(CookieService);
       const mcaaAuthDetails: McaaAuthDetails = <any>{

@@ -33,7 +33,13 @@ import { LoadOptions } from 'devextreme/data/load_options';
 import { filter, firstValueFrom, map, skipWhile, withLatestFrom } from 'rxjs';
 import { featureScopeFactory } from '../../../transloco.scope';
 
-type ApiFilterField = 'status' | 'projecttype' | 'assignedshop' | 'generalcontractor.name' | 'estimatedcompletion' | 'tags';
+type ApiFilterField =
+  | 'status'
+  | 'projecttype'
+  | 'assignedshop'
+  | 'generalcontractor.name'
+  | 'estimatedcompletion'
+  | 'tags';
 
 @Component({
   selector: 'fabui-project-list',

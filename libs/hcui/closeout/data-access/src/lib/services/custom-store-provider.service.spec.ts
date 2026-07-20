@@ -62,7 +62,7 @@ describe('CustomStoreProviderService', () => {
           tax: null,
           overhead: null,
           markup: null,
-          total: null
+          total: null,
         };
 
         const closeoutQuotesFacade = TestBed.inject(CloseoutQuotesFacade);
@@ -101,11 +101,11 @@ describe('CustomStoreProviderService', () => {
           tax: null,
           overhead: null,
           markup: null,
-          total: null
+          total: null,
         };
 
         const closeoutQuotesFacade = TestBed.inject(CloseoutQuotesFacade);
-        const quoteCreatedFailureSubject = new BehaviorSubject({ quote : null } as any);
+        const quoteCreatedFailureSubject = new BehaviorSubject({ quote: null } as any);
         closeoutQuotesFacade.quoteCreatedFailure$ = quoteCreatedFailureSubject.asObservable();
 
         const subject = TestBed.inject(CustomStoreProviderService);
@@ -171,7 +171,7 @@ describe('CustomStoreProviderService', () => {
             overhead: null,
             markup: null,
             total: null,
-            createdDate: '2023-01-01T00:00:00'
+            createdDate: '2023-01-01T00:00:00',
           },
           {
             id: 'quote2',
@@ -186,8 +186,8 @@ describe('CustomStoreProviderService', () => {
             overhead: null,
             markup: null,
             total: null,
-            createdDate: '2024-01-01T00:00:00'
-          }
+            createdDate: '2024-01-01T00:00:00',
+          },
         ];
 
         const closeoutQuotesFacade = TestBed.inject(CloseoutQuotesFacade);
@@ -209,20 +209,22 @@ describe('CustomStoreProviderService', () => {
       }));
 
       it('should provide a success response when the quotes have been loaded', fakeAsync(() => {
-        const loadedQuotes: CloseoutQuote[] = [{
-          id: 'quoteId',
-          estimateId: 'estimateId',
-          description: 'quote',
-          supplier: null,
-          cost: null,
-          costAdjPercent: null,
-          costAdjAmount: null,
-          netCost: null,
-          tax: null,
-          overhead: null,
-          markup: null,
-          total: null
-        }];
+        const loadedQuotes: CloseoutQuote[] = [
+          {
+            id: 'quoteId',
+            estimateId: 'estimateId',
+            description: 'quote',
+            supplier: null,
+            cost: null,
+            costAdjPercent: null,
+            costAdjAmount: null,
+            netCost: null,
+            tax: null,
+            overhead: null,
+            markup: null,
+            total: null,
+          },
+        ];
         const response = loadedQuotes;
 
         const closeoutQuotesFacade = TestBed.inject(CloseoutQuotesFacade);
@@ -238,7 +240,7 @@ describe('CustomStoreProviderService', () => {
         // Act
         const result = customStore.load({} as any);
         tick(100);
-        
+
         // Nothing created, promise still pending
         expect((result as any).state()).toEqual('pending');
 
@@ -266,7 +268,7 @@ describe('CustomStoreProviderService', () => {
         // Act
         const result = customStore.load({} as any);
         tick(100);
-        
+
         // Nothing created, promise still pending
         expect((result as any).state()).toEqual('pending');
 
@@ -328,22 +330,24 @@ describe('CustomStoreProviderService', () => {
         // Emit failure for the same key
         quoteUpdatedFailureSubject.next({ quoteId: 'quoteId' });
         tick();
-        
+
         expect(result).resolves.toEqual({ id: 'quoteId', cost: 100 });
       }));
-      
-      describe('Cost', () => {  
+
+      describe('Cost', () => {
         it('should update cost for the given quote if cost is provided and return promise with user updated values', () => {
           const closeoutQuotesFacade = TestBed.inject(CloseoutQuotesFacade);
           jest.spyOn(closeoutQuotesFacade, 'updateQuoteCost');
 
           const subject = TestBed.inject(CustomStoreProviderService);
           const customStore = subject.createCustomStore('estimateId');
-          subject.cachedItems = [<any>{
-            id: 'quoteId',
-            estimateId: 'estimateId',
-            cost: 10
-          }];
+          subject.cachedItems = [
+            <any>{
+              id: 'quoteId',
+              estimateId: 'estimateId',
+              cost: 10,
+            },
+          ];
 
           // Act
           const result = customStore.update('quoteId', { cost: 100 });
@@ -359,14 +363,16 @@ describe('CustomStoreProviderService', () => {
 
           const subject = TestBed.inject(CustomStoreProviderService);
           const customStore = subject.createCustomStore('estimateId');
-          subject.cachedItems = [<any>{
-            id: 'quoteId',
-            estimateId: 'estimateId',
-            cost: 10
-          }];
+          subject.cachedItems = [
+            <any>{
+              id: 'quoteId',
+              estimateId: 'estimateId',
+              cost: 10,
+            },
+          ];
 
           // Act
-          const result = customStore.update('quoteId', { });
+          const result = customStore.update('quoteId', {});
 
           // Quotes loaded, promise should resolve
           expect(closeoutQuotesFacade.updateQuoteCost).not.toHaveBeenCalled();
@@ -381,11 +387,13 @@ describe('CustomStoreProviderService', () => {
 
           const subject = TestBed.inject(CustomStoreProviderService);
           const customStore = subject.createCustomStore('estimateId');
-          subject.cachedItems = [<any>{
-            id: 'quoteId',
-            estimateId: 'estimateId',
-            tax: 10
-          }];
+          subject.cachedItems = [
+            <any>{
+              id: 'quoteId',
+              estimateId: 'estimateId',
+              tax: 10,
+            },
+          ];
 
           // Act
           const result = customStore.update('quoteId', { tax: 100 });
@@ -418,11 +426,13 @@ describe('CustomStoreProviderService', () => {
 
           const subject = TestBed.inject(CustomStoreProviderService);
           const customStore = subject.createCustomStore('estimateId');
-          subject.cachedItems = [<any>{
-            id: 'quoteId',
-            estimateId: 'estimateId',
-            markup: 10
-          }];
+          subject.cachedItems = [
+            <any>{
+              id: 'quoteId',
+              estimateId: 'estimateId',
+              markup: 10,
+            },
+          ];
 
           // Act
           const result = customStore.update('quoteId', { markup: 100 });
@@ -455,11 +465,13 @@ describe('CustomStoreProviderService', () => {
 
           const subject = TestBed.inject(CustomStoreProviderService);
           const customStore = subject.createCustomStore('estimateId');
-          subject.cachedItems = [<any>{
-            id: 'quoteId',
-            estimateId: 'estimateId',
-            overhead: 10
-          }];
+          subject.cachedItems = [
+            <any>{
+              id: 'quoteId',
+              estimateId: 'estimateId',
+              overhead: 10,
+            },
+          ];
 
           // Act
           const result = customStore.update('quoteId', { overhead: 100 });
@@ -492,18 +504,24 @@ describe('CustomStoreProviderService', () => {
 
           const subject = TestBed.inject(CustomStoreProviderService);
           const customStore = subject.createCustomStore('estimateId');
-          subject.cachedItems = [<any>{
-            id: 'quoteId',
-            estimateId: 'estimateId',
-            description: 'old description',
-            supplier: 'old supplier'
-          }];
+          subject.cachedItems = [
+            <any>{
+              id: 'quoteId',
+              estimateId: 'estimateId',
+              description: 'old description',
+              supplier: 'old supplier',
+            },
+          ];
 
           // Act
           const result = customStore.update('quoteId', { description: 'new description' });
 
           // Quotes loaded, promise should resolve
-          expect(closeoutQuotesFacade.updateQuotesDetails).toHaveBeenCalledWith('quoteId', 'new description', undefined);
+          expect(closeoutQuotesFacade.updateQuotesDetails).toHaveBeenCalledWith(
+            'quoteId',
+            'new description',
+            undefined
+          );
           expect(result).resolves.toEqual({ id: 'quoteId', description: 'new description' });
         });
 
@@ -513,12 +531,14 @@ describe('CustomStoreProviderService', () => {
 
           const subject = TestBed.inject(CustomStoreProviderService);
           const customStore = subject.createCustomStore('estimateId');
-          subject.cachedItems = [<any>{
-            id: 'quoteId',
-            estimateId: 'estimateId',
-            description: 'old description',
-            supplier: 'old supplier'
-          }];
+          subject.cachedItems = [
+            <any>{
+              id: 'quoteId',
+              estimateId: 'estimateId',
+              description: 'old description',
+              supplier: 'old supplier',
+            },
+          ];
 
           // Act
           const result = customStore.update('quoteId', { supplier: 'new supplier' });
@@ -535,17 +555,24 @@ describe('CustomStoreProviderService', () => {
 
         const subject = TestBed.inject(CustomStoreProviderService);
         const customStore = subject.createCustomStore('estimateId');
-        subject.cachedItems = [<any>{
-          id: 'quoteId',
-          estimateId: 'estimateId',
-          costAdjPercent: 5
-        }];
+        subject.cachedItems = [
+          <any>{
+            id: 'quoteId',
+            estimateId: 'estimateId',
+            costAdjPercent: 5,
+          },
+        ];
 
         // Act
         const result = customStore.update('quoteId', { costAdjPercent: 10 });
 
         // Quotes loaded, promise should resolve
-        expect(closeoutQuotesFacade.updateQuoteCostAdjustment).toHaveBeenCalledWith('estimateId', 'quoteId', 10, undefined);
+        expect(closeoutQuotesFacade.updateQuoteCostAdjustment).toHaveBeenCalledWith(
+          'estimateId',
+          'quoteId',
+          10,
+          undefined
+        );
         expect(result).resolves.toEqual({ id: 'quoteId', costAdjPercent: 10 }); // Returns id and updated values
       });
 
@@ -555,17 +582,24 @@ describe('CustomStoreProviderService', () => {
 
         const subject = TestBed.inject(CustomStoreProviderService);
         const customStore = subject.createCustomStore('estimateId');
-        subject.cachedItems = [<any>{
-          id: 'quoteId',
-          estimateId: 'estimateId',
-          costAdjAmount: 50
-        }];
+        subject.cachedItems = [
+          <any>{
+            id: 'quoteId',
+            estimateId: 'estimateId',
+            costAdjAmount: 50,
+          },
+        ];
 
         // Act
         const result = customStore.update('quoteId', { costAdjAmount: 100 });
 
         // Quotes loaded, promise should resolve
-        expect(closeoutQuotesFacade.updateQuoteCostAdjustment).toHaveBeenCalledWith('estimateId', 'quoteId', undefined, 100);
+        expect(closeoutQuotesFacade.updateQuoteCostAdjustment).toHaveBeenCalledWith(
+          'estimateId',
+          'quoteId',
+          undefined,
+          100
+        );
         expect(result).resolves.toEqual({ id: 'quoteId', costAdjAmount: 100 }); // Returns id and updated values
       });
     });
@@ -580,7 +614,12 @@ describe('CustomStoreProviderService', () => {
       const result = customStore.update('quoteId', { costAdjPercent: null });
 
       // Assert
-      expect(closeoutQuotesFacade.updateQuoteCostAdjustment).toHaveBeenCalledWith('estimateId', 'quoteId', 0, undefined);
+      expect(closeoutQuotesFacade.updateQuoteCostAdjustment).toHaveBeenCalledWith(
+        'estimateId',
+        'quoteId',
+        0,
+        undefined
+      );
       expect(result).resolves.toEqual({ id: 'quoteId', costAdjPercent: null });
     });
 
@@ -595,7 +634,12 @@ describe('CustomStoreProviderService', () => {
       const result = customStore.update('quoteId', { costAdjAmount: null });
 
       // Assert
-      expect(closeoutQuotesFacade.updateQuoteCostAdjustment).toHaveBeenCalledWith('estimateId', 'quoteId', undefined, 0);
+      expect(closeoutQuotesFacade.updateQuoteCostAdjustment).toHaveBeenCalledWith(
+        'estimateId',
+        'quoteId',
+        undefined,
+        0
+      );
       expect(result).resolves.toEqual({ id: 'quoteId', costAdjAmount: null });
     });
 
@@ -615,7 +659,7 @@ describe('CustomStoreProviderService', () => {
         const deletedQuote = { quoteId: 'quoteId', estimateId: 'estimateId' };
 
         const closeoutQuotesFacade = TestBed.inject(CloseoutQuotesFacade);
-        
+
         const quoteDeletedSuccessSubject = new Subject<any>();
         closeoutQuotesFacade.quoteDeletedSuccess$ = quoteDeletedSuccessSubject.asObservable();
         closeoutQuotesFacade.quoteDeletedFailure$ = new Subject<any>();
@@ -625,24 +669,24 @@ describe('CustomStoreProviderService', () => {
 
         // Act
         const result = customStore.remove('quoteId');
-        
+
         // The state should be pending since no value has been emitted yet
         expect((result as any).state()).toEqual('pending');
-        
+
         // Emit the success value
         quoteDeletedSuccessSubject.next(deletedQuote);
         tick();
 
-        return result.then(resolvedValue => {
+        return result.then((resolvedValue) => {
           expect(resolvedValue).toEqual('quoteId');
         });
       }));
 
       it('should provide a failure response when quote deletion failed', fakeAsync(() => {
         const closeoutQuotesFacade = TestBed.inject(CloseoutQuotesFacade);
-        
+
         const quoteDeletedFailureSubject = new Subject<any>();
-        
+
         closeoutQuotesFacade.quoteDeletedSuccess$ = new Subject<any>();
         closeoutQuotesFacade.quoteDeletedFailure$ = quoteDeletedFailureSubject.asObservable();
 
@@ -667,7 +711,7 @@ describe('CustomStoreProviderService', () => {
 
         const quoteDeletedSuccessSubject = new BehaviorSubject({ quoteId: 'quoteId', estimateId: 'estimateId' });
         closeoutQuotesFacade.quoteDeletedSuccess$ = quoteDeletedSuccessSubject.asObservable();
-        
+
         closeoutQuotesFacade.quoteDeletedFailure$ = new Subject<any>().asObservable();
 
         const subject = TestBed.inject(CustomStoreProviderService);

@@ -1,9 +1,12 @@
 <form autocomplete="off" [formGroup]="takeoffForm">
- 
   <div class="theme-form-group">
-    <mep-takeoff-measure id="hvacTakeoffMeasure" [takeoffForm]="takeoffForm" [isMeasureTypeReadOnly]="true"></mep-takeoff-measure>
+    <mep-takeoff-measure
+      id="hvacTakeoffMeasure"
+      [takeoffForm]="takeoffForm"
+      [isMeasureTypeReadOnly]="true"
+    ></mep-takeoff-measure>
   </div>
-  
+
   <div class="panel-bottom-spacing"></div>
   <mep-wbs-extended-selection [form]="takeoffForm"></mep-wbs-extended-selection>
 </form>

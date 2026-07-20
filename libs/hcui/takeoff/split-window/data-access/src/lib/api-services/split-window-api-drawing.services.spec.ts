@@ -13,10 +13,7 @@ describe('SplitWindowDrawingApiService', () => {
     };
 
     TestBed.configureTestingModule({
-      providers: [
-        SplitWindowDrawingApiService,
-        { provide: SplitWindowDrawingFacade, useValue: mockFacade },
-      ],
+      providers: [SplitWindowDrawingApiService, { provide: SplitWindowDrawingFacade, useValue: mockFacade }],
     });
 
     service = TestBed.inject(SplitWindowDrawingApiService);

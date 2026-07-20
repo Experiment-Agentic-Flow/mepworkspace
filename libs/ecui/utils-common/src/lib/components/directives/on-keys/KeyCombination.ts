@@ -3,7 +3,7 @@
  */
 export class KeyCombination {
   static parse(keys: string): KeyCombination[] {
-    const parts = keys.split(",");
+    const parts = keys.split(',');
     const keyCombinations: KeyCombination[] = [];
     for (let i = 0; i < parts.length; i++) {
       keyCombinations.push(KeyCombination.parseCombo(parts[i]));
@@ -13,21 +13,21 @@ export class KeyCombination {
   }
 
   private static parseCombo(keys: string): KeyCombination {
-    const parts = keys.split("+");
-    let key = "";
+    const parts = keys.split('+');
+    let key = '';
     let ctrl = false;
     let alt = false;
     let shift = false;
 
     for (let i = 0; i < parts.length; i++) {
       switch (parts[i]) {
-        case "Alt":
+        case 'Alt':
           alt = true;
           break;
-        case "Control":
+        case 'Control':
           ctrl = true;
           break;
-        case "Shift":
+        case 'Shift':
           shift = true;
           break;
         default:
@@ -44,12 +44,14 @@ export class KeyCombination {
     private readonly _ctrl: boolean,
     private readonly _alt: boolean,
     private readonly _shift: boolean
-  ) { }
+  ) {}
 
   isMatch(event: KeyboardEvent): boolean {
-    return event.key === this._key &&
-            event.ctrlKey === this._ctrl &&
-            event.altKey === this._alt &&
-            event.shiftKey === this._shift;
+    return (
+      event.key === this._key &&
+      event.ctrlKey === this._ctrl &&
+      event.altKey === this._alt &&
+      event.shiftKey === this._shift
+    );
   }
 }

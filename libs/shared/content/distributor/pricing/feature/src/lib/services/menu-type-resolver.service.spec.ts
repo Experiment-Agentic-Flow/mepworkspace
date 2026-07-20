@@ -7,15 +7,13 @@ describe('MenuTypeResolver', () => {
     menuType: 'menuType',
   };
 
-  beforeEach(
-    waitForAsync(() => {
-      TestBed.configureTestingModule({
-        imports: [],
-        declarations: [],
-        providers: [{ provide: StateService, useFactory: () => stateServiceStub }],
-      }).compileComponents();
-    })
-  );
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      imports: [],
+      declarations: [],
+      providers: [{ provide: StateService, useFactory: () => stateServiceStub }],
+    }).compileComponents();
+  }));
 
   it('should be created', () => {
     const service: MenuTypeResolverService = TestBed.inject(MenuTypeResolverService);
@@ -24,7 +22,7 @@ describe('MenuTypeResolver', () => {
 
   it('should resolve menuType', () => {
     const service: MenuTypeResolverService = TestBed.inject(MenuTypeResolverService);
-    
+
     var res = service.resolve();
     expect(res).toEqual('menuType');
   });

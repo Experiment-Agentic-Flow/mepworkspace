@@ -9,7 +9,7 @@ import { featureScopeName } from '../../transloco.scope';
 export class ResultFilterFactory {
   translationScope: ProviderScope | undefined;
   constructor(
-    private translocoService: TranslocoService, 
+    private translocoService: TranslocoService,
     @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[]
   ) {
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
@@ -22,8 +22,16 @@ export class ResultFilterFactory {
       case TopazComponentProvider.ElectricalNA:
       case TopazComponentProvider.MechanicalNA:
       case TopazComponentProvider.UK:
-      case TopazComponentProvider.NA:{
-        return this.getResultFilterCategories(['manufacturerName', 'productType', 'componentName', 'installType', 'material', 'color', 'finish']);
+      case TopazComponentProvider.NA: {
+        return this.getResultFilterCategories([
+          'manufacturerName',
+          'productType',
+          'componentName',
+          'installType',
+          'material',
+          'color',
+          'finish',
+        ]);
       }
       default:
         throw new Error(`No configured result filters for the specified provider: ${provider}`);

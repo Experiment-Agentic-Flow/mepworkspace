@@ -155,7 +155,7 @@ export const estimateWbsRoutes: Route[] = [
     WbsExtendedGroupingCellTemplateComponent,
     WbsExtendedCellTemplateComponent,
     ManageExtendedGroupingCellTemplateComponent,
-    ManageExtendedWbsCellTemplateComponent
+    ManageExtendedWbsCellTemplateComponent,
   ],
   exports: [
     WbsExtendedSelectionComponent,

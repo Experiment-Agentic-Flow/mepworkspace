@@ -11,7 +11,7 @@ import {
   selector: 'mep-categories-list',
   templateUrl: './categories-list.component.html',
   styleUrl: './categories-list.component.scss',
-  standalone: false
+  standalone: false,
 })
 export class CategoriesListComponent {
   @Input() categories: Category[];

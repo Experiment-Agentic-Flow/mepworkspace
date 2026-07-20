@@ -83,7 +83,7 @@ describe('ProjectsComponent', () => {
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: SharedProjectsComponent, useFactory: () => projectsGridStub },
         { provide: DotNetRequestMessageService, useFactory: () => MockService(DotNetRequestMessageService) },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
@@ -134,13 +134,13 @@ describe('ProjectsComponent', () => {
     [
       [null, true],
       [undefined, true],
-      ["", true],
-      ["test", false]
+      ['', true],
+      ['test', false],
     ].forEach((scenario) => {
       it('isNoProjectSelected$ should be set with the boolean inverse of selectedProjectId', () => {
         const projectsFacadeStub = <any>{
           selectedProjectId$: of(scenario[0]),
-          allUserProjects$: <any>of([])
+          allUserProjects$: <any>of([]),
         };
         component.projectsFacade = projectsFacadeStub;
         fixture.detectChanges();
@@ -264,10 +264,7 @@ describe('ProjectsComponent', () => {
       expect(createSpy).toHaveBeenCalled();
     });
 
-    [
-      true,
-      false
-    ].forEach((scenario) => {
+    [true, false].forEach((scenario) => {
       it(`should set selectProject to ${scenario} when isNoProjectSelected$ is ${scenario}`, () => {
         fixture.detectChanges();
         component.isNoProjectSelected$.next(scenario);
@@ -279,7 +276,7 @@ describe('ProjectsComponent', () => {
 
         expect(item.disableItem$.value).toBe(scenario);
       });
-    })
+    });
 
     it('should set the tooltipText for editItem and selectItem', () => {
       component.projectsGrid = projectsGridStub;
@@ -313,7 +310,9 @@ describe('ProjectsComponent', () => {
   describe('onCloseManageProjectPopup', () => {
     it('should set isManageProjectPopupVisible to false and clear selected project users', () => {
       const projectsFacade = TestBed.inject(SharedProjectsDesktopUiProjectsFacade);
-      const clearSelectedProjectUsersSpy = jest.spyOn(projectsFacade, 'clearSelectedProjectUsers').mockImplementation(() => {});
+      const clearSelectedProjectUsersSpy = jest
+        .spyOn(projectsFacade, 'clearSelectedProjectUsers')
+        .mockImplementation(() => {});
 
       const fixture = TestBed.createComponent(ProjectsComponent);
       const component = fixture.componentInstance;

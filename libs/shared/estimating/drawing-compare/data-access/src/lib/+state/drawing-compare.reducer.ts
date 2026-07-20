@@ -8,8 +8,8 @@ export const DRAWING_COMPARE_FEATURE_KEY = 'drawingCompare';
 export interface DrawingCompareState {
   showNewVersionOverlay: boolean;
   drawingCompareMode: boolean;
-  drawingCompareConfig: DrawingCompareConfig,
-  realignDrawingOverlay: DrawingOverlay,
+  drawingCompareConfig: DrawingCompareConfig;
+  realignDrawingOverlay: DrawingOverlay;
   manualAlignmentInProgress: boolean;
   currentDrawingCompareMatrix: TransformMatrix | {};
   isAutoAlignComplete: boolean;
@@ -118,7 +118,7 @@ const reducer = createReducer(
   on(DrawingCompareActions.setActiveOverlay, (state, action) => ({
     ...state,
     activeOverlay: action.overlay,
-  })),
+  }))
 );
 
 export function drawingCompareReducer(state: DrawingCompareState | undefined, action: Action) {

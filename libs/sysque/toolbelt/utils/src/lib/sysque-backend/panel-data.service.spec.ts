@@ -53,21 +53,17 @@ describe('PanelDataService', () => {
 
     // Act
     const resultedCircuitList = (await service.getCircuitData(projectName, panelName)) as CircuitList[];
-    
+
     // Assert
     expect(resultedCircuitList).toEqual(circuitList);
   });
 
   it('should return project data', async () => {
-    const projectList = [
-      { projectName: 'Project 1' },
-      { projectName: 'Project 2' },
-      { projectName: 'Project 3' },
-    ];
+    const projectList = [{ projectName: 'Project 1' }, { projectName: 'Project 2' }, { projectName: 'Project 3' }];
     jest.spyOn(service['messageHandler'], 'sendRequestAsync').mockReturnValue(Promise.resolve(projectList));
 
-    const resultProjectList = await service.getProjectData() as string[];
-    
+    const resultProjectList = (await service.getProjectData()) as string[];
+
     expect(resultProjectList).toEqual(projectList);
   });
 
@@ -113,6 +109,5 @@ describe('PanelDataService', () => {
       expect(result).toEqual(expectedResult);
       expect(service['messageHandler'].sendRequestAsync).toHaveBeenCalledWith('ApplyPanelData', [item]);
     });
-  });  
-
+  });
 });

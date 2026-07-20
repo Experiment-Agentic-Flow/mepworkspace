@@ -1,24 +1,29 @@
-import { Component, Input, OnInit, EventEmitter, Output } from "@angular/core";
-import { AbstractControl, FormBuilder, FormGroup, Validators } from "@angular/forms";
-import { OperationEnum } from "../../assets/enums/operation.enum";
-import { TranslocoService } from "@jsverse/transloco";
-import { CreateComment, DistributorOnboardingFacade, PatchOperation } from "@hcworkspace/admin-assist-portal/distributor-integrations/data-access";
-import { StateService } from "../../application-services/state.service";
+import { Component, Input, OnInit, EventEmitter, Output } from '@angular/core';
+import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { OperationEnum } from '../../assets/enums/operation.enum';
+import { TranslocoService } from '@jsverse/transloco';
+import {
+  CreateComment,
+  DistributorOnboardingFacade,
+  PatchOperation,
+} from '@hcworkspace/admin-assist-portal/distributor-integrations/data-access';
+import { StateService } from '../../application-services/state.service';
 import { ToastMessageConfig } from '@hcworkspace/admin-assist-portal/app';
-import { take } from "rxjs";
+import { take } from 'rxjs';
 
 @Component({
   standalone: false,
   selector: 'mep-manage-comment',
   templateUrl: './manage-comment-modal.component.html',
-  styleUrls: ['./manage-comment-modal.component.scss']
+  styleUrls: ['./manage-comment-modal.component.scss'],
 })
 export class ManageCommentModalComponent implements OnInit {
   readonly translationBaseSelector = 'distributorIntegrations.manageCommentModal';
 
-  @Input() openModalEvent: EventEmitter<{ operation: OperationEnum; integrationId?: string; comment?: Comment }> = new EventEmitter();
+  @Input() openModalEvent: EventEmitter<{ operation: OperationEnum; integrationId?: string; comment?: Comment }> =
+    new EventEmitter();
   @Output() operationCompleted = new EventEmitter<void>();
-  
+
   formGroup: FormGroup;
   title: string = '';
   submitBtnText: string = '';
@@ -34,13 +39,12 @@ export class ManageCommentModalComponent implements OnInit {
 
   get isInvalid(): boolean {
     return (
-      (this.commentControl?.hasError('required') && this.isFormSubmitted) ||
-      this.commentControl?.hasError('maxlength')
+      (this.commentControl?.hasError('required') && this.isFormSubmitted) || this.commentControl?.hasError('maxlength')
     );
   }
 
   constructor(
-    private formBuilder: FormBuilder, 
+    private formBuilder: FormBuilder,
     private stateService: StateService,
     private translocoService: TranslocoService,
     private distributorOnboardingFacade: DistributorOnboardingFacade
@@ -53,13 +57,13 @@ export class ManageCommentModalComponent implements OnInit {
       this.resetModal();
       this.operation = event.operation;
 
-      switch(this.operation) {
+      switch (this.operation) {
         case OperationEnum.Add:
           this.integrationId = event.integrationId || '';
           this.title = this.translocoService.translate(`${this.translationBaseSelector}.add`);
           this.submitBtnText = this.translocoService.translate(`${this.translationBaseSelector}.addOperation`);
           break;
-        
+
         case OperationEnum.Edit:
           this.commentId = event.comment?.commentId || '';
           this.commentControl?.setValue(event.comment?.commentText);
@@ -80,7 +84,7 @@ export class ManageCommentModalComponent implements OnInit {
     this.isFormSubmitted = true;
     this.formControlsValidity();
 
-    switch(this.operation) {
+    switch (this.operation) {
       case OperationEnum.Add:
         this.addComment();
         break;
@@ -91,12 +95,12 @@ export class ManageCommentModalComponent implements OnInit {
   }
 
   private addComment() {
-    if(this.formGroup.valid) {
+    if (this.formGroup.valid) {
       this.isBusy = true;
 
       const request = {
         comment: this.commentControl?.value.trim(),
-        integrationId: this.integrationId
+        integrationId: this.integrationId,
       } as CreateComment;
 
       this.distributorOnboardingFacade.createComment(request);
@@ -120,13 +124,13 @@ export class ManageCommentModalComponent implements OnInit {
   }
 
   private editComment() {
-    if(this.formGroup.valid) {
+    if (this.formGroup.valid) {
       this.isBusy = true;
 
       const request = {
-        op: "add",
-        path: "/CommentText",
-        value: this.commentControl?.value.trim()
+        op: 'add',
+        path: '/CommentText',
+        value: this.commentControl?.value.trim(),
       } as PatchOperation;
 
       this.distributorOnboardingFacade.updateComment(this.commentId, [request]);
@@ -176,7 +180,7 @@ export class ManageCommentModalComponent implements OnInit {
     if (isEmpty) {
       return { required: true };
     }
-    
+
     return null;
   }
 }

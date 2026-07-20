@@ -9,10 +9,7 @@
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": [
-          "libs/hcui/takeoff/typicals/model/**/*.ts",
-          "libs/hcui/takeoff/typicals/model/**/*.html"
-        ]
+        "lintFilePatterns": ["libs/hcui/takeoff/typicals/model/**/*.ts", "libs/hcui/takeoff/typicals/model/**/*.html"]
       }
     }
   }

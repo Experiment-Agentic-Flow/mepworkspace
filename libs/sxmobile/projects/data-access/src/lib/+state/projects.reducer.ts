@@ -87,7 +87,10 @@ const applyFilterSelectionState = (state, items, filterType, excludeFilter) => {
       ...state.facets,
       [filterType]: items,
     },
-    filterState: excludeFilter && index > -1 ? removeFromFilterState(filterState, index) : assignFilterDefaultPriority(filterState, index, filterType),
+    filterState:
+      excludeFilter && index > -1
+        ? removeFromFilterState(filterState, index)
+        : assignFilterDefaultPriority(filterState, index, filterType),
   };
 };
 
@@ -197,7 +200,7 @@ export const initialState: SxmobileProjectsState = {
     {
       type: null,
       shouldUpdate: null,
-    }
+    },
   ],
   activeMainRoute: null,
 };
@@ -270,7 +273,7 @@ const emptyStateCopy = {
     {
       type: null,
       shouldUpdate: null,
-    }
+    },
   ],
   activeMainRoute: null,
 };

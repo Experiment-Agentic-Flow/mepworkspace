@@ -35,7 +35,8 @@ describe('DesignationTakeoffSearchConfigFactoryService ', () => {
         providerKey: WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
       } as ContentSearchProviderConfig;
       const workbenchAssembliesApi = TestBed.inject(WorkbenchAssembliesApi);
-      jest.spyOn(workbenchAssembliesApi, 'getDesignationsSearchConfig')
+      jest
+        .spyOn(workbenchAssembliesApi, 'getDesignationsSearchConfig')
         .mockReturnValue(of(workbenchAssembliesSearchConfig));
 
       const subject = TestBed.inject(DesignationTakeoffSearchConfigFactoryService);

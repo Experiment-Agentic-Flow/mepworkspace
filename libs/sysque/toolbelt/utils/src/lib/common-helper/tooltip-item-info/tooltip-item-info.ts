@@ -11,9 +11,9 @@ export class TooltipItemInfo {
 
   getTooltipItemInfo(item: Item, category: string): TooltipItem[] {
     this.tooltipItems = [];
-    if(item.itemType === 'ElectricalTypeItems') {
+    if (item.itemType === 'ElectricalTypeItems') {
       this.getTooltipForElectricalItem(item);
-    }else{
+    } else {
       this.getTooltipForDefaultItem(item, category);
     }
     return (this.tooltipItems = this.tooltipItems.filter(
@@ -24,14 +24,14 @@ export class TooltipItemInfo {
   //#region Tooltip for Electrical items
 
   getTooltipForElectricalItem(item: Item): void {
-    if(item.shape === 'FieldFabConduit'){
+    if (item.shape === 'FieldFabConduit') {
       this.getTooltipForFieldFab(item);
-    } else{
+    } else {
       this.getTooltipForCableTrayOrConduit(item);
     }
   }
 
-  getTooltipForFieldFab(item: Item): void{
+  getTooltipForFieldFab(item: Item): void {
     this.getPrimaryTooltipsForElectrical(item);
     this.tooltipItems.push(
       { header: 'Sizes', value: item.sizeRange, valueAsArray: this.arrangeSizesTooltip(item.sizeRange) },
@@ -41,26 +41,30 @@ export class TooltipItemInfo {
     this.getServiceTypeTooltips(item.serviceType, item.serviceTypeColor);
   }
 
-  getTooltipForCableTrayOrConduit(item: Item): void{
+  getTooltipForCableTrayOrConduit(item: Item): void {
     this.getPrimaryTooltipsForElectrical(item);
-    this.tooltipItems.push({ header: 'Sizes', value: item.sizeRange, valueAsArray: this.arrangeSizesTooltip(item.sizeRange) });
+    this.tooltipItems.push({
+      header: 'Sizes',
+      value: item.sizeRange,
+      valueAsArray: this.arrangeSizesTooltip(item.sizeRange),
+    });
     this.getServiceTypeTooltips(item.serviceType, item.serviceTypeColor);
   }
 
   //#endregion
-  
+
   //#region Tooltip for Default items
 
   getTooltipForDefaultItem(item: Item, category: string): void {
-    if(item.shape === 'CustomContent'){
+    if (item.shape === 'CustomContent') {
       this.getTooltipForCustomContent(item);
-    } else{
+    } else {
       this.getTooltipForOthers(item, category);
     }
   }
 
   getTooltipForCustomContent(item: Item): void {
-    this.getPrimaryTooltipsForDefault(item)
+    this.getPrimaryTooltipsForDefault(item);
     this.tooltipItems.push(
       { header: 'Manufacturer', value: item.manufacturer, valueAsArray: [] },
       { header: 'Category', value: item.category, valueAsArray: [] }
@@ -69,7 +73,7 @@ export class TooltipItemInfo {
 
   getTooltipForOthers(item: Item, category: string): void {
     this.getPrimaryTooltipsForDefault(item);
-    if(category in CableTrayConduitBase){
+    if (category in CableTrayConduitBase) {
       this.tooltipItems.push({ header: 'Angle', value: item.angle, valueAsArray: [] });
     }
     this.getVerticalTeeTooltip(item);
@@ -81,10 +85,10 @@ export class TooltipItemInfo {
   }
 
   getVerticalTeeTooltip(item: Item): void {
-    const isFittingTypeTee = (item.fittingType === 'LadderCableTrayTee' || item.fittingType === 'ChannelCableTrayTee');
-    if(isFittingTypeTee && item.bendType){
+    const isFittingTypeTee = item.fittingType === 'LadderCableTrayTee' || item.fittingType === 'ChannelCableTrayTee';
+    if (isFittingTypeTee && item.bendType) {
       this.tooltipItems.push({ header: 'TeeType', value: item.bendType, valueAsArray: [] });
-    } else{
+    } else {
       this.tooltipItems.push({ header: 'Position', value: item.position, valueAsArray: [] });
     }
   }
@@ -98,7 +102,7 @@ export class TooltipItemInfo {
       { header: 'Connectors', value: item.connectors, valueAsArray: [] },
       { header: 'Shape', value: item.shape, valueAsArray: [] },
       { header: 'Length', value: item.lengthTooltip, valueAsArray: [] },
-      { header: 'Manufacturer', value: item.manufacturer, valueAsArray: [] },
+      { header: 'Manufacturer', value: item.manufacturer, valueAsArray: [] }
     );
   }
 
@@ -110,19 +114,19 @@ export class TooltipItemInfo {
   }
 
   getServiceTypeTooltips(serviceType: string, serviceColor: string): void {
-    if(serviceType){
+    if (serviceType) {
       this.tooltipItems.push({ header: 'Service Type', value: serviceType, valueAsArray: [] });
     }
-    if(serviceColor){
+    if (serviceColor) {
       this.tooltipItems.push({ header: 'Service Color', value: serviceColor, valueAsArray: [] });
     }
   }
 
-  arrangeSizesTooltip(sizeInFormat: string): string[]{
-    if(sizeInFormat === null || sizeInFormat === undefined || sizeInFormat === ''){ 
-      return []; 
+  arrangeSizesTooltip(sizeInFormat: string): string[] {
+    if (sizeInFormat === null || sizeInFormat === undefined || sizeInFormat === '') {
+      return [];
     }
-    return sizeInFormat.split(",");
+    return sizeInFormat.split(',');
   }
 
   //#endregion

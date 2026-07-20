@@ -6,10 +6,9 @@ import { of } from 'rxjs';
 import { HvacStandardsFeatureStateService } from './hvac-standards-feature-state.service';
 
 describe('HvacStandardsFeatureStateService', () => {
-  const mockCustomer = {accountName: 'DummyCustomerAccountName'};
+  const mockCustomer = { accountName: 'DummyCustomerAccountName' };
 
   beforeEach(() => {
-    
     const licenseFacadeStub = <any>{
       featureFlagData$: of(),
     };
@@ -31,7 +30,7 @@ describe('HvacStandardsFeatureStateService', () => {
         HvacStandardsFeatureStateService,
         { provide: CustomerFacade, useFactory: () => customerFacadeStub },
         { provide: ApplicationSettingsFacade, useFactory: () => applicationSettingsFacadeStub },
-        { provide: LicenseFacade, useFactory: () => licenseFacadeStub }
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
       ],
     });
   });

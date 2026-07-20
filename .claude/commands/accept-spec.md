@@ -15,13 +15,13 @@ disable-model-invocation: true
 
 ## Command Usage
 
-``` bash
+```bash
 /accept-spec <JIRA_KEY> [--comments "<optional notes>"]
 ```
 
 **Examples**:
 
-``` bash
+```bash
 /accept-spec HON-37116
 /accept-spec HON-37116 --comments "Revised section 4.2 before accepting"
 ```
@@ -39,8 +39,8 @@ disable-model-invocation: true
 
    ```yaml
    status: accepted
-   acceptedAt: {ISO-8601 timestamp}
-   acceptedComments: {user-provided comments | null}
+   acceptedAt: { ISO-8601 timestamp }
+   acceptedComments: { user-provided comments | null }
    ```
 
    Do NOT modify any other part of the spec file.
@@ -57,7 +57,7 @@ disable-model-invocation: true
    Rejection reasons help identify which workflow steps produce the most rework.
 
    | Date | Key | Type | Status | Reason | Section | Score | Comments | WorkflowId |
-   | ------ | ----- | ------ | -------- | -------- | --------- | ------- | ---------- |------------|
+   | ---- | --- | ---- | ------ | ------ | ------- | ----- | -------- | ---------- |
    ```
 
    **Row to append**:
@@ -68,8 +68,8 @@ disable-model-invocation: true
 
 5. **Confirm to user**:
 
-   ``` markdown
-   ✅ Spec accepted: docs/specs/$key/SPEC-$key-*.md
+   ```markdown
+   ✅ Spec accepted: docs/specs/$key/SPEC-$key-\*.md
    Metrics recorded in docs/specs/METRICS.md
    ```
 

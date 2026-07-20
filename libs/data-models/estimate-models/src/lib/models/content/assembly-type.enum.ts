@@ -1,7 +1,7 @@
 export enum AssemblyType {
   Count = 'C',
   Length = 'L',
-  LengthAndCount = 'LnC'
+  LengthAndCount = 'LnC',
 }
 
 export function assemblyTypeStringToEnum(value: string): AssemblyType | undefined {

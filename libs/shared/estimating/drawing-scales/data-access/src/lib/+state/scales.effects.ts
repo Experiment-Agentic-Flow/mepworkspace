@@ -10,7 +10,11 @@ import { ScalesFacade } from './scales.facade';
 
 @Injectable()
 export class ScalesEffects {
-  constructor(private actions$: Actions, private scalesService: ScalesService, private scalesFacade: ScalesFacade) {}
+  constructor(
+    private actions$: Actions,
+    private scalesService: ScalesService,
+    private scalesFacade: ScalesFacade
+  ) {}
 
   loadScales$ = createEffect(() =>
     this.actions$.pipe(

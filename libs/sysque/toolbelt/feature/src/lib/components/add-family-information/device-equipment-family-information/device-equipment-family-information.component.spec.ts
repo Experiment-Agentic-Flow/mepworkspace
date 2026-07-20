@@ -6,7 +6,12 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DeviceEquipmentFamilyInformation } from './device-equipment-family-information.component';
 import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
 import { ADD_FAMILY_INFORMATION_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/add-family-information-facade-interface';
-import { DeviceEquipmentDetailsDataToApply, DeviceEquipmentDetailsInputData, DeviceEquipmentDetailsReturnCodes, DisplayUnit } from '../../../models/device-equipment-details-return-codes';
+import {
+  DeviceEquipmentDetailsDataToApply,
+  DeviceEquipmentDetailsInputData,
+  DeviceEquipmentDetailsReturnCodes,
+  DisplayUnit,
+} from '../../../models/device-equipment-details-return-codes';
 import { GlobalConstants } from '../../../constants/global-constants';
 import { of } from 'rxjs';
 import { CommonModule } from '@angular/common';
@@ -29,16 +34,16 @@ describe('DeviceEquipmentFamilyInformationComponent', () => {
   let inputData: DeviceEquipmentDetailsInputData = {
     discipline: 'discipline',
     category: 'category',
-    partType: 'partType', 
-    connectorCount : 2,
+    partType: 'partType',
+    connectorCount: 2,
     unit: DisplayUnit.Metric,
-    returnCode : DeviceEquipmentDetailsReturnCodes.Success
+    returnCode: DeviceEquipmentDetailsReturnCodes.Success,
   };
 
   let response: DeviceEquipmentDetailsDataToApply = {
     discipline: 'discipline',
     category: 'category',
-    partType: 'partType', 
+    partType: 'partType',
     manufacturer: 'manufacturer',
     model: 'model',
     nominalSize: '10',
@@ -52,11 +57,13 @@ describe('DeviceEquipmentFamilyInformationComponent', () => {
       registerControllers: jest.fn(),
       validateAndGetData: jest.fn().mockReturnValue(of(inputData)),
       applyDeviceEquipmentDetails: jest.fn().mockReturnValue(response),
-      getDeviceEquipmentConnectors: jest.fn().mockReturnValue([{
-        connector: 'Compression Male',
-        connectsTo: 'Compression Female',
-        notation: 102
-      }]),
+      getDeviceEquipmentConnectors: jest.fn().mockReturnValue([
+        {
+          connector: 'Compression Male',
+          connectsTo: 'Compression Female',
+          notation: 102,
+        },
+      ]),
       windowResize: jest.fn(),
       sendClosePopupAction: jest.fn(),
       updateLocalStorage: jest.fn(),
@@ -71,19 +78,19 @@ describe('DeviceEquipmentFamilyInformationComponent', () => {
     TestBed.configureTestingModule({
       declarations: [
         DeviceEquipmentFamilyInformation,
-        MockComponent(SysquePropertiesListComponent), 
-        MockComponent(SysqueNumberBoxOptionsLineComponent), 
+        MockComponent(SysquePropertiesListComponent),
+        MockComponent(SysqueNumberBoxOptionsLineComponent),
         MockComponent(SysqueDropdownConnectorsComponent),
         MockComponent(SysquePdfLocationComponent),
         MockComponent(AlertComponent),
-        MockComponent(DxButtonComponent)],
-      imports: [
-        CommonModule
+        MockComponent(DxButtonComponent),
       ],
-      schemas: [ CUSTOM_ELEMENTS_SCHEMA ],
-      providers: [{ provide: ADD_FAMILY_INFORMATION_FACADE_TOKEN, useValue: addFamilyInformationFacadeMock },
-                  { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService },
-        provideZoneChangeDetection()
+      imports: [CommonModule],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      providers: [
+        { provide: ADD_FAMILY_INFORMATION_FACADE_TOKEN, useValue: addFamilyInformationFacadeMock },
+        { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService },
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 
@@ -109,12 +116,13 @@ describe('DeviceEquipmentFamilyInformationComponent', () => {
     const inputDataMock: DeviceEquipmentDetailsInputData = {
       discipline: 'discipline',
       category: 'category',
-      partType: 'partType', 
-      connectorCount : 2,
+      partType: 'partType',
+      connectorCount: 2,
       unit: DisplayUnit.Metric,
-      returnCode : DeviceEquipmentDetailsReturnCodes.ValidSelection};
-      inputData = inputDataMock;
-      jest.spyOn(addFamilyInformationFacade, 'validateAndGetData').mockReturnValue(of(inputDataMock));
+      returnCode: DeviceEquipmentDetailsReturnCodes.ValidSelection,
+    };
+    inputData = inputDataMock;
+    jest.spyOn(addFamilyInformationFacade, 'validateAndGetData').mockReturnValue(of(inputDataMock));
     component.itemData = inputDataMock;
     component.ngOnInit();
     expect(addFamilyInformationFacade.validateAndGetData).toHaveBeenCalled();
@@ -125,12 +133,13 @@ describe('DeviceEquipmentFamilyInformationComponent', () => {
     const inputDataMock: DeviceEquipmentDetailsInputData = {
       discipline: 'discipline',
       category: 'category',
-      partType: 'partType', 
-      connectorCount : 2,
+      partType: 'partType',
+      connectorCount: 2,
       unit: DisplayUnit.Metric,
-      returnCode : DeviceEquipmentDetailsReturnCodes.SelectionMismatchEquipment};
-       jest.spyOn(addFamilyInformationFacade, 'validateAndGetData').mockReturnValue(of(inputDataMock));
-       component.itemData = inputDataMock;
+      returnCode: DeviceEquipmentDetailsReturnCodes.SelectionMismatchEquipment,
+    };
+    jest.spyOn(addFamilyInformationFacade, 'validateAndGetData').mockReturnValue(of(inputDataMock));
+    component.itemData = inputDataMock;
     component.ngOnInit();
     expect(addFamilyInformationFacade.validateAndGetData).toHaveBeenCalled();
     expect(component.warningMessage).toBe(GlobalConstants.SelectionMismatchEquipmentBody);
@@ -141,12 +150,13 @@ describe('DeviceEquipmentFamilyInformationComponent', () => {
     const inputDataMock: DeviceEquipmentDetailsInputData = {
       discipline: 'discipline',
       category: 'category',
-      partType: 'partType', 
-      connectorCount : 2,
+      partType: 'partType',
+      connectorCount: 2,
       unit: DisplayUnit.Metric,
-      returnCode : DeviceEquipmentDetailsReturnCodes.FamilyNotExists};
-       jest.spyOn(addFamilyInformationFacade, 'validateAndGetData').mockReturnValue(of(inputDataMock));
-       component.itemData = inputDataMock;
+      returnCode: DeviceEquipmentDetailsReturnCodes.FamilyNotExists,
+    };
+    jest.spyOn(addFamilyInformationFacade, 'validateAndGetData').mockReturnValue(of(inputDataMock));
+    component.itemData = inputDataMock;
     component.ngOnInit();
     expect(addFamilyInformationFacade.validateAndGetData).toHaveBeenCalled();
     expect(component.warningMessage).toBe(GlobalConstants.FamilyNotExistsBody);
@@ -206,7 +216,7 @@ describe('DeviceEquipmentFamilyInformationComponent', () => {
     component.onAdditionalWireLengthValueChanged({ value: 'value1', label: GlobalConstants.CONNECTORS_LABEL });
 
     // Assert
-    expect(component.itemToApply.addedWireLength ).toEqual('value1');
+    expect(component.itemToApply.addedWireLength).toEqual('value1');
   });
 
   it('should call onAttachFileClicked when onAttachFileClicked is called', () => {
@@ -231,10 +241,9 @@ describe('DeviceEquipmentFamilyInformationComponent', () => {
     expect(addFamilyInformationFacade.openPdfFile).toHaveBeenCalled();
   });
 
-  
   it('should call onConnectorValueChanged when onConnectorCountValueChanged is called', () => {
     // Arrange
-    component.itemToApply.connectors = 'test x test'
+    component.itemToApply.connectors = 'test x test';
 
     // Act
     component.onConnectorValueChanged({ value: 'value', label: 'C2', index: 1 });
@@ -328,8 +337,8 @@ describe('DeviceEquipmentFamilyInformationComponent', () => {
 
     // Assert
     expect(addFamilyInformationFacade.sendClosePopupAction).toHaveBeenCalled();
-  } );
-  
+  });
+
   it('should call hideAlert when hideAlert is called', () => {
     // Act
     component.hideAlert();
@@ -337,5 +346,4 @@ describe('DeviceEquipmentFamilyInformationComponent', () => {
     // Assert
     expect(addFamilyInformationFacade.windowResize).toHaveBeenCalled();
   });
-
 });

@@ -1,4 +1,12 @@
-import { ComponentFixture, TestBed, waitForAsync, tick, fakeAsync, flush, discardPeriodicTasks } from '@angular/core/testing';
+import {
+  ComponentFixture,
+  TestBed,
+  waitForAsync,
+  tick,
+  fakeAsync,
+  flush,
+  discardPeriodicTasks,
+} from '@angular/core/testing';
 import { UploadPriceFileComponent } from './upload-price-file.component';
 import { MockService } from 'ng-mocks';
 import { ManageContractorsFacade } from '@hcworkspace/sxui/manage-contractors/data-access';
@@ -14,9 +22,9 @@ describe('UploadPriceFileComponent', () => {
   let fixture: ComponentFixture<UploadPriceFileComponent>;
 
   @Directive({
-  selector: '[dxTemplate]',
-  standalone: false
-})
+    selector: '[dxTemplate]',
+    standalone: false,
+  })
   class DxTemplateStubDirective {
     @Input() dxTemplateOf: any;
   }
@@ -59,32 +67,32 @@ describe('UploadPriceFileComponent', () => {
 
   beforeEach(waitForAsync(() => {
     const manageContractorsFacadeStub = MockService(ManageContractorsFacade, {
-    openUploadPopUp: () => {},
-    closeUploadPopUp: () => {},
-    uploadPriceData$: EMPTY,
-  });
+      openUploadPopUp: () => {},
+      closeUploadPopUp: () => {},
+      uploadPriceData$: EMPTY,
+    });
     TestBed.configureTestingModule({
-      declarations: [ UploadPriceFileComponent, DxTemplateStubDirective ],
+      declarations: [UploadPriceFileComponent, DxTemplateStubDirective],
       imports: [
         DxPopupModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        TranslocoLocaleModule
+        TranslocoLocaleModule,
       ],
-      providers:[
+      providers: [
         { provide: ManageContractorsFacade, useFactory: () => manageContractorsFacadeStub },
-        provideZoneChangeDetection()
-      ]
+        provideZoneChangeDetection(),
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(UploadPriceFileComponent);
     component = fixture.componentInstance;
-    component.priceColumnsList=[];
+    component.priceColumnsList = [];
     fixture.detectChanges();
   }));
 
@@ -106,13 +114,13 @@ describe('UploadPriceFileComponent', () => {
   it('Clear Event', () => {
     fixture = TestBed.createComponent(UploadPriceFileComponent);
     component = fixture.componentInstance;
-    let event = {target: {value: ''}};
+    let event = { target: { value: '' } };
     spyOn(component, 'clearEvent').and.callThrough();
     component.clearEvent(event);
     expect(component.clearEvent).toHaveBeenCalled();
-   });
+  });
 
-   it('Remove selected files', ()=>{
+  it('Remove selected files', () => {
     fixture = TestBed.createComponent(UploadPriceFileComponent);
     component = fixture.componentInstance;
     spyOn(component, 'onRemoveFile').and.callThrough();
@@ -121,80 +129,79 @@ describe('UploadPriceFileComponent', () => {
   });
 
   it('Should allow scroll inside ngselect', () => {
-    const event = { stopPropagation: () => {}, preventDefault: () =>  {} } as MouseEvent;
+    const event = { stopPropagation: () => {}, preventDefault: () => {} } as MouseEvent;
     spyOn(component, 'mousewheel').and.callThrough();
     component.mousewheel(event);
     expect(component.mousewheel).toHaveBeenCalled();
-  })
+  });
 
   describe('disableUploadDiv', () => {
     it(`should disable file upload container`, () => {
       const fixture = TestBed.createComponent(UploadPriceFileComponent);
       const component = fixture.componentInstance;
-      const files = [{ name: 'abc.xlsx'}];
+      const files = [{ name: 'abc.xlsx' }];
       component.uploadedFile = files;
-        spyOn(component, 'disableUploadDiv').and.callThrough();
-        const result = component.disableUploadDiv();
-        expect(result).toEqual('disable-upload');
+      spyOn(component, 'disableUploadDiv').and.callThrough();
+      const result = component.disableUploadDiv();
+      expect(result).toEqual('disable-upload');
     });
 
     it(`should disable file upload container`, () => {
       const fixture = TestBed.createComponent(UploadPriceFileComponent);
       const component = fixture.componentInstance;
       component.selectedPrice = null;
-        spyOn(component, 'disableUploadDiv').and.callThrough();
-        const result = component.disableUploadDiv();
-        expect(result).toEqual('disable-upload');
+      spyOn(component, 'disableUploadDiv').and.callThrough();
+      const result = component.disableUploadDiv();
+      expect(result).toEqual('disable-upload');
     });
   });
 
   describe('fileDrapOrUpload', () => {
+    it('Should able to upload the file', fakeAsync(() => {
+      const fixture = TestBed.createComponent(UploadPriceFileComponent);
+      const component = fixture.componentInstance;
+      let event = { target: { files: [{ name: 'abc.xlsx' }] } };
+      spyOn(component, 'fileDrapOrUpload').and.callThrough();
+      component.fileDrapOrUpload(event, false);
+      fixture.detectChanges();
+      tick(500);
+      expect(component.fileDrapOrUpload).toHaveBeenCalled();
+      discardPeriodicTasks();
+    }));
 
-  it('Should able to upload the file', fakeAsync(() =>{
-    const fixture = TestBed.createComponent(UploadPriceFileComponent);
-    const component = fixture.componentInstance;
-    let event = {target: {files: [ { name: 'abc.xlsx'} ]}};
-    spyOn(component, 'fileDrapOrUpload').and.callThrough();
-    component.fileDrapOrUpload(event,false);
-    fixture.detectChanges();
-    tick(500);
-    expect(component.fileDrapOrUpload).toHaveBeenCalled();
-    discardPeriodicTasks();
-  }));
+    it('Should push file while upload after progress done', fakeAsync(() => {
+      const fixture = TestBed.createComponent(UploadPriceFileComponent);
+      const component = fixture.componentInstance;
+      let event = { target: { files: [{ name: 'abc.xlsx' }] } };
+      spyOn(component, 'fileDrapOrUpload').and.callThrough();
+      component.progressValue = 100;
+      component.fileDrapOrUpload(event, false);
+      fixture.detectChanges();
+      tick(500);
+      expect(component.fileDrapOrUpload).toHaveBeenCalled();
+      discardPeriodicTasks();
+    }));
 
-  it('Should push file while upload after progress done', fakeAsync(() =>{
-    const fixture = TestBed.createComponent(UploadPriceFileComponent);
-    const component = fixture.componentInstance;
-    let event = {target: {files: [ { name: 'abc.xlsx'} ]}};
-    spyOn(component, 'fileDrapOrUpload').and.callThrough();
-    component.progressValue = 100;
-    component.fileDrapOrUpload(event,false);
-    fixture.detectChanges();
-    tick(500);
-    expect(component.fileDrapOrUpload).toHaveBeenCalled();
-    discardPeriodicTasks();
-  }));
-
-  it('Should able to drag file', fakeAsync(() =>{
-    const fixture = TestBed.createComponent(UploadPriceFileComponent);
-    const component = fixture.componentInstance;
-    let event = [ { name: 'abc.xlsx'} ];
-    spyOn(component, 'fileDrapOrUpload').and.callThrough();
-    component.fileDrapOrUpload(event,true);
-    fixture.detectChanges();
-    tick(500);
-    expect(component.fileDrapOrUpload).toHaveBeenCalled();
-    discardPeriodicTasks();
-  }));
+    it('Should able to drag file', fakeAsync(() => {
+      const fixture = TestBed.createComponent(UploadPriceFileComponent);
+      const component = fixture.componentInstance;
+      let event = [{ name: 'abc.xlsx' }];
+      spyOn(component, 'fileDrapOrUpload').and.callThrough();
+      component.fileDrapOrUpload(event, true);
+      fixture.detectChanges();
+      tick(500);
+      expect(component.fileDrapOrUpload).toHaveBeenCalled();
+      discardPeriodicTasks();
+    }));
 
     it(`should disable file upload container`, () => {
       const fixture = TestBed.createComponent(UploadPriceFileComponent);
       const component = fixture.componentInstance;
-      const files = [{ name: 'abc.xlsx'}];
+      const files = [{ name: 'abc.xlsx' }];
       component.uploadedFile = files;
-        spyOn(component, 'disableUploadDiv').and.callThrough();
-        const result = component.disableUploadDiv();
-        expect(result).toEqual('disable-upload');
+      spyOn(component, 'disableUploadDiv').and.callThrough();
+      const result = component.disableUploadDiv();
+      expect(result).toEqual('disable-upload');
     });
   });
 
@@ -229,35 +236,33 @@ describe('UploadPriceFileComponent', () => {
     it(`should add new price column to price list dropdown`, () => {
       const fixture = TestBed.createComponent(UploadPriceFileComponent);
       const component = fixture.componentInstance;
-fixture.detectChanges();
-    spyOn(component, 'onSubmitNewPriceColumn').and.callThrough();
-    component.onSubmitNewPriceColumn();
-    expect(component.onSubmitNewPriceColumn).toHaveBeenCalled();
+      fixture.detectChanges();
+      spyOn(component, 'onSubmitNewPriceColumn').and.callThrough();
+      component.onSubmitNewPriceColumn();
+      expect(component.onSubmitNewPriceColumn).toHaveBeenCalled();
     });
   });
 
   describe('disabledUploadButton', () => {
-
-  it(`should disable upload button`, () => {
-    const fixture = TestBed.createComponent(UploadPriceFileComponent);
-    const component = fixture.componentInstance;
-    component.uploadedFile = [];
-    component.selectedPrice = null;
+    it(`should disable upload button`, () => {
+      const fixture = TestBed.createComponent(UploadPriceFileComponent);
+      const component = fixture.componentInstance;
+      component.uploadedFile = [];
+      component.selectedPrice = null;
       spyOn(component, 'disabledUploadButton').and.callThrough();
       const result = component.disabledUploadButton();
       expect(result).toBeTrue();
-  });
+    });
 
-  it(`should enable upload button`, () => {
-    const fixture = TestBed.createComponent(UploadPriceFileComponent);
-    const component = fixture.componentInstance;
-    const files = [{ name: 'abc.xlsx'}];
-    component.uploadedFile = files;
-    component.selectedPrice = 1;
+    it(`should enable upload button`, () => {
+      const fixture = TestBed.createComponent(UploadPriceFileComponent);
+      const component = fixture.componentInstance;
+      const files = [{ name: 'abc.xlsx' }];
+      component.uploadedFile = files;
+      component.selectedPrice = 1;
       spyOn(component, 'disabledUploadButton').and.callThrough();
       const result = component.disabledUploadButton();
       expect(result).toBeFalse();
+    });
   });
-  });
-
 });

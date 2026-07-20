@@ -50,7 +50,7 @@ describe('AutoRenameDrawingsSelectionComponent', () => {
           provide: DrawingsApi,
           useFactory: () => drawingsApi,
         },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     })
       .overrideComponent(AutoRenameDrawingsSelectionComponent, {

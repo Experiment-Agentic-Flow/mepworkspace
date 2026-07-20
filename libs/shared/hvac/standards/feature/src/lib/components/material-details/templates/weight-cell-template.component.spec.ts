@@ -6,7 +6,9 @@ import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/cor
 describe('WeightCellTemplateComponent', () => {
   const unitConversionServiceStub = <any>{
     isMetric: true,
-    convertToLocaleNumberFormat() { return 0.0 },
+    convertToLocaleNumberFormat() {
+      return 0.0;
+    },
   };
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
@@ -16,18 +18,17 @@ describe('WeightCellTemplateComponent', () => {
           provide: UnitConversionService,
           useFactory: () => unitConversionServiceStub,
         },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
-      schemas: [CUSTOM_ELEMENTS_SCHEMA]
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
 
     TestBed.overrideComponent(WeightCellTemplateComponent, {
       set: {
         imports: [],
-        schemas: [CUSTOM_ELEMENTS_SCHEMA]
-      }
+        schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      },
     });
-
   }));
 
   describe('formatWeight', () => {

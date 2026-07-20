@@ -1,7 +1,7 @@
 ﻿{
   "priceFileProcessingListGrid": {
-    "upload":"Upload",
-    "priceFileProcessing":"Price File Processing",
+    "upload": "Upload",
+    "priceFileProcessing": "Price File Processing",
     "showHideColumns": "Show or hide columns",
     "priceFile": "Price File",
     "processedOn": "Processed On",

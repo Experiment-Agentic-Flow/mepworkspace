@@ -5,7 +5,7 @@ export interface CostLibraryDto {
   name: string;
   isOnline: boolean;
   lastModified?: Date;
-  isDefault? : boolean;
+  isDefault?: boolean;
   workBreakdownTypeIds?: string[];
   costCenters?: CostCenterDto[];
 }

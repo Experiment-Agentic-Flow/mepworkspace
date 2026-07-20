@@ -7,7 +7,10 @@ import { featureScopeName } from '../transloco.scope';
 
 @Injectable({ providedIn: 'root' })
 export class OperationToastService {
-  constructor(private translocoService: TranslocoService, private toastService: MepToastService) {}
+  constructor(
+    private translocoService: TranslocoService,
+    private toastService: MepToastService
+  ) {}
 
   public toastOnOperationSuccess(operations: {
     [operationKey: string]: { stream$: Observable<any>; translationKey: string; action?: () => void };

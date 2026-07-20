@@ -3,21 +3,21 @@
  */
 
 export interface ToolGroup {
-    key: string,
-    keyIcon: string,
-    apps: string[],
-    items: ToolItem[]
+  key: string;
+  keyIcon: string;
+  apps: string[];
+  items: ToolItem[];
 }
 
 export interface ToolItem {
-    itemName: string,
-    itemIcon: string,
-    items: MenuItem[],
-    isSelected?: boolean
+  itemName: string;
+  itemIcon: string;
+  items: MenuItem[];
+  isSelected?: boolean;
 }
 
 export interface MenuItem {
-    itemName: string,
-    itemIcon: string,
-    disabled?: boolean
+  itemName: string;
+  itemIcon: string;
+  disabled?: boolean;
 }

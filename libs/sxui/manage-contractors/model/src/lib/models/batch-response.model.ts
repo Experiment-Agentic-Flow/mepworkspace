@@ -1,6 +1,6 @@
-export interface BatchResponse<T>{
+export interface BatchResponse<T> {
   requestCount: number;
-  missingCount : number;
+  missingCount: number;
   itemCount: number;
-  items: T[]
+  items: T[];
 }

@@ -8,7 +8,7 @@ import { DecimalPipe } from '@angular/common';
  */
 @Pipe({
   name: 'numberWithUnits',
-  standalone: true
+  standalone: true,
 })
 export class NumberWithUnitsPipe implements PipeTransform {
   private readonly decimalPipe: DecimalPipe;
@@ -22,27 +22,27 @@ export class NumberWithUnitsPipe implements PipeTransform {
     if (!value || value.trim() === '') {
       return value || '';
     }
-    
+
     try {
-        const matches = value.match(/^(-?\d[\d.,]*)(\s*.*)$/);
-      
+      const matches = value.match(/^(-?\d[\d.,]*)(\s*.*)$/);
+
       if (!matches) {
         return value; // Return original if no number pattern found
       }
-      
+
       const [_, numericPart, restOfString] = matches;
-      
-      const normalizedNumericPart = numericPart.replace(',', '.'); 
+
+      const normalizedNumericPart = numericPart.replace(',', '.');
       const numValue = parseFloat(normalizedNumericPart);
-      
+
       // Check if it's a valid number
       if (isNaN(numValue)) {
         return value; // Return original if not a valid number
       }
-      
+
       // Explicitly format with the injected locale
       const formattedNumber = this.decimalPipe.transform(numValue) || numValue.toString();
-      
+
       // Return the formatted number followed by the rest of the string
       return `${formattedNumber}${restOfString}`;
     } catch {

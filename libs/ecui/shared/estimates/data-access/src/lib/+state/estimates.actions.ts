@@ -33,67 +33,67 @@ export class LoadEstimates implements Action {
 
 export class EstimatesLoadError implements Action {
   readonly type = EstimatesActionTypes.EstimatesLoadError;
-  constructor(public payload: any) { }
+  constructor(public payload: any) {}
 }
 
 export class EstimatesLoaded implements Action {
   readonly type = EstimatesActionTypes.EstimatesLoaded;
-  constructor(public payload: MEPEstimateDto[]) { }
+  constructor(public payload: MEPEstimateDto[]) {}
 }
 
 export class SelectEstimate implements Action {
   readonly type = EstimatesActionTypes.SelectEstimate;
-  constructor(public payload: string) { }
+  constructor(public payload: string) {}
 }
 
 export class SelectEstimateError implements Action {
   readonly type = EstimatesActionTypes.SelectEstimateError;
-  constructor(public payload: any) { }
+  constructor(public payload: any) {}
 }
 
 export class EstimateSelected implements Action {
   readonly type = EstimatesActionTypes.EstimateSelected;
-  constructor(public payload: MEPEstimateDto) { }
+  constructor(public payload: MEPEstimateDto) {}
 }
 
 export class CreateEstimate implements Action {
   readonly type = EstimatesActionTypes.CreateEstimate;
-  constructor(public payload: CreateMEPEstimateDto) { }
+  constructor(public payload: CreateMEPEstimateDto) {}
 }
 
 export class EstimateCreated implements Action {
   readonly type = EstimatesActionTypes.EstimateCreated;
-  constructor(public payload: MEPEstimateDto) { }
+  constructor(public payload: MEPEstimateDto) {}
 }
 
 export class CreateEstimateError implements Action {
   readonly type = EstimatesActionTypes.CreateEstimateError;
-  constructor(public payload: any) { }
+  constructor(public payload: any) {}
 }
 
 export class UpdateEstimate implements Action {
   readonly type = EstimatesActionTypes.UpdateEstimate;
-  constructor(public payload: MEPEstimateDto) { }
+  constructor(public payload: MEPEstimateDto) {}
 }
 
 export class EstimateUpdated implements Action {
   readonly type = EstimatesActionTypes.EstimateUpdated;
-  constructor(public payload: MEPEstimateDto) { }
+  constructor(public payload: MEPEstimateDto) {}
 }
 
 export class UpdateEstimateError implements Action {
   readonly type = EstimatesActionTypes.UpdateEstimateError;
-  constructor(public payload: any) { }
+  constructor(public payload: any) {}
 }
 
 export class DeleteEstimate implements Action {
   readonly type = EstimatesActionTypes.DeleteEstimate;
-  constructor(public payload: string) { }
+  constructor(public payload: string) {}
 }
 
 export class EstimateDeleted implements Action {
   readonly type = EstimatesActionTypes.EstimateDeleted;
-  constructor(public payload: string) { }
+  constructor(public payload: string) {}
 }
 
 export class ClearDeletedEstimate implements Action {
@@ -106,7 +106,7 @@ export class ClearUpdatedEstimate implements Action {
 
 export class DeleteEstimateError implements Action {
   readonly type = EstimatesActionTypes.DeleteEstimateError;
-  constructor(public payload: any) { }
+  constructor(public payload: any) {}
 }
 
 export class ClearEstimatesState implements Action {
@@ -119,30 +119,30 @@ export class ClearCreatedEstimate implements Action {
 
 export class OpeningCanvasTab implements Action {
   readonly type = EstimatesActionTypes.OpeningCanvasTab;
-  constructor(public payload: boolean) { }
+  constructor(public payload: boolean) {}
 }
 
 export type EstimatesAction =
-LoadEstimates |
-EstimatesLoaded |
-EstimatesLoadError |
-SelectEstimate |
-EstimateSelected |
-SelectEstimateError |
-CreateEstimate |
-EstimateCreated |
-CreateEstimateError |
-UpdateEstimate |
-EstimateUpdated |
-UpdateEstimateError |
-DeleteEstimate |
-EstimateDeleted |
-DeleteEstimateError |
-ClearEstimatesState |
-ClearUpdatedEstimate |
-ClearDeletedEstimate |
-ClearCreatedEstimate |
-OpeningCanvasTab;
+  | LoadEstimates
+  | EstimatesLoaded
+  | EstimatesLoadError
+  | SelectEstimate
+  | EstimateSelected
+  | SelectEstimateError
+  | CreateEstimate
+  | EstimateCreated
+  | CreateEstimateError
+  | UpdateEstimate
+  | EstimateUpdated
+  | UpdateEstimateError
+  | DeleteEstimate
+  | EstimateDeleted
+  | DeleteEstimateError
+  | ClearEstimatesState
+  | ClearUpdatedEstimate
+  | ClearDeletedEstimate
+  | ClearCreatedEstimate
+  | OpeningCanvasTab;
 
 export const fromEstimatesActions = {
   LoadEstimates,

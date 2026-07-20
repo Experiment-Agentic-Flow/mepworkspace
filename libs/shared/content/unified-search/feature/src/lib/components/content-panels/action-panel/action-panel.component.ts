@@ -1,7 +1,5 @@
 import { Component, EventEmitter, Output, Input, OnInit, OnDestroy } from '@angular/core';
-import {
-  SearchFacade,
-} from '@hcworkspace/shared/content/unified-search/data-access';
+import { SearchFacade } from '@hcworkspace/shared/content/unified-search/data-access';
 import { Subject } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
 import { ActionsOptions } from './action-panel.options';
@@ -10,7 +8,7 @@ import { ActionsOptions } from './action-panel.options';
   selector: 'mep-content-search-action-panel',
   templateUrl: './action-panel.component.html',
   styleUrls: ['./action-panel.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class ActionPanelComponent implements OnInit, OnDestroy {
   @Input() options: ActionsOptions = new ActionsOptions();
@@ -24,9 +22,7 @@ export class ActionPanelComponent implements OnInit, OnDestroy {
   enableAddSearchItemButton$;
   selectedSearchResultsCount: number;
 
-  constructor(
-    private searchFacade: SearchFacade,
-  ) {}
+  constructor(private searchFacade: SearchFacade) {}
 
   ngOnInit() {
     this.enableAddSearchItemButton$ = this.searchFacade.selectedSearchResults$.pipe(

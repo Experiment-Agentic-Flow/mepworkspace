@@ -19,7 +19,7 @@ import { LayerTemplatesGridConfig } from './configuration/layer-templates.grid.c
   selector: 'mep-layer-templates',
   templateUrl: './layer-templates.component.html',
   styleUrls: ['./layer-templates.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class LayerTemplatesComponent implements OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
@@ -91,17 +91,13 @@ export class LayerTemplatesComponent implements OnDestroy {
 
   private createLayerTemplate() {
     this.selectedLayerTemplate = null;
-    this.createEditPopupTitle = this.translocoService.translate(
-      `${featureScopeName}.layerTemplates.newLayerTemplate`
-    );
+    this.createEditPopupTitle = this.translocoService.translate(`${featureScopeName}.layerTemplates.newLayerTemplate`);
     this.layersFacade.toggleSaveLayerTemplateDialog();
   }
 
   private editLayerTemplate() {
     this.selectedLayerTemplate = this.selectedRowsBehaviorSubject.value;
-    this.createEditPopupTitle = this.translocoService.translate(
-      `${featureScopeName}.layerTemplates.editLayerTemplate`
-    );
+    this.createEditPopupTitle = this.translocoService.translate(`${featureScopeName}.layerTemplates.editLayerTemplate`);
 
     //load layer nodes for selected layer template
     if (!Array.isArray(this.selectedLayerTemplate.layers) || !(this.selectedLayerTemplate.layers.length > 0)) {

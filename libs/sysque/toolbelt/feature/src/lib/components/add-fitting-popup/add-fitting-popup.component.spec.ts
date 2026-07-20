@@ -7,7 +7,10 @@ import { AddFittingPopupComponent } from './add-fitting-popup.component';
 import { of } from 'rxjs';
 import { AddFittingModeComponent } from '../add-fitting-mode';
 import { ManageModeComponent } from '../manage-mode';
-import { ADD_FITTING_POPUP_FACADE_TOKEN, IAddFittingPopupFacade } from '../../../../../../toolbelt/data-access/src/lib/domain/facades-models/add-fitting-popup-facade-interface';
+import {
+  ADD_FITTING_POPUP_FACADE_TOKEN,
+  IAddFittingPopupFacade,
+} from '../../../../../../toolbelt/data-access/src/lib/domain/facades-models/add-fitting-popup-facade-interface';
 import { CommonModule } from '@angular/common';
 import { AcrylicSurfaceService } from '../../acrylic-surface/acrylic-surface.service';
 import { MockComponent } from 'ng-mocks';
@@ -38,14 +41,14 @@ describe('AddFittingPopupComponent', () => {
         AddFittingPopupComponent,
         MockComponent(SysQuePopupComponent),
         MockComponent(AddFittingModeComponent),
-        MockComponent(ManageModeComponent)
+        MockComponent(ManageModeComponent),
       ],
       imports: [CommonModule],
-      schemas: [ CUSTOM_ELEMENTS_SCHEMA ],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
         { provide: ADD_FITTING_POPUP_FACADE_TOKEN, useValue: facadeMock },
         { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 

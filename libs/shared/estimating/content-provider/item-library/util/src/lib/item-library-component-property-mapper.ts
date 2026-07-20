@@ -4,7 +4,7 @@ import { ContentListItem } from '@hcworkspace/shared/content/list-management/mod
 
 @Injectable({ providedIn: 'root' })
 export class ItemLibraryComponentPropertyMapper {
-  constructor() { }
+  constructor() {}
 
   mapLibraryItemToComponent(itemLibraryItem: ContentListItem, laborUnitValue: number): Component | null {
     if (!itemLibraryItem) return null;
@@ -32,7 +32,7 @@ export class ItemLibraryComponentPropertyMapper {
       // Unsupported attributes
       color: undefined,
       finish: undefined,
-      installationType: undefined
+      installationType: undefined,
     };
 
     return component;

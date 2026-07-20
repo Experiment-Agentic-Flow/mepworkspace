@@ -30,33 +30,34 @@ describe('ExportEstimateEffects', () => {
     };
 
     const drawingsApiStub = MockService(DrawingsApi, {
-      allActiveDrawings$: of(<any>[])
+      allActiveDrawings$: of(<any>[]),
     });
 
     const projectsApiStub = MockService(ProjectsApi, {
-      selectedProject$: of(<any>{ name: 'test project' })
+      selectedProject$: of(<any>{ name: 'test project' }),
     });
 
     const summaryApiStub = MockService(SummaryApi, {
       getSummary() {
         return of(<any>{ items: [] });
-      }
+      },
     });
 
     const closeoutQuotesServiceStub = {
       getQuotes(estimateId: string) {
         return of(<any>{ quotes: [] });
-      }
+      },
     };
 
     TestBed.configureTestingModule({
-      imports: [TranslocoLocaleModule,
+      imports: [
+        TranslocoLocaleModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [
@@ -72,149 +73,157 @@ describe('ExportEstimateEffects', () => {
     });
   });
 
-    it('should read estimate template and return GetSummaryInfo action', () => {
-      const estimateExportService: EstimateExportService = TestBed.inject(EstimateExportService);
-      const resource = <any>{};
-      const selectedEstimate = <any>{ version: 2 };
-      jest.spyOn(estimateExportService, 'getExcelTemplate').mockReturnValue(of(resource));
+  it('should read estimate template and return GetSummaryInfo action', () => {
+    const estimateExportService: EstimateExportService = TestBed.inject(EstimateExportService);
+    const resource = <any>{};
+    const selectedEstimate = <any>{ version: 2 };
+    jest.spyOn(estimateExportService, 'getExcelTemplate').mockReturnValue(of(resource));
 
-      const subject: ExportEstimateEffects = TestBed.inject(ExportEstimateEffects);
+    const subject: ExportEstimateEffects = TestBed.inject(ExportEstimateEffects);
 
-      actions$ = hot('a', {
-        a: EstimateExportActions.ReadExportEstimateTemplate({ selectedEstimate: selectedEstimate }),
-      });
-
-      expect(subject.readExportEstimateTemplate$).toBeObservable(
-        hot('a', {
-          a: EstimateExportActions.GetSummaryInfo({ resource: resource, selectedEstimate: selectedEstimate }),
-        })
-      );
+    actions$ = hot('a', {
+      a: EstimateExportActions.ReadExportEstimateTemplate({ selectedEstimate: selectedEstimate }),
     });
 
-    it('should create and download estimate export and return ExportEstimateSuccess action', () => {
-      const estimateExportService: EstimateExportService = TestBed.inject(EstimateExportService);
-      
-      jest.spyOn(estimateExportService, 'exportEstimate').mockReturnValue(of(<any>{}));
-      const downloadSpy = jest.spyOn(estimateExportService, 'downloadEstimateReport');
+    expect(subject.readExportEstimateTemplate$).toBeObservable(
+      hot('a', {
+        a: EstimateExportActions.GetSummaryInfo({ resource: resource, selectedEstimate: selectedEstimate }),
+      })
+    );
+  });
 
-      const subject: ExportEstimateEffects = TestBed.inject(ExportEstimateEffects);
+  it('should create and download estimate export and return ExportEstimateSuccess action', () => {
+    const estimateExportService: EstimateExportService = TestBed.inject(EstimateExportService);
 
-      actions$ = hot('a', {
-        a: EstimateExportActions.ExportEstimate({ 
-          resource: <any>{ type: 'type'}, 
-          selectedEstimate: <any>{name: 'selected estimate'}, 
-          bomItems: <any>{}, 
-          quotes: <any>{} 
-        }),
-      });
+    jest.spyOn(estimateExportService, 'exportEstimate').mockReturnValue(of(<any>{}));
+    const downloadSpy = jest.spyOn(estimateExportService, 'downloadEstimateReport');
 
-      expect(subject.exportEstimate$).toBeObservable(hot('a', { a: EstimateExportActions.ExportEstimateSuccess() }));
-      expect(downloadSpy).toHaveBeenCalledTimes(1);
-      expect(downloadSpy).toHaveBeenCalledWith(expect.any(Object), 'type', 'test project', 'selected estimate');
+    const subject: ExportEstimateEffects = TestBed.inject(ExportEstimateEffects);
+
+    actions$ = hot('a', {
+      a: EstimateExportActions.ExportEstimate({
+        resource: <any>{ type: 'type' },
+        selectedEstimate: <any>{ name: 'selected estimate' },
+        bomItems: <any>{},
+        quotes: <any>{},
+      }),
     });
 
-    it('should emit an ExportEstimateError action when there was an error on estimate export', () => {
-      const estimateExportService = TestBed.inject(EstimateExportService);
-      const estimate: Estimate = <any>{
-        id: 'estimateId',
-      };
-      jest.spyOn(estimateExportService, 'exportEstimate').mockReturnValue(cold('#', {}, 'error!'));
+    expect(subject.exportEstimate$).toBeObservable(hot('a', { a: EstimateExportActions.ExportEstimateSuccess() }));
+    expect(downloadSpy).toHaveBeenCalledTimes(1);
+    expect(downloadSpy).toHaveBeenCalledWith(expect.any(Object), 'type', 'test project', 'selected estimate');
+  });
 
-      actions$ = hot('a', {
-        a: EstimateExportActions.ExportEstimate({
-          resource: <any>{},
-          selectedEstimate: estimate,
-          bomItems: <any>{},
-          quotes: <any>{},
-        }),
-      });
+  it('should emit an ExportEstimateError action when there was an error on estimate export', () => {
+    const estimateExportService = TestBed.inject(EstimateExportService);
+    const estimate: Estimate = <any>{
+      id: 'estimateId',
+    };
+    jest.spyOn(estimateExportService, 'exportEstimate').mockReturnValue(cold('#', {}, 'error!'));
 
-      const subject: ExportEstimateEffects = TestBed.inject(ExportEstimateEffects);
-      expect(subject.exportEstimate$).toBeObservable(
-        hot('a', { a: EstimateExportActions.ExportEstimateError({ error: 'error!' }) })
-      );
+    actions$ = hot('a', {
+      a: EstimateExportActions.ExportEstimate({
+        resource: <any>{},
+        selectedEstimate: estimate,
+        bomItems: <any>{},
+        quotes: <any>{},
+      }),
     });
 
-    it('should emit a ReadExportEstimateTemplateError when there was an error on excel template reading', () => {
-      const estimateExportService = TestBed.inject(EstimateExportService);
-      jest.spyOn(estimateExportService, 'getExcelTemplate').mockReturnValue(cold('#', {}, 'error!'));
+    const subject: ExportEstimateEffects = TestBed.inject(ExportEstimateEffects);
+    expect(subject.exportEstimate$).toBeObservable(
+      hot('a', { a: EstimateExportActions.ExportEstimateError({ error: 'error!' }) })
+    );
+  });
 
-      const estimate: Estimate = <any>{
-        id: 'estimateId',
-      };
-      actions$ = hot('a', { a: EstimateExportActions.ReadExportEstimateTemplate({ selectedEstimate: estimate }) });
+  it('should emit a ReadExportEstimateTemplateError when there was an error on excel template reading', () => {
+    const estimateExportService = TestBed.inject(EstimateExportService);
+    jest.spyOn(estimateExportService, 'getExcelTemplate').mockReturnValue(cold('#', {}, 'error!'));
 
-      const subject: ExportEstimateEffects = TestBed.inject(ExportEstimateEffects);
-      expect(subject.readExportEstimateTemplate$).toBeObservable(
-        hot('a', { a: EstimateExportActions.ReadExportEstimateTemplateError({ error: 'error!' }) })
-      );
+    const estimate: Estimate = <any>{
+      id: 'estimateId',
+    };
+    actions$ = hot('a', { a: EstimateExportActions.ReadExportEstimateTemplate({ selectedEstimate: estimate }) });
+
+    const subject: ExportEstimateEffects = TestBed.inject(ExportEstimateEffects);
+    expect(subject.readExportEstimateTemplate$).toBeObservable(
+      hot('a', { a: EstimateExportActions.ReadExportEstimateTemplateError({ error: 'error!' }) })
+    );
+  });
+
+  it('should emit an ExportEstimateError action when there was an error on getSummaryWithDrawings', () => {
+    const resource = <any>{};
+    const selectedEstimate = <Estimate>{ id: 'id' };
+
+    const summaryApi: SummaryApi = TestBed.inject(SummaryApi);
+    jest.spyOn(summaryApi, 'getSummary').mockReturnValue(cold('#', {}, 'error!'));
+
+    const subject: ExportEstimateEffects = TestBed.inject(ExportEstimateEffects);
+    actions$ = hot('a', {
+      a: EstimateExportActions.GetSummaryInfo({
+        resource: resource,
+        selectedEstimate: selectedEstimate,
+      }),
     });
 
-    it('should emit an ExportEstimateError action when there was an error on getSummaryWithDrawings', () => {
-      const resource = <any>{};
-      const selectedEstimate = <Estimate>{ id: 'id' };
+    expect(subject.getSummaryInfo$).toBeObservable(
+      hot('a', { a: EstimateExportActions.ExportEstimateError({ error: 'error!' }) })
+    );
+  });
 
-      const summaryApi: SummaryApi = TestBed.inject(SummaryApi);
-      jest.spyOn(summaryApi, 'getSummary').mockReturnValue(cold('#', {}, 'error!'));
-
-      const subject: ExportEstimateEffects = TestBed.inject(ExportEstimateEffects);
-      actions$ = hot('a', {
-        a: EstimateExportActions.GetSummaryInfo({
-          resource: resource,
-          selectedEstimate: selectedEstimate,
-        }),
-      });
-
-      expect(subject.getSummaryInfo$).toBeObservable(
-        hot('a', { a: EstimateExportActions.ExportEstimateError({ error: 'error!' }) })
-      );
-    });
-
-    it('should emit ExportEstimate action when getSummary and getQuotes succeed', () => {
-      const resource = <any>{ resource: 'test' };
-      const selectedEstimate = <Estimate>{ id: 'id', name: 'selected estimate' };
-      const estimateLineItemList = { data: [{
+  it('should emit ExportEstimate action when getSummary and getQuotes succeed', () => {
+    const resource = <any>{ resource: 'test' };
+    const selectedEstimate = <Estimate>{ id: 'id', name: 'selected estimate' };
+    const estimateLineItemList = {
+      data: [
+        {
+          itemType: 'type',
+          catalogNumber: 'cat123',
+          itemDescription: 'desc',
+        },
+      ],
+    } as any;
+    const bomSummary = [
+      {
         itemType: 'type',
         catalogNumber: 'cat123',
         itemDescription: 'desc',
-      }] } as any;
-      const bomSummary = [{
-        itemType: 'type',
-        catalogNumber: 'cat123',
-        itemDescription: 'desc',
-      }] as any;
-      const quotes = [{
+      },
+    ] as any;
+    const quotes = [
+      {
         id: 'qid',
         estimateId: 'id',
         description: 'desc',
-      }] as any;
+      },
+    ] as any;
 
-      const summaryApi: SummaryApi = TestBed.inject(SummaryApi);
-      jest.spyOn(summaryApi, 'getSummary').mockReturnValue(of(estimateLineItemList));
+    const summaryApi: SummaryApi = TestBed.inject(SummaryApi);
+    jest.spyOn(summaryApi, 'getSummary').mockReturnValue(of(estimateLineItemList));
 
-      const closeoutQuotesService: CloseoutQuotesService = TestBed.inject(CloseoutQuotesService);
-      jest.spyOn(closeoutQuotesService, 'getQuotes').mockReturnValue(of(quotes));
+    const closeoutQuotesService: CloseoutQuotesService = TestBed.inject(CloseoutQuotesService);
+    jest.spyOn(closeoutQuotesService, 'getQuotes').mockReturnValue(of(quotes));
 
-      const estimateExportService: EstimateExportService = TestBed.inject(EstimateExportService);
-      jest.spyOn(estimateExportService, 'getBomListSummary').mockReturnValue(bomSummary);
+    const estimateExportService: EstimateExportService = TestBed.inject(EstimateExportService);
+    jest.spyOn(estimateExportService, 'getBomListSummary').mockReturnValue(bomSummary);
 
-      const subject: ExportEstimateEffects = TestBed.inject(ExportEstimateEffects);
-      actions$ = hot('a', {
-        a: EstimateExportActions.GetSummaryInfo({
+    const subject: ExportEstimateEffects = TestBed.inject(ExportEstimateEffects);
+    actions$ = hot('a', {
+      a: EstimateExportActions.GetSummaryInfo({
+        resource: resource,
+        selectedEstimate: selectedEstimate,
+      }),
+    });
+
+    expect(subject.getSummaryInfo$).toBeObservable(
+      hot('a', {
+        a: EstimateExportActions.ExportEstimate({
           resource: resource,
           selectedEstimate: selectedEstimate,
+          bomItems: bomSummary,
+          quotes: quotes,
         }),
-      });
-
-      expect(subject.getSummaryInfo$).toBeObservable(
-        hot('a', {
-          a: EstimateExportActions.ExportEstimate({
-            resource: resource,
-            selectedEstimate: selectedEstimate,
-            bomItems: bomSummary,
-            quotes: quotes,
-          })
-        })
-      );
-    });
+      })
+    );
+  });
 });

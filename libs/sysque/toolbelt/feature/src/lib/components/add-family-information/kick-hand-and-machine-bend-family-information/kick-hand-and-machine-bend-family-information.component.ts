@@ -28,7 +28,7 @@ import { AlertStatus, IAlert } from '../../../../../../../shared/ui/src/lib/comp
   selector: 'sysque-kick-hand-and-machine-bend-family-information',
   templateUrl: './kick-hand-and-machine-bend-family-information.component.html',
   styleUrl: './kick-hand-and-machine-bend-family-information.component.scss',
-  standalone: false
+  standalone: false,
 })
 export class KickHandAndMachineBendFamilyInformation implements OnInit, OnDestroy {
   public alertStatus = AlertStatus.Warning;
@@ -121,7 +121,7 @@ export class KickHandAndMachineBendFamilyInformation implements OnInit, OnDestro
           : this.item.itemType === 'ElectricalTypeItems'
             ? this.item.name
             : this.item.fittingType,
-        isEditable: this.item.itemType === 'ElectricalTypeItems' && !this.item.isFromEdit ? true: false,
+        isEditable: this.item.itemType === 'ElectricalTypeItems' && !this.item.isFromEdit ? true : false,
       },
       {
         label: GlobalConstants.MANUFACTURER_LABEL,
@@ -248,7 +248,7 @@ export class KickHandAndMachineBendFamilyInformation implements OnInit, OnDestro
   public onConnectorValueChanged($event: { value: string; label: string }): void {
     const index = Number($event.label.replace('C', '')) - 1;
     let selectedConnectors;
-    if(this.item.connectors === null) {
+    if (this.item.connectors === null) {
       selectedConnectors = [];
     } else {
       selectedConnectors = this.item.connectors.split(' x ').map((x) => x.trim());

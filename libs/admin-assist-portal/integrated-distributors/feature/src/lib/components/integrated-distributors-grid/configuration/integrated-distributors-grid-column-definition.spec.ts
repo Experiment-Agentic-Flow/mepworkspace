@@ -11,12 +11,10 @@ describe('IntegratedDistributorsGridColumnDefinition', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
-        })
+          },
+        }),
       ],
-      providers: [
-        IntegratedDistributorsGridColumnDefinition
-      ],
+      providers: [IntegratedDistributorsGridColumnDefinition],
     });
   });
 
@@ -26,7 +24,7 @@ describe('IntegratedDistributorsGridColumnDefinition', () => {
         propertyName: 'companyName',
         expect: {
           dataField: 'companyName',
-          name: 'companyName'
+          name: 'companyName',
         },
       },
       {
@@ -61,7 +59,7 @@ describe('IntegratedDistributorsGridColumnDefinition', () => {
         propertyName: 'isIntegratedForProcurement',
         expect: {
           dataField: 'isIntegratedForProcurement',
-          name: 'isIntegratedForProcurement'
+          name: 'isIntegratedForProcurement',
         },
       },
       {
@@ -82,72 +80,72 @@ describe('IntegratedDistributorsGridColumnDefinition', () => {
         propertyName: 'directConnectCheckDistributorItems',
         expect: {
           dataField: 'directConnectCheckDistributorItems',
-          name: 'directConnectCheckDistributorItems'
+          name: 'directConnectCheckDistributorItems',
         },
       },
       {
         propertyName: 'directConnectEnabled',
         expect: {
           dataField: 'directConnectEnabled',
-          name: 'directConnectEnabled'
+          name: 'directConnectEnabled',
         },
       },
       {
         propertyName: 'directConnectUseBoomi',
         expect: {
           dataField: 'directConnectUseBoomi',
-          name: 'directConnectUseBoomi'
+          name: 'directConnectUseBoomi',
         },
       },
       {
         propertyName: 'directConnectMethod',
         expect: {
           dataField: 'directConnectMethod',
-          name: 'directConnectMethod'
+          name: 'directConnectMethod',
         },
       },
       {
         propertyName: 'directConnectUseParentProfile',
         expect: {
           dataField: 'directConnectUseParentProfile',
-          name: 'directConnectUseParentProfile'
+          name: 'directConnectUseParentProfile',
         },
       },
       {
         propertyName: 'directConnectRelationshipsCount',
         expect: {
           dataField: 'directConnectRelationshipsCount',
-          name: 'directConnectRelationshipsCount'
+          name: 'directConnectRelationshipsCount',
         },
       },
       {
         propertyName: 'priceFileRelationshipsCount',
         expect: {
           dataField: 'priceFileRelationshipsCount',
-          name: 'priceFileRelationshipsCount'
+          name: 'priceFileRelationshipsCount',
         },
       },
       {
         propertyName: 'checkParentDuringSXItemMatch',
         expect: {
           dataField: 'checkParentDuringSXItemMatch',
-          name: 'checkParentDuringSXItemMatch'
+          name: 'checkParentDuringSXItemMatch',
         },
       },
       {
         propertyName: 'sxProEnabled',
         expect: {
           dataField: 'sxProEnabled',
-          name: 'sxProEnabled'
+          name: 'sxProEnabled',
         },
       },
       {
         propertyName: 'transactionalBillingEnabled',
         expect: {
           dataField: 'transactionalBillingEnabled',
-          name: 'transactionalBillingEnabled'
+          name: 'transactionalBillingEnabled',
         },
-      }
+      },
     ];
 
     cases.forEach((testData) => {
@@ -168,7 +166,7 @@ describe('IntegratedDistributorsGridColumnDefinition', () => {
     it('should return all columns in getGridColumns', () => {
       const definitions = TestBed.inject(IntegratedDistributorsGridColumnDefinition);
       const columns = definitions.getGridColumns();
-      
+
       expect(columns.length).toBe(18);
       expect(columns[0].dataField).toBe('companyName');
       expect(columns[17].dataField).toBe('transactionalBillingEnabled');

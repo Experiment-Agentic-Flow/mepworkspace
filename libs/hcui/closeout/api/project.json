@@ -1,8 +1,8 @@
 {
-    "name": "hcui-closeout-api",
-    "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
-    "sourceRoot": "libs/hcui/closeout/api/src",
-    "prefix": "mep",
-    "projectType": "library",
-    "tags": ["scope:hcui", "type:api"]
-  }
+  "name": "hcui-closeout-api",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/hcui/closeout/api/src",
+  "prefix": "mep",
+  "projectType": "library",
+  "tags": ["scope:hcui", "type:api"]
+}

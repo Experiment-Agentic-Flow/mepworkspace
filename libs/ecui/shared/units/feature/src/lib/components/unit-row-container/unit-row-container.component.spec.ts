@@ -6,8 +6,26 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { UnitRowContainerComponent } from './unit-row-container.component';
 
 import { FormsModule } from '@angular/forms';
-import { EditingUnitRow, UnitDto, UnitsFacade, UnitSystem as UnitSystemVM, UnitType as UnitTypeVM, Unit as UnitVM } from '@hcworkspace/ecui/shared/units/data-access';
-import { BsComboBoxComponent, KeyboardEventKey, MoreKeys, MoreMenuComponent, SnackbarEntry, SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService, TextInputComponent, TextInputErrorComponent } from '@hcworkspace/ecui/ui-common';
+import {
+  EditingUnitRow,
+  UnitDto,
+  UnitsFacade,
+  UnitSystem as UnitSystemVM,
+  UnitType as UnitTypeVM,
+  Unit as UnitVM,
+} from '@hcworkspace/ecui/shared/units/data-access';
+import {
+  BsComboBoxComponent,
+  KeyboardEventKey,
+  MoreKeys,
+  MoreMenuComponent,
+  SnackbarEntry,
+  SnackbarEntryActionType,
+  SnackbarEntryMessageType,
+  SnackbarService,
+  TextInputComponent,
+  TextInputErrorComponent,
+} from '@hcworkspace/ecui/ui-common';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
@@ -43,22 +61,22 @@ describe('UnitRowContainerComponent', () => {
   //Unit Types
   let unitType = new UnitTypeVM();
   unitType.id = '1';
-  unitType.typeName = 'Length'
+  unitType.typeName = 'Length';
   unitTypes.push(unitType);
 
   unitType = new UnitTypeVM();
   unitType.id = '2';
-  unitType.typeName = 'Count'
+  unitType.typeName = 'Count';
   unitTypes.push(unitType);
 
   unitType = new UnitTypeVM();
   unitType.id = '3';
-  unitType.typeName = 'Area'
+  unitType.typeName = 'Area';
   unitTypes.push(unitType);
 
   unitType = new UnitTypeVM();
   unitType.id = '4';
-  unitType.typeName = 'Time'
+  unitType.typeName = 'Time';
   unitTypes.push(unitType);
 
   //All Units
@@ -66,7 +84,7 @@ describe('UnitRowContainerComponent', () => {
   unit.id = '1';
   unit.code = 'm';
   unit.aliasCodes = 'meter';
-  unit.name = 'm'
+  unit.name = 'm';
   unit.unitTypeId = '1';
   unit.unitSystemId = '1';
   allUnitDtos.push(unit);
@@ -126,11 +144,11 @@ describe('UnitRowContainerComponent', () => {
   unit.definition = '1*second/60';
   allUnitDtos.push(unit);
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     const unitsFacadeStub = <any>{
-      createUnit: (unit: UnitDto) => { },
-      editUnit: () => { },
-      deleteUnit: (id: string) => { }
+      createUnit: (unit: UnitDto) => {},
+      editUnit: () => {},
+      deleteUnit: (id: string) => {},
     };
 
     // const unitServiceStub: UnitService = <any>{
@@ -149,18 +167,24 @@ describe('UnitRowContainerComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
         TranslocoLocaleModule,
         StoreModule.forRoot({}),
-        UnitRowContainerComponent, UnitRowExpandedComponent, MockComponent(MoreMenuComponent), BsComboBoxComponent, TextInputComponent, TextInputErrorComponent
+        UnitRowContainerComponent,
+        UnitRowExpandedComponent,
+        MockComponent(MoreMenuComponent),
+        BsComboBoxComponent,
+        TextInputComponent,
+        TextInputErrorComponent,
       ],
       providers: [
-        SnackbarService, { provide: Store },
+        SnackbarService,
+        { provide: Store },
         //{ provide: UnitService, useFactory: () => unitServiceStub },
         { provide: UnitsFacade, useFactory: () => unitsFacadeStub },
-        provideZoneChangeDetection()
-      ]
+        provideZoneChangeDetection(),
+      ],
     }).compileComponents();
   });
 
@@ -168,11 +192,11 @@ describe('UnitRowContainerComponent', () => {
     jest.resetAllMocks();
     fixture = TestBed.createComponent(UnitRowContainerComponent);
     component = fixture.componentInstance;
-    allUnits = allUnitDtos.map(unitDto => {
+    allUnits = allUnitDtos.map((unitDto) => {
       const unitVM = new UnitVM();
       unitVM.loadFromDto(unitDto, unitTypes, unitSystems);
       return EditingUnitRow.fromUnitVM(unitVM, allUnitDtos);
-    })
+    });
     newUnit = new EditingUnitRow();
     newUnit.unit = new UnitVM();
     newUnit.unitType.id = '2';
@@ -186,9 +210,9 @@ describe('UnitRowContainerComponent', () => {
     fixture.detectChanges();
   });
 
-
   describe('component creation', () => {
-    it('should create', () => { // COVERAGE_ONLY
+    it('should create', () => {
+      // COVERAGE_ONLY
       expect(component).toBeTruthy();
     });
   });
@@ -233,7 +257,7 @@ describe('UnitRowContainerComponent', () => {
 
     it('should call showCantDeleteModal when unit is associated with another unit', () => {
       component.setUnit = allUnits[0];
-      component.unitRow.showCantDeleteModal = () => { };
+      component.unitRow.showCantDeleteModal = () => {};
       const showCantDeleteModalSpy = jest.spyOn(component.unitRow, 'showCantDeleteModal');
       const hasErrorEmitSpy = jest.spyOn(component.hasError, 'emit');
       component.onMoreMenuItem(MoreKeys.Delete);
@@ -277,7 +301,11 @@ describe('UnitRowContainerComponent', () => {
 
   describe('onKeypressExpandOrCollapse', () => {
     it('should stop propagation and prevent default when Space key is pressed', () => {
-      const event = { key: KeyboardEventKey.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+      const event = {
+        key: KeyboardEventKey.Space,
+        preventDefault: () => {},
+        stopPropagation: () => {},
+      } as KeyboardEvent;
       jest.spyOn(event, 'preventDefault');
       jest.spyOn(event, 'stopPropagation');
       component.onKeypressExpandOrCollapse(event);
@@ -286,7 +314,11 @@ describe('UnitRowContainerComponent', () => {
     });
 
     it('should not stop propagation or prevent default when Enter key is pressed', () => {
-      const event = { key: KeyboardEventKey.Enter, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+      const event = {
+        key: KeyboardEventKey.Enter,
+        preventDefault: () => {},
+        stopPropagation: () => {},
+      } as KeyboardEvent;
       jest.spyOn(event, 'preventDefault');
       jest.spyOn(event, 'stopPropagation');
       component.onKeypressExpandOrCollapse(event);
@@ -342,7 +374,7 @@ describe('UnitRowContainerComponent', () => {
       expect(unitsFacade.editUnit).toHaveBeenCalled();
       expect(component.unitRow.unitType.id).toBe('3');
       expect(component.unitRow.unitSystem.id).toBe('2');
-      expect(component.localUnitSystems.filter(lus => lus.visible).length).toBe(2);
+      expect(component.localUnitSystems.filter((lus) => lus.visible).length).toBe(2);
     });
   });
 
@@ -635,7 +667,14 @@ describe('UnitRowContainerComponent', () => {
 
     it('should be disabled when snackbar has an Undo entry', () => {
       const snackbarService = TestBed.inject(SnackbarService);
-      snackbarService.entry = new SnackbarEntry('units', SnackbarEntryMessageType.Success, 'message', SnackbarEntryActionType.Undo, null, null);
+      snackbarService.entry = new SnackbarEntry(
+        'units',
+        SnackbarEntryMessageType.Success,
+        'message',
+        SnackbarEntryActionType.Undo,
+        null,
+        null
+      );
       expect(component.isDisabled).toBeTruthy();
       snackbarService.entry = undefined;
     });

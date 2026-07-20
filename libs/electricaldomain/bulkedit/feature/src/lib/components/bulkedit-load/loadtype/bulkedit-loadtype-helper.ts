@@ -2,7 +2,12 @@ import { BulkEditColumnOptions, NumberValidation } from '@hcworkspace/electrical
 import { TranslocoService } from '@jsverse/transloco';
 import CustomStore from 'devextreme/data/custom_store';
 import { Observable } from 'rxjs';
-import { createLookupCustomStore, createLookupFilterExpression, mapSelectionOptions, validateNumber } from '../../common/helper';
+import {
+  createLookupCustomStore,
+  createLookupFilterExpression,
+  mapSelectionOptions,
+  validateNumber,
+} from '../../common/helper';
 import { LOAD_COLUMNS } from '../bulkedit-load.constants';
 
 /**
@@ -55,14 +60,18 @@ export function setupLoadTypeEditorOptions(
     event.editorOptions = {
       ...event.editorOptions,
       dataSource: createLoadTypeCustomStore(
-        rowId, currentValue, currentDisplayText,
-        getRowOptionsSignal, rowOptions$, extractLoadTypeOpts
+        rowId,
+        currentValue,
+        currentDisplayText,
+        getRowOptionsSignal,
+        rowOptions$,
+        extractLoadTypeOpts
       ),
       searchEnabled,
       itemTemplate: (itemData: any, _itemIndex: number, itemElement: any) => {
         const line1 = document.createElement('div');
         line1.textContent = itemData.description ?? '';
-        line1.style.whiteSpace = 'normal';  // Allow wrapping
+        line1.style.whiteSpace = 'normal'; // Allow wrapping
         itemElement.appendChild(line1);
       },
     };
@@ -101,7 +110,9 @@ function createLoadTypeCustomStore(
   extractLoadTypeOpts: (rowOpt: any) => any | undefined
 ): CustomStore {
   return createLookupCustomStore<number>(
-    rowId, currentValue, currentDisplayText,
+    rowId,
+    currentValue,
+    currentDisplayText,
     getRowOptionsSignal,
     rowOptions$,
     extractLoadTypeOpts,
@@ -144,7 +155,11 @@ export function getIs30mARcdRequiredColumn(caption: string, yesText: string, noT
  * @param noText The translated display text for the "No" option.
  * @return BulkEditColumnOptions configured for the Is Domestic Lighting column.
  */
-export function getIsDomesticLightingColumn(textContent: string, yesText: string, noText: string): BulkEditColumnOptions {
+export function getIsDomesticLightingColumn(
+  textContent: string,
+  yesText: string,
+  noText: string
+): BulkEditColumnOptions {
   return {
     dataField: LOAD_COLUMNS.isDomesticLighting,
     caption: textContent,
@@ -172,7 +187,12 @@ export function getIsDomesticLightingColumn(textContent: string, yesText: string
  * @param noText The translated display text for the "No" option.
  * @return BulkEditColumnOptions configured for the Socket Used By Instructed Or Skilled Person column.
  */
-export function getSocketUsedByInstructedOrSkilledPersonColumn(textContent: string, title: string, yesText: string, noText: string): BulkEditColumnOptions {
+export function getSocketUsedByInstructedOrSkilledPersonColumn(
+  textContent: string,
+  title: string,
+  yesText: string,
+  noText: string
+): BulkEditColumnOptions {
   return {
     dataField: LOAD_COLUMNS.socketUsedByInstructedOrSkilledPerson,
     headerCellTemplate: (container) => {
@@ -204,7 +224,12 @@ export function getSocketUsedByInstructedOrSkilledPersonColumn(textContent: stri
  * @param noText The translated display text for the "No" option.
  * @return BulkEditColumnOptions configured for the Socket Not In Dwelling column.
  */
-export function getSocketNotInDwellingColumn(textContent: string, title: string, yesText: string, noText: string): BulkEditColumnOptions {
+export function getSocketNotInDwellingColumn(
+  textContent: string,
+  title: string,
+  yesText: string,
+  noText: string
+): BulkEditColumnOptions {
   return {
     dataField: LOAD_COLUMNS.socketNotInDwelling,
     headerCellTemplate: (container) => {
@@ -236,7 +261,12 @@ export function getSocketNotInDwellingColumn(textContent: string, title: string,
  * @param noText The translated display text for the "No" option.
  * @return BulkEditColumnOptions configured for the Socket Used Under Supervision column.
  */
-export function getSocketUsedUnderSupervisionColumn(textContent: string, title: string, yesText: string, noText: string): BulkEditColumnOptions {
+export function getSocketUsedUnderSupervisionColumn(
+  textContent: string,
+  title: string,
+  yesText: string,
+  noText: string
+): BulkEditColumnOptions {
   return {
     dataField: LOAD_COLUMNS.socketUsedUnderSupervision,
     headerCellTemplate: (container) => {
@@ -267,7 +297,12 @@ export function getSocketUsedUnderSupervisionColumn(textContent: string, title: 
  * @param noText The translated display text for the "No" option.
  * @return BulkEditColumnOptions configured for the Socket Is For Specific Equipment column.
  */
-export function getSocketIsForSpecificEquipmentColumn(textContent: string, title: string, yesText: string, noText: string): BulkEditColumnOptions {
+export function getSocketIsForSpecificEquipmentColumn(
+  textContent: string,
+  title: string,
+  yesText: string,
+  noText: string
+): BulkEditColumnOptions {
   return {
     dataField: LOAD_COLUMNS.socketIsForSpecificEquipment,
     headerCellTemplate: (container) => {
@@ -298,7 +333,12 @@ export function getSocketIsForSpecificEquipmentColumn(textContent: string, title
  * @param noText The translated display text for the "No" option.
  * @return BulkEditColumnOptions configured for the Installed In Location Which Requires AFDD column.
  */
-export function getInstalledInLocationWhichRequiresAfddColumn(textContent: string, title: string, yesText: string, noText: string): BulkEditColumnOptions {
+export function getInstalledInLocationWhichRequiresAfddColumn(
+  textContent: string,
+  title: string,
+  yesText: string,
+  noText: string
+): BulkEditColumnOptions {
   return {
     dataField: LOAD_COLUMNS.installedInLocationWhichRequiresAfdd,
     headerCellTemplate: (container) => {
@@ -328,7 +368,10 @@ export function getInstalledInLocationWhichRequiresAfddColumn(textContent: strin
  * @param translocoService The Transloco service used to translate validation error messages.
  * @return BulkEditColumnOptions configured for the Length To First Fitting column.
  */
-export function getLengthToFirstFittingColumn(textContent: string, translocoService: TranslocoService): BulkEditColumnOptions {
+export function getLengthToFirstFittingColumn(
+  textContent: string,
+  translocoService: TranslocoService
+): BulkEditColumnOptions {
   return {
     dataField: LOAD_COLUMNS.lengthToFirstFitting,
     caption: textContent,
@@ -344,7 +387,7 @@ export function getLengthToFirstFittingColumn(textContent: string, translocoServ
           if (!options.data?.lengthToFirstFittingAvailable) return true;
           const validation = options.data?.lengthToFirstFittingValidation as NumberValidation | null;
           return validateNumber(options.value, validation, textContent, options.rule, translocoService);
-        }
+        },
       },
     ],
   };

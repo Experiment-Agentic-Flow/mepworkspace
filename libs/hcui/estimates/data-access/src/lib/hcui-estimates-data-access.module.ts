@@ -17,12 +17,7 @@ import { HcuiEstimatesApiService } from './api-services/hcui-estimates-api.servi
     StoreModule.forFeature(ESTIMATES_FEATURE_KEY, reducer, { initialState: hcuiInitialState }),
     EffectsModule.forFeature([HcuiEstimatesEffects, SignalREffects]),
   ],
-  providers: [
-    HcuiEstimatesFacade,
-    { provide: HcuiEstimatesApi, useExisting: HcuiEstimatesApiService }
-  ],
+  providers: [HcuiEstimatesFacade, { provide: HcuiEstimatesApi, useExisting: HcuiEstimatesApiService }],
   exports: [SharedEstimatesDataAccessModule],
 })
-export class HcuiEstimatesDataAccessModule {
-
-}
+export class HcuiEstimatesDataAccessModule {}

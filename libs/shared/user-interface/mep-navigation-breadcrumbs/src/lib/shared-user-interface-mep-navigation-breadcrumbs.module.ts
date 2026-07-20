@@ -7,7 +7,6 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { SharedUserInterfaceDirectivesModule } from '@hcworkspace/shared/user-interface/directives';
 import { TranslocoModule } from '@jsverse/transloco';
 
-
 @NgModule({
   imports: [
     CommonModule,
@@ -22,4 +21,4 @@ import { TranslocoModule } from '@jsverse/transloco';
   exports: [MepBreadcrumbComponent],
   declarations: [MepBreadcrumbComponent],
 })
-export class SharedUserInterfaceMepNavigationBreadcrumbsModule { }
+export class SharedUserInterfaceMepNavigationBreadcrumbsModule {}

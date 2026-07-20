@@ -1,10 +1,16 @@
 import { EMPTY } from 'rxjs';
-import { TestBed } from "@angular/core/testing";
+import { TestBed } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
-import { ChangeHelper } from "./change-helper";
-import { ChangeModel } from "./change-model";
-import { HistoryFieldChange } from "./history-field-change";
-import { ChangeType, ChangeHistoryGroup, ChangeHistoryRow, DataType, ValueToText } from "@hcworkspace/ecui/utils-common-model";
+import { ChangeHelper } from './change-helper';
+import { ChangeModel } from './change-model';
+import { HistoryFieldChange } from './history-field-change';
+import {
+  ChangeType,
+  ChangeHistoryGroup,
+  ChangeHistoryRow,
+  DataType,
+  ValueToText,
+} from '@hcworkspace/ecui/utils-common-model';
 
 export class MyChangeHelper extends ChangeHelper {
   constructor(translation: TranslocoService) {
@@ -28,13 +34,17 @@ export class MyChangeHelper extends ChangeHelper {
   }
 
   static createStringChange(name: string, display: string, v1: string, v2: string) {
-    return new HistoryFieldChange({
-      fieldName: name,
-      fieldDisplayName: display,
-      dataType: DataType.String,
-      valueToTextMap: [],
-      format: ''
-    }, v1, v2);
+    return new HistoryFieldChange(
+      {
+        fieldName: name,
+        fieldDisplayName: display,
+        dataType: DataType.String,
+        valueToTextMap: [],
+        format: '',
+      },
+      v1,
+      v2
+    );
   }
 }
 
@@ -49,10 +59,10 @@ describe('ChangeHelper', () => {
       getActiveLang: jest.fn().mockReturnValue({
         availableLangs: ['en'],
         defaultLang: 'en',
-        reRenderOnLangChange: false
+        reRenderOnLangChange: false,
       }),
       langChanges$: EMPTY,
-      events$: EMPTY
+      events$: EMPTY,
     } as any;
 
     await TestBed.configureTestingModule({
@@ -62,12 +72,10 @@ describe('ChangeHelper', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
       ],
-      providers: [
-        { provide: TranslocoService, useFactory: () => translocoServiceStub }
-      ]
+      providers: [{ provide: TranslocoService, useFactory: () => translocoServiceStub }],
     }).compileComponents();
   });
 
@@ -88,7 +96,7 @@ describe('ChangeHelper', () => {
 
       expect(subject['changes'].length).toBe(2);
 
-      subject.selectItems([{id: '1', label: 'test'}], MyChangeHelper.typeId);
+      subject.selectItems([{ id: '1', label: 'test' }], MyChangeHelper.typeId);
       const rows = subject.groups[0].changeHistoryRows;
       expect(rows.length).toBe(1);
       expect(rows[0].objectId).toBe('1');
@@ -190,7 +198,7 @@ describe('ChangeHelper', () => {
       cm.values.push(MyChangeHelper.createStringChange('description', 'Description', undefined, 'Desc'));
 
       subject.receiveChange(cm);
-      subject.selectItems([{id: cm.objectId, label: 'test'}], MyChangeHelper.typeId);
+      subject.selectItems([{ id: cm.objectId, label: 'test' }], MyChangeHelper.typeId);
 
       const rows = subject.groups[0].changeHistoryRows;
       expect(rows.length).toBe(1);
@@ -212,7 +220,7 @@ describe('ChangeHelper', () => {
       cm.values.push(MyChangeHelper.createStringChange('description', 'Description', 'Desc', 'Description'));
 
       subject.receiveChange(cm);
-      subject.selectItems([{id: cm.objectId, label: 'test'}], MyChangeHelper.typeId);
+      subject.selectItems([{ id: cm.objectId, label: 'test' }], MyChangeHelper.typeId);
 
       const rows = subject.groups[0].changeHistoryRows;
       expect(rows.length).toBe(1);
@@ -236,7 +244,7 @@ describe('ChangeHelper', () => {
       cm.values.push(MyChangeHelper.createStringChange('code', 'Code', '123', undefined));
 
       subject.receiveChange(cm);
-      subject.selectItems([{id: cm.objectId, label: 'test'}], MyChangeHelper.typeId);
+      subject.selectItems([{ id: cm.objectId, label: 'test' }], MyChangeHelper.typeId);
 
       const rows = subject.groups[0].changeHistoryRows;
       expect(rows.length).toBe(1);
@@ -266,7 +274,7 @@ describe('ChangeHelper', () => {
       cm2.values.push(MyChangeHelper.createStringChange('code', 'Code', 'XYZ', '123'));
 
       subject.receiveChanges([cm1, cm2]);
-      subject.selectItems([{id: '1', label: 'test'}], MyChangeHelper.typeId);
+      subject.selectItems([{ id: '1', label: 'test' }], MyChangeHelper.typeId);
 
       const rows = subject.groups[0].changeHistoryRows;
       expect(rows.length).toBe(1);
@@ -280,7 +288,7 @@ describe('ChangeHelper', () => {
       cm.values.push(MyChangeHelper.createStringChange('code', 'Code', '123', undefined));
 
       subject.receiveChange(cm);
-      subject.selectItems([{id: '1', label: 'test'}], MyChangeHelper.typeId);
+      subject.selectItems([{ id: '1', label: 'test' }], MyChangeHelper.typeId);
 
       subject.groups[0].selectedFilter = 'code';
       subject.refreshChanges('gid');
@@ -304,14 +312,17 @@ describe('ChangeHelper', () => {
 
       subject.receiveChanges([cm1, cm2]);
       subject.selectItems(
-        [{id: '1', label: 'item1'}, {id: '2', label: 'item2'}],
+        [
+          { id: '1', label: 'item1' },
+          { id: '2', label: 'item2' },
+        ],
         MyChangeHelper.typeId
       );
 
       const rows = subject.groups[0].changeHistoryRows;
       expect(rows.length).toBe(2);
-      expect(rows.some(r => r.rowTitle === 'item1')).toBe(true);
-      expect(rows.some(r => r.rowTitle === 'item2')).toBe(true);
+      expect(rows.some((r) => r.rowTitle === 'item1')).toBe(true);
+      expect(rows.some((r) => r.rowTitle === 'item2')).toBe(true);
     });
   });
 });
@@ -319,109 +330,145 @@ describe('ChangeHelper', () => {
 describe('HistoryFieldChange', () => {
   describe('formatValue', () => {
     it('should wrap value in double quotes when DataType is String', () => {
-      const fc = new HistoryFieldChange({
-        fieldName: 'name',
-        fieldDisplayName: 'display',
-        dataType: DataType.String,
-        valueToTextMap: [],
-        format: ''
-      }, 'from', 'to');
+      const fc = new HistoryFieldChange(
+        {
+          fieldName: 'name',
+          fieldDisplayName: 'display',
+          dataType: DataType.String,
+          valueToTextMap: [],
+          format: '',
+        },
+        'from',
+        'to'
+      );
       expect(fc.formatValue('ABC')).toBe('"ABC"');
       expect(fc.formatValue(undefined)).toBe('""');
     });
 
     it('should return empty string for Object type when no objectHandler is set', () => {
-      const fc = new HistoryFieldChange({
-        fieldName: 'name',
-        fieldDisplayName: 'display',
-        dataType: DataType.Object,
-        valueToTextMap: [],
-        format: ''
-      }, undefined, {});
+      const fc = new HistoryFieldChange(
+        {
+          fieldName: 'name',
+          fieldDisplayName: 'display',
+          dataType: DataType.Object,
+          valueToTextMap: [],
+          format: '',
+        },
+        undefined,
+        {}
+      );
       expect(fc.formatValue({})).toBe('');
     });
 
     it('should call objectHandler and return its result for Object type when objectHandler is set', () => {
-      const fc = new HistoryFieldChange({
-        fieldName: 'name',
-        fieldDisplayName: 'display',
-        dataType: DataType.Object,
-        valueToTextMap: [],
-        format: ''
-      }, undefined, {});
+      const fc = new HistoryFieldChange(
+        {
+          fieldName: 'name',
+          fieldDisplayName: 'display',
+          dataType: DataType.Object,
+          valueToTextMap: [],
+          format: '',
+        },
+        undefined,
+        {}
+      );
       fc.objectHandler = jest.fn().mockReturnValue('obj');
       expect(fc.formatValue({})).toBe('obj');
       expect(fc.objectHandler).toHaveBeenCalledWith(fc, {});
     });
 
     it('should format Array elements using objectHandler and valueToTextMap when set', () => {
-      const fc = new HistoryFieldChange({
-        fieldName: 'name',
-        fieldDisplayName: 'display',
-        dataType: DataType.Array,
-        valueToTextMap: [new ValueToText(1, 'one')],
-        format: ''
-      }, undefined, []);
+      const fc = new HistoryFieldChange(
+        {
+          fieldName: 'name',
+          fieldDisplayName: 'display',
+          dataType: DataType.Array,
+          valueToTextMap: [new ValueToText(1, 'one')],
+          format: '',
+        },
+        undefined,
+        []
+      );
       fc.objectHandler = jest.fn().mockReturnValue('obj');
       expect(fc.formatValue([{}, 1])).toBe('obj, one');
     });
 
     it('should call emptyArrayHandler and return its result when Array value is empty', () => {
-      const fc = new HistoryFieldChange({
-        fieldName: 'name',
-        fieldDisplayName: 'display',
-        dataType: DataType.Array,
-        valueToTextMap: [new ValueToText(1, 'one')],
-        format: ''
-      }, undefined, []);
+      const fc = new HistoryFieldChange(
+        {
+          fieldName: 'name',
+          fieldDisplayName: 'display',
+          dataType: DataType.Array,
+          valueToTextMap: [new ValueToText(1, 'one')],
+          format: '',
+        },
+        undefined,
+        []
+      );
       fc.emptyArrayHandler = jest.fn().mockReturnValue('empty');
       expect(fc.formatValue([])).toBe('empty');
       expect(fc.emptyArrayHandler).toHaveBeenCalledWith(fc);
     });
 
     it('should look up text from valueToTextMap when DataType is Number and valueToTextMap is set', () => {
-      const fc = new HistoryFieldChange({
-        fieldName: 'name',
-        fieldDisplayName: 'display',
-        dataType: DataType.Number,
-        valueToTextMap: [new ValueToText(1, 'one')],
-        format: ''
-      }, undefined, {});
+      const fc = new HistoryFieldChange(
+        {
+          fieldName: 'name',
+          fieldDisplayName: 'display',
+          dataType: DataType.Number,
+          valueToTextMap: [new ValueToText(1, 'one')],
+          format: '',
+        },
+        undefined,
+        {}
+      );
       expect(fc.formatValue(1)).toBe('one');
     });
 
     it('should format Number using FormatParse when no valueToTextMap is set', () => {
-      const fc = new HistoryFieldChange({
-        fieldName: 'name',
-        fieldDisplayName: 'display',
-        dataType: DataType.Number,
-        valueToTextMap: undefined,
-        format: ''
-      }, undefined, {});
+      const fc = new HistoryFieldChange(
+        {
+          fieldName: 'name',
+          fieldDisplayName: 'display',
+          dataType: DataType.Number,
+          valueToTextMap: undefined,
+          format: '',
+        },
+        undefined,
+        {}
+      );
       const result = fc.formatValue(1);
       expect(typeof result).toBe('string');
       expect(result.length).toBeGreaterThan(0);
     });
 
     it('should look up text from valueToTextMap when DataType is Boolean and valueToTextMap is set', () => {
-      const fc = new HistoryFieldChange({
-        fieldName: 'name',
-        fieldDisplayName: 'display',
-        dataType: DataType.Boolean,
-        valueToTextMap: [new ValueToText(true, 'yes')],
-        format: ''
-      }, undefined, {});
+      const fc = new HistoryFieldChange(
+        {
+          fieldName: 'name',
+          fieldDisplayName: 'display',
+          dataType: DataType.Boolean,
+          valueToTextMap: [new ValueToText(true, 'yes')],
+          format: '',
+        },
+        undefined,
+        {}
+      );
       expect(fc.formatValue(true)).toBe('yes');
     });
 
     it('should return a string when DataType is Date', () => {
-      const fc = new HistoryFieldChange({
-        fieldName: 'name',
-        fieldDisplayName: 'display',
-        dataType: DataType.Date,
-        valueToTextMap: undefined,
-        format: ''
-      }, undefined, {});
+      const fc = new HistoryFieldChange(
+        {
+          fieldName: 'name',
+          fieldDisplayName: 'display',
+          dataType: DataType.Date,
+          valueToTextMap: undefined,
+          format: '',
+        },
+        undefined,
+        {}
+      );
       expect(typeof fc.formatValue('')).toBe('string');
     });
   });

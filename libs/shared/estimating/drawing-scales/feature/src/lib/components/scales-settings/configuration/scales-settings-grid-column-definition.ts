@@ -7,7 +7,10 @@ import { TranslocoLocaleService } from '@jsverse/transloco-locale';
   providedIn: 'root',
 })
 export class ScalesSettingsGridColumnDefinition {
-  constructor(private translocoService: TranslocoService,  private translocoLocaleService: TranslocoLocaleService) {}
+  constructor(
+    private translocoService: TranslocoService,
+    private translocoLocaleService: TranslocoLocaleService
+  ) {}
   name = createColumnOptions({
     dataField: 'name',
     caption: this.translocoService.translate('scalesFeature.scalesList.name'),

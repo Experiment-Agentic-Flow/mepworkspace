@@ -1,24 +1,21 @@
-import { Component, Input } from "@angular/core"
-import { Router } from "@angular/router"
-import { TextButton } from "../text-button/text-button";
-import { KeyboardEventKey } from "../../common/keyboard";
-import { NgClass } from "@angular/common";
+import { Component, Input } from '@angular/core';
+import { Router } from '@angular/router';
+import { TextButton } from '../text-button/text-button';
+import { KeyboardEventKey } from '../../common/keyboard';
+import { NgClass } from '@angular/common';
 
 // Primary button based on https://sites.google.com/trimble.com/twine-styleguide/components/buttons
 // BsDropdownComponent depends on it
 @Component({
-  selector: "primary-button",
-  templateUrl: "./primary-button.component.html",
-  styleUrls: [
-    "./../text-button/text-button.css",
-    "./primary-button.component.css"
-  ],
-  imports: [NgClass]
+  selector: 'primary-button',
+  templateUrl: './primary-button.component.html',
+  styleUrls: ['./../text-button/text-button.css', './primary-button.component.css'],
+  imports: [NgClass],
 })
 export class PrimaryButtonComponent extends TextButton {
   // Optional
-  @Input() title = "";
-  @Input() dataTestField = "";
+  @Input() title = '';
+  @Input() dataTestField = '';
 
   // E.g. wizard-button-right-arrow.svg
   @Input() svgIcon: string;
@@ -48,7 +45,7 @@ export class PrimaryButtonComponent extends TextButton {
   }
   onKeyUp(event: KeyboardEvent) {
     if (event.key === KeyboardEventKey.Enter) {
-      this.buttonClicked(event)
+      this.buttonClicked(event);
     }
   }
 }

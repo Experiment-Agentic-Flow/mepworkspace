@@ -2,7 +2,23 @@ import { Injectable } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 import { CosttypesPartialState } from './costtypes-state.interface';
 import { costtypesQuery } from './costtypes.selectors';
-import { LoadCosttypes, CreateCostType, CostTypeEdit, CostTypeDelete, DuplicateCostType, RestoreCostType, ClearCostTypeEditError, ClearCostTypeLoadError, CostTypeHardDelete, ClearRestoredCostType, ClearDeletedCostType, ClearCostType, ClearDuplicatedCostType, ClearCreatedCostType, ClearUpdatedCostType } from './costtypes.actions';
+import {
+  LoadCosttypes,
+  CreateCostType,
+  CostTypeEdit,
+  CostTypeDelete,
+  DuplicateCostType,
+  RestoreCostType,
+  ClearCostTypeEditError,
+  ClearCostTypeLoadError,
+  CostTypeHardDelete,
+  ClearRestoredCostType,
+  ClearDeletedCostType,
+  ClearCostType,
+  ClearDuplicatedCostType,
+  ClearCreatedCostType,
+  ClearUpdatedCostType,
+} from './costtypes.actions';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/model';
 
@@ -22,7 +38,7 @@ export class CosttypesFacade {
   restoredCostType$ = this.store.pipe(select(costtypesQuery.getRestoredCostType));
   deletedCostType$ = this.store.pipe(select(costtypesQuery.getDeletedCostType));
 
-  constructor(private store: Store<CosttypesPartialState>) { }
+  constructor(private store: Store<CosttypesPartialState>) {}
 
   loadAllCostTypes() {
     this.store.dispatch(new LoadCosttypes());
@@ -38,7 +54,7 @@ export class CosttypesFacade {
   }
 
   deleteCostType(id: string) {
-    this.store.dispatch(new CostTypeDelete(id))
+    this.store.dispatch(new CostTypeDelete(id));
   }
 
   duplicateCostType(id: string) {
@@ -84,5 +100,4 @@ export class CosttypesFacade {
   clearUpdatedCostType() {
     this.store.dispatch(new ClearUpdatedCostType());
   }
-
 }

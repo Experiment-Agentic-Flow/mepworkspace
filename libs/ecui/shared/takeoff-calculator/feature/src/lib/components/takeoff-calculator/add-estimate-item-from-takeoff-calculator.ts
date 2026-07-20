@@ -1,7 +1,7 @@
 export class AddEstimateItemFromTakeoffCalculator {
-  constructor (
+  constructor(
     public costLibraryId: string,
     public costLibraryItemId: string,
-    public costCenterId: string) {
-  }
+    public costCenterId: string
+  ) {}
 }

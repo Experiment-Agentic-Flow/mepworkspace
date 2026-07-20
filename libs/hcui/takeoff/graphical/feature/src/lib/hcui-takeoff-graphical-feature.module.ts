@@ -62,7 +62,7 @@ export const graphicalTakeoffRoutes: Route[] = [
     HcuiTakeoffGraphicalDataAccessModule,
     SharedUserInterfaceMepSnackbarModule,
     SharedUserInterfaceMepSpinnerModule,
-    SharedEstimatingGraphicalTakeoffMainFeatureModule
+    SharedEstimatingGraphicalTakeoffMainFeatureModule,
   ],
   declarations: [GraphicalTakeoffComponent],
   exports: [RouterModule],

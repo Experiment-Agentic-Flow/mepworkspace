@@ -7,7 +7,7 @@ import { Subject, takeUntil } from 'rxjs';
   selector: 'mep-file-replacement-popup',
   templateUrl: './file-replacement-popup.component.html',
   styleUrl: './file-replacement-popup.component.scss',
-  standalone: false
+  standalone: false,
 })
 export class FileReplacementPopupComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
@@ -28,9 +28,11 @@ export class FileReplacementPopupComponent implements OnInit, OnDestroy {
   constructor(private readonly popupControlService: PopupControlService) {}
 
   ngOnInit(): void {
-    this.popupControlService.replaceFilesPopupDescription.pipe(takeUntil(this.unsubscribe$)).subscribe((description) => {
-      this.setDescription(description);
-    });
+    this.popupControlService.replaceFilesPopupDescription
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((description) => {
+        this.setDescription(description);
+      });
   }
 
   replace() {
@@ -50,8 +52,7 @@ export class FileReplacementPopupComponent implements OnInit, OnDestroy {
   private setDescription(description: ReplaceFilesPopupDescription): void {
     const { filesCount, fileName } = description;
     this.isDownloadingSingleFile = filesCount === 1;
-    this.description =
-      this.isDownloadingSingleFile
+    this.description = this.isDownloadingSingleFile
       ? `“${fileName}” already exists. Replacing it will overwrite its content.`
       : `Multiple files, including “${fileName}”, already exist. Replacing them will overwrite their content.`;
   }

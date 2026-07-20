@@ -2,10 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import * as ApplyPanelDataReducer from './panel-data-reducer';
 
-import {
-  selectApplyPanelDataState,
-  selectValidElementSelection,
-} from './panel-data-selector';
+import { selectApplyPanelDataState, selectValidElementSelection } from './panel-data-selector';
 
 describe('panel-data Selectors', () => {
   let store: MockStore<ApplyPanelDataReducer.ApplyPanelDataState>;
