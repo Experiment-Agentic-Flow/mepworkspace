@@ -3,15 +3,9 @@ import { ESTIMATEITEMS_FEATURE_KEY, EstimateItemsState } from './estimate-items-
 
 // Lookup the 'EstimateItems' feature state managed by NgRx
 const getEstimateItemsState = createFeatureSelector<EstimateItemsState>(ESTIMATEITEMS_FEATURE_KEY);
-const getError = createSelector(
-  getEstimateItemsState,
-  (state: EstimateItemsState) => state.error
-);
+const getError = createSelector(getEstimateItemsState, (state: EstimateItemsState) => state.error);
 
-const getSelectedEstimateItems = createSelector(
-  getEstimateItemsState,
-  (state: EstimateItemsState) => state.item
-);
+const getSelectedEstimateItems = createSelector(getEstimateItemsState, (state: EstimateItemsState) => state.item);
 
 const getSelectedEstimateItem = createSelector(
   getEstimateItemsState,
@@ -21,5 +15,5 @@ const getSelectedEstimateItem = createSelector(
 export const estimateItemsQuery = {
   getError,
   getSelectedEstimateItems,
-  getSelectedEstimateItem
+  getSelectedEstimateItem,
 };

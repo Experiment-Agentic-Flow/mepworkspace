@@ -57,12 +57,10 @@ docs/
 - [BOM Checklist](./features/BOM_IMPLEMENTATION_CHECKLIST.md) - Step-by-step BOM re-implementation
 - [Connected Element Selection](./features/CONNECTED-ELEMENT-SELECTION.md) - MEP element selection in 3D viewer
 - [Work Packages Panel](./features/WORK-PACKAGES-PANEL-2026-02-12.md) - Work packages in 3D viewer
-- [Web3D Dark Mode Request](./features/WEB3D-DARK-MODE-REQUEST.md) - Dark mode spec for 3D viewer
 - [Corsa Feature Flags Guide](./features/corsa-feature-flags-guide.md) - Feature flag system
 
 ### Troubleshooting & Fixes
 
-- [3D Viewer Black Screen Fix](./troubleshooting/3D-VIEWER-BLACK-SCREEN-FIX.md) - Missing web3d packages
 - [Production local OAuth (`prod-local`)](./troubleshooting/PROD_LOCAL_OAUTH.md) - `invalid_grant` redirect_uri on localhost
 - [Modus 2.0 Fix](./troubleshooting/MODUS-2.0-FIX.md) - DOMException / duplicate custom element
 - [Shared Library Refactor Rollback](./troubleshooting/ROLLBACK-shared-library-refactor.md) - Rollback steps
@@ -106,20 +104,24 @@ See [workflow-extractions/README.md](./workflow-extractions/README.md) for the f
 ## Quick Start by Task
 
 **Build a new page:**
+
 1. [Mobile-Responsive Page Headers](./responsive/mobile-responsive-page-headers.md)
 2. [Responsive Quick Reference](./responsive/responsive-quick-reference.md)
 3. [Responsive Design Guide - Testing](./responsive/responsive-design-guide.md#testing--verification)
 
 **Make a component responsive:**
+
 1. [Responsive Design Guide](./responsive/responsive-design-guide.md)
 2. [Responsive Quick Reference](./responsive/responsive-quick-reference.md)
 3. [Responsive Layout Diagrams](./responsive/responsive-layout-diagrams.md)
 
 **Write unit tests:**
+
 1. [Angular 18 Testing Guide](./testing/angular18-testing-guide.md)
 2. [Unit Testing Guide](./testing/unit-testing-guide.md)
 
 **Add internationalization:**
+
 1. [Localization Parity Fixes](./architecture/localization-parity-fixes.md)
 
 ---

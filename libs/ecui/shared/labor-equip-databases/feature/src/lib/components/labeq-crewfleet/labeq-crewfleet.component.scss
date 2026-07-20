@@ -1,14 +1,14 @@
 .showComponent {
-  visibility:visible;
+  visibility: visible;
 }
 .hideComponent {
-  visibility:hidden;
-  display: none;   
+  visibility: hidden;
+  display: none;
 }
 
 .toggle-cards {
   font-size: 14px;
-  color: #6A6976;
+  color: #6a6976;
   width: 100%;
   font-weight: 600;
 }
@@ -17,7 +17,6 @@
   overflow: hidden;
   min-height: 900px;
 }
-
 
 .table-card {
   resize: vertical;
@@ -50,17 +49,17 @@
 }
 
 .title {
-  color: #0063A3;
+  color: #0063a3;
   font-size: 24px;
   font-weight: 400;
   display: inline-block;
 }
 
 .title-bar {
-  padding-top:8px;
-  padding-bottom:8px;
-  padding-left:4px;
-  padding-right:4px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 4px;
+  padding-right: 4px;
 }
 
 .button-container {
@@ -92,16 +91,16 @@
 }
 
 .header-row {
-  background-color: #F1F1F6;
+  background-color: #f1f1f6;
   padding-left: 16px;
   height: 48px;
   align-content: center;
   cursor: default;
-  border-bottom: 1px solid #B7B9C3;
+  border-bottom: 1px solid #b7b9c3;
 }
 
 .column-header {
-  color: #464B52;
+  color: #464b52;
   font-size: 14px;
   font-weight: 600;
   line-height: 24px;
@@ -163,10 +162,10 @@ twineworkspace-table div.parent-style {
 
 .panel-title {
   font-family: 'Open Sans', sans-serif;
-  font-size: 18px;  
+  font-size: 18px;
   font-weight: 400;
-} 
+}
 
 .setPadding {
-  padding: 6px 12px 0 12px
+  padding: 6px 12px 0 12px;
 }

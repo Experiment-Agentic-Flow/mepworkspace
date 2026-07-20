@@ -32,13 +32,11 @@ Currently, defining a spool in Connect2Fab requires users to manually click ever
 
 ### **2a. Personas**
 
-
 | Name/Role                | Description                                      | Goals                                                | Needs                                                       | Pain points                                         | Behaviors                                      | Environment/constraints                 |
 | ------------------------ | ------------------------------------------------ | ---------------------------------------------------- | ----------------------------------------------------------- | --------------------------------------------------- | ---------------------------------------------- | --------------------------------------- |
 | **VDC Team Member**      | Prepares models and documentation in the office. | Create accurate spool maps; maintain data integrity. | Bidirectional sync, mass-selection tools, robust filtering. | Complex Dynamo scripting, UI lag with large models. | Heavy use of Revit; acts as the data "anchor". | Desktop office environment.             |
 | **Shop Foreman**         | Manages fabrication on the shop floor.           | Track fabrication statuses; group materials.         | Clear 3D visualization, easy status updates.                | Disconnected cut-list software; opaque 3D shading.  | Views spools on screens via ConnectFab.        | Shop floor with monitors/tablets.       |
 | **Field Superintendent** | Oversees installation on the job site.           | Install assemblies accurately based on design.       | Mobile-friendly navigation.                                 | Poor jobsite connectivity; cumbersome tablet UI.    | Relies on 2D paper due to digital friction.    | Tablet/Rugged "BIM boxes" in the field. |
-
 
 ### **2b. User Journeys / Workflows**
 
@@ -52,7 +50,6 @@ Currently, defining a spool in Connect2Fab requires users to manually click ever
 
 ### **2c. High-Level Use Cases (Table Required)**
 
-
 | Use Case                               | Description                                                                                        | Priority (P0/P1/P2) |
 | -------------------------------------- | -------------------------------------------------------------------------------------------------- | ------------------- |
 | **Advanced 3D Selection**              | Select elements via "first-click/last-click" or "hover/tab" to rapidly define assembly boundaries. | P0                  |
@@ -63,7 +60,6 @@ Currently, defining a spool in Connect2Fab requires users to manually click ever
 | **Filter & View Assembly List**        | Filter the assembly list by Domain, Status, or Name to easily manage large projects.               | P1                  |
 | **Status Management**                  | Update the fabrication status of an assembly.                                                      | P1                  |
 | **Keyboard Navigation**                | Navigate the assembly list and trigger creation/saves via keyboard for accessibility and speed.    | P2                  |
-
 
 # **3. Requirements w/ supporting material**
 
@@ -118,13 +114,11 @@ Currently, defining a spool in Connect2Fab requires users to manually click ever
 
 ### **3d. Epics (Non-Exhaustive)**
 
-
 | Epic                                       | Description                                                                                                                            | Goals Supported                                                | Related Use Cases                                                              |
 | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------ |
 | **1. Advanced 3D Selection Mechanics**     | Overhaul 3D interaction to support rapid, bulk selection of elements (first/last click, hover/tab), replacing piece-by-piece clicking. | Streamline 3D Interaction                                      | Advanced 3D Selection                                                          |
 | **2. Assembly CRUD & State Management UI** | Implement full CRUD UI, list filtering, NgRx state, validation, and color assignment for Assemblies.                                   | Streamline 3D Interaction                                      | Idempotent Creation, Edit Details/Membership, Delete, Filter List, Status Mgmt |
 | **3. Bidirectional Revit Sync**            | Develop background sync pipeline to push/pull Assembly GUIDs, tags, statuses, and deletions between Connect and Revit.                 | Establish Single Source of Truth, Eliminate Manual Workarounds | Bidirectional Sync                                                             |
-
 
 ### **3e. High-level acceptance criteria**
 
@@ -162,13 +156,11 @@ Currently, defining a spool in Connect2Fab requires users to manually click ever
 
 ### **5c. Risks & Mitigations**
 
-
 | Risk                                                                                                | Probability | Impact | Mitigation                                                                   | Human Review |
 | --------------------------------------------------------------------------------------------------- | ----------- | ------ | ---------------------------------------------------------------------------- | ------------ |
 | 3D selection mechanics fail on non-standard custom Revit ITMs.                                      | High        | High   | Fallback to standard window-select or multi-click; log un-routable elements. | No           |
 | Bidirectional sync overwrites intentional manual data changes made simultaneously in Revit.         | Medium      | High   | Establish "last-write-wins" or clear conflict resolution UI.                 | Yes          |
 | Web viewer crashes or lags when applying color highlights to massive assemblies (>500MB TRB files). | Medium      | Medium | Implement lazy rendering or batched graphics updates for the 3D viewer.      | No           |
-
 
 ### **5d. Links to Analytics & Telemetry**
 
@@ -178,4 +170,3 @@ Currently, defining a spool in Connect2Fab requires users to manually click ever
 
 - **Conflict Resolution:** If the web platform and Revit both update an assembly's status while offline/disconnected, which system acts as the ultimate source of truth?
 - **Field Modifications:** When a field condition forces an assembly to be broken differently than planned, how should that modification be handled in the software hierarchy without destroying original tracking data?
-

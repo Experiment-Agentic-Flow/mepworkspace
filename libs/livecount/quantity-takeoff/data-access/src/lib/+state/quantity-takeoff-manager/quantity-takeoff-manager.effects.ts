@@ -31,7 +31,11 @@ import { TakeoffAnnotationGroup } from '@hcworkspace/shared/estimating/annotatio
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { Guid } from 'guid-typescript';
-import { DeleteTakeoffEntriesRequest, DeletionType, TakeoffEntryIdentifier } from '../../models/delete-takeoff-entries-request';
+import {
+  DeleteTakeoffEntriesRequest,
+  DeletionType,
+  TakeoffEntryIdentifier,
+} from '../../models/delete-takeoff-entries-request';
 
 @Injectable()
 export class QuantityTakeoffManagerEffects {

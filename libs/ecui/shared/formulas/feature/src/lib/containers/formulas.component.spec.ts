@@ -29,18 +29,16 @@ describe('FormulasComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
-        TranslocoLocaleModule
+        TranslocoLocaleModule,
       ],
-      declarations: [
-        FormulasComponent, FormulaRowComponent
-      ],
+      declarations: [FormulasComponent, FormulaRowComponent],
       providers: [
         { provide: FormulaRepository, useFactory: () => formulaRepositoryStub },
         { provide: FormulaService, useFactory: () => formulaServiceStub },
-        provideZoneChangeDetection()
-      ]
+        provideZoneChangeDetection(),
+      ],
     }).compileComponents();
   });
 
@@ -51,13 +49,15 @@ describe('FormulasComponent', () => {
   });
 
   describe('component creation', () => {
-    it('should create the component', () => { // COVERAGE_ONLY
+    it('should create the component', () => {
+      // COVERAGE_ONLY
       expect(component).toBeTruthy();
     });
   });
 
   describe('addFormula', () => {
-    it('should call addFormula when adding a formula', () => { // COVERAGE_ONLY
+    it('should call addFormula when adding a formula', () => {
+      // COVERAGE_ONLY
       component.addFormula();
 
       //TODO: change expect after add code to actually add a formula
@@ -125,9 +125,8 @@ describe('FormulasComponent', () => {
 
       expect(formulaRepositoryStub.add).toHaveBeenCalledTimes(2);
       expect(component.allFormulas.length).toBe(3);
-      const addedFormula = component.allFormulas.find(f => f.id !== formula.id && f.id !== formula1.id);
+      const addedFormula = component.allFormulas.find((f) => f.id !== formula.id && f.id !== formula1.id);
       expect(addedFormula).toBeTruthy();
     });
   });
-
 });

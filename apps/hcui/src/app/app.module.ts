@@ -44,10 +44,8 @@ import {
   NAVIGATION_STATE_SERVICE,
   SharedApplicationNavigationFeatureModule,
 } from '@hcworkspace/shared/application/navigation/feature';
-import {
-  StateService as DistributorManagementFeatureStateServiceInterface,
-  SharedContentDistributorManagementFeatureModule,
-} from '@hcworkspace/shared/content/distributor/management/feature';
+import { SharedContentDistributorManagementFeatureModule } from '@hcworkspace/shared/content/distributor/management/feature';
+import { DISTRIBUTOR_MANAGEMENT_CONFIG } from '@hcworkspace/shared/content/distributor/management/feature';
 import {
   SharedContentDistributorPricingFeatureModule,
   StateService as SharedContentPricingStateServiceInterface,
@@ -189,7 +187,6 @@ import { scalesConfig } from './module-configs/scales.config';
 import { sharedEstimatingDrawingsConfig } from './module-configs/shared-estimating-drawings.config';
 import { userSettingsConfig } from './module-configs/user-settings.config';
 import { viewsConfig } from './module-configs/views.config';
-import { DistributorManagementFeatureStateService } from './module-services/distributor-management-feature-state.service';
 import { FavoriteListsFeatureStateService } from './module-services/favorite-lists-feature-state.service';
 import { NavigationStateService } from './module-services/navigation-state.service';
 import { SharedAnnotationStateService } from './module-services/shared-annotations-state.service';
@@ -216,6 +213,7 @@ import { NavigationService } from './services/navigation.service';
 import { stateSanitizer } from './stateSanitizer';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
 import { provideUserProfileConfig, UserProfileConfig } from '@hcworkspace/shared/user-profile/api';
+import { of } from 'rxjs';
 import { TrimbleContentExplorerSearchConfigFactory } from './services/factories/trimble-content-explorer-search-config.factory';
 import { LOGIN_ORCHESTRATION_SKU } from '@hcworkspace/shared/application/login-orchestration/data-access';
 
@@ -224,6 +222,16 @@ const providers: EnvironmentProviders | Provider = [
   {
     provide: ENVIRONMENT_TYPE,
     useFactory: () => env.environment.type,
+  },
+  {
+    provide: DISTRIBUTOR_MANAGEMENT_CONFIG,
+    useFactory: () => ({
+      showRelationsAdditionalColumns$: of(env.environment.features.showRelationsAdditionalColumns),
+      requestSupplierFromAddress: env.environment.requestSupplierFromAddress,
+      requestSupplierFromName: env.environment.requestSupplierFromName,
+      requestSupplierToAddress: env.environment.requestSupplierToAddress,
+      requestSupplierToName: env.environment.requestSupplierToName,
+    }),
   },
   {
     provide: ENVIRONMENT_REGION,
@@ -354,10 +362,6 @@ const providers: EnvironmentProviders | Provider = [
   {
     provide: ProjectSharedFeatureStateServiceInterface,
     useExisting: ProjectsSharedFeatureStateService,
-  },
-  {
-    provide: DistributorManagementFeatureStateServiceInterface,
-    useExisting: DistributorManagementFeatureStateService,
   },
   {
     provide: ViewsDataAccessStateServiceInterface,

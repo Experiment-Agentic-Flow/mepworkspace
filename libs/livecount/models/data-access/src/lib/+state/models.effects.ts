@@ -4,7 +4,12 @@ import * as ModelsActions from './models.actions';
 import { ModelsService } from '../services/models.service';
 import { catchError, concatMap, delay, filter, map, mergeMap, switchMap } from 'rxjs/operators';
 import { concat, forkJoin, from, Observable, of } from 'rxjs';
-import { AddModelDetails, AddModelVersionDetails, ConnectFileVersion, Model3D } from '@hcworkspace/livecount/models/model';
+import {
+  AddModelDetails,
+  AddModelVersionDetails,
+  ConnectFileVersion,
+  Model3D,
+} from '@hcworkspace/livecount/models/model';
 import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
@@ -42,10 +47,7 @@ export class ModelsEffects {
             }
 
             if (!models.length) {
-              return concat(
-                modelsLoadedAction,
-                of(ModelsActions.checkVersionAvailability({ fileVersions: [] }))
-              );
+              return concat(modelsLoadedAction, of(ModelsActions.checkVersionAvailability({ fileVersions: [] })));
             }
 
             const checks$ = models.map((model) => {
@@ -64,9 +66,7 @@ export class ModelsEffects {
             return concat(
               modelsLoadedAction,
               forkJoin(checks$).pipe(
-                map((results) =>
-                  results.filter((r) => r != null && r.tcVersions.length > 1)
-                ),
+                map((results) => results.filter((r) => r != null && r.tcVersions.length > 1)),
                 map((fileVersions) => ModelsActions.checkVersionAvailability({ fileVersions }))
               )
             );
@@ -81,14 +81,12 @@ export class ModelsEffects {
     this.actions$.pipe(
       ofType(ModelsActions.deleteModels),
       switchMap((_action) => {
-        return this.modelsService
-          .deleteModels(this.estimatesApi.selectedEstimateId(), _action.modelIds)
-          .pipe(
-            map(() => ({ type: 'NO_ACTION' })),
-            catchError((error) => {
-              return of(ModelsActions.deleteModelsFailure({ error }));
-            })
-          );
+        return this.modelsService.deleteModels(this.estimatesApi.selectedEstimateId(), _action.modelIds).pipe(
+          map(() => ({ type: 'NO_ACTION' })),
+          catchError((error) => {
+            return of(ModelsActions.deleteModelsFailure({ error }));
+          })
+        );
       })
     )
   );

@@ -1,4 +1,14 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, signal, OnInit, OnDestroy } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  effect,
+  inject,
+  signal,
+  OnInit,
+  OnDestroy,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -45,7 +55,6 @@ import {
   DeploymentPreferences,
   ThemeService,
   ThemePreference,
-  STORAGE_KEYS,
   extractModusValue,
   PresetShareTarget,
   FEATURE_VISIBILITY_GROUP_DEFINITIONS,
@@ -256,9 +265,7 @@ interface PermissionMatrix {
 
 type FeatureVisibilityGroup = FeatureVisibilityGroupViewModel;
 
-const DEFAULT_COLLAPSED_VISIBILITY_GROUP_IDS = new Set(
-  FEATURE_VISIBILITY_GROUP_DEFINITIONS.map((group) => group.id),
-);
+const DEFAULT_COLLAPSED_VISIBILITY_GROUP_IDS = new Set(FEATURE_VISIBILITY_GROUP_DEFINITIONS.map((group) => group.id));
 
 @Component({
   selector: 'fabui-settings',
@@ -324,15 +331,6 @@ export class SettingsComponent implements OnInit, OnDestroy {
     // writes and can race the facade constructor.
     this.useMockData.set(this.dataAccessFacade.mockDataMode());
     this.useExtraMockProjects.set(this.dataAccessFacade.extraMockProjectsMode());
-
-    // Initialize viewer mode: preset preference > localStorage > default
-    const presetViewerMode = this.featureVisibilityService.getActivePreference('viewerMode');
-    if (presetViewerMode !== undefined) {
-      this.useIframeViewer.set(presetViewerMode === 'iframe');
-    } else {
-      const savedViewerMode = localStorage.getItem(STORAGE_KEYS.viewerMode);
-      this.useIframeViewer.set(savedViewerMode === 'iframe');
-    }
 
     effect(() => {
       const request = this.shopSetupNav.pending();
@@ -415,7 +413,6 @@ export class SettingsComponent implements OnInit, OnDestroy {
   readonly showSettingsDevPreferences = this.featureVisibilityService.isVisible('settingsDevPreferences');
   readonly showSettingsProjectDataSource = this.featureVisibilityService.isVisible('settingsProjectDataSource');
   readonly showSettingsExtraMockProjects = this.featureVisibilityService.isVisible('settingsExtraMockProjects');
-  readonly showSettingsViewerMode = this.featureVisibilityService.isVisible('settingsViewerMode');
   readonly showSettingsShopFloorMode = this.featureVisibilityService.isVisible('settingsShopFloorMode');
   readonly showSettingsProfile = this.featureVisibilityService.isVisible('settingsProfile');
   readonly showSettingsPreferences = this.featureVisibilityService.isVisible('settingsPreferences');
@@ -441,100 +438,133 @@ export class SettingsComponent implements OnInit, OnDestroy {
   readonly showViewer3d = this.featureVisibilityService.isVisible('viewer3d');
   readonly showShopFloor = this.featureVisibilityService.isVisible('shopFloor');
   readonly navItems = computed<NavItem[]>(() => [
-    ...((this.showSettingsProfile() || this.showSettingsPreferences() || this.showSettingsNotifications() || this.showSettingsSecurity())
-      ? [{
-          id: 'general',
-          label: 'General',
-          icon: 'settings',
-          children: [
-            ...(this.showSettingsProfile() ? [{ id: 'profile', label: 'Profile', icon: '' }] : []),
-            ...(this.showSettingsPreferences() ? [{ id: 'preferences', label: 'Preferences', icon: '' }] : []),
-            ...(this.showSettingsNotifications() ? [{ id: 'notifications', label: 'Notifications', icon: '' }] : []),
-            ...(this.showSettingsSecurity() ? [{ id: 'security', label: 'Security', icon: '' }] : []),
-          ],
-        }]
+    ...(this.showSettingsProfile() ||
+    this.showSettingsPreferences() ||
+    this.showSettingsNotifications() ||
+    this.showSettingsSecurity()
+      ? [
+          {
+            id: 'general',
+            label: 'General',
+            icon: 'settings',
+            children: [
+              ...(this.showSettingsProfile() ? [{ id: 'profile', label: 'Profile', icon: '' }] : []),
+              ...(this.showSettingsPreferences() ? [{ id: 'preferences', label: 'Preferences', icon: '' }] : []),
+              ...(this.showSettingsNotifications() ? [{ id: 'notifications', label: 'Notifications', icon: '' }] : []),
+              ...(this.showSettingsSecurity() ? [{ id: 'security', label: 'Security', icon: '' }] : []),
+            ],
+          },
+        ]
       : []),
     ...(this.showSettingsShopSetup()
-      ? [{
-          id: 'shop-setup',
-          label: 'Shop Setup',
-          icon: 'factory',
-          children: [
-            ...(this.showSettingsShopStructure() ? [{ id: 'shop-structure', label: 'Shop Structure', icon: '' }] : []),
-            ...(this.showSettingsRoutingRules() ? [{ id: 'routing-rules', label: 'Routing Rules', icon: '' }] : []),
-            ...(this.showSettingsWorkflows() ? [{ id: 'workflows', label: 'Workflows', icon: '' }] : []),
-            ...(this.showSettingsTeamMembers() ? [{ id: 'team-members', label: 'Team Members', icon: '' }] : []),
-          ],
-        }]
+      ? [
+          {
+            id: 'shop-setup',
+            label: 'Shop Setup',
+            icon: 'factory',
+            children: [
+              ...(this.showSettingsShopStructure()
+                ? [{ id: 'shop-structure', label: 'Shop Structure', icon: '' }]
+                : []),
+              ...(this.showSettingsRoutingRules() ? [{ id: 'routing-rules', label: 'Routing Rules', icon: '' }] : []),
+              ...(this.showSettingsWorkflows() ? [{ id: 'workflows', label: 'Workflows', icon: '' }] : []),
+              ...(this.showSettingsTeamMembers() ? [{ id: 'team-members', label: 'Team Members', icon: '' }] : []),
+            ],
+          },
+        ]
       : []),
     ...(this.showSettingsUsersRoles()
-      ? [{
-          id: 'users-roles',
-          label: 'Users & Roles',
-          icon: 'person_account',
-          children: [
-            ...(this.showSettingsUsers() ? [{ id: 'users', label: 'Users', icon: '' }] : []),
-            ...(this.showSettingsRolesPermissions() ? [{ id: 'roles-permissions', label: 'Roles & Permissions', icon: '' }] : []),
-            ...(this.showSettingsPermissionsMatrix() ? [{ id: 'permissions-matrix', label: 'Permissions Matrix', icon: '' }] : []),
-            ...(this.showSettingsLicensing() ? [{ id: 'licensing', label: 'Licensing', icon: '' }] : []),
-          ],
-        }]
+      ? [
+          {
+            id: 'users-roles',
+            label: 'Users & Roles',
+            icon: 'person_account',
+            children: [
+              ...(this.showSettingsUsers() ? [{ id: 'users', label: 'Users', icon: '' }] : []),
+              ...(this.showSettingsRolesPermissions()
+                ? [{ id: 'roles-permissions', label: 'Roles & Permissions', icon: '' }]
+                : []),
+              ...(this.showSettingsPermissionsMatrix()
+                ? [{ id: 'permissions-matrix', label: 'Permissions Matrix', icon: '' }]
+                : []),
+              ...(this.showSettingsLicensing() ? [{ id: 'licensing', label: 'Licensing', icon: '' }] : []),
+            ],
+          },
+        ]
       : []),
     ...(this.showSettingsStandards()
-      ? [{
-          id: 'standards',
-          label: 'Standards',
-          icon: 'flag',
-          children: [
-            ...(this.showSettingsTags() ? [{ id: 'tags', label: 'Tags', icon: '' }] : []),
-            ...(this.showSettingsTags() && this.showSettingsTagStorybook() ? [{ id: 'tag-storybook', label: '🎨 Tag Storybook', icon: '' }] : []),
-            ...(this.showSettingsTemplates() ? [{ id: 'templates', label: 'Templates', icon: '' }] : []),
-          ],
-        }]
+      ? [
+          {
+            id: 'standards',
+            label: 'Standards',
+            icon: 'flag',
+            children: [
+              ...(this.showSettingsTags() ? [{ id: 'tags', label: 'Tags', icon: '' }] : []),
+              ...(this.showSettingsTags() && this.showSettingsTagStorybook()
+                ? [{ id: 'tag-storybook', label: '🎨 Tag Storybook', icon: '' }]
+                : []),
+              ...(this.showSettingsTemplates() ? [{ id: 'templates', label: 'Templates', icon: '' }] : []),
+            ],
+          },
+        ]
       : []),
     ...(this.showSettingsIntegrations()
-      ? [{
-          id: 'integrations',
-          label: 'System Integrations',
-          icon: 'map_markers',
-          children: [
-            ...(this.showSettingsCadBim() ? [{ id: 'cad-bim', label: 'CAD/BIM Integration', icon: '' }] : []),
-            ...(this.showSettingsTrimbleConnect() ? [{ id: 'trimble-connect', label: 'Trimble Connect', icon: '' }] : []),
-            ...(this.showSettingsProjectSight() ? [{ id: 'projectsight', label: 'ProjectSight', icon: '' }] : []),
-          ],
-        }]
+      ? [
+          {
+            id: 'integrations',
+            label: 'System Integrations',
+            icon: 'map_markers',
+            children: [
+              ...(this.showSettingsCadBim() ? [{ id: 'cad-bim', label: 'CAD/BIM Integration', icon: '' }] : []),
+              ...(this.showSettingsTrimbleConnect()
+                ? [{ id: 'trimble-connect', label: 'Trimble Connect', icon: '' }]
+                : []),
+              ...(this.showSettingsProjectSight() ? [{ id: 'projectsight', label: 'ProjectSight', icon: '' }] : []),
+            ],
+          },
+        ]
       : []),
     ...(this.showSettingsAiConfig()
-      ? [{
-          id: 'ai-config',
-          label: 'AI Configuration',
-          icon: 'ai_stars',
-          children: [
-            ...(this.showSettingsAiFeatures() ? [{ id: 'ai-features', label: 'AI Features', icon: '' }] : []),
-            ...(this.showSettingsAiBehavior() ? [{ id: 'ai-behavior', label: 'Behavior', icon: '' }] : []),
-            ...(this.showSettingsAiTraining() ? [{ id: 'ai-training', label: 'Training Data', icon: '' }] : []),
-            ...(this.showSettingsAiApi() ? [{ id: 'ai-api', label: 'API Settings', icon: '' }] : []),
-          ],
-        }]
+      ? [
+          {
+            id: 'ai-config',
+            label: 'AI Configuration',
+            icon: 'ai_stars',
+            children: [
+              ...(this.showSettingsAiFeatures() ? [{ id: 'ai-features', label: 'AI Features', icon: '' }] : []),
+              ...(this.showSettingsAiBehavior() ? [{ id: 'ai-behavior', label: 'Behavior', icon: '' }] : []),
+              ...(this.showSettingsAiTraining() ? [{ id: 'ai-training', label: 'Training Data', icon: '' }] : []),
+              ...(this.showSettingsAiApi() ? [{ id: 'ai-api', label: 'API Settings', icon: '' }] : []),
+            ],
+          },
+        ]
       : []),
-    ...((this.showFeatureVisibilityControls() || this.showSettingsBackupRecovery())
-      ? [{
-          id: 'advanced',
-          label: 'Advanced',
-          icon: 'tune',
-          children: [
-            ...(this.showFeatureVisibilityControls() ? [{ id: 'feature-visibility', label: 'Feature Visibility', icon: '' }] : []),
-            ...(this.showSettingsBackupRecovery() ? [{ id: 'backup-recovery', label: 'Backup & Recovery', icon: '' }] : []),
-          ],
-        }]
+    ...(this.showFeatureVisibilityControls() || this.showSettingsBackupRecovery()
+      ? [
+          {
+            id: 'advanced',
+            label: 'Advanced',
+            icon: 'tune',
+            children: [
+              ...(this.showFeatureVisibilityControls()
+                ? [{ id: 'feature-visibility', label: 'Feature Visibility', icon: '' }]
+                : []),
+              ...(this.showSettingsBackupRecovery()
+                ? [{ id: 'backup-recovery', label: 'Backup & Recovery', icon: '' }]
+                : []),
+            ],
+          },
+        ]
       : []),
   ]);
   readonly collapsedVisibilityGroups = signal<Set<string>>(new Set(DEFAULT_COLLAPSED_VISIBILITY_GROUP_IDS));
   readonly featureVisibilityFlags = computed(() => this.featureVisibilityService.flags());
   readonly featureVisibilityGroups = computed<FeatureVisibilityGroup[]>(() =>
-    buildFeatureVisibilityGroups(this.featureVisibilityFlags()),
+    buildFeatureVisibilityGroups(this.featureVisibilityFlags())
   );
-  readonly featureVisibilityModeLabel = computed(() => (this.featureVisibilityService.isExternalMode() ? 'External' : 'Internal'));
+  readonly featureVisibilityModeLabel = computed(() =>
+    this.featureVisibilityService.isExternalMode() ? 'External' : 'Internal'
+  );
   readonly featureVisibilityPresets = this.featureVisibilityService.presets;
   readonly activeFeatureVisibilityPreset = this.featureVisibilityService.activePreset;
   readonly deploymentTargets = this.featureVisibilityService.deploymentTargets;
@@ -580,7 +610,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
   readonly newPresetDescription = signal('');
   readonly editingPreset = computed(() => {
     const presetId = this.editingPresetId();
-    return presetId ? this.featureVisibilityPresets().find((preset) => preset.id === presetId) ?? null : null;
+    return presetId ? (this.featureVisibilityPresets().find((preset) => preset.id === presetId) ?? null) : null;
   });
   readonly editingPresetSummary = computed(() => this.getPresetSummaryFromOverrides(this.editingPresetOverrides()));
 
@@ -598,7 +628,12 @@ export class SettingsComponent implements OnInit, OnDestroy {
         diffs.add(key);
       } else if (editingId === targets.prod && prodPreset && overrides[key] !== prodPreset.overrides[key]) {
         diffs.add(key);
-      } else if (editingId !== targets.dev && editingId !== targets.prod && savedPreset && overrides[key] !== savedPreset.overrides[key]) {
+      } else if (
+        editingId !== targets.dev &&
+        editingId !== targets.prod &&
+        savedPreset &&
+        overrides[key] !== savedPreset.overrides[key]
+      ) {
         diffs.add(key);
       }
     }
@@ -620,7 +655,6 @@ export class SettingsComponent implements OnInit, OnDestroy {
   theme = signal<ThemePreference>('auto');
   useMockData = signal<boolean>(true); // Default to mock data mode for sandbox
   useExtraMockProjects = signal<boolean>(false); // Default to hidden to preserve current prototype behavior
-  useIframeViewer = signal<boolean>(false); // Default to tarball (bundled) viewer mode
   /** When true, renders Modus CSS icons (`@trimble-oss/modus-icons-css`) for mapped `modus-wc-icon` hosts. */
 
   // Preferences dropdown options
@@ -1677,13 +1711,6 @@ export class SettingsComponent implements OnInit, OnDestroy {
     this.toastService.info(`${newValue ? 'Enabled' : 'Disabled'} extra mock projects`);
   }
 
-  onViewerModeToggle(): void {
-    const newValue = !this.useIframeViewer();
-    this.useIframeViewer.set(newValue);
-    localStorage.setItem(STORAGE_KEYS.viewerMode, newValue ? 'iframe' : 'tarball');
-    this.toastService.info(`Switched to ${newValue ? 'federated (iframe)' : 'tarball (bundled)'} viewer`);
-  }
-
   openShopFloorMode(): void {
     if (!this.featureVisibilityService.isVisible('shopFloor')()) {
       this.toastService.info('Shop Floor is hidden in the current visibility profile');
@@ -1728,11 +1755,15 @@ export class SettingsComponent implements OnInit, OnDestroy {
   }
 
   hasFeatureVisibilitySubToggles(flagKey: FeatureFlagKey): boolean {
-    return this.featureVisibilityFlags().some((flag) => this.featureVisibilityService.getParentFlag(flag.key) === flagKey);
+    return this.featureVisibilityFlags().some(
+      (flag) => this.featureVisibilityService.getParentFlag(flag.key) === flagKey
+    );
   }
 
   getFeatureVisibilitySubToggleCount(flagKey: FeatureFlagKey): number {
-    return this.featureVisibilityFlags().filter((flag) => this.featureVisibilityService.getParentFlag(flag.key) === flagKey).length;
+    return this.featureVisibilityFlags().filter(
+      (flag) => this.featureVisibilityService.getParentFlag(flag.key) === flagKey
+    ).length;
   }
 
   getPresetSummary(preset: FeatureVisibilityPreset | null): { visible: number; hidden: number; total: number } {
@@ -1740,9 +1771,11 @@ export class SettingsComponent implements OnInit, OnDestroy {
     return this.getPresetSummaryFromOverrides(preset.overrides);
   }
 
-  getPresetSummaryFromOverrides(
-    overrides: Record<FeatureFlagKey, boolean> | null
-  ): { visible: number; hidden: number; total: number } {
+  getPresetSummaryFromOverrides(overrides: Record<FeatureFlagKey, boolean> | null): {
+    visible: number;
+    hidden: number;
+    total: number;
+  } {
     if (!overrides) return { visible: 0, hidden: 0, total: 0 };
     const values = Object.values(overrides);
     const visible = values.filter((value) => value).length;
@@ -1766,7 +1799,6 @@ export class SettingsComponent implements OnInit, OnDestroy {
     this.toastService.info('Feature visibility reset to environment defaults');
   }
 
-
   onSaveCurrentVisibilityToPreset(): void {
     if (!this.featureVisibilityService.canUseLocalOverrides) return;
     const preset = this.activeFeatureVisibilityPreset();
@@ -1783,7 +1815,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
   private syncPresetToDevServer(
     presetId: string,
     overrides: Record<FeatureFlagKey, boolean>,
-    metadata?: { label?: string; description?: string },
+    metadata?: { label?: string; description?: string }
   ): void {
     const payloadOverrides = Object.entries(overrides).reduce<Record<string, boolean>>((acc, [key, value]) => {
       acc[key] = value;
@@ -1904,13 +1936,6 @@ export class SettingsComponent implements OnInit, OnDestroy {
     this.editingPresetPreferences.update((p) => ({ ...p, extraMockProjects: !p.extraMockProjects }));
   }
 
-  onEditingPresetViewerModeChange(event: CustomEvent<string> | Event): void {
-    const value = extractModusValue(event);
-    if (value === 'iframe' || value === 'tarball') {
-      this.editingPresetPreferences.update((p) => ({ ...p, viewerMode: value }));
-    }
-  }
-
   onSaveEditedPreset(): void {
     const preset = this.editingPreset();
     const overrides = this.editingPresetOverrides();
@@ -1937,10 +1962,13 @@ export class SettingsComponent implements OnInit, OnDestroy {
 
   onCreatePresetFromActive(): void {
     const sourcePreset = this.activeFeatureVisibilityPreset();
-    const overrides = this.featureVisibilityFlags().reduce<Record<FeatureFlagKey, boolean>>((acc, flag) => {
-      acc[flag.key] = flag.visible;
-      return acc;
-    }, {} as Record<FeatureFlagKey, boolean>);
+    const overrides = this.featureVisibilityFlags().reduce<Record<FeatureFlagKey, boolean>>(
+      (acc, flag) => {
+        acc[flag.key] = flag.visible;
+        return acc;
+      },
+      {} as Record<FeatureFlagKey, boolean>
+    );
     const presetId = this.newPresetId().trim();
     if (!presetId) {
       this.toastService.info('Preset ID is required');
@@ -1990,12 +2018,9 @@ export class SettingsComponent implements OnInit, OnDestroy {
 
   onDuplicatePreset(preset: FeatureVisibilityPreset): void {
     const duplicateId = `${preset.id}-copy`;
-    this.featureVisibilityService.createPreset(
-      duplicateId,
-      `${preset.label} Copy`,
-      `Duplicate of ${preset.label}`,
-      { ...preset.overrides }
-    );
+    this.featureVisibilityService.createPreset(duplicateId, `${preset.label} Copy`, `Duplicate of ${preset.label}`, {
+      ...preset.overrides,
+    });
     this.syncPresetToDevServer(duplicateId, preset.overrides, {
       label: `${preset.label} Copy`,
       description: `Duplicate of ${preset.label}`,

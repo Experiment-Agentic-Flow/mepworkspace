@@ -1,1 +1,7 @@
-<label for="{{inputId}}" [ngClass]="[(isCssMedium)?'magic-label-medium':'magic-label',(asterisk)?'input-required-asterisk': '']" id="{{inputId}}Label" [title]="label">{{label}}</label>
+<label
+  for="{{ inputId }}"
+  [ngClass]="[isCssMedium ? 'magic-label-medium' : 'magic-label', asterisk ? 'input-required-asterisk' : '']"
+  id="{{ inputId }}Label"
+  [title]="label"
+  >{{ label }}</label
+>

@@ -3,5 +3,5 @@ export class SourceInfo {
   sourceName: string;
   sourceItemCode: string;
   sourceItemDescription: string;
-  itemsSourceList: {dropdownName: string, dropdownList: Array<any>}[];
+  itemsSourceList: { dropdownName: string; dropdownList: Array<any> }[];
 }

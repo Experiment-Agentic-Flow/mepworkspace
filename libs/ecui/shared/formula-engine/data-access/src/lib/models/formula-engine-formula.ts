@@ -9,7 +9,15 @@ export class FormulaEngineFormula {
   formulaLanguage: number;
   variables: FormulaEngineVariable[];
 
-  constructor(id: string, name: string, unit: string, definition: string, variables: FormulaEngineVariable[], dataType: number = 0, formulaLanguage: number = 0) {
+  constructor(
+    id: string,
+    name: string,
+    unit: string,
+    definition: string,
+    variables: FormulaEngineVariable[],
+    dataType: number = 0,
+    formulaLanguage: number = 0
+  ) {
     this.id = id;
     this.name = name;
     this.unit = unit;

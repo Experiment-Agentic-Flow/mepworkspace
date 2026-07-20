@@ -21,7 +21,12 @@
     <div class="search-box-label">{{ t('searchTheEntireLibrary') }}</div>
     <div class="search-box-container">
       <div class="search-box">
-        <button id="btnSearchIcon" type="button" class="theme-input-icon ticons ticons-search" (click)="onSearch()"></button>
+        <button
+          id="btnSearchIcon"
+          type="button"
+          class="theme-input-icon ticons ticons-search"
+          (click)="onSearch()"
+        ></button>
         <dx-tooltip
           target="#btnSearchIcon"
           position="bottom"
@@ -47,7 +52,12 @@
         />
 
         @if (!!searchText) {
-          <button id="btnClear" type="button" class="theme-input-icon clear ticons ticons-clear" (click)="onClear()"></button>
+          <button
+            id="btnClear"
+            type="button"
+            class="theme-input-icon clear ticons ticons-clear"
+            (click)="onClear()"
+          ></button>
         }
         @if (!!searchText) {
           <dx-tooltip

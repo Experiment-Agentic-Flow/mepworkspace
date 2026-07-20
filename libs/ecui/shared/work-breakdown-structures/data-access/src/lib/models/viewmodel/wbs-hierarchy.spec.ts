@@ -1,7 +1,7 @@
-import { WbsHierarchyDto } from "../dto/wbshierarchy";
-import { WbsItemDto } from "../dto/wbsitem";
-import { WbsTypeClients, WbsTypeDto } from "../dto/wbstype";
-import { WbsHierarchy, WbsItem, WbsType } from "./wbs-hierarchy";
+import { WbsHierarchyDto } from '../dto/wbshierarchy';
+import { WbsItemDto } from '../dto/wbsitem';
+import { WbsTypeClients, WbsTypeDto } from '../dto/wbstype';
+import { WbsHierarchy, WbsItem, WbsType } from './wbs-hierarchy';
 
 describe('WbsItem', () => {
   beforeEach(() => {

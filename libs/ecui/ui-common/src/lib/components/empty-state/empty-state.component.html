@@ -1,20 +1,20 @@
-<div class="empty-state-container" id="{{id+'container'}}">
-  <div class="empty-state" [style.background-color]="backgroundColor" id="{{id}}">
+<div class="empty-state-container" id="{{ id + 'container' }}">
+  <div class="empty-state" [style.background-color]="backgroundColor" id="{{ id }}">
     <table>
       <tr>
         <!-- centerVertical is required to center img -->
         @if (icon != noIcon) {
           <td style="justify-content: center" class="centerVertical">
             <!-- Can turn into SvgImgComponent; some SVGs have English titles -->
-            <img src="{{'../assets/images/' + icon}}" [style.width]="iconWidth" />
+            <img src="{{ '../assets/images/' + icon }}" [style.width]="iconWidth" />
           </td>
         }
         @if (isHorizontal) {
           <td>
             <div class="col">
-              <div class="row empty-state-title">{{title}}</div>
+              <div class="row empty-state-title">{{ title }}</div>
               @if (innerText) {
-                <div class="row empty-state-text" [style.max-width]="maxTextWidth">{{innerText}}</div>
+                <div class="row empty-state-text" [style.max-width]="maxTextWidth">{{ innerText }}</div>
               }
             </div>
           </td>
@@ -22,10 +22,10 @@
       </tr>
       @if (!isHorizontal) {
         <tr>
-          <td style="text-align: center; padding-bottom: 16px;">
-            <div class="empty-state-title" [style.width]="titleWidth">{{title}}</div>
+          <td style="text-align: center; padding-bottom: 16px">
+            <div class="empty-state-title" [style.width]="titleWidth">{{ title }}</div>
             @if (innerText) {
-              <div class="empty-state-text" [style.max-width]="maxTextWidth">{{innerText}}</div>
+              <div class="empty-state-text" [style.max-width]="maxTextWidth">{{ innerText }}</div>
             }
           </td>
         </tr>

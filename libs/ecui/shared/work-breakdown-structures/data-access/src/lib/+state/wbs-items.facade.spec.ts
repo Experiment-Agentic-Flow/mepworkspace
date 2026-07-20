@@ -8,7 +8,7 @@ import { StoreModule, Store } from '@ngrx/store';
 
 import { WbsItemsEffects } from './wbs-items.effects';
 import { WbsItemsFacade } from './wbs-items.facade';
-import { WbsItemDto} from '../models/dto/wbsitem';
+import { WbsItemDto } from '../models/dto/wbsitem';
 
 import { wbsItemsQuery } from './wbs-items.selectors';
 import {

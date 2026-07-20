@@ -49,9 +49,7 @@ export class ProjectsToolbarPanelComponent {
   private readonly filtersActiveTranslation = signal('');
 
   constructor() {
-    const translationScopes = Array.isArray(this.translationScopes)
-      ? this.translationScopes
-      : [this.translationScopes];
+    const translationScopes = Array.isArray(this.translationScopes) ? this.translationScopes : [this.translationScopes];
     const translationScope = translationScopes.find(
       (scope): scope is ProviderScope => typeof scope === 'object' && scope !== null && scope.scope === featureScopeName
     );

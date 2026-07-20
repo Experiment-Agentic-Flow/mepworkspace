@@ -22,9 +22,7 @@ describe('IndustryToolbarComponent', () => {
         }),
       ],
       declarations: [IndustryToolbarComponent],
-      providers: [
-        provideZoneChangeDetection()
-      ],
+      providers: [provideZoneChangeDetection()],
       schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
   });

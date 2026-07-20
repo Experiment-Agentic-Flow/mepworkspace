@@ -1,4 +1,14 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+  untracked,
+} from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { take } from 'rxjs';
@@ -6,7 +16,13 @@ import { take } from 'rxjs';
 import { Formula, FormulaResult, Variable } from '@hcworkspace/ecui/shared/formulas/model';
 import { FormulaEngineManager } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
-import { SuggestionSelection, TextInputLogic, TextInputLogicMode, TextInputComponent, AutoCompleteComponent } from '@hcworkspace/ecui/ui-common';
+import {
+  SuggestionSelection,
+  TextInputLogic,
+  TextInputLogicMode,
+  TextInputComponent,
+  AutoCompleteComponent,
+} from '@hcworkspace/ecui/ui-common';
 import { ErrorMessageUtils, RepositoryByKey, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 
 import { FormulasCalculatorState } from '@hcworkspace/ecui/shared/formulas-calculator/data-access';
@@ -66,7 +82,10 @@ export class FormulasCalculatorComponent {
         if (formula) {
           //The effect is triggered everytime the formula changes
           //This checks to avoid the reload of the formula when the definition remains the same
-          if (formula.formulaDefinition !== this.formulaCalculatorState.formulaDefinition() || formula?.unit !== this.resultUnit()) {
+          if (
+            formula.formulaDefinition !== this.formulaCalculatorState.formulaDefinition() ||
+            formula?.unit !== this.resultUnit()
+          ) {
             this.setFormula(formula);
           }
         }
@@ -142,7 +161,9 @@ export class FormulasCalculatorComponent {
 
   private setFormula(formula: Formula) {
     this.formulaCalculatorState.formulaLoaded(formula);
-    this.formulasCalculatorVariablesList = this.formulaCalculatorState.variablesList().map((variable) => new FormulasCalculatorVariable(variable));
+    this.formulasCalculatorVariablesList = this.formulaCalculatorState
+      .variablesList()
+      .map((variable) => new FormulasCalculatorVariable(variable));
 
     if (this.allVariablesHaveValues()) {
       this.calculate();
@@ -150,8 +171,10 @@ export class FormulasCalculatorComponent {
   }
 
   private allVariablesHaveValues(): boolean {
-    return this.formulasCalculatorVariablesList.length > 0 &&
-           this.formulasCalculatorVariablesList.every(v => v.textInputLogic.hasValue);
+    return (
+      this.formulasCalculatorVariablesList.length > 0 &&
+      this.formulasCalculatorVariablesList.every((v) => v.textInputLogic.hasValue)
+    );
   }
 
   private hasOtherFieldsError(): boolean {
@@ -160,8 +183,8 @@ export class FormulasCalculatorComponent {
       const code = v.textInputLogic.errorCode;
       if (
         code !== '' &&
-          code !== FormulasCalculatorVariable.valueBelowMinWarnCode &&
-          code !== FormulasCalculatorVariable.valueAboveMaxWarnCode
+        code !== FormulasCalculatorVariable.valueBelowMinWarnCode &&
+        code !== FormulasCalculatorVariable.valueAboveMaxWarnCode
       ) {
         return true;
       }
@@ -197,7 +220,11 @@ export class FormulasCalculatorComponent {
 
     const unitRepository = this.unitByCodeRepository();
     this.formulaEngineManager
-      .evaluateFormula(formula, this.formulaCalculatorState.valuesList(), (unit: string) => unitRepository.getByKey(unit) as UnitWithCode)
+      .evaluateFormula(
+        formula,
+        this.formulaCalculatorState.valuesList(),
+        (unit: string) => unitRepository.getByKey(unit) as UnitWithCode
+      )
       .pipe(take(1))
       .subscribe({
         next: (result) => {
@@ -238,7 +265,7 @@ export class FormulasCalculatorComponent {
           this.formulaCalculatorState.setStatus(FormulasCalculatorStatus.None);
           this.formulaCalculatorState.setMessages(primaryErrorMessage, '');
           this.formulaCalculatorState.setFormulaResultValue(0);
-        }
+        },
       });
   }
 

@@ -13,7 +13,14 @@ describe(SnackbarService.name, () => {
     it('should create a new entry with all properties when show is called', () => {
       const action = jest.fn();
       const data = { id: 1 };
-      subject.show('callerA', SnackbarEntryMessageType.Success, 'Operation done', SnackbarEntryActionType.Retry, action, data);
+      subject.show(
+        'callerA',
+        SnackbarEntryMessageType.Success,
+        'Operation done',
+        SnackbarEntryActionType.Retry,
+        action,
+        data
+      );
 
       expect(subject.entry).toBeDefined();
       expect(subject.entry.caller).toBe('callerA');

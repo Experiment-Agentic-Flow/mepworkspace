@@ -22,9 +22,7 @@ describe('ItemSizeComponent', () => {
         NgSelectModule,
       ],
       declarations: [ItemSizeComponent],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   }));
 

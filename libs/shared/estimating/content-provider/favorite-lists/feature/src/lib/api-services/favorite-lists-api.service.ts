@@ -16,13 +16,9 @@ import { FavoriteListsSearchConfigFactory } from '../search-config/favorite-list
   providedIn: 'root',
 })
 export class FavoriteListsApiService implements FavoriteListsApi {
+  constructor(private favoriteListsSearchConfigFactory: FavoriteListsSearchConfigFactory) {}
 
-    constructor(
-      private favoriteListsSearchConfigFactory: FavoriteListsSearchConfigFactory,
-    ) { }
-  
-   getSearchConfig(region: Region, sourceFilters: string[] = []): Observable<ContentSearchProviderConfig>{
-      return this.favoriteListsSearchConfigFactory.getSearchConfig(region, sourceFilters);
-    }
+  getSearchConfig(region: Region, sourceFilters: string[] = []): Observable<ContentSearchProviderConfig> {
+    return this.favoriteListsSearchConfigFactory.getSearchConfig(region, sourceFilters);
   }
-  
+}

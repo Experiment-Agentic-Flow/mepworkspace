@@ -6,7 +6,8 @@ describe('WbsHierarchy', () => {
   let subject: WbsHierarchy;
 
   describe('component creation', () => {
-    it('should create', () => { // COVERAGE_ONLY
+    it('should create', () => {
+      // COVERAGE_ONLY
       subject = new WbsHierarchy('est-id', 'id', 'id');
       expect(subject).toBeDefined();
       expect(subject.typeDisplayName).toBeDefined();
@@ -15,7 +16,8 @@ describe('WbsHierarchy', () => {
   });
 
   describe('defaultRecord', () => {
-    it('should return a default record with field access when requested', () => { // COVERAGE_ONLY
+    it('should return a default record with field access when requested', () => {
+      // COVERAGE_ONLY
       subject = WbsHierarchy.defaultRecord();
       expect(subject).toBeDefined();
       expect(subject.defaultObjectKeys()).toBeDefined();
@@ -70,7 +72,8 @@ describe('WbsHierarchy', () => {
   });
 
   describe('recalcOnFieldChange', () => {
-    it('should create a trackable change update when a field changes', () => { // COVERAGE_ONLY
+    it('should create a trackable change update when a field changes', () => {
+      // COVERAGE_ONLY
       subject = new WbsHierarchy('est-id', 'id', undefined, '1');
 
       expect(subject.recalcOnFieldChange('code', '', '')).toBeDefined();

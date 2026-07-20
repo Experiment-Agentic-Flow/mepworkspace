@@ -39,4 +39,4 @@ import { SharedUserInterfaceDirectivesModule } from '@hcworkspace/shared/user-in
     EmailInputComponent,
   ],
 })
-export class SharedLegacyUiModule { }
+export class SharedLegacyUiModule {}

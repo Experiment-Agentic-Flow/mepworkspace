@@ -29,16 +29,12 @@ const getHasSelectedParts = createSelector(getAssembliesState, (state) => state.
 const selectAssemblyById = (id: string) =>
   createSelector(getAssemblies, (assemblies) => assemblies.find((a) => a.id === id));
 
-const selectEditingAssembly = createSelector(
-  getAssemblies,
-  getEditingAssemblyId,
-  (assemblies, editingId) => (editingId ? assemblies.find((a) => a.id === editingId) : undefined)
+const selectEditingAssembly = createSelector(getAssemblies, getEditingAssemblyId, (assemblies, editingId) =>
+  editingId ? assemblies.find((a) => a.id === editingId) : undefined
 );
 
-const getActiveAssembly = createSelector(
-  getAssemblies,
-  getActiveAssemblyId,
-  (assemblies, activeId) => (activeId ? assemblies.find((a) => a.id === activeId) : undefined)
+const getActiveAssembly = createSelector(getAssemblies, getActiveAssemblyId, (assemblies, activeId) =>
+  activeId ? assemblies.find((a) => a.id === activeId) : undefined
 );
 
 export const assembliesQuery = {

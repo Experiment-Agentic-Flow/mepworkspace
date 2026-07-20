@@ -24,7 +24,12 @@ export class ProjectJobsPageConfig implements JobsPageConfig {
     const nameColumnDefinition = { ...this.columnDefinitions.name };
     nameColumnDefinition.width = '40%';
 
-    return [nameColumnDefinition, this.statusColumnDefinitions.status, this.columnDefinitions.createdDate, this.columnDefinitions.lastOpenedDate];
+    return [
+      nameColumnDefinition,
+      this.statusColumnDefinitions.status,
+      this.columnDefinitions.createdDate,
+      this.columnDefinitions.lastOpenedDate,
+    ];
   }
 
   configurePage(hasProjectsFeatureOnLC: boolean, projectId: string, estimates: EstimateInfo[]) {

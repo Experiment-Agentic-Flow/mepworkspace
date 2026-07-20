@@ -23,15 +23,13 @@ export class NavigationStateService implements StateService {
     private customerFacade: CustomerFacade,
     private menuConfigFactory: MenuConfigFactory,
     private navigationFacade: NavigationFacade,
-    private titleBarService: TitleBarService,
+    private titleBarService: TitleBarService
   ) {
     this.isAuthenticated$ = this.mepAuthenticationFacade.isAuthenticated$;
     this.canSignOut$ = of(true);
     this.userName$ = this.mepAuthenticationFacade.userName$;
     this.companyName$ = this.customerFacade.customer$.pipe(map((customer) => customer?.accountName));
-    this.headerText$ = this.titleBarService.titleBarItem$.pipe(
-      map((item) => item?.name ?? '')
-    );
+    this.headerText$ = this.titleBarService.titleBarItem$.pipe(map((item) => item?.name ?? ''));
 
     this.menuOptions$ = combineLatest([this.navigationFacade.menuType$, this.navigationFacade.isMenuTypeLoaded$]).pipe(
       filter(([menuType, isLoaded]) => menuType && isLoaded),

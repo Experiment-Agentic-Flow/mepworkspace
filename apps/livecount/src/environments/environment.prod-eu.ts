@@ -33,7 +33,7 @@ export const environment: IEnvironment = {
     subJobs: true,
     useLicenseV4: LicenseV4Using.On,
     organizeDrawings: false,
-    isProjectAddressVisible: false,    
+    isProjectAddressVisible: false,
   },
   scalesURI: 'https://euservices.trimbleplatform.com/drawings/scales',
   connectEcomURI: 'https://ecom.connect.trimble.com/v1/',
@@ -47,7 +47,7 @@ export const environment: IEnvironment = {
   extendedProjectsURI: 'https://euservices.trimbleplatform.ninja/extendedprojects/project',
   trimbleConnectEnvironment: 'prod',
   psetsURI: 'https://pset-api.eu-west-1.connect.trimble.com/v1/',
-  mantaEmailServiceURI: 'https://services.trimbleplatform.com/emails',  
+  mantaEmailServiceURI: 'https://services.trimbleplatform.com/emails',
   cmsAuthUrl: 'https://services.trimbleplatform.com/cmsauthtokens',
-  agentName: 'LiveCountAssistantAgent'
+  agentName: 'LiveCountAssistantAgent',
 };

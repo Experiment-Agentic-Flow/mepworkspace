@@ -61,7 +61,7 @@ describe('EstimateLandingPageComponent', () => {
         { provide: EstimatesApi, useValue: mockEstimatesApi },
         { provide: FeatureFlagsApi, useValue: mockFeatureFlagsApi },
         { provide: Router, useValue: mockRouter },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -208,7 +208,9 @@ describe('EstimateLandingPageComponent', () => {
       fixture.detectChanges();
 
       const tiles = component.tiles();
-      const hasDesignationsTile = tiles.some(tile => tile.titleKey === 'estimateLandingPage.tiles.designations.title');
+      const hasDesignationsTile = tiles.some(
+        (tile) => tile.titleKey === 'estimateLandingPage.tiles.designations.title'
+      );
       expect(hasDesignationsTile).toBe(false);
     });
 

@@ -179,7 +179,11 @@
             "name": "Name",
             "description": "Description",
             "connectionType": "Connection Type",
-            "id": "ID"
+            "id": "ID",
+            "numberOfWays": "Number of Ways"
+        },
+        "validation": {
+            "numberOfWaysRange": "Number of Ways must be between 1 and 100."
         }
     }
 }

@@ -2,7 +2,13 @@ import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { MepChatBotState } from './mep-chat-bot.reducer';
 import { mepChatBotQuery } from './mep-chat-bot.selectors';
-import { CloseChatBot, InitializeSession, MepChatBotActionTypes, OpenChatBot, SessionStarted } from './mep-chat-bot.actions';
+import {
+  CloseChatBot,
+  InitializeSession,
+  MepChatBotActionTypes,
+  OpenChatBot,
+  SessionStarted,
+} from './mep-chat-bot.actions';
 import { Actions, ofType } from '@ngrx/effects';
 
 @Injectable({
@@ -14,7 +20,10 @@ export class MepChatBotFacade {
   isSessionStarted$ = this.actions$.pipe(ofType(MepChatBotActionTypes.SessionStarted));
   isInitializeSessionFailure$ = this.actions$.pipe(ofType(MepChatBotActionTypes.InitializeSessionFailure));
 
-  constructor(private store: Store<{ chatBot: MepChatBotState }>, private actions$: Actions) {}
+  constructor(
+    private store: Store<{ chatBot: MepChatBotState }>,
+    private actions$: Actions
+  ) {}
 
   openChatBot(): void {
     this.store.dispatch(new OpenChatBot());

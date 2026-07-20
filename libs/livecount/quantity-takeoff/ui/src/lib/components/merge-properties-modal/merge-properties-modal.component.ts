@@ -23,12 +23,8 @@ export class MergePropertiesModalComponent implements OnInit {
 
   readonly selectedCount = computed(() => this.mergeableProperties().filter((p) => p.selected).length);
   readonly isMergedNameDisabled = computed(() => this.selectedCount() === 0);
-  readonly isMergeButtonDisabled = computed(
-    () => this.selectedCount() < 2 || this.mergedName().trim().length === 0
-  );
-  readonly showMergedNameError = computed(() =>
-    !this.isMergedNameDisabled() && this.mergedName().trim().length === 0
-  );
+  readonly isMergeButtonDisabled = computed(() => this.selectedCount() < 2 || this.mergedName().trim().length === 0);
+  readonly showMergedNameError = computed(() => !this.isMergedNameDisabled() && this.mergedName().trim().length === 0);
 
   // Exclude default LiveCount properties
   private readonly excludedPropertyIds = ['itemDescription', 'itemType', 'origin', 'documentName'];

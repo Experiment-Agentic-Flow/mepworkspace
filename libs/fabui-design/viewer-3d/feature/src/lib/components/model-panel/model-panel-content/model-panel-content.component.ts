@@ -385,36 +385,30 @@ export class ModelPanelContentComponent {
       });
     });
 
-    // Stamp `workPackageId` onto BOM rows by cross-referencing WP children entity IDs
-    // with the connectivity index. Runs when WPs change or the index finishes building.
+    // Stamp `workPackageId` onto BOM rows by matching derived GUIDs against
+    // the WP children element ids (review A8). Runs when WPs change.
     effect(() => {
       const wps = this.allWorkPackages();
-      const mappingCount = this.connectivityIndex.elementIdMappingCount();
-      if (wps.length === 0 || mappingCount === 0) return;
+      if (wps.length === 0) return;
       untracked(() => {
         const current = this.bomParts();
         if (current.length === 0) return;
-        const enriched = enrichBomPartsWithWorkPackages(
-          current, wps, this.connectivityIndex.uniqueIdToEntityId,
-        );
+        const enriched = enrichBomPartsWithWorkPackages(current, wps);
         if (enriched.some((p, i) => p.workPackageId !== current[i].workPackageId)) {
           this.bomParts.set(enriched);
         }
       });
     });
 
-    // Stamp `assemblyId` onto BOM rows by cross-referencing assembly children entity IDs
-    // with the connectivity index. Runs when assemblies change or the index finishes building.
+    // Stamp `assemblyId` onto BOM rows by matching derived GUIDs against the
+    // assembly element ids (review A8). Runs when assemblies change.
     effect(() => {
       const assemblies = this.allAssemblies();
-      const mappingCount = this.connectivityIndex.elementIdMappingCount();
-      if (assemblies.length === 0 || mappingCount === 0) return;
+      if (assemblies.length === 0) return;
       untracked(() => {
         const current = this.bomParts();
         if (current.length === 0) return;
-        const enriched = enrichBomPartsWithAssemblies(
-          current, assemblies, this.connectivityIndex.uniqueIdToEntityId,
-        );
+        const enriched = enrichBomPartsWithAssemblies(current, assemblies);
         if (enriched.some((p, i) => p.assemblyId !== current[i].assemblyId)) {
           this.bomParts.set(enriched);
         }
@@ -598,7 +592,11 @@ export class ModelPanelContentComponent {
     if (parts.length === 0) return;
 
     const revitIds = getVisibleElementIdsForFilters(parts, filterState);
-    const viewerElementIds = this.connectivityIndex.toViewerElementIds(revitIds);
+    // Revit UniqueIds -> GUID composites via the export-id derivation (the
+    // BOM->3D resolver, review A1/A2). Replaces the descoped connectivity
+    // index lookup, which always returned [] and degraded every filter to
+    // show-all.
+    const viewerElementIds = this.viewerIntegration.resolveToViewerIds(revitIds);
     if (shouldApplyViewerFilter(filterState)) {
       await this.viewerIntegration.applyFilter(viewerElementIds);
     } else {
@@ -625,20 +623,15 @@ export class ModelPanelContentComponent {
 
   private enrichBomParts(parts: ModelPanelBomPart[]): ModelPanelBomPart[] {
     let enriched = this.enrichWithSystemNames(parts);
-    enriched = enrichBomPartsWithWorkPackages(
-      enriched, this.allWorkPackages(), this.connectivityIndex.uniqueIdToEntityId,
-    );
-    enriched = enrichBomPartsWithAssemblies(
-      enriched, this.allAssemblies(), this.connectivityIndex.uniqueIdToEntityId,
-    );
+    enriched = enrichBomPartsWithWorkPackages(enriched, this.allWorkPackages());
+    enriched = enrichBomPartsWithAssemblies(enriched, this.allAssemblies());
     return enriched;
   }
 
   private async reapplyBomFiltersAfterVisualRulesIfNeeded(): Promise<void> {
     const state = this.viewerStateMachine.currentState();
     const baseConfig = VIEWER_STATE_CONFIGS[state];
-    const subFocusActive =
-      this.viewerStateMachine.isAssemblySubFocusActive() && state === ViewerState.WorkPackageFocus;
+    const subFocusActive = this.viewerStateMachine.isAssemblySubFocusActive() && state === ViewerState.WorkPackageFocus;
     const effectiveConfig = subFocusActive ? VIEWER_STATE_CONFIGS[ViewerState.AssemblyFocus] : baseConfig;
     if (effectiveConfig.silentFilter) {
       return;
@@ -742,10 +735,7 @@ export class ModelPanelContentComponent {
     return typed === ModelPanelContentComponent.CORSA_DOWNGRADE_CONFIRM_PHRASE;
   });
 
-  onModelClassificationAction(
-    file: FSObject,
-    action: 'corsa' | 'reference' | 'other' | 'remove',
-  ): void {
+  onModelClassificationAction(file: FSObject, action: 'corsa' | 'reference' | 'other' | 'remove'): void {
     const pid = this.selectedProject()?.id;
     if (!pid) return;
     const simplifiedIngestion = this.showViewerSimplifiedIngestion();
@@ -790,7 +780,7 @@ export class ModelPanelContentComponent {
   private applyClassificationAction(
     projectId: string,
     file: FSObject,
-    action: 'corsa' | 'reference' | 'other' | 'remove',
+    action: 'corsa' | 'reference' | 'other' | 'remove'
   ): void {
     const displayName = file.nm || 'Model';
     if (action === 'remove') {
@@ -883,9 +873,7 @@ export class ModelPanelContentComponent {
       });
       if (!stillPending) return;
       this.modelClassification.classify(projectId, fileId, 'corsa', file.nm, file.vid);
-      this.toastService.success(
-        `${file.nm || 'Model'} ingested as Fab — bill of materials is ready.`,
-      );
+      this.toastService.success(`${file.nm || 'Model'} ingested as Fab — bill of materials is ready.`);
     }, ModelPanelContentComponent.INGESTION_SIMULATION_MS);
 
     this.ingestionTimers.set(fileId, timer);
@@ -957,7 +945,6 @@ export class ModelPanelContentComponent {
       loadProjectFiles: (projectId) => this.loadProjectFiles(projectId),
     });
   }
-
 
   async checkConversionStatusForFiles(files: FSObject[]): Promise<void> {
     await checkConversionStatusForFiles(files, {
@@ -1147,14 +1134,6 @@ export class ModelPanelContentComponent {
     // The assemblies-tab handles everything internally:
     // entering creation mode, selecting elements in the viewer,
     // and showing the creation form. No action needed here.
-  }
-
-  /**
-   * Show all assemblies
-   */
-  onShowAllAssemblies(): void {
-    this.assemblyFacade.showAllAssemblies();
-    this.assemblyFacade.clearHighlight();
   }
 
   /**

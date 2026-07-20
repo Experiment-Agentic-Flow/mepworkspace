@@ -1,8 +1,8 @@
-import { EventEmitter } from "@angular/core";
-import { ConditionUtils } from "@hcworkspace/ecui/utils-common";
-import { Subject } from "rxjs";
-import { EstimateItem } from "./estimate-item";
-import { TotalsPageItem, TotalsPageItemType } from "./totalspageitem";
+import { EventEmitter } from '@angular/core';
+import { ConditionUtils } from '@hcworkspace/ecui/utils-common';
+import { Subject } from 'rxjs';
+import { EstimateItem } from './estimate-item';
+import { TotalsPageItem, TotalsPageItemType } from './totalspageitem';
 
 class MarkupExtra {
   public indexOfBasis: number; //the index of the markup this markup is calculated from, aka the "applied to" markup
@@ -76,7 +76,7 @@ export class TotalsPageEngine {
     return this.running;
   }
 
-  private getIndexOfPreviousSubtotal(indexOfMarkup: number) : number {
+  private getIndexOfPreviousSubtotal(indexOfMarkup: number): number {
     if (indexOfMarkup === 0) {
       return -1;
     }
@@ -110,8 +110,12 @@ export class TotalsPageEngine {
       markupPlus.indexOfBasis = -1;
       this.markupsExtra.push(markupPlus);
 
-      if (markup.applyToMarkupsAndTotals && markup.applyToMarkupsAndTotals.length === 1 && markup.applyToMarkupsAndTotals[0]) {
-        const indexOfBasisMarkup = this.markups.findIndex(m => m.id === markup.applyToMarkupsAndTotals[0]);
+      if (
+        markup.applyToMarkupsAndTotals &&
+        markup.applyToMarkupsAndTotals.length === 1 &&
+        markup.applyToMarkupsAndTotals[0]
+      ) {
+        const indexOfBasisMarkup = this.markups.findIndex((m) => m.id === markup.applyToMarkupsAndTotals[0]);
         if (indexOfBasisMarkup >= 0) {
           markupPlus.indexOfBasis = indexOfBasisMarkup;
           if (indexOfBasisMarkup > ixMarkup) {
@@ -142,9 +146,11 @@ export class TotalsPageEngine {
       }
     } else {
       //the basis was set by the user to be another markup or subtotal
-      if (this.gross[indexOfBasis] &&
-                this.gross[indexOfBasis][this.indexOfItem] &&
-                this.gross[indexOfBasis][this.indexOfItem][indexOfCostType]) {
+      if (
+        this.gross[indexOfBasis] &&
+        this.gross[indexOfBasis][this.indexOfItem] &&
+        this.gross[indexOfBasis][this.indexOfItem][indexOfCostType]
+      ) {
         if (this.markups[indexOfBasis].isSubtotal) {
           basis = this.gross[indexOfBasis][this.indexOfItem][indexOfCostType][0];
         } else {
@@ -162,9 +168,11 @@ export class TotalsPageEngine {
   }
 
   private markupAppliesToCostType(markup: TotalsPageItem, costTypeCode: string) {
-    return ! markup.restrictToCostTypes ||
-               ! markup.restrictToCostTypes.length ||
-               markup.restrictToCostTypes.find(ct => ct === costTypeCode);
+    return (
+      !markup.restrictToCostTypes ||
+      !markup.restrictToCostTypes.length ||
+      markup.restrictToCostTypes.find((ct) => ct === costTypeCode)
+    );
   }
 
   private itemHasCostType(item: EstimateItem, costTypeCode: string) {
@@ -185,7 +193,6 @@ export class TotalsPageEngine {
   }
 
   private calculate() {
-
     if (!this.running) {
       return;
     }
@@ -194,7 +201,6 @@ export class TotalsPageEngine {
 
     let doThisManyItems = this.items.length; // 5000;
     do {
-
       //calculate the current markup or subtotal for the current item
       const item = this.items[this.indexOfItem];
       const markup = this.markups[this.indexOfMarkup];
@@ -204,13 +210,12 @@ export class TotalsPageEngine {
 
       this.gross[this.indexOfMarkup][this.indexOfItem] = [];
 
-
       //skip deleted items or undefined item
-      let skipItem = ! item || item.isDeleted;
+      let skipItem = !item || item.isDeleted;
 
       //skip inactive items
       if (!skipItem) {
-        skipItem = ! item.isActive;
+        skipItem = !item.isActive;
       }
 
       //skip assembly headers that have assembly members
@@ -230,13 +235,13 @@ export class TotalsPageEngine {
 
       //check the current item against the current markup's conditions.
       if (!skipItem && markup.conditions && markup.conditions.length) {
-        skipItem = ! ConditionUtils.recordMatchesConditions(item, markup.conditions);
+        skipItem = !ConditionUtils.recordMatchesConditions(item, markup.conditions);
       }
 
       if (skipItem) {
         //enter zero but carry the basis forward
         let indexOfCostType = 0;
-        this.costTypeCodes.forEach(costtype => {
+        this.costTypeCodes.forEach((costtype) => {
           this.gross[this.indexOfMarkup][this.indexOfItem][indexOfCostType] = [];
 
           this.gross[this.indexOfMarkup][this.indexOfItem][indexOfCostType][0] = 0;
@@ -252,7 +257,7 @@ export class TotalsPageEngine {
           const percent = markup.value;
           const factor = percent / 100;
           let indexOfCostType = 0;
-          this.costTypeCodes.forEach(costtype => {
+          this.costTypeCodes.forEach((costtype) => {
             const basis = this.getBasisOfMarkup(this.indexOfMarkup, item, costtype, indexOfCostType);
             this.gross[this.indexOfMarkup][this.indexOfItem][indexOfCostType] = [];
             if (this.markupAppliesToCostType(markup, costtype) && this.itemHasCostType(item, costtype)) {
@@ -268,7 +273,7 @@ export class TotalsPageEngine {
         } else if (markup.isPerHourMarkup) {
           const perhour = markup.value;
           let indexOfCostType = 0;
-          this.costTypeCodes.forEach(costtype => {
+          this.costTypeCodes.forEach((costtype) => {
             const basis = this.getBasisOfMarkup(this.indexOfMarkup, item, costtype, indexOfCostType);
             this.gross[this.indexOfMarkup][this.indexOfItem][indexOfCostType] = [];
             if (this.markupAppliesToCostType(markup, costtype) && this.itemHasCostTypeWithHours(item, costtype)) {
@@ -288,13 +293,13 @@ export class TotalsPageEngine {
           });
         } else if (markup.isMarginPercentMarkup) {
           const percent = markup.value;
-          const factor = (1 - (percent / 100));
+          const factor = 1 - percent / 100;
           let indexOfCostType = 0;
-          this.costTypeCodes.forEach(costtype => {
+          this.costTypeCodes.forEach((costtype) => {
             const basis = this.getBasisOfMarkup(this.indexOfMarkup, item, costtype, indexOfCostType);
             this.gross[this.indexOfMarkup][this.indexOfItem][indexOfCostType] = [];
             if (this.markupAppliesToCostType(markup, costtype) && this.itemHasCostType(item, costtype)) {
-              const amount = basis / factor - basis;;
+              const amount = basis / factor - basis;
               this.gross[this.indexOfMarkup][this.indexOfItem][indexOfCostType][0] = amount;
               this.gross[this.indexOfMarkup][this.indexOfItem][indexOfCostType][1] = amount + basis;
             } else {
@@ -307,7 +312,7 @@ export class TotalsPageEngine {
           if (this.lumpSumPhase === 1) {
             //get total of all costs of all items for this markup
             let indexOfCostType = 0;
-            this.costTypeCodes.forEach(costtype => {
+            this.costTypeCodes.forEach((costtype) => {
               if (this.markupAppliesToCostType(markup, costtype) && this.itemHasCostType(item, costtype)) {
                 const basis = this.getBasisOfMarkup(this.indexOfMarkup, item, costtype, indexOfCostType);
                 this.lumpSumBasisTotal += basis;
@@ -318,11 +323,11 @@ export class TotalsPageEngine {
             //weighted distribution of the lump sum amount
             const lump = markup.value;
             let indexOfCostType = 0;
-            this.costTypeCodes.forEach(costtype => {
+            this.costTypeCodes.forEach((costtype) => {
               const basis = this.getBasisOfMarkup(this.indexOfMarkup, item, costtype, indexOfCostType);
               this.gross[this.indexOfMarkup][this.indexOfItem][indexOfCostType] = [];
               if (this.markupAppliesToCostType(markup, costtype) && this.itemHasCostType(item, costtype)) {
-                const amount = lump * basis / this.lumpSumBasisTotal;
+                const amount = (lump * basis) / this.lumpSumBasisTotal;
                 this.gross[this.indexOfMarkup][this.indexOfItem][indexOfCostType][0] = amount;
                 this.gross[this.indexOfMarkup][this.indexOfItem][indexOfCostType][1] = basis;
               } else {
@@ -337,7 +342,7 @@ export class TotalsPageEngine {
           // The difference is that a simple subtotal is not the basis of markups that follow it, unless the markup
           // explicitly points to the simple subtotal as its basis via its markup.applyToMarkupsAndTotals.
           let indexOfCostType = 0;
-          this.costTypeCodes.forEach(costtype => {
+          this.costTypeCodes.forEach((costtype) => {
             //get the previous subtotal into this subtotal
             let subtotal = 0;
             if (this.indexOfPreviousSubtotal < 0) {
@@ -382,13 +387,15 @@ export class TotalsPageEngine {
 
       //increment
       ++this.indexOfItem;
-
     } while (this.indexOfItem < this.items.length && doThisManyItems > 0);
 
     if (this.indexOfItem >= this.items.length) {
       this.indexOfItem = 0;
 
-      if ((this.markups[this.indexOfMarkup].isSubtotal && this.markups[this.indexOfMarkup].compoundingSubtotal) || this.markups[this.indexOfMarkup].isNetCosts) {
+      if (
+        (this.markups[this.indexOfMarkup].isSubtotal && this.markups[this.indexOfMarkup].compoundingSubtotal) ||
+        this.markups[this.indexOfMarkup].isNetCosts
+      ) {
         this.indexOfPreviousSubtotal = this.indexOfMarkup;
       }
 
@@ -431,8 +438,9 @@ export class TotalsPageEngine {
     }
 
     //progress as a percent
-    this.progress = Math.floor((this.indexOfMarkup * this.items.length + this.indexOfItem) / (this.markups.length * this.items.length) * 100);
-
+    this.progress = Math.floor(
+      ((this.indexOfMarkup * this.items.length + this.indexOfItem) / (this.markups.length * this.items.length)) * 100
+    );
 
     //loop
     if (this.running) {
@@ -444,18 +452,19 @@ export class TotalsPageEngine {
     this.rows = [];
     for (let ixm = 0; ixm < this.markups.length; ixm++) {
       this.rows.push([]);
-      for (let ixc = 0; ixc < this.costTypeCodes.length + 1; ixc++) { // +1 is to hold the total of all costtypes for each row
+      for (let ixc = 0; ixc < this.costTypeCodes.length + 1; ixc++) {
+        // +1 is to hold the total of all costtypes for each row
         this.rows[ixm].push(0);
       }
     }
   }
 
   private clearTotalsPageItemTotals() {
-    this.markups.forEach(tpi => tpi.clearCalculatedTotals(this.costTypeCodes));
+    this.markups.forEach((tpi) => tpi.clearCalculatedTotals(this.costTypeCodes));
   }
 
   private setTotalsPageItemTotalsInProgress() {
-    this.markups.forEach(tpi => tpi.clearCalculatedTotals(this.costTypeCodes, true));
+    this.markups.forEach((tpi) => tpi.clearCalculatedTotals(this.costTypeCodes, true));
   }
 
   //This allocates the gross costs to the items
@@ -468,12 +477,12 @@ export class TotalsPageEngine {
     //console.log("TPCALC -  aggregate");
 
     let ixItem = 0;
-    this.items.forEach(item => {
+    this.items.forEach((item) => {
       item.grossTotal = 0;
       item.grossUnitCost = 0;
 
       let ixCostTypeCode = 0;
-      this.costTypeCodes.forEach(costtypecode => {
+      this.costTypeCodes.forEach((costtypecode) => {
         const cost = item.costItemsByCode ? item.costItemsByCode[costtypecode] : null;
         if (cost) {
           //start with its adjusted total
@@ -482,7 +491,7 @@ export class TotalsPageEngine {
 
           //add the markup amounts
           let ixMarkup = 0;
-          this.markups.forEach(markup => {
+          this.markups.forEach((markup) => {
             if (markup.isMarkup || markup.isSubtotal) {
               const value = this.gross[ixMarkup][ixItem][ixCostTypeCode][0];
 
@@ -527,9 +536,9 @@ export class TotalsPageEngine {
     const ixMarkup = this.markups.length - 1; //here we assume the last markup is a subtotal - the grand total row
 
     let ixItem = 0;
-    this.items.forEach(item => {
+    this.items.forEach((item) => {
       let ixCostTypeCode = 0;
-      this.costTypeCodes.forEach(costtypecode => {
+      this.costTypeCodes.forEach((costtypecode) => {
         const cost = item.costItemsByCode ? item.costItemsByCode[costtypecode] : null;
         if (cost) {
           grossTotal += this.gross[ixMarkup][ixItem][ixCostTypeCode][0];
@@ -549,9 +558,14 @@ export class TotalsPageEngine {
   public start() {
     this.init();
 
-    if (this.items && this.items.length &&
-            this.markups && this.markups.length &&
-            this.costTypeCodes && this.costTypeCodes.length) {
+    if (
+      this.items &&
+      this.items.length &&
+      this.markups &&
+      this.markups.length &&
+      this.costTypeCodes &&
+      this.costTypeCodes.length
+    ) {
       this.setTotalsPageItemTotalsInProgress();
       this.createMarkupsExtra();
       this.running = true;
@@ -575,4 +589,3 @@ export class TotalsPageEngine {
     this.init();
   }
 }
-

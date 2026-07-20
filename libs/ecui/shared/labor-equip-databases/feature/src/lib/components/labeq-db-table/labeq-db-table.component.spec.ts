@@ -4,15 +4,32 @@ import { StoreModule } from '@ngrx/store';
 import { of } from 'rxjs';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
-import { BsConfirmModalComponent, ConfirmModalData, MoreKeys, SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService, TableComponent, TextInputLogic, UiCommonModule } from '@hcworkspace/ecui/ui-common';
+import {
+  BsConfirmModalComponent,
+  ConfirmModalData,
+  MoreKeys,
+  SnackbarEntryActionType,
+  SnackbarEntryMessageType,
+  SnackbarService,
+  TableComponent,
+  TextInputLogic,
+  UiCommonModule,
+} from '@hcworkspace/ecui/ui-common';
 import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 import { LabEqDbTableComponent } from './labeq-db-table.component';
 import { LabEqDbTableDefinition, TableType } from '../../models/tables';
 import { LabEqItem } from '../../models/lab-eq-item.interface';
 import { LabEqItemRow } from '../../models/lab-eq-item-row';
 import { StateService } from '@hcworkspace/ecui/ui-common';
-import { LabEqDbDto, LabEqDbsFacade, LabEqRateTableDto, LabEqTradeDto, MockLabEqRateTableDto, MockLabEqTradeDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
-import { LabEqDbsFacadeStub } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access-testing";
+import {
+  LabEqDbDto,
+  LabEqDbsFacade,
+  LabEqRateTableDto,
+  LabEqTradeDto,
+  MockLabEqRateTableDto,
+  MockLabEqTradeDto,
+} from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { LabEqDbsFacadeStub } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access-testing';
 import { UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
 import { UserAppSettingsLabEqDb } from '@hcworkspace/ecui/ui-common-model';
 import { EventEmitter, provideZoneChangeDetection } from '@angular/core';
@@ -34,23 +51,23 @@ describe('LabEqDbTableComponent', () => {
   let settings = {} as UserAppSettingsLabEqDb;
 
   const snackBarServiceStub = <any>{
-    show() { },
-    clearEntry() { }
+    show() {},
+    clearEntry() {},
   };
 
   const stateServiceStub = <any>{
     get userSettings$() {
-      return of({ value: { } });
+      return of({ value: {} });
     },
     saveUserSettings: (settings: any) => {},
-    updateUserSettings: (propertyPath: string, data: any) => {}
+    updateUserSettings: (propertyPath: string, data: any) => {},
   };
 
   const labeqServiceStub = <any>{
-    createRateTableSelected: (value: any) => {}
-  }
+    createRateTableSelected: (value: any) => {},
+  };
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
         UtilsCommonModule,
@@ -61,19 +78,19 @@ describe('LabEqDbTableComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
         TranslocoLocaleModule,
         StoreModule.forRoot({}),
-        LabEqDbTableComponent
+        LabEqDbTableComponent,
       ],
       providers: [
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: SnackbarService, useFactory: () => snackBarServiceStub },
         { provide: LabEqService, useFactory: () => labeqServiceStub },
         LabEqDbsFacadeStub.provide(),
-        provideZoneChangeDetection()
-      ]
+        provideZoneChangeDetection(),
+      ],
     }).compileComponents();
   });
 
@@ -106,10 +123,10 @@ describe('LabEqDbTableComponent', () => {
     items = [
       <any>{ id: 'item1', name: 'test-item', code: 'c1' },
       <any>{ id: 'item2', name: 'test-item-2', code: 'c2' },
-      <any>{ id: 'item3', name: 'test-item-3', code: 'c3' }
+      <any>{ id: 'item3', name: 'test-item-3', code: 'c3' },
     ];
     component.items = items;
-    component.table.items = items.map(item => new LabEqItemRow(TableType.databases, item));
+    component.table.items = items.map((item) => new LabEqItemRow(TableType.databases, item));
 
     databaseTable.selectedId = 'item2';
     component.table.selectedRow = new LabEqItemRow(TableType.databases, new LabEqDbDto());
@@ -119,7 +136,8 @@ describe('LabEqDbTableComponent', () => {
   });
 
   describe('component creation', () => {
-    it('should create the component', () => { // COVERAGE_ONLY
+    it('should create the component', () => {
+      // COVERAGE_ONLY
       expect(component).toBeTruthy();
       component.ngOnInit();
     });
@@ -135,10 +153,10 @@ describe('LabEqDbTableComponent', () => {
           code: 'cl',
           codeLogic: <any>{ errorCode: '', hasError: false },
           nameLogic: <any>{ errorCode: '', hasError: false },
-          name: 'item1'
+          name: 'item1',
         },
         fieldName: 'name',
-        newValue: 'test-item-updated'
+        newValue: 'test-item-updated',
       };
       component.table.items = [eventOrg.row];
       component.onTextEditChanged(eventOrg);
@@ -155,10 +173,10 @@ describe('LabEqDbTableComponent', () => {
           code: 'cl',
           codeLogic: <any>{ errorCode: '', hasError: false },
           nameLogic: <any>{ errorCode: '', hasError: false, hasValue: true, value: 'test-item-updated' },
-          name: 'test-item'
+          name: 'test-item',
         },
         fieldName: 'name',
-        newValue: 'test-item-updated'
+        newValue: 'test-item-updated',
       };
       component.table.items = [eventOrg.row];
       component.onTextEditChanged(eventOrg);
@@ -178,10 +196,10 @@ describe('LabEqDbTableComponent', () => {
           code: '',
           codeLogic: <any>{ errorCode: '' },
           nameLogic: <any>{ errorCode: '', hasError: false },
-          name: 'test-item'
+          name: 'test-item',
         },
         fieldName: 'name',
-        newValue: 'test-item'
+        newValue: 'test-item',
       };
       component.table.items = [eventOrg.row];
       component.table.hasCodeField = true;
@@ -203,10 +221,10 @@ describe('LabEqDbTableComponent', () => {
           code: '',
           codeLogic: <any>{ errorCode: 'required', hasError: true },
           nameLogic: <any>{ errorCode: '', hasError: false },
-          name: 'test-item'
+          name: 'test-item',
         },
         fieldName: 'name',
-        newValue: 'test-item'
+        newValue: 'test-item',
       };
       component.table.items = [eventOrg.row];
       component.table.hasCodeField = true;
@@ -228,7 +246,7 @@ describe('LabEqDbTableComponent', () => {
       const spy = jest.spyOn(component.deleteItem, 'emit');
       const eventOrg = <any>{
         row: <LabEqItemRow>{ labEqItem: <LabEqItem>{ id: 'item1', name: 'test-item', code: 'c1' }, isNewItem: true },
-        menuItem: MoreKeys.Delete
+        menuItem: MoreKeys.Delete,
       };
       component.invokeCommandOnRow(eventOrg);
       expect(spy).not.toHaveBeenCalled();
@@ -238,7 +256,7 @@ describe('LabEqDbTableComponent', () => {
       const spy = jest.spyOn(component.deleteItem, 'emit');
       const eventOrg = <any>{
         row: <LabEqItemRow>{ labEqItem: <LabEqItem>{ id: 'item1', name: 'test-item', code: 'c1' }, isNewItem: false },
-        menuItem: MoreKeys.Delete
+        menuItem: MoreKeys.Delete,
       };
       component.invokeCommandOnRow(eventOrg);
       expect(spy).toHaveBeenCalledWith('item1');
@@ -249,7 +267,7 @@ describe('LabEqDbTableComponent', () => {
       const labEqItem = <LabEqItem>{ id: 'item1', name: 'test-item', code: 'c1' };
       const eventOrg = <any>{
         row: <LabEqItemRow>{ labEqItem, isNewItem: false },
-        menuItem: MoreKeys.Edit
+        menuItem: MoreKeys.Edit,
       };
       component.invokeCommandOnRow(eventOrg);
       expect(spy).toHaveBeenCalledWith(labEqItem);
@@ -345,8 +363,8 @@ describe('LabEqDbTableComponent', () => {
       const eventArg = <any>{
         ctrlKey: true,
         key: 'f',
-        stopPropagation() { },
-        preventDefault() { }
+        stopPropagation() {},
+        preventDefault() {},
       };
       const spy = jest.spyOn(eventArg, 'stopPropagation');
       component.onTableKeyUp(eventArg, component.table);
@@ -432,16 +450,18 @@ describe('LabEqDbTableComponent', () => {
   });
 
   describe('onNonRowClick', () => {
-    it('should set selectedId as undefined on onNonRowClick', () => { // COVERAGE_ONLY
+    it('should set selectedId as undefined on onNonRowClick', () => {
+      // COVERAGE_ONLY
       component.onNonRowClick();
       expect(component.table.selectedId).toBeUndefined();
     });
   });
 
   describe('deleteLabEqItemRow', () => {
-    it('should assign next item as selectedId', () => { // COVERAGE_ONLY
+    it('should assign next item as selectedId', () => {
+      // COVERAGE_ONLY
       const table = component.table;
-      table.items = trades.map(elem => new LabEqItemRow(TableType.databases, elem, true));
+      table.items = trades.map((elem) => new LabEqItemRow(TableType.databases, elem, true));
       const item = component.table.items[1];
       component.deleteLabEqItemRow(item);
     });
@@ -462,7 +482,7 @@ describe('LabEqDbTableComponent', () => {
       component.showConfirmDeleteDialog = true;
 
       const table = component.table;
-      table.items = trades.map(elem => new LabEqItemRow(TableType.databases, elem, true));
+      table.items = trades.map((elem) => new LabEqItemRow(TableType.databases, elem, true));
       const item = component.table.items[1];
       item.isNewItem = false;
 
@@ -498,7 +518,7 @@ describe('LabEqDbTableComponent', () => {
   describe('duplicateLabEqItemRow', () => {
     it('should add a new item with copied data when duplicating an existing row', () => {
       const table = component.table;
-      table.items = rateTables.map(elem => new LabEqItemRow(TableType.databases, elem, true));
+      table.items = rateTables.map((elem) => new LabEqItemRow(TableType.databases, elem, true));
       const numberOfRows = table.items.length;
       const row0 = table.items[0];
       const service = TestBed.inject(LabEqService);
@@ -513,7 +533,8 @@ describe('LabEqDbTableComponent', () => {
   });
 
   describe('loadUserSettings', () => {
-    it('loadUserSettings', () => { // COVERAGE_ONLY
+    it('loadUserSettings', () => {
+      // COVERAGE_ONLY
       const snackbarServiceStub = TestBed.inject(SnackbarService);
       const translocoServiceStub = TestBed.inject(TranslocoService);
 
@@ -537,7 +558,8 @@ describe('LabEqDbTableComponent', () => {
   });
 
   describe('saveUserSettingsNonDefaults', () => {
-    it('saveUserSettings', () => { // COVERAGE_ONLY
+    it('saveUserSettings', () => {
+      // COVERAGE_ONLY
       const snackbarServiceStub = TestBed.inject(SnackbarService);
       const translocoServiceStub = TestBed.inject(TranslocoService);
 
@@ -561,7 +583,8 @@ describe('LabEqDbTableComponent', () => {
   });
 
   describe('resizeObserverCallback', () => {
-    it('resizeObserverCallback', () => { // COVERAGE_ONLY
+    it('resizeObserverCallback', () => {
+      // COVERAGE_ONLY
       const snackbarServiceStub = TestBed.inject(SnackbarService);
       const translocoServiceStub = TestBed.inject(TranslocoService);
 
@@ -580,12 +603,13 @@ describe('LabEqDbTableComponent', () => {
   });
 
   describe('copyFromItemRow', () => {
-    it('copyFromItemRow', () => { // COVERAGE_ONLY
+    it('copyFromItemRow', () => {
+      // COVERAGE_ONLY
       const snackbarServiceStub = TestBed.inject(SnackbarService);
       const translocoServiceStub = TestBed.inject(TranslocoService);
 
       const table = new LabEqDbTableDefinition(TableType.databases, translocoServiceStub, snackbarServiceStub);
-      table.items = trades.map(item => new LabEqItemRow(TableType.trades, item, true));
+      table.items = trades.map((item) => new LabEqItemRow(TableType.trades, item, true));
       const row0 = table.items[0];
       const row1 = table.items[1];
 
@@ -620,7 +644,12 @@ describe('LabEqDbTableComponent', () => {
       const snowSpy = jest.spyOn(snackbarStub, 'show');
 
       component.showSnackbar('message', SnackbarEntryMessageType.Success);
-      expect(snowSpy).toHaveBeenCalledWith('labeqdbs', SnackbarEntryMessageType.Success, 'message', SnackbarEntryActionType.None);
+      expect(snowSpy).toHaveBeenCalledWith(
+        'labeqdbs',
+        SnackbarEntryMessageType.Success,
+        'message',
+        SnackbarEntryActionType.None
+      );
     });
 
     it('should call snackbar show with action callback when data is provided', () => {
@@ -628,8 +657,21 @@ describe('LabEqDbTableComponent', () => {
       const snowSpy = jest.spyOn(snackbarStub, 'show');
       const action = jest.fn();
 
-      component.showSnackbar('message', SnackbarEntryMessageType.Success, SnackbarEntryActionType.Retry, 'test data', action);
-      expect(snowSpy).toHaveBeenCalledWith('labeqdbs', SnackbarEntryMessageType.Success, 'message', SnackbarEntryActionType.Retry, expect.any(Function), 'test data');
+      component.showSnackbar(
+        'message',
+        SnackbarEntryMessageType.Success,
+        SnackbarEntryActionType.Retry,
+        'test data',
+        action
+      );
+      expect(snowSpy).toHaveBeenCalledWith(
+        'labeqdbs',
+        SnackbarEntryMessageType.Success,
+        'message',
+        SnackbarEntryActionType.Retry,
+        expect.any(Function),
+        'test data'
+      );
     });
   });
 
@@ -649,7 +691,8 @@ describe('LabEqDbTableComponent', () => {
       expect(cols.length).toEqual(2);
     });
 
-    it('should call TextInputValidator', () => { // COVERAGE_ONLY
+    it('should call TextInputValidator', () => {
+      // COVERAGE_ONLY
       const item = component.table.items[0];
       const code = item.validateCodeKey();
       const key = item.validateNameKey();
@@ -683,7 +726,8 @@ describe('LabEqDbTableComponent', () => {
       expect(item.lastModified).toBe(date);
     });
 
-    it('should createLabEqItemDto', () => { // COVERAGE_ONLY
+    it('should createLabEqItemDto', () => {
+      // COVERAGE_ONLY
       let item = LabEqItemRow.createLabEqItemDto(TableType.crews);
       item = LabEqItemRow.createLabEqItemDto(TableType.trades);
       item = LabEqItemRow.createLabEqItemDto(TableType.rateTables);

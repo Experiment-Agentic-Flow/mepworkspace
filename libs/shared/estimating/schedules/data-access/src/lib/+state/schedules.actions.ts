@@ -1,7 +1,12 @@
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { createAction, props } from '@ngrx/store';
 import { ContentList } from '@hcworkspace/shared/content/list-management/model';
-import { AISchedule, Designation, ScheduleCategory, AiDesignationsOrchestrationRequest } from '@hcworkspace/shared/estimating/schedules/model';
+import {
+  AISchedule,
+  Designation,
+  ScheduleCategory,
+  AiDesignationsOrchestrationRequest,
+} from '@hcworkspace/shared/estimating/schedules/model';
 
 export const showAISchedulesPreviewPanel = createAction('[AISchedules] Show AI Schedules Preview Panel');
 
@@ -9,7 +14,7 @@ export const drawingSelected = createAction('[AISchedules] Drawing Selected', pr
 
 export const getAiDesignationsReturned = createAction(
   '[AI Designations] Get AI Designations Returned',
-  props<{ aiSchedule: AISchedule, listCategories: string[] }>()
+  props<{ aiSchedule: AISchedule; listCategories: string[] }>()
 );
 
 export const getAiDesignationsNoResultsFound = createAction(
@@ -19,7 +24,7 @@ export const getAiDesignationsNoResultsFound = createAction(
 
 export const getAiDesignationsSuccess = createAction(
   '[AI Designations] Get AI Designations Success',
-  props<{ listName: string, scheduleId?: string, drawingId: string }>()
+  props<{ listName: string; scheduleId?: string; drawingId: string }>()
 );
 
 export const getAiDesignations = createAction(
@@ -58,17 +63,17 @@ export const createAiDesignationsAndContentList = createAction(
 );
 
 export const createAiDesignationsAndContentListStarted = createAction(
- '[AI Designations] Create AI Designations and Content List Started',
+  '[AI Designations] Create AI Designations and Content List Started'
 );
 
 export const createAiDesignationsSuccess = createAction(
   '[AI Designations] Create AI Designations Success',
-  props<{ drawingId: string, description: string, listId: string }>()
+  props<{ drawingId: string; description: string; listId: string }>()
 );
 
 export const createAiDesignationsFailed = createAction(
   '[AI Designations] Create AI Designations Failed',
-  props<{ correlationId: string, description: string, errorMessage: string }>()
+  props<{ correlationId: string; description: string; errorMessage: string }>()
 );
 
 export const deleteScannedSchedule = createAction(
@@ -90,20 +95,14 @@ export const loadSchedules = createAction(
 
 export const loadSchedulesSuccess = createAction(
   '[AI Designations] Load Schedules Success',
-  props<{ schedules: AISchedule[]}>()
+  props<{ schedules: AISchedule[] }>()
 );
 
-export const loadSchedulesFailed = createAction(
-  '[AI Designations] Load Schedules Failed' 
-);
+export const loadSchedulesFailed = createAction('[AI Designations] Load Schedules Failed');
 
-export const createSchedulesComplete = createAction(
-  '[AI Designations] Create Schedules Complete'
-);
+export const createSchedulesComplete = createAction('[AI Designations] Create Schedules Complete');
 
-export const cancelAllScannedSchedules = createAction(
-  '[AI Designations] Cancel All Scanned Schedules',
-);
+export const cancelAllScannedSchedules = createAction('[AI Designations] Cancel All Scanned Schedules');
 
 export const deleteLoadedScheduleSuccess = createAction(
   '[AI Designations] Delete Loaded Schedule Success',

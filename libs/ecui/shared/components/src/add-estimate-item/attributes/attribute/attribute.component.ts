@@ -1,7 +1,18 @@
-import { Component, OnInit, Input, Output, EventEmitter, ViewChild, ElementRef, OnDestroy } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  Input,
+  Output,
+  EventEmitter,
+  ViewChild,
+  ElementRef,
+  OnDestroy,
+  SimpleChanges,
+  OnChanges,
+} from '@angular/core';
 import { WbsAttribute } from '../models/wbs-attribute';
 import { AddEstimateTakeoffItem } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { KeyboardEventKey } from "@hcworkspace/ecui/ui-common";
+import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 import { FieldPath, FieldUtils, JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { WbsHierarchy, WbsType, WbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { WbsLoadSaveService } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
@@ -12,34 +23,37 @@ import { Breadcrumb } from './breadcrumb';
   selector: 'wbs-attribute',
   templateUrl: './attribute.component.html',
   styleUrls: ['./attribute.component.css'],
-  standalone: false
+  standalone: false,
 })
-export class AttributeComponent implements OnInit, OnDestroy {
+export class AttributeComponent implements OnInit, OnChanges, OnDestroy {
   @ViewChild('wbsAttributeDropdown') wbsAttributeDropdown: ElementRef;
 
   @Input() attribute: WbsAttribute;
   @Input() allWbsItems: WbsItem[];
+  @Input() disabled = false;
   @Output() removeAttributeEvent = new EventEmitter<string>();
   @Output() expandAttributeEvent = new EventEmitter<string>();
   @Output() collapseAttributeEvent = new EventEmitter();
 
   private _selectedTakeoffItem: AddEstimateTakeoffItem[] = [];
 
-  @Input() isTextFieldFocus : boolean = false;
-  @Input("selectedTakeoffItems") set set_selectedTakeoffItems(items: AddEstimateTakeoffItem[]) {
+  @Input() isTextFieldFocus: boolean = false;
+  @Input('selectedTakeoffItems') set set_selectedTakeoffItems(items: AddEstimateTakeoffItem[]) {
     this.setSelectedTakeoffItems(items);
   }
 
+  defaultTabIndex = '0';
+
   codeAndNameText(code: string, name: string): string {
-    if ( ! code) {
+    if (!code) {
       return name;
     }
 
-    if ( ! name) {
+    if (!name) {
       return code;
     }
 
-    return code + " " + name;
+    return code + ' ' + name;
   }
 
   setSelectedTakeoffItems(items: AddEstimateTakeoffItem[]) {
@@ -61,7 +75,7 @@ export class AttributeComponent implements OnInit, OnDestroy {
 
         if (assignedWbsId) {
           this.dropdownVisible = false;
-          const assignedWbs = this.allWbsItems.find(w => w.id === assignedWbsId);
+          const assignedWbs = this.allWbsItems.find((w) => w.id === assignedWbsId);
           if (assignedWbs) {
             let wbs = assignedWbs;
             // display the selected item's assigned bottom level wbs in the text input box
@@ -71,7 +85,7 @@ export class AttributeComponent implements OnInit, OnDestroy {
             if (level > 1) {
               // if more than one level, load the bottom level list with siblings
               this.attribute.wbsItemsList = this.allWbsItems
-                .filter(w => w.parentWbsItemId === wbs.parentWbsItemId && this.wbsHasCompletePath(w))
+                .filter((w) => w.parentWbsItemId === wbs.parentWbsItemId && this.wbsHasCompletePath(w))
                 .sort(FieldUtils.compareCodeAndName);
             }
 
@@ -95,7 +109,7 @@ export class AttributeComponent implements OnInit, OnDestroy {
 
               const parentId = wbs.parentWbsItemId;
               if (parentId) {
-                wbs = this.allWbsItems.find(w => w.id === parentId);
+                wbs = this.allWbsItems.find((w) => w.id === parentId);
               }
             }
           }
@@ -104,49 +118,46 @@ export class AttributeComponent implements OnInit, OnDestroy {
         }
       }
     }
-
   }
 
   filterText = '';
   breadcrumbs: Breadcrumb[] = [];
 
   dropdownVisible = true;
-  constructor(
-    private wbsLoadSave: WbsLoadSaveService
-  ) {
-    this.wbsLoadSave.wbsHierarchyUpdated$.pipe(takeUntilDestroyed()).subscribe(update => {
+  constructor(private wbsLoadSave: WbsLoadSaveService) {
+    this.wbsLoadSave.wbsHierarchyUpdated$.pipe(takeUntilDestroyed()).subscribe((update) => {
       if (update) {
-        const patchName = update.patch.getReplacePatchItemByFieldName(FieldPath.nameof<WbsHierarchy>("name"));
+        const patchName = update.patch.getReplacePatchItemByFieldName(FieldPath.nameof<WbsHierarchy>('name'));
         if (patchName) {
           this.wbsTypeOrHierachyNamedChanged(update.wbsHierarchy.id, patchName.value);
         }
       }
     });
 
-    this.wbsLoadSave.wbsTypeUpdated$.pipe(takeUntilDestroyed()).subscribe(update => {
+    this.wbsLoadSave.wbsTypeUpdated$.pipe(takeUntilDestroyed()).subscribe((update) => {
       if (update) {
-        const patchName = update.patch.getReplacePatchItemByFieldName(FieldPath.nameof<WbsType>("name"));
+        const patchName = update.patch.getReplacePatchItemByFieldName(FieldPath.nameof<WbsType>('name'));
         if (patchName) {
           this.wbsTypeOrHierachyNamedChanged(update.wbsType.id, patchName.value);
         }
       }
     });
 
-    this.wbsLoadSave.wbsItemUpdated$.pipe(takeUntilDestroyed()).subscribe(update => {
+    this.wbsLoadSave.wbsItemUpdated$.pipe(takeUntilDestroyed()).subscribe((update) => {
       if (update) {
         this.wbsItemUpdated(update);
       }
     });
   }
 
-  wbsItemUpdated(update: {wbsItem: WbsItem, patch: JsonPatch}) {
+  wbsItemUpdated(update: { wbsItem: WbsItem; patch: JsonPatch }) {
     if (this.attribute.wbsHierarchy.id === update.wbsItem.wbsType.wbsHierarchy.id) {
-      const wbsItem = this.attribute.wbsItemsList.find(wi => wi.id === update.wbsItem.id);
+      const wbsItem = this.attribute.wbsItemsList.find((wi) => wi.id === update.wbsItem.id);
       if (wbsItem) {
-        const patchName = update.patch.getReplacePatchItemByFieldName(FieldPath.nameof<WbsType>("name"));
-        const patchCode = update.patch.getReplacePatchItemByFieldName(FieldPath.nameof<WbsType>("code"));
+        const patchName = update.patch.getReplacePatchItemByFieldName(FieldPath.nameof<WbsType>('name'));
+        const patchCode = update.patch.getReplacePatchItemByFieldName(FieldPath.nameof<WbsType>('code'));
 
-        update.patch.items.forEach(patchItem => FieldUtils.applyJsonPatch(wbsItem, patchItem));
+        update.patch.items.forEach((patchItem) => FieldUtils.applyJsonPatch(wbsItem, patchItem));
 
         if (patchName || patchCode) {
           this.wbsItemNameOrCodeChanged(wbsItem);
@@ -156,11 +167,11 @@ export class AttributeComponent implements OnInit, OnDestroy {
   }
 
   wbsTypeOrHierachyNamedChanged(wbsTypeId: string, newWbsName: string) {
-    let wbsTypeOrHierarchy: {id: string, name: string};
+    let wbsTypeOrHierarchy: { id: string; name: string };
     if (this.attribute.wbsHierarchy.id === wbsTypeId) {
       wbsTypeOrHierarchy = this.attribute.wbsHierarchy;
     } else {
-      wbsTypeOrHierarchy = this.attribute.wbsHierarchy.wbsTypes.find(wt => wt.id === wbsTypeId);
+      wbsTypeOrHierarchy = this.attribute.wbsHierarchy.wbsTypes.find((wt) => wt.id === wbsTypeId);
     }
 
     if (wbsTypeOrHierarchy) {
@@ -169,7 +180,7 @@ export class AttributeComponent implements OnInit, OnDestroy {
   }
 
   wbsItemNameOrCodeChanged(wbsItem: WbsItem) {
-    this.breadcrumbs.forEach(breadcrumb => {
+    this.breadcrumbs.forEach((breadcrumb) => {
       breadcrumb.text = '';
       if (breadcrumb.level) {
         breadcrumb.text += ' > ';
@@ -179,23 +190,34 @@ export class AttributeComponent implements OnInit, OnDestroy {
     });
   }
 
-  ngOnInit() {
+  ngOnInit() {}
+
+  ngOnChanges(changes: SimpleChanges) {
+    const changeDisabled = changes[FieldPath.nameof<AttributeComponent>('disabled')];
+    if (changeDisabled) {
+      this.defaultTabIndex = this.disabled ? '-1' : '0';
+    }
   }
 
-  ngOnDestroy() {
-  }
+  ngOnDestroy() {}
 
   get title(): string {
     let title = this.attribute.wbsHierarchy.name;
 
     //display the assigned wbs
-    if (!this.attribute.expanded && this.attribute.drilledWbsItems.length === this.attribute.wbsHierarchy.wbsTypes.length) {
+    if (
+      !this.attribute.expanded &&
+      this.attribute.drilledWbsItems.length === this.attribute.wbsHierarchy.wbsTypes.length
+    ) {
       title += ': ';
       if (this.attribute.wbsHierarchy.wbsTypes.length > 1) {
         title += '> ';
       }
 
-      title += this.codeAndNameText(this.attribute.drilledWbsItems.last().code, this.attribute.drilledWbsItems.last().name);
+      title += this.codeAndNameText(
+        this.attribute.drilledWbsItems.last().code,
+        this.attribute.drilledWbsItems.last().name
+      );
     }
 
     return title;
@@ -276,7 +298,10 @@ export class AttributeComponent implements OnInit, OnDestroy {
 
   doFilterList(searchText: string) {
     searchText = FieldUtils.toLocaleLowerCase(searchText);
-    const indexOfType = Math.min(this.attribute.drilledWbsItems.length, this.attribute.wbsHierarchy.wbsTypes.length - 1);
+    const indexOfType = Math.min(
+      this.attribute.drilledWbsItems.length,
+      this.attribute.wbsHierarchy.wbsTypes.length - 1
+    );
     const wbsType = this.attribute.wbsHierarchy.wbsTypes[indexOfType];
     let indexOfParent = this.attribute.drilledWbsItems.length ? this.attribute.drilledWbsItems.length - 1 : -1;
     if (indexOfParent === this.attribute.wbsHierarchy.wbsTypes.length - 1) {
@@ -286,7 +311,7 @@ export class AttributeComponent implements OnInit, OnDestroy {
 
     this.attribute.wbsItemsList = this.allWbsItems
       .filter(
-        w =>
+        (w) =>
           w.wbsType.id === wbsType.id &&
           (!parentWbs || w.parentWbsItemId === parentWbs.id) &&
           this.wbsHasCompletePath(w) &&
@@ -309,15 +334,13 @@ export class AttributeComponent implements OnInit, OnDestroy {
       // Clicking any breadcrumb is one way to begin to choose a different wbs,
       // so unassign this wbs from the selected Takeoff item until the user selects a bottom level wbs.
       if (this._selectedTakeoffItem) {
-        for (let i = 0; i < this._selectedTakeoffItem.length; i++) {
-
-        }
+        for (let i = 0; i < this._selectedTakeoffItem.length; i++) {}
       }
 
       if (index === 0) {
         const topTypeId = this.attribute.wbsHierarchy.wbsTypes[0].id;
         this.attribute.wbsItemsList = this.allWbsItems
-          .filter(w => topTypeId === w.wbsType.id && this.wbsHasCompletePath(w))
+          .filter((w) => topTypeId === w.wbsType.id && this.wbsHasCompletePath(w))
           .sort(FieldUtils.compareCodeAndName);
 
         this.filterText = '';
@@ -327,7 +350,7 @@ export class AttributeComponent implements OnInit, OnDestroy {
       } else if (index < this.attribute.wbsHierarchy.wbsTypes.length) {
         const wbs = this.breadcrumbs[index - 1].wbsItem;
         this.attribute.wbsItemsList = this.allWbsItems
-          .filter(w => w.parentWbsItemId === wbs.id && this.wbsHasCompletePath(w))
+          .filter((w) => w.parentWbsItemId === wbs.id && this.wbsHasCompletePath(w))
           .sort(FieldUtils.compareCodeAndName);
 
         this.filterText = '';
@@ -390,13 +413,17 @@ export class AttributeComponent implements OnInit, OnDestroy {
 
     const topTypeId = this.attribute.wbsHierarchy.wbsTypes[0].id;
     this.attribute.wbsItemsList = this.allWbsItems
-      .filter(w => topTypeId === w.wbsType.id && this.wbsHasCompletePath(w))
+      .filter((w) => topTypeId === w.wbsType.id && this.wbsHasCompletePath(w))
       .sort(FieldUtils.compareCodeAndName);
 
     this.filterText = '';
     this.breadcrumbs = [];
     setTimeout(() => {
-      if (this.wbsAttributeDropdown && this.wbsAttributeDropdown.nativeElement && this._selectedTakeoffItem.length === 0) {
+      if (
+        this.wbsAttributeDropdown &&
+        this.wbsAttributeDropdown.nativeElement &&
+        this._selectedTakeoffItem.length === 0
+      ) {
         this.wbsAttributeDropdown.nativeElement.focus();
       }
     }, 0);
@@ -438,10 +465,10 @@ export class AttributeComponent implements OnInit, OnDestroy {
         for (let i = 0; i < this._selectedTakeoffItem.length; i++) {
           this._selectedTakeoffItem[i].workBreakDownIds[this.attribute.wbsHierarchy.wbsTypes.last().code] = wbs.id;
 
-          if ( this._selectedTakeoffItem[i].isAssembly) {
-            this._selectedTakeoffItem[i].assemblyMembersResolved.forEach( member =>{
+          if (this._selectedTakeoffItem[i].isAssembly) {
+            this._selectedTakeoffItem[i].assemblyMembersResolved.forEach((member) => {
               member.workBreakDownIds[this.attribute.wbsHierarchy.wbsTypes.last().code] = wbs.id;
-            })
+            });
           }
 
           // console.log("reassign wbs", this.attribute.wbsHierarchy.wbsTypes.last().code, wbs.code + " " + wbs.name);
@@ -468,10 +495,10 @@ export class AttributeComponent implements OnInit, OnDestroy {
           for (let i = 0; i < this._selectedTakeoffItem.length; i++) {
             this._selectedTakeoffItem[i].workBreakDownIds[this.attribute.wbsHierarchy.wbsTypes.last().code] = wbs.id;
             // MEPTW-3129 - Attribute wbs to the member
-            if ( this._selectedTakeoffItem[i].isAssembly) {
-              this._selectedTakeoffItem[i].assemblyMembersResolved.forEach( member =>{
+            if (this._selectedTakeoffItem[i].isAssembly) {
+              this._selectedTakeoffItem[i].assemblyMembersResolved.forEach((member) => {
                 member.workBreakDownIds[this.attribute.wbsHierarchy.wbsTypes.last().code] = wbs.id;
-              })
+              });
             }
           }
         }
@@ -491,7 +518,7 @@ export class AttributeComponent implements OnInit, OnDestroy {
         this.breadcrumbs.push(breadcrumb);
 
         this.attribute.wbsItemsList = this.allWbsItems
-          .filter(w => w.parentWbsItemId === wbs.id && this.wbsHasCompletePath(w))
+          .filter((w) => w.parentWbsItemId === wbs.id && this.wbsHasCompletePath(w))
           .sort(FieldUtils.compareCodeAndName);
       }
     }
@@ -513,7 +540,7 @@ export class AttributeComponent implements OnInit, OnDestroy {
   }
 
   private findFirstLower(wbs: WbsItem, results: WbsItem[]): boolean {
-    let wbsType = this.attribute.wbsHierarchy.wbsTypes.find(wt => wt.id === wbs.wbsType.id);
+    let wbsType = this.attribute.wbsHierarchy.wbsTypes.find((wt) => wt.id === wbs.wbsType.id);
     const index = this.attribute.wbsHierarchy.wbsTypes.indexOf(wbsType);
 
     // is this the bottom?
@@ -525,7 +552,7 @@ export class AttributeComponent implements OnInit, OnDestroy {
     // find children
     wbsType = this.attribute.wbsHierarchy.wbsTypes[index + 1];
     const wbses = this.allWbsItems
-      .filter(w => w.wbsType.id === wbsType.id && w.parentWbsItemId === wbs.id && this.wbsHasCompletePath(w))
+      .filter((w) => w.wbsType.id === wbsType.id && w.parentWbsItemId === wbs.id && this.wbsHasCompletePath(w))
       .sort(FieldUtils.compareCodeAndName);
 
     if (wbses.length === 0) {

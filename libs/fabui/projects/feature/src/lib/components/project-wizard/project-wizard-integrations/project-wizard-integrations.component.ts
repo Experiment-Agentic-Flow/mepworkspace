@@ -7,10 +7,15 @@ import { Project, TCProject } from '@hcworkspace/fabui/projects/models';
 //import { ProjectsFacade as TcProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 //import { Project as TcProject } from '@hcworkspace/shared/platform/projects/model';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
-import { FabuiModusWcCheckbox, FabuiModusWcRadio, FabuiModusWcSelect, FabuiModusWcLabel } from '@hcworkspace/fabui/shared/common/ui';
+import {
+  FabuiModusWcCheckbox,
+  FabuiModusWcRadio,
+  FabuiModusWcSelect,
+  FabuiModusWcLabel,
+} from '@hcworkspace/fabui/shared/common/ui';
 import type { IInputFeedbackProp } from '@hcworkspace/fabui/shared/common/ui';
 import { featureScopeFactory } from '../../../transloco.scope';
-import { ModusWcButton, ModusWcAlert } from "@trimble-oss/moduswebcomponents-angular";
+import { ModusWcButton, ModusWcAlert } from '@trimble-oss/moduswebcomponents-angular';
 
 type TrimbleConnectMode = 'create' | 'link';
 type IntegrationsFormGroup = FormGroup<{
@@ -32,8 +37,8 @@ type FeedbackMessage = { key: string; message: string };
     TranslocoModule,
     ModusWcButton,
     ModusWcAlert,
-    FabuiModusWcLabel
-],
+    FabuiModusWcLabel,
+  ],
   templateUrl: './project-wizard-integrations.component.html',
   styleUrls: ['./project-wizard-integrations.component.scss'],
   providers: [
@@ -58,13 +63,17 @@ export class ProjectWizardIntegrationsComponent {
 
   readonly tcProjects = signal<TCProject[]>([]);
   readonly tcLoading = signal(false);
-  readonly initialLinkedTrimbleConnect = signal<{ projectId: string | null; name: string | null; region: string | null } | null>(null);
+  readonly initialLinkedTrimbleConnect = signal<{
+    projectId: string | null;
+    name: string | null;
+    region: string | null;
+  } | null>(null);
   readonly editMode = computed(() => (this.project().id ? true : false));
 
   readonly editConfirmed = signal(false);
   readonly editConfirmationOpen = signal(false);
   readonly wasEditMode = signal(false);
-  
+
   readonly trimbleConnectModes: ReadonlyArray<TrimbleConnectMode> = ['create', 'link'];
   private readonly validationMessages: Partial<Record<IntegrationsControlName, FeedbackMessage[]>> = {
     trimbleConnectLinkedProjectId: [{ key: 'required', message: 'validation.trimbleConnectProjectRequired' }],
@@ -96,7 +105,7 @@ export class ProjectWizardIntegrationsComponent {
       this.emitValidityChange();
     });
 
-    // Side effects on mode changes — keep validators in sync when using formControlName.
+    // Side effects on mode changes ï¿½ keep validators in sync when using formControlName.
     this.form.controls.trimbleConnectMode.valueChanges
       .pipe(takeUntilDestroyed())
       .subscribe((mode) => this.syncTrimbleConnectLinkingState(mode));
@@ -109,9 +118,8 @@ export class ProjectWizardIntegrationsComponent {
       const hasLinkedProject = Boolean(linkedProjectId);
       const isEditMode = this.editMode();
       const shouldUseDefaultMode = !hasLinkedProject && this.form.controls.trimbleConnectMode.pristine;
-      const trimbleConnectMode = isEditMode || hasLinkedProject || shouldUseDefaultMode
-        ? 'link'
-        : this.form.controls.trimbleConnectMode.value;
+      const trimbleConnectMode =
+        isEditMode || hasLinkedProject || shouldUseDefaultMode ? 'link' : this.form.controls.trimbleConnectMode.value;
       const storedTrimbleConnect = this.initialLinkedTrimbleConnect();
 
       if (!storedTrimbleConnect?.projectId && (baseLinkedProjectId || linkedProjectId)) {
@@ -119,7 +127,7 @@ export class ProjectWizardIntegrationsComponent {
           projectId: baseLinkedProjectId ?? linkedProjectId,
           //name: baseProject?.trimbleConnect?.name ?? draft.trimbleConnect?.name ?? null,
           name: null, //--- TC project name is not stored in project details
-          region: baseProject?.trimbleConnect?.region ?? draft.trimbleConnect?.region ?? null
+          region: baseProject?.trimbleConnect?.region ?? draft.trimbleConnect?.region ?? null,
         });
       }
       this.form.patchValue(
@@ -172,7 +180,10 @@ export class ProjectWizardIntegrationsComponent {
     return [
       { label: placeholderLabel, value: '' },
       ...resolvedProjects
-        .filter((project): project is { id: string; name?: string | null } => typeof project.id === 'string' && project.id.length > 0)
+        .filter(
+          (project): project is { id: string; name?: string | null } =>
+            typeof project.id === 'string' && project.id.length > 0
+        )
         .map((project) => ({ label: project.name ?? project.id, value: project.id })),
     ];
   }
@@ -189,7 +200,7 @@ export class ProjectWizardIntegrationsComponent {
     if (!selectedProject && projectId === this.initialLinkedTrimbleConnect()?.projectId) {
       selectedProject = {
         id: this.initialLinkedTrimbleConnect()?.projectId ?? null,
-        region: this.initialLinkedTrimbleConnect()?.region ?? null
+        region: this.initialLinkedTrimbleConnect()?.region ?? null,
       };
     }
 
@@ -230,7 +241,7 @@ export class ProjectWizardIntegrationsComponent {
 
   private mapFormValueToProject(value: IntegrationsFormGroup['value']): Partial<Project> {
     const isLinkMode = value.trimbleConnectMode === 'link';
-    const linkedProjectId = isLinkMode ? (value.trimbleConnectLinkedProjectId || null) : null;
+    const linkedProjectId = isLinkMode ? value.trimbleConnectLinkedProjectId || null : null;
     const trimbleConnect = isLinkMode && linkedProjectId ? this.buildTrimbleConnectPayload(linkedProjectId) : null;
 
     return {

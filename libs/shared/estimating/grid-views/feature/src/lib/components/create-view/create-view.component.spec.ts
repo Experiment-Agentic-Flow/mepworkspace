@@ -37,10 +37,7 @@ describe('CreateViewComponent', () => {
         }),
         TranslocoLocaleModule,
       ],
-      providers: [
-        { provide: GridViewsFacade, useValue: gridViewsFacadeStub },
-        provideZoneChangeDetection(),
-      ],
+      providers: [{ provide: GridViewsFacade, useValue: gridViewsFacadeStub }, provideZoneChangeDetection()],
     }).compileComponents();
 
     createComponent();

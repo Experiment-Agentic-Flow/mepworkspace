@@ -25,14 +25,9 @@ import { LaborHoursCellTemplateComponent } from './components/labor-hours-cell-t
     SharedLegacyUiModule,
     MepGridCellComponent,
     ItemDescriptionComponent,
-    LaborHoursCellTemplateComponent
+    LaborHoursCellTemplateComponent,
   ],
-  declarations: [
-    ItemCatalogNumberComponent,
-    ItemSizeComponent,
-    ItemTypeComponent,
-    ItemManufacturerComponent,
-  ],
+  declarations: [ItemCatalogNumberComponent, ItemSizeComponent, ItemTypeComponent, ItemManufacturerComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,

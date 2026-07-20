@@ -30,7 +30,6 @@ export default class Config {
   static snapAngles = [0, 45, 90, 135, 180, 225, 270, 315, 360];
   static readonly renderShadows = true;
 
-  static showPointText = true;
   static perimeter: string = '';
   static area: string = '';
 }

@@ -104,6 +104,7 @@
               [showSelectionControls]="false"
               [value]="cellData.data.targetFields"
               [dropDownOptions]="{ showScrollbar: 'always' }"
+              (onClosed)="onTagBoxClosed($event)"
               (onValueChanged)="onTargetFieldsChanged(cellData.data.sourceField, $event.value)"
             >
               <div *dxTemplate="let group of 'customGroupTemplate'">

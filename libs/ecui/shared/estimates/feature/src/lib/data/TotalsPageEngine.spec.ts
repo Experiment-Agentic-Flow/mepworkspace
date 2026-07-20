@@ -2,7 +2,7 @@ import { ConditionCriteria, ConditionInfo, DataType } from '@hcworkspace/ecui/ut
 import { CostItem } from './cost-item';
 import { EstimateItem } from './estimate-item';
 import { TotalsPageEngine } from './TotalsPageEngine';
-import { TotalsPageItem, TotalsPageItemType, MarkupCalcType } from "./totalspageitem";
+import { TotalsPageItem, TotalsPageItemType, MarkupCalcType } from './totalspageitem';
 import { TotalsPageRowItemType } from './totals-page-row-item';
 import { CostType } from './cost-type';
 import { CostCategory, CostTypeFlags } from '@hcworkspace/ecui/shared/cost-types/model';
@@ -71,7 +71,6 @@ describe('TotalsPageEngine', () => {
 
     engine.items = [item];
     engine.costTypeCodes = ['Labor'];
-
   });
 
   describe('start', () => {
@@ -102,7 +101,7 @@ describe('TotalsPageEngine', () => {
 
         done();
       });
-    })
+    });
 
     it('should exclude per-hour markup when cost type has no hours and calculate correct gross total', (done: DoneFn) => {
       const materialCostType = new CostType(eid, '4', 'Material', 'Material', CostCategory.Material);
@@ -133,20 +132,21 @@ describe('TotalsPageEngine', () => {
 
         done();
       });
-    })
+    });
 
-    xit('calculate with a compounding subtotal', (done: DoneFn) => { // COVERAGE_ONLY
+    xit('calculate with a compounding subtotal', (done: DoneFn) => {
+      // COVERAGE_ONLY
 
       expect(engine).toBeDefined();
 
       //put a condition on the margin markup (2nd markup) (for code coverage)
       const condition = {} as ConditionInfo;
       condition.dataType = DataType.Number;
-      condition.fieldName = EstimateItem.nameof("total");
+      condition.fieldName = EstimateItem.nameof('total');
       condition.criteria = ConditionCriteria.GreaterThanOrEqualTo;
       condition.value = 100; //this is less than item's total 200
       engine.markups[2].conditions = [condition];
-      engine.markups[2].restrictToCostTypes["Labor"]; //more coverage
+      engine.markups[2].restrictToCostTypes['Labor']; //more coverage
 
       //the subtotal to insert
       const markup = new TotalsPageItem(eid, '6');
@@ -171,7 +171,7 @@ describe('TotalsPageEngine', () => {
       mat.type = TotalsPageItemType.Markup;
       mat.rowType = TotalsPageRowItemType.Markup;
       mat.calcType = MarkupCalcType.Percent;
-      mat.restrictToCostTypes = ["Material"];
+      mat.restrictToCostTypes = ['Material'];
       mat.value = 10;
       engine.markups.splice(7, 0, mat);
 
@@ -180,7 +180,7 @@ describe('TotalsPageEngine', () => {
       mat2.type = TotalsPageItemType.Markup;
       mat2.rowType = TotalsPageRowItemType.Markup;
       mat2.calcType = MarkupCalcType.MarginPercent;
-      mat2.restrictToCostTypes = ["Material"];
+      mat2.restrictToCostTypes = ['Material'];
       mat2.value = 10;
       engine.markups.splice(8, 0, mat2);
 
@@ -189,7 +189,7 @@ describe('TotalsPageEngine', () => {
       mat3.type = TotalsPageItemType.Markup;
       mat3.rowType = TotalsPageRowItemType.Markup;
       mat3.calcType = MarkupCalcType.PerHour;
-      mat3.restrictToCostTypes = ["Material"];
+      mat3.restrictToCostTypes = ['Material'];
       mat3.value = 10;
       engine.markups.splice(8, 0, mat3);
 
@@ -198,12 +198,12 @@ describe('TotalsPageEngine', () => {
       mat4.type = TotalsPageItemType.Markup;
       mat4.rowType = TotalsPageRowItemType.Markup;
       mat4.calcType = MarkupCalcType.LumpSum;
-      mat4.restrictToCostTypes = ["Material"];
+      mat4.restrictToCostTypes = ['Material'];
       mat4.value = 10;
       engine.markups.splice(8, 0, mat4);
 
       //add deleted item for coverage
-      const delitem = new EstimateItem(eid, "i2");
+      const delitem = new EstimateItem(eid, 'i2');
       delitem.isDeleted = true;
       engine.items.push(delitem);
 
@@ -241,10 +241,9 @@ describe('TotalsPageEngine', () => {
 
         done();
       }, 200);
-    })
+    });
 
     xit('calculate with percents after compounding subtotal', (done: DoneFn) => {
-
       expect(engine).toBeDefined();
 
       //change 3rd markup type from per hour to percent
@@ -275,7 +274,7 @@ describe('TotalsPageEngine', () => {
         expect(engine.gross[6][0].length).toBe(1); //costs of first item
         expect(engine.gross[6][0][0].length).toBe(1); //grand total slots
 
-        const grossTotal = Math.floor((200 + 20 + 22.22) * 1.10 + 10); //should be this: (net cost + 10% + 10% margin) * 1.10 + $10 lump sum
+        const grossTotal = Math.floor((200 + 20 + 22.22) * 1.1 + 10); //should be this: (net cost + 10% + 10% margin) * 1.10 + $10 lump sum
 
         let gross = Math.floor(engine.gross[6][0][0][0]); //check this
         expect(gross).toBe(grossTotal); //grand total number
@@ -291,12 +290,11 @@ describe('TotalsPageEngine', () => {
 
         done();
       }, 200);
-    })
+    });
 
     it('should apply bottom-line markup to grand total when applyToMarkupsAndTotals targets the grand total item', (done: DoneFn) => {
-
       //change 1st markup to bottom line (applied to grand total)
-      engine.markups[1].applyToMarkupsAndTotals = ["5"];
+      engine.markups[1].applyToMarkupsAndTotals = ['5'];
 
       //change 3rd markup type from per hour to percent
       engine.markups[3].calcType = MarkupCalcType.Percent;
@@ -331,6 +329,6 @@ describe('TotalsPageEngine', () => {
       });
 
       engine.start();
-    })
+    });
   });
 });

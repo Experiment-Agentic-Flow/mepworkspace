@@ -13,12 +13,13 @@ describe('SimpleTextInputWithAutoSuggestOptionsComponent', () => {
   let component: SimpleTextInputWithAutoSuggestOptionsComponent;
   let fixture: ComponentFixture<SimpleTextInputWithAutoSuggestOptionsComponent>;
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
         SimpleTextInputWithAutoSuggestOptionsComponent,
         KeysDownDirective,
-        FormsModule, RouterTestingModule,
+        FormsModule,
+        RouterTestingModule,
         GetSuggestionsDataSourceComponent,
         SelectedItemDataSourceComponent,
         TranslocoTestingModule.forRoot({
@@ -26,13 +27,11 @@ describe('SimpleTextInputWithAutoSuggestOptionsComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
-        TranslocoLocaleModule
+        TranslocoLocaleModule,
       ],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 
@@ -47,7 +46,8 @@ describe('SimpleTextInputWithAutoSuggestOptionsComponent', () => {
   });
 
   describe('component creation', () => {
-    it('should create', () => { // COVERAGE_ONLY
+    it('should create', () => {
+      // COVERAGE_ONLY
       expect(component).toBeDefined();
     });
   });

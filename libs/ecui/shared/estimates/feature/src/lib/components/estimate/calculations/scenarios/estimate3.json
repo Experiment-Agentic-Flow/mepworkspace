@@ -659,9 +659,7 @@
       "applyToOnlyTaxableItems": false,
       "excludeFromReports": false,
       "compoundingSubtotal": false,
-      "restrictToCostTypes": [
-        "Material"
-      ],
+      "restrictToCostTypes": ["Material"],
       "applyToMarkupsAndTotals": [],
       "conditions": [],
       "colorItemText": "",
@@ -684,9 +682,7 @@
       "excludeFromReports": false,
       "compoundingSubtotal": false,
       "restrictToCostTypes": [],
-      "applyToMarkupsAndTotals": [
-        "90db95e9-254c-878d-9d39-cbc9e6a9dc94"
-      ],
+      "applyToMarkupsAndTotals": ["90db95e9-254c-878d-9d39-cbc9e6a9dc94"],
       "conditions": [],
       "colorItemText": "",
       "colorItemBkgd": "",

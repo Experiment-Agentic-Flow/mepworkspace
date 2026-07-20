@@ -1,10 +1,10 @@
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { GridPanel, Column } from '@mescius/wijmo.grid';
-import { SpreadsheetHelper } from "./spreadsheet-helper";
+import { SpreadsheetHelper } from './spreadsheet-helper';
 import { ViewColumnInfo } from '@hcworkspace/ecui/ui-common';
 import { CssStyleOverride } from '@hcworkspace/ecui/ui-common';
 import { GridCellType, ViewRow } from '@hcworkspace/ecui/ui-common';
-import { SpreadsheetComponent } from "./spreadsheet.component";
+import { SpreadsheetComponent } from './spreadsheet.component';
 import { ViewState } from '@hcworkspace/ecui/ui-common';
 import { ViewTableRowsChangedReason } from '@hcworkspace/ecui/ui-common';
 import { ViewRecGroupType } from '@hcworkspace/ecui/ui-common';
@@ -19,10 +19,10 @@ describe('SpreadsheetHelper', () => {
   beforeEach(() => {
     jest.resetAllMocks();
 
-    column = new ViewColumnInfo("name", "Name", DataType.String, 10, "left");
+    column = new ViewColumnInfo('name', 'Name', DataType.String, 10, 'left');
     viewState = new ViewState();
     viewState.viewRecManager.getViewRecs = () => {
-      return [{ id: '1', name: "hello"}];
+      return [{ id: '1', name: 'hello' }];
     };
     spreadsheet = { viewState: viewState, gridColumns: [column] } as unknown as SpreadsheetComponent;
     panel = { columns: [{ renderSize: 10 } as Column], cellType: GridCellType.Cell } as GridPanel;
@@ -47,24 +47,24 @@ describe('SpreadsheetHelper', () => {
 
   describe('renderStyles', () => {
     it('should return a style tag containing CSS class definitions when styles are provided', () => {
-      const styleName = spreadsheetHelper.styleNameTemplate + "0";
+      const styleName = spreadsheetHelper.styleNameTemplate + '0';
       const styles: { [name: string]: CssStyleOverride } = {};
-      styles[styleName] = { color: "red" } as CssStyleOverride;
+      styles[styleName] = { color: 'red' } as CssStyleOverride;
 
       const stylesTag = spreadsheetHelper.renderStyles(styles);
 
-      expect(stylesTag).toContain("<style>");
-      expect(stylesTag).toContain("</style>");
+      expect(stylesTag).toContain('<style>');
+      expect(stylesTag).toContain('</style>');
       expect(stylesTag).toContain(styleName);
-      expect(stylesTag).toContain("color: red");
+      expect(stylesTag).toContain('color: red');
     });
 
     it('should return an empty style block when no styles are provided', () => {
       const stylesTag = spreadsheetHelper.renderStyles({});
 
-      expect(stylesTag).toContain("<style>");
-      expect(stylesTag).toContain("</style>");
-      expect(stylesTag).not.toContain("{");
+      expect(stylesTag).toContain('<style>');
+      expect(stylesTag).toContain('</style>');
+      expect(stylesTag).not.toContain('{');
     });
   });
 
@@ -72,10 +72,10 @@ describe('SpreadsheetHelper', () => {
     it('should assign unique style names when new styles are added and reuse existing name when same style is found', () => {
       spreadsheetHelper.initForDoc();
 
-      const styleName0 = spreadsheetHelper.styleNameTemplate + "0";
-      const styleName1 = spreadsheetHelper.styleNameTemplate + "1";
-      const style0 = { color: "red" } as CssStyleOverride;
-      const style1 = { color: "green" } as CssStyleOverride;
+      const styleName0 = spreadsheetHelper.styleNameTemplate + '0';
+      const styleName1 = spreadsheetHelper.styleNameTemplate + '1';
+      const style0 = { color: 'red' } as CssStyleOverride;
+      const style1 = { color: 'green' } as CssStyleOverride;
 
       expect(spreadsheetHelper.findOrAddStyleName(style0)).toBe(styleName0);
       expect(spreadsheetHelper.findOrAddStyleName(style1)).toBe(styleName1);
@@ -97,18 +97,18 @@ describe('SpreadsheetHelper', () => {
 
       const result = spreadsheetHelper.renderRow(panel, viewRow);
 
-      expect(result).toContain("<tr>");
-      expect(result).toContain("</tr>");
-      expect(result).toContain(">hello</td>");
-      expect(result).toContain("<td");
+      expect(result).toContain('<tr>');
+      expect(result).toContain('</tr>');
+      expect(result).toContain('>hello</td>');
+      expect(result).toContain('<td');
     });
 
     it('should render an empty cell when viewRow is undefined', () => {
       const result = spreadsheetHelper.renderRow(panel, undefined);
 
-      expect(result).toContain("<tr>");
-      expect(result).toContain("</tr>");
-      expect(result).toContain("></td>");
+      expect(result).toContain('<tr>');
+      expect(result).toContain('</tr>');
+      expect(result).toContain('></td>');
     });
 
     it('should render empty cell content when footer row flag is true', () => {
@@ -116,9 +116,9 @@ describe('SpreadsheetHelper', () => {
 
       const result = spreadsheetHelper.renderRow(panel, viewRow, true);
 
-      expect(result).toContain("<tr>");
-      expect(result).toContain("</tr>");
-      expect(result).toContain("></td>");
+      expect(result).toContain('<tr>');
+      expect(result).toContain('</tr>');
+      expect(result).toContain('></td>');
     });
 
     it('should render empty cell with blank row padding when viewRow is a separator row', () => {
@@ -126,9 +126,9 @@ describe('SpreadsheetHelper', () => {
 
       const result = spreadsheetHelper.renderRow(panel, separatorViewRow);
 
-      expect(result).toContain("<tr>");
-      expect(result).toContain("</tr>");
-      expect(result).toContain("></td>");
+      expect(result).toContain('<tr>');
+      expect(result).toContain('</tr>');
+      expect(result).toContain('></td>');
     });
   });
 
@@ -140,18 +140,19 @@ describe('SpreadsheetHelper', () => {
 
       const result = spreadsheetHelper.renderHeader(panel);
 
-      expect(result).toContain("<tr>");
-      expect(result).toContain("</tr>");
-      expect(result).toContain(">Name</th>");
-      expect(result).toContain("<th");
+      expect(result).toContain('<tr>');
+      expect(result).toContain('</tr>');
+      expect(result).toContain('>Name</th>');
+      expect(result).toContain('<th');
       expect(result).toContain(`width:10px`);
     });
   });
 
   describe('general', () => {
-    it('call main functions minimally', () => { // COVERAGE_ONLY
-      spreadsheetHelper.print("hello");
-      spreadsheetHelper.export("goodbye");
+    it('call main functions minimally', () => {
+      // COVERAGE_ONLY
+      spreadsheetHelper.print('hello');
+      spreadsheetHelper.export('goodbye');
     });
   });
 
@@ -163,5 +164,4 @@ describe('SpreadsheetHelper', () => {
   //   text = spreadsheetHelper.styleTextFromStyle(cssStyle, ["fontWeight"]);
   //   expect(text).toBe("font-style:italic");
   // });
-
 });
