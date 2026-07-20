@@ -152,7 +152,7 @@ export class CostAllocationWbsGridColumnDefinition {
             const value = options.value;
             if (value === null || value === undefined) return true;
             const allocations = selectedCostAllocations();
-            const costAmount = allocations.length === 1 ? allocations[0].cost ?? 0 : 0;
+            const costAmount = allocations.length === 1 ? (allocations[0].cost ?? 0) : 0;
             options.rule.message = this.translocoService.translate(
               `${featureScopeName}.wbsCostAllocation.validationCostAmount`,
               { max: costAmount.toFixed(2) }

@@ -1,5 +1,10 @@
 import { Component, Input, OnDestroy, OnInit } from '@angular/core';
-import { CloseoutFacade, NewContractPayloadModel, SubContractor, SubContractorGroup } from '@hcworkspace/hcui/closeout/data-access';
+import {
+  CloseoutFacade,
+  NewContractPayloadModel,
+  SubContractor,
+  SubContractorGroup,
+} from '@hcworkspace/hcui/closeout/data-access';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { TranslocoService } from '@jsverse/transloco';
@@ -9,7 +14,7 @@ import { takeWhile } from 'rxjs/operators';
   selector: 'mep-subaddquote',
   templateUrl: './subaddquote.component.html',
   styleUrls: ['./subaddquote.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class SubaddquoteComponent implements OnInit, OnDestroy {
   alive = true;
@@ -37,7 +42,7 @@ export class SubaddquoteComponent implements OnInit, OnDestroy {
     private closeoutFacade: CloseoutFacade,
     private translocoService: TranslocoService,
     private estimatesApi: EstimatesApi
-  ) { }
+  ) {}
 
   ngOnInit() {
     //fetch the existing model in state

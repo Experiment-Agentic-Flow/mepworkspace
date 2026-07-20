@@ -22,8 +22,8 @@ describe('DistributionboardDiversityComponent', () => {
     decimalPlaces: 2,
     selectAlternativeStep: 1,
     preferredAlternativeValue: 0,
-    additionalInfo: ''
-  }
+    additionalInfo: '',
+  };
   let loadNumberOptions = {
     available: true,
     notAvailableReason: '',
@@ -34,8 +34,8 @@ describe('DistributionboardDiversityComponent', () => {
     decimalPlaces: 2,
     selectAlternativeStep: 1,
     preferredAlternativeValue: 1,
-    additionalInfo: ''
-  }
+    additionalInfo: '',
+  };
   let powerFactorNumberOptions = {
     available: true,
     notAvailableReason: '',
@@ -46,8 +46,8 @@ describe('DistributionboardDiversityComponent', () => {
     decimalPlaces: 2,
     selectAlternativeStep: 1,
     preferredAlternativeValue: 0,
-    additionalInfo: ''
-  }
+    additionalInfo: '',
+  };
   let thirdHarmoniocNumberOptions = {
     available: true,
     notAvailableReason: '',
@@ -58,8 +58,8 @@ describe('DistributionboardDiversityComponent', () => {
     decimalPlaces: 2,
     selectAlternativeStep: 1,
     preferredAlternativeValue: 0,
-    additionalInfo: ''
-  }
+    additionalInfo: '',
+  };
 
   let diversityOptions = {
     diversityBreakdownByPhase: {
@@ -67,22 +67,21 @@ describe('DistributionboardDiversityComponent', () => {
         manualDiversity: manualDiversityNumberOptions,
         loadCurrent: loadNumberOptions,
         powerFactor: powerFactorNumberOptions,
-        thirdHarmonic: thirdHarmoniocNumberOptions
+        thirdHarmonic: thirdHarmoniocNumberOptions,
       },
       singlePhaseB: {
         manualDiversity: manualDiversityNumberOptions,
         loadCurrent: loadNumberOptions,
         powerFactor: powerFactorNumberOptions,
-        thirdHarmonic: thirdHarmoniocNumberOptions
+        thirdHarmonic: thirdHarmoniocNumberOptions,
       },
       singlePhaseC: {
         manualDiversity: manualDiversityNumberOptions,
         loadCurrent: loadNumberOptions,
         powerFactor: powerFactorNumberOptions,
-        thirdHarmonic: thirdHarmoniocNumberOptions
-      }
-
-    }
+        thirdHarmonic: thirdHarmoniocNumberOptions,
+      },
+    },
   };
 
   let diversity = {
@@ -94,29 +93,28 @@ describe('DistributionboardDiversityComponent', () => {
         manualDiversity: 1,
         loadCurrent: 10,
         powerFactor: 0.1,
-        thirdHarmonic: 75
+        thirdHarmonic: 75,
       },
       singlePhaseB: {
         manualDiversity: 1,
         loadCurrent: 4,
         powerFactor: 0.4,
-        thirdHarmonic: 15
+        thirdHarmonic: 15,
       },
       singlePhaseC: {
         manualDiversity: 1,
         loadCurrent: 89,
         powerFactor: 0.2,
-        thirdHarmonic: 25
-      }
-
-    }
+        thirdHarmonic: 25,
+      },
+    },
   };
 
   const dbFacadeStub = MockService(DistributionBoardFacade);
   dbFacadeStub.diversity$ = of(diversity);
   dbFacadeStub.diversityOptions$ = of(diversityOptions);
   dbFacadeStub.isInputEnabledSignal = signal<boolean>(true);
-  
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
@@ -127,12 +125,10 @@ describe('DistributionboardDiversityComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
-        })
+          },
+        }),
       ],
-      providers: [{ provide: DistributionBoardFacade, useFactory: () => dbFacadeStub },
-        provideZoneChangeDetection()
-      ],
+      providers: [{ provide: DistributionBoardFacade, useFactory: () => dbFacadeStub }, provideZoneChangeDetection()],
     }).compileComponents();
 
     TestBed.runInInjectionContext(() => {
@@ -170,8 +166,8 @@ describe('DistributionboardDiversityComponent', () => {
         },
         singlePhaseC: {
           manualDiversity: 1,
-        }
-      }
+        },
+      },
     };
 
     beforeEach(() => {
@@ -191,7 +187,6 @@ describe('DistributionboardDiversityComponent', () => {
   });
 
   describe('should update manual diversity value without lock', () => {
-
     let diversity = {
       diversityMode: DiversityMode.Manual,
       lockManualDiversity: false,
@@ -205,8 +200,8 @@ describe('DistributionboardDiversityComponent', () => {
         },
         singlePhaseC: {
           manualDiversity: 1,
-        }
-      }
+        },
+      },
     };
 
     beforeEach(() => {
@@ -233,7 +228,6 @@ describe('DistributionboardDiversityComponent', () => {
   });
 
   describe('should update defined loads value with lock', () => {
-
     it('should update load current L1 L2 and L3', () => {
       jest.spyOn(dbFacadeStub, 'updateLoadCurrentL1');
       jest.spyOn(dbFacadeStub, 'updateLoadCurrentL2');
@@ -269,7 +263,6 @@ describe('DistributionboardDiversityComponent', () => {
   });
 
   describe('should update defined loads value without lock', () => {
-
     let diversity = {
       diversityMode: DiversityMode.DefineLoad,
       lockManualDiversity: false,
@@ -279,21 +272,21 @@ describe('DistributionboardDiversityComponent', () => {
           manualDiversity: 1,
           loadCurrent: 10,
           powerFactor: 0.1,
-          thirdHarmonic: 75
+          thirdHarmonic: 75,
         },
         singlePhaseB: {
           manualDiversity: 1,
           loadCurrent: 4,
           powerFactor: 0.4,
-          thirdHarmonic: 15
+          thirdHarmonic: 15,
         },
         singlePhaseC: {
           manualDiversity: 1,
           loadCurrent: 89,
           powerFactor: 0.2,
-          thirdHarmonic: 25
-        }
-      }
+          thirdHarmonic: 25,
+        },
+      },
     };
 
     beforeEach(() => {
@@ -372,15 +365,24 @@ describe('DistributionboardDiversityComponent', () => {
   });
 
   it('should L1  available for manual diversity and return true', () => {
-    expect(component.showL1L2L3(DiversityMode.Manual, diversityOptions.diversityBreakdownByPhase.threePhaseOrSinglePhaseA)).toBe(true);
+    expect(
+      component.showL1L2L3(DiversityMode.Manual, diversityOptions.diversityBreakdownByPhase.threePhaseOrSinglePhaseA)
+    ).toBe(true);
 
     expect(component.showDiversityLabel(DiversityMode.Manual, diversityOptions.diversityBreakdownByPhase)).toBe(true);
   });
 
   it('should L1 available for defined loads and return true', () => {
-    expect(component.showL1L2L3(DiversityMode.DefineLoad, diversityOptions.diversityBreakdownByPhase.threePhaseOrSinglePhaseA)).toBe(true);
+    expect(
+      component.showL1L2L3(
+        DiversityMode.DefineLoad,
+        diversityOptions.diversityBreakdownByPhase.threePhaseOrSinglePhaseA
+      )
+    ).toBe(true);
 
-    expect(component.showDiversityLabel(DiversityMode.DefineLoad, diversityOptions.diversityBreakdownByPhase)).toBe(true);
+    expect(component.showDiversityLabel(DiversityMode.DefineLoad, diversityOptions.diversityBreakdownByPhase)).toBe(
+      true
+    );
   });
 
   it('should L1 not available for manual diversity and return false', () => {
@@ -394,17 +396,19 @@ describe('DistributionboardDiversityComponent', () => {
       decimalPlaces: 2,
       selectAlternativeStep: 1,
       preferredAlternativeValue: 0,
-      additionalInfo: ''
-    }
+      additionalInfo: '',
+    };
 
     let diversityOptions = {
       diversityBreakdownByPhase: {
         threePhaseOrSinglePhaseA: {
           manualDiversity: manualDiversityNumberOptions,
-        }
-      }
+        },
+      },
     };
-    expect(component.showL1L2L3(DiversityMode.Manual, diversityOptions.diversityBreakdownByPhase.threePhaseOrSinglePhaseA)).toBe(false);
+    expect(
+      component.showL1L2L3(DiversityMode.Manual, diversityOptions.diversityBreakdownByPhase.threePhaseOrSinglePhaseA)
+    ).toBe(false);
 
     expect(component.showDiversityLabel(DiversityMode.Manual, diversityOptions.diversityBreakdownByPhase)).toBe(false);
   });
@@ -420,8 +424,8 @@ describe('DistributionboardDiversityComponent', () => {
       decimalPlaces: 2,
       selectAlternativeStep: 1,
       preferredAlternativeValue: 1,
-      additionalInfo: ''
-    }
+      additionalInfo: '',
+    };
     let powerFactorNumberOptions = {
       available: false,
       notAvailableReason: '',
@@ -432,8 +436,8 @@ describe('DistributionboardDiversityComponent', () => {
       decimalPlaces: 2,
       selectAlternativeStep: 1,
       preferredAlternativeValue: 0,
-      additionalInfo: ''
-    }
+      additionalInfo: '',
+    };
     let thirdHarmoniocNumberOptions = {
       available: false,
       notAvailableReason: '',
@@ -444,21 +448,28 @@ describe('DistributionboardDiversityComponent', () => {
       decimalPlaces: 2,
       selectAlternativeStep: 1,
       preferredAlternativeValue: 0,
-      additionalInfo: ''
-    }
+      additionalInfo: '',
+    };
 
     let diversityOptions = {
       diversityBreakdownByPhase: {
         threePhaseOrSinglePhaseA: {
           loadCurrent: loadNumberOptions,
           powerFactor: powerFactorNumberOptions,
-          thirdHarmonic: thirdHarmoniocNumberOptions
-        }
-      }
+          thirdHarmonic: thirdHarmoniocNumberOptions,
+        },
+      },
     };
-    expect(component.showL1L2L3(DiversityMode.DefineLoad, diversityOptions.diversityBreakdownByPhase.threePhaseOrSinglePhaseA)).toBe(false);
+    expect(
+      component.showL1L2L3(
+        DiversityMode.DefineLoad,
+        diversityOptions.diversityBreakdownByPhase.threePhaseOrSinglePhaseA
+      )
+    ).toBe(false);
 
-    expect(component.showDiversityLabel(DiversityMode.DefineLoad, diversityOptions.diversityBreakdownByPhase)).toBe(false);
+    expect(component.showDiversityLabel(DiversityMode.DefineLoad, diversityOptions.diversityBreakdownByPhase)).toBe(
+      false
+    );
   });
 
   it('showDiversityLabel: undefined arguments', () => {
@@ -468,8 +479,8 @@ describe('DistributionboardDiversityComponent', () => {
       diversityBreakdownByPhase: {
         threePhaseOrSinglePhaseA: undefined,
         singlePhaseB: undefined,
-        singlePhaseC: undefined
-      }
+        singlePhaseC: undefined,
+      },
     };
     expect(component.showDiversityLabel(DiversityMode.Manual, diversityOptions.diversityBreakdownByPhase)).toBe(false);
   });
@@ -488,7 +499,7 @@ describe('DistributionboardDiversityComponent', () => {
             decimalPlaces: 2,
             selectAlternativeStep: 1,
             preferredAlternativeValue: 0,
-            additionalInfo: ''
+            additionalInfo: '',
           },
         },
         singlePhaseB: {
@@ -502,7 +513,7 @@ describe('DistributionboardDiversityComponent', () => {
             decimalPlaces: 2,
             selectAlternativeStep: 1,
             preferredAlternativeValue: 0,
-            additionalInfo: ''
+            additionalInfo: '',
           },
         },
         singlePhaseC: {
@@ -516,10 +527,10 @@ describe('DistributionboardDiversityComponent', () => {
             decimalPlaces: 2,
             selectAlternativeStep: 1,
             preferredAlternativeValue: 0,
-            additionalInfo: ''
+            additionalInfo: '',
           },
-        }
-      }
+        },
+      },
     };
 
     diversityOptions.diversityBreakdownByPhase.threePhaseOrSinglePhaseA.manualDiversity.available = false;
@@ -618,8 +629,8 @@ describe('DistributionboardDiversityComponent', () => {
         },
         singlePhaseC: {
           manualDiversity: 1,
-        }
-      }
+        },
+      },
     };
 
     jest.spyOn(dbFacadeStub, 'updateLockManualDiversity');
@@ -648,8 +659,8 @@ describe('DistributionboardDiversityComponent', () => {
         },
         singlePhaseC: {
           manualDiversity: 1,
-        }
-      }
+        },
+      },
     };
 
     jest.spyOn(dbFacadeStub, 'updateLockManualDiversity');

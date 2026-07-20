@@ -5,7 +5,14 @@ import { AdminAssistPortalRoutes } from '@hcworkspace/admin-assist-portal/settin
 import { ActivatedRoute } from '@angular/router';
 import { StateService } from '../application-services/state.service';
 import { combineLatest, filter, skip, Subject, switchMap, takeUntil, tap } from 'rxjs';
-import { CommunicationMethodEnum, CompanyDetail, DistributorErpRegistration, DistributorProfile, ToastMessageConfig, UserRoleTypeEnum } from '@hcworkspace/admin-assist-portal/app';
+import {
+  CommunicationMethodEnum,
+  CompanyDetail,
+  DistributorErpRegistration,
+  DistributorProfile,
+  ToastMessageConfig,
+  UserRoleTypeEnum,
+} from '@hcworkspace/admin-assist-portal/app';
 import { AdminAssistPortalConstants } from '@hcworkspace/admin-assist-portal/settings/admin-assist-portal-constants';
 
 @Component({
@@ -33,16 +40,16 @@ export class BranchConfigComponent implements OnInit, OnDestroy {
   ) {}
 
   get isCommunicationMethodPolling(): boolean {
-    return this.distributorErpRegistration?.procurementConfiguration.communicationMethod === CommunicationMethodEnum.Polling;
+    return (
+      this.distributorErpRegistration?.procurementConfiguration.communicationMethod === CommunicationMethodEnum.Polling
+    );
   }
 
   ngOnInit() {
     this.isLoading = true;
 
-    combineLatest([
-      this.activatedRoute.queryParams,
-      this.stateService.userProfile$
-    ]).pipe(takeUntil(this.unsubscribe$))
+    combineLatest([this.activatedRoute.queryParams, this.stateService.userProfile$])
+      .pipe(takeUntil(this.unsubscribe$))
       .subscribe(([params, userProfile]) => {
         this.devMode = params['devMode'] === 'true';
         this.setupBreadcrumbs();
@@ -55,23 +62,30 @@ export class BranchConfigComponent implements OnInit, OnDestroy {
         }
       });
 
-    this.activatedRoute.params.pipe(takeUntil(this.unsubscribe$),
-      tap(() => this.stateService.showSpinner()),
-      switchMap((params) => {
-        this.stateService.getCompanyDetail(params['id']);
+    this.activatedRoute.params
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        tap(() => this.stateService.showSpinner()),
+        switchMap((params) => {
+          this.stateService.getCompanyDetail(params['id']);
 
-        return this.stateService.companyDetail$.pipe(filter(data => !!data));
-      }),
-      switchMap((companyDetail) => {
-        this.calculatePricingSource(companyDetail);
-        this.stateService.getDistributorErpRegistration(companyDetail.companyId);
+          return this.stateService.companyDetail$.pipe(filter((data) => !!data));
+        }),
+        switchMap((companyDetail) => {
+          this.calculatePricingSource(companyDetail);
+          this.stateService.getDistributorErpRegistration(companyDetail.companyId);
 
-        return this.stateService.distributorErpRegistration$.pipe(skip(1), filter(data => !!data));
-      })).subscribe((distributorErpRegistration) => {
+          return this.stateService.distributorErpRegistration$.pipe(
+            skip(1),
+            filter((data) => !!data)
+          );
+        })
+      )
+      .subscribe((distributorErpRegistration) => {
         this.distributorErpRegistration = distributorErpRegistration;
         this.isLoading = false;
         this.stateService.hideSpinner();
-    });
+      });
 
     this.stateService.isLoadCompanyDetailFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.handleFailureState('Failed to return company data');
@@ -96,7 +110,7 @@ export class BranchConfigComponent implements OnInit, OnDestroy {
     const directConnectEnabled = companyDetail.distributorProfile?.directConnectEnabled;
     const directConnectUseParentProfile = companyDetail.distributorProfile?.directConnectUseParentProfile;
 
-    switch(true) {
+    switch (true) {
       case directConnectEnabled === false:
       case directConnectEnabled === true && directConnectUseParentProfile === false:
         effectiveDirectConnectFields = companyDetail.distributorProfile;
@@ -141,7 +155,7 @@ export class BranchConfigComponent implements OnInit, OnDestroy {
       {
         label: this.translocoService.translate(`${this.translationBaseSelector}.${translationKey}`),
         url: undefined,
-      }
+      },
     ];
   }
 
@@ -155,7 +169,9 @@ export class BranchConfigComponent implements OnInit, OnDestroy {
   }
 
   private findDistributorProfile(companyDetail: CompanyDetail) {
-    const companyMap = new Map(companyDetail.associatedCompanies.map((company: CompanyDetail) => [company.tsoCompanyId, company]));
+    const companyMap = new Map(
+      companyDetail.associatedCompanies.map((company: CompanyDetail) => [company.tsoCompanyId, company])
+    );
 
     let currentParentId = companyDetail.tsoParentCompanyId;
 

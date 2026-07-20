@@ -33,7 +33,7 @@ describe('CableComponent', () => {
 
   beforeEach(async () => {
     saveService = { emitSaveProtectionEvent: jest.fn() } as unknown as jest.Mocked<ProtectivedeviceSaveService>;
-    
+
     routeParamsSubject$ = new Subject();
     fetchedCableSubject$ = new Subject();
 
@@ -51,11 +51,11 @@ describe('CableComponent', () => {
 
     uiConfigReaderService = {
       getUiConfig: jest.fn().mockReturnValue({ visible: true }),
-      setClientConfiguration: jest.fn()
+      setClientConfiguration: jest.fn(),
     } as unknown as jest.Mocked<UiConfigReaderService>;
 
     gainsightHelperService = {
-      prepareGainsightWhenAccessModeExternal: jest.fn()
+      prepareGainsightWhenAccessModeExternal: jest.fn(),
     } as unknown as jest.Mocked<GainsightHelperService>;
 
     await TestBed.configureTestingModule({
@@ -69,8 +69,8 @@ describe('CableComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
-        })
+          },
+        }),
       ],
       providers: [
         { provide: CableFacade, useValue: cableFacade },
@@ -79,8 +79,11 @@ describe('CableComponent', () => {
         { provide: UiConfigReaderService, useValue: uiConfigReaderService },
         { provide: GainsightHelperService, useValue: gainsightHelperService },
         { provide: ApplyStateService, useValue: MockService(ApplyStateService) },
-        { provide: ActivatedRoute, useValue: { params: routeParamsSubject$.asObservable(), snapshot: { queryParamMap: { get: () => '' } } } },
-        provideZoneChangeDetection()
+        {
+          provide: ActivatedRoute,
+          useValue: { params: routeParamsSubject$.asObservable(), snapshot: { queryParamMap: { get: () => '' } } },
+        },
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 
@@ -127,8 +130,14 @@ describe('CableComponent', () => {
 
       // Should dispatch once per route change
       expect(dispatchSpy).toHaveBeenCalledTimes(2);
-      expect(dispatchSpy).toHaveBeenNthCalledWith(1, CableActions.getCableOptions({ projectId: 'prjX', cableId: 'cblX' }));
-      expect(dispatchSpy).toHaveBeenNthCalledWith(2, CableActions.getCableOptions({ projectId: 'prjY', cableId: 'cblY' }));
+      expect(dispatchSpy).toHaveBeenNthCalledWith(
+        1,
+        CableActions.getCableOptions({ projectId: 'prjX', cableId: 'cblX' })
+      );
+      expect(dispatchSpy).toHaveBeenNthCalledWith(
+        2,
+        CableActions.getCableOptions({ projectId: 'prjY', cableId: 'cblY' })
+      );
     });
   }));
 
@@ -148,7 +157,7 @@ describe('CableComponent', () => {
       // Emits the cable value after the route change
       fetchedCableSubject$.next(validCable);
       tick();
-      
+
       currentCable = await firstValueFrom(component.cable$);
       expect(currentCable).toEqual(validCable);
     });

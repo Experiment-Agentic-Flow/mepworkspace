@@ -16,10 +16,10 @@ Library, etc.) without re-searching the originating provider.
 The Favourites tab is structurally different from the **Items**
 (HON-38344 / HON-38417) and **Assemblies** (HON-38340) tabs:
 
-| Tab          | Surface shape                       | Search input?        | Filter tree?         |
-|--------------|-------------------------------------|----------------------|----------------------|
-| Items        | Catalog search (per provider)       | Yes (`#contentSearchInput`) | No (search-only)     |
-| Assemblies   | Catalog search + drilldown tree     | Yes                  | Yes (HON-38420)      |
+| Tab            | Surface shape                                       | Search input?                             | Filter tree?                                |
+| -------------- | --------------------------------------------------- | ----------------------------------------- | ------------------------------------------- |
+| Items          | Catalog search (per provider)                       | Yes (`#contentSearchInput`)               | No (search-only)                            |
+| Assemblies     | Catalog search + drilldown tree                     | Yes                                       | Yes (HON-38420)                             |
 | **Favourites** | **List-picker on the left, item grid on the right** | **No — `keywordSearchSupported = false`** | **Yes — the favourites tree IS the picker** |
 
 Verified at
@@ -81,8 +81,8 @@ UI surface used by this test:
   `favorite-takeoff-search.component.ts:48-67`: when the picked
   favourite's `source === "Assemblies"` (or `"AssemblyLibrary"`), the
   favourites takeoff routes through the same `<mep-assembly-takeoff-panel>`
-  + `AssemblyTakeoffFacade.takeoffAssembly(catalog, itemId)` chain.
-  The POM therefore reuses `AssemblyTakeoffPanelPage` as-is.
+  - `AssemblyTakeoffFacade.takeoffAssembly(catalog, itemId)` chain.
+    The POM therefore reuses `AssemblyTakeoffPanelPage` as-is.
 
 - **Audit Trail grid** (`#auditTrailGrid`) — same surface and locator
   strategy as HON-38253 / HON-38322 / HON-38340.
@@ -93,10 +93,10 @@ A **Favourites list** is a user-owned content list — the same backend
 resource as a Custom Library item list (HON-38417), distinguished only
 by its `categories` array:
 
-| Resource             | `categories`                                    | Surfaces in            |
-|----------------------|------------------------------------------------|------------------------|
-| Custom Library list  | `["Estimating:ItemLibrary"]`                    | Items tab → Custom Library provider |
-| **Favourites list**  | `["Estimating:Favorites", "<region>"]`         | **Favourites tab (current scenario)** |
+| Resource            | `categories`                           | Surfaces in                           |
+| ------------------- | -------------------------------------- | ------------------------------------- |
+| Custom Library list | `["Estimating:ItemLibrary"]`           | Items tab → Custom Library provider   |
+| **Favourites list** | `["Estimating:Favorites", "<region>"]` | **Favourites tab (current scenario)** |
 
 The category constant is verified at
 `libs/shared/estimating/content/favorites/feature/src/feature-scope.ts:1`
@@ -154,7 +154,6 @@ Three backend resources are provisioned before the UI flow starts:
 3. **The favourite assembly item** — `favoritesApi.addAssemblyByDescription(...)`
    resolves the Topaz catalog `assemblyId` for the requested
    description, then POSTs the item to the list:
-
    - **Step 3a — Topaz catalog search**
 
      ```
@@ -313,11 +312,12 @@ Trimble Connect project + Estimate + LayersTree via the platform APIs
 once per worker.
 
 **Per-test fixture:** `favoritesApi` orchestrates the favourites list
-+ Topaz assembly lookup + add-item via the List Management and Topaz
-Assemblies APIs at the top of each test. Cleanup deletes only the
-specific list this test created in `afterEach` (NOT all lists — the
-pre-test reset already nukes residues; the post-test delete is
-targeted and well-behaved).
+
+- Topaz assembly lookup + add-item via the List Management and Topaz
+  Assemblies APIs at the top of each test. Cleanup deletes only the
+  specific list this test created in `afterEach` (NOT all lists — the
+  pre-test reset already nukes residues; the post-test delete is
+  targeted and well-behaved).
 
 **Pre-conditions**
 
@@ -361,7 +361,7 @@ targeted and well-behaved).
       `estimate-custom-library-item-takeoff.spec.ts`) so a residual list
       from a crashed prior run cannot collide on create.
    1. Call `favoritesApi.addAssemblyByDescription(list.id,
-      '1 1/2" PVC in Slab - 3 #1 THHN Copper')`. The client
+'1 1/2" PVC in Slab - 3 #1 THHN Copper')`. The client
       internally resolves the Topaz `assemblyId` then POSTs the item
       to the list — the spec only sees a single call.
 
@@ -439,12 +439,12 @@ targeted and well-behaved).
 
 - That parent row's cells reflect the typed Length and Count:
 
-  | Column      | Expected value | Why                                                            |
-  |-------------|----------------|----------------------------------------------------------------|
-  | `length`    | `10`           | Length typed in step 9.                                        |
-  | `count`     | `5`            | Count typed in step 9.                                         |
+  | Column      | Expected value | Why                                                               |
+  | ----------- | -------------- | ----------------------------------------------------------------- |
+  | `length`    | `10`           | Length typed in step 9.                                           |
+  | `count`     | `5`            | Count typed in step 9.                                            |
   | `origin`    | `Manual`       | Same as HON-38253 / HON-38322 / HON-38340 — no graphical takeoff. |
-  | `drawingId` | `No drawing`   | No drawing linked.                                             |
+  | `drawingId` | `No drawing`   | No drawing linked.                                                |
 
   The `catalog` column is **not** asserted — same rationale as
   HON-38340 (its rendering depends on the provider's `providerKey`
@@ -467,13 +467,12 @@ targeted and well-behaved).
 - **Child-row verification (Step 7b)** — Expand the assembly's
   master-detail row in the audit trail and capture every detail row
   via `AuditTrailGridPage.snapshotAllAssemblyDetailRows()`. Assert:
-
   1. **Positional cardinality**: `detailSnapshot.length === apiChildren.length`.
      A divergence here means either the grid filtered/grouped some
      rows (a product bug) or the snapshot helper missed rows below
      the bottom of the virtualised viewport (a harness bug).
   2. **Per-row description match**: `detailSnapshot[i].itemDescription
-     === apiChildren[i].itemDescription` for each `i`. The detail
+=== apiChildren[i].itemDescription` for each `i`. The detail
      grid renders in stable `aria-rowindex` order which matches the
      create POST's child array order; mismatches indicate the
      render order has drifted from the API's child order.

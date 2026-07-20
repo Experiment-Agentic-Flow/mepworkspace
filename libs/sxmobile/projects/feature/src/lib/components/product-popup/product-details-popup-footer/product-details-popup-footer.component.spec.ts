@@ -66,7 +66,7 @@ describe('ProductDetailsPopupFooterComponent', () => {
         },
         { provide: SxmobileQuickListFacade, useFactory: () => quickListFacadeStub },
         { provide: Router, useValue: routerMock },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
@@ -169,7 +169,7 @@ describe('ProductDetailsPopupFooterComponent', () => {
     it('should navigate to quick-list with selectedProject id', () => {
       const popupControlService = TestBed.inject(PopupControlService);
       const popupControlServiceSpy = jest.spyOn(popupControlService, 'switchPopup');
-      
+
       component.selectedProject = { id: 123 } as any;
       component.redirectToQuickList();
 

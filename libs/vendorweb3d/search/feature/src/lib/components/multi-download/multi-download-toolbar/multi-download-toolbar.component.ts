@@ -1,19 +1,7 @@
-import {
-  Component,
-  EventEmitter,
-  Input,
-  OnChanges,
-  OnDestroy,
-  OnInit,
-  Output,
-  SimpleChanges,
-} from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges } from '@angular/core';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
-import {
-  DownloadFilesService,
-  PopupControlService,
-} from '@hcworkspace/vendorweb3d/shared/feature';
+import { DownloadFilesService, PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
 import {
   DownloadOptions,
   DownloadScreenType,
@@ -65,8 +53,8 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
     private readonly downloadFilesFacade: Vendorweb3dDownloadFilesFacade,
     private readonly searchFacade: Vendorweb3dSearchFacade,
     private readonly popupControlService: PopupControlService,
-    private readonly fileDownloadService: DownloadFilesService,
-  ) { }
+    private readonly fileDownloadService: DownloadFilesService
+  ) {}
 
   ngOnChanges({ selectedProducts }: SimpleChanges): void {
     this.updateFileTypeAvailability(selectedProducts.currentValue);
@@ -102,14 +90,14 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
   addToDownloads(event: DownloadOptions): void {
     this.downloadOption = event.downloadOption;
     this.applicationVersion = event.applicationVersion;
-    let previousDownloadsListLength:number = 0;
+    let previousDownloadsListLength: number = 0;
     this.downloadFilesFacade.downloadsList$.pipe(takeUntil(this.unsubscribe$)).subscribe((downloadsList) => {
       previousDownloadsListLength = downloadsList.items.length;
     });
     this.downloadFilesFacade.addDownloads(
       this.populateSelectedFilesList(this.selectedProducts, event.downloadOption, event.applicationVersion),
       DownloadScreenType.ProductView,
-      previousDownloadsListLength,
+      previousDownloadsListLength
     );
     this.isAddDownloadsExpanded = false;
     this.searchFacade.clearSelectedProductsWithFiles();
@@ -161,7 +149,11 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
           }
         } else if (selectedFileTypes.has(file.fileType)) {
           result.push(
-            this.createFileDetail(product, file.fileType, file.fileType === ProductFileTypeEnum.RFA ? applicationVersion : null)
+            this.createFileDetail(
+              product,
+              file.fileType,
+              file.fileType === ProductFileTypeEnum.RFA ? applicationVersion : null
+            )
           );
         }
       });
@@ -195,7 +187,7 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
     return {
       id: `${product.id}${fileType}${applicationVersion ?? ''}`,
       fileName: product.description,
-      image: product.files.find(f => f.fileType === fileType).image,
+      image: product.files.find((f) => f.fileType === fileType).image,
       fileType,
       applicationVersion,
       productId: product.id,
@@ -209,9 +201,11 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
   }
 
   private subscribeToRoutePopupDoNotShow(): void {
-    this.downloadFilesFacade.routePopupDoNotShow$.pipe(takeUntil(this.unsubscribe$)).subscribe((routePopupDoNotShow) => {
-      this.hideRoutePopup = routePopupDoNotShow;
-    });
+    this.downloadFilesFacade.routePopupDoNotShow$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((routePopupDoNotShow) => {
+        this.hideRoutePopup = routePopupDoNotShow;
+      });
   }
 
   private showRouteFolderPopup(): void {

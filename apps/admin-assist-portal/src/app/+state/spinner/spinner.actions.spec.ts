@@ -1,4 +1,4 @@
-import * as AdminAssistActions from "./spinner.actions";
+import * as AdminAssistActions from './spinner.actions';
 
 describe('Spinner Actions', () => {
   it('should return show spinner action', () => {
@@ -6,7 +6,7 @@ describe('Spinner Actions', () => {
     expect(action.type).toEqual('[Spinner] Show Spinner');
   });
 
-   it('should return hide spinner action', () => {
+  it('should return hide spinner action', () => {
     const action = new AdminAssistActions.HideSpinner();
     expect(action.type).toEqual('[Spinner] Hide Spinner');
   });

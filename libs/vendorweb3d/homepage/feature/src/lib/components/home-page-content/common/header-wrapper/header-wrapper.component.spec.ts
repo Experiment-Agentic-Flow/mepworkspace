@@ -15,9 +15,7 @@ describe('HeaderWrapperComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [HeaderWrapperComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(HeaderWrapperComponent);

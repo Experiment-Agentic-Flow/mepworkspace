@@ -1,1 +1,7 @@
-{"environment":"localhost","ping":"connected","serviceDescription":"This web service provide notification services to the analytics portal","serviceName":"Notification Service","version":"2.11.0"}
+{
+  "environment": "localhost",
+  "ping": "connected",
+  "serviceDescription": "This web service provide notification services to the analytics portal",
+  "serviceName": "Notification Service",
+  "version": "2.11.0"
+}

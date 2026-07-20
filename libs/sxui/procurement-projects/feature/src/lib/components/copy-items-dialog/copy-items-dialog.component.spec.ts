@@ -93,7 +93,7 @@ describe('CopyItemsDialogComponent', () => {
       providers: [
         { provide: SxuiProjectsFacade, useFactory: () => projectsFacadeStub },
         { provide: MepToastService, useFactory: () => toastServiceStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 

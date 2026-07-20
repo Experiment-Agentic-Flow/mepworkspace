@@ -12,9 +12,7 @@ describe('ProductPopupTitleComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [ProductPopupTitleComponent, ImageFallbackDirective],
       imports: [DxButtonModule],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ProductPopupTitleComponent);

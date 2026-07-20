@@ -2,7 +2,7 @@ import { createAction, props, union } from '@ngrx/store';
 import { TokenConfig, ExplorerConfig } from '@hcworkspace/fmsconnect/model';
 
 export const setExplorerConfig = createAction(
-  '[Fmsconnect] Set Explorer Configuration', 
+  '[Fmsconnect] Set Explorer Configuration',
   props<{ explorerConfig: ExplorerConfig }>()
 );
 

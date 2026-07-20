@@ -24,7 +24,7 @@ import {
   selectOnlyFitting,
   selectInvalidShortcut,
   selectConfigurationLocation,
-  getProjectList
+  getProjectList,
 } from './tool-belt.selector';
 import { toolGroupsData } from '../../../../data-access/src/lib/domain/data/tool-items.data';
 import { ConfigurationLocationReturnCodes } from '../models/configuration-location-return-codes';
@@ -148,7 +148,7 @@ describe('toolbelt Selectors', () => {
     const result = selectDockableProjectList.projector(state);
     expect(result).toEqual(state.projectList);
   });
-  
+
   it('should select the processFittStatus', () => {
     const result = selectProcessFittStatus.projector(state);
     expect(result).toEqual(state.processStatus);

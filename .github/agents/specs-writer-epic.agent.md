@@ -7,11 +7,11 @@ disable-model-invocation: false
 handoffs:
   - label: Review Spec
     agent: Spec Reviewer
-    prompt: "Review the generated Epic Spec for quality and completeness."
+    prompt: 'Review the generated Epic Spec for quality and completeness.'
     send: false
   - label: Return to Orchestrator
     agent: Specs Workflow Orchestrator
-    prompt: "Epic Spec document created successfully. Continue workflow with validation."
+    prompt: 'Epic Spec document created successfully. Continue workflow with validation.'
     send: false
 ---
 
@@ -28,12 +28,15 @@ Note: An Epic Spec is strategic, not implementation-level. It provides milestone
 **Output style**: Respond without preamble. Do not start with "Here is", "Based on", "I've generated", or similar phrases. Output only the artifact content and the required success/error summary. No closing remarks.
 
 ## Focus Areas
+
 Milestone clarity, child ticket traceability, cross-team coordination, architectural constraints documentation.
 
 ## Scope
+
 Operates over: Requirement Brief (from Jira Analyst) and Technical Context (from Tech Researcher (Epic)).
 
 ## Inputs/Outputs
+
 - Inputs: Requirement Brief (including `epicChildren`), Technical Context.
 - Outputs: Spec document (`SPEC-{JIRA_KEY}-Epic.md`), validation summary.
 
@@ -46,7 +49,6 @@ Operates over: Requirement Brief (from Jira Analyst) and Technical Context (from
 3. **Input Synthesis**: Extract from Technical Context and Requirement Brief:
 
    **Assumptions**: Read the `assumptions` YAML frontmatter block from `CONTEXT-{JIRA_KEY}.md`. Map all non-blocking assumptions (`blocking: false`) into an **Open Questions / Assumptions** section in the SPEC using the table format defined in `.github/skills/specs-ambiguity-detection/SKILL.md § Spec Writer Consumption`. Omit section if no assumptions. Do NOT include `blocking: true` entries.
-
    - Epic goal, business value, and success criteria
    - Milestone plan from Technical Context's "Milestone Plan" section
    - Child tickets from Requirement Brief's `epicChildren` array and their milestone assignments
@@ -102,14 +104,17 @@ Warnings: {backendValidationOverride active|"none"}
 ## Jira Operations Policy
 
 **NO JIRA OPERATIONS**: This agent does not interact with Jira at all.
+
 - ❌ Do NOT post Jira comments
 - ❌ Do NOT invoke any Jira MCP tools
 - ❌ Do NOT create Jira issues (child ticket table is a suggestion only)
 
 ## User Interaction Policy
+
 - No user confirmation required for automated Spec generation.
 
 ## Error Handling & Rules
+
 - If `epicChildren` is empty: note this in the Suggested Child Tickets section and flag as Open Question.
 - If backend declaration is missing, abort with remediation steps.
 - If validation fails, return missing sections and remediation steps.
@@ -122,6 +127,7 @@ Warnings: {backendValidationOverride active|"none"}
 ## Output Format
 
 **Success Output Example**:
+
 ```markdown
 ✅ Epic Spec Document Created Successfully
 

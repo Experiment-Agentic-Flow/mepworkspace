@@ -8,10 +8,7 @@ import { DeleteEstimateForProjectStatus } from '@hcworkspace/hcui/projects/model
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { ManageProjectComponent, ProjectsComponent } from '@hcworkspace/shared/platform/projects/feature';
 import { ProjectStatus } from '@hcworkspace/shared/platform/projects/model';
-import {
-  MEPToolbarItem,
-  defaultSecondaryButtonToolbarItem,
-} from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { MEPToolbarItem, defaultSecondaryButtonToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockDirective } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
@@ -93,7 +90,7 @@ describe('ProjectsComponent', () => {
         { provide: HcuiEstimatesApi, useFactory: () => estimatesApiStub },
         { provide: Router, useFactory: () => router },
         { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -111,9 +108,7 @@ describe('ProjectsComponent', () => {
   describe('Construction', () => {
     it('should set the toolbar items', () => {
       const translocoService = TestBed.inject(TranslocoService);
-      const translationSpy = jest.spyOn(translocoService, 'translate').mockReturnValue(
-        'Create Estimate'
-      );
+      const translationSpy = jest.spyOn(translocoService, 'translate').mockReturnValue('Create Estimate');
       fixture = TestBed.createComponent(ProjectsHcuiComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
@@ -126,7 +121,7 @@ describe('ProjectsComponent', () => {
           itemClicked: (action: MEPToolbarItem) => {
             component.createEstimate();
           },
-        }
+        },
       ];
 
       expect(component.toolbarItems[0].id).toEqual(expectedToolbarItems[0].id);
@@ -182,8 +177,8 @@ describe('ProjectsComponent', () => {
 
   describe('delete estimates for project is successful', () => {
     it('should set isDataLoaded to true if component is done loading', () => {
-        const estimatesApi = TestBed.inject(HcuiEstimatesApi);
-        estimatesApi.estimatesForProjectStatus$ = of(DeleteEstimateForProjectStatus.DeleteAllEstimatesForProjectSuccess);
+      const estimatesApi = TestBed.inject(HcuiEstimatesApi);
+      estimatesApi.estimatesForProjectStatus$ = of(DeleteEstimateForProjectStatus.DeleteAllEstimatesForProjectSuccess);
       const projectsFacade = TestBed.inject(ProjectsFacade);
       projectsFacade.selectedProjectId$ = of('1234569');
 
@@ -218,9 +213,7 @@ describe('ProjectsComponent', () => {
   describe('setHcuiToolbarItems', () => {
     it('should set the toolbat items', () => {
       const translocoService = TestBed.inject(TranslocoService);
-      const translationSpy = jest.spyOn(translocoService, 'translate').mockReturnValue(
-        'Create Estimate'
-      );
+      const translationSpy = jest.spyOn(translocoService, 'translate').mockReturnValue('Create Estimate');
 
       const expectedToolbarItems = [
         {
@@ -230,7 +223,7 @@ describe('ProjectsComponent', () => {
           itemClicked: (action: MEPToolbarItem) => {
             component.createEstimate();
           },
-        }
+        },
       ];
 
       component.setHcuiToolbarItems();
@@ -295,7 +288,9 @@ describe('ProjectsComponent', () => {
   describe('onCloseManageProjectPopup', () => {
     it('should set isManageProjectPopupVisible to false and clear selected project users', () => {
       const projectsFacade = TestBed.inject(ProjectsFacade);
-      const clearSelectedProjectUsersSpy = jest.spyOn(projectsFacade, 'clearSelectedProjectUsers').mockImplementation(() => {});
+      const clearSelectedProjectUsersSpy = jest
+        .spyOn(projectsFacade, 'clearSelectedProjectUsers')
+        .mockImplementation(() => {});
 
       const fixture = TestBed.createComponent(ProjectsHcuiComponent);
       const component = fixture.componentInstance;

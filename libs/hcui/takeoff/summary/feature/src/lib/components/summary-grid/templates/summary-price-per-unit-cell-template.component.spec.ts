@@ -16,7 +16,7 @@ describe('PricePerUnitTemplateComponent', () => {
           provide: TranslocoLocaleService,
           useFactory: () => translocoLocaleServiceStub,
         },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });

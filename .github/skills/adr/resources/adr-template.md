@@ -19,19 +19,22 @@ Why was this option chosen over the alternatives? Reference key factors: simplic
 ## Alternatives Considered
 
 | Alternative | Pros | Cons | Why Not |
-|-------------|------|------|---------|
-| Option A | ... | ... | ... |
-| Option B | ... | ... | ... |
+| ----------- | ---- | ---- | ------- |
+| Option A    | ...  | ...  | ...     |
+| Option B    | ...  | ...  | ...     |
 
 ## Consequences
 
 ### Positive
+
 - ...
 
 ### Negative / Trade-offs
+
 - ...
 
 ### Risks
+
 - ...
 
 ## References

@@ -1,6 +1,6 @@
-import {CustomClaim} from './custom-claim';
+import { CustomClaim } from './custom-claim';
 
-describe('CustomClaim', () =>{
+describe('CustomClaim', () => {
   it('should create an instance', () => {
     expect(new CustomClaim()).toBeTruthy();
   });

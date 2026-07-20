@@ -19,39 +19,39 @@ describe('Supply Reducer', () => {
   });
 
   describe('Initialize Action', () => {
-
-  it('initPage action', () => {
-    const initPageState: SupplyState = { loaded: false, isApplying: false, error: null, validationErrors: {} }
-    const result = supplyReducer(initialSupplyState, SupplyActions.initPage());
-    expect(result).toEqual(initPageState);
-  })
-  }
-  );
+    it('initPage action', () => {
+      const initPageState: SupplyState = { loaded: false, isApplying: false, error: null, validationErrors: {} };
+      const result = supplyReducer(initialSupplyState, SupplyActions.initPage());
+      expect(result).toEqual(initPageState);
+    });
+  });
 
   describe('Initialize Supply Actions', () => {
-
-  it('initializeSupply should return a Supply', () => {
-    const supplyStateLocal = supplyState;
-    supplyStateLocal.loaded = true;
-    const result = supplyReducer(supplyState, SupplyActions.initializeSupplySuccess({ projectId: 'PRJ01', supplyId: 'SUPP-1',  supply: supplyEntity}));
-    expect(result).toEqual(supplyStateLocal);
+    it('initializeSupply should return a Supply', () => {
+      const supplyStateLocal = supplyState;
+      supplyStateLocal.loaded = true;
+      const result = supplyReducer(
+        supplyState,
+        SupplyActions.initializeSupplySuccess({ projectId: 'PRJ01', supplyId: 'SUPP-1', supply: supplyEntity })
+      );
+      expect(result).toEqual(supplyStateLocal);
     });
 
     it('initializeSupply should have an error if failed', () => {
-      const errorText = 'An error occurred!!!'
-      const error: any = {errorText};
+      const errorText = 'An error occurred!!!';
+      const error: any = { errorText };
       const result = supplyReducer(initialSupplyState, SupplyActions.initializeSupplyFailure({ error: errorText }));
       expect(result.error?.toString()).toBe(error.errorText);
       expect(result.loaded).toBeTruthy();
     });
-  }
-  )
+  });
 
-    describe('Update Supply', () => {
-
+  describe('Update Supply', () => {
     it('updateSupply should set isApplying to true', () => {
-
-      const result = supplyReducer(supplyState, SupplyActions.updateSupply({ projectId: 'PRJ01', supplyId: 'SUPP-1', viewSupply: {} as any }));
+      const result = supplyReducer(
+        supplyState,
+        SupplyActions.updateSupply({ projectId: 'PRJ01', supplyId: 'SUPP-1', viewSupply: {} as any })
+      );
 
       expect(result.isApplying).toBeTruthy();
       expect(result.loaded).toBeFalsy();
@@ -60,10 +60,9 @@ describe('Supply Reducer', () => {
 
   describe('Update Supply', () => {
     it('updateSupply should execute successfully ', () => {
-      
       //Arrange
       const supplyStateLocal = supplyState;
-      const applyResponse: ApplyResponse = {success: true, eventIds:[], errors: []}
+      const applyResponse: ApplyResponse = { success: true, eventIds: [], errors: [] };
       supplyStateLocal.applyErrors = applyResponse.errors;
       supplyStateLocal.applySuccess = applyResponse.success;
       supplyStateLocal.loaded = true;
@@ -74,43 +73,38 @@ describe('Supply Reducer', () => {
 
       //Assert
       expect(result).toEqual(supplyStateLocal);
-
     });
 
     it('updateSupply should have an error when failed ', () => {
-      
       //Arrange
       const supplyStateLocal = supplyState;
       supplyStateLocal.loaded = true;
       supplyStateLocal.isApplying = false;
-      const errorText = 'An error occurred!!!'
-      const error: any = {errorText};
+      const errorText = 'An error occurred!!!';
+      const error: any = { errorText };
       supplyStateLocal.error = error;
 
       //Act
-      const result = supplyReducer(supplyState, SupplyActions.updateSupplyFailure({ error : error }));
+      const result = supplyReducer(supplyState, SupplyActions.updateSupplyFailure({ error: error }));
 
       //Assert
       expect(result).toEqual(supplyStateLocal);
-
     });
-  }
-  )
-  }
+  });
+});
 
-);
- 
 //Factory method to create a SupplyEntity
-function createSupplyEntity(projectId: string, supplyId: string) : SupplyEntity{
-  return {supplyId: supplyId, projectId: projectId }
+function createSupplyEntity(projectId: string, supplyId: string): SupplyEntity {
+  return { supplyId: supplyId, projectId: projectId };
 }
 
-function createSupplyState(projectId: string, supplyId: string) : SupplyState{
-  return {supplyId: supplyId,
+function createSupplyState(projectId: string, supplyId: string): SupplyState {
+  return {
+    supplyId: supplyId,
     projectId: projectId,
-    supplyEntity : createSupplyEntity(projectId, supplyId),
-    loaded : false,
+    supplyEntity: createSupplyEntity(projectId, supplyId),
+    loaded: false,
     isApplying: false,
-    validationErrors: {}
-  }
+    validationErrors: {},
+  };
 }

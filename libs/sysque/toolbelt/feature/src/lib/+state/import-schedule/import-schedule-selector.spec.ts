@@ -1,9 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import * as importScheduleReducer from './import-schedule-reducer';
-import {
-    selectFileName,
-} from './import-schedule-selector';
+import { selectFileName } from './import-schedule-selector';
 
 describe('ImportSchedule Selectors', () => {
   let store: MockStore<importScheduleReducer.ImportScheduleState>;
@@ -22,7 +20,7 @@ describe('ImportSchedule Selectors', () => {
 
     store = TestBed.inject(MockStore);
     state = {
-        fileName: 'fileName.xlsx'
+      fileName: 'fileName.xlsx',
     };
     store.setState(state);
   });

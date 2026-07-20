@@ -10,7 +10,7 @@ import {
   JobContentsSource,
   UpdateBomLineRequest,
   RefreshItemPricesRequest,
-  BatchDeleteRequest
+  BatchDeleteRequest,
 } from '@hcworkspace/sxui/procurement-projects/model';
 import { Store } from '@ngrx/store';
 import * as SxuiProjectsActions from './projects.actions';
@@ -46,9 +46,9 @@ export class SxuiProjectsFacade extends ProjectsFacade {
   isDeleteBomFailure$ = this.actions$.pipe(ofType(SxuiProjectsActions.deleteBomFailure));
   isDeleteBomLinesSuccess$ = this.actions$.pipe(ofType(SxuiProjectsActions.deleteBomLinesSuccess));
   isDeleteBomLinesFailure$ = this.actions$.pipe(ofType(SxuiProjectsActions.deleteBomLinesFailure));
-  isLoadBomsFailure$ = this.actions$.pipe(ofType(SxuiProjectsActions.loadBomsFailure))
+  isLoadBomsFailure$ = this.actions$.pipe(ofType(SxuiProjectsActions.loadBomsFailure));
   isRefreshPricesSuccess$ = this.actions$.pipe(ofType(SxuiProjectsActions.refreshPricesSuccess));
-  isRefreshPricesFailure$ =  this.actions$.pipe(ofType(SxuiProjectsActions.refreshPricesFailure));
+  isRefreshPricesFailure$ = this.actions$.pipe(ofType(SxuiProjectsActions.refreshPricesFailure));
 
   constructor(
     protected store: Store<fromProjects.ProjectsPartialState>,
@@ -90,12 +90,16 @@ export class SxuiProjectsFacade extends ProjectsFacade {
     this.store.dispatch(SxuiProjectsActions.loadErpProjects({ pageNumber, pageSize }));
   }
 
-  createBomDefinition(createBomDefinitionRequest: CreateBomDefinitionRequest, fileName: File, source: JobContentsSource){
+  createBomDefinition(
+    createBomDefinitionRequest: CreateBomDefinitionRequest,
+    fileName: File,
+    source: JobContentsSource
+  ) {
     this.store.dispatch(SxuiProjectsActions.createBomDefinition(createBomDefinitionRequest, fileName, source));
   }
 
   loadBomLines(bomId: string, pageNumber: number, pageSize: number) {
-    this.store.dispatch(SxuiProjectsActions.loadBomLines({bomId, pageNumber, pageSize }));
+    this.store.dispatch(SxuiProjectsActions.loadBomLines({ bomId, pageNumber, pageSize }));
   }
 
   loadBomLinesBatch(request: GetBomLinesRequest) {
@@ -115,7 +119,7 @@ export class SxuiProjectsFacade extends ProjectsFacade {
   }
 
   startBomImport(bomImportStarted: boolean): void {
-    this.store.dispatch(SxuiProjectsActions.bomImportStarted({bomImportStarted}));
+    this.store.dispatch(SxuiProjectsActions.bomImportStarted({ bomImportStarted }));
   }
 
   addNewBom(bom: AddNewBomModel): void {
@@ -127,7 +131,7 @@ export class SxuiProjectsFacade extends ProjectsFacade {
   }
 
   selectedBomLines(selectedBomLines: BomLineResponse[]) {
-    this.store.dispatch(SxuiProjectsActions.selectedBomLines({ selectedBomLines: selectedBomLines }))
+    this.store.dispatch(SxuiProjectsActions.selectedBomLines({ selectedBomLines: selectedBomLines }));
   }
 
   selectedBoms(selectedBoms: BomModel[]) {
@@ -142,7 +146,7 @@ export class SxuiProjectsFacade extends ProjectsFacade {
     this.store.dispatch(SxuiProjectsActions.assignProject(bomId, projectId));
   }
 
-  refreshPrices(refreshItemsRequest: RefreshItemPricesRequest){
-    this.store.dispatch(SxuiProjectsActions.refreshPrices({refreshItemsRequest}));
+  refreshPrices(refreshItemsRequest: RefreshItemPricesRequest) {
+    this.store.dispatch(SxuiProjectsActions.refreshPrices({ refreshItemsRequest }));
   }
 }

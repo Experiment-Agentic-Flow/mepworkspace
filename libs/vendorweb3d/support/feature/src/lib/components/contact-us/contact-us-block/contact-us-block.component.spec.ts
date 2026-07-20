@@ -11,11 +11,8 @@ describe('ContactUsBlockComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [ContactUsBlockComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      providers: [
-        provideZoneChangeDetection()
-      ]
-    })
-    .compileComponents();
+      providers: [provideZoneChangeDetection()],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(ContactUsBlockComponent);
     component = fixture.componentInstance;

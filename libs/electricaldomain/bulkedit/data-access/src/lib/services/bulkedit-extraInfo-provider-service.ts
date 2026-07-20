@@ -30,7 +30,7 @@ export class BulkEditExtraInfoProviderService {
    * In the constructor, we check if the 'waitForExtraInfo' query parameter is set to true. If it is, we set the waitForExtraInfo flag to true, call the bulkEditFacade to indicate that we are waiting for the extra info, and subscribe to the extra info provider to listen for incoming extra info data.
    * If the 'waitForExtraInfo' query parameter is not set or is false, the service will not wait for extra info and the requestExtraInfo method will not send a message or subscribe to incoming messages.
    * This allows for flexibility in how the bulk edit feature can be used, depending on whether extra info needs to be provided by an external source or not.
-  */
+   */
   constructor() {
     this.route.queryParams.subscribe((params) => {
       if (params['waitForExtraInfo'] === 'true') {
@@ -39,31 +39,35 @@ export class BulkEditExtraInfoProviderService {
       } else {
         this.shouldWaitForExtraInfo = false; // Refresh the flag in case the query params change
       }
-    });    
+    });
   }
 
   /**
-   * Method to request the extra info from the provider. 
+   * Method to request the extra info from the provider.
    * @param discriminator An optional discriminator can be passed to request specific extra info, this can be used when there are multiple extra info that can be provided and the provider needs to know which one to send back. If not needed, it can be ignored and the provider will send back the default extra info.
-   * @returns 
+   * @returns
    */
   requestExtraInfo(discriminator: string) {
-    if(!this.shouldWaitForExtraInfo) { return; }
+    if (!this.shouldWaitForExtraInfo) {
+      return;
+    }
     this.webViewService.postMessage({ type: 'getextrainfo', data: discriminator });
   }
 
   /**
    * Method to get the extra info from the calling application.
-   * @returns 
+   * @returns
    */
   subscribeToExtraInfoProvider() {
-    if(!this.shouldWaitForExtraInfo) { return; }
+    if (!this.shouldWaitForExtraInfo) {
+      return;
+    }
     this.webViewSubscription?.unsubscribe();
     this.webViewSubscription = this.webViewService.webViewMessage.subscribe((message) => {
       if (message.type.toLowerCase() !== 'provideextrainfo') {
         return;
       }
-      const extraInfo = message.data["extraInfo"] as BulkEditExtraInfo;
+      const extraInfo = message.data['extraInfo'] as BulkEditExtraInfo;
       this.bulkEditFacade.updateExtraInfo(extraInfo);
     });
   }

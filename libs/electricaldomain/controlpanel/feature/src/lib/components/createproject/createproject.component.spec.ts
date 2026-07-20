@@ -14,9 +14,7 @@ describe('CreateProjectComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [CreateProjectComponent],
       imports: [StoreModule.forRoot({}), RouterModule.forRoot([])],
-      providers: [ProjectFacade,
-        provideZoneChangeDetection()
-      ]
+      providers: [ProjectFacade, provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(CreateProjectComponent);

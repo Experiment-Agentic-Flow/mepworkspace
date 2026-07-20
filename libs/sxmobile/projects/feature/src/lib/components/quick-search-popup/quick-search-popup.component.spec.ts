@@ -17,7 +17,7 @@ const mockPresetLists: PresetList[] = [
     updatedAt: '2024-08-15T14:30:00Z',
     ownerName: 'Bob Smith',
     itemCount: 25,
-    description: 'A collection of electronic gadgets including laptops, tablets, and smartphones.'
+    description: 'A collection of electronic gadgets including laptops, tablets, and smartphones.',
   },
   {
     id: '3',
@@ -25,9 +25,9 @@ const mockPresetLists: PresetList[] = [
     updatedAt: '2024-09-10T09:45:00Z',
     ownerName: 'Carol Williams',
     itemCount: 30,
-    description: 'A collection of kitchen essentials including pots, pans, and utensils.'
-  }
-]
+    description: 'A collection of kitchen essentials including pots, pans, and utensils.',
+  },
+];
 const mockPurchaseLists: PurchaseList[] = [
   {
     id: '1',
@@ -35,7 +35,7 @@ const mockPurchaseLists: PurchaseList[] = [
     updatedAt: '2024-07-25T10:00:00Z',
     ownerName: 'Alice Johnson',
     itemCount: 15,
-    description: 'A collection of office supplies including pens, notepads, and staplers.'
+    description: 'A collection of office supplies including pens, notepads, and staplers.',
   },
   {
     id: '2',
@@ -43,7 +43,7 @@ const mockPurchaseLists: PurchaseList[] = [
     updatedAt: '2024-07-25T11:00:00Z',
     ownerName: 'Bob Smith',
     itemCount: 8,
-    description: 'Various kitchen appliances like a blender, toaster, and coffee maker.'
+    description: 'Various kitchen appliances like a blender, toaster, and coffee maker.',
   },
   {
     id: '3',
@@ -51,7 +51,7 @@ const mockPurchaseLists: PurchaseList[] = [
     updatedAt: '2024-07-25T12:00:00Z',
     ownerName: 'Carol Lee',
     itemCount: 5,
-    description: 'Fitness equipment including dumbbells, yoga mats, and a resistance band set.'
+    description: 'Fitness equipment including dumbbells, yoga mats, and a resistance band set.',
   },
   {
     id: '4',
@@ -59,7 +59,7 @@ const mockPurchaseLists: PurchaseList[] = [
     updatedAt: '2024-07-25T13:00:00Z',
     ownerName: 'David Brown',
     itemCount: 20,
-    description: 'A selection of books ranging from fiction to non-fiction and educational material.'
+    description: 'A selection of books ranging from fiction to non-fiction and educational material.',
   },
 ];
 
@@ -102,8 +102,9 @@ describe('QuickSearchPopupComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [QuickSearchPopupComponent, MepSpinnerDirectiveStub],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      providers: [{ provide: SxmobileProjectsFacade, useFactory: () => projectsFacadeStub },
-        provideZoneChangeDetection()
+      providers: [
+        { provide: SxmobileProjectsFacade, useFactory: () => projectsFacadeStub },
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 
@@ -197,7 +198,7 @@ describe('QuickSearchPopupComponent', () => {
     it('should subscribe on allPresetListItems$ and allPurchaseListItems$', fakeAsync(() => {
       const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
       const setSelectedListSpy = jest.spyOn(projectsFacade, 'setSelectedList');
- 
+
       projectsFacade.allPurchaseListItems$ = of(mockPurchaseLists) as any;
       projectsFacade.allPresetListItems$ = of(mockPresetLists) as any;
 
@@ -291,7 +292,7 @@ describe('QuickSearchPopupComponent', () => {
     component.redirectToAddCustomItem();
 
     expect(navigateSpy).toHaveBeenCalledWith(['quick-list/123']);
-  })
+  });
 
   describe('onCancelClick', () => {
     it('should close the popup, reset searchString, refresh products, and clear filters', () => {
@@ -327,32 +328,32 @@ describe('QuickSearchPopupComponent', () => {
   describe('onListSelected', () => {
     it('should update temporaryPurchaseList when onListSelected is called', () => {
       const mockEvent = {
-          id: '1',
-          name: 'Test List',
-          updatedAt: '2025-04-01T10:00:00Z',
-          ownerName: 'John Doe',
-          itemCount: 10,
-          description: 'A test list for purchase or preset.',
+        id: '1',
+        name: 'Test List',
+        updatedAt: '2025-04-01T10:00:00Z',
+        ownerName: 'John Doe',
+        itemCount: 10,
+        description: 'A test list for purchase or preset.',
       } as any;
-    
+
       component.onListSelected(mockEvent);
-  
+
       expect(component.temporaryPurchaseList).toEqual(mockEvent as PurchaseList | PresetList);
     });
   });
 
   describe('PopupTypes.PurchaseList', () => {
-    it('should switch puchase list popup off when popup cancelled',() => {
+    it('should switch puchase list popup off when popup cancelled', () => {
       component.onCancelPurchasePopup();
       expect(popupControlServiceSpy).toHaveBeenCalledWith(false, 'purchaselist');
     });
 
-    it('should switch popup on when PurchaseLists button is clicked and it is enabled',() => {
+    it('should switch popup on when PurchaseLists button is clicked and it is enabled', () => {
       component.handlePurchaseListsBtnClick(false);
       expect(popupControlServiceSpy).toHaveBeenCalledWith(true, 'purchaselist');
     });
 
-    it('should not switch popup on when PurchaseLists button is clicked and it is disabled',() => {
+    it('should not switch popup on when PurchaseLists button is clicked and it is disabled', () => {
       component.handlePurchaseListsBtnClick(true);
       expect(popupControlServiceSpy).not.toHaveBeenCalledWith(true, 'purchaselist');
     });
@@ -367,7 +368,6 @@ describe('QuickSearchPopupComponent', () => {
       expect(component.selectedPurchaseList).toEqual(component.temporaryPurchaseList);
       expect(setSelectedListSpy).toHaveBeenCalledWith(component.temporaryPurchaseList);
       expect(popupControlServiceSpy).toHaveBeenCalledWith(false, 'purchaselist');
-
     });
   });
 
@@ -376,7 +376,7 @@ describe('QuickSearchPopupComponent', () => {
       const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
       const loadProductsSpy = jest.spyOn(projectsFacade, 'loadProducts');
       const mockEvent = {
-        detail: 2
+        detail: 2,
       } as CustomEvent;
 
       component.searchString = 'test search';
@@ -385,7 +385,6 @@ describe('QuickSearchPopupComponent', () => {
 
       expect(component.paginationDetails.pageNumber).toBe(2);
       expect(loadProductsSpy).toHaveBeenCalledWith('next', 'test search', 25, 2);
-
     });
   });
 });

@@ -5,10 +5,10 @@
 import { CircuitList } from './paneldata-info';
 
 export class SelectedPanelDataItem {
-    selectedProjectName: string;
-    selectedPanelName: string;
-    selectedCircuitLists: CircuitList[] = [];
-    selectedSystemName: string;
-    selectedCategory: string;
-    selectedWireFillSpec: string;
+  selectedProjectName: string;
+  selectedPanelName: string;
+  selectedCircuitLists: CircuitList[] = [];
+  selectedSystemName: string;
+  selectedCategory: string;
+  selectedWireFillSpec: string;
 }

@@ -11,7 +11,7 @@ import { take, takeUntil } from 'rxjs/operators';
   selector: 'mep-edit-bom-line-dialog',
   templateUrl: './edit-bom-line-dialog.component.html',
   styleUrls: ['./edit-bom-line-dialog.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class EditBomLineDialogComponent implements OnInit, OnDestroy {
   @Input() isPopUpVisible: boolean;

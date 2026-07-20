@@ -49,11 +49,7 @@ export class HangersApplyModelEffects {
                 return of(HangersApplyModelActions.ApplyModelFailed());
               case ReturnCodes.InProgress:
               default:
-                this.hangersApplyModelFacade.delayPollApplyModel(
-                  'footer.updatingModel',
-                  true,
-                  this.interval
-                );
+                this.hangersApplyModelFacade.delayPollApplyModel('footer.updatingModel', true, this.interval);
                 return of(HangersApplyModelActions.ApplyModelIgnore());
             }
           })

@@ -26,13 +26,13 @@ disable-model-invocation: true
 
 **Flags**:
 
-| Flag | Description |
-| --- | --- |
-| `--dry-run` | Analyze and report issues without applying fixes. Re-run without flag to apply. |
-| `--skip-tests` | Skip running tests after applying fixes |
-| `--auto-commit` | Commit changes locally after all fixes pass. Does NOT push. |
+| Flag                 | Description                                                                               |
+| -------------------- | ----------------------------------------------------------------------------------------- |
+| `--dry-run`          | Analyze and report issues without applying fixes. Re-run without flag to apply.           |
+| `--skip-tests`       | Skip running tests after applying fixes                                                   |
+| `--auto-commit`      | Commit changes locally after all fixes pass. Does NOT push.                               |
 | `--priority=<level>` | `critical` (3.1 only), `high` (3.1–3.2), `medium` (3.1–3.3), `low`/default (3.1–3.4, all) |
-| `-y`, `--yes` | Skip confirmation prompts |
+| `-y`, `--yes`        | Skip confirmation prompts                                                                 |
 
 ## Workflow
 
@@ -153,23 +153,33 @@ npx nx format:write
 **Status**: ✅ Fixed | ⚠️ Partially Fixed | ❌ Failed
 
 ### Issues Addressed
+
 #### 🔴 Critical (X/Y resolved)
+
 #### 🟠 High (X/Y resolved)
+
 #### 🟡 Medium (X/Y resolved)
+
 #### 🟢 Low (X/Y resolved)
 
 ### Changes Applied
+
 **Modified Files**: N
 **Verification**: Build ✅/❌ | Tests ✅/❌ | Lint ✅/❌
 
 ### Remaining Issues
+
 [Any items requiring manual review]
 
 ### Next Steps
+
 # Commit (when --auto-commit is not set)
+
 git add .
 git commit -m "fix(pr-$pr_id): <description>"
+
 # Review changes before pushing: git diff origin/<source-branch>...HEAD
+
 # Then push manually: git push origin <source-branch>
 ```
 

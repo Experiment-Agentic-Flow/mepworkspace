@@ -13,7 +13,7 @@ import {
   projectRoutes,
   ProjectsBreadcrumbResolver,
 } from '@hcworkspace/livecount/projects/feature';
-import { QuantityTakeoffResolver, CustomPropertiesResolver } from '@hcworkspace/livecount/quantity-takeoff/feature';
+import { QuantityTakeoffResolver } from '@hcworkspace/livecount/quantity-takeoff/feature';
 import { ROUTE_PATHS } from '@hcworkspace/livecount/utilities/routing';
 import {
   LoginComponent,
@@ -257,7 +257,7 @@ const routes: Routes = [
       canActivateWithSelectedJob,
       canActivateWithFeatureFlag,
     ],
-    resolve: [ModelsResolver, drawingsResolver, QuantityTakeoffResolver, CustomPropertiesResolver],
+    resolve: [ModelsResolver, drawingsResolver, QuantityTakeoffResolver],
     data: {
       breadcrumb: { skip: true },
       jobsGuard: { redirectTo: ROUTE_PATHS.JOBS },

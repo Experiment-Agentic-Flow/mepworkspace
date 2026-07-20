@@ -11,6 +11,6 @@ import { DxButtonModule } from 'devextreme-angular';
   declarations: [ShiftSegmentComponent],
   imports: [CommonModule, DxButtonModule],
   exports: [ShiftSegmentComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class ShiftSegmentModule {}

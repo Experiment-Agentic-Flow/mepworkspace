@@ -140,7 +140,7 @@
   margin-bottom: 20px;
 }
 
-.export-container{
+.export-container {
   display: flex;
   flex-direction: row;
   justify-content: flex-end;
@@ -363,17 +363,17 @@
   background-color: transparent !important;
 }
 
-::ng-deep .dx-menu-vertical{
+::ng-deep .dx-menu-vertical {
   display: flex;
   justify-content: center;
   height: 40px;
 }
 
-::ng-deep .dx-menu-vertical .dx-menu-item-wrapper{
+::ng-deep .dx-menu-vertical .dx-menu-item-wrapper {
   height: 40px;
 }
 
-::ng-deep .border-style{
+::ng-deep .border-style {
   width: 60% !important;
   margin-top: -44px !important;
 }

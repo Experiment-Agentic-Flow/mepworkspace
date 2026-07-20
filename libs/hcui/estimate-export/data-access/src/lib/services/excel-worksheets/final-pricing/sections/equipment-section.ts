@@ -9,13 +9,16 @@ import { CellFormat } from '../../../../models/cell-format.enum';
 
 @Injectable()
 export class EquipmentSection {
-  constructor(private translocoService: TranslocoService, private translocoLocaleService: TranslocoLocaleService) {}
+  constructor(
+    private translocoService: TranslocoService,
+    private translocoLocaleService: TranslocoLocaleService
+  ) {}
 
   formatEquipmentHeader(description: string, quantityText: string, quantityUnit: string): string {
-    const params = { description: description, quantity: quantityText, quantityUnit: quantityUnit  }; 
-    return this.translocoService.translate('estimateExport.finalPricing.rentalEquipmentHeader', params);               
+    const params = { description: description, quantity: quantityText, quantityUnit: quantityUnit };
+    return this.translocoService.translate('estimateExport.finalPricing.rentalEquipmentHeader', params);
   }
-  
+
   getData(closeoutState: CloseoutState, estimate: Estimate) {
     const finalPricingState: FinalPricingPayloadModel = closeoutState.finalPricing;
 
@@ -25,7 +28,7 @@ export class EquipmentSection {
         const quantity = rentalEquipment.quantity * rentalEquipment.rentalLength;
         const quantityText = this.translocoLocaleService.localizeNumber(quantity, 'decimal');
         const quantityUnit = this.getRentalRateType(rentalEquipment.rateType);
-           
+
         const childRow = {
           cellValue: rentalEquipment.adjustedTotal,
           translatedHeader: this.formatEquipmentHeader(rentalEquipment.equipment, quantityText, quantityUnit),

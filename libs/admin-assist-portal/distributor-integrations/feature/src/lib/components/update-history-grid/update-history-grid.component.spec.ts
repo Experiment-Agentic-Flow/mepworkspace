@@ -1,8 +1,8 @@
-import { ComponentFixture, TestBed } from "@angular/core/testing";
-import { UpdateHistoryGridComponent } from "./update-history-grid.component";
-import { UpdateHistoryGridColumnDefinition } from "./configuration/update-history-grid-column-definition";
-import { UpdateHistoryGridConfig } from "./configuration/update-history-grid-config";
-import { NO_ERRORS_SCHEMA } from "@angular/core";
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { UpdateHistoryGridComponent } from './update-history-grid.component';
+import { UpdateHistoryGridColumnDefinition } from './configuration/update-history-grid-column-definition';
+import { UpdateHistoryGridConfig } from './configuration/update-history-grid-config';
+import { NO_ERRORS_SCHEMA } from '@angular/core';
 
 describe('UpdateHistoryGridComponent', () => {
   let mockGridConfig: any;
@@ -13,22 +13,24 @@ describe('UpdateHistoryGridComponent', () => {
     mockGridConfig = {
       getGridOptions: jest.fn().mockReturnValue({
         stateStoring: { storageKey: 'test-storage-key' },
-        columns: []
-      })
+        columns: [],
+      }),
     };
 
     await TestBed.configureTestingModule({
       declarations: [UpdateHistoryGridComponent],
       providers: [],
-      schemas: [NO_ERRORS_SCHEMA]
-    }).overrideComponent(UpdateHistoryGridComponent, {
-      set: {
-        providers: [
-          { provide: UpdateHistoryGridConfig, useValue: mockGridConfig },
-          { provide: UpdateHistoryGridColumnDefinition, useValue: {} }
-        ]
-      }
-    }).compileComponents();
+      schemas: [NO_ERRORS_SCHEMA],
+    })
+      .overrideComponent(UpdateHistoryGridComponent, {
+        set: {
+          providers: [
+            { provide: UpdateHistoryGridConfig, useValue: mockGridConfig },
+            { provide: UpdateHistoryGridColumnDefinition, useValue: {} },
+          ],
+        },
+      })
+      .compileComponents();
 
     fixture = TestBed.createComponent(UpdateHistoryGridComponent);
     component = fixture.componentInstance;

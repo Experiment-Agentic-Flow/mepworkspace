@@ -74,7 +74,10 @@ export class NetPriceCellTemplateComponent extends BaseCellTemplateComponent {
       return;
     }
 
-    if (cell.data.priceOrigin === PriceOrigin.EstimatePriced || cell.data.priceOrigin === PriceOrigin.EstimateDiscounted) {
+    if (
+      cell.data.priceOrigin === PriceOrigin.EstimatePriced ||
+      cell.data.priceOrigin === PriceOrigin.EstimateDiscounted
+    ) {
       return this.createUserModifiedNetPriceNotification();
     }
 

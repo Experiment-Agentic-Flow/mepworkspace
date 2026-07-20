@@ -29,7 +29,7 @@ describe('AddFamilyProjectDataInfo', () => {
         lstSizes: [],
         isPushOption: true,
         index: 0,
-        isPushedChecked: false
+        isPushedChecked: false,
       },
     ],
   };
@@ -113,7 +113,7 @@ describe('AddFamilyProjectDataInfo', () => {
     nominalSize: '',
     userCustomFamilyID: '',
     isFromAdd: false,
-    hangerAsFitting: false
+    hangerAsFitting: false,
   };
   const param: Param = {
     name: 'param1',
@@ -127,7 +127,7 @@ describe('AddFamilyProjectDataInfo', () => {
     lstSizes: [],
     isPushOption: true,
     index: 0,
-    isPushedChecked: false
+    isPushedChecked: false,
   };
   beforeEach(() => {
     mockAddFamilyInformationFacade = {
@@ -151,13 +151,11 @@ describe('AddFamilyProjectDataInfo', () => {
     expect(mockItem.pushParameters).toBe('');
     expect(mockItem.parameters).toBeUndefined();
   });
-  
+
   it('should not update item.parameters and item.pushParameters if result is null or undefined', () => {
     (mockAddFamilyInformationFacade.getUpdatedProjectParameters as jest.Mock).mockReturnValueOnce(null);
     addFamilyProjectDataInfo.getModifiedProjectParameters(mockItem, false);
     expect(mockItem.parameters).toEqual(undefined);
     expect(mockItem.pushParameters).toBe('');
   });
-
-
 });

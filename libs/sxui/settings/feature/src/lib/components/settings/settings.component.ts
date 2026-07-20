@@ -5,7 +5,7 @@ import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog'
   selector: 'mep-settings',
   templateUrl: './settings.component.html',
   styleUrls: ['./settings.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class SettingsComponent {
   readonly translationBaseSelector = 'settings.settings';

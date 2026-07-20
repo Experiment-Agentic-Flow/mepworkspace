@@ -3,5 +3,5 @@ export enum StepperItemStatus {
   Completed = 'Completed',
   Current = 'Current',
   Pending = 'Pending',
-  OnHold = 'OnHold'
+  OnHold = 'OnHold',
 }

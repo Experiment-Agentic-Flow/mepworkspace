@@ -7,7 +7,7 @@ export class ComponentPropertyMapper {
   constructor() {}
 
   mapDiscoveryItemToComponent(discoveryItem: DiscoveryItem): Component | null {
-    if(!discoveryItem) return null;
+    if (!discoveryItem) return null;
 
     return {
       catalogNumber: discoveryItem.catalogNumber,
@@ -28,7 +28,7 @@ export class ComponentPropertyMapper {
       material: discoveryItem.material,
       color: discoveryItem.color,
       finish: discoveryItem.finish,
-      installationType: discoveryItem.installationType
+      installationType: discoveryItem.installationType,
     };
   }
- }
+}

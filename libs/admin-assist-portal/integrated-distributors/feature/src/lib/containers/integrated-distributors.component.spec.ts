@@ -3,7 +3,12 @@ import { IntegratedDistributorsComponent } from './integrated-distributors.compo
 import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { StateService } from '../application-services/state.service';
 import { of, Subject } from 'rxjs';
-import { ExtractReport as ExtractReportRequest, ExtractTypeEnum, IntegratedDistributor, IntegratedDistributorsFilters } from '@hcworkspace/admin-assist-portal/app';
+import {
+  ExtractReport as ExtractReportRequest,
+  ExtractTypeEnum,
+  IntegratedDistributor,
+  IntegratedDistributorsFilters,
+} from '@hcworkspace/admin-assist-portal/app';
 import { TranslocoService } from '@jsverse/transloco';
 import { IntegratedDistributorsGridComponent } from '../components/integrated-distributors-grid/integrated-distributors-grid.component';
 
@@ -16,7 +21,7 @@ describe('IntegratedDistributorsComponent', () => {
   let fixture: ComponentFixture<IntegratedDistributorsComponent>;
 
   let mockIntegratedDistributorsGrid = {
-    exportToExcel: jest.fn()
+    exportToExcel: jest.fn(),
   } as Partial<IntegratedDistributorsGridComponent>;
 
   let mockIntegratedDistributors = [
@@ -26,7 +31,7 @@ describe('IntegratedDistributorsComponent', () => {
       directConnectEnabled: false,
       isIntegratedForPricing: false,
       isIntegratedForProcurement: false,
-      transactionalBillingEnabled: false
+      transactionalBillingEnabled: false,
     } as IntegratedDistributor,
     {
       companyId: 2,
@@ -34,7 +39,7 @@ describe('IntegratedDistributorsComponent', () => {
       directConnectEnabled: true,
       isIntegratedForPricing: false,
       isIntegratedForProcurement: false,
-      transactionalBillingEnabled: false
+      transactionalBillingEnabled: false,
     } as IntegratedDistributor,
     {
       companyId: 3,
@@ -42,7 +47,7 @@ describe('IntegratedDistributorsComponent', () => {
       directConnectEnabled: true,
       isIntegratedForPricing: true,
       isIntegratedForProcurement: false,
-      transactionalBillingEnabled: false
+      transactionalBillingEnabled: false,
     } as IntegratedDistributor,
     {
       companyId: 4,
@@ -50,7 +55,7 @@ describe('IntegratedDistributorsComponent', () => {
       directConnectEnabled: true,
       isIntegratedForPricing: true,
       isIntegratedForProcurement: true,
-      transactionalBillingEnabled: false
+      transactionalBillingEnabled: false,
     } as IntegratedDistributor,
     {
       companyId: 5,
@@ -58,8 +63,8 @@ describe('IntegratedDistributorsComponent', () => {
       directConnectEnabled: true,
       isIntegratedForPricing: true,
       isIntegratedForProcurement: true,
-      transactionalBillingEnabled: true
-    } as IntegratedDistributor
+      transactionalBillingEnabled: true,
+    } as IntegratedDistributor,
   ];
 
   beforeEach(() => {
@@ -73,11 +78,11 @@ describe('IntegratedDistributorsComponent', () => {
       filterIntegratedDistributors: jest.fn(),
       integratedDistributorsResults$: new Subject<IntegratedDistributor[]>(),
       integratedDistributorsFilters$: new Subject<IntegratedDistributorsFilters>(),
-      isExtractReportFailure$: failureSubject.asObservable()
+      isExtractReportFailure$: failureSubject.asObservable(),
     } as Partial<StateService>;
 
     translocoServiceStub = {
-      translate: jest.fn().mockReturnValue(of("test-message"))
+      translate: jest.fn().mockReturnValue(of('test-message')),
     } as Partial<TranslocoService>;
 
     TestBed.configureTestingModule({
@@ -85,7 +90,7 @@ describe('IntegratedDistributorsComponent', () => {
       providers: [
         { provide: StateService, useValue: stateServiceStub },
         { provide: TranslocoService, useValue: translocoServiceStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA],
     }).compileComponents();
@@ -105,7 +110,7 @@ describe('IntegratedDistributorsComponent', () => {
       const expectedRequest: ExtractReportRequest = {
         extractType: ExtractTypeEnum.IntegratedDistributors,
         pageNumber: 1,
-        pageSize: 1000
+        pageSize: 1000,
       };
 
       const filterIntegratedDistributorsSpy = jest.spyOn(stateService, 'filterIntegratedDistributors');
@@ -127,7 +132,12 @@ describe('IntegratedDistributorsComponent', () => {
 
       expect(showSpinnerSpy).toHaveBeenCalled();
       expect(component.integratedDistributors).toEqual(mockIntegratedDistributors);
-      expect(component.integratedDistributorsStats).toEqual({ directConnectEnabled: 4, isIntegratedForPricing: 3, isIntegratedForProcurement: 2, transactionalBillingEnabled: 1 });
+      expect(component.integratedDistributorsStats).toEqual({
+        directConnectEnabled: 4,
+        isIntegratedForPricing: 3,
+        isIntegratedForProcurement: 2,
+        transactionalBillingEnabled: 1,
+      });
       expect(hideSpinnerSpy).toHaveBeenCalled();
     });
 
@@ -141,7 +151,12 @@ describe('IntegratedDistributorsComponent', () => {
 
       expect(showSpinnerSpy).toHaveBeenCalled();
       expect(component.integratedDistributors).toEqual([]);
-      expect(component.integratedDistributorsStats).toEqual({ directConnectEnabled: 0, isIntegratedForPricing: 0, isIntegratedForProcurement: 0, transactionalBillingEnabled: 0 });
+      expect(component.integratedDistributorsStats).toEqual({
+        directConnectEnabled: 0,
+        isIntegratedForPricing: 0,
+        isIntegratedForProcurement: 0,
+        transactionalBillingEnabled: 0,
+      });
       expect(hideSpinnerSpy).not.toHaveBeenCalled();
     });
 
@@ -157,7 +172,7 @@ describe('IntegratedDistributorsComponent', () => {
       expect(setActiveFiltersSpy).toHaveBeenCalled();
     });
 
-    [null, undefined].forEach(value => {
+    [null, undefined].forEach((value) => {
       it(`should not call setActiveFilters when integratedDistributorsFilters are ${value}`, () => {
         const stateService = TestBed.inject(StateService);
         const setActiveFiltersSpy = jest.spyOn(component, 'setActiveFilters');
@@ -205,7 +220,7 @@ describe('IntegratedDistributorsComponent', () => {
       }, 305);
     });
 
-    [null, undefined].forEach(value => {
+    [null, undefined].forEach((value) => {
       it(`should call filterIntegratedDistributors when searchSubject emits a value and initialize a new IntegratedDistributorsFilters if the existing filter are ${value}`, (done) => {
         const stateService = TestBed.inject(StateService);
         const filterSpy = jest.spyOn(stateService, 'filterIntegratedDistributors');
@@ -228,7 +243,7 @@ describe('IntegratedDistributorsComponent', () => {
     it('should update component filters when stateService emits new filters', () => {
       const mockFilters = {
         generalCompanyFilter: 'initial',
-        isActive: true
+        isActive: true,
       } as any;
 
       (stateServiceStub.integratedDistributorsFilters$ as Subject<any>).next(mockFilters);
@@ -320,8 +335,12 @@ describe('IntegratedDistributorsComponent', () => {
     it('should set all filters to null except generalCompanyFilter and call filterIntegratedDistributors with updated filters', () => {
       const stateService = TestBed.inject(StateService);
       const filterSpy = jest.spyOn(stateService, 'filterIntegratedDistributors');
-      const initialFilters = { generalCompanyFilter: 'Company', companyName: 'Test Company', companyId: 123 } as IntegratedDistributorsFilters;
-      const expectedFilters = new IntegratedDistributorsFilters;
+      const initialFilters = {
+        generalCompanyFilter: 'Company',
+        companyName: 'Test Company',
+        companyId: 123,
+      } as IntegratedDistributorsFilters;
+      const expectedFilters = new IntegratedDistributorsFilters();
       expectedFilters.generalCompanyFilter = 'Company';
 
       component.filters = initialFilters;
@@ -331,11 +350,11 @@ describe('IntegratedDistributorsComponent', () => {
       expect(filterSpy).toHaveBeenCalledWith(expectedFilters);
     });
 
-    [null, undefined].forEach(value => {
+    [null, undefined].forEach((value) => {
       it(`should set the generalCompanyFilter to null when the filters are ${value}`, () => {
         const stateService = TestBed.inject(StateService);
         const filterSpy = jest.spyOn(stateService, 'filterIntegratedDistributors');
-        const expectedFilters = new IntegratedDistributorsFilters;
+        const expectedFilters = new IntegratedDistributorsFilters();
 
         component.filters = value as any;
         component.onClearAllFiltersClick();

@@ -26,7 +26,7 @@ describe('ErrorComponent', () => {
         { provides: ErrorService, useClass: MockErrorService },
         { provides: StateService, useClass: MockStateService },
         { provide: DataSharingConfig, useFactory: () => config },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
       imports: [ModalModule.forRoot(), HttpClientTestingModule, RouterModule.forRoot([])],
     });

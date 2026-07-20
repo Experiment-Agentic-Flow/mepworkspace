@@ -15,14 +15,15 @@ describe('AppComponent', () => {
     mockMepAuthenticateFacade = {
       sessionToken$: new Subject<SessionToken>(),
       authenticatedLogin: jest.fn(),
-      logout: jest.fn()
+      logout: jest.fn(),
     };
 
     await TestBed.configureTestingModule({
       imports: [RouterTestingModule],
       declarations: [AppComponent],
-      providers: [{ provide: MepAuthenticateFacade, useValue: mockMepAuthenticateFacade },
-        provideZoneChangeDetection()
+      providers: [
+        { provide: MepAuthenticateFacade, useValue: mockMepAuthenticateFacade },
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 

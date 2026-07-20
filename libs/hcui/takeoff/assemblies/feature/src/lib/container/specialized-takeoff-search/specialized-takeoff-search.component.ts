@@ -42,6 +42,6 @@ export class SpecializedTakeoffSearchComponent {
       AssemblyCategory.SpecializedBase,
       e.filterKey
     );
-   this.isTakeoffPanelVisible.set(true);
+    this.isTakeoffPanelVisible.set(true);
   }
 }

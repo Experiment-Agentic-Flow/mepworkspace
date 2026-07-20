@@ -6,23 +6,27 @@ import { PriceFileProcessingCustomCellTemplateComponent } from './price-file-pro
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
-    <dxi-data-grid-column [dataField]="dataField" [caption]="caption" cellTemplate="customCellTemplate"></dxi-data-grid-column>
+    <dxi-data-grid-column
+      [dataField]="dataField"
+      [caption]="caption"
+      cellTemplate="customCellTemplate"
+    ></dxi-data-grid-column>
     <mep-price-file-processing-custom-cell-template></mep-price-file-processing-custom-cell-template>
   </dx-data-grid>`,
-  standalone: false
+  standalone: false,
 })
 class WrapperComponent {
   dataSource = [
     {
-      id: "01",
-      processedOn: "2020-04-30T02:15:12.356Z",
-      distributorBranch: "Distributor Branch 1",
-      fileName: "file1.jpg",
-      source: "Manual",
+      id: '01',
+      processedOn: '2020-04-30T02:15:12.356Z',
+      distributorBranch: 'Distributor Branch 1',
+      fileName: 'file1.jpg',
+      source: 'Manual',
       totalItems: 2,
       processedItems: 5,
       processedPercentage: 0,
-      status: "Failed"
+      status: 'Failed',
     },
   ];
   dataField = '';
@@ -86,9 +90,7 @@ describe('CustomTemplateComponent', () => {
     TestBed.configureTestingModule({
       imports: [DxDataGridModule, DxTemplateModule],
       declarations: [PriceFileProcessingCustomCellTemplateComponent, WrapperComponent],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   }));
 

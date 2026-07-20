@@ -7,21 +7,19 @@ export class EnumStringViewModel {
 }
 
 @Pipe({ name: 'userRoleType', standalone: false })
-
 export class UserRoleTypeDisplayPipe implements PipeTransform {
-
   getRoleOptions(): EnumStringViewModel[] {
     return [
       {
         id: UserRoleTypeEnum.InternalCompanyDeveloper,
-        name: 'Internal Developer'
+        name: 'Internal Developer',
       },
     ];
   }
 
   transform(value): string {
     let rv: string = UserRoleTypeEnum[value];
-    const data = this.getRoleOptions().find(x => x.id === value);
+    const data = this.getRoleOptions().find((x) => x.id === value);
 
     if (data) {
       rv = data.name;

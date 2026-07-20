@@ -55,7 +55,7 @@ export class SummaryFeatureStateService extends StateService {
     private drawingFacade: DrawingsFacade,
     contentViewTypeService: ContentViewTypeService,
     private distributorPricingFacade: DistributorPricingFacade
-    ) {
+  ) {
     super();
     this.sessionToken$ = mepAuthenticateFacade.sessionToken$;
     this.userId$ = mepAuthenticateFacade.userId$;
@@ -87,7 +87,7 @@ export class SummaryFeatureStateService extends StateService {
     this.isPublishItemsForDistributorPricingSuccess$ = this.distributorPricingFacade.isPublishPricingItemsSuccess$;
     this.isPublishItemsForDistributorPricingFailure$ = this.distributorPricingFacade.isPublishPricingItemsFailure$;
   }
-    
+
   openContactsPanel() {
     this.contactsFacade.openPanel();
   }

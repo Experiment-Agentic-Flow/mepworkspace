@@ -1,9 +1,16 @@
 import { provideZoneChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { CableFacade, CableThermalProperties, CableThermalPropertiesOptions } from '@hcworkspace/electricaldomain/cable/data-access';
+import {
+  CableFacade,
+  CableThermalProperties,
+  CableThermalPropertiesOptions,
+} from '@hcworkspace/electricaldomain/cable/data-access';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { ElectableNumberWithOptions, NumberWithOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import {
+  ElectableNumberWithOptions,
+  NumberWithOptions,
+} from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { of } from 'rxjs';
 import { defNumberOptions } from '../../../test-setup';
 import { CableTemperatureUi } from './cable-temperature.ui';
@@ -13,77 +20,84 @@ describe('CableTemperatureUi', () => {
   let component: CableTemperatureUi;
   let fixture: ComponentFixture<CableTemperatureUi>;
   const inputEnabledSignal = signal(true);
-  let thermalSettings : CableThermalProperties = {
+  let thermalSettings: CableThermalProperties = {
     temperature: 15,
     overrideCa: 35,
-    shouldOverrideCa: false
+    shouldOverrideCa: false,
   };
-  let opts : CableThermalPropertiesOptions = {
+  let opts: CableThermalPropertiesOptions = {
     temperature: {
       minValue: 15,
       minValueInclusive: true,
       additionalInfo: '',
       available: true,
       decimalPlaces: 0,
-      maxValue : 60,
+      maxValue: 60,
       maxValueInclusive: true,
       notAvailableReason: '',
       selectAlternativeStep: 1,
-      preferredAlternativeValue: 15
+      preferredAlternativeValue: 15,
     },
-    calculatedCa : 1.5,
+    calculatedCa: 1.5,
     overrideCa: {
       minValue: 0,
       minValueInclusive: true,
       additionalInfo: '',
       available: true,
       decimalPlaces: 0,
-      maxValue : 15,
+      maxValue: 15,
       maxValueInclusive: true,
       notAvailableReason: '',
       selectAlternativeStep: 1,
-      preferredAlternativeValue: 0
+      preferredAlternativeValue: 0,
     },
     shouldOverrideCa: {
       available: true,
       notAvailableReason: '',
     },
     isInGround: false,
-    defaultTemperature: 30
-  }
+    defaultTemperature: 30,
+  };
 
   let cableFacade: Partial<CableFacade> = {
-    thermalSettings$ : of(thermalSettings),
-    fetchedCableThermalSettingsOptions$ : of(opts),
-    fetchedDefaultTemperature$:of(opts.defaultTemperature),
+    thermalSettings$: of(thermalSettings),
+    fetchedCableThermalSettingsOptions$: of(opts),
+    fetchedDefaultTemperature$: of(opts.defaultTemperature),
     fetchedCalculatedCa$: of(1.5),
     inputEnabledSignal,
     updateDetailsValidationErrors: jest.fn(),
     updateShouldOverrideCa: jest.fn(),
-    temperatureWithOptionsSignal: signal<NumberWithOptions>({value: 15, options: defNumberOptions}),
-    overrideCaWithOptionsSignal: signal<ElectableNumberWithOptions>({value: 15, options: defNumberOptions, elected: false}),
+    temperatureWithOptionsSignal: signal<NumberWithOptions>({ value: 15, options: defNumberOptions }),
+    overrideCaWithOptionsSignal: signal<ElectableNumberWithOptions>({
+      value: 15,
+      options: defNumberOptions,
+      elected: false,
+    }),
     projectIdSignal: signal<string | undefined>('test-project-id'),
     cableIdSignal: signal<string | undefined>('test-cable-id'),
-  }
+  };
   let aptrinsicService: jest.Mocked<AptrinsicService>;
   const temperatureInputName: string = 'Temperature';
   const caInputName: string = 'ca';
 
   beforeEach(async () => {
-
     aptrinsicService = {
       aptrinsicTrack: jest.fn(),
     } as unknown as jest.Mocked<AptrinsicService>;
 
     await TestBed.configureTestingModule({
-      imports: [CableTemperatureUi, TranslocoTestingModule.forRoot({
-        langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }
-      })],
+      imports: [
+        CableTemperatureUi,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: { availableLangs: ['en'], defaultLang: 'en' },
+        }),
+      ],
       providers: [
-        { provide: CableFacade, useValue: cableFacade},
+        { provide: CableFacade, useValue: cableFacade },
         { provide: AptrinsicService, useValue: aptrinsicService },
-        provideZoneChangeDetection()
-      ]
+        provideZoneChangeDetection(),
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(CableTemperatureUi);
@@ -191,23 +205,23 @@ describe('CableTemperatureUi', () => {
   });
 
   describe('onUpdateShouldOverrideCa', () => {
-    
     it('should send Gainsight event and update facade when onUpdateShouldOverrideCa is called', () => {
-    
       component.onUpdateShouldOverrideCa(true);
 
-      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_COMPONENT_CHANGE_CABLE, { 
+      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_COMPONENT_CHANGE_CABLE, {
         ComponentId: 'test-cable-id',
-        IsAmbientTemperatureManual: true });
+        IsAmbientTemperatureManual: true,
+      });
       expect(cableFacade.updateShouldOverrideCa).toHaveBeenCalledWith(true);
     });
 
     it('should send Gainsight event and update details validation errors when onUpdateShouldOverrideCa is called with false parameter', () => {
       component.onUpdateShouldOverrideCa(false);
 
-      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_COMPONENT_CHANGE_CABLE, { 
+      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_COMPONENT_CHANGE_CABLE, {
         ComponentId: 'test-cable-id',
-        IsAmbientTemperatureManual: false });
+        IsAmbientTemperatureManual: false,
+      });
       expect(cableFacade.updateDetailsValidationErrors).toHaveBeenCalledWith(true, temperatureInputName, caInputName);
       expect(cableFacade.updateShouldOverrideCa).toHaveBeenCalledWith(false);
     });

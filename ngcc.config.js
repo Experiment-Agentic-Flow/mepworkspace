@@ -1,9 +1,7 @@
 module.exports = {
   packages: {
-    'devextreme-angular':  {
-      ignorableDeepImportMatchers: [
-        /devextreme\//
-      ]
+    'devextreme-angular': {
+      ignorableDeepImportMatchers: [/devextreme\//],
     },
-  }
+  },
 };
