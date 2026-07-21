@@ -7,30 +7,28 @@ import { GeneralExpensePricingModel } from '@hcworkspace/hcui/closeout/data-acce
   selector: 'mep-finalgeneralexpense',
   templateUrl: './finalgeneralexpense.component.html',
   styleUrls: ['./finalgeneralexpense.component.scss', '../finalmaster/finalmaster.component.scss'],
-  standalone: false
+  standalone: false,
 })
-
 export class FinalgeneralexpenseComponent implements OnInit {
   @Input() generalExpensePricingModel: GeneralExpensePricingModel;
   @Input() currencySymbol$: Observable<string>;
   @Input() isV2Estimate: boolean;
   @Output() generalExpenseChanged: EventEmitter<GeneralExpensePricingModel> = new EventEmitter();
 
-  constructor(private closeoutFacade: CloseoutFacade) { }
+  constructor(private closeoutFacade: CloseoutFacade) {}
 
-  ngOnInit() {
-  }
+  ngOnInit() {}
 
   onDataChange(e) {
     this.generalExpenseChanged.emit(this.generalExpensePricingModel);
   }
 
-  onViewGeneralExpense(){
-    this.closeoutFacade.setCloseoutNavModel( { startTab: 'ge', subSection: null } );
+  onViewGeneralExpense() {
+    this.closeoutFacade.setCloseoutNavModel({ startTab: 'ge', subSection: null });
   }
 
   onFocusInAction(e: any) {
-    const inputEl = e.element.querySelector(".dx-texteditor-input");
+    const inputEl = e.element.querySelector('.dx-texteditor-input');
     inputEl.selectionStart = 0;
     inputEl.selectionEnd = inputEl.value.length;
   }

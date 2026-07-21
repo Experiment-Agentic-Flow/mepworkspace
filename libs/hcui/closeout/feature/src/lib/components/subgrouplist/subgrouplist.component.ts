@@ -20,7 +20,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
   selector: 'mep-subgrouplist',
   templateUrl: './subgrouplist.component.html',
   styleUrls: ['./subgrouplist.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class SubgrouplistComponent implements OnInit {
   @Input() currencySymbol$: Observable<string>;

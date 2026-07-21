@@ -5,18 +5,14 @@
 // spec: specs/est-mep-estimate-trade-service-item-replace.md
 // seed: src/tests/est-mep/estimate.seed.spec.ts
 
-import { test, expect, DEFAULT_TOPAZ_DISCOVERY_API_BASE_URL } from "../../fixtures/index";
-import { AllEstimatesPage } from "../../pages/all-estimates.page";
-import { AuditTrailGridPage } from "../../pages/audit-trail-grid.page";
-import { EstimatePage } from "../../pages/estimate.page";
-import { AUTH_FILE } from "../../auth/constants";
-import { readConnectLicenseId, readUserApplicationSettings } from "../../auth/token-helper";
-import { EstimateWithTakeoffItem } from "../../apis/estimates/estimateWithTakeoffItem";
-import { v4 as uuidv4 } from "uuid";
-import {
-  prepareTradeServiceReplacement,
-  submitReplaceAndReadPayload,
-} from "../../utils/replace-item-helpers";
+import { test, expect } from '../../fixtures/index';
+import { AllEstimatesPage } from '../../pages/all-estimates.page';
+import { AuditTrailGridPage } from '../../pages/audit-trail-grid.page';
+import { EstimatePage } from '../../pages/estimate.page';
+import { AUTH_FILE } from '../../auth/constants';
+import { extractBearerToken, readConnectLicenseId, readUserApplicationSettings } from '../../auth/token-helper';
+import { EstimateWithTakeoffItem } from '../../apis/estimates/estimateWithTakeoffItem';
+import { v4 as uuidv4 } from 'uuid';
 
 /**
  * Replace a count-based Trade Service item from the audit trail via the
@@ -28,7 +24,7 @@ import {
  * in afterEach so any created line item is removed even when the test fails.
  */
 
-test.describe("Audit trail - Trade Service Replace Item (Single instance)", async () => {
+test.describe('Audit trail - Trade Service Replace Item (Single instance)', async () => {
   test.setTimeout(300_000);
 
   /** Captured from the line-item create POST so afterEach can delete it. */
@@ -46,16 +42,11 @@ test.describe("Audit trail - Trade Service Replace Item (Single instance)", asyn
   await test.afterEach(async ({ estimatesApi }) => {
     if (createdLineItemId && estimateIdForCleanup) {
       try {
-        await estimatesApi.deleteLineItem(
-          estimateIdForCleanup,
-          createdLineItemId
-        );
+        await estimatesApi.deleteLineItem(estimateIdForCleanup, createdLineItemId);
       } catch (e) {
         console.error(
           `[ReplaceItemTradeServiceItem] Failed to delete line item ${createdLineItemId} ` +
-            `from estimate ${estimateIdForCleanup}: ${
-              e instanceof Error ? e.message : String(e)
-            }`
+            `from estimate ${estimateIdForCleanup}: ${e instanceof Error ? e.message : String(e)}`
         );
       }
     }
@@ -63,14 +54,14 @@ test.describe("Audit trail - Trade Service Replace Item (Single instance)", asyn
     estimateIdForCleanup = undefined;
   });
 
-  test("take off a count-based Trade Service item, select the audit-trail row and click Replace", async ({
+  test('take off a count-based Trade Service item, select the audit-trail row and click Replace', async ({
     page,
     request,
     envConfig,
     sharedTakeoffEstimate,
     estimatesApi,
   }) => {
-    const searchTerm = "TP7102";
+    const searchTerm = 'TP7102';
     const count = 5;
 
     const licenseId = readConnectLicenseId(AUTH_FILE);
@@ -84,9 +75,8 @@ test.describe("Audit trail - Trade Service Replace Item (Single instance)", asyn
       request,
       estimatesApi.token,
       envConfig.estimatesApiBaseUrl ?? envConfig.projectsApiBaseUrl ?? envConfig.baseUrl,
-      envConfig.topazComponentDiscoveryBaseUrl ??
-        envConfig.topazDiscoveryApiBaseUrl ??
-        DEFAULT_TOPAZ_DISCOVERY_API_BASE_URL
+      envConfig.topazComponentDiscoveryBaseUrl ?? envConfig.baseUrl
+
     );
     // We create a fresh estimate for this test rather than reusing
     // sharedTakeoffEstimate directly — only its projectId/projectName are
@@ -117,35 +107,82 @@ test.describe("Audit trail - Trade Service Replace Item (Single instance)", asyn
     const estimatePage = new EstimatePage(page);
     await estimatePage.waitForReady();
 
-    // Open the Audit Trail tab and select the created row.
+    // Open the Audit Trail tab and select the first created row.
     const auditTrail = await estimatePage.openAuditTrailTab();
-    await auditTrail.selectRowByDescription(created.lineItem.itemDescription!);
+    await auditTrail.selectFirstRow();
 
     // Click the Replace toolbar button — opens the Replace Item slider panel
     const replacePanel = await auditTrail.clickReplaceItem();
+
+    // Search is the default replace dialog tab. Click it explicitly
+    // in case the panel opened on a different toolbar item.
+    await replacePanel.clickSearchTab();
 
     // Ensure the provider is set to Trade Service and search for a replacement.
     // TP7152 is a different count-based Trade Service item from the same
     // ElectricalNA catalog — using a distinct catalog number from TP7102
     // ensures verifyRowAfterReplace asserts a real component swap, not a
     // no-op replace against the same item.
-    const replaceSearchTerm = "TP7152";
-    await prepareTradeServiceReplacement({
-      replacePanel,
-      replaceSearchTerm,
-    });
+    const replaceSearchTerm = 'TP7152';
+    await replacePanel.ensureProvider('Trade Service');
+    await replacePanel.search(replaceSearchTerm);
 
-    const { rawPayload, replacementComponent } = await submitReplaceAndReadPayload({
-      page,
-      replacePanel,
-      errorContext: "ReplaceItemTradeServiceItem",
-    });
+    // Select the first result as the replacement item
+    await replacePanel.selectFirstResult();
 
-    expect(
-      rawPayload?.["isReplaceAllInstances"],
-      "Replace request must target a single instance only"
-    ).toBe(false);
-    const rcObj = replacementComponent;
+    // Verify the Selected Replacement grid populated with the chosen item
+    // before proceeding — guards against the grid not reflecting the
+    // selection (e.g. a timing issue between the click and the NgRx
+    // store update that feeds the grid's input binding).
+    await replacePanel.verifySelectedReplacement(replaceSearchTerm);
+
+    // Register the replace-POST listener BEFORE clicking Replace Item so
+    // the listener is in place when the button fires the request
+    // (same HON-38228 race-prevention pattern as the initial takeoff POST).
+    // The replace endpoint is POST /estimatelineitem/v1/{estimateId}/components/replace.
+    const replaceLineItemResponse = page.waitForResponse(
+      (resp) =>
+        /\/estimatelineitem\/v1\/[^/]+\/components\/replace/.test(resp.url()) && resp.request().method() === 'POST',
+      { timeout: 60_000 }
+    );
+
+    // Click the Replace Item button to confirm
+    await replacePanel.clickReplaceItem();
+
+    // Validate the replace response
+    // NOTE: POST /estimatelineitem/v1/.../components/replace returns an
+    // empty body (the effect maps the response to a success action without
+    // reading it — see estimate-takeoff.effects.ts replaceEstimateLineItem$).
+    // Parsing with .json() would throw "Unexpected end of JSON input".
+    // We assert ok() only; post-replace verification is done via the
+    // audit trail grid below.
+    const replaceResponse = await replaceLineItemResponse;
+    if (!replaceResponse.ok()) {
+      const body = await replaceResponse.text().catch(() => '<unreadable body>');
+      throw new Error(
+        `[ReplaceItemTradeServiceItem] POST /estimatelineitem/v1/.../components/replace ` +
+          `returned ${replaceResponse.status()} ${replaceResponse.statusText()} — ${body}`
+      );
+    }
+
+    // The request PAYLOAD has catalog fields nested under `replacementComponent`:
+    //   { isReplaceAllInstances, estimateLineItemId, replacementComponent: { ... } }
+    let rawPayload: Record<string, unknown> | undefined;
+    try {
+      rawPayload = replaceResponse.request().postDataJSON() as Record<string, unknown>;
+    } catch (e) {
+      throw new Error(
+        `[ReplaceItemTradeServiceItem] Could not parse replace request body as JSON: ${
+          e instanceof Error ? e.message : String(e)
+        }`
+      );
+    }
+    expect(rawPayload, 'Replace request must carry a JSON body with a replacementComponent field').toBeTruthy();
+    expect(rawPayload?.['isReplaceAllInstances'], 'Replace request must target a single instance only').toBe(false);
+    const rc = rawPayload?.['replacementComponent'];
+    expect(rc, 'replacementComponent must be present in the replace request payload').toBeTruthy();
+    const rcObj = rc as Record<string, unknown>;
+    expect(rcObj['itemDescription'], 'replacementComponent.itemDescription must be a non-empty string').toBeTruthy();
 
     // The replace payload sends installationType/material flat on rc —
     // verifyRowAfterReplace uses BACKEND_TO_GRID_FIELD_AFTER_REPLACE which
@@ -157,7 +194,7 @@ test.describe("Audit trail - Trade Service Replace Item (Single instance)", asyn
     // Verify the audit trail row now shows the replacement item.
     await auditTrail.verifyRowAfterReplace(rcObj, {
       expectedCount: count,
-      extraInvariants: { catalog: "Trade Service" },
+      extraInvariants: { catalog: 'Trade Service' },
     });
 
     // Resolve replacement line-item id from audit-trail for cleanup (the replace
@@ -168,17 +205,14 @@ test.describe("Audit trail - Trade Service Replace Item (Single instance)", asyn
     try {
       const auditItems = await estimatesApi.getAuditTrailItems(estimateIdForCleanup!);
       const normalize = AuditTrailGridPage.normalizeCellText;
-      const targetDesc = normalize(String(rcObj["itemDescription"]));
+      const targetDesc = normalize(String(rcObj['itemDescription']));
       const replacementItem = (auditItems as Record<string, unknown>[]).find((item) => {
-        const apiDesc =
-          typeof item["itemDescription"] === "string"
-            ? normalize(item["itemDescription"])
-            : "";
-        return apiDesc === targetDesc && typeof item["id"] === "string" && item["id"];
+        const apiDesc = typeof item['itemDescription'] === 'string' ? normalize(item['itemDescription']) : '';
+        return apiDesc === targetDesc && typeof item['id'] === 'string' && item['id'];
       });
 
-      if (replacementItem && typeof replacementItem["id"] === "string" && replacementItem["id"]) {
-        createdLineItemId = replacementItem["id"] as string;
+      if (replacementItem && typeof replacementItem['id'] === 'string' && replacementItem['id']) {
+        createdLineItemId = replacementItem['id'] as string;
       } else {
         console.warn(
           `[ReplaceItemTradeServiceItem] Could not resolve replacement id from audit-trail for description="${targetDesc}". Cleanup will skip deleting the replacement.`

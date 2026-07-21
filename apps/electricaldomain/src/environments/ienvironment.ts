@@ -17,4 +17,4 @@ export interface IEnvironment {
   readonly tpaasUrl: string;
 
   readonly aptrinsicKey: string;
-};
+}

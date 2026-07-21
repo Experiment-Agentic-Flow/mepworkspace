@@ -1,25 +1,25 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { AddressDetailsComponent } from "./address-details.component";
-import { MockModule, MockService } from "ng-mocks";
-import { OrdersFacade } from "@hcworkspace/sxui/orders/data-access";
-import { BehaviorSubject, EMPTY, of, Subject } from "rxjs";
-import { StateService } from "@hcworkspace/sxui/orders/feature";
+import { AddressDetailsComponent } from './address-details.component';
+import { MockModule, MockService } from 'ng-mocks';
+import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
+import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
+import { StateService } from '@hcworkspace/sxui/orders/feature';
 import {
   DeliveryMethodEnum,
   ErpSync,
   OrderResponse,
   OrderStatusEnum,
-  ProgressStatusEnum
-} from "@hcworkspace/sxui/orders/model";
-import { CivicAddress } from "@hcworkspace/shared/user-interface/mep-civic-address";
-import { ProcurementProjectResponse } from "@hcworkspace/sxui/procurement-projects/model";
-import { ContactResponse, Paginated } from "@hcworkspace/shared/content/distributor/management/model";
-import { FormsModule, NG_VALUE_ACCESSOR, ReactiveFormsModule } from "@angular/forms";
+  ProgressStatusEnum,
+} from '@hcworkspace/sxui/orders/model';
+import { CivicAddress } from '@hcworkspace/shared/user-interface/mep-civic-address';
+import { ProcurementProjectResponse } from '@hcworkspace/sxui/procurement-projects/model';
+import { ContactResponse, Paginated } from '@hcworkspace/shared/content/distributor/management/model';
+import { FormsModule, NG_VALUE_ACCESSOR, ReactiveFormsModule } from '@angular/forms';
 import { forwardRef, provideZoneChangeDetection } from '@angular/core';
-import { MatMenu, MatMenuItem, MatMenuModule } from "@angular/material/menu";
-import { DxCheckBoxModule, DxDateBoxModule, DxRadioGroupModule } from "devextreme-angular";
-import { SharedContactsUiModule } from "@hcworkspace/shared-platform-mep-contacts-ui";
+import { MatMenu, MatMenuItem, MatMenuModule } from '@angular/material/menu';
+import { DxCheckBoxModule, DxDateBoxModule, DxRadioGroupModule } from 'devextreme-angular';
+import { SharedContactsUiModule } from '@hcworkspace/shared-platform-mep-contacts-ui';
 
 describe('AddressDetailsComponent', () => {
   let component: AddressDetailsComponent;
@@ -35,7 +35,6 @@ describe('AddressDetailsComponent', () => {
   let mockContacts: Paginated<ContactResponse>;
 
   beforeEach(async () => {
-
     mockAddress = {
       address1: 'address-1',
       address2: 'address-2',
@@ -46,7 +45,7 @@ describe('AddressDetailsComponent', () => {
     } as CivicAddress;
 
     mockErp = {
-      status: {value: ProgressStatusEnum.Completed},
+      status: { value: ProgressStatusEnum.Completed },
       vendorCode: 'vendorCode',
       glCode: 'glCode',
       erpJobCode: 'erpJobCode',
@@ -68,27 +67,27 @@ describe('AddressDetailsComponent', () => {
       number: 'purchase-order-no-1',
       requiredByDate: futureDate,
       delivery: mockAddress,
-      status: {value: OrderStatusEnum.Submitted},
+      status: { value: OrderStatusEnum.Submitted },
       supplierId: 'supplier-id',
       supplierName: 'supplier-name-1',
       totalCost: 1000,
       totalQuantity: 10,
       lastModified: new Date(),
-      deliveryMethod: DeliveryMethodEnum.Delivery
+      deliveryMethod: DeliveryMethodEnum.Delivery,
     } as OrderResponse;
 
     mockSelectedProject = {
-      id: "id",
-      name: "name",
-      rootId: "rootId",
+      id: 'id',
+      name: 'name',
+      rootId: 'rootId',
       procurement: {
-        erpJobCode: "erpJobCode",
-        estimator: "estimator",
-        projectManager: "projectManager",
-        accountProjectId: "accountProjectId",
-        internalProjectId: "internalProjectId",
-        suppliers: []
-      }
+        erpJobCode: 'erpJobCode',
+        estimator: 'estimator',
+        projectManager: 'projectManager',
+        accountProjectId: 'accountProjectId',
+        internalProjectId: 'internalProjectId',
+        suppliers: [],
+      },
     } as ProcurementProjectResponse;
 
     mockContacts = {
@@ -125,8 +124,8 @@ describe('AddressDetailsComponent', () => {
       contacts$: EMPTY,
       getProject: () => mockSelectedProject,
       selectProject: () => {},
-      loadRelationships:() => {},
-      loadContacts: () => {}
+      loadRelationships: () => {},
+      loadContacts: () => {},
     });
 
     await TestBed.configureTestingModule({
@@ -145,19 +144,19 @@ describe('AddressDetailsComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
-        })
+          },
+        }),
       ],
       declarations: [AddressDetailsComponent],
       providers: [
-        {provide: OrdersFacade, useFactory: () => ordersFacadeStub},
-        {provide: StateService, useFactory: () => stateServiceStub},
+        { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
+        { provide: StateService, useFactory: () => stateServiceStub },
         {
           provide: NG_VALUE_ACCESSOR,
           useExisting: forwardRef(() => component),
           multi: true,
         },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -186,7 +185,7 @@ describe('AddressDetailsComponent', () => {
     orderBehaviorSubject$.next({
       accountNumber: 'account-no-1',
       billing: {
-        address1: 'address-1'
+        address1: 'address-1',
       } as CivicAddress,
       bomId: 'bom-id-1',
       bomName: 'bom-name-1',
@@ -206,27 +205,27 @@ describe('AddressDetailsComponent', () => {
       totalCost: 1000,
       totalQuantity: 10,
       delivery: {
-        address1: 'address-1'
+        address1: 'address-1',
       } as CivicAddress,
       lastModified: new Date(),
       modifiedBy: 'modifiedBy',
-      phaseType: "Order",
-      deliveryMethod: DeliveryMethodEnum.Delivery
+      phaseType: 'Order',
+      deliveryMethod: DeliveryMethodEnum.Delivery,
     });
 
     selectedProjectBehaviorSubject$.next({
-      id: "id",
-      name: "name",
-      rootId: "rootId",
+      id: 'id',
+      name: 'name',
+      rootId: 'rootId',
       procurement: {
-        erpJobCode: "erpJobCode",
-        estimator: "estimator",
-        projectManager: "projectManager",
-        accountProjectId: "accountProjectId",
-        internalProjectId: "internalProjectId",
-        suppliers: []
-      }
-    })
+        erpJobCode: 'erpJobCode',
+        estimator: 'estimator',
+        projectManager: 'projectManager',
+        accountProjectId: 'accountProjectId',
+        internalProjectId: 'internalProjectId',
+        suppliers: [],
+      },
+    });
 
     expect(component.addressForm.patchValue).toHaveBeenCalledWith(
       {
@@ -234,7 +233,7 @@ describe('AddressDetailsComponent', () => {
         requiredByDate: futureDate,
         internalNotes: 'internal-notes-1',
         glCode: 'glCode',
-        deliveryMethod: DeliveryMethodEnum.Delivery
+        deliveryMethod: DeliveryMethodEnum.Delivery,
       },
       { emitEvent: false }
     );
@@ -246,15 +245,15 @@ describe('AddressDetailsComponent', () => {
       status: { value: OrderStatusEnum.Draft },
       contactEmails: ['contact-1@email.com', 'contact-2@email.com'],
       delivery: {
-        address1: 'delivery-address-1'
+        address1: 'delivery-address-1',
       },
       billing: {
-        address1: 'billing-address-1'
+        address1: 'billing-address-1',
       },
       erpSync: {
         vendorCode: 'vendorCode',
-        erpJobCode: 'erpJobCode'
-      }
+        erpJobCode: 'erpJobCode',
+      },
     } as OrderResponse;
 
     let actualContacts;
@@ -275,7 +274,7 @@ describe('AddressDetailsComponent', () => {
     const fixture = TestBed.createComponent(AddressDetailsComponent);
     const component = fixture.componentInstance;
     component.order = mockOrder;
-    ordersFacade.order$ = of({contactEmails: null} as OrderResponse);
+    ordersFacade.order$ = of({ contactEmails: null } as OrderResponse);
 
     fixture.detectChanges();
     tick(100);
@@ -390,7 +389,6 @@ describe('AddressDetailsComponent', () => {
   });
 
   describe('Order RequiredByDate', () => {
-
     beforeEach(async () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
       const fixture = TestBed.createComponent(AddressDetailsComponent);
@@ -402,30 +400,29 @@ describe('AddressDetailsComponent', () => {
     });
 
     [
-      {requiredDate: new Date('0001-01-01T00:00:00Z'), result: null},
-      {requiredDate: new Date(), result: new Date()}
+      { requiredDate: new Date('0001-01-01T00:00:00Z'), result: null },
+      { requiredDate: new Date(), result: new Date() },
     ].forEach((data) => {
       it(`should display ${data.result} for order requiredByDate field if it has the value ${data.requiredDate}`, () => {
         mockOrder.requiredByDate = data.requiredDate;
         orderBehaviorSubject$.next(mockOrder);
 
         expect(component.order.requiredByDate).toEqual(data.result);
-      })
+      });
     });
 
     it('should validate required by date', () => {
       component.isDraft = true;
       const error = component.requiredDateValidator(component.requiredByDateControl);
-      expect(error).toEqual({required: true});
+      expect(error).toEqual({ required: true });
     });
 
     it('should validate minDateValidator', () => {
       component.isDraft = true;
       component.requiredByDateControl.patchValue(new Date('2000-01-01'));
       const error = component.minDateValidator(component.requiredByDateControl);
-      expect(error).toEqual({futureDate: true});
+      expect(error).toEqual({ futureDate: true });
     });
-
 
     [
       { control: { value: 'abc' }, result: null },
@@ -452,7 +449,7 @@ describe('AddressDetailsComponent', () => {
       expect(component.isRequiredByDateMissing()).toBeTrue();
     });
 
-    ['isSendSubmitted', 'isSyncSubmitted'].forEach(val => {
+    ['isSendSubmitted', 'isSyncSubmitted'].forEach((val) => {
       it('should check if requiredByDateIsNotInFuture', () => {
         component.isDraft = true;
         component[val] = true;
@@ -470,11 +467,10 @@ describe('AddressDetailsComponent', () => {
     {
       fullAddress: null,
       result: '--',
-    }
-  ].forEach(data => {
+    },
+  ].forEach((data) => {
     it('should return fullAddress or dashes', () => {
-
-      spyOn(component, 'getFullAddress').and.returnValue(data.fullAddress)
+      spyOn(component, 'getFullAddress').and.returnValue(data.fullAddress);
 
       const result = component.getAddress('delivery');
       expect(result).toBe(data.result);
@@ -483,20 +479,22 @@ describe('AddressDetailsComponent', () => {
 
   describe('getFullAddress', () => {
     it('should return fullAddress', () => {
-      component.order = {delivery: mockAddress} as any;
+      component.order = { delivery: mockAddress } as any;
       const result = component.getFullAddress('delivery');
       expect(result).toBe('address-1 address-2 city state postalCode country');
     });
 
     it('should return null when fullAddress is empty', () => {
-      component.order = {delivery: {
+      component.order = {
+        delivery: {
           address1: null,
           address2: null,
           stateProvince: null,
           city: null,
           postalCode: null,
           country: null,
-        }} as any;
+        },
+      } as any;
 
       const result = component.getFullAddress('delivery');
       expect(result).toBe(null);
@@ -504,36 +502,35 @@ describe('AddressDetailsComponent', () => {
   });
 
   describe('Addresses Are Equal', () => {
-
     let mockSameAddress: CivicAddress;
     let mockBillingAddress: CivicAddress;
     let mockDeliveryAddress: CivicAddress;
 
     mockSameAddress = {
-      address1: "address-1",
-      address2: "address-2",
-      stateProvince: "state",
-      city: "city",
-      postalCode: "postalCode",
-      country: "country"
+      address1: 'address-1',
+      address2: 'address-2',
+      stateProvince: 'state',
+      city: 'city',
+      postalCode: 'postalCode',
+      country: 'country',
     } as CivicAddress;
 
     mockBillingAddress = {
-      address1: "billing-address-1",
-      address2: "billing-address-2",
-      stateProvince: "billing-state",
-      city: "billing-city",
-      postalCode: "billing-postalCode",
-      country: "billing-country"
+      address1: 'billing-address-1',
+      address2: 'billing-address-2',
+      stateProvince: 'billing-state',
+      city: 'billing-city',
+      postalCode: 'billing-postalCode',
+      country: 'billing-country',
     } as CivicAddress;
 
     mockDeliveryAddress = {
-      address1: "delivery-address-1",
-      address2: "delivery-address-2",
-      stateProvince: "delivery-state",
-      city: "delivery-city",
-      postalCode: "delivery-postalCode",
-      country: "delivery-country"
+      address1: 'delivery-address-1',
+      address2: 'delivery-address-2',
+      stateProvince: 'delivery-state',
+      city: 'delivery-city',
+      postalCode: 'delivery-postalCode',
+      country: 'delivery-country',
     } as CivicAddress;
 
     it('should set isCheck to ture when addresses are equal', () => {
@@ -585,11 +582,11 @@ describe('AddressDetailsComponent', () => {
 
       ordersFacade.order$ = orderSubject$.asObservable();
 
-      Object.keys(mockOrder.billing).forEach(key => {
+      Object.keys(mockOrder.billing).forEach((key) => {
         mockOrder.billing[key as keyof CivicAddress] = null;
       });
 
-      Object.keys(mockOrder.delivery).forEach(key => {
+      Object.keys(mockOrder.delivery).forEach((key) => {
         mockOrder.delivery[key as keyof CivicAddress] = null;
       });
 
@@ -616,7 +613,7 @@ describe('AddressDetailsComponent', () => {
     component.isSendSubmitted = true;
     component.contactSelectComponent.showRequiredValidatorError = true;
 
-    component.contactEmailsValidator({ value: ['trimblecorp@net.com'] } as any)
+    component.contactEmailsValidator({ value: ['trimblecorp@net.com'] } as any);
 
     expect(component.contactSelectComponent.showRequiredValidatorError).toBeFalsy();
   });

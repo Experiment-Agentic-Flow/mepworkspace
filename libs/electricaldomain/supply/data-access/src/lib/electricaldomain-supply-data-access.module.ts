@@ -15,14 +15,15 @@ import { HttpClient, HttpClientModule } from '@angular/common/http';
     StoreModule.forFeature(fromSupply.SUPPLY_FEATURE_KEY, fromSupply.supplyReducer),
     EffectsModule.forFeature([SupplyEffects]),
     BrowserModule,
-    HttpClientModule
+    HttpClientModule,
   ],
   providers: [SupplyFacade],
 })
 export class ElectricaldomainSupplyDataAccessModule {
   static forRoot(config: SupplyDataAccessConfig): ModuleWithProviders<ElectricaldomainSupplyDataAccessModule> {
-  return {
-    ngModule: ElectricaldomainSupplyDataAccessModule,
-    providers: [{ provide: SupplyDataAccessConfig, useValue: config }]
-  };
-}}
+    return {
+      ngModule: ElectricaldomainSupplyDataAccessModule,
+      providers: [{ provide: SupplyDataAccessConfig, useValue: config }],
+    };
+  }
+}

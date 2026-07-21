@@ -14,9 +14,7 @@ import { HcuiTakeoffCustomItemsFeatureModule } from '@hcworkspace/hcui/takeoff/c
     HcuiTakeoffAssembliesFeatureModule,
     HcuiTakeoffCustomItemsFeatureModule,
   ],
-  declarations: [
-    RecommendedTakeoffSearchComponent
-  ],
+  declarations: [RecommendedTakeoffSearchComponent],
   exports: [RecommendedTakeoffSearchComponent],
 })
 export class HcuiTakeoffRecommendedFeatureModule {}

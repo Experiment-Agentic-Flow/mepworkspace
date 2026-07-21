@@ -65,5 +65,5 @@ export const manufacturersMockData = {
       image: '/assets/images/manufacturers/vaillant.png',
       name: 'Vaillant',
     },
-  ]
+  ],
 };

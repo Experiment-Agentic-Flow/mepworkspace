@@ -13,17 +13,23 @@ import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
   selector: 'sysque-add-fitting-btn',
   templateUrl: './add-fitting-btn.component.html',
   styleUrls: ['./add-fitting-btn.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class AddFittingBtnComponent {
-  rootPathValue = "";
-  constructor(private store: Store) { }
+  rootPathValue = '';
+  constructor(private store: Store) {}
   @Output() notify = new EventEmitter();
   setAddFittingMode() {
     this.notify.emit();
     let sysquePopupConfig = new SysquePopupConfig();
-    createDialog(sysquePopupConfig, "Add Fittings");
-    this.store.dispatch(setAddFittingModeAction({ mode: true }))
-    this.store.dispatch(sendPopupRoutingAction({ route: GlobalConstants.ADD_FITTING_DIALOG, width: sysquePopupConfig.width, height: sysquePopupConfig.height }));
+    createDialog(sysquePopupConfig, 'Add Fittings');
+    this.store.dispatch(setAddFittingModeAction({ mode: true }));
+    this.store.dispatch(
+      sendPopupRoutingAction({
+        route: GlobalConstants.ADD_FITTING_DIALOG,
+        width: sysquePopupConfig.width,
+        height: sysquePopupConfig.height,
+      })
+    );
   }
 }

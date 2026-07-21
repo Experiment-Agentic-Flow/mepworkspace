@@ -94,14 +94,13 @@ describe('BaseApiService', () => {
     // Arrange
     const mockReason = { status: 404 };
     const method = 'GET';
-    
+
     // Act
     const result = service.handleHttpError(mockReason, method, url);
 
     // Assert
     const expectedErrorMessage = `HTTP Exception occurred - HttpError 404\r\nMethod: ${method} - Url: ${url}`;
     const expectedErrorMessageFull = `${expectedErrorMessage}\r\nReason: ${JSON.stringify(mockReason)}`;
-
 
     expect(result).toBe(expectedErrorMessageFull);
   });
@@ -138,7 +137,6 @@ describe('BaseApiService', () => {
   });
 
   it('should handle GET requests with null', async () => {
-
     // Act
     service.get(url, null).catch((error) => {
       // Assert

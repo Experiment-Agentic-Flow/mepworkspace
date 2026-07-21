@@ -44,7 +44,7 @@ describe('DownloadFilesEffects', () => {
     };
 
     const storeStub = {
-      select() { },
+      select() {},
     };
 
     TestBed.configureTestingModule({
@@ -184,7 +184,9 @@ describe('DownloadFilesEffects', () => {
       actions$.next(DownloadFilesActions.fetchLatestProductImage({ productId }));
 
       expect(productDetailsService.getProductDetails).toHaveBeenCalledTimes(1);
-      expect(result).toEqual(DownloadFilesActions.fetchLatestProductImageSuccess({ productDetails: PRODUCT_DETAILS_MOCK }));
+      expect(result).toEqual(
+        DownloadFilesActions.fetchLatestProductImageSuccess({ productDetails: PRODUCT_DETAILS_MOCK })
+      );
     });
     it('should dispatch fetchLatestProductImageFailure on error', () => {
       const productId = 1;

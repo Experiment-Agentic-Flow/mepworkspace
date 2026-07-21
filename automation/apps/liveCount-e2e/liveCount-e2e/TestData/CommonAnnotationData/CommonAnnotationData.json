@@ -134,7 +134,7 @@
   },
   {
     // 24
-    // Scenario: Message from the Annotation Details pannel, annotation not selected. 
+    // Scenario: Message from the Annotation Details pannel, annotation not selected.
     "messageAnnotationNotSelected": "Select any annotation on the drawing to see its style, layer and properties."
   }
 ]

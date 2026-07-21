@@ -37,7 +37,9 @@ export class DataInitializerService {
   }
 
   public InitializeCategoryList(systemName: string): Observable<TabDescription[]> {
-    return from<Promise<TabDescription[]>>(this.messageHandler.sendRequestAsync(GlobalConstants.GetCategories, [systemName]));
+    return from<Promise<TabDescription[]>>(
+      this.messageHandler.sendRequestAsync(GlobalConstants.GetCategories, [systemName])
+    );
   }
 
   public initializeCategoryList(systemName: string): Promise<TabDescription[]> {
@@ -49,14 +51,16 @@ export class DataInitializerService {
   }
 
   public getFolderPath(): Observable<ConfigurationLocationPathPicker> {
-    return from<Promise<ConfigurationLocationPathPicker>>(this.messageHandler.sendRequestAsync(GlobalConstants.OnFolderPickerClick));
+    return from<Promise<ConfigurationLocationPathPicker>>(
+      this.messageHandler.sendRequestAsync(GlobalConstants.OnFolderPickerClick)
+    );
   }
 
   public initializeFittingsList(systemName: string, category: string, isSysQueConnect: boolean): Promise<Item[]> {
     return this.messageHandler.sendRequestAsync(GlobalConstants.GetFittingsBySystemNameAndCategory, [
       systemName,
       category,
-      isSysQueConnect
+      isSysQueConnect,
     ]);
   }
 
@@ -89,10 +93,14 @@ export class DataInitializerService {
   }
 
   public updateClearance(systemName: string, isChecked: boolean) {
-    return from<Promise<any>>(this.messageHandler.sendRequestAsync(GlobalConstants.UpdateIsClearance, [systemName, isChecked]));
+    return from<Promise<any>>(
+      this.messageHandler.sendRequestAsync(GlobalConstants.UpdateIsClearance, [systemName, isChecked])
+    );
   }
 
   public onProcessFittingsOnly(categoryName: string, isChecked: boolean): Observable<void> {
-    return from<Promise<void>>(this.messageHandler.sendRequestAsync(GlobalConstants.ProcessFittingsOnly, [isChecked, categoryName]));
+    return from<Promise<void>>(
+      this.messageHandler.sendRequestAsync(GlobalConstants.ProcessFittingsOnly, [isChecked, categoryName])
+    );
   }
 }

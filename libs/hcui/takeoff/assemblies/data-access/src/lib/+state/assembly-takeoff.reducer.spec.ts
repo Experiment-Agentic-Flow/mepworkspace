@@ -3488,6 +3488,71 @@ describe('AssemblyTakeoffReducer ', () => {
       expect(result.assemblyItems[0].totalQuantity).toBe(20);
     });
 
+    it('should create a stageHeader using the length from the base header and set selectedStageHeader', () => {
+      const testState: AssemblyTakeoffState = {
+        ...state,
+        assemblyCategory: AssemblyCategory.SpecializedWiring,
+        selectedStageItem: {
+          id: 'stage-item-1',
+          category: AssemblyCategory.SpecializedWiring,
+          description: 'Wire',
+        } as any,
+        stageHeaders: {
+          [AssemblyCategory.SpecializedBase]: [
+            {
+              headerKey: 'header-1',
+              assemblyHeaderId: 'base-header',
+              description: 'Base Header',
+              assemblyCategory: AssemblyCategory.SpecializedBase,
+              length: 10,
+              metadata: {
+                createdDate: new Date(),
+              },
+            } as any,
+          ],
+        },
+      };
+
+      const result = assemblyTakeoffReducer(testState, AssemblyAction.specializedStageItemDetailsLoaded({ items: [] }));
+
+      expect(result.selectedStageHeader).toBeTruthy();
+      expect(result.selectedStageHeader.assemblyHeaderId).toBe('stage-item-1');
+      expect(result.selectedStageHeader.length).toBe(10);
+    });
+
+    it('should create a stageHeader using 1 as default value for length if the base header is Count and set selectedStageHeader', () => {
+      const testState: AssemblyTakeoffState = {
+        ...state,
+        assemblyCategory: AssemblyCategory.SpecializedWiring,
+        selectedStageItem: {
+          id: 'stage-item-1',
+          category: AssemblyCategory.SpecializedWiring,
+          description: 'Wire',
+        } as any,
+        stageHeaders: {
+          [AssemblyCategory.SpecializedBase]: [
+            {
+              headerKey: 'header-1',
+              assemblyHeaderId: 'base-header',
+              description: 'Base Header',
+              assemblyCategory: AssemblyCategory.SpecializedBase,
+              count: 10,
+              assemblyType: AssemblyType.Count,
+              metadata: {
+                createdDate: new Date(),
+              },
+            } as any,
+          ],
+        },
+      };
+
+      const result = assemblyTakeoffReducer(testState, AssemblyAction.specializedStageItemDetailsLoaded({ items: [] }));
+
+      expect(result.selectedStageHeader).toBeTruthy();
+      expect(result.selectedStageHeader.assemblyHeaderId).toBe('stage-item-1');
+      expect(result.selectedStageHeader.length).toBe(1);
+    });
+
     it('should create a stageHeader using the numberOfRuns from the base header and set selectedStageHeader', () => {
       const testState: AssemblyTakeoffState = {
         ...state,

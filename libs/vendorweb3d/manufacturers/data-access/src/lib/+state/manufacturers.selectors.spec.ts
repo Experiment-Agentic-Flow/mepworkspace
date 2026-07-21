@@ -13,7 +13,7 @@ describe('Manufacturers Selectors', () => {
         pageNumber: null,
         pageSize: null,
       },
-      loading: false
+      loading: false,
     };
 
     const state = {
@@ -31,15 +31,17 @@ describe('Manufacturers Selectors', () => {
         itemCount: null,
         totalPages: null,
         totalItems: null,
-        items: [{
-          name: 'test', 
-          image: 'test',
-          id: 0
-        }],
+        items: [
+          {
+            name: 'test',
+            image: 'test',
+            id: 0,
+          },
+        ],
         pageNumber: null,
         pageSize: null,
       },
-      loading: false
+      loading: false,
     };
 
     const state = {
@@ -57,15 +59,17 @@ describe('Manufacturers Selectors', () => {
         itemCount: null,
         totalPages: null,
         totalItems: null,
-        items: [{
-          name: 'test', 
-          image: 'test',
-          id: 0
-        }],
+        items: [
+          {
+            name: 'test',
+            image: 'test',
+            id: 0,
+          },
+        ],
         pageNumber: null,
         pageSize: null,
       },
-      loading: false
+      loading: false,
     };
 
     const state = {
@@ -80,7 +84,7 @@ describe('Manufacturers Selectors', () => {
   it('selectManufacturersLoading should select manufacturers loading state', () => {
     const mockManufacturersState: ManufacturersState = {
       manufacturersData: {} as ManufacturersData,
-      loading: true
+      loading: true,
     };
 
     const state = {
@@ -103,7 +107,7 @@ describe('Manufacturers Selectors', () => {
           pageNumber: 3,
           pageSize: null,
         },
-        loading: false
+        loading: false,
       };
 
       const state = {
@@ -115,7 +119,7 @@ describe('Manufacturers Selectors', () => {
       expect(result).toBe(3);
     });
   });
-  
+
   describe('selectManufacturersTotalPages', () => {
     it('should select total pages with fallback to 0', () => {
       const mockManufacturersState: ManufacturersState = {
@@ -127,7 +131,7 @@ describe('Manufacturers Selectors', () => {
           pageNumber: null,
           pageSize: null,
         },
-        loading: false
+        loading: false,
       };
 
       const state = {
@@ -151,7 +155,7 @@ describe('Manufacturers Selectors', () => {
           pageNumber: null,
           pageSize: 60,
         },
-        loading: false
+        loading: false,
       };
 
       const state = {

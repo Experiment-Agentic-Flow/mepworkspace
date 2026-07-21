@@ -31,8 +31,8 @@
  *   (already deleted) are silenced and counted as successes.
  */
 
-import type { Estimates } from "../apis/estimates/estimates";
-import type { Projects } from "../apis/projects/projects";
+import type { Estimates } from '../apis/estimates/estimates';
+import type { Projects } from '../apis/projects/projects';
 
 export interface PurgeResult {
   /** Number of automation estimates/projects successfully deleted. */
@@ -69,8 +69,7 @@ export async function purgeAutomationEstimates(
     allProjects = await projectsApi.listProjects();
   } catch (err) {
     console.warn(
-      `${label} listProjects failed — skipping project sweep: ` +
-        `${err instanceof Error ? err.message : String(err)}`
+      `${label} listProjects failed — skipping project sweep: ` + `${err instanceof Error ? err.message : String(err)}`
     );
     allProjects = [];
   }
@@ -83,7 +82,9 @@ export async function purgeAutomationEstimates(
       console.log(`${label}   Project ${project.id} ("${project.name}"): deleting estimates…`);
       await estimatesApi
         .deleteAllEstimatesForProject(project.id)
-        .then(() => { deleted++; })
+        .then(() => {
+          deleted++;
+        })
         .catch((err) => {
           if (String(err).includes('404') || String(err).includes('not found')) return;
           console.warn(
@@ -95,15 +96,16 @@ export async function purgeAutomationEstimates(
 
       await projectsApi
         .deleteProject(project.id)
-        .then(() => { deleted++; })
+        .then(() => {
+          deleted++;
+        })
         .catch((err) => {
           if (String(err).includes('404') || String(err).includes('PROJECT_DELETED')) {
             deleted++;
             return;
           }
           console.warn(
-            `${label}   deleteProject(${project.id}) failed: ` +
-              `${err instanceof Error ? err.message : String(err)}`
+            `${label}   deleteProject(${project.id}) failed: ` + `${err instanceof Error ? err.message : String(err)}`
           );
           failed++;
         });
@@ -126,16 +128,12 @@ export async function purgeAutomationEstimates(
   }
 
   // Only act on estimates whose project was NOT already handled in Pass 1.
-  const remainingEstimates = allEstimates.filter(
-    (e) => !e.projectId || !handledProjectIds.has(e.projectId)
-  );
+  const remainingEstimates = allEstimates.filter((e) => !e.projectId || !handledProjectIds.has(e.projectId));
 
   if (remainingEstimates.length === 0) {
     console.log(`${label} Pass 2 (estimates): no remaining estimates found.`);
   } else {
-    console.log(
-      `${label} Pass 2 (estimates): found ${remainingEstimates.length} remaining estimate(s) to delete.`
-    );
+    console.log(`${label} Pass 2 (estimates): found ${remainingEstimates.length} remaining estimate(s) to delete.`);
 
     const byProject = new Map<string, string>();
     const orphanEstimateIds: string[] = [];
@@ -152,7 +150,9 @@ export async function purgeAutomationEstimates(
       console.log(`${label}   Deleting estimates + project ${projectId} (e.g. "${sampleName}")…`);
       await estimatesApi
         .deleteAllEstimatesForProject(projectId)
-        .then(() => { deleted++; })
+        .then(() => {
+          deleted++;
+        })
         .catch((err) => {
           console.warn(
             `${label}   deleteAllEstimatesForProject(${projectId}) failed: ` +
@@ -162,15 +162,16 @@ export async function purgeAutomationEstimates(
         });
       await projectsApi
         .deleteProject(projectId)
-        .then(() => { deleted++; })
+        .then(() => {
+          deleted++;
+        })
         .catch((err) => {
           if (String(err).includes('404') || String(err).includes('PROJECT_DELETED')) {
             deleted++;
             return;
           }
           console.warn(
-            `${label}   deleteProject(${projectId}) failed: ` +
-              `${err instanceof Error ? err.message : String(err)}`
+            `${label}   deleteProject(${projectId}) failed: ` + `${err instanceof Error ? err.message : String(err)}`
           );
           failed++;
         });
@@ -179,11 +180,12 @@ export async function purgeAutomationEstimates(
     for (const estimateId of orphanEstimateIds) {
       await estimatesApi
         .deleteEstimate(estimateId)
-        .then(() => { deleted++; })
+        .then(() => {
+          deleted++;
+        })
         .catch((err) => {
           console.warn(
-            `${label}   deleteEstimate(${estimateId}) failed: ` +
-              `${err instanceof Error ? err.message : String(err)}`
+            `${label}   deleteEstimate(${estimateId}) failed: ` + `${err instanceof Error ? err.message : String(err)}`
           );
           failed++;
         });

@@ -26,6 +26,6 @@ const routes: Routes = [{ path: 'dialog/import-schedule-dialog', component: Impo
     RouterModule.forChild(routes),
   ],
   exports: [ImportScheduleComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class ImportScheduleModule {}

@@ -1,6 +1,6 @@
-import { IntegrationTypeEnum } from "@hcworkspace/admin-assist-portal/app";
-import { TransitionStatusEnum } from "./transition-status.enum";
-import { TransitionStepStatusEnum } from "./transition-step-status.enum";
+import { IntegrationTypeEnum } from '@hcworkspace/admin-assist-portal/app';
+import { TransitionStatusEnum } from './transition-status.enum';
+import { TransitionStepStatusEnum } from './transition-step-status.enum';
 
 type WorkflowStep = {
   status: TransitionStatusEnum;
@@ -16,10 +16,7 @@ const createCommonWorkflow = (withChildren = true): WorkflowStep[] => [
   withChildren
     ? {
         status: TransitionStatusEnum.TestingAndValidation,
-        children: [
-          TransitionStepStatusEnum.ProductFileValidation,
-          TransitionStepStatusEnum.BoomiConnectionTesting,
-        ],
+        children: [TransitionStepStatusEnum.ProductFileValidation, TransitionStepStatusEnum.BoomiConnectionTesting],
       }
     : {
         status: TransitionStatusEnum.TestingAndValidation,

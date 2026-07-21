@@ -4,7 +4,8 @@
  */
 
 const OAUTH_ENDPOINT = 'https://stage.id.trimblecloud.com/oauth/token';
-const N8N_WEBHOOK = 'https://flows-webhook.stage.trimble-ai.com/agentic/workflows/v1/webhook/b698bb8f-2bf9-4e88-b061-fc27945f2ae6';
+const N8N_WEBHOOK =
+  'https://flows-webhook.stage.trimble-ai.com/agentic/workflows/v1/webhook/b698bb8f-2bf9-4e88-b061-fc27945f2ae6';
 
 // Token cache (in-memory, persists during skill execution)
 let cachedToken = null;
@@ -18,7 +19,7 @@ function isTokenValid() {
 
   // Add 60s buffer before actual expiry
   const now = Date.now();
-  return now < (tokenExpiry - 60000);
+  return now < tokenExpiry - 60000;
 }
 
 /**
@@ -58,7 +59,7 @@ async function fetchToken(env) {
 
     // Cache token and calculate expiry
     cachedToken = data.access_token;
-    tokenExpiry = Date.now() + (data.expires_in * 1000);
+    tokenExpiry = Date.now() + data.expires_in * 1000;
 
     return cachedToken;
   } catch (error) {
@@ -96,7 +97,7 @@ async function extractDocument(url, env) {
     const response = await fetch(webhookUrl.toString(), {
       method: 'GET',
       headers: {
-        'Authorization': `Bearer ${token}`,
+        Authorization: `Bearer ${token}`,
       },
     });
 
@@ -114,5 +115,5 @@ async function extractDocument(url, env) {
 module.exports = {
   extractDocument,
   getBearerToken,
-  isTokenValid
+  isTokenValid,
 };

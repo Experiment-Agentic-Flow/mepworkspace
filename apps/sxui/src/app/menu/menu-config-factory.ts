@@ -7,7 +7,7 @@ import { menuType } from './menu-type';
   providedIn: 'root',
 })
 export class MenuConfigFactory {
-  constructor(private menuHomeConfig: MenuHomeConfig) { }
+  constructor(private menuHomeConfig: MenuHomeConfig) {}
 
   getMenuOptions(viewType: string) {
     switch (viewType) {

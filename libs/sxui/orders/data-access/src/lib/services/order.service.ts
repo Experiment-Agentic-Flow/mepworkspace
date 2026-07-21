@@ -15,18 +15,21 @@ import {
   UpdateOrderLineView,
   BatchResponse,
   ProcurementPage,
-  Paginated
+  Paginated,
 } from '@hcworkspace/sxui/orders/model';
 import { PROCUREMENT_ORDER_BASE_URI } from '@hcworkspace/sxui/orders/tokens';
 
-const defaultVersion = "v1";
-const secondVersion = "v2";
+const defaultVersion = 'v1';
+const secondVersion = 'v2';
 
 @Injectable({
   providedIn: 'root',
 })
 export class OrderService {
-  constructor(@Inject(PROCUREMENT_ORDER_BASE_URI) private baseUri: string, private httpClient: HttpClient) {}
+  constructor(
+    @Inject(PROCUREMENT_ORDER_BASE_URI) private baseUri: string,
+    private httpClient: HttpClient
+  ) {}
 
   createOrders(createOrdersRequest: CreateOrdersRequest): Observable<CreateOrderResponse> {
     return this.httpClient.post<CreateOrderResponse>(`${this.baseUri}/${secondVersion}/orders`, createOrdersRequest);
@@ -39,7 +42,7 @@ export class OrderService {
   getOrderSummaries(projectId = '', pageNumber = 1, pageSize = 100): Observable<ProcurementPage<OrderSummaryResponse>> {
     const paramsObj: any = { PageNumber: pageNumber.toString(), PageSize: pageSize.toString() };
 
-    if(projectId) {
+    if (projectId) {
       paramsObj.ProjectId = projectId;
     }
 
@@ -50,7 +53,7 @@ export class OrderService {
   }
 
   getOrderLinesByOrderId(orderId: string, pageNumber = 1, pageSize = 100): Observable<Paginated<OrderLineResponse>> {
-    const paramsObj = { PageNumber: pageNumber.toString(), PageSize: pageSize.toString(), OrderId: orderId, };
+    const paramsObj = { PageNumber: pageNumber.toString(), PageSize: pageSize.toString(), OrderId: orderId };
     const searchParams = new URLSearchParams(paramsObj);
 
     const url = `${this.baseUri}/${secondVersion}/orderLines?${searchParams.toString()}`;
@@ -81,16 +84,16 @@ export class OrderService {
       internalNotes: orderResponse.internalNotes,
       erpSync: {
         status: orderResponse.erpSync.status,
-        syncDateTime: (!orderResponse.erpSync.status?.value) ? null : orderResponse.erpSync.syncDateTime,
+        syncDateTime: !orderResponse.erpSync.status?.value ? null : orderResponse.erpSync.syncDateTime,
         //NOTE: without the condition from syncDateTime property the save is not working but in the future we will remove this
         erpJobCode: orderResponse.erpSync.erpJobCode,
         glCode: orderResponse.erpSync.glCode,
-        vendorCode: orderResponse.erpSync.vendorCode
+        vendorCode: orderResponse.erpSync.vendorCode,
       },
       phaseType: orderResponse.phaseType,
       supplierId: orderResponse.supplierId,
       supplierName: orderResponse.supplierName,
-      isDigital: orderResponse.isDigital
+      isDigital: orderResponse.isDigital,
     } as UpdateOrderRequest;
 
     const url = `${this.baseUri}/${secondVersion}/orders/${orderResponse.id}`;
@@ -102,7 +105,7 @@ export class OrderService {
     const items = this.mapOrderLines(orderLineResponse.items);
     const updateOrderLineRequest = {
       orderId: orderId,
-      items: items
+      items: items,
     } as UpdateOrderLinesRequest;
 
     const url = `${this.baseUri}/${secondVersion}/orderLines`;
@@ -113,18 +116,28 @@ export class OrderService {
   sendOrder(order: OrderResponse, contractorName: string) {
     const sendOrderRequest: SendOrderRequest = {
       isDigital: order.isDigital,
-      contractorName
+      contractorName,
     };
-    return this.httpClient.post<boolean>(`${this.baseUri}/${secondVersion}/orders/${order.id}?action=Send`, sendOrderRequest);
+    return this.httpClient.post<boolean>(
+      `${this.baseUri}/${secondVersion}/orders/${order.id}?action=Send`,
+      sendOrderRequest
+    );
   }
 
-  calculateOrderLineTotalPrice(unitPrice: number, uomQuantity: number, newQuantity: number): Observable<CalculateTotalPriceResponse> {
+  calculateOrderLineTotalPrice(
+    unitPrice: number,
+    uomQuantity: number,
+    newQuantity: number
+  ): Observable<CalculateTotalPriceResponse> {
     const request = {
       unitPrice: unitPrice,
       uomQuantity: uomQuantity,
       quantity: newQuantity,
     };
-    return this.httpClient.post<CalculateTotalPriceResponse>(`${this.baseUri}/${secondVersion}/functions/calculatetotalprice`, request);
+    return this.httpClient.post<CalculateTotalPriceResponse>(
+      `${this.baseUri}/${secondVersion}/functions/calculatetotalprice`,
+      request
+    );
   }
 
   private mapOrderLines(orderLines: OrderLineResponse[]): UpdateOrderLineView[] {
@@ -135,8 +148,8 @@ export class OrderService {
         orderLineId: item.id,
         quantity: item.requestPricing.quantity,
         costCode: item.costCode,
-        resolution: item.resolution
-      }
+        resolution: item.resolution,
+      };
 
       updateOrderLine.push(orderLine);
     });
@@ -145,6 +158,6 @@ export class OrderService {
   }
 
   private allPropertiesAreNull(obj: any): boolean {
-    return Object.values(obj).every((val) => val === null || val === "" || val === undefined);
+    return Object.values(obj).every((val) => val === null || val === '' || val === undefined);
   }
 }

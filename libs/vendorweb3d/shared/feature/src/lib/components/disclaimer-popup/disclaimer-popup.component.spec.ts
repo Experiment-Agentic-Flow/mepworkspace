@@ -35,9 +35,7 @@ describe('DisclaimerPopupComponent', () => {
         DisclaimerPopupContentComponent,
       ],
       imports: [DxPopupModule],
-      providers: [{ provide: PopupControlService, useValue: popupControlServiceMock },
-        provideZoneChangeDetection()
-      ],
+      providers: [{ provide: PopupControlService, useValue: popupControlServiceMock }, provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(DisclaimerPopupComponent);

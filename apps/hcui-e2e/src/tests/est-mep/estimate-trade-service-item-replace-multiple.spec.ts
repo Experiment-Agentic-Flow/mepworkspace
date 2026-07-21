@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { test, expect, DEFAULT_TOPAZ_DISCOVERY_API_BASE_URL } from "../../fixtures/index";
+import { test, expect } from "../../fixtures/index";
 import { AllEstimatesPage } from "../../pages/all-estimates.page";
 import { AuditTrailGridPage } from "../../pages/audit-trail-grid.page";
 import { EstimatePage } from "../../pages/estimate.page";
@@ -10,10 +10,6 @@ import { randomUUID } from "crypto";
 import { AUTH_FILE } from "../../auth/constants";
 import { readConnectLicenseId, readUserApplicationSettings } from "../../auth/token-helper";
 import { EstimateWithTakeoffItem } from "../../apis/estimates/estimateWithTakeoffItem";
-import {
-	prepareTradeServiceReplacement,
-	submitReplaceAndReadPayload,
-} from "../../utils/replace-item-helpers";
 
 /**
  * Replace all identical Trade Service rows from audit trail in one action.
@@ -27,15 +23,13 @@ test.describe("Audit trail - Trade Service Replace Item (Multiple identical inst
 
 	let createdLineItemIds: string[] = [];
 	let estimateIdForCleanup: string | undefined;
-	let projectIdForCleanup: string | undefined;
 
 	test.beforeEach(() => {
 		createdLineItemIds = [];
 		estimateIdForCleanup = undefined;
-		projectIdForCleanup = undefined;
 	});
 
-	test.afterEach(async ({ estimatesApi, projectsApi }) => {
+	test.afterEach(async ({ estimatesApi }) => {
 		if (estimateIdForCleanup && createdLineItemIds.length > 0) {
 			const uniqueIds = Array.from(new Set(createdLineItemIds.filter(Boolean)));
 			try {
@@ -62,29 +56,16 @@ test.describe("Audit trail - Trade Service Replace Item (Multiple identical inst
 			}
 		}
 
-		if (projectIdForCleanup) {
-			try {
-				await projectsApi.deleteProject(projectIdForCleanup);
-			} catch (e) {
-				console.warn(
-					`[ReplaceItemTradeServiceItemMultiple] Failed to delete project ${projectIdForCleanup}: ${
-						e instanceof Error ? e.message : String(e)
-					}`
-				);
-			}
-		}
-
 		createdLineItemIds = [];
 		estimateIdForCleanup = undefined;
-		projectIdForCleanup = undefined;
 	});
 
 	test("take off identical Trade Service items, replace one with 'replace identical' checked, and verify all are replaced", async ({
 		page,
 		request,
 		envConfig,
+		sharedTakeoffEstimate,
 		estimatesApi,
-		projectsApi,
 	}) => {
 		const searchTerm = "TP7102";
 		const replaceSearchTerm = "TP7152";
@@ -96,59 +77,33 @@ test.describe("Audit trail - Trade Service Replace Item (Multiple identical inst
 		const licenseId = readConnectLicenseId(AUTH_FILE);
 		const { industry, region, tenant } = readUserApplicationSettings(AUTH_FILE);
 		const customerForestId = `MepWbsCustomerForest_${tenant}_${envConfig.environment}`;
-		const projectName = `E2E-Replace-Multi-${randomUUID()}`;
-		const today = new Date();
-		const dueDate = new Date(today);
-		dueDate.setFullYear(dueDate.getFullYear() + 1);
-
-		const createdProject = await projectsApi.createProject({
-			id: null,
-			name: projectName,
-			description: "Created by automated e2e test — safe to delete",
-			startDate: today.toISOString(),
-			endDate: dueDate.toISOString(),
-			licenseId,
-		});
-		projectIdForCleanup = createdProject.id;
 
 		const estimateWithItemHelper = new EstimateWithTakeoffItem(
 			request,
 			estimatesApi.token,
 			envConfig.estimatesApiBaseUrl ?? envConfig.projectsApiBaseUrl ?? envConfig.baseUrl,
-			envConfig.topazComponentDiscoveryBaseUrl ??
-				envConfig.topazDiscoveryApiBaseUrl ??
-				DEFAULT_TOPAZ_DISCOVERY_API_BASE_URL
+			envConfig.topazComponentDiscoveryBaseUrl ?? envConfig.baseUrl
 		);
 
-		let estimateName = "";
-		let originalItemDescription = "";
-		for (let i = 0; i < callApi; i++) {
-			if (i === 0) {
-				const created = await estimateWithItemHelper.createEstimateWithTradeServiceItem(
-					`Estimate-${randomUUID()}`,
-					createdProject.id,
-					projectName,
-					licenseId,
-					customerForestId,
-					industry,
-					region,
-					searchTerm,
-					count
-				);
+		const created = await estimateWithItemHelper.createEstimateWithTradeServiceItem(
+			`Estimate-${randomUUID()}`,
+			sharedTakeoffEstimate.projectId,
+			sharedTakeoffEstimate.projectName,
+			licenseId,
+			customerForestId,
+			industry,
+			region,
+			searchTerm,
+			count,
+			"NA",
+			"Electrical",
+			callApi
+		);
 
-				estimateName = created.estimate.name;
-				estimateIdForCleanup = created.estimate.id;
-				originalItemDescription = created.lineItem.itemDescription ?? "";
-				createdLineItemIds.push(created.lineItem.id);
-			} else {
-				const lineItem = await estimateWithItemHelper.takeoffTradeServiceItemIntoEstimate(
-					estimateIdForCleanup!,
-					searchTerm,
-					count
-				);
-				createdLineItemIds.push(lineItem.id);
-			}
-		}
+		const estimateName = created.estimate.name;
+		estimateIdForCleanup = created.estimate.id;
+		const originalItemDescription = created.lineItem.itemDescription ?? "";
+		createdLineItemIds = created.lineItems.map((lineItem) => lineItem.id);
 
 		expect(originalItemDescription).toBeTruthy();
 
@@ -175,25 +130,57 @@ test.describe("Audit trail - Trade Service Replace Item (Multiple identical inst
 			}, { timeout: 90_000 })
 			.toBe(callApi);
 
-		await auditTrail.selectRowByDescription(originalItemDescription);
+		await auditTrail.selectFirstRow();
 		const replacePanel = await auditTrail.clickReplaceItem();
 
-		await prepareTradeServiceReplacement({
-			replacePanel,
-			replaceSearchTerm,
-		});
+		await replacePanel.clickSearchTab();
+		await replacePanel.ensureProvider("Trade Service");
+		await replacePanel.search(replaceSearchTerm);
+		await replacePanel.selectFirstResult();
+		await replacePanel.verifySelectedReplacement(replaceSearchTerm);
 
 		// Replace all identical instances from the audit trail.
-		await replacePanel.setReplaceIdenticalItems(true);
+		const replaceIdenticalCheckbox = page.locator("#replaceCheckbox").first();
+		await expect(replaceIdenticalCheckbox).toBeVisible({ timeout: 15_000 });
+		await replaceIdenticalCheckbox.click();
 
-		const { rawPayload, replacementComponent } = await submitReplaceAndReadPayload({
-			page,
-			replacePanel,
-			errorContext: "ReplaceItemTradeServiceItemMultiple",
-		});
+		const replaceLineItemResponse = page.waitForResponse(
+			(resp) =>
+				/\/estimatelineitem\/v1\/[^/]+\/components\/replace/.test(resp.url()) &&
+				resp.request().method() === "POST",
+			{ timeout: 60_000 }
+		);
+
+		await replacePanel.clickReplaceItem();
+
+		const replaceResponse = await replaceLineItemResponse;
+		if (!replaceResponse.ok()) {
+			const body = await replaceResponse.text().catch(() => "<unreadable body>");
+			throw new Error(
+				`[ReplaceItemTradeServiceItemMultiple] POST /estimatelineitem/v1/.../components/replace ` +
+					`returned ${replaceResponse.status()} ${replaceResponse.statusText()} — ${body}`
+			);
+		}
+
+		let rawPayload: Record<string, unknown> | undefined;
+		try {
+			rawPayload = replaceResponse.request().postDataJSON() as Record<string, unknown>;
+		} catch (e) {
+			throw new Error(
+				`[ReplaceItemTradeServiceItemMultiple] Could not parse replace request body as JSON: ${
+					e instanceof Error ? e.message : String(e)
+				}`
+			);
+		}
+		expect(rawPayload, "Replace request must carry a JSON body with a replacementComponent field").toBeTruthy();
+		const replacementComponent = rawPayload?.["replacementComponent"];
+		expect(
+			replacementComponent,
+			"replacementComponent must be present in the replace request payload"
+		).toBeTruthy();
 		expect(rawPayload?.["isReplaceAllInstances"]).toBe(true);
 
-		const rc = replacementComponent;
+		const rc = replacementComponent as Record<string, unknown>;
 
 		await expect(replacePanel.openPanel).toBeHidden({ timeout: 15_000 });
 

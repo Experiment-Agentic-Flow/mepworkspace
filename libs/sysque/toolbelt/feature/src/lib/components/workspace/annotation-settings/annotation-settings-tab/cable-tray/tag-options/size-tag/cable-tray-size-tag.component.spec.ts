@@ -4,8 +4,8 @@
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CableTraySizeTagComponent } from './cable-tray-size-tag.component';
-import { GlobalConstants } from "../../../../../../../constants/global-constants";
-import { ANNOTATION_SETTINGS_FACADE_TOKEN } from "../../../../../../../../../../data-access/src/lib/domain/facades-models/annotation-settings-facade-interface";
+import { GlobalConstants } from '../../../../../../../constants/global-constants';
+import { ANNOTATION_SETTINGS_FACADE_TOKEN } from '../../../../../../../../../../data-access/src/lib/domain/facades-models/annotation-settings-facade-interface';
 import { Annotation, DisplayUnit } from '../../../../../../../models/annotation-settings';
 import { of } from 'rxjs';
 import { CommonModule } from '@angular/common';
@@ -21,10 +21,16 @@ describe('SizeTagComponent', () => {
   let component: CableTraySizeTagComponent;
   let fixture: ComponentFixture<CableTraySizeTagComponent>;
   let xmlAnnotation = new Annotation(GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.SIZE_ANNOTATION_NAME, '2022');
-  let cableTraySizeDataSelection = new Annotation(GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.SIZE_ANNOTATION_NAME, '2022');
+  let cableTraySizeDataSelection = new Annotation(
+    GlobalConstants.CABLE_TRAY_TAB_NAME,
+    GlobalConstants.SIZE_ANNOTATION_NAME,
+    '2022'
+  );
 
   const mockAnnotationSettingsFacade = {
-    getRevitInformationFromStore : jest.fn().mockReturnValue(of({ revitDisplayUnit: DisplayUnit.Metric, revitVersion: '2022'})),
+    getRevitInformationFromStore: jest
+      .fn()
+      .mockReturnValue(of({ revitDisplayUnit: DisplayUnit.Metric, revitVersion: '2022' })),
     getTagDataFromLocalStorageByTagName: jest.fn().mockReturnValue(cableTraySizeDataSelection),
     getOccurrencePropertyByName: jest.fn().mockReturnValue(true),
     getPropertiesPropertyByName: jest.fn().mockReturnValue(true),
@@ -51,13 +57,12 @@ describe('SizeTagComponent', () => {
         MockComponent(SysqueNumberBoxOptionsLineComponent),
         MockComponent(SysqueRadioButtonOptionsLineComponent),
         MockComponent(SysqueCheckboxOptionsLineComponent),
-        MockComponent(SysqueLocationOptionsLineComponent)  
+        MockComponent(SysqueLocationOptionsLineComponent),
       ],
-      imports: [
-        CommonModule
-      ],
-      providers: [{ provide: ANNOTATION_SETTINGS_FACADE_TOKEN, useValue: mockAnnotationSettingsFacade },
-        provideZoneChangeDetection()
+      imports: [CommonModule],
+      providers: [
+        { provide: ANNOTATION_SETTINGS_FACADE_TOKEN, useValue: mockAnnotationSettingsFacade },
+        provideZoneChangeDetection(),
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
@@ -80,7 +85,7 @@ describe('SizeTagComponent', () => {
   });
 
   it('should have a value location placeholder', () => {
-    expect(component.locationPlaceholder).toBe("");
+    expect(component.locationPlaceholder).toBe('');
   });
 
   it('should have a value occurrence label', () => {
@@ -114,7 +119,7 @@ describe('SizeTagComponent', () => {
   it('should have a value offsetItems', () => {
     expect(component.offsetItems).toEqual([
       { label: GlobalConstants.X_OFFSET, value: 0, isMetric: true },
-      { label: GlobalConstants.Y_OFFSET, value: 0, isMetric: true }
+      { label: GlobalConstants.Y_OFFSET, value: 0, isMetric: true },
     ]);
   });
 
@@ -134,9 +139,7 @@ describe('SizeTagComponent', () => {
   });
 
   it('should have a value ignoreStraightsItems', () => {
-    expect(component.ignoreStraightsItems).toEqual([
-      { label: '', value: 0, isMetric: true, minValue: 0 }
-    ]);
+    expect(component.ignoreStraightsItems).toEqual([{ label: '', value: 0, isMetric: true, minValue: 0 }]);
   });
 
   it('should have a value cableTrayElevationDataSelection', () => {
@@ -192,7 +195,7 @@ describe('SizeTagComponent', () => {
   it('should set occurrenceItems', () => {
     // Act
     component.loadData(xmlAnnotation);
-    
+
     // Assert
     expect(component.occurrenceItems).toEqual([
       { label: GlobalConstants.AT_SIZE_CHANGE, isChecked: true },
@@ -238,7 +241,7 @@ describe('SizeTagComponent', () => {
     jest.spyOn(mockAnnotationSettingsFacade, 'setOffsetValueToStorage');
 
     // Act
-    component.onOffsetValueChanged({label: 'test', value: 1});
+    component.onOffsetValueChanged({ label: 'test', value: 1 });
 
     // Assert
     expect(mockAnnotationSettingsFacade.setOffsetValueToStorage).toHaveBeenCalled();
@@ -271,7 +274,7 @@ describe('SizeTagComponent', () => {
     jest.spyOn(mockAnnotationSettingsFacade, 'setIgnoreStraightsValueToStorage');
 
     // Act
-    component.onIgnoreStraightValueChanged({label: 'test', value: 1});
+    component.onIgnoreStraightValueChanged({ label: 'test', value: 1 });
 
     // Assert
     expect(mockAnnotationSettingsFacade.setIgnoreStraightsValueToStorage).toHaveBeenCalled();
@@ -291,14 +294,14 @@ describe('SizeTagComponent', () => {
   it('should call setFittingTagPathValueToStorage', () => {
     // Arrange
     jest.spyOn(mockAnnotationSettingsFacade, 'setFittingTagPathValueToStorage');
-    
+
     // Act
     component.onFittingsLocationValueChanged('test');
 
     // Assert
     expect(mockAnnotationSettingsFacade.setFittingTagPathValueToStorage).toHaveBeenCalled();
   });
-  
+
   it('should call getTagLocationPath', () => {
     // Arrange
     jest.spyOn(mockAnnotationSettingsFacade, 'getTagLocationPath');

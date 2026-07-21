@@ -41,7 +41,7 @@ describe('Environment File Validations', () => {
       const result = validateKeys(testCase.file);
       if (result !== '') {
         fail(result);
-      } 
+      }
     });
   });
 });

@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { expect } from "../fixtures/index";
+import { expect } from '../fixtures/index';
 
 /**
  * Structural type that matches AuditTrailGridPage without importing it,
@@ -17,13 +17,8 @@ export type AuditTrailGridLike = {
       ) => Promise<TResult>;
     };
   };
-  getCellValuesForRow: (
-    description: string,
-    fields: readonly string[]
-  ) => Promise<Record<string, string> | null>;
-  getAllVisibleFieldsForGrid: (
-    scope: "parent" | "detail"
-  ) => Promise<string[]>;
+  getCellValuesForRow: (description: string, fields: readonly string[]) => Promise<Record<string, string> | null>;
+  getAllVisibleFieldsForGrid: (scope: 'parent' | 'detail') => Promise<string[]>;
   getDetailRowCellValuesForRow: (
     description: string,
     fields: readonly string[]
@@ -82,10 +77,7 @@ export async function assertSingleAuditRowMatches(
   await expect
     .poll(
       async () => {
-        const snapshot = await auditTrail.getCellValuesForRow(
-          description,
-          allFields
-        );
+        const snapshot = await auditTrail.getCellValuesForRow(description, allFields);
         if (snapshot === null) return null;
 
         const normalised: Record<string, string | number> = {};
@@ -95,8 +87,7 @@ export async function assertSingleAuditRowMatches(
         for (const field of numericFields) {
           // Empty cell normalises to 0 (mirrors the contract HON-38253 /
           // HON-38322 / HON-38340 use).
-          normalised[field] =
-            snapshot[field] === "" ? 0 : Number(snapshot[field]);
+          normalised[field] = snapshot[field] === '' ? 0 : Number(snapshot[field]);
         }
         return normalised;
       },
@@ -157,28 +148,19 @@ export async function assertRowFieldValuesForDescription(
   await expect
     .poll(
       async () => {
-        const rows = await auditTrail.grid
-          .locator(".dx-data-row")
-          .evaluateAll(
-            (rowEls: Element[], targetField: string) =>
-              rowEls.map((row: Element) => ({
-                description: (
-                  row.querySelector('[data-test-field="itemDescription"]')
-                    ?.textContent ?? ""
-                ).trim(),
-                value: (
-                  row
-                    .querySelector(`[data-test-field="${targetField}"]`)
-                    ?.textContent ?? ""
-                ).trim(),
-              })),
-            fieldName
-          );
+        const rows = await auditTrail.grid.locator('.dx-data-row').evaluateAll(
+          (rowEls: Element[], targetField: string) =>
+            rowEls.map((row: Element) => ({
+              description: (row.querySelector('[data-test-field="itemDescription"]')?.textContent ?? '').trim(),
+              value: (row.querySelector(`[data-test-field="${targetField}"]`)?.textContent ?? '').trim(),
+            })),
+          fieldName
+        );
 
         const matchingValues: number[] = [];
         for (const row of rows) {
           if (row.description === description) {
-            matchingValues.push(row.value === "" ? 0 : Number(row.value));
+            matchingValues.push(row.value === '' ? 0 : Number(row.value));
           }
         }
         // Return a sentinel that carries both the row count and the
@@ -228,23 +210,14 @@ export async function assertRowTextValuesForDescription(
   await expect
     .poll(
       async () => {
-        const rows = await auditTrail.grid
-          .locator(".dx-data-row")
-          .evaluateAll(
-            (rowEls: Element[], targetField: string) =>
-              rowEls.map((row: Element) => ({
-                description: (
-                  row.querySelector('[data-test-field="itemDescription"]')
-                    ?.textContent ?? ""
-                ).trim(),
-                value: (
-                  row
-                    .querySelector(`[data-test-field="${targetField}"]`)
-                    ?.textContent ?? ""
-                ).trim(),
-              })),
-            fieldName
-          );
+        const rows = await auditTrail.grid.locator('.dx-data-row').evaluateAll(
+          (rowEls: Element[], targetField: string) =>
+            rowEls.map((row: Element) => ({
+              description: (row.querySelector('[data-test-field="itemDescription"]')?.textContent ?? '').trim(),
+              value: (row.querySelector(`[data-test-field="${targetField}"]`)?.textContent ?? '').trim(),
+            })),
+          fieldName
+        );
 
         const matchingValues: string[] = [];
         for (const row of rows) {
@@ -278,7 +251,7 @@ export async function assertRowTextValuesForDescription(
  * function directly rather than reaching into the page object.
  */
 export function normalizeCellText(value: string): string {
-  return value.replace(/\s+/g, " ").trim();
+  return value.replace(/\s+/g, ' ').trim();
 }
 
 /**
@@ -298,12 +271,9 @@ export interface FieldDiff {
 }
 
 /** Walk a dot-path into a record, returning `undefined` on any miss. */
-function getByPath(
-  obj: Record<string, unknown>,
-  path: string
-): unknown {
-  return path.split(".").reduce<unknown>((acc, key) => {
-    if (acc == null || typeof acc !== "object") return undefined;
+function getByPath(obj: Record<string, unknown>, path: string): unknown {
+  return path.split('.').reduce<unknown>((acc, key) => {
+    if (acc == null || typeof acc !== 'object') return undefined;
     return (acc as Record<string, unknown>)[key];
   }, obj);
 }
@@ -312,24 +282,18 @@ function getByPath(
  * Flatten a (possibly nested) object into a dot-path map. Arrays and
  * `null` are stored as-is at their path.
  */
-function flattenApiObject(
-  obj: Record<string, unknown>
-): Record<string, unknown> {
+function flattenApiObject(obj: Record<string, unknown>): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   const visit = (value: unknown, prefix: string): void => {
-    if (
-      value == null ||
-      typeof value !== "object" ||
-      Array.isArray(value)
-    ) {
-      if (prefix !== "") out[prefix] = value;
+    if (value == null || typeof value !== 'object' || Array.isArray(value)) {
+      if (prefix !== '') out[prefix] = value;
       return;
     }
     for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
-      visit(v, prefix === "" ? k : `${prefix}.${k}`);
+      visit(v, prefix === '' ? k : `${prefix}.${k}`);
     }
   };
-  visit(obj, "");
+  visit(obj, '');
   return out;
 }
 
@@ -338,8 +302,8 @@ function flattenApiObject(
  * difference between "the API said null" and "the UI rendered numeric zero".
  */
 function looksLikeNullOrZero(text: string): boolean {
-  if (text === "") return true;
-  const stripped = text.replace(/,/g, "");
+  if (text === '') return true;
+  const stripped = text.replace(/,/g, '');
   const num = Number(stripped);
   return Number.isFinite(num) && Math.abs(num) < NUMERIC_TOLERANCE;
 }
@@ -348,13 +312,10 @@ function looksLikeNullOrZero(text: string): boolean {
 export interface DynamicVerifyOpts {
   readonly auditTrail: AuditTrailGridLike;
   readonly apiRecord: Record<string, unknown>;
-  readonly scope: "parent" | "detail";
+  readonly scope: 'parent' | 'detail';
   readonly rowIdentifierValue: string;
   readonly skipFields?: ReadonlySet<string>;
-  readonly derivedFields?: Record<
-    string,
-    (api: Record<string, unknown>) => unknown
-  >;
+  readonly derivedFields?: Record<string, (api: Record<string, unknown>) => unknown>;
   /**
    * Pre-snapshotted cell map for this row. When provided the verifier skips
    * the description-based lookup and uses these cells directly — the correct
@@ -375,9 +336,7 @@ export interface DynamicVerifyOpts {
  * poll iteration so `expect.poll().toEqual([])` surfaces every mismatch
  * in one shot with per-column detail.
  */
-export async function verifyRowAgainstApi(
-  opts: DynamicVerifyOpts
-): Promise<void> {
+export async function verifyRowAgainstApi(opts: DynamicVerifyOpts): Promise<void> {
   const {
     auditTrail,
     apiRecord,
@@ -391,16 +350,10 @@ export async function verifyRowAgainstApi(
   } = opts;
 
   await expect
-    .poll(
-      async () =>
-        (await auditTrail.getAllVisibleFieldsForGrid(scope)).length,
-      {
-        timeout: 30_000,
-        message:
-          `[${contextLabel}] The ${scope} audit-trail grid never rendered ` +
-          `any columns within 30s.`,
-      }
-    )
+    .poll(async () => (await auditTrail.getAllVisibleFieldsForGrid(scope)).length, {
+      timeout: 30_000,
+      message: `[${contextLabel}] The ${scope} audit-trail grid never rendered ` + `any columns within 30s.`,
+    })
     .toBeGreaterThan(0);
 
   const flatApi = flattenApiObject(apiRecord);
@@ -426,15 +379,9 @@ export async function verifyRowAgainstApi(
         const snapshot =
           preSnapshotCells !== undefined
             ? (preSnapshotCells as Record<string, string>)
-            : scope === "parent"
-            ? await auditTrail.getCellValuesForRow(
-                rowIdentifierValue,
-                fieldsToVerify
-              )
-            : await auditTrail.getDetailRowCellValuesForRow(
-                rowIdentifierValue,
-                fieldsToVerify
-              );
+            : scope === 'parent'
+              ? await auditTrail.getCellValuesForRow(rowIdentifierValue, fieldsToVerify)
+              : await auditTrail.getDetailRowCellValuesForRow(rowIdentifierValue, fieldsToVerify);
         if (snapshot === null) return null;
 
         const diffs: FieldDiff[] = [];
@@ -442,7 +389,7 @@ export async function verifyRowAgainstApi(
           const apiValue = Object.prototype.hasOwnProperty.call(flatApi, field)
             ? flatApi[field]
             : getByPath(apiRecord, field);
-          const cellNorm = normalizeCellText(snapshot[field] ?? "");
+          const cellNorm = normalizeCellText(snapshot[field] ?? '');
 
           if (apiValue === undefined) {
             skippedThisIteration.push(field);
@@ -458,32 +405,29 @@ export async function verifyRowAgainstApi(
                 field,
                 apiValue,
                 cellText: cellNorm,
-                reason: "api-null-but-cell-nonzero",
+                reason: 'api-null-but-cell-nonzero',
               });
             }
             comparedThisIteration.push(field);
             continue;
           }
-          if (typeof apiValue === "string") {
+          if (typeof apiValue === 'string') {
             const apiNorm = normalizeCellText(apiValue);
             if (apiNorm !== cellNorm) {
               diffs.push({
                 field,
                 apiValue: apiNorm,
                 cellText: cellNorm,
-                reason: "string-mismatch",
+                reason: 'string-mismatch',
               });
             }
             comparedThisIteration.push(field);
             continue;
           }
-          if (typeof apiValue === "number") {
-            const stripped = cellNorm.replace(/,/g, "");
-            const cellNum = stripped === "" ? 0 : Number(stripped);
-            if (
-              !Number.isFinite(cellNum) ||
-              Math.abs(apiValue - cellNum) > NUMERIC_TOLERANCE
-            ) {
+          if (typeof apiValue === 'number') {
+            const stripped = cellNorm.replace(/,/g, '');
+            const cellNum = stripped === '' ? 0 : Number(stripped);
+            if (!Number.isFinite(cellNum) || Math.abs(apiValue - cellNum) > NUMERIC_TOLERANCE) {
               diffs.push({
                 field,
                 apiValue,
@@ -494,7 +438,7 @@ export async function verifyRowAgainstApi(
             comparedThisIteration.push(field);
             continue;
           }
-          if (typeof apiValue === "boolean") {
+          if (typeof apiValue === 'boolean') {
             skippedThisIteration.push(field);
             continue;
           }
@@ -521,10 +465,10 @@ export async function verifyRowAgainstApi(
       `eligible_after_skip_list=${lastEligibleFields.length}, ` +
       `compared_against_api=${lastComparedFields.length}, ` +
       `skipped_no_comparable_value=${lastSkippedFields.length} ` +
-      `[${lastSkippedFields.join(", ") || "—"}], ` +
+      `[${lastSkippedFields.join(', ') || '—'}], ` +
       `caller_skip_list=${[...skipFields].length} ` +
-      `[${[...skipFields].join(", ")}]. ` +
-      `Compared fields: ${lastComparedFields.join(", ")}.`
+      `[${[...skipFields].join(', ')}]. ` +
+      `Compared fields: ${lastComparedFields.join(', ')}.`
   );
 }
 
@@ -541,23 +485,14 @@ export async function verifyRowAgainstApi(
  * `measureType + quantity` per row, verified against
  * `takeoff-audit-trail-assembly-detail-grid-column-definition.ts:85-102`.
  */
-export const ASSEMBLY_DETAIL_LENGTH_COUNT_DERIVATIONS: Record<
-  string,
-  (api: Record<string, unknown>) => unknown
-> = {
+export const ASSEMBLY_DETAIL_LENGTH_COUNT_DERIVATIONS: Record<string, (api: Record<string, unknown>) => unknown> = {
   length: (api) => {
-    const m =
-      typeof api.measureType === "string" ? api.measureType.toLowerCase() : "";
-    return m === "length" && typeof api.quantity === "number"
-      ? api.quantity
-      : null;
+    const m = typeof api.measureType === 'string' ? api.measureType.toLowerCase() : '';
+    return m === 'length' && typeof api.quantity === 'number' ? api.quantity : null;
   },
   count: (api) => {
-    const m =
-      typeof api.measureType === "string" ? api.measureType.toLowerCase() : "";
-    return m === "count" && typeof api.quantity === "number"
-      ? api.quantity
-      : null;
+    const m = typeof api.measureType === 'string' ? api.measureType.toLowerCase() : '';
+    return m === 'count' && typeof api.quantity === 'number' ? api.quantity : null;
   },
 };
 
@@ -567,11 +502,7 @@ export const ASSEMBLY_DETAIL_LENGTH_COUNT_DERIVATIONS: Record<
  * `priceOrigin` is a boolean checkbox, and `drawingId` is a
  * lookup-resolved display name — none are readable via `.innerText()`.
  */
-export const ASSEMBLY_DETAIL_SKIP_FIELDS: ReadonlySet<string> = new Set([
-  "catalog",
-  "priceOrigin",
-  "drawingId",
-]);
+export const ASSEMBLY_DETAIL_SKIP_FIELDS: ReadonlySet<string> = new Set(['catalog', 'priceOrigin', 'drawingId']);
 
 /** Options accepted by {@link verifyAssemblyDetailChildren}. */
 export interface AssemblyDetailChildrenOpts {
@@ -594,9 +525,7 @@ export interface AssemblyDetailChildrenOpts {
  * verification pattern. Callers are responsible for expanding the parent row
  * and confirming the detail grid is visible before calling this function.
  */
-export async function verifyAssemblyDetailChildren(
-  opts: AssemblyDetailChildrenOpts
-): Promise<void> {
+export async function verifyAssemblyDetailChildren(opts: AssemblyDetailChildrenOpts): Promise<void> {
   const { auditTrail, children, contextLabel } = opts;
 
   const detailSnapshot = await auditTrail.snapshotAllAssemblyDetailRows();
@@ -617,12 +546,10 @@ export async function verifyAssemblyDetailChildren(
     const child = children[i];
     const domRow = detailSnapshot[i];
 
-    const childDescription =
-      typeof child.itemDescription === "string" ? child.itemDescription : "";
+    const childDescription = typeof child.itemDescription === 'string' ? child.itemDescription : '';
     expect(
       childDescription,
-      `[${contextLabel}] API child at index ${i} is missing an ` +
-        `itemDescription. id=${JSON.stringify(child.id)}`
+      `[${contextLabel}] API child at index ${i} is missing an ` + `itemDescription. id=${JSON.stringify(child.id)}`
     ).toBeTruthy();
 
     // Positional sanity: DOM row at index i must describe the same item as
@@ -639,15 +566,12 @@ export async function verifyAssemblyDetailChildren(
     await verifyRowAgainstApi({
       auditTrail,
       apiRecord: child,
-      scope: "detail",
+      scope: 'detail',
       rowIdentifierValue: childDescription,
       preSnapshotCells: domRow.cells,
       skipFields: ASSEMBLY_DETAIL_SKIP_FIELDS,
       derivedFields: ASSEMBLY_DETAIL_LENGTH_COUNT_DERIVATIONS,
-      contextLabel: `${contextLabel}:child[index=${i},id=${
-        typeof child.id === "string" ? child.id : "?"
-      }]`,
+      contextLabel: `${contextLabel}:child[index=${i},id=${typeof child.id === 'string' ? child.id : '?'}]`,
     });
   }
 }
-

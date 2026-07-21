@@ -1,13 +1,13 @@
-import { TestBed } from "@angular/core/testing";
-import { Store } from "@ngrx/store";
-import { EMPTY, ReplaySubject } from "rxjs";
-import { SharedFacade } from "./shared.facade";
+import { TestBed } from '@angular/core/testing';
+import { Store } from '@ngrx/store';
+import { EMPTY, ReplaySubject } from 'rxjs';
+import { SharedFacade } from './shared.facade';
 import { getTestScheduler, hot } from 'jasmine-marbles';
-import { OnCancel, OnSubmit, ResetModal, ShowModal } from "./shared.actions";
-import { sharedQuery } from "./shared.selector";
-import { InfoModal } from "../models/info-modal.model";
+import { OnCancel, OnSubmit, ResetModal, ShowModal } from './shared.actions';
+import { sharedQuery } from './shared.selector';
+import { InfoModal } from '../models/info-modal.model';
 import * as SharedActions from './shared.actions';
-import { provideMockActions } from "@ngrx/effects/testing";
+import { provideMockActions } from '@ngrx/effects/testing';
 
 describe('SharedFacade', () => {
   let actions$: ReplaySubject<any>;
@@ -18,7 +18,7 @@ describe('SharedFacade', () => {
     title: 'Test Title',
     subtitle: 'Test Subtitle',
     width: '500',
-    useEvents: true
+    useEvents: true,
   } as InfoModal;
 
   beforeEach(() => {

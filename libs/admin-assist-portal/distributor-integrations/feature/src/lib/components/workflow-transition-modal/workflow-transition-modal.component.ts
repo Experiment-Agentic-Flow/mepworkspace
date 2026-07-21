@@ -1,25 +1,35 @@
-import { Component, EventEmitter, Input, OnInit, Output } from "@angular/core";
-import { AbstractControl, FormBuilder, FormGroup, Validators } from "@angular/forms";
-import { StateService } from "../../application-services/state.service";
-import { CreateComment, CreateTransition, DistributorOnboardingFacade, IntegrationDetails, IntegrationStatusEnum, PatchOperation, TransitionStatusEnum, workflowByIntegrationType } from "@hcworkspace/admin-assist-portal/distributor-integrations/data-access";
-import { IntegrationTypeEnum, ToastMessageConfig } from "@hcworkspace/admin-assist-portal/app";
-import { take } from "rxjs";
-import { TranslocoService } from "@jsverse/transloco";
-import { OperationEnum } from "../../assets/enums/operation.enum";
-import { WorkflowPipe } from "../../assets/pipes/workflow.pipe";
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { StateService } from '../../application-services/state.service';
+import {
+  CreateComment,
+  CreateTransition,
+  DistributorOnboardingFacade,
+  IntegrationDetails,
+  IntegrationStatusEnum,
+  PatchOperation,
+  TransitionStatusEnum,
+  workflowByIntegrationType,
+} from '@hcworkspace/admin-assist-portal/distributor-integrations/data-access';
+import { IntegrationTypeEnum, ToastMessageConfig } from '@hcworkspace/admin-assist-portal/app';
+import { take } from 'rxjs';
+import { TranslocoService } from '@jsverse/transloco';
+import { OperationEnum } from '../../assets/enums/operation.enum';
+import { WorkflowPipe } from '../../assets/pipes/workflow.pipe';
 
 @Component({
   standalone: false,
   selector: 'mep-workflow-transition',
   templateUrl: './workflow-transition-modal.component.html',
-  styleUrls: ['./workflow-transition-modal.component.scss']
+  styleUrls: ['./workflow-transition-modal.component.scss'],
 })
 export class WorkflowTransitionModalComponent implements OnInit {
   readonly translationBaseSelector = 'distributorIntegrations.workflowTransitionModal';
-  
-  @Input() openModalEvent: EventEmitter<{ operation: OperationEnum, integration: IntegrationDetails }> = new EventEmitter();
+
+  @Input() openModalEvent: EventEmitter<{ operation: OperationEnum; integration: IntegrationDetails }> =
+    new EventEmitter();
   @Output() operationCompleted = new EventEmitter<boolean>();
-  
+
   formGroup: FormGroup;
   title: string = '';
   subtitle: string = '';
@@ -36,13 +46,12 @@ export class WorkflowTransitionModalComponent implements OnInit {
 
   get isInvalid(): boolean {
     return (
-      (this.commentControl?.hasError('required') && this.isFormSubmitted) ||
-      this.commentControl?.hasError('maxlength')
+      (this.commentControl?.hasError('required') && this.isFormSubmitted) || this.commentControl?.hasError('maxlength')
     );
   }
 
   constructor(
-    private formBuilder: FormBuilder, 
+    private formBuilder: FormBuilder,
     private stateService: StateService,
     private translocoService: TranslocoService,
     private distributorOnboardingFacade: DistributorOnboardingFacade
@@ -56,7 +65,7 @@ export class WorkflowTransitionModalComponent implements OnInit {
       this.operation = event?.operation;
       this.integration = event?.integration;
 
-      switch(this.operation) {
+      switch (this.operation) {
         case OperationEnum.PlaceOnHold:
           this.title = this.translocoService.translate(`${this.translationBaseSelector}.placeOnHold`);
           this.subtitle = this.translocoService.translate(`${this.translationBaseSelector}.placeOnHoldMessage`);
@@ -72,10 +81,14 @@ export class WorkflowTransitionModalComponent implements OnInit {
           break;
 
         case OperationEnum.Advance:
-          const currentStep = new WorkflowPipe().transform(this.integration.currentTransitionStatus as TransitionStatusEnum);
+          const currentStep = new WorkflowPipe().transform(
+            this.integration.currentTransitionStatus as TransitionStatusEnum
+          );
 
           this.title = this.translocoService.translate(`${this.translationBaseSelector}.advanceIntegration`);
-          this.subtitle = this.translocoService.translate(`${this.translationBaseSelector}.advanceIntegrationMessage`, { step: currentStep });
+          this.subtitle = this.translocoService.translate(`${this.translationBaseSelector}.advanceIntegrationMessage`, {
+            step: currentStep,
+          });
           this.submitBtnText = this.translocoService.translate(`${this.translationBaseSelector}.advanceIntegration`);
           this.btnColor = 'primary';
           break;
@@ -93,25 +106,25 @@ export class WorkflowTransitionModalComponent implements OnInit {
     this.isFormSubmitted = true;
     this.formControlsValidity();
 
-    if(this.formGroup.valid) {
+    if (this.formGroup.valid) {
       this.isBusy = true;
-    
+
       const request = {
         comment: this.commentControl?.value.trim(),
         integrationId: this.integration.integrationId,
         integrationStatus: this.getStatus(),
       } as CreateComment;
-    
+
       this.distributorOnboardingFacade.createComment(request);
-    
+
       this.distributorOnboardingFacade.isAddCommentSuccess$.pipe(take(1)).subscribe((_) => {
-        if(this.operation === OperationEnum.Advance) {
+        if (this.operation === OperationEnum.Advance) {
           this.markStepCompleted();
         } else {
           this.updateCurrentStep();
         }
       });
-    
+
       this.distributorOnboardingFacade.isAddCommentFailure$.pipe(take(1)).subscribe((_) => {
         this.isBusy = false;
 
@@ -123,7 +136,7 @@ export class WorkflowTransitionModalComponent implements OnInit {
   private getStatus() {
     let status = IntegrationStatusEnum.Completed;
 
-    switch(this.operation) {
+    switch (this.operation) {
       case OperationEnum.PlaceOnHold:
         status = IntegrationStatusEnum.OnHold;
         break;
@@ -167,18 +180,21 @@ export class WorkflowTransitionModalComponent implements OnInit {
     const lastTransition = this.integration.transitions[this.integration.transitions.length - 1];
 
     const request = {
-      op: "add",
-      path: "/IsPaused",
-      value: placeOnHold
+      op: 'add',
+      path: '/IsPaused',
+      value: placeOnHold,
     } as PatchOperation;
-    
+
     this.distributorOnboardingFacade.updateTransition(lastTransition.transitionId, [request]);
-    
+
     this.distributorOnboardingFacade.isModifyTransitionSuccess$.pipe(take(1)).subscribe((_) => {
-      if(this.integration.currentTransitionStatus === TransitionStatusEnum.TestingAndValidation && this.integration.type === IntegrationTypeEnum.Pricing) {
+      if (
+        this.integration.currentTransitionStatus === TransitionStatusEnum.TestingAndValidation &&
+        this.integration.type === IntegrationTypeEnum.Pricing
+      ) {
         const currentSubStep = lastTransition.transitionSteps.find((step) => !step.finishedDateTimeUtc);
 
-        if(currentSubStep) {
+        if (currentSubStep) {
           this.distributorOnboardingFacade.updateTransitionStep(currentSubStep.transitionStepId, [request]);
 
           this.distributorOnboardingFacade.isModifyTransitionStepSuccess$.pipe(take(1)).subscribe((_) => {
@@ -195,7 +211,7 @@ export class WorkflowTransitionModalComponent implements OnInit {
         this.handleSuccess(placeOnHold);
       }
     });
-    
+
     this.distributorOnboardingFacade.isModifyTransitionFailure$.pipe(take(1)).subscribe((_) => {
       this.handleFailure(placeOnHold);
     });
@@ -212,7 +228,7 @@ export class WorkflowTransitionModalComponent implements OnInit {
 
   private handleFailure(placeOnHold: boolean) {
     this.isBusy = false;
-      
+
     const errorMessage = placeOnHold ? 'Failed to place integration on hold.' : 'Failed to resume integration.';
     this.stateService.showToastMessage(new ToastMessageConfig(errorMessage, 'error'));
   }
@@ -243,7 +259,7 @@ export class WorkflowTransitionModalComponent implements OnInit {
     if (isEmpty) {
       return { required: true };
     }
-    
+
     return null;
   }
 }

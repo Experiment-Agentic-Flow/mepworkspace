@@ -91,7 +91,7 @@ describe('TakeoffSelectedReplacementAssemblyGridComponent', () => {
         { provide: HcuiEstimatesApi, useValue: mockHcuiEstimatesApi },
         { provide: AssembliesTakeoffApiService, useValue: mockAssembliesTakeoffApi },
         { provide: AssemblyMapperService, useValue: mockAssemblyMapperService },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 
@@ -466,9 +466,9 @@ describe('TakeoffSelectedReplacementAssemblyGridComponent', () => {
 
   describe('applyLoadingState', () => {
     it('should call beginCustomLoading when show is true and grid instance exists', () => {
-      const mockGridInstance = { 
+      const mockGridInstance = {
         beginCustomLoading: jest.fn(),
-        endCustomLoading: jest.fn()
+        endCustomLoading: jest.fn(),
       };
       component.mepGrid = {
         dxGrid: {
@@ -483,9 +483,9 @@ describe('TakeoffSelectedReplacementAssemblyGridComponent', () => {
     });
 
     it('should call endCustomLoading when show is false and grid instance exists', () => {
-      const mockGridInstance = { 
+      const mockGridInstance = {
         beginCustomLoading: jest.fn(),
-        endCustomLoading: jest.fn()
+        endCustomLoading: jest.fn(),
       };
       component.mepGrid = {
         dxGrid: {

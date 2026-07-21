@@ -12,13 +12,13 @@ import { ChipComponent } from '@hcworkspace/shared/user-interface/mep-chips';
 import {
   defaultDialogOptions,
   MEPDialogOptions,
-  MepDialogService
+  MepDialogService,
 } from '@hcworkspace/shared/user-interface/mep-dialog';
 import {
   addOrRemoveReadOnlyCSS,
   MEPColumnOptions,
   MEPGridComponent,
-  MEPToolbarOptions
+  MEPToolbarOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
@@ -32,7 +32,7 @@ import {
   Pricing,
   ProgressStatusEnum,
   ResolutionEnum,
-  Paginated
+  Paginated,
 } from '@hcworkspace/sxui/orders/model';
 import { DxTooltipComponent } from 'devextreme-angular';
 import { StateService } from '../../application-services/state.service';
@@ -98,7 +98,7 @@ describe('OrderItemsComponent', () => {
           bomLineId: 'bom-line-id-1',
           catalogNumber: 'catalog-number-1',
           componentId: 'component-id-1',
-          catalog: "catalog-1",
+          catalog: 'catalog-1',
           componentName: 'componentName-1',
           id: 'id-1',
           manufacturerName: 'manufacturer-1',
@@ -110,13 +110,13 @@ describe('OrderItemsComponent', () => {
             unitPrice: 10,
             uomQuantity: 1,
             quantity: 10,
-            totalPrice: 100
-          }
+            totalPrice: 100,
+          },
         },
         {
           bomLineId: 'bom-line-id-2',
           catalogNumber: 'catalog-number-2',
-          catalog: "catalog-1",
+          catalog: 'catalog-1',
           componentId: 'component-id-2',
           componentName: 'compnentName-2',
           id: 'id-2',
@@ -129,8 +129,8 @@ describe('OrderItemsComponent', () => {
             unitPrice: 10,
             uomQuantity: 1,
             quantity: 10,
-            totalPrice: 100
-          }
+            totalPrice: 100,
+          },
         },
       ],
       totalItems: 2,
@@ -143,7 +143,7 @@ describe('OrderItemsComponent', () => {
         {
           bomLineId: 'bom-line-id-1',
           catalogNumber: 'catalog-number-1',
-          catalog: "catalog-1",
+          catalog: 'catalog-1',
           componentId: 'component-id-1',
           componentName: 'componentName-1',
           id: 'id-1',
@@ -157,8 +157,8 @@ describe('OrderItemsComponent', () => {
             unitPrice: 10,
             uomQuantity: 1,
             quantity: 10,
-            totalPrice: 100
-          }
+            totalPrice: 100,
+          },
         },
       ],
       totalItems: 1,
@@ -195,7 +195,7 @@ describe('OrderItemsComponent', () => {
         dataField: 'costCode',
       },
       quantity: {
-        dataField: 'requestPricing.quantity'
+        dataField: 'requestPricing.quantity',
       },
       supplierQuantity: {
         dataField: 'responsePricing.quantity',
@@ -249,10 +249,10 @@ describe('OrderItemsComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        TranslocoLocaleModule
+        TranslocoLocaleModule,
       ],
       declarations: [
         OrderItemsComponent,
@@ -271,7 +271,7 @@ describe('OrderItemsComponent', () => {
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: OrderService, useFactory: () => orderServiceStub },
         provideTranslocoLocale(),
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 
@@ -340,7 +340,7 @@ describe('OrderItemsComponent', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
         data: { requestPricing: { [`${columnDefinition.quantity.name}`]: 1 } },
-        column: { dataField: columnDefinition.quantity.dataField, name: columnDefinition.quantity.name  },
+        column: { dataField: columnDefinition.quantity.dataField, name: columnDefinition.quantity.name },
       });
 
       expect(result.visible).toEqual(false);
@@ -580,18 +580,90 @@ describe('OrderItemsComponent', () => {
     let deleteButton: MEPToolbarItem;
 
     [
-      { order: { isDigital: false, status: { value: OrderStatusEnum.Resubmitted }, phaseType: PhaseTypeEnum.Order } as OrderResponse },
-      { order: { isDigital: false, status: { value: OrderStatusEnum.ChangesPending }, phaseType: PhaseTypeEnum.Order } as OrderResponse },
-      { order: { isDigital: false, status: { value: OrderStatusEnum.Submitted }, phaseType: PhaseTypeEnum.Order } as OrderResponse },
-      { order: { isDigital: false, status: { value: OrderStatusEnum.Declined }, phaseType: PhaseTypeEnum.Order } as OrderResponse },
-      { order: { isDigital: false, status: { value: OrderStatusEnum.Draft }, phaseType: PhaseTypeEnum.Order } as OrderResponse },
-      { order: { isDigital: false, status: { value: OrderStatusEnum.Ordered }, phaseType: PhaseTypeEnum.Order } as OrderResponse },
-      { order: { isDigital: false, status: { value: OrderStatusEnum.Resubmitted }, phaseType: PhaseTypeEnum.Quote } as OrderResponse },
-      { order: { isDigital: false, status: { value: OrderStatusEnum.ChangesPending }, phaseType: PhaseTypeEnum.Quote } as OrderResponse },
-      { order: { isDigital: false, status: { value: OrderStatusEnum.Submitted }, phaseType: PhaseTypeEnum.Quote } as OrderResponse },
-      { order: { isDigital: false, status: { value: OrderStatusEnum.Declined }, phaseType: PhaseTypeEnum.Quote } as OrderResponse },
-      { order: { isDigital: false, status: { value: OrderStatusEnum.Draft }, phaseType: PhaseTypeEnum.Quote } as OrderResponse },
-      { order: { isDigital: false, status: { value: OrderStatusEnum.Ordered }, phaseType: PhaseTypeEnum.Quote } as OrderResponse },
+      {
+        order: {
+          isDigital: false,
+          status: { value: OrderStatusEnum.Resubmitted },
+          phaseType: PhaseTypeEnum.Order,
+        } as OrderResponse,
+      },
+      {
+        order: {
+          isDigital: false,
+          status: { value: OrderStatusEnum.ChangesPending },
+          phaseType: PhaseTypeEnum.Order,
+        } as OrderResponse,
+      },
+      {
+        order: {
+          isDigital: false,
+          status: { value: OrderStatusEnum.Submitted },
+          phaseType: PhaseTypeEnum.Order,
+        } as OrderResponse,
+      },
+      {
+        order: {
+          isDigital: false,
+          status: { value: OrderStatusEnum.Declined },
+          phaseType: PhaseTypeEnum.Order,
+        } as OrderResponse,
+      },
+      {
+        order: {
+          isDigital: false,
+          status: { value: OrderStatusEnum.Draft },
+          phaseType: PhaseTypeEnum.Order,
+        } as OrderResponse,
+      },
+      {
+        order: {
+          isDigital: false,
+          status: { value: OrderStatusEnum.Ordered },
+          phaseType: PhaseTypeEnum.Order,
+        } as OrderResponse,
+      },
+      {
+        order: {
+          isDigital: false,
+          status: { value: OrderStatusEnum.Resubmitted },
+          phaseType: PhaseTypeEnum.Quote,
+        } as OrderResponse,
+      },
+      {
+        order: {
+          isDigital: false,
+          status: { value: OrderStatusEnum.ChangesPending },
+          phaseType: PhaseTypeEnum.Quote,
+        } as OrderResponse,
+      },
+      {
+        order: {
+          isDigital: false,
+          status: { value: OrderStatusEnum.Submitted },
+          phaseType: PhaseTypeEnum.Quote,
+        } as OrderResponse,
+      },
+      {
+        order: {
+          isDigital: false,
+          status: { value: OrderStatusEnum.Declined },
+          phaseType: PhaseTypeEnum.Quote,
+        } as OrderResponse,
+      },
+      {
+        order: {
+          isDigital: false,
+          status: { value: OrderStatusEnum.Draft },
+          phaseType: PhaseTypeEnum.Quote,
+        } as OrderResponse,
+      },
+      {
+        order: {
+          isDigital: false,
+          status: { value: OrderStatusEnum.Ordered },
+          phaseType: PhaseTypeEnum.Quote,
+        } as OrderResponse,
+      },
     ].forEach((testData) => {
       it(`should be visible the deleteItem button if the ${testData.order.phaseType} has ${testData.order.status} status and is not digital`, () => {
         const ordersFacade = TestBed.inject(OrdersFacade);
@@ -613,12 +685,48 @@ describe('OrderItemsComponent', () => {
     });
 
     [
-      { order: { isDigital: true, status: { value: OrderStatusEnum.Resubmitted }, phaseType: PhaseTypeEnum.Order } as OrderResponse },
-      { order: { isDigital: true, status: { value: OrderStatusEnum.ChangesPending }, phaseType: PhaseTypeEnum.Order } as OrderResponse },
-      { order: { isDigital: true, status: { value: OrderStatusEnum.Submitted }, phaseType: PhaseTypeEnum.Order } as OrderResponse },
-      { order: { isDigital: true, status: { value: OrderStatusEnum.Resubmitted }, phaseType: PhaseTypeEnum.Quote } as OrderResponse },
-      { order: { isDigital: true, status: { value: OrderStatusEnum.ChangesPending }, phaseType: PhaseTypeEnum.Quote } as OrderResponse },
-      { order: { isDigital: true, status: { value: OrderStatusEnum.Submitted }, phaseType: PhaseTypeEnum.Quote } as OrderResponse },
+      {
+        order: {
+          isDigital: true,
+          status: { value: OrderStatusEnum.Resubmitted },
+          phaseType: PhaseTypeEnum.Order,
+        } as OrderResponse,
+      },
+      {
+        order: {
+          isDigital: true,
+          status: { value: OrderStatusEnum.ChangesPending },
+          phaseType: PhaseTypeEnum.Order,
+        } as OrderResponse,
+      },
+      {
+        order: {
+          isDigital: true,
+          status: { value: OrderStatusEnum.Submitted },
+          phaseType: PhaseTypeEnum.Order,
+        } as OrderResponse,
+      },
+      {
+        order: {
+          isDigital: true,
+          status: { value: OrderStatusEnum.Resubmitted },
+          phaseType: PhaseTypeEnum.Quote,
+        } as OrderResponse,
+      },
+      {
+        order: {
+          isDigital: true,
+          status: { value: OrderStatusEnum.ChangesPending },
+          phaseType: PhaseTypeEnum.Quote,
+        } as OrderResponse,
+      },
+      {
+        order: {
+          isDigital: true,
+          status: { value: OrderStatusEnum.Submitted },
+          phaseType: PhaseTypeEnum.Quote,
+        } as OrderResponse,
+      },
     ].forEach((testData) => {
       it(`should not be visible the deleteItem button if the ${testData.order.phaseType} has ${testData.order.status} status and is digital`, () => {
         const ordersFacade = TestBed.inject(OrdersFacade);
@@ -726,7 +834,7 @@ describe('OrderItemsComponent', () => {
             afterClosed$: dialogConfirmation.asObservable(),
           });
 
-          component.order = {...mockOrder, phaseType: phaseType } as OrderResponse;
+          component.order = { ...mockOrder, phaseType: phaseType } as OrderResponse;
           component.isQuote = phaseType === PhaseTypeEnum.Quote ? true : false;
           component.orderLines = mockOrderLines.items;
 
@@ -774,7 +882,11 @@ describe('OrderItemsComponent', () => {
 
           it('should display a success toast message when line item was successfully deleted', () => {
             isDeleteOrderLineSuccess.next(true);
-            expect(toastService.success).toHaveBeenCalledWith(`Successfully removed the item from the ${phaseType.toLowerCase}`, null, 750);
+            expect(toastService.success).toHaveBeenCalledWith(
+              `Successfully removed the item from the ${phaseType.toLowerCase}`,
+              null,
+              750
+            );
           });
 
           it('should display a error toast message when line item wasn`t successfully deleted', () => {
@@ -784,7 +896,9 @@ describe('OrderItemsComponent', () => {
 
             isDeleteOrderLineFailure.next(true);
 
-            expect(toastService.error).toHaveBeenCalledWith(`The item could not be removed from the ${phaseType.toLowerCase}`);
+            expect(toastService.error).toHaveBeenCalledWith(
+              `The item could not be removed from the ${phaseType.toLowerCase}`
+            );
           });
         });
 
@@ -836,7 +950,7 @@ describe('OrderItemsComponent', () => {
           ordersFacade.isDeleteOrderSuccess$ = isDeleteOrderSuccess.asObservable();
           ordersFacade.isDeleteOrderFailure$ = isDeleteOrderFailure.asObservable();
 
-          component.order = {...mockOrder, phaseType: phaseType } as OrderResponse;
+          component.order = { ...mockOrder, phaseType: phaseType } as OrderResponse;
           component.isQuote = phaseType === PhaseTypeEnum.Quote ? true : false;
           component.orderLines = mockOrderLine.items;
 
@@ -850,7 +964,11 @@ describe('OrderItemsComponent', () => {
 
           isDeleteOrderSuccess.next(true);
 
-          expect(toastService.success).toHaveBeenCalledWith(`The ${phaseType.toLowerCase} was successfully deleted`, null, 800);
+          expect(toastService.success).toHaveBeenCalledWith(
+            `The ${phaseType.toLowerCase} was successfully deleted`,
+            null,
+            800
+          );
         });
 
         it(`should display an error toast message when ${phaseType.toLowerCase} was not successfully deleted`, () => {
@@ -937,7 +1055,7 @@ describe('OrderItemsComponent', () => {
     it('should populate the orderLines with the castCode value from cell', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       const rowUpdateArgs = <any>{
-        newData: { costCode: 'costCodeValue', requestPricing: { } },
+        newData: { costCode: 'costCodeValue', requestPricing: {} },
         oldData: {
           id: 'id-1',
           unitPrice: 100,
@@ -1093,17 +1211,35 @@ describe('OrderItemsComponent', () => {
     [
       {
         orderLines: {
-          items: [{ id: 'id-1',  requestPricing: { quantity: 10, totalPrice: 10 } as Pricing, responsePricing: { quantity: 5, totalPrice: 10 } }],
+          items: [
+            {
+              id: 'id-1',
+              requestPricing: { quantity: 10, totalPrice: 10 } as Pricing,
+              responsePricing: { quantity: 5, totalPrice: 10 },
+            },
+          ],
         } as Paginated<OrderLineResponse>,
       },
       {
         orderLines: {
-          items: [{ id: 'id-1', requestPricing: { quantity: 10, totalPrice: 10 } as Pricing, responsePricing: { quantity: 10, totalPrice: 1 } }],
+          items: [
+            {
+              id: 'id-1',
+              requestPricing: { quantity: 10, totalPrice: 10 } as Pricing,
+              responsePricing: { quantity: 10, totalPrice: 1 },
+            },
+          ],
         } as Paginated<OrderLineResponse>,
       },
       {
         orderLines: {
-          items: [{ id: 'id-1', requestPricing: { quantity: 10, totalPrice: 10 } as Pricing, responsePricing: {  quantity: 5, totalPrice: 100 } }],
+          items: [
+            {
+              id: 'id-1',
+              requestPricing: { quantity: 10, totalPrice: 10 } as Pricing,
+              responsePricing: { quantity: 5, totalPrice: 100 },
+            },
+          ],
         } as Paginated<OrderLineResponse>,
       },
     ].forEach((testData) => {
@@ -1127,17 +1263,35 @@ describe('OrderItemsComponent', () => {
     [
       {
         orderLines: {
-          items: [{ id: 'id-1', requestPricing: { quantity: 10, totalPrice: 10 } as Pricing, responsePricing: { unitPrice: 10, totalPrice: 10 } }],
+          items: [
+            {
+              id: 'id-1',
+              requestPricing: { quantity: 10, totalPrice: 10 } as Pricing,
+              responsePricing: { unitPrice: 10, totalPrice: 10 },
+            },
+          ],
         } as Paginated<OrderLineResponse>,
       },
       {
         orderLines: {
-          items: [{ id: 'id-2', requestPricing: { quantity: 10, totalPrice: 20 } as Pricing, responsePricing: { quantity: 0, totalPrice: 20 } }],
+          items: [
+            {
+              id: 'id-2',
+              requestPricing: { quantity: 10, totalPrice: 20 } as Pricing,
+              responsePricing: { quantity: 0, totalPrice: 20 },
+            },
+          ],
         } as Paginated<OrderLineResponse>,
       },
       {
         orderLines: {
-          items: [{ id: 'id-3', requestPricing: { quantity: 10, totalPrice: 25 } as Pricing, responsePricing: { quantity: 0, totalPrice: 25 } }],
+          items: [
+            {
+              id: 'id-3',
+              requestPricing: { quantity: 10, totalPrice: 25 } as Pricing,
+              responsePricing: { quantity: 0, totalPrice: 25 },
+            },
+          ],
         } as Paginated<OrderLineResponse>,
       },
     ].forEach((testData) => {
@@ -1177,7 +1331,13 @@ describe('OrderItemsComponent', () => {
 
         const fixture = TestBed.createComponent(OrderItemsComponent);
         component = fixture.componentInstance;
-        component.orderLines = [{ id: 'id-1', requestPricing: { quantity: 10, totalPrice: 10 } as Pricing, responsePricing: { quantity: 10, totalPrice: 10 } as Pricing }] as OrderLineResponse[];
+        component.orderLines = [
+          {
+            id: 'id-1',
+            requestPricing: { quantity: 10, totalPrice: 10 } as Pricing,
+            responsePricing: { quantity: 10, totalPrice: 10 } as Pricing,
+          },
+        ] as OrderLineResponse[];
         fixture.detectChanges();
 
         const btnAcceptAllChanges = fixture.debugElement.query(By.css('#btnAcceptAllChanges'));
@@ -1217,7 +1377,13 @@ describe('OrderItemsComponent', () => {
 
       const fixture = TestBed.createComponent(OrderItemsComponent);
       component = fixture.componentInstance;
-      component.orderLines = [{ id: 'id-1', requestPricing: { quantity: 10, totalPrice: 10 } as Pricing, responsePricing: { quantity: 10, totalPrice: 10 } as Pricing }] as OrderLineResponse[];
+      component.orderLines = [
+        {
+          id: 'id-1',
+          requestPricing: { quantity: 10, totalPrice: 10 } as Pricing,
+          responsePricing: { quantity: 10, totalPrice: 10 } as Pricing,
+        },
+      ] as OrderLineResponse[];
       fixture.detectChanges();
 
       const btnAcceptAllChanges = fixture.debugElement.query(By.css('#btnAcceptAllChanges'))
@@ -1231,7 +1397,13 @@ describe('OrderItemsComponent', () => {
 
       const fixture = TestBed.createComponent(OrderItemsComponent);
       component = fixture.componentInstance;
-      component.orderLines = [{ id: 'id-1', requestPricing: { quantity: 10 } as Pricing, responsePricing: { quantity: 10, totalPrice: 10 } as Pricing }] as OrderLineResponse[];
+      component.orderLines = [
+        {
+          id: 'id-1',
+          requestPricing: { quantity: 10 } as Pricing,
+          responsePricing: { quantity: 10, totalPrice: 10 } as Pricing,
+        },
+      ] as OrderLineResponse[];
       fixture.detectChanges();
 
       const btnAcceptAllChanges = fixture.debugElement.query(By.css('#btnAcceptAllChanges'))
@@ -1245,10 +1417,11 @@ describe('OrderItemsComponent', () => {
       ordersFacade.orderLines$ = of({
         items: [
           {
-            id: 'id-1', requestPricing: { quantity: 10, totalPrice: 10 } as Pricing,
+            id: 'id-1',
+            requestPricing: { quantity: 10, totalPrice: 10 } as Pricing,
             responsePricing: { quantity: 10, totalPrice: 0.5 } as Pricing,
-            resolution: ResolutionEnum.NoAction
-          }
+            resolution: ResolutionEnum.NoAction,
+          },
         ],
       } as Paginated<OrderLineResponse>);
 
@@ -1380,7 +1553,11 @@ describe('OrderItemsComponent', () => {
         fixture.detectChanges();
 
         expect(component.syncDateTime).toEqual(undefined);
-        expect(toastService.error).toHaveBeenCalledWith('Purchase Order purchase-order-no-1 sync failed because reason', null, 3000);
+        expect(toastService.error).toHaveBeenCalledWith(
+          'Purchase Order purchase-order-no-1 sync failed because reason',
+          null,
+          3000
+        );
       });
     });
 
@@ -1427,8 +1604,8 @@ describe('OrderItemsComponent', () => {
             unitPrice: 10,
             uomQuantity: 1,
             quantity: 10,
-            totalPrice: 100
-          }
+            totalPrice: 100,
+          },
         },
         {
           bomLineId: 'bom-line-id-2',
@@ -1449,8 +1626,8 @@ describe('OrderItemsComponent', () => {
             unitPrice: 20,
             uomQuantity: 1,
             quantity: 20,
-            totalPrice: 400
-          }
+            totalPrice: 400,
+          },
         },
       ] as OrderLineResponse[]);
 
@@ -1654,9 +1831,9 @@ describe('OrderItemsComponent', () => {
       } with status ${order.status}`, () => {
         event.data = {
           responsePricing: {
-            quantity: 10
-          }
-        }
+            quantity: 10,
+          },
+        };
         component.order = order;
         const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
           .componentInstance as MEPGridComponent;
@@ -2084,16 +2261,8 @@ describe('OrderItemsComponent', () => {
 
             orderSubject.next(order);
 
-            expect(columnOptionSpy.calls.all()[7].args).toEqual([
-              'totalPrice',
-              'caption',
-              'orders.orderItems.price',
-            ]);
-            expect(columnOptionSpy.calls.all()[8].args).toEqual([
-              'quantity',
-              'caption',
-              'orders.orderItems.quantity',
-            ]);
+            expect(columnOptionSpy.calls.all()[7].args).toEqual(['totalPrice', 'caption', 'orders.orderItems.price']);
+            expect(columnOptionSpy.calls.all()[8].args).toEqual(['quantity', 'caption', 'orders.orderItems.quantity']);
           });
 
           it('should call end update', () => {
@@ -2166,7 +2335,7 @@ describe('OrderItemsComponent', () => {
 
       mepGrid = {
         dxGrid: {
-          height: undefined
+          height: undefined,
         },
       } as MEPGridComponent;
     });
@@ -2198,7 +2367,7 @@ describe('OrderItemsComponent', () => {
 
         expect(mepGrid.dxGrid.height).toEqual('450px');
       });
-   })
+    });
 
     it('should set the height of grid to 385px when order is digital and status ChangesPending', () => {
       component.setGridInitialization = mepGrid;
@@ -2210,5 +2379,5 @@ describe('OrderItemsComponent', () => {
 
       expect(mepGrid.dxGrid.height).toEqual('385px');
     });
-  })
+  });
 });

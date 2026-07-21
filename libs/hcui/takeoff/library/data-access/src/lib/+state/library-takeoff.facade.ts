@@ -17,7 +17,7 @@ export class LibraryTakeoffFacade {
   material$: Observable<string>;
   color$: Observable<string>;
   finish$: Observable<string>;
-  
+
   constructor(private store: Store<any>) {
     this.selectedSize$ = this.store.select(LibraryTakeoffQuery.getLibraryTakeoffState).pipe(map((s) => s.itemSize));
   }

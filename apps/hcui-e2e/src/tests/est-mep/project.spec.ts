@@ -1,8 +1,8 @@
-import { test, expect } from "../../fixtures/index";
-import type { ICreateProjectRequest } from "../../core/configuration/types";
-import { readConnectLicenseId } from "../../auth/token-helper";
-import { ProjectsPage } from "../../pages/projects.page";
-import { AUTH_FILE } from "../../auth/constants";
+import { test, expect } from '../../fixtures/index';
+import type { ICreateProjectRequest } from '../../core/configuration/types';
+import { readConnectLicenseId } from '../../auth/token-helper';
+import { ProjectsPage } from '../../pages/projects.page';
+import { AUTH_FILE } from '../../auth/constants';
 
 /**
  * Phase 3 — API-Driven State & Lifecycle: Project CRUD
@@ -42,23 +42,20 @@ test.beforeAll(() => {
   PROJECT_PAYLOAD = {
     id: null,
     name: `E2E Test Project ${RUN_ID}`,
-    description: "Created by automated e2e test — safe to delete",
+    description: 'Created by automated e2e test — safe to delete',
     startDate: today.toISOString(),
     endDate: oneYearFromToday.toISOString(),
     licenseId,
   };
 });
 
-test.describe("Project lifecycle (API)", () => {
+test.describe('Project lifecycle (API)', () => {
   let projectId: string | undefined;
 
   test.beforeEach(async ({ projectsApi }) => {
     const created = await projectsApi.createProject(PROJECT_PAYLOAD);
     if (!created.id) {
-      throw new Error(
-        "[Project.spec] POST /projects succeeded but returned no id. " +
-          "Check the API response shape."
-      );
+      throw new Error('[Project.spec] POST /projects succeeded but returned no id. ' + 'Check the API response shape.');
     }
     projectId = created.id;
   });
@@ -70,17 +67,17 @@ test.describe("Project lifecycle (API)", () => {
     }
   });
 
-  test("GET project returns the created project", async ({ projectsApi }) => {
+  test('GET project returns the created project', async ({ projectsApi }) => {
     const project = await projectsApi.getProject(projectId!);
 
     expect(project.id).toBe(projectId);
-    expect(project.name).toContain("E2E Test Project");
+    expect(project.name).toContain('E2E Test Project');
     expect(project.description).toBe(PROJECT_PAYLOAD.description);
     // The API nests license details; confirm the connect licenseId is reflected.
     expect(project.license).toBeDefined();
   });
 
-  test("created project has the expected date range", async ({ projectsApi }) => {
+  test('created project has the expected date range', async ({ projectsApi }) => {
     const project = await projectsApi.getProject(projectId!);
 
     // The API normalises times to midnight UTC, so compare only the date portion.
@@ -89,7 +86,7 @@ test.describe("Project lifecycle (API)", () => {
   });
 });
 
-test.describe("Project grid listing (API seed + UI)", () => {
+test.describe('Project grid listing (API seed + UI)', () => {
   // Separate tracking variable so this describe block's cleanup is independent
   // from the API-only describe block above.
   let uiProjectId: string | undefined;
@@ -100,10 +97,7 @@ test.describe("Project grid listing (API seed + UI)", () => {
   test.beforeEach(async ({ projectsApi }) => {
     const created = await projectsApi.createProject(PROJECT_PAYLOAD);
     if (!created.id) {
-      throw new Error(
-        "[Project.spec] POST /projects succeeded but returned no id. " +
-          "Check the API response shape."
-      );
+      throw new Error('[Project.spec] POST /projects succeeded but returned no id. ' + 'Check the API response shape.');
     }
     uiProjectId = created.id;
   });
@@ -117,10 +111,7 @@ test.describe("Project grid listing (API seed + UI)", () => {
     }
   });
 
-  test("seeded project is visible in the projects grid", async ({
-    page,
-    projectsApi,
-  }) => {
+  test('seeded project is visible in the projects grid', async ({ page, projectsApi }) => {
     // `page` already carries the authenticated storageState injected by the
     // EstMep-ProjectOwner Playwright project — no manual context setup needed.
     const projectsPage = new ProjectsPage(page);
@@ -130,18 +121,16 @@ test.describe("Project grid listing (API seed + UI)", () => {
     // ── 3. Assert the seeded project appears in the grid ─────────────────────
     // The grid displays: Name, Start Date, End Date, Modification Date,
     // Modified By, Project Ownership. Description is NOT a visible column.
-    await expect(
-      projectsPage.projectByName(PROJECT_PAYLOAD.name)
-    ).toBeVisible({ timeout: 15_000 });
+    await expect(projectsPage.projectByName(PROJECT_PAYLOAD.name)).toBeVisible({ timeout: 15_000 });
 
     // Confirm the Name column header and key column headers are rendered,
     // verifying the grid itself loaded correctly.
-    await expect(projectsPage.gridText("Start Date")).toBeVisible();
-    await expect(projectsPage.gridText("End Date")).toBeVisible();
+    await expect(projectsPage.gridText('Start Date')).toBeVisible();
+    await expect(projectsPage.gridText('End Date')).toBeVisible();
 
     // ── 4. Also verify the project via API to confirm data integrity ──────────
     const project = await projectsApi.getProject(uiProjectId!);
-    expect(project.name).toContain("E2E Test Project");
+    expect(project.name).toContain('E2E Test Project');
     expect(project.description).toBe(PROJECT_PAYLOAD.description);
     expect(project.startDate.slice(0, 10)).toBe(PROJECT_PAYLOAD.startDate.slice(0, 10));
     expect(project.endDate.slice(0, 10)).toBe(PROJECT_PAYLOAD.endDate.slice(0, 10));

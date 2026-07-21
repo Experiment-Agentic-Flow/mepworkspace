@@ -1,4 +1,4 @@
 export interface TextFilterReferences {
-    source: string;
-    identifier: string;
+  source: string;
+  identifier: string;
 }

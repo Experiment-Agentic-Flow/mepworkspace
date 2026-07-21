@@ -31,7 +31,7 @@ $maxMobileWidthResolution: 767px;
 }
 
 @mixin landscape-small {
-  @media only screen and (orientation: landscape),only screen and (max-width: $maxMobileWidthResolution) {
+  @media only screen and (orientation: landscape), only screen and (max-width: $maxMobileWidthResolution) {
     @content;
   }
 }

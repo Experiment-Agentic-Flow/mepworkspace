@@ -3,13 +3,24 @@ import { CUSTOM_ELEMENTS_SCHEMA, Component, OnDestroy, OnInit, Signal, inject } 
 import { FormsModule } from '@angular/forms';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { ActivatedRoute, Params, Router } from '@angular/router';
-import { applyCombinationChanges, ProtectivedeviceEntity, ProtectivedeviceFacade } from '@hcworkspace/electricaldomain/protectivedevice/data-access';
+import {
+  applyCombinationChanges,
+  ProtectivedeviceEntity,
+  ProtectivedeviceFacade,
+} from '@hcworkspace/electricaldomain/protectivedevice/data-access';
 import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@jsverse/transloco';
 import { Store } from '@ngrx/store';
 import { Observable, Subscription } from 'rxjs';
 import { loader } from '../../transloco.scope';
-import { noExternalNavRequired, customerConfigRoute } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
-import { DeviceCombinationEntity, NavigationServiceAction, CircuitProtectionDeviceType } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import {
+  noExternalNavRequired,
+  customerConfigRoute,
+} from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
+import {
+  DeviceCombinationEntity,
+  NavigationServiceAction,
+  CircuitProtectionDeviceType,
+} from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { GainsightHelperService } from 'libs/electricaldomain/common/data-access/src/lib/services/gainsight-helper-service';
 import { ProtectivedeviceSelectorNavigationService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
 import { setupTransloco } from 'libs/electricaldomain/common/data-access/src/lib/transloco.helper';
@@ -51,7 +62,7 @@ export class ProtectivedeviceCombinationComponent implements OnInit, OnDestroy {
     private navigationService: ProtectivedeviceSelectorNavigationService,
     private readonly store: Store<ProtectivedeviceEntity>,
     private gainsightHelperService: GainsightHelperService,
-    private uiConfigReaderService: UiConfigReaderService,
+    private uiConfigReaderService: UiConfigReaderService
   ) {
     this.noExternalNavRequired = this.router.currentNavigation()?.extras?.state?.[noExternalNavRequired] ?? false;
     this.projectId = route.snapshot.paramMap.get('projectId') ?? '';
@@ -66,7 +77,7 @@ export class ProtectivedeviceCombinationComponent implements OnInit, OnDestroy {
     this.deviceCombinationEntity$ = protectivedeviceFacade.deviceCombinationEntity$;
 
     this.isInputEnabledSignal = protectivedeviceFacade.inputEnabledSignal;
-    const configKey = route.snapshot.queryParamMap.get(customerConfigRoute) ?? "";
+    const configKey = route.snapshot.queryParamMap.get(customerConfigRoute) ?? '';
     if (configKey.length > 0) {
       this.uiConfigReaderService.setClientConfiguration(configKey);
     }
@@ -113,11 +124,21 @@ export class ProtectivedeviceCombinationComponent implements OnInit, OnDestroy {
     this.protectivedeviceFacade.removeDevice(this.projectId, this.ownerId, this.locationId, deviceType);
   }
 
-  onUpdateIsExemptFromEarthFaultSelectivityChecks(event: { isExempt: boolean; deviceType: CircuitProtectionDeviceType }): void {
+  onUpdateIsExemptFromEarthFaultSelectivityChecks(event: {
+    isExempt: boolean;
+    deviceType: CircuitProtectionDeviceType;
+  }): void {
     this.protectivedeviceFacade.updateIsExemptFromEarthFaultSelectivityChecks(event.isExempt, event.deviceType);
-  } 
-  
+  }
+
   saveProtectionDevice(projectId: string, protectiveDeviceId: string, locationId: string): void {
-    this.store.dispatch(applyCombinationChanges({ projectId: projectId, ownerId: protectiveDeviceId, locationId: locationId, triggeredFrom:  "Triggered from protective device combination UI" }));
+    this.store.dispatch(
+      applyCombinationChanges({
+        projectId: projectId,
+        ownerId: protectiveDeviceId,
+        locationId: locationId,
+        triggeredFrom: 'Triggered from protective device combination UI',
+      })
+    );
   }
 }

@@ -7,7 +7,10 @@ export interface ValidatorOptions {
 
 const getMaxNetPrice = (unitPrice: number): number => unitPrice * 10;
 
-export function createNetPriceRangeValidator(options: ValidatorOptions, unitPrice?: (data: unknown) => number | undefined) {
+export function createNetPriceRangeValidator(
+  options: ValidatorOptions,
+  unitPrice?: (data: unknown) => number | undefined
+) {
   return (event: ValidationCallbackData): boolean => {
     const unitPriceValue = unitPrice?.(event.data) ?? event.data?.unitPrice;
     if (event.value == null || (unitPriceValue ?? 0) <= 0 || options.shouldSkip?.(event.data)) {

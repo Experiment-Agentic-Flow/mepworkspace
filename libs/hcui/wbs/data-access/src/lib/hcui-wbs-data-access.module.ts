@@ -15,6 +15,6 @@ import { HcuiWbsApiService } from './api-services/hcui-wbs-api.service';
     }),
     EffectsModule.forFeature([WbsEffects]),
   ],
-  providers: [ { provide: HcuiWbsApi, useExisting: HcuiWbsApiService }],
+  providers: [{ provide: HcuiWbsApi, useExisting: HcuiWbsApiService }],
 })
 export class HcuiWbsDataAccessModule {}

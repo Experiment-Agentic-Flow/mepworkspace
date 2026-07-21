@@ -47,7 +47,7 @@ describe('SystemOperationsComponent', () => {
         { provide: LocalStorageService, useValue: localStorageServiceMock },
         { provide: SystemOperationsService, useValue: systemOperationsServiceMock },
         { provide: ChangeDetectorRef, useValue: changeDetectorRefMock },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -107,10 +107,7 @@ describe('SystemOperationsComponent', () => {
     it('should add a storage event listener', () => {
       const addEventListenerSpy = jest.spyOn(window, 'addEventListener');
       component.ngOnInit();
-      expect(addEventListenerSpy).toHaveBeenCalledWith(
-        GlobalConstants.STORAGE,
-        expect.any(Function)
-      );
+      expect(addEventListenerSpy).toHaveBeenCalledWith(GlobalConstants.STORAGE, expect.any(Function));
     });
   });
 

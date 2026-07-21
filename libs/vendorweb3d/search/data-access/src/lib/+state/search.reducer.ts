@@ -130,8 +130,8 @@ export const searchReducer = createReducer(
     selectedSchedule: {
       path: '',
       schedulePath: '',
-      manufProductLine: null
-    }
+      manufProductLine: null,
+    },
   })),
   on(searchActions.loadProducts, (state) => {
     return {
@@ -150,7 +150,7 @@ export const searchReducer = createReducer(
       loading: false,
       items:
         action.mode === SearchLoadTypes.New
-          ? action.products?.items ?? []
+          ? (action.products?.items ?? [])
           : [...state.products.items, ...(action.products?.items ?? [])],
     },
   })),

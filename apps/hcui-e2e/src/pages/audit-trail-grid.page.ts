@@ -2,18 +2,18 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { expect, type Locator, type Page } from "@playwright/test";
-import { BasePage } from "./base.page";
-import { AssemblyTakeoffPanelPage } from "./assembly-takeoff-panel.page";
-import { ReplaceItemPanelPage } from "./replace-item-panel.page";
+import { expect, type Locator, type Page } from '@playwright/test';
+import { BasePage } from './base.page';
+import { AssemblyTakeoffPanelPage } from './assembly-takeoff-panel.page';
+import { ReplaceItemPanelPage } from './replace-item-panel.page';
 import {
   BACKEND_TO_GRID_FIELD,
   BACKEND_TO_GRID_FIELD_AFTER_REPLACE,
   NUMERIC_GRID_FIELDS,
   SETUP_INVARIANT_EXPECTATIONS,
-} from "./audit-trail-fields";
-import type { IEstimateLineItem } from "../core/configuration/types";
-import { normalizeCellText as normalizeCellTextUtil } from "../utils/audit-trail-assertions";
+} from './audit-trail-fields';
+import type { IEstimateLineItem } from '../core/configuration/types';
+import { normalizeCellText as normalizeCellTextUtil } from '../utils/audit-trail-assertions';
 
 /**
  * Traverse a dotted path on an object and return the value, or `undefined`
@@ -24,8 +24,8 @@ import { normalizeCellText as normalizeCellTextUtil } from "../utils/audit-trail
  * partially-populated responses.
  */
 function getDottedField(obj: unknown, path: string): unknown {
-  return path.split(".").reduce<unknown>((acc, key) => {
-    if (acc === null || acc === undefined || typeof acc !== "object") {
+  return path.split('.').reduce<unknown>((acc, key) => {
+    if (acc === null || acc === undefined || typeof acc !== 'object') {
       return undefined;
     }
     return (acc as Record<string, unknown>)[key];
@@ -89,7 +89,7 @@ export interface ParentRowFingerprint {
  *   not represent a finite number.
  */
 export function parseGridNumber(raw: string): number | null {
-  if (raw === "") return 0;
+  if (raw === '') return 0;
   // Detect parenthetical-accounting negatives BEFORE the digit-only
   // strip so the sign survives. We use the trimmed string as the
   // bracket-match anchor (locale formatting can leave leading/
@@ -97,11 +97,10 @@ export function parseGridNumber(raw: string): number | null {
   // original so any leading currency symbol still gets removed by
   // the generic strip below.
   const trimmed = raw.trim();
-  const isAccountingNegative =
-    trimmed.startsWith("(") && trimmed.endsWith(")");
-  const signed = isAccountingNegative ? "-" + raw.replace(/[()]/g, "") : raw;
-  const stripped = signed.replace(/[^\d.\-]/g, "");
-  if (stripped === "" || stripped === "-" || stripped === ".") return null;
+  const isAccountingNegative = trimmed.startsWith('(') && trimmed.endsWith(')');
+  const signed = isAccountingNegative ? '-' + raw.replace(/[()]/g, '') : raw;
+  const stripped = signed.replace(/[^\d.\-]/g, '');
+  if (stripped === '' || stripped === '-' || stripped === '.') return null;
   const n = Number(stripped);
   return Number.isFinite(n) ? n : null;
 }
@@ -157,17 +156,11 @@ export class AuditTrailGridPage extends BasePage {
 
   constructor(page: Page) {
     super(page);
-    this.grid = page.locator("#auditTrailGrid");
-    this.itemDescriptionCells = this.grid.locator(
-      '[data-test-field="itemDescription"]'
-    );
-    this.assemblyDetailGrid = page.locator(
-      "#takeoff-audit-trail-assembly-detail-grid-container"
-    );
-    this.assemblyDetailRows = this.assemblyDetailGrid.locator(".dx-data-row");
-    this.assemblyDetailItemDescriptionCells = this.assemblyDetailGrid.locator(
-      '[data-test-field="itemDescription"]'
-    );
+    this.grid = page.locator('#auditTrailGrid');
+    this.itemDescriptionCells = this.grid.locator('[data-test-field="itemDescription"]');
+    this.assemblyDetailGrid = page.locator('#takeoff-audit-trail-assembly-detail-grid-container');
+    this.assemblyDetailRows = this.assemblyDetailGrid.locator('.dx-data-row');
+    this.assemblyDetailItemDescriptionCells = this.assemblyDetailGrid.locator('[data-test-field="itemDescription"]');
   }
 
   /**
@@ -178,8 +171,7 @@ export class AuditTrailGridPage extends BasePage {
    */
   async goto(): Promise<void> {
     throw new Error(
-      "AuditTrailGridPage is not reachable via direct navigation. " +
-        "Open via EstimatePage.openAuditTrailTab()."
+      'AuditTrailGridPage is not reachable via direct navigation. ' + 'Open via EstimatePage.openAuditTrailTab().'
     );
   }
 
@@ -188,7 +180,7 @@ export class AuditTrailGridPage extends BasePage {
    * before returning the POM.
    */
   async expectVisible(): Promise<void> {
-    await this.grid.waitFor({ state: "visible" });
+    await this.grid.waitFor({ state: 'visible' });
   }
 
   /**
@@ -241,17 +233,12 @@ export class AuditTrailGridPage extends BasePage {
    * @param description - Exact description text of the target row.
    * @param fields - `data-test-field` values to snapshot for the row.
    */
-  async getCellValuesForRow(
-    description: string,
-    fields: readonly string[]
-  ): Promise<Record<string, string> | null> {
+  async getCellValuesForRow(description: string, fields: readonly string[]): Promise<Record<string, string> | null> {
     const rowIndex = await this.findRowIndex(description);
     if (rowIndex < 0) return null;
     const snapshot: Record<string, string> = {};
     for (const field of fields) {
-      const texts = await this.grid
-        .locator(`[data-test-field="${field}"]`)
-        .allInnerTexts();
+      const texts = await this.grid.locator(`[data-test-field="${field}"]`).allInnerTexts();
       if (texts.length === 0 || rowIndex >= texts.length) {
         // Absent column or partially-hydrated row — see the JSDoc on
         // this method for why we return null instead of "" here.
@@ -271,11 +258,9 @@ export class AuditTrailGridPage extends BasePage {
       extraInvariants?: Readonly<Record<string, string | number>>;
     }
   ): Promise<void> {
-    if (!description || typeof description !== "string") {
+    if (!description || typeof description !== 'string') {
       throw new Error(
-        `verifyRowWithFieldMap: description must be a non-empty string. Received: ${JSON.stringify(
-          description
-        )}`
+        `verifyRowWithFieldMap: description must be a non-empty string. Received: ${JSON.stringify(description)}`
       );
     }
 
@@ -289,7 +274,7 @@ export class AuditTrailGridPage extends BasePage {
       const isNumeric = NUMERIC_GRID_FIELDS.has(gridField);
       if (raw === undefined || raw === null) {
         if (isNumeric) continue;
-        expectedTextCells[gridField] = "";
+        expectedTextCells[gridField] = '';
         continue;
       }
       if (isNumeric) {
@@ -307,7 +292,7 @@ export class AuditTrailGridPage extends BasePage {
 
     if (opts?.extraInvariants) {
       for (const [gridField, value] of Object.entries(opts.extraInvariants)) {
-        if (typeof value === "number") {
+        if (typeof value === 'number') {
           if (!Number.isFinite(value)) {
             throw new Error(
               `verifyRowWithFieldMap: extraInvariants["${gridField}"] is ${JSON.stringify(value)} which is not a finite number.`
@@ -489,12 +474,9 @@ export class AuditTrailGridPage extends BasePage {
    *   string, when any present WBS column's cell for the target row
    *   contains a non-empty value, or when row hydration times out.
    */
-  async expectWbsCellsEmpty(
-    lineItem: IEstimateLineItem,
-    opts?: { timeout?: number }
-  ): Promise<void> {
+  async expectWbsCellsEmpty(lineItem: IEstimateLineItem, opts?: { timeout?: number }): Promise<void> {
     const description = lineItem.itemDescription;
-    if (!description || typeof description !== "string") {
+    if (!description || typeof description !== 'string') {
       throw new Error(
         `expectWbsCellsEmpty: lineItem.itemDescription must be a non-empty ` +
           `string for row matching. Received: ${JSON.stringify(description)}. ` +
@@ -507,12 +489,12 @@ export class AuditTrailGridPage extends BasePage {
     // investigation, there are no semantic dataField names
     // (e.g. `phase`, `area`); those are header captions only.
     const wbsDataTestFields = [
-      "workBreakdown1",
-      "workBreakdown2",
-      "workBreakdown3",
-      "workBreakdown4",
-      "workBreakdown5",
-      "workBreakdown6",
+      'workBreakdown1',
+      'workBreakdown2',
+      'workBreakdown3',
+      'workBreakdown4',
+      'workBreakdown5',
+      'workBreakdown6',
     ];
 
     // Determine which WBS columns the grid actually rendered. We
@@ -524,9 +506,7 @@ export class AuditTrailGridPage extends BasePage {
     // suddenly appearing) by treating it as transient.
     const presentFields: string[] = [];
     for (const field of wbsDataTestFields) {
-      const count = await this.grid
-        .locator(`[data-test-field="${field}"]`)
-        .count();
+      const count = await this.grid.locator(`[data-test-field="${field}"]`).count();
       if (count > 0) presentFields.push(field);
     }
 
@@ -541,15 +521,12 @@ export class AuditTrailGridPage extends BasePage {
     // cell must be empty for the row matching `description` when
     // no WBS tag was selected during takeoff.
     const expected: Record<string, string> = {};
-    for (const field of presentFields) expected[field] = "";
+    for (const field of presentFields) expected[field] = '';
 
     await expect
       .poll(
         async () => {
-          const snapshot = await this.getCellValuesForRow(
-            description,
-            presentFields
-          );
+          const snapshot = await this.getCellValuesForRow(description, presentFields);
           // null = row not hydrated yet OR a previously-present
           // column disappeared between presence probe and read.
           // The former is transient and resolves on retry; the
@@ -649,9 +626,7 @@ export class AuditTrailGridPage extends BasePage {
    *   `itemDescription` cell must match (after whitespace
    *   normalisation; same rules as the snapshot helpers).
    */
-  private async scrollAssemblyDetailRowIntoView(
-    description: string
-  ): Promise<void> {
+  private async scrollAssemblyDetailRowIntoView(description: string): Promise<void> {
     // Wait for the detail grid to have AT LEAST ONE rendered row
     // before anything else. `expandRowByDescription` only waits for
     // the detail container to MOUNT — it explicitly does not wait
@@ -667,34 +642,28 @@ export class AuditTrailGridPage extends BasePage {
     // sleeping. The 20s budget covers the worst-case dev-stack
     // latency observed during HON-38420 / HON-38421 development.
     await expect
-      .poll(
-        async () => this.assemblyDetailItemDescriptionCells.count(),
-        {
-          message:
-            `[scrollAssemblyDetailRowIntoView] The assembly detail ` +
-            `grid has no rendered description cells after waiting 20s. ` +
-            `Either the expansion GET ` +
-            `(/v2/assemblylineitem/records/get-assembly-contents) is ` +
-            `still in flight beyond the budget, or the expanded line ` +
-            `item is not an assembly (the master-detail factory ` +
-            `dispatches to a TYPICAL detail grid for non-assembly rows, ` +
-            `which has a different container id and would not match ` +
-            `our scoped locator).`,
-          timeout: 20_000,
-        }
-      )
+      .poll(async () => this.assemblyDetailItemDescriptionCells.count(), {
+        message:
+          `[scrollAssemblyDetailRowIntoView] The assembly detail ` +
+          `grid has no rendered description cells after waiting 20s. ` +
+          `Either the expansion GET ` +
+          `(/v2/assemblylineitem/records/get-assembly-contents) is ` +
+          `still in flight beyond the budget, or the expanded line ` +
+          `item is not an assembly (the master-detail factory ` +
+          `dispatches to a TYPICAL detail grid for non-assembly rows, ` +
+          `which has a different container id and would not match ` +
+          `our scoped locator).`,
+        timeout: 20_000,
+      })
       .toBeGreaterThan(0);
 
     const normalize = AuditTrailGridPage.normalizeCellText;
     const normalizedExpected = normalize(description);
 
-    const initial =
-      await this.assemblyDetailItemDescriptionCells.allInnerTexts();
+    const initial = await this.assemblyDetailItemDescriptionCells.allInnerTexts();
     if (initial.some((t) => normalize(t) === normalizedExpected)) return;
 
-    const scrollable = this.assemblyDetailGrid
-      .locator(".dx-scrollable-container")
-      .first();
+    const scrollable = this.assemblyDetailGrid.locator('.dx-scrollable-container').first();
 
     // Reset to top — a prior caller may have left the scrollable
     // at any offset; starting from a known position guarantees
@@ -708,8 +677,7 @@ export class AuditTrailGridPage extends BasePage {
 
     let lastScrollTop = -1;
     for (let i = 0; i < 50; i++) {
-      const rendered =
-        await this.assemblyDetailItemDescriptionCells.allInnerTexts();
+      const rendered = await this.assemblyDetailItemDescriptionCells.allInnerTexts();
       if (rendered.some((t) => normalize(t) === normalizedExpected)) return;
 
       const currentScrollTop = await scrollable.evaluate((el: HTMLElement) => {
@@ -831,7 +799,7 @@ export class AuditTrailGridPage extends BasePage {
     }
   ): Promise<void> {
     const description = lineItem.itemDescription;
-    if (!description || typeof description !== "string") {
+    if (!description || typeof description !== 'string') {
       throw new Error(
         `verifyRowFromBackend: lineItem.itemDescription must be a non-empty ` +
           `string for row matching. Received: ${JSON.stringify(description)}. ` +
@@ -932,10 +900,8 @@ export class AuditTrailGridPage extends BasePage {
     // resolves to it. The cardinality check above guarantees a
     // single match, so there is no `.first()` ambiguity at this
     // stage — the locator chain points at exactly one row.
-    const parentRow = targetCell.locator(
-      "xpath=ancestor::tr[contains(@class, 'dx-data-row')][1]"
-    );
-    const expandCell = parentRow.locator(".dx-command-expand");
+    const parentRow = targetCell.locator("xpath=ancestor::tr[contains(@class, 'dx-data-row')][1]");
+    const expandCell = parentRow.locator('.dx-command-expand');
     await expect(expandCell, {
       message:
         `[AuditTrailGridPage.expandRowByDescription] Could not find the ` +
@@ -1042,15 +1008,11 @@ export class AuditTrailGridPage extends BasePage {
     const normalize = AuditTrailGridPage.normalizeCellText;
     const normalizedExpected = normalize(description);
     const texts = await this.assemblyDetailItemDescriptionCells.allInnerTexts();
-    const rowIndex = texts.findIndex(
-      (t) => normalize(t) === normalizedExpected
-    );
+    const rowIndex = texts.findIndex((t) => normalize(t) === normalizedExpected);
     if (rowIndex < 0) return null;
     const snapshot: Record<string, string> = {};
     for (const field of fields) {
-      const cellTexts = await this.assemblyDetailGrid
-        .locator(`[data-test-field="${field}"]`)
-        .allInnerTexts();
+      const cellTexts = await this.assemblyDetailGrid.locator(`[data-test-field="${field}"]`).allInnerTexts();
       if (cellTexts.length === 0 || rowIndex >= cellTexts.length) {
         return null;
       }
@@ -1167,27 +1129,22 @@ export class AuditTrailGridPage extends BasePage {
     }>
   > {
     await expect
-      .poll(
-        async () => this.assemblyDetailItemDescriptionCells.count(),
-        {
-          message:
-            `[snapshotAllAssemblyDetailRows] The assembly detail ` +
-            `grid has no rendered description cells after waiting 20s. ` +
-            `Either the expansion GET ` +
-            `(/v2/assemblylineitem/records/get-assembly-contents) is ` +
-            `still in flight beyond the budget, or the expanded line ` +
-            `item is not an assembly (the master-detail factory ` +
-            `dispatches to a TYPICAL detail grid for non-assembly rows, ` +
-            `which has a different container id and would not match ` +
-            `our scoped locator).`,
-          timeout: 20_000,
-        }
-      )
+      .poll(async () => this.assemblyDetailItemDescriptionCells.count(), {
+        message:
+          `[snapshotAllAssemblyDetailRows] The assembly detail ` +
+          `grid has no rendered description cells after waiting 20s. ` +
+          `Either the expansion GET ` +
+          `(/v2/assemblylineitem/records/get-assembly-contents) is ` +
+          `still in flight beyond the budget, or the expanded line ` +
+          `item is not an assembly (the master-detail factory ` +
+          `dispatches to a TYPICAL detail grid for non-assembly rows, ` +
+          `which has a different container id and would not match ` +
+          `our scoped locator).`,
+        timeout: 20_000,
+      })
       .toBeGreaterThan(0);
 
-    const scrollable = this.assemblyDetailGrid
-      .locator(".dx-scrollable-container")
-      .first();
+    const scrollable = this.assemblyDetailGrid.locator('.dx-scrollable-container').first();
 
     await scrollable.evaluate((el: HTMLElement) => {
       el.scrollTop = 0;
@@ -1203,33 +1160,27 @@ export class AuditTrailGridPage extends BasePage {
 
     let lastScrollTop = -1;
     for (let i = 0; i < 50; i++) {
-      const visible: RawRow[] = await this.assemblyDetailRows.evaluateAll(
-        (rows) => {
-          return rows.map((row) => {
-            const ariaAttr = (row as HTMLElement).getAttribute("aria-rowindex");
-            const ariaIdx = ariaAttr ? parseInt(ariaAttr, 10) : -1;
-            const descEl = (row as HTMLElement).querySelector(
-              '[data-test-field="itemDescription"]'
-            );
-            const itemDescription = descEl?.textContent ?? "";
+      const visible: RawRow[] = await this.assemblyDetailRows.evaluateAll((rows) => {
+        return rows.map((row) => {
+          const ariaAttr = (row as HTMLElement).getAttribute('aria-rowindex');
+          const ariaIdx = ariaAttr ? parseInt(ariaAttr, 10) : -1;
+          const descEl = (row as HTMLElement).querySelector('[data-test-field="itemDescription"]');
+          const itemDescription = descEl?.textContent ?? '';
 
-            // Auto-discover every data-test-field rendered on this
-            // row. Each unique attribute value is one column; the
-            // cell's text is the column's value for this row.
-            const cells: Record<string, string> = {};
-            const fieldEls = (row as HTMLElement).querySelectorAll(
-              "[data-test-field]"
-            );
-            fieldEls.forEach((el) => {
-              const f = (el as HTMLElement).getAttribute("data-test-field");
-              if (f !== null && !(f in cells)) {
-                cells[f] = el.textContent ?? "";
-              }
-            });
-            return { ariaIdx, itemDescription, cells };
+          // Auto-discover every data-test-field rendered on this
+          // row. Each unique attribute value is one column; the
+          // cell's text is the column's value for this row.
+          const cells: Record<string, string> = {};
+          const fieldEls = (row as HTMLElement).querySelectorAll('[data-test-field]');
+          fieldEls.forEach((el) => {
+            const f = (el as HTMLElement).getAttribute('data-test-field');
+            if (f !== null && !(f in cells)) {
+              cells[f] = el.textContent ?? '';
+            }
           });
-        }
-      );
+          return { ariaIdx, itemDescription, cells };
+        });
+      });
 
       for (const v of visible) {
         if (v.ariaIdx > 0 && !collected.has(v.ariaIdx)) {
@@ -1237,12 +1188,10 @@ export class AuditTrailGridPage extends BasePage {
         }
       }
 
-      const currentScrollTop = await scrollable.evaluate(
-        (el: HTMLElement) => {
-          el.scrollTop += 200;
-          return el.scrollTop;
-        }
-      );
+      const currentScrollTop = await scrollable.evaluate((el: HTMLElement) => {
+        el.scrollTop += 200;
+        return el.scrollTop;
+      });
 
       if (currentScrollTop === lastScrollTop) break;
       lastScrollTop = currentScrollTop;
@@ -1297,48 +1246,27 @@ export class AuditTrailGridPage extends BasePage {
    * ```
    */
   async findParentRowIndex(fingerprint: ParentRowFingerprint): Promise<number> {
-    const rows = await this.grid
-      .locator(".dx-data-row")
-      .evaluateAll((rowEls: Element[]) =>
-        rowEls.map((row) => ({
-          description: (
-            row
-              .querySelector('[data-test-field="itemDescription"]')
-              ?.textContent ?? ""
-          ).trim(),
-          catalog: (
-            row.querySelector('[data-test-field="catalog"]')?.textContent ?? ""
-          ).trim(),
-          count: (
-            row.querySelector('[data-test-field="count"]')?.textContent ?? ""
-          ).trim(),
-          drawingId: (
-            row.querySelector('[data-test-field="drawingId"]')?.textContent ??
-            ""
-          ).trim(),
-        }))
-      );
+    const rows = await this.grid.locator('.dx-data-row').evaluateAll((rowEls: Element[]) =>
+      rowEls.map((row) => ({
+        description: (row.querySelector('[data-test-field="itemDescription"]')?.textContent ?? '').trim(),
+        catalog: (row.querySelector('[data-test-field="catalog"]')?.textContent ?? '').trim(),
+        count: (row.querySelector('[data-test-field="count"]')?.textContent ?? '').trim(),
+        drawingId: (row.querySelector('[data-test-field="drawingId"]')?.textContent ?? '').trim(),
+      }))
+    );
 
     for (let i = rows.length - 1; i >= 0; i--) {
-      const description = AuditTrailGridPage.normalizeCellText(
-        rows[i].description
-      );
+      const description = AuditTrailGridPage.normalizeCellText(rows[i].description);
       const catalog = AuditTrailGridPage.normalizeCellText(rows[i].catalog);
       const drawingId = AuditTrailGridPage.normalizeCellText(rows[i].drawingId);
-      const count =
-        rows[i].count === "" ? 0 : Number(rows[i].count.replace(/,/g, ""));
+      const count = rows[i].count === '' ? 0 : Number(rows[i].count.replace(/,/g, ''));
 
-      const descriptionMatch =
-        description ===
-        AuditTrailGridPage.normalizeCellText(fingerprint.description);
+      const descriptionMatch = description === AuditTrailGridPage.normalizeCellText(fingerprint.description);
       const catalogMatch = catalog === fingerprint.catalog;
       const countMatch = Number.isFinite(count) && count === fingerprint.count;
-      const drawingMatch =
-        !fingerprint.requiresDrawing ||
-        (drawingId !== "" && drawingId !== "No drawing");
+      const drawingMatch = !fingerprint.requiresDrawing || (drawingId !== '' && drawingId !== 'No drawing');
 
-      if (descriptionMatch && catalogMatch && countMatch && drawingMatch)
-        return i;
+      if (descriptionMatch && catalogMatch && countMatch && drawingMatch) return i;
     }
     return -1;
   }
@@ -1369,14 +1297,12 @@ export class AuditTrailGridPage extends BasePage {
    *     `[data-test-field]` attribute. That's fine — we only want
    *     the set of unique values.
    */
-  async getAllVisibleFieldsForGrid(
-    scope: "parent" | "detail"
-  ): Promise<string[]> {
-    const root = scope === "parent" ? this.grid : this.assemblyDetailGrid;
+  async getAllVisibleFieldsForGrid(scope: 'parent' | 'detail'): Promise<string[]> {
+    const root = scope === 'parent' ? this.grid : this.assemblyDetailGrid;
     return root.evaluate((rootEl: Element) => {
       const fields = new Set<string>();
-      rootEl.querySelectorAll("[data-test-field]").forEach((el) => {
-        const f = el.getAttribute("data-test-field");
+      rootEl.querySelectorAll('[data-test-field]').forEach((el) => {
+        const f = el.getAttribute('data-test-field');
         if (f) fields.add(f);
       });
       return Array.from(fields);
@@ -1421,10 +1347,8 @@ export class AuditTrailGridPage extends BasePage {
     //   of the `data-test-field="itemDescription"` cell that
     //   `rowByDescription` resolves. Walking by `hasText` finds the
     //   correct row in both DevExtreme layouts.
-    const row = this.grid
-      .locator(".dx-data-row")
-      .filter({ hasText: description });
-    await expect(row.first(), {
+    const row = this.grid.locator('.dx-data-row').filter({ hasText: description });
+    await expect(row, {
       message:
         `Could not find an audit-trail row whose textContent includes ` +
         `"${description}". The row must exist before it can be selected ` +
@@ -1434,7 +1358,24 @@ export class AuditTrailGridPage extends BasePage {
 
     // `.first()` keeps the chain strict-mode safe in the rare case the
     // user pairs a deliberately-non-unique description with this helper.
-    await row.first().locator(".dx-command-select").first().click();
+    await row.first().locator('.dx-command-select').first().click();
+  }
+
+  /**
+   * Select the first visible data row in the audit-trail grid.
+   *
+   * Useful in flows where duplicate descriptions are expected and the
+   * test intentionally targets the first rendered row.
+   */
+  async selectFirstRow(): Promise<void> {
+    const firstRow = this.grid.locator('.dx-data-row').first();
+    await expect(firstRow, {
+      message:
+        'Could not find any audit-trail data row to select. Ensure the ' +
+        'takeoff has completed and the grid has rendered rows first.',
+    }).toBeVisible({ timeout: 15_000 });
+
+    await firstRow.locator('.dx-command-select').first().click();
   }
 
   /**
@@ -1474,15 +1415,15 @@ export class AuditTrailGridPage extends BasePage {
    * the returned POM exactly as they would for a create flow.
    */
   async clickEditAssembly(): Promise<AssemblyTakeoffPanelPage> {
-    const editButton = this.page.locator("#editAssemblyDesignationOrTypical");
+    const editButton = this.page.locator('#editAssemblyDesignationOrTypical');
     await expect(editButton, {
       message:
-        "Audit-trail Edit toolbar button never enabled. The toolbar gates " +
-        "the button on `isEditButtonDisabled(selectedRows)` — a row must " +
-        "be selected (via the leftmost row-selector cell) AND it must be " +
-        "an editable assembly row (not a typical / not a designation that " +
-        "requires the unable-to-edit popup). Select a row via " +
-        "selectRowByDescription() before calling clickEditAssembly().",
+        'Audit-trail Edit toolbar button never enabled. The toolbar gates ' +
+        'the button on `isEditButtonDisabled(selectedRows)` — a row must ' +
+        'be selected (via the leftmost row-selector cell) AND it must be ' +
+        'an editable assembly row (not a typical / not a designation that ' +
+        'requires the unable-to-edit popup). Select a row via ' +
+        'selectRowByDescription() before calling clickEditAssembly().',
     }).toBeEnabled({ timeout: 10_000 });
     await editButton.click();
 
@@ -1521,8 +1462,8 @@ export class AuditTrailGridPage extends BasePage {
       extraInvariants?: Readonly<Record<string, string | number>>;
     }
   ): Promise<void> {
-    const description = payload["itemDescription"];
-    if (!description || typeof description !== "string") {
+    const description = payload['itemDescription'];
+    if (!description || typeof description !== 'string') {
       throw new Error(
         `verifyRowAfterReplace: payload.itemDescription must be a non-empty ` +
           `string for row matching. Received: ${JSON.stringify(description)}. ` +
@@ -1532,9 +1473,7 @@ export class AuditTrailGridPage extends BasePage {
 
     const mergedExtraInvariants = {
       ...(opts?.extraInvariants ?? {}),
-      ...(opts?.expectedCount !== undefined
-        ? { count: opts.expectedCount }
-        : {}),
+      ...(opts?.expectedCount !== undefined ? { count: opts.expectedCount } : {}),
     };
 
     return this.verifyRowWithFieldMap(
@@ -1549,14 +1488,14 @@ export class AuditTrailGridPage extends BasePage {
   }
 
   async clickReplaceItem(): Promise<ReplaceItemPanelPage> {
-    const replaceButton = this.page.locator("#replace");
+    const replaceButton = this.page.locator('#replace');
     await expect(replaceButton, {
       message:
-        "Audit-trail Replace toolbar button never enabled. The toolbar gates " +
-        "the button on `isReplaceButtonDisabled(selectedRows)` — a row must " +
-        "be selected (via the leftmost row-selector cell) AND it must be " +
-        "a replaceable item row. Select a row via " +
-        "selectRowByDescription() before calling clickReplaceItem().",
+        'Audit-trail Replace toolbar button never enabled. The toolbar gates ' +
+        'the button on `isReplaceButtonDisabled(selectedRows)` — a row must ' +
+        'be selected (via the leftmost row-selector cell) AND it must be ' +
+        'a replaceable item row. Select a row via ' +
+        'selectRowByDescription() before calling clickReplaceItem().',
     }).toBeEnabled({ timeout: 10_000 });
     await replaceButton.click();
 

@@ -1,10 +1,10 @@
-import { TestBed } from "@angular/core/testing";
-import { SxuiProjectsActions, SxuiProjectsFacade } from "@hcworkspace/sxui/procurement-projects/data-access";
-import { provideMockActions } from "@ngrx/effects/testing";
-import { provideMockStore } from "@ngrx/store/testing";
-import { MockService } from "ng-mocks";
-import { EMPTY, of, Subject } from "rxjs";
-import { BomDetailsResolverService } from "./bom-details-resolver.service";
+import { TestBed } from '@angular/core/testing';
+import { SxuiProjectsActions, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { provideMockStore } from '@ngrx/store/testing';
+import { MockService } from 'ng-mocks';
+import { EMPTY, of, Subject } from 'rxjs';
+import { BomDetailsResolverService } from './bom-details-resolver.service';
 
 describe('BomDetailsResolverService', () => {
   let actions$: Subject<any>;

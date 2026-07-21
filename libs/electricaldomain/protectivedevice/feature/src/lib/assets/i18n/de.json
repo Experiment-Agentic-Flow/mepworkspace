@@ -1,29 +1,29 @@
 {
-    "general":{
-        "cancel": "Abbrechen",
-        "select": "Auswählen",
-        "showMore": "Mehr anzeigen",
-        "countShow": "Anzeigen {{current}} von {{total}}",
-        "auto": "Automatisch"
-    },
-    "selector":{
-        "title": "Schutzgeräte-Auswahl",
-        "category": "Kategorie",
-        "manufacturer": "Hersteller",
-        "family": "Familie",
-        "type": "Typ",
-        "protection": "Schutz",
-        "rating" : "Nennstrom (A)",
-        "filters" : "Filter",
-        "clearFilters": "Alle Filter löschen",
-        "currentSelection": "Aktuelle Auswahl",
-        "results": "Ergebnisse"
-    },
-    "combination":{
-        "title": "Schutzgerätekombination"
-    },
-    "window" :{
-        "applyBtn": "Anwenden",
-        "applyingState": "Anwenden"
-    }
+  "general": {
+    "cancel": "Abbrechen",
+    "select": "Auswählen",
+    "showMore": "Mehr anzeigen",
+    "countShow": "Anzeigen {{current}} von {{total}}",
+    "auto": "Automatisch"
+  },
+  "selector": {
+    "title": "Schutzgeräte-Auswahl",
+    "category": "Kategorie",
+    "manufacturer": "Hersteller",
+    "family": "Familie",
+    "type": "Typ",
+    "protection": "Schutz",
+    "rating": "Nennstrom (A)",
+    "filters": "Filter",
+    "clearFilters": "Alle Filter löschen",
+    "currentSelection": "Aktuelle Auswahl",
+    "results": "Ergebnisse"
+  },
+  "combination": {
+    "title": "Schutzgerätekombination"
+  },
+  "window": {
+    "applyBtn": "Anwenden",
+    "applyingState": "Anwenden"
+  }
 }

@@ -119,9 +119,7 @@ describe('SearchFacade', () => {
     it('should dispatch loadProductSuggestions action with searchWords', () => {
       const searchWords = 'test query';
       searchFacade.loadProductSuggestions(searchWords);
-      expect(store.dispatch).toHaveBeenCalledWith(
-        SearchActions.loadProductSuggestions({ searchWords })
-      );
+      expect(store.dispatch).toHaveBeenCalledWith(SearchActions.loadProductSuggestions({ searchWords }));
     });
   });
 

@@ -1,7 +1,4 @@
-import {
-  ProtectivedevicePartialState,
-  initialProtectivedeviceState,
-} from './protectivedevice.reducer';
+import { ProtectivedevicePartialState, initialProtectivedeviceState } from './protectivedevice.reducer';
 import * as ProtectivedeviceSelectors from './protectivedevice.selectors';
 
 describe('Protectivedevice Selectors', () => {
@@ -11,10 +8,10 @@ describe('Protectivedevice Selectors', () => {
 
   beforeEach(() => {
     state = {
-      protectivedevice: { ...initialProtectivedeviceState, loaded: true }
+      protectivedevice: { ...initialProtectivedeviceState, loaded: true },
     };
   });
- 
+
   it('loaded() should return the current "loaded" status', () => {
     const result = ProtectivedeviceSelectors.loaded(state);
 
