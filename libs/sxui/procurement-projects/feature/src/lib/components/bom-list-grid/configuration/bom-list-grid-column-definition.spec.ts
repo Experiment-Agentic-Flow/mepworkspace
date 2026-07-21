@@ -10,13 +10,11 @@ describe('BomListGridColumnDefinition', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
-      providers: [
-        BomListGridColumnDefinition,
-      ],
+      providers: [BomListGridColumnDefinition],
     });
   });
 

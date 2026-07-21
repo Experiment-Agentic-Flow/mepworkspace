@@ -57,9 +57,10 @@ export class ProductPopupFilesComponent implements OnInit, OnDestroy, OnChanges 
       this.dataGrid?.instance.clearSelection();
     });
 
-    this.icon = (this.hasBasicAccess || this.hasExtendedAccess)
-      ? '/assets/images/icons/list-alt-add-24.svg'
-      : '/assets/images/icons/download-list-no-access-icon.svg';
+    this.icon =
+      this.hasBasicAccess || this.hasExtendedAccess
+        ? '/assets/images/icons/list-alt-add-24.svg'
+        : '/assets/images/icons/download-list-no-access-icon.svg';
   }
 
   ngOnChanges({ isAltchaStatusVisible }: SimpleChanges): void {

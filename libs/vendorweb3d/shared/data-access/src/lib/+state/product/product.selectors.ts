@@ -9,5 +9,5 @@ export const selectProductDetailsLoading = createSelector(selectProductState, (s
 
 export const productQuery = {
   selectProductDetails,
-  selectProductDetailsLoading
+  selectProductDetailsLoading,
 };

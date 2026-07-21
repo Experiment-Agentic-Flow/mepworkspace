@@ -33,7 +33,9 @@ describe('AssembliesContentProviderFactory', () => {
     trimbleLibraryContentProvider = MockService(TrimbleLibraryContentProvider);
     trimbleLibraryAssembliesContentProvider = MockService(TrimbleLibraryAssembliesContentProvider);
     trimbleLibraryWorkbenchAssembliesContentProvider = MockService(TrimbleLibraryWorkbenchAssembliesContentProvider);
-    trimbleLibrarySeededWorkbenchAssembliesContentProvider = MockService(TrimbleLibrarySeededWorkbenchAssembliesContentProvider);
+    trimbleLibrarySeededWorkbenchAssembliesContentProvider = MockService(
+      TrimbleLibrarySeededWorkbenchAssembliesContentProvider
+    );
 
     TestBed.configureTestingModule({
       providers: [
@@ -110,5 +112,4 @@ describe('AssembliesContentProviderFactory', () => {
       });
     });
   });
-
 });

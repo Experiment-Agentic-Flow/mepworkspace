@@ -5,11 +5,11 @@
 // spec: specs/est-mep-estimate-item-takeoff-with-drawing.md
 // seed: src/tests/est-mep/drawing-seed.spec.ts
 
-import { test, expect } from "../../fixtures/index";
-import { AllEstimatesPage } from "../../pages/all-estimates.page";
-import { EstimatePage } from "../../pages/estimate.page";
-import { GraphicalTakeoffCanvasPage } from "../../pages/graphical-takeoff-canvas.page";
-import { generateRunId } from "../../utils/run-id";
+import { test, expect } from '../../fixtures/index';
+import { AllEstimatesPage } from '../../pages/all-estimates.page';
+import { EstimatePage } from '../../pages/estimate.page';
+import { GraphicalTakeoffCanvasPage } from '../../pages/graphical-takeoff-canvas.page';
+import { generateRunId } from '../../utils/run-id';
 
 /**
  * HON-38763 � Estimate Item Takeoff on a drawing-bearing estimate (UI),
@@ -20,7 +20,7 @@ import { generateRunId } from "../../utils/run-id";
  * This differs from the non-canvas panel flow (/estimatelineitem/v1/{id}/components/create).
  * We intercept the orchestrator endpoint and poll the audit trail for the row.
  */
-test.describe("Graphical Estimate Item Takeoff on Drawing-Bearing Estimate (UI)", () => {
+test.describe('Graphical Estimate Item Takeoff on Drawing-Bearing Estimate (UI)', () => {
   test.setTimeout(300_000);
 
   let createdLineItemId: string | undefined;
@@ -54,7 +54,7 @@ test.describe("Graphical Estimate Item Takeoff on Drawing-Bearing Estimate (UI)"
     estimateIdForCleanup = undefined;
   });
 
-  test("annotate count on drawing canvas and verify audit-trail row", async ({
+  test('annotate count on drawing canvas and verify audit-trail row', async ({
     page,
     estimatesApi,
     sharedDrawingTakeoffEstimate,
@@ -63,21 +63,17 @@ test.describe("Graphical Estimate Item Takeoff on Drawing-Bearing Estimate (UI)"
     const estimateId = sharedDrawingTakeoffEstimate.estimateId;
 
     const description = `E2E-LineItem-Drawing-${generateRunId()}`;
-    const initialCount = "5";
-    const price = "20";
-    const priceUnit = "100";
-    const labor = "2";
-    const laborUnit = "50";
+    const initialCount = '5';
+    const price = '20';
+    const priceUnit = '100';
+    const labor = '2';
+    const laborUnit = '50';
 
     // Step 2 � Navigate to the drawing-bearing estimate.
     const allEstimatesPage = new AllEstimatesPage(page);
     await allEstimatesPage.goto();
-    await allEstimatesPage.waitForEstimateRow(
-      sharedDrawingTakeoffEstimate.estimateName
-    );
-    await allEstimatesPage.goToEstimate(
-      sharedDrawingTakeoffEstimate.estimateName
-    );
+    await allEstimatesPage.waitForEstimateRow(sharedDrawingTakeoffEstimate.estimateName);
+    await allEstimatesPage.goToEstimate(sharedDrawingTakeoffEstimate.estimateName);
 
     const estimatePage = new EstimatePage(page);
     await estimatePage.waitForReady();
@@ -119,9 +115,8 @@ test.describe("Graphical Estimate Item Takeoff on Drawing-Bearing Estimate (UI)"
     // (HON-38228 race-prevention pattern).
     const orchestratorResponse = page.waitForResponse(
       (resp) =>
-        /\/takeofforchestrators\/takeofforchestrator\/component-line-items/.test(
-          resp.url()
-        ) && resp.request().method() === "POST",
+        /\/takeofforchestrators\/takeofforchestrator\/component-line-items/.test(resp.url()) &&
+        resp.request().method() === 'POST',
       { timeout: 90_000 }
     );
 
@@ -129,7 +124,7 @@ test.describe("Graphical Estimate Item Takeoff on Drawing-Bearing Estimate (UI)"
 
     const orchResp = await orchestratorResponse;
     if (orchResp.status() !== 202 || !orchResp.ok()) {
-      const body = await orchResp.text().catch(() => "<unreadable body>");
+      const body = await orchResp.text().catch(() => '<unreadable body>');
       throw new Error(
         `[GraphicalEstimateItemTakeoff] component-line-items orchestrator returned ` +
           `${orchResp.status()} ${orchResp.statusText()} � ${body}`
@@ -143,14 +138,11 @@ test.describe("Graphical Estimate Item Takeoff on Drawing-Bearing Estimate (UI)"
     } catch {
       // Empty or non-JSON 202 body � IDs not available inline.
     }
-    console.log(
-      `[graphical-estimate-item-takeoff] Orchestrator response: ${JSON.stringify(orchBody)}`
-    );
-    const rawId =
-      orchBody?.id ?? orchBody?.lineItemId ?? orchBody?.estimateLineItemId;
-    if (typeof rawId === "string" && rawId) createdLineItemId = rawId;
+    console.log(`[graphical-estimate-item-takeoff] Orchestrator response: ${JSON.stringify(orchBody)}`);
+    const rawId = orchBody?.id ?? orchBody?.lineItemId ?? orchBody?.estimateLineItemId;
+    if (typeof rawId === 'string' && rawId) createdLineItemId = rawId;
     const rawAnnotationGroupId = orchBody?.annotationGroupId;
-    if (typeof rawAnnotationGroupId === "string" && rawAnnotationGroupId) {
+    if (typeof rawAnnotationGroupId === 'string' && rawAnnotationGroupId) {
       createdAnnotationGroupId = rawAnnotationGroupId;
     }
 
@@ -161,41 +153,29 @@ test.describe("Graphical Estimate Item Takeoff on Drawing-Bearing Estimate (UI)"
     const auditTrail = await estimatePage.openAuditTrailTab();
 
     await expect
-      .poll(
-        async () => auditTrail.rowByDescription(description).count(),
-        {
-          timeout: 60_000,
-          message:
-            `[graphical-estimate-item-takeoff] Audit trail row for "${description}" ` +
-            `never appeared within 60 s after canvas commit.`,
-        }
-      )
+      .poll(async () => auditTrail.rowByDescription(description).count(), {
+        timeout: 60_000,
+        message:
+          `[graphical-estimate-item-takeoff] Audit trail row for "${description}" ` +
+          `never appeared within 60 s after canvas commit.`,
+      })
       .toBeGreaterThan(0);
 
     // Resolve line item id for cleanup from audit trail API if orchestrator
     // returned no id inline.
     if (!createdLineItemId) {
       console.log(
-        `[graphical-estimate-item-takeoff] Orchestrator returned no id � ` +
-          `resolving from audit trail API...`
+        `[graphical-estimate-item-takeoff] Orchestrator returned no id � ` + `resolving from audit trail API...`
       );
       const auditItems = await estimatesApi.getAuditTrailItems(estimateId);
       for (const item of auditItems as Record<string, unknown>[]) {
-        const desc =
-          typeof item["itemDescription"] === "string"
-            ? item["itemDescription"]
-            : "";
-        if (desc === description && typeof item["id"] === "string" && item["id"]) {
-          createdLineItemId = item["id"] as string;
-          if (
-            !createdAnnotationGroupId &&
-            typeof item["annotationGroupId"] === "string"
-          ) {
-            createdAnnotationGroupId = item["annotationGroupId"] as string;
+        const desc = typeof item['itemDescription'] === 'string' ? item['itemDescription'] : '';
+        if (desc === description && typeof item['id'] === 'string' && item['id']) {
+          createdLineItemId = item['id'] as string;
+          if (!createdAnnotationGroupId && typeof item['annotationGroupId'] === 'string') {
+            createdAnnotationGroupId = item['annotationGroupId'] as string;
           }
-          console.log(
-            `[graphical-estimate-item-takeoff] Resolved id: "${createdLineItemId}"`
-          );
+          console.log(`[graphical-estimate-item-takeoff] Resolved id: "${createdLineItemId}"`);
           break;
         }
       }
@@ -208,17 +188,13 @@ test.describe("Graphical Estimate Item Takeoff on Drawing-Bearing Estimate (UI)"
       .poll(
         async () => {
           const texts = await drawingIdCells.allInnerTexts();
-          return texts.some((t) =>
-            t.includes(sharedDrawingTakeoffEstimate.drawingName)
-          );
+          return texts.some((t) => t.includes(sharedDrawingTakeoffEstimate.drawingName));
         },
         { timeout: 15_000 }
       )
       .toBe(true);
 
     // Final visibility check � description row is present in the grid.
-    await expect(
-      auditTrail.rowByDescription(description).first()
-    ).toBeVisible({ timeout: 10_000 });
+    await expect(auditTrail.rowByDescription(description).first()).toBeVisible({ timeout: 10_000 });
   });
 });

@@ -21,7 +21,7 @@ import { AlertStatus, IAlert } from '../../../../../shared/ui/src/lib/components
   selector: 'sysque-delete-system-category',
   templateUrl: './delete-system-category.component.html',
   styleUrls: ['./delete-system-category.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class DeleteSystemCategoryComponent {
   @Output() close = new EventEmitter();

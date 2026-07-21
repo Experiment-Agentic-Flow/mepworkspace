@@ -9,9 +9,7 @@ describe('RequestLicenseHeaderComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [RequestLicenseHeaderComponent],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(RequestLicenseHeaderComponent);

@@ -8,7 +8,7 @@ import { ImportScheduleReturnCodes } from '../../../models/import-schedule-retur
 import { filter, Observable, Subscription } from 'rxjs';
 import {
   IImportScheduleFacade,
-  IMPORT_SCHEDULE_FACADE_TOKEN
+  IMPORT_SCHEDULE_FACADE_TOKEN,
 } from '../../../../../../data-access/src/lib/domain/facades-models/import-schedule-facade';
 import { GlobalConstants } from '../../../constants/global-constants';
 import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
@@ -18,14 +18,14 @@ import { AlertStatus, IAlert } from '../../../../../../../shared/ui/src/lib/comp
   selector: 'sysque-import-schedule',
   templateUrl: './import-schedule.component.html',
   styleUrls: ['./import-schedule.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class ImportScheduleComponent implements OnInit, OnDestroy {
   @Output() close = new EventEmitter();
   public data: ImportScheduleInfo = {
     scheduleName: '',
-    buttonName: ''
-  }
+    buttonName: '',
+  };
   public componentTitle = '';
   public validFileName = '';
   public scheduleName = '';
@@ -37,7 +37,7 @@ export class ImportScheduleComponent implements OnInit, OnDestroy {
   public isAlertVisible = false;
 
   private isScheduleNameValid = true;
-  private selectedFileName= '';
+  private selectedFileName = '';
   private selectedFileName$: Observable<string>;
   private selectedFileNameSub: Subscription;
 
@@ -45,11 +45,14 @@ export class ImportScheduleComponent implements OnInit, OnDestroy {
     return {
       type: this.alertStatus,
       message: this.warningMessage,
-      maxHeight: '30px'
+      maxHeight: '30px',
     };
   }
 
-  constructor(@Inject(IMPORT_SCHEDULE_FACADE_TOKEN) private importScheduleFacade: IImportScheduleFacade, private acrylicSurfaceService: AcrylicSurfaceService) {}
+  constructor(
+    @Inject(IMPORT_SCHEDULE_FACADE_TOKEN) private importScheduleFacade: IImportScheduleFacade,
+    private acrylicSurfaceService: AcrylicSurfaceService
+  ) {}
 
   ngOnInit(): void {
     this.data.buttonName = GlobalConstants.ImportButton;
@@ -66,9 +69,9 @@ export class ImportScheduleComponent implements OnInit, OnDestroy {
   }
 
   onBrowseClick() {
-    this.selectedFileName$ = this.importScheduleFacade.browseImportSchedule().pipe(
-      filter(response => response !== 'initial file name')
-    );
+    this.selectedFileName$ = this.importScheduleFacade
+      .browseImportSchedule()
+      .pipe(filter((response) => response !== 'initial file name'));
     this.selectedFileNameSub = this.selectedFileName$.subscribe((response) => {
       if (response === ImportScheduleReturnCodes[ImportScheduleReturnCodes.NoFileSelected]) {
         return;

@@ -8,7 +8,7 @@ import { Subject, takeUntil } from 'rxjs';
   selector: 'mep-route-folder-popup',
   templateUrl: './route-folder-popup.component.html',
   styleUrl: './route-folder-popup.component.scss',
-  standalone: false
+  standalone: false,
 })
 export class RouteFolderPopupComponent implements OnInit, OnDestroy {
   @Input() screenType: string;
@@ -31,7 +31,7 @@ export class RouteFolderPopupComponent implements OnInit, OnDestroy {
 
   constructor(
     private readonly popupControlService: PopupControlService,
-    private readonly searchFacade: Vendorweb3dSearchFacade,
+    private readonly searchFacade: Vendorweb3dSearchFacade
   ) {}
 
   ngOnInit(): void {

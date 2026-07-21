@@ -15,17 +15,13 @@ class MockWorkflowPipe implements PipeTransform {
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
-    <dxi-data-grid-column
-      dataField="stage"
-      caption="Stage"
-      cellTemplate="stageTemplate"
-    ></dxi-data-grid-column>
+    <dxi-data-grid-column dataField="stage" caption="Stage" cellTemplate="stageTemplate"></dxi-data-grid-column>
     <mep-stage-cell-template
       [extensionMethods]="extensionMethods"
       [isGroupingApplied]="isGroupingApplied"
     ></mep-stage-cell-template>
   </dx-data-grid>`,
-  standalone: false
+  standalone: false,
 })
 class WrapperComponent {
   dataSource = [
@@ -38,15 +34,13 @@ class WrapperComponent {
 }
 
 describe('StageCellTemplate', () => {
-  beforeEach(
-    waitForAsync(() => {
-      TestBed.configureTestingModule({
-        imports: [DxDataGridModule, DxTemplateModule, MockWorkflowPipe],
-        declarations: [WrapperComponent, StageCellTemplateComponent],
-        schemas: [NO_ERRORS_SCHEMA, CUSTOM_ELEMENTS_SCHEMA]
-      }).compileComponents();
-    })
-  );
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      imports: [DxDataGridModule, DxTemplateModule, MockWorkflowPipe],
+      declarations: [WrapperComponent, StageCellTemplateComponent],
+      schemas: [NO_ERRORS_SCHEMA, CUSTOM_ELEMENTS_SCHEMA],
+    }).compileComponents();
+  }));
 
   it('should create', () => {
     const fixture = TestBed.createComponent(WrapperComponent);

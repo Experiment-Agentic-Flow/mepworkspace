@@ -34,7 +34,7 @@ describe('ReportsTabbedComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ TabbedReportsComponent ],
+      declarations: [TabbedReportsComponent],
       providers: [
         { provide: CustomerService, useClass: MockCustomerService },
         { provide: ErrorService, useClass: MockErrorService },
@@ -42,20 +42,21 @@ describe('ReportsTabbedComponent', () => {
         { provide: ReportsService, useClass: MockReportsService },
         { provide: StateService, useClass: MockStateService },
         { provide: StorageService, useClass: MockStorageService },
-        { provide: ModalService, useClass: MockModalService},
-        { provide: InternalNotificationService, useClass: MockInternalNotificationService},
-        provideZoneChangeDetection()
+        { provide: ModalService, useClass: MockModalService },
+        { provide: InternalNotificationService, useClass: MockInternalNotificationService },
+        provideZoneChangeDetection(),
       ],
-      imports: [HttpClientModule,
+      imports: [
+        HttpClientModule,
         TabsModule.forRoot(),
         RouterTestingModule.withRoutes([
-        {path: 'error', component: ErrorComponent},
-        {path: 'dummy', component: TabbedReportsComponent},
-        {path: 'quotes', component: TabbedReportsComponent}
-      ])],
-      schemas: [NO_ERRORS_SCHEMA]
-    })
-    .compileComponents();
+          { path: 'error', component: ErrorComponent },
+          { path: 'dummy', component: TabbedReportsComponent },
+          { path: 'quotes', component: TabbedReportsComponent },
+        ]),
+      ],
+      schemas: [NO_ERRORS_SCHEMA],
+    }).compileComponents();
   });
 
   beforeEach(() => {
@@ -98,7 +99,6 @@ describe('ReportsTabbedComponent', () => {
     component.createTabs();
     expect(component.reportTabs.length).toEqual(14);
   });
-
 
   it('should return true with an internal user when calling isUserInternal', () => {
     component.user = MockFactory.getMockUserInternal();
@@ -143,7 +143,6 @@ describe('ReportsTabbedComponent', () => {
     expect(spy).toHaveBeenCalled();
   });
 
-
   it('should set reportLayoutType when calling handleWindowResize', () => {
     const newLayoutType = models.LayoutType.MobilePortrait;
     jest.spyOn(component, 'getReportLayoutType').mockReturnValue(newLayoutType);
@@ -165,12 +164,12 @@ describe('ReportsTabbedComponent', () => {
     state.setEffectiveChildCustomer({
       name: 'test',
       id: 999,
-      role: CustomerRole.manufacturer
+      role: CustomerRole.manufacturer,
     });
     state.setEffectiveParentCustomer({
       name: 'testchild',
       id: 888,
-      role: CustomerRole.manufacturer
+      role: CustomerRole.manufacturer,
     });
 
     component.activeTab.report = null;
@@ -208,12 +207,12 @@ describe('ReportsTabbedComponent', () => {
     state.setEffectiveChildCustomer({
       name: 'test',
       id: 999,
-      role: CustomerRole.manufacturer
+      role: CustomerRole.manufacturer,
     });
     state.setEffectiveParentCustomer({
       name: 'test',
       id: 999,
-      role: CustomerRole.manufacturer
+      role: CustomerRole.manufacturer,
     });
 
     component.user.customerFeatureType = CustomerFeatureType.basic;
@@ -227,7 +226,7 @@ describe('ReportsTabbedComponent', () => {
 
   it('should the callback function when calling displayReport with a callback function', async () => {
     const test = {
-      callback: () => { }
+      callback: () => {},
     };
 
     const spy = jest.spyOn(test, 'callback');
@@ -239,7 +238,7 @@ describe('ReportsTabbedComponent', () => {
     const spy = jest.spyOn(component.logService, 'writeLine');
     component.embedToken = {
       token: 'token',
-      expiration: (new Date()).toString()
+      expiration: new Date().toString(),
     };
     component.setTokenExpirationListener();
     expect(spy).toHaveBeenCalled();
@@ -251,7 +250,7 @@ describe('ReportsTabbedComponent', () => {
     state.setCurrentUser(MockFactory.getMockUserInternal());
     component.embedToken = {
       token: 'token',
-      expiration: (new Date()).toString()
+      expiration: new Date().toString(),
     };
     component.setTokenExpirationListener(10);
     expect(spy).toHaveBeenCalled();
@@ -260,7 +259,7 @@ describe('ReportsTabbedComponent', () => {
   it('should assign an element to every tab when calling addElementsToTabs', async () => {
     component.addElementsToTabs();
 
-    for(const tab of component.reportTabs){
+    for (const tab of component.reportTabs) {
       expect(tab.element).not.toBeNull();
     }
   });
@@ -285,7 +284,9 @@ describe('ReportsTabbedComponent', () => {
   });
 
   it('should navigate to the error page if requestPremium fails', () => {
-    jest.spyOn(component.internalNotificationService, 'sendRequestPremium').mockReturnValue(throwError({status:500}));
+    jest
+      .spyOn(component.internalNotificationService, 'sendRequestPremium')
+      .mockReturnValue(throwError({ status: 500 }));
     const spy = jest.spyOn(component.errorService, 'navigateToErrorPage');
     component.sendMarketingEmail('test');
     expect(spy).toHaveBeenCalled();

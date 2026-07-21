@@ -39,9 +39,9 @@ const routes: Routes = [{ path: 'dialog/cable-tray-family-information-dialog', c
     CreateServiceTypeModule,
     DeleteServiceTypeModule,
     SysqueContextMenuModule,
-    RouterModule.forChild(routes)
+    RouterModule.forChild(routes),
   ],
   exports: [CableTrayFamilyInformation],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class CableTrayFamilyInformationModule {}

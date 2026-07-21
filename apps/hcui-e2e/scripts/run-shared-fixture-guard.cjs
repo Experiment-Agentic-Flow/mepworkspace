@@ -5,44 +5,44 @@
  * override so it works on ESLint v9 (where --rulesdir is not available).
  */
 
-const { ESLint } = require("eslint");
-const tsParser = require("@typescript-eslint/parser");
+const { ESLint } = require('eslint');
+const tsParser = require('@typescript-eslint/parser');
 
 async function main() {
-  const rule = require("./eslint-rules/require-shared-estimate-navigation.js");
+  const rule = require('./eslint-rules/require-shared-estimate-navigation.js');
 
   const eslint = new ESLint({
     cwd: process.cwd(),
     overrideConfigFile: true,
     overrideConfig: [
       {
-        files: ["src/tests/**/*.spec.ts"],
+        files: ['src/tests/**/*.spec.ts'],
         languageOptions: {
           parser: tsParser,
           parserOptions: {
-            ecmaVersion: "latest",
-            sourceType: "module",
+            ecmaVersion: 'latest',
+            sourceType: 'module',
           },
         },
         plugins: {
-          "hcui-guard": {
+          'hcui-guard': {
             rules: {
-              "require-shared-estimate-navigation": rule,
+              'require-shared-estimate-navigation': rule,
             },
           },
         },
         rules: {
-          "hcui-guard/require-shared-estimate-navigation": "error",
+          'hcui-guard/require-shared-estimate-navigation': 'error',
         },
       },
     ],
   });
 
-  const results = await eslint.lintFiles(["src/tests/**/*.spec.ts"]);
-  const formatter = await eslint.loadFormatter("stylish");
+  const results = await eslint.lintFiles(['src/tests/**/*.spec.ts']);
+  const formatter = await eslint.loadFormatter('stylish');
   const output = formatter.format(results);
   if (output) {
-    process.stdout.write(output + "\n");
+    process.stdout.write(output + '\n');
   }
 
   const errorCount = results.reduce((sum, r) => sum + r.errorCount, 0);
@@ -50,6 +50,6 @@ async function main() {
 }
 
 main().catch((err) => {
-  console.error("[run-shared-fixture-guard] Failed:", err && err.stack ? err.stack : err);
+  console.error('[run-shared-fixture-guard] Failed:', err && err.stack ? err.stack : err);
   process.exit(2);
 });

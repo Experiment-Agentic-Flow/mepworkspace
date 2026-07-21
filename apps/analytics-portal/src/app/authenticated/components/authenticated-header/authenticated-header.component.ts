@@ -1,20 +1,20 @@
 /*
-* Copyright © 2021, Trimble Inc.
-* All rights reserved.
-*
-* The entire contents of this file is protected by U.S. and
-* International Copyright Laws. Unauthorized reproduction,
-* reverse-engineering, and distribution of all or any portion of
-* the code contained in this file is strictly prohibited and may
-* result in severe civil and criminal penalties and will be
-* prosecuted to the maximum extent possible under the law.
-*
-* CONFIDENTIALITY
-*
-* This source code and all resulting intermediate files, as well as the
-* application design, are confidential and proprietary trade secrets of
-* Trimble Inc.
-*/
+ * Copyright © 2021, Trimble Inc.
+ * All rights reserved.
+ *
+ * The entire contents of this file is protected by U.S. and
+ * International Copyright Laws. Unauthorized reproduction,
+ * reverse-engineering, and distribution of all or any portion of
+ * the code contained in this file is strictly prohibited and may
+ * result in severe civil and criminal penalties and will be
+ * prosecuted to the maximum extent possible under the law.
+ *
+ * CONFIDENTIALITY
+ *
+ * This source code and all resulting intermediate files, as well as the
+ * application design, are confidential and proprietary trade secrets of
+ * Trimble Inc.
+ */
 
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { BsModalRef } from 'ngx-bootstrap/modal';
@@ -30,7 +30,7 @@ import { CustomerRole } from '../../../models/customer-role';
   selector: 'app-authenticated-header',
   templateUrl: './authenticated-header.component.html',
   styleUrls: ['./authenticated-header.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class AuthenticatedHeaderComponent implements OnInit {
   @Output() sidebarOpenEvent = new EventEmitter<boolean>();
@@ -38,10 +38,12 @@ export class AuthenticatedHeaderComponent implements OnInit {
   public bsModalRef: BsModalRef;
   public hasChildren = false;
 
-  constructor(public identityService: IdentityService,
+  constructor(
+    public identityService: IdentityService,
     public modalService: ModalService,
     public stateService: StateService,
-    public customerService: CustomerService) { }
+    public customerService: CustomerService
+  ) {}
 
   ngOnInit(): void {
     //to see if customer name should be clickable
@@ -56,7 +58,7 @@ export class AuthenticatedHeaderComponent implements OnInit {
     this.bsModalRef = this.modalService.show(ProfileComponent, ModalSize.medium);
 
     //go straight to choose company
-    if(chooseCustomer){
+    if (chooseCustomer) {
       this.bsModalRef.content.isSelectingCustomer = true;
       this.bsModalRef.content.skipProfile = true;
     }
@@ -75,30 +77,28 @@ export class AuthenticatedHeaderComponent implements OnInit {
     return this.stateService.effectiveParentCustomer.name;
   }
 
-/**
- *Initial check on if the user's company has any child options.
- *
- * @memberof AuthenticatedHeaderComponent
- */
-public checkHasChildren(){
-    if(this.stateService.currentUser.customerRole.toLowerCase()
-      === CustomerRole.internal.toLowerCase()){
+  /**
+   *Initial check on if the user's company has any child options.
+   *
+   * @memberof AuthenticatedHeaderComponent
+   */
+  public checkHasChildren() {
+    if (this.stateService.currentUser.customerRole.toLowerCase() === CustomerRole.internal.toLowerCase()) {
       this.hasChildren = true;
       this.stateService.setHasChildren(true);
+    } else {
+      this.customerService
+        .getAllChildrenForCustomer(this.stateService.currentUser.customerId)
+        .pipe(take(1))
+        .subscribe((result) => {
+          if (result.length > 1) {
+            this.hasChildren = true;
+            this.stateService.setHasChildren(true);
+          } else {
+            this.stateService.setHasChildren(false);
+          }
+        });
     }
-    else{
-      this.customerService.getAllChildrenForCustomer(
-        this.stateService.currentUser.customerId
-      ).pipe(take(1)).subscribe((result => {
-        if(result.length > 1) {
-          this.hasChildren = true;
-          this.stateService.setHasChildren(true);
-        }
-        else {
-          this.stateService.setHasChildren(false);
-        }
-      }));
-   }
   }
 
   public childCustomerName(): string {

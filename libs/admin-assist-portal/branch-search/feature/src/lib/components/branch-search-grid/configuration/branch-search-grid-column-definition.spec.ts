@@ -11,15 +11,12 @@ describe('BranchSearchGridColumnDefinition', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        TranslocoLocaleModule
+        TranslocoLocaleModule,
       ],
-      providers: [
-        BranchSearchGridColumnDefinition,
-        provideTranslocoLocale(),
-      ],
+      providers: [BranchSearchGridColumnDefinition, provideTranslocoLocale()],
     });
   });
 
@@ -29,7 +26,7 @@ describe('BranchSearchGridColumnDefinition', () => {
         propertyName: 'branchName',
         expect: {
           dataField: 'companyName',
-          name: 'branchName'
+          name: 'branchName',
         },
       },
       {
@@ -64,7 +61,7 @@ describe('BranchSearchGridColumnDefinition', () => {
         propertyName: 'userName',
         expect: {
           dataField: 'users',
-          name: 'userName'
+          name: 'userName',
         },
       },
       {
@@ -85,16 +82,16 @@ describe('BranchSearchGridColumnDefinition', () => {
         propertyName: 'status',
         expect: {
           dataField: 'companyStatus',
-          name: 'status'
+          name: 'status',
         },
       },
       {
         propertyName: 'actions',
         expect: {
           dataField: 'actions',
-          name: 'actions'
-        }
-      }
+          name: 'actions',
+        },
+      },
     ];
 
     cases.forEach((testData) => {

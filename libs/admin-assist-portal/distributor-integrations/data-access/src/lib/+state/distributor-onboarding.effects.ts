@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { DistributorOnboardingService } from '../services/distributor-onboarding.service';
-import { 
+import {
   AddComment,
   AddCommentFailure,
   AddCommentSuccess,
@@ -11,18 +11,18 @@ import {
   AddTransitionStepFailure,
   AddTransitionStepSuccess,
   AddTransitionSuccess,
-  DistributorOnboardingActionTypes, 
-  GenerateIntegrationsReport, 
-  GenerateIntegrationsReportFailure, 
-  GenerateIntegrationsReportSuccess, 
-  LoadActivities, 
-  LoadActivitiesFailure, 
-  LoadActivitiesSuccess, 
-  LoadIntegrationDetails, 
-  LoadIntegrationDetailsFailure, 
-  LoadIntegrationDetailsSuccess, 
-  LoadIntegrationsFailure, 
-  LoadIntegrationsSuccess, 
+  DistributorOnboardingActionTypes,
+  GenerateIntegrationsReport,
+  GenerateIntegrationsReportFailure,
+  GenerateIntegrationsReportSuccess,
+  LoadActivities,
+  LoadActivitiesFailure,
+  LoadActivitiesSuccess,
+  LoadIntegrationDetails,
+  LoadIntegrationDetailsFailure,
+  LoadIntegrationDetailsSuccess,
+  LoadIntegrationsFailure,
+  LoadIntegrationsSuccess,
   ModifyComment,
   ModifyCommentFailure,
   ModifyCommentSuccess,
@@ -31,7 +31,7 @@ import {
   ModifyTransitionStep,
   ModifyTransitionStepFailure,
   ModifyTransitionStepSuccess,
-  ModifyTransitionSuccess
+  ModifyTransitionSuccess,
 } from './distributor-onboarding.actions';
 import { catchError, map, of, switchMap } from 'rxjs';
 import { CommentCreated } from '../models/responses/comment-created.model';
@@ -52,7 +52,7 @@ export class DistributorOnboardingEffects {
       switchMap((action: AddComment) => {
         return this.distributorOnboardingService.createComment(action.request).pipe(
           map((commentCreated: CommentCreated) => {
-            if(commentCreated) {
+            if (commentCreated) {
               return new AddCommentSuccess(commentCreated.commentId);
             } else {
               return new AddCommentFailure('Failed to add comment.');
@@ -64,7 +64,8 @@ export class DistributorOnboardingEffects {
           })
         );
       })
-  ));
+    )
+  );
 
   addTransition$ = createEffect(() =>
     this.actions$.pipe(
@@ -72,7 +73,7 @@ export class DistributorOnboardingEffects {
       switchMap((action: AddTransition) => {
         return this.distributorOnboardingService.createTransition(action.request).pipe(
           map((transitionCreated: TransitionCreated) => {
-            if(transitionCreated) {
+            if (transitionCreated) {
               return new AddTransitionSuccess(transitionCreated.transitionId);
             } else {
               return new AddTransitionFailure('Failed to add transition.');
@@ -84,7 +85,8 @@ export class DistributorOnboardingEffects {
           })
         );
       })
-  ));
+    )
+  );
 
   addTransitionStep$ = createEffect(() =>
     this.actions$.pipe(
@@ -92,7 +94,7 @@ export class DistributorOnboardingEffects {
       switchMap((action: AddTransitionStep) => {
         return this.distributorOnboardingService.createTransitionStep(action.request).pipe(
           map((transitionStepCreated: TransitionStepCreated) => {
-            if(transitionStepCreated) {
+            if (transitionStepCreated) {
               return new AddTransitionStepSuccess(transitionStepCreated.transitionStepId);
             } else {
               return new AddTransitionStepFailure('Failed to add transition step.');
@@ -104,7 +106,8 @@ export class DistributorOnboardingEffects {
           })
         );
       })
-  ));
+    )
+  );
 
   modifyComment$ = createEffect(() =>
     this.actions$.pipe(
@@ -112,7 +115,7 @@ export class DistributorOnboardingEffects {
       switchMap((action: ModifyComment) => {
         return this.distributorOnboardingService.updateComment(action.commentId, action.request).pipe(
           map((response: HttpResponse<void>) => {
-            if(response.status === 204) {
+            if (response.status === 204) {
               return new ModifyCommentSuccess();
             } else {
               return new ModifyCommentFailure('Failed to modify comment.');
@@ -124,7 +127,8 @@ export class DistributorOnboardingEffects {
           })
         );
       })
-  ));
+    )
+  );
 
   modifyTransition$ = createEffect(() =>
     this.actions$.pipe(
@@ -132,7 +136,7 @@ export class DistributorOnboardingEffects {
       switchMap((action: ModifyTransition) => {
         return this.distributorOnboardingService.updateTransition(action.transitionId, action.request).pipe(
           map((response: HttpResponse<void>) => {
-            if(response.status === 204) {
+            if (response.status === 204) {
               return new ModifyTransitionSuccess();
             } else {
               return new ModifyTransitionFailure('Failed to modify transition.');
@@ -144,7 +148,8 @@ export class DistributorOnboardingEffects {
           })
         );
       })
-  ));
+    )
+  );
 
   modifyTransitionStep$ = createEffect(() =>
     this.actions$.pipe(
@@ -152,7 +157,7 @@ export class DistributorOnboardingEffects {
       switchMap((action: ModifyTransitionStep) => {
         return this.distributorOnboardingService.updateTransitionStep(action.transitionStepId, action.request).pipe(
           map((response: HttpResponse<void>) => {
-            if(response.status === 204) {
+            if (response.status === 204) {
               return new ModifyTransitionStepSuccess();
             } else {
               return new ModifyTransitionStepFailure('Failed to modify transition step.');
@@ -164,7 +169,8 @@ export class DistributorOnboardingEffects {
           })
         );
       })
-  ));
+    )
+  );
 
   loadIntegrations$ = createEffect(() =>
     this.actions$.pipe(
@@ -172,7 +178,7 @@ export class DistributorOnboardingEffects {
       switchMap((_) => {
         return this.distributorOnboardingService.getIntegrations().pipe(
           map((integrations) => {
-            if(integrations) {
+            if (integrations) {
               return new LoadIntegrationsSuccess(integrations);
             } else {
               return new LoadIntegrationsFailure('No integrations found.');
@@ -193,7 +199,7 @@ export class DistributorOnboardingEffects {
       switchMap((action: LoadIntegrationDetails) => {
         return this.distributorOnboardingService.getIntegrationDetails(action.integrationId).pipe(
           map((integrationDetails) => {
-            if(integrationDetails) {
+            if (integrationDetails) {
               return new LoadIntegrationDetailsSuccess(integrationDetails);
             } else {
               return new LoadIntegrationDetailsFailure('No integration details found.');
@@ -214,7 +220,7 @@ export class DistributorOnboardingEffects {
       switchMap((action: LoadActivities) => {
         return this.distributorOnboardingService.getActivities(action.integrationId).pipe(
           map((activities) => {
-            if(activities) {
+            if (activities) {
               return new LoadActivitiesSuccess(activities);
             } else {
               return new LoadActivitiesFailure('No activities found.');
@@ -235,7 +241,7 @@ export class DistributorOnboardingEffects {
       switchMap((action: GenerateIntegrationsReport) => {
         return this.distributorOnboardingService.generateIntegrationsReport(action.request).pipe(
           map((report) => {
-            if(report) {
+            if (report) {
               return new GenerateIntegrationsReportSuccess(report);
             } else {
               return new GenerateIntegrationsReportFailure('No report found.');

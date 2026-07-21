@@ -4,7 +4,7 @@
 
 import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
-import { Observable, of, } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { fakeAsync, flush, TestBed } from '@angular/core/testing';
 
 import * as applyModelActions from './hangers-apply-model.actions';
@@ -43,16 +43,16 @@ describe('Apply Model Effects Test', () => {
       getTransferStatus() {},
       getSessionId() {},
       isAvailable() {},
-      applyModel() {}
-    }
+      applyModel() {},
+    };
 
     const hangersApplyModelFacade: HangersApplyModelFacade = <any>{
       dispatchPollApplyModel() {},
       dispatchApplyModelSuccess() {},
       dispatchApplyModelFailed() {},
       dispatchApplyModelFinished() {},
-      delayPollApplyModel() {}
-    }
+      delayPollApplyModel() {},
+    };
 
     TestBed.configureTestingModule({
       imports: [],
@@ -96,7 +96,9 @@ describe('Apply Model Effects Test', () => {
     const controller = TestBed.inject<ClientController>(ClientController);
 
     jest.spyOn(controller, 'isAvailable').mockImplementation(() => true);
-    jest.spyOn(controller, 'getTransferStatus').mockReturnValue(of({ returnCode: ReturnCodes.Succeeded, status: 'dummy' }));
+    jest
+      .spyOn(controller, 'getTransferStatus')
+      .mockReturnValue(of({ returnCode: ReturnCodes.Succeeded, status: 'dummy' }));
 
     // Act
     actions = hot('-a', { a: action });
@@ -119,7 +121,9 @@ describe('Apply Model Effects Test', () => {
     const controller = TestBed.inject<ClientController>(ClientController);
 
     jest.spyOn(controller, 'isAvailable').mockImplementation(() => true);
-    jest.spyOn(controller, 'getTransferStatus').mockReturnValue(of({ returnCode: ReturnCodes.Failed, status: 'dummy' }));
+    jest
+      .spyOn(controller, 'getTransferStatus')
+      .mockReturnValue(of({ returnCode: ReturnCodes.Failed, status: 'dummy' }));
 
     // Act
     actions = hot('-a', { a: action });
@@ -143,7 +147,9 @@ describe('Apply Model Effects Test', () => {
     const facade = TestBed.inject<HangersApplyModelFacade>(HangersApplyModelFacade);
 
     jest.spyOn(controller, 'isAvailable').mockImplementation(() => true);
-    jest.spyOn(controller, 'getTransferStatus').mockReturnValue(of({ returnCode: ReturnCodes.InProgress, status: 'dummy' }));
+    jest
+      .spyOn(controller, 'getTransferStatus')
+      .mockReturnValue(of({ returnCode: ReturnCodes.InProgress, status: 'dummy' }));
     const spyFacade = jest.spyOn(facade, 'delayPollApplyModel');
 
     // Act
@@ -157,13 +163,7 @@ describe('Apply Model Effects Test', () => {
     );
 
     jest.advanceTimersByTime(500);
-    effects.pollApplyModel.subscribe(() =>
-      expect(spyFacade).toHaveBeenCalledWith(
-        'footer.updatingModel',
-        true,
-        500
-      )
-    );
+    effects.pollApplyModel.subscribe(() => expect(spyFacade).toHaveBeenCalledWith('footer.updatingModel', true, 500));
 
     // Trigger the observable
     flush();
@@ -176,7 +176,9 @@ describe('Apply Model Effects Test', () => {
     const controller = TestBed.inject<ClientController>(ClientController);
 
     jest.spyOn(controller, 'isAvailable').mockImplementation(() => true);
-    jest.spyOn(controller, 'getTransferStatus').mockReturnValue(of({ returnCode: ReturnCodes.InProgress, status: 'dummy' }));
+    jest
+      .spyOn(controller, 'getTransferStatus')
+      .mockReturnValue(of({ returnCode: ReturnCodes.InProgress, status: 'dummy' }));
 
     // Act
     actions = hot('-a', { a: action });

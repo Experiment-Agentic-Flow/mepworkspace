@@ -12,7 +12,10 @@ import { RecommendedItemViewModel } from '../models/recommended-item-view.model'
 export class EstimateAssembliesTakeoffFacade {
   isDisplayTakeoffEstimateAssemblyPanel$: Observable<boolean>;
 
-  constructor(private store: Store<EstimateAssembliesTakeoffPartialState>, private actions$: Actions) {
+  constructor(
+    private store: Store<EstimateAssembliesTakeoffPartialState>,
+    private actions$: Actions
+  ) {
     this.isDisplayTakeoffEstimateAssemblyPanel$ = this.store.select(
       estimateAssembliesTakeoffSelectors.getIsDisplayTakeoffEstimateAssembliesPanel
     );
@@ -23,6 +26,6 @@ export class EstimateAssembliesTakeoffFacade {
   }
 
   takeoffRecommendedEstimateAssembly(content: RecommendedItemViewModel, annotationGroup: AnnotationGroup) {
-    this.store.dispatch(estimateAssembliesTakeoffAction.recommendedContentSelected({content , annotationGroup }));
+    this.store.dispatch(estimateAssembliesTakeoffAction.recommendedContentSelected({ content, annotationGroup }));
   }
 }

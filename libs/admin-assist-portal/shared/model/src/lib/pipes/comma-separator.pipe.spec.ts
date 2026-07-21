@@ -11,7 +11,7 @@ describe('CommaSeparatorPipe', () => {
     expect(pipe).toBeTruthy();
   });
 
-  [["case1", "case2", "case3"]].forEach((value) => {
+  [['case1', 'case2', 'case3']].forEach((value) => {
     it(`should return the trimmed data when data is ${value}`, () => {
       const result = pipe.transform(value);
       expect(result).toBe('case1, case2, case3');

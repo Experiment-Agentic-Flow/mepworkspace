@@ -23,13 +23,14 @@ describe('BulkEdit Reducer', () => {
     ownerId: string,
     locationId: string,
     overrides: Partial<DisplayableDeviceCombination> = {}
-  ): DisplayableDeviceCombination => ({
-    ownerId,
-    locationId,
-    displayableOwnerName: `${ownerId}-name`,
-    protectedComponentName: `${locationId}-component`,
-    ...overrides,
-  } as DisplayableDeviceCombination);
+  ): DisplayableDeviceCombination =>
+    ({
+      ownerId,
+      locationId,
+      displayableOwnerName: `${ownerId}-name`,
+      protectedComponentName: `${locationId}-component`,
+      ...overrides,
+    }) as DisplayableDeviceCombination;
 
   const createProtectiveDeviceRowOptions = (
     ownerId: string,
@@ -64,7 +65,9 @@ describe('BulkEdit Reducer', () => {
       {
         ownerId: 'owner-1',
         locationId: 'loc-1',
-        currentState: createProtectiveDeviceCombination('owner-1', 'loc-1', { protectedComponentName: 'updated-component' }),
+        currentState: createProtectiveDeviceCombination('owner-1', 'loc-1', {
+          protectedComponentName: 'updated-component',
+        }),
         refusedFields: [],
         validations: [],
         coercedChanges: [],
@@ -224,7 +227,9 @@ describe('BulkEdit Reducer', () => {
       const state: BulkEditState = {
         ...initialBulkEditState,
         bulkProtectiveDevices: [
-          createProtectiveDeviceCombination('owner-1', 'loc-1', { error: 'stale error' } as Partial<DisplayableDeviceCombination>),
+          createProtectiveDeviceCombination('owner-1', 'loc-1', {
+            error: 'stale error',
+          } as Partial<DisplayableDeviceCombination>),
         ],
       };
 
@@ -237,7 +242,9 @@ describe('BulkEdit Reducer', () => {
         })
       );
 
-      expect((result.bulkProtectiveDevices[0] as DisplayableDeviceCombination & { error?: string | null }).error).toBeNull();
+      expect(
+        (result.bulkProtectiveDevices[0] as DisplayableDeviceCombination & { error?: string | null }).error
+      ).toBeNull();
     });
 
     it('should set batchUpdatingProtectiveDevices and append new keys on batchUpdateProtectiveDevices', () => {
@@ -284,7 +291,9 @@ describe('BulkEdit Reducer', () => {
       expect(result.batchUpdatingProtectiveDevices).toBe(false);
       expect(result.bulkProtectiveDevices[0].protectedComponentName).toBe('after');
       expect(result.bulkProtectiveDevices[1].protectedComponentName).toBe('untouched');
-      expect(result.protectiveDeviceRowOptions['owner-1|loc-1']).toEqual(state.protectiveDeviceRowOptions['owner-1|loc-1']);
+      expect(result.protectiveDeviceRowOptions['owner-1|loc-1']).toEqual(
+        state.protectiveDeviceRowOptions['owner-1|loc-1']
+      );
     });
 
     it('should set batchUpdatingProtectiveDevices to false on batchUpdateProtectiveDevicesFailure', () => {
@@ -293,10 +302,7 @@ describe('BulkEdit Reducer', () => {
         batchUpdatingProtectiveDevices: true,
       };
 
-      const result = bulkEditReducer(
-        state,
-        BulkEditActions.batchUpdateProtectiveDevicesFailure({ error: 'failed' })
-      );
+      const result = bulkEditReducer(state, BulkEditActions.batchUpdateProtectiveDevicesFailure({ error: 'failed' }));
 
       expect(result.batchUpdatingProtectiveDevices).toBe(false);
     });
@@ -326,10 +332,7 @@ describe('BulkEdit Reducer', () => {
         modifiedProtectiveDeviceKeys: ['owner-1|loc-1'],
       };
 
-      const result = bulkEditReducer(
-        state,
-        BulkEditActions.batchApplyProtectiveDevicesSuccess({ response })
-      );
+      const result = bulkEditReducer(state, BulkEditActions.batchApplyProtectiveDevicesSuccess({ response }));
 
       expect(result.batchApplyingProtectiveDevices).toBe(false);
       expect(result.batchApplyResponseProtectiveDevices).toEqual(response);
@@ -355,7 +358,11 @@ describe('BulkEdit Reducer', () => {
   describe('Bulk Loads actions', () => {
     it('getBulkLoads should set bulkLoadsLoaded to false and clear bulkLoadsError', () => {
       // Arrange
-      const priorState: BulkEditState = { ...initialBulkEditState, bulkLoadsLoaded: true, bulkLoadsError: 'prior error' };
+      const priorState: BulkEditState = {
+        ...initialBulkEditState,
+        bulkLoadsLoaded: true,
+        bulkLoadsError: 'prior error',
+      };
       const action = BulkEditActions.getBulkLoads({ projectId: 'proj-1' });
 
       // Act
@@ -464,22 +471,24 @@ describe('BulkEdit Reducer', () => {
     });
 
     it('should keep options from previous row when server omits them on batchUpdateProtectiveDevicesSuccess', () => {
-      const rcdOptions = { isExemptFromEarthFaultSelectivityChecks: { available: true } } as DisplayableDeviceCombination['rcdOptions'];
-      const ocpdOptions = { isExemptFromEarthFaultSelectivityChecks: { available: false } } as DisplayableDeviceCombination['ocpdOptions'];
+      const rcdOptions = {
+        isExemptFromEarthFaultSelectivityChecks: { available: true },
+      } as DisplayableDeviceCombination['rcdOptions'];
+      const ocpdOptions = {
+        isExemptFromEarthFaultSelectivityChecks: { available: false },
+      } as DisplayableDeviceCombination['ocpdOptions'];
       const state: BulkEditState = {
-              ...initialBulkEditState,
-              batchUpdatingProtectiveDevices: true,
-              bulkProtectiveDevices: [
-                createProtectiveDeviceCombination('owner-1', 'loc-1', { rcdOptions, ocpdOptions }),
-              ],
-            };
+        ...initialBulkEditState,
+        batchUpdatingProtectiveDevices: true,
+        bulkProtectiveDevices: [createProtectiveDeviceCombination('owner-1', 'loc-1', { rcdOptions, ocpdOptions })],
+      };
       const response = createBatchUpdateProtectiveDevicesResponse({
-              currentState: createProtectiveDeviceCombination('owner-1', 'loc-1', { rcdOptions: null, ocpdOptions: null }),
-            });
+        currentState: createProtectiveDeviceCombination('owner-1', 'loc-1', { rcdOptions: null, ocpdOptions: null }),
+      });
       const result = bulkEditReducer(state, BulkEditActions.batchUpdateProtectiveDevicesSuccess({ response }));
       expect(result.bulkProtectiveDevices[0].rcdOptions).toEqual(rcdOptions);
       expect(result.bulkProtectiveDevices[0].ocpdOptions).toEqual(ocpdOptions);
-      });
+    });
   });
 
   describe('batchCalculateCurrent actions', () => {
@@ -492,7 +501,7 @@ describe('BulkEdit Reducer', () => {
           calculatedTruePowerValue: 0,
           calculatedTruePowerDisplayValue: 0,
         },
-      } as unknown as DisplayableViewLoad);
+      }) as unknown as DisplayableViewLoad;
 
     it('batchCalculateCurrent should set batchUpdatingLoads and track new load IDs', () => {
       // Arrange
@@ -504,7 +513,13 @@ describe('BulkEdit Reducer', () => {
         request: {
           items: [
             { loadId: 'load-1', truePower: 100, powerFactor: 0.9, nominalVoltage: 230, connectionType: null as any },
-            { loadId: 'load-existing', truePower: 50, powerFactor: 0.8, nominalVoltage: 230, connectionType: null as any },
+            {
+              loadId: 'load-existing',
+              truePower: 50,
+              powerFactor: 0.8,
+              nominalVoltage: 230,
+              connectionType: null as any,
+            },
           ],
         },
       });
@@ -528,7 +543,9 @@ describe('BulkEdit Reducer', () => {
       };
       const action = BulkEditActions.batchCalculateCurrentSuccess({
         response: { results: [{ loadId: 'load-1', currentValue: 10 }] },
-        requestItems: [{ loadId: 'load-1', truePower: 500, powerFactor: 0.9, nominalVoltage: 230, connectionType: null as any }],
+        requestItems: [
+          { loadId: 'load-1', truePower: 500, powerFactor: 0.9, nominalVoltage: 230, connectionType: null as any },
+        ],
       });
 
       // Act
@@ -549,7 +566,9 @@ describe('BulkEdit Reducer', () => {
       };
       const action = BulkEditActions.batchCalculateCurrentSuccess({
         response: { results: [{ loadId: 'load-1', currentValue: 10 }] },
-        requestItems: [{ loadId: 'load-1', truePower: 5, powerFactor: 0.9, nominalVoltage: 230, connectionType: null as any }],
+        requestItems: [
+          { loadId: 'load-1', truePower: 5, powerFactor: 0.9, nominalVoltage: 230, connectionType: null as any },
+        ],
       });
 
       // Act
@@ -592,7 +611,9 @@ describe('BulkEdit Reducer', () => {
       };
       const action = BulkEditActions.batchCalculateCurrentSuccess({
         response: { results: [{ loadId: 'load-other', currentValue: 10 }] },
-        requestItems: [{ loadId: 'load-other', truePower: 5, powerFactor: 0.9, nominalVoltage: 230, connectionType: null as any }],
+        requestItems: [
+          { loadId: 'load-other', truePower: 5, powerFactor: 0.9, nominalVoltage: 230, connectionType: null as any },
+        ],
       });
 
       // Act
@@ -610,7 +631,9 @@ describe('BulkEdit Reducer', () => {
       };
       const action = BulkEditActions.batchCalculateCurrentFailure({
         error: 'calculation failed',
-        requestItems: [{ loadId: 'load-1', truePower: 5, powerFactor: 0.9, nominalVoltage: 230, connectionType: null as any }],
+        requestItems: [
+          { loadId: 'load-1', truePower: 5, powerFactor: 0.9, nominalVoltage: 230, connectionType: null as any },
+        ],
       });
 
       // Act

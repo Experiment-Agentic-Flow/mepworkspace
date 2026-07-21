@@ -10,7 +10,7 @@ import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/sha
       [attr.data-test-field]="cell.column.dataField"
       [title]="cell.text"
       [ngClass]="{
-        'cell-value-manually-changed': isCellManuallyChanged(cell)
+        'cell-value-manually-changed': isCellManuallyChanged(cell),
       }"
       mepCellNotification
       [notificationOption]="showCellNotification(cell)"
@@ -19,7 +19,7 @@ import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/sha
     </div>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false
+  standalone: false,
 })
 export class SummaryNotficationCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;

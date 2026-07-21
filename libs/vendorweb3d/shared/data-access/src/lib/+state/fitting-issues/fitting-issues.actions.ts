@@ -12,7 +12,7 @@ export const resetState = createAction('[Fitting Issues] Reset Fitting Issues St
 
 export const reportFittingIssueProductInfo = createAction(
   '[Fitting Issues] Report Fitting Issue Product Info',
-  props<{ productId: number; fileType: string, fileName: string, applicationVersion: number }>()
+  props<{ productId: number; fileType: string; fileName: string; applicationVersion: number }>()
 );
 
 export const reportFittingIssue = createAction(

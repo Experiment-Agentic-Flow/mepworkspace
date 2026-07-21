@@ -143,15 +143,13 @@ describe('UserCustomContentFamilyInformationComponent', () => {
         MockComponent(SysqueDropdownConnectorsComponent),
         MockComponent(SysquePdfLocationComponent),
         MockComponent(AlertComponent),
-        MockComponent(DxButtonComponent)
+        MockComponent(DxButtonComponent),
       ],
-      imports: [
-        CommonModule
-      ],
+      imports: [CommonModule],
       providers: [
         { provide: ADD_FAMILY_INFORMATION_FACADE_TOKEN, useValue: addFamilyInformationFacadeMock },
         { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
@@ -327,7 +325,7 @@ describe('UserCustomContentFamilyInformationComponent', () => {
     component.hideAlert();
 
     // Assert
-    expect(component.warningMessage).toBe("");
+    expect(component.warningMessage).toBe('');
     expect(component.isAlertVisible).toBe(false);
   });
 
@@ -385,7 +383,7 @@ describe('UserCustomContentFamilyInformationComponent', () => {
       lstSizes: [],
       isPushOption: true,
       index: 0,
-      isPushedChecked: false
+      isPushedChecked: false,
     };
     item.pushParameters = 'param1,param2,param3';
     const mockSpy = jest

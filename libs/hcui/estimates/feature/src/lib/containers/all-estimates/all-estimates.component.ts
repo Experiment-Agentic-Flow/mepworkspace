@@ -13,7 +13,7 @@ import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-a
   selector: 'mep-all-estimates',
   templateUrl: './all-estimates.component.html',
   styleUrls: ['./all-estimates.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class AllEstimatesComponent implements OnInit, CanComponentDeactivate {
   isAuthenticated$: Observable<boolean>;
@@ -30,7 +30,7 @@ export class AllEstimatesComponent implements OnInit, CanComponentDeactivate {
     private translocoService: TranslocoService,
     private mepDialog: MepDialogService,
     private destroyRef: DestroyRef,
-    private authenticateApi: AuthenticateApi,
+    private authenticateApi: AuthenticateApi
   ) {
     this.isAuthenticated$ = this.authenticateApi.isAuthenticated$;
   }

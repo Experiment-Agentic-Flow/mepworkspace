@@ -26,7 +26,7 @@ const routes: Routes = [{ path: 'dialog/field-fab-family-information-dialog', co
 @NgModule({
   declarations: [FieldFabFamilyInformation],
   imports: [
-    CommonModule, 
+    CommonModule,
     SysquePropertiesListModule,
     SysqueNumberBoxOptionsLineModule,
     SysqueDropdownServiceTypeModule,
@@ -35,16 +35,16 @@ const routes: Routes = [{ path: 'dialog/field-fab-family-information-dialog', co
     SysqueTextBoxDescriptionModule,
     SysqueDatagridSizeRangeModule,
     SysquePdfLocationModule,
-    DxButtonModule, 
+    DxButtonModule,
     DxTabPanelModule,
     AlertModule,
     LineGraphicsModule,
     CreateServiceTypeModule,
     DeleteServiceTypeModule,
     SysqueContextMenuModule,
-    RouterModule.forChild(routes)
+    RouterModule.forChild(routes),
   ],
   exports: [FieldFabFamilyInformation],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class FieldFabFamilyInformationModule {}

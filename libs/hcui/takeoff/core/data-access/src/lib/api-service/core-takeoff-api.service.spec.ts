@@ -357,7 +357,9 @@ describe('CoreTakeoffApiService', () => {
       service.descriptionUpdated('New pipe description');
 
       // Assert
-      expect(storeMock.dispatch).toHaveBeenCalledWith(CoreTakeoffAction.descriptionUpdated({ description: 'New pipe description' }));
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        CoreTakeoffAction.descriptionUpdated({ description: 'New pipe description' })
+      );
     });
   });
 
@@ -372,7 +374,9 @@ describe('CoreTakeoffApiService', () => {
       service.catalogNumberUpdated('CAT-001');
 
       // Assert
-      expect(storeMock.dispatch).toHaveBeenCalledWith(CoreTakeoffAction.catalogNumberUpdated({ catalogNumber: 'CAT-001' }));
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        CoreTakeoffAction.catalogNumberUpdated({ catalogNumber: 'CAT-001' })
+      );
     });
   });
 
@@ -402,7 +406,9 @@ describe('CoreTakeoffApiService', () => {
       service.manufacturerUpdated('Acme Corp');
 
       // Assert
-      expect(storeMock.dispatch).toHaveBeenCalledWith(CoreTakeoffAction.manufacturerUpdated({ manufacturer: 'Acme Corp' }));
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        CoreTakeoffAction.manufacturerUpdated({ manufacturer: 'Acme Corp' })
+      );
     });
   });
 
@@ -452,5 +458,4 @@ describe('CoreTakeoffApiService', () => {
       expect(storeMock.dispatch).toHaveBeenCalledWith(CoreTakeoffAction.generateNewItemId());
     });
   });
-
 });

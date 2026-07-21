@@ -1,3 +1,3 @@
 export class GetBomLinesRequest {
-  bomLineIds: string[]
+  bomLineIds: string[];
 }

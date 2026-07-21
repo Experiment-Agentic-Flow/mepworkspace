@@ -6,15 +6,6 @@
   "Height": "Height",
   "Perimeter": "Perimeter",
   "ElementSurfaceArea": "Element Surface Area",
-  "TakeoffManagerGridColumnHeaders": [
-    "Item Description",
-    "Item Type",
-    "Origin",
-    "Document Name",
-    "Count"
-  ],
-  "ActiveColumnsAfterHiding": [
-    "Item Description",
-    "Origin"
-  ]
+  "TakeoffManagerGridColumnHeaders": ["Item Description", "Item Type", "Origin", "Document Name", "Count"],
+  "ActiveColumnsAfterHiding": ["Item Description", "Origin"]
 }

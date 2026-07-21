@@ -32,7 +32,6 @@ import { ChooseCompanyComponent } from '../shared/profile/choose-company/choose-
 import { BsModalRef } from 'ngx-bootstrap/modal';
 import { CustomerSelectComponent } from './contractor/customer-select.component';
 
-
 describe('ContractorReportsComponent', () => {
   let component: ContractorReportsComponent;
   let fixture: ComponentFixture<ContractorReportsComponent>;
@@ -43,46 +42,46 @@ describe('ContractorReportsComponent', () => {
       customerName: 'customerA',
       customerSource: 'LMP',
       snowflakeId: 12345,
-      isLicensed: true
+      isLicensed: true,
     },
     {
       customerName: 'customerB',
       customerSource: 'LMP',
       snowflakeId: -1,
-      isLicensed: true
+      isLicensed: true,
     },
     {
       customerName: 'customerC',
       customerSource: 'LMP',
       snowflakeId: 12345,
-      isLicensed: false
-    }
-  ]as AccountViewModel[];
+      isLicensed: false,
+    },
+  ] as AccountViewModel[];
 
   const emsCustomers = [
     {
       customerName: 'customerA',
       customerSource: 'EMS',
       snowflakeId: 12345,
-      isLicensed: true
+      isLicensed: true,
     },
     {
       customerName: 'customerB',
       customerSource: 'EMS',
       snowflakeId: -1,
-      isLicensed: true
+      isLicensed: true,
     },
     {
       customerName: 'customerC',
       customerSource: 'EMS',
       snowflakeId: 12345,
-      isLicensed: false
-    }
-  ]as AccountViewModel[];
+      isLicensed: false,
+    },
+  ] as AccountViewModel[];
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ ContractorReportsComponent ],
+      declarations: [ContractorReportsComponent],
       providers: [
         { provide: CustomerService, useClass: MockCustomerService },
         { provide: ErrorService, useClass: MockErrorService },
@@ -90,21 +89,22 @@ describe('ContractorReportsComponent', () => {
         { provide: ReportsService, useClass: MockReportsService },
         { provide: StateService, useClass: MockStateService },
         { provide: StorageService, useClass: MockStorageService },
-        { provide: ModalService, useClass: MockModalService},
-        { provide: IdentityService, useClass: MockIdentityService},
-        { provide: InternalNotificationService, useClass: MockInternalNotificationService},
-        provideZoneChangeDetection()
+        { provide: ModalService, useClass: MockModalService },
+        { provide: IdentityService, useClass: MockIdentityService },
+        { provide: InternalNotificationService, useClass: MockInternalNotificationService },
+        provideZoneChangeDetection(),
       ],
 
-      imports: [HttpClientModule,
+      imports: [
+        HttpClientModule,
         RouterTestingModule.withRoutes([
-        {path: 'error', component: ErrorComponent},
-        {path: 'dummy', component: ContractorReportsComponent},
-        {path: 'sysque', component: ContractorReportsComponent}
-      ])],
-      schemas: [NO_ERRORS_SCHEMA]
-    })
-    .compileComponents();
+          { path: 'error', component: ErrorComponent },
+          { path: 'dummy', component: ContractorReportsComponent },
+          { path: 'sysque', component: ContractorReportsComponent },
+        ]),
+      ],
+      schemas: [NO_ERRORS_SCHEMA],
+    }).compileComponents();
   });
 
   beforeEach(() => {
@@ -150,9 +150,8 @@ describe('ContractorReportsComponent', () => {
     const spy = jest.spyOn(component.logService, 'writeLine');
     component.embedToken = {
       token: 'token',
-      expiration: (new Date()).toString()
+      expiration: new Date().toString(),
     };
-
 
     component.reportElement = new ElementRef(dummyElement);
 
@@ -164,9 +163,8 @@ describe('ContractorReportsComponent', () => {
     const spy = jest.spyOn(component, 'embedPowerBIReport');
     component.embedToken = {
       token: 'token',
-      expiration: (new Date()).toString()
+      expiration: new Date().toString(),
     };
-
 
     component.reportElement = new ElementRef(dummyElement);
 
@@ -224,7 +222,7 @@ describe('ContractorReportsComponent', () => {
   });
 
   it('should show an error if the userservice returns an error', async () => {
-    jest.spyOn(component.userService, 'getAllCustomers').mockReturnValue(throwError({status:500}));
+    jest.spyOn(component.userService, 'getAllCustomers').mockReturnValue(throwError({ status: 500 }));
 
     component.showError = false;
     component.selectingCompany = false;
@@ -276,7 +274,7 @@ describe('ContractorReportsComponent', () => {
 
   it('should show error when user has 1 EMS licensed account and there is an error checking out a license', async () => {
     jest.spyOn(component.userService, 'getAllCustomers').mockReturnValue(of([emsCustomers[0]]));
-    jest.spyOn(component.identityService, 'createLicenseRequest').mockReturnValue(throwError({status:500}));
+    jest.spyOn(component.identityService, 'createLicenseRequest').mockReturnValue(throwError({ status: 500 }));
 
     component.showError = false;
     component.selectingCompany = false;
@@ -295,7 +293,7 @@ describe('ContractorReportsComponent', () => {
     expect(component.errorMessage).toEqual(component.errorMessageSnowflake);
   });
 
-  it('should load report when user selects a licensed customer', async ()=>{
+  it('should load report when user selects a licensed customer', async () => {
     jest.spyOn(component.userService, 'getAllCustomers').mockReturnValue(of(v1customers));
 
     component.showError = false;
@@ -307,7 +305,7 @@ describe('ContractorReportsComponent', () => {
     expect(component.showError).toBeFalsy();
   });
 
-  it('should show an error when a user selects an unlicensed customer', async ()=>{
+  it('should show an error when a user selects an unlicensed customer', async () => {
     jest.spyOn(component.userService, 'getAllCustomers').mockReturnValue(of(v1customers));
 
     component.showError = false;
@@ -319,7 +317,7 @@ describe('ContractorReportsComponent', () => {
     expect(component.errorMessage).toEqual(component.errorMessageLicense);
   });
 
-  it('should show an error when a user selects a customer not in snowflake', async ()=>{
+  it('should show an error when a user selects a customer not in snowflake', async () => {
     jest.spyOn(component.userService, 'getAllCustomers').mockReturnValue(of(v1customers));
 
     component.showError = false;
@@ -331,7 +329,7 @@ describe('ContractorReportsComponent', () => {
     expect(component.errorMessage).toEqual(component.errorMessageSnowflake);
   });
 
-  it('should show an error when the customer selection component returns an error', async ()=>{
+  it('should show an error when the customer selection component returns an error', async () => {
     jest.spyOn(component.userService, 'getAllCustomers').mockReturnValue(of(v1customers));
 
     component.showError = false;

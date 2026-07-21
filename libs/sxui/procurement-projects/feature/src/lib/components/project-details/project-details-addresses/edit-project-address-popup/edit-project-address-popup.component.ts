@@ -15,7 +15,7 @@ import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-acces
   selector: 'mep-edit-project-address-popup',
   templateUrl: './edit-project-address-popup.component.html',
   styleUrls: ['./edit-project-address-popup.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class EditProjectAddressPopupComponent implements OnChanges, OnInit {
   @Output() closePopup = new EventEmitter();

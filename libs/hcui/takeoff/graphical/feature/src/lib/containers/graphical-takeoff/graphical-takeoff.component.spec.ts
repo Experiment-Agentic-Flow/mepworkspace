@@ -66,7 +66,6 @@ import { GRAPHICAL_CONTAINERS_STORAGE_KEY, GraphicalTakeoffComponent } from './g
 import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
 import { SplitWindowDrawingApi } from '@hcworkspace/hcui/takeoff/split-window/api';
 
-
 @Component({ selector: 'mep-drawing-compare-align-v2-container', template: '', standalone: false })
 class DrawingCompareAlignV2ContainerStubComponent {
   @Output() deactivateDrawingCompare = new EventEmitter();
@@ -138,11 +137,11 @@ describe('GraphicalTakeoffComponent', () => {
       commitTakeoff: jest.fn(),
     });
     mepAuthenticationApi = MockService(AuthenticateApi, {
-       userId: signal('12345'),
-       userId$: of('12343'),
-       userName$: of('test user'),
+      userId: signal('12345'),
+      userId$: of('12343'),
+      userName$: of('test user'),
     });
-    
+
     spyOnAllFunctions(coreTakeoffApi);
 
     estimateTakeoffApi = MockService(EstimateTakeoffApi, {
@@ -151,7 +150,7 @@ describe('GraphicalTakeoffComponent', () => {
       linkAnnotation$: linkAnnotationSubject.asObservable(),
     });
     spyOnAllFunctions(estimateTakeoffApi);
-    
+
     takeoffOrchestratorApi = MockService(TakeoffOrchestratorApi, {
       linkLineItemAnnotation() {},
       get isDeleteTakeoffSuccessfully$() {
@@ -168,23 +167,22 @@ describe('GraphicalTakeoffComponent', () => {
       setTakeoffAnnotationGroups() {},
     });
     spyOnAllFunctions(takeoffOrchestratorApi);
-    
+
     splitWindowDrawingApi = MockService(SplitWindowDrawingApi, {
       isPrimaryDrawingDetached$: isCanvasDetachedSubject.asObservable(),
     });
     spyOnAllFunctions(splitWindowDrawingApi);
-    
-    
+
     splitWindowDrawingApi.isPrimaryDrawingDetached$ = new BehaviorSubject<boolean>(false);
     graphicalTakeoffFacade = MockService(GraphicalTakeoffFacade);
     graphicalTakeoffFacade.saveAnnotationsSuccess$ = new BehaviorSubject<boolean>(false);
     spyOnAllFunctions(graphicalTakeoffFacade);
-    
+
     takeoffPanelFacade = MockService(TakeoffPanelFacade, {
       isTakeoffPanelOpen$: of(false),
     });
     spyOnAllFunctions(takeoffPanelFacade);
-    
+
     annotationQuantityProcessor = MockService(AnnotationQuantityProcessor, {
       getMeasurementQuantities() {
         return <Quantities>{};
@@ -192,15 +190,15 @@ describe('GraphicalTakeoffComponent', () => {
     });
     spyOnAllFunctions(annotationQuantityProcessor);
     jest.spyOn(annotationQuantityProcessor, 'getMeasurementQuantities').mockReturnValue(<any>{});
-    
+
     canvasManager = MockService(CanvasManager);
     spyOnAllFunctions(canvasManager);
-    
+
     drawingCompareApi = MockService(DrawingCompareApi, {
       isAlignmentInProgress: signal(false),
     });
     spyOnAllFunctions(drawingCompareApi);
-    
+
     estimatesApi = MockService(EstimatesApi, {
       selectedEstimateId: signal(null),
       selectedEstimateId$: of('1234'),
@@ -2041,7 +2039,9 @@ describe('GraphicalTakeoffComponent', () => {
         const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         const takeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApi);
         jest.spyOn(takeoffOrchestratorApi, 'isDeleteTakeoffSuccessfully$', 'get').mockReturnValue(of(undefined));
-        jest.spyOn(takeoffOrchestratorApi, 'deleteErrorInformation$', 'get').mockReturnValue(of(item.deleteErrorInformation));
+        jest
+          .spyOn(takeoffOrchestratorApi, 'deleteErrorInformation$', 'get')
+          .mockReturnValue(of(item.deleteErrorInformation));
 
         const component = fixture.componentInstance;
         const onToggleSpinnerSpy = jest.spyOn(component, 'onToggleSpinner');
@@ -2410,10 +2410,12 @@ describe('GraphicalTakeoffComponent', () => {
       });
 
       it('should update the annotation description when replacing line item', () => {
-        const expectedPayload: DescriptionByTakeoffIds [] = [{
-          takeoffIds: ['selectedAuditTrailItemId'],
-          description: 'description',
-        }];
+        const expectedPayload: DescriptionByTakeoffIds[] = [
+          {
+            takeoffIds: ['selectedAuditTrailItemId'],
+            description: 'description',
+          },
+        ];
         estimateTakeoffApi.isLineItemReplaced$ = of(true);
         const selectedLineItem: EstimateLineItem = <EstimateLineItem>{
           itemDescription: 'description',
@@ -3020,7 +3022,10 @@ describe('GraphicalTakeoffComponent', () => {
     });
 
     it('should call clearReviewPanelTemplate when search does not have isAutoScheduleDetection set', () => {
-      (autocountApi as any).selectedSearch = signal({ name: 'PANEL-A', isAutoScheduleDetection: false } as SearchResult);
+      (autocountApi as any).selectedSearch = signal({
+        name: 'PANEL-A',
+        isAutoScheduleDetection: false,
+      } as SearchResult);
       schedulesApi.loadedSchedules = signal([testSchedule]);
 
       createComponent();
@@ -3030,7 +3035,10 @@ describe('GraphicalTakeoffComponent', () => {
     });
 
     it('should call clearReviewPanelTemplate when no designation key matches the search name', () => {
-      (autocountApi as any).selectedSearch = signal({ name: 'NO-MATCH', isAutoScheduleDetection: true } as SearchResult);
+      (autocountApi as any).selectedSearch = signal({
+        name: 'NO-MATCH',
+        isAutoScheduleDetection: true,
+      } as SearchResult);
       schedulesApi.loadedSchedules = signal([testSchedule]);
 
       createComponent();

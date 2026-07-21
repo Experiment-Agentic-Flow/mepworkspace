@@ -7,7 +7,7 @@ import { PopupType } from '@hcworkspace/vendorweb3d/shared/model';
   selector: 'mep-disclaimer-popup',
   templateUrl: './disclaimer-popup.component.html',
   styleUrl: './disclaimer-popup.component.scss',
-  standalone: false
+  standalone: false,
 })
 export class DisclaimerPopupComponent implements OnInit {
   showPopup$: Observable<boolean>;

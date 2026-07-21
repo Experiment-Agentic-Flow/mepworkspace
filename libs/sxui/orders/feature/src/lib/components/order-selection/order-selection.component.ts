@@ -9,7 +9,7 @@ import { PhaseTypeEnum } from '@hcworkspace/sxui/orders/model';
   selector: 'mep-sxui-order-selection',
   templateUrl: './order-selection.component.html',
   styleUrls: ['./order-selection.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class OrderSelectionComponent implements OnInit, OnDestroy {
   @Output() orderSelected = new EventEmitter<string>();
@@ -31,7 +31,7 @@ export class OrderSelectionComponent implements OnInit, OnDestroy {
         takeUntil(this.unsubscribe$)
       )
       .subscribe((order) => {
-        this.isQuote = order.phaseType === PhaseTypeEnum.Quote
+        this.isQuote = order.phaseType === PhaseTypeEnum.Quote;
         this.selectedIndex = this.ids.indexOf(order.id);
       });
   }

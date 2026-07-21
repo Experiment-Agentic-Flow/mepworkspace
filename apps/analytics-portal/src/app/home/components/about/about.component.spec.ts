@@ -13,12 +13,8 @@ describe('AboutComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [AboutComponent],
       imports: [HttpClientTestingModule],
-      providers: [
-        { provide: VersionService, useClass: MockVersionService },
-        provideZoneChangeDetection()
-      ]
-    })
-      .compileComponents();
+      providers: [{ provide: VersionService, useClass: MockVersionService }, provideZoneChangeDetection()],
+    }).compileComponents();
   });
 
   beforeEach(() => {

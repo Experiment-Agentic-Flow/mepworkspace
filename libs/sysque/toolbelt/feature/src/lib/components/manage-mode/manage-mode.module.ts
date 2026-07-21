@@ -11,19 +11,9 @@ import { ManageModeComponent } from './manage-mode.component';
 import { AlertModule } from '../../../../../../shared/ui/src/lib/components/alert';
 
 @NgModule({
-  declarations: [
-    ManageModeComponent
-  ],
-  imports: [
-    CommonModule,
-    ManageModeSrcPanelFrameModule,
-    ManageModeDestPanelFrameModule,
-    AlertModule,
-    DxButtonModule
-  ],
-  exports: [
-    ManageModeComponent
-  ],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  declarations: [ManageModeComponent],
+  imports: [CommonModule, ManageModeSrcPanelFrameModule, ManageModeDestPanelFrameModule, AlertModule, DxButtonModule],
+  exports: [ManageModeComponent],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-export class ManageModeModule { }
+export class ManageModeModule {}

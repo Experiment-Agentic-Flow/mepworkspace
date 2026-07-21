@@ -35,7 +35,7 @@ describe('OrdersFacade', () => {
       city: 'city-test',
       country: 'country-test',
       stateProvince: 'state-test',
-      postalCode: 'postal-code-test'
+      postalCode: 'postal-code-test',
     } as CivicAddress;
 
     mockOrder1 = {
@@ -93,13 +93,13 @@ describe('OrdersFacade', () => {
         unitPrice: 10,
         uomQuantity: 1,
         quantity: 10,
-        totalPrice: 100
-      }
+        totalPrice: 100,
+      },
     } as OrderLineResponse;
 
     mockProjectInfo = {
       id: 'test-id',
-      name: 'test-name'
+      name: 'test-name',
     } as ProjectInfo;
 
     actions$ = new ReplaySubject(1);
@@ -222,8 +222,8 @@ describe('OrdersFacade', () => {
               currency: 'USD',
               unitPrice: 10,
               uomQuantity: 1,
-              quantity: 10
-            }
+              quantity: 10,
+            },
           },
         ],
       };
@@ -276,9 +276,19 @@ describe('OrdersFacade', () => {
       const emits = [];
       subject.isLoadOrderSuccess$.subscribe((success) => emits.push(success));
 
-      actions$.next(OrdersActions.loadOrderSuccess({ orderResponse: mockOrder1, orderLineResponse: { items: [mockOrderLine] } as Paginated<OrderLineResponse> }));
+      actions$.next(
+        OrdersActions.loadOrderSuccess({
+          orderResponse: mockOrder1,
+          orderLineResponse: { items: [mockOrderLine] } as Paginated<OrderLineResponse>,
+        })
+      );
 
-      expect(emits[0]).toEqual(OrdersActions.loadOrderSuccess({ orderResponse: mockOrder1, orderLineResponse: { items: [mockOrderLine] } as Paginated<OrderLineResponse> }));
+      expect(emits[0]).toEqual(
+        OrdersActions.loadOrderSuccess({
+          orderResponse: mockOrder1,
+          orderLineResponse: { items: [mockOrderLine] } as Paginated<OrderLineResponse>,
+        })
+      );
     });
   });
 
@@ -372,7 +382,7 @@ describe('OrdersFacade', () => {
     it('should capture delete order line failure action', () => {
       const subject = TestBed.inject(OrdersFacade);
       const emits = [];
-      const error = "An error occurred";
+      const error = 'An error occurred';
 
       subject.isDeleteOrderLineFailure$.subscribe((failure) => emits.push(failure));
 
@@ -513,7 +523,9 @@ describe('OrdersFacade', () => {
       const subject = TestBed.inject(OrdersFacade);
       subject.loadOrderSummaries('1', 1, 1);
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(OrdersActions.loadOrderSummaries({ projectId: '1', pageNumber: 1, pageSize: 1 }));
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        OrdersActions.loadOrderSummaries({ projectId: '1', pageNumber: 1, pageSize: 1 })
+      );
     });
 
     it('should dispatch an action to load order summaries with default pageNumber and pageSize', () => {
@@ -589,9 +601,7 @@ describe('OrdersFacade', () => {
       const subject = TestBed.inject(OrdersFacade);
       subject.ordersBreadcrumbsChanged(2);
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(
-        OrdersActions.ordersBreadcrumbsChanged({ index: 2 })
-      );
+      expect(storeMock.dispatch).toHaveBeenCalledWith(OrdersActions.ordersBreadcrumbsChanged({ index: 2 }));
     });
   });
 
@@ -693,7 +703,9 @@ describe('OrdersFacade', () => {
 
       subject.orderLinesDetailsChanged([mockOrderLine]);
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(OrdersActions.orderLinesDetailsChanged({ orderLines: [mockOrderLine] }));
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        OrdersActions.orderLinesDetailsChanged({ orderLines: [mockOrderLine] })
+      );
     });
   });
 

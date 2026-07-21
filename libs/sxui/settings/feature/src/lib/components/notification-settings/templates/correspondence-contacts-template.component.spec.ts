@@ -8,12 +8,15 @@ import { Component, Directive, Input, provideZoneChangeDetection } from '@angula
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
-    <dxi-data-grid-column dataField="contacts" caption="contacts" cellTemplate="correspondenceContactsTemplate"></dxi-data-grid-column>
+    <dxi-data-grid-column
+      dataField="contacts"
+      caption="contacts"
+      cellTemplate="correspondenceContactsTemplate"
+    ></dxi-data-grid-column>
     <mep-correspondence-contacts-template></mep-correspondence-contacts-template>
   </dx-data-grid>`,
-  standalone: false
+  standalone: false,
 })
-
 class WrapperComponent {
   dataSource = [
     {
@@ -22,10 +25,10 @@ class WrapperComponent {
       typeValue: false,
       selectedFrequency: null,
       contactList: [],
-      selectedContacts: []
+      selectedContacts: [],
     },
   ];
-};
+}
 
 describe('CorrespondenceContactsWrapperTemplateComponent', () => {
   const translocoServiceStub: TranslocoService = <any>{
@@ -54,16 +57,13 @@ describe('CorrespondenceContactsWrapperTemplateComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
         TranslocoLocaleModule,
       ],
       declarations: [CorrespondenceContactsTemplateComponent, WrapperComponent],
-      providers: [
-        { provide: TranslocoService, useFactory: () => translocoServiceStub },
-        provideZoneChangeDetection()
-      ],
+      providers: [{ provide: TranslocoService, useFactory: () => translocoServiceStub }, provideZoneChangeDetection()],
     }).compileComponents();
   }));
 
@@ -85,48 +85,45 @@ describe('CorrespondenceContactsWrapperTemplateComponent', () => {
   }));
 });
 
-
 describe('CorrespondenceContactsTemplateComponent', () => {
   const translocoLocaleServiceStub = <any>{
-    localizeNumber() { },
+    localizeNumber() {},
   };
 
   @Directive({
-  selector: '[dxTemplate]',
-  standalone: false
-})
+    selector: '[dxTemplate]',
+    standalone: false,
+  })
   class DxTemplateStubDirective {
     @Input() dxTemplateOf: any;
   }
 
-  beforeEach(
-    waitForAsync(() => {
-      TestBed.configureTestingModule({
-        declarations: [CorrespondenceContactsTemplateComponent, DxTemplateStubDirective],
-        providers: [
-          {
-            provide: TranslocoLocaleService,
-            useFactory: () => translocoLocaleServiceStub,
-          },
-        ],
-      }).compileComponents();
-    }));
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      declarations: [CorrespondenceContactsTemplateComponent, DxTemplateStubDirective],
+      providers: [
+        {
+          provide: TranslocoLocaleService,
+          useFactory: () => translocoLocaleServiceStub,
+        },
+      ],
+    }).compileComponents();
+  }));
 
   describe('onCustomEmailCreating', () => {
-
     it(`should bind valid email to contacts filed`, () => {
       const fixture = TestBed.createComponent(CorrespondenceContactsTemplateComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
       const event = {
-        text: "contact@gmail.com"
-      }
+        text: 'contact@gmail.com',
+      };
       const cell = {
         data: {
           contactList: [],
-          selectedContacts: []
-        }
-      }
+          selectedContacts: [],
+        },
+      };
       const resultSpy = spyOn(component, 'onCustomEmailCreating').and.callThrough();
       component.onCustomEmailCreating(event, cell);
       expect(resultSpy).toHaveBeenCalled();
@@ -138,14 +135,14 @@ describe('CorrespondenceContactsTemplateComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
       const event = {
-        text: "contact"
-      }
+        text: 'contact',
+      };
       const cell = {
         data: {
-          contactList: ["contact@gmail.com"],
-          selectedContacts: ["contact@gmail.com"]
-        }
-      }
+          contactList: ['contact@gmail.com'],
+          selectedContacts: ['contact@gmail.com'],
+        },
+      };
       const resultSpy = spyOn(component, 'onCustomEmailCreating').and.callThrough();
       component.onCustomEmailCreating(event, cell);
       expect(resultSpy).toHaveBeenCalled();
@@ -158,14 +155,14 @@ describe('CorrespondenceContactsTemplateComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
       const event = {
-        text: "contact@gmail.com"
-      }
+        text: 'contact@gmail.com',
+      };
       const cell = {
         data: {
-          contactList: ["contact@gmail.com"],
-          selectedContacts: ["contact@gmail.com"]
-        }
-      }
+          contactList: ['contact@gmail.com'],
+          selectedContacts: ['contact@gmail.com'],
+        },
+      };
 
       const resultSpy = spyOn(component, 'onCustomEmailCreating').and.callThrough();
       component.onCustomEmailCreating(event, cell);
@@ -176,26 +173,24 @@ describe('CorrespondenceContactsTemplateComponent', () => {
   });
 
   describe('onSelectionChanged', () => {
-
     it(`should delete selected email from contacts filed`, fakeAsync(() => {
       const fixture = TestBed.createComponent(CorrespondenceContactsTemplateComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
-      tick(100)
+      tick(100);
       const event = {
-        removedItems: ["contact@gmail.com"]
+        removedItems: ['contact@gmail.com'],
       };
       const cell = {
         data: {
-          contactList: ["contact@gmail.com"],
-          selectedContacts: ["contact@gmail.com"]
-        }
-      }
+          contactList: ['contact@gmail.com'],
+          selectedContacts: ['contact@gmail.com'],
+        },
+      };
       const resultSpy = spyOn(component, 'onSelectionChanged').and.callThrough();
       component.onSelectionChanged(event, cell);
       expect(resultSpy).toHaveBeenCalled();
       expect(cell.data.selectedContacts.length).toEqual(0);
     }));
   });
-
 });

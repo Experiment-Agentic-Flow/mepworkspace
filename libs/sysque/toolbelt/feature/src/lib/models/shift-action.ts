@@ -1,6 +1,6 @@
-export interface ShiftAction{
-    toLeft: boolean ;
-    toRight: boolean;
-    toLeftEnd: boolean;
-    toRightEnd: boolean;
+export interface ShiftAction {
+  toLeft: boolean;
+  toRight: boolean;
+  toLeftEnd: boolean;
+  toRightEnd: boolean;
 }

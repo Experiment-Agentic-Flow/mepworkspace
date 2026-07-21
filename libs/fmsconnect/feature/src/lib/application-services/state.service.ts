@@ -2,7 +2,7 @@ import { ExplorerConfig } from '@hcworkspace/fmsconnect/model';
 import { Observable } from 'rxjs';
 
 export abstract class StateService {
-  abstract sessionToken$: Observable< {
+  abstract sessionToken$: Observable<{
     uuid: string;
     expires: string;
     accessToken: string;
@@ -14,4 +14,4 @@ export abstract class StateService {
   }>;
 
   abstract explorerConfig$: Observable<ExplorerConfig>;
-};
+}

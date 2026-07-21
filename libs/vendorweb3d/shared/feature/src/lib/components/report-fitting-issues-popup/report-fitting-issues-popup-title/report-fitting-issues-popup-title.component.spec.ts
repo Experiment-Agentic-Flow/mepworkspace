@@ -12,9 +12,7 @@ describe('ReportFittingIssuesPopupTitleComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [ReportFittingIssuesPopupTitleComponent],
       imports: [DxButtonModule],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ReportFittingIssuesPopupTitleComponent);

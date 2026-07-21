@@ -1,8 +1,8 @@
 {
-    "name": "hcui-takeoff-summary-api",
-    "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
-    "sourceRoot": "libs/hcui/takeoff/summary/api/src",
-    "prefix": "mep",
-    "projectType": "library",
-    "tags": ["scope:hcui", "type:api"]
-  }
+  "name": "hcui-takeoff-summary-api",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/hcui/takeoff/summary/api/src",
+  "prefix": "mep",
+  "projectType": "library",
+  "tags": ["scope:hcui", "type:api"]
+}

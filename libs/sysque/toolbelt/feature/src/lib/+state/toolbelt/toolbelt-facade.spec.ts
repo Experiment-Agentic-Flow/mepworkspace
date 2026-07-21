@@ -60,11 +60,11 @@ describe('ToolbeltFacade', () => {
 
   beforeEach(() => {
     backendService = {
-      messageHandler: { sendRequestAsync: jest.fn() }
+      messageHandler: { sendRequestAsync: jest.fn() },
     } as unknown as BackendService;
 
     dataService = {
-      onProcessFittingsOnly: jest.fn()
+      onProcessFittingsOnly: jest.fn(),
     } as unknown as DataInitializerService;
 
     localStorage.getStorage = jest.fn().mockReturnValue('test');
@@ -233,9 +233,13 @@ describe('ToolbeltFacade', () => {
     const selectedSystemName = 'testSystem';
     const selectedCategory = 'testCategory';
     const spy = jest.spyOn(backendService.messageHandler, 'sendRequestAsync');
-  
+
     facade.sendPopupRoutingNoDialogs(itemName, selectedSystemName, selectedCategory);
-  
-    expect(spy).toHaveBeenCalledWith(GlobalConstants.HandleCommandsWithNoDialogs, [itemName, selectedSystemName, selectedCategory]);
+
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.HandleCommandsWithNoDialogs, [
+      itemName,
+      selectedSystemName,
+      selectedCategory,
+    ]);
   });
 });

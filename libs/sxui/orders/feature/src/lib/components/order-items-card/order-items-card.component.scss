@@ -29,7 +29,7 @@
 
     .margin-left-auto {
       margin-left: auto;
-     }
+    }
 
     &-more-btn-wrapper {
       position: relative;
@@ -68,7 +68,8 @@
     }
   }
 
-  &-submitted, &-ordered {
+  &-submitted,
+  &-ordered {
     .order-items {
       ::ng-deep .dx-toolbar-before {
         position: absolute;

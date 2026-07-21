@@ -19,7 +19,7 @@ export interface LoadEntity {
   projectId?: string;
   name?: string;
   applySuccess?: boolean;
-  applyErrors?: Array<string>
+  applyErrors?: Array<string>;
 }
 
 export interface ViewLoad {
@@ -214,7 +214,6 @@ export interface CableSizingOptions {
 }
 
 export interface VoltageDropOptions {
-  
   // Options specify whether to use the global voltage drop limit.
   useGlobalLimit: BooleanOptions;
 
@@ -224,15 +223,15 @@ export interface VoltageDropOptions {
   //
   // "When Voltage Drop Limit type is Specific Limit" region
   //
-  
+
   // Options to specify the voltage drop limit (when not using global value).
   limitPercentage: NumberOptions;
-  
+
   // Options to specify the local minimum voltage.
   localMinVoltage: NumberOptions;
 
   // The Secondary V1 Actual of the supply.
-  supplySecondaryV1Actual: number
+  supplySecondaryV1Actual: number;
 
   //
   // "When Voltage Drop Limit type is Global Limit" region
