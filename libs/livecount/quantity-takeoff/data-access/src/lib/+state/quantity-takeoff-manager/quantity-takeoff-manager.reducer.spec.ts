@@ -175,37 +175,25 @@ describe('QuantityTakeoffItemDetailReducer', () => {
     });
   });
 
-  describe('downloadConnectModels', () => {
-    it('should set connectModelsDataProcessed to false on downloadConnectModels', () => {
+  describe('loadQuantityTakeoffData', () => {
+    it('should set connectModelsDataProcessed to false on loadQuantityTakeoffData', () => {
       state.connectModelsDataProcessed = true;
       const jobModelsList = [{ id: 'model1' }] as Model3D[];
       const result = quantityTakeoffManagerReducer(
         state,
-        quantityTakeoffManagerAction.downloadConnectModels({ jobModelsList })
+        quantityTakeoffManagerAction.loadQuantityTakeoffData({ jobModelsList })
       );
       expect(result.connectModelsDataProcessed).toBe(false);
     });
 
-    it('should set isQuantityTakeoffLoading to true on downloadConnectModels', () => {
+    it('should set isQuantityTakeoffLoading to true on loadQuantityTakeoffData', () => {
       state.isQuantityTakeoffLoading = false;
       const jobModelsList = [{ id: 'model1' }] as Model3D[];
       const result = quantityTakeoffManagerReducer(
         state,
-        quantityTakeoffManagerAction.downloadConnectModels({ jobModelsList })
+        quantityTakeoffManagerAction.loadQuantityTakeoffData({ jobModelsList })
       );
       expect(result.isQuantityTakeoffLoading).toBe(true);
-    });
-  });
-
-  describe('downloadConnectModelsFailure', () => {
-    it('should set isQuantityTakeoffLoading to false on downloadConnectModelsFailure', () => {
-      state.isQuantityTakeoffLoading = true;
-      const error = new Error('Download failed');
-      const result = quantityTakeoffManagerReducer(
-        state,
-        quantityTakeoffManagerAction.downloadConnectModelsFailure({ error })
-      );
-      expect(result.isQuantityTakeoffLoading).toBe(false);
     });
   });
 
