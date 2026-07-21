@@ -220,6 +220,15 @@ describe('WorkflowToolbarButtonsConfig', () => {
       expect(autocountApi.toggleListingResults).not.toHaveBeenCalled();
     });
 
+    it('should open listing results when clicked during auto-count review', () => {
+      autocountActiveContext.set({ type: AutocountContextType.NotifyingAutomatedFound } as AutocountContext);
+
+      config().autoCount.onClick();
+
+      expect(autocountApi.toggleListingResults).toHaveBeenCalled();
+      expect(sharedGraphicalTakeoffFacade.toggleRightCanvasPanel).not.toHaveBeenCalled();
+    });
+
     [
       {
         contextType: AutocountContextType.None,
