@@ -331,9 +331,9 @@ describe('LoginOrchestrationEffects', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.license$ = of(<any>{ productSku: 'productSku' });
       const customerFacade = TestBed.inject(CustomerFacade);
-      jest.spyOn(customerFacade, 'customer$', 'get').mockReturnValue(
-        of(<any>{ accountId: 'accountId', accountName: 'accountName', sku: 'sku' })
-      );
+      jest
+        .spyOn(customerFacade, 'customer$', 'get')
+        .mockReturnValue(of(<any>{ accountId: 'accountId', accountName: 'accountName', sku: 'sku' }));
       const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
       applicationSettingsFacade.applicationSettings$ = of(<any>{ region: 'CA' });
       const aptrinsicService = TestBed.inject(AptrinsicService);
@@ -374,9 +374,9 @@ describe('LoginOrchestrationEffects', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.license$ = of(<any>{ productSku: 'productSku' });
       const customerFacade = TestBed.inject(CustomerFacade);
-      jest.spyOn(customerFacade, 'customer$', 'get').mockReturnValue(
-        of(<any>{ accountId: 'accountId', accountName: 'accountName', sku: 'sku' })
-      );
+      jest
+        .spyOn(customerFacade, 'customer$', 'get')
+        .mockReturnValue(of(<any>{ accountId: 'accountId', accountName: 'accountName', sku: 'sku' }));
       const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
       applicationSettingsFacade.applicationSettings$ = of(<any>{ region: 'US' });
       const aptrinsicService = TestBed.inject(AptrinsicService);
@@ -415,9 +415,9 @@ describe('LoginOrchestrationEffects', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.license$ = of(<any>{ productSku: 'productSku' });
       const customerFacade = TestBed.inject(CustomerFacade);
-      jest.spyOn(customerFacade, 'customer$', 'get').mockReturnValue(
-        of(<any>{ accountId: 'accountId', accountName: 'accountName', sku: 'sku' })
-      );
+      jest
+        .spyOn(customerFacade, 'customer$', 'get')
+        .mockReturnValue(of(<any>{ accountId: 'accountId', accountName: 'accountName', sku: 'sku' }));
       const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
       applicationSettingsFacade.applicationSettings$ = of(<any>{ region: 'CA' });
       const aptrinsicService = TestBed.inject(AptrinsicService);

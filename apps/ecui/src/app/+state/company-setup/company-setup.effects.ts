@@ -98,13 +98,13 @@ export class CompanySetupEffects {
             this.actions$.pipe(
               ofType(CompanySetupActions.costLibraryImportCompleted, CompanySetupActions.importCompleted)
             )
-          )),
+          ),
           // Log the failure for telemetry but let the user proceed by treating the import as completed.
           catchError(error => {
             this.logger.error('Cost library import status polling failed', error);
             return of(CompanySetupActions.costLibraryImportCompleted());
           })
-        );
+        )
       })
     )
   );

@@ -57,16 +57,13 @@ export class OrchestrationEffects {
   // Each source is bounded by `take(1)` (selectors also `filter(Boolean)`), so `combineLatest`
   // completes right after emitting — guaranteeing a single `navigateToHome` per cycle. The
   // `takeUntil` aborts the cycle without navigating if any startup failure occurs first.
-  navigateToLandingPage$ = createEffect(
-    () => this.actions$.pipe(
+  navigateToLandingPage$ = createEffect(() =>
+    this.actions$.pipe(
       ofType(FeatureFlagsActions.loadFeatureFlagsByGroups),
       switchMap(() =>
         combineLatest([
           this.store.select(userSettingsQuery.getIsUserSettingsLoaded).pipe(filter(Boolean), take(1)),
-          this.actions$.pipe(
-            ofType(FeatureFlagsActions.loadFeatureFlagsByGroupSuccess),
-            take(1)
-          ),
+          this.actions$.pipe(ofType(FeatureFlagsActions.loadFeatureFlagsByGroupSuccess), take(1)),
           this.store.select(CompanySetupSelectors.selectImportCompleted).pipe(filter(Boolean), take(1)),
           this.store.select(applicationSettingsQuery.getIsValidRegion).pipe(filter(Boolean), take(1)),
         ]).pipe(

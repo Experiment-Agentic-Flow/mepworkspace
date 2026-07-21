@@ -76,7 +76,12 @@ const ESTIMATES_LOCAL_STORAGE_SYNC_KEYS: {
 };
 
 const featureKeys = [...commonKeys, DRAWINGS_FEATURE_KEY, ESTIMATES_FEATURE_KEY, APPLICATION_SETTINGS_FEATURE_KEY];
-const localStorageSyncKeys = [...commonKeys, DRAWINGS_LOCAL_STORAGE_SYNC_KEYS, ESTIMATES_LOCAL_STORAGE_SYNC_KEYS, APPLICATION_SETTINGS_LOCAL_STORAGE_SYNC_KEYS];
+const localStorageSyncKeys = [
+  ...commonKeys,
+  DRAWINGS_LOCAL_STORAGE_SYNC_KEYS,
+  ESTIMATES_LOCAL_STORAGE_SYNC_KEYS,
+  APPLICATION_SETTINGS_LOCAL_STORAGE_SYNC_KEYS,
+];
 
 export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionReducer<any> {
   return (state: State<AppState>, action: any) => {

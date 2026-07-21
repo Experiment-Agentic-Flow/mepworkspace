@@ -108,14 +108,15 @@ describe('OrchestrationEffects', () => {
         },
       });
       actions$ = hot('a-b', {
-        a: FeatureFlagsActions.loadFeatureFlagsByGroups({ groups: ['US', 'customer'], applicationSpecificFeatureFlags: null }),
+        a: FeatureFlagsActions.loadFeatureFlagsByGroups({
+          groups: ['US', 'customer'],
+          applicationSpecificFeatureFlags: null,
+        }),
         b: FeatureFlagsActions.loadFeatureFlagsByGroupSuccess({ flags: {} as any }),
       });
 
       const subject = TestBed.inject(OrchestrationEffects);
-      expect(subject.navigateToLandingPage$).toBeObservable(
-        hot('--a', { a: OrchestrationActions.navigateToHome() })
-      );
+      expect(subject.navigateToLandingPage$).toBeObservable(hot('--a', { a: OrchestrationActions.navigateToHome() }));
     });
 
     it('should not navigate home while user settings are loading', () => {
@@ -137,7 +138,10 @@ describe('OrchestrationEffects', () => {
         },
       });
       actions$ = hot('a-b', {
-        a: FeatureFlagsActions.loadFeatureFlagsByGroups({ groups: ['US', 'customer'], applicationSpecificFeatureFlags: null }),
+        a: FeatureFlagsActions.loadFeatureFlagsByGroups({
+          groups: ['US', 'customer'],
+          applicationSpecificFeatureFlags: null,
+        }),
         b: FeatureFlagsActions.loadFeatureFlagsByGroupSuccess({ flags: {} as any }),
       });
       const next = jest.fn();
@@ -167,7 +171,10 @@ describe('OrchestrationEffects', () => {
         },
       });
       actions$ = hot('a-b', {
-        a: FeatureFlagsActions.loadFeatureFlagsByGroups({ groups: ['US', 'customer'], applicationSpecificFeatureFlags: null }),
+        a: FeatureFlagsActions.loadFeatureFlagsByGroups({
+          groups: ['US', 'customer'],
+          applicationSpecificFeatureFlags: null,
+        }),
         b: FeatureFlagsActions.loadFeatureFlagsByGroupSuccess({ flags: {} as any }),
       });
       const next = jest.fn();
@@ -203,7 +210,10 @@ describe('OrchestrationEffects', () => {
         },
       });
       actions$ = hot('a-b-c-d', {
-        a: FeatureFlagsActions.loadFeatureFlagsByGroups({ groups: ['US', 'customer'], applicationSpecificFeatureFlags: null }),
+        a: FeatureFlagsActions.loadFeatureFlagsByGroups({
+          groups: ['US', 'customer'],
+          applicationSpecificFeatureFlags: null,
+        }),
         b: FeatureFlagsActions.loadFeatureFlagsFailure({ error: 'failed' }),
         c: UserSettingsActions.LoadUserSettingsSuccess({ payload: { id: 'test' } }),
         d: FeatureFlagsActions.loadFeatureFlagsByGroupSuccess({ flags: {} as any }),
