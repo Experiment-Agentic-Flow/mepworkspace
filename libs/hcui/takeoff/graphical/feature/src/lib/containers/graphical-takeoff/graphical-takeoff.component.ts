@@ -63,8 +63,8 @@ import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import { Guid } from 'guid-typescript';
 import { cloneDeep } from 'lodash';
 import { SchedulesApi } from '@hcworkspace/shared/estimating/schedules/api';
-import { BehaviorSubject, combineLatest, Subject } from 'rxjs';
-import { distinctUntilChanged, filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { BehaviorSubject, combineLatest, merge, Subject } from 'rxjs';
+import { distinctUntilChanged, filter, map, startWith, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
 import { SplitWindowDrawingApi } from '@hcworkspace/hcui/takeoff/split-window/api';
 
@@ -285,11 +285,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
   }
 
   ngOnInit() {
-    this.coreTakeoffApi.takeoffStarted$.pipe(takeUntil(this.unsubscribe$)).subscribe((takeoff) => {
-      this.disableGraphicalTakeoff = takeoff.isLinked || takeoff.mode === TakeoffMode.Edit;
-    });
-
-    this.handleTwoStageCommitContext();
+    this.setupDisableGraphicalTakeoffState();
 
     // Takeoff / Annotations orchestration streams.
     // Alternatively these could be handled via graphical orchestration effects rather than here within the container
@@ -409,14 +405,22 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
     this.setActiveContainer(TakeoffContainerType.AuditTrail);
   }
 
-  private handleTwoStageCommitContext() {
-    this.coreTakeoffApi.takeoffContext$
-      .pipe(
-        takeUntil(this.unsubscribe$),
-        filter((context) => !!context && context.isTwoStageCommit)
-      )
-      .subscribe((context) => {
-        this.disableGraphicalTakeoff = context.isLinkedMeasureCommitted;
+  private setupDisableGraphicalTakeoffState() {
+    const disableFromTakeoffLifecycle$ = merge(
+      this.coreTakeoffApi.takeoffStarted$.pipe(map((takeoff) => takeoff.isLinked || takeoff.mode === TakeoffMode.Edit)),
+      this.coreTakeoffApi.takeoffFinished$.pipe(map(() => false))
+    ).pipe(startWith(false));
+
+    const disableFromTwoStageContext$ = this.coreTakeoffApi.takeoffContext$.pipe(
+      map((context) => (context?.isTwoStageCommit ? context.isLinkedMeasureCommitted : null)),
+      startWith(null),
+      distinctUntilChanged()
+    );
+
+    combineLatest([disableFromTakeoffLifecycle$, disableFromTwoStageContext$])
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(([disableFromTakeoff, disableFromTwoStage]) => {
+        this.disableGraphicalTakeoff = disableFromTwoStage ?? disableFromTakeoff;
       });
   }
 
@@ -482,7 +486,6 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
 
   private resetOnTakeoffFinished() {
     this.coreTakeoffApi.takeoffFinished$.pipe(takeUntil(this.unsubscribe$)).subscribe((takeoff) => {
-      this.disableGraphicalTakeoff = false;
       this.openAndEnableBottomPanel();
       this.sharedGraphicalTakeoffApi.cancelRun(true);
       this.takeoffAutomaticFittingService.finalizeFittingGeneration();
