@@ -110,9 +110,14 @@
     "countSingular": "work package",
     "countPlural": "work packages",
     "newButton": "New Work Package",
-    "columnChooser": "Show/Hide Columns"
+    "columnChooser": "Show/Hide Columns",
+    "settingsPlaceholder": "Load settings component..."
   },
   "editor": {
+    "actions": {
+      "cancel": "Cancel",
+      "save": "Save"
+    },
     "project": {
       "label": "Project"
     },

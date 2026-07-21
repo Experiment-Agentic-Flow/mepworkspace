@@ -1,4 +1,5 @@
 @if (editorStyle() === 'accordion') {
+  <div *transloco="let t; prefix: 'workPackages.editor'">
   <div class="wp-form-group--style-accordion">
     @if (isCreating()) {
       <div class="project-container">
@@ -56,7 +57,7 @@
 
     <div class="controls-container">
       <modus-wc-button [size]="'md'" [variant]="'borderless'" [color]="'secondary'" (buttonClick)="onCancel()">
-        <span>Cancel</span>
+        <span>{{ t('actions.cancel') }}</span>
       </modus-wc-button>
       <modus-wc-button
         [size]="'md'"
@@ -66,8 +67,9 @@
         (buttonClick)="onSave()"
       >
         <!--<modus-wc-icon name="save_disk" size="md"></modus-wc-icon>-->
-        <span>Save</span>
+        <span>{{ t('actions.save') }}</span>
       </modus-wc-button>
     </div>
+  </div>
   </div>
 }
