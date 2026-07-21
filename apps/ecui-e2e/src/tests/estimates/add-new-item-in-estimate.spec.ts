@@ -8,6 +8,7 @@
 import { test, expect } from "../../fixtures/index";
 import { EstimatesPage } from "../../pages/estimates.page";
 import { EstimateSpreadsheetPage } from "../../pages/estimate-spreadsheet.page";
+import { isUuid } from "../../utils/uuid";
 import {
   clearPendingEstimateCleanup,
   registerPendingEstimateCleanup,
@@ -108,7 +109,7 @@ test.describe("Add Item to Estimate", () => {
   });
 
    test.afterEach(async ({ estimatesApi }) => {
-    if (estimateId && /^[a-f0-9-]{36}$/.test(estimateId)) {
+    if (isUuid(estimateId)) {
       registerPendingEstimateCleanup(estimateId);
       try {
         await estimatesApi.deleteEstimate(estimateId);
@@ -133,7 +134,7 @@ test.describe("Add Item to Estimate", () => {
       ...ADD_ESTIMATE_PAYLOAD,
     });
     estimateId = estimate.id;
-    expect(estimateId, "Expected a valid UUID estimate ID from addEstimate").toMatch(/^[a-f0-9-]{36}$/);
+    expect(isUuid(estimateId), "Expected a valid UUID estimate ID from addEstimate").toBeTruthy();
 
     // 2. Navigate directly to the estimate spreadsheet using the known ID
     await page.goto(`/estimates/${estimateId}`);
