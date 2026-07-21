@@ -32,6 +32,7 @@ export class BaseAssemblyComponent {
   constructor() {
     this.handleParallelRunsInputChanges();
     this.syncNumberOfRunsToFormControl();
+    this.syncFormControlDisabledState();
   }
 
   ngOnInit() {
@@ -74,5 +75,33 @@ export class BaseAssemblyComponent {
     if (!this.assemblyFacade.isBaseAssemblyCreated()) {
       this.assemblyFacade.countChanged(count);
     }
+  }
+
+  private syncFormControlDisabledState() {
+    toObservable(this.assemblyFacade.assemblyType)
+      .pipe(distinctUntilChanged(), takeUntilDestroyed())
+      .subscribe((assemblyType) => {
+        const countDisabled = assemblyType === AssemblyType.Length;
+        const lengthDisabled = assemblyType === AssemblyType.Count;
+        const measureForm = this.takeoffForm().controls.takeoffMeasure as FormGroup;
+        if (!measureForm) {
+          return;
+        }
+        if (countDisabled) {
+          measureForm.controls.count.reset(undefined, { emitEvent: false });
+          measureForm.controls.count.disable({ emitEvent: false });
+        } else {
+          measureForm.controls.count.enable({ emitEvent: false });
+        }
+
+        if (lengthDisabled) {
+          measureForm.controls.length.reset(undefined, { emitEvent: false });
+          measureForm.controls.length.disable({ emitEvent: false });
+        } else {
+          measureForm.controls.length.enable({ emitEvent: false });
+        }
+
+        measureForm.updateValueAndValidity({ emitEvent: true });
+      });
   }
 }
