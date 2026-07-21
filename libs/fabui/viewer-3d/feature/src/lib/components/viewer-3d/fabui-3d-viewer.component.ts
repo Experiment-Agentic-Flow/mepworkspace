@@ -20,6 +20,7 @@ import {
   Viewer3DFacade,
   Viewer3DService,
 } from '@hcworkspace/fabui/viewer3D/data-access';
+import { TranslocoModule } from '@jsverse/transloco';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 type RemoteStatus = 'loading' | 'ready' | 'error';
@@ -27,7 +28,7 @@ type RemoteStatus = 'loading' | 'ready' | 'error';
 @Component({
   selector: 'fabui-3d-viewer',
   standalone: true,
-  imports: [AsyncPipe],
+  imports: [AsyncPipe, TranslocoModule],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './fabui-3d-viewer.component.html',
   styleUrls: ['./fabui-3d-viewer.component.scss', './fabui-3d-viewer-formatting-fix.scss'],
