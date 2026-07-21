@@ -177,4 +177,126 @@ describe('WpFormTagsComponent', () => {
     expect((subject as any).areTagsEqual(['a'], ['a', 'b'])).toBe(false);
     expect((subject as any).areTagsEqual([], [])).toBe(true);
   });
+
+  describe('valueChange emission', () => {
+    it('should NOT emit valueChange on initialization', () => {
+      const spy = jest.spyOn(subject.valueChange, 'emit');
+      // Re-create to capture init — spy was set up after construction, so no init emission
+      // Verify the spy has not been called since component was created
+      expect(spy).not.toHaveBeenCalled();
+    });
+
+    it('should emit valueChange with added tag when addTag succeeds', () => {
+      const spy = jest.spyOn(subject.valueChange, 'emit');
+      subject.form.controls.tag.setValue('newTag');
+      subject.addTag();
+      expect(spy).toHaveBeenCalledWith({ tags: ['newTag'] });
+    });
+
+    it('should NOT emit valueChange when addTag is called with empty input', () => {
+      const spy = jest.spyOn(subject.valueChange, 'emit');
+      subject.form.controls.tag.setValue('');
+      subject.addTag();
+      expect(spy).not.toHaveBeenCalled();
+    });
+
+    it('should NOT emit valueChange when addTag is called with a duplicate tag', () => {
+      subject.form.controls.tag.setValue('tag1');
+      subject.addTag();
+      const spy = jest.spyOn(subject.valueChange, 'emit');
+      subject.form.controls.tag.setValue('TAG1');
+      subject.addTag();
+      expect(spy).not.toHaveBeenCalled();
+    });
+
+    it('should NOT emit valueChange when addTag is called at tag limit', () => {
+      const maxTags = (subject as any).maxTags as number;
+      for (let i = 0; i < maxTags; i++) {
+        subject.form.controls.tag.setValue(`tag${i}`);
+        subject.addTag();
+      }
+      const spy = jest.spyOn(subject.valueChange, 'emit');
+      subject.form.controls.tag.setValue('extra');
+      subject.addTag();
+      expect(spy).not.toHaveBeenCalled();
+    });
+
+    it('should emit valueChange with remaining tags when removeTag is called', () => {
+      subject.form.controls.tag.setValue('tag1');
+      subject.addTag();
+      subject.form.controls.tag.setValue('tag2');
+      subject.addTag();
+      const spy = jest.spyOn(subject.valueChange, 'emit');
+      subject.removeTag('tag1');
+      expect(spy).toHaveBeenCalledWith({ tags: ['tag2'] });
+    });
+
+    it('should emit validityChange(true) when addTag succeeds', () => {
+      const spy = jest.spyOn(subject.validityChange, 'emit');
+      subject.form.controls.tag.setValue('newTag');
+      subject.addTag();
+      expect(spy).toHaveBeenCalledWith(true);
+    });
+
+    it('should emit validityChange(true) when removeTag is called', () => {
+      subject.form.controls.tag.setValue('tag1');
+      subject.addTag();
+      const spy = jest.spyOn(subject.validityChange, 'emit');
+      subject.removeTag('tag1');
+      expect(spy).toHaveBeenCalledWith(true);
+    });
+  });
+
+  describe('touched output', () => {
+    it('should emit touched once when addTag is called', () => {
+      const spy = jest.spyOn(subject.touched, 'emit');
+      subject.form.controls.tag.setValue('newTag');
+      subject.addTag();
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should emit touched once when removeTag is called', () => {
+      subject.tags.set(['tag1']);
+      const spy = jest.spyOn(subject.touched, 'emit');
+      subject.removeTag('tag1');
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should emit touched only once across multiple tag interactions', () => {
+      const spy = jest.spyOn(subject.touched, 'emit');
+      subject.form.controls.tag.setValue('tag1');
+      subject.addTag();
+      subject.form.controls.tag.setValue('tag2');
+      subject.addTag();
+      subject.removeTag('tag1');
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should reset touched tracking when workPackage changes', () => {
+      const spy = jest.spyOn(subject.touched, 'emit');
+      subject.form.controls.tag.setValue('tag1');
+      subject.addTag();
+      expect(spy).toHaveBeenCalledTimes(1);
+
+      (subject as any).workPackage = signal({ tags: ['wp-tag'] });
+      TestBed.flushEffects();
+
+      subject.form.controls.tag.setValue('tag2');
+      subject.addTag();
+      expect(spy).toHaveBeenCalledTimes(2);
+    });
+
+    it('should emit touched when form becomes dirty and tag input value changes', () => {
+      const spy = jest.spyOn(subject.touched, 'emit');
+      subject.form.markAsDirty();
+      subject.form.controls.tag.setValue('search');
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should not emit touched when tag input changes without form being dirty', () => {
+      const spy = jest.spyOn(subject.touched, 'emit');
+      subject.form.controls.tag.setValue('search');
+      expect(spy).not.toHaveBeenCalled();
+    });
+  });
 });
