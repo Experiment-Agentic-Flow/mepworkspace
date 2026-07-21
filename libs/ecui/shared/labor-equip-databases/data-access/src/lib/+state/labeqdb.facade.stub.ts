@@ -75,6 +75,9 @@ export class LabEqDbsFacadeStub {
     return of({});
   }
 
+  get pendingColumnOps$() {
+    return of(0);
+  }
   get getUpdatedRateTable$() {
     return of({});
   }

@@ -16,7 +16,7 @@ import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
 import { StoreModule } from '@ngrx/store';
 import { Store } from '@ngrx/store';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import {
   LabEqRateTableDto,
   LabEqRateTableMemberDto,
@@ -816,6 +816,48 @@ describe('LabEqRateTableComponent', () => {
       const titleBarService = TestBed.inject(TitleBarService);
       titleBarService.selectTitleBarItem('1');
       expect(component.rateTableIsLoading).toBeTruthy();
+    });
+  });
+
+  describe('columnOperationsPending (spinner scoped to the grid, see gridDiv in the template)', () => {
+    it('should set columnOperationsPending to true while base/user rate column add/remove requests are in flight and back to false once they settle', () => {
+      // Arrange
+      const pendingColumnOpsSubject = new Subject<number>();
+      const labEqDbsFacade = TestBed.inject(LabEqDbsFacade);
+      jest.spyOn(labEqDbsFacade, 'pendingColumnOps$', 'get').mockReturnValue(pendingColumnOpsSubject.asObservable());
+
+      fixture = TestBed.createComponent(LabEqRateTableComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      // Act + Assert: still no ops pending right after init
+      expect(component.columnOperationsPending).toBeFalsy();
+
+      // Act + Assert: a column add/remove request is dispatched
+      pendingColumnOpsSubject.next(1);
+      expect(component.columnOperationsPending).toBeTruthy();
+
+      // Act + Assert: a second op starts before the first settles
+      pendingColumnOpsSubject.next(2);
+      expect(component.columnOperationsPending).toBeTruthy();
+
+      // Act + Assert: both ops have settled
+      pendingColumnOpsSubject.next(0);
+      expect(component.columnOperationsPending).toBeFalsy();
+    });
+
+    it('should not block the grid when there are no pending column operations', () => {
+      // Arrange
+      const labEqDbsFacade = TestBed.inject(LabEqDbsFacade);
+      jest.spyOn(labEqDbsFacade, 'pendingColumnOps$', 'get').mockReturnValue(of(0));
+
+      // Act
+      fixture = TestBed.createComponent(LabEqRateTableComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      // Assert
+      expect(component.columnOperationsPending).toBeFalsy();
     });
   });
 

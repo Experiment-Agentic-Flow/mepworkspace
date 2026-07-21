@@ -122,7 +122,13 @@
     </div>
 
     <!-- calculateHeight sets grid height -->
-    <div #gridDiv id="gridDiv" class="row">
+    <!--
+      column-ops-spinner-scope establishes a CSS containing block (contain: layout) for
+      position:fixed descendants, so the columnOperationsPending spinner below only covers
+      this grid area instead of the whole viewport - the Add Base/User Rate Column buttons
+      in the toolbar above stay clickable while a column add/remove is in flight.
+    -->
+    <div #gridDiv id="gridDiv" class="row column-ops-spinner-scope">
       <div class="col h-100" style="overflow-x: auto; overflow-y: hidden">
         <!-- [commandExecuter]="commandExecuter" -->
         <twine-spreadsheet
@@ -142,6 +148,12 @@
         >
           Loading Spreadsheet...
         </twine-spreadsheet>
+        <!--
+          Blocks only the grid (not the toolbar's Add Base/User Rate Column buttons) while a
+          column add/remove is in flight, so a cell edit can't be typed and then silently lost
+          once the member-list reload settles (see getUpdatedRateTable$ subscription in .ts).
+        -->
+        <twineworkspace-spinner [loading]="columnOperationsPending"></twineworkspace-spinner>
       </div>
       @if (showSidePanel) {
         <div class="row col-auto">
