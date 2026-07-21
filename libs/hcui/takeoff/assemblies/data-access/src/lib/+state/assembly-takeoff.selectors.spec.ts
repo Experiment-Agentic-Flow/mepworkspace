@@ -400,6 +400,23 @@ describe('Assembly Takeoff Selectors', () => {
 
       expect(result).toEqual([]);
     });
+
+    it('should keep wiring items for selected item listId when selected stage item is not a list', () => {
+      featureState.selectedStageItem = {
+        id: 'item-1',
+        contentType: 'Item',
+        category: AssemblyCategory.SpecializedWiring,
+        listId: 'list-1',
+      } as any;
+      featureState.specializedItems = [
+        { id: 'wire-1', category: AssemblyCategory.SpecializedWiring, listId: 'list-1' },
+        { id: 'wire-2', category: AssemblyCategory.SpecializedWiring, listId: 'list-2' },
+      ] as any;
+
+      const result = AssemblyTakeoffSelectors.getSpecializedWiringItems(storeState);
+
+      expect(result).toEqual([{ id: 'wire-1', category: AssemblyCategory.SpecializedWiring, listId: 'list-1' }]);
+    });
   });
 
   describe('getAssemblyKey', () => {

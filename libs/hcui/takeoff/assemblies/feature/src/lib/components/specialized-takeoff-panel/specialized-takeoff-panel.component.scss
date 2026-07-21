@@ -27,6 +27,11 @@
   }
 }
 
+// Deep selectors for as-split areas to ensure proper positioning of the loading spinner
+:host ::ng-deep .as-vertical .as-split-area {
+  position: relative;
+}
+
 // Deep selectors for shared takeoff panel customization
 :host ::ng-deep #specializedTakeoffPanel #sharedTakeoffPanel {
   .header,
