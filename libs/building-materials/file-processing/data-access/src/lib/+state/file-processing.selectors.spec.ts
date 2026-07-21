@@ -1,5 +1,6 @@
 import {
   FileProcessingEntity,
+  User,
   MappingField,
   MappingOrigin,
   TargetField,
@@ -866,6 +867,22 @@ describe('FileProcessing Selectors', () => {
       const result = FileProcessingSelectors.selectHasBusinessRulesChanged(stateEmpty);
 
       expect(result).toBe(false);
+    });
+  });
+
+  describe('selectUsers', () => {
+    it('should return empty array from initial state', () => {
+      const result = FileProcessingSelectors.selectUsers(state);
+      expect(result).toEqual([]);
+    });
+
+    it('should return users when state is populated', () => {
+      const mockUsers: User[] = [{ userId: 'u1', firstName: 'Alice', lastName: 'Smith', email: 'alice@example.com' }];
+      const populated: FileProcessingPartialState = {
+        fileProcessing: { ...state.fileProcessing, users: mockUsers },
+      };
+      const result = FileProcessingSelectors.selectUsers(populated);
+      expect(result).toEqual(mockUsers);
     });
   });
 });
