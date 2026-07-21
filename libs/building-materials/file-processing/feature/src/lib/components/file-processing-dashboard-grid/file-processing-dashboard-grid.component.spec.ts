@@ -9,6 +9,8 @@ import {
   FileJobStepStatus,
   FileJobStatus,
   User,
+  UNASSIGNED_USER_ID,
+  UNASSIGNED_LABEL,
 } from '@hcworkspace/building-materials/file-processing/model';
 import dxTooltip from 'devextreme/ui/tooltip';
 import { FileProcessingDashboardGridComponent } from './file-processing-dashboard-grid.component';
@@ -831,7 +833,7 @@ describe('FileProcessingDashboardGridComponent', () => {
 
       expect(emitSpy).toHaveBeenCalledWith({
         fileId: 'file-abc',
-        changes: { assignedToUserId: '00000000-0000-0000-0000-000000000000' },
+        changes: { assignedToUserId: UNASSIGNED_USER_ID },
       });
     });
 
@@ -905,7 +907,7 @@ describe('FileProcessingDashboardGridComponent', () => {
     });
 
     it('should return "Unassigned" for null', () => {
-      expect(component.getUserDisplayName(null)).toBe('Unassigned');
+      expect(component.getUserDisplayName(null)).toBe(UNASSIGNED_LABEL);
     });
 
     it('should return the string as-is for a ghost string value', () => {
