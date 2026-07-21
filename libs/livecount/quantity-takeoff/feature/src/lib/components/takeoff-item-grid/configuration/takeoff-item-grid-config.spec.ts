@@ -49,10 +49,8 @@ describe('TakeoffItemGridConfig', () => {
   });
 
   const quantityTakeoffManagerFacadeStub = MockService(QuantityTakeoffManagerFacade, {
-    getPropertyCellDataToReset$: of(undefined),
     show3DView$: new Subject<boolean>(),
     getFieldsToProject$: of([]),
-    isPropertyChangesetRemoved$: new Subject<boolean>(),
   });
 
   const storeMock = {
