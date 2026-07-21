@@ -289,6 +289,8 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
       this.disableGraphicalTakeoff = takeoff.isLinked || takeoff.mode === TakeoffMode.Edit;
     });
 
+    this.handleTwoStageCommitContext();
+
     // Takeoff / Annotations orchestration streams.
     // Alternatively these could be handled via graphical orchestration effects rather than here within the container
     this.createRunOnTakeoffStarted();
@@ -405,6 +407,17 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
     });
 
     this.setActiveContainer(TakeoffContainerType.AuditTrail);
+  }
+
+  private handleTwoStageCommitContext() {
+    this.coreTakeoffApi.takeoffContext$
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter((context) => !!context && context.isTwoStageCommit)
+      )
+      .subscribe((context) => {
+        this.disableGraphicalTakeoff = context.isLinkedMeasureCommitted;
+      });
   }
 
   private splitPrimaryDrawingWindow() {

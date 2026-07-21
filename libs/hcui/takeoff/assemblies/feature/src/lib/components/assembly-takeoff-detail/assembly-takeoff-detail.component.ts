@@ -1,5 +1,6 @@
 import { Component, inject, Input, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { toObservable } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormControl, FormGroup } from '@angular/forms';
 import { ReactiveFormsModule } from '@angular/forms';
 import { AssemblyCategory, AssemblyType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
@@ -7,10 +8,10 @@ import { AssemblyFacade, AssemblyTakeoffService } from '@hcworkspace/hcui/takeof
 import { HcuiTakeoffCoreFeatureModule } from '@hcworkspace/hcui/takeoff/core/feature';
 import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { ItemDescriptionComponent } from '@hcworkspace/shared/estimating/user-interface/content';
 import { TranslocoModule } from '@jsverse/transloco';
-import { toObservable } from '@angular/core/rxjs-interop';
-import { Subject, of } from 'rxjs';
+import { combineLatest, Subject, of } from 'rxjs';
 import {
   debounceTime,
   distinctUntilChanged,
@@ -49,13 +50,16 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
   private originalItemId: string;
   private initialCatalog: string;
   private initialDescription: string;
+  private readonly sharedGraphicalTakeoffApi = inject(SharedGraphicalTakeoffApi);
 
-  isCountDisabled$ = this.assemblyFacade.assemblyType$.pipe(
-    map((assemblyType) => assemblyType === AssemblyType.Length)
+  private readonly takeoffEditingDisabled$ = toObservable(this.sharedGraphicalTakeoffApi.takeoffEditingDisabled);
+
+  readonly isCountDisabled$ = combineLatest([this.assemblyFacade.assemblyType$, this.takeoffEditingDisabled$]).pipe(
+    map(([assemblyType, takeoffEditingDisabled]) => assemblyType === AssemblyType.Length || takeoffEditingDisabled)
   );
 
-  isLengthDisabled$ = this.assemblyFacade.assemblyType$.pipe(
-    map((assemblyType) => assemblyType === AssemblyType.Count)
+  readonly isLengthDisabled$ = combineLatest([this.assemblyFacade.assemblyType$, this.takeoffEditingDisabled$]).pipe(
+    map(([assemblyType, takeoffEditingDisabled]) => assemblyType === AssemblyType.Count || takeoffEditingDisabled)
   );
 
   assemblyKey$ = this.assemblyFacade.assemblyKey$;
