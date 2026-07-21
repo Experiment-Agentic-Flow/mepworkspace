@@ -12,7 +12,7 @@ describe('SelectedItemDataSourceComponent', () => {
   let component: SelectedItemDataSourceComponent;
   let fixture: ComponentFixture<SelectedItemDataSourceComponent>;
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
         KeysDownDirective,
@@ -24,13 +24,11 @@ describe('SelectedItemDataSourceComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
-        TranslocoLocaleModule
+        TranslocoLocaleModule,
       ],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 
@@ -42,7 +40,8 @@ describe('SelectedItemDataSourceComponent', () => {
   });
 
   describe('component creation', () => {
-    it('should create', () => { // COVERAGE_ONLY
+    it('should create', () => {
+      // COVERAGE_ONLY
       component.selectedItem;
       expect(component).toBeDefined();
     });
@@ -52,29 +51,28 @@ describe('SelectedItemDataSourceComponent', () => {
     it('should emit itemSelected with the matching item when select is called with a predicate', () => {
       const spy = jest.spyOn(component.itemSelected, 'emit');
 
-      const items: any[] = ["test1", "test2", "test3"];
+      const items: any[] = ['test1', 'test2', 'test3'];
       component.items = items;
 
-      const predicate = (item: any): boolean => item === "test2";
+      const predicate = (item: any): boolean => item === 'test2';
       component.select(predicate);
 
       fixture.detectChanges();
-      expect(spy).toHaveBeenCalledWith("test2");
-      expect(component.selectedItem).toBe("test2");
+      expect(spy).toHaveBeenCalledWith('test2');
+      expect(component.selectedItem).toBe('test2');
     });
   });
 
   describe('onBlur', () => {
     it('should emit itemSelected with the current selectedItem and mark for check when onBlur is called', () => {
-      component["_selectedItem"] = "currentItem";
+      component['_selectedItem'] = 'currentItem';
       const spy1 = jest.spyOn(component.itemSelected, 'emit');
-      const spy2 = jest.spyOn(component["_cdr"], 'markForCheck');
+      const spy2 = jest.spyOn(component['_cdr'], 'markForCheck');
 
       component.onBlur();
 
-      expect(spy1).toHaveBeenCalledWith("currentItem");
+      expect(spy1).toHaveBeenCalledWith('currentItem');
       expect(spy2).toHaveBeenCalled();
     });
   });
-
 });

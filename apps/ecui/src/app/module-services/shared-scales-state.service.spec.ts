@@ -30,7 +30,7 @@ describe('SharedScalesStateService', () => {
       const subject = TestBed.inject(SharedScalesStateService);
       const emitted: string[] = [];
 
-      subject.region$.subscribe(result => emitted.push(result));
+      subject.region$.subscribe((result) => emitted.push(result));
 
       expect(emitted).toEqual(['US']);
     });
@@ -41,7 +41,7 @@ describe('SharedScalesStateService', () => {
       const subject = TestBed.inject(SharedScalesStateService);
       const emitted: string[] = [];
 
-      subject.userId$.subscribe(value => emitted.push(value));
+      subject.userId$.subscribe((value) => emitted.push(value));
       userIdSubject.next('updated-user');
 
       expect(emitted).toEqual(['user-id', 'updated-user']);

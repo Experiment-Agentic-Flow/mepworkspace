@@ -12,7 +12,8 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { of, throwError } from 'rxjs';
 import { delay } from 'rxjs/operators';
-import { StateService } from '../../application-services/state.service';
+import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api';
+import { DISTRIBUTOR_MANAGEMENT_CONFIG, DistributorManagementConfig } from '../../tokens';
 import { RequestDistributorComponent } from './request-distributor.component';
 
 describe('RequestDistributorComponent', () => {
@@ -20,13 +21,16 @@ describe('RequestDistributorComponent', () => {
   let fixture: ComponentFixture<RequestDistributorComponent>;
   const formBuilder: FormBuilder = new FormBuilder();
 
-  const mockStateService = MockService(StateService, {
-    companyName$: of('test-company'),
-
+  const distributorConfig: DistributorManagementConfig = {
+    showRelationsAdditionalColumns$: of(false),
     requestSupplierFromAddress: 'noreply@trimble.com',
     requestSupplierFromName: 'Trade Service',
-    requestSupplierToAddress: '',
-    requestSupplierToName: '',
+    requestSupplierToAddress: 'supplier-pricing-new-distributor-requests-test-ug@trimble.com',
+    requestSupplierToName: 'Supplier To Name',
+  };
+
+  const mockCustomerApi = MockService(CustomerApi, {
+    companyName$: of('test-company'),
   });
 
   const mockMepEmailService = MockService(SharedMepEmailService, {
@@ -60,10 +64,11 @@ describe('RequestDistributorComponent', () => {
       providers: [
         { provide: FormBuilder, useFactory: () => formBuilder },
         { provide: Router, useFactory: () => MockService(Router) },
-        { provide: StateService, useFactory: () => mockStateService },
+        { provide: CustomerApi, useFactory: () => mockCustomerApi },
+        { provide: DISTRIBUTOR_MANAGEMENT_CONFIG, useValue: distributorConfig },
         { provide: SharedMepEmailService, useFactory: () => mockMepEmailService },
         { provide: ToastService, useFactory: () => mockToastService },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -145,19 +150,53 @@ describe('RequestDistributorComponent', () => {
     expect(countryName).toEqual('');
   });
 
+  it('should populate company name from CustomerApi.companyName$', () => {
+    expect(component.companyName).toEqual('test-company');
+  });
+
   describe('Form Submission', () => {
     it('should issue the send email call when the user submits the form', () => {
       const mepEmailService = TestBed.inject(SharedMepEmailService);
       const sendEmailSpy = jest.spyOn(mepEmailService, 'sendEmail').mockReturnValue(of({} as any));
+
+      component.formGroup.patchValue({
+        companyName: 'supplier-company',
+        branch: 'branch-1',
+        address: '123 Main St',
+        city: 'Denver',
+        state: 'CO',
+        postalCode: '80202',
+        countrySelect: 'US',
+        suppFirstName: 'Sup',
+        suppLastName: 'Plier',
+        suppPhone: '555-1000',
+        suppPhoneExt: '12',
+        suppEmail: 'supplier@example.com',
+        myFirstName: 'My',
+        myLastName: 'Contact',
+        myPhone: '555-2000',
+        myPhoneExt: '34',
+        myEmail: 'me@example.com',
+        suppAccNo: 'ACC-123',
+        supplierMsg: 'Please contact me',
+      });
+
       component.onSubmitForm();
 
-      expect(sendEmailSpy).toHaveBeenCalled();
+      expect(sendEmailSpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          fromAddress: distributorConfig.requestSupplierFromAddress,
+          fromName: distributorConfig.requestSupplierFromName,
+          toAddress: distributorConfig.requestSupplierToAddress,
+          toName: distributorConfig.requestSupplierToName,
+        })
+      );
     });
 
     it('should show the success toast when email has been sent successfully', () => {
       const mepEmailService = TestBed.inject(SharedMepEmailService);
       jest.spyOn(mepEmailService, 'sendEmail').mockReturnValue(of({} as any));
-      
+
       const toastService = TestBed.inject(ToastService);
       const toastSuccessSpy = jest.spyOn(toastService, 'success');
 
@@ -211,7 +250,7 @@ describe('RequestDistributorComponent', () => {
 
     it('should hide the busy indicator when email has NOT been sent successfully', () => {
       const mepEmailService = TestBed.inject(SharedMepEmailService);
-      jest.spyOn(mepEmailService, 'sendEmail').mockReturnValue(throwError(()=> new Error('error')));
+      jest.spyOn(mepEmailService, 'sendEmail').mockReturnValue(throwError(() => new Error('error')));
 
       component.onSubmitForm();
       fixture.detectChanges();

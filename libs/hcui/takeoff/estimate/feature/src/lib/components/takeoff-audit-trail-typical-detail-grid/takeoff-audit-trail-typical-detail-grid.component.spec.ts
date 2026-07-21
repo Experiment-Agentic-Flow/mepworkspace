@@ -103,7 +103,7 @@ describe('TakeoffAuditTrailTypicalDetailGridComponent ', () => {
         { provide: TakeoffAuditTrailTypicalDetailGridColumnDefinition, useValue: columnDefinitionsStub },
         { provide: HcuiEstimatesApi, useValue: hcuiEstimateApiStub },
         { provide: MEPGridHelperService, useFactory: () => mockGridHelperService },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     })
       .overrideComponent(TakeoffAuditTrailTypicalDetailGridComponent, {

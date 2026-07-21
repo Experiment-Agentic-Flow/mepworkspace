@@ -174,7 +174,14 @@ describe('DataAccessReducer', () => {
       const action = DataAccessActions.getProjectsSuccess({
         response: {
           data: mockProjects,
-          pagination: { pageIndex: 0, pageSize: 100, totalItems: mockProjects.length, totalPages: 1, hasPrevious: false, hasNext: false },
+          pagination: {
+            pageIndex: 0,
+            pageSize: 100,
+            totalItems: mockProjects.length,
+            totalPages: 1,
+            hasPrevious: false,
+            hasNext: false,
+          },
           meta: { totalActiveProjects: 1, totalAvgCompletion: 50 },
         },
       });
@@ -412,7 +419,14 @@ describe('DataAccessReducer', () => {
       const action = DataAccessActions.getProjectsSuccess({
         response: {
           data: mockProjects,
-          pagination: { pageIndex: 0, pageSize: 100, totalItems: mockProjects.length, totalPages: 1, hasPrevious: false, hasNext: false },
+          pagination: {
+            pageIndex: 0,
+            pageSize: 100,
+            totalItems: mockProjects.length,
+            totalPages: 1,
+            hasPrevious: false,
+            hasNext: false,
+          },
           meta: { totalActiveProjects: 1, totalAvgCompletion: 50 },
         },
       });

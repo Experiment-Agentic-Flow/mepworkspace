@@ -23,5 +23,5 @@ export class QueryParams {
   SubProductID!: number; // = subProductTypeId,
   FittingTypeID!: number; // = productTypeId,
   UnitsOriginID!: number; // = unitTypeId
-  Discontinued=false;
+  Discontinued = false;
 }

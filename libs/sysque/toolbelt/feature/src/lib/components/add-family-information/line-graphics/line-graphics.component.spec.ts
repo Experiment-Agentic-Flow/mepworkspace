@@ -9,7 +9,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AngularDraggableModule } from 'angular2-draggable';
 import { SysqueSelectBoxModule } from '../../../../../../../shared/ui/src/lib/components/sysque-select-box';
-import { MockModule } from 'ng-mocks'
+import { MockModule } from 'ng-mocks';
 import { ColorPickerModule } from 'ngx-color-picker';
 
 describe('LineGraphicsComponent', () => {
@@ -27,7 +27,13 @@ describe('LineGraphicsComponent', () => {
     };
     TestBed.configureTestingModule({
       declarations: [LineGraphicsComponent],
-      imports: [CommonModule, FormsModule, MockModule(AngularDraggableModule), MockModule(ColorPickerModule), MockModule(SysqueSelectBoxModule)]
+      imports: [
+        CommonModule,
+        FormsModule,
+        MockModule(AngularDraggableModule),
+        MockModule(ColorPickerModule),
+        MockModule(SysqueSelectBoxModule),
+      ],
     }).compileComponents();
 
     component = new LineGraphicsComponent();
@@ -80,5 +86,4 @@ describe('LineGraphicsComponent', () => {
     component.onPatternChange(newPattern);
     expect(component.currentPattern).toBe(newPattern);
   });
-
 });

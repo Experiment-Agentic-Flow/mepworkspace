@@ -17,7 +17,7 @@ import { take } from 'rxjs';
   selector: 'sysque-gauge-component',
   templateUrl: './sysque-gauge-component.html',
   styleUrl: './sysque-gauge-component.scss',
-  standalone: false
+  standalone: false,
 })
 
 /**
@@ -34,14 +34,14 @@ export class SysqueGaugeComponent implements OnInit {
   public height: number;
   public familyPartTypeList = sysqueFamilyPartTypeList;
 
-  constructor(@Inject(SYSQUE_GAUGE_FACADE_TOKEN) public sysqueGaugeFacade: ISysQueGaugeFacade) { }
+  constructor(@Inject(SYSQUE_GAUGE_FACADE_TOKEN) public sysqueGaugeFacade: ISysQueGaugeFacade) {}
 
   /**
    * Initializes the component after Angular initializes the data-bound input properties.
    * This lifecycle hook is called once after the first `ngOnChanges` hook is called.
    */
   public ngOnInit(): void {
-    this.sysqueGaugeFacade.initializeSysQueGauge().pipe(take(1)).subscribe();;
+    this.sysqueGaugeFacade.initializeSysQueGauge().pipe(take(1)).subscribe();
     this.sysqueGaugeFacade.updateLocalStorage(GlobalConstants.SYSQUE_CONNECT_SYSTEM_NAME, '');
     this.sysqueGaugeFacade.updateLocalStorage(GlobalConstants.SHOW_ACRYLIC_SURFACE, true);
   }
@@ -107,27 +107,26 @@ export class SysqueGaugeComponent implements OnInit {
   public async applyGaugeValue(): Promise<void> {
     try {
       this.sysqueGaugeFacade.updateLocalStorage(GlobalConstants.SHOW_ACRYLIC_SURFACE, true);
-      await this.getDiameterAndSizeCheck();      
+      await this.getDiameterAndSizeCheck();
       const systemName = await this.sysqueGaugeFacade.getSelectedElementSystemName();
       if (systemName !== this.sysqueGaugeFacade.getSelectedSystemName()) {
-       this.sysqueGaugeFacade.updateLocalStorage(GlobalConstants.SYSQUE_CONNECT_SYSTEM_NAME, systemName);      
-      }
-      else {
-      this.state = this.sysqueGaugeFacade.getSystemState();
-      this.displayUnit = this.state.systemList[0].unitType;
+        this.sysqueGaugeFacade.updateLocalStorage(GlobalConstants.SYSQUE_CONNECT_SYSTEM_NAME, systemName);
+      } else {
+        this.state = this.sysqueGaugeFacade.getSystemState();
+        this.displayUnit = this.state.systemList[0].unitType;
 
-      this.state.fittingList.forEach((item) => {
-        const sizeList: string[] = item.sizeRange.split(',');
-        this.enableDisableSysQueConnect(item, sizeList);
-      });
-      this.sysqueGaugeFacade.updateDockableState(this.state);
-      this.sysqueGaugeFacade.updateLocalStorage(GlobalConstants.SHOW_ACRYLIC_SURFACE, false);
-    }
+        this.state.fittingList.forEach((item) => {
+          const sizeList: string[] = item.sizeRange.split(',');
+          this.enableDisableSysQueConnect(item, sizeList);
+        });
+        this.sysqueGaugeFacade.updateDockableState(this.state);
+        this.sysqueGaugeFacade.updateLocalStorage(GlobalConstants.SHOW_ACRYLIC_SURFACE, false);
+      }
       this.sysqueGaugeFacade.closeWindow();
     } catch (error) {
       console.error('An error occurred while applying the gauge value:', error);
     }
-  }  
+  }
 
   /**
    * Converts the diameter to a string representation based on the display unit.
@@ -196,7 +195,7 @@ export class SysqueGaugeComponent implements OnInit {
     const result = (await this.sysqueGaugeFacade.getSysQueConnectFittingVariables()) as string[];
     this.state = this.sysqueGaugeFacade.getSystemState();
     if (!this.isTrayItem(this.state.selectedCategory)) {
-      this.diameter = result[0];      
+      this.diameter = result[0];
       this.sysqueGaugeFacade.updateLocalStorage(GlobalConstants.GAUGE_DIAMETER_AND_SIZE, {
         conduit: this.getSizeAsPerTemplate(parseFloat(result[0]), this.state.systemList[0].unitType),
         width: '',
@@ -274,7 +273,12 @@ export class SysqueGaugeComponent implements OnInit {
    * @param diameter - The diameter of the item.
    * @param sizeList - The list of sizes for the item.
    */
-  private enableDisableConduitForAddDefaultItem(item: Item, displayUnit: string, diameter: number, sizeList: string[]): void {
+  private enableDisableConduitForAddDefaultItem(
+    item: Item,
+    displayUnit: string,
+    diameter: number,
+    sizeList: string[]
+  ): void {
     if (this.state.selectedCategory === GlobalConstants.Conduit) {
       if (item.sizeRange !== null && item.sizeRange !== '') {
         this.checkAndEnableItemWithMatchingSize(item, displayUnit, diameter, sizeList);
@@ -293,7 +297,12 @@ export class SysqueGaugeComponent implements OnInit {
    * @param diameter - The diameter.
    * @param sizeList - The list of sizes.
    */
-  private checkAndEnableItemWithMatchingSize(item: Item, displayUnit: string, diameter: number, sizeList: string[]): void {
+  private checkAndEnableItemWithMatchingSize(
+    item: Item,
+    displayUnit: string,
+    diameter: number,
+    sizeList: string[]
+  ): void {
     const hasMatchSize = this.hasMatchingConduitSize(item, displayUnit, diameter, sizeList);
     if (hasMatchSize) {
       this.enableItemWithMatchingSize(displayUnit, item, diameter, sizeList);

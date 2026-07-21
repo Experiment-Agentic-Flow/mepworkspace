@@ -1,4 +1,3 @@
-
 import { NgZone } from '@angular/core';
 import { LocalStorageService } from '../../../../toolbelt/utils/src/lib/local-storage/local-storage.service';
 import { SysQueStateService } from '../../../../toolbelt/utils/src/lib/sysque-electrical-state/sysque-elecrical-state.service';
@@ -12,8 +11,8 @@ describe('SystemStateManager', () => {
   let localStorageService: LocalStorageService;
 
   beforeEach(() => {
-    const zone = new NgZone({}); 
-    localStorageService = new LocalStorageService(zone); 
+    const zone = new NgZone({});
+    localStorageService = new LocalStorageService(zone);
     sysQueStateService = new SysQueStateService(localStorageService);
     service = new SystemStateManager(sysQueStateService, localStorageService);
   });
@@ -185,5 +184,5 @@ describe('SystemStateManager', () => {
     const spy = jest.spyOn(sysQueStateService, 'setElectricalState');
     service.fromDockedModeToAddFittingMode();
     expect(spy).toHaveBeenCalled();
-  });  
+  });
 });

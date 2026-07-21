@@ -4,7 +4,11 @@ import { StateService } from '../../application-services/state.service';
 import { EMPTY, Subject } from 'rxjs';
 import { TranslocoService } from '@jsverse/transloco';
 import { ReactiveFormsModule } from '@angular/forms';
-import { DistributorOnboardingFacade, IntegrationDetails, TransitionStatusEnum } from '@hcworkspace/admin-assist-portal/distributor-integrations/data-access';
+import {
+  DistributorOnboardingFacade,
+  IntegrationDetails,
+  TransitionStatusEnum,
+} from '@hcworkspace/admin-assist-portal/distributor-integrations/data-access';
 import { IntegrationTypeEnum } from '@hcworkspace/admin-assist-portal/app';
 import { CUSTOM_ELEMENTS_SCHEMA, EventEmitter, NO_ERRORS_SCHEMA } from '@angular/core';
 import { OperationEnum } from '../../assets/enums/operation.enum';
@@ -14,11 +18,11 @@ describe('WorkflowTransitionModalComponent', () => {
   let fixture: ComponentFixture<WorkflowTransitionModalComponent>;
 
   const stateServiceStub = {
-    showToastMessage: jest.fn()
+    showToastMessage: jest.fn(),
   } as Partial<StateService>;
 
   const translocoServiceStub = {
-    translate: jest.fn().mockReturnValue('')
+    translate: jest.fn().mockReturnValue(''),
   } as Partial<TranslocoService>;
 
   const facadeStub = {
@@ -33,14 +37,14 @@ describe('WorkflowTransitionModalComponent', () => {
     isModifyTransitionFailure$: EMPTY,
     updateTransitionStep: jest.fn(),
     isModifyTransitionStepSuccess$: EMPTY,
-    isModifyTransitionStepFailure$: EMPTY
+    isModifyTransitionStepFailure$: EMPTY,
   } as Partial<DistributorOnboardingFacade>;
 
   const mockIntegration = {
     integrationId: 'test-integration-id',
     type: IntegrationTypeEnum.Pricing,
     currentTransitionStatus: TransitionStatusEnum.Discovery,
-    transitions: [{ transitionId: 'test-transition-id', transitionSteps: [] }]
+    transitions: [{ transitionId: 'test-transition-id', transitionSteps: [] }],
   } as any as IntegrationDetails;
 
   beforeEach(async () => {
@@ -50,9 +54,9 @@ describe('WorkflowTransitionModalComponent', () => {
       providers: [
         { provide: StateService, useValue: stateServiceStub },
         { provide: TranslocoService, useValue: translocoServiceStub },
-        { provide: DistributorOnboardingFacade, useValue: facadeStub }
+        { provide: DistributorOnboardingFacade, useValue: facadeStub },
       ],
-      schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA]
+      schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA],
     }).compileComponents();
 
     fixture = TestBed.createComponent(WorkflowTransitionModalComponent);
@@ -236,9 +240,7 @@ describe('WorkflowTransitionModalComponent', () => {
 
       component.submitBtnClick();
 
-      expect(facade.createComment).toHaveBeenCalledWith(
-        expect.objectContaining({ integrationStatus: 'OnHold' })
-      );
+      expect(facade.createComment).toHaveBeenCalledWith(expect.objectContaining({ integrationStatus: 'OnHold' }));
     });
 
     it('should call createComment with Resumed status when operation is Resume', () => {
@@ -249,9 +251,7 @@ describe('WorkflowTransitionModalComponent', () => {
 
       component.submitBtnClick();
 
-      expect(facade.createComment).toHaveBeenCalledWith(
-        expect.objectContaining({ integrationStatus: 'Resumed' })
-      );
+      expect(facade.createComment).toHaveBeenCalledWith(expect.objectContaining({ integrationStatus: 'Resumed' }));
     });
 
     it('should call createComment with Completed status when operation is Advance', () => {
@@ -262,9 +262,7 @@ describe('WorkflowTransitionModalComponent', () => {
 
       component.submitBtnClick();
 
-      expect(facade.createComment).toHaveBeenCalledWith(
-        expect.objectContaining({ integrationStatus: 'Completed' })
-      );
+      expect(facade.createComment).toHaveBeenCalledWith(expect.objectContaining({ integrationStatus: 'Completed' }));
     });
 
     it('should call markStepCompleted when operation is Advance and comment succeeds', fakeAsync(() => {
@@ -465,10 +463,12 @@ describe('WorkflowTransitionModalComponent', () => {
         integrationId: 'test-id',
         type: IntegrationTypeEnum.Pricing,
         currentTransitionStatus: TransitionStatusEnum.TestingAndValidation,
-        transitions: [{
-          transitionId: 'transition-id',
-          transitionSteps: [{ transitionStepId: 'step-id', finishedDateTimeUtc: null }]
-        }]
+        transitions: [
+          {
+            transitionId: 'transition-id',
+            transitionSteps: [{ transitionStepId: 'step-id', finishedDateTimeUtc: null }],
+          },
+        ],
       } as any as IntegrationDetails;
 
       it('should call updateTransitionStep and show success when currentSubStep is found and step succeeds', fakeAsync(() => {
@@ -538,10 +538,12 @@ describe('WorkflowTransitionModalComponent', () => {
         component.operation = OperationEnum.PlaceOnHold;
         component.integration = {
           ...pricingTestingIntegration,
-          transitions: [{
-            transitionId: 'transition-id',
-            transitionSteps: [{ transitionStepId: 'step-id', finishedDateTimeUtc: '2024-01-01' }]
-          }]
+          transitions: [
+            {
+              transitionId: 'transition-id',
+              transitionSteps: [{ transitionStepId: 'step-id', finishedDateTimeUtc: '2024-01-01' }],
+            },
+          ],
         } as any;
 
         (component as any).updateCurrentStep();
@@ -549,9 +551,7 @@ describe('WorkflowTransitionModalComponent', () => {
         tick(100);
 
         expect(facade.updateTransitionStep).not.toHaveBeenCalled();
-        expect(stateService.showToastMessage).toHaveBeenCalledWith(
-          expect.objectContaining({ type: 'success' })
-        );
+        expect(stateService.showToastMessage).toHaveBeenCalledWith(expect.objectContaining({ type: 'success' }));
         dialog.remove();
       }));
     });

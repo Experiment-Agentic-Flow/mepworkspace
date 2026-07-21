@@ -1,4 +1,4 @@
-import { MiscFabricGroupType } from "../fabric.group-type";
+import { MiscFabricGroupType } from '../fabric.group-type';
 
 export const FABRIC_LEGEND_ID = 'legendId';
 export const FABRIC_LEGEND_GROUP_ID = 'legendGroupId';

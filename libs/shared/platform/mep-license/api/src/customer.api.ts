@@ -10,4 +10,5 @@ export abstract class CustomerApi {
   readonly selectedCustomerId: Signal<string>;
   readonly sku$: Observable<string>;
   readonly customerId$: Observable<string>;
+  readonly companyName$: Observable<string>;
 }

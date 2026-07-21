@@ -27,7 +27,7 @@ export const ADD_COST_LIBRARY_ITEM_DATA = {
     materialConversion: '5',
   },
   expectedUnitCosts: {
-    labor: '10.00',    // laborRate × laborProductivity  = 2 × 5
+    labor: '10.00', // laborRate × laborProductivity  = 2 × 5
     material: '100.00', // materialPrice × materialConversion = 20 × 5
   },
 } as const;

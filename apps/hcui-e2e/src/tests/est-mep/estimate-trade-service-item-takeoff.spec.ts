@@ -5,10 +5,10 @@
 // spec: specs/est-mep-estimate-trade-service-item-takeoff.md
 // seed: src/tests/est-mep/estimate.seed.spec.ts
 
-import { test, expect } from "../../fixtures/index";
-import type { IEstimateLineItem } from "../../core/configuration/types";
-import { AllEstimatesPage } from "../../pages/all-estimates.page";
-import { EstimatePage } from "../../pages/estimate.page";
+import { test, expect } from '../../fixtures/index';
+import type { IEstimateLineItem } from '../../core/configuration/types';
+import { AllEstimatesPage } from '../../pages/all-estimates.page';
+import { EstimatePage } from '../../pages/estimate.page';
 
 /**
  * HON-38344 — Count-based Trade Service item takeoff via UI (with
@@ -69,7 +69,7 @@ import { EstimatePage } from "../../pages/estimate.page";
  *   8. (Cleanup) Delete the created line item via API in `afterEach`.
  */
 
-test.describe("Estimate Items Tab — Trade Service count-based takeoff (UI)", () => {
+test.describe('Estimate Items Tab — Trade Service count-based takeoff (UI)', () => {
   // Same 300 s budget as the sibling takeoff specs. The catalog-search
   // path has slightly different costs than the custom-item path:
   // it adds the provider-config network round-trip + the Topaz search
@@ -97,10 +97,7 @@ test.describe("Estimate Items Tab — Trade Service count-based takeoff (UI)", (
   test.afterEach(async ({ estimatesApi }) => {
     if (createdLineItemId && estimateIdForCleanup) {
       try {
-        await estimatesApi.deleteLineItem(
-          estimateIdForCleanup,
-          createdLineItemId
-        );
+        await estimatesApi.deleteLineItem(estimateIdForCleanup, createdLineItemId);
       } catch (e) {
         // `console.error` rather than `console.warn`: CI log dashboards
         // (Bitbucket Pipelines, Jenkins console-log filters, etc.)
@@ -119,9 +116,7 @@ test.describe("Estimate Items Tab — Trade Service count-based takeoff (UI)", (
         // the two custom-item specs).
         console.error(
           `[EstimateTradeServiceItemTakeoff] Failed to delete line item ${createdLineItemId} ` +
-            `from estimate ${estimateIdForCleanup}: ${
-              e instanceof Error ? e.message : String(e)
-            }`
+            `from estimate ${estimateIdForCleanup}: ${e instanceof Error ? e.message : String(e)}`
         );
       }
     }
@@ -129,7 +124,7 @@ test.describe("Estimate Items Tab — Trade Service count-based takeoff (UI)", (
     estimateIdForCleanup = undefined;
   });
 
-  test("take off a count-based Trade Service item and verify audit-trail row", async ({
+  test('take off a count-based Trade Service item and verify audit-trail row', async ({
     page,
     sharedTakeoffEstimate,
   }) => {
@@ -144,8 +139,8 @@ test.describe("Estimate Items Tab — Trade Service count-based takeoff (UI)", (
     // single row whose itemDescription is supplied by the catalog,
     // not by the test. We capture that description from the create
     // POST response (below) and use it to match the audit-trail row.
-    const searchTerm = "TP7102";
-    const countQuantity = "5";
+    const searchTerm = 'TP7102';
+    const countQuantity = '5';
 
     // Step 2 — Land on /all-estimates, wait for the seeded estimate
     // row, and double-click into it. Same orchestration chain HON-38253
@@ -154,9 +149,7 @@ test.describe("Estimate Items Tab — Trade Service count-based takeoff (UI)", (
     // /all-estimates-vs-/projects choice.
     const allEstimatesPage = new AllEstimatesPage(page);
     await allEstimatesPage.goto();
-    await allEstimatesPage.waitForEstimateRow(
-      sharedTakeoffEstimate.estimateName
-    );
+    await allEstimatesPage.waitForEstimateRow(sharedTakeoffEstimate.estimateName);
     await allEstimatesPage.goToEstimate(sharedTakeoffEstimate.estimateName);
 
     const estimatePage = new EstimatePage(page);
@@ -174,7 +167,7 @@ test.describe("Estimate Items Tab — Trade Service count-based takeoff (UI)", (
     // (Custom Library) share one parameterised method instead of
     // duplicating the open + select flow per provider.
     const itemsTab = await estimatePage.openLibraryTab();
-    await itemsTab.ensureProvider("Trade Service");
+    await itemsTab.ensureProvider('Trade Service');
 
     // Step 4 — Search for "TP7102" and click Search. The POM also
     // waits for the search spinner overlay to retract before returning
@@ -213,8 +206,7 @@ test.describe("Estimate Items Tab — Trade Service count-based takeoff (UI)", (
     // (!createResponse.ok())` block below).
     const createLineItemResponse = page.waitForResponse(
       (resp) =>
-        /\/estimatelineitem\/v1\/[^/]+\/components\/create/.test(resp.url()) &&
-        resp.request().method() === "POST",
+        /\/estimatelineitem\/v1\/[^/]+\/components\/create/.test(resp.url()) && resp.request().method() === 'POST',
       { timeout: 60_000 }
     );
 
@@ -243,9 +235,7 @@ test.describe("Estimate Items Tab — Trade Service count-based takeoff (UI)", (
       // Surface the server's real error (validation message, auth
       // hint, etc.) rather than letting a downstream JSON-parse
       // exception consume the failure with a less-useful trace.
-      const body = await createResponse
-        .text()
-        .catch(() => "<unreadable body>");
+      const body = await createResponse.text().catch(() => '<unreadable body>');
       throw new Error(
         `[EstimateTradeServiceItemTakeoff] POST /estimatelineitem/v1/.../components/create ` +
           `returned ${createResponse.status()} ${createResponse.statusText()} — ${body}`
@@ -315,7 +305,7 @@ test.describe("Estimate Items Tab — Trade Service count-based takeoff (UI)", (
     // refactor, see the call site comment block at the top of step 3).
     const auditTrail = await estimatePage.openAuditTrailTab();
     await auditTrail.verifyRowFromBackend(created, {
-      extraInvariants: { catalog: "Trade Service" },
+      extraInvariants: { catalog: 'Trade Service' },
     });
 
     // WBS stop-gap check — until WBS-aware audit-trail verification

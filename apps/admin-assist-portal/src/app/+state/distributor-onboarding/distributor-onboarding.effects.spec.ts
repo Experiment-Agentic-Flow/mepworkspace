@@ -10,11 +10,11 @@ describe('DistributorOnboardingEffects', () => {
   let actions$: Observable<any> | ReplaySubject<any>;
 
   const mockIntegrationCreated = {
-    integrationId: '12345'
+    integrationId: '12345',
   } as IntegrationCreated;
 
   const mockDistributorOnboardingService = {
-    createIntegration: jest.fn()
+    createIntegration: jest.fn(),
   } as Partial<DistributorOnboardingService>;
 
   beforeEach(() => {
@@ -28,7 +28,7 @@ describe('DistributorOnboardingEffects', () => {
   });
 
   afterEach(() => {
-    jest.clearAllMocks(); 
+    jest.clearAllMocks();
   });
 
   it('should be created', () => {
@@ -54,7 +54,7 @@ describe('DistributorOnboardingEffects', () => {
       expect(createIntegrationSpy).toHaveBeenCalled();
       expect(emits[0]).toStrictEqual(new DistributorOnboardingActions.CreateIntegrationSuccess(mockIntegrationCreated));
     });
-  
+
     it('should dispatch the CreateIntegrationFailure action when createIntegration fails', () => {
       const consoleSpy = jest.spyOn(console, 'error').mockImplementation();
       actions$ = of(new DistributorOnboardingActions.CreateIntegration(undefined));

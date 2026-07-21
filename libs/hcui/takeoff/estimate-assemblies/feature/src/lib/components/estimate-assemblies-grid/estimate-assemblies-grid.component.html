@@ -1,9 +1,8 @@
 <div class="estimate-assemblies-grid-container mep-grid mep-grid-compact">
   <mep-grid id="estimateAssembliesTakeoffGrid" [gridOptions]="gridOptions"></mep-grid>
 
-    <ng-template #noDataTextTemplate *transloco="let t; read: 'takeoffEstimateAssembliesFeature.estimateAssembly'">
-        <mep-no-data-placeholder [title]="t('noEstimateAssembliesInfoTitle')" [message]="t('noEstimateAssembliesInfo')">
-        </mep-no-data-placeholder>
-    </ng-template>
-
-  </div>
+  <ng-template #noDataTextTemplate *transloco="let t; read: 'takeoffEstimateAssembliesFeature.estimateAssembly'">
+    <mep-no-data-placeholder [title]="t('noEstimateAssembliesInfoTitle')" [message]="t('noEstimateAssembliesInfo')">
+    </mep-no-data-placeholder>
+  </ng-template>
+</div>

@@ -3,9 +3,13 @@ import { ActivatedRouteSnapshot, Router, RouterStateSnapshot } from '@angular/ro
 import { of, throwError, merge } from 'rxjs';
 import { Actions, ofType } from '@ngrx/effects';
 import { mapTo, filter, switchMap, take, withLatestFrom, map, tap, switchMapTo } from 'rxjs/operators';
-import { LabEqDbsFacade, LabEqDbsLoaded, LabEqDbsLoadError } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import {
+  LabEqDbsFacade,
+  LabEqDbsLoaded,
+  LabEqDbsLoadError,
+} from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TranslocoService } from "@jsverse/transloco";
+import { TranslocoService } from '@jsverse/transloco';
 
 @Injectable({
   providedIn: 'root',
@@ -17,26 +21,24 @@ export class DatabaseResolver {
     private toastService: MepToastService,
     private router: Router,
     private translation: TranslocoService
-  ) { }
+  ) {}
 
   resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot) {
     this.labEqDbFacade.loadAllLabEqDbs();
 
     //need to wait for resolver in this instance if needed we can add additional logic to skip wait
-    const success$ =
-      this.actions$.pipe(
-        ofType(LabEqDbsLoaded),
-        switchMapTo(this.labEqDbFacade.databasesLoaded$),
-        filter((loaded) => loaded === true),
-        mapTo(true)
-      );
+    const success$ = this.actions$.pipe(
+      ofType(LabEqDbsLoaded),
+      switchMapTo(this.labEqDbFacade.databasesLoaded$),
+      filter((loaded) => loaded === true),
+      mapTo(true)
+    );
 
-    const error$ =
-      this.actions$.pipe(
-        ofType(LabEqDbsLoadError),
-        tap((action) => this.toastService.error(this.translation.translate("labeq.databases.loadFailed"))),
-        switchMap((action) => throwError(action))
-      );
+    const error$ = this.actions$.pipe(
+      ofType(LabEqDbsLoadError),
+      tap((action) => this.toastService.error(this.translation.translate('labeq.databases.loadFailed'))),
+      switchMap((action) => throwError(action))
+    );
 
     return merge(success$, error$).pipe(take(1));
   }

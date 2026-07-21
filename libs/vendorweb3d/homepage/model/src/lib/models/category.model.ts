@@ -1,10 +1,10 @@
 export interface CategoriesData {
-  itemCount: number,
-  totalPages: number,
-  totalItems: number,
-  items: Category[],
-  pageNumber: number,
-  pageSize: number
+  itemCount: number;
+  totalPages: number;
+  totalItems: number;
+  items: Category[];
+  pageNumber: number;
+  pageSize: number;
 }
 
 export interface Category {

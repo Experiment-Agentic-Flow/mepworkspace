@@ -101,7 +101,9 @@ export class FileProcessingStepHeaderComponent implements OnInit {
   readonly isFileLoading = signal(false);
   readonly currentStep = this.stepStateService.currentStep;
   readonly hasMappingChanged = toSignal(this.fileProcessingFacade.hasMappingChanged$, { initialValue: false });
-  readonly hasBusinessRulesChanged = toSignal(this.fileProcessingFacade.hasBusinessRulesChanged$, { initialValue: false });
+  readonly hasBusinessRulesChanged = toSignal(this.fileProcessingFacade.hasBusinessRulesChanged$, {
+    initialValue: false,
+  });
   readonly hasUnsavedChanges = computed(() => {
     const step = this.currentStep();
     if (step === ProcessingStep.Mapping) {
@@ -223,7 +225,7 @@ export class FileProcessingStepHeaderComponent implements OnInit {
 
     const needsSave =
       this.currentStepStatus() === FileJobStepStatus.InProgress ||
-      this.currentStepStatus() === FileJobStepStatus.Warning ||
+      (this.currentStepStatus() === FileJobStepStatus.Warning && !this.isReadOnly()) ||
       (!this.isReadOnly() && this.hasUnsavedChanges());
 
     if (needsSave) {

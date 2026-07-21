@@ -47,7 +47,7 @@ describe('SelectSystemFacade', () => {
     dockVariables: [false, false],
     isHangerUpdated: { value: false } as BooleanObject,
     isClearanceUpdated: { value: false } as BooleanObject,
-    isProcessFittingsOnly: ''
+    isProcessFittingsOnly: '',
   };
 
   beforeEach(() => {

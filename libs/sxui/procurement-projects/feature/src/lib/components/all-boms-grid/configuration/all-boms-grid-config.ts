@@ -1,6 +1,6 @@
-import { Injectable } from "@angular/core";
-import { AllBomsGridColumnDefinition } from "./all-boms-grid-column-definition";
-import { MEPGridOptions, createGridOptions } from "@hcworkspace/shared/user-interface/mep-grid";
+import { Injectable } from '@angular/core';
+import { AllBomsGridColumnDefinition } from './all-boms-grid-column-definition';
+import { MEPGridOptions, createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 
 @Injectable()
 export class AllBomsGridConfig {
@@ -8,15 +8,11 @@ export class AllBomsGridConfig {
 
   getGridOptions(): MEPGridOptions {
     return createGridOptions({
-      columns: this.getGridColumns()
+      columns: this.getGridColumns(),
     });
   }
 
   getGridColumns() {
-    return [
-      this.columnDefinitions.bomName,
-      this.columnDefinitions.projectName,
-      this.columnDefinitions.lastUpdatedDate
-    ]
+    return [this.columnDefinitions.bomName, this.columnDefinitions.projectName, this.columnDefinitions.lastUpdatedDate];
   }
 }

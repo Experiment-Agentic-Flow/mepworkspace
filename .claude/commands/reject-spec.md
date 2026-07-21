@@ -21,13 +21,13 @@ disable-model-invocation: true
 
 **`--reason` codes**:
 
-| Code | When to use |
-| --- | --- |
-| `wrong-requirements` | Spec misunderstood or misrepresented the Jira requirements |
-| `wrong-architecture` | Technical approach contradicts existing architecture or Nx patterns |
+| Code                  | When to use                                                               |
+| --------------------- | ------------------------------------------------------------------------- |
+| `wrong-requirements`  | Spec misunderstood or misrepresented the Jira requirements                |
+| `wrong-architecture`  | Technical approach contradicts existing architecture or Nx patterns       |
 | `wrong-api-contracts` | Endpoint paths, DTO shapes, or service names were incorrect or fabricated |
-| `missing-edge-cases` | Important acceptance criteria or edge cases were omitted |
-| `other` | None of the above — add `--comments` to explain |
+| `missing-edge-cases`  | Important acceptance criteria or edge cases were omitted                  |
+| `other`               | None of the above — add `--comments` to explain                           |
 
 **`--section <N>` (optional)**: Pin the rejection to a specific spec section.
 
@@ -60,10 +60,10 @@ than the SPEC itself.
 
    ```yaml
    status: rejected
-   rejectedAt: {ISO-8601 timestamp}
-   rejectedReason: {reason-code}
-   rejectedSection: {section-number | null}
-   rejectedComments: {user-provided comments | null}
+   rejectedAt: { ISO-8601 timestamp }
+   rejectedReason: { reason-code }
+   rejectedSection: { section-number | null }
+   rejectedComments: { user-provided comments | null }
    ```
 
 4. **Append to metrics log** (`docs/specs/METRICS.md`, create if absent — see
@@ -75,18 +75,18 @@ than the SPEC itself.
 
 5. **Surface remediation guidance**:
 
-   | Reason | Suggested action | Guide to inspect |
-   | --- | --- | --- |
-   | `wrong-requirements` | Re-run `/create-specs $key` | `.github/agents/jira-analyst.agent.md` |
-   | `wrong-architecture` | Re-run `/create-specs $key` | `.github/agents/tech-researcher-story.agent.md`, `.github/skills/nx-patterns/SKILL.md` |
-   | `wrong-api-contracts` | Re-run `/create-specs $key` — verify backend services are accessible | `.github/skills/specs-backend-validation-gate/SKILL.md` |
-   | `missing-edge-cases` | Re-run `/create-specs $key` — review ACs vs Jira | `.github/skills/specs-generation-story/SKILL.md` |
-   | `other` | Review comments; run `/review-harness-health` if pattern recurs | — |
+   | Reason                | Suggested action                                                     | Guide to inspect                                                                       |
+   | --------------------- | -------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+   | `wrong-requirements`  | Re-run `/create-specs $key`                                          | `.github/agents/jira-analyst.agent.md`                                                 |
+   | `wrong-architecture`  | Re-run `/create-specs $key`                                          | `.github/agents/tech-researcher-story.agent.md`, `.github/skills/nx-patterns/SKILL.md` |
+   | `wrong-api-contracts` | Re-run `/create-specs $key` — verify backend services are accessible | `.github/skills/specs-backend-validation-gate/SKILL.md`                                |
+   | `missing-edge-cases`  | Re-run `/create-specs $key` — review ACs vs Jira                     | `.github/skills/specs-generation-story/SKILL.md`                                       |
+   | `other`               | Review comments; run `/review-harness-health` if pattern recurs      | —                                                                                      |
 
 6. **Confirm to user**:
 
    ```markdown
-   ❌ Spec rejected: docs/specs/$key/SPEC-$key-*.md
+   ❌ Spec rejected: docs/specs/$key/SPEC-$key-\*.md
    Reason: {reason-code}{, Section {N}}
    Metrics recorded in docs/specs/METRICS.md
    Suggested action: {from table above}

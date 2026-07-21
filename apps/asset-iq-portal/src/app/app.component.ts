@@ -10,9 +10,7 @@ import { LoginOrchestrationStateService } from './module-services/login-ochestra
   standalone: false,
 })
 export class AppComponent implements OnInit {
-  constructor() 
-  {
-  }
+  constructor() {}
 
   ngOnInit(): void {}
 }

@@ -5,7 +5,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ADD_FAMILY_INFORMATION_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/add-family-information-facade-interface';
 import { IFamilyInformationItem, Parameters } from '../add-family-information-types';
-import { ImageDescriptionType } from "../../../../../../../shared/ui/src/lib/enums/image-description-type";
+import { ImageDescriptionType } from '../../../../../../../shared/ui/src/lib/enums/image-description-type';
 import { GlobalConstants } from '../../../constants/global-constants';
 import { KickHandAndMachineBendFamilyInformation } from './kick-hand-and-machine-bend-family-information.component';
 import { AddFamilyInformationReturnCodes } from '../../../models/family-information-model';
@@ -127,7 +127,7 @@ describe('KickHandAndMachineBendFamilyInformationComponent', () => {
       updateLocalStorage: jest.fn(),
       getUpdatedProjectParameters: jest.fn(),
       onClickedToOpenProjectData: jest.fn(),
-      setItemToAdd: jest.fn()
+      setItemToAdd: jest.fn(),
     };
 
     acrylicSurfaceService = {
@@ -144,15 +144,13 @@ describe('KickHandAndMachineBendFamilyInformationComponent', () => {
         MockComponent(SysqueDatagridSizeRangeComponent),
         MockComponent(DxButtonComponent),
         MockComponent(DxTabPanelComponent),
-        MockComponent(AlertComponent)
+        MockComponent(AlertComponent),
       ],
-      imports: [
-        CommonModule
-      ],
+      imports: [CommonModule],
       providers: [
-          { provide: ADD_FAMILY_INFORMATION_FACADE_TOKEN, useValue: addFamilyInformationFacadeMock },
-          { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService },
-        provideZoneChangeDetection()
+        { provide: ADD_FAMILY_INFORMATION_FACADE_TOKEN, useValue: addFamilyInformationFacadeMock },
+        { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService },
+        provideZoneChangeDetection(),
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
@@ -283,7 +281,7 @@ describe('KickHandAndMachineBendFamilyInformationComponent', () => {
     component.hideAlert();
 
     // Assert
-    expect(component.warningMessage).toBe("");
+    expect(component.warningMessage).toBe('');
     expect(component.isAlertVisible).toBe(false);
   });
 
@@ -339,11 +337,13 @@ describe('KickHandAndMachineBendFamilyInformationComponent', () => {
       sizeRange: 'mockSizeRange',
       bendRadius: 'mockBendRadius',
       minimumStubLength: 'minimumStubLength',
-      deduct: 'deduct'
+      deduct: 'deduct',
     };
 
     component.dataGrid = { sizeRangeItems: mockSizeRangeItems };
-    jest.spyOn(addFamilyInformationFacade, 'convertSysqueSizeRangeItemsVMToKickHandAndMachineBendString').mockReturnValue(mockFieldFabSizeRange);
+    jest
+      .spyOn(addFamilyInformationFacade, 'convertSysqueSizeRangeItemsVMToKickHandAndMachineBendString')
+      .mockReturnValue(mockFieldFabSizeRange);
 
     component.handleDataGridCellChanges();
 
@@ -369,11 +369,13 @@ describe('KickHandAndMachineBendFamilyInformationComponent', () => {
           lstSizes: [],
           isPushOption: true,
           index: 0,
-          isPushedChecked: false
+          isPushedChecked: false,
         },
       ],
     };
-    const mockSpy = jest.spyOn(addFamilyInformationFacade, 'getUpdatedProjectParameters').mockReturnValue({ updatedProjectParameters: [paramList] });
+    const mockSpy = jest
+      .spyOn(addFamilyInformationFacade, 'getUpdatedProjectParameters')
+      .mockReturnValue({ updatedProjectParameters: [paramList] });
     addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(of('OK'));
 
     // Act
@@ -417,8 +419,8 @@ describe('KickHandAndMachineBendFamilyInformationComponent', () => {
 
   it('should handle error response from saveFamilyInformationInXml', () => {
     // Arrange
-    addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(of(null)); 
-  
+    addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(of(null));
+
     const paramList: Parameters = {
       parameters: [
         {
@@ -433,7 +435,7 @@ describe('KickHandAndMachineBendFamilyInformationComponent', () => {
           lstSizes: [],
           isPushOption: true,
           index: 0,
-          isPushedChecked: false
+          isPushedChecked: false,
         },
       ],
     };
@@ -442,14 +444,16 @@ describe('KickHandAndMachineBendFamilyInformationComponent', () => {
       pushParameters: 'param1,param2,param3',
       parameters: paramList,
     };
-  
+
     const mockSpyFamilyItem = jest.spyOn(addFamilyInformationFacade, 'getFamilyInformationItem').mockReturnValue(item);
-    const mockSpy = jest.spyOn(addFamilyInformationFacade, 'getUpdatedProjectParameters').mockReturnValue({ updatedProjectParameters: [paramList] });
+    const mockSpy = jest
+      .spyOn(addFamilyInformationFacade, 'getUpdatedProjectParameters')
+      .mockReturnValue({ updatedProjectParameters: [paramList] });
     const updateLocalStorageSpy = jest.spyOn(addFamilyInformationFacade, 'updateLocalStorage');
-  
+
     // Act
     component.doneClick();
-  
+
     // Assert
     expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
     expect(updateLocalStorageSpy).toHaveBeenCalled();
@@ -458,18 +462,18 @@ describe('KickHandAndMachineBendFamilyInformationComponent', () => {
     expect(item.pushParameters).toEqual('param1,param2,param3');
     expect(component.item.parameters).toEqual(paramList);
   });
-  
+
   it('should open the project data dialog when onProjectDataButtonClicked is called', () => {
     // Arrange
     const onClickedToOpenProjectDataSpy = jest.spyOn(addFamilyInformationFacade, 'onClickedToOpenProjectData');
-  
+
     // Act
     component.onProjectDataButtonClicked();
-  
+
     // Assert
     expect(onClickedToOpenProjectDataSpy).toHaveBeenCalled();
   });
-  
+
   it('should disable project data button', () => {
     // Arrange
     const button: SysqueSwitchButtonVM = {
@@ -479,12 +483,11 @@ describe('KickHandAndMachineBendFamilyInformationComponent', () => {
       labelForDisabled: 'Disabled',
       hasOptionButton: true,
     };
-  
+
     // Act
     component.onProjectDataSwitchClicked(button);
-  
+
     // Assert
     expect(component.isProjectDataBtnDisabled).toBe(true);
   });
-
 });

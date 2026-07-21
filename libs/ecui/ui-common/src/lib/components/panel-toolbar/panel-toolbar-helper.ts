@@ -1,13 +1,11 @@
-import { FieldPath } from "@hcworkspace/ecui/utils-common";
+import { FieldPath } from '@hcworkspace/ecui/utils-common';
 import { TranslocoService } from '@jsverse/transloco';
 import { PanelToolbarItem } from './panel-toolbar-item';
 
 export class PanelToolbarHelper {
-  constructor(public items: PanelToolbarItem[]) {
-  }
+  constructor(public items: PanelToolbarItem[]) {}
   updateItemTexts(prefix: string, translation: TranslocoService) {
-    this.items.forEach(pti => {
-
+    this.items.forEach((pti) => {
       if (pti.isSeparator()) {
         return;
       }
@@ -23,7 +21,7 @@ export class PanelToolbarHelper {
         key = prefix + nameKey + '.itemCaption';
         caption = translation.translate(key);
         if (caption === key) {
-          console.log("PanelToolbarHelper itemCaption - translation error");
+          console.log('PanelToolbarHelper itemCaption - translation error');
         }
       }
 
@@ -38,10 +36,9 @@ export class PanelToolbarHelper {
         key = prefix + nameKey + '.panelTitle';
         panelTitle = translation.translate(key);
         if (panelTitle != key) {
-          console.log("PanelToolbarHelper panelTitle - translation error");
+          console.log('PanelToolbarHelper panelTitle - translation error');
         }
       }
-
     });
   }
 
@@ -71,7 +68,7 @@ export class PanelToolbarHelper {
 
   //To deselect the selected toolbar item
   deselectSelected() {
-    const item = this.items.find(it => it.selected);
+    const item = this.items.find((it) => it.selected);
     if (item) {
       item.selected = false;
     }

@@ -36,7 +36,7 @@ describe('RateTableService', () => {
     baseRateColumns,
     userRateColumns,
     isDeleted,
-    lastModified
+    lastModified,
   });
 
   const labeqRateTableMember = (
@@ -58,7 +58,7 @@ describe('RateTableService', () => {
     memberBaseRates: baseRates,
     memberUserRates: userRates,
     isDeleted,
-    lastModified
+    lastModified,
   });
 
   const config: LaborEquipDatabasesConfig = <any>{ laborEquipDatabasesURI: 'https://dev-labeqRatestableTest' };
@@ -67,10 +67,7 @@ describe('RateTableService', () => {
     jest.resetAllMocks();
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [
-        RateTableService,
-        { provide: LaborEquipDatabasesConfig, useFactory: () => config }
-      ]
+      providers: [RateTableService, { provide: LaborEquipDatabasesConfig, useFactory: () => config }],
     });
     service = TestBed.inject(RateTableService);
     httpTestingController = TestBed.inject(HttpTestingController);
@@ -81,7 +78,8 @@ describe('RateTableService', () => {
   });
 
   describe('component creation', () => {
-    it('should be created', () => { // COVERAGE_ONLY
+    it('should be created', () => {
+      // COVERAGE_ONLY
       expect(service).toBeTruthy();
     });
   });
@@ -92,11 +90,13 @@ describe('RateTableService', () => {
       const results: LabEqRateTableDto[][] = [];
       const rateTable = [labeqRateTable('1', databaseId, 'Test 1'), labeqRateTable('2', '2', 'Test 2')];
 
-      service.getDbRateTables(databaseId).subscribe(result => {
+      service.getDbRateTables(databaseId).subscribe((result) => {
         results.push(result);
       });
 
-      const testRequest = httpTestingController.expectOne(`${config.laborEquipDatabasesURI}/ratetable/getByDbId/${databaseId}`);
+      const testRequest = httpTestingController.expectOne(
+        `${config.laborEquipDatabasesURI}/ratetable/getByDbId/${databaseId}`
+      );
       testRequest.flush(rateTable);
 
       expect(results.length).toBe(1);
@@ -116,7 +116,7 @@ describe('RateTableService', () => {
       let results: LabEqRateTableDto;
       const rateTable = labeqRateTable('1', databaseId, 'Test 1', 'USD', 1.5);
 
-      service.createRateTable(rateTable).subscribe(result => {
+      service.createRateTable(rateTable).subscribe((result) => {
         results = result;
       });
 
@@ -140,7 +140,7 @@ describe('RateTableService', () => {
       let results: LabEqRateTableDto;
       const rateTable = labeqRateTable('1', databaseId, 'Test 1 Updated', 'EUR', 2);
 
-      service.updateRateTable(rateTable).subscribe(result => {
+      service.updateRateTable(rateTable).subscribe((result) => {
         results = result;
       });
 
@@ -162,7 +162,7 @@ describe('RateTableService', () => {
       const rateTable = labeqRateTable('1', 'db1', 'Test 1');
       let results: boolean;
 
-      service.deleteRateTable(rateTable.id).subscribe(result => {
+      service.deleteRateTable(rateTable.id).subscribe((result) => {
         results = result;
       });
 
@@ -181,11 +181,13 @@ describe('RateTableService', () => {
       let results: LabEqRateTableMemberDto;
       const rateTableMember = labeqRateTableMember('MemberId 1', databaseId, 'rt1', 't1');
 
-      service.createRateTableMember(rateTableMember).subscribe(result => {
+      service.createRateTableMember(rateTableMember).subscribe((result) => {
         results = result;
       });
 
-      const testRequest = httpTestingController.expectOne(`${config.laborEquipDatabasesURI}/ratetable/rateTableMember/`);
+      const testRequest = httpTestingController.expectOne(
+        `${config.laborEquipDatabasesURI}/ratetable/rateTableMember/`
+      );
       testRequest.flush(rateTableMember);
 
       expect(results).toBeDefined();
@@ -204,11 +206,13 @@ describe('RateTableService', () => {
       let results: LabEqRateTableMemberDto[];
       const rateTableMember = labeqRateTableMember('1', databaseId, 'rt1', 't1', true);
 
-      service.updateRateTableMember([rateTableMember]).subscribe(result => {
+      service.updateRateTableMember([rateTableMember]).subscribe((result) => {
         results = result;
       });
 
-      const testRequest = httpTestingController.expectOne(`${config.laborEquipDatabasesURI}/ratetable/rateTableMember/`);
+      const testRequest = httpTestingController.expectOne(
+        `${config.laborEquipDatabasesURI}/ratetable/rateTableMember/`
+      );
       testRequest.flush([rateTableMember]);
 
       expect(results).toBeDefined();
@@ -226,7 +230,7 @@ describe('RateTableService', () => {
       const rateTableMember = labeqRateTableMember('1', 'db1', 'rt1', 't1');
       let results: boolean;
 
-      service.deleteRateTableMembers([rateTableMember.id]).subscribe(result => {
+      service.deleteRateTableMembers([rateTableMember.id]).subscribe((result) => {
         results = result;
       });
 
@@ -245,10 +249,10 @@ describe('RateTableService', () => {
       const results: LabEqRateTableMemberDto[][] = [];
       const rateTableMembers = [
         labeqRateTableMember('1', 'dbId1', rateTableId, 'trade1'),
-        labeqRateTableMember('2', 'dbId2', rateTableId, 'trade2')
+        labeqRateTableMember('2', 'dbId2', rateTableId, 'trade2'),
       ];
 
-      service.getRateTableMembersByTableId(rateTableId).subscribe(result => {
+      service.getRateTableMembersByTableId(rateTableId).subscribe((result) => {
         results.push(result);
       });
 
@@ -269,7 +273,8 @@ describe('RateTableService', () => {
   });
 
   describe('general', () => {
-    it('should RateTableServiceStub', () => { // COVERAGE_ONLY
+    it('should RateTableServiceStub', () => {
+      // COVERAGE_ONLY
       const stub = new RateTableServiceStub();
       const provide = RateTableServiceStub.provide();
       provide.useFactory();

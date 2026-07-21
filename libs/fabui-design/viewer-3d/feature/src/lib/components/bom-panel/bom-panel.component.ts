@@ -39,19 +39,17 @@ import type { FSObject } from 'trimble-connect-sdk';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { BomGridComponent } from './bom-grid/bom-grid.component';
 import { BOMItem, WorkPackage, Spool, BOMAssembly } from './bom.models';
-import { ModelFilterState, hasActiveFilters as hasActiveExternalFilters } from '../model-panel/filters-tab/filter.models';
+import {
+  ModelFilterState,
+  hasActiveFilters as hasActiveExternalFilters,
+} from '../model-panel/filters-tab/filter.models';
 import { filterModelPanelBomParts } from '../model-panel/model-panel-content/model-panel-content-filter.utils';
 import { ModelPanelBomPart } from '../model-panel/model-panel-content/model-panel-content.models';
 import { BomDataPayload, BomDataService } from './bom-data.service';
 import { BomQueryWorkerService } from './bom-query-worker.service';
 import { bomPerfMark, bomPerfMeasure } from './bom-perf';
 import { ViewerModelLoadingService } from '../../services/viewer-model-loading.service';
-import {
-  buildBomCsv,
-  buildDetachedWindowConfig,
-  downloadTextFile,
-  getElementIdsFromBomItems,
-} from './bom-panel.utils';
+import { buildBomCsv, buildDetachedWindowConfig, downloadTextFile, getElementIdsFromBomItems } from './bom-panel.utils';
 
 // Cross-window communication message types
 const FABUI_DESIGN_SESSION_TOKEN_KEY = 'fabui_design_session_token';
@@ -85,7 +83,6 @@ interface WindowMessage {
   type: MessageType;
   payload?: WindowMessagePayload;
 }
-
 
 @Component({
   selector: 'fabui-bom-panel',
@@ -229,7 +226,12 @@ export class BomPanelComponent implements OnInit, OnDestroy {
           const wp = wpElementMap.get(guid);
           if (wp) {
             const wpStatus = wp.fabDataWorkPackage?.status as BOMItem['status'];
-            patch = { ...patch, workPackageId: wp.id, workPackageName: wp.name, ...(wpStatus ? { status: wpStatus } : {}) };
+            patch = {
+              ...patch,
+              workPackageId: wp.id,
+              workPackageName: wp.name,
+              ...(wpStatus ? { status: wpStatus } : {}),
+            };
           }
         }
         if (!item.spoolId) {
@@ -827,7 +829,7 @@ export class BomPanelComponent implements OnInit, OnDestroy {
     workPackages: WorkPackage[],
     assemblies: BOMAssembly[],
     spools: Spool[],
-    _workerBacked: boolean,
+    _workerBacked: boolean
   ): void {
     this.sendMessage('BOM_DATA', { items, workPackages, assemblies, spools });
   }
@@ -1008,7 +1010,9 @@ export class BomPanelComponent implements OnInit, OnDestroy {
         timestamp: Date.now(),
       });
       localStorage.setItem(BOM_DATA_HANDOFF_KEY, handoff);
-    } catch { /* quota exceeded — detached window falls back to its own load */ }
+    } catch {
+      /* quota exceeded — detached window falls back to its own load */
+    }
 
     // Emit panelDetached event BEFORE opening the window so the side panel closes immediately
     this.panelDetached.emit();
@@ -1079,8 +1083,7 @@ export class BomPanelComponent implements OnInit, OnDestroy {
         break;
 
       case 'BOM_SELECT': {
-        const ids =
-          payload.itemIds?.length ? payload.itemIds : payload.itemId ? [payload.itemId] : [];
+        const ids = payload.itemIds?.length ? payload.itemIds : payload.itemId ? [payload.itemId] : [];
         if (ids.length > 0) {
           const idSet = new Set(ids);
           const items = this.bomItems().filter((i) => idSet.has(i.id));
@@ -1116,7 +1119,7 @@ export class BomPanelComponent implements OnInit, OnDestroy {
             this.workPackages(),
             this.assemblies(),
             this.spools(),
-            false,
+            false
           );
         }
         break;

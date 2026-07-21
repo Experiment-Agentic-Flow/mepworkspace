@@ -145,9 +145,9 @@ export class NavigationToolbarButtonsConfig {
     map(([annotationGroups, activeDrawing, drawingViews]) => {
       return Boolean(
         !annotationGroups.length &&
-          activeDrawing &&
-          !activeDrawing.transformMatrix &&
-          !drawingViews.some((view) => view.drawingId === activeDrawing.id)
+        activeDrawing &&
+        !activeDrawing.transformMatrix &&
+        !drawingViews.some((view) => view.drawingId === activeDrawing.id)
       );
     })
   );

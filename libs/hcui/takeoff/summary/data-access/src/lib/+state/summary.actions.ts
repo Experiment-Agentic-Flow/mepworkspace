@@ -84,7 +84,10 @@ export class AlternateItemSelected implements Action {
 
 export class GetReplacedItemDetailSuccess implements Action {
   readonly type = SummaryActionTypes.GetReplacedItemDetailSuccess;
-  constructor(public replacedItemDetail: ReplacedItemDetail, public isNew = false) {}
+  constructor(
+    public replacedItemDetail: ReplacedItemDetail,
+    public isNew = false
+  ) {}
 }
 
 export class GetReplacedItemDetailError implements Action {

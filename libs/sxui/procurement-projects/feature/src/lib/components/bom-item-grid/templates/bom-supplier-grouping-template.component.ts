@@ -11,11 +11,15 @@ import { MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid
       [attr.data-test-group-value]="cell.key"
       style="margin-left:8px"
     >
-      {{cell?.displayValue ? cell.displayValue : ('procurementProjects.projectDetails.bomGrid.grouping.noSupplier' | transloco)}}
+      {{
+        cell?.displayValue
+          ? cell.displayValue
+          : ('procurementProjects.projectDetails.bomGrid.grouping.noSupplier' | transloco)
+      }}
     </div>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false
+  standalone: false,
 })
 export class BomSupplierGroupingTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;

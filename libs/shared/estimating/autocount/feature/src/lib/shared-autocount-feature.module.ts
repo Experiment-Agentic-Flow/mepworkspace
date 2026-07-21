@@ -31,6 +31,7 @@ import { AutocountWorkspaceSelectionComponent } from './components/autocount-wor
 import { AutocountReviewOnDrawingComponent } from './components/autocount-review-on-drawing/autocount-review-on-drawing.component';
 import { AutoCountSearchPopupComponent } from './components/autocount-search-popup/autocount-search-popup.component';
 import { AutoCountSidePanelComponent } from './components/autocount-side-panel/autocount-side-panel.component';
+import { SegmentedToggleButtonComponent } from '@hcworkspace/shared/user-interface/segmented-toggle-button';
 import { AutoCountContainerComponent } from './containers/autocount-container.component';
 import { featureScopeFactory } from './transloco.scope';
 import { DxSwitchModule } from 'devextreme-angular';
@@ -62,6 +63,7 @@ import { DxSwitchModule } from 'devextreme-angular';
     AutoCountEditableCategoryComponent,
     AutoCountEditableNameComponent,
     DrawingFullNamePipe,
+    SegmentedToggleButtonComponent,
   ],
   declarations: [
     AutoCountContainerComponent,

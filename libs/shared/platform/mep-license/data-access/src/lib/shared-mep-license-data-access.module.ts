@@ -30,7 +30,7 @@ export class SharedMepLicenseDataAccessModule {
       providers: [
         { provide: MepLicenseConfig, useValue: config },
         { provide: LicenseApi, useExisting: LicenseApiService },
-        { provide: CustomerApi, useExisting: CustomerApiService }
+        { provide: CustomerApi, useExisting: CustomerApiService },
       ],
     };
   }

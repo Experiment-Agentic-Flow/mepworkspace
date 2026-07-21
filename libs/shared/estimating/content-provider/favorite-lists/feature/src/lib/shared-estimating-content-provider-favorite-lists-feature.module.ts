@@ -13,7 +13,7 @@ import { FavoriteListsApiService } from './api-services/favorite-lists-api.servi
       useFactory: featureScopeFactory,
       multi: true,
     },
-    { provide: FavoriteListsApi , useExisting: FavoriteListsApiService  }
+    { provide: FavoriteListsApi, useExisting: FavoriteListsApiService },
   ],
 })
 export class SharedEstimatingContentProviderFavoriteListsFeatureModule {}

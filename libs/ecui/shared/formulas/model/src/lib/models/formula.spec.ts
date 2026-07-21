@@ -46,33 +46,33 @@ describe('Formula', () => {
         const source = new FormulaMetaData();
         source.hasDefinitionError = true;
         source.isProcedure = true;
-        source.variablesUsed = ["one"];
-        source.formulasUsed = ["two"];
-        source.errors = ["three"];
+        source.variablesUsed = ['one'];
+        source.formulasUsed = ['two'];
+        source.errors = ['three'];
 
         const copy = new FormulaMetaData(source);
 
         expect(copy.hasDefinitionError).toBe(true);
         expect(copy.isProcedure).toBe(true);
-        expect(copy.variablesUsed).toEqual(["one"]);
-        expect(copy.formulasUsed).toEqual(["two"]);
-        expect(copy.errors).toEqual(["three"]);
+        expect(copy.variablesUsed).toEqual(['one']);
+        expect(copy.formulasUsed).toEqual(['two']);
+        expect(copy.errors).toEqual(['three']);
       });
 
       it('should create independent arrays when copying from source', () => {
         const source = new FormulaMetaData();
-        source.variablesUsed = ["one"];
-        source.formulasUsed = ["two"];
-        source.errors = ["three"];
+        source.variablesUsed = ['one'];
+        source.formulasUsed = ['two'];
+        source.errors = ['three'];
 
         const copy = new FormulaMetaData(source);
-        copy.variablesUsed.push("extraVar");
-        copy.formulasUsed.push("extraFormula");
-        copy.errors.push("extraError");
+        copy.variablesUsed.push('extraVar');
+        copy.formulasUsed.push('extraFormula');
+        copy.errors.push('extraError');
 
-        expect(source.variablesUsed).toEqual(["one"]);
-        expect(source.formulasUsed).toEqual(["two"]);
-        expect(source.errors).toEqual(["three"]);
+        expect(source.variablesUsed).toEqual(['one']);
+        expect(source.formulasUsed).toEqual(['two']);
+        expect(source.errors).toEqual(['three']);
       });
     });
 
@@ -135,11 +135,11 @@ describe('Formula', () => {
         formulaParent.formulaMetaData = formula.formulaMetaData;
 
         formula.formulaMetaData = new FormulaMetaData();
-        FormulaMetaData.generateMetaData(formula, formulaParent, ["support1", "support2"]);
+        FormulaMetaData.generateMetaData(formula, formulaParent, ['support1', 'support2']);
 
         const formulaMetaData = FormulaMetaData.fromDto(formula.formulaMetaData);
-        expect(formulaMetaData.formulasUsed).toContain("support1");
-        expect(formulaMetaData.formulasUsed).not.toContain("support2");
+        expect(formulaMetaData.formulasUsed).toContain('support1');
+        expect(formulaMetaData.formulasUsed).not.toContain('support2');
       });
 
       it('should mark formula as procedure when definition contains semicolon or return keyword', () => {
@@ -193,12 +193,12 @@ describe('Formula', () => {
         const val2 = new FormulaMetaData();
         val1.isProcedure = true;
         val2.isProcedure = true;
-        val1.variablesUsed = ["a", "b"];
-        val2.variablesUsed = ["a", "b"];
-        val1.formulasUsed = ["f1"];
-        val2.formulasUsed = ["f1"];
-        val1.errors = ["err"];
-        val2.errors = ["err"];
+        val1.variablesUsed = ['a', 'b'];
+        val2.variablesUsed = ['a', 'b'];
+        val1.formulasUsed = ['f1'];
+        val2.formulasUsed = ['f1'];
+        val1.errors = ['err'];
+        val2.errors = ['err'];
 
         expect(val1.isSame(val2)).toBe(true);
       });
@@ -206,7 +206,7 @@ describe('Formula', () => {
       it('should return false when errors arrays differ', () => {
         const val1 = new FormulaMetaData();
         const val2 = new FormulaMetaData();
-        val2.errors = ["error"];
+        val2.errors = ['error'];
 
         expect(val1.isSame(val2)).toBe(false);
       });
@@ -214,7 +214,7 @@ describe('Formula', () => {
       it('should return false when formulasUsed arrays differ', () => {
         const val1 = new FormulaMetaData();
         const val2 = new FormulaMetaData();
-        val2.formulasUsed = ["formula"];
+        val2.formulasUsed = ['formula'];
 
         expect(val1.isSame(val2)).toBe(false);
       });
@@ -222,7 +222,7 @@ describe('Formula', () => {
       it('should return false when variablesUsed arrays differ', () => {
         const val1 = new FormulaMetaData();
         const val2 = new FormulaMetaData();
-        val2.variablesUsed = ["variable"];
+        val2.variablesUsed = ['variable'];
 
         expect(val1.isSame(val2)).toBe(false);
       });
@@ -290,7 +290,7 @@ describe('Formula', () => {
   describe('Formula', () => {
     describe('composeAutoFormulaId', () => {
       it('should return an id starting with the autoformulaIdPrefix when given a unit', () => {
-        const id = Formula.composeAutoFormulaId("ft");
+        const id = Formula.composeAutoFormulaId('ft');
 
         expect(id.startsWith(Formula.autoformulaIdPrefix)).toBe(true);
         expect(id).toBe(`${Formula.autoformulaIdPrefix}ft`);
@@ -406,7 +406,7 @@ describe('Formula', () => {
     describe('isAutoFormula', () => {
       it('should return true when formula id starts with autoformulaIdPrefix', () => {
         const f = new Formula();
-        f.id = Formula.composeAutoFormulaId("ft");
+        f.id = Formula.composeAutoFormulaId('ft');
 
         expect(Formula.isAutoFormula(f)).toBe(true);
       });
@@ -425,7 +425,7 @@ describe('Formula', () => {
 
     describe('isAutoFormulaId', () => {
       it('should return true when id starts with autoformulaIdPrefix', () => {
-        const id = Formula.composeAutoFormulaId("ft");
+        const id = Formula.composeAutoFormulaId('ft');
 
         expect(Formula.isAutoFormulaId(id)).toBe(true);
       });
@@ -444,10 +444,10 @@ describe('Formula', () => {
 
     describe('decomposeAutoFormulaId', () => {
       it('should return the unit portion when given a valid auto formula id', () => {
-        const id = Formula.composeAutoFormulaId("ft");
+        const id = Formula.composeAutoFormulaId('ft');
         const unit = Formula.decomposeAutoFormulaId(id);
 
-        expect(unit).toBe("ft");
+        expect(unit).toBe('ft');
       });
     });
   });
@@ -456,42 +456,42 @@ describe('Formula', () => {
     it('should default all fields to empty/zero when constructed with null arguments', () => {
       const formulaResult = new FormulaResult(null, null, null, null);
 
-      expect(formulaResult.id).toBe("");
-      expect(formulaResult.name).toBe("");
+      expect(formulaResult.id).toBe('');
+      expect(formulaResult.name).toBe('');
       expect(formulaResult.value).toBe(0);
-      expect(formulaResult.unit).toBe("");
+      expect(formulaResult.unit).toBe('');
     });
 
     it('should default all fields to empty/zero when constructed with no arguments', () => {
       const res = new FormulaResult();
 
-      expect(res.id).toBe("");
-      expect(res.name).toBe("");
-      expect(res.unit).toBe("");
+      expect(res.id).toBe('');
+      expect(res.name).toBe('');
+      expect(res.unit).toBe('');
       expect(res.value).toBe(0);
     });
 
     it('should store provided values when constructed with explicit arguments', () => {
-      const res = new FormulaResult("id1", "Area", 42.5, "sqft");
+      const res = new FormulaResult('id1', 'Area', 42.5, 'sqft');
 
-      expect(res.id).toBe("id1");
-      expect(res.name).toBe("Area");
+      expect(res.id).toBe('id1');
+      expect(res.name).toBe('Area');
       expect(res.value).toBe(42.5);
-      expect(res.unit).toBe("sqft");
+      expect(res.unit).toBe('sqft');
     });
   });
 
   describe('VariableValue', () => {
     it('should store name, value, and unit when constructed with all arguments', () => {
-      const res = new VariableValue("test", 5, "ft");
+      const res = new VariableValue('test', 5, 'ft');
 
-      expect(res.name).toBe("test");
+      expect(res.name).toBe('test');
       expect(res.value).toBe(5);
-      expect(res.unit).toBe("ft");
+      expect(res.unit).toBe('ft');
     });
 
     it('should leave optional fields undefined when not provided', () => {
-      const res = new VariableValue("test", 5, "ft");
+      const res = new VariableValue('test', 5, 'ft');
 
       expect(res.valueName).toBeUndefined();
       expect(res.drawingId).toBeUndefined();
@@ -499,11 +499,11 @@ describe('Formula', () => {
     });
 
     it('should store all optional fields when constructed with all arguments', () => {
-      const res = new VariableValue("test", 5, "ft", "choice-name", "drawing-1", "annotation-1");
+      const res = new VariableValue('test', 5, 'ft', 'choice-name', 'drawing-1', 'annotation-1');
 
-      expect(res.valueName).toBe("choice-name");
-      expect(res.drawingId).toBe("drawing-1");
-      expect(res.annotationId).toBe("annotation-1");
+      expect(res.valueName).toBe('choice-name');
+      expect(res.drawingId).toBe('drawing-1');
+      expect(res.annotationId).toBe('annotation-1');
     });
   });
 });

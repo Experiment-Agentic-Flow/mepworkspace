@@ -1,6 +1,6 @@
 import { Component, Input, Output, EventEmitter, ViewChildren, QueryList, AfterViewInit } from '@angular/core';
 import { FieldUtils, FocusHelper } from '@hcworkspace/ecui/utils-common';
-import { BsComboBoxComponent } from "../bs-combobox/bs-combobox.component";
+import { BsComboBoxComponent } from '../bs-combobox/bs-combobox.component';
 import { ModalAdapterComponent } from '../modals/modal-adapter-component.interface';
 import { TranslocoDirective } from '@jsverse/transloco';
 
@@ -16,7 +16,7 @@ import { ChooseBoxAccept } from './choose-box-accept.interface';
   selector: 'twineworkspace-choose-box',
   templateUrl: './choosebox.component.html',
   styleUrls: ['./choosebox.component.scss'],
-  imports: [TranslocoDirective, BsComboBoxComponent, SecondaryButtonComponent, PrimaryButtonComponent]
+  imports: [TranslocoDirective, BsComboBoxComponent, SecondaryButtonComponent, PrimaryButtonComponent],
 })
 export class ChooseBoxComponent implements AfterViewInit, ModalAdapterComponent {
   constructor() {
@@ -48,7 +48,11 @@ export class ChooseBoxComponent implements AfterViewInit, ModalAdapterComponent 
     this.focusHelper.requestFocusAndSelectOnId('chooseBoxCancel');
   }
 
-  init (initialization: {chooseBoxData: ChooseBoxData, chooseBoxSelection: ChooseBoxSelection, chooseBoxAccept: ChooseBoxAccept}) {
+  init(initialization: {
+    chooseBoxData: ChooseBoxData;
+    chooseBoxSelection: ChooseBoxSelection;
+    chooseBoxAccept: ChooseBoxAccept;
+  }) {
     this.chooseBoxSelection = initialization.chooseBoxSelection;
     this.chooseBoxAccept = initialization.chooseBoxAccept;
     this.initialize(initialization.chooseBoxData, true);
@@ -66,7 +70,7 @@ export class ChooseBoxComponent implements AfterViewInit, ModalAdapterComponent 
       this.unfilteredlists = [];
       if (data.lists) {
         //clone to save copy of unfiltered lists
-        this.lists.forEach(list => {
+        this.lists.forEach((list) => {
           this.unfilteredlists.push(list.slice(0));
         });
       }
@@ -84,7 +88,7 @@ export class ChooseBoxComponent implements AfterViewInit, ModalAdapterComponent 
     this.placeholders = data.placeholders;
     this.selections = data.selections;
     this.selectedValue = [];
-    this.selections.forEach((selctedValue,index) => {
+    this.selections.forEach((selctedValue, index) => {
       this.selectedValue.push(this.lists[index][selctedValue]);
     });
   }
@@ -143,7 +147,7 @@ export class ChooseBoxComponent implements AfterViewInit, ModalAdapterComponent 
       //filter the list
       const t = FieldUtils.toLocaleLowerCase(text);
       let ix = 0;
-      const filteredlist = this.unfilteredlists[list].filter(c => {
+      const filteredlist = this.unfilteredlists[list].filter((c) => {
         const choice = FieldUtils.toLocaleLowerCase(c);
         const include = (ix === 0 && this.dontFilterFirstChoice) || choice.includes(t);
         ++ix;
@@ -161,7 +165,7 @@ export class ChooseBoxComponent implements AfterViewInit, ModalAdapterComponent 
   }
 
   collapseComboBoxes() {
-    this.comboboxes.forEach(cb => {
+    this.comboboxes.forEach((cb) => {
       cb.collapse();
     });
   }

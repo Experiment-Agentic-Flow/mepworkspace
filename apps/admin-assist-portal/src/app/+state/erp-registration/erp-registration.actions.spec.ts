@@ -1,6 +1,6 @@
-import * as ErpRegistrationActions from "./erp-registration.actions";
+import * as ErpRegistrationActions from './erp-registration.actions';
 
-describe('Erp Registration Actions', () => { 
+describe('Erp Registration Actions', () => {
   it('should return load distributor erp registration action', () => {
     const action = new ErpRegistrationActions.LoadDistributorErpRegistration('fake-id');
     expect(action.type).toEqual('[ERP Registration] Load Distributor ERP Registration');

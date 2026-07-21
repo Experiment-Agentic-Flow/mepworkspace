@@ -25,8 +25,8 @@ describe('BreadcrumbRoutingResolver', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [
@@ -65,7 +65,6 @@ describe('BreadcrumbRoutingResolver', () => {
   });
 
   it('should load the list of breadcrumbs', () => {
-
     const estimate: Estimate = <any>{
       name: 'My estimate',
     };
@@ -92,12 +91,13 @@ describe('BreadcrumbRoutingResolver', () => {
       path: ':projectId/estimates',
     };
 
-    const expectedBreadcrumb = [projectBreadCrumb, projectNameBreadCrumb, estimateBreadcrumb, takeoffBreadcrumb]
+    const expectedBreadcrumb = [projectBreadCrumb, projectNameBreadCrumb, estimateBreadcrumb, takeoffBreadcrumb];
 
     const projectBreadcrumbResolver: MainPageBreadcrumbResolver = TestBed.inject(MainPageBreadcrumbResolver);
     jest.spyOn(projectBreadcrumbResolver, 'resolve').mockReturnValue(of([projectBreadCrumb, projectNameBreadCrumb]));
 
-    const estimateNameBreadcrumbResolver: EstimateNameBreadcrumbResolver = TestBed.inject(EstimateNameBreadcrumbResolver);
+    const estimateNameBreadcrumbResolver: EstimateNameBreadcrumbResolver =
+      TestBed.inject(EstimateNameBreadcrumbResolver);
     jest.spyOn(estimateNameBreadcrumbResolver, 'resolve').mockReturnValue(of([estimateBreadcrumb]));
 
     const transloco = TestBed.inject(TranslocoService);

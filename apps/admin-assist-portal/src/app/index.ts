@@ -9,7 +9,7 @@ export * from './models/admin-assist-service/responses/company-summary.model';
 export * from './models/admin-assist-service/requests/search-distributor-branches.model';
 export * from './models/admin-assist-service/enums/sort-direction.enum';
 export * from './models/admin-assist-service/requests/text-filter-references.model';
-export * from './models/admin-assist-service/responses/civic-address.model'
+export * from './models/admin-assist-service/responses/civic-address.model';
 export * from './models/admin-assist-service/responses/phone.model';
 export * from './models/admin-assist-service/responses/user.model';
 export * from './models/admin-assist-service/responses/company-detail.model';
@@ -23,7 +23,7 @@ export * from './models/admin-assist-service/responses/report-results-set.model'
 export * from './models/admin-assist-service/responses/report-results.model';
 export * from './models/admin-assist-service/responses/integrated-distributor.model';
 export * from './models/admin-assist-service/responses/integrated-distributors-filter.model';
-export * from './models/shared/toast-message-config.model'
+export * from './models/shared/toast-message-config.model';
 export * from './models/erp-registration-service/responses/distributor-erp-registration.model';
 export * from './models/erp-registration-service/enums/communication-method.enum';
 export * from './models/distributor-onboarding-service/requests/create-integration.model';

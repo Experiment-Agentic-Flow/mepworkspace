@@ -9,7 +9,11 @@ import { catchError } from 'rxjs/operators';
 export class CrudService {
   // serviceUri: Value like "http://localhost:49792" to be injected from config svc, for given type (and its related ones like item to library)
   // area: E.g. libraries. Must match of controller's
-  constructor(serviceUri: string, area: string, protected client: HttpClient) {
+  constructor(
+    serviceUri: string,
+    area: string,
+    protected client: HttpClient
+  ) {
     // TODO: Move costlibraries to micro services in case they have different URI
     this.apiUri = `${serviceUri}/${area}`;
   }
@@ -135,27 +139,27 @@ export class CrudService {
 // Helper class to provide base stub for its children
 export class CrudServiceStub {
   get() {
-    return of([])
+    return of([]);
   }
   getDeleted() {
-    return of([])
+    return of([]);
   }
   getById(id: string) {
-    return of({ id: id})
+    return of({ id: id });
   }
   add(item: any) {
-    return of(item)
+    return of(item);
   }
   update(id: string, patch: JsonPatch) {
-    return of({id: id})
+    return of({ id: id });
   }
   patch(id: string, ids: string[]) {
-    return of({ id: id})
+    return of({ id: id });
   }
   delete(id: string) {
-    return of(true)
+    return of(true);
   }
   restore(id: string) {
-    return of({ id: id})
+    return of({ id: id });
   }
 }

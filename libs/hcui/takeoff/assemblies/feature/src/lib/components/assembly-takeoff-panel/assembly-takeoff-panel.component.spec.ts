@@ -54,7 +54,7 @@ describe('AssemblyTakeoffPanelComponent', () => {
         { provide: AssemblyFacade, useFactory: () => assemblyFacade },
         { provide: EstimatesApi, useFactory: () => estimatesApi },
         { provide: FeatureFlagsApi, useFactory: () => featureFlagsApi },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     })
       .overrideComponent(AssemblyTakeoffPanelComponent, {

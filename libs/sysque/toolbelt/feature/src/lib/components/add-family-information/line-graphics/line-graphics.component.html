@@ -7,7 +7,9 @@
         <label class="flex-1 mb-0" for="color-picker">Color:</label>
         <div class="color-toggle d-flex flex-row flex-1 border">
           <div class="d-flex align-items-center">
-            <input #ignoredInput class="color-picker-input"
+            <input
+              #ignoredInput
+              class="color-picker-input"
               [(colorPicker)]="currentColor"
               [style.background]="currentColor"
               (colorPickerChange)="onColorChange($event)"
@@ -21,8 +23,8 @@
               [cpCancelButtonClass]="'btn'"
             />
           </div>
-          <div class="toggle-color-picker" #ignoredButton (click)="toggle=!toggle">
-            <img class="mt-2" src="assets/img/ColorPickerIcon.png" alt="Color Picker">
+          <div class="toggle-color-picker" #ignoredButton (click)="toggle = !toggle">
+            <img class="mt-2" src="assets/img/ColorPickerIcon.png" alt="Color Picker" />
           </div>
         </div>
       </div>
@@ -39,13 +41,21 @@
             width: calculatedWidth,
             resizeEnabled: true,
             minWidth: 100,
-            maxWidth: 500
-          }">
+            maxWidth: 500,
+          }"
+        >
         </sysque-select-box>
       </div>
       <div class="d-flex mb-4 align-items-center">
         <label class="flex-1 mb-0" for="line-weight">Line Weight:</label>
-        <input class="flex-1 line-weight border" type="number" id="line-weight" [(ngModel)]="currentLineWeight" min="1" max="16" />
+        <input
+          class="flex-1 line-weight border"
+          type="number"
+          id="line-weight"
+          [(ngModel)]="currentLineWeight"
+          min="1"
+          max="16"
+        />
       </div>
       <div class="actions d-flex">
         <button class="btn btn-text-primary mr-1 flex-1" (click)="discardChanges()">Discard</button>

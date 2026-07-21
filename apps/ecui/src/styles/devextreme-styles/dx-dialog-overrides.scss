@@ -5,17 +5,16 @@
 .dx-dialog .dx-overlay-wrapper.dx-popup-wrapper,
 .dx-overlay-wrapper.dx-popup-wrapper.dx-overlay-modal,
 .dx-overlay-wrapper.dx-popup-wrapper.dx-overlay-shader {
-  background-color: rgba(0,0,0, .33);
+  background-color: rgba(0, 0, 0, 0.33);
 
   & .dx-overlay-content {
     border-radius: 0px;
     border: none;
-    box-shadow: 0 0 4px 0 rgba(0,0,0,0.2);
+    box-shadow: 0 0 4px 0 rgba(0, 0, 0, 0.2);
   }
 }
 
-
-.dx-dialog .dx-overlay-wrapper.dx-popup-wrapper .dx-overlay-content{
+.dx-dialog .dx-overlay-wrapper.dx-popup-wrapper .dx-overlay-content {
   border: none;
   border-radius: 0px;
   padding: 24px;
@@ -30,15 +29,15 @@
   margin: 0px;
 }
 
-.dx-dialog .dx-overlay-wrapper.dx-popup-wrapper .dx-popup-title .dx-toolbar-items-container{
+.dx-dialog .dx-overlay-wrapper.dx-popup-wrapper .dx-popup-title .dx-toolbar-items-container {
   height: auto;
 }
 
-.dx-dialog .dx-overlay-wrapper.dx-popup-wrapper .dx-popup-title .dx-toolbar-item-content{
+.dx-dialog .dx-overlay-wrapper.dx-popup-wrapper .dx-popup-title .dx-toolbar-item-content {
   font-size: 18px;
 }
 
-.dx-dialog .dx-overlay-wrapper.dx-popup-wrapper .dx-popup-content.dx-dialog-content{
+.dx-dialog .dx-overlay-wrapper.dx-popup-wrapper .dx-popup-content.dx-dialog-content {
   padding: 16px 0 0 0;
 }
 
@@ -67,12 +66,12 @@
   justify-content: center;
 }
 
-.dx-dialog .dx-dialog-buttons .dx-toolbar-button .dx-dialog-button.modal-delete-button{
-  background-color: #C81922;
+.dx-dialog .dx-dialog-buttons .dx-toolbar-button .dx-dialog-button.modal-delete-button {
+  background-color: #c81922;
   color: white;
 }
 
-.dx-dialog .dx-dialog-buttons .dx-toolbar-button .dx-dialog-button.modal-blue-button{
+.dx-dialog .dx-dialog-buttons .dx-toolbar-button .dx-dialog-button.modal-blue-button {
   background-color: $col_blue;
   color: white;
   &:hover {

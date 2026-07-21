@@ -5,7 +5,7 @@ import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { mapToEstimateLineItem as mapToEstimateLineItemFunc } from './estimate-line-item.mapper';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class EstimateLineItemMapperService {
   mapToEstimateLineItem(

@@ -74,13 +74,10 @@ export const DISTRIBUTOR_BASE_URI = new InjectionToken<string>('DISTRIBUTOR_BASE
   },
 });
 
-export const DISTRIBUTOR_HOST_OVERRIDE_URI = new InjectionToken<string>(
-  'DISTRIBUTOR_HOST_OVERRIDE_URI',
-  {
-    providedIn: 'root',
-    factory: () => '',
-  }
-);
+export const DISTRIBUTOR_HOST_OVERRIDE_URI = new InjectionToken<string>('DISTRIBUTOR_HOST_OVERRIDE_URI', {
+  providedIn: 'root',
+  factory: () => '',
+});
 
 export const CONTRACTOR_INTEGRATION_BASE_URI = new InjectionToken<string>('CONTRACTOR_INTEGRATION_BASE_URI', {
   providedIn: 'root',

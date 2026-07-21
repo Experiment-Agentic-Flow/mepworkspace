@@ -6,7 +6,7 @@ import { LaborPricingModel } from '@hcworkspace/hcui/closeout/data-access';
   selector: 'mep-finallabor',
   templateUrl: './finallabor.component.html',
   styleUrls: ['./finallabor.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class FinallaborComponent implements OnInit {
   @Input() laborPricingModel: LaborPricingModel;
@@ -14,13 +14,11 @@ export class FinallaborComponent implements OnInit {
   @Input() isV2Estimate: boolean;
   @Output() laborChanged: EventEmitter<LaborPricingModel> = new EventEmitter();
 
-  constructor() { }
+  constructor() {}
 
-  ngOnInit() {
+  ngOnInit() {}
 
-  }
-
-  onLaborChanged(e){
+  onLaborChanged(e) {
     this.laborChanged.emit(e);
   }
 }

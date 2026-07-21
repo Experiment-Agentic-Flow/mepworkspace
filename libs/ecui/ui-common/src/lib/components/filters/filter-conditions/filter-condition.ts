@@ -1,4 +1,3 @@
-
 export enum FilterConditionTypes {
   None,
   // These 2 are for nullables
@@ -26,7 +25,7 @@ export enum FilterConditionTypes {
   Between,
   NotBetween,
   IsTrue,
-  IsFalse
+  IsFalse,
 }
 
 // Text type may apply to enums like Cost Category
@@ -40,7 +39,11 @@ export abstract class FilterCondition {
   input1: any;
   input2: any;
 
-  protected constructor(public type: FilterConditionTypes, public requireInput1: boolean = false, public requireInput2: boolean = false) {}
+  protected constructor(
+    public type: FilterConditionTypes,
+    public requireInput1: boolean = false,
+    public requireInput2: boolean = false
+  ) {}
   abstract eval(value: any): boolean;
   get hasInputs() {
     return false;

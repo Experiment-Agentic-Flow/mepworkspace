@@ -11,7 +11,7 @@ export interface DocumentResult {
   fittingUnitsName: string;
   installType: string;
   installTypeID: number;
-  isFittingDataDocument:boolean ;
+  isFittingDataDocument: boolean;
   longDescription: string;
   manufProductLineID: number;
   manufacturerAbbreviation: string;
@@ -38,5 +38,5 @@ export interface DocumentResult {
   valveClass: string;
   valveClassID: number;
   _id: string;
-  sizes:any;
+  sizes: any;
 }

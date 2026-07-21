@@ -18,10 +18,10 @@ export interface CosttypesState {
   created?: CostTypeDto;
   createdId?: string | number;
   updated?: CostTypeDto;
-  updatedError?: { costType: CostTypeDto, error: string };
+  updatedError?: { costType: CostTypeDto; error: string };
   duplicatedId?: string;
-  duplicated? : CostTypeDto;
-  restoredCostType? : CostTypeDto;
+  duplicated?: CostTypeDto;
+  restoredCostType?: CostTypeDto;
   restoredCostTypeId?: string;
   deletedCostTypeId?: string;
 }

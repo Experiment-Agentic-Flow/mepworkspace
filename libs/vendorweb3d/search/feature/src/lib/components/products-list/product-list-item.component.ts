@@ -57,10 +57,10 @@ export class ProductListItemComponent implements OnChanges {
   handleProductClick(event: MouseEvent, product: ProductDetails) {
     event.stopPropagation();
     const hasAnyAccess = this.hasBasicAccess || this.hasExtendedAccess;
-     
+
     if (this.isDisabled || !hasAnyAccess || (!event.shiftKey && !event.ctrlKey)) {
-    this.productClicked.emit(product);
-  } else {
+      this.productClicked.emit(product);
+    } else {
       const eventParam = { product, isShiftPressed: event.shiftKey };
 
       if (!this.selected) {

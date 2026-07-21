@@ -16,13 +16,11 @@ describe('DiscountMultiplierCellTemplateComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [
-        DxTemplateModule,
-        TranslocoLocaleModule,
-        DiscountMultiplierCellTemplateComponent,
-      ],
-      providers: [provideTranslocoLocale(), { provide: DxTemplateHost, useClass: MockDxTemplateHost },
-        provideZoneChangeDetection()
+      imports: [DxTemplateModule, TranslocoLocaleModule, DiscountMultiplierCellTemplateComponent],
+      providers: [
+        provideTranslocoLocale(),
+        { provide: DxTemplateHost, useClass: MockDxTemplateHost },
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });

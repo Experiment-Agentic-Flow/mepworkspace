@@ -12,9 +12,7 @@ describe('BpmComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [BpmComponent],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
     fixture = TestBed.createComponent(BpmComponent);
   });

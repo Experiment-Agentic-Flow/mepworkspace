@@ -9,7 +9,7 @@ import {
   Product,
   Supplier,
   WorkBreakDown,
-  Paginated
+  Paginated,
 } from '@hcworkspace/sxui/procurement-projects/model';
 
 describe('SxuiProjects Selectors', () => {
@@ -29,7 +29,7 @@ describe('SxuiProjects Selectors', () => {
       createdBy: 'John',
       lastUpdatedDate: new Date(),
       projectId: 'id',
-      projectName: undefined
+      projectName: undefined,
     } as BomModel;
 
     mockBomLine = {

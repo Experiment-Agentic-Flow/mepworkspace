@@ -6,7 +6,7 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
   templateUrl: './invalid-license.component.html',
   styleUrls: ['./invalid-license.component.scss'],
   encapsulation: ViewEncapsulation.None,
-  standalone: false
+  standalone: false,
 })
 export class InvalidLicenseComponent {
   constructor(private mepAuthenticateFacade: MepAuthenticateFacade) {

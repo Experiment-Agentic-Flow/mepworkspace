@@ -49,7 +49,7 @@ describe('SubgrouplistComponent', () => {
       providers: [
         { provide: CloseoutFacade, useValue: closeoutFacadeStub },
         { provide: EstimatesApi, useValue: estimatesApi },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
       declarations: [
         SubgrouplistComponent,

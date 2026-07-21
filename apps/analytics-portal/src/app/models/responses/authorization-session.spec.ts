@@ -1,4 +1,4 @@
-import {AuthorizationSession} from './authorization-session';
+import { AuthorizationSession } from './authorization-session';
 
 describe('AuthorizationSession', () => {
   it('should create an instance', () => {

@@ -1,16 +1,16 @@
 @use './common.framework.window.scss' as *;
 
 .addon-contentarea {
-    @extend .common-contentarea;
-    // Used to override "position: fixed" of common-contentarea.
-    // "position: static;" allows the div to stack naturally with its siblings in the document flow.
-    position: static;
-    overflow-y: auto; // Allow scrolling if content overflows
+  @extend .common-contentarea;
+  // Used to override "position: fixed" of common-contentarea.
+  // "position: static;" allows the div to stack naturally with its siblings in the document flow.
+  position: static;
+  overflow-y: auto; // Allow scrolling if content overflows
 }
 
 .addon-footer {
-    @extend .common-footer;
-    // Used to override "position: fixed" of common-footer.
-    // "position: static;" allows the div to stack naturally with its siblings in the document flow.
-    position: static;
+  @extend .common-footer;
+  // Used to override "position: fixed" of common-footer.
+  // "position: static;" allows the div to stack naturally with its siblings in the document flow.
+  position: static;
 }

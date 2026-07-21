@@ -4,12 +4,10 @@ import { Component } from '@angular/core';
   selector: 'mep-root',
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class AppComponent {
   title = 'fmsconnect';
 
-  constructor() {
-    
-  }
+  constructor() {}
 }

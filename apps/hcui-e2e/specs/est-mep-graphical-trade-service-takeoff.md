@@ -4,7 +4,7 @@ Jira: HON-38496
 
 ## Application overview
 
-This test plan documents the end-to-end verification strategy for taking off a count-based Trade Service catalog item graphically inside the drawing canvas area. 
+This test plan documents the end-to-end verification strategy for taking off a count-based Trade Service catalog item graphically inside the drawing canvas area.
 
 Where traditional create flows (`HON-38344`) drive quantity values synchronously via input forms on the Library Takeoff panel, this scenario exercises an asynchronous, annotation-driven workflow where user click-actions directly determine the resulting line-item count metric.
 
@@ -26,12 +26,13 @@ UI surface used by this test:
 
 The graphical take-off path routes operations through a specialized asynchronous orchestrator saga instead of synchronous direct component creation links:
 
-| Action | Execution Type | Target Endpoint |
-|---|---|---|
-| Canvas Right-Click Commit | Async Saga (HTTP 202) | `POST /takeofforchestrators/takeofforchestrator/component-line-items` |
-| Direct Component Creation (Reference) | Synchronous | `POST /estimatelineitem/v1/{estimateId}/components/create` |
+| Action                                | Execution Type        | Target Endpoint                                                       |
+| ------------------------------------- | --------------------- | --------------------------------------------------------------------- |
+| Canvas Right-Click Commit             | Async Saga (HTTP 202) | `POST /takeofforchestrators/takeofforchestrator/component-line-items` |
+| Direct Component Creation (Reference) | Synchronous           | `POST /estimatelineitem/v1/{estimateId}/components/create`            |
 
 **Important contracts:**
+
 - **Response Payload Variation**: The orchestration route normally returns an asynchronous `202 Accepted` body containing properties like `{ id, annotationGroupId }`, though an empty-body response is equally compliant.
 - **API Fallback Layer**: If inline response body extraction slips due to downstream messaging mutations, a backend collection scan via `estimatesApi.getAuditTrailItems` runs automatically to parse out the active resource entities.
 - **In-Place Association**: The line-item must structurally link its parent `drawingId` back to the active environment asset reference to prove proper context coupling.
@@ -47,17 +48,18 @@ The graphical take-off path routes operations through a specialized asynchronous
 **Worker-scoped fixture:** `sharedDrawingTakeoffEstimate` yields environmental references (`estimateId`, `estimateName`, `drawingName`) directly from workspace definitions without compounding wall-clock runtime with redundant PDF conversions.
 
 **Pre-conditions**
+
 - Active Cognito UI session state is established.
 - The environment configuration includes pre-calibrated drawing IDs.
 - The default layout of the shared target estimate may contain trace data from previous runner execution loops; assertions must explicitly leverage relative deltas.
 
 **Constants used in the test**
 
-| Constant | Value | Role |
-|---|---|---|
+| Constant      | Value      | Role                                                                |
+| ------------- | ---------- | ------------------------------------------------------------------- |
 | `SEARCH_TERM` | `"TP7102"` | Catalog query constraint that yields a deterministic record layout. |
-| Target Count | `2` | Number of distinct left-clicks dropped over the canvas grid area. |
-| Target Length | `0` | Expected value matching count-based component domain rules. |
+| Target Count  | `2`        | Number of distinct left-clicks dropped over the canvas grid area.   |
+| Target Length | `0`        | Expected value matching count-based component domain rules.         |
 
 **Steps**
 
@@ -80,11 +82,13 @@ The graphical take-off path routes operations through a specialized asynchronous
 14. Perform an inclusion check against the matched row's `drawingId` column cell text blocks to ensure it contains `sharedDrawingTakeoffEstimate.drawingName`.
 
 **Expected outcomes**
+
 - **Saga Resolution**: The orchestration endpoint clears successfully with a `202` response flag.
 - **Audit Verification**: Stage 1 settles inside a 60-second window. Stage 2 accurately verifies user input numbers while masking unstable calculated financials.
 - **Link Stability**: The `drawingId` string cell safely transitions away from `"No drawing"` values, confirming canvas annotation linkage.
 
 **Cleanup (afterEach)**
+
 - Enforces an automated bulk deletion payload execution loop by feeding captured strings into `estimatesApi.deleteLineItems(sharedEstimateId, [createdLineItemId], [createdAnnotationGroupId])`.
 - Intercepts and reports processing errors through isolated `console.error` logs to keep infrastructure reporting clear of masking false flags on runner completion matrices.
 

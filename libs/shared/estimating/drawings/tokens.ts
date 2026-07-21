@@ -75,7 +75,7 @@ export const VERSION_DRAWINGS_SAGA_HUB_HOST_URI_OVERRIDE = new InjectionToken<st
 );
 
 export const SHARED_ESTIMATING_DRAWINGS_CONFIG = new InjectionToken<SharedEstimatingDrawingsConfig>(
-  'SHARED_ESTIMATING_DRAWINGS_CONFIG' 
+  'SHARED_ESTIMATING_DRAWINGS_CONFIG'
 );
 
 export interface SharedEstimatingDrawingsConfig {

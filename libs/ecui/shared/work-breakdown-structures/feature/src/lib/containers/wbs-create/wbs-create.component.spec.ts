@@ -10,9 +10,23 @@ import { HttpClientModule, HttpErrorResponse } from '@angular/common/http';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { Router } from '@angular/router';
-import { WbsTypeClients, WbsHierarchyDto, WbsTypeDto, WbsLoadSaveService } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import {
+  WbsTypeClients,
+  WbsHierarchyDto,
+  WbsTypeDto,
+  WbsLoadSaveService,
+} from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { WbsCreateHierarchyLevel } from '../../wbs-create-hierarchy-level';
-import { PrimaryButtonComponent, TextInputComponent, PlusMinusTextInputComponent, InputLabelComponent, TextInputErrorComponent, SecondaryButtonComponent, TextInputLogic, KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
+import {
+  PrimaryButtonComponent,
+  TextInputComponent,
+  PlusMinusTextInputComponent,
+  InputLabelComponent,
+  TextInputErrorComponent,
+  SecondaryButtonComponent,
+  TextInputLogic,
+  KeyboardEventKey,
+} from '@hcworkspace/ecui/ui-common';
 import { FormatParse } from '@hcworkspace/ecui/utils-common';
 import { WbsComponent } from '../wbs/wbs.component';
 import { WbsLoadSaveServiceStub } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
@@ -21,8 +35,7 @@ describe('WbsCreateComponent', () => {
   let component: WbsCreateComponent;
   let fixture: ComponentFixture<WbsCreateComponent>;
 
-  beforeEach(async() => {
-
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
         PrimaryButtonComponent,
@@ -39,20 +52,14 @@ describe('WbsCreateComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
         TranslocoLocaleModule,
         StoreModule.forRoot({}),
-        RouterTestingModule.withRoutes([
-          { path: 'wbs/123', component: WbsComponent }
-        ]),
-        WbsCreateComponent
+        RouterTestingModule.withRoutes([{ path: 'wbs/123', component: WbsComponent }]),
+        WbsCreateComponent,
       ],
-      providers: [
-        { provide: Store },
-        WbsLoadSaveServiceStub.provide(),
-        provideZoneChangeDetection()
-      ]
+      providers: [{ provide: Store }, WbsLoadSaveServiceStub.provide(), provideZoneChangeDetection()],
     }).compileComponents();
   });
 
@@ -65,7 +72,8 @@ describe('WbsCreateComponent', () => {
   });
 
   describe('component creation', () => {
-    it('should create', () => { // COVERAGE_ONLY
+    it('should create', () => {
+      // COVERAGE_ONLY
       expect(component).toBeTruthy();
     });
   });
@@ -92,11 +100,11 @@ describe('WbsCreateComponent', () => {
           wbsHierarchyId: 'wbs1',
           wbses: [],
           wbsTypeClient: WbsTypeClients.system,
-          clientId: undefined
-        }
+          clientId: undefined,
+        },
       ];
       const router = TestBed.inject(Router);
-      jest.spyOn(router, 'navigate')
+      jest.spyOn(router, 'navigate');
       jest.spyOn(router, 'url', 'get').mockReturnValue('/wbs/123');
       // jest.spyOn(router, 'navigate').mockReturnValue(Promise.resolve(true));
 
@@ -104,11 +112,11 @@ describe('WbsCreateComponent', () => {
       //expect(spy).toHaveBeenCalled();
 
       const wbsType = new WbsTypeDto();
-      wbsType.id = '1',
-      wbsType.name = 'wbs@3',
-      wbsType.code = '001',
-      wbsType.wbsTypeClient = WbsTypeClients.estimate,
-      wbsType.clientId = '2'
+      ((wbsType.id = '1'),
+        (wbsType.name = 'wbs@3'),
+        (wbsType.code = '001'),
+        (wbsType.wbsTypeClient = WbsTypeClients.estimate),
+        (wbsType.clientId = '2'));
 
       component.wbsClientInfo = new WbsClientInfo(WbsTypeClients.estimate, '2', 'estimate-wbs');
       component.allEstimateHierarchyNames = [wbsType.name];
@@ -141,16 +149,17 @@ describe('WbsCreateComponent', () => {
           wbsHierarchyId: 'wbs2',
           wbses: [],
           wbsTypeClient: WbsTypeClients.system,
-          clientId: undefined
-        }
+          clientId: undefined,
+        },
       ];
 
       selectedWbsTypes[0].wbsTypeClient = WbsTypeClients.estimate;
       component.noRouting = true;
       component.ngOnInit();
-    })
+    });
 
-    it('should assign wbses observables.', () => { // COVERAGE_ONLY
+    it('should assign wbses observables.', () => {
+      // COVERAGE_ONLY
       const testFixture = TestBed.createComponent(WbsCreateComponent);
       const subject = testFixture.componentInstance;
       testFixture.detectChanges();
@@ -163,22 +172,22 @@ describe('WbsCreateComponent', () => {
     it('should set wbsAlreadyExists error and call clearCreateWbsHierarchyFailed when HTTP status is 409', () => {
       const wbsLoadSave = TestBed.inject(WbsLoadSaveService);
       const clearSpy = jest.spyOn(wbsLoadSave, 'clearCreateWbsHierarchyFailed');
-      component.wbsClientInfo = new WbsClientInfo(WbsTypeClients.system, "","");
+      component.wbsClientInfo = new WbsClientInfo(WbsTypeClients.system, '', '');
 
-      component.nameLogic.value = "Work Breakdown Structure [1]";
+      component.nameLogic.value = 'Work Breakdown Structure [1]';
 
-      component.allWbsHierarchyNames = ["Work Breakdown Structure [1]"];
+      component.allWbsHierarchyNames = ['Work Breakdown Structure [1]'];
 
       const enabled = component.nextButtonDisabled;
       expect(enabled).toBe(false);
 
-      component.nameLogic.errorCode = "hello"
+      component.nameLogic.errorCode = 'hello';
       component.wbsHierarchyCreationError(undefined);
-      expect(component.nameLogic.errorCode).toBe("hello");
+      expect(component.nameLogic.errorCode).toBe('hello');
       expect(clearSpy).toHaveBeenCalledTimes(1);
 
-      component.wbsHierarchyCreationError({status: 409} as HttpErrorResponse);
-      expect(component.nameLogic.errorCode).toBe("wbsAlreadyExists");
+      component.wbsHierarchyCreationError({ status: 409 } as HttpErrorResponse);
+      expect(component.nameLogic.errorCode).toBe('wbsAlreadyExists');
       expect(component.nameLogic.focused).toBe(true);
       expect(clearSpy).toHaveBeenCalledTimes(2);
     });
@@ -243,13 +252,12 @@ describe('WbsCreateComponent', () => {
 
       const wbsType = new WbsTypeDto();
       wbsType.clientId = '2';
-      wbsType.name = 'test'
+      wbsType.name = 'test';
       component.nameLogic.value = 'test';
       component.allEstimateHierarchyNames = [wbsType.name];
       expect(component.validateNameBlur()).toBeTruthy();
       expect(component.nameLogic.errorCode).toBe('wbsAlreadyExists');
     });
-
   });
 
   describe('validateNameKey', () => {
@@ -337,7 +345,8 @@ describe('WbsCreateComponent', () => {
   });
 
   describe('onKeyHierarchyRemove', () => {
-    it('should remove hierarchyLevel onKey', () => { // COVERAGE_ONLY
+    it('should remove hierarchyLevel onKey', () => {
+      // COVERAGE_ONLY
       component.onKeyHierarchyRemove({ key: KeyboardEventKey.ArrowUp } as KeyboardEvent);
 
       component.onKeyHierarchyRemove({ key: KeyboardEventKey.Space } as KeyboardEvent);
@@ -347,7 +356,8 @@ describe('WbsCreateComponent', () => {
   });
 
   describe('onKeyHierarchyAdd', () => {
-    it('should add hierarchyLevel onKey', () => { // COVERAGE_ONLY
+    it('should add hierarchyLevel onKey', () => {
+      // COVERAGE_ONLY
       component.onKeyHierarchyAdd({ key: KeyboardEventKey.ArrowUp } as KeyboardEvent);
 
       component.onKeyHierarchyAdd({ key: KeyboardEventKey.Space } as KeyboardEvent);
@@ -367,7 +377,8 @@ describe('WbsCreateComponent', () => {
       expect(component.numberOfLevelsLogic.errorCode).toBe('maximumSupportedLevelsReached');
     });
 
-    it('should validate all Hierarchies', () => { // COVERAGE_ONLY
+    it('should validate all Hierarchies', () => {
+      // COVERAGE_ONLY
       // component.numberOfLevelsLogic.integerValue > component.consts.maxLengths.numberOfHierarchyLevels;
       component.hierarchysValidation();
       fixture.detectChanges();
@@ -442,7 +453,8 @@ it("should be focused out", () => {
   });
 
   describe('hierarchyAdd', () => {
-    it('should do hierarchy add', () => { // COVERAGE_ONLY
+    it('should do hierarchy add', () => {
+      // COVERAGE_ONLY
       component.spinnerFocusOutCalled = true;
       const previous = FormatParse.getFormattedNumberText(component.hierarchyLevels.length, '');
       component.numberOfLevelsLogic.value = previous;
@@ -469,7 +481,8 @@ it("should be focused out", () => {
   });
 
   describe('setCreatingSingle', () => {
-    it('should set creating single', () => { // COVERAGE_ONLY
+    it('should set creating single', () => {
+      // COVERAGE_ONLY
       component.spinnerFocusOutCalled = true;
       component.createHierarchyOfWbsTypes = false;
       component.numberOfLevelsLogic.setValueDirect(1);
@@ -692,6 +705,6 @@ it("should be focused out", () => {
       const spy = jest.spyOn(component.cancelClicked, 'emit');
       component.closePanelOnCancelClick();
       expect(spy).toHaveBeenCalled();
-    })
+    });
   });
 });

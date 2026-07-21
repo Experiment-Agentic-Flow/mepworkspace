@@ -16,9 +16,7 @@ describe('CategoriesListComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [CategoriesListComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(CategoriesListComponent);

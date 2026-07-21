@@ -49,15 +49,72 @@ describe('unitsQuery', () => {
       unitSystemIndex,
       aliasCodes,
       isDeleted,
-      isBaseUnit
+      isBaseUnit,
     });
 
     storeState = {
       units: {
         unitsList: [
-          createUnits('1', 'PRODUCT-AAA', 'PRODUCT-A', '1', '1', false, '', 'PRODUCT-AAA', 0,0,0,0, 1, 1, 0, '', false, false),
-          createUnits('2', 'PRODUCT-BBB', 'PRODUCT-B', '1', '1', false, '', 'PRODUCT-BBB', 0,0,0,0, 1, 1, 0, '', false, false),
-          createUnits('3', 'PRODUCT-CCC', 'PRODUCT-C', '1', '1', false, '', 'PRODUCT-CCC', 0,0,0,0, 1, 1, 0, '', false, false)
+          createUnits(
+            '1',
+            'PRODUCT-AAA',
+            'PRODUCT-A',
+            '1',
+            '1',
+            false,
+            '',
+            'PRODUCT-AAA',
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            0,
+            '',
+            false,
+            false
+          ),
+          createUnits(
+            '2',
+            'PRODUCT-BBB',
+            'PRODUCT-B',
+            '1',
+            '1',
+            false,
+            '',
+            'PRODUCT-BBB',
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            0,
+            '',
+            false,
+            false
+          ),
+          createUnits(
+            '3',
+            'PRODUCT-CCC',
+            'PRODUCT-C',
+            '1',
+            '1',
+            false,
+            '',
+            'PRODUCT-CCC',
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            0,
+            '',
+            false,
+            false
+          ),
         ],
         unitOfMeasureAndMetadataError: ERROR_MSG,
         unitsLoaded: true,
@@ -65,7 +122,7 @@ describe('unitsQuery', () => {
         restoredUnitId: undefined,
         created: undefined,
         createdId: undefined,
-      }
+      },
     };
   });
 
@@ -76,8 +133,8 @@ describe('unitsQuery', () => {
       storeState = {
         units: {
           ...storeState.units,
-          deletedUnitId: '2'
-        }
+          deletedUnitId: '2',
+        },
       };
       result = unitsQuery.getDeletedUnit(storeState);
       expect(result).toBe('2');
@@ -91,8 +148,8 @@ describe('unitsQuery', () => {
       storeState = {
         units: {
           ...storeState.units,
-          restoredUnitId: '2'
-        }
+          restoredUnitId: '2',
+        },
       };
       result = unitsQuery.getRestoredUnit(storeState);
       expect(result).toBe('2');
@@ -106,8 +163,8 @@ describe('unitsQuery', () => {
       storeState = {
         units: {
           ...storeState.units,
-          createdId: storeState.units.unitsList[1].id
-        }
+          createdId: storeState.units.unitsList[1].id,
+        },
       };
       result = unitsQuery.getCreatedId(storeState);
       expect(result).toBe('2');
@@ -121,8 +178,8 @@ describe('unitsQuery', () => {
       storeState = {
         units: {
           ...storeState.units,
-          created: storeState.units.unitsList[0]
-        }
+          created: storeState.units.unitsList[0],
+        },
       };
       result = unitsQuery.getCreated(storeState);
       expect(result.id).toBe('1');

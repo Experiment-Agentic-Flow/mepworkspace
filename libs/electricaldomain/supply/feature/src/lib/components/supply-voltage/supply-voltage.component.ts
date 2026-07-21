@@ -1,20 +1,26 @@
 import { CommonModule } from '@angular/common';
 import { Component, CUSTOM_ELEMENTS_SCHEMA, OnInit, Signal } from '@angular/core';
 import { FormsModule, NgModel } from '@angular/forms';
-import { set1PhaseVoltage, set3PhaseVoltage, SupplyEntity, SupplyFacade, ViewSupply } from '@hcworkspace/electricaldomain/supply/data-access';
+import {
+  set1PhaseVoltage,
+  set3PhaseVoltage,
+  SupplyEntity,
+  SupplyFacade,
+  ViewSupply,
+} from '@hcworkspace/electricaldomain/supply/data-access';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
-import { isNumberValid } from "../../../../../../common/data-access/src/lib/common.functions";
-import { NumberOptions } from "../../../../../../common/data-access/src/lib/common.models";
+import { isNumberValid } from '../../../../../../common/data-access/src/lib/common.functions';
+import { NumberOptions } from '../../../../../../common/data-access/src/lib/common.models';
 import { ApplyStateService } from 'libs/electricaldomain/common/data-access/src/lib/services/apply-service';
 
 @Component({
-    selector: 'mep-supply-voltage',
-    templateUrl: './supply-voltage.component.html',
-    styleUrls: ['./supply-voltage.component.scss'],
-    imports: [CommonModule, FormsModule, TranslocoDirective],
-    schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  selector: 'mep-supply-voltage',
+  templateUrl: './supply-voltage.component.html',
+  styleUrls: ['./supply-voltage.component.scss'],
+  imports: [CommonModule, FormsModule, TranslocoDirective],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class SupplyVoltageComponent implements OnInit {
   static validationGroup = 'Voltage';
@@ -28,7 +34,11 @@ export class SupplyVoltageComponent implements OnInit {
 
   isInputEnabledSignal: Signal<boolean>;
 
-  constructor(private readonly supplyFacade: SupplyFacade, private readonly store: Store<SupplyEntity>, private applyService: ApplyStateService) {
+  constructor(
+    private readonly supplyFacade: SupplyFacade,
+    private readonly store: Store<SupplyEntity>,
+    private applyService: ApplyStateService
+  ) {
     this.options1pV$ = supplyFacade.fetchedNominalSinglePhaseVoltageOptions$;
     this.options3pV$ = supplyFacade.fetchedNominalThreePhaseVoltageOptions$;
     this.supply$ = supplyFacade.fetchedSupply$;
@@ -42,7 +52,6 @@ export class SupplyVoltageComponent implements OnInit {
   }
 
   onVoltageEditing(model: NgModel, options: NumberOptions) {
-
     const isValid = this.isVoltageValid(model.value, options);
 
     this.supplyFacade.updateConnectionAndVoltageValidationErrors(
@@ -67,7 +76,7 @@ export class SupplyVoltageComponent implements OnInit {
     }
 
     if (isValid) {
-      console.log("Called the \"set3PhaseVoltage\" action");
+      console.log('Called the "set3PhaseVoltage" action');
 
       this.supplyFacade.update3PhaseVoltage(threePhasevoltage!);
     }
@@ -82,13 +91,13 @@ export class SupplyVoltageComponent implements OnInit {
     //   + ", optionsNotAvailableReason1pVoltage: " + options.notAvailableReason);
 
     const isValid = this.isVoltageValid(singlePhasevoltage, options);
-    
+
     if (this.applyService.mouseOverApplyState) {
       this.applyService.applyAfterChangeState = true;
     }
 
     if (isValid) {
-      console.log("Called the \"set1PhaseVoltage\" action");
+      console.log('Called the "set1PhaseVoltage" action');
 
       this.supplyFacade.update1PhaseVoltage(singlePhasevoltage!);
     }
@@ -97,5 +106,4 @@ export class SupplyVoltageComponent implements OnInit {
   isVoltageValid(voltage: number | null, options: NumberOptions): boolean {
     return isNumberValid(voltage, options);
   }
-
 }

@@ -13,7 +13,7 @@ import { IntegratedDistributorsComponent } from './containers/integrated-distrib
 import { IntegratedDistributorsGridComponent } from './components/integrated-distributors-grid/integrated-distributors-grid.component';
 import { FilterPanelComponent } from './components/filter-panel/filter-panel.component';
 import { UrlCellTemplateComponent } from './components/integrated-distributors-grid/templates/url-cell-template.component';
-import { DateTimeCellTemplateComponent as DateTimeCellTemplateComponent } from "./components/integrated-distributors-grid/templates/date-time-cell-template.component";
+import { DateTimeCellTemplateComponent as DateTimeCellTemplateComponent } from './components/integrated-distributors-grid/templates/date-time-cell-template.component';
 import { BadgeCellTemplateComponent } from './components/integrated-distributors-grid/templates/badge-cell-template.component';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
@@ -22,7 +22,7 @@ export const integratedDistributorsFeatureRoutes: Routes = [
   {
     path: '',
     component: IntegratedDistributorsComponent,
-  }
+  },
 ];
 
 @NgModule({
@@ -38,7 +38,7 @@ export const integratedDistributorsFeatureRoutes: Routes = [
     SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepSpinnerModule,
     AdminAssistPortalSharedFeatureModule,
-    RouterModule.forChild(integratedDistributorsFeatureRoutes)
+    RouterModule.forChild(integratedDistributorsFeatureRoutes),
   ],
   declarations: [
     //Components
@@ -48,7 +48,7 @@ export const integratedDistributorsFeatureRoutes: Routes = [
     //Grid Cell Templates
     BadgeCellTemplateComponent,
     DateTimeCellTemplateComponent,
-    UrlCellTemplateComponent
+    UrlCellTemplateComponent,
   ],
   providers: [
     DatePipe,
@@ -56,7 +56,7 @@ export const integratedDistributorsFeatureRoutes: Routes = [
       provide: TRANSLOCO_SCOPE,
       useFactory: featureScopeFactory,
       multi: true,
-    }
+    },
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })

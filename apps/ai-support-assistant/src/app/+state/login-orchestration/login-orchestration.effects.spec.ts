@@ -20,7 +20,6 @@ describe('LoginOrchestrationEffects', () => {
       navigate: () => {},
     } as any;
 
-
     const tokenParserService = {
       decodeJwtClaims: () => {},
     };
@@ -47,7 +46,7 @@ describe('LoginOrchestrationEffects', () => {
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
     actions$ = hot('a', { a: new SetToken({ token: 'dummyToken' } as any) });
-    
+
     expect(subject.setToken$).toSatisfyOnFlush(() => {
       expect(subject.setToken$).toBeObservable(actions$ as ObservableWithSubscriptions);
       expect(routerSpy).toHaveBeenCalledWith(['']);

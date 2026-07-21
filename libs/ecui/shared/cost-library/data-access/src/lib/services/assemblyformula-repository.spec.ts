@@ -23,13 +23,11 @@ describe('AssemblyFormulaRepository', () => {
     assembly.variables = [];
 
     costLibraryAssemblyService = {
-      getById: jest.fn()
+      getById: jest.fn(),
     } as any;
 
     TestBed.configureTestingModule({
-      providers: [
-        { provide: CostLibraryAssemblyService, useValue: costLibraryAssemblyService }
-      ]
+      providers: [{ provide: CostLibraryAssemblyService, useValue: costLibraryAssemblyService }],
     });
 
     repository = TestBed.inject(AssemblyFormulaRepository);
@@ -40,7 +38,7 @@ describe('AssemblyFormulaRepository', () => {
       costLibraryAssemblyService.getById.mockReturnValue(of(assembly));
 
       let formula: any;
-      repository.getAssemblyFormulaById('1').subscribe(f => formula = f);
+      repository.getAssemblyFormulaById('1').subscribe((f) => (formula = f));
       tick();
       expect(formula).toBeTruthy();
       expect(formula.id).toBe('1');
@@ -53,7 +51,7 @@ describe('AssemblyFormulaRepository', () => {
       costLibraryAssemblyService.getById.mockReturnValue(of(assembly));
 
       let reloaded: any;
-      repository.getAssemblyFormulaById('1').subscribe(f => reloaded = f);
+      repository.getAssemblyFormulaById('1').subscribe((f) => (reloaded = f));
       tick();
       expect(reloaded).toBeTruthy();
       expect(reloaded.id).toBe('1');
@@ -66,7 +64,7 @@ describe('AssemblyFormulaRepository', () => {
       costLibraryAssemblyService.getById.mockReturnValue(of(assembly));
 
       let formula: any;
-      repository.getAssemblyFormulaById('1').subscribe(f => formula = f);
+      repository.getAssemblyFormulaById('1').subscribe((f) => (formula = f));
       tick();
       expect(formula).toBeTruthy();
       expect(formula.id).toBe('1');
@@ -76,7 +74,7 @@ describe('AssemblyFormulaRepository', () => {
       // second call should return cached value and not call service again
       costLibraryAssemblyService.getById.mockReset();
       let cached: any;
-      repository.getAssemblyFormulaById('1').subscribe(f => cached = f);
+      repository.getAssemblyFormulaById('1').subscribe((f) => (cached = f));
       tick();
       expect(cached).toBeTruthy();
       expect(cached.id).toBe('1');
@@ -90,7 +88,7 @@ describe('AssemblyFormulaRepository', () => {
       let caught: any;
       repository.getAssemblyFormulaById('1').subscribe({
         next: () => fail('should not emit value'),
-        error: (e) => caught = e
+        error: (e) => (caught = e),
       });
       tick();
       expect(caught).toBe(err);
@@ -107,7 +105,7 @@ describe('AssemblyFormulaRepository', () => {
       costLibraryAssemblyService.getById.mockReturnValue(of(asmNoMembers));
 
       let formula: any;
-      repository.getAssemblyFormulaById('2').subscribe(f => formula = f);
+      repository.getAssemblyFormulaById('2').subscribe((f) => (formula = f));
       tick();
       expect(formula).toBeTruthy();
       expect(formula.id).toBe('2');
@@ -118,7 +116,7 @@ describe('AssemblyFormulaRepository', () => {
       costLibraryAssemblyService.getById.mockReturnValue(of(undefined));
 
       let result: any;
-      repository.getAssemblyFormulaById('1').subscribe(r => result = r);
+      repository.getAssemblyFormulaById('1').subscribe((r) => (result = r));
       tick();
       expect(result).toBeUndefined();
       expect(costLibraryAssemblyService.getById).toHaveBeenCalledWith('1');
@@ -130,7 +128,7 @@ describe('AssemblyFormulaRepository', () => {
       costLibraryAssemblyService.getById.mockReturnValue(of(assembly));
 
       let formula: any;
-      repository.getAssemblyMemberFormulaById('1', 'm1').subscribe(f => formula = f);
+      repository.getAssemblyMemberFormulaById('1', 'm1').subscribe((f) => (formula = f));
       tick();
       expect(formula).toBeTruthy();
       expect(formula.id).toBe('m1');
@@ -142,7 +140,7 @@ describe('AssemblyFormulaRepository', () => {
 
       // populate cache
       let formula: any;
-      repository.getAssemblyFormulaById('1').subscribe(f => formula = f);
+      repository.getAssemblyFormulaById('1').subscribe((f) => (formula = f));
       tick();
       expect(formula).toBeTruthy();
       expect(formula.id).toBe('1');
@@ -150,7 +148,7 @@ describe('AssemblyFormulaRepository', () => {
       // now call member lookup which should use repository without calling service
       costLibraryAssemblyService.getById.mockReset();
       let member: any;
-      repository.getAssemblyMemberFormulaById('1', 'm1').subscribe(m => member = m);
+      repository.getAssemblyMemberFormulaById('1', 'm1').subscribe((m) => (member = m));
       tick();
       expect(member).toBeTruthy();
       expect(member.id).toBe('m1');
@@ -161,7 +159,7 @@ describe('AssemblyFormulaRepository', () => {
       costLibraryAssemblyService.getById.mockReturnValue(of(undefined));
 
       let result: any;
-      repository.getAssemblyMemberFormulaById('1', 'm1').subscribe(r => result = r);
+      repository.getAssemblyMemberFormulaById('1', 'm1').subscribe((r) => (result = r));
       tick();
       expect(result).toBeUndefined();
       expect(costLibraryAssemblyService.getById).toHaveBeenCalledWith('1');
@@ -173,7 +171,7 @@ describe('AssemblyFormulaRepository', () => {
       costLibraryAssemblyService.getById.mockReturnValue(of(assembly));
 
       let formula: any;
-      repository.getAssemblyFormulaById('1').subscribe(f => formula = f);
+      repository.getAssemblyFormulaById('1').subscribe((f) => (formula = f));
       tick();
       expect(formula).toBeTruthy();
       expect(formula.id).toBe('1');
@@ -186,7 +184,7 @@ describe('AssemblyFormulaRepository', () => {
       costLibraryAssemblyService.getById.mockReturnValue(of(assembly));
 
       let memberReloaded: any;
-      repository.getAssemblyMemberFormulaById('1', 'm1').subscribe(m => memberReloaded = m);
+      repository.getAssemblyMemberFormulaById('1', 'm1').subscribe((m) => (memberReloaded = m));
       tick();
       // after deleting the assembly, repository should reload from service and return the member
       expect(memberReloaded).toBeTruthy();
@@ -200,7 +198,7 @@ describe('AssemblyFormulaRepository', () => {
       costLibraryAssemblyService.getById.mockReturnValue(of(assembly));
 
       let formula: any;
-      repository.getAssemblyFormulaById('1').subscribe(f => formula = f);
+      repository.getAssemblyFormulaById('1').subscribe((f) => (formula = f));
       tick();
       expect(formula).toBeTruthy();
       expect(formula.id).toBe('1');
@@ -210,7 +208,7 @@ describe('AssemblyFormulaRepository', () => {
       costLibraryAssemblyService.getById.mockReset();
 
       let memberReloaded: any;
-      repository.getAssemblyMemberFormulaById('1', 'm1').subscribe(m => memberReloaded = m);
+      repository.getAssemblyMemberFormulaById('1', 'm1').subscribe((m) => (memberReloaded = m));
       tick();
       expect(memberReloaded).toBeUndefined();
       expect(costLibraryAssemblyService.getById).not.toHaveBeenCalled();

@@ -1,7 +1,7 @@
 import { RequiredRule } from 'devextreme/ui/validation_rules';
 
 export const defaultRequiredRule: RequiredRule = {
-  type: 'required'
+  type: 'required',
 };
 
 export const createRequiredRule = (options?: Partial<RequiredRule>): RequiredRule => {

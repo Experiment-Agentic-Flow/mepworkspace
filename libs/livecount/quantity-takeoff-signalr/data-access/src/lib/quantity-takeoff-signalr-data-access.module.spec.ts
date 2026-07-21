@@ -18,11 +18,7 @@ import { StoreModule } from '@ngrx/store';
 describe('QuantityTakeoffSignalRDataAccessModule', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [
-        StoreModule.forRoot({}),
-        EffectsModule.forRoot([]),
-        QuantityTakeoffSignalRDataAccessModule,
-      ],
+      imports: [StoreModule.forRoot({}), EffectsModule.forRoot([]), QuantityTakeoffSignalRDataAccessModule],
       providers: [
         provideMockActions(() => new ReplaySubject(1)),
         { provide: CustomerApi, useValue: { selectedCustomerId: signal('') } },

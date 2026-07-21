@@ -65,100 +65,99 @@ describe('CreateProjectComponent', () => {
   units.uom.push(u1);
   units.uom.push(u2);
 
-  beforeEach(
-    async() => {
-      const authFacadeStub = {
-        get sessionToken$() {
-          return of({ email: 'user1@example.com', name: 'user1' });
-        },
-      };
+  beforeEach(async () => {
+    const authFacadeStub = {
+      get sessionToken$() {
+        return of({ email: 'user1@example.com', name: 'user1' });
+      },
+    };
 
-      const projectsFacadeStub = <any>{
-        get allProjectTypes$() {
-          return of([]);
-        },
-        get connectLicenses$() {
-          return of([new ConnectLicense('1', 'Trimble')]);
-        },
-        get createdProject$() {
-          return of(undefined);
-        },
-        get getCreateProjectError$() {
-          return of(undefined);
-        },
-        loadAll() {},
-        loadAllProjectTypes() {},
-        loadConnectLicenses() {},
-        loadConnectLicenses1() {},
-        clearProject() {},
-        createProject() {},
-      };
+    const projectsFacadeStub = <any>{
+      get allProjectTypes$() {
+        return of([]);
+      },
+      get connectLicenses$() {
+        return of([new ConnectLicense('1', 'Trimble')]);
+      },
+      get createdProject$() {
+        return of(undefined);
+      },
+      get getCreateProjectError$() {
+        return of(undefined);
+      },
+      loadAll() {},
+      loadAllProjectTypes() {},
+      loadConnectLicenses() {},
+      loadConnectLicenses1() {},
+      clearProject() {},
+      createProject() {},
+    };
 
-      const unitRepositoryStub = <any>{
-        getUnits: () => of([]),
-        getBaseLengthUnit: () => {
-          return "ft";
-        },
-        getBaseAreaUnit: () => {
-          return "sqft";
-        },
-      };
+    const unitRepositoryStub = <any>{
+      getUnits: () => of([]),
+      getBaseLengthUnit: () => {
+        return 'ft';
+      },
+      getBaseAreaUnit: () => {
+        return 'sqft';
+      },
+    };
 
-      const routerStub = {
-        navigate: () => {
-          return false;
-        },
-      };
+    const routerStub = {
+      navigate: () => {
+        return false;
+      },
+    };
 
-      const snackBarServiceStub = <any>{
-        show() {},
-        clearEntry() {},
-      };
+    const snackBarServiceStub = <any>{
+      show() {},
+      clearEntry() {},
+    };
 
-      await TestBed.configureTestingModule({
-        imports: [
-          RouterTestingModule,
-          HttpClientTestingModule,
-          WjInputModule,
-          FormsModule,
-          TranslocoTestingModule.forRoot({
-            langs: { en: {} },
-            translocoConfig: {
-              availableLangs: ['en'],
-              defaultLang: 'en',
-            }
-          }),
-          TranslocoLocaleModule,
-        ],
-        declarations: [
-          CreateProjectComponent,
-          MockComponent(InvitePersonsComponent),
-          MockComponent(SearchPersonComponent),
-          MockComponent(TextInputComponent),
-          MockComponent(BsComboBoxComponent),
-          MockComponent(PrimaryButtonComponent),
-          MockComponent(SpinnerComponent),
-          MockComponent(CreationWizardComponent),
-          MockComponent(InputLabelComponent),
-        ],
-        providers: [
-          { provide: Router, useFactory: () => routerStub },
-          { provide: MepAuthenticateFacade, useFactory: () => authFacadeStub },
-          { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },
-          { provide: UnitRepository, useFactory: () => unitRepositoryStub },
-          {
-            provide: ProjectConfig,
-            useValue: { projectURI: 'https://dev-services.trimbleplatform.ninja/projects/project' },
+    await TestBed.configureTestingModule({
+      imports: [
+        RouterTestingModule,
+        HttpClientTestingModule,
+        WjInputModule,
+        FormsModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
           },
-          ProjectArchitectServiceStub.provide(),
-          ProjectClientServiceStub.provide(),
-          { provide: SnackbarService, useFactory: () => snackBarServiceStub },
-          provideZoneChangeDetection()
-        ],
-      })
-        .compileComponents()
-        .then(() => console.log('Compiled create-project'));
-    });
+        }),
+        TranslocoLocaleModule,
+      ],
+      declarations: [
+        CreateProjectComponent,
+        MockComponent(InvitePersonsComponent),
+        MockComponent(SearchPersonComponent),
+        MockComponent(TextInputComponent),
+        MockComponent(BsComboBoxComponent),
+        MockComponent(PrimaryButtonComponent),
+        MockComponent(SpinnerComponent),
+        MockComponent(CreationWizardComponent),
+        MockComponent(InputLabelComponent),
+      ],
+      providers: [
+        { provide: Router, useFactory: () => routerStub },
+        { provide: MepAuthenticateFacade, useFactory: () => authFacadeStub },
+        { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },
+        { provide: UnitRepository, useFactory: () => unitRepositoryStub },
+        {
+          provide: ProjectConfig,
+          useValue: { projectURI: 'https://dev-services.trimbleplatform.ninja/projects/project' },
+        },
+        ProjectArchitectServiceStub.provide(),
+        ProjectClientServiceStub.provide(),
+        { provide: SnackbarService, useFactory: () => snackBarServiceStub },
+        provideZoneChangeDetection(),
+      ],
+    })
+      .compileComponents()
+      .then(() => console.log('Compiled create-project'));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(CreateProjectComponent);
@@ -172,7 +171,8 @@ describe('CreateProjectComponent', () => {
   });
 
   describe('component creation', () => {
-    it('should create', () => { // COVERAGE_ONLY
+    it('should create', () => {
+      // COVERAGE_ONLY
       expect(component).toBeTruthy();
     });
   });
@@ -185,9 +185,9 @@ describe('CreateProjectComponent', () => {
       const projectTypesArray = [];
       projectTypesArray.push(projectTypes);
       const projectsFacadeStub = TestBed.inject(ProjectsFacade);
-      jest.spyOn(projectsFacadeStub, 'allProjectTypes$', 'get').mockReturnValue(
-        of([projectTypes]) as Observable<ProjectTypeDto[]>
-      );
+      jest
+        .spyOn(projectsFacadeStub, 'allProjectTypes$', 'get')
+        .mockReturnValue(of([projectTypes]) as Observable<ProjectTypeDto[]>);
       jest.spyOn(projectsFacadeStub, 'connectLicenses$', 'get').mockReturnValue(of([]) as any);
 
       const project = new ProjectDto();
@@ -198,12 +198,16 @@ describe('CreateProjectComponent', () => {
       architect.id = '1';
       architect.name = 'new';
       const projectArchitectStub = TestBed.inject(ProjectArchitectService);
-      const architecture = jest.spyOn(projectArchitectStub, 'get').mockReturnValue(of([architect]) as Observable<ProjectArchitectDto[]>);
+      const architecture = jest
+        .spyOn(projectArchitectStub, 'get')
+        .mockReturnValue(of([architect]) as Observable<ProjectArchitectDto[]>);
       const client = new ProjectClientDto();
       client.id = '1';
       client.name = 'client';
       const projectClientStub = TestBed.inject(ProjectClientService);
-      const clientSpy = jest.spyOn(projectClientStub, 'get').mockReturnValue(of([client]) as Observable<ProjectClientDto[]>);
+      const clientSpy = jest
+        .spyOn(projectClientStub, 'get')
+        .mockReturnValue(of([client]) as Observable<ProjectClientDto[]>);
 
       const routerStub = TestBed.inject(Router);
       const navigateSpy = jest.spyOn(routerStub, 'navigate');
@@ -323,14 +327,22 @@ describe('CreateProjectComponent', () => {
       const architect = new ProjectArchitectDto();
       architect.id = '1';
       const projectArchitectStub = TestBed.inject(ProjectArchitectService);
-      const architectspy = jest.spyOn(projectArchitectStub, 'add').mockReturnValue(of(architect) as Observable<ProjectArchitectDto>);
-      const architectUpdate = jest.spyOn(projectArchitectStub, 'update').mockReturnValue(of(architect) as Observable<ProjectArchitectDto>);
+      const architectspy = jest
+        .spyOn(projectArchitectStub, 'add')
+        .mockReturnValue(of(architect) as Observable<ProjectArchitectDto>);
+      const architectUpdate = jest
+        .spyOn(projectArchitectStub, 'update')
+        .mockReturnValue(of(architect) as Observable<ProjectArchitectDto>);
 
       const client = new ProjectClientDto();
       client.id = '1';
       const projectClientStub = TestBed.inject(ProjectClientService);
-      const clientadd = jest.spyOn(projectClientStub, 'add').mockReturnValue(of(client) as Observable<ProjectClientDto>);
-      const clientUpdate = jest.spyOn(projectClientStub, 'update').mockReturnValue(of(client) as Observable<ProjectClientDto>);
+      const clientadd = jest
+        .spyOn(projectClientStub, 'add')
+        .mockReturnValue(of(client) as Observable<ProjectClientDto>);
+      const clientUpdate = jest
+        .spyOn(projectClientStub, 'update')
+        .mockReturnValue(of(client) as Observable<ProjectClientDto>);
 
       const clientData = new ProjectClientDto();
       clientData.id = '1';
@@ -546,7 +558,10 @@ describe('CreateProjectComponent', () => {
       expect(component.unSupportedFile).toBeFalsy();
 
       const file1: FileList = { [0]: new File(new Array('hi'), 'NewFile.doc'), length: 1, item: null };
-      const event1 = { dataTransfer: { dropEffect: '', files: file1 }, preventDefault: () => {} } as unknown as DragEvent;
+      const event1 = {
+        dataTransfer: { dropEffect: '', files: file1 },
+        preventDefault: () => {},
+      } as unknown as DragEvent;
       component.file = 'file';
       component.onDrop(event1);
       expect(component.unSupportedFile).toBeTruthy();
@@ -796,7 +811,7 @@ describe('CreateProjectComponent', () => {
 
   describe('clickMinusEvent', () => {
     it('should validate project duration on minus click', () => {
-      component.durationLogic.errorCode = "fieldMustBeNumericInRange";
+      component.durationLogic.errorCode = 'fieldMustBeNumericInRange';
       component.clickMinusEvent();
       expect(component.durationLogic.errorCode).toBe('');
       expect(component.durationLogic.validatorKey()).toBeFalsy();

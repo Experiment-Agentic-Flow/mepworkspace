@@ -1,8 +1,8 @@
 import { Component, provideZoneChangeDetection } from '@angular/core';
-import { fakeAsync, TestBed, tick, waitForAsync } from "@angular/core/testing";
-import { OrderProjectNameCellTemplateComponent } from "./order-project-name-cell-template.component";
+import { fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
+import { OrderProjectNameCellTemplateComponent } from './order-project-name-cell-template.component';
 import { DxDataGridModule, DxTemplateModule, DxTooltipComponent } from 'devextreme-angular';
-import { RouterTestingModule } from "@angular/router/testing";
+import { RouterTestingModule } from '@angular/router/testing';
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
@@ -13,30 +13,25 @@ import { RouterTestingModule } from "@angular/router/testing";
     ></dxi-data-grid-column>
     <mep-order-project-name-cell-template></mep-order-project-name-cell-template>
   </dx-data-grid>`,
-  standalone: false
+  standalone: false,
 })
-
 class WrapperComponent {
   dataSource = [
     {
       projectId: 'projectId',
-      projectName: 'test'
-    }
+      projectName: 'test',
+    },
   ];
-};
+}
 
 describe('OrderProjectNameCellTemplateComponent', () => {
-  beforeEach(
-    waitForAsync(() => {
-      TestBed.configureTestingModule({
-        imports: [DxDataGridModule, DxTemplateModule, RouterTestingModule],
-        declarations: [OrderProjectNameCellTemplateComponent, DxTooltipComponent, WrapperComponent],
-        providers: [
-          provideZoneChangeDetection()
-        ]
-      }).compileComponents();
-    })
-  );
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      imports: [DxDataGridModule, DxTemplateModule, RouterTestingModule],
+      declarations: [OrderProjectNameCellTemplateComponent, DxTooltipComponent, WrapperComponent],
+      providers: [provideZoneChangeDetection()],
+    }).compileComponents();
+  }));
 
   it('should create', () => {
     const fixture = TestBed.createComponent(WrapperComponent);

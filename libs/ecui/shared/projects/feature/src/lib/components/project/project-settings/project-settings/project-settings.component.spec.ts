@@ -18,12 +18,19 @@ import {
   ProjectArchitectService,
   ProjectDto,
   ProjectConfig,
-  ProjectService
+  ProjectService,
 } from '@hcworkspace/ecui/shared/projects/data-access';
 import { MockComponent } from 'ng-mocks';
 import {
-  TextInputComponent, AttributeListPanelComponent, AutoCompleteComponent, PlusMinusTextInputComponent, PrimaryButtonComponent,
-  SuggestionSelection, UnitSearchType, NameSearchType, KeyboardEventKey
+  TextInputComponent,
+  AttributeListPanelComponent,
+  AutoCompleteComponent,
+  PlusMinusTextInputComponent,
+  PrimaryButtonComponent,
+  SuggestionSelection,
+  UnitSearchType,
+  NameSearchType,
+  KeyboardEventKey,
 } from '@hcworkspace/ecui/ui-common';
 import { UnitDto } from '@hcworkspace/ecui/shared/units/data-access';
 
@@ -37,7 +44,7 @@ describe('ProjectSettingsComponent', () => {
   let component: ProjectSettingsComponent;
   let fixture: ComponentFixture<ProjectSettingsComponent>;
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     const projectsFacadeStub = <any>{
       get allProjects$() {
         return of([]);
@@ -50,7 +57,7 @@ describe('ProjectSettingsComponent', () => {
       },
       loadAll() {},
       updateProject(id: string, patch: JsonPatch) {},
-      loadAllProjectTypes() {}
+      loadAllProjectTypes() {},
     };
 
     const unitRepositoryStub = <any>{ getUnits: () => of([]) };
@@ -65,7 +72,7 @@ describe('ProjectSettingsComponent', () => {
       },
       add(client: ProjectClientDto) {
         return of(client);
-      }
+      },
     };
 
     const projectArchitectServiceStub = <any>{
@@ -77,7 +84,7 @@ describe('ProjectSettingsComponent', () => {
       },
       add(architect: ProjectArchitectDto) {
         return of(architect);
-      }
+      },
     };
 
     const projectServiceStub = <any>{
@@ -86,7 +93,7 @@ describe('ProjectSettingsComponent', () => {
       },
       setThumbnail(id: string, formData: FormData) {
         return of(undefined);
-      }
+      },
     };
 
     await TestBed.configureTestingModule({
@@ -96,7 +103,7 @@ describe('ProjectSettingsComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
         TranslocoLocaleModule,
         HttpClientTestingModule,
@@ -110,19 +117,21 @@ describe('ProjectSettingsComponent', () => {
         MockComponent(AttributeListPanelComponent),
         MockComponent(AutoCompleteComponent),
         MockComponent(PlusMinusTextInputComponent),
-        MockComponent(PrimaryButtonComponent)
+        MockComponent(PrimaryButtonComponent),
       ],
       providers: [
         { provide: UnitRepository, useFactory: () => unitRepositoryStub },
-        { provide: ProjectConfig, useValue: { projectURI: 'https://dev-services.trimbleplatform.ninja/projects/project' }},
+        {
+          provide: ProjectConfig,
+          useValue: { projectURI: 'https://dev-services.trimbleplatform.ninja/projects/project' },
+        },
         { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },
         { provide: ProjectClientService, useFactory: () => projectClientServiceStub },
         { provide: ProjectArchitectService, useFactory: () => projectArchitectServiceStub },
         { provide: ProjectService, useFactory: () => projectServiceStub },
-        provideZoneChangeDetection()
-      ]
-    })
-      .compileComponents();
+        provideZoneChangeDetection(),
+      ],
+    }).compileComponents();
   });
 
   beforeEach(() => {
@@ -137,7 +146,8 @@ describe('ProjectSettingsComponent', () => {
   });
 
   describe('component creation', () => {
-    it('should create', () => { // COVERAGE_ONLY
+    it('should create', () => {
+      // COVERAGE_ONLY
       expect(component).toBeTruthy();
     });
   });
@@ -282,7 +292,8 @@ describe('ProjectSettingsComponent', () => {
       expect(emitSpy).toHaveBeenCalledWith(true);
     });
 
-    it('should check save settings - else part', () => { // COVERAGE_ONLY
+    it('should check save settings - else part', () => {
+      // COVERAGE_ONLY
       const data = new ProjectDto();
       component.oldValue = data;
       //const spy = spyOn(component, 'saveSettings');
@@ -292,8 +303,9 @@ describe('ProjectSettingsComponent', () => {
       expect(component).toBeDefined();
     });
 
-    it('should clear duration error code and not call updateProject when no changes', () => { // COVERAGE_ONLY
-      component.durationLogic.errorCode = "fieldMustBeNumericInRange";
+    it('should clear duration error code and not call updateProject when no changes', () => {
+      // COVERAGE_ONLY
+      component.durationLogic.errorCode = 'fieldMustBeNumericInRange';
       component.saveSettings();
       expect(component.durationLogic.errorCode).toBe('');
       expect(component.durationLogic.validatorKey()).toBeFalsy();
@@ -470,7 +482,8 @@ describe('ProjectSettingsComponent', () => {
   });
 
   describe('addUpdateArchitect', () => {
-    it('on addUpdateArchitect', () => { // COVERAGE_ONLY
+    it('on addUpdateArchitect', () => {
+      // COVERAGE_ONLY
       const architect = new ProjectArchitectDto();
       architect.id = '1';
       const projectArchitectServiceStub = TestBed.inject(ProjectArchitectService);
@@ -498,7 +511,8 @@ describe('ProjectSettingsComponent', () => {
   });
 
   describe('addUpdateClient', () => {
-    it('on addUpdateClient', () => { // COVERAGE_ONLY
+    it('on addUpdateClient', () => {
+      // COVERAGE_ONLY
       //const addUpdateClientSpy = spyOn(component, 'addUpdateClient');
       const client = new ProjectClientDto();
       client.id = '1';
@@ -534,7 +548,8 @@ describe('ProjectSettingsComponent', () => {
   });
 
   describe('updateClientAddress', () => {
-    it('on updateClientAddress', () => { // COVERAGE_ONLY
+    it('on updateClientAddress', () => {
+      // COVERAGE_ONLY
       component.clientAddressLogic.value = 'test address';
       component.selectedClientAddress = 'Test';
       component.selectedClientName = '1';
@@ -593,12 +608,20 @@ describe('ProjectSettingsComponent', () => {
       component.onTabPencilIcon({ key: KeyboardEventKey.Enter } as KeyboardEvent);
       //expect(spy).toHaveBeenCalled();
 
-      const eve = { key: KeyboardEventKey.Tab, preventDefault: jest.fn(), stopPropagation: jest.fn() } as unknown as KeyboardEvent;
+      const eve = {
+        key: KeyboardEventKey.Tab,
+        preventDefault: jest.fn(),
+        stopPropagation: jest.fn(),
+      } as unknown as KeyboardEvent;
       const spy1 = jest.spyOn(eve, 'preventDefault');
       component.onTabPencilIcon({ key: KeyboardEventKey.Tab } as KeyboardEvent);
       expect(spy1).not.toHaveBeenCalled();
 
-      const event = { key: KeyboardEventKey.Space, preventDefault: jest.fn(), stopPropagation: jest.fn() } as unknown as KeyboardEvent;
+      const event = {
+        key: KeyboardEventKey.Space,
+        preventDefault: jest.fn(),
+        stopPropagation: jest.fn(),
+      } as unknown as KeyboardEvent;
       const spy2 = jest.spyOn(event, 'preventDefault');
       component.onKeyPressPencilIcon(event);
       expect(spy2).toHaveBeenCalled();

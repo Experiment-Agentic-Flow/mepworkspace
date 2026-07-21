@@ -36,7 +36,7 @@ export class PaginatedRequestHandler {
       fetchPage,
       initialPageSize = this.DEFAULT_INITIAL_PAGE_SIZE,
       bulkPageSize = this.DEFAULT_BULK_PAGE_SIZE,
-      concurrencyLimit = this.DEFAULT_CONCURRENCY_LIMIT
+      concurrencyLimit = this.DEFAULT_CONCURRENCY_LIMIT,
     } = config;
 
     return fetchPage(1, initialPageSize).pipe(
@@ -54,19 +54,17 @@ export class PaginatedRequestHandler {
 
         // If all items fit in one page with bulk page size, fetch that single page
         if (totalPages <= 1) {
-          return fetchPage(1, bulkPageSize).pipe(
-            map(page => page.items || [])
-          );
+          return fetchPage(1, bulkPageSize).pipe(map((page) => page.items || []));
         }
 
         // Create an array of page numbers (starting at 1)
         const pageNumbers = Array.from({ length: totalPages }, (_, i) => i + 1);
 
         // Create observables for each page request
-        const pageRequestObservables = pageNumbers.map(pageNumber =>
+        const pageRequestObservables = pageNumbers.map((pageNumber) =>
           fetchPage(pageNumber, bulkPageSize).pipe(
-            map(page => page.items || []),
-            catchError(error => {
+            map((page) => page.items || []),
+            catchError((error) => {
               console.error(`Failed to fetch page ${pageNumber}:`, error);
               return of([] as T[]);
             })
@@ -75,9 +73,9 @@ export class PaginatedRequestHandler {
 
         // Process page requests with the specified concurrency limit
         return from(pageRequestObservables).pipe(
-          mergeMap(pageObservable => pageObservable, concurrencyLimit),
+          mergeMap((pageObservable) => pageObservable, concurrencyLimit),
           toArray(),
-          map(pageResults => {
+          map((pageResults) => {
             // Flatten the array of page results into a single array of items
             return pageResults.flat();
           })
@@ -89,7 +87,7 @@ export class PaginatedRequestHandler {
   /**
    * Fetches all pages of data using concurrent requests and Trimble API standards
    *
-   * @param config Configuration for the paginated request 
+   * @param config Configuration for the paginated request
    * @returns Observable that emits all items from all pages as a single array
    */
   public static fetchAllPagesWbs<T>(config: PaginatedRequestOptionsWbs<T>): Observable<T[]> {
@@ -97,7 +95,7 @@ export class PaginatedRequestHandler {
       fetchPage,
       initialPageSize = this.DEFAULT_INITIAL_PAGE_SIZE,
       bulkPageSize = this.DEFAULT_BULK_PAGE_SIZE,
-      concurrencyLimit = this.DEFAULT_CONCURRENCY_LIMIT
+      concurrencyLimit = this.DEFAULT_CONCURRENCY_LIMIT,
     } = config;
 
     return fetchPage(0, initialPageSize).pipe(
@@ -115,19 +113,17 @@ export class PaginatedRequestHandler {
 
         // If all items fit in one page with bulk page size, fetch that single page
         if (totalPages <= 1) {
-          return fetchPage(0, bulkPageSize).pipe(
-            map(page => page.items || [])
-          );
+          return fetchPage(0, bulkPageSize).pipe(map((page) => page.items || []));
         }
 
         // Create an array of 0-based page indices
         const pageIndices = Array.from({ length: totalPages }, (_, i) => i);
 
         // Create observables for each page request
-        const pageRequestObservables = pageIndices.map(pageIndex =>
+        const pageRequestObservables = pageIndices.map((pageIndex) =>
           fetchPage(pageIndex, bulkPageSize).pipe(
-            map(page => page.items || []),
-            catchError(error => {
+            map((page) => page.items || []),
+            catchError((error) => {
               console.error(`Failed to fetch page ${pageIndex}:`, error);
               return of([] as T[]);
             })
@@ -136,9 +132,9 @@ export class PaginatedRequestHandler {
 
         // Process page requests with the specified concurrency limit
         return from(pageRequestObservables).pipe(
-          mergeMap(pageObservable => pageObservable, concurrencyLimit),
+          mergeMap((pageObservable) => pageObservable, concurrencyLimit),
           toArray(),
-          map(pageResults => pageResults.flat())
+          map((pageResults) => pageResults.flat())
         );
       })
     );

@@ -1,7 +1,7 @@
-import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
-import { By } from "@angular/platform-browser";
-import { ComboTitleComponent } from "./combo-title.component";
+import { By } from '@angular/platform-browser';
+import { ComboTitleComponent } from './combo-title.component';
 
 describe(ComboTitleComponent.name, () => {
   let component: ComboTitleComponent;
@@ -17,7 +17,7 @@ describe(ComboTitleComponent.name, () => {
     jest.resetAllMocks();
     await TestBed.configureTestingModule({
       imports: [ComboTitleComponent],
-      providers: [provideZoneChangeDetection()]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 

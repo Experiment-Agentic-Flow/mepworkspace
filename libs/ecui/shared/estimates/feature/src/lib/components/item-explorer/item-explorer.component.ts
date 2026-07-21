@@ -4,37 +4,42 @@ import { CostItem } from '../../data/cost-item';
 import { CostLibraryItemService } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { Formula } from '@hcworkspace/ecui/shared/formulas/model';
-import {
-  WbsTypeClients
-} from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { WbsTypeClients } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 
 import { TranslocoService } from '@jsverse/transloco';
 import { Subject } from 'rxjs';
 import { CostType } from '@hcworkspace/ecui/shared/cost-types/model';
 
-import {
-  ItemRow,
-  ItemRowCollections,
-  RecalcedChanges
-} from '@hcworkspace/ecui/shared/cost-library/feature';
+import { ItemRow, ItemRowCollections, RecalcedChanges } from '@hcworkspace/ecui/shared/cost-library/feature';
 
 import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { TabsComponent } from '@hcworkspace/ecui/ui-common';
 import { FieldPath, FieldUtils, FocusHelper } from '@hcworkspace/ecui/utils-common';
 import { FileHelper } from 'libs/ecui/utils-common/src/lib/components/file-helper/file-helper';
-import { ChipItem, FilterChipConfig, ModalAdapterComponent, SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService } from '@hcworkspace/ecui/ui-common';
+import {
+  ChipItem,
+  FilterChipConfig,
+  ModalAdapterComponent,
+  SnackbarEntryActionType,
+  SnackbarEntryMessageType,
+  SnackbarService,
+} from '@hcworkspace/ecui/ui-common';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { ItemFormItemRowComponent } from '@hcworkspace/ecui/shared/components';
 import { WbsHierarchy, WbsType } from '../../data/wbs-hierarchy-type-item';
 import { TypeId } from '../../data/TypeId';
-import { KeyQuantityType } from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
-import { LabEqCrewDto, LabEqDbDto, LabEqRateTableDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
+import { KeyQuantityType } from '@hcworkspace/ecui/shared/keyquantitytypes/data-access';
+import {
+  LabEqCrewDto,
+  LabEqDbDto,
+  LabEqRateTableDto,
+} from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 
 @Component({
   selector: 'twineworkspace-item-explorer',
   templateUrl: './item-explorer.component.html',
   styleUrls: ['./item-explorer.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecked, ModalAdapterComponent {
   @ViewChild(TabsComponent) tabsComp: TabsComponent;
@@ -73,19 +78,25 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
       // });
 
       if (estimateItem.imageId) {
-        this.itemService.downloadImage(estimateItem.imageId).subscribe(res => {
-          if (res !== undefined) {
+        this.itemService.downloadImage(estimateItem.imageId).subscribe(
+          (res) => {
+            if (res !== undefined) {
+              this.imageUploaded = false;
+              this.imgSrc = 'data:image/png;base64,' + res;
+            }
+          },
+          (error) => {
+            // stop spinner on error
             this.imageUploaded = false;
-            this.imgSrc = 'data:image/png;base64,' + res;
+            if (error) {
+              this.showSnackbar(
+                this.translation.translate('errorMessageForServiceFailures.downloadingImage'),
+                SnackbarEntryActionType.None,
+                SnackbarEntryMessageType.Error
+              );
+            }
           }
-        },
-        (error) => {
-          // stop spinner on error
-          this.imageUploaded = false;
-          if (error) {
-            this.showSnackbar(this.translation.translate('errorMessageForServiceFailures.downloadingImage'), SnackbarEntryActionType.None, SnackbarEntryMessageType.Error);
-          }
-        });
+        );
       } else {
         this.imageUploaded = false;
       }
@@ -102,7 +113,7 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
         labEqLaborRateTables: this.labEqLaborRateTables,
         labEqEquipmentRateTables: this.labEqEquipmentRateTables,
         labEqDbs: this.labEqDbs,
-        systemCostTypes: (this.estimateItem.estimate.costTypes.getAll() as unknown) as CostType[]
+        systemCostTypes: this.estimateItem.estimate.costTypes.getAll() as unknown as CostType[],
       };
       this.itemRow = new ItemRow(estimateItem, this.collections, []);
       this.itemRow.typeId = TypeId.EstimateItem;
@@ -172,7 +183,7 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
       labEqFleets: [],
       labEqLaborRateTables: [],
       labEqEquipmentRateTables: [],
-      formulas: []
+      formulas: [],
     };
     this.itemRow = new ItemRow(this.estimateItem, this.collections, []);
     this.itemRow.typeId = TypeId.EstimateItem;
@@ -187,7 +198,7 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
 
   selectedChipWbsType(chipItem: ChipItem) {
     const hiers = this.wbsHierarchies;
-    const hier = hiers.find(h => h.id == chipItem.id);
+    const hier = hiers.find((h) => h.id == chipItem.id);
 
     if (chipItem.isSelected) {
       this.selectedChipWbsTypeIds.push(chipItem.id);
@@ -223,7 +234,7 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
   }*/
 
   ngOnInit() {
-    this.unitRepository.getUnits().subscribe(units => {
+    this.unitRepository.getUnits().subscribe((units) => {
       //this.unitSearchProvider.setItems(units);
       this.units = units;
       this.collections.units = this.units;
@@ -231,9 +242,9 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
 
     //load all the system formulas
     this.formulaRepository.getFormulas().subscribe(
-      data => {
+      (data) => {
         this.formulas = data;
-        this.formulas.sort((a, b) => FieldUtils.compareStrings(a.name, b.name));//a.name.toLocaleLowerCase().localeCompare(b.name.toLocaleLowerCase()));
+        this.formulas.sort((a, b) => FieldUtils.compareStrings(a.name, b.name)); //a.name.toLocaleLowerCase().localeCompare(b.name.toLocaleLowerCase()));
         this.collections.formulas = this.formulas;
       }
       // ,(error) => {
@@ -260,7 +271,7 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
   }
 
   filterWbsTypes() {
-    const wbsesToShow = this.wbsHierarchies.filter(wt => {
+    const wbsesToShow = this.wbsHierarchies.filter((wt) => {
       //TODO: should we include offline type if the item is assigned to it?
       if (wt.wbsTypeClient === WbsTypeClients.system && wt.isOnline) {
         return wt;
@@ -281,7 +292,6 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
       this.itemHasChanged = true;
     }
   }
-
 
   updateEstimateItem() {
     if (this.memo !== this.estimateItem.memo) {
@@ -306,8 +316,8 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
     // Deselecting a WBS just hides it from UI, not unassigning it from the item
     // the item explorer uses the checkbox WBS list and to make that work,
     // we had to remove unassigned items for the set of WBSes.  Add them back.  Related to MEPTW-3584
-    this.estimateItem.estimate.wbsTypes.forEach(wbsType => {
-      if ( ! this.estimateItem.wbsItemsByCode[wbsType.code]) {
+    this.estimateItem.estimate.wbsTypes.forEach((wbsType) => {
+      if (!this.estimateItem.wbsItemsByCode[wbsType.code]) {
         this.estimateItem.updateWbsItemByCode(wbsType.unassignedWbsItem);
       }
     });
@@ -320,13 +330,12 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
     this.imgSrc = '';
     this.imageId = '';
     this.imageName = '';
-    this.itemHasChanged ? this.close.emit(estimateItem) : this.close.emit(undefined) ;
+    this.itemHasChanged ? this.close.emit(estimateItem) : this.close.emit(undefined);
   }
 
   onCancel() {
     this.onClose();
   }
-
 
   itemFieldChanged(itemRowchange: object) {
     this.itemHasChanged = true;
@@ -364,7 +373,7 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
       // this is the first time
       this.selectedChipWbsTypeIds.clear();
       this.selectedWbsHierarchies.clear();
-      hiers.forEach(h => {
+      hiers.forEach((h) => {
         // initially select only system and estimate wbs types that are assigned to this item
         if (h.isOnline && this.estimateItem.hasWbsHier(h) && h.wbsTypes && h.wbsTypes.length) {
           this.selectedChipWbsTypeIds.push(h.id);
@@ -375,7 +384,7 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
       // first, look for wbs types in the existing list that have gone offline or unassigned
       for (let ix = 0; ix < this.selectedWbsHierarchies.length; ix++) {
         const hier = this.selectedWbsHierarchies[ix];
-        const wbsHierarchy = this.wbsHierarchies.find(d => d.id === hier.id);
+        const wbsHierarchy = this.wbsHierarchies.find((d) => d.id === hier.id);
         if (!wbsHierarchy || !wbsHierarchy.isOnline) {
           if (!this.estimateItem.hasWbsHier(hier)) {
             this.selectedChipWbsTypeIds.remove(hier.id);
@@ -385,8 +394,8 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
 
       // then select the wbs types of the chips that are turned on
       this.selectedWbsHierarchies.clear();
-      this.selectedChipWbsTypeIds.forEach(id => {
-        const hier = hiers.find(h => h.id === id);
+      this.selectedChipWbsTypeIds.forEach((id) => {
+        const hier = hiers.find((h) => h.id === id);
         this.selectedWbsHierarchies.push(hier);
       });
     }
@@ -407,7 +416,7 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
     const itemValues = {};
     const values = recalcedChanges.values;
 
-    Object.keys(values).forEach(key => {
+    Object.keys(values).forEach((key) => {
       if (key === EstimateItem.nameof('costItemsByCode') || key === EstimateItem.nameof('costs')) {
         costItemValues = values[key][costItem.costType.code];
       } else {
@@ -420,17 +429,17 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
       itemRow.costItemUpdated(costItem, costItemChanges);
     }
 
-    if (recalcedChanges.fieldName === FieldPath.nameof<CostItem>("flags")) {
+    if (recalcedChanges.fieldName === FieldPath.nameof<CostItem>('flags')) {
       let rc = new RecalcedChanges();
       rc.fieldName = recalcedChanges.fieldName;
       rc.values = {};
-      rc.values[FieldPath.nameof<CostItem>("conversionByUnit")] = costItem.conversionByUnit;
-      rc.values[FieldPath.nameof<CostItem>("conversionAdjustedByUnit")] = costItem.conversionAdjustedByUnit;
+      rc.values[FieldPath.nameof<CostItem>('conversionByUnit')] = costItem.conversionByUnit;
+      rc.values[FieldPath.nameof<CostItem>('conversionAdjustedByUnit')] = costItem.conversionAdjustedByUnit;
 
       itemRow.costItemUpdated(costItem, rc);
     }
 
-    Object.keys(itemValues).forEach(key => {
+    Object.keys(itemValues).forEach((key) => {
       itemRow.itemUpdated(key);
     });
   }
@@ -440,10 +449,10 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
     this.itemHasChanged = true;
     const itemValues = {};
 
-    Object.keys(values).forEach(key => {
+    Object.keys(values).forEach((key) => {
       if (key === EstimateItem.nameof('costItemsByCode') || key === EstimateItem.nameof('costs')) {
-        Object.keys(values[key]).forEach(code => {
-          const costItem = itemRow.costItems.find(ci => ci.costType.code === code);
+        Object.keys(values[key]).forEach((code) => {
+          const costItem = itemRow.costItems.find((ci) => ci.costType.code === code);
           if (costItem) {
             const costItemValues = values[key][code];
             if (Object.keys(costItemValues).length) {
@@ -457,7 +466,7 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
       }
     });
 
-    Object.keys(itemValues).forEach(key => {
+    Object.keys(itemValues).forEach((key) => {
       itemRow.itemUpdated(key);
     });
   }
@@ -488,7 +497,11 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
       if (this.file.name.length > this.fileNameMax) {
         this.file = null;
         this.onCancel();
-        this.showSnackbar(this.translation.translate('errorMessageForServiceFailures.fileNameMax'), SnackbarEntryActionType.None, SnackbarEntryMessageType.Error);
+        this.showSnackbar(
+          this.translation.translate('errorMessageForServiceFailures.fileNameMax'),
+          SnackbarEntryActionType.None,
+          SnackbarEntryMessageType.Error
+        );
       } else {
         this.imageUploaded = true;
         // Load image as a base64 encoded URI
@@ -499,7 +512,7 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
         formData.append('Id', this.estimateItem.id);
 
         this.itemService.uploadImage(formData).subscribe(
-          imageId => {
+          (imageId) => {
             // assign the Id to Est item
             this.imageUploaded = false;
             this.imageId = imageId;
@@ -509,8 +522,12 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
             this.imageUploaded = false;
             this.errorCode = this.translation.translate('errorMessages.errorUplodingImage');
             this.file = null;
-            this.imgSrc = "";
-            this.showSnackbar(this.translation.translate('errorMessageForServiceFailures.uploadingImage'), SnackbarEntryActionType.None, SnackbarEntryMessageType.Error);
+            this.imgSrc = '';
+            this.showSnackbar(
+              this.translation.translate('errorMessageForServiceFailures.uploadingImage'),
+              SnackbarEntryActionType.None,
+              SnackbarEntryMessageType.Error
+            );
           }
         );
       }
@@ -519,11 +536,7 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
   }
 
   // Snackbar stuff
-  public showSnackbar(
-    message: string,
-    actionType: SnackbarEntryActionType,
-    messageType : SnackbarEntryMessageType
-  ) {
+  public showSnackbar(message: string, actionType: SnackbarEntryActionType, messageType: SnackbarEntryMessageType) {
     this._snackbarService.show('Estimate Item', messageType, message, actionType);
   }
 

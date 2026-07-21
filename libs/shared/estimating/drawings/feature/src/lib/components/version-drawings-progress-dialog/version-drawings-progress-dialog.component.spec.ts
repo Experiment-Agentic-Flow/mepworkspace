@@ -25,9 +25,7 @@ describe('VersionDrawingsLinkComponent', () => {
           },
         }),
       ],
-      providers: [
-        provideZoneChangeDetection()
-      ],
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 

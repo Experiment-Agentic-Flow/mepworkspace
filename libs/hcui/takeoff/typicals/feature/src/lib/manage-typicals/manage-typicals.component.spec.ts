@@ -88,7 +88,7 @@ describe('ManageTypicalsComponent', () => {
         { provide: EstimatesApi, useFactory: () => estimatesApiStub },
         { provide: EstimateTakeoffApi, useFactory: () => estimateTakeoffApiStub },
         { provide: HcuiWbsApi, useFactory: () => wbsHcuiApiStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 
@@ -161,7 +161,7 @@ describe('ManageTypicalsComponent', () => {
       };
       const typicalsFacade: TypicalsFacade = TestBed.inject(TypicalsFacade);
       typicalsFacade.typicalDefinition$ = of(mockResponse);
-      
+
       const activeRoute = TestBed.inject(ActivatedRoute);
       jest.spyOn(activeRoute.snapshot.queryParamMap, 'get').mockReturnValue('true');
 
@@ -169,7 +169,6 @@ describe('ManageTypicalsComponent', () => {
 
       expect(component.selectedWbsCategory).toEqual(undefined);
     });
-
 
     it('should set items list when isEditTypicals is false', () => {
       const items: any[] = [{ id: '1', itemDescription: 'item1' }];

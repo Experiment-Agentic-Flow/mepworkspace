@@ -1,4 +1,15 @@
-import { Component, inject, OnDestroy, OnInit, signal, ViewChild, WritableSignal, TemplateRef, effect, untracked } from '@angular/core';
+import {
+  Component,
+  inject,
+  OnDestroy,
+  OnInit,
+  signal,
+  ViewChild,
+  WritableSignal,
+  TemplateRef,
+  effect,
+  untracked,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { EstimateItemModel, LinkedAnnotationQuantitiesChangedData } from '@hcworkspace/ecui/shared/estimates/model';
 import { UnitRepository, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
@@ -50,7 +61,8 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
   private readonly annotationsFacade = inject(AnnotationsFacade);
 
   readonly autoOpenEnabled = this.userSettingsApi.linkedSetting(
-    GraphicalTakeoffCalculatorToggler.ecuiTakeOffCalculatorAutoOpenSettingsKey, false
+    GraphicalTakeoffCalculatorToggler.ecuiTakeOffCalculatorAutoOpenSettingsKey,
+    false
   );
 
   private readonly selectedAnnotationGroupSignal = toSignal(this.annotationsFacade.selectedAnnotationGroup$);
@@ -120,7 +132,9 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
           },
         });
       } else {
-        this.sharedGraphicalTakeoffApi.closeRightCanvasPanel(GraphicalTakeoffCalculatorToggler.ecuiTakeoffCalculatorButtonId);
+        this.sharedGraphicalTakeoffApi.closeRightCanvasPanel(
+          GraphicalTakeoffCalculatorToggler.ecuiTakeoffCalculatorButtonId
+        );
       }
     });
 
@@ -233,9 +247,11 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     this.customPanelTitle.set(this.translation.translate('canvasSidePanel.itemCalculator'));
 
-    this.multiWindowManager.multiWindowMessage$.pipe(takeUntil(this.unsubscribe)).subscribe((value: MultiWindowMessage) => {
-      this.multiWindowMessageHandler(value);
-    });
+    this.multiWindowManager.multiWindowMessage$
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((value: MultiWindowMessage) => {
+        this.multiWindowMessageHandler(value);
+      });
 
     this.multiWindowManager.sendMessageToParent('graphicalTakeoffInitialized', {});
   }

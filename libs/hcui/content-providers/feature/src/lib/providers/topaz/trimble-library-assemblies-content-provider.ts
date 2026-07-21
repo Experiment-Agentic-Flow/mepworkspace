@@ -18,7 +18,7 @@ export class TrimbleLibraryAssembliesContentProvider implements ContentProvider<
 
   getContentDetails(assemblyId: string): Observable<ContentItem> {
     const isMigrateAssemblyEnabled = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_MigrateAssemblies);
-    
+
     const itemDetails$ = isMigrateAssemblyEnabled()
       ? this.assembliesContentProvider.getAssemblySeededDetails(assemblyId)
       : this.assembliesContentProvider.getContentDetails(assemblyId);

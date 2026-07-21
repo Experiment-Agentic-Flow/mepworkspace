@@ -9,10 +9,10 @@ export class DuplicateEstimateData {
   clearQuantities = false;
   includeWbses = true;
 
-  includeItemsFieldName = FieldPath.nameof<DuplicateEstimateData>("includeItems");
-  clearQuantitiesFieldName = FieldPath.nameof<DuplicateEstimateData>("clearQuantities");
-  includeWbsesFieldName = FieldPath.nameof<DuplicateEstimateData>("includeWbses");
-  includeTotalsPageItemsFieldName = FieldPath.nameof<DuplicateEstimateData>("includeTotalsPageItems");
+  includeItemsFieldName = FieldPath.nameof<DuplicateEstimateData>('includeItems');
+  clearQuantitiesFieldName = FieldPath.nameof<DuplicateEstimateData>('clearQuantities');
+  includeWbsesFieldName = FieldPath.nameof<DuplicateEstimateData>('includeWbses');
+  includeTotalsPageItemsFieldName = FieldPath.nameof<DuplicateEstimateData>('includeTotalsPageItems');
 
   static readonly panelHeight = 340;
 

@@ -11,19 +11,20 @@ import { CableGroupedSpacingComponent } from '../cable-grouped-spacing/cable-gro
 import { CableFacade } from '@hcworkspace/electricaldomain/cable/data-access';
 
 @Component({
-    selector: 'mep-cable-grouping',
-    imports: [CommonModule,
-        CableParallelCablesUi,
-        CableGroupedCablesComponent,
-        CableArrangementUi,
-        CableSupportUi,
-        CableGroupedDeratingComponent,
-        CableGroupedSpacingComponent],
-    templateUrl: './cable-grouping.component.html',
-    styleUrls: ['./cable-grouping.component.scss']
+  selector: 'mep-cable-grouping',
+  imports: [
+    CommonModule,
+    CableParallelCablesUi,
+    CableGroupedCablesComponent,
+    CableArrangementUi,
+    CableSupportUi,
+    CableGroupedDeratingComponent,
+    CableGroupedSpacingComponent,
+  ],
+  templateUrl: './cable-grouping.component.html',
+  styleUrls: ['./cable-grouping.component.scss'],
 })
 export class CableGroupingComponent {
-
   groupedNoInGroup$: Observable<number | undefined>;
 
   constructor(cableFacade: CableFacade) {

@@ -1,4 +1,4 @@
 export enum RenameMenuOptions {
   ManualRename,
-  AutoRename
+  AutoRename,
 }

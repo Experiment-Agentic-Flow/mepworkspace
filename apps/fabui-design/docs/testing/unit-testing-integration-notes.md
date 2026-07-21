@@ -46,14 +46,12 @@ Common areas that might need coverage:
 1. **Simple Utility Functions**: For simple utility functions like those in `basic.spec.ts`, create targeted tests that verify functionality with various inputs.
 
 2. **Component Methods**: For component methods:
-
    - Test initialization logic
    - Test event handlers
    - Test UI state changes
    - Test component interactions
 
 3. **Service Methods**: For service methods:
-
    - Test API calls (using HttpTestingController)
    - Test data transformations
    - Test error handling

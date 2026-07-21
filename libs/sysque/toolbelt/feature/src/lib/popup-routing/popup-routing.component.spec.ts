@@ -28,7 +28,7 @@ describe('PopupRoutingComponent', () => {
           initialState,
         }),
         { provide: ActivatedRoute, useValue: activatedRouteStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });

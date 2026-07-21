@@ -131,7 +131,7 @@ test starts from a deterministic blank Estimate.
    and double-click via `BasePage.resilientDblClickRow`. The
    orchestration effect routes to `/estimate-takeoff` (or to
    `/takeoff-options` if the Estimate has no drawings, in which case
-   the test clicks *Continue without drawings* to reach
+   the test clicks _Continue without drawings_ to reach
    `/estimate-takeoff`).
 3. Click the **Assemblies** tab (`#assembliesTakeoff`).
 4. Verify (and if necessary explicitly select) **Trimble Assemblies**
@@ -191,12 +191,12 @@ test starts from a deterministic blank Estimate.
 
 - That parent row's cells reflect the typed Length and Count:
 
-  | Column   | Expected value          | Why                                                            |
-  |----------|-------------------------|----------------------------------------------------------------|
-  | `length` | `10`                    | Length typed in step 10.                                       |
-  | `count`  | `5`                     | Count typed in step 11.                                        |
-  | `origin` | `Manual`                | Same as HON-38253 / HON-38322 — no graphical takeoff.          |
-  | `drawingId` | `No drawing`         | No drawing linked.                                             |
+  | Column      | Expected value | Why                                                   |
+  | ----------- | -------------- | ----------------------------------------------------- |
+  | `length`    | `10`           | Length typed in step 10.                              |
+  | `count`     | `5`            | Count typed in step 11.                               |
+  | `origin`    | `Manual`       | Same as HON-38253 / HON-38322 — no graphical takeoff. |
+  | `drawingId` | `No drawing`   | No drawing linked.                                    |
 
   The `catalog` column is **not** asserted. Its value is set from the
   provider's `providerKey` (`Assemblies` for the Trimble provider) and
@@ -216,7 +216,7 @@ test starts from a deterministic blank Estimate.
   previous-run cleanup failure cannot mask a missing new row.
 
   Verifying the per-component child rows in the Estimate Items grid
-  is out of scope for HON-38340 (see *Non-goals* below) — the child
+  is out of scope for HON-38340 (see _Non-goals_ below) — the child
   explosion shape is library-dependent and a follow-up ticket can
   cover it once the chosen library assembly's child set is treated
   as stable.

@@ -18,7 +18,7 @@ export class DrawingsRenameReviewGridColumnDefinition {
       customCellTemplate: {
         templateName: 'drawingFullNameCellTemplate',
         component: DrawingFullNameCellTemplateComponent,
-      }
+      },
     });
   }
 
@@ -31,7 +31,10 @@ export class DrawingsRenameReviewGridColumnDefinition {
         component: AutoRenameResultCellTemplateComponent,
         templateName: 'autoRenameResultCellTemplateComponent',
       },
-      customEditCellTemplate: {component: AutoRenameResultEditCellTemplateComponent, templateName: 'autoRenameResultEditCellTemplateComponent'},
+      customEditCellTemplate: {
+        component: AutoRenameResultEditCellTemplateComponent,
+        templateName: 'autoRenameResultEditCellTemplateComponent',
+      },
     });
   }
 }

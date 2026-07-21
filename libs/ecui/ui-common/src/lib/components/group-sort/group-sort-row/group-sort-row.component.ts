@@ -4,7 +4,7 @@ import { Guid } from 'guid-typescript';
 import { EditingViewSortInfo } from '../editing-view-sort-info';
 import { SortData } from '../sort-data';
 import { FieldInfo } from '@hcworkspace/ecui/utils-common-model';
-import { DisplayCategory } from "@hcworkspace/ecui/utils-common";
+import { DisplayCategory } from '@hcworkspace/ecui/utils-common';
 import { FieldListDropdownComponent } from '../../../components/field-list-dropdown/field-list-dropdown.component';
 import { FieldInfoSelectionMode } from '../../../components/field-list/field-chooser-field-info';
 import { FieldInfoHeaderMode } from '../../../components/field-list/field-info-header';
@@ -21,7 +21,7 @@ import { FormsModule } from '@angular/forms';
   selector: 'twineworkspace-group-sort-row',
   templateUrl: './group-sort-row.component.html',
   styleUrls: ['./group-sort-row.component.scss'],
-  imports: [TranslocoDirective, FieldListDropdownComponent_1, ClickOnEnterOrSpaceDirective, NgClass, FormsModule]
+  imports: [TranslocoDirective, FieldListDropdownComponent_1, ClickOnEnterOrSpaceDirective, NgClass, FormsModule],
 })
 export class GroupSortRowComponent {
   @ViewChild('fieldListDropdownPanel')
@@ -32,7 +32,11 @@ export class GroupSortRowComponent {
   }
 
   // Panel must set it
-  @Input() createGroupOrSortHeadingTotals: (selectedField: FieldInfo | ViewSortInfo, transloco: TranslocoService, isGrouping?: boolean) => any;
+  @Input() createGroupOrSortHeadingTotals: (
+    selectedField: FieldInfo | ViewSortInfo,
+    transloco: TranslocoService,
+    isGrouping?: boolean
+  ) => any;
 
   @Input('editingViewSortInfo') set setEditingViewSortInfo(value: EditingViewSortInfo) {
     if (value) {
@@ -44,7 +48,7 @@ export class GroupSortRowComponent {
     if (value) {
       this.allEditingViewSortInfo = value;
       //get the already selected Items to disable
-      this.disabledMembers = value.filter(x => !x.isNewSortRow).map(entry => entry.viewSortInfo.fieldName);
+      this.disabledMembers = value.filter((x) => !x.isNewSortRow).map((entry) => entry.viewSortInfo.fieldName);
     }
   }
 
@@ -69,8 +73,7 @@ export class GroupSortRowComponent {
   disabledMembers: string[];
   showingSeparatorControls = true;
 
-  constructor(public transloco: TranslocoService) {
-  }
+  constructor(public transloco: TranslocoService) {}
 
   onFieldSelection(selectedField: FieldChooserFieldInfo) {
     if (!this.isDisabled) {
@@ -80,8 +83,8 @@ export class GroupSortRowComponent {
         this.editingViewSortInfo.id = Guid.create().toString();
         let selectedFieldData: FieldInfo;
         selectedFieldData = this.fieldInfoDisplayCategories
-          .find(x => x.categoryName === selectedField.headerName)
-          .members.find(x => x.fieldDisplayName === selectedField.displayName);
+          .find((x) => x.categoryName === selectedField.headerName)
+          .members.find((x) => x.fieldDisplayName === selectedField.displayName);
         this.generateGroupSortInfoFromFieldInfo(selectedFieldData);
         setTimeout(() => {
           const elem = document.getElementById('expandCollapseIcon-' + this.editingViewSortInfo.name);
@@ -204,7 +207,8 @@ export class GroupSortRowComponent {
       this.editingViewSortInfo.viewSortInfo = this.createGroupOrSortHeadingTotals(
         selectedFieldData,
         this.transloco,
-        this.editingViewSortInfo.grouping);
+        this.editingViewSortInfo.grouping
+      );
     }
     /*this.editingViewSortInfo.viewSortInfo = ViewSortOrGroup.createGroupOrSortHeadingTotals(
         selectedFieldData,

@@ -55,7 +55,7 @@
               [showDragVertIcon]="true"
               [showRowNumberColumn]="true"
               [notSortable]="true"
-              >
+            >
               <!--
               buttonType="1"
               [addOptions]="variableTypeTextMap"
@@ -77,13 +77,10 @@
                   </div>
                 </div>
               </div>
-              <div class="row h-100 scroll-box" style="margin: 16px 0px 0px 16px;">
+              <div class="row h-100 scroll-box" style="margin: 16px 0px 0px 16px">
                 <div class="col" style="padding-bottom: 16px">
                   @if (selectedWbsHierarchies?.length || selectedFlatWbsTypes?.length) {
-                    <div
-                      id="id-wbs"
-                      (click)="collapseWbsLists()"
-                      >
+                    <div id="id-wbs" (click)="collapseWbsLists()">
                       <div style="padding-bottom: 8px">
                         @for (wbsHierarchy of selectedWbsHierarchies; track wbsHierarchy.id) {
                           <wbs-row
@@ -119,7 +116,8 @@
                         [id]="'id-nowbs'"
                         [maxTextWidth]="'350px'"
                         title="{{ tl('costLibrary.createAssembly.emptyCard.noWbs1') }}"
-                        innerText="{{ tl('costLibrary.createAssembly.emptyCard.noWbs2') }}">
+                        innerText="{{ tl('costLibrary.createAssembly.emptyCard.noWbs2') }}"
+                      >
                       </twineworkspace-empty-state>
                     } @else {
                       <twineworkspace-empty-state
@@ -128,7 +126,8 @@
                         [iconWidth]="'135px'"
                         [icon]="'empty-wbs.svg'"
                         title="{{ tl('costLibrary.createAssembly.emptyCard.noWbs1') }}"
-                        innerText="{{ tl('costLibrary.createAssembly.emptyCard.noWbs2') }}">
+                        innerText="{{ tl('costLibrary.createAssembly.emptyCard.noWbs2') }}"
+                      >
                       </twineworkspace-empty-state>
                     }
                   }
@@ -140,11 +139,7 @@
       }
       <!-- Assembly Formula -->
       @if (toggle.formula) {
-        <div
-          id="assembly-formula-panel"
-          class="row assembly-card"
-          style="padding-top: 20px; flex-wrap: nowrap"
-          >
+        <div id="assembly-formula-panel" class="row assembly-card" style="padding-top: 20px; flex-wrap: nowrap">
           <div class="col">
             <div class="card h-100 side-border">
               <div class="row section-header" style="flex-wrap: nowrap">
@@ -177,7 +172,7 @@
     </div>
   </div>
   <!-- Side panel -->
-  <div #sidePanelContainer class="col right-panel" style="padding-top: 0;">
+  <div #sidePanelContainer class="col right-panel" style="padding-top: 0">
     <div class="card h-100 mw-100 sidePanelScroll hidescrollbar">
       @if (showEditMemberPanel && toggle.assemblyMember) {
         <div>
@@ -223,16 +218,17 @@
         </div>
       }
 
-      @if (!((showEditMemberPanel && toggle.assemblyMember) || (showEditVariablePanel && toggle.variable) || (showCalculatorPanel && toggle.formula))) {
-        <div
-          class="card h-100 mw-100"
-          >
+      @if (
+        !(
+          (showEditMemberPanel && toggle.assemblyMember) ||
+          (showEditVariablePanel && toggle.variable) ||
+          (showCalculatorPanel && toggle.formula)
+        )
+      ) {
+        <div class="card h-100 mw-100">
           <div class="row h-100" style="margin: 75px; align-items: center; align-self: center">
             <div class="col-auto" id="no-assemblies-icon">
-              <img
-                src="assets/images/empty-details-panel.svg"
-                style="margin-right: 5px; width: 120px; height: 100px"
-                />
+              <img src="assets/images/empty-details-panel.svg" style="margin-right: 5px; width: 120px; height: 100px" />
             </div>
             <div id="no-assemblies-text" class="col m-2">
               <div class="row">
@@ -263,10 +259,10 @@
     (okClicked)="assemblyVariableDeleteConfirmOk()"
     [isBubbleErrorToolTip]="true"
   ></bs-confirm-modal>
-  <bs-simple-modal 
-    #assemblyVariableDeleteNotAllowedModal 
-    [id]="'assemblyVariableDeleteNotAllowedModal'" 
-    (okClicked)="assemblyVariableDeleteNotAllowedOkClick()">
+  <bs-simple-modal
+    #assemblyVariableDeleteNotAllowedModal
+    [id]="'assemblyVariableDeleteNotAllowedModal'"
+    (okClicked)="assemblyVariableDeleteNotAllowedOkClick()"
+  >
   </bs-simple-modal>
-
 </div>

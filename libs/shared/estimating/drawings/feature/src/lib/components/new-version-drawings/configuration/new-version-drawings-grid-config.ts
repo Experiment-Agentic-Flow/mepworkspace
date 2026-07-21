@@ -23,7 +23,7 @@ export class NewVersionDrawingsGridConfig {
   }
 
   private getGridColumns() {
-    const {name, uploaded, link } = this.columnDefinitions;
+    const { name, uploaded, link } = this.columnDefinitions;
     return [name, uploaded, link];
   }
 }

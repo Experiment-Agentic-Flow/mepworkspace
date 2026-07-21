@@ -1,4 +1,4 @@
-export class ProcessingOption{
+export class ProcessingOption {
   id!: number;
   name!: string;
 }

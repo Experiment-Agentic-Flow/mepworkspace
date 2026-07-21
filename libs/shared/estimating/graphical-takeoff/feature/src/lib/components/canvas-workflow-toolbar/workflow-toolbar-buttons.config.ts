@@ -63,7 +63,7 @@ export class WorkflowToolbarButtonsConfig {
   private readonly isDrawingComparePanelOpen = computed(
     () => this.sharedGraphicalTakeoffFacade.rightCanvasPanelData()?.id === 'drawingCompare'
   );
-  
+
   readonly autoCount: ToolbarButtonData = {
     ...this.config.autoCount,
     onClick: () => {

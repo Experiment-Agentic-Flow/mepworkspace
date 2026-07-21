@@ -1,21 +1,24 @@
 import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { map } from 'rxjs/operators';
-import {ContentListManagementCommands} from '@hcworkspace/shared/content/list-management/api';
+import { ContentListManagementCommands } from '@hcworkspace/shared/content/list-management/api';
 import * as ContentListActions from '../list/content-list.actions';
 
 @Injectable()
 export class ConsumeContentListManagementCommandsEffects {
-  constructor(
-    private actions$: Actions,
-  ) {}
+  constructor(private actions$: Actions) {}
 
   checkListExists$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(ContentListManagementCommands.checkListExists),
       map((action) => {
-        return ContentListActions.checkListExists({description: action.description, 
-          categories: action.categories, parentId: action.parentId, entityId: action.entityId, requestId: action.requestId});
+        return ContentListActions.checkListExists({
+          description: action.description,
+          categories: action.categories,
+          parentId: action.parentId,
+          entityId: action.entityId,
+          requestId: action.requestId,
+        });
       })
     );
   });
@@ -24,7 +27,7 @@ export class ConsumeContentListManagementCommandsEffects {
     return this.actions$.pipe(
       ofType(ContentListManagementCommands.loadLists),
       map((action) => {
-        return ContentListActions.loadLists({categories: action.categories, entityId: action.entityId});
+        return ContentListActions.loadLists({ categories: action.categories, entityId: action.entityId });
       })
     );
   });
@@ -33,7 +36,7 @@ export class ConsumeContentListManagementCommandsEffects {
     return this.actions$.pipe(
       ofType(ContentListManagementCommands.listAdded),
       map((action) => {
-        return ContentListActions.listAddedSuccess({list: action.list});
+        return ContentListActions.listAddedSuccess({ list: action.list });
       })
     );
   });

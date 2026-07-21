@@ -66,5 +66,4 @@
  * THIS file, the import in each POM above, and the usage in each
  * constructor.
  */
-export const DX_NUMBER_BOX_INPUT_SELECTOR =
-  ".dx-texteditor-input-container input";
+export const DX_NUMBER_BOX_INPUT_SELECTOR = '.dx-texteditor-input-container input';

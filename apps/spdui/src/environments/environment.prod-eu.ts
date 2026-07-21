@@ -11,7 +11,7 @@ export const environment: IEnvironment = {
   featureFlagURI: 'https://services.trimbleplatform.com/featureflags',
   licenseFeatures: [null],
   production: true,
-  redirectUrl: "https://shared-projects-desktop-ui-eu.trimbleplatform.com/login",
+  redirectUrl: 'https://shared-projects-desktop-ui-eu.trimbleplatform.com/login',
   region: 'EU',
   tpaasUrl:
     'https://id.trimble.com/oauth/authorize?scope=openid%20Shared-Projects-Desktop-UI&response_type=code&redirect_uri=',
@@ -19,6 +19,6 @@ export const environment: IEnvironment = {
   features: {
     showBreadcrumbs: false,
     useLicenseV4: LicenseV4Using.Off,
-    isProjectAddressVisible: false
-  }
+    isProjectAddressVisible: false,
+  },
 };

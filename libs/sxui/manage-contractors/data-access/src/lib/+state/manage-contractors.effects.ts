@@ -8,7 +8,7 @@ import {
   BatchResponse,
   ContactResponseItem,
   DistributorResponse,
-  Relationship
+  Relationship,
 } from '@hcworkspace/sxui/manage-contractors/model';
 import { DistributorService } from '../services/distributor.service';
 import { ContractorService } from '../services/contractor.service';
@@ -21,18 +21,19 @@ const mockPriceColumns = {
   totalPages: 1,
   totalItems: 1,
   pageNumber: 1,
-  pageSize: 100
+  pageSize: 100,
 } as Paginated<string>;
 
 @Injectable()
 export class ManageContractorsEffects {
-
   getAllRelationships$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ManageContractorsActions.loadAllRelationships),
       switchMap((action) =>
         this.relationshipMangerService.getRelationships(action.pageNumber, action.pageSize, action.distributorIds).pipe(
-          map((relationships: Paginated<Relationship>) => ManageContractorsActions.loadAllRelationshipsSuccess({ relationships })),
+          map((relationships: Paginated<Relationship>) =>
+            ManageContractorsActions.loadAllRelationshipsSuccess({ relationships })
+          ),
           catchError(() => {
             return of(ManageContractorsActions.loadAllRelationshipsFailure());
           })
@@ -46,7 +47,9 @@ export class ManageContractorsEffects {
       ofType(ManageContractorsActions.loadContractorDetails),
       mergeMap((action) =>
         this.contractorService.getContractorDetails(action.contractorIds).pipe(
-          map((contractorDetails: BatchResponse<ContactResponseItem>) => ManageContractorsActions.loadContractorDetailsSuccess({ contractorDetails })),
+          map((contractorDetails: BatchResponse<ContactResponseItem>) =>
+            ManageContractorsActions.loadContractorDetailsSuccess({ contractorDetails })
+          ),
           catchError(() => {
             return of(ManageContractorsActions.loadContractorDetailsFailure());
           })
@@ -60,7 +63,9 @@ export class ManageContractorsEffects {
       ofType(ManageContractorsActions.loadDistributorBranches),
       mergeMap((action) =>
         this.distributorService.getBranches(action.pageNumber, action.pageSize).pipe(
-          map((distributorBranches: Paginated<DistributorResponse>) => ManageContractorsActions.loadDistributorBranchesSuccess({ distributorBranches })),
+          map((distributorBranches: Paginated<DistributorResponse>) =>
+            ManageContractorsActions.loadDistributorBranchesSuccess({ distributorBranches })
+          ),
           catchError(() => {
             return of(ManageContractorsActions.loadDistributorBranchesFailure());
           })
@@ -72,8 +77,7 @@ export class ManageContractorsEffects {
   triggerLoadGetPrices$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ManageContractorsActions.openEditPopUp),
-      map(() => ManageContractorsActions.loadPriceColumns({ pageNumber: 1, pageSize: 100 })
-      )
+      map(() => ManageContractorsActions.loadPriceColumns({ pageNumber: 1, pageSize: 100 }))
     )
   );
 
@@ -101,20 +105,20 @@ export class ManageContractorsEffects {
     this.actions$.pipe(
       ofType(ManageContractorsActions.updatedRelationshipDetails),
       mergeMap((action) => {
-          return this.relationshipMangerService.updateRelationship(action.relationshipId, action.operations).pipe(
-            map((response) => {
-              if (response.status === 204) {
-                return ManageContractorsActions.updatedRelationshipDetailsSuccess();
-              }
+        return this.relationshipMangerService.updateRelationship(action.relationshipId, action.operations).pipe(
+          map((response) => {
+            if (response.status === 204) {
+              return ManageContractorsActions.updatedRelationshipDetailsSuccess();
+            }
 
-              return ManageContractorsActions.updatedRelationshipDetailsFailure();
-            }),
-            catchError(() => {
-              return of(ManageContractorsActions.updatedRelationshipDetailsFailure());
-            })
-          );
-        }
-      ))
+            return ManageContractorsActions.updatedRelationshipDetailsFailure();
+          }),
+          catchError(() => {
+            return of(ManageContractorsActions.updatedRelationshipDetailsFailure());
+          })
+        );
+      })
+    )
   );
 
   getDistributorUsers$ = createEffect(() =>
@@ -129,7 +133,9 @@ export class ManageContractorsEffects {
 
             return ManageContractorsActions.loadDistributorUsersSuccess({ distributorUsers: response.body });
           }),
-          catchError(() => of(ManageContractorsActions.loadDistributorUsersFailure({ errorMessage: 'Failed to load users' })))
+          catchError(() =>
+            of(ManageContractorsActions.loadDistributorUsersFailure({ errorMessage: 'Failed to load users' }))
+          )
         )
       )
     )
@@ -139,16 +145,26 @@ export class ManageContractorsEffects {
     this.actions$.pipe(
       ofType(ManageContractorsActions.loadDistributorContacts),
       switchMap((action) =>
-        this.relationshipMangerService.getDistributorContacts(action.pageNumber, action.pageSize, action.relationshipId).pipe(
-          map((response) => {
-            if (response.status === 204) {
-              return ManageContractorsActions.loadDistributorContactsFailure({ errorMessage: 'No distributor contacts were found' });
-            }
+        this.relationshipMangerService
+          .getDistributorContacts(action.pageNumber, action.pageSize, action.relationshipId)
+          .pipe(
+            map((response) => {
+              if (response.status === 204) {
+                return ManageContractorsActions.loadDistributorContactsFailure({
+                  errorMessage: 'No distributor contacts were found',
+                });
+              }
 
-            return ManageContractorsActions.loadDistributorContactsSuccess({ distributorContacts: response.body });
-          }),
-          catchError(() => of(ManageContractorsActions.loadDistributorContactsFailure({ errorMessage: 'Failed to load distributor contacts' })))
-        )
+              return ManageContractorsActions.loadDistributorContactsSuccess({ distributorContacts: response.body });
+            }),
+            catchError(() =>
+              of(
+                ManageContractorsActions.loadDistributorContactsFailure({
+                  errorMessage: 'Failed to load distributor contacts',
+                })
+              )
+            )
+          )
       )
     )
   );
@@ -156,12 +172,17 @@ export class ManageContractorsEffects {
   updateDistributorContacts$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ManageContractorsActions.updateDistributorContacts),
-      mergeMap(
-        (action) =>
-          this.relationshipMangerService.updateDistributorContacts(action.contact, action.relationshipId).pipe(
-            map(() => ManageContractorsActions.updateDistributorContactsSuccess()),
-            catchError(() => of(ManageContractorsActions.updateDistributorContactsFailure({ errorMessage: 'Failed to update distributor contacts' })))
+      mergeMap((action) =>
+        this.relationshipMangerService.updateDistributorContacts(action.contact, action.relationshipId).pipe(
+          map(() => ManageContractorsActions.updateDistributorContactsSuccess()),
+          catchError(() =>
+            of(
+              ManageContractorsActions.updateDistributorContactsFailure({
+                errorMessage: 'Failed to update distributor contacts',
+              })
+            )
           )
+        )
       )
     )
   );
@@ -169,32 +190,46 @@ export class ManageContractorsEffects {
   updateDistributorContact$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ManageContractorsActions.updateDistributorContact),
-      mergeMap(
-        (action) =>
-          forkJoin(action.updatedSettings.map((act) => {
+      mergeMap((action) =>
+        forkJoin(
+          action.updatedSettings.map((act) => {
             return this.relationshipMangerService.updateDistributorContact(act.contactId, act.operation);
-          }))
+          })
+        )
       ),
       map(() => ManageContractorsActions.updateDistributorContactSuccess()),
-      catchError(() => of(ManageContractorsActions.updateDistributorContactFailure({ errorMessage: 'Failed to update distributor contact' })))
+      catchError(() =>
+        of(
+          ManageContractorsActions.updateDistributorContactFailure({
+            errorMessage: 'Failed to update distributor contact',
+          })
+        )
+      )
     )
   );
 
   deleteDistributorContact$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ManageContractorsActions.deleteDistributorContact),
-      mergeMap(
-        (action) =>
-          forkJoin(action.contactIds.map((id) => this.relationshipMangerService.deleteDistributorContact(id)))
+      mergeMap((action) =>
+        forkJoin(action.contactIds.map((id) => this.relationshipMangerService.deleteDistributorContact(id)))
       ),
       map(() => ManageContractorsActions.deleteDistributorContactSuccess()),
-      catchError(() => of(ManageContractorsActions.deleteDistributorContactFailure({ errorMessage: 'Failed to delete distributor contact' })))
+      catchError(() =>
+        of(
+          ManageContractorsActions.deleteDistributorContactFailure({
+            errorMessage: 'Failed to delete distributor contact',
+          })
+        )
+      )
     )
   );
 
-  constructor(private actions$: Actions, private relationshipMangerService: RelationshipManagerService,
-              private distributorService: DistributorService,
-              private distributorFilesService: DistributorFilesService,
-              private contractorService: ContractorService) {
-  }
+  constructor(
+    private actions$: Actions,
+    private relationshipMangerService: RelationshipManagerService,
+    private distributorService: DistributorService,
+    private distributorFilesService: DistributorFilesService,
+    private contractorService: ContractorService
+  ) {}
 }

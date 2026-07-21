@@ -1,56 +1,93 @@
-
 <div class="row align-items-center" *transloco="let tl">
-    @if (showSearch) {
-      <div class="col-auto">
-        <bs-combo-box
-          style="width:100%"
-          id="search-combobox"
-          [itemsSource]="recentSearchSource"
-          [inheritBackground]="true"
-          [placeholder]="tl('searchPlaceholder')"
-          (onItem)="onSearchedTextChanged($event)"
-          (editTextChanged)="onSearchedTextChanged($event)"
-          (enterKeyPressed)="onSearchGo()"
-          height="32px"
-          width="100%"
-          menuWidth="100%"
-          menuHeight="auto"
-          fontSize="14px"
-          icon="arrow_drop_down"
-          iconColor="#8C8B96"
-          itemFontSize="14px"
-          iconSize="24px"
-          [isCssNoBorder]="false"
-          [editable]="true"
-          [text]="searchInputText"
-          [selectedValue]="searchInputText"
-          leftIcon="search"
-        ></bs-combo-box>  
-      </div>
-      <icon-button class="col" [isSvgIcon]="false" icon="arrow_forward" id="go"
-        [disabled]="!searchInputText"
-        [title]="tl('search.searchGo')" (onButton)="onSearchGo()" iconColor="#0063A3" pressedColor="#0063A3">
+  @if (showSearch) {
+    <div class="col-auto">
+      <bs-combo-box
+        style="width: 100%"
+        id="search-combobox"
+        [itemsSource]="recentSearchSource"
+        [inheritBackground]="true"
+        [placeholder]="tl('searchPlaceholder')"
+        (onItem)="onSearchedTextChanged($event)"
+        (editTextChanged)="onSearchedTextChanged($event)"
+        (enterKeyPressed)="onSearchGo()"
+        height="32px"
+        width="100%"
+        menuWidth="100%"
+        menuHeight="auto"
+        fontSize="14px"
+        icon="arrow_drop_down"
+        iconColor="#8C8B96"
+        itemFontSize="14px"
+        iconSize="24px"
+        [isCssNoBorder]="false"
+        [editable]="true"
+        [text]="searchInputText"
+        [selectedValue]="searchInputText"
+        leftIcon="search"
+      ></bs-combo-box>
+    </div>
+    <icon-button
+      class="col"
+      [isSvgIcon]="false"
+      icon="arrow_forward"
+      id="go"
+      [disabled]="!searchInputText"
+      [title]="tl('search.searchGo')"
+      (onButton)="onSearchGo()"
+      iconColor="#0063A3"
+      pressedColor="#0063A3"
+    >
+    </icon-button>
+    <icon-button
+      class="col"
+      [isSvgIcon]="false"
+      icon="clear"
+      id="clear"
+      [title]="tl('search.searchClear')"
+      (onButton)="onSearchClear()"
+      iconColor="#0063A3"
+      pressedColor="#0063A3"
+    >
+    </icon-button>
+    <icon-button
+      class="col"
+      [isSvgIcon]="true"
+      icon="matchcase.svg"
+      id="matchcase"
+      [title]="tl('search.matchCase')"
+      (onButton)="onMatchCaseClicked()"
+      iconColor="#0063A3"
+      pressedColor="#0063A3"
+      [pressed]="matchCase"
+    >
+    </icon-button>
+    <div class="col" style="margin-right: 5px">
+      <icon-button
+        [isSvgIcon]="true"
+        icon="matchwholeword.svg"
+        id="matchwholeword"
+        [title]="tl('search.matchWholeWord')"
+        (onButton)="onMatchWholeWordClicked()"
+        iconColor="#0063A3"
+        [pressed]="matchWholeWord"
+        pressedColor="#0063A3"
+      >
       </icon-button>
-      <icon-button class="col" [isSvgIcon]="false" icon="clear" id="clear"
-        [title]="tl('search.searchClear')" (onButton)="onSearchClear()" iconColor="#0063A3"pressedColor="#0063A3">
-      </icon-button>
-      <icon-button class="col" [isSvgIcon]="true" icon="matchcase.svg" id="matchcase"
-        [title]="tl('search.matchCase')" (onButton)="onMatchCaseClicked()" iconColor="#0063A3" pressedColor="#0063A3"
-        [pressed]="matchCase">
-      </icon-button>
-      <div class="col" style="margin-right: 5px">
-        <icon-button [isSvgIcon]="true" icon="matchwholeword.svg" id="matchwholeword"
-          [title]="tl('search.matchWholeWord')" (onButton)="onMatchWholeWordClicked()" iconColor="#0063A3"
-          [pressed]="matchWholeWord" pressedColor="#0063A3">
-        </icon-button>
-      </div>
-    }
+    </div>
+  }
 
   <div class="col">
-    @if (!alwaysShowSearch) {    
-      <icon-button id="showSearch" icon="search" class="library-icon"
-        [title]="tl('searchButton')" pressedColor="#217CBB" [pressed]="showSearch" (onButton)="onToggleSearchClicked()">
+    @if (!alwaysShowSearch) {
+      <icon-button
+        id="showSearch"
+        icon="search"
+        class="library-icon"
+        [title]="tl('searchButton')"
+        pressedColor="#217CBB"
+        [pressed]="showSearch"
+        (onButton)="onToggleSearchClicked()"
+      >
       </icon-button>
     }
   </div>
-</div>    
+</div>
