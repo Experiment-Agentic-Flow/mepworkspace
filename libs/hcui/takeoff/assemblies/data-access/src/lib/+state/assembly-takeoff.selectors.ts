@@ -92,9 +92,17 @@ export const getSpecializedAccessoriesItems = createSelector(getSpecializedItems
 
 export const getSpecializedWiringItems = createSelector(
   getSpecializedItems,
-  getSelectedSpecializedListItem,
-  (items, selectedListItem) =>
-    items.filter((item) => item.category === AssemblyCategory.SpecializedWiring && item.listId === selectedListItem?.id)
+  getSelectedStageItem,
+  (items, selectedStageItem) => {
+    const selectedListId =
+      selectedStageItem?.contentType === SpecializedItemContentType.List
+        ? selectedStageItem.id
+        : selectedStageItem?.listId;
+
+    return items.filter(
+      (item) => item.category === AssemblyCategory.SpecializedWiring && item.listId === selectedListId
+    );
+  }
 );
 
 export const getAssemblyKey = createSelector(getAssemblyTakeoffState, (state: AssemblyTakeoffState) => state.key);
