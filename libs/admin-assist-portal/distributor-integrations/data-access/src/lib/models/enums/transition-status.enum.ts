@@ -9,5 +9,5 @@ export enum TransitionStatusEnum {
   GoLive = 'GoLive',
   AddToNetwork = 'AddToNetwork',
   TransitionToSupport = 'TransitionToSupport',
-  IntegrationCompleted = 'IntegrationCompleted'
+  IntegrationCompleted = 'IntegrationCompleted',
 }

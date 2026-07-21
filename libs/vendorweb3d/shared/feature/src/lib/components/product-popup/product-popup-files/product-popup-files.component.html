@@ -64,7 +64,7 @@
         [width]="35"
       >
         <div *dxTemplate="let mkc of 'add'">
-          @if (mkc.data.fileType === productFileType.ITM || (!hasBasicAccess && !hasExtendedAccess  )) {
+          @if (mkc.data.fileType === productFileType.ITM || (!hasBasicAccess && !hasExtendedAccess)) {
             <img
               id="add-download-file-icon-{{ mkc.data.id }}"
               class="action"
@@ -90,26 +90,26 @@
                 width: 'auto',
               }"
             >
-            <div *dxTemplate="let data of 'field'">
-              <img
-                id="add-download-file-icon-{{ mkc.data.id }}"
-                class="action"
-                [src]="'/assets/images/icons/list-alt-add-24.svg'"
-                alt="Add to Download List"
-              />
-              <dx-text-box [value]="" [width]="0" [readOnly]="true"> </dx-text-box>
-            </div>
-            <div *dxTemplate="let data of 'content'">
-              <mep-download-dropdown
-                [onlyRFAOptionAvailable]="true"
-                [onlyITMOptionAvailable]="false"
-                [isAllOptionAvailable]="false"
-                [isDownload]="false"
-                (actionClick)="onAddDownloadOption($event)"
-              >
-              </mep-download-dropdown>
-            </div>
-            <div *dxTemplate="let data of 'dropDownButton'"></div>
+              <div *dxTemplate="let data of 'field'">
+                <img
+                  id="add-download-file-icon-{{ mkc.data.id }}"
+                  class="action"
+                  [src]="'/assets/images/icons/list-alt-add-24.svg'"
+                  alt="Add to Download List"
+                />
+                <dx-text-box [value]="" [width]="0" [readOnly]="true"> </dx-text-box>
+              </div>
+              <div *dxTemplate="let data of 'content'">
+                <mep-download-dropdown
+                  [onlyRFAOptionAvailable]="true"
+                  [onlyITMOptionAvailable]="false"
+                  [isAllOptionAvailable]="false"
+                  [isDownload]="false"
+                  (actionClick)="onAddDownloadOption($event)"
+                >
+                </mep-download-dropdown>
+              </div>
+              <div *dxTemplate="let data of 'dropDownButton'"></div>
             </dx-drop-down-box>
           }
 
@@ -166,26 +166,26 @@
                 width: 'auto',
               }"
             >
-            <div *dxTemplate="let data of 'field'">
-              <img
-                id="download-file-icon-{{ mkc.data.id }}"
-                class="action"
-                [src]="'/assets/images/icons/download-line.svg'"
-                alt="Download"
-              />
-              <dx-text-box [value]="" [width]="0" [readOnly]="true"> </dx-text-box>
-            </div>
-            <div *dxTemplate="let data of 'content'">
-              <mep-download-dropdown
-                [onlyRFAOptionAvailable]="true"
-                [onlyITMOptionAvailable]="false"
-                [isAllOptionAvailable]="false"
-                [isDownload]="true"
-                (actionClick)="onDownloadOption($event, mkc.data.id)"
-              >
-              </mep-download-dropdown>
-            </div>
-            <div *dxTemplate="let data of 'dropDownButton'"></div>
+              <div *dxTemplate="let data of 'field'">
+                <img
+                  id="download-file-icon-{{ mkc.data.id }}"
+                  class="action"
+                  [src]="'/assets/images/icons/download-line.svg'"
+                  alt="Download"
+                />
+                <dx-text-box [value]="" [width]="0" [readOnly]="true"> </dx-text-box>
+              </div>
+              <div *dxTemplate="let data of 'content'">
+                <mep-download-dropdown
+                  [onlyRFAOptionAvailable]="true"
+                  [onlyITMOptionAvailable]="false"
+                  [isAllOptionAvailable]="false"
+                  [isDownload]="true"
+                  (actionClick)="onDownloadOption($event, mkc.data.id)"
+                >
+                </mep-download-dropdown>
+              </div>
+              <div *dxTemplate="let data of 'dropDownButton'"></div>
             </dx-drop-down-box>
           }
 

@@ -9,7 +9,7 @@ describe('Customer Reducer', () => {
       accountId: id,
       accountName: name || `name-${id}`,
       licenseType: licenseType,
-    } as Customer);
+    }) as Customer;
 
   describe('LoadCustomers', () => {
     it('should set the loaded false', () => {

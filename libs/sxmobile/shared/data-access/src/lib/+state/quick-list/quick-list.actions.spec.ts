@@ -8,7 +8,7 @@ describe('Quick List Actions', () => {
     items: MOCK_PURCHASE_LIST_ITEMS,
     needByDate: new Date().toISOString(),
     comment: 'test comment',
-    deliveryAddressId: 'deliveryAddressId'
+    deliveryAddressId: 'deliveryAddressId',
   };
 
   it('should return submitQuickList action', () => {

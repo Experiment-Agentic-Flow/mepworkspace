@@ -1,5 +1,19 @@
-import { ChangeDetectionStrategy, Component, computed, CUSTOM_ELEMENTS_SCHEMA, input, output, signal, ViewChild } from '@angular/core';
-import { DxDropDownButtonComponent, DxDropDownButtonModule, DxScrollViewModule, DxTextBoxModule } from 'devextreme-angular';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  CUSTOM_ELEMENTS_SCHEMA,
+  input,
+  output,
+  signal,
+  ViewChild,
+} from '@angular/core';
+import {
+  DxDropDownButtonComponent,
+  DxDropDownButtonModule,
+  DxScrollViewModule,
+  DxTextBoxModule,
+} from 'devextreme-angular';
 
 @Component({
   selector: 'mep-target-field-dropdown',

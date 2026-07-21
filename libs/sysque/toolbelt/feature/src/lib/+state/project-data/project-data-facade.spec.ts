@@ -244,8 +244,8 @@ describe('ProjectDataFacade', () => {
     const result = facade.getEditFamilyItem();
 
     expect(result).toEqual(mockParams);
-   });
-  
+  });
+
   it('should get the family information response from storage', () => {
     const mockResponse: IFamilyInformationItem = {
       isFromEdit: false,
@@ -327,7 +327,7 @@ describe('ProjectDataFacade', () => {
       nominalSize: '',
       userCustomFamilyID: '',
       isFromAdd: false,
-      hangerAsFitting: false
+      hangerAsFitting: false,
     };
     jest.spyOn(localStorageService, 'getStorage').mockReturnValue(mockResponse);
 
@@ -344,12 +344,12 @@ describe('ProjectDataFacade', () => {
       parameterCategory: '',
       parameterGroup: '',
       grouping: '',
-      isShared: false
+      isShared: false,
     };
     jest.spyOn(projectDataServiceMock, 'addProjectParameter');
-  
+
     facade.addProjectParameter(projectParameterInfo);
-  
+
     expect(projectDataServiceMock.addProjectParameter).toHaveBeenCalledWith(projectParameterInfo);
   });
 

@@ -42,7 +42,7 @@ describe('LibraryTakeoffSearchComponent', () => {
       providers: [
         { provide: HcuiTakeoffLibraryFeatureStateService, useFactory: () => stateServiceStub },
         { provide: CoreTakeoffApi, useFactory: () => coreTakeoffApi },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 
@@ -92,8 +92,9 @@ describe('LibraryTakeoffSearchComponent', () => {
         .injector.get(TakeoffSearchComponent);
 
       takeoffSearchComponent.takeoffClicked.emit({
-        providerKey: 'provider', item: { id: 'item-id' },
-        filterKey: ''
+        providerKey: 'provider',
+        item: { id: 'item-id' },
+        filterKey: '',
       });
 
       expect(searchFacade.contentSelected).toHaveBeenCalledWith('provider', 'item-id');
@@ -103,13 +104,13 @@ describe('LibraryTakeoffSearchComponent', () => {
 
   describe('Auto Fittings', () => {
     it('should configure the takeoff panel with the automatic fittings enabled state', () => {
-       const takeoffFinishedSubject = new Subject<void>();
+      const takeoffFinishedSubject = new Subject<void>();
       coreTakeoffApi.takeoffFinished$ = takeoffFinishedSubject.asObservable();
 
       const fixture = TestBed.createComponent(LibraryTakeoffSearchComponent);
       fixture.componentInstance.isAutoFittingsEnabled = true;
       fixture.componentInstance.isTakeoffPanelVisible = true;
-      
+
       fixture.detectChanges();
 
       const panelComponent = fixture.debugElement
@@ -130,7 +131,7 @@ describe('LibraryTakeoffSearchComponent', () => {
 
       component.isTakeoffPanelVisible = true;
       fixture.detectChanges();
-      
+
       takeoffFinishedSubject.next();
       expect(component.isTakeoffPanelVisible).toBeFalse();
     });

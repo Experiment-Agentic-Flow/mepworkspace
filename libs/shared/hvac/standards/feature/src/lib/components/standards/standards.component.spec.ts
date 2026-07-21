@@ -668,13 +668,11 @@ describe('StandardsComponent', () => {
       const pressureClassName = 'pressureClassName';
       const expectedStandardBreadcrumb = { id: id, name: standardName };
       const expectedPressureClassBreadcrumb = { id: pressureClassId, name: pressureClassName };
-      jest
-        .spyOn(component, 'getSelectedStandard')
-        .mockReturnValue({
-          id,
-          name: standardName,
-          pressureClasses: [{ id: pressureClassId, name: pressureClassName }],
-        });
+      jest.spyOn(component, 'getSelectedStandard').mockReturnValue({
+        id,
+        name: standardName,
+        pressureClasses: [{ id: pressureClassId, name: pressureClassName }],
+      });
 
       component.setPressureClassBreadcrumbs(pressureClassId);
 

@@ -12,7 +12,7 @@ import { Formula } from '@hcworkspace/ecui/shared/formulas/model';
   selector: 'twineworkspace-formula-row',
   templateUrl: './formula-row.component.html',
   styleUrls: ['./formula-row.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class FormulaRowComponent implements OnInit, OnDestroy {
   @Input() allFormulas: Formula[] = [];
@@ -29,7 +29,8 @@ export class FormulaRowComponent implements OnInit, OnDestroy {
     private translation: TranslocoService,
     //private formulaService: FormulaService,
     private formulaRepository: FormulaRepository,
-    private readonly router: Router) { }
+    private readonly router: Router
+  ) {}
 
   ngOnInit() {
     this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
@@ -37,7 +38,7 @@ export class FormulaRowComponent implements OnInit, OnDestroy {
     });
 
     this.translation.events$
-      .pipe(filter(e => e.type === 'translationLoadSuccess'))
+      .pipe(filter((e) => e.type === 'translationLoadSuccess'))
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(() => {
         this.loadMoreMenu();
@@ -79,17 +80,16 @@ export class FormulaRowComponent implements OnInit, OnDestroy {
     } else if (menuItem === MoreKeys.Duplicate) {
       this.duplicateFormula(formula);
     } else if (menuItem === MoreKeys.Edit) {
-
       // Possible UT fix for ERROR: 'Unhandled Promise rejection:', 'Cannot match any routes. URL Segment: 'formulas/formulastable/1''
       if (formula.id && formula.id.length > 1) {
-        this.router.navigate(["formulas/edit", formula.id]);
+        this.router.navigate(['formulas/edit', formula.id]);
       }
     }
   }
 
   onClickRow() {
     if (this.formula.id && this.formula.id.length > 1) {
-      this.router.navigate(["formulas/edit", this.formula.id]);
+      this.router.navigate(['formulas/edit', this.formula.id]);
     } else {
       ++this.debugtest;
     }

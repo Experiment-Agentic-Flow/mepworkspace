@@ -11,10 +11,9 @@ export enum CalculationBaseTypeCombination {
   CountAndAbsolute,
   LengthAndAbsolute,
   All,
-};
+}
 
 type AllowedBaseValuesDelegate = (options: { data?: any; key?: any }) => CalculationBaseTypeCombination;
-
 
 @Injectable({
   providedIn: 'root',
@@ -22,7 +21,10 @@ type AllowedBaseValuesDelegate = (options: { data?: any; key?: any }) => Calcula
 export class AssemblyItemsGridDefinition {
   private allowedBaseValuesCallback: AllowedBaseValuesDelegate = null;
 
-  constructor(private translocoService: TranslocoService, private translocoLocaleService: TranslocoLocaleService) {}
+  constructor(
+    private translocoService: TranslocoService,
+    private translocoLocaleService: TranslocoLocaleService
+  ) {}
 
   private countCalculationBaseEntry = {
     baseKey: CalculationBaseType.Count,
@@ -37,19 +39,19 @@ export class AssemblyItemsGridDefinition {
     baseTranslation: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.absolute'),
   };
 
-  private defaultCalculationBaseValues = 
-    [this.countCalculationBaseEntry, this.lengthCalculationBaseEntry, this.absoluteCalculationBaseEntry];
-  private countAndAbsoluteCalculationBaseValues = 
-    [this.countCalculationBaseEntry, this.absoluteCalculationBaseEntry];
-  private lengthAndAbsoluteCalculationBaseValues = 
-    [this.lengthCalculationBaseEntry, this.absoluteCalculationBaseEntry];
-  private countAndLengthCalculationBaseValues = 
-    [this.countCalculationBaseEntry, this.lengthCalculationBaseEntry];
+  private defaultCalculationBaseValues = [
+    this.countCalculationBaseEntry,
+    this.lengthCalculationBaseEntry,
+    this.absoluteCalculationBaseEntry,
+  ];
+  private countAndAbsoluteCalculationBaseValues = [this.countCalculationBaseEntry, this.absoluteCalculationBaseEntry];
+  private lengthAndAbsoluteCalculationBaseValues = [this.lengthCalculationBaseEntry, this.absoluteCalculationBaseEntry];
+  private countAndLengthCalculationBaseValues = [this.countCalculationBaseEntry, this.lengthCalculationBaseEntry];
 
   registerBaseValuesCallback(callback: AllowedBaseValuesDelegate) {
     this.allowedBaseValuesCallback = callback;
   }
-    
+
   itemDescription = createColumnOptions({
     alignment: 'left',
     allowEditing: false,
@@ -79,7 +81,9 @@ export class AssemblyItemsGridDefinition {
     allowSorting: false,
     allowReordering: false,
     caption: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.gridColumnCaptions.base'),
-    columnHeaderTooltip: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.gridColumnTooltips.base'),
+    columnHeaderTooltip: this.translocoService.translate(
+      'assembliesTakeoffFeature.assemblyItems.gridColumnTooltips.base'
+    ),
     dataField: 'calculationBase',
     calculateDisplayValue: this.baseCalculateDisplayValue.bind(this),
     width: '14%',
@@ -101,7 +105,9 @@ export class AssemblyItemsGridDefinition {
     allowSorting: false,
     allowReordering: false,
     caption: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.gridColumnCaptions.howMany'),
-    columnHeaderTooltip: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.gridColumnTooltips.howMany'),
+    columnHeaderTooltip: this.translocoService.translate(
+      'assembliesTakeoffFeature.assemblyItems.gridColumnTooltips.howMany'
+    ),
     dataField: 'quantity',
     customCellTemplate: {
       templateName: 'itemQuantityCellTemplate',
@@ -127,7 +133,9 @@ export class AssemblyItemsGridDefinition {
     allowSorting: false,
     allowReordering: false,
     caption: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.gridColumnCaptions.howOften'),
-    columnHeaderTooltip: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.gridColumnTooltips.howOften'),
+    columnHeaderTooltip: this.translocoService.translate(
+      'assembliesTakeoffFeature.assemblyItems.gridColumnTooltips.howOften'
+    ),
     dataField: 'frequency',
     customCellTemplate: {
       templateName: 'itemFrequencyCellTemplate',
@@ -175,7 +183,7 @@ export class AssemblyItemsGridDefinition {
     }
   }
 
-  getBaseValues = (options: { data?: any; key?: any }) => { 
+  getBaseValues = (options: { data?: any; key?: any }) => {
     if (this.allowedBaseValuesCallback) {
       const allowedValues = this.allowedBaseValuesCallback(options);
       switch (allowedValues) {
@@ -191,4 +199,3 @@ export class AssemblyItemsGridDefinition {
     return this.defaultCalculationBaseValues;
   };
 }
-

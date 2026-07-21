@@ -6,41 +6,40 @@ import { SpreadsheetComponent } from './spreadsheet.component';
 import { CssStyleOverride } from '@hcworkspace/ecui/ui-common';
 import { GridCellType, ViewRow } from '@hcworkspace/ecui/ui-common';
 import { ViewGroupRec, ViewRecGroupType } from '@hcworkspace/ecui/ui-common';
-import { PrintOptions } from "./print-option/print-options";
+import { PrintOptions } from './print-option/print-options';
 import { IPrintExportFunctors } from './print-export-functors.interface';
 
 // Helper to print and export grid
 export class SpreadsheetHelper {
   private itemStyleInitialValues = CssStyleOverride.initialValues();
   public styleKeys = Object.keys(this.itemStyleInitialValues);
-  public rowStylesByStyleName: { [ name: string]: CssStyleOverride };
-  public readonly styleNameTemplate = "ssrs-";//"spreadsheet-row-style-";
+  public rowStylesByStyleName: { [name: string]: CssStyleOverride };
+  public readonly styleNameTemplate = 'ssrs-'; //"spreadsheet-row-style-";
   public styleNameTemplateIndex = 0;
 
   // Printing
   // Example: https://www.grapecity.com/wijmo/demos/Core/PrintDocument/angular
   public printOptions = new PrintOptions();
-  private cellPaddingRight = "6px";
-  private blankRowLineHeight = "20px";
+  private cellPaddingRight = '6px';
+  private blankRowLineHeight = '20px';
 
-  constructor(private spreadsheet: SpreadsheetComponent) {
-  }
+  constructor(private spreadsheet: SpreadsheetComponent) {}
 
   // rather than dump out a lot of style data per cell, we create a set of named styles to carry
   // that information - much more compact.
   findOrAddStyleName(styleToFindOrAdd: CssStyleOverride): string {
-    let styleNameFoundOrAdded = "";
+    let styleNameFoundOrAdded = '';
     let styleNames = Object.keys(this.rowStylesByStyleName);
     for (let styleName of styleNames) {
       const rowStyle = this.rowStylesByStyleName[styleName];
-      let same = this.styleKeys.every(prop => rowStyle[prop] === styleToFindOrAdd[prop]);
+      let same = this.styleKeys.every((prop) => rowStyle[prop] === styleToFindOrAdd[prop]);
       if (same) {
         styleNameFoundOrAdded = styleName;
         break;
       }
     }
 
-    if ( ! styleNameFoundOrAdded) {
+    if (!styleNameFoundOrAdded) {
       styleNameFoundOrAdded = this.styleNameTemplate + this.styleNameTemplateIndex;
       ++this.styleNameTemplateIndex;
       this.rowStylesByStyleName[styleNameFoundOrAdded] = styleToFindOrAdd;
@@ -50,7 +49,7 @@ export class SpreadsheetHelper {
   }
 
   print(name: string, functors: IPrintExportFunctors = undefined) {
-    const options = { title: name, copyCss: false }
+    const options = { title: name, copyCss: false };
     const doc = new PrintDocument(options);
 
     // Add CSS explicitly (since we can't use copyCss in jsfiddle)
@@ -77,7 +76,7 @@ export class SpreadsheetHelper {
 
     const tbl = this.renderTable(this.spreadsheet?.flexGrid, functors);
     const styles = this.renderStyles(this.rowStylesByStyleName);
-    const html = "<!DOCTYPE HTML><head><title>Print</title></head>" + styles + tbl;
+    const html = '<!DOCTYPE HTML><head><title>Print</title></head>' + styles + tbl;
     console.log(html);
 
     doc.append(html);
@@ -85,24 +84,23 @@ export class SpreadsheetHelper {
     //doc.append(this.flexGrid.hostElement.innerText);
   }
 
-  public renderStyles(rowStyles: { [ name: string]: CssStyleOverride }): string {
-    let styleBlock = "<style> ";
+  public renderStyles(rowStyles: { [name: string]: CssStyleOverride }): string {
+    let styleBlock = '<style> ';
 
-    Object.keys(rowStyles).forEach(styleName => {
+    Object.keys(rowStyles).forEach((styleName) => {
       const rowStyle = rowStyles[styleName];
-      styleBlock += "." + styleName + " {";
-      Object.keys(rowStyle).forEach(prop => {
+      styleBlock += '.' + styleName + ' {';
+      Object.keys(rowStyle).forEach((prop) => {
         if (rowStyle[prop]) {
           let cssName = CssStyleOverride.cssPropNameToStyleName(prop);
-          styleBlock += " " + cssName + ": " + rowStyle[prop] + "; ";
+          styleBlock += ' ' + cssName + ': ' + rowStyle[prop] + '; ';
         }
       });
 
-      styleBlock += " } ";
-
+      styleBlock += ' } ';
     });
 
-    styleBlock += "</style>";
+    styleBlock += '</style>';
 
     return styleBlock;
   }
@@ -126,7 +124,7 @@ export class SpreadsheetHelper {
     tbl += '<tbody>';
 
     if (flex) {
-      let rows = flex.rows.filter(row => this.spreadsheet.isDataRow(row));
+      let rows = flex.rows.filter((row) => this.spreadsheet.isDataRow(row));
       for (let r = 0; r < rows.length; r++) {
         const row = rows[r];
         const viewRow = this.spreadsheet.viewState.viewTable.getRowByIndex(r);
@@ -165,21 +163,21 @@ export class SpreadsheetHelper {
   }
 
   public renderRow(panel: GridPanel, viewRow: ViewRow, isFooterRow = false) {
-    const isBlankRow = ! viewRow;
+    const isBlankRow = !viewRow;
     const viewState = this.spreadsheet.viewState;
-    const cellBorder = "1px solid #EEEEEE";
+    const cellBorder = '1px solid #EEEEEE';
 
-    let tr = "<tr>";
+    let tr = '<tr>';
 
     panel.columns.forEach((col: Column, columnIndex: number) => {
       if (col.renderSize > 0 && columnIndex < this.spreadsheet.gridColumns.length) {
         const ci = this.spreadsheet.gridColumns[columnIndex];
-        const cssStyle = {...this.itemStyleInitialValues} as CSSStyleDeclaration;
-        let content = "";
+        const cssStyle = { ...this.itemStyleInitialValues } as CSSStyleDeclaration;
+        let content = '';
 
         //cssStyle.width = col.renderSize + "px";
         cssStyle.paddingRight = this.cellPaddingRight;
-        cssStyle.verticalAlign = "top";
+        cssStyle.verticalAlign = 'top';
         cssStyle.textAlign = ci.align;
 
         if (isBlankRow) {
@@ -189,15 +187,17 @@ export class SpreadsheetHelper {
         } else {
           viewState.updateCssStyleForCell(cssStyle, panel.cellType, viewRow, ci);
 
-          if ( ! this.printOptions.indentLevels) {
+          if (!this.printOptions.indentLevels) {
             delete cssStyle.textIndent;
           }
 
-          if ( ! this.printOptions.useSpreadsheetColors) {
+          if (!this.printOptions.useSpreadsheetColors) {
             delete cssStyle.color;
           }
 
-          const value = isFooterRow ? viewState.getFormattedGridFooterText(viewRow, ci) : viewState.getFormattedGridText(viewRow, ci);
+          const value = isFooterRow
+            ? viewState.getFormattedGridFooterText(viewRow, ci)
+            : viewState.getFormattedGridText(viewRow, ci);
 
           content = value;
 
@@ -211,7 +211,7 @@ export class SpreadsheetHelper {
         }
 
         const styleName = this.findOrAddStyleName(cssStyle);
-        const styleAsText = `width:${col.renderSize}px`
+        const styleAsText = `width:${col.renderSize}px`;
         tr += `<td class="${styleName}" style="${styleAsText}">${content}</td>`;
       }
     });
@@ -222,19 +222,19 @@ export class SpreadsheetHelper {
   }
 
   public renderHeader(panel: GridPanel) {
-    let tr = "<tr>";
-    const cellBorder = "1px solid #EEEEEE";
-    const cssStyle = {...this.itemStyleInitialValues} as CSSStyleDeclaration;
+    let tr = '<tr>';
+    const cellBorder = '1px solid #EEEEEE';
+    const cssStyle = { ...this.itemStyleInitialValues } as CSSStyleDeclaration;
     cssStyle.paddingRight = this.cellPaddingRight;
-    cssStyle.verticalAlign = "top";
-    cssStyle.textAlign = "center";
+    cssStyle.verticalAlign = 'top';
+    cssStyle.textAlign = 'center';
     cssStyle.border = cellBorder;
 
     panel.columns.forEach((col: Column, c: number) => {
       if (col.renderSize > 0 && c < this.spreadsheet.gridColumns.length) {
         const ci = this.spreadsheet.gridColumns[c];
         const styleName = this.findOrAddStyleName(cssStyle);
-        const styleAsText = `width:${col.renderSize}px`
+        const styleAsText = `width:${col.renderSize}px`;
 
         tr += `<th class="${styleName}" style="${styleAsText};">${ci.label}</th>`;
       }
@@ -470,7 +470,7 @@ export class SpreadsheetHelper {
   }
 
   exportExcelTable(flex: FlexGrid, sheet: wjcXlsx.WorkSheet, functors: IPrintExportFunctors = undefined) {
-    if ( ! flex) {
+    if (!flex) {
       return;
     }
 
@@ -479,7 +479,7 @@ export class SpreadsheetHelper {
       this.exportExcelRow(flex.columnHeaders, r, sheet);
     }
 
-    let rows = flex.rows.filter(row => this.spreadsheet.isDataRow(row));
+    let rows = flex.rows.filter((row) => this.spreadsheet.isDataRow(row));
     for (let r = 0; r < rows.length; r++) {
       const row = rows[r];
       if (!functors || !functors.itemExcludedFunc(row.dataItem)) {
@@ -512,7 +512,7 @@ export class SpreadsheetHelper {
           // TODO: Set col width?
 
           if (blankRow) {
-            bookCell.value = "";
+            bookCell.value = '';
           } else {
             // get cell content
             const ci = this.spreadsheet.gridColumns[c];
@@ -526,9 +526,10 @@ export class SpreadsheetHelper {
             if (panel.cellType == GridCellType.ColumnHeader) {
               bookCell.value = content;
             } else {
-              const value = panel.cellType == GridCellType.Cell ?
-                this.spreadsheet.viewState.getFormattedGridText(row, ci) :
-                this.spreadsheet.viewState.getFormattedGridFooterText(row, ci);
+              const value =
+                panel.cellType == GridCellType.Cell
+                  ? this.spreadsheet.viewState.getFormattedGridText(row, ci)
+                  : this.spreadsheet.viewState.getFormattedGridFooterText(row, ci);
 
               if (value) {
                 bookCell.value = value;

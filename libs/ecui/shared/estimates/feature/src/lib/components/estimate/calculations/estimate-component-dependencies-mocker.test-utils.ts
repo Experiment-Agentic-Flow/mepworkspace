@@ -20,7 +20,10 @@ import {
   DuplicateImage,
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
-import { CostLibraryAssemblyServiceStub, CostLibrariesFacadeStub } from '@hcworkspace/ecui/shared/cost-library/data-access-testing';
+import {
+  CostLibraryAssemblyServiceStub,
+  CostLibrariesFacadeStub,
+} from '@hcworkspace/ecui/shared/cost-library/data-access-testing';
 import { CosttypeService } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { CostTypeServiceStub } from '@hcworkspace/ecui/shared/cost-types/data-access-testing';
 import { KeyQuantityTypeService } from '@hcworkspace/ecui/shared/keyquantitytypes/data-access';
@@ -38,9 +41,7 @@ import {
   MEPEstimateDto,
   EstimateItemsFacade,
 } from '@hcworkspace/ecui/shared/estimates/data-access';
-import {
-  EstimatesFacadeStub,
-} from 'libs/ecui/shared/estimates/data-access/src/lib/+state/estimates.facade.spec';
+import { EstimatesFacadeStub } from 'libs/ecui/shared/estimates/data-access/src/lib/+state/estimates.facade.spec';
 import { EstimateItemServiceStub } from 'libs/ecui/shared/estimates/data-access/src/lib/services/estimate-items.service.spec';
 import { EstimateItemHistoryServiceStub } from 'libs/ecui/shared/estimates/data-access/src/lib/services/estimate-item-history.service.spec';
 import { EstimateTotalsServiceStub } from 'libs/ecui/shared/estimates/data-access/src/lib/services/estimatetotals.service.spec';
@@ -50,17 +51,16 @@ import { Estimate } from '../../../data/estimate';
 import { EstimateItem } from '../../../data/estimate-item';
 import { ItemExplorerComponent } from '../../item-explorer/item-explorer.component';
 import { TotalsPageItem } from '../../../data/totalspageitem';
-import {
-  UnitRepository,
-  UnitService,
-  UnitsFacade,
-} from '@hcworkspace/ecui/shared/units/data-access';
+import { UnitRepository, UnitService, UnitsFacade } from '@hcworkspace/ecui/shared/units/data-access';
 import {
   LabEqDataLoader,
   ChooseCrewComponent,
   SharedLabEqDbFeatureModule,
 } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
-import { LaborEquipDatabasesConfig, SharedLabEqDbDataAccessModule } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import {
+  LaborEquipDatabasesConfig,
+  SharedLabEqDbDataAccessModule,
+} from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import {
   LabEqDbsFacadeStub,
   DatabaseServiceStub,
@@ -68,11 +68,7 @@ import {
   CrewServiceStub,
   RateTableServiceStub,
 } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access-testing';
-import {
-  UiCommonModule,
-  UserAppSettingManager,
-  ChooseBoxComponent,
-} from '@hcworkspace/ecui/ui-common';
+import { UiCommonModule, UserAppSettingManager, ChooseBoxComponent } from '@hcworkspace/ecui/ui-common';
 import { StateService as EcuiUiCommonStateService } from '@hcworkspace/ecui/ui-common';
 import {
   ItemFormItemRowComponent,
@@ -84,10 +80,7 @@ import { FormatDatePipe, MultiWindowMessage, MultiWindowManager } from '@hcworks
 import { ChangeMethod } from '@hcworkspace/ecui/utils-common-model';
 import { FormulasModule } from '@hcworkspace/ecui/shared/formulas/feature';
 import { FormulaEngineServiceStub } from '@hcworkspace/ecui/shared/formula-engine/data-access-testing';
-import {
-  FormulaServiceStub,
-  FormulaRepositoryStub,
-} from '@hcworkspace/ecui/shared/formulas/data-access-testing';
+import { FormulaServiceStub, FormulaRepositoryStub } from '@hcworkspace/ecui/shared/formulas/data-access-testing';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import {
   TakeoffCalculatorComponent,
@@ -206,10 +199,7 @@ export async function setupEstimateComponentMocksBeforeEachAsync() {
   };
 
   const linkedMeasurementsServiceStub = <LinkedMeasurementsService>{
-    getUpdatedValuesFromOneChangedMeasurement(
-      estimateItems: Map<string, EstimateItem>,
-      measurement: Measurement,
-    ) {
+    getUpdatedValuesFromOneChangedMeasurement(estimateItems: Map<string, EstimateItem>, measurement: Measurement) {
       return of({ itemsWithOutOfSyncMeasurements: [] });
     },
   };

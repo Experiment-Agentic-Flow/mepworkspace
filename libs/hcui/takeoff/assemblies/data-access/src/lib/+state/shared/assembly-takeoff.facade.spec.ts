@@ -48,9 +48,7 @@ describe('AssemblyTakeoffFacade', () => {
       const subject = TestBed.inject(AssemblyTakeoffFacade);
       subject.assemblySelectedForEdit({} as any);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(
-        AssemblyTakeoffAction.assemblySelectedForEdit({assembly: {}} as any)
-      );
+      expect(dispatchSpy).toHaveBeenCalledWith(AssemblyTakeoffAction.assemblySelectedForEdit({ assembly: {} } as any));
     });
   });
 
@@ -60,12 +58,15 @@ describe('AssemblyTakeoffFacade', () => {
       const dispatchSpy = jest.spyOn(storeMock, 'dispatch').mockImplementation();
 
       const subject = TestBed.inject(AssemblyTakeoffFacade);
-      subject.takeoffRecommendedAssembly('catalog', 'item-id', <any>{id: '123'});
+      subject.takeoffRecommendedAssembly('catalog', 'item-id', <any>{ id: '123' });
 
       expect(dispatchSpy).toHaveBeenCalledWith(
-        AssemblyTakeoffAction.takeoffRecommendedAssembly({ catalog: 'catalog', itemId: 'item-id', annotationGroup: <any>{id: '123'} })
+        AssemblyTakeoffAction.takeoffRecommendedAssembly({
+          catalog: 'catalog',
+          itemId: 'item-id',
+          annotationGroup: <any>{ id: '123' },
+        })
       );
     });
   });
-
 });

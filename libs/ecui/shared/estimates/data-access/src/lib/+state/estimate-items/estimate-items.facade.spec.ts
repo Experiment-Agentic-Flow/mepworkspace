@@ -10,7 +10,7 @@ import { EstimateItemsFacade } from './estimate-items.facade';
 import { estimateItemsReducer, initialEstimateItemsState } from './estimate-items.reducer';
 import { EstimateItemsState } from './estimate-items-state.interface';
 import { HttpClientModule } from '@angular/common/http';
-import { SelectEstimateItems, ClearEstimateItemsState, SelectEstimateItem, } from './estimate-items.actions';
+import { SelectEstimateItems, ClearEstimateItemsState, SelectEstimateItem } from './estimate-items.actions';
 import { EstimatesConfig } from '../../config/estimate.config';
 import { EstimateItemModel } from '@hcworkspace/ecui/shared/estimates/model';
 
@@ -27,15 +27,18 @@ describe('EstimateItemsFacade dispatch methods', () => {
 
   beforeEach(() => {
     @NgModule({
-      imports: [StoreModule.forFeature('estimateItems', estimateItemsReducer, { initialState: initialEstimateItemsState }), EffectsModule.forFeature([EstimateItemsEffects])],
-      providers: [EstimateItemsFacade, { provide: EstimatesConfig, useFactory: () => config }]
+      imports: [
+        StoreModule.forFeature('estimateItems', estimateItemsReducer, { initialState: initialEstimateItemsState }),
+        EffectsModule.forFeature([EstimateItemsEffects]),
+      ],
+      providers: [EstimateItemsFacade, { provide: EstimatesConfig, useFactory: () => config }],
     })
-    class CustomFeatureModule { }
+    class CustomFeatureModule {}
 
     @NgModule({
-      imports: [HttpClientModule, StoreModule.forRoot({}), EffectsModule.forRoot([]), CustomFeatureModule]
+      imports: [HttpClientModule, StoreModule.forRoot({}), EffectsModule.forRoot([]), CustomFeatureModule],
     })
-    class RootModule { }
+    class RootModule {}
     TestBed.configureTestingModule({ imports: [RootModule] });
 
     store = TestBed.inject(Store);
@@ -77,8 +80,8 @@ describe('EstimateItemsFacade observable properties', () => {
       providers: [
         EstimateItemsFacade,
         { provide: EstimatesConfig, useFactory: () => config },
-        provideMockStore({ initialState: { estimateItems: initialEstimateItemsState } })
-      ]
+        provideMockStore({ initialState: { estimateItems: initialEstimateItemsState } }),
+      ],
     });
 
     mockStore = TestBed.inject(MockStore);
@@ -90,14 +93,14 @@ describe('EstimateItemsFacade observable properties', () => {
     mockStore.setState({ estimateItems: { ...initialEstimateItemsState, item: mockItems } });
 
     let result: any;
-    facade.selectedEstimateItems$.subscribe(items => result = items);
+    facade.selectedEstimateItems$.subscribe((items) => (result = items));
 
     expect(result).toEqual(mockItems);
   });
 
   it('should expose selectedEstimateItems$ that emits undefined when state is initial', () => {
     let result: any = 'not-set';
-    facade.selectedEstimateItems$.subscribe(items => result = items);
+    facade.selectedEstimateItems$.subscribe((items) => (result = items));
 
     expect(result).toBeUndefined();
   });
@@ -107,7 +110,7 @@ describe('EstimateItemsFacade observable properties', () => {
     mockStore.setState({ estimateItems: { ...initialEstimateItemsState, selectedEstimateItem: selectedItem } });
 
     let result: any;
-    facade.selectedEstimateItem$.subscribe(item => result = item);
+    facade.selectedEstimateItem$.subscribe((item) => (result = item));
 
     expect(result).toEqual(selectedItem);
     expect(result.id).toBe('42');
@@ -118,14 +121,14 @@ describe('EstimateItemsFacade observable properties', () => {
     mockStore.setState({ estimateItems: { ...initialEstimateItemsState, error: mockError } });
 
     let result: any;
-    facade.error$.subscribe(err => result = err);
+    facade.error$.subscribe((err) => (result = err));
 
     expect(result).toEqual(mockError);
   });
 
   it('should expose error$ that emits undefined when no error in state', () => {
     let result: any = 'not-set';
-    facade.error$.subscribe(err => result = err);
+    facade.error$.subscribe((err) => (result = err));
 
     expect(result).toBeUndefined();
   });

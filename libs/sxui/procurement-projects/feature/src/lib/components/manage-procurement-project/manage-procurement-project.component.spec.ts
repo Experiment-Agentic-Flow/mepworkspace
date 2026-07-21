@@ -17,9 +17,9 @@ describe('ManageProcurementProjectComponent', () => {
   let mockErpProjectResponse: Paginated<ErpProjectResponse>;
 
   @Directive({
-  selector: '[dxTemplate]',
-  standalone: false
-})
+    selector: '[dxTemplate]',
+    standalone: false,
+  })
   class DxTemplateStubDirective {
     @Input() dxTemplateOf: any;
   }
@@ -31,23 +31,23 @@ describe('ManageProcurementProjectComponent', () => {
         {
           id: 'erpProjectId-1',
           name: 'erpProjectName-1',
-          erpJobCode: 'erpProjectCode-1'
+          erpJobCode: 'erpProjectCode-1',
         },
         {
           id: 'erpProjectId-2',
           name: 'erpProjectName-2',
-          erpJobCode: 'erpProjectCode-2'
-        }
+          erpJobCode: 'erpProjectCode-2',
+        },
       ] as ErpProjectResponse[],
       pageNumber: 1,
       pageSize: 1,
       totalItems: 2,
-      totalPages: 2
+      totalPages: 2,
     } as Paginated<ErpProjectResponse>;
 
     const formBuilder: FormBuilder = new FormBuilder();
     const projectsFacadeStub = MockService(SxuiProjectsFacade, {
-      erpProjects$: EMPTY
+      erpProjects$: EMPTY,
     });
 
     const stateServiceStub = MockService(StateService, {
@@ -59,17 +59,18 @@ describe('ManageProcurementProjectComponent', () => {
         DxTemplateStubDirective,
         ManageProcurementProjectComponent,
         DxSelectBoxComponent,
-        DxoDropDownOptionsComponent
+        DxoDropDownOptionsComponent,
       ],
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        ReactiveFormsModule, FormsModule
+        ReactiveFormsModule,
+        FormsModule,
       ],
       providers: [
         {
@@ -82,14 +83,14 @@ describe('ManageProcurementProjectComponent', () => {
                   projectManager: [],
                   internalProjectId: [],
                   accountProjectId: [],
-                  erpJobCode: []
+                  erpJobCode: [],
                 });
               },
             }),
         },
         { provide: SxuiProjectsFacade, useFactory: () => projectsFacadeStub },
         { provide: StateService, useFactory: () => stateServiceStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -184,10 +185,7 @@ describe('ManageProcurementProjectComponent', () => {
       expect(data.customItem.erpJobCode).toEqual(data.text);
     });
 
-    [
-      { text: null },
-      { text: undefined }
-    ].forEach((testCase) => {
+    [{ text: null }, { text: undefined }].forEach((testCase) => {
       it('should not set any value when user didn t eneter a value', () => {
         const data = { text: testCase.text, customItem: '' };
 

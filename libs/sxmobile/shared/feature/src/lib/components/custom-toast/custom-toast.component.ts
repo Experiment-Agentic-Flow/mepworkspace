@@ -2,10 +2,10 @@ import { Component, Input } from '@angular/core';
 import { CustomToastConfig, CustomToastTypesEnum } from '@hcworkspace/sxmobile/shared/model';
 
 @Component({
-    selector: 'mep-custom-toast',
-    templateUrl: './custom-toast.component.html',
-    styleUrls: ['./custom-toast.component.scss'],
-    standalone: false
+  selector: 'mep-custom-toast',
+  templateUrl: './custom-toast.component.html',
+  styleUrls: ['./custom-toast.component.scss'],
+  standalone: false,
 })
 export class CustomToastComponent {
   @Input() config!: CustomToastConfig;

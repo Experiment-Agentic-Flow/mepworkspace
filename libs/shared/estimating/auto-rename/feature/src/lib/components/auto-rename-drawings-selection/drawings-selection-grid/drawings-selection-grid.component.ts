@@ -11,7 +11,7 @@ import { DrawingsSelectionGridColumnDefinition } from './configuration/drawings-
   templateUrl: './drawings-selection-grid.component.html',
   styleUrls: ['./drawings-selection-grid.component.scss'],
   providers: [DrawingsSelectionGridColumnDefinition, DrawingsSelectionGridConfig],
-  standalone: false
+  standalone: false,
 })
 export class DrawingsSelectionGridComponent implements OnInit, OnChanges {
   @Input() drawingImages: DrawingImage[];

@@ -14,22 +14,28 @@ import { RouterModule, Routes } from '@angular/router';
 import { KickHandAndMachineBendFamilyInformation } from './kick-hand-and-machine-bend-family-information.component';
 import { AlertModule } from '../../../../../../../shared/ui/src/lib/components/alert';
 
-const routes: Routes = [{ path: 'dialog/kick-hand-and-machine-bend-family-information-dialog', component: KickHandAndMachineBendFamilyInformation }];
+const routes: Routes = [
+  {
+    path: 'dialog/kick-hand-and-machine-bend-family-information-dialog',
+    component: KickHandAndMachineBendFamilyInformation,
+  },
+];
 
 @NgModule({
   declarations: [KickHandAndMachineBendFamilyInformation],
   imports: [
-    CommonModule, 
+    CommonModule,
     SysquePropertiesListModule,
     SysqueDropdownConnectorsModule,
     SysqueToggleButtonModule,
     SysqueTextBoxDescriptionModule,
     SysqueDatagridSizeRangeModule,
-    DxButtonModule, 
+    DxButtonModule,
     DxTabPanelModule,
-    AlertModule, 
-    RouterModule.forChild(routes)],
+    AlertModule,
+    RouterModule.forChild(routes),
+  ],
   exports: [KickHandAndMachineBendFamilyInformation],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class KickHandAndMachineBendFamilyInformationModule {}

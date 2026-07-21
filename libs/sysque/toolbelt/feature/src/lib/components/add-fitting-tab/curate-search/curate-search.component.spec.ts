@@ -36,7 +36,7 @@ describe('CurateSearchComponent', () => {
   facade.showRequestNewContent = jest.fn();
   facade.getLocalStorage = jest.fn().mockReturnValue('test');
   let mockLocalStorageService: LocalStorageService = <LocalStorageService>(<unknown>{
-    getStorage: jest.fn()
+    getStorage: jest.fn(),
   });
 
   beforeEach(async () => {
@@ -45,7 +45,7 @@ describe('CurateSearchComponent', () => {
         CurateSearchComponent,
         MockComponent(SysqueSelectBoxComponent),
         MockComponent(DxTooltipComponent),
-        MockComponent(DxButtonComponent)
+        MockComponent(DxButtonComponent),
       ],
       imports: [CommonModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -55,7 +55,7 @@ describe('CurateSearchComponent', () => {
         }),
         { provide: CURATE_SEARCH_FACADE_TOKEN, useValue: facade },
         { provide: LocalStorageService, useValue: mockLocalStorageService },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });

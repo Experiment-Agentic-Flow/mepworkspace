@@ -12,7 +12,7 @@ import { TranslocoService } from '@jsverse/transloco';
   selector: 'mep-content-search-filter-tree',
   templateUrl: './search-filter-tree.component.html',
   styleUrls: ['./search-filter-tree.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class SearchFilterTreeComponent implements ISearchFilterPanelComponent {
   private filterCategories: FilterCategory[] = [];
@@ -56,7 +56,7 @@ export class SearchFilterTreeComponent implements ISearchFilterPanelComponent {
     this.expandedNodeKeys.push(expandedFilterKey);
 
     // Recursively expands child nodes (that have been loaded due to historical selection)
-    // This functionality should be reworked and potentially moved to the panel component 
+    // This functionality should be reworked and potentially moved to the panel component
     // as a responsibility of the feature.
     // HON-30441
     var currentNode = this.treeList.instance.getNodeByKey(expandedFilterKey);
@@ -69,7 +69,7 @@ export class SearchFilterTreeComponent implements ISearchFilterPanelComponent {
     setTimeout(() => {
       this.treeList?.instance?.navigateToRow(expandedFilterKey);
     });
-  }
+  };
 
   onFilterCellClicked(e: Node) {
     const selectedNode = this.treeList.instance.getNodeByKey(e.key);
@@ -81,12 +81,11 @@ export class SearchFilterTreeComponent implements ISearchFilterPanelComponent {
       } else {
         this.treeList.instance.expandRow(selectedNode.key);
       }
-    // When clicking a leaf node for the first time we want to emit a change in selected keys
-    } else if(!this.selectedRowKeys.some(selectedFilterKey => selectedFilterKey === e.key)) {
+      // When clicking a leaf node for the first time we want to emit a change in selected keys
+    } else if (!this.selectedRowKeys.some((selectedFilterKey) => selectedFilterKey === e.key)) {
       this.selectedRowKeys = [e.key];
       this.selectionChanged.emit([...this.expandedNodeKeys, e.key]);
-    }
-    else {
+    } else {
       // When clicking a leaf node that is already selected, do nothing.
     }
   }
@@ -122,7 +121,7 @@ export class SearchFilterTreeComponent implements ISearchFilterPanelComponent {
         this.selectedRowKeys = [lastSelectedNodeKey];
         this.expandedNodeKeys.pop();
       }
-    } else{
+    } else {
       this.selectedRowKeys = [];
     }
   }

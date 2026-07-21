@@ -2,5 +2,5 @@
   'NewCustomItem',
   'ExistingCustomItem',
   'ContentSearch',
-  'Favorites'
+  'Favorites',
 }

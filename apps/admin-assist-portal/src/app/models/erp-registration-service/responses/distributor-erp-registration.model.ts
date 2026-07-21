@@ -1,5 +1,5 @@
-import { PricingConfiguration } from "./pricing-configuration.model";
-import { ProcurementConfiguration } from "./procurement-configuration.model";
+import { PricingConfiguration } from './pricing-configuration.model';
+import { ProcurementConfiguration } from './procurement-configuration.model';
 
 export class DistributorErpRegistration {
   id: string;

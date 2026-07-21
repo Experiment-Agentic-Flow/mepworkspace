@@ -57,7 +57,7 @@ describe('VersionDrawingsLinkComponent', () => {
         { provide: VersionDrawingsFacade, useFactory: () => versionDrawingsFacade },
         { provide: EstimatesApi, useFactory: () => estimatesApi },
         provideTranslocoLocale(),
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -145,9 +145,7 @@ describe('VersionDrawingsLinkComponent', () => {
       jest.spyOn(component, 'autoLinkDrawings');
       const drawingsFacade = TestBed.inject(DrawingsFacade);
       component.selectedDrawings = [<any>{ id: '1' }];
-      drawingsFacade.currentActiveDrawings$ = of(<any>[
-        { id: '2', isDigitalDrawing: true, hasAnnotations: false },
-      ]);
+      drawingsFacade.currentActiveDrawings$ = of(<any>[{ id: '2', isDigitalDrawing: true, hasAnnotations: false }]);
       fixture.detectChanges();
 
       component.ngOnInit();
@@ -158,8 +156,22 @@ describe('VersionDrawingsLinkComponent', () => {
     it('should auto-link matching drawings when currentActiveDrawings$ emits', () => {
       createComponent();
       const drawingsFacade = TestBed.inject(DrawingsFacade);
-      const currentDrawing = <any>{ id: '1', numberText: 'E1.1', name: 'Floor Plan', createdDate: '2024-01-01', isDigitalDrawing: true, hasAnnotations: false };
-      const newDrawing = <any>{ id: '2', numberText: 'E1.1', name: 'Floor Plan v2', createdDate: '2024-06-01', isDigitalDrawing: true, hasAnnotations: false };
+      const currentDrawing = <any>{
+        id: '1',
+        numberText: 'E1.1',
+        name: 'Floor Plan',
+        createdDate: '2024-01-01',
+        isDigitalDrawing: true,
+        hasAnnotations: false,
+      };
+      const newDrawing = <any>{
+        id: '2',
+        numberText: 'E1.1',
+        name: 'Floor Plan v2',
+        createdDate: '2024-06-01',
+        isDigitalDrawing: true,
+        hasAnnotations: false,
+      };
       component.selectedDrawings = [currentDrawing];
       drawingsFacade.currentActiveDrawings$ = of(<any>[newDrawing]);
       fixture.detectChanges();
@@ -232,6 +244,7 @@ describe('VersionDrawingsLinkComponent', () => {
       expect(orchestrateCopyAnnotationsSpy).not.toHaveBeenCalled();
       expect(component.copyingAnnotations.emit).not.toHaveBeenCalled();
     });
+  });
 
   describe('onCurrentDrawingSelected', () => {
     it('should set the current selected Drawing', () => {
@@ -389,7 +402,13 @@ describe('VersionDrawingsLinkComponent', () => {
     it('should auto-link a current drawing to a new drawing with the same number text and a more recent createdDate', () => {
       setup();
       const currentDrawing = <any>{ id: '1', numberText: 'E1.1', name: 'Floor Plan', createdDate: '2024-01-01' };
-      const newDrawing = <any>{ id: '2', numberText: 'E1.1', name: 'Floor Plan v2', createdDate: '2024-06-01', showLinkButton: false };
+      const newDrawing = <any>{
+        id: '2',
+        numberText: 'E1.1',
+        name: 'Floor Plan v2',
+        createdDate: '2024-06-01',
+        showLinkButton: false,
+      };
       component.allCurrentDrawings = [currentDrawing];
       component.availableCurrentDrawings = [currentDrawing];
       component.availableNewDrawings = [newDrawing];
@@ -403,7 +422,13 @@ describe('VersionDrawingsLinkComponent', () => {
     it('should not auto-link when the new drawing createdDate is older than the current drawing', () => {
       setup();
       const currentDrawing = <any>{ id: '1', numberText: 'E1.1', name: 'Floor Plan', createdDate: '2024-06-01' };
-      const newDrawing = <any>{ id: '2', numberText: 'E1.1', name: 'Floor Plan v2', createdDate: '2024-01-01', showLinkButton: false };
+      const newDrawing = <any>{
+        id: '2',
+        numberText: 'E1.1',
+        name: 'Floor Plan v2',
+        createdDate: '2024-01-01',
+        showLinkButton: false,
+      };
       component.allCurrentDrawings = [currentDrawing];
       component.availableCurrentDrawings = [currentDrawing];
       component.availableNewDrawings = [newDrawing];
@@ -417,7 +442,13 @@ describe('VersionDrawingsLinkComponent', () => {
     it('should not auto-link when the number text does not match', () => {
       setup();
       const currentDrawing = <any>{ id: '1', numberText: 'E1.1', name: 'Floor Plan', createdDate: '2024-01-01' };
-      const newDrawing = <any>{ id: '2', numberText: 'E2.2', name: 'Roof Plan', createdDate: '2024-06-01', showLinkButton: false };
+      const newDrawing = <any>{
+        id: '2',
+        numberText: 'E2.2',
+        name: 'Roof Plan',
+        createdDate: '2024-06-01',
+        showLinkButton: false,
+      };
       component.allCurrentDrawings = [currentDrawing];
       component.availableCurrentDrawings = [currentDrawing];
       component.availableNewDrawings = [newDrawing];
@@ -431,7 +462,13 @@ describe('VersionDrawingsLinkComponent', () => {
     it('should not auto-link when the current drawing has a blank number text', () => {
       setup();
       const currentDrawing = <any>{ id: '1', numberText: '', name: 'Floor Plan', createdDate: '2024-01-01' };
-      const newDrawing = <any>{ id: '2', numberText: '', name: 'Floor Plan v2', createdDate: '2024-06-01', showLinkButton: false };
+      const newDrawing = <any>{
+        id: '2',
+        numberText: '',
+        name: 'Floor Plan v2',
+        createdDate: '2024-06-01',
+        showLinkButton: false,
+      };
       component.allCurrentDrawings = [currentDrawing];
       component.availableCurrentDrawings = [currentDrawing];
       component.availableNewDrawings = [newDrawing];
@@ -445,7 +482,13 @@ describe('VersionDrawingsLinkComponent', () => {
     it('should not auto-link when the new drawing has a blank number text', () => {
       setup();
       const currentDrawing = <any>{ id: '1', numberText: 'E1.1', name: 'Floor Plan', createdDate: '2024-01-01' };
-      const newDrawing = <any>{ id: '2', numberText: '', name: 'Floor Plan v2', createdDate: '2024-06-01', showLinkButton: false };
+      const newDrawing = <any>{
+        id: '2',
+        numberText: '',
+        name: 'Floor Plan v2',
+        createdDate: '2024-06-01',
+        showLinkButton: false,
+      };
       component.allCurrentDrawings = [currentDrawing];
       component.availableCurrentDrawings = [currentDrawing];
       component.availableNewDrawings = [newDrawing];
@@ -459,9 +502,27 @@ describe('VersionDrawingsLinkComponent', () => {
     it('should auto-link the most recent new drawing when multiple candidates share the same number text', () => {
       setup();
       const currentDrawing = <any>{ id: '1', numberText: 'E1.1', name: 'Floor Plan', createdDate: '2024-01-01' };
-      const olderNewDrawing = <any>{ id: '2', numberText: 'E1.1', name: 'Floor Plan v2', createdDate: '2024-03-01', showLinkButton: false };
-      const newerNewDrawing = <any>{ id: '3', numberText: 'E1.1', name: 'Floor Plan v3', createdDate: '2024-09-01', showLinkButton: false };
-      const middleNewDrawing = <any>{ id: '4', numberText: 'E1.1', name: 'Floor Plan v4', createdDate: '2024-06-01', showLinkButton: false };
+      const olderNewDrawing = <any>{
+        id: '2',
+        numberText: 'E1.1',
+        name: 'Floor Plan v2',
+        createdDate: '2024-03-01',
+        showLinkButton: false,
+      };
+      const newerNewDrawing = <any>{
+        id: '3',
+        numberText: 'E1.1',
+        name: 'Floor Plan v3',
+        createdDate: '2024-09-01',
+        showLinkButton: false,
+      };
+      const middleNewDrawing = <any>{
+        id: '4',
+        numberText: 'E1.1',
+        name: 'Floor Plan v4',
+        createdDate: '2024-06-01',
+        showLinkButton: false,
+      };
       component.allCurrentDrawings = [currentDrawing];
       component.availableCurrentDrawings = [currentDrawing];
       component.availableNewDrawings = [olderNewDrawing, newerNewDrawing, middleNewDrawing];
@@ -476,7 +537,13 @@ describe('VersionDrawingsLinkComponent', () => {
     it('should not auto-link when the new drawing createdDate equals the current drawing createdDate', () => {
       setup();
       const currentDrawing = <any>{ id: '1', numberText: 'E1.1', name: 'Floor Plan', createdDate: '2024-01-01' };
-      const newDrawing = <any>{ id: '2', numberText: 'E1.1', name: 'Floor Plan v2', createdDate: '2024-01-01', showLinkButton: false };
+      const newDrawing = <any>{
+        id: '2',
+        numberText: 'E1.1',
+        name: 'Floor Plan v2',
+        createdDate: '2024-01-01',
+        showLinkButton: false,
+      };
       component.allCurrentDrawings = [currentDrawing];
       component.availableCurrentDrawings = [currentDrawing];
       component.availableNewDrawings = [newDrawing];
@@ -491,7 +558,13 @@ describe('VersionDrawingsLinkComponent', () => {
       setup();
       const currentDrawing1 = <any>{ id: '1', numberText: 'E1.1', name: 'Floor Plan A', createdDate: '2024-01-01' };
       const currentDrawing2 = <any>{ id: '2', numberText: 'E1.1', name: 'Floor Plan B', createdDate: '2024-01-01' };
-      const newDrawing = <any>{ id: '3', numberText: 'E1.1', name: 'Floor Plan v2', createdDate: '2024-06-01', showLinkButton: false };
+      const newDrawing = <any>{
+        id: '3',
+        numberText: 'E1.1',
+        name: 'Floor Plan v2',
+        createdDate: '2024-06-01',
+        showLinkButton: false,
+      };
       component.allCurrentDrawings = [currentDrawing1, currentDrawing2];
       component.availableCurrentDrawings = [currentDrawing1, currentDrawing2];
       component.availableNewDrawings = [newDrawing];

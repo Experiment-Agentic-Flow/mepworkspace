@@ -33,7 +33,10 @@ import { ProjectEditorIntegrationsComponent } from './project-editor-integration
 describe('ProjectEditorIntegrationsComponent', () => {
   let component: ProjectEditorIntegrationsComponent;
   let fixture: ComponentFixture<ProjectEditorIntegrationsComponent>;
-  let projectsFacadeMock: Pick<FabuiProjectsFacade, 'tcProjects$' | 'loading$' | 'updateProjectSuccess$' | 'getTCProjects'>;
+  let projectsFacadeMock: Pick<
+    FabuiProjectsFacade,
+    'tcProjects$' | 'loading$' | 'updateProjectSuccess$' | 'getTCProjects'
+  >;
   let sharedProjectsFacadeMock: Pick<SharedProjectsFacade, 'allUserProjects$' | 'loadCustomerProjects'>;
 
   beforeEach(async () => {

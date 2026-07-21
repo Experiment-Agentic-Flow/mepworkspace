@@ -1,25 +1,47 @@
-<div class="icon-button centerVertical" id="{{id}}Button" [attr.data-product-id]="id ? id + 'Button' : null" [class.is-pressed]="pressed" [tabindex]="state.disabled ? -1 : 0" [style.cursor]="state.disabled ? 'default': 'pointer'"
-    [title]="!useDxTooltip() ? state.title : ''"
-    (focus)="onFocus()" (focusout)="onFocusOut()" (mouseover)="onMouseOver()" (mouseleave)="onMouseLeave()" (click)="buttonClicked($event)" (keyup)="onKeyUp($event)">
-    @if (state.showHighlight)
-    { 
-        <div [ngClass]="state.highlightClass" [style.background-color]="state.highlightColor" [style.opacity]="state.highlightOpacity"></div>
+<div
+  class="icon-button centerVertical"
+  id="{{ id }}Button"
+  [attr.data-product-id]="id ? id + 'Button' : null"
+  [class.is-pressed]="pressed"
+  [tabindex]="state.disabled ? -1 : 0"
+  [style.cursor]="state.disabled ? 'default' : 'pointer'"
+  [title]="!useDxTooltip() ? state.title : ''"
+  (focus)="onFocus()"
+  (focusout)="onFocusOut()"
+  (mouseover)="onMouseOver()"
+  (mouseleave)="onMouseLeave()"
+  (click)="buttonClicked($event)"
+  (keyup)="onKeyUp($event)"
+>
+  @if (state.showHighlight) {
+    <div
+      [ngClass]="state.highlightClass"
+      [style.background-color]="state.highlightColor"
+      [style.opacity]="state.highlightOpacity"
+    ></div>
+  }
+  <div class="icon-div" [style.color]="state.iconColor" id="{{ id }}IconDiv">
+    @if (state.isSvgIcon) {
+      <img
+        src="{{ '../assets/images/' + state.iconName }}"
+        [ngClass]="invertSvg ? 'invertFilter' : ''"
+        style="position: relative; height: 26px; width: 26px"
+        [ngStyle]="{ opacity: state.disabled ? '0.35' : '' }"
+      />
+    } @else {
+      <div class="icon-container">
+        <i [ngClass]="'ticons ticons-' + state.iconName"></i>
+      </div>
     }
-    <div class="icon-div" [style.color]="state.iconColor" id="{{id}}IconDiv">
-    @if (state.isSvgIcon) 
-    {
-        <img src="{{'../assets/images/' + state.iconName}}" [ngClass]="invertSvg ? 'invertFilter' : ''" style="position:relative; height: 26px; width: 26px" [ngStyle]="{'opacity': state.disabled ? '0.35':''}"/>
-    }
-    @else
-    {
-        <div class="icon-container">
-            <i [ngClass]="'ticons ticons-' + state.iconName"></i>
-        </div>
-    }
-    </div>
+  </div>
 </div>
 @if (useDxTooltip() && state.title && id) {
-    <dx-tooltip [target]="'#' + id + 'Button'" [position]="tooltipPosition()" showEvent="dxhoverstart" hideEvent="dxhoverend">
-        <span>{{ state.title }}</span>
-    </dx-tooltip>
+  <dx-tooltip
+    [target]="'#' + id + 'Button'"
+    [position]="tooltipPosition()"
+    showEvent="dxhoverstart"
+    hideEvent="dxhoverend"
+  >
+    <span>{{ state.title }}</span>
+  </dx-tooltip>
 }

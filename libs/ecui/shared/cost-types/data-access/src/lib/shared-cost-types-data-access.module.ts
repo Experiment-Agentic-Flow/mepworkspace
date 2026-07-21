@@ -10,18 +10,18 @@ import { CosttypeService } from './services/costtypes.service';
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
 
 @NgModule({
-  imports: [CommonModule,
+  imports: [
+    CommonModule,
     StoreModule.forFeature(COSTTYPES_FEATURE_KEY, costtypesReducer, { initialState: initialCostTypeState }),
-    EffectsModule.forFeature([CosttypesEffects])
+    EffectsModule.forFeature([CosttypesEffects]),
   ],
-  providers: [CosttypesFacade, CosttypeService]
-
+  providers: [CosttypesFacade, CosttypeService],
 })
 export class SharedCostTypesDataAccessModule {
   static forRoot(config: CostLibraryConfig): ModuleWithProviders<SharedCostTypesDataAccessModule> {
     return {
       ngModule: SharedCostTypesDataAccessModule,
-      providers: [{ provide: CostLibraryConfig, useValue: config }]
+      providers: [{ provide: CostLibraryConfig, useValue: config }],
     };
   }
 }

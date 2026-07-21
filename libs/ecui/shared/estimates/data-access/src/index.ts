@@ -15,11 +15,11 @@ export * from './lib/models/dto/mep-estimate';
 export * from './lib/config/estimate.config';
 export * from './lib/models/estimate-model';
 export * from './lib/models/search-text-min-length';
-export * from './lib/models/viewmodel/takeoffservice-estimateitem'
-export * from './lib/models/viewmodel/mep-estimate-custom-payload'
-export * from './lib/models/viewmodel/mep-estimate-custom-payload-misc'
+export * from './lib/models/viewmodel/takeoffservice-estimateitem';
+export * from './lib/models/viewmodel/mep-estimate-custom-payload';
+export * from './lib/models/viewmodel/mep-estimate-custom-payload-misc';
 export * from './lib/services/project-estimate.service';
-export * from './lib/services/shared-estimate.service'
+export * from './lib/services/shared-estimate.service';
 export * from './lib/models/estimate-model';
 export * from './lib/services/estimate-items.service';
 export * from './lib/+state/estimate-items/estimate-items.facade';

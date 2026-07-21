@@ -28,7 +28,7 @@ export interface WbsNode {
    */
   forestId: string;
 
-   /**
+  /**
    * Indicates whether this node has been soft-deleted in the customer forest.
    */
   deleted?: boolean;

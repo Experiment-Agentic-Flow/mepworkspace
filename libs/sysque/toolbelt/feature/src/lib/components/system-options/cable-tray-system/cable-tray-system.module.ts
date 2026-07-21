@@ -12,6 +12,6 @@ import { FormsModule } from '@angular/forms';
   declarations: [CableTraySystemComponent],
   imports: [CommonModule, DxSelectBoxModule, DxButtonModule, FormsModule],
   exports: [CableTraySystemComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class CableTraySystemModule {}

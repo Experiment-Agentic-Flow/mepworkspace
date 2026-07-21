@@ -21,10 +21,10 @@ export const requisitionsRoutes: Route[] = [
     path: 'requisitions/:requisitionId',
     canActivate: [canActivateWithValidAuthentication],
     component: RequisitionDetailsComponent,
-     data: {
+    data: {
       topBarElements: {
         isToggleAndTitleHidden: true,
-        isApplicationIconInteractive: true
+        isApplicationIconInteractive: true,
       } as TopBarElements,
       headerDropdown: true,
       search: true,

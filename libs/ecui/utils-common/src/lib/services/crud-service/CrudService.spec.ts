@@ -26,7 +26,7 @@ describe(CrudService.name, () => {
     jest.resetAllMocks();
     TestBed.configureTestingModule({
       imports: [HttpClientModule, HttpClientTestingModule],
-      providers: [EntityService]
+      providers: [EntityService],
     });
   });
 
@@ -43,7 +43,7 @@ describe(CrudService.name, () => {
       inject([EntityService, HttpTestingController], (service: EntityService, backend: HttpTestingController) => {
         const entities: Entity[] = [{ id: '1', name: 'Name' }];
 
-        service.get<Entity[]>().subscribe(data => {
+        service.get<Entity[]>().subscribe((data) => {
           expect(data.length).toBe(1);
           expect(data).toEqual(entities);
         });
@@ -61,7 +61,7 @@ describe(CrudService.name, () => {
       inject([EntityService, HttpTestingController], (service: EntityService, backend: HttpTestingController) => {
         const entities: Entity[] = [{ id: '1', name: 'Name' }];
 
-        service.getById<Entity>('1').subscribe(data => {
+        service.getById<Entity>('1').subscribe((data) => {
           expect(data.id).toBe('1');
           expect(data.name).toEqual('Name');
         });
@@ -77,9 +77,9 @@ describe(CrudService.name, () => {
       inject([EntityService, HttpTestingController], (service: EntityService, backend: HttpTestingController) => {
         const errors = [];
         service.getById<Entity>('1').subscribe({
-          error: result => {
+          error: (result) => {
             errors.push(result);
-          }
+          },
         });
         const req = backend.expectOne(`${entityUrl}1`);
         const message = 'Server Error';
@@ -99,7 +99,7 @@ describe(CrudService.name, () => {
       inject([EntityService, HttpTestingController], (service: EntityService, backend: HttpTestingController) => {
         const entities: Entity[] = [{ id: '1', name: 'Name' }];
 
-        service.add<Entity>(entities[0]).subscribe(data => {
+        service.add<Entity>(entities[0]).subscribe((data) => {
           expect(data).toBeDefined();
           expect(data.id).toEqual(entities[0].id);
           expect(data.name).toEqual(entities[0].name);
@@ -118,9 +118,9 @@ describe(CrudService.name, () => {
         const entities: Entity[] = [{ id: '1', name: 'Name' }];
         const errors = [];
         service.add<Entity>(entities[0]).subscribe({
-          error: result => {
+          error: (result) => {
             errors.push(result);
-          }
+          },
         });
         const req = backend.expectOne(entityUrl);
         const message = 'Not Found';
@@ -157,9 +157,9 @@ describe(CrudService.name, () => {
         patch.replace('name', 'Name');
         const errors = [];
         service.update('1', patch).subscribe({
-          error: result => {
+          error: (result) => {
             errors.push(result);
-          }
+          },
         });
         const req = backend.expectOne(`${entityUrl}1`);
         const message = 'Server Error';
@@ -194,9 +194,9 @@ describe(CrudService.name, () => {
         const patchIds: string[] = ['name', 'Name'];
         const errors = [];
         service.patch('1', patchIds).subscribe({
-          error: result => {
+          error: (result) => {
             errors.push(result);
-          }
+          },
         });
         const req = backend.expectOne(`${entityUrl}1`);
         const message = 'Server Error';
@@ -227,9 +227,9 @@ describe(CrudService.name, () => {
       inject([EntityService, HttpTestingController], (service: EntityService, backend: HttpTestingController) => {
         const errors = [];
         service.delete('1').subscribe({
-          error: result => {
+          error: (result) => {
             errors.push(result);
-          }
+          },
         });
         const req = backend.expectOne(`${entityUrl}1`);
         const message = 'Server Error';
@@ -337,7 +337,7 @@ describe(MockCrudService.name, () => {
 
   describe('get', () => {
     it('should return observable of undefined when returnErrors is false', () => {
-      service.get<Entity[]>().subscribe(data => {
+      service.get<Entity[]>().subscribe((data) => {
         expect(data).toBeUndefined();
       });
     });
@@ -345,7 +345,7 @@ describe(MockCrudService.name, () => {
     it('should propagate error when get is called and returnErrors is true', () => {
       service.returnErrors = true;
       const errors = [];
-      service.get().subscribe({ error: e => errors.push(e) });
+      service.get().subscribe({ error: (e) => errors.push(e) });
       expect(errors.length).toBe(1);
       expect(errors[0]).toBe('get error');
     });
@@ -353,7 +353,7 @@ describe(MockCrudService.name, () => {
 
   describe('getById', () => {
     it('should return observable of undefined when returnErrors is false', () => {
-      service.getById<Entity>('1').subscribe(data => {
+      service.getById<Entity>('1').subscribe((data) => {
         expect(data).toBeUndefined();
       });
     });
@@ -361,7 +361,7 @@ describe(MockCrudService.name, () => {
     it('should propagate error when getById is called and returnErrors is true', () => {
       service.returnErrors = true;
       const errors = [];
-      service.getById('1').subscribe({ error: e => errors.push(e) });
+      service.getById('1').subscribe({ error: (e) => errors.push(e) });
       expect(errors.length).toBe(1);
       expect(errors[0]).toBe('getById error');
     });
@@ -370,7 +370,7 @@ describe(MockCrudService.name, () => {
   describe('add', () => {
     it('should return entity with a generated GUID id and preserve original properties when add is called', () => {
       const entity: Entity = { id: undefined, name: 'Test Entity' };
-      service.add<Entity>(entity).subscribe(data => {
+      service.add<Entity>(entity).subscribe((data) => {
         expect(data).toBeDefined();
         expect(data.name).toBe('Test Entity');
         expect(data.id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);
@@ -381,7 +381,7 @@ describe(MockCrudService.name, () => {
     it('should propagate error when add is called and returnErrors is true', () => {
       service.returnErrors = true;
       const errors = [];
-      service.add({}).subscribe({ error: e => errors.push(e) });
+      service.add({}).subscribe({ error: (e) => errors.push(e) });
       expect(errors.length).toBe(1);
       expect(errors[0]).toBe('add error');
     });
@@ -391,7 +391,7 @@ describe(MockCrudService.name, () => {
     it('should return observable of undefined when update is called and returnErrors is false', () => {
       const patch = new JsonPatch();
       patch.replace('name', 'New Name');
-      service.update<Entity>('1', patch).subscribe(data => {
+      service.update<Entity>('1', patch).subscribe((data) => {
         expect(data).toBeUndefined();
       });
     });
@@ -399,7 +399,7 @@ describe(MockCrudService.name, () => {
     it('should propagate error when update is called and returnErrors is true', () => {
       service.returnErrors = true;
       const errors = [];
-      service.update('1', new JsonPatch()).subscribe({ error: e => errors.push(e) });
+      service.update('1', new JsonPatch()).subscribe({ error: (e) => errors.push(e) });
       expect(errors.length).toBe(1);
       expect(errors[0]).toBe('update error');
     });
@@ -407,7 +407,7 @@ describe(MockCrudService.name, () => {
 
   describe('delete', () => {
     it('should return observable of undefined when delete is called and returnErrors is false', () => {
-      service.delete('1').subscribe(data => {
+      service.delete('1').subscribe((data) => {
         expect(data).toBeUndefined();
       });
     });
@@ -415,14 +415,15 @@ describe(MockCrudService.name, () => {
     it('should propagate error when delete is called and returnErrors is true', () => {
       service.returnErrors = true;
       const errors = [];
-      service.delete('1').subscribe({ error: e => errors.push(e) });
+      service.delete('1').subscribe({ error: (e) => errors.push(e) });
       expect(errors.length).toBe(1);
       expect(errors[0]).toBe('delete error');
     });
   });
 
   describe('general', () => {
-    it('should CrudServiceStub coverage', () => { // COVERAGE_ONLY
+    it('should CrudServiceStub coverage', () => {
+      // COVERAGE_ONLY
       const stub = new CrudServiceStub();
       stub.get();
       stub.getDeleted();
@@ -436,5 +437,4 @@ describe(MockCrudService.name, () => {
       expect(stub.get()).toBeDefined();
     });
   });
-
 });

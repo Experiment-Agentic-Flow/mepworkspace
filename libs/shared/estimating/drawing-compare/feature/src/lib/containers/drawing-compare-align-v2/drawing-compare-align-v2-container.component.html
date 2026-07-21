@@ -11,13 +11,12 @@
   </mep-compare-drawings-toolbar>
 
   <mep-canvas-layout>
-    <mep-canvas id="canvas" [activeDrawing]="this.drawingCompareConfig().originalDrawing">
-    </mep-canvas>
+    <mep-canvas id="canvas" [activeDrawing]="this.drawingCompareConfig().originalDrawing"> </mep-canvas>
 
     <mep-canvas-navigation-toolbar [isInDrawingCompareMode]="true"></mep-canvas-navigation-toolbar>
-   
+
     <mep-overlay-canvas-controls
-      [inManualAlignMode]="isInManualAlignMode" 
+      [inManualAlignMode]="isInManualAlignMode"
       [overlayWidth]="(manualAlignTransform$ | async)?.width ?? 0"
       [overlayHeight]="(manualAlignTransform$ | async)?.height ?? 0"
       [overlayRotation]="(manualAlignTransform$ | async)?.rotation ?? 0"
@@ -31,7 +30,6 @@
       (initialDrawingColorChange)="onInitialDrawingColorChange($event)"
       (revisedDrawingColorChange)="onRevisedDrawingColorChange($event)"
     ></mep-overlay-canvas-controls>
-   
   </mep-canvas-layout>
 </div>
 

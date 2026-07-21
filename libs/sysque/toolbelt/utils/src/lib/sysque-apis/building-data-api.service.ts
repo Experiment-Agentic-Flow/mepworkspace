@@ -42,9 +42,7 @@ export class BuildingDataApiService extends BaseApiService {
     this.apiDomain = Configuration.getBuildingDataServiceUrl(Environments.prod);
   }
 
-  public async GetFittingDataByQuery(
-    fittingDataQuery: QueryParams
-  ): Promise<DocumentResult[]> {
+  public async GetFittingDataByQuery(fittingDataQuery: QueryParams): Promise<DocumentResult[]> {
     var documents: DocumentResult[] = [];
     fittingDataQuery.StartRecordIndex = 0;
     fittingDataQuery.RecordCount = 1000;
@@ -53,8 +51,8 @@ export class BuildingDataApiService extends BaseApiService {
     const body = JSON.stringify(fittingDataQuery);
 
     try {
-      let result = await this.post<any, any>(url, body)
-        catchError(this.handleError);
+      let result = await this.post<any, any>(url, body);
+      catchError(this.handleError);
 
       (result.data.documents as []).forEach((doc) => {
         documents.push(doc);
@@ -72,13 +70,10 @@ export class BuildingDataApiService extends BaseApiService {
       console.error('An error occurred:', error.error.message);
     } else {
       // Backend returned an unsuccessful response code
-      console.error(
-        `Backend returned code ${error.status}, ` +
-        `body was: ${error.error}`);
+      console.error(`Backend returned code ${error.status}, ` + `body was: ${error.error}`);
     }
     // Return an observable with a user-facing error message
-    return throwError(
-      'Something bad happened; please try again later.');
+    return throwError('Something bad happened; please try again later.');
   }
 
   public async getSizeData(fittingEntryId: number) {

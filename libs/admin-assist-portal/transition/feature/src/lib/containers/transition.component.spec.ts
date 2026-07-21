@@ -1,13 +1,13 @@
-import { ComponentFixture, fakeAsync, TestBed, tick } from "@angular/core/testing";
-import { TransitionComponent } from "./transition.component";
-import { ActivatedRoute, Navigation, Router } from "@angular/router";
-import { MepAuthenticateFacade, MepCredentialService } from "@hcworkspace/shared-platform-mep-authenticate-data-access";
-import { MockService } from "ng-mocks";
-import { EMPTY, of, Subject } from "rxjs";
-import { AdminAssistPortalRoutes } from "@hcworkspace/admin-assist-portal/settings/admin-assist-portal-routes";
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { TransitionComponent } from './transition.component';
+import { ActivatedRoute, Navigation, Router } from '@angular/router';
+import { MepAuthenticateFacade, MepCredentialService } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { MockService } from 'ng-mocks';
+import { EMPTY, of, Subject } from 'rxjs';
+import { AdminAssistPortalRoutes } from '@hcworkspace/admin-assist-portal/settings/admin-assist-portal-routes';
 import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection, signal } from '@angular/core';
-import { StateService } from "../application-services/state.service";
-import { UserProfile } from "@hcworkspace/admin-assist-portal/app";
+import { StateService } from '../application-services/state.service';
+import { UserProfile } from '@hcworkspace/admin-assist-portal/app';
 
 describe('TransitionComponent', () => {
   let component: TransitionComponent;
@@ -23,12 +23,12 @@ describe('TransitionComponent', () => {
   beforeEach(async () => {
     router = MockService(Router, {
       navigate: jest.fn(),
-      currentNavigation: signal(null)
+      currentNavigation: signal(null),
     });
 
     stateService = MockService(StateService, {
       userProfile$: EMPTY,
-      getUserProfile: jest.fn()
+      getUserProfile: jest.fn(),
     });
 
     activatedRoute = MockService(ActivatedRoute, {
@@ -51,9 +51,9 @@ describe('TransitionComponent', () => {
         { provide: ActivatedRoute, useValue: activatedRoute },
         { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacade },
         { provide: MepCredentialService, useValue: {} },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
-      schemas: [CUSTOM_ELEMENTS_SCHEMA]
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
   });
 
@@ -67,12 +67,12 @@ describe('TransitionComponent', () => {
     fixture = TestBed.createComponent(TransitionComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-    
+
     return component;
   }
 
   type QueryParams = { code: any; accesstoken: any; token: any };
-      
+
   //#endregion
 
   //#region Tests
@@ -124,12 +124,13 @@ describe('TransitionComponent', () => {
 
     const router = TestBed.inject(Router);
 
-    jest.spyOn(router, 'currentNavigation').mockImplementation(signal({
+    jest.spyOn(router, 'currentNavigation').mockImplementation(
+      signal({
         previousNavigation: {
-          finalUrl: { 
-            toString: () => `/${AdminAssistPortalRoutes.Login}`
-          }
-        }
+          finalUrl: {
+            toString: () => `/${AdminAssistPortalRoutes.Login}`,
+          },
+        },
       } as Navigation)
     );
 
@@ -166,12 +167,13 @@ describe('TransitionComponent', () => {
 
     const router = TestBed.inject(Router);
 
-    jest.spyOn(router, 'currentNavigation').mockImplementation(signal({
+    jest.spyOn(router, 'currentNavigation').mockImplementation(
+      signal({
         previousNavigation: {
-          finalUrl: { 
-            toString: () => `/${AdminAssistPortalRoutes.Login}`
-          }
-        }
+          finalUrl: {
+            toString: () => `/${AdminAssistPortalRoutes.Login}`,
+          },
+        },
       } as Navigation)
     );
 
@@ -289,7 +291,12 @@ describe('TransitionComponent', () => {
 
     mepAuthenticateFacade.validAuthentication$ = of(false);
     mepAuthenticateFacade.tokenRefreshSuccess$ = of(void true);
-    stateService.userProfile$ = of({ firstName:"Dancu", lastName: "Vlad", emailAddress: "dancu.vlad@example.com", userId: 1 } as UserProfile);
+    stateService.userProfile$ = of({
+      firstName: 'Dancu',
+      lastName: 'Vlad',
+      emailAddress: 'dancu.vlad@example.com',
+      userId: 1,
+    } as UserProfile);
 
     createComponent().window = <any>{
       location: {

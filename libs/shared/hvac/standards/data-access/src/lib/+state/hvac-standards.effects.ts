@@ -9,8 +9,14 @@ import { Router } from '@angular/router';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@jsverse/transloco';
 import {
-  CreateShopResponse, Gauge, PressureClass, ProjectStandardResponse, ReplaceStandardResponse, Shop,
-  ShopStandard, UiStandard
+  CreateShopResponse,
+  Gauge,
+  PressureClass,
+  ProjectStandardResponse,
+  ReplaceStandardResponse,
+  Shop,
+  ShopStandard,
+  UiStandard,
 } from '@hcworkspace/shared/hvac/standards/model';
 import { Guid } from 'guid-typescript';
 
@@ -21,8 +27,8 @@ export class HvacStandardsEffects {
     protected translocoService: TranslocoService,
     protected router: Router,
     protected shopDcsService: ShopDcsService,
-    protected toastService: MepToastService,
-  ) { }
+    protected toastService: MepToastService
+  ) {}
 
   failedImportedStandards = 0;
   successfullyImportedStandards = 0;
@@ -33,7 +39,10 @@ export class HvacStandardsEffects {
       switchMap((action) =>
         this.shopDcsService.createShop(action.createShopRequest).pipe(
           map((createShopResponse: CreateShopResponse) => {
-            return hvacStandardsActions.shopSelectedSuccess({ selectedShopId: createShopResponse.shopId, currency: action.createShopRequest.currency });
+            return hvacStandardsActions.shopSelectedSuccess({
+              selectedShopId: createShopResponse.shopId,
+              currency: action.createShopRequest.currency,
+            });
           }),
           catchError((error) => {
             const innerError = this.createErrorMessage('hvacStandards.shops.createShopError', error);
@@ -93,7 +102,6 @@ export class HvacStandardsEffects {
       switchMap((action) =>
         this.shopDcsService.editGauge(action.payload.gaugeId, action.payload.request).pipe(
           map((gauge: Gauge) => {
-
             return hvacStandardsActions.editGaugeSuccess({ payload: gauge });
           }),
           catchError((error) => {
@@ -106,14 +114,15 @@ export class HvacStandardsEffects {
     )
   );
 
-
   editStandard$ = createEffect(() =>
     this.actions$.pipe(
       ofType(hvacStandardsActions.editStandard),
       switchMap((action) =>
-        this.shopDcsService.editStandard(action.payload.standardId,
-          action.payload.updateStandardModel.projectId,
-          { name: action.payload.updateStandardModel.name }).pipe(
+        this.shopDcsService
+          .editStandard(action.payload.standardId, action.payload.updateStandardModel.projectId, {
+            name: action.payload.updateStandardModel.name,
+          })
+          .pipe(
             map((replaceStandardResponse: ReplaceStandardResponse) => {
               const uiStandard: UiStandard = {
                 id: replaceStandardResponse.id,
@@ -142,10 +151,13 @@ export class HvacStandardsEffects {
             if (allShopsResult && allShopsResult.length > 0) {
               let selectedShop = allShopsResult.find((shop) => shop.name === action.shopRequest.name);
               if (selectedShop) {
-                return hvacStandardsActions.shopSelectedSuccess({ selectedShopId: selectedShop.id, currency: selectedShop.currency });
+                return hvacStandardsActions.shopSelectedSuccess({
+                  selectedShopId: selectedShop.id,
+                  currency: selectedShop.currency,
+                });
               }
             }
-            return hvacStandardsActions.createShop({ createShopRequest: action.shopRequest })
+            return hvacStandardsActions.createShop({ createShopRequest: action.shopRequest });
           }),
           catchError((error) => {
             let innerError = this.createErrorMessage('hvacStandards.shops.getShopsError', error);
@@ -179,23 +191,31 @@ export class HvacStandardsEffects {
     this.actions$.pipe(
       ofType(hvacStandardsActions.importShopStandards),
       switchMap((action) => {
-        return this.shopDcsService.importShopStandards(action.shopStandardsToImport).pipe(map(importedResults => {
-          let successImportedStandards = importedResults.filter(result => result !== null)
-          let numberOfSuccessImportedStandards = successImportedStandards.length;
+        return this.shopDcsService.importShopStandards(action.shopStandardsToImport).pipe(
+          map((importedResults) => {
+            let successImportedStandards = importedResults.filter((result) => result !== null);
+            let numberOfSuccessImportedStandards = successImportedStandards.length;
 
-          this.showImportToastMessage(importedResults.length - numberOfSuccessImportedStandards, numberOfSuccessImportedStandards);
-          if (numberOfSuccessImportedStandards > 0) {
-            return hvacStandardsActions.importShopStandardsSuccess({ standards: this.projectStandardsToUiStandards(successImportedStandards, action.projectId) })
-          }
-          return hvacStandardsActions.importShopStandardsFailure();
-        }),
+            this.showImportToastMessage(
+              importedResults.length - numberOfSuccessImportedStandards,
+              numberOfSuccessImportedStandards
+            );
+            if (numberOfSuccessImportedStandards > 0) {
+              return hvacStandardsActions.importShopStandardsSuccess({
+                standards: this.projectStandardsToUiStandards(successImportedStandards, action.projectId),
+              });
+            }
+            return hvacStandardsActions.importShopStandardsFailure();
+          }),
           catchError((error) => {
             const innerError = this.createErrorMessage('hvacStandards.standards.importStandardsError', error);
             this.showErrorNotification(innerError);
             return of(hvacStandardsActions.importShopStandardsFailure());
-          }
-          ))
-      })));
+          })
+        );
+      })
+    )
+  );
 
   loadStandards$ = createEffect(() =>
     this.actions$.pipe(
@@ -203,13 +223,20 @@ export class HvacStandardsEffects {
       switchMap((action) => {
         if (action.payload.projectId) {
           return this.shopDcsService.getAllProjectStandards(action.payload.shopId, action.payload.projectId).pipe(
-            map((projectStandards) => hvacStandardsActions.loadStandardsSuccess({ standards: this.projectStandardsToUiStandards(projectStandards, action.payload.projectId) })
+            map((projectStandards) =>
+              hvacStandardsActions.loadStandardsSuccess({
+                standards: this.projectStandardsToUiStandards(projectStandards, action.payload.projectId),
+              })
             ),
             catchError((error) => this.showLoadStandardsError(error))
           );
         } else {
           return this.shopDcsService.getAllShopStandards(action.payload.shopId).pipe(
-            map((projectStandards) => hvacStandardsActions.loadStandardsSuccess({ standards: this.shopStandardsToUiStandards(projectStandards) })),
+            map((projectStandards) =>
+              hvacStandardsActions.loadStandardsSuccess({
+                standards: this.shopStandardsToUiStandards(projectStandards),
+              })
+            ),
             catchError((error) => this.showLoadStandardsError(error))
           );
         }
@@ -319,10 +346,12 @@ export class HvacStandardsEffects {
           map((pressureClassId) => {
             const newPressureClass: PressureClass = {
               id: pressureClassId,
-              name: action.request.name
+              name: action.request.name,
             };
-            return hvacStandardsActions.createPressureClassSuccess(
-              { pressureClass: newPressureClass, standardId: action.request.standardId });
+            return hvacStandardsActions.createPressureClassSuccess({
+              pressureClass: newPressureClass,
+              standardId: action.request.standardId,
+            });
           }),
           catchError((error) => {
             const innerError = this.createErrorMessage(
@@ -403,15 +432,14 @@ export class HvacStandardsEffects {
       switchMap((action) =>
         this.shopDcsService.createDimension(action.request).pipe(
           map((dimensionId) => {
-            return hvacStandardsActions.createDimensionSuccess(
-              {
-                payload: {
-                  id: dimensionId,
-                  longSideDimension: action.request.longSideDimension,
-                  gaugeLabel: action.request.gaugeLabel,
-                  shape: action.request.shape
-                }
-              });
+            return hvacStandardsActions.createDimensionSuccess({
+              payload: {
+                id: dimensionId,
+                longSideDimension: action.request.longSideDimension,
+                gaugeLabel: action.request.gaugeLabel,
+                shape: action.request.shape,
+              },
+            });
           }),
           catchError((error) => {
             const innerError = this.createErrorMessage('hvacStandards.dimensions.createDimensionError', error);
@@ -441,14 +469,14 @@ export class HvacStandardsEffects {
   private shopStandardsToUiStandards(shopStandards: ShopStandard[]): UiStandard[] {
     {
       let standards: UiStandard[] = [];
-      shopStandards.forEach(shopStandard => {
+      shopStandards.forEach((shopStandard) => {
         standards.push({
           id: shopStandard.id,
           name: shopStandard.name,
           // Temporary workaround to the standards treeview not having the pressure classes loaded
           // when the page is opened. Load a dummy pressure class which will be replaced when the user
           // clicks on the standard or expands the node.
-          pressureClasses: [{ id: Guid.create().toString(), name: " " }],
+          pressureClasses: [{ id: Guid.create().toString(), name: ' ' }],
         });
       });
       return standards;
@@ -456,9 +484,8 @@ export class HvacStandardsEffects {
   }
 
   private projectStandardsToUiStandards(projectStandards: ProjectStandardResponse[], projectId: string): UiStandard[] {
-
     let standards: UiStandard[] = [];
-    projectStandards.forEach(projectStandard => {
+    projectStandards.forEach((projectStandard) => {
       standards.push({
         id: projectStandard.id,
         name: projectStandard.name,
@@ -466,26 +493,29 @@ export class HvacStandardsEffects {
         // Temporary workaround to the standards treeview not having the pressure classes loaded
         // when the page is opened. Load a dummy pressure class which will be replaced when the user
         // clicks on the standard or expands the node.
-        pressureClasses: [{ id: Guid.create().toString(), name: " " }],
+        pressureClasses: [{ id: Guid.create().toString(), name: ' ' }],
       });
     });
     return standards;
   }
 
   private showImportToastMessage(failedImportedStandards: number, successfullyImportedStandards: number) {
-
-    let successfullyMessage = this.translocoService.translateObject('hvacStandards.standards.importStandardsSuccessfully')
-    let failedMessage = this.translocoService.translateObject('hvacStandards.standards.importStandardsFailure')
+    let successfullyMessage = this.translocoService.translateObject(
+      'hvacStandards.standards.importStandardsSuccessfully'
+    );
+    let failedMessage = this.translocoService.translateObject('hvacStandards.standards.importStandardsFailure');
 
     if (failedImportedStandards === 0) {
-      this.toastService.success(`${successfullyImportedStandards} ${successfullyMessage} 0 ${failedMessage}`)
+      this.toastService.success(`${successfullyImportedStandards} ${successfullyMessage} 0 ${failedMessage}`);
       return;
     }
     if (successfullyImportedStandards === 0) {
-      this.toastService.error(`0 ${successfullyMessage} ${failedImportedStandards} ${failedMessage}`)
+      this.toastService.error(`0 ${successfullyMessage} ${failedImportedStandards} ${failedMessage}`);
       return;
     }
-    this.toastService.warning(`${successfullyImportedStandards} ${successfullyMessage}  ${failedImportedStandards}  ${failedMessage}`)
+    this.toastService.warning(
+      `${successfullyImportedStandards} ${successfullyMessage}  ${failedImportedStandards}  ${failedMessage}`
+    );
   }
 
   private showLoadStandardsError(error) {

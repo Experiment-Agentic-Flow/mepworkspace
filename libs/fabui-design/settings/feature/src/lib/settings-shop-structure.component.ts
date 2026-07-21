@@ -10,20 +10,17 @@ import {
   ModusWcCardComponent,
   ModusWcSwitchComponent,
 } from '@hcworkspace/fabui-design/ui-components';
-import { ModalComponent, ModusWcSidePanelComponent, SidePanelHeaderAction } from '@hcworkspace/fabui-design/shared/feature';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import {
-  Workshop,
-  WorkArea,
-  ShopStructureService,
-} from '@hcworkspace/fabui-design/work-packages/data-access';
+  ModalComponent,
+  ModusWcSidePanelComponent,
+  SidePanelHeaderAction,
+} from '@hcworkspace/fabui-design/shared/feature';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { Workshop, WorkArea, ShopStructureService } from '@hcworkspace/fabui-design/work-packages/data-access';
 import { extractModusBooleanValue } from '@hcworkspace/fabui-design/shared/util';
 import { ShopStructureDiagramComponent } from './shop-structure-diagram.component';
 import { WorkAreaDetailPanelComponent } from './work-area-detail-panel.component';
-import {
-  SettingsShopSetupNavigationService,
-  WorkAreaPanelTab,
-} from './settings-shop-setup-navigation.service';
+import { SettingsShopSetupNavigationService, WorkAreaPanelTab } from './settings-shop-setup-navigation.service';
 
 interface DeleteConfirmation {
   type: 'workshop' | 'workArea';
@@ -49,9 +46,18 @@ export interface WorkAreaTreeNode {
 }
 
 const COLOR_PALETTE = [
-  '#0063a3', '#0e416c', '#1b7742', '#6a3d9a', '#c45100',
-  '#b71c1c', '#00838f', '#4a148c', '#33691e', '#bf360c',
-  '#1a237e', '#004d40',
+  '#0063a3',
+  '#0e416c',
+  '#1b7742',
+  '#6a3d9a',
+  '#c45100',
+  '#b71c1c',
+  '#00838f',
+  '#4a148c',
+  '#33691e',
+  '#bf360c',
+  '#1a237e',
+  '#004d40',
 ];
 
 const DETAIL_PANEL_WIDTH = 380;
@@ -99,9 +105,7 @@ export class SettingsShopStructureComponent {
       action: () => this.onDetailPanelClose(),
     },
   ]);
-  expandedWorkshopIds = signal<Set<string>>(
-    new Set(this.shopStructure.workshops().map((w) => w.id))
-  );
+  expandedWorkshopIds = signal<Set<string>>(new Set(this.shopStructure.workshops().map((w) => w.id)));
 
   editingState = signal<Map<string, { isEditing?: boolean; isNew?: boolean }>>(new Map());
 
@@ -206,7 +210,11 @@ export class SettingsShopStructureComponent {
       return;
     }
     this.shopStructure.updateWorkshop(workshopId, { name: newName });
-    this.editingValues.update((m) => { const next = new Map(m); next.delete(workshopId); return next; });
+    this.editingValues.update((m) => {
+      const next = new Map(m);
+      next.delete(workshopId);
+      return next;
+    });
     this.editingState.update((m) => {
       const next = new Map(m);
       next.delete(workshopId);
@@ -221,7 +229,11 @@ export class SettingsShopStructureComponent {
     if (workshopNode.isNew) {
       this.shopStructure.deleteWorkshop(workshopId);
     }
-    this.editingValues.update((m) => { const next = new Map(m); next.delete(workshopId); return next; });
+    this.editingValues.update((m) => {
+      const next = new Map(m);
+      next.delete(workshopId);
+      return next;
+    });
     this.editingState.update((m) => {
       const next = new Map(m);
       next.delete(workshopId);
@@ -285,7 +297,11 @@ export class SettingsShopStructureComponent {
       return;
     }
     this.shopStructure.updateWorkArea(workAreaNode.workArea.id, { name: newName });
-    this.editingValues.update((m) => { const next = new Map(m); next.delete(workAreaNode.workArea.id); return next; });
+    this.editingValues.update((m) => {
+      const next = new Map(m);
+      next.delete(workAreaNode.workArea.id);
+      return next;
+    });
     this.editingState.update((m) => {
       const next = new Map(m);
       next.delete(workAreaNode.workArea.id);
@@ -298,7 +314,11 @@ export class SettingsShopStructureComponent {
     if (workAreaNode.isNew) {
       this.shopStructure.deleteWorkArea(workAreaNode.workArea.id);
     }
-    this.editingValues.update((m) => { const next = new Map(m); next.delete(workAreaNode.workArea.id); return next; });
+    this.editingValues.update((m) => {
+      const next = new Map(m);
+      next.delete(workAreaNode.workArea.id);
+      return next;
+    });
     this.editingState.update((m) => {
       const next = new Map(m);
       next.delete(workAreaNode.workArea.id);

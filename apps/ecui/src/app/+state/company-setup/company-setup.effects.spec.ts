@@ -76,7 +76,7 @@ describe('CompanySetupEffects', () => {
 
       const expected = hot('-(bc)', {
         b: CompanySetupActions.costLibraryImportCompleted(),
-        c: CompanySetupActions.pollUnitsStatus()
+        c: CompanySetupActions.pollUnitsStatus(),
       });
 
       expect(effects.startImport$).toBeObservable(expected);
@@ -90,7 +90,7 @@ describe('CompanySetupEffects', () => {
 
       const expected = hot('-(bc)', {
         b: CompanySetupActions.pollCostLibraryStatus(),
-        c: CompanySetupActions.unitsImportCompleted()
+        c: CompanySetupActions.unitsImportCompleted(),
       });
 
       expect(effects.startImport$).toBeObservable(expected);
@@ -104,7 +104,7 @@ describe('CompanySetupEffects', () => {
 
       const expected = hot('-(bc)', {
         b: CompanySetupActions.pollCostLibraryStatus(),
-        c: CompanySetupActions.pollUnitsStatus()
+        c: CompanySetupActions.pollUnitsStatus(),
       });
 
       expect(effects.startImport$).toBeObservable(expected);
@@ -133,7 +133,7 @@ describe('CompanySetupEffects', () => {
       actions$ = of(CompanySetupActions.pollCostLibraryStatus());
 
       const dispatchedActions: any[] = [];
-      effects.pollImportStatusCostLibrary$.subscribe(action => dispatchedActions.push(action));
+      effects.pollImportStatusCostLibrary$.subscribe((action) => dispatchedActions.push(action));
 
       tick(0);
 
@@ -145,12 +145,14 @@ describe('CompanySetupEffects', () => {
     }));
 
     it('should dispatch pollImportStatus then costLibraryImportCompleted when status changes from IN_PROGRESS to COMPLETED', fakeAsync(() => {
-      companySetupService.importCostLibraryCompanyDataAndCheckStatus.mockReturnValueOnce(of(ImportStatus.IN_PROGRESS)).mockReturnValueOnce(of(ImportStatus.COMPLETED));
+      companySetupService.importCostLibraryCompanyDataAndCheckStatus
+        .mockReturnValueOnce(of(ImportStatus.IN_PROGRESS))
+        .mockReturnValueOnce(of(ImportStatus.COMPLETED));
 
       actions$ = of(CompanySetupActions.pollCostLibraryStatus());
 
       const dispatchedActions: any[] = [];
-      effects.pollImportStatusCostLibrary$.subscribe(action => dispatchedActions.push(action));
+      effects.pollImportStatusCostLibrary$.subscribe((action) => dispatchedActions.push(action));
 
       tick(0);
       expect(dispatchedActions[0]).toEqual(CompanySetupActions.pollImportStatus());
@@ -189,7 +191,7 @@ describe('CompanySetupEffects', () => {
       actions$ = of(CompanySetupActions.pollUnitsStatus());
 
       const dispatchedActions: any[] = [];
-      effects.pollImportStatusUnits$.subscribe(action => dispatchedActions.push(action));
+      effects.pollImportStatusUnits$.subscribe((action) => dispatchedActions.push(action));
 
       tick(0);
 
@@ -201,12 +203,14 @@ describe('CompanySetupEffects', () => {
     }));
 
     it('should dispatch pollImportStatus then unitsImportCompleted when status changes from IN_PROGRESS to COMPLETED', fakeAsync(() => {
-      companySetupService.importUnitsCompanyDataAndCheckStatus.mockReturnValueOnce(of(ImportStatus.IN_PROGRESS)).mockReturnValueOnce(of(ImportStatus.COMPLETED));
+      companySetupService.importUnitsCompanyDataAndCheckStatus
+        .mockReturnValueOnce(of(ImportStatus.IN_PROGRESS))
+        .mockReturnValueOnce(of(ImportStatus.COMPLETED));
 
       actions$ = of(CompanySetupActions.pollUnitsStatus());
 
       const dispatchedActions: any[] = [];
-      effects.pollImportStatusUnits$.subscribe(action => dispatchedActions.push(action));
+      effects.pollImportStatusUnits$.subscribe((action) => dispatchedActions.push(action));
 
       tick(0);
       expect(dispatchedActions[0]).toEqual(CompanySetupActions.pollImportStatus());
@@ -243,7 +247,7 @@ describe('CompanySetupEffects', () => {
       const dispatchedActions: Action[] = [];
 
       actions$ = of(CompanySetupActions.pollCostLibraryStatus());
-      effects.timeoutImport$.subscribe(action => dispatchedActions.push(action));
+      effects.timeoutImport$.subscribe((action) => dispatchedActions.push(action));
 
       tick(121000);
 
@@ -259,12 +263,10 @@ describe('CompanySetupEffects', () => {
 
       actions$ = concat(
         of(CompanySetupActions.pollCostLibraryStatus()),
-        timer(50000).pipe(
-          map(() => CompanySetupActions.importCompleted())
-        )
+        timer(50000).pipe(map(() => CompanySetupActions.importCompleted()))
       );
 
-      effects.timeoutImport$.subscribe(action => dispatchedActions.push(action));
+      effects.timeoutImport$.subscribe((action) => dispatchedActions.push(action));
 
       tick(60000);
 

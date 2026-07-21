@@ -79,7 +79,7 @@ describe('DrawingsRenameReviewPopupComponent', () => {
           provide: MepToastService,
           useFactory: () => toastServiceStub,
         },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     })
       .overrideComponent(DrawingsRenameReviewPopupComponent, {

@@ -8,20 +8,18 @@ describe('RelationshipStatusCellTemplateComponent', () => {
   const translocoLocaleServiceStub = <any>{
     localizeNumber() {},
   };
-  beforeEach(
-    waitForAsync(() => {
-      TestBed.configureTestingModule({
-        declarations: [RelationshipStatusCellTemplateComponent],
-        providers: [
-          {
-            provide: TranslocoLocaleService,
-            useFactory: () => translocoLocaleServiceStub,
-          },
-        provideZoneChangeDetection()
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      declarations: [RelationshipStatusCellTemplateComponent],
+      providers: [
+        {
+          provide: TranslocoLocaleService,
+          useFactory: () => translocoLocaleServiceStub,
+        },
+        provideZoneChangeDetection(),
       ],
-      }).compileComponents();
-    })
-  );
+    }).compileComponents();
+  }));
 
   describe('getTranslation', () => {
     const cases = [
@@ -116,7 +114,7 @@ describe('RelationshipStatusCellTemplateComponent', () => {
       {
         status: RelationshipStatus.Failed,
         expectedColor: '#ffffff',
-      }
+      },
     ];
 
     cases.forEach((testData) => {

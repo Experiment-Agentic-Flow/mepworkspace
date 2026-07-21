@@ -61,10 +61,7 @@ export const getIsSnapshotSelectionPanelOpen = createSelector(
   (state: AutoRenameState) => state.isSnapshotSelectionPanelOpen
 );
 
-export const getRenameDrawings = createSelector(
-  getAutoRenameState,
-  (state: AutoRenameState) => state.renameDrawings
-);
+export const getRenameDrawings = createSelector(getAutoRenameState, (state: AutoRenameState) => state.renameDrawings);
 
 export const getSelectedDrawingImages = createSelector(
   getAutoRenameState,

@@ -77,7 +77,7 @@ describe('BranchSearchGridConfig', () => {
       expect(options.stateStoring).toMatchObject({
         enabled: true,
         type: 'custom',
-        storageKey: expectedKey
+        storageKey: expectedKey,
       });
     });
 

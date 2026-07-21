@@ -22,10 +22,7 @@ import {
   WorkflowService,
 } from '@hcworkspace/fabui-design/shop-floor/data-access';
 import { extractModusValue } from '@hcworkspace/fabui-design/shared/util';
-import {
-  SettingsShopSetupNavigationService,
-  WorkAreaPanelTab,
-} from './settings-shop-setup-navigation.service';
+import { SettingsShopSetupNavigationService, WorkAreaPanelTab } from './settings-shop-setup-navigation.service';
 
 const ROUTING_CONDITION_OPTIONS = [
   { label: 'Material equals', value: 'material' },
@@ -126,9 +123,7 @@ export class WorkAreaDetailPanelComponent {
   });
 
   readonly availablePoolCheckpoints = computed(() =>
-    this.pool.enabledCheckpoints().filter(
-      (cp) => !this.workflowSteps().some((step) => step.checkpointId === cp.id)
-    )
+    this.pool.enabledCheckpoints().filter((cp) => !this.workflowSteps().some((step) => step.checkpointId === cp.id))
   );
 
   readonly routingRules = computed(() => this.workArea()?.routingRules ?? []);

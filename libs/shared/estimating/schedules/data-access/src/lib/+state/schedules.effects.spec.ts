@@ -1,8 +1,6 @@
 ﻿import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import {
-  ListCategories,
-} from '@hcworkspace/shared/estimating/content/assembly-library/model';
+import { ListCategories } from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
@@ -31,6 +29,7 @@ import { AiDesignationsOrchestrationRequest } from '@hcworkspace/shared/estimati
 import { AssembliesActions } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
 import { AutocountEvents } from '@hcworkspace/shared/estimating/autocount/api';
 import * as SchedulesActions from './schedules.actions';
+import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 
 describe('SchedulesEffects', () => {
   const initialState = {
@@ -102,6 +101,10 @@ describe('SchedulesEffects', () => {
         { provide: AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE, useFactory: () => aiDesignationsSagaHub },
         { provide: EstimatesApi, useFactory: () => estimatesApi },
         { provide: SchedulesFacade, useValue: schedulesFacade },
+        {
+          provide: SharedGraphicalTakeoffApi,
+          useValue: MockService(SharedGraphicalTakeoffApi, { selectionRectangleComplete: jest.fn() }),
+        },
       ],
     });
   });
@@ -144,7 +147,7 @@ describe('SchedulesEffects', () => {
       const guid = Guid.create();
       jest.spyOn(Guid, 'create').mockReturnValue(guid);
 
-      const action = AiDesignationsOrchestratorActions.getAiDesignations({ aiDesignationsRequest});
+      const action = AiDesignationsOrchestratorActions.getAiDesignations({ aiDesignationsRequest });
       actions$ = of(action);
 
       const subject = TestBed.inject(SchedulesEffects);
@@ -173,21 +176,23 @@ describe('SchedulesEffects', () => {
 
   describe('createAiDesignationsAndContentList$', () => {
     it('should call the designations service to start the process of creating designations', () => {
-       const guid = Guid.create();
+      const guid = Guid.create();
       jest.spyOn(Guid, 'create').mockReturnValue(guid);
       const schedulesService = TestBed.inject(SchedulesService);
       jest.spyOn(schedulesService, 'createAiDesignationsAndContentList').mockReturnValue(of(true));
       const action = AiDesignationsOrchestratorActions.createAiDesignationsAndContentList({
         estimateId: 'est-123',
         listCategories: 'cat-a',
-        schedules: [{
-          designations: [
-            { id: 'd-1', description: 'test designation', key: 'A1' },
-            { id: 'd-2', description: 'another designation', key: 'B2' },
-          ],
-          contentList: <any>{ description: 'AI Generated List' },
-          drawingId: 'draw-456',
-        }],
+        schedules: [
+          {
+            designations: [
+              { id: 'd-1', description: 'test designation', key: 'A1' },
+              { id: 'd-2', description: 'another designation', key: 'B2' },
+            ],
+            contentList: <any>{ description: 'AI Generated List' },
+            drawingId: 'draw-456',
+          },
+        ],
       });
 
       actions$ = of(action);
@@ -197,17 +202,21 @@ describe('SchedulesEffects', () => {
       subject.createAiDesignationsAndContentList$.subscribe((result) => emits.push(result));
 
       expect(emits[0]).toEqual(AiDesignationsOrchestratorActions.createAiDesignationsAndContentListStarted());
-      expect(schedulesService.createAiDesignationsAndContentList).toHaveBeenCalledWith([{
-        estimateId: 'est-123',
-        designations: [{ id: 'd-1', description: 'test designation', key: 'A1' }, { id: 'd-2', description: 'another designation', key: 'B2' }],
-        categories: ['cat-a'],
-        description: 'AI Generated List',
-        drawingId: 'draw-456',
-        correlationId: guid.toString(),
-        entityId: 'est-123',
-        parentId: undefined
-      }]);
-
+      expect(schedulesService.createAiDesignationsAndContentList).toHaveBeenCalledWith([
+        {
+          estimateId: 'est-123',
+          designations: [
+            { id: 'd-1', description: 'test designation', key: 'A1' },
+            { id: 'd-2', description: 'another designation', key: 'B2' },
+          ],
+          categories: ['cat-a'],
+          description: 'AI Generated List',
+          drawingId: 'draw-456',
+          correlationId: guid.toString(),
+          entityId: 'est-123',
+          parentId: undefined,
+        },
+      ]);
     });
   });
 
@@ -231,7 +240,7 @@ describe('SchedulesEffects', () => {
       and a createAiDesignationsAndContentListSuccess action if completes successfully`, () => {
       const userId = 'userId';
       const estimateId = '1098765';
-     
+
       const hub: any = {
         on: jest.fn((eventName) => {
           if (eventName === 'CreateAiDesignationsAndContentListSuccess') {
@@ -276,15 +285,17 @@ describe('SchedulesEffects', () => {
       subject.listenToAiDesignationsEvents$.subscribe((result) => emits.push(result));
 
       expect(emits).toEqual([
-        ContentListManagementCommands.listAdded({list: {
-          id: 'list-5678',
-          description: 'AI Generated List',
-          hasChildren: true,
-          isSeeded: false,
-          orderKey: 1,
-          entityId: 'est-123',
-          parentId: null
-        }}),
+        ContentListManagementCommands.listAdded({
+          list: {
+            id: 'list-5678',
+            description: 'AI Generated List',
+            hasChildren: true,
+            isSeeded: false,
+            orderKey: 1,
+            entityId: 'est-123',
+            parentId: null,
+          },
+        }),
         AiDesignationsOrchestratorActions.createAiDesignationsSuccess({
           drawingId: 'Test_1234',
           description: 'AI Generated List',
@@ -366,7 +377,9 @@ describe('SchedulesEffects', () => {
       ];
 
       const schedulesFacade = TestBed.inject(SchedulesFacade);
-      schedulesFacade.aiSchedulesInProgress = signal([{drawingId:'Test_1234', listCategories: ['Estimating:Schedules']}]);
+      schedulesFacade.aiSchedulesInProgress = signal([
+        { drawingId: 'Test_1234', listCategories: ['Estimating:Schedules'] },
+      ]);
 
       const toastService = TestBed.inject(MepToastService);
       const toastSpy = jest.spyOn(toastService, 'success');
@@ -420,7 +433,7 @@ describe('SchedulesEffects', () => {
             name: 'Schedule 1',
             designations: [{ id: 'A1', description: 'Des 1', key: 'A1' }],
           },
-          listCategories: ['Estimating:Schedules']
+          listCategories: ['Estimating:Schedules'],
         }),
         expect.objectContaining({ type: '@ngrx/signalr/startHub' }),
       ]);
@@ -508,7 +521,9 @@ describe('SchedulesEffects', () => {
       ];
 
       const schedulesFacade = TestBed.inject(SchedulesFacade);
-      schedulesFacade.aiSchedulesInProgress = signal([{drawingId:'Test_1234',  listCategories: ['Estimating:Schedules']}]);
+      schedulesFacade.aiSchedulesInProgress = signal([
+        { drawingId: 'Test_1234', listCategories: ['Estimating:Schedules'] },
+      ]);
 
       const toastService = TestBed.inject(MepToastService);
       const toastSpy = jest.spyOn(toastService, 'error');
@@ -582,7 +597,9 @@ describe('SchedulesEffects', () => {
       ];
 
       const schedulesFacade = TestBed.inject(SchedulesFacade);
-      schedulesFacade.aiSchedulesInProgress = signal([{drawingId:'Test_1234',  listCategories: ['Estimating:Schedules']}]);
+      schedulesFacade.aiSchedulesInProgress = signal([
+        { drawingId: 'Test_1234', listCategories: ['Estimating:Schedules'] },
+      ]);
 
       schedulesFacade.aiSelectedDrawing = signal({
         id: '1',
@@ -640,7 +657,7 @@ describe('SchedulesEffects', () => {
             designations: [{ description: 'Des 1' }],
             drawingId: 'Test_1234',
           },
-          listCategories: ['Estimating:Schedules']
+          listCategories: ['Estimating:Schedules'],
         }),
         expect.objectContaining({ type: '@ngrx/signalr/startHub' }),
       ]);
@@ -662,8 +679,9 @@ describe('SchedulesEffects', () => {
       ];
 
       const schedulesFacade = TestBed.inject(SchedulesFacade);
-      schedulesFacade.aiSchedulesInProgress = signal([{drawingId:'Test_1234',  listCategories: ['Estimating:Schedules']}]);
-
+      schedulesFacade.aiSchedulesInProgress = signal([
+        { drawingId: 'Test_1234', listCategories: ['Estimating:Schedules'] },
+      ]);
 
       const toastService = TestBed.inject(MepToastService);
       const toastSpy = jest.spyOn(toastService, 'success');
@@ -714,10 +732,10 @@ describe('SchedulesEffects', () => {
           aiSchedule: <any>{
             id: '1',
             name: 'Schedule 1',
-            designations: [{ id: null, description: 'Des 1',  key: null }],
+            designations: [{ id: null, description: 'Des 1', key: null }],
             drawingId: 'Test_1234',
           },
-          listCategories: ['Estimating:Schedules']
+          listCategories: ['Estimating:Schedules'],
         }),
         expect.objectContaining({ type: '@ngrx/signalr/startHub' }),
       ]);
@@ -730,7 +748,9 @@ describe('SchedulesEffects', () => {
       const estimateId = '1098765';
 
       const schedulesFacade = TestBed.inject(SchedulesFacade);
-      schedulesFacade.aiSchedulesInProgress = signal([{drawingId:'Test_1234',  listCategories: ['Estimating:Schedules']}]);
+      schedulesFacade.aiSchedulesInProgress = signal([
+        { drawingId: 'Test_1234', listCategories: ['Estimating:Schedules'] },
+      ]);
 
       schedulesFacade.aiSelectedDrawing = signal({
         id: '1',
@@ -864,7 +884,7 @@ describe('SchedulesEffects', () => {
             return of({
               correlationId: 'corr-9999',
               description: 'Failed Schedule',
-              errorMessage: 'Database connection failed'
+              errorMessage: 'Database connection failed',
             });
           } else {
             return EMPTY;
@@ -900,7 +920,7 @@ describe('SchedulesEffects', () => {
         AiDesignationsOrchestratorActions.createAiDesignationsFailed({
           correlationId: 'corr-9999',
           description: 'Failed Schedule',
-          errorMessage: 'Database connection failed'
+          errorMessage: 'Database connection failed',
         }),
         expect.objectContaining({ type: '@ngrx/signalr/startHub' }),
       ]);
@@ -937,12 +957,20 @@ describe('SchedulesEffects', () => {
         listCategories: ['Estimating:Schedules', 'Estimating:Designations'],
       });
       const c1 = ContentListManagementEvents.checkListExistsComplete({
-        description: 'Schedule 1', categories: ['Estimating:Schedules'], exists: false,
-        parentId: null, entityId: '1098765', requestId: 'Test_1234',
+        description: 'Schedule 1',
+        categories: ['Estimating:Schedules'],
+        exists: false,
+        parentId: null,
+        entityId: '1098765',
+        requestId: 'Test_1234',
       });
       const c2 = ContentListManagementEvents.checkListExistsComplete({
-        description: 'Schedule 1', categories: ['Estimating:Designations'], exists: false,
-        parentId: null, entityId: '1098765', requestId: 'Test_1234',
+        description: 'Schedule 1',
+        categories: ['Estimating:Designations'],
+        exists: false,
+        parentId: null,
+        entityId: '1098765',
+        requestId: 'Test_1234',
       });
       actions$ = of(action, c1, c2);
 
@@ -951,14 +979,24 @@ describe('SchedulesEffects', () => {
       subject.getAiDesignationsReturned$.subscribe();
 
       // Assert
-      expect(storeSpy).toHaveBeenCalledWith(ContentListManagementCommands.checkListExists({
-        description: 'Schedule 1', categories: ['Estimating:Schedules'],
-        entityId: '1098765', parentId: null, requestId: 'Test_1234',
-      }));
-      expect(storeSpy).toHaveBeenCalledWith(ContentListManagementCommands.checkListExists({
-        description: 'Schedule 1', categories: ['Estimating:Designations'],
-        entityId: '1098765', parentId: null, requestId: 'Test_1234',
-      }));
+      expect(storeSpy).toHaveBeenCalledWith(
+        ContentListManagementCommands.checkListExists({
+          description: 'Schedule 1',
+          categories: ['Estimating:Schedules'],
+          entityId: '1098765',
+          parentId: null,
+          requestId: 'Test_1234',
+        })
+      );
+      expect(storeSpy).toHaveBeenCalledWith(
+        ContentListManagementCommands.checkListExists({
+          description: 'Schedule 1',
+          categories: ['Estimating:Designations'],
+          entityId: '1098765',
+          parentId: null,
+          requestId: 'Test_1234',
+        })
+      );
     });
 
     it('should use empty string as description when schedule name is null', () => {
@@ -970,8 +1008,12 @@ describe('SchedulesEffects', () => {
         listCategories: ['Estimating:Schedules'],
       });
       const response = ContentListManagementEvents.checkListExistsComplete({
-        description: '', categories: ['Estimating:Schedules'], exists: false,
-        parentId: null, entityId: '1098765', requestId: 'Test_1234',
+        description: '',
+        categories: ['Estimating:Schedules'],
+        exists: false,
+        parentId: null,
+        entityId: '1098765',
+        requestId: 'Test_1234',
       });
       actions$ = of(action, response);
 
@@ -980,10 +1022,15 @@ describe('SchedulesEffects', () => {
       subject.getAiDesignationsReturned$.subscribe();
 
       // Assert
-      expect(storeSpy).toHaveBeenCalledWith(ContentListManagementCommands.checkListExists({
-        description: '', categories: ['Estimating:Schedules'],
-        entityId: '1098765', parentId: null, requestId: 'Test_1234',
-      }));
+      expect(storeSpy).toHaveBeenCalledWith(
+        ContentListManagementCommands.checkListExists({
+          description: '',
+          categories: ['Estimating:Schedules'],
+          entityId: '1098765',
+          parentId: null,
+          requestId: 'Test_1234',
+        })
+      );
     });
 
     it('should emit getAiDesignationsSuccess with original name when list does not exist and no pending match', () => {
@@ -994,8 +1041,12 @@ describe('SchedulesEffects', () => {
         listCategories: ['Estimating:Schedules'],
       });
       const response = ContentListManagementEvents.checkListExistsComplete({
-        description: 'Schedule 1', categories: ['Estimating:Schedules'], exists: false,
-        parentId: null, entityId: '1098765', requestId: 'Test_1234',
+        description: 'Schedule 1',
+        categories: ['Estimating:Schedules'],
+        exists: false,
+        parentId: null,
+        entityId: '1098765',
+        requestId: 'Test_1234',
       });
       actions$ = of(action, response);
 
@@ -1005,11 +1056,39 @@ describe('SchedulesEffects', () => {
       subject.getAiDesignationsReturned$.subscribe((result) => emits.push(result));
 
       // Assert
-      expect(emits[0]).toEqual(SchedulesActions.getAiDesignationsSuccess({
-        listName: 'Schedule 1',
-        scheduleId: 'schedule-123',
-        drawingId: 'Test_1234',
-      }));
+      expect(emits[0]).toEqual(
+        SchedulesActions.getAiDesignationsSuccess({
+          listName: 'Schedule 1',
+          scheduleId: 'schedule-123',
+          drawingId: 'Test_1234',
+        })
+      );
+    });
+
+    it('should call selectionRectangleComplete on the facade with the resolved listName and current schedule id', () => {
+      // Arrange
+      const sharedGraphicalTakeoffApi = TestBed.inject(SharedGraphicalTakeoffApi);
+      const aiSchedule = <any>{ id: '1', name: 'Schedule 1', drawingId: 'Test_1234' };
+      const action = AiDesignationsOrchestratorActions.getAiDesignationsReturned({
+        aiSchedule,
+        listCategories: ['Estimating:Schedules'],
+      });
+      const response = ContentListManagementEvents.checkListExistsComplete({
+        description: 'Schedule 1',
+        categories: ['Estimating:Schedules'],
+        exists: false,
+        parentId: null,
+        entityId: '1098765',
+        requestId: 'Test_1234',
+      });
+      actions$ = of(action, response);
+
+      // Act
+      const subject = TestBed.inject(SchedulesEffects);
+      subject.getAiDesignationsReturned$.subscribe();
+
+      // Assert
+      expect(sharedGraphicalTakeoffApi.selectionRectangleComplete).toHaveBeenCalledWith('Schedule 1', 'schedule-123');
     });
 
     it('should emit getAiDesignationsSuccess with timestamp when list exists in content lists', () => {
@@ -1020,8 +1099,12 @@ describe('SchedulesEffects', () => {
         listCategories: ['Estimating:Schedules'],
       });
       const response = ContentListManagementEvents.checkListExistsComplete({
-        description: 'Schedule 1', categories: ['Estimating:Schedules'], exists: true,
-        parentId: null, entityId: '1098765', requestId: 'Test_1234',
+        description: 'Schedule 1',
+        categories: ['Estimating:Schedules'],
+        exists: true,
+        parentId: null,
+        entityId: '1098765',
+        requestId: 'Test_1234',
       });
       actions$ = of(action, response);
 
@@ -1031,11 +1114,13 @@ describe('SchedulesEffects', () => {
       subject.getAiDesignationsReturned$.subscribe((result) => emits.push(result));
 
       // Assert
-      expect(emits[0]).toEqual(SchedulesActions.getAiDesignationsSuccess({
-        listName: `Schedule 1_${MOCK_FORMATTED_DATE}`,
-        scheduleId: 'schedule-123',
-        drawingId: 'Test_1234',
-      }));
+      expect(emits[0]).toEqual(
+        SchedulesActions.getAiDesignationsSuccess({
+          listName: `Schedule 1_${MOCK_FORMATTED_DATE}`,
+          scheduleId: 'schedule-123',
+          drawingId: 'Test_1234',
+        })
+      );
     });
 
     it('should emit getAiDesignationsSuccess with timestamp when name matches aiSchedulesPending even if list does not exist', () => {
@@ -1051,8 +1136,12 @@ describe('SchedulesEffects', () => {
         listCategories: ['Estimating:Schedules'],
       });
       const response = ContentListManagementEvents.checkListExistsComplete({
-        description: 'Schedule 1', categories: ['Estimating:Schedules'], exists: false,
-        parentId: null, entityId: '1098765', requestId: 'Test_1234',
+        description: 'Schedule 1',
+        categories: ['Estimating:Schedules'],
+        exists: false,
+        parentId: null,
+        entityId: '1098765',
+        requestId: 'Test_1234',
       });
       actions$ = of(action, response);
 
@@ -1062,11 +1151,13 @@ describe('SchedulesEffects', () => {
       subject.getAiDesignationsReturned$.subscribe((result) => emits.push(result));
 
       // Assert
-      expect(emits[0]).toEqual(SchedulesActions.getAiDesignationsSuccess({
-        listName: `Schedule 1_${MOCK_FORMATTED_DATE}`,
-        scheduleId: 'schedule-123',
-        drawingId: 'Test_1234',
-      }));
+      expect(emits[0]).toEqual(
+        SchedulesActions.getAiDesignationsSuccess({
+          listName: `Schedule 1_${MOCK_FORMATTED_DATE}`,
+          scheduleId: 'schedule-123',
+          drawingId: 'Test_1234',
+        })
+      );
     });
 
     it('should emit getAiDesignationsSuccess with timestamp when both content list exists and schedule name is in aiSchedulesPending', () => {
@@ -1082,8 +1173,12 @@ describe('SchedulesEffects', () => {
         listCategories: ['Estimating:Schedules'],
       });
       const response = ContentListManagementEvents.checkListExistsComplete({
-        description: 'Schedule 1', categories: ['Estimating:Schedules'], exists: true,
-        parentId: null, entityId: '1098765', requestId: 'Test_1234',
+        description: 'Schedule 1',
+        categories: ['Estimating:Schedules'],
+        exists: true,
+        parentId: null,
+        entityId: '1098765',
+        requestId: 'Test_1234',
       });
       actions$ = of(action, response);
 
@@ -1093,11 +1188,13 @@ describe('SchedulesEffects', () => {
       subject.getAiDesignationsReturned$.subscribe((result) => emits.push(result));
 
       // Assert
-      expect(emits[0]).toEqual(SchedulesActions.getAiDesignationsSuccess({
-        listName: `Schedule 1_${MOCK_FORMATTED_DATE}`,
-        scheduleId: 'schedule-123',
-        drawingId: 'Test_1234',
-      }));
+      expect(emits[0]).toEqual(
+        SchedulesActions.getAiDesignationsSuccess({
+          listName: `Schedule 1_${MOCK_FORMATTED_DATE}`,
+          scheduleId: 'schedule-123',
+          drawingId: 'Test_1234',
+        })
+      );
     });
 
     it('should not emit when checkListExistsComplete is for a different requestId', () => {
@@ -1112,14 +1209,22 @@ describe('SchedulesEffects', () => {
       const emits = [];
       subject.getAiDesignationsReturned$.subscribe((result) => emits.push(result));
 
-      actionsSubject.next(AiDesignationsOrchestratorActions.getAiDesignationsReturned({
-        aiSchedule,
-        listCategories: ['Estimating:Schedules'],
-      }));
-      actionsSubject.next(ContentListManagementEvents.checkListExistsComplete({
-        description: 'Schedule 1', categories: ['Estimating:Schedules'], exists: false,
-        parentId: null, entityId: '1098765', requestId: 'DIFFERENT_REQUEST_ID',
-      }));
+      actionsSubject.next(
+        AiDesignationsOrchestratorActions.getAiDesignationsReturned({
+          aiSchedule,
+          listCategories: ['Estimating:Schedules'],
+        })
+      );
+      actionsSubject.next(
+        ContentListManagementEvents.checkListExistsComplete({
+          description: 'Schedule 1',
+          categories: ['Estimating:Schedules'],
+          exists: false,
+          parentId: null,
+          entityId: '1098765',
+          requestId: 'DIFFERENT_REQUEST_ID',
+        })
+      );
 
       // Assert — inner take(1) never fired (no matching requestId), so no emission
       expect(emits.length).toEqual(0);
@@ -1137,14 +1242,22 @@ describe('SchedulesEffects', () => {
       const emits = [];
       subject.getAiDesignationsReturned$.subscribe((result) => emits.push(result));
 
-      actionsSubject.next(AiDesignationsOrchestratorActions.getAiDesignationsReturned({
-        aiSchedule,
-        listCategories: ['Estimating:Schedules'],
-      }));
-      actionsSubject.next(ContentListManagementEvents.checkListExistsComplete({
-        description: 'Schedule 1', categories: ['Estimating:Schedules'], exists: false,
-        parentId: null, entityId: '0000000', requestId: 'Test_1234',
-      }));
+      actionsSubject.next(
+        AiDesignationsOrchestratorActions.getAiDesignationsReturned({
+          aiSchedule,
+          listCategories: ['Estimating:Schedules'],
+        })
+      );
+      actionsSubject.next(
+        ContentListManagementEvents.checkListExistsComplete({
+          description: 'Schedule 1',
+          categories: ['Estimating:Schedules'],
+          exists: false,
+          parentId: null,
+          entityId: '0000000',
+          requestId: 'Test_1234',
+        })
+      );
 
       // Assert — inner take(1) never fired (no matching entityId), so no emission
       expect(emits.length).toEqual(0);
@@ -1296,9 +1409,7 @@ describe('SchedulesEffects', () => {
       subject.loadSchedules$.subscribe((result) => emits.push(result));
 
       // Assert
-      expect(emits[0].schedules[0].designations).toEqual([
-        { id: 'a-1', key: 'A1', description: 'Has key' },
-      ]);
+      expect(emits[0].schedules[0].designations).toEqual([{ id: 'a-1', key: 'A1', description: 'Has key' }]);
     });
 
     it('should exclude schedules with no designations after filtering out assemblies with falsy keys', () => {
@@ -1334,9 +1445,9 @@ describe('SchedulesEffects', () => {
       // Arrange
       const loadedLists = [{ id: 'list-1', description: 'Schedule 1' }];
       // Assembly has a valid key so the schedule is not filtered out, but scheduleCategory is absent → category defaults to ''
-      jest.spyOn(schedulesService, 'getAiDesignationsByListIds').mockReturnValue(
-        of([{ id: 'a-1', listId: 'list-1', key: 'K1', description: 'Desc' }])
-      );
+      jest
+        .spyOn(schedulesService, 'getAiDesignationsByListIds')
+        .mockReturnValue(of([{ id: 'a-1', listId: 'list-1', key: 'K1', description: 'Desc' }]));
       const success = ContentListManagementEvents.expandedListsLoadedSuccess({ loadedLists });
       actions$ = of(
         SchedulesActions.loadSchedules({ listCategories: [['Estimating:Schedules']], estimateId: '123' }),
@@ -1387,10 +1498,12 @@ describe('SchedulesEffects', () => {
       subject.loadSchedules$.subscribe();
 
       // Act
-      actionsSubject.next(SchedulesActions.loadSchedules({
-        listCategories: [['Estimating:Schedules'], ['Estimating:Designations']],
-        estimateId: '456',
-      }));
+      actionsSubject.next(
+        SchedulesActions.loadSchedules({
+          listCategories: [['Estimating:Schedules'], ['Estimating:Designations']],
+          estimateId: '456',
+        })
+      );
       actionsSubject.next(ContentListManagementEvents.expandedListsLoadedSuccess({ loadedLists: [] }));
       actionsSubject.next(ContentListManagementEvents.expandedListsLoadedSuccess({ loadedLists: [] }));
 
@@ -1413,16 +1526,22 @@ describe('SchedulesEffects', () => {
       subject.loadSchedules$.subscribe();
 
       // Act
-      actionsSubject.next(SchedulesActions.loadSchedules({
-        listCategories: [['Estimating:Schedules'], ['Estimating:Designations']],
-        estimateId: '123',
-      }));
-      actionsSubject.next(ContentListManagementEvents.expandedListsLoadedSuccess({
-        loadedLists: [{ id: 'list-1', description: 'Schedule A' }],
-      }));
-      actionsSubject.next(ContentListManagementEvents.expandedListsLoadedSuccess({
-        loadedLists: [{ id: 'list-2', description: 'Schedule B' }],
-      }));
+      actionsSubject.next(
+        SchedulesActions.loadSchedules({
+          listCategories: [['Estimating:Schedules'], ['Estimating:Designations']],
+          estimateId: '123',
+        })
+      );
+      actionsSubject.next(
+        ContentListManagementEvents.expandedListsLoadedSuccess({
+          loadedLists: [{ id: 'list-1', description: 'Schedule A' }],
+        })
+      );
+      actionsSubject.next(
+        ContentListManagementEvents.expandedListsLoadedSuccess({
+          loadedLists: [{ id: 'list-2', description: 'Schedule B' }],
+        })
+      );
 
       // Assert
       expect(schedulesService.getAiDesignationsByListIds).toHaveBeenCalledWith(['list-1', 'list-2']);
@@ -1445,16 +1564,22 @@ describe('SchedulesEffects', () => {
       subject.loadSchedules$.subscribe((result) => emits.push(result));
 
       // Act
-      actionsSubject.next(SchedulesActions.loadSchedules({
-        listCategories: [['Estimating:Schedules'], ['Estimating:Designations']],
-        estimateId: '123',
-      }));
-      actionsSubject.next(ContentListManagementEvents.expandedListsLoadedSuccess({
-        loadedLists: [{ id: 'list-1', description: 'Schedule A' }],
-      }));
-      actionsSubject.next(ContentListManagementEvents.expandedListsLoadedSuccess({
-        loadedLists: [{ id: 'list-2', description: 'Designation B' }],
-      }));
+      actionsSubject.next(
+        SchedulesActions.loadSchedules({
+          listCategories: [['Estimating:Schedules'], ['Estimating:Designations']],
+          estimateId: '123',
+        })
+      );
+      actionsSubject.next(
+        ContentListManagementEvents.expandedListsLoadedSuccess({
+          loadedLists: [{ id: 'list-1', description: 'Schedule A' }],
+        })
+      );
+      actionsSubject.next(
+        ContentListManagementEvents.expandedListsLoadedSuccess({
+          loadedLists: [{ id: 'list-2', description: 'Designation B' }],
+        })
+      );
 
       // Assert
       expect(emits.length).toBe(1);
@@ -1473,10 +1598,12 @@ describe('SchedulesEffects', () => {
       subject.loadSchedules$.subscribe((result) => emits.push(result));
 
       // Act
-      actionsSubject.next(SchedulesActions.loadSchedules({
-        listCategories: [['Estimating:Schedules'], ['Estimating:Designations']],
-        estimateId: '123',
-      }));
+      actionsSubject.next(
+        SchedulesActions.loadSchedules({
+          listCategories: [['Estimating:Schedules'], ['Estimating:Designations']],
+          estimateId: '123',
+        })
+      );
       // takeUntil triggers on failure â†’ reduce fires with [] â†’ loadSchedulesSuccess({ schedules: [] })
       actionsSubject.next(ContentListManagementEvents.listsLoadedFailure());
 
@@ -1488,9 +1615,11 @@ describe('SchedulesEffects', () => {
       // Arrange
       const loadedLists = [{ id: 'list-abc', description: 'My Schedule' }];
       // Provide an assembly so the schedule is not filtered out by designations.length > 0
-      jest.spyOn(schedulesService, 'getAiDesignationsByListIds').mockReturnValue(
-        of([{ id: 'a-1', listId: 'list-abc', key: 'K1', description: 'Desc', scheduleCategory: 'Cat' }])
-      );
+      jest
+        .spyOn(schedulesService, 'getAiDesignationsByListIds')
+        .mockReturnValue(
+          of([{ id: 'a-1', listId: 'list-abc', key: 'K1', description: 'Desc', scheduleCategory: 'Cat' }])
+        );
       const success = ContentListManagementEvents.expandedListsLoadedSuccess({ loadedLists });
       actions$ = of(
         SchedulesActions.loadSchedules({ listCategories: [['Estimating:Schedules']], estimateId: '123' }),
@@ -1517,10 +1646,12 @@ describe('SchedulesEffects', () => {
       subject.loadSchedules$.subscribe((result) => emits.push(result));
 
       // Act
-      actionsSubject.next(SchedulesActions.loadSchedules({
-        listCategories: [['Estimating:Schedules']],
-        estimateId: '123',
-      }));
+      actionsSubject.next(
+        SchedulesActions.loadSchedules({
+          listCategories: [['Estimating:Schedules']],
+          estimateId: '123',
+        })
+      );
       // filter(loadingInProgress=false) blocks expandedListsLoadedSuccess â†’ take(1) never fires â†’ reduce never fires
       actionsSubject.next(ContentListManagementEvents.expandedListsLoadedSuccess({ loadedLists: [] }));
 
@@ -1573,6 +1704,4 @@ describe('SchedulesEffects', () => {
       expect(emits).toEqual([SchedulesActions.deleteAllSchedules()]);
     });
   });
-
 });
-

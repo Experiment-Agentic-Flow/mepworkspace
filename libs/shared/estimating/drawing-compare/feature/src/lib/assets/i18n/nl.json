@@ -17,7 +17,7 @@
     "color": "Kleur",
     "hide": "Verbergen",
     "transparency": "Transparantie"
-    },
+  },
   "exportOverlayPopup": {
     "title": "Overlay exporteren",
     "description": "Hieronder vindt u een lijst met alle overlays in deze job, selecteer één of meerdere overlays om te exporteren.",
@@ -55,10 +55,6 @@
     "manualAlign": "Handmatig uitlijnen",
     "doneButton": "Klaar"
   },
-  "drawingNewVersion": {
-    "toastContent": "Van deze tekening is onlangs een versie gemaakt. Wilt u deze vergelijken met de vorige versie en uw kwantificaties aanpassen?",
-    "compareButton": "Vergelijken"
-  },
   "overlayCanvasControls": {
     "dimensionsAndRotation": "Afmetingen en rotatie",
     "overlayColors": "Overlay kleuren"
@@ -90,4 +86,3 @@
     "versusAbbreviation": "vs."
   }
 }
-

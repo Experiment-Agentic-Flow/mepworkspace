@@ -1,4 +1,14 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, computed, effect, inject, input, output, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   ModusWcButtonComponent,
@@ -77,9 +87,7 @@ export class WorkPackageCardComponent {
     () => this.isSiblingHighlightedInput() || this.boardHighlight.isHighlighted(this.liveWorkPackage())
   );
 
-  readonly showFocusedHighlight = computed(
-    () => this.boardHighlight.isFocused(this.liveWorkPackage())
-  );
+  readonly showFocusedHighlight = computed(() => this.boardHighlight.isFocused(this.liveWorkPackage()));
 
   readonly isBoardHighlightTrigger = computed(() => this.compact() && !this.showCheckbox());
 
@@ -103,9 +111,7 @@ export class WorkPackageCardComponent {
     return idx >= 0 ? idx : 0;
   });
 
-  readonly splitPortionLabel = computed(
-    () => `${this.splitSiblingIndex() + 1}/${this.splitSiblingCount()}`
-  );
+  readonly splitPortionLabel = computed(() => `${this.splitSiblingIndex() + 1}/${this.splitSiblingCount()}`);
 
   readonly isSplitWP = computed(() => !!this.workPackage().isSplit);
 
@@ -193,9 +199,7 @@ export class WorkPackageCardComponent {
   /** Get work area names for display on the card */
   get workAreaNames(): string[] {
     const wp = this.workPackage();
-    return (wp?.workAreaSlugs ?? []).map(
-      (slug) => this.shopStructure.getWorkAreaName(slug)
-    );
+    return (wp?.workAreaSlugs ?? []).map((slug) => this.shopStructure.getWorkAreaName(slug));
   }
 
   get displayWorkshopTags(): string[] {

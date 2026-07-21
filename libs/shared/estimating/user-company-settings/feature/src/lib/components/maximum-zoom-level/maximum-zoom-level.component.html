@@ -1,19 +1,23 @@
 <div id="maximumZoomLevelContainer" *transloco="let t; read: 'settings.canvasMaximumZoomSettings'">
-  <h3>
-    {{ t('maximumZoomLevel') }}
-    <hr />
-  </h3>
-
-  <div class="maximum-zoom-slider-container">
-    <input
-      id="maximumZoomLevelSlider"
-      type="range"
-      [min]="5"
-      [max]="12"
-      [(ngModel)]="value"
-      (change)="onZoomChanged($event.target.value)"
-    />
-    <div class="label-font">{{ value() * 100 }}%</div>
+  <div class="maximum-zoom-level-card">
+    <label class="max-zoom-level-card-header">
+      {{ t('maximumZoomLevel') }}
+    </label>
+    <div class="maximum-zoom-slider-container">
+      <input
+        id="maximumZoomLevelSlider"
+        type="range"
+        [min]="5"
+        [max]="12"
+        [style.--slider-progress]="((value() - 5) / 7) * 100 + '%'"
+        [(ngModel)]="value"
+        (change)="onZoomChanged($event.target.value)"
+      />
+      <div class="label-font">{{ value() * 100 }}%</div>
+    </div>
+    <div class="warning-container">
+      <img src="assets/estimation/images/info-grey.svg" alt="" class="warning-icon" />
+      <p class="warning">{{ t('maximumZoomLevelWarning') }}</p>
+    </div>
   </div>
-  <p class="warning">{{ t('maximumZoomLevelWarning') }}</p>
 </div>

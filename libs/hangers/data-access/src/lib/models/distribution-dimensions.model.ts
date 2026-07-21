@@ -1,4 +1,4 @@
 export interface DistributionDimensions {
-    diameter: number;
-    maxHangersDistance: number;
+  diameter: number;
+  maxHangersDistance: number;
 }

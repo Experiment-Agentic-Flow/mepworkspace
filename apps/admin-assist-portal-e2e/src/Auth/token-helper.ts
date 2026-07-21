@@ -1,4 +1,4 @@
-import * as fs from "fs";
+import * as fs from 'fs';
 
 /**
  * Shape of a single localStorage entry in a Playwright storageState JSON.
@@ -22,20 +22,20 @@ interface StorageState {
  * The localStorage key that holds the authentication state object written by
  * the app's `mepauthenticate` library.
  */
-const AUTH_STATE_KEY = "mepauthenticate";
+const AUTH_STATE_KEY = 'mepauthenticate';
 
 /**
  * The localStorage key that holds the projects state object, which includes
  * the Connect license id for the authenticated user's account.
  */
-const PROJECTS_STATE_KEY = "projects";
+const PROJECTS_STATE_KEY = 'projects';
 
 /**
  * The localStorage key holding the authenticated user's app-wide settings —
  * region, industry, and tenant id — written by the HCUI app once the user
  * first lands on /projects.
  */
-const APPLICATION_SETTINGS_KEY = "applicationSettings";
+const APPLICATION_SETTINGS_KEY = 'applicationSettings';
 
 /**
  * Default industry assumed when the user's `applicationSettings.industry`
@@ -44,7 +44,7 @@ const APPLICATION_SETTINGS_KEY = "applicationSettings";
  * a safe assumption for ad-hoc credential overrides; CI runs that
  * routinely cross industries should set the env var explicitly.
  */
-const DEFAULT_INDUSTRY = "Electrical";
+const DEFAULT_INDUSTRY = 'Electrical';
 
 /**
  * Reads, parses, and returns a Playwright storageState JSON file.
@@ -60,7 +60,7 @@ function readStorageState(storageStatePath: string): StorageState {
     );
   }
   try {
-    return JSON.parse(fs.readFileSync(storageStatePath, "utf-8")) as StorageState;
+    return JSON.parse(fs.readFileSync(storageStatePath, 'utf-8')) as StorageState;
   } catch (e) {
     throw new Error(
       `[token-helper] Failed to parse storageState at "${storageStatePath}": ` +
@@ -83,9 +83,7 @@ export function extractBearerToken(storageStatePath: string): string {
   const state = readStorageState(storageStatePath);
 
   for (const origin of state.origins ?? []) {
-    const entry = (origin.localStorage ?? []).find(
-      (item) => item.name === AUTH_STATE_KEY
-    );
+    const entry = (origin.localStorage ?? []).find((item) => item.name === AUTH_STATE_KEY);
     if (!entry?.value) continue;
 
     let parsed: { token?: { accessToken?: string } };
@@ -132,9 +130,7 @@ export function extractIdToken(storageStatePath: string): string {
   const state = readStorageState(storageStatePath);
 
   for (const origin of state.origins ?? []) {
-    const entry = (origin.localStorage ?? []).find(
-      (item) => item.name === AUTH_STATE_KEY
-    );
+    const entry = (origin.localStorage ?? []).find((item) => item.name === AUTH_STATE_KEY);
     if (!entry?.value) continue;
 
     let parsed: { token?: { idToken?: string } };
@@ -176,9 +172,7 @@ export function extractDisplayName(storageStatePath: string): string {
   const state = readStorageState(storageStatePath);
 
   for (const origin of state.origins ?? []) {
-    const entry = (origin.localStorage ?? []).find(
-      (item) => item.name === AUTH_STATE_KEY
-    );
+    const entry = (origin.localStorage ?? []).find((item) => item.name === AUTH_STATE_KEY);
     if (!entry?.value) continue;
 
     let parsed: { token?: { name?: string } };
@@ -218,9 +212,7 @@ export function readTokenExpiry(storageStatePath: string): Date | null {
     return null;
   }
   for (const origin of state.origins ?? []) {
-    const entry = (origin.localStorage ?? []).find(
-      (item) => item.name === AUTH_STATE_KEY
-    );
+    const entry = (origin.localStorage ?? []).find((item) => item.name === AUTH_STATE_KEY);
     if (!entry?.value) continue;
     try {
       const parsed = JSON.parse(entry.value) as { token?: { expires?: string } };
@@ -250,9 +242,7 @@ export function readConnectLicenseId(storageStatePath: string): string {
   const state = readStorageState(storageStatePath);
 
   for (const origin of state.origins ?? []) {
-    const entry = (origin.localStorage ?? []).find(
-      (item) => item.name === PROJECTS_STATE_KEY
-    );
+    const entry = (origin.localStorage ?? []).find((item) => item.name === PROJECTS_STATE_KEY);
     if (!entry?.value) continue;
 
     let parsed: { connectLicenseId?: string };
@@ -307,15 +297,11 @@ export interface IUserApplicationSettings {
  * @throws If the file does not exist, the key is absent, or
  *   region/tenant cannot be located inside the parsed value.
  */
-export function readUserApplicationSettings(
-  storageStatePath: string
-): IUserApplicationSettings {
+export function readUserApplicationSettings(storageStatePath: string): IUserApplicationSettings {
   const state = readStorageState(storageStatePath);
 
   for (const origin of state.origins ?? []) {
-    const entry = (origin.localStorage ?? []).find(
-      (item) => item.name === APPLICATION_SETTINGS_KEY
-    );
+    const entry = (origin.localStorage ?? []).find((item) => item.name === APPLICATION_SETTINGS_KEY);
     if (!entry?.value) continue;
 
     let parsed: {
@@ -342,10 +328,7 @@ export function readUserApplicationSettings(
 
     const inner = parsed?.applicationSettings;
     if (inner?.region && inner?.tenant) {
-      const resolvedIndustry =
-        inner.industry ||
-        process.env.PLAYWRIGHT_OVERRIDE_INDUSTRY ||
-        DEFAULT_INDUSTRY;
+      const resolvedIndustry = inner.industry || process.env.PLAYWRIGHT_OVERRIDE_INDUSTRY || DEFAULT_INDUSTRY;
       if (!inner.industry) {
         console.warn(
           `[token-helper] applicationSettings.industry is null for tenant ` +

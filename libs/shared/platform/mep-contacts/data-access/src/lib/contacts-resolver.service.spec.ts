@@ -50,7 +50,9 @@ describe('ContactsResolverService', () => {
     const contactsResolverService: ContactsResolverService = TestBed.inject(ContactsResolverService);
     const contactsFacadeStub = TestBed.inject(ContactsFacade);
     let hasLoaded = false;
-    contactsResolverService.resolve(<ActivatedRouteSnapshot>{}, <RouterStateSnapshot>{}).subscribe(() => (hasLoaded = true));
+    contactsResolverService
+      .resolve(<ActivatedRouteSnapshot>{}, <RouterStateSnapshot>{})
+      .subscribe(() => (hasLoaded = true));
 
     actions$.next(ContactsActions.loadContactsSuccess({ payload: [] }));
     (contactsFacadeStub.loadedContactsStatus$ as BehaviorSubject<boolean>).next(true);

@@ -12,32 +12,45 @@ describe('LoadConnectionComponent', () => {
   let fixture: ComponentFixture<LoadConnectionComponent>;
   let connectionTypeOptions: SelectionOptions<ElectricalConnectionType> = {
     availableOptions: [
-      { available: true, displayValue: "AcThreePhaseNeutral", value: ElectricalConnectionType.AcThreePhaseNeutral, notAvailableReason: "" },
-      { available: true, displayValue: "AcThreePhase", value: ElectricalConnectionType.AcThreePhase, notAvailableReason: "" },
-      { available: true, displayValue: "AcSinglePhaseNeutral", value: ElectricalConnectionType.AcSinglePhaseNeutral, notAvailableReason: "" }
+      {
+        available: true,
+        displayValue: 'AcThreePhaseNeutral',
+        value: ElectricalConnectionType.AcThreePhaseNeutral,
+        notAvailableReason: '',
+      },
+      {
+        available: true,
+        displayValue: 'AcThreePhase',
+        value: ElectricalConnectionType.AcThreePhase,
+        notAvailableReason: '',
+      },
+      {
+        available: true,
+        displayValue: 'AcSinglePhaseNeutral',
+        value: ElectricalConnectionType.AcSinglePhaseNeutral,
+        notAvailableReason: '',
+      },
     ],
     available: true,
-    notAvailableReason: ''
-  }
+    notAvailableReason: '',
+  };
 
   let loadFacade: Partial<LoadFacade> = {
     connectionType$: of(ElectricalConnectionType.AcThreePhaseNeutral),
     connectionTypeOptions$: of(connectionTypeOptions),
     inputEnabledSignal: signal(true),
-  }
+  };
 
   beforeEach(async () => {
-    
     await TestBed.configureTestingModule({
-      imports: [LoadConnectionComponent,
+      imports: [
+        LoadConnectionComponent,
         TranslocoTestingModule.forRoot({
-          langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }
-        }),],
-      providers: [
-        { provide: LoadFacade, useValue: loadFacade },
-        provideMockStore(),
-        provideZoneChangeDetection()
-      ]
+          langs: { en: {} },
+          translocoConfig: { availableLangs: ['en'], defaultLang: 'en' },
+        }),
+      ],
+      providers: [{ provide: LoadFacade, useValue: loadFacade }, provideMockStore(), provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(LoadConnectionComponent);

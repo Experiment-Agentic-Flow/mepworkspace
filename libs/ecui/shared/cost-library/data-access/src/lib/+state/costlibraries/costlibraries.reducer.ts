@@ -35,7 +35,7 @@ export const initialState: CostLibrariesState = {
   updateError: undefined,
   error: undefined,
   loadError: undefined,
-  updated: undefined
+  updated: undefined,
 };
 
 export function costLibrariesReducer(
@@ -50,7 +50,7 @@ export function costLibrariesReducer(
         deleteError: undefined,
         updateError: undefined,
         error: undefined,
-        loadError: undefined
+        loadError: undefined,
       };
       break;
     }
@@ -60,7 +60,7 @@ export function costLibrariesReducer(
         costLibraryList: action.payload,
         loaded: true,
         loadError: undefined,
-        deleteError: undefined
+        deleteError: undefined,
       };
       break;
     }
@@ -99,7 +99,7 @@ export function costLibrariesReducer(
         ...state,
         costLibraryList: oldLibs,
         deletedLibraryId: action.id,
-        deleteError: undefined
+        deleteError: undefined,
       };
       break;
     }
@@ -107,7 +107,7 @@ export function costLibrariesReducer(
       state = {
         ...state,
         deletedLibraryId: undefined,
-        deleteError: undefined
+        deleteError: undefined,
       };
       break;
     }
@@ -129,7 +129,7 @@ export function costLibrariesReducer(
       state = {
         ...state,
         updateError: action.payload,
-        updated: undefined
+        updated: undefined,
       };
       break;
     }
@@ -139,7 +139,7 @@ export function costLibrariesReducer(
         loadError: undefined,
         deleteError: undefined,
         error: undefined,
-        updateError: undefined
+        updateError: undefined,
       };
       break;
     }

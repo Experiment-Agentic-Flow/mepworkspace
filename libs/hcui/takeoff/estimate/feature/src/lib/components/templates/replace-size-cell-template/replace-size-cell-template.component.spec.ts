@@ -20,7 +20,7 @@ validateDevExtremeLicense();
       [isGroupingApplied]="isGroupingApplied"
     ></mep-replace-size-cell-template>
   </dx-data-grid>`,
-  standalone: false
+  standalone: false,
 })
 class WrapperComponent {
   dataSource = [];
@@ -42,15 +42,18 @@ describe('ReplaceSizeCellTemplateComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        DxDataGridModule, DxTemplateModule, NgSelectModule, FormsModule
+        DxDataGridModule,
+        DxTemplateModule,
+        NgSelectModule,
+        FormsModule,
       ],
       declarations: [ReplaceSizeCellTemplateComponent, WrapperComponent],
       providers: [
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });

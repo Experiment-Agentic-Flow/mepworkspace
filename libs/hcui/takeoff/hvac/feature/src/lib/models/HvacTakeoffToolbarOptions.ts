@@ -1,4 +1,4 @@
 export enum HvacTakeoffToolbarOptions {
   Dimensions = 'dimensions',
-  Takeoff = 'takeoff'
+  Takeoff = 'takeoff',
 }

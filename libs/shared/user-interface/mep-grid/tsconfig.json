@@ -2,7 +2,7 @@
   "extends": "../../../../tsconfig.base.json",
   "compilerOptions": {
     "target": "es2020",
-    "esModuleInterop": true,
+    "esModuleInterop": true
   },
   "files": [],
   "include": [],

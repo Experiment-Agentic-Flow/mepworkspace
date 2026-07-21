@@ -1,16 +1,12 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
-import {
-  SharedContentDistributorManagementDataAccessModule
-} from './shared-content-distributor-management-data-access.module';
+import { SharedContentDistributorManagementDataAccessModule } from './shared-content-distributor-management-data-access.module';
 
 describe('SharedContentDistributorManagementDataAccessModule', () => {
-  beforeEach(
-    waitForAsync(() => {
-      TestBed.configureTestingModule({
-        imports: [SharedContentDistributorManagementDataAccessModule],
-      }).compileComponents();
-    })
-  );
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      imports: [SharedContentDistributorManagementDataAccessModule],
+    }).compileComponents();
+  }));
 
   it('should create', () => {
     expect(SharedContentDistributorManagementDataAccessModule).toBeDefined();

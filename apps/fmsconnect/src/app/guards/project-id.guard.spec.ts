@@ -15,11 +15,11 @@ describe('ProjectIdGuard', () => {
     TestBed.configureTestingModule({
       imports: [RouterTestingModule],
       providers: [
-        ProjectIdGuard, 
-        { 
+        ProjectIdGuard,
+        {
           provide: FmsconnectFacade,
-           useFactory: () => fmsconnectFacade 
-        }
+          useFactory: () => fmsconnectFacade,
+        },
       ],
     });
     guard = TestBed.inject(ProjectIdGuard);
@@ -45,8 +45,8 @@ describe('ProjectIdGuard', () => {
       const projectid = 'test-project-id';
       const explorerConfig = {
         projectId: projectid,
-        folderId: ''
-      }
+        folderId: '',
+      };
       let result = guard.canActivate({ queryParams: { projectid } } as any);
 
       expect(fmsconnectFacade.setExplorerConfig).toHaveBeenCalledWith(explorerConfig);

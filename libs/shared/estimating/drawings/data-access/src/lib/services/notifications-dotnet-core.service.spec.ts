@@ -39,7 +39,7 @@ describe('NotificationsDotnetCoreService', () => {
       idToken: 'idToken',
       roles: [],
     };
-    
+
     authenticateApi = MockService(AuthenticateApi, {
       sessionToken$: of(sessionToken),
     });
@@ -365,6 +365,29 @@ describe('NotificationsDotnetCoreService', () => {
 
       onNotify({
         command: 'drawing.detectedScaleSet',
+        group: 'current-user-id',
+        parameters: {
+          drawingId: 'test-drawing-id',
+          estimateId: 'test-estimate-id',
+        },
+        service: 'MEP.Drawing',
+      });
+    });
+
+    it('should emit drawingClassificationSet notifications', (done) => {
+      notificationsDotnetCoreService.drawingClassificationSet$.pipe(take(1)).subscribe((args) => {
+        expect(args.drawingId).toBe('test-drawing-id');
+        expect(args.estimateId).toBe('test-estimate-id');
+        done();
+      });
+
+      notificationsDotnetCoreService.startConnection();
+
+      const [hubName, onNotify] = (hubConnection.on as jest.Mock).mock.lastCall;
+      expect(hubName).toBe('Notify');
+
+      onNotify({
+        command: 'drawing.classificationSet',
         group: 'current-user-id',
         parameters: {
           drawingId: 'test-drawing-id',

@@ -1,6 +1,21 @@
 ---
 agent: 'Angular Reviewer'
-tools: ['read', 'edit', 'search', 'nx-mcp-server/*', 'agent', 'etools/bitbucket_get-pull-request', 'etools/bitbucket_get-pr-diff', 'etools/bitbucket_get-commits', 'etools/bitbucket_get-pr-activities', 'etools/bitbucket_get-file-content', 'etools/bitbucket_browse-files', 'etools/bitbucket_list-pull-requests', 'execute']
+tools:
+  [
+    'read',
+    'edit',
+    'search',
+    'nx-mcp-server/*',
+    'agent',
+    'etools/bitbucket_get-pull-request',
+    'etools/bitbucket_get-pr-diff',
+    'etools/bitbucket_get-commits',
+    'etools/bitbucket_get-pr-activities',
+    'etools/bitbucket_get-file-content',
+    'etools/bitbucket_browse-files',
+    'etools/bitbucket_list-pull-requests',
+    'execute',
+  ]
 description: 'Analyze and fix pull request feedback based on PR ID from Bitbucket'
 argument-hint: '<PR_ID> [--dry-run] [--skip-tests] [--auto-commit] [--priority=<level>] [-y]'
 ---
@@ -81,18 +96,21 @@ Call the following etools MCP tools in sequence to gather all PR data. Do NOT as
    `etools/bitbucket_get-commits` — project: `MP`, repo: `mepworkspace`, prId: `<PR_ID>`
    → Capture: commit messages and authors
 
-
 ### 2. Analyze Feedback
 
 Classify and prioritize issues:
 
 **Priority Levels**:
+
 - 🔴 **Critical**: Build failures, test failures, security vulnerabilities
-- 🟠 **High**: Architectural violations, forbidden imports, memory leaks
-- 🟡 **Medium**: Code style, complexity issues, missing tests
+- 🟠 **High**: Architectural violations, forbidden imports, memory leaks, **new production class/component/service with no companion `*.spec.ts`**
+- 🟡 **Medium**: Code style, complexity issues, coverage gaps on existing specs
 - 🟢 **Low**: Nitpicks, suggestions, documentation improvements
 
+> **Missing-spec classification**: A **new** exported class/component/service/effect/reducer/facade added in the PR with **no** co-located `*.spec.ts` is a 🟠 **High** issue — it is never demoted to Medium and is not skipped by `--priority=high` or `--priority=critical`. A _coverage gap_ on a class that already has a spec remains 🟡 Medium.
+
 **Issue Categories**:
+
 - **Build Errors**: Compilation failures, missing dependencies
 - **Test Failures**: Failing unit/e2e tests
 - **Lint Issues**: ESLint, Prettier violations
@@ -101,7 +119,7 @@ Classify and prioritize issues:
 - **Angular Patterns**: Non-standalone components, old control flow, missing signals
 - **Performance**: Missing track by, unoptimized subscriptions, memory leaks
 - **Code Quality**: High complexity, deep nesting (>4 levels), missing readonly
-- **Testing**: Missing unit tests, inadequate coverage
+- **Testing**: Missing companion specs for new classes (High), inadequate coverage on existing specs (Medium)
 
 ### 3. Apply Fixes
 
@@ -110,6 +128,7 @@ Execute fixes in priority order. When `--priority=<level>` is set, run only sect
 #### 3.1 Critical Fixes (Automated)
 
 **Build Errors**:
+
 ```bash
 # Check for compilation errors
 npx nx build <affected-project> --verbose
@@ -122,6 +141,7 @@ npx nx graph --affected --base=origin/develop --head=HEAD
 ```
 
 **Test Failures**:
+
 ```bash
 # Run failed tests
 npx nx test <affected-project> --watch=false
@@ -132,6 +152,7 @@ npx nx test <affected-project> --updateSnapshot
 ```
 
 **Security Issues**:
+
 - Replace `bypassSecurityTrust*` with safe alternatives
 - Sanitize user inputs using Angular's `DomSanitizer`
 - Remove exposed secrets/tokens and move them to environment variables
@@ -161,21 +182,34 @@ const API_KEY = environment.apiKey; // set via build-time environment files
 
 #### 3.2 High Priority Fixes
 
+**Missing Companion Specs** (new class without a `*.spec.ts`):
+
+- For every new exported class/component/service/effect/reducer/facade in the PR diff, verify a co-located `*.spec.ts` exists and covers it.
+- If missing, generate it via the Unit Test Generator (`.github/agents/unit-test-generator.agent.md`), following `.github/skills/unit-testing/SKILL.md`, and confirm 100% coverage on the affected project.
+- This item is fixed whenever section 3.2 runs (i.e. `--priority=high` and lower) — it is not gated behind the Medium tier.
+
+```bash
+# Confirm the new class is covered after generating its spec
+npx nx test <affected-project> --coverage --watch=false
+```
+
 **Nx Boundary Violations**:
+
 - Identify forbidden imports using `nx_project_details`
 - Refactor to respect layering rules (ui → util, data-access → util/domain)
 - Move shared logic to appropriate shared libraries
 
 **Angular Pattern Violations**:
+
 ```typescript
 // ❌ Before: Legacy patterns
 @Component({
-  selector: 'mep-example',  // workspace prefix is 'mep-'; never change existing selectors here
+  selector: 'mep-example', // workspace prefix is 'mep-'; never change existing selectors here
   templateUrl: './example.component.html',
 })
 export class ExampleComponent {
   value = signal(0);
-  
+
   ngOnInit() {
     // Imperative logic
   }
@@ -183,14 +217,14 @@ export class ExampleComponent {
 
 // ✅ After: Modern Angular 21+ patterns
 @Component({
-  selector: 'mep-example',  // keep the existing selector unchanged — rename in a separate commit if needed
+  selector: 'mep-example', // keep the existing selector unchanged — rename in a separate commit if needed
   templateUrl: './example.component.html',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ExampleComponent {
   readonly value = signal(0);
-  
+
   constructor() {
     // Use constructor or signals
   }
@@ -198,6 +232,7 @@ export class ExampleComponent {
 ```
 
 **Control Flow Migration**:
+
 ```html
 <!-- ❌ Before: Legacy structural directives -->
 <div *ngIf="items.length > 0">
@@ -205,16 +240,15 @@ export class ExampleComponent {
 </div>
 
 <!-- ✅ After: Modern control flow -->
-@if (items().length > 0) {
-  @for (item of items(); track item.id) {
-    <div>{{ item.name }}</div>
-  }
-}
+@if (items().length > 0) { @for (item of items(); track item.id) {
+<div>{{ item.name }}</div>
+} }
 ```
 
 #### 3.3 Medium Priority Fixes
 
 **Code Style & Formatting**:
+
 ```bash
 # Auto-fix linting issues
 npx nx lint <affected-project> --fix
@@ -224,6 +258,7 @@ npx nx format:write
 ```
 
 **Missing readonly Modifiers**:
+
 ```typescript
 // ❌ Before
 class ExampleService {
@@ -239,6 +274,7 @@ class ExampleService {
 ```
 
 **Reduce Nesting (≤4 levels)**:
+
 ```typescript
 // ❌ Before: Deep nesting
 function process() {
@@ -246,7 +282,8 @@ function process() {
     if (condition2) {
       if (condition3) {
         if (condition4) {
-          if (condition5) { // Level 5 - too deep!
+          if (condition5) {
+            // Level 5 - too deep!
             // logic
           }
         }
@@ -306,34 +343,41 @@ Generate a comprehensive fix report:
 ### Issues Addressed
 
 #### 🔴 Critical (X/Y resolved)
+
 - [x] Build failure in `libs/example/feature` - Fixed missing import
 - [x] Test failure in `ExampleComponent.spec.ts` - Updated mock data
 - [ ] Security: Exposed API key in config - **MANUAL REVIEW REQUIRED**
 
 #### 🟠 High Priority (X/Y resolved)
+
 - [x] Nx boundary violation: `feature` importing from sibling `feature`
 - [x] Missing `standalone: true` in 3 components
 
 #### 🟡 Medium Priority (X/Y resolved)
+
 - [x] ESLint errors: 12 issues fixed
 - [x] Missing `readonly` on 8 class fields
 
 #### 🟢 Low Priority (X/Y resolved)
+
 - [x] Code formatting applied
 - [ ] Missing JSDoc comments - Skipped (low priority)
 
 ### Changes Applied
 
 **Modified Files**: 14
+
 - `libs/example/feature/src/lib/example.component.ts`
 - `libs/example/data-access/src/lib/example.service.ts`
 - ...
 
 **Tests Updated**: 3
+
 - `example.component.spec.ts`
 - `example.service.spec.ts`
 
 **Verification Results**:
+
 - ✅ Build: Passing
 - ✅ Tests: 127 passed
 - ✅ Lint: No errors
@@ -341,7 +385,7 @@ Generate a comprehensive fix report:
 
 ### Remaining Issues
 
-1. **Manual Review Required**: 
+1. **Manual Review Required**:
    - Security: Line 42 in `config.ts` contains potential secret
    - Architecture: Consider extracting shared logic to `libs/shared/util`
 
@@ -352,9 +396,11 @@ Generate a comprehensive fix report:
 ### Next Steps
 
 # Review changes
+
 git diff origin/develop...HEAD
 
 # Commit fixes using the template below (skipped when --auto-commit is used)
+
 git add .
 git commit -m "fix(pr-<PR_ID>): <Short description>
 
@@ -368,17 +414,19 @@ Addresses feedback from PR #<PR_ID>
 Reviewers: @<reviewer-names>"
 
 # Push to feature branch
+
 git push origin <source-branch>
 ```
+
 ## Flags & Options
 
-| Flag | Description |
-|------|-------------|
-| `--dry-run` | Analyze and report issues without applying any fixes. Output uses the same Step 5 report template with all items marked pending. Re-run without this flag to apply fixes. |
-| `--skip-tests` | Skip running tests after applying fixes |
-| `--auto-commit` | Commit changes locally after all fixes pass verification. Does **not** push — push remains manual. |
-| `--priority=<level>` | Only fix issues at or above the specified level: `critical` (3.1 only), `high` (3.1–3.2), `medium` (3.1–3.3), `low` / default (all). |
-| `-y`, `--yes` | Skip any confirmation prompts (e.g. before applying security-related changes or bulk rewrites) |
+| Flag                 | Description                                                                                                                                                               |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--dry-run`          | Analyze and report issues without applying any fixes. Output uses the same Step 5 report template with all items marked pending. Re-run without this flag to apply fixes. |
+| `--skip-tests`       | Skip running tests after applying fixes                                                                                                                                   |
+| `--auto-commit`      | Commit changes locally after all fixes pass verification. Does **not** push — push remains manual.                                                                        |
+| `--priority=<level>` | Only fix issues at or above the specified level: `critical` (3.1 only), `high` (3.1–3.2), `medium` (3.1–3.3), `low` / default (all).                                      |
+| `-y`, `--yes`        | Skip any confirmation prompts (e.g. before applying security-related changes or bulk rewrites)                                                                            |
 
 ## Review Focus Areas
 
@@ -396,6 +444,7 @@ The fix process addresses issues identified by the Angular Reviewer agent:
 ## Error Handling
 
 **PR Not Found**:
+
 ```markdown
 ❌ Error: PR #<PR_ID> not found in Bitbucket
 Please verify the PR ID and ensure you have access to the repository.
@@ -403,24 +452,29 @@ Project: MP | Repository: mepworkspace
 ```
 
 **Merge Conflicts**:
+
 ```markdown
 ⚠️ Warning: Merge conflicts detected
 Please resolve conflicts manually before applying automated fixes.
 
 Files with conflicts:
+
 - libs/example/feature/src/lib/example.component.ts
 - libs/shared/data-access/src/lib/api.service.ts
 ```
 
 **Build Failures After Fixes**:
+
 ```markdown
 ❌ Error: Build failed after applying fixes
 Reverting changes...
 
 # Stash changes to restore a clean working tree
+
 git stash
 
 # Or discard all unstaged changes
+
 git checkout -- .
 
 Check the error output above and address manually, or run with --dry-run to preview changes.

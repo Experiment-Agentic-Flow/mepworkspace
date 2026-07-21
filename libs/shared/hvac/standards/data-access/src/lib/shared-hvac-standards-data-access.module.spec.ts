@@ -5,7 +5,7 @@ import { HvacStandardsConfig } from './config/hvac-standards.config';
 describe('SharedTermsOfServiceDataAccessModule', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [SharedHvacStandardsDataAccessModule]
+      imports: [SharedHvacStandardsDataAccessModule],
     }).compileComponents();
   }));
 

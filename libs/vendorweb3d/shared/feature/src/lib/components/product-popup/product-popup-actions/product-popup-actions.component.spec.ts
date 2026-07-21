@@ -12,9 +12,7 @@ describe('ProductPopupActionsComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [ProductPopupActionsComponent],
       imports: [DxButtonModule, DxDropDownBoxModule, DxTextBoxModule],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ProductPopupActionsComponent);

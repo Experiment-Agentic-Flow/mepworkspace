@@ -11,7 +11,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
   selector: 'mep-labor',
   templateUrl: './labor.component.html',
   styleUrls: ['./labor.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class LaborComponent implements OnInit, OnDestroy {
   @Input() currencySymbol$: Observable<string>;
@@ -53,7 +53,7 @@ export class LaborComponent implements OnInit, OnDestroy {
   public get indirectLabourGridPaddingColumns_Css() {
     if (this.isUKLicense) {
       return 'col-2';
-    } 
+    }
 
     return null;
   }
@@ -61,8 +61,8 @@ export class LaborComponent implements OnInit, OnDestroy {
   public get indirectLabourGridMainContent_Css(): string {
     if (this.isUKLicense) {
       return 'col-8';
-    } 
-    
+    }
+
     return 'col-12';
   }
 

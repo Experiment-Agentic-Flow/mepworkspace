@@ -1,16 +1,7 @@
 {
   "AnnotationTypeToQuantities": {
-    "Count": [
-      "count",
-      "holeCount"
-    ],
-    "Length": [
-      "length",
-      "width",
-      "height",
-      "verticalMullions",
-      "horizontalMullions"
-    ],
+    "Count": ["count", "holeCount"],
+    "Length": ["length", "width", "height", "verticalMullions", "horizontalMullions"],
     "Area": [
       "bottomSurfaceArea",
       "topSurfaceArea",

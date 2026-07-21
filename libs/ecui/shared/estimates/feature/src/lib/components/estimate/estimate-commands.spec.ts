@@ -1,14 +1,6 @@
 import { TranslocoService } from '@jsverse/transloco';
-import {
-  CommandRouter,
-  KeyboardEventKey,
-  ViewColumnInfo,
-  ViewState
-} from '@hcworkspace/ecui/ui-common';
-import {
-  FindCommandNames,
-  SpreadsheetClipboard
-} from '@hcworkspace/ecui/ui-common';
+import { CommandRouter, KeyboardEventKey, ViewColumnInfo, ViewState } from '@hcworkspace/ecui/ui-common';
+import { FindCommandNames, SpreadsheetClipboard } from '@hcworkspace/ecui/ui-common';
 import { EstimateItemCommandNames, ToolbarItem } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { ToolbarHelper } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { EstimateCommands } from './estimate-commands';
@@ -41,31 +33,81 @@ describe('EstimateCommands', () => {
   });
 
   describe('component creation', () => {
-    it('should create', () => { // COVERAGE_ONLY
+    it('should create', () => {
+      // COVERAGE_ONLY
       expect(subject).toBeDefined();
     });
   });
 
   describe('gridCommandKeyPressed', () => {
     it('should execute mapped commands when keyboard shortcuts are pressed', () => {
-      let all: {keyboardkey: string, shiftKey: boolean, command: string, expectsPreventDefault: boolean}[] = [
-        { keyboardkey: 'C', shiftKey: false, command: SpreadsheetRowCellCommandNames.ClipboardCopy, expectsPreventDefault: true },
-        { keyboardkey: 'V', shiftKey: false, command: SpreadsheetRowCellCommandNames.ClipboardPaste, expectsPreventDefault: true },
-        { keyboardkey: 'X', shiftKey: false, command: SpreadsheetRowCellCommandNames.ClipboardCut, expectsPreventDefault: true },
-        { keyboardkey: 'D', shiftKey: false, command: SpreadsheetRowCellCommandNames.Filldown, expectsPreventDefault: true },
-        { keyboardkey: 'Z', shiftKey: false, command: SpreadsheetRowCellCommandNames.Undo, expectsPreventDefault: true },
-        { keyboardkey: 'Y', shiftKey: false, command: SpreadsheetRowCellCommandNames.Redo, expectsPreventDefault: true },
+      let all: { keyboardkey: string; shiftKey: boolean; command: string; expectsPreventDefault: boolean }[] = [
+        {
+          keyboardkey: 'C',
+          shiftKey: false,
+          command: SpreadsheetRowCellCommandNames.ClipboardCopy,
+          expectsPreventDefault: true,
+        },
+        {
+          keyboardkey: 'V',
+          shiftKey: false,
+          command: SpreadsheetRowCellCommandNames.ClipboardPaste,
+          expectsPreventDefault: true,
+        },
+        {
+          keyboardkey: 'X',
+          shiftKey: false,
+          command: SpreadsheetRowCellCommandNames.ClipboardCut,
+          expectsPreventDefault: true,
+        },
+        {
+          keyboardkey: 'D',
+          shiftKey: false,
+          command: SpreadsheetRowCellCommandNames.Filldown,
+          expectsPreventDefault: true,
+        },
+        {
+          keyboardkey: 'Z',
+          shiftKey: false,
+          command: SpreadsheetRowCellCommandNames.Undo,
+          expectsPreventDefault: true,
+        },
+        {
+          keyboardkey: 'Y',
+          shiftKey: false,
+          command: SpreadsheetRowCellCommandNames.Redo,
+          expectsPreventDefault: true,
+        },
         { keyboardkey: 'F', shiftKey: false, command: FindCommandNames.ToggleFind, expectsPreventDefault: true },
-        { keyboardkey: KeyboardEventKey.F3, shiftKey: false, command: FindCommandNames.FindNext, expectsPreventDefault: true },
-        { keyboardkey: KeyboardEventKey.F3, shiftKey: true, command: FindCommandNames.FindPrevious, expectsPreventDefault: true },
-        { keyboardkey: KeyboardEventKey.Delete, shiftKey: false, command: SpreadsheetRowCellCommandNames.Delete, expectsPreventDefault: false },
+        {
+          keyboardkey: KeyboardEventKey.F3,
+          shiftKey: false,
+          command: FindCommandNames.FindNext,
+          expectsPreventDefault: true,
+        },
+        {
+          keyboardkey: KeyboardEventKey.F3,
+          shiftKey: true,
+          command: FindCommandNames.FindPrevious,
+          expectsPreventDefault: true,
+        },
+        {
+          keyboardkey: KeyboardEventKey.Delete,
+          shiftKey: false,
+          command: SpreadsheetRowCellCommandNames.Delete,
+          expectsPreventDefault: false,
+        },
       ];
 
       let spy = jest.spyOn(subject.commandRouter, 'execute');
 
       all.forEach((entry) => {
         const preventDefaultSpy = jest.fn();
-        let event = { key: entry.keyboardkey, shiftKey: entry.shiftKey, preventDefault: preventDefaultSpy } as unknown as KeyboardEvent;
+        let event = {
+          key: entry.keyboardkey,
+          shiftKey: entry.shiftKey,
+          preventDefault: preventDefaultSpy,
+        } as unknown as KeyboardEvent;
         subject.gridCommandKeyPressed(event);
         expect(spy).toHaveBeenCalledWith(entry.command, undefined);
         if (entry.expectsPreventDefault) {
@@ -80,7 +122,7 @@ describe('EstimateCommands', () => {
 
   describe('onToolbarButton', () => {
     it('should execute mapped commands when toolbar buttons are clicked', () => {
-      let all: {buttonId: string, command: string}[] = [
+      let all: { buttonId: string; command: string }[] = [
         { buttonId: 'refresh', command: SpreadsheetRowCellCommandNames.Refresh },
         { buttonId: 'addNew', command: SpreadsheetRowCellCommandNames.AddNew },
         { buttonId: 'cut', command: SpreadsheetRowCellCommandNames.ClipboardCut },
@@ -93,21 +135,28 @@ describe('EstimateCommands', () => {
         { buttonId: 'undo', command: SpreadsheetRowCellCommandNames.Undo },
         { buttonId: 'redo', command: SpreadsheetRowCellCommandNames.Redo },
         { buttonId: 'reprice', command: EstimateItemCommandNames.RepriceEstimateItem },
-        { buttonId: 'updateEstimateItemsFromLinkedMeasurements', command: EstimateItemCommandNames.UpdateEstimateItemsFromLinkedMeasurements },
+        {
+          buttonId: 'updateEstimateItemsFromLinkedMeasurements',
+          command: EstimateItemCommandNames.UpdateEstimateItemsFromLinkedMeasurements,
+        },
         { buttonId: 'expandAllRows', command: SpreadsheetRowCellCommandNames.ExpandAllRows },
         { buttonId: 'collapseAllRows', command: SpreadsheetRowCellCommandNames.CollapseAllRows },
         { buttonId: 'expandRow', command: SpreadsheetRowCellCommandNames.ExpandRow },
         { buttonId: 'collapseRow', command: SpreadsheetRowCellCommandNames.CollapseRow },
       ];
 
-      jest.spyOn(subject.toolbarHelper, 'items', 'get').mockReturnValue([new ToolbarItem('combineLikeItems', 'icon', SpreadsheetRowCellCommandNames.CombineLikeItems, false, true)]);
+      jest
+        .spyOn(subject.toolbarHelper, 'items', 'get')
+        .mockReturnValue([
+          new ToolbarItem('combineLikeItems', 'icon', SpreadsheetRowCellCommandNames.CombineLikeItems, false, true),
+        ]);
 
       let spy = jest.spyOn(subject.commandRouter, 'execute');
       all.forEach((spydataEntry) => {
         subject.onToolbarButton(spydataEntry.buttonId, undefined);
         expect(spy).toHaveBeenCalledWith(spydataEntry.command, { spinnerController: undefined });
         spy.mockClear();
-      })
+      });
     });
   });
 });

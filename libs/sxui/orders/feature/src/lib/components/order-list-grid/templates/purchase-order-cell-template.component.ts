@@ -26,11 +26,15 @@ import { OrderSummaryResponse } from '@hcworkspace/sxui/orders/model';
       }
     `,
   ],
-  standalone: false
+  standalone: false,
 })
 export class PurchaseOrderCellTemplateComponent {
   private currentRoute: string;
-  constructor(private router: Router, private stateService: StateService, private translocoService: TranslocoService) {
+  constructor(
+    private router: Router,
+    private stateService: StateService,
+    private translocoService: TranslocoService
+  ) {
     this.currentRoute = this.router.url;
   }
 
@@ -39,7 +43,7 @@ export class PurchaseOrderCellTemplateComponent {
     this.stateService.selectedProject$
       .pipe(
         map((selectedProject) => {
-          switch(this.currentRoute) {
+          switch (this.currentRoute) {
             case '/orders/myquotesandorders':
               return [
                 {
@@ -74,7 +78,7 @@ export class PurchaseOrderCellTemplateComponent {
                   name: selectedProject.name,
                   path: '/projects/' + selectedProject?.id,
                 },
-              ]
+              ];
           }
         }),
         take(1)

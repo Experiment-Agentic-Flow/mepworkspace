@@ -7,5 +7,5 @@
  */
 export const CREATE_NEW_COST_LIBRARY_DATA = {
   /** Prefix used when generating a unique cost library name per test run. */
-  namePrefix: "Automation Cl",
+  namePrefix: 'Automation Cl',
 } as const;

@@ -30,9 +30,7 @@ export class CreateEstimateDialog {
 
   constructor(readonly page: Page) {
     this.nameInput = page.getByRole('textbox', { name: /name/i });
-    this.sizeInput = page
-      .getByRole('spinbutton', { name: /size/i })
-      .or(page.getByRole('textbox', { name: /size/i }));
+    this.sizeInput = page.getByRole('spinbutton', { name: /size/i }).or(page.getByRole('textbox', { name: /size/i }));
     this.unitsSelectTrigger = page.locator('input[placeholder="Choose"]');
     this.createButton = page.getByRole('button', { name: 'Create', exact: true });
   }
@@ -73,12 +71,51 @@ export class EstimateSpreadsheetPage extends BasePage {
   /** "Job Size" labeled textbox inside the Estimate Info panel. */
   readonly jobSizeInput: Locator;
 
+  /** Add row toolbar button in estimate spreadsheet. */
+  readonly addNewButton: Locator;
+
+  /** Placeholder text shown for a newly inserted row. */
+  readonly newItemPlaceholder: Locator;
+
+  /** Horizontal scroll root for virtualized spreadsheet columns. */
+  readonly gridRoot: Locator;
+
+  /** Shared inline editor used by spreadsheet custom editing. */
+  readonly inlineEditor: Locator;
+
+  /** Delete toolbar button for selected spreadsheet rows. */
+  readonly deleteButton: Locator;
+
+  /** Optional confirmation button when delete requires modal confirmation. */
+  readonly confirmDeleteButton: Locator;
+
   constructor(page: Page) {
     super(page);
     this.spinnerContainer = page.locator('.spinner-container');
     this.estimateInfoButton = page.locator('#ptb-estimateInfoButton');
     this.panelContent = page.locator('#panel-content');
     this.jobSizeInput = page.getByRole('textbox', { name: 'Job Size' });
+    this.addNewButton = page.locator('#addNewButton').first();
+    this.newItemPlaceholder = page.getByText('(New Item)').first();
+    this.gridRoot = page.locator('.wj-flexgrid [wj-part="root"]').first();
+    this.inlineEditor = page.locator('#theGridTextInput, #unit-comboInput').first();
+    this.deleteButton = page.locator('#deleteButton').first();
+    this.confirmDeleteButton = page.locator('#ok-bs-confirm').first();
+  }
+
+  /** Header locator factory using spreadsheet id convention `header{fieldName}`. */
+  gridHeader(fieldName: string): Locator {
+    return this.page.locator(`[id="header${fieldName}"]`).first();
+  }
+
+  /** Returns a row locator that includes the provided code text. */
+  rowByCode(code: string): Locator {
+    return this.page.getByRole('row').filter({ hasText: code }).first();
+  }
+
+  /** Returns a code cell locator for the provided value. */
+  codeCell(code: string): Locator {
+    return this.page.getByRole('gridcell', { name: code, exact: true }).first();
   }
 
   /**
@@ -89,7 +126,7 @@ export class EstimateSpreadsheetPage extends BasePage {
   async goto(): Promise<void> {
     throw new Error(
       'EstimateSpreadsheetPage requires a valid estimate id. ' +
-        'Navigate via page.goto(`/estimates/${id}`) in your test instead.',
+        'Navigate via page.goto(`/estimates/${id}`) in your test instead.'
     );
   }
 
@@ -98,17 +135,135 @@ export class EstimateSpreadsheetPage extends BasePage {
    * Safe to call unconditionally — resolves immediately if the spinner was never shown.
    */
   async waitForLoad(): Promise<void> {
-    await this.spinnerContainer
-      .waitFor({ state: 'hidden', timeout: 30_000 })
-      .catch(() => {
-        // spinner may not be present on all loading states — continue
-      });
+    await this.spinnerContainer.waitFor({ state: 'hidden', timeout: 30_000 }).catch(() => {
+      // spinner may not be present on all loading states — continue
+    });
   }
 
   /** Open the Estimate Info side panel and wait for it to become visible. */
   async openEstimateInfoPanel(): Promise<void> {
-    await this.estimateInfoButton.click();
-    await this.panelContent.waitFor({ state: 'visible', timeout: 15_000 });
+    let lastError: unknown;
+
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      try {
+        await this.waitForLoad();
+        await this.estimateInfoButton.click({ timeout: 10_000 });
+        await this.panelContent.waitFor({ state: 'visible', timeout: 15_000 });
+        return;
+      } catch (error) {
+        lastError = error;
+      }
+    }
+
+    throw new Error(
+      `[EstimateSpreadsheetPage] Failed to open Estimate Info panel: ${
+        lastError instanceof Error ? lastError.message : String(lastError)
+      }`
+    );
+  }
+
+  /** Click Add New and return new-row vertical center for coordinate-based edits. */
+  async clickAddNewRowAndGetCenterY(): Promise<number> {
+    await this.addNewButton.waitFor({ state: 'visible', timeout: 10_000 });
+    await this.addNewButton.click();
+
+    await this.newItemPlaceholder.waitFor({ state: 'visible', timeout: 10_000 });
+    const box = await this.newItemPlaceholder.boundingBox();
+    if (!box) {
+      throw new Error('[EstimateSpreadsheetPage] Could not resolve new row position.');
+    }
+
+    return box.y + box.height / 2;
+  }
+
+  /**
+   * Scroll virtualized columns until target header is fully visible,
+   * then return its coordinates.
+   */
+  async scrollColumnIntoView(fieldName: string): Promise<{ x: number; width: number }> {
+    const header = this.gridHeader(fieldName);
+    const rootBox = await this.gridRoot.boundingBox();
+    if (!rootBox) {
+      throw new Error('[EstimateSpreadsheetPage] Grid root element not found.');
+    }
+
+    const scrollStepPx = 250;
+    const maxScrollAttempts = 60;
+
+    for (let attempt = 0; attempt < maxScrollAttempts; attempt++) {
+      const box = await header.boundingBox({ timeout: 500 }).catch(() => null);
+      if (box && box.x >= rootBox.x && box.x + box.width <= rootBox.x + rootBox.width + 1) {
+        return { x: box.x, width: box.width };
+      }
+
+      const dx = box && box.x < rootBox.x ? -scrollStepPx : scrollStepPx;
+      const moved = await this.gridRoot.evaluate((el, step) => {
+        const before = el.scrollLeft;
+        el.scrollLeft += step;
+        return el.scrollLeft !== before;
+      }, dx);
+
+      if (!moved && !box) {
+        await this.gridRoot.evaluate((el) => {
+          el.scrollLeft = 0;
+        });
+      }
+
+      await header.waitFor({ state: 'visible', timeout: 250 }).catch(() => {});
+    }
+
+    throw new Error(`[EstimateSpreadsheetPage] Column "${fieldName}" never became fully visible.`);
+  }
+
+  /** Edit a grid cell through the spreadsheet shared inline editor. */
+  async editCell(fieldName: string, rowY: number, value: string): Promise<void> {
+    const { x, width } = await this.scrollColumnIntoView(fieldName);
+    await this.page.mouse.dblclick(x + width / 2, rowY);
+
+    await this.inlineEditor.waitFor({ state: 'visible', timeout: 10_000 });
+    const isUnitEditor = (await this.inlineEditor.getAttribute('id')) === 'unit-comboInput';
+
+    await this.inlineEditor.fill(value);
+    await this.page.keyboard.press(isUnitEditor ? 'Enter' : 'Tab');
+    await this.inlineEditor.waitFor({ state: 'hidden', timeout: 10_000 }).catch(() => {});
+  }
+
+  /** Read rendered grid cell text for a given field at the target row y-position. */
+  async readCellText(fieldName: string, rowY: number): Promise<string> {
+    const { x, width } = await this.scrollColumnIntoView(fieldName);
+    const text = await this.page.evaluate(
+      ({ centerX, centerY }) => {
+        const el = document.elementFromPoint(centerX, centerY) as HTMLElement | null;
+        const cell = el?.closest('.wj-cell') as HTMLElement | null;
+        return (cell?.textContent ?? '').trim();
+      },
+      {
+        centerX: x + width / 2,
+        centerY: rowY,
+      }
+    );
+
+    return text;
+  }
+
+  /** Select spreadsheet row by clicking its Code cell. */
+  async selectRowByCode(code: string): Promise<void> {
+    await this.codeCell(code).click();
+  }
+
+  /** Delete selected row; handles optional confirmation modal. */
+  async deleteSelectedRow(): Promise<void> {
+    await this.deleteButton.waitFor({ state: 'visible', timeout: 15_000 });
+    await this.deleteButton.click();
+
+    const requiresConfirm = await this.confirmDeleteButton
+      .waitFor({ state: 'visible', timeout: 5_000 })
+      .then(() => true)
+      .catch(() => false);
+
+    if (requiresConfirm) {
+      await this.confirmDeleteButton.click();
+    }
   }
 
   /**

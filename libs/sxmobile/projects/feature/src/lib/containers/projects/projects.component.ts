@@ -9,7 +9,7 @@ import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-acces
   selector: 'mep-projects',
   styleUrl: './projects.component.scss',
   templateUrl: './projects.component.html',
-  standalone: false
+  standalone: false,
 })
 export class ProjectsComponent implements OnDestroy {
   projects: ProcurementProject[] = [];

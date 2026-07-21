@@ -17,7 +17,7 @@ describe('ConnectLicenseIdGuard', () => {
       imports: [RouterTestingModule],
       providers: [
         ConnectLicenseIdGuard,
-        { provide: SharedProjectsDesktopUiProjectsFacade, useFactory: () => projectsFacade }
+        { provide: SharedProjectsDesktopUiProjectsFacade, useFactory: () => projectsFacade },
       ],
     });
     guard = TestBed.inject(ConnectLicenseIdGuard);

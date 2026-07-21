@@ -11,7 +11,7 @@ import { DistributorPricingFacade } from '@hcworkspace/shared/content/distributo
   selector: 'mep-distributor-pricing',
   templateUrl: './distributor-pricing.component.html',
   styleUrls: ['./distributor-pricing.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class DistributorPricingComponent implements OnInit, OnDestroy {
   private urlChange = new BehaviorSubject<string>('');
@@ -91,7 +91,7 @@ export class DistributorPricingComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.unsubscribe.next();
-    
+
     if (!this.hasAppliedPrices) {
       this.distributorPricingFacade.pricingRequestCancelled();
     }

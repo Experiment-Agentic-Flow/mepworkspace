@@ -6,5 +6,5 @@ export enum RelationshipStatus {
   ContractorRequested = 'ContractorRequested',
   AuthorizedForApproval = 'AuthorizedForApproval',
   SubmittedToDistributor = 'SubmittedToDistributor',
-  Failed = 'Failed'
+  Failed = 'Failed',
 }

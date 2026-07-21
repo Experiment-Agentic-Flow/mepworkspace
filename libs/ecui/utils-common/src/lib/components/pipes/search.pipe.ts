@@ -3,7 +3,12 @@ import { Pipe, PipeTransform } from '@angular/core';
 import { FieldUtils } from '../field/field-utils';
 @Pipe({ name: 'search' })
 export class SearchPipe implements PipeTransform {
-  transform(items: any[], searchText: string, searchTextLength: number, ...fields: string[] /* Added for multiple field search */): any[] {
+  transform(
+    items: any[],
+    searchText: string,
+    searchTextLength: number,
+    ...fields: string[] /* Added for multiple field search */
+  ): any[] {
     if (!items) {
       return [];
     }
@@ -11,7 +16,7 @@ export class SearchPipe implements PipeTransform {
       return items;
     }
     searchText = FieldUtils.toLocaleLowerCase(searchText.trim());
-    const found = items.filter(it => {
+    const found = items.filter((it) => {
       return this.searchTextByFields(it, searchText, ...fields);
     });
     return found;
@@ -22,6 +27,8 @@ export class SearchPipe implements PipeTransform {
       return false;
     }
 
-    return fields.some(field => item[field] && FieldUtils.toLocaleLowerCase(item[field].toString().trim()).includes(searchText));
+    return fields.some(
+      (field) => item[field] && FieldUtils.toLocaleLowerCase(item[field].toString().trim()).includes(searchText)
+    );
   }
 }

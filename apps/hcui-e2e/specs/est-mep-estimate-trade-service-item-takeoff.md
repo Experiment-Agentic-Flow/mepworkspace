@@ -56,16 +56,16 @@ The **Library Takeoff** side panel (`#libraryTakeoffPanel`,
 once a result row is selected and Takeoff clicked. Key controls used
 by this scenario:
 
-| Field             | Selector                                                          | Notes                                                                          |
-|-------------------|-------------------------------------------------------------------|--------------------------------------------------------------------------------|
-| Measure type      | `ng-select#measureType` (also `[data-test-select="measureType"]`) | Visible on this surface (`isMeasureTypeVisible="true"`); defaults to "Count Based" for count-based catalog items like TP7102. |
-| Count             | `[data-test-input="count"]` → inner `<input>`                     | Mounted when `measureType === 'count'`; the length input is NOT mounted in this mode. |
-| Length            | `[data-test-input="length"]` → inner `<input>`                    | Mounted when `measureType === 'length'`; out of scope for HON-38344.            |
-| Commit            | `#submitButton` (also `[data-test-button="commit"]`)              | Inherited from `<mep-takeoff-panel>`; same id as every other takeoff side panel. |
+| Field        | Selector                                                          | Notes                                                                                                                         |
+| ------------ | ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Measure type | `ng-select#measureType` (also `[data-test-select="measureType"]`) | Visible on this surface (`isMeasureTypeVisible="true"`); defaults to "Count Based" for count-based catalog items like TP7102. |
+| Count        | `[data-test-input="count"]` → inner `<input>`                     | Mounted when `measureType === 'count'`; the length input is NOT mounted in this mode.                                         |
+| Length       | `[data-test-input="length"]` → inner `<input>`                    | Mounted when `measureType === 'length'`; out of scope for HON-38344.                                                          |
+| Commit       | `#submitButton` (also `[data-test-button="commit"]`)              | Inherited from `<mep-takeoff-panel>`; same id as every other takeoff side panel.                                              |
 
 The **Audit Trail** grid (`#auditTrailGrid`) renders 21 columns by
 default for the NA Electrical region. This scenario asserts a
-deliberately small subset — see *Expected outcomes* below.
+deliberately small subset — see _Expected outcomes_ below.
 
 ## Backend flow
 
@@ -83,7 +83,7 @@ since it has no drawings):
    properties, `priceOrigin`, `unitPrice`, `laborOrigin`,
    `laborType`).
 3. The orchestrator's `GenerateLineItemOrchestratorEffects
-   .generateEstimateLineItem$` enriches the partial with takeoff +
+.generateEstimateLineItem$` enriches the partial with takeoff +
    drawing + estimate + WBS data and (no-annotation branch) dispatches
    `EstimateTakeoffAction.createLineItem({ item })`.
 4. `createLineItem` calls
@@ -206,7 +206,6 @@ UI test starts from a deterministic blank Estimate.
   the full validator contract.
 
   The single call expands to:
-
   - A **cardinality guard** asserting exactly one row matches
     `itemDescription` (after the value-match poll has settled, so a
     stale duplicate cannot satisfy the count check before the new
@@ -232,12 +231,11 @@ UI test starts from a deterministic blank Estimate.
 
     ```ts
     await auditTrail.verifyRowFromBackend(created, {
-      extraInvariants: { catalog: "Trade Service" },
+      extraInvariants: { catalog: 'Trade Service' },
     });
     ```
 
   Null-value handling (also documented in `audit-trail-fields.ts`):
-
   - **Text-typed null/undefined** backend values are asserted as
     `""` (empty cell). The "null → empty cell" rendering rule is
     itself verified; if the UI ever switches to `"N/A"`, `"(blank)"`,
@@ -296,7 +294,7 @@ UI test starts from a deterministic blank Estimate.
   for emptiness via `expectWbsCellsEmpty`, but full WBS coverage
   (subscribing the seed estimate to real trees and asserting
   populated values) is out of scope; tracked separately. See
-  *Expected outcomes* above and the WBS block in
+  _Expected outcomes_ above and the WBS block in
   `audit-trail-fields.ts`.
 - **Length-based Trade Service items.** The flow exists (the
   measure-type dropdown's "Length Based" option is functional on this

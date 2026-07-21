@@ -7,16 +7,14 @@ import { TextSearchApiService } from '@hcworkspace/shared/estimating/text-search
   selector: 'mep-split-window-button',
   templateUrl: './split-window-button.component.html',
   styleUrls: ['./split-window-button.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class SplitWindowButtonComponent {
   isPrimaryDrawingDetached: boolean;
 
   private readonly textSearchApiService = inject(TextSearchApiService);
 
-  constructor(
-    private splitWindowDrawingFacade: SplitWindowDrawingFacade
-  ) {
+  constructor(private splitWindowDrawingFacade: SplitWindowDrawingFacade) {
     this.splitWindowDrawingFacade.isWindowDrawingDetached$.pipe(takeUntilDestroyed()).subscribe((isDetached) => {
       this.isPrimaryDrawingDetached = isDetached;
     });

@@ -27,5 +27,7 @@ export abstract class ApplicationSettingsApi {
 
   abstract readonly companyDetailsError: Signal<any>;
 
+  abstract readonly countryCode$: Observable<string>;
+
   abstract loadCompanyDetails(customerId: string): void;
 }

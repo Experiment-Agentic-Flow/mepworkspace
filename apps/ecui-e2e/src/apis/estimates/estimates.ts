@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import type { APIRequestContext, APIResponse } from "@playwright/test";
+import type { APIRequestContext, APIResponse } from '@playwright/test';
 
 /**
  * Request body sent to POST /estimatedata/estimateorchestrator/estimate.
@@ -50,6 +50,18 @@ export interface IEstimate {
 }
 
 /**
+ * Request body sent to POST /estimatedata/estimate.
+ * Mirrors CreateMEPEstimateDto from the ECUI state layer (EstimateService.add).
+ */
+export interface IAddEstimateRequest {
+  name: string;
+  estimatorName: string;
+  laborUnits?: string;
+  contentLanguage?: string;
+  customPayload?: string;
+}
+
+/**
  * API client for the Estimates resource.
  *
  * Endpoint map (all relative to `platformServicesApiBaseUrl`):
@@ -67,41 +79,35 @@ export class Estimates {
   private readonly bearerToken: string;
   private readonly apiBaseUrl: string;
 
-  private readonly orchestratorPath = "/estimatedata/estimateorchestrator/estimate";
+  private readonly orchestratorPath = '/estimatedata/estimateorchestrator/estimate';
   /** Collection endpoint — requires `?projectId=` for filtered list queries. */
-  private readonly estimatesPath = "/estimatedata/estimates";
+  private readonly estimatesPath = '/estimatedata/estimates';
   /** Single-resource base — used for list-all, get-by-id, and delete-by-id. */
-  private readonly estimatePath = "/estimatedata/estimate";
+  private readonly estimatePath = '/estimatedata/estimate';
 
-  constructor(
-    request: APIRequestContext,
-    bearerToken: string,
-    apiBaseUrl: string
-  ) {
+  constructor(request: APIRequestContext, bearerToken: string, apiBaseUrl: string) {
     this.request = request;
     this.bearerToken = bearerToken;
-    this.apiBaseUrl = apiBaseUrl.replace(/\/$/, "");
+    this.apiBaseUrl = apiBaseUrl.replace(/\/$/, '');
   }
 
   private get authHeaders(): Record<string, string> {
     return {
       Authorization: `Bearer ${this.bearerToken}`,
-      "Content-Type": "application/json",
-      "X-Application": "EstimationConstruct",
+      'Content-Type': 'application/json',
+      'X-Application': 'EstimationConstruct',
     };
   }
 
   private async assertOk(response: APIResponse, context: string): Promise<APIResponse> {
     if (!response.ok()) {
-      const body = await response.text().catch(() => "<unreadable body>");
+      const body = await response.text().catch(() => '<unreadable body>');
       const hint =
         response.status() === 401
-          ? "\n[Hint] Bearer token has expired or the session was invalidated server-side. " +
-            "Delete .auth/ProjectOwner.json and re-run, or set PLAYWRIGHT_FORCE_REAUTH=1."
-          : "";
-      throw new Error(
-        `[Estimates API] ${context} failed with status ${response.status()}: ${body}${hint}`
-      );
+          ? '\n[Hint] Bearer token has expired or the session was invalidated server-side. ' +
+            'Delete .auth/ProjectOwner.json and re-run, or set PLAYWRIGHT_FORCE_REAUTH=1.'
+          : '';
+      throw new Error(`[Estimates API] ${context} failed with status ${response.status()}: ${body}${hint}`);
     }
     return response;
   }
@@ -117,12 +123,27 @@ export class Estimates {
    */
   async listEstimates(): Promise<IEstimate[]> {
     const path = `${this.estimatePath}/list`;
-    const response = await this.request.get(
-      `${this.apiBaseUrl}${path}`,
-      { headers: this.authHeaders }
-    );
+    const response = await this.request.get(`${this.apiBaseUrl}${path}`, { headers: this.authHeaders });
     await this.assertOk(response, `GET ${path}`);
     return (await response.json()) as IEstimate[];
+  }
+
+  /**
+   * Creates a new Estimate via POST /estimatedata/estimate.
+   *
+   * Mirrors EstimateService.add() from the ECUI state layer — uses the simple
+   * estimate endpoint, not the orchestrator.
+   *
+   * @param data - Minimal estimate request payload (name, estimatorName, optional customPayload).
+   * @returns The created estimate including the server-assigned `id`.
+   */
+  async addEstimate(data: IAddEstimateRequest): Promise<IEstimate> {
+    const response = await this.request.post(`${this.apiBaseUrl}${this.estimatePath}`, {
+      headers: this.authHeaders,
+      data,
+    });
+    await this.assertOk(response, `POST ${this.estimatePath}`);
+    return (await response.json()) as IEstimate;
   }
 
   /**
@@ -132,10 +153,10 @@ export class Estimates {
    * @returns The created estimate including the server-assigned `id`.
    */
   async createEstimate(data: ICreateEstimateRequest): Promise<IEstimate> {
-    const response = await this.request.post(
-      `${this.apiBaseUrl}${this.orchestratorPath}`,
-      { headers: this.authHeaders, data }
-    );
+    const response = await this.request.post(`${this.apiBaseUrl}${this.orchestratorPath}`, {
+      headers: this.authHeaders,
+      data,
+    });
     await this.assertOk(response, `POST ${this.orchestratorPath}`);
     return (await response.json()) as IEstimate;
   }
@@ -172,10 +193,7 @@ export class Estimates {
    */
   async deleteEstimate(estimateId: string): Promise<void> {
     const path = `${this.estimatePath}/${encodeURIComponent(estimateId)}`;
-    const response = await this.request.delete(
-      `${this.apiBaseUrl}${path}`,
-      { headers: this.authHeaders }
-    );
+    const response = await this.request.delete(`${this.apiBaseUrl}${path}`, { headers: this.authHeaders });
     await this.assertOk(response, `DELETE ${path}`);
   }
 
@@ -187,10 +205,7 @@ export class Estimates {
    */
   async deleteLineItem(estimateId: string, lineItemId: string): Promise<void> {
     const path = `/estimatelineitem/estimates/${encodeURIComponent(estimateId)}/lineitems/${encodeURIComponent(lineItemId)}`;
-    const response = await this.request.delete(
-      `${this.apiBaseUrl}${path}`,
-      { headers: this.authHeaders }
-    );
+    const response = await this.request.delete(`${this.apiBaseUrl}${path}`, { headers: this.authHeaders });
     await this.assertOk(response, `DELETE ${path}`);
   }
 }

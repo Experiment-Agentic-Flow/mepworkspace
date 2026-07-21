@@ -41,10 +41,8 @@ export class BulkEditFilterHeaderBtnDirective implements OnDestroy {
    * @param gridInstance Optional DevExtreme grid instance to check filter values
    */
   private doSync(gridElement: HTMLElement, gridInstance?: any): void {
-        // Select all filter-row cells that are not command-select or group-space (which don't have header filters).
-    const filterCells = gridElement.querySelectorAll<HTMLElement>(
-      `.dx-datagrid-filter-row > ${this.dataCellSelector}`
-    );
+    // Select all filter-row cells that are not command-select or group-space (which don't have header filters).
+    const filterCells = gridElement.querySelectorAll<HTMLElement>(`.dx-datagrid-filter-row > ${this.dataCellSelector}`);
 
     // Track which buttons should remain based on the current filter cells.
     const seenButtons = new Set<HTMLElement>();
@@ -56,7 +54,7 @@ export class BulkEditFilterHeaderBtnDirective implements OnDestroy {
 
       // If aria-colindex is missing or not a valid number, we can't reliably associate the button with the correct column, so skip it.
       if (!ariaColIndex || !/^\d+$/.test(ariaColIndex)) return;
-      
+
       const targetHeaderFilter = this.findHeaderFilterForFilterCell(gridElement, cellElement);
       if (!targetHeaderFilter) return;
 
@@ -76,8 +74,9 @@ export class BulkEditFilterHeaderBtnDirective implements OnDestroy {
           ev.preventDefault();
           ev.stopPropagation();
 
-          this.findHeaderFilterForFilterCell(gridElement, cellElement)
-            ?.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window }));
+          this.findHeaderFilterForFilterCell(gridElement, cellElement)?.dispatchEvent(
+            new MouseEvent('click', { bubbles: true, cancelable: true, view: window })
+          );
         };
 
         // Attach the click listener to the button and store the reference for later cleanup.
@@ -87,15 +86,14 @@ export class BulkEditFilterHeaderBtnDirective implements OnDestroy {
 
       // Update active state based on filter value
       if (gridInstance) {
-
-        // aria-colindex is 1-based and includes the checkbox selection column (index 1) and DevExtreme's columnOption() is 0-based and counts only data columns, 
+        // aria-colindex is 1-based and includes the checkbox selection column (index 1) and DevExtreme's columnOption() is 0-based and counts only data columns,
         // So aria-colindex 2 = first data column = DevExtreme index 0, hence offset of 2.
         const ARIA_TO_DXCOLUMN_OFFSET = 2;
         const colIndex = parseInt(ariaColIndex, 10) - ARIA_TO_DXCOLUMN_OFFSET;
         const filterValue = gridInstance.columnOption(colIndex, 'filterValue');
         const filterValues = gridInstance.columnOption(colIndex, 'filterValues');
-        const hasFilter = (filterValue != null && filterValue !== '') ||
-                          (Array.isArray(filterValues) && filterValues.length > 0);
+        const hasFilter =
+          (filterValue != null && filterValue !== '') || (Array.isArray(filterValues) && filterValues.length > 0);
         trigger.classList.toggle('filter-active', hasFilter);
       }
 
@@ -123,9 +121,9 @@ export class BulkEditFilterHeaderBtnDirective implements OnDestroy {
     if (cellIndex < 0) return null;
 
     const headerRows = Array.from(filterTable.querySelectorAll<HTMLElement>('.dx-header-row'));
-    const leafHeaderRow = [...headerRows].reverse().find((row) =>
-      row.querySelectorAll(`:scope > ${this.dataCellSelector} .dx-header-filter`).length > 0
-    );
+    const leafHeaderRow = [...headerRows]
+      .reverse()
+      .find((row) => row.querySelectorAll(`:scope > ${this.dataCellSelector} .dx-header-filter`).length > 0);
     if (!leafHeaderRow) return null;
 
     const headerCell = leafHeaderRow.children.item(cellIndex) as HTMLElement | null;

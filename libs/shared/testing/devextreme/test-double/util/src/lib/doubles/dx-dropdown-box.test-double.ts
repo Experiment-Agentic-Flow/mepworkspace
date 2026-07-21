@@ -5,8 +5,9 @@
 import { Component, Input } from '@angular/core';
 
 @Component({
-  selector: 'dx-drop-down-box', template: '',
-  standalone: false
+  selector: 'dx-drop-down-box',
+  template: '',
+  standalone: false,
 })
 export class DxDropDownBoxTestDoubleComponent {
   @Input() placeholder;
@@ -14,8 +15,9 @@ export class DxDropDownBoxTestDoubleComponent {
 }
 
 @Component({
-    selector: 'dx-drop-down-button', template: '',
-    standalone: false
+  selector: 'dx-drop-down-button',
+  template: '',
+  standalone: false,
 })
 export class DxDropDownButtonTestDoubleComponent {
   @Input() selectedItem;

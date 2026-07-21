@@ -1,4 +1,4 @@
-import { FieldUtils } from "../field/field-utils";
+import { FieldUtils } from '../field/field-utils';
 
 export class FileHelper {
   // TC supports these extensions png, bmp, jpg/jpeg, gif, tif/tiff, but only Safari displays tif
@@ -17,6 +17,6 @@ export class FileHelper {
 
   static isImageFile(filename: string): boolean {
     const ext = FileHelper.getFileExt(filename);
-    return FileHelper.imageExts.some(e => e === ext);
+    return FileHelper.imageExts.some((e) => e === ext);
   }
 }

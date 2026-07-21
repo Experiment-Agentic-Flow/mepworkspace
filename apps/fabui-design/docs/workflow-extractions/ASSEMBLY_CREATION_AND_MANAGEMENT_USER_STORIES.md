@@ -43,7 +43,7 @@
 2. [US-2: Assembly Creation Mode Part Isolation](#us-2-assembly-creation-mode-part-isolation)
 3. [US-3: Standard and Multi-Select in Creation Mode](#us-3-standard-and-multi-select-in-creation-mode)
 4. [US-4: Automatic Color Assignment](#us-4-automatic-color-assignment)
-5. [US-5: Material Group Assignment During Assembly Creation](#us-5-material-group-assignment-during-assembly-creation) ⚠️ *Incomplete*
+5. [US-5: Material Group Assignment During Assembly Creation](#us-5-material-group-assignment-during-assembly-creation) ⚠️ _Incomplete_
 6. [US-6: Assembly Information Display](#us-6-assembly-information-display)
 
 ### FAB-314: Assembly list and management UI
@@ -232,7 +232,6 @@ When an Assembly is created, the system assigns the next color from the predefin
 
 This is a dedicated palette, separate from Project colors. Project colors (20) are optimised for WCAG AA text contrast on cards. Assembly colors (30) are optimised purely for visual distinction in the 3D viewer — a larger set is possible because they only appear as model highlights and thin card bars, not as text backgrounds. Assemblies pick forward from #1; Work Packages pick backward from #30.
 
-
 | #   | Name           | HEX       |
 | --- | -------------- | --------- |
 | 1   | Vivid Red      | `#E63946` |
@@ -265,7 +264,6 @@ This is a dedicated palette, separate from Project colors. Project colors (20) a
 | 28  | Robin Egg      | `#00CEC9` |
 | 29  | Pumpkin        | `#D35400` |
 | 30  | Midnight Blue  | `#2C3E8C` |
-
 
 ---
 
@@ -925,35 +923,32 @@ The system maintains bidirectional sync between Corsa and Revit. When Assemblies
 
 ## Summary
 
-
-| #         | User Story                                         | Epic                            | Persona                 | Priority | Requirements           | Scenarios | Jira Ref         | Jira Status        |
-| --------- | -------------------------------------------------- | ------------------------------- | ----------------------- | -------- | ---------------------- | --------- | ---------------- | ------------------ |
-| US-1      | Create Assembly with Prefix and Number             | Defining assemblies (spooling)  | VDC Coordinator         | High     | REQ-03, REQ-04, REQ-05 | 8         | FAB-316          | Published: FAB-316 |
-| US-2      | Assembly Creation Mode Part Isolation              | Defining assemblies (spooling)  | VDC Coordinator         | High     | REQ-03                 | 1         | FAB-317          | Published: FAB-317 |
-| US-3      | Standard and Multi-Select in Creation Mode         | Defining assemblies (spooling)  | VDC Coordinator         | High     | REQ-01                 | 4         | FAB-318          | Published: FAB-318 |
-| US-4      | Automatic Color Assignment                         | Defining assemblies (spooling)  | VDC Coordinator         | High     | REQ-05                 | 2         | FAB-319          | Published: FAB-319 |
-| US-5      | Material Group Assignment During Assembly Creation | Defining assemblies (spooling)  | VDC Coordinator         | Medium   | N/A                    | TBD       | FAB-320          | Published: FAB-320 |
-| US-6      | Assembly Information Display                       | Defining assemblies (spooling)  | VDC Coordinator         | Medium   | N/A                    | 1         | FAB-321          | Published: FAB-321 |
-| US-7      | View Assembly List and Cards                       | Assembly list and management UI | VDC Coordinator         | High     | REQ-09                 | 3         | FAB-322          | Published: FAB-322 |
-| US-8      | Search and Filter Assembly List                    | Assembly list and management UI | VDC Coordinator         | Medium   | REQ-09                 | 2         | FAB-323          | Published: FAB-323 |
-| US-9      | Assembly Selection and Zoom-to-Fit                 | Assembly list and management UI | Workshop Superintendent | High     | REQ-07                 | 1         | FAB-324          | Published: FAB-324 |
-| US-10     | Edit Existing Assembly                             | Assembly list and management UI | VDC Coordinator         | High     | REQ-06, REQ-07         | 5         | FAB-325          | Published: FAB-325 |
-| US-11     | Delete Assembly                                    | Assembly list and management UI | VDC Coordinator         | High     | REQ-08                 | 5         | FAB-326          | Published: FAB-326 |
-| US-12     | Material Group Display on Assembly Cards           | Assembly list and management UI | Workshop Superintendent | Low      | N/A                    | 2         | FAB-327          | Published: FAB-327 |
-| US-13     | End-to-End Selection (Shift Key)                   | Advanced 3D selection mechanics | VDC Coordinator         | High     | REQ-01                 | 2         | FAB-328          | Published: FAB-328 |
-| US-14     | Sequential Part Selection (Tab / Shift+Tab)        | Advanced 3D selection mechanics | VDC Coordinator         | High     | REQ-02                 | 4         | FAB-329          | Published: FAB-329 |
-| US-15     | Colorize Assemblies                                | Assembly 3D viewer interaction  | VDC Coordinator         | Medium   | REQ-07                 | 2         | FAB-330          | Published: FAB-330 |
-| US-16     | Assembly Tags in 3D Viewer                         | Assembly 3D viewer interaction  | VDC Coordinator         | Medium   | REQ-07                 | 2         | FAB-331          | Published: FAB-331 |
-| US-17     | Assembly vs Parts Selection Mode                   | Assembly 3D viewer interaction  | VDC Coordinator         | Medium   | REQ-07                 | 2         | FAB-332          | Published: FAB-332 |
-| US-18     | Visual Bounding Box Display                        | Assembly 3D viewer interaction  | VDC Coordinator         | Medium   | N/A                    | 3         | FAB-333          | Published: FAB-333 |
-| US-19     | Import Assemblies from Revit                       | Bidirectional Revit Sync        | VDC Coordinator         | High     | REQ-12                 | 3         | FAB-334          | Published: FAB-334 |
-| US-20     | Spike — Revit Write-Back Investigation             | Bidirectional Revit Sync        | Engineering Team        | High     | REQ-12, REQ-13         | —         | FAB-335          | Published: FAB-335 |
-| US-21     | Push Assembly Changes to Revit                     | Bidirectional Revit Sync        | VDC Coordinator         | High     | REQ-12, REQ-13         | 2         | FAB-336          | Published: FAB-336 |
-| **Total** |                                                    |                                 |                         |          |                        | **54+**   |                  |                    |
-
+| #         | User Story                                         | Epic                            | Persona                 | Priority | Requirements           | Scenarios | Jira Ref | Jira Status        |
+| --------- | -------------------------------------------------- | ------------------------------- | ----------------------- | -------- | ---------------------- | --------- | -------- | ------------------ |
+| US-1      | Create Assembly with Prefix and Number             | Defining assemblies (spooling)  | VDC Coordinator         | High     | REQ-03, REQ-04, REQ-05 | 8         | FAB-316  | Published: FAB-316 |
+| US-2      | Assembly Creation Mode Part Isolation              | Defining assemblies (spooling)  | VDC Coordinator         | High     | REQ-03                 | 1         | FAB-317  | Published: FAB-317 |
+| US-3      | Standard and Multi-Select in Creation Mode         | Defining assemblies (spooling)  | VDC Coordinator         | High     | REQ-01                 | 4         | FAB-318  | Published: FAB-318 |
+| US-4      | Automatic Color Assignment                         | Defining assemblies (spooling)  | VDC Coordinator         | High     | REQ-05                 | 2         | FAB-319  | Published: FAB-319 |
+| US-5      | Material Group Assignment During Assembly Creation | Defining assemblies (spooling)  | VDC Coordinator         | Medium   | N/A                    | TBD       | FAB-320  | Published: FAB-320 |
+| US-6      | Assembly Information Display                       | Defining assemblies (spooling)  | VDC Coordinator         | Medium   | N/A                    | 1         | FAB-321  | Published: FAB-321 |
+| US-7      | View Assembly List and Cards                       | Assembly list and management UI | VDC Coordinator         | High     | REQ-09                 | 3         | FAB-322  | Published: FAB-322 |
+| US-8      | Search and Filter Assembly List                    | Assembly list and management UI | VDC Coordinator         | Medium   | REQ-09                 | 2         | FAB-323  | Published: FAB-323 |
+| US-9      | Assembly Selection and Zoom-to-Fit                 | Assembly list and management UI | Workshop Superintendent | High     | REQ-07                 | 1         | FAB-324  | Published: FAB-324 |
+| US-10     | Edit Existing Assembly                             | Assembly list and management UI | VDC Coordinator         | High     | REQ-06, REQ-07         | 5         | FAB-325  | Published: FAB-325 |
+| US-11     | Delete Assembly                                    | Assembly list and management UI | VDC Coordinator         | High     | REQ-08                 | 5         | FAB-326  | Published: FAB-326 |
+| US-12     | Material Group Display on Assembly Cards           | Assembly list and management UI | Workshop Superintendent | Low      | N/A                    | 2         | FAB-327  | Published: FAB-327 |
+| US-13     | End-to-End Selection (Shift Key)                   | Advanced 3D selection mechanics | VDC Coordinator         | High     | REQ-01                 | 2         | FAB-328  | Published: FAB-328 |
+| US-14     | Sequential Part Selection (Tab / Shift+Tab)        | Advanced 3D selection mechanics | VDC Coordinator         | High     | REQ-02                 | 4         | FAB-329  | Published: FAB-329 |
+| US-15     | Colorize Assemblies                                | Assembly 3D viewer interaction  | VDC Coordinator         | Medium   | REQ-07                 | 2         | FAB-330  | Published: FAB-330 |
+| US-16     | Assembly Tags in 3D Viewer                         | Assembly 3D viewer interaction  | VDC Coordinator         | Medium   | REQ-07                 | 2         | FAB-331  | Published: FAB-331 |
+| US-17     | Assembly vs Parts Selection Mode                   | Assembly 3D viewer interaction  | VDC Coordinator         | Medium   | REQ-07                 | 2         | FAB-332  | Published: FAB-332 |
+| US-18     | Visual Bounding Box Display                        | Assembly 3D viewer interaction  | VDC Coordinator         | Medium   | N/A                    | 3         | FAB-333  | Published: FAB-333 |
+| US-19     | Import Assemblies from Revit                       | Bidirectional Revit Sync        | VDC Coordinator         | High     | REQ-12                 | 3         | FAB-334  | Published: FAB-334 |
+| US-20     | Spike — Revit Write-Back Investigation             | Bidirectional Revit Sync        | Engineering Team        | High     | REQ-12, REQ-13         | —         | FAB-335  | Published: FAB-335 |
+| US-21     | Push Assembly Changes to Revit                     | Bidirectional Revit Sync        | VDC Coordinator         | High     | REQ-12, REQ-13         | 2         | FAB-336  | Published: FAB-336 |
+| **Total** |                                                    |                                 |                         |          |                        | **54+**   |          |                    |
 
 ### Epic Coverage
-
 
 | Epic                            | Source   | Jira Epic | Stories                               | Total Scenarios | Priority Breakdown      |
 | ------------------------------- | -------- | --------- | ------------------------------------- | --------------- | ----------------------- |
@@ -963,11 +958,9 @@ The system maintains bidirectional sync between Corsa and Revit. When Assemblies
 | Assembly 3D viewer interaction  | FRD      | FAB-113   | US-15, US-16, US-17, US-18            | 9               | 4 Medium                |
 | Bidirectional Revit Sync        | FRD      | FAB-115   | US-19, US-20, US-21                   | 5               | 3 High                  |
 
-
 > Proposed epics (FAB-314, FAB-315) have been created in Jira and linked to FAB-111 (Assembly Management feature).
 
 ### Requirements Traceability
-
 
 | Requirement | Description                                             | Stories                                                                                                           |
 | ----------- | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
@@ -980,11 +973,10 @@ The system maintains bidirectional sync between Corsa and Revit. When Assemblies
 | REQ-07      | Edit membership of existing Assembly                    | US-9, US-10, US-15, US-16, US-17                                                                                  |
 | REQ-08      | Delete Assembly                                         | US-11                                                                                                             |
 | REQ-09      | List filtering (Domain, Status, Name search)            | US-7, US-8                                                                                                        |
-| REQ-10      | Update AssemblyStatusType                               | *Deferred — not detailed in transcript; status badge visible on cards but update workflow not described*          |
-| REQ-11      | Full keyboard navigation in Assembly list               | *Partially covered — Tab/Shift+Tab for 3D selection (US-14); list-level keyboard nav not described in transcript* |
+| REQ-10      | Update AssemblyStatusType                               | _Deferred — not detailed in transcript; status badge visible on cards but update workflow not described_          |
+| REQ-11      | Full keyboard navigation in Assembly list               | _Partially covered — Tab/Shift+Tab for 3D selection (US-14); list-level keyboard nav not described in transcript_ |
 | REQ-12      | Bidirectional sync (GUIDs, tags, statuses, membership)  | US-19, US-21                                                                                                      |
 | REQ-13      | Sync deletions to Revit                                 | US-21                                                                                                             |
-
 
 ---
 
@@ -1012,13 +1004,11 @@ The system maintains bidirectional sync between Corsa and Revit. When Assemblies
 
 ## Priority Guidelines
 
-
 | FRD Priority | Story Priority | Meaning                                         |
 | ------------ | -------------- | ----------------------------------------------- |
 | P0           | High           | Core functionality required for basic operation |
 | P1           | Medium         | Enhances productivity and workflow efficiency   |
 | P2           | Low            | Nice-to-have features that improve UX           |
-
 
 ---
 

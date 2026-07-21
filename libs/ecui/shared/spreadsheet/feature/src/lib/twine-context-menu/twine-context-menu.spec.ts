@@ -4,7 +4,7 @@ import { ContextMenuCommand } from './context-menu-command';
 
 class TestCommandNames {
   static get HideColumn(): string {
-    return "item.HideColumn";
+    return 'item.HideColumn';
   }
 }
 

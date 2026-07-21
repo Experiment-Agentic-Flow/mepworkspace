@@ -10,7 +10,7 @@ import { NAVIGATION_STATE_SERVICE, StateService } from '../../application-servic
   selector: 'mep-top-navigation',
   templateUrl: './top-navigation.component.html',
   styleUrls: ['./top-navigation.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class TopNavigationComponent implements OnInit, OnDestroy {
   unsubscribe$ = new Subject<void>();

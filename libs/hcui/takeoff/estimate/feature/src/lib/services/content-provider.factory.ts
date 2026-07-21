@@ -20,15 +20,13 @@ export class ContentProviderFactory {
   contentProviders$: Observable<ContentProvider[]>;
   assemblyFavoritesContentProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
 
-
   constructor(
     private estimatesApi: EstimatesApi,
     private itemLibraryProvider: ItemLibraryContentProvider,
     private trimbleLibraryContentProvider: TrimbleLibraryContentProvider,
     private trimbleLibraryAssembliesContentProvider: TrimbleLibraryAssembliesContentProvider,
-    private trimbleLibraryWorkbenchAssembliesContentProvider :TrimbleLibraryWorkbenchAssembliesContentProvider
+    private trimbleLibraryWorkbenchAssembliesContentProvider: TrimbleLibraryWorkbenchAssembliesContentProvider
   ) {
-
     this.contentProviders$ = this.estimatesApi.selectedEstimate$.pipe(
       filter((estimate) => !!estimate),
       takeUntil(this.unsubscribe$),

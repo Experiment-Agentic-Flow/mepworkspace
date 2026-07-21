@@ -5,45 +5,45 @@ import { AssembliesTakeoffSearchConfigFactoryService } from '../services/assembl
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 
 describe('AssembliesTakeoffSearchConfigApiService', () => {
-	let service: AssembliesTakeoffSearchConfigApiService;
+  let service: AssembliesTakeoffSearchConfigApiService;
 
-	const mockConfigs: ContentSearchProviderConfig[] = [
-		{
-			providerName: 'Assemblies',
-			providerKey: 'assemblies',
-			searchAdapter: {} as any,
-			components: {
-				resultsComponent: {
-					componentOverride: undefined,
-					componentConfig: {} as any,
-				},
-			},
-		} as ContentSearchProviderConfig,
-	];
+  const mockConfigs: ContentSearchProviderConfig[] = [
+    {
+      providerName: 'Assemblies',
+      providerKey: 'assemblies',
+      searchAdapter: {} as any,
+      components: {
+        resultsComponent: {
+          componentOverride: undefined,
+          componentConfig: {} as any,
+        },
+      },
+    } as ContentSearchProviderConfig,
+  ];
 
-	const factoryMock = {
-		searchProviderConfigs$: of(mockConfigs),
-	} as Partial<AssembliesTakeoffSearchConfigFactoryService> as AssembliesTakeoffSearchConfigFactoryService;
+  const factoryMock = {
+    searchProviderConfigs$: of(mockConfigs),
+  } as Partial<AssembliesTakeoffSearchConfigFactoryService> as AssembliesTakeoffSearchConfigFactoryService;
 
-	beforeEach(() => {
-		TestBed.configureTestingModule({
-			providers: [
-				AssembliesTakeoffSearchConfigApiService,
-				{ provide: AssembliesTakeoffSearchConfigFactoryService, useValue: factoryMock },
-			],
-		});
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [
+        AssembliesTakeoffSearchConfigApiService,
+        { provide: AssembliesTakeoffSearchConfigFactoryService, useValue: factoryMock },
+      ],
+    });
 
-		service = TestBed.inject(AssembliesTakeoffSearchConfigApiService);
-	});
+    service = TestBed.inject(AssembliesTakeoffSearchConfigApiService);
+  });
 
-	it('should be created', () => {
-		expect(service).toBeTruthy();
-	});
+  it('should be created', () => {
+    expect(service).toBeTruthy();
+  });
 
-	it('should expose searchProviderConfigs$ from factory service', (done) => {
-		service.searchProviderConfigs$.subscribe((configs) => {
-			expect(configs).toEqual(mockConfigs);
-			done();
-		});
-	});
+  it('should expose searchProviderConfigs$ from factory service', (done) => {
+    service.searchProviderConfigs$.subscribe((configs) => {
+      expect(configs).toEqual(mockConfigs);
+      done();
+    });
+  });
 });

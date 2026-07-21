@@ -29,9 +29,7 @@ describe('HvacTakeoffTabComponent', () => {
         MockComponent(TakeoffMeasureComponent),
         MockComponent(WbsExtendedSelectionComponent),
       ],
-      providers: [
-        provideZoneChangeDetection()
-      ],
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 

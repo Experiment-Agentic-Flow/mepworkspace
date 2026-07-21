@@ -25,7 +25,6 @@ const STATUS_DISPLAY: Record<string, string> = {
   [ProjectStatus.Planning]: 'Planning',
 };
 
-
 @Injectable({ providedIn: 'root' })
 export class DashboardService {
   private readonly authFacade = inject(MepAuthenticateFacade);
@@ -94,7 +93,7 @@ export class DashboardService {
         number: project.number,
         description: project.description,
         location: project.location,
-        status: project.status ? STATUS_DISPLAY[project.status] ?? project.status : undefined,
+        status: project.status ? (STATUS_DISPLAY[project.status] ?? project.status) : undefined,
         priority: undefined,
         estimatedCompletion: project.estimatedCompletion,
         generalContractor: project.generalContractor,

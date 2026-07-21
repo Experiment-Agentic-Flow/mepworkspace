@@ -1,49 +1,66 @@
 @if (showDiversity()) {
-    <div *transloco="let t">
-        <div class="common-content-area-section-header-text">{{t('load.diversity.diversity')}}</div>
-        <div class="table">
-            <!-- 1st row -->
-            <div class="row">
-                <!-- 1st column -->
-                <div class="col" style="padding-top:8px; padding-left:25px;">
-                    <!-- Diversity type -->
-                    <mat-chip-list class="chips-section">
-                        <mat-chip id="diversityTypeDuty" class="common-chip" disableRipple [highlighted]="isDuty()" [disabled]="!isInputEnabledSignal()"
-                            (click)="onClickDuty()">{{t('load.diversity.duty')}} </mat-chip>
-                        <mat-chip id="diversityTypeStandby" class="common-chip" disableRipple [highlighted]="isStandby()" [disabled]="!isInputEnabledSignal()"
-                            (click)="onClickStandby()">{{t('load.diversity.standby')}} </mat-chip>
-                    </mat-chip-list>
-                </div>
-            </div>
-            <!-- 2nd row -->
-            <div class="row">
-                <!-- 1st column -->
-                <!-- Diversity --> 
-                <div class="col" style="padding-top:8px; padding-left:25px;">
-                    <div class="modus-text-input" style="width:160px;"
-                        [ngClass]="{'disabled' : !isDuty() || !isInputEnabledSignal()}">
-                        <div>
-                            <label class="label-text-normal">{{t('load.diversity.diversity')}}</label>
-                        </div>
-                        <div class="input-container medium" [ngClass]="{'error' : !isValidDiversityFactor }">
-
-                            <input id="diversityFactor" 
-                                name="{{diversityFactorInputName}}" 
-                                type="number" 
-                                #diversityFactorModel="ngModel"
-                                [(ngModel)]="diversityFactor"
-                                (input)="onDiversityFactorEditing(diversityFactorModel.value)"
-                                (change)="onDiversityFactorEditComplete(diversityFactorModel.value)"
-                                />
-                        </div>
-                        @if (!isValidDiversityFactor) {
-                            <label class="sub-text error">
-                                {{getStringError(t('load.diversity.diversity'), diversityOptions?.diversityFactor)}}
-                            </label>
-                        }
-                    </div>
-                </div>
-            </div>
+  <div *transloco="let t">
+    <div class="common-content-area-section-header-text">{{ t('load.diversity.diversity') }}</div>
+    <div class="table">
+      <!-- 1st row -->
+      <div class="row">
+        <!-- 1st column -->
+        <div class="col" style="padding-top: 8px; padding-left: 25px">
+          <!-- Diversity type -->
+          <mat-chip-list class="chips-section">
+            <mat-chip
+              id="diversityTypeDuty"
+              class="common-chip"
+              disableRipple
+              [highlighted]="isDuty()"
+              [disabled]="!isInputEnabledSignal()"
+              (click)="onClickDuty()"
+              >{{ t('load.diversity.duty') }}
+            </mat-chip>
+            <mat-chip
+              id="diversityTypeStandby"
+              class="common-chip"
+              disableRipple
+              [highlighted]="isStandby()"
+              [disabled]="!isInputEnabledSignal()"
+              (click)="onClickStandby()"
+              >{{ t('load.diversity.standby') }}
+            </mat-chip>
+          </mat-chip-list>
         </div>
+      </div>
+      <!-- 2nd row -->
+      <div class="row">
+        <!-- 1st column -->
+        <!-- Diversity -->
+        <div class="col" style="padding-top: 8px; padding-left: 25px">
+          <div
+            class="modus-text-input"
+            style="width: 160px"
+            [ngClass]="{ disabled: !isDuty() || !isInputEnabledSignal() }"
+          >
+            <div>
+              <label class="label-text-normal">{{ t('load.diversity.diversity') }}</label>
+            </div>
+            <div class="input-container medium" [ngClass]="{ error: !isValidDiversityFactor }">
+              <input
+                id="diversityFactor"
+                name="{{ diversityFactorInputName }}"
+                type="number"
+                #diversityFactorModel="ngModel"
+                [(ngModel)]="diversityFactor"
+                (input)="onDiversityFactorEditing(diversityFactorModel.value)"
+                (change)="onDiversityFactorEditComplete(diversityFactorModel.value)"
+              />
+            </div>
+            @if (!isValidDiversityFactor) {
+              <label class="sub-text error">
+                {{ getStringError(t('load.diversity.diversity'), diversityOptions?.diversityFactor) }}
+              </label>
+            }
+          </div>
+        </div>
+      </div>
     </div>
+  </div>
 }

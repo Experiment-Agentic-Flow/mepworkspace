@@ -9,13 +9,7 @@ export const meta: ComponentMeta = {
   states: ['loading', 'error', 'populated', 'empty'],
   primaryAction: undefined,
   misuse: ['Do not use for full BOM grid functionality — use BomGridComponent instead'],
-  accessibility: [
-    'Parts list must support keyboard navigation',
-    'Loading and error states must be announced'
-  ],
-  analytics: [
-    'bom_tab_viewed',
-    'bom_tab_refreshed'
-  ],
-  relatedScenarios: ['BOM_WORKFLOW_EXTRACTION.md']
+  accessibility: ['Parts list must support keyboard navigation', 'Loading and error states must be announced'],
+  analytics: ['bom_tab_viewed', 'bom_tab_refreshed'],
+  relatedScenarios: ['BOM_WORKFLOW_EXTRACTION.md'],
 };

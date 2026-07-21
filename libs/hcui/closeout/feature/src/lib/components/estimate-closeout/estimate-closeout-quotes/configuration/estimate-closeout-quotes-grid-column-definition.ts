@@ -1,18 +1,23 @@
 import { Injectable } from '@angular/core';
-import { createColumnOptions, createCustomRule, createRangeRule, createRequiredRule } from '@hcworkspace/shared/user-interface/mep-grid';
+import {
+  createColumnOptions,
+  createCustomRule,
+  createRangeRule,
+  createRequiredRule,
+} from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@jsverse/transloco';
-import { ContactSelectCellTemplateComponent } from '@hcworkspace/shared-platform-mep-contacts-feature'
+import { ContactSelectCellTemplateComponent } from '@hcworkspace/shared-platform-mep-contacts-feature';
 
 @Injectable({
   providedIn: 'root',
 })
 export class EstimateCloseoutQuotesGridColumnDefinition {
-  constructor(private translocoService: TranslocoService) { }
+  constructor(private translocoService: TranslocoService) {}
 
   description = createColumnOptions({
     dataField: 'description',
     caption: this.translocoService.translate('closeoutFeature.quotesGrid.columns.description'),
-    allowSorting: false,    
+    allowSorting: false,
     allowFiltering: false,
     allowEditing: true,
     width: '30%',
@@ -24,7 +29,7 @@ export class EstimateCloseoutQuotesGridColumnDefinition {
   });
 
   supplier = createColumnOptions({
-    dataField: 'supplier', 
+    dataField: 'supplier',
     caption: this.translocoService.translate('closeoutFeature.quotesGrid.columns.supplier'),
     allowSorting: false,
     allowFiltering: true,
@@ -37,7 +42,7 @@ export class EstimateCloseoutQuotesGridColumnDefinition {
     },
   });
 
-  cost = createColumnOptions({    
+  cost = createColumnOptions({
     dataField: 'cost',
     dataType: 'number',
     caption: this.translocoService.translate('closeoutFeature.quotesGrid.columns.cost'),
@@ -46,7 +51,7 @@ export class EstimateCloseoutQuotesGridColumnDefinition {
     editorOptions: {
       format: '#,##0.##',
     },
-    allowSorting: false,  
+    allowSorting: false,
     allowEditing: true,
     validationRules: [
       // Custom validation to avoid validation looping
@@ -56,7 +61,9 @@ export class EstimateCloseoutQuotesGridColumnDefinition {
 
           // Required Rule
           if (value === null || value === undefined) {
-            options.rule.message = this.translocoService.translate('closeoutFeature.quotesGrid.validation.costRequired');
+            options.rule.message = this.translocoService.translate(
+              'closeoutFeature.quotesGrid.validation.costRequired'
+            );
             return false;
           }
 
@@ -72,23 +79,20 @@ export class EstimateCloseoutQuotesGridColumnDefinition {
     ],
   });
 
-
   costAdjPercent = createColumnOptions({
     dataField: 'costAdjPercent',
     dataType: 'number',
     caption: this.translocoService.translate('closeoutFeature.quotesGrid.columns.costAdjPercent'),
     cellTemplate: 'precisionTwoCell',
-     editorOptions: {
+    editorOptions: {
       format: '#,##0.##',
     },
-    allowSorting: false,  
+    allowSorting: false,
     allowEditing: true,
     validationRules: [
       createRangeRule({
         min: 0.0,
-        message: this.translocoService.translate(
-          'closeoutFeature.quotesGrid.validation.costAdjPercentInvalid'
-        ),
+        message: this.translocoService.translate('closeoutFeature.quotesGrid.validation.costAdjPercentInvalid'),
       }),
     ],
   });
@@ -107,9 +111,7 @@ export class EstimateCloseoutQuotesGridColumnDefinition {
     validationRules: [
       createRangeRule({
         min: 0.0,
-        message: this.translocoService.translate(
-          'closeoutFeature.quotesGrid.validation.costAdjAmountInvalid'
-        ),
+        message: this.translocoService.translate('closeoutFeature.quotesGrid.validation.costAdjAmountInvalid'),
       }),
     ],
   });
@@ -119,7 +121,7 @@ export class EstimateCloseoutQuotesGridColumnDefinition {
     caption: this.translocoService.translate('closeoutFeature.quotesGrid.columns.netCost'),
     headerCellTemplate: 'currencyHeaderCell',
     cellTemplate: 'precisionTwoCell',
-    allowSorting: false,  
+    allowSorting: false,
     cssClass: 'read-only-cell',
   });
 
@@ -136,9 +138,7 @@ export class EstimateCloseoutQuotesGridColumnDefinition {
     validationRules: [
       createRangeRule({
         min: 0.0,
-        message: this.translocoService.translate(
-          'closeoutFeature.quotesGrid.validation.taxInvalid'
-        ),
+        message: this.translocoService.translate('closeoutFeature.quotesGrid.validation.taxInvalid'),
       }),
     ],
   });
@@ -152,13 +152,11 @@ export class EstimateCloseoutQuotesGridColumnDefinition {
       format: '#,##0.##',
     },
     allowSorting: false,
-    allowEditing: true, 
+    allowEditing: true,
     validationRules: [
       createRangeRule({
         min: 0.0,
-        message: this.translocoService.translate(
-          'closeoutFeature.quotesGrid.validation.overheadInvalid'
-        ),
+        message: this.translocoService.translate('closeoutFeature.quotesGrid.validation.overheadInvalid'),
       }),
     ],
   });
@@ -172,17 +170,14 @@ export class EstimateCloseoutQuotesGridColumnDefinition {
       format: '#,##0.##',
     },
     allowSorting: false,
-    allowEditing: true,   
+    allowEditing: true,
     validationRules: [
       createRangeRule({
         min: 0.0,
-        message: this.translocoService.translate(
-          'closeoutFeature.quotesGrid.validation.markupInvalid'
-        ),
+        message: this.translocoService.translate('closeoutFeature.quotesGrid.validation.markupInvalid'),
       }),
-    ], 
+    ],
   });
-
 
   total = createColumnOptions({
     alignment: 'right',
@@ -190,7 +185,7 @@ export class EstimateCloseoutQuotesGridColumnDefinition {
     caption: this.translocoService.translate('closeoutFeature.quotesGrid.columns.total'),
     headerCellTemplate: 'currencyHeaderCell',
     cellTemplate: 'precisionTwoCell',
-    allowSorting: false, 
+    allowSorting: false,
     cssClass: 'read-only-cell',
   });
 
@@ -204,4 +199,4 @@ export class EstimateCloseoutQuotesGridColumnDefinition {
     sortIndex: 0,
     width: '0%',
   });
-};
+}

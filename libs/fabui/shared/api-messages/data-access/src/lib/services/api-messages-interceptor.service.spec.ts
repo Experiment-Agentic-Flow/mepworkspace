@@ -22,10 +22,7 @@ describe('ApiMessagesInterceptor', () => {
     };
 
     TestBed.configureTestingModule({
-      providers: [
-        ApiMessagesInterceptor,
-        { provide: ApiMessagesService, useValue: apiMessagesService },
-      ],
+      providers: [ApiMessagesInterceptor, { provide: ApiMessagesService, useValue: apiMessagesService }],
     });
 
     const interceptor = TestBed.inject(ApiMessagesInterceptor);
@@ -53,10 +50,7 @@ describe('ApiMessagesInterceptor', () => {
     };
 
     TestBed.configureTestingModule({
-      providers: [
-        ApiMessagesInterceptor,
-        { provide: ApiMessagesService, useValue: apiMessagesService },
-      ],
+      providers: [ApiMessagesInterceptor, { provide: ApiMessagesService, useValue: apiMessagesService }],
     });
 
     const interceptor = TestBed.inject(ApiMessagesInterceptor);
@@ -91,10 +85,7 @@ describe('ApiMessagesInterceptor', () => {
     };
 
     TestBed.configureTestingModule({
-      providers: [
-        ApiMessagesInterceptor,
-        { provide: ApiMessagesService, useValue: apiMessagesService },
-      ],
+      providers: [ApiMessagesInterceptor, { provide: ApiMessagesService, useValue: apiMessagesService }],
     });
 
     const interceptor = TestBed.inject(ApiMessagesInterceptor);
@@ -124,10 +115,7 @@ describe('ApiMessagesInterceptor', () => {
     };
 
     TestBed.configureTestingModule({
-      providers: [
-        ApiMessagesInterceptor,
-        { provide: ApiMessagesService, useValue: apiMessagesService },
-      ],
+      providers: [ApiMessagesInterceptor, { provide: ApiMessagesService, useValue: apiMessagesService }],
     });
 
     const interceptor = TestBed.inject(ApiMessagesInterceptor);

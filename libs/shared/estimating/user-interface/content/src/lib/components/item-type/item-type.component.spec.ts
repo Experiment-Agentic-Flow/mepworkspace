@@ -18,9 +18,7 @@ describe('ItemTypeComponent', () => {
         }),
       ],
       declarations: [ItemTypeComponent],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   }));
 

@@ -1,10 +1,13 @@
 <mep-base-popup [visible]="true" [popupConfig]="popupConfig" (closePopup)="close()">
   <div class="title-container" popup-title>
-    <div class="title">
-      Download in Progress
-    </div>
-    <dx-button icon="/assets/images/icons/close-bold-outline.svg" class="btn" text="" type="outline"
-      (click)="close()"></dx-button>
+    <div class="title">Download in Progress</div>
+    <dx-button
+      icon="/assets/images/icons/close-bold-outline.svg"
+      class="btn"
+      text=""
+      type="outline"
+      (click)="close()"
+    ></dx-button>
   </div>
 
   <div class="popup-content-container" popup-body>

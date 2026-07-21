@@ -10,9 +10,7 @@ describe('DefaultPopupFooterComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [DefaultPopupFooterComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(DefaultPopupFooterComponent);

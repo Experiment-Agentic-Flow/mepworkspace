@@ -11,6 +11,7 @@
 
 import { Injectable, computed, signal } from '@angular/core';
 import { Subject } from 'rxjs';
+import { buildElementIdAliasMap, ElementIdAlias, remapElementIdArray } from '@hcworkspace/fabui-design/shared/util';
 import {
   ViewerState,
   ViewerStateContext,
@@ -434,6 +435,43 @@ export class ViewerStateMachineService {
   }
 
   /**
+   * Re-key element ids across the selection-interception structures (assigned
+   * set, focus set, expansion maps) - viewer identity migration (FAB-611 §8.3).
+   *
+   * These structures are SNAPSHOTS taken at mode entry, so the store-level
+   * remap (AssemblyFacade.remapElementIds) does not reach them. Called
+   * alongside it whenever the federated viewer teaches the host new
+   * legacy-numeric -> GUID aliases, so an ALREADY-ACTIVE creation/focus mode
+   * keeps filtering the click that carries the GUID identity.
+   */
+  remapElementIds(aliases: ElementIdAlias[]): void {
+    if (aliases.length === 0) return;
+    const aliasMap = buildElementIdAliasMap(aliases);
+
+    const remapSet = (set: Set<string>): void => {
+      for (const [from, to] of aliasMap) {
+        if (set.delete(from)) set.add(to);
+      }
+    };
+    remapSet(this.assignedElementIds);
+    remapSet(this.focusedElementIdSet);
+
+    for (const [key, ids] of [...this.assemblyExpansionMap]) {
+      const nextIds = remapElementIdArray(ids, aliasMap);
+      const nextKey = aliasMap.get(key);
+      if (nextKey !== undefined) this.assemblyExpansionMap.delete(key);
+      this.assemblyExpansionMap.set(nextKey ?? key, nextIds);
+    }
+    for (const [key, wpId] of [...this.wpExpansionMap]) {
+      const nextKey = aliasMap.get(key);
+      if (nextKey !== undefined) {
+        this.wpExpansionMap.delete(key);
+        this.wpExpansionMap.set(nextKey, wpId);
+      }
+    }
+  }
+
+  /**
    * Intercept a raw viewer selection and transform it based on the current state.
    *
    * - In creation modes, filters out assigned element IDs.
@@ -564,7 +602,8 @@ export class ViewerStateMachineService {
   /**
    * Collect every element ID we know about from assembly and work-package data.
    * Used as a fallback when the viewer can't enumerate its own entities
-   * (e.g. iframe mode where `getAvailableElementIds` returns []).
+   * (e.g. before the federated model has finished indexing, when
+   * `getAvailableElementIds` returns []).
    */
   private collectKnownElementIds(assemblies: IFabItem[], workPackages: IFabItem[]): string[] {
     const ids = new Set<string>();
@@ -811,9 +850,21 @@ export class ViewerStateMachineService {
   async applyVisualRules(
     viewer: {
       clearAllColors(): Promise<void>;
-      colorizeByAssemblies(assemblies: IFabItem[], allElementIds: string[], loosePartIds?: string[]): Promise<void>;
-      colorizeByWorkPackages(workPackages: IFabItem[], assemblies: IFabItem[], allElementIds: string[]): Promise<void>;
+      colorizeByAssemblies(
+        assemblies: IFabItem[],
+        allElementIds: string[],
+        loosePartIds?: string[],
+        ghostUnassigned?: boolean
+      ): Promise<void>;
+      colorizeByWorkPackages(
+        workPackages: IFabItem[],
+        assemblies: IFabItem[],
+        allElementIds: string[],
+        ghostUnassigned?: boolean
+      ): Promise<void>;
       colorizeByStatus(assemblies: IFabItem[], allElementIds: string[]): Promise<void>;
+      /** "Ghost unassigned" appearance preference (Appearance tab toggle). */
+      ghostUnassigned(): boolean;
       colorizeElements(elementIds: string[], color: string, opacity?: number): Promise<void>;
       setElementsGhosted(elementIds: string[]): Promise<void>;
       applyFilter(visibleElementIds: string[], allElementIds?: string[]): Promise<void>;
@@ -859,7 +910,7 @@ export class ViewerStateMachineService {
 
     // --- Colorization (applied first so the silent filter can override) ---
     const colorableIds = config.silentFilter
-      ? this.getFocusedElementIds(assemblies, workPackages) ?? allElementIds
+      ? (this.getFocusedElementIds(assemblies, workPackages) ?? allElementIds)
       : allElementIds;
 
     const effectiveColor = subFocusActive ? config.colorByMode : this.effectiveColorByMode();
@@ -868,6 +919,13 @@ export class ViewerStateMachineService {
     // because colorizeByAssemblies ghosts unassigned parts (which must stay full brightness
     // in creation mode).
     const colorHandledByTransparencyRule = config.transparencyRule && effectiveColor !== 'default';
+    // Ghost the unassigned remainder in focus/silent-filter states (where
+    // dimming everything outside the focused set is the intent) OR when the
+    // user has enabled the "ghost unassigned" appearance toggle. Plain
+    // AssemblyMode / WorkPackageMode otherwise leave the rest at full opacity
+    // (ghosting the whole-model remainder there was an unintended side effect
+    // of enabling element enumeration).
+    const ghostUnassigned = config.silentFilter || viewer.ghostUnassigned();
     if (!colorHandledByTransparencyRule) {
       switch (effectiveColor) {
         case 'assemblies': {
@@ -876,11 +934,11 @@ export class ViewerStateMachineService {
             const loose = this.getLoosePartIdsForFocusedWp(workPackages);
             if (loose.length > 0) loosePartIds = loose;
           }
-          await viewer.colorizeByAssemblies(assemblies, colorableIds, loosePartIds);
+          await viewer.colorizeByAssemblies(assemblies, colorableIds, loosePartIds, ghostUnassigned);
           break;
         }
         case 'workPackages':
-          await viewer.colorizeByWorkPackages(workPackages, assemblies, colorableIds);
+          await viewer.colorizeByWorkPackages(workPackages, assemblies, colorableIds, ghostUnassigned);
           break;
         case 'status':
           await viewer.colorizeByStatus(assemblies, colorableIds);

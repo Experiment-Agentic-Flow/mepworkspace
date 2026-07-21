@@ -18,20 +18,20 @@ import { featureScopeFactory } from '../../../transloco.scope';
     ReactiveFormsModule,
     SharedLegacyUiModule,
     SharedPlatformProjectsDataAccessModule,
-    SharedPlatformProjectsFeatureModule
+    SharedPlatformProjectsFeatureModule,
   ],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
       useFactory: featureScopeFactory,
       multi: true,
-    }
-  ]
+    },
+  ],
 })
 export class AdditionalProjectFieldsComponent implements OnInit {
   projectForm: FormGroup;
 
-  constructor(private additionalProjectFieldsService: AdditionalProjectFieldsService) { }
+  constructor(private additionalProjectFieldsService: AdditionalProjectFieldsService) {}
 
   ngOnInit(): void {
     this.projectForm = this.additionalProjectFieldsService.getProjectForm();

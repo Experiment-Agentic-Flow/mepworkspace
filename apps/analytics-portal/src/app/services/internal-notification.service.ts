@@ -6,23 +6,26 @@ import { SuccessMessageComponent } from '../shared/success-message/success-messa
 import { ModalService, ModalSize } from './modal.service';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class InternalNotificationService {
   public bsModalRef: BsModalRef;
 
-  constructor(public http: HttpClient, public modalService: ModalService) { }
+  constructor(
+    public http: HttpClient,
+    public modalService: ModalService
+  ) {}
 
   public sendRequestPremium(pageName: string) {
     this.showRequestPremiumSuccess();
     return this.http.post(`${environment.notificationServiceUrl}Internal/RequestPremium/${pageName}`, null);
   }
 
-  public showRequestPremiumSuccess(){
+  public showRequestPremiumSuccess() {
     this.bsModalRef = this.modalService.show(SuccessMessageComponent, ModalSize.medium, false);
     this.bsModalRef.content.header = 'Request Sent';
     this.bsModalRef.content.message =
-    'Thank you! Your request is being processed. Please expect a member of our team to reach out shortly.';
+      'Thank you! Your request is being processed. Please expect a member of our team to reach out shortly.';
     this.bsModalRef.content.closeEvent.subscribe(() => {
       this.modalService.hide(this.bsModalRef);
     });

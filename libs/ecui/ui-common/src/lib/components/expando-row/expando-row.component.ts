@@ -1,29 +1,28 @@
-import { Component, Input, OnInit, ViewChild, AfterViewInit, ElementRef } from "@angular/core";
-import { ClickOnEnterOrSpaceDirective } from "@hcworkspace/ecui/utils-common";
+import { Component, Input, OnInit, ViewChild, AfterViewInit, ElementRef } from '@angular/core';
+import { ClickOnEnterOrSpaceDirective } from '@hcworkspace/ecui/utils-common';
 
 @Component({
-  selector: "expando-row",
-  templateUrl: "./expando-row.component.html",
-  styleUrls: ["./expando-row.component.css"],
-  imports: [ClickOnEnterOrSpaceDirective]
+  selector: 'expando-row',
+  templateUrl: './expando-row.component.html',
+  styleUrls: ['./expando-row.component.css'],
+  imports: [ClickOnEnterOrSpaceDirective],
 })
 export class ExpandoRowComponent implements OnInit, AfterViewInit {
-
-  @ViewChild("container", { static: true }) _container: ElementRef;
+  @ViewChild('container', { static: true }) _container: ElementRef;
 
   @Input() id: string;
   /* The height of a single row.  Unit must be specified. */
   @Input() rowHeight: string;
-  @Input() maxHeight = "auto";
+  @Input() maxHeight = 'auto';
   //private _calculatedRowHeight: number;
 
   @Input() disabled = false;
 
   get highlightColor() {
     if (this.disabled) {
-      return "transparent";
+      return 'transparent';
     }
-    return (this.hovering || this.focusing) ? "#E2E2E7" : "transparent";
+    return this.hovering || this.focusing ? '#E2E2E7' : 'transparent';
   }
 
   hovering = false;
@@ -46,7 +45,7 @@ export class ExpandoRowComponent implements OnInit, AfterViewInit {
     }
   }
 
-  getMaxScrollHeightOfChildren(children: any, max: number) : number {
+  getMaxScrollHeightOfChildren(children: any, max: number): number {
     for (let ix = 0; ix < children.length; ix++) {
       const child = children[ix];
       max = Math.max(max, child.scrollHeight);
@@ -54,7 +53,7 @@ export class ExpandoRowComponent implements OnInit, AfterViewInit {
       if (child.children.length) {
         max = this.getMaxScrollHeightOfChildren(child.children, max);
       }
-    };
+    }
 
     return max;
   }
@@ -63,10 +62,10 @@ export class ExpandoRowComponent implements OnInit, AfterViewInit {
     const max = this.getMaxScrollHeightOfChildren(this._container.nativeElement.children, 0);
 
     //if a max height has been specified but the scroll height is less, use auto height so the container will not be bigger than needed
-    if (this.maxHeight.endsWith("px")) {
+    if (this.maxHeight.endsWith('px')) {
       const h = parseFloat(this.maxHeight.substr(0, this.maxHeight.length - 2));
       if (max <= h) {
-        this.maxHeight = "auto";
+        this.maxHeight = 'auto';
       }
     }
 
@@ -75,7 +74,7 @@ export class ExpandoRowComponent implements OnInit, AfterViewInit {
 
   buttonClicked() {
     if (!this.disabled) {
-      this.isExpanded = !this.isExpanded
+      this.isExpanded = !this.isExpanded;
     }
   }
 }

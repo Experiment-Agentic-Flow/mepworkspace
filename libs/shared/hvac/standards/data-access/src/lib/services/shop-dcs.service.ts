@@ -2,19 +2,36 @@ import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, forkJoin, of } from 'rxjs';
 import {
-  Gauge, Material, ReplaceMaterialRequest, Shop, CreateShopRequest,
-  ShopStandard, ReplaceStandardRequest, CreateStandardRequest, PressureClass,
-  Dimension, UpdateDimensionRequest, CreatePressureClassRequest,
-  ReplacePressureClassRequest, CreateDimensionRequest, PageResponse, CreateShopResponse,
-  ProjectStandardResponse, CreateProjectStandardResponse, CreateShopStandardResponse,
-  UiStandard, CreatePressureClassResponse, ReplaceStandardResponse, CreateDimensionResponse, UpdateGaugeRequest
+  Gauge,
+  Material,
+  ReplaceMaterialRequest,
+  Shop,
+  CreateShopRequest,
+  ShopStandard,
+  ReplaceStandardRequest,
+  CreateStandardRequest,
+  PressureClass,
+  Dimension,
+  UpdateDimensionRequest,
+  CreatePressureClassRequest,
+  ReplacePressureClassRequest,
+  CreateDimensionRequest,
+  PageResponse,
+  CreateShopResponse,
+  ProjectStandardResponse,
+  CreateProjectStandardResponse,
+  CreateShopStandardResponse,
+  UiStandard,
+  CreatePressureClassResponse,
+  ReplaceStandardResponse,
+  CreateDimensionResponse,
+  UpdateGaugeRequest,
 } from '@hcworkspace/shared/hvac/standards/model';
 import { HvacStandardsConfig } from '../config/hvac-standards.config';
 import { map, mergeMap, catchError } from 'rxjs/operators';
 
 @Injectable({ providedIn: 'root' })
 export class ShopDcsService {
-
   private readonly shopsControllerName = '/shops';
   private readonly dimensionsControllerName = '/dimensions';
   private readonly pressureClassesControllerName = '/pressureclasses';
@@ -25,11 +42,14 @@ export class ShopDcsService {
 
   constructor(
     @Inject(HvacStandardsConfig) private readonly config: HvacStandardsConfig,
-    private readonly httpClient: HttpClient) {
-  }
+    private readonly httpClient: HttpClient
+  ) {}
 
   createShop(shopCreateRequest: CreateShopRequest): Observable<CreateShopResponse> {
-    return this.httpClient.post<CreateShopResponse>(this.config.shopDcsURI + this.shopsControllerName, shopCreateRequest);
+    return this.httpClient.post<CreateShopResponse>(
+      this.config.shopDcsURI + this.shopsControllerName,
+      shopCreateRequest
+    );
   }
 
   createStandard(createRequest: CreateStandardRequest): Observable<string> {
@@ -40,15 +60,28 @@ export class ShopDcsService {
   }
 
   editMaterial(materialId: string, request: ReplaceMaterialRequest): Observable<Material> {
-    return this.httpClient.put<Material>(this.config.shopDcsURI + `${this.materialsControllerName}/${materialId}`, request);
+    return this.httpClient.put<Material>(
+      this.config.shopDcsURI + `${this.materialsControllerName}/${materialId}`,
+      request
+    );
   }
 
-  editStandard(standardId: string, projectId: string, replaceRequest: ReplaceStandardRequest): Observable<ReplaceStandardResponse> {
+  editStandard(
+    standardId: string,
+    projectId: string,
+    replaceRequest: ReplaceStandardRequest
+  ): Observable<ReplaceStandardResponse> {
     if (projectId) {
-      return this.httpClient.put<ReplaceStandardResponse>(this.config.shopDcsURI + `${this.projectStandardsControllerName}/${standardId}`, replaceRequest);
+      return this.httpClient.put<ReplaceStandardResponse>(
+        this.config.shopDcsURI + `${this.projectStandardsControllerName}/${standardId}`,
+        replaceRequest
+      );
     }
 
-    return this.httpClient.put<ReplaceStandardResponse>(this.config.shopDcsURI + `${this.shopStandardsControllerName}/${standardId}`, replaceRequest);
+    return this.httpClient.put<ReplaceStandardResponse>(
+      this.config.shopDcsURI + `${this.shopStandardsControllerName}/${standardId}`,
+      replaceRequest
+    );
   }
 
   getAllMaterials(shopId: string): Observable<Material[]> {
@@ -56,7 +89,6 @@ export class ShopDcsService {
     // call getMaterials for first page to get the total pages number
     return this.getMaterials(shopId, pageNumber).pipe(
       mergeMap((firstMaterialsPage) => {
-
         if (!firstMaterialsPage || firstMaterialsPage.totalItems == 0) {
           return of([]);
         }
@@ -73,17 +105,17 @@ export class ShopDcsService {
         }
 
         //combine all requests together, including the first page result
-        return forkJoin([of(firstMaterialsPage), ...materialsRequests])
+        return forkJoin([of(firstMaterialsPage), ...materialsRequests]);
       }),
 
       //extractItemsFromPages method checks if are duplicates in responses
       // we can have duplicates if other materials are added, updated or deleted in the same time, that will influence the page items resulted.
-      // For example if we have pageSize=2 and items: Material1, Material2 and Material3 and someone will add Material0 while we try get the second page material, Material2 will be duplicated. 
+      // For example if we have pageSize=2 and items: Material1, Material2 and Material3 and someone will add Material0 while we try get the second page material, Material2 will be duplicated.
       map((materialsPages: PageResponse<Material>[]) => {
         const duplicateValidationMethod = (material1: Material, material2: Material) => {
           return material1.id === material2.id || material1.name === material2.name;
-        }
-        return this.extractItemsFromPages(materialsPages, duplicateValidationMethod)
+        };
+        return this.extractItemsFromPages(materialsPages, duplicateValidationMethod);
       })
     );
   }
@@ -94,7 +126,6 @@ export class ShopDcsService {
     // call getShops for first page to get the total pages number
     return this.getShops(pageNumber).pipe(
       mergeMap((firstShopPage) => {
-
         if (!firstShopPage || firstShopPage.totalItems == 0) {
           return of([]);
         }
@@ -111,16 +142,16 @@ export class ShopDcsService {
         }
 
         //combine all requests together, including the first page result
-        return forkJoin([of(firstShopPage), ...shopRequests])
+        return forkJoin([of(firstShopPage), ...shopRequests]);
       }),
       //extractItemsFromPages method checks if are duplicates in responses
       // we can have duplicates if other shops are added, updated or deleted in the same time, that will influence the page items resulted.
-      // For example if we have pageSize=2 and items: Shop1, Shop2 and Shop3 and someone will add Shop0 while we try get the second page shop, shop 2 will be duplicated. 
+      // For example if we have pageSize=2 and items: Shop1, Shop2 and Shop3 and someone will add Shop0 while we try get the second page shop, shop 2 will be duplicated.
       map((shopPages: PageResponse<Shop>[]) => {
         const duplicateValidation = (shop1: Shop, shop2: Shop) => {
           return shop1.id === shop2.id || shop1.name === shop2.name;
-        }
-        return this.extractItemsFromPages(shopPages, duplicateValidation)
+        };
+        return this.extractItemsFromPages(shopPages, duplicateValidation);
       })
     );
   }
@@ -131,7 +162,6 @@ export class ShopDcsService {
     // call getGauges for first page to get the total pages number
     return this.getGauges(materialId, pageNumber).pipe(
       mergeMap((firstGaugePage) => {
-
         if (!firstGaugePage || firstGaugePage.totalItems == 0) {
           return of([]);
         }
@@ -148,17 +178,16 @@ export class ShopDcsService {
         }
 
         //combine all requests together, including the first page result
-        return forkJoin([of(firstGaugePage), ...gaugeRequests])
+        return forkJoin([of(firstGaugePage), ...gaugeRequests]);
       }),
       //extractItemsFromPages method checks if are duplicates in responses
       // we can have duplicates if other gauges are added, updated or deleted in the same time, that will influence the page items resulted
-      //For example if we have pageSize=2 and 3 gauges with labels: 22, 24 and 26 and someone will add a gauge with label 18  while we try get the second page gauges, the gauge with label 24 will be duplicated. 
+      //For example if we have pageSize=2 and 3 gauges with labels: 22, 24 and 26 and someone will add a gauge with label 18  while we try get the second page gauges, the gauge with label 24 will be duplicated.
       map((gaugePages: PageResponse<Gauge>[]) => {
-
         const duplicateValidation = (gauge1: Gauge, gauge2: Gauge) => {
           return gauge1.id === gauge2.id || gauge1.label === gauge2.label;
-        }
-        return this.extractItemsFromPages(gaugePages, duplicateValidation)
+        };
+        return this.extractItemsFromPages(gaugePages, duplicateValidation);
       })
     );
   }
@@ -169,7 +198,6 @@ export class ShopDcsService {
     // call getShopStandards for first page to get the total pages number
     return this.getShopStandards(shopId, pageNumber).pipe(
       mergeMap((firstShopStandardPage) => {
-
         if (!firstShopStandardPage || firstShopStandardPage.totalItems == 0) {
           return of([]);
         }
@@ -186,16 +214,15 @@ export class ShopDcsService {
         }
 
         //combine all requests together, including the first page result
-        return forkJoin([of(firstShopStandardPage), ...standardRequests])
+        return forkJoin([of(firstShopStandardPage), ...standardRequests]);
       }),
       //extractItemsFromPages method checks if are duplicates in responses
       // we can have duplicates if other shopstandards are added, updated or deleted in the same time, that will influence the page items resulted
-      // For example if we have pageSize=2 and items: ShopStandard1, ShopStandard2 and ShopStandard3 and someone will add ShopStandard0 while we try get the second page ShopStandard, ShopStandard2 will be duplicated. 
+      // For example if we have pageSize=2 and items: ShopStandard1, ShopStandard2 and ShopStandard3 and someone will add ShopStandard0 while we try get the second page ShopStandard, ShopStandard2 will be duplicated.
       map((shopStandardPages: PageResponse<ShopStandard>[]) => {
-
         const duplicateValidation = (shopStandard1: ShopStandard, shopStandard2: ShopStandard) => {
           return shopStandard1.id === shopStandard2.id || shopStandard1.name === shopStandard2.name;
-        }
+        };
 
         let shopStandards = this.extractItemsFromPages(shopStandardPages, duplicateValidation);
 
@@ -210,7 +237,6 @@ export class ShopDcsService {
     // call getShopStandards for first page to get the total pages number
     return this.getProjectStandards(shopId, projectId, pageNumber).pipe(
       mergeMap((firstPage) => {
-
         if (!firstPage || firstPage.totalItems == 0) {
           return of([]);
         }
@@ -227,16 +253,15 @@ export class ShopDcsService {
         }
 
         //combine all requests together, including the first page result
-        return forkJoin([of(firstPage), ...requests])
+        return forkJoin([of(firstPage), ...requests]);
       }),
       //extractItemsFromPages method checks if are duplicates in responses
       // we can have duplicates if other shopstandards are added, updated or deleted in the same time, that will influence the page items resulted
-      // For example if we have pageSize=2 and items: ShopStandard1, ShopStandard2 and ShopStandard3 and someone will add ShopStandard0 while we try get the second page ShopStandard, ShopStandard2 will be duplicated. 
+      // For example if we have pageSize=2 and items: ShopStandard1, ShopStandard2 and ShopStandard3 and someone will add ShopStandard0 while we try get the second page ShopStandard, ShopStandard2 will be duplicated.
       map((pages: PageResponse<ProjectStandardResponse>[]) => {
-
         const duplicateValidation = (entity1: ProjectStandardResponse, entity2: ProjectStandardResponse) => {
           return entity1.id === entity2.id || entity1.name === entity2.name;
-        }
+        };
 
         let allEntities = this.extractItemsFromPages(pages, duplicateValidation);
 
@@ -251,7 +276,6 @@ export class ShopDcsService {
     // call entities for first page to get the total pages number
     return this.getPressureClasses(standardId, pageNumber).pipe(
       mergeMap((firstPage) => {
-
         if (!firstPage || firstPage.totalItems == 0) {
           return of([]);
         }
@@ -268,16 +292,15 @@ export class ShopDcsService {
         }
 
         //combine all requests together, including the first page result
-        return forkJoin([of(firstPage), ...requests])
+        return forkJoin([of(firstPage), ...requests]);
       }),
       // extractItemsFromPages method checks if are duplicates in responses
       // we can have duplicates if other entities are added, updated or deleted in the same time, that will influence the page items resulted
-      // For example if we have pageSize=2 and items: entity1, entity2 and entity3 and someone will add entity0 while we try get the second page, entity2 will be duplicated. 
+      // For example if we have pageSize=2 and items: entity1, entity2 and entity3 and someone will add entity0 while we try get the second page, entity2 will be duplicated.
       map((pages: PageResponse<PressureClass>[]) => {
-
         const duplicateValidation = (entity1: PressureClass, entity2: PressureClass) => {
           return entity1.id === entity2.id || entity1.name === entity2.name;
-        }
+        };
 
         let allEntities = this.extractItemsFromPages(pages, duplicateValidation);
 
@@ -292,7 +315,6 @@ export class ShopDcsService {
     // call entities for first page to get the total pages number
     return this.getDimensions(pressureClassId, pageNumber).pipe(
       mergeMap((firstPage) => {
-
         if (!firstPage || firstPage.totalItems == 0) {
           return of([]);
         }
@@ -309,16 +331,18 @@ export class ShopDcsService {
         }
 
         //combine all requests together, including the first page result
-        return forkJoin([of(firstPage), ...requests])
+        return forkJoin([of(firstPage), ...requests]);
       }),
       // extractItemsFromPages method checks if are duplicates in responses
       // we can have duplicates if other entities are added, updated or deleted in the same time, that will influence the page items resulted
-      // For example if we have pageSize=2 and items: entity1, entity2 and entity3 and someone will add entity0 while we try get the second page, entity2 will be duplicated. 
+      // For example if we have pageSize=2 and items: entity1, entity2 and entity3 and someone will add entity0 while we try get the second page, entity2 will be duplicated.
       map((pages: PageResponse<Dimension>[]) => {
-
         const duplicateValidation = (entity1: Dimension, entity2: Dimension) => {
-          return (entity1.id === entity2.id) || (entity1.longSideDimension === entity2.longSideDimension && entity1.shape === entity2.shape);
-        }
+          return (
+            entity1.id === entity2.id ||
+            (entity1.longSideDimension === entity2.longSideDimension && entity1.shape === entity2.shape)
+          );
+        };
 
         let allEntities = this.extractItemsFromPages(pages, duplicateValidation);
 
@@ -335,7 +359,10 @@ export class ShopDcsService {
   }
 
   editDimension(dimensionId: string, request: UpdateDimensionRequest): Observable<Dimension> {
-    return this.httpClient.put<Dimension>(this.config.shopDcsURI + this.dimensionsControllerName + `/${dimensionId}`, request);
+    return this.httpClient.put<Dimension>(
+      this.config.shopDcsURI + this.dimensionsControllerName + `/${dimensionId}`,
+      request
+    );
   }
 
   editGauge(gaugeId: string, request: UpdateGaugeRequest): Observable<Gauge> {
@@ -343,15 +370,22 @@ export class ShopDcsService {
   }
 
   createPressureClass(request: CreatePressureClassRequest): Observable<string> {
-    return this.httpClient.post<CreatePressureClassResponse>(this.config.shopDcsURI + this.pressureClassesControllerName, request).pipe(map(response => response.pressureClassId));
+    return this.httpClient
+      .post<CreatePressureClassResponse>(this.config.shopDcsURI + this.pressureClassesControllerName, request)
+      .pipe(map((response) => response.pressureClassId));
   }
 
   deletePressureClass(pressureClassId: string): Observable<any> {
-    return this.httpClient.delete<boolean>(this.config.shopDcsURI + this.pressureClassesControllerName + '/' + pressureClassId);
+    return this.httpClient.delete<boolean>(
+      this.config.shopDcsURI + this.pressureClassesControllerName + '/' + pressureClassId
+    );
   }
 
   editPressureClass(pressureClassId: string, request: ReplacePressureClassRequest): Observable<PressureClass> {
-    return this.httpClient.put<PressureClass>(this.config.shopDcsURI + this.pressureClassesControllerName + '/' + pressureClassId, request);
+    return this.httpClient.put<PressureClass>(
+      this.config.shopDcsURI + this.pressureClassesControllerName + '/' + pressureClassId,
+      request
+    );
   }
 
   deleteDimension(dimensionId: string): Observable<any> {
@@ -359,22 +393,27 @@ export class ShopDcsService {
   }
 
   createDimension(request: CreateDimensionRequest): Observable<string> {
-    return this.httpClient.post<CreateDimensionResponse>(this.config.shopDcsURI + this.dimensionsControllerName, request).pipe(map(response => response.dimensionId));
+    return this.httpClient
+      .post<CreateDimensionResponse>(this.config.shopDcsURI + this.dimensionsControllerName, request)
+      .pipe(map((response) => response.dimensionId));
   }
 
   importShopStandards(shopStandardsRequest: CreateStandardRequest[]): Observable<ProjectStandardResponse[]> {
     let postProjectsRequests: Observable<ProjectStandardResponse>[] = [];
-    shopStandardsRequest.forEach(shopStandardRequest => {
-      postProjectsRequests.push(this.postProjectStandard(shopStandardRequest).pipe(map((projectStandardId) => {
-        if (projectStandardId) {
-          return {
-            id: projectStandardId,
-            name: shopStandardRequest.name,
-          }
-        }
-      }),
-        catchError(_ => of(null))
-      ));
+    shopStandardsRequest.forEach((shopStandardRequest) => {
+      postProjectsRequests.push(
+        this.postProjectStandard(shopStandardRequest).pipe(
+          map((projectStandardId) => {
+            if (projectStandardId) {
+              return {
+                id: projectStandardId,
+                name: shopStandardRequest.name,
+              };
+            }
+          }),
+          catchError((_) => of(null))
+        )
+      );
     });
 
     if (postProjectsRequests && postProjectsRequests.length > 0) {
@@ -384,64 +423,111 @@ export class ShopDcsService {
   }
 
   private deleteShopStandard(shopstandardId: string): Observable<any> {
-    return this.httpClient.delete<boolean>(this.config.shopDcsURI + this.shopStandardsControllerName + '/' + shopstandardId);
+    return this.httpClient.delete<boolean>(
+      this.config.shopDcsURI + this.shopStandardsControllerName + '/' + shopstandardId
+    );
   }
 
   private deleteProjectStandard(projectStandardId: string): Observable<any> {
-    return this.httpClient.delete<boolean>(this.config.shopDcsURI + this.projectStandardsControllerName + '/' + projectStandardId);
+    return this.httpClient.delete<boolean>(
+      this.config.shopDcsURI + this.projectStandardsControllerName + '/' + projectStandardId
+    );
   }
 
-  private extractItemsFromPages<T extends Material | Shop | Gauge | ShopStandard | PressureClass | Dimension>(pageResponses: PageResponse<T>[], duplicateValidation: (item1: T, item2: T) => boolean): T[] {
+  private extractItemsFromPages<T extends Material | Shop | Gauge | ShopStandard | PressureClass | Dimension>(
+    pageResponses: PageResponse<T>[],
+    duplicateValidation: (item1: T, item2: T) => boolean
+  ): T[] {
     let itemsList: T[] = [];
     pageResponses.forEach((itemsPage: PageResponse<T>) => {
       if (itemsPage.items && itemsPage.itemCount > 0) {
         itemsPage.items.forEach((currentItem: T) => {
-          let duplicateIndex = itemsList.findIndex(item =>
-            duplicateValidation(item, currentItem))
+          let duplicateIndex = itemsList.findIndex((item) => duplicateValidation(item, currentItem));
           if (duplicateIndex != -1) {
             itemsList[duplicateIndex] = currentItem;
           } else {
             itemsList.push(currentItem);
           }
-        })
+        });
       }
     });
     return itemsList;
   }
 
   private postProjectStandard(body: CreateStandardRequest): Observable<string> {
-    return this.httpClient.post<CreateProjectStandardResponse>(this.config.shopDcsURI + this.projectStandardsControllerName, body).pipe(map(response => response.projectStandardId));
+    return this.httpClient
+      .post<CreateProjectStandardResponse>(this.config.shopDcsURI + this.projectStandardsControllerName, body)
+      .pipe(map((response) => response.projectStandardId));
   }
 
   private postShopStandard(body: CreateStandardRequest): Observable<string> {
-    return this.httpClient.post<CreateShopStandardResponse>(this.config.shopDcsURI + this.shopStandardsControllerName, body).pipe(map(response => response.shopStandardId));
+    return this.httpClient
+      .post<CreateShopStandardResponse>(this.config.shopDcsURI + this.shopStandardsControllerName, body)
+      .pipe(map((response) => response.shopStandardId));
   }
 
   private getGauges(materialId: string, pageNumber: number, pageSize: number = 100): Observable<PageResponse<Gauge>> {
-    return this.httpClient.get<PageResponse<Gauge>>(this.config.shopDcsURI + `${this.gaugesControllerName}?materialId=${materialId}&pageNumber=${pageNumber}&pageSize=${pageSize}`);
+    return this.httpClient.get<PageResponse<Gauge>>(
+      this.config.shopDcsURI +
+        `${this.gaugesControllerName}?materialId=${materialId}&pageNumber=${pageNumber}&pageSize=${pageSize}`
+    );
   }
 
-  private getShopStandards(shopId: string, pageNumber: number, pageSize: number = 100): Observable<PageResponse<ShopStandard>> {
-    return this.httpClient.get<PageResponse<ShopStandard>>(this.config.shopDcsURI + `${this.shopStandardsControllerName}?shopId=${shopId}&pageNumber=${pageNumber}&pageSize=${pageSize}`);
+  private getShopStandards(
+    shopId: string,
+    pageNumber: number,
+    pageSize: number = 100
+  ): Observable<PageResponse<ShopStandard>> {
+    return this.httpClient.get<PageResponse<ShopStandard>>(
+      this.config.shopDcsURI +
+        `${this.shopStandardsControllerName}?shopId=${shopId}&pageNumber=${pageNumber}&pageSize=${pageSize}`
+    );
   }
 
-  private getProjectStandards(shopId: string, projectId: string, pageNumber: number, pageSize: number = 100): Observable<PageResponse<ShopStandard>> {
-    return this.httpClient.get<PageResponse<ShopStandard>>(this.config.shopDcsURI + `${this.projectStandardsControllerName}?shopId=${shopId}&projectId=${projectId}&pageNumber=${pageNumber}&pageSize=${pageSize}`);
+  private getProjectStandards(
+    shopId: string,
+    projectId: string,
+    pageNumber: number,
+    pageSize: number = 100
+  ): Observable<PageResponse<ShopStandard>> {
+    return this.httpClient.get<PageResponse<ShopStandard>>(
+      this.config.shopDcsURI +
+        `${this.projectStandardsControllerName}?shopId=${shopId}&projectId=${projectId}&pageNumber=${pageNumber}&pageSize=${pageSize}`
+    );
   }
 
-  private getPressureClasses(standardId: string, pageNumber: number, pageSize: number = 100): Observable<PageResponse<ShopStandard>> {
-    return this.httpClient.get<PageResponse<PressureClass>>(this.config.shopDcsURI + `${this.pressureClassesControllerName}?standardId=${standardId}&pageNumber=${pageNumber}&pageSize=${pageSize}`);
+  private getPressureClasses(
+    standardId: string,
+    pageNumber: number,
+    pageSize: number = 100
+  ): Observable<PageResponse<ShopStandard>> {
+    return this.httpClient.get<PageResponse<PressureClass>>(
+      this.config.shopDcsURI +
+        `${this.pressureClassesControllerName}?standardId=${standardId}&pageNumber=${pageNumber}&pageSize=${pageSize}`
+    );
   }
 
-  private getDimensions(pressureClassId: string, pageNumber: number, pageSize: number = 100): Observable<PageResponse<Dimension>> {
-    return this.httpClient.get<PageResponse<Dimension>>(this.config.shopDcsURI + `${this.dimensionsControllerName}?pressureClassId=${pressureClassId}&pageNumber=${pageNumber}&pageSize=${pageSize}`);
+  private getDimensions(
+    pressureClassId: string,
+    pageNumber: number,
+    pageSize: number = 100
+  ): Observable<PageResponse<Dimension>> {
+    return this.httpClient.get<PageResponse<Dimension>>(
+      this.config.shopDcsURI +
+        `${this.dimensionsControllerName}?pressureClassId=${pressureClassId}&pageNumber=${pageNumber}&pageSize=${pageSize}`
+    );
   }
 
   private getMaterials(shopId: string, pageNumber: number, pageSize: number = 100): Observable<PageResponse<Material>> {
-    return this.httpClient.get<PageResponse<Material>>(this.config.shopDcsURI + `${this.materialsControllerName}?shopId=${shopId}&pageNumber=${pageNumber}&pageSize=${pageSize}`);
+    return this.httpClient.get<PageResponse<Material>>(
+      this.config.shopDcsURI +
+        `${this.materialsControllerName}?shopId=${shopId}&pageNumber=${pageNumber}&pageSize=${pageSize}`
+    );
   }
 
   private getShops(pageNumber: number, pageSize: number = 100): Observable<PageResponse<Shop>> {
-    return this.httpClient.get<PageResponse<Shop>>(this.config.shopDcsURI + `${this.shopsControllerName}?pageNumber=${pageNumber}&pageSize=${pageSize}`);
+    return this.httpClient.get<PageResponse<Shop>>(
+      this.config.shopDcsURI + `${this.shopsControllerName}?pageNumber=${pageNumber}&pageSize=${pageSize}`
+    );
   }
 }

@@ -17,11 +17,7 @@ import {
   extractModusValue,
   FeatureVisibilityService,
 } from '@hcworkspace/fabui-design/shared/util';
-import {
-  DataAccessFacade,
-  Project,
-  ProjectStatus,
-} from '@hcworkspace/fabui-design/shared/data-access';
+import { DataAccessFacade, Project, ProjectStatus } from '@hcworkspace/fabui-design/shared/data-access';
 import { ModalComponent } from '@hcworkspace/fabui-design/shared/feature';
 import { ModusWcButtonComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
 import { ModusWcDateFormatPipe } from '@hcworkspace/fabui-design/shared/util';
@@ -638,9 +634,7 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
     return {
       trimbleConnectMode: (project.trimbleConnectMode as 'create' | 'link') || 'create',
       trimbleConnectProjectId: tcProjectId,
-      trimbleConnectProjectName: tcProjectId
-        ? MOCK_TC_PROJECTS.find((p) => p.id === tcProjectId)?.name
-        : undefined,
+      trimbleConnectProjectName: tcProjectId ? MOCK_TC_PROJECTS.find((p) => p.id === tcProjectId)?.name : undefined,
       autoSyncAccess: project.autoSyncAccess ?? true,
       projectSightActive: this.projectSightActive(),
       projectSightMode: (project.projectSightMode as 'create' | 'link') || 'create',
@@ -782,7 +776,9 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
    * - Future steps are clickable (validation happens on click)
    */
   isStepClickable(step: 1 | 2 | 3 | 4 | 5): boolean {
-    return step !== this.currentStep() && this.projectCreationMode() !== null && this.visibleWizardSteps().includes(step);
+    return (
+      step !== this.currentStep() && this.projectCreationMode() !== null && this.visibleWizardSteps().includes(step)
+    );
   }
 
   private nextVisibleStep(step: 0 | 1 | 2 | 3 | 4 | 5): 1 | 2 | 3 | 4 | 5 | null {
@@ -871,7 +867,7 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
         city: city ? String(city) : null,
         stateProvince: st ? String(st) : null,
         postalCode: zip ? String(zip) : null,
-        country: p.country ? String(p.country) : (p.shippingCountry ? String(p.shippingCountry) : null),
+        country: p.country ? String(p.country) : p.shippingCountry ? String(p.shippingCountry) : null,
       };
     }
 

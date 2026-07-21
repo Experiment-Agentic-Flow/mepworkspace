@@ -1,4 +1,4 @@
-import { Supplier } from "./supplier";
+import { Supplier } from './supplier';
 
 export interface Procurement {
   estimator: string;
@@ -6,5 +6,5 @@ export interface Procurement {
   accountProjectId: string;
   internalProjectId: string;
   suppliers: Supplier[];
-  erpJobCode: string
+  erpJobCode: string;
 }

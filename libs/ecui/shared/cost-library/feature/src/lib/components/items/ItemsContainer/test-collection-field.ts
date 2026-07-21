@@ -1,6 +1,9 @@
 // This is just an idea for testing collections, e.g managing special unique key fields on a collection
 export class TestCollectionField<T> {
-  constructor(private collection: T[], private match: (element: T, match: string | number) => boolean) {}
+  constructor(
+    private collection: T[],
+    private match: (element: T, match: string | number) => boolean
+  ) {}
 
   public isUnique(item: T, value: string | number): boolean {
     for (const element of this.collection) {

@@ -56,7 +56,7 @@ namespace MEP.automation.core.SauceLabs
 
       // Configure Sauce Labs specific options (authentication, screen, job identification)
       var sauceOptions = new Dictionary<string, object>();
-      string uniqueBuildName = "LiveCount E2E - " + DateTime.Now.ToString("yyyy-MM-dd");
+      string uniqueBuildName = $"LiveCount E2E - {Environment.UserName} - {DateTime.Now:yyyy-MM-dd}";
       sauceOptions.Add("username", username);
       sauceOptions.Add("accessKey", accessKey);
       sauceOptions.Add("screenResolution", screenResolution);

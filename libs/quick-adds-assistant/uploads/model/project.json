@@ -8,7 +8,10 @@
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": ["libs/quick-adds-assistant/uploads/model/**/*.ts", "libs/quick-adds-assistant/uploads/model/**/*.html"]
+        "lintFilePatterns": [
+          "libs/quick-adds-assistant/uploads/model/**/*.ts",
+          "libs/quick-adds-assistant/uploads/model/**/*.html"
+        ]
       }
     }
   },

@@ -1,7 +1,12 @@
 import { DisplayableMaxCableSize } from '@hcworkspace/electricaldomain/bulkedit/data-access';
 import { EMPTY } from 'rxjs';
 import { LOAD_COLUMNS } from '../bulkedit-load.constants';
-import { getMaxCableSizeColumn, getMaxCableSizeDisplayText, isMaxCableSizeEditable, setupMaxCableSizeEditorOptions } from './bulkedit-cablesizing-helper';
+import {
+  getMaxCableSizeColumn,
+  getMaxCableSizeDisplayText,
+  isMaxCableSizeEditable,
+  setupMaxCableSizeEditorOptions,
+} from './bulkedit-cablesizing-helper';
 
 describe('bulkedit-cablesizing-helper', () => {
   describe('getMaxCableSizeColumn', () => {
@@ -26,9 +31,7 @@ describe('bulkedit-cablesizing-helper', () => {
     it('should configure lookup with value and description fields', () => {
       const column = getMaxCableSizeColumn('Max Cable Size');
 
-      expect(column.lookup).toEqual(
-        expect.objectContaining({ valueExpr: 'value', displayExpr: 'description' })
-      );
+      expect(column.lookup).toEqual(expect.objectContaining({ valueExpr: 'value', displayExpr: 'description' }));
     });
   });
 
@@ -46,7 +49,13 @@ describe('bulkedit-cablesizing-helper', () => {
     });
 
     it('should set placeholder to current display text when value is null', () => {
-      setupMaxCableSizeEditorOptions(event, 'load-1', () => ({}), EMPTY, () => undefined);
+      setupMaxCableSizeEditorOptions(
+        event,
+        'load-1',
+        () => ({}),
+        EMPTY,
+        () => undefined
+      );
 
       expect(event.editorOptions.placeholder).toBe('No Limit');
     });
@@ -55,7 +64,13 @@ describe('bulkedit-cablesizing-helper', () => {
       event.row.data.maxCableSize = 25;
       event.row.data.maxCableSizeDisplay = '25 mm²';
 
-      setupMaxCableSizeEditorOptions(event, 'load-1', () => ({}), EMPTY, () => undefined);
+      setupMaxCableSizeEditorOptions(
+        event,
+        'load-1',
+        () => ({}),
+        EMPTY,
+        () => undefined
+      );
 
       expect(event.editorOptions.placeholder).toBe('25 mm²');
     });
@@ -63,19 +78,38 @@ describe('bulkedit-cablesizing-helper', () => {
     it('should set placeholder to empty string when no display text exists', () => {
       event.row.data.maxCableSizeDisplay = '';
 
-      setupMaxCableSizeEditorOptions(event, 'load-1', () => ({}), EMPTY, () => undefined);
+      setupMaxCableSizeEditorOptions(
+        event,
+        'load-1',
+        () => ({}),
+        EMPTY,
+        () => undefined
+      );
 
       expect(event.editorOptions.placeholder).toBe('');
     });
 
     it('should set searchEnabled to true by default', () => {
-      setupMaxCableSizeEditorOptions(event, 'load-1', () => ({}), EMPTY, () => undefined);
+      setupMaxCableSizeEditorOptions(
+        event,
+        'load-1',
+        () => ({}),
+        EMPTY,
+        () => undefined
+      );
 
       expect(event.editorOptions.searchEnabled).toBe(true);
     });
 
     it('should set searchEnabled to false when specified', () => {
-      setupMaxCableSizeEditorOptions(event, 'load-1', () => ({}), EMPTY, () => undefined, false);
+      setupMaxCableSizeEditorOptions(
+        event,
+        'load-1',
+        () => ({}),
+        EMPTY,
+        () => undefined,
+        false
+      );
 
       expect(event.editorOptions.searchEnabled).toBe(false);
     });
@@ -83,7 +117,13 @@ describe('bulkedit-cablesizing-helper', () => {
     it('should set placeholder to empty string when maxCableSizeDisplay is empty', () => {
       event.row.data.maxCableSizeDisplay = '';
 
-      setupMaxCableSizeEditorOptions(event, 'load-1', () => ({}), EMPTY, () => undefined);
+      setupMaxCableSizeEditorOptions(
+        event,
+        'load-1',
+        () => ({}),
+        EMPTY,
+        () => undefined
+      );
 
       expect(event.editorOptions.placeholder).toBe('');
     });
@@ -92,13 +132,25 @@ describe('bulkedit-cablesizing-helper', () => {
       event.dataField = 'someOtherField';
       const originalOptions = { ...event.editorOptions };
 
-      setupMaxCableSizeEditorOptions(event, 'load-1', () => ({}), EMPTY, () => undefined);
+      setupMaxCableSizeEditorOptions(
+        event,
+        'load-1',
+        () => ({}),
+        EMPTY,
+        () => undefined
+      );
 
       expect(event.editorOptions).toEqual(originalOptions);
     });
 
     it('should set dataSource as a CustomStore', () => {
-      setupMaxCableSizeEditorOptions(event, 'load-1', () => ({}), EMPTY, () => undefined);
+      setupMaxCableSizeEditorOptions(
+        event,
+        'load-1',
+        () => ({}),
+        EMPTY,
+        () => undefined
+      );
 
       expect(event.editorOptions.dataSource).toBeDefined();
       expect(event.editorOptions.dataSource.key()).toBe('value');
