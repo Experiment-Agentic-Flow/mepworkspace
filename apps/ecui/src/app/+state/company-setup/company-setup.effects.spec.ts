@@ -19,7 +19,10 @@ describe('CompanySetupEffects', () => {
   let logger: jest.Mocked<Logger>;
 
   beforeEach(() => {
-    const companySetupServiceSpy = { 'importCostLibraryCompanyDataAndCheckStatus': jest.fn(), 'importUnitsCompanyDataAndCheckStatus': jest.fn() };
+    const companySetupServiceSpy = {
+      importCostLibraryCompanyDataAndCheckStatus: jest.fn(),
+      importUnitsCompanyDataAndCheckStatus: jest.fn(),
+    };
     const loggerSpy = { error: jest.fn() };
 
     TestBed.configureTestingModule({
@@ -118,7 +121,7 @@ describe('CompanySetupEffects', () => {
       actions$ = of(CompanySetupActions.importInProgress());
 
       const dispatchedActions: any[] = [];
-      effects.startImport$.subscribe(action => dispatchedActions.push(action));
+      effects.startImport$.subscribe((action) => dispatchedActions.push(action));
 
       expect(dispatchedActions).toEqual([CompanySetupActions.importCompleted()]);
       expect(companySetupService.importUnitsCompanyDataAndCheckStatus).toHaveBeenCalledTimes(1);
@@ -173,7 +176,7 @@ describe('CompanySetupEffects', () => {
       actions$ = of(CompanySetupActions.pollCostLibraryStatus());
 
       const dispatchedActions: any[] = [];
-      effects.pollImportStatusCostLibrary$.subscribe(action => dispatchedActions.push(action));
+      effects.pollImportStatusCostLibrary$.subscribe((action) => dispatchedActions.push(action));
 
       tick(0);
 
@@ -231,7 +234,7 @@ describe('CompanySetupEffects', () => {
       actions$ = of(CompanySetupActions.pollUnitsStatus());
 
       const dispatchedActions: any[] = [];
-      effects.pollImportStatusUnits$.subscribe(action => dispatchedActions.push(action));
+      effects.pollImportStatusUnits$.subscribe((action) => dispatchedActions.push(action));
 
       tick(0);
 

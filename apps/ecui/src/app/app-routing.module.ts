@@ -314,9 +314,7 @@ const appRoutes: Routes = [
     path: ROUTE_PATHS.REGION,
     canActivate: [canActivateWithValidAuthentication],
     loadChildren: () =>
-      import('@hcworkspace/shared/application-settings/feature').then(
-        (m) => m.SharedApplicationSettingsFeatureModule
-      ),
+      import('@hcworkspace/shared/application-settings/feature').then((m) => m.SharedApplicationSettingsFeatureModule),
     data: {
       breadcrumb: { skip: true },
       topBarElements: {
