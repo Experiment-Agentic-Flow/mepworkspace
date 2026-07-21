@@ -15,15 +15,8 @@ const routes: Routes = [{ path: 'dialog/configuration-location-dialog', componen
 
 @NgModule({
   declarations: [ConfigurationLocationComponent],
-  imports: [
-    CommonModule,
-    FormsModule,
-    DxButtonModule,
-    SysqueFrameModule,
-    AlertModule,
-    RouterModule.forChild(routes),
-  ],
+  imports: [CommonModule, FormsModule, DxButtonModule, SysqueFrameModule, AlertModule, RouterModule.forChild(routes)],
   exports: [ConfigurationLocationComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class ConfigurationLocationModule {}

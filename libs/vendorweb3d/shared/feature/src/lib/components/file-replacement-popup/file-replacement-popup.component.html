@@ -1,10 +1,17 @@
 <mep-base-popup [visible]="true" [popupConfig]="popupConfig" (closePopup)="close()">
   <div popup-title>
-    <mep-file-replacement-popup-title [isDownloadingSingleFile]="isDownloadingSingleFile" (closePopup)="close()"></mep-file-replacement-popup-title>
+    <mep-file-replacement-popup-title
+      [isDownloadingSingleFile]="isDownloadingSingleFile"
+      (closePopup)="close()"
+    ></mep-file-replacement-popup-title>
   </div>
 
   <div class="popup-content-container" popup-body>
     <div class="description">{{ description }}</div>
-    <mep-file-replacement-popup-actions [isDownloadingSingleFile]="isDownloadingSingleFile" (replace)="replace()" (cancel)="close()"></mep-file-replacement-popup-actions>
+    <mep-file-replacement-popup-actions
+      [isDownloadingSingleFile]="isDownloadingSingleFile"
+      (replace)="replace()"
+      (cancel)="close()"
+    ></mep-file-replacement-popup-actions>
   </div>
 </mep-base-popup>

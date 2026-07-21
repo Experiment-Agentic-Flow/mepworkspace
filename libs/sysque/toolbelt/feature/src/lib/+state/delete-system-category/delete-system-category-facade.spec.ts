@@ -21,7 +21,7 @@ describe('DeleteSystemFacade', () => {
   let store: Store;
 
   localStorageService = {
-    updateDispatchLocalStorage: jest.fn()
+    updateDispatchLocalStorage: jest.fn(),
   } as unknown as LocalStorageService;
   backendService = {} as BackendService;
   backendService.messageHandler = {} as any;
@@ -94,7 +94,7 @@ describe('DeleteSystemFacade', () => {
     localStorageService.getStorage = jest.fn().mockReturnValue('test');
 
     const result = facade.getSystemState();
-    
+
     expect(result).toEqual(value);
   });
 
@@ -109,7 +109,9 @@ describe('DeleteSystemFacade', () => {
     const nameOfRequest = 'DeleteSystem';
     const systemName = 'testSystem';
     backendService.messageHandler.sendRequestAsync = jest.fn().mockReturnValue(of(true));
-    const sendRequestSpy = jest.spyOn(backendService.messageHandler, 'sendRequestAsync').mockReturnValue(Promise.resolve(true));
+    const sendRequestSpy = jest
+      .spyOn(backendService.messageHandler, 'sendRequestAsync')
+      .mockReturnValue(Promise.resolve(true));
 
     facade.removeSystem(nameOfRequest, systemName).subscribe((result) => {
       expect(sendRequestSpy).toHaveBeenCalledWith(nameOfRequest, [systemName]);
@@ -123,10 +125,12 @@ describe('DeleteSystemFacade', () => {
     const categoryName = 'testCategory';
     const systemName = 'testSystem';
     backendService.messageHandler.sendRequestAsync = jest.fn().mockReturnValue(CategoryOptionsReturnCodes.Success);
-    const sendRequestSpy = jest.spyOn(backendService.messageHandler, 'sendRequestAsync').mockReturnValue(Promise.resolve(CategoryOptionsReturnCodes.Success));
+    const sendRequestSpy = jest
+      .spyOn(backendService.messageHandler, 'sendRequestAsync')
+      .mockReturnValue(Promise.resolve(CategoryOptionsReturnCodes.Success));
 
     const result = await firstValueFrom(facade.deleteCategory(nameOfRequest, categoryName, systemName));
-    
+
     expect(sendRequestSpy).toHaveBeenCalledWith(nameOfRequest, [categoryName, systemName]);
     expect(result).toBe(CategoryOptionsReturnCodes.Success);
   });

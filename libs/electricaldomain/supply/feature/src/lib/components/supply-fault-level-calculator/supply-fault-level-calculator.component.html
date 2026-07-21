@@ -1,47 +1,78 @@
 <div class="faultlevelcalculator-content">
-    <div class="faultlevelheadersection">
-        <label class="faultlevelheader">Fault Level Calculator</label>
-        <modus-button id="showDetailedCalculator" class="showdetailedcalc-button" button-Style="borderless"
-            color="primary" size="medium" show-caret="true">
-            Show detailed calculator
-        </modus-button>
-    </div>
+  <div class="faultlevelheadersection">
+    <label class="faultlevelheader">Fault Level Calculator</label>
+    <modus-button
+      id="showDetailedCalculator"
+      class="showdetailedcalc-button"
+      button-Style="borderless"
+      color="primary"
+      size="medium"
+      show-caret="true"
+    >
+      Show detailed calculator
+    </modus-button>
+  </div>
 
-    <div id="faultlevelcalculatorsection">
-        <div class="faultlevelcalculatorsection">
-            <div class="faultlevelcalculatorsection-content">
-                <div class="bondingconductorcalcsection"> <!--Bonding conductor calc section-->
-                    <div class="faultlevelcalculatorsection-content-label">
-                        <label class="bondingconductor-label">Bonding Conductor Calculator</label>
-                    </div>
-                    <div class="faultlevelcalculatorsection-content-input">
-                        <modus-text-input id="bondingConductorCalculatorResistance" label="Resistance"
-                            placeholder="Placeholder" inputmode="numeric" class="bondingconductor-calc-inputsection"
-                            max-length="10" value="0.145"></modus-text-input>
-                        <modus-text-input id="bondingConductorCalculatorReactance" label="Reactance"
-                            placeholder="Placeholder" inputmode="numeric" class="bondingconductor-calc-inputsection"
-                            max-length="10" value="0.0134"></modus-text-input>
-                    </div>
-                </div>
-                <div class="electrodecalcsection"> <!--Bonding conductor calc section-->
-                    <div class="bondingconductorsection-label">
-                        <label class="bondingconductor-label">Electrode Calculator</label>
-                    </div>
-                    <div class="faultlevelcalculatorsection-content-input">
-                        <modus-text-input id="electrodeCalculatorResistance" label="Resistance"
-                            placeholder="Placeholder" inputmode="numeric" class="bondingconductor-calc-inputsection"
-                            max-length="10" value="{{earthFaultLevelRe}}"></modus-text-input>
-                        <modus-text-input id="electrodeCalculatorReactance" label="Reactance" placeholder="Placeholder"
-                            inputmode="numeric" class="bondingconductor-calc-inputsection" max-length="10"
-                            value="0.0134"></modus-text-input>
-                    </div>
-                </div>
-            </div>
+  <div id="faultlevelcalculatorsection">
+    <div class="faultlevelcalculatorsection">
+      <div class="faultlevelcalculatorsection-content">
+        <div class="bondingconductorcalcsection">
+          <!--Bonding conductor calc section-->
+          <div class="faultlevelcalculatorsection-content-label">
+            <label class="bondingconductor-label">Bonding Conductor Calculator</label>
+          </div>
+          <div class="faultlevelcalculatorsection-content-input">
+            <modus-text-input
+              id="bondingConductorCalculatorResistance"
+              label="Resistance"
+              placeholder="Placeholder"
+              inputmode="numeric"
+              class="bondingconductor-calc-inputsection"
+              max-length="10"
+              value="0.145"
+            ></modus-text-input>
+            <modus-text-input
+              id="bondingConductorCalculatorReactance"
+              label="Reactance"
+              placeholder="Placeholder"
+              inputmode="numeric"
+              class="bondingconductor-calc-inputsection"
+              max-length="10"
+              value="0.0134"
+            ></modus-text-input>
+          </div>
         </div>
-
-        <div style="display: flex; flex-direction: column; align-items: flex-start; border-radius: 4px;">
-            <div style="width: 622px; height: 1px; border: 1px dashed var(--neutral-gray-light, #F1F1F6);">
-            </div>
-        </div>      
+        <div class="electrodecalcsection">
+          <!--Bonding conductor calc section-->
+          <div class="bondingconductorsection-label">
+            <label class="bondingconductor-label">Electrode Calculator</label>
+          </div>
+          <div class="faultlevelcalculatorsection-content-input">
+            <modus-text-input
+              id="electrodeCalculatorResistance"
+              label="Resistance"
+              placeholder="Placeholder"
+              inputmode="numeric"
+              class="bondingconductor-calc-inputsection"
+              max-length="10"
+              value="{{ earthFaultLevelRe }}"
+            ></modus-text-input>
+            <modus-text-input
+              id="electrodeCalculatorReactance"
+              label="Reactance"
+              placeholder="Placeholder"
+              inputmode="numeric"
+              class="bondingconductor-calc-inputsection"
+              max-length="10"
+              value="0.0134"
+            ></modus-text-input>
+          </div>
+        </div>
+      </div>
     </div>
+
+    <div style="display: flex; flex-direction: column; align-items: flex-start; border-radius: 4px">
+      <div style="width: 622px; height: 1px; border: 1px dashed var(--neutral-gray-light, #f1f1f6)"></div>
+    </div>
+  </div>
 </div>

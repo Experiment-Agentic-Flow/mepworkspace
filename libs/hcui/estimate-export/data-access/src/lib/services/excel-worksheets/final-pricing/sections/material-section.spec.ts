@@ -9,21 +9,18 @@ import { CellFormat } from '../../../../models/cell-format.enum';
 describe('MaterialSection', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, 
+      imports: [
+        HttpClientTestingModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        TranslocoLocaleModule
+        TranslocoLocaleModule,
       ],
-      providers: [
-        MaterialSection,
-        TranslocoService,
-        provideTranslocoLocale(),
-      ],
+      providers: [MaterialSection, TranslocoService, provideTranslocoLocale()],
     });
   });
 
@@ -50,7 +47,6 @@ describe('MaterialSection', () => {
             tax: 0.2001,
             overhead: 0.23789,
             markup: 0.198745,
-
           },
         },
       };
@@ -66,11 +62,27 @@ describe('MaterialSection', () => {
 
       expect(materialData).toEqual(<any>{
         material: { translatedHeader: 'estimateExport.finalPricing.material' },
-        materialPricing_subtotal: { cellValue: 15, translatedHeader: 'estimateExport.finalPricing.subtotal ($):', cellFormat: CellFormat.TwoDecimalsWithComma},
-        materialPricing_tax: { cellValue: '20.01%', translatedHeader: 'estimateExport.finalPricing.tax (%):', removableRowForRegion: [ 'UK' ] },
-        materialPricing_overhead: { cellValue: '23.79%', translatedHeader: 'estimateExport.finalPricing.overhead (%):', removableRowForRegion: [ 'UK' ] },
+        materialPricing_subtotal: {
+          cellValue: 15,
+          translatedHeader: 'estimateExport.finalPricing.subtotal ($):',
+          cellFormat: CellFormat.TwoDecimalsWithComma,
+        },
+        materialPricing_tax: {
+          cellValue: '20.01%',
+          translatedHeader: 'estimateExport.finalPricing.tax (%):',
+          removableRowForRegion: ['UK'],
+        },
+        materialPricing_overhead: {
+          cellValue: '23.79%',
+          translatedHeader: 'estimateExport.finalPricing.overhead (%):',
+          removableRowForRegion: ['UK'],
+        },
         materialPricing_markup: { cellValue: '19.87%', translatedHeader: 'estimateExport.finalPricing.markup (%):' },
-        materialPricing_total: { cellValue: 20.15, translatedHeader: 'estimateExport.finalPricing.total ($):', cellFormat: CellFormat.TwoDecimalsWithComma }
+        materialPricing_total: {
+          cellValue: 20.15,
+          translatedHeader: 'estimateExport.finalPricing.total ($):',
+          cellFormat: CellFormat.TwoDecimalsWithComma,
+        },
       });
     });
   });

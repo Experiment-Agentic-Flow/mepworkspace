@@ -1,4 +1,7 @@
-import { MEP_AUTHENTICATE_FEATURE_KEY, MepAuthenticateActionTypes } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import {
+  MEP_AUTHENTICATE_FEATURE_KEY,
+  MepAuthenticateActionTypes,
+} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import * as fromRouter from '@ngrx/router-store';
 import { Action, ActionReducer, ActionReducerMap, MetaReducer, State } from '@ngrx/store';
 import { MEP_CHAT_BOT_FEATURE_KEY } from 'libs/shared/platform/mep-chat-bot/data-access/src/lib/+state/mep-chat-bot.reducer';
@@ -28,10 +31,7 @@ export class Storage implements Action {
 }
 export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionReducer<any> {
   return (state: State<AppState>, action: any) => {
-    const keys = [
-      MEP_AUTHENTICATE_FEATURE_KEY,
-      MEP_CHAT_BOT_FEATURE_KEY
-    ];
+    const keys = [MEP_AUTHENTICATE_FEATURE_KEY, MEP_CHAT_BOT_FEATURE_KEY];
 
     if (action.type === STORAGE && keys.includes(action.payload)) {
       // https://www.npmjs.com/package/ngrx-store-localstorage/v/9.0.0

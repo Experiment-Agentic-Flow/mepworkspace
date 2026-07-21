@@ -1,6 +1,6 @@
-import { Injectable, EventEmitter } from '@angular/core'
+import { Injectable, EventEmitter } from '@angular/core';
 
-@Injectable({ providedIn: "root" })
+@Injectable({ providedIn: 'root' })
 export class BannerService {
   // One caller at the moment
   caller: string;

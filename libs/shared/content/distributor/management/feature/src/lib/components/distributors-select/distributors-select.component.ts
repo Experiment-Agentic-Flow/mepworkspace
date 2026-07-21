@@ -5,7 +5,12 @@ import { take, takeUntil } from 'rxjs/operators';
 import { DistributorsSelectGridColumnDefinition } from './configuration/distributors-select-grid-column-defenition';
 import { DistributorsSelectGridConfig } from './configuration/distributors-select-grid.config';
 import { DistributorManagementFacade } from '@hcworkspace/shared/content/distributor/management/data-access';
-import { Distributor, RelationshipResponse, RelationshipStatus, SummaryView } from '@hcworkspace/shared/content/distributor/management/model';
+import {
+  Distributor,
+  RelationshipResponse,
+  RelationshipStatus,
+  SummaryView,
+} from '@hcworkspace/shared/content/distributor/management/model';
 import { createSelectionOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 
@@ -14,7 +19,7 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
   templateUrl: './distributors-select.component.html',
   styleUrls: ['./distributors-select.component.scss'],
   providers: [DistributorsSelectGridConfig, DistributorsSelectGridColumnDefinition],
-  standalone: false
+  standalone: false,
 })
 export class DistributorsSelectComponent implements OnInit, OnDestroy {
   @Output() selectionChanged = new EventEmitter<Distributor[]>();
@@ -26,7 +31,7 @@ export class DistributorsSelectComponent implements OnInit, OnDestroy {
     private toastService: ToastService,
     private translocoService: TranslocoService,
     private gridConfig: DistributorsSelectGridConfig,
-    private distributorManagementFacade: DistributorManagementFacade,
+    private distributorManagementFacade: DistributorManagementFacade
   ) {}
 
   ngOnInit(): void {
@@ -50,25 +55,31 @@ export class DistributorsSelectComponent implements OnInit, OnDestroy {
     this.gridOptions.dataSource = relationships;
   }
 
-  async loadRelationshipsByPage(pageNumber = 1): Promise<{relationships: RelationshipResponse[], totalPages: number}> {
+  async loadRelationshipsByPage(
+    pageNumber = 1
+  ): Promise<{ relationships: RelationshipResponse[]; totalPages: number }> {
     return new Promise((resolve, reject) => {
       this.distributorManagementFacade.loadRelationships(pageNumber, 100, RelationshipStatus.Approved);
 
       this.distributorManagementFacade.isLoadedRelationshipFailure$.pipe(take(1)).subscribe((_) => {
         this.isBusy = false;
-        this.toastService.error(this.translocoService.translateObject('distributorManagement.distributorsGrid.loadDistributorsFailure'), 'toastError', 4000);
-        reject({data: [], totalCount: 0});
+        this.toastService.error(
+          this.translocoService.translateObject('distributorManagement.distributorsGrid.loadDistributorsFailure'),
+          'toastError',
+          4000
+        );
+        reject({ data: [], totalCount: 0 });
       });
 
-      this.distributorManagementFacade.relationships$.pipe(takeUntil(this.unsubscribe)).subscribe((response) => {
-        if(response && response.items && response.totalPages) {
+      (this.distributorManagementFacade.relationships$.pipe(takeUntil(this.unsubscribe)).subscribe((response) => {
+        if (response && response.items && response.totalPages) {
           resolve({ relationships: response.items, totalPages: response.totalPages });
         }
       }),
-      (error) => {
-        this.isBusy = false;
-        reject({data: [], totalCount: 0});
-      }
+        (error) => {
+          this.isBusy = false;
+          reject({ data: [], totalCount: 0 });
+        });
     });
   }
 
@@ -102,10 +113,10 @@ export class DistributorsSelectComponent implements OnInit, OnDestroy {
   onSelectionChanged = (event) => {
     let selectedDistributors: Distributor[] = [];
 
-    event.selectedRowsData.forEach(element => {
+    event.selectedRowsData.forEach((element) => {
       let selectedDistributor = {
         distributorId: element.distributor.id,
-        name: element.distributor.name
+        name: element.distributor.name,
       } as Distributor;
 
       selectedDistributors.push(selectedDistributor);

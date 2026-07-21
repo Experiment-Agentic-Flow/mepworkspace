@@ -29,7 +29,13 @@ describe('customProperties Selectors', () => {
 
     it('should return the customProperties list from state', () => {
       const customProperties: PsetDefinition[] = [
-        { id: 'cp-001', propertyName: 'Wall Thickness', pSetName: 'Custom', propertyType: 1 as any, activatedDate: new Date() },
+        {
+          id: 'cp-001',
+          propertyName: 'Wall Thickness',
+          pSetName: 'Custom',
+          propertyType: 1 as any,
+          activatedDate: new Date(),
+        },
         { id: 'cp-002', propertyName: 'Pipe Diameter', pSetName: 'Dimensions', propertyType: 1 as any },
       ];
       customPropertiesState.customProperties = customProperties;

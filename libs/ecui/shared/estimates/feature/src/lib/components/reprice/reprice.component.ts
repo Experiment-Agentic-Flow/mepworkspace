@@ -15,14 +15,14 @@ import { FieldInfoHeaderMode, FieldInfoSelectionMode } from '@hcworkspace/ecui/u
 import { TextInputLogic } from '@hcworkspace/ecui/ui-common';
 import { RepriceMode } from './helpers/reprice-mode';
 import { RepriceDetails } from './helpers/reprice-details';
-import { TranslocoService } from "@jsverse/transloco";
+import { TranslocoService } from '@jsverse/transloco';
 import { ModalAdapterComponent } from '@hcworkspace/ecui/ui-common';
 
 @Component({
   selector: 'twineworkspace-reprice',
   templateUrl: './reprice.component.html',
   styleUrls: ['./reprice.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class RepriceComponent implements OnInit, AfterViewChecked, OnDestroy, ModalAdapterComponent {
   @ViewChild('repriceContainer') repriceContainer: ElementRef;
@@ -42,8 +42,8 @@ export class RepriceComponent implements OnInit, AfterViewChecked, OnDestroy, Mo
   itemRepriced: boolean;
   //repricedItemIds: string[] = [];
   //selectedItemIds: string[] = [];
-  originalCLId = "Original_CL_ID";
-  originalCLName = "(Original Cost Library)";
+  originalCLId = 'Original_CL_ID';
+  originalCLName = '(Original Cost Library)';
   libraryId: string = this.originalCLId;
   repriceMode: RepriceMode;
   costLibraries: CostLibraryDto[] = [];
@@ -51,7 +51,7 @@ export class RepriceComponent implements OnInit, AfterViewChecked, OnDestroy, Mo
   private translationLanguageChanged: TranslationLanguageChanged;
 
   get rightIcon() {
-    return this.searchTextLogic.hasValue ? "cancel" : "";
+    return this.searchTextLogic.hasValue ? 'cancel' : '';
   }
 
   repriceItemDisplayCategories: DisplayCategory[];
@@ -63,7 +63,7 @@ export class RepriceComponent implements OnInit, AfterViewChecked, OnDestroy, Mo
   }
 
   // this allows a modal adapter to load data rather than using @Input
-  init(data: { repriceMode:RepriceMode, costLibraries: CostLibraryDto[], selectedFields: string[] }) {
+  init(data: { repriceMode: RepriceMode; costLibraries: CostLibraryDto[]; selectedFields: string[] }) {
     this.repriceMode = data.repriceMode;
     this.selectedFields = data.selectedFields;
     this.fieldNames = data.selectedFields;
@@ -85,9 +85,9 @@ export class RepriceComponent implements OnInit, AfterViewChecked, OnDestroy, Mo
       this.languageChanged();
     });
   }
-  
+
   private setOriginalCostLibraryName() {
-    this.originalCLName = this.translation.translate("repriceItems.originalCostlibrary");
+    this.originalCLName = this.translation.translate('repriceItems.originalCostlibrary');
 
     const entry = this.costLibraries.find((x) => x.id === this.originalCLId);
     if (entry) {
@@ -111,7 +111,7 @@ export class RepriceComponent implements OnInit, AfterViewChecked, OnDestroy, Mo
   }
 
   ngOnInit() {
-    this.searchTextLogic.setInitialValue("");
+    this.searchTextLogic.setInitialValue('');
     this.fieldNames = [];
   }
 
@@ -126,7 +126,7 @@ export class RepriceComponent implements OnInit, AfterViewChecked, OnDestroy, Mo
   }
 
   estimateCostLibraryChanged($event: string) {
-    let selectedValues = $event.split("@");
+    let selectedValues = $event.split('@');
     this.libraryId = selectedValues[0];
     this.costCenterId = selectedValues[1];
   }
@@ -149,7 +149,7 @@ export class RepriceComponent implements OnInit, AfterViewChecked, OnDestroy, Mo
   }
 
   focusout() {
-    const element = document.getElementById("estimateItemCostLibraries");
+    const element = document.getElementById('estimateItemCostLibraries');
     if (element) {
       element.click();
     }
@@ -160,15 +160,15 @@ export class RepriceComponent implements OnInit, AfterViewChecked, OnDestroy, Mo
   }
 
   clearAndFocus() {
-    this.searchTextLogic.value = "";
+    this.searchTextLogic.value = '';
     this.searchTextLogic.clearError();
 
-    this.focusHelper.requestFocusOnId("searchTextInput");
+    this.focusHelper.requestFocusOnId('searchTextInput');
   }
 
   onSearchedCount(value: number) {
     // Set error if applicable
-    this.searchTextLogic.errorCode = this.searchTextLogic.hasValue && value === 0 ? "noMatchesFound" : "";
+    this.searchTextLogic.errorCode = this.searchTextLogic.hasValue && value === 0 ? 'noMatchesFound' : '';
   }
 
   setToRepriceEstimateItemDetails(): RepriceDetails {

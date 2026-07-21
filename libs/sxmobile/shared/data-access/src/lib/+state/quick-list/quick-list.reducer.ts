@@ -163,7 +163,7 @@ export const quickListReducer = createReducer(
     if (index !== -1) {
       existingList[index] = {
         ...existingList[index],
-        comment: ''
+        comment: '',
       };
     }
 

@@ -6,13 +6,15 @@
     }
   </div>
   <div class="flexRowFill flexRowContainer m-3" style="background-color: white">
-    <div class="flexRowStatic" style="padding: 1em; height: 65px;">
+    <div class="flexRowStatic" style="padding: 1em; height: 65px">
       <div style="float: right" class="centerVertical">
         <icon-button
-          icon="{{viewList? 'view_grid':'view_list'}}" id="mode"
-          title="{{ (viewList? 'projects.gridView':'projects.listView') | transloco }}"
-          style="padding-right: 5px;"
-          (onButton)="viewList = !viewList">
+          icon="{{ viewList ? 'view_grid' : 'view_list' }}"
+          id="mode"
+          title="{{ (viewList ? 'projects.gridView' : 'projects.listView') | transloco }}"
+          style="padding-right: 5px"
+          (onButton)="viewList = !viewList"
+        >
         </icon-button>
         <primary-button
           id="add-project"
@@ -25,11 +27,7 @@
       </div>
     </div>
     @if (isNotFound || isAccessDenied) {
-      <div
-        #alert
-        class="alert alert-danger alert-dismissible fade show"
-        role="alert"
-        >
+      <div #alert class="alert alert-danger alert-dismissible fade show" role="alert">
         <button type="button" class="close" aria-label="Close" (click)="closeAlert()">
           <span aria-hidden="true">&times;</span>
         </button>
@@ -43,11 +41,20 @@
     }
     @if (!viewList) {
       <div class="flexRowFill">
-        <div  class="d-flex flex-row flex-wrap m-4 side-scrollbar" [style.height]="'calc(100vh - 280px)'" style="overflow:auto;">
+        <div
+          class="d-flex flex-row flex-wrap m-4 side-scrollbar"
+          [style.height]="'calc(100vh - 280px)'"
+          style="overflow: auto"
+        >
           @for (pr of projects; track pr) {
             <div class="cost-library-card mr-3">
-              <div class="cost-library-card-image" (click)="navigateToProject(pr.id)" tabindex="0" click-on-enter-or-space>
-                <img [src]="pr.thumbnailUrl" style="width: 100%; height: 100%;">
+              <div
+                class="cost-library-card-image"
+                (click)="navigateToProject(pr.id)"
+                tabindex="0"
+                click-on-enter-or-space
+              >
+                <img [src]="pr.thumbnailUrl" style="width: 100%; height: 100%" />
               </div>
               <div class="cost-library-card-container">
                 <div class="cost-library-info">
@@ -55,16 +62,15 @@
                     <span>{{ pr.name }}</span>
                   </div>
                   <div class="cost-library-owner-info useEllipses" data-placement="top">
-                    <span>{{'owner' | transloco }}: {{ pr.createdBy }}</span>
+                    <span>{{ 'owner' | transloco }}: {{ pr.createdBy }}</span>
                   </div>
                   <div class="cost-library-date-info useEllipses">
-                    <span>{{'lastModified' | transloco }}: {{ pr.lastModified | formatDate }}</span>
+                    <span>{{ 'lastModified' | transloco }}: {{ pr.lastModified | formatDate }}</span>
                   </div>
                 </div>
               </div>
-              <div style="margin-left: 227px; margin-top: -28px;">
-                <more-menu id="more-menu-{{pr.id}}" [items]="menuItems" (onItem)="moreClicked(pr.id)">
-                </more-menu>
+              <div style="margin-left: 227px; margin-top: -28px">
+                <more-menu id="more-menu-{{ pr.id }}" [items]="menuItems" (onItem)="moreClicked(pr.id)"> </more-menu>
               </div>
             </div>
           }
@@ -75,86 +81,69 @@
       <div class="flexRowFill">
         <div class="column-header-row centerVertical">
           <div class="column-header-cell" style="width: 52px">&nbsp;</div>
-          <div
-            id="header1"
-            class="column-header-cell centerVertical pr-4"
-            style="width: 25%; cursor: pointer"
-            >
+          <div id="header1" class="column-header-cell centerVertical pr-4" style="width: 25%; cursor: pointer">
             <sorting-column-header
               fieldName="name"
               [isCssMedium]="true"
-              label="{{'libraries.systemLevelTables.name' | transloco}}"
+              label="{{ 'libraries.systemLevelTables.name' | transloco }}"
               (onSortBy)="resortedRows()"
-            [columnHeadersLogic]="columnHeadersLogic"></sorting-column-header>
+              [columnHeadersLogic]="columnHeadersLogic"
+            ></sorting-column-header>
             <!-- {{ 'libraries.systemLevelTables.name' | transloco }}
             <i *ngIf="showSortIcon('name')" ngClass="ticons {{ arrowIcon }} sort-arrow" id="arrow1"></i> -->
           </div>
-          <div
-            id="header3"
-            class="column-header-cell centerVertical pr-4"
-            style="width: 25%; cursor: pointer"
-            >
+          <div id="header3" class="column-header-cell centerVertical pr-4" style="width: 25%; cursor: pointer">
             <sorting-column-header
               fieldName="location"
               [isCssMedium]="true"
-              label="{{'projects.location' | transloco}}"
+              label="{{ 'projects.location' | transloco }}"
               (onSortBy)="resortedRows()"
-            [columnHeadersLogic]="columnHeadersLogic"></sorting-column-header>
+              [columnHeadersLogic]="columnHeadersLogic"
+            ></sorting-column-header>
             <!-- {{ 'projects.location' | transloco }}
             <i *ngIf="showSortIcon('location')" ngClass="ticons {{ arrowIcon }} sort-arrow" tabindex="0" id="arrow2"></i> -->
           </div>
-          <div
-            id="header4"
-            class="column-header-cell centerVertical pr-4"
-            style="width: 25%; cursor: pointer"
-            >
+          <div id="header4" class="column-header-cell centerVertical pr-4" style="width: 25%; cursor: pointer">
             <sorting-column-header
               fieldName="owner"
               [isCssMedium]="true"
-              label="{{'owner' | transloco}}"
+              label="{{ 'owner' | transloco }}"
               (onSortBy)="resortedRows()"
-            [columnHeadersLogic]="columnHeadersLogic"></sorting-column-header>
+              [columnHeadersLogic]="columnHeadersLogic"
+            ></sorting-column-header>
             <!-- {{ 'owner' | transloco }}
             <i *ngIf="showSortIcon('owner')" ngClass="ticons {{ arrowIcon }} sort-arrow" tabindex="0" id="arrow2"></i> -->
           </div>
-          <div
-            id="header5"
-            class="column-header-cell centerVertical pr-4"
-            style="width: 25%; cursor: pointer"
-            >
+          <div id="header5" class="column-header-cell centerVertical pr-4" style="width: 25%; cursor: pointer">
             <sorting-column-header
               fieldName="lastModified"
               [isCssMedium]="true"
-              label="{{'lastModified' | transloco}}"
+              label="{{ 'lastModified' | transloco }}"
               (onSortBy)="resortedRows()"
-            [columnHeadersLogic]="columnHeadersLogic"></sorting-column-header>
+              [columnHeadersLogic]="columnHeadersLogic"
+            ></sorting-column-header>
             <!-- {{ 'lastModified' | transloco }}
             <i *ngIf="showSortIcon('lastModified')" ngClass="ticons {{ arrowIcon }} sort-arrow" id="arrow3"></i> -->
           </div>
           <div class="column-header-cell" style="width: 40px">&nbsp;</div>
         </div>
-        <div class="container" [style.height]="'calc(100vh - 280px)'" style="overflow:auto;">
+        <div class="container" [style.height]="'calc(100vh - 280px)'" style="overflow: auto">
           @for (pr of projects; track pr) {
-            <div
-              id="estimate-row"
-              class="est-row centerVertical"
-              (keyup)="onKeyUpProject($event, pr.id)"
-              tabindex="0"
-              >
+            <div id="estimate-row" class="est-row centerVertical" (keyup)="onKeyUpProject($event, pr.id)" tabindex="0">
               <div
                 style="width: 52px; text-align: center; font-size: 24px; height: 100%"
                 class="centerVertical"
                 (click)="navigateToProject(pr.id)"
-                >
-                <i ngClass="ticons ticons-folder_project" style="padding-left: 14px; padding-right: 14px;"></i>
+              >
+                <i ngClass="ticons ticons-folder_project" style="padding-left: 14px; padding-right: 14px"></i>
               </div>
               <div
                 id="estimate-name"
-                style="width: 25%;"
+                style="width: 25%"
                 class="useEllipses est-cell pr-4"
                 [title]="pr.name"
                 (click)="navigateToProject(pr.id)"
-                >
+              >
                 {{ pr.name }}
               </div>
               <div
@@ -163,7 +152,7 @@
                 class="useEllipses est-cell pr-4"
                 [title]="pr.location"
                 (click)="navigateToProject(pr.id)"
-                >
+              >
                 {{ pr.location }}
               </div>
               <div
@@ -172,7 +161,7 @@
                 class="useEllipses est-cell pr-4"
                 [title]="pr.createdBy"
                 (click)="navigateToProject(pr.id)"
-                >
+              >
                 {{ pr.owner }}
               </div>
               <div
@@ -180,7 +169,7 @@
                 style="width: 25%"
                 class="useEllipses est-cell pr-4"
                 (click)="navigateToProject(pr.id)"
-                >
+              >
                 {{ pr.lastModified | formatDate }}
               </div>
               <div style="width: 40px">

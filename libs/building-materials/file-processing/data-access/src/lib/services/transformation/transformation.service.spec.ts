@@ -11,10 +11,7 @@ describe('TransformationService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [
-        TransformationService,
-        { provide: CONTENT_BASE_URI, useValue: baseUri }
-      ]
+      providers: [TransformationService, { provide: CONTENT_BASE_URI, useValue: baseUri }],
     });
 
     service = TestBed.inject(TransformationService);
@@ -54,12 +51,12 @@ describe('TransformationService', () => {
         next: () => fail('should have failed with 400 error'),
         error: (error) => {
           expect(error.status).toBe(400);
-        }
+        },
       });
 
       const req = httpMock.expectOne(`${baseUri}/TransformationErrors/Confirm`);
       expect(req.request.method).toBe('POST');
-      
+
       req.flush(errorMessage, { status: 400, statusText: 'Bad Request' });
     });
   });
@@ -67,7 +64,9 @@ describe('TransformationService', () => {
   describe('downloadTransformationErrorReport', () => {
     it('should GET /TransformationErrors with fileId as query param', () => {
       const fileId = 'test-file-123';
-      const mockBlob = new Blob(['test data'], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const mockBlob = new Blob(['test data'], {
+        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      });
 
       service.downloadTransformationErrorReport(fileId).subscribe((response) => {
         expect(response.body).toEqual(mockBlob);
@@ -84,7 +83,9 @@ describe('TransformationService', () => {
 
     it('should return HttpResponse with headers', () => {
       const fileId = 'test-file-456';
-      const mockBlob = new Blob(['test data'], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const mockBlob = new Blob(['test data'], {
+        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      });
       const headers = { 'content-disposition': 'attachment; filename="errors.xlsx"' };
 
       service.downloadTransformationErrorReport(fileId).subscribe((response) => {
@@ -102,12 +103,12 @@ describe('TransformationService', () => {
         next: () => fail('should have failed with 404 error'),
         error: (error) => {
           expect(error.status).toBe(404);
-        }
+        },
       });
 
       const req = httpMock.expectOne(`${baseUri}/TransformationErrors?fileId=${fileId}`);
       expect(req.request.method).toBe('GET');
-      
+
       req.flush(new Blob(), { status: 404, statusText: 'Not Found' });
     });
   });

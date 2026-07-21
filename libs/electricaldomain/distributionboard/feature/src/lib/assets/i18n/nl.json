@@ -1,48 +1,48 @@
 {
-    "window": {
-        "headerTitle": "Instellingen verdeelbord",
-        "applyBtn": "Toepassen",
-        "applyingState": "Aan het toepassen"
-    },
-    "navigation": {
-        "details": "Details",
-        "boardLoadingMethod": "Bordbelastingsmethode",
-        "incomerProtection": "Hoofdbeveiliging"
-    },
-    "noOfWays": {
-        "numberOfWays": "Aantal groepen"
-    },
-    "circuitList": {
-        "way": "Way",
-        "phase": "Fase",
-        "circuitId": "ID van stroomkring",
-        "circuitComponentDiscriminator": "Stroomkringcomponentdiscriminator",
-        "protectiveDevice": "Beveiligingstoestel",
-        "l123": "L123",
-        "l1": "L1",
-        "l2": "L2",
-        "l3": "L3"
-    },
-    "diversity": {
-        "loadDiversityMethod": "Methode gelijktijdigheid",
-        "l1": "L1",
-        "l2": "L2",
-        "l3": "L3",
-        "manualDiversity": "Handmatige gelijktijdigheid",
-        "load": "Belasting",
-        "loadCurrent": "Belastingsstroom",
-        "powerFactor": "Arbeidsfactor",
-        "3rdHarmonic": "3de harmonische",
-        "lockDiversity": "Gelijktijdigheid vastzetten"
-    },
-    "demandThreshold": {
-        "maximumDemandThreshold": "Drempelwaarde maximale belasting",
-        "localSetting": "Lokale instelling",
-        "localDemandThreshold": "Drempelwaarde lokale belasting"
-    },
-    "voltageDropReserve": {
-        "voltageDropReserve": "Toegestaan spanningsverlies",
-        "percentage": "Percentage", 
-        "voltage": "Spanning"
-    }
+  "window": {
+    "headerTitle": "Instellingen verdeelbord",
+    "applyBtn": "Toepassen",
+    "applyingState": "Aan het toepassen"
+  },
+  "navigation": {
+    "details": "Details",
+    "boardLoadingMethod": "Bordbelastingsmethode",
+    "incomerProtection": "Hoofdbeveiliging"
+  },
+  "noOfWays": {
+    "numberOfWays": "Aantal groepen"
+  },
+  "circuitList": {
+    "way": "Way",
+    "phase": "Fase",
+    "circuitId": "ID van stroomkring",
+    "circuitComponentDiscriminator": "Stroomkringcomponentdiscriminator",
+    "protectiveDevice": "Beveiligingstoestel",
+    "l123": "L123",
+    "l1": "L1",
+    "l2": "L2",
+    "l3": "L3"
+  },
+  "diversity": {
+    "loadDiversityMethod": "Methode gelijktijdigheid",
+    "l1": "L1",
+    "l2": "L2",
+    "l3": "L3",
+    "manualDiversity": "Handmatige gelijktijdigheid",
+    "load": "Belasting",
+    "loadCurrent": "Belastingsstroom",
+    "powerFactor": "Arbeidsfactor",
+    "3rdHarmonic": "3de harmonische",
+    "lockDiversity": "Gelijktijdigheid vastzetten"
+  },
+  "demandThreshold": {
+    "maximumDemandThreshold": "Drempelwaarde maximale belasting",
+    "localSetting": "Lokale instelling",
+    "localDemandThreshold": "Drempelwaarde lokale belasting"
+  },
+  "voltageDropReserve": {
+    "voltageDropReserve": "Toegestaan spanningsverlies",
+    "percentage": "Percentage",
+    "voltage": "Spanning"
+  }
 }

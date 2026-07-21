@@ -7,6 +7,6 @@ import { NgxExtendedPdfViewerModule } from 'ngx-extended-pdf-viewer';
 @NgModule({
   imports: [CommonModule, NgxExtendedPdfViewerModule, FormsModule],
   declarations: [TermsViewComponent],
-  exports: [TermsViewComponent]
+  exports: [TermsViewComponent],
 })
 export class SharedTermsOfServiceUiModule {}

@@ -32,10 +32,10 @@ const reducer = createReducer(
   initialSupplyState,
   on(SupplyActions.initPage, (state) => ({ ...state, loaded: false, error: null })),
 
-  on(SupplyActions.initializeSupply, (state) => ({ 
-    ...state, 
-    loaded: false, 
-    error: null 
+  on(SupplyActions.initializeSupply, (state) => ({
+    ...state,
+    loaded: false,
+    error: null,
   })),
   on(SupplyActions.initializeSupplySuccess, (state, { projectId, supplyId, supply }) => ({
     ...state,
@@ -43,28 +43,28 @@ const reducer = createReducer(
     projectId: projectId,
     supplyId: supplyId,
     supplyEntity: supply,
-    validationErrors: {}
+    validationErrors: {},
   })),
-  on(SupplyActions.initializeSupplyFailure, (state, { error }) => ({ 
-    ...state, 
-    error: error, 
-    loaded: true 
+  on(SupplyActions.initializeSupplyFailure, (state, { error }) => ({
+    ...state,
+    error: error,
+    loaded: true,
   })),
 
-  on(SupplyActions.updateSupplyOptions, (state) => ({ 
-    ...state, 
-    loaded: false, 
-    error: null 
+  on(SupplyActions.updateSupplyOptions, (state) => ({
+    ...state,
+    loaded: false,
+    error: null,
   })),
   on(SupplyActions.updateSupplyOptionsSuccess, (state, { supply }) => ({
     ...state,
     loaded: true,
     supplyEntity: supply,
-    validationErrors: {}
+    validationErrors: {},
   })),
-  on(SupplyActions.updateSupplyOptionsFailure, (state, { error }) => ({ 
-    ...state, 
-    error: error, 
+  on(SupplyActions.updateSupplyOptionsFailure, (state, { error }) => ({
+    ...state,
+    error: error,
     loaded: true,
   })),
 
@@ -72,14 +72,14 @@ const reducer = createReducer(
     ...state,
     loaded: false,
     isApplying: true,
-    error: null
+    error: null,
   })),
   on(SupplyActions.updateSupplySuccess, (state, { applyResponse }) => ({
     ...state,
     loaded: true,
     isApplying: false,
     applySuccess: applyResponse.success,
-    applyErrors: applyResponse.errors
+    applyErrors: applyResponse.errors,
   })),
   on(SupplyActions.updateSupplyFailure, (state, { error }) => ({
     ...state,
@@ -92,14 +92,12 @@ const reducer = createReducer(
   on(SupplyActions.update1PhaseVoltageSuccess, (state, { voltage }) => ({
     ...state,
     loaded: true,
-    supplyEntity:
-    {
+    supplyEntity: {
       ...state.supplyEntity,
-      currentState:
-      {
-        ...state.supplyEntity?.currentState, 
-        nominalSinglePhaseVoltage: voltage
-      }
+      currentState: {
+        ...state.supplyEntity?.currentState,
+        nominalSinglePhaseVoltage: voltage,
+      },
     },
   })),
   on(SupplyActions.update1PhaseVoltageFailure, (state, { error }) => ({ ...state, error, loaded: true })),
@@ -108,39 +106,37 @@ const reducer = createReducer(
   on(SupplyActions.update3PhaseVoltageSuccess, (state, { voltage }) => ({
     ...state,
     loaded: true,
-    supplyEntity:
-    {
+    supplyEntity: {
       ...state.supplyEntity,
-      currentState:
-      {
-        ...state.supplyEntity?.currentState, 
-        nominalThreePhaseVoltage: voltage
-      }
+      currentState: {
+        ...state.supplyEntity?.currentState,
+        nominalThreePhaseVoltage: voltage,
+      },
     },
   })),
   on(SupplyActions.update3PhaseVoltageFailure, (state, { error }) => ({ ...state, error, loaded: true })),
 
-  on(SupplyActions.getFaultLevels, (state) => ({ 
-    ...state, 
-    loaded: false, 
-    error: null 
+  on(SupplyActions.getFaultLevels, (state) => ({
+    ...state,
+    loaded: false,
+    error: null,
   })),
 
   on(SupplyActions.getFaultLevelsSuccess, (state, { typeOfFaultLevel, faultLevels }) => {
-
     if (typeOfFaultLevel === CommonConstants.Phase) {
-
-      const commonKeyRoot: string =
-        `${CommonConstants.FaultLevels}.${CommonConstants.phaseFaultLevel}`;
+      const commonKeyRoot: string = `${CommonConstants.FaultLevels}.${CommonConstants.phaseFaultLevel}`;
 
       const updatedValidationErrors = Object.keys(state.validationErrors[CommonConstants.FaultConditions] ?? {})
-        .filter(key => !key.startsWith(commonKeyRoot))
-        .reduce((valErrs, key) => {
-          valErrs[key] = state.validationErrors[CommonConstants.FaultConditions][key];
-          return valErrs;
-        }, {} as Dictionary<string, boolean>);
+        .filter((key) => !key.startsWith(commonKeyRoot))
+        .reduce(
+          (valErrs, key) => {
+            valErrs[key] = state.validationErrors[CommonConstants.FaultConditions][key];
+            return valErrs;
+          },
+          {} as Dictionary<string, boolean>
+        );
 
-      return ({
+      return {
         ...state,
         loaded: true,
         validationErrors: {
@@ -149,35 +145,33 @@ const reducer = createReducer(
         },
         supplyEntity: {
           ...state.supplyEntity,
-          currentState:
-          {
+          currentState: {
             ...state.supplyEntity?.currentState,
-            phaseFaultLevels:
-            {
+            phaseFaultLevels: {
               ...state.supplyEntity?.currentState?.phaseFaultLevels!,
               faultCurrent: faultLevels.faultCurrent,
               powerFactor: faultLevels.powerFactor,
               ze: faultLevels.ze,
               re: faultLevels.re,
-              xe: faultLevels.xe
-            }
-          }
+              xe: faultLevels.xe,
+            },
+          },
         },
-      });
-    }
-    else if (typeOfFaultLevel === CommonConstants.Earth) {
-
-      const commonKeyRoot: string =
-        `${CommonConstants.FaultLevels}.${CommonConstants.earthFaultLevel}`;
+      };
+    } else if (typeOfFaultLevel === CommonConstants.Earth) {
+      const commonKeyRoot: string = `${CommonConstants.FaultLevels}.${CommonConstants.earthFaultLevel}`;
 
       const updatedValidationErrors = Object.keys(state.validationErrors[CommonConstants.FaultConditions] ?? {})
-        .filter(key => !key.startsWith(commonKeyRoot))
-        .reduce((valErrs, key) => {
-          valErrs[key] = state.validationErrors[CommonConstants.FaultConditions][key];
-          return valErrs;
-        }, {} as Dictionary<string, boolean>);
-      
-      return ({
+        .filter((key) => !key.startsWith(commonKeyRoot))
+        .reduce(
+          (valErrs, key) => {
+            valErrs[key] = state.validationErrors[CommonConstants.FaultConditions][key];
+            return valErrs;
+          },
+          {} as Dictionary<string, boolean>
+        );
+
+      return {
         ...state,
         loaded: true,
         validationErrors: {
@@ -186,375 +180,336 @@ const reducer = createReducer(
         },
         supplyEntity: {
           ...state.supplyEntity,
-          currentState:
-          {
+          currentState: {
             ...state.supplyEntity?.currentState,
-            earthFaultLevels:
-            {
+            earthFaultLevels: {
               ...state.supplyEntity?.currentState?.earthFaultLevels!,
               faultCurrent: faultLevels.faultCurrent,
               powerFactor: faultLevels.powerFactor,
               ze: faultLevels.ze,
               re: faultLevels.re,
-              xe: faultLevels.xe
-            }
-          }
+              xe: faultLevels.xe,
+            },
+          },
         },
-      });
+      };
     }
     return state;
   }),
-  on(SupplyActions.getFaultLevelsFailure, (state, { error }) => ({ 
-    ...state, 
-    error, 
-    loaded: true 
+  on(SupplyActions.getFaultLevelsFailure, (state, { error }) => ({
+    ...state,
+    error,
+    loaded: true,
   })),
 
   on(SupplyActions.setConnectionType, (state, { connectionType }) => ({
     ...state,
-    supplyEntity:
-    {
+    supplyEntity: {
       ...state.supplyEntity,
-      currentState:
-      {
-        ...state.supplyEntity?.currentState, connectionType: connectionType
-      }
-    }
+      currentState: {
+        ...state.supplyEntity?.currentState,
+        connectionType: connectionType,
+      },
+    },
   })),
 
   on(SupplyActions.setSpecificPhase, (state, { specificPhase }) => ({
     ...state,
-    supplyEntity:
-    {
+    supplyEntity: {
       ...state.supplyEntity,
-      currentState:
-      {
-        ...state.supplyEntity?.currentState, specificPhase: specificPhase
-      }
-    }
+      currentState: {
+        ...state.supplyEntity?.currentState,
+        specificPhase: specificPhase,
+      },
+    },
   })),
 
   on(SupplyActions.setFrequency, (state, { frequency }) => ({
     ...state,
-    supplyEntity:
-    {
+    supplyEntity: {
       ...state.supplyEntity,
-      currentState:
-      {
-        ...state.supplyEntity?.currentState, frequency: frequency
-      }
-    }
+      currentState: {
+        ...state.supplyEntity?.currentState,
+        frequency: frequency,
+      },
+    },
   })),
 
   on(SupplyActions.set3PhaseVoltage, (state, { voltage }) => ({
     ...state,
-    supplyEntity:
-    {
+    supplyEntity: {
       ...state.supplyEntity,
-      currentState:
-      {
-        ...state.supplyEntity?.currentState, nominalThreePhaseVoltage: voltage
-      }
-    }
+      currentState: {
+        ...state.supplyEntity?.currentState,
+        nominalThreePhaseVoltage: voltage,
+      },
+    },
   })),
 
   on(SupplyActions.set1PhaseVoltage, (state, { voltage }) => ({
     ...state,
-    supplyEntity:
-    {
+    supplyEntity: {
       ...state.supplyEntity,
-      currentState:
-      {
-        ...state.supplyEntity?.currentState, nominalSinglePhaseVoltage: voltage
-      }
-    }
+      currentState: {
+        ...state.supplyEntity?.currentState,
+        nominalSinglePhaseVoltage: voltage,
+      },
+    },
   })),
 
   on(SupplyActions.setNumberInParallel, (state, { numberInParallel }) => ({
     ...state,
-    supplyEntity:
-    {
+    supplyEntity: {
       ...state.supplyEntity,
-      currentState:
-      {
-        ...state.supplyEntity?.currentState, numberInParallel: numberInParallel
-      }
-    }
+      currentState: {
+        ...state.supplyEntity?.currentState,
+        numberInParallel: numberInParallel,
+      },
+    },
   })),
 
   on(SupplyActions.setSystemEarthing, (state, { systemEarthing }) => ({
     ...state,
-    supplyEntity:
-    {
+    supplyEntity: {
       ...state.supplyEntity,
-      currentState:
-      {
-        ...state.supplyEntity?.currentState, systemEarthing: systemEarthing
-      }
-    }
+      currentState: {
+        ...state.supplyEntity?.currentState,
+        systemEarthing: systemEarthing,
+      },
+    },
   })),
 
   on(SupplyActions.setProtectiveEquipotentialBonding, (state, { protectiveEquipotentialBonding }) => ({
     ...state,
-    supplyEntity:
-    {
+    supplyEntity: {
       ...state.supplyEntity,
-      currentState:
-      {
+      currentState: {
         ...state.supplyEntity?.currentState,
-        ttEarthingSettings:
-        {
-          ...state.supplyEntity?.currentState?.ttEarthingSettings!, protectiveEquipotentialBonding: protectiveEquipotentialBonding
-        }
-      }
-    }
+        ttEarthingSettings: {
+          ...state.supplyEntity?.currentState?.ttEarthingSettings!,
+          protectiveEquipotentialBonding: protectiveEquipotentialBonding,
+        },
+      },
+    },
   })),
   on(SupplyActions.setVoltageDropSettings, (state, { voltageDropSettings }) => {
-
     const updatedValidationErrors = Object.keys(state.validationErrors[CommonConstants.ConnectionAndVoltage] ?? {})
-      .filter(key => !key.startsWith(CommonConstants.VoltageDropSettings))
-      .reduce((valErrs, key) => {
-        valErrs[key] = state.validationErrors[CommonConstants.ConnectionAndVoltage][key];
-        return valErrs;
-      }, {} as Dictionary<string, boolean>);
+      .filter((key) => !key.startsWith(CommonConstants.VoltageDropSettings))
+      .reduce(
+        (valErrs, key) => {
+          valErrs[key] = state.validationErrors[CommonConstants.ConnectionAndVoltage][key];
+          return valErrs;
+        },
+        {} as Dictionary<string, boolean>
+      );
 
-    return ({
+    return {
       ...state,
       validationErrors: {
         ...state.validationErrors,
         [CommonConstants.ConnectionAndVoltage]: updatedValidationErrors,
       },
-      supplyEntity:
-      {
+      supplyEntity: {
         ...state.supplyEntity,
-        currentState:
-        {
-          ...state.supplyEntity?.currentState, voltageDropSettings: voltageDropSettings
-        }
-      }
-    });
+        currentState: {
+          ...state.supplyEntity?.currentState,
+          voltageDropSettings: voltageDropSettings,
+        },
+      },
+    };
   }),
 
   on(SupplyActions.setFaultLevelFaultCurrent, (state, { typeOfFaultLevel, faultLevelFaultCurrent }) => {
     if (typeOfFaultLevel === CommonConstants.Phase) {
-      return ({
+      return {
         ...state,
-        supplyEntity:
-        {
+        supplyEntity: {
           ...state.supplyEntity,
-          currentState:
-          {
+          currentState: {
             ...state.supplyEntity?.currentState,
-            phaseFaultLevels:
-            {
-              ...state.supplyEntity?.currentState?.phaseFaultLevels!, faultCurrent: faultLevelFaultCurrent
-            }
-          }
-        }
-      });
-    }
-    else if (typeOfFaultLevel === CommonConstants.Earth) {
-      return ({
+            phaseFaultLevels: {
+              ...state.supplyEntity?.currentState?.phaseFaultLevels!,
+              faultCurrent: faultLevelFaultCurrent,
+            },
+          },
+        },
+      };
+    } else if (typeOfFaultLevel === CommonConstants.Earth) {
+      return {
         ...state,
-        supplyEntity:
-        {
+        supplyEntity: {
           ...state.supplyEntity,
-          currentState:
-          {
+          currentState: {
             ...state.supplyEntity?.currentState,
-            earthFaultLevels:
-            {
-              ...state.supplyEntity?.currentState?.earthFaultLevels!, faultCurrent: faultLevelFaultCurrent
-            }
-          }
-        }
-      });
+            earthFaultLevels: {
+              ...state.supplyEntity?.currentState?.earthFaultLevels!,
+              faultCurrent: faultLevelFaultCurrent,
+            },
+          },
+        },
+      };
     }
     return state;
   }),
 
   on(SupplyActions.setFaultLevelPowerFactor, (state, { typeOfFaultLevel, faultLevelPowerFactor }) => {
     if (typeOfFaultLevel === CommonConstants.Phase) {
-      return ({
+      return {
         ...state,
-        supplyEntity:
-        {
+        supplyEntity: {
           ...state.supplyEntity,
-          currentState:
-          {
+          currentState: {
             ...state.supplyEntity?.currentState,
-            phaseFaultLevels:
-            {
-              ...state.supplyEntity?.currentState?.phaseFaultLevels!, powerFactor: faultLevelPowerFactor
-            }
-          }
-        }
-      });
-    }
-    else if (typeOfFaultLevel === CommonConstants.Earth) {
-      return ({
+            phaseFaultLevels: {
+              ...state.supplyEntity?.currentState?.phaseFaultLevels!,
+              powerFactor: faultLevelPowerFactor,
+            },
+          },
+        },
+      };
+    } else if (typeOfFaultLevel === CommonConstants.Earth) {
+      return {
         ...state,
-        supplyEntity:
-        {
+        supplyEntity: {
           ...state.supplyEntity,
-          currentState:
-          {
+          currentState: {
             ...state.supplyEntity?.currentState,
-            earthFaultLevels:
-            {
-              ...state.supplyEntity?.currentState?.earthFaultLevels!, powerFactor: faultLevelPowerFactor
-            }
-          }
-        }
-      });
+            earthFaultLevels: {
+              ...state.supplyEntity?.currentState?.earthFaultLevels!,
+              powerFactor: faultLevelPowerFactor,
+            },
+          },
+        },
+      };
     }
     return state;
   }),
 
   on(SupplyActions.setFaultLevelZe, (state, { typeOfFaultLevel, faultLevelZe }) => {
     if (typeOfFaultLevel === CommonConstants.Phase) {
-      return ({
+      return {
         ...state,
-        supplyEntity:
-        {
+        supplyEntity: {
           ...state.supplyEntity,
-          currentState:
-          {
+          currentState: {
             ...state.supplyEntity?.currentState,
-            phaseFaultLevels:
-            {
-              ...state.supplyEntity?.currentState?.phaseFaultLevels!, ze: faultLevelZe
-            }
-          }
-        }
-      });
-    }
-    else if (typeOfFaultLevel === CommonConstants.Earth) {
-      return ({
+            phaseFaultLevels: {
+              ...state.supplyEntity?.currentState?.phaseFaultLevels!,
+              ze: faultLevelZe,
+            },
+          },
+        },
+      };
+    } else if (typeOfFaultLevel === CommonConstants.Earth) {
+      return {
         ...state,
-        supplyEntity:
-        {
+        supplyEntity: {
           ...state.supplyEntity,
-          currentState:
-          {
+          currentState: {
             ...state.supplyEntity?.currentState,
-            earthFaultLevels:
-            {
-              ...state.supplyEntity?.currentState?.earthFaultLevels!, ze: faultLevelZe
-            }
-          }
-        }
-      });
+            earthFaultLevels: {
+              ...state.supplyEntity?.currentState?.earthFaultLevels!,
+              ze: faultLevelZe,
+            },
+          },
+        },
+      };
     }
     return state;
   }),
 
   on(SupplyActions.setFaultLevelRe, (state, { typeOfFaultLevel, faultLevelRe }) => {
     if (typeOfFaultLevel === CommonConstants.Phase) {
-      return ({
+      return {
         ...state,
-        supplyEntity:
-        {
+        supplyEntity: {
           ...state.supplyEntity,
-          currentState:
-          {
+          currentState: {
             ...state.supplyEntity?.currentState,
-            phaseFaultLevels:
-            {
-              ...state.supplyEntity?.currentState?.phaseFaultLevels!, re: faultLevelRe
-            }
-          }
-        }
-      });
-    }
-    else if (typeOfFaultLevel === CommonConstants.Earth) {
-      return ({
+            phaseFaultLevels: {
+              ...state.supplyEntity?.currentState?.phaseFaultLevels!,
+              re: faultLevelRe,
+            },
+          },
+        },
+      };
+    } else if (typeOfFaultLevel === CommonConstants.Earth) {
+      return {
         ...state,
-        supplyEntity:
-        {
+        supplyEntity: {
           ...state.supplyEntity,
-          currentState:
-          {
+          currentState: {
             ...state.supplyEntity?.currentState,
-            earthFaultLevels:
-            {
-              ...state.supplyEntity?.currentState?.earthFaultLevels!, re: faultLevelRe
-            }
-          }
-        }
-      });
+            earthFaultLevels: {
+              ...state.supplyEntity?.currentState?.earthFaultLevels!,
+              re: faultLevelRe,
+            },
+          },
+        },
+      };
     }
     return state;
   }),
 
   on(SupplyActions.setFaultLevelXe, (state, { typeOfFaultLevel, faultLevelXe }) => {
     if (typeOfFaultLevel === CommonConstants.Phase) {
-      return ({
+      return {
         ...state,
-        supplyEntity:
-        {
+        supplyEntity: {
           ...state.supplyEntity,
-          currentState:
-          {
+          currentState: {
             ...state.supplyEntity?.currentState,
-            phaseFaultLevels:
-            {
-              ...state.supplyEntity?.currentState?.phaseFaultLevels!, xe: faultLevelXe
-            }
-          }
-        }
-      });
-    }
-    else if (typeOfFaultLevel === CommonConstants.Earth) {
-      return ({
+            phaseFaultLevels: {
+              ...state.supplyEntity?.currentState?.phaseFaultLevels!,
+              xe: faultLevelXe,
+            },
+          },
+        },
+      };
+    } else if (typeOfFaultLevel === CommonConstants.Earth) {
+      return {
         ...state,
-        supplyEntity:
-        {
+        supplyEntity: {
           ...state.supplyEntity,
-          currentState:
-          {
+          currentState: {
             ...state.supplyEntity?.currentState,
-            earthFaultLevels:
-            {
-              ...state.supplyEntity?.currentState?.earthFaultLevels!, xe: faultLevelXe
-            }
-          }
-        }
-      });
+            earthFaultLevels: {
+              ...state.supplyEntity?.currentState?.earthFaultLevels!,
+              xe: faultLevelXe,
+            },
+          },
+        },
+      };
     }
     return state;
   }),
 
   on(SupplyActions.setTnEarthingSettings, (state, { tnEarthingSettings }) => ({
     ...state,
-    supplyEntity:
-    {
+    supplyEntity: {
       ...state.supplyEntity,
-      currentState:
-      {
-        ...state.supplyEntity?.currentState, tnEarthingSettings: tnEarthingSettings
-      }
-    }
+      currentState: {
+        ...state.supplyEntity?.currentState,
+        tnEarthingSettings: tnEarthingSettings,
+      },
+    },
   })),
 
-  on(SupplyActions.fetchTnEarthingSettingsOptions, (state) => (
-    {
-      ...state,
-      loaded: false,
-      error: null
-    })),
+  on(SupplyActions.fetchTnEarthingSettingsOptions, (state) => ({
+    ...state,
+    loaded: false,
+    error: null,
+  })),
   on(SupplyActions.fetchTnEarthingSettingsOptionsSuccess, (state, { tnEarthingSettingsOptions }) => ({
     ...state,
     loaded: true,
-    supplyEntity:
-    {
+    supplyEntity: {
       ...state.supplyEntity,
-      options:
-      {
+      options: {
         ...state.supplyEntity?.options!,
-        tnEarthingSettings: tnEarthingSettingsOptions
-      }
-    }
+        tnEarthingSettings: tnEarthingSettingsOptions,
+      },
+    },
   })),
   on(SupplyActions.fetchTnEarthingSettingsOptionsFailure, (state, { error }) => ({ ...state, error, loaded: true })),
 
@@ -562,29 +517,26 @@ const reducer = createReducer(
   on(SupplyActions.calcFaultLevelByTnSupplySuccess, (state, { faultLevelResponse }) => ({
     ...state,
     loaded: true,
-    supplyEntity:
-    {
+    supplyEntity: {
       ...state.supplyEntity,
-      currentState:
-      {
+      currentState: {
         ...state.supplyEntity?.currentState,
         earthFaultLevels: faultLevelResponse.earthFaultLevels!,
-        phaseFaultLevels: faultLevelResponse.phaseFaultLevels!
-      }
-    }
+        phaseFaultLevels: faultLevelResponse.phaseFaultLevels!,
+      },
+    },
   })),
   on(SupplyActions.calcFaultLevelByTnSupplyFailure, (state, { error }) => ({ ...state, error, loaded: true })),
 
-  on(SupplyActions.setSupplyName, (state, { supplyName }) =>
-  ({
+  on(SupplyActions.setSupplyName, (state, { supplyName }) => ({
     ...state,
     supplyEntity: {
       ...state.supplyEntity,
       currentState: {
         ...state.supplyEntity?.currentState,
         name: supplyName,
-      }
-    }
+      },
+    },
   })),
 
   on(SupplyActions.setSupplyDesc, (state, { supplyDesc }) => ({
@@ -593,54 +545,57 @@ const reducer = createReducer(
       ...state.supplyEntity,
       currentState: {
         ...state.supplyEntity?.currentState,
-        description: supplyDesc
-      }
-    }
+        description: supplyDesc,
+      },
+    },
   })),
 
-  on(SupplyActions.validityChecked, (state: SupplyState, { isValid, validationSection, validationGroup, validationName }) => {
-    if (isValid) {
-      return ({
-        ...state,
-        validationErrors: {
-          ...state.validationErrors,
-          [validationSection]: (
-            ({[`${validationGroup}.${validationName}`]: removedKey, ...remainingDictionary }) => remainingDictionary
-          )(state.validationErrors[validationSection] ?? {}),
-        },
-      })
-    }
-    else {
-      return ({
-        ...state,
-        validationErrors: {
-          ...state.validationErrors,
-          [validationSection]: {
-            ...(state.validationErrors[validationSection] ?? {}),
-            [`${validationGroup}.${validationName}`]: true,
+  on(
+    SupplyActions.validityChecked,
+    (state: SupplyState, { isValid, validationSection, validationGroup, validationName }) => {
+      if (isValid) {
+        return {
+          ...state,
+          validationErrors: {
+            ...state.validationErrors,
+            [validationSection]: (({ [`${validationGroup}.${validationName}`]: removedKey, ...remainingDictionary }) =>
+              remainingDictionary)(state.validationErrors[validationSection] ?? {}),
           },
-        },
-      })
+        };
+      } else {
+        return {
+          ...state,
+          validationErrors: {
+            ...state.validationErrors,
+            [validationSection]: {
+              ...(state.validationErrors[validationSection] ?? {}),
+              [`${validationGroup}.${validationName}`]: true,
+            },
+          },
+        };
+      }
     }
-  }),
+  ),
 
   on(SupplyActions.groupValidityAsserted, (state: SupplyState, { validationSection, validationGroup }) => {
-    
     const updatedValidationErrors = Object.keys(state.validationErrors[validationSection] ?? {})
-      .filter(key => !key.startsWith(`${validationGroup}.`))
-      .reduce((valErrs, key) => {
-        valErrs[key] = state.validationErrors[validationSection][key];
-        return valErrs;
-      }, {} as Dictionary<string, boolean>);
-  
-    return ({
+      .filter((key) => !key.startsWith(`${validationGroup}.`))
+      .reduce(
+        (valErrs, key) => {
+          valErrs[key] = state.validationErrors[validationSection][key];
+          return valErrs;
+        },
+        {} as Dictionary<string, boolean>
+      );
+
+    return {
       ...state,
       validationErrors: {
         ...state.validationErrors,
         [validationSection]: updatedValidationErrors,
       },
-    });
-  }),
+    };
+  })
 );
 
 export function supplyReducer(state: SupplyState | undefined, action: Action) {

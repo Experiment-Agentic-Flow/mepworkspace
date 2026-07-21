@@ -6,7 +6,7 @@ export class ModalUrlService {
   private urls: string[] = [];
   // Register URLs like libraries/costs/create
   register(urls: string[]) {
-    urls.forEach(url => {
+    urls.forEach((url) => {
       if (this.urls.indexOf(url) === -1) {
         this.urls.push(url);
       }
@@ -15,6 +15,6 @@ export class ModalUrlService {
 
   // Check if URL like /libraries/costs/create is modal
   isModal(url: string): boolean {
-    return this.urls.some(path => url.indexOf(path) !== -1);
+    return this.urls.some((path) => url.indexOf(path) !== -1);
   }
 }

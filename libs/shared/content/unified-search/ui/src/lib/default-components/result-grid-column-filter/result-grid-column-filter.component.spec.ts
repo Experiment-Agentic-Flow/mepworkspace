@@ -11,15 +11,15 @@ import { Guid } from 'guid-typescript';
 // Mock for Guid.create to make tests deterministic
 jest.mock('guid-typescript', () => ({
   Guid: {
-    create: jest.fn().mockReturnValue('mock-guid-value')
-  }
+    create: jest.fn().mockReturnValue('mock-guid-value'),
+  },
 }));
 
 // Mock for dx-popup component
 @Component({
-    selector: 'dx-popup',
-    template: '<ng-content></ng-content>',
-    standalone: false
+  selector: 'dx-popup',
+  template: '<ng-content></ng-content>',
+  standalone: false,
 })
 class MockDxPopupComponent {
   @Input() height: string;
@@ -37,9 +37,9 @@ class MockDxPopupComponent {
 
 // Mock for dx-list component
 @Component({
-    selector: 'dx-list',
-    template: '<ng-content></ng-content>',
-    standalone: false
+  selector: 'dx-list',
+  template: '<ng-content></ng-content>',
+  standalone: false,
 })
 class MockDxListComponent {
   @Input() dataSource: any[];
@@ -60,9 +60,9 @@ class MockDxListComponent {
 
 // Mock for mepSpinner directive
 @Component({
-    selector: '[mepSpinner]',
-    template: '<ng-content></ng-content>',
-    standalone: false
+  selector: '[mepSpinner]',
+  template: '<ng-content></ng-content>',
+  standalone: false,
 })
 class MockMepSpinnerComponent {
   @Input() mepSpinner: boolean;
@@ -78,26 +78,23 @@ describe('ResultsGridColumnFilterComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-        imports: [
+      imports: [
         TranslocoTestingModule.forRoot({
-            langs: { en: {} },
-            translocoConfig: {
+          langs: { en: {} },
+          translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-            },
+          },
         }),
-        ],
+      ],
       declarations: [
         ResultsGridColumnFilterComponent,
         MockDxPopupComponent,
         MockDxListComponent,
-        MockMepSpinnerComponent
+        MockMepSpinnerComponent,
       ],
-      providers: [
-        { provide: TRANSLOCO_SCOPE, useValue: 'contentSearch' },
-        provideZoneChangeDetection()
-      ],
-      schemas: [NO_ERRORS_SCHEMA] // Add this to handle unknown elements/properties
+      providers: [{ provide: TRANSLOCO_SCOPE, useValue: 'contentSearch' }, provideZoneChangeDetection()],
+      schemas: [NO_ERRORS_SCHEMA], // Add this to handle unknown elements/properties
     }).compileComponents();
 
     // Mock document.querySelector before each test
@@ -144,13 +141,13 @@ describe('ResultsGridColumnFilterComponent', () => {
       const filterCategory: ResultFilterCategory = {
         filterKey: 'testKey',
         filterTitle: 'Test Filter',
-        filterItems: [{ description: 'item1' }, { description: 'item2' }]
+        filterItems: [{ description: 'item1' }, { description: 'item2' }],
       };
       component.filterCategory = filterCategory;
 
       // Act
       component.ngOnChanges({
-        visible: new SimpleChange(false, true, false)
+        visible: new SimpleChange(false, true, false),
       });
 
       // Assert
@@ -165,13 +162,13 @@ describe('ResultsGridColumnFilterComponent', () => {
       const filterCategory: ResultFilterCategory = {
         filterKey: 'testKey',
         filterTitle: 'Test Filter',
-        filterItems: [{ description: 'item1' }, { description: 'item2' }]
+        filterItems: [{ description: 'item1' }, { description: 'item2' }],
       };
       component.filterCategory = filterCategory;
 
       // Act
       component.ngOnChanges({
-        visible: new SimpleChange(false, true, false)
+        visible: new SimpleChange(false, true, false),
       });
 
       // Assert
@@ -186,19 +183,19 @@ describe('ResultsGridColumnFilterComponent', () => {
       const filterCategory: ResultFilterCategory = {
         filterKey: 'testKey',
         filterTitle: 'Test Filter',
-        filterItems: [{ description: 'item1' }, { description: 'item2' }]
+        filterItems: [{ description: 'item1' }, { description: 'item2' }],
       };
       component.filterCategory = filterCategory;
 
       // Act
       component.ngOnChanges({
-        visible: new SimpleChange(false, true, false)
+        visible: new SimpleChange(false, true, false),
       });
 
       // Assert
       expect(component.filterItems).toEqual([
         { description: 'item1', id: 'mock-guid-value', isSelected: undefined },
-        { description: 'item2', id: 'mock-guid-value', isSelected: undefined }
+        { description: 'item2', id: 'mock-guid-value', isSelected: undefined },
       ]);
       expect(component.filterTitle).toBe('Test Filter');
       expect(component.canApplyFilters).toBeFalse();
@@ -209,12 +206,12 @@ describe('ResultsGridColumnFilterComponent', () => {
       component.resultFilterCategoriesLoading = false;
       component.filterKey = 'testKey';
       component.visible = true;
-     
+
       component.filterCategory = null;
 
       // Act
       component.ngOnChanges({
-        visible: new SimpleChange(false, true, false)
+        visible: new SimpleChange(false, true, false),
       });
 
       // Assert
@@ -229,19 +226,19 @@ describe('ResultsGridColumnFilterComponent', () => {
       const filterCategory: ResultFilterCategory = {
         filterKey: 'testKey',
         filterTitle: 'Test Filter',
-        filterItems: [{ description: 'item1' }, { description: 'item2' }]
+        filterItems: [{ description: 'item1' }, { description: 'item2' }],
       };
       component.filterCategory = filterCategory;
-      
+
       // Act
       component.ngOnChanges({
-        visible: new SimpleChange(false, true, true)
+        visible: new SimpleChange(false, true, true),
       });
 
       // Assert
       expect(component.filterItems).toEqual([
         { description: 'item1', id: 'mock-guid-value', isSelected: undefined },
-        { description: 'item2', id: 'mock-guid-value', isSelected: undefined }
+        { description: 'item2', id: 'mock-guid-value', isSelected: undefined },
       ]);
     });
 
@@ -253,17 +250,17 @@ describe('ResultsGridColumnFilterComponent', () => {
       const filterCategory: ResultFilterCategory = {
         filterKey: 'testKey',
         filterTitle: 'Test Filter',
-        filterItems: [{ description: 'item1' }, { description: 'item2' }]
+        filterItems: [{ description: 'item1' }, { description: 'item2' }],
       };
       component.filterCategory = filterCategory;
-      
+
       // Act
       component.ngOnChanges({});
 
       // Assert
       expect(component.filterItems).toEqual([
         { description: 'item1', id: 'mock-guid-value', isSelected: undefined },
-        { description: 'item2', id: 'mock-guid-value', isSelected: undefined }
+        { description: 'item2', id: 'mock-guid-value', isSelected: undefined },
       ]);
     });
 
@@ -276,20 +273,20 @@ describe('ResultsGridColumnFilterComponent', () => {
         filterKey: 'testKey',
         filterTitle: 'Test Filter',
         filterItems: [
-          { description: 'item1', isSelected: true }, 
-          { description: 'item2', isSelected: false }
-        ]
+          { description: 'item1', isSelected: true },
+          { description: 'item2', isSelected: false },
+        ],
       };
       component.filterCategory = filterCategory;
-      
+
       // Act
       component.ngOnChanges({
-        visible: new SimpleChange(false, true, false)
+        visible: new SimpleChange(false, true, false),
       });
 
       // Assert
       expect(component.selectedFilterItems).toEqual([
-        { description: 'item1', id: 'mock-guid-value', isSelected: true }
+        { description: 'item1', id: 'mock-guid-value', isSelected: true },
       ]);
       expect(component.ignoreChanges).toBeTrue();
     });
@@ -302,13 +299,13 @@ describe('ResultsGridColumnFilterComponent', () => {
       const filterCategory: ResultFilterCategory = {
         filterKey: 'testKey',
         filterTitle: 'Test Filter',
-        filterItems: []
+        filterItems: [],
       };
       component.filterCategory = filterCategory;
-      
+
       // Act
       component.ngOnChanges({
-        visible: new SimpleChange(false, true, false)
+        visible: new SimpleChange(false, true, false),
       });
 
       // Assert
@@ -317,14 +314,13 @@ describe('ResultsGridColumnFilterComponent', () => {
     });
   });
 
-  
   describe('onFilterItemSelectionChanged', () => {
     it('should add items to selectedFilterItems when items are added', () => {
       // Arrange
       const item = { description: 'item1', id: 'mock-guid-value' };
       const event = {
         addedItems: [item],
-        removedItems: []
+        removedItems: [],
       };
       component.selectedFilterItems = [];
 
@@ -341,7 +337,7 @@ describe('ResultsGridColumnFilterComponent', () => {
       const item = { description: 'item1', id: 'mock-guid-value' };
       const event = {
         addedItems: [],
-        removedItems: [item]
+        removedItems: [item],
       };
       component.selectedFilterItems = [item];
 
@@ -360,7 +356,7 @@ describe('ResultsGridColumnFilterComponent', () => {
       const item3 = { description: 'item3', id: 'mock-guid-3' };
       const event = {
         addedItems: [item3],
-        removedItems: [item1]
+        removedItems: [item1],
       };
       component.selectedFilterItems = [item1, item2];
 
@@ -377,7 +373,7 @@ describe('ResultsGridColumnFilterComponent', () => {
       const item = { description: 'item1', id: 'mock-guid-value' };
       const event = {
         addedItems: [item],
-        removedItems: []
+        removedItems: [],
       };
       component.selectedFilterItems = [];
       component.ignoreChanges = true;
@@ -395,12 +391,10 @@ describe('ResultsGridColumnFilterComponent', () => {
       // Arrange
       const event = {
         addedItems: [],
-        removedItems: []
+        removedItems: [],
       };
       component.selectedFilterItems = [];
-      component.filterItems = [
-        { description: 'item1', isSelected: true }
-      ];
+      component.filterItems = [{ description: 'item1', isSelected: true }];
 
       // Act
       component.onFilterItemSelectionChanged(event);
@@ -414,7 +408,7 @@ describe('ResultsGridColumnFilterComponent', () => {
       const item = { description: 'item1', id: 'mock-guid-value' };
       const event = {
         addedItems: [item, item], // Adding the same item twice
-        removedItems: []
+        removedItems: [],
       };
       component.selectedFilterItems = [item]; // Already contains the item
 
@@ -435,7 +429,7 @@ describe('ResultsGridColumnFilterComponent', () => {
       component.filterTitle = 'Test Filter';
       component.selectedFilterItems = [item1, item2];
       component.selectedFilterCategories = [
-        { filterKey: 'otherKey', filterTitle: 'Other Filter', filterItems: ['otherItem'] }
+        { filterKey: 'otherKey', filterTitle: 'Other Filter', filterItems: ['otherItem'] },
       ];
       component.visible = true;
       const resultFiltersSpy = jest.spyOn(component.resultFiltersApplied, 'emit');
@@ -447,7 +441,7 @@ describe('ResultsGridColumnFilterComponent', () => {
       // Assert
       expect(resultFiltersSpy).toHaveBeenCalledWith([
         { filterKey: 'otherKey', filterTitle: 'Other Filter', filterItems: ['otherItem'] },
-        { filterKey: 'testKey', filterTitle: 'Test Filter', filterItems: ['item1', 'item2'] }
+        { filterKey: 'testKey', filterTitle: 'Test Filter', filterItems: ['item1', 'item2'] },
       ]);
       expect(component.visible).toBeFalse();
       expect(visibleChangeSpy).toHaveBeenCalledWith(false);
@@ -459,7 +453,7 @@ describe('ResultsGridColumnFilterComponent', () => {
       component.filterTitle = 'Test Filter';
       component.selectedFilterItems = [];
       component.selectedFilterCategories = [
-        { filterKey: 'otherKey', filterTitle: 'Other Filter', filterItems: ['otherItem'] }
+        { filterKey: 'otherKey', filterTitle: 'Other Filter', filterItems: ['otherItem'] },
       ];
       const resultFiltersSpy = jest.spyOn(component.resultFiltersApplied, 'emit');
 
@@ -468,7 +462,7 @@ describe('ResultsGridColumnFilterComponent', () => {
 
       // Assert
       expect(resultFiltersSpy).toHaveBeenCalledWith([
-        { filterKey: 'otherKey', filterTitle: 'Other Filter', filterItems: ['otherItem'] }
+        { filterKey: 'otherKey', filterTitle: 'Other Filter', filterItems: ['otherItem'] },
       ]);
     });
 
@@ -479,7 +473,7 @@ describe('ResultsGridColumnFilterComponent', () => {
       component.selectedFilterItems = [{ description: 'newItem' }];
       component.selectedFilterCategories = [
         { filterKey: 'testKey', filterTitle: 'Test Filter', filterItems: ['oldItem'] },
-        { filterKey: 'otherKey', filterTitle: 'Other Filter', filterItems: ['otherItem'] }
+        { filterKey: 'otherKey', filterTitle: 'Other Filter', filterItems: ['otherItem'] },
       ];
       const resultFiltersSpy = jest.spyOn(component.resultFiltersApplied, 'emit');
 
@@ -489,7 +483,7 @@ describe('ResultsGridColumnFilterComponent', () => {
       // Assert
       expect(resultFiltersSpy).toHaveBeenCalledWith([
         { filterKey: 'otherKey', filterTitle: 'Other Filter', filterItems: ['otherItem'] },
-        { filterKey: 'testKey', filterTitle: 'Test Filter', filterItems: ['newItem'] }
+        { filterKey: 'testKey', filterTitle: 'Test Filter', filterItems: ['newItem'] },
       ]);
     });
   });
@@ -543,7 +537,7 @@ describe('ResultsGridColumnFilterComponent', () => {
       documentSpy.mockReturnValue(null);
       // Act
       component.onKeydown({} as KeyboardEvent);
-      
+
       // Assert
       expect(documentSpy).not.toHaveBeenCalledWith('#testKey .dx-texteditor-input');
       expect(mockElement.focus).not.toHaveBeenCalled();
@@ -555,10 +549,10 @@ describe('ResultsGridColumnFilterComponent', () => {
       component.visible = false;
 
       fixture.detectChanges();
-      
+
       // Act
       component.onKeydown({} as KeyboardEvent);
-      
+
       // Assert
       expect(documentSpy).not.toHaveBeenCalledWith('#testKey .dx-texteditor-input');
       expect(mockElement.focus).not.toHaveBeenCalled();
@@ -569,10 +563,10 @@ describe('ResultsGridColumnFilterComponent', () => {
       component.filterKey = 'testKey';
       component.visible = true;
       documentSpy.mockReturnValue(mockElement as unknown as Element);
-      
+
       // Act
       component.onKeydown({} as KeyboardEvent);
-      
+
       // Assert
       expect(documentSpy).toHaveBeenCalledWith('#testKey .dx-texteditor-input');
       expect(mockElement.focus).toHaveBeenCalled();
@@ -583,30 +577,27 @@ describe('ResultsGridColumnFilterComponent', () => {
       component.filterKey = 'testKey';
       component.visible = true;
       documentSpy.mockReturnValue(null);
-      
+
       // Act
       component.onKeydown({} as KeyboardEvent);
-      
+
       // Assert
       expect(documentSpy).toHaveBeenCalledWith('#testKey .dx-texteditor-input');
       // No error should be thrown when element is not found
       expect(mockElement.focus).not.toHaveBeenCalled();
     });
-    
+
     it('should handle key press event correctly for filtering', () => {
       // Arrange
       const event = { key: 'a' } as KeyboardEvent;
       component.filterKey = 'testKey';
       component.visible = true;
-      component.filterItems = [
-        { description: 'item1' },
-        { description: 'item2' }
-      ];
+      component.filterItems = [{ description: 'item1' }, { description: 'item2' }];
       documentSpy.mockReturnValue(mockElement as unknown as Element);
-      
+
       // Act
       component.onKeydown(event);
-      
+
       // Assert
       expect(mockElement.focus).toHaveBeenCalled();
     });

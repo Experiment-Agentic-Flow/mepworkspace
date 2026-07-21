@@ -1,5 +1,5 @@
-import { CivicAddress } from "./civic-address.model";
-import { Phone } from "./phone.model";
+import { CivicAddress } from './civic-address.model';
+import { Phone } from './phone.model';
 
 export interface CompanyBase {
   companyId: string;

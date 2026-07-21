@@ -32,11 +32,7 @@ describe('NonDeletedPipe', () => {
     });
 
     it('should keep items where isDeleted is false or undefined when no property is provided', () => {
-      const items = [
-        { name: 'a', isDeleted: false },
-        { name: 'b', isDeleted: undefined },
-        { name: 'c' },
-      ];
+      const items = [{ name: 'a', isDeleted: false }, { name: 'b', isDeleted: undefined }, { name: 'c' }];
       expect(subject.transform(items, undefined)).toHaveLength(3);
     });
 

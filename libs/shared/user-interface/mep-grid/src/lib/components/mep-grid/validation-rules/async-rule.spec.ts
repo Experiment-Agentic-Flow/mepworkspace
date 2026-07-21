@@ -12,7 +12,7 @@ describe('AsyncRule', () => {
       message: 'Async Rule Message',
       ignoreEmptyValue: false,
       reevaluate: true,
-      validationCallback: callback
+      validationCallback: callback,
     });
     expect(rule.type).toEqual('async');
     expect(rule.message).toEqual('Async Rule Message');

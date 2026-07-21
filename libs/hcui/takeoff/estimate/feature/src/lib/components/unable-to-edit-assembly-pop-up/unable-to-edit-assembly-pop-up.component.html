@@ -1,7 +1,4 @@
-<div
-  id="unableToEditAssemblyPopupContainer"
-  *transloco="let t; read: 'estimateTakeoffFeature'"
->
+<div id="unableToEditAssemblyPopupContainer" *transloco="let t; read: 'estimateTakeoffFeature'">
   <dx-popup
     [height]="'auto'"
     [width]="'auto'"
@@ -12,10 +9,10 @@
     [hideOnOutsideClick]="false"
     [showCloseButton]="true"
     [(visible)]="visible"
-    (onHidden)="onClose()"    
+    (onHidden)="onClose()"
     [wrapperAttr]="{
       id: 'unableToEditAssemblyPopup',
-      class: 'graphical-takeoff-dialog unable-to-edit-assembly-popup'
+      class: 'graphical-takeoff-dialog unable-to-edit-assembly-popup',
     }"
   >
     <div *dxTemplate="let data of 'content'">

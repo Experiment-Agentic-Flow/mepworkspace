@@ -5,13 +5,26 @@ import { FormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { TranslateParams, TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
-import { AssembliesFacade, Assembly, AssemblyMemberDto, LibraryData as LibraryDataVM } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import {
+  AssembliesFacade,
+  Assembly,
+  AssemblyMemberDto,
+  LibraryData as LibraryDataVM,
+} from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { of, throwError } from 'rxjs';
 import { Variable } from '@hcworkspace/ecui/shared/formulas/model';
 import { AssembliesContainerComponent } from './assemblies-container.component';
 import { RouterTestingModule } from '@angular/router/testing';
 import { WbsHierarchy, WbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
-import { BsComboBoxComponent, UiCommonModule, MoreKeys, SnackbarEntryActionType, SnackbarEntryMessageType, KeyboardEventKey, SearchState } from '@hcworkspace/ecui/ui-common';
+import {
+  BsComboBoxComponent,
+  UiCommonModule,
+  MoreKeys,
+  SnackbarEntryActionType,
+  SnackbarEntryMessageType,
+  KeyboardEventKey,
+  SearchState,
+} from '@hcworkspace/ecui/ui-common';
 import { AssemblyDto, AssemblyMember } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { Router } from '@angular/router';
 import { BrowserListWbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
@@ -37,33 +50,33 @@ describe('AssembliesContainerComponent', () => {
       return of(assembly);
     },
     get createAssemblyError$() {
-      return of("error");
+      return of('error');
     },
     get error$() {
-      return of("error");
+      return of('error');
     },
     get loaded$() {
       return of(true);
-    },    
+    },
     get deleteAssemblyError$() {
-      return of("error");
+      return of('error');
     },
     get loadAssembliesError$() {
-      return of("error")
+      return of('error');
     },
-    loadAllAssemblies() { },
-    loadAssembliesByLibraryId() { },
-    deleteAssembly() { },
-    clearDeletedAssembly() { },
-    addAssembly() { }
+    loadAllAssemblies() {},
+    loadAssembliesByLibraryId() {},
+    deleteAssembly() {},
+    clearDeletedAssembly() {},
+    addAssembly() {},
   };
 
   const routerStub = <any>{
     navigate: jest.fn(),
-    queryParams: { id: "isNotFound" }
+    queryParams: { id: 'isNotFound' },
   };
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
         HttpClientTestingModule,
@@ -74,21 +87,18 @@ describe('AssembliesContainerComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
         TranslocoLocaleModule,
-        UiCommonModule
+        UiCommonModule,
       ],
-      declarations: [
-        AssembliesContainerComponent
-      ],
+      declarations: [AssembliesContainerComponent],
       providers: [
         { provide: AssembliesFacade, useFactory: () => assembliesFacadeStub },
         { provide: Router, useFactory: () => routerStub },
-        provideZoneChangeDetection()
-      ]
-    })
-      .compileComponents();
+        provideZoneChangeDetection(),
+      ],
+    }).compileComponents();
   });
 
   beforeEach(() => {
@@ -99,7 +109,8 @@ describe('AssembliesContainerComponent', () => {
   });
 
   describe('component creation', () => {
-    it('should create', () => { // COVERAGE_ONLY
+    it('should create', () => {
+      // COVERAGE_ONLY
       expect(component).toBeTruthy();
     });
   });
@@ -126,14 +137,18 @@ describe('AssembliesContainerComponent', () => {
     it('should clear isLoading flag when loaded$', () => {
       component.isLoading = true;
       jest.spyOn(assembliesFacadeStub, 'loaded$', 'get').mockReturnValue(of(true) as any);
-      jest.useFakeTimers();      
+      jest.useFakeTimers();
       component.ngOnInit();
       jest.runAllTimers();
       expect(component.isLoading).toBe(false);
-    });    
+    });
 
     it('should stop propagation when Space key is pressed', () => {
-      const event = { key: KeyboardEventKey.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+      const event = {
+        key: KeyboardEventKey.Space,
+        preventDefault: () => {},
+        stopPropagation: () => {},
+      } as KeyboardEvent;
       jest.spyOn(event, 'stopPropagation');
       jest.spyOn(event, 'preventDefault');
       component.onKeyPress(event);
@@ -142,7 +157,7 @@ describe('AssembliesContainerComponent', () => {
     });
 
     it('should not stop propagation when non-Space key is pressed', () => {
-      const event = { key: KeyboardEventKey.Tab, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+      const event = { key: KeyboardEventKey.Tab, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
       jest.spyOn(event, 'stopPropagation');
       component.onKeyPress(event);
       expect(event.stopPropagation).not.toHaveBeenCalled();
@@ -151,7 +166,7 @@ describe('AssembliesContainerComponent', () => {
     it('should update assembly when createdAssembly$ emits', () => {
       const assembly = new AssemblyDto();
       assembly.id = '1';
-      assembly.description = "test";
+      assembly.description = 'test';
       assembly.code = '2';
       assembly.note = 'test';
 
@@ -178,8 +193,8 @@ describe('AssembliesContainerComponent', () => {
       const comp2 = fixture2.componentInstance;
       fixture2.detectChanges();
 
-      expect(comp2.assemblies.filter(a => a.id === '77').length).toBe(1);
-      expect(comp2.assemblies.find(a => a.id === '77')?.description).toBe('new name');
+      expect(comp2.assemblies.filter((a) => a.id === '77').length).toBe(1);
+      expect(comp2.assemblies.find((a) => a.id === '77')?.description).toBe('new name');
     });
   });
 
@@ -210,8 +225,8 @@ describe('AssembliesContainerComponent', () => {
 
       component.ngOnInit();
 
-      expect(component.assemblies.every(a => a.id !== '102')).toBe(true);
-      expect(component.assemblies.some(a => a.id === '101')).toBe(true);
+      expect(component.assemblies.every((a) => a.id !== '102')).toBe(true);
+      expect(component.assemblies.some((a) => a.id === '101')).toBe(true);
     });
   });
 
@@ -300,7 +315,7 @@ describe('AssembliesContainerComponent', () => {
       const assemblies: AssemblyDto[] = [];
       const assembly = new AssemblyDto();
       assembly.id = '1';
-      assembly.description = "test";
+      assembly.description = 'test';
       assembly.code = '2';
       assembly.note = 'test';
       assemblies.push(assembly);
@@ -314,11 +329,11 @@ describe('AssembliesContainerComponent', () => {
       expect(addedAssembly.originalId).toBe('1');
       expect(addedAssembly.id).toBeUndefined();
 
-      assembly.description = "Copy of test";
+      assembly.description = 'Copy of test';
       component.moreClicked(MoreKeys.Duplicate, assembly.id);
       expect(component.assemblies.length).toBeGreaterThan(0);
 
-      assembly.description = "Copy 1 of test";
+      assembly.description = 'Copy 1 of test';
       component.moreClicked(MoreKeys.Duplicate, assembly.id);
       expect(component.assemblies.length).toBeGreaterThan(0);
     });
@@ -351,10 +366,11 @@ describe('AssembliesContainerComponent', () => {
   });
 
   describe('navigateToAssembly', () => {
-    it('navigateToAssembly', () => { // COVERAGE_ONLY
+    it('navigateToAssembly', () => {
+      // COVERAGE_ONLY
       const library = new LibraryDataVM();
       component.library = library;
-      component.library.wbsHierarchies = [WbsHierarchy.createSimpleHierarchy("1")];
+      component.library.wbsHierarchies = [WbsHierarchy.createSimpleHierarchy('1')];
 
       const assemblies: AssemblyDto[] = [];
       const assembly = new AssemblyDto();
@@ -373,7 +389,7 @@ describe('AssembliesContainerComponent', () => {
       const assemblyDto = new AssemblyDto();
       component.isLoading = true;
       component.initializeEmptyState();
-      expect(component.emptyStateData.title).toBe("loadingProgressText");
+      expect(component.emptyStateData.title).toBe('loadingProgressText');
 
       component.isLoading = false;
 
@@ -382,63 +398,61 @@ describe('AssembliesContainerComponent', () => {
       component.showingSearchResults = false;
       component.selectedWbsItem = undefined;
       component.initializeEmptyState();
-      expect(component.emptyStateData.title).toBe("costLibrary.assembliesContainer.emptyStateNoRowsTitle");
+      expect(component.emptyStateData.title).toBe('costLibrary.assembliesContainer.emptyStateNoRowsTitle');
 
-      component.assemblies = [ assemblyDto ];
+      component.assemblies = [assemblyDto];
       component.initializeEmptyState();
-      expect(component.emptyStateData.title).toBe("itemsOrAssembliesBrowser.noAssembliesSelected");
+      expect(component.emptyStateData.title).toBe('itemsOrAssembliesBrowser.noAssembliesSelected');
 
       component.selectedWbsItem = new WbsItem();
       component.initializeEmptyState();
-      expect(component.emptyStateData.title).toBe("itemsOrAssembliesBrowser.wbsItemNoneNoAssemblies");
+      expect(component.emptyStateData.title).toBe('itemsOrAssembliesBrowser.wbsItemNoneNoAssemblies');
 
       component.showingSearchResults = true;
       component.initializeEmptyState();
-      expect(component.emptyStateData.title).toBe("itemsOrAssembliesBrowser.noAssembliesMatchSearch");
+      expect(component.emptyStateData.title).toBe('itemsOrAssembliesBrowser.noAssembliesMatchSearch');
 
-      const assembly = new Assembly()
+      const assembly = new Assembly();
       assembly.loadFromDto(assemblyDto, [], []);
-      component.assemblyRows = [ assembly];
+      component.assemblyRows = [assembly];
       component.initializeEmptyState();
-      expect(component.emptyStateData.title).toBe("");
+      expect(component.emptyStateData.title).toBe('');
     });
   });
 
   describe('formatListLabels', () => {
     it('should format list labels based on assembly rows count, search state, and selected wbs item', () => {
       const assemblyDto = new AssemblyDto();
-      component.assemblies = [ ];
-      component.assemblyRows = [ ];
+      component.assemblies = [];
+      component.assemblyRows = [];
 
       component.formatListLabels();
-      expect(component.assemblyListResultsLabel ).toBe("");
-      expect(component.wbsListResultsLabel ).toBe("");
+      expect(component.assemblyListResultsLabel).toBe('');
+      expect(component.wbsListResultsLabel).toBe('');
 
-      component.assemblies = [ assemblyDto ];
+      component.assemblies = [assemblyDto];
       const assembly = new Assembly();
       assembly.loadFromDto(assemblyDto, [], []);
-      component.assemblyRows = [ assembly ];
+      component.assemblyRows = [assembly];
       component.formatListLabels();
-      expect(component.assemblyListCountLabel ).toBe("itemsOrAssembliesBrowser.assemblyCountAllOfLabel");
+      expect(component.assemblyListCountLabel).toBe('itemsOrAssembliesBrowser.assemblyCountAllOfLabel');
 
-      component.assemblies = [ assemblyDto];
+      component.assemblies = [assemblyDto];
       component.assemblyRows = [];
       component.formatListLabels();
-      expect(component.assemblyListCountLabel ).toBe("itemsOrAssembliesBrowser.assemblyCountOfLabel");
-
+      expect(component.assemblyListCountLabel).toBe('itemsOrAssembliesBrowser.assemblyCountOfLabel');
 
       component.showingSearchResults = true;
       component.formatListLabels();
-      expect(component.assemblyListResultsLabel ).toBe(component.searchResultsLabel);
+      expect(component.assemblyListResultsLabel).toBe(component.searchResultsLabel);
       expect(component.wbsListResultsLabel).toBe(component.searchResultsLabel);
 
       component.showingSearchResults = false;
       const wbsItem = new WbsItem();
-      wbsItem.code = "123";
+      wbsItem.code = '123';
       component.formatListLabels(wbsItem);
-      expect(component.assemblyListResultsLabel ).toBe("123");
-      expect(component.wbsListResultsLabel).toBe("");
-
+      expect(component.assemblyListResultsLabel).toBe('123');
+      expect(component.wbsListResultsLabel).toBe('');
     });
   });
 
@@ -447,42 +461,41 @@ describe('AssembliesContainerComponent', () => {
       const searchState = new SearchState();
       const assembly = new AssemblyDto();
       const assembly2 = new AssemblyDto();
-      assembly.description = "Description";
-      assembly2.description = "Descrip";
+      assembly.description = 'Description';
+      assembly2.description = 'Descrip';
 
       component.isLoading = false;
-      component.assemblies = [ assembly, assembly2 ];
-      component.assemblyRows = [ ];
+      component.assemblies = [assembly, assembly2];
+      component.assemblyRows = [];
 
-      searchState.searchInputText = "descrip";
+      searchState.searchInputText = 'descrip';
       component.setSearchState(searchState);
-      expect(component.assemblyListResultsLabel ).toBe(component.searchResultsLabel);
+      expect(component.assemblyListResultsLabel).toBe(component.searchResultsLabel);
       expect(component.assemblyRows.length).toBe(2);
 
-      searchState.searchInputText = "descrip";
+      searchState.searchInputText = 'descrip';
       searchState.matchWholeWord = true;
       component.setSearchState(searchState);
-      expect(component.assemblyListResultsLabel ).toBe(component.searchResultsLabel);
+      expect(component.assemblyListResultsLabel).toBe(component.searchResultsLabel);
       expect(component.assemblyRows.length).toBe(1);
 
-      searchState.searchInputText = "descrip";
+      searchState.searchInputText = 'descrip';
       searchState.matchWholeWord = true;
       component.setSearchState(searchState);
-      expect(component.assemblyListResultsLabel ).toBe(component.searchResultsLabel);
+      expect(component.assemblyListResultsLabel).toBe(component.searchResultsLabel);
       expect(component.assemblyRows.length).toBe(1);
 
-      searchState.searchInputText = "descrip";
+      searchState.searchInputText = 'descrip';
       searchState.matchWholeWord = true;
       searchState.matchCase = true;
       component.setSearchState(searchState);
-      expect(component.assemblyListResultsLabel ).toBe(component.searchResultsLabel);
+      expect(component.assemblyListResultsLabel).toBe(component.searchResultsLabel);
       expect(component.assemblyRows.length).toBe(0);
 
-      searchState.searchInputText = "";
+      searchState.searchInputText = '';
       component.setSearchState(searchState);
-      expect(component.assemblyListResultsLabel ).toBe(component.searchResultsLabel);
+      expect(component.assemblyListResultsLabel).toBe(component.searchResultsLabel);
       expect(component.assemblyRows.length).toBe(2);
-
     });
   });
 
@@ -493,11 +506,11 @@ describe('AssembliesContainerComponent', () => {
       assembly.members = [];
       assembly.variables = [];
 
-      component.assemblies = [ assembly ];
-      assembly.id = "1";
+      component.assemblies = [assembly];
+      assembly.id = '1';
 
       component.deleteAssemblyhasDetails = true;
-      component.checkForHasDetails("1");
+      component.checkForHasDetails('1');
       expect(component.deleteAssemblyhasDetails).toBe(false);
     });
   });
@@ -506,10 +519,10 @@ describe('AssembliesContainerComponent', () => {
     it('should emit browseByWbsHierarchyChanged and delegate to browseByWbsChanged when wbs hierarchy changes', () => {
       const spy = jest.spyOn(component, 'browseByWbsChanged');
       let emittedValue: string;
-      component.browseByWbsHierarchyChanged.subscribe(v => emittedValue = v);
-      component.onBrowseByWbsChanged("1");
-      expect(spy).toHaveBeenCalledWith("1");
-      expect(emittedValue).toBe("1");
+      component.browseByWbsHierarchyChanged.subscribe((v) => (emittedValue = v));
+      component.onBrowseByWbsChanged('1');
+      expect(spy).toHaveBeenCalledWith('1');
+      expect(emittedValue).toBe('1');
     });
 
     it('should call onBrowseByWbsChanged, emit browseByWbsHierarchyChanged, and update browseByWbsHierarchyId when bs-combo-box#organize-by-wbs-assemblies fires onItem', () => {
@@ -530,7 +543,7 @@ describe('AssembliesContainerComponent', () => {
       expect(component.browseByWbsHierarchy).toBe(wbsHierarchy);
       expect(component.showingSearchResults).toBe(false);
       expect(component.displayedWbsItems.length).toBeGreaterThan(0);
-      expect(component.leafWbsHierarchyId).toBe(wbsHierarchy.wbsTypes.last().id)
+      expect(component.leafWbsHierarchyId).toBe(wbsHierarchy.wbsTypes.last().id);
     });
   });
 
@@ -540,7 +553,7 @@ describe('AssembliesContainerComponent', () => {
       selectedWbsItem.id = 'wbs1';
       const spy = jest.spyOn(component, 'setSelectedWbsItem');
       let emittedId: string;
-      component.browserWbsItemClicked.subscribe(v => emittedId = v);
+      component.browserWbsItemClicked.subscribe((v) => (emittedId = v));
       component.onBrowserWbsItemClicked(selectedWbsItem);
       expect(spy).toHaveBeenCalledWith(selectedWbsItem);
       expect(emittedId).toBe('wbs1');
@@ -555,18 +568,18 @@ describe('AssembliesContainerComponent', () => {
       assembly.members = [];
       assembly.variables = [];
 
-      component.assemblies = [ assembly ];
-      assembly.id = "1";
+      component.assemblies = [assembly];
+      assembly.id = '1';
 
       let selectedWbsItem = new BrowserListWbsItem();
-      selectedWbsItem.id = "1";
-      selectedWbsItem.code = "code1";
+      selectedWbsItem.id = '1';
+      selectedWbsItem.code = 'code1';
 
       component.setSelectedWbsItem(selectedWbsItem);
-      expect(component.selectedWbsItem.id).toBe("1");
+      expect(component.selectedWbsItem.id).toBe('1');
       expect(component.assemblyRows.length).toBe(0);
 
-      component.browseByWbsHierarchy = WbsHierarchy.createSimpleHierarchy("simple", 2);
+      component.browseByWbsHierarchy = WbsHierarchy.createSimpleHierarchy('simple', 2);
       assembly.workBreakDownIds = {};
       const last = component.browseByWbsHierarchy.wbsTypes.last();
       selectedWbsItem.wbsItemDto = last.wbsItems[0].wbsItemDto;
@@ -578,7 +591,7 @@ describe('AssembliesContainerComponent', () => {
 
   describe('initializeFromWbsHierarchies', () => {
     it('should populate wbsHierarchies and wbsHierarchiesAndNone with a None option appended when initialized', () => {
-      let wbsHierarchies = [WbsHierarchy.createSimpleHierarchy("simple", 2)];
+      let wbsHierarchies = [WbsHierarchy.createSimpleHierarchy('simple', 2)];
 
       component.initializeFromWbsHierarchies(wbsHierarchies);
       expect(component.wbsHierarchies[0].id).toBe(wbsHierarchies[0].id);
@@ -595,21 +608,24 @@ describe('AssembliesContainerComponent', () => {
       assembly.members = [];
       assembly.variables = [];
 
-      component.assemblies = [ assembly ];
-      assembly.id = "1";
+      component.assemblies = [assembly];
+      assembly.id = '1';
 
-      component.wbsHierarchies = [WbsHierarchy.createSimpleHierarchy("simple", 2)];
+      component.wbsHierarchies = [WbsHierarchy.createSimpleHierarchy('simple', 2)];
 
-      component.wbsHierarchiesAndNone = [component.wbsHierarchies[0], component.wbsItemsBrowser.createNoneWbsHierarchy()];
-      component.browseByWbsHierarchyId = "";
+      component.wbsHierarchiesAndNone = [
+        component.wbsHierarchies[0],
+        component.wbsItemsBrowser.createNoneWbsHierarchy(),
+      ];
+      component.browseByWbsHierarchyId = '';
       component.browseByWbsChanged(component.wbsHierarchiesAndNone[0].id);
       expect(component.isBrowseByWbsNone).toBe(false);
 
-      component.browseByWbsHierarchyId = "";
+      component.browseByWbsHierarchyId = '';
       component.browseByWbsChanged(component.wbsHierarchiesAndNone[1].id);
       expect(component.isBrowseByWbsNone).toBe(true);
 
-      component.browseByWbsHierarchyId = "";
+      component.browseByWbsHierarchyId = '';
       component.selectedWbsItemId = component.wbsHierarchiesAndNone[0].wbsTypes.last().wbsItems[0].id;
       component.browseByWbsChanged(component.wbsHierarchiesAndNone[0].id);
     });
@@ -623,17 +639,20 @@ describe('AssembliesContainerComponent', () => {
       assembly.members = [];
       assembly.variables = [];
 
-      component.assemblies = [ assembly ];
-      assembly.id = "1";
+      component.assemblies = [assembly];
+      assembly.id = '1';
 
-      component.wbsHierarchies = [WbsHierarchy.createSimpleHierarchy("simple", 2)];
+      component.wbsHierarchies = [WbsHierarchy.createSimpleHierarchy('simple', 2)];
 
-      component.wbsHierarchiesAndNone = [component.wbsHierarchies[0], component.wbsItemsBrowser.createNoneWbsHierarchy()];
+      component.wbsHierarchiesAndNone = [
+        component.wbsHierarchies[0],
+        component.wbsItemsBrowser.createNoneWbsHierarchy(),
+      ];
       component.browseByWbsHierarchyId = undefined;
       component.set_wbsHierarchies = component.wbsHierarchies;
       expect(spy).not.toHaveBeenCalled();
 
-      component.browseByWbsHierarchyId = "aaa"
+      component.browseByWbsHierarchyId = 'aaa';
       component.set_wbsHierarchies = component.wbsHierarchies;
       expect(spy).toHaveBeenCalled();
     });
@@ -641,34 +660,33 @@ describe('AssembliesContainerComponent', () => {
 
   describe('set_browseByWbsHierarchyId', () => {
     it('should set browseByWbsHierarchyId to noneWbsId when value is falsy', () => {
-      component.wbsHierarchies = [WbsHierarchy.createSimpleHierarchy("simple", 2)];
+      component.wbsHierarchies = [WbsHierarchy.createSimpleHierarchy('simple', 2)];
       component.browseByWbsHierarchyId = undefined;
-      component.set_browseByWbsHierarchyId = "1";
-      expect(component.browseByWbsHierarchyId).toBe("1");
+      component.set_browseByWbsHierarchyId = '1';
+      expect(component.browseByWbsHierarchyId).toBe('1');
     });
   });
 
   describe('setSelectedWbsItemById', () => {
     it('should update selectedWbsItemId when set', () => {
-      component.setSelectedWbsItemById("1");
-      expect(component.selectedWbsItemId).toBe("1");
+      component.setSelectedWbsItemById('1');
+      expect(component.selectedWbsItemId).toBe('1');
     });
   });
 
   describe('cloneAssembly', () => {
     it('should create a clone with originalId set, new id undefined, and matching members and variables count', () => {
       let dto = new AssemblyDto();
-      dto.id = "1";
+      dto.id = '1';
       dto.members = [new AssemblyMemberDto()];
       dto.variables = [new Variable()];
 
       let cloned = component.cloneAssembly(dto);
-      expect(cloned.originalId).toBe("1");
+      expect(cloned.originalId).toBe('1');
       expect(cloned.id).toBeUndefined();
       expect(Object.keys(dto.members).length).toBe(Object.keys(cloned.members).length);
       expect(Object.keys(dto.variables).length).toBe(Object.keys(cloned.variables).length);
       expect(cloned.members[0].id).not.toBe(dto.members[0].id);
     });
   });
-
 });

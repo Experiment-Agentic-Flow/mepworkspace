@@ -1,4 +1,4 @@
-import { Action } from "@ngrx/store";
+import { Action } from '@ngrx/store';
 
 export enum SpinnerActionTypes {
   ShowSpinner = '[Spinner] Show Spinner',
@@ -13,6 +13,4 @@ export class HideSpinner implements Action {
   readonly type = SpinnerActionTypes.HideSpinner;
 }
 
-export type SpinnerActionsUnion =
-  | ShowSpinner
-  | HideSpinner;
+export type SpinnerActionsUnion = ShowSpinner | HideSpinner;

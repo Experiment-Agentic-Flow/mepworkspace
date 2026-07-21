@@ -6,7 +6,7 @@ describe('FilterLabelPipe', () => {
   const mockOptions = [
     { id: 'status', label: 'Company Status' },
     { id: 'type', label: 'Distributor Type' },
-    { id: 'date', label: 'Joined Date' }
+    { id: 'date', label: 'Joined Date' },
   ];
 
   beforeEach(() => {
@@ -22,7 +22,7 @@ describe('FilterLabelPipe', () => {
     expect(result).toBe('Company Status');
   });
 
-  [null, undefined].forEach(value => {
+  [null, undefined].forEach((value) => {
     it(`should return an empty string if ID is ${value}`, () => {
       expect(pipe.transform(value as any, mockOptions)).toBe('');
     });

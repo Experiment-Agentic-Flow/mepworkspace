@@ -40,7 +40,13 @@
       </dxi-data-grid-column>
 
       <!-- Card Name Column -->
-      <dxi-data-grid-column dataField="name" [caption]="tableTitle() + ' Name'" [allowSorting]="true" width="15%" minWidth="200">
+      <dxi-data-grid-column
+        dataField="name"
+        [caption]="tableTitle() + ' Name'"
+        [allowSorting]="true"
+        width="15%"
+        minWidth="200"
+      >
       </dxi-data-grid-column>
 
       <!-- General Contractor Column -->
@@ -175,46 +181,50 @@
             }
             <!-- Card Number Badge -->
             @if (card.number) {
-              <span class="card-number-badge" [style.background-color]="card.color" [style.color]="getTextColor(card.color)">
+              <span
+                class="card-number-badge"
+                [style.background-color]="card.color"
+                [style.color]="getTextColor(card.color)"
+              >
                 {{ card.number }}
               </span>
             }
 
             <!-- Quick View Icon Button in Thumbnail -->
             @if (showQuickViewAction()) {
-            <modus-wc-button
-              class="card-quick-view-btn"
-              [class.active]="openDropdownCardId() === card.id"
-              variant="borderless"
-              shape="square"
-              size="sm"
-              color="tertiary"
-              [attr.aria-label]="'Quick View'"
-              (click)="$event.stopPropagation()"
-              (buttonClick)="onQuickViewClick($event, card)"
-              (mouseenter)="onQuickViewMouseEnter(card)"
-              (mouseleave)="onQuickViewMouseLeave(card)"
-              [attr.title]="'Quick View'"
-            >
-              <modus-wc-icon name="visibility_on" decorative size="sm"></modus-wc-icon>
-            </modus-wc-button>
+              <modus-wc-button
+                class="card-quick-view-btn"
+                [class.active]="openDropdownCardId() === card.id"
+                variant="borderless"
+                shape="square"
+                size="sm"
+                color="tertiary"
+                [attr.aria-label]="'Quick View'"
+                (click)="$event.stopPropagation()"
+                (buttonClick)="onQuickViewClick($event, card)"
+                (mouseenter)="onQuickViewMouseEnter(card)"
+                (mouseleave)="onQuickViewMouseLeave(card)"
+                [attr.title]="'Quick View'"
+              >
+                <modus-wc-icon name="visibility_on" decorative size="sm"></modus-wc-icon>
+              </modus-wc-button>
             }
 
             <!-- Settings Icon Button in Thumbnail -->
             @if (showSettingsAction()) {
-            <modus-wc-button
-              class="card-settings-btn"
-              variant="borderless"
-              shape="square"
-              size="sm"
-              color="tertiary"
-              [attr.aria-label]="'Project Settings'"
-              (click)="$event.stopPropagation()"
-              (buttonClick)="onSettingsClick($event, card)"
-              [attr.title]="'Project Settings'"
-            >
-              <modus-wc-icon name="pencil" decorative size="sm"></modus-wc-icon>
-            </modus-wc-button>
+              <modus-wc-button
+                class="card-settings-btn"
+                variant="borderless"
+                shape="square"
+                size="sm"
+                color="tertiary"
+                [attr.aria-label]="'Project Settings'"
+                (click)="$event.stopPropagation()"
+                (buttonClick)="onSettingsClick($event, card)"
+                [attr.title]="'Project Settings'"
+              >
+                <modus-wc-icon name="pencil" decorative size="sm"></modus-wc-icon>
+              </modus-wc-button>
             }
           </div>
           <div class="card-content">
@@ -295,7 +305,13 @@
                     <span class="progress-percentage">{{ card.completion }}%</span>
                   </div>
                   @if (card.statusText === 'On Hold') {
-                    <modus-wc-progress [minValue]="0" [maxValue]="100" [value]="card.completion" color="warning" size="default">
+                    <modus-wc-progress
+                      [minValue]="0"
+                      [maxValue]="100"
+                      [value]="card.completion"
+                      color="warning"
+                      size="default"
+                    >
                     </modus-wc-progress>
                   } @else {
                     <modus-wc-progress

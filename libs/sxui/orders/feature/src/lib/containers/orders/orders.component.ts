@@ -44,7 +44,7 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
   selector: 'mep-orders',
   templateUrl: './orders.component.html',
   styleUrls: ['./orders.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class OrdersComponent implements OnInit, CanComponentDeactivate {
   @ViewChild('orderSelection', { static: true }) orderSelectionComponent: any;

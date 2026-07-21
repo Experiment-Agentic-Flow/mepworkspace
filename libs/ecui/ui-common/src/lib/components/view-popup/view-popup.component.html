@@ -1,19 +1,27 @@
-<div class="w-100 h-100" style="padding: 40px" *transloco="let tl; read: 'view.viewPopup'" (keydown)="onKeyDown($event)">
+<div
+  class="w-100 h-100"
+  style="padding: 40px"
+  *transloco="let tl; read: 'view.viewPopup'"
+  (keydown)="onKeyDown($event)"
+>
   <div class="row">
-    <div id="{{id}}-id" class="modal-title">{{title}}</div>
+    <div id="{{ id }}-id" class="modal-title">{{ title }}</div>
   </div>
 
   @if (columnInfo) {
     <div class="row">
-      <div id="{{id}}-id" class="modal-heading" style="padding-top: 10px;">{{columnInfo.fieldDisplayName}}</div>
+      <div id="{{ id }}-id" class="modal-heading" style="padding-top: 10px">{{ columnInfo.fieldDisplayName }}</div>
     </div>
   }
 
   @if (showParagraphs) {
-    <div id="{{id}}-paras" class="row d-flex align-items-center"
-      style="width: 384px; height: 76px; padding-top: 25px; font-size: 14px;">
-      <span>{{para1}}</span>
-      <span style="padding-top: 10px;">{{para2}}</span>
+    <div
+      id="{{ id }}-paras"
+      class="row d-flex align-items-center"
+      style="width: 384px; height: 76px; padding-top: 25px; font-size: 14px"
+    >
+      <span>{{ para1 }}</span>
+      <span style="padding-top: 10px">{{ para2 }}</span>
     </div>
   }
 
@@ -25,42 +33,82 @@
         [alwaysShowLabel]="true"
         [includeMagicLabel]="true"
         [label]="inputLabel"
-        placeHolder="{{placeholder}}"
+        placeHolder="{{ placeholder }}"
         [isCssMedium]="true"
         [escapeKeyReverts]="true"
         [isBubbleErrorToolTip]="true"
         [maxLength]="maxLengthInputText + 1"
         [title]="toolTipViewName"
-        (keyup)="onKeyUpInput($event)">
+        (keyup)="onKeyUpInput($event)"
+      >
       </text-input>
     </div>
   }
 
   @if (replacingId) {
     <div style="width: 384px; margin-top: 10px; font-size: 14px" class="centerVertical pl-2">
-      {{tl('replace')}}
-      <input type="checkbox" id="yes" class="mx-2" [(ngModel)]="yesReplace" click-on-enter (ngModelChange)="toggleReplace()"/>
-      {{translation.translate('yesButton')}}
+      {{ tl('replace') }}
+      <input
+        type="checkbox"
+        id="yes"
+        class="mx-2"
+        [(ngModel)]="yesReplace"
+        click-on-enter
+        (ngModelChange)="toggleReplace()"
+      />
+      {{ translation.translate('yesButton') }}
     </div>
   }
 
   @if (showViewTypeComboBox) {
     <div style="width: 384px; height: 87px; padding-top: 30px">
-      <input-label [label]="tl('viewType')" inputId="{{id}}-combo-label" [hasValue]="true" [alwaysShowLabel]="true"></input-label>
-      <bs-combo-box id="{{id}}-combo" [itemFontIcon]="true" [items]="types" [selectedValue]="'User'" [disabled]="disableViewTypeComboBox"
-        [fontSize]="'14px'" [icon]="'arrow_drop_down'" iconSize="24px" height="37px" width="100%" menuWidth="100%"
-        (onItem)="viewTypeChanged($event)">
+      <input-label
+        [label]="tl('viewType')"
+        inputId="{{ id }}-combo-label"
+        [hasValue]="true"
+        [alwaysShowLabel]="true"
+      ></input-label>
+      <bs-combo-box
+        id="{{ id }}-combo"
+        [itemFontIcon]="true"
+        [items]="types"
+        [selectedValue]="'User'"
+        [disabled]="disableViewTypeComboBox"
+        [fontSize]="'14px'"
+        [icon]="'arrow_drop_down'"
+        iconSize="24px"
+        height="37px"
+        width="100%"
+        menuWidth="100%"
+        (onItem)="viewTypeChanged($event)"
+      >
       </bs-combo-box>
     </div>
   }
 
-  <div id="{{id}}-buttons" class="modal-footer flex-row d-flex justify-content-between" style="margin-top: 40px">
-    <primary-button [text]="cancelText" (onButton)="onCancel()" isButtonMedium="true" width="112px"
-    height="32px" borderRadius="2px" isColorChanged="true" [id]="id + '-cancel'"></primary-button>
+  <div id="{{ id }}-buttons" class="modal-footer flex-row d-flex justify-content-between" style="margin-top: 40px">
+    <primary-button
+      [text]="cancelText"
+      (onButton)="onCancel()"
+      isButtonMedium="true"
+      width="112px"
+      height="32px"
+      borderRadius="2px"
+      isColorChanged="true"
+      [id]="id + '-cancel'"
+    ></primary-button>
 
     @if (showOkButton) {
-      <primary-button [text]="okText" [disabled]="okDisabled" (onButton)="onOk()" isButtonMedium="true"
-      width="112px" height="32px" borderRadius="2px" [id]="id + '-ok'"></primary-button>
+      <primary-button
+        [text]="okText"
+        [disabled]="okDisabled"
+        (onButton)="onOk()"
+        isButtonMedium="true"
+        width="112px"
+        height="32px"
+        borderRadius="2px"
+        [id]="id + '-ok'"
+      ></primary-button>
     }
     <!--Try to use 2 buttons but make their texts configurable
     <primary-button *ngIf="showYesButton" [text]="yesText" [disabled]="yesDisabled" (onButton)="onYes()" isButtonMedium="true"

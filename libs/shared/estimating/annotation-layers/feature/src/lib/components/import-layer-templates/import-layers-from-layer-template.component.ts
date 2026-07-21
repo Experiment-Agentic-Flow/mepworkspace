@@ -12,14 +12,17 @@ import { StateService } from '../../application-services/state.service';
   selector: 'mep-import-layers-from-layer-template',
   templateUrl: './import-layers-from-layer-template.component.html',
   styleUrls: ['./import-layers-from-layer-template.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class ImportLayersFromLayerTemplateComponent implements OnDestroy {
   layersTemplates: LayerTemplate[];
   selectedLayerTemplate: LayerTemplate = null;
   unsubscribe$ = new Subject<void>();
 
-  constructor(private layersFacade: LayersFacade, private stateService: StateService) {
+  constructor(
+    private layersFacade: LayersFacade,
+    private stateService: StateService
+  ) {
     this.layersFacade.layerTemplates$
       .pipe(withLatestFrom(this.stateService.selectedEstimate$), takeUntilDestroyed())
       .subscribe(([layerTemplates, selectedEstimate]) => {

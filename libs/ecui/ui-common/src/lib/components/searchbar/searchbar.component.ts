@@ -9,7 +9,7 @@ import { IconButtonComponent } from '../buttons/icon-button/icon-button.componen
   selector: 'searchbar',
   templateUrl: './searchbar.component.html',
   styleUrls: ['./searchbar.component.css'],
-  imports: [TranslocoDirective, BsComboBoxComponent, IconButtonComponent]
+  imports: [TranslocoDirective, BsComboBoxComponent, IconButtonComponent],
 })
 export class SearchbarComponent implements OnInit, AfterViewChecked {
   @Input() showSearch = false;
@@ -19,16 +19,15 @@ export class SearchbarComponent implements OnInit, AfterViewChecked {
   @Input() alwaysShowSearch = false;
   @Input() maxNumberOfRecentSearchTexts = 20;
 
-  @Output() searchSettingsChanged = new EventEmitter<{ property: string, value: string | string[] | boolean }>();
-  @Output() searchGoClicked = new EventEmitter<{ searchText: string, matchCase: boolean, matchWholeWord: boolean }>();
+  @Output() searchSettingsChanged = new EventEmitter<{ property: string; value: string | string[] | boolean }>();
+  @Output() searchGoClicked = new EventEmitter<{ searchText: string; matchCase: boolean; matchWholeWord: boolean }>();
   @Output() searchClearClicked = new EventEmitter();
 
-  searchInputText = "";
+  searchInputText = '';
   recentSearchSource: { id: string; name: string }[] = [];
   focusHelper = new FocusHelper();
 
-  constructor() {
-  }
+  constructor() {}
 
   ngAfterViewChecked() {
     this.focusHelper.setFocusOnPendingId();
@@ -45,7 +44,7 @@ export class SearchbarComponent implements OnInit, AfterViewChecked {
   }
 
   public getRecentTextsFromSource(): string[] {
-    return this.recentSearchSource.map(entry => entry.name);
+    return this.recentSearchSource.map((entry) => entry.name);
   }
 
   public loadRecentSearchSource(recentSearchTexts: string[]) {
@@ -75,7 +74,11 @@ export class SearchbarComponent implements OnInit, AfterViewChecked {
   }
 
   public onSearchGo() {
-    this.searchGoClicked.emit({ searchText: this.searchInputText, matchCase: this.matchCase, matchWholeWord: this.matchWholeWord });
+    this.searchGoClicked.emit({
+      searchText: this.searchInputText,
+      matchCase: this.matchCase,
+      matchWholeWord: this.matchWholeWord,
+    });
   }
 
   public onSearchClear() {
@@ -83,16 +86,19 @@ export class SearchbarComponent implements OnInit, AfterViewChecked {
   }
 
   public onToggleSearchClicked(): void {
-    this.showSearch = ! this.showSearch;
+    this.showSearch = !this.showSearch;
 
     if (this.showSearch) {
-      this.focusHelper.requestFocusOnId("search-combobox" + "TextInput");
+      this.focusHelper.requestFocusOnId('search-combobox' + 'TextInput');
     } else {
       // if the user closes the searchbar, treat that as a clear as well.
       this.searchClearClicked.emit();
     }
 
-    this.searchSettingsChanged.emit({property: FieldPath.nameof<UserAppSettingsSearch>("showSearch"), value: this.showSearch });
+    this.searchSettingsChanged.emit({
+      property: FieldPath.nameof<UserAppSettingsSearch>('showSearch'),
+      value: this.showSearch,
+    });
   }
 
   public onSearchedTextChanged(event: string) {
@@ -101,17 +107,26 @@ export class SearchbarComponent implements OnInit, AfterViewChecked {
     this.addToRecentText(this.searchInputText);
     if (changed) {
       const recenTexts = this.getRecentTextsFromSource();
-      this.searchSettingsChanged.emit({property: FieldPath.nameof<UserAppSettingsSearch>("recentTexts"), value: recenTexts });
+      this.searchSettingsChanged.emit({
+        property: FieldPath.nameof<UserAppSettingsSearch>('recentTexts'),
+        value: recenTexts,
+      });
     }
   }
 
   public onMatchCaseClicked(): void {
-    this.matchCase = ! this.matchCase;
-    this.searchSettingsChanged.emit({property: FieldPath.nameof<UserAppSettingsSearch>("matchCase"), value: this.matchCase });
+    this.matchCase = !this.matchCase;
+    this.searchSettingsChanged.emit({
+      property: FieldPath.nameof<UserAppSettingsSearch>('matchCase'),
+      value: this.matchCase,
+    });
   }
 
   public onMatchWholeWordClicked(): void {
-    this.matchWholeWord = ! this.matchWholeWord;
-    this.searchSettingsChanged.emit({property: FieldPath.nameof<UserAppSettingsSearch>("matchWholeWord"), value: this.matchWholeWord });
+    this.matchWholeWord = !this.matchWholeWord;
+    this.searchSettingsChanged.emit({
+      property: FieldPath.nameof<UserAppSettingsSearch>('matchWholeWord'),
+      value: this.matchWholeWord,
+    });
   }
 }

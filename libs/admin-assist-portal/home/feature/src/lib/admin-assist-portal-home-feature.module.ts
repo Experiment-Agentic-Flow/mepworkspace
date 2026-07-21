@@ -12,7 +12,7 @@ export const homeFeatureRoutes: Routes = [
   {
     path: '',
     component: HomeComponent,
-  }
+  },
 ];
 
 @NgModule({
@@ -22,7 +22,7 @@ export const homeFeatureRoutes: Routes = [
     TranslocoLocaleModule,
     DxTooltipModule,
     DxPieChartModule,
-    RouterModule.forChild(homeFeatureRoutes)
+    RouterModule.forChild(homeFeatureRoutes),
   ],
   declarations: [HomeComponent, PieChartComponent],
   providers: [
@@ -30,7 +30,7 @@ export const homeFeatureRoutes: Routes = [
       provide: TRANSLOCO_SCOPE,
       useFactory: featureScopeFactory,
       multi: true,
-    }
+    },
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })

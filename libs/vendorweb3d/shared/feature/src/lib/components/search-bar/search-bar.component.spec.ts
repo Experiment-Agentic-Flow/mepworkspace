@@ -18,12 +18,10 @@ describe('HomePageComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [FormsModule],
-      declarations: [
-        SearchBarComponent,
-      ],
+      declarations: [SearchBarComponent],
       providers: [
-          { provide: Vendorweb3dSearchFacade, useFactory: () => searchFacadeStub },
-        provideZoneChangeDetection()
+        { provide: Vendorweb3dSearchFacade, useFactory: () => searchFacadeStub },
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -68,8 +66,12 @@ describe('HomePageComponent', () => {
     let filtersDataSub: any;
 
     beforeEach(() => {
-      filtersStateSub = { pipe: jest.fn().mockReturnValue({ subscribe: jest.fn(cb => cb({ categories: 'test' })) }) };
-      filtersDataSub = { pipe: jest.fn().mockReturnValue({ subscribe: jest.fn(cb => cb({ categories: [{ name: 'Test', value: 'test' }] })) }) };
+      filtersStateSub = { pipe: jest.fn().mockReturnValue({ subscribe: jest.fn((cb) => cb({ categories: 'test' })) }) };
+      filtersDataSub = {
+        pipe: jest
+          .fn()
+          .mockReturnValue({ subscribe: jest.fn((cb) => cb({ categories: [{ name: 'Test', value: 'test' }] })) }),
+      };
 
       (component as any).searchFacade = {
         filtersState$: filtersStateSub,
@@ -93,12 +95,12 @@ describe('HomePageComponent', () => {
   it('should emit when runSearch() is called', () => {
     const spy = jest.spyOn(component.startSearch, 'emit');
 
-    component.searchQuery = 'test'
+    component.searchQuery = 'test';
 
     component.runSearch();
 
     expect(spy).toHaveBeenCalledWith('test');
-  })
+  });
 
   it('should clear search input', () => {
     component.searchQuery = 'test';
@@ -106,7 +108,7 @@ describe('HomePageComponent', () => {
     component.clearSearch();
 
     expect(component.searchQuery).toEqual('');
-  })
+  });
 
   describe('onSuggestionSelected', () => {
     it('should emit suggestionSelected with correct payload', () => {
@@ -124,7 +126,9 @@ describe('HomePageComponent', () => {
     });
 
     it('should set showSuggestions to false even if emit throws', () => {
-      jest.spyOn(component.suggestionSelected, 'emit').mockImplementation(() => { throw new Error('fail') });
+      jest.spyOn(component.suggestionSelected, 'emit').mockImplementation(() => {
+        throw new Error('fail');
+      });
       component.showSuggestions = true;
       expect(() => component.onSuggestionSelected('test')).toThrow();
       expect(component.showSuggestions).toBe(false);
@@ -134,7 +138,7 @@ describe('HomePageComponent', () => {
   describe('onSearchQueryChange', () => {
     it('should emit userInput to searchInput$ when onSearchQueryChange is called', (done) => {
       const testInput = 'abcd';
-      component.searchInput$.subscribe(value => {
+      component.searchInput$.subscribe((value) => {
         expect(value).toBe(testInput);
         done();
       });
@@ -159,12 +163,12 @@ describe('HomePageComponent', () => {
       component.filters = {
         categories: [
           { name: 'Accessories', value: 'accessories' },
-          { name: 'Adapters', value: 'adapters' }
+          { name: 'Adapters', value: 'adapters' },
         ],
         manufacturers: [
           { name: 'ABB', value: 'abb' },
-          { name: 'Accessories', value: 'accessories' }
-        ]
+          { name: 'Accessories', value: 'accessories' },
+        ],
       } as any;
     });
 
@@ -188,7 +192,7 @@ describe('HomePageComponent', () => {
           { name: 'A9', value: 'a9' },
           { name: 'A10', value: 'a10' },
           { name: 'A11', value: 'a11' },
-        ]
+        ],
       } as any;
       component.findSuggestionsProcess('A');
       expect(component.suggestions.length).toBe(10);

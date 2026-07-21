@@ -11,14 +11,11 @@ describe('ProjectDistributorsGridConfig', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
-      providers: [
-        ProjectDistributorsGridConfig,
-        ProjectDistributorsGridColumnDefinition,
-      ],
+      providers: [ProjectDistributorsGridConfig, ProjectDistributorsGridColumnDefinition],
     });
   });
 

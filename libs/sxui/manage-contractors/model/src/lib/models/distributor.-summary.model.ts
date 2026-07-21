@@ -1,5 +1,5 @@
-export class DistributorSummary{
-  id:string;
-  name:string;
-  url:string;
+export class DistributorSummary {
+  id: string;
+  name: string;
+  url: string;
 }

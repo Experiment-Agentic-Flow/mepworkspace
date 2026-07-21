@@ -25,18 +25,18 @@
 
 Timestamps (approximate) from `ModelIngestion.mp4`. Each range maps to the workflow categories it informs.
 
-| Timestamp range | Speaker moment | Categories informed |
-| --- | --- | --- |
-| 00:00 - 00:34 | Project details page shows model overview (fabrication vs other). | 1 |
-| 00:34 - 01:56 | Definition of fabrication model vs other model. | 1, 3 |
-| 01:56 - 02:39 | Existing fabrication model shows yellow background due to new version; fetch button intro. | 2, 5 |
-| 02:39 - 03:40 | Fetch detects a new model; open 3D viewer and project data panel. | 2, 7 |
-| 03:40 - 04:20 | App prompts classification: use for fabrication (yes) or not (no). | 3 |
-| 04:20 - 05:41 | User previews model, chooses yes, ingestion starts, BOM extraction, fabrication count increments. | 4 |
-| 05:41 - 06:12 | Refresh reports no new model found; New Model section hidden. | 6 |
-| 06:12 - 07:11 | Same fetch flow can start from project details or inside 3D viewer. | 7, 2 |
-| 07:11 - 08:17 | User chooses no path; model goes to Other Models and count increments. | 3 |
-| 08:17 - 08:58 | Recap: New Model section disappears after decision; refresh confirms sync. | 3, 6 |
+| Timestamp range | Speaker moment                                                                                    | Categories informed |
+| --------------- | ------------------------------------------------------------------------------------------------- | ------------------- |
+| 00:00 - 00:34   | Project details page shows model overview (fabrication vs other).                                 | 1                   |
+| 00:34 - 01:56   | Definition of fabrication model vs other model.                                                   | 1, 3                |
+| 01:56 - 02:39   | Existing fabrication model shows yellow background due to new version; fetch button intro.        | 2, 5                |
+| 02:39 - 03:40   | Fetch detects a new model; open 3D viewer and project data panel.                                 | 2, 7                |
+| 03:40 - 04:20   | App prompts classification: use for fabrication (yes) or not (no).                                | 3                   |
+| 04:20 - 05:41   | User previews model, chooses yes, ingestion starts, BOM extraction, fabrication count increments. | 4                   |
+| 05:41 - 06:12   | Refresh reports no new model found; New Model section hidden.                                     | 6                   |
+| 06:12 - 07:11   | Same fetch flow can start from project details or inside 3D viewer.                               | 7, 2                |
+| 07:11 - 08:17   | User chooses no path; model goes to Other Models and count increments.                            | 3                   |
+| 08:17 - 08:58   | Recap: New Model section disappears after decision; refresh confirms sync.                        | 3, 6                |
 
 ---
 
@@ -342,16 +342,16 @@ AND classification still updates Fabrication Models and Other Models sections co
 
 ## Summary
 
-| # | Workflow | Scenarios |
-| --- | --- | --- |
-| 1 | Review Project Model Overview | 3 |
-| 2 | Fetch New Models from Trimble Connect | 4 |
-| 3 | Classify New Models as Fabrication or Other | 5 |
-| 4 | Import New Fabrication Model into Corsa | 4 |
-| 5 | Handle New Version Alerts for Existing Fabrication Models | 3 |
-| 6 | Confirm Synced State via Toast Feedback | 1 |
-| 7 | Use Multiple Entry Points to Reach the Same Model Ingestion Flow | 2 |
-| **Total** |  | **22 scenarios** |
+| #         | Workflow                                                         | Scenarios        |
+| --------- | ---------------------------------------------------------------- | ---------------- |
+| 1         | Review Project Model Overview                                    | 3                |
+| 2         | Fetch New Models from Trimble Connect                            | 4                |
+| 3         | Classify New Models as Fabrication or Other                      | 5                |
+| 4         | Import New Fabrication Model into Corsa                          | 4                |
+| 5         | Handle New Version Alerts for Existing Fabrication Models        | 3                |
+| 6         | Confirm Synced State via Toast Feedback                          | 1                |
+| 7         | Use Multiple Entry Points to Reach the Same Model Ingestion Flow | 2                |
+| **Total** |                                                                  | **22 scenarios** |
 
 ---
 
@@ -372,19 +372,19 @@ flowchart TD
 
 ## Scenario Coverage
 
-| State Category | Covered | Missing | Notes |
-|---|---|---|---|
-| Happy path | Yes | - | Includes detection, classification, import success |
-| Loading states | Yes | - | Scan and ingestion processing states are described |
-| Empty states | Partial | Detailed empty copy text | No-new-model toast flow is covered |
-| Error states | No | API/network and ingestion failures | Not described in source; implement per standard patterns |
-| Validation | Partial | Input validation rules | Decision actions covered, but no field validation in source |
-| Permissions/auth | No | Role-based access behavior | Not described in source; implement per standard patterns |
-| Offline/degraded | No | TC unavailable/degraded cases | Not described in source; implement per standard patterns |
-| Mobile behavior | No | Mobile-specific panel behavior | Not described in source; implement per standard patterns |
-| Dark mode | N/A | - | Handled by design system |
-| Accessibility | Partial | Keyboard/ARIA details | Not described in source; implement per standard patterns |
-| Edge cases | Partial | Concurrent model changes, duplicates | Version-alert and re-scan loops partially covered |
+| State Category   | Covered | Missing                              | Notes                                                       |
+| ---------------- | ------- | ------------------------------------ | ----------------------------------------------------------- |
+| Happy path       | Yes     | -                                    | Includes detection, classification, import success          |
+| Loading states   | Yes     | -                                    | Scan and ingestion processing states are described          |
+| Empty states     | Partial | Detailed empty copy text             | No-new-model toast flow is covered                          |
+| Error states     | No      | API/network and ingestion failures   | Not described in source; implement per standard patterns    |
+| Validation       | Partial | Input validation rules               | Decision actions covered, but no field validation in source |
+| Permissions/auth | No      | Role-based access behavior           | Not described in source; implement per standard patterns    |
+| Offline/degraded | No      | TC unavailable/degraded cases        | Not described in source; implement per standard patterns    |
+| Mobile behavior  | No      | Mobile-specific panel behavior       | Not described in source; implement per standard patterns    |
+| Dark mode        | N/A     | -                                    | Handled by design system                                    |
+| Accessibility    | Partial | Keyboard/ARIA details                | Not described in source; implement per standard patterns    |
+| Edge cases       | Partial | Concurrent model changes, duplicates | Version-alert and re-scan loops partially covered           |
 
 **Coverage Score:** 6/11 categories fully or partially covered
 
@@ -394,13 +394,13 @@ flowchart TD
 
 ### ModelCandidate Fields
 
-| Field | Type | Description |
-| --- | --- | --- |
-| `id` | string | Unique model identifier from Trimble Connect |
-| `name` | string | Display name shown in New Model section |
-| `sourceProjectId` | string | Connected Trimble Connect project identifier |
-| `isVersionOfExisting` | boolean | Indicates candidate is a new version of an existing Fabrication Model |
-| `detectedAt` | string (ISO datetime) | Timestamp when scan detected this candidate |
+| Field                 | Type                  | Description                                                           |
+| --------------------- | --------------------- | --------------------------------------------------------------------- |
+| `id`                  | string                | Unique model identifier from Trimble Connect                          |
+| `name`                | string                | Display name shown in New Model section                               |
+| `sourceProjectId`     | string                | Connected Trimble Connect project identifier                          |
+| `isVersionOfExisting` | boolean               | Indicates candidate is a new version of an existing Fabrication Model |
+| `detectedAt`          | string (ISO datetime) | Timestamp when scan detected this candidate                           |
 
 ### ModelClassification Values
 
@@ -410,22 +410,22 @@ flowchart TD
 
 ### FabricationModelRecord Fields
 
-| Field | Type | Description |
-| --- | --- | --- |
-| `id` | string | Internal model record identifier |
-| `name` | string | Fabrication model display name |
-| `currentVersionId` | string | Current tracked version identifier |
-| `hasNewerVersion` | boolean | Indicates update attention is required |
-| `ingestionStatus` | string | Status of import pipeline (`queued`, `processing`, `ready`) |
+| Field              | Type    | Description                                                 |
+| ------------------ | ------- | ----------------------------------------------------------- |
+| `id`               | string  | Internal model record identifier                            |
+| `name`             | string  | Fabrication model display name                              |
+| `currentVersionId` | string  | Current tracked version identifier                          |
+| `hasNewerVersion`  | boolean | Indicates update attention is required                      |
+| `ingestionStatus`  | string  | Status of import pipeline (`queued`, `processing`, `ready`) |
 
 ### ProjectModelSummary Fields
 
-| Field | Type | Description |
-| --- | --- | --- |
-| `fabricationModelCount` | number | Number shown in Fabrication Models section |
-| `otherModelCount` | number | Number shown in Other Models section |
-| `pendingCandidateCount` | number | Number of models awaiting yes/no classification |
-| `lastScanAt` | string (ISO datetime) | Last time Fetch New Models executed |
+| Field                   | Type                  | Description                                     |
+| ----------------------- | --------------------- | ----------------------------------------------- |
+| `fabricationModelCount` | number                | Number shown in Fabrication Models section      |
+| `otherModelCount`       | number                | Number shown in Other Models section            |
+| `pendingCandidateCount` | number                | Number of models awaiting yes/no classification |
+| `lastScanAt`            | string (ISO datetime) | Last time Fetch New Models executed             |
 
 ---
 

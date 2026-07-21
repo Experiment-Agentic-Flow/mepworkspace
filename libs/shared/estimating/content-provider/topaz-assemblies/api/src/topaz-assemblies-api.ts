@@ -6,5 +6,5 @@ import { Observable } from 'rxjs';
  * `TopazAssembliesApi` - Defines state and operations that are exposed as part of the libraries public interface
  */
 export abstract class TopazAssembliesApi {
-  abstract getSearchConfig(provider: TopazAssembliesProvider): Observable<ContentSearchProviderConfig>
+  abstract getSearchConfig(provider: TopazAssembliesProvider): Observable<ContentSearchProviderConfig>;
 }

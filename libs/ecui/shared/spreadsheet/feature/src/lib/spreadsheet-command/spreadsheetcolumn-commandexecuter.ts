@@ -1,6 +1,6 @@
 import { ColumnInfo } from '@hcworkspace/ecui/utils-common-model';
 import { SpreadsheetColumnCommandNames } from './spreadsheetcolumn-commandnames';
-import { TranslocoService } from "@jsverse/transloco";
+import { TranslocoService } from '@jsverse/transloco';
 import { CommandExecuter, CommandState, SnackbarService, ViewState } from '@hcworkspace/ecui/ui-common';
 
 export class SpreadsheetColumnCommandExecuter extends CommandExecuter {
@@ -10,8 +10,10 @@ export class SpreadsheetColumnCommandExecuter extends CommandExecuter {
   private readonly _translation: TranslocoService;
 
   constructor(
-    viewState: ViewState, /*modalAdapters: ModalAdapter[],*/ /*snackbarService: SnackbarService, */ translation: TranslocoService) {
-    super("spreadsheetColumn", SpreadsheetColumnCommandNames);
+    viewState: ViewState,
+    /*modalAdapters: ModalAdapter[],*/ /*snackbarService: SnackbarService, */ translation: TranslocoService
+  ) {
+    super('spreadsheetColumn', SpreadsheetColumnCommandNames);
     this._viewState = viewState;
     //this._modalAdapters = modalAdapters;
     //this._snackbarService = snackbarService;
@@ -76,15 +78,15 @@ export class SpreadsheetColumnCommandExecuter extends CommandExecuter {
 
   public queryHideColumn(state: CommandState, arg?: any): boolean {
     let numberOfHiddenColumns = 0;
-    this._viewState.columns.forEach(c => {
+    this._viewState.columns.forEach((c) => {
       if (c.hidden) {
-        numberOfHiddenColumns++
+        numberOfHiddenColumns++;
       }
     });
 
     const canHide = numberOfHiddenColumns + 1 < this._viewState.columns.length;
     if (state) {
-      state.setState(false, false, ! canHide);
+      state.setState(false, false, !canHide);
     }
 
     return canHide;
@@ -99,9 +101,9 @@ export class SpreadsheetColumnCommandExecuter extends CommandExecuter {
 
   public queryRemoveColumn(state: CommandState, arg?: any): boolean {
     let numberOfHiddenColumns = 0;
-    this._viewState.columns.forEach(c => {
+    this._viewState.columns.forEach((c) => {
       if (c.hidden) {
-        numberOfHiddenColumns++
+        numberOfHiddenColumns++;
       }
     });
 
@@ -176,7 +178,7 @@ export class SpreadsheetColumnCommandExecuter extends CommandExecuter {
   public querySetFrozenColumn(commandState?: CommandState, arg?: any): boolean {
     let columnIndex = this.getSelectedColumnIndex();
 
-    if ( ! commandState) {
+    if (!commandState) {
       commandState = new CommandState();
     }
 
@@ -184,7 +186,7 @@ export class SpreadsheetColumnCommandExecuter extends CommandExecuter {
   }
 
   public executeSetFrozenColumn(arg?: any): boolean {
-    let isDisabled = ! this.querySetFrozenColumn(undefined, arg);
+    let isDisabled = !this.querySetFrozenColumn(undefined, arg);
 
     if (isDisabled) {
       return false;
@@ -198,7 +200,7 @@ export class SpreadsheetColumnCommandExecuter extends CommandExecuter {
   public queryClearFrozenColumn(commandState?: CommandState, arg?: any): boolean {
     let columnIndex = this.getSelectedColumnIndex();
 
-    if ( ! commandState) {
+    if (!commandState) {
       commandState = new CommandState();
     }
 
@@ -206,7 +208,7 @@ export class SpreadsheetColumnCommandExecuter extends CommandExecuter {
   }
 
   public executeClearFrozenColumn(arg?: any): boolean {
-    let isDisabled = ! this.queryClearFrozenColumn(undefined, arg);
+    let isDisabled = !this.queryClearFrozenColumn(undefined, arg);
 
     if (isDisabled) {
       return false;
@@ -220,7 +222,7 @@ export class SpreadsheetColumnCommandExecuter extends CommandExecuter {
   public doExecuteFrozenColumn(columnIndex: number): boolean {
     let viewState = this._viewState;
     let columns = viewState.columns;
-    let fieldNameToFreezeAt = columnIndex >= 0 && columnIndex < columns.length ? columns[columnIndex].fieldName : "";
+    let fieldNameToFreezeAt = columnIndex >= 0 && columnIndex < columns.length ? columns[columnIndex].fieldName : '';
     let fieldNameCurrentlyFrozenAt = viewState.viewStateColumns.getFrozenColumnFieldName();
 
     if (fieldNameToFreezeAt == fieldNameCurrentlyFrozenAt) {
@@ -235,11 +237,13 @@ export class SpreadsheetColumnCommandExecuter extends CommandExecuter {
   public doQueryFrozenColumn(commandState: CommandState, columnIndex: number, unfreeze: boolean): boolean {
     let viewState = this._viewState;
     let columns = viewState.columns;
-    let isDisabled = viewState.readOnlyViewInfo || ! (columnIndex >= 0 && columnIndex < columns.length);
-    let fieldNameToFreezeAt = columnIndex >= 0 && columnIndex < columns.length ? columns[columnIndex].fieldName : "";
+    let isDisabled = viewState.readOnlyViewInfo || !(columnIndex >= 0 && columnIndex < columns.length);
+    let fieldNameToFreezeAt = columnIndex >= 0 && columnIndex < columns.length ? columns[columnIndex].fieldName : '';
     let fieldNameCurrentlyFrozenAt = viewState.viewStateColumns.getFrozenColumnFieldName();
 
-    const isHidden = unfreeze ? fieldNameToFreezeAt != fieldNameCurrentlyFrozenAt : fieldNameToFreezeAt == fieldNameCurrentlyFrozenAt;
+    const isHidden = unfreeze
+      ? fieldNameToFreezeAt != fieldNameCurrentlyFrozenAt
+      : fieldNameToFreezeAt == fieldNameCurrentlyFrozenAt;
     commandState.setState(isDisabled, false, isHidden);
 
     return !isDisabled;

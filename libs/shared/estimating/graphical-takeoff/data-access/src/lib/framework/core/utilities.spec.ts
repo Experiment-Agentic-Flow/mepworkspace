@@ -282,68 +282,68 @@ describe('Utilities', () => {
   });
 
   describe('if showPointText is set to "whenSelected"', function () {
-      beforeEach(function () {
-        decoration.showPointText = 'whenSelected';
-      });
-
-      it('should display decoration(s) for circle with pointText when selected', function () {
-        const circle = AnnotationsHelper.generateAnnotationObjects_circles(1, { pointText: 'sample' })[0];
-        jest.spyOn(Selector, 'getObjectGroup').mockImplementation(() => [circle]);
-
-        decoration.attach(circle, {} as FabricDecoration);
-
-        const utilities = TestBed.inject(Utilities);
-        const annotationsByGroup = utilities.selectObjectsByGroup('groupId');
-
-        expect(circle.showDecorations).toHaveBeenCalledWith(true);
-        expect(annotationsByGroup).toEqual([circle]);
-      });
-
-      it('should NOT display decoration(s) for circle without pointText when selected', function () {
-        const circle = AnnotationsHelper.generateAnnotationObjects_circles(1)[0];
-        jest.spyOn(Selector, 'getObjectGroup').mockImplementation(() => [circle]);
-
-        decoration.attach(circle, {} as FabricDecoration);
-
-        const utilities = TestBed.inject(Utilities);
-        const annotationsByGroup = utilities.selectObjectsByGroup('groupId');
-
-        expect(circle.showDecorations).not.toHaveBeenCalledWith(true);
-        expect(annotationsByGroup).toEqual([circle]);
-      });
+    beforeEach(function () {
+      decoration.showPointText = 'whenSelected';
     });
+
+    it('should display decoration(s) for circle with pointText when selected', function () {
+      const circle = AnnotationsHelper.generateAnnotationObjects_circles(1, { pointText: 'sample' })[0];
+      jest.spyOn(Selector, 'getObjectGroup').mockImplementation(() => [circle]);
+
+      decoration.attach(circle, {} as FabricDecoration);
+
+      const utilities = TestBed.inject(Utilities);
+      const annotationsByGroup = utilities.selectObjectsByGroup('groupId');
+
+      expect(circle.showDecorations).toHaveBeenCalledWith(true);
+      expect(annotationsByGroup).toEqual([circle]);
+    });
+
+    it('should NOT display decoration(s) for circle without pointText when selected', function () {
+      const circle = AnnotationsHelper.generateAnnotationObjects_circles(1)[0];
+      jest.spyOn(Selector, 'getObjectGroup').mockImplementation(() => [circle]);
+
+      decoration.attach(circle, {} as FabricDecoration);
+
+      const utilities = TestBed.inject(Utilities);
+      const annotationsByGroup = utilities.selectObjectsByGroup('groupId');
+
+      expect(circle.showDecorations).not.toHaveBeenCalledWith(true);
+      expect(annotationsByGroup).toEqual([circle]);
+    });
+  });
 
   describe('if showVerticalLengths is set to "never"', function () {
-      beforeEach(function () {
-        decoration.showVerticalLengths = 'never';
-      });
-
-      it('should NOT display decorations for circle with adder when selected', function () {
-        const circle = AnnotationsHelper.generateAnnotationObjects_circles(1, { adder: 5 })[0];
-        jest.spyOn(Selector, 'getObjectGroup').mockImplementation(() => [circle]);
-
-        decoration.attach(circle, {} as FabricDecoration);
-
-        const utilities = TestBed.inject(Utilities);
-        const annotationsByGroup = utilities.selectObjectsByGroup('groupId');
-
-        expect(circle.showDecorations).not.toHaveBeenCalledWith(true);
-        expect(annotationsByGroup).toEqual([circle]);
-      });
-
-      it('should NOT display decorations for circle with elevation when selected', function () {
-        const circle = AnnotationsHelper.generateAnnotationObjects_circles(1, { elevation: 5 })[0];
-        jest.spyOn(Selector, 'getObjectGroup').mockImplementation(() => [circle]);
-
-        decoration.attach(circle, {} as FabricDecoration);
-
-        const utilities = TestBed.inject(Utilities);
-        const annotationsByGroup = utilities.selectObjectsByGroup('groupId');
-
-        expect(circle.showDecorations).not.toHaveBeenCalledWith(true);
-        expect(annotationsByGroup).toEqual([circle]);
-      });
+    beforeEach(function () {
+      decoration.showVerticalLengths = 'never';
     });
+
+    it('should NOT display decorations for circle with adder when selected', function () {
+      const circle = AnnotationsHelper.generateAnnotationObjects_circles(1, { adder: 5 })[0];
+      jest.spyOn(Selector, 'getObjectGroup').mockImplementation(() => [circle]);
+
+      decoration.attach(circle, {} as FabricDecoration);
+
+      const utilities = TestBed.inject(Utilities);
+      const annotationsByGroup = utilities.selectObjectsByGroup('groupId');
+
+      expect(circle.showDecorations).not.toHaveBeenCalledWith(true);
+      expect(annotationsByGroup).toEqual([circle]);
+    });
+
+    it('should NOT display decorations for circle with elevation when selected', function () {
+      const circle = AnnotationsHelper.generateAnnotationObjects_circles(1, { elevation: 5 })[0];
+      jest.spyOn(Selector, 'getObjectGroup').mockImplementation(() => [circle]);
+
+      decoration.attach(circle, {} as FabricDecoration);
+
+      const utilities = TestBed.inject(Utilities);
+      const annotationsByGroup = utilities.selectObjectsByGroup('groupId');
+
+      expect(circle.showDecorations).not.toHaveBeenCalledWith(true);
+      expect(annotationsByGroup).toEqual([circle]);
+    });
+  });
 
   describe('displayAreaAndPerimeter()', () => {
     beforeEach(() => {

@@ -11,9 +11,7 @@ describe('DownloadsPopupActionsComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [DownloadsPopupActionsComponent],
       imports: [DxButtonModule],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(DownloadsPopupActionsComponent);

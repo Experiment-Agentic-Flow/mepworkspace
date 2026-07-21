@@ -100,17 +100,12 @@ export class CostLibrariesPage extends BasePage {
   async waitForDetailPageNavigation(): Promise<void> {
     await this.page.waitForURL((url) => {
       const path = url.pathname;
-      return (
-        path.includes(COST_LIBRARIES.detailUrlPathSegment) &&
-        !path.endsWith('/create')
-      );
+      return path.includes(COST_LIBRARIES.detailUrlPathSegment) && !path.endsWith('/create');
     });
   }
 
   extractCostLibraryIdFromUrl(): string | null {
-    const idMatch = new URL(this.page.url()).pathname.match(
-      COST_LIBRARIES.detailUrlIdPattern
-    );
+    const idMatch = new URL(this.page.url()).pathname.match(COST_LIBRARIES.detailUrlIdPattern);
     return idMatch?.[1] ?? null;
   }
 

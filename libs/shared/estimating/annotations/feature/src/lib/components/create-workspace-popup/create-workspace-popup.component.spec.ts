@@ -77,7 +77,7 @@ describe('CreateWorkspacePopupComponent', () => {
         { provide: SessionStorageService, useFactory: () => sessionStorageService },
         { provide: StateService, useFactory: () => stateService },
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });

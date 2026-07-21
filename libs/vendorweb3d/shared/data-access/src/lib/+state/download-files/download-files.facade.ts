@@ -24,7 +24,12 @@ export class Vendorweb3dDownloadFilesFacade {
 
   addDownloads(productFiles: ProductDetailsFile[], screenType: string, previousDownloadsListLength?: number): void {
     this.store.dispatch(
-      DownloadFilesActions.addDownloads({ productFiles, screenType, addedItemsCount: productFiles.length, previousDownloadsListLength })
+      DownloadFilesActions.addDownloads({
+        productFiles,
+        screenType,
+        addedItemsCount: productFiles.length,
+        previousDownloadsListLength,
+      })
     );
   }
 

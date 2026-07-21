@@ -1,10 +1,10 @@
-import { inject, Injectable, DestroyRef } from "@angular/core";
+import { inject, Injectable, DestroyRef } from '@angular/core';
 import { LoadedUiConfig, UiConfig, UiLoader } from '../../../../data-access/src/lib/common.models';
-import { catchError, from, Observable, of, shareReplay, tap } from "rxjs";
+import { catchError, from, Observable, of, shareReplay, tap } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class UiConfigReaderService {
   configs$: Observable<any>;
@@ -40,20 +40,18 @@ export class UiConfigReaderService {
     let loadConfig$ = from(loaderClient);
     this.cache.set(client, loadConfig$);
     const load$ = loadConfig$.pipe(
-      tap(
-        (cfg) => {
-          for (const [key, value] of Object.entries(flattenToUiConfig(cfg))) {
-            this.configs.set(key, value);
-          }
-          this.initialized = true;
+      tap((cfg) => {
+        for (const [key, value] of Object.entries(flattenToUiConfig(cfg))) {
+          this.configs.set(key, value);
         }
-      ),
+        this.initialized = true;
+      }),
       catchError((error) => {
         console.log(`Error while trying to load "${client}"`, error);
         return of({});
       }),
       shareReplay(1),
-      takeUntilDestroyed(this.destroyRef),
+      takeUntilDestroyed(this.destroyRef)
     );
     return load$;
   }
@@ -71,40 +69,40 @@ export class UiConfigReaderService {
     if (this.clientCfg.length > 0) {
       const configsForClient$ = this.cache.get(this.clientCfg);
       if (configsForClient$) {
-        const subs$ = configsForClient$.pipe(
-          tap(
-            (cfg) => {
+        const subs$ = configsForClient$
+          .pipe(
+            tap((cfg) => {
               for (const [key, value] of Object.entries(flattenToUiConfig(cfg))) {
                 this.configs.set(key, value);
               }
+            }),
+            catchError((error) => {
+              console.log(`Error while trying to load "${this.clientCfg}"`, error);
+              return of({});
+            }),
+            shareReplay(1),
+            takeUntilDestroyed(this.destroyRef)
+          )
+          .subscribe(() => {
+            if (key) {
+              const val = this.configs.get(key);
+              if (val !== undefined) {
+                return val;
+              }
             }
-          ),
-          catchError((error) => {
-            console.log(`Error while trying to load "${this.clientCfg}"`, error);
-            return of({});
-          }),
-          shareReplay(1),
-          takeUntilDestroyed(this.destroyRef),
-        ).subscribe(() => {
-          if (key) {
-            const val = this.configs.get(key);
-            if (val !== undefined) {
-              return val;
-            }
-          }
-          return {
-            visible: true
-          };
-        });
+            return {
+              visible: true,
+            };
+          });
       }
     }
     return {
-      visible: true
+      visible: true,
     };
   }
 
   //Method to set the client configuration.
-  //At this point we are allowing the Component to be in control of setting this. 
+  //At this point we are allowing the Component to be in control of setting this.
   //At a future point we may contemplate using the ActivatedRoute service.
   setClientConfiguration(clientCfg: string) {
     this.clientCfg = clientCfg;
@@ -120,10 +118,9 @@ function isObject(item: unknown): item is Record<string, unknown> {
 }
 
 //Function to check if the object is of type UiConfig.
-function isInstanceOfUiConfig(object: unknown) : object is UiConfig {
+function isInstanceOfUiConfig(object: unknown): object is UiConfig {
   return !!object && typeof object === 'object' && !Array.isArray(object) && 'visible' in object;
 }
-
 
 //Function to flatten the keys from the config files to a UiConfig object as value.
 export function flattenToUiConfig(obj: LoadedUiConfig): LoadedUiConfig {
@@ -136,8 +133,7 @@ export function flattenToUiConfig(obj: LoadedUiConfig): LoadedUiConfig {
       for (const [key, value] of Object.entries(curr)) {
         if (isInstanceOfUiConfig(value)) {
           result[prop ? `${prop}.${key}` : key] = value;
-        } 
-        else {
+        } else {
           recurse(value, prop ? `${prop}.${key}` : key);
         }
       }

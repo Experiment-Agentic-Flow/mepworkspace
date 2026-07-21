@@ -1,9 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection, signal } from '@angular/core';
 import { ItemExplorerComponent } from './item-explorer.component';
-import {
-  ItemRow, ItemRowCollections
-} from '@hcworkspace/ecui/shared/cost-library/feature';
+import { ItemRow, ItemRowCollections } from '@hcworkspace/ecui/shared/cost-library/feature';
 import { of, throwError } from 'rxjs';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
@@ -15,9 +13,13 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import {
   EstimateService,
   EstimateItemService,
-  EstimateTotalsService
+  EstimateTotalsService,
 } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { ItemFormCostRowComponent, ItemFormItemRowComponent, ItemFormGrandRowComponent } from '@hcworkspace/ecui/shared/components';
+import {
+  ItemFormCostRowComponent,
+  ItemFormItemRowComponent,
+  ItemFormGrandRowComponent,
+} from '@hcworkspace/ecui/shared/components';
 import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { WbsRowComponent } from '@hcworkspace/ecui/shared/components';
 import { WbsTypeClients } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
@@ -42,20 +44,20 @@ describe('ItemExplorerComponent', () => {
   const mockCostTypes = CostTypeTemplates.getMockCostTypes();
   const systemCostTypes = mockCostTypes; //: CostType[] = [];
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     const costLibraryItemServiceStub = <any>{
       uploadImage(formData: FormData) {},
       downloadImage(id: string) {},
       update(id: string, patch: JsonPatch) {
-        return of(undefined)
-      }
+        return of(undefined);
+      },
     };
     const unitsFacadeStub = <any>{
       get allUnitOfMeasureAndMetadata$() {
         return of(null);
       },
       loadAllUnitOfMeasureAndMetadata() {},
-      clearUnits() {}
+      clearUnits() {},
     };
 
     const estimateServiceStub = <any>{
@@ -64,7 +66,7 @@ describe('ItemExplorerComponent', () => {
       },
       update(dto: any) {
         return of(dto);
-      }
+      },
     };
     const estimateItemServiceStub = <any>{
       // IF return undefined, UI MUST handle it properly
@@ -76,14 +78,14 @@ describe('ItemExplorerComponent', () => {
       },
       add(item: any) {
         return of(item);
-      }
+      },
     };
     const estimateTotalsServiceStub = <any>{};
 
     const unitRepositoryStub = <any>{
       getUnits: () => {
         return of([]);
-      }
+      },
     };
 
     await TestBed.configureTestingModule({
@@ -97,16 +99,15 @@ describe('ItemExplorerComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
-
       ],
       declarations: [
         ItemExplorerComponent,
         ItemFormCostRowComponent,
         ItemFormItemRowComponent,
         ItemFormGrandRowComponent,
-        WbsRowComponent
+        WbsRowComponent,
       ],
       providers: [
         { provide: EstimateService, useFactory: () => estimateServiceStub },
@@ -116,13 +117,19 @@ describe('ItemExplorerComponent', () => {
         { provide: CostLibraryConfig, useValue: {} },
         {
           provide: EstimateTotalsService,
-          useFactory: () => estimateTotalsServiceStub
+          useFactory: () => estimateTotalsServiceStub,
         },
-        { provide: FeatureFlagsApi, useValue: { getFlagStatus: jest.fn().mockImplementation(() => equipmentFleetTablesFlag) } },
+        {
+          provide: FeatureFlagsApi,
+          useValue: { getFlagStatus: jest.fn().mockImplementation(() => equipmentFleetTablesFlag) },
+        },
         { provide: CostLibraryItemService, useFactory: () => costLibraryItemServiceStub },
-        { provide: LaborEquipDatabasesConfig, useValue: { laborEquipDatabasesURI: "http://localhost:49792/laborequipdatabases" } },
-        provideZoneChangeDetection()
-      ]
+        {
+          provide: LaborEquipDatabasesConfig,
+          useValue: { laborEquipDatabasesURI: 'http://localhost:49792/laborequipdatabases' },
+        },
+        provideZoneChangeDetection(),
+      ],
     }).compileComponents();
   });
 
@@ -151,7 +158,7 @@ describe('ItemExplorerComponent', () => {
       labEqLaborRateTables: [],
       labEqEquipmentRateTables: [],
       formulas: formulas,
-      units: units
+      units: units,
     };
 
     const itemRow = new ItemRow(item, collections, wbsTypes);
@@ -177,20 +184,24 @@ describe('ItemExplorerComponent', () => {
   });
 
   describe('component creation', () => {
-    it('should create', () => { // COVERAGE_ONLY
+    it('should create', () => {
+      // COVERAGE_ONLY
       expect(component).toBeTruthy();
       component.translateRowContainer('noCost1');
     });
   });
 
   describe('setEstimateItem', () => {
-    it('should not allow undefined values', () => { // COVERAGE_ONLY
+    it('should not allow undefined values', () => {
+      // COVERAGE_ONLY
       component.setEstimateItem = undefined;
       expect(component.setEstimateItem).toBeUndefined();
     });
 
     it('should set estimateItem properties and mark imageUploaded as false when downloadImage succeeds', () => {
-      jest.spyOn(TestBed.inject(CostLibraryItemService), 'downloadImage').mockReturnValue(of(<any>{byteLength: 0}) as any);
+      jest
+        .spyOn(TestBed.inject(CostLibraryItemService), 'downloadImage')
+        .mockReturnValue(of(<any>{ byteLength: 0 }) as any);
       const estItem = new EstimateItem(estimate, '1');
       estItem.imageId = '2';
 
@@ -218,15 +229,16 @@ describe('ItemExplorerComponent', () => {
   });
 
   describe('filterWbsTypes', () => {
-    it('should filterWbsTypes', () => { // COVERAGE_ONLY
+    it('should filterWbsTypes', () => {
+      // COVERAGE_ONLY
       const wbses: WbsHierarchy[] = [];
-      let wbs = new WbsHierarchy("estid", '1', "code1", "name1");
+      let wbs = new WbsHierarchy('estid', '1', 'code1', 'name1');
       wbs.id = '1';
       wbs.isOnline = true;
       wbs.wbsTypeClient = WbsTypeClients.system;
       wbses.push(wbs);
 
-      wbs = new WbsHierarchy("estid", '2', "code2", "name2");
+      wbs = new WbsHierarchy('estid', '2', 'code2', 'name2');
       wbs.id = '2';
       wbs.isOnline = true;
       wbs.wbsTypeClient = WbsTypeClients.estimate;
@@ -239,9 +251,10 @@ describe('ItemExplorerComponent', () => {
       expect(component.wbsTypes).toBeDefined();
     });
 
-    it('should filterWbsTypes', () => { // COVERAGE_ONLY
+    it('should filterWbsTypes', () => {
+      // COVERAGE_ONLY
       const wbses = [];
-      const wbs = new WbsHierarchy("estid", "2", "code2", "name2");
+      const wbs = new WbsHierarchy('estid', '2', 'code2', 'name2');
       wbs.id = '2';
       wbs.isOnline = true;
       wbs.wbsTypeClient = WbsTypeClients.estimate;
@@ -256,9 +269,10 @@ describe('ItemExplorerComponent', () => {
   });
 
   describe('itemFieldChanged', () => {
-    it('itemFieldChanged', () => { // COVERAGE_ONLY
+    it('itemFieldChanged', () => {
+      // COVERAGE_ONLY
       const recs = estimate.estimateItems.getAll();
-      const item = recs.find(i => i.getWbsItemsAsArray().length > 0);
+      const item = recs.find((i) => i.getWbsItemsAsArray().length > 0);
       component.estimateItem = item;
       component.itemFieldChanged({});
       expect(component.estimateItem).toBeTruthy();
@@ -266,11 +280,12 @@ describe('ItemExplorerComponent', () => {
   });
 
   describe('onFocusOut', () => {
-    it('onFocusOut', () => { // COVERAGE_ONLY
+    it('onFocusOut', () => {
+      // COVERAGE_ONLY
       component.onFocusOut(undefined);
 
       const recs = estimate.estimateItems.getAll();
-      const item = recs.find(i => i.getWbsItemsAsArray().length > 0);
+      const item = recs.find((i) => i.getWbsItemsAsArray().length > 0);
       component.estimateItem = item;
       component.onFocusOut({ relatedTarget: document.createElement('itemRow') as EventTarget } as FocusEvent);
       expect(component.estimateItem).toBeDefined();
@@ -313,7 +328,7 @@ describe('ItemExplorerComponent', () => {
 
       component.costItemFieldChanged(component.itemRow, costItem, {
         fieldName: 'conversionAdjusted',
-        values: { conversionAdjusted: 65 }
+        values: { conversionAdjusted: 65 },
       });
 
       expect(component.itemHasChanged).toBeTruthy();
@@ -330,7 +345,7 @@ describe('ItemExplorerComponent', () => {
 
       component.costItemFieldChanged(component.itemRow, costItem, {
         fieldName: 'costItemsByCode',
-        values: { costItemsByCode: { code: { rate: 10 } } }
+        values: { costItemsByCode: { code: { rate: 10 } } },
       });
 
       expect(component.itemHasChanged).toBeTruthy();
@@ -346,7 +361,7 @@ describe('ItemExplorerComponent', () => {
 
       component.costItemFieldChanged(component.itemRow, costItem, {
         fieldName: 'flags',
-        values: {}
+        values: {},
       });
 
       expect(component.itemHasChanged).toBeTruthy();
@@ -355,9 +370,10 @@ describe('ItemExplorerComponent', () => {
   });
 
   describe('updateEstimateItem', () => {
-    it('should update estimate', () => { // COVERAGE_ONLY
+    it('should update estimate', () => {
+      // COVERAGE_ONLY
       const recs = estimate.estimateItems.getAll();
-      const item = recs.find(i => i.getWbsItemsAsArray().length > 0);
+      const item = recs.find((i) => i.getWbsItemsAsArray().length > 0);
       item.note = '';
       item.memo = '';
       component.estimateItem = item;
@@ -427,7 +443,7 @@ describe('ItemExplorerComponent', () => {
     it('should upload file and set imageId when a valid file with acceptable name length is provided', () => {
       component.setFile({ target: {} });
 
-      jest.spyOn(TestBed.inject(CostLibraryItemService), 'uploadImage').mockReturnValue(of("1234") as any);
+      jest.spyOn(TestBed.inject(CostLibraryItemService), 'uploadImage').mockReturnValue(of('1234') as any);
       component.file = 'file';
       const file: FileList = { [0]: new File(new Array('hi'), 'NewFile.png'), length: 1, item: null };
 
@@ -435,7 +451,14 @@ describe('ItemExplorerComponent', () => {
       expect(component.file).toBeDefined();
       expect(component.imageId).toBe('1234');
 
-      const file1: FileList = { [0]: new File(new Array('hi'), 'NewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFile.png'), length: 1, item: null };
+      const file1: FileList = {
+        [0]: new File(
+          new Array('hi'),
+          'NewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFile.png'
+        ),
+        length: 1,
+        item: null,
+      };
 
       const spy = jest.spyOn(component.close, 'emit');
       component.setFile({ target: { files: file1 } });
@@ -489,7 +512,7 @@ describe('ItemExplorerComponent', () => {
 
   describe('selectWbs', () => {
     it('should set itemHasChanged when selectWbs is called', () => {
-      component.selectWbs("");
+      component.selectWbs('');
       expect(component.itemHasChanged).toBeTruthy();
     });
   });

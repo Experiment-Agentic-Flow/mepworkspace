@@ -25,12 +25,12 @@ const routes: Routes = [
   {
     path: 'login',
     component: DesktopAccessTokenLoginGuard,
-    canActivate: [ProjectIdGuard, DesktopAccessTokenLoginGuard]
+    canActivate: [ProjectIdGuard, DesktopAccessTokenLoginGuard],
   },
   {
     path: 'login/:code',
     component: DesktopAccessTokenLoginGuard,
-    canActivate: [DesktopAccessTokenLoginGuard]
+    canActivate: [DesktopAccessTokenLoginGuard],
   },
   {
     path: '',

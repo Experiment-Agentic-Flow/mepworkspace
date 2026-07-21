@@ -3,7 +3,7 @@
 .header-container {
   width: 100%;
   background-color: white;
-  box-sizing: border-box; 
+  box-sizing: border-box;
 }
 
 ::ng-deep .subheader-container {
@@ -11,7 +11,7 @@
 }
 
 ::ng-deep .info-actions {
-  visibility: hidden !important; 
+  visibility: hidden !important;
 }
 
 .requisition-details-info {
@@ -20,7 +20,7 @@
   text-align: center;
   align-items: center;
   justify-content: center;
-  width:100%;
+  width: 100%;
 
   .item-name {
     flex-grow: 1;
@@ -49,7 +49,7 @@
       max-width: 100%;
     }
 
-    .item-name { 
+    .item-name {
       font-size: 12px;
       line-height: 36px;
       font-weight: $font-weight-bold;
@@ -130,7 +130,7 @@
   max-height: calc(100dvh - 175px);
   overflow-y: auto;
 
-  .requisition-additional-details{
+  .requisition-additional-details {
     padding: 15px 15px 16px 15px !important;
     background: $col_neutral_gray_light;
   }
@@ -299,7 +299,7 @@
   }
 }
 
-.hide-product-img{
+.hide-product-img {
   display: none;
 }
 
@@ -309,7 +309,7 @@
   align-items: center;
   justify-content: center;
   text-align: center;
-  margin-top:94px;
+  margin-top: 94px;
 }
 
 @media (min-width: 767px) {
@@ -320,7 +320,7 @@
 
 .icon-cancel-circle-outline {
   width: 40px;
-  height: 40px; 
+  height: 40px;
   display: inline-block;
   background-size: contain;
   background-repeat: no-repeat;

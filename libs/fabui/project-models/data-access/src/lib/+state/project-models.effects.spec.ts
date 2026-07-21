@@ -67,9 +67,7 @@ describe('ProjectModelsEffects', () => {
       projectModelsService.searchModels.mockReturnValue(of(response as any));
 
       const resultPromise = firstValueFrom(effects.searchModels$);
-      actions$.next(
-        ProjectModelsActions.searchModels({ request: { pagination: { pageIndex: 0, pageSize: 10 } } })
-      );
+      actions$.next(ProjectModelsActions.searchModels({ request: { pagination: { pageIndex: 0, pageSize: 10 } } }));
       const result = await resultPromise;
 
       expect(result).toEqual(
@@ -88,9 +86,7 @@ describe('ProjectModelsEffects', () => {
       projectModelsService.searchModels.mockReturnValue(throwError(() => new Error('search error')));
 
       const resultPromise = firstValueFrom(effects.searchModels$);
-      actions$.next(
-        ProjectModelsActions.searchModels({ request: { pagination: { pageIndex: 0, pageSize: 10 } } })
-      );
+      actions$.next(ProjectModelsActions.searchModels({ request: { pagination: { pageIndex: 0, pageSize: 10 } } }));
       const result = await resultPromise;
 
       expect(result).toEqual(ProjectModelsActions.searchModelsFailure({ error: 'search error' }));
@@ -100,9 +96,7 @@ describe('ProjectModelsEffects', () => {
       projectModelsService.searchModels.mockReturnValue(throwError(() => 'raw search error'));
 
       const resultPromise = firstValueFrom(effects.searchModels$);
-      actions$.next(
-        ProjectModelsActions.searchModels({ request: { pagination: { pageIndex: 0, pageSize: 10 } } })
-      );
+      actions$.next(ProjectModelsActions.searchModels({ request: { pagination: { pageIndex: 0, pageSize: 10 } } }));
       const result = await resultPromise;
 
       expect(result).toEqual(ProjectModelsActions.searchModelsFailure({ error: 'raw search error' }));
@@ -112,14 +106,10 @@ describe('ProjectModelsEffects', () => {
       projectModelsService.searchModels.mockReturnValue(of({} as any));
 
       const resultPromise = firstValueFrom(effects.searchModels$);
-      actions$.next(
-        ProjectModelsActions.searchModels({ request: { pagination: { pageIndex: 0, pageSize: 10 } } })
-      );
+      actions$.next(ProjectModelsActions.searchModels({ request: { pagination: { pageIndex: 0, pageSize: 10 } } }));
       const result = await resultPromise;
 
-      expect(result).toEqual(
-        ProjectModelsActions.searchModelsSuccess({ models: [], pagination: {} as any })
-      );
+      expect(result).toEqual(ProjectModelsActions.searchModelsSuccess({ models: [], pagination: {} as any }));
     });
 
     it('should use explicit apiMessagesContext from the action when provided', async () => {
@@ -134,10 +124,7 @@ describe('ProjectModelsEffects', () => {
       );
       await resultPromise;
 
-      expect(projectModelsService.searchModels).toHaveBeenCalledWith(
-        expect.anything(),
-        'custom-context'
-      );
+      expect(projectModelsService.searchModels).toHaveBeenCalledWith(expect.anything(), 'custom-context');
     });
   });
 
@@ -169,9 +156,7 @@ describe('ProjectModelsEffects', () => {
     });
 
     it('should dispatch searchModelsByProjectFailure when service throws an Error', async () => {
-      projectModelsService.searchModelsByProject.mockReturnValue(
-        throwError(() => new Error('project search error'))
-      );
+      projectModelsService.searchModelsByProject.mockReturnValue(throwError(() => new Error('project search error')));
 
       const resultPromise = firstValueFrom(effects.searchModelsByProject$);
       actions$.next(
@@ -182,9 +167,7 @@ describe('ProjectModelsEffects', () => {
       );
       const result = await resultPromise;
 
-      expect(result).toEqual(
-        ProjectModelsActions.searchModelsByProjectFailure({ error: 'project search error' })
-      );
+      expect(result).toEqual(ProjectModelsActions.searchModelsByProjectFailure({ error: 'project search error' }));
     });
 
     it('should dispatch searchModelsByProjectFailure when service throws a non-Error value', async () => {
@@ -199,9 +182,7 @@ describe('ProjectModelsEffects', () => {
       );
       const result = await resultPromise;
 
-      expect(result).toEqual(
-        ProjectModelsActions.searchModelsByProjectFailure({ error: 'raw project error' })
-      );
+      expect(result).toEqual(ProjectModelsActions.searchModelsByProjectFailure({ error: 'raw project error' }));
     });
 
     it('should default models to [] and pagination to {} when response fields are missing', async () => {
@@ -216,9 +197,7 @@ describe('ProjectModelsEffects', () => {
       );
       const result = await resultPromise;
 
-      expect(result).toEqual(
-        ProjectModelsActions.searchModelsByProjectSuccess({ models: [], pagination: {} as any })
-      );
+      expect(result).toEqual(ProjectModelsActions.searchModelsByProjectSuccess({ models: [], pagination: {} as any }));
     });
 
     it('should use explicit apiMessagesContext from the action when provided', async () => {
@@ -258,9 +237,7 @@ describe('ProjectModelsEffects', () => {
       projectModelsService.snapshotModel.mockReturnValue(of(response as any));
 
       const resultPromise = firstValueFrom(effects.snapshotModel$);
-      actions$.next(
-        ProjectModelsActions.snapshotModel({ request: { projectId: 'proj-1', modelId: 'model-1' } })
-      );
+      actions$.next(ProjectModelsActions.snapshotModel({ request: { projectId: 'proj-1', modelId: 'model-1' } }));
       const result = await resultPromise;
 
       expect(result).toEqual(ProjectModelsActions.snapshotModelSuccess({ response: response as any }));
@@ -274,9 +251,7 @@ describe('ProjectModelsEffects', () => {
       projectModelsService.snapshotModel.mockReturnValue(throwError(() => new Error('snapshot error')));
 
       const resultPromise = firstValueFrom(effects.snapshotModel$);
-      actions$.next(
-        ProjectModelsActions.snapshotModel({ request: { projectId: 'proj-1', modelId: 'model-1' } })
-      );
+      actions$.next(ProjectModelsActions.snapshotModel({ request: { projectId: 'proj-1', modelId: 'model-1' } }));
       const result = await resultPromise;
 
       expect(result).toEqual(ProjectModelsActions.snapshotModelFailure({ error: 'snapshot error' }));
@@ -286,9 +261,7 @@ describe('ProjectModelsEffects', () => {
       projectModelsService.snapshotModel.mockReturnValue(throwError(() => 'raw snapshot error'));
 
       const resultPromise = firstValueFrom(effects.snapshotModel$);
-      actions$.next(
-        ProjectModelsActions.snapshotModel({ request: { projectId: 'proj-1', modelId: 'model-1' } })
-      );
+      actions$.next(ProjectModelsActions.snapshotModel({ request: { projectId: 'proj-1', modelId: 'model-1' } }));
       const result = await resultPromise;
 
       expect(result).toEqual(ProjectModelsActions.snapshotModelFailure({ error: 'raw snapshot error' }));
@@ -306,10 +279,7 @@ describe('ProjectModelsEffects', () => {
       );
       await resultPromise;
 
-      expect(projectModelsService.snapshotModel).toHaveBeenCalledWith(
-        expect.anything(),
-        'custom-snapshot-context'
-      );
+      expect(projectModelsService.snapshotModel).toHaveBeenCalledWith(expect.anything(), 'custom-snapshot-context');
     });
   });
 
@@ -380,10 +350,7 @@ describe('ProjectModelsEffects', () => {
       );
       await resultPromise;
 
-      expect(projectModelsService.ingestModel).toHaveBeenCalledWith(
-        expect.anything(),
-        'custom-ingest-context'
-      );
+      expect(projectModelsService.ingestModel).toHaveBeenCalledWith(expect.anything(), 'custom-ingest-context');
     });
   });
 
@@ -394,11 +361,13 @@ describe('ProjectModelsEffects', () => {
       actions$.next(ProjectModelsActions.createModelSyncSignalR({ projectId: 'project-123' }));
       const result = await resultPromise;
 
-      expect(result).toEqual(createSignalRHub({
-        hubName: 'ModelsHub',
-        url: 'http://test/model/modelshub?projectId=project-123',
-        automaticReconnect: true,
-      }));
+      expect(result).toEqual(
+        createSignalRHub({
+          hubName: 'ModelsHub',
+          url: 'http://test/model/modelshub?projectId=project-123',
+          automaticReconnect: true,
+        })
+      );
     });
   });
 
@@ -409,10 +378,12 @@ describe('ProjectModelsEffects', () => {
       actions$.next(ProjectModelsActions.disconnectModelSyncSignalR({ projectId: 'project-123' }));
       const result = await resultPromise;
 
-      expect(result).toEqual(stopSignalRHub({
-        hubName: 'ModelsHub',
-        url: 'http://test/model/modelshub?projectId=project-123',
-      }));
+      expect(result).toEqual(
+        stopSignalRHub({
+          hubName: 'ModelsHub',
+          url: 'http://test/model/modelshub?projectId=project-123',
+        })
+      );
     });
   });
 
@@ -468,12 +439,10 @@ describe('ProjectModelsEffects', () => {
 
       expect(result).toEqual(ProjectModelsActions.modelSyncErrored({ projectId: '', error: 'hub error' }));
     });
-
   });
 
   describe('listenToModelSyncEvents$', () => {
     it('should emit a SignalR hub-not-found action when hub is not registered', async () => {
-
       const resultPromise = firstValueFrom(effects.listenToModelSyncEvents$);
 
       actions$.next(

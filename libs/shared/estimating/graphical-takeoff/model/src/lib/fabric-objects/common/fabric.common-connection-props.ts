@@ -15,7 +15,7 @@ export type ConnectableLine = fabric.Line &
 
 export interface ObjectConnection<
   TLine extends ConnectableLine = ConnectableLine,
-  TMirrorObj extends ConnectedMirrorObject = ConnectedMirrorObject
+  TMirrorObj extends ConnectedMirrorObject = ConnectedMirrorObject,
 > {
   /**
    * Denotes which end of the line is attached to the object:
@@ -33,7 +33,7 @@ export interface ObjectConnection<
 
 export type ConnectedObject<
   TLine extends ConnectableLine = ConnectableLine,
-  TMirrorObj extends ConnectedMirrorObject = ConnectedMirrorObject
+  TMirrorObj extends ConnectedMirrorObject = ConnectedMirrorObject,
 > = {
   connections: ObjectConnection<TLine, TMirrorObj>[];
   connectionIds: ObjectConnectionIds[];

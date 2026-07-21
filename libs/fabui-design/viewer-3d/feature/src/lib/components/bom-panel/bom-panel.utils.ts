@@ -81,7 +81,7 @@ export function downloadTextFile(content: string, mimeType: string, fileName: st
 export function buildDetachedWindowConfig(
   origin: string,
   screen: Screen,
-  options?: { fabricationBom: boolean },
+  options?: { fabricationBom: boolean }
 ): { detachedUrl: string; features: string } {
   const width = Math.min(1400, screen.availWidth * 0.7);
   const height = Math.min(900, screen.availHeight * 0.8);

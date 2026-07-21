@@ -15,20 +15,18 @@ describe('HomeComponent', () => {
   let component: HomeComponent;
   let fixture: ComponentFixture<HomeComponent>;
 
-  beforeEach(
-    waitForAsync(() => {
-      TestBed.configureTestingModule({
-        declarations: [HomeComponent],
-        providers: [
-          { provide: CustomerService, useClass: MockCustomerService },
-          { provide: StateService, useClass: MockStateService },
-          { provide: ToastService, useClass: MockToastService },
-        provideZoneChangeDetection()
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      declarations: [HomeComponent],
+      providers: [
+        { provide: CustomerService, useClass: MockCustomerService },
+        { provide: StateService, useClass: MockStateService },
+        { provide: ToastService, useClass: MockToastService },
+        provideZoneChangeDetection(),
       ],
-        imports: [OAuthModule.forRoot(), HttpClientTestingModule, RouterModule.forRoot([])]
-      }).compileComponents();
-    })
-  );
+      imports: [OAuthModule.forRoot(), HttpClientTestingModule, RouterModule.forRoot([])],
+    }).compileComponents();
+  }));
 
   beforeEach(() => {
     fixture = TestBed.createComponent(HomeComponent);

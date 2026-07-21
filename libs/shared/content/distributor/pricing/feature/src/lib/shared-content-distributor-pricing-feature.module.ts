@@ -6,7 +6,7 @@ import { PriceSettingsComponent } from './components/price-settings/price-settin
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@jsverse/transloco';
 import { featureScopeFactory } from './transloco.scope';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
-import { SharedUserInterfaceMepNavigationBreadcrumbsModule} from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
+import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { PricingResultsComponent } from './components/pricing-results/pricing-results.component';
 import { DxTooltipModule } from 'devextreme-angular';
@@ -43,13 +43,13 @@ export const distributorsPricingFeatureRoutes: Route[] = [
           breadcrumb: {
             label: (breadcrumb, activatedRouteSnapshot) => {
               return activatedRouteSnapshot.data.breadcrumbData;
-           },
+            },
           },
-          routeTranslationKey: 'priceResults'
+          routeTranslationKey: 'priceResults',
         },
         resolve: {
           menuType: MenuTypeResolverService,
-          breadcrumbData: PricingBreadcrumbResolver
+          breadcrumbData: PricingBreadcrumbResolver,
         },
       },
     ],
@@ -74,7 +74,7 @@ export const distributorsPricingFeatureRoutes: Route[] = [
     SharedUserInterfaceMepSpinnerModule,
     SharedUserInterfaceToggleButtonModule,
     SharedUserInterfaceMepAlternateDialogModule,
-    DxTooltipModule
+    DxTooltipModule,
   ],
   declarations: [
     DistributorPricingComponent,
@@ -83,7 +83,7 @@ export const distributorsPricingFeatureRoutes: Route[] = [
     DistributorPriceCellTemplateComponent,
     DistributorStockCellTemplateComponent,
     AlternatesGroupingTemplateComponent,
-    ItemDescriptionCellTemplateComponent
+    ItemDescriptionCellTemplateComponent,
   ],
   providers: [
     {

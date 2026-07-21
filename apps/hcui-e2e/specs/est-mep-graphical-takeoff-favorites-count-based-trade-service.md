@@ -10,12 +10,12 @@ a user-owned Favourites list via API before the UI flow starts.
 
 ### Why Favourites tab + Trade Service (graphical canvas)
 
-| Spec | Provider | Tab | Canvas |
-|------|----------|-----|--------|
-| `estimate-trade-service-item-takeoff.spec.ts` | Trade Service | Items | No (panel commit) |
-| `graphical-trade-service-takeoff.spec.ts` | Trade Service | Items (Library) | Yes |
-| `trimble-recommendations-drilldown-takeoff.spec.ts` | Trade Service (seeded) | Favourites | No |
-| **`graphical-favorites-count-based-trade-service-takeoff.spec.ts`** | **Trade Service** | **Favourites (user-owned list)** | **Yes** |
+| Spec                                                                | Provider               | Tab                              | Canvas            |
+| ------------------------------------------------------------------- | ---------------------- | -------------------------------- | ----------------- |
+| `estimate-trade-service-item-takeoff.spec.ts`                       | Trade Service          | Items                            | No (panel commit) |
+| `graphical-trade-service-takeoff.spec.ts`                           | Trade Service          | Items (Library)                  | Yes               |
+| `trimble-recommendations-drilldown-takeoff.spec.ts`                 | Trade Service (seeded) | Favourites                       | No                |
+| **`graphical-favorites-count-based-trade-service-takeoff.spec.ts`** | **Trade Service**      | **Favourites (user-owned list)** | **Yes**           |
 
 The distinguishing combination is routing a Trade Service item pinned inside a
 **user-created** Favourites list through the graphical canvas flow, exercising:
@@ -50,11 +50,11 @@ fetched before the list item POST.
 
 #### API setup (beforeEach)
 
-| Step | Call | Captures |
-|------|------|----------|
-| 0 | `favoritesApi.deleteRunCreatedListsForCurrentUser()` | — |
-| 1a | `favoritesApi.createList("FavouriteList-<runId>")` | `favoriteListId`, `favoriteListDescription` |
-| 1b | `favoritesApi.addTradeServiceItemById(favoriteListId, SEARCH_TERM)` | `favoriteItemId` |
+| Step | Call                                                                | Captures                                    |
+| ---- | ------------------------------------------------------------------- | ------------------------------------------- |
+| 0    | `favoritesApi.deleteRunCreatedListsForCurrentUser()`                | —                                           |
+| 1a   | `favoritesApi.createList("FavouriteList-<runId>")`                  | `favoriteListId`, `favoriteListDescription` |
+| 1b   | `favoritesApi.addTradeServiceItemById(favoriteListId, SEARCH_TERM)` | `favoriteItemId`                            |
 
 - **Step 0** (`deleteRunCreatedListsForCurrentUser`) is a prefix-scoped
   sweep that removes any `"FavouriteList-"` lists left over from a prior
@@ -69,7 +69,7 @@ fetched before the list item POST.
      to resolve its `componentId`.
   2. POSTs to `POST /contentlist/lists/{listId}/items`
      with `{ description: SEARCH_TERM, sourceIdentifier: componentId, source: "TopazComponent",
-     itemProps: { measureType: "count" } }`.
+itemProps: { measureType: "count" } }`.
   3. Returns the created `IFavoriteListItem` (captures `favoriteItemId` for
      teardown).
 
@@ -120,11 +120,11 @@ environment by `drawing-seed.spec.ts`.
 
 ### Constants used in the test
 
-| Constant | Value | Role |
-|---|---|---|
+| Constant      | Value      | Role                                                                                                                                          |
+| ------------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | `SEARCH_TERM` | `"TP7102"` | Trade Service catalog query that yields a single deterministic count-based item. Same term used by `graphical-trade-service-takeoff.spec.ts`. |
-| Target Count | `2` | Number of distinct left-click canvas annotations. |
-| Target Length | `0` | Expected length (count-based items have no length dimension). |
+| Target Count  | `2`        | Number of distinct left-click canvas annotations.                                                                                             |
+| Target Length | `0`        | Expected length (count-based items have no length dimension).                                                                                 |
 
 ### Pre-conditions
 

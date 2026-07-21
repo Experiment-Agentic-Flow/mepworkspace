@@ -36,8 +36,8 @@ describe('CableFacade', () => {
             translocoConfig: {
               availableLangs: [languageEnglish],
               defaultLang: languageEnglish,
-            }
-          })
+            },
+          }),
         ],
         providers: [CableFacade],
       })

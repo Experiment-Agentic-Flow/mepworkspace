@@ -1,17 +1,6 @@
-import {
-  CommandRouter,
-  CommandState,
-  KeyboardEventKey,
-  ViewSelection,
-  ViewState,
-} from '@hcworkspace/ecui/ui-common';
-import {
-  FindCommandNames,
-  SpreadsheetClipboard
-} from '@hcworkspace/ecui/ui-common';
-import {
-  UndoRedoStack,
-} from '@hcworkspace/ecui/utils-common';
+import { CommandRouter, CommandState, KeyboardEventKey, ViewSelection, ViewState } from '@hcworkspace/ecui/ui-common';
+import { FindCommandNames, SpreadsheetClipboard } from '@hcworkspace/ecui/ui-common';
+import { UndoRedoStack } from '@hcworkspace/ecui/utils-common';
 
 import { ToolbarHelper } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { SpreadsheetRowCellCommandNames } from '@hcworkspace/ecui/shared/spreadsheet/feature';
@@ -26,8 +15,8 @@ export class ItemLookupTableCommands {
     // Lets an OnPush host re-check after toolbar state is mutated from the
     // deferred (setTimeout) callbacks below. Defaults to a no-op for callers
     // that drive change detection themselves.
-    private readonly notifyToolbarChanged: () => void = () => {}) {
-  }
+    private readonly notifyToolbarChanged: () => void = () => {}
+  ) {}
 
   refreshUndoRedoButtons(selection?: ViewSelection) {
     this.queryCommand(SpreadsheetRowCellCommandNames.Undo, true);
@@ -70,37 +59,37 @@ export class ItemLookupTableCommands {
 
       const keyCharacter = event.key.toUpperCase();
       switch (keyCharacter) {
-        case "C":
+        case 'C':
           event.preventDefault();
           command = SpreadsheetRowCellCommandNames.ClipboardCopy;
           break;
 
-        case "V":
+        case 'V':
           event.preventDefault();
           command = SpreadsheetRowCellCommandNames.ClipboardPaste;
           break;
 
-        case "X":
+        case 'X':
           event.preventDefault();
           command = SpreadsheetRowCellCommandNames.ClipboardCut;
           break;
 
-        case "D":
+        case 'D':
           event.preventDefault();
           command = SpreadsheetRowCellCommandNames.Filldown;
           break;
 
-        case "Z":
+        case 'Z':
           event.preventDefault();
           command = SpreadsheetRowCellCommandNames.Undo;
           break;
 
-        case "Y":
+        case 'Y':
           event.preventDefault();
           command = SpreadsheetRowCellCommandNames.Redo;
           break;
 
-        case "F":
+        case 'F':
           event.preventDefault();
           command = FindCommandNames.ToggleFind;
           break;
@@ -125,7 +114,7 @@ export class ItemLookupTableCommands {
 
     if (command) {
       this.executeCommand(command);
-    } 
+    }
   }
 
   // This is a generic querier that also handles toolbar tooltip updates if refreshToolTip is not false
@@ -150,25 +139,25 @@ export class ItemLookupTableCommands {
     let command: string | undefined;
 
     switch (buttonId) {
-      case "delete":
+      case 'delete':
         command = SpreadsheetRowCellCommandNames.Delete;
         break;
-      case "cut":
+      case 'cut':
         command = SpreadsheetRowCellCommandNames.ClipboardCut;
         break;
-      case "copy":
+      case 'copy':
         command = SpreadsheetRowCellCommandNames.ClipboardCopy;
         break;
-      case "paste":
+      case 'paste':
         command = SpreadsheetRowCellCommandNames.ClipboardPaste;
         break;
-      case "undo":
+      case 'undo':
         command = SpreadsheetRowCellCommandNames.Undo;
         break;
-      case "redo":
+      case 'redo':
         command = SpreadsheetRowCellCommandNames.Redo;
         break;
-      case "filldown":
+      case 'filldown':
         command = SpreadsheetRowCellCommandNames.Filldown;
         break;
     }

@@ -14,7 +14,7 @@ import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 @Component({
   templateUrl: './bom.component.html',
   styleUrls: ['./bom.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class BomComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
@@ -28,19 +28,19 @@ export class BomComponent implements OnInit, OnDestroy {
     private toastService: ToastService,
     private projectsFacade: SxuiProjectsFacade,
     private ordersFacade: OrdersFacade
-  ) { }
+  ) {}
 
   ngOnInit() {
-    this.projectsFacade.bom$.pipe(take(1)).subscribe(bom => {
+    this.projectsFacade.bom$.pipe(take(1)).subscribe((bom) => {
       this.ordersFacade.addNewBreadcrumb({
         id: 'bomName',
         name: bom.name,
-        path: `${Url.bom}/${bom.id}`
-      })
+        path: `${Url.bom}/${bom.id}`,
+      });
     });
 
     this.breadCrumbs$ = this.ordersFacade.ordersBreadcrumbs$;
-    
+
     this.selectedBom$ = this.projectsFacade.bom$;
 
     this.selectedBom$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedBom) => {
@@ -62,7 +62,9 @@ export class BomComponent implements OnInit, OnDestroy {
   onCreateOrdersFailure(phaseType: string) {
     this.toastService.error(
       this.translocoService.translateObject(
-        `procurementProjects.projectDetails.bomGrid.${phaseType === PhaseTypeEnum.Order ? 'createOrdersFailure' : 'createQuotesFailure'}`));
+        `procurementProjects.projectDetails.bomGrid.${phaseType === PhaseTypeEnum.Order ? 'createOrdersFailure' : 'createQuotesFailure'}`
+      )
+    );
   }
 
   onItemSelected($event: any) {

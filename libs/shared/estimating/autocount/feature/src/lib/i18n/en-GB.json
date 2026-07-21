@@ -29,7 +29,7 @@
     "automateTakeoffCannotBeDeleted": "Searches found using the Automate Takeoff process cannot be deleted"
   },
   "reviewPanel": {
-    "autoCountReviewLabel": "Auto count review",    
+    "autoCountReviewLabel": "Auto count review",
     "styleLabel": "Style",
     "layerLabel": "Layer",
     "selectionLabel": "Selection",

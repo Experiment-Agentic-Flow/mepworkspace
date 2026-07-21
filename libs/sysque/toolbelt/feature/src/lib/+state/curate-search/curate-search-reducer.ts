@@ -2,18 +2,22 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { createReducer, on } from "@ngrx/store";
-import { getCurateSearchOptionsActionSuccess, searchForCurateSearchActionSuccess, showAddFittingResultPanelAction } from "./curate-search-actions";
-import { ResultInformation } from "../../models/result-information";
+import { createReducer, on } from '@ngrx/store';
+import {
+  getCurateSearchOptionsActionSuccess,
+  searchForCurateSearchActionSuccess,
+  showAddFittingResultPanelAction,
+} from './curate-search-actions';
+import { ResultInformation } from '../../models/result-information';
 
-export const CurateSearchKey = "CurateSearch";
+export const CurateSearchKey = 'CurateSearch';
 
 export interface CurateSearchState {
-  curateSearchResult?: ResultInformation[],
-  lastCurateSearchQuery?: any,
-  curateSearchLastIndex?: number,
-  showAddFittingResultPanel?: boolean,
-  curateSearchOptions?: any,
+  curateSearchResult?: ResultInformation[];
+  lastCurateSearchQuery?: any;
+  curateSearchLastIndex?: number;
+  showAddFittingResultPanel?: boolean;
+  curateSearchOptions?: any;
 }
 
 export const initialCurateSearchState: CurateSearchState = {
@@ -26,7 +30,7 @@ export const initialCurateSearchState: CurateSearchState = {
     productTypes: [],
     subProductTypes: [],
   },
-}
+};
 
 export const CurateSearchReducer = createReducer(
   initialCurateSearchState,
@@ -45,5 +49,5 @@ export const CurateSearchReducer = createReducer(
   on(getCurateSearchOptionsActionSuccess, (state, action) => ({
     ...state,
     curateSearchOptions: action.response,
-
-  })));
+  }))
+);

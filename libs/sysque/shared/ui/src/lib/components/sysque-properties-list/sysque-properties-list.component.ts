@@ -9,20 +9,23 @@ import { PropertiesListItemsVM } from '../../models/sysque-properties-list-vm';
   selector: 'sysque-properties-list',
   templateUrl: './sysque-properties-list.component.html',
   styleUrls: ['./sysque-properties-list.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class SysquePropertiesListComponent implements OnChanges {
   @Input() propertiesListItems: PropertiesListItemsVM[];
-  @Output() valueChanged: EventEmitter<{value: string, label: string}> = new EventEmitter<{value: string, label: string}>();
+  @Output() valueChanged: EventEmitter<{ value: string; label: string }> = new EventEmitter<{
+    value: string;
+    label: string;
+  }>();
 
   items: any[] = [];
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['propertiesListItems'] && this.propertiesListItems) {
-      this.items = this.propertiesListItems.map(item => ({
+      this.items = this.propertiesListItems.map((item) => ({
         label: item.label,
         value: item.value,
-        isEditable: item.isEditable
+        isEditable: item.isEditable,
       }));
     }
   }

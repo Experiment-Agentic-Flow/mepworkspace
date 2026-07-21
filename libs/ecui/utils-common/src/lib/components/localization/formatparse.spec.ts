@@ -14,16 +14,17 @@ describe('FormatParse', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
-        TranslocoLocaleModule
-      ]
+        TranslocoLocaleModule,
+      ],
     }).compileComponents();
   });
 
   describe('getInstance', () => {
-    it('should be created', () => { // COVERAGE_ONLY
-      navigator["userLanguage"] = 'en-US';
+    it('should be created', () => {
+      // COVERAGE_ONLY
+      navigator['userLanguage'] = 'en-US';
       expect(FormatParse.getInstance()).toBeTruthy();
     });
   });
@@ -112,7 +113,7 @@ describe('FormatParse', () => {
 
   describe('parseDate', () => {
     it('should parse year, month, day, hours, and minutes when given ISO date string', () => {
-      const value = FormatParse.parseDate("2020-02-27T12:30:15Z", "");
+      const value = FormatParse.parseDate('2020-02-27T12:30:15Z', '');
       expect(value.getUTCFullYear()).toBe(2020);
       expect(value.getUTCMonth()).toBe(1);
       expect(value.getUTCDate()).toBe(27);
@@ -122,13 +123,14 @@ describe('FormatParse', () => {
   });
 
   describe('getFormattedDateText', () => {
-    it('getFormattedDateText', () => { // COVERAGE_ONLY
+    it('getFormattedDateText', () => {
+      // COVERAGE_ONLY
       expect(FormatParse.getFormattedDateText(undefined, undefined)).toBeDefined();
       expect(FormatParse.getFormattedDateText('', undefined)).toBeDefined();
       expect(FormatParse.getFormattedDateText('6/1/2022', undefined)).toBeDefined();
       expect(FormatParse.getFormattedValueText('6/1/2022', undefined)).toBeDefined();
       expect(FormatParse.getFormattedValueText(new Date(), undefined)).toBeDefined();
-      expect(FormatParse.getFormattedValueText(new Date(), ":")).toBeDefined();
+      expect(FormatParse.getFormattedValueText(new Date(), ':')).toBeDefined();
     });
   });
 
@@ -200,12 +202,12 @@ describe('FormatParse', () => {
   describe('parseBoolean', () => {
     it('should return correct boolean value and formatted text when format is applied', () => {
       FormatParse.setLocale('en-US'); // restore fallback booleanText after translationLoaded test
-      expect(FormatParse.parseBoolean("true", "")).toBe(true);
-      expect(FormatParse.parseBoolean("1", "")).toBe(true);
-      expect(FormatParse.parseBoolean("x", "")).toBe(true);
-      expect(FormatParse.parseBoolean("false", "")).toBe(false);
-      expect(FormatParse.parseBoolean("0", "")).toBe(false);
-      expect(FormatParse.parseBoolean("", "")).toBe(false);
+      expect(FormatParse.parseBoolean('true', '')).toBe(true);
+      expect(FormatParse.parseBoolean('1', '')).toBe(true);
+      expect(FormatParse.parseBoolean('x', '')).toBe(true);
+      expect(FormatParse.parseBoolean('false', '')).toBe(false);
+      expect(FormatParse.parseBoolean('0', '')).toBe(false);
+      expect(FormatParse.parseBoolean('', '')).toBe(false);
 
       expect(FormatParse.getFormattedBooleanText(true, 'BT')).toBe('True');
       expect(FormatParse.getFormattedBooleanText(false, 'BT')).toBe('False');
@@ -217,5 +219,4 @@ describe('FormatParse', () => {
       expect(FormatParse.getFormattedBooleanText(false, 'B1')).toBe('0');
     });
   });
-
 });

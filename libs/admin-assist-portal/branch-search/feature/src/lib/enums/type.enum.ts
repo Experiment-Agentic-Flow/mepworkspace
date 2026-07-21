@@ -1,6 +1,6 @@
 export enum TypeEnum {
-    Contractor = 'Contractor',
-    Distributor = 'Distributor',
-    Manufacturer = 'Manufacturer',
-    Internal = 'Internal'
+  Contractor = 'Contractor',
+  Distributor = 'Distributor',
+  Manufacturer = 'Manufacturer',
+  Internal = 'Internal',
 }

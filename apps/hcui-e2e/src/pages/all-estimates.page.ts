@@ -2,9 +2,9 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { errors, expect, type Locator, type Page } from "@playwright/test";
-import { BasePage } from "./base.page";
-import { EstimateModalPage } from "./estimate-modal.page";
+import { errors, expect, type Locator, type Page } from '@playwright/test';
+import { BasePage } from './base.page';
+import { EstimateModalPage } from './estimate-modal.page';
 
 /**
  * Page Object Model for the application landing page (`/all-estimates`).
@@ -90,22 +90,19 @@ export class AllEstimatesPage extends BasePage {
 
   constructor(page: Page) {
     super(page);
-    this.pageContainer = page.locator("#allEstimatesPage");
-    this.gridContainer = page.locator("#allEstimatesGrid");
-    this.grid = page.locator("#mepEstimateGrid");
-    this.mainContent = page.locator("#mainContent");
-    this.breadcrumb = page
-      .getByLabel("breadcrumb")
-      .locator("span")
-      .filter({ hasText: "All Estimates" });
-    this.gridToolbar = this.mainContent.getByRole("toolbar", {
-      name: "Data grid toolbar",
+    this.pageContainer = page.locator('#allEstimatesPage');
+    this.gridContainer = page.locator('#allEstimatesGrid');
+    this.grid = page.locator('#mepEstimateGrid');
+    this.mainContent = page.locator('#mainContent');
+    this.breadcrumb = page.getByLabel('breadcrumb').locator('span').filter({ hasText: 'All Estimates' });
+    this.gridToolbar = this.mainContent.getByRole('toolbar', {
+      name: 'Data grid toolbar',
     });
-    this.createEstimateButton = page.getByRole("button", {
-      name: "Create Estimate",
+    this.createEstimateButton = page.getByRole('button', {
+      name: 'Create Estimate',
       exact: true,
     });
-    this.editIconButton = this.gridToolbar.locator("#editEstimate");
+    this.editIconButton = this.gridToolbar.locator('#editEstimate');
   }
 
   /**
@@ -149,8 +146,8 @@ export class AllEstimatesPage extends BasePage {
     const allEstimatesResponse = this.page
       .waitForResponse(
         (resp) =>
-          resp.url().includes("/estimatedata/estimateinfo/allEstimates") &&
-          resp.request().method() === "GET" &&
+          resp.url().includes('/estimatedata/estimateinfo/allEstimates') &&
+          resp.request().method() === 'GET' &&
           resp.status() === 200,
         { timeout: 25_000 }
       )
@@ -162,16 +159,16 @@ export class AllEstimatesPage extends BasePage {
     try {
       currentPath = new URL(this.page.url()).pathname;
     } catch {
-      currentPath = "";
+      currentPath = '';
     }
-    if (currentPath === "/all-estimates") {
+    if (currentPath === '/all-estimates') {
       await this.page.reload();
     } else {
-      await this.page.goto("/all-estimates");
+      await this.page.goto('/all-estimates');
     }
 
     await this.pageContainer.waitFor({
-      state: "visible",
+      state: 'visible',
       timeout: 30_000,
     });
 
@@ -245,8 +242,8 @@ export class AllEstimatesPage extends BasePage {
    * Used by global-setup.ts to confirm successful login.
    */
   async waitForGrid(): Promise<void> {
-    await this.breadcrumb.waitFor({ state: "visible", timeout: 60_000 });
-    await this.createEstimateButton.waitFor({ state: "visible", timeout: 60_000 });
+    await this.breadcrumb.waitFor({ state: 'visible', timeout: 60_000 });
+    await this.createEstimateButton.waitFor({ state: 'visible', timeout: 60_000 });
   }
 
   /**
@@ -260,9 +257,7 @@ export class AllEstimatesPage extends BasePage {
    * @param name - Exact estimate name to look for in the grid.
    */
   estimateNameCell(name: string): Locator {
-    return this.grid
-      .locator('[data-test-field="name"]')
-      .getByText(name, { exact: true });
+    return this.grid.locator('[data-test-field="name"]').getByText(name, { exact: true });
   }
 
   /**
@@ -275,9 +270,7 @@ export class AllEstimatesPage extends BasePage {
    * @param text - Text to match within a column header.
    */
   gridHeader(text: string): Locator {
-    return this.mainContent
-      .locator("[data-test-header]")
-      .filter({ hasText: text });
+    return this.mainContent.locator('[data-test-header]').filter({ hasText: text });
   }
 
   /**
@@ -364,10 +357,7 @@ export class AllEstimatesPage extends BasePage {
    *   beyond that we'd rather burn a fresh resolver run than keep
    *   polling a stale grid.
    */
-  async waitForEstimateRow(
-    name: string,
-    maxAttempts = 3
-  ): Promise<Locator> {
+  async waitForEstimateRow(name: string, maxAttempts = 3): Promise<Locator> {
     const cell = this.estimateNameCell(name);
     // Tracks which residual race fired on the last attempt so the
     // terminal error message can describe the ACTUAL failure mode
@@ -376,14 +366,11 @@ export class AllEstimatesPage extends BasePage {
     let lastFailureWasProjectPending = false;
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
       try {
-        await cell.waitFor({ state: "visible", timeout: 6_000 });
+        await cell.waitFor({ state: 'visible', timeout: 6_000 });
 
         // Project-membership lag check — see method jsdoc, case (2).
-        const row = this.grid
-          .locator(".dx-data-row")
-          .filter({ hasText: name })
-          .first();
-        const notInvited = row.getByText("Not Invited to", { exact: false });
+        const row = this.grid.locator('.dx-data-row').filter({ hasText: name }).first();
+        const notInvited = row.getByText('Not Invited to', { exact: false });
         // No `.catch(() => false)` here on purpose. Playwright's
         // `Locator.isVisible()` returns `false` for missing / detached
         // elements without throwing, so the catch wouldn't shield a
@@ -453,8 +440,7 @@ export class AllEstimatesPage extends BasePage {
    * @param name - Exact estimate name whose row should be opened.
    */
   async goToEstimate(name: string): Promise<void> {
-    const expectedUrlPattern =
-      /\/(estimate-takeoff|graphical-takeoff|takeoff-options|estimate-landing-page)/;
+    const expectedUrlPattern = /\/(estimate-takeoff|graphical-takeoff|takeoff-options|estimate-landing-page)/;
     // 90 s per attempt: takeoff routing on dev sometimes pays an extra
     // wait for layers-tree fetches that come back with transient CORS /
     // 5xx (observed for accounts whose data region differs from the

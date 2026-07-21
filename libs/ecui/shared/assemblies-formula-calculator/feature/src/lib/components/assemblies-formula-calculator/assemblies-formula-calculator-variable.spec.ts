@@ -3,7 +3,8 @@ import { AssembliesFormulaCalculatorVariable } from './assemblies-formula-calcul
 
 describe('AssembliesFormulaCalculatorVariable', () => {
   describe('constructor', () => {
-    it('constructor initializes choicesSearchProvider when variable has choices', () => { // COVERAGE_ONLY
+    it('constructor initializes choicesSearchProvider when variable has choices', () => {
+      // COVERAGE_ONLY
       const v = new Variable('v1', 'A', 'EA');
       const choice1 = new VariableChoice();
       choice1.code = 1;

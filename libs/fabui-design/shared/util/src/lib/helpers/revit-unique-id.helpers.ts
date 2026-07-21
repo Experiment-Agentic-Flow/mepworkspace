@@ -21,8 +21,7 @@
 const IFC_GUID_ALPHABET = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_$';
 
 /** `<8-4-4-4-12 hex guid>-<8 hex>` — the Revit Element Unique ID shape. */
-const REVIT_UNIQUE_ID_RE =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}-[0-9a-f]{8}$/i;
+const REVIT_UNIQUE_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}-[0-9a-f]{8}$/i;
 
 export function isRevitUniqueId(value: string): boolean {
   return REVIT_UNIQUE_ID_RE.test(value);

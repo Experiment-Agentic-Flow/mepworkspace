@@ -1,8 +1,13 @@
-import { Injectable } from "@angular/core";
-import { Actions, createEffect, ofType } from "@ngrx/effects";
-import { DistributorOnboardingService } from "../../services/distributor-onboarding.service";
-import { CreateIntegration, CreateIntegrationFailure, CreateIntegrationSuccess, DistributorOnboardingActionTypes } from "./distributor-onboarding.actions";
-import { catchError, map, of, switchMap } from "rxjs";
+import { Injectable } from '@angular/core';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { DistributorOnboardingService } from '../../services/distributor-onboarding.service';
+import {
+  CreateIntegration,
+  CreateIntegrationFailure,
+  CreateIntegrationSuccess,
+  DistributorOnboardingActionTypes,
+} from './distributor-onboarding.actions';
+import { catchError, map, of, switchMap } from 'rxjs';
 
 @Injectable()
 export class DistributorOnboardingEffects {

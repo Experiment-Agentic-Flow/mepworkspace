@@ -17,10 +17,7 @@ export class ReportsService {
   }
 
   getEmbedConfig(endpoint: string): Observable<ReportConfiguration> {
-    return this.httpClient.get<ReportConfiguration>(
-      this.reportsManagerServiceURI + endpoint,
-      this.requestOptions
-    );
+    return this.httpClient.get<ReportConfiguration>(this.reportsManagerServiceURI + endpoint, this.requestOptions);
   }
 
   refreshToken(reportId: string): Observable<EmbedToken> {

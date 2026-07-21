@@ -27,9 +27,7 @@ describe('TakeoffOptionsComponent', () => {
           },
         }),
       ],
-      providers: [{ provide: DrawingsFacade, useFactory: () => drawingsFacade },
-        provideZoneChangeDetection()
-      ],
+      providers: [{ provide: DrawingsFacade, useFactory: () => drawingsFacade }, provideZoneChangeDetection()],
     }).compileComponents();
   });
 

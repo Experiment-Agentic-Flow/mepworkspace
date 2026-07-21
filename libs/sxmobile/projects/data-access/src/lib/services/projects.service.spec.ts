@@ -131,13 +131,22 @@ describe('ProjectsService', () => {
       const mockItemTypeFilters = ['itemType1'];
 
       service
-        .getProducts(mockSearchText, mockListId, mockPageNumber, mockPageSize, mockIndustryType, mockSortOrder, [
-          { property: FilterType.Commodity, values: mockCommodityFilters },
-          { property: FilterType.Material, values: mockMaterialFilters },
-          { property: FilterType.Size, values: mockSizeFilters },
-          { property: FilterType.Manufacturer, values: mockManufacturerFilters },
-          { property: FilterType.ItemType, values: mockItemTypeFilters },
-        ], FilterType.Commodity)
+        .getProducts(
+          mockSearchText,
+          mockListId,
+          mockPageNumber,
+          mockPageSize,
+          mockIndustryType,
+          mockSortOrder,
+          [
+            { property: FilterType.Commodity, values: mockCommodityFilters },
+            { property: FilterType.Material, values: mockMaterialFilters },
+            { property: FilterType.Size, values: mockSizeFilters },
+            { property: FilterType.Manufacturer, values: mockManufacturerFilters },
+            { property: FilterType.ItemType, values: mockItemTypeFilters },
+          ],
+          FilterType.Commodity
+        )
         .subscribe();
 
       const req = httpMock.expectOne(
@@ -172,15 +181,7 @@ describe('ProjectsService', () => {
       const mockSortOrder = SortOrder.DESC;
 
       service
-        .getProducts(
-          mockSearchText,
-          mockListId,
-          mockPageNumber,
-          mockPageSize,
-          mockIndustryType,
-          mockSortOrder,
-          [],
-        )
+        .getProducts(mockSearchText, mockListId, mockPageNumber, mockPageSize, mockIndustryType, mockSortOrder, [])
         .subscribe();
 
       const req = httpMock.expectOne(

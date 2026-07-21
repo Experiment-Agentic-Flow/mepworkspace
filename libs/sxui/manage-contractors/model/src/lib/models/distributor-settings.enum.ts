@@ -1,4 +1,4 @@
 export enum DistributorSettings {
   NotifyOfRequests = 'NotifyOfRequests',
-  AttachAnalysisToNotification = 'AttachAnalysisToNotification'
+  AttachAnalysisToNotification = 'AttachAnalysisToNotification',
 }

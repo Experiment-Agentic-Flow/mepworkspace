@@ -4,9 +4,7 @@ import { By } from '@angular/platform-browser';
 import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
 import { TakeoffSearchComponent } from '@hcworkspace/hcui/takeoff/core/feature';
 import { HvacTakeoffFacade } from '@hcworkspace/hcui/takeoff/hvac/data-access';
-import {
-  ContentSearchProviderConfig
-} from '@hcworkspace/shared/content/unified-search/feature';
+import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
@@ -14,14 +12,14 @@ import { HvacTakeoffPanelComponent } from '../hvac-takeoff-panel/hvac-takeoff-pa
 import { HvacTakeoffComponent } from './hvac-takeoff.component';
 
 describe('HvacTakeoffComponent', () => {
-   let coreTakeoffApi: CoreTakeoffApi;
+  let coreTakeoffApi: CoreTakeoffApi;
   beforeEach(async () => {
     coreTakeoffApi = MockService(CoreTakeoffApi, {
       activeTakeoff$: of(<any>{
         id: 'takeoff_123',
         description: 'Test_description',
       }),
-      takeoffFinished$: EMPTY
+      takeoffFinished$: EMPTY,
     });
 
     const hvacTakeoffFacade = MockService(HvacTakeoffFacade);
@@ -32,8 +30,8 @@ describe('HvacTakeoffComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       declarations: [
@@ -44,7 +42,7 @@ describe('HvacTakeoffComponent', () => {
       providers: [
         { provide: CoreTakeoffApi, useFactory: () => coreTakeoffApi },
         { provide: HvacTakeoffFacade, useFactory: () => hvacTakeoffFacade },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -68,8 +66,9 @@ describe('HvacTakeoffComponent', () => {
         .injector.get(TakeoffSearchComponent);
 
       takeoffSearchComponent.takeoffClicked.emit({
-        providerKey: 'provider', item: { id: 'item-id' },
-        filterKey: ''
+        providerKey: 'provider',
+        item: { id: 'item-id' },
+        filterKey: '',
       });
 
       expect(hvacFacade.contentSelected).toHaveBeenCalledWith('provider', 'item-id');

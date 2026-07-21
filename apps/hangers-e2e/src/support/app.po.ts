@@ -14,15 +14,13 @@ export class AppPage {
     this.page = page;
   }
 
-  computeUrl(
-    page?: string
-  ):string {
+  computeUrl(page?: string): string {
     let url = page ? config.use.baseURL + page : config.use.baseURL;
-  
+
     return url;
   }
 
-  async navigateTo(url:string) {
+  async navigateTo(url: string) {
     await this.page.goto(url);
     this.page.on('response', async (response) => {
       if (response.status() === 401) {
@@ -35,7 +33,7 @@ export class AppPage {
     await this.page.waitForSelector(className);
     return this.page.locator(className);
   }
-  
+
   async getCssProperty(locator: Locator, cssPropertyName: string) {
     const cssProperty = await locator.evaluate((el, cssPropertyName) => {
       return window.getComputedStyle(el).getPropertyValue(cssPropertyName);
@@ -57,11 +55,15 @@ export class AppPage {
   }
 
   async getSelectDropDownMenu_Invisible() {
-    return await this.page.locator('.dx-overlay-content.dx-popup-normal.dx-resizable.dx-popup-flex-height.dx-state-invisible');
+    return await this.page.locator(
+      '.dx-overlay-content.dx-popup-normal.dx-resizable.dx-popup-flex-height.dx-state-invisible'
+    );
   }
 
   async getHiddenValue() {
-    return await this.page.locator('.dx-dropdowneditor-input-wrapper.dx-selectbox-container input[type=hidden]').getAttribute('value');
+    return await this.page
+      .locator('.dx-dropdowneditor-input-wrapper.dx-selectbox-container input[type=hidden]')
+      .getAttribute('value');
   }
 
   async getSelectionLabel() {
@@ -69,9 +71,11 @@ export class AppPage {
   }
 
   async getPresetPresent() {
-    const placeholderLocator = this.page.locator('.dx-dropdowneditor-input-wrapper.dx-selectbox-container .dx-texteditor-input-container .dx-placeholder');
+    const placeholderLocator = this.page.locator(
+      '.dx-dropdowneditor-input-wrapper.dx-selectbox-container .dx-texteditor-input-container .dx-placeholder'
+    );
     const placeholderText = await placeholderLocator.getAttribute('data-dx_placeholder');
-    
+
     return placeholderText;
   }
 
@@ -84,7 +88,7 @@ export class AppPage {
   }
 
   async getMaximalDistanceBetweenHangers() {
-      return await (await this.waitForLocator('.dx-datagrid-text-content')).nth(1);
+    return await (await this.waitForLocator('.dx-datagrid-text-content')).nth(1);
   }
 
   async getDistributeWithEqualDistances() {
@@ -140,7 +144,9 @@ export class AppPage {
   }
 
   async getSelectDropDownMenu_notVisible() {
-    return await this.waitForLocator('.dx-dropdowneditor-overlay dx-overlay dx-popup dx-widget dx-visibility-change-handler dx-selectbox-popup dx-state-invisible');
+    return await this.waitForLocator(
+      '.dx-dropdowneditor-overlay dx-overlay dx-popup dx-widget dx-visibility-change-handler dx-selectbox-popup dx-state-invisible'
+    );
   }
 
   async getSelectDropDownMenu_Options() {
@@ -153,11 +159,15 @@ export class AppPage {
   }
 
   async getSelectDropDownMenu_ItemSelected() {
-    return await this.waitForLocator('dx-dropdowneditor-overlay dx-overlay dx-popup dx-widget dx-visibility-change-handler dx-selectbox-popup dx-state-invisible .dx-item dx-list-item dx-list-item-selected');
+    return await this.waitForLocator(
+      'dx-dropdowneditor-overlay dx-overlay dx-popup dx-widget dx-visibility-change-handler dx-selectbox-popup dx-state-invisible .dx-item dx-list-item dx-list-item-selected'
+    );
   }
 
   async getPresetDropDownMenu_notVisible() {
-    return await this.waitForLocator('dx-dropdowneditor-overlay dx-overlay dx-popup dx-widget dx-visibility-change-handler dx-selectbox-popup dx-state-invisible');
+    return await this.waitForLocator(
+      'dx-dropdowneditor-overlay dx-overlay dx-popup dx-widget dx-visibility-change-handler dx-selectbox-popup dx-state-invisible'
+    );
   }
 
   async getPresetDropDownMenu_Visible() {
@@ -174,11 +184,14 @@ export class AppPage {
   }
 
   async getPresetDropDownMenu_HoverOption() {
-    return await this.waitForLocator('.dx-overlay-wrapper.dx-dropdowneditor-overlay.dx-popup-wrapper.dx-dropdownlist-popup-wrapper.dx-selectbox-popup-wrapper .dx-item.dx-list-item');
+    return await this.waitForLocator(
+      '.dx-overlay-wrapper.dx-dropdowneditor-overlay.dx-popup-wrapper.dx-dropdownlist-popup-wrapper.dx-selectbox-popup-wrapper .dx-item.dx-list-item'
+    );
   }
 
   async getPresetSelectedOptions() {
-    const options = await this.page.locator('.dx-dropdowneditor-overlay')
+    const options = await this.page
+      .locator('.dx-dropdowneditor-overlay')
       .locator('.dx-item.dx-list-item')
       .evaluateAll((elements) => {
         return elements
@@ -188,27 +201,38 @@ export class AppPage {
     return options;
   }
 
-  async getPresetTableDiameterValues(){
-    return await this.waitForLocator('.dx-datagrid-rowsview.dx-datagrid-nowrap.dx-scrollable.dx-visibility-change-handler.dx-scrollable-both.dx-scrollable-simulated .dx-datagrid-table.dx-datagrid-table-fixed .header-text-diameter');
+  async getPresetTableDiameterValues() {
+    return await this.waitForLocator(
+      '.dx-datagrid-rowsview.dx-datagrid-nowrap.dx-scrollable.dx-visibility-change-handler.dx-scrollable-both.dx-scrollable-simulated .dx-datagrid-table.dx-datagrid-table-fixed .header-text-diameter'
+    );
   }
 
-  async getPresetTableMaximalDistanceValues(){
-    return await this.waitForLocator('.dx-datagrid-rowsview.dx-datagrid-nowrap.dx-scrollable.dx-visibility-change-handler.dx-scrollable-both.dx-scrollable-simulated .dx-datagrid-table.dx-datagrid-table-fixed .header-text');
+  async getPresetTableMaximalDistanceValues() {
+    return await this.waitForLocator(
+      '.dx-datagrid-rowsview.dx-datagrid-nowrap.dx-scrollable.dx-visibility-change-handler.dx-scrollable-both.dx-scrollable-simulated .dx-datagrid-table.dx-datagrid-table-fixed .header-text'
+    );
   }
 
-  async getPreset(){
-    return await this.waitForLocator('dx-datagrid-rowsview dx-datagrid-nowrap dx-scrollable dx-visibility-change-handler dx-scrollable-both dx-scrollable-simulated .dx-scrollable-scroll');
+  async getPreset() {
+    return await this.waitForLocator(
+      'dx-datagrid-rowsview dx-datagrid-nowrap dx-scrollable dx-visibility-change-handler dx-scrollable-both dx-scrollable-simulated .dx-scrollable-scroll'
+    );
   }
 
   async getPresetDropDownMenu_ItemSelected() {
-    return await this.waitForLocator('dx-dropdowneditor-overlay dx-overlay dx-popup dx-widget dx-visibility-change-handler dx-selectbox-popup dx-state-invisible .dx-item dx-list-item dx-list-item-selected');
+    return await this.waitForLocator(
+      'dx-dropdowneditor-overlay dx-overlay dx-popup dx-widget dx-visibility-change-handler dx-selectbox-popup dx-state-invisible .dx-item dx-list-item dx-list-item-selected'
+    );
   }
 
   async getSelectCheckBox() {
     return await this.waitForLocator('#exampleCheck1');
   }
 
-  async checkLocatorPresent(){
-    return await this.page.waitForSelector('.dx-datagrid-rowsview.dx-datagrid-nowrap.dx-scrollable.dx-visibility-change-handler.dx-scrollable-both.dx-scrollable-simulated', { state: 'visible' });
+  async checkLocatorPresent() {
+    return await this.page.waitForSelector(
+      '.dx-datagrid-rowsview.dx-datagrid-nowrap.dx-scrollable.dx-visibility-change-handler.dx-scrollable-both.dx-scrollable-simulated',
+      { state: 'visible' }
+    );
   }
 }

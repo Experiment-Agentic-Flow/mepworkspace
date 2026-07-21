@@ -1,20 +1,20 @@
 /*
-* Copyright © 2021, Trimble Inc.
-* All rights reserved.
-*
-* The entire contents of this file is protected by U.S. and
-* International Copyright Laws. Unauthorized reproduction,
-* reverse-engineering, and distribution of all or any portion of
-* the code contained in this file is strictly prohibited and may
-* result in severe civil and criminal penalties and will be
-* prosecuted to the maximum extent possible under the law.
-*
-* CONFIDENTIALITY
-*
-* This source code and all resulting intermediate files, as well as the
-* application design, are confidential and proprietary trade secrets of
-* Trimble Inc.
-*/
+ * Copyright © 2021, Trimble Inc.
+ * All rights reserved.
+ *
+ * The entire contents of this file is protected by U.S. and
+ * International Copyright Laws. Unauthorized reproduction,
+ * reverse-engineering, and distribution of all or any portion of
+ * the code contained in this file is strictly prohibited and may
+ * result in severe civil and criminal penalties and will be
+ * prosecuted to the maximum extent possible under the law.
+ *
+ * CONFIDENTIALITY
+ *
+ * This source code and all resulting intermediate files, as well as the
+ * application design, are confidential and proprietary trade secrets of
+ * Trimble Inc.
+ */
 
 import { CustomerViewModel } from '../../src/app/models/customer-view-model';
 import { EmbedReportViewModel } from '../../src/app/models/embed-report-view-model';
@@ -25,8 +25,7 @@ import { CustomerModel } from '../app/models/customer-model';
 import { CustomerRole } from '../app/models/customer-role';
 
 export class MockFactory {
-
-  constructor() { }
+  constructor() {}
 
   public static getMockUserInternal(): UserViewModel {
     const result = {
@@ -210,7 +209,7 @@ export class MockFactory {
       id: 254625,
       name: 'Y/7 CONSULTING, LLC',
       role: 'CONTRACTOR',
-      nameWithCount: 'Y/7 CONSULTING, LLC (17)'
+      nameWithCount: 'Y/7 CONSULTING, LLC (17)',
     } as CustomerViewModel;
   }
 
@@ -220,7 +219,7 @@ export class MockFactory {
       id: 184320,
       name: 'VINSON ELECTRIC SUPPLY INC',
       role: 'DISTRIBUTOR',
-      nameWithCount: 'VINSON ELECTRIC SUPPLY INC (31)'
+      nameWithCount: 'VINSON ELECTRIC SUPPLY INC (31)',
     } as CustomerViewModel;
   }
 
@@ -247,41 +246,43 @@ export class MockFactory {
   }
 
   public static getMockAllReports(): ReportViewModel[] {
-    return [{
-      friendlyName: 'Internal',
-      id: 'a2b7987e-7625-4d03-9654-b6e7a5ad494a',
-      name: 'TBC_INTERNAL_DATASOURCESATREST',
-    },
-    {
-      friendlyName: 'Contractor',
-      id: '0b9a197a-30b5-4a2e-9f4b-c24b49c8b7fc',
-      name: 'TBC_CONTRACTOR_ANALYTICS',
-    },
-    {
-      friendlyName: 'Manufacturer',
-      id: 'eb3b09f1-b253-45b0-8bf1-d474de2d40cb',
-      name: 'TBC_MANUFACTURER_ANALYTICS',
-    },
-    {
-      friendlyName: 'Distributor',
-      id: '229b0d62-3cc3-4d08-a2df-f1d6e5a58fc7',
-      name: 'TBC_DISTRIBUTOR_ANALYTICS',
-    }];
+    return [
+      {
+        friendlyName: 'Internal',
+        id: 'a2b7987e-7625-4d03-9654-b6e7a5ad494a',
+        name: 'TBC_INTERNAL_DATASOURCESATREST',
+      },
+      {
+        friendlyName: 'Contractor',
+        id: '0b9a197a-30b5-4a2e-9f4b-c24b49c8b7fc',
+        name: 'TBC_CONTRACTOR_ANALYTICS',
+      },
+      {
+        friendlyName: 'Manufacturer',
+        id: 'eb3b09f1-b253-45b0-8bf1-d474de2d40cb',
+        name: 'TBC_MANUFACTURER_ANALYTICS',
+      },
+      {
+        friendlyName: 'Distributor',
+        id: '229b0d62-3cc3-4d08-a2df-f1d6e5a58fc7',
+        name: 'TBC_DISTRIBUTOR_ANALYTICS',
+      },
+    ];
   }
 
-  public static getParentCompany(): CustomerModel{
+  public static getParentCompany(): CustomerModel {
     return {
       id: 999,
       name: 'testParent',
-      role: CustomerRole.manufacturer
+      role: CustomerRole.manufacturer,
     } as CustomerModel;
   }
 
-  public static getChildCompany(): CustomerModel{
+  public static getChildCompany(): CustomerModel {
     return {
       id: 888,
       name: 'testChild',
-      role: CustomerRole.manufacturer
+      role: CustomerRole.manufacturer,
     } as CustomerModel;
   }
 }

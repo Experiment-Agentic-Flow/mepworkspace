@@ -4,5 +4,5 @@ import { environment } from '../../environments/environment';
 export const mepLicenseConfig: MepLicenseConfig = {
   features: environment.licenseFeatures,
   maxPooledLicenseRenewalLimit: 12,
-  useLicenseV4: environment.features.useLicenseV4
-}
+  useLicenseV4: environment.features.useLicenseV4,
+};

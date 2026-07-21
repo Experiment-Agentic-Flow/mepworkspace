@@ -4,7 +4,8 @@ export const meta: ComponentMeta = {
   name: 'BOM Grid',
   domain: 'viewer-3d',
   pattern: 'list-detail',
-  intent: 'DevExtreme data grid for BOM items with search, filtering, grouping, column chooser, selection, and CSV/Excel export',
+  intent:
+    'DevExtreme data grid for BOM items with search, filtering, grouping, column chooser, selection, and CSV/Excel export',
   personas: ['VDC Coordinator', 'Material Manager', 'Project Manager'],
   states: ['loading', 'populated', 'empty', 'filtered', 'grouped', 'selected', 'toolbar-collapsed'],
   primaryAction: undefined,
@@ -14,7 +15,7 @@ export const meta: ComponentMeta = {
     'Column chooser must be keyboard-operable',
     'Group expand/collapse needs keyboard support',
     'Auto-select toggle needs descriptive label',
-    'Export buttons need aria-labels'
+    'Export buttons need aria-labels',
   ],
   analytics: [
     'bom_grid_searched',
@@ -24,7 +25,7 @@ export const meta: ComponentMeta = {
     'bom_grid_exported_csv',
     'bom_grid_exported_excel',
     'bom_grid_create_assembly',
-    'bom_grid_create_wp'
+    'bom_grid_create_wp',
   ],
-  relatedScenarios: ['BOM_WORKFLOW_EXTRACTION.md']
+  relatedScenarios: ['BOM_WORKFLOW_EXTRACTION.md'],
 };

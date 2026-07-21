@@ -395,18 +395,16 @@ describe('AutomaticFittings Reducer', () => {
 
     describe('filtering by connectorId', () => {
       it('should filter out connector by id when connectorId is provided', () => {
-        const currentConnectors = <LengthTakeoffCircleAnnotation[]>[
-          { id: '1' },
-          { id: '2' },
-          { id: '3' },
-          { id: '4' },
-        ];
+        const currentConnectors = <LengthTakeoffCircleAnnotation[]>[{ id: '1' }, { id: '2' }, { id: '3' }, { id: '4' }];
         const state = <AutomaticFittingsState>{
           ...initialState,
           connectors: currentConnectors,
         };
 
-        const result = reducer(state, AutomaticFittingsActions.removeLastConnector({ hasBend: false, connectorId: '2' }));
+        const result = reducer(
+          state,
+          AutomaticFittingsActions.removeLastConnector({ hasBend: false, connectorId: '2' })
+        );
 
         expect(result.connectors).toEqual([{ id: '1' }, { id: '3' }, { id: '4' }]);
       });
@@ -441,12 +439,7 @@ describe('AutomaticFittings Reducer', () => {
 
     describe('filtering by lineId', () => {
       it('should filter out lineSegment by id when lineId is provided', () => {
-        const currentLineSegments = <LengthTakeoffLineAnnotation[]>[
-          { id: '9' },
-          { id: '8' },
-          { id: '7' },
-          { id: '6' },
-        ];
+        const currentLineSegments = <LengthTakeoffLineAnnotation[]>[{ id: '9' }, { id: '8' }, { id: '7' }, { id: '6' }];
         const state = <AutomaticFittingsState>{
           ...initialState,
           lineSegments: currentLineSegments,

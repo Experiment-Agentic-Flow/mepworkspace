@@ -1,16 +1,24 @@
 import { SimpleChange, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Variable, VariableChoice } from '@hcworkspace/ecui/shared/formulas/model';
-import {
-  UnitOfMeasureAndMetadata,
-  UnitRepository
-} from '@hcworkspace/ecui/shared/units/data-access';
+import { UnitOfMeasureAndMetadata, UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { of } from 'rxjs';
 import { EditVariableComponent } from './edit-variable.component';
 import { VariableChoiceRow } from './variable-choice-row';
-import { UnitSearchType, SuggestionSelection, TextInputLogic, TextInputComponent, AutoCompleteComponent, TabsComponent, TabComponent, InputLabelComponent, TextInputErrorComponent, MoreKeys } from '@hcworkspace/ecui/ui-common';
+import {
+  UnitSearchType,
+  SuggestionSelection,
+  TextInputLogic,
+  TextInputComponent,
+  AutoCompleteComponent,
+  TabsComponent,
+  TabComponent,
+  InputLabelComponent,
+  TextInputErrorComponent,
+  MoreKeys,
+} from '@hcworkspace/ecui/ui-common';
 import { UnitDto, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { MockComponent } from 'ng-mocks';
 import { FormsModule } from '@angular/forms';
@@ -27,17 +35,17 @@ describe('EditVariableComponent', () => {
   unit = new UnitDto();
   unit.code = 'meter';
   units.uom.push(unit);
-  const unitsFromUnitRepository = units.uom.map(dto => new UnitWithCode(dto.code, undefined));
+  const unitsFromUnitRepository = units.uom.map((dto) => new UnitWithCode(dto.code, undefined));
 
   const vc1 = new VariableChoice();
   vc1.code = 1;
-  vc1.name = "name 1";
+  vc1.name = 'name 1';
   vc1.order = 1;
 
   const vc2 = new VariableChoice();
 
   vc2.code = 2;
-  vc2.name = "name 2";
+  vc2.name = 'name 2';
   vc2.order = 2;
 
   const vcRow1 = new VariableChoiceRow(vc1);
@@ -46,10 +54,10 @@ describe('EditVariableComponent', () => {
   const unitRepositoryStub = <any>{
     getUnits: () => {
       return of(unitsFromUnitRepository);
-    }
+    },
   };
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
         EditVariableComponent,
@@ -64,15 +72,16 @@ describe('EditVariableComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
-        TranslocoLocaleModule, FormsModule
+        TranslocoLocaleModule,
+        FormsModule,
       ],
       providers: [
         //{ provide: UnitsFacade, useFactory: () => unitsFacadeStub },
         { provide: UnitRepository, useFactory: () => unitRepositoryStub },
-        provideZoneChangeDetection()
-      ]
+        provideZoneChangeDetection(),
+      ],
     }).compileComponents();
   });
 
@@ -82,11 +91,11 @@ describe('EditVariableComponent', () => {
     fixture.detectChanges();
 
     vc1.code = 1;
-    vc1.name = "name 1";
+    vc1.name = 'name 1';
     vc1.order = 1;
 
     vc2.code = 2;
-    vc2.name = "name 2";
+    vc2.name = 'name 2';
     vc2.order = 2;
   });
 
@@ -110,7 +119,8 @@ describe('EditVariableComponent', () => {
   });
 
   describe('ngOnChanges', () => {
-    it('should create', () => { // COVERAGE_ONLY
+    it('should create', () => {
+      // COVERAGE_ONLY
       const variable = new Variable();
       variable.name = 'name';
       variable.note = 'note';
@@ -125,14 +135,15 @@ describe('EditVariableComponent', () => {
       component.ngOnChanges({
         allVariables: new SimpleChange(null, component.allVariables, null),
         autoSelectNameOnLoad: new SimpleChange(null, component.autoSelectNameOnLoad, null),
-        variableToEdit: new SimpleChange(null, component.variableToEdit, null)
+        variableToEdit: new SimpleChange(null, component.variableToEdit, null),
       });
       fixture.detectChanges();
 
       expect(component).toBeTruthy();
     });
 
-    it('set undefined value', () => { // COVERAGE_ONLY
+    it('set undefined value', () => {
+      // COVERAGE_ONLY
       const variable = new Variable();
       variable.name = 'name';
       variable.note = 'note';
@@ -152,7 +163,7 @@ describe('EditVariableComponent', () => {
       const variable = new Variable();
       variable.name = 'original';
       component.ngOnChanges({
-        variableToEdit: new SimpleChange(null, variable, true)
+        variableToEdit: new SimpleChange(null, variable, true),
       });
       expect(component.variable).not.toBe(variable);
       expect(component.variable.name).toBe('original');
@@ -164,15 +175,15 @@ describe('EditVariableComponent', () => {
       const v2 = new Variable();
       v2.name = 'other';
       component.ngOnChanges({
-        variableToEdit: new SimpleChange(null, v1, true)
+        variableToEdit: new SimpleChange(null, v1, true),
       });
 
       component.ngOnChanges({
-        allVariables: new SimpleChange(null, [v1, v2], false)
+        allVariables: new SimpleChange(null, [v1, v2], false),
       });
 
-      expect(component.variables.find(v => v.name === 'editing')).toBeUndefined();
-      expect(component.variables.find(v => v.name === 'other')).toBeDefined();
+      expect(component.variables.find((v) => v.name === 'editing')).toBeUndefined();
+      expect(component.variables.find((v) => v.name === 'other')).toBeDefined();
     });
 
     it('should set the active tab index to -1 when autoSelectNameOnLoad is false', () => {
@@ -191,7 +202,7 @@ describe('EditVariableComponent', () => {
 
       component.ngOnChanges({ variableToEdit: new SimpleChange(null, incoming, true) });
 
-      expect(component.variables.find(v => v.name === 'dup')).toBeUndefined();
+      expect(component.variables.find((v) => v.name === 'dup')).toBeUndefined();
     });
 
     it('should not throw on a variableToEdit change when variables is undefined', () => {
@@ -203,7 +214,8 @@ describe('EditVariableComponent', () => {
   });
 
   describe('ngOnInit', () => {
-    it('else part with ngOnInit', () => { // COVERAGE_ONLY
+    it('else part with ngOnInit', () => {
+      // COVERAGE_ONLY
       //const spy = jest.spyOn(unitsFacadeStub, 'allUnitOfMeasureAndMetadata$', 'get').mockReturnValue(of(undefined));
       //const spy = jest.spyOn(unitRepositoryStub, 'getUnits', 'get').mockReturnValue(of(undefined));
       //component.ngOnInit()
@@ -264,7 +276,7 @@ describe('EditVariableComponent', () => {
   describe('validateVariableNameBlur', () => {
     it('should set errorCode to fieldIsRequired when name is empty, fieldMustBeFewerChars when too long, and variableNameAlreadyExists when duplicate', () => {
       component.variableToEdit = new Variable();
-      component.variableToEdit.name = "name";
+      component.variableToEdit.name = 'name';
       fixture.detectChanges();
       component.variableNameLogic = new TextInputLogic();
       expect(component.variableNameLogic.validatorBlur).toBeFalsy();
@@ -292,7 +304,7 @@ describe('EditVariableComponent', () => {
       expect(component.variableNameLogic.errorCode).toBe('variableNameAlreadyExists');
 
       component.variableNameLogic.value = 'name1';
-      component.variableToEdit.name = "name1";
+      component.variableToEdit.name = 'name1';
       component.validateVariableNameBlur();
       expect(component.variableNameLogic.errorCode).toBe('variableNameAlreadyExists');
     });
@@ -368,7 +380,7 @@ describe('EditVariableComponent', () => {
 
   describe('onChoiceTextEditChanged', () => {
     it('should update choice code and name and emit choiceChanged when text is changed, and reject duplicate code', () => {
-      const variable = new Variable("111", "name", "ft");
+      const variable = new Variable('111', 'name', 'ft');
       component.variableToEdit = variable;
       component.allVariables = [variable];
 
@@ -383,18 +395,22 @@ describe('EditVariableComponent', () => {
       vcRow1.codeLogic.setValueDirect(2);
       component.onChoiceTextEditChanged({ row: vcRow1, fieldName: 'code', newValueUnused: '' });
       expect(vcRow1.code).toBe(2);
-      expect(choiceChangedSpy).toHaveBeenCalledWith(expect.objectContaining({ fieldName: 'code', oldValue: 1, newValue: 2 }));
+      expect(choiceChangedSpy).toHaveBeenCalledWith(
+        expect.objectContaining({ fieldName: 'code', oldValue: 1, newValue: 2 })
+      );
 
       vcRow1.codeLogic.setValueDirect(3);
       component.onChoiceTextEditChanged({ row: vcRow1, fieldName: 'code', newValueUnused: '' });
       expect(vcRow1.code).toBe(2);
-      expect(vcRow1.codeLogic.errorCode).toBe("codeAlreadyExists2");
+      expect(vcRow1.codeLogic.errorCode).toBe('codeAlreadyExists2');
       expect(choiceChangedSpy).toHaveBeenCalledTimes(1);
 
-      vcRow1.nameLogic.setValueDirect("name 4 ");
+      vcRow1.nameLogic.setValueDirect('name 4 ');
       component.onChoiceTextEditChanged({ row: vcRow1, fieldName: 'name', newValueUnused: '' });
-      expect(vcRow1.name).toBe("name 4");
-      expect(choiceChangedSpy).toHaveBeenCalledWith(expect.objectContaining({ fieldName: 'name', newValue: 'name 4', oldValue: 'name 1' }));
+      expect(vcRow1.name).toBe('name 4');
+      expect(choiceChangedSpy).toHaveBeenCalledWith(
+        expect.objectContaining({ fieldName: 'name', newValue: 'name 4', oldValue: 'name 1' })
+      );
     });
 
     it('should do nothing when the code is unchanged', () => {
@@ -439,13 +455,15 @@ describe('EditVariableComponent', () => {
       component.onChoiceTextEditChanged({ row, fieldName: 'name', newValueUnused: '' });
 
       expect(row.name).toBe('new');
-      expect(spy).toHaveBeenCalledWith(expect.objectContaining({ fieldName: 'name', newValue: 'new', oldValue: 'old' }));
+      expect(spy).toHaveBeenCalledWith(
+        expect.objectContaining({ fieldName: 'name', newValue: 'new', oldValue: 'old' })
+      );
     });
   });
 
   describe('addVariableChoice (updates selection)', () => {
     it('should add new choice row, emit choiceAdded, and update row selection when addVariableChoice is called', () => {
-      const variable = new Variable("111", "name", "ft");
+      const variable = new Variable('111', 'name', 'ft');
       component.variableToEdit = variable;
       component.allVariables = [variable];
 
@@ -466,7 +484,7 @@ describe('EditVariableComponent', () => {
     });
 
     it('should assign the next code above the highest existing code even when rows are not code-sorted', () => {
-      component.variableToEdit = new Variable("111", "name", "ft");
+      component.variableToEdit = new Variable('111', 'name', 'ft');
 
       const highCode = new VariableChoice();
       highCode.code = 5;
@@ -485,8 +503,8 @@ describe('EditVariableComponent', () => {
 
   describe('validateChoiceFieldChange', () => {
     it('should return codeAlreadyExists2 for duplicate code and fieldIsRequired for empty non-new code when validating', () => {
-      const variable = new Variable("111", "name", "ft");
-      const codeFieldName = FieldPath.nameof<VariableChoiceRow>("code");
+      const variable = new Variable('111', 'name', 'ft');
+      const codeFieldName = FieldPath.nameof<VariableChoiceRow>('code');
 
       variable.choices = [vc1, vc2];
       component.variableToEdit = variable;
@@ -496,12 +514,12 @@ describe('EditVariableComponent', () => {
       component.selectedVariableChoiceRow = vcRow1;
 
       vcRow1.isNewItem = true;
-      let error = component.validateChoiceFieldChange(vcRow1, codeFieldName, "2");
-      expect(error.errorCode).toBe("codeAlreadyExists2");
+      let error = component.validateChoiceFieldChange(vcRow1, codeFieldName, '2');
+      expect(error.errorCode).toBe('codeAlreadyExists2');
 
       vcRow2.isNewItem = false;
-      error = component.validateChoiceFieldChange(vcRow2, codeFieldName, "");
-      expect(error.errorCode).toBe("fieldIsRequired");
+      error = component.validateChoiceFieldChange(vcRow2, codeFieldName, '');
+      expect(error.errorCode).toBe('fieldIsRequired');
     });
 
     it('should return no error when the only matching code is the row itself', () => {
@@ -518,7 +536,7 @@ describe('EditVariableComponent', () => {
 
   describe('validateInitialValue', () => {
     it('should reset initialValue to 0 and emit fieldChanged when it does not match any choice code', () => {
-      const variable = new Variable("111", "name", "ft");
+      const variable = new Variable('111', 'name', 'ft');
 
       variable.choices = [vc1, vc2];
       component.variableToEdit = variable;
@@ -556,7 +574,7 @@ describe('EditVariableComponent', () => {
 
   describe('choiceOrderChanged', () => {
     it('should reorder variableChoiceRows, emit choicesReordered, and update selected row when order changes', () => {
-      const variable = new Variable("111", "name", "ft");
+      const variable = new Variable('111', 'name', 'ft');
 
       variable.choices = [vc1, vc2];
       component.variableToEdit = variable;
@@ -566,7 +584,7 @@ describe('EditVariableComponent', () => {
       component.selectedVariableChoiceRow = vcRow1;
 
       const choicesReorderedSpy = jest.spyOn(component.choicesReordered, 'emit');
-      (component as any).choiceOrderChanged({previousIndex:0, currentIndex: 1, updatedTableRows: [vcRow2, vcRow1], })
+      (component as any).choiceOrderChanged({ previousIndex: 0, currentIndex: 1, updatedTableRows: [vcRow2, vcRow1] });
 
       expect(component.selectedVariableChoiceRow).toBe(component.variableChoiceRows[1]);
       // edit-variable no longer mutates variableToEdit.choices; it emits the reordered choices instead
@@ -584,7 +602,9 @@ describe('EditVariableComponent', () => {
       component.variableChoiceRows = [vcRow1, vcRow2];
 
       // first row already has order 1 -> the `choice.order !== order` guard is false for it
-      expect((component as any).choiceOrderChanged({ previousIndex: 0, currentIndex: 0, updatedTableRows: [vcRow1, vcRow2] })).toBe(true);
+      expect(
+        (component as any).choiceOrderChanged({ previousIndex: 0, currentIndex: 0, updatedTableRows: [vcRow1, vcRow2] })
+      ).toBe(true);
       expect(vcRow1.order).toBe(1);
     });
   });
@@ -600,7 +620,14 @@ describe('EditVariableComponent', () => {
       component.variable.note = 'old note';
       const spy = jest.spyOn(component.fieldChanged, 'emit');
       component.onNameChange();
-      expect(spy).toHaveBeenCalledWith(expect.objectContaining({ id: component.variable.id, fieldName: 'name', oldValue: 'old name', newValue: 'name' }));
+      expect(spy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          id: component.variable.id,
+          fieldName: 'name',
+          oldValue: 'old name',
+          newValue: 'name',
+        })
+      );
     });
 
     it('should emit fieldChanged with old and new values even when errorCode is set', () => {
@@ -611,7 +638,12 @@ describe('EditVariableComponent', () => {
       component.variableNameLogic.errorCode = 'error';
       component.variableNameLogic.value = 'test';
       component.onNameChange();
-      expect(spy).toHaveBeenCalledWith({ id: component.variable.id, fieldName: 'name', oldValue: 'old name', newValue: 'test' });
+      expect(spy).toHaveBeenCalledWith({
+        id: component.variable.id,
+        fieldName: 'name',
+        oldValue: 'old name',
+        newValue: 'test',
+      });
     });
 
     it('should not emit when the resolved name equals the current value', () => {
@@ -627,7 +659,7 @@ describe('EditVariableComponent', () => {
       expect(spy).not.toHaveBeenCalled();
     });
 
-    it('should not flag the variable\'s own unchanged name as a duplicate (variableToEdit is cloned via ngOnChanges)', () => {
+    it("should not flag the variable's own unchanged name as a duplicate (variableToEdit is cloned via ngOnChanges)", () => {
       // Reproduces a bug where clicking into and then out of the Variable Name field
       // (blur, with no actual name change) incorrectly showed "Duplicate Variable names
       // are not permitted", because component.variable is a cloneDeep of variableToEdit,
@@ -662,7 +694,9 @@ describe('EditVariableComponent', () => {
       component.variableNameLogic.value = 'new';
       // validateName returns a non-empty errorCode -> checkName() is false (exercises the
       // `=== undefined` operand at L201 and the false path of the L205 guard)
-      jest.spyOn(component['variableUtilities'], 'validateName').mockReturnValue({ errorCode: 'someError', errorArgs: {} } as any);
+      jest
+        .spyOn(component['variableUtilities'], 'validateName')
+        .mockReturnValue({ errorCode: 'someError', errorArgs: {} } as any);
       const spy = jest.spyOn(component.fieldChanged, 'emit');
 
       component.onNameChange();
@@ -899,12 +933,14 @@ describe('EditVariableComponent', () => {
   describe('invokeCommandOnChoice', () => {
     it('should do nothing when there is no row', () => {
       component.selectedVariableChoiceRow = undefined as any;
-      expect(() => (component as any).invokeCommandOnChoice({ row: undefined as any, menuItem: MoreKeys.Delete })).not.toThrow();
+      expect(() =>
+        (component as any).invokeCommandOnChoice({ row: undefined as any, menuItem: MoreKeys.Delete })
+      ).not.toThrow();
       expect(component.selectedVariableChoiceRow).toBeUndefined();
     });
 
     it('should remove choice row, emit choiceDeleted, and select the adjacent row when the Delete command is invoked', () => {
-      const variable = new Variable("111", "name", "ft");
+      const variable = new Variable('111', 'name', 'ft');
       component.variableToEdit = variable;
       component.allVariables = [variable];
 
@@ -935,7 +971,7 @@ describe('EditVariableComponent', () => {
     });
 
     it('should create a duplicate choice with the next available order and add it to the rows when the Duplicate command is invoked', () => {
-      const variable = new Variable("111", "name", "ft", [vc1, vc2]);
+      const variable = new Variable('111', 'name', 'ft', [vc1, vc2]);
       component.variableToEdit = variable;
       component.allVariables = [variable];
 
@@ -961,5 +997,4 @@ describe('EditVariableComponent', () => {
       expect(choiceDeletedSpy).not.toHaveBeenCalled();
     });
   });
-
 });

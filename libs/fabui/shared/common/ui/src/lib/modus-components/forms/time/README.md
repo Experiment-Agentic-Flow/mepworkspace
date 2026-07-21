@@ -49,32 +49,32 @@ readonly startTimeControl = new FormControl<string>('');
 
 All inputs mirror the underlying `modus-wc-time-input` props. None are required.
 
-| Input             | Type                    | Default     | Description                                                                       |
-|-------------------|-------------------------|-------------|-----------------------------------------------------------------------------------|
-| `autoComplete`    | `'on' \| 'off'`         | `undefined` | Hint for form autofill feature.                                                   |
-| `bordered`        | `boolean`               | `undefined` | Renders a visible border around the input.                                        |
-| `customClass`     | `string`                | `undefined` | Additional CSS class applied to the inner element.                                |
-| `datalistId`      | `string`                | `undefined` | ID of an external `<datalist>` element providing pre-defined time options.        |
-| `datalistOptions` | `string[]`              | `[]`        | Inline time options in `HH:mm` or `HH:mm:ss` format for the dropdown.            |
-| `feedback`        | `IInputFeedbackProp`    | `undefined` | Inline feedback message shown below the input (`level` + `message`).              |
-| `inputId`         | `string`                | `undefined` | `id` attribute on the underlying `<input>`.                                       |
-| `inputTabIndex`   | `number`                | `undefined` | Tab index for sequential focus navigation.                                        |
-| `label`           | `string`                | `undefined` | Label text rendered above the input.                                              |
-| `max`             | `string`                | `undefined` | Maximum time value in `HH:mm` or `HH:mm:ss` format.                              |
-| `min`             | `string`                | `undefined` | Minimum time value in `HH:mm` or `HH:mm:ss` format.                              |
-| `name`            | `string`                | `undefined` | `name` attribute for form submission.                                             |
-| `readOnly`        | `boolean`               | `false`     | Makes the field non-editable.                                                     |
-| `required`        | `boolean`               | `false`     | Marks the field as required (add `Validators.required` separately).               |
-| `showSeconds`     | `boolean`               | `undefined` | Displays seconds in the time input (`HH:mm:ss`). Sets `step` to 1 internally.    |
-| `size`            | `'sm' \| 'md' \| 'lg'` | `undefined` | Controls the height/font size of the input.                                       |
-| `step`            | `number`                | `undefined` | Granularity in seconds. Default is 60. Overrides `showSeconds` if both are set.   |
+| Input             | Type                   | Default     | Description                                                                     |
+| ----------------- | ---------------------- | ----------- | ------------------------------------------------------------------------------- |
+| `autoComplete`    | `'on' \| 'off'`        | `undefined` | Hint for form autofill feature.                                                 |
+| `bordered`        | `boolean`              | `undefined` | Renders a visible border around the input.                                      |
+| `customClass`     | `string`               | `undefined` | Additional CSS class applied to the inner element.                              |
+| `datalistId`      | `string`               | `undefined` | ID of an external `<datalist>` element providing pre-defined time options.      |
+| `datalistOptions` | `string[]`             | `[]`        | Inline time options in `HH:mm` or `HH:mm:ss` format for the dropdown.           |
+| `feedback`        | `IInputFeedbackProp`   | `undefined` | Inline feedback message shown below the input (`level` + `message`).            |
+| `inputId`         | `string`               | `undefined` | `id` attribute on the underlying `<input>`.                                     |
+| `inputTabIndex`   | `number`               | `undefined` | Tab index for sequential focus navigation.                                      |
+| `label`           | `string`               | `undefined` | Label text rendered above the input.                                            |
+| `max`             | `string`               | `undefined` | Maximum time value in `HH:mm` or `HH:mm:ss` format.                             |
+| `min`             | `string`               | `undefined` | Minimum time value in `HH:mm` or `HH:mm:ss` format.                             |
+| `name`            | `string`               | `undefined` | `name` attribute for form submission.                                           |
+| `readOnly`        | `boolean`              | `false`     | Makes the field non-editable.                                                   |
+| `required`        | `boolean`              | `false`     | Marks the field as required (add `Validators.required` separately).             |
+| `showSeconds`     | `boolean`              | `undefined` | Displays seconds in the time input (`HH:mm:ss`). Sets `step` to 1 internally.   |
+| `size`            | `'sm' \| 'md' \| 'lg'` | `undefined` | Controls the height/font size of the input.                                     |
+| `step`            | `number`               | `undefined` | Granularity in seconds. Default is 60. Overrides `showSeconds` if both are set. |
 
 ---
 
 ## Outputs
 
-| Output        | Type     | Description                                                                    |
-|---------------|----------|--------------------------------------------------------------------------------|
+| Output        | Type     | Description                                                                                                           |
+| ------------- | -------- | --------------------------------------------------------------------------------------------------------------------- |
 | `valueChange` | `string` | Emits the time string (`HH:mm` or `HH:mm:ss`) on every change. Use this for template bindings without a form control. |
 
 ---
@@ -97,7 +97,7 @@ The component uses `OnPush` change detection and renders `modus-wc-time-input` t
 
 ```scss
 .my-form {
-  --modus-wc-color-primary: #005f9e;  // focus ring
+  --modus-wc-color-primary: #005f9e; // focus ring
 }
 ```
 
@@ -109,11 +109,11 @@ The component uses `OnPush` change detection and renders `modus-wc-time-input` t
 
 ### Key CSS selectors
 
-| Selector                                                   | Targets                   |
-|------------------------------------------------------------|---------------------------|
-| `modus-wc-time-input .modus-wc-input`                      | The `<input type="time">` |
-| `modus-wc-time-input .modus-wc-input:focus`                | Focused input state       |
-| `modus-wc-time-input .modus-wc-time-input-container`       | Outer wrapper             |
+| Selector                                             | Targets                   |
+| ---------------------------------------------------- | ------------------------- |
+| `modus-wc-time-input .modus-wc-input`                | The `<input type="time">` |
+| `modus-wc-time-input .modus-wc-input:focus`          | Focused input state       |
+| `modus-wc-time-input .modus-wc-time-input-container` | Outer wrapper             |
 
 ---
 

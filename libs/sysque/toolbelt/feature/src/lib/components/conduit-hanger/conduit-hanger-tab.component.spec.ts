@@ -10,17 +10,15 @@ import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/cor
 import { SysqueTabComponent } from '../../../../../../shared/ui/src/lib/components/sysque-tab';
 
 describe('ConduitHangerTabComponent', () => {
-  let component: ConduitHangerTabComponent
-  let fixture: ComponentFixture<ConduitHangerTabComponent>;;
+  let component: ConduitHangerTabComponent;
+  let fixture: ComponentFixture<ConduitHangerTabComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [ConduitHangerTabComponent, MockComponent(SysqueTabComponent)],
       imports: [CommonModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ConduitHangerTabComponent);

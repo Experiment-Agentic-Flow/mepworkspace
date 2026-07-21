@@ -27,7 +27,7 @@ import { TranslocoModule } from '@jsverse/transloco';
     },
   ],
   imports: [CommonModule, TranslocoModule],
-  standalone: true
+  standalone: true,
 })
 export class ItemDescriptionComponent implements ControlValueAccessor, Validator, AfterViewInit {
   @Input() description: string;

@@ -14,21 +14,20 @@ describe(SearchPersonComponent.name, () => {
   let comp: SearchPersonComponent;
   let fixture: ComponentFixture<SearchPersonComponent>;
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [SearchPersonComponent, MockComponent(InputLabelComponent)],
-      imports: [FormsModule,
+      imports: [
+        FormsModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
       ],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 
@@ -63,7 +62,7 @@ describe(SearchPersonComponent.name, () => {
       expect(comp.showMagicLabel).toBeTruthy();
 
       let cnt = 0;
-      const el = TestHelper.findElement(fixture.debugElement, nl => nl.id === 'searchDropDown') as HTMLElement;
+      const el = TestHelper.findElement(fixture.debugElement, (nl) => nl.id === 'searchDropDown') as HTMLElement;
       for (let i = 0; i < el.childNodes.length; i++) {
         const c = el.childNodes[i];
         if (c.nodeName === 'DIV') {
@@ -149,14 +148,22 @@ describe(SearchPersonComponent.name, () => {
 
       const stopPropagationSpy = jest.fn();
       const preventDefaultSpy = jest.fn();
-      comp.onKeyDown({ key: KeyboardEventKey.Enter, stopPropagation: stopPropagationSpy, preventDefault: preventDefaultSpy } as unknown as KeyboardEvent);
+      comp.onKeyDown({
+        key: KeyboardEventKey.Enter,
+        stopPropagation: stopPropagationSpy,
+        preventDefault: preventDefaultSpy,
+      } as unknown as KeyboardEvent);
       expect(comp.foundPersons.length).toBe(1);
       expect(stopPropagationSpy).toHaveBeenCalled();
       expect(preventDefaultSpy).toHaveBeenCalled();
       expect(emitSpy).not.toHaveBeenCalled();
 
       comp.input = 'a@b.ca';
-      comp.onKeyDown({ key: KeyboardEventKey.Enter, stopPropagation: () => {}, preventDefault: () => {} } as KeyboardEvent);
+      comp.onKeyDown({
+        key: KeyboardEventKey.Enter,
+        stopPropagation: () => {},
+        preventDefault: () => {},
+      } as KeyboardEvent);
       expect(comp.foundPersons.length).toBe(0);
       expect(emitSpy).toHaveBeenCalledWith('a@b.ca');
     });

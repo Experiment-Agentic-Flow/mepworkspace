@@ -16,9 +16,7 @@ describe('RedirectGuard', () => {
     });
 
     await TestBed.configureTestingModule({
-      providers: [{ provide: ActivatedRoute, useValue: activatedRoute },
-        provideZoneChangeDetection()
-      ],
+      providers: [{ provide: ActivatedRoute, useValue: activatedRoute }, provideZoneChangeDetection()],
     }).compileComponents();
   });
 

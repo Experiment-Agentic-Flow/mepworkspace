@@ -5,11 +5,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatSelectModule } from '@angular/material/select';
 import { MatToolbar } from '@angular/material/toolbar';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import {
-  AllowanceType,
-  CableLength,
-  CableLengthOptions,
-} from '@hcworkspace/electricaldomain/cable/data-access';
+import { AllowanceType, CableLength, CableLengthOptions } from '@hcworkspace/electricaldomain/cable/data-access';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { DxPopupModule, DxButtonModule, DxLoadIndicatorModule } from 'devextreme-angular';
 import { BulkEditFacade, DesignAllowance } from '@hcworkspace/electricaldomain/bulkedit/data-access';
@@ -35,14 +31,13 @@ defineCustomElements();
     MatSelectModule,
     OverrideButtonsComponent,
     DxLoadIndicatorModule,
-    MatChipsModule
+    MatChipsModule,
   ],
 
   templateUrl: './design-allowance.component.html',
   styleUrl: './design-allowance.component.scss',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-
 export class CustomDesignAllowanceEditorComponent implements OnInit {
   //Input properties from parent component
   cellInfoIp = input.required<any>();
@@ -52,7 +47,7 @@ export class CustomDesignAllowanceEditorComponent implements OnInit {
 
   designAllowance: DesignAllowance | null = null;
   opts: CableLengthOptions | null = null;
- 
+
   private readonly bulkEditFacade = inject(BulkEditFacade);
   readonly isDesignAllowanceValid = signal(true);
   private calcDesignAllowance: number = 0;
@@ -83,12 +78,10 @@ export class CustomDesignAllowanceEditorComponent implements OnInit {
     this.cellInfoIp().component?.closeEditCell(); // Manually close the popup after saving
   }
 
-
   onCancel(): void {
     this.showPopup = false;
     this.cellInfoIp().component?.cancelEditData(); // Manually cancel the edit and close the popup
   }
-
 
   //region Cable Length component
 
@@ -97,25 +90,24 @@ export class CustomDesignAllowanceEditorComponent implements OnInit {
   }
 
   onOverrideDesignAllowanceEditComplete(): void {
-
-    if ((this.designAllowance.overrideDesignAllowance !== null) && this.isDesignAllowanceValid()) {
+    if (this.designAllowance.overrideDesignAllowance !== null && this.isDesignAllowanceValid()) {
       this.calculateLengths();
     }
-    
   }
 
   private validateDesignAllowance(): boolean {
-    if (!this.opts) { return false; } //Handle Null deference risk when options have not yet loaded.
+    if (!this.opts) {
+      return false;
+    } //Handle Null deference risk when options have not yet loaded.
     let isValid = true;
     if (this.designAllowance.shouldOverrideDesignAllowance && this.designAllowance.overrideDesignAllowance !== null) {
-     isValid = isNumberValid(this.designAllowance.overrideDesignAllowance, this.opts.overrideDesignAllowance);
-     this.isDesignAllowanceValid.set(isValid);
-     return isValid;
+      isValid = isNumberValid(this.designAllowance.overrideDesignAllowance, this.opts.overrideDesignAllowance);
+      this.isDesignAllowanceValid.set(isValid);
+      return isValid;
     }
     this.isDesignAllowanceValid.set(isValid);
     return isValid;
   }
-
 
   updateShouldOverrideDesignAllowance(overrideVal: boolean): void {
     this.designAllowance.shouldOverrideDesignAllowance = overrideVal;
@@ -134,7 +126,10 @@ export class CustomDesignAllowanceEditorComponent implements OnInit {
 
   calculateDesignAllowance(): number {
     if (this.designAllowance.shouldOverrideDesignAllowance) {
-      this.calcDesignAllowance = this.designAllowance.overrideDesignAllowanceType == AllowanceType.Percentage ? (this.lengthIp() * this.designAllowance.overrideDesignAllowance) / 100 : this.designAllowance.overrideDesignAllowance;
+      this.calcDesignAllowance =
+        this.designAllowance.overrideDesignAllowanceType == AllowanceType.Percentage
+          ? (this.lengthIp() * this.designAllowance.overrideDesignAllowance) / 100
+          : this.designAllowance.overrideDesignAllowance;
     } else {
       this.calcDesignAllowance = 0;
     }
@@ -146,11 +141,8 @@ export class CustomDesignAllowanceEditorComponent implements OnInit {
   }
 
   unitsDetermination(allowanceType: AllowanceType): string {
-    return allowanceType == AllowanceType.Percentage ? "%" : "m";
+    return allowanceType == AllowanceType.Percentage ? '%' : 'm';
   }
-
 
   //endregion
-
-  
-  }
+}
