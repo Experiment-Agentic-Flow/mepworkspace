@@ -139,6 +139,7 @@
     }
 
     .priority-select,
+    .assignee-select,
     .country-tag-box {
       .dx-texteditor-container {
         display: none;
@@ -177,6 +178,37 @@
     .priority-select {
       &.dx-state-readonly .priority-caret {
         display: none;
+      }
+    }
+
+    .assignee-select {
+      .dx-selectbox-container {
+        display: flex;
+        align-items: center;
+      }
+
+      .dx-texteditor-buttons-container {
+        display: none;
+      }
+
+      .dx-texteditor-container {
+        display: flex;
+
+        .dx-texteditor-input {
+          outline: none;
+        }
+      }
+
+      &.dx-state-readonly .assignee-caret {
+        display: none;
+      }
+
+      &.assignee-unassigned .dx-texteditor-input {
+        color: $col_neutral_gray_6;
+
+        &:focus {
+          color: unset;
+        }
       }
     }
 
@@ -311,6 +343,58 @@
           font-size: $font-size-12;
         }
       }
+    }
+  }
+
+  .dx-dropdownlist-popup-wrapper.dx-popup-wrapper .dx-overlay-content {
+    &:has(.assignee-item) {
+      padding: 0;
+
+      .dx-list-item .dx-item-content {
+        display: flex;
+        align-items: flex-start;
+        padding: 8px 16px;
+      }
+
+      .dx-list-item-selected,
+      .dx-state-selected {
+        background-color: $col_blue_pale;
+
+        .assignee-item-name {
+          color: $col_trimble_brand_blue;
+        }
+      }
+
+      .dx-list-item.dx-state-focused {
+        background-color: transparent;
+      }
+
+      .dx-list-item:has(.assignee-item.unassigned) {
+        border-bottom: 1px solid $col_neutral_gray_0;
+      }
+
+      .assignee-item {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .assignee-item-name {
+        font-weight: $font-weight-regular;
+        font-size: $font-size-14;
+        line-height: 24px;
+        color: $col_neutral_gray_10;
+      }
+
+      .assignee-item-email {
+        font-weight: $font-weight-regular;
+        font-size: $font-size-12;
+        line-height: 20px;
+        color: $col_neutral_gray_6;
+      }
+    }
+
+    &.dx-popup-normal {
+      padding: 0;
     }
   }
 
