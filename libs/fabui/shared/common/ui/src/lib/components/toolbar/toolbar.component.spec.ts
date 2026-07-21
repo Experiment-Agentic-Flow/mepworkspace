@@ -1,3 +1,5 @@
+/// <reference types="jest" />
+
 jest.mock('@trimble-oss/moduswebcomponents-angular', () => {
   const { Component, EventEmitter, HostBinding, HostListener, Input, Output } =
     jest.requireActual<typeof import('@angular/core')>('@angular/core');
@@ -138,6 +140,13 @@ describe('FabuiToolbarComponent', () => {
   let host: ToolbarHostComponent;
 
   beforeEach(async () => {
+    TestBed.overrideComponent(FabuiToolbarComponent, {
+      set: {
+        // Avoid lazy scope loading in unit tests; translations are provided inline via TranslocoTestingModule.
+        providers: [],
+      },
+    });
+
     await TestBed.configureTestingModule({
       imports: [
         ToolbarHostComponent,
