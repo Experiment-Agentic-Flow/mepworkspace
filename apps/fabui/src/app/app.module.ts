@@ -62,17 +62,13 @@ import {
 } from '@hcworkspace/fabui/shared/settings/data-access';
 import { FabuiTagsDataAccessModule, TagsDataAccessConfig } from '@hcworkspace/fabui/shared/tags/data-access';
 import { FabuiViewer3DDataAccessModule, Viewer3DDataAccessConfig } from '@hcworkspace/fabui/viewer3D/data-access';
-import {
-  SharedApplicationLoginOrchestrationDataAccessModule,
-} from '@hcworkspace/shared/application/login-orchestration/data-access';
+import { SharedApplicationLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
 import { AuthCallbackErrorInterceptor } from './interceptors/auth-callback-error.interceptor';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
 
 import { API_SERVICE_BASE_URI } from './tokens';
-import {
-  WorkPackagesDataAccessConfig,
-} from '@hcworkspace/fabui/work-packages/data-access';
+import { WorkPackagesDataAccessConfig } from '@hcworkspace/fabui/work-packages/data-access';
 import { LOGIN_ORCHESTRATION_SKU } from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { ProjectModelsDataAccessConfig } from '@hcworkspace/fabui/project-models/data-access';
 import {
@@ -189,8 +185,8 @@ import { AiAssistantConfig } from '@hcworkspace/fabui/ai-assistant/model';
       deps: [API_SERVICE_BASE_URI],
     },
     { 
-      provide: LOGIN_ORCHESTRATION_SKU, 
-      useValue: 'corsaSku' 
+      provide: LOGIN_ORCHESTRATION_SKU,
+      useValue: 'corsaSku',
     },
     provideWebStorage(webStorageConfig),
     {
