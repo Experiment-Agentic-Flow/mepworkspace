@@ -1,4 +1,4 @@
-import { IEnvironment } from "./ienvironment";
+import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
   production: false,
