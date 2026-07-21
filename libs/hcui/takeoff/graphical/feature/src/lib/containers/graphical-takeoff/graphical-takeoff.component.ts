@@ -409,7 +409,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
     const disableFromTakeoffLifecycle$ = merge(
       this.coreTakeoffApi.takeoffStarted$.pipe(map((takeoff) => takeoff.isLinked || takeoff.mode === TakeoffMode.Edit)),
       this.coreTakeoffApi.takeoffFinished$.pipe(map(() => false))
-    ).pipe(startWith(false));
+    ).pipe(startWith(false), distinctUntilChanged());
 
     const disableFromTwoStageContext$ = this.coreTakeoffApi.takeoffContext$.pipe(
       map((context) => (context?.isTwoStageCommit ? context.isLinkedMeasureCommitted : null)),
@@ -418,9 +418,13 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
     );
 
     combineLatest([disableFromTakeoffLifecycle$, disableFromTwoStageContext$])
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe(([disableFromTakeoff, disableFromTwoStage]) => {
-        this.disableGraphicalTakeoff = disableFromTwoStage ?? disableFromTakeoff;
+      .pipe(
+        map(([disableFromTakeoff, disableFromTwoStage]) => disableFromTakeoff || (disableFromTwoStage ?? false)),
+        distinctUntilChanged(),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe((isDisabled) => {
+        this.disableGraphicalTakeoff = isDisabled;
       });
   }
 

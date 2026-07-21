@@ -10,6 +10,7 @@ import {
   ItemDescriptionComponent,
   SharedEstimatingUserInterfaceContentModule,
 } from '@hcworkspace/shared/estimating/user-interface/content';
+import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, Subject, of } from 'rxjs';
@@ -20,8 +21,10 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 describe('AssemblyTakeoffDetailComponent', () => {
   const assemblyTypeSubject = new Subject<AssemblyType>();
   let coreTakeoffApi: CoreTakeoffApi;
+  let takeoffEditingDisabled = signal(false);
 
   beforeEach(async () => {
+    takeoffEditingDisabled = signal(false);
     coreTakeoffApi = MockService(CoreTakeoffApi, {
       activeTakeoff$: of({ description: 'assembly', catalog: Catalog.Assemblies } as ActiveTakeoff),
       descriptionUpdated: jest.fn(),
@@ -37,6 +40,10 @@ describe('AssemblyTakeoffDetailComponent', () => {
       isAssemblyDefinitionChanged$: of(false),
       assemblyCount$: of(null),
       assemblyLength$: of(null),
+    });
+    const sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
+      takeoffInProgress$: of(undefined),
+      takeoffEditingDisabled,
     });
 
     const estimatesApi = MockService(EstimatesApi, {
@@ -66,6 +73,7 @@ describe('AssemblyTakeoffDetailComponent', () => {
       providers: [
         { provide: AssemblyTakeoffService, useValue: assemblyTakeoffServiceSpy },
         { provide: EstimatesApi, useValue: estimatesApi },
+        { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
         provideZoneChangeDetection(),
       ],
     }).overrideComponent(AssemblyTakeoffDetailComponent, {
@@ -569,6 +577,42 @@ describe('AssemblyTakeoffDetailComponent', () => {
 
       expect(takeoffMeasureComponent.isCountDisabled).toBe(false);
       expect(takeoffMeasureComponent.isLengthDisabled).toBe(false);
+    });
+
+    it('should disable both length and count inputs when takeoff editing is disabled', () => {
+      takeoffEditingDisabled.set(true);
+      const fixture = setupFixture();
+      assemblyTypeSubject.next(AssemblyType.LengthAndCount);
+      fixture.detectChanges();
+      const takeoffMeasureComponent = fixture.debugElement
+        .query(By.directive(TakeoffMeasureComponent))
+        .injector.get(TakeoffMeasureComponent);
+
+      expect(takeoffMeasureComponent.isCountDisabled).toBe(true);
+      expect(takeoffMeasureComponent.isLengthDisabled).toBe(true);
+    });
+
+    it('should react to takeoff editing signal changes after component initialization', () => {
+      const fixture = setupFixture();
+      assemblyTypeSubject.next(AssemblyType.LengthAndCount);
+      fixture.detectChanges();
+
+      let takeoffMeasureComponent = fixture.debugElement
+        .query(By.directive(TakeoffMeasureComponent))
+        .injector.get(TakeoffMeasureComponent);
+
+      expect(takeoffMeasureComponent.isCountDisabled).toBe(false);
+      expect(takeoffMeasureComponent.isLengthDisabled).toBe(false);
+
+      takeoffEditingDisabled.set(true);
+      fixture.detectChanges();
+
+      takeoffMeasureComponent = fixture.debugElement
+        .query(By.directive(TakeoffMeasureComponent))
+        .injector.get(TakeoffMeasureComponent);
+
+      expect(takeoffMeasureComponent.isCountDisabled).toBe(true);
+      expect(takeoffMeasureComponent.isLengthDisabled).toBe(true);
     });
 
     it('should call measureTypeChanged with a measure type of length on the CoreTakeoffApi if the assembly type changes and the type is length', () => {
