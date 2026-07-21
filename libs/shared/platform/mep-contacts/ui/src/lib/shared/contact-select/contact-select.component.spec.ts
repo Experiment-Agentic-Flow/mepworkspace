@@ -88,9 +88,7 @@ describe('ContactSelectComponent', () => {
           },
         }),
       ],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 
@@ -157,7 +155,7 @@ describe('ContactSelectComponent', () => {
       ],
       [{ id: '', firstName: 'Mike', lastName: 'Ralph', email: 'mike.ralph@trimble.com', company: '' }, '(Mike Ralph)'],
       [{ id: '', firstName: '', lastName: '', email: 'mike.ralph@trimble.com', company: 'Trimble' }, 'Trimble'],
-      [{ id: '', firstName: '', lastName: '', email: 'mike.ralph@trimble.com', company: '' }, '']
+      [{ id: '', firstName: '', lastName: '', email: 'mike.ralph@trimble.com', company: '' }, ''],
     ];
 
     testCases.forEach(([contact, formattedName]) => {

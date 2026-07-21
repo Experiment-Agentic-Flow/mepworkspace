@@ -1,5 +1,5 @@
 <div class="grid-container">
-  <p [ngClass]="{'basic-access-header': (hasBasicAccess$ | async)}">Files ({{ dataSource.length }})</p>
+  <p [ngClass]="{ 'basic-access-header': (hasBasicAccess$ | async) }">Files ({{ dataSource.length }})</p>
   <div id="grid" class="grid-table">
     <dx-data-grid
       #dataGrid
@@ -12,9 +12,9 @@
       (onOptionChanged)="clearProductFilesImageLoadStateMap($event)"
     >
       @if (!(hasBasicAccess$ | async)) {
-        <dxo-data-grid-selection 
-          [selectAllMode]="'allPages'" 
-          [showCheckBoxesMode]="'always'" 
+        <dxo-data-grid-selection
+          [selectAllMode]="'allPages'"
+          [showCheckBoxesMode]="'always'"
           mode="multiple"
         ></dxo-data-grid-selection>
       }
@@ -27,7 +27,7 @@
         [width]="445"
       >
         <div *dxTemplate="let mkc of 'fileName'">
-          <div class="product-data-row" [ngClass]="{'basic-access-compact-row': (hasBasicAccess$ | async)}">
+          <div class="product-data-row" [ngClass]="{ 'basic-access-compact-row': (hasBasicAccess$ | async) }">
             @if (mkc.data.image) {
               @if (!productFilesImageLoadStateMap[mkc.data.id]) {
                 <mep-skeleton-image-loader width="40px" height="40px"></mep-skeleton-image-loader>
@@ -46,7 +46,7 @@
             <div class="file-name" [title]="mkc.data.fileName">{{ mkc.data.fileName }}</div>
             @if (mkc.data.isUpdateAvailable) {
               <div class="update">
-              <img [src]="'/assets/images/icons/stars-icon.svg'" alt="Stars" />
+                <img [src]="'/assets/images/icons/stars-icon.svg'" alt="Stars" />
                 <span>Update available</span>
               </div>
             }

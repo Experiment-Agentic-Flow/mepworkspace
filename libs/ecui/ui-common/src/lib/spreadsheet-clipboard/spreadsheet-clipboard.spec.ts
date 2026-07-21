@@ -1,6 +1,6 @@
 import { SpreadsheetClipboard } from './spreadsheet-clipboard';
 import { SpreadsheetClipboardCell } from './spreadsheet-clipboard-cell';
-import { ColumnInfo, DataType } from "@hcworkspace/ecui/utils-common-model";
+import { ColumnInfo, DataType } from '@hcworkspace/ecui/utils-common-model';
 
 describe(SpreadsheetClipboard.name, () => {
   let subject: SpreadsheetClipboard;
@@ -24,7 +24,8 @@ describe(SpreadsheetClipboard.name, () => {
   });
 
   describe('component creation', () => {
-    it('should create', () => { // COVERAGE_ONLY
+    it('should create', () => {
+      // COVERAGE_ONLY
       expect(subject).toBeDefined();
     });
   });
@@ -226,5 +227,4 @@ describe(SpreadsheetClipboard.name, () => {
       expect(subject.browserClipboard.canWriteText()).toBe(false);
     });
   });
-
 });

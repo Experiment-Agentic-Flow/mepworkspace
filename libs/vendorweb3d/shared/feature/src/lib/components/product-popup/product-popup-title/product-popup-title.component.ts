@@ -5,7 +5,7 @@ import { DEFAULT_IMAGE, ProductDetails } from '@hcworkspace/vendorweb3d/shared/m
   selector: 'mep-product-popup-title',
   templateUrl: './product-popup-title.component.html',
   styleUrl: './product-popup-title.component.scss',
-  standalone: false
+  standalone: false,
 })
 export class ProductPopupTitleComponent {
   @Input() product: ProductDetails;

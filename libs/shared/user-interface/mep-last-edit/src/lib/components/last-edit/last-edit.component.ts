@@ -6,7 +6,7 @@ import { TranslocoService } from '@jsverse/transloco';
   selector: 'mep-grid-last-edit',
   templateUrl: './last-edit.component.html',
   styleUrls: ['./last-edit.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class MEPLastEditComponent implements OnChanges {
   @Input() lastModifiedDate: Date;
@@ -18,13 +18,13 @@ export class MEPLastEditComponent implements OnChanges {
 
   readonly translationBaseSelector = 'mepLastEdit';
 
-  constructor(private translocoService: TranslocoService) { }
+  constructor(private translocoService: TranslocoService) {}
 
   ngOnChanges(): void {
     this.lastTimeEdited();
     this.updateInterval = setInterval(() => {
       this.lastTimeEdited();
-    }, 60000)
+    }, 60000);
   }
 
   ngOnDestroy(): void {
@@ -35,7 +35,9 @@ export class MEPLastEditComponent implements OnChanges {
 
   lastTimeEdited() {
     this.lastModified = this.lastModifiedDate ? new Date(this.lastModifiedDate) : null;
-    this.editedBy = this.modifiedBy ? `${this.translocoService.translate(`${this.translationBaseSelector}.by`)} ${this.modifiedBy}` : null;
+    this.editedBy = this.modifiedBy
+      ? `${this.translocoService.translate(`${this.translationBaseSelector}.by`)} ${this.modifiedBy}`
+      : null;
 
     const now = new Date();
     const diffInMinutes = differenceInMinutes(now, this.lastModified).toLocaleString();
@@ -67,7 +69,6 @@ export class MEPLastEditComponent implements OnChanges {
   }
 
   shouldDisplayLastEdit(): boolean {
-    return this.editedBy !== null &&
-      this.lastModified !== null;
+    return this.editedBy !== null && this.lastModified !== null;
   }
 }

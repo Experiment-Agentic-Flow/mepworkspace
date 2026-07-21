@@ -2,27 +2,27 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import * as fs from "fs";
-import * as path from "path";
+import * as fs from 'fs';
+import * as path from 'path';
 import {
   request as apiRequest,
   expect as baseExpect,
   type BrowserContext,
   type Page,
   type TestInfo,
-} from "@playwright/test";
-import { randomUUID } from "crypto";
+} from '@playwright/test';
+import { randomUUID } from 'crypto';
 
-import { test as base, expect } from "../core/configuration/fixtures";
-import { Projects } from "../apis/projects/projects";
-import { Estimates } from "../apis/estimates/estimates";
-import { Layers } from "../apis/layers/layers";
-import { CustomLibraries } from "../apis/custom-libraries/custom-libraries";
-import { Drawings } from "../apis/drawings/drawings";
-import { Favorites } from "../apis/favorites/favorites";
-import type { IDrawing, IScale } from "../core/configuration/types";
-import { SCALE_TYPE_IMPERIAL } from "../core/configuration/types";
-import { AllEstimatesPage } from "../pages/all-estimates.page";
+import { test as base, expect } from '../core/configuration/fixtures';
+import { Projects } from '../apis/projects/projects';
+import { Estimates } from '../apis/estimates/estimates';
+import { Layers } from '../apis/layers/layers';
+import { CustomLibraries } from '../apis/custom-libraries/custom-libraries';
+import { Drawings } from '../apis/drawings/drawings';
+import { Favorites } from '../apis/favorites/favorites';
+import type { IDrawing, IScale } from '../core/configuration/types';
+import { SCALE_TYPE_IMPERIAL } from '../core/configuration/types';
+import { AllEstimatesPage } from '../pages/all-estimates.page';
 import {
   extractBearerToken,
   extractUserId,
@@ -38,21 +38,16 @@ import {
   resolveActiveEnvPath,
   readRuntimeIds,
   clearRuntimeIdsFile,
-} from "../utils/save-env-ids";
-import {
-  registerOrphanProject,
-  unregisterOrphanProject,
-} from "../utils/orphan-project-registry";
-import {
-  sanitiseAfterTest,
-} from "../utils/ui-state-recovery";
+} from '../utils/save-env-ids';
+import { registerOrphanProject, unregisterOrphanProject } from '../utils/orphan-project-registry';
+import { sanitiseAfterTest } from '../utils/ui-state-recovery';
 import {
   type WorkerState,
   type TestProfile,
   resolveTestProfile,
   recoverManagedPageBefore,
   recordManagedPageOutcome,
-} from "./managed-page";
+} from './managed-page';
 
 /**
  * Default Trimble Connect Organisation API host used by the layers
@@ -62,8 +57,7 @@ import {
  * Environments whose data region differs should set
  * `layersApiBaseUrl` in their environment JSON to override.
  */
-const DEFAULT_LAYERS_API_BASE_URL =
-  "https://org-api.us-east-1.stage.connect.trimble.com";
+const DEFAULT_LAYERS_API_BASE_URL = 'https://org-api.us-east-1.stage.connect.trimble.com';
 
 /**
  * Default Topaz Trimble Assemblies catalog host used by the favourites
@@ -79,8 +73,7 @@ const DEFAULT_LAYERS_API_BASE_URL =
  * Environments whose Topaz host differs should set
  * `topazAssembliesApiBaseUrl` in their environment JSON to override.
  */
-const DEFAULT_TOPAZ_ASSEMBLIES_API_BASE_URL =
-  "https://stg-topaz.mepdevelopment.net/assembly";
+const DEFAULT_TOPAZ_ASSEMBLIES_API_BASE_URL = 'https://stg-topaz.mepdevelopment.net/assembly';
 
 /**
  * Default base URL for the Topaz Component Discovery API. Shared by dev, stg,
@@ -88,8 +81,7 @@ const DEFAULT_TOPAZ_ASSEMBLIES_API_BASE_URL =
  * origin. Environments that override it set `topazComponentDiscoveryBaseUrl`
  * in their env JSON.
  */
-const DEFAULT_TOPAZ_COMPONENT_DISCOVERY_BASE_URL =
-  "https://cloud.stage.api.trimblecloud.com/topaz/discovery/v3";
+const DEFAULT_TOPAZ_COMPONENT_DISCOVERY_BASE_URL = 'https://cloud.stage.api.trimblecloud.com/topaz/discovery/v3';
 
 /**
  * Allowlist of non-production hostnames that the API fixtures will talk to.
@@ -495,7 +487,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
     // test fires. The before-phase is skipped to avoid an unnecessary
     // reload that would add latency and re-fire the resolver unnecessarily.
     async ({ page, workerTestOutcome }, use, testInfo: TestInfo) => {
-      const testLabel = testInfo.titlePath.join(" > ");
+      const testLabel = testInfo.titlePath.join(' > ');
 
       // Before: skip on clean slate (first test in worker); otherwise
       // dismiss overlays + fast commit-wait nav to /all-estimates.
@@ -507,9 +499,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
           );
         });
       } else {
-        console.log(
-          `[ui-recovery] Clean-slate worker — skipping before-phase sanitise for "${testLabel}".`
-        );
+        console.log(`[ui-recovery] Clean-slate worker — skipping before-phase sanitise for "${testLabel}".`);
       }
 
       await use();
@@ -593,13 +583,11 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
       // window of expiry are treated as expired to avoid a token expiring
       // mid-suite.
       const TOKEN_EXPIRY_BUFFER_MS = 5 * 60 * 1_000;
-      const FORCE_REAUTH = process.env["PLAYWRIGHT_FORCE_REAUTH"] === "1";
+      const FORCE_REAUTH = process.env['PLAYWRIGHT_FORCE_REAUTH'] === '1';
 
       const tokenExpiry = FORCE_REAUTH ? null : readTokenExpiry(authFilePath);
       const canUseCache =
-        !FORCE_REAUTH &&
-        tokenExpiry !== null &&
-        tokenExpiry.getTime() - Date.now() >= TOKEN_EXPIRY_BUFFER_MS;
+        !FORCE_REAUTH && tokenExpiry !== null && tokenExpiry.getTime() - Date.now() >= TOKEN_EXPIRY_BUFFER_MS;
 
       let context: BrowserContext;
       let page: Page;
@@ -614,8 +602,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
         // will find customerForestId on first navigation — no Cognito
         // round-trip required.
         console.log(
-          `[loggedInContext] Reusing cached auth state (token valid until ` +
-            `${tokenExpiry!.toISOString()}).`
+          `[loggedInContext] Reusing cached auth state (token valid until ` + `${tokenExpiry!.toISOString()}).`
         );
         context = await browser.newContext({
           viewport: { width: 1920, height: 1080 },
@@ -625,38 +612,29 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
         // Navigate to the app so Angular bootstraps and the meta-reducer
         // re-hydrates. domcontentloaded is sufficient — we gate on the
         // localStorage checks below rather than networkidle.
-        await page.goto(envConfig.baseUrl, { waitUntil: "domcontentloaded" });
+        await page.goto(envConfig.baseUrl, { waitUntil: 'domcontentloaded' });
       } else {
         // ── Slow path: full Cognito UI login ──────────────────────────────
         if (FORCE_REAUTH) {
-          console.log(
-            "[loggedInContext] PLAYWRIGHT_FORCE_REAUTH=1 — performing fresh login."
-          );
+          console.log('[loggedInContext] PLAYWRIGHT_FORCE_REAUTH=1 — performing fresh login.');
         } else {
-          console.log(
-            "[loggedInContext] Cached token expired or missing — performing fresh login."
-          );
+          console.log('[loggedInContext] Cached token expired or missing — performing fresh login.');
         }
         context = await browser.newContext({
           viewport: { width: 1920, height: 1080 },
         });
         page = await context.newPage();
-        const login = getLogin(accountId);
+        const login = getLogin("ProjectOwner");
 
-        await loginToSite(
-          page,
-          login,
-          envConfig.baseUrl,
-          envConfig.automationLogin ?? true
-        );
+        await loginToSite(page, login, envConfig.baseUrl, envConfig.automationLogin ?? true);
 
         // Selenium-equivalent bootstrap-complete gate (step 1): the
         // toolbar "Create Estimate" button is ENABLED only after the
         // post-login NgRx chain has wired up auth/identity/permissions/
         // license and the customer-forest binding. This alone is NOT
         // sufficient — see step 2 below.
-        const createEstimateButton = page.getByRole("button", {
-          name: "Create Estimate",
+        const createEstimateButton = page.getByRole('button', {
+          name: 'Create Estimate',
           exact: true,
         });
         await baseExpect(createEstimateButton).toBeEnabled({
@@ -701,7 +679,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
       await page
         .waitForFunction(
           () => {
-            const v = localStorage.getItem("workBreakdownStructures");
+            const v = localStorage.getItem('workBreakdownStructures');
             if (!v) return false;
             try {
               // Honest cast: JSON.parse returns `unknown` at runtime. The
@@ -710,9 +688,9 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
               // value as `unknown` and narrow explicitly so the cast
               // doesn't overstate what we know.
               const parsed: unknown = JSON.parse(v);
-              if (!parsed || typeof parsed !== "object") return false;
+              if (!parsed || typeof parsed !== 'object') return false;
               const cf = (parsed as Record<string, unknown>).customerForest;
-              return typeof cf === "string" && cf.length > 0;
+              return typeof cf === 'string' && cf.length > 0;
             } catch {
               return false;
             }
@@ -722,14 +700,14 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
         )
         .catch((err: unknown) => {
           throw new Error(
-            "[loggedInContext] Timed out waiting for the WBS bootstrap chain " +
-              "to populate `workBreakdownStructures.customerForest` in " +
-              `localStorage within ${canUseCache ? "15s from cached storageState" : "60s after a fresh UI login"}. This means ` +
-              "the takeoff route resolver will silently stall (see " +
-              "WbsNodesResolver in libs/hcui/wbs/feature). Most likely the " +
-              "/wbsreferencedata/referencedata or " +
-              "/v1/forests/MepWbsCustomerForest_<tenant>_<env>/trees call " +
-              "failed for this user. Underlying error: " +
+            '[loggedInContext] Timed out waiting for the WBS bootstrap chain ' +
+              'to populate `workBreakdownStructures.customerForest` in ' +
+              `localStorage within ${canUseCache ? '15s from cached storageState' : '60s after a fresh UI login'}. This means ` +
+              'the takeoff route resolver will silently stall (see ' +
+              'WbsNodesResolver in libs/hcui/wbs/feature). Most likely the ' +
+              '/wbsreferencedata/referencedata or ' +
+              '/v1/forests/MepWbsCustomerForest_<tenant>_<env>/trees call ' +
+              'failed for this user. Underlying error: ' +
               (err instanceof Error ? err.message : String(err))
           );
         });
@@ -751,7 +729,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
       await page
         .waitForFunction(
           () => {
-            const v = localStorage.getItem("applicationSettings");
+            const v = localStorage.getItem('applicationSettings');
             if (!v) return false;
             try {
               // Honest cast: same rationale as the customerForest wait
@@ -760,17 +738,11 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
               // TypeScript-only shape annotation that the runtime
               // cannot enforce.
               const parsed: unknown = JSON.parse(v);
-              if (!parsed || typeof parsed !== "object") return false;
-              const settings = (parsed as Record<string, unknown>)
-                .applicationSettings;
-              if (!settings || typeof settings !== "object") return false;
+              if (!parsed || typeof parsed !== 'object') return false;
+              const settings = (parsed as Record<string, unknown>).applicationSettings;
+              if (!settings || typeof settings !== 'object') return false;
               const { region, tenant } = settings as Record<string, unknown>;
-              return (
-                typeof region === "string" &&
-                region.length > 0 &&
-                typeof tenant === "string" &&
-                tenant.length > 0
-              );
+              return typeof region === 'string' && region.length > 0 && typeof tenant === 'string' && tenant.length > 0;
             } catch {
               return false;
             }
@@ -781,14 +753,14 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
         .catch((err: unknown) => {
           throw new Error(
             "[loggedInContext] Timed out waiting for the user's " +
-              "`applicationSettings` (region + tenant) to land in " +
-              `localStorage within ${canUseCache ? "5s from cached storageState" : "10s after the WBS bootstrap chain completed"}. ` +
-              "These values are required by the API fixtures " +
-              "to build orchestrator payloads (see " +
-              "readUserApplicationSettings in auth/token-helper). Most " +
-              "likely the platform-services applicationSettings call " +
-              "failed for this user, or the WBS chain raced ahead of " +
-              "the settings write. Underlying error: " +
+              '`applicationSettings` (region + tenant) to land in ' +
+              `localStorage within ${canUseCache ? '5s from cached storageState' : '10s after the WBS bootstrap chain completed'}. ` +
+              'These values are required by the API fixtures ' +
+              'to build orchestrator payloads (see ' +
+              'readUserApplicationSettings in auth/token-helper). Most ' +
+              'likely the platform-services applicationSettings call ' +
+              'failed for this user, or the WBS chain raced ahead of ' +
+              'the settings write. Underlying error: ' +
               (err instanceof Error ? err.message : String(err))
           );
         });
@@ -796,15 +768,15 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
       await context.storageState({ path: authFilePath });
       console.log(
         canUseCache
-          ? `[loggedInContext] Session verified from cached storageState for "${accountId}"; refreshed auth file.`
-          : `[loggedInContext] Live login complete for "${accountId}"; WBS bootstrap committed; ` +
-              `storageState saved to "${authFilePath}".`
+          ? `[loggedInContext] Session verified from cached storageState; refreshed AUTH_FILE.`
+          : `[loggedInContext] Live login complete; WBS bootstrap committed; ` +
+              `storageState saved to "${AUTH_FILE}".`
       );
 
       await use(context);
       await context.close();
     },
-    { scope: "worker" },
+    { scope: 'worker' },
   ],
 
   /**
@@ -818,13 +790,13 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
       const existing = loggedInContext.pages();
       if (existing.length === 0) {
         throw new Error(
-          "[loggedInPage] loggedInContext has no pages — the login fixture must " +
-            "leave its page open. Did `loginToSite` throw before yielding?"
+          '[loggedInPage] loggedInContext has no pages — the login fixture must ' +
+            'leave its page open. Did `loginToSite` throw before yielding?'
         );
       }
       await use(existing[0]);
     },
-    { scope: "worker" },
+    { scope: 'worker' },
   ],
 
   /**
@@ -891,13 +863,13 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
   projectsApi: async ({ request, envConfig, authFilePath }, use) => {
     const token = extractBearerToken(authFilePath);
     const apiBaseUrl = envConfig.projectsApiBaseUrl ?? envConfig.baseUrl;
-    assertNonProdHost(apiBaseUrl, "projectsApi");
+    assertNonProdHost(apiBaseUrl, 'projectsApi');
     const api = new Projects(request, token, apiBaseUrl);
     await use(api);
   },
 
-  estimatesApi: async ({ request, envConfig, authFilePath }, use) => {
-    const token = extractBearerToken(authFilePath);
+  estimatesApi: async ({ request, envConfig }, use) => {
+    const token = extractBearerToken(AUTH_FILE);
     const apiBaseUrl =
       envConfig.estimatesApiBaseUrl ??
       envConfig.projectsApiBaseUrl ??
@@ -913,11 +885,8 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
     // `CustomLibraries` client appends `/contentlistmanager` internally so
     // the fallback chain stays identical to `estimatesApi` — any env where
     // estimates can run, Custom Library calls can run too.
-    const apiBaseUrl =
-      envConfig.estimatesApiBaseUrl ??
-      envConfig.projectsApiBaseUrl ??
-      envConfig.baseUrl;
-    assertNonProdHost(apiBaseUrl, "customLibrariesApi");
+    const apiBaseUrl = envConfig.estimatesApiBaseUrl ?? envConfig.projectsApiBaseUrl ?? envConfig.baseUrl;
+    assertNonProdHost(apiBaseUrl, 'customLibrariesApi');
     const api = new CustomLibraries(request, token, apiBaseUrl);
     await use(api);
   },
@@ -928,11 +897,8 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
     // Drawings + Conversion + Scales all live on the same Platform
     // Services host as Estimates. Same fallback chain so any env where
     // estimates run, drawings run too.
-    const apiBaseUrl =
-      envConfig.estimatesApiBaseUrl ??
-      envConfig.projectsApiBaseUrl ??
-      envConfig.baseUrl;
-    assertNonProdHost(apiBaseUrl, "drawingsApi");
+    const apiBaseUrl = envConfig.estimatesApiBaseUrl ?? envConfig.projectsApiBaseUrl ?? envConfig.baseUrl;
+    assertNonProdHost(apiBaseUrl, 'drawingsApi');
     const api = new Drawings(request, token, apiBaseUrl, userId);
     await use(api);
   },
@@ -943,11 +909,8 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
     // the list-management surface; the `Favorites` client appends
     // `/contentlistmanager` internally. Same fallback chain as
     // `customLibrariesApi` — both clients share that backend.
-    const apiBaseUrl =
-      envConfig.estimatesApiBaseUrl ??
-      envConfig.projectsApiBaseUrl ??
-      envConfig.baseUrl;
-    assertNonProdHost(apiBaseUrl, "favoritesApi (list-management)");
+    const apiBaseUrl = envConfig.estimatesApiBaseUrl ?? envConfig.projectsApiBaseUrl ?? envConfig.baseUrl;
+    assertNonProdHost(apiBaseUrl, 'favoritesApi (list-management)');
 
     // Topaz Trimble Assemblies catalog host. This is a SEPARATE origin
     // from Platform Services — the Topaz service hosts the assembly
@@ -956,15 +919,12 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
     // matches the dev/stg arm of the product code's `TOPAZ_ASSEMBLIES_URI`
     // injection token; envs that point at a different Topaz instance
     // must override via `topazAssembliesApiBaseUrl` in their env JSON.
-    const topazAssembliesBaseUrl =
-      envConfig.topazAssembliesApiBaseUrl ??
-      DEFAULT_TOPAZ_ASSEMBLIES_API_BASE_URL;
-    assertNonProdHost(topazAssembliesBaseUrl, "favoritesApi (topaz)");
+    const topazAssembliesBaseUrl = envConfig.topazAssembliesApiBaseUrl ?? DEFAULT_TOPAZ_ASSEMBLIES_API_BASE_URL;
+    assertNonProdHost(topazAssembliesBaseUrl, 'favoritesApi (topaz)');
 
     const topazComponentDiscoveryBaseUrl =
-      envConfig.topazComponentDiscoveryBaseUrl ??
-      DEFAULT_TOPAZ_COMPONENT_DISCOVERY_BASE_URL;
-    assertNonProdHost(topazComponentDiscoveryBaseUrl, "favoritesApi (topaz component discovery)");
+      envConfig.topazComponentDiscoveryBaseUrl ?? DEFAULT_TOPAZ_COMPONENT_DISCOVERY_BASE_URL;
+    assertNonProdHost(topazComponentDiscoveryBaseUrl, 'favoritesApi (topaz component discovery)');
 
     // Region is read from the same `applicationSettings` slice
     // `sharedTakeoffEstimate` reads for the orchestrator payload — the
@@ -1000,9 +960,9 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
       stashIds(lineItem: { id: string; children?: readonly { id: string }[] }): void {
         if (!estimateId) {
           throw new Error(
-            "[lineItemCleanup] stashIds() called before setEstimateId(). " +
-              "Call lineItemCleanup.setEstimateId(estimateId) before any " +
-              "side-effecting step so teardown knows which estimate to clean up."
+            '[lineItemCleanup] stashIds() called before setEstimateId(). ' +
+              'Call lineItemCleanup.setEstimateId(estimateId) before any ' +
+              'side-effecting step so teardown knows which estimate to clean up.'
           );
         }
         if (lineItem.id) lineItemIds!.add(lineItem.id);
@@ -1050,10 +1010,8 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
       const userId = extractUserId(authFilePath);
       const licenseId = readConnectLicenseId(authFilePath);
 
-      const projectsApiBaseUrl =
-        envConfig.projectsApiBaseUrl ?? envConfig.baseUrl;
-      const estimatesApiBaseUrl =
-        envConfig.estimatesApiBaseUrl ?? envConfig.baseUrl;
+      const projectsApiBaseUrl = envConfig.projectsApiBaseUrl ?? envConfig.baseUrl;
+      const estimatesApiBaseUrl = envConfig.estimatesApiBaseUrl ?? envConfig.baseUrl;
       let layersApiBaseUrl = envConfig.layersApiBaseUrl;
       if (!layersApiBaseUrl) {
         layersApiBaseUrl = DEFAULT_LAYERS_API_BASE_URL;
@@ -1072,15 +1030,9 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
             `the per-estimate LayersTree fetch.`
         );
       }
-      assertNonProdHost(projectsApiBaseUrl, "sharedTakeoffEstimate (projects)");
-      assertNonProdHost(
-        estimatesApiBaseUrl,
-        "sharedTakeoffEstimate (estimates)"
-      );
-      assertNonProdHost(
-        layersApiBaseUrl,
-        "sharedTakeoffEstimate (layers)"
-      );
+      assertNonProdHost(projectsApiBaseUrl, 'sharedTakeoffEstimate (projects)');
+      assertNonProdHost(estimatesApiBaseUrl, 'sharedTakeoffEstimate (estimates)');
+      assertNonProdHost(layersApiBaseUrl, 'sharedTakeoffEstimate (layers)');
 
       // Worker-scoped APIRequestContext — the per-test `request` fixture is
       // not available at worker scope, so we build a fresh context that
@@ -1091,9 +1043,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
 
       // Per-invocation suffix so multiple workers and back-to-back runs
       // never collide on resource names.
-      const runId = `${Date.now().toString(36)}-${Math.random()
-        .toString(36)
-        .slice(2, 6)}`;
+      const runId = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
       const estimateName = `E2E-TakeoffSuite-${runId}`;
       const projectName = estimateName;
 
@@ -1112,12 +1062,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
       // satisfy the takeoff route resolver's `LayersTree_<estimateId>`
       // fetch (which would otherwise 404 and stall the dblclick).
       const layersForestId = `MepLayersCustomerForest_${userSettings.tenant}_${envConfig.environment}`;
-      const layersApi = new Layers(
-        ctx,
-        token,
-        layersApiBaseUrl,
-        layersForestId
-      );
+      const layersApi = new Layers(ctx, token, layersApiBaseUrl, layersForestId);
 
       let estimateId: string | undefined;
       let projectId: string | undefined;
@@ -1141,18 +1086,16 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
         const createdProject = await projectsApi.createProject({
           id: null,
           name: projectName,
-          description: "Created by automated e2e test — safe to delete",
+          description: 'Created by automated e2e test — safe to delete',
           startDate: today.toISOString(),
           endDate: dueDate.toISOString(),
           licenseId,
         });
         if (!createdProject.id) {
-          throw new Error(
-            "[sharedTakeoffEstimate] POST /tc/api/2.0/projects succeeded but returned no id."
-          );
+          throw new Error('[sharedTakeoffEstimate] POST /tc/api/2.0/projects succeeded but returned no id.');
         }
         projectId = createdProject.id;
-        registerOrphanProject(projectId, "sharedTakeoffEstimate");
+        registerOrphanProject(projectId, 'sharedTakeoffEstimate');
 
         // Step 2 — Create the estimate linked to the TC project we just
         // created. Using `isNewProject: false` + `projectId` skips the
@@ -1175,20 +1118,20 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
           projectId,
           newEstimate: {
             name: estimateName,
-            estimateid: "",
-            estimatorName: "Playwright",
+            estimateid: '',
+            estimatorName: 'Playwright',
             industry: userSettings.industry,
             region: userSettings.region,
-            laborUnits: "Trimble Labor",
-            availableLaborUnits: ["Trimble Labor"],
+            laborUnits: 'Trimble Labor',
+            availableLaborUnits: ['Trimble Labor'],
             mcaaLaborChosen: false,
-            currency: "USD",
+            currency: 'USD',
             // The HCUI "Create Estimate" wizard defaults new estimates to
             // "Draft", and we mirror that here so the takeoff route
             // resolver treats the seeded estimate the same way it
             // treats a user-created one.
-            status: "Draft",
-            measurementSystem: "US customary units (feet, inches)",
+            status: 'Draft',
+            measurementSystem: 'US customary units (feet, inches)',
             // Wizard-created estimates leave `dueDate` as `null` when
             // the user skips the optional "Submit By Date" field. Some
             // downstream resolver/effect in HCUI parses this value and
@@ -1209,7 +1152,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
             version: 2,
             isDeleted: false,
             isModelBased: false,
-            contentLanguage: "en",
+            contentLanguage: 'en',
             physicalDrawings: [],
             projectName,
           },
@@ -1222,7 +1165,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
         estimateId = estimate?.id;
         if (!estimateId) {
           throw new Error(
-            "[sharedTakeoffEstimate] POST /estimateorchestrator/estimate succeeded but returned no estimate id. " +
+            '[sharedTakeoffEstimate] POST /estimateorchestrator/estimate succeeded but returned no estimate id. ' +
               `Response payload: ${JSON.stringify(estimate)}`
           );
         }
@@ -1284,7 +1227,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
       if (!projectId || !estimateId) {
         await ctx.dispose();
         throw new Error(
-          "[sharedTakeoffEstimate] BUG: setup completed without throwing but " +
+          '[sharedTakeoffEstimate] BUG: setup completed without throwing but ' +
             `projectId="${projectId}" / estimateId="${estimateId}" — invariant violated.`
         );
       }
@@ -1345,7 +1288,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
         await ctx.dispose();
       }
     },
-    { scope: "worker" },
+    { scope: 'worker' },
   ],
 
   /**
@@ -1400,25 +1343,18 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
       // reads those IDs here and reuses the already-provisioned estimate
       // instead of creating a second fresh one.
       const runtimeIds = readRuntimeIds();
-      let estimateId =
-        runtimeIds?.SharedDrawingTakeoffEstimateId ??
-        envConfig.sharedDrawingTakeoffEstimateId;
-      let projectId =
-        runtimeIds?.SharedDrawingTakeoffProjectId ??
-        envConfig.sharedDrawingTakeoffProjectId;
+      let estimateId = runtimeIds?.SharedDrawingTakeoffEstimateId ?? envConfig.sharedDrawingTakeoffEstimateId;
+      let projectId = runtimeIds?.SharedDrawingTakeoffProjectId ?? envConfig.sharedDrawingTakeoffProjectId;
 
-      const token = extractBearerToken(authFilePath);
-      const userId = extractUserId(authFilePath);
+      const token = extractBearerToken(AUTH_FILE);
+      const userId = extractUserId(AUTH_FILE);
       const estimatesApiBaseUrl =
         envConfig.estimatesApiBaseUrl ??
         envConfig.projectsApiBaseUrl ??
         envConfig.baseUrl;
       const apiBaseUrl = estimatesApiBaseUrl;
 
-      assertNonProdHost(
-        apiBaseUrl,
-        "sharedDrawingTakeoffEstimate (estimates)"
-      );
+      assertNonProdHost(apiBaseUrl, 'sharedDrawingTakeoffEstimate (estimates)');
 
       const ctx = await apiRequest.newContext();
       const estimatesApi = new Estimates(ctx, token, estimatesApiBaseUrl);
@@ -1440,7 +1376,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
             // 401 token expiry) is a transient infrastructure problem that
             // should surface loudly rather than silently trigger a slow
             // auto-provision that eats the test's entire timeout budget.
-            if (msg.includes("status 404")) {
+            if (msg.includes('status 404')) {
               console.warn(
                 `[sharedDrawingTakeoffEstimate] Stored estimateId="${estimateId}" returned 404 (stale). ` +
                   `Auto-provisioning a fresh shared drawing estimate...`
@@ -1456,21 +1392,15 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
         }
 
         if (!estimate?.id) {
-          const projectsApiBaseUrl =
-            envConfig.projectsApiBaseUrl ?? envConfig.baseUrl;
-          const provisioned = await provisionDrawingEstimateDirectly(
-            token,
-            userId,
-            projectsApiBaseUrl,
-            apiBaseUrl,
-            { autoSave: true, environment: envConfig.environment }
-          );
+          const projectsApiBaseUrl = envConfig.projectsApiBaseUrl ?? envConfig.baseUrl;
+          const provisioned = await provisionDrawingEstimateDirectly(token, userId, projectsApiBaseUrl, apiBaseUrl, {
+            autoSave: true,
+            environment: envConfig.environment,
+          });
           estimateId = provisioned.estimateId;
           projectId = provisioned.projectId;
           if (!estimateId) {
-            throw new Error(
-              "[sharedDrawingTakeoffEstimate] Auto-provision returned no estimateId."
-            );
+            throw new Error('[sharedDrawingTakeoffEstimate] Auto-provision returned no estimateId.');
           }
           estimate = await estimatesApi.getEstimate(estimateId);
         }
@@ -1487,11 +1417,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
         // regardless of whether the estimate was newly provisioned or reused.
         try {
           const envPath = resolveActiveEnvPath();
-          await saveDrawingEstimateIds(
-            projectId ?? estimate.projectId ?? "",
-            estimate.id,
-            envPath
-          );
+          await saveDrawingEstimateIds(projectId ?? estimate.projectId ?? '', estimate.id, envPath);
         } catch (saveErr) {
           console.warn(
             `[sharedDrawingTakeoffEstimate] Could not persist IDs to runtime file: ` +
@@ -1551,8 +1477,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
               `   projectId  = ${projectId}`
           );
 
-          const projectsApiBaseUrl =
-            envConfig.projectsApiBaseUrl ?? envConfig.baseUrl;
+          const projectsApiBaseUrl = envConfig.projectsApiBaseUrl ?? envConfig.baseUrl;
 
           const cleanupProjectsApi = new Projects(ctx, token, projectsApiBaseUrl);
 
@@ -1570,7 +1495,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
             );
           }
           for (const drawing of drawings) {
-            if (drawing.scaleId && drawing.scaleId !== "Not Set") {
+            if (drawing.scaleId && drawing.scaleId !== 'Not Set') {
               await drawingsApi
                 .deleteScale(drawing.scaleId)
                 .catch((e) =>
@@ -1623,7 +1548,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
         await ctx.dispose();
       }
     },
-    { scope: "worker" },
+    { scope: 'worker' },
   ],
 
   /**
@@ -1644,7 +1569,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
    *       to `_interTestUiRecovery`'s after-phase to avoid double-run.
    */
   managedPage: async ({ page, workerTestOutcome }, use, testInfo: TestInfo) => {
-    const testLabel = testInfo.titlePath.join(" > ");
+    const testLabel = testInfo.titlePath.join(' > ');
     const profile = resolveTestProfile(testInfo);
 
     // ── BEFORE phase ────────────────────────────────────────────────────
@@ -1674,13 +1599,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
     // an accurate flag, even if the sanitisation step below throws.
     // Page sanitisation (overlay dismiss + navigate) is handled by
     // _interTestUiRecovery's after-phase which runs after this teardown.
-    recordManagedPageOutcome(
-      page,
-      testLabel,
-      testInfo,
-      profile,
-      workerTestOutcome
-    );
+    recordManagedPageOutcome(page, testLabel, testInfo, profile, workerTestOutcome);
   },
 
   workerTestOutcome: [
@@ -1691,7 +1610,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
       };
       await use(state);
     },
-    { scope: "worker" },
+    { scope: 'worker' },
   ],
 });
 

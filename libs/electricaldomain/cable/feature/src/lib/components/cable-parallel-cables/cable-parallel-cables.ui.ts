@@ -4,7 +4,11 @@ import { FormsModule, NgModel } from '@angular/forms';
 import { Observable } from 'rxjs';
 import { TranslocoDirective } from '@jsverse/transloco';
 
-import { CableFacade, ParallelCablesSettings, ParallelCablesSettingsOptions } from '@hcworkspace/electricaldomain/cable/data-access';
+import {
+  CableFacade,
+  ParallelCablesSettings,
+  ParallelCablesSettingsOptions,
+} from '@hcworkspace/electricaldomain/cable/data-access';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
 
 import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
@@ -14,11 +18,11 @@ import { ApplyStateService } from 'libs/electricaldomain/common/data-access/src/
 defineCustomElements();
 
 @Component({
-    selector: 'mep-cable-parallel-cables-ui',
-    imports: [CommonModule, FormsModule, TranslocoDirective],
-    templateUrl: './cable-parallel-cables.ui.html',
-    styleUrls: ['./cable-parallel-cables.ui.scss'],
-    schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  selector: 'mep-cable-parallel-cables-ui',
+  imports: [CommonModule, FormsModule, TranslocoDirective],
+  templateUrl: './cable-parallel-cables.ui.html',
+  styleUrls: ['./cable-parallel-cables.ui.scss'],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class CableParallelCablesUi implements OnInit {
   static validationGroup = 'ParallelCables';
@@ -28,9 +32,12 @@ export class CableParallelCablesUi implements OnInit {
   parallelCables$: Observable<ParallelCablesSettings | undefined>;
   parallelCablesOptions$: Observable<ParallelCablesSettingsOptions | undefined>;
   isParallelCableValid: boolean;
-  isInputEnabledSignal: Signal<boolean>; 
+  isInputEnabledSignal: Signal<boolean>;
 
-  constructor(private cableFacade: CableFacade, private applyService: ApplyStateService) {
+  constructor(
+    private cableFacade: CableFacade,
+    private applyService: ApplyStateService
+  ) {
     this.parallelCables$ = cableFacade.parallelCables$;
     this.parallelCablesOptions$ = cableFacade.fetchedParallelCablesSettingsOptions$;
     this.isParallelCableValid = true;
@@ -38,18 +45,20 @@ export class CableParallelCablesUi implements OnInit {
   }
 
   ngOnInit() {
-      const noParallelCablesWithOptions = this.cableFacade.noInParallelWithOptionsSignal();
+    const noParallelCablesWithOptions = this.cableFacade.noInParallelWithOptionsSignal();
 
-      if(noParallelCablesWithOptions.options){
+    if (noParallelCablesWithOptions.options) {
+      const isValid = this.checkParallelCableValid(
+        noParallelCablesWithOptions.value,
+        noParallelCablesWithOptions.options
+      );
 
-        const isValid = this.checkParallelCableValid(noParallelCablesWithOptions.value, noParallelCablesWithOptions.options);
- 
-        this.cableFacade.updateGroupingValidationErrors(
-          isValid,
-          CableParallelCablesUi.validationGroup,
-          this.noParallelCablesInputName
-        );
-      }
+      this.cableFacade.updateGroupingValidationErrors(
+        isValid,
+        CableParallelCablesUi.validationGroup,
+        this.noParallelCablesInputName
+      );
+    }
   }
 
   validateNoOfParallelCablesModel = validateNumberModel;
@@ -61,13 +70,8 @@ export class CableParallelCablesUi implements OnInit {
 
   onAddParallelCable(model: NgModel, opts: NumberOptions): void {
     if (this.checkParallelCableValid(model.value + 1, opts)) {
+      this.cableFacade.updateGroupingValidationErrors(true, CableParallelCablesUi.validationGroup, model.name);
 
-      this.cableFacade.updateGroupingValidationErrors(
-        true,
-        CableParallelCablesUi.validationGroup,
-        model.name
-      );
-  
       this.cableFacade.updateParallelCable(model.value + 1);
     }
     this.isParallelCableValid = true;
@@ -75,64 +79,47 @@ export class CableParallelCablesUi implements OnInit {
 
   onRemoveParallelCable(model: NgModel, opts: NumberOptions): void {
     if (this.checkParallelCableValid(model.value - 1, opts)) {
+      this.cableFacade.updateGroupingValidationErrors(true, CableParallelCablesUi.validationGroup, model.name);
 
-      this.cableFacade.updateGroupingValidationErrors(
-        true,
-        CableParallelCablesUi.validationGroup,
-        model.name
-      );
-  
       this.cableFacade.updateParallelCable(model.value - 1);
     }
     this.isParallelCableValid = true;
   }
 
   updateNoParallelCables(model: NgModel, change: number, opts: NumberOptions): void {
-
     const updatedValue = model.value + change;
-    
-    if (this.checkParallelCableValid(updatedValue, opts)) {
 
-      this.cableFacade.updateGroupingValidationErrors(
-        true,
-        CableParallelCablesUi.validationGroup,
-        model.name
-      );
+    if (this.checkParallelCableValid(updatedValue, opts)) {
+      this.cableFacade.updateGroupingValidationErrors(true, CableParallelCablesUi.validationGroup, model.name);
 
       this.cableFacade.updateParallelCable(updatedValue);
     }
-    
+
     this.isParallelCableValid = true;
   }
-  
+
   onAddNoParallelCables(model: NgModel, opts: NumberOptions): void {
     this.updateNoParallelCables(model, 1, opts);
   }
-  
+
   onRemoveNoParallelCables(model: NgModel, opts: NumberOptions): void {
     this.updateNoParallelCables(model, -1, opts);
   }
 
   onNoParallelCableEditing(model: NgModel, opts: NumberOptions): void {
- 
     const isValid = this.checkParallelCableValid(model.value, opts);
 
-    this.cableFacade.updateGroupingValidationErrors(
-      isValid,
-      CableParallelCablesUi.validationGroup,
-      model.name
-    );
+    this.cableFacade.updateGroupingValidationErrors(isValid, CableParallelCablesUi.validationGroup, model.name);
   }
 
   onNoParallelCableEditComplete(noParallelCables: number | null, opts: NumberOptions): void {
- 
     const isValid = this.checkParallelCableValid(noParallelCables, opts);
-    
-    if(this.applyService.mouseOverApplyState) {
+
+    if (this.applyService.mouseOverApplyState) {
       this.applyService.applyAfterChangeState = true;
     }
- 
-    if ((noParallelCables !== null) && isValid) {
+
+    if (noParallelCables !== null && isValid) {
       this.cableFacade.updateParallelCable(noParallelCables);
     }
   }

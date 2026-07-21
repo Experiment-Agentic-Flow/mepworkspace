@@ -44,9 +44,9 @@ describe('SysQueGaugeService', () => {
   it('should retrieve the SysQue Connect fitting variables', async () => {
     const fittingVariables = ['variable1', 'variable2'];
     const spy = jest.spyOn(messageHandler, 'sendRequestAsync').mockResolvedValue(fittingVariables);
-  
+
     const result = await service.getSysQueConnectFittingVariables();
-  
+
     expect(spy).toHaveBeenCalledWith(GlobalConstants.GetSysQueConnectFittingVariables);
     expect(result).toEqual(fittingVariables);
   });

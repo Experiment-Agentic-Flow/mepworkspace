@@ -14,10 +14,7 @@ import { ExportService } from '@hcworkspace/shared/estimating/graphical-takeoff/
   providedIn: 'root',
 })
 export class SharedEstimatingGraphicalTakeoffFeatureApiService implements SharedEstimatingGraphicalTakeoffFeatureApi {
-
-  constructor(
-    private exportService: ExportService
-  ) {}
+  constructor(private exportService: ExportService) {}
 
   exportOverlays(drawingOverlays: DrawingOverlay[]): Promise<void> {
     return this.exportService.exportOverlays(drawingOverlays);

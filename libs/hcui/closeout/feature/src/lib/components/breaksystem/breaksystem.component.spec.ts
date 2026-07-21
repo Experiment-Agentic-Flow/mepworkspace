@@ -41,7 +41,7 @@ describe('BreaksystemComponent', () => {
       totalLaborFactor: 0,
       totalLaborHours: 0,
     };
-    
+
     closeoutFacade = MockService(CloseoutFacade);
     closeoutFacade.breakdown$ = of(dummyPayload);
 
@@ -58,8 +58,10 @@ describe('BreaksystemComponent', () => {
         }),
         TranslocoLocaleModule,
       ],
-      providers: [{ provide: CloseoutFacade, useValue: closeoutFacade }, provideTranslocoLocale(),
-        provideZoneChangeDetection()
+      providers: [
+        { provide: CloseoutFacade, useValue: closeoutFacade },
+        provideTranslocoLocale(),
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 

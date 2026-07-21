@@ -16,12 +16,15 @@ import { GroupSortRowComponent } from '../group-sort-row/group-sort-row.componen
   selector: 'twineworkspace-group-sort-panel',
   templateUrl: './group-sort-panel.component.html',
   styleUrls: ['./group-sort-panel.component.scss'],
-  imports: [TranslocoDirective, ClickOnEnterOrSpaceDirective, NgClass, EmptyStateComponent, GroupSortRowComponent]
+  imports: [TranslocoDirective, ClickOnEnterOrSpaceDirective, NgClass, EmptyStateComponent, GroupSortRowComponent],
 })
 export class GroupSortPanelComponent implements AfterViewChecked {
-
   // Callers (like EstimateComponent) must set it
-  @Input() createGroupOrSortHeadingTotals: (selectedField: FieldInfo | ViewSortInfo, transloco: TranslocoService, isGrouping?: boolean) => any;
+  @Input() createGroupOrSortHeadingTotals: (
+    selectedField: FieldInfo | ViewSortInfo,
+    transloco: TranslocoService,
+    isGrouping?: boolean
+  ) => any;
 
   @Input('allViewSortInfo') set setAllViewSortInfo(value: ViewSortInfo[]) {
     //On View changes, the Sort/Group should be refreshed
@@ -30,7 +33,7 @@ export class GroupSortPanelComponent implements AfterViewChecked {
 
   @Input('deleteSortedChip') set setDeleteSortedChip(value: EditingViewSortInfo) {
     if (value) {
-      this.allEditingViewSortInfo.remove(value)
+      this.allEditingViewSortInfo.remove(value);
     }
   }
 
@@ -40,7 +43,7 @@ export class GroupSortPanelComponent implements AfterViewChecked {
   @Input('isActive') set isActive(newActiveState: boolean) {
     // if activating, set focus and clear empty row
     if (newActiveState && newActiveState !== this.isActiveState) {
-      this.allEditingViewSortInfo = this.allEditingViewSortInfo.filter(entry => !entry.isNewSortRow);
+      this.allEditingViewSortInfo = this.allEditingViewSortInfo.filter((entry) => !entry.isNewSortRow);
 
       this.focusHelper.requestFocusOnId('addNewSortButton');
     }
@@ -73,8 +76,8 @@ export class GroupSortPanelComponent implements AfterViewChecked {
   }
 
   languageChanged() {
-    this.emptyStateData.title = this.translation.translate("sortingPanel.noSortApplied");
-    this.emptyStateData.innerText = this.translation.translate("sortingPanel.messageToAddSort");
+    this.emptyStateData.title = this.translation.translate('sortingPanel.noSortApplied');
+    this.emptyStateData.innerText = this.translation.translate('sortingPanel.messageToAddSort');
   }
 
   ngAfterViewChecked() {
@@ -86,14 +89,18 @@ export class GroupSortPanelComponent implements AfterViewChecked {
   }
 
   get hasNewSortRow(): boolean {
-    return this.allEditingViewSortInfo.some(
-      sortItem => sortItem.isNewSortRow
-    );
+    return this.allEditingViewSortInfo.some((sortItem) => sortItem.isNewSortRow);
   }
 
   addNewSortRow() {
     if (!this.disabled && !this.hasNewSortRow) {
-      const viewSortInfo = new ViewSortInfo(this.recTypeId, this.selectedViewId, this.descriptionOrNameField, DataType.String, GroupMode.HeadTotals);
+      const viewSortInfo = new ViewSortInfo(
+        this.recTypeId,
+        this.selectedViewId,
+        this.descriptionOrNameField,
+        DataType.String,
+        GroupMode.HeadTotals
+      );
 
       const editingViewSortInfo = EditingViewSortInfo.fromViewSortInfo(viewSortInfo);
       this.allEditingViewSortInfo = [...this.allEditingViewSortInfo, editingViewSortInfo];
@@ -102,7 +109,11 @@ export class GroupSortPanelComponent implements AfterViewChecked {
       editingViewSortInfo.isRowSelected = true;
 
       setTimeout(() => {
-        if (editingViewSortInfo.fieldComboBox && editingViewSortInfo.fieldComboBox && editingViewSortInfo.fieldComboBox.fieldListButton) {
+        if (
+          editingViewSortInfo.fieldComboBox &&
+          editingViewSortInfo.fieldComboBox &&
+          editingViewSortInfo.fieldComboBox.fieldListButton
+        ) {
           editingViewSortInfo.fieldComboBox.fieldListButton.input.nativeElement.focus();
         }
 
@@ -115,31 +126,35 @@ export class GroupSortPanelComponent implements AfterViewChecked {
   }
 
   updateSortRow(editingViewSortInfo: EditingViewSortInfo) {
-    let index = this.allEditingViewSortInfo.findIndex(x => x.viewSortInfo.fieldDisplayName === editingViewSortInfo.viewSortInfo.fieldDisplayName && x.id === editingViewSortInfo.id)
+    let index = this.allEditingViewSortInfo.findIndex(
+      (x) =>
+        x.viewSortInfo.fieldDisplayName === editingViewSortInfo.viewSortInfo.fieldDisplayName &&
+        x.id === editingViewSortInfo.id
+    );
     if (index === -1) {
-      index = this.allEditingViewSortInfo.findIndex(x => x.isNewSortRow === true);
+      index = this.allEditingViewSortInfo.findIndex((x) => x.isNewSortRow === true);
     }
     this.allEditingViewSortInfo[index] = editingViewSortInfo;
     //Remove the empty data
-    const allSortInfo = this.allEditingViewSortInfo.filter(entry=> !entry.isNewSortRow);
-    const viewSortInfo: ViewSortInfo[] = allSortInfo.map(x => x.viewSortInfo);
+    const allSortInfo = this.allEditingViewSortInfo.filter((entry) => !entry.isNewSortRow);
+    const viewSortInfo: ViewSortInfo[] = allSortInfo.map((x) => x.viewSortInfo);
     this.onViewSortInfoUpdate.emit(viewSortInfo);
     this.emitChipDetails();
   }
 
   emitChipDetails() {
-    this.allEditingViewSortInfo.forEach(sortInfo => {
+    this.allEditingViewSortInfo.forEach((sortInfo) => {
       if (!sortInfo.isNewSortRow) {
         sortInfo.name = sortInfo.viewSortInfo.fieldDisplayName;
         this.onEditingViewSortInfo.emit(sortInfo);
       }
-    })
+    });
   }
 
-  loadSortGroupDetails(list : ViewSortInfo[]) {
+  loadSortGroupDetails(list: ViewSortInfo[]) {
     this.allEditingViewSortInfo = [];
     if (list) {
-      this.allEditingViewSortInfo = list.map(entry => {
+      this.allEditingViewSortInfo = list.map((entry) => {
         const viewSort = EditingViewSortInfo.fromViewSortInfo(entry);
         viewSort.id = Guid.create().toString();
         return viewSort;

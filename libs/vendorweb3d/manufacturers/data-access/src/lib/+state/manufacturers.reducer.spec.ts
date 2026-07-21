@@ -16,7 +16,7 @@ describe('Manufacturers Reducer', () => {
           pageNumber: null,
           pageSize: null,
         },
-        loading: false
+        loading: false,
       },
       action
     );
@@ -50,7 +50,7 @@ describe('Manufacturers Reducer', () => {
           pageNumber: null,
           pageSize: null,
         },
-        loading: false
+        loading: false,
       };
 
       const action = ManufacturersActions.updateManufecturersState({ restoredState });

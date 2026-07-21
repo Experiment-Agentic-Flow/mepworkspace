@@ -16,11 +16,9 @@ describe('SysquePdfLocationComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [SysquePdfLocationComponent, MockComponent(DxButtonComponent)],
-      imports: [ CommonModule ],
-      schemas: [ CUSTOM_ELEMENTS_SCHEMA ],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      imports: [CommonModule],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 

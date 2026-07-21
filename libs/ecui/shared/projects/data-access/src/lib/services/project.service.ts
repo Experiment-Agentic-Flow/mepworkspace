@@ -7,10 +7,13 @@ import { ProjectConfig } from '../config/project.config';
 import { CrudService } from '@hcworkspace/ecui/utils-common';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class ProjectService extends CrudService {
-  constructor(http: HttpClient, @Inject(ProjectConfig) public env: ProjectConfig) {
+  constructor(
+    http: HttpClient,
+    @Inject(ProjectConfig) public env: ProjectConfig
+  ) {
     // It's defined in apps\ecui\src\environments\environment.ts, w/ real URI (like http://localhost:49792) or fake one (api/costlibraries).
     super(env.projectURI, 'projects', http);
   }
@@ -29,7 +32,7 @@ export class ProjectService extends CrudService {
   }
 
   getConnectLicenses(): Observable<any[]> {
-    return this.getRequest<any[]>("connectlicenses");
+    return this.getRequest<any[]>('connectlicenses');
   }
 
   create(formData: FormData): Observable<ProjectDto> {

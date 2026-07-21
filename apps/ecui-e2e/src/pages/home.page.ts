@@ -17,7 +17,7 @@ export class HomePage extends BasePage {
 
   constructor(
     page: Page,
-    private readonly automationLogin = false,
+    private readonly automationLogin = false
   ) {
     super(page);
     this.content = page.locator('#content');

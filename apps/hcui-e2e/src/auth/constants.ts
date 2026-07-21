@@ -1,4 +1,4 @@
-import * as path from "path";
+import * as path from 'path';
 
 /**
  * Absolute path to the saved Cognito session file for the default ProjectOwner

@@ -77,7 +77,7 @@ describe('TakeoffAssemblyToReplaceGridColumnDefinition', () => {
       it('should return "Count" for "C" assembly type', () => {
         const definitions = TestBed.inject(TakeoffAssemblyToReplaceGridColumnDefinition);
         const customizeText = definitions.takeoffType.customizeText;
-        
+
         const result = customizeText.call({} as any, { value: AssemblyType.Count });
         expect(result).toBe('estimateTakeoffFeature.replaceAssembly.grid.count');
       });
@@ -85,7 +85,7 @@ describe('TakeoffAssemblyToReplaceGridColumnDefinition', () => {
       it('should return "Length" for "L" assembly type', () => {
         const definitions = TestBed.inject(TakeoffAssemblyToReplaceGridColumnDefinition);
         const customizeText = definitions.takeoffType.customizeText;
-        
+
         const result = customizeText.call({} as any, { value: AssemblyType.Length });
         expect(result).toBe('estimateTakeoffFeature.replaceAssembly.grid.length');
       });
@@ -93,7 +93,7 @@ describe('TakeoffAssemblyToReplaceGridColumnDefinition', () => {
       it('should return "Length & Count" for "LnC" assembly type', () => {
         const definitions = TestBed.inject(TakeoffAssemblyToReplaceGridColumnDefinition);
         const customizeText = definitions.takeoffType.customizeText;
-        
+
         const result = customizeText.call({} as any, { value: AssemblyType.LengthAndCount });
         expect(result).toBe('estimateTakeoffFeature.replaceAssembly.grid.lengthAndCount');
       });
@@ -101,7 +101,7 @@ describe('TakeoffAssemblyToReplaceGridColumnDefinition', () => {
       it('should return the original value for unknown assembly type', () => {
         const definitions = TestBed.inject(TakeoffAssemblyToReplaceGridColumnDefinition);
         const customizeText = definitions.takeoffType.customizeText;
-        
+
         const result = customizeText.call({} as any, { value: 'UNKNOWN' });
         expect(result).toBe('UNKNOWN');
       });
@@ -109,7 +109,7 @@ describe('TakeoffAssemblyToReplaceGridColumnDefinition', () => {
       it('should return empty string for null or undefined value', () => {
         const definitions = TestBed.inject(TakeoffAssemblyToReplaceGridColumnDefinition);
         const customizeText = definitions.takeoffType.customizeText;
-        
+
         expect(customizeText.call({} as any, { value: null })).toBe('');
         expect(customizeText.call({} as any, { value: undefined })).toBe('');
       });

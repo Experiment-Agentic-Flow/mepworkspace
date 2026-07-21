@@ -48,14 +48,14 @@ describe(ViewManagerComponent.name, () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
         UiCommonModule,
       ],
       providers: [
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: UserAppSettingManager, useFactory: () => userAppSettingManagerStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -69,7 +69,8 @@ describe(ViewManagerComponent.name, () => {
   });
 
   describe('component creation', () => {
-    it('should create', () => { // COVERAGE_ONLY
+    it('should create', () => {
+      // COVERAGE_ONLY
       expect(component).toBeTruthy();
     });
   });
@@ -79,7 +80,9 @@ describe(ViewManagerComponent.name, () => {
       const pinnedViews = [{ type: ViewInfoType.TrimbleSupplied, name: 'All Details' }];
 
       const userAppSettingManager = TestBed.inject(UserAppSettingManager);
-      const spy = jest.spyOn(userAppSettingManager, 'getSettingByKeys').mockReturnValue(of({ pinnedViews: pinnedViews}) as any);
+      const spy = jest
+        .spyOn(userAppSettingManager, 'getSettingByKeys')
+        .mockReturnValue(of({ pinnedViews: pinnedViews }) as any);
 
       component.ngOnInit();
       testNgOnChange();
@@ -355,7 +358,10 @@ describe(ViewManagerComponent.name, () => {
       component.onKeyDownSubMenu({ key: KeyboardEventKey.Tab, stopImmediatePropagation: () => {} } as KeyboardEvent);
       expect(document.activeElement.id !== '').toBeTruthy();
 
-      component.onKeyDownSubMenu({ key: KeyboardEventKey.ArrowUp, stopImmediatePropagation: () => {} } as KeyboardEvent);
+      component.onKeyDownSubMenu({
+        key: KeyboardEventKey.ArrowUp,
+        stopImmediatePropagation: () => {},
+      } as KeyboardEvent);
       expect(document.getElementById('manage-view').focus).toBeTruthy();
     });
   });
@@ -387,7 +393,10 @@ describe(ViewManagerComponent.name, () => {
     it('should navigate focus from search input using arrow keys when searching', () => {
       document.activeElement.id = 'search-input';
       component.isSearching = true;
-      component.onKeyDownSearch({ key: KeyboardEventKey.ArrowDown, stopImmediatePropagation: () => {} } as KeyboardEvent);
+      component.onKeyDownSearch({
+        key: KeyboardEventKey.ArrowDown,
+        stopImmediatePropagation: () => {},
+      } as KeyboardEvent);
       expect(document.activeElement.id !== '').toBeTruthy();
 
       component.onKeyDownSearch({ key: KeyboardEventKey.ArrowUp, stopImmediatePropagation: () => {} } as KeyboardEvent);
@@ -401,7 +410,10 @@ describe(ViewManagerComponent.name, () => {
     it('should navigate to list when not searching and ArrowDown is pressed', () => {
       document.activeElement.id = 'search';
       component.isSearching = false;
-      component.onKeyDownSearch({ key: KeyboardEventKey.ArrowDown, stopImmediatePropagation: () => {} } as KeyboardEvent);
+      component.onKeyDownSearch({
+        key: KeyboardEventKey.ArrowDown,
+        stopImmediatePropagation: () => {},
+      } as KeyboardEvent);
       expect(document.activeElement.id !== '').toBeTruthy();
     });
   });

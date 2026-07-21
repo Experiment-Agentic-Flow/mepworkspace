@@ -1,4 +1,4 @@
 export enum AssemblyClassification {
-    group = 'group',
-    subGroup = 'subgroup',
-  }
+  group = 'group',
+  subGroup = 'subgroup',
+}

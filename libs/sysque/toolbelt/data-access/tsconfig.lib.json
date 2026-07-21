@@ -8,5 +8,10 @@
     "types": []
   },
   "exclude": ["src/**/*.spec.ts", "src/test-setup.ts", "jest.config.ts", "src/**/*.test.ts"],
-  "include": ["src/**/*.ts", "../feature/src/lib/models/rotate-element-direction.ts", "../feature/src/lib/models/about-info.ts", "../feature/src/lib/models/tool-item-group.ts"]
+  "include": [
+    "src/**/*.ts",
+    "../feature/src/lib/models/rotate-element-direction.ts",
+    "../feature/src/lib/models/about-info.ts",
+    "../feature/src/lib/models/tool-item-group.ts"
+  ]
 }

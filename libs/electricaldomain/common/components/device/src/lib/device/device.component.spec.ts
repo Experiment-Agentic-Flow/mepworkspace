@@ -11,7 +11,7 @@ import { DeviceComponent } from './device.component';
 import { EVENT_ED_PD_EDITOR } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 
 jest.mock('@hcworkspace/shared/platform/gainsight/util', () => ({
-  AptrinsicService: jest.fn().mockImplementation(() => ({}))
+  AptrinsicService: jest.fn().mockImplementation(() => ({})),
 }));
 
 describe('DeviceComponent', () => {
@@ -19,28 +19,31 @@ describe('DeviceComponent', () => {
   let fixture: ComponentFixture<DeviceComponent>;
   let navigationService: ProtectivedeviceSelectorNavigationService;
   let protectivedeviceFacadeStub: Partial<ProtectivedeviceFacade>;
-  let aptrinsicService : jest.Mocked<AptrinsicService>;
+  let aptrinsicService: jest.Mocked<AptrinsicService>;
 
   beforeEach(async () => {
     protectivedeviceFacadeStub = {
-      updateIsExemptFromEarthFaultSelectivityChecks: jest.fn()
+      updateIsExemptFromEarthFaultSelectivityChecks: jest.fn(),
     };
     aptrinsicService = {
       aptrinsicTrack: jest.fn(),
     } as unknown as jest.Mocked<AptrinsicService>;
 
     await TestBed.configureTestingModule({
-      imports: [DeviceComponent,
+      imports: [
+        DeviceComponent,
         RouterModule.forRoot([]),
         TranslocoTestingModule.forRoot({
-          langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }
+          langs: { en: {} },
+          translocoConfig: { availableLangs: ['en'], defaultLang: 'en' },
         }),
       ],
-      providers: [ProtectivedeviceSelectorNavigationService,
+      providers: [
+        ProtectivedeviceSelectorNavigationService,
         provideZoneChangeDetection(),
         { provide: ProtectivedeviceFacade, useValue: protectivedeviceFacadeStub },
-        { provide: AptrinsicService, useValue: aptrinsicService }
-      ]
+        { provide: AptrinsicService, useValue: aptrinsicService },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(DeviceComponent);
@@ -49,7 +52,7 @@ describe('DeviceComponent', () => {
 
     fixture.detectChanges();
   });
-  
+
   afterEach(() => {
     jest.clearAllMocks();
   });
@@ -61,7 +64,7 @@ describe('DeviceComponent', () => {
   it('should call updateShowSpinner by means of effect when signal isDeviceAdded changed its value', () => {
     // Explanation for why we use component as any:
     // Short story: Access the private method (updateShowSpinner) directly using type assertions
-    // Long story: (component as any) tells TypeScript to treat component as an object of type any. 
+    // Long story: (component as any) tells TypeScript to treat component as an object of type any.
     // This allows us to bypass TypeScript's access control checks and access private properties and methods.
     const updateShowSpinnerSpy = jest.spyOn(component as any, 'updateShowSpinner');
 
@@ -69,7 +72,7 @@ describe('DeviceComponent', () => {
     (component as any).isDeviceAdded.set(!(component as any).isDeviceAdded());
 
     // Short story: Trigger change detection to ensure the effect is executed
-    // Long story: Trigger Angular's change detection mechanism and ensure that the component reacts to the change. 
+    // Long story: Trigger Angular's change detection mechanism and ensure that the component reacts to the change.
     // This is necessary because Angular's change detection does not automatically run after every property change;
     // it needs to be explicitly triggered.
     fixture.detectChanges();
@@ -90,12 +93,12 @@ describe('DeviceComponent', () => {
 
   it('should showDevice', () => {
     let showDevice = component.showDevice();
-    // isDeviceMandatory is undefined;  
+    // isDeviceMandatory is undefined;
     expect(showDevice).toBe(false);
 
     component.isDeviceMandatory = true;
     showDevice = component.showDevice();
-    // device is undefined;  
+    // device is undefined;
     expect(showDevice).toBe(false);
 
     component.device = {} as ProtectiveDevice;
@@ -111,7 +114,7 @@ describe('DeviceComponent', () => {
     const removeDevice = jest.spyOn(component.removeDevice, 'emit');
 
     component.switchClickOnOff(true);
-    
+
     expect((component as any).isDeviceAdded()).toBe(true);
     expect(addDevice).toHaveBeenCalledWith(deviceType);
     expect(removeDevice).not.toHaveBeenCalled();
@@ -244,14 +247,14 @@ describe('DeviceComponent', () => {
     // Unit tests for showingDeviceDetailsIsRequired are already present, so we can mock it here.
     jest.spyOn(component as any, 'showingDeviceDetailsIsRequired').mockReturnValue(true);
     // Unit tests for getDeviceName are already present, so we can mock it here.
-    jest.spyOn(component, 'getDeviceName').mockReturnValue("M1 F1 T1 P1 42 A");
+    jest.spyOn(component, 'getDeviceName').mockReturnValue('M1 F1 T1 P1 42 A');
     (component as any).showSpinner = true;
     let showDeviceDetails = component.showDeviceDetails();
     expect(showDeviceDetails).toBe(true);
     expect((component as any).showSpinner).toBe(false);
 
     (component as any).showSpinner = true;
-    jest.spyOn(component, 'getDeviceName').mockReturnValue("");
+    jest.spyOn(component, 'getDeviceName').mockReturnValue('');
     showDeviceDetails = component.showDeviceDetails();
     expect(showDeviceDetails).toBe(false);
     expect((component as any).showSpinner).toBe(true);
@@ -261,11 +264,11 @@ describe('DeviceComponent', () => {
     // Unit tests for showingDeviceDetailsIsRequired are already present, so we can mock it here.
     jest.spyOn(component as any, 'showingDeviceDetailsIsRequired').mockReturnValue(true);
     // Unit tests for getDeviceName are already present, so we can mock it here.
-    jest.spyOn(component, 'getDeviceName').mockReturnValue("");
+    jest.spyOn(component, 'getDeviceName').mockReturnValue('');
     let shouldShowSpinner = (component as any).shouldShowSpinner();
     expect(shouldShowSpinner).toBe(true);
 
-    jest.spyOn(component, 'getDeviceName').mockReturnValue("M1 F1 T1 P1 42 A");
+    jest.spyOn(component, 'getDeviceName').mockReturnValue('M1 F1 T1 P1 42 A');
     shouldShowSpinner = (component as any).shouldShowSpinner();
     expect(shouldShowSpinner).toBe(false);
   });
@@ -360,20 +363,20 @@ describe('DeviceComponent', () => {
 
   it('should getDeviceName', () => {
     component.device = {
-      manufacturer: "M1",
-      family: "F1",
-      type: "T1",
-      protection: "P1",
+      manufacturer: 'M1',
+      family: 'F1',
+      type: 'T1',
+      protection: 'P1',
       rating: 42,
-      isAutoRating: false
+      isAutoRating: false,
     } as ProtectiveDevice;
     let deviceName = component.getDeviceName();
-    let deviceNameFromCommon = getDeviceName(component.device, "common.device.auto");
+    let deviceNameFromCommon = getDeviceName(component.device, 'common.device.auto');
     expect(deviceName).toBe(deviceNameFromCommon);
 
     component.device.isAutoRating = true;
     deviceName = component.getDeviceName();
-    deviceNameFromCommon = getDeviceName(component.device, "common.device.auto");
+    deviceNameFromCommon = getDeviceName(component.device, 'common.device.auto');
     expect(deviceName).toBe(deviceNameFromCommon);
   });
 
@@ -381,7 +384,9 @@ describe('DeviceComponent', () => {
     component.deviceType = CircuitProtectionDeviceType.Ocpd;
     component.changeDevice();
     expect(navigationService.deviceType).toBe(component.deviceType);
-    expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_PD_EDITOR, { ChangeDeviceClicked: 'Clicked'});
+    expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_PD_EDITOR, {
+      ChangeDeviceClicked: 'Clicked',
+    });
   });
 
   describe('device input setter/getter', () => {
@@ -446,12 +451,12 @@ describe('DeviceComponent', () => {
       component.deviceType = deviceType;
       component.calculatedNominalRating = 42;
       component.device = {
-        manufacturer: "M1",
-        family: "F1",
-        type: "T1",
-        protection: "P1",
+        manufacturer: 'M1',
+        family: 'F1',
+        type: 'T1',
+        protection: 'P1',
         rating: 99,
-        isAutoRating: false
+        isAutoRating: false,
       } as ProtectiveDevice;
       const emitSpy = jest.spyOn(component.updateIsExemptFromEarthFaultSelectivityChecks, 'emit');
 
@@ -461,7 +466,7 @@ describe('DeviceComponent', () => {
       expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(
         EVENT_ED_PD_EDITOR,
         expect.objectContaining({
-          SelectedRCD: expect.stringContaining('M1 F1 T1 P1')
+          SelectedRCD: expect.stringContaining('M1 F1 T1 P1'),
         })
       );
     });
@@ -471,12 +476,12 @@ describe('DeviceComponent', () => {
       component.deviceType = deviceType;
       component.calculatedNominalRating = 123;
       component.device = {
-        manufacturer: "M2",
-        family: "F2",
-        type: "T2",
-        protection: "P2",
+        manufacturer: 'M2',
+        family: 'F2',
+        type: 'T2',
+        protection: 'P2',
         rating: 88,
-        isAutoRating: true
+        isAutoRating: true,
       } as ProtectiveDevice;
       const emitSpy = jest.spyOn(component.updateIsExemptFromEarthFaultSelectivityChecks, 'emit');
 

@@ -10,5 +10,10 @@
     "isolatedModules": true
   },
   "files": ["src/test.ts"],
-  "include": ["**/*.spec.ts", "**/*.test.ts", "**/*.d.ts", "../../../closeout/feature/src/lib/guards/reports.guard.spec.ts"]
+  "include": [
+    "**/*.spec.ts",
+    "**/*.test.ts",
+    "**/*.d.ts",
+    "../../../closeout/feature/src/lib/guards/reports.guard.spec.ts"
+  ]
 }

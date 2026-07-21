@@ -16,11 +16,11 @@ describe('AccessForbiddenComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
       ],
       declarations: [AccessForbiddenComponent],
-      providers: []
+      providers: [],
     }).compileComponents();
 
     utilityService = TestBed.inject(UtilityService);
@@ -31,7 +31,8 @@ describe('AccessForbiddenComponent', () => {
   });
 
   describe('component creation', () => {
-    it('should create', () => { // COVERAGE_ONLY
+    it('should create', () => {
+      // COVERAGE_ONLY
       fixture.detectChanges();
       expect(component).toBeTruthy();
     });

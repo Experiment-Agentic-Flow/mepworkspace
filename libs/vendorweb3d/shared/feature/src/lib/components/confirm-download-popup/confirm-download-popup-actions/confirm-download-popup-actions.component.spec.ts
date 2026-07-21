@@ -12,9 +12,7 @@ describe('ConfirmDownloadPopupActionsComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [ConfirmDownloadPopupActionsComponent],
       imports: [DxButtonModule],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ConfirmDownloadPopupActionsComponent);
@@ -26,7 +24,6 @@ describe('ConfirmDownloadPopupActionsComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  
   it('should emit cancel event when cancelAction() is called', () => {
     const cancelEmitSpy = jest.spyOn(component.cancel, 'emit');
 

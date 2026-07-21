@@ -188,7 +188,7 @@ export class AssembliesTabComponent implements OnInit {
           void this.onCancelCreate();
         }
       },
-      { allowSignalWrites: true },
+      { allowSignalWrites: true }
     );
 
     // React to external creation-mode exits (e.g. breadcrumb Close button).
@@ -366,11 +366,7 @@ export class AssembliesTabComponent implements OnInit {
     this.viewerStateMachine.exitAssemblyCreation();
     this.viewerStateMachine.setAssignedElementIds(new Set());
 
-    void this.viewerStateMachine.applyVisualRules(
-      this.viewerIntegration,
-      this.allAssemblies(),
-      this.allWorkPackages()
-    );
+    void this.viewerStateMachine.applyVisualRules(this.viewerIntegration, this.allAssemblies(), this.allWorkPackages());
 
     // US-10.8: restore selection from before edit
     if (restoreSelection !== null) {

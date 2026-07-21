@@ -10,19 +10,21 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 @Injectable()
 export class EstimateAssembliesTakeoffEffects {
-
   private estimatesApi = inject(EstimatesApi);
   constructor(
     private actions$: Actions,
     private assemblyTakeoffService: AssemblyTakeoffService,
-    private assemblyMapperService: AssemblyMapperService,
+    private assemblyMapperService: AssemblyMapperService
   ) {}
 
   loadingAssembly$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateAssembliesTakeoffContainerAction.assemblySelectedForTakeoff),
       map((action) => {
-        return CoreTakeoffAction.contentLoading({ catalog: action.assemblyData.catalog, itemId: action.assemblyData.itemId });
+        return CoreTakeoffAction.contentLoading({
+          catalog: action.assemblyData.catalog,
+          itemId: action.assemblyData.itemId,
+        });
       })
     )
   );
@@ -31,15 +33,17 @@ export class EstimateAssembliesTakeoffEffects {
     this.actions$.pipe(
       ofType(EstimateAssembliesTakeoffContainerAction.assemblySelectedForTakeoff),
       concatMap((action) =>
-        this.assemblyTakeoffService.getAssemblyDefinition(this.estimatesApi.selectedEstimateId(), action.assemblyData.itemId).pipe(
-          map((assemblyDefinition) => {
-            const assembly = this.assemblyMapperService.mapDefinitionToAssembly(assemblyDefinition);
-            return AssemblyAction.assemblyLoaded({ assembly: assembly });
-          }),
-          catchError((error) => {
-            return of(CoreTakeoffAction.contentLoadingFailure({ error }));
-          })
-        )
+        this.assemblyTakeoffService
+          .getAssemblyDefinition(this.estimatesApi.selectedEstimateId(), action.assemblyData.itemId)
+          .pipe(
+            map((assemblyDefinition) => {
+              const assembly = this.assemblyMapperService.mapDefinitionToAssembly(assemblyDefinition);
+              return AssemblyAction.assemblyLoaded({ assembly: assembly });
+            }),
+            catchError((error) => {
+              return of(CoreTakeoffAction.contentLoadingFailure({ error }));
+            })
+          )
       )
     )
   );

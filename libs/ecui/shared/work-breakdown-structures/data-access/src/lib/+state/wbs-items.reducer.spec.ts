@@ -1,10 +1,18 @@
-import { WbsItemsLoaded, ClearCreatedWbsItem, ClearUpdatedWbsItem, WbsItemDeleted, WbsItemCreated, WbsItemEdited, ClearWbsItemsState } from './wbs-items.actions';
+import {
+  WbsItemsLoaded,
+  ClearCreatedWbsItem,
+  ClearUpdatedWbsItem,
+  WbsItemDeleted,
+  WbsItemCreated,
+  WbsItemEdited,
+  ClearWbsItemsState,
+} from './wbs-items.actions';
 import { initialStateWbsItems, wbsItemsReducer } from './wbs-items.reducer';
 import { WbsItemsState } from './wbs-items-state.interface';
-import { WbsItemDto} from '../models/dto/wbsitem';
+import { WbsItemDto } from '../models/dto/wbsitem';
 
 describe('WbsItems Reducer', () => {
-  const getWbsItemsId = it => it['id'];
+  const getWbsItemsId = (it) => it['id'];
   let createWbsItems;
 
   beforeEach(() => {
@@ -31,7 +39,7 @@ describe('WbsItems Reducer', () => {
       workBreakDownTypeId,
       lastModified,
       lastModifiedBy,
-      rootWorkBreakDownTypeId
+      rootWorkBreakDownTypeId,
     });
   });
 

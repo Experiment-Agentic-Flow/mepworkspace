@@ -15,7 +15,7 @@ import { CableDataAccessConfig } from './config/cable.config';
     StoreModule.forFeature(fromCable.CABLE_FEATURE_KEY, fromCable.cableReducer),
     EffectsModule.forFeature([CableEffects]),
     BrowserModule,
-    HttpClientModule
+    HttpClientModule,
   ],
   providers: [CableFacade],
 })
@@ -23,7 +23,7 @@ export class ElectricaldomainCableDataAccessModule {
   static forRoot(config: CableDataAccessConfig): ModuleWithProviders<ElectricaldomainCableDataAccessModule> {
     return {
       ngModule: ElectricaldomainCableDataAccessModule,
-      providers: [{ provide: CableDataAccessConfig, useValue: config }]
+      providers: [{ provide: CableDataAccessConfig, useValue: config }],
     };
-}
+  }
 }

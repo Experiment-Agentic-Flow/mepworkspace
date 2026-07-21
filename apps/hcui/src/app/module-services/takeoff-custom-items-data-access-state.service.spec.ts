@@ -5,11 +5,9 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 
-
 describe('TakeoffCustomItemsDataAccessStateService', () => {
-
   const estimatesFacadeStub = MockService(HcuiEstimatesFacade, {
-    selectedEstimateId$: EMPTY
+    selectedEstimateId$: EMPTY,
   });
 
   const mepAuthenticateFacadeStub = MockService(MepAuthenticateFacade, {
@@ -26,8 +24,8 @@ describe('TakeoffCustomItemsDataAccessStateService', () => {
         },
         {
           provide: MepAuthenticateFacade,
-          useFactory: () => mepAuthenticateFacadeStub
-        }
+          useFactory: () => mepAuthenticateFacadeStub,
+        },
       ],
     })
   );
@@ -37,10 +35,10 @@ describe('TakeoffCustomItemsDataAccessStateService', () => {
     hcuiEstimatesFacade.selectedEstimateId$ = of('1');
 
     const service: TakeoffCustomItemsDataAccessStateService = TestBed.inject(TakeoffCustomItemsDataAccessStateService);
-    let result = "0";
-    service.selectedEstimateId$.subscribe(selectedEstimateId => result = selectedEstimateId);
+    let result = '0';
+    service.selectedEstimateId$.subscribe((selectedEstimateId) => (result = selectedEstimateId));
 
-    expect(result).toEqual("1");
+    expect(result).toEqual('1');
   });
 
   it('should set accessToken$ with then token$ from MepAuthenticateFacade', () => {
@@ -48,8 +46,8 @@ describe('TakeoffCustomItemsDataAccessStateService', () => {
     mepAuthenticateFacade.token$ = of('token');
 
     const service: TakeoffCustomItemsDataAccessStateService = TestBed.inject(TakeoffCustomItemsDataAccessStateService);
-    let result = "";
-    service.accessToken$.subscribe(accessToken => result = accessToken);
+    let result = '';
+    service.accessToken$.subscribe((accessToken) => (result = accessToken));
 
     expect(result).toEqual('token');
   });

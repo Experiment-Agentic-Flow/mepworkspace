@@ -38,9 +38,7 @@ describe('PerformanceSettingsComponent', () => {
         DxTabPanelModule,
       ],
       declarations: [PerformanceSettingsComponent],
-      providers: [{ provide: FormBuilder, useFactory: () => formBuilder },
-        provideZoneChangeDetection()
-      ],
+      providers: [{ provide: FormBuilder, useFactory: () => formBuilder }, provideZoneChangeDetection()],
     }).compileComponents();
   });
 

@@ -22,7 +22,7 @@
   "addItemsToBom": {
     "addItemsToBom": "Add Items to BOM",
     "addNewBomTitle": "Add New BOM",
-    "addNewBomLabel":"BOM Name",
+    "addNewBomLabel": "BOM Name",
     "bomDescriptionLabel": "Description",
     "descriptionPlaceholder": "Please add a description",
     "cancel": "Cancel",

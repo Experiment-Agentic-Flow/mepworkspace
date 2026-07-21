@@ -5,7 +5,7 @@ import { TranslocoService } from '@jsverse/transloco';
   selector: 'mep-country-select',
   templateUrl: './country-select.component.html',
   styleUrls: ['./country-select.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class CountrySelectComponent implements OnInit {
   @Input() currentCountry: { code: string; name: any };

@@ -1,4 +1,10 @@
-import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE, PLATFORM_SERVICES_URI, TRIMBLE_CONNECT_ECOM_API_URI_FACTORY, TRIMBLE_ORGANIZER_API_URI_FACTORY } from '@hcworkspace/shared/platform/tokens';
+import {
+  ENVIRONMENT_REGION,
+  ENVIRONMENT_TYPE,
+  PLATFORM_SERVICES_URI,
+  TRIMBLE_CONNECT_ECOM_API_URI_FACTORY,
+  TRIMBLE_ORGANIZER_API_URI_FACTORY,
+} from '@hcworkspace/shared/platform/tokens';
 import { InjectionToken, inject } from '@angular/core';
 
 export const WBS_REFERENCE_DATA_BASE_URI = new InjectionToken<string>('WBS_REFERENCE_DATA_BASE_URI', {
@@ -23,7 +29,7 @@ export const ORGANIZER_URI = new InjectionToken<string>('ORGANIZER_URI', {
     let organizerURI = `${organizerUriFactory(inject(ENVIRONMENT_TYPE), inject(ENVIRONMENT_REGION))}/v1`;
 
     return organizerURI;
-  }
+  },
 });
 
 export const CONNECT_ECOM_URI = new InjectionToken<string>('CONNECT_ECOM_URI', {
@@ -33,5 +39,5 @@ export const CONNECT_ECOM_URI = new InjectionToken<string>('CONNECT_ECOM_URI', {
     const connectEcomURI = `${connectEcomUriFactory(inject(ENVIRONMENT_TYPE))}/v1`;
 
     return connectEcomURI;
-  }
+  },
 });

@@ -29,9 +29,9 @@ const routes: Routes = [
     SysqueToggleButtonModule,
     SysqueDropdownConnectorsModule,
     AlertModule,
-    DxButtonModule
+    DxButtonModule,
   ],
   exports: [JunctionBoxFamilyInformation],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class JunctionBoxFamilyInformationModule {}

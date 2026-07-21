@@ -90,7 +90,7 @@ describe('ProductTileComponent', () => {
         { provide: SxmobileProjectsFacade, useValue: projectsFacadeStub },
         { provide: SxmobileQuickListFacade, useValue: quickListFacadeStub },
         { provide: Router, useValue: routerMock },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 

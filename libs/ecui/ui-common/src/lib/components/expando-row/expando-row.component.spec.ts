@@ -9,13 +9,11 @@ describe(ExpandoRowComponent.name, () => {
   let component: ExpandoRowComponent;
   let fixture: ComponentFixture<ExpandoRowComponent>;
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     jest.resetAllMocks();
     await TestBed.configureTestingModule({
       imports: [BsComboBoxComponent, TextInputErrorComponent, RouterTestingModule],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 
@@ -28,7 +26,8 @@ describe(ExpandoRowComponent.name, () => {
   });
 
   describe('component creation', () => {
-    it('should create', () => { // COVERAGE_ONLY
+    it('should create', () => {
+      // COVERAGE_ONLY
       expect(component).toBeTruthy();
     });
   });

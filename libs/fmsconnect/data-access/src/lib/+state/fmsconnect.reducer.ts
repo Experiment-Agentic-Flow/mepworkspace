@@ -1,4 +1,3 @@
-
 import { createReducer, on, Action } from '@ngrx/store';
 
 import * as FmsconnectActions from './fmsconnect.actions';
@@ -16,10 +15,10 @@ export const initialState: FmsconnectState = {
 
 const fmsconnectReducer = createReducer(
   initialState,
-  on(FmsconnectActions.setExplorerConfig, (state,action) => ({
+  on(FmsconnectActions.setExplorerConfig, (state, action) => ({
     ...state,
-    explorerConfig: action.explorerConfig
-  })),
+    explorerConfig: action.explorerConfig,
+  }))
 );
 
 export const reducer = (state: FmsconnectState | undefined, action: Action) => {

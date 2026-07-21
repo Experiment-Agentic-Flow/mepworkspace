@@ -3,7 +3,7 @@
 #multiSelectDropdownContainer {
   position: relative;
   width: 100%;
-  
+
   .dropdown-content {
     right: 0;
     min-height: auto;
@@ -20,7 +20,7 @@
     #dropdown-items dx-scroll-view {
       max-height: 220px;
       overflow-y: auto;
-    }    
+    }
   }
 
   .dropdown-open {
@@ -56,7 +56,7 @@
       .dx-button-content {
         font-weight: 400;
       }
-      
+
       .dx-button-text {
         direction: ltr;
         overflow: hidden;

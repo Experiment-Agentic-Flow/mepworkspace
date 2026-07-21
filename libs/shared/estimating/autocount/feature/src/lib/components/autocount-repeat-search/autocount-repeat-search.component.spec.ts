@@ -68,7 +68,7 @@ describe('AutocountRepeatSearchComponent', () => {
           provide: PatternUtils,
           useValue: patternUtils,
         },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });

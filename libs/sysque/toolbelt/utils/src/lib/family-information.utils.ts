@@ -49,33 +49,33 @@ export function convertCableTrayStringToSysqueSizeRangeVM(inputString: string): 
   return result;
 }
 
-export function setItem(item: AddFamilyInformationData){
+export function setItem(item: AddFamilyInformationData) {
   let itemToAdd = {} as IFamilyInformationItem;
   Object.assign(itemToAdd, {
-    itemType : item.ItemType,
-    fittingType : item.FittingType,
-    shape : item.Shape,
-    isHanger : item.IsHanger,
-    systemName : item.SystemName,
-    itemPath : decodeURIComponent(item.PathItem),
-    isFromAdd : item.IsFromAdd,
-    category : item.Category,
-    name : item.Name,
-    isFromEdit : item.IsFromEdit,
-    isFromDuplicate : item.IsFromDuplicate,
-    specId : item.SpecId,
-    image : item.Image,
-    manufacturer : item.Manufacturer,
-    sizeRange : item.SizeRange,
-    connectors : item.Connector,
-    bendRadius : item.BendRadius,
-    leadLength : item.LeadLength,
-    leadOutLength : item.LeadOutLength,
-    takeUp : item.TakeUp,
-    id : item.Id,
-    hangerAsFitting: item.HangerAsFitting
-    });
-    return itemToAdd;
+    itemType: item.ItemType,
+    fittingType: item.FittingType,
+    shape: item.Shape,
+    isHanger: item.IsHanger,
+    systemName: item.SystemName,
+    itemPath: decodeURIComponent(item.PathItem),
+    isFromAdd: item.IsFromAdd,
+    category: item.Category,
+    name: item.Name,
+    isFromEdit: item.IsFromEdit,
+    isFromDuplicate: item.IsFromDuplicate,
+    specId: item.SpecId,
+    image: item.Image,
+    manufacturer: item.Manufacturer,
+    sizeRange: item.SizeRange,
+    connectors: item.Connector,
+    bendRadius: item.BendRadius,
+    leadLength: item.LeadLength,
+    leadOutLength: item.LeadOutLength,
+    takeUp: item.TakeUp,
+    id: item.Id,
+    hangerAsFitting: item.HangerAsFitting,
+  });
+  return itemToAdd;
 }
 
 export function convertCableTraySysqueSizeRangeVMToString(sysqueSizeRangeItems: SysqueSizeRangeItemsVM[]): string {
@@ -332,7 +332,7 @@ export function convertHandAndMachineBendStringToSysqueSizeRangeVM(
 
   const isSaddle = offsetType.toLowerCase() !== 'stub machine bend' && offsetType.toLowerCase() !== 'stub hand bend';
   const sizeRanges = input.sizeRange?.split(',');
-  
+
   const bendRadii = input.bendRadius?.split(',');
   const leadLengths = input.leadLength?.split(',');
   const leadOutLengths = input.leadOutLength?.split(',');

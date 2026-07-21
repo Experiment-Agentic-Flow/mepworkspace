@@ -13,6 +13,6 @@ import { CableTrayModule } from './cable-tray';
   declarations: [AnnotationSettingsTabComponent],
   imports: [CommonModule, SysqueTabModule, ConduitSettingsModule, CableTrayModule],
   exports: [AnnotationSettingsTabComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class AnnotationSettingsTabModule {}

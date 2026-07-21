@@ -1,14 +1,8 @@
-<fabui-modal
-  [visible]="visible()"
-  title="Release to Shop"
-  width="560px"
-  maxHeight="80vh"
-  (closed)="onCancel()"
->
+<fabui-modal [visible]="visible()" title="Release to Shop" width="560px" maxHeight="80vh" (closed)="onCancel()">
   <div class="modal-content">
     <p class="intro-text">
-      Work packages will be released to the shop and routed to work areas using your routing rules. Packages with no matching tag or
-      material will appear in <strong>Unassigned</strong>.
+      Work packages will be released to the shop and routed to work areas using your routing rules. Packages with no
+      matching tag or material will appear in <strong>Unassigned</strong>.
     </p>
 
     <div class="summary-section">
@@ -108,7 +102,12 @@
           @for (pkg of skippedPackages(); track pkg.id) {
             <li class="skipped-packages-list__row">
               @if (pkg.isReleasedToShop) {
-                <modus-wc-icon name="warehouse" decorative size="sm" class="skipped-packages-list__icon"></modus-wc-icon>
+                <modus-wc-icon
+                  name="warehouse"
+                  decorative
+                  size="sm"
+                  class="skipped-packages-list__icon"
+                ></modus-wc-icon>
               } @else {
                 <modus-wc-icon name="schedule" decorative size="sm" class="skipped-packages-list__icon"></modus-wc-icon>
               }

@@ -23,15 +23,15 @@ export class SysQueGaugeFacade implements ISysQueGaugeFacade {
     private gaugeService: SysQueGaugeService,
     private localStorageService: LocalStorageService,
     private stateMangerService: SystemStateManager
-  ) {}  
+  ) {}
 
   public getSelectedSystemName(): string {
     return this.localStorageService.getStorage(GlobalConstants.SELECTED_SYSTEM_NAME);
-  } 
+  }
 
   public updateDockableState(state: SysqueElectricalState): void {
     this.stateMangerService.setDockedState(state);
-  }  
+  }
 
   /**
    * Retrieves the SysQue connect fitting variables.
@@ -49,7 +49,7 @@ export class SysQueGaugeFacade implements ISysQueGaugeFacade {
    */
   public updateLocalStorage(key: string, value: any): void {
     this.localStorageService.updateDispatchLocalStorage(key, value);
-  }  
+  }
 
   /**
    * Retrieves the current system state from the local storage.

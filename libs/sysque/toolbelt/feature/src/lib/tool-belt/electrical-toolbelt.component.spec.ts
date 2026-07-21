@@ -9,7 +9,7 @@ import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/cor
 import { RotateElementDirection } from '../models/rotate-element-direction';
 import {
   IToolbeltFacade,
-  TOOLBELT_FACADE_TOKEN
+  TOOLBELT_FACADE_TOKEN,
 } from '../../../../../../sysque/toolbelt/data-access/src/lib/domain/facades-models/toolbelt-facade-interface';
 import { of } from 'rxjs';
 import { GlobalConstants } from '../constants/global-constants';
@@ -70,7 +70,7 @@ describe('ElectricalToolbeltComponent', () => {
         }),
         { provide: TOOLBELT_FACADE_TOKEN, useValue: facade },
         { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -122,7 +122,7 @@ describe('ElectricalToolbeltComponent', () => {
     component.emitShiftValue(ShiftElementDirections.MoveLeft);
     expect(spy).toHaveBeenCalledWith(ShiftElementDirections.MoveLeft);
   });
-  
+
   it('should not reset selection if selectedItem is null', () => {
     const item: ToolItem = { itemName: 'Test Item', itemIcon: 'Test Item Icon', items: [] };
     component.resetSelection();
@@ -186,7 +186,7 @@ describe('ElectricalToolbeltComponent', () => {
 
     const mockElement = {
       getBoundingClientRect: jest.fn().mockReturnValue({ top: 100 }),
-      querySelector: jest.fn().mockReturnValue({ offsetHeight: 50 })
+      querySelector: jest.fn().mockReturnValue({ offsetHeight: 50 }),
     } as unknown as HTMLElement;
 
     component.showSysquePopup(item, mockElement);
@@ -201,7 +201,7 @@ describe('ElectricalToolbeltComponent', () => {
     const item: ToolItem = {
       itemName: GlobalConstants.FIELDFAB_MARKS_DIALOG,
       itemIcon: 'FieldFab icon',
-      items: null
+      items: null,
     };
     const dockedState = { selectedSystem: 'test' };
     const spy = jest.spyOn(facade, 'sendPopupRoutingWpfDialogs');
@@ -218,11 +218,11 @@ describe('ElectricalToolbeltComponent', () => {
     const sendPopupRoutingActionSpy = jest.spyOn(facade, 'sendPopupRoutingAction');
     const mockElement = {
       getBoundingClientRect: jest.fn().mockReturnValue({ top: 100 }),
-      querySelector: jest.fn().mockReturnValue({ offsetHeight: 50 })
+      querySelector: jest.fn().mockReturnValue({ offsetHeight: 50 }),
     } as unknown as HTMLElement;
-  
+
     component.showSysquePopup(item, mockElement);
-  
+
     expect(component.itemName).toBe(item.itemName);
     expect(sendPopupRoutingActionSpy).toHaveBeenCalledWith(item.itemName, undefined, undefined);
     expect(mockElement.getBoundingClientRect).toHaveBeenCalled();
@@ -272,15 +272,15 @@ describe('ElectricalToolbeltComponent', () => {
       itemName: 'Some Other Name',
       itemIcon: 'string',
       items: [],
-      isSelected: true
+      isSelected: true,
     };
     const mockElement = {
       getBoundingClientRect: jest.fn().mockReturnValue({ top: 100 }),
-      querySelector: jest.fn().mockReturnValue({ offsetHeight: 50 })
+      querySelector: jest.fn().mockReturnValue({ offsetHeight: 50 }),
     } as unknown as HTMLElement;
-  
+
     component.showSysquePopup(item, mockElement);
-  
+
     expect(acrylicSurfaceService.show).toHaveBeenCalled();
   });
 
@@ -289,8 +289,8 @@ describe('ElectricalToolbeltComponent', () => {
       itemName: GlobalConstants.AddDataParameters,
       itemIcon: 'string',
       items: [],
-      isSelected: true
-    }
+      isSelected: true,
+    };
     component.showSysquePopup(item);
     expect(acrylicSurfaceService.show).not.toHaveBeenCalled();
   });
@@ -300,8 +300,8 @@ describe('ElectricalToolbeltComponent', () => {
       itemName: 'Code Checking',
       itemIcon: 'string',
       items: [],
-      isSelected: true
-    }
+      isSelected: true,
+    };
     component.showSysquePopup(item);
     expect(acrylicSurfaceService.show).not.toHaveBeenCalled();
   });
@@ -314,7 +314,7 @@ describe('ElectricalToolbeltComponent', () => {
     };
     expect(component.isItemDisabled(item)).toBe(true);
   });
-  
+
   it('should hide acrylic surface when SHOW_ACRYLIC_SURFACE is false', () => {
     const event = new StorageEvent('storage', {
       key: GlobalConstants.SHOW_ACRYLIC_SURFACE,
@@ -324,7 +324,7 @@ describe('ElectricalToolbeltComponent', () => {
     component.handleStorageEvent(event);
     expect(acrylicSurfaceService.hide).toHaveBeenCalled();
   });
-  
+
   it('should update non standard when UPDATE_SHOW_NON_STADARD is called', () => {
     // Arrange
     const event = new StorageEvent('storage', {
@@ -341,12 +341,12 @@ describe('ElectricalToolbeltComponent', () => {
     expect(component.showNonStandard).toBeFalsy();
     expect(facade.showNonStandard).toHaveBeenCalled();
   });
-  
+
   it('should rotate element when ROTATE_ELEMENT is called', () => {
     // Arrange
     const event = new StorageEvent('storage', {
       key: GlobalConstants.ROTATE_ELEMENT,
-      newValue: JSON.stringify(RotateElementDirection.Left)
+      newValue: JSON.stringify(RotateElementDirection.Left),
     });
     jest.spyOn(facade, 'rotateElement').mockReturnValue(of(RotateElementReturnCodes.Success));
 
@@ -362,8 +362,8 @@ describe('ElectricalToolbeltComponent', () => {
       itemName: 'Reporting',
       itemIcon: 'string',
       items: [],
-      isSelected: true
-    }
+      isSelected: true,
+    };
     component.showSysquePopup(item);
     expect(acrylicSurfaceService.show).not.toHaveBeenCalled();
   });
@@ -378,9 +378,9 @@ describe('ElectricalToolbeltComponent', () => {
     jest.spyOn(facade, 'updateDispatchLocalStorage');
     const mockElement = {
       getBoundingClientRect: jest.fn().mockReturnValue({ top: 100 }),
-      querySelector: jest.fn().mockReturnValue({ offsetHeight: 50 })
+      querySelector: jest.fn().mockReturnValue({ offsetHeight: 50 }),
     } as unknown as HTMLElement;
-  
+
     // Act
     component.showSysquePopup(item, mockElement);
 
@@ -398,9 +398,9 @@ describe('ElectricalToolbeltComponent', () => {
     jest.spyOn(facade, 'updateDispatchLocalStorage');
     const mockElement = {
       getBoundingClientRect: jest.fn().mockReturnValue({ top: 100 }),
-      querySelector: jest.fn().mockReturnValue({ offsetHeight: 50 })
+      querySelector: jest.fn().mockReturnValue({ offsetHeight: 50 }),
     } as unknown as HTMLElement;
-  
+
     // Act
     component.showSysquePopup(item, mockElement);
 

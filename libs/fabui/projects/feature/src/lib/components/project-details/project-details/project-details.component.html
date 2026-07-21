@@ -60,10 +60,7 @@
       >
         <!--/ dashboard tab panel /-->
         <div slot="tab-0" class="project-details__body--tab-panel">
-          <fabui-layout
-            [direction]="'column'"
-            [fill]="'content'"
-          >
+          <fabui-layout [direction]="'column'" [fill]="'content'">
             <div fabuiHeader>
               <!-- Dashboard widgets -->
               <div class="project-details__layout--widget-stats-container">
@@ -73,7 +70,7 @@
                   </div>
                   <div class="project-details__layout--widget-content">
                     <div class="project-details__layout--widget-content-value">{{ progressPercentage() }}%</div>
-                    <div class="project-details__layout--widget-content-label">Progress</div>
+                    <div class="project-details__layout--widget-content-label">{{ t('stats.progress') }}</div>
                   </div>
                 </div>
                 <div class="project-details__layout--widget">
@@ -82,7 +79,7 @@
                   </div>
                   <div class="project-details__layout--widget-content">
                     <div class="project-details__layout--widget-content-value">{{ totalWorkPackages() }}</div>
-                    <div class="project-details__layout--widget-content-label">Work Packages</div>
+                    <div class="project-details__layout--widget-content-label">{{ t('stats.workPackages') }}</div>
                   </div>
                 </div>
                 <div class="project-details__layout--widget">
@@ -91,7 +88,7 @@
                   </div>
                   <div class="project-details__layout--widget-content">
                     <div class="project-details__layout--widget-content-value">{{ completedWorkPackages() }}</div>
-                    <div class="project-details__layout--widget-content-label">Completed</div>
+                    <div class="project-details__layout--widget-content-label">{{ t('stats.completed') }}</div>
                   </div>
                 </div>
                 <div class="project-details__layout--widget">
@@ -100,22 +97,21 @@
                   </div>
                   <div class="project-details__layout--widget-content">
                     <div class="project-details__layout--widget-content-value">1</div>
-                    <div class="project-details__layout--widget-content-label">Members</div>
+                    <div class="project-details__layout--widget-content-label">{{ t('stats.members') }}</div>
                   </div>
                 </div>
               </div>
               <!--/ Dashboard widgets /-->
             </div>
-            <fabui-layout fabuiContent
+            <fabui-layout
+              fabuiContent
               [direction]="'row'"
               [equal]="true"
-              [responsive]="{sm: { direction: 'column', layout: 'header-content-footer' }}"
+              [responsive]="{ sm: { direction: 'column', layout: 'header-content-footer' } }"
               class="wpmod--layout"
             >
               <div fabuiLeft class="wpmod--slot">
-                <div class="wpmod--slot-container">
-                  dashboard wplist component here...
-                </div>
+                <div class="wpmod--slot-container">Dashboard work package list coming soon...</div>
               </div>
               <div fabuiRight class="wpmod--slot">
                 <div class="wpmod--slot-container">

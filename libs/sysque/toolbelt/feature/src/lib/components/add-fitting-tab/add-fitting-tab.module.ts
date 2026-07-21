@@ -13,6 +13,6 @@ import { FittingTreeViewModule } from './fitting-tree-view/fitting-tree-view.mod
   declarations: [AddFittingTabComponent],
   imports: [CommonModule, SysqueTabModule, CurateSearchModule, FittingTreeViewModule],
   exports: [AddFittingTabComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class AddFittingTabModule {}

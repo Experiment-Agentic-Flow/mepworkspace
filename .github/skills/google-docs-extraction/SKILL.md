@@ -11,18 +11,18 @@ This skill enables detection and extraction of content from Google Docs and Goog
 
 ### Required Environment Variables
 
-| Variable | Description | Example |
-|- --------- | ------------- | -------- |
-| `TRIMBLE_CLIENT_ID` | OAuth 2.0 Client ID for Trimble authentication | `your-client-id` |
-| `TRIMBLE_CLIENT_SECRET` | OAuth 2.0 Client Secret for Trimble authentication | `your-client-secret` |
-| `TRIMBLE_OAUTH_SCOPE` | OAuth scope for n8n webhook access | `Agentic-N8N-Webhook` |
+| Variable                | Description                                        | Example               |
+| ----------------------- | -------------------------------------------------- | --------------------- |
+| `TRIMBLE_CLIENT_ID`     | OAuth 2.0 Client ID for Trimble authentication     | `your-client-id`      |
+| `TRIMBLE_CLIENT_SECRET` | OAuth 2.0 Client Secret for Trimble authentication | `your-client-secret`  |
+| `TRIMBLE_OAUTH_SCOPE`   | OAuth scope for n8n webhook access                 | `Agentic-N8N-Webhook` |
 
 ### Optional Environment Variables
 
-| Variable | Description | Default (Stage) | Production Value |
-| ---------- | ------------- | ----------------- | ------------------ |
-| `TRIMBLE_OAUTH_ENDPOINT` | Trimble OAuth token endpoint | `https://stage.id.trimblecloud.com/oauth/token` | `https://id.trimblecloud.com/oauth/token` |
-| `N8N_WEBHOOK_URL` | n8n webhook base URL | `https://flows-webhook.stage.trimble-ai.com/agentic/workflows/v1/webhook/b698bb8f-2bf9-4e88-b061-fc27945f2ae6` | Contact DevOps for production URL |
+| Variable                 | Description                  | Default (Stage)                                                                                                | Production Value                          |
+| ------------------------ | ---------------------------- | -------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| `TRIMBLE_OAUTH_ENDPOINT` | Trimble OAuth token endpoint | `https://stage.id.trimblecloud.com/oauth/token`                                                                | `https://id.trimblecloud.com/oauth/token` |
+| `N8N_WEBHOOK_URL`        | n8n webhook base URL         | `https://flows-webhook.stage.trimble-ai.com/agentic/workflows/v1/webhook/b698bb8f-2bf9-4e88-b061-fc27945f2ae6` | Contact DevOps for production URL         |
 
 ### Environment Setup
 
@@ -78,7 +78,7 @@ const { extractDocument } = require('./.github/skills/google-docs-extraction/doc
 const env = {
   TRIMBLE_CLIENT_ID: process.env.TRIMBLE_CLIENT_ID,
   TRIMBLE_CLIENT_SECRET: process.env.TRIMBLE_CLIENT_SECRET,
-  TRIMBLE_OAUTH_SCOPE: process.env.TRIMBLE_OAUTH_SCOPE
+  TRIMBLE_OAUTH_SCOPE: process.env.TRIMBLE_OAUTH_SCOPE,
 };
 
 const result = await extractDocument('https://docs.google.com/document/d/ABC123/edit', env);
@@ -90,12 +90,10 @@ console.log('Extracted content:', result);
 ```javascript
 const googleDocUrls = [
   'https://docs.google.com/document/d/DOC1/edit',
-  'https://docs.google.com/presentation/d/PRES1/edit'
+  'https://docs.google.com/presentation/d/PRES1/edit',
 ];
 
-const results = await Promise.all(
-  googleDocUrls.map(url => extractDocument(url, env))
-);
+const results = await Promise.all(googleDocUrls.map((url) => extractDocument(url, env)));
 ```
 
 ### Example 3: Extract from Jira Attachments
@@ -103,9 +101,8 @@ const results = await Promise.all(
 ```javascript
 // Inside Jira Analyst workflow
 const attachments = jiraIssue.fields.attachment;
-const googleDocs = attachments.filter(att => 
-  att.content.includes('docs.google.com/document') ||
-  att.content.includes('docs.google.com/presentation')
+const googleDocs = attachments.filter(
+  (att) => att.content.includes('docs.google.com/document') || att.content.includes('docs.google.com/presentation')
 );
 
 for (const doc of googleDocs) {
@@ -135,8 +132,7 @@ for (const doc of googleDocs) {
 ```javascript
 function isGoogleDoc(attachment) {
   const url = attachment.content || '';
-  return url.includes('docs.google.com/document') || 
-         url.includes('docs.google.com/presentation');
+  return url.includes('docs.google.com/document') || url.includes('docs.google.com/presentation');
 }
 ```
 

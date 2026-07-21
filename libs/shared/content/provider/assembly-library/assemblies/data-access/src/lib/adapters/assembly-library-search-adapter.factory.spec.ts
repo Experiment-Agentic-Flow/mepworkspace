@@ -106,12 +106,14 @@ describe('AssemblyLibrarySearchAdapterFactory', () => {
     const region = 'EMEA';
     const adapter = subject.createTrimbleAssemblyAdapter(region);
 
-    expect(adapter).toEqual(new (require('./trimble-assembly-search.adapter').TrimbleAssemblySearchAdapter)(
-      searchServiceNew,
-      toastService,
-      translocoService,
-      region
-    ));
+    expect(adapter).toEqual(
+      new (require('./trimble-assembly-search.adapter').TrimbleAssemblySearchAdapter)(
+        searchServiceNew,
+        toastService,
+        translocoService,
+        region
+      )
+    );
   });
 
   it('should provide a Trimble adapter for a region with orderBy', () => {
@@ -124,13 +126,15 @@ describe('AssemblyLibrarySearchAdapterFactory', () => {
     const orderKey = 'orderKey';
     const adapter = subject.createTrimbleAssemblyAdapter(region, orderKey);
 
-    expect(adapter).toEqual(new (require('./trimble-assembly-search.adapter').TrimbleAssemblySearchAdapter)(
-      searchServiceNew,
-      toastService,
-      translocoService,
-      region,
-      orderKey
-    ));
+    expect(adapter).toEqual(
+      new (require('./trimble-assembly-search.adapter').TrimbleAssemblySearchAdapter)(
+        searchServiceNew,
+        toastService,
+        translocoService,
+        region,
+        orderKey
+      )
+    );
   });
 
   it('should provide a search adapter for specialized assemblies', () => {
@@ -141,9 +145,7 @@ describe('AssemblyLibrarySearchAdapterFactory', () => {
 
     const adapter = subject.createSpecializedAssemblyAdapter();
 
-    expect(adapter).toEqual(
-      new SpecializedAssembliesSearchAdapter(searchServiceNew, toastService, translocoService)
-    );
+    expect(adapter).toEqual(new SpecializedAssembliesSearchAdapter(searchServiceNew, toastService, translocoService));
   });
 
   it('should provide a search adapter for specialized assemblies with orderBy', () => {

@@ -45,15 +45,16 @@ export class AppComponent implements OnInit {
     private translocoService: TranslocoService,
     private sharedApiService: SharedApiService,
     private toastMessageFacade: ToastMessageFacade,
-    private authenticateApi: AuthenticateApi,
+    private authenticateApi: AuthenticateApi
   ) {
     const navigationEnd$ = this.router.events.pipe(
-      filter(event => event instanceof NavigationEnd),
+      filter((event) => event instanceof NavigationEnd),
       startWith(this.router.url)
     );
 
     combineLatest([navigationEnd$, this.authenticateApi.isAuthenticated$])
-      .pipe(map(([_, isAuthenticated]) => {
+      .pipe(
+        map(([_, isAuthenticated]) => {
           this.selectedPath = this.router.url.split('/')[1];
 
           const isLayoutElementsHidden = this.isLayoutElementsHidden(this.route);
@@ -103,9 +104,9 @@ export class AppComponent implements OnInit {
       subtitle: this.translocoService.translate('infoModal.subtitle'),
       primaryBtnText: this.translocoService.translate('infoModal.confirmBtn'),
       secondaryBtnText: undefined,
-      useEvents: false
+      useEvents: false,
     } as InfoModal;
-  
+
     this.sharedApiService.showModal(infoModal);
   }
 

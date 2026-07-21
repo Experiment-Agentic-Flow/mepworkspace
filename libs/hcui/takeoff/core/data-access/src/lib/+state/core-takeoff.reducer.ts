@@ -81,10 +81,8 @@ const measureUpdateActionTypes = [
 
 export const preserveMeasureOnExternalCommit = (reducer: ActionReducer<CoreTakeoffState, Action>) => {
   return (state: CoreTakeoffState, action: Action) => {
-    // When the meaure is linked (graphical) and it has been committed, we should not accept any further measure updates to preserve the integrity of the committed measure 
-    if (state?.context?.isLinkedMeasureCommitted &&
-      measureUpdateActionTypes.includes(action?.type)
-    ) {
+    // When the meaure is linked (graphical) and it has been committed, we should not accept any further measure updates to preserve the integrity of the committed measure
+    if (state?.context?.isLinkedMeasureCommitted && measureUpdateActionTypes.includes(action?.type)) {
       return state;
     }
     return reducer(state, action);

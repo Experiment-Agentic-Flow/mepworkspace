@@ -28,7 +28,7 @@ const paramList: Parameters = {
       lstSizes: [],
       isPushOption: true,
       index: 0,
-      isPushedChecked: false
+      isPushedChecked: false,
     },
   ],
 };
@@ -83,11 +83,10 @@ describe('ProjectDataService', () => {
 
     projectServiceMock.onModifyMenuItemClick(dialogRoute, height, width);
 
-    expect(projectServiceMock.messageHandler.sendRequestAsync).toHaveBeenCalledWith(GlobalConstants.OnModifyMenuItemClick, [
-      dialogRoute,
-      height,
-      width,
-    ]);
+    expect(projectServiceMock.messageHandler.sendRequestAsync).toHaveBeenCalledWith(
+      GlobalConstants.OnModifyMenuItemClick,
+      [dialogRoute, height, width]
+    );
   });
 
   it('should change dialog dimensions', () => {
@@ -186,7 +185,9 @@ describe('ProjectDataService', () => {
         infrastructure: ['Stationing'],
       },
     };
-    jest.spyOn(projectServiceMock.messageHandler, 'sendRequestAsync').mockReturnValue(Promise.resolve(mockProjectParametersData));
+    jest
+      .spyOn(projectServiceMock.messageHandler, 'sendRequestAsync')
+      .mockReturnValue(Promise.resolve(mockProjectParametersData));
 
     projectServiceMock.initializeAddProjectParametersFromJson().subscribe((data) => {
       expect(data).toEqual(mockProjectParametersData);
@@ -209,9 +210,10 @@ describe('ProjectDataService', () => {
 
     projectServiceMock.getParamCategory(currentCategory).subscribe((data) => {
       expect(data).toEqual(expectedResult);
-      expect(projectServiceMock.messageHandler.sendRequestAsync).toHaveBeenCalledWith(GlobalConstants.GetParamCategories, [
-        currentCategory,
-      ]);
+      expect(projectServiceMock.messageHandler.sendRequestAsync).toHaveBeenCalledWith(
+        GlobalConstants.GetParamCategories,
+        [currentCategory]
+      );
     });
   });
 
@@ -229,8 +231,9 @@ describe('ProjectDataService', () => {
 
     projectServiceMock.addProjectParameter(projectParameterInfo);
 
-    expect(projectServiceMock.messageHandler.sendRequestAsync).toHaveBeenCalledWith(GlobalConstants.AddProjectParameter, [
-      projectParameterInfo,
-    ]);
+    expect(projectServiceMock.messageHandler.sendRequestAsync).toHaveBeenCalledWith(
+      GlobalConstants.AddProjectParameter,
+      [projectParameterInfo]
+    );
   });
 });

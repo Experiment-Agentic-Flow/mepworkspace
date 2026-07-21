@@ -2,8 +2,8 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import * as fs from "fs";
-import * as path from "path";
+import * as fs from 'fs';
+import * as path from 'path';
 
 /**
  * Auto-saves provisioned drawing-bearing estimate IDs to the active environment JSON.
@@ -19,23 +19,19 @@ import * as path from "path";
  * @param estimateId - The MEP estimate ID (SharedDrawingTakeoffEstimateId)
  * @param envPath - Absolute path to the environment JSON (e.g., dev-env.json, stg-env.json)
  */
-export async function saveDrawingEstimateIds(
-  projectId: string,
-  estimateId: string,
-  envPath: string
-): Promise<void> {
+export async function saveDrawingEstimateIds(projectId: string, estimateId: string, envPath: string): Promise<void> {
   // Write provisioned IDs to a gitignored runtime temp file alongside the env JSON.
   // This keeps the committed env JSON clean (no dirty git tree) while still giving
   // global-teardown.ts a place to read the IDs for post-suite cleanup.
   //
   // File: config/environments/.runtime-ids.json  (gitignored)
-  const runtimePath = path.resolve(path.dirname(envPath), ".runtime-ids.json");
+  const runtimePath = path.resolve(path.dirname(envPath), '.runtime-ids.json');
   const payload = {
-    _note: "Auto-written by saveDrawingEstimateIds during a test run. Gitignored — do NOT commit.",
+    _note: 'Auto-written by saveDrawingEstimateIds during a test run. Gitignored — do NOT commit.',
     SharedDrawingTakeoffProjectId: projectId,
     SharedDrawingTakeoffEstimateId: estimateId,
   };
-  fs.writeFileSync(runtimePath, JSON.stringify(payload, null, 2) + "\n", "utf-8");
+  fs.writeFileSync(runtimePath, JSON.stringify(payload, null, 2) + '\n', 'utf-8');
   console.log(
     `[saveDrawingEstimateIds] Provisioned IDs written to runtime temp file:\n` +
       `  ${runtimePath}\n` +
@@ -52,19 +48,16 @@ export async function saveDrawingEstimateIds(
  * by a previous worker in the same run, so that a respawned worker reuses
  * the already-provisioned estimate instead of creating a fresh one.
  */
-export function readRuntimeIds(): {
-  SharedDrawingTakeoffProjectId?: string;
-  SharedDrawingTakeoffEstimateId?: string;
-} | undefined {
-  const runtimePath = path.resolve(
-    process.cwd(),
-    "config",
-    "environments",
-    ".runtime-ids.json"
-  );
+export function readRuntimeIds():
+  | {
+      SharedDrawingTakeoffProjectId?: string;
+      SharedDrawingTakeoffEstimateId?: string;
+    }
+  | undefined {
+  const runtimePath = path.resolve(process.cwd(), 'config', 'environments', '.runtime-ids.json');
   if (!fs.existsSync(runtimePath)) return undefined;
   try {
-    const parsed = JSON.parse(fs.readFileSync(runtimePath, "utf-8")) as {
+    const parsed = JSON.parse(fs.readFileSync(runtimePath, 'utf-8')) as {
       SharedDrawingTakeoffProjectId?: string;
       SharedDrawingTakeoffEstimateId?: string;
     };
@@ -83,20 +76,20 @@ export function readRuntimeIds(): {
  * @throws If the active environment JSON cannot be resolved
  */
 export function resolveActiveEnvPath(): string {
-  const configDir = path.resolve(process.cwd(), "config", "environments");
+  const configDir = path.resolve(process.cwd(), 'config', 'environments');
 
   // Primary: read app-execution-env.json to get the active environment filename.
-  const appExecEnvPath = path.resolve(process.cwd(), "config", "app-execution-env.json");
+  const appExecEnvPath = path.resolve(process.cwd(), 'config', 'app-execution-env.json');
   if (fs.existsSync(appExecEnvPath)) {
     try {
-      const appExecEnv = JSON.parse(fs.readFileSync(appExecEnvPath, "utf-8")) as {
+      const appExecEnv = JSON.parse(fs.readFileSync(appExecEnvPath, 'utf-8')) as {
         executionEnvironment?: string;
       };
       if (appExecEnv.executionEnvironment) {
         const activeEnvPath = path.resolve(configDir, appExecEnv.executionEnvironment);
         // prod-env.json is intentionally excluded to prevent auto-save from writing test IDs
         // into production config.
-        if (path.basename(activeEnvPath) === "prod-env.json") {
+        if (path.basename(activeEnvPath) === 'prod-env.json') {
           throw new Error(
             `[resolveActiveEnvPath] Refusing to save test IDs to prod-env.json. ` +
               `Set app-execution-env.json to dev-env.json or stg-env.json.`
@@ -107,7 +100,7 @@ export function resolveActiveEnvPath(): string {
         }
       }
     } catch (e) {
-      if (e instanceof Error && e.message.includes("Refusing")) throw e;
+      if (e instanceof Error && e.message.includes('Refusing')) throw e;
       // JSON parse error or missing field — fall through to candidate scan
     }
   }
@@ -116,7 +109,7 @@ export function resolveActiveEnvPath(): string {
   // prod-env.json is intentionally excluded to prevent auto-save from writing test IDs
   // into production config. If prod support is needed in the future, gate it behind an
   // explicit ALLOW_PROD_AUTOSAVE environment variable.
-  const candidates = ["dev-env.json", "stg-env.json"];
+  const candidates = ['dev-env.json', 'stg-env.json'];
 
   for (const candidate of candidates) {
     const fullPath = path.resolve(configDir, candidate);
@@ -127,7 +120,7 @@ export function resolveActiveEnvPath(): string {
 
   throw new Error(
     `[resolveActiveEnvPath] No environment JSON found in "${configDir}".\n` +
-      `Expected one of: ${candidates.join(", ")}`
+      `Expected one of: ${candidates.join(', ')}`
   );
 }
 
@@ -143,20 +136,14 @@ export function resolveActiveEnvPath(): string {
  * Safe to call when the file does not exist — treated as a no-op.
  */
 export function clearRuntimeIdsFile(): void {
-  const runtimePath = path.resolve(
-    process.cwd(),
-    "config",
-    "environments",
-    ".runtime-ids.json"
-  );
+  const runtimePath = path.resolve(process.cwd(), 'config', 'environments', '.runtime-ids.json');
   if (!fs.existsSync(runtimePath)) return;
   try {
     fs.unlinkSync(runtimePath);
     console.log(`[clearRuntimeIdsFile] Deleted runtime IDs file: ${runtimePath}`);
   } catch (e) {
     console.warn(
-      `[clearRuntimeIdsFile] Could not delete runtime IDs file: ` +
-        `${e instanceof Error ? e.message : String(e)}`
+      `[clearRuntimeIdsFile] Could not delete runtime IDs file: ` + `${e instanceof Error ? e.message : String(e)}`
     );
   }
 }

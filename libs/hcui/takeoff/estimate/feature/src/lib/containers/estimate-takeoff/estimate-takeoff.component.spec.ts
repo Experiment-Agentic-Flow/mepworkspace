@@ -62,7 +62,7 @@ describe('EstimateTakeoffComponent', () => {
         { provide: SplitWindowDrawingFacade, useValue: splitWindowDrawingFacadeMock },
         { provide: DrawingsApi, useValue: MockService(DrawingsApi) },
         { provide: EstimatesApi, useValue: MockService(EstimatesApi) },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     })
       .overrideComponent(EstimateTakeoffComponent, {
@@ -168,5 +168,4 @@ describe('EstimateTakeoffComponent', () => {
       expect(component.activeContainer).toBe(TakeoffContainerType.AuditTrail);
     });
   });
-
 });

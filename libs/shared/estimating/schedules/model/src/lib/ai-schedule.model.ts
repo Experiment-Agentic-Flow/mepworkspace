@@ -1,5 +1,5 @@
 import { Designation } from './designation.model';
-import { ScheduleCategory} from '@hcworkspace/shared/estimating/schedules/model';
+import { ScheduleCategory } from '@hcworkspace/shared/estimating/schedules/model';
 
 export interface AISchedule {
   id: string;
@@ -13,5 +13,5 @@ export interface AISchedule {
 
 export enum AIScheduleStatus {
   success = 'success',
-  failure = 'failure'
+  failure = 'failure',
 }

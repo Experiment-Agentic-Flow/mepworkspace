@@ -45,7 +45,7 @@ describe('RenameDrawingPopupComponent', () => {
         { provide: AutoRenameApi, useValue: autoRenameApi },
         { provide: DrawingsFacade, useValue: drawingsFacade },
         { provide: DrawingsService, useValue: drawingsService },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });

@@ -83,7 +83,7 @@ export class AssemblyLibrarySearchService {
     entityId?: string
   ): Observable<AssemblyLibraryFolderResponse[]> {
     let queryParams = new URLSearchParams();
-    categories.forEach(category => queryParams.append('Categories', category));
+    categories.forEach((category) => queryParams.append('Categories', category));
 
     if (!!orderBy) {
       queryParams.append('OrderBy', orderBy);
@@ -112,7 +112,7 @@ export class AssemblyLibrarySearchService {
     entityId?: string
   ): Observable<AssemblyLibraryFolderResponse[]> {
     let queryParams = new URLSearchParams();
-    categories.forEach(category => queryParams.append('Categories', category));
+    categories.forEach((category) => queryParams.append('Categories', category));
     queryParams.append('ParentId', parentId);
 
     if (!!orderBy) {
@@ -246,7 +246,7 @@ export class AssemblyLibrarySearchService {
           items: assemblyItems?.items || [],
           totalItems: assemblyItems?.totalItems || 0,
           totalPages: assemblyItems?.totalPages || 0,
-          designationKey: assemblyDetail.key
+          designationKey: assemblyDetail.key,
         } as LengthCountAssemblyDetail;
 
         if (!assemblyItems || assemblyItems.totalItems == 0) {

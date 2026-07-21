@@ -75,7 +75,7 @@ describe('ProjectDetailsResolverService', () => {
     const service = TestBed.inject(ProjectDetailsResolverService);
     service.resolve(route, <any>{}).subscribe((result) => (emit = result));
 
-    actions$.next(ProjectsActions.getProjectFailure({ errorMessage: '' , projectId: 'id'}));
+    actions$.next(ProjectsActions.getProjectFailure({ errorMessage: '', projectId: 'id' }));
 
     expect(emit).toEqual(false);
     expect(getProjectSpy).toHaveBeenCalledWith('projectIdTest');

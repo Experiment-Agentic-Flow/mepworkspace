@@ -20,9 +20,7 @@ describe('ProjectItemComponent', () => {
       ],
       declarations: [ProjectItemComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 

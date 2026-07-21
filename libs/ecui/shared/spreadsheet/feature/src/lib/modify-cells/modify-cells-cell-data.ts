@@ -10,7 +10,7 @@ export class ModifyCellsCellData {
   value: string | number;
   maxLength: number;
 
-  constructor(rowIndex : number, columnIndex : number, fieldInfo?: FieldInfo) {
+  constructor(rowIndex: number, columnIndex: number, fieldInfo?: FieldInfo) {
     this.rowIndex = rowIndex;
     this.columnIndex = columnIndex;
 

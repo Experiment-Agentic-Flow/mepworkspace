@@ -8,11 +8,11 @@ export interface AutoCompleteCustomEditor {
   getShowingDropdown: (fieldName: string) => boolean;
   getSelectedIndex: (dataItem: object, fieldName: string) => number;
 
-  getInitialValue: (item: {id: string}, fieldName: string) => string | number | undefined;
-  setInitialValue: (item: {id: string}, fieldName: string) => void;
+  getInitialValue: (item: { id: string }, fieldName: string) => string | number | undefined;
+  setInitialValue: (item: { id: string }, fieldName: string) => void;
 
-  onAutoCompleteSelected: (selected: SuggestionSelection, item: {id: string}, fieldName: string) => void;
-  onAutoCompleteEntered: (item: {id: string}, fieldName: string) => void;
+  onAutoCompleteSelected: (selected: SuggestionSelection, item: { id: string }, fieldName: string) => void;
+  onAutoCompleteEntered: (item: { id: string }, fieldName: string) => void;
 
   reloadSuggestions(dataItem: object, fieldName: string);
 }

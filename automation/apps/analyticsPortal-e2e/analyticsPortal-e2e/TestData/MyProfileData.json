@@ -1,10 +1,6 @@
 {
   "ChooseCustomer": {
-    "Manufacturer": [
-      "NIBCO",
-      "NIBCO",
-      "WEBSTONE COMPANY INC (A NIBCO COMPANY)"
-    ],
+    "Manufacturer": ["NIBCO", "NIBCO", "WEBSTONE COMPANY INC (A NIBCO COMPANY)"],
     "ManufacturerBasic": [
       "ABB USA",
       "ABB USA",
@@ -39,15 +35,8 @@
       "THOMAS & BETTS PRODUCTS",
       "THOMAS & BETTS SUPERSTRUT"
     ],
-    "Contractor": [
-      "TRIMBLE CONTRACTOR",
-      "TEST INDUSTRIES",
-      "TRIMBLE CONTRACTOR"
-    ],
-    "Internaluser": [
-      "TRIMBLE INTERNAL (0)",
-      "TRIMBLE INTERNAL (0)"
-    ]
+    "Contractor": ["TRIMBLE CONTRACTOR", "TEST INDUSTRIES", "TRIMBLE CONTRACTOR"],
+    "Internaluser": ["TRIMBLE INTERNAL (0)", "TRIMBLE INTERNAL (0)"]
   },
   "MyProfile": {
     "Manufacturer": [

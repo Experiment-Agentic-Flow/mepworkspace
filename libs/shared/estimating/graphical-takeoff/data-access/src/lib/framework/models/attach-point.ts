@@ -1,4 +1,4 @@
-export enum AttachPoint{
+export enum AttachPoint {
   start = 'start',
-  end = 'end'
+  end = 'end',
 }

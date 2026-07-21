@@ -49,7 +49,6 @@ import { FabricAnnotationUtils } from '../utils/fabric-annotation-utils';
 import { LengthTakeoffAnnotationToolHandler } from './length-takeoff-annotation.tool-handler';
 import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
 
-
 describe('LengthTakeoffAnnotationToolHandler', () => {
   let annotationObjectInfo: AnnotationObjectInfo;
   let annotationQuantityProcessor: AnnotationQuantityProcessor;
@@ -86,7 +85,7 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
       },
     });
 
-    sharedUserCompanySettingsApi = MockService(SharedUserCompanySettingsApi)
+    sharedUserCompanySettingsApi = MockService(SharedUserCompanySettingsApi);
     spyOnAllFunctions(sharedUserCompanySettingsApi);
 
     annotationObjectInfo = MockService(AnnotationObjectInfo);

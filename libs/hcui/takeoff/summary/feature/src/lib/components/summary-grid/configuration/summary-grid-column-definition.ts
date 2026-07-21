@@ -1,8 +1,5 @@
 import { inject, Injectable, OnDestroy, Signal } from '@angular/core';
-import {
-  DiscountMultiplierCellTemplateComponent,
-  NetPriceCellTemplateComponent,
-} from '@hcworkspace/takeoff/shared/ui';
+import { DiscountMultiplierCellTemplateComponent, NetPriceCellTemplateComponent } from '@hcworkspace/takeoff/shared/ui';
 import { SummaryPricePerUnitCellTemplateComponent } from '../templates/summary-price-per-unit-cell-template.component';
 import {
   createColumnOptions,
@@ -453,7 +450,6 @@ export class SummaryGridColumnDefinition implements OnDestroy {
       minimumFractionDigits,
       maximumFractionDigits,
     });
-
 
   formatWbsField(defaultTreeName: string) {
     return defaultTreeName === 'Work Breakdown'

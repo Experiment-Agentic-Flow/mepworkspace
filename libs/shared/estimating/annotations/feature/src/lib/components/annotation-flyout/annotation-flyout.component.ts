@@ -61,12 +61,12 @@ export class AnnotationFlyoutComponent implements OnDestroy {
   private setCanDisplayFlyoutForCurrentRunGroupType() {
     this.canDisplayFlyoutForCurrentRunGroupType = Boolean(
       this.currentRunAnnotationGroup?.annotations?.length > 0 &&
-        [
-          AnnotationGroupType.areaTakeoff,
-          AnnotationGroupType.lengthTakeoff,
-          AnnotationGroupType.manualCountTakeoff,
-          AnnotationGroupType.autoCountTakeoff,
-        ].includes(this.currentRunAnnotationGroup.annotations[0].groupType)
+      [
+        AnnotationGroupType.areaTakeoff,
+        AnnotationGroupType.lengthTakeoff,
+        AnnotationGroupType.manualCountTakeoff,
+        AnnotationGroupType.autoCountTakeoff,
+      ].includes(this.currentRunAnnotationGroup.annotations[0].groupType)
     );
   }
 }

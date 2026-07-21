@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
 
-
 import { MenuEstimatesConfig } from './menu-estimates-config';
 import { MenuHomeConfig } from './menu-home-config';
 import { MenuProjectsConfig } from './menu-projects-config';
@@ -14,7 +13,7 @@ export class MenuConfigFactory {
     private menuEstimatesConfig: MenuEstimatesConfig,
     private menuHomeConfig: MenuHomeConfig,
     private menuProjectsConfig: MenuProjectsConfig
-  ) { }
+  ) {}
 
   getMenuOptions(viewType: string) {
     switch (viewType) {

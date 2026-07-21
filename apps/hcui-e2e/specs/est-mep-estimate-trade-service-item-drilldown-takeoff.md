@@ -17,7 +17,6 @@ UI surfaces exercised by this test:
   (`src/pages/library-tab.page.ts`); interactions are scoped to the inner
   `#libraryTakeoffSearch` component to avoid id collisions with sibling
   content-search instances on the same page.
-
   - **Provider dropdown** (`ng-select#content-sources`) — selects the
     content provider. **Trade Service** is the default provider for the
     Library / Item Search tab and is the only provider exercised by
@@ -51,7 +50,6 @@ UI surfaces exercised by this test:
   re-takeoff) and `#assemblyTakeoffPanel` (assembly takeoff). Implemented
   by `LibraryTakeoffPanelPage` (`src/pages/library-takeoff-panel.page.ts`).
   The panel exposes:
-
   - **Measure Type dropdown** (`ng-select#measureType`) — switches
     between **Count Based** (the default, used by this scenario) and
     **Length Based**. This scenario leaves it at the default; no
@@ -112,8 +110,8 @@ test starts from a deterministic blank Estimate.
 
 **Steps**
 
-1. *(API — handled by the `sharedTakeoffEstimate` worker-scoped
-   fixture)* Provision the Trimble Connect project, Estimate, and
+1. _(API — handled by the `sharedTakeoffEstimate` worker-scoped
+   fixture)_ Provision the Trimble Connect project, Estimate, and
    LayersTree via the platform APIs before any UI step runs. The
    Estimate's unique name (`<estimate name>`) is surfaced through the
    fixture for use in subsequent UI steps. This satisfies the
@@ -127,7 +125,7 @@ test starts from a deterministic blank Estimate.
    the Name cell using `BasePage.resilientDblClickRow`. The
    orchestration effect routes to `/estimate-takeoff` (or to
    `/takeoff-options` if the Estimate has no drawings, in which case
-   the test clicks the *Continue without drawings* button
+   the test clicks the _Continue without drawings_ button
    (`#btnNavigateAuditTrail`) to reach `/estimate-takeoff`).
 
 3. Click the **Library / Item Search** tab (`#estimateTakeoffSearch`).
@@ -146,12 +144,12 @@ test starts from a deterministic blank Estimate.
    avoid coupling to the runtime-generated GUID `id` attribute.
 
 5. Click the first node at the current `aria-level` in the Trade Service
-  category tree (`role="treegrid"`), wait for the `mepSpinner` overlay
-  (`#searchSpinner [data-test="mep-spinner-background"]`) to retract,
-  then check whether the results panel (`#results-panel-view`) has
-  populated with catalog items. If results appear, stop; otherwise click
-  the first node at the next `aria-level` and repeat. Implemented by
-  `LibraryTabPage.selectFirstDrilldownItem()`.
+   category tree (`role="treegrid"`), wait for the `mepSpinner` overlay
+   (`#searchSpinner [data-test="mep-spinner-background"]`) to retract,
+   then check whether the results panel (`#results-panel-view`) has
+   populated with catalog items. If results appear, stop; otherwise click
+   the first node at the next `aria-level` and repeat. Implemented by
+   `LibraryTabPage.selectFirstDrilldownItem()`.
 
 6. Click the **first result row** in the results grid
    (`#results-panel-view`) to select it. Wait for the **Takeoff**
@@ -199,7 +197,7 @@ test starts from a deterministic blank Estimate.
 
 - A new audit-trail row is verified by
   `AuditTrailGridPage.verifyRowFromBackend(created, { extraInvariants:
-  { catalog: "Trade Service" } })`. This method matches the row by the
+{ catalog: "Trade Service" } })`. This method matches the row by the
   `itemDescription` returned in the create-POST response body and
   asserts every backend-supplied field that maps to a visible grid
   column (see `audit-trail-fields.ts` for the field mapping). Transient
@@ -208,14 +206,14 @@ test starts from a deterministic blank Estimate.
 - That row's cells reflect the count entered in step 10 and the
   expected metadata for a manual, drawing-free count-based takeoff:
 
-  | Column      | Expected value | Why                                              |
-  |-------------|----------------|--------------------------------------------------|
-  | `count`     | `3`            | Count entered in step 10.                        |
-  | `length`    | `0`            | Read-only / empty for count-based items.         |
-  | `origin`    | `Manual`       | No graphical takeoff; quantity entered manually. |
-  | `drawingId` | `No drawing`   | No drawing linked to the seeded Estimate.        |
-  | `catalog`   | `Trade Service` | Set from the Trade Service provider selection in  |
-  |             |                 | the Items-tab dropdown; passed as an             |
+  | Column      | Expected value  | Why                                                   |
+  | ----------- | --------------- | ----------------------------------------------------- |
+  | `count`     | `3`             | Count entered in step 10.                             |
+  | `length`    | `0`             | Read-only / empty for count-based items.              |
+  | `origin`    | `Manual`        | No graphical takeoff; quantity entered manually.      |
+  | `drawingId` | `No drawing`    | No drawing linked to the seeded Estimate.             |
+  | `catalog`   | `Trade Service` | Set from the Trade Service provider selection in      |
+  |             |                 | the Items-tab dropdown; passed as an                  |
   |             |                 | `extraInvariants` override to `verifyRowFromBackend`. |
 
   Numeric column comparisons use `Number(...)` so empty grid cells

@@ -1,15 +1,16 @@
+<ng-container *transloco="let t; read: 'viewer3D'">
 @switch (status()) {
   @case ('loading') {
-    <div class="viewer-status">Loading 3D viewer&hellip;</div>
+    <div class="viewer-status">{{ t('viewer.loading') }}</div>
   }
   @case ('error') {
     <div class="viewer-status">
-      <p>The 3D viewer failed to load.</p>
-      <button type="button" (click)="retry()">Retry</button>
+      <p>{{ t('viewer.error') }}</p>
+      <button type="button" (click)="retry()">{{ t('retry') }}</button>
     </div>
   }
   @case ('ready') {
-    <trb-fab-3d-viewer #viewer [authToken]="authFacade.token$ | async">
-    </trb-fab-3d-viewer>
+    <trb-fab-3d-viewer #viewer [authToken]="authFacade.token$ | async"> </trb-fab-3d-viewer>
   }
 }
+</ng-container>

@@ -50,23 +50,23 @@ readonly dateControl = new FormControl<string>('');
 
 All inputs mirror the underlying `modus-wc-date` props. None are required.
 
-| Input            | Type                      | Default     | Description                                                                 |
-|------------------|---------------------------|-------------|-----------------------------------------------------------------------------|
-| `bordered`       | `boolean`                 | `undefined` | Renders a visible border around the input.                                  |
-| `customClass`    | `string`                  | `undefined` | Additional CSS class applied to the inner `modus-wc-date` element.          |
-| `feedback`       | `IInputFeedbackProp`      | `undefined` | Inline feedback message shown below the input (`level` + `message`).        |
-| `format`         | `ModusDateFormat`         | `undefined` | Display format. When omitted, the format is resolved from the document `lang` attribute or `navigator.language`. See [Format & Locale](#format--locale). |
-| `inputId`        | `string`                  | `undefined` | `id` attribute on the underlying `<input>`.                                 |
-| `inputTabIndex`  | `number`                  | `undefined` | Tab index for sequential focus navigation.                                  |
-| `label`          | `string`                  | `undefined` | Label text rendered above the input.                                        |
-| `max`            | `string`                  | `undefined` | Maximum selectable date in `YYYY-MM-DD` format.                             |
-| `min`            | `string`                  | `undefined` | Minimum selectable date in `YYYY-MM-DD` format.                             |
-| `name`           | `string`                  | `undefined` | `name` attribute for form submission.                                       |
-| `readOnly`       | `boolean`                 | `false`     | Makes the field non-editable.                                               |
-| `required`       | `boolean`                 | `false`     | Marks the field as required (visual indicator only — add `Validators.required` separately). |
-| `showWeekNumbers`| `boolean`                 | `undefined` | Shows ISO 8601 week numbers in the calendar dropdown.                       |
-| `size`           | `'sm' \| 'md' \| 'lg'`   | `undefined` | Controls the height/font size of the input.                                 |
-| `weekStartDay`   | `WeekStartDay`            | `undefined` | First day of the week in the calendar. E.g. `'monday'`, `'sunday'`.        |
+| Input             | Type                   | Default     | Description                                                                                                                                              |
+| ----------------- | ---------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `bordered`        | `boolean`              | `undefined` | Renders a visible border around the input.                                                                                                               |
+| `customClass`     | `string`               | `undefined` | Additional CSS class applied to the inner `modus-wc-date` element.                                                                                       |
+| `feedback`        | `IInputFeedbackProp`   | `undefined` | Inline feedback message shown below the input (`level` + `message`).                                                                                     |
+| `format`          | `ModusDateFormat`      | `undefined` | Display format. When omitted, the format is resolved from the document `lang` attribute or `navigator.language`. See [Format & Locale](#format--locale). |
+| `inputId`         | `string`               | `undefined` | `id` attribute on the underlying `<input>`.                                                                                                              |
+| `inputTabIndex`   | `number`               | `undefined` | Tab index for sequential focus navigation.                                                                                                               |
+| `label`           | `string`               | `undefined` | Label text rendered above the input.                                                                                                                     |
+| `max`             | `string`               | `undefined` | Maximum selectable date in `YYYY-MM-DD` format.                                                                                                          |
+| `min`             | `string`               | `undefined` | Minimum selectable date in `YYYY-MM-DD` format.                                                                                                          |
+| `name`            | `string`               | `undefined` | `name` attribute for form submission.                                                                                                                    |
+| `readOnly`        | `boolean`              | `false`     | Makes the field non-editable.                                                                                                                            |
+| `required`        | `boolean`              | `false`     | Marks the field as required (visual indicator only — add `Validators.required` separately).                                                              |
+| `showWeekNumbers` | `boolean`              | `undefined` | Shows ISO 8601 week numbers in the calendar dropdown.                                                                                                    |
+| `size`            | `'sm' \| 'md' \| 'lg'` | `undefined` | Controls the height/font size of the input.                                                                                                              |
+| `weekStartDay`    | `WeekStartDay`         | `undefined` | First day of the week in the calendar. E.g. `'monday'`, `'sunday'`.                                                                                      |
 
 ### `ModusDateFormat` values
 
@@ -76,14 +76,14 @@ All inputs mirror the underlying `modus-wc-date` props. None are required.
 'MMM DD, YYYY'
 ```
 
-> **Note:** `format` controls the *display* format only. The form value and `min`/`max` are always ISO `YYYY-MM-DD`.
+> **Note:** `format` controls the _display_ format only. The form value and `min`/`max` are always ISO `YYYY-MM-DD`.
 
 ---
 
 ## Outputs
 
-| Output        | Type     | Description                                                           |
-|---------------|----------|-----------------------------------------------------------------------|
+| Output        | Type     | Description                                                                                                              |
+| ------------- | -------- | ------------------------------------------------------------------------------------------------------------------------ |
 | `valueChange` | `string` | Emits the ISO 8601 date string (or empty string) on every change. Use this for template bindings without a form control. |
 
 ---
@@ -97,6 +97,7 @@ When `format` is not provided, `modus-wc-date` resolves the display format autom
 3. Fallback: `'en-US'` → `mm/dd/yyyy`
 
 **Important:** The `lang` attribute takes precedence over the browser locale. If your `index.html` has `lang="en"`, the component will always display `mm/dd/yyyy` regardless of the user's OS settings. To match the user's locale, either:
+
 - Set `lang` on `<html>` to the actual app locale (e.g. `lang="de"` for German users), or
 - Pass `format` explicitly to lock the format regardless of locale.
 
@@ -122,7 +123,7 @@ The underlying component respects Modus CSS variables. Override them on a parent
 
 ```scss
 .my-form {
-  --modus-wc-color-primary: #005f9e;   // calendar header, focus ring, selected day
+  --modus-wc-color-primary: #005f9e; // calendar header, focus ring, selected day
 }
 ```
 
@@ -142,14 +143,14 @@ modus-wc-date.my-date-field .modus-wc-date-input {
 
 ### Key CSS selectors
 
-| Selector                                                   | Targets                        |
-|------------------------------------------------------------|--------------------------------|
-| `modus-wc-date .modus-wc-date-input.modus-wc-input`        | The `<input>` element          |
-| `modus-wc-date .modus-wc-date-input.modus-wc-input:focus`  | Focused input state            |
-| `modus-wc-date .calendar-container`                        | The calendar dropdown          |
-| `modus-wc-date .calendar-container .calendar-header`       | Calendar header bar            |
-| `modus-wc-date .calendar-day.selected`                     | Selected day button            |
-| `modus-wc-date .calendar-day.current-day`                  | Today's date indicator         |
+| Selector                                                  | Targets                |
+| --------------------------------------------------------- | ---------------------- |
+| `modus-wc-date .modus-wc-date-input.modus-wc-input`       | The `<input>` element  |
+| `modus-wc-date .modus-wc-date-input.modus-wc-input:focus` | Focused input state    |
+| `modus-wc-date .calendar-container`                       | The calendar dropdown  |
+| `modus-wc-date .calendar-container .calendar-header`      | Calendar header bar    |
+| `modus-wc-date .calendar-day.selected`                    | Selected day button    |
+| `modus-wc-date .calendar-day.current-day`                 | Today's date indicator |
 
 ---
 

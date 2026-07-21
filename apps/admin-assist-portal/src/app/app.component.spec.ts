@@ -34,7 +34,7 @@ describe('AppComponent', () => {
   const routerStub = {
     url: '/dashboard',
     events: routerEvents$.asObservable(),
-    navigate: jest.fn()
+    navigate: jest.fn(),
   } as Partial<Router>;
 
   const mockActivatedRoute = {
@@ -48,7 +48,7 @@ describe('AppComponent', () => {
 
   const toastMessageFacadeStub = {
     toastMessage$: of(undefined),
-    resetToastMessageConfig: jest.fn()
+    resetToastMessageConfig: jest.fn(),
   };
 
   const sharedApiServiceStub = {
@@ -57,7 +57,7 @@ describe('AppComponent', () => {
   };
 
   const translocoServiceStub = {
-    translate: jest.fn()
+    translate: jest.fn(),
   };
 
   const authApiStub = {
@@ -81,8 +81,8 @@ describe('AppComponent', () => {
         { provide: TranslocoService, useValue: translocoServiceStub },
         { provide: ToastMessageFacade, useValue: toastMessageFacadeStub },
         { provide: AuthenticateApi, useValue: authApiStub },
-        provideZoneChangeDetection()
-      ]
+        provideZoneChangeDetection(),
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(AppComponent);
@@ -110,12 +110,10 @@ describe('AppComponent', () => {
     const translations: Record<string, string> = {
       'infoModal.title': 'Fake Title',
       'infoModal.subtitle': 'Fake Message',
-      'infoModal.confirmBtn': 'Confirm'
+      'infoModal.confirmBtn': 'Confirm',
     };
 
-    jest.spyOn(translocoService, 'translate').mockImplementation(
-      (key: string) => translations[key] ?? key
-    );
+    jest.spyOn(translocoService, 'translate').mockImplementation((key: string) => translations[key] ?? key);
 
     component.comingSoonWarning();
 
@@ -126,7 +124,7 @@ describe('AppComponent', () => {
       primaryBtnText: 'Confirm',
       secondaryBtnText: undefined,
       useEvents: false,
-      width: "475"
+      width: '475',
     });
   });
 
@@ -137,7 +135,7 @@ describe('AppComponent', () => {
 
       const fixture = TestBed.createComponent(AppComponent);
       const component = fixture.componentInstance;
-      fixture.detectChanges()
+      fixture.detectChanges();
 
       expect(component.showSpinner).toBe(showSpinnerValue);
     });
@@ -164,7 +162,7 @@ describe('AppComponent', () => {
     toastMessageFacade.toastMessage$ = of({
       message: 'Test message',
       type: 'info',
-      delay: 3000
+      delay: 3000,
     });
 
     const fixture = TestBed.createComponent(AppComponent);
@@ -175,7 +173,7 @@ describe('AppComponent', () => {
     expect(component.toastMessageConfig).toEqual({
       message: 'Test message',
       type: 'info',
-      delay: 3000
+      delay: 3000,
     });
 
     jest.advanceTimersByTime(3000);
@@ -244,7 +242,7 @@ describe('AppComponent', () => {
     expect(openSpy).toHaveBeenCalledWith(env.environment.myProfileUrl, '_blank');
   });
 
-   it('should call logout and remove localStorage item on signOut', () => {
+  it('should call logout and remove localStorage item on signOut', () => {
     const removeSpy = jest.spyOn(Storage.prototype, 'removeItem');
 
     component.onSignOutClick();
@@ -275,9 +273,9 @@ describe('AppComponent', () => {
 
   it('should correctly set user card details', () => {
     const user = { picture: 'https://img.com/pic.png', email: 'test@trimble.com', name: 'John Doe' };
-    
+
     (component as any).setUserCard(user.picture, user.email, user.name);
-    
+
     expect(component.userCard.name).toBe('John Doe');
     expect(component.userCard.email).toBe('test@trimble.com');
     expect(component.userCard.avatarSrc).toBe(user.picture);
@@ -286,9 +284,9 @@ describe('AppComponent', () => {
 
   it('should remove avatarSrc if picture contains default_profile', () => {
     const user = { picture: 'default_profile_pic.png', email: 'a@b.com', name: 'Alice Bob' };
-    
+
     (component as any).setUserCard(user.picture, user.email, user.name);
-    
+
     expect(component.userCard.avatarSrc).toBeUndefined();
   });
 

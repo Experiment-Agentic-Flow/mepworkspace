@@ -58,7 +58,7 @@ describe('PanZoomEventsHandler', () => {
       expect(ActiveCanvas.foregroundCanvas.on).toHaveBeenCalledWith(eventName, expect.anything());
       const callback = jest.spyOn(ActiveCanvas.canvas, 'on').mock.calls.find((call) => call[0] === eventName)[1];
       expect(callback).toBeDefined();
-      
+
       callback(fabricEvent);
 
       expect(processor.onMouseUp).toHaveBeenCalledWith(fabricEvent.e as MouseEvent);
