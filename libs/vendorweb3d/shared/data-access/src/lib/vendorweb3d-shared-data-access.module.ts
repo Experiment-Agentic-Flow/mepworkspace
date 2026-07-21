@@ -41,6 +41,11 @@ import { Vendorweb3dFittingIssuesEffects } from './+state/fitting-issues/fitting
     EffectsModule.forFeature([Vendorweb3dDownloadFilesEffects]),
     EffectsModule.forFeature([Vendorweb3dFittingIssuesEffects]),
   ],
-  providers: [Vendorweb3dProductFacade, Vendorweb3dGuestTermsFacade, Vendorweb3dDownloadFilesFacade, Vendorweb3dFittingIssuesFacade],
+  providers: [
+    Vendorweb3dProductFacade,
+    Vendorweb3dGuestTermsFacade,
+    Vendorweb3dDownloadFilesFacade,
+    Vendorweb3dFittingIssuesFacade,
+  ],
 })
 export class Vendorweb3dSharedDataAccessModule {}

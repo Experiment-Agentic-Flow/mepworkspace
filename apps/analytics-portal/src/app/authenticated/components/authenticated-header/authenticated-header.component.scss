@@ -1,5 +1,5 @@
-::ng-deep{
-  .customer-breadcrumb{
+::ng-deep {
+  .customer-breadcrumb {
     overflow: visible !important;
     padding: 0px !important;
   }
@@ -19,8 +19,7 @@
 
   div#headerButtonMenu,
   div#headerButtonProfile,
-  div#headerButtonLogout
-  {
+  div#headerButtonLogout {
     flex-basis: 48px;
     flex-grow: 0;
     flex-shrink: 0;
@@ -35,13 +34,13 @@
     text-overflow: ellipsis;
     display: block;
     width: fit-content;
-    @media only screen and (max-width: 890px){
-      display:none;
+    @media only screen and (max-width: 890px) {
+      display: none;
     }
   }
 
   div#headerLogo {
-    flex-grow:1;
+    flex-grow: 1;
     padding-left: 8px;
     white-space: nowrap;
     min-width: 0;

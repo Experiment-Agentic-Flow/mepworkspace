@@ -11,7 +11,7 @@ import { StateService } from '../../application-services/state.service';
   selector: 'mep-manage-procurement-project',
   templateUrl: './manage-procurement-project.component.html',
   styleUrls: ['./manage-procurement-project.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class ManageProcurementProjectComponent implements OnInit, OnDestroy {
   @Input() loadErpProjectsEvent: EventEmitter<boolean> = new EventEmitter<boolean>();
@@ -26,7 +26,7 @@ export class ManageProcurementProjectComponent implements OnInit, OnDestroy {
   constructor(
     private manageProcurementProjectService: ManageProcurementProjectService,
     private projectsFacade: SxuiProjectsFacade,
-    private stateService: StateService,
+    private stateService: StateService
   ) {
     this.isSendToERPEnabled$ = this.stateService.isSendToERPEnabled$;
   }
@@ -53,16 +53,14 @@ export class ManageProcurementProjectComponent implements OnInit, OnDestroy {
     }
   }
 
-  async loadErpProjectsByPage(pageNumber = 1): Promise<{ erpProjects: ErpProjectResponse[], totalPages: number }> {
+  async loadErpProjectsByPage(pageNumber = 1): Promise<{ erpProjects: ErpProjectResponse[]; totalPages: number }> {
     return new Promise((resolve) => {
       this.projectsFacade.loadErpProjects(pageNumber);
-      this.projectsFacade.erpProjects$
-        .pipe(takeUntil(this.unsubscribe))
-        .subscribe((response) => {
-          if (response && response.items) {
-            resolve({ erpProjects: response.items, totalPages: response.totalPages });
-          }
-        });
+      this.projectsFacade.erpProjects$.pipe(takeUntil(this.unsubscribe)).subscribe((response) => {
+        if (response && response.items) {
+          resolve({ erpProjects: response.items, totalPages: response.totalPages });
+        }
+      });
     });
   }
 
@@ -70,7 +68,7 @@ export class ManageProcurementProjectComponent implements OnInit, OnDestroy {
     if (!data.text) {
       data.customItem = null;
     } else {
-      data.customItem = { erpJobCode: data.text } as ErpProjectResponse;;
+      data.customItem = { erpJobCode: data.text } as ErpProjectResponse;
     }
   }
 

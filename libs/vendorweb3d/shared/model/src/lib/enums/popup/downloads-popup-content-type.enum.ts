@@ -1,4 +1,4 @@
 export enum DownloadsPopupContentType {
-    DownloadList,
-    DownloadHistory 
+  DownloadList,
+  DownloadHistory,
 }

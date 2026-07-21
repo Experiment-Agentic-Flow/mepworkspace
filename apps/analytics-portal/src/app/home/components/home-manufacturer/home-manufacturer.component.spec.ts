@@ -21,7 +21,6 @@ import { ModalService } from '../../../services/modal.service';
 import { InternalNotificationService } from '../../../services/internal-notification.service';
 import { MockInternalNotificationService } from '../../../../testing/mocks/mock-internal-notification.service';
 
-
 import { HomeManufacturerComponent } from './home-manufacturer.component';
 import { of, throwError } from 'rxjs';
 
@@ -31,26 +30,21 @@ describe('HomeManufacturerComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ HomeManufacturerComponent ],
+      declarations: [HomeManufacturerComponent],
       providers: [
         { provide: StateService, useClass: MockStateService },
         { provide: ReportsService, useClass: MockReportsService },
         { provide: StateService, useClass: MockStateService },
         { provide: UserService, useClass: MockUserService },
-        { provide: ModalService, useClass: MockModalService},
-        { provide: InternalNotificationService, useClass: MockInternalNotificationService},
+        { provide: ModalService, useClass: MockModalService },
+        { provide: InternalNotificationService, useClass: MockInternalNotificationService },
         ComponentLoaderFactory,
         PositioningService,
         TooltipConfig,
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
-      imports: [
-        OAuthModule.forRoot(),
-        HttpClientTestingModule,
-        RouterModule.forRoot([]),
-        TooltipModule]
-    })
-    .compileComponents();
+      imports: [OAuthModule.forRoot(), HttpClientTestingModule, RouterModule.forRoot([]), TooltipModule],
+    }).compileComponents();
   });
 
   beforeEach(() => {
@@ -94,12 +88,12 @@ describe('HomeManufacturerComponent', () => {
     state.setEffectiveParentCustomer({
       name: 'test',
       id: 999,
-      role: CustomerRole.manufacturer
+      role: CustomerRole.manufacturer,
     });
     state.setEffectiveChildCustomer({
       name: 'test',
       id: 999,
-      role: CustomerRole.manufacturer
+      role: CustomerRole.manufacturer,
     });
     component.ngAfterViewInit();
     expect(spy).toHaveBeenCalledTimes(6);
@@ -114,7 +108,7 @@ describe('HomeManufacturerComponent', () => {
     component.createTiles();
     component.addElementsToTiles();
 
-    for(const tile of component.reportTiles){
+    for (const tile of component.reportTiles) {
       expect(tile.element).not.toBeNull();
     }
   });
@@ -131,7 +125,7 @@ describe('HomeManufacturerComponent', () => {
     state.setCurrentUser(MockFactory.getMockUserInternal());
     const token: EmbedTokenViewModel = {
       token: 'token',
-      expiration: (new Date()).toString()
+      expiration: new Date().toString(),
     };
     component.setTokenExpirationListener(token, 'id', null, 10);
     expect(spy).toHaveBeenCalled();
@@ -143,7 +137,7 @@ describe('HomeManufacturerComponent', () => {
     state.setCurrentUser(MockFactory.getMockUserInternal());
     const token: EmbedTokenViewModel = {
       token: 'token',
-      expiration: (new Date()).toString()
+      expiration: new Date().toString(),
     };
     component.setTokenExpirationListener(token, 'id', null, 10);
     expect(spy).toHaveBeenCalled();
@@ -157,7 +151,7 @@ describe('HomeManufacturerComponent', () => {
     state.setEffectiveChildCustomer(MockFactory.getChildCompany());
     const token: EmbedTokenViewModel = {
       token: 'token',
-      expiration: (new Date()).toString()
+      expiration: new Date().toString(),
     };
     component.setTokenExpirationListener(token, 'id', null, 10);
     expect(spy).toHaveBeenCalled();
@@ -171,7 +165,7 @@ describe('HomeManufacturerComponent', () => {
     state.setEffectiveChildCustomer(MockFactory.getParentCompany());
     const token: EmbedTokenViewModel = {
       token: 'token',
-      expiration: (new Date()).toString()
+      expiration: new Date().toString(),
     };
     component.setTokenExpirationListener(token, 'id', null, 10);
     expect(spy).toHaveBeenCalled();
@@ -184,7 +178,9 @@ describe('HomeManufacturerComponent', () => {
   });
 
   it('should navigate to the error page if requestPremium fails', () => {
-    jest.spyOn(component.internalNotificationService, 'sendRequestPremium').mockReturnValue(throwError({status:500}));
+    jest
+      .spyOn(component.internalNotificationService, 'sendRequestPremium')
+      .mockReturnValue(throwError({ status: 500 }));
     const spy = jest.spyOn(component.errorService, 'navigateToErrorPage');
     component.sendMarketingEmail();
     expect(spy).toHaveBeenCalled();

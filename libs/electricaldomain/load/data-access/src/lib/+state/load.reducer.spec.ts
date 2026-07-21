@@ -6,8 +6,6 @@ import { LoadState, initialLoadState, loadReducer } from './load.reducer';
 import { ApplyResponse } from '../../../../../common/data-access/src/lib/common.models';
 
 describe('Load Reducer', () => {
-  
-
   describe('unknown action', () => {
     it('should return the previous state', () => {
       const action = {} as Action;
@@ -17,6 +15,4 @@ describe('Load Reducer', () => {
       expect(result).toBe(initialLoadState);
     });
   });
-
-  
-})
+});

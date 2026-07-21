@@ -3,6 +3,6 @@ export class DistributorUserModel {
   notificationFlag!: boolean;
   attachmentFlag!: boolean;
   id!: number;
-  imageSrc!: string
-  distributorContactId?: string
+  imageSrc!: string;
+  distributorContactId?: string;
 }

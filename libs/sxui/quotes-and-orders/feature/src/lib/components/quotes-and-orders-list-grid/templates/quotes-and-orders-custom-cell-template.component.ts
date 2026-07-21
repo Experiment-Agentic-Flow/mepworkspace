@@ -11,7 +11,7 @@ import { Component } from '@angular/core';
       {{ cell.data[cell.column.dataField] }}
     </div>
   `,
-  standalone: false
+  standalone: false,
 })
 export class QuotesAndOrdersCustomCellTemplateComponent {
   constructor() {}

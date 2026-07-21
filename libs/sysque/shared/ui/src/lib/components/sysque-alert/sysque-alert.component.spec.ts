@@ -16,10 +16,8 @@ describe('SysqueAlertComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [SysqueAlertComponent],
       imports: [CommonModule],
-      schemas: [ CUSTOM_ELEMENTS_SCHEMA ],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(SysqueAlertComponent);
@@ -42,7 +40,7 @@ describe('SysqueAlertComponent', () => {
     component.onDismissClick();
     expect(component.message).toBe('');
   });
-  
+
   it('should return the correct class for AlertType.Success', () => {
     component.alertType = AlertType.Success;
     expect(component.getClassType()).toBe('sysque-alert-content success msg-single');

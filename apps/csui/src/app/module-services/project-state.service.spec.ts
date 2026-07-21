@@ -18,7 +18,7 @@ describe('ProjectsStateService', () => {
       uuid: '111',
     }),
   };
-  
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [

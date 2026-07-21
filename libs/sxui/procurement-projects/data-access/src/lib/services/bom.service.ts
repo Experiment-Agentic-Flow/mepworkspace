@@ -13,7 +13,7 @@ import {
   Paginated,
   BatchResponse,
   GetBomLinesRequest,
-  BatchDeleteRequest
+  BatchDeleteRequest,
 } from '@hcworkspace/sxui/procurement-projects/model';
 import { JobContentsConfig } from '../config/job-contents.config';
 import { Observable } from 'rxjs';
@@ -34,7 +34,7 @@ export class BomService {
   }
 
   addNewBom(bom: AddNewBomModel) {
-    return this.httpClient.post<{bomId: string}>(`${this.procurementManagerBaseUri}/v2/boms`, bom);
+    return this.httpClient.post<{ bomId: string }>(`${this.procurementManagerBaseUri}/v2/boms`, bom);
   }
 
   createBomDefinition(bomDefinition: CreateBomDefinitionRequest) {
@@ -44,7 +44,7 @@ export class BomService {
   getBoms(projectId: string, pageNumber: number, pageSize: number): Observable<Paginated<BomModel>> {
     const paramsObj: any = { PageNumber: pageNumber.toString(), PageSize: pageSize.toString() };
 
-    if(projectId) {
+    if (projectId) {
       paramsObj.ProjectId = projectId;
     }
 
@@ -117,10 +117,9 @@ export class BomService {
   }
 
   updateBomLine(bomLineId: string, operations: UpdateBomLineRequest[]) {
-    return this.httpClient.patch(`${this.procurementManagerBaseUri}/v2/bomLines/${bomLineId}`,
-      operations,
-      { observe: 'response' }
-    );
+    return this.httpClient.patch(`${this.procurementManagerBaseUri}/v2/bomLines/${bomLineId}`, operations, {
+      observe: 'response',
+    });
   }
 
   addNewBomLines(value: BomLineInterface[], id: string) {
@@ -130,9 +129,9 @@ export class BomService {
   }
 
   deleteBomLine(bomLineId: string) {
-    return this.httpClient.delete(`${this.procurementManagerBaseUri}/v2/bomLines/${bomLineId}`,
-     { observe: 'response' }
-    );
+    return this.httpClient.delete(`${this.procurementManagerBaseUri}/v2/bomLines/${bomLineId}`, {
+      observe: 'response',
+    });
   }
 
   deleteBom(bomId: string) {
@@ -143,7 +142,7 @@ export class BomService {
 
   batchDeleteBomLines(value: BatchDeleteRequest) {
     return this.httpClient.post(`${this.procurementManagerBaseUri}/v2/bomLines:batchDelete`, value, {
-      observe: 'response'
+      observe: 'response',
     });
   }
 }

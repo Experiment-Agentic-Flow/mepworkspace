@@ -20,9 +20,7 @@ describe('HvacTakeoffDimensionsRowComponent', () => {
         TranslocoLocaleModule,
       ],
       declarations: [HvacTakeoffDimensionsRowComponent, MockComponent(DxNumberBoxComponent)],
-      providers: [
-        provideZoneChangeDetection()
-      ],
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 

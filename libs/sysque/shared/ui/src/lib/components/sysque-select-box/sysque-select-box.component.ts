@@ -11,7 +11,7 @@ import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/syst
   selector: 'sysque-select-box',
   templateUrl: './sysque-select-box.component.html',
   styleUrls: ['./sysque-select-box.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class SysqueSelectBoxComponent {
   @Input() data: SystemInfo[];
@@ -20,7 +20,7 @@ export class SysqueSelectBoxComponent {
   @Input() showClearButton: boolean;
   @Input() placeholder: string;
   @Input() width: string;
-  @Input!() cssClass: string = "";
+  @(Input!()) cssClass: string = '';
   @Input() height: string;
   @Input() value: string;
   @Input() dropDownOptions: DropDownOptions;

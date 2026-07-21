@@ -9,9 +9,7 @@ describe('SwitchRateComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       declarations: [SwitchRateComponent],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(SwitchRateComponent);

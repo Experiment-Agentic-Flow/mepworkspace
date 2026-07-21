@@ -57,7 +57,7 @@
       "deleteBom&LinkedMessage": "This will delete the <b>{{bomName}}</b> BOM. This BOM currently has linked <b>Quotes</b> or <b>Orders</b> in draft status, which will also be deleted. <br> \n Are you sure you want to proceed? This cannot be undone.",
       "cannotDeleteBom": "This <b>{{bomName}}</b> BOM has submitted <b>Orders</b> linked to it. <br> \n In order to delete this BOM, you first need to manually delete the submitted <b>Quotes</b> and <b>Orders</b>.",
       "deleteBomSelectRow": "To delete a BOM, first select one",
-      "deleteBomSelectOnlyOne" : "To delete a BOM, select only one",
+      "deleteBomSelectOnlyOne": "To delete a BOM, select only one",
       "deleteBOMSuccessMessage": "BOM was successfully deleted",
       "deleteBOMFailed": "Error deleting BOM",
       "goToBom": "Go to BOM",
@@ -73,7 +73,7 @@
     "allBomsGrid": {
       "bomName": "BOM Name",
       "project": "Project",
-      "lastUpdated":"Last Updated"
+      "lastUpdated": "Last Updated"
     },
     "bomGrid": {
       "manufacturer": "Fabricant",
@@ -116,7 +116,7 @@
         "getPrice": "Obtenir des prix",
         "selectToGetPrice": "To get prices, select item(s) first",
         "getPriceRequestFailedMessage": "Erreur lors de l'envoi des articles pour la tarification",
-        "limitItems" : "To get prices, select 100 items or less",
+        "limitItems": "To get prices, select 100 items or less",
         "priceUpdateSuccessMessage": "Les prix ont été mis à jour",
         "priceUpdateFailedMessage": "Erreur lors de l'application des mises à jour de prix. Veuillez réessayer",
         "userDefinedPriceTooltip": "Prix du fournisseur défini par l'utilisateur"
@@ -265,8 +265,8 @@
     "quantityPlaceholder": "Enter Quantity",
     "selectedItem": "item selected for bulk edit",
     "selectedItems": "items selected for bulk edit",
-    "save":"Save",
-    "cancel":"Cancel"
+    "save": "Save",
+    "cancel": "Cancel"
   },
   "dialogTitle": "Original Item",
   "copyItemsDialog": {
@@ -295,5 +295,5 @@
     "combine": "Combine BOMs",
     "insufficientSelection": "Select two or more BOMs to combine.",
     "maximumSelection": "A maximum of 25 BOMs can be combined at the same time."
- }
+  }
 }

@@ -45,16 +45,14 @@ describe('LibraryTakeoffDetailComponent', () => {
         MockComponent(ItemSizeComponent),
         MockComponent(TakeoffMeasureComponent),
       ],
-      providers: [{ provide: CoreTakeoffApi, useFactory: () => coreTakeoffApi },
-        provideZoneChangeDetection()
-      ],
+      providers: [{ provide: CoreTakeoffApi, useFactory: () => coreTakeoffApi }, provideZoneChangeDetection()],
     }).compileComponents();
 
     TestBed.overrideProvider(LibraryTakeoffDetailFacade, { useFactory: () => libraryTakeoffDetailFacade });
   });
 
   afterEach(() => {
-    jest.resetAllMocks()
+    jest.resetAllMocks();
   });
 
   const setupFixture = () => {

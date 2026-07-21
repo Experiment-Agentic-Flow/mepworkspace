@@ -5,16 +5,16 @@
 // spec: specs/est-mep-estimate-assembly-edit-and-re-takeoff.md
 // seed: src/tests/est-mep/estimate.seed.spec.ts
 
-import { test, expect } from "../../fixtures/index";
-import type { IEstimateLineItem } from "../../core/configuration/types";
-import { AllEstimatesPage } from "../../pages/all-estimates.page";
-import { EstimatePage } from "../../pages/estimate.page";
+import { test, expect } from '../../fixtures/index';
+import type { IEstimateLineItem } from '../../core/configuration/types';
+import { AllEstimatesPage } from '../../pages/all-estimates.page';
+import { EstimatePage } from '../../pages/estimate.page';
 import {
   assertRowFieldValuesForDescription,
   assertRowTextValuesForDescription,
   assertSingleAuditRowMatches,
   type AuditTrailRowExpectation,
-} from "../../utils/audit-trail-assertions";
+} from '../../utils/audit-trail-assertions';
 
 /**
  * HON-38421 — Edit a count-based Trimble assembly takeoff and re-take it off
@@ -143,29 +143,29 @@ function normaliseLineItemResponse(
     | IEstimateLineItem,
   estimateId: string
 ): IEstimateLineItem {
-  if (raw && "header" in raw && raw.header && typeof raw.header === "object") {
+  if (raw && 'header' in raw && raw.header && typeof raw.header === 'object') {
     const h = raw.header as { id?: string; itemDescription?: string };
     const components = Array.isArray((raw as { components?: unknown }).components)
-      ? ((raw as { components: readonly { id?: string }[] }).components)
+      ? (raw as { components: readonly { id?: string }[] }).components
       : [];
     return {
-      id: h.id ?? "",
+      id: h.id ?? '',
       estimateId,
       itemDescription: h.itemDescription,
-      children: components.map((c) => ({ id: c.id ?? "", estimateId })),
+      children: components.map((c) => ({ id: c.id ?? '', estimateId })),
     };
   }
   // Flat v2 shape (stage): response body is already IEstimateLineItem.
   return raw as IEstimateLineItem;
 }
 
-test.describe("Estimate Assembly Edit + Re-Takeoff (UI)", () => {
+test.describe('Estimate Assembly Edit + Re-Takeoff (UI)', () => {
   // 300 s matches the assembly-create / length / count specs. The
   // edit and re-takeoff each issue one POST; the heavy phases are the
   // same as HON-38340 (initial dblclick + tab switches + panel mounts).
   test.setTimeout(300_000);
 
-  test("edit a count assembly takeoff and re-take it off from Estimate Assemblies tab", async ({
+  test('edit a count assembly takeoff and re-take it off from Estimate Assemblies tab', async ({
     page,
     envConfig,
     sharedTakeoffEstimate,
@@ -226,9 +226,7 @@ test.describe("Estimate Assembly Edit + Re-Takeoff (UI)", () => {
     // ── Step 2 — Navigate to the Estimate detail page ─────────────
     const allEstimatesPage = new AllEstimatesPage(page);
     await allEstimatesPage.goto();
-    await allEstimatesPage.waitForEstimateRow(
-      sharedTakeoffEstimate.estimateName
-    );
+    await allEstimatesPage.waitForEstimateRow(sharedTakeoffEstimate.estimateName);
     await allEstimatesPage.goToEstimate(sharedTakeoffEstimate.estimateName);
 
     const estimatePage = new EstimatePage(page);
@@ -258,7 +256,7 @@ test.describe("Estimate Assembly Edit + Re-Takeoff (UI)", () => {
     const seedResponsePromise = page.waitForResponse(
       (resp) =>
         /\/estimatelineitem\/v1\/[^/]+\/assemblies\/create(?:\?|$)/.test(resp.url()) &&
-        resp.request().method() === "POST",
+        resp.request().method() === 'POST',
       { timeout: 60_000 }
     );
 
@@ -268,9 +266,7 @@ test.describe("Estimate Assembly Edit + Re-Takeoff (UI)", () => {
 
     const seedRawResponse = await seedResponsePromise;
     if (!seedRawResponse.ok()) {
-      const body = await seedRawResponse
-        .text()
-        .catch(() => "<unreadable body>");
+      const body = await seedRawResponse.text().catch(() => '<unreadable body>');
       throw new Error(
         `[EstimateAssemblyEditAndReTakeoff] Seed takeoff POST returned ` +
           `${seedRawResponse.status()} ${seedRawResponse.statusText()} — ${body}`
@@ -280,9 +276,7 @@ test.describe("Estimate Assembly Edit + Re-Takeoff (UI)", () => {
     // v1 endpoint returns { header: {...}, components: [...] }; normalise to
     // the flat IEstimateLineItem shape the rest of the test expects.
     const seedLineItem = (
-      seedRawBody?.header != null
-        ? { ...seedRawBody.header, children: seedRawBody.components ?? [] }
-        : seedRawBody
+      seedRawBody?.header != null ? { ...seedRawBody.header, children: seedRawBody.components ?? [] } : seedRawBody
     ) as IEstimateLineItem;
     lineItemCleanup.stashIds(seedLineItem);
 
@@ -301,21 +295,14 @@ test.describe("Estimate Assembly Edit + Re-Takeoff (UI)", () => {
     // — see the class JSDoc for why we deliberately don't use
     // `verifyRowFromBackend` on assembly parents yet.
     const expectedAfterSeed: AuditTrailRowExpectation = {
-      text: { origin: "Manual", drawingId: "No drawing" },
+      text: { origin: 'Manual', drawingId: 'No drawing' },
       numeric: { length: 0, count: seedCount },
     };
     let auditTrail = await estimatePage.openAuditTrailTab();
     await expect
-      .poll(
-        async () => auditTrail.rowByDescription(assemblyDescription).count(),
-        { timeout: 60_000 }
-      )
+      .poll(async () => auditTrail.rowByDescription(assemblyDescription).count(), { timeout: 60_000 })
       .toBeGreaterThan(0);
-    await assertSingleAuditRowMatches(
-      auditTrail,
-      assemblyDescription,
-      expectedAfterSeed
-    );
+    await assertSingleAuditRowMatches(auditTrail, assemblyDescription, expectedAfterSeed);
 
     // ── Step 5 — Open the Edit Takeoff Assembly modal ─────────────
     //
@@ -357,9 +344,8 @@ test.describe("Estimate Assembly Edit + Re-Takeoff (UI)", () => {
     // a generic listener timeout.
     const editResponse = page.waitForResponse(
       (resp) =>
-        /\/estimatelineitem\/v2\/assemblylineitem\/update(?:\?|$)/.test(
-          resp.url()
-        ) && resp.request().method() === "POST",
+        /\/estimatelineitem\/v2\/assemblylineitem\/update(?:\?|$)/.test(resp.url()) &&
+        resp.request().method() === 'POST',
       { timeout: 60_000 }
     );
 
@@ -384,9 +370,7 @@ test.describe("Estimate Assembly Edit + Re-Takeoff (UI)", () => {
 
     const editRawResponse = await editResponse;
     if (!editRawResponse.ok()) {
-      const body = await editRawResponse
-        .text()
-        .catch(() => "<unreadable body>");
+      const body = await editRawResponse.text().catch(() => '<unreadable body>');
       throw new Error(
         `[EstimateAssemblyEditAndReTakeoff] Edit POST returned ` +
           `${editRawResponse.status()} ${editRawResponse.statusText()} — ${body}`
@@ -396,8 +380,8 @@ test.describe("Estimate Assembly Edit + Re-Takeoff (UI)", () => {
     const editAck = (await editRawResponse.json()) as { id: string };
     expect(
       editAck.id,
-      "Edit POST must echo the SAME id as the seed — `updateAssemblyTakeoff` " +
-        "is an in-place mutation, not a delete + recreate."
+      'Edit POST must echo the SAME id as the seed — `updateAssemblyTakeoff` ' +
+        'is an in-place mutation, not a delete + recreate.'
     ).toBe(seedLineItem.id);
 
     // Stability gate — the panel auto-closes once `update` resolves.
@@ -420,20 +404,13 @@ test.describe("Estimate Assembly Edit + Re-Takeoff (UI)", () => {
     //     unrelated fields.
     auditTrail = await estimatePage.openAuditTrailTab();
     const expectedAfterEdit: AuditTrailRowExpectation = {
-      text: { origin: "Manual", drawingId: "No drawing" },
+      text: { origin: 'Manual', drawingId: 'No drawing' },
       numeric: { length: 0, count: seedCount },
     };
     await expect
-      .poll(
-        async () => auditTrail.rowByDescription(editedDescription).count(),
-        { timeout: 60_000 }
-      )
+      .poll(async () => auditTrail.rowByDescription(editedDescription).count(), { timeout: 60_000 })
       .toBeGreaterThan(0);
-    await assertSingleAuditRowMatches(
-      auditTrail,
-      editedDescription,
-      expectedAfterEdit
-    );
+    await assertSingleAuditRowMatches(auditTrail, editedDescription, expectedAfterEdit);
 
     // ── Step 8 — Re-takeoff via the Estimate Assemblies tab ───────
     //
@@ -443,8 +420,7 @@ test.describe("Estimate Assembly Edit + Re-Takeoff (UI)", () => {
     // using the existing assembly's definition as the template,
     // via `POST /v1/<estimateId>/assemblies/create` (same endpoint
     // as the seed in Step 3 — NOT `/replace`).
-    const estimateAssembliesTab =
-      await estimatePage.openEstimateAssembliesTab();
+    const estimateAssembliesTab = await estimatePage.openEstimateAssembliesTab();
     await estimateAssembliesTab.selectRowByDescription(editedDescription);
 
     // Register the create-POST listener for the re-takeoff — same
@@ -452,7 +428,7 @@ test.describe("Estimate Assembly Edit + Re-Takeoff (UI)", () => {
     const reTakeoffResponse = page.waitForResponse(
       (resp) =>
         /\/estimatelineitem\/v1\/[^/]+\/assemblies\/create(?:\?|$)/.test(resp.url()) &&
-        resp.request().method() === "POST",
+        resp.request().method() === 'POST',
       { timeout: 60_000 }
     );
 
@@ -471,9 +447,7 @@ test.describe("Estimate Assembly Edit + Re-Takeoff (UI)", () => {
 
     const reTakeoffRawResponse = await reTakeoffResponse;
     if (!reTakeoffRawResponse.ok()) {
-      const body = await reTakeoffRawResponse
-        .text()
-        .catch(() => "<unreadable body>");
+      const body = await reTakeoffRawResponse.text().catch(() => '<unreadable body>');
       throw new Error(
         `[EstimateAssemblyEditAndReTakeoff] Re-takeoff POST returned ` +
           `${reTakeoffRawResponse.status()} ${reTakeoffRawResponse.statusText()} — ${body}`
@@ -489,10 +463,10 @@ test.describe("Estimate Assembly Edit + Re-Takeoff (UI)", () => {
     lineItemCleanup.stashIds(reTakeoffLineItem);
     expect(
       reTakeoffLineItem.id,
-      "Re-takeoff POST must return a parent line item id distinct from " +
-        "the edited seed — the Takeoff flow always creates a fresh line " +
-        "item even when the source assembly already exists in the " +
-        "estimate."
+      'Re-takeoff POST must return a parent line item id distinct from ' +
+        'the edited seed — the Takeoff flow always creates a fresh line ' +
+        'item even when the source assembly already exists in the ' +
+        'estimate.'
     ).toBeTruthy();
     expect(reTakeoffLineItem.id).not.toBe(seedLineItem.id);
 
@@ -523,24 +497,10 @@ test.describe("Estimate Assembly Edit + Re-Takeoff (UI)", () => {
     // case) or (b) extending `verifyRowFromBackend` to accept a row
     // selector — both tracked as follow-ups.
     auditTrail = await estimatePage.openAuditTrailTab();
-    await expect
-      .poll(
-        async () => auditTrail.rowByDescription(editedDescription).count(),
-        { timeout: 60_000 }
-      )
-      .toBe(2);
-    await assertRowFieldValuesForDescription(auditTrail, editedDescription, "count", [
-      seedCount,
-      reTakeoffCount,
-    ]);
-    await assertRowTextValuesForDescription(auditTrail, editedDescription, "origin", [
-      "Manual",
-      "Manual",
-    ]);
-    await assertRowTextValuesForDescription(auditTrail, editedDescription, "drawingId", [
-      "No drawing",
-      "No drawing",
-    ]);
+    await expect.poll(async () => auditTrail.rowByDescription(editedDescription).count(), { timeout: 60_000 }).toBe(2);
+    await assertRowFieldValuesForDescription(auditTrail, editedDescription, 'count', [seedCount, reTakeoffCount]);
+    await assertRowTextValuesForDescription(auditTrail, editedDescription, 'origin', ['Manual', 'Manual']);
+    await assertRowTextValuesForDescription(auditTrail, editedDescription, 'drawingId', ['No drawing', 'No drawing']);
 
     // ── Step 10 — Clean up created line items ─────────────────────
     // Happy-path explicit delete; the lineItemCleanup fixture will also

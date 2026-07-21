@@ -5,8 +5,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CableTrayItemNumberTagComponent } from './cable-tray-item-number-tag.component';
 import { Annotation } from '../../../../../../../models/annotation-settings';
-import { GlobalConstants } from "../../../../../../../constants/global-constants";
-import { ANNOTATION_SETTINGS_FACADE_TOKEN } from "../../../../../../../../../../data-access/src/lib/domain/facades-models/annotation-settings-facade-interface";
+import { GlobalConstants } from '../../../../../../../constants/global-constants';
+import { ANNOTATION_SETTINGS_FACADE_TOKEN } from '../../../../../../../../../../data-access/src/lib/domain/facades-models/annotation-settings-facade-interface';
 import { of } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
@@ -18,8 +18,16 @@ import { MockComponent } from 'ng-mocks';
 describe('CableTrayItemNumberTagComponent', () => {
   let component: CableTrayItemNumberTagComponent;
   let fixture: ComponentFixture<CableTrayItemNumberTagComponent>;
-  let xmlAnnotation = new Annotation(GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.ITEM_NUMBER_ANNOTATION_NAME, '2022');
-  let cableTrayItemNumberDataSelection = new Annotation(GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.ITEM_NUMBER_ANNOTATION_NAME, '2022');
+  let xmlAnnotation = new Annotation(
+    GlobalConstants.CABLE_TRAY_TAB_NAME,
+    GlobalConstants.ITEM_NUMBER_ANNOTATION_NAME,
+    '2022'
+  );
+  let cableTrayItemNumberDataSelection = new Annotation(
+    GlobalConstants.CABLE_TRAY_TAB_NAME,
+    GlobalConstants.ITEM_NUMBER_ANNOTATION_NAME,
+    '2022'
+  );
 
   const mockAnnotationSettingsFacade = {
     getTagDataFromLocalStorageByTagName: jest.fn().mockReturnValue(cableTrayItemNumberDataSelection),
@@ -37,7 +45,7 @@ describe('CableTrayItemNumberTagComponent', () => {
     getTagLocationPath: jest.fn().mockReturnValue(of('test')),
     getFittingsTagLocationPath: jest.fn().mockReturnValue(of('test')),
     getTagsStateFromStorageByTabName: jest.fn(),
-    loadImageByTabAndState: jest.fn()
+    loadImageByTabAndState: jest.fn(),
   };
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -45,12 +53,14 @@ describe('CableTrayItemNumberTagComponent', () => {
         CableTrayItemNumberTagComponent,
         MockComponent(SysqueDropdownOptionsLineComponent),
         MockComponent(SysqueCheckboxOptionsLineComponent),
-        MockComponent(SysqueLocationOptionsLineComponent)],
-      imports: [CommonModule],
-      providers: [{ provide: ANNOTATION_SETTINGS_FACADE_TOKEN, useValue: mockAnnotationSettingsFacade },
-        provideZoneChangeDetection()
+        MockComponent(SysqueLocationOptionsLineComponent),
       ],
-      schemas: [CUSTOM_ELEMENTS_SCHEMA]
+      imports: [CommonModule],
+      providers: [
+        { provide: ANNOTATION_SETTINGS_FACADE_TOKEN, useValue: mockAnnotationSettingsFacade },
+        provideZoneChangeDetection(),
+      ],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
 
     fixture = TestBed.createComponent(CableTrayItemNumberTagComponent);
@@ -71,7 +81,7 @@ describe('CableTrayItemNumberTagComponent', () => {
   });
 
   it('should have a value location placeholder', () => {
-    expect(component.locationPlaceholder).toBe("");
+    expect(component.locationPlaceholder).toBe('');
   });
 
   it('should have a value properties label', () => {
@@ -90,7 +100,7 @@ describe('CableTrayItemNumberTagComponent', () => {
     expect(component.propertiesItems).toEqual([
       { label: GlobalConstants.SHOW_LEADER, isChecked: true },
       { label: GlobalConstants.HORIZONTAL_TEXT, isChecked: true },
-      { label: GlobalConstants.SHOW_BORDER, isChecked: true }
+      { label: GlobalConstants.SHOW_BORDER, isChecked: true },
     ]);
   });
 
@@ -141,7 +151,7 @@ describe('CableTrayItemNumberTagComponent', () => {
     expect(component.propertiesItems).toEqual([
       { label: GlobalConstants.SHOW_LEADER, isChecked: true },
       { label: GlobalConstants.HORIZONTAL_TEXT, isChecked: true },
-      { label: GlobalConstants.SHOW_BORDER, isChecked: true }
+      { label: GlobalConstants.SHOW_BORDER, isChecked: true },
     ]);
   });
 
@@ -221,5 +231,4 @@ describe('CableTrayItemNumberTagComponent', () => {
     // Assert
     expect(component.ngOnDestroy).toHaveBeenCalled();
   });
-
 });

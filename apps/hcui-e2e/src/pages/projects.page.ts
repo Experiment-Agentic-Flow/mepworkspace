@@ -1,5 +1,5 @@
-import { type Page, type Locator } from "@playwright/test";
-import { ProjectModalPage } from "./project-modal.page";
+import { type Page, type Locator } from '@playwright/test';
+import { ProjectModalPage } from './project-modal.page';
 
 /**
  * Page Object Model for the Projects listing page (/projects).
@@ -51,29 +51,29 @@ export class ProjectsPage {
 
   constructor(page: Page) {
     this.page = page;
-    this.mainContent = page.locator("#mainContent");
+    this.mainContent = page.locator('#mainContent');
     // "Data grid toolbar" is only present when the grid has rows. On the
     // empty state the toolbar is unnamed with just Create Estimate + Create
     // Project, so locators that depend on edit / delete actions must scope
     // to this named toolbar and tests must ensure rows exist first.
-    this.gridToolbar = this.mainContent.getByRole("toolbar", {
-      name: "Data grid toolbar",
+    this.gridToolbar = this.mainContent.getByRole('toolbar', {
+      name: 'Data grid toolbar',
     });
     // The Create Project button exists in BOTH the empty-state toolbar and
     // the labelled data-grid toolbar, so scope it to mainContent rather
     // than the named toolbar.
-    this.createProjectButton = this.mainContent.getByRole("button", {
-      name: "Create Project",
+    this.createProjectButton = this.mainContent.getByRole('button', {
+      name: 'Create Project',
       exact: true,
     });
     // The delete icon renders its icon-font character as the accessible
     // text "delete" (lowercase). Match exactly to avoid colliding with
     // future buttons whose names contain the word.
-    this.deleteIconButton = this.gridToolbar.getByRole("button", {
-      name: "delete",
+    this.deleteIconButton = this.gridToolbar.getByRole('button', {
+      name: 'delete',
       exact: true,
     });
-    this.editIconButton = this.gridToolbar.getByRole("button").nth(2);
+    this.editIconButton = this.gridToolbar.getByRole('button').nth(2);
   }
 
   /**
@@ -89,15 +89,10 @@ export class ProjectsPage {
   async goto(): Promise<void> {
     const projectsDataLoaded = this.page.waitForResponse(
       (resp) =>
-        resp.url().includes("/tc/api/2.0/projects") &&
-        resp.request().method() === "GET" &&
-        resp.status() === 200,
+        resp.url().includes('/tc/api/2.0/projects') && resp.request().method() === 'GET' && resp.status() === 200,
       { timeout: 30_000 }
     );
-    await Promise.all([
-      this.page.goto("/projects"),
-      projectsDataLoaded,
-    ]);
+    await Promise.all([this.page.goto('/projects'), projectsDataLoaded]);
   }
 
   /**
@@ -106,7 +101,7 @@ export class ProjectsPage {
    * Call after goto() for belt-and-suspenders assurance before asserting.
    */
   async waitForGrid(): Promise<void> {
-    await this.mainContent.waitFor({ state: "visible" });
+    await this.mainContent.waitFor({ state: 'visible' });
   }
 
   /**
@@ -115,9 +110,7 @@ export class ProjectsPage {
    * @param name - The exact project name to find in the grid.
    */
   projectByName(name: string): Locator {
-    return this.mainContent
-      .locator('[data-test-field="name"]')
-      .getByText(name, { exact: true });
+    return this.mainContent.locator('[data-test-field="name"]').getByText(name, { exact: true });
   }
 
   /**

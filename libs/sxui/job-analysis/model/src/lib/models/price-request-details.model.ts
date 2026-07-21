@@ -1,4 +1,4 @@
-import { AltItem } from "./alt-item.model";
+import { AltItem } from './alt-item.model';
 
 export class PriceRequestDetails {
   jobId!: string;

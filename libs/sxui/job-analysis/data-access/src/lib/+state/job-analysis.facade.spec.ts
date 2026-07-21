@@ -1,10 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { Store } from '@ngrx/store';
-import { CrossReferencePopUp, ImportCrossReferencePopup, PriceRequestDetails } from '@hcworkspace/sxui/job-analysis/model';
 import {
-  JobAnalysisFacade,
-  JobAnalysisState,
-} from '@hcworkspace/sxui/job-analysis/data-access';
+  CrossReferencePopUp,
+  ImportCrossReferencePopup,
+  PriceRequestDetails,
+} from '@hcworkspace/sxui/job-analysis/model';
+import { JobAnalysisFacade, JobAnalysisState } from '@hcworkspace/sxui/job-analysis/data-access';
 import * as JobAnalysisActions from './job-analysis.actions';
 import * as JobAnalysisSelectors from './job-analysis.selectors';
 import { EMPTY, of } from 'rxjs';
@@ -14,17 +15,17 @@ describe('JobAnalysisFacade', () => {
   const crossReferenceMockData = {
     qty: 2314,
     reqUpc: 119,
-    reqManufacturer: "Industry-1",
-    reqManufacturerCatalogCode: "ABCD",
+    reqManufacturer: 'Industry-1',
+    reqManufacturerCatalogCode: 'ABCD',
     alt: 100,
     resUpc: 12345,
-    resManufacturer: "ArlingtonIndustries",
-    resManufacturerCatalogCode: "SG38",
-    description: "1/8 Saddle Grip",
+    resManufacturer: 'ArlingtonIndustries',
+    resManufacturerCatalogCode: 'SG38',
+    description: '1/8 Saddle Grip',
     price: 54,
-    uom: "M",
-    matchStatus: "Main Price",
-    responseStatus: "Alternate Match"
+    uom: 'M',
+    matchStatus: 'Main Price',
+    responseStatus: 'Alternate Match',
   } as PriceRequestDetails;
   let store: MockStore<JobAnalysisState>;
 
@@ -41,48 +42,48 @@ describe('JobAnalysisFacade', () => {
   describe('cross reference popup: ', () => {
     it('should dispatch an action to open cross reference popup', () => {
       const crossReferencePopUp = <CrossReferencePopUp>{
-        flag: true
-      }
+        flag: true,
+      };
       const storeMock = TestBed.inject(Store);
       storeMock.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(JobAnalysisFacade);
       subject.openCrossReferencePopUp(crossReferencePopUp);
       expect(storeMock.dispatch).toHaveBeenCalledWith(
         JobAnalysisActions.openCrossReferencePopUp({
-          crossReferencePopUp
+          crossReferencePopUp,
         })
       );
     });
 
     it('should dispatch an action to close cross reference popup', () => {
       const crossReferencePopUp = <CrossReferencePopUp>{
-        flag: false
-      }
+        flag: false,
+      };
       const storeMock = TestBed.inject(Store);
       storeMock.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(JobAnalysisFacade);
       subject.closeCrossReferencePopUp(crossReferencePopUp);
       expect(storeMock.dispatch).toHaveBeenCalledWith(
         JobAnalysisActions.closeCrossReferencePopUp({
-          crossReferencePopUp
+          crossReferencePopUp,
         })
       );
-    })
-  })
+    });
+  });
 
   describe('import cross reference popup: ', () => {
     it('should dispatch an action to open import cross reference popup', () => {
       const importCrossReferencePopUp = <ImportCrossReferencePopup>{
         flag: true,
-        data: null
-      }
+        data: null,
+      };
       const storeMock = TestBed.inject(Store);
       storeMock.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(JobAnalysisFacade);
       subject.openImportCrossReferenceFilePopUp(importCrossReferencePopUp);
       expect(storeMock.dispatch).toHaveBeenCalledWith(
         JobAnalysisActions.openImportCrossReferencePopUp({
-          importCrossReferencePopUp
+          importCrossReferencePopUp,
         })
       );
     });
@@ -90,19 +91,19 @@ describe('JobAnalysisFacade', () => {
     it('should dispatch an action to close import cross reference popup', () => {
       const importCrossReferencePopUp = <ImportCrossReferencePopup>{
         flag: false,
-        data: null
-      }
+        data: null,
+      };
       const storeMock = TestBed.inject(Store);
       storeMock.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(JobAnalysisFacade);
       subject.closeImportCrossReferenceFilePopUp(importCrossReferencePopUp);
       expect(storeMock.dispatch).toHaveBeenCalledWith(
         JobAnalysisActions.closeImportCrossReferencePopUp({
-          importCrossReferencePopUp
+          importCrossReferencePopUp,
         })
       );
-    })
-  })
+    });
+  });
 
   describe('crossReferencePopupData$', () => {
     it('should return cross reference popup data', () => {
@@ -134,7 +135,7 @@ describe('JobAnalysisFacade', () => {
             identifier: 'identifier',
             manufacturerName: 'manufacturerName',
             manufacturerCatalogCode: 'manufacturerCatalogCode',
-            quantity: '80'
+            quantity: '80',
           },
           response: {
             source: 'source',
@@ -143,7 +144,7 @@ describe('JobAnalysisFacade', () => {
             manufacturerCatalogCode: 'manufacturerCatalogCode',
             itemDescription: 'itemDescription',
             price: '124',
-            uom: 'uom'
+            uom: 'uom',
           },
           matchStatus: 'Main Price',
           responseStatus: 'responseStatus',
@@ -155,11 +156,11 @@ describe('JobAnalysisFacade', () => {
               manufacturerCatalogCode: 'manufacturerCatalogCode',
               itemDescription: 'itemDescription',
               price: '156',
-              uom: 'uom'
-            }
-          ]
-        }
-      ]
+              uom: 'uom',
+            },
+          ],
+        },
+      ],
     };
 
     it('should return jobs by price request id', () => {
@@ -200,9 +201,7 @@ describe('JobAnalysisFacade', () => {
       storeMock.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(JobAnalysisFacade);
       subject.getJobsByPriceRequestId(0);
-      expect(storeMock.dispatch).toHaveBeenCalledWith(
-          JobAnalysisActions.loadJobsByPriceRequestId({ skip: 0 })
-      );
+      expect(storeMock.dispatch).toHaveBeenCalledWith(JobAnalysisActions.loadJobsByPriceRequestId({ skip: 0 }));
     });
   });
 
@@ -213,7 +212,7 @@ describe('JobAnalysisFacade', () => {
       const subject = TestBed.inject(JobAnalysisFacade);
       subject.setSelectedPriceRequestId('priceRequestId');
       expect(storeMock.dispatch).toHaveBeenCalledWith(
-          JobAnalysisActions.setSelectedPriceRequestId({ priceRequestId: 'priceRequestId' })
+        JobAnalysisActions.setSelectedPriceRequestId({ priceRequestId: 'priceRequestId' })
       );
     });
   });

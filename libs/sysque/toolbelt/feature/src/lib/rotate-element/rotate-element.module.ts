@@ -11,6 +11,6 @@ import { DxButtonModule, DxNumberBoxModule } from 'devextreme-angular';
   declarations: [RotateElementComponent],
   imports: [CommonModule, DxButtonModule, DxNumberBoxModule],
   exports: [RotateElementComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class RotateElementModule {}

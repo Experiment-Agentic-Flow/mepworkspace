@@ -12,7 +12,7 @@ import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-a
   selector: 'mep-select-estimate',
   templateUrl: './select-estimate.component.html',
   styleUrls: ['./select-estimate.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class SelectEstimateComponent implements OnInit {
   @ViewChild('estimateSelector') estimateSelector: NgSelectComponent;

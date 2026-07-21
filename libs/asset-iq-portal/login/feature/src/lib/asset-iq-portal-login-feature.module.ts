@@ -7,14 +7,11 @@ export const loginFeatureRoutes: Routes = [
   {
     path: '',
     component: LoginComponent,
-  }
+  },
 ];
 
 @NgModule({
-  imports: [
-    CommonModule,
-    RouterModule.forChild(loginFeatureRoutes)
-  ],
+  imports: [CommonModule, RouterModule.forChild(loginFeatureRoutes)],
   declarations: [LoginComponent],
   providers: [],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],

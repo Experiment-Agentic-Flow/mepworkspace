@@ -1,12 +1,12 @@
-import { ComponentFixture, TestBed } from "@angular/core/testing";
-import { NewIntegrationModal } from "./new-integration.modal";
-import { Router } from "@angular/router";
-import { StateService } from "../../application-services/state.service";
-import { Subject } from "rxjs";
-import { CompanySummary, IntegrationTypeEnum } from "@hcworkspace/admin-assist-portal/app";
-import { AdminAssistPortalRoutes } from "@hcworkspace/admin-assist-portal/settings/admin-assist-portal-routes";
-import { ReactiveFormsModule } from "@angular/forms";
-import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA } from "@angular/core";
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { NewIntegrationModal } from './new-integration.modal';
+import { Router } from '@angular/router';
+import { StateService } from '../../application-services/state.service';
+import { Subject } from 'rxjs';
+import { CompanySummary, IntegrationTypeEnum } from '@hcworkspace/admin-assist-portal/app';
+import { AdminAssistPortalRoutes } from '@hcworkspace/admin-assist-portal/settings/admin-assist-portal-routes';
+import { ReactiveFormsModule } from '@angular/forms';
+import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA } from '@angular/core';
 
 describe('NewIntegrationModal', () => {
   let component: NewIntegrationModal;
@@ -22,7 +22,7 @@ describe('NewIntegrationModal', () => {
   const companyMock = {
     companyId: '123',
     companyName: 'Test Company',
-    companyStatus: 'Active'
+    companyStatus: 'Active',
   } as CompanySummary;
 
   beforeEach(async () => {
@@ -31,7 +31,7 @@ describe('NewIntegrationModal', () => {
     openModalSubject = new Subject();
 
     routerStub = {
-      navigate: jest.fn()
+      navigate: jest.fn(),
     };
 
     stateServiceStub = {
@@ -39,17 +39,17 @@ describe('NewIntegrationModal', () => {
       isCreateIntegrationSuccess$: successSubject.asObservable(),
       isCreateIntegrationFailure$: failureSubject.asObservable(),
       createIntegration: jest.fn(),
-      showToastMessage: jest.fn()
-    }
+      showToastMessage: jest.fn(),
+    };
 
     await TestBed.configureTestingModule({
       imports: [ReactiveFormsModule],
       declarations: [NewIntegrationModal],
       providers: [
         { provide: Router, useValue: routerStub },
-        { provide: StateService, useValue: stateServiceStub }
+        { provide: StateService, useValue: stateServiceStub },
       ],
-      schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA]
+      schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA],
     }).compileComponents();
 
     fixture = TestBed.createComponent(NewIntegrationModal);
@@ -75,15 +75,15 @@ describe('NewIntegrationModal', () => {
 
     ['', null, undefined].forEach((value) => {
       it(`should mark typeControl as required if value is ${value}`, () => {
-          const typeControl = component.formGroup.get('type');
-          typeControl?.setValue(value);
-      
-          expect(typeControl?.valid).toBeFalsy();
-          expect(typeControl?.hasError('required')).toBeTruthy();
+        const typeControl = component.formGroup.get('type');
+        typeControl?.setValue(value);
+
+        expect(typeControl?.valid).toBeFalsy();
+        expect(typeControl?.hasError('required')).toBeTruthy();
       });
     });
 
-    [ '', null, undefined].forEach((value) => {
+    ['', null, undefined].forEach((value) => {
       it(`the formGroup should be invalid when typeControl is ${value}`, () => {
         const typeControl = component.formGroup.get('type');
         typeControl?.setValue(value);
@@ -135,7 +135,7 @@ describe('NewIntegrationModal', () => {
 
   [IntegrationTypeEnum.Manual, IntegrationTypeEnum.Pricing, IntegrationTypeEnum.Procurement].forEach((type) => {
     it(`should set typeControl and selectedType to the correct value: ${type} when radioBtnChanged is called`, () => {
-      const event = { target: { innerText: type} };
+      const event = { target: { innerText: type } };
 
       component.radioBtnChanged(event);
 
@@ -186,10 +186,12 @@ describe('NewIntegrationModal', () => {
     component.startBtnClick();
     failureSubject.next(true);
 
-    expect(stateServiceStub.showToastMessage).toHaveBeenCalledWith(expect.objectContaining({
-      message: 'Error: Distributor Integration Start failed.',
-      type: 'error'
-    }));
+    expect(stateServiceStub.showToastMessage).toHaveBeenCalledWith(
+      expect.objectContaining({
+        message: 'Error: Distributor Integration Start failed.',
+        type: 'error',
+      })
+    );
   });
 
   it('should navigate to DistributorIntegrations page in case the integration was created successfully', () => {

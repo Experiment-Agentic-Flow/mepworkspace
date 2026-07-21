@@ -5,14 +5,13 @@
       role="link"
       tabindex="0"
       (click)="onCostCategoryClick($event, data.value)"
-      (keydown.enter)="onCostCategoryClick($event, data.value)">
+      (keydown.enter)="onCostCategoryClick($event, data.value)"
+    >
       {{ data.text }}
     </span>
   </div>
   <div *mepTemplate="let data of 'allocationStatusChipTemplate'">
-    <span
-      class="allocation-status-chip"
-      [ngClass]="getAllocationStatusClass(data.value)">
+    <span class="allocation-status-chip" [ngClass]="getAllocationStatusClass(data.value)">
       {{ getAllocationStatusText(data.value) }}
     </span>
   </div>

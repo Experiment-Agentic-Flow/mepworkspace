@@ -12,22 +12,19 @@ describe('CreateEstimateResolverService', () => {
   };
 
   const projectsApi = <any>{
-    get isProjectsLoaded$(){
+    get isProjectsLoaded$() {
       return of(true);
     },
     selectedProject$: EMPTY,
     loadCustomerProjects() {},
-    selectProject() {},  
+    selectProject() {},
   };
 
   beforeEach(() => {
     actions$ = new Subject();
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [
-        CreateEstimateResolverService,
-        { provide: ProjectsApi, useFactory: () => projectsApi},
-      ],
+      providers: [CreateEstimateResolverService, { provide: ProjectsApi, useFactory: () => projectsApi }],
     });
   });
 
@@ -37,30 +34,29 @@ describe('CreateEstimateResolverService', () => {
   });
 
   it('should load the customers projects if projects not already loaded', () => {
-    const projectsApi = TestBed.inject(ProjectsApi);   
-    projectsApi.selectedProject$ = of(<any>{id: 'ACC_123456'});
+    const projectsApi = TestBed.inject(ProjectsApi);
+    projectsApi.selectedProject$ = of(<any>{ id: 'ACC_123456' });
     jest.spyOn(projectsApi, 'isProjectsLoaded$', 'get').mockReturnValue(of(false));
     const loadCustomerSpy = jest.spyOn(projectsApi, 'loadCustomerProjects');
 
     const emits = [];
     const service = TestBed.inject(CreateEstimateResolverService);
-    service.resolve(<any>{params: {projectId: 'ACC_123456'}}).subscribe((selectedProject) => {
-      expect(loadCustomerSpy).toHaveBeenCalled();   
+    service.resolve(<any>{ params: { projectId: 'ACC_123456' } }).subscribe((selectedProject) => {
+      expect(loadCustomerSpy).toHaveBeenCalled();
     });
   });
 
   it('should not load the customers projects if projects already loaded and select the project from the id passed in', () => {
-    const projectsApi = TestBed.inject(ProjectsApi);   
-    projectsApi.selectedProject$ = of(<any>{id: 'ACC_123456'});
+    const projectsApi = TestBed.inject(ProjectsApi);
+    projectsApi.selectedProject$ = of(<any>{ id: 'ACC_123456' });
     jest.spyOn(projectsApi, 'isProjectsLoaded$', 'get').mockReturnValue(of(true));
     jest.spyOn(projectsApi, 'loadCustomerProjects');
     jest.spyOn(projectsApi, 'selectProject');
 
     const service = TestBed.inject(CreateEstimateResolverService);
-    service.resolve(<any>{params: {projectId: 'ACC_123456'}}).subscribe((selectedProject) => {
+    service.resolve(<any>{ params: { projectId: 'ACC_123456' } }).subscribe((selectedProject) => {
       expect(projectsApi.loadCustomerProjects).not.toHaveBeenCalled();
       expect(projectsApi.selectProject).toHaveBeenCalledWith('ACC_123456');
     });
   });
- 
 });

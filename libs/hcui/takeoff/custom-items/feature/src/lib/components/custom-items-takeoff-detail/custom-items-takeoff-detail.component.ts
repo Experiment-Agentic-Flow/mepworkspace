@@ -10,7 +10,7 @@ import { takeUntil } from 'rxjs/operators';
   templateUrl: './custom-items-takeoff-detail.component.html',
   styleUrls: ['./custom-items-takeoff-detail.component.scss'],
   providers: [CustomItemsTakeoffDetailFacade],
-  standalone: false
+  standalone: false,
 })
 export class CustomItemsTakeoffDetailComponent implements OnInit, OnDestroy {
   @Input() takeoffForm: FormGroup;
@@ -19,9 +19,7 @@ export class CustomItemsTakeoffDetailComponent implements OnInit, OnDestroy {
   catalogNumber: string;
   private coreTakeoffApi = inject(CoreTakeoffApi);
 
-  constructor(
-    private customItemsTakeoffDetailFacade: CustomItemsTakeoffDetailFacade,
-  ) {}
+  constructor(private customItemsTakeoffDetailFacade: CustomItemsTakeoffDetailFacade) {}
 
   ngOnInit(): void {
     this.setupTakeoffForm();

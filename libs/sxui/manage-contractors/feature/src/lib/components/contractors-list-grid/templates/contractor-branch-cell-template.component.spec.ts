@@ -1,16 +1,15 @@
 import { Component, provideZoneChangeDetection } from '@angular/core';
-import { fakeAsync, TestBed, tick, waitForAsync } from "@angular/core/testing";
+import { fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
-import { ContractorBranchCellTemplateComponent } from "./contractor-branch-cell-template.component";
+import { ContractorBranchCellTemplateComponent } from './contractor-branch-cell-template.component';
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
-  <dxi-data-grid-column dataField="branch" caption="branch" cellTemplate="branchTemplate"></dxi-data-grid-column>
-  <mep-contractor-branch-cell-template></mep-contractor-branch-cell-template>
-</dx-data-grid>`,
-  standalone: false
+    <dxi-data-grid-column dataField="branch" caption="branch" cellTemplate="branchTemplate"></dxi-data-grid-column>
+    <mep-contractor-branch-cell-template></mep-contractor-branch-cell-template>
+  </dx-data-grid>`,
+  standalone: false,
 })
-
 class WrapperComponent {
   dataSource = [
     {
@@ -24,9 +23,7 @@ describe('ContractorBranchCellTemplateComponent', () => {
     TestBed.configureTestingModule({
       imports: [DxDataGridModule, DxTemplateModule],
       declarations: [ContractorBranchCellTemplateComponent, WrapperComponent],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   }));
 
@@ -60,4 +57,3 @@ describe('ContractorBranchCellTemplateComponent', () => {
     expect(element.innerText.trim()).toEqual('test');
   }));
 });
-

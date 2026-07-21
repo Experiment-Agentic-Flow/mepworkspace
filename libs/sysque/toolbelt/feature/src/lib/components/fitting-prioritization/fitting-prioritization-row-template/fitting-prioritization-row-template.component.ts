@@ -9,7 +9,7 @@ import { FittingPrioritizationRowVm } from '../../../models/fitting-prioritizati
   selector: 'fitting-prioritization-row-template',
   templateUrl: './fitting-prioritization-row-template.component.html',
   styleUrls: ['./fitting-prioritization-row-template.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class FittingPrioritizationRowTemplateComponent {
   @Input() rowVm: FittingPrioritizationRowVm;

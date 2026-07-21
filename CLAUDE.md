@@ -44,7 +44,7 @@ This is an **Angular 21 / Nx 22 monorepo** for MEP (Mechanical, Electrical, Plum
 
 ### Top-level layout
 
-``` text
+```text
 apps/        # Deployable applications (hcui, ecui, livecount, fabui, sxui, …)
 libs/        # Shared libraries, organized by domain then feature then type
 tools/       # Workspace build/dev tooling
@@ -56,7 +56,7 @@ assets/      # Shared static assets
 
 Libraries live at `libs/{domain}/{feature}/{type}/src/index.ts` and are imported via path aliases defined in `tsconfig.base.json`:
 
-``` text
+```text
 @hcworkspace/{domain}/{feature}/{type}
 ```
 
@@ -64,14 +64,14 @@ Example: `@hcworkspace/shared/platform/projects/data-access`
 
 The six library types and their dependency rules (enforced by `.eslintrc.json` `@nx/enforce-module-boundaries`):
 
-| Type | Purpose | May depend on |
-| --- | --- | --- |
-| `feature` | Smart components with business logic | `ui`, `data-access`, `util`, `model`, `api` |
-| `ui` | Presentational components | `ui`, `util`, `model` |
-| `data-access` | NgRx state, effects, facades, API services | `data-access`, `util`, `model`, `api` |
-| `util` | Pure helpers and utilities | `util`, `model` |
-| `api` | Typed API contracts, interfaces, DTOs | `model` |
-| `model` | Domain interfaces and types (no logic) | nothing |
+| Type          | Purpose                                    | May depend on                               |
+| ------------- | ------------------------------------------ | ------------------------------------------- |
+| `feature`     | Smart components with business logic       | `ui`, `data-access`, `util`, `model`, `api` |
+| `ui`          | Presentational components                  | `ui`, `util`, `model`                       |
+| `data-access` | NgRx state, effects, facades, API services | `data-access`, `util`, `model`, `api`       |
+| `util`        | Pure helpers and utilities                 | `util`, `model`                             |
+| `api`         | Typed API contracts, interfaces, DTOs      | `model`                                     |
+| `model`       | Domain interfaces and types (no logic)     | nothing                                     |
 
 Lower-level types must not depend on higher-level types. No circular dependencies.
 

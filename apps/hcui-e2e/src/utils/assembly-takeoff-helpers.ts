@@ -2,12 +2,12 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import type { Page } from "@playwright/test";
-import { expect, type ISharedTakeoffEstimate, type LineItemCleanupFixture } from "../fixtures/index";
-import type { IEstimateLineItem } from "../core/configuration/types";
-import { AllEstimatesPage } from "../pages/all-estimates.page";
-import { EstimatePage } from "../pages/estimate.page";
-import type { AuditTrailGridPage } from "../pages/audit-trail-grid.page";
+import type { Page } from '@playwright/test';
+import { expect, type ISharedTakeoffEstimate, type LineItemCleanupFixture } from '../fixtures/index';
+import type { IEstimateLineItem } from '../core/configuration/types';
+import { AllEstimatesPage } from '../pages/all-estimates.page';
+import { EstimatePage } from '../pages/estimate.page';
+import type { AuditTrailGridPage } from '../pages/audit-trail-grid.page';
 
 /**
  * Parameters for {@link runAssemblyTakeoffFlow}.
@@ -131,17 +131,8 @@ export interface AssemblyTakeoffFlowResult {
  *   `lineItemCleanup.stashIds` call is uniform regardless of any
  *   future endpoint version bump.
  */
-export async function runAssemblyTakeoffFlow(
-  params: AssemblyTakeoffFlowParams
-): Promise<AssemblyTakeoffFlowResult> {
-  const {
-    page,
-    sharedTakeoffEstimate,
-    lineItemCleanup,
-    assemblyName,
-    length,
-    count,
-  } = params;
+export async function runAssemblyTakeoffFlow(params: AssemblyTakeoffFlowParams): Promise<AssemblyTakeoffFlowResult> {
+  const { page, sharedTakeoffEstimate, lineItemCleanup, assemblyName, length, count } = params;
 
   // Register the estimate id for cleanup BEFORE any side-effecting UI
   // step so the fixture teardown can delete any line items even if the
@@ -206,9 +197,8 @@ export async function runAssemblyTakeoffFlow(
   // generic timeout.
   const commitResponsePromise = page.waitForResponse(
     (resp) =>
-      /\/estimatelineitem\/v1\/[^/]+\/assemblies\/create(?:\?|$)/.test(
-        resp.url()
-      ) && resp.request().method() === "POST",
+      /\/estimatelineitem\/v1\/[^/]+\/assemblies\/create(?:\?|$)/.test(resp.url()) &&
+      resp.request().method() === 'POST',
     { timeout: 60_000 }
   );
 
@@ -218,9 +208,7 @@ export async function runAssemblyTakeoffFlow(
   // Unpack the response.
   const createResponse = await commitResponsePromise;
   if (!createResponse.ok()) {
-    const body = await createResponse
-      .text()
-      .catch(() => "<unreadable body>");
+    const body = await createResponse.text().catch(() => '<unreadable body>');
     throw new Error(
       `[AssemblyTakeoffFlow] POST /estimatelineitem/v1/<estimateId>/assemblies/create ` +
         `returned ${createResponse.status()} ${createResponse.statusText()} — ${body}`
@@ -259,10 +247,7 @@ export async function runAssemblyTakeoffFlow(
   // Row-existence gate: produces a clearer error if the parent row
   // never surfaces than a downstream description-resolution failure.
   await expect
-    .poll(
-      async () => auditTrail.rowByDescription(assemblyName).count(),
-      { timeout: 60_000 }
-    )
+    .poll(async () => auditTrail.rowByDescription(assemblyName).count(), { timeout: 60_000 })
     .toBeGreaterThan(0);
 
   // Resolve the parent row's EXACT description text. Uses exact-equality
@@ -270,10 +255,8 @@ export async function runAssemblyTakeoffFlow(
   // than a silent mismatch. Same resolution logic as HON-38340's inline
   // spec block (see the comment in estimate-assembly-takeoff.spec.ts
   // explaining why substring search was replaced with exact-match here).
-  const allDescriptions =
-    await auditTrail.itemDescriptionCells.allInnerTexts();
-  const parentDescription =
-    allDescriptions.map((s) => s.trim()).find((t) => t === assemblyName) ?? "";
+  const allDescriptions = await auditTrail.itemDescriptionCells.allInnerTexts();
+  const parentDescription = allDescriptions.map((s) => s.trim()).find((t) => t === assemblyName) ?? '';
 
   return { auditTrail, rowCountBefore, parentDescription };
 }

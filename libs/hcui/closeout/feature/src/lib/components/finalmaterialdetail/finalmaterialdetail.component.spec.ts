@@ -36,7 +36,7 @@ describe('FinalmaterialdetailComponent', () => {
       providers: [
         { provide: CloseoutFacade, useValue: closeoutFacade },
         { provide: Router, useValue: router },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 

@@ -2,7 +2,6 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { TestBed } from '@angular/core/testing';
 import { FileCountResult, FileTextSearchResult } from '@hcworkspace/shared/estimating/text-search/model';
 import { PATTERN_BASE_URI } from '@hcworkspace/shared/estimating/autocount/tokens';
-// import { TEXT_SEARCH_BASE_URI } from '@hcworkspace/shared/estimating/drawings/tokens';
 import { DrawingTextSearchService } from './drawing-text-search.service';
 
 describe('DrawingTextSearchService', () => {
@@ -183,10 +182,10 @@ describe('DrawingTextSearchService', () => {
       expect(req.request.method).toBe('POST');
       expect(req.request.body).toEqual({
         EstimateId: 'estimate-id',
-        Drawings: [
+        Files: [
           {
-            PngPath: 'path/to/drawing.png',
-            PdfPath: 'path/to/drawing.pdf',
+            PngUrl: 'path/to/drawing.png',
+            PdfUrl: 'path/to/drawing.pdf',
           },
         ],
       });
@@ -199,7 +198,7 @@ describe('DrawingTextSearchService', () => {
       });
 
       const req = httpTestingController.expectOne(`${patternBaseUri}/text-scan-jobs`);
-      expect(req.request.body.Drawings[0].PdfPath).toBe('');
+      expect(req.request.body.Files[0].PdfUrl).toBe('');
       req.flush(null, { status: 200, statusText: 'OK' });
     });
 

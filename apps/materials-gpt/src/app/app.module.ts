@@ -76,7 +76,7 @@ import { MaterialsGptSharedFeatureModule } from '@hcworkspace/materials-gpt/shar
     SharedUserInterfaceMepSpinnerModule,
     MaterialsGptFeedmeDataAccessModule,
     MaterialsGptFeedmeFeatureModule,
-    MaterialsGptSharedFeatureModule
+    MaterialsGptSharedFeatureModule,
   ],
   providers: [
     {

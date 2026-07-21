@@ -52,25 +52,27 @@ export class SxmobileRequisitionsEffects {
     this.actions$.pipe(
       ofType(RequisitionsActions.loadRequisitions),
       concatMap((action) => {
-        return this.requisitionsService.getRequisitions(action.pageNumber, action.pageSize, action.status, action.projectId).pipe(
-          map((response) => {
-            if (response.status === 204) {
-              return RequisitionsActions.loadRequisitionsSuccess({
-                requisitions: {
-                  ...emptyRequisitionResponse,
-                },
-              });
-            }
-            return RequisitionsActions.loadRequisitionsSuccess({ requisitions: response.body });
-          }),
-          catchError((error) => {
-            return of(
-              RequisitionsActions.loadRequisitionsFailure({
-                errorMessage: error,
-              })
-            );
-          })
-        );
+        return this.requisitionsService
+          .getRequisitions(action.pageNumber, action.pageSize, action.status, action.projectId)
+          .pipe(
+            map((response) => {
+              if (response.status === 204) {
+                return RequisitionsActions.loadRequisitionsSuccess({
+                  requisitions: {
+                    ...emptyRequisitionResponse,
+                  },
+                });
+              }
+              return RequisitionsActions.loadRequisitionsSuccess({ requisitions: response.body });
+            }),
+            catchError((error) => {
+              return of(
+                RequisitionsActions.loadRequisitionsFailure({
+                  errorMessage: error,
+                })
+              );
+            })
+          );
       })
     )
   );

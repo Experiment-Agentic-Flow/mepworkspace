@@ -10,13 +10,13 @@ import {
 import { GlobalConstants } from '../../constants/global-constants';
 import { SystemManagerExportReturnCodes } from '../../../../../../shared/ui/src/lib/enums/system-manager-export-return-codes';
 import { Subject, switchMap, take, takeUntil } from 'rxjs';
-import { AlertStatus, IAlert } from "../../../../../../shared/ui/src/lib/components/alert/alert-types";
+import { AlertStatus, IAlert } from '../../../../../../shared/ui/src/lib/components/alert/alert-types';
 
 @Component({
   selector: 'import-systems',
   templateUrl: './import-systems.component.html',
   styleUrls: ['./import-systems.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class ImportSystemsComponent implements OnInit {
   @Output() close = new EventEmitter();

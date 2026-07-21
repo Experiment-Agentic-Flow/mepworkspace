@@ -56,7 +56,7 @@ describe('JobAnalysis Reducer', () => {
   const mockRequest4 = {
     flag: true,
     data: importCrossReferenceMockupData,
-  }
+  };
   describe('edit popup', () => {
     it('should open cross reference popup', () => {
       const action = JobAnalysisActions.openCrossReferencePopUp({ crossReferencePopUp: mockRequest2 });
@@ -131,7 +131,7 @@ describe('JobAnalysis Reducer', () => {
             identifier: 'identifier',
             manufacturerName: 'manufacturerName',
             manufacturerCatalogCode: 'manufacturerCatalogCode',
-            quantity: '80'
+            quantity: '80',
           },
           response: {
             source: 'source',
@@ -140,7 +140,7 @@ describe('JobAnalysis Reducer', () => {
             manufacturerCatalogCode: 'manufacturerCatalogCode',
             itemDescription: 'itemDescription',
             price: '124',
-            uom: 'uom'
+            uom: 'uom',
           },
           matchStatus: 'Main Price',
           responseStatus: 'responseStatus',
@@ -152,20 +152,17 @@ describe('JobAnalysis Reducer', () => {
               manufacturerCatalogCode: 'manufacturerCatalogCode',
               itemDescription: 'itemDescription',
               price: '156',
-              uom: 'uom'
-            }
-          ]
-        }
-      ]
+              uom: 'uom',
+            },
+          ],
+        },
+      ],
     };
 
     it('should get jobs by price request id', () => {
       const action = JobAnalysisActions.loadJobsByPriceRequestIdSuccess({ jobs: jobsResponseMockData });
 
-      const result = jobAnalysisReducer(
-          { jobs: jobsResponseMockData } as JobAnalysisState,
-          action
-      );
+      const result = jobAnalysisReducer({ jobs: jobsResponseMockData } as JobAnalysisState, action);
 
       expect(result.jobs).toEqual(jobsResponseMockData);
     });
@@ -174,10 +171,7 @@ describe('JobAnalysis Reducer', () => {
       const errorMessage = 'Failed to load jobs';
       const action = JobAnalysisActions.loadJobsByPriceRequestIdFailure({ errorMessage });
 
-      const result = jobAnalysisReducer(
-          { jobs: jobsResponseMockData } as JobAnalysisState,
-          action
-      );
+      const result = jobAnalysisReducer({ jobs: jobsResponseMockData } as JobAnalysisState, action);
 
       expect(result.errorMessage).toEqual(errorMessage);
     });
@@ -186,10 +180,7 @@ describe('JobAnalysis Reducer', () => {
       const priceRequestId = 'priceRequestId';
       const action = JobAnalysisActions.setSelectedPriceRequestId({ priceRequestId });
 
-      const result = jobAnalysisReducer(
-          { selectedPriceRequestId: priceRequestId } as JobAnalysisState,
-          action
-      );
+      const result = jobAnalysisReducer({ selectedPriceRequestId: priceRequestId } as JobAnalysisState, action);
 
       expect(result.selectedPriceRequestId).toEqual(priceRequestId);
     });

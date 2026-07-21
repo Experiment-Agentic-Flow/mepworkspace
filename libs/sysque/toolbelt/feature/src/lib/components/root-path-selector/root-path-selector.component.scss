@@ -1,78 +1,78 @@
 @use '../../../../../../shared/ui/src/lib/libraries/sysque-themes.scss' as *;
 .group-btn-container {
-    width: 26.43px;
-    height: 28.93px;
-    padding-bottom: 4.82px;
-    border-radius: 4px;
-    overflow: hidden;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    display: inline-flex;
+  width: 26.43px;
+  height: 28.93px;
+  padding-bottom: 4.82px;
+  border-radius: 4px;
+  overflow: hidden;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  display: inline-flex;
 }
 
 .rp-1 {
-    height: 21px;
-    flex-direction: column;
-    justify-content: flex-start;
-    align-items: flex-start;
-    gap: 10px;
-    display: flex;
+  height: 21px;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: flex-start;
+  gap: 10px;
+  display: flex;
 }
 
 .rp-2 {
-    padding-top: 1px;
-    padding-left: 3px;
-    flex-direction: column;
-    justify-content: flex-start;
-    align-items: flex-start;
-    display: flex;
+  padding-top: 1px;
+  padding-left: 3px;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: flex-start;
+  display: flex;
 }
 
 .rp-3 {
-    color: rgba(0, 0, 0, 0.61);
-    font-size: 14px;
-    font-family: $primary-font;
-    font-weight: 400;
-    line-height: 20px;
-    word-wrap: break-word;
+  color: rgba(0, 0, 0, 0.61);
+  font-size: 14px;
+  font-family: $primary-font;
+  font-weight: 400;
+  line-height: 20px;
+  word-wrap: break-word;
 }
 
 .rp-txt-1 {
-    width: 100%;
-    justify-content: flex-start;
-    align-items: center;
-    gap: 10px;
-    display: inline-flex;
+  width: 100%;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 10px;
+  display: inline-flex;
 }
 
 .rp-txt-1-manage-mode {
-    width: 500px;
+  width: 500px;
 }
 
 .rp-txt-2 {
-    width: 100%;
-    height: 32px;
-    position: relative;
-    border-radius: 4px;
-    background-color: rgba(255, 255, 255, 0);
+  width: 100%;
+  height: 32px;
+  position: relative;
+  border-radius: 4px;
+  background-color: rgba(255, 255, 255, 0);
 }
 
 .rp-txt-2-manage-mode {
-    width: 500px;
+  width: 500px;
 }
 
 .rp-txt-3 {
-    width: 250px;
-    height: 20px;
-    left: 12px;
-    top: 5px;
-    position: absolute;
-    color: rgba(0, 0, 0, 0.36);
-    font-size: 14px;
-    font-family: $primary-font;
-    font-weight: 400;
-    line-height: 20px;
+  width: 250px;
+  height: 20px;
+  left: 12px;
+  top: 5px;
+  position: absolute;
+  color: rgba(0, 0, 0, 0.36);
+  font-size: 14px;
+  font-family: $primary-font;
+  font-weight: 400;
+  line-height: 20px;
 }
 
 .root-path-container {
@@ -86,39 +86,39 @@
 }
 
 .root-path-text {
-    background-color: transparent;
-    padding: 5px;
-    width: 100%;
-    height: 30px;
-    border: 1px solid rgba(0, 0, 0, 0.06);
-    border-radius: 3px;
-    resize: none;
-    white-space: normal;
-    word-break: break-all;
-    overflow: hidden;
+  background-color: transparent;
+  padding: 5px;
+  width: 100%;
+  height: 30px;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 3px;
+  resize: none;
+  white-space: normal;
+  word-break: break-all;
+  overflow: hidden;
 }
 
 .root-path-text::placeholder {
-    opacity: 1 !important;
-    color: #9d9da6 !important;
+  opacity: 1 !important;
+  color: #9d9da6 !important;
 }
 
 .root-path-text .tooltiptext {
-    display: none;
-    width: fit-content;
-    background-color: #ffffff !important;
-    box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.3);
-    text-align: center;
-    border-radius: 6px;
-    padding: 5px;
+  display: none;
+  width: fit-content;
+  background-color: #ffffff !important;
+  box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.3);
+  text-align: center;
+  border-radius: 6px;
+  padding: 5px;
 
-    /* Position the tooltip */
-    position: absolute;
-    z-index: 1;
-    top: -55px;
-    left: 30px;
+  /* Position the tooltip */
+  position: absolute;
+  z-index: 1;
+  top: -55px;
+  left: 30px;
 }
 
 .root-path-text:hover .tooltiptext {
-    visibility: visible;
+  visibility: visible;
 }

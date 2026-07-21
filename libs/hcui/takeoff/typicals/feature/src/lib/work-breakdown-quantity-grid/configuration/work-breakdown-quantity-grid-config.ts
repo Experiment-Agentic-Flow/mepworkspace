@@ -7,13 +7,11 @@ import { Subject } from 'rxjs';
 export class TypicalWbsGridConfig implements OnDestroy {
   options: MEPGridOptions;
   private unsubscribe$ = new Subject<void>();
-  constructor(
-    private columnDefinitions: WorkBreakdownQuantityGridColumnDefinition,
-  ) {
-      this.options = createGridOptions({
-        columns: this.getGridColumns(),
-        editing: createEditingOptions({ mode: 'cell' }),
-      });
+  constructor(private columnDefinitions: WorkBreakdownQuantityGridColumnDefinition) {
+    this.options = createGridOptions({
+      columns: this.getGridColumns(),
+      editing: createEditingOptions({ mode: 'cell' }),
+    });
   }
 
   getGridOptions() {
@@ -21,10 +19,7 @@ export class TypicalWbsGridConfig implements OnDestroy {
   }
 
   private getGridColumns() {
-    const columns = [
-      this.columnDefinitions.name,
-      this.columnDefinitions.quantity,
-    ];
+    const columns = [this.columnDefinitions.name, this.columnDefinitions.quantity];
 
     return columns;
   }

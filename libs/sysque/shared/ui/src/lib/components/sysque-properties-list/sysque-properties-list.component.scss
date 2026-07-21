@@ -1,35 +1,35 @@
 @use '../../../../../../shared/ui/src/lib/libraries/sysque-themes.scss' as *;
 
 .properties-list-container {
-     padding-bottom: 8px;
-     padding-top: 8px;
-     gap: 12px;
-     width: -webkit-fill-available;
+  padding-bottom: 8px;
+  padding-top: 8px;
+  gap: 12px;
+  width: -webkit-fill-available;
 
-    .dx-field {
-        display: flex;
-        align-items: center;
-        justify-content: flex-start;
-        min-height: 20px;
-        height: 28px;
-        color: rgba(0, 0, 0, 0.61) !important;
-        gap: 28px !important;
-        .dx-field-label-properties {
-            width: 170px;
-        }
-
-        .dx-field-value {
-            min-width: 120px;
-            width: 100%;
-            color: $col_black;
-            align-content: flex-start;
-
-            .dx-widget {
-                height: 30px;
-                .dx-texteditor-input {
-                    height: 30px;
-                }
-            }
-        }
+  .dx-field {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    min-height: 20px;
+    height: 28px;
+    color: rgba(0, 0, 0, 0.61) !important;
+    gap: 28px !important;
+    .dx-field-label-properties {
+      width: 170px;
     }
+
+    .dx-field-value {
+      min-width: 120px;
+      width: 100%;
+      color: $col_black;
+      align-content: flex-start;
+
+      .dx-widget {
+        height: 30px;
+        .dx-texteditor-input {
+          height: 30px;
+        }
+      }
+    }
+  }
 }

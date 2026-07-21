@@ -18,7 +18,7 @@ export class HcuiMcaaDataAccessModule {
   public static forRoot(): ModuleWithProviders<HcuiMcaaDataAccessModule> {
     return {
       ngModule: HcuiMcaaDataAccessModule,
-      providers: [{ provide: HcuiMcaaApi, useExisting: HcuiMcaaApiService }]
+      providers: [{ provide: HcuiMcaaApi, useExisting: HcuiMcaaApiService }],
     };
   }
 }

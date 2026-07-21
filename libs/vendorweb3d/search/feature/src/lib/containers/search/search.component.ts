@@ -10,9 +10,7 @@ import {
 } from '@angular/core';
 import { ActivatedRoute, Params } from '@angular/router';
 import { Observable, skip, Subject, takeUntil, take, combineLatest, filter, map } from 'rxjs';
-import {
-   Vendorweb3dSearchFacade
-} from '@hcworkspace/vendorweb3d/search/data-access';
+import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { ProductSelectionService } from '../../services/product-selection.service';
 import { SearchService } from '../../services/search.service';
 import {
@@ -33,16 +31,19 @@ import {
   FILTERS_TYPES,
   FiltersState,
   SearchLoadTypes,
-  ProductsViewTypes, Filters, Schedule
+  ProductsViewTypes,
+  Filters,
+  Schedule,
 } from '@hcworkspace/vendorweb3d/search/model';
 import {
   DownloadFilesService,
   PopupControlService,
   ToastControlService,
-  QueryParamsService, SearchControlService,
-  ProductTileComponent
+  QueryParamsService,
+  SearchControlService,
+  ProductTileComponent,
 } from '@hcworkspace/vendorweb3d/shared/feature';
-import { UserAccessLevelFacade , Vendorweb3dProductFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { UserAccessLevelFacade, Vendorweb3dProductFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { DownloadNotificationsService } from '../../services/download-notifications.service';
 import { ProductListItemComponent } from '../../components/products-list/product-list-item.component';
 
@@ -135,12 +136,10 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
     this.subscribeToProductSelection();
     this.subscribeToRouteFolderPopup();
     this.subscribeToProductSuggestions();
-    this.userAccessLevelFacade.authenticationState$
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe(state => {
-        this.hasBasicAccess = state.hasBasicAccess;
-        this.hasExtendedAccess = state.hasExtendedAccess;
-      })
+    this.userAccessLevelFacade.authenticationState$.pipe(takeUntil(this.unsubscribe)).subscribe((state) => {
+      this.hasBasicAccess = state.hasBasicAccess;
+      this.hasExtendedAccess = state.hasExtendedAccess;
+    });
 
     this.initDownloadNotifications();
     this.initProductView();
@@ -285,10 +284,8 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   subscribeToProductSuggestions(): void {
-    this.searchFacade.productSuggestions$
-    .pipe(takeUntil(this.unsubscribe))
-    .subscribe(suggestions => {
-      this.productSuggestions = suggestions.map(item => item.description);
+    this.searchFacade.productSuggestions$.pipe(takeUntil(this.unsubscribe)).subscribe((suggestions) => {
+      this.productSuggestions = suggestions.map((item) => item.description);
     });
   }
 
@@ -556,17 +553,17 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   openDownloadList(): void {
-  if (this.hasBasicAccess || this.hasExtendedAccess) {
-    this.popupControlService.switchPopup(true, PopupType.Downloads);
+    if (this.hasBasicAccess || this.hasExtendedAccess) {
+      this.popupControlService.switchPopup(true, PopupType.Downloads);
+    }
   }
-}
 
   openDownloadHistory(): void {
-  if (this.hasBasicAccess || this.hasExtendedAccess) {
-    this.popupControlService.switchPopup(true, PopupType.Downloads);
-    this.fileDownloadService.openHistoryTab.next(true);
+    if (this.hasBasicAccess || this.hasExtendedAccess) {
+      this.popupControlService.switchPopup(true, PopupType.Downloads);
+      this.fileDownloadService.openHistoryTab.next(true);
+    }
   }
-}
   showToastNotificationChange(showToastNotification: boolean): void {
     this.showToastNotification = showToastNotification;
   }
@@ -576,9 +573,7 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   initDownloadNotifications(): void {
-    this.downloadNotificationsService.initDownloadNotifications(
-    this.hasBasicAccess || this.hasExtendedAccess
-  );
+    this.downloadNotificationsService.initDownloadNotifications(this.hasBasicAccess || this.hasExtendedAccess);
     this.downloadNotificationsService.toastConfig$
       .pipe(takeUntil(this.unsubscribe))
       .subscribe((config: ToastConfig): void => {

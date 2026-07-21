@@ -12,7 +12,7 @@ import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
   // eslint-disable-next-line @angular-eslint/component-selector
   selector: 'dx-button',
   template: '',
-  standalone: false
+  standalone: false,
 })
 class DxButtonStubComponent {
   @Input() disabled: boolean;
@@ -21,10 +21,10 @@ class DxButtonStubComponent {
 }
 
 @Component({
-    // eslint-disable-next-line @angular-eslint/component-selector
-    selector: 'dx-text-box',
-    template: '',
-    standalone: false
+  // eslint-disable-next-line @angular-eslint/component-selector
+  selector: 'dx-text-box',
+  template: '',
+  standalone: false,
 })
 class DxTextBoxStubComponent {
   @Input() value: string;
@@ -33,43 +33,37 @@ class DxTextBoxStubComponent {
   instance = {
     focus: () => {
       this.focusCalled = true;
-    }
+    },
   };
 }
 
 describe('McaaAuthenticationComponent', () => {
-
   beforeEach(waitForAsync(() => {
     const store: Store<any> = <any>{
-      select: () => { }
+      select: () => {},
     };
 
     const mcaaFacadeStub = {
       mcaaAuthDetails$: of({}),
-      authenticateMcaaToken: function () { }
+      authenticateMcaaToken: function () {},
     };
 
-    const router: Router = <any>{ navigate() { }, getCurrentNavigation() { } };
+    const router: Router = <any>{ navigate() {}, getCurrentNavigation() {} };
 
     TestBed.configureTestingModule({
       imports: [FeatureToggleModule],
-      declarations: [
-        McaaAuthenticationComponent,
-        DxButtonStubComponent,
-        DxTextBoxStubComponent
-      ],
+      declarations: [McaaAuthenticationComponent, DxButtonStubComponent, DxTextBoxStubComponent],
       providers: [
         { provide: Store, useFactory: () => store },
         { provide: McaaFacade, useFactory: () => mcaaFacadeStub },
         { provide: Router, useFactory: () => router },
-        provideZoneChangeDetection()
-      ]
-    })
-      .compileComponents();
+        provideZoneChangeDetection(),
+      ],
+    }).compileComponents();
   }));
 
   it('should create', () => {
-    const fixture = TestBed.createComponent(McaaAuthenticationComponent)
+    const fixture = TestBed.createComponent(McaaAuthenticationComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
@@ -78,7 +72,7 @@ describe('McaaAuthenticationComponent', () => {
 
   describe('resetWizard', () => {
     it('should set wizardState to Initial on reset', () => {
-      const fixture = TestBed.createComponent(McaaAuthenticationComponent)
+      const fixture = TestBed.createComponent(McaaAuthenticationComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
@@ -90,23 +84,24 @@ describe('McaaAuthenticationComponent', () => {
 
   describe('onSave', () => {
     it('should trim whitespace on authenticationCode', () => {
-      const fixture = TestBed.createComponent(McaaAuthenticationComponent)
+      const fixture = TestBed.createComponent(McaaAuthenticationComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
-      component.authenticationCode = "     SPACE SPACE      "
+      component.authenticationCode = '     SPACE SPACE      ';
       component.onSave();
       expect(component.authenticationCode).toEqual('SPACE SPACE');
     });
 
     it('should set wizardState to Authenticating on save', () => {
-      const fixture = TestBed.createComponent(McaaAuthenticationComponent)
+      const fixture = TestBed.createComponent(McaaAuthenticationComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
       component.onSave();
       fixture.detectChanges();
 
-      const mcaaAuthenticatingTitle = fixture.debugElement.query(By.css('#mcaaAuthenticatingTitle')).nativeElement as HTMLDivElement;
+      const mcaaAuthenticatingTitle = fixture.debugElement.query(By.css('#mcaaAuthenticatingTitle'))
+        .nativeElement as HTMLDivElement;
       const authenticatingSpinner = fixture.debugElement.query(By.css('#authenticatingSpinner'));
       expect(component.wizardState).toEqual('Authenticating');
       expect(mcaaAuthenticatingTitle.textContent.trim()).toEqual('Authenticating...');
@@ -116,7 +111,7 @@ describe('McaaAuthenticationComponent', () => {
 
   describe('onTryAgain', () => {
     it('should call resetWizard', () => {
-      const fixture = TestBed.createComponent(McaaAuthenticationComponent)
+      const fixture = TestBed.createComponent(McaaAuthenticationComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
@@ -129,7 +124,7 @@ describe('McaaAuthenticationComponent', () => {
 
   describe('afterViewInit', () => {
     it('should call focus on the authenticationCodeTextBox', async () => {
-      const fixture = TestBed.createComponent(McaaAuthenticationComponent)
+      const fixture = TestBed.createComponent(McaaAuthenticationComponent);
       const component = fixture.componentInstance;
 
       fixture.detectChanges();
@@ -137,43 +132,42 @@ describe('McaaAuthenticationComponent', () => {
       const authenticationCodeTextBox = fixture.debugElement.query(By.css('#authenticationCodeTextBox'));
 
       expect(authenticationCodeTextBox.componentInstance.focusCalled).toEqual(true);
-
     });
   });
 
   describe('onValueChanged', () => {
     it('should set the save button to disabled true if the authenticaion code is blank', async () => {
-      const fixture = TestBed.createComponent(McaaAuthenticationComponent)
+      const fixture = TestBed.createComponent(McaaAuthenticationComponent);
       const component = fixture.componentInstance;
 
-      component.authenticationCode = "";
+      component.authenticationCode = '';
       component.disableSaveButton = false;
 
-      component.onValueChanged("");
+      component.onValueChanged('');
 
       expect(component.disableSaveButton).toEqual(true);
     });
 
     it('should set the save button to disabled true if the authenticaion code is just spaces', async () => {
-      const fixture = TestBed.createComponent(McaaAuthenticationComponent)
+      const fixture = TestBed.createComponent(McaaAuthenticationComponent);
       const component = fixture.componentInstance;
 
-      component.authenticationCode = "                 ";
+      component.authenticationCode = '                 ';
       component.disableSaveButton = false;
 
-      component.onValueChanged("");
+      component.onValueChanged('');
 
       expect(component.disableSaveButton).toEqual(true);
     });
 
     it('should set the save button to disabled false if the authenticaion code contains any characters', async () => {
-      const fixture = TestBed.createComponent(McaaAuthenticationComponent)
+      const fixture = TestBed.createComponent(McaaAuthenticationComponent);
       const component = fixture.componentInstance;
 
-      component.authenticationCode = " te st  ";
+      component.authenticationCode = ' te st  ';
       component.disableSaveButton = true;
 
-      component.onValueChanged("");
+      component.onValueChanged('');
 
       expect(component.disableSaveButton).toEqual(false);
     });
@@ -181,29 +175,28 @@ describe('McaaAuthenticationComponent', () => {
 
   describe('onEnterKeyPressed', () => {
     it('should call save if disableSaveButton is false', () => {
-      const fixture = TestBed.createComponent(McaaAuthenticationComponent)
+      const fixture = TestBed.createComponent(McaaAuthenticationComponent);
       const component = fixture.componentInstance;
       const saveSpy = jest.spyOn(component, 'onSave');
 
       component.disableSaveButton = false;
-      component.onEnterKeyPressed("");
+      component.onEnterKeyPressed('');
       expect(saveSpy).toHaveBeenCalled();
     });
 
     it('should NOT call save if disableSaveButton is true', () => {
-      const fixture = TestBed.createComponent(McaaAuthenticationComponent)
+      const fixture = TestBed.createComponent(McaaAuthenticationComponent);
       const component = fixture.componentInstance;
       const saveSpy = jest.spyOn(component, 'onSave');
 
       component.disableSaveButton = true;
-      component.onEnterKeyPressed("");
+      component.onEnterKeyPressed('');
       expect(saveSpy).not.toHaveBeenCalled();
     });
   });
 
   it('should navigate to homepage when onNavigateToHome() is called', () => {
-
-    const fixture = TestBed.createComponent(McaaAuthenticationComponent)
+    const fixture = TestBed.createComponent(McaaAuthenticationComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
@@ -222,7 +215,8 @@ describe('McaaAuthenticationComponent', () => {
 
       await fixture.whenStable();
 
-      const mcaaAuthenticationTitle = fixture.debugElement.query(By.css('#mcaaAuthenticationTitle')).nativeElement as HTMLDivElement;
+      const mcaaAuthenticationTitle = fixture.debugElement.query(By.css('#mcaaAuthenticationTitle'))
+        .nativeElement as HTMLDivElement;
       const authenticationCodeTextBox = fixture.debugElement.query(By.css('#authenticationCodeTextBox'));
       const buttonCancelMcaaAuthentication = fixture.debugElement.query(By.css('#buttonCancelMcaaAuthentication'));
       const buttonSaveMcaaAuthentication = fixture.debugElement.query(By.css('#buttonSaveMcaaAuthentication'));
@@ -231,26 +225,27 @@ describe('McaaAuthenticationComponent', () => {
       expect(authenticationCodeTextBox).not.toBeNull();
       expect(buttonCancelMcaaAuthentication).not.toBeNull();
       expect(buttonSaveMcaaAuthentication).not.toBeNull();
-    })
+    });
 
     it('Should show the authenticated text when wizard state is AuthPassed', () => {
       const mcaaFacade: McaaFacade = TestBed.inject(McaaFacade);
       mcaaFacade.mcaaAuthDetails$ = of({
         mcaaLinkDate: new Date(),
         mcaaToken: 'mcaaToken',
-        mcaaTokenExpired: false
-      })
+        mcaaTokenExpired: false,
+      });
       const fixture = TestBed.createComponent(McaaAuthenticationComponent);
       const component = fixture.componentInstance;
       component.wizardState = 'Authenticating';
       fixture.detectChanges();
 
-      const mcaaAuthenticatedTitle = fixture.debugElement.query(By.css('#mcaaAuthenticatedTitle')).nativeElement as HTMLDivElement;
+      const mcaaAuthenticatedTitle = fixture.debugElement.query(By.css('#mcaaAuthenticatedTitle'))
+        .nativeElement as HTMLDivElement;
       const backToEstimatingButton = fixture.debugElement.query(By.css('#backToEstimatingButton'));
 
       expect(mcaaAuthenticatedTitle.innerHTML).toEqual('Your MCAA account has been authenticated!');
       expect(backToEstimatingButton).not.toBeNull();
-    })
+    });
 
     it('Should show the failed authentication text when wizard state is AuthFailed', () => {
       const mcaaFacade: McaaFacade = TestBed.inject(McaaFacade);
@@ -258,30 +253,33 @@ describe('McaaAuthenticationComponent', () => {
         mcaaLinkDate: new Date(),
         mcaaToken: 'mcaaToken',
         mcaaTokenExpired: true,
-        invalidMcaaToken: true
-      })
+        invalidMcaaToken: true,
+      });
       const fixture = TestBed.createComponent(McaaAuthenticationComponent);
       const component = fixture.componentInstance;
       component.wizardState = 'Authenticating';
       fixture.detectChanges();
 
-      const mcaaAuthenticationFailedTitle = fixture.debugElement.query(By.css('#mcaaAuthenticationFailedTitle')).nativeElement as HTMLDivElement;
+      const mcaaAuthenticationFailedTitle = fixture.debugElement.query(By.css('#mcaaAuthenticationFailedTitle'))
+        .nativeElement as HTMLDivElement;
       const explanationText = fixture.debugElement.query(By.css('#explanationText')).nativeElement as HTMLDivElement;
       const buttonContinueWithoutMcaa = fixture.debugElement.query(By.css('#buttonContinueWithoutMcaa'));
       const buttonTryAgain = fixture.debugElement.query(By.css('#buttonTryAgain'));
 
       expect(mcaaAuthenticationFailedTitle.innerHTML).toEqual('Authentication failed.');
-      expect(explanationText.innerHTML.trim()).toEqual('The key you have entered is not valid. Contact your MCAA administrator or try again.');
+      expect(explanationText.innerHTML.trim()).toEqual(
+        'The key you have entered is not valid. Contact your MCAA administrator or try again.'
+      );
       expect(buttonContinueWithoutMcaa).not.toBeNull();
       expect(buttonTryAgain).not.toBeNull();
-    })
+    });
 
     it('should stop the stream which update the wizard state', () => {
       const mcaaSource = new BehaviorSubject({
         mcaaLinkDate: undefined,
         mcaaToken: undefined,
         mcaaTokenExpired: undefined,
-        invalidMcaaToken: undefined
+        invalidMcaaToken: undefined,
       });
       const mcaaFacade: McaaFacade = TestBed.inject(McaaFacade);
       mcaaFacade.mcaaAuthDetails$ = mcaaSource.asObservable();
@@ -295,7 +293,7 @@ describe('McaaAuthenticationComponent', () => {
         mcaaLinkDate: new Date(),
         mcaaToken: 'mcaaToken',
         mcaaTokenExpired: false,
-        invalidMcaaToken: false
+        invalidMcaaToken: false,
       });
       expect(component.wizardState).toEqual('AuthPassed');
 
@@ -306,9 +304,9 @@ describe('McaaAuthenticationComponent', () => {
         mcaaLinkDate: new Date(),
         mcaaToken: 'mcaaToken',
         mcaaTokenExpired: true,
-        invalidMcaaToken: true
+        invalidMcaaToken: true,
       });
       expect(component.wizardState).toEqual('Authenticating');
-    })
-  })
+    });
+  });
 });

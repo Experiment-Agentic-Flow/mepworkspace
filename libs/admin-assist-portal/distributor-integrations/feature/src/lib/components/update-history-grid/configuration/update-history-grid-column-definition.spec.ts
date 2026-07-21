@@ -11,15 +11,12 @@ describe('UpdateHistoryGridColumnDefinition', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        TranslocoLocaleModule
+        TranslocoLocaleModule,
       ],
-      providers: [
-        UpdateHistoryGridColumnDefinition,
-        provideTranslocoLocale(),
-      ],
+      providers: [UpdateHistoryGridColumnDefinition, provideTranslocoLocale()],
     });
   });
 
@@ -29,7 +26,7 @@ describe('UpdateHistoryGridColumnDefinition', () => {
         propertyName: 'stage',
         expect: {
           dataField: 'transitionStatus',
-          name: 'stage'
+          name: 'stage',
         },
       },
       {
@@ -59,7 +56,7 @@ describe('UpdateHistoryGridColumnDefinition', () => {
           dataField: 'actionDateTimeUtc',
           name: 'date',
         },
-      }
+      },
     ];
 
     cases.forEach((testData) => {

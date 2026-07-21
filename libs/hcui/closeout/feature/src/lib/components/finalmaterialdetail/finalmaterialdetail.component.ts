@@ -7,7 +7,7 @@ import { Observable } from 'rxjs';
   selector: 'mep-finalmaterialdetail',
   templateUrl: './finalmaterialdetail.component.html',
   styleUrls: ['./finalmaterialdetail.component.scss', '../finalmaster/finalmaster.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class FinalmaterialdetailComponent implements OnInit {
   @Input() currencySymbol$: Observable<string>;
@@ -15,7 +15,10 @@ export class FinalmaterialdetailComponent implements OnInit {
   materialPricing = this.closeoutFacade.materialPricing$;
   showQuotedItems: false; //will be false until business decides to turn up quoted items at
   //which time flag can be deprecated
-  constructor(private closeoutFacade: CloseoutFacade, private router: Router) {}
+  constructor(
+    private closeoutFacade: CloseoutFacade,
+    private router: Router
+  ) {}
 
   ngOnInit() {}
 

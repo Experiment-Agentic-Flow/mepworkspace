@@ -7,13 +7,13 @@ import { TestBed } from '@angular/core/testing';
 describe('Service: OrdersDataAccessStateService', () => {
   beforeEach(() => {
     const mepAuthenticateFacadeStub = MockService(MepAuthenticateFacade, {
-      sessionToken$: EMPTY
+      sessionToken$: EMPTY,
     });
 
     TestBed.configureTestingModule({
       providers: [
         OrdersDataAccessStateService,
-        { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub }
+        { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
       ],
     });
   });

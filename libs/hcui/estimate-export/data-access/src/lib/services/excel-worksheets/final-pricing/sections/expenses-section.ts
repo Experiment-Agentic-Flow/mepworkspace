@@ -9,36 +9,40 @@ import { CellFormat } from '../../../../models/cell-format.enum';
 
 @Injectable()
 export class ExpensesSection {
-
   constructor(
     private translocoService: TranslocoService,
-    private translocoLocaleService: TranslocoLocaleService,
-  ) { }
-  
-  getData(closeoutState: CloseoutState, estimate: Estimate) {   
- 
-    const childRows = []; 
- 
-    closeoutState.generalExpense?.generalExpenseList?.forEach((expense) => { 
- 
-      if (expense.adjustedTotal) { 
+    private translocoLocaleService: TranslocoLocaleService
+  ) {}
+
+  getData(closeoutState: CloseoutState, estimate: Estimate) {
+    const childRows = [];
+
+    closeoutState.generalExpense?.generalExpenseList?.forEach((expense) => {
+      if (expense.adjustedTotal) {
         const quantityText = this.translocoLocaleService.localizeNumber(expense.quantity, 'decimal');
         const params = { description: expense.generalExpense, quantity: quantityText };
-        const generalExpenseHeader = this.translocoService.translate('estimateExport.finalPricing.generalExpenseHeader', params);
-        const childRow = { cellValue: expense.adjustedTotal, translatedHeader: generalExpenseHeader, cellFormat: CellFormat.TwoDecimalsWithComma }; 
- 
-        childRows.push(childRow); 
-      } 
-    }); 
- 
-    const deleteMe = childRows.length == 0; 
+        const generalExpenseHeader = this.translocoService.translate(
+          'estimateExport.finalPricing.generalExpenseHeader',
+          params
+        );
+        const childRow = {
+          cellValue: expense.adjustedTotal,
+          translatedHeader: generalExpenseHeader,
+          cellFormat: CellFormat.TwoDecimalsWithComma,
+        };
 
-    const finalPricingState: FinalPricingPayloadModel = closeoutState.finalPricing;   
+        childRows.push(childRow);
+      }
+    });
+
+    const deleteMe = childRows.length == 0;
+
+    const finalPricingState: FinalPricingPayloadModel = closeoutState.finalPricing;
     const data: FinalPricingSheetTemplate = {
       expenses: {
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.expenses'),
-        childRows: childRows, 
-        deleteRow: deleteMe                
+        childRows: childRows,
+        deleteRow: deleteMe,
       },
       expenses_total: {
         cellValue: finalPricingState.generalExpensePricing.total,
@@ -46,15 +50,15 @@ export class ExpensesSection {
           this.translocoService.translate('estimateExport.finalPricing.total') +
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
         deleteRow: deleteMe,
-        cellFormat: CellFormat.TwoDecimalsWithComma
+        cellFormat: CellFormat.TwoDecimalsWithComma,
       },
       expenses_subtotal: {
         cellValue: finalPricingState.generalExpensePricing.subtotal,
         translatedHeader:
           this.translocoService.translate('estimateExport.finalPricing.subtotal') +
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
-        deleteRow: deleteMe, 
-        cellFormat: CellFormat.TwoDecimalsWithComma
+        deleteRow: deleteMe,
+        cellFormat: CellFormat.TwoDecimalsWithComma,
       },
       expenses_adjustment: {
         cellValue: this.translocoLocaleService.localizeNumber(
@@ -64,10 +68,10 @@ export class ExpensesSection {
           { minimumFractionDigits: 0, maximumFractionDigits: 2 }
         ),
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.adjustment') + ' (%):',
-        deleteRow: deleteMe        
+        deleteRow: deleteMe,
       },
     } as FinalPricingSheetTemplate;
-    
+
     return data;
   }
 }

@@ -6,8 +6,11 @@ import { Component, Inject, OnDestroy, OnInit } from '@angular/core';
 import { SysqueCheckBoxVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-check-box-vm';
 import { SysqueNumberBoxVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-number-box-vm';
 import { SysqueRadioButtonVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-radio-button-vm';
-import { ANNOTATION_SETTINGS_FACADE_TOKEN, IAnnotationSettingsFacade } from "../../../../../../../../../../data-access/src/lib/domain/facades-models/annotation-settings-facade-interface";
-import { GlobalConstants } from "../../../../../../../constants/global-constants";
+import {
+  ANNOTATION_SETTINGS_FACADE_TOKEN,
+  IAnnotationSettingsFacade,
+} from '../../../../../../../../../../data-access/src/lib/domain/facades-models/annotation-settings-facade-interface';
+import { GlobalConstants } from '../../../../../../../constants/global-constants';
 import { Annotation, DisplayUnit } from '../../../../../../../models/annotation-settings';
 import { Subscription } from 'rxjs';
 
@@ -15,10 +18,10 @@ import { Subscription } from 'rxjs';
   selector: 'conduit-settings-sysque-size-tag',
   templateUrl: './conduit-settings-size-tag.component.html',
   styleUrls: ['./conduit-settings-size-tag.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class ConduitSettingsSizeTagComponent implements OnInit, OnDestroy {
-  constructor(@Inject(ANNOTATION_SETTINGS_FACADE_TOKEN) private annotationSettingsFacade: IAnnotationSettingsFacade) { }
+  constructor(@Inject(ANNOTATION_SETTINGS_FACADE_TOKEN) private annotationSettingsFacade: IAnnotationSettingsFacade) {}
 
   sizeDataFromXml: Annotation;
   conduitSettingsSizeDataSelection: Annotation;
@@ -29,11 +32,7 @@ export class ConduitSettingsSizeTagComponent implements OnInit, OnDestroy {
   placementLabel = GlobalConstants.PLACEMENT_LABEL;
   placementPlaceholder = GlobalConstants.DEFAULT;
   placementSelectedValue = '';
-  placementItems: string[] = [
-    GlobalConstants.ABOVE,
-    GlobalConstants.CENTER,
-    GlobalConstants.BELOW
-  ];
+  placementItems: string[] = [GlobalConstants.ABOVE, GlobalConstants.CENTER, GlobalConstants.BELOW];
 
   //Offset initialization
   showOffsetSpinButtons = true;
@@ -42,7 +41,6 @@ export class ConduitSettingsSizeTagComponent implements OnInit, OnDestroy {
   //Occurrence initialization
   occurrenceLabel = GlobalConstants.OCCURRENCE_LABEL;
   occurrenceItems: SysqueRadioButtonVM[] = [];
-
 
   //Properties initialization
   propertiesLabel = GlobalConstants.PROPERTIES_LABEL;
@@ -54,7 +52,6 @@ export class ConduitSettingsSizeTagComponent implements OnInit, OnDestroy {
   ignoreStraightsSpinButtons = true;
   ignoreStraightsItems: SysqueNumberBoxVM[] = [];
 
-
   //Location initialization
   locationLabel = GlobalConstants.SIZE_LOCATION_LABEL;
   locationPlaceholder = '';
@@ -62,12 +59,17 @@ export class ConduitSettingsSizeTagComponent implements OnInit, OnDestroy {
 
   public ngOnInit(): void {
     //retrieve data from xml file
-    this.sizeDataFromXml = this.annotationSettingsFacade.getTagDataFromXmlByTabNameAndAnnotationName(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME, GlobalConstants.SIZE_ANNOTATION_NAME);
+    this.sizeDataFromXml = this.annotationSettingsFacade.getTagDataFromXmlByTabNameAndAnnotationName(
+      GlobalConstants.CONDUIT_SETTINGS_TAB_NAME,
+      GlobalConstants.SIZE_ANNOTATION_NAME
+    );
 
     //retrieve selection data from local storage
-    this.conduitSettingsSizeDataSelection = this.annotationSettingsFacade.getTagDataFromLocalStorageByTagName(GlobalConstants.CONDUIT_SETTINGS_SIZE_DATA_SELECTION_NAME);
+    this.conduitSettingsSizeDataSelection = this.annotationSettingsFacade.getTagDataFromLocalStorageByTagName(
+      GlobalConstants.CONDUIT_SETTINGS_SIZE_DATA_SELECTION_NAME
+    );
 
-    //if there is a selection data from local storage this means that it wasn't the first load for the annotation settings dialog 
+    //if there is a selection data from local storage this means that it wasn't the first load for the annotation settings dialog
     //and the user can have a previous selection and we don't want to lose this selection
     //and load it
     if (this.conduitSettingsSizeDataSelection !== null) {
@@ -77,13 +79,16 @@ export class ConduitSettingsSizeTagComponent implements OnInit, OnDestroy {
       this.loadData(this.sizeDataFromXml);
 
       //there wasn't a selection yet so we need to save the default selection to the local storage in order to set each property when the user start to make a selection
-      this.annotationSettingsFacade.setDefaultSelectionToStorageByTabNameAndAnnotationName(this.sizeDataFromXml, GlobalConstants.CONDUIT_SETTINGS_TAB_NAME, GlobalConstants.SIZE_ANNOTATION_NAME,
-        GlobalConstants.CONDUIT_SETTINGS_SIZE_DATA_SELECTION_NAME);
+      this.annotationSettingsFacade.setDefaultSelectionToStorageByTabNameAndAnnotationName(
+        this.sizeDataFromXml,
+        GlobalConstants.CONDUIT_SETTINGS_TAB_NAME,
+        GlobalConstants.SIZE_ANNOTATION_NAME,
+        GlobalConstants.CONDUIT_SETTINGS_SIZE_DATA_SELECTION_NAME
+      );
     }
   }
 
   public loadData(data: Annotation): void {
-
     //Placement value initialization from xml file
     this.placementSelectedValue = data.location || this.placementItems[0];
 
@@ -100,59 +105,96 @@ export class ConduitSettingsSizeTagComponent implements OnInit, OnDestroy {
 
     //Occurrence items initialization from xml file
     this.occurrenceItems = [
-      { label: GlobalConstants.AT_SIZE_CHANGE, isChecked: this.annotationSettingsFacade.getOccurrencePropertyByName(GlobalConstants.SIZE_CHANGE, data) },
-      { label: GlobalConstants.UPON_SIZE_OR_DIRECTION_CHANGE, isChecked: this.annotationSettingsFacade.getOccurrencePropertyByName(GlobalConstants.DIRECTION, data) }
+      {
+        label: GlobalConstants.AT_SIZE_CHANGE,
+        isChecked: this.annotationSettingsFacade.getOccurrencePropertyByName(GlobalConstants.SIZE_CHANGE, data),
+      },
+      {
+        label: GlobalConstants.UPON_SIZE_OR_DIRECTION_CHANGE,
+        isChecked: this.annotationSettingsFacade.getOccurrencePropertyByName(GlobalConstants.DIRECTION, data),
+      },
     ];
 
     //Properties items initialization from xml file
     this.propertiesItems = [
-      { label: GlobalConstants.SHOW_LEADER, isChecked: this.annotationSettingsFacade.getPropertiesPropertyByName(GlobalConstants.SHOW_LEADER, data) },
-      { label: GlobalConstants.HORIZONTAL_TEXT, isChecked: this.annotationSettingsFacade.getPropertiesPropertyByName(GlobalConstants.HORIZONTAL_TEXT, data) },
-      { label: GlobalConstants.SHOW_BORDER, isChecked: this.annotationSettingsFacade.getPropertiesPropertyByName(GlobalConstants.SHOW_BORDER, data) },
+      {
+        label: GlobalConstants.SHOW_LEADER,
+        isChecked: this.annotationSettingsFacade.getPropertiesPropertyByName(GlobalConstants.SHOW_LEADER, data),
+      },
+      {
+        label: GlobalConstants.HORIZONTAL_TEXT,
+        isChecked: this.annotationSettingsFacade.getPropertiesPropertyByName(GlobalConstants.HORIZONTAL_TEXT, data),
+      },
+      {
+        label: GlobalConstants.SHOW_BORDER,
+        isChecked: this.annotationSettingsFacade.getPropertiesPropertyByName(GlobalConstants.SHOW_BORDER, data),
+      },
     ];
 
     //Ignore straights under items initialization from xml file
     this.ignoreStraightsItems = [
-      { label: '', value: parseInt(data.ignoreLength), isMetric: unit === DisplayUnit.Metric, minValue: 0 }
+      { label: '', value: parseInt(data.ignoreLength), isMetric: unit === DisplayUnit.Metric, minValue: 0 },
     ];
 
     //Location initialization from xml file
-    this.locationPath =  data.tagPath;
+    this.locationPath = data.tagPath;
 
     //load image and labels
-    const tagsState = this.annotationSettingsFacade.getTagsStateFromStorageByTabName(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME);
+    const tagsState = this.annotationSettingsFacade.getTagsStateFromStorageByTabName(
+      GlobalConstants.CONDUIT_SETTINGS_TAB_NAME
+    );
     this.annotationSettingsFacade.loadImageByTabAndState(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME, tagsState, [data]);
   }
 
   public onPlacementValueChanged(item: string): void {
-    this.annotationSettingsFacade.setPlacementValueToStorage(GlobalConstants.CONDUIT_SETTINGS_SIZE_DATA_SELECTION_NAME, item);
+    this.annotationSettingsFacade.setPlacementValueToStorage(
+      GlobalConstants.CONDUIT_SETTINGS_SIZE_DATA_SELECTION_NAME,
+      item
+    );
     //load image and labels
     this.loadImage();
   }
 
-  public onOffsetValueChanged(item: { label: string, value: number }): void {
-    this.annotationSettingsFacade.setOffsetValueToStorage(GlobalConstants.CONDUIT_SETTINGS_SIZE_DATA_SELECTION_NAME, item.label, item.value);
+  public onOffsetValueChanged(item: { label: string; value: number }): void {
+    this.annotationSettingsFacade.setOffsetValueToStorage(
+      GlobalConstants.CONDUIT_SETTINGS_SIZE_DATA_SELECTION_NAME,
+      item.label,
+      item.value
+    );
     //load image and labels
     this.loadImage();
   }
 
   public onOccurrenceValueChanged(label): void {
     this.propertiesSelectedValue = label;
-    this.annotationSettingsFacade.setOccurrenceValueToStorage(GlobalConstants.CONDUIT_SETTINGS_SIZE_DATA_SELECTION_NAME, label);
+    this.annotationSettingsFacade.setOccurrenceValueToStorage(
+      GlobalConstants.CONDUIT_SETTINGS_SIZE_DATA_SELECTION_NAME,
+      label
+    );
     //load image and labels
     this.loadImage();
   }
 
   public onPropertiesValueChanged(item: SysqueCheckBoxVM): void {
-    this.annotationSettingsFacade.setPropertiesValueToStorage(GlobalConstants.CONDUIT_SETTINGS_SIZE_DATA_SELECTION_NAME, item.label, item.isChecked);
+    this.annotationSettingsFacade.setPropertiesValueToStorage(
+      GlobalConstants.CONDUIT_SETTINGS_SIZE_DATA_SELECTION_NAME,
+      item.label,
+      item.isChecked
+    );
   }
 
-  public onIgnoreStraightValueChanged(item: { label: string, value: number }): void {
-    this.annotationSettingsFacade.setIgnoreStraightsValueToStorage(GlobalConstants.CONDUIT_SETTINGS_SIZE_DATA_SELECTION_NAME, item.value);
+  public onIgnoreStraightValueChanged(item: { label: string; value: number }): void {
+    this.annotationSettingsFacade.setIgnoreStraightsValueToStorage(
+      GlobalConstants.CONDUIT_SETTINGS_SIZE_DATA_SELECTION_NAME,
+      item.value
+    );
   }
 
   public onLocationValueChanged(item: string): void {
-    this.annotationSettingsFacade.setTagPathValueToStorage(GlobalConstants.CONDUIT_SETTINGS_SIZE_DATA_SELECTION_NAME, item);
+    this.annotationSettingsFacade.setTagPathValueToStorage(
+      GlobalConstants.CONDUIT_SETTINGS_SIZE_DATA_SELECTION_NAME,
+      item
+    );
   }
 
   public getTagLocationPath(): void {
@@ -171,8 +213,14 @@ export class ConduitSettingsSizeTagComponent implements OnInit, OnDestroy {
   }
 
   public loadImage(): void {
-    const tagsState = this.annotationSettingsFacade.getTagsStateFromStorageByTabName(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME);
-    const selectionData = this.annotationSettingsFacade.getTagDataFromLocalStorageByTagName(GlobalConstants.CONDUIT_SETTINGS_SIZE_DATA_SELECTION_NAME);
-    this.annotationSettingsFacade.loadImageByTabAndState(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME, tagsState, [selectionData]);
+    const tagsState = this.annotationSettingsFacade.getTagsStateFromStorageByTabName(
+      GlobalConstants.CONDUIT_SETTINGS_TAB_NAME
+    );
+    const selectionData = this.annotationSettingsFacade.getTagDataFromLocalStorageByTagName(
+      GlobalConstants.CONDUIT_SETTINGS_SIZE_DATA_SELECTION_NAME
+    );
+    this.annotationSettingsFacade.loadImageByTabAndState(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME, tagsState, [
+      selectionData,
+    ]);
   }
 }

@@ -1,6 +1,18 @@
 ---
 agent: 'Unit Test Generator'
-tools: ['agent', 'search/changes', 'search/codebase', 'search/textSearch', 'search/listDirectory', 'read/readFile', 'edit/createFile', 'edit/editFiles', 'execute', 'nx-mcp-server/*']
+tools:
+  [
+    'agent',
+    'search/changes',
+    'search/codebase',
+    'search/textSearch',
+    'search/listDirectory',
+    'read/readFile',
+    'edit/createFile',
+    'edit/editFiles',
+    'execute',
+    'nx-mcp-server/*',
+  ]
 description: 'Generate or update unit tests for added, updated, or deleted functionality from current branch changes using local project test conventions'
 argument-hint: '[base-branch]'
 ---

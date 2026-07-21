@@ -9,7 +9,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
   selector: 'mep-breakmaster',
   templateUrl: './breakmaster.component.html',
   styleUrls: ['./breakmaster.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class BreakmasterComponent implements OnInit, OnDestroy {
   @Input() isV2Estimate: boolean;

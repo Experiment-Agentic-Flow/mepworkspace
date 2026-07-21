@@ -21,12 +21,12 @@
 .icon-and-message-container {
   display: flex;
 }
-.icon-container{
+.icon-container {
   flex-direction: column;
   display: flex;
   justify-content: center;
 }
-.message-container{
+.message-container {
   line-height: 20px;
 }
 
@@ -48,8 +48,8 @@
   font-weight: $font-weight-semi-bold;
   background-color: $yellow-prog-pale;
   border: 1px solid $yellow-prog-dark;
-  -webkit-box-shadow: 1px 1px 1px 1px #252A2E4D;
-  box-shadow: 1px 1px 1px 1px #252A2E4D;
+  -webkit-box-shadow: 1px 1px 1px 1px #252a2e4d;
+  box-shadow: 1px 1px 1px 1px #252a2e4d;
 }
 
 .review-link {

@@ -32,7 +32,10 @@ describe('GridPagerComponent', () => {
 
     it('should stay on page 1 when items update while on page 1', () => {
       createComponent();
-      fixture.componentRef.setInput('items', Array.from({ length: 11 }, (_, i) => i));
+      fixture.componentRef.setInput(
+        'items',
+        Array.from({ length: 11 }, (_, i) => i)
+      );
 
       fixture.componentRef.setInput('items', [1, 2, 3]);
 
@@ -41,20 +44,32 @@ describe('GridPagerComponent', () => {
 
     it('should preserve current page when items update and page is still valid', () => {
       createComponent();
-      fixture.componentRef.setInput('items', Array.from({ length: 30 }, (_, i) => i));
+      fixture.componentRef.setInput(
+        'items',
+        Array.from({ length: 30 }, (_, i) => i)
+      );
       (component as any).currentPage.set(2);
 
-      fixture.componentRef.setInput('items', Array.from({ length: 35 }, (_, i) => i));
+      fixture.componentRef.setInput(
+        'items',
+        Array.from({ length: 35 }, (_, i) => i)
+      );
 
       expect((component as any).currentPage()).toBe(2);
     });
 
     it('should clamp to last page when items shrink below current page', () => {
       createComponent();
-      fixture.componentRef.setInput('items', Array.from({ length: 30 }, (_, i) => i));
+      fixture.componentRef.setInput(
+        'items',
+        Array.from({ length: 30 }, (_, i) => i)
+      );
       (component as any).currentPage.set(3);
 
-      fixture.componentRef.setInput('items', Array.from({ length: 15 }, (_, i) => i));
+      fixture.componentRef.setInput(
+        'items',
+        Array.from({ length: 15 }, (_, i) => i)
+      );
 
       expect((component as any).currentPage()).toBe(2);
     });
@@ -299,7 +314,12 @@ describe('GridPagerComponent', () => {
       createComponent();
       fixture.componentRef.setInput('grid', mockGrid);
       fixture.detectChanges();
-      const secondGridInstance = { pageIndex: jest.fn(), totalCount: jest.fn().mockReturnValue(0), on: jest.fn(), off: jest.fn() };
+      const secondGridInstance = {
+        pageIndex: jest.fn(),
+        totalCount: jest.fn().mockReturnValue(0),
+        on: jest.fn(),
+        off: jest.fn(),
+      };
 
       fixture.componentRef.setInput('grid', { instance: secondGridInstance });
       fixture.detectChanges();
@@ -322,7 +342,10 @@ describe('GridPagerComponent', () => {
 
     it('should restore pageIndex when sort column option changes', () => {
       createComponent();
-      fixture.componentRef.setInput('items', Array.from({ length: 50 }, (_, i) => i));
+      fixture.componentRef.setInput(
+        'items',
+        Array.from({ length: 50 }, (_, i) => i)
+      );
       fixture.componentRef.setInput('grid', mockGrid);
       fixture.detectChanges();
       (component as any).currentPage.set(4);
@@ -335,7 +358,10 @@ describe('GridPagerComponent', () => {
 
     it('should restore pageIndex when sortIndex option changes', () => {
       createComponent();
-      fixture.componentRef.setInput('items', Array.from({ length: 50 }, (_, i) => i));
+      fixture.componentRef.setInput(
+        'items',
+        Array.from({ length: 50 }, (_, i) => i)
+      );
       fixture.componentRef.setInput('grid', mockGrid);
       fixture.detectChanges();
       (component as any).currentPage.set(2);
@@ -358,7 +384,10 @@ describe('GridPagerComponent', () => {
 
     it('should restore pageIndex when DX resets it via paging.pageIndex event', () => {
       createComponent();
-      fixture.componentRef.setInput('items', Array.from({ length: 30 }, (_, i) => i));
+      fixture.componentRef.setInput(
+        'items',
+        Array.from({ length: 30 }, (_, i) => i)
+      );
       fixture.componentRef.setInput('grid', mockGrid);
       fixture.detectChanges();
       (component as any).currentPage.set(2);
@@ -371,7 +400,10 @@ describe('GridPagerComponent', () => {
 
     it('should not call pageIndex setter when DX pageIndex already matches currentPage', () => {
       createComponent();
-      fixture.componentRef.setInput('items', Array.from({ length: 30 }, (_, i) => i));
+      fixture.componentRef.setInput(
+        'items',
+        Array.from({ length: 30 }, (_, i) => i)
+      );
       fixture.componentRef.setInput('grid', mockGrid);
       fixture.detectChanges();
       (component as any).currentPage.set(2);
@@ -385,7 +417,10 @@ describe('GridPagerComponent', () => {
 
     it('should use filteredCount from contentReady for totalCount', () => {
       createComponent();
-      fixture.componentRef.setInput('items', Array.from({ length: 50 }, (_, i) => i));
+      fixture.componentRef.setInput(
+        'items',
+        Array.from({ length: 50 }, (_, i) => i)
+      );
       fixture.componentRef.setInput('grid', mockGrid);
       fixture.detectChanges();
       mockGridInstance.totalCount.mockReturnValue(5);
@@ -397,7 +432,10 @@ describe('GridPagerComponent', () => {
 
     it('should clamp currentPage to last filtered page when filter reduces total pages', () => {
       createComponent();
-      fixture.componentRef.setInput('items', Array.from({ length: 50 }, (_, i) => i));
+      fixture.componentRef.setInput(
+        'items',
+        Array.from({ length: 50 }, (_, i) => i)
+      );
       fixture.componentRef.setInput('grid', mockGrid);
       fixture.detectChanges();
       (component as any).currentPage.set(4);
@@ -410,7 +448,10 @@ describe('GridPagerComponent', () => {
 
     it('should reset filteredCount to null when grid is removed', () => {
       createComponent();
-      fixture.componentRef.setInput('items', Array.from({ length: 50 }, (_, i) => i));
+      fixture.componentRef.setInput(
+        'items',
+        Array.from({ length: 50 }, (_, i) => i)
+      );
       fixture.componentRef.setInput('grid', mockGrid);
       fixture.detectChanges();
       mockGridInstance.totalCount.mockReturnValue(5);

@@ -30,12 +30,13 @@
   flex-direction: column;
 }
 
-::ng-deep .popup .dx-overlay-content>.dx-template-wrapper.dx-popup-title {
+::ng-deep .popup .dx-overlay-content > .dx-template-wrapper.dx-popup-title {
   min-height: auto;
 }
 
 ::ng-deep {
-  .dx-popup-wrapper.route-folder-popup .dx-overlay-content, .dx-popup-wrapper.guest-popup .dx-overlay-content {
+  .dx-popup-wrapper.route-folder-popup .dx-overlay-content,
+  .dx-popup-wrapper.guest-popup .dx-overlay-content {
     border-radius: 8px !important;
   }
 }
