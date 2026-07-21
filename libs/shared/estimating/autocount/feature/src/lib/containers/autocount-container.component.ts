@@ -100,7 +100,7 @@ export class AutoCountContainerComponent implements OnDestroy {
         type: 'snack-feature',
         okBtnText: this.translocoService.translate('autoCount.autoTakeoffReviewOnDrawing.review'),
         icon: 'stars',
-        label: this.translocoService.translate('autoCount.autoTakeoffReviewOnDrawing.beta'),
+        label: this.translocoService.translate('autoCount.beta'),
       };
     })
   );

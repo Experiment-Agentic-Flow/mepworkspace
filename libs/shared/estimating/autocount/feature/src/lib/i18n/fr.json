@@ -13,11 +13,11 @@
     "cancelButton": "Annuler",
     "secondarySearchAreaOutside": "La zone de recherche secondaire ne peut pas être en dehors de la zone de recherche primaire définie. Veuillez dessiner un rectangle dans la zone que vous avez utilisée pour votre recherche primaire existante"
   },
+  "beta": "Bêta",
   "autoTakeoffReviewOnDrawing": {
     "weAutomaticallyDetected": "Nous avons automatiquement détecté",
     "symbols": "symboles",
     "onYourDrawingToReview": "sur votre dessin. Souhaitez-vous consulter les résultats?",
-    "beta": "Bêta",
     "review": "Revoir"
   },
   "panel": {
@@ -113,6 +113,9 @@
     "drawingsLabel": "Dessins",
     "repeatSearchesToaster": "Le comptage automatique est lancé. Les résultats se trouvent dans le panneau latéral lorsque la recherche est terminée"
   },
+  "enableAiAutoCount": "Activer l'Auto Count IA",
+  "testOutAiAutoCount": "Testez la nouvelle fonction de comptage automatique IA et commencez à constituer votre <b>bibliothèque de symboles IA</b> dans les Paramètres. Les symboles de la bibliothèque sont utilisés lors de l'exécution du <b>calcul automatique</b> depuis la page Dessins pour les futurs dessins.",
+  "thisFeatureIsStillInBeta": "Cette fonctionnalité est encore en version bêta. Les performances et la précision seront améliorées au fil du temps.",
   "category": "Catégorie",
   "setCategory": "Définir la catégorie",
   "uncategorized": "Non classé",

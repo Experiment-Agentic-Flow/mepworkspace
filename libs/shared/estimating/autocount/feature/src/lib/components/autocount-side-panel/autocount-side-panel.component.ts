@@ -137,6 +137,8 @@ export class AutoCountSidePanelComponent implements AfterViewInit {
     return this.allActiveDrawings().filter((d) => d.isDigitalDrawing && d.id !== selectedDrawingId);
   });
 
+  readonly showAutoCountAiToggle = computed(() => this.autocountFacade.autocountAiToggleFlag());
+
   constructor(
     private autocountFacade: AutocountFacade,
     private autoCountImageService: AutocountImageService,
