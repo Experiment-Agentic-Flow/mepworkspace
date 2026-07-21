@@ -8,7 +8,7 @@ import { takeUntil } from 'rxjs/operators';
   selector: 'mep-sxui-upload-price-file',
   templateUrl: './upload-price-file.component.html',
   styleUrls: ['./upload-price-file.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class UploadPriceFileComponent implements OnInit, OnDestroy {
   isUploadPopupVisible$: Observable<boolean>;
@@ -21,8 +21,8 @@ export class UploadPriceFileComponent implements OnInit, OnDestroy {
   fileName: string = '';
   intialValue: number = 0;
   maxValue: number = 100;
-  newPriceName: string='';
-  showNewPriceColumnPopUp: boolean= false;
+  newPriceName: string = '';
+  showNewPriceColumnPopUp: boolean = false;
   private readonly unsubscribe$ = new Subject<void>();
 
   constructor(private manageContractorsFacade: ManageContractorsFacade) {}
@@ -61,7 +61,7 @@ export class UploadPriceFileComponent implements OnInit, OnDestroy {
      * As of now setInterval() is used for adding progress value, once API integration done, will remove this method
      */
 
-   let interval= setInterval(() =>{
+    let interval = setInterval(() => {
       if (this.progressValue < this.maxValue) {
         this.progressValue = this.progressValue + 25;
       } else {
@@ -78,10 +78,10 @@ export class UploadPriceFileComponent implements OnInit, OnDestroy {
   }
 
   disableUploadDiv() {
-    if (this.uploadedFile.length > 0 || this.selectedPrice ==null) {
+    if (this.uploadedFile.length > 0 || this.selectedPrice == null) {
       return 'disable-upload';
     }
-  };
+  }
 
   mousewheel(e: any) {
     e.stopPropagation();
@@ -98,13 +98,12 @@ export class UploadPriceFileComponent implements OnInit, OnDestroy {
 
   onSubmitNewPriceColumn() {
     this.showNewPriceColumnPopUp = false;
-    let obj= {'id':this.priceColumnsList[this.priceColumnsList.length-1].id+1,'name': this.newPriceName}
-    this.priceColumnsList = [...this.priceColumnsList,obj];
-
+    let obj = { id: this.priceColumnsList[this.priceColumnsList.length - 1].id + 1, name: this.newPriceName };
+    this.priceColumnsList = [...this.priceColumnsList, obj];
   }
 
   disabledUploadButton() {
-    if(this.uploadedFile.length && this.selectedPrice) {
+    if (this.uploadedFile.length && this.selectedPrice) {
       return false;
     } else {
       return true;

@@ -34,7 +34,7 @@ import { filter } from 'rxjs';
   selector: 'cable-tray-family-information',
   templateUrl: './cable-tray-family-information.component.html',
   styleUrls: ['./cable-tray-family-information.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class CableTrayFamilyInformation implements OnInit {
   //#region Public members
@@ -135,7 +135,7 @@ export class CableTrayFamilyInformation implements OnInit {
     this.instanceDescriptionInit();
     this.typeDescriptionInit();
     this.projectDataInit();
-    //this.wallTypeInit();    
+    //this.wallTypeInit();
     this.sizeRangeInit();
   }
 
@@ -234,7 +234,7 @@ export class CableTrayFamilyInformation implements OnInit {
     if (this.item.connectorCount === 0) {
       return;
     }
-    if(this.item.hangerAsFitting) {
+    if (this.item.hangerAsFitting) {
       this.isHangerVisible = false;
       this.areConnectorsVisible = false;
       return;
@@ -274,7 +274,7 @@ export class CableTrayFamilyInformation implements OnInit {
 
   private typeDescriptionInit(): void {
     this.typeDescriptionLabel = GlobalConstants.TYPE_DESCRIPTION_LABEL;
-    this.typeDescription = this.item.descriptionType;    
+    this.typeDescription = this.item.descriptionType;
   }
 
   private projectDataInit(): void {
@@ -368,7 +368,7 @@ export class CableTrayFamilyInformation implements OnInit {
   public onConnectorValueChanged($event: { value: string; label: string }): void {
     const index = Number($event.label.replace('C', '')) - 1;
     let selectedConnectors;
-    if(this.item.connectors === null) {
+    if (this.item.connectors === null) {
       selectedConnectors = [];
     } else {
       selectedConnectors = this.item.connectors.split(' x ').map((x) => x.trim());
@@ -531,7 +531,7 @@ export class CableTrayFamilyInformation implements OnInit {
       item.id = data.Id;
       item.manufacturer = data.Manufacturer;
       item.fittingType = data.FittingType;
-    } 
+    }
     item.angle = data.Angle ?? item.angle;
     item.isWall = data.IsWall;
     item.bendType = data.BendType;
@@ -619,24 +619,26 @@ export class CableTrayFamilyInformation implements OnInit {
    * Opens the line graphics dialog
    */
   public openLineGraphicsDialog(): void {
-     // Get patterns from facade
-        let patterns;
-        this.addFamilyInformationFacade.getPatterns().pipe(filter(data => data !== undefined))
-        .subscribe((data) => {
-          patterns = data;
-          // Set dialog config here
-          this.lineGraphicsDialogConfig = {
-            color: this.item.serviceTypeColor ? this.item.serviceTypeColor : '#000000',
-            patterns: patterns,
-            currentPattern: this.item.linePattern ? this.item.linePattern : patterns[0],
-            lineWeight: this.item.lineWeight ? Number(this.item.lineWeight) : 1,
-            apply: () => this.applyChanges(),
-            close: () => this.closeLineGraphicsDialog(),
-          };
+    // Get patterns from facade
+    let patterns;
+    this.addFamilyInformationFacade
+      .getPatterns()
+      .pipe(filter((data) => data !== undefined))
+      .subscribe((data) => {
+        patterns = data;
+        // Set dialog config here
+        this.lineGraphicsDialogConfig = {
+          color: this.item.serviceTypeColor ? this.item.serviceTypeColor : '#000000',
+          patterns: patterns,
+          currentPattern: this.item.linePattern ? this.item.linePattern : patterns[0],
+          lineWeight: this.item.lineWeight ? Number(this.item.lineWeight) : 1,
+          apply: () => this.applyChanges(),
+          close: () => this.closeLineGraphicsDialog(),
+        };
 
-          // Open dialog
-          this.isLineGraphicsDialogOpen = true;
-        });
+        // Open dialog
+        this.isLineGraphicsDialogOpen = true;
+      });
   }
 
   /**

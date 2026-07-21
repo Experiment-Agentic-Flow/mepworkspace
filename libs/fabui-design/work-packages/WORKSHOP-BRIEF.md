@@ -55,7 +55,6 @@ So: **Table** = full list (released and not). **Board** = only released work, or
 ### 3.3 Main workflows (as implemented)
 
 1. **Release to shop**
-
    - User selects WPs in **table** view.
    - Clicks “Release to Shop”.
    - Modal: only WPs in **Draft** are eligible; others are listed as “skipped”.
@@ -63,38 +62,31 @@ So: **Table** = full list (released and not). **Board** = only released work, or
    - Released WPs then appear on the **Prioritize** board.
 
 2. **Unrelease from shop**
-
    - Select released WPs in table → “Unrelease from Shop”.
    - Clears `isReleasedToShop` (and releasedAt/releasedBy).
    - They disappear from the board.
 
 3. **Put on hold**
-
    - Select WPs in table → “Put on Hold”.
    - Status set to `Hold`.
 
 4. **Status changes**
-
    - In table or on cards: user can change status (e.g. Draft, Ready, In Progress, At Risk, Complete, Hold).
    - No strict state machine is enforced in the UI (e.g. can you go from Complete back to In Progress?).
 
 5. **Workshop assignment**
-
    - **Table:** Change workshop per WP (e.g. dropdown).
    - **Board:** Drag card to a workshop column (or to Unassigned).
    - A WP can be assigned to **multiple workshops** (same WP can appear in multiple columns).
 
 6. **Priority**
-
    - In table: sort/order implies priority.
    - On board: order within a column = priority (drag to reorder).
 
 7. **Split**
-
    - For **unassigned** WPs on the board: “split” creates multiple copies (e.g. 2) for different workshops; they are linked via `splitFromId`.
 
 8. **Merge**
-
    - Merge split WPs (same `splitFromId`) back into one.
 
 9. **Auto-assign**

@@ -1,5 +1,5 @@
 import { waitForAsync, TestBed } from '@angular/core/testing';
-import {SharedUserInterfaceMepAppliedResultFilterModule} from './shared-user-interface-mep-applied-result-filter.module';
+import { SharedUserInterfaceMepAppliedResultFilterModule } from './shared-user-interface-mep-applied-result-filter.module';
 
 describe('SharedUserInterfaceMepAppliedResultFilterModule', () => {
   beforeEach(waitForAsync(() => {

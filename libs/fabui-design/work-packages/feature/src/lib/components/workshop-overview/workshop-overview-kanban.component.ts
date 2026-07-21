@@ -84,7 +84,13 @@ const DEFAULT_PROJECT_COLOR = '#6a6e79';
 @Component({
   selector: 'fabui-workshop-overview-kanban',
   standalone: true,
-  imports: [CommonModule, NgTemplateOutlet, ModusWcIconComponent, WorkPackageMaterialOverflowComponent, KanbanPanelComponent],
+  imports: [
+    CommonModule,
+    NgTemplateOutlet,
+    ModusWcIconComponent,
+    WorkPackageMaterialOverflowComponent,
+    KanbanPanelComponent,
+  ],
   templateUrl: './workshop-overview-kanban.component.html',
   styleUrl: './workshop-overview-kanban.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -176,9 +182,7 @@ export class WorkshopOverviewKanbanComponent {
     return this.placeUnboardedWorkPackages(stages, workPackages);
   });
 
-  readonly filteredWorkPackageCount = computed(() =>
-    this.getScopedWorkPackages(this.activeWorkAreaSlug()).length
-  );
+  readonly filteredWorkPackageCount = computed(() => this.getScopedWorkPackages(this.activeWorkAreaSlug()).length);
 
   constructor() {
     effect(() => {
@@ -368,13 +372,9 @@ export class WorkshopOverviewKanbanComponent {
     if (!this.canOpenFocus(wp)) {
       return;
     }
-    this.wpFocusContext.navigateWorkPackageToFocusPage(
-      wp,
-      this.resolveFocusParent(wp),
-      this.router,
-      this.toast,
-      { commands: ['/workshop-overview'] }
-    );
+    this.wpFocusContext.navigateWorkPackageToFocusPage(wp, this.resolveFocusParent(wp), this.router, this.toast, {
+      commands: ['/workshop-overview'],
+    });
   }
 
   private isAssemblyFullyComplete(assemblyId: string, checkpoints: Checkpoint[]): boolean {
@@ -382,8 +382,7 @@ export class WorkshopOverviewKanbanComponent {
       return false;
     }
     return checkpoints.every(
-      (checkpoint) =>
-        this.checkpointService.getAssemblyStatus(assemblyId, checkpoint.id).status === 'Complete'
+      (checkpoint) => this.checkpointService.getAssemblyStatus(assemblyId, checkpoint.id).status === 'Complete'
     );
   }
 
@@ -432,10 +431,7 @@ export class WorkshopOverviewKanbanComponent {
     };
   }
 
-  private placeUnboardedWorkPackages(
-    stages: StageColumnData[],
-    workPackages: WorkPackage[]
-  ): StageColumnData[] {
+  private placeUnboardedWorkPackages(stages: StageColumnData[], workPackages: WorkPackage[]): StageColumnData[] {
     const placedIds = new Set<string>();
     for (const stage of stages) {
       for (const card of [...stage.queued, ...stage.inProgress, ...stage.hold]) {
@@ -521,9 +517,7 @@ export class WorkshopOverviewKanbanComponent {
     };
   }
 
-  private mapCheckpointStatusToLane(
-    status: 'Queued' | 'InProgress' | 'Complete' | 'Hold'
-  ): WpKanbanLane {
+  private mapCheckpointStatusToLane(status: 'Queued' | 'InProgress' | 'Complete' | 'Hold'): WpKanbanLane {
     if (status === 'InProgress') {
       return 'in-progress';
     }
@@ -543,9 +537,7 @@ export class WorkshopOverviewKanbanComponent {
 
     const workflow = this.workflowService.getWorkflowForWorkArea(workArea.id);
     if (workflow) {
-      return this.workflowService
-        .getOrderedCheckpointsForWorkflow(workflow.id)
-        .map((entry) => entry.checkpoint);
+      return this.workflowService.getOrderedCheckpointsForWorkflow(workflow.id).map((entry) => entry.checkpoint);
     }
 
     return this.checkpointService.getCheckpointListForWorkArea(workArea.slug);
@@ -568,9 +560,7 @@ export class WorkshopOverviewKanbanComponent {
         workshopSlug === 'all' ? true : wp.workshopAssignments.some((a) => a.workshopSlug === workshopSlug)
       )
       .filter((wp) =>
-        term.length === 0
-          ? true
-          : wp.name.toLowerCase().includes(term) || wp.packageId.toLowerCase().includes(term)
+        term.length === 0 ? true : wp.name.toLowerCase().includes(term) || wp.packageId.toLowerCase().includes(term)
       );
   }
 
@@ -586,10 +576,7 @@ export class WorkshopOverviewKanbanComponent {
 
     if (assemblies.length > 0) {
       for (const assembly of assemblies) {
-        const currentCheckpoint = this.checkpointService.getCurrentCheckpointForAssembly(
-          assembly.id,
-          workArea.id
-        );
+        const currentCheckpoint = this.checkpointService.getCurrentCheckpointForAssembly(assembly.id, workArea.id);
         if (currentCheckpoint !== checkpointId) {
           continue;
         }
@@ -665,8 +652,7 @@ export class WorkshopOverviewKanbanComponent {
     }
 
     const panelId = panelModelId ?? seed.trimbleFileId ?? seed.modelId;
-    const resolved =
-      resolveModelWpSeed(panelId, seed.modelFileName, project?.trimbleConnectProjectId) ?? seed;
+    const resolved = resolveModelWpSeed(panelId, seed.modelFileName, project?.trimbleConnectProjectId) ?? seed;
     const hydrated = finalizeModelWpSeedForPanel(resolved, panelId);
     return hydrated.assemblies.filter((assembly) => assembly.workPackageId === wp.id);
   }

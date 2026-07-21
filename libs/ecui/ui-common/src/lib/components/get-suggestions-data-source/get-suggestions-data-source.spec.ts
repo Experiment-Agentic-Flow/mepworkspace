@@ -2,8 +2,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
-import { TranslocoTestingModule } from "@jsverse/transloco";
-import { TranslocoLocaleModule } from "@jsverse/transloco-locale";
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { GetSuggestionsDataSourceComponent } from './get-suggestions-data-source';
 import { SelectedItemDataSourceComponent } from '../selected-item-data-source/selected-item-data-source.component';
 import { KeysDownDirective } from '@hcworkspace/ecui/utils-common';
@@ -13,9 +13,12 @@ describe('GetSuggestionsDataSourceComponent', () => {
   let fixture: ComponentFixture<GetSuggestionsDataSourceComponent>;
   let getSuggestionsMock: jest.Mock;
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [KeysDownDirective, FormsModule, RouterTestingModule,
+      imports: [
+        KeysDownDirective,
+        FormsModule,
+        RouterTestingModule,
         SelectedItemDataSourceComponent,
         GetSuggestionsDataSourceComponent,
         TranslocoTestingModule.forRoot({
@@ -23,13 +26,11 @@ describe('GetSuggestionsDataSourceComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
-        TranslocoLocaleModule
+        TranslocoLocaleModule,
       ],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 
@@ -43,7 +44,8 @@ describe('GetSuggestionsDataSourceComponent', () => {
   });
 
   describe('component creation', () => {
-    it('should create', () => { // COVERAGE_ONLY
+    it('should create', () => {
+      // COVERAGE_ONLY
       expect(component).toBeDefined();
     });
   });

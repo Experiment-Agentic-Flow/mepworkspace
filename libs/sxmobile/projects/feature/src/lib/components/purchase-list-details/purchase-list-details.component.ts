@@ -50,8 +50,8 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
     pageNumber: 1,
     pageSize: 25,
   };
-  showResultsBtn: string = "Show results";
-  cancelBtn: string = "Cancel";
+  showResultsBtn: string = 'Show results';
+  cancelBtn: string = 'Cancel';
   protected readonly PopupTypes = PopupTypes;
   infoPopupVisible$: Observable<boolean>;
   filtersPopupVisible$: Observable<boolean>;
@@ -83,7 +83,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
   get filtersButtonText() {
     return this.totalFilters ? `${PopupTypes.Filters} (${this.totalFilters})` : PopupTypes.Filters;
   }
-  
+
   constructor(
     private readonly projectsFacade: SxmobileProjectsFacade,
     private readonly popupControlService: PopupControlService,
@@ -275,7 +275,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
     this.popupControlService.switchPopup(true, PopupTypes.Info);
   }
 
-  openSwitcherPopup():void {
+  openSwitcherPopup(): void {
     this.popupControlService.switchPopup(true, PopupTypes.IndustrySwitcher);
     this.isPopupVisible = true;
   }
@@ -295,10 +295,10 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
     this.loadProducts();
   }
 
-  getIconClasses(): { mainIconClass: string, chevronIconClass: string } {
+  getIconClasses(): { mainIconClass: string; chevronIconClass: string } {
     let mainIconClass: string;
     let chevronIconClass: string;
-  
+
     // Determine main icon class based on selected industry and user interaction
     if (!this.userHasSelected) {
       if (this.selectedIndustry === IndustryType.E) {
@@ -311,14 +311,18 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
     } else if (this.selectedIndustry === IndustryType.P) {
       mainIconClass = 'icon-plumbing-white';
     }
-  
+
     // Determine chevron icon class based on popup visibility and user selection
     if (this.isPopupVisible) {
-      chevronIconClass = this.userHasSelected ? 'icon icon-chevron-up-white icon-smallest d-inline-flex' : 'icon icon-chevron-up-black icon-smallest d-inline-flex';
+      chevronIconClass = this.userHasSelected
+        ? 'icon icon-chevron-up-white icon-smallest d-inline-flex'
+        : 'icon icon-chevron-up-black icon-smallest d-inline-flex';
     } else {
-      chevronIconClass = this.userHasSelected ? 'icon icon-chevron-down-white icon-smallest d-inline-flex' : 'icon icon-chevron-down-black icon-smallest d-inline-flex';
+      chevronIconClass = this.userHasSelected
+        ? 'icon icon-chevron-down-white icon-smallest d-inline-flex'
+        : 'icon icon-chevron-down-black icon-smallest d-inline-flex';
     }
-  
+
     return { mainIconClass, chevronIconClass };
   }
 
@@ -328,7 +332,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
     }
   }
 
-  redirectToAddCustomItem(){
+  redirectToAddCustomItem() {
     this.router.navigate([`quick-list/${this.selectedProject.id}`]);
   }
 }

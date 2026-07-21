@@ -1,19 +1,27 @@
-import { Component, OnDestroy, OnInit } from "@angular/core";
-import { ActivatedRoute, Router } from "@angular/router";
-import { BreadcrumbItem, NameSearchProvider, TextInputLogic } from "@hcworkspace/ecui/ui-common";
-import { LabEqCrewDto, LabEqDbDto, LabEqDbsFacade, LabEqRateTableDto, LabEqRateTableMemberDto, LabEqTradeDto, LabEqType } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
-import { TranslocoService } from "@jsverse/transloco";
-import { Subject } from "rxjs";
-import { takeUntil } from "rxjs/operators";
-import { FieldUtils } from "@hcworkspace/ecui/utils-common";
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { BreadcrumbItem, NameSearchProvider, TextInputLogic } from '@hcworkspace/ecui/ui-common';
+import {
+  LabEqCrewDto,
+  LabEqDbDto,
+  LabEqDbsFacade,
+  LabEqRateTableDto,
+  LabEqRateTableMemberDto,
+  LabEqTradeDto,
+  LabEqType,
+} from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { TranslocoService } from '@jsverse/transloco';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
+import { FieldUtils } from '@hcworkspace/ecui/utils-common';
 import { cloneDeep } from 'lodash';
-import { LabEqCrewFleetComponent } from "../../components/labeq-crewfleet/labeq-crewfleet.component";
+import { LabEqCrewFleetComponent } from '../../components/labeq-crewfleet/labeq-crewfleet.component';
 
 @Component({
-  selector: "twineworkspace-labeqdb-crew-container",
-  templateUrl: "./labeq-crew-container.component.html",
-  styleUrls: ["./labeq-crew-container.component.scss"],
-  imports: [LabEqCrewFleetComponent]
+  selector: 'twineworkspace-labeqdb-crew-container',
+  templateUrl: './labeq-crew-container.component.html',
+  styleUrls: ['./labeq-crew-container.component.scss'],
+  imports: [LabEqCrewFleetComponent],
 })
 export class LabEqCrewContainerComponent implements OnDestroy, OnInit {
   unsubscribe = new Subject<void>();
@@ -34,7 +42,6 @@ export class LabEqCrewContainerComponent implements OnDestroy, OnInit {
 
   rateTableSearchProvider = new NameSearchProvider();
 
-
   public rateTables: LabEqRateTableDto[] = [];
 
   public breadcrumbItems: BreadcrumbItem[] = [];
@@ -46,10 +53,9 @@ export class LabEqCrewContainerComponent implements OnDestroy, OnInit {
     private router: Router
   ) {}
 
-
   ngOnInit(): void {
     this.labEqDbsFacade.allTrades$.pipe(takeUntil(this.unsubscribe)).subscribe((allTrades) => {
-      this.allTrades = cloneDeep(allTrades).sort((a,b) => FieldUtils.compareCodeAndName(a, b));
+      this.allTrades = cloneDeep(allTrades).sort((a, b) => FieldUtils.compareCodeAndName(a, b));
       this.filterTrades();
     });
 
@@ -62,18 +68,18 @@ export class LabEqCrewContainerComponent implements OnDestroy, OnInit {
       this.selectedRateTableMembers = cloneDeep(rateTableMembers);
     });
 
-    this.labEqDbsFacade.selectedDb$.pipe(takeUntil(this.unsubscribe)).subscribe(currentDb => {
+    this.labEqDbsFacade.selectedDb$.pipe(takeUntil(this.unsubscribe)).subscribe((currentDb) => {
       if (currentDb) {
         this.database = cloneDeep(currentDb);
         this.setBreadcrumbs();
       }
     });
 
-    this.route.params.pipe(takeUntil(this.unsubscribe)).subscribe(params => {
-      this.crewId = params["crewId"];
+    this.route.params.pipe(takeUntil(this.unsubscribe)).subscribe((params) => {
+      this.crewId = params['crewId'];
     });
 
-    this.labEqDbsFacade.allCrews$.pipe(takeUntil(this.unsubscribe)).subscribe(dtos => {
+    this.labEqDbsFacade.allCrews$.pipe(takeUntil(this.unsubscribe)).subscribe((dtos) => {
       if (dtos) {
         this.allCrews = cloneDeep(dtos);
         this.crewsLoaded(this.crewId, this.allCrews);
@@ -96,14 +102,12 @@ export class LabEqCrewContainerComponent implements OnDestroy, OnInit {
     this.breadcrumbItems.push(
       BreadcrumbItem.createRouteItem(this.database.name, routeToTables + '/' + this.crew.databaseId)
     );
-    this.breadcrumbItems.push(
-      BreadcrumbItem.createLabelItem(this.crew.code)
-    );
+    this.breadcrumbItems.push(BreadcrumbItem.createLabelItem(this.crew.code));
     this.breadcrumbItems = [...this.breadcrumbItems];
   }
 
   crewsLoaded(crewId: string, crews: LabEqCrewDto[]) {
-    let crew = crews.find(crew => crew.id == crewId);
+    let crew = crews.find((crew) => crew.id == crewId);
     if (crew) {
       this.crew = crew as LabEqCrewDto;
       this.labEqDbsFacade.setSelectedDbId(crew.databaseId);
@@ -119,7 +123,7 @@ export class LabEqCrewContainerComponent implements OnDestroy, OnInit {
 
   filterTrades() {
     if (this.allTrades && this.crew) {
-      this.trades = this.allTrades.filter(t => t.databaseId == this.crew.databaseId);
+      this.trades = this.allTrades.filter((t) => t.databaseId == this.crew.databaseId);
     } else {
       this.trades = [];
     }
@@ -127,7 +131,7 @@ export class LabEqCrewContainerComponent implements OnDestroy, OnInit {
 
   filterRateTable() {
     if (this.allRateTable && this.crew) {
-      this.rateTables = this.allRateTable.filter(t => t.databaseId == this.crew.databaseId);
+      this.rateTables = this.allRateTable.filter((t) => t.databaseId == this.crew.databaseId);
     } else {
       this.rateTables = [];
     }
@@ -150,5 +154,4 @@ export class LabEqCrewContainerComponent implements OnDestroy, OnInit {
     this.crew.name = name;
     this.onUpdateCrew(this.crew);
   }
-
 }

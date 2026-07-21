@@ -1,19 +1,18 @@
-import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges } from "@angular/core";
-import { AbstractControl, FormBuilder, FormGroup, ValidationErrors, ValidatorFn, Validators } from "@angular/forms";
-import { Countries, ProvincesOfCA, StatesOfUS } from "@hcworkspace/shared/legacy/utils-common";
-import { TranslocoService } from "@jsverse/transloco";
-import { Subject } from "rxjs";
-import { takeUntil } from "rxjs/operators";
-import { CivicAddress } from "./model/civic-address.model";
+import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges } from '@angular/core';
+import { AbstractControl, FormBuilder, FormGroup, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
+import { Countries, ProvincesOfCA, StatesOfUS } from '@hcworkspace/shared/legacy/utils-common';
+import { TranslocoService } from '@jsverse/transloco';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
+import { CivicAddress } from './model/civic-address.model';
 
 @Component({
   selector: 'mep-civic-address',
   templateUrl: './civic-address.component.html',
   styleUrls: ['./civic-address.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class CivicAddressComponent implements OnInit, OnChanges, OnDestroy {
-
   @Output() civicAddressChanged = new EventEmitter();
 
   @Input() id: string;
@@ -39,7 +38,7 @@ export class CivicAddressComponent implements OnInit, OnChanges, OnDestroy {
   isEmailToSupplierCheck = false;
   isSyncSubmitted = false;
   isSubmitted = false;
-  translationBaseSelector = "mepCivicAddress";
+  translationBaseSelector = 'mepCivicAddress';
 
   private unsubscribe$ = new Subject<void>();
 
@@ -69,7 +68,8 @@ export class CivicAddressComponent implements OnInit, OnChanges, OnDestroy {
 
   constructor(
     private formBuilder: FormBuilder,
-    private translocoService: TranslocoService) {
+    private translocoService: TranslocoService
+  ) {
     this.setupForm();
   }
 
@@ -92,8 +92,7 @@ export class CivicAddressComponent implements OnInit, OnChanges, OnDestroy {
       this.loadInformations();
     }
 
-    if(changes?.isReadonly?.currentValue)
-    {
+    if (changes?.isReadonly?.currentValue) {
       this.isReadonly = changes.isReadonly.currentValue;
       this.disableCivicAddressFields();
     }
@@ -132,7 +131,7 @@ export class CivicAddressComponent implements OnInit, OnChanges, OnDestroy {
   updateTextOfTooltip(event: any) {
     const selectedItem = event.selectedItem;
 
-    this.tooltipText = selectedItem ? selectedItem : "";
+    this.tooltipText = selectedItem ? selectedItem : '';
   }
 
   setupFormStatus() {
@@ -142,7 +141,7 @@ export class CivicAddressComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   setupRequiredField() {
-    return (this.isEmailToSupplierCheck || this.isSyncSubmitted || this.isDigital);
+    return this.isEmailToSupplierCheck || this.isSyncSubmitted || this.isDigital;
   }
 
   displayErrorMessage() {
@@ -150,10 +149,10 @@ export class CivicAddressComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   displaySyncError() {
-    if(this.isRequired) {
+    if (this.isRequired) {
       return this.isSyncSubmitted;
     } else {
-      return !(this.addressIsEmpty(this.civicAddress)) && this.isSyncSubmitted;
+      return !this.addressIsEmpty(this.civicAddress) && this.isSyncSubmitted;
     }
   }
 
@@ -166,9 +165,8 @@ export class CivicAddressComponent implements OnInit, OnChanges, OnDestroy {
     this.postalCodeControl.updateValueAndValidity();
   }
 
-  private verifyIfFormAlreadyEnabled(){
-    if(this.civicAddressForm.disabled)
-      this.civicAddressForm.enable();
+  private verifyIfFormAlreadyEnabled() {
+    if (this.civicAddressForm.disabled) this.civicAddressForm.enable();
   }
 
   private setupForm() {
@@ -176,14 +174,20 @@ export class CivicAddressComponent implements OnInit, OnChanges, OnDestroy {
       country: ['', this.getValidators([this.requiredValidator.bind(this), Validators.maxLength(128)])],
       address1: ['', this.getValidators([this.requiredValidator.bind(this), Validators.maxLength(55)])],
       address2: ['', this.getValidators([Validators.maxLength(55)])],
-      city: ['', this.getValidators([this.requiredValidator.bind(this), Validators.minLength(2), Validators.maxLength(30)])],
+      city: [
+        '',
+        this.getValidators([this.requiredValidator.bind(this), Validators.minLength(2), Validators.maxLength(30)]),
+      ],
       stateProvince: ['', this.getValidators([this.requiredValidator.bind(this)])],
-      postalCode: ['', this.getValidators([this.requiredValidator.bind(this), Validators.minLength(5), Validators.maxLength(15)])]
+      postalCode: [
+        '',
+        this.getValidators([this.requiredValidator.bind(this), Validators.minLength(5), Validators.maxLength(15)]),
+      ],
     });
 
-    this.countries = Countries.map(x => x.name);
+    this.countries = Countries.map((x) => x.name);
 
-    this.countryControl.valueChanges.subscribe(val => {
+    this.countryControl.valueChanges.subscribe((val) => {
       this.states = this.checkCountryControl(val);
     });
 
@@ -192,8 +196,9 @@ export class CivicAddressComponent implements OnInit, OnChanges, OnDestroy {
 
   private formValueChanges() {
     this.civicAddressForm?.valueChanges.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-      let selectedState = ProvincesOfCA.find(x => x.name === this.stateProvinceControl.value) ??
-        StatesOfUS.find(x => x.name === this.stateProvinceControl.value);
+      let selectedState =
+        ProvincesOfCA.find((x) => x.name === this.stateProvinceControl.value) ??
+        StatesOfUS.find((x) => x.name === this.stateProvinceControl.value);
 
       this.civicAddress = {
         country: this.countryControl.value,
@@ -201,36 +206,40 @@ export class CivicAddressComponent implements OnInit, OnChanges, OnDestroy {
         address2: this.address2Control.value,
         city: this.cityControl.value,
         stateProvince: selectedState?.abbreviation ?? null,
-        postalCode: this.postalCodeControl.value
+        postalCode: this.postalCodeControl.value,
       } as CivicAddress;
 
-      this.civicAddressChanged.emit({updatedCivicAddress: this.civicAddress });
+      this.civicAddressChanged.emit({ updatedCivicAddress: this.civicAddress });
     });
   }
 
   private loadInformations() {
-    this.civicAddressForm?.patchValue({
-      country: Countries.find(x => x.abbreviation === this.civicAddress.country).name,
-      address1: this.civicAddress.address1,
-      address2: this.civicAddress.address2,
-      city: this.civicAddress.city,
-      stateProvince: this.getNameOfState(this.civicAddress.stateProvince),
-      postalCode: this.civicAddress.postalCode
-    },{ emitEvent: false });
+    this.civicAddressForm?.patchValue(
+      {
+        country: Countries.find((x) => x.abbreviation === this.civicAddress.country).name,
+        address1: this.civicAddress.address1,
+        address2: this.civicAddress.address2,
+        city: this.civicAddress.city,
+        stateProvince: this.getNameOfState(this.civicAddress.stateProvince),
+        postalCode: this.civicAddress.postalCode,
+      },
+      { emitEvent: false }
+    );
 
     this.states = this.checkCountryControl(this.countryControl.value);
   }
 
   private getNameOfState(abbreviation: string) {
-    let result = ProvincesOfCA.find(x => x.abbreviation === abbreviation)?.name ??
-                 StatesOfUS.find(x => x.abbreviation === abbreviation)?.name;
+    let result =
+      ProvincesOfCA.find((x) => x.abbreviation === abbreviation)?.name ??
+      StatesOfUS.find((x) => x.abbreviation === abbreviation)?.name;
 
     return result ?? abbreviation;
   }
 
   private addressIsEmpty(civicAddress: CivicAddress): boolean {
     let isEmpty = true;
-    if(civicAddress) {
+    if (civicAddress) {
       isEmpty = this.allPropertiesAreNullOrEmpty(civicAddress);
     }
 
@@ -242,7 +251,7 @@ export class CivicAddressComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   private capitalizeFirstLetter() {
-    if(this.id) {
+    if (this.id) {
       this.capitalizedId = this.id.charAt(0).toUpperCase() + this.id.slice(1);
     }
   }
@@ -250,16 +259,16 @@ export class CivicAddressComponent implements OnInit, OnChanges, OnDestroy {
   private checkCountryControl(val: any) {
     switch (val) {
       case this.countries[0]:
-        return ProvincesOfCA.map(x => x.name);
+        return ProvincesOfCA.map((x) => x.name);
       case this.countries[1]:
-        return StatesOfUS.map(x => x.name);
+        return StatesOfUS.map((x) => x.name);
       default:
-        return [ this.translocoService.translate(`${this.translationBaseSelector}.warning.noData`) ];
+        return [this.translocoService.translate(`${this.translationBaseSelector}.warning.noData`)];
     }
   }
 
   private disableCivicAddressFields() {
-    if(this.isReadonly) {
+    if (this.isReadonly) {
       this.address1Control.disable();
       this.address2Control.disable();
       this.cityControl.disable();
@@ -271,7 +280,7 @@ export class CivicAddressComponent implements OnInit, OnChanges, OnDestroy {
 
   private getValidators(validators: ValidatorFn[]): ValidatorFn {
     return (control: AbstractControl): ValidationErrors | null => {
-      if (!!control?.value && (control?.value?.length && control?.value?.trim() !== '') || this.id !== "project") {
+      if ((!!control?.value && control?.value?.length && control?.value?.trim() !== '') || this.id !== 'project') {
         return Validators.compose(validators)(control);
       } else {
         return null;

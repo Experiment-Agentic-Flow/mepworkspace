@@ -54,13 +54,13 @@ describe('SubaddquoteComponent', () => {
           },
         }),
         TranslocoLocaleModule,
-        DevextremeTestDoublesModule
+        DevextremeTestDoublesModule,
       ],
       providers: [
         { provide: CloseoutFacade, useValue: closeoutFacadeStub },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: EstimatesApi, useValue: estimatesApi },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 

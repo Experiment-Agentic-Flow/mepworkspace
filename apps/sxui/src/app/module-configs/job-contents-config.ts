@@ -3,5 +3,5 @@ import { environment } from '../../environments/environment';
 
 export const jobContentsConfig: JobContentsConfig = {
   jobContentURI: environment.jobContentUrl,
-  modelItemURI: environment.modelItemUrl
+  modelItemURI: environment.modelItemUrl,
 };

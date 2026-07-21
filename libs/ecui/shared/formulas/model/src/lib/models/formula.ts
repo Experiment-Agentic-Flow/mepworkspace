@@ -1,9 +1,9 @@
-import { Variable } from "./variable";
-import { FormulaDto } from "./formula-dto";
-import { FormulaMetaData } from "./formula-meta-data";
+import { Variable } from './variable';
+import { FormulaDto } from './formula-dto';
+import { FormulaMetaData } from './formula-meta-data';
 
 export class Formula {
-  static autoformulaIdPrefix = "~autoformula:";
+  static autoformulaIdPrefix = '~autoformula:';
 
   id: string;
   name: string;
@@ -15,10 +15,10 @@ export class Formula {
 
   constructor() {
     this.id = null;
-    this.name = "";
+    this.name = '';
     this.variables = [];
-    this.unit = "";
-    this.formulaDefinition = "";
+    this.unit = '';
+    this.formulaDefinition = '';
     this.formulaMetaData = new FormulaMetaData();
     this.isDeleted = false;
   }
@@ -32,11 +32,11 @@ export class Formula {
   }
 
   static composeAutoFormulaId(unit: string): string {
-    return Formula.autoformulaIdPrefix + (unit ?? "");
+    return Formula.autoformulaIdPrefix + (unit ?? '');
   }
 
   static decomposeAutoFormulaId(id: string): string {
-    return id.replace(Formula.autoformulaIdPrefix, "");
+    return id.replace(Formula.autoformulaIdPrefix, '');
   }
 
   static fromDto(dto: FormulaDto): Formula {
@@ -44,7 +44,7 @@ export class Formula {
     Object.assign(formula, dto);
 
     if (formula.unit == undefined) {
-      formula.unit = "";
+      formula.unit = '';
     }
 
     if (!dto.formulaMetaData) {
@@ -61,7 +61,7 @@ export class Formula {
 
     dto.id = formula.id;
     dto.name = formula.name;
-    dto.unit = formula.unit ?? "";
+    dto.unit = formula.unit ?? '';
     dto.variables = formula.variables;
     dto.formulaDefinition = formula.formulaDefinition;
     dto.isDeleted = formula.isDeleted;

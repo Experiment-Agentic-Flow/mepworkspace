@@ -1,14 +1,14 @@
-import { ComponentFixture, TestBed } from "@angular/core/testing";
-import { FormsModule } from "@angular/forms";
-import { RouterTestingModule } from "@angular/router/testing";
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { FormsModule } from '@angular/forms';
+import { RouterTestingModule } from '@angular/router/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 
 import { provideZoneChangeDetection } from '@angular/core';
-import { PlusMinusTextInputComponent } from "./plus-minus-textinput.component";
+import { PlusMinusTextInputComponent } from './plus-minus-textinput.component';
 import { KeyboardEventKey } from '../common/keyboard';
-import { TextInputLogic } from "../textinput/logic/text-input-logic";
-import { TextInputErrorComponent } from "../textinput/text-input-error/textinput-error.component";
+import { TextInputLogic } from '../textinput/logic/text-input-logic';
+import { TextInputErrorComponent } from '../textinput/text-input-error/textinput-error.component';
 
 describe(PlusMinusTextInputComponent.name, () => {
   let component: PlusMinusTextInputComponent;
@@ -16,19 +16,21 @@ describe(PlusMinusTextInputComponent.name, () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [PlusMinusTextInputComponent, TextInputErrorComponent, RouterTestingModule, FormsModule,
+      imports: [
+        PlusMinusTextInputComponent,
+        TextInputErrorComponent,
+        RouterTestingModule,
+        FormsModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
         TranslocoLocaleModule,
       ],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 
@@ -41,7 +43,8 @@ describe(PlusMinusTextInputComponent.name, () => {
   });
 
   describe('component creation', () => {
-    it('should create', () => { // COVERAGE_ONLY
+    it('should create', () => {
+      // COVERAGE_ONLY
       expect(component).toBeTruthy();
     });
   });
@@ -210,13 +213,14 @@ describe(PlusMinusTextInputComponent.name, () => {
   });
 
   describe('numericOnlyPaste', () => {
-    it('should allow only numeric clipboard values when pasting', () => { // COVERAGE_ONLY
+    it('should allow only numeric clipboard values when pasting', () => {
+      // COVERAGE_ONLY
       const event = { key: 'a' } as KeyboardEvent;
       component.numericOnlyKeyPress(event);
 
       const mockClipboardEvent = {
         clipboardData: {
-          getData: jest.fn().mockReturnValue('1')
+          getData: jest.fn().mockReturnValue('1'),
         },
       };
 
@@ -228,7 +232,11 @@ describe(PlusMinusTextInputComponent.name, () => {
 
   describe('onButtonKeyPress', () => {
     it('should not prevent default or stop propagation when a non-special key is pressed', () => {
-      const event = { key: KeyboardEventKey.Delete, preventDefault: jest.fn(), stopPropagation: jest.fn() } as unknown as KeyboardEvent;
+      const event = {
+        key: KeyboardEventKey.Delete,
+        preventDefault: jest.fn(),
+        stopPropagation: jest.fn(),
+      } as unknown as KeyboardEvent;
 
       component.onButtonKeyPress(event);
 
@@ -237,7 +245,11 @@ describe(PlusMinusTextInputComponent.name, () => {
     });
 
     it('should prevent default and stop propagation when Space is pressed', () => {
-      const event = { key: KeyboardEventKey.Space, preventDefault: jest.fn(), stopPropagation: jest.fn() } as unknown as KeyboardEvent;
+      const event = {
+        key: KeyboardEventKey.Space,
+        preventDefault: jest.fn(),
+        stopPropagation: jest.fn(),
+      } as unknown as KeyboardEvent;
 
       component.onButtonKeyPress(event);
 
@@ -246,7 +258,11 @@ describe(PlusMinusTextInputComponent.name, () => {
     });
 
     it('should prevent default and stop propagation when Enter is pressed', () => {
-      const event = { key: KeyboardEventKey.Enter, preventDefault: jest.fn(), stopPropagation: jest.fn() } as unknown as KeyboardEvent;
+      const event = {
+        key: KeyboardEventKey.Enter,
+        preventDefault: jest.fn(),
+        stopPropagation: jest.fn(),
+      } as unknown as KeyboardEvent;
 
       component.onButtonKeyPress(event);
 

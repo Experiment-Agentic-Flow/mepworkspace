@@ -10,10 +10,13 @@ import { LibraryDataDto } from '../models/dto/costlibraries/librarydata';
 import { AssemblyDto } from '../models/assembly';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class CostLibraryService extends CrudService {
-  constructor(http: HttpClient, @Inject(CostLibraryConfig) public env: CostLibraryConfig) {
+  constructor(
+    http: HttpClient,
+    @Inject(CostLibraryConfig) public env: CostLibraryConfig
+  ) {
     // It's defined in apps\ecui\src\environments\environment.ts, w/ real URI (like http://localhost:49792) or fake one (api/costlibraries).
     super(env.costLibraryURI, 'libraries', http);
   }
@@ -51,12 +54,11 @@ export class CostLibraryService extends CrudService {
   importItems(id: string, formData: FormData): Observable<LibraryDataDto> {
     return this.postForm<LibraryDataDto>(`${id}/import`, formData);
   }
-  removeWbs (id:string, input : string[]): Observable<LibraryDataDto> {
-    return this.patch<LibraryDataDto>(`wbs/${id}`,input);
+  removeWbs(id: string, input: string[]): Observable<LibraryDataDto> {
+    return this.patch<LibraryDataDto>(`wbs/${id}`, input);
   }
 
-  mergeCostLibrary(sourceId:string, destinationId: string): Observable<LibraryDataDto> {
+  mergeCostLibrary(sourceId: string, destinationId: string): Observable<LibraryDataDto> {
     return this.postRequest<LibraryDataDto>(`merge/${destinationId}`, JSON.stringify(sourceId));
   }
-
 }

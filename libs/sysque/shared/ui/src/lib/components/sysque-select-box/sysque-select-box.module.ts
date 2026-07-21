@@ -11,6 +11,6 @@ import { DxSelectBoxModule, DxTemplateModule } from 'devextreme-angular';
   declarations: [SysqueSelectBoxComponent],
   imports: [CommonModule, DxSelectBoxModule, DxTemplateModule],
   exports: [SysqueSelectBoxComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class SysqueSelectBoxModule {}

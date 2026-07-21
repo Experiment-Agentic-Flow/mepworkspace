@@ -16,16 +16,12 @@ export const disconnectPricingUpdate = createAction(
 
 export const applyPricingUpdates = createAction(
   '[Pricing Update] Apply Pricing Updates',
-  props<{ pricingUpdateId: string; estimateId: string, overwriteEstimatePrices: boolean }>()
+  props<{ pricingUpdateId: string; estimateId: string; overwriteEstimatePrices: boolean }>()
 );
 
-export const pricingUpdateConnected = createAction(
-  '[Pricing Update] Pricing Update Connected'
-);
+export const pricingUpdateConnected = createAction('[Pricing Update] Pricing Update Connected');
 
-export const pricingUpdateDisconnected = createAction(
-  '[Pricing Update] Pricing Update Disconnected'
-);
+export const pricingUpdateDisconnected = createAction('[Pricing Update] Pricing Update Disconnected');
 
 export const pricingUpdateCompleted = createAction('[Pricing Update] Pricing Update Completed');
 

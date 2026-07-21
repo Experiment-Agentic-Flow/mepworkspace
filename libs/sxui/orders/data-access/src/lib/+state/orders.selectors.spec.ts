@@ -5,7 +5,7 @@ import {
   OrderSummaryResponse,
   ProcurementPage,
   ProjectInfo,
-  Paginated
+  Paginated,
 } from '@hcworkspace/sxui/orders/model';
 import { OrdersState } from './orders.reducer';
 import * as OrdersSelectors from './orders.selectors';
@@ -29,7 +29,7 @@ describe('Orders Selectors', () => {
       city: 'city-test',
       country: 'country-test',
       stateProvince: 'state-test',
-      postalCode: 'postal-code-test'
+      postalCode: 'postal-code-test',
     } as CivicAddress;
 
     mockOrder1 = {
@@ -63,7 +63,7 @@ describe('Orders Selectors', () => {
       lastModifiedDate: new Date(),
       totalCost: 1,
       totalQuantity: 1,
-      status: { value: OrderStatusEnum.Draft }
+      status: { value: OrderStatusEnum.Draft },
     } as OrderSummaryResponse;
 
     mockOrderSummary2 = {
@@ -78,7 +78,7 @@ describe('Orders Selectors', () => {
       lastModifiedDate: new Date(),
       totalCost: 2,
       totalQuantity: 2,
-      status: { value: OrderStatusEnum.Draft }
+      status: { value: OrderStatusEnum.Draft },
     } as OrderSummaryResponse;
 
     mockOrderSummaries = {
@@ -87,7 +87,7 @@ describe('Orders Selectors', () => {
       totalPages: 1,
       totalItems: 2,
       pageNumber: 1,
-      pageSize: 2
+      pageSize: 2,
     } as ProcurementPage<OrderSummaryResponse>;
 
     mockOrderLine = {
@@ -104,13 +104,13 @@ describe('Orders Selectors', () => {
         unitPrice: 10,
         uomQuantity: 1,
         quantity: 10,
-        totalPrice: 100
-      }
+        totalPrice: 100,
+      },
     } as OrderLineResponse;
 
     mockProjectInfo = {
       id: 'test-id',
-      name: 'test-name'
+      name: 'test-name',
     } as ProjectInfo;
 
     storeState = {
@@ -120,7 +120,7 @@ describe('Orders Selectors', () => {
         orderSummaries: undefined,
         orderLines: undefined,
         ordersBreadcrumbs: [],
-        projectInfo: undefined
+        projectInfo: undefined,
       },
     };
   });
@@ -130,9 +130,9 @@ describe('Orders Selectors', () => {
       storeState = {
         orders: {
           ...storeState.orders,
-          orderIds: ['1', '2']
-        }
-      }
+          orderIds: ['1', '2'],
+        },
+      };
       const result = OrdersSelectors.getOrderIds(storeState);
 
       expect(result).toEqual(['1', '2']);
@@ -144,9 +144,9 @@ describe('Orders Selectors', () => {
       storeState = {
         orders: {
           ...storeState.orders,
-          order: mockOrder1
-        }
-      }
+          order: mockOrder1,
+        },
+      };
       const result = OrdersSelectors.getOrder(storeState);
 
       expect(result).toEqual(mockOrder1);
@@ -158,8 +158,8 @@ describe('Orders Selectors', () => {
       storeState = {
         orders: {
           ...storeState.orders,
-          orderSummaries: mockOrderSummaries
-        }
+          orderSummaries: mockOrderSummaries,
+        },
       };
 
       const result = OrdersSelectors.getOrderSummaries(storeState);
@@ -172,9 +172,9 @@ describe('Orders Selectors', () => {
       storeState = {
         orders: {
           ...storeState.orders,
-          orderLines: { items: [mockOrderLine] } as Paginated<OrderLineResponse>
-        }
-      }
+          orderLines: { items: [mockOrderLine] } as Paginated<OrderLineResponse>,
+        },
+      };
       const result = OrdersSelectors.getOrderLines(storeState);
 
       expect(result.items[0]).toEqual(mockOrderLine);
@@ -199,8 +199,8 @@ describe('Orders Selectors', () => {
             currency: 'USD',
             unitPrice: 10,
             uomQuantity: 1,
-            quantity: 10
-          }
+            quantity: 10,
+          },
         },
         {
           bomLineId: 'bom-line-id-2',
@@ -216,17 +216,17 @@ describe('Orders Selectors', () => {
             unitPrice: 10,
             uomQuantity: 1,
             quantity: 10,
-            totalPrice: 200
-          }
+            totalPrice: 200,
+          },
         },
       ] as OrderLineResponse[];
 
       storeState = {
         orders: {
           ...storeState.orders,
-          orderLines: { items: orderLineViews } as Paginated<OrderLineResponse>
-        }
-      }
+          orderLines: { items: orderLineViews } as Paginated<OrderLineResponse>,
+        },
+      };
       const result = OrdersSelectors.getActiveOrderLines(storeState);
 
       expect(result.length).toEqual(1);
@@ -239,9 +239,9 @@ describe('Orders Selectors', () => {
       storeState = {
         orders: {
           ...storeState.orders,
-          ordersBreadcrumbs: [{ name: 'orders', path: '/orders' }]
-        }
-      }
+          ordersBreadcrumbs: [{ name: 'orders', path: '/orders' }],
+        },
+      };
       const result = OrdersSelectors.getOrdersBreadcrumbs(storeState);
 
       expect(result).toEqual([{ name: 'orders', path: '/orders' }]);
@@ -253,9 +253,9 @@ describe('Orders Selectors', () => {
       storeState = {
         orders: {
           ...storeState.orders,
-          projectInfo: mockProjectInfo
-        }
-      }
+          projectInfo: mockProjectInfo,
+        },
+      };
       const result = OrdersSelectors.getProjectInfo(storeState);
 
       expect(result).toEqual(mockProjectInfo);

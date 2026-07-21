@@ -120,7 +120,6 @@ export class CanvasComponent implements OnInit, AfterViewInit, OnDestroy {
 
   ngOnInit() {
     setTimeout(() => {
-
       this.canvasManager.init({
         canvasId: 'annotationCanvas',
         activeUserId: this.userSettings ? this.userSettings.userId : '',

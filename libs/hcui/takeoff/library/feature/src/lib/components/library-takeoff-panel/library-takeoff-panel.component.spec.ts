@@ -59,7 +59,7 @@ describe('LibraryTakeoffPanelComponent', () => {
       providers: [
         { provide: HcuiTakeoffLibraryFeatureStateService, useFactory: () => stateService },
         { provide: FeatureFlagsApi, useFactory: () => featureFlagsApi },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 

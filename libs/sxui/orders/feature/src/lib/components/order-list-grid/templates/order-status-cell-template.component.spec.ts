@@ -1,55 +1,53 @@
-import { TestBed, waitForAsync } from "@angular/core/testing";
+import { TestBed, waitForAsync } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
-import { OrderStatusEnum } from "@hcworkspace/sxui/orders/model";
-import { TranslocoLocaleService } from "@jsverse/transloco-locale";
-import { OrderStatusCellTemplateComponent } from "./order-status-cell-template.components";
+import { OrderStatusEnum } from '@hcworkspace/sxui/orders/model';
+import { TranslocoLocaleService } from '@jsverse/transloco-locale';
+import { OrderStatusCellTemplateComponent } from './order-status-cell-template.components';
 
 describe('OrderStatusCellTemplateComponent', () => {
-  const translocoLocaleServiceStub = <any> {
+  const translocoLocaleServiceStub = <any>{
     localizeNumber() {},
   };
 
-  beforeEach(
-    waitForAsync(() => {
-      TestBed.configureTestingModule({
-        declarations: [OrderStatusCellTemplateComponent],
-        providers: [
-          {
-            provide: TranslocoLocaleService,
-            useFactory: () => translocoLocaleServiceStub
-          },
-        provideZoneChangeDetection()
-      ]
-      }).compileComponents();
-    })
-  );
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      declarations: [OrderStatusCellTemplateComponent],
+      providers: [
+        {
+          provide: TranslocoLocaleService,
+          useFactory: () => translocoLocaleServiceStub,
+        },
+        provideZoneChangeDetection(),
+      ],
+    }).compileComponents();
+  }));
 
   describe('getTranslation', () => {
     const cases = [
       {
         status: OrderStatusEnum.Draft,
-        expectedTranslation: 'draft'
+        expectedTranslation: 'draft',
       },
       {
         status: OrderStatusEnum.Submitted,
-        expectedTranslation: 'submitted'
+        expectedTranslation: 'submitted',
       },
       {
         status: OrderStatusEnum.Ordered,
-        expectedTranslation: 'ordered'
+        expectedTranslation: 'ordered',
       },
       {
         status: OrderStatusEnum.Declined,
-        expectedTranslation: 'declined'
+        expectedTranslation: 'declined',
       },
       {
         status: OrderStatusEnum.ChangesPending,
-        expectedTranslation: 'review'
+        expectedTranslation: 'review',
       },
       {
         status: 'Unknown',
         expectedTranslation: 'unknown',
-      }
+      },
     ];
 
     cases.forEach((testData) => {
@@ -68,24 +66,24 @@ describe('OrderStatusCellTemplateComponent', () => {
     const cases = [
       {
         status: OrderStatusEnum.Draft,
-        expectedTextColor: '#252A2E'
+        expectedTextColor: '#252A2E',
       },
       {
         status: OrderStatusEnum.Submitted,
-        expectedTextColor: '#FFFFFF'
+        expectedTextColor: '#FFFFFF',
       },
       {
         status: OrderStatusEnum.Ordered,
-        expectedTextColor: '#FFFFFF'
+        expectedTextColor: '#FFFFFF',
       },
       {
         status: OrderStatusEnum.Declined,
-        expectedTextColor: '#FFFFFF'
+        expectedTextColor: '#FFFFFF',
       },
       {
         status: OrderStatusEnum.ChangesPending,
-        expectedTextColor: '#252A2E'
-      }
+        expectedTextColor: '#252A2E',
+      },
     ];
 
     cases.forEach((testData) => {
@@ -104,28 +102,28 @@ describe('OrderStatusCellTemplateComponent', () => {
     const cases = [
       {
         status: OrderStatusEnum.Draft,
-        expectedBackgroundColor: '#CBCDD6'
+        expectedBackgroundColor: '#CBCDD6',
       },
       {
         status: OrderStatusEnum.Submitted,
-        expectedBackgroundColor: '#0063A3'
+        expectedBackgroundColor: '#0063A3',
       },
       {
         status: OrderStatusEnum.Ordered,
-        expectedBackgroundColor: '#006638'
+        expectedBackgroundColor: '#006638',
       },
       {
         status: OrderStatusEnum.Declined,
-        expectedBackgroundColor: '#DA212C'
+        expectedBackgroundColor: '#DA212C',
       },
       {
         status: OrderStatusEnum.ChangesPending,
-        expectedBackgroundColor: '#FBAD26'
+        expectedBackgroundColor: '#FBAD26',
       },
       {
         status: 'unknown',
-        expectedBackgroundColor: ''
-      }
+        expectedBackgroundColor: '',
+      },
     ];
 
     cases.forEach((testData) => {

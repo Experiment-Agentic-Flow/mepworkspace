@@ -54,7 +54,7 @@ describe('ConnectDrawingsDropdownComponent', () => {
       providers: [
         { provide: DrawingsFacade, useValue: drawingsFacade },
         { provide: ProjectsApi, useValue: projectsApi },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });

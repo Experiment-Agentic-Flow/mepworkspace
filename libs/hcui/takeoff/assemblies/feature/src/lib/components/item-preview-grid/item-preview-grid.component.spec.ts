@@ -41,15 +41,14 @@ describe('ItemPreviewGridComponent', () => {
         }),
       ],
       providers: [{ provide: AssemblyFacade, useValue: assemblyFacadeStub }],
-    })
-      .overrideComponent(ItemPreviewGridComponent, {
-        remove: {
-          imports: [SharedUserInterfaceMepGridModule],
-        },
-        add: {
-          imports: [MockModule(SharedUserInterfaceMepGridModule)],
-        },
-      });
+    }).overrideComponent(ItemPreviewGridComponent, {
+      remove: {
+        imports: [SharedUserInterfaceMepGridModule],
+      },
+      add: {
+        imports: [MockModule(SharedUserInterfaceMepGridModule)],
+      },
+    });
 
     TestBed.overrideProvider(ItemPreviewGridConfig, {
       useValue: {

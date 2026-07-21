@@ -12,12 +12,10 @@ describe('DistributorsSelectGridColumnDefinition', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
       ],
-      providers: [
-        DistributorsSelectGridColumnDefinition,
-      ],
+      providers: [DistributorsSelectGridColumnDefinition],
     });
   });
   describe('configure distributors grid columns', () => {

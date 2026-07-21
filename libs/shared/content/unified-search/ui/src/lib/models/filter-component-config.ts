@@ -1,3 +1,3 @@
 export interface FilterComponentConfig {
-    heading?: string;
+  heading?: string;
 }

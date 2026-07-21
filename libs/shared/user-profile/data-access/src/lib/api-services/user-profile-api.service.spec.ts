@@ -19,7 +19,7 @@ describe('UserProfileApiService', () => {
   };
 
   beforeEach(() => {
-    mockFacade = MockService(UserProfileFacade,{
+    mockFacade = MockService(UserProfileFacade, {
       profile: signal<UserProfile>(mockUserProfile),
     });
 

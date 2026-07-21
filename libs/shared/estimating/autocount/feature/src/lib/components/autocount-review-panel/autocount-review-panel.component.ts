@@ -1,4 +1,14 @@
-import { Component, TemplateRef, computed, effect, input, linkedSignal, output, untracked, ViewChild } from '@angular/core';
+import {
+  Component,
+  TemplateRef,
+  computed,
+  effect,
+  input,
+  linkedSignal,
+  output,
+  untracked,
+  ViewChild,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { Layer } from '@hcworkspace/shared/estimating/annotation-layers/model';
@@ -43,7 +53,6 @@ export class AutocountReviewPanelComponent {
 
   readonly primarySearchId = input.required<string>();
   readonly subSearchId = input.required<string>();
- 
 
   readonly close = output();
   readonly reviewInGrid = output<void>();
@@ -88,7 +97,9 @@ export class AutocountReviewPanelComponent {
   currentConfidence = 1;
   readonly aiSymbolLibrary = this.sharedGraphicalTakeoffFeatures.aiSymbolLibrary;
   readonly designationLinkAutocount = this.sharedGraphicalTakeoffFeatures.aiTakeoffDesignations;
-  private readonly matchSelections = toSignal(this.autocountFacade.matchSelections$, { initialValue: [] as MatchSelection[] });
+  private readonly matchSelections = toSignal(this.autocountFacade.matchSelections$, {
+    initialValue: [] as MatchSelection[],
+  });
   addToAILibrary = true;
 
   private readonly linkedDesignation = computed(() => {
@@ -115,9 +126,9 @@ export class AutocountReviewPanelComponent {
     private mepDialogService: MepDialogService,
     private sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures,
     private stylesFacade: StylesFacade,
-    private schedulesApi: SchedulesApi,
+    private schedulesApi: SchedulesApi
   ) {
-    this.loadSchedules();    
+    this.loadSchedules();
 
     effect(() => {
       // TODO: this effect is retrofitting the old "init" logic.
@@ -147,17 +158,17 @@ export class AutocountReviewPanelComponent {
 
   onSelectedAutoCountLayerChanged(layer: Layer) {
     this.selectedAutoCountLayerId.set(layer.id);
-    
+
     if (layer.styleId) {
       this.selectedAutoCountStyleId.set(layer.styleId);
     }
   }
 
-   private loadSchedules() {
+  private loadSchedules() {
     if (!this.schedulesApi.schedulesLoaded() && this.sharedGraphicalTakeoffFeatures.aiTakeoffDesignations()) {
       const estimateId = this.estimatesApi.selectedEstimateId();
       const listCategories = [['Estimating:Schedules'], ['Estimating:Designations']];
-       
+
       this.schedulesApi.loadSchedules(estimateId, listCategories);
     }
   }
@@ -236,7 +247,7 @@ export class AutocountReviewPanelComponent {
   }
 
   onDrawAndContinue() {
-   if (this.resolvedReviewPanelTemplate()) {
+    if (this.resolvedReviewPanelTemplate()) {
       // Build the ResultsToDraw without drawing — delegate drawing + close to the template component.
       const resultsToDraw = this.drawSelectedMatches(false);
       if (resultsToDraw) {
@@ -342,4 +353,13 @@ export class AutocountReviewPanelComponent {
     const currentState = this.addingMissedSymbolsSwitch.value;
     this.onToggleAddingMissedSymbols({ value: !currentState });
   }
+
+  onSegmentedToggleChanged(isDrawingActive: boolean): void {
+    if (isDrawingActive) {
+      this.onReviewOnDrawing();
+    } else {
+      this.onReviewInGrid();
+    }
+  }
 }
+

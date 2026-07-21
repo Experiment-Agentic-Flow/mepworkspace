@@ -55,7 +55,7 @@ repository is built today, not on framework-agnostic templates.
 **HLD sections**:
 
 1. **Major components and responsibilities** — For each component or service, state
-   its responsibility and what it does *not* own.
+   its responsibility and what it does _not_ own.
 
 2. **Integrations and end-to-end flow** — Describe the main user journey as a
    sequence across components; note synchronous vs asynchronous steps; mention
@@ -68,8 +68,8 @@ repository is built today, not on framework-agnostic templates.
    in the same folder (read `.github/skills/adr/SKILL.md` for the ADR template).
    In the HLD include a summary table:
 
-   | ADR | Decision | Status |
-   | --- | --- | --- |
+   | ADR                                      | Decision          | Status   |
+   | ---------------------------------------- | ----------------- | -------- |
    | [ADR-001](./adrs.md#adr-001-short-title) | Short description | Accepted |
 
 **Design constraints**:

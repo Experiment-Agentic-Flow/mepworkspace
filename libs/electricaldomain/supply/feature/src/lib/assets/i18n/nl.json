@@ -1,62 +1,62 @@
 {
-    "window": {
-        "headerTitle": "Instellingen voeding",
-        "applyBtn": "Toepassen",
-        "applyingState": "Aan het toepassen"
-    },
-    "navigation": {
-        "connectionAndVoltage": "Voedingsfrequentie & Spanning",
-        "faultConditions": "Foutstroomvoorwaarden",
-        "protection": "Beveiliging"
-    },
-    "connectionVoltage": {
-        "supplyFrequency": "Frequentie",
-        "supplyVoltage": "Voedingsspanning",
-        "phaseConductorAutoSizing": "Automatische dimensionering van fasegeleider",
-        "voltageDropSettings": "Instellingen spanningsverlies",
-        "parallelSupplies": "Parallelle voedingen"
-    },
-    "voltage": {
-        "phase": "Fase",
-        "error": "Voer een geldig geheel getal in tussen {{min}} V en {{max}} V",
-        "neutral": "Nul"
-    },
-    "voltageDropSetting": {
-        "publicSupply": "Openbare voeding",
-        "privateSupply": "Particuliere voeding",
-        "userDefinedLimit": "Door gebruiker gedefinieerde grenswaarden",
-        "lighting": "Verlichting",
-        "other": "Overig",
-        "minimumVoltageAtLoadTerminals": "Minimale spanning bij aansluitklemmen verbruikers",
-        "limits": "Grenswaarden", 
-        "percentage": "Percentage", 
-        "voltage": "Spanning",
-        "addAdditionalAllowanceDescription": "Extra tolerantie voor bedradingssystemen van meer dan 100 m toevoegen",
-        "limit": "Grenswaarde",
-        "error": "Voer een getal in met maximaal {{decimalPlaces}} decimalen, tussen {{min}} en {{max}}, inclusief de grenzen."
-    },
-    "parallelSupplies": {
-        "numberOfSuppliesInParallel": "Aantal voedingen in parallel",
-        "error": "Aantal parallelle voedingen moet tussen 0 en 20 zijn, inclusief de grenzen. 0 geeft aan dat er geen parallelle voedingen zijn."
-    },
-    "faultLevels": {
-        "faultLevelsTooltipText": "De hier gedefinieerde waarde is per voeding. Wanneer een parallelle voeding wordt gebruikt, dan wordt het hier gedefinieerde getal vermenigvuldigd met het aantal parallelle voedingen om tot de totale foutstroom te komen.",
-        "supplySystemNetwork": "Voedingsstelselnetwerk",
-        "tn": "TN",
-        "tt": "TT",
-        "protectiveEquipotentialBonding": "Beschermende vereffeningsleidingen voldoen aan 411.3.1.2",
-        "faultLevels": "Foutstroomwaarden",
-        "lineFault": "Lijnfout",
-        "lineFaultImpedance": "Zl",
-        "pf": "cos𝛗",
-        "powerFactor": "Arbeidsfactor",
-        "lineFaultReactance": "Xl",
-        "lineFaultResistance": "Rl",
-        "earthFault": "Aardfout",
-        "earthFaultImpedance": "Za",
-        "earthFaultReactance": "Xa",
-        "earthFaultResistance": "Ra",
-        "error": "{{propertyName}} moet een getal zijn met maximaal {{decimalPlaces}} decimalen, zodat {{min}} {{minComparison}} {{propertyName}} {{maxComparison}} {{max}}.",
-        "errorWithMeasurementUnit": "{{propertyName}} moet een getal zijn met maximaal {{decimalPlaces}} decimalen, zodat {{min}} {{measurementUnit}} {{minComparison}} {{propertyName}} {{maxComparison}} {{max}} {{measurementUnit}}."
-    }
+  "window": {
+    "headerTitle": "Instellingen voeding",
+    "applyBtn": "Toepassen",
+    "applyingState": "Aan het toepassen"
+  },
+  "navigation": {
+    "connectionAndVoltage": "Voedingsfrequentie & Spanning",
+    "faultConditions": "Foutstroomvoorwaarden",
+    "protection": "Beveiliging"
+  },
+  "connectionVoltage": {
+    "supplyFrequency": "Frequentie",
+    "supplyVoltage": "Voedingsspanning",
+    "phaseConductorAutoSizing": "Automatische dimensionering van fasegeleider",
+    "voltageDropSettings": "Instellingen spanningsverlies",
+    "parallelSupplies": "Parallelle voedingen"
+  },
+  "voltage": {
+    "phase": "Fase",
+    "error": "Voer een geldig geheel getal in tussen {{min}} V en {{max}} V",
+    "neutral": "Nul"
+  },
+  "voltageDropSetting": {
+    "publicSupply": "Openbare voeding",
+    "privateSupply": "Particuliere voeding",
+    "userDefinedLimit": "Door gebruiker gedefinieerde grenswaarden",
+    "lighting": "Verlichting",
+    "other": "Overig",
+    "minimumVoltageAtLoadTerminals": "Minimale spanning bij aansluitklemmen verbruikers",
+    "limits": "Grenswaarden",
+    "percentage": "Percentage",
+    "voltage": "Spanning",
+    "addAdditionalAllowanceDescription": "Extra tolerantie voor bedradingssystemen van meer dan 100 m toevoegen",
+    "limit": "Grenswaarde",
+    "error": "Voer een getal in met maximaal {{decimalPlaces}} decimalen, tussen {{min}} en {{max}}, inclusief de grenzen."
+  },
+  "parallelSupplies": {
+    "numberOfSuppliesInParallel": "Aantal voedingen in parallel",
+    "error": "Aantal parallelle voedingen moet tussen 0 en 20 zijn, inclusief de grenzen. 0 geeft aan dat er geen parallelle voedingen zijn."
+  },
+  "faultLevels": {
+    "faultLevelsTooltipText": "De hier gedefinieerde waarde is per voeding. Wanneer een parallelle voeding wordt gebruikt, dan wordt het hier gedefinieerde getal vermenigvuldigd met het aantal parallelle voedingen om tot de totale foutstroom te komen.",
+    "supplySystemNetwork": "Voedingsstelselnetwerk",
+    "tn": "TN",
+    "tt": "TT",
+    "protectiveEquipotentialBonding": "Beschermende vereffeningsleidingen voldoen aan 411.3.1.2",
+    "faultLevels": "Foutstroomwaarden",
+    "lineFault": "Lijnfout",
+    "lineFaultImpedance": "Zl",
+    "pf": "cos𝛗",
+    "powerFactor": "Arbeidsfactor",
+    "lineFaultReactance": "Xl",
+    "lineFaultResistance": "Rl",
+    "earthFault": "Aardfout",
+    "earthFaultImpedance": "Za",
+    "earthFaultReactance": "Xa",
+    "earthFaultResistance": "Ra",
+    "error": "{{propertyName}} moet een getal zijn met maximaal {{decimalPlaces}} decimalen, zodat {{min}} {{minComparison}} {{propertyName}} {{maxComparison}} {{max}}.",
+    "errorWithMeasurementUnit": "{{propertyName}} moet een getal zijn met maximaal {{decimalPlaces}} decimalen, zodat {{min}} {{measurementUnit}} {{minComparison}} {{propertyName}} {{maxComparison}} {{max}} {{measurementUnit}}."
+  }
 }

@@ -1,6 +1,6 @@
 import jestConfigBuilder from '../../../../../jest.config-builder.mts';
 
-export default jestConfigBuilder('hcui/takeoff/custom-items/feature',{
+export default jestConfigBuilder('hcui/takeoff/custom-items/feature', {
   coverageThreshold: {
     global: {
       statements: 100,

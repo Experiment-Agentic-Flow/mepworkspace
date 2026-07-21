@@ -1,21 +1,28 @@
-import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { provideZoneChangeDetection } from '@angular/core';
-import { FormsModule } from "@angular/forms";
-import { HttpClientModule } from "@angular/common/http";
-import { StoreModule } from "@ngrx/store";
-import { Store } from "@ngrx/store";
-import { of } from "rxjs";
-import { LabEqTradeDto, LabEqCrewDto, LabEqDbsFacade, LabEqDbDto, LabEqRateTableDto, LabEqRateTableMemberDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
-import { TranslocoTestingModule } from "@jsverse/transloco";
-import { TranslocoLocaleModule } from "@jsverse/transloco-locale";
-import { LaborEquipDatabasesConfig } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
-import { SnackbarService, UiCommonModule } from "@hcworkspace/ecui/ui-common";
-import { UtilsCommonModule } from "@hcworkspace/ecui/utils-common";
-import { MockComponent } from "ng-mocks";
-import { RouterTestingModule } from "@angular/router/testing";
-import { LabEqCrewContainerComponent } from "./labeq-crew-container.component";
-import { Router } from "@angular/router";
+import { FormsModule } from '@angular/forms';
+import { HttpClientModule } from '@angular/common/http';
+import { StoreModule } from '@ngrx/store';
+import { Store } from '@ngrx/store';
+import { of } from 'rxjs';
+import {
+  LabEqTradeDto,
+  LabEqCrewDto,
+  LabEqDbsFacade,
+  LabEqDbDto,
+  LabEqRateTableDto,
+  LabEqRateTableMemberDto,
+} from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
+import { LaborEquipDatabasesConfig } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { SnackbarService, UiCommonModule } from '@hcworkspace/ecui/ui-common';
+import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
+import { MockComponent } from 'ng-mocks';
+import { RouterTestingModule } from '@angular/router/testing';
+import { LabEqCrewContainerComponent } from './labeq-crew-container.component';
+import { Router } from '@angular/router';
 
 describe(LabEqCrewContainerComponent.name, () => {
   let component: LabEqCrewContainerComponent;
@@ -45,14 +52,14 @@ describe(LabEqCrewContainerComponent.name, () => {
     get databases$() {
       return of([]);
     },
-    updateCrew: () => { },
-    loadAllRateTableMembers: () => { },
-    setSelectedDbId: () => { }
+    updateCrew: () => {},
+    loadAllRateTableMembers: () => {},
+    setSelectedDbId: () => {},
   };
 
   const snackBarServiceStub = <any>{
-    show() { },
-    clearEntry() { }
+    show() {},
+    clearEntry() {},
   };
 
   beforeEach(async () => {
@@ -67,21 +74,21 @@ describe(LabEqCrewContainerComponent.name, () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
         TranslocoLocaleModule,
-        RouterTestingModule.withRoutes([{ path: "labor/tables/test-1", component: LabEqCrewContainerComponent }]),
+        RouterTestingModule.withRoutes([{ path: 'labor/tables/test-1', component: LabEqCrewContainerComponent }]),
         StoreModule.forRoot({}),
         LabEqCrewContainerComponent,
-        MockComponent(LabEqCrewContainerComponent)
+        MockComponent(LabEqCrewContainerComponent),
       ],
       providers: [
         { provide: Store },
         { provide: LabEqDbsFacade, useFactory: () => LabEqDbFacadeStub },
-        { provide: LaborEquipDatabasesConfig, useValue: { costLibraryURI: "http://localhost:49792/labeqdbs" } },
+        { provide: LaborEquipDatabasesConfig, useValue: { costLibraryURI: 'http://localhost:49792/labeqdbs' } },
         { provide: SnackbarService, useFactory: () => snackBarServiceStub },
-        provideZoneChangeDetection()
-      ]
+        provideZoneChangeDetection(),
+      ],
     }).compileComponents();
   });
 
@@ -93,7 +100,8 @@ describe(LabEqCrewContainerComponent.name, () => {
   });
 
   describe('component creation', () => {
-    it('should create the component', () => { // COVERAGE_ONLY
+    it('should create the component', () => {
+      // COVERAGE_ONLY
       expect(component).toBeTruthy();
     });
   });
@@ -101,10 +109,10 @@ describe(LabEqCrewContainerComponent.name, () => {
   describe('ngOnInit', () => {
     it('should set database from selectedDb$ and populate breadcrumbs when ngOnInit is called', () => {
       const crew = new LabEqCrewDto();
-      crew.id = "1";
-      crew.code = "code";
-      crew.name = "test";
-      crew.databaseId = "123";
+      crew.id = '1';
+      crew.code = 'code';
+      crew.name = 'test';
+      crew.databaseId = '123';
       component.crew = crew;
 
       const labEqDbsFacade = TestBed.inject(LabEqDbsFacade);
@@ -121,11 +129,11 @@ describe(LabEqCrewContainerComponent.name, () => {
   describe('onUpdateCrew', () => {
     it('should call facade updateCrew with the provided crew when onUpdateCrew is called', () => {
       const facadeStub = TestBed.inject(LabEqDbsFacade);
-      const facadeStubSpy = jest.spyOn(facadeStub, "updateCrew");
+      const facadeStubSpy = jest.spyOn(facadeStub, 'updateCrew');
       const item = <LabEqCrewDto>{
-        id: "test-1",
-        name: "test-item-name",
-        code: "item-code"
+        id: 'test-1',
+        name: 'test-item-name',
+        code: 'item-code',
       };
       component.onUpdateCrew(item);
       expect(facadeStubSpy).toHaveBeenCalledWith(item);
@@ -147,8 +155,8 @@ describe(LabEqCrewContainerComponent.name, () => {
     it('should set trades to empty array when allTrades is undefined but crew is set', () => {
       component.allTrades = undefined;
       const crew = new LabEqCrewDto();
-      crew.databaseId = "123";
-      crew.name = "test";
+      crew.databaseId = '123';
+      crew.name = 'test';
       component.crew = crew;
 
       component.filterTrades();
@@ -158,13 +166,13 @@ describe(LabEqCrewContainerComponent.name, () => {
 
     it('should return only trades matching crew databaseId when both allTrades and crew are set', () => {
       const crew = new LabEqCrewDto();
-      crew.databaseId = "123";
+      crew.databaseId = '123';
       component.crew = crew;
 
       const matchingTrade = new LabEqTradeDto();
-      matchingTrade.databaseId = "123";
+      matchingTrade.databaseId = '123';
       const otherTrade = new LabEqTradeDto();
-      otherTrade.databaseId = "999";
+      otherTrade.databaseId = '999';
       component.allTrades = [matchingTrade, otherTrade];
 
       component.filterTrades();
@@ -178,15 +186,15 @@ describe(LabEqCrewContainerComponent.name, () => {
     it('should not set crew when crewId does not match any crew in the list', () => {
       component.crew = undefined;
 
-      component.crewsLoaded("123", []);
+      component.crewsLoaded('123', []);
 
       expect(component.crew).toBeUndefined();
     });
 
     it('should set crew and filter rate tables when crewId matches a crew', () => {
       const crew = new LabEqCrewDto();
-      crew.id = "123";
-      crew.databaseId = "123";
+      crew.id = '123';
+      crew.databaseId = '123';
 
       const rateTable = new LabEqRateTableDto();
       rateTable.id = '1';
@@ -199,7 +207,7 @@ describe(LabEqCrewContainerComponent.name, () => {
 
       component.allRateTable = [rateTable, otherRateTable];
 
-      component.crewsLoaded("123", [crew]);
+      component.crewsLoaded('123', [crew]);
 
       expect(component.crew).toBe(crew);
       expect(component.rateTables).toEqual([rateTable]);
@@ -211,12 +219,12 @@ describe(LabEqCrewContainerComponent.name, () => {
       const spy = jest.spyOn(facadeStub, 'setSelectedDbId');
 
       const crew = new LabEqCrewDto();
-      crew.id = "123";
-      crew.databaseId = "db-456";
+      crew.id = '123';
+      crew.databaseId = 'db-456';
 
-      component.crewsLoaded("123", [crew]);
+      component.crewsLoaded('123', [crew]);
 
-      expect(spy).toHaveBeenCalledWith("db-456");
+      expect(spy).toHaveBeenCalledWith('db-456');
       expect(spy).toHaveBeenCalledTimes(1);
     });
 
@@ -224,10 +232,10 @@ describe(LabEqCrewContainerComponent.name, () => {
       const spy = jest.spyOn(component, 'setBreadcrumbs');
 
       const crew = new LabEqCrewDto();
-      crew.id = "123";
-      crew.databaseId = "123";
+      crew.id = '123';
+      crew.databaseId = '123';
 
-      component.crewsLoaded("123", [crew]);
+      component.crewsLoaded('123', [crew]);
 
       expect(spy).toHaveBeenCalledTimes(1);
     });
@@ -244,7 +252,9 @@ describe(LabEqCrewContainerComponent.name, () => {
       rateTableMember_1.tradeId = 'trade_2';
 
       const labEqDbsFacade = TestBed.inject(LabEqDbsFacade);
-      const spy = jest.spyOn(labEqDbsFacade, 'allRateTableMembers$', 'get').mockReturnValue(of([rateTableMember, rateTableMember_1]));
+      const spy = jest
+        .spyOn(labEqDbsFacade, 'allRateTableMembers$', 'get')
+        .mockReturnValue(of([rateTableMember, rateTableMember_1]));
 
       component.ngOnInit();
 
@@ -256,11 +266,11 @@ describe(LabEqCrewContainerComponent.name, () => {
   describe('onUpdateCrewCode', () => {
     it('should update crew code and call facade updateCrew when onUpdateCrewCode is called', () => {
       const facadeStub = TestBed.inject(LabEqDbsFacade);
-      const facadeStubSpy = jest.spyOn(facadeStub, "updateCrew");
+      const facadeStubSpy = jest.spyOn(facadeStub, 'updateCrew');
       const item = <LabEqCrewDto>{
-        id: "test-1",
-        name: "test-item-name",
-        code: "item-code"
+        id: 'test-1',
+        name: 'test-item-name',
+        code: 'item-code',
       };
       component.crew = item;
 
@@ -274,11 +284,11 @@ describe(LabEqCrewContainerComponent.name, () => {
   describe('onUpdateCrewName', () => {
     it('should update crew name and call facade updateCrew when onUpdateCrewName is called', () => {
       const facadeStub = TestBed.inject(LabEqDbsFacade);
-      const facadeStubSpy = jest.spyOn(facadeStub, "updateCrew");
+      const facadeStubSpy = jest.spyOn(facadeStub, 'updateCrew');
       const item = <LabEqCrewDto>{
-        id: "test-1",
-        name: "test-item-name",
-        code: "item-code"
+        id: 'test-1',
+        name: 'test-item-name',
+        code: 'item-code',
       };
       component.crew = item;
 
@@ -293,9 +303,9 @@ describe(LabEqCrewContainerComponent.name, () => {
     it('should not populate breadcrumbs when database is undefined', () => {
       component.database = undefined;
       const crew = new LabEqCrewDto();
-      crew.id = "1";
-      crew.code = "code";
-      crew.databaseId = "123";
+      crew.id = '1';
+      crew.code = 'code';
+      crew.databaseId = '123';
       component.crew = crew;
       component.breadcrumbItems = [];
 
@@ -317,9 +327,9 @@ describe(LabEqCrewContainerComponent.name, () => {
     it('should build breadcrumbs with correct database route when both database and crew are set', () => {
       component.database = selectedDb;
       const crew = new LabEqCrewDto();
-      crew.id = "1";
-      crew.code = "crew-code";
-      crew.databaseId = "db-789";
+      crew.id = '1';
+      crew.code = 'crew-code';
+      crew.databaseId = 'db-789';
       component.crew = crew;
       component.breadcrumbItems = [];
 

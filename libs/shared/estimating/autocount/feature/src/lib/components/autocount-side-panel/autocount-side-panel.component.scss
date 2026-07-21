@@ -264,6 +264,12 @@ footer {
   gap: $spacing-02;
 }
 
+.read-only-name {
+  flex: 1;
+  font-size: 12px;
+  line-height: 18px;
+}
+
 .search-pattern-image {
   background: transparent;
   display: flex;

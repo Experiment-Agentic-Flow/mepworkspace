@@ -75,7 +75,11 @@ export class SplitWindowTakeoffAutomaticFittingsOrchestratorEffects {
         filter(([_, isWindowDrawingDetached]) => isWindowDrawingDetached),
         map(([action, __]) => {
           return this.broadcastService.publish(
-            AutomaticFittingsBroadcastActions.broadcastRemoveLastConnector({ hasBend: action.hasBend, connectorId: action.connectorId, lineId: action.lineId })
+            AutomaticFittingsBroadcastActions.broadcastRemoveLastConnector({
+              hasBend: action.hasBend,
+              connectorId: action.connectorId,
+              lineId: action.lineId,
+            })
           );
         })
       ),

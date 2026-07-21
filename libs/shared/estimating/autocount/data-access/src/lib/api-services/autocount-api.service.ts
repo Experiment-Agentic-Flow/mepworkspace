@@ -27,9 +27,7 @@ export class AutocountApiService implements AutocountApi {
 
   readonly activeContext = this.autocountFacade.activeContext;
 
-  readonly doneAIDetections$ = this.autocountFacade.doneAIDetections$;
-
-  readonly pendingAIDetections$ = this.autocountFacade.pendingAIDetections$;
+  readonly aiDetections$ = this.autocountFacade.aiDetections$;
 
   readonly activeContextRequiresCanvas$ = this.autocountFacade.activeContextRequiresCanvas$;
 
@@ -53,10 +51,6 @@ export class AutocountApiService implements AutocountApi {
 
   pendingMissedSymbolsChanged(missedSymbolsPatternCoords: { x: number; y: number }[]) {
     this.autocountFacade.pendingMissedSymbolsChanged(missedSymbolsPatternCoords);
-  }
-
-  loadDoneAIDetectionsForEstimate(estimateId: string): void {
-    this.autocountFacade.loadDoneAIDetectionsForEstimate(estimateId);
   }
 
   runAIForSelectedDrawingsV2(

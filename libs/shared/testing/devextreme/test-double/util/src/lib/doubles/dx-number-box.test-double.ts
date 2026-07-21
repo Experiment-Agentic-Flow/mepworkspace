@@ -7,7 +7,7 @@ import { Component, Input } from '@angular/core';
 @Component({
   selector: 'dx-number-box',
   template: '',
-  standalone: false
+  standalone: false,
 })
 export class DxNumberBoxTestDoubleComponent {
   @Input() showSpinButtons;

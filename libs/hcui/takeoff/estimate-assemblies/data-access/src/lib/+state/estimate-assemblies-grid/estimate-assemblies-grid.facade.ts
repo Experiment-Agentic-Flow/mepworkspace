@@ -13,5 +13,8 @@ export class EstimateAssembliesGridFacade {
   refreshEstimateAssemblies$: Observable<void>;
 
   constructor(private actions$: Actions) {
-    this.refreshEstimateAssemblies$ = this.actions$.pipe(ofType(estimateAssembliesTakeoffActions.refreshEstimateAssemblies));}
+    this.refreshEstimateAssemblies$ = this.actions$.pipe(
+      ofType(estimateAssembliesTakeoffActions.refreshEstimateAssemblies)
+    );
+  }
 }

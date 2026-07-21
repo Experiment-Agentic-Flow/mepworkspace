@@ -25,7 +25,7 @@ export class CurateSearchEffects {
           map((response) =>
             searchForCurateSearchActionSuccess({
               response,
-              lastCurateSearchQuery: action.query
+              lastCurateSearchQuery: action.query,
             })
           ),
           catchError((error) => of(error))

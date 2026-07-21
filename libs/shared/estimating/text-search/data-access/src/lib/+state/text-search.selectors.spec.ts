@@ -6,22 +6,14 @@ describe('textSearchQuery selectors', () => {
     [TEXT_SEARCH_FEATURE_KEY]: {
       textSearch: {
         status: 'success',
+        isTextScanningInProgress: true,
         drawingId: 'd1',
         query: 'pipe',
         matches: [
           {
             drawingId: 'd1',
             fileKey: 'k1',
-            boundingBox: [0, 0, 1, 0, 1, 1, 0, 1] as [
-              number,
-              number,
-              number,
-              number,
-              number,
-              number,
-              number,
-              number,
-            ],
+            boundingBox: [0, 0, 1, 0, 1, 1, 0, 1] as [number, number, number, number, number, number, number, number],
           },
         ],
         error: null,
@@ -46,6 +38,10 @@ describe('textSearchQuery selectors', () => {
 
   it('getTextSearchStatus should select status', () => {
     expect(textSearchQuery.getTextSearchStatus(state)).toBe('success');
+  });
+
+  it('getIsTextScanningInProgress should select scanning progress', () => {
+    expect(textSearchQuery.getIsTextScanningInProgress(state)).toBe(true);
   });
 
   it('getAllDrawingsTextSearchState should select allDrawingsTextSearch slice', () => {

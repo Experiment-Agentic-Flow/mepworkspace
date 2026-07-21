@@ -20,7 +20,7 @@ const routes: Routes = [{ path: 'dialog/add-new-project-parameter', component: A
     DxListModule,
     DxButtonModule,
     AlertModule,
-    RouterModule.forChild(routes)
+    RouterModule.forChild(routes),
   ],
   exports: [AddProjectParameterComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],

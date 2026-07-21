@@ -6,5 +6,3 @@ export const selectApplyPanelDataState = createFeatureSelector<ApplyPanelDataSta
 export const selectValidElementSelection = createSelector(selectApplyPanelDataState, (state) => state.validSelection);
 
 export const applyPaneldataResult = createSelector(selectApplyPanelDataState, (state) => state.validSelection);
- 
-

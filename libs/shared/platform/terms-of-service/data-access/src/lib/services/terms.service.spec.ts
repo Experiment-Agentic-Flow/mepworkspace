@@ -3,16 +3,20 @@ import { TermsService } from './terms.service';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { Terms } from '../models/terms.model';
 import { HttpResponse } from '@angular/common/http';
-import { TERMS_CONFIG_COMMON_TAG, TERMS_OF_SERVICE_BASE_URI } from '@hcworkspace/shared/platform/terms-of-service/tokens';
+import {
+  TERMS_CONFIG_COMMON_TAG,
+  TERMS_OF_SERVICE_BASE_URI,
+} from '@hcworkspace/shared/platform/terms-of-service/tokens';
 
 describe('TermsService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [TermsService,
+      providers: [
+        TermsService,
         { provide: TERMS_OF_SERVICE_BASE_URI, useFactory: () => 'http://terms.of.service/terms-of-service' },
-        { provide: TERMS_CONFIG_COMMON_TAG, useFactory: () =>  'COMMON_TAG'}
-       ],
+        { provide: TERMS_CONFIG_COMMON_TAG, useFactory: () => 'COMMON_TAG' },
+      ],
     });
   });
 
@@ -80,11 +84,11 @@ describe('TermsService', () => {
     const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
     const service: TermsService = TestBed.inject(TermsService);
     const emissions = [];
-    service.acceptTermsOfService(<any>{}).subscribe(e => emissions.push(e));
+    service.acceptTermsOfService(<any>{}).subscribe((e) => emissions.push(e));
 
     const req = httpTestController.expectOne({
       url: termsURI + '/terms/accepted',
-      method: 'PUT'
+      method: 'PUT',
     });
 
     req.flush(<any>{});

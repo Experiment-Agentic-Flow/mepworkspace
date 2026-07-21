@@ -1178,8 +1178,20 @@ describe('AutomateSearchCategoryComponent', () => {
         [
           {
             designations: [
-              { id: 'd1', name: 'Des 1', scheduleCategory: 'Communications', key: 'k1', assemblyCategory: AssemblyCategory.ScheduleItem },
-              { id: 'd2', name: 'Des 2', scheduleCategory: 'Communications', key: 'k2', assemblyCategory: AssemblyCategory.ScheduleItem },
+              {
+                id: 'd1',
+                name: 'Des 1',
+                scheduleCategory: 'Communications',
+                key: 'k1',
+                assemblyCategory: AssemblyCategory.ScheduleItem,
+              },
+              {
+                id: 'd2',
+                name: 'Des 2',
+                scheduleCategory: 'Communications',
+                key: 'k2',
+                assemblyCategory: AssemblyCategory.ScheduleItem,
+              },
             ],
             contentList: {
               description: 'Panel A',

@@ -8,7 +8,7 @@ import { DevextremeTestDoublesModule } from './devextreme-test-doubles.module';
 describe('DevextremeTestDoublesModule', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [DevextremeTestDoublesModule]
+      imports: [DevextremeTestDoublesModule],
     }).compileComponents();
   }));
 

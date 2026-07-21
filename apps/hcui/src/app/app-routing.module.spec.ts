@@ -160,7 +160,7 @@ describe('Route Resolvers', () => {
   ];
   it.each(contentExplorerResolverRoutes)(
     `should specify TrimbleContentExplorerResolver for $path route`,
-    ({ path}) => {
+    ({ path }) => {
       const route = appRoutes.find((r) => r.path === path);
 
       expect(route).toBeDefined();
@@ -271,24 +271,21 @@ describe('Breadcrumb Label Functions', () => {
     { path: BID_BREAKDOWN_ROUTE_PATHS.REPORT, breadcrumbData: 'Bid Breakdown Report Breadcrumb' },
   ];
 
-  it.each(breadcrumbLabelRoutes)(
-    'should return breadcrumbData for $path route label',
-    ({ path, breadcrumbData }) => {
-      const route = appRoutes.find((r) => r.path === path);
+  it.each(breadcrumbLabelRoutes)('should return breadcrumbData for $path route label', ({ path, breadcrumbData }) => {
+    const route = appRoutes.find((r) => r.path === path);
 
-      const mockSnapshot = {
-        data: { breadcrumbData },
-      };
+    const mockSnapshot = {
+      data: { breadcrumbData },
+    };
 
-      expect(route).toBeDefined();
-      expect(route?.data?.breadcrumb?.label).toBeDefined();
+    expect(route).toBeDefined();
+    expect(route?.data?.breadcrumb?.label).toBeDefined();
 
-      const labelFn = route?.data?.breadcrumb?.label;
-      const result = labelFn?.(null, mockSnapshot);
+    const labelFn = route?.data?.breadcrumb?.label;
+    const result = labelFn?.(null, mockSnapshot);
 
-      expect(result).toBe(breadcrumbData);
-    }
-  );
+    expect(result).toBe(breadcrumbData);
+  });
 
   it('should handle undefined breadcrumbData gracefully', () => {
     const projectsRoute = appRoutes.find((r) => r.path === 'projects');

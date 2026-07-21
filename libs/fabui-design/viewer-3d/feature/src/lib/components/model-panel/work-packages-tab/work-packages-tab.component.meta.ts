@@ -13,14 +13,14 @@ export const meta: ComponentMeta = {
     'WP list needs keyboard navigation',
     'Create/edit form must trap focus',
     'Inline assembly form must be navigable via keyboard',
-    'Success/error messages must be announced'
+    'Success/error messages must be announced',
   ],
   analytics: [
     'wp_tab_viewed',
     'wp_created_from_3d',
     'wp_edited_from_3d',
     'wp_deleted_from_3d',
-    'wp_assembly_created_inline'
+    'wp_assembly_created_inline',
   ],
-  relatedScenarios: []
+  relatedScenarios: [],
 };

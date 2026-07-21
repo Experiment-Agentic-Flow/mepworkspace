@@ -8,7 +8,7 @@ import {
   OnInit,
   Output,
   ViewChild,
-  AfterViewChecked
+  AfterViewChecked,
 } from '@angular/core';
 import { InputUtils } from '../common/input-utils';
 import { KeyboardEventKey } from '../common/keyboard';
@@ -25,16 +25,16 @@ import { TextInputErrorComponent } from './text-input-error/textinput-error.comp
   selector: 'text-input',
   templateUrl: './textinput.component.html',
   styleUrls: ['./textinput.component.css'],
-  imports: [InputLabelComponent, NgClass, NgStyle, FormsModule, ClickOnEnterOrSpaceDirective, TextInputErrorComponent]
+  imports: [InputLabelComponent, NgClass, NgStyle, FormsModule, ClickOnEnterOrSpaceDirective, TextInputErrorComponent],
 })
 export class TextInputComponent implements OnInit, AfterViewInit, AfterViewChecked {
   @ViewChild('input', /* TODO: add static flag */ { read: ElementRef, static: true }) input: ElementRef;
 
   @Input() id: string;
-  @Input() dataTestField:string;
+  @Input() dataTestField: string;
   // TODO: Wrap A6's FormControl inside TIL
   @Input() textInput: TextInputLogic;
-  @Input() placeHolder = "";
+  @Input() placeHolder = '';
   @Input() set title(value: string) {
     this._title = value;
   }
@@ -147,7 +147,7 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
   get liveBackgroundColor() {
     if (this.staticText) {
       return this.inheritBackground ? 'inherit' : 'white';
-    } else if (this.textInput.focused && (!this.isReadOnly && !this.isRightLabelReadOnly)) {
+    } else if (this.textInput.focused && !this.isReadOnly && !this.isRightLabelReadOnly) {
       return 'white';
     } else if (this.inheritBackground) {
       return 'inherit';
@@ -156,7 +156,6 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
     } else if (this.isReadOnly && this.isRightLabelReadOnly && !this.isReadOnlyCell) {
       return '#e3e3e5';
     }
-
 
     return 'white';
   }
@@ -228,7 +227,10 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
     // makes sense to capture whenever the user makes a change here, and this will also catch pasting data into the edit
     this.textInput.userTypedSinceLastCommit = true;
     if (this.textInput.completeEditAfterMillisecondDelay && this._fieldChangeTimer == undefined) {
-      this._fieldChangeTimer = window.setTimeout(() => this.fieldChangeTimerExpired(), this.textInput.completeEditAfterMillisecondDelay);
+      this._fieldChangeTimer = window.setTimeout(
+        () => this.fieldChangeTimerExpired(),
+        this.textInput.completeEditAfterMillisecondDelay
+      );
     }
 
     if (this.notifyChangesOnInput) {
@@ -237,7 +239,7 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
       this.focusout.emit(); //recieve focusout notification every time text is changed
     }
 
-    this.inputTextChanged.emit()
+    this.inputTextChanged.emit();
   }
 
   onClick() {
@@ -278,7 +280,6 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
         //}
         this.setReadOnlyOnFocusIEFix(false);
       }
-
     } else {
       // on error, focus can be (optionally!) forced back to the input
       if (this.restoreFocusOnError) {
@@ -298,9 +299,8 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
 
   onContextMenu(event: MouseEvent) {
     // TODO: some day implement our own context menu with cut/copy/paste/delete, but it must integrate with the TWINE clipboard
-    event. preventDefault();
+    event.preventDefault();
   }
-
 
   onKeyDown(event: KeyboardEvent) {
     this.keyDown.emit(event);
@@ -311,7 +311,7 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
       return;
     }
 
-    const isTab = (event.key === KeyboardEventKey.Tab);
+    const isTab = event.key === KeyboardEventKey.Tab;
 
     if (isTab) {
       this.textInput.tabDown = true;
@@ -349,10 +349,13 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
       this._fieldChangeTimer = undefined;
     }
 
-    const isTab = (event.key === KeyboardEventKey.Tab);
-    const isEnter = (event.key === KeyboardEventKey.Enter);
-    const isEscape = (event.key === KeyboardEventKey.Escape);
-    const isModifier = (event.key === KeyboardEventKey.Shift || event.key === KeyboardEventKey.Control || event.key === KeyboardEventKey.Alt);
+    const isTab = event.key === KeyboardEventKey.Tab;
+    const isEnter = event.key === KeyboardEventKey.Enter;
+    const isEscape = event.key === KeyboardEventKey.Escape;
+    const isModifier =
+      event.key === KeyboardEventKey.Shift ||
+      event.key === KeyboardEventKey.Control ||
+      event.key === KeyboardEventKey.Alt;
 
     if (isEnter) {
       const me = document.activeElement as HTMLInputElement;
@@ -379,7 +382,7 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
           );
 
           if (focusable && focusable.length > 0) {
-            let index = focusable.findIndex(f => f === me);
+            let index = focusable.findIndex((f) => f === me);
             if (index > -1) {
               index = index + 1;
               if (!(index < focusable.length)) {
@@ -411,7 +414,6 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
       }
     } else if (event.ctrlKey) {
       if (event.key === 'x' || event.key === 'c') {
-
         if (this.input.nativeElement) {
           const selectedText = InputUtils.getSelectedText(this.input.nativeElement);
           if (selectedText && this.clipboard) {
@@ -420,15 +422,19 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
           }
         }
       }
-    } else if ( ! isTab && ! isModifier) {
-      const isTextChangeKey = event.key.length === 1 || event.key === KeyboardEventKey.Backspace || event.key === KeyboardEventKey.Delete;
+    } else if (!isTab && !isModifier) {
+      const isTextChangeKey =
+        event.key.length === 1 || event.key === KeyboardEventKey.Backspace || event.key === KeyboardEventKey.Delete;
       // Validate input, but let event bubble
       // moved the validation to the value setter
       //this.textInput.validateKey();
       if (isTextChangeKey) {
         this.textInput.userTypedSinceLastCommit = true;
         if (this.textInput.completeEditAfterMillisecondDelay) {
-          this._fieldChangeTimer = window.setTimeout(() => this.fieldChangeTimerExpired(), this.textInput.completeEditAfterMillisecondDelay);
+          this._fieldChangeTimer = window.setTimeout(
+            () => this.fieldChangeTimerExpired(),
+            this.textInput.completeEditAfterMillisecondDelay
+          );
         }
       }
     }
@@ -465,7 +471,7 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
       const tabToInputs: HTMLInputElement[] = [];
 
       // copy the specific inputs we want to support tabbing to
-      inputs.forEach(i => {
+      inputs.forEach((i) => {
         if (i.type === 'text') {
           tabToInputs.push(i);
         }
@@ -536,5 +542,3 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
     }
   }
 }
-
-

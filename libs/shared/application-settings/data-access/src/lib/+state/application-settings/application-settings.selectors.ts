@@ -47,5 +47,5 @@ export const applicationSettingsQuery = {
   getIsValidRegion,
   getCompanyDetails,
   getIsCompanyDetailsLoaded,
-  getCompanyDetailsError
+  getCompanyDetailsError,
 };

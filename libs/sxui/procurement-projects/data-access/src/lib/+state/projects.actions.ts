@@ -17,9 +17,15 @@ import {
 } from '@hcworkspace/sxui/procurement-projects/model';
 import { createAction, props } from '@ngrx/store';
 
-export const selectedBomLines = createAction('[Procurement Projects] Get Selected Bom Lines', props<{ selectedBomLines: BomLineResponse[] }>());
+export const selectedBomLines = createAction(
+  '[Procurement Projects] Get Selected Bom Lines',
+  props<{ selectedBomLines: BomLineResponse[] }>()
+);
 
-export const selectedBoms = createAction('[Procurement Projects] Get Selected Boms', props<{ selectedBoms: BomModel[] }>());
+export const selectedBoms = createAction(
+  '[Procurement Projects] Get Selected Boms',
+  props<{ selectedBoms: BomModel[] }>()
+);
 
 export const loadBom = createAction('[Procurement Projects] Load Bom', props<{ bomId: string }>());
 
@@ -32,17 +38,14 @@ export const refreshBoms = createAction('[Procurement Projects] Refresh Boms');
 export const loadBoms = createAction(
   '[Procurement Projects] Load Boms',
   props<{ projectId: string; pageNumber: number; pageSize: number }>()
-  );
+);
 
 export const loadBomsSuccess = createAction(
   '[Procurement Projects] Load Boms Success',
   props<{ boms: Paginated<BomModel> }>()
 );
 
-export const loadBomsFailure = createAction(
-  '[Procurement Projects] Load Boms Failure',
-  props<{ errorMessage: any }>()
-);
+export const loadBomsFailure = createAction('[Procurement Projects] Load Boms Failure', props<{ errorMessage: any }>());
 
 export const loadBomLines = createAction(
   '[Procurement Projects] Load Bom Lines',
@@ -61,7 +64,7 @@ export const loadBomLinesFailure = createAction(
 
 export const loadBomLinesBatch = createAction(
   '[Procurement Projects] Load Bom Lines Batch',
-  props<{ request: GetBomLinesRequest; }>()
+  props<{ request: GetBomLinesRequest }>()
 );
 
 export const loadBomLinesBatchSuccess = createAction(
@@ -98,11 +101,20 @@ export const addNewBomLinesFailure = createAction(
   props<{ errorMessage: any }>()
 );
 
-export const deleteBomLines = createAction('[Procurement Projects] Delete Bom Lines', props<{ operation: BatchDeleteRequest }>());
+export const deleteBomLines = createAction(
+  '[Procurement Projects] Delete Bom Lines',
+  props<{ operation: BatchDeleteRequest }>()
+);
 
-export const deleteBomLinesSuccess = createAction('[Procurement Projects] Delete Bom Lines Success', props<{ bomLineIds: string[] }>());
+export const deleteBomLinesSuccess = createAction(
+  '[Procurement Projects] Delete Bom Lines Success',
+  props<{ bomLineIds: string[] }>()
+);
 
-export const deleteBomLinesFailure = createAction('[Procurement Projects] Delete Bom Lines Failure', props<{ errorMessage: any }>());
+export const deleteBomLinesFailure = createAction(
+  '[Procurement Projects] Delete Bom Lines Failure',
+  props<{ errorMessage: any }>()
+);
 
 export const bomSelected = createAction('[Procurement Projects] Bom Selected', (bom: BomModel) => ({ bom }));
 
@@ -142,10 +154,7 @@ export const addNewBomFailed = createAction(
   props<{ errorMessage: any }>()
 );
 
-export const addNewBomSuccess = createAction(
-  '[Procurement Projects] Add New Bom Success',
-  props<{ bomId: string }>()
-);
+export const addNewBomSuccess = createAction('[Procurement Projects] Add New Bom Success', props<{ bomId: string }>());
 
 export const createBomDefinition = createAction(
   '[Procurement Projects] Create Bom Definition',
@@ -172,23 +181,26 @@ export const searchOpenedFromBomPage = createAction(
 
 export const deleteBom = createAction('[Procurement Projects] Delete Bom', props<{ bomId: string }>());
 
-export const deleteBomSuccess = createAction('[Procurement Projects] Delete Bom Success', props<{bomId: string}>());
+export const deleteBomSuccess = createAction('[Procurement Projects] Delete Bom Success', props<{ bomId: string }>());
 
-export const deleteBomFailure = createAction('[Procurement Projects] Delete Bom Failure', props<{ errorMessage: string }>());
-
-export const bomImportStarted = createAction('[Procurement Projects] Bom Import Started', props<{bomImportStarted: boolean}>());
-
-export const assignProject = createAction(
-  '[Projects] Assign Project',
-  (bomId: string, projectId: string) => ({ bomId,  projectId })
+export const deleteBomFailure = createAction(
+  '[Procurement Projects] Delete Bom Failure',
+  props<{ errorMessage: string }>()
 );
+
+export const bomImportStarted = createAction(
+  '[Procurement Projects] Bom Import Started',
+  props<{ bomImportStarted: boolean }>()
+);
+
+export const assignProject = createAction('[Projects] Assign Project', (bomId: string, projectId: string) => ({
+  bomId,
+  projectId,
+}));
 
 export const assignProjectSuccess = createAction('[Projects] Assign Project Success');
 
-export const assignProjectFailure = createAction(
-  '[Projects] Assign Project Error',
-  props<{ errorMessage: any }>()
-);
+export const assignProjectFailure = createAction('[Projects] Assign Project Error', props<{ errorMessage: any }>());
 
 export const refreshPrices = createAction(
   '[Content Pricing Manager] Refresh Prices',

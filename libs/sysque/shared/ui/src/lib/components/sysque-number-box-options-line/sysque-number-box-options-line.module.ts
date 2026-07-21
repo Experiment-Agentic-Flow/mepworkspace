@@ -12,6 +12,6 @@ import { SysqueNumberBoxOptionsLineComponent } from './sysque-number-box-options
   declarations: [SysqueNumberBoxOptionsLineComponent],
   imports: [CommonModule, FormsModule, DxNumberBoxModule, DxButtonModule],
   exports: [SysqueNumberBoxOptionsLineComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class SysqueNumberBoxOptionsLineModule {}

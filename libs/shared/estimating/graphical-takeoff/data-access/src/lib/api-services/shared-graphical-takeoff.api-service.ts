@@ -278,5 +278,4 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
   completeAutoTakeoff(): void {
     this.sharedGraphicalTakeoffFacade.completeAutoTakeoff();
   }
-
 }

@@ -5,17 +5,17 @@ import { FormGroup } from '@angular/forms';
   selector: 'mep-takeoff-pricing-and-labor',
   templateUrl: './takeoff-pricing-and-labor.component.html',
   styleUrls: ['./takeoff-pricing-and-labor.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class TakeoffPricingAndLaborComponent {
   @Input() laborColumnCaption: string = null;
   @Input() showLaborQuantity = true;
   @Input() laborIsEditable = false;
   @Input() takeoffForm: FormGroup;
-  @Input() pricingIsEditable = false;  
+  @Input() pricingIsEditable = false;
   @Input() currency: string;
   @Input() priceColumnCaption: string = null;
   @Input() showPriceQuantity = true;
 
-  constructor( ) {  }
+  constructor() {}
 }

@@ -8,7 +8,6 @@ import { ProjectDataReturnCodes } from '../models/project-data-return-codes';
 import { ParamSize } from '../components/add-family-information/add-family-information-types';
 import { GlobalConstants } from '../constants/global-constants';
 
-
 describe('AssignProjectDataReceiveController', () => {
   let controller: AssignProjectDataReceiveController;
   let mockLocalStorageService: LocalStorageService = <LocalStorageService>(<unknown>{

@@ -25,7 +25,7 @@ export class LiveCountGraphicalTakeoffComponent implements OnDestroy {
     private livecountMessageApi: LiveCountMessageApi,
     private navigationFacade: NavigationFacade,
     private toastService: MepToastService,
-    private translocoService: TranslocoService,
+    private translocoService: TranslocoService
   ) {
     this.annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$
       .pipe(takeUntil(this.unsubscribe))

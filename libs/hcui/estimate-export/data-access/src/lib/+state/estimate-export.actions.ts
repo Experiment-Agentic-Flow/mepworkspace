@@ -10,7 +10,7 @@ export const ReadExportEstimateTemplate = createAction(
 
 export const ExportEstimate = createAction(
   '[EstimateExport] ExportEstimate',
-  props<{ resource: Blob; selectedEstimate: Estimate; bomItems: Bom[] ; quotes: CloseoutQuoteResponse[] }>()
+  props<{ resource: Blob; selectedEstimate: Estimate; bomItems: Bom[]; quotes: CloseoutQuoteResponse[] }>()
 );
 
 export const ExportEstimateSuccess = createAction('[EstimateExport] ExportEstimateSuccess');

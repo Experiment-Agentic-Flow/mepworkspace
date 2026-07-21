@@ -15,7 +15,7 @@ import {
   SnackbarEntryActionType,
   MoreKeys,
   SnackbarEntryMessageType,
-  MoreMenuComponent
+  MoreMenuComponent,
 } from '@hcworkspace/ecui/ui-common';
 import { FieldUtils } from '@hcworkspace/ecui/utils-common';
 import { CostTypeTemplates } from '@hcworkspace/ecui/shared/cost-types/model';
@@ -26,8 +26,7 @@ import { NgClass } from '@angular/common';
   selector: 'twineworkspace-cost-type-row',
   templateUrl: './cost-type-row.component.html',
   styleUrls: ['./cost-type-row.component.scss'],
-  imports: [TranslocoDirective, NgClass, TextInputComponent, MoreMenuComponent,
-    BsSimpleModalComponent, FormatDatePipe]
+  imports: [TranslocoDirective, NgClass, TextInputComponent, MoreMenuComponent, BsSimpleModalComponent, FormatDatePipe],
 })
 export class CostTypeRowComponent implements OnInit, OnDestroy {
   @Input('costType') set setCostType(value: EditingCostTypeRow) {
@@ -86,7 +85,7 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
     this.costType.nameLogic.validateKey = () => this.validateNameKey();
     this.costType.nameLogic.validateBlur = () => this.validateNameBlur();
 
-    this.costTypesFacade.updateError$.subscribe(error => {
+    this.costTypesFacade.updateError$.subscribe((error) => {
       if (
         error != undefined &&
         this.costType != undefined &&
@@ -118,7 +117,7 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
     });
 
     this.translation.events$
-      .pipe(filter(e => e.type === 'translationLoadSuccess'))
+      .pipe(filter((e) => e.type === 'translationLoadSuccess'))
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(() => {
         this.loadMoreMenu();
@@ -156,7 +155,7 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
     for (const costTypeTemplate of CostTypeTemplates.getTemplates()) {
       costTypeTemplates.push({
         ...costTypeTemplate,
-        name: this.translation.translate(translocoCostType[FieldUtils.toLocaleLowerCase(costTypeTemplate.name)])
+        name: this.translation.translate(translocoCostType[FieldUtils.toLocaleLowerCase(costTypeTemplate.name)]),
       });
     }
 
@@ -169,7 +168,7 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
   }
 
   saveOrUpdate() {
-    if (! this.costType.name || this.costType.costTypeHasError) {
+    if (!this.costType.name || this.costType.costTypeHasError) {
       return;
     }
 
@@ -179,30 +178,35 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
         this.costTypeService
           .getExisitingCostTypeData(this.costType.name)
           .pipe(takeUntil(this.unsubscribe))
-          .subscribe(data => {
-            if (data) {
-              this.costType.costType.loadFromDto(data);
-              this.costType.isCreateSave = false;
-              this.costType.applyVMChanges(true);
-              this.allCostTypes.findAndRemove(ct => ct.costType.id === data.id);
-              this.costTypesFacade.restoreCostType(data.id);
-              this.costType.pendingRestore = true;
-            } else {
-              const costTypeDto = this.costType.toCostTypeVM().toDto();
-              CostTypeTemplates.copyTemplate(costTypeDto, this.costType.costTypeTemplate);
+          .subscribe(
+            (data) => {
+              if (data) {
+                this.costType.costType.loadFromDto(data);
+                this.costType.isCreateSave = false;
+                this.costType.applyVMChanges(true);
+                this.allCostTypes.findAndRemove((ct) => ct.costType.id === data.id);
+                this.costTypesFacade.restoreCostType(data.id);
+                this.costType.pendingRestore = true;
+              } else {
+                const costTypeDto = this.costType.toCostTypeVM().toDto();
+                CostTypeTemplates.copyTemplate(costTypeDto, this.costType.costTypeTemplate);
 
-              this.costTypesFacade.createCostType(costTypeDto);
+                this.costTypesFacade.createCostType(costTypeDto);
+              }
+            },
+            (error) => {
+              if (error) {
+                this.newRowDelete.emit(this.costType);
+                this._snackbarService.show(
+                  'cost-types',
+                  SnackbarEntryMessageType.Error,
+                  this.translation.translate('costTypes.validationError'),
+                  SnackbarEntryActionType.None
+                );
+                return;
+              }
             }
-          },
-          error => {
-            if (error) {
-              this.newRowDelete.emit(this.costType);
-              this._snackbarService.show('cost-types', SnackbarEntryMessageType.Error, this.translation.translate('costTypes.validationError'), SnackbarEntryActionType.None);
-              return;
-            }
-          }
           );
-
       }
     } else {
       if (this.costType.name !== this.costType.costType.name) {
@@ -210,7 +214,7 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
           .getExisitingCostTypeData(this.costType.name, this.costType.costType.id)
           .pipe(takeUntil(this.unsubscribe))
           .subscribe(
-            result => {
+            (result) => {
               if (result) {
                 this.costType.isMoreClicked = false;
                 this.deleteCostType();
@@ -219,7 +223,7 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
                 this.applyChanges();
               }
             },
-            error => {
+            (error) => {
               if (error) {
                 this.costType.nameLogic.setInitialValue(this.costType.costType.name);
                 this.showCostTypeCantChangeModal();
@@ -247,7 +251,7 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
 
       patch.replace('iconName', costTypeDto.iconName);
 
-      Object.keys(costTypeTemplate).forEach(key => {
+      Object.keys(costTypeTemplate).forEach((key) => {
         patch.replace(key, costTypeTemplate[key]);
       });
     }
@@ -264,12 +268,12 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
         this.costType.costTypeHasError
       );
       if (canDuplicate) {
-        const duplicateEntry = this.moreMenuItems.find(mmi => mmi.key === MoreKeys.Duplicate);
+        const duplicateEntry = this.moreMenuItems.find((mmi) => mmi.key === MoreKeys.Duplicate);
         available.push(duplicateEntry);
       }
-      const data = this.allCostTypes.filter(d => d.costType.isDeleted !== true);
+      const data = this.allCostTypes.filter((d) => d.costType.isDeleted !== true);
       if (data.length > 1) {
-        const deleteEntry = this.moreMenuItems.find(mmi => mmi.key === MoreKeys.Delete);
+        const deleteEntry = this.moreMenuItems.find((mmi) => mmi.key === MoreKeys.Delete);
         available.push(deleteEntry);
       }
     }
@@ -309,7 +313,7 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
       const nameInUse =
         this.allCostTypes &&
         this.allCostTypes.some(
-          r =>
+          (r) =>
             !r.costType.isDeleted &&
             r.costType.id !== this.costType.costType.id &&
             FieldUtils.toLocaleLowerCase(r.name) === FieldUtils.toLocaleLowerCase(this.costType.name)
@@ -408,7 +412,7 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
     }
 
     return this.allCostTypes.some(
-      ct =>
+      (ct) =>
         ct.pendingRestore ||
         (!ct.costType.isDeleted &&
           ct.costType.id !== this.costType.costType.id &&
@@ -430,8 +434,11 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
   }
 
   onFocusOut() {
-    const index = this.allCostTypes.findIndex(item => item === this.costType);
-    const isSpaceNeeded = this.costType.costTypeHasError && !this.costType.pendingDelete && index === this.allCostTypes.length - 1 ? true : false;
+    const index = this.allCostTypes.findIndex((item) => item === this.costType);
+    const isSpaceNeeded =
+      this.costType.costTypeHasError && !this.costType.pendingDelete && index === this.allCostTypes.length - 1
+        ? true
+        : false;
     this.hasError.emit(isSpaceNeeded);
   }
 

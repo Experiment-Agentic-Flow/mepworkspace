@@ -1,127 +1,127 @@
+.nototalspageitem-text {
+  color: #9b9b9b;
+  font-weight: 300;
+}
 
-  .nototalspageitem-text {
-    color: #9b9b9b;
-    font-weight: 300;
-  }
-  
-  .left-panel, .side-panel {
-    height: calc(100vh - 134px);
-  }
+.left-panel,
+.side-panel {
+  height: calc(100vh - 134px);
+}
 
-  .left-panel {
-    padding: 0 8px 0 0;
-    width: 70%;
-    overflow-y: auto;
-    overflow-x: hidden;
-    min-width: 35%;
-    max-width: 80%;
-  }
-  
-  .side-panel {
-    padding-top: 0;
-    padding-left: 8px;
-  }
+.left-panel {
+  padding: 0 8px 0 0;
+  width: 70%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  min-width: 35%;
+  max-width: 80%;
+}
 
-  ::-webkit-scrollbar-thumb:hover {
-    background-color: #ccc;
-  }
-  
-  .scroll-panel::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
-    border-width: 0px;
-  }
-  
-  .scroll-panel::-webkit-scrollbar-track {
-    background-color: #f9f9fb;
-    width: 8px;
-    height: 8px;
-    border-width: 0px;
-  }
-  
-  .scroll-panel::-webkit-scrollbar-track:hover {
-    background-color: #eee;
-  }
-  
-  .scroll-panel::-webkit-scrollbar-thumb {
-    background-color: #7b7a86;
-    border-radius: 4px;
-  }
-  
-  .scroll-panel::-webkit-scrollbar-thumb:hover {
-    background-color: #7b7a86;
-    overflow-y: auto;
-    overflow-x: hidden;
-  }
- 
-  .totalspageitem-header {
-    padding-left: 8px !important;
-    padding-right: 12px !important;
-  }
-  
-  .crumb-bar {
-    overflow: hidden;
-    padding-top: 16px !important;
-    padding-left: 16px !important;
-  }
+.side-panel {
+  padding-top: 0;
+  padding-left: 8px;
+}
 
-  .header-and-toolbar {
-    height: 58px;
-    width: 100%;
-  }
+::-webkit-scrollbar-thumb:hover {
+  background-color: #ccc;
+}
 
-  .header-card{
-    border-radius: 2px;
-    background-color: white;
-    box-shadow: 0 1px 1px 0 rgb(54 53 69 / 26%), 0 1px 1px 0 rgb(54 53 69 / 16%);
-  }
+.scroll-panel::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+  border-width: 0px;
+}
 
-  .card {
-    height: 874px;
-    width: 100%;
-  }
+.scroll-panel::-webkit-scrollbar-track {
+  background-color: #f9f9fb;
+  width: 8px;
+  height: 8px;
+  border-width: 0px;
+}
 
-  // .card-background {
-  //   height: 874px;
-  //   width: 444px;
-  //   border-radius: 2px;
-  //   background-color: #FFFFFF;
-  //   box-shadow: 0 1px 1px 0 rgba(54,53,69,0.26), 0 1px 1px 0 rgba(54,53,69,0.16);
-  // }
-  
-  /* Remove margins and paddings from all rows and columns in the component by default */
-  .row, .col, [class*="col-"] {
-    padding: 0;
-    margin: 0;
-  }
-  
-  ::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
-    border-width: 0px;
-  }
-  
-  ::-webkit-scrollbar-track {
-    background-color: #F9F9FB;
-    width: 8px;
-    height: 8px;
-    border-width: 0px;
-  }
-  
-  ::-webkit-scrollbar-track:hover {
-    background-color: #eee;
-  }
-  
-  ::-webkit-scrollbar-thumb {
-    background-color: #ddd;
-    border-radius: 4px;
-  }
-  
-  .limitHeight {
-    max-height: 200px;
-    overflow-y: auto;
-  }
-  
- 
-  
-  
+.scroll-panel::-webkit-scrollbar-track:hover {
+  background-color: #eee;
+}
+
+.scroll-panel::-webkit-scrollbar-thumb {
+  background-color: #7b7a86;
+  border-radius: 4px;
+}
+
+.scroll-panel::-webkit-scrollbar-thumb:hover {
+  background-color: #7b7a86;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.totalspageitem-header {
+  padding-left: 8px !important;
+  padding-right: 12px !important;
+}
+
+.crumb-bar {
+  overflow: hidden;
+  padding-top: 16px !important;
+  padding-left: 16px !important;
+}
+
+.header-and-toolbar {
+  height: 58px;
+  width: 100%;
+}
+
+.header-card {
+  border-radius: 2px;
+  background-color: white;
+  box-shadow:
+    0 1px 1px 0 rgb(54 53 69 / 26%),
+    0 1px 1px 0 rgb(54 53 69 / 16%);
+}
+
+.card {
+  height: 874px;
+  width: 100%;
+}
+
+// .card-background {
+//   height: 874px;
+//   width: 444px;
+//   border-radius: 2px;
+//   background-color: #FFFFFF;
+//   box-shadow: 0 1px 1px 0 rgba(54,53,69,0.26), 0 1px 1px 0 rgba(54,53,69,0.16);
+// }
+
+/* Remove margins and paddings from all rows and columns in the component by default */
+.row,
+.col,
+[class*='col-'] {
+  padding: 0;
+  margin: 0;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+  border-width: 0px;
+}
+
+::-webkit-scrollbar-track {
+  background-color: #f9f9fb;
+  width: 8px;
+  height: 8px;
+  border-width: 0px;
+}
+
+::-webkit-scrollbar-track:hover {
+  background-color: #eee;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: #ddd;
+  border-radius: 4px;
+}
+
+.limitHeight {
+  max-height: 200px;
+  overflow-y: auto;
+}

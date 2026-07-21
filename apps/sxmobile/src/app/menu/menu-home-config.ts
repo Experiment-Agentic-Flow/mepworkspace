@@ -12,9 +12,7 @@ export class MenuHomeConfig implements OnDestroy {
   menuTopItems: Menu[] = [];
   menuBottomItems: Menu[] = [];
 
-  constructor(
-    private readonly menuDefinition: MenuDefinition,
-  ) {
+  constructor(private readonly menuDefinition: MenuDefinition) {
     this.getMenuItems();
   }
 

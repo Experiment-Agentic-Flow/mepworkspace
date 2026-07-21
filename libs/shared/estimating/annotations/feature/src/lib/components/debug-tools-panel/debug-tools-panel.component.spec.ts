@@ -69,7 +69,7 @@ describe('DebugToolsPanelComponent', () => {
         { provide: EstimatesApi, useValue: estimatesApi },
         { provide: StateService, useValue: stateService },
         provideTranslocoLocale(),
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 

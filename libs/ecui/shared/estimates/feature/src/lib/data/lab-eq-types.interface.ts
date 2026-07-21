@@ -13,7 +13,7 @@ export interface LabEqCrewOrFleet {
   code: string;
   name: string;
   crewMembers: {
-    quantity: number,
+    quantity: number;
     tradeId: string;
   }[];
 }

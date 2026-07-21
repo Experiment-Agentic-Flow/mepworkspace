@@ -14,9 +14,7 @@
         }
       </p>
     </div>
-    <modus-wc-button color="primary" variant="outlined" (buttonClick)="onAddRoutingRule()">
-      Add Rule
-    </modus-wc-button>
+    <modus-wc-button color="primary" variant="outlined" (buttonClick)="onAddRoutingRule()"> Add Rule </modus-wc-button>
   </div>
 
   @if (routingRules().length === 0) {
@@ -24,9 +22,7 @@
       <modus-wc-icon name="route" size="lg"></modus-wc-icon>
       <h3>No routing rules configured</h3>
       <p>Add a rule to automatically assign work packages to work areas.</p>
-      <modus-wc-button color="primary" (buttonClick)="onAddRoutingRule()">
-        Add Rule
-      </modus-wc-button>
+      <modus-wc-button color="primary" (buttonClick)="onAddRoutingRule()"> Add Rule </modus-wc-button>
     </div>
   } @else {
     <div class="rules-list">
@@ -80,10 +76,7 @@
                 <strong>"{{ rule.conditionValue }}"</strong>
               </span>
               <modus-wc-icon name="arrow_right" size="sm" class="rule-arrow"></modus-wc-icon>
-              <modus-wc-chip
-                [label]="getWorkAreaNameForSlug(rule.targetWorkAreaSlug)"
-                size="sm"
-              ></modus-wc-chip>
+              <modus-wc-chip [label]="getWorkAreaNameForSlug(rule.targetWorkAreaSlug)" size="sm"></modus-wc-chip>
             </div>
           }
 

@@ -747,10 +747,7 @@ describe('EstimateTakeoffEffects', () => {
 
       actions$.next(EstimateTakeoffActions.getItemsByAnnotationGroupIds({ annotationGroupIds, estimateId: '1' }));
 
-      expect(selectedItemsSignalService.setSelectedItems).toHaveBeenCalledWith([
-        annotatedItemInMemory,
-        newServerItem,
-      ]);
+      expect(selectedItemsSignalService.setSelectedItems).toHaveBeenCalledWith([annotatedItemInMemory, newServerItem]);
       expect(emits[0]).toEqual(EstimateTakeoffActions.typicalItemsLoadedSuccess());
     });
 

@@ -211,13 +211,7 @@ export class ConnectivityIndexService {
     return this.spoolTagToEntities.size > 0;
   }
 
-  private static readonly NON_RENDERABLE_CATEGORIES = new Set([
-    'rooms',
-    'spaces',
-    'mep spaces',
-    'areas',
-    'mass',
-  ]);
+  private static readonly NON_RENDERABLE_CATEGORIES = new Set(['rooms', 'spaces', 'mep spaces', 'areas', 'mass']);
 
   /**
    * Best-effort check whether an entity represents visible 3D geometry.
@@ -319,8 +313,7 @@ export class ConnectivityIndexService {
     const modelId = this.indexModelId || this.spoolIndexModelId;
     const out: string[] = [];
     const seen = new Set<string>();
-    const canResolveUnique =
-      !!modelId && (this.indexBuilt || this.uniqueIdToEntityId.size > 0);
+    const canResolveUnique = !!modelId && (this.indexBuilt || this.uniqueIdToEntityId.size > 0);
 
     for (const id of externalIds) {
       if (!id?.trim()) continue;

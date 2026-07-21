@@ -11,9 +11,7 @@ describe('HelpComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [HelpComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(HelpComponent);

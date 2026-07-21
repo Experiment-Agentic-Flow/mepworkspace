@@ -31,7 +31,11 @@
       (onCellPrepared)="onCellPrepared($event)"
       [disabled]="isDownloading"
     >
-      <dxo-data-grid-selection [selectAllMode]="'allPages'" [showCheckBoxesMode]="'always'" mode="multiple"></dxo-data-grid-selection>
+      <dxo-data-grid-selection
+        [selectAllMode]="'allPages'"
+        [showCheckBoxesMode]="'always'"
+        mode="multiple"
+      ></dxo-data-grid-selection>
       <dxi-data-grid-column
         [allowEditing]="false"
         [allowSorting]="false"

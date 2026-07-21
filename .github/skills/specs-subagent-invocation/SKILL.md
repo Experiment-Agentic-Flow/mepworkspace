@@ -21,11 +21,11 @@ runSubagent({
 
 ```typescript
 const result = await runSubagent({
-  description: "Descriptive task name",
+  description: 'Descriptive task name',
   prompt: `Clear, detailed instructions...
            Include context needed by subagent.
            Specify expected output format.
-           Include constraints and success criteria.`
+           Include constraints and success criteria.`,
 });
 ```
 
@@ -42,10 +42,10 @@ const result = await runSubagent({
 
 ```typescript
 const backendServices = await runSubagent({
-  description: "Backend Service Discovery",
+  description: 'Backend Service Discovery',
   prompt: `Discover backend services for: ${featureDescription}.
-           Affected libraries: ${affectedLibs.join(", ")}.
-           Return Backend Service Dependencies with real Swagger data.`
+           Affected libraries: ${affectedLibs.join(', ')}.
+           Return Backend Service Dependencies with real Swagger data.`,
 });
 ```
 
@@ -53,10 +53,10 @@ const backendServices = await runSubagent({
 
 ```typescript
 const implementationPlan = await runSubagent({
-  description: "Implementation Plan",
+  description: 'Implementation Plan',
   prompt: `Requirement Brief: ${requirementBrief}
            Output ordered actionable steps, exact file paths,
-           Nx commands, effort estimates, and risk notes.`
+           Nx commands, effort estimates, and risk notes.`,
 });
 ```
 

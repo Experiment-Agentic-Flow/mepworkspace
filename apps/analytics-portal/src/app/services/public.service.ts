@@ -2,10 +2,9 @@ import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class PublicService {
-
   public readonly showManufacturerFeature$: Observable<boolean>;
 
   private readonly subjectShowManufacturerFeature = new BehaviorSubject<boolean>(false);

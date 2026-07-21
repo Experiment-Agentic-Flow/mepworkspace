@@ -32,13 +32,13 @@
 
 export const AUTOMATION_NAME_PREFIXES: readonly string[] = [
   /** sharedTakeoffEstimate fixture — one fresh project per worker per run. */
-  "E2E-TakeoffSuite-",
+  'E2E-TakeoffSuite-',
   /** provisionDrawingEstimateDirectly — shared graphical takeoff estimate. */
-  "E2E-SharedGraphicalTakeoff-",
+  'E2E-SharedGraphicalTakeoff-',
   /** create-estimate.spec.ts — UI test that creates an estimate via the wizard. */
-  "Playwright E2E test ",
+  'Playwright E2E test ',
   /** create-project.spec.ts — UI test that creates a project via the modal. */
-  "E2E-CreateProject-",
+  'E2E-CreateProject-',
 ] as const;
 
 /**

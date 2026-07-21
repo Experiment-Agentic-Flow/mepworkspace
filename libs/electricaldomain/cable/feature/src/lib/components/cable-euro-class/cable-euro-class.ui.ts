@@ -4,7 +4,12 @@ import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSelectChange, MatSelectModule } from '@angular/material/select';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { CableEuroClassification, CableEuroClassificationOptions, CableFacade, EuroClass } from '@hcworkspace/electricaldomain/cable/data-access';
+import {
+  CableEuroClassification,
+  CableEuroClassificationOptions,
+  CableFacade,
+  EuroClass,
+} from '@hcworkspace/electricaldomain/cable/data-access';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
@@ -14,16 +19,15 @@ import { Observable } from 'rxjs';
 
 defineCustomElements();
 @Component({
-    selector: 'mep-cable-euro-class-ui',
-    schemas: [CUSTOM_ELEMENTS_SCHEMA],
-    imports: [CommonModule, FormsModule, MatIconModule, MatTooltipModule, MatSelectModule, TranslocoDirective],
-    templateUrl: './cable-euro-class.ui.html',
-    styleUrls: ['./cable-euro-class.ui.scss']
+  selector: 'mep-cable-euro-class-ui',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  imports: [CommonModule, FormsModule, MatIconModule, MatTooltipModule, MatSelectModule, TranslocoDirective],
+  templateUrl: './cable-euro-class.ui.html',
+  styleUrls: ['./cable-euro-class.ui.scss'],
 })
 export class CableEuroClassUi {
-
-  euroClass$: Observable<CableEuroClassification|undefined>;
-  euroClassOpts$: Observable<CableEuroClassificationOptions|undefined>;
+  euroClass$: Observable<CableEuroClassification | undefined>;
+  euroClassOpts$: Observable<CableEuroClassificationOptions | undefined>;
 
   isInputEnabledSignal: Signal<boolean>;
   currentStateEuroClassSignal = signal<number | undefined>(undefined);
@@ -40,21 +44,30 @@ export class CableEuroClassUi {
   }
 
   get euroClassTooltipText(): string {
-    return "Class Aca = A product applying for class Aca shall be tested in accordance with EN ISO 1716."
-    + "\n\nClass B1ca = A product applying for class B1ca shall be tested in accordance with EN 60332-1-2. Products satisfying the EN 60332-1-2 criteria, shall additionally be tested in accordance with EN 50399 (30 kW flame source)."
-    + "\n\nClasses B2ca, Cca, Dca = A product applying for class Dca, Cca or B2ca shall be tested in accordance with EN 60332-1-2. Products satisfying the EN 60332-1-2 criteria, shall additionally be tested in accordance with EN 50399 (20,5 kW flame source)."
-    + "\n\nClass Eca = A product applying for class Eca shall be tested in accordance with EN 60332-1-2."
-    + "\n\nClass Fca = Has not been included in " + "electricaldomain" + " as it is not a valid cable option under " + "electricaldomain";
+    return (
+      'Class Aca = A product applying for class Aca shall be tested in accordance with EN ISO 1716.' +
+      '\n\nClass B1ca = A product applying for class B1ca shall be tested in accordance with EN 60332-1-2. Products satisfying the EN 60332-1-2 criteria, shall additionally be tested in accordance with EN 50399 (30 kW flame source).' +
+      '\n\nClasses B2ca, Cca, Dca = A product applying for class Dca, Cca or B2ca shall be tested in accordance with EN 60332-1-2. Products satisfying the EN 60332-1-2 criteria, shall additionally be tested in accordance with EN 50399 (20,5 kW flame source).' +
+      '\n\nClass Eca = A product applying for class Eca shall be tested in accordance with EN 60332-1-2.' +
+      '\n\nClass Fca = Has not been included in ' +
+      'electricaldomain' +
+      ' as it is not a valid cable option under ' +
+      'electricaldomain'
+    );
   }
 
-  onUpdateEuroClass(event: MatSelectChange<EuroClass>, euroClass: CableEuroClassification, options: CableEuroClassificationOptions | undefined): void {
+  onUpdateEuroClass(
+    event: MatSelectChange<EuroClass>,
+    euroClass: CableEuroClassification,
+    options: CableEuroClassificationOptions | undefined
+  ): void {
     console.log(event);
     let varEuroClass = euroClass;
     varEuroClass.euroClass = event.value;
 
     if (!options) {
       return;
-     }
+    }
 
     // Optimize lookup using a Map for O(1) access
     // The map is updated only when options change, to avoid rebuilding it on every user selection
@@ -62,18 +75,17 @@ export class CableEuroClassUi {
 
     const currentStateEuroClassId = this.currentStateEuroClassSignal();
     const userSelectedOption = this.euroClassOptionMap.get(event.value);
-    const currentStateOption = currentStateEuroClassId !== undefined
-      ? this.euroClassOptionMap.get(currentStateEuroClassId)
-      : undefined;
+    const currentStateOption =
+      currentStateEuroClassId !== undefined ? this.euroClassOptionMap.get(currentStateEuroClassId) : undefined;
 
     if (userSelectedOption && currentStateOption && event.value !== this.currentStateEuroClassSignal()) {
       this.aptrinsicService.aptrinsicTrack(EVENT_ED_COMPONENT_CHANGE_CABLE, {
-         ComponentId: this.cableFacade.cableIdSignal(),
-         NewEuroClassType: userSelectedOption.displayValue,
-         OldEuroClassType: currentStateOption.displayValue
-       });
-       this.cableFacade.euroClassChanged(varEuroClass, true);
-       this.currentStateEuroClassSignal.set(event.value);
+        ComponentId: this.cableFacade.cableIdSignal(),
+        NewEuroClassType: userSelectedOption.displayValue,
+        OldEuroClassType: currentStateOption.displayValue,
+      });
+      this.cableFacade.euroClassChanged(varEuroClass, true);
+      this.currentStateEuroClassSignal.set(event.value);
     }
   }
 
@@ -98,7 +110,7 @@ export class CableEuroClassUi {
     this.cableFacade.euroClassChanged(varEuroClass, false);
   }
 
-  updateCableTypeOptionMap(opts: CableEuroClassificationOptions ) : void {
+  updateCableTypeOptionMap(opts: CableEuroClassificationOptions): void {
     if (this.euroClassOptionMap.size === 0) {
       for (const option of opts.euroClass.availableOptions) {
         this.euroClassOptionMap.set(option.value, option);

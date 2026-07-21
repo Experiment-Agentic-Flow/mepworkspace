@@ -1,5 +1,5 @@
-import { EventEmitter } from "@angular/core"
-import { Observable } from "rxjs"
+import { EventEmitter } from '@angular/core';
+import { Observable } from 'rxjs';
 
 export interface PlacesServiceClient {
   getPlaces(input: string): Observable<any>;
@@ -37,7 +37,7 @@ export class SearchProvider {
   reloadSuggestions(noSortNeeded: boolean = false) {
     if (this.allItems.length) {
       this.suggestions = [];
-      this.allItems.forEach(i => this.suggestions.push(i));
+      this.allItems.forEach((i) => this.suggestions.push(i));
     }
   }
 

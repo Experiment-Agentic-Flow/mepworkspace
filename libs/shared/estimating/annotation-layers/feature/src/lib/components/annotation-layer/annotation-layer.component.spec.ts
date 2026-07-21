@@ -56,7 +56,7 @@ describe('AnnotationLayerComponent', () => {
         { provide: AnnotationsApi, useValue: annotationsApi },
         { provide: StateService, useValue: stateService },
         { provide: LayersFacade, useValue: layersFacade },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 

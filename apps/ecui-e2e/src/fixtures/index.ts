@@ -2,21 +2,18 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import * as fs from "fs";
+import * as fs from 'fs';
 
-import {
-  type BrowserContext,
-  type Page,
-} from "@playwright/test";
+import { type BrowserContext, type Page } from '@playwright/test';
 
-import { test as base, expect } from "../core/configuration/fixtures";
-import { CostLibraries } from "../apis/cost-libraries/cost-libraries";
-import { Estimates } from "../apis/estimates/estimates";
-import { extractBearerToken } from "../auth/token-helper";
-import { AUTH_FILE } from "../auth/constants";
-import { loginToSite } from "../auth/login-helper";
-import { EstimatesPage } from "../pages/estimates.page";
-import { restrictAuthFilePermissions } from "../utils/secure-auth-file";
+import { test as base, expect } from '../core/configuration/fixtures';
+import { CostLibraries } from '../apis/cost-libraries/cost-libraries';
+import { Estimates } from '../apis/estimates/estimates';
+import { extractBearerToken } from '../auth/token-helper';
+import { AUTH_FILE } from '../auth/constants';
+import { loginToSite } from '../auth/login-helper';
+import { EstimatesPage } from '../pages/estimates.page';
+import { restrictAuthFilePermissions } from '../utils/secure-auth-file';
 
 const workerViewport = { width: 1920, height: 1080 };
 
@@ -131,41 +128,32 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
         page = await context.newPage();
         estimatesPage = new EstimatesPage(page);
 
-        const login = getLogin("ProjectOwner");
-        await loginToSite(
-          page,
-          login,
-          envConfig.baseUrl,
-          envConfig.automationLogin ?? true
-        );
+        const login = getLogin('ProjectOwner');
+        await loginToSite(page, login, envConfig.baseUrl, envConfig.automationLogin ?? true);
 
         await estimatesPage.goto();
         await estimatesPage.expectListingPage();
 
         await context.storageState({ path: AUTH_FILE });
         restrictAuthFilePermissions(AUTH_FILE);
-        console.log(
-          `[loggedInContext] Live login complete; storageState saved to "${AUTH_FILE}".`
-        );
+        console.log(`[loggedInContext] Live login complete; storageState saved to "${AUTH_FILE}".`);
       }
 
       await use(context);
       await context.close();
     },
-    { scope: "worker", timeout: 180_000 },
+    { scope: 'worker', timeout: 180_000 },
   ],
 
   loggedInPage: [
     async ({ loggedInContext }, use) => {
       const existing = loggedInContext.pages();
       if (existing.length === 0) {
-        throw new Error(
-          "[loggedInPage] loggedInContext has no pages — did loginToSite throw?"
-        );
+        throw new Error('[loggedInPage] loggedInContext has no pages — did loginToSite throw?');
       }
       await use(existing[0]);
     },
-    { scope: "worker" },
+    { scope: 'worker' },
   ],
 
   page: async ({ loggedInPage }, use) => {
@@ -179,22 +167,16 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
 
   apiBaseUrl: async ({ envConfig }, use) => {
     const url = envConfig.platformServicesApiBaseUrl ?? envConfig.baseUrl;
-    assertNonProdHost(url, "apiBaseUrl");
+    assertNonProdHost(url, 'apiBaseUrl');
     await use(url);
   },
 
-  costLibrariesApi: async (
-    { request, bearerToken, apiBaseUrl },
-    use
-  ) => {
+  costLibrariesApi: async ({ request, bearerToken, apiBaseUrl }, use) => {
     const api = new CostLibraries(request, bearerToken, apiBaseUrl);
     await use(api);
   },
 
-  estimatesApi: async (
-    { request, bearerToken, apiBaseUrl },
-    use
-  ) => {
+  estimatesApi: async ({ request, bearerToken, apiBaseUrl }, use) => {
     const api = new Estimates(request, bearerToken, apiBaseUrl);
     await use(api);
   },

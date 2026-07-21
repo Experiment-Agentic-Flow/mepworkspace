@@ -6,17 +6,16 @@ import { MaterialPricingModel } from '@hcworkspace/hcui/closeout/data-access';
   selector: 'mep-finalmaterial',
   templateUrl: './finalmaterial.component.html',
   styleUrls: ['./finalmaterial.component.scss', '../finalmaster/finalmaster.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class FinalmaterialComponent implements OnInit {
   @Input() materialPricingModel: MaterialPricingModel;
   @Input() currencySymbol$: Observable<string>;
   @Output() materialChanged: EventEmitter<MaterialPricingModel> = new EventEmitter();
 
-  constructor() { }
+  constructor() {}
 
-  ngOnInit() {
-  }
+  ngOnInit() {}
 
   onMaterialChanged(e) {
     this.materialChanged.emit(e);

@@ -1,7 +1,6 @@
 @use 'trimbleThemes/theme.scss' as *;
 
-
-#newVersionGridHeader{
+#newVersionGridHeader {
   height: 32px;
   background-color: $col_neutral_gray_light;
   padding: 4px 16px 4px 24px;
@@ -14,7 +13,7 @@
 }
 
 ::ng-deep #newVersionDrawingsGrid {
-  & .dx-toolbar-before{
+  & .dx-toolbar-before {
     width: 100%;
   }
   & .dx-datagrid-search-panel {
@@ -28,11 +27,10 @@
   & .dx-datagrid-borders .dx-datagrid-rowsview {
     border-width: 0px 1px 1px 1px;
     border-style: solid;
-    border-color: $col_neutral_gray_2;// #ddd;
+    border-color: $col_neutral_gray_2; // #ddd;
   }
 }
 
 #new-version-drawings-grid-container {
-  height: calc(100% - 32px); 
+  height: calc(100% - 32px);
 }
-

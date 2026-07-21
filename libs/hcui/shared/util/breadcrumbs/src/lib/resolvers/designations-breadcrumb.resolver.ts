@@ -15,7 +15,7 @@ export class DesignationsBreadcrumbResolver {
   constructor(
     private projectResolver: MainPageBreadcrumbResolver,
     private estimateNameBreadCrumb: EstimateNameBreadcrumbResolver,
-    private translocoService: TranslocoService,
+    private translocoService: TranslocoService
   ) {}
 
   private readonly designationsPath = '/designations';

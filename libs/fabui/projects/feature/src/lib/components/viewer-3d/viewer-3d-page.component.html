@@ -6,7 +6,11 @@
 >
   <ng-container fabuiPageSplitContent>
     <!-- 3d viewer component is expanding more than 100% causing vertical scroll - fix in there - !!! this is not layout component issue -->
-    <fabui-3d-viewer></fabui-3d-viewer>
+    <fabui-3d-viewer
+      [tcProjectId]="viewerTcProjectId()"
+      [region]="viewerRegion()"
+      [modelIds]="viewerModelIds()"
+    ></fabui-3d-viewer>
   </ng-container>
 
   <ng-container fabuiPageSplitPanel>

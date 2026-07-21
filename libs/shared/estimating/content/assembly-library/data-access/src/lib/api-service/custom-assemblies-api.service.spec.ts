@@ -20,7 +20,7 @@ describe('CustomAssembliesApiService', () => {
     contentListManagerService = MockService(ContentListManagerService);
     assembliesService = MockService(AssembliesService);
     assembliesFacade = MockService(AssembliesFacade);
- 
+
     TestBed.configureTestingModule({
       providers: [
         CustomAssembliesApiService,

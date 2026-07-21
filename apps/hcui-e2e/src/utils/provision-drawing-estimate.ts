@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { spawnSync } from "child_process";
+import { spawnSync } from 'child_process';
 
 /**
  * Automatically provisions the shared drawing-bearing estimate by running
@@ -22,34 +22,26 @@ export function provisionDrawingEstimateIfMissing(
     return { estimateId, projectId };
   }
 
-  console.log(
-    `[provision-drawing-estimate] IDs not set. Running seed automatically...`
-  );
+  console.log(`[provision-drawing-estimate] IDs not set. Running seed automatically...`);
 
   try {
     // Run the seed test with grep filter to isolate the @seed test.
     // Use spawnSync instead of execSync to avoid shell injection (command args are not interpolated).
     // Capture stdout/stderr to extract the IDs from the console output.
     const result = spawnSync(
-      "npx",
-      [
-        "playwright",
-        "test",
-        "src/tests/est-mep/drawing-seed.spec.ts",
-        "--grep",
-        "@seed",
-      ],
+      'npx',
+      ['playwright', 'test', 'src/tests/est-mep/drawing-seed.spec.ts', '--grep', '@seed'],
       {
         cwd: process.cwd(),
-        encoding: "utf-8",
-        stdio: "pipe",
+        encoding: 'utf-8',
+        stdio: 'pipe',
         timeout: 600_000,
         maxBuffer: 10 * 1024 * 1024,
       }
     );
 
     if (result.status !== 0) {
-      throw new Error(result.stderr || result.stdout || "Seed test failed");
+      throw new Error(result.stderr || result.stdout || 'Seed test failed');
     }
 
     const output = result.stdout;
@@ -57,12 +49,8 @@ export function provisionDrawingEstimateIfMissing(
     // Cross-reference: drawing-seed.spec.ts lines 467-468 define the exact banner format.
     // If the seed's banner format changes (spacing, casing, quotes), these regexes must be
     // updated in lockstep with the SHARED ESTIMATE IDS banner.
-    const projectMatch = output.match(
-      /"SharedDrawingTakeoffProjectId":\s*"([^"]+)"/
-    );
-    const estimateMatch = output.match(
-      /"SharedDrawingTakeoffEstimateId":\s*"([^"]+)"/
-    );
+    const projectMatch = output.match(/"SharedDrawingTakeoffProjectId":\s*"([^"]+)"/);
+    const estimateMatch = output.match(/"SharedDrawingTakeoffEstimateId":\s*"([^"]+)"/);
 
     if (!projectMatch || !estimateMatch) {
       throw new Error(
@@ -86,10 +74,9 @@ export function provisionDrawingEstimateIfMissing(
       projectId: provisionedProjectId,
     };
   } catch (error) {
-    const stdout = (error as NodeJS.ErrnoException & { stdout?: string }).stdout ?? "";
-    const stderr = (error as NodeJS.ErrnoException & { stderr?: string }).stderr ?? "";
-    const errorMsg =
-      error instanceof Error ? error.message : String(error);
+    const stdout = (error as NodeJS.ErrnoException & { stdout?: string }).stdout ?? '';
+    const stderr = (error as NodeJS.ErrnoException & { stderr?: string }).stderr ?? '';
+    const errorMsg = error instanceof Error ? error.message : String(error);
     throw new Error(
       `[provision-drawing-estimate] Failed to auto-provision drawing estimate: ${errorMsg}\n` +
         `stdout:\n${stdout}\nstderr:\n${stderr}\n\n` +

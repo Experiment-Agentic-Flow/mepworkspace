@@ -38,25 +38,22 @@ export class AddFittingPanelFrameFacade implements IAddFittingPanelFrameFacade {
   }
 
   public notifyGetFittingsListAction(systemName: string, categoryName: string): Observable<Item[]> {
-    return from<Promise<Item[]>>(this.backendService.messageHandler.sendRequestAsync('GetFittingsBySystemNameAndCategory', [
-      systemName,
-      categoryName,
-      false
-    ]));
+    return from<Promise<Item[]>>(
+      this.backendService.messageHandler.sendRequestAsync('GetFittingsBySystemNameAndCategory', [
+        systemName,
+        categoryName,
+        false,
+      ])
+    );
   }
 
   public notifyGetCategoryListAction(systemName: string): Observable<TabDescription[]> {
-  if (!systemName) {
-    return of([]);
-  }
+    if (!systemName) {
+      return of([]);
+    }
 
-  return from(
-    this.backendService.messageHandler.sendRequestAsync<TabDescription[]>(
-      'GetCategories',
-      [systemName]
-    )
-  );
-}
+    return from(this.backendService.messageHandler.sendRequestAsync<TabDescription[]>('GetCategories', [systemName]));
+  }
 
   public selectCategories(): Observable<TabDescription[]> {
     return this.store.pipe(select(selectCategories));
@@ -98,14 +95,11 @@ export class AddFittingPanelFrameFacade implements IAddFittingPanelFrameFacade {
 
   public getFittings(systemName: string, categoryName: string): Observable<Item[]> {
     return from(
-      this.backendService.messageHandler.sendRequestAsync<Item[]>(
-        GlobalConstants.GetFittingsBySystemNameAndCategory, 
-        [
-          systemName,
-          categoryName,
-          false
-        ]
-      )
+      this.backendService.messageHandler.sendRequestAsync<Item[]>(GlobalConstants.GetFittingsBySystemNameAndCategory, [
+        systemName,
+        categoryName,
+        false,
+      ])
     );
   }
 
@@ -123,6 +117,6 @@ export class AddFittingPanelFrameFacade implements IAddFittingPanelFrameFacade {
   }
 
   public checkForDuplicateItems(items: PastedItemsInfo[]): Promise<PastedItemsInfo[]> {
-    return (this.backendService.messageHandler.sendRequestAsync(GlobalConstants.CheckForDuplicateItems, [items]));
+    return this.backendService.messageHandler.sendRequestAsync(GlobalConstants.CheckForDuplicateItems, [items]);
   }
 }

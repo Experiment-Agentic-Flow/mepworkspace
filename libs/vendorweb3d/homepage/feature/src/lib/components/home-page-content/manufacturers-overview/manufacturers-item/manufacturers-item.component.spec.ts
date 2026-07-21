@@ -19,9 +19,7 @@ describe('ManufacturersItemComponent', () => {
     await TestBed.configureTestingModule({
       imports: [RouterModule.forRoot([])],
       declarations: [ManufacturersItemComponent, ImageFallbackDirective, SkeletonImageLoaderComponent],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ManufacturersItemComponent);

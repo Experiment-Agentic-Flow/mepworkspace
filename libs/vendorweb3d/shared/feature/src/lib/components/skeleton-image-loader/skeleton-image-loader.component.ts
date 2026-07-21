@@ -5,7 +5,7 @@ import { SkeletonImageLoaderClassesEnum } from '@hcworkspace/vendorweb3d/shared/
   selector: 'mep-skeleton-image-loader',
   templateUrl: './skeleton-image-loader.component.html',
   styleUrl: './skeleton-image-loader.component.scss',
-  standalone: false
+  standalone: false,
 })
 export class SkeletonImageLoaderComponent {
   @Input() width = '80px';

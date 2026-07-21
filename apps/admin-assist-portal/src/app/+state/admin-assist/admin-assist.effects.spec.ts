@@ -32,8 +32,8 @@ describe('AdminAssistEffects', () => {
     totalPages: 1,
     items: [
       { companyId: '1', companyBranchCode: '111', companyName: 'test1', tsoCompanyId: 1 } as CompanySummary,
-      { companyId: '2', companyBranchCode: '222', companyName: 'test2', tsoCompanyId: 2 } as CompanySummary
-    ] as CompanySummary[]
+      { companyId: '2', companyBranchCode: '222', companyName: 'test2', tsoCompanyId: 2 } as CompanySummary,
+    ] as CompanySummary[],
   } as CompanySearchResults<CompanySummary>;
   let mockDetailCompany = {
     companyId: '1',
@@ -44,7 +44,7 @@ describe('AdminAssistEffects', () => {
     cmsAccountCode: 'CMS123',
     companyLogoUrl: 'http://logo.url',
     companyWebsiteUrl: 'http://website.url',
-    users: []
+    users: [],
   } as CompanyDetail;
 
   const mockAdminAssistService = {
@@ -263,9 +263,7 @@ describe('AdminAssistEffects', () => {
       const emits = [];
       const adminAssistService = TestBed.inject(AdminAssistService);
       const singlePageReport = {
-        resultSets: [
-          { fields: [], rows: [['row-1']] },
-        ],
+        resultSets: [{ fields: [], rows: [['row-1']] }],
       } as ReportResults;
 
       const extractReportSpy = jest.spyOn(adminAssistService, 'extractReport').mockReturnValue(of(singlePageReport));
@@ -287,18 +285,15 @@ describe('AdminAssistEffects', () => {
       const adminAssistService = TestBed.inject(AdminAssistService);
 
       const firstPageReport = {
-        resultSets: [
-          { fields: [], rows: [['row-1'], ['row-2']] },
-        ],
+        resultSets: [{ fields: [], rows: [['row-1'], ['row-2']] }],
       } as ReportResults;
 
       const secondPageReport = {
-        resultSets: [
-          { fields: [], rows: [['row-3']] },
-        ],
+        resultSets: [{ fields: [], rows: [['row-3']] }],
       } as ReportResults;
 
-      const extractReportSpy = jest.spyOn(adminAssistService, 'extractReport')
+      const extractReportSpy = jest
+        .spyOn(adminAssistService, 'extractReport')
         .mockReturnValueOnce(of(firstPageReport))
         .mockReturnValueOnce(of(secondPageReport));
 
@@ -333,9 +328,7 @@ describe('AdminAssistEffects', () => {
       const adminAssistService = TestBed.inject(AdminAssistService);
 
       const firstPageReport = {
-        resultSets: [
-          { fields: [], rows: [['row-1'], ['row-2']] },
-        ],
+        resultSets: [{ fields: [], rows: [['row-1'], ['row-2']] }],
       } as ReportResults;
 
       const secondPageReport = {
@@ -345,7 +338,8 @@ describe('AdminAssistEffects', () => {
         ],
       } as ReportResults;
 
-      const extractReportSpy = jest.spyOn(adminAssistService, 'extractReport')
+      const extractReportSpy = jest
+        .spyOn(adminAssistService, 'extractReport')
         .mockReturnValueOnce(of(firstPageReport))
         .mockReturnValueOnce(of(secondPageReport));
 
@@ -378,7 +372,9 @@ describe('AdminAssistEffects', () => {
 
       const emits = [];
       const adminAssistService = TestBed.inject(AdminAssistService);
-      const extractReportSpy = jest.spyOn(adminAssistService, 'extractReport').mockReturnValue(throwError('Fake Error'));
+      const extractReportSpy = jest
+        .spyOn(adminAssistService, 'extractReport')
+        .mockReturnValue(throwError('Fake Error'));
 
       const effect = TestBed.inject(AdminAssistEffects);
       effect.extractReport$.subscribe((result) => {
@@ -414,9 +410,7 @@ describe('AdminAssistEffects', () => {
 
       const emits = [];
       const adminAssistService = TestBed.inject(AdminAssistService);
-      const loadCompanyDetailSpy = jest
-        .spyOn(adminAssistService, 'getCompanyDetail')
-        .mockReturnValue(of(undefined));
+      const loadCompanyDetailSpy = jest.spyOn(adminAssistService, 'getCompanyDetail').mockReturnValue(of(undefined));
 
       const effect = TestBed.inject(AdminAssistEffects);
       effect.loadCompanyDetail$.subscribe((result) => {
@@ -424,9 +418,7 @@ describe('AdminAssistEffects', () => {
       });
 
       expect(loadCompanyDetailSpy).toHaveBeenCalled();
-      expect(emits[0]).toStrictEqual(
-        new AdminAssistActions.LoadCompanyDetailFailure('No company detail found.')
-      );
+      expect(emits[0]).toStrictEqual(new AdminAssistActions.LoadCompanyDetailFailure('No company detail found.'));
     });
 
     it('should dispatch the LoadCompanyDetailFailure action when load fails', () => {

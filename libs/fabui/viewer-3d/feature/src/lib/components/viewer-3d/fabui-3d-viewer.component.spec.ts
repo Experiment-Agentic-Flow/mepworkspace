@@ -1,5 +1,5 @@
 // The loader now lives in the data-access barrel; mock ONLY it, keep everything
-// else in the barrel real (service class, config token, contract).
+// else in the barrel real (service class, config token, contract, region helper).
 jest.mock('@hcworkspace/fabui/viewer3D/data-access', () => ({
   ...jest.requireActual('@hcworkspace/fabui/viewer3D/data-access'),
   loadFab3DRemote: jest.fn(),
@@ -26,24 +26,40 @@ describe('Viewer3DComponent', () => {
   let mockViewerService: Viewer3DService;
   let mockViewer3DFacade: Viewer3DFacade;
   let mockConfig: Viewer3DDataAccessConfig;
+  let readySubject: BehaviorSubject<boolean>;
 
   const initComponent = () => {
     fixture = TestBed.createComponent(Viewer3DComponent);
     component = fixture.componentInstance;
   };
 
+  /** Set the standard project context inputs and signal the remote as ready. */
+  const wireReady = (
+    overrides: { tcProjectId?: string; region?: string; accountId?: string; modelIds?: string[] } = {}
+  ) => {
+    fixture.componentRef.setInput('tcProjectId', overrides.tcProjectId ?? 'NwfkX8DwJto');
+    fixture.componentRef.setInput('region', overrides.region ?? 'northAmerica');
+    fixture.componentRef.setInput('accountId', overrides.accountId ?? '');
+    fixture.componentRef.setInput('modelIds', overrides.modelIds ?? []);
+    readySubject.next(true);
+    fixture.detectChanges();
+  };
+
   beforeEach(async () => {
     jest.resetAllMocks();
+
+    readySubject = new BehaviorSubject<boolean>(false);
 
     mockAuthFacade = MockService(MepAuthenticateFacade, { token$: EMPTY });
     mockViewerService = MockService(Viewer3DService, {
       attach: jest.fn(),
       detach: jest.fn(),
-      whenReady: jest.fn().mockResolvedValue(undefined),
       initialize: jest.fn(),
     });
     mockViewer3DFacade = MockService(Viewer3DFacade, {
+      ready$: readySubject,
       loadModel: jest.fn(),
+      unloadModel: jest.fn(),
     });
     mockConfig = MockService(Viewer3DDataAccessConfig, {
       corsaApiUrl: '',
@@ -100,38 +116,6 @@ describe('Viewer3DComponent', () => {
 
       // Assert
       expect(component.status()).toBe('ready');
-    });
-
-    it('should call viewerService.whenReady after loadFab3DRemote resolves', async () => {
-      // Act
-      initComponent();
-      await new Promise((resolve) => setTimeout(resolve, 0));
-
-      // Assert
-      expect(mockViewerService.whenReady).toHaveBeenCalled();
-    });
-
-    it('should call viewerService.initialize with hardcoded project params', async () => {
-      // Act
-      initComponent();
-      await new Promise((resolve) => setTimeout(resolve, 0));
-
-      // Assert
-      expect(mockViewerService.initialize).toHaveBeenCalledWith({
-        projectId: '15dyEcZrScs',
-        accountId: '',
-        region: 'us',
-      });
-    });
-
-    it('should load the hardcoded model ids through the Viewer3DFacade (NgRx command path)', async () => {
-      // Act
-      initComponent();
-      await new Promise((resolve) => setTimeout(resolve, 0));
-
-      // Assert — commands go through the facade, not the service directly.
-      expect(mockViewer3DFacade.loadModel).toHaveBeenCalledWith('Qmb6_PsR2PM');
-      expect(mockViewer3DFacade.loadModel).toHaveBeenCalledWith('QvnKt7Ps8xY');
     });
 
     it('should set status to error when loadFab3DRemote rejects', async () => {
@@ -195,6 +179,82 @@ describe('Viewer3DComponent', () => {
 
       // Assert
       expect(component.status()).toBe('ready');
+    });
+  });
+
+  describe('viewer wiring (inputs -> initialize / load)', () => {
+    it('does not initialize until the remote signals ready', () => {
+      // Act — inputs present but ready$ still false
+      initComponent();
+      fixture.componentRef.setInput('tcProjectId', 'NwfkX8DwJto');
+      fixture.componentRef.setInput('region', 'northAmerica');
+      fixture.detectChanges();
+
+      // Assert
+      expect(mockViewerService.initialize).not.toHaveBeenCalled();
+    });
+
+    it('does not initialize when ready but no project id is supplied', () => {
+      // Act
+      initComponent();
+      readySubject.next(true);
+      fixture.detectChanges();
+
+      // Assert
+      expect(mockViewerService.initialize).not.toHaveBeenCalled();
+    });
+
+    it('initializes with the input project id and mapped region once ready', () => {
+      // Act
+      initComponent();
+      wireReady({ tcProjectId: 'NwfkX8DwJto', region: 'northAmerica', accountId: '' });
+
+      // Assert — region 'northAmerica' maps to the TC code 'us'
+      expect(mockViewerService.initialize).toHaveBeenCalledWith({
+        projectId: 'NwfkX8DwJto',
+        accountId: '',
+        region: 'us',
+      });
+    });
+
+    it('loads the input model ids through the facade (NgRx command path)', () => {
+      // Act
+      initComponent();
+      wireReady({ modelIds: ['L77YfEZOtSs', 'ABC123'] });
+
+      // Assert — commands go through the facade, not the service directly.
+      expect(mockViewer3DFacade.loadModel).toHaveBeenCalledWith('L77YfEZOtSs');
+      expect(mockViewer3DFacade.loadModel).toHaveBeenCalledWith('ABC123');
+    });
+
+    it('loads newly added models and unloads removed ones when modelIds changes', () => {
+      // Arrange
+      initComponent();
+      wireReady({ modelIds: ['m1', 'm2'] });
+      (mockViewer3DFacade.loadModel as jest.Mock).mockClear();
+
+      // Act
+      fixture.componentRef.setInput('modelIds', ['m2', 'm3']);
+      fixture.detectChanges();
+
+      // Assert
+      expect(mockViewer3DFacade.loadModel).toHaveBeenCalledWith('m3');
+      expect(mockViewer3DFacade.loadModel).not.toHaveBeenCalledWith('m2');
+      expect(mockViewer3DFacade.unloadModel).toHaveBeenCalledWith('m1');
+    });
+
+    it('does not re-initialize when the project context is unchanged', () => {
+      // Arrange
+      initComponent();
+      wireReady({ modelIds: ['m1'] });
+      expect(mockViewerService.initialize).toHaveBeenCalledTimes(1);
+
+      // Act — only the model set changes
+      fixture.componentRef.setInput('modelIds', ['m1', 'm2']);
+      fixture.detectChanges();
+
+      // Assert
+      expect(mockViewerService.initialize).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -294,21 +354,18 @@ describe('Viewer3DComponent', () => {
       expect(mockViewerService.detach).toHaveBeenCalled();
     });
 
-    it('should not send initialize when destroyed before the remote signals ready', async () => {
-      // Arrange — whenReady stays pending across the component's lifetime
-      let resolveReady!: () => void;
-      (mockViewerService.whenReady as jest.Mock).mockReturnValue(
-        new Promise<void>((resolve) => (resolveReady = resolve))
-      );
+    it('should not initialize after destroy even if the viewer signals ready later', () => {
+      // Arrange — project context set, but not yet ready
       initComponent();
-      await new Promise((resolve) => setTimeout(resolve, 0));
+      fixture.componentRef.setInput('tcProjectId', 'NwfkX8DwJto');
+      fixture.componentRef.setInput('region', 'northAmerica');
+      fixture.detectChanges();
 
-      // Act — destroy the mount, then let the (next mount's) ready resolve the promise
+      // Act — destroy, then let the (next mount's) ready fire
       fixture.destroy();
-      resolveReady();
-      await new Promise((resolve) => setTimeout(resolve, 0));
+      readySubject.next(true);
 
-      // Assert — the dead mount's load() chain must not command the controller
+      // Assert — the dead mount's effect must not command the controller
       expect(mockViewerService.initialize).not.toHaveBeenCalled();
       expect(mockViewer3DFacade.loadModel).not.toHaveBeenCalled();
     });

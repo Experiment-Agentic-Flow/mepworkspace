@@ -13,9 +13,7 @@ describe('FormLicenseBlockComponent', () => {
       declarations: [FormLicenseBlockComponent],
       imports: [ReactiveFormsModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 

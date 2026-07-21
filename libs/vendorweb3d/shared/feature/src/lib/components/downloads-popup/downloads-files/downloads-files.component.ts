@@ -39,7 +39,7 @@ export class DownloadsFilesComponent {
   contentType = DownloadsPopupContentType;
   singleAddedFilesIds: number[] = [];
   productFilesImageLoadStateMap = {};
-  refetchProducts: string[] = []
+  refetchProducts: string[] = [];
   selectionLimitWarning = MAX_SELECTION_LIMIT_MESSAGE;
   isMaxSelectionReached: boolean;
   selectedRowKeys: number[] = [];
@@ -52,7 +52,6 @@ export class DownloadsFilesComponent {
     private readonly toastControlService: ToastControlService,
     private readonly downloadFilesFacade: Vendorweb3dDownloadFilesFacade
   ) {}
-
 
   onDelete(event: RowClickEvent) {
     this.deleteFile.emit(event.data.id);

@@ -24,11 +24,9 @@ import { ContentListManagementApiService } from './api-services/content-list-man
       ContentListEffects,
       ContentListItemEffects,
       ConsumeContentListManagementCommandsEffects,
-      PublishContentListManagementEventsEffects
+      PublishContentListManagementEventsEffects,
     ]),
   ],
-  providers: [
-    { provide: ContentListManagementApi, useExisting: ContentListManagementApiService },
-  ],
+  providers: [{ provide: ContentListManagementApi, useExisting: ContentListManagementApiService }],
 })
 export class SharedContentListManagementDataAccessModule {}

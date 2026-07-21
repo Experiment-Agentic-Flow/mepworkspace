@@ -15,7 +15,6 @@ import { from, Observable } from 'rxjs';
  * Represents a service for handling SysQue Gauge events.
  */
 export class SysQueGaugeService {
-
   /**
    * Creates an instance of SysQueGaugeService.
    * @param messageHandler The message handler service for sending requests.
@@ -52,12 +51,12 @@ export class SysQueGaugeService {
     return this.messageHandler.sendRequestAsync(GlobalConstants.GetSysQueConnectFittingVariables);
   }
 
-   /**
+  /**
    * Retrieves the system name of the selected element.
-   * 
+   *
    * @returns A promise that resolves to a string representing the system name of the selected element.
    */
-   public getSelectedElementSystemName(): Promise<string> {
+  public getSelectedElementSystemName(): Promise<string> {
     return this.messageHandler.sendRequestAsync(GlobalConstants.GetSelectedElementSystemName);
   }
 }

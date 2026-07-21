@@ -42,7 +42,7 @@ describe('KeyboardShortcutsComponent', () => {
       providers: [
         { provide: HotkeysService, useValue: hotkeysService },
         { provide: ToolHotkeyService, useValue: toolHotkeyService },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     });
   });

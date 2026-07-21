@@ -10,7 +10,7 @@ export enum MepChatBotActionTypes {
   SessionStarted = '[ChatBot] Session Started',
   RefreshSession = '[ChatBot] Refresh Session',
   RefreshSessionSuccess = '[ChatBot] Refresh Session Success',
-  RefreshSessionFailure = '[ChatBot] Refresh Session Failure'
+  RefreshSessionFailure = '[ChatBot] Refresh Session Failure',
 }
 
 export class OpenChatBot implements Action {
@@ -32,7 +32,7 @@ export class InitializeSession implements Action {
 
 export class InitializeSessionSuccess implements Action {
   readonly type = MepChatBotActionTypes.InitializeSessionSuccess;
-  constructor(public sessionResponse: SessionResponse ) {}
+  constructor(public sessionResponse: SessionResponse) {}
 }
 
 export class InitializeSessionFailure implements Action {
@@ -47,7 +47,7 @@ export class RefreshSession implements Action {
 
 export class RefreshSessionSuccess implements Action {
   readonly type = MepChatBotActionTypes.RefreshSessionSuccess;
-  constructor(public sessionResponse: SessionResponse ) {}
+  constructor(public sessionResponse: SessionResponse) {}
 }
 
 export class RefreshSessionFailure implements Action {

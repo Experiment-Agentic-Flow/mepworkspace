@@ -3,7 +3,7 @@ import {
   CostTypeFlags,
   AdjustmentMethod,
   CostItemFlags,
-  ConversionUnitKey
+  ConversionUnitKey,
 } from '@hcworkspace/ecui/shared/cost-types/model';
 import { TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
 import { FieldPath, FlagField, FormatParse } from '@hcworkspace/ecui/utils-common';
@@ -92,14 +92,17 @@ export class RecalcOnChanges {
   // NOTE: this does not actually change any fields - it returns a set of changes to apply
   static recalcCostItem(costItem: CostItem, fieldName: string, newValue: number): TrackableChangeUpdate {
     const nameof = <T>(name: keyof T) => name;
-    const trackableChangeUpdate = new TrackableChangeUpdate("","", "costItem", fieldName);
+    const trackableChangeUpdate = new TrackableChangeUpdate('', '', 'costItem', fieldName);
     // Some UTs have undef costType
     // TODO: Whoever wrote them please fix
     const quantityAdjustmentMethod = costItem.costType?.quantityAdjustmentMethod;
-    const conversionIsZeroIsOne = FlagField.testFlag(costItem.costType?.conversionFlags, CostTypeFlags.ConversionZeroIsOne);
+    const conversionIsZeroIsOne = FlagField.testFlag(
+      costItem.costType?.conversionFlags,
+      CostTypeFlags.ConversionZeroIsOne
+    );
 
     switch (fieldName) {
-      case nameof<CostItem>("rate"): {
+      case nameof<CostItem>('rate'): {
         const rate = newValue;
         const quantityAdjustment = Object.defaultIfUndefined<number>(costItem.quantityAdjustment, 0);
         let conversion = Object.defaultIfUndefined<number>(costItem.conversion, 0);
@@ -114,21 +117,21 @@ export class RecalcOnChanges {
         );
         const oldUnitCost = Object.defaultIfUndefined<number>(costItem.unitCost, 0);
         if (newUnitCost !== oldUnitCost) {
-          trackableChangeUpdate.addFieldChange(FieldPath.nameof<CostItem>("unitCost"), oldUnitCost, newUnitCost);
+          trackableChangeUpdate.addFieldChange(FieldPath.nameof<CostItem>('unitCost'), oldUnitCost, newUnitCost);
         }
 
         break;
       }
 
-      case nameof<CostItem>("conversionInverted"):
-      case nameof<CostItem>("conversionByUnit"):
-      case nameof<CostItem>("conversion"): {
+      case nameof<CostItem>('conversionInverted'):
+      case nameof<CostItem>('conversionByUnit'):
+      case nameof<CostItem>('conversion'): {
         const rate = Object.defaultIfUndefined<number>(costItem.rate, 0);
         const quantityAdjustment = Object.defaultIfUndefined<number>(costItem.quantityAdjustment, 0);
         let conversion = newValue;
-        if (fieldName === nameof<CostItem>("conversionInverted")) {
+        if (fieldName === nameof<CostItem>('conversionInverted')) {
           conversion = newValue ? 1 / newValue : 0;
-        } else if (fieldName === nameof<CostItem>("conversionByUnit")) {
+        } else if (fieldName === nameof<CostItem>('conversionByUnit')) {
           if (costItem.conversionByUnitIsInverted) {
             conversion = newValue ? 1 / newValue : 0;
           }
@@ -146,16 +149,19 @@ export class RecalcOnChanges {
           );
           const oldUnitCost = Object.defaultIfUndefined<number>(costItem.unitCost, 0);
           if (newUnitCost !== oldUnitCost) {
-            trackableChangeUpdate.addFieldChange(FieldPath.nameof<CostItem>("unitCost"), oldUnitCost, newUnitCost);
+            trackableChangeUpdate.addFieldChange(FieldPath.nameof<CostItem>('unitCost'), oldUnitCost, newUnitCost);
           }
         }
         break;
       }
 
-      case nameof<CostItem>("unitCost"): {
+      case nameof<CostItem>('unitCost'): {
         const newUnitCost = newValue;
         const quantityAdjustment = Object.defaultIfUndefined<number>(costItem.quantityAdjustment, 0);
-        const changeConversionOnUnitCostUpdate = ! FlagField.testFlag(costItem.costType?.conversionFlags, CostTypeFlags.ConversionDoNotRecalc);
+        const changeConversionOnUnitCostUpdate = !FlagField.testFlag(
+          costItem.costType?.conversionFlags,
+          CostTypeFlags.ConversionDoNotRecalc
+        );
 
         if (changeConversionOnUnitCostUpdate) {
           const rate = Object.defaultIfUndefined<number>(costItem.rate, 0);
@@ -167,7 +173,11 @@ export class RecalcOnChanges {
             );
             const oldConversion = Object.defaultIfUndefined<number>(costItem.conversion, 0);
             if (newConversion !== oldConversion) {
-              trackableChangeUpdate.addFieldChange(FieldPath.nameof<CostItem>("conversion"), oldConversion, newConversion);
+              trackableChangeUpdate.addFieldChange(
+                FieldPath.nameof<CostItem>('conversion'),
+                oldConversion,
+                newConversion
+              );
             }
           }
         } else {
@@ -185,14 +195,14 @@ export class RecalcOnChanges {
             const oldRate = Object.defaultIfUndefined<number>(costItem.rate, 0);
 
             if (newRate !== oldRate) {
-              trackableChangeUpdate.addFieldChange(FieldPath.nameof<CostItem>("rate"), oldRate, newRate);
+              trackableChangeUpdate.addFieldChange(FieldPath.nameof<CostItem>('rate'), oldRate, newRate);
             }
           }
         }
         break;
       }
 
-      case nameof<CostItem>("quantityAdjustment"): {
+      case nameof<CostItem>('quantityAdjustment'): {
         const quantityAdjustment = newValue;
         const rate = costItem.rate;
         let conversion = Object.defaultIfUndefined<number>(costItem.conversion, 0);
@@ -207,7 +217,7 @@ export class RecalcOnChanges {
         );
         const oldUnitCost = Object.defaultIfUndefined<number>(costItem.unitCost, 0);
         if (newUnitCost !== oldUnitCost) {
-          trackableChangeUpdate.addFieldChange(FieldPath.nameof<CostItem>("unitCost"), oldUnitCost, newUnitCost);
+          trackableChangeUpdate.addFieldChange(FieldPath.nameof<CostItem>('unitCost'), oldUnitCost, newUnitCost);
         }
         break;
       }
@@ -216,41 +226,60 @@ export class RecalcOnChanges {
     return trackableChangeUpdate;
   }
 
-  static conversionFieldChange(costItem: CostItem, fieldName: string, value: number | string | boolean): { fieldName: string, value: number | string | boolean, /*changedValues: object,*/ changedUiFields: object} {
+  static conversionFieldChange(
+    costItem: CostItem,
+    fieldName: string,
+    value: number | string | boolean
+  ): { fieldName: string; value: number | string | boolean; /*changedValues: object,*/ changedUiFields: object } {
     const nameof = <T>(name: keyof T) => name;
 
-    let numberValue = typeof value == "number" ? value : 0;
-    let booleanValue = typeof value == "boolean" ? value : false;
-    let stringValue = typeof value == "string" ? value : "";
-    if (fieldName === nameof<CostItem>("conversionInverted")) {
-      return {fieldName: nameof<CostItem>("conversion"), value:  numberValue ? 1 / numberValue : 0, /*changedValues: {},*/ changedUiFields: {}};
-    } else if (fieldName === nameof<CostItem>("conversionByUnit")) {
+    let numberValue = typeof value == 'number' ? value : 0;
+    let booleanValue = typeof value == 'boolean' ? value : false;
+    let stringValue = typeof value == 'string' ? value : '';
+    if (fieldName === nameof<CostItem>('conversionInverted')) {
+      return {
+        fieldName: nameof<CostItem>('conversion'),
+        value: numberValue ? 1 / numberValue : 0,
+        /*changedValues: {},*/ changedUiFields: {},
+      };
+    } else if (fieldName === nameof<CostItem>('conversionByUnit')) {
       let value = numberValue;
       if (costItem.conversionByUnitIsInverted) {
         value = numberValue ? 1 / numberValue : 0;
       }
 
-      return {fieldName: nameof<CostItem>("conversion"), value:  value, /*changedValues: {},*/ changedUiFields: {}};
-    } else if (fieldName === nameof<CostItem>("conversion")) {
-      return {fieldName: nameof<CostItem>("conversion"), value:  numberValue, /*changedValues: {},*/ changedUiFields: {}};
-    } else if (fieldName === nameof<CostItem>("conversionUnit")) {
+      return { fieldName: nameof<CostItem>('conversion'), value: value, /*changedValues: {},*/ changedUiFields: {} };
+    } else if (fieldName === nameof<CostItem>('conversion')) {
+      return {
+        fieldName: nameof<CostItem>('conversion'),
+        value: numberValue,
+        /*changedValues: {},*/ changedUiFields: {},
+      };
+    } else if (fieldName === nameof<CostItem>('conversionUnit')) {
       let changedUiFields = {};
-      costItem.flags = FlagField.setOrClearFlag(costItem.flags, CostItemFlags.showConversionInverted, stringValue == ConversionUnitKey.QtyPerTime);
+      costItem.flags = FlagField.setOrClearFlag(
+        costItem.flags,
+        CostItemFlags.showConversionInverted,
+        stringValue == ConversionUnitKey.QtyPerTime
+      );
       // the values of changed UI fields are not used, we just need the fieldname
-      changedUiFields[nameof<CostItem>("conversionByUnit")] = 0;
-      return {fieldName: nameof<CostItem>("flags"), value: costItem.flags, /*changedValues: {},*/ changedUiFields: changedUiFields};
-    } else if (fieldName === nameof<CostItem>("rate") || fieldName === nameof<CostItem>("unitCost")) {
+      changedUiFields[nameof<CostItem>('conversionByUnit')] = 0;
+      return {
+        fieldName: nameof<CostItem>('flags'),
+        value: costItem.flags,
+        /*changedValues: {},*/ changedUiFields: changedUiFields,
+      };
+    } else if (fieldName === nameof<CostItem>('rate') || fieldName === nameof<CostItem>('unitCost')) {
       let changedUiFields = {};
 
       // the values of changed UI fields are not used, we just need the fieldname
-      changedUiFields[nameof<CostItem>("conversionByUnit")] = 0;
+      changedUiFields[nameof<CostItem>('conversionByUnit')] = 0;
 
-      return {fieldName: fieldName, value: numberValue, /*changedValues: {},*/ changedUiFields: changedUiFields};
+      return { fieldName: fieldName, value: numberValue, /*changedValues: {},*/ changedUiFields: changedUiFields };
     }
 
     return undefined;
   }
-
 
   // need a cleaner solution
   static fixFractionalErrors(value: number): number {

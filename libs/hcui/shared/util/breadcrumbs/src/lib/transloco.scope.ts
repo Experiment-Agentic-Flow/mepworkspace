@@ -1,4 +1,4 @@
-import { translocoScopeFactoryProvider } from "@hcworkspace/shared/utilities/transloco";
+import { translocoScopeFactoryProvider } from '@hcworkspace/shared/utilities/transloco';
 
 export const featureScopeName = 'breadcrumbs';
 export const featureTranslationImporter = (lang: any, root: any) => import(`./assets/${root}/${lang}.json`);

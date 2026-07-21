@@ -1,40 +1,40 @@
 /* Remove margins and paddings from all rows and columns in the component by default */
 .row,
 .col,
-[class*="col-"] {
-    padding: 0;
-    margin: 0;
+[class*='col-'] {
+  padding: 0;
+  margin: 0;
 }
 
 .expando-row {
-    overflow: hidden;
+  overflow: hidden;
 }
 
 .expando-row-btn-container {
-    background-color:transparent;
-    width:32px;
-    height:32px;
-    border-radius:16px;
-    padding:7px;
-    vertical-align:top;
+  background-color: transparent;
+  width: 32px;
+  height: 32px;
+  border-radius: 16px;
+  padding: 7px;
+  vertical-align: top;
 }
-  .expando-row-btn-container:focus {
-    outline: none;
-  }
-  .expando-row-btn-container:hover {
-    outline: none;
-  }
+.expando-row-btn-container:focus {
+  outline: none;
+}
+.expando-row-btn-container:hover {
+  outline: none;
+}
 
 .expando-row-btn {
-    color: #363545;
-    font-size: 1.5em;
-    width: 1em;
-    height: 1em;
+  color: #363545;
+  font-size: 1.5em;
+  width: 1em;
+  height: 1em;
 }
 
 .expando-row-btn:focus {
-    color: #005f9e;
-    outline: none;
+  color: #005f9e;
+  outline: none;
 }
 
 ::-webkit-scrollbar {
@@ -44,7 +44,7 @@
 }
 
 ::-webkit-scrollbar-track {
-  background-color: #F9F9FB;
+  background-color: #f9f9fb;
   width: 8px;
   height: 8px;
   border-width: 0px;

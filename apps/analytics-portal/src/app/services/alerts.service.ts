@@ -5,11 +5,10 @@ import { environment } from '../../environments/environment';
 import { CreateAlertViewModel } from '../models/create-alert-view-model';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class AlertsService {
-
-  constructor(public http: HttpClient) { }
+  constructor(public http: HttpClient) {}
 
   public getAlerts() {
     return this.http.get(`${environment.notificationServiceUrl}Alerts/AlertDefinitions`);

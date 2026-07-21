@@ -45,7 +45,7 @@
 
   .changes-section {
     &.collapsed:not(:last-child) {
-      border-bottom: 1px solid #E9EAF0;
+      border-bottom: 1px solid #e9eaf0;
     }
   }
 
@@ -81,7 +81,7 @@
     align-items: center;
     justify-content: center;
 
-     .modus-wc-icon {
+    .modus-wc-icon {
       color: $col_neutral_gray_10;
       font-size: $font-size-18;
     }

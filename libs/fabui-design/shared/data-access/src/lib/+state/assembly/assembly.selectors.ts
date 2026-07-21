@@ -180,9 +180,7 @@ export const selectGroupsByWorkPackageId = (workPackageId: string) =>
  * Assemblies that belong to a specific work package group.
  */
 export const selectAssembliesByWorkPackageGroupId = (groupId: string) =>
-  createSelector(selectAllAssemblies, (assemblies) =>
-    assemblies.filter((s) => s.workPackageGroupId === groupId)
-  );
+  createSelector(selectAllAssemblies, (assemblies) => assemblies.filter((s) => s.workPackageGroupId === groupId));
 
 /**
  * Loose-component rows under a group's loose container.
@@ -290,9 +288,7 @@ export const selectLoosePartsByWorkPackage = (workPackageId: string) =>
     const looseContainer = wp.children.find((c) => c.fabItemType === 'loose');
     if (!looseContainer || !looseContainer.children) return [];
 
-    return looseContainer.children.filter(
-      (c) => c.fabItemType === 'lc' && !c.workPackageGroupId
-    );
+    return looseContainer.children.filter((c) => c.fabItemType === 'lc' && !c.workPackageGroupId);
   });
 
 /**

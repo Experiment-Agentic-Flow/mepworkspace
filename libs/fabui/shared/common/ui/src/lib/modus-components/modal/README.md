@@ -13,16 +13,12 @@ import { FabuiModusWcModal } from '@hcworkspace/fabui/shared/common/ui';
 ## Declarative usage
 
 ```html
-<fabui-modus-wc-modal
-	[visible]="open()"
-	(modalClose)="open.set(false)"
-	(modalResult)="handleResult($event)"
->
-	<div slot="header">Title</div>
-	<div slot="content">Body</div>
-	<div slot="footer">
-		<button (click)="open.set(false)">Close</button>
-	</div>
+<fabui-modus-wc-modal [visible]="open()" (modalClose)="open.set(false)" (modalResult)="handleResult($event)">
+  <div slot="header">Title</div>
+  <div slot="content">Body</div>
+  <div slot="footer">
+    <button (click)="open.set(false)">Close</button>
+  </div>
 </fabui-modus-wc-modal>
 ```
 
@@ -33,12 +29,12 @@ with close actions from the dialog (X button, ESC, or backdrop click).
 
 ```html
 <fabui-modus-wc-modal #modal (modalResult)="handleResult($event)">
-	<div slot="header">Confirm</div>
-	<div slot="content">Are you sure?</div>
-	<div slot="footer">
-		<button (click)="modal.cancel({ reason: 'user' })">Cancel</button>
-		<button (click)="modal.confirm({ accepted: true })">Confirm</button>
-	</div>
+  <div slot="header">Confirm</div>
+  <div slot="content">Are you sure?</div>
+  <div slot="footer">
+    <button (click)="modal.cancel({ reason: 'user' })">Cancel</button>
+    <button (click)="modal.confirm({ accepted: true })">Confirm</button>
+  </div>
 </fabui-modus-wc-modal>
 
 <button (click)="modal.show()">Open</button>
@@ -50,8 +46,8 @@ with close actions from the dialog (X button, ESC, or backdrop click).
 
 ```ts
 type ModalResult = {
-	action: 'confirm' | 'cancel' | 'close';
-	data?: unknown;
+  action: 'confirm' | 'cancel' | 'close';
+  data?: unknown;
 };
 ```
 

@@ -41,9 +41,9 @@ describe(QuantityTakeoffSignalREffects.name, () => {
     jest.spyOn(ngrxSignalr, 'createSignalRHub');
     jest.spyOn(ngrxSignalr, 'stopSignalRHub');
     // Provide a no-op default so the effects class can instantiate in tests that don't test hub events
-    jest.spyOn(ngrxSignalr, 'switchMapHubToAction').mockReturnValue(
-      (source: Observable<any>) => source.pipe(switchMap(() => EMPTY))
-    );
+    jest
+      .spyOn(ngrxSignalr, 'switchMapHubToAction')
+      .mockReturnValue((source: Observable<any>) => source.pipe(switchMap(() => EMPTY)));
 
     estimatesApi = MockService(EstimatesApi, { selectedEstimateId$: of('estimateId') });
     authenticateApi = MockService(AuthenticateApi, { userId: signal('userId') });
@@ -87,9 +87,7 @@ describe(QuantityTakeoffSignalREffects.name, () => {
       TestBed.flushEffects();
 
       // Assert
-      expect(ngrxSignalr.createSignalRHub).toHaveBeenCalledWith(
-        expect.objectContaining({ hubName: QTO_HUB_NAME })
-      );
+      expect(ngrxSignalr.createSignalRHub).toHaveBeenCalledWith(expect.objectContaining({ hubName: QTO_HUB_NAME }));
       expect(ngrxSignalr.createSignalRHub).toHaveBeenCalledWith(
         expect.objectContaining({ hubName: ORCHESTRATOR_HUB_NAME })
       );
@@ -185,9 +183,7 @@ describe(QuantityTakeoffSignalREffects.name, () => {
       estimateId$.next('estimate-2');
 
       // Assert
-      expect(ngrxSignalr.stopSignalRHub).toHaveBeenCalledWith(
-        expect.objectContaining({ hubName: QTO_HUB_NAME })
-      );
+      expect(ngrxSignalr.stopSignalRHub).toHaveBeenCalledWith(expect.objectContaining({ hubName: QTO_HUB_NAME }));
       expect(ngrxSignalr.stopSignalRHub).toHaveBeenCalledWith(
         expect.objectContaining({ hubName: ORCHESTRATOR_HUB_NAME })
       );
@@ -212,8 +208,8 @@ describe(QuantityTakeoffSignalREffects.name, () => {
     });
 
     const setupSwitchMapMock = (hub: ReturnType<typeof buildMockHub>) => {
-      (ngrxSignalr.switchMapHubToAction as jest.Mock).mockImplementation((callback: any) =>
-        (source: Observable<any>) => source.pipe(switchMap(() => callback({ hub })))
+      (ngrxSignalr.switchMapHubToAction as jest.Mock).mockImplementation(
+        (callback: any) => (source: Observable<any>) => source.pipe(switchMap(() => callback({ hub })))
       );
     };
 
@@ -346,8 +342,8 @@ describe(QuantityTakeoffSignalREffects.name, () => {
     });
 
     const setupSwitchMapMock = (hub: ReturnType<typeof buildMockHub>) => {
-      (ngrxSignalr.switchMapHubToAction as jest.Mock).mockImplementation((callback: any) =>
-        (source: Observable<any>) => source.pipe(switchMap(() => callback({ hub })))
+      (ngrxSignalr.switchMapHubToAction as jest.Mock).mockImplementation(
+        (callback: any) => (source: Observable<any>) => source.pipe(switchMap(() => callback({ hub })))
       );
     };
 

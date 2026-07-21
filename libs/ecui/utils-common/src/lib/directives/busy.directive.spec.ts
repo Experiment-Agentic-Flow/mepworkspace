@@ -4,8 +4,8 @@ import { By } from '@angular/platform-browser';
 import { BusyDirective } from './busy.directive';
 
 @Component({
-  template: `<input type="text" [mepBusy]="busy" [mepBusySize]="size" [mepBusyPosition]="position">`,
-  imports: [BusyDirective]
+  template: `<input type="text" [mepBusy]="busy" [mepBusySize]="size" [mepBusyPosition]="position" />`,
+  imports: [BusyDirective],
 })
 class TestBusyComponent {
   busy = false;
@@ -17,13 +17,11 @@ describe('BusyDirective', () => {
   let component: TestBusyComponent;
   let fixture: ComponentFixture<TestBusyComponent>;
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     jest.resetAllMocks();
     await TestBed.configureTestingModule({
       imports: [BusyDirective, TestBusyComponent],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(TestBusyComponent);
@@ -32,7 +30,8 @@ describe('BusyDirective', () => {
   });
 
   describe('component creation', () => {
-    it('should create the host component and directive', () => { // COVERAGE_ONLY
+    it('should create the host component and directive', () => {
+      // COVERAGE_ONLY
       expect(component).toBeTruthy();
     });
   });

@@ -51,8 +51,10 @@ describe('WbsCellTemplateComponent', () => {
     await TestBed.configureTestingModule({
       imports: [DxDataGridModule, DxTemplateModule, WbsCellTemplateComponent],
       declarations: [WrapperComponent],
-      providers: [provideNgReflectAttributes(), { provide: HcuiEstimatesApi, useFactory: () => mockEstimatesApi },
-        provideZoneChangeDetection()
+      providers: [
+        provideNgReflectAttributes(),
+        { provide: HcuiEstimatesApi, useFactory: () => mockEstimatesApi },
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });

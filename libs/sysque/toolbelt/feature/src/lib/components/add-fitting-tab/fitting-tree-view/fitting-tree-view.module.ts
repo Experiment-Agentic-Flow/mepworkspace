@@ -11,6 +11,6 @@ import { DxTreeViewModule } from 'devextreme-angular';
   declarations: [FittingTreeViewComponent],
   imports: [CommonModule, DxTreeViewModule],
   exports: [FittingTreeViewComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class FittingTreeViewModule {}

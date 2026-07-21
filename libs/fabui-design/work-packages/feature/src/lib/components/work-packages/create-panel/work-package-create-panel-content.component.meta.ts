@@ -4,7 +4,8 @@ export const meta: ComponentMeta = {
   name: 'Work Package Create Panel Content',
   domain: 'work-packages',
   pattern: 'list-detail',
-  intent: 'Form content for creating and editing Work Packages inside a side panel, including optional model selection for Create + Add 3D flow',
+  intent:
+    'Form content for creating and editing Work Packages inside a side panel, including optional model selection for Create + Add 3D flow',
   personas: ['Workshop Superintendent', 'Project Manager'],
   states: ['form-step', 'model-select-step', 'loading-projects', 'loading-tc-files'],
   primaryAction: 'Create Work Package',
