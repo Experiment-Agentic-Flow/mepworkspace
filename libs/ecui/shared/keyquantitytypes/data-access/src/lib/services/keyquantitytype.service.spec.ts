@@ -11,10 +11,7 @@ describe(KeyQuantityTypeService.name, () => {
   let subject: KeyQuantityTypeService;
   let httpTestingController: HttpTestingController;
 
-  const makeKeyQuantityType = (
-    id: string,
-    name: string = '',
-    datemodified: Date = undefined): KeyQuantityTypeDto => ({
+  const makeKeyQuantityType = (id: string, name: string = '', datemodified: Date = undefined): KeyQuantityTypeDto => ({
     id,
     name: name || `name-${id}`,
     lastModified: datemodified,
@@ -44,7 +41,7 @@ describe(KeyQuantityTypeService.name, () => {
       const costLibrary = [makeKeyQuantityType('1'), makeKeyQuantityType('2', 'name')];
       const results: KeyQuantityTypeDto[][] = [];
 
-      subject.getAllKeyQuantityTypes().subscribe(result => {
+      subject.getAllKeyQuantityTypes().subscribe((result) => {
         results.push(result);
       });
 
@@ -60,7 +57,9 @@ describe(KeyQuantityTypeService.name, () => {
       let error: unknown;
 
       subject.getAllKeyQuantityTypes().subscribe({
-        next: () => { throw new Error('should not emit'); },
+        next: () => {
+          throw new Error('should not emit');
+        },
         error: (err) => (error = err),
       });
 
@@ -76,11 +75,13 @@ describe(KeyQuantityTypeService.name, () => {
       const keyQuantityType = makeKeyQuantityType('1', 'harddelete');
       const results: KeyQuantityTypeDto[] = [];
 
-      subject.hardDeleteKeyQuantityType(keyQuantityType.id).subscribe(result => {
+      subject.hardDeleteKeyQuantityType(keyQuantityType.id).subscribe((result) => {
         results.push(result);
       });
 
-      const testRequest = httpTestingController.expectOne(`${config.costLibraryURI}/keyquantitytypes/${keyQuantityType.id}/hard`);
+      const testRequest = httpTestingController.expectOne(
+        `${config.costLibraryURI}/keyquantitytypes/${keyQuantityType.id}/hard`
+      );
       expect(testRequest.request.method).toEqual('DELETE');
       testRequest.flush(keyQuantityType);
 
@@ -92,7 +93,9 @@ describe(KeyQuantityTypeService.name, () => {
       let error: unknown;
 
       subject.hardDeleteKeyQuantityType('1').subscribe({
-        next: () => { throw new Error('should not emit'); },
+        next: () => {
+          throw new Error('should not emit');
+        },
         error: (err) => (error = err),
       });
 
@@ -103,4 +106,3 @@ describe(KeyQuantityTypeService.name, () => {
     });
   });
 });
-

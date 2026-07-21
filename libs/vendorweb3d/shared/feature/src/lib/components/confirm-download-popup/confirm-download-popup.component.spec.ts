@@ -20,9 +20,7 @@ describe('ConfirmDownloadPopupComponent', () => {
 
     await TestBed.configureTestingModule({
       declarations: [ConfirmDownloadPopupComponent],
-      providers: [{ provide: PopupControlService, useValue: popupControlServiceMock },
-        provideZoneChangeDetection()
-      ],
+      providers: [{ provide: PopupControlService, useValue: popupControlServiceMock }, provideZoneChangeDetection()],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
 

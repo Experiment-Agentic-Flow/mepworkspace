@@ -1,8 +1,6 @@
 import { Injectable, Signal } from '@angular/core';
 import { ContentProvider } from '@hcworkspace/data-models/estimate-models';
-import {
-  TrimbleLibraryContentProvider,
-} from '@hcworkspace/hcui/content-providers/feature';
+import { TrimbleLibraryContentProvider } from '@hcworkspace/hcui/content-providers/feature';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { ItemLibraryContentProvider } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
@@ -22,7 +20,7 @@ export class ContentProviderFactory {
   constructor(
     private estimatesFacade: EstimatesFacade,
     private itemLibraryProvider: ItemLibraryContentProvider,
-    private trimbleLibraryContentProvider: TrimbleLibraryContentProvider,
+    private trimbleLibraryContentProvider: TrimbleLibraryContentProvider
   ) {
     this.contentProviders$ = this.estimatesFacade.selectedEstimate$.pipe(
       filter((estimate) => !!estimate),

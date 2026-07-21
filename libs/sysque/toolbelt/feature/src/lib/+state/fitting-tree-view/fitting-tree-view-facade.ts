@@ -9,7 +9,10 @@ import { BehaviorSubject, Observable } from 'rxjs';
 import { FittingTreeView } from '../../models/fitting-tree-view-vm';
 import { GetResultInformationFromTreeViewFolder } from './fitting-tree-view-actions';
 import { selectTreeViewItems, selectUpdatedTreeViewItem } from './fitting-tree-view-selector';
-import { ADD_FITTING_TAB_FACADE_TOKEN, IAddFittingTabFacade } from '../../../../../../toolbelt/data-access/src/lib/domain/facades-models/add-fitting-tab-facade-interface';
+import {
+  ADD_FITTING_TAB_FACADE_TOKEN,
+  IAddFittingTabFacade,
+} from '../../../../../../toolbelt/data-access/src/lib/domain/facades-models/add-fitting-tab-facade-interface';
 import { LocalStorageService } from '../../../../../../toolbelt/utils/src/lib/local-storage/local-storage.service';
 import { FittingTreeViewState } from './fitting-tree-view-reducer';
 import { FittingTreeViewComponent } from '../../components/add-fitting-tab/fitting-tree-view/fitting-tree-view.component';

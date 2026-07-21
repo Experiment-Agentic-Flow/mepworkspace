@@ -28,7 +28,9 @@ export class LoadFacade {
   voltageDropOptions$ = this.store.pipe(select(LoadSelectors.voltageDropOptions));
   truePowerOptions$ = this.store.pipe(select(LoadSelectors.truePowerOptions));
   voltageDrop$ = this.store.pipe(select(LoadSelectors.voltageDrop));
-  voltageDropLocalMinVoltageDecimalPlacesSignal = this.store.selectSignal(LoadSelectors.voltageDropLocalMinVoltageDecimalPlaces);
+  voltageDropLocalMinVoltageDecimalPlacesSignal = this.store.selectSignal(
+    LoadSelectors.voltageDropLocalMinVoltageDecimalPlaces
+  );
   supplySecondaryV1Actual$ = this.store.pipe(select(LoadSelectors.supplySecondaryV1Actual));
   voltageDropLimitPercentage$ = this.store.pipe(select(LoadSelectors.voltageDropLimitPercentage));
   connectionType$ = this.store.pipe(select(LoadSelectors.connectionType));
@@ -37,7 +39,7 @@ export class LoadFacade {
   hasDetailsValidationErrorsSignal = this.store.selectSignal(LoadSelectors.selectHasDetailsValidationErrors);
   hasConnectionValidationErrorsSignal = this.store.selectSignal(LoadSelectors.selectHasConnectionValidationErrors);
   hasVoltageDropValidationErrorsSignal = this.store.selectSignal(LoadSelectors.selectHasVoltageDropValidationErrors);
-  
+
   inputEnabledSignal = this.store.selectSignal(LoadSelectors.isInputEnabled);
   applying$ = this.store.pipe(select(LoadSelectors.isApplying));
   applyEnabledSignal = this.store.selectSignal(LoadSelectors.isApplyEnabled);
@@ -56,29 +58,37 @@ export class LoadFacade {
     this.store!.dispatch(LoadActions.setLimitPercentage({ limitPercentage: limitPercentage }));
   }
 
-  updateDetailsValidationErrors(isValid: boolean, validationGroup:string, validationName: string): void {
+  updateDetailsValidationErrors(isValid: boolean, validationGroup: string, validationName: string): void {
     this.store.dispatch(
-      LoadActions.validityChecked({ 
-        isValid: isValid, validationSection: 'Details', validationGroup: validationGroup, validationName: validationName })
+      LoadActions.validityChecked({
+        isValid: isValid,
+        validationSection: 'Details',
+        validationGroup: validationGroup,
+        validationName: validationName,
+      })
     );
   }
 
-  updateVoltageDropValidationErrors(isValid: boolean, validationGroup:string, validationName: string): void {
+  updateVoltageDropValidationErrors(isValid: boolean, validationGroup: string, validationName: string): void {
     this.store.dispatch(
-      LoadActions.validityChecked({ 
-        isValid: isValid, validationSection: 'VoltageDrop', validationGroup: validationGroup, validationName: validationName })
+      LoadActions.validityChecked({
+        isValid: isValid,
+        validationSection: 'VoltageDrop',
+        validationGroup: validationGroup,
+        validationName: validationName,
+      })
     );
   }
 
   updateDiversityFactor(diversityFactor: number): void {
     this.store.dispatch(LoadActions.setDiversityFactor({ diversityFactor: diversityFactor }));
   }
-  
-  updateDesignCurrent(designCurrent: number){
+
+  updateDesignCurrent(designCurrent: number) {
     this.store.dispatch(LoadActions.setCurrent({ current: designCurrent }));
   }
 
-  updatePowerFactor(powerFactor: number){
+  updatePowerFactor(powerFactor: number) {
     this.store.dispatch(LoadActions.setPowerFactor({ powerFactor: powerFactor }));
   }
 

@@ -41,9 +41,8 @@ import { GlobalConstants } from '../../constants/global-constants';
   providedIn: 'root',
 })
 export class AnnotationSettingsFacade implements IAnnotationSettingsFacade {
-
   private annotationSettingsLoaded$ = new Subject<void>();
-  
+
   constructor(
     private store: Store,
     private localStorageService: LocalStorageService,
@@ -55,18 +54,18 @@ export class AnnotationSettingsFacade implements IAnnotationSettingsFacade {
   }
 
   public getAnnotationSettings(): Observable<AnnotationSettings> {
-      this.store.dispatch(GetAnnotationSettingsFromXMLFile());
-      this.store.pipe(
+    this.store.dispatch(GetAnnotationSettingsFromXMLFile());
+    this.store
+      .pipe(
         select(selectAnnotationSettings),
-        filter(data => !!data), // Ensure that data is not empty or initial state
+        filter((data) => !!data), // Ensure that data is not empty or initial state
         take(1)
-      ).subscribe(() => {
+      )
+      .subscribe(() => {
         this.annotationSettingsLoaded$.next();
       });
-  
-      return this.annotationSettingsLoaded$.pipe(
-        switchMap(() => this.store.select(selectAnnotationSettings))
-      );
+
+    return this.annotationSettingsLoaded$.pipe(switchMap(() => this.store.select(selectAnnotationSettings)));
   }
 
   public saveAnnotationSettings(annotationSettings: AnnotationSettings): void {
@@ -158,7 +157,11 @@ export class AnnotationSettingsFacade implements IAnnotationSettingsFacade {
     return this.annotationSettingsService.getTagDataFromLocalStorageByTagName(tagName);
   }
 
-  public getDataToLoadByTabAndAnnonationName(tabName: string, annotationName: string, dataSelectionName: string): Annotation {
+  public getDataToLoadByTabAndAnnonationName(
+    tabName: string,
+    annotationName: string,
+    dataSelectionName: string
+  ): Annotation {
     return this.annotationSettingsService.getDataToLoadByTabAndAnnonationName(
       tabName,
       annotationName,

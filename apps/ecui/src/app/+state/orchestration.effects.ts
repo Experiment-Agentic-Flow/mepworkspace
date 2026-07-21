@@ -22,7 +22,7 @@ export class OrchestrationEffects {
   constructor(
     private actions$: Actions,
     private router: Router,
-    private store: Store,
+    private store: Store
   ) {}
 
   fetchFlagsByRegionAndCustomerId$ = createEffect(() =>

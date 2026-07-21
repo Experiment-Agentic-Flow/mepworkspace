@@ -15,24 +15,26 @@ import { HangerSpecificationFamilyInformation } from './hanger-specification-fam
 import { ColorPickerModule } from 'ngx-color-picker';
 import { AlertModule } from '../../../../../../../shared/ui/src/lib/components/alert';
 
-const routes: Routes = [{ path: 'dialog/field-fab-family-information-dialog', component: HangerSpecificationFamilyInformation }];
+const routes: Routes = [
+  { path: 'dialog/field-fab-family-information-dialog', component: HangerSpecificationFamilyInformation },
+];
 
 @NgModule({
   declarations: [HangerSpecificationFamilyInformation],
   imports: [
-    CommonModule, 
+    CommonModule,
     SysquePropertiesListModule,
     SysqueNumberBoxOptionsLineModule,
     SysqueToggleButtonModule,
     SysqueTextBoxDescriptionModule,
-    DxButtonModule, 
+    DxButtonModule,
     DxTabPanelModule,
     AlertModule,
     SysqueContextMenuModule,
     ColorPickerModule,
-    RouterModule.forChild(routes)
+    RouterModule.forChild(routes),
   ],
   exports: [HangerSpecificationFamilyInformation],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class HangerSpecificationFamilyInformationModule {}

@@ -7,7 +7,11 @@ import { of, Subject } from 'rxjs';
 import { DOWNLOAD_HISTORY_EMPTY_STATE, DOWNLOAD_HISTORY_PAGINATED_OBJECT } from '@hcworkspace/vendorweb3d/shared/model';
 import { DownloadFilesService } from '../../../services/download-files/download-files.service';
 import { ImageFallbackDirective } from '../../../directives/image-fallback.directive';
-import { ChallengeService, UserAccessLevelFacade, Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
+import {
+  ChallengeService,
+  UserAccessLevelFacade,
+  Vendorweb3dDownloadFilesFacade,
+} from '@hcworkspace/vendorweb3d/shared/data-access';
 import { Column, OptionChangedEvent, RowClickEvent, SelectionChangedEvent } from 'devextreme/ui/data_grid';
 
 describe('HistoryFilesComponent', () => {
@@ -32,22 +36,22 @@ describe('HistoryFilesComponent', () => {
     downloadHistoryList$: of(DOWNLOAD_HISTORY_EMPTY_STATE),
   };
 
-   const mockUserAccessLevelFacade = {
+  const mockUserAccessLevelFacade = {
     hasBasicAccess$: new Subject<boolean>(),
   };
 
   const rowClickEvent: RowClickEvent = {
-    component: {} as RowClickEvent['component'], 
-    element: document.createElement('div'), 
-    model: {}, 
-    data: { id: '1' }, 
-    key: '1', 
+    component: {} as RowClickEvent['component'],
+    element: document.createElement('div'),
+    model: {},
+    data: { id: '1' },
+    key: '1',
     values: [],
-    rowIndex: 0, 
-    columns: [] as Column[], 
-    rowType: 'data', 
+    rowIndex: 0,
+    columns: [] as Column[],
+    rowType: 'data',
     rowElement: document.createElement('tr'),
-    handled: false, 
+    handled: false,
   };
 
   beforeEach(async () => {
@@ -59,7 +63,7 @@ describe('HistoryFilesComponent', () => {
         { provide: Vendorweb3dDownloadFilesFacade, useFactory: () => downloadFilesFacadeMock },
         { provide: UserAccessLevelFacade, useValue: mockUserAccessLevelFacade },
         { provide: ChallengeService, useFactory: () => {} },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 
@@ -83,7 +87,7 @@ describe('HistoryFilesComponent', () => {
       model: {},
       selectedRowsData: [DOWNLOAD_HISTORY_PAGINATED_OBJECT.items[0]],
       selectedRowKeys: [],
-      currentSelectedRowKeys: [], 
+      currentSelectedRowKeys: [],
       currentDeselectedRowKeys: [],
     };
     component.onSelectionChanged(event);

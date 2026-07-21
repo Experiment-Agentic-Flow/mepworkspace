@@ -60,7 +60,7 @@ describe('DetachedGraphicalTakeoffToolbarComponent', () => {
         { provide: ToolbarButtonsConfig, useValue: toolbarButtonsConfig },
         { provide: SharedGraphicalTakeoffFeatures, useValue: sharedGraphicalTakeoffFeatures },
         { provide: StateService, useValue: stateService },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });

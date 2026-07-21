@@ -20,14 +20,14 @@ describe('SyncOrderService', () => {
       city: 'city-test',
       country: 'country-test',
       stateProvince: 'state-test',
-      postalCode: 'postal-code-test'
+      postalCode: 'postal-code-test',
     } as CivicAddress;
 
     mockErpSync = {
       glCode: 'gl-code',
       vendorCode: 'vendor-code',
-      erpJobCode: 'erp-job-code'
-    } as ErpSync
+      erpJobCode: 'erp-job-code',
+    } as ErpSync;
 
     mockOrder = {
       accountNumber: 'account-no-1',
@@ -46,7 +46,7 @@ describe('SyncOrderService', () => {
       supplierName: 'supplier-name-1',
       totalCost: 1000,
       totalQuantity: 10,
-      erpSync: mockErpSync
+      erpSync: mockErpSync,
     } as OrderResponse;
 
     mockOrderLineViews = [
@@ -64,8 +64,8 @@ describe('SyncOrderService', () => {
           unitPrice: 10,
           uomQuantity: 1,
           quantity: 10,
-          totalPrice: 100
-        }
+          totalPrice: 100,
+        },
       },
       {
         bomLineId: 'bom-line-id-1',
@@ -81,8 +81,8 @@ describe('SyncOrderService', () => {
           unitPrice: 10,
           uomQuantity: 100,
           quantity: 10,
-           totalPrice: 100
-        }
+          totalPrice: 100,
+        },
       },
       {
         bomLineId: 'bom-line-id-1',
@@ -98,20 +98,23 @@ describe('SyncOrderService', () => {
           unitPrice: 10,
           uomQuantity: 1000,
           quantity: 10,
-          totalPrice: 100
-        }
+          totalPrice: 100,
+        },
       },
     ] as OrderLineResponse[];
 
     mockSessionToken = {
       uuid: 'uuid-test',
       name: 'name-test',
-      email: 'email-test'
-    } as SessionToken
+      email: 'email-test',
+    } as SessionToken;
 
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [SyncOrderService, { provide: CONTRACTOR_INTEGRATION_BASE_URI, useFactory: () => 'http://contractor-integration' }]
+      providers: [
+        SyncOrderService,
+        { provide: CONTRACTOR_INTEGRATION_BASE_URI, useFactory: () => 'http://contractor-integration' },
+      ],
     });
   });
 
@@ -154,7 +157,7 @@ describe('SyncOrderService', () => {
         city: null,
         country: null,
         postalCode: null,
-        stateProvince: null
+        stateProvince: null,
       };
       mockOrder.contactEmails = null;
 

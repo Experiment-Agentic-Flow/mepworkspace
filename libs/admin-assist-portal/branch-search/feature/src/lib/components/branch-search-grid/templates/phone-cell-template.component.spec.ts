@@ -15,17 +15,13 @@ class MockPhoneNumberFormatPipe implements PipeTransform {
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
-    <dxi-data-grid-column
-      dataField="phones"
-      caption="Phone"
-      cellTemplate="phoneTemplate"
-    ></dxi-data-grid-column>
+    <dxi-data-grid-column dataField="phones" caption="Phone" cellTemplate="phoneTemplate"></dxi-data-grid-column>
     <mep-phone-cell-template
       [extensionMethods]="extensionMethods"
       [isGroupingApplied]="isGroupingApplied"
     ></mep-phone-cell-template>
   </dx-data-grid>`,
-  standalone: false
+  standalone: false,
 })
 class WrapperComponent {
   dataSource = [
@@ -36,8 +32,8 @@ class WrapperComponent {
           countryCode: '+1',
           areaCode: '123',
           extension: '101',
-          phoneNumber: '4567890'
-        }
+          phoneNumber: '4567890',
+        },
       ] as Phone[],
     },
   ];
@@ -46,15 +42,13 @@ class WrapperComponent {
 }
 
 describe('PhoneCellTemplateComponent', () => {
-  beforeEach(
-    waitForAsync(() => {
-      TestBed.configureTestingModule({
-        imports: [DxDataGridModule, DxTemplateModule, MockPhoneNumberFormatPipe],
-        declarations: [WrapperComponent, PhoneCellTemplateComponent],
-        schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA]
-      }).compileComponents();
-    })
-  );
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      imports: [DxDataGridModule, DxTemplateModule, MockPhoneNumberFormatPipe],
+      declarations: [WrapperComponent, PhoneCellTemplateComponent],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA],
+    }).compileComponents();
+  }));
 
   it('should create', () => {
     const fixture = TestBed.createComponent(WrapperComponent);
@@ -86,12 +80,12 @@ describe('PhoneCellTemplateComponent', () => {
 
   it('should handle no phones gracefully', fakeAsync(() => {
     const fixture = TestBed.createComponent(WrapperComponent);
-    const component = fixture.componentInstance;  
+    const component = fixture.componentInstance;
     component.dataSource[0].phones = [];
 
     fixture.detectChanges();
-    tick(100);  
-    
+    tick(100);
+
     const phoneSpan = fixture.debugElement.nativeElement.querySelector('#phone0') as HTMLSpanElement;
     expect(phoneSpan).toBeNull();
   }));
@@ -109,15 +103,13 @@ describe('PhoneCellTemplateComponent', () => {
     const fixture = TestBed.createComponent(WrapperComponent);
     const component = fixture.componentInstance;
 
-    component.dataSource[0].phones.push(
-      {
-        phoneType: 'Mobile',
-        countryCode: '+1',
-        areaCode: '123',
-        extension: '102',
-        phoneNumber: '4567891'
-      }
-    );
+    component.dataSource[0].phones.push({
+      phoneType: 'Mobile',
+      countryCode: '+1',
+      areaCode: '123',
+      extension: '102',
+      phoneNumber: '4567891',
+    });
 
     fixture.detectChanges();
     tick(100);

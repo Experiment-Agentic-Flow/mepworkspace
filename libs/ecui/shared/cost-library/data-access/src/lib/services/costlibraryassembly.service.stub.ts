@@ -4,13 +4,13 @@ import { CrudServiceStub } from '@hcworkspace/ecui/utils-common';
 
 export class CostLibraryAssemblyServiceStub extends CrudServiceStub {
   static provide() {
-    return { provide: CostLibraryAssemblyService, useFactory: () => new CostLibraryAssemblyServiceStub() }
+    return { provide: CostLibraryAssemblyService, useFactory: () => new CostLibraryAssemblyServiceStub() };
   }
 
   getAssemblies() {
-    return of([])
+    return of([]);
   }
   deleteImage(formData) {
-    return of(false)
-  };
+    return of(false);
+  }
 }

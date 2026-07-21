@@ -57,11 +57,13 @@ describe('App Reducer', () => {
       'orchestration',
       'applicationSettings',
       'terms',
-      'feature-flags'
+      'feature-flags',
     ].forEach((value) =>
       it(`should call rehydrateApplicationState when actionType is storage and payload is ${value}`, () => {
         const reducer = (state, action) => state;
-        const rehydrateSpy = jest.spyOn(localStorage, 'rehydrateApplicationState').mockReturnValue({ [value]: { rehydratedProp: 'value' } });
+        const rehydrateSpy = jest
+          .spyOn(localStorage, 'rehydrateApplicationState')
+          .mockReturnValue({ [value]: { rehydratedProp: 'value' } });
 
         const originalState = { test: 1234, [value]: { existingProp: 'original' } };
         const action = new Storage(value);
@@ -77,7 +79,9 @@ describe('App Reducer', () => {
       const reducer = (state, action) => state;
       const knownKey = 'mepauthenticate';
       const rehydratedSlice = { token: 'new-token' };
-      const rehydrateSpy = jest.spyOn(localStorage, 'rehydrateApplicationState').mockReturnValue({ [knownKey]: rehydratedSlice });
+      const rehydrateSpy = jest
+        .spyOn(localStorage, 'rehydrateApplicationState')
+        .mockReturnValue({ [knownKey]: rehydratedSlice });
 
       const originalState = { [knownKey]: { token: 'old-token', userId: 42 } };
       const action = new Storage(knownKey);

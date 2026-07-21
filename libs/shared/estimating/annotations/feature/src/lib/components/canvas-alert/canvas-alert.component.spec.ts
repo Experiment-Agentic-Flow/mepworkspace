@@ -11,9 +11,7 @@ describe('CanvasAlertComponent', () => {
     await TestBed.configureTestingModule({
       imports: [CommonModule],
       declarations: [],
-      providers: [
-        provideZoneChangeDetection()
-      ],
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 

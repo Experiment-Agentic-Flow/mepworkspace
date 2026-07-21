@@ -6,9 +6,7 @@ export const PROTOTYPE_WP_DATE_ANCHOR = new Date('2026-05-20T00:00:00.000Z');
 const MS_PER_UTC_DAY = 86_400_000;
 
 function utcDayNumber(date: Date): number {
-  return Math.floor(
-    Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()) / MS_PER_UTC_DAY
-  );
+  return Math.floor(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()) / MS_PER_UTC_DAY);
 }
 
 /** Calendar-day offset from the prototype anchor to the reference date (default: today). */
@@ -45,10 +43,7 @@ export function shiftFabWorkPackageDates(wp: IFabItem, referenceDate = new Date(
 }
 
 /** Shift all work-package dates on a model seed registry entry (assemblies unchanged). */
-export function shiftModelWpSeedDates<T extends { workPackages: IFabItem[] }>(
-  seed: T,
-  referenceDate = new Date()
-): T {
+export function shiftModelWpSeedDates<T extends { workPackages: IFabItem[] }>(seed: T, referenceDate = new Date()): T {
   return {
     ...seed,
     workPackages: seed.workPackages.map((wp) => shiftFabWorkPackageDates(wp, referenceDate)),

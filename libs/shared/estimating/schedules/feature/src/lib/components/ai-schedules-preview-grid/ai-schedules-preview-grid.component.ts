@@ -76,7 +76,7 @@ export class AiSchedulesPreviewGridComponent implements OnInit {
       const newKey = change.data.key;
       const scheduleId = this.schedule()?.id;
 
-      if(newKey && designationId && scheduleId) {
+      if (newKey && designationId && scheduleId) {
         this.isSpinnerVisible = true;
         this.schedulesFacade.aiDesignationsKeyChanged(scheduleId, designationId, newKey);
       }

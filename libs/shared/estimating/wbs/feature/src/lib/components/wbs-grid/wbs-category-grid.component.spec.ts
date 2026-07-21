@@ -23,9 +23,7 @@ describe('WbsCategoryGridComponent', () => {
     await TestBed.configureTestingModule({
       imports: [WbsCategoryGridComponent],
       declarations: [],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
     TestBed.overrideComponent(WbsCategoryGridComponent, {
       set: {

@@ -21,7 +21,7 @@ import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
   selector: 'mep-breakdrawing',
   templateUrl: './breakdrawing.component.html',
   styleUrls: ['./breakdrawing.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class BreakdrawingComponent implements OnInit, OnDestroy {
   @Output() drawingBreakdownsChanged: EventEmitter<Breakdown[]> = new EventEmitter();
@@ -44,7 +44,7 @@ export class BreakdrawingComponent implements OnInit, OnDestroy {
     private closeoutFacade: CloseoutFacade,
     private translocoService: TranslocoService,
     private drawingsApi: DrawingsApi,
-    private hcuiEstimatesApi: HcuiEstimatesApi,
+    private hcuiEstimatesApi: HcuiEstimatesApi
   ) {}
 
   ngOnInit() {

@@ -6,10 +6,10 @@ import { PopupTypes } from '../../../enums/popup-types.enum';
 import { DefaultPopupTitleComponent } from './default-popup-title/default-popup-title.component';
 
 @Component({
-    selector: 'mep-default-popup',
-    templateUrl: './default-popup.component.html',
-    styleUrl: './default-popup.component.scss',
-    standalone: false
+  selector: 'mep-default-popup',
+  templateUrl: './default-popup.component.html',
+  styleUrl: './default-popup.component.scss',
+  standalone: false,
 })
 export class DefaultPopupComponent implements OnInit, OnChanges {
   @Input() id: string;
@@ -41,8 +41,22 @@ export class DefaultPopupComponent implements OnInit, OnChanges {
       this.popupControlService.showIndustrySwitcherPopup,
     ]).pipe(
       map(
-        ([showProjectPopup, showInfoPopup, showFiltersPopup, showProductPopup, showQuickSearchPopup, showPurchaseListPopup, showIndustrySwitcherPopup]) =>
-          showProjectPopup || showInfoPopup || showFiltersPopup || showProductPopup || showQuickSearchPopup || showPurchaseListPopup || showIndustrySwitcherPopup
+        ([
+          showProjectPopup,
+          showInfoPopup,
+          showFiltersPopup,
+          showProductPopup,
+          showQuickSearchPopup,
+          showPurchaseListPopup,
+          showIndustrySwitcherPopup,
+        ]) =>
+          showProjectPopup ||
+          showInfoPopup ||
+          showFiltersPopup ||
+          showProductPopup ||
+          showQuickSearchPopup ||
+          showPurchaseListPopup ||
+          showIndustrySwitcherPopup
       )
     );
     this.setTitleHeight();

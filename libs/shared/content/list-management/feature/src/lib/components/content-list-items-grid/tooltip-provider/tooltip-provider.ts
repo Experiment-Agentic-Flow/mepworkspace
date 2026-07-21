@@ -20,8 +20,8 @@ export class TooltipProvider {
     const key = isListReadonly()
       ? 'itemReadonlyTooltip'
       : !selectedItemId() && !isNewRowActive
-      ? 'deleteItemTooltipDisabled'
-      : 'deleteItemTooltip';
+        ? 'deleteItemTooltipDisabled'
+        : 'deleteItemTooltip';
     return this.getTooltip(key);
   }
 

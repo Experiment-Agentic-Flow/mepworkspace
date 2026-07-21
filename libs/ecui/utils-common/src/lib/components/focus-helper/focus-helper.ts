@@ -13,7 +13,7 @@ export class FocusHelper {
   private _pendingIsSelect: boolean;
 
   constructor() {
-    this._pendingFocusId = "";
+    this._pendingFocusId = '';
     this._pendingFocusElement = undefined;
     this._pendingIsSelect = false;
   }
@@ -28,7 +28,7 @@ export class FocusHelper {
       const id = this._pendingFocusId;
 
       // clear out to show that  we handled this
-      this._pendingFocusId = "";
+      this._pendingFocusId = '';
       this._pendingFocusElement = undefined;
 
       const element = document.getElementById(id);
@@ -38,7 +38,7 @@ export class FocusHelper {
 
       // clear out to show that  we handled this
       this._pendingFocusElement = undefined;
-      this._pendingFocusId = "";
+      this._pendingFocusId = '';
 
       this.setFocusOnElement(element);
     }
@@ -52,13 +52,13 @@ export class FocusHelper {
         if (doSelect) {
           const inputElement = element;
           if (inputElement instanceof HTMLInputElement || inputElement instanceof HTMLTextAreaElement) {
-            inputElement.setSelectionRange(0, inputElement.value.length, "forward");
+            inputElement.setSelectionRange(0, inputElement.value.length, 'forward');
           }
         }
 
         if (element instanceof HTMLElement) {
           element.focus();
-          element.scrollIntoView({block: "nearest", inline: "nearest"});
+          element.scrollIntoView({ block: 'nearest', inline: 'nearest' });
         }
       }, 0);
     }
@@ -91,7 +91,7 @@ export class FocusHelper {
 
   public requestFocusOnElement(element: HTMLElement): HTMLElement {
     const pendingFocusElement = this._pendingFocusElement;
-    this._pendingFocusId = "";
+    this._pendingFocusId = '';
     this._pendingFocusElement = element;
     this._pendingIsSelect = false;
 
@@ -100,7 +100,7 @@ export class FocusHelper {
 
   public requestFocusAndSelectOnElement(element: HTMLElement): HTMLElement {
     const pendingFocusElement = this._pendingFocusElement;
-    this._pendingFocusId = "";
+    this._pendingFocusId = '';
     this._pendingFocusElement = element;
     this._pendingIsSelect = true;
 
@@ -111,7 +111,7 @@ export class FocusHelper {
     setTimeout(() => {
       const elem = document.getElementById(id) as HTMLInputElement;
       if (elem) {
-        elem.focus()
+        elem.focus();
       }
     }, delay);
   }

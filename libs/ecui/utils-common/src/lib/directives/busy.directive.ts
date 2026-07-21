@@ -2,11 +2,13 @@ import { Directive, Input, Renderer2, ElementRef, OnChanges, SimpleChanges } fro
 
 @Directive({ selector: '[mepBusy]' })
 export class BusyDirective implements OnChanges {
-  constructor(elementRef: ElementRef, private renderer: Renderer2) {
+  constructor(
+    elementRef: ElementRef,
+    private renderer: Renderer2
+  ) {
     this.background = renderer.createElement('div');
     renderer.setAttribute(this.background, 'data-test', 'mep-busy-background');
     renderer.setAttribute(this.background, 'class', 'mep-busy-background');
-
 
     this.spinner = renderer.createElement('div');
     renderer.setAttribute(this.spinner, 'data-test', 'mep-busy-spinner');
@@ -27,7 +29,6 @@ export class BusyDirective implements OnChanges {
   @Input() mepBusyPosition: 'centre' | 'top' = 'centre';
 
   ngOnChanges(changes: SimpleChanges) {
-
     if (changes['mepBusy']) {
       const display = changes['mepBusy'].currentValue ? 'block' : 'none';
       this.renderer.setStyle(this.background, 'display', display);
@@ -64,7 +65,7 @@ export class BusyDirective implements OnChanges {
 
   private setSpinnerPosition(position: 'centre' | 'top') {
     let positionY: string;
-    const positionX = '50%'
+    const positionX = '50%';
 
     switch (position) {
       case 'centre':

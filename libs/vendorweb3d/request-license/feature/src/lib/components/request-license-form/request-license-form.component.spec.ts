@@ -45,7 +45,7 @@ describe('RequestLicenseFormComponent', () => {
         { provide: MepAuthenticateFacade, useValue: authFacadeMock },
         { provide: RequestLicenseService, useValue: requestLicenseServiceMock },
         { provide: Vendorweb3dRequestLicenseFacade, useValue: requestLicenseFacadeStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();

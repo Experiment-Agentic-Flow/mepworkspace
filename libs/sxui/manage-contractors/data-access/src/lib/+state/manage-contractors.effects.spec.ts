@@ -15,7 +15,7 @@ import {
   Relationship,
   RelationshipResponse,
   RelationshipStatusEnum,
-  UpdateRelationshipDetailsRequest
+  UpdateRelationshipDetailsRequest,
 } from '@hcworkspace/sxui/manage-contractors/model';
 import { AddressResponse } from 'libs/sxui/manage-contractors/model/src/lib/models/address-response.model';
 import { ContractorSummary } from 'libs/sxui/manage-contractors/model/src/lib/models/contractor-summary.model';
@@ -32,8 +32,6 @@ import { HttpEventType, HttpResponse } from '@angular/common/http';
 import { DistributorFilesService } from '../services/distributor-files.service';
 
 describe('ManageContractorsEffects', () => {
-
-
   let actions$: ReplaySubject<any>;
   let mockDistributorSummary: DistributorSummary;
   let mockContractorSummary: ContractorSummary;
@@ -58,21 +56,20 @@ describe('ManageContractorsEffects', () => {
   const mockUpdateRelationshipOperation: UpdateRelationshipDetailsRequest = {
     op: '/add',
     path: '/status',
-    value: RelationshipStatusEnum.Approved
+    value: RelationshipStatusEnum.Approved,
   };
 
   beforeEach(() => {
-
     mockDistributorSummary = {
       id: '1',
       name: 'distributorTestName',
-      url: 'distributorTestUrl'
+      url: 'distributorTestUrl',
     } as DistributorSummary;
 
     mockContractorSummary = {
       id: '2',
       name: 'contractorTestName',
-      url: 'contractorTestUrl'
+      url: 'contractorTestUrl',
     } as ContractorSummary;
 
     mockRelationshipResponse = {
@@ -81,7 +78,7 @@ describe('ManageContractorsEffects', () => {
       contractor: mockContractorSummary,
       status: 'pending',
       statusUtc: '2020-10-10',
-      details: []
+      details: [],
     } as RelationshipResponse;
 
     mockRelationship = {
@@ -90,7 +87,7 @@ describe('ManageContractorsEffects', () => {
       orderingEnabled: false,
       accountNumber: 12314,
       priceColumn: '100',
-      contractorPointOfContact: '12'
+      contractorPointOfContact: '12',
     } as Relationship;
 
     mockRelationships = {
@@ -99,7 +96,7 @@ describe('ManageContractorsEffects', () => {
       totalPages: 1,
       totalItems: 1,
       pageNumber: 1,
-      pageSize: 100
+      pageSize: 100,
     } as Paginated<Relationship>;
 
     mockPriceColumns = {
@@ -108,7 +105,7 @@ describe('ManageContractorsEffects', () => {
       totalPages: 1,
       totalItems: 1,
       pageNumber: 1,
-      pageSize: 100
+      pageSize: 100,
     } as Paginated<string>;
 
     mockAddressResponse = {
@@ -117,7 +114,7 @@ describe('ManageContractorsEffects', () => {
       city: 'city-test',
       country: 'country-test',
       stateProvince: 'state-test',
-      postalCode: 'postal-code-test'
+      postalCode: 'postal-code-test',
     } as AddressResponse;
 
     mockDistributorResponse = {
@@ -125,8 +122,7 @@ describe('ManageContractorsEffects', () => {
       name: 'distributorTestName',
       branchName: 'distributorBranchName',
       phone: '834848309',
-      address: mockAddressResponse
-
+      address: mockAddressResponse,
     } as DistributorResponse;
 
     mockDistributors = {
@@ -135,7 +131,7 @@ describe('ManageContractorsEffects', () => {
       totalPages: 1,
       totalItems: 1,
       pageNumber: 1,
-      pageSize: 100
+      pageSize: 100,
     } as Paginated<DistributorResponse>;
 
     mockDistributorContactUser = { id: 1, name: 'distributorUserTestName' };
@@ -145,14 +141,14 @@ describe('ManageContractorsEffects', () => {
       notificationFlag: true,
       attachmentFlag: true,
       id: 1,
-      imageSrc: '/assets/images/profile.svg'
+      imageSrc: '/assets/images/profile.svg',
     };
 
     mockDistributorContact = {
       attachAnalysisToNotification: true,
       id: 'test1',
       notifyOfRequests: true,
-      distributorUser: mockDistributorContactUser
+      distributorUser: mockDistributorContactUser,
     };
 
     mockDistributorUsersResponse = {
@@ -161,7 +157,7 @@ describe('ManageContractorsEffects', () => {
       totalPages: 1,
       totalItems: 1,
       pageNumber: 1,
-      pageSize: 100
+      pageSize: 100,
     };
 
     mockDistributorContactsResponse = {
@@ -170,49 +166,49 @@ describe('ManageContractorsEffects', () => {
       totalPages: 1,
       totalItems: 1,
       pageNumber: 1,
-      pageSize: 100
+      pageSize: 100,
     };
 
     mockContractorResponse = {
       id: '10',
       name: 'contractorTestName',
       phone: '2134232-322',
-      address: mockAddressResponse
+      address: mockAddressResponse,
     } as ContractorResponse;
 
     mockContactResponse = {
       userId: '10',
       name: 'testUser',
       contractor: mockContractorResponse,
-      email: 'something@gmail.com'
+      email: 'something@gmail.com',
     } as ContactResponse;
 
     mockContactResponseItem = {
       identifier: '10',
-      item: mockContactResponse
+      item: mockContactResponse,
     } as ContactResponseItem;
 
     mockContractorDetails = {
       requestCount: 1,
       missingCount: 0,
       itemCount: 1,
-      items: [mockContactResponseItem]
+      items: [mockContactResponseItem],
     } as BatchResponse<ContactResponseItem>;
 
     const relatinhipManagerServiceStub = MockService(RelationshipManagerService, {
-      getRelationships: () => EMPTY
+      getRelationships: () => EMPTY,
     });
 
     const contractorServiceStub = MockService(ContractorService, {
-      getContractorDetails: () => EMPTY
+      getContractorDetails: () => EMPTY,
     });
 
     const distributorServiceStub = MockService(DistributorService, {
-      getBranches: () => EMPTY
+      getBranches: () => EMPTY,
     });
 
     const distributorFilesServiceStub = MockService(DistributorFilesService, {
-      getPriceColumns: () => EMPTY
+      getPriceColumns: () => EMPTY,
     });
 
     actions$ = new ReplaySubject(1);
@@ -224,11 +220,10 @@ describe('ManageContractorsEffects', () => {
         { provide: ContractorService, useFactory: () => contractorServiceStub },
         { provide: DistributorFilesService, useFactory: () => distributorFilesServiceStub },
 
-        provideMockActions(() => actions$)
-      ]
+        provideMockActions(() => actions$),
+      ],
     });
   });
-
 
   describe('getAllRelationships$', () => {
     it('should return all relationships with success', () => {
@@ -239,14 +234,16 @@ describe('ManageContractorsEffects', () => {
       const emits = [];
       effects.getAllRelationships$.subscribe((result) => emits.push(result));
 
-      actions$.next(
-        ManageContractorsActions.loadAllRelationships(
-          request
-        )
-      );
+      actions$.next(ManageContractorsActions.loadAllRelationships(request));
 
-      expect(emits[0]).toEqual(ManageContractorsActions.loadAllRelationshipsSuccess({ relationships: mockRelationships }));
-      expect(relationshipManagerService.getRelationships).toHaveBeenCalledWith(request.pageNumber, request.pageSize, request.distributorIds);
+      expect(emits[0]).toEqual(
+        ManageContractorsActions.loadAllRelationshipsSuccess({ relationships: mockRelationships })
+      );
+      expect(relationshipManagerService.getRelationships).toHaveBeenCalledWith(
+        request.pageNumber,
+        request.pageSize,
+        request.distributorIds
+      );
     });
 
     it('should return a load relationships failure', () => {
@@ -257,13 +254,8 @@ describe('ManageContractorsEffects', () => {
       const emits = [];
       effects.getAllRelationships$.subscribe((result) => emits.push(result));
 
-      actions$.next(
-        ManageContractorsActions.loadAllRelationships(
-          request
-        )
-      );
+      actions$.next(ManageContractorsActions.loadAllRelationships(request));
       expect(emits[0]).toEqual(ManageContractorsActions.loadAllRelationshipsFailure());
-
     });
   });
 
@@ -276,13 +268,11 @@ describe('ManageContractorsEffects', () => {
       const emits = [];
       effects.getDistributorBranches$.subscribe((result) => emits.push(result));
 
-      actions$.next(
-        ManageContractorsActions.loadDistributorBranches(
-          request
-        )
-      );
+      actions$.next(ManageContractorsActions.loadDistributorBranches(request));
 
-      expect(emits[0]).toEqual(ManageContractorsActions.loadDistributorBranchesSuccess({ distributorBranches: mockDistributors }));
+      expect(emits[0]).toEqual(
+        ManageContractorsActions.loadDistributorBranchesSuccess({ distributorBranches: mockDistributors })
+      );
       expect(distributorService.getBranches).toHaveBeenCalledWith(request.pageNumber, request.pageSize);
     });
 
@@ -294,11 +284,7 @@ describe('ManageContractorsEffects', () => {
       const emits = [];
       effects.getDistributorBranches$.subscribe((result) => emits.push(result));
 
-      actions$.next(
-        ManageContractorsActions.loadDistributorBranches(
-          request
-        )
-      );
+      actions$.next(ManageContractorsActions.loadDistributorBranches(request));
 
       expect(emits[0]).toEqual(ManageContractorsActions.loadDistributorBranchesFailure());
     });
@@ -313,13 +299,11 @@ describe('ManageContractorsEffects', () => {
       const emits = [];
       effects.getContractorDetails$.subscribe((result) => emits.push(result));
 
-      actions$.next(
-        ManageContractorsActions.loadContractorDetails(
-          request
-        )
-      );
+      actions$.next(ManageContractorsActions.loadContractorDetails(request));
 
-      expect(emits[0]).toEqual(ManageContractorsActions.loadContractorDetailsSuccess({ contractorDetails: mockContractorDetails }));
+      expect(emits[0]).toEqual(
+        ManageContractorsActions.loadContractorDetailsSuccess({ contractorDetails: mockContractorDetails })
+      );
       expect(contractorService.getContractorDetails).toHaveBeenCalledWith(request.contractorIds);
     });
 
@@ -331,11 +315,7 @@ describe('ManageContractorsEffects', () => {
       const emits = [];
       effects.getContractorDetails$.subscribe((result) => emits.push(result));
 
-      actions$.next(
-        ManageContractorsActions.loadContractorDetails(
-          request
-        )
-      );
+      actions$.next(ManageContractorsActions.loadContractorDetails(request));
 
       expect(emits[0]).toEqual(ManageContractorsActions.loadContractorDetailsFailure());
     });
@@ -351,7 +331,7 @@ describe('ManageContractorsEffects', () => {
         status: 204,
         statusText: 'No Content',
         ok: true,
-        type: HttpEventType.Response
+        type: HttpEventType.Response,
       } as HttpResponse<Object>;
 
       spyOn(relationshipManagerService, 'updateRelationship').and.returnValue(of(response));
@@ -359,14 +339,13 @@ describe('ManageContractorsEffects', () => {
       const emits = [];
       effects.updateRelationshipDetails$.subscribe((result) => emits.push(result));
 
-      actions$.next(
-        ManageContractorsActions.updatedRelationshipDetails(
-          request
-        )
-      );
+      actions$.next(ManageContractorsActions.updatedRelationshipDetails(request));
 
       expect(emits[0]).toEqual(ManageContractorsActions.updatedRelationshipDetailsSuccess());
-      expect(relationshipManagerService.updateRelationship).toHaveBeenCalledWith(request.relationshipId, request.operations);
+      expect(relationshipManagerService.updateRelationship).toHaveBeenCalledWith(
+        request.relationshipId,
+        request.operations
+      );
     });
 
     it('should return a load relationships failure', () => {
@@ -377,14 +356,13 @@ describe('ManageContractorsEffects', () => {
       const emits = [];
       effects.updateRelationshipDetails$.subscribe((result) => emits.push(result));
 
-      actions$.next(
-        ManageContractorsActions.updatedRelationshipDetails(
-          request
-        )
-      );
+      actions$.next(ManageContractorsActions.updatedRelationshipDetails(request));
 
       expect(emits[0]).toEqual(ManageContractorsActions.updatedRelationshipDetailsFailure());
-      expect(relationshipManagerService.updateRelationship).toHaveBeenCalledWith(request.relationshipId, request.operations);
+      expect(relationshipManagerService.updateRelationship).toHaveBeenCalledWith(
+        request.relationshipId,
+        request.operations
+      );
     });
 
     it('should edit relationship details with  success', () => {
@@ -394,7 +372,7 @@ describe('ManageContractorsEffects', () => {
         status: 401,
         statusText: 'Unauthorized',
         ok: true,
-        type: HttpEventType.Response
+        type: HttpEventType.Response,
       } as HttpResponse<Object>;
 
       spyOn(relationshipManagerService, 'updateRelationship').and.returnValue(of(response));
@@ -402,11 +380,7 @@ describe('ManageContractorsEffects', () => {
       const emits = [];
       effects.updateRelationshipDetails$.subscribe((result) => emits.push(result));
 
-      actions$.next(
-        ManageContractorsActions.updatedRelationshipDetails(
-          request
-        )
-      );
+      actions$.next(ManageContractorsActions.updatedRelationshipDetails(request));
 
       expect(emits[0]).toEqual(ManageContractorsActions.updatedRelationshipDetailsFailure());
     });
@@ -418,20 +392,18 @@ describe('ManageContractorsEffects', () => {
       const distributorFilesService = TestBed.inject(DistributorFilesService);
       const response = {
         status: 200,
-        body: mockPriceColumns
+        body: mockPriceColumns,
       } as HttpResponse<Paginated<string>>;
 
-      spyOn(distributorFilesService, 'getPriceColumns').withArgs(request.pageNumber, request.pageSize).and.returnValue(of(response));
+      spyOn(distributorFilesService, 'getPriceColumns')
+        .withArgs(request.pageNumber, request.pageSize)
+        .and.returnValue(of(response));
 
       const effects = TestBed.inject(ManageContractorsEffects);
       const emits = [];
       effects.getPriceColumns$.subscribe((result) => emits.push(result));
 
-      actions$.next(
-        ManageContractorsActions.loadPriceColumns(
-          request
-        )
-      );
+      actions$.next(ManageContractorsActions.loadPriceColumns(request));
 
       expect(emits[0]).toEqual(ManageContractorsActions.loadPriceColumnsSuccess({ priceColumns: mockPriceColumns }));
     });
@@ -444,20 +416,18 @@ describe('ManageContractorsEffects', () => {
         statusText: 'No Content',
         ok: true,
         type: HttpEventType.Response,
-        body: mockPriceColumns
+        body: mockPriceColumns,
       } as HttpResponse<Paginated<string>>;
 
-      spyOn(distributorFilesService, 'getPriceColumns').withArgs(request.pageNumber, request.pageSize).and.returnValue(of(response));
+      spyOn(distributorFilesService, 'getPriceColumns')
+        .withArgs(request.pageNumber, request.pageSize)
+        .and.returnValue(of(response));
 
       const effects = TestBed.inject(ManageContractorsEffects);
       const emits = [];
       effects.getPriceColumns$.subscribe((result) => emits.push(result));
 
-      actions$.next(
-        ManageContractorsActions.loadPriceColumns(
-          request
-        )
-      );
+      actions$.next(ManageContractorsActions.loadPriceColumns(request));
 
       expect(emits[0]).toEqual(ManageContractorsActions.loadPriceColumnsSuccess({ priceColumns: mockPriceColumns }));
     });
@@ -470,11 +440,7 @@ describe('ManageContractorsEffects', () => {
       const emits = [];
       effects.getPriceColumns$.subscribe((result) => emits.push(result));
 
-      actions$.next(
-        ManageContractorsActions.loadPriceColumns(
-          request
-        )
-      );
+      actions$.next(ManageContractorsActions.loadPriceColumns(request));
 
       expect(emits[0]).toEqual(ManageContractorsActions.loadPriceColumnsFailure());
     });
@@ -483,20 +449,20 @@ describe('ManageContractorsEffects', () => {
   describe('triggerLoadGetPrices$', () => {
     it('should trigger load get prices on edit relationship dialog open', () => {
       const editPopupRequest = <EditPopupRequest>{
-        flag: true
+        flag: true,
       };
       const request = { pageNumber: 1, pageSize: 100 };
       const effects = TestBed.inject(ManageContractorsEffects);
       const emits = [];
       effects.triggerLoadGetPrices$.subscribe((result) => emits.push(result));
-      actions$.next(
-        ManageContractorsActions.openEditPopUp({ editPopupRequest })
-      );
+      actions$.next(ManageContractorsActions.openEditPopUp({ editPopupRequest }));
 
-      expect(emits[0]).toEqual(ManageContractorsActions.loadPriceColumns({
-        pageNumber: request.pageNumber,
-        pageSize: request.pageSize
-      }));
+      expect(emits[0]).toEqual(
+        ManageContractorsActions.loadPriceColumns({
+          pageNumber: request.pageNumber,
+          pageSize: request.pageSize,
+        })
+      );
     });
   });
 
@@ -506,19 +472,21 @@ describe('ManageContractorsEffects', () => {
       const relationshipManagerService = TestBed.inject(RelationshipManagerService);
       const response = {
         status: 200,
-        body: mockDistributorUsersResponse
+        body: mockDistributorUsersResponse,
       } as HttpResponse<Paginated<DistributorUserResponseModel>>;
 
-      spyOn(relationshipManagerService, 'getDistributorUsers').withArgs(request.pageNumber, request.pageSize).and.returnValue(of(response));
+      spyOn(relationshipManagerService, 'getDistributorUsers')
+        .withArgs(request.pageNumber, request.pageSize)
+        .and.returnValue(of(response));
 
       const effects = TestBed.inject(ManageContractorsEffects);
       const emits = [];
       effects.getDistributorUsers$.subscribe((result) => emits.push(result));
-      actions$.next(
-        ManageContractorsActions.loadDistributorUsers(request)
-      );
+      actions$.next(ManageContractorsActions.loadDistributorUsers(request));
 
-      expect(emits[0]).toEqual(ManageContractorsActions.loadDistributorUsersSuccess({ distributorUsers: mockDistributorUsersResponse }));
+      expect(emits[0]).toEqual(
+        ManageContractorsActions.loadDistributorUsersSuccess({ distributorUsers: mockDistributorUsersResponse })
+      );
     });
 
     it('should return distributor users with failure, when status 204', () => {
@@ -526,19 +494,21 @@ describe('ManageContractorsEffects', () => {
       const relationshipManagerService = TestBed.inject(RelationshipManagerService);
       const response = {
         status: 204,
-        body: mockDistributorUsersResponse
+        body: mockDistributorUsersResponse,
       } as HttpResponse<Paginated<DistributorUserResponseModel>>;
 
-      spyOn(relationshipManagerService, 'getDistributorUsers').withArgs(request.pageNumber, request.pageSize).and.returnValue(of(response));
+      spyOn(relationshipManagerService, 'getDistributorUsers')
+        .withArgs(request.pageNumber, request.pageSize)
+        .and.returnValue(of(response));
 
       const effects = TestBed.inject(ManageContractorsEffects);
       const emits = [];
       effects.getDistributorUsers$.subscribe((result) => emits.push(result));
-      actions$.next(
-        ManageContractorsActions.loadDistributorUsers(request)
-      );
+      actions$.next(ManageContractorsActions.loadDistributorUsers(request));
 
-      expect(emits[0]).toEqual(ManageContractorsActions.loadDistributorUsersFailure({ errorMessage: 'No users were found' }));
+      expect(emits[0]).toEqual(
+        ManageContractorsActions.loadDistributorUsersFailure({ errorMessage: 'No users were found' })
+      );
     });
 
     it('should get distributor users, but fails', () => {
@@ -549,13 +519,11 @@ describe('ManageContractorsEffects', () => {
       const emits = [];
       effects.getDistributorUsers$.subscribe((result) => emits.push(result));
 
-      actions$.next(
-        ManageContractorsActions.loadDistributorUsers(
-          request
-        )
-      );
+      actions$.next(ManageContractorsActions.loadDistributorUsers(request));
 
-      expect(emits[0]).toEqual(ManageContractorsActions.loadDistributorUsersFailure({ errorMessage: 'Failed to load users' }));
+      expect(emits[0]).toEqual(
+        ManageContractorsActions.loadDistributorUsersFailure({ errorMessage: 'Failed to load users' })
+      );
     });
   });
 
@@ -565,19 +533,23 @@ describe('ManageContractorsEffects', () => {
       const relationshipManagerService = TestBed.inject(RelationshipManagerService);
       const response = {
         status: 200,
-        body: mockDistributorContactsResponse
+        body: mockDistributorContactsResponse,
       } as HttpResponse<Paginated<DistributorContactModel>>;
 
-      spyOn(relationshipManagerService, 'getDistributorContacts').withArgs(request.pageNumber, request.pageSize, request.relationshipId).and.returnValue(of(response));
+      spyOn(relationshipManagerService, 'getDistributorContacts')
+        .withArgs(request.pageNumber, request.pageSize, request.relationshipId)
+        .and.returnValue(of(response));
 
       const effects = TestBed.inject(ManageContractorsEffects);
       const emits = [];
       effects.getDistributorContacts$.subscribe((result) => emits.push(result));
-      actions$.next(
-        ManageContractorsActions.loadDistributorContacts(request)
-      );
+      actions$.next(ManageContractorsActions.loadDistributorContacts(request));
 
-      expect(emits[0]).toEqual(ManageContractorsActions.loadDistributorContactsSuccess({ distributorContacts: mockDistributorContactsResponse }));
+      expect(emits[0]).toEqual(
+        ManageContractorsActions.loadDistributorContactsSuccess({
+          distributorContacts: mockDistributorContactsResponse,
+        })
+      );
     });
 
     it('should return distributor contacts with failure, when status 204', () => {
@@ -585,19 +557,21 @@ describe('ManageContractorsEffects', () => {
       const relationshipManagerService = TestBed.inject(RelationshipManagerService);
       const response = {
         status: 204,
-        body: mockDistributorContactsResponse
+        body: mockDistributorContactsResponse,
       } as HttpResponse<Paginated<DistributorContactModel>>;
 
-      spyOn(relationshipManagerService, 'getDistributorContacts').withArgs(request.pageNumber, request.pageSize, request.relationshipId).and.returnValue(of(response));
+      spyOn(relationshipManagerService, 'getDistributorContacts')
+        .withArgs(request.pageNumber, request.pageSize, request.relationshipId)
+        .and.returnValue(of(response));
 
       const effects = TestBed.inject(ManageContractorsEffects);
       const emits = [];
       effects.getDistributorContacts$.subscribe((result) => emits.push(result));
-      actions$.next(
-        ManageContractorsActions.loadDistributorContacts(request)
-      );
+      actions$.next(ManageContractorsActions.loadDistributorContacts(request));
 
-      expect(emits[0]).toEqual(ManageContractorsActions.loadDistributorContactsFailure({ errorMessage: 'No distributor contacts were found' }));
+      expect(emits[0]).toEqual(
+        ManageContractorsActions.loadDistributorContactsFailure({ errorMessage: 'No distributor contacts were found' })
+      );
     });
 
     it('should get price columns, but fails', () => {
@@ -610,13 +584,11 @@ describe('ManageContractorsEffects', () => {
       const emits = [];
       effects.getDistributorContacts$.subscribe((result) => emits.push(result));
 
-      actions$.next(
-        ManageContractorsActions.loadDistributorContacts(
-          request
-        )
-      );
+      actions$.next(ManageContractorsActions.loadDistributorContacts(request));
 
-      expect(emits[0]).toEqual(ManageContractorsActions.loadDistributorContactsFailure({ errorMessage: 'Failed to load distributor contacts' }));
+      expect(emits[0]).toEqual(
+        ManageContractorsActions.loadDistributorContactsFailure({ errorMessage: 'Failed to load distributor contacts' })
+      );
     });
   });
 
@@ -625,9 +597,8 @@ describe('ManageContractorsEffects', () => {
       RelationshipId: 'testRelationship',
       DistributorUserId: 'testDistributorId',
       NotifyOfRequests: false,
-      AttachAnalysisToNotification: false
+      AttachAnalysisToNotification: false,
     };
-
 
     it('should update distributor contacts with  success', () => {
       const relationshipManagerService = TestBed.inject(RelationshipManagerService);
@@ -636,7 +607,7 @@ describe('ManageContractorsEffects', () => {
         status: 204,
         statusText: 'No Content',
         ok: true,
-        type: HttpEventType.Response
+        type: HttpEventType.Response,
       } as HttpResponse<Object>;
 
       spyOn(relationshipManagerService, 'updateDistributorContacts').and.returnValue(of(response));
@@ -647,12 +618,15 @@ describe('ManageContractorsEffects', () => {
       actions$.next(
         ManageContractorsActions.updateDistributorContacts({
           contact: mockDistributorUser,
-          relationshipId: mockContactData.RelationshipId
+          relationshipId: mockContactData.RelationshipId,
         })
       );
 
       expect(emits[0]).toEqual(ManageContractorsActions.updateDistributorContactsSuccess());
-      expect(relationshipManagerService.updateDistributorContacts).toHaveBeenCalledWith(mockDistributorUser, mockContactData.RelationshipId);
+      expect(relationshipManagerService.updateDistributorContacts).toHaveBeenCalledWith(
+        mockDistributorUser,
+        mockContactData.RelationshipId
+      );
     });
 
     it('should return a update distributor contacts failure', () => {
@@ -666,11 +640,15 @@ describe('ManageContractorsEffects', () => {
       actions$.next(
         ManageContractorsActions.updateDistributorContacts({
           contact: mockDistributorUser,
-          relationshipId: mockContactData.RelationshipId
+          relationshipId: mockContactData.RelationshipId,
         })
       );
 
-      expect(emits[0]).toEqual(ManageContractorsActions.updateDistributorContactsFailure({ errorMessage: 'Failed to update distributor contacts' }));
+      expect(emits[0]).toEqual(
+        ManageContractorsActions.updateDistributorContactsFailure({
+          errorMessage: 'Failed to update distributor contacts',
+        })
+      );
     });
   });
 
@@ -679,7 +657,7 @@ describe('ManageContractorsEffects', () => {
     const mockDistributorContactOperation: DistributorContactOperationsModel = {
       op: 'replace',
       value: 'True',
-      path: `/details/${DistributorSettings.AttachAnalysisToNotification}`
+      path: `/details/${DistributorSettings.AttachAnalysisToNotification}`,
     };
 
     it('should update distributor contact with success', () => {
@@ -689,7 +667,7 @@ describe('ManageContractorsEffects', () => {
         status: 204,
         statusText: 'No Content',
         ok: true,
-        type: HttpEventType.Response
+        type: HttpEventType.Response,
       } as HttpResponse<Object>;
 
       spyOn(relationshipManagerService, 'updateDistributorContact').and.returnValue(of(response));
@@ -699,15 +677,20 @@ describe('ManageContractorsEffects', () => {
 
       actions$.next(
         ManageContractorsActions.updateDistributorContact({
-          updatedSettings: [{
-            contactId: mockContactId,
-            operation: mockDistributorContactOperation
-          }]
+          updatedSettings: [
+            {
+              contactId: mockContactId,
+              operation: mockDistributorContactOperation,
+            },
+          ],
         })
       );
 
       expect(emits[0]).toEqual(ManageContractorsActions.updateDistributorContactSuccess());
-      expect(relationshipManagerService.updateDistributorContact).toHaveBeenCalledWith(mockContactId, mockDistributorContactOperation);
+      expect(relationshipManagerService.updateDistributorContact).toHaveBeenCalledWith(
+        mockContactId,
+        mockDistributorContactOperation
+      );
     });
 
     it('should return a update distributor contacts failure', () => {
@@ -720,14 +703,20 @@ describe('ManageContractorsEffects', () => {
 
       actions$.next(
         ManageContractorsActions.updateDistributorContact({
-          updatedSettings: [{
-            contactId: mockContactId,
-            operation: mockDistributorContactOperation
-          }]
+          updatedSettings: [
+            {
+              contactId: mockContactId,
+              operation: mockDistributorContactOperation,
+            },
+          ],
         })
       );
 
-      expect(emits[0]).toEqual(ManageContractorsActions.updateDistributorContactFailure({ errorMessage: 'Failed to update distributor contact' }));
+      expect(emits[0]).toEqual(
+        ManageContractorsActions.updateDistributorContactFailure({
+          errorMessage: 'Failed to update distributor contact',
+        })
+      );
     });
   });
 
@@ -741,7 +730,7 @@ describe('ManageContractorsEffects', () => {
         status: 204,
         statusText: 'No Content',
         ok: true,
-        type: HttpEventType.Response
+        type: HttpEventType.Response,
       } as HttpResponse<Object>;
 
       spyOn(relationshipManagerService, 'deleteDistributorContact').and.returnValue(of(response));
@@ -751,7 +740,7 @@ describe('ManageContractorsEffects', () => {
 
       actions$.next(
         ManageContractorsActions.deleteDistributorContact({
-          contactIds: mockContactIds
+          contactIds: mockContactIds,
         })
       );
 
@@ -769,13 +758,15 @@ describe('ManageContractorsEffects', () => {
 
       actions$.next(
         ManageContractorsActions.deleteDistributorContact({
-          contactIds: mockContactIds
+          contactIds: mockContactIds,
         })
       );
 
-      expect(emits[0]).toEqual(ManageContractorsActions.deleteDistributorContactFailure({ errorMessage: 'Failed to delete distributor contact' }));
+      expect(emits[0]).toEqual(
+        ManageContractorsActions.deleteDistributorContactFailure({
+          errorMessage: 'Failed to delete distributor contact',
+        })
+      );
     });
   });
 });
-
-

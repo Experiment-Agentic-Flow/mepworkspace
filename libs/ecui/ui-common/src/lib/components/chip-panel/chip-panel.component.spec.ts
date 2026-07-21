@@ -1,15 +1,15 @@
-import { HttpClientModule } from "@angular/common/http"
-import { ComponentFixture, TestBed } from "@angular/core/testing"
-import { FormsModule } from "@angular/forms"
-import { RouterTestingModule } from "@angular/router/testing"
-import { TranslocoTestingModule } from '@jsverse/transloco'
-import { TranslocoLocaleModule } from '@jsverse/transloco-locale'
-import { ChipItem, InputChipConfig } from "../chip/chip-config"
-import { ChipComponent } from "../chip/chip.component"
-import { ChipPanelComponent } from "./chip-panel.component"
+import { HttpClientModule } from '@angular/common/http';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { FormsModule } from '@angular/forms';
+import { RouterTestingModule } from '@angular/router/testing';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
+import { ChipItem, InputChipConfig } from '../chip/chip-config';
+import { ChipComponent } from '../chip/chip.component';
+import { ChipPanelComponent } from './chip-panel.component';
 import { EventEmitter, SimpleChange, provideZoneChangeDetection } from '@angular/core';
-import { UiCommonModule } from "../../ui-common.module"
-import { ChipPanelService } from "./chip-panel-service"
+import { UiCommonModule } from '../../ui-common.module';
+import { ChipPanelService } from './chip-panel-service';
 
 describe(ChipPanelComponent.name, () => {
   let component: ChipPanelComponent;
@@ -21,20 +21,20 @@ describe(ChipPanelComponent.name, () => {
       imports: [
         ChipPanelComponent,
         ChipComponent,
-        RouterTestingModule, FormsModule, HttpClientModule,
+        RouterTestingModule,
+        FormsModule,
+        HttpClientModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
         UiCommonModule,
         TranslocoLocaleModule,
       ],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 
@@ -197,7 +197,10 @@ describe(ChipPanelComponent.name, () => {
   describe('saveChip', () => {
     it('should not alter items when saving existing or non-existing id', () => {
       component.config = new InputChipConfig(false);
-      component.items = [{ id: '1', text: 'east', config: component.config } as ChipItem, { id: '2', text: 'west', config: component.config } as ChipItem];
+      component.items = [
+        { id: '1', text: 'east', config: component.config } as ChipItem,
+        { id: '2', text: 'west', config: component.config } as ChipItem,
+      ];
       component.saveChip('1');
       expect(component.items.length).toBe(2);
       component.saveChip('3');
@@ -229,9 +232,17 @@ describe(ChipPanelComponent.name, () => {
 
   describe('addChip', () => {
     it('should validate values and add when valid', () => {
-      const values = [{ name: '', id: '2' }, { name: 'east', id: '1' }, { name: undefined }, { name: 'north', id: '3' }];
+      const values = [
+        { name: '', id: '2' },
+        { name: 'east', id: '1' },
+        { name: undefined },
+        { name: 'north', id: '3' },
+      ];
       component.config = new InputChipConfig(false);
-      component.items = [{ id: '1', text: 'east', config: component.config } as ChipItem, { id: '2', text: 'west', config: component.config } as ChipItem];
+      component.items = [
+        { id: '1', text: 'east', config: component.config } as ChipItem,
+        { id: '2', text: 'west', config: component.config } as ChipItem,
+      ];
       component.addChip(undefined);
       expect(component.items.length).toBe(2);
 
@@ -291,7 +302,9 @@ describe(ChipPanelComponent.name, () => {
       component.multiple = true;
       component.chipClicked(['2', { shiftKey: false } as MouseEvent]);
       expect(spy).toHaveBeenCalled();
-      expect(spy).toHaveBeenCalledWith(expect.objectContaining({ selected: expect.any(Array), deselected: expect.any(Array) }));
+      expect(spy).toHaveBeenCalledWith(
+        expect.objectContaining({ selected: expect.any(Array), deselected: expect.any(Array) })
+      );
       expect(component.items[1].isSelected).toBe(false);
 
       obj1.isSelected = false;
@@ -303,12 +316,19 @@ describe(ChipPanelComponent.name, () => {
   describe('ngOnChanges', () => {
     it('should rebuild items from itemsSource and restore previously selected chips when itemsSource changes', () => {
       component.config = new InputChipConfig(false);
-      const item = [{id:'1', name: 'east', text: 'east'}, {id:'5', name: 'test', text: 'test'}];
-      component.items = [{ id: '1', text: 'east', config: component.config, isSelected: true, leftIcon: 'icon' } as ChipItem, { id: '2', text: 'west', config: component.config } as ChipItem, { id: '3', text: 'west', config: component.config, isSelected: true } as ChipItem];
+      const item = [
+        { id: '1', name: 'east', text: 'east' },
+        { id: '5', name: 'test', text: 'test' },
+      ];
+      component.items = [
+        { id: '1', text: 'east', config: component.config, isSelected: true, leftIcon: 'icon' } as ChipItem,
+        { id: '2', text: 'west', config: component.config } as ChipItem,
+        { id: '3', text: 'west', config: component.config, isSelected: true } as ChipItem,
+      ];
       fixture.detectChanges();
       component.ngOnChanges({ itemsSource: new SimpleChange(null, item, false) });
       expect(component.items.length).toBe(2);
-      const selectedItems = component.items.filter(i => i.isSelected);
+      const selectedItems = component.items.filter((i) => i.isSelected);
       component.ngOnChanges({ itemsSource: new SimpleChange([], item, false) });
       expect(selectedItems[0].id).toEqual(component.items[0].id);
       expect(selectedItems.length).toBe(2);
@@ -317,8 +337,11 @@ describe(ChipPanelComponent.name, () => {
       component.ngOnChanges({ itemsSource: new SimpleChange(undefined, undefined, false) });
       expect(component.items.length).toBe(2);
 
-      const item1 = [{id:'', name: 'east', text: 'east'}, {id:'a', name: 'test', text: 'test'}];
-      component.ngOnChanges({itemsSource: new SimpleChange([], item1, false)});
+      const item1 = [
+        { id: '', name: 'east', text: 'east' },
+        { id: 'a', name: 'test', text: 'test' },
+      ];
+      component.ngOnChanges({ itemsSource: new SimpleChange([], item1, false) });
       expect(selectedItems.length).toBe(2);
     });
   });

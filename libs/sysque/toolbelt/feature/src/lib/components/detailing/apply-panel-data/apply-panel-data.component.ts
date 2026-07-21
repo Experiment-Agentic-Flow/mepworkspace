@@ -13,13 +13,13 @@ import { CircuitList } from '../../../models/paneldata-info';
 import { SelectedPanelDataItem } from '../../../models/selected-panel-data-item';
 import { GlobalConstants } from '../../../constants/global-constants';
 import { DxSelectBoxComponent } from 'devextreme-angular';
-import { AlertStatus, IAlert } from "../../../../../../../shared/ui/src/lib/components/alert/alert-types";
+import { AlertStatus, IAlert } from '../../../../../../../shared/ui/src/lib/components/alert/alert-types';
 
 @Component({
   selector: 'sysque-apply-panel-data',
   templateUrl: './apply-panel-data.component.html',
   styleUrls: ['./apply-panel-data.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class ApplyPanelDataComponent implements OnInit {
   @Output() close = new EventEmitter();
@@ -52,9 +52,7 @@ export class ApplyPanelDataComponent implements OnInit {
   }
 
   @ViewChild('panelSelectBoxRef', { static: false }) selectBox: DxSelectBoxComponent;
-  constructor(
-    @Inject(PANEL_DATA_FACADE_TOKEN) private panelDataFacade: IPanelDataFacade
-  ) {}
+  constructor(@Inject(PANEL_DATA_FACADE_TOKEN) private panelDataFacade: IPanelDataFacade) {}
 
   /**
    * Initializes the component.
@@ -112,7 +110,7 @@ export class ApplyPanelDataComponent implements OnInit {
    * @param event - The value change event.
    * @param circuitItemChecked - The checked circuit item.
    */
-  public onValueChanged(event: any, circuitItemChecked: any): void  {
+  public onValueChanged(event: any, circuitItemChecked: any): void {
     const circuitName = circuitItemChecked.circuitName;
     if (event.detail) {
       this.addCircuitIfNotPresent(circuitName);
@@ -127,7 +125,7 @@ export class ApplyPanelDataComponent implements OnInit {
    * @param message - The message to be displayed in the alert.
    * @param alertStatus - The type of the alert (e.g., 'success', 'warning', 'error').
    */
-  public showSysqueAlert(message: string, alertStatus: AlertStatus): void  {
+  public showSysqueAlert(message: string, alertStatus: AlertStatus): void {
     this.windowResize(540);
     this.warningMessage = message;
     this.alertStatus = alertStatus;
@@ -136,7 +134,7 @@ export class ApplyPanelDataComponent implements OnInit {
   /**
    * Handles the click event when the dismiss button is clicked.
    */
-  public onDismissClick(): void  {
+  public onDismissClick(): void {
     this.windowResize(480);
     this.warningMessage = '';
   }
@@ -145,7 +143,7 @@ export class ApplyPanelDataComponent implements OnInit {
    * Adds a circuit to the list of checked circuits if it is not already present.
    * @param circuitName - The name of the circuit to add.
    */
-  public addCircuitIfNotPresent(circuitName: string): void  {
+  public addCircuitIfNotPresent(circuitName: string): void {
     if (!this.checkCircuits.includes(circuitName)) {
       this.checkCircuits.push(circuitName);
       this.isApplyButtonDisabled = false;
@@ -172,7 +170,7 @@ export class ApplyPanelDataComponent implements OnInit {
    * - Emits the close event.
    * - Hides the acrylic surface service.
    */
-  public closeWindow(): void  {
+  public closeWindow(): void {
     this.panelDataFacade.closeWindow();
     this.close.emit();
     this.panelDataFacade.localStorageUpdate(GlobalConstants.SHOW_ACRYLIC_SURFACE, false);
@@ -182,7 +180,7 @@ export class ApplyPanelDataComponent implements OnInit {
    * Resizes the window and triggers the `windowResize` method of the `panelDataFacade`.
    * @param alertHeight - The height of the alert.
    */
-  public windowResize(alertHeight: number): void  {
+  public windowResize(alertHeight: number): void {
     this.panelDataFacade.windowResize(alertHeight);
   }
 
@@ -191,7 +189,7 @@ export class ApplyPanelDataComponent implements OnInit {
    *
    * @param event - The event object containing the new value.
    */
-  public onProjectValueChanged(event: any): void  {
+  public onProjectValueChanged(event: any): void {
     if (this.isProjectDropDownOpened) {
       this.panel = '';
       this.checkCircuits = [];
@@ -219,11 +217,10 @@ export class ApplyPanelDataComponent implements OnInit {
       this.selectBox.instance.reset();
       this.selectBox.instance.close();
     }
-    if (this.isDropDownOpened) {    
+    if (this.isDropDownOpened) {
       this.selectBox.instance.reset();
     }
     this.selectBox.instance.close();
-   
   }
 
   /**
@@ -246,7 +243,7 @@ export class ApplyPanelDataComponent implements OnInit {
    *
    * @param event - The event object containing the new value.
    */
-  public onPanelValueChanged(event: any): void  {
+  public onPanelValueChanged(event: any): void {
     if (this.isDropDownOpened) {
       this.panel = event.value;
       this.checkCircuits = [];
@@ -304,7 +301,7 @@ export class ApplyPanelDataComponent implements OnInit {
    * This method filters the circuit list to get the selected circuits.
    * If there are selected circuits, it adds their circuit names to the checkCircuits array and enables the apply button.
    */
-  public updateCircuitCheckAndButtonStatus(): void  {
+  public updateCircuitCheckAndButtonStatus(): void {
     const selectedCircuits = this.circuitList.filter((x) => x.isSelected);
     if (selectedCircuits.length > 0) {
       this.checkCircuits.push(...selectedCircuits.map((y) => y.circuitName.toString()));
@@ -323,7 +320,7 @@ export class ApplyPanelDataComponent implements OnInit {
 
   /**
    * Displays an alert based on the provided response.
-   * 
+   *
    * @param response - The response string.
    * @returns void
    */
@@ -346,7 +343,7 @@ export class ApplyPanelDataComponent implements OnInit {
     this.panelDataFacade.localStorageUpdate(GlobalConstants.MSG_CONTENT, msgContent);
   }
 
-  private toggleCircuitSelection(initialize: boolean): void  {
+  private toggleCircuitSelection(initialize: boolean): void {
     if (initialize) {
       this.updateCircuitCheckAndButtonStatus();
     } else {

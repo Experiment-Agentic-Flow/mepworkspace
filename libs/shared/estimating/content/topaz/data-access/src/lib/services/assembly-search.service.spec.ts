@@ -1,15 +1,17 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { AssemblySearchService } from '../services/assembly-search.service';
-import { ClassificationsResponse, LengthCountAssemblyDetail, SearchResponse } from '@hcworkspace/shared/content/provider/model';
+import {
+  ClassificationsResponse,
+  LengthCountAssemblyDetail,
+  SearchResponse,
+} from '@hcworkspace/shared/content/provider/model';
 import { DiscoverySearchService } from '@hcworkspace/shared/estimating/content/topaz/data-access';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { DiscoveryItemResponse } from '@hcworkspace/shared/estimating/content/topaz/model';
 import { of } from 'rxjs';
 import { TOPAZ_ASSEMBLIES_URI, TOPAZ_DISCOVERY_URI } from '@hcworkspace/shared/estimating/content/topaz/tokens';
-import {
-  AssemblySearchFilter,
-} from '@hcworkspace/shared/estimating/content/topaz/model';
+import { AssemblySearchFilter } from '@hcworkspace/shared/estimating/content/topaz/model';
 
 describe('AssemblySearchService', () => {
   beforeEach(() => {
@@ -82,7 +84,10 @@ describe('AssemblySearchService', () => {
         itemCount: 10,
         totalItems: 30,
         totalPages: 2,
-        items: [{ id: 1, name: 'Assembly 1' }, { id: 2, name: 'Assembly 2' }],
+        items: [
+          { id: 1, name: 'Assembly 1' },
+          { id: 2, name: 'Assembly 2' },
+        ],
       };
 
       let actualResponse: SearchResponse<LengthCountAssemblyDetail> | undefined;
@@ -144,7 +149,6 @@ describe('AssemblySearchService', () => {
       expect(actualResponse!.totalItems).toEqual(0);
       expect(actualResponse!.items).toEqual([]);
     });
-
   });
 
   describe('Search Length Count Assembly', () => {
@@ -354,7 +358,11 @@ describe('AssemblySearchService', () => {
               value: 5.1,
 
               uomQuantity: 100,
-              laborValues: { [LaborUnits.TrimbleLabor]: 5.1, [LaborUnits.Labor2]: 5.1 * 1.25, [LaborUnits.Labor3]: 5.1 * 1.5 },
+              laborValues: {
+                [LaborUnits.TrimbleLabor]: 5.1,
+                [LaborUnits.Labor2]: 5.1 * 1.25,
+                [LaborUnits.Labor3]: 5.1 * 1.5,
+              },
             },
           },
           {
@@ -384,7 +392,11 @@ describe('AssemblySearchService', () => {
               value: 10.0,
 
               uomQuantity: 100,
-              laborValues: { [LaborUnits.TrimbleLabor]: 10.0, [LaborUnits.Labor2]: 10.0 * 1.25, [LaborUnits.Labor3]: 10.0 * 1.5 },
+              laborValues: {
+                [LaborUnits.TrimbleLabor]: 10.0,
+                [LaborUnits.Labor2]: 10.0 * 1.25,
+                [LaborUnits.Labor3]: 10.0 * 1.5,
+              },
             },
           },
           {
@@ -414,7 +426,11 @@ describe('AssemblySearchService', () => {
               value: 12.0,
 
               uomQuantity: 100,
-              laborValues: { [LaborUnits.TrimbleLabor]: 12.0, [LaborUnits.Labor2]: 12.0 * 1.25, [LaborUnits.Labor3]: 12.0 * 1.5 },
+              laborValues: {
+                [LaborUnits.TrimbleLabor]: 12.0,
+                [LaborUnits.Labor2]: 12.0 * 1.25,
+                [LaborUnits.Labor3]: 12.0 * 1.5,
+              },
             },
           },
           {
@@ -444,7 +460,11 @@ describe('AssemblySearchService', () => {
               value: 12.0,
 
               uomQuantity: 100,
-              laborValues: { [LaborUnits.TrimbleLabor]: 12.0, [LaborUnits.Labor2]: 12.0 * 1.25, [LaborUnits.Labor3]: 12.0 * 1.5 },
+              laborValues: {
+                [LaborUnits.TrimbleLabor]: 12.0,
+                [LaborUnits.Labor2]: 12.0 * 1.25,
+                [LaborUnits.Labor3]: 12.0 * 1.5,
+              },
             },
           },
         ],
@@ -642,7 +662,11 @@ describe('AssemblySearchService', () => {
               value: 5.1,
 
               uomQuantity: 100,
-              laborValues: { [LaborUnits.TrimbleLabor]: 5.1, [LaborUnits.Labor2]: 5.1 * 1.25, [LaborUnits.Labor3]: 5.1 * 1.5 },
+              laborValues: {
+                [LaborUnits.TrimbleLabor]: 5.1,
+                [LaborUnits.Labor2]: 5.1 * 1.25,
+                [LaborUnits.Labor3]: 5.1 * 1.5,
+              },
             },
           },
           {
@@ -672,7 +696,11 @@ describe('AssemblySearchService', () => {
               value: 10.0,
 
               uomQuantity: 100,
-              laborValues: { [LaborUnits.TrimbleLabor]: 10.0, [LaborUnits.Labor2]: 10.0 * 1.25, [LaborUnits.Labor3]: 10.0 * 1.5 },
+              laborValues: {
+                [LaborUnits.TrimbleLabor]: 10.0,
+                [LaborUnits.Labor2]: 10.0 * 1.25,
+                [LaborUnits.Labor3]: 10.0 * 1.5,
+              },
             },
           },
           {
@@ -702,7 +730,11 @@ describe('AssemblySearchService', () => {
               value: 12.0,
 
               uomQuantity: 100,
-              laborValues: { [LaborUnits.TrimbleLabor]: 12.0, [LaborUnits.Labor2]: 12.0 * 1.25, [LaborUnits.Labor3]: 12.0 * 1.5 },
+              laborValues: {
+                [LaborUnits.TrimbleLabor]: 12.0,
+                [LaborUnits.Labor2]: 12.0 * 1.25,
+                [LaborUnits.Labor3]: 12.0 * 1.5,
+              },
             },
           },
           {
@@ -732,7 +764,11 @@ describe('AssemblySearchService', () => {
               value: 12.0,
 
               uomQuantity: 100,
-              laborValues: { [LaborUnits.TrimbleLabor]: 12.0, [LaborUnits.Labor2]: 12.0 * 1.25, [LaborUnits.Labor3]: 12.0 * 1.5 },
+              laborValues: {
+                [LaborUnits.TrimbleLabor]: 12.0,
+                [LaborUnits.Labor2]: 12.0 * 1.25,
+                [LaborUnits.Labor3]: 12.0 * 1.5,
+              },
             },
           },
         ],

@@ -1,4 +1,4 @@
-import { Component } from "@angular/core";
+import { Component } from '@angular/core';
 
 @Component({
   selector: 'mep-action-cell-template',
@@ -12,7 +12,7 @@ import { Component } from "@angular/core";
     </div>
   `,
   styles: [],
-  standalone: false
+  standalone: false,
 })
 export class ActionCellTemplateComponent {
   constructor() {}

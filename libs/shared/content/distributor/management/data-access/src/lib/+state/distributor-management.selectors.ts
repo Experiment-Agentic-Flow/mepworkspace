@@ -12,5 +12,5 @@ export const distributorManagementQuery = {
   getRelationships,
   getErpVendors,
   getContacts,
-  getSelectedRelationship
+  getSelectedRelationship,
 };

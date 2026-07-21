@@ -1,5 +1,5 @@
-﻿import { CommandRouter } from "./services/command-router"
-import { CommandState } from "./services/command-state"
+﻿import { CommandRouter } from './services/command-router';
+import { CommandState } from './services/command-state';
 
 // Other libs like ribbonbar depend on it
 export class UiCommand {
@@ -8,8 +8,8 @@ export class UiCommand {
 
   constructor(
     public name: string, // this is the command name
-    public commandRouter: CommandRouter) {
-
+    public commandRouter: CommandRouter
+  ) {
     this.name = name;
     this.commandState = new CommandState();
   }

@@ -13,7 +13,11 @@
       <div class="status-row">
         @if (workflowSteps().length > 0) {
           <modus-wc-icon name="check_circle" size="sm" decorative class="status-ok"></modus-wc-icon>
-          <span>Workflow configured ({{ workflowSteps().length }} checkpoint{{ workflowSteps().length === 1 ? '' : 's' }})</span>
+          <span
+            >Workflow configured ({{ workflowSteps().length }} checkpoint{{
+              workflowSteps().length === 1 ? '' : 's'
+            }})</span
+          >
         } @else {
           <modus-wc-icon name="warning" size="sm" decorative class="status-warn"></modus-wc-icon>
           <span>No workflow checkpoints yet</span>
@@ -76,7 +80,9 @@
             @for (step of disabledWorkflowSteps(); track step.checkpointId) {
               <div class="inactive-row">
                 <span>{{ step.checkpoint.name }}</span>
-                <button type="button" class="text-btn" (click)="enableCheckpointInPool(step.checkpointId)">Enable</button>
+                <button type="button" class="text-btn" (click)="enableCheckpointInPool(step.checkpointId)">
+                  Enable
+                </button>
                 <modus-wc-button
                   variant="borderless"
                   color="danger"

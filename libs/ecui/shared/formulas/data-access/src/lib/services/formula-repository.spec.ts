@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { HttpClientModule } from "@angular/common/http"
+import { HttpClientModule } from '@angular/common/http';
 import { FormulaService } from './formula.service';
 import { FormulaRepository } from './formula-repository';
 import { Formula, FormulaDto } from '@hcworkspace/ecui/shared/formulas/model';
@@ -10,7 +10,7 @@ import { FormulaServiceStub } from './formula.service.stub';
 
 const config: CostLibraryConfig = <any>{ formulaURI: 'https://dev-formulaTest' };
 
-describe("FormulaRepository", () => {
+describe('FormulaRepository', () => {
   let service: FormulaService;
   let formula: Formula;
   let formulaDto: FormulaDto;
@@ -19,22 +19,20 @@ describe("FormulaRepository", () => {
     jest.resetAllMocks();
 
     formula = new Formula();
-    formula.id = "1";
-    formula.name = "hello";
+    formula.id = '1';
+    formula.name = 'hello';
     formula.variables = [];
 
     formulaDto = new FormulaDto();
-    formulaDto.id = "2";
-    formulaDto.name = "hello";
+    formulaDto.id = '2';
+    formulaDto.name = 'hello';
     formulaDto.variables = [];
 
     service = new FormulaServiceStub() as FormulaService;
 
     TestBed.configureTestingModule({
       imports: [HttpClientModule, HttpClientTestingModule],
-      providers: [
-        { provide: CostLibraryConfig, useFactory: () => config }
-      ]
+      providers: [{ provide: CostLibraryConfig, useFactory: () => config }],
     });
   });
 
@@ -59,7 +57,9 @@ describe("FormulaRepository", () => {
       const spyAdd = jest.spyOn(service, 'add');
 
       let result: FormulaDto;
-      repository.add(formula).subscribe((r) => { result = r; });
+      repository.add(formula).subscribe((r) => {
+        result = r;
+      });
 
       expect(result.id).toBe(formula.id);
       expect(spyAdd).toHaveBeenCalledTimes(1);
@@ -71,7 +71,9 @@ describe("FormulaRepository", () => {
       const spyAdd = jest.spyOn(service, 'add');
 
       let result: FormulaDto;
-      repository.add(formulaDto).subscribe((r) => { result = r; });
+      repository.add(formulaDto).subscribe((r) => {
+        result = r;
+      });
 
       expect(result.id).toBe(formulaDto.id);
       expect(spyAdd).toHaveBeenCalledTimes(1);
@@ -85,11 +87,13 @@ describe("FormulaRepository", () => {
       repository.add(formula).subscribe();
 
       let result: Formula;
-      repository.getById("1").subscribe((fg) => { result = fg; });
+      repository.getById('1').subscribe((fg) => {
+        result = fg;
+      });
 
       expect(result).toBeTruthy();
-      expect(result.id).toBe("1");
-      expect(result.name).toBe("hello");
+      expect(result.id).toBe('1');
+      expect(result.name).toBe('hello');
     });
 
     it('should return undefined when formula id does not exist in repository', () => {
@@ -97,7 +101,9 @@ describe("FormulaRepository", () => {
       repository.add(formula).subscribe();
 
       let result: Formula;
-      repository.getById("nonexistent").subscribe((fg) => { result = fg; });
+      repository.getById('nonexistent').subscribe((fg) => {
+        result = fg;
+      });
 
       expect(result).toBeUndefined();
     });
@@ -109,7 +115,9 @@ describe("FormulaRepository", () => {
       repository.add(formula).subscribe();
 
       let formulas: Formula[];
-      repository.getFormulas().subscribe((result) => { formulas = result; });
+      repository.getFormulas().subscribe((result) => {
+        formulas = result;
+      });
 
       expect(formulas.length).toBe(1);
       expect(formulas[0].id).toBe(formula.id);
@@ -120,7 +128,9 @@ describe("FormulaRepository", () => {
       const spyGetFormulas = jest.spyOn(service, 'getFormulas');
 
       let formulas: Formula[];
-      repository.getFormulas().subscribe((result) => { formulas = result; });
+      repository.getFormulas().subscribe((result) => {
+        formulas = result;
+      });
 
       expect(formulas).toEqual([]);
       expect(spyGetFormulas).toHaveBeenCalledTimes(1);
@@ -133,11 +143,13 @@ describe("FormulaRepository", () => {
       const spyDelete = jest.spyOn(service, 'delete');
 
       let result: boolean;
-      repository.delete("1").subscribe((r) => { result = r; });
+      repository.delete('1').subscribe((r) => {
+        result = r;
+      });
 
       expect(result).toBe(true);
       expect(spyDelete).toHaveBeenCalledTimes(1);
-      expect(spyDelete).toHaveBeenCalledWith("1");
+      expect(spyDelete).toHaveBeenCalledWith('1');
     });
 
     it('should remove formula from repository and delegate to service when formula exists in repository', () => {
@@ -146,11 +158,13 @@ describe("FormulaRepository", () => {
       repository.add(formula).subscribe();
 
       let result: boolean;
-      repository.delete("1").subscribe((r) => { result = r; });
+      repository.delete('1').subscribe((r) => {
+        result = r;
+      });
 
       expect(result).toBe(true);
       expect(spyDelete).toHaveBeenCalledTimes(1);
-      expect(spyDelete).toHaveBeenCalledWith("1");
+      expect(spyDelete).toHaveBeenCalledWith('1');
       expect(repository.repositoryCount).toBe(0);
     });
   });
@@ -162,19 +176,23 @@ describe("FormulaRepository", () => {
       repository.add(formula).subscribe();
 
       const patch = new JsonPatch();
-      patch.items.push({ op: "replace", path: "/name", value: "goodbye" });
+      patch.items.push({ op: 'replace', path: '/name', value: 'goodbye' });
 
       let updateResult: FormulaDto;
-      repository.update("1", patch).subscribe((r) => { updateResult = r; });
+      repository.update('1', patch).subscribe((r) => {
+        updateResult = r;
+      });
 
       expect(updateResult).toBeTruthy();
-      expect(updateResult.id).toBe("1");
+      expect(updateResult.id).toBe('1');
       expect(spyUpdate).toHaveBeenCalledTimes(1);
-      expect(spyUpdate).toHaveBeenCalledWith("1", patch);
+      expect(spyUpdate).toHaveBeenCalledWith('1', patch);
 
       let cachedFormula: Formula;
-      repository.getById("1").subscribe((f) => { cachedFormula = f; });
-      expect(cachedFormula.name).toBe("goodbye");
+      repository.getById('1').subscribe((f) => {
+        cachedFormula = f;
+      });
+      expect(cachedFormula.name).toBe('goodbye');
     });
 
     it('should delegate to service without local patch when repository is not loaded', () => {
@@ -182,14 +200,16 @@ describe("FormulaRepository", () => {
       const spyUpdate = jest.spyOn(service, 'update');
 
       const patch = new JsonPatch();
-      patch.items.push({ op: "replace", path: "/name", value: "goodbye" });
+      patch.items.push({ op: 'replace', path: '/name', value: 'goodbye' });
 
       let updateResult: FormulaDto;
-      repository.update("1", patch).subscribe((r) => { updateResult = r; });
+      repository.update('1', patch).subscribe((r) => {
+        updateResult = r;
+      });
 
       expect(updateResult).toBeTruthy();
       expect(spyUpdate).toHaveBeenCalledTimes(1);
-      expect(spyUpdate).toHaveBeenCalledWith("1", patch);
+      expect(spyUpdate).toHaveBeenCalledWith('1', patch);
     });
   });
 
@@ -200,12 +220,14 @@ describe("FormulaRepository", () => {
       repository.reset();
 
       let result: FormulaDto;
-      repository.restore("1").subscribe((r) => { result = r; });
+      repository.restore('1').subscribe((r) => {
+        result = r;
+      });
 
       expect(result).toBeTruthy();
-      expect(result.id).toBe("1");
+      expect(result.id).toBe('1');
       expect(spyRestore).toHaveBeenCalledTimes(1);
-      expect(spyRestore).toHaveBeenCalledWith("1");
+      expect(spyRestore).toHaveBeenCalledWith('1');
     });
   });
 

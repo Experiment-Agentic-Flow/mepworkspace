@@ -10,7 +10,10 @@ import { DISTRIBUTOR_FILE_BASE_URI } from '@hcworkspace/sxui/manage-contractors/
   providedIn: 'root',
 })
 export class DistributorFilesService {
-  constructor(@Inject(DISTRIBUTOR_FILE_BASE_URI) private baseUri: string, private httpClient: HttpClient) {}
+  constructor(
+    @Inject(DISTRIBUTOR_FILE_BASE_URI) private baseUri: string,
+    private httpClient: HttpClient
+  ) {}
 
   getMetrics(pageNumber: number, pageSize: number): Observable<Paginated<MetricsResponseModel>> {
     const paramsObj = { PageNumber: pageNumber.toString(), PageSize: pageSize.toString() };

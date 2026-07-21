@@ -1,4 +1,17 @@
-import { afterNextRender, Component, EventEmitter, inject, Injector, Input, OnChanges, Output, QueryList, SimpleChanges, ViewChild, ViewChildren } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  EventEmitter,
+  inject,
+  Injector,
+  Input,
+  OnChanges,
+  Output,
+  QueryList,
+  SimpleChanges,
+  ViewChild,
+  ViewChildren,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslocoModule } from '@jsverse/transloco';
 import { DxListModule, DxScrollViewModule, DxTooltipModule, DxListComponent } from 'devextreme-angular';
@@ -110,17 +123,23 @@ export class ManagePropertyRowComponent implements OnChanges {
     if (!this.dataSource?.length) {
       return;
     }
-    afterNextRender(() => {
-      this.dxListComponent?.instance?.scrollToItem(this.dataSource.length - 1);
-    }, { injector: this.injector });
+    afterNextRender(
+      () => {
+        this.dxListComponent?.instance?.scrollToItem(this.dataSource.length - 1);
+      },
+      { injector: this.injector }
+    );
   }
 
   private restoreScrollPosition(scrollPosition: number | undefined): void {
     if (scrollPosition == null) {
       return;
     }
-    afterNextRender(() => {
-      this.dxListComponent?.instance?.scrollTo(scrollPosition);
-    }, { injector: this.injector });
+    afterNextRender(
+      () => {
+        this.dxListComponent?.instance?.scrollTo(scrollPosition);
+      },
+      { injector: this.injector }
+    );
   }
 }

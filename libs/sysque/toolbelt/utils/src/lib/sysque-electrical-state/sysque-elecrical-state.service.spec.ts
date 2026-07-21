@@ -6,7 +6,6 @@ import { TestBed } from '@angular/core/testing';
 import { SysQueStateService } from './sysque-elecrical-state.service';
 import { SysqueElectricalState } from '../../../../../toolbelt/feature/src/lib/models/sysque-electrical-state';
 
-
 describe('SysQueStateService', () => {
   let service: SysQueStateService;
 
@@ -41,7 +40,7 @@ describe('SysQueStateService', () => {
       wirefillSpec: '',
       panelName: '',
       releaseVersion: '',
-      isLicenseValid: false
+      isLicenseValid: false,
     };
     service.setElectricalState(state);
     const retrievedState = service.getElectricalState();
@@ -70,7 +69,7 @@ describe('SysQueStateService', () => {
       wirefillSpec: '',
       panelName: '',
       releaseVersion: '',
-      isLicenseValid: false
+      isLicenseValid: false,
     };
     service.setElectricalState(initialState);
     const newValue = true;
@@ -101,7 +100,7 @@ describe('SysQueStateService', () => {
       wirefillSpec: '',
       panelName: '',
       releaseVersion: '',
-      isLicenseValid: false
+      isLicenseValid: false,
     };
     service.setManageSrcState(state);
     const retrievedState = service.getManageSrcState();
@@ -130,7 +129,7 @@ describe('SysQueStateService', () => {
       wirefillSpec: '',
       panelName: '',
       releaseVersion: '',
-      isLicenseValid: false
+      isLicenseValid: false,
     };
     service.setManageDestState(state);
     const retrievedState = service.getManageDestState();
@@ -159,7 +158,7 @@ describe('SysQueStateService', () => {
       wirefillSpec: '',
       panelName: '',
       releaseVersion: '',
-      isLicenseValid: false
+      isLicenseValid: false,
     };
     service.setManageSrcState(initialState);
     const newValue = true;
@@ -190,7 +189,7 @@ describe('SysQueStateService', () => {
       wirefillSpec: '',
       panelName: '',
       releaseVersion: '',
-      isLicenseValid: false
+      isLicenseValid: false,
     };
     service.setManageDestState(initialState);
     const newValue = true;

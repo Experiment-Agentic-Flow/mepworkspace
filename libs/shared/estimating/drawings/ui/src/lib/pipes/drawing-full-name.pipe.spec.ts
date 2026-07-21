@@ -27,13 +27,13 @@ describe('DrawingFullNamePipe', () => {
 
   it('should return name when numberText is empty', () => {
     expect(pipe.transform('', 'Test Drawing')).toBe('Test Drawing');
-  });  
-  
+  });
+
   it('should return null when name is null or undefined', () => {
     expect(pipe.transform('A-123', null)).toBe(null);
     expect(pipe.transform('A-123', undefined)).toBe(undefined);
   });
-  
+
   it('should return empty string when name is empty', () => {
     expect(pipe.transform('A-123', '')).toBe('');
   });

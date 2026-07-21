@@ -82,18 +82,23 @@ export class AssemblyTakeoffEffects {
       ofType(AssemblyAction.designationDrawAndCommit),
       switchMap(({ resultsToDraw, itemId, name }) => {
         const annotationGroups = this.sharedGraphicalTakeoffApi.drawSearchResults(resultsToDraw);
-       
+
         this.takeoffOrchestratorApi.setTakeoffAnnotationGroups(annotationGroups as TakeoffAnnotationGroup[]);
-        this.assemblyFacade.assemblySelectedForTakeoff(WORKBENCH_ASSEMBLIES_PROVIDER_KEY, itemId,name,AssemblyCategory.Designation);
+        this.assemblyFacade.assemblySelectedForTakeoff(
+          WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
+          itemId,
+          name,
+          AssemblyCategory.Designation
+        );
 
         return this.actions$.pipe(
-            ofType(AssemblyAction.assemblyLoaded),
-            take(1),
-            map(() => {
-              this.coreTakeoffApi.updateTakeoffCount(resultsToDraw.matches.length);
-              return AssemblyAction.takeoffCommitted();
-            })
-          );
+          ofType(AssemblyAction.assemblyLoaded),
+          take(1),
+          map(() => {
+            this.coreTakeoffApi.updateTakeoffCount(resultsToDraw.matches.length);
+            return AssemblyAction.takeoffCommitted();
+          })
+        );
       })
     )
   );
@@ -395,10 +400,7 @@ export class AssemblyTakeoffEffects {
       ofType(
         AssemblyAction.assemblyCountChanged,
         AssemblyAction.assemblyLengthChanged,
-        AssemblyAction.assemblyParallelRunsChanged,
         AssemblyAction.assemblyLoaded,
-        AssemblyAction.stageCountChanged,
-        AssemblyAction.stageLengthChanged,
         AssemblyAction.numberOfRunsChanged,
         AssemblyAction.lengthMultiplierChanged,
         AssemblyAction.lengthAdditionChanged,
@@ -415,22 +417,11 @@ export class AssemblyTakeoffEffects {
         AssemblyItemAction.assemblyLibraryItemAdded
       ),
       withLatestFrom(this.store.select(AssemblyTakeoffQuery.getAssemblyTakeoffState)),
-      filter(([action, state]) => {
-        //Skip assembly count/length changes when in stage context (prevents stale core measure values overwriting stage inputs)
-        if (
-          this.isSpecializedAssemblyCategory(state.assemblyCategory) &&
-          (action.type === AssemblyAction.assemblyCountChanged.type ||
-            action.type === AssemblyAction.assemblyLengthChanged.type)
-        ) {
-          return false;
-        }
-        return true;
-      }),
       debounceTime(100), // Length/count can both be updated simultaneously for length/count assemblies. We only want to make one request if possible
       withLatestFrom(this.store.select(AssemblyTakeoffQuery.getAssemblyTakeoffState)),
       filter(([_, state]) => state.assemblyItems?.length > 0 && state.assemblyCategory != AssemblyCategory.Designation),
       switchMap(([_, state]) => {
-        const isStageContext = !!state.selectedStageItem || !!state.selectedStageHeaderKey;
+        const isStageContext = !!state.selectedStageItem || !!state.selectedStageHeader;
         return this.assemblyTakeoffService
           .calculateLengthCountAssemblyPriceLabor(
             state.assemblyLength ?? 0,

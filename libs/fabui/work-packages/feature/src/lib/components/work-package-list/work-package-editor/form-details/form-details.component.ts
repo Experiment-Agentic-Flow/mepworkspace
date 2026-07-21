@@ -1,13 +1,5 @@
 import { CommonModule } from '@angular/common';
-import {
-  Component,
-  computed,
-  effect,
-  inject,
-  input,
-  output,
-  signal,
-} from '@angular/core';
+import { Component, computed, effect, inject, input, output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import {
@@ -19,9 +11,7 @@ import {
   ISelectOption,
   SearchAutocompleteItemsFn,
 } from '@hcworkspace/fabui/shared/common/ui';
-import {
-  IWorkPackage,
-} from '@hcworkspace/fabui/work-packages/models';
+import { IWorkPackage } from '@hcworkspace/fabui/work-packages/models';
 import { WorkPackagesService } from '@hcworkspace/fabui/work-packages/data-access';
 import { toObservable } from '@angular/core/rxjs-interop';
 import { PickListFacade } from '@hcworkspace/fabui/shared/picklist/data-access';
@@ -98,10 +88,7 @@ export class WpFormDetailsComponent {
       );
 
   readonly form: DetailsFormGroup = this.formBuilder.group({
-    prefix: this.formBuilder.control<string | null>(null, [
-      Validators.required,
-      Validators.maxLength(10),
-    ]),
+    prefix: this.formBuilder.control<string | null>(null, [Validators.required, Validators.maxLength(10)]),
     number: this.formBuilder.control<number | null>(null),
     description: this.formBuilder.control<string | null>(null, [Validators.maxLength(2000)]),
     status: this.formBuilder.control<string | null>(null, [Validators.required]),
@@ -235,11 +222,14 @@ export class WpFormDetailsComponent {
     const key = name.toLowerCase();
     const items = this.picklists()[key] ?? [];
     const emptyOption: ISelectOption = { label: '', value: '' };
-    return [emptyOption, ...items.flatMap((item) => {
-      const value = item.value ?? '';
-      if (!value) return [];
-      return [{ label: item.label ?? value, value }];
-    })];
+    return [
+      emptyOption,
+      ...items.flatMap((item) => {
+        const value = item.value ?? '';
+        if (!value) return [];
+        return [{ label: item.label ?? value, value }];
+      }),
+    ];
   }
 
   markAllAsTouched(): void {

@@ -11,7 +11,8 @@ describe('UtilityService', () => {
   });
 
   describe('service creation', () => {
-    it('should be created', () => { // COVERAGE_ONLY
+    it('should be created', () => {
+      // COVERAGE_ONLY
       expect(service).toBeTruthy();
       service.setSignOut(true);
     });
@@ -20,7 +21,7 @@ describe('UtilityService', () => {
   describe('setSignOut', () => {
     it('should emit true on signOut$ when called with true', () => {
       let emittedValue: boolean | undefined;
-      service.signOut$.subscribe(value => (emittedValue = value));
+      service.signOut$.subscribe((value) => (emittedValue = value));
 
       service.setSignOut(true);
 
@@ -29,7 +30,7 @@ describe('UtilityService', () => {
 
     it('should emit false on signOut$ when called with false', () => {
       let emittedValue: boolean | undefined;
-      service.signOut$.subscribe(value => (emittedValue = value));
+      service.signOut$.subscribe((value) => (emittedValue = value));
 
       service.setSignOut(false);
 
@@ -38,7 +39,7 @@ describe('UtilityService', () => {
 
     it('should emit the latest value when called multiple times', () => {
       const emittedValues: (boolean | undefined)[] = [];
-      service.signOut$.subscribe(value => emittedValues.push(value));
+      service.signOut$.subscribe((value) => emittedValues.push(value));
 
       service.setSignOut(true);
       service.setSignOut(false);
@@ -55,7 +56,7 @@ describe('UtilityService', () => {
       service.setSignOut(true);
 
       let latestValue: boolean | undefined;
-      service.signOut$.subscribe(value => (latestValue = value));
+      service.signOut$.subscribe((value) => (latestValue = value));
 
       expect(latestValue).toBe(true);
     });

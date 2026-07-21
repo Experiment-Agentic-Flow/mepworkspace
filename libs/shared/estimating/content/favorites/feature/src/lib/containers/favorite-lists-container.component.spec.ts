@@ -65,7 +65,7 @@ describe('FavoriteListsContainerComponent', () => {
           provide: AuthenticateApi,
           useValue: authenticateApi,
         },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   }));

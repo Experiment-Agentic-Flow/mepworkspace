@@ -10,13 +10,13 @@ A reusable, dumb flex layout component for FAB-UI applications. Provides a slot-
 
 Content is projected using attribute selectors. All slots are optional — missing slots are hidden automatically.
 
-| Attribute      | Description             |
-|----------------|-------------------------|
-| `fabuiHeader`  | Top area (fixed by default) |
-| `fabuiLeft`    | Left area (fixed by default) |
+| Attribute      | Description                          |
+| -------------- | ------------------------------------ |
+| `fabuiHeader`  | Top area (fixed by default)          |
+| `fabuiLeft`    | Left area (fixed by default)         |
 | `fabuiContent` | Main area (grows to fill by default) |
-| `fabuiRight`   | Right area (fixed by default) |
-| `fabuiFooter`  | Bottom area (fixed by default) |
+| `fabuiRight`   | Right area (fixed by default)        |
+| `fabuiFooter`  | Bottom area (fixed by default)       |
 
 ```html
 <fabui-layout>
@@ -34,23 +34,23 @@ Content is projected using attribute selectors. All slots are optional — missi
 
 ### Inputs
 
-| Input           | Type                          | Default    | Description |
-|-----------------|-------------------------------|------------|-------------|
-| `direction`     | `'row' \| 'column'`           | `'column'` | Flex direction of the layout container |
-| `layout`        | `LayoutShorthand \| undefined` | `undefined` | Shorthand preset — sets direction automatically |
-| `fill`          | `LayoutSlot \| undefined`     | `undefined` | Slot that receives `flex-grow: 1` |
-| `equal`         | `boolean`                     | `false`    | All slots receive `flex-grow: 1` |
-| `headerConfig`  | `LayoutItemConfig`            | `{}`       | Per-slot flex overrides for `fabuiHeader` |
-| `footerConfig`  | `LayoutItemConfig`            | `{}`       | Per-slot flex overrides for `fabuiFooter` |
-| `leftConfig`    | `LayoutItemConfig`            | `{}`       | Per-slot flex overrides for `fabuiLeft` |
-| `rightConfig`   | `LayoutItemConfig`            | `{}`       | Per-slot flex overrides for `fabuiRight` |
-| `contentConfig` | `LayoutItemConfig`            | `{}`       | Per-slot flex overrides for `fabuiContent` |
-| `responsive`    | `Partial<Record<Breakpoint, LayoutResponsiveConfig>>` | `{}` | Responsive overrides per breakpoint |
+| Input           | Type                                                  | Default     | Description                                     |
+| --------------- | ----------------------------------------------------- | ----------- | ----------------------------------------------- |
+| `direction`     | `'row' \| 'column'`                                   | `'column'`  | Flex direction of the layout container          |
+| `layout`        | `LayoutShorthand \| undefined`                        | `undefined` | Shorthand preset — sets direction automatically |
+| `fill`          | `LayoutSlot \| undefined`                             | `undefined` | Slot that receives `flex-grow: 1`               |
+| `equal`         | `boolean`                                             | `false`     | All slots receive `flex-grow: 1`                |
+| `headerConfig`  | `LayoutItemConfig`                                    | `{}`        | Per-slot flex overrides for `fabuiHeader`       |
+| `footerConfig`  | `LayoutItemConfig`                                    | `{}`        | Per-slot flex overrides for `fabuiFooter`       |
+| `leftConfig`    | `LayoutItemConfig`                                    | `{}`        | Per-slot flex overrides for `fabuiLeft`         |
+| `rightConfig`   | `LayoutItemConfig`                                    | `{}`        | Per-slot flex overrides for `fabuiRight`        |
+| `contentConfig` | `LayoutItemConfig`                                    | `{}`        | Per-slot flex overrides for `fabuiContent`      |
+| `responsive`    | `Partial<Record<Breakpoint, LayoutResponsiveConfig>>` | `{}`        | Responsive overrides per breakpoint             |
 
 ### Outputs
 
-| Output         | Type   | Description |
-|----------------|--------|-------------|
+| Output         | Type   | Description                                           |
+| -------------- | ------ | ----------------------------------------------------- |
 | `layoutChange` | `void` | Observability hook — emitted when layout recalculates |
 
 ---
@@ -59,13 +59,13 @@ Content is projected using attribute selectors. All slots are optional — missi
 
 ```typescript
 type LayoutItemConfig = {
-  flexGrow?:   number;  // default: slot-specific (see Defaults)
+  flexGrow?: number; // default: slot-specific (see Defaults)
   flexShrink?: number;
-  flexBasis?:  string;  // e.g. 'auto', '200px', '30%'
-  minWidth?:   string;
-  maxWidth?:   string;
-  minHeight?:  string;
-  maxHeight?:  string;
+  flexBasis?: string; // e.g. 'auto', '200px', '30%'
+  minWidth?: string;
+  maxWidth?: string;
+  minHeight?: string;
+  maxHeight?: string;
 };
 
 type LayoutSlot = 'header' | 'footer' | 'left' | 'right' | 'content';
@@ -80,10 +80,10 @@ type Breakpoint = 'sm' | 'md' | 'lg' | 'xl';
 
 type LayoutResponsiveConfig = {
   direction?: 'row' | 'column';
-  layout?:    LayoutShorthand;
-  fill?:      LayoutSlot;
-  equal?:     boolean;
-  configs?:   Partial<Record<LayoutSlot, LayoutItemConfig>>;
+  layout?: LayoutShorthand;
+  fill?: LayoutSlot;
+  equal?: boolean;
+  configs?: Partial<Record<LayoutSlot, LayoutItemConfig>>;
 };
 ```
 
@@ -94,7 +94,7 @@ type LayoutResponsiveConfig = {
 Applied automatically when no explicit config is provided:
 
 | Slot      | `flex-grow` | `flex-shrink` | `flex-basis` |
-|-----------|-------------|---------------|--------------|
+| --------- | ----------- | ------------- | ------------ |
 | `header`  | `0`         | `0`           | —            |
 | `footer`  | `0`         | `0`           | —            |
 | `left`    | `0`         | `0`           | —            |
@@ -118,12 +118,12 @@ Config values are resolved in this order (highest wins):
 
 The `layout` input maps common patterns to a direction automatically:
 
-| Value                            | Direction  |
-|----------------------------------|------------|
-| `'header-content-footer'`        | `column`   |
-| `'left-content-right'`           | `row`      |
-| `'header-content-footer-right'`  | `row`      |
-| `'header-left-content-right-footer'` | `row`  |
+| Value                                | Direction |
+| ------------------------------------ | --------- |
+| `'header-content-footer'`            | `column`  |
+| `'left-content-right'`               | `row`     |
+| `'header-content-footer-right'`      | `row`     |
+| `'header-left-content-right-footer'` | `row`     |
 
 ```html
 <fabui-layout layout="header-content-footer">
@@ -139,12 +139,12 @@ The `layout` input maps common patterns to a direction automatically:
 
 Used by the `responsive` input (backed by Angular CDK `BreakpointObserver`):
 
-| Key  | Media Query |
-|------|-------------|
-| `sm` | `(max-width: 599.98px)` |
-| `md` | `(min-width: 600px) and (max-width: 959.98px)` |
+| Key  | Media Query                                     |
+| ---- | ----------------------------------------------- |
+| `sm` | `(max-width: 599.98px)`                         |
+| `md` | `(min-width: 600px) and (max-width: 959.98px)`  |
 | `lg` | `(min-width: 960px) and (max-width: 1279.98px)` |
-| `xl` | `(min-width: 1280px)` |
+| `xl` | `(min-width: 1280px)`                           |
 
 When multiple breakpoints match, `xl` takes priority over `lg` over `md` over `sm`.
 
@@ -183,7 +183,6 @@ Complex layouts are built by **nesting** `fabui-layout` instances rather than ad
 ```html
 <!-- Outer: row — places right sidebar alongside the rest -->
 <fabui-layout direction="row" [rightConfig]="{ flexBasis: '240px', flexGrow: 0 }">
-
   <!-- Inner: column — header / content / footer stacked vertically -->
   <fabui-layout fabuiContent direction="column">
     <div fabuiHeader>Toolbar</div>
@@ -192,7 +191,6 @@ Complex layouts are built by **nesting** `fabui-layout` instances rather than ad
   </fabui-layout>
 
   <aside fabuiRight>Right panel</aside>
-
 </fabui-layout>
 ```
 

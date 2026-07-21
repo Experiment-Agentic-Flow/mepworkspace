@@ -5,12 +5,11 @@ import { WbsType } from '@hcworkspace/ecui/shared/work-breakdown-structures/data
 import { Observable } from 'rxjs';
 import { WbsItemRowComponent } from '../wbs-item-row/wbs-item-row.component';
 
-
 @Component({
   selector: 'wbs-items-container',
   templateUrl: './wbs-items-container.component.html',
   styleUrls: ['./wbs-items-container.component.scss'],
-  imports: [WbsItemRowComponent]
+  imports: [WbsItemRowComponent],
 })
 export class WbsItemsContainerComponent {
   // wbs type table data
@@ -22,9 +21,9 @@ export class WbsItemsContainerComponent {
   @Input() parentWbsRows: EditingWbsRow[];
   @Input() allWbsRows: EditingWbsRow[];
   @Input() showSettingsPanel = false;
-  @Input() keyQuantityTypes: { name: string}[] = [];
+  @Input() keyQuantityTypes: { name: string }[] = [];
   @Input() showKeyQuantityTypes: boolean = false;
-  @Input() units: { code: string, name: string}[] = [];
+  @Input() units: { code: string; name: string }[] = [];
   @Input() showUnits: boolean = false;
   @Input() queryWbsItemsInUse: (wbsItemIds: string[]) => Observable<boolean>;
 

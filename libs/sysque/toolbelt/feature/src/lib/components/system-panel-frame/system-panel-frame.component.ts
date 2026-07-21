@@ -53,7 +53,7 @@ import { SystemOperationsService } from '../system-operations/system-operations.
   selector: 'sysque-system-panel-frame',
   templateUrl: './system-panel-frame.component.html',
   styleUrls: ['./system-panel-frame.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewInit {
   @Input() addFittingMode: boolean;
@@ -420,7 +420,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
   }
 
   private clearCommonValues(): void {
-    this.dockedState.fittingList = [];  
+    this.dockedState.fittingList = [];
     this.categoryList$ = of([]);
     this.circuitList$ = of([]);
     this.checkedCircuit = [];
@@ -475,12 +475,14 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
       if (this.isClearanceCategory) {
         this.facade.updateLocalStorage(GlobalConstants.UPDATE_PROCESS_FITTINGS_ONLY, 'true');
       } else {
-        this.facade.updateLocalStorage(GlobalConstants.UPDATE_PROCESS_FITTINGS_ONLY, 
-          this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY)?.onlyFittingProcess);
+        this.facade.updateLocalStorage(
+          GlobalConstants.UPDATE_PROCESS_FITTINGS_ONLY,
+          this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY)?.onlyFittingProcess
+        );
       }
-  
+
       this.toggleDirectTakeoffLocalStorage();
-    } 
+    }
   }
 
   public getUpdatedCircuit(event: any): void {
@@ -558,8 +560,10 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
       return;
     }
 
-    if (!this.dockedState.selectedSystem ||
-      (this.dockedState.selectedSystem === this.previousSystem && this.dockedState.selectedCategory === e.value)) {
+    if (
+      !this.dockedState.selectedSystem ||
+      (this.dockedState.selectedSystem === this.previousSystem && this.dockedState.selectedCategory === e.value)
+    ) {
       return;
     }
 
@@ -634,23 +638,35 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
         localStorage.removeItem(GlobalConstants.CONFIGURATION_LOCATION);
         break;
       case GlobalConstants.SYSTEM_CREATION_SUCCESS:
-        if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase() &&
-          localStorage.getItem(GlobalConstants.DockableKey)) {
+        if (
+          event.newValue === GlobalConstants.TRUE.toLocaleLowerCase() &&
+          localStorage.getItem(GlobalConstants.DockableKey)
+        ) {
           this.systemOperationsService.createSystem(this.stateSystemInfo$, this.dockedState);
-          this.selectedSystemIndex = this.dockedState.systemList.findIndex((x) => x.name === this.dockedState.selectedSystem);
+          this.selectedSystemIndex = this.dockedState.systemList.findIndex(
+            (x) => x.name === this.dockedState.selectedSystem
+          );
           this.cd.markForCheck();
         }
         break;
       case GlobalConstants.SYSTEM_DELETED_SUCCESS:
-        if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase() &&
-          localStorage.getItem(GlobalConstants.DockableKey)) {
-          this.systemOperationsService.deleteSystem(this.stateSystemInfo$, this.dockedState, (this.selectedSystemIndex - 1));
+        if (
+          event.newValue === GlobalConstants.TRUE.toLocaleLowerCase() &&
+          localStorage.getItem(GlobalConstants.DockableKey)
+        ) {
+          this.systemOperationsService.deleteSystem(
+            this.stateSystemInfo$,
+            this.dockedState,
+            this.selectedSystemIndex - 1
+          );
           this.cd.markForCheck();
         }
         break;
       case GlobalConstants.SYSTEM_RENAMED_SUCCESS:
-        if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase() &&
-          localStorage.getItem(GlobalConstants.DockableKey)) {
+        if (
+          event.newValue === GlobalConstants.TRUE.toLocaleLowerCase() &&
+          localStorage.getItem(GlobalConstants.DockableKey)
+        ) {
           this.systemOperationsService.renameSystem(this.stateSystemInfo$, this.dockedState, this.selectedSystemIndex);
           this.cd.markForCheck();
         }
@@ -701,7 +717,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
       case GlobalConstants.SYSTEM_NAME_GO_TO_SYSTEM:
         this.dockedState.selectedSystem = JSON.parse(event.newValue);
         if (this.dockedState.selectedSystem === GlobalConstants.RESET_DOCK_TO_INITIAL_STATE) {
-          // If the selected system is empty, reset the dockable to the initial state          
+          // If the selected system is empty, reset the dockable to the initial state
           this.resetDockableToTheInitialState();
           return;
         }
@@ -749,12 +765,12 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
         this.isClearanceCategory = !(
           this.selectedCategory === GlobalConstants.Conduit || this.selectedCategory === GlobalConstants.FieldFabConduit
         );
-        if(!this.isClearanceCategory){
-          this.dockedState.isCableTrayClearanceNeeded = false;          
+        if (!this.isClearanceCategory) {
+          this.dockedState.isCableTrayClearanceNeeded = false;
         }
         await this.initializeSystemTypeInfo(this.dockedState.selectedSystem);
         this.cd.markForCheck();
-        localStorage.removeItem(GlobalConstants.UpdateSystemInfoOnDockableFromAddFittings);        
+        localStorage.removeItem(GlobalConstants.UpdateSystemInfoOnDockableFromAddFittings);
         break;
     }
   }
@@ -921,11 +937,13 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
    * This method is used to update the fittings list
    */
   private async updateFittingsList(): Promise<void> {
-    
     const fittingsList = await this.facade.getFittingsList(
-      this.dockedState.selectedSystem, this.dockedState.selectedCategory, this.facade.getSysQueConnectOnState());
+      this.dockedState.selectedSystem,
+      this.dockedState.selectedCategory,
+      this.facade.getSysQueConnectOnState()
+    );
 
-   fittingsList.forEach(fitting => {
+    fittingsList.forEach((fitting) => {
       fitting.tooltipItems = this.facade.getTooltipItemInfo(fitting, this.selectedCategory);
     });
 

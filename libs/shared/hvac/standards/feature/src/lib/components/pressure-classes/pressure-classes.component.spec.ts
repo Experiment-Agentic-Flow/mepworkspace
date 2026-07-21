@@ -30,7 +30,7 @@ describe('PressureClassesComponent', () => {
       imports: [TranslocoTestingModule, TranslocoLocaleModule, PressureClassesComponent],
       providers: [
         { provide: TranslocoService, useFactory: () => MockService(TranslocoService, translocoServiceStub) },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   }));
@@ -58,5 +58,4 @@ describe('PressureClassesComponent', () => {
       expect(component.isSelectShapeDisabled).toBeFalsy();
     });
   });
-
 });

@@ -8,14 +8,11 @@ describe('OverlaySettingsService', () => {
   let overlaySettingsService: OverlaySettingsService;
   let canvasManager: CanvasManager;
 
-  beforeEach(() => {  
+  beforeEach(() => {
     canvasManager = MockService(CanvasManager);
 
     TestBed.configureTestingModule({
-      providers: [ 
-        OverlaySettingsService,
-        { provide: CanvasManager, useValue: canvasManager }
-       ],
+      providers: [OverlaySettingsService, { provide: CanvasManager, useValue: canvasManager }],
     });
 
     overlaySettingsService = TestBed.inject(OverlaySettingsService);
@@ -39,9 +36,9 @@ describe('OverlaySettingsService', () => {
     it('should call showImage on canvas manager ', () => {
       jest.spyOn(canvasManager, 'showImage');
 
-      overlaySettingsService.showImage(true,0.5);
+      overlaySettingsService.showImage(true, 0.5);
 
-      expect(canvasManager.showImage).toHaveBeenCalledWith(true,0.5);
+      expect(canvasManager.showImage).toHaveBeenCalledWith(true, 0.5);
     });
   });
 
@@ -49,9 +46,9 @@ describe('OverlaySettingsService', () => {
     it('should call changeImageColor on canvas manager ', () => {
       jest.spyOn(canvasManager, 'changeImageColor');
 
-      overlaySettingsService.changeImageColor(true,'red');
+      overlaySettingsService.changeImageColor(true, 'red');
 
-      expect(canvasManager.changeImageColor).toHaveBeenCalledWith(true,'red');
+      expect(canvasManager.changeImageColor).toHaveBeenCalledWith(true, 'red');
     });
   });
 
@@ -59,10 +56,9 @@ describe('OverlaySettingsService', () => {
     it('should call changeImageOpacity on canvas manager ', () => {
       jest.spyOn(canvasManager, 'changeImageOpacity');
 
-      overlaySettingsService.changeImageOpacity(true,0.7);
+      overlaySettingsService.changeImageOpacity(true, 0.7);
 
-      expect(canvasManager.changeImageOpacity).toHaveBeenCalledWith(true,0.7);
+      expect(canvasManager.changeImageOpacity).toHaveBeenCalledWith(true, 0.7);
     });
   });
-
 });

@@ -51,7 +51,7 @@ describe('ToolbarComponent', () => {
           useValue: mockActivatedRoute,
         },
         { provide: SearchControlService, useValue: mockSearchControlService },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();

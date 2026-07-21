@@ -13,15 +13,8 @@ import {
 } from '@hcworkspace/ecui/ui-common';
 import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { BreadcrumbItem, SortingColumnHeadersLogic } from '@hcworkspace/ecui/ui-common';
-import {
-  FieldPath,
-  FieldUtils,
-  FormatParse,
-  TranslationLanguageChanged,
-} from '@hcworkspace/ecui/utils-common';
-import {
-  DataType,
-} from '@hcworkspace/ecui/utils-common-model';
+import { FieldPath, FieldUtils, FormatParse, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
+import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { cloneDeep } from 'lodash';
 import { Guid } from 'guid-typescript';
 
@@ -29,7 +22,7 @@ import { Guid } from 'guid-typescript';
   selector: 'twineworkspace-formulas',
   templateUrl: './formulas.component.html',
   styleUrls: ['./formulas.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class FormulasComponent implements OnInit, OnDestroy {
   @ViewChild('formulaCantDeleteModal') formulaCantDeleteModal: BsSimpleModalComponent;
@@ -173,7 +166,7 @@ export class FormulasComponent implements OnInit, OnDestroy {
     this.formulaRepository.add(formula).subscribe(
       (result) => {
         if (result.id && result.id.length > 1) {
-          this.router.navigate(["formulas/edit", result.id]);
+          this.router.navigate(['formulas/edit', result.id]);
         }
       }
       // Commented out for coverage
@@ -183,8 +176,12 @@ export class FormulasComponent implements OnInit, OnDestroy {
 
   setBreadcrumbs() {
     this.breadcrumbItems = [];
-    this.breadcrumbItems.push(BreadcrumbItem.createRouteItem(this.translation.translate("formulas.breadcrumbTitle"), "/libraries/system-tables"));
-    this.breadcrumbItems.push(BreadcrumbItem.createLabelItem(this.translation.translate("formulas.breadcrumbTableName")));
+    this.breadcrumbItems.push(
+      BreadcrumbItem.createRouteItem(this.translation.translate('formulas.breadcrumbTitle'), '/libraries/system-tables')
+    );
+    this.breadcrumbItems.push(
+      BreadcrumbItem.createLabelItem(this.translation.translate('formulas.breadcrumbTableName'))
+    );
   }
 
   onUndoDelete(formula: Formula) {

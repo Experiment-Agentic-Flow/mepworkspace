@@ -66,7 +66,7 @@ describe('ColumnFactory', () => {
       let columns: GridColumn[];
       subject.getColumns().subscribe((result) => (columns = result));
 
-      const assemblyTypeColumn = columns.find(c => c.dataField === 'assemblyType');
+      const assemblyTypeColumn = columns.find((c) => c.dataField === 'assemblyType');
       expect(assemblyTypeColumn.width).toBe('25%');
       expect(assemblyTypeColumn.visible).toBe(true);
       expect((assemblyTypeColumn as any).customizeText).toBeDefined();
@@ -80,18 +80,22 @@ describe('ColumnFactory', () => {
         jest.spyOn(transloco, 'selectTranslate').mockReturnValue(of('Caption'));
         jest.spyOn(transloco, 'translate').mockImplementation((key) => {
           switch (key) {
-            case `${featureScopeName}.assemblyType.count`: return 'Count';
-            case `${featureScopeName}.assemblyType.length`: return 'Length';
-            case `${featureScopeName}.assemblyType.lengthAndCount`: return 'Length and Count';
-            default: return key;
+            case `${featureScopeName}.assemblyType.count`:
+              return 'Count';
+            case `${featureScopeName}.assemblyType.length`:
+              return 'Length';
+            case `${featureScopeName}.assemblyType.lengthAndCount`:
+              return 'Length and Count';
+            default:
+              return key;
           }
         });
 
         const subject = TestBed.inject(ColumnFactory);
         let columns: GridColumn[];
         subject.getColumns().subscribe((result) => (columns = result));
-        
-        const assemblyTypeColumn = columns.find(c => c.dataField === 'assemblyType');
+
+        const assemblyTypeColumn = columns.find((c) => c.dataField === 'assemblyType');
         customizeTextFn = (assemblyTypeColumn as any).customizeText;
       });
 

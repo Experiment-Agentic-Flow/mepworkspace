@@ -93,7 +93,11 @@ describe('SearchPipe', () => {
     });
 
     it('should search across multiple fields when multiple fields are provided', () => {
-      const items = [{ name: 'alpha', code: 'X01' }, { name: 'beta', code: 'Y02' }, { name: 'gamma', code: 'X03' }];
+      const items = [
+        { name: 'alpha', code: 'X01' },
+        { name: 'beta', code: 'Y02' },
+        { name: 'gamma', code: 'X03' },
+      ];
 
       const result = subject.transform(items, 'X0', 2, 'name', 'code');
 

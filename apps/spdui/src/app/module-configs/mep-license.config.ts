@@ -3,5 +3,5 @@ import { environment } from '../../environments/environment';
 
 export const mepLicenseConfig: MepLicenseConfig = {
   features: environment.licenseFeatures,
-  useLicenseV4: environment.features.useLicenseV4
+  useLicenseV4: environment.features.useLicenseV4,
 };

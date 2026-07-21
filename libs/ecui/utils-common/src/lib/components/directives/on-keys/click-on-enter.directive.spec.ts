@@ -12,7 +12,8 @@ describe('ClickOnEnterDirective', () => {
   });
 
   describe('component creation', () => {
-    it('should create an instance', () => { // COVERAGE_ONLY
+    it('should create an instance', () => {
+      // COVERAGE_ONLY
       const eleRef: ElementRef = { nativeElement: {} };
       const subject = new ClickOnEnterDirective(eleRef);
       expect(subject).toBeTruthy();

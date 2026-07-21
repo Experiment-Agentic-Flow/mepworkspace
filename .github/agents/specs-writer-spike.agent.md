@@ -7,11 +7,11 @@ disable-model-invocation: false
 handoffs:
   - label: Review Spec
     agent: Spec Reviewer
-    prompt: "Review the generated Spike Spec for quality and completeness."
+    prompt: 'Review the generated Spike Spec for quality and completeness.'
     send: false
   - label: Return to Orchestrator
     agent: Specs Workflow Orchestrator
-    prompt: "Spike Spec document created successfully. Continue workflow with validation."
+    prompt: 'Spike Spec document created successfully. Continue workflow with validation.'
     send: false
 ---
 
@@ -28,12 +28,15 @@ Note: A Spike Spec is an experiment plan, not an implementation plan. The docume
 **Output style**: Respond without preamble. Do not start with "Here is", "Based on", "I've generated", or similar phrases. Output only the artifact content and the required success/error summary. No closing remarks.
 
 ## Focus Areas
+
 Experiment clarity, measurable success/failure criteria, timebox discipline, follow-up story traceability.
 
 ## Scope
+
 Operates over: Requirement Brief (from Jira Analyst) and Technical Context (from Tech Researcher (Spike)).
 
 ## Inputs/Outputs
+
 - Inputs: Requirement Brief, Technical Context.
 - Outputs: Spec document (`SPEC-{JIRA_KEY}-Spike.md`), validation summary.
 
@@ -46,7 +49,6 @@ Operates over: Requirement Brief (from Jira Analyst) and Technical Context (from
 3. **Input Synthesis**: Extract from Technical Context and Requirement Brief:
 
    **Assumptions**: Read the `assumptions` YAML frontmatter block from `CONTEXT-{JIRA_KEY}.md`. Map all non-blocking assumptions (`blocking: false`) into an **Open Questions / Assumptions** section in the SPEC using the table format defined in `.github/skills/specs-ambiguity-detection/SKILL.md § Spec Writer Consumption`. Omit section if no assumptions. Do NOT include `blocking: true` entries.
-
    - Research question (primary and secondary)
    - Timebox constraint (start/end date, effort in dev days or hours)
    - Experiment plan from Technical Context's "Experiment Design" section
@@ -102,14 +104,17 @@ Warnings: {backendValidationOverride active|"none"}
 ## Jira Operations Policy
 
 **NO JIRA OPERATIONS**: This agent does not interact with Jira at all.
+
 - ❌ Do NOT post Jira comments
 - ❌ Do NOT invoke any Jira MCP tools
 - ❌ Do NOT create Jira issues (follow-up story table is a recommendation only)
 
 ## User Interaction Policy
+
 - No user confirmation required for automated Spec generation.
 
 ## Error Handling & Rules
+
 - If no timebox is stated in the Requirement Brief: note in Section 2 as Open Question.
 - If backend declaration is missing, abort with remediation steps.
 - If validation fails, return missing sections and remediation steps.
@@ -122,6 +127,7 @@ Warnings: {backendValidationOverride active|"none"}
 ## Output Format
 
 **Success Output Example**:
+
 ```markdown
 ✅ Spike Spec Document Created Successfully
 

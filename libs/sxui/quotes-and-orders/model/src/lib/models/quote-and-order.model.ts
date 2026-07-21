@@ -1,4 +1,4 @@
-import { ContractorDetails } from "./contractor-details.model";
+import { ContractorDetails } from './contractor-details.model';
 export class QuoteAndOrder {
   requestId: string;
   requestType: string;
@@ -15,5 +15,4 @@ export class QuoteAndOrder {
   contractorEmail!: string;
   priceColumnCode!: string;
   contractorDetails?: ContractorDetails;
-
 }

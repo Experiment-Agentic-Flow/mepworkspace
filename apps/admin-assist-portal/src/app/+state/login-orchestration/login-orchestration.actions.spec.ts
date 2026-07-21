@@ -1,4 +1,4 @@
-import * as LoginOrchestrationActions from "./login-orchestration.actions";
+import * as LoginOrchestrationActions from './login-orchestration.actions';
 
 describe('Login Orchestration Actions', () => {
   it('should return load user profile action', () => {

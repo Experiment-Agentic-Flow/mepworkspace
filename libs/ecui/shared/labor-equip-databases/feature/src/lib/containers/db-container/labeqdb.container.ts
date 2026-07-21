@@ -2,7 +2,7 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { LabEqDbDto, LabEqDbsFacade } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { ConfirmModalData, SnackbarService } from '@hcworkspace/ecui/ui-common';
-import { TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
+import { TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { TranslocoService } from '@jsverse/transloco';
 import { Subject } from 'rxjs';
 import { LabEqItem } from '../../models/lab-eq-item.interface';
@@ -16,7 +16,7 @@ import { LabEqDbTableComponent } from '../../components/labeq-db-table/labeq-db-
   selector: 'twineworkspace-labeqdb-table',
   templateUrl: './labeqdb.container.html',
   styleUrls: ['./labeqdb.container.scss'],
-  imports: [LabEqDbTableComponent]
+  imports: [LabEqDbTableComponent],
 })
 export class LabEqDatabasesContainer implements OnDestroy, OnInit {
   //databases$ = this.labEqDbsFacade.databases$;
@@ -35,11 +35,11 @@ export class LabEqDatabasesContainer implements OnDestroy, OnInit {
     private readonly titleBarService: TitleBarService,
     private translation: TranslocoService
   ) {
-    this.labEqType = this.router.url.includes("labor/databases") ? LabEqType.Labor : LabEqType.Equipment;
+    this.labEqType = this.router.url.includes('labor/databases') ? LabEqType.Labor : LabEqType.Equipment;
 
-    this.labEqDbsFacade.databases$.subscribe(dtos => {
+    this.labEqDbsFacade.databases$.subscribe((dtos) => {
       dtos = cloneDeep(dtos);
-      this.databases = dtos.filter(dto => dto.type == this.labEqType);
+      this.databases = dtos.filter((dto) => dto.type == this.labEqType);
     });
 
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
@@ -48,10 +48,10 @@ export class LabEqDatabasesContainer implements OnDestroy, OnInit {
   }
 
   setupTitleBarItem() {
-    const typeKeyPart = this.labEqType == LabEqType.Labor ? "labor" : "equip";
-    const title = this.translation.translate("labeq.databases." + typeKeyPart + ".title");
+    const typeKeyPart = this.labEqType == LabEqType.Labor ? 'labor' : 'equip';
+    const title = this.translation.translate('labeq.databases.' + typeKeyPart + '.title');
     this.titleBarService.titleBarMode = TitleBarMode.Name;
-    this.titleBarService.setTitleBarItem({name: title, id: ""});
+    this.titleBarService.setTitleBarItem({ name: title, id: '' });
   }
 
   ngOnInit(): void {
@@ -98,7 +98,7 @@ export class LabEqDatabasesContainer implements OnDestroy, OnInit {
   onEditItem(item: LabEqItem) {
     const id = item.id;
     this.labEqDbsFacade.setSelectedDbId(id);
-    this.router.navigate(["labor/tables/" + id]);
+    this.router.navigate(['labor/tables/' + id]);
   }
 
   loadDatabaseDeleteConfirmModalData() {
@@ -106,11 +106,9 @@ export class LabEqDatabasesContainer implements OnDestroy, OnInit {
     data.width = '500px';
 
     data.title = this.translation.translate('labeqdbs.modalPopup.deleteConfirmationTitle');
-    data.paragraphs = [
-      this.translation.translate('labeqdbs.modalPopup.deleteConfirmationDescription'),
-    ];
+    data.paragraphs = [this.translation.translate('labeqdbs.modalPopup.deleteConfirmationDescription')];
 
-    const keywordToType = this.translation.translate("labeqdbs.modalPopup.keywordToType");
+    const keywordToType = this.translation.translate('labeqdbs.modalPopup.keywordToType');
     data.confirmText = keywordToType;
     data.inputLabel = this.translation.translate('labeqdbs.modalPopup.deleteText', {
       keywordToType: keywordToType,
@@ -120,5 +118,4 @@ export class LabEqDatabasesContainer implements OnDestroy, OnInit {
     data.okText = this.translation.translate('delete');
     this.databaseDeleteConfirmModalData = data;
   }
-
 }

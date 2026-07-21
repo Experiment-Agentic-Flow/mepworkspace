@@ -8,37 +8,19 @@
         <mep-autocount-editable-name
           [search]="selectedSearch()"
           [primarySearchId]="primarySearchId()"
-          textStyle="h3text"
+          textStyle="h5text"
         ></mep-autocount-editable-name>
-        <div class="view-toggle">
-          <button
-            #reviewInGridButton
-            class="view-toggle-btn"
-            [class.active]="!isReviewingOnDrawing()"
-            (click)="onReviewInGrid()"
-          >
-            <img src="assets/estimation/images/grid-view.svg" alt="Grid view" />
-          </button>
-          <dx-tooltip [target]="reviewInGridButton" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
-            <div>{{ t('reviewInGridButtonTootltip') }}</div>
-          </dx-tooltip>
-          <button
-            #reviewOnDrawingButton
-            class="view-toggle-btn"
-            [class.active]="isReviewingOnDrawing()"
-            (click)="onReviewOnDrawing()"
-          >
-            <img src="assets/estimation/images/drawings.svg" alt="Review on drawing" />
-          </button>
-          <dx-tooltip
-            [target]="reviewOnDrawingButton"
-            position="bottom"
-            showEvent="dxhoverstart"
-            hideEvent="dxhoverend"
-          >
-            <div>{{ t('reviewOnDrawingButtonTooltip') }}</div>
-          </dx-tooltip>
-        </div>
+
+        <mep-segmented-toggle-button
+          class = "segmented-toggle-button"
+          [isActive]="isReviewingOnDrawing()"
+          [leftIcon]="'assets/estimation/images/grid-view.svg'"
+          [activeTooltip]="t('reviewInGridButtonTootltip')"
+          [rightIcon]="'assets/estimation/images/drawings.svg'"
+          [inactiveTooltip]="t('reviewOnDrawingButtonTooltip')"
+          (toggleChange)="onSegmentedToggleChanged($event)"
+        ></mep-segmented-toggle-button>
+
         @if (showCloseButton()) {
           <i class="modus-icons" role="button" id="closeAutoCountSidePanelBtn" (click)="close.emit()">close</i>
         }
@@ -63,7 +45,7 @@
               (onValueChanged)="onToggleAddingMissedSymbols($event)"
             >
             </dx-switch>
-
+            
             <span class="switch-label">{{ t('addMissedSymbols') }}</span>
           </div>
         }
@@ -101,7 +83,7 @@
             [min]="currentSearchConfidence()"
             [max]="100"
             [(ngModel)]="currentConfidence"
-            (change)="onChangedSearchConfidence($event.target['value'])"
+            (change)="onChangedSearchConfidence(+$any($event.target).value)"
           />
           <div class="label-font">{{ currentConfidence }}%</div>
         </div>
@@ -137,7 +119,6 @@
       </div>
 
       <ng-container *ngTemplateOutlet="resolvedReviewPanelTemplate()"></ng-container>
-      
     </div>
   </div>
   <footer id="autoCountSearchResultButtons">

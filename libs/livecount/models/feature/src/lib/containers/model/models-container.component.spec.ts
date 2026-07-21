@@ -4,27 +4,20 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { ModelsContainerComponent } from './models-container.component';
 import { ModelGridComponent } from '../../components/model-grid/model-grid.component';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { ModelsFacade, ModelsOrchestratorFacade } from '@hcworkspace/livecount/models/data-access';
+import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 describe('ModelComponent', () => {
   let component: ModelsContainerComponent;
   let fixture: ComponentFixture<ModelsContainerComponent>;
   let modelConversionInProgressSignal: ReturnType<typeof signal<number | undefined>>;
-  let modelsOrchestratorFacadeMock: { createHubConnection: jest.Mock; disconnectHubConnection: jest.Mock };
 
   beforeEach(async () => {
     modelConversionInProgressSignal = signal<number | undefined>(undefined);
-    modelsOrchestratorFacadeMock = {
-      createHubConnection: jest.fn(),
-      disconnectHubConnection: jest.fn(),
-    };
 
     const spinnerDirective = MockDirective(SpinnerDirective);
 
     const modelsFacade = MockService(ModelsFacade, {
-      createDeleteModelsSignalRConnection: jest.fn(),
-      disconnectDeleteModelsSignalR: jest.fn(),
       modelConversionInProgress: modelConversionInProgressSignal,
     });
     await TestBed.configureTestingModule({
@@ -38,11 +31,7 @@ describe('ModelComponent', () => {
         }),
       ],
       declarations: [ModelsContainerComponent, MockComponent(ModelGridComponent), spinnerDirective],
-      providers: [
-        provideZoneChangeDetection(),
-        { provide: ModelsFacade, useValue: modelsFacade },
-        { provide: ModelsOrchestratorFacade, useValue: modelsOrchestratorFacadeMock },
-      ],
+      providers: [provideZoneChangeDetection(), { provide: ModelsFacade, useValue: modelsFacade }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ModelsContainerComponent);
@@ -52,30 +41,6 @@ describe('ModelComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
-  });
-
-  it('should call createDeleteModelsSignalRConnection on ngOnInit', () => {
-    const modelsFacade = TestBed.inject(ModelsFacade);
-    const spy = jest.spyOn(modelsFacade, 'createDeleteModelsSignalRConnection');
-    component.ngOnInit();
-    expect(spy).toHaveBeenCalled();
-  });
-
-  it('should call modelsOrchestratorFacade.createHubConnection on ngOnInit', () => {
-    component.ngOnInit();
-    expect(modelsOrchestratorFacadeMock.createHubConnection).toHaveBeenCalled();
-  });
-
-  it('should call disconnectDeleteModelsSignalR on ngOnDestroy', () => {
-    const modelsFacade = TestBed.inject(ModelsFacade);
-    const spy = jest.spyOn(modelsFacade, 'disconnectDeleteModelsSignalR');
-    component.ngOnDestroy();
-    expect(spy).toHaveBeenCalled();
-  });
-
-  it('should call modelsOrchestratorFacade.disconnectHubConnection on ngOnDestroy', () => {
-    component.ngOnDestroy();
-    expect(modelsOrchestratorFacadeMock.disconnectHubConnection).toHaveBeenCalled();
   });
 
   describe('modelConversionProgress', () => {

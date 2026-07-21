@@ -14,4 +14,4 @@ import { OrdersFacade } from './+state/orders.facade';
   ],
   providers: [OrdersFacade],
 })
-export class SxuiOrdersDataAccessModule { }
+export class SxuiOrdersDataAccessModule {}

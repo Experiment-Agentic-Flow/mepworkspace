@@ -27,7 +27,7 @@ import { ToastService } from '../../../services/toast.service';
   selector: 'app-unauthenticated',
   templateUrl: './video-intro.component.html',
   styleUrls: ['./video-intro.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class VideoIntroComponent implements OnInit, OnDestroy {
   currentRoute = '';
@@ -41,14 +41,16 @@ export class VideoIntroComponent implements OnInit, OnDestroy {
     public publicService: PublicService,
     public toastService: ToastService,
     @Inject(DOCUMENT) private document: Document
-  ) { }
+  ) {}
 
   ngOnInit() {
-    if(sessionStorage.getItem(LogoutReasons.logoutReason) === LogoutReasons.userNotFound) {
+    if (sessionStorage.getItem(LogoutReasons.logoutReason) === LogoutReasons.userNotFound) {
       // eslint-disable-next-line max-len
-      this.toastService.error('Your account has not been fully set up yet. Please contact your account manager for help setting up your account.');
+      this.toastService.error(
+        'Your account has not been fully set up yet. Please contact your account manager for help setting up your account.'
+      );
     }
-    if(sessionStorage.getItem(LogoutReasons.logoutReason) === LogoutReasons.distributor) {
+    if (sessionStorage.getItem(LogoutReasons.logoutReason) === LogoutReasons.distributor) {
       // eslint-disable-next-line max-len
       this.toastService.error('Distributor users are not currently supported.');
     }
@@ -77,8 +79,6 @@ export class VideoIntroComponent implements OnInit, OnDestroy {
         this.showManufacturerFeatureFlag = showFeature;
       })
     );
-
-
   }
 
   public showManufacturerFeature() {
@@ -86,6 +86,6 @@ export class VideoIntroComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.subscriptions.forEach(s => s.unsubscribe());
+    this.subscriptions.forEach((s) => s.unsubscribe());
   }
 }

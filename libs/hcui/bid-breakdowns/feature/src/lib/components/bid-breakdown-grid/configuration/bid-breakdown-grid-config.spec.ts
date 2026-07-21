@@ -24,7 +24,14 @@ describe('BidBreakdownGridConfig', () => {
   let mockFeatureFlagsApi: FeatureFlagsApi;
   let unitPricingEnabledSignal: WritableSignal<boolean>;
 
-  const nonCurrencyFields = new Set(['quantity', 'totalLaborHrs', 'laborHrs', 'laborFactHrs', 'indLaborHrs', 'unitPrice']);
+  const nonCurrencyFields = new Set([
+    'quantity',
+    'totalLaborHrs',
+    'laborHrs',
+    'laborFactHrs',
+    'indLaborHrs',
+    'unitPrice',
+  ]);
 
   const mockColumns: MEPColumnOptions[] = [
     { dataField: 'description', caption: 'Description', dataType: 'string' },
@@ -33,7 +40,12 @@ describe('BidBreakdownGridConfig', () => {
     { dataField: 'quantity', caption: 'Quantity', dataType: 'number' },
     { dataField: 'materialCost', caption: 'Material', dataType: 'number', headerCellTemplate: 'currencyHeaderCell' },
     { dataField: 'totalLaborHrs', caption: 'Total Labor Hrs', dataType: 'number', cellTemplate: 'precisionThreeCell' },
-    { dataField: 'totalLaborCost', caption: 'Total Labor', dataType: 'number', headerCellTemplate: 'currencyHeaderCell' },
+    {
+      dataField: 'totalLaborCost',
+      caption: 'Total Labor',
+      dataType: 'number',
+      headerCellTemplate: 'currencyHeaderCell',
+    },
     { dataField: 'laborCost', caption: 'Labor', dataType: 'number', headerCellTemplate: 'currencyHeaderCell' },
     { dataField: 'laborHrs', caption: 'Labor Hrs', dataType: 'number', cellTemplate: 'precisionThreeCell' },
     { dataField: 'laborFactCost', caption: 'Labor Fact', dataType: 'number', headerCellTemplate: 'currencyHeaderCell' },
@@ -41,21 +53,66 @@ describe('BidBreakdownGridConfig', () => {
     { dataField: 'indLaborCost', caption: 'Ind Labor', dataType: 'number', headerCellTemplate: 'currencyHeaderCell' },
     { dataField: 'indLaborHrs', caption: 'Ind Labor Hrs', dataType: 'number', cellTemplate: 'precisionThreeCell' },
     { dataField: 'equipmentCost', caption: 'Equipment', dataType: 'number', headerCellTemplate: 'currencyHeaderCell' },
-    { dataField: 'generalExpensesCost', caption: 'Gen Exp', dataType: 'number', headerCellTemplate: 'currencyHeaderCell' },
-    { dataField: 'subContractorsCost', caption: 'Subcontractors', dataType: 'number', headerCellTemplate: 'currencyHeaderCell' },
+    {
+      dataField: 'generalExpensesCost',
+      caption: 'Gen Exp',
+      dataType: 'number',
+      headerCellTemplate: 'currencyHeaderCell',
+    },
+    {
+      dataField: 'subContractorsCost',
+      caption: 'Subcontractors',
+      dataType: 'number',
+      headerCellTemplate: 'currencyHeaderCell',
+    },
     { dataField: 'quotesCost', caption: 'Quotes', dataType: 'number', headerCellTemplate: 'currencyHeaderCell' },
-    { dataField: 'adjustmentsCost', caption: 'Adjustments', dataType: 'number', headerCellTemplate: 'currencyHeaderCell' },
+    {
+      dataField: 'adjustmentsCost',
+      caption: 'Adjustments',
+      dataType: 'number',
+      headerCellTemplate: 'currencyHeaderCell',
+    },
     { dataField: 'overheadCost', caption: 'Overhead', dataType: 'number', headerCellTemplate: 'currencyHeaderCell' },
     { dataField: 'markupCost', caption: 'Markup', dataType: 'number', headerCellTemplate: 'currencyHeaderCell' },
-    { dataField: 'materialPerQty', caption: 'Material/Qty', dataType: 'number', headerCellTemplate: 'currencyHeaderCell' },
-    { dataField: 'totalLaborPerQty', caption: 'Total Labor/Qty', dataType: 'number', headerCellTemplate: 'currencyHeaderCell' },
-    { dataField: 'equipmentPerQty', caption: 'Equipment/Qty', dataType: 'number', headerCellTemplate: 'currencyHeaderCell' },
+    {
+      dataField: 'materialPerQty',
+      caption: 'Material/Qty',
+      dataType: 'number',
+      headerCellTemplate: 'currencyHeaderCell',
+    },
+    {
+      dataField: 'totalLaborPerQty',
+      caption: 'Total Labor/Qty',
+      dataType: 'number',
+      headerCellTemplate: 'currencyHeaderCell',
+    },
+    {
+      dataField: 'equipmentPerQty',
+      caption: 'Equipment/Qty',
+      dataType: 'number',
+      headerCellTemplate: 'currencyHeaderCell',
+    },
     { dataField: 'genExpPerQty', caption: 'Gen Exp/Qty', dataType: 'number', headerCellTemplate: 'currencyHeaderCell' },
-    { dataField: 'subcontractorsPerQty', caption: 'Subcontractors/Qty', dataType: 'number', headerCellTemplate: 'currencyHeaderCell' },
+    {
+      dataField: 'subcontractorsPerQty',
+      caption: 'Subcontractors/Qty',
+      dataType: 'number',
+      headerCellTemplate: 'currencyHeaderCell',
+    },
     { dataField: 'quotesPerQty', caption: 'Quotes/Qty', dataType: 'number', headerCellTemplate: 'currencyHeaderCell' },
-    { dataField: 'overheadPerQty', caption: 'Overhead/Qty', dataType: 'number', headerCellTemplate: 'currencyHeaderCell' },
+    {
+      dataField: 'overheadPerQty',
+      caption: 'Overhead/Qty',
+      dataType: 'number',
+      headerCellTemplate: 'currencyHeaderCell',
+    },
     { dataField: 'markupPerQty', caption: 'Markup/Qty', dataType: 'number', headerCellTemplate: 'currencyHeaderCell' },
-    { dataField: 'adjustmentsPerQty', caption: 'Adjustments/Qty', dataType: 'number', headerCellTemplate: 'currencyHeaderCell' },
+    {
+      dataField: 'adjustmentsPerQty',
+      caption: 'Adjustments/Qty',
+      dataType: 'number',
+      headerCellTemplate: 'currencyHeaderCell',
+    },
     { dataField: 'unitPrice', caption: 'Unit Price', dataType: 'number', cellTemplate: 'precisionThreeCell' },
   ];
 
@@ -360,8 +417,10 @@ describe('BidBreakdownGridConfig', () => {
 
       it('should not include remainder or finalPrice summary rows', () => {
         const gridOptions = service.getGridOptions();
-        const remainderItems = gridOptions.summary?.totalItems?.filter((item) => item.name?.startsWith('remainder')) ?? [];
-        const finalPriceItems = gridOptions.summary?.totalItems?.filter((item) => item.name?.startsWith('finalPrice')) ?? [];
+        const remainderItems =
+          gridOptions.summary?.totalItems?.filter((item) => item.name?.startsWith('remainder')) ?? [];
+        const finalPriceItems =
+          gridOptions.summary?.totalItems?.filter((item) => item.name?.startsWith('finalPrice')) ?? [];
 
         expect(remainderItems).toHaveLength(0);
         expect(finalPriceItems).toHaveLength(0);

@@ -1,8 +1,8 @@
-import { FieldPath } from "@hcworkspace/ecui/utils-common";
-import { ChangeMethod, ChangeType } from "@hcworkspace/ecui/utils-common-model";
-import { ItemLookupTableRow } from "./item-lookup-table-row";
-import { ItemLookupTableItemCell } from "./item-lookup-table-item-cell";
-import { ItemLookupTableVariableCell } from "./item-lookup-table-variable-cell";
+import { FieldPath } from '@hcworkspace/ecui/utils-common';
+import { ChangeMethod, ChangeType } from '@hcworkspace/ecui/utils-common-model';
+import { ItemLookupTableRow } from './item-lookup-table-row';
+import { ItemLookupTableItemCell } from './item-lookup-table-item-cell';
+import { ItemLookupTableVariableCell } from './item-lookup-table-variable-cell';
 
 describe(ItemLookupTableRow.name, () => {
   let subject: ItemLookupTableRow;
@@ -42,7 +42,7 @@ describe(ItemLookupTableRow.name, () => {
     });
   });
 
- describe('getFieldValue', () => {
+  describe('getFieldValue', () => {
     it('should getFieldValue', () => {
       expect(subject.getFieldValue(FieldPath.nameof<ItemLookupTableRow>('id'))).toBe(subject.id);
     });
@@ -86,28 +86,33 @@ describe(ItemLookupTableRow.name, () => {
       expect(subject.itemCell).not.toBe(row.itemCell);
       expect(subject.itemCell).toEqual(expect.objectContaining(row.itemCell));
     });
-  }); 
+  });
 
   describe('fieldChangeAllowed', () => {
     it('should fieldChangeAllowed', () => {
       expect(subject.fieldChangeAllowed('id', ChangeMethod.Edit)).toBe(false);
-      expect(subject.fieldChangeAllowed(FieldPath.nameof<ItemLookupTableRow>('itemCell'), ChangeMethod.Edit)).toBe(true);
+      expect(subject.fieldChangeAllowed(FieldPath.nameof<ItemLookupTableRow>('itemCell'), ChangeMethod.Edit)).toBe(
+        true
+      );
     });
-  }); 
+  });
 
   describe('createTrackableChange', () => {
     it('should fieldChangeAllowed', () => {
       const oldCell = new ItemLookupTableItemCell('123', 'abc', 'xyz');
       const newCell = new ItemLookupTableItemCell('123_2', 'abc_2', 'xyz_2');
-      const trackableChange = subject.createTrackableChange( FieldPath.nameof<ItemLookupTableRow>('itemCell'), oldCell, newCell);
+      const trackableChange = subject.createTrackableChange(
+        FieldPath.nameof<ItemLookupTableRow>('itemCell'),
+        oldCell,
+        newCell
+      );
 
       expect(trackableChange.changeType).toBe(ChangeType.Update);
       expect(trackableChange.idOfRow).toBe(subject.id);
       expect(trackableChange.idOfRecord).toBe(subject.id);
       expect(trackableChange.typeIdOfRecord).toBe(ItemLookupTableRow.typeId);
     });
-  }); 
-
+  });
 
   describe('same', () => {
     it('should compare using same when same', () => {

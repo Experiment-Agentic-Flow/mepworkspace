@@ -78,10 +78,7 @@ export class AppComponent implements OnInit, OnDestroy {
       this.store.dispatch(new Storage(event.key));
     });
 
-    combineLatest([
-      this.mepAuthenticateFacade.isAuthenticated$,
-      this.sessionRestore.restoredSessionValidationStatus$,
-    ])
+    combineLatest([this.mepAuthenticateFacade.isAuthenticated$, this.sessionRestore.restoredSessionValidationStatus$])
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(([isAuthenticated, sessionValidationStatus]) => {
         const canLoadProtectedStartupData =

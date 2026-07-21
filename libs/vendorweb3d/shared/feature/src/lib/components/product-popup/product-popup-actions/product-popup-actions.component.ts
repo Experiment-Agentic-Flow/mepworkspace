@@ -1,4 +1,4 @@
-import { Component, Output, EventEmitter, Input, SimpleChanges} from '@angular/core';
+import { Component, Output, EventEmitter, Input, SimpleChanges } from '@angular/core';
 import { DownloadOptions } from '@hcworkspace/vendorweb3d/shared/model';
 
 @Component({

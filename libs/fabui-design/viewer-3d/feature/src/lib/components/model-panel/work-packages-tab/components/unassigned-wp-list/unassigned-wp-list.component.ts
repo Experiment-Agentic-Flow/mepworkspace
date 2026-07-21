@@ -1,14 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import {
-  ModusWcButtonComponent,
-  ModusWcIconComponent,
-} from '@hcworkspace/fabui-design/ui-components';
-import {
-  STATUS_CONFIG,
-  StatusConfig,
-  WorkPackage,
-} from '@hcworkspace/fabui-design/work-packages/data-access';
+import { ModusWcButtonComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
+import { STATUS_CONFIG, StatusConfig, WorkPackage } from '@hcworkspace/fabui-design/work-packages/data-access';
 
 @Component({
   selector: 'fabui-unassigned-wp-list',

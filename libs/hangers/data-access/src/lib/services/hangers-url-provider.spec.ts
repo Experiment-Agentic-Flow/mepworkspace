@@ -15,7 +15,11 @@ describe('HangerURLProvider', () => {
 
   beforeEach(() =>
     TestBed.configureTestingModule({
-      providers: [HangerURLProvider, provideMockStore({ initialState }), { provide: 'calculationApiURL', useValue: 'dummy-url-calculation' }],
+      providers: [
+        HangerURLProvider,
+        provideMockStore({ initialState }),
+        { provide: 'calculationApiURL', useValue: 'dummy-url-calculation' },
+      ],
     })
   );
 

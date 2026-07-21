@@ -1,4 +1,4 @@
 export interface Pagination {
-    pageNumber: number;
-    pageSize: number;
+  pageNumber: number;
+  pageSize: number;
 }

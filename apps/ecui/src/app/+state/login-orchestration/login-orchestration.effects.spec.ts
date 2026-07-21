@@ -101,7 +101,8 @@ describe('LoginOrchestrationEffects', () => {
   });
 
   describe('component creation', () => {
-    it('should be created', () => { // COVERAGE_ONLY
+    it('should be created', () => {
+      // COVERAGE_ONLY
       const effects = TestBed.inject(LoginOrchestrationEffects);
       expect(effects).toBeTruthy();
     });
@@ -192,7 +193,9 @@ describe('LoginOrchestrationEffects', () => {
 
       actions$ = hot('a', { a: LicenseActions.newCustomerSelection({ customer }) });
 
-      expect(subject.customerSelection$).toBeObservable(hot('a', { a: CustomerActions.CustomerSelected({ customer }) }));
+      expect(subject.customerSelection$).toBeObservable(
+        hot('a', { a: CustomerActions.CustomerSelected({ customer }) })
+      );
     });
   });
 
@@ -420,7 +423,9 @@ describe('LoginOrchestrationEffects', () => {
       const aptrinsicService = TestBed.inject(AptrinsicService);
       jest.spyOn(aptrinsicService, 'aptrinsicIdentify');
       const tokenParserService = TestBed.inject(TokenParserService);
-      jest.spyOn(tokenParserService, 'decodeJwtClaims').mockImplementation(() => { throw new Error('error'); });
+      jest.spyOn(tokenParserService, 'decodeJwtClaims').mockImplementation(() => {
+        throw new Error('error');
+      });
 
       const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 

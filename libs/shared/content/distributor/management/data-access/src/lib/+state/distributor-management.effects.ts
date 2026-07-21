@@ -4,7 +4,12 @@ import { of } from 'rxjs';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
 
 import * as DistributorManagementActions from './distributor-management.actions';
-import { RelationshipStatus, Paginated, RelationshipResponse, ContactResponse } from '@hcworkspace/shared/content/distributor/management/model';
+import {
+  RelationshipStatus,
+  Paginated,
+  RelationshipResponse,
+  ContactResponse,
+} from '@hcworkspace/shared/content/distributor/management/model';
 import { ContractorIntegrationService } from '../services/contractor-integration.service';
 import { RelationshipManagerService } from '../services/relationship-manager.service';
 
@@ -14,7 +19,7 @@ export class DistributorManagementEffects {
     private actions$: Actions,
     private contractorIntegrationService: ContractorIntegrationService,
     private relationshipManagerService: RelationshipManagerService
-    ) {}
+  ) {}
 
   loadRelationships$ = createEffect(() =>
     this.actions$.pipe(
@@ -22,22 +27,24 @@ export class DistributorManagementEffects {
       concatMap((action) =>
         this.relationshipManagerService.getRelationships(action.pageNumber, action.pageSize, action.status).pipe(
           map((relationships: Paginated<RelationshipResponse>) => {
-            relationships.items = relationships.items.map((response: any) =>
-              <RelationshipResponse>{
-                ...response.relationship,
-                erpVendorCode: response.erpVendorCode,
-                status: this.mapStatus(response.relationship.status.replace(/\s/g, ''))
-              });
+            relationships.items = relationships.items.map(
+              (response: any) =>
+                <RelationshipResponse>{
+                  ...response.relationship,
+                  erpVendorCode: response.erpVendorCode,
+                  status: this.mapStatus(response.relationship.status.replace(/\s/g, '')),
+                }
+            );
 
             return DistributorManagementActions.loadRelationshipsSuccess({ relationships: relationships });
           }),
           catchError((error) => {
             return of(DistributorManagementActions.loadRelationshipsFailure({ errorMessage: error }));
-          }
+          })
         )
       )
     )
-  ));
+  );
 
   loadErpVendors$ = createEffect(() =>
     this.actions$.pipe(
@@ -50,7 +57,7 @@ export class DistributorManagementEffects {
           catchError((error) => {
             return of(DistributorManagementActions.loadErpVendorsFailure({ errorMessage: error }));
           })
-        )
+        );
       })
     )
   );
@@ -61,7 +68,7 @@ export class DistributorManagementEffects {
       switchMap((action) => {
         return this.relationshipManagerService.updateRelationship(action.relationshipId, action.operations).pipe(
           map((response) => {
-            if(response.status === 204) {
+            if (response.status === 204) {
               return DistributorManagementActions.updateRelationshipSuccess();
             }
 
@@ -70,7 +77,7 @@ export class DistributorManagementEffects {
           catchError((error) => {
             return of(DistributorManagementActions.updateRelationshipFailure({ errorMessage: error }));
           })
-        )
+        );
       })
     )
   );
@@ -86,7 +93,7 @@ export class DistributorManagementEffects {
           catchError((error) => {
             return of(DistributorManagementActions.createRelationshipFailure({ errorMessage: error }));
           })
-        )
+        );
       })
     )
   );
@@ -97,16 +104,16 @@ export class DistributorManagementEffects {
       switchMap((action) => {
         return this.relationshipManagerService.deleteRelationship(action.relationshipId).pipe(
           map((response) => {
-            if(response.status !== 204) {
+            if (response.status !== 204) {
               return DistributorManagementActions.deleteRelationshipFailure({ errorMessage: response.body });
             }
 
             return DistributorManagementActions.deleteRelationshipSuccess({ relationshipId: action.relationshipId });
           }),
           catchError((errorMessage) => {
-            return of(DistributorManagementActions.deleteRelationshipFailure({ errorMessage }))
+            return of(DistributorManagementActions.deleteRelationshipFailure({ errorMessage }));
           })
-        )
+        );
       })
     )
   );
@@ -121,11 +128,11 @@ export class DistributorManagementEffects {
           }),
           catchError((error) => {
             return of(DistributorManagementActions.loadContactsFailure({ errorMessage: error }));
-          }
+          })
         )
       )
     )
-  ));
+  );
 
   createContact$ = createEffect(() =>
     this.actions$.pipe(
@@ -138,7 +145,7 @@ export class DistributorManagementEffects {
           catchError((error) => {
             return of(DistributorManagementActions.createContactFailure({ errorMessage: error }));
           })
-        )
+        );
       })
     )
   );
@@ -149,24 +156,26 @@ export class DistributorManagementEffects {
       concatMap((action) => {
         return this.relationshipManagerService.deleteContact(action.contactId).pipe(
           map((response) => {
-            if(response.status !== 204) {
+            if (response.status !== 204) {
               return DistributorManagementActions.deleteContactFailure({ errorMessage: response.body });
             }
 
             return DistributorManagementActions.deleteContactSuccess({ contactId: action.contactId });
           }),
           catchError((errorMessage) => {
-            return of(DistributorManagementActions.deleteContactFailure({ errorMessage }))
+            return of(DistributorManagementActions.deleteContactFailure({ errorMessage }));
           })
-        )
+        );
       })
     )
   );
 
   mapStatus(status: string): string {
-    if (status.toLocaleLowerCase() === RelationshipStatus.AuthorizedForApproval.toLocaleLowerCase() ||
-      status.toLocaleLowerCase() === RelationshipStatus.ContractorRequested.toLocaleLowerCase()||
-      status.toLocaleLowerCase() === RelationshipStatus.SubmittedToDistributor.toLocaleLowerCase()) {
+    if (
+      status.toLocaleLowerCase() === RelationshipStatus.AuthorizedForApproval.toLocaleLowerCase() ||
+      status.toLocaleLowerCase() === RelationshipStatus.ContractorRequested.toLocaleLowerCase() ||
+      status.toLocaleLowerCase() === RelationshipStatus.SubmittedToDistributor.toLocaleLowerCase()
+    ) {
       return RelationshipStatus.Submitted;
     }
     return status;

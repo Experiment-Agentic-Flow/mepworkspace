@@ -5,43 +5,40 @@ import { PickListDataAccessConfig } from '../config/picklist.config';
 import { PickListService } from './picklist.service';
 
 describe('PickListService', () => {
-	let httpMock: HttpTestingController;
-	let service: PickListService;
-	let apiUrl: string;
+  let httpMock: HttpTestingController;
+  let service: PickListService;
+  let apiUrl: string;
 
-	beforeEach(() => {
-		const config: PickListDataAccessConfig = {
-			corsaApiUrl: 'http://api.test',
-		} as PickListDataAccessConfig;
+  beforeEach(() => {
+    const config: PickListDataAccessConfig = {
+      corsaApiUrl: 'http://api.test',
+    } as PickListDataAccessConfig;
 
-		TestBed.configureTestingModule({
-			imports: [HttpClientTestingModule],
-			providers: [
-				PickListService,
-				{ provide: PickListDataAccessConfig, useValue: config },
-			],
-		});
+    TestBed.configureTestingModule({
+      imports: [HttpClientTestingModule],
+      providers: [PickListService, { provide: PickListDataAccessConfig, useValue: config }],
+    });
 
-		httpMock = TestBed.inject(HttpTestingController);
-		service = TestBed.inject(PickListService);
-		apiUrl = TestBed.inject(PickListDataAccessConfig).corsaApiUrl;
-	});
+    httpMock = TestBed.inject(HttpTestingController);
+    service = TestBed.inject(PickListService);
+    apiUrl = TestBed.inject(PickListDataAccessConfig).corsaApiUrl;
+  });
 
-	afterEach(() => {
-		httpMock.verify();
-	});
+  afterEach(() => {
+    httpMock.verify();
+  });
 
-	it('should request picklists with list query params', () => {
-		const list: PickListName[] = ['Status', 'Priority'];
+  it('should request picklists with list query params', () => {
+    const list: PickListName[] = ['Status', 'Priority'];
 
-		service.getPickList(list).subscribe((response) => {
-			expect(response.picklists?.length).toBe(1);
-		});
+    service.getPickList(list).subscribe((response) => {
+      expect(response.picklists?.length).toBe(1);
+    });
 
-		const req = httpMock.expectOne((request) => request.url === `${apiUrl}/picklists`);
-		expect(req.request.method).toBe('GET');
-		expect(req.request.params.getAll('list')).toEqual(list);
+    const req = httpMock.expectOne((request) => request.url === `${apiUrl}/picklists`);
+    expect(req.request.method).toBe('GET');
+    expect(req.request.params.getAll('list')).toEqual(list);
 
-		req.flush({ picklists: [{ name: 'Status', items: [] }] });
-	});
+    req.flush({ picklists: [{ name: 'Status', items: [] }] });
+  });
 });

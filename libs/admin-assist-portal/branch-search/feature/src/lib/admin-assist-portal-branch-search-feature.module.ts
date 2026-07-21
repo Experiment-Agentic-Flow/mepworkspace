@@ -24,7 +24,7 @@ export const branchSearchFeatureRoutes: Routes = [
   {
     path: '',
     component: BranchSearchComponent,
-  }
+  },
 ];
 
 @NgModule({
@@ -37,7 +37,7 @@ export const branchSearchFeatureRoutes: Routes = [
     SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepSpinnerModule,
     AdminAssistPortalSharedFeatureModule,
-    RouterModule.forChild(branchSearchFeatureRoutes)
+    RouterModule.forChild(branchSearchFeatureRoutes),
   ],
   declarations: [
     //Components
@@ -59,7 +59,7 @@ export const branchSearchFeatureRoutes: Routes = [
       provide: TRANSLOCO_SCOPE,
       useFactory: featureScopeFactory,
       multi: true,
-    }
+    },
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })

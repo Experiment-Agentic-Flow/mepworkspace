@@ -18,11 +18,7 @@ describe('HangersApplyModelFacade', () => {
     jest.useFakeTimers({ legacyFakeTimers: true });
 
     TestBed.configureTestingModule({
-      providers: [
-        HangersApplyModelFacade,
-        provideMockStore(),
-        { provide: Actions, useValue: EMPTY }
-      ],
+      providers: [HangersApplyModelFacade, provideMockStore(), { provide: Actions, useValue: EMPTY }],
     });
 
     facade = TestBed.inject(HangersApplyModelFacade);
@@ -48,7 +44,7 @@ describe('HangersApplyModelFacade', () => {
       expect(spy).toHaveBeenCalledWith(
         HangersApplyModelActions.PollApplyModel({
           spinnerLabel,
-          spinnerVisible
+          spinnerVisible,
         })
       );
     });
@@ -83,7 +79,7 @@ describe('HangersApplyModelFacade', () => {
       expect(spy).toHaveBeenCalledWith(
         HangersApplyModelActions.ApplyModelFinished({
           spinnerLabel: '',
-          spinnerVisible: false
+          spinnerVisible: false,
         })
       );
     });
@@ -98,7 +94,7 @@ describe('HangersApplyModelFacade', () => {
       expect(spy).toHaveBeenCalledWith(
         HangersApplyModelActions.ApplyModelFinished({
           spinnerLabel,
-          spinnerVisible
+          spinnerVisible,
         })
       );
     });

@@ -1,14 +1,14 @@
-import { Component, Input, EventEmitter, Output } from "@angular/core";
-import { BehaviorSubject} from "rxjs";
-import { NgClass, AsyncPipe } from "@angular/common";
-import { TranslocoDirective } from "@jsverse/transloco";
-import { RouterLink } from "@angular/router";
+import { Component, Input, EventEmitter, Output } from '@angular/core';
+import { BehaviorSubject } from 'rxjs';
+import { NgClass, AsyncPipe } from '@angular/common';
+import { TranslocoDirective } from '@jsverse/transloco';
+import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'trimble-info-box',
   templateUrl: './trimble-info-box.component.html',
   styleUrls: ['./trimble-info-box.component.scss'],
-  imports: [NgClass, TranslocoDirective, RouterLink, AsyncPipe]
+  imports: [NgClass, TranslocoDirective, RouterLink, AsyncPipe],
 })
 export class TrimbleInfoBoxComponent {
   isExpanded$ = new BehaviorSubject(false);
@@ -19,5 +19,5 @@ export class TrimbleInfoBoxComponent {
   @Input() actionText: string;
   @Output() actionClicked: EventEmitter<any> = new EventEmitter<any>();
 
-  constructor() { }
+  constructor() {}
 }

@@ -18,14 +18,14 @@ import { SysqueSwitchButtonVM } from 'libs/sysque/shared/ui/src/lib/models/sysqu
 import { SysqueNumberBoxVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-number-box-vm';
 import { PropertiesListItemsVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-properties-list-vm';
 import { AddFamilyProjectDataInfo } from '../../../../../../utils/src/lib/common-helper/add-family-project-data-info';
-import { AlertStatus, IAlert } from "../../../../../../../shared/ui/src/lib/components/alert/alert-types";
+import { AlertStatus, IAlert } from '../../../../../../../shared/ui/src/lib/components/alert/alert-types';
 import { SysqueElectricalState } from '../../../models/sysque-electrical-state';
 
 @Component({
   selector: 'sysque-hanger-specification-family-information',
   templateUrl: './hanger-specification-family-information.component.html',
   styleUrl: './hanger-specification-family-information.component.scss',
-  standalone: false
+  standalone: false,
 })
 export class HangerSpecificationFamilyInformation {
   public alertStatus = AlertStatus.Warning;
@@ -185,7 +185,7 @@ export class HangerSpecificationFamilyInformation {
         isMetric: this.isMetric,
         height: '32',
         width: '110',
-        minValue: 0
+        minValue: 0,
       },
     ];
   }
@@ -198,7 +198,7 @@ export class HangerSpecificationFamilyInformation {
         isMetric: this.isMetric,
         height: '32',
         width: '110',
-        minValue: 0
+        minValue: 0,
       },
     ];
   }
@@ -211,7 +211,7 @@ export class HangerSpecificationFamilyInformation {
         isMetric: this.isMetric,
         height: '32',
         width: '110',
-        minValue: 0
+        minValue: 0,
       },
     ];
   }
@@ -224,7 +224,7 @@ export class HangerSpecificationFamilyInformation {
         isMetric: this.isMetric,
         height: '32',
         width: '110',
-        minValue: 0
+        minValue: 0,
       },
     ];
   }
@@ -257,7 +257,7 @@ export class HangerSpecificationFamilyInformation {
         isMetric: this.isMetric,
         height: '32',
         width: '110',
-        minValue: 0
+        minValue: 0,
       },
     ];
   }
@@ -270,7 +270,7 @@ export class HangerSpecificationFamilyInformation {
         isMetric: this.isMetric,
         height: '32',
         width: '110',
-        minValue: 0
+        minValue: 0,
       },
     ];
   }
@@ -283,7 +283,7 @@ export class HangerSpecificationFamilyInformation {
         isMetric: this.isMetric,
         height: '32',
         width: '110',
-        minValue: 0
+        minValue: 0,
       },
     ];
   }
@@ -296,7 +296,7 @@ export class HangerSpecificationFamilyInformation {
         isMetric: this.isMetric,
         height: '32',
         width: '110',
-        minValue: 0
+        minValue: 0,
       },
     ];
   }
@@ -308,7 +308,7 @@ export class HangerSpecificationFamilyInformation {
         isMetric: this.isMetric,
         height: '32',
         width: '110',
-        minValue: 0
+        minValue: 0,
       },
     ];
   }
@@ -438,7 +438,7 @@ export class HangerSpecificationFamilyInformation {
         this.showAlert(GlobalConstants.DIAMETER_ALREADY_EXISTS_IN_CURRENT_SPECIFICATION, AlertStatus.Warning);
       } else if (response == AddFamilyInformationReturnCodes.HangerWidthAndDepthAlreadyExists) {
         this.showAlert(GlobalConstants.WIDTH_AND_DEPTH_ALREADY_EXISTS_IN_CURRENT_SPECIFICATION, AlertStatus.Warning);
-       } else if (response == AddFamilyInformationReturnCodes.HangerAddedSuccess) {
+      } else if (response == AddFamilyInformationReturnCodes.HangerAddedSuccess) {
         this.needToOpenHangerSpecification();
         this.addFamilyInformationFacade.sendClosePopupAction();
       }

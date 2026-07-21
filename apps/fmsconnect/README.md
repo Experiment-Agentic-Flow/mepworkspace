@@ -11,11 +11,10 @@ Run `npx nx run fmsconnect:serve`.
 
 **NOTE:** This web app is unable to run in Google Chrome, so please use Microsoft Edge instead.
 
-Enter the url: `http://localhost:4200/?accesstoken=<YOUR_ACCESS_TOKEN>&projectid=<YOUR_PROJECT_ID>` 
+Enter the url: `http://localhost:4200/?accesstoken=<YOUR_ACCESS_TOKEN>&projectid=<YOUR_PROJECT_ID>`
 
 The UI when the app is successfully loaded:
 ![](../../apps/fmsconnect/images/trimble-connect-fms-integration.png)
-
 
 ## Running unit tests
 

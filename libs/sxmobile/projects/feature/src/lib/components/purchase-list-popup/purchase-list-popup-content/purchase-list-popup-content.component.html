@@ -5,7 +5,9 @@
   </div>
   <div class="project-details-content-row">
     <div>Updated:</div>
-    <div class="project-details-content-row-text">{{ (selectedList?.updatedAt | date: 'MM/dd/yyyy') ?? EMPTY_DETAILS_DASH }}</div>
+    <div class="project-details-content-row-text">
+      {{ (selectedList?.updatedAt | date: 'MM/dd/yyyy') ?? EMPTY_DETAILS_DASH }}
+    </div>
   </div>
   <div class="project-details-content-row">
     <div>Owner:</div>

@@ -4,7 +4,6 @@ import { AssemblyCalculationService } from './assembly-calculation.service';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 
 describe('AssemblyCalculationService', () => {
-
   it('should be created', () => {
     const service = TestBed.inject(AssemblyCalculationService);
     expect(service).toBeTruthy();

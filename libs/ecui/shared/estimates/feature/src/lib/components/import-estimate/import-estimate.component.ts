@@ -3,11 +3,11 @@ import { Component, Output, EventEmitter, ViewChild } from '@angular/core';
 import { MEPEstimateDto } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { ProjectDto } from '@hcworkspace/ecui/shared/projects/data-access';
 import { EstimateValidator } from '../create/estimate-validator';
-import { BsComboBoxComponent } from "@hcworkspace/ecui/ui-common";
-import { DropdownItem } from "@hcworkspace/ecui/ui-common";
-import { TextInputLogic } from "@hcworkspace/ecui/ui-common";
-import { FieldUtils } from "@hcworkspace/ecui/utils-common";
-import { TranslocoService } from "@jsverse/transloco";
+import { BsComboBoxComponent } from '@hcworkspace/ecui/ui-common';
+import { DropdownItem } from '@hcworkspace/ecui/ui-common';
+import { TextInputLogic } from '@hcworkspace/ecui/ui-common';
+import { FieldUtils } from '@hcworkspace/ecui/utils-common';
+import { TranslocoService } from '@jsverse/transloco';
 import { ImportEstimateData } from './import-estimate-data';
 
 @Component({
@@ -15,9 +15,9 @@ import { ImportEstimateData } from './import-estimate-data';
   templateUrl: './import-estimate.component.html',
   styleUrls: [
     './import-estimate.component.css',
-    '../../../../../../../ui-common/src/lib/components/modals/bs-modal.css'
+    '../../../../../../../ui-common/src/lib/components/modals/bs-modal.css',
   ],
-  standalone: false
+  standalone: false,
 })
 export class ImportEstimateComponent {
   @ViewChild('combo1') combo1: BsComboBoxComponent;
@@ -28,16 +28,16 @@ export class ImportEstimateComponent {
   projectItems: DropdownItem[] = [];
   estimateItems: DropdownItem[] = [];
 
-  copyOfTemplate: "";
-  copyCountOfTemplate: "";
+  copyOfTemplate: '';
+  copyCountOfTemplate: '';
 
   // All estimates, not just a project's
   private estimates: MEPEstimateDto[];
 
   consts = {
     name: {
-      maxLength: MEPEstimateDto.constraints.name.maxLength
-    }
+      maxLength: MEPEstimateDto.constraints.name.maxLength,
+    },
   };
 
   nameLogic: TextInputLogic = new TextInputLogic();
@@ -47,12 +47,14 @@ export class ImportEstimateComponent {
   }
 
   get okDisabled() {
-    return this.data.isImport ? (!this.data.sourceProjectId || !this.data.sourceEstimate || this.nameLogic.hasError) : !this.data.sourceProjectId;
+    return this.data.isImport
+      ? !this.data.sourceProjectId || !this.data.sourceEstimate || this.nameLogic.hasError
+      : !this.data.sourceProjectId;
   }
 
   constructor(private readonly translation: TranslocoService) {
-    this.copyOfTemplate = this.translation.translate("copyOf");
-    this.copyCountOfTemplate = this.translation.translate("copyCountOf");
+    this.copyOfTemplate = this.translation.translate('copyOf');
+    this.copyCountOfTemplate = this.translation.translate('copyCountOf');
 
     this.nameLogic.validatorKey = () => this.validateNameKey();
     this.nameLogic.validatorBlur = () => this.validateNameBlur();
@@ -69,7 +71,7 @@ export class ImportEstimateComponent {
     this.combo1._selectedItem = undefined;
     this.combo2._selectedItem = undefined;
 
-    projects.forEach(pr => {
+    projects.forEach((pr) => {
       if (pr.id !== this.data.projectId) {
         const item = new DropdownItem(pr.name);
         item.key = pr.id;
@@ -83,8 +85,8 @@ export class ImportEstimateComponent {
     this.estimateItems.clear();
 
     this.estimates
-      .filter(es => es.projectId === this.data.sourceProjectId)
-      .forEach(es => {
+      .filter((es) => es.projectId === this.data.sourceProjectId)
+      .forEach((es) => {
         const item = new DropdownItem(es.name);
         item.key = es.id;
         this.estimateItems.push(item);
@@ -92,15 +94,21 @@ export class ImportEstimateComponent {
   }
 
   estimateChanged(id: string) {
-    this.data.sourceEstimate = this.estimates.mustFind(es => es.id === id);
-    const newName = FieldUtils.getCopyOfName(this.data.sourceEstimate.name, this.estimates.map(e => e.name), MEPEstimateDto.constraints.name.maxLength, this.copyOfTemplate, this.copyCountOfTemplate);
+    this.data.sourceEstimate = this.estimates.mustFind((es) => es.id === id);
+    const newName = FieldUtils.getCopyOfName(
+      this.data.sourceEstimate.name,
+      this.estimates.map((e) => e.name),
+      MEPEstimateDto.constraints.name.maxLength,
+      this.copyOfTemplate,
+      this.copyCountOfTemplate
+    );
 
-    this.data.name = this.nameLogic.value = newName;//ImportEstimateComponent.getFreeName(this.data.sourceEstimate, this.estimates);
+    this.data.name = this.nameLogic.value = newName; //ImportEstimateComponent.getFreeName(this.data.sourceEstimate, this.estimates);
   }
 
   checkBoxClicked(fieldName: string) {
-    this.data[fieldName] = ! this.data[fieldName];
-    if (fieldName == this.data.includeItemsFieldName && ! this.data.includeItems) {
+    this.data[fieldName] = !this.data[fieldName];
+    if (fieldName == this.data.includeItemsFieldName && !this.data.includeItems) {
       this.data.clearQuantities = false;
     }
   }

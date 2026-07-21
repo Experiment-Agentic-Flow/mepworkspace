@@ -4,7 +4,12 @@
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AnnotationSettingsComponent } from './annotation-settings.component';
-import { Annotation, AnnotationSettingsInfo, AnnotationSettingsTabType, CurrentSelectionResult } from '../../../models/annotation-settings';
+import {
+  Annotation,
+  AnnotationSettingsInfo,
+  AnnotationSettingsTabType,
+  CurrentSelectionResult,
+} from '../../../models/annotation-settings';
 import { FormsModule } from '@angular/forms';
 import { ANNOTATION_SETTINGS_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/annotation-settings-facade-interface';
 import {
@@ -29,11 +34,11 @@ describe('AnnotationSettingsComponent', () => {
   let child: AnnotationSettingsTabComponent;
   let dataLoadedSubject: Subject<void>;
 
-  const itemsFromXml : Annotation[] = [
+  const itemsFromXml: Annotation[] = [
     new Annotation(GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.ITEM_NUMBER_ANNOTATION_NAME, '2022'),
     new Annotation(GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.SPOOL_ANNOTATION_NAME, '2022'),
     new Annotation(GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.SIZE_ANNOTATION_NAME, '2022'),
-    new Annotation(GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.ELEVATION_ANNOTATION_NAME, '2022')
+    new Annotation(GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.ELEVATION_ANNOTATION_NAME, '2022'),
   ];
 
   const mockAnnotationSettingsFacade = {
@@ -88,16 +93,13 @@ describe('AnnotationSettingsComponent', () => {
         MockComponent(DxButtonComponent),
         MockComponent(SysQuePopupComponent),
         MockComponent(AlertComponent),
-        MockComponent(AnnotationSettingsTabComponent)
+        MockComponent(AnnotationSettingsTabComponent),
       ],
-      imports: [
-        CommonModule,
-        FormsModule
-      ],
+      imports: [CommonModule, FormsModule],
       providers: [
         { provide: ANNOTATION_SETTINGS_FACADE_TOKEN, useValue: mockAnnotationSettingsFacade },
         { provide: ANNOTATION_SETTINGS_TOKEN, useValue: mockAnnotationSettings },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
@@ -132,8 +134,10 @@ describe('AnnotationSettingsComponent', () => {
 
   it('should buttonName be save', () => {
     // Arrange
-    mockAnnotationSettingsFacade.isCurrentSelectionValid.mockReturnValue(of({ validForCableTray: false, validForConduit: false }));
-    
+    mockAnnotationSettingsFacade.isCurrentSelectionValid.mockReturnValue(
+      of({ validForCableTray: false, validForConduit: false })
+    );
+
     // Act
     component.loadData();
 
@@ -244,8 +248,11 @@ describe('AnnotationSettingsComponent', () => {
 
   it('should handleStorageEvent correctly for Success result', () => {
     // Arrange
-    const event = new StorageEvent('storage', { key: GlobalConstants.ApplyDataResponse, newValue: JSON.stringify(AnnotationSettingsReturnCodes.Success) });
-    
+    const event = new StorageEvent('storage', {
+      key: GlobalConstants.ApplyDataResponse,
+      newValue: JSON.stringify(AnnotationSettingsReturnCodes.Success),
+    });
+
     // Act
     component.handleStorageEvent(event);
 
@@ -255,8 +262,11 @@ describe('AnnotationSettingsComponent', () => {
 
   it('should handleStorageEvent correctly for NoSelection result', () => {
     // Arrange
-    const event = new StorageEvent('storage', { key: GlobalConstants.ApplyDataResponse, newValue: JSON.stringify(AnnotationSettingsReturnCodes.NoSelection) });
-    
+    const event = new StorageEvent('storage', {
+      key: GlobalConstants.ApplyDataResponse,
+      newValue: JSON.stringify(AnnotationSettingsReturnCodes.NoSelection),
+    });
+
     // Act
     component.handleStorageEvent(event);
 
@@ -266,8 +276,11 @@ describe('AnnotationSettingsComponent', () => {
 
   it('should handleStorageEvent correctly for UnlockedView result', () => {
     // Arrange
-    const event = new StorageEvent('storage', { key: GlobalConstants.ApplyDataResponse, newValue: JSON.stringify(AnnotationSettingsReturnCodes.UnlockedView) });
-    
+    const event = new StorageEvent('storage', {
+      key: GlobalConstants.ApplyDataResponse,
+      newValue: JSON.stringify(AnnotationSettingsReturnCodes.UnlockedView),
+    });
+
     // Act
     component.handleStorageEvent(event);
 
@@ -277,11 +290,14 @@ describe('AnnotationSettingsComponent', () => {
 
   it('should handleStorageEvent correctly for IncorrectFamilyTag result', () => {
     // Arrange
-    const event = new StorageEvent('storage', { key: GlobalConstants.ApplyDataResponse, newValue: JSON.stringify(AnnotationSettingsReturnCodes.IncorrectFamilyTag) });
-    
+    const event = new StorageEvent('storage', {
+      key: GlobalConstants.ApplyDataResponse,
+      newValue: JSON.stringify(AnnotationSettingsReturnCodes.IncorrectFamilyTag),
+    });
+
     // Act
     component.handleStorageEvent(event);
-    
+
     // Assert
     expect(component.warningMessage).toEqual(GlobalConstants.SELECTED_TAG_WRONG_CATEGORY);
   });
@@ -301,5 +317,4 @@ describe('AnnotationSettingsComponent', () => {
     // Assert
     expect(reloadSpy).toHaveBeenCalledTimes(1);
   });
-
 });

@@ -1,6 +1,6 @@
 import { EstimateDataSource } from './estimate-data-source';
 import { EstimateDataSourceParts } from './estimate-data-source-parts';
-import { Estimate } from './estimate'
+import { Estimate } from './estimate';
 import { CostType } from './cost-type';
 import { CostItem } from './cost-item';
 import { CostItemBase } from './cost-item-base';
@@ -62,7 +62,7 @@ describe('EstimateDataSource', () => {
       expect(estimateItem.costs).toBeUndefined();
       expect(costType.costItems.getById(costItem.id)).toBe(costItem);
       Object.keys(CostItem.defaultRecord()).forEach((key) => {
-        if (costItemBase[key] != undefined && key !== "id") {
+        if (costItemBase[key] != undefined && key !== 'id') {
           expect(costItem[key]).toBe(costItemBase[key]);
         }
       });
@@ -100,7 +100,7 @@ describe('EstimateDataSource', () => {
       expect(costItem.estimateItem).toBe(estimateItem);
       expect(estimateItem.costItemsByCode[costType.code]).toBe(costItem);
       Object.keys(CostItem.defaultRecord()).forEach((key) => {
-        if (costItemBase[key] != undefined && key !== "id") {
+        if (costItemBase[key] != undefined && key !== 'id') {
           expect(costItem[key]).toBe(costItemBase[key]);
         }
       });
@@ -108,11 +108,12 @@ describe('EstimateDataSource', () => {
   });
 
   describe('connectWbsParts', () => {
-    it('should keep hierarchy offline when connecting WBS parts', () => { // COVERAGE_ONLY
+    it('should keep hierarchy offline when connecting WBS parts', () => {
+      // COVERAGE_ONLY
       let estimate = new Estimate(eid);
       let parts = new EstimateDataSourceParts();
 
-      const hier = WbsHierarchy.createSimpleHierarchy("1", 2);
+      const hier = WbsHierarchy.createSimpleHierarchy('1', 2);
 
       // const hier = <any>{
       //     id: '1',
@@ -158,4 +159,4 @@ describe('EstimateDataSource', () => {
       // EstimateDataSource.connectEstimatePartsMongo(estimate, parts);
     });
   });
-})
+});

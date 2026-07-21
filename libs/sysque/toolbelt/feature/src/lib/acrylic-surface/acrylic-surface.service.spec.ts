@@ -23,10 +23,7 @@ describe('AcrylicSurfaceService', () => {
     } as unknown as jest.Mocked<LocalStorageService>;
 
     TestBed.configureTestingModule({
-      providers: [
-        AcrylicSurfaceService,
-        { provide: LocalStorageService, useValue: localStorageServiceMock }
-      ]
+      providers: [AcrylicSurfaceService, { provide: LocalStorageService, useValue: localStorageServiceMock }],
     });
 
     service = TestBed.inject(AcrylicSurfaceService);
@@ -44,7 +41,7 @@ describe('AcrylicSurfaceService', () => {
     service.show();
 
     expect(localStorageServiceMock.updateDispatchLocalStorage).toHaveBeenCalledWith('acrylicOverlay', 'true');
-    service.isVisible$.subscribe(isVisible => {
+    service.isVisible$.subscribe((isVisible) => {
       expect(isVisible).toBe(true);
     });
   });
@@ -53,7 +50,7 @@ describe('AcrylicSurfaceService', () => {
     service.hide();
 
     expect(localStorageServiceMock.updateDispatchLocalStorage).toHaveBeenCalledWith('acrylicOverlay', 'false');
-    service.isVisible$.subscribe(isVisible => {
+    service.isVisible$.subscribe((isVisible) => {
       expect(isVisible).toBe(false);
     });
   });
@@ -62,13 +59,13 @@ describe('AcrylicSurfaceService', () => {
     const event = new StorageEvent('storage', { key: 'acrylicOverlay', newValue: 'true' });
 
     service.syncState(event);
-    service.isVisible$.subscribe(isVisible => {
+    service.isVisible$.subscribe((isVisible) => {
       expect(isVisible).toBe(true);
     });
 
     const eventFalse = new StorageEvent('storage', { key: 'acrylicOverlay', newValue: 'false' });
     service.syncState(eventFalse);
-    service.isVisible$.subscribe(isVisible => {
+    service.isVisible$.subscribe((isVisible) => {
       expect(isVisible).toBe(false);
     });
   });
@@ -77,7 +74,7 @@ describe('AcrylicSurfaceService', () => {
     const event = new StorageEvent('storage', { key: 'otherKey', newValue: 'true' });
 
     service.syncState(event);
-    service.isVisible$.subscribe(isVisible => {
+    service.isVisible$.subscribe((isVisible) => {
       expect(isVisible).toBe(false);
     });
   });

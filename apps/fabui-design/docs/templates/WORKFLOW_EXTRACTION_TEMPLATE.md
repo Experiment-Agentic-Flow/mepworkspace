@@ -127,19 +127,19 @@ flowchart TD
 
 ## Scenario Coverage
 
-| State Category | Covered | Missing | Notes |
-|---|---|---|---|
-| Happy path | Yes/No/Partial | - | |
-| Loading states | | | |
-| Empty states | | | |
-| Error states | | | |
-| Validation | | | |
-| Permissions/auth | | | |
-| Offline/degraded | | | |
-| Mobile behavior | | | |
-| Dark mode | N/A | - | Handled by design system |
-| Accessibility | | | |
-| Edge cases | | | e.g., large datasets, concurrent users |
+| State Category   | Covered        | Missing | Notes                                  |
+| ---------------- | -------------- | ------- | -------------------------------------- |
+| Happy path       | Yes/No/Partial | -       |                                        |
+| Loading states   |                |         |                                        |
+| Empty states     |                |         |                                        |
+| Error states     |                |         |                                        |
+| Validation       |                |         |                                        |
+| Permissions/auth |                |         |                                        |
+| Offline/degraded |                |         |                                        |
+| Mobile behavior  |                |         |                                        |
+| Dark mode        | N/A            | -       | Handled by design system               |
+| Accessibility    |                |         |                                        |
+| Edge cases       |                |         | e.g., large datasets, concurrent users |
 
 **Coverage Score:** X/11 categories covered
 
@@ -209,7 +209,6 @@ apps/[app-name]/docs/
 ## Instructions for Using This Template
 
 1. **Replace placeholders:**
-
    - `[FEATURE NAME]` - Name of the feature being documented
    - `[app/library path]` - Path to the implementation (e.g., `fabui-design/sandbox/feature`)
    - `[Category Name X]` - Descriptive names for workflow categories
@@ -217,27 +216,23 @@ apps/[app-name]/docs/
    - `[total count]` - Total number of scenarios
 
 2. **Add workflow categories:**
-
    - Identify logical groupings of user interactions
    - Common categories: View, Search, Filter, Select, Create, Export, Configure, etc.
    - Number categories sequentially (1, 2, 3...)
 
 3. **Write scenarios:**
-
    - Each scenario = ONE user action
    - Use granular detail (specific UI elements, exact actions)
    - Follow GIVEN/WHEN/THEN structure
    - Wrap each scenario in gherkin code blocks
 
 4. **Document data models:**
-
    - Extract relevant interfaces/types from code
    - List all fields with types and descriptions
    - Document enum values with explanations
    - Include related types that appear in workflows
 
 5. **Update summary table:**
-
    - Count scenarios per category
    - Calculate total
    - Ensure accuracy

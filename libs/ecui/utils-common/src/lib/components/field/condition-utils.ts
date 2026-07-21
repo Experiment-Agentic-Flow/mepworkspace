@@ -1,11 +1,10 @@
-import { FieldPath } from "./fieldpath";
+import { FieldPath } from './fieldpath';
 import { ConditionInfo } from '@hcworkspace/ecui/utils-common-model';
 import { ConditionCriteria } from '@hcworkspace/ecui/utils-common-model';
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
-import { FieldUtils } from "./field-utils";
+import { FieldUtils } from './field-utils';
 
 export class ConditionUtils {
-
   // this is just handy to have for processing setOfValues conditions,
   // which always have the same properties execpt a fieldName and dataType
   private static _conditionSetOfValues: ConditionInfo = {
@@ -14,26 +13,38 @@ export class ConditionUtils {
     booleanOr: true,
     matchCase: true,
     not: false,
-    fieldName: "",
-    fieldDisplayName: "",
-    compareToOtherFieldName: "",
+    fieldName: '',
+    fieldDisplayName: '',
+    compareToOtherFieldName: '',
     setOfValues: undefined,
     value: undefined,
-    value2: undefined
+    value2: undefined,
   };
 
-  public static recordMatchesCondition(dataItem: object, condition: ConditionInfo, getFieldValue?: (dataItem: object, fieldName: string) => any): boolean {
+  public static recordMatchesCondition(
+    dataItem: object,
+    condition: ConditionInfo,
+    getFieldValue?: (dataItem: object, fieldName: string) => any
+  ): boolean {
     // TODO: complete this
     // TODO: FIX! Had to rewrite a lot of this to pass null checks correctly.  Please double check I did it correctly.
     let match = true;
     if (condition.criteria !== ConditionCriteria.None) {
-      const value = getFieldValue ? getFieldValue(dataItem, condition.fieldName) : FieldPath.getValueFromPropertyPath(dataItem, condition.fieldName)
+      const value = getFieldValue
+        ? getFieldValue(dataItem, condition.fieldName)
+        : FieldPath.getValueFromPropertyPath(dataItem, condition.fieldName);
 
       //console.log(`i=${i}: booleanOr=${condition.booleanOr}, fieldName=${condition.fieldName}, typeofValue=${typeofValue}`)
 
       switch (condition.dataType) {
         case DataType.String:
-          match = ConditionUtils.matchString(condition.criteria, value, condition.value, condition.value2, condition.matchCase);
+          match = ConditionUtils.matchString(
+            condition.criteria,
+            value,
+            condition.value,
+            condition.value2,
+            condition.matchCase
+          );
           //console.log(`matchString: ${match}, ${condition.criteria}, ${valueAsString}, ${compareToAsString}`)
           break;
         case DataType.Number:
@@ -44,7 +55,7 @@ export class ConditionUtils {
           break;
         case DataType.Object: {
           if (condition.criteria === ConditionCriteria.IsAssigned) {
-            match = (value !== undefined && value !== null);
+            match = value !== undefined && value !== null;
           }
           break;
         }
@@ -64,7 +75,6 @@ export class ConditionUtils {
   }
 
   public static recordMatchesConditions(dataItem: object, conditions: ConditionInfo[]): boolean {
-
     const allBooleanOrs: boolean[] = [];
     let anyBooleanOr = false;
 
@@ -85,10 +95,10 @@ export class ConditionUtils {
       // MEPTW-2839 item 4: Use setOfValues only for None/InSetOfValues
       const setOfValues =
         condition.criteria === ConditionCriteria.InSetOfValues ||
-                (condition.criteria === ConditionCriteria.None && condition.setOfValues.length > 0);
+        (condition.criteria === ConditionCriteria.None && condition.setOfValues.length > 0);
 
       // condition.setOfValues is empty, but UI has 2 boxes checked
-      if ( ! setOfValues) {
+      if (!setOfValues) {
         match = ConditionUtils.recordMatchesCondition(dataItem, condition);
       } else {
         // we keep a condition handy to be used by the set of values
@@ -105,7 +115,7 @@ export class ConditionUtils {
         }
 
         if (condition.not) {
-          match = ! match;
+          match = !match;
         }
       }
 
@@ -138,36 +148,42 @@ export class ConditionUtils {
   }
 
   private static toLowerCase(value: string) {
-    if ( ! value) {
-      return "";
+    if (!value) {
+      return '';
     }
 
     return FieldUtils.toLocaleLowerCase(value);
   }
 
   /**
-     * Determines whether two string values match the provided criteria.
-     * @param criteria - The conditional criteria to match.
-     * @param value - The value to check.
-     * @param compareTo - The value representing the condition.
-     */
-  private static matchString(criteria: ConditionCriteria, value: string, compareTo: string, compareTo2: string, matchCase: boolean = false): boolean {
+   * Determines whether two string values match the provided criteria.
+   * @param criteria - The conditional criteria to match.
+   * @param value - The value to check.
+   * @param compareTo - The value representing the condition.
+   */
+  private static matchString(
+    criteria: ConditionCriteria,
+    value: string,
+    compareTo: string,
+    compareTo2: string,
+    matchCase: boolean = false
+  ): boolean {
     const matchEmptyString = true; // if compareTo is the empty string, then consider that a match to begisWith, endsWith, and contains
 
     if (value === undefined) {
-      value = "";
+      value = '';
     } else {
       value = value.toString();
     }
 
     if (compareTo === undefined) {
-      compareTo = "";
+      compareTo = '';
     } else {
       compareTo = compareTo.toString();
     }
 
     if (compareTo2 === undefined) {
-      compareTo2 = "";
+      compareTo2 = '';
     } else {
       compareTo2 = compareTo2.toString();
     }
@@ -177,7 +193,6 @@ export class ConditionUtils {
       compareTo = this.toLowerCase(compareTo);
       compareTo2 = this.toLowerCase(compareTo2);
     }
-
 
     //if (compareTo2 == undefined)
     //   compareTo2 = "";
@@ -193,7 +208,7 @@ export class ConditionUtils {
       case ConditionCriteria.NotEqualTo:
         return value !== compareTo;
       case ConditionCriteria.IsAssigned:
-        return value !== "";
+        return value !== '';
     }
 
     const cmp = FieldUtils.compareStrings(value, compareTo);
@@ -206,18 +221,18 @@ export class ConditionUtils {
         return cmp > 0;
       case ConditionCriteria.GreaterThanOrEqualTo:
         return cmp >= 0;
-      case ConditionCriteria.Between: {
-        if (compareTo <= compareTo2) {
+      case ConditionCriteria.Between:
+        {
+          if (compareTo <= compareTo2) {
+            if (cmp >= 0) {
+              const cmp2 = FieldUtils.compareStrings(value, compareTo2);
 
-          if (cmp >= 0) {
-            const cmp2 = FieldUtils.compareStrings(value, compareTo2);
-
-            if (cmp2 <= 0) {
-              return true;
+              if (cmp2 <= 0) {
+                return true;
+              }
             }
           }
         }
-      }
         break;
     }
 
@@ -225,22 +240,26 @@ export class ConditionUtils {
   }
 
   /**
-     * Determines whether two number values match the provided criteria.
-     * @param criteria - The conditional criteria to match.
-     * @param value - The value to check.
-     * @param compareTo - The value representing the condition.
-     */
-  private static matchNumber(criteria: ConditionCriteria, value: number, compareTo: number, compareTo2: number): boolean {
-
-    if (value === undefined || (typeof value) !== "number") {
+   * Determines whether two number values match the provided criteria.
+   * @param criteria - The conditional criteria to match.
+   * @param value - The value to check.
+   * @param compareTo - The value representing the condition.
+   */
+  private static matchNumber(
+    criteria: ConditionCriteria,
+    value: number,
+    compareTo: number,
+    compareTo2: number
+  ): boolean {
+    if (value === undefined || typeof value !== 'number') {
       value = 0;
     }
 
-    if (compareTo === undefined || (typeof compareTo) !== "number") {
+    if (compareTo === undefined || typeof compareTo !== 'number') {
       compareTo = 0;
     }
 
-    if (compareTo2 === undefined || (typeof compareTo2) !== "number") {
+    if (compareTo2 === undefined || typeof compareTo2 !== 'number') {
       compareTo2 = 0;
     }
 
@@ -267,13 +286,12 @@ export class ConditionUtils {
   }
 
   /**
-     * Determines whether two Date values match the provided criteria.
-     * @param criteria - The conditional criteria to match.
-     * @param value - The value to check.
-     * @param compareTo - The value representing the condition.
-     */
+   * Determines whether two Date values match the provided criteria.
+   * @param criteria - The conditional criteria to match.
+   * @param value - The value to check.
+   * @param compareTo - The value representing the condition.
+   */
   private static matchDate(criteria: ConditionCriteria, value: Date, compareTo: Date, compareTo2: Date): boolean {
-
     let valueAsNumber = 0;
     let compareToAsNumber = 0;
     let compareTo2AsNumber = 0;
@@ -283,9 +301,9 @@ export class ConditionUtils {
         valueAsNumber = value.getTime();
       } else {
         const typeOf = typeof value;
-        if (typeOf === "string") {
+        if (typeOf === 'string') {
           valueAsNumber = Date.parse(value);
-        } else if (typeOf === "number") {
+        } else if (typeOf === 'number') {
           valueAsNumber = value;
         }
       }
@@ -296,9 +314,9 @@ export class ConditionUtils {
         compareToAsNumber = compareTo.getTime();
       } else {
         const typeOf = typeof compareTo;
-        if (typeOf === "string") {
+        if (typeOf === 'string') {
           compareToAsNumber = Date.parse(compareTo);
-        } else if (typeOf === "number") {
+        } else if (typeOf === 'number') {
           compareToAsNumber = compareTo;
         }
       }
@@ -309,9 +327,9 @@ export class ConditionUtils {
         compareTo2AsNumber = compareTo2.getTime();
       } else {
         const typeOf = typeof compareTo2;
-        if (typeOf === "string") {
+        if (typeOf === 'string') {
           compareTo2AsNumber = Date.parse(compareTo2);
-        } else if (typeOf === "number") {
+        } else if (typeOf === 'number') {
           compareTo2AsNumber = compareTo2;
         }
       }
@@ -321,24 +339,23 @@ export class ConditionUtils {
   }
 
   /**
-     * Determines whether two number values match the provided criteria.
-     * @param criteria - The conditional criteria to match.
-     * @param value - The value to check.
-     * @param compareTo - The value representing the condition.
-     */
+   * Determines whether two number values match the provided criteria.
+   * @param criteria - The conditional criteria to match.
+   * @param value - The value to check.
+   * @param compareTo - The value representing the condition.
+   */
   private static matchBoolean(criteria: ConditionCriteria, value: boolean, compareTo: boolean): boolean {
-
     if (value === undefined) {
       value = false;
     } else if (value !== true && value !== false) {
       // deal with buggy input data
       switch (typeof value) {
-        case "string": {
+        case 'string': {
           const asString = value as string;
           value = asString.toLowerCase() === 'true';
           break;
         }
-        case "number": {
+        case 'number': {
           const asNumber = value as number;
           value = asNumber !== 0;
           break;
@@ -351,19 +368,18 @@ export class ConditionUtils {
     } else if (compareTo !== true && compareTo !== false) {
       // deal with buggy input data
       switch (typeof compareTo) {
-        case "string": {
+        case 'string': {
           const asString = compareTo as string;
           compareTo = asString.toLowerCase() === 'true';
           break;
         }
-        case "number": {
+        case 'number': {
           const asNumber = compareTo as number;
           compareTo = asNumber !== 0;
           break;
         }
       }
     }
-
 
     switch (criteria) {
       case ConditionCriteria.EqualTo:
@@ -377,4 +393,3 @@ export class ConditionUtils {
     return false;
   }
 }
-

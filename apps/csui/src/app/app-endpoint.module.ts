@@ -2,7 +2,10 @@ import { NgModule } from '@angular/core';
 // KEEP UNUSED IMPORTS, THEY WILL BE NEEDED WHEN AN OVERRIDE IS ACTIVE
 import { TERMS_OF_SERVICE_HOST_URI_OVERRIDE } from '@hcworkspace/shared/platform/terms-of-service/tokens';
 import { APPLICATION_SETTINGS_HOST_URI_OVERRIDE } from '@hcworkspace/shared/application-settings/tokens';
-import { AUTHORIZATION_HOST_URI_OVERRIDE, AUTHENTICATION_HOST_URI_OVERRIDE } from '@hcworkspace/shared/platform/mep-authenticate/tokens';
+import {
+  AUTHORIZATION_HOST_URI_OVERRIDE,
+  AUTHENTICATION_HOST_URI_OVERRIDE,
+} from '@hcworkspace/shared/platform/mep-authenticate/tokens';
 import { LICENSE_HOST_URI_OVERRIDE } from '@hcworkspace/shared/platform/mep-license/tokens';
 
 @NgModule({

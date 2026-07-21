@@ -11,10 +11,7 @@ describe('UtilsCommonStateService', () => {
     mockFeatureFlagsApi = { featureFlagData$: EMPTY };
 
     TestBed.configureTestingModule({
-      providers: [
-        UtilsCommonStateService,
-        { provide: FeatureFlagsApi, useValue: mockFeatureFlagsApi },
-      ],
+      providers: [UtilsCommonStateService, { provide: FeatureFlagsApi, useValue: mockFeatureFlagsApi }],
     });
   });
 

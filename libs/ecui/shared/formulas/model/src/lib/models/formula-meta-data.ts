@@ -1,5 +1,5 @@
-import { FormulaMetaDataDto } from "./formula-meta-data-dto";
-import { FormulaDto } from "./formula-dto";
+import { FormulaMetaDataDto } from './formula-meta-data-dto';
+import { FormulaDto } from './formula-dto';
 
 export class FormulaMetaData {
   isProcedure: boolean;
@@ -23,9 +23,12 @@ export class FormulaMetaData {
     }
   }
 
-  static getIconInfo(formulaDefinition: string, formulaMetaData: FormulaMetaData): { iconName: string, iconColor: string } {
-    const hasFormula = (formulaDefinition != undefined && formulaDefinition?.trim() != "");
-    const obj: { iconName: string, iconColor: string } = { iconName: '', iconColor: '' };
+  static getIconInfo(
+    formulaDefinition: string,
+    formulaMetaData: FormulaMetaData
+  ): { iconName: string; iconColor: string } {
+    const hasFormula = formulaDefinition != undefined && formulaDefinition?.trim() != '';
+    const obj: { iconName: string; iconColor: string } = { iconName: '', iconColor: '' };
 
     if (hasFormula) {
       let hasDefinitionError = false;
@@ -83,28 +86,28 @@ export class FormulaMetaData {
   // Temp code waiting for Formula metadata to be stored in fiormulas and assemblies
   static generateMetaData(formula: FormulaDto, parentFormula: FormulaDto, supportFormulaNames: string[]): void {
     const formulaMetaData = new FormulaMetaData();
-    let definition = formula.formulaDefinition ?? "";
+    let definition = formula.formulaDefinition ?? '';
     const variableInLengthOrder = [...formula.variables];
 
     variableInLengthOrder.sort((v1, v2) => v2.name.length - v1.name.length);
 
     formulaMetaData.variablesUsed = [];
-    variableInLengthOrder.forEach(v => {
+    variableInLengthOrder.forEach((v) => {
       if (definition.indexOf(v.name) >= 0) {
         formulaMetaData.variablesUsed.push(v.name);
         while (definition.indexOf(v.name) >= 0) {
-          definition = definition.replaceAll(v.name, "[[@@v@@]]");
+          definition = definition.replaceAll(v.name, '[[@@v@@]]');
         }
       }
     });
 
     formulaMetaData.formulasUsed = [];
     if (supportFormulaNames) {
-      supportFormulaNames.forEach(name => {
-        if (definition.match(name + "\\s*\\(")) {
+      supportFormulaNames.forEach((name) => {
+        if (definition.match(name + '\\s*\\(')) {
           formulaMetaData.formulasUsed.push(name);
-          while (definition.match(name + "\\s*\\(")) {
-            definition = definition.replaceAll(name, "[[@f@]]");
+          while (definition.match(name + '\\s*\\(')) {
+            definition = definition.replaceAll(name, '[[@f@]]');
           }
         }
       });
@@ -113,11 +116,11 @@ export class FormulaMetaData {
     if (parentFormula && parentFormula.formulaMetaData) {
       const formulaMetaDataParent = FormulaMetaData.fromDto(parentFormula.formulaMetaData);
 
-      if ( ! formulaMetaDataParent.variablesUsed) {
+      if (!formulaMetaDataParent.variablesUsed) {
         formulaMetaDataParent.variablesUsed = [];
       }
 
-      formulaMetaData.variablesUsed.forEach(name => {
+      formulaMetaData.variablesUsed.forEach((name) => {
         if (formulaMetaDataParent.variablesUsed.indexOf(name) < 0) {
           formulaMetaDataParent.variablesUsed.push(name);
         }
@@ -126,7 +129,7 @@ export class FormulaMetaData {
       parentFormula.formulaMetaData = FormulaMetaData.toDto(formulaMetaDataParent);
     }
 
-    formulaMetaData.isProcedure = (definition.indexOf(";") >= 0 || definition.indexOf("return") >= 0);
+    formulaMetaData.isProcedure = definition.indexOf(';') >= 0 || definition.indexOf('return') >= 0;
 
     formula.formulaMetaData = FormulaMetaData.toDto(formulaMetaData);
   }
@@ -140,19 +143,18 @@ export class FormulaMetaData {
       return false;
     }
 
-    if (formulaMetaDataCompareTo.variablesUsed.sort().join("\t") !== this.variablesUsed.sort().join("\t")) {
+    if (formulaMetaDataCompareTo.variablesUsed.sort().join('\t') !== this.variablesUsed.sort().join('\t')) {
       return false;
     }
 
-    if (formulaMetaDataCompareTo.formulasUsed.sort().join("\t") !== this.formulasUsed.sort().join("\t")) {
+    if (formulaMetaDataCompareTo.formulasUsed.sort().join('\t') !== this.formulasUsed.sort().join('\t')) {
       return false;
     }
 
-    if (formulaMetaDataCompareTo.errors.sort().join("\t") !== this.errors.sort().join("\t")) {
+    if (formulaMetaDataCompareTo.errors.sort().join('\t') !== this.errors.sort().join('\t')) {
       return false;
     }
 
     return true;
   }
-
 }

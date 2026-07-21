@@ -6,5 +6,5 @@ export enum PricingStatuses {
   ItemPriceUpdatesApplied = 'ItemPriceUpdatesApplied',
   ItemPriceUpdatesPartiallyApplied = 'ItemPriceUpdatesPartiallyApplied',
   ItemPriceUpdatesExpired = 'ItemPriceUpdatesExpired',
-  ItemPriceUpdatesFailed = 'ItemPriceUpdatesFailed'
+  ItemPriceUpdatesFailed = 'ItemPriceUpdatesFailed',
 }

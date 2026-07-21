@@ -134,7 +134,7 @@ describe('AppComponent', () => {
         { provide: NavigationSidebarPersistenceService, useValue: navigationSidebarPersistenceService },
         provideMockStore(),
         provideTranslocoLocale(),
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });

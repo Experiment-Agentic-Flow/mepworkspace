@@ -1,39 +1,40 @@
 import { EstimateFilterValuesProvider } from './estimate-filter-values-provider';
-import { UnitDto } from "@hcworkspace/ecui/shared/units/data-access";
+import { UnitDto } from '@hcworkspace/ecui/shared/units/data-access';
 import { Estimate } from '../../../data/estimate';
 import { EstimateDataSource } from '../../../data/estimate-data-source';
 import { FilterByValueValue } from './filter-by-value-value';
 
 describe('EstimateFilterValuesProvider', () => {
   describe('getValues', () => {
-    it('getValues', () => { // COVERAGE_ONLY
-      const estimate = new Estimate("@test", "test estimate");
+    it('getValues', () => {
+      // COVERAGE_ONLY
+      const estimate = new Estimate('@test', 'test estimate');
       EstimateDataSource.buildMockEstimate(estimate);
 
       const units = new Array<UnitDto>();
       const unit = new UnitDto();
-      unit.code = "sqft";
+      unit.code = 'sqft';
       units.push(unit);
 
       const subject = new EstimateFilterValuesProvider(estimate, units);
-      let values = subject.getValues("takeoffUnit");
+      let values = subject.getValues('takeoffUnit');
       expect(values).toBeDefined();
 
       // TODO: More
-      values = subject.getValues("costItemsByCode.Image.unit");
+      values = subject.getValues('costItemsByCode.Image.unit');
       expect(values).toBeDefined();
 
       // Mock est has Division, Major and Minor types
-      values = subject.getValues("wbsItemsByCode.Division.code");
+      values = subject.getValues('wbsItemsByCode.Division.code');
       expect(values).toBeDefined();
 
-      values = subject.getValues("Material.Image.code");
+      values = subject.getValues('Material.Image.code');
       expect(values).toBeDefined();
 
-      values = subject.getValues("wbsItemsByCode.Task.code");
+      values = subject.getValues('wbsItemsByCode.Task.code');
       expect(values).toBeDefined();
 
-      values = subject.getValues("wbsItemsByCode.Image.id");
+      values = subject.getValues('wbsItemsByCode.Image.id');
       expect(values).toBeDefined();
     });
   });
@@ -89,7 +90,7 @@ describe('EstimateFilterValuesProvider', () => {
       const values = subject.getValues('wbsItemsByCode.Division.code');
 
       expect(values.length).toBeGreaterThan(0);
-      values.forEach(v => {
+      values.forEach((v) => {
         expect(v instanceof FilterByValueValue).toBe(true);
         expect(typeof v.key).toBe('string');
         expect(v.key.length).toBeGreaterThan(0);
@@ -103,7 +104,7 @@ describe('EstimateFilterValuesProvider', () => {
       const subject = new EstimateFilterValuesProvider(estimate, []);
 
       const values = subject.getValues('wbsItemsByCode.Division.code');
-      const keys = values.map(v => v.key);
+      const keys = values.map((v) => v.key);
 
       expect(keys).toContain('000000');
       expect(keys).toContain('010000');
@@ -120,7 +121,7 @@ describe('EstimateFilterValuesProvider', () => {
       const values = subject.getValues('description');
 
       expect(Array.isArray(values)).toBe(true);
-      values.forEach(v => {
+      values.forEach((v) => {
         expect(v instanceof FilterByValueValue).toBe(true);
         expect(v.key).toBeTruthy();
       });

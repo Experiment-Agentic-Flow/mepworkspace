@@ -690,9 +690,7 @@ describe('AutomaticFittingService', () => {
         id: 'group-1',
         description: 'test group',
         drawingId: 'drawing-1',
-        annotations: [
-          { id: 'c1', connectionIds: [{ lineId: 'l1' }], counted: true } as LengthTakeoffCircleAnnotation,
-        ],
+        annotations: [{ id: 'c1', connectionIds: [{ lineId: 'l1' }], counted: true } as LengthTakeoffCircleAnnotation],
       } as AnnotationGroup;
 
       const currentAnnotation: AnnotationGroup = {
@@ -702,7 +700,11 @@ describe('AutomaticFittingService', () => {
         annotations: [
           { id: 'c1', connectionIds: [{ lineId: 'l1' }], counted: true } as LengthTakeoffCircleAnnotation,
           { id: 'l1', counted: true } as LengthTakeoffLineAnnotation,
-          { id: 'c2', connectionIds: [{ lineId: 'l1' }, { lineId: 'l2' }], counted: true } as LengthTakeoffCircleAnnotation,
+          {
+            id: 'c2',
+            connectionIds: [{ lineId: 'l1' }, { lineId: 'l2' }],
+            counted: true,
+          } as LengthTakeoffCircleAnnotation,
         ],
       } as AnnotationGroup;
 
@@ -724,7 +726,11 @@ describe('AutomaticFittingService', () => {
         annotations: [
           { id: 'c1', connectionIds: [{ lineId: 'l1' }], counted: true } as LengthTakeoffCircleAnnotation,
           { id: 'l1', counted: true } as LengthTakeoffLineAnnotation,
-          { id: 'c2', connectionIds: [{ lineId: 'l1' }, { lineId: 'l2' }], counted: true } as LengthTakeoffCircleAnnotation,
+          {
+            id: 'c2',
+            connectionIds: [{ lineId: 'l1' }, { lineId: 'l2' }],
+            counted: true,
+          } as LengthTakeoffCircleAnnotation,
         ],
       } as AnnotationGroup;
 
@@ -735,9 +741,17 @@ describe('AutomaticFittingService', () => {
         annotations: [
           { id: 'c1', connectionIds: [{ lineId: 'l1' }], counted: true } as LengthTakeoffCircleAnnotation,
           { id: 'l1', counted: true } as LengthTakeoffLineAnnotation,
-          { id: 'c2', connectionIds: [{ lineId: 'l1' }, { lineId: 'l2' }], counted: true } as LengthTakeoffCircleAnnotation,
+          {
+            id: 'c2',
+            connectionIds: [{ lineId: 'l1' }, { lineId: 'l2' }],
+            counted: true,
+          } as LengthTakeoffCircleAnnotation,
           { id: 'l2', counted: true } as LengthTakeoffLineAnnotation,
-          { id: 'c3', connectionIds: [{ lineId: 'l2' }, { lineId: 'l3' }], counted: true } as LengthTakeoffCircleAnnotation,
+          {
+            id: 'c3',
+            connectionIds: [{ lineId: 'l2' }, { lineId: 'l3' }],
+            counted: true,
+          } as LengthTakeoffCircleAnnotation,
         ],
       } as AnnotationGroup;
 
@@ -780,9 +794,7 @@ describe('AutomaticFittingService', () => {
         id: 'group-4',
         description: 'uncounted line',
         drawingId: 'drawing-1',
-        annotations: [
-          { id: 'c1', connectionIds: [{ lineId: 'l1' }], counted: true } as LengthTakeoffCircleAnnotation,
-        ],
+        annotations: [{ id: 'c1', connectionIds: [{ lineId: 'l1' }], counted: true } as LengthTakeoffCircleAnnotation],
       } as AnnotationGroup;
 
       const currentAnnotation: AnnotationGroup = {
@@ -792,7 +804,11 @@ describe('AutomaticFittingService', () => {
         annotations: [
           { id: 'c1', connectionIds: [{ lineId: 'l1' }], counted: true } as LengthTakeoffCircleAnnotation,
           { id: 'l1', counted: false } as LengthTakeoffLineAnnotation,
-          { id: 'c2', connectionIds: [{ lineId: 'l1' }, { lineId: 'l2' }], counted: true } as LengthTakeoffCircleAnnotation,
+          {
+            id: 'c2',
+            connectionIds: [{ lineId: 'l1' }, { lineId: 'l2' }],
+            counted: true,
+          } as LengthTakeoffCircleAnnotation,
         ],
       } as AnnotationGroup;
 
@@ -811,9 +827,7 @@ describe('AutomaticFittingService', () => {
         id: 'group-5',
         description: 'uncounted connector',
         drawingId: 'drawing-1',
-        annotations: [
-          { id: 'c1', connectionIds: [{ lineId: 'l1' }], counted: true } as LengthTakeoffCircleAnnotation,
-        ],
+        annotations: [{ id: 'c1', connectionIds: [{ lineId: 'l1' }], counted: true } as LengthTakeoffCircleAnnotation],
       } as AnnotationGroup;
 
       const currentAnnotation: AnnotationGroup = {
@@ -823,7 +837,11 @@ describe('AutomaticFittingService', () => {
         annotations: [
           { id: 'c1', connectionIds: [{ lineId: 'l1' }], counted: true } as LengthTakeoffCircleAnnotation,
           { id: 'l1', counted: true } as LengthTakeoffLineAnnotation,
-          { id: 'c2', connectionIds: [{ lineId: 'l1' }, { lineId: 'l2' }], counted: false } as LengthTakeoffCircleAnnotation,
+          {
+            id: 'c2',
+            connectionIds: [{ lineId: 'l1' }, { lineId: 'l2' }],
+            counted: false,
+          } as LengthTakeoffCircleAnnotation,
         ],
       } as AnnotationGroup;
 
@@ -845,7 +863,11 @@ describe('AutomaticFittingService', () => {
         annotations: [
           { id: 'c1', connectionIds: [{ lineId: 'l1' }], counted: true } as LengthTakeoffCircleAnnotation,
           { id: 'l1', counted: true } as LengthTakeoffLineAnnotation,
-          { id: 'c2', connectionIds: [{ lineId: 'l1' }, { lineId: 'l2' }], counted: true } as LengthTakeoffCircleAnnotation,
+          {
+            id: 'c2',
+            connectionIds: [{ lineId: 'l1' }, { lineId: 'l2' }],
+            counted: true,
+          } as LengthTakeoffCircleAnnotation,
         ],
       } as AnnotationGroup;
 
@@ -863,7 +885,11 @@ describe('AutomaticFittingService', () => {
         annotations: [
           { id: 'c1', connectionIds: [{ lineId: 'l1' }], counted: true } as LengthTakeoffCircleAnnotation,
           { id: 'l1', counted: true } as LengthTakeoffLineAnnotation,
-          { id: 'c2', connectionIds: [{ lineId: 'l1' }, { lineId: 'l2' }], counted: true } as LengthTakeoffCircleAnnotation,
+          {
+            id: 'c2',
+            connectionIds: [{ lineId: 'l1' }, { lineId: 'l2' }],
+            counted: true,
+          } as LengthTakeoffCircleAnnotation,
         ],
       } as AnnotationGroup;
 
@@ -871,9 +897,7 @@ describe('AutomaticFittingService', () => {
         id: 'group-7',
         description: 'removed',
         drawingId: 'drawing-1',
-        annotations: [
-          { id: 'c1', connectionIds: [{ lineId: 'l1' }], counted: true } as LengthTakeoffCircleAnnotation,
-        ],
+        annotations: [{ id: 'c1', connectionIds: [{ lineId: 'l1' }], counted: true } as LengthTakeoffCircleAnnotation],
       } as AnnotationGroup;
 
       currentAnnotationGroupSubject.next(previousAnnotation);
@@ -902,9 +926,17 @@ describe('AutomaticFittingService', () => {
         annotations: [
           { id: 'c1', connectionIds: [{ lineId: 'l1' }], counted: true } as LengthTakeoffCircleAnnotation,
           { id: 'l1', counted: true } as LengthTakeoffLineAnnotation,
-          { id: 'c2', connectionIds: [{ lineId: 'l1' }, { lineId: 'l2' }], counted: true } as LengthTakeoffCircleAnnotation,
+          {
+            id: 'c2',
+            connectionIds: [{ lineId: 'l1' }, { lineId: 'l2' }],
+            counted: true,
+          } as LengthTakeoffCircleAnnotation,
           { id: 'l2', counted: true } as LengthTakeoffLineAnnotation,
-          { id: 'c3', connectionIds: [{ lineId: 'l2' }, { lineId: 'l3' }], counted: true } as LengthTakeoffCircleAnnotation,
+          {
+            id: 'c3',
+            connectionIds: [{ lineId: 'l2' }, { lineId: 'l3' }],
+            counted: true,
+          } as LengthTakeoffCircleAnnotation,
         ],
       } as AnnotationGroup;
 
@@ -915,7 +947,11 @@ describe('AutomaticFittingService', () => {
         annotations: [
           { id: 'c1', connectionIds: [{ lineId: 'l1' }], counted: true } as LengthTakeoffCircleAnnotation,
           { id: 'l1', counted: true } as LengthTakeoffLineAnnotation,
-          { id: 'c2', connectionIds: [{ lineId: 'l1' }, { lineId: 'l2' }], counted: true } as LengthTakeoffCircleAnnotation,
+          {
+            id: 'c2',
+            connectionIds: [{ lineId: 'l1' }, { lineId: 'l2' }],
+            counted: true,
+          } as LengthTakeoffCircleAnnotation,
         ],
       } as AnnotationGroup;
 
@@ -940,9 +976,17 @@ describe('AutomaticFittingService', () => {
         annotations: [
           { id: 'c1', connectionIds: [{ lineId: 'l1' }], counted: true } as LengthTakeoffCircleAnnotation,
           { id: 'l1', counted: true } as LengthTakeoffLineAnnotation,
-          { id: 'c2', connectionIds: [{ lineId: 'l1' }, { lineId: 'l2' }], counted: true } as LengthTakeoffCircleAnnotation,
+          {
+            id: 'c2',
+            connectionIds: [{ lineId: 'l1' }, { lineId: 'l2' }],
+            counted: true,
+          } as LengthTakeoffCircleAnnotation,
           { id: 'l2', counted: true } as LengthTakeoffLineAnnotation,
-          { id: 'c3', connectionIds: [{ lineId: 'l2' }, { lineId: 'l3' }], counted: true } as LengthTakeoffCircleAnnotation,
+          {
+            id: 'c3',
+            connectionIds: [{ lineId: 'l2' }, { lineId: 'l3' }],
+            counted: true,
+          } as LengthTakeoffCircleAnnotation,
         ],
       } as AnnotationGroup;
 
@@ -953,7 +997,11 @@ describe('AutomaticFittingService', () => {
         annotations: [
           { id: 'c1', connectionIds: [{ lineId: 'l1' }], counted: true } as LengthTakeoffCircleAnnotation,
           { id: 'l1', counted: true } as LengthTakeoffLineAnnotation,
-          { id: 'c2', connectionIds: [{ lineId: 'l1' }, { lineId: 'l2' }], counted: true } as LengthTakeoffCircleAnnotation,
+          {
+            id: 'c2',
+            connectionIds: [{ lineId: 'l1' }, { lineId: 'l2' }],
+            counted: true,
+          } as LengthTakeoffCircleAnnotation,
         ],
       } as AnnotationGroup;
 
@@ -972,7 +1020,11 @@ describe('AutomaticFittingService', () => {
         annotations: [
           { id: 'c1', connectionIds: [{ lineId: 'l1' }], counted: true } as LengthTakeoffCircleAnnotation,
           { id: 'l1', counted: true } as LengthTakeoffLineAnnotation,
-          { id: 'c2', connectionIds: [{ lineId: 'l1' }, { lineId: 'l2' }], counted: false } as LengthTakeoffCircleAnnotation,
+          {
+            id: 'c2',
+            connectionIds: [{ lineId: 'l1' }, { lineId: 'l2' }],
+            counted: false,
+          } as LengthTakeoffCircleAnnotation,
         ],
       } as AnnotationGroup;
 
@@ -980,9 +1032,7 @@ describe('AutomaticFittingService', () => {
         id: 'undo-uncounted-connector',
         description: 'uncounted connector',
         drawingId: 'drawing-1',
-        annotations: [
-          { id: 'c1', connectionIds: [{ lineId: 'l1' }], counted: true } as LengthTakeoffCircleAnnotation,
-        ],
+        annotations: [{ id: 'c1', connectionIds: [{ lineId: 'l1' }], counted: true } as LengthTakeoffCircleAnnotation],
       } as AnnotationGroup;
 
       currentAnnotationGroupSubject.next(previousAnnotation);
@@ -1000,7 +1050,11 @@ describe('AutomaticFittingService', () => {
         annotations: [
           { id: 'c1', connectionIds: [{ lineId: 'l1' }], counted: true } as LengthTakeoffCircleAnnotation,
           { id: 'l1', counted: false } as LengthTakeoffLineAnnotation,
-          { id: 'c2', connectionIds: [{ lineId: 'l1' }, { lineId: 'l2' }], counted: true } as LengthTakeoffCircleAnnotation,
+          {
+            id: 'c2',
+            connectionIds: [{ lineId: 'l1' }, { lineId: 'l2' }],
+            counted: true,
+          } as LengthTakeoffCircleAnnotation,
         ],
       } as AnnotationGroup;
 
@@ -1008,9 +1062,7 @@ describe('AutomaticFittingService', () => {
         id: 'undo-uncounted-line',
         description: 'uncounted line',
         drawingId: 'drawing-1',
-        annotations: [
-          { id: 'c1', connectionIds: [{ lineId: 'l1' }], counted: true } as LengthTakeoffCircleAnnotation,
-        ],
+        annotations: [{ id: 'c1', connectionIds: [{ lineId: 'l1' }], counted: true } as LengthTakeoffCircleAnnotation],
       } as AnnotationGroup;
 
       currentAnnotationGroupSubject.next(previousAnnotation);
@@ -1028,7 +1080,11 @@ describe('AutomaticFittingService', () => {
         annotations: [
           { id: 'c1', connectionIds: [{ lineId: 'l1' }], counted: true } as LengthTakeoffCircleAnnotation,
           { id: 'l1', counted: false } as LengthTakeoffLineAnnotation,
-          { id: 'c2', connectionIds: [{ lineId: 'l1' }, { lineId: 'l2' }], counted: false } as LengthTakeoffCircleAnnotation,
+          {
+            id: 'c2',
+            connectionIds: [{ lineId: 'l1' }, { lineId: 'l2' }],
+            counted: false,
+          } as LengthTakeoffCircleAnnotation,
         ],
       } as AnnotationGroup;
 
@@ -1036,9 +1092,7 @@ describe('AutomaticFittingService', () => {
         id: 'undo-both-uncounted',
         description: 'both uncounted',
         drawingId: 'drawing-1',
-        annotations: [
-          { id: 'c1', connectionIds: [{ lineId: 'l1' }], counted: true } as LengthTakeoffCircleAnnotation,
-        ],
+        annotations: [{ id: 'c1', connectionIds: [{ lineId: 'l1' }], counted: true } as LengthTakeoffCircleAnnotation],
       } as AnnotationGroup;
 
       currentAnnotationGroupSubject.next(previousAnnotation);
@@ -1056,7 +1110,11 @@ describe('AutomaticFittingService', () => {
         annotations: [
           { id: 'c1', connectionIds: [{ lineId: 'l1' }], counted: true } as LengthTakeoffCircleAnnotation,
           { id: 'l1', counted: true } as LengthTakeoffLineAnnotation,
-          { id: 'c2', connectionIds: [{ lineId: 'l1' }, { lineId: 'l2' }], counted: true } as LengthTakeoffCircleAnnotation,
+          {
+            id: 'c2',
+            connectionIds: [{ lineId: 'l1' }, { lineId: 'l2' }],
+            counted: true,
+          } as LengthTakeoffCircleAnnotation,
         ],
       } as AnnotationGroup;
 
@@ -1064,9 +1122,7 @@ describe('AutomaticFittingService', () => {
         id: 'undo-no-next',
         description: 'no next connector',
         drawingId: 'drawing-1',
-        annotations: [
-          { id: 'c1', connectionIds: [{ lineId: 'l1' }], counted: true } as LengthTakeoffCircleAnnotation,
-        ],
+        annotations: [{ id: 'c1', connectionIds: [{ lineId: 'l1' }], counted: true } as LengthTakeoffCircleAnnotation],
       } as AnnotationGroup;
 
       currentAnnotationGroupSubject.next(previousAnnotation);
@@ -1084,7 +1140,11 @@ describe('AutomaticFittingService', () => {
         annotations: [
           { id: 'c1', connectionIds: [{ lineId: 'l1' }], counted: true } as LengthTakeoffCircleAnnotation,
           { id: 'l1', counted: true } as LengthTakeoffLineAnnotation,
-          { id: 'c2', connectionIds: [{ lineId: 'l1' }, { lineId: 'l2' }], counted: true } as LengthTakeoffCircleAnnotation,
+          {
+            id: 'c2',
+            connectionIds: [{ lineId: 'l1' }, { lineId: 'l2' }],
+            counted: true,
+          } as LengthTakeoffCircleAnnotation,
         ],
       } as AnnotationGroup;
 
@@ -1110,7 +1170,11 @@ describe('AutomaticFittingService', () => {
         annotations: [
           { id: 'c1', connectionIds: [{ lineId: 'l1' }], counted: false } as LengthTakeoffCircleAnnotation,
           { id: 'l1', counted: true } as LengthTakeoffLineAnnotation,
-          { id: 'c2', connectionIds: [{ lineId: 'l1' }, { lineId: 'l2' }], counted: true } as LengthTakeoffCircleAnnotation,
+          {
+            id: 'c2',
+            connectionIds: [{ lineId: 'l1' }, { lineId: 'l2' }],
+            counted: true,
+          } as LengthTakeoffCircleAnnotation,
         ],
       } as AnnotationGroup;
 
@@ -1118,9 +1182,7 @@ describe('AutomaticFittingService', () => {
         id: 'undo-uncounted-next',
         description: 'uncounted next connector',
         drawingId: 'drawing-1',
-        annotations: [
-          { id: 'c1', connectionIds: [{ lineId: 'l1' }], counted: false } as LengthTakeoffCircleAnnotation,
-        ],
+        annotations: [{ id: 'c1', connectionIds: [{ lineId: 'l1' }], counted: false } as LengthTakeoffCircleAnnotation],
       } as AnnotationGroup;
 
       currentAnnotationGroupSubject.next(previousAnnotation);
@@ -1138,9 +1200,17 @@ describe('AutomaticFittingService', () => {
         annotations: [
           { id: 'c1', connectionIds: [{ lineId: 'l1' }], counted: true } as LengthTakeoffCircleAnnotation,
           { id: 'l1', counted: true } as LengthTakeoffLineAnnotation,
-          { id: 'c2', connectionIds: [{ lineId: 'l1' }, { lineId: 'l2' }], counted: true } as LengthTakeoffCircleAnnotation,
+          {
+            id: 'c2',
+            connectionIds: [{ lineId: 'l1' }, { lineId: 'l2' }],
+            counted: true,
+          } as LengthTakeoffCircleAnnotation,
           { id: 'l2', counted: false } as LengthTakeoffLineAnnotation,
-          { id: 'c3', connectionIds: [{ lineId: 'l2' }, { lineId: 'l3' }], counted: true } as LengthTakeoffCircleAnnotation,
+          {
+            id: 'c3',
+            connectionIds: [{ lineId: 'l2' }, { lineId: 'l3' }],
+            counted: true,
+          } as LengthTakeoffCircleAnnotation,
         ],
       } as AnnotationGroup;
 
@@ -1151,7 +1221,11 @@ describe('AutomaticFittingService', () => {
         annotations: [
           { id: 'c1', connectionIds: [{ lineId: 'l1' }], counted: true } as LengthTakeoffCircleAnnotation,
           { id: 'l1', counted: true } as LengthTakeoffLineAnnotation,
-          { id: 'c2', connectionIds: [{ lineId: 'l1' }, { lineId: 'l2' }], counted: true } as LengthTakeoffCircleAnnotation,
+          {
+            id: 'c2',
+            connectionIds: [{ lineId: 'l1' }, { lineId: 'l2' }],
+            counted: true,
+          } as LengthTakeoffCircleAnnotation,
         ],
       } as AnnotationGroup;
 
@@ -1171,7 +1245,11 @@ describe('AutomaticFittingService', () => {
         annotations: [
           { id: 'c1', connectionIds: [{ lineId: 'l1' }], counted: true } as LengthTakeoffCircleAnnotation,
           { id: 'l1', counted: true } as LengthTakeoffLineAnnotation,
-          { id: 'c2', connectionIds: [{ lineId: 'l1' }, { lineId: 'l2' }], counted: true } as LengthTakeoffCircleAnnotation,
+          {
+            id: 'c2',
+            connectionIds: [{ lineId: 'l1' }, { lineId: 'l2' }],
+            counted: true,
+          } as LengthTakeoffCircleAnnotation,
           { id: 'l2', counted: true } as LengthTakeoffLineAnnotation,
         ],
       } as AnnotationGroup;
@@ -1204,9 +1282,17 @@ describe('AutomaticFittingService', () => {
         annotations: [
           { id: 'c1', connectionIds: [{ lineId: 'l1' }], counted: true } as LengthTakeoffCircleAnnotation,
           { id: 'l1', counted: true } as LengthTakeoffLineAnnotation,
-          { id: 'c2', connectionIds: [{ lineId: 'l1' }, { lineId: 'l2' }], counted: false } as LengthTakeoffCircleAnnotation,
+          {
+            id: 'c2',
+            connectionIds: [{ lineId: 'l1' }, { lineId: 'l2' }],
+            counted: false,
+          } as LengthTakeoffCircleAnnotation,
           { id: 'l2', counted: true } as LengthTakeoffLineAnnotation,
-          { id: 'c3', connectionIds: [{ lineId: 'l2' }, { lineId: 'l3' }], counted: true } as LengthTakeoffCircleAnnotation,
+          {
+            id: 'c3',
+            connectionIds: [{ lineId: 'l2' }, { lineId: 'l3' }],
+            counted: true,
+          } as LengthTakeoffCircleAnnotation,
         ],
       } as AnnotationGroup;
 
@@ -1217,7 +1303,11 @@ describe('AutomaticFittingService', () => {
         annotations: [
           { id: 'c1', connectionIds: [{ lineId: 'l1' }], counted: true } as LengthTakeoffCircleAnnotation,
           { id: 'l1', counted: true } as LengthTakeoffLineAnnotation,
-          { id: 'c2', connectionIds: [{ lineId: 'l1' }, { lineId: 'l2' }], counted: false } as LengthTakeoffCircleAnnotation,
+          {
+            id: 'c2',
+            connectionIds: [{ lineId: 'l1' }, { lineId: 'l2' }],
+            counted: false,
+          } as LengthTakeoffCircleAnnotation,
         ],
       } as AnnotationGroup;
 
@@ -1237,9 +1327,17 @@ describe('AutomaticFittingService', () => {
         annotations: [
           { id: 'c1', connectionIds: [{ lineId: 'l1' }], counted: true } as LengthTakeoffCircleAnnotation,
           { id: 'l1', counted: false } as LengthTakeoffLineAnnotation,
-          { id: 'c2', connectionIds: [{ lineId: 'l1' }, { lineId: 'l2' }], counted: true } as LengthTakeoffCircleAnnotation,
+          {
+            id: 'c2',
+            connectionIds: [{ lineId: 'l1' }, { lineId: 'l2' }],
+            counted: true,
+          } as LengthTakeoffCircleAnnotation,
           { id: 'l2', counted: true } as LengthTakeoffLineAnnotation,
-          { id: 'c3', connectionIds: [{ lineId: 'l2' }, { lineId: 'l3' }], counted: true } as LengthTakeoffCircleAnnotation,
+          {
+            id: 'c3',
+            connectionIds: [{ lineId: 'l2' }, { lineId: 'l3' }],
+            counted: true,
+          } as LengthTakeoffCircleAnnotation,
         ],
       } as AnnotationGroup;
 
@@ -1250,7 +1348,11 @@ describe('AutomaticFittingService', () => {
         annotations: [
           { id: 'c1', connectionIds: [{ lineId: 'l1' }], counted: true } as LengthTakeoffCircleAnnotation,
           { id: 'l1', counted: false } as LengthTakeoffLineAnnotation,
-          { id: 'c2', connectionIds: [{ lineId: 'l1' }, { lineId: 'l2' }], counted: true } as LengthTakeoffCircleAnnotation,
+          {
+            id: 'c2',
+            connectionIds: [{ lineId: 'l1' }, { lineId: 'l2' }],
+            counted: true,
+          } as LengthTakeoffCircleAnnotation,
         ],
       } as AnnotationGroup;
 
@@ -1270,7 +1372,11 @@ describe('AutomaticFittingService', () => {
         annotations: [
           { id: 'c1', connectionIds: [{ lineId: 'l1' }], counted: true } as LengthTakeoffCircleAnnotation,
           { id: 'l1', counted: true } as LengthTakeoffLineAnnotation,
-          { id: 'c2', connectionIds: [{ lineId: 'l1' }, { lineId: 'l2' }], counted: true } as LengthTakeoffCircleAnnotation,
+          {
+            id: 'c2',
+            connectionIds: [{ lineId: 'l1' }, { lineId: 'l2' }],
+            counted: true,
+          } as LengthTakeoffCircleAnnotation,
         ],
       } as AnnotationGroup;
 
@@ -1285,9 +1391,7 @@ describe('AutomaticFittingService', () => {
         id: 'undo-8',
         description: 'added not removed',
         drawingId: 'drawing-1',
-        annotations: [
-          { id: 'c1', connectionIds: [{ lineId: 'l1' }], counted: true } as LengthTakeoffCircleAnnotation,
-        ],
+        annotations: [{ id: 'c1', connectionIds: [{ lineId: 'l1' }], counted: true } as LengthTakeoffCircleAnnotation],
       } as AnnotationGroup;
 
       const currentAnnotation: AnnotationGroup = {
@@ -1297,7 +1401,11 @@ describe('AutomaticFittingService', () => {
         annotations: [
           { id: 'c1', connectionIds: [{ lineId: 'l1' }], counted: true } as LengthTakeoffCircleAnnotation,
           { id: 'l1', counted: true } as LengthTakeoffLineAnnotation,
-          { id: 'c2', connectionIds: [{ lineId: 'l1' }, { lineId: 'l2' }], counted: true } as LengthTakeoffCircleAnnotation,
+          {
+            id: 'c2',
+            connectionIds: [{ lineId: 'l1' }, { lineId: 'l2' }],
+            counted: true,
+          } as LengthTakeoffCircleAnnotation,
         ],
       } as AnnotationGroup;
 
@@ -1317,9 +1425,17 @@ describe('AutomaticFittingService', () => {
         annotations: [
           { id: 'c1', connectionIds: [{ lineId: 'l1' }], counted: true } as LengthTakeoffCircleAnnotation,
           { id: 'l1', counted: true } as LengthTakeoffLineAnnotation,
-          { id: 'c2', connectionIds: [{ lineId: 'l1' }, { lineId: 'l2' }], counted: true } as LengthTakeoffCircleAnnotation,
+          {
+            id: 'c2',
+            connectionIds: [{ lineId: 'l1' }, { lineId: 'l2' }],
+            counted: true,
+          } as LengthTakeoffCircleAnnotation,
           { id: 'l2', counted: true } as LengthTakeoffLineAnnotation,
-          { id: 'c3', connectionIds: [{ lineId: 'l2' }, { lineId: 'l3' }], counted: true } as LengthTakeoffCircleAnnotation,
+          {
+            id: 'c3',
+            connectionIds: [{ lineId: 'l2' }, { lineId: 'l3' }],
+            counted: true,
+          } as LengthTakeoffCircleAnnotation,
         ],
       } as AnnotationGroup;
 
@@ -1330,7 +1446,11 @@ describe('AutomaticFittingService', () => {
         annotations: [
           { id: 'c1', connectionIds: [{ lineId: 'l1' }], counted: true } as LengthTakeoffCircleAnnotation,
           { id: 'l1', counted: true } as LengthTakeoffLineAnnotation,
-          { id: 'c2', connectionIds: [{ lineId: 'l1' }, { lineId: 'l2' }], counted: true } as LengthTakeoffCircleAnnotation,
+          {
+            id: 'c2',
+            connectionIds: [{ lineId: 'l1' }, { lineId: 'l2' }],
+            counted: true,
+          } as LengthTakeoffCircleAnnotation,
         ],
       } as AnnotationGroup;
 
@@ -1360,19 +1480,19 @@ describe('AutomaticFittingService', () => {
         previousAnnotations: [
           { id: 'c1', connectionIds: [{ lineId: 'l1' }], counted: true } as LengthTakeoffCircleAnnotation,
         ],
-        currentAnnotations: null as any
+        currentAnnotations: null as any,
       },
       {
         description: 'undefined annotations array',
         previousAnnotations: [
           { id: 'c1', connectionIds: [{ lineId: 'l1' }], counted: true } as LengthTakeoffCircleAnnotation,
         ],
-        currentAnnotations: undefined as any
+        currentAnnotations: undefined as any,
       },
       {
         description: 'empty annotations array',
         previousAnnotations: [],
-        currentAnnotations: []
+        currentAnnotations: [],
       },
     ].forEach((testCase, index) => {
       it(`should handle currentGroup with ${testCase.description}`, () => {
@@ -1412,7 +1532,11 @@ describe('AutomaticFittingService', () => {
         annotations: [
           { id: 'c1', connectionIds: [{ lineId: 'l1' }], counted: true } as LengthTakeoffCircleAnnotation,
           { id: 'l1', counted: true } as LengthTakeoffLineAnnotation,
-          { id: 'c2', connectionIds: [{ lineId: 'l1' }, { lineId: 'l2' }], counted: true } as LengthTakeoffCircleAnnotation,
+          {
+            id: 'c2',
+            connectionIds: [{ lineId: 'l1' }, { lineId: 'l2' }],
+            counted: true,
+          } as LengthTakeoffCircleAnnotation,
         ],
       } as AnnotationGroup;
 
@@ -1442,7 +1566,11 @@ describe('AutomaticFittingService', () => {
         annotations: [
           { id: 'c1', connectionIds: [{ lineId: 'l1' }], counted: true } as LengthTakeoffCircleAnnotation,
           { id: 'l1', counted: true } as LengthTakeoffLineAnnotation,
-          { id: 'c2', connectionIds: [{ lineId: 'l1' }, { lineId: 'l2' }], counted: true } as LengthTakeoffCircleAnnotation,
+          {
+            id: 'c2',
+            connectionIds: [{ lineId: 'l1' }, { lineId: 'l2' }],
+            counted: true,
+          } as LengthTakeoffCircleAnnotation,
         ],
       } as AnnotationGroup;
 

@@ -84,15 +84,15 @@ describe('ProjectListsResolverService', () => {
   });
 
   it('should provide true on action loadPurchaseListsSuccess', () => {
-  const service = TestBed.inject(ProjectListsResolverService);
+    const service = TestBed.inject(ProjectListsResolverService);
 
-  const emits = [];
-  service.resolve().subscribe((hasOrphans) => emits.push(hasOrphans));
+    const emits = [];
+    service.resolve().subscribe((hasOrphans) => emits.push(hasOrphans));
 
-  actions$.next(
-    SxmobileProjectsActions.loadPurchaseListsSuccess({ purchaseLists: { items: [] } as Paginated<PurchaseList> })
-  );
+    actions$.next(
+      SxmobileProjectsActions.loadPurchaseListsSuccess({ purchaseLists: { items: [] } as Paginated<PurchaseList> })
+    );
 
-  expect(emits[0]).toEqual(true);
-});
+    expect(emits[0]).toEqual(true);
+  });
 });

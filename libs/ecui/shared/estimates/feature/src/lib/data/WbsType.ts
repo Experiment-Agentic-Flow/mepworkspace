@@ -1,2 +1,2 @@
-import { WbsType } from "./wbs-hierarchy-type-item";
+import { WbsType } from './wbs-hierarchy-type-item';
 export { WbsType };

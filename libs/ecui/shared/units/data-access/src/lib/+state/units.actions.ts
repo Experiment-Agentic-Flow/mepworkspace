@@ -20,7 +20,7 @@ export enum UnitsActionTypes {
   ClearUnits = '[Units] Clear Units',
   ClearUnitsError = '[Units] Clear Units Error',
   ClearDeletedUnit = '[Units] Clear Deleted Unit',
-  ClearRestoredUnit = '[Units] Clear Restored Unit'
+  ClearRestoredUnit = '[Units] Clear Restored Unit',
 }
 // Load Unit of measure and Meta data
 export class LoadUnitOfMeasureAndMetadata implements Action {
@@ -51,7 +51,10 @@ export class UnitCreated implements Action {
 //Edit Units
 export class UnitEdit implements Action {
   readonly type = UnitsActionTypes.UnitEdit;
-  constructor(public payload: UnitDto, public patch: JsonPatch) {}
+  constructor(
+    public payload: UnitDto,
+    public patch: JsonPatch
+  ) {}
 }
 
 export class UnitEdited implements Action {
@@ -139,5 +142,5 @@ export const fromUnitsActions = {
   ClearUpdatedUnit,
   ClearDeletedUnit,
   ClearRestoredUnit,
-  ClearUnits
+  ClearUnits,
 };

@@ -4,7 +4,6 @@ import { ImportStatus } from '../../models/import-status.enum';
 
 export const COMPANY_SETUP_FEATURE_KEY = 'companySetup';
 
-
 export interface CompanySetupState {
   costLibraryImportStatus: ImportStatus;
   unitsImportStatus: ImportStatus;
@@ -56,5 +55,5 @@ export const companySetupReducer = createReducer(
     costLibraryImportStatus: ImportStatus.COMPLETED,
     unitsImportStatus: ImportStatus.COMPLETED,
     importCompleted: true,
-  })),
+  }))
 );

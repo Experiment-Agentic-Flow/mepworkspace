@@ -13,6 +13,6 @@ import { SysqueProgressBarModule } from '../../../../../../shared/ui/src/lib/com
   declarations: [ResultContainerComponent],
   imports: [CommonModule, FormsModule, DxContextMenuModule, SysqueProgressBarModule],
   exports: [ResultContainerComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class ResultContainerModule {}

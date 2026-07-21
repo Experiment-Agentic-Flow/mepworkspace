@@ -8,10 +8,8 @@ import { LaborHoursCellTemplateComponent } from './labor-hours-cell-template.com
 import { LaborOrigin } from '@hcworkspace/takeoff/estimate/model';
 validateDevExtremeLicense();
 
-
 class MockDxTemplateHost {
-  setTemplate(e): void {
-  }
+  setTemplate(e): void {}
 }
 
 describe('LaborHoursCellTemplateComponent', () => {
