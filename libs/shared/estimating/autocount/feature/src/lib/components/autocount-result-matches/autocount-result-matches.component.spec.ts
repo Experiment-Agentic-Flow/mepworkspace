@@ -95,6 +95,16 @@ describe('AutocountResultMatchesComponent', () => {
       expect(component.imgDataUrls).toEqual(['new value']);
     }));
 
+    it('should ignore changes when matches is not present', () => {
+      component.imgDataUrls = ['existing'];
+      const cropSpy = jest.spyOn(autocountImageService, 'getCroppedImageDataURLs');
+
+      component.ngOnChanges({} as SimpleChanges);
+
+      expect(cropSpy).not.toHaveBeenCalled();
+      expect(component.imgDataUrls).toEqual(['existing']);
+    });
+
     it('should not add images when matches did not change', fakeAsync(() => {
       const changes: SimpleChanges = {
         drawingRotation: new SimpleChange(0, 180, false),
@@ -111,7 +121,7 @@ describe('AutocountResultMatchesComponent', () => {
 
       expect(component.imgDataUrls).toEqual([]);
     }));
-    
+
     it('should not add images to matches if not selected search', fakeAsync(() => {
       const changes: SimpleChanges = {
         matches: new SimpleChange('old value', 'new value', false),

@@ -1,4 +1,4 @@
-import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models'
+import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 
 export class RecommendedItemViewModel {
   id: string;

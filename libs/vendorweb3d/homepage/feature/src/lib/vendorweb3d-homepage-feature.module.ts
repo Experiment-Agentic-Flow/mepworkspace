@@ -12,12 +12,8 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { HomePageComponent } from './containers/homepage/home-page.component';
 import { HomePageHeaderComponent } from './components/home-page-header/home-page-header.component';
 import { HomePageFooterComponent } from './components/home-page-footer/home-page-footer.component';
-import {
-  ManufacturersListComponent
-} from './components/home-page-content/manufacturers-overview/manufacturers-list/manufacturers-list.component';
-import {
-  ManufacturersItemComponent
-} from './components/home-page-content/manufacturers-overview/manufacturers-item/manufacturers-item.component';
+import { ManufacturersListComponent } from './components/home-page-content/manufacturers-overview/manufacturers-list/manufacturers-list.component';
+import { ManufacturersItemComponent } from './components/home-page-content/manufacturers-overview/manufacturers-item/manufacturers-item.component';
 import { HomeTitleComponent } from './components/home-page-content/common/home-title/home-title.component';
 import { CategoriesItemComponent } from './components/home-page-content/categories-overview/categories-item/categories-item.component';
 import { CategoriesListComponent } from './components/home-page-content/categories-overview/categories-list/categories-list.component';
@@ -75,4 +71,4 @@ export const homePageRoutes: Route[] = [
     },
   ],
 })
-export class Vendorweb3dHomePageFeatureModule { }
+export class Vendorweb3dHomePageFeatureModule {}

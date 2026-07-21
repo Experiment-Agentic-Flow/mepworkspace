@@ -10,11 +10,9 @@ describe('AppComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [AppComponent],
-      imports:[RouterTestingModule],
-      providers: [
-        provideZoneChangeDetection()
-      ]
-}).compileComponents();
+      imports: [RouterTestingModule],
+      providers: [provideZoneChangeDetection()],
+    }).compileComponents();
   });
 
   beforeEach(() => {
@@ -36,5 +34,4 @@ describe('AppComponent', () => {
   it('should have a title', () => {
     expect(createComponent().title).toBeDefined();
   });
-
 });

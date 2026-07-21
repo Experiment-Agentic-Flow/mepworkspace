@@ -6,10 +6,14 @@ import { OrderTotalCostCellTemplateComponent } from './order-total-cost-cell-tem
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
-    <dxi-data-grid-column [dataField]="dataField" [caption]="caption" cellTemplate="orderTotalCostCellTemplate"></dxi-data-grid-column>
+    <dxi-data-grid-column
+      [dataField]="dataField"
+      [caption]="caption"
+      cellTemplate="orderTotalCostCellTemplate"
+    ></dxi-data-grid-column>
     <order-total-cost-cell-template></order-total-cost-cell-template>
   </dx-data-grid>`,
-  standalone: false
+  standalone: false,
 })
 class WrapperComponent {
   dataSource = [
@@ -25,7 +29,7 @@ class WrapperComponent {
       totalCost: '3463',
       totalOfItems: '5999',
       erpSyncStatus: '',
-      status: 'Submitted'
+      status: 'Submitted',
     },
   ];
   dataField = '';
@@ -47,9 +51,7 @@ describe('OrderTotalCostCellTemplateComponent', () => {
     TestBed.configureTestingModule({
       imports: [DxDataGridModule, DxTemplateModule],
       declarations: [OrderTotalCostCellTemplateComponent, WrapperComponent],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   }));
 
@@ -59,7 +61,7 @@ describe('OrderTotalCostCellTemplateComponent', () => {
     expect(component).toBeTruthy();
   });
 
- columnMockData.forEach((testData) => {
+  columnMockData.forEach((testData) => {
     it(`should display text, data-test-row and data-test-field value for ${testData.caption}`, fakeAsync(() => {
       const fixture = TestBed.createComponent(WrapperComponent);
       const component = fixture.componentInstance;

@@ -31,9 +31,7 @@ describe('ProjectDetailsAddressesComponent', () => {
         }),
       ],
       declarations: [ProjectDetailsAddressesComponent],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 

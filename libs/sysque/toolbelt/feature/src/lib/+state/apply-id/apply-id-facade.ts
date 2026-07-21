@@ -27,7 +27,7 @@ export class ApplyIdFacade implements IApplyIdFacade {
   }
 
   public windowResize(height: number) {
-    this.store.dispatch(ChangeHeight({ height: height}));
+    this.store.dispatch(ChangeHeight({ height: height }));
   }
 
   public validateApplySelection(): Observable<any> {

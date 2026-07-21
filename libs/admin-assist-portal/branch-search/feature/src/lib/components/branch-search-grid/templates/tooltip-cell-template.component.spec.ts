@@ -17,7 +17,7 @@ import { TooltipCellTemplateComponent } from './tooltip-cell-template.component'
       [isGroupingApplied]="isGroupingApplied"
     ></mep-tooltip-cell-template>
   </dx-data-grid>`,
-  standalone: false
+  standalone: false,
 })
 class WrapperComponent {
   dataSource = [
@@ -30,15 +30,13 @@ class WrapperComponent {
 }
 
 describe('TooltipCellTemplateComponent', () => {
-  beforeEach(
-    waitForAsync(() => {
-      TestBed.configureTestingModule({
-        imports: [DxDataGridModule, DxTemplateModule],
-        declarations: [WrapperComponent, TooltipCellTemplateComponent],
-        schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA]
-      }).compileComponents();
-    })
-  );
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      imports: [DxDataGridModule, DxTemplateModule],
+      declarations: [WrapperComponent, TooltipCellTemplateComponent],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA],
+    }).compileComponents();
+  }));
 
   it('should create', () => {
     const fixture = TestBed.createComponent(WrapperComponent);

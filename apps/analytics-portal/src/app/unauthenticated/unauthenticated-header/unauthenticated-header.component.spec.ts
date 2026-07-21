@@ -29,7 +29,7 @@ describe('UnauthenticatedHeaderComponent', () => {
         { provide: IdentityService, useValue: mockIdentityService },
         { provide: PublicService, useValue: mockPublicService },
         { provide: ToastService, useClass: MockToastService },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     })
       .overrideComponent(UnauthenticatedHeaderComponent, {})

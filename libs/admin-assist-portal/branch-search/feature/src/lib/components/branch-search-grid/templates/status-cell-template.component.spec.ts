@@ -25,7 +25,7 @@ class MockCompanyStatusBadgePipe implements PipeTransform {
       [isGroupingApplied]="isGroupingApplied"
     ></mep-status-cell-template>
   </dx-data-grid>`,
-  standalone: false
+  standalone: false,
 })
 class WrapperComponent {
   dataSource = [
@@ -38,15 +38,13 @@ class WrapperComponent {
 }
 
 describe('StatusCellTemplate', () => {
-  beforeEach(
-    waitForAsync(() => {
-      TestBed.configureTestingModule({
-        imports: [DxDataGridModule, DxTemplateModule, MockCompanyStatusBadgePipe],
-        declarations: [WrapperComponent, StatusCellTemplateComponent],
-        schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA]
-      }).compileComponents();
-    })
-  );
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      imports: [DxDataGridModule, DxTemplateModule, MockCompanyStatusBadgePipe],
+      declarations: [WrapperComponent, StatusCellTemplateComponent],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA],
+    }).compileComponents();
+  }));
 
   it('should create', () => {
     const fixture = TestBed.createComponent(WrapperComponent);

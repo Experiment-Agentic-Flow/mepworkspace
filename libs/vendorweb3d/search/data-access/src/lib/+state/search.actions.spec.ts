@@ -123,7 +123,7 @@ describe('Search Actions', () => {
     expect(action.type).toBe('[Search] Load Product Suggestions Success');
     expect(action.suggestions).toEqual(suggestions);
   });
-  
+
   it('should create setProductViewType action with payload', () => {
     const viewType = 'Grid View';
     const action = SearchActions.setProductViewType({ viewType });

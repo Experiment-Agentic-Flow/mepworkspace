@@ -20,7 +20,6 @@ export class ToastControlService {
     previousDownloadsListLength?: number,
     currentDownloadsListLength?: number
   ): { message: string; itemLengthDiff: number } {
-    
     let itemLengthDiff: number = null;
     let itemWord, itemWord2: string;
     let verb, verb2: string;
@@ -48,7 +47,7 @@ export class ToastControlService {
         verb = downloadedFilesCount === 1 ? 'was' : 'were';
         actionType = ActionType.AddToDownload3;
       }
-    } else{
+    } else {
       itemWord = downloadedFilesCount === 1 ? 'item' : 'items';
       verb = downloadedFilesCount === 1 ? 'has' : 'have';
     }

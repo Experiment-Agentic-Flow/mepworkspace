@@ -7,10 +7,7 @@ type WbsFeatureModule = {
   WbsNodesResolver: ResolveFn<boolean>;
 };
 
-export const WbsNodesLazyResolver: ResolveFn<boolean> = (
-  route: ActivatedRouteSnapshot,
-  state: RouterStateSnapshot
-) => {
+export const WbsNodesLazyResolver: ResolveFn<boolean> = (route: ActivatedRouteSnapshot, state: RouterStateSnapshot) => {
   const injector = inject(Injector);
 
   return from(import('@hcworkspace/hcui/wbs/feature') as Promise<WbsFeatureModule>).pipe(

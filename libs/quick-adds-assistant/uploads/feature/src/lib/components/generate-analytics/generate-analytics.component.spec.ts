@@ -9,9 +9,7 @@ describe('GenerateAnalyticsComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [GenerateAnalyticsComponent],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(GenerateAnalyticsComponent);

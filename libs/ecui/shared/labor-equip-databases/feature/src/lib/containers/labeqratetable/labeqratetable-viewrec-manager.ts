@@ -176,9 +176,8 @@ export class LabEqRateTableViewRecManager implements UndoableViewRecManager {
         const userRateColumn = labEqRateTable?.userRateColumns?.[indexValue];
 
         if (userRateColumn?.valueType === LabEqUserRateColumnType.Percent) {
-          const effectivePercent = (userRateColumn.value != null && userRateColumn.value !== 0)
-            ? userRateColumn.value
-            : value;
+          const effectivePercent =
+            userRateColumn.value != null && userRateColumn.value !== 0 ? userRateColumn.value : value;
 
           if (this.showCustomColumnType === ShowCustomColumnType.Amount) {
             // Display the calculated dollar amount even though the bound field is `value`.

@@ -1,6 +1,6 @@
 {
   "extends": "../../../../../tsconfig.base.json",
-  "compilerOptions": {    
+  "compilerOptions": {
     "target": "es2020"
   },
   "include": [],
@@ -8,6 +8,6 @@
   "references": [
     {
       "path": "./tsconfig.lib.json"
-    }   
+    }
   ]
 }

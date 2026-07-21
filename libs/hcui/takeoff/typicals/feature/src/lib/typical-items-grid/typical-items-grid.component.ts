@@ -8,7 +8,7 @@ import {
   OnDestroy,
   OnInit,
   Output,
-  ViewChild
+  ViewChild,
 } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { CatalogTranslated, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
@@ -114,9 +114,13 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy {
     });
     this.gridOptions.selection.showRowSelector = true;
 
-     const wbsCellTemplateExtensions: WbsCellTemplateExtensions = {
+    const wbsCellTemplateExtensions: WbsCellTemplateExtensions = {
       isWbsCellHidden: (cell) => {
-        return !!this.selectedWbsCategory() && cell.column.dataField.toLowerCase() == this.selectedWbsCategory().name.toLocaleLowerCase() },
+        return (
+          !!this.selectedWbsCategory() &&
+          cell.column.dataField.toLowerCase() == this.selectedWbsCategory().name.toLocaleLowerCase()
+        );
+      },
       isWbsCellReadOnly: (_) => true,
     };
     const combinedExtensionMethods = {
@@ -137,8 +141,6 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy {
     this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
     this.prepareGridToolBar();
   }
-
-  
 
   onSelectionChanged(e) {
     this.selectedRows.next(e.selectedRowsData || []);

@@ -6,7 +6,7 @@ import { Observable } from 'rxjs';
   selector: 'mep-finalquotes',
   templateUrl: './finalquotes.component.html',
   styleUrls: ['./finalquotes.component.scss', '../finalmaster/finalmaster.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class FinalquotesComponent implements OnInit {
   @Input() quotesPricingModel: QuotesPricingModel;
@@ -14,7 +14,7 @@ export class FinalquotesComponent implements OnInit {
   @Output() quotesPricingChanged: EventEmitter<QuotesPricingModel> = new EventEmitter();
 
   ngOnInit() {}
-  
+
   onDataChange(e) {
     this.quotesPricingChanged.emit(this.quotesPricingModel);
   }

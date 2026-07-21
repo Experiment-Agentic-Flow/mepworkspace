@@ -5,7 +5,7 @@ import { StepperItem, StepperItemStatus } from '@hcworkspace/admin-assist-portal
   selector: 'mep-stepper',
   standalone: false,
   templateUrl: './stepper.component.html',
-  styleUrls: ['./stepper.component.scss']
+  styleUrls: ['./stepper.component.scss'],
 })
 export class StepperComponent {
   @Input() stepperItems: StepperItem[] = [];
@@ -19,8 +19,11 @@ export class StepperComponent {
   }
 
   showChildren(step: StepperItem): boolean {
-    return !!step.children && step.children.length > 0 &&
-      (step.status === StepperItemStatus.Current || step.status === StepperItemStatus.OnHold);
+    return (
+      !!step.children &&
+      step.children.length > 0 &&
+      (step.status === StepperItemStatus.Current || step.status === StepperItemStatus.OnHold)
+    );
   }
 
   calculateProgressWidth(): number {
@@ -29,12 +32,22 @@ export class StepperComponent {
   }
 
   getPendingLineSegment(): { left: number; width: number } | null {
-    const seg = this.coloredSegment(this.stepperItems, StepperItemStatus.Pending, i => this.stepPct(i), this.progressOffset);
+    const seg = this.coloredSegment(
+      this.stepperItems,
+      StepperItemStatus.Pending,
+      (i) => this.stepPct(i),
+      this.progressOffset
+    );
     return seg ? { left: seg.start, width: seg.size } : null;
   }
 
   getOnHoldLineSegment(): { left: number; width: number } | null {
-    const seg = this.coloredSegment(this.stepperItems, StepperItemStatus.OnHold, i => this.stepPct(i), this.progressOffset);
+    const seg = this.coloredSegment(
+      this.stepperItems,
+      StepperItemStatus.OnHold,
+      (i) => this.stepPct(i),
+      this.progressOffset
+    );
     return seg ? { left: seg.start, width: seg.size } : null;
   }
 
@@ -47,13 +60,13 @@ export class StepperComponent {
 
   getChildPendingLineSegment(step: StepperItem): { top: number; height: number } | null {
     const children = step.children ?? [];
-    const seg = this.coloredSegment(children, StepperItemStatus.Pending, i => this.childStepCenterPx(i), 0);
+    const seg = this.coloredSegment(children, StepperItemStatus.Pending, (i) => this.childStepCenterPx(i), 0);
     return seg ? { top: seg.start, height: seg.size } : null;
   }
 
   getChildOnHoldLineSegment(step: StepperItem): { top: number; height: number } | null {
     const children = step.children ?? [];
-    const seg = this.coloredSegment(children, StepperItemStatus.OnHold, i => this.childStepCenterPx(i), 0);
+    const seg = this.coloredSegment(children, StepperItemStatus.OnHold, (i) => this.childStepCenterPx(i), 0);
     return seg ? { top: seg.start, height: seg.size } : null;
   }
 
@@ -63,7 +76,7 @@ export class StepperComponent {
     posFn: (index: number) => number,
     defaultStart: number
   ): { start: number; size: number } | null {
-    const targetIndex = items.findIndex(s => s.status === status);
+    const targetIndex = items.findIndex((s) => s.status === status);
     if (targetIndex === -1) return null;
 
     const fromIndex = this.resolveFromIndex(targetIndex, items);
@@ -72,13 +85,13 @@ export class StepperComponent {
   }
 
   private resolveFromIndex(targetIndex: number, items: StepperItem[]): number {
-    const currentIdx = items.findIndex(s => s.status === StepperItemStatus.Current);
+    const currentIdx = items.findIndex((s) => s.status === StepperItemStatus.Current);
     if (currentIdx !== -1 && currentIdx < targetIndex) return currentIdx;
     return this.lastCompletedIndex(targetIndex, items);
   }
 
   private resolveProgressEndIndex(items: StepperItem[]): number {
-    const currentIdx = items.findIndex(s => s.status === StepperItemStatus.Current);
+    const currentIdx = items.findIndex((s) => s.status === StepperItemStatus.Current);
     if (currentIdx !== -1) return currentIdx;
     return this.lastCompletedIndex(items.length, items);
   }

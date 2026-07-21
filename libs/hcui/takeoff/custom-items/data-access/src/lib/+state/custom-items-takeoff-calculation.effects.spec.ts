@@ -1,8 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import {
-  CoreTakeoffBroadcast,
-  CoreTakeoffAction,
-} from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffBroadcast, CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
@@ -58,7 +55,7 @@ describe('CustomItemsTakeoffCalculationEffects', () => {
       });
 
       it('should ignore count changes made for non customItems takeoff content', () => {
-        const coreTakeoffApiMock= TestBed.inject(CoreTakeoffApi);
+        const coreTakeoffApiMock = TestBed.inject(CoreTakeoffApi);
         coreTakeoffApiMock.activeTakeoff$ = of(<any>{
           catalog: 'other-content-catalog',
           pricing: {
@@ -78,7 +75,7 @@ describe('CustomItemsTakeoffCalculationEffects', () => {
 
     describe('On takeoffLengthChanged action', () => {
       it('should take the updated quantity, calculate the total price and dispatch a takeoffPriceCalculated action containing the calculated price', () => {
-        const coreTakeoffApiMock= TestBed.inject(CoreTakeoffApi);
+        const coreTakeoffApiMock = TestBed.inject(CoreTakeoffApi);
         coreTakeoffApiMock.activeTakeoff$ = of(<any>{
           catalog: '',
           pricing: {
@@ -96,7 +93,7 @@ describe('CustomItemsTakeoffCalculationEffects', () => {
       });
 
       it('should ignore length changes made for non customItems takeoff content', () => {
-        const coreTakeoffApiMock= TestBed.inject(CoreTakeoffApi);
+        const coreTakeoffApiMock = TestBed.inject(CoreTakeoffApi);
         coreTakeoffApiMock.activeTakeoff$ = of(<any>{
           catalog: 'other-content-catalog',
           pricing: {
@@ -115,28 +112,29 @@ describe('CustomItemsTakeoffCalculationEffects', () => {
     });
 
     describe('On takeoffPriceChanged/takeoffPriceCleared action', () => {
-      [CoreTakeoffBroadcast.takeoffPriceChanged({ updatedValue: 35 }), CoreTakeoffBroadcast.takeoffPriceCleared].forEach(
-        (action) => {
-          it('should calculate the total price and dispatch a takeoffPriceCalculated action containing the calculated price', () => {
-            const coreTakeoffApiMock= TestBed.inject(CoreTakeoffApi);
-            coreTakeoffApiMock.activeTakeoff$ = of(<any>{
-              catalog: '',
-              pricing: {
-                price: 10,
-                priceQuantity: 5,
-              },
-              count: 2,
-            });
-            actions$.next(action);
-            const effect = TestBed.inject(CustomItemsTakeoffCalculationEffects);
-
-            const emits = [];
-            effect.recalculateTotalPriceOnPricingChange$.subscribe((action) => emits.push(action));
-
-            expect(emits).toEqual([CoreTakeoffAction.priceTotalCalculated({ priceTotal: 4 })]);
+      [
+        CoreTakeoffBroadcast.takeoffPriceChanged({ updatedValue: 35 }),
+        CoreTakeoffBroadcast.takeoffPriceCleared,
+      ].forEach((action) => {
+        it('should calculate the total price and dispatch a takeoffPriceCalculated action containing the calculated price', () => {
+          const coreTakeoffApiMock = TestBed.inject(CoreTakeoffApi);
+          coreTakeoffApiMock.activeTakeoff$ = of(<any>{
+            catalog: '',
+            pricing: {
+              price: 10,
+              priceQuantity: 5,
+            },
+            count: 2,
           });
-        }
-      );
+          actions$.next(action);
+          const effect = TestBed.inject(CustomItemsTakeoffCalculationEffects);
+
+          const emits = [];
+          effect.recalculateTotalPriceOnPricingChange$.subscribe((action) => emits.push(action));
+
+          expect(emits).toEqual([CoreTakeoffAction.priceTotalCalculated({ priceTotal: 4 })]);
+        });
+      });
     });
 
     describe('On takeoffPriceQuantityChanged/takeoffPriceQuantityCleared action', () => {
@@ -145,7 +143,7 @@ describe('CustomItemsTakeoffCalculationEffects', () => {
         CoreTakeoffBroadcast.takeoffPriceQuantityCleared,
       ].forEach((action) => {
         it('should calculate the total price and dispatch a takeoffPriceCalculated action containing the calculated price', () => {
-          const coreTakeoffApiMock= TestBed.inject(CoreTakeoffApi);
+          const coreTakeoffApiMock = TestBed.inject(CoreTakeoffApi);
           coreTakeoffApiMock.activeTakeoff$ = of(<any>{
             catalog: '',
             pricing: {
@@ -167,7 +165,7 @@ describe('CustomItemsTakeoffCalculationEffects', () => {
 
     describe('calculateTotalPrice', () => {
       it('should return the calculated price to two decimal places if price, quantity AND priceQuantity are greater than 0', () => {
-        const coreTakeoffApiMock= TestBed.inject(CoreTakeoffApi);
+        const coreTakeoffApiMock = TestBed.inject(CoreTakeoffApi);
         coreTakeoffApiMock.activeTakeoff$ = of(<any>{
           catalog: '',
           pricing: {
@@ -185,7 +183,7 @@ describe('CustomItemsTakeoffCalculationEffects', () => {
       });
 
       it('should return 0 if price is 0', () => {
-        const coreTakeoffApiMock= TestBed.inject(CoreTakeoffApi);
+        const coreTakeoffApiMock = TestBed.inject(CoreTakeoffApi);
         coreTakeoffApiMock.activeTakeoff$ = of(<any>{
           catalog: '',
           pricing: {
@@ -203,7 +201,7 @@ describe('CustomItemsTakeoffCalculationEffects', () => {
       });
 
       it('should return 0 if priceQuantity is 0', () => {
-        const coreTakeoffApiMock= TestBed.inject(CoreTakeoffApi);
+        const coreTakeoffApiMock = TestBed.inject(CoreTakeoffApi);
         coreTakeoffApiMock.activeTakeoff$ = of(<any>{
           catalog: '',
           pricing: {
@@ -221,7 +219,7 @@ describe('CustomItemsTakeoffCalculationEffects', () => {
       });
 
       it('should return 0 if quantity is 0', () => {
-        const coreTakeoffApiMock= TestBed.inject(CoreTakeoffApi);
+        const coreTakeoffApiMock = TestBed.inject(CoreTakeoffApi);
         coreTakeoffApiMock.activeTakeoff$ = of(<any>{
           catalog: '',
           pricing: {
@@ -249,7 +247,7 @@ describe('CustomItemsTakeoffCalculationEffects', () => {
       CoreTakeoffBroadcast.takeoffLaborUnitCleared,
     ].forEach((testCase) => {
       it('should recalculate the total labor for count based items and dispatch a takeoffLaborCalculated action containing the calculated labor', () => {
-        const coreTakeoffApiMock= TestBed.inject(CoreTakeoffApi);
+        const coreTakeoffApiMock = TestBed.inject(CoreTakeoffApi);
         coreTakeoffApiMock.activeTakeoff$ = of({
           catalog: '',
           labor: {
@@ -277,7 +275,7 @@ describe('CustomItemsTakeoffCalculationEffects', () => {
       CoreTakeoffBroadcast.takeoffLaborUnitCleared,
     ].forEach((testCase) => {
       it('should recalculate the total labor for length based items and dispatch a takeoffLaborCalculated action containing the calculated labor', () => {
-        const coreTakeoffApiMock= TestBed.inject(CoreTakeoffApi);
+        const coreTakeoffApiMock = TestBed.inject(CoreTakeoffApi);
         coreTakeoffApiMock.activeTakeoff$ = of({
           catalog: '',
           labor: {
@@ -298,7 +296,7 @@ describe('CustomItemsTakeoffCalculationEffects', () => {
     });
 
     it('should ignore count changes made for non customItems takeoff content', () => {
-      const coreTakeoffApiMock= TestBed.inject(CoreTakeoffApi);
+      const coreTakeoffApiMock = TestBed.inject(CoreTakeoffApi);
       coreTakeoffApiMock.activeTakeoff$ = of({
         catalog: 'other-content-catalog',
         labor: {
@@ -317,7 +315,7 @@ describe('CustomItemsTakeoffCalculationEffects', () => {
 
     describe('takeoffLaborCalculated', () => {
       it('should return the calculated labor to three decimal places if labor, quantity and laborQuantity are greater than 0', () => {
-        const coreTakeoffApiMock= TestBed.inject(CoreTakeoffApi);
+        const coreTakeoffApiMock = TestBed.inject(CoreTakeoffApi);
         coreTakeoffApiMock.activeTakeoff$ = of({
           catalog: '',
           labor: {
@@ -336,7 +334,7 @@ describe('CustomItemsTakeoffCalculationEffects', () => {
       });
 
       it('should return 0 if labor is 0', () => {
-        const coreTakeoffApiMock= TestBed.inject(CoreTakeoffApi);
+        const coreTakeoffApiMock = TestBed.inject(CoreTakeoffApi);
         coreTakeoffApiMock.activeTakeoff$ = of({
           catalog: '',
           labor: {
@@ -355,7 +353,7 @@ describe('CustomItemsTakeoffCalculationEffects', () => {
       });
 
       it('should return 0 if laborQuantity is 0', () => {
-        const coreTakeoffApiMock= TestBed.inject(CoreTakeoffApi);
+        const coreTakeoffApiMock = TestBed.inject(CoreTakeoffApi);
         coreTakeoffApiMock.activeTakeoff$ = of({
           catalog: '',
           labor: {
@@ -374,7 +372,7 @@ describe('CustomItemsTakeoffCalculationEffects', () => {
       });
 
       it('should return 0 if quantity is 0', () => {
-        const coreTakeoffApiMock= TestBed.inject(CoreTakeoffApi);
+        const coreTakeoffApiMock = TestBed.inject(CoreTakeoffApi);
         coreTakeoffApiMock.activeTakeoff$ = of({
           catalog: '',
           labor: {

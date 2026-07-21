@@ -115,7 +115,7 @@ describe('ProductPopupComponent', () => {
         { provide: CONTENT_BASE_URI, useFactory: () => 'https://cloud.dev.api.trimblecloud.com' },
         { provide: ENVIRONMENT_TYPE, useValue: 'dev' },
         DownloadService,
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
@@ -204,40 +204,25 @@ describe('ProductPopupComponent', () => {
       {
         hasBasicAccess: false,
         hasExtendedAccess: true,
-        testName: 'user has extended access'
+        testName: 'user has extended access',
       },
       {
         hasBasicAccess: true,
         hasExtendedAccess: false,
-        testName: 'user is authenticated with TID but no license'
+        testName: 'user is authenticated with TID but no license',
       },
     ])('should add files to download list when $testName', (testCase) => {
-        const mockDownloadsList: Partial<{
-          items: Partial<{
-            fileType: string;
-            fileName: string;
-            id: string;
-            productId: number;
-            image: string;
-            applicationVersion: any;
-          }>[];
-        }> = {
-          items: [
-            {
-              fileType: 'itm',
-              fileName: 'file1',
-              id: '1itm',
-              productId: 1,
-              image: '',
-              applicationVersion: null,
-            },
-          ],
-        };
-        (downloadFilesFacade.downloadsList$ as BehaviorSubject<any>).next(mockDownloadsList);
-
-        component.hasBasicAccess = testCase.hasBasicAccess;
-        component.hasExtendedAccess = testCase.hasExtendedAccess;
-        component.productFilesList = [
+      const mockDownloadsList: Partial<{
+        items: Partial<{
+          fileType: string;
+          fileName: string;
+          id: string;
+          productId: number;
+          image: string;
+          applicationVersion: any;
+        }>[];
+      }> = {
+        items: [
           {
             fileType: 'itm',
             fileName: 'file1',
@@ -246,31 +231,46 @@ describe('ProductPopupComponent', () => {
             image: '',
             applicationVersion: null,
           },
-        ];
+        ],
+      };
+      (downloadFilesFacade.downloadsList$ as BehaviorSubject<any>).next(mockDownloadsList);
 
-        jest.spyOn(downloadFilesFacade, 'addDownloads').mockImplementation((filesToAdd, screenType) => {
-          mockDownloadsList.items.push(...filesToAdd);
+      component.hasBasicAccess = testCase.hasBasicAccess;
+      component.hasExtendedAccess = testCase.hasExtendedAccess;
+      component.productFilesList = [
+        {
+          fileType: 'itm',
+          fileName: 'file1',
+          id: '1itm',
+          productId: 1,
+          image: '',
+          applicationVersion: null,
+        },
+      ];
 
-          (downloadFilesFacade.downloadsList$ as BehaviorSubject<any>).next(mockDownloadsList);
-        });
+      jest.spyOn(downloadFilesFacade, 'addDownloads').mockImplementation((filesToAdd, screenType) => {
+        mockDownloadsList.items.push(...filesToAdd);
 
-        component.addFilesToDownloadList({ downloadOption: MultiDownloadOptions.ITM });
-
-        expect(component.selectedDownloadOptions).toStrictEqual({ downloadOption: MultiDownloadOptions.ITM });
-        expect(downloadFilesFacade.addDownloads).toHaveBeenCalledWith(
-          [component.productFilesList[0]],
-          DownloadScreenType.ProductPopup
-        );
-        expect(toastControlService.getSuccessToastConfig).toHaveBeenCalledWith(
-          ActionType.AddToDownload,
-          1,
-          '560px',
-          true,
-          1,
-          2
-        );
-        expect(component.showToastNotification).toBe(true);
+        (downloadFilesFacade.downloadsList$ as BehaviorSubject<any>).next(mockDownloadsList);
       });
+
+      component.addFilesToDownloadList({ downloadOption: MultiDownloadOptions.ITM });
+
+      expect(component.selectedDownloadOptions).toStrictEqual({ downloadOption: MultiDownloadOptions.ITM });
+      expect(downloadFilesFacade.addDownloads).toHaveBeenCalledWith(
+        [component.productFilesList[0]],
+        DownloadScreenType.ProductPopup
+      );
+      expect(toastControlService.getSuccessToastConfig).toHaveBeenCalledWith(
+        ActionType.AddToDownload,
+        1,
+        '560px',
+        true,
+        1,
+        2
+      );
+      expect(component.showToastNotification).toBe(true);
+    });
 
     it('should show DownloadInProgress popup if a download is already in progress when initiateFileDownload is called', () => {
       const isDownloadInProgressSpy = jest.spyOn(downloadFilesService, 'isDownloadInProgress').mockReturnValue(true);
@@ -336,21 +336,19 @@ describe('ProductPopupComponent', () => {
         hasBasicAccess: true,
         hasExtendedAccess: false,
       },
-    ])(
-      'should initiate file download and call hideRoutePopupResolver',
-      (testCase) => {
-        component.hasExtendedAccess = testCase.hasExtendedAccess;
-        component.hasBasicAccess = testCase.hasBasicAccess;
-        const spy = jest.spyOn(component, 'hideRoutePopupResolver');
+    ])('should initiate file download and call hideRoutePopupResolver', (testCase) => {
+      component.hasExtendedAccess = testCase.hasExtendedAccess;
+      component.hasBasicAccess = testCase.hasBasicAccess;
+      const spy = jest.spyOn(component, 'hideRoutePopupResolver');
 
-        const acceptedGuestTerms$ = new Subject<boolean>();
-        guestTermsFacade.acceptedGuestTerms$ = acceptedGuestTerms$.asObservable();
+      const acceptedGuestTerms$ = new Subject<boolean>();
+      guestTermsFacade.acceptedGuestTerms$ = acceptedGuestTerms$.asObservable();
 
-        component.initiateFileDownload({ downloadOptions: { downloadOption: MultiDownloadOptions.ITM }, fileId: 1 });
-        acceptedGuestTerms$.next(false);
+      component.initiateFileDownload({ downloadOptions: { downloadOption: MultiDownloadOptions.ITM }, fileId: 1 });
+      acceptedGuestTerms$.next(false);
 
-        expect(spy).toHaveBeenCalled();
-      });
+      expect(spy).toHaveBeenCalled();
+    });
 
     describe('Download Notifications', () => {
       test.each([
@@ -459,7 +457,11 @@ describe('ProductPopupComponent', () => {
     it('should call switchPopup with true and RouteFolder when showRouteFolderPopup is called', () => {
       component['showRouteFolderPopup']();
 
-      expect(popupService.switchPopup).toHaveBeenCalledWith(true, PopupType.RouteFolder, DownloadScreenType.ProductPopup);
+      expect(popupService.switchPopup).toHaveBeenCalledWith(
+        true,
+        PopupType.RouteFolder,
+        DownloadScreenType.ProductPopup
+      );
     });
 
     it('should call showRouteFolderPopup when hidePopup is false', () => {
@@ -523,7 +525,7 @@ describe('ProductPopupComponent', () => {
         isDownloading: true,
         isDownloadingSingleFile: false,
         isCancelingDownload: false,
-        progressPercent: 0
+        progressPercent: 0,
       });
 
       expect(component.isDownloading).toBe(true);
@@ -533,7 +535,7 @@ describe('ProductPopupComponent', () => {
         isDownloading: false,
         isDownloadingSingleFile: false,
         isCancelingDownload: false,
-        progressPercent: 0
+        progressPercent: 0,
       });
 
       expect(component.isDownloading).toBe(false);

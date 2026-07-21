@@ -13,7 +13,10 @@ describe('DistributorFilesTsService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [DistributorFilesService, { provide: DISTRIBUTOR_FILE_BASE_URI, useFactory: () => 'http://distributor-file' }],
+      providers: [
+        DistributorFilesService,
+        { provide: DISTRIBUTOR_FILE_BASE_URI, useFactory: () => 'http://distributor-file' },
+      ],
     });
     service = TestBed.inject(DistributorFilesService);
     httpTestingController = TestBed.inject(HttpTestingController);
@@ -24,26 +27,29 @@ describe('DistributorFilesTsService', () => {
       totalPages: 1,
       totalItems: 1,
       pageNumber: 1,
-      pageSize: 100
+      pageSize: 100,
     } as Paginated<string>;
-
   });
 
   it('should be created', () => {
     expect(service).toBeTruthy();
   });
 
-  describe('getPriceColumns', ()=>{
-    it('should get price columns', ()=>{
-      const payload = { pageNumber: 1, pageSize: 100 }
+  describe('getPriceColumns', () => {
+    it('should get price columns', () => {
+      const payload = { pageNumber: 1, pageSize: 100 };
       const distributorFilesURI = TestBed.inject(DISTRIBUTOR_FILE_BASE_URI);
 
       let expectedUrl = `${distributorFilesURI}/v1/pricefiles/pricecolumns?PageNumber=${payload.pageNumber}&PageSize=${payload.pageSize}`;
-      const mockHttpResponse = new HttpResponse({ status: 200, body: mockPriceColumns, url: `${distributorFilesURI}/v1/pricefiles/pricecolumns?PageNumber=1&PageSize=100` });
+      const mockHttpResponse = new HttpResponse({
+        status: 200,
+        body: mockPriceColumns,
+        url: `${distributorFilesURI}/v1/pricefiles/pricecolumns?PageNumber=1&PageSize=100`,
+      });
 
       const results = [];
 
-      service.getPriceColumns(payload.pageNumber, payload.pageSize).subscribe((result)=>results.push(result))
+      service.getPriceColumns(payload.pageNumber, payload.pageSize).subscribe((result) => results.push(result));
 
       const request = httpTestingController.expectOne(expectedUrl);
       request.flush(mockPriceColumns);
@@ -51,6 +57,6 @@ describe('DistributorFilesTsService', () => {
       expect(results[0]).toEqual(mockHttpResponse);
       expect(request.request.method).toEqual('GET');
       expect(request.request.url).toEqual(expectedUrl);
-    })
-  })
+    });
+  });
 });

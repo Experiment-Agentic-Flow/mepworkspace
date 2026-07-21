@@ -313,7 +313,7 @@ describe('Search Reducer', () => {
       expect(state.productSuggestions).toEqual(suggestions);
     });
   });
-  
+
   describe('Load Product Suggestions Failure', () => {
     it('should set productSuggestions to empty array on loadProductSuggestionsFailure', () => {
       const errorMessage = 'Error loading product suggestions';
@@ -329,7 +329,7 @@ describe('Search Reducer', () => {
       const viewType = 'Grid View';
       const action = SearchActions.setProductViewType({ viewType });
       const result = searchReducer(initialState, action);
-      
+
       expect(result.productsViewType).toBe(viewType);
     });
   });

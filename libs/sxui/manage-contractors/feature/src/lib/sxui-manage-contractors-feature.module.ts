@@ -18,7 +18,7 @@ import {
   DxSelectBoxModule,
   DxTemplateModule,
   DxTextBoxModule,
-  DxTooltipModule
+  DxTooltipModule,
 } from 'devextreme-angular';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -26,22 +26,12 @@ import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { featureScopeFactory } from './transloco.scope';
-import {
-  ContractorBranchCellTemplateComponent
-} from './components/contractors-list-grid/templates/contractor-branch-cell-template.component';
-import {
-  ContractorNameCellTemplateComponent
-} from './components/contractors-list-grid/templates/contractor-name-cell-template.component';
-import {
-  ContractorStatusCellTemplateComponent
-} from './components/contractors-list-grid/templates/contractor-status-cell-template.component';
-import {
-  ContractorActionsCellTemplateComponent
-} from './components/contractors-list-grid/templates/contractor-actions-cell-template.component';
+import { ContractorBranchCellTemplateComponent } from './components/contractors-list-grid/templates/contractor-branch-cell-template.component';
+import { ContractorNameCellTemplateComponent } from './components/contractors-list-grid/templates/contractor-name-cell-template.component';
+import { ContractorStatusCellTemplateComponent } from './components/contractors-list-grid/templates/contractor-status-cell-template.component';
+import { ContractorActionsCellTemplateComponent } from './components/contractors-list-grid/templates/contractor-actions-cell-template.component';
 import { TooltipModule } from 'ngx-bootstrap/tooltip';
-import {
-  ContractorStatusDateCellTemplateComponent
-} from './components/contractors-list-grid/templates/contractor-status-date-cell-template.component';
+import { ContractorStatusDateCellTemplateComponent } from './components/contractors-list-grid/templates/contractor-status-date-cell-template.component';
 import { RelationshipDetailsComponent } from './containers/relationship-details/relationship-details.component';
 import { SharedUserInterfaceMepChipsModule } from '@hcworkspace/shared/user-interface/mep-chips';
 import { AssignPointOfContactComponent } from './components/assign-point-of-contact/assign-point-of-contact.component';
@@ -50,19 +40,11 @@ import { PointOfContactListComponent } from './components/point-of-contact-list/
 import { UploadPriceFileComponent } from './components/upload-price-file/upload-price-file.component';
 import { EditRelationshipComponent } from './components/edit-relationship/edit-relationship.component';
 import { SxuiUtilsCommonModule } from 'libs/sxui/utils-common/src';
-import {
-  ContractorHeaderCustomCellTemplateComponent
-} from './components/contractors-list-grid/templates/contractor-header-custom-cell-template';
-import {
-  ContractorCustomCellTemplateComponent
-} from './components/contractors-list-grid/templates/contractor-custom-cell-template.component';
-import {
-  ContractorGroupHeaderCustomCellTemplateComponent
-} from './components/contractors-list-grid/templates/contractor-group-header-cell-template.component';
+import { ContractorHeaderCustomCellTemplateComponent } from './components/contractors-list-grid/templates/contractor-header-custom-cell-template';
+import { ContractorCustomCellTemplateComponent } from './components/contractors-list-grid/templates/contractor-custom-cell-template.component';
+import { ContractorGroupHeaderCustomCellTemplateComponent } from './components/contractors-list-grid/templates/contractor-group-header-cell-template.component';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
-import {
-  SharedUserInterfaceMepAppliedResultFilterModule
-} from '@hcworkspace/shared/user-interface/mep-applied-result-filter';
+import { SharedUserInterfaceMepAppliedResultFilterModule } from '@hcworkspace/shared/user-interface/mep-applied-result-filter';
 import { ContractorListGridResolverService } from './services/contractor-list-grid-resolver.service';
 import { SxuiManageContractorsDataAccessModule } from '@hcworkspace/sxui/manage-contractors/data-access';
 
@@ -70,8 +52,8 @@ export const manageContractorsFeatureRoutes: Route[] = [
   {
     path: '',
     component: ContractorsListGridComponent,
-    resolve: { data: ContractorListGridResolverService }
-  }
+    resolve: { data: ContractorListGridResolverService },
+  },
 ];
 
 @NgModule({
@@ -106,7 +88,7 @@ export const manageContractorsFeatureRoutes: Route[] = [
     SxuiUtilsCommonModule,
     SharedUserInterfaceMepSpinnerModule,
     SharedUserInterfaceMepAppliedResultFilterModule,
-    SxuiManageContractorsDataAccessModule
+    SxuiManageContractorsDataAccessModule,
   ],
   declarations: [
     ContractorsListGridComponent,
@@ -122,15 +104,14 @@ export const manageContractorsFeatureRoutes: Route[] = [
     UploadPriceFileComponent,
     ContractorHeaderCustomCellTemplateComponent,
     ContractorCustomCellTemplateComponent,
-    ContractorGroupHeaderCustomCellTemplateComponent
+    ContractorGroupHeaderCustomCellTemplateComponent,
   ],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
       useFactory: featureScopeFactory,
-      multi: true
-    }
-  ]
+      multi: true,
+    },
+  ],
 })
-export class SxuiManageContractorsFeatureModule {
-}
+export class SxuiManageContractorsFeatureModule {}

@@ -1,4 +1,3 @@
-
-export class ResponseModel<T>{
+export class ResponseModel<T> {
   public data: T;
 }

@@ -10,7 +10,6 @@ import { CommonModule } from '@angular/common';
 import { SysqueCheckBoxContainerModule } from '../../../../../../../shared/ui/src/lib/components/sysque-check-box-container';
 import { MockComponent } from 'ng-mocks';
 
-
 describe('PanelSystemComponent', () => {
   let component: PanelSystemComponent;
   let fixture: ComponentFixture<PanelSystemComponent>;
@@ -20,9 +19,7 @@ describe('PanelSystemComponent', () => {
       declarations: [PanelSystemComponent, MockComponent(DxSelectBoxComponent)],
       imports: [CommonModule, SysqueCheckBoxContainerModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(PanelSystemComponent);
@@ -75,7 +72,6 @@ describe('PanelSystemComponent', () => {
     expect(emitSpy).toHaveBeenCalledWith(expectedItems);
   });
 
-  
   it('should emit checked circuit', () => {
     // Arrange
     const mockEvent = { detail: true };
@@ -93,10 +89,10 @@ describe('PanelSystemComponent', () => {
     const panelBoxContainer = fixture.nativeElement.querySelector('.panel-box-container');
     const panelDxSelectBox = fixture.componentInstance.panelDxSelectBox;
     panelDxSelectBox.opened = true;
-  
+
     // Act
     component.onPanelFrameDocumentClick(event);
-  
+
     // Assert
     expect(panelDxSelectBox.opened).toBeFalsy();
   });

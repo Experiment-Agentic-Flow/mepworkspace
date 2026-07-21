@@ -7,7 +7,7 @@
   "updatePricesText": "Update Prices",
   "updatePricesEmptyListTooltip": "To update prices, the estimate must contain items",
   "updatePricesTooltip": "Update prices from Item Library",
-  "updatePricesDialog":{
+  "updatePricesDialog": {
     "title": "Update Prices",
     "description": "Update all takeoff items with the latest pricing from My Content - Item Library.",
     "updatePrices": "Update prices",

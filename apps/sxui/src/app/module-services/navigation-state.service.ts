@@ -21,7 +21,7 @@ export class NavigationStateService implements StateService {
     private mepAuthenticationFacade: MepAuthenticateFacade,
     private customerFacade: CustomerFacade,
     private menuConfigFactory: MenuConfigFactory,
-    private navigationFacade: NavigationFacade,
+    private navigationFacade: NavigationFacade
   ) {
     this.isAuthenticated$ = this.mepAuthenticationFacade.isAuthenticated$;
     this.canSignOut$ = of(true);

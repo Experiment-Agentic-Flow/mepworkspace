@@ -1,4 +1,3 @@
-
 export class Position {
   constructor();
   constructor(x: number, y: number);
@@ -9,7 +8,7 @@ export class Position {
   x: number;
   y: number;
 
-  toString(): string{
+  toString(): string {
     return `(${this.x},${this.y})`;
   }
 }

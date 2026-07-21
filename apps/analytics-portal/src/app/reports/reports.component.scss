@@ -1,4 +1,4 @@
-@import "../../modus-colors";
+@import '../../modus-colors';
 
 $MobileBreak: 576px;
 
@@ -88,7 +88,6 @@ $MobileBreak: 576px;
       }
     }
 
-
     .error-desc {
       font-size: 24px;
       font-weight: 400;
@@ -101,24 +100,30 @@ $MobileBreak: 576px;
   opacity: 100%;
 }
 
-.tabset, .tab-content, .tab-pane, .tabbable {
+.tabset,
+.tab-content,
+.tab-pane,
+.tabbable {
   //keeps report from being limited to a single modus row
   height: calc(100vh - 182px);
 }
 
 @media only screen and (max-width: 1210px) {
-  .tabset, .tab-content, .tab-pane, .tabbable {
+  .tabset,
+  .tab-content,
+  .tab-pane,
+  .tabbable {
     //keeps report from being limited to a single modus row
     height: calc(100vh - 229px);
   }
 }
 
-::ng-deep{
-  .premium-only > a.nav-link{
+::ng-deep {
+  .premium-only > a.nav-link {
     cursor: default;
     color: #b6b7bb;
   }
-  .premium-only > a.nav-link:active{
+  .premium-only > a.nav-link:active {
     background-color: transparent;
     color: #b6b7bb;
   }
@@ -130,7 +135,7 @@ $MobileBreak: 576px;
   margin: -12px -33px;
 }
 
-.tab-content{
+.tab-content {
   height: 100%;
 }
 
@@ -138,6 +143,6 @@ $MobileBreak: 576px;
   font-size: 48px;
 }
 
-.p-4{
+.p-4 {
   text-align: center;
 }

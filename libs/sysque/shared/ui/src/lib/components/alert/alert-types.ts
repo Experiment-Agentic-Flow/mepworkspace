@@ -6,7 +6,7 @@ export enum AlertStatus {
   Error,
   Warning,
   Info,
-  Success
+  Success,
 }
 
 export interface IAlert {

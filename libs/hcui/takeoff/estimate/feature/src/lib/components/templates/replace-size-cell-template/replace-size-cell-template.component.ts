@@ -9,7 +9,7 @@ import { Catalog } from '@hcworkspace/data-models/estimate-models';
   selector: 'mep-replace-size-cell-template',
   templateUrl: './replace-size-cell-template.component.html',
   styleUrls: ['./replace-size-cell-template.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class ReplaceSizeCellTemplateComponent extends BaseCellTemplateComponent implements OnInit, OnDestroy {
   @Input() extensionMethods: MEPExtensionMethods;

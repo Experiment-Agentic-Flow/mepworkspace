@@ -81,7 +81,7 @@ export const onAddProjectClickAction = createAction(
   props<{ width: number; height: number }>()
 );
 
-export const onAddProjectClickActionSuccess = createAction( ToolbeltActionsNames.onAddProjectClickActionSuccess() );
+export const onAddProjectClickActionSuccess = createAction(ToolbeltActionsNames.onAddProjectClickActionSuccess());
 
 export const sendClosePopupAction = createAction(ToolbeltActionsNames.sendClosePopupAction());
 
@@ -109,9 +109,7 @@ export const InitializeRootPathSuccess = createAction(
   props<{ filePath: string }>()
 );
 
-export const initializeProjectList = createAction(
-  ToolbeltActionsNames.InitializeProjectList()
-);
+export const initializeProjectList = createAction(ToolbeltActionsNames.InitializeProjectList());
 
 export const initializeProjectListSuccess = createAction(
   ToolbeltActionsNames.InitializeProjectListSuccess(),
@@ -150,9 +148,7 @@ export const updateIsClearanceSuccess = createAction(
   props<{ isClearanceUpdated: BooleanObject }>()
 );
 
-export const CheckInvalidShortcuts = createAction(
-  ToolbeltActionsNames.checkInvalidShortcuts()
-);
+export const CheckInvalidShortcuts = createAction(ToolbeltActionsNames.checkInvalidShortcuts());
 
 export const CheckInvalidShortcutsSuccess = createAction(
   ToolbeltActionsNames.checkInvalidShortcutsSuccess(),

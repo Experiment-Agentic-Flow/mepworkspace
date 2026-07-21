@@ -17,12 +17,12 @@ describe('FavoriteListsSearchConfigFactoryService ', () => {
     };
 
     const favoriteListsApi = MockService(FavoriteListsApi, {
-        getSearchConfig: () => EMPTY,
-      });
+      getSearchConfig: () => EMPTY,
+    });
 
     TestBed.configureTestingModule({
       providers: [
-        FavoriteListsSearchConfigFactoryService ,
+        FavoriteListsSearchConfigFactoryService,
         { provide: EstimatesApi, useFactory: () => estimateApi },
         { provide: FavoriteListsApi, useFactory: () => favoriteListsApi },
       ],
@@ -36,15 +36,17 @@ describe('FavoriteListsSearchConfigFactoryService ', () => {
         region: 'NA' as Region,
       });
       const favoriteListsSearchConfigFactory = TestBed.inject(FavoriteListsApi);
-      jest.spyOn(favoriteListsSearchConfigFactory, 'getSearchConfig')
-        .mockImplementation((region: Region, catalogs) => {
-          if (region === 'NA' as Region && catalogs.every((value) => value !== Catalog.Assemblies && value !== Catalog.AssemblyLibrary)) {
-            return of({
-              providerKey: 'Favorites',
-            } as ContentSearchProviderConfig);
-          }
-          return of(null);
-        });
+      jest.spyOn(favoriteListsSearchConfigFactory, 'getSearchConfig').mockImplementation((region: Region, catalogs) => {
+        if (
+          region === ('NA' as Region) &&
+          catalogs.every((value) => value !== Catalog.Assemblies && value !== Catalog.AssemblyLibrary)
+        ) {
+          return of({
+            providerKey: 'Favorites',
+          } as ContentSearchProviderConfig);
+        }
+        return of(null);
+      });
 
       const subject = TestBed.inject(FavoriteListsSearchConfigFactoryService);
       const emits = [];

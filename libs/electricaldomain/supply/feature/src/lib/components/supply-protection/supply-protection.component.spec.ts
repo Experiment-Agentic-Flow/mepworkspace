@@ -30,15 +30,12 @@ describe('SupplyProtectionComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      imports: [
-        SupplyProtectionComponent,
-        RouterModule.forRoot([])
-      ],
+      imports: [SupplyProtectionComponent, RouterModule.forRoot([])],
       providers: [
         { provide: ProtectivedeviceFacade, useValue: protectivedeviceFacadeStub },
         provideMockStore(),
-        provideZoneChangeDetection()
-      ]
+        provideZoneChangeDetection(),
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(SupplyProtectionComponent);
@@ -61,7 +58,7 @@ describe('SupplyProtectionComponent', () => {
     component.supplyId = supplyId;
     component.locationId = locationId;
 
-    component.ngOnInit()
+    component.ngOnInit();
     expect(handleNavigationAction).toHaveBeenCalledWith(projectId, supplyId, locationId);
   });
 

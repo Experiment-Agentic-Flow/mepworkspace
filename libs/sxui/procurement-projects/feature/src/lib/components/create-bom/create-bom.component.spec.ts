@@ -63,7 +63,7 @@ describe('CreateBomComponent', () => {
           provide: MepAuthenticateFacade,
           useFactory: () => mockAuthServiceStub,
         },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -260,7 +260,7 @@ describe('CreateBomComponent', () => {
       const closeDialogSpy = spyOn<any>(component, 'closeDialog');
 
       spyOn(translocoService, 'translateObject')
-        .withArgs('procurementProjects.createBomDialog.emptyFile' as any,)
+        .withArgs('procurementProjects.createBomDialog.emptyFile' as any)
         .and.returnValue(<any>'The file is empty');
 
       let event = <any>{

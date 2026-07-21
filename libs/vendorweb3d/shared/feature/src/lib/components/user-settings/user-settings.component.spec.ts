@@ -44,7 +44,7 @@ describe('UserSettingsComponent', () => {
         { provide: MepAuthenticateFacade, useValue: mepAuthenticateFacadeMock },
         { provide: UserAccessLevelFacade, useValue: userAccessLevelFacadeMock },
         { provide: PopupControlService, useValue: popupControlServiceMock },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 
@@ -113,46 +113,46 @@ describe('UserSettingsComponent', () => {
   });
 
   describe('hasExtendedAccess$ Observable', () => {
-  it('should initialize hasExtendedAccess$ from facade in ngOnInit', () => {
-    component.ngOnInit();
-    
-    hasExtendedAccessSubject.next(true);
-    
-    component.hasExtendedAccess$.subscribe(value => {
-      expect(value).toBe(true);
+    it('should initialize hasExtendedAccess$ from facade in ngOnInit', () => {
+      component.ngOnInit();
+
+      hasExtendedAccessSubject.next(true);
+
+      component.hasExtendedAccess$.subscribe((value) => {
+        expect(value).toBe(true);
+      });
+    });
+
+    it('should emit false from hasExtendedAccess$ when user lacks extended access', () => {
+      component.ngOnInit();
+
+      hasExtendedAccessSubject.next(false);
+
+      component.hasExtendedAccess$.subscribe((value) => {
+        expect(value).toBe(false);
+      });
+    });
+
+    it('should update popup height to 154 when hasExtendedAccess$ is true', () => {
+      component.ngOnInit();
+      hasExtendedAccessSubject.next(true);
+      fixture.detectChanges();
+
+      const popup = fixture.nativeElement.querySelector('dx-popup');
+
+      expect(popup).toBeTruthy();
+    });
+
+    it('should update popup height to 105 when hasExtendedAccess$ is false', () => {
+      component.ngOnInit();
+      hasExtendedAccessSubject.next(false);
+      fixture.detectChanges();
+
+      const popup = fixture.nativeElement.querySelector('dx-popup');
+
+      expect(popup).toBeTruthy();
     });
   });
-
-  it('should emit false from hasExtendedAccess$ when user lacks extended access', () => {
-    component.ngOnInit();
-    
-    hasExtendedAccessSubject.next(false);
-    
-    component.hasExtendedAccess$.subscribe(value => {
-      expect(value).toBe(false);
-    });
-  });
-
-  it('should update popup height to 154 when hasExtendedAccess$ is true', () => {
-    component.ngOnInit();
-    hasExtendedAccessSubject.next(true);
-    fixture.detectChanges();
-    
-    const popup = fixture.nativeElement.querySelector('dx-popup');
-    
-    expect(popup).toBeTruthy();
-  });
-
-  it('should update popup height to 105 when hasExtendedAccess$ is false', () => {
-    component.ngOnInit();
-    hasExtendedAccessSubject.next(false);
-    fixture.detectChanges();
-    
-    const popup = fixture.nativeElement.querySelector('dx-popup');
- 
-    expect(popup).toBeTruthy();
-  });
-});
 
   describe('openRequestStatusPopup', () => {
     it('should open request status popup and hide user settings', () => {
@@ -167,9 +167,9 @@ describe('UserSettingsComponent', () => {
 
   it('should clean up subscriptions on destroy', () => {
     const unsubscribeSpy = jest.spyOn(component['unsubscribe$'], 'next');
-    
+
     component.ngOnDestroy();
-    
+
     expect(unsubscribeSpy).toHaveBeenCalled();
   });
 });

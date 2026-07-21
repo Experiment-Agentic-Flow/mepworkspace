@@ -1,6 +1,6 @@
-import { Integration } from "./integration.model";
-import { Transition } from "./transition.model";
-import { Comment } from "./comment.model";
+import { Integration } from './integration.model';
+import { Transition } from './transition.model';
+import { Comment } from './comment.model';
 
 export interface IntegrationDetails extends Integration {
   lastAction: string;

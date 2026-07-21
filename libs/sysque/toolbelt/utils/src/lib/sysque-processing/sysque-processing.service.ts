@@ -10,7 +10,6 @@ import { BehaviorSubject, Observable } from 'rxjs';
   providedIn: 'root',
 })
 export class ProcessingService {
-
   private initializeProcessingSubject: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
   private processingWorksharingNoAccessSubject: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
   private processingNoActiveDocumentSubject: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
@@ -35,14 +34,17 @@ export class ProcessingService {
   public processingConduits$: Observable<number> = this.processingConduitsSubject.asObservable();
   public processingFieldFabConduits$: Observable<number> = this.processingFieldFabConduitsSubject.asObservable();
   public processingExtendTrimError$: Observable<boolean> = this.processingExtendTrimErrorSubject.asObservable();
-  public processingConduitRunsBendAngleError$: Observable<boolean> = this.processingConduitRunsBendAngleErrorSubject.asObservable();
-  public processingConduitRunsAngleError$: Observable<number[]> = this.processingConduitRunsAngleErrorSubject.asObservable();
-  public processingFabConduitsConnectivity$: Observable<number> = this.processingFabConduitsConnectivitySubject.asObservable();
+  public processingConduitRunsBendAngleError$: Observable<boolean> =
+    this.processingConduitRunsBendAngleErrorSubject.asObservable();
+  public processingConduitRunsAngleError$: Observable<number[]> =
+    this.processingConduitRunsAngleErrorSubject.asObservable();
+  public processingFabConduitsConnectivity$: Observable<number> =
+    this.processingFabConduitsConnectivitySubject.asObservable();
   public processingTakeOffFittings$: Observable<number> = this.processingTakeOffFittingsSubject.asObservable();
   public systemsInfo$: Observable<SystemInfo[]> = this.systemsInfoSubject.asObservable();
 
   public setSystemsInfo(value: SystemInfo[]): void {
-    this.systemsInfoSubject.next(value);    
+    this.systemsInfoSubject.next(value);
   }
 
   public getSystemsInfo(): SystemInfo[] {
@@ -50,7 +52,7 @@ export class ProcessingService {
   }
 
   public setInitializeProcessing(value: boolean): void {
-    this.initializeProcessingSubject.next(value);    
+    this.initializeProcessingSubject.next(value);
   }
 
   public getInitializeProcessing(): boolean {
@@ -58,7 +60,7 @@ export class ProcessingService {
   }
 
   public setProcessingWorksharingNoAccess(value: boolean): void {
-    this.processingWorksharingNoAccessSubject.next(value);    
+    this.processingWorksharingNoAccessSubject.next(value);
   }
 
   public getProcessingWorksharingNoAccess(): boolean {
@@ -66,7 +68,7 @@ export class ProcessingService {
   }
 
   public setProcessingNoActiveDocument(value: boolean): void {
-    this.processingNoActiveDocumentSubject.next(value);    
+    this.processingNoActiveDocumentSubject.next(value);
   }
 
   public getProcessingNoActiveDocument(): boolean {
@@ -74,7 +76,7 @@ export class ProcessingService {
   }
 
   public setProcessingCableTrayFittings(value: number): void {
-    this.processingCableTrayFittingsSubject.next(value);    
+    this.processingCableTrayFittingsSubject.next(value);
   }
 
   public getProcessingCableTrayFittings(): number {
@@ -82,7 +84,7 @@ export class ProcessingService {
   }
 
   public setProcessingCableTrays(value: number): void {
-    this.processingCableTraysSubject.next(value);    
+    this.processingCableTraysSubject.next(value);
   }
 
   public getProcessingCableTrays(): number {
@@ -90,7 +92,7 @@ export class ProcessingService {
   }
 
   public setProcessingConduitFittings(value: number): void {
-    this.processingConduitFittingsSubject.next(value);    
+    this.processingConduitFittingsSubject.next(value);
   }
 
   public getProcessingConduitFittings(): number {
@@ -98,15 +100,15 @@ export class ProcessingService {
   }
 
   public setProcessingConduits(value: number): void {
-    this.processingConduitsSubject.next(value);    
+    this.processingConduitsSubject.next(value);
   }
 
   public getProcessingConduits(): number {
     return this.processingConduitsSubject.getValue();
   }
-  
+
   public setProcessingFieldFabConduits(value: number): void {
-    this.processingFieldFabConduitsSubject.next(value);    
+    this.processingFieldFabConduitsSubject.next(value);
   }
 
   public getProcessingFieldFabConduits(): number {
@@ -114,7 +116,7 @@ export class ProcessingService {
   }
 
   public setProcessingExtendTrimError(value: boolean): void {
-    this.processingExtendTrimErrorSubject.next(value);    
+    this.processingExtendTrimErrorSubject.next(value);
   }
 
   public getProcessingExtendTrimError(): boolean {
@@ -122,7 +124,7 @@ export class ProcessingService {
   }
 
   public setProcessingConduitRunsBendAngleError(value: boolean): void {
-    this.processingConduitRunsBendAngleErrorSubject.next(value);    
+    this.processingConduitRunsBendAngleErrorSubject.next(value);
   }
 
   public getProcessingConduitRunsBendAngleError(): boolean {
@@ -130,7 +132,7 @@ export class ProcessingService {
   }
 
   public setProcessingConduitRunsAngleError(maxAngle: number, bendAngle: number): void {
-    this.processingConduitRunsAngleErrorSubject.next([maxAngle, bendAngle]);    
+    this.processingConduitRunsAngleErrorSubject.next([maxAngle, bendAngle]);
   }
 
   public getProcessingConduitRunsAngleError(): number[] {
@@ -138,7 +140,7 @@ export class ProcessingService {
   }
 
   public setProcessingFabConduitsConnectivity(value: number): void {
-    this.processingFabConduitsConnectivitySubject.next(value);    
+    this.processingFabConduitsConnectivitySubject.next(value);
   }
 
   public getProcessingFabConduitsConnectivity(): number {
@@ -146,7 +148,7 @@ export class ProcessingService {
   }
 
   public setProcessingTakeOffFittings(value: number): void {
-    this.processingTakeOffFittingsSubject.next(value);    
+    this.processingTakeOffFittingsSubject.next(value);
   }
 
   public getProcessingTakeOffFittings(): number {

@@ -7,7 +7,7 @@ import { PopupControlService } from '../../services/popup/popup-control.service'
   selector: 'mep-guest-popup',
   templateUrl: './guest-popup.component.html',
   styleUrl: './guest-popup.component.scss',
-  standalone: false
+  standalone: false,
 })
 export class GuestPopupComponent implements OnInit {
   showPopup$: Observable<boolean>;

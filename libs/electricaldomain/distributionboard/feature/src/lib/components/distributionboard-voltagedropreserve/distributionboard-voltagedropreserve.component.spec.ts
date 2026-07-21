@@ -21,8 +21,8 @@ describe('DistributionboardVoltagedropreserveComponent', () => {
     decimalPlaces: 2,
     selectAlternativeStep: 1,
     preferredAlternativeValue: 0,
-    additionalInfo: ''
-  }
+    additionalInfo: '',
+  };
   let loadNumberOptions = {
     available: true,
     notAvailableReason: '',
@@ -33,8 +33,8 @@ describe('DistributionboardVoltagedropreserveComponent', () => {
     decimalPlaces: 2,
     selectAlternativeStep: 1,
     preferredAlternativeValue: 1,
-    additionalInfo: ''
-  }
+    additionalInfo: '',
+  };
   let powerFactorNumberOptions = {
     available: true,
     notAvailableReason: '',
@@ -45,8 +45,8 @@ describe('DistributionboardVoltagedropreserveComponent', () => {
     decimalPlaces: 2,
     selectAlternativeStep: 1,
     preferredAlternativeValue: 0,
-    additionalInfo: ''
-  }
+    additionalInfo: '',
+  };
   let thirdHarmoniocNumberOptions = {
     available: true,
     notAvailableReason: '',
@@ -57,8 +57,8 @@ describe('DistributionboardVoltagedropreserveComponent', () => {
     decimalPlaces: 2,
     selectAlternativeStep: 1,
     preferredAlternativeValue: 0,
-    additionalInfo: ''
-  }
+    additionalInfo: '',
+  };
   let voltageDropReserveInPercentOptions = {
     available: true,
     notAvailableReason: '',
@@ -69,30 +69,30 @@ describe('DistributionboardVoltagedropreserveComponent', () => {
     decimalPlaces: 2,
     selectAlternativeStep: 1,
     preferredAlternativeValue: 0,
-    additionalInfo: ""
-  }
+    additionalInfo: '',
+  };
   let diversityOptions = {
     diversityBreakdownByPhase: {
       threePhaseOrSinglePhaseA: {
         manualDiversity: manualDiversityNumberOptions,
         loadCurrent: loadNumberOptions,
         powerFactor: powerFactorNumberOptions,
-        thirdHarmonic: thirdHarmoniocNumberOptions
+        thirdHarmonic: thirdHarmoniocNumberOptions,
       },
       singlePhaseB: {
         manualDiversity: manualDiversityNumberOptions,
         loadCurrent: loadNumberOptions,
         powerFactor: powerFactorNumberOptions,
-        thirdHarmonic: thirdHarmoniocNumberOptions
+        thirdHarmonic: thirdHarmoniocNumberOptions,
       },
       singlePhaseC: {
         manualDiversity: manualDiversityNumberOptions,
         loadCurrent: loadNumberOptions,
         powerFactor: powerFactorNumberOptions,
-        thirdHarmonic: thirdHarmoniocNumberOptions
-      }
+        thirdHarmonic: thirdHarmoniocNumberOptions,
+      },
     },
-    voltageDropReserveInPercent: voltageDropReserveInPercentOptions
+    voltageDropReserveInPercent: voltageDropReserveInPercentOptions,
   };
 
   let diversity = {
@@ -104,30 +104,29 @@ describe('DistributionboardVoltagedropreserveComponent', () => {
         manualDiversity: 1,
         loadCurrent: 10,
         powerFactor: 0.1,
-        thirdHarmonic: 75
+        thirdHarmonic: 75,
       },
       singlePhaseB: {
         manualDiversity: 1,
         loadCurrent: 4,
         powerFactor: 0.4,
-        thirdHarmonic: 15
+        thirdHarmonic: 15,
       },
       singlePhaseC: {
         manualDiversity: 1,
         loadCurrent: 89,
         powerFactor: 0.2,
-        thirdHarmonic: 25
-      }
-
-    }
+        thirdHarmonic: 25,
+      },
+    },
   };
-  
+
   const dbFacadeStub = MockService(DistributionBoardFacade);
   dbFacadeStub.diversity$ = of(diversity);
   dbFacadeStub.diversityOptions$ = of(diversityOptions);
   dbFacadeStub.isInputEnabledSignal = signal<boolean>(true);
   dbFacadeStub.diversityOptionsSignal = signal(diversityOptions);
-  
+
   let supplySecondaryV1Actual: number | null;
   let voltageDropReserveInPercent: number;
 
@@ -140,14 +139,14 @@ describe('DistributionboardVoltagedropreserveComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
-        })
-      ],      
+          },
+        }),
+      ],
       providers: [
-        {provide: DistributionBoardFacade, useFactory: () => dbFacadeStub},
-         provideMockStore(),
-        provideZoneChangeDetection()
-      ]
+        { provide: DistributionBoardFacade, useFactory: () => dbFacadeStub },
+        provideMockStore(),
+        provideZoneChangeDetection(),
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(DistributionboardVoltagedropreserveComponent);
@@ -162,41 +161,63 @@ describe('DistributionboardVoltagedropreserveComponent', () => {
   it('should voltage drop reserve in volts has value', () => {
     supplySecondaryV1Actual = 230;
     voltageDropReserveInPercent = 45;
-    expect(component.getvoltageDropReserveInVolts(
-      voltageDropReserveInPercent, supplySecondaryV1Actual, 2, voltageDropReserveInPercentOptions
-    )).toBe(103.5);
+    expect(
+      component.getvoltageDropReserveInVolts(
+        voltageDropReserveInPercent,
+        supplySecondaryV1Actual,
+        2,
+        voltageDropReserveInPercentOptions
+      )
+    ).toBe(103.5);
   });
 
   it('should voltage drop reserve in volts has null', () => {
     supplySecondaryV1Actual = null;
     voltageDropReserveInPercent = 98;
-    expect(component.getvoltageDropReserveInVolts(
-      voltageDropReserveInPercent, supplySecondaryV1Actual, 2, voltageDropReserveInPercentOptions
-    )).toBeNull();
+    expect(
+      component.getvoltageDropReserveInVolts(
+        voltageDropReserveInPercent,
+        supplySecondaryV1Actual,
+        2,
+        voltageDropReserveInPercentOptions
+      )
+    ).toBeNull();
   });
 
   it('should voltage drop reserve available', () => {
-    expect(component.isVoltageDropReserveAvailable(DiversityMode.DefineLoad, voltageDropReserveInPercentOptions)).toBe(true);
+    expect(component.isVoltageDropReserveAvailable(DiversityMode.DefineLoad, voltageDropReserveInPercentOptions)).toBe(
+      true
+    );
   });
 
   it('should voltage drop reserve not available', () => {
-    expect(component.isVoltageDropReserveAvailable(DiversityMode.Manual, voltageDropReserveInPercentOptions)).toBe(false);
+    expect(component.isVoltageDropReserveAvailable(DiversityMode.Manual, voltageDropReserveInPercentOptions)).toBe(
+      false
+    );
   });
 
   it('should voltage drop reserve in percent be valid', () => {
     voltageDropReserveInPercent = 28;
-    expect(component.checkIfVoltageDropReserveInPercentValid(voltageDropReserveInPercent, voltageDropReserveInPercentOptions)).toBe(true);
+    expect(
+      component.checkIfVoltageDropReserveInPercentValid(voltageDropReserveInPercent, voltageDropReserveInPercentOptions)
+    ).toBe(true);
   });
 
   it('should voltage drop reserve in percent be invalid', () => {
     voltageDropReserveInPercent = 100;
-    expect(component.checkIfVoltageDropReserveInPercentValid(voltageDropReserveInPercent, voltageDropReserveInPercentOptions)).toBe(false);
+    expect(
+      component.checkIfVoltageDropReserveInPercentValid(voltageDropReserveInPercent, voltageDropReserveInPercentOptions)
+    ).toBe(false);
   });
 
   it('should give voltage drop reserve error message', () => {
-    voltageDropReserveInPercent = 108; 
-    var errorMessage = component.getvoltageDropReserveInPercentError('Voltage Drop Reserve', voltageDropReserveInPercent, voltageDropReserveInPercentOptions );
-    expect(errorMessage).toBe("common.error.error");
+    voltageDropReserveInPercent = 108;
+    var errorMessage = component.getvoltageDropReserveInPercentError(
+      'Voltage Drop Reserve',
+      voltageDropReserveInPercent,
+      voltageDropReserveInPercentOptions
+    );
+    expect(errorMessage).toBe('common.error.error');
   });
 
   it('should update voltage drop reserve', () => {

@@ -37,8 +37,8 @@ describe('SupplyFacade', () => {
             translocoConfig: {
               availableLangs: ['en'],
               defaultLang: 'en',
-            }
-          })
+            },
+          }),
         ],
         providers: [SupplyFacade, SupplyDataAccessConfig],
       })

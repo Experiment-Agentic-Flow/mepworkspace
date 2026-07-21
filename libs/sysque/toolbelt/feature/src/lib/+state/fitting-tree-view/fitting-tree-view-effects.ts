@@ -29,7 +29,7 @@ export class FittingTreeViewEffects {
       ofType(GetResultInformationFromTreeViewFolder),
       concatMap(({ treeViewItems }) =>
         from(this.curateSearchService.getResultInformationFromTreeViewFolderItems(treeViewItems)).pipe(
-          map(resultInformation => GetResultInformationFromTreeViewFolderSuccess({ resultInformation }))
+          map((resultInformation) => GetResultInformationFromTreeViewFolderSuccess({ resultInformation }))
         )
       )
     )
@@ -41,7 +41,7 @@ export class FittingTreeViewEffects {
       concatMap(() =>
         this.backendService
           .getTreeViewRootDirectory()
-          .pipe(map(response => GetTreeViewRootDirectorySucces({ response })))
+          .pipe(map((response) => GetTreeViewRootDirectorySucces({ response })))
       )
     )
   );

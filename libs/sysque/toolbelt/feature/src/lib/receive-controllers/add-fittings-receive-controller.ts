@@ -9,7 +9,10 @@ import { SysQueStateService } from '../../../../utils/src/lib/sysque-electrical-
 import { AddToSystemReturnCodes } from '../models/add-to-system-return-codes';
 
 export class AddFittingsReceiveController {
-  constructor(private localStorageService: LocalStorageService, private sysqueStateService: SysQueStateService) {}
+  constructor(
+    private localStorageService: LocalStorageService,
+    private sysqueStateService: SysQueStateService
+  ) {}
 
   public AddToSystemResult(response: AddToSystemReturnCodes): void {
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.ADD_FITTING_INFO, response);

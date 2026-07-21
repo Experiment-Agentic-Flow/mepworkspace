@@ -17,19 +17,18 @@ import { IdentityService } from './identity.service';
 import { StateService } from './state.service';
 import { StorageService } from './storage.service';
 import { UserService } from './user.service';
-import { MockProfilesService, ProfilesService, DataSharingConfig } from '@hcworkspace/analytics-portal/data-sharing'
-
+import { MockProfilesService, ProfilesService, DataSharingConfig } from '@hcworkspace/analytics-portal/data-sharing';
 
 // Add a mock for DataSharingConfig
 const mockDataSharingConfig = {
   apiUrl: 'http://test-url',
-  appName: 'test-app'
+  appName: 'test-app',
 };
 
 const mockHttpClient = {
   post: () => of({}),
   get: () => of({}),
-  put: () => of({})
+  put: () => of({}),
 };
 
 const mockModalRef = new BsModalRef();
@@ -38,18 +37,18 @@ mockModalRef.content = {
   rejectedResponse: new EventEmitter(),
   acceptSubmitted: new EventEmitter(),
   rejectSubmitted: new EventEmitter(),
-  errorResponse: new EventEmitter()
+  errorResponse: new EventEmitter(),
 };
 
 const mockStateService = {
-  setAccessToken: () => { },
-  setTokenTimeout: () => { },
-  setIdToken: () => { },
-  setIsAuthenticated: () => { },
-  setHasValidToken: () => { },
-  setCurrentUser: () => { },
-  refreshNotifications: () => { },
-  setDataSharingAccepted: () => { },
+  setAccessToken: () => {},
+  setTokenTimeout: () => {},
+  setIdToken: () => {},
+  setIsAuthenticated: () => {},
+  setHasValidToken: () => {},
+  setCurrentUser: () => {},
+  refreshNotifications: () => {},
+  setDataSharingAccepted: () => {},
   setSettingClaims: () => {},
   accessToken: 'testAccessToken',
   currentUser: new UserViewModel(),
@@ -57,18 +56,18 @@ const mockStateService = {
   effectiveParentCustomer: MockFactory.getParentCompany(),
   effectiveChildCustomer: MockFactory.getChildCompany(),
   setEffectiveChildCustomer: () => {},
-  setEffectiveParentCustomer: () => {}
+  setEffectiveParentCustomer: () => {},
 };
 
 const mockRouter = {
-  navigateByUrl: () => { }
+  navigateByUrl: () => {},
 };
 
 const mockStorageService = {
-  setRedirectUrl: () => { },
+  setRedirectUrl: () => {},
   getRedirectUrl: () => 'http://localhost:4200/home',
   setParentCustomer: () => {},
-  setChildCustomer: () => {}
+  setChildCustomer: () => {},
 };
 
 describe('IdentityService', () => {
@@ -82,15 +81,15 @@ describe('IdentityService', () => {
         { provide: UserService, useClass: MockUserService },
         { provide: ModalService, useClass: MockModalService },
         { provide: ProfilesService, useClass: MockProfilesService },
-        { provide: DataSharingConfig, useValue: mockDataSharingConfig }
-      ]
+        { provide: DataSharingConfig, useValue: mockDataSharingConfig },
+      ],
     });
     TestBed.overrideProvider(StateService, { useValue: mockStateService });
     TestBed.overrideProvider(StorageService, { useValue: mockStorageService });
     TestBed.overrideProvider(HttpClient, { useValue: mockHttpClient });
     TestBed.overrideProvider(Router, { useValue: mockRouter });
     service = TestBed.inject(IdentityService);
-    service.navigate = () => { };
+    service.navigate = () => {};
   });
 
   it('should be created', () => {
@@ -122,7 +121,10 @@ describe('IdentityService', () => {
     service.exchangeAuthCode('testAuthCode');
 
     // eslint-disable-next-line max-len
-    expect(postSpy).toHaveBeenCalledWith(`${environment.authenticationUrl}/authentications/v3/Authentication/testAuthCode/${environment.productId}`, {});
+    expect(postSpy).toHaveBeenCalledWith(
+      `${environment.authenticationUrl}/authentications/v3/Authentication/testAuthCode/${environment.productId}`,
+      {}
+    );
   });
 
   it('should send a correct post to the authentication route upon calling refreshAccessToken', () => {
@@ -136,7 +138,10 @@ describe('IdentityService', () => {
     service.refreshAcessToken();
 
     // eslint-disable-next-line max-len
-    expect(postSpy).toHaveBeenCalledWith(`${environment.authenticationUrl}/authentications/v3/Authentication/refresh/testAccessToken`, {});
+    expect(postSpy).toHaveBeenCalledWith(
+      `${environment.authenticationUrl}/authentications/v3/Authentication/refresh/testAccessToken`,
+      {}
+    );
     expect(setAccessTokenSpy).toHaveBeenCalledWith('testAccessToken');
     expect(setIsAuthenticatedSpy).toHaveBeenCalledWith(true);
     expect(setHasValidTokenSpy).toHaveBeenCalledWith(true);
@@ -210,7 +215,7 @@ describe('IdentityService', () => {
 
   it('should the callback function when calling refreshAcessToken with a callback function', async () => {
     const test = {
-      callback: () => { }
+      callback: () => {},
     };
 
     const spy = jest.spyOn(test, 'callback');
@@ -232,14 +237,14 @@ describe('IdentityService', () => {
     expect(spy).toHaveBeenCalled();
   });
 
-  it('should add a value to session storage when license check is called if the current user is not set up', async () =>{
+  it('should add a value to session storage when license check is called if the current user is not set up', async () => {
     service.stateService.currentUser.customerId = -1;
     service.licenseCheck();
     expect(sessionStorage.getItem(LogoutReasons.logoutReason)).toBe(LogoutReasons.userNotFound);
     sessionStorage.removeItem(LogoutReasons.logoutReason);
   });
 
-  it('should add a value to session storage when license check is called if the current user is not set up', async () =>{
+  it('should add a value to session storage when license check is called if the current user is not set up', async () => {
     service.stateService.currentUser.customerId = -1;
     service.licenseCheck();
     expect(sessionStorage.getItem(LogoutReasons.logoutReason)).toBe(LogoutReasons.userNotFound);

@@ -24,8 +24,8 @@ describe('SystemCategoryOptionsFacade', () => {
   localStorageService = {} as LocalStorageService;
   localStorageService = {
     getStorage: jest.fn().mockReturnValue('test'),
-    updateDispatchLocalStorage: jest.fn()
-  }as unknown as LocalStorageService;
+    updateDispatchLocalStorage: jest.fn(),
+  } as unknown as LocalStorageService;
   backendService = {} as BackendService;
   backendService.messageHandler = {
     sendRequestAsync: jest.fn(),
@@ -140,31 +140,28 @@ describe('SystemCategoryOptionsFacade', () => {
     facade.updateSystemInfo(systems);
 
     expect(mockGetSystemState).toHaveBeenCalled();
-    expect(spy).toHaveBeenCalledWith(
-      GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY,
-      { systemList: systems }
-    );
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, { systemList: systems });
   });
 
-it('should update state service and call localStorageService.updateDispatchLocalStorage', () => {
-    const categories: TabDescription[] = [{ id: 1, name: 'Category1' }, { id: 2, name: 'Category2' }] as unknown as TabDescription[];
+  it('should update state service and call localStorageService.updateDispatchLocalStorage', () => {
+    const categories: TabDescription[] = [
+      { id: 1, name: 'Category1' },
+      { id: 2, name: 'Category2' },
+    ] as unknown as TabDescription[];
     const spy = jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
-    
+
     facade.updateStateService(categories);
 
     expect(mockGetSystemState).toHaveBeenCalled();
-    expect(spy).toHaveBeenCalledWith(
-      GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY,
-      { 
-        categoryList: categories,
-        systemList: [] 
-      }
-    );
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, {
+      categoryList: categories,
+      systemList: [],
+    });
   });
 
   it('should get a systemState item when getSystemState is called', () => {
     localStorage.getStorage = jest.fn().mockReturnValue('test');
-    const value = {"systemList": []};
+    const value = { systemList: [] };
 
     const result = facade.getSystemState();
 

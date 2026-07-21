@@ -2,9 +2,9 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { type Locator, type Page } from "@playwright/test";
-import { BasePage } from "./base.page";
-import type { IEstimateFormFields } from "../core/configuration/types";
+import { type Locator, type Page } from '@playwright/test';
+import { BasePage } from './base.page';
+import type { IEstimateFormFields } from '../core/configuration/types';
 
 /**
  * Page Object Model for the Create / Edit Estimate modal dialog.
@@ -59,16 +59,14 @@ export class EstimateModalPage extends BasePage {
     super(page);
 
     // Scope to the dx-popup that wraps the estimate form.
-    this.modal = page
-      .locator(".dx-popup-wrapper")
-      .filter({ has: page.locator('[id="formEstimate"]') });
+    this.modal = page.locator('.dx-popup-wrapper').filter({ has: page.locator('[id="formEstimate"]') });
 
-    this.nameInput = this.modal.locator("#estimateName");
-    this.estimateIdInput = this.modal.locator("#estimateId");
+    this.nameInput = this.modal.locator('#estimateName');
+    this.estimateIdInput = this.modal.locator('#estimateId');
 
-    this.industryContainer = this.modal.locator("ng-select#industry");
-    this.laborUnitsContainer = this.modal.locator("ng-select#laborUnits");
-    this.statusContainer = this.modal.locator("ng-select#estimateStatus");
+    this.industryContainer = this.modal.locator('ng-select#industry');
+    this.laborUnitsContainer = this.modal.locator('ng-select#laborUnits');
+    this.statusContainer = this.modal.locator('ng-select#estimateStatus');
 
     this.submitByDateInput = this.modal.locator("#submitDate input[type='text']");
 
@@ -84,8 +82,8 @@ export class EstimateModalPage extends BasePage {
    */
   async goto(): Promise<void> {
     throw new Error(
-      "EstimateModalPage is not reachable via direct navigation. " +
-        "Open it via AllEstimatesPage.openCreateModal() or .openEditModalFor(name) instead."
+      'EstimateModalPage is not reachable via direct navigation. ' +
+        'Open it via AllEstimatesPage.openCreateModal() or .openEditModalFor(name) instead.'
     );
   }
 
@@ -94,7 +92,7 @@ export class EstimateModalPage extends BasePage {
    * The Name field becoming visible is a reliable readiness proxy.
    */
   async expectVisible(): Promise<void> {
-    await this.nameInput.waitFor({ state: "visible" });
+    await this.nameInput.waitFor({ state: 'visible' });
   }
 
   /**
@@ -103,29 +101,26 @@ export class EstimateModalPage extends BasePage {
    */
   async expectTitle(title: string): Promise<void> {
     await this.modal
-      .locator(".dx-popup-title .dx-toolbar-label")
+      .locator('.dx-popup-title .dx-toolbar-label')
       .filter({ hasText: title })
-      .waitFor({ state: "visible" });
+      .waitFor({ state: 'visible' });
   }
 
   /** Select a value from an ng-select dropdown by its display label. */
   private async selectNgOption(container: Locator, label: string): Promise<void> {
-    await container.locator(".ng-select-container").click();
-    await this.page
-      .locator(".ng-dropdown-panel .ng-option")
-      .filter({ hasText: label })
-      .click();
+    await container.locator('.ng-select-container').click();
+    await this.page.locator('.ng-dropdown-panel .ng-option').filter({ hasText: label }).click();
   }
 
   /** Read the currently selected label from an ng-select.
    * Returns an empty string when no option is selected (ng-select renders
    * .ng-placeholder instead of .ng-value-label in that case). */
   private async getNgValue(container: Locator): Promise<string> {
-    const label = container.locator(".ng-value-label");
+    const label = container.locator('.ng-value-label');
     // count() reflects the current DOM state without retrying — safe to use
     // as a guard before textContent(), which would otherwise time out waiting
     // for an element that will never appear when the dropdown has no selection.
-    return (await label.count()) > 0 ? ((await label.textContent()) ?? "") : "";
+    return (await label.count()) > 0 ? ((await label.textContent()) ?? '') : '';
   }
 
   /**
@@ -155,23 +150,20 @@ export class EstimateModalPage extends BasePage {
 
     // Fill the dx-date-box inner input and press Tab to commit.
     await this.submitByDateInput.fill(fields.submitByDate);
-    await this.submitByDateInput.press("Tab");
+    await this.submitByDateInput.press('Tab');
 
     // Project: open the mep-select-project dropdown.
-    await this.modal.locator("mep-select-project .ng-select-container").click();
+    await this.modal.locator('mep-select-project .ng-select-container').click();
     if (fields.projectName) {
       // Select an existing project by display name.
-      await this.page
-        .locator(".ng-dropdown-panel .ng-option")
-        .filter({ hasText: fields.projectName })
-        .click();
+      await this.page.locator('.ng-dropdown-panel .ng-option').filter({ hasText: fields.projectName }).click();
     } else {
       // Use the "Create New Project" footer button — the orchestrator will create
       // the Connect project together with the estimate. This is the only path
       // that works for projects that have not yet been MEP-configured.
       // The button is rendered inside the ng-dropdown-panel footer template.
       // Wait for the panel to appear before clicking.
-      const createNewProjectBtn = this.page.locator("#btnCreateNewProjectOption");
+      const createNewProjectBtn = this.page.locator('#btnCreateNewProjectOption');
       await createNewProjectBtn.waitFor({ state: 'visible', timeout: 15_000 });
       await createNewProjectBtn.click();
     }
@@ -183,20 +175,17 @@ export class EstimateModalPage extends BasePage {
    */
   async getFormValues(): Promise<IEstimateFormFields> {
     // Read the checked radio button id to map back to a display label.
-    const checkedRadioId = await this.modal
-      .locator('[formControlName="measurementUnits"]:checked')
-      .getAttribute("id");
+    const checkedRadioId = await this.modal.locator('[formControlName="measurementUnits"]:checked').getAttribute('id');
 
     const measurementUnitsLabel =
-      checkedRadioId === "UsScale"
-        ? "Imperial (feet, inches)"
-        : checkedRadioId === "MetricScale"
-          ? "Metric (centimeters, meters)"
-          : "";
+      checkedRadioId === 'UsScale'
+        ? 'Imperial (feet, inches)'
+        : checkedRadioId === 'MetricScale'
+          ? 'Metric (centimeters, meters)'
+          : '';
 
     // Project label is inside mep-select-project's ng-select.
-    const projectLabel =
-      (await this.modal.locator("mep-select-project .ng-value-label").textContent()) ?? "";
+    const projectLabel = (await this.modal.locator('mep-select-project .ng-value-label').textContent()) ?? '';
 
     return {
       name: await this.nameInput.inputValue(),

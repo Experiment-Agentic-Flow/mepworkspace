@@ -6,9 +6,9 @@ import { Component, Input, provideZoneChangeDetection } from '@angular/core';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 @Component({
-  selector: 'mep-finalmaster', 
+  selector: 'mep-finalmaster',
   template: '',
-  standalone: false
+  standalone: false,
 })
 class DirectLaborMockComponent {
   @Input() currencySymbol$: Observable<string>;
@@ -23,9 +23,7 @@ describe('EstimateCloseoutFinalPricingComponent', () => {
 
     TestBed.configureTestingModule({
       declarations: [EstimateCloseoutFinalPricingComponent, DirectLaborMockComponent],
-      providers: [{ provide: EstimatesApi, useValue: estimatesApi },
-        provideZoneChangeDetection()
-      ],
+      providers: [{ provide: EstimatesApi, useValue: estimatesApi }, provideZoneChangeDetection()],
     }).compileComponents();
   });
 

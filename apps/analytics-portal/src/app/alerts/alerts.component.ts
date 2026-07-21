@@ -23,10 +23,9 @@ import { RegionalFiltersViewModel } from '../models/regional-filters-view-model'
   selector: 'app-alerts',
   templateUrl: './alerts.component.html',
   styleUrls: ['./alerts.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class AlertsComponent implements OnInit, OnDestroy {
-
   @ViewChild('iframe') iframe: ElementRef;
   @HostBinding('class') class = 'modus-content-rows';
 
@@ -39,43 +38,48 @@ export class AlertsComponent implements OnInit, OnDestroy {
   public subscriptions: Subscription[] = [];
   public regions: RegionalFiltersViewModel[];
 
-  constructor(public stateService: StateService,
+  constructor(
+    public stateService: StateService,
     public alertsService: AlertsService,
     public lifeCycleService: LifeCycleService,
-     public toastService: ToastService,
-     public customerService: CustomerService,
-     public errorService: ErrorService,
-     public internalNotificationService: InternalNotificationService,
-     public filtersService: FiltersService,
-     public router: Router) { }
+    public toastService: ToastService,
+    public customerService: CustomerService,
+    public errorService: ErrorService,
+    public internalNotificationService: InternalNotificationService,
+    public filtersService: FiltersService,
+    public router: Router
+  ) {}
 
   public get showSelectedItem(): boolean {
     return this.selectedItem !== null;
   }
 
   ngOnInit(): void {
-    if(this.customerService.getCustomerRoleFromString(this.stateService.currentUser.customerRole) !== CustomerRole.manufacturer){
+    if (
+      this.customerService.getCustomerRoleFromString(this.stateService.currentUser.customerRole) !==
+      CustomerRole.manufacturer
+    ) {
       this.router.navigateByUrl('/home');
       return;
     }
-    this.isPremium = (this.stateService.currentUser.customerFeatureType === CustomerFeatureType.premium);
-    if(this.isPremium){
+    this.isPremium = this.stateService.currentUser.customerFeatureType === CustomerFeatureType.premium;
+    if (this.isPremium) {
       this.stateService.showModalProgress('Getting Alerts...');
-      this.subscriptions.push(this.stateService.settingClaims.subscribe(
-        setting => {
-          if(!setting){
+      this.subscriptions.push(
+        this.stateService.settingClaims.subscribe((setting) => {
+          if (!setting) {
             this.getAlerts();
           }
-        }
-      ));
+        })
+      );
 
       this.items = this.stateService.alerts$;
-      this.items.subscribe((items) => this.hasItems = items.length > 0);
-      this.subscriptions.push(this.filtersService.getRegions().subscribe(
-        (regionResponse: ResponseModel<RegionalFiltersViewModel[]>) => {
-        this.regions = (regionResponse && regionResponse.data)? regionResponse.data : [];
-        }
-      ));
+      this.items.subscribe((items) => (this.hasItems = items.length > 0));
+      this.subscriptions.push(
+        this.filtersService.getRegions().subscribe((regionResponse: ResponseModel<RegionalFiltersViewModel[]>) => {
+          this.regions = regionResponse && regionResponse.data ? regionResponse.data : [];
+        })
+      );
     }
   }
 
@@ -84,7 +88,7 @@ export class AlertsComponent implements OnInit, OnDestroy {
     this.lifeCycleService.unsubscribeSubscriptions(this.subscriptions);
   }
 
-  public openNotification(item: AlertViewModel){
+  public openNotification(item: AlertViewModel) {
     this.selectedItem = item;
     this.isCreating = false;
   }
@@ -92,10 +96,12 @@ export class AlertsComponent implements OnInit, OnDestroy {
   public deleteAlert() {
     this.stateService.showModalProgress('Deleting Alert...');
     this.stateService.deleteAlert(this.selectedItem);
-    this.subscriptions.push(this.alertsService.deleteAlert(this.selectedItem.alertDefinitionId).subscribe(() => {
-      this.stateService.hideModalProgress();
-      this.toastService.success('Alert deleted.');
-    }));
+    this.subscriptions.push(
+      this.alertsService.deleteAlert(this.selectedItem.alertDefinitionId).subscribe(() => {
+        this.stateService.hideModalProgress();
+        this.toastService.success('Alert deleted.');
+      })
+    );
     this.selectedItem = null;
   }
 
@@ -108,67 +114,74 @@ export class AlertsComponent implements OnInit, OnDestroy {
     this.selectedItem = null;
   }
 
-  initiateCreationProcess(){
+  initiateCreationProcess() {
     this.isCreating = true;
     this.selectedItem = new AlertViewModel();
   }
 
-  public sendMarketingEmail(){
-    this.subscriptions.push(this.internalNotificationService.sendRequestPremium(PortalPageName.Alerts).subscribe(() => {
-    },
-    (error) => {
-      this.errorService.navigateToErrorPage('Error sending premium account request');
-    }));
+  public sendMarketingEmail() {
+    this.subscriptions.push(
+      this.internalNotificationService.sendRequestPremium(PortalPageName.Alerts).subscribe(
+        () => {},
+        (error) => {
+          this.errorService.navigateToErrorPage('Error sending premium account request');
+        }
+      )
+    );
   }
 
-  disableEditorComponent(alert: AlertViewModel){
+  disableEditorComponent(alert: AlertViewModel) {
     let successMsg = 'Alert successfully created!';
-    if(this.editing) {
+    if (this.editing) {
       successMsg = 'Alert changes saved!';
     }
     this.selectedItem = alert;
-    if(this.editing || this.isCreating){
+    if (this.editing || this.isCreating) {
       this.getAlerts();
     }
     this.isCreating = false;
     this.editing = false;
-    if (alert !== null){
+    if (alert !== null) {
       this.toastService.success(successMsg);
     }
   }
 
-  private getAlerts(){
-    this.subscriptions.push(this.alertsService.getAlerts().subscribe((response: ResponseModel<GetAlertViewModel[]>) => {
-      const alerts: AlertViewModel[] = [];
-      const responseAlerts = response ? response.data : [];
-      if(response !== null && response.data !== undefined) {
-        for(let i = 0; i < responseAlerts.length; i++) {
-          const alert = response.data[i];
-          alerts.push({
-            alertDefinitionId: alert.alertDefinitionId,
-            trigger: AlertTrigger[alert.trigger],
-            count: alert.count,
-            monitor: AlertMonitor[alert.monitor],
-            ads: alert.ads,
-            catalogKeys: alert.searchFilters.catalogKeys,
-            regionalFilters: alert.searchFilters.regionalFilters,
-            name: alert.name,
-            dataStartDate: alert.dataStartDate,
-            dataEndDate: alert.dataEndDate,
-            notificationEndDate: alert.notificationEndDate,
-            emailSharing: alert.emailSharing
-          });
-          if(this.selectedItem !== null &&
-            alert.alertDefinitionId === this.selectedItem.alertDefinitionId){
-            this.selectedItem = alerts[i];
+  private getAlerts() {
+    this.subscriptions.push(
+      this.alertsService.getAlerts().subscribe(
+        (response: ResponseModel<GetAlertViewModel[]>) => {
+          const alerts: AlertViewModel[] = [];
+          const responseAlerts = response ? response.data : [];
+          if (response !== null && response.data !== undefined) {
+            for (let i = 0; i < responseAlerts.length; i++) {
+              const alert = response.data[i];
+              alerts.push({
+                alertDefinitionId: alert.alertDefinitionId,
+                trigger: AlertTrigger[alert.trigger],
+                count: alert.count,
+                monitor: AlertMonitor[alert.monitor],
+                ads: alert.ads,
+                catalogKeys: alert.searchFilters.catalogKeys,
+                regionalFilters: alert.searchFilters.regionalFilters,
+                name: alert.name,
+                dataStartDate: alert.dataStartDate,
+                dataEndDate: alert.dataEndDate,
+                notificationEndDate: alert.notificationEndDate,
+                emailSharing: alert.emailSharing,
+              });
+              if (this.selectedItem !== null && alert.alertDefinitionId === this.selectedItem.alertDefinitionId) {
+                this.selectedItem = alerts[i];
+              }
+            }
           }
+          this.stateService.setAlerts(alerts ? alerts : []);
+          this.stateService.hideModalProgress();
+        },
+        () => {
+          this.stateService.hideModalProgress();
+          this.errorService.navigateToErrorPage();
         }
-      }
-      this.stateService.setAlerts(alerts? alerts: []);
-      this.stateService.hideModalProgress();
-    }, () =>{
-      this.stateService.hideModalProgress();
-      this.errorService.navigateToErrorPage();
-    }));
+      )
+    );
   }
 }

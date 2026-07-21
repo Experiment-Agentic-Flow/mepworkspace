@@ -62,7 +62,6 @@ describe('TakeoffEstimateAssembliesStateService', () => {
   });
 
   it('should return selectedEstimateId from HcuiEstimatesFacade', () => {
-
     hcuiEstimatesFacade.selectedEstimateId$ = of('id');
 
     const subject: TakeoffEstimateAssembliesStateService = TestBed.inject(TakeoffEstimateAssembliesStateService);
