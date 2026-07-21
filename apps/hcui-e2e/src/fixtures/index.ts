@@ -624,7 +624,23 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
           viewport: { width: 1920, height: 1080 },
         });
         page = await context.newPage();
-        const login = getLogin("ProjectOwner");
+        const login = getLogin(accountId);
+
+        // Guard: if credentials are still an App Config key reference (not a
+        // resolved email address), fail immediately rather than spending 60 s
+        // waiting for a Cognito form that will never accept the placeholder
+        // string. Tests that use an account whose credentials are unavailable
+        // in the current environment should call test.skip() in a beforeAll
+        // hook (checking envConfig.users.userList) before this fixture runs.
+        const RESOLVED_CREDENTIAL_RE = /^[^@]+@[^@]+\.[^@]+$/;
+        if (!RESOLVED_CREDENTIAL_RE.test(login.userName) || !login.password) {
+          throw new Error(
+            `[loggedInContext] Credentials for account "${accountId}" are not resolved in this environment ` +
+              `(userName="${login.userName}" is not a valid email address). ` +
+              `Add a test.skip() guard in the spec file's beforeAll hook to skip tests for environments ` +
+              `where this account is not available.`
+          );
+        }
 
         await loginToSite(page, login, envConfig.baseUrl, envConfig.automationLogin ?? true);
 
@@ -770,7 +786,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
         canUseCache
           ? `[loggedInContext] Session verified from cached storageState; refreshed AUTH_FILE.`
           : `[loggedInContext] Live login complete; WBS bootstrap committed; ` +
-              `storageState saved to "${AUTH_FILE}".`
+              `storageState saved to "${authFilePath}".`
       );
 
       await use(context);
@@ -868,8 +884,8 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
     await use(api);
   },
 
-  estimatesApi: async ({ request, envConfig }, use) => {
-    const token = extractBearerToken(AUTH_FILE);
+  estimatesApi: async ({ request, envConfig, authFilePath }, use) => {
+    const token = extractBearerToken(authFilePath);
     const apiBaseUrl =
       envConfig.estimatesApiBaseUrl ??
       envConfig.projectsApiBaseUrl ??
@@ -1346,8 +1362,8 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
       let estimateId = runtimeIds?.SharedDrawingTakeoffEstimateId ?? envConfig.sharedDrawingTakeoffEstimateId;
       let projectId = runtimeIds?.SharedDrawingTakeoffProjectId ?? envConfig.sharedDrawingTakeoffProjectId;
 
-      const token = extractBearerToken(AUTH_FILE);
-      const userId = extractUserId(AUTH_FILE);
+      const token = extractBearerToken(authFilePath);
+      const userId = extractUserId(authFilePath);
       const estimatesApiBaseUrl =
         envConfig.estimatesApiBaseUrl ??
         envConfig.projectsApiBaseUrl ??
