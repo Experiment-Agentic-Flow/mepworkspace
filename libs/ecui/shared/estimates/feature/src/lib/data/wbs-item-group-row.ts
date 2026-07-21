@@ -6,10 +6,10 @@ import { WbsItem, WbsType } from './wbs-hierarchy-type-item';
 export class WbsItemGroupRow extends WbsItem {
   constructor(
     estimateOrEstimateId: string | Estimate,
-    id: string = "",
+    id: string = '',
     parentWbsTypeOrWbsTypeId?: string | WbsType,
     parentWbsItemId?: string
   ) {
-    super(estimateOrEstimateId, id, "", "", parentWbsTypeOrWbsTypeId, parentWbsItemId);
+    super(estimateOrEstimateId, id, '', '', parentWbsTypeOrWbsTypeId, parentWbsItemId);
   }
 }

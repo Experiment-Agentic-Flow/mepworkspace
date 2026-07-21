@@ -361,28 +361,25 @@ describe('AutocountService', () => {
     });
   });
 
-  describe('loadDoneAIDetectionsForEstimate', () => {
-    it('should load done AI detections for an estimate', (done) => {
+  describe('loadAiDetectionsForEstimate', () => {
+    it('should load the server-provided AI detection status for an estimate', (done) => {
       const estimateId = 'estimateId';
-      const doneAIDetections: AIDetectionStatus[] = [
-        {
-          drawingUrl: 'drawingUrl1',
-          symbolCategories: [PatternSymbolCategory.Communications, PatternSymbolCategory.FireAlarm],
-          otherCategories: [],
-        },
-      ];
+      const aiDetections: AIDetectionStatus = {
+        pendingDrawingUrls: ['in-progress-drawing'],
+        doneDrawingUrls: ['completed-drawing'],
+      };
 
-      autocountService.loadDoneAIDetectionsForEstimate(estimateId).subscribe((result: any) => {
+      autocountService.loadAiDetectionsForEstimate(estimateId).subscribe((result: any) => {
         expect(result).toBeTruthy();
-        expect(result.data).toEqual(doneAIDetections);
+        expect(result.data).toEqual(aiDetections);
         done();
       });
 
-      const req = httpTestingController.expectOne(`${patternBaseUri}/pattern/ai/status/${estimateId}`);
+      const req = httpTestingController.expectOne(`${patternBaseUri}/pattern/ai/status?estimateId=${estimateId}`);
 
       expect(req.request.method).toBe('GET');
-      expect(req.request.url).toEqual(`${patternBaseUri}/pattern/ai/status/${estimateId}`);
-      req.flush({ data: doneAIDetections });
+      expect(req.request.urlWithParams).toEqual(`${patternBaseUri}/pattern/ai/status?estimateId=${estimateId}`);
+      req.flush({ data: aiDetections });
     });
   });
 

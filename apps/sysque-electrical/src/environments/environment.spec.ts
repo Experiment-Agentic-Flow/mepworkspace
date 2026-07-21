@@ -40,7 +40,7 @@ describe('Environment File Validations', () => {
       if (result !== '') {
         fail(result);
       } // using fail() to show custom error message
-      expect(null)
+      expect(null);
     });
   });
 });

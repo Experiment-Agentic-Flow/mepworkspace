@@ -6,5 +6,5 @@ export class ActionsOptions {
     tooltipEnabledText: string;
     tooltipDisabledText: string;
   } = { text: '', isVisible: true, tooltipEnabledText: '', tooltipDisabledText: '', isTooltipVisible: false };
-  createNewItem: { isVisible: boolean } = { isVisible: false };  
+  createNewItem: { isVisible: boolean } = { isVisible: false };
 }

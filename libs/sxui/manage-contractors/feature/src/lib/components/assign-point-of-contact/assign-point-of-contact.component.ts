@@ -21,7 +21,7 @@ import { isEqual } from 'lodash';
   selector: 'mep-sxui-assign-point-of-contact',
   templateUrl: './assign-point-of-contact.component.html',
   styleUrls: ['./assign-point-of-contact.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class AssignPointOfContactComponent implements OnInit, OnDestroy {
   @Output() changeRelationshipStatus = new EventEmitter();

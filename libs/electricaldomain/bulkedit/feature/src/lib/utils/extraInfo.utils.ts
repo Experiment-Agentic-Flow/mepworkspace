@@ -1,8 +1,8 @@
-import { CustomColumn, BulkEditColumnOptions } from "@hcworkspace/electricaldomain/bulkedit/data-access";
+import { CustomColumn, BulkEditColumnOptions } from '@hcworkspace/electricaldomain/bulkedit/data-access';
 
 export function mapExtraColumnsToGridOptions(extraCols: CustomColumn[]): BulkEditColumnOptions[] {
   if (!extraCols?.length) return [];
-  return extraCols.map(col => ({
+  return extraCols.map((col) => ({
     dataField: col.dataField ?? col.colId ?? '',
     caption: col.caption ?? col.dataField ?? '',
     cssClass: `column-header${col.allowEditing ? '' : ' readonly-column-header'}`,

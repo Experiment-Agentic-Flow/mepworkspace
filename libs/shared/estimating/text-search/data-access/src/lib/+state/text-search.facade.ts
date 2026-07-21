@@ -1,6 +1,11 @@
 import { Injectable, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { FileCountResult, FileSearchMatch, TextSearchHighlight } from '@hcworkspace/shared/estimating/text-search/model';
+import {
+  FileCountResult,
+  FileSearchMatch,
+  TextSearchHighlight,
+} from '@hcworkspace/shared/estimating/text-search/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
@@ -21,6 +26,11 @@ export class TextSearchFacade {
   readonly textSearchHighlights = signal<TextSearchHighlight[]>([]);
   readonly activeTextHighlightIndex = signal<number>(-1);
 
+  /** True while text scanning is being performed by the backend. */
+  readonly isTextScanningInProgress = toSignal(this.store.select(textSearchQuery.getIsTextScanningInProgress), {
+    initialValue: false,
+  });
+
   /**
    * Dispatches an OCR text search for the given drawing file key, waits for the result,
    * and returns an observable that emits the matched bounding boxes.
@@ -28,9 +38,15 @@ export class TextSearchFacade {
    * @param drawingId  Client-side drawing id (for state correlation).
    * @param fileKey    Drawing.pngPath — the key used to query the OCR search endpoint.
    * @param query      Text to search for.
+   * @param pdfPath    Drawing.pdfPath — forwarded for scanning when available.
    */
-  searchDrawing(drawingId: string, fileKey: string, query: string): Observable<FileSearchMatch[]> {
-    this.store.dispatch(TextSearchActions.searchDrawing({ drawingId, fileKey, query }));
+  searchDrawing(
+    drawingId: string,
+    fileKey: string,
+    query: string,
+    pdfPath?: string | null
+  ): Observable<FileSearchMatch[]> {
+    this.store.dispatch(TextSearchActions.searchDrawing({ drawingId, fileKey, pdfPath, query }));
     return this.store.select(textSearchQuery.getTextSearchStatus).pipe(
       filter((status) => status === 'success' || status === 'failure'),
       take(1),

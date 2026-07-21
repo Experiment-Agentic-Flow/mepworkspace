@@ -1,132 +1,134 @@
 :host {
-    background-color: white;
+  background-color: white;
 }
 
 /* Remove margins and paddings from all rows and columns in the component by default */
-.row, .col, [class*="col-"] {
-    padding: 0;
-    margin: 0;
+.row,
+.col,
+[class*='col-'] {
+  padding: 0;
+  margin: 0;
 }
 
 .item-list {
-    padding-top: 0px;
-    display: block;
-    background-color: white;
+  padding-top: 0px;
+  display: block;
+  background-color: white;
 }
 
 .item-list-hidden {
-    padding-top: 8px;
-    display: none;
+  padding-top: 8px;
+  display: none;
 }
 
 .column-heading-row {
-    white-space: nowrap;
-    background-color: #F9F9FB;
-    padding-left: 40px;
-    padding-right: 40px; /* = 36 + 4*/
+  white-space: nowrap;
+  background-color: #f9f9fb;
+  padding-left: 40px;
+  padding-right: 40px; /* = 36 + 4*/
 }
 
 .column-heading-cell {
-    display: inline-block;
-    color: #6A6976;
-    font-weight: 600;
-    text-align: left;
-    font-size: 14px;
-    padding-left: 6px;
-    padding-top: 18px;
-    padding-bottom: 18px;
+  display: inline-block;
+  color: #6a6976;
+  font-weight: 600;
+  text-align: left;
+  font-size: 14px;
+  padding-left: 6px;
+  padding-top: 18px;
+  padding-bottom: 18px;
 }
 
 ::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
-    border-width: 0px;
+  width: 8px;
+  height: 8px;
+  border-width: 0px;
 }
 
 ::-webkit-scrollbar-track {
-    background-color: #F9F9FB;
-    width: 8px;
-    height: 8px;
-    border-width: 0px;
+  background-color: #f9f9fb;
+  width: 8px;
+  height: 8px;
+  border-width: 0px;
 }
 
 ::-webkit-scrollbar-track:hover {
-    background-color: #eee;
+  background-color: #eee;
 }
 
 ::-webkit-scrollbar-thumb {
-    background-color: #ddd;
-    border-radius: 4px;
+  background-color: #ddd;
+  border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-    background-color: #ccc;
+  background-color: #ccc;
 }
 
 .column-header-row {
-    white-space: nowrap;
-    background-color: #f9f9fb;
-    height: 56px;
+  white-space: nowrap;
+  background-color: #f9f9fb;
+  height: 56px;
 }
 
 .column-header-cell {
-    color: #363545;
-    font-weight: 600;
-    font-size: 14px;
-    height: 100%;
+  color: #363545;
+  font-weight: 600;
+  font-size: 14px;
+  height: 100%;
 }
 .column-header-cell:not(:first-child):focus {
-    background-color: #e2e2e7;
-    text-decoration: none;
-    outline-width: 0;
+  background-color: #e2e2e7;
+  text-decoration: none;
+  outline-width: 0;
 }
 .column-header-cell:not(:first-child):hover {
-    background-color: #e2e2e7;  
+  background-color: #e2e2e7;
 }
 
 .sort-arrow {
-    padding-left: 16px;
-    font-size: 16px;
-    color: #6a6976;
+  padding-left: 16px;
+  font-size: 16px;
+  color: #6a6976;
 }
 
 .item-row {
-    height: 56px;
-    cursor: pointer;
-    font-size: 14px;
-    border-bottom: solid 1px #d8d8d8;
+  height: 56px;
+  cursor: pointer;
+  font-size: 14px;
+  border-bottom: solid 1px #d8d8d8;
 }
 
 .item-row .col {
-    outline: none;
+  outline: none;
 }
 
 .item-row .more-menu {
-    outline: none !important;
+  outline: none !important;
 }
 
 .item-row.focused {
-    outline: 1px dotted;
-    outline: 5px auto -webkit-focus-ring-color;
+  outline: 1px dotted;
+  outline: 5px auto -webkit-focus-ring-color;
 }
 
 .item-row-cell {
-    height: 100%;
-    line-height: 56px;
-  }
+  height: 100%;
+  line-height: 56px;
+}
 
 .container {
-    overflow-y: auto;
-    overflow-x: hidden;
-    max-width: 100%;
-    display: inline-block;
-    padding: 0px 0px 0px 0px;
-  }
+  overflow-y: auto;
+  overflow-x: hidden;
+  max-width: 100%;
+  display: inline-block;
+  padding: 0px 0px 0px 0px;
+}
 
 .items-container-height {
-    height: calc(100vh - 320px);
+  height: calc(100vh - 320px);
 }
 
 .items-container-wbs-height {
-    height: calc(100vh - 270px);
+  height: calc(100vh - 270px);
 }

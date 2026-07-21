@@ -40,7 +40,10 @@ export class ManageAnnotationLayersGridColumnDefinition implements OnDestroy {
     });
   }
 
-  constructor(private translocoService: TranslocoService, private stateService: StateService) {
+  constructor(
+    private translocoService: TranslocoService,
+    private stateService: StateService
+  ) {
     this.stateService.jobStyles$.pipe(takeUntil(this.unsubscribe)).subscribe((styles) => (this.styles = styles));
     this.initStore();
   }

@@ -4,7 +4,12 @@ import { BaseCellTemplateComponent } from './base-cell-template.component';
 import { DxTemplateModule } from 'devextreme-angular';
 import { MepGridCellComponent } from '../mep-grid-cell.component';
 
-export type MEPCellTemplate = 'defaultCell' | 'precisionOneCell' | 'precisionTwoCell' | 'precisionThreeCell' | 'imageCell';
+export type MEPCellTemplate =
+  | 'defaultCell'
+  | 'precisionOneCell'
+  | 'precisionTwoCell'
+  | 'precisionThreeCell'
+  | 'imageCell';
 
 @Component({
   selector: 'mep-common-cell-templates',
@@ -12,9 +17,8 @@ export type MEPCellTemplate = 'defaultCell' | 'precisionOneCell' | 'precisionTwo
   styleUrls: ['./common-cell-templates.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports:[DxTemplateModule, MepGridCellComponent]
+  imports: [DxTemplateModule, MepGridCellComponent],
 })
 export class CommonCellTemplatesComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;
-
 }

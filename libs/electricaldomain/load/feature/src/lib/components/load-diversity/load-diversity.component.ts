@@ -6,24 +6,25 @@ import { MatChipsModule } from '@angular/material/chips';
 import { MatInputModule } from '@angular/material/input';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { Store } from '@ngrx/store';
-import { isNumberValid, numberValidationErrorShort } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
+import {
+  isNumberValid,
+  numberValidationErrorShort,
+} from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { LoadFacade } from 'libs/electricaldomain/load/data-access/src/lib/+state/load.facade';
-import { Diversity, DiversityOptions, LoadEntity } from 'libs/electricaldomain/load/data-access/src/lib/+state/load.models';
+import {
+  Diversity,
+  DiversityOptions,
+  LoadEntity,
+} from 'libs/electricaldomain/load/data-access/src/lib/+state/load.models';
 import { setIsDuty } from '../../../../../../load/data-access/src/lib/+state/load.actions';
 
 @Component({
-    selector: 'mep-load-diversity',
-    schemas: [CUSTOM_ELEMENTS_SCHEMA],
-    imports: [
-        CommonModule,
-        FormsModule,
-        MatChipsModule,
-        MatInputModule,
-        TranslocoDirective
-    ],
-    templateUrl: './load-diversity.component.html',
-    styleUrls: ['./load-diversity.component.scss', '../../../../../../common/styles/common.styles.scss']
+  selector: 'mep-load-diversity',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  imports: [CommonModule, FormsModule, MatChipsModule, MatInputModule, TranslocoDirective],
+  templateUrl: './load-diversity.component.html',
+  styleUrls: ['./load-diversity.component.scss', '../../../../../../common/styles/common.styles.scss'],
 })
 export class LoadDiversityComponent implements OnInit {
   static validationGroup = 'Diversity';
@@ -39,7 +40,10 @@ export class LoadDiversityComponent implements OnInit {
 
   isValidDiversityFactor: boolean = true;
 
-  constructor(private loadFacade: LoadFacade, private readonly store: Store<LoadEntity>) {
+  constructor(
+    private loadFacade: LoadFacade,
+    private readonly store: Store<LoadEntity>
+  ) {
     this.isInputEnabledSignal = loadFacade.inputEnabledSignal;
     this.initialize();
   }
@@ -47,7 +51,7 @@ export class LoadDiversityComponent implements OnInit {
   initialize(): void {
     //console.log('initialize in mep-load-diversity');
 
-    this.loadFacade.fetchedLoad$.pipe(takeUntilDestroyed()).subscribe(load => {
+    this.loadFacade.fetchedLoad$.pipe(takeUntilDestroyed()).subscribe((load) => {
       //console.log('%cIn fetchedLoad$ in mep-load-diversity', 'background: black; color: LightGreen');
 
       if (load !== null) {
@@ -56,16 +60,14 @@ export class LoadDiversityComponent implements OnInit {
       }
     });
 
-    this.loadFacade.diversityOptions$.pipe(takeUntilDestroyed()).subscribe(diversityOpts => {
+    this.loadFacade.diversityOptions$.pipe(takeUntilDestroyed()).subscribe((diversityOpts) => {
       //console.log('%cIn diversityOptions$ in mep-load-diversity', 'background: black; color: LightGreen');
       this.diversityOptions = diversityOpts;
     });
   }
 
   ngOnInit(): void {
-   
-    if(this.diversityOptions?.diversityFactor) {
-
+    if (this.diversityOptions?.diversityFactor) {
       this.isValidDiversityFactor = isNumberValid(this._diversityFactor, this.diversityOptions.diversityFactor);
     }
 
@@ -77,16 +79,22 @@ export class LoadDiversityComponent implements OnInit {
   }
 
   showDiversity(): boolean {
-    return this.diversityOptions !== undefined &&
-      this.diversityOptions.diversityFactor !== undefined && this.diversityOptions.diversityFactor.available &&
-      this.diversityOptions.isDuty !== undefined && this.diversityOptions.isDuty.available &&
-      this.diversityOptions!.calculatedDiversityFactor !== undefined;
+    return (
+      this.diversityOptions !== undefined &&
+      this.diversityOptions.diversityFactor !== undefined &&
+      this.diversityOptions.diversityFactor.available &&
+      this.diversityOptions.isDuty !== undefined &&
+      this.diversityOptions.isDuty.available &&
+      this.diversityOptions!.calculatedDiversityFactor !== undefined
+    );
   }
 
   onClickDuty(): void {
-    console.log("Duty chip clicked");
+    console.log('Duty chip clicked');
 
-    if (!this.diversity || this.isDuty()) { return; }
+    if (!this.diversity || this.isDuty()) {
+      return;
+    }
 
     this.diversity.isDuty = true;
 
@@ -97,9 +105,11 @@ export class LoadDiversityComponent implements OnInit {
   }
 
   onClickStandby(): void {
-    console.log("Standby chip clicked");
+    console.log('Standby chip clicked');
 
-    if (!this.diversity || this.isStandby()) { return; }
+    if (!this.diversity || this.isStandby()) {
+      return;
+    }
 
     this.diversity.isDuty = false;
 
@@ -129,11 +139,9 @@ export class LoadDiversityComponent implements OnInit {
   //
 
   get diversityFactor(): number | null {
-    return this.isDuty()
-      ? this._diversityFactor
-      : this.diversityOptions?.calculatedDiversityFactor ?? null;
+    return this.isDuty() ? this._diversityFactor : (this.diversityOptions?.calculatedDiversityFactor ?? null);
   }
-  set diversityFactor(value: number | null ) {
+  set diversityFactor(value: number | null) {
     if (this.isDuty()) {
       this._diversityFactor = value;
     }
@@ -144,8 +152,9 @@ export class LoadDiversityComponent implements OnInit {
   }
 
   validateDiversityFactor(diversityFactor: number | null): void {
-
-    if (!this.diversityOptions?.diversityFactor) { return; }
+    if (!this.diversityOptions?.diversityFactor) {
+      return;
+    }
 
     this.isValidDiversityFactor = isNumberValid(diversityFactor, this.diversityOptions.diversityFactor);
 
@@ -157,8 +166,9 @@ export class LoadDiversityComponent implements OnInit {
   }
 
   onDiversityFactorEditComplete(diversityFactor: number | null): void {
-
-    if (!this.diversityOptions?.diversityFactor) { return; }
+    if (!this.diversityOptions?.diversityFactor) {
+      return;
+    }
 
     this.isValidDiversityFactor = isNumberValid(diversityFactor, this.diversityOptions.diversityFactor);
 

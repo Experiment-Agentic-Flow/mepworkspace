@@ -1,5 +1,9 @@
 export class CostTypeDto {
-  static constraints = {code: {minLength: 3, maxLength: 30}, name: {minLength: 3, maxLength: 35}, displayNames: {minLength: 0, maxLength: 50}};
+  static constraints = {
+    code: { minLength: 3, maxLength: 30 },
+    name: { minLength: 3, maxLength: 35 },
+    displayNames: { minLength: 0, maxLength: 50 },
+  };
   id: string;
   code: string;
   name: string;
@@ -33,5 +37,4 @@ export class CostTypeDto {
   displayNameGrossUnitCost: string;
   displayNameGrossTotal: string;
   isDeleted?: boolean;
-
 }

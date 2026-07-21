@@ -1,7 +1,4 @@
-import {
-  SummaryAction,
-  SummaryActionTypes,
-} from './summary.actions';
+import { SummaryAction, SummaryActionTypes } from './summary.actions';
 import { ROUTER_NAVIGATED, RouterNavigatedAction } from '@ngrx/router-store';
 import { SummaryNotification } from '../models/summary-notification-model';
 import { EstimateLineItemPriceUpdate } from '../models/estimate-line-item-price-update.model';

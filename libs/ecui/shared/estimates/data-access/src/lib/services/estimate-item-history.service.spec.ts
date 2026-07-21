@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { provideHttpClient } from "@angular/common/http";
+import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { of } from 'rxjs';
 import { EstimatesConfig } from '../config/estimate.config';
@@ -7,19 +7,22 @@ import { EstimateItemHistoryService } from './estimate-item-history.service';
 
 describe('EstimateItemHistoryService', () => {
   const config: EstimatesConfig = <any>{
-    estimateItemURI: 'https://dev-eihTest'
+    estimateItemURI: 'https://dev-eihTest',
   };
 
-  beforeEach(() => TestBed.configureTestingModule({
-    providers: [
-      provideHttpClient(),
-      provideHttpClientTesting(),
-      { provide: EstimatesConfig, useFactory: () => config }
-    ]
-  }));
+  beforeEach(() =>
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: EstimatesConfig, useFactory: () => config },
+      ],
+    })
+  );
 
   describe('component creation', () => {
-    it('should be created', () => { // COVERAGE_ONLY
+    it('should be created', () => {
+      // COVERAGE_ONLY
       const service = TestBed.inject(EstimateItemHistoryService);
       expect(service).toBeTruthy();
     });
@@ -33,16 +36,17 @@ describe('EstimateItemHistoryService', () => {
       const itemIds = ['1', '2', '3'];
       const emptyPageResponse = { totalElements: 0, items: [], itemCount: 0, totalPages: 0 };
       const emittedValues: any[] = [];
-      service.getItemsHistory(itemIds).subscribe(result => {
+      service.getItemsHistory(itemIds).subscribe((result) => {
         emittedValues.push(result);
       });
 
-      const testRequest = httpTestingController.expectOne(req =>
-        req.url === `${config.estimateItemURI}/history` &&
-                req.params.getAll('itemIds').length === 3 &&
-                req.params.getAll('itemIds').includes('1') &&
-                req.params.getAll('itemIds').includes('2') &&
-                req.params.getAll('itemIds').includes('3')
+      const testRequest = httpTestingController.expectOne(
+        (req) =>
+          req.url === `${config.estimateItemURI}/history` &&
+          req.params.getAll('itemIds').length === 3 &&
+          req.params.getAll('itemIds').includes('1') &&
+          req.params.getAll('itemIds').includes('2') &&
+          req.params.getAll('itemIds').includes('3')
       );
       testRequest.flush(emptyPageResponse);
 
@@ -60,16 +64,18 @@ describe('EstimateItemHistoryService', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
       const itemIds = ['1', '2'];
-      const mockItems = [{ id: 'a', field: 'value1' }, { id: 'b', field: 'value2' }] as any[];
+      const mockItems = [
+        { id: 'a', field: 'value1' },
+        { id: 'b', field: 'value2' },
+      ] as any[];
       const singlePageResponse = { totalElements: 2, items: mockItems, itemCount: 2, totalPages: 1 };
       const emittedValues: any[] = [];
-      service.getItemsHistory(itemIds).subscribe(result => {
+      service.getItemsHistory(itemIds).subscribe((result) => {
         emittedValues.push(result);
       });
 
-      const testRequest = httpTestingController.expectOne(req =>
-        req.url === `${config.estimateItemURI}/history` &&
-                req.params.getAll('itemIds').length === 2
+      const testRequest = httpTestingController.expectOne(
+        (req) => req.url === `${config.estimateItemURI}/history` && req.params.getAll('itemIds').length === 2
       );
       testRequest.flush(singlePageResponse);
 
@@ -91,13 +97,12 @@ describe('EstimateItemHistoryService', () => {
       const itemIds = ['1', '2'];
       const emptyPageResponse = { totalElements: 0, items: [], itemCount: 0, totalPages: 0 };
       const emittedValues: any[] = [];
-      service.getItemsHistory(itemIds).subscribe(result => {
+      service.getItemsHistory(itemIds).subscribe((result) => {
         emittedValues.push(result);
       });
 
-      const testRequest = httpTestingController.expectOne(req =>
-        req.url === `${config.estimateItemURI}/history` &&
-                req.params.getAll('itemIds').length === 2
+      const testRequest = httpTestingController.expectOne(
+        (req) => req.url === `${config.estimateItemURI}/history` && req.params.getAll('itemIds').length === 2
       );
 
       expect(testRequest.request.headers.get('Accept-Language')).toEqual(customLanguageId);
@@ -121,9 +126,7 @@ describe('EstimateItemHistoryService', () => {
       const emptyPageResponse = { totalElements: 0, items: [], itemCount: 0, totalPages: 0 };
       service.getItemsHistory(itemIds).subscribe();
 
-      const testRequest = httpTestingController.expectOne(req =>
-        req.url === `${config.estimateItemURI}/history`
-      );
+      const testRequest = httpTestingController.expectOne((req) => req.url === `${config.estimateItemURI}/history`);
 
       expect(testRequest.request.headers.get('Accept-Language')).toEqual('en-US');
       expect(testRequest.request.headers.get('X-Application')).toEqual('EstimationConstruct');
@@ -137,12 +140,12 @@ describe('EstimateItemHistoryService', () => {
 // No need to derive from CurdServiceStub since EihSvc doesn't have normal CRUD
 export class EstimateItemHistoryServiceStub {
   static provide() {
-    return { provide: EstimateItemHistoryService, useFactory: () => new EstimateItemHistoryServiceStub() }
+    return { provide: EstimateItemHistoryService, useFactory: () => new EstimateItemHistoryServiceStub() };
   }
   getForEstimate(estimateId: string) {
-    return of([])
+    return of([]);
   }
   getItemsHistory(itemIds: string[]) {
-    return of([[]])
+    return of([[]]);
   }
 }

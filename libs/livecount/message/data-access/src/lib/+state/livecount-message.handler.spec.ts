@@ -318,9 +318,7 @@ describe('LiveCountMessageHandler', () => {
         it('should set active style if it is set on layer', () => {
           const layerName = 'layerName';
           const layerId = 'layerId';
-          layersFacade.layers$ = of([
-            { id: layerId, name: layerName, styleId: 'styleId' } as Layer,
-          ]);
+          layersFacade.layers$ = of([{ id: layerId, name: layerName, styleId: 'styleId' } as Layer]);
           stylesFacade.activeStyleId$ = of('styleId');
 
           livecountMessageHandler.handle({
@@ -380,9 +378,7 @@ describe('LiveCountMessageHandler', () => {
               if (index === 1) {
                 observer.next([]);
               } else {
-                observer.next([
-                  { name: layerName, id: layerId, styleId: styleId } as Layer,
-                ]);
+                observer.next([{ name: layerName, id: layerId, styleId: styleId } as Layer]);
               }
             });
             stylesFacade.jobStyles$ = of([{ id: 'styleId1' } as Style, { id: 'styleId2', name: layerName } as Style]);

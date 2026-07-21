@@ -1,27 +1,28 @@
-.magic-label, .magic-label-medium {
-    height: 16px;
-    width: 100%;
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-    font-size: 13px;
-    color: #6A6976;
-    font-weight: 400;
-    margin-top:5px;
-    margin-bottom:1px;
+.magic-label,
+.magic-label-medium {
+  height: 16px;
+  width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 13px;
+  color: #6a6976;
+  font-weight: 400;
+  margin-top: 5px;
+  margin-bottom: 1px;
 }
 
 .magic-label {
-    line-height: 15px;
+  line-height: 15px;
 }
 
 .magic-label-medium {
-    line-height: 13px;
+  line-height: 13px;
 }
 
-.input-required-asterisk:after { 
-    color: #d00;
-    content: "*";
-    margin-left: 2px;
-    top:7px;
+.input-required-asterisk:after {
+  color: #d00;
+  content: '*';
+  margin-left: 2px;
+  top: 7px;
 }

@@ -8,9 +8,9 @@ describe('PriceRequestListGridComponent', () => {
   let fixture: ComponentFixture<AltCellTemplateComponent>;
 
   @Directive({
-  selector: '[dxTemplate]',
-  standalone: false
-})
+    selector: '[dxTemplate]',
+    standalone: false,
+  })
   class DxTemplateStubDirective {
     @Input() dxTemplateOf: any;
   }
@@ -18,9 +18,7 @@ describe('PriceRequestListGridComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [AltCellTemplateComponent, DxTemplateStubDirective],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(AltCellTemplateComponent);
@@ -36,11 +34,11 @@ describe('PriceRequestListGridComponent', () => {
     const cases: any = [
       {
         isRowExpanded: true,
-        expectedIcon: 'spindown'
+        expectedIcon: 'spindown',
       },
       {
         isRowExpanded: false,
-        expectedIcon: 'spinright'
+        expectedIcon: 'spinright',
       },
     ];
 
@@ -67,7 +65,7 @@ describe('PriceRequestListGridComponent', () => {
         fixture.detectChanges();
         fixture.componentInstance.dataGrid = {} as DxTreeListComponent;
         const instance = {
-          isRowExpanded: () => testData.isRowExpanded
+          isRowExpanded: () => testData.isRowExpanded,
         };
         fixture.componentInstance.dataGrid.instance = <any>instance;
         const spy = spyOn(component, 'getIconName').and.callThrough();
@@ -77,5 +75,4 @@ describe('PriceRequestListGridComponent', () => {
       });
     });
   });
-
 });

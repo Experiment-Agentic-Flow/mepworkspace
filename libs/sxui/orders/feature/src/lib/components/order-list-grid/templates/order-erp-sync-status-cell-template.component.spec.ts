@@ -1,38 +1,34 @@
-import { TestBed, waitForAsync } from "@angular/core/testing";
+import { TestBed, waitForAsync } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
-import { OrderErpSyncStatusCellTemplateComponent } from "./order-erp-sync-status-cell-template.component";
-import { ProgressStatusEnum } from "@hcworkspace/sxui/orders/model";
+import { OrderErpSyncStatusCellTemplateComponent } from './order-erp-sync-status-cell-template.component';
+import { ProgressStatusEnum } from '@hcworkspace/sxui/orders/model';
 
 describe('OrderErpSyncStatusCellTemplateComponent', () => {
-  beforeEach(
-    waitForAsync(() => {
-      TestBed.configureTestingModule({
-        declarations: [OrderErpSyncStatusCellTemplateComponent],
-        providers: [
-          provideZoneChangeDetection()
-        ]
-      }).compileComponents();
-    })
-  );
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      declarations: [OrderErpSyncStatusCellTemplateComponent],
+      providers: [provideZoneChangeDetection()],
+    }).compileComponents();
+  }));
 
   describe('getBackgroundColor', () => {
     const cases = [
       {
         status: ProgressStatusEnum.InProgress,
-        expectedBackgroundColor: '#0063A3'
+        expectedBackgroundColor: '#0063A3',
       },
       {
         status: ProgressStatusEnum.Completed,
-        expectedBackgroundColor: '#006638'
+        expectedBackgroundColor: '#006638',
       },
       {
         status: ProgressStatusEnum.Failed,
-        expectedBackgroundColor: '#DA212C'
+        expectedBackgroundColor: '#DA212C',
       },
       {
         status: 'unknown',
-        expectedBackgroundColor: ''
-      }
+        expectedBackgroundColor: '',
+      },
     ];
 
     cases.forEach((testData) => {

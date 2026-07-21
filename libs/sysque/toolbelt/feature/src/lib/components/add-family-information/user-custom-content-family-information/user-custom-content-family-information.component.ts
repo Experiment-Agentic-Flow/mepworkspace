@@ -21,13 +21,13 @@ import { IFamilyInformationItem } from '../add-family-information-types';
 import { AddFamilyProjectDataInfo } from '../../../../../../utils/src/lib/common-helper/add-family-project-data-info';
 import { Subscription } from 'rxjs';
 import { Guid } from 'guid-typescript';
-import { AlertStatus, IAlert } from "../../../../../../../shared/ui/src/lib/components/alert/alert-types";
+import { AlertStatus, IAlert } from '../../../../../../../shared/ui/src/lib/components/alert/alert-types';
 
 @Component({
   selector: 'sysque-user-custom-content-family-information',
   templateUrl: './user-custom-content-family-information.component.html',
   styleUrl: './user-custom-content-family-information.component.scss',
-  standalone: false
+  standalone: false,
 })
 export class UserCustomContentFamilyInformation implements OnInit {
   public alertStatus = AlertStatus.Warning;
@@ -165,19 +165,19 @@ export class UserCustomContentFamilyInformation implements OnInit {
         isMetric: this.isMetric,
         height: '30',
         width: '122',
-        minValue: 0
+        minValue: 0,
       },
     ];
   }
 
   private connectorsInit(): void {
-    if(this.item.connectorCount === 0) {
+    if (this.item.connectorCount === 0) {
       return;
     }
     const itemConnectors = this.item.connectors;
     let selectedConnectors = [];
     if (itemConnectors) {
-      selectedConnectors = itemConnectors?.split(' x ').map(x => x.trim());
+      selectedConnectors = itemConnectors?.split(' x ').map((x) => x.trim());
     }
     this.connectorsTitle = '';
     const connectors = this.addFamilyInformationFacade.getUserCustomContentConnectors();
@@ -187,9 +187,9 @@ export class UserCustomContentFamilyInformation implements OnInit {
         label: '',
         data: connectors.map((x) => x.connector),
         selectedValue: Array.isArray(selectedConnectors)
-        ? connectors?.find(x => x.connector === selectedConnectors[i])?.connector
-              : connectors?.find(x => x.connector === selectedConnectors)?.connector,    
-        width: '152'
+          ? connectors?.find((x) => x.connector === selectedConnectors[i])?.connector
+          : connectors?.find((x) => x.connector === selectedConnectors)?.connector,
+        width: '152',
       });
     }
   }
@@ -297,7 +297,7 @@ export class UserCustomContentFamilyInformation implements OnInit {
 
   public onConnectorValueChanged($event: { value: string; label: string; index: number }): void {
     let selectedConnectors;
-    if(this.item.connectors === null) {
+    if (this.item.connectors === null) {
       selectedConnectors = [];
     } else {
       selectedConnectors = this.item.connectors.split(' x ').map((x) => x.trim());

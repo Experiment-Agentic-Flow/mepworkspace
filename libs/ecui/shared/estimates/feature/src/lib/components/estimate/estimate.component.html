@@ -1,4 +1,11 @@
-<div class="row h-100" (click)="spreadsheet?.hideContextMenu();" (keyup)="spreadsheet?.hideContextMenu();" [style.backgroundColor]="'white'" *transloco="let tl;" [style.overflowY]="'hidden'">
+<div
+  class="row h-100"
+  (click)="spreadsheet?.hideContextMenu()"
+  (keyup)="spreadsheet?.hideContextMenu()"
+  [style.backgroundColor]="'white'"
+  *transloco="let tl"
+  [style.overflowY]="'hidden'"
+>
   @if (displayingManageTotalsPagePanel) {
     <div>
       <twineworkspace-manage-totalspageitem
@@ -22,10 +29,17 @@
     </div>
   }
 
-  <div [ngClass]="[displayingSpreadsheetAndToolbarAndSidePanel ? 'showComponent' : 'hideComponent', 'col', 'row-header', 'h-100']" >
-    <div class="row p-2 align-items-center" style="border: 0.5px solid #E2E2E7;">
+  <div
+    [ngClass]="[
+      displayingSpreadsheetAndToolbarAndSidePanel ? 'showComponent' : 'hideComponent',
+      'col',
+      'row-header',
+      'h-100',
+    ]"
+  >
+    <div class="row p-2 align-items-center" style="border: 0.5px solid #e2e2e7">
       <!-- Button is 2/3 of menu width -->
-      <div class="col-auto ml-4" style="width:240px;">
+      <div class="col-auto ml-4" style="width: 240px">
         <view-manager
           [id]="'allDetailsViewCombobox'"
           [itemsSource]="views"
@@ -45,15 +59,15 @@
           (onItem)="changeView($event)"
           (onSubItem)="onViewMenu($event)"
           (promptSave)="onPromptSaveView($event)"
-          >
+        >
         </view-manager>
       </div>
-      
+
       @if (viewTypeIsTotalsPageItem) {
         <div id="totalspage-manage-button" class="col-auto pl-3 pr-4">
           <primary-button
-            text="{{ tl('commands.labels.estimate.ManageTotalsPageItems')}}"
-            title="{{ tl('commands.tooltips.estimate.ManageTotalsPageItems')}}"
+            text="{{ tl('commands.labels.estimate.ManageTotalsPageItems') }}"
+            title="{{ tl('commands.tooltips.estimate.ManageTotalsPageItems') }}"
             [rightIcon]="false"
             [isButtonMedium]="true"
             height="2.5em"
@@ -63,7 +77,7 @@
       }
 
       @if (viewTypeIsWbsItem) {
-        <div id="wbsitem-droplist" class="col-auto pl-3 pr-4" style="width:240px">
+        <div id="wbsitem-droplist" class="col-auto pl-3 pr-4" style="width: 240px">
           <bs-combo-box
             #wbsTypeGridCombo
             id="wbsTypesForWbsItemGrid"
@@ -80,7 +94,7 @@
             fontSize="14px"
             [selectedValue]="selectedWbsTypeIdForWbsItemGrid"
             (onItem)="wbsTypeForWbsItemGridChanged($event)"
-            >
+          >
           </bs-combo-box>
         </div>
       }
@@ -91,17 +105,24 @@
             <div class="toolbar-divider"></div>
           } @else {
             <icon-button
-              [icon]="item.icon" [id]="item.id" [title]="item.toolTip" [isSvgIcon]="item.isSvgIcon" [disabled]="item.disabled" [pressed]="item.checked"
+              [icon]="item.icon"
+              [id]="item.id"
+              [title]="item.toolTip"
+              [isSvgIcon]="item.isSvgIcon"
+              [disabled]="item.disabled"
+              [pressed]="item.checked"
               [attr.data-product-id]="item.id + '-estimateToolbarButton'"
-              [pressedIcon]="item.pressedIcon" [useDxTooltip]="true"
-              (onButton)="onToolbarButton(item.id)">
+              [pressedIcon]="item.pressedIcon"
+              [useDxTooltip]="true"
+              (onButton)="onToolbarButton(item.id)"
+            >
             </icon-button>
           }
         }
         <!-- Spacer to push right-side icons to the end -->
         <div class="flex-grow-1"></div>
         <!-- Right toolbar: search, print, export, settings -->
-         @if (findState.findIsExpanded) {
+        @if (findState.findIsExpanded) {
           <div class="find-input-wrapper">
             <text-input
               #findTextInput
@@ -126,39 +147,80 @@
           </div>
           @for (item of findState.toolbarItems; track item.id) {
             <icon-button
-              [isSvgIcon]="item.isSvgIcon" [icon]="item.icon" [id]="item.id" [title]="item.toolTip" [disabled]="item.disabled" [pressedColor]="'#df1010'" [useDxTooltip]="true"
-              (onButton)="executeCommand(item.cmdName)" [pressed]="findState.isPressed(item.cmdName)">
+              [isSvgIcon]="item.isSvgIcon"
+              [icon]="item.icon"
+              [id]="item.id"
+              [title]="item.toolTip"
+              [disabled]="item.disabled"
+              [pressedColor]="'#df1010'"
+              [useDxTooltip]="true"
+              (onButton)="executeCommand(item.cmdName)"
+              [pressed]="findState.isPressed(item.cmdName)"
+            >
             </icon-button>
           }
           <div class="toolbar-divider"></div>
         }
         <icon-button
-          [icon]="findState.toggleToolbarItem.icon" [id]="findState.toggleToolbarItem.id" [title]="findState.toggleToolbarItem.toolTip"
+          [icon]="findState.toggleToolbarItem.icon"
+          [id]="findState.toggleToolbarItem.id"
+          [title]="findState.toggleToolbarItem.toolTip"
           data-product-id="findInEstimateButton"
-          [disabled]="findState.toggleToolbarItem.disabled" [useDxTooltip]="true"
-          (onButton)="executeCommand(findState.toggleToolbarItem.cmdName)" [pressed]="findState.isPressed(findState.toggleToolbarItem.cmdName)">
+          [disabled]="findState.toggleToolbarItem.disabled"
+          [useDxTooltip]="true"
+          (onButton)="executeCommand(findState.toggleToolbarItem.cmdName)"
+          [pressed]="findState.isPressed(findState.toggleToolbarItem.cmdName)"
+        >
         </icon-button>
         <div class="toolbar-divider"></div>
-         <icon-button
-          [isSvgIcon]="true" [icon]="'icon-drawings-toolbar.svg'" [id]="'openDrawings'" [title]="tl('commands.labels.estimate.openDrawings')" [disabled]="false" [useDxTooltip]="true"
+        <icon-button
+          [isSvgIcon]="true"
+          [icon]="'icon-drawings-toolbar.svg'"
+          [id]="'openDrawings'"
+          [title]="tl('commands.labels.estimate.openDrawings')"
+          [disabled]="false"
+          [useDxTooltip]="true"
           data-product-id="openDrawings-estimate"
-          (onButton)="navigateToDrawingsPage()" [pressed]="false">
+          (onButton)="navigateToDrawingsPage()"
+          [pressed]="false"
+        >
         </icon-button>
         <icon-button
-          [isSvgIcon]="true" [icon]="'spreadsheet-settings.svg'" [id]="'settings'" [title]="tl('commands.labels.estimate.settings')" [disabled]="false" [useDxTooltip]="true"
+          [isSvgIcon]="true"
+          [icon]="'spreadsheet-settings.svg'"
+          [id]="'settings'"
+          [title]="tl('commands.labels.estimate.settings')"
+          [disabled]="false"
+          [useDxTooltip]="true"
           data-product-id="settings-estimate"
-          (onButton)="onToolbarButton('settings')" [pressed]="false">
+          (onButton)="onToolbarButton('settings')"
+          [pressed]="false"
+        >
         </icon-button>
         <div class="toolbar-divider"></div>
         <icon-button
-          [isSvgIcon]="true" [icon]="'print.svg'" [id]="'print'" [title]="tl('commands.labels.spreadsheetRowCell.PrintView')" [disabled]="false" [useDxTooltip]="true"
+          [isSvgIcon]="true"
+          [icon]="'print.svg'"
+          [id]="'print'"
+          [title]="tl('commands.labels.spreadsheetRowCell.PrintView')"
+          [disabled]="false"
+          [useDxTooltip]="true"
           data-product-id="print-estimate"
-          (onButton)="onToolbarButton('print')" [pressed]="false">
+          (onButton)="onToolbarButton('print')"
+          [pressed]="false"
+        >
         </icon-button>
         <icon-button
-          [isSvgIcon]="true" [icon]="'export.svg'" [id]="'export'" [title]="tl('commands.labels.spreadsheetRowCell.ExportView')" [disabled]="false" [useDxTooltip]="true"
+          [isSvgIcon]="true"
+          [icon]="'export.svg'"
+          [id]="'export'"
+          [title]="tl('commands.labels.spreadsheetRowCell.ExportView')"
+          [disabled]="false"
+          [useDxTooltip]="true"
           data-product-id="export-estimate"
-          (onButton)="onToolbarButton('export')" [pressed]="false">
+          (onButton)="onToolbarButton('export')"
+          [pressed]="false"
+        >
         </icon-button>
       </div>
       @if (viewTypeIsEstimateItem) {
@@ -178,7 +240,7 @@
 
     <!-- Chip Lists like CL's chip panels. If needed, make it a component -->
     @if (chipHelper.isChipRow) {
-      <div class="row bg-white" style="padding: 8px;" #chipListRow id="chipListRow">
+      <div class="row bg-white" style="padding: 8px" #chipListRow id="chipListRow">
         <div class="col-6 pr-3">
           @if (chipHelper.chipItems.length > 0) {
             <div id="sort-title" class="chip-panel-title">{{ tl('sortingPanel.chipPanelTitle') }}</div>
@@ -188,8 +250,8 @@
                 cdkDropListOrientation="horizontal"
                 (cdkDropListDropped)="chipHelper.dropChip($event)"
                 class="col d-flex flex-row flex-wrap"
-                style="height:100%; overflow-y:auto"
-                >
+                style="height: 100%; overflow-y: auto"
+              >
                 @for (chip of chipHelper.chipItems; track chip) {
                   <chip-lite-delete
                     [id]="chip.id + '-sortItems'"
@@ -199,7 +261,7 @@
                     [label]="chip.name"
                     cdkDrag
                     (delete)="chipHelper.onRemoveChip(chip)"
-                    >
+                  >
                   </chip-lite-delete>
                 }
               </div>
@@ -215,8 +277,8 @@
                 cdkDropListOrientation="horizontal"
                 (cdkDropListDropped)="chipHelper.dropChipFilter($event)"
                 class="col d-flex flex-row flex-wrap"
-                style="height:100%; overflow-y:auto"
-                >
+                style="height: 100%; overflow-y: auto"
+              >
                 @for (chip of chipHelper.chipItemsFilter; track chip) {
                   <chip-lite-delete
                     [id]="chip.id + '-sortItems'"
@@ -225,7 +287,7 @@
                     [label]="chip.name"
                     cdkDrag
                     (delete)="chipHelper.onRemoveChipFilter(chip)"
-                    >
+                  >
                   </chip-lite-delete>
                 }
               </div>
@@ -237,7 +299,7 @@
 
     <!-- calculateHeight sets grid height -->
     <div #gridDiv id="gridDiv" class="row">
-      <div class="col h-100" style="overflow-x: auto; overflow-y: hidden;">
+      <div class="col h-100" style="overflow-x: auto; overflow-y: hidden">
         <twine-spreadsheet
           #spreadsheet
           [customUnitEditor]="customUnitEditor"
@@ -254,7 +316,7 @@
           (menuItemSelected)="contextMenuItemClicked($event)"
           (menuDropStateChange)="updateToolbarButtonTooltips($event)"
           [allowColumnReorder]="true"
-          >
+        >
         </twine-spreadsheet>
       </div>
       @if (showSidePanel) {
@@ -266,12 +328,12 @@
               class="drop-shadow-left"
               [width]="432"
               [title]="sidePanelTitle"
-              style="top: 0px; right: 0;"
+              style="top: 0px; right: 0"
               backgroundColor="#FFFFFF"
               [isFocusedClosedButton]="false"
               [isOverflow]="selectedPanelToolbarName === 'takeoffCalculator' ? true : false"
               (close)="onCloseSidePanel()"
-              >
+            >
               @switch (selectedPanelToolbarName) {
                 @case ('estimateInfo') {
                   <estimate-info
@@ -351,33 +413,31 @@
                         [titleHeight]="60"
                       ></twineworkspace-takeoff-calculator-new-spreadsheetview>
                     } @else {
-                    <twineworkspace-takeoff-calculator
-                      #takeoffCalculator
-                      [isActive]="!activeSidePanelIsTakeoffCalc"
-                      [isAnEmptyRow]="!selectedRowIsQuantifiable"
-                      [unitByCodeRepository]="unitByCodeRepository"
-                      [estimateItem]="takeoffCalculatorEstimateItem"
-                      [passes]="takeoffCalculatorEstimateItem?.passesByNumber"
-                      [containerHeight]="sidePanelHeight()"
-                      [heightWithoutVariables]="370"
-                      [titleHeight]="60"
-                      (addToQuantity)="takeoffQuantityChange.onAddToQuantity($event)"
-                      (subtractFromQuantity)="takeoffQuantityChange.onSubtractFromQuantity($event)"
-                      (replacePass)="takeoffQuantityChange.onReplacePass($event)"
-                      (removePass)="takeoffQuantityChange.onRemovePass($event)"
-                      (updateQuantity)="takeoffQuantityChange.onUpdateQuantity($event)"
-                      (showPassReview)="onShowPassReview($event)"
-                      (moveToNextPrevItem)="onMoveSelectionToNextPrevItem($event)"
-                      [enableTakeoff2D]="featureEnableTakeoff2D"
-                      (takeoff2DButtonClicked)="navigateToDrawingsPage()"
-                    ></twineworkspace-takeoff-calculator>
+                      <twineworkspace-takeoff-calculator
+                        #takeoffCalculator
+                        [isActive]="!activeSidePanelIsTakeoffCalc"
+                        [isAnEmptyRow]="!selectedRowIsQuantifiable"
+                        [unitByCodeRepository]="unitByCodeRepository"
+                        [estimateItem]="takeoffCalculatorEstimateItem"
+                        [passes]="takeoffCalculatorEstimateItem?.passesByNumber"
+                        [containerHeight]="sidePanelHeight()"
+                        [heightWithoutVariables]="370"
+                        [titleHeight]="60"
+                        (addToQuantity)="takeoffQuantityChange.onAddToQuantity($event)"
+                        (subtractFromQuantity)="takeoffQuantityChange.onSubtractFromQuantity($event)"
+                        (replacePass)="takeoffQuantityChange.onReplacePass($event)"
+                        (removePass)="takeoffQuantityChange.onRemovePass($event)"
+                        (updateQuantity)="takeoffQuantityChange.onUpdateQuantity($event)"
+                        (showPassReview)="onShowPassReview($event)"
+                        (moveToNextPrevItem)="onMoveSelectionToNextPrevItem($event)"
+                        [enableTakeoff2D]="featureEnableTakeoff2D"
+                        (takeoff2DButtonClicked)="navigateToDrawingsPage()"
+                      ></twineworkspace-takeoff-calculator>
                     }
                   </div>
                 }
                 @case ('changeHistory') {
-                  <twineworkspace-change-history
-                    [changeHelper]="changeHelper"
-                  ></twineworkspace-change-history>
+                  <twineworkspace-change-history [changeHelper]="changeHelper"></twineworkspace-change-history>
                 }
                 @case ('alternate') {
                   @if (!isCreateWbsSidePanelViewMode) {
@@ -387,7 +447,8 @@
                       (alternateTypeIdsChanged)="alternateTypeIdsChanged($event)"
                       (activationChanged)="onAlternateItemChecked($event)"
                       (createPanelView)="displayCreateWbsPanelView($event)"
-                      (openWbsItems)="onEditWbsItems($event)">
+                      (openWbsItems)="onEditWbsItems($event)"
+                    >
                     </twineworkspace-alternate>
                   }
                   @if (isCreateWbsSidePanelViewMode) {
@@ -416,106 +477,121 @@
           </div>
         </div>
       }
-  </div>
+    </div>
 
-  <statusbar [columnInfos]="statusbarEntries" [entryTextGetter]="statusbarEntryTextGetter"></statusbar>
+    <statusbar [columnInfos]="statusbarEntries" [entryTextGetter]="statusbarEntryTextGetter"></statusbar>
 
-  <twineworkspace-bs-component-modal
-    [id]="'add-item-estimate-modal'"
-    [backgroundColor]="'#F3F3F7'"
-    [class]="['h-100', 'p-4']"
-    [border]="true"    
-    #estimateAddItemPopup
+    <twineworkspace-bs-component-modal
+      [id]="'add-item-estimate-modal'"
+      [backgroundColor]="'#F3F3F7'"
+      [class]="['h-100', 'p-4']"
+      [border]="true"
+      #estimateAddItemPopup
     >
-    @if (showAddItemScreen) {
-      <twineworkspace-add-estimate-item
-        [id]="'add-item-estimate'"
-        [attributeWbsTypeIds]="attributeWbsTypeIds"
-        [estimateId]="estimate?.id"
-        (okClicked)="closeEstimateAddItemPopup($event, true)"
-        (cancelClicked)="closeEstimateAddItemPopup($event, false)"
-        #estimateAddItem
-      ></twineworkspace-add-estimate-item>
-    }
-  </twineworkspace-bs-component-modal>
+      @if (showAddItemScreen) {
+        <twineworkspace-add-estimate-item
+          [id]="'add-item-estimate'"
+          [attributeWbsTypeIds]="attributeWbsTypeIds"
+          [estimateId]="estimate?.id"
+          (okClicked)="closeEstimateAddItemPopup($event, true)"
+          (cancelClicked)="closeEstimateAddItemPopup($event, false)"
+          #estimateAddItem
+        ></twineworkspace-add-estimate-item>
+      }
+    </twineworkspace-bs-component-modal>
 
-  <twineworkspace-bs-component-modal
-    #chooseWbsItemDialog
-    backgroundColor="#F3F3F7"
-    [style]="chooseModalStyle"
-    [class]="['h-100', 'p-4']"
+    <twineworkspace-bs-component-modal
+      #chooseWbsItemDialog
+      backgroundColor="#F3F3F7"
+      [style]="chooseModalStyle"
+      [class]="['h-100', 'p-4']"
     >
-    <twineworkspace-choose-wbsitem
-      #chooseWbsItemComponent
-      (okClicked)="closeChooseWbsItemDialog($event, true)"
-      (cancelClicked)="closeChooseWbsItemDialog($event, false)"
-    ></twineworkspace-choose-wbsitem>
-  </twineworkspace-bs-component-modal>
+      <twineworkspace-choose-wbsitem
+        #chooseWbsItemComponent
+        (okClicked)="closeChooseWbsItemDialog($event, true)"
+        (cancelClicked)="closeChooseWbsItemDialog($event, false)"
+      ></twineworkspace-choose-wbsitem>
+    </twineworkspace-bs-component-modal>
 
-  <twineworkspace-bs-component-modal [id]="'choose-modal'" [class]="['h-100', 'p-4']" [backgroundColor]="'#EAEAEF'"
-    [style]="chooseModalStyle" #chooseBoxDialog>
-    <twineworkspace-choose-box
-      #chooseBoxComponent
-      [id]="'choose-box'"
-      (close)="onCloseChooseBoxDialog($event)">
-    </twineworkspace-choose-box>
-  </twineworkspace-bs-component-modal>
+    <twineworkspace-bs-component-modal
+      [id]="'choose-modal'"
+      [class]="['h-100', 'p-4']"
+      [backgroundColor]="'#EAEAEF'"
+      [style]="chooseModalStyle"
+      #chooseBoxDialog
+    >
+      <twineworkspace-choose-box #chooseBoxComponent [id]="'choose-box'" (close)="onCloseChooseBoxDialog($event)">
+      </twineworkspace-choose-box>
+    </twineworkspace-bs-component-modal>
 
-  <twineworkspace-bs-component-modal [id]="'item-explorer-dialog'" [backgroundColor]="'#F3F3F7'"
-    [style]="editEstimateDialogStyle" #itemExplorerDialog>
-    <twineworkspace-item-explorer #itemExplorer [id]="'item-explorer-dialog'" (close)="hideItemExplorer($event)"
-    ></twineworkspace-item-explorer>
-  </twineworkspace-bs-component-modal>
+    <twineworkspace-bs-component-modal
+      [id]="'item-explorer-dialog'"
+      [backgroundColor]="'#F3F3F7'"
+      [style]="editEstimateDialogStyle"
+      #itemExplorerDialog
+    >
+      <twineworkspace-item-explorer
+        #itemExplorer
+        [id]="'item-explorer-dialog'"
+        (close)="hideItemExplorer($event)"
+      ></twineworkspace-item-explorer>
+    </twineworkspace-bs-component-modal>
 
-  <twineworkspace-bs-component-modal [id]="'choose-crew-dialog'" [backgroundColor]="'#F3F3F7'"
-    [style]="chooseCrewDialogStyle" #chooseCrewDialog>
-    <twineworkspace-choose-crew
-      #chooseCrewComponent
+    <twineworkspace-bs-component-modal
       [id]="'choose-crew-dialog'"
-      (confirmClicked)="onCloseChooseCrewDialog($event)"
-      (cancelClicked)="onCloseChooseCrewDialog()"
-    ></twineworkspace-choose-crew>
-  </twineworkspace-bs-component-modal>
-</div>
-
-@if (displayingEditWbsPanel) {
-  <div class="col h-100 wbs-popup">
-    <twineworkspace-wbs
-      [wbsHierarchyId]="editingWbsInEstimateWbsHierarchyId"
-      [wbsCreateCaller]="wbsCreateCaller"
-      [queryWbsItemsInUse]="queryWbsItemsInUse"
-      [breadcrumbRootName]="estimate.name"
-      (close)="onCloseWbsItemsTable($event)"
-      >
-      Loading WBS...
-    </twineworkspace-wbs>
+      [backgroundColor]="'#F3F3F7'"
+      [style]="chooseCrewDialogStyle"
+      #chooseCrewDialog
+    >
+      <twineworkspace-choose-crew
+        #chooseCrewComponent
+        [id]="'choose-crew-dialog'"
+        (confirmClicked)="onCloseChooseCrewDialog($event)"
+        (cancelClicked)="onCloseChooseCrewDialog()"
+      ></twineworkspace-choose-crew>
+    </twineworkspace-bs-component-modal>
   </div>
-}
 
-@if (displayingDeletedEstimatePanel) {
-  <div class="col row-header h-100">
-    <div
-      class="modal-content flex-column"
-      style="width: 360px; height: 170px; margin: 200px auto auto auto; padding: 24px;"
-      id="deleted-modal"
+  @if (displayingEditWbsPanel) {
+    <div class="col h-100 wbs-popup">
+      <twineworkspace-wbs
+        [wbsHierarchyId]="editingWbsInEstimateWbsHierarchyId"
+        [wbsCreateCaller]="wbsCreateCaller"
+        [queryWbsItemsInUse]="queryWbsItemsInUse"
+        [breadcrumbRootName]="estimate.name"
+        (close)="onCloseWbsItemsTable($event)"
       >
-      <div class="modal-title flex-column">{{ tl('estimates.estimate.deletedEstimate.title') }}</div>
-      <div class="modal-line flex-column" style="padding: 15px 0 0 0">{{ tl('estimates.estimate.deletedEstimate.para') }}</div>
-      <div class="modal-footer flex-row d-flex align-self-end" style="padding-top: 15px">
-        <primary-button
-          text="{{tl('ok')}}"
-          title="{{tl('ok')}}"
-          (onButton)="router.navigate([estimatesUrl])"
-          [isButtonMedium]="true"
-          width="112px"
-          height="32px"
-          borderRadius="2px"
+        Loading WBS...
+      </twineworkspace-wbs>
+    </div>
+  }
+
+  @if (displayingDeletedEstimatePanel) {
+    <div class="col row-header h-100">
+      <div
+        class="modal-content flex-column"
+        style="width: 360px; height: 170px; margin: 200px auto auto auto; padding: 24px"
+        id="deleted-modal"
+      >
+        <div class="modal-title flex-column">{{ tl('estimates.estimate.deletedEstimate.title') }}</div>
+        <div class="modal-line flex-column" style="padding: 15px 0 0 0">
+          {{ tl('estimates.estimate.deletedEstimate.para') }}
+        </div>
+        <div class="modal-footer flex-row d-flex align-self-end" style="padding-top: 15px">
+          <primary-button
+            text="{{ tl('ok') }}"
+            title="{{ tl('ok') }}"
+            (onButton)="router.navigate([estimatesUrl])"
+            [isButtonMedium]="true"
+            width="112px"
+            height="32px"
+            borderRadius="2px"
           >
-        </primary-button>
+          </primary-button>
+        </div>
       </div>
     </div>
-  </div>
-}
+  }
 </div>
 <twineworkspace-spinner [loading]="spinnerLoading()"></twineworkspace-spinner>
 <bs-confirm-modal
@@ -534,7 +610,7 @@
   [showInput]="false"
   (okClicked)="totalsPageConfirmOk()"
   (cancelClicked)="totalsPageConfirmCancel()"
-  >
+>
 </bs-confirm-modal>
 
 <bs-confirm-modal
@@ -557,45 +633,54 @@
   ></view-popup>
 </twineworkspace-bs-component-modal>
 
-<twineworkspace-bs-component-modal [id]="'grid-options-modal'" #gridOptionsModal [style]="gridOptionsModalStyle" (onKeyUp)="onKeyUpGridOptions($event)">
-  <grid-options-popup
-    #gridOptionsPopup
-    (close)="closeGridOptionsModal($event)"
-  ></grid-options-popup>
+<twineworkspace-bs-component-modal
+  [id]="'grid-options-modal'"
+  #gridOptionsModal
+  [style]="gridOptionsModalStyle"
+  (onKeyUp)="onKeyUpGridOptions($event)"
+>
+  <grid-options-popup #gridOptionsPopup (close)="closeGridOptionsModal($event)"></grid-options-popup>
 </twineworkspace-bs-component-modal>
 
-<twineworkspace-bs-component-modal
-  #modifyCellsModal
-  [id]="'modify-cells-modal'" [style]="modifyCellsModalStyle">
-  <modify-cells
-    #modifyCellsComponent
-  ></modify-cells>
+<twineworkspace-bs-component-modal #modifyCellsModal [id]="'modify-cells-modal'" [style]="modifyCellsModalStyle">
+  <modify-cells #modifyCellsComponent></modify-cells>
 </twineworkspace-bs-component-modal>
 
 <twineworkspace-bs-component-modal [id]="'table-modal'" #tableModal [style]="tableModalStyle">
-  <table-popup
-    #tablePopup
-    (close)="closeTableModal($event)"
-  ></table-popup>
+  <table-popup #tablePopup (close)="closeTableModal($event)"></table-popup>
 </twineworkspace-bs-component-modal>
 
-<twineworkspace-bs-component-modal [id]="'reprice-dialog'" [backgroundColor]="'#F3F3F7'"
-  [style]="repriceModalStyle"  [class]="['h-100', 'p-4']" #repriceDialog>
+<twineworkspace-bs-component-modal
+  [id]="'reprice-dialog'"
+  [backgroundColor]="'#F3F3F7'"
+  [style]="repriceModalStyle"
+  [class]="['h-100', 'p-4']"
+  #repriceDialog
+>
   <twineworkspace-reprice
     #reprice
     [id]="'reprice'"
     [repriceItemDisplayCategories]="repriceItemDisplayCategories"
     (close)="hideRepriceDialog($event)"
-    >
+  >
     <!-- [estimateItems]="estimateItemsForRepricing" -->
   </twineworkspace-reprice>
 </twineworkspace-bs-component-modal>
 <!-- (repricedItemDetails)="repricedItemDetails($event)"  -->
 
-<twineworkspace-bs-component-modal [id]="'cost-center-modal'" [backgroundColor]="'#FFFFFF'"
-  [style]="selectModalStyle" [class]="['p-4']" #selectModal>
-  <twineworkspace-select-dialogue #selectDialog [id]="'cost-center-dialog'"
-    (close)="hideSelectDialog()" (applyClicked)="selectPopupApplyClicked($event)">
+<twineworkspace-bs-component-modal
+  [id]="'cost-center-modal'"
+  [backgroundColor]="'#FFFFFF'"
+  [style]="selectModalStyle"
+  [class]="['p-4']"
+  #selectModal
+>
+  <twineworkspace-select-dialogue
+    #selectDialog
+    [id]="'cost-center-dialog'"
+    (close)="hideSelectDialog()"
+    (applyClicked)="selectPopupApplyClicked($event)"
+  >
   </twineworkspace-select-dialogue>
 </twineworkspace-bs-component-modal>
 

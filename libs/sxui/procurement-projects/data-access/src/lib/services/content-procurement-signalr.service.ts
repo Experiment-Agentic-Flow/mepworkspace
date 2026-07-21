@@ -2,7 +2,7 @@ import { Inject, Injectable } from '@angular/core';
 import { HubConnection, HubConnectionBuilder, LogLevel } from '@microsoft/signalr';
 import { PROCUREMENT_MANAGER_SIGNALR_BASE_URI } from '@hcworkspace/shared/content/distributor/management/tokens';
 
-@Injectable({providedIn: 'root'})
+@Injectable({ providedIn: 'root' })
 export class ContentProcurementSignalrService {
   private readonly keepAliveIntervalInMilliseconds = 1200000;
   private readonly serverTimeoutInMilliseconds = 1200000;

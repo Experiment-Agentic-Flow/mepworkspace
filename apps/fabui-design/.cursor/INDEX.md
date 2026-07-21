@@ -14,7 +14,6 @@
 ### 🏗️ Architecture & Patterns
 
 - **[FAB UI Architecture](./rules/fabui-architecture.mdc)** (15KB, 493 lines)
-
   - Apps vs libs structure
   - Two-component pattern
   - Data access layer
@@ -22,7 +21,6 @@
   - Routing patterns
 
 - **[Angular Patterns](./rules/angular-patterns.mdc)** (includes Modern Patterns content)
-
   - NgRx Facade usage
   - Signal-based reactivity
   - takeUntilDestroyed()
@@ -39,7 +37,6 @@
 ### 🎨 UI Components
 
 - **[Modus 2.0 Components](./rules/modus-2.0-components.mdc)** (16KB, 804 lines)
-
   - ModusWc\* components (FAB UI only)
   - Button, Badge, Card, Form inputs
   - Event handling
@@ -55,21 +52,18 @@
 ### 💻 Development Standards
 
 - **[Angular Patterns](./rules/angular-patterns.mdc)** (7.1KB, 363 lines)
-
   - Standalone components
   - Modern control flow (@if, @for)
   - Signals
   - Component architecture
 
 - **[TypeScript Standards](./rules/typescript-standards.mdc)** (12KB, 575 lines)
-
   - Strict mode (required)
   - No `any` types
   - Type guards
   - Utility types
 
 - **[Code Quality](./rules/code-quality.mdc)** (15KB, 722 lines)
-
   - SOLID principles
   - Clean code practices
   - Naming conventions
@@ -85,13 +79,11 @@
 ### 📖 Implementation Guides
 
 - **[Implementation Guides](./rules/implementation-guides.mdc)** (17KB, 649 lines)
-
   - Feature development workflows
   - Code quality for AI-generated code
   - Localization requirements
 
 - **[Planner Implementation Guide](./rules/planner-implementation-guide.mdc)** (22KB, 796 lines)
-
   - Gantt chart implementation
   - Timeline management
   - Drag-and-drop

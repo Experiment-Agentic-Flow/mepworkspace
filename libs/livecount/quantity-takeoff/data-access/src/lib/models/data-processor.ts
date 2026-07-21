@@ -3,6 +3,7 @@ import { Model3D } from '@hcworkspace/livecount/models/model';
 import {
   ConnectFilePsetDefinition,
   ConnectFileVersion,
+  ElementCustomPropertyValues,
   PropertyDetail,
   PsetDefinition,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
@@ -56,6 +57,7 @@ export interface ProcessConnectFileDataRequest {
   estimateId: string; // Current estimate ID for OPFS access
   estimateIndustry: string | undefined; // Industry of the estimate
   isMetricJob: boolean; // Whether the job uses metric units
+  estimateCustomProperties: PsetDefinition[]; // Custom property definitions loaded from NgRx state
 }
 
 // Project Fields Request
@@ -127,6 +129,8 @@ export interface ConnectFileProcessingRequest {
   isMetricJob: boolean;
   psetDefinitions: PsetDefinition[];
   changeSetDetails: ChangeSetDetails[];
+  customPropertiesData: ElementCustomPropertyValues[];
+  estimateCustomProperties: PsetDefinition[];
 }
 
 /**
@@ -143,4 +147,6 @@ export interface ConnectFileDataProcessingRequest {
   psetDefinitions: ConnectFilePsetDefinition[]; // PSet definitions keyed by versionId
   changeSetDetails: ChangeSetDetails[]; // Change set details for the estimate
   manualTakeoffData: ConnectFileItem[]; // Manual takeoff data for the estimate
+  customPropertiesData: ElementCustomPropertyValues[]; // Custom properties values for elements
+  estimateCustomProperties: PsetDefinition[]; // Custom property definitions for type info
 }

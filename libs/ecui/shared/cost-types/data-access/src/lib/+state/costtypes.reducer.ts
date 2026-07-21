@@ -27,7 +27,7 @@ export function costtypesReducer(
         loaded: false,
         updatedError: undefined,
         error: undefined,
-        loadError: undefined
+        loadError: undefined,
       };
       break;
     }
@@ -37,7 +37,7 @@ export function costtypesReducer(
         ...state,
         list: action.payload,
         loaded: true,
-        updated: undefined
+        updated: undefined,
       };
       break;
     }
@@ -51,12 +51,12 @@ export function costtypesReducer(
     }
 
     case CosttypesActionTypes.CostTypeEdited: {
-      const targetCostTypeIndex = state.list.findIndex(x => x.id === action.payload.id);
+      const targetCostTypeIndex = state.list.findIndex((x) => x.id === action.payload.id);
       const costType = state.list[targetCostTypeIndex];
       // Merge updated w/ existing
       const updatedCostType = {
         ...costType,
-        ...action.payload
+        ...action.payload,
       };
 
       const costTypeList = [...state.list];
@@ -66,7 +66,7 @@ export function costtypesReducer(
         ...state,
         list: costTypeList,
         loaded: true,
-        updated: action.payload
+        updated: action.payload,
       };
       break;
     }
@@ -74,7 +74,10 @@ export function costtypesReducer(
     case CosttypesActionTypes.CostTypeEditError: {
       state = {
         ...state,
-        updatedError: { costType: state.list.find(l => l.id === action.payload.id), error: action.payload.error.error }
+        updatedError: {
+          costType: state.list.find((l) => l.id === action.payload.id),
+          error: action.payload.error.error,
+        },
       };
       break;
     }
@@ -82,7 +85,7 @@ export function costtypesReducer(
     case CosttypesActionTypes.CosttypesLoadError: {
       state = {
         ...state,
-        loadError: { error: action.payload.error.error }
+        loadError: { error: action.payload.error.error },
       };
       break;
     }
@@ -92,13 +95,13 @@ export function costtypesReducer(
         ...state,
         list: [...state.list, action.payload],
         createdId: action.payload.id,
-        created: action.payload
+        created: action.payload,
       };
       break;
     }
 
     case CosttypesActionTypes.CostTypeDeleted: {
-      const index = state.list.findIndex(ct => ct.id === action.payload);
+      const index = state.list.findIndex((ct) => ct.id === action.payload);
       const costType = state.list[index];
 
       const updatedCostType = {
@@ -111,31 +114,30 @@ export function costtypesReducer(
       state = {
         ...state,
         list: costTypesList,
-        deletedCostTypeId: action.payload
+        deletedCostTypeId: action.payload,
       };
       break;
-
     }
     case CosttypesActionTypes.CostTypeHardDeleted: {
-      const index = state.list.findIndex(ct => ct.id === action.id);
+      const index = state.list.findIndex((ct) => ct.id === action.id);
       const oldCostTypestate = [...state.list];
       if (index >= 0) {
         oldCostTypestate.splice(index, 1);
       }
       state = {
         ...state,
-        list: oldCostTypestate
+        list: oldCostTypestate,
       };
       break;
     }
     case CosttypesActionTypes.CostTypeRestored: {
-      const index = state.list.findIndex(ct => ct.id === action.payload.id);
+      const index = state.list.findIndex((ct) => ct.id === action.payload.id);
       const costType = state.list[index];
 
       const updatedCostType = {
         ...costType,
         ...action.payload,
-        isDeleted: false
+        isDeleted: false,
       };
 
       const costTypesList = [...state.list];
@@ -145,7 +147,7 @@ export function costtypesReducer(
         ...state,
         list: costTypesList,
         restoredCostTypeId: action.payload.id,
-        restoredCostType: action.payload
+        restoredCostType: action.payload,
       };
       break;
     }
@@ -154,14 +156,14 @@ export function costtypesReducer(
         ...state,
         list: [...state.list, action.payload],
         duplicatedId: action.payload.id,
-        duplicated: action.payload
+        duplicated: action.payload,
       };
       break;
     }
     case CosttypesActionTypes.ClearCostTypeEditError: {
       state = {
         ...state,
-        updatedError: undefined
+        updatedError: undefined,
       };
       break;
     }
@@ -169,7 +171,7 @@ export function costtypesReducer(
     case CosttypesActionTypes.ClearCostTypeLoadError: {
       state = {
         ...state,
-        loadError: undefined
+        loadError: undefined,
       };
       break;
     }
@@ -178,16 +180,16 @@ export function costtypesReducer(
       state = {
         ...state,
         restoredCostTypeId: undefined,
-        restoredCostType: undefined
-      }
+        restoredCostType: undefined,
+      };
       break;
     }
 
     case CosttypesActionTypes.ClearDeletedCostType: {
       state = {
         ...state,
-        deletedCostTypeId: undefined
-      }
+        deletedCostTypeId: undefined,
+      };
       break;
     }
 
@@ -195,16 +197,15 @@ export function costtypesReducer(
       state = {
         ...state,
         created: undefined,
-        createdId: undefined
-
+        createdId: undefined,
       };
       break;
     }
 
     case CosttypesActionTypes.ClearCostType: {
       state = {
-        ...initialCostTypeState
-      }
+        ...initialCostTypeState,
+      };
       break;
     }
 
@@ -212,15 +213,15 @@ export function costtypesReducer(
       state = {
         ...state,
         duplicatedId: undefined,
-        duplicated: undefined
-      }
+        duplicated: undefined,
+      };
       break;
     }
 
     case CosttypesActionTypes.ClearUpdatedCostType: {
       state = {
         ...state,
-        updated: undefined
+        updated: undefined,
       };
       break;
     }

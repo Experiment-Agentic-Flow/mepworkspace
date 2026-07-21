@@ -1,39 +1,44 @@
 @use '../closeout-devextreme-overrides/closeout-overrides.scss' as *;
 
 .global-container {
-    padding: 0px;
-    background-color: white;
-    border: 1px solid #E2E2E7;
-    display: inline-flex;
+  padding: 0px;
+  background-color: white;
+  border: 1px solid #e2e2e7;
+  display: inline-flex;
 }
 
 .global-inner-container {
-    padding: 12px 24px 24px 24px;
+  padding: 12px 24px 24px 24px;
 }
 
 .blue-left-border ~ .global-inner-container {
-    padding-left: 19px;
+  padding-left: 19px;
 }
 
 .blue-left-border {
-    width: 5px;
-    background-color: #07599B;
+  width: 5px;
+  background-color: #07599b;
 }
 
 .gridHeaderBorder {
-    border-top:3px solid #A45DC3;
-    line-height: 40px;
-    margin-left: -8px;
-    margin-right: -8px;
-    width: calc(100% + 16px);
-    text-align: center;
+  border-top: 3px solid #a45dc3;
+  line-height: 40px;
+  margin-left: -8px;
+  margin-right: -8px;
+  width: calc(100% + 16px);
+  text-align: center;
 }
 
 h4 {
-   font-size: 14px;
+  font-size: 14px;
 }
 
-:host ::ng-deep #gridContainerGlobalFactor .dx-datagrid-borders>.dx-datagrid-rowsview.dx-last-row-border tbody:last-child>.dx-data-row:nth-last-child(2) {
-    border-bottom-width: 1px;
+:host
+  ::ng-deep
+  #gridContainerGlobalFactor
+  .dx-datagrid-borders
+  > .dx-datagrid-rowsview.dx-last-row-border
+  tbody:last-child
+  > .dx-data-row:nth-last-child(2) {
+  border-bottom-width: 1px;
 }
-  

@@ -5,10 +5,7 @@
 import { createAction, props } from '@ngrx/store';
 import { ApplyIdActionsNames } from './apply-id-action-name';
 
-export const ChangeHeight = createAction(
-  ApplyIdActionsNames.ChangeHeight(),
-  props<{ height: number}>()
-);
+export const ChangeHeight = createAction(ApplyIdActionsNames.ChangeHeight(), props<{ height: number }>());
 
 export const ChangeHeightSuccess = createAction(
   ApplyIdActionsNames.ChangeHeightSuccess(),

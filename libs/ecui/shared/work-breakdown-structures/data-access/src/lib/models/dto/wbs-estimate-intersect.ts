@@ -21,4 +21,3 @@ export class WbsEstimateIntersectDto {
   //isAlternateExpanded: boolean = false;
   // Rich 9/1/2022 I commented the above out. The expand/collapse states would be user-specific, but this class is the data model for records that all users share.
 }
-

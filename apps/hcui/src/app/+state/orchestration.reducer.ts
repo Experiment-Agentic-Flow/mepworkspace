@@ -25,8 +25,7 @@ export interface OrchestrationPartialState {
 }
 
 export const initialState: OrchestrationState = {
-  actionsWithFeatureFlag: [
-  ],
+  actionsWithFeatureFlag: [],
 };
 
 export const reducer = createReducer(

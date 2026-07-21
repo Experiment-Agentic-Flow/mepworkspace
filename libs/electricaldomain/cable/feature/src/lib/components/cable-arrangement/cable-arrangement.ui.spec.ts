@@ -9,30 +9,34 @@ import { signal, provideZoneChangeDetection } from '@angular/core';
 describe('CableArrangementUi', () => {
   let component: CableArrangementUi;
   let fixture: ComponentFixture<CableArrangementUi>;
-  let opts : SelectionOptions<GroupingArrangement> = {
-    availableOptions: [{
-      available: true,
-      displayValue: "Horizontal Spaced",
-      notAvailableReason:'',
-      value: GroupingArrangement.HorizontalSpaced
-    }],
+  let opts: SelectionOptions<GroupingArrangement> = {
+    availableOptions: [
+      {
+        available: true,
+        displayValue: 'Horizontal Spaced',
+        notAvailableReason: '',
+        value: GroupingArrangement.HorizontalSpaced,
+      },
+    ],
     available: true,
-    notAvailableReason: ''
-  }
+    notAvailableReason: '',
+  };
   let cableFacade: Partial<CableFacade> = {
     groupingArrangement$: of(GroupingArrangement.HorizontalSpaced),
-    groupingArrangementOpts$ : of(opts),
+    groupingArrangementOpts$: of(opts),
     inputEnabledSignal: signal(true),
-  }
+  };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [CableArrangementUi, TranslocoTestingModule.forRoot({
-        langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }
-      })],
-      providers: [{provide: CableFacade, useValue: cableFacade},
-        provideZoneChangeDetection()
-      ]
+      imports: [
+        CableArrangementUi,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: { availableLangs: ['en'], defaultLang: 'en' },
+        }),
+      ],
+      providers: [{ provide: CableFacade, useValue: cableFacade }, provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(CableArrangementUi);

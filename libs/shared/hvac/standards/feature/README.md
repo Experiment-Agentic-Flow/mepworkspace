@@ -10,11 +10,11 @@ The 'entry' component is ShellComponent. All the functionality is guarded with a
 
 The shop entity is not currently visible to the end user, it is managed internally. It is used by the ShopDcs API to 'group' the other entities.
 
-This library uses and manages the hvac-standards state object through the [data-access library](../data-access/README.md). 
+This library uses and manages the hvac-standards state object through the [data-access library](../data-access/README.md).
 
 ### Components
 
-**Shell Component** - Its purpose is to initialize the shop entity and to enable navigation to the different functionalities available, like standards, materials and projects. 
+**Shell Component** - Its purpose is to initialize the shop entity and to enable navigation to the different functionalities available, like standards, materials and projects.
 
 ![Current state of shared-hvac-standards-feature shell](src/lib/assets/images/shell.png)
 

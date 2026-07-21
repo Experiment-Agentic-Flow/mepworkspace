@@ -12,7 +12,7 @@ import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
   styleUrls: ['./takeoff-assembly-to-replace-grid.component.scss'],
   imports: [SharedUserInterfaceMepGridModule],
   providers: [TakeoffAssemblyToReplaceGridConfig, TakeoffAssemblyToReplaceGridColumnDefinition],
-  standalone: true
+  standalone: true,
 })
 export class TakeoffAssemblyToReplaceGridComponent implements OnInit {
   gridOptions: MEPGridOptions;
@@ -38,5 +38,4 @@ export class TakeoffAssemblyToReplaceGridComponent implements OnInit {
     });
     this.gridOptions.dataSource = this.dataSource;
   }
-
 }

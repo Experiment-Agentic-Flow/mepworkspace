@@ -1,38 +1,38 @@
 @use '../../../../../../shared/ui/src/lib/libraries/sysque-themes.scss' as *;
 
 .text-area-description-container {
-    flex-direction: column;
-    justify-content: flex-start;
-    align-items: flex-start;
-    gap: 10px;
-    display: inline-flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: flex-start;
+  gap: 10px;
+  display: inline-flex;
+  width: -webkit-fill-available;
+
+  .text-area-label {
+    font-family: $primary-font;
+    font-size: $font-size-14;
+    font-style: normal;
+    font-weight: $font-weight-regular;
+    line-height: line-height;
+    padding-top: 7px;
     width: -webkit-fill-available;
+    color: $col_black;
+  }
 
-    .text-area-label {
-        font-family: $primary-font;
-        font-size: $font-size-14;
-        font-style: normal;
-        font-weight: $font-weight-regular;
-        line-height: line-height;
-        padding-top: 7px;
-        width: -webkit-fill-available;
-        color: $col_black;
+  .text-area-container {
+    width: -webkit-fill-available !important;
+    background: col_popup_background;
+    border-radius: 3px;
+    border: border;
+
+    .text-area {
+      color: $col_label_gray;
+      font-size: $font-size-14;
+      font-family: $Segoe-ui-variable;
+      font-weight: $font-weight-regular;
+      line-height: line-height;
+      word-wrap: break-word;
+      padding: 5px, 11px;
     }
-
-    .text-area-container {
-        width: -webkit-fill-available !important;
-        background: col_popup_background;
-        border-radius: 3px;
-        border: border;
-
-        .text-area {
-            color: $col_label_gray;
-            font-size: $font-size-14;
-            font-family: $Segoe-ui-variable;
-            font-weight: $font-weight-regular;
-            line-height: line-height;
-            word-wrap: break-word;
-            padding: 5px, 11px;
-        }
-    }
+  }
 }

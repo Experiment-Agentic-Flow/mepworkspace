@@ -7,9 +7,7 @@
       [size]="'md'"
       [bordered]="true"
       [placeholder]="
-        isTagLimitReached()
-          ? t('editor.tags.maxTagsPlaceholder', { max: maxTags })
-          : t('editor.tags.addTagPlaceholder')
+        isTagLimitReached() ? t('editor.tags.maxTagsPlaceholder', { max: maxTags }) : t('editor.tags.addTagPlaceholder')
       "
       [maxLength]="maxTagLength"
       (inputFocus)="onTagInputFocusChange(true)"
@@ -35,11 +33,7 @@
         <ul class="wp-form-tags__suggestions suggestions-list" role="listbox">
           @for (suggestion of suggestions(); track suggestion) {
             <li class="wp-form-tags__suggestion" role="option">
-              <button
-                type="button"
-                class="wp-form-tags__suggestion-button"
-                (click)="selectSuggestion(suggestion)"
-              >
+              <button type="button" class="wp-form-tags__suggestion-button" (click)="selectSuggestion(suggestion)">
                 <span class="wp-form-tags__suggestion-icon modus-icons">tag</span>
                 <span class="wp-form-tags__suggestion-text">{{ suggestion }}</span>
               </button>

@@ -27,13 +27,11 @@ describe('AddItemToBomDialogComponent', () => {
 
   const mockBoms = {
     itemCount: 1,
-    items: [
-      mockedBom
-    ] as BomModel[],
+    items: [mockedBom] as BomModel[],
     pageNumber: 1,
     pageSize: 1,
     totalItems: 1,
-    totalPages: 1
+    totalPages: 1,
   } as Paginated<BomModel>;
 
   const mockProject = { id: 1, name: 'test' };
@@ -64,7 +62,7 @@ describe('AddItemToBomDialogComponent', () => {
     },
     loadAllBoms: (projectId, pageNumber = 1, pageSize = 100) => {
       return of(projectId, pageNumber, pageSize);
-    }
+    },
   };
 
   beforeEach(async () => {
@@ -75,15 +73,15 @@ describe('AddItemToBomDialogComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        TranslocoLocaleModule
+        TranslocoLocaleModule,
       ],
       providers: [
         { provide: FormBuilder, useFactory: () => formBuilder },
         { provide: StateService, useFactory: () => stateServiceStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
       schemas: [NO_ERRORS_SCHEMA],
     });
@@ -120,13 +118,13 @@ describe('AddItemToBomDialogComponent', () => {
     });
 
     it('should update showSpinner to false after subscribing when there is at least one error in isLoadBomsFailure$ or isAddNewBomLinesFailure$', () => {
-      spyOnProperty(stateServiceStub,  'isAddNewBomLinesFailure$').and.returnValue(of(false));
-      spyOnProperty(stateServiceStub,  'isLoadBomsFailure$').and.returnValue(of(true));
+      spyOnProperty(stateServiceStub, 'isAddNewBomLinesFailure$').and.returnValue(of(false));
+      spyOnProperty(stateServiceStub, 'isLoadBomsFailure$').and.returnValue(of(true));
       component.assignToProjectControl?.setValue('Project 2');
-      component.ngOnInit()
-      fixture.detectChanges()
+      component.ngOnInit();
+      fixture.detectChanges();
 
-      expect(component.showSpinner).toBe(false)
+      expect(component.showSpinner).toBe(false);
     });
   });
 

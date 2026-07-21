@@ -58,7 +58,7 @@ export class SplitWindowDrawingComponent implements AfterViewInit, OnDestroy, On
   private readonly takeoffOrchestratorApi = inject(TakeoffOrchestratorApi);
 
   readonly isDrawingCompareAlignmentInProgress = this.drawingCompareApi.isAlignmentInProgress;
-  
+
   isPrimaryDrawingDisabled = false;
 
   private selectedEstimateId: string;

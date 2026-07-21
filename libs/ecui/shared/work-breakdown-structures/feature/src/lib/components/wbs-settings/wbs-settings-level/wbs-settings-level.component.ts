@@ -9,7 +9,7 @@ import { FieldUtils } from '@hcworkspace/ecui/utils-common';
   selector: 'twineworkspace-wbssettingslevel',
   templateUrl: './wbs-settings-level.component.html',
   styleUrls: ['./wbs-settings-level.component.scss'],
-  imports: [TranslocoDirective, TextInputComponent]
+  imports: [TranslocoDirective, TextInputComponent],
 })
 export class WbsSettingsLevelComponent {
   @Input('hierarchyLevel') set setHierarchyLevel(value: HierarchyLevel) {
@@ -30,7 +30,7 @@ export class WbsSettingsLevelComponent {
 
   public consts = WbsCreationComponentConsts;
 
-  constructor(private translation: TranslocoService) { }
+  constructor(private translation: TranslocoService) {}
 
   validateHierarchyLevelKey(): boolean {
     if (
@@ -52,7 +52,7 @@ export class WbsSettingsLevelComponent {
     this.hierarchyLevel.nameLogic.setValueDirect(this.hierarchyLevel.name || '');
 
     const groupedHierarchyLevel = this.hierarchyLevels
-      .filter(hl => hl.name && !(hl.nameLogic.errorCode === 'fieldMustBeFewerChars'))
+      .filter((hl) => hl.name && !(hl.nameLogic.errorCode === 'fieldMustBeFewerChars'))
       .reduce((r, a) => {
         const lower = FieldUtils.toLocaleLowerCase(a.name);
         r[lower] = r[lower] || [];
@@ -60,19 +60,19 @@ export class WbsSettingsLevelComponent {
         return r;
       }, Object.create(null));
 
-    Object.keys(groupedHierarchyLevel).forEach(key => {
+    Object.keys(groupedHierarchyLevel).forEach((key) => {
       const hls = groupedHierarchyLevel[key];
 
       if (hls.length > 1) {
-        const hl = hls.find(hl => hl.id === this.hierarchyLevel.id);
+        const hl = hls.find((hl) => hl.id === this.hierarchyLevel.id);
 
         if (hl && !hl.nameLogic.hasError) {
-          if (hls.filter(hl => hl.nameLogic.hasError).length < hls.length - 1) {
+          if (hls.filter((hl) => hl.nameLogic.hasError).length < hls.length - 1) {
             hl.nameLogic.errorCode = 'wbsHierarchyLevelAlreadyExists';
             this.hasError.emit(true);
           }
         } else {
-          if (hls.filter(hl => hl.nameLogic.hasError).length === hls.length) {
+          if (hls.filter((hl) => hl.nameLogic.hasError).length === hls.length) {
             hls[0].nameLogic.errorCode = '';
             let i = 0;
             for (i = 1; i < hls.length; i++) {
@@ -92,7 +92,11 @@ export class WbsSettingsLevelComponent {
 
   hierarchyLevelNameChanged() {
     if (!this.hierarchyLevel.nameLogic.hasValue) {
-      this.hierarchyLevel.nameLogic.setValueDirect(this.translation.translate<string>('wbs.settingLevel.settingLevelValue', { value: this.hierarchyLevel.levelNumber}));
+      this.hierarchyLevel.nameLogic.setValueDirect(
+        this.translation.translate<string>('wbs.settingLevel.settingLevelValue', {
+          value: this.hierarchyLevel.levelNumber,
+        })
+      );
       this.validateHierarchyLevelBlur();
 
       if (this.hierarchyLevel.nameLogic.hasError) {

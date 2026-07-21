@@ -18,12 +18,10 @@ describe('SysqueTabComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ CommonModule ],
+      imports: [CommonModule],
       declarations: [SysqueTabComponent, MockComponent(DxTabPanelComponent), MockDirective(DxTemplateDirective)],
-      schemas: [ CUSTOM_ELEMENTS_SCHEMA ],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(SysqueTabComponent);

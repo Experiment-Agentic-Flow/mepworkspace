@@ -2,7 +2,17 @@ import { OrderLineResponse, OrderSummaryResponse, Paginated, ProcurementPage } f
 import { Injectable } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
 import { forkJoin, of } from 'rxjs';
-import { catchError, map, switchMap, mergeMap, concatMapTo, withLatestFrom, take, concatMap, filter } from 'rxjs/operators';
+import {
+  catchError,
+  map,
+  switchMap,
+  mergeMap,
+  concatMapTo,
+  withLatestFrom,
+  take,
+  concatMap,
+  filter,
+} from 'rxjs/operators';
 import { OrderService } from '../services/order.service';
 import { TranslocoService } from '@jsverse/transloco';
 import * as OrdersActions from './orders.actions';
@@ -60,7 +70,7 @@ export class OrdersEffects {
             const errors: Object = response.error.errors;
             let reason = errors[Object.keys(errors)[0]][0];
 
-            if(reason.includes('Identifier')) {
+            if (reason.includes('Identifier')) {
               reason = reason.replace('Identifier', 'Catalog Number');
             }
 
@@ -82,29 +92,29 @@ export class OrdersEffects {
   );
 
   deleteOrder$ = createEffect(() =>
-  this.actions$.pipe(
-    ofType(OrdersActions.deleteOrder),
-    switchMap((action) =>
-      this.signalRService.signalRConnected$.pipe(
-        filter((signalRConnected: boolean) => signalRConnected),
-        switchMap(() =>
-          this.orderService.deleteOrder(action.id).pipe(
-            map((response) => {
-              if (response.status === 204) {
-                return OrdersActions.deleteOrderSuccess({ id: action.id });
-              } else {
-                return OrdersActions.deleteOrderFailure();
-              }
-            }),
-            catchError(() => {
-              return of(OrdersActions.deleteOrderFailure());
-            })
+    this.actions$.pipe(
+      ofType(OrdersActions.deleteOrder),
+      switchMap((action) =>
+        this.signalRService.signalRConnected$.pipe(
+          filter((signalRConnected: boolean) => signalRConnected),
+          switchMap(() =>
+            this.orderService.deleteOrder(action.id).pipe(
+              map((response) => {
+                if (response.status === 204) {
+                  return OrdersActions.deleteOrderSuccess({ id: action.id });
+                } else {
+                  return OrdersActions.deleteOrderFailure();
+                }
+              }),
+              catchError(() => {
+                return of(OrdersActions.deleteOrderFailure());
+              })
+            )
           )
         )
       )
     )
-  )
-);
+  );
 
   deleteOrderLine$ = createEffect(() =>
     this.actions$.pipe(
@@ -112,13 +122,13 @@ export class OrdersEffects {
       concatMap((action) => {
         return this.orderService.deleteOrderLine(action.orderLineId).pipe(
           map((response) => {
-            if(response.status !== 204) {
+            if (response.status !== 204) {
               return OrdersActions.deleteOrderLineFailure({ errorMessage: response.body });
             }
 
             return OrdersActions.deleteOrderLineSuccess({ orderLineId: action.orderLineId });
           })
-        )
+        );
       }),
       catchError((error) => {
         return of(OrdersActions.deleteOrderLineFailure({ errorMessage: error }));
@@ -150,7 +160,9 @@ export class OrdersEffects {
       ofType(OrdersActions.loadOrderSummaries),
       concatMap((action) =>
         this.orderService.getOrderSummaries(action.projectId, action.pageNumber, action.pageSize).pipe(
-          map((orderSummaries: ProcurementPage<OrderSummaryResponse>) => OrdersActions.loadOrderSummariesSuccess({ orderSummaries })),
+          map((orderSummaries: ProcurementPage<OrderSummaryResponse>) =>
+            OrdersActions.loadOrderSummariesSuccess({ orderSummaries })
+          ),
           catchError(() => {
             return of(OrdersActions.loadOrderSummariesFailure());
           })
@@ -166,10 +178,10 @@ export class OrdersEffects {
       switchMap(([_, order, orderLines]) => {
         return forkJoin([
           this.orderService.updateOrder(order),
-          this.orderService.updateOrderLine(order.id, orderLines)
+          this.orderService.updateOrderLine(order.id, orderLines),
         ]).pipe(
           map(([updateOrderResponse, updateOrderLineResponse]) => {
-            if(updateOrderResponse.status === 204 && updateOrderLineResponse.missingCount === 0) {
+            if (updateOrderResponse.status === 204 && updateOrderLineResponse.missingCount === 0) {
               return OrdersActions.saveOrderSuccess();
             } else {
               return OrdersActions.saveOrderFailure();
@@ -189,12 +201,12 @@ export class OrdersEffects {
       withLatestFrom(this.ordersFacade.order$, this.ordersFacade.orderLines$),
       switchMap(([action, order, orderLines]) => {
         orderLines = {
-          items: orderLines.items.filter(item => action.orderLineIds.includes(item.id))
+          items: orderLines.items.filter((item) => action.orderLineIds.includes(item.id)),
         } as Paginated<OrderLineResponse>;
 
         return this.orderService.updateOrderLine(order.id, orderLines).pipe(
           map((updateOrderLineResponse) => {
-            if(updateOrderLineResponse.missingCount === 0) {
+            if (updateOrderLineResponse.missingCount === 0) {
               return OrdersActions.saveOrderLinesSuccess();
             } else {
               return OrdersActions.saveOrderLinesFailure();
@@ -203,7 +215,7 @@ export class OrdersEffects {
           catchError(() => {
             return of(OrdersActions.saveOrderLinesFailure());
           })
-        )
+        );
       })
     )
   );
@@ -211,13 +223,13 @@ export class OrdersEffects {
   setResolutionSuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(OrdersActions.setOrderLinesResolution, OrdersActions.setOrderLineResolution),
-      mergeMap(action => {
+      mergeMap((action) => {
         switch (action.type) {
           case OrdersActions.setOrderLinesResolution.type:
             return [OrdersActions.saveOrderLines({ orderLineIds: action.linesIds })];
           case OrdersActions.setOrderLineResolution.type:
             return [OrdersActions.saveOrderLines({ orderLineIds: [action.lineId] })];
-          }
+        }
       })
     )
   );
@@ -225,11 +237,11 @@ export class OrdersEffects {
   sendOrder$ = createEffect(() =>
     this.actions$.pipe(
       ofType(OrdersActions.sendOrder),
-        withLatestFrom(this.ordersFacade.order$),
-        switchMap(([action, order]) => {
-          return this.orderService.sendOrder(order, action.contractorName).pipe(
-            map(() => OrdersActions.sendOrderSuccess()),
-            catchError(() => of(OrdersActions.sendOrderFailure()))
+      withLatestFrom(this.ordersFacade.order$),
+      switchMap(([action, order]) => {
+        return this.orderService.sendOrder(order, action.contractorName).pipe(
+          map(() => OrdersActions.sendOrderSuccess()),
+          catchError(() => of(OrdersActions.sendOrderFailure()))
         );
       })
     )
@@ -249,7 +261,11 @@ export class OrdersEffects {
       switchMap(([action, orderLines]) => {
         let orderLineItem = orderLines.items.find((ol) => ol.id === action.lineId);
         return this.orderService
-          .calculateOrderLineTotalPrice(orderLineItem.requestPricing.unitPrice, orderLineItem.requestPricing.uomQuantity, action.newQuantity)
+          .calculateOrderLineTotalPrice(
+            orderLineItem.requestPricing.unitPrice,
+            orderLineItem.requestPricing.uomQuantity,
+            action.newQuantity
+          )
           .pipe(
             map((response) =>
               OrdersActions.orderLineRecalculateSuccess({

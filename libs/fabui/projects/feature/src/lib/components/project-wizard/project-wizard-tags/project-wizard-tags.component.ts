@@ -20,9 +20,7 @@ import { debounceTime, distinctUntilChanged, map, startWith } from 'rxjs';
 import { featureScopeFactory } from '../../../transloco.scope';
 import { Project } from '@hcworkspace/fabui/projects/models';
 
-import {
-  FabuiModusWcText,
-} from '@hcworkspace/fabui/shared/common/ui';
+import { FabuiModusWcText } from '@hcworkspace/fabui/shared/common/ui';
 
 type TagsFormGroup = FormGroup<{
   tag: FormControl<string>;

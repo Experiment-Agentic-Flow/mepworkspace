@@ -29,17 +29,15 @@ describe('CreatePopoverMenuComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      providers: [   { provide: TranslocoService, useFactory: () => translocoServiceStub },
-        provideZoneChangeDetection()
-      ],
+      providers: [{ provide: TranslocoService, useFactory: () => translocoServiceStub }, provideZoneChangeDetection()],
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
-        }), 
+          },
+        }),
         TranslocoLocaleModule,
         CreatePopoverMenuComponent,
       ],
@@ -57,39 +55,38 @@ describe('CreatePopoverMenuComponent', () => {
   });
 
   describe('clickInside and clickout', () => {
-    it('should not call onOutsideClick if clickInside is called in between clickout', ()=>{
+    it('should not call onOutsideClick if clickInside is called in between clickout', () => {
       const spy_onOutsideClick = jest.spyOn(component.onOutsideClick, 'emit');
 
       component.clickout();
       component.clickInside();
       component.clickout();
-      
+
       expect(spy_onOutsideClick).not.toHaveBeenCalled();
     });
 
-    it('should call onOutsideClick if clickout is called twice', ()=>{
+    it('should call onOutsideClick if clickout is called twice', () => {
       const spy_onOutsideClick = jest.spyOn(component.onOutsideClick, 'emit');
 
       component.clickout();
       component.clickout();
-      
+
       expect(spy_onOutsideClick).toHaveBeenCalled();
     });
 
-    
-    it('should call onOutsideClick if clickInside is called and clickout is called twice', ()=>{
+    it('should call onOutsideClick if clickInside is called and clickout is called twice', () => {
       const spy_onOutsideClick = jest.spyOn(component.onOutsideClick, 'emit');
 
       component.clickInside();
       component.clickout();
       component.clickout();
-      
+
       expect(spy_onOutsideClick).toHaveBeenCalled();
     });
   });
 
   describe('openAddStandardDialog', () => {
-    it('should trigger onAddStandardClick and onOutsideClick', ()=>{
+    it('should trigger onAddStandardClick and onOutsideClick', () => {
       const spy_onAddStandardClick = jest.spyOn(component.onAddStandardClick, 'emit');
       const spy_onOutsideClick = jest.spyOn(component.onOutsideClick, 'emit');
 
@@ -101,12 +98,12 @@ describe('CreatePopoverMenuComponent', () => {
   });
 
   describe('openAddPressureDialog', () => {
-    it('should trigger onAddPressureClick and onOutsideClick', ()=>{
+    it('should trigger onAddPressureClick and onOutsideClick', () => {
       const spy_onAddPressureClick = jest.spyOn(component.onAddPressureClick, 'emit');
       const spy_onOutsideClick = jest.spyOn(component.onOutsideClick, 'emit');
 
       component.openAddPressureDialog();
-      
+
       expect(spy_onAddPressureClick).toHaveBeenCalled();
       expect(spy_onOutsideClick).toHaveBeenCalled();
     });

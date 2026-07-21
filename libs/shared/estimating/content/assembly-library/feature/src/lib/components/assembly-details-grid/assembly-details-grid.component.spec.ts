@@ -91,7 +91,7 @@ describe('AssemblyDetailsGridComponent', () => {
         { provide: AssembliesFacade, useValue: assembliesFacade },
         { provide: MEPGridHelperService, useValue: mepGridHelperService },
         { provide: AssemblyDetailsGridColumnDefinition, useValue: assemblyDetailsGridColumnDefinitionMock },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
     TestBed.overrideComponent(AssemblyDetailsGridComponent, {

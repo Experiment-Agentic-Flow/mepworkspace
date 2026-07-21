@@ -55,7 +55,7 @@ describe('ProjectsComponent', () => {
       providers: [
         { provide: SxmobileProjectsFacade, useValue: projectsFacade },
         { provide: SxmobileQuickListFacade, useValue: quickListFacade },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();

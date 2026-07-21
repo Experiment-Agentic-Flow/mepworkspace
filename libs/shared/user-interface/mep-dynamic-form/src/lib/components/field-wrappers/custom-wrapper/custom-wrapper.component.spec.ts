@@ -8,13 +8,9 @@ describe('CustomFieldWrapperComponent', () => {
   let fixture: ComponentFixture<CustomFieldWrapperComponent>;
 
   beforeEach(() => {
-     TestBed.configureTestingModule({
-      declarations: [
-        CustomFieldWrapperComponent,
-      ],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+    TestBed.configureTestingModule({
+      declarations: [CustomFieldWrapperComponent],
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(CustomFieldWrapperComponent);
@@ -28,13 +24,13 @@ describe('CustomFieldWrapperComponent', () => {
 
   describe('Custom Wrapper Label', () => {
     it('should set the label text to the value in the props label fields on the base class', () => {
-      jest.spyOn(component, "props",'get').mockReturnValue({
-        label: "test label"
+      jest.spyOn(component, 'props', 'get').mockReturnValue({
+        label: 'test label',
       });
       fixture.detectChanges();
       const label = fixture.debugElement.query(By.css('.theme-input-label'));
 
-      expect(label.nativeElement.textContent.trim()).toEqual("test label");
+      expect(label.nativeElement.textContent.trim()).toEqual('test label');
     });
   });
 });

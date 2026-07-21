@@ -1,4 +1,4 @@
-import { ScheduleCategory } from "./schedule-category";
+import { ScheduleCategory } from './schedule-category';
 
 export interface TranslatedCategory {
   key: ScheduleCategory;

@@ -13,9 +13,7 @@ describe('CategorySelectorComponent', () => {
     jest.clearAllMocks();
     TestBed.configureTestingModule({
       declarations: [CategorySelectorComponent, MockComponent(DxScrollViewComponent)],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   }));
 

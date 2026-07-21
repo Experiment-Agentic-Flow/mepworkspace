@@ -31,8 +31,8 @@ describe('ScalesService', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [
@@ -468,59 +468,59 @@ describe('ScalesService', () => {
 
   describe('filter by uom', () => {
     const testScalesSortMock = <any[]>[
-    {
-      name: 'Name C',
-      screenLength: 1,
-      screenUnitType: 'Centimeters',
-      drawingLength: 3,
-      drawingUnitType: 'Meters',
-      drawingUoM: { isMetric: true },
-    },
-    {
-      name: 'Name B',
-      screenLength: 4,
-      screenUnitType: 'Inches',
-      drawingLength: 4,
-      drawingUnitType: 'Meters',
-      drawingUoM: { isMetric: true },
-    },
-    {
-      name: 'Name A',
-      screenLength: 3,
-      screenUnitType: 'Centimeters',
-      drawingLength: 2,
-      drawingUnitType: 'Feet',
-      drawingUoM: { isMetric: false },
-    },
-    {
-      name: 'Name D',
-      screenLength: 2,
-      screenUnitType: 'Inches',
-      drawingLength: 1,
-      drawingUnitType: 'Feet',
-      drawingUoM: { isMetric: false },
-    },
+      {
+        name: 'Name C',
+        screenLength: 1,
+        screenUnitType: 'Centimeters',
+        drawingLength: 3,
+        drawingUnitType: 'Meters',
+        drawingUoM: { isMetric: true },
+      },
+      {
+        name: 'Name B',
+        screenLength: 4,
+        screenUnitType: 'Inches',
+        drawingLength: 4,
+        drawingUnitType: 'Meters',
+        drawingUoM: { isMetric: true },
+      },
+      {
+        name: 'Name A',
+        screenLength: 3,
+        screenUnitType: 'Centimeters',
+        drawingLength: 2,
+        drawingUnitType: 'Feet',
+        drawingUoM: { isMetric: false },
+      },
+      {
+        name: 'Name D',
+        screenLength: 2,
+        screenUnitType: 'Inches',
+        drawingLength: 1,
+        drawingUnitType: 'Feet',
+        drawingUoM: { isMetric: false },
+      },
     ];
 
     const testCalibratedScalesMock = <any[]>[
-    {
-      name: 'Calibrated 1',
-      screenLength: 1,
-      screenUnitType: 'Centimeters',
-      drawingLength: 3,
-      drawingUnitType: 'Feet',
-      drawingUoM: { isMetric: false },
-      scaleType: ScaleType.Calibrated,
-    },
-    {
-      name: 'Calibrated 2',
-      screenLength: 4,
-      screenUnitType: 'Inches',
-      drawingLength: 4,
-      drawingUnitType: 'Meters',
-      drawingUoM: { isMetric: true },
-      scaleType: ScaleType.Calibrated,
-    },
+      {
+        name: 'Calibrated 1',
+        screenLength: 1,
+        screenUnitType: 'Centimeters',
+        drawingLength: 3,
+        drawingUnitType: 'Feet',
+        drawingUoM: { isMetric: false },
+        scaleType: ScaleType.Calibrated,
+      },
+      {
+        name: 'Calibrated 2',
+        screenLength: 4,
+        screenUnitType: 'Inches',
+        drawingLength: 4,
+        drawingUnitType: 'Meters',
+        drawingUoM: { isMetric: true },
+        scaleType: ScaleType.Calibrated,
+      },
     ];
 
     beforeEach(() => {
@@ -533,7 +533,7 @@ describe('ScalesService', () => {
       stateServiceStub.isMetric$ = of(true);
       stateServiceStub.selectedDrawing$ = of(<any>{
         scaleId: '132558',
-        scale: <any>{ id: '132558', name: 'scale-1', drawingUnitType: "Meters", scaleType: ScaleType.NoScale },
+        scale: <any>{ id: '132558', name: 'scale-1', drawingUnitType: 'Meters', scaleType: ScaleType.NoScale },
       });
 
       const subject = TestBed.inject(ScalesService);
@@ -556,7 +556,7 @@ describe('ScalesService', () => {
       stateServiceStub.isMetric$ = of(false);
       stateServiceStub.selectedDrawing$ = of(<any>{
         scaleId: '132558',
-        scale: <any>{ id: '132558', name: 'scale-1', drawingUnitType: "Inches", scaleType: ScaleType.NoScale },
+        scale: <any>{ id: '132558', name: 'scale-1', drawingUnitType: 'Inches', scaleType: ScaleType.NoScale },
       });
 
       const subject = TestBed.inject(ScalesService);

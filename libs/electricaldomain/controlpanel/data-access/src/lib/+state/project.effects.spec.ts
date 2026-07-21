@@ -11,7 +11,6 @@ import { CreateEventService } from '../services/createevents.services';
 import { ViewProjectService } from '../services/viewproject.services';
 import { ProjectFacade } from './project.facade';
 
-
 describe('ProjectEffects', () => {
   let actions$: Observable<Action> = of();
   let effects: ProjectEffects;
@@ -19,25 +18,26 @@ describe('ProjectEffects', () => {
   let viewProjectService: jest.Mocked<ViewProjectService>;
   let projectFacade: ProjectFacade;
 
-  const projectFacadeStub: ProjectFacade = <any>{  
-    projectId$: "",
-    supplyId$: "",
-    supply$: {}
+  const projectFacadeStub: ProjectFacade = <any>{
+    projectId$: '',
+    supplyId$: '',
+    supply$: {},
   };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientModule],
-      providers: [provideMockActions(() => actions$), 
-                 provideMockStore(), 
-                 ControlPanelDataAccessConfig,        
-                 {
-                  provide: ProjectFacade,
-                  useFactory: () => projectFacadeStub
-                 },
-                 { provide: CreateEventService, useValue: {getSupplyOptions : jest.fn()}},
-                 { provide: ViewProjectService, useValue: {getSupplyOptions : jest.fn()}},
-                 ProjectEffects
+      providers: [
+        provideMockActions(() => actions$),
+        provideMockStore(),
+        ControlPanelDataAccessConfig,
+        {
+          provide: ProjectFacade,
+          useFactory: () => projectFacadeStub,
+        },
+        { provide: CreateEventService, useValue: { getSupplyOptions: jest.fn() } },
+        { provide: ViewProjectService, useValue: { getSupplyOptions: jest.fn() } },
+        ProjectEffects,
       ],
     });
 
@@ -45,18 +45,11 @@ describe('ProjectEffects', () => {
     viewProjectService = TestBed.inject(ViewProjectService) as jest.Mocked<ViewProjectService>;
     projectFacade = TestBed.inject(ProjectFacade) as ProjectFacade;
     effects = TestBed.inject(ProjectEffects);
-  })
+  });
 
   describe('getSupplyOptions$', () => {
-    it('should work', () => {
-
-
-    });
+    it('should work', () => {});
   });
 
-  it('should fail and return an action with the error', () => {
-    
-  });
-
-
+  it('should fail and return an action with the error', () => {});
 });

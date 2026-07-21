@@ -9,12 +9,10 @@ describe('EstimateWbsItemRowComponent', () => {
   let component: EstimateWbsItemRowComponent;
   let fixture: ComponentFixture<EstimateWbsItemRowComponent>;
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [EstimateWbsItemRowComponent],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 
@@ -22,8 +20,8 @@ describe('EstimateWbsItemRowComponent', () => {
     fixture = TestBed.createComponent(EstimateWbsItemRowComponent);
     component = fixture.componentInstance;
     component.wbs = new BrowserListWbsItem();
-    component.wbs.code = "2000";
-    component.wbs.wbsItemDto.name = "Concrete Materials";
+    component.wbs.code = '2000';
+    component.wbs.wbsItemDto.name = 'Concrete Materials';
     fixture.detectChanges();
     component.setWbs = undefined;
     fixture.detectChanges();
@@ -31,14 +29,19 @@ describe('EstimateWbsItemRowComponent', () => {
   });
 
   describe('component creation', () => {
-    it('should create', () => { // COVERAGE_ONLY
+    it('should create', () => {
+      // COVERAGE_ONLY
       expect(component).toBeTruthy();
     });
   });
 
   describe('onKeyPressWbsRowControl', () => {
     it('should not call preventDefault when disabled', () => {
-      const event = { key: KeyboardEventKey.Space, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
+      const event = {
+        key: KeyboardEventKey.Space,
+        preventDefault: () => {},
+        stopPropagation: () => {},
+      } as KeyboardEvent;
       const spy = jest.spyOn(event, 'preventDefault');
       component.disabled = true;
       component.onKeyPressWbsRowControl(event);
@@ -46,7 +49,11 @@ describe('EstimateWbsItemRowComponent', () => {
     });
 
     it('should prevent default and stop propagation when Space is pressed', () => {
-      const event = { key: KeyboardEventKey.Space, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
+      const event = {
+        key: KeyboardEventKey.Space,
+        preventDefault: () => {},
+        stopPropagation: () => {},
+      } as KeyboardEvent;
       jest.spyOn(event, 'preventDefault');
       jest.spyOn(event, 'stopPropagation');
       component.onKeyPressWbsRowControl(event);
@@ -55,7 +62,11 @@ describe('EstimateWbsItemRowComponent', () => {
     });
 
     it('should not prevent default or stop propagation when Enter is pressed', () => {
-      const event = { key: KeyboardEventKey.Enter, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
+      const event = {
+        key: KeyboardEventKey.Enter,
+        preventDefault: () => {},
+        stopPropagation: () => {},
+      } as KeyboardEvent;
       jest.spyOn(event, 'preventDefault');
       jest.spyOn(event, 'stopPropagation');
       component.onKeyPressWbsRowControl(event);
@@ -65,7 +76,6 @@ describe('EstimateWbsItemRowComponent', () => {
   });
 
   describe('onExpandOrCollapseClick', () => {
-
     it('should not call onExpandOrCollapseClick when disabled', () => {
       component.disabled = true;
       component.wbs = new BrowserListWbsItem();
@@ -80,11 +90,10 @@ describe('EstimateWbsItemRowComponent', () => {
       component.wbs.isExpanded = false;
       component.onExpandOrCollapseClick();
       expect(component.wbs.isExpanded).toBe(true);
-    });    
+    });
   });
 
   describe('onKeyupExpandOrCollapse', () => {
-
     it('should not call onExpandOrCollapseClick when disabled', () => {
       const spy = jest.spyOn(component, 'onExpandOrCollapseClick');
       component.disabled = true;
@@ -92,7 +101,8 @@ describe('EstimateWbsItemRowComponent', () => {
       expect(spy).not.toHaveBeenCalled();
     });
 
-    it('should toggle expansion when Space or Enter is pressed', () => { // COVERAGE_ONLY
+    it('should toggle expansion when Space or Enter is pressed', () => {
+      // COVERAGE_ONLY
       component.onKeyupExpandOrCollapse({ key: KeyboardEventKey.ArrowUp } as KeyboardEvent);
       component.onExpandOrCollapseClick();
       fixture.detectChanges();
@@ -135,23 +145,22 @@ describe('EstimateWbsItemRowComponent', () => {
 
     it('should ignore rowClicked when disabled', () => {
       const spy = jest.spyOn(component.wbsItemClicked, 'emit');
-      
+
       component.disabled = true;
       component.rowClicked();
       expect(spy).not.toHaveBeenCalled();
-  
+
       component.disabled = false;
       component.rowClicked();
       expect(spy).toHaveBeenCalled();
-    });    
+    });
   });
 
   describe('onKeyupRowClicked', () => {
-
     it('should not call rowClicked when disabled', () => {
       const spy = jest.spyOn(component, 'rowClicked');
       component.disabled = true;
-      component.onKeyupRowClicked({ key: KeyboardEventKey.Space  } as KeyboardEvent);
+      component.onKeyupRowClicked({ key: KeyboardEventKey.Space } as KeyboardEvent);
       expect(spy).not.toHaveBeenCalled();
     });
 
@@ -172,7 +181,6 @@ describe('EstimateWbsItemRowComponent', () => {
       component.onKeyupRowClicked({ key: KeyboardEventKey.Space } as KeyboardEvent);
       expect(spy).toHaveBeenCalledTimes(1);
     });
-    
   });
 
   describe('rowDoubleClicked', () => {
@@ -201,16 +209,15 @@ describe('EstimateWbsItemRowComponent', () => {
 
     it('should ignore rowDoubleClicked when disabled', () => {
       const spy = jest.spyOn(component.wbsItemDoubleClicked, 'emit');
-      
+
       component.disabled = true;
       component.rowDoubleClicked();
       expect(spy).not.toHaveBeenCalled();
-  
+
       component.disabled = false;
       component.rowDoubleClicked();
       expect(spy).toHaveBeenCalled();
     });
-
   });
 
   describe('setWbs', () => {
@@ -253,7 +260,8 @@ describe('EstimateWbsItemRowComponent', () => {
   });
 
   describe('getRowBackroundColor', () => {
-    it('should use the current hover and focus state when resolving the row color', () => { // COVERAGE_ONLY
+    it('should use the current hover and focus state when resolving the row color', () => {
+      // COVERAGE_ONLY
       component.focused = true;
       component.hovered = false;
       component.getRowBackroundColor();

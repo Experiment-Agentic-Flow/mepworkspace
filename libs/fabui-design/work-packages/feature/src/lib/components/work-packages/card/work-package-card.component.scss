@@ -459,8 +459,7 @@
   border-left: 3px solid var(--project-color, #6a6e79);
   border-radius: var(--fab-radius-lg, 0.5rem);
   box-shadow: none;
-  transition:
-    box-shadow var(--fab-motion-duration-panel, 200ms) var(--fab-motion-ease-standard, ease-out);
+  transition: box-shadow var(--fab-motion-duration-panel, 200ms) var(--fab-motion-ease-standard, ease-out);
 
   &:hover {
     box-shadow: var(--fab-shadow-card-hover);
@@ -733,7 +732,11 @@
     }
 
     &.is-editing {
-      background-color: color-mix(in srgb, var(--modus-wc-color-primary, #0063a3) 6%, var(--fab-color-surface-primary, #fff));
+      background-color: color-mix(
+        in srgb,
+        var(--modus-wc-color-primary, #0063a3) 6%,
+        var(--fab-color-surface-primary, #fff)
+      );
       border-color: var(--modus-wc-color-primary, #0063a3);
       box-shadow: 0 0 0 1px color-mix(in srgb, var(--modus-wc-color-primary, #0063a3) 20%, transparent);
     }

@@ -1,8 +1,8 @@
-import { Injectable } from "@angular/core";
-import { OrdersFacade } from "@hcworkspace/sxui/orders/data-access";
+import { Injectable } from '@angular/core';
+import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class QuotesOrdersService {
   constructor(private ordersFacade: OrdersFacade) {}

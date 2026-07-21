@@ -37,7 +37,7 @@ export class MepDialogService {
     return { afterClosed$: this.showDialog(options).afterClosed$.pipe(map((r) => r === MEPDialogResult.Primary)) };
   }
 
-   customDialogWithMultipleResults(options: MEPDialogOptions) {
+  customDialogWithMultipleResults(options: MEPDialogOptions) {
     const dontShowAgain = localStorage.getItem(options.doNotShowAgainOptions?.key) === 'true';
     if (dontShowAgain) {
       return {
@@ -55,27 +55,37 @@ export class MepDialogService {
       return { afterClosed$: this.showDialog(options).afterClosed$.pipe(map((r) => r === MEPDialogResult.Primary)) };
     }
     const mepDialogOptions = this.translateDialogOptions(defaultDeleteConfirmationDialog);
-    return { afterClosed$: this.showDialog(mepDialogOptions).afterClosed$.pipe(map((r) => r === MEPDialogResult.Primary)) };
+    return {
+      afterClosed$: this.showDialog(mepDialogOptions).afterClosed$.pipe(map((r) => r === MEPDialogResult.Primary)),
+    };
   }
 
   quitEditingConfirmation() {
     const mepDialogOptions = this.translateDialogOptions(defaultQuitEditingConfirmationDialog);
-    return { afterClosed$: this.showDialog(mepDialogOptions).afterClosed$.pipe(map((r) => r === MEPDialogResult.Primary)) };
+    return {
+      afterClosed$: this.showDialog(mepDialogOptions).afterClosed$.pipe(map((r) => r === MEPDialogResult.Primary)),
+    };
   }
 
   quitCreatingConfirmation() {
     const mepDialogOptions = this.translateDialogOptions(defaultQuitCreatingConfirmationDialog);
-    return { afterClosed$: this.showDialog(mepDialogOptions).afterClosed$.pipe(map((r) => r === MEPDialogResult.Primary)) };
+    return {
+      afterClosed$: this.showDialog(mepDialogOptions).afterClosed$.pipe(map((r) => r === MEPDialogResult.Primary)),
+    };
   }
 
   cancelWarningConfirmation() {
     const mepDialogOptions = this.translateDialogOptions(defaultCancelWarningConfirmationDialog);
-    return { afterClosed$: this.showDialog(mepDialogOptions).afterClosed$.pipe(map((r) => r === MEPDialogResult.Primary)) };
+    return {
+      afterClosed$: this.showDialog(mepDialogOptions).afterClosed$.pipe(map((r) => r === MEPDialogResult.Primary)),
+    };
   }
 
   discardChangesConfirmation() {
     const mepDialogOptions = this.translateDialogOptions(defaultDiscardChangesConfirmationDialog);
-    return { afterClosed$: this.showDialog(mepDialogOptions).afterClosed$.pipe(map((r) => r === MEPDialogResult.Primary)) };
+    return {
+      afterClosed$: this.showDialog(mepDialogOptions).afterClosed$.pipe(map((r) => r === MEPDialogResult.Primary)),
+    };
   }
 
   private showDialog(dialogOptions: MEPDialogOptions): {

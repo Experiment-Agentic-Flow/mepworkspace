@@ -12,6 +12,6 @@
   ],
   "compilerOptions": {
     "target": "es2020",
-    "types": ["jest"],
+    "types": ["jest"]
   }
 }

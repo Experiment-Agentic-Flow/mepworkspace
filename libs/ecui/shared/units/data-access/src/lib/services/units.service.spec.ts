@@ -16,9 +16,7 @@ describe(UnitService.name, () => {
 
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [
-        { provide: UnitConfig, useValue: { unitURI: apiUrl } }
-      ]
+      providers: [{ provide: UnitConfig, useValue: { unitURI: apiUrl } }],
     });
 
     service = TestBed.inject(UnitService);
@@ -32,7 +30,8 @@ describe(UnitService.name, () => {
   });
 
   describe('component creation', () => {
-    it('should be created', () => { // COVERAGE_ONLY
+    it('should be created', () => {
+      // COVERAGE_ONLY
       expect(service).toBeTruthy();
     });
   });
@@ -41,7 +40,7 @@ describe(UnitService.name, () => {
     it('should fetch units metadata with default language header when no languageId is stored', () => {
       const mockResponse: UnitOfMeasureAndMetadata = new UnitOfMeasureAndMetadata();
 
-      service.getUnitsMetaData().subscribe(result => {
+      service.getUnitsMetaData().subscribe((result) => {
         expect(result).toEqual(mockResponse);
       });
 
@@ -56,7 +55,7 @@ describe(UnitService.name, () => {
       localStorage.setItem('languageId', 'fr-FR');
       const mockResponse: UnitOfMeasureAndMetadata = new UnitOfMeasureAndMetadata();
 
-      service.getUnitsMetaData().subscribe(result => {
+      service.getUnitsMetaData().subscribe((result) => {
         expect(result).toEqual(mockResponse);
       });
 
@@ -86,7 +85,7 @@ describe(UnitService.name, () => {
     it('should POST unit to the correct endpoint when adding a new unit', () => {
       const mockUnit: UnitDto = { id: '123', name: 'Test Unit' } as UnitDto;
 
-      service.add<UnitDto>(mockUnit).subscribe(result => {
+      service.add<UnitDto>(mockUnit).subscribe((result) => {
         expect(result).toEqual(mockUnit);
       });
 
@@ -105,7 +104,7 @@ describe(UnitService.name, () => {
       mockPatch.items = [{ op: 'replace', path: '/name', value: 'Updated Unit' }];
       const mockResponse: UnitDto = { id: unitId, name: 'Updated Unit' } as UnitDto;
 
-      service.update<UnitDto>(unitId, mockPatch).subscribe(result => {
+      service.update<UnitDto>(unitId, mockPatch).subscribe((result) => {
         expect(result).toEqual(mockResponse);
       });
 
@@ -121,7 +120,7 @@ describe(UnitService.name, () => {
     it('should DELETE unit at the correct endpoint when given a valid unit id', () => {
       const unitId = '123';
 
-      service.delete(unitId).subscribe(result => {
+      service.delete(unitId).subscribe((result) => {
         expect(result).toBe(true);
       });
 
@@ -137,7 +136,7 @@ describe(UnitService.name, () => {
       const unitId = '123';
       const mockResponse: UnitDto = { id: unitId, name: 'Restored Unit' } as UnitDto;
 
-      service.restore(unitId).subscribe(result => {
+      service.restore(unitId).subscribe((result) => {
         expect(result).toEqual(mockResponse);
       });
 

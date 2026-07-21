@@ -3,13 +3,13 @@ import { CommonModule } from '@angular/common';
 import { FormulaEngineConfig } from './config/formula-engine.config';
 
 @NgModule({
-  imports: [CommonModule]
+  imports: [CommonModule],
 })
 export class SharedFormulaEngineDataAccessModule {
   static forRoot(config: FormulaEngineConfig): ModuleWithProviders<SharedFormulaEngineDataAccessModule> {
     return {
       ngModule: SharedFormulaEngineDataAccessModule,
-      providers: [{ provide: FormulaEngineConfig, useValue: config }]
+      providers: [{ provide: FormulaEngineConfig, useValue: config }],
     };
   }
 }

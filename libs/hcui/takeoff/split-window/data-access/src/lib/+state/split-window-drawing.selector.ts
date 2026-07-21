@@ -7,6 +7,9 @@ const getIsWindowDrawingDetached = createSelector(getWindowDrawingState, (state)
 
 const getActiveTakeoff = createSelector(getWindowDrawingState, (state) => state.activeTakeoff);
 
-const getIsTwoStageCommit = createSelector(getWindowDrawingState, (state) => state.activeTakeoff?.isTwoStageCommit ?? false);
+const getIsTwoStageCommit = createSelector(
+  getWindowDrawingState,
+  (state) => state.activeTakeoff?.isTwoStageCommit ?? false
+);
 
 export const windowDrawingQuery = { getIsWindowDrawingDetached, getActiveTakeoff, getIsTwoStageCommit };

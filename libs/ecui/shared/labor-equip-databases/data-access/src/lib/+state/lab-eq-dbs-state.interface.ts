@@ -14,7 +14,7 @@ export interface LabEqDbsState {
   createdDb?: LabEqDbDto;
   createdDbId?: string | number;
   updatedDb?: LabEqDbDto;
-  updatedError?: { LabEqDb: LabEqDbDto, error: string };
+  updatedError?: { LabEqDb: LabEqDbDto; error: string };
   duplicatedId?: string;
   duplicated?: LabEqDbDto;
   restoredLabEqDb?: LabEqDbDto;
@@ -26,7 +26,7 @@ export interface LabEqDbsState {
   createdTradeId?: string | number;
   errorOnTrades?: any;
   updatedTrade: LabEqTradeDto;
-  updatedTradeError?: { LabEqTrade: LabEqTradeDto, error: string };
+  updatedTradeError?: { LabEqTrade: LabEqTradeDto; error: string };
   deletedTradeId: string;
   /** CREW */
   crewList: LabEqCrewDto[];
@@ -35,16 +35,16 @@ export interface LabEqDbsState {
   createdCrew?: LabEqCrewDto;
   createdCrewId?: string | number;
   updatedCrew?: LabEqCrewDto;
-  updatedCrewError?: { LabEqCrew: LabEqCrewDto, error: string };
+  updatedCrewError?: { LabEqCrew: LabEqCrewDto; error: string };
   deletedCrewId?: string;
   //BlendedRateTable
-  blendedRateTable:LabEqBlendedRateTableDto[];
-  blendedRateTablesLoaded:boolean;
-  createdBlendedRateTable:LabEqBlendedRateTableDto;
-  createdBlendedRateTableId?:string;
+  blendedRateTable: LabEqBlendedRateTableDto[];
+  blendedRateTablesLoaded: boolean;
+  createdBlendedRateTable: LabEqBlendedRateTableDto;
+  createdBlendedRateTableId?: string;
   errorOnBlendedRateTable?: any;
   updatedBlendedRateTable: LabEqBlendedRateTableDto;
-  updatedBlendedRateTableError?: { LabEqBlendedRateTable: LabEqBlendedRateTableDto, error: string };
+  updatedBlendedRateTableError?: { LabEqBlendedRateTable: LabEqBlendedRateTableDto; error: string };
   deletedBlendedRateTableId?: string;
   /** RATETABLE */
   rateTablesList: LabEqRateTableDto[];
@@ -54,7 +54,7 @@ export interface LabEqDbsState {
   createdRateTableId?: string | number;
   updatedRateTable?: LabEqRateTableDto;
   updatedRateTableColumnFields?: LabEqRateTableDto;
-  updatedRateTableError?: { LabEqRateTable: LabEqRateTableDto, error: string };
+  updatedRateTableError?: { LabEqRateTable: LabEqRateTableDto; error: string };
   deletedRateTableId?: string;
 
   /** RATETABLEMEMBERS */
@@ -64,6 +64,6 @@ export interface LabEqDbsState {
   createdRateTableMember?: LabEqRateTableMemberDto;
   createdRateTableMemberId?: string | number;
   updatedRateTableMember?: LabEqRateTableMemberDto;
-  updatedRateTableMemberError?: { LabEqRateTableMember: LabEqRateTableMemberDto, error: string };
+  updatedRateTableMemberError?: { LabEqRateTableMember: LabEqRateTableMemberDto; error: string };
   deletedRateTableMemberId?: string;
 }

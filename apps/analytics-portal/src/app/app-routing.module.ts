@@ -1,20 +1,20 @@
 /*
-* Copyright © 2021, Trimble Inc.
-* All rights reserved.
-*
-* The entire contents of this file is protected by U.S. and
-* International Copyright Laws. Unauthorized reproduction,
-* reverse-engineering, and distribution of all or any portion of
-* the code contained in this file is strictly prohibited and may
-* result in severe civil and criminal penalties and will be
-* prosecuted to the maximum extent possible under the law.
-*
-* CONFIDENTIALITY
-*
-* This source code and all resulting intermediate files, as well as the
-* application design, are confidential and proprietary trade secrets of
-* Trimble Inc.
-*/
+ * Copyright © 2021, Trimble Inc.
+ * All rights reserved.
+ *
+ * The entire contents of this file is protected by U.S. and
+ * International Copyright Laws. Unauthorized reproduction,
+ * reverse-engineering, and distribution of all or any portion of
+ * the code contained in this file is strictly prohibited and may
+ * result in severe civil and criminal penalties and will be
+ * prosecuted to the maximum extent possible under the law.
+ *
+ * CONFIDENTIALITY
+ *
+ * This source code and all resulting intermediate files, as well as the
+ * application design, are confidential and proprietary trade secrets of
+ * Trimble Inc.
+ */
 
 import { NgModule } from '@angular/core';
 import { Routes, RouterModule } from '@angular/router';
@@ -38,25 +38,25 @@ const routes: Routes = [
   { path: 'login', component: LoginComponent },
   { path: 'terms', component: TermsComponent },
   { path: 'home', component: HomeComponent, canActivate: [AuthenticationGuard] },
-  { path: 'reports', component: TabbedReportsComponent,
+  {
+    path: 'reports',
+    component: TabbedReportsComponent,
     canActivate: [AuthenticationGuard],
-    children:[{path: ':tab', component: TabbedReportsComponent}]
+    children: [{ path: ':tab', component: TabbedReportsComponent }],
   },
-  { path: 'contractor/:name', component: ContractorReportsComponent
-  },
+  { path: 'contractor/:name', component: ContractorReportsComponent },
   { path: 'help', component: HelpComponent, canActivate: [AuthenticationGuard] },
   { path: 'tos', component: TermsComponent, canActivate: [AuthenticationGuard] },
-  { path: 'alerts', component: AlertsComponent, canActivate: [AuthenticationGuard]},
+  { path: 'alerts', component: AlertsComponent, canActivate: [AuthenticationGuard] },
 
   //legacy routes
-  { path: 'need-help-buffer', redirectTo: '/help'},
+  { path: 'need-help-buffer', redirectTo: '/help' },
 
-  { path: '**', component: PageNotFoundComponent, canActivate: [AuthenticationGuard] }
+  { path: '**', component: PageNotFoundComponent, canActivate: [AuthenticationGuard] },
 ];
 
 @NgModule({
   imports: [RouterModule.forRoot(routes, {})],
-  exports: [RouterModule]
+  exports: [RouterModule],
 })
-
-export class AppRoutingModule { }
+export class AppRoutingModule {}

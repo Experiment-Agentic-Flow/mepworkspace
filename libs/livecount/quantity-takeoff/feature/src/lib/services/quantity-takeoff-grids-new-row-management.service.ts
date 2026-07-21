@@ -125,7 +125,7 @@ export class QuantityTakeoffGridsNewRowManagementService {
     this.sharedGraphicalTakeoffApi.cancelRun(true);
 
     // Clear local annotation groups array
-    // Note: Pending annotation groups remain in state until API confirms save success 
+    // Note: Pending annotation groups remain in state until API confirms save success
     this.annotationGroups = [];
 
     this.newRowGridInstance.saveEditData();

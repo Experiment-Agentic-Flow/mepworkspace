@@ -110,9 +110,7 @@ describe('WpFormDetailsComponent', () => {
   });
 
   it('should update picklists signal when picklist$ emits named data', () => {
-    picklistSubject.next([
-      { name: 'workpackageStatus', items: [{ value: 'Draft', label: 'Draft' }] } as any,
-    ]);
+    picklistSubject.next([{ name: 'workpackageStatus', items: [{ value: 'Draft', label: 'Draft' }] } as any]);
     expect(subject.picklists()['workpackagestatus']).toHaveLength(1);
   });
 
@@ -130,23 +128,30 @@ describe('WpFormDetailsComponent', () => {
   });
 
   it('should include items in statusOptions when picklist has entries', () => {
-    picklistSubject.next([{
-      name: 'workpackageStatus',
-      items: [
-        { value: 'Draft', label: 'Draft' },
-        { value: 'Ready', label: null },
-      ],
-    } as any]);
+    picklistSubject.next([
+      {
+        name: 'workpackageStatus',
+        items: [
+          { value: 'Draft', label: 'Draft' },
+          { value: 'Ready', label: null },
+        ],
+      } as any,
+    ]);
     const options = subject.statusOptions();
     expect(options.some((o) => o.value === 'Draft')).toBe(true);
     expect(options.some((o) => o.value === 'Ready' && o.label === 'Ready')).toBe(true);
   });
 
   it('should skip items with empty or null value in buildOptions', () => {
-    picklistSubject.next([{
-      name: 'workpackageStatus',
-      items: [{ value: '', label: 'Empty' }, { value: null, label: 'Null' }],
-    } as any]);
+    picklistSubject.next([
+      {
+        name: 'workpackageStatus',
+        items: [
+          { value: '', label: 'Empty' },
+          { value: null, label: 'Null' },
+        ],
+      } as any,
+    ]);
     const options = subject.statusOptions();
     // Only the leading empty option remains
     expect(options).toHaveLength(1);

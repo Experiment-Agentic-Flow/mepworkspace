@@ -10,7 +10,7 @@ import { TranslocoService } from '@jsverse/transloco';
   selector: 'mep-manage-extended-grouping-cell-template',
   templateUrl: './manage-extended-grouping-cell-template.component.html',
   styleUrls: ['./manage-extended-grouping-cell-template.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class ManageExtendedGroupingCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: WBSGridExtensionMethods;
@@ -40,7 +40,7 @@ export class ManageExtendedGroupingCellTemplateComponent extends BaseCellTemplat
   }
 
   private handleNewRow(gridInstance: dxDataGrid, existingCategoryItem: any, groupingInfo: any) {
-    if(gridInstance.hasEditData()) {
+    if (gridInstance.hasEditData()) {
       gridInstance.cancelEditData();
     }
     if (existingCategoryItem.isPlaceholderRow) {
@@ -65,8 +65,12 @@ export class ManageExtendedGroupingCellTemplateComponent extends BaseCellTemplat
 
     gridInstance.beginUpdate();
 
-    const index = groupingInfo.data.items != null ? groupingInfo.data.items.length : groupingInfo.data.collapsedItems.length;
-    const item = groupingInfo.data.items != null ? groupingInfo.data.items[index - 1] : groupingInfo.data.collapsedItems[index - 1];
+    const index =
+      groupingInfo.data.items != null ? groupingInfo.data.items.length : groupingInfo.data.collapsedItems.length;
+    const item =
+      groupingInfo.data.items != null
+        ? groupingInfo.data.items[index - 1]
+        : groupingInfo.data.collapsedItems[index - 1];
 
     const changes: any = gridInstance.option('editing.changes');
     changes.push({
@@ -110,8 +114,12 @@ export class ManageExtendedGroupingCellTemplateComponent extends BaseCellTemplat
     gridInstance.beginUpdate();
 
     //update the placeholder row for the empty grouping category
-    const index = groupingInfo.data.items != null ? groupingInfo.data.items.length : groupingInfo.data.collapsedItems.length;
-    const item = groupingInfo.data.items != null ? groupingInfo.data.items[index - 1] : groupingInfo.data.collapsedItems[index - 1];
+    const index =
+      groupingInfo.data.items != null ? groupingInfo.data.items.length : groupingInfo.data.collapsedItems.length;
+    const item =
+      groupingInfo.data.items != null
+        ? groupingInfo.data.items[index - 1]
+        : groupingInfo.data.collapsedItems[index - 1];
 
     const changes: any = gridInstance.option('editing.changes');
     changes.push({
@@ -144,7 +152,11 @@ export class ManageExtendedGroupingCellTemplateComponent extends BaseCellTemplat
 
   private removeEditingRow(gridInstance: dxDataGrid, selectedRowData: any) {
     //remove the row for a new node which was not committed
-    if (selectedRowData != null && selectedRowData.data?.isNewNode === true && !selectedRowData?.data.isPlaceholderRow) {
+    if (
+      selectedRowData != null &&
+      selectedRowData.data?.isNewNode === true &&
+      !selectedRowData?.data.isPlaceholderRow
+    ) {
       const selectedRowDataIndex = gridInstance.getRowIndexByKey(selectedRowData.data.id);
       gridInstance.deleteRow(selectedRowDataIndex);
     }
@@ -158,7 +170,9 @@ export class ManageExtendedGroupingCellTemplateComponent extends BaseCellTemplat
       selectedRowData?.data?.treeName !== groupingInfo.data.key
     ) {
       let changes: any = gridInstance.option('editing.changes');
-      changes = changes.filter((updateEvent) => updateEvent.type !== 'update' && updateEvent.data.id !== selectedRowData?.data.id);
+      changes = changes.filter(
+        (updateEvent) => updateEvent.type !== 'update' && updateEvent.data.id !== selectedRowData?.data.id
+      );
 
       changes.push({
         type: 'update',

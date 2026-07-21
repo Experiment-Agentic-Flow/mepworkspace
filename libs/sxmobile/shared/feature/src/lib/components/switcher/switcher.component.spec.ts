@@ -14,9 +14,7 @@ describe('SwitcherComponent', () => {
 
     await TestBed.configureTestingModule({
       declarations: [SwitcherComponent],
-      providers: [Renderer2, { provide: ElementRef, useValue: mockElementRef },
-        provideZoneChangeDetection()
-      ],
+      providers: [Renderer2, { provide: ElementRef, useValue: mockElementRef }, provideZoneChangeDetection()],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
   });

@@ -1,9 +1,9 @@
-import { MEPGridComponent } from "@hcworkspace/shared/user-interface/mep-grid";
-import { ColumnChooserConfigModel } from "./column-chooser-config.model";
-import { SectionModel } from "./section.model";
-import { dxDataGridColumn } from "devextreme/ui/data_grid";
-import { InfoModal } from "./info-modal.model";
-import { StepperItem } from "./stepper-item.model";
+import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
+import { ColumnChooserConfigModel } from './column-chooser-config.model';
+import { SectionModel } from './section.model';
+import { dxDataGridColumn } from 'devextreme/ui/data_grid';
+import { InfoModal } from './info-modal.model';
+import { StepperItem } from './stepper-item.model';
 
 describe('ColumnChooserConfig', () => {
   it('should create model', () => {

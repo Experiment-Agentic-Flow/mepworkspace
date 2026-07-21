@@ -1,4 +1,4 @@
-export interface SysqueRadioButtonVM{
-    label: string;
-    isChecked?: boolean;
-  }
+export interface SysqueRadioButtonVM {
+  label: string;
+  isChecked?: boolean;
+}

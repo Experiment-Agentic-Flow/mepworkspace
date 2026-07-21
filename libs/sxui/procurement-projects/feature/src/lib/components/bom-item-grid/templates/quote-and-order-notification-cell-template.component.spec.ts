@@ -13,13 +13,17 @@ import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
-    <dxi-data-grid-column dataField="orders" caption="Order #" cellTemplate="quoteAndOrderNotificationCellTemplate"></dxi-data-grid-column>
+    <dxi-data-grid-column
+      dataField="orders"
+      caption="Order #"
+      cellTemplate="quoteAndOrderNotificationCellTemplate"
+    ></dxi-data-grid-column>
     <mep-quote-and-order-notification-cell-template
       [extensionMethods]="extensionMethods"
       [isGroupingApplied]="isGroupingApplied"
     ></mep-quote-and-order-notification-cell-template>
   </dx-data-grid>`,
-  standalone: false
+  standalone: false,
 })
 class WrapperComponent {
   dataSource = [
@@ -27,7 +31,7 @@ class WrapperComponent {
       orders: [
         { orderId: '1', phaseType: PhaseTypeEnum.Order },
         { orderId: '2', phaseType: PhaseTypeEnum.Order },
-        { orderId: '3', phaseType: PhaseTypeEnum.Quote }
+        { orderId: '3', phaseType: PhaseTypeEnum.Quote },
       ],
     },
   ];
@@ -37,31 +41,29 @@ class WrapperComponent {
 }
 
 describe('QuoteAndOrderNotificationCellTemplateComponent', () => {
-  beforeEach(
-    waitForAsync(() => {
-      const ordersFacadeStub = MockService(OrdersFacade, {
-        ordersBreadcrumbs$: EMPTY,
-      });
+  beforeEach(waitForAsync(() => {
+    const ordersFacadeStub = MockService(OrdersFacade, {
+      ordersBreadcrumbs$: EMPTY,
+    });
 
-      TestBed.configureTestingModule({
-        imports: [DxDataGridModule, DxTemplateModule, RouterTestingModule, 
-          TranslocoTestingModule.forRoot({
-            langs: { en: {} },
-            translocoConfig: {
-              availableLangs: ['en'],
-               defaultLang: 'en',
-            }
-          }),
-          DxTooltipModule
-        ],
-        declarations: [WrapperComponent, QuoteAndOrderNotificationCellTemplateComponent],
-        providers: [
-          { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
-        provideZoneChangeDetection()
-      ]       
-      }).compileComponents();
-    })
-  );
+    TestBed.configureTestingModule({
+      imports: [
+        DxDataGridModule,
+        DxTemplateModule,
+        RouterTestingModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
+        DxTooltipModule,
+      ],
+      declarations: [WrapperComponent, QuoteAndOrderNotificationCellTemplateComponent],
+      providers: [{ provide: OrdersFacade, useFactory: () => ordersFacadeStub }, provideZoneChangeDetection()],
+    }).compileComponents();
+  }));
 
   it('should create', () => {
     const fixture = TestBed.createComponent(WrapperComponent);

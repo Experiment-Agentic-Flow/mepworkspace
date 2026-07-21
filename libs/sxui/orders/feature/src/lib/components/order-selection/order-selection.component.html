@@ -1,7 +1,4 @@
-<div
-  class="row align-items-center"
-  *transloco="let t; read: 'orders.orderSelection'"
->
+<div class="row align-items-center" *transloco="let t; read: 'orders.orderSelection'">
   <button
     id="previousOrderSelection"
     type="button"
@@ -12,7 +9,12 @@
     &lt;
   </button>
   <span id="orderNavigationLabel" class="order-navigation-label">
-    {{ t(isQuote ? 'quoteNavigationLabel' : 'orderNavigationLabel', { selectedIndex: selectedIndex + 1, count: ids.length })}}
+    {{
+      t(isQuote ? 'quoteNavigationLabel' : 'orderNavigationLabel', {
+        selectedIndex: selectedIndex + 1,
+        count: ids.length,
+      })
+    }}
   </span>
   <button
     id="nextOrderSelection"

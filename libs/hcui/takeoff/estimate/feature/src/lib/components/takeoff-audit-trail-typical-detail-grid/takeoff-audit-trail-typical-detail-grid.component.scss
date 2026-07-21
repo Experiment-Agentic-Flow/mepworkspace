@@ -1,27 +1,26 @@
 @use 'trimbleThemes/theme.scss' as *;
 
-:host #takeoff-audit-trail-typical-detail-grid-container {    
-    margin-left: 17px;
-    margin-left: 48px;
-    border-left: 3.5px solid $col_trimble_brand_blue;
-  
-    
-    //Will be required when typicals can expand assemblies
-    ::ng-deep .row-selector.read-only-cell {
-      border-left: 3.5px solid $col_trimble_brand_blue;
-    }
-  
-    ::ng-deep dx-data-grid#mepGrid.dx-widget.dx-visibility-change-handler {
-      height: auto;
-      max-height: 450px;
-    }
-  
-    ::ng-deep dx-data-grid#mepGrid .dx-scrollbar-horizontal {
-      visibility: hidden;
-    }
+:host #takeoff-audit-trail-typical-detail-grid-container {
+  margin-left: 17px;
+  margin-left: 48px;
+  border-left: 3.5px solid $col_trimble_brand_blue;
 
-    ::ng-deep .dx-datagrid tr.dx-row.dx-header-row td div.dx-datagrid-text-content {
-      padding-top: 4px;
-      padding-bottom: 4px;
-    }   
-  }  
+  //Will be required when typicals can expand assemblies
+  ::ng-deep .row-selector.read-only-cell {
+    border-left: 3.5px solid $col_trimble_brand_blue;
+  }
+
+  ::ng-deep dx-data-grid#mepGrid.dx-widget.dx-visibility-change-handler {
+    height: auto;
+    max-height: 450px;
+  }
+
+  ::ng-deep dx-data-grid#mepGrid .dx-scrollbar-horizontal {
+    visibility: hidden;
+  }
+
+  ::ng-deep .dx-datagrid tr.dx-row.dx-header-row td div.dx-datagrid-text-content {
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+}

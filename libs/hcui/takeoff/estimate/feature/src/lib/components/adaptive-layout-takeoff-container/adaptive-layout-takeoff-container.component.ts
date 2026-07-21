@@ -12,7 +12,7 @@ import {
   OnInit,
   Output,
   signal,
-  ViewChild
+  ViewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subject, debounceTime } from 'rxjs';
@@ -216,9 +216,7 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit, AfterVie
     const availableHeight = window.innerHeight - this.BREADCRUMB_HEIGHT;
     if (!availableHeight) return;
 
-    let auditTrailPercent = this.splitConfig?.size
-      ? this.splitConfig.size
-      : this.DEFAULT_AUDIT_TRAIL_PERCENT;
+    let auditTrailPercent = this.splitConfig?.size ? this.splitConfig.size : this.DEFAULT_AUDIT_TRAIL_PERCENT;
 
     const max = this.maxAuditTrailPercent;
     if (auditTrailPercent > max) {
@@ -248,6 +246,4 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit, AfterVie
   private refreshGridWithoutDataReload(): void {
     this.gridRefreshService.triggerGridRefreshWithoutDataReload();
   }
-
 }
-

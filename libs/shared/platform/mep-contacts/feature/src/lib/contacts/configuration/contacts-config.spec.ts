@@ -40,5 +40,4 @@ describe('ContactsConfig', () => {
     const config = TestBed.inject(ContactsConfig);
     expect(config.options.toolbarOptions.visible).toBeFalsy();
   });
-
 });

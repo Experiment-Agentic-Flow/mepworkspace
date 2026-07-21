@@ -17,9 +17,7 @@ describe('SysqueCheckBoxContainerComponent', () => {
       declarations: [SysqueCheckBoxContainerComponent],
       imports: [CommonModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(SysqueCheckBoxContainerComponent);
@@ -32,12 +30,9 @@ describe('SysqueCheckBoxContainerComponent', () => {
     expect(component).toBeTruthy();
   });
 
-
   it('should switch the value', () => {
-    const config = CheckBoxConfig.create("test", false)
+    const config = CheckBoxConfig.create('test', false);
     component.onCheckBoxClicked(config);
     expect(config.checked).toBeTruthy();
   });
-
-
 });

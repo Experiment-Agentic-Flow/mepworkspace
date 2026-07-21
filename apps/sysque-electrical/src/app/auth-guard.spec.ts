@@ -53,7 +53,6 @@ describe('AuthGuard', () => {
     expect(result).toBe(true);
   });
 
-
   it('should be false because token is valid until 2009', (done) => {
     const next = {
       queryParams: {
@@ -61,10 +60,10 @@ describe('AuthGuard', () => {
           'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyLCJleHAiOjEyMzQ1Njc4OTB9.Ev7tjNe1-zHZvSeoeEplJ1_xxfWLawVbp_EJXAsdzJU',
       },
     };
-  
+
     const result = authGuard.canActivate(next as unknown as ActivatedRouteSnapshot);
     if (result instanceof Observable) {
-      result.subscribe(res => {
+      result.subscribe((res) => {
         expect(res).toBe(false);
         done();
       });
@@ -73,20 +72,21 @@ describe('AuthGuard', () => {
       done();
     }
   });
-  
+
   it('should be true because token is valid until 2040', (done) => {
-    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyLCJleHAiOjIyMzQ1Njc4OTB9.GmNihM39hoDVCcbHZnYzKjgE9eBIh_nSOz0PgclAhJg";
+    const token =
+      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyLCJleHAiOjIyMzQ1Njc4OTB9.GmNihM39hoDVCcbHZnYzKjgE9eBIh_nSOz0PgclAhJg';
     const next = {
       queryParams: {
         accesstoken: token,
       },
     };
-  
+
     const spy = jest.spyOn(messageHandlerService, 'sendRequestAsync');
-  
+
     const result = authGuard.canActivate(next as unknown as ActivatedRouteSnapshot);
     if (result instanceof Observable) {
-      result.subscribe(res => {
+      result.subscribe((res) => {
         expect(spy).toHaveBeenCalledWith('ValidateAccessToken', [token]);
         expect(res).toBe(true);
         done();
@@ -97,12 +97,13 @@ describe('AuthGuard', () => {
       done();
     }
   });
-  
+
   it('should keep the access if we have already a valid one on the local storage', async () => {
-    const exceptedToken = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyLCJleHAiOjIyMzQ1Njc4OTB9.GmNihM39hoDVCcbHZnYzKjgE9eBIh_nSOz0PgclAhJg";
+    const exceptedToken =
+      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyLCJleHAiOjIyMzQ1Njc4OTB9.GmNihM39hoDVCcbHZnYzKjgE9eBIh_nSOz0PgclAhJg';
     localStorage.setItem('token', exceptedToken);
     const spy = jest.spyOn(messageHandlerService, 'sendRequestAsync');
-    const token = "invalid token";
+    const token = 'invalid token';
     const next = {
       queryParams: {
         accesstoken: token,

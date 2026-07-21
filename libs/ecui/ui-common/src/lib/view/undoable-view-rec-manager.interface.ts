@@ -1,5 +1,9 @@
 import { ViewRecManager } from './view-rec-manager';
-import { UndoableChangeField, UndoableChangeAddRecord, UndoableChangeDeleteRecord } from '@hcworkspace/ecui/utils-common-model';
+import {
+  UndoableChangeField,
+  UndoableChangeAddRecord,
+  UndoableChangeDeleteRecord,
+} from '@hcworkspace/ecui/utils-common-model';
 
 export interface UndoableViewRecManager extends ViewRecManager {
   uiContext: { components: { component: object; data: any }[] };

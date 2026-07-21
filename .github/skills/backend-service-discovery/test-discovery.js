@@ -24,7 +24,7 @@ async function testDiscovery() {
     const catalog = await discoverServices({
       workspaceRoot,
       environment: 'dev',
-      region: 'NA'
+      region: 'NA',
     });
 
     console.log(`✅ Found ${catalog.totalServices} services from ${catalog.scannedFiles} tokens files`);
@@ -55,12 +55,12 @@ async function testDiscovery() {
     const hcuiServices = await findServicesForDomain('hcui', {
       workspaceRoot,
       environment: 'dev',
-      region: 'NA'
+      region: 'NA',
     });
 
     if (hcuiServices.length > 0) {
       console.log(`✅ Found ${hcuiServices.length} service(s) for hcui domain:\n`);
-      hcuiServices.forEach(svc => {
+      hcuiServices.forEach((svc) => {
         console.log(`  📌 ${svc.name}`);
         console.log(`     Token: ${svc.tokenName}`);
         console.log(`     Path: ${svc.servicePath || 'N/A'}`);
@@ -110,7 +110,7 @@ async function testDiscovery() {
 }
 
 // Run tests
-testDiscovery().catch(error => {
+testDiscovery().catch((error) => {
   console.error('\n💥 Fatal error:', error);
   process.exit(1);
 });

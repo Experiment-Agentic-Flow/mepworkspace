@@ -6,22 +6,20 @@ import { PricingStatusService } from './services/pricing-status.service';
 describe('Shared Content Distributor Pricing Status Module', () => {
   let pricingStatusServiceStub;
   let statusServiceFactoryStub;
-  beforeEach(
-    waitForAsync(() => {
-      jest.clearAllMocks();
-      pricingStatusServiceStub = MockService(PricingStatusService);
-      statusServiceFactoryStub = jest.fn().mockName('useFactory').mockReturnValue(pricingStatusServiceStub);
-      TestBed.configureTestingModule({
-        imports: [SharedContentDistributorPricingStatusModule],
-        providers: [
-          {
-            provide: PricingStatusService,
-            useFactory: statusServiceFactoryStub,
-          },
-        ],
-      }).compileComponents();
-    })
-  );
+  beforeEach(waitForAsync(() => {
+    jest.clearAllMocks();
+    pricingStatusServiceStub = MockService(PricingStatusService);
+    statusServiceFactoryStub = jest.fn().mockName('useFactory').mockReturnValue(pricingStatusServiceStub);
+    TestBed.configureTestingModule({
+      imports: [SharedContentDistributorPricingStatusModule],
+      providers: [
+        {
+          provide: PricingStatusService,
+          useFactory: statusServiceFactoryStub,
+        },
+      ],
+    }).compileComponents();
+  }));
 
   it('should create', () => {
     expect(SharedContentDistributorPricingStatusModule).toBeDefined();

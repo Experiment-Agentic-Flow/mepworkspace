@@ -16,23 +16,23 @@ describe('CableEarthFaultDisconnectionLimitUiComponent', () => {
     earthFaultDisconnectionTime: {
       maxDisconnectionTimeMode: 1,
       disconnectionTime: 30,
-    }
+    },
   };
   let efDiscTimeOpts: EarthFaultDisconnectionTimeOptions = {
     maxDisconnectionTimeMode: {
       availableOptions: [],
       available: false,
-      notAvailableReason: ''
+      notAvailableReason: '',
     },
     disconnectionTime: {
       availableOptions: [],
       available: false,
-      notAvailableReason: ''
+      notAvailableReason: '',
     },
     autoDisconnectionTime: null,
     autoDisconnectionTimeString: '',
-    earthFaultDisconnectionLimitInfo: null
-  }
+    earthFaultDisconnectionLimitInfo: null,
+  };
   let cableFacade: Partial<CableFacade> = {
     fetchedCable$: of(fetchedCable),
     fetchedEarthFaultDisconnectionTimeOptions$: of(efDiscTimeOpts),
@@ -40,26 +40,28 @@ describe('CableEarthFaultDisconnectionLimitUiComponent', () => {
     updateEarthFaultDisconnectionLimit: jest.fn(),
     projectIdSignal: signal<string | undefined>('test-project-id'),
     cableIdSignal: signal<string | undefined>('test-cable-id'),
-  }
+  };
   let aptrinsicService: jest.Mocked<AptrinsicService>;
 
   beforeEach(async () => {
-
     aptrinsicService = {
       aptrinsicTrack: jest.fn(),
     } as unknown as jest.Mocked<AptrinsicService>;
 
     await TestBed.configureTestingModule({
-      imports: [CableEarthFaultDisconnectionLimitUiComponent,
+      imports: [
+        CableEarthFaultDisconnectionLimitUiComponent,
         TranslocoTestingModule.forRoot({
-          langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }
-        })],
+          langs: { en: {} },
+          translocoConfig: { availableLangs: ['en'], defaultLang: 'en' },
+        }),
+      ],
       providers: [
         { provide: CableFacade, useValue: cableFacade },
         { provide: AptrinsicService, useValue: aptrinsicService },
         provideMockStore({}),
-        provideZoneChangeDetection()
-      ]
+        provideZoneChangeDetection(),
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(CableEarthFaultDisconnectionLimitUiComponent);
@@ -75,16 +77,17 @@ describe('CableEarthFaultDisconnectionLimitUiComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('updateMaxDisconnectionTimeMode', () => {  
-
+  describe('updateMaxDisconnectionTimeMode', () => {
     it('should send Gainsight event and update facade when updateMaxDisconnectionTimeMode is called', () => {
-    
       component.updateMaxDisconnectionTimeMode();
 
       expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_COMPONENT_CHANGE_CABLE, {
         ComponentId: 'test-cable-id',
-        MaxDisconnectionTimeMode: 'Auto' });
-      expect(cableFacade.updateEarthFaultDisconnectionLimit).toHaveBeenCalledWith(component.earthFaultDisconnectionTime!.maxDisconnectionTimeMode);
+        MaxDisconnectionTimeMode: 'Auto',
+      });
+      expect(cableFacade.updateEarthFaultDisconnectionLimit).toHaveBeenCalledWith(
+        component.earthFaultDisconnectionTime!.maxDisconnectionTimeMode
+      );
     });
   });
 });

@@ -9,7 +9,7 @@ import {
   DistributorUserModel,
   DistributorUserResponseModel,
   Relationship,
-  RelationshipResponse
+  RelationshipResponse,
 } from '@hcworkspace/sxui/manage-contractors/model';
 import * as ManageContractorsActions from './manage-contractors.actions';
 import { manageContractorsReducer, ManageContractorsState } from './manage-contractors.reducer';
@@ -42,12 +42,12 @@ beforeEach(() => {
   mockDistributorSummary = {
     id: '1',
     name: 'distributorTestName',
-    url: 'distributorTestUrl'
+    url: 'distributorTestUrl',
   } as DistributorSummary;
   mockContractorSummary = {
     id: '2',
     name: 'contractorTestName',
-    url: 'contractorTestUrl'
+    url: 'contractorTestUrl',
   } as ContractorSummary;
 
   mockRelationshipResponse = {
@@ -56,7 +56,7 @@ beforeEach(() => {
     contractor: mockContractorSummary,
     status: 'pending',
     statusUtc: '2020-10-10',
-    details: []
+    details: [],
   } as RelationshipResponse;
 
   mockRelationship = {
@@ -65,7 +65,7 @@ beforeEach(() => {
     orderingEnabled: false,
     accountNumber: 12314,
     priceColumn: '100',
-    contractorPointOfContact: '12'
+    contractorPointOfContact: '12',
   } as Relationship;
 
   mockRelationships = {
@@ -74,7 +74,7 @@ beforeEach(() => {
     totalPages: 1,
     totalItems: 1,
     pageNumber: 1,
-    pageSize: 100
+    pageSize: 100,
   } as Paginated<Relationship>;
 
   mockPriceColumns = {
@@ -83,7 +83,7 @@ beforeEach(() => {
     totalPages: 1,
     totalItems: 1,
     pageNumber: 1,
-    pageSize: 100
+    pageSize: 100,
   } as Paginated<string>;
 
   mockAddressResponse = {
@@ -92,7 +92,7 @@ beforeEach(() => {
     city: 'city-test',
     country: 'country-test',
     stateProvince: 'state-test',
-    postalCode: 'postal-code-test'
+    postalCode: 'postal-code-test',
   } as AddressResponse;
 
   mockDistributorResponse = {
@@ -100,8 +100,7 @@ beforeEach(() => {
     name: 'distributorTestName',
     branchName: 'distributorBranchName',
     phone: '834848309',
-    address: mockAddressResponse
-
+    address: mockAddressResponse,
   } as DistributorResponse;
 
   mockDistributors = {
@@ -110,33 +109,33 @@ beforeEach(() => {
     totalPages: 1,
     totalItems: 1,
     pageNumber: 1,
-    pageSize: 100
+    pageSize: 100,
   } as Paginated<DistributorResponse>;
 
   mockContractorResponse = {
     id: '10',
     name: 'contractorTestName',
     phone: '2134232-322',
-    address: mockAddressResponse
+    address: mockAddressResponse,
   } as ContractorResponse;
 
   mockContactResponse = {
     userId: '10',
     name: 'testUser',
     contractor: mockContractorResponse,
-    email: 'something@gmail.com'
+    email: 'something@gmail.com',
   } as ContactResponse;
 
   mockContactResponseItem = {
     identifier: '10',
-    item: mockContactResponse
+    item: mockContactResponse,
   } as ContactResponseItem;
 
   mockContractorDetails = {
     requestCount: 1,
     missingCount: 0,
     itemCount: 1,
-    items: [mockContactResponseItem]
+    items: [mockContactResponseItem],
   } as BatchResponse<ContactResponseItem>;
 
   mockDistributorContactUser = { id: 1, name: 'User Name 1' };
@@ -146,14 +145,14 @@ beforeEach(() => {
     notificationFlag: true,
     attachmentFlag: true,
     id: 1,
-    imageSrc: '/assets/images/profile.svg'
+    imageSrc: '/assets/images/profile.svg',
   };
 
   mockDistributorContact = {
     attachAnalysisToNotification: true,
     id: 'test1',
     notifyOfRequests: true,
-    distributorUser: mockDistributorContactUser
+    distributorUser: mockDistributorContactUser,
   };
 
   mockDistributorUsersResponse = {
@@ -162,7 +161,7 @@ beforeEach(() => {
     totalPages: 1,
     totalItems: 1,
     pageNumber: 1,
-    pageSize: 100
+    pageSize: 100,
   };
 
   mockDistributorUsers = {
@@ -171,7 +170,7 @@ beforeEach(() => {
     totalPages: 1,
     totalItems: 1,
     pageNumber: 1,
-    pageSize: 100
+    pageSize: 100,
   };
 
   mockDistributorContactsResponse = {
@@ -180,7 +179,7 @@ beforeEach(() => {
     totalPages: 1,
     totalItems: 1,
     pageNumber: 1,
-    pageSize: 100
+    pageSize: 100,
   };
 });
 
@@ -209,24 +208,24 @@ describe('ManageContractors Reducer', () => {
         notificationFlag: true,
         attachmentFlag: true,
         id: 1,
-        imageSrc: '/assets/images/profile.svg'
-      }
-    ]
+        imageSrc: '/assets/images/profile.svg',
+      },
+    ],
   } as Contractor;
 
   const mockRequest1 = {
     flag: true,
-    data: contractorsMockData
+    data: contractorsMockData,
   };
 
   const mockRequest2 = {
     flag: true,
-    data: null
+    data: null,
   };
 
   const mockRequest3 = {
     flag: false,
-    data: null
+    data: null,
   };
 
   describe('assign popup', () => {
@@ -327,13 +326,10 @@ describe('ManageContractors Reducer', () => {
       const action = ManageContractorsActions.loadAllRelationships({
         pageNumber: 1,
         pageSize: 100,
-        distributorIds: []
+        distributorIds: [],
       });
 
-      const result = manageContractorsReducer(
-        { relationships: null } as ManageContractorsState,
-        action
-      );
+      const result = manageContractorsReducer({ relationships: null } as ManageContractorsState, action);
 
       expect(result.relationships).toEqual(null);
     });
@@ -343,10 +339,7 @@ describe('ManageContractors Reducer', () => {
     it('should get all relationships with success', () => {
       const action = ManageContractorsActions.loadAllRelationshipsSuccess({ relationships: mockRelationships });
 
-      const result = manageContractorsReducer(
-        { relationships: mockRelationships } as ManageContractorsState,
-        action
-      );
+      const result = manageContractorsReducer({ relationships: mockRelationships } as ManageContractorsState, action);
 
       expect(result.relationships).toEqual(mockRelationships);
     });
@@ -356,10 +349,7 @@ describe('ManageContractors Reducer', () => {
     it('should get all distributor branches', () => {
       const action = ManageContractorsActions.loadDistributorBranches({ pageNumber: 1, pageSize: 100 });
 
-      const result = manageContractorsReducer(
-        { distributorBranches: null } as ManageContractorsState,
-        action
-      );
+      const result = manageContractorsReducer({ distributorBranches: null } as ManageContractorsState, action);
 
       expect(result.distributorBranches).toEqual(null);
     });
@@ -382,10 +372,7 @@ describe('ManageContractors Reducer', () => {
     it('should get contractor details', () => {
       const action = ManageContractorsActions.loadContractorDetails({ contractorIds: [] });
 
-      const result = manageContractorsReducer(
-        { contractorDetails: null } as ManageContractorsState,
-        action
-      );
+      const result = manageContractorsReducer({ contractorDetails: null } as ManageContractorsState, action);
 
       expect(result.contractorDetails).toEqual(null);
     });
@@ -393,7 +380,9 @@ describe('ManageContractors Reducer', () => {
 
   describe('load contractor details success', () => {
     it('should get contractor details with success', () => {
-      const action = ManageContractorsActions.loadContractorDetailsSuccess({ contractorDetails: mockContractorDetails });
+      const action = ManageContractorsActions.loadContractorDetailsSuccess({
+        contractorDetails: mockContractorDetails,
+      });
 
       const result = manageContractorsReducer(
         { contractorDetails: mockContractorDetails } as ManageContractorsState,
@@ -408,10 +397,7 @@ describe('ManageContractors Reducer', () => {
     it('should get price columns', () => {
       const action = ManageContractorsActions.loadPriceColumns({ pageNumber: 1, pageSize: 100 });
 
-      const result = manageContractorsReducer(
-        { priceColumns: null } as ManageContractorsState,
-        action
-      );
+      const result = manageContractorsReducer({ priceColumns: null } as ManageContractorsState, action);
 
       expect(result.priceColumns).toEqual(null);
     });
@@ -421,10 +407,7 @@ describe('ManageContractors Reducer', () => {
     it('should get price columns with success', () => {
       const action = ManageContractorsActions.loadPriceColumnsSuccess({ priceColumns: mockPriceColumns });
 
-      const result = manageContractorsReducer(
-        { priceColumns: mockPriceColumns } as ManageContractorsState,
-        action
-      );
+      const result = manageContractorsReducer({ priceColumns: mockPriceColumns } as ManageContractorsState, action);
 
       expect(result.priceColumns).toEqual(mockPriceColumns);
     });
@@ -434,34 +417,34 @@ describe('ManageContractors Reducer', () => {
     it('should load distributor users', () => {
       const action = ManageContractorsActions.loadDistributorUsers({ pageNumber: 1, pageSize: 100 });
 
-      const result = manageContractorsReducer(
-        { distributorUsers: null } as ManageContractorsState,
-        action
-      );
+      const result = manageContractorsReducer({ distributorUsers: null } as ManageContractorsState, action);
 
       expect(result.distributorUsers).toEqual(null);
     });
 
     it('should load distributor users with success', () => {
-      const action = ManageContractorsActions.loadDistributorUsersSuccess({ distributorUsers: mockDistributorUsersResponse }),
-        result = manageContractorsReducer(
-          { distributorUsers: mockDistributorUsers } as ManageContractorsState,
-          action
-        );
-      expect(result.distributorUsers).toEqual(jasmine.objectContaining({
-        items: [jasmine.objectContaining({
-          attachmentFlag: false,
-          id: 1,
-          imageSrc: '/assets/images/profile.svg',
-          notificationFlag: false,
-          userName: 'User Name 1'
-        })],
-        itemCount: 1,
-        totalPages: 1,
-        totalItems: 1,
-        pageNumber: 1,
-        pageSize: 100
-      }));
+      const action = ManageContractorsActions.loadDistributorUsersSuccess({
+          distributorUsers: mockDistributorUsersResponse,
+        }),
+        result = manageContractorsReducer({ distributorUsers: mockDistributorUsers } as ManageContractorsState, action);
+      expect(result.distributorUsers).toEqual(
+        jasmine.objectContaining({
+          items: [
+            jasmine.objectContaining({
+              attachmentFlag: false,
+              id: 1,
+              imageSrc: '/assets/images/profile.svg',
+              notificationFlag: false,
+              userName: 'User Name 1',
+            }),
+          ],
+          itemCount: 1,
+          totalPages: 1,
+          totalItems: 1,
+          pageNumber: 1,
+          pageSize: 100,
+        })
+      );
     });
   });
 
@@ -472,19 +455,18 @@ describe('ManageContractors Reducer', () => {
       const action = ManageContractorsActions.loadDistributorContacts({
         pageNumber: 1,
         pageSize: 100,
-        relationshipId: mockRelationshipId
+        relationshipId: mockRelationshipId,
       });
 
-      const result = manageContractorsReducer(
-        { distributorContacts: null } as ManageContractorsState,
-        action
-      );
+      const result = manageContractorsReducer({ distributorContacts: null } as ManageContractorsState, action);
 
       expect(result.distributorContacts).toEqual(null);
     });
 
     it('should load distributor contacts with success', () => {
-      const action = ManageContractorsActions.loadDistributorContactsSuccess({ distributorContacts: mockDistributorContactsResponse }),
+      const action = ManageContractorsActions.loadDistributorContactsSuccess({
+          distributorContacts: mockDistributorContactsResponse,
+        }),
         result = manageContractorsReducer(
           { distributorContacts: mockDistributorContactsResponse } as ManageContractorsState,
           action
@@ -512,10 +494,7 @@ describe('ManageContractors Reducer', () => {
     it('should reset price columns data', () => {
       const action = ManageContractorsActions.clearEditRelationshipPriceColumnData();
 
-      const result = manageContractorsReducer(
-        { priceColumns: null } as ManageContractorsState,
-        action
-      );
+      const result = manageContractorsReducer({ priceColumns: null } as ManageContractorsState, action);
 
       expect(result.priceColumns).toEqual(null);
     });
@@ -529,7 +508,7 @@ describe('ManageContractors Reducer', () => {
         {
           contractorDetails: null,
           distributorBranches: null,
-          relationships: null
+          relationships: null,
         } as ManageContractorsState,
         action
       );

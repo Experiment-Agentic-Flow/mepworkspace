@@ -47,7 +47,5 @@
       "assemblyMembersResolved": []
     }
   ],
-  "attributeWbsTypeIds": [
-    "wbsh-csi"
-  ]
+  "attributeWbsTypeIds": ["wbsh-csi"]
 }

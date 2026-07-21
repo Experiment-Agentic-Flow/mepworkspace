@@ -20,8 +20,9 @@ describe('UserSettingsComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [DxPopupModule, DxButtonModule, UserSettingsComponent],
-      providers: [{ provide: MepAuthenticateFacade, useValue: mepAuthenticateFacadeMock },
-        provideZoneChangeDetection()
+      providers: [
+        { provide: MepAuthenticateFacade, useValue: mepAuthenticateFacadeMock },
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 

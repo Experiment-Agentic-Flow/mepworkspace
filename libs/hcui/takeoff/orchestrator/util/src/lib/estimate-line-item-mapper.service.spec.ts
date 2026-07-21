@@ -7,7 +7,7 @@ describe('EstimateLineItemMapperService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [EstimateLineItemMapperService]
+      providers: [EstimateLineItemMapperService],
     });
     service = TestBed.inject(EstimateLineItemMapperService);
   });
@@ -17,7 +17,6 @@ describe('EstimateLineItemMapperService', () => {
   });
 
   it('should map ActiveTakeoff to EstimateLineItem', () => {
-
     const activeTakeoff = {
       id: '123456',
       catalogNmber: 'catalog-number-1',
@@ -36,8 +35,8 @@ describe('EstimateLineItemMapperService', () => {
         labor: 3,
         laborQuantity: 2,
         laborTotal: 22.5,
-        laborValues: {}
-      }
+        laborValues: {},
+      },
     } as any;
 
     const drawing = {
@@ -55,13 +54,15 @@ describe('EstimateLineItemMapperService', () => {
 
     const result = service.mapToEstimateLineItem(activeTakeoff, drawing, estimateId, partialLineItem);
 
-    expect(result).toEqual(expect.objectContaining({
-      id: activeTakeoff.id,
-      catalogNumber: activeTakeoff.catalogNumber,
-      drawingId: drawing.id,
-      estimateId: estimateId,
-      itemDescription: activeTakeoff.description,
-      quantity: activeTakeoff.count
-    }));
+    expect(result).toEqual(
+      expect.objectContaining({
+        id: activeTakeoff.id,
+        catalogNumber: activeTakeoff.catalogNumber,
+        drawingId: drawing.id,
+        estimateId: estimateId,
+        itemDescription: activeTakeoff.description,
+        quantity: activeTakeoff.count,
+      })
+    );
   });
 });

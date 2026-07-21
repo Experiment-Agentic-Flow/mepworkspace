@@ -1,22 +1,20 @@
-import { Component, Input, Output, EventEmitter, OnInit, OnChanges, OnDestroy, SimpleChanges } from "@angular/core";
-import { Item as CLItem} from "@hcworkspace/ecui/shared/cost-library/data-access";
-import { Observable, Subscription } from "rxjs";
-import { DataTypeUtils, TranslationLanguageChanged, TrackableChangeUpdate } from "@hcworkspace/ecui/utils-common";
+import { Component, Input, Output, EventEmitter, OnInit, OnChanges, OnDestroy, SimpleChanges } from '@angular/core';
+import { Item as CLItem } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { Observable, Subscription } from 'rxjs';
+import { DataTypeUtils, TranslationLanguageChanged, TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
 import { DataEntryMode, DataType } from '@hcworkspace/ecui/utils-common-model';
 import { TranslocoService } from '@jsverse/transloco';
-import { EstimateItem } from "libs/ecui/shared/estimates/feature/src/lib/data/estimate-item";
-import { GrandCostItem, ItemRow, ItemUpdate } from "libs/ecui/shared/cost-library/feature/src/lib/item-row";
-import { FieldUtils } from "@hcworkspace/ecui/utils-common";
+import { EstimateItem } from 'libs/ecui/shared/estimates/feature/src/lib/data/estimate-item';
+import { GrandCostItem, ItemRow, ItemUpdate } from 'libs/ecui/shared/cost-library/feature/src/lib/item-row';
+import { FieldUtils } from '@hcworkspace/ecui/utils-common';
 import { DataEntryLogic } from '../data-entry/data-entry-logic';
 import { DataEntryInfo } from '../data-entry/data-entry-info';
 
 @Component({
-  selector: "item-form-grand-row", // [] is required in selector for the component to be used as table row
-  templateUrl: "./item-form-grand-row.component.html",
-  styleUrls: [
-    "./item-form-grand-row.component.css"
-  ],
-  standalone: false
+  selector: 'item-form-grand-row', // [] is required in selector for the component to be used as table row
+  templateUrl: './item-form-grand-row.component.html',
+  styleUrls: ['./item-form-grand-row.component.css'],
+  standalone: false,
 })
 export class ItemFormGrandRowComponent implements OnInit, OnChanges, OnDestroy {
   @Input() itemRow: ItemRow; // not sure if we will need this
@@ -33,7 +31,7 @@ export class ItemFormGrandRowComponent implements OnInit, OnChanges, OnDestroy {
   private translationLanguageChanged: TranslationLanguageChanged;
 
   constructor(private readonly translation: TranslocoService) {
-    this.label = "";
+    this.label = '';
     this.width = 150;
 
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
@@ -41,17 +39,22 @@ export class ItemFormGrandRowComponent implements OnInit, OnChanges, OnDestroy {
 
   ngOnChanges(changes: SimpleChanges) {
     const keys = Object.keys(changes);
-    if (keys.some(key => key === this.nameof<ItemFormGrandRowComponent>("itemRow") || key === this.nameof<ItemFormGrandRowComponent>("grandCostItem"))) {
+    if (
+      keys.some(
+        (key) =>
+          key === this.nameof<ItemFormGrandRowComponent>('itemRow') ||
+          key === this.nameof<ItemFormGrandRowComponent>('grandCostItem')
+      )
+    ) {
       this.initFromInputs();
     }
 
-    if (this.grandCostItem && keys.some(key => key === this.nameof<ItemFormGrandRowComponent>("updated$"))) {
+    if (this.grandCostItem && keys.some((key) => key === this.nameof<ItemFormGrandRowComponent>('updated$'))) {
       this.initFromUpdated();
     }
   }
 
-  ngOnInit() {
-  }
+  ngOnInit() {}
 
   languageChanged() {
     this.initFromInputs();
@@ -73,32 +76,34 @@ export class ItemFormGrandRowComponent implements OnInit, OnChanges, OnDestroy {
   initFromUpdated() {
     // because we are using virtual scrolling, we have to be prepared to reload when a new item is switched in
     this.unsubscribeUpdated();
-    if ( ! this.updated$) {
+    if (!this.updated$) {
       return;
     }
 
-    this._updatedSubscription = this.updated$.subscribe(update => {
-      if (update.item === this.grandCostItem) {
-        this.dataEntryLogics.forEach(logic => {
-          if ( ! update.fieldName || update.fieldName === logic.dataEntryInfo.fieldName) {
-            logic.update(this.grandCostItem[logic.dataEntryInfo.fieldName]);
-          }
-        });
+    this._updatedSubscription = this.updated$.subscribe(
+      (update) => {
+        if (update.item === this.grandCostItem) {
+          this.dataEntryLogics.forEach((logic) => {
+            if (!update.fieldName || update.fieldName === logic.dataEntryInfo.fieldName) {
+              logic.update(this.grandCostItem[logic.dataEntryInfo.fieldName]);
+            }
+          });
 
-        if (update.fieldName === CLItem.KeyCostCenterId) {
-          this.setLabel();
+          if (update.fieldName === CLItem.KeyCostCenterId) {
+            this.setLabel();
+          }
         }
+      },
+      (error) => {
+        console.log(error);
       }
-    },
-    error => {
-      console.log(error);
-    });
+    );
   }
 
   private setLabel() {
     this.label = this.translation.translate('itemFormGrandRow.grand');
     if (this.grandCostItem && this.grandCostItem.costCenter) {
-      this.label += " (" + this.grandCostItem.costCenter.name + ")";
+      this.label += ' (' + this.grandCostItem.costCenter.name + ')';
     }
   }
 
@@ -106,25 +111,31 @@ export class ItemFormGrandRowComponent implements OnInit, OnChanges, OnDestroy {
     if (this.grandCostItem) {
       this.grandCostItem.displayNameUnitCost = this.translation.translate('itemFormGrandRow.unitCost');
       this.grandCostItem.displayNameTotal = this.translation.translate('itemFormGrandRow.total');
-      const isEstimateItem = (this.itemRow.item instanceof EstimateItem);
+      const isEstimateItem = this.itemRow.item instanceof EstimateItem;
       this.setLabel();
       this.dataEntryLogics = [];
 
       const entries: DataEntryInfo[] = [];
       //const formatExtras = ":S-:Z+"; // no seps, show 0
       //const formatExtras = ":S+:Z+"; // show seps, show 0
-      const formatExtras = ":S+:Z-"; // show seps, show 0
+      const formatExtras = ':S+:Z-'; // show seps, show 0
 
       if (this.grandCostItem.displayNameUnitCost) {
         const textInputLabel = this.grandCostItem.displayNameUnitCost;
         //if (this.costCenter)
         //    textInputLabel += " (" + this.costCenter.name + ")";
 
-        const entryGrand = new DataEntryInfo(DataEntryMode.TextInput, this.nameof<GrandCostItem>("totalUnitCost"), DataType.Number, textInputLabel, this.width);
+        const entryGrand = new DataEntryInfo(
+          DataEntryMode.TextInput,
+          this.nameof<GrandCostItem>('totalUnitCost'),
+          DataType.Number,
+          textInputLabel,
+          this.width
+        );
 
-        entryGrand.dataTestField = "edit-item-grand-" + this.grandCostItem.displayNameUnitCost;
+        entryGrand.dataTestField = 'edit-item-grand-' + this.grandCostItem.displayNameUnitCost;
         entryGrand.isReadOnly = !isEstimateItem;
-        entryGrand.format = "Nc" + formatExtras;
+        entryGrand.format = 'Nc' + formatExtras;
         entries.push(entryGrand);
       }
       if (this.grandCostItem.displayNameTotal) {
@@ -132,18 +143,24 @@ export class ItemFormGrandRowComponent implements OnInit, OnChanges, OnDestroy {
         // if (this.costCenter)
         //     textInputLabel += " (" + this.costCenter.name + ")";
 
-        const entryGrand = new DataEntryInfo(DataEntryMode.TextInput, this.nameof<GrandCostItem>("total"), DataType.Number, textInputLabel, this.width);
+        const entryGrand = new DataEntryInfo(
+          DataEntryMode.TextInput,
+          this.nameof<GrandCostItem>('total'),
+          DataType.Number,
+          textInputLabel,
+          this.width
+        );
 
-        entryGrand.dataTestField = "edit-item-grand-" + this.grandCostItem.displayNameTotal;
-        entryGrand.isReadOnly = ! isEstimateItem;
-        entryGrand.format = "Nc" + formatExtras;
+        entryGrand.dataTestField = 'edit-item-grand-' + this.grandCostItem.displayNameTotal;
+        entryGrand.isReadOnly = !isEstimateItem;
+        entryGrand.format = 'Nc' + formatExtras;
         if (isEstimateItem) {
           entries.push(entryGrand);
         }
       }
 
       // create the DataEntryLogic from each of the entries that describe a control
-      entries.forEach(entry => {
+      entries.forEach((entry) => {
         const elementId = this.generateElementId(entry.fieldName);
 
         let value = FieldUtils.getFieldValue(this.grandCostItem, entry.fieldName);
@@ -174,29 +191,27 @@ export class ItemFormGrandRowComponent implements OnInit, OnChanges, OnDestroy {
 
     if (oldValue !== newValue) {
       const estimateItem = this.itemRow.item as EstimateItem;
-      const isEstimateItem = (estimateItem instanceof EstimateItem);
+      const isEstimateItem = estimateItem instanceof EstimateItem;
 
       // recalcOnFieldChange assumes that the new value has been set.  Need to figure out a better way...
       estimateItem[fieldName] = newValue;
       const changes = EstimateItem.recalcOnFieldChange(estimateItem, fieldName, oldValue, newValue);
       this.fieldChanged.emit(changes);
     }
-  }
+  };
 
   // this is handy also for unit testing
   public generateElementId(fieldName: string): string {
-    let id = "";
+    let id = '';
     if (this.itemRow) {
       id = this.itemRow.id;
     }
 
-    let appendCostCenterName = "";
+    let appendCostCenterName = '';
     if (this.grandCostItem.costCenter) {
-      appendCostCenterName = "_" + this.grandCostItem.costCenter.name;
+      appendCostCenterName = '_' + this.grandCostItem.costCenter.name;
     }
 
     return `item:${id}:grand:${fieldName}` + appendCostCenterName;
   }
 }
-
-

@@ -95,7 +95,7 @@ describe('ResultsPanelComponent', () => {
         { provide: SearchFilterFacade, useFactory: () => searchFilterFacadeStub },
         { provide: SearchFacade, useFactory: () => searchFacadeStub },
         { provide: ResultFilterFacade, useFactory: () => resultFilterFacadeStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   }));

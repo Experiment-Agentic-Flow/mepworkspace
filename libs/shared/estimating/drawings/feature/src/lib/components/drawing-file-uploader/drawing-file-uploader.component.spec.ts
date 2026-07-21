@@ -11,9 +11,7 @@ describe('DrawingFileUploaderComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [DrawingFileUploaderComponent, MockComponent(DxFileUploaderComponent)],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = undefined;

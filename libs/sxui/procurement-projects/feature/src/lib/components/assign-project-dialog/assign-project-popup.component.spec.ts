@@ -7,7 +7,7 @@ import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-
 import { of } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { NO_ERRORS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
-import { AssignProjectPopupComponent } from "./assign-project-popup.component";
+import { AssignProjectPopupComponent } from './assign-project-popup.component';
 
 describe('AssignProjectPopupComponent', () => {
   let component: AssignProjectPopupComponent;
@@ -17,14 +17,13 @@ describe('AssignProjectPopupComponent', () => {
   const mockProject = { id: 'projectId-1', name: 'test', rootId: 'rootId' };
 
   const facadeStub = {
-
     get allUserProjects$() {
       return of([mockProject]);
     },
 
     assignProject: (projectId) => {
       return of(projectId);
-    }
+    },
   };
 
   beforeEach(async () => {
@@ -35,15 +34,15 @@ describe('AssignProjectPopupComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        TranslocoLocaleModule
+        TranslocoLocaleModule,
       ],
       providers: [
         { provide: FormBuilder, useFactory: () => formBuilder },
         { provide: SxuiProjectsFacade, useFactory: () => facadeStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
       schemas: [NO_ERRORS_SCHEMA],
     });

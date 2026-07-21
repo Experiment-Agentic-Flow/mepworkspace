@@ -42,9 +42,7 @@ export class SettingsShopSetupNavigationService {
 
   navigate(request: ShopSetupNavRequest): boolean {
     if (!this.canNavigateTo(request.section)) {
-      this.toastService.info(
-        `${SECTION_LABEL[request.section]} is hidden in the current visibility profile`
-      );
+      this.toastService.info(`${SECTION_LABEL[request.section]} is hidden in the current visibility profile`);
       return false;
     }
     this.pendingRequest.set(request);

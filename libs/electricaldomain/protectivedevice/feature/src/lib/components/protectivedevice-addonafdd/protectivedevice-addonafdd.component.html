@@ -1,51 +1,52 @@
 <div *transloco="let t" class="common-window-container this-window-container">
-    <mat-toolbar id="common-toolbar" class="common-toolbar">
-        <span class="common-toolbar-text">{{t('common.protection.arcFaultDetectionDevice')}}</span>
-        <span class="common-toolbar-spacer"></span>
-    </mat-toolbar>
+  <mat-toolbar id="common-toolbar" class="common-toolbar">
+    <span class="common-toolbar-text">{{ t('common.protection.arcFaultDetectionDevice') }}</span>
+    <span class="common-toolbar-spacer"></span>
+  </mat-toolbar>
 
-    <div class="addon-contentarea">
-        @if (haveProtectiveDeviceCombo()) {
-            <div class="common-item-content-area" *uiconfig="let v">
-                <mep-electricaldomain-device header=""
-                    [device]="deviceCombinationEntity?.currentState?.afdd ?? null"
-                    [deviceType]="pdType"
-                    [isDeviceMandatory]="false" 
-                    [ocpdHasRcd]="ocpdHasAfdd()"
-                    [useCase]="useCase"
-                    [regulation]="deviceCombinationEntity?.options?.regulation ?? undefined"
-                    [isInputEnabledValue]= "isInputEnabledSignal()"
-                    [calculatedNominalRating]="deviceCombinationEntity?.options?.afddOptions?.calculatedNominalRating"
-                    [showSwitch]="v('addOnAfdd.switch').visible"
-                    (addDevice)="onAddDevice($event)" 
-                    (removeDevice)="onRemoveDevice($event)">
-                </mep-electricaldomain-device>
-            </div>
-        }
-        @else {
-                <!-- todo: If not errored then add a delayed spinner -->
-        }
-    </div>
+  <div class="addon-contentarea">
+    @if (haveProtectiveDeviceCombo()) {
+      <div class="common-item-content-area" *uiconfig="let v">
+        <mep-electricaldomain-device
+          header=""
+          [device]="deviceCombinationEntity?.currentState?.afdd ?? null"
+          [deviceType]="pdType"
+          [isDeviceMandatory]="false"
+          [ocpdHasRcd]="ocpdHasAfdd()"
+          [useCase]="useCase"
+          [regulation]="deviceCombinationEntity?.options?.regulation ?? undefined"
+          [isInputEnabledValue]="isInputEnabledSignal()"
+          [calculatedNominalRating]="deviceCombinationEntity?.options?.afddOptions?.calculatedNominalRating"
+          [showSwitch]="v('addOnAfdd.switch').visible"
+          (addDevice)="onAddDevice($event)"
+          (removeDevice)="onRemoveDevice($event)"
+        >
+        </mep-electricaldomain-device>
+      </div>
+    } @else {
+      <!-- todo: If not errored then add a delayed spinner -->
+    }
+  </div>
 
-    <div class="addon-footer">
-        <div class="common-footer-button-container">
-            @if (haveProtectiveDeviceCombo() && !ocpdHasAfdd()) {
-                <button id="applyCableChanges" 
-                    class="common-footer-button this-footer-button" 
-                    (click)="saveCableProtection()"
-                    [disabled]="!isApplyEnabledSignal()"
-                    >
-                    @if (isApplyingSignal()) {
-                        <span>
-                            <modus-spinner color="white" size=".5rem"></modus-spinner>
-                            &nbsp;{{t('common.applyButton.applyingText')}}...
-                        </span>
-                    }
-                    @else {
-                        <span>{{t('common.applyButton.applyText')}}</span>
-                    }
-                </button>
-            }
-        </div>
+  <div class="addon-footer">
+    <div class="common-footer-button-container">
+      @if (haveProtectiveDeviceCombo() && !ocpdHasAfdd()) {
+        <button
+          id="applyCableChanges"
+          class="common-footer-button this-footer-button"
+          (click)="saveCableProtection()"
+          [disabled]="!isApplyEnabledSignal()"
+        >
+          @if (isApplyingSignal()) {
+            <span>
+              <modus-spinner color="white" size=".5rem"></modus-spinner>
+              &nbsp;{{ t('common.applyButton.applyingText') }}...
+            </span>
+          } @else {
+            <span>{{ t('common.applyButton.applyText') }}</span>
+          }
+        </button>
+      }
     </div>
+  </div>
 </div>

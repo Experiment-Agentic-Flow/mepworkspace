@@ -16,8 +16,16 @@ import {
   ProjectStatus,
 } from '@hcworkspace/fabui-design/shared/data-access';
 import { FeatureVisibilityService } from '@hcworkspace/fabui-design/shared/util';
-import { WorkPackage, STATUS_CONFIG, WorkPackageStatus, canOpenWorkPackageFocusView } from '@hcworkspace/fabui-design/work-packages/data-access';
-import { findRuntimeModelKeyForWorkPackageId, findSeedForWorkPackageId } from '@hcworkspace/fabui-design/shared/data-access';
+import {
+  WorkPackage,
+  STATUS_CONFIG,
+  WorkPackageStatus,
+  canOpenWorkPackageFocusView,
+} from '@hcworkspace/fabui-design/work-packages/data-access';
+import {
+  findRuntimeModelKeyForWorkPackageId,
+  findSeedForWorkPackageId,
+} from '@hcworkspace/fabui-design/shared/data-access';
 
 interface MetricTile {
   label: string;
@@ -152,9 +160,7 @@ export class ProjectDashboardComponent {
 
   readonly hasAnyModels = computed(
     () =>
-      this.newSectionModels().length > 0 ||
-      this.corsaSectionModels().length > 0 ||
-      this.otherSectionModels().length > 0
+      this.newSectionModels().length > 0 || this.corsaSectionModels().length > 0 || this.otherSectionModels().length > 0
   );
 
   /** Simulated Connect scan before showing "New model" rows (session-scoped per TC project). */

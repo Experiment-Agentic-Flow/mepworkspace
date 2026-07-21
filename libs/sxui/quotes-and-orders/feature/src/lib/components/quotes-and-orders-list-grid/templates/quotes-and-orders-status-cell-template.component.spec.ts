@@ -6,41 +6,37 @@ describe('QuotesAndOrdersStatusCellTemplateComponent', () => {
   let component: QuotesAndOrdersStatusCellTemplateComponent;
   let fixture: ComponentFixture<QuotesAndOrdersStatusCellTemplateComponent>;
 
-  beforeEach(
-    waitForAsync(() => {
-      TestBed.configureTestingModule({
-        declarations: [QuotesAndOrdersStatusCellTemplateComponent],
-        providers: [
-          provideZoneChangeDetection()
-        ]
-      }).compileComponents();
-      fixture = TestBed.createComponent(QuotesAndOrdersStatusCellTemplateComponent);
-      component = fixture.componentInstance;
-    })
-  );
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      declarations: [QuotesAndOrdersStatusCellTemplateComponent],
+      providers: [provideZoneChangeDetection()],
+    }).compileComponents();
+    fixture = TestBed.createComponent(QuotesAndOrdersStatusCellTemplateComponent);
+    component = fixture.componentInstance;
+  }));
 
   describe('getBackgroundColor', () => {
     const cases = [
       {
-        status: "Approved",
+        status: 'Approved',
         expectedBackgroundColor: '#006638',
       },
       {
-        status: "Canceled",
+        status: 'Canceled',
         expectedBackgroundColor: '#DA212C',
       },
       {
-        status: "Declined",
+        status: 'Declined',
         expectedBackgroundColor: '#DA212C',
       },
       {
-        status: "Pending",
+        status: 'Pending',
         expectedBackgroundColor: '#0063A3',
       },
       {
-        status: "statusTest",
-        expectedBackgroundColor: ''
-      }
+        status: 'statusTest',
+        expectedBackgroundColor: '',
+      },
     ];
 
     cases.forEach((testData) => {

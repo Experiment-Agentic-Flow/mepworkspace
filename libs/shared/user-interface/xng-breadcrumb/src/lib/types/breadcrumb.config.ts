@@ -34,7 +34,4 @@ export interface BreadcrumbObject {
 }
 
 // resolved label for a route can further be enhanced based on a function
-export type BreadcrumbFunction = (
-  resolvedLabel: string,
-  activatedRouteSnapshot: ActivatedRouteSnapshot
-) => string;
+export type BreadcrumbFunction = (resolvedLabel: string, activatedRouteSnapshot: ActivatedRouteSnapshot) => string;

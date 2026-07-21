@@ -10,7 +10,8 @@ import {
   ResolutionEnum,
   ProjectInfo,
   OrderResponse,
-  OrderLineResponse} from '@hcworkspace/sxui/orders/model';
+  OrderLineResponse,
+} from '@hcworkspace/sxui/orders/model';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { SxuiProjectsActions } from '@hcworkspace/sxui/procurement-projects/data-access';
 
@@ -41,7 +42,10 @@ export class OrdersFacade {
   isRecalculateOrderLineFailure$ = this.actions$.pipe(ofType(OrdersActions.orderLineRecalculateFailure));
   isUpdatedBomLineSuccess$ = this.actions$.pipe(ofType(SxuiProjectsActions.updateBomLineSuccess));
   isUpdatedBomLineFailure$ = this.actions$.pipe(ofType(SxuiProjectsActions.updateBomLineFailure));
-  constructor(private store: Store, private actions$: Actions) {}
+  constructor(
+    private store: Store,
+    private actions$: Actions
+  ) {}
 
   createOrders(createOrdersRequest: CreateOrdersRequest) {
     this.store.dispatch(OrdersActions.createOrders({ createOrdersRequest }));
@@ -68,7 +72,7 @@ export class OrdersFacade {
   }
 
   sendOrder(contractorName: string) {
-    this.store.dispatch(OrdersActions.sendOrder({contractorName}));
+    this.store.dispatch(OrdersActions.sendOrder({ contractorName }));
   }
 
   refreshStatus() {
@@ -99,7 +103,7 @@ export class OrdersFacade {
     this.store.dispatch(OrdersActions.ordersBreadcrumbsChanged({ index }));
   }
 
-  loadOrderSummaries(projectId = '', pageNumber = 1, pageSize= 100) {
+  loadOrderSummaries(projectId = '', pageNumber = 1, pageSize = 100) {
     this.store.dispatch(OrdersActions.loadOrderSummaries({ projectId, pageNumber, pageSize }));
   }
 

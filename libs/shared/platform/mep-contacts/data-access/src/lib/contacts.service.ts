@@ -8,7 +8,10 @@ import { CONTACTS_CONFIG_BASE_URI } from '@hcworkspace/shared/platform/mep-conta
   providedIn: 'root',
 })
 export class ContactsService {
-  constructor(@Inject(CONTACTS_CONFIG_BASE_URI) private contactsBaseURI, private httpClient: HttpClient) {}
+  constructor(
+    @Inject(CONTACTS_CONFIG_BASE_URI) private contactsBaseURI,
+    private httpClient: HttpClient
+  ) {}
 
   getContacts(): Observable<Contact[]> {
     return this.httpClient.get<Contact[]>(this.contactsBaseURI);

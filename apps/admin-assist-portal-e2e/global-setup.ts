@@ -22,14 +22,14 @@
  * @see config/app-execution-env.json                   environment selector
  */
 
-import * as fs from "fs";
-import * as path from "path";
-import { chromium } from "@playwright/test";
-import { ConfigurationHelper } from "./src/Core/Configuration/configuration-helper";
-import { RESOLVED_CONFIG_PATH } from "./src/Core/Configuration/fixtures";
-import { AUTH_FILE } from "./src/Auth/constants";
-import { readTokenExpiry } from "./src/Auth/token-helper";
-import { loginToSite } from "./src/Auth/login-helper";
+import * as fs from 'fs';
+import * as path from 'path';
+import { chromium } from '@playwright/test';
+import { ConfigurationHelper } from './src/Core/Configuration/configuration-helper';
+import { RESOLVED_CONFIG_PATH } from './src/Core/Configuration/fixtures';
+import { AUTH_FILE } from './src/Auth/constants';
+import { readTokenExpiry } from './src/Auth/token-helper';
+import { loginToSite } from './src/Auth/login-helper';
 
 /**
  * Playwright global setup — runs once before the first test in the main process.
@@ -42,17 +42,15 @@ export default async function globalSetup(): Promise<void> {
   await ConfigurationHelper.resolveCredentials();
 
   const config = ConfigurationHelper.environmentConfiguration;
-  const unresolved = config.users.userList.filter(
-    (login) => !login.userName || !login.password
-  );
+  const unresolved = config.users.userList.filter((login) => !login.userName || !login.password);
   if (unresolved.length > 0) {
     const detail = unresolved
       .map(
         (l) =>
-          `  "${l.regionIndustryId}": userName=${JSON.stringify(l.userName || "(empty)")}, ` +
-          `password=${l.password ? "***" : "(empty)"}`
+          `  "${l.regionIndustryId}": userName=${JSON.stringify(l.userName || '(empty)')}, ` +
+          `password=${l.password ? '***' : '(empty)'}`
       )
-      .join("\n");
+      .join('\n');
     throw new Error(
       `[global-setup] Credential resolution incomplete for ${unresolved.length} user(s):\n${detail}\n` +
         `Check Azure App Config connectivity and that the credential keys exist with the correct label.`
@@ -62,7 +60,7 @@ export default async function globalSetup(): Promise<void> {
   const dir = path.dirname(RESOLVED_CONFIG_PATH);
   if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(RESOLVED_CONFIG_PATH, JSON.stringify(config, null, 2), {
-    encoding: "utf-8",
+    encoding: 'utf-8',
     mode: 0o600,
   });
   console.log(`[global-setup] Wrote resolved config to "${RESOLVED_CONFIG_PATH}".`);

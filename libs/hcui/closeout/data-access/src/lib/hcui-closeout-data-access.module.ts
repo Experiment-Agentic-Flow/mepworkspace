@@ -14,10 +14,8 @@ import { CloseoutQuotesEffects } from './+state/closeout-quotes/closeout-quotes.
   imports: [
     CommonModule,
     StoreModule.forFeature(CLOSEOUT_FEATURE_KEY, closeoutReducer, { initialState: initialCloseoutState }),
-    EffectsModule.forFeature([CloseoutEffects, CloseoutQuotesEffects])
+    EffectsModule.forFeature([CloseoutEffects, CloseoutQuotesEffects]),
   ],
-  providers: [
-    { provide: HcuiCloseoutApi, useClass: CloseoutApi },
-  ],
+  providers: [{ provide: HcuiCloseoutApi, useClass: CloseoutApi }],
 })
 export class HcuiCloseoutDataAccessModule {}

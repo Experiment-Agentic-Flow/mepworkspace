@@ -1,5 +1,5 @@
 export interface TabDescription {
-    tabName: string
-    tabType: string
-    isCustomContent: string
-  }
+  tabName: string;
+  tabType: string;
+  isCustomContent: string;
+}

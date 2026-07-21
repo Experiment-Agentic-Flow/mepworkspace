@@ -4,8 +4,6 @@ import { Component } from '@angular/core';
   selector: 'mep-contact-us-block',
   templateUrl: './contact-us-block.component.html',
   styleUrl: './contact-us-block.component.scss',
-  standalone: false
+  standalone: false,
 })
-export class ContactUsBlockComponent {
-
-}
+export class ContactUsBlockComponent {}

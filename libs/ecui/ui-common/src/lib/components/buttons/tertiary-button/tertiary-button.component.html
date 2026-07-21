@@ -1,6 +1,12 @@
-<button class="tertiary-button centerVertical"
-    [ngClass]="(isButtonMedium) ? 'text-button-medium' : 'text-button'"
-    id="{{id}}Button" [disabled]="disabled" [style.width]="width" [style.height]="height" (click)="buttonClicked($event)"
-    (keyup)="onKeyUp($event)">
-    <span>{{text}}</span>
+<button
+  class="tertiary-button centerVertical"
+  [ngClass]="isButtonMedium ? 'text-button-medium' : 'text-button'"
+  id="{{ id }}Button"
+  [disabled]="disabled"
+  [style.width]="width"
+  [style.height]="height"
+  (click)="buttonClicked($event)"
+  (keyup)="onKeyUp($event)"
+>
+  <span>{{ text }}</span>
 </button>

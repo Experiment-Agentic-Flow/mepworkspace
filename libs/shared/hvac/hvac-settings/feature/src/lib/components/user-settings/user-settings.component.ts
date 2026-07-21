@@ -14,19 +14,14 @@ import { featureScopeFactory } from '../../transloco.scope';
   templateUrl: './user-settings.component.html',
   styleUrls: ['./user-settings.component.scss'],
   standalone: true,
-  imports: [
-    SharedLegacyUiModule,
-    MeasurementUnitsComponent,
-    TranslocoModule,
-    SharedUserInterfaceMepSpinnerModule
-  ],
+  imports: [SharedLegacyUiModule, MeasurementUnitsComponent, TranslocoModule, SharedUserInterfaceMepSpinnerModule],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
       useFactory: featureScopeFactory,
       multi: true,
     },
-  ]
+  ],
 })
 export class UserSettingsComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<boolean>();
@@ -35,8 +30,8 @@ export class UserSettingsComponent implements OnInit, OnDestroy {
 
   constructor(
     private readonly stateService: StateService,
-    private readonly router: Router,
-  ) { }
+    private readonly router: Router
+  ) {}
 
   ngOnInit(): void {
     this.stateService.userSettings$.pipe(takeUntil(this.unsubscribe$)).subscribe((userSettings) => {

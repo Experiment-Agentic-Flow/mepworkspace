@@ -14,10 +14,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
   standalone: true,
   templateUrl: './select-model-item-types.component.html',
   styleUrls: ['./select-model-item-types.component.scss'],
-  imports: [
-    CommonModule,
-    TranslocoDirective,
-  ],
+  imports: [CommonModule, TranslocoDirective],
 })
 export class SelectModelItemTypesComponent {
   @Output() itemTypeSelectionChanged = new EventEmitter<ItemType[]>();
@@ -27,9 +24,7 @@ export class SelectModelItemTypesComponent {
   allItemTypesSelected = true;
   allItemTypeGroups: Array<ItemType | ItemTypeGroup> = [];
 
-  constructor(
-    private readonly estimatesApi: EstimatesApi
-  ) {
+  constructor(private readonly estimatesApi: EstimatesApi) {
     effect(() => {
       const industry = this.estimatesApi.selectedEstimateIndustry();
       this.allApplicableItemTypes = getItemTypesByIndustry(industry, true);

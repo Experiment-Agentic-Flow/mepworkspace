@@ -1,4 +1,4 @@
-import { ToastMessageConfig } from "./toast-message-config.model";
+import { ToastMessageConfig } from './toast-message-config.model';
 
 describe('ToastMessageConfig', () => {
   let model: ToastMessageConfig;

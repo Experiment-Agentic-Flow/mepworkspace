@@ -2,21 +2,27 @@ import { Injectable } from '@angular/core';
 import { MeasurementType, UnitConversionService } from './unit-conversion.service';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class PropertiesConfigurationService {
-
-  constructor(private readonly unitConversionService: UnitConversionService) { }
+  constructor(private readonly unitConversionService: UnitConversionService) {}
 
   public pasteEvent(event, measurementType: MeasurementType, validValuesRegExp: RegExp) {
     event.event.originalEvent.preventDefault();
-    let modifiedText = event.event.originalEvent.clipboardData.getData('text').toString().replace(validValuesRegExp, '')
+    let modifiedText = event.event.originalEvent.clipboardData
+      .getData('text')
+      .toString()
+      .replace(validValuesRegExp, '');
 
     const input = event.event.originalEvent.target as HTMLInputElement;
     const currentPosition = input.selectionStart;
-    const newValue = input.value.substring(0, currentPosition) + modifiedText + input.value.substring(input.selectionEnd);
+    const newValue =
+      input.value.substring(0, currentPosition) + modifiedText + input.value.substring(input.selectionEnd);
 
-    let parsedValue = this.unitConversionService.convertToLocaleNumberFormat(this.unitConversionService.convertToInvariantNumber(newValue), measurementType);
+    let parsedValue = this.unitConversionService.convertToLocaleNumberFormat(
+      this.unitConversionService.convertToInvariantNumber(newValue),
+      measurementType
+    );
 
     if (parsedValue) {
       input.value = parsedValue.toString();
@@ -28,7 +34,7 @@ export class PropertiesConfigurationService {
   }
 
   public keyDownValidator(event) {
-    if (event.event.key === "-") {
+    if (event.event.key === '-') {
       event.event.preventDefault();
     }
   }
