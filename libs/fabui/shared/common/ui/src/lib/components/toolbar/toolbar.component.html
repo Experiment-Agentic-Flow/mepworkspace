@@ -1,7 +1,8 @@
-<div class="fabui-toolbar-host" [class]="hostClass()">
+
+<div class="fabui-toolbar-host" [class]="hostClass()" *transloco="let t; read: 'sharedUI'">
   <div class="fabui-toolbar-track" role="toolbar" [attr.aria-orientation]="orientation()">
     @for (tool of renderedTools(); track tool.id) {
-      <modus-wc-tooltip [content]="toolTooltips()[tool.id] ?? tool.tooltip ?? tool.label" position="auto">
+      <modus-wc-tooltip [content]="toolTooltips()[tool.id] ?? tool.tooltip ?? t(tool.labelKey)" position="auto">
         <modus-wc-button
           [customClass]="
             'fabui-toolbar-button' +

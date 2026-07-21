@@ -1,3 +1,5 @@
+/// <reference types="jest" />
+
 jest.mock('@trimble-oss/moduswebcomponents-angular', () => {
   const { Component, EventEmitter, HostBinding, HostListener, Input, Output } =
     jest.requireActual<typeof import('@angular/core')>('@angular/core');
@@ -63,6 +65,7 @@ jest.mock('@trimble-oss/moduswebcomponents-angular', () => {
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { ModusWcTooltip } from '@trimble-oss/moduswebcomponents-angular';
 import { FabuiToolbarComponent, ToolbarToolId } from './toolbar.component';
 
@@ -137,8 +140,51 @@ describe('FabuiToolbarComponent', () => {
   let host: ToolbarHostComponent;
 
   beforeEach(async () => {
+    TestBed.overrideComponent(FabuiToolbarComponent, {
+      set: {
+        // Avoid lazy scope loading in unit tests; translations are provided inline via TranslocoTestingModule.
+        providers: [],
+      },
+    });
+
     await TestBed.configureTestingModule({
-      imports: [ToolbarHostComponent],
+      imports: [
+        ToolbarHostComponent,
+        TranslocoTestingModule.forRoot({
+          langs: {
+            en: {
+              sharedUI: {
+                toolbar: {
+                  labels: {
+                    info: 'Info',
+                    filter: 'Filters',
+                    settings: 'Settings',
+                    zoomIn: 'Zoom In',
+                    zoomOut: 'Zoom Out',
+                    pan: 'Pan',
+                    select: 'Select',
+                    add: 'Add',
+                    edit: 'Edit',
+                    delete: 'Delete',
+                    refresh: 'Refresh',
+                    close: 'Close',
+                    detach: 'Detach',
+                    attach: 'Attach',
+                    billOfMaterials: 'Bill of Materials',
+                    workPackages: 'Work Packages',
+                    assemblies: 'Assemblies',
+                    projectModels: 'Project Models',
+                  },
+                },
+              },
+            },
+          },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ToolbarHostComponent);
