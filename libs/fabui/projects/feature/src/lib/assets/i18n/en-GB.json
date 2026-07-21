@@ -170,6 +170,15 @@
     "subtitle": "Configure project information and preferences",
     "edit": "Edit settings",
     "workPackages": "Work Packages",
+    "summary": {
+      "title": "Project Info"
+    },
+    "stats": {
+      "progress": "Progress",
+      "workPackages": "Work Packages",
+      "completed": "Completed",
+      "members": "Members"
+    },
     "loading": "Loading project details...",
     "loadError": "Unable to load project details",
     "tabs": {
@@ -384,5 +393,13 @@
       "confirmButton": "Delete",
       "cancelButton": "Cancel"
     }
+  }
+  ,
+  "list": {
+    "locationNotSpecified": "Location not specified",
+    "searchTagsPlaceholder": "Search by tags (comma separated)",
+    "sortAscending": "Sort ascending",
+    "sortDescending": "Sort descending",
+    "loadedOfTotal": "Loaded {{ loaded }} of {{ total }} projects"
   }
 }
