@@ -9,12 +9,9 @@ describe('AuthenticatedFooterComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ AuthenticatedFooterComponent ],
-      providers: [
-        provideZoneChangeDetection()
-      ]
-    })
-    .compileComponents();
+      declarations: [AuthenticatedFooterComponent],
+      providers: [provideZoneChangeDetection()],
+    }).compileComponents();
   });
 
   beforeEach(() => {

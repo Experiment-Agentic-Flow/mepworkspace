@@ -1,5 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { DiscardConfirmationDropdownComponent, DiscardDropdownVariant } from './discard-confirmation-dropdown.component';
+import {
+  DiscardConfirmationDropdownComponent,
+  DiscardDropdownVariant,
+} from './discard-confirmation-dropdown.component';
 
 describe('DiscardConfirmationDropdownComponent', () => {
   let component: DiscardConfirmationDropdownComponent;
@@ -52,18 +55,14 @@ describe('DiscardConfirmationDropdownComponent', () => {
 
   describe('message computed', () => {
     it('should return cancel message when variant is "cancel"', () => {
-      expect(component.message()).toBe(
-        'Are you sure you want to cancel? All entered data will be discarded.'
-      );
+      expect(component.message()).toBe('Are you sure you want to cancel? All entered data will be discarded.');
     });
 
     it('should return back message when variant is "back"', () => {
       fixture.componentRef.setInput('variant', 'back' as DiscardDropdownVariant);
       fixture.detectChanges();
 
-      expect(component.message()).toBe(
-        'Are you sure you want to go back? All entered data will be discarded.'
-      );
+      expect(component.message()).toBe('Are you sure you want to go back? All entered data will be discarded.');
     });
   });
 

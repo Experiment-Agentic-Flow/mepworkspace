@@ -42,7 +42,7 @@ describe('Environment File Validations', () => {
       if (result !== '') {
         fail(result);
       } // using fail() to show custom error message
-      expect.assertions(0);  // nothing() prevents warning message that the test has no expectations
+      expect.assertions(0); // nothing() prevents warning message that the test has no expectations
     });
   });
 });

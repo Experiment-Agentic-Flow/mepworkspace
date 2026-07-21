@@ -1,29 +1,31 @@
 .selector-container {
-    display: flex;
-    padding: 0px 4px;
-    flex-direction: column;
-    align-self: stretch;
-    width: 266px
+  display: flex;
+  padding: 0px 4px;
+  flex-direction: column;
+  align-self: stretch;
+  width: 266px;
 }
 
 .selector-list {
-    display: block;
-    max-height: 250px;
-    overflow: scroll;
-    margin-left: -16px;
-    margin-top: -8px;
-    margin-bottom: 8px;
+  display: block;
+  max-height: 250px;
+  overflow: scroll;
+  margin-left: -16px;
+  margin-top: -8px;
+  margin-bottom: 8px;
 }
 
-.selector-list::-webkit-scrollbar-corner { //To make the scroll bar corner disappear :)
-    background-color: transparent;
+.selector-list::-webkit-scrollbar-corner {
+  //To make the scroll bar corner disappear :)
+  background-color: transparent;
 }
 
 .clear-filter-button {
-    float:right;
-    padding: 0px 8px 16px 0px;
+  float: right;
+  padding: 0px 8px 16px 0px;
 }
 
 .selector-accordion {
-    --modus-accordion-item-bg: #F1F1F6 !important
+  --modus-accordion-item-bg: #f1f1f6 !important
+;
 }

@@ -1,13 +1,13 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
 import { PopupControlService, PopupTypes } from '@hcworkspace/sxmobile/shared/feature';
-import { Observable } from "rxjs";
+import { Observable } from 'rxjs';
 
 @Component({
-    selector: 'mep-filters-popup-footer',
-    templateUrl: './filters-popup-footer.component.html',
-    styleUrl: './filters-popup-footer.component.scss',
-    standalone: false
+  selector: 'mep-filters-popup-footer',
+  templateUrl: './filters-popup-footer.component.html',
+  styleUrl: './filters-popup-footer.component.scss',
+  standalone: false,
 })
 export class FiltersPopupFooterComponent implements OnInit {
   @Output() loadProducts = new EventEmitter<boolean>();

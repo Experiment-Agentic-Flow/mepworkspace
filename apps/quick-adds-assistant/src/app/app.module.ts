@@ -76,7 +76,7 @@ import { QuickAddsAssistantUploadsFeatureModule } from '@hcworkspace/quick-adds-
     SharedUserInterfaceMepSpinnerModule,
     DxToastModule,
     QuickAddsAssistantUploadsDataAccessModule,
-    QuickAddsAssistantUploadsFeatureModule
+    QuickAddsAssistantUploadsFeatureModule,
   ],
   providers: [
     {

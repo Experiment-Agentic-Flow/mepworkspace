@@ -61,7 +61,11 @@ describe('ConnectApplicationService', () => {
   });
 
   it('should get connect application by id', () => {
-    const mockResponse = new HttpResponse<string>({ status: 200, statusText: 'Ok', body: CONNECT_APPLICATION_FILE_MOCK });
+    const mockResponse = new HttpResponse<string>({
+      status: 200,
+      statusText: 'Ok',
+      body: CONNECT_APPLICATION_FILE_MOCK,
+    });
 
     service
       .getConnectApplicationById(CONNECT_APPLICATION_TYPE_MOCK, CONNECT_APPLICATION_FILE_MOCK)

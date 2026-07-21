@@ -9,9 +9,7 @@ describe('UploadsGridSearchComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [UploadsGridSearchComponent],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
     fixture = TestBed.createComponent(UploadsGridSearchComponent);
     component = fixture.componentInstance;

@@ -15,7 +15,7 @@ import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
   templateUrl: './contractors-list-grid.component.html',
   styleUrls: ['./contractors-list-grid.component.scss'],
   providers: [ContractorsListGridConfig, ContractorsListGridColumnDefinition],
-  standalone: false
+  standalone: false,
 })
 export class ContractorsListGridComponent implements OnInit, OnDestroy, AfterContentChecked {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
@@ -33,7 +33,7 @@ export class ContractorsListGridComponent implements OnInit, OnDestroy, AfterCon
   contractorsCount: MEPToolbarItem = {
     text: 'Contractor',
     location: 'before',
-    cssClass: 'contractorsCount'
+    cssClass: 'contractorsCount',
   };
 
   private unsubscribe$ = new Subject<void>();
@@ -44,8 +44,7 @@ export class ContractorsListGridComponent implements OnInit, OnDestroy, AfterCon
     private translocoService: TranslocoService,
     private cdref: ChangeDetectorRef,
     private gridConfig: ContractorsListGridConfig
-  ) {
-  }
+  ) {}
 
   ngOnInit() {
     this.isAssignPopupVisible$ = this.manageContractorsFacade.isAssignPopupVisible$;
@@ -83,7 +82,7 @@ export class ContractorsListGridComponent implements OnInit, OnDestroy, AfterCon
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.headerFilter = {
       visible: true,
-      texts: { ok: `${this.translocoService.translate('manageContractors.contractorsListGrid.apply')}` }
+      texts: { ok: `${this.translocoService.translate('manageContractors.contractorsListGrid.apply')}` },
     };
     this.gridOptions.onCellClick = this.onCellClick.bind(this);
     this.gridOptions.onContentReady = (e) => {
@@ -95,44 +94,41 @@ export class ContractorsListGridComponent implements OnInit, OnDestroy, AfterCon
     this.showLoader = true;
 
     combineLatest(this.manageContractorsFacade.getContractorDetails$, this.manageContractorsFacade.getAllRelationships$)
-      .pipe(
-        takeUntil(this.unsubscribe$),
-        withLatestFrom(
-          this.manageContractorsFacade.getDistributorBranches$
-        )
-      ).subscribe(([contractorsData, distributorsBranches]) => {
-      const contractorDetails = contractorsData[0];
-      const relationships = contractorsData[1];
+      .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.manageContractorsFacade.getDistributorBranches$))
+      .subscribe(([contractorsData, distributorsBranches]) => {
+        const contractorDetails = contractorsData[0];
+        const relationships = contractorsData[1];
 
-      if (!relationships?.items.length && !contractorDetails?.items.length) {
-        this.gridOptions.noDataText = `${this.translocoService.translate('manageContractors.contractorsListGrid.noData')}`;
-        this.showLoader = false;
-      } else {
-        this.contractors = [
-          ...this.contractorService.mapToContractor(
-            contractorDetails?.items,
-            distributorsBranches.items,
-            relationships?.items
-          )
-        ];
+        if (!relationships?.items.length && !contractorDetails?.items.length) {
+          this.gridOptions.noDataText = `${this.translocoService.translate('manageContractors.contractorsListGrid.noData')}`;
+          this.showLoader = false;
+        } else {
+          this.contractors = [
+            ...this.contractorService.mapToContractor(
+              contractorDetails?.items,
+              distributorsBranches.items,
+              relationships?.items
+            ),
+          ];
 
-        this.relationships = relationships?.items;
-        this.distributorsBranches = distributorsBranches?.items;
-        this.gridOptions.dataSource = this.contractors;
+          this.relationships = relationships?.items;
+          this.distributorsBranches = distributorsBranches?.items;
+          this.gridOptions.dataSource = this.contractors;
 
-        this.showLoader = false;
-      }
-    });
+          this.showLoader = false;
+        }
+      });
   }
 
   onUpdate(data): void {
     const { updatedData, relationshipId } = data;
 
     this.contractors = this.contractors.map((contractor: Contractor) => {
-
       if (contractor.relationshipId === relationshipId) {
         if (updatedData?.branch) {
-          updatedData.branch = this.distributorsBranches.find((branch) => branch?.id === updatedData?.branch)?.branchName;
+          updatedData.branch = this.distributorsBranches.find(
+            (branch) => branch?.id === updatedData?.branch
+          )?.branchName;
         }
 
         contractor = { ...contractor, ...updatedData };
@@ -166,7 +162,6 @@ export class ContractorsListGridComponent implements OnInit, OnDestroy, AfterCon
     const statusDate2 = new Date(value2);
     return statusDate1 > statusDate2 ? -1 : statusDate1 < statusDate2 ? 1 : 0;
   }
-
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();

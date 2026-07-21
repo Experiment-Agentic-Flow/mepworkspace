@@ -31,11 +31,15 @@ export class AssemblyItemsFacade {
   }
 
   itemFrequencyChanged(assemblyItemId: string, howOften: number) {
-    this.store.dispatch(AssemblyItemsAction.assemblyItemHowOftenChanged({ assemblyItemId: assemblyItemId, frequency: howOften }));
+    this.store.dispatch(
+      AssemblyItemsAction.assemblyItemHowOftenChanged({ assemblyItemId: assemblyItemId, frequency: howOften })
+    );
   }
 
   itemCountChanged(assemblyItemId: string, howMany: number) {
-    this.store.dispatch(AssemblyItemsAction.assemblyItemHowManyChanged({ assemblyItemId: assemblyItemId, count: howMany }));
+    this.store.dispatch(
+      AssemblyItemsAction.assemblyItemHowManyChanged({ assemblyItemId: assemblyItemId, count: howMany })
+    );
   }
 
   itemMeasureTypeChanged(assemblyItemId: string, measureType: ItemMeasureType) {
@@ -46,7 +50,10 @@ export class AssemblyItemsFacade {
 
   itemCalculationBaseChanged(assemblyItemId: string, calculationBase: CalculationBaseType) {
     this.store.dispatch(
-      AssemblyItemsAction.assemblyItemCalculationBaseChanged({ assemblyItemId: assemblyItemId, calculationBase: calculationBase })
+      AssemblyItemsAction.assemblyItemCalculationBaseChanged({
+        assemblyItemId: assemblyItemId,
+        calculationBase: calculationBase,
+      })
     );
   }
 

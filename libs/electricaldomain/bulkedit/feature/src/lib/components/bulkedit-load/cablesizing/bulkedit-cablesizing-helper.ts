@@ -53,8 +53,12 @@ export function setupMaxCableSizeEditorOptions(
     event.editorOptions = {
       ...event.editorOptions,
       dataSource: createMaxCableSizeCustomStore(
-        rowId, currentValue, currentDisplayText,
-        getRowOptionsSignal, rowOptions$, extractMaxCableSizeOpts
+        rowId,
+        currentValue,
+        currentDisplayText,
+        getRowOptionsSignal,
+        rowOptions$,
+        extractMaxCableSizeOpts
       ),
       searchEnabled,
       placeholder: currentDisplayText || '',
@@ -122,7 +126,9 @@ function createMaxCableSizeCustomStore(
   extractMaxCableSizeOpts: (rowOpt: any) => any | undefined
 ): CustomStore {
   return createLookupCustomStore<number | null>(
-    rowId, currentValue, currentDisplayText,
+    rowId,
+    currentValue,
+    currentDisplayText,
     getRowOptionsSignal,
     rowOptions$,
     extractMaxCableSizeOpts,

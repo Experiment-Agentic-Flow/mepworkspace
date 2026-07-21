@@ -26,93 +26,80 @@ export class DistributionBoardEffects {
   getDbOptions$ = createEffect(() =>
     this.actions$.pipe(
       ofType(DistributionBoardActions.getDbOptions),
-      switchMap(
-        action => {
-          return this.service$.getDbOptions(action.projectId, action.dbId).pipe(
-            map(
-              (response: DistributionBoardEntity) => {
-                return DistributionBoardActions.getDbOptionsSuccess({
-                  projectId: action.projectId, dbId: action.dbId, distributionBoard: response
-                });
-              }
-            ),
-            catchError((error) => of(DistributionBoardActions.getDbOptionsFailure({ error })))
-          )
-        }
-      )
+      switchMap((action) => {
+        return this.service$.getDbOptions(action.projectId, action.dbId).pipe(
+          map((response: DistributionBoardEntity) => {
+            return DistributionBoardActions.getDbOptionsSuccess({
+              projectId: action.projectId,
+              dbId: action.dbId,
+              distributionBoard: response,
+            });
+          }),
+          catchError((error) => of(DistributionBoardActions.getDbOptionsFailure({ error })))
+        );
+      })
     )
   );
 
   getDbOptionsWithCurrentState$ = createEffect(() =>
     this.actions$.pipe(
       ofType(DistributionBoardActions.updateDbOptions),
-      switchMap(
-        action => {
-          return this.service$.getDbOptionsWithCurrentState(action.projectId, action.dbId, action.distributionBoard).pipe(
-            map(
-              (response: DistributionBoardEntity) => DistributionBoardActions.updateDbOptionsSuccess({ distributionBoard: response })
-            ),
-            catchError((error) => of(DistributionBoardActions.updateDbOptionsFailure({ error }))
-            )
-          )
-        }
-      )
+      switchMap((action) => {
+        return this.service$.getDbOptionsWithCurrentState(action.projectId, action.dbId, action.distributionBoard).pipe(
+          map((response: DistributionBoardEntity) =>
+            DistributionBoardActions.updateDbOptionsSuccess({ distributionBoard: response })
+          ),
+          catchError((error) => of(DistributionBoardActions.updateDbOptionsFailure({ error })))
+        );
+      })
     )
   );
 
   applyDbChanges$ = createEffect(() =>
     this.actions$.pipe(
       ofType(DistributionBoardActions.applyDbChanges),
-      switchMap(
-        action => {
-          return this.service$.applyDbChanges(action.projectId, action.dbId, action.distributionBoard).pipe(
-            map(
-              (response: ApplyResponse) => {
-                const aptrinsicParams = {
-                  AppName: getClientApplicationName(this.uiConfigReaderService.getClientConfiguration()),
-                  ComponentId: action.dbId,
-                  ComponentType: "Distribution Board"
-                };
-                this.aptrinsicService.aptrinsicTrack(EVENT_ED_APPLY_BUTTON_PRESSED, aptrinsicParams);
-                return DistributionBoardActions.applyDbChangesSuccess({ applyResponse: response })}
-            ),
-            catchError((error) => {
-              console.log(error);
+      switchMap((action) => {
+        return this.service$.applyDbChanges(action.projectId, action.dbId, action.distributionBoard).pipe(
+          map((response: ApplyResponse) => {
+            const aptrinsicParams = {
+              AppName: getClientApplicationName(this.uiConfigReaderService.getClientConfiguration()),
+              ComponentId: action.dbId,
+              ComponentType: 'Distribution Board',
+            };
+            this.aptrinsicService.aptrinsicTrack(EVENT_ED_APPLY_BUTTON_PRESSED, aptrinsicParams);
+            return DistributionBoardActions.applyDbChangesSuccess({ applyResponse: response });
+          }),
+          catchError((error) => {
+            console.log(error);
 
-              return of(DistributionBoardActions.applyDbChangesFailure({ error }));
-            }
-            )
-          )
-        }
-      )
+            return of(DistributionBoardActions.applyDbChangesFailure({ error }));
+          })
+        );
+      })
     )
   );
 
   applyDbChangesSuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(DistributionBoardActions.applyDbChangesSuccess),
-      switchMap(
-        action => {
-          return of(DistributionBoardActions.emitDbTriggeredEvents({ eventIds: action.applyResponse.eventIds }));
-        }
-      )
+      switchMap((action) => {
+        return of(DistributionBoardActions.emitDbTriggeredEvents({ eventIds: action.applyResponse.eventIds }));
+      })
     )
   );
 
   emitDbTriggeredEvents$ = createEffect(() =>
     this.actions$.pipe(
       ofType(DistributionBoardActions.emitDbTriggeredEvents),
-      switchMap(
-        action => {
-          this.webViewService.postMessage({
-            type: 'eventsTriggered',
-            data: {
-              eventIds: action.eventIds
-            }
-          });
-          return of(DistributionBoardActions.emitDbTriggeredEventsSuccess());
-        }
-      )
+      switchMap((action) => {
+        this.webViewService.postMessage({
+          type: 'eventsTriggered',
+          data: {
+            eventIds: action.eventIds,
+          },
+        });
+        return of(DistributionBoardActions.emitDbTriggeredEventsSuccess());
+      })
     )
   );
 
@@ -123,16 +110,12 @@ export class DistributionBoardEffects {
         DistributionBoardActions.setConnectionType,
         DistributionBoardActions.setNoOfWays
       ),
-      withLatestFrom(
-        this.facade$.projectId$,
-        this.facade$.dbId$,
-        this.facade$.distributionBoard$
-      ),
+      withLatestFrom(this.facade$.projectId$, this.facade$.dbId$, this.facade$.distributionBoard$),
       switchMap(([action, projectId, dbId, distributionBoard]) => [
         DistributionBoardActions.updateDbOptions({
           projectId: projectId!,
           dbId: dbId!,
-          distributionBoard: distributionBoard!
+          distributionBoard: distributionBoard!,
         }),
       ])
     )
@@ -141,11 +124,7 @@ export class DistributionBoardEffects {
   applyAfterUpdateDbOptionsSuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(DistributionBoardActions.updateDbOptionsSuccess),
-      withLatestFrom(
-        this.facade$.projectId$,
-        this.facade$.dbId$,
-        this.facade$.distributionBoard$
-      ),
+      withLatestFrom(this.facade$.projectId$, this.facade$.dbId$, this.facade$.distributionBoard$),
       filter(() => this.applyService.applyAfterChangeState),
       switchMap(([, projectId, dbId, distributionBoard]) => {
         this.applyService.applyAfterChangeState = false;
@@ -153,8 +132,8 @@ export class DistributionBoardEffects {
           DistributionBoardActions.applyDbChanges({
             projectId: projectId!,
             dbId: dbId!,
-            distributionBoard: distributionBoard!
-          })
+            distributionBoard: distributionBoard!,
+          }),
         ];
       })
     )

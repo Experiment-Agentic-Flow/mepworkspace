@@ -7,7 +7,7 @@ import { Subject, takeUntil } from 'rxjs';
   selector: 'mep-connect-applications-item',
   templateUrl: './connect-applications-item.component.html',
   styleUrl: './connect-applications-item.component.scss',
-  standalone: false
+  standalone: false,
 })
 export class ConnectApplicationsItemComponent implements OnInit, OnDestroy {
   @Input() type: ConnectItemTypesEnum;

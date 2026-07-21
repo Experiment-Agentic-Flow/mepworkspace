@@ -11,13 +11,13 @@ type WizardState = 'Initial' | 'Authenticating' | 'AuthPassed' | 'AuthFailed';
   selector: 'mep-mcaa-authentication',
   templateUrl: './mcaa-authentication.component.html',
   styleUrls: ['./mcaa-authentication.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class McaaAuthenticationComponent implements OnInit, AfterViewInit, OnDestroy {
-  @ViewChild("authenticationCodeTextBoxRef") authenticationCodeTextBox: DxTextBoxComponent;
+  @ViewChild('authenticationCodeTextBoxRef') authenticationCodeTextBox: DxTextBoxComponent;
 
   validMcaaTokenFormat = false;
-  authenticationCode = "";
+  authenticationCode = '';
   wizardState: WizardState = 'Initial';
   showBusy$: Observable<boolean>;
   disableSaveButton = true;
@@ -25,16 +25,15 @@ export class McaaAuthenticationComponent implements OnInit, AfterViewInit, OnDes
 
   constructor(
     private mcaaFacade: McaaFacade,
-    private router: Router,
-  ) { }
+    private router: Router
+  ) {}
 
   ngOnInit() {
-    this.mcaaFacade.mcaaAuthDetails$.pipe(takeWhile(() => this.isAlive)).subscribe(mcaaDetails => {
+    this.mcaaFacade.mcaaAuthDetails$.pipe(takeWhile(() => this.isAlive)).subscribe((mcaaDetails) => {
       if (this.wizardState === 'Authenticating') {
         if (mcaaDetails && mcaaDetails.mcaaToken && !mcaaDetails.mcaaTokenExpired && !mcaaDetails.invalidMcaaToken) {
           this.wizardState = 'AuthPassed';
-        }
-        else {
+        } else {
           this.wizardState = 'AuthFailed';
         }
         this.showBusy$ = of(false);
@@ -64,15 +63,18 @@ export class McaaAuthenticationComponent implements OnInit, AfterViewInit, OnDes
     this.authenticationCode = this.authenticationCode.trim();
     this.wizardState = 'Authenticating';
     this.showBusy$ = of(true);
-    this.mcaaFacade.authenticateMcaaToken({
-      mcaaToken: this.authenticationCode,
-      mcaaLinkDate: null,
-      mcaaTokenExpired: false
-    }, false);
+    this.mcaaFacade.authenticateMcaaToken(
+      {
+        mcaaToken: this.authenticationCode,
+        mcaaLinkDate: null,
+        mcaaTokenExpired: false,
+      },
+      false
+    );
   }
 
   onNavigateToHome() {
-    this.router.navigate([""]);
+    this.router.navigate(['']);
   }
 
   onTryAgain() {

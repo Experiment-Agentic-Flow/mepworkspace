@@ -5,7 +5,11 @@ import { FormsModule, NgModel } from '@angular/forms';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatInputModule } from '@angular/material/input';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
-import { decimalPlaceFormatter, isNumberValid, numberValidationErrorShort } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
+import {
+  decimalPlaceFormatter,
+  isNumberValid,
+  numberValidationErrorShort,
+} from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { LoadFacade } from 'libs/electricaldomain/load/data-access/src/lib/+state/load.facade';
 import { VoltageDrop, VoltageDropOptions } from 'libs/electricaldomain/load/data-access/src/lib/+state/load.models';
@@ -258,7 +262,6 @@ export class LoadVoltageDropLimitComponent {
       LoadVoltageDropLimitComponent.validationGroup,
       this.localMinVoltageInputName
     );
-
   }
 
   calculateLocalMinVoltage(
@@ -314,20 +317,19 @@ export class LoadVoltageDropLimitComponent {
     );
 
     const limitPercentage =
-        ((voltageDropOpts.supplySecondaryV1Actual - this.localMinVoltage) / voltageDropOpts.supplySecondaryV1Actual) *
-        100;
+      ((voltageDropOpts.supplySecondaryV1Actual - this.localMinVoltage) / voltageDropOpts.supplySecondaryV1Actual) *
+      100;
 
-      // When the value of the limit percentage is obtained during a calculation i.e. when the user modifies the localMinVoltage (i.e. "Minimum Voltage at Load Terminals (V)")
-      // then formating is required.
-      this.formatLimitPercentage = true;
+    // When the value of the limit percentage is obtained during a calculation i.e. when the user modifies the localMinVoltage (i.e. "Minimum Voltage at Load Terminals (V)")
+    // then formating is required.
+    this.formatLimitPercentage = true;
 
-      this.loadFacade.updateVoltageDropValidationErrors(
-        true,
-        LoadVoltageDropLimitComponent.validationGroup,
-        this.limitPercentageInputName
-      );      
-      this.loadFacade.updateLimitPercentage(limitPercentage);
-    
+    this.loadFacade.updateVoltageDropValidationErrors(
+      true,
+      LoadVoltageDropLimitComponent.validationGroup,
+      this.limitPercentageInputName
+    );
+    this.loadFacade.updateLimitPercentage(limitPercentage);
   }
 
   isValidLocalMinVoltage(localMinVoltage: number | null, localMinVoltageOpts: VoltageDropOptions): boolean {

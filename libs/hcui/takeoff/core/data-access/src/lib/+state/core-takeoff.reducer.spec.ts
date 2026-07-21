@@ -1,7 +1,12 @@
 import { cloneDeep } from 'lodash';
 import * as CoreTakeoffAction from './core-takeoff.actions';
 import * as TakeoffPanelAction from './takeoff-panel/takeoff-panel.actions';
-import { clearFeatureState, coreTakeoffReducer, CoreTakeoffState, preserveMeasureOnExternalCommit } from './core-takeoff.reducer';
+import {
+  clearFeatureState,
+  coreTakeoffReducer,
+  CoreTakeoffState,
+  preserveMeasureOnExternalCommit,
+} from './core-takeoff.reducer';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { initialDetailState } from './takeoff-detail/takeoff-detail.reducer';
 import { initialLaborState } from './takeoff-labor/takeoff-labor.reducer';
@@ -93,10 +98,7 @@ describe('CoreTakeoffReducer', () => {
     });
 
     it('should set isTwoStage to false when isTwoStageCommit is not provided', () => {
-      const result = coreTakeoffReducer(
-        state,
-        CoreTakeoffAction.contentLoading({ catalog: 'test', itemId: 'item-1' })
-      );
+      const result = coreTakeoffReducer(state, CoreTakeoffAction.contentLoading({ catalog: 'test', itemId: 'item-1' }));
 
       expect(result.mode.isTwoStage).toBe(false);
     });

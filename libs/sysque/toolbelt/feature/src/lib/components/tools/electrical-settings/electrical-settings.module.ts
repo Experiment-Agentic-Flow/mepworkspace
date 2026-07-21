@@ -23,9 +23,9 @@ const routes: Routes = [{ path: 'dialog/electrical-settings-dialog', component: 
     FormsModule,
     SysqueFrameModule,
     AlertModule,
-    RouterModule.forChild(routes)
+    RouterModule.forChild(routes),
   ],
   exports: [ElectricalSettingsComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class ElectricalSettingsModule {}

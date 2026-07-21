@@ -36,7 +36,7 @@ describe('ConduitFamilyInformationComponent', () => {
   let fixture: ComponentFixture<ConduitFamilyInformation>;
   let addFamilyInformationFacade: any;
   let acrylicSurfaceService: jest.Mocked<AcrylicSurfaceService>;
-  
+
   const item = {
     descriptionInstance: '',
     descriptionType: '',
@@ -95,7 +95,7 @@ describe('ConduitFamilyInformationComponent', () => {
     length: '',
     serviceTypes: [],
     supportDiscipline: '',
-    pushParameters: 'param1,param2,param3'
+    pushParameters: 'param1,param2,param3',
   } as IFamilyInformationItem;
 
   const response = {
@@ -127,16 +127,18 @@ describe('ConduitFamilyInformationComponent', () => {
       convertMmToFeet: jest.fn(),
       getFamilyInformationItem: jest.fn().mockReturnValue(item),
       getFamilyInformationResponse: jest.fn().mockReturnValue(response),
-      getConduitConnectors: jest.fn().mockReturnValue([  {
-        connector: 'Male Threads',
-        connectsTo: 'Female Threads',
-        notation: 100,
-      },
-      {
-        connector: 'Female Threads',
-        connectsTo: 'Male Threads',
-        notation: 101,
-      } ]),
+      getConduitConnectors: jest.fn().mockReturnValue([
+        {
+          connector: 'Male Threads',
+          connectsTo: 'Female Threads',
+          notation: 100,
+        },
+        {
+          connector: 'Female Threads',
+          connectsTo: 'Male Threads',
+          notation: 101,
+        },
+      ]),
       saveFamilyInformationInXml: jest.fn(),
       updateItem: jest.fn(),
       windowResize: jest.fn(),
@@ -172,16 +174,14 @@ describe('ConduitFamilyInformationComponent', () => {
         MockComponent(LineGraphicsComponent),
         MockComponent(CreateServiceTypeComponent),
         MockComponent(DeleteServiceTypeComponent),
-        MockComponent(SysQueContextMenuComponent)
+        MockComponent(SysQueContextMenuComponent),
       ],
-      imports: [
-        CommonModule
-      ],
+      imports: [CommonModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
-          { provide: ADD_FAMILY_INFORMATION_FACADE_TOKEN, useValue: addFamilyInformationFacadeMock },
-           { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService },
-        provideZoneChangeDetection()
+        { provide: ADD_FAMILY_INFORMATION_FACADE_TOKEN, useValue: addFamilyInformationFacadeMock },
+        { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService },
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 
@@ -212,9 +212,8 @@ describe('ConduitFamilyInformationComponent', () => {
     const mockConnectors = [{ connector: 'Connector1' }, { connector: 'Connector2' }];
     jest.spyOn(addFamilyInformationFacade, 'getConduitConnectors').mockReturnValue(mockConnectors);
 
-    component.item = item; 
-    component.item.connectorCount = 2,
-    component.item.connectors = 'Connector1 x Connector2'
+    component.item = item;
+    ((component.item.connectorCount = 2), (component.item.connectors = 'Connector1 x Connector2'));
     component.connectorsItems = [];
 
     // Act
@@ -234,9 +233,8 @@ describe('ConduitFamilyInformationComponent', () => {
 
   it('should not initialize connectors if connectorCount is 0', () => {
     // Arrange
-    component.item = item; 
-    component.item.connectorCount = 0,
-    component.item.connectors = ''
+    component.item = item;
+    ((component.item.connectorCount = 0), (component.item.connectors = ''));
     component.connectorsItems = [];
 
     // Act
@@ -367,7 +365,7 @@ describe('ConduitFamilyInformationComponent', () => {
     component.hideAlert();
 
     // Assert
-    expect(component.warningMessage).toBe("");
+    expect(component.warningMessage).toBe('');
     expect(component.isAlertVisible).toBe(false);
   });
 
@@ -612,8 +610,8 @@ describe('ConduitFamilyInformationComponent', () => {
     // Arrange
     addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(of(null));
     component.validateInput = jest.fn().mockReturnValue(true);
-    
-     const paramList: Parameters = {
+
+    const paramList: Parameters = {
       parameters: [
         {
           name: 'name',
@@ -627,7 +625,7 @@ describe('ConduitFamilyInformationComponent', () => {
           lstSizes: [],
           isPushOption: true,
           index: 0,
-          isPushedChecked: false
+          isPushedChecked: false,
         },
       ],
     };
@@ -638,7 +636,8 @@ describe('ConduitFamilyInformationComponent', () => {
     };
 
     const mockSpyFamilyItem = jest.spyOn(addFamilyInformationFacade, 'getFamilyInformationItem').mockReturnValue(item);
-    const mockSpy = jest.spyOn(addFamilyInformationFacade, 'getUpdatedProjectParameters')
+    const mockSpy = jest
+      .spyOn(addFamilyInformationFacade, 'getUpdatedProjectParameters')
       .mockReturnValue({ updatedProjectParameters: [paramList] });
     const updateLocalStorageSpy = jest.spyOn(addFamilyInformationFacade, 'updateLocalStorage');
 
@@ -684,16 +683,16 @@ describe('ConduitFamilyInformationComponent', () => {
 
   it('should open line graphics dialog', () => {
     // Arrange
-    component.item.serviceTypeColor = "255,255,255"
-    component.item.lineWeight = "10"
-    component.item.linePattern = "Solid"
+    component.item.serviceTypeColor = '255,255,255';
+    component.item.lineWeight = '10';
+    component.item.linePattern = 'Solid';
     component.lineGraphicsDialogConfig = {
       lineWeight: 10,
       currentPattern: 'Solid',
       color: '255,255,255',
       patterns: [],
       apply: jest.fn(),
-      close: jest.fn()
+      close: jest.fn(),
     };
     jest.spyOn(addFamilyInformationFacade, 'getPatterns').mockReturnValue(of(['Solid', 'Dashed', 'Dotted']));
 
@@ -708,7 +707,7 @@ describe('ConduitFamilyInformationComponent', () => {
       currentPattern: 'Solid',
       lineWeight: 10,
       apply: expect.any(Function),
-      close: expect.any(Function)
+      close: expect.any(Function),
     });
   });
 
@@ -770,7 +769,7 @@ describe('ConduitFamilyInformationComponent', () => {
     // Arrange
     component.deleteServiceTypeDialogConfig = {
       apply: jest.fn(),
-      close: jest.fn()
+      close: jest.fn(),
     };
     jest.spyOn(component, 'openDeleteServiceTypeDialog');
 
@@ -789,9 +788,12 @@ describe('ConduitFamilyInformationComponent', () => {
       serviceTypeName: 'ServiceType',
       serviceTypes: ['ServiceType1', 'ServiceType2'],
       apply: jest.fn(),
-      close: jest.fn()
+      close: jest.fn(),
     };
-    item.serviceTypes = [{ Id: '1', ServiceName: 'ServiceType1' }, { Id: '2', ServiceName: 'ServiceType2' }];
+    item.serviceTypes = [
+      { Id: '1', ServiceName: 'ServiceType1' },
+      { Id: '2', ServiceName: 'ServiceType2' },
+    ];
     jest.spyOn(addFamilyInformationFacade, 'getFamilyInformationItem').mockReturnValue({ item });
 
     // Act
@@ -817,9 +819,12 @@ describe('ConduitFamilyInformationComponent', () => {
       serviceTypeName: 'ServiceType1',
       serviceTypes: ['ServiceType1', 'ServiceType2'],
       apply: jest.fn(),
-      close: jest.fn()
+      close: jest.fn(),
     };
-    component.item.serviceTypes = [{ Id: '1', ServiceName: 'ServiceType1' }, { Id: '2', ServiceName: 'ServiceType2' }];
+    component.item.serviceTypes = [
+      { Id: '1', ServiceName: 'ServiceType1' },
+      { Id: '2', ServiceName: 'ServiceType2' },
+    ];
 
     jest.spyOn(addFamilyInformationFacade, 'applyCreateServiceTypeChanges').mockReturnValue(createdServiceType);
 
@@ -827,7 +832,10 @@ describe('ConduitFamilyInformationComponent', () => {
     component.applyCreateServiceTypeChanges();
 
     // Assert
-    expect(component.item.serviceTypes).toEqual([{ Id: '1', ServiceName: 'ServiceType1' }, { Id: '2', ServiceName: 'ServiceType2' }]);
+    expect(component.item.serviceTypes).toEqual([
+      { Id: '1', ServiceName: 'ServiceType1' },
+      { Id: '2', ServiceName: 'ServiceType2' },
+    ]);
     expect(component.isCreateServiceTypeDialogOpen).toBeFalsy();
   });
 
@@ -838,7 +846,7 @@ describe('ConduitFamilyInformationComponent', () => {
     // Arrange
     component.deleteServiceTypeDialogConfig = {
       apply: jest.fn(),
-      close: jest.fn()
+      close: jest.fn(),
     };
     jest.spyOn(addFamilyInformationFacade, 'getFamilyInformationItem').mockReturnValue({ item });
 
@@ -861,9 +869,12 @@ describe('ConduitFamilyInformationComponent', () => {
     };
     component.deleteServiceTypeDialogConfig = {
       apply: jest.fn(),
-      close: jest.fn()
+      close: jest.fn(),
     };
-    component.item.serviceTypes = [{ Id: '1', ServiceName: 'ServiceType1' }, { Id: '2', ServiceName: 'ServiceType2' }];
+    component.item.serviceTypes = [
+      { Id: '1', ServiceName: 'ServiceType1' },
+      { Id: '2', ServiceName: 'ServiceType2' },
+    ];
 
     jest.spyOn(addFamilyInformationFacade, 'applyDeleteServiceTypeChanges').mockReturnValue(true);
 
@@ -871,7 +882,10 @@ describe('ConduitFamilyInformationComponent', () => {
     component.applyDeleteServiceTypeChanges();
 
     // Assert
-    expect(component.item.serviceTypes).toEqual([{ Id: '1', ServiceName: 'ServiceType1' }, { Id: '2', ServiceName: 'ServiceType2' }]);
+    expect(component.item.serviceTypes).toEqual([
+      { Id: '1', ServiceName: 'ServiceType1' },
+      { Id: '2', ServiceName: 'ServiceType2' },
+    ]);
     expect(component.isDeleteServiceTypeDialogOpen).toBeFalsy();
   });
 
@@ -963,7 +977,7 @@ describe('ConduitFamilyInformationComponent', () => {
       nominalSize: '',
       userCustomFamilyID: '',
       isFromAdd: false,
-      hangerAsFitting: false
+      hangerAsFitting: false,
     };
 
     // Act
@@ -977,7 +991,7 @@ describe('ConduitFamilyInformationComponent', () => {
       currentPattern: 'pattern1',
       lineWeight: 2,
       apply: expect.any(Function),
-      close: expect.any(Function)
+      close: expect.any(Function),
     });
   });
 
@@ -994,7 +1008,7 @@ describe('ConduitFamilyInformationComponent', () => {
       currentPattern: 'pattern1',
       lineWeight: 2,
       apply: jest.fn(),
-      close: jest.fn()
+      close: jest.fn(),
     };
     component.item.linePattern = 'pattern2';
     component.item.lineWeight = '3';

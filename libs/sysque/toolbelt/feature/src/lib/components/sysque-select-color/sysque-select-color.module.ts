@@ -11,6 +11,6 @@ import { SysqueSelectColorComponent } from './sysque-select-color.component';
   declarations: [SysqueSelectColorComponent],
   imports: [CommonModule, DxSelectBoxModule],
   exports: [SysqueSelectColorComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class SysqueSelectColorModule {}

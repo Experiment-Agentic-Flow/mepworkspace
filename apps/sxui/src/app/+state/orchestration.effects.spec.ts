@@ -5,9 +5,9 @@ import { Observable, of } from 'rxjs';
 import { TestBed } from '@angular/core/testing';
 import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
 import { getTestScheduler, hot } from 'jasmine-marbles';
-import { ProcurementProjectsService, SxuiProjectsFacade } from "@hcworkspace/sxui/procurement-projects/data-access";
-import { MockService } from "ng-mocks";
-import { BomModel } from "@hcworkspace/sxui/search/model";
+import { ProcurementProjectsService, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
+import { MockService } from 'ng-mocks';
+import { BomModel } from '@hcworkspace/sxui/search/model';
 
 describe('OrchestrationEffects', () => {
   let actions$: Observable<any>;

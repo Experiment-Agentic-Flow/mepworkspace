@@ -130,7 +130,7 @@ describe('WorkPackageListPageComponent', () => {
     expect(criteria).toBeDefined();
     expect(criteria?.keyword?.value).toBe('pipe');
     expect(criteria?.keyword?.fields).toEqual(
-      expect.arrayContaining(['name', 'description', 'project.name', 'status', 'workshop.name'])
+      expect.arrayContaining(['name', 'description', 'project.name', 'workshop.name'])
     );
   });
 
@@ -185,7 +185,7 @@ describe('WorkPackageListPageComponent', () => {
     (subject as any).searchFields.set([]);
     const criteria = subject.searchCriteria();
     expect(criteria?.keyword?.fields).toEqual(
-      expect.arrayContaining(['name', 'description', 'project.name', 'status', 'workshop.name'])
+      expect.arrayContaining(['name', 'description', 'project.name', 'workshop.name'])
     );
   });
 
@@ -205,12 +205,12 @@ describe('WorkPackageListPageComponent', () => {
 
   it('parseSearchFields should return defaults for null input', () => {
     const result = (subject as any).parseSearchFields(null);
-    expect(result).toEqual(expect.arrayContaining(['name', 'description', 'project.name', 'status', 'workshop.name']));
+    expect(result).toEqual(expect.arrayContaining(['name', 'description', 'project.name', 'workshop.name']));
   });
 
   it('parseSearchFields should return defaults for empty string input', () => {
     const result = (subject as any).parseSearchFields('');
-    expect(result).toEqual(expect.arrayContaining(['name', 'description', 'project.name', 'status', 'workshop.name']));
+    expect(result).toEqual(expect.arrayContaining(['name', 'description', 'project.name', 'workshop.name']));
   });
 
   it('parseSearchFields should parse valid comma-separated fields', () => {
@@ -220,12 +220,12 @@ describe('WorkPackageListPageComponent', () => {
 
   it('parseSearchFields should filter out invalid fields and fall back to defaults', () => {
     const result = (subject as any).parseSearchFields('invalid1,invalid2');
-    expect(result).toEqual(expect.arrayContaining(['name', 'description', 'project.name', 'status', 'workshop.name']));
+    expect(result).toEqual(expect.arrayContaining(['name', 'description', 'project.name', 'workshop.name']));
   });
 
   it('isDefaultSearchFields should return true when fields match defaults', () => {
     // defaultSearchFields preserves WORKPACKAGE_KEYWORD_SEARCH_FIELDS order
-    const defaults = ['description', 'name', 'project.name', 'status', 'workshop.name'];
+    const defaults = ['description', 'name', 'project.name', 'workshop.name'];
     expect((subject as any).isDefaultSearchFields(defaults)).toBe(true);
   });
 
@@ -235,7 +235,7 @@ describe('WorkPackageListPageComponent', () => {
 
   it('isDefaultSearchFields should return false when order differs', () => {
     expect(
-      (subject as any).isDefaultSearchFields(['name', 'description', 'project.name', 'status', 'workshop.name'])
+      (subject as any).isDefaultSearchFields(['name', 'description', 'project.name', 'workshop.name'])
     ).toBe(false);
   });
 
@@ -461,8 +461,8 @@ describe('WorkPackageListPageComponent', () => {
 
     it('should update searchFields when URL emits non-default fields param', () => {
       const inner = TestBed.runInInjectionContext(() => new WorkPackageListPageComponent());
-      queryParamMapSubject.next(convertToParamMap({ fields: 'name,status' }));
-      expect(inner.searchFields()).toEqual(['name', 'status']);
+      queryParamMapSubject.next(convertToParamMap({ fields: 'name' }));
+      expect(inner.searchFields()).toEqual(['name']);
     });
 
     it('should update sortField when URL emits a valid sort param', () => {

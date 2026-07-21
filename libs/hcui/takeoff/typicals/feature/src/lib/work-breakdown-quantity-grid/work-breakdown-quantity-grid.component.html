@@ -22,7 +22,10 @@
   </div>
   <div class="typical-wbs-container">
     @if (selectedCategoryId) {
-      <div class="typical-wbs-grid-container mep-grid mep-grid-compact action-items" [class.wbs-grid-empty]="tagsList.length === 0">
+      <div
+        class="typical-wbs-grid-container mep-grid mep-grid-compact action-items"
+        [class.wbs-grid-empty]="tagsList.length === 0"
+      >
         <mep-grid id="typicalWbsGrid" [gridOptions]="gridOptions"></mep-grid>
         @if (tagsList.length === 0) {
           <div class="wbs-no-data-placeholder">
@@ -37,7 +40,8 @@
       @if (tagsList.length > 0) {
         <div class="create-tag-prompt">
           <span>{{ t('workBreakdown.createTagPromptPrefix') }}</span
-          ><button type="button" class="create-tag-link" (click)="openCreateTagPopup()">{{ t('workBreakdown.createTagLink') }}</button
+          ><button type="button" class="create-tag-link" (click)="openCreateTagPopup()">
+            {{ t('workBreakdown.createTagLink') }}</button
           ><span>{{ t('workBreakdown.createTagPromptSuffix') }}</span>
         </div>
       }

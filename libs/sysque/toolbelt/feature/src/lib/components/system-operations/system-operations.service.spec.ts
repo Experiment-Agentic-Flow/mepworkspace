@@ -44,10 +44,7 @@ describe('SystemOperationsService', () => {
     };
 
     TestBed.configureTestingModule({
-      providers: [
-        SystemOperationsService,
-        { provide: Store, useValue: storeMock },
-      ],
+      providers: [SystemOperationsService, { provide: Store, useValue: storeMock }],
     });
 
     service = TestBed.inject(SystemOperationsService);
@@ -65,9 +62,7 @@ describe('SystemOperationsService', () => {
 
       service.openDialog(route, width, height);
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(
-        sendPopupRoutingAction({ route, width, height })
-      );
+      expect(storeMock.dispatch).toHaveBeenCalledWith(sendPopupRoutingAction({ route, width, height }));
     });
   });
 
@@ -110,35 +105,34 @@ describe('SystemOperationsService', () => {
     it('should log error and return if selectedSystemIndex is undefined', () => {
       const stateSystemInfo = of<SystemInfo[]>(dockedState.systemList);
       service.renameSystem(stateSystemInfo, dockedState);
-      expect(console.error).toHaveBeenCalledWith("Invalid or undefined selectedSystemIndex.");
+      expect(console.error).toHaveBeenCalledWith('Invalid or undefined selectedSystemIndex.');
     });
-  
+
     it('should log error and return if selectedSystemIndex is negative', () => {
       const stateSystemInfo = of<SystemInfo[]>(dockedState.systemList);
       service.renameSystem(stateSystemInfo, dockedState, -1);
-      expect(console.error).toHaveBeenCalledWith("Invalid or undefined selectedSystemIndex.");
+      expect(console.error).toHaveBeenCalledWith('Invalid or undefined selectedSystemIndex.');
     });
-  
+
     // it('should return if systemsList is empty', () => {
     //   const stateSystemInfo = of<SystemInfo[]>([]);
     //   service.renameSystem(stateSystemInfo, dockedState, 0);
     //   expect(dockedState.selectedSystem).toBe('System2');
     //   expect(console.error).not.toHaveBeenCalled();
     // });
-  
+
     it('should return if selectedSystemIndex is out of bounds', () => {
       const stateSystemInfo = of<SystemInfo[]>(dockedState.systemList);
       service.renameSystem(stateSystemInfo, dockedState, 5);
       expect(dockedState.selectedSystem).toBe('System2');
       expect(console.error).not.toHaveBeenCalled();
     });
-  
+
     it('should not update selectedSystem when system names are the same', () => {
       const stateSystemInfo = of<SystemInfo[]>(dockedState.systemList);
       service.renameSystem(stateSystemInfo, dockedState, 1);
       expect(dockedState.selectedSystem).toBe('System2');
     });
-
   });
 
   describe('deleteSystem', () => {

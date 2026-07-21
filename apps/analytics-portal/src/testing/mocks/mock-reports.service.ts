@@ -1,20 +1,20 @@
 /*
-* Copyright © 2021, Trimble Inc.
-* All rights reserved.
-*
-* The entire contents of this file is protected by U.S. and
-* International Copyright Laws. Unauthorized reproduction,
-* reverse-engineering, and distribution of all or any portion of
-* the code contained in this file is strictly prohibited and may
-* result in severe civil and criminal penalties and will be
-* prosecuted to the maximum extent possible under the law.
-*
-* CONFIDENTIALITY
-*
-* This source code and all resulting intermediate files, as well as the
-* application design, are confidential and proprietary trade secrets of
-* Trimble Inc.
-*/
+ * Copyright © 2021, Trimble Inc.
+ * All rights reserved.
+ *
+ * The entire contents of this file is protected by U.S. and
+ * International Copyright Laws. Unauthorized reproduction,
+ * reverse-engineering, and distribution of all or any portion of
+ * the code contained in this file is strictly prohibited and may
+ * result in severe civil and criminal penalties and will be
+ * prosecuted to the maximum extent possible under the law.
+ *
+ * CONFIDENTIALITY
+ *
+ * This source code and all resulting intermediate files, as well as the
+ * application design, are confidential and proprietary trade secrets of
+ * Trimble Inc.
+ */
 
 import { Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
@@ -28,12 +28,10 @@ import { MockPowerBiService } from './mock-powerbi-service';
 import { Paginated } from '@hcworkspace/sxui/orders/model';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class MockReportsService {
-
-  constructor() {
-  }
+  constructor() {}
 
   public getEmbedReport(): Observable<EmbedReportViewModel> {
     return of(MockFactory.getMockEmbedReportViewModel());
@@ -58,7 +56,7 @@ export class MockReportsService {
   public getCommodities(): Observable<Paginated<string>> {
     return of({} as Paginated<string>);
   }
-/*
+  /*
   public getAllReports(): Observable<ReportViewModel[]> {
     return of([]);
   } */
@@ -79,16 +77,17 @@ export class MockReportsService {
     return new MockEmbed() as unknown as Embed;
   }
 
-  public resetHtmlElement(): void {
-  }
+  public resetHtmlElement(): void {}
 
   public putBookmark(appId: string, userId: string, bookmarkId: string): Observable<any> {
     return of({});
   }
 
-  public getIEmbedConfigurationBase(embedReport: EmbedReportViewModel,
+  public getIEmbedConfigurationBase(
+    embedReport: EmbedReportViewModel,
     layoutType: models.LayoutType = models.LayoutType.Master,
-    bookmarkName: string = null): models.IEmbedConfigurationBase {
+    bookmarkName: string = null
+  ): models.IEmbedConfigurationBase {
     let result = {
       type: 'report',
       id: embedReport.id,
@@ -105,15 +104,15 @@ export class MockReportsService {
         layoutType,
         navContentPaneEnabled: false,
         filterPaneEnabled: false,
-      }
+      },
     } as models.IEmbedConfigurationBase;
 
     if (bookmarkName !== null) {
       result = {
         ...result,
         bookmark: {
-          name: bookmarkName
-        }
+          name: bookmarkName,
+        },
       } as any;
     }
 
@@ -125,6 +124,5 @@ export class MockReportsService {
     return powerBiService.embed(nativeElement, config);
   }
 
-  public resetEmbedToken(embedContainer: HTMLElement, newReport: EmbedReportViewModel){
-  }
+  public resetEmbedToken(embedContainer: HTMLElement, newReport: EmbedReportViewModel) {}
 }

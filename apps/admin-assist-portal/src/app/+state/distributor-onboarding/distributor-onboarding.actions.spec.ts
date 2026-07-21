@@ -1,4 +1,4 @@
-import * as DistributorOnboardingActions from "./distributor-onboarding.actions";
+import * as DistributorOnboardingActions from './distributor-onboarding.actions';
 
 describe('Distributor Onboarding Actions', () => {
   it('should return open modal action', () => {

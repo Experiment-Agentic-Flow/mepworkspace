@@ -71,7 +71,9 @@ export class EstimateCloseoutCostAllocationComponent {
     // Saved values > 100 are legacy pixel values from the old unit="pixel" storage — ignore them.
     const isLegacyPixelValue = savedValue !== null && savedValue !== undefined && savedValue > 100;
     this.bottomPanelPercent =
-      !isLegacyPixelValue && savedValue !== null && savedValue !== undefined ? savedValue : this.DEFAULT_BOTTOM_PANEL_PERCENT;
+      !isLegacyPixelValue && savedValue !== null && savedValue !== undefined
+        ? savedValue
+        : this.DEFAULT_BOTTOM_PANEL_PERCENT;
     this.gridAreaPercent = 100 - this.bottomPanelPercent;
 
     this.resizeSubject
@@ -107,9 +109,7 @@ export class EstimateCloseoutCostAllocationComponent {
     if (!availableHeight) return;
 
     // Recalculate the max bottom panel size (as %) to enforce MIN_GRID_AREA_SIZE constraint.
-    this.maxBottomPanelPercent = Math.floor(
-      ((availableHeight - this.MIN_GRID_AREA_SIZE) / availableHeight) * 100
-    );
+    this.maxBottomPanelPercent = Math.floor(((availableHeight - this.MIN_GRID_AREA_SIZE) / availableHeight) * 100);
 
     // Clamp the saved percent if the container is now too small.
     if (this.bottomPanelPercent > this.maxBottomPanelPercent) {

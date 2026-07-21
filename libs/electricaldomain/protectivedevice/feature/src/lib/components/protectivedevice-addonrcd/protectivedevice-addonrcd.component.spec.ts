@@ -10,22 +10,22 @@ import { UiConfigReaderService } from 'libs/electricaldomain/common/directives/s
 import { ProtectivedeviceFacade } from '@hcworkspace/electricaldomain/protectivedevice/data-access';
 
 jest.mock('@hcworkspace/shared/platform/gainsight/util', () => ({
-  AptrinsicService: jest.fn().mockImplementation(() => ({}))
+  AptrinsicService: jest.fn().mockImplementation(() => ({})),
 }));
 jest.mock('libs/shared/platform/mep-authenticate/data-access/src/lib/services/token-parser.service', () => ({
-    TokenParserService: jest.fn().mockImplementation(() => ({}))
+  TokenParserService: jest.fn().mockImplementation(() => ({})),
 }));
 jest.mock('libs/shared/platform/mep-authenticate/data-access/src/lib/+state/mep-authenticate.facade', () => ({
-    MepAuthenticateFacade: jest.fn().mockImplementation(() => ({
-        authenticatedLogin: jest.fn()
-    }))
+  MepAuthenticateFacade: jest.fn().mockImplementation(() => ({
+    authenticatedLogin: jest.fn(),
+  })),
 }));
 jest.mock('libs/shared/platform/gainsight/model/src/lib/models/gainsight-account', () => ({
-    GainsightAccount: jest.fn().mockImplementation(() => ({}))
+  GainsightAccount: jest.fn().mockImplementation(() => ({})),
 }));
 
 jest.mock('libs/electricaldomain/common/data-access/src/lib/gainsight-models/gainsight-user-electrical-domain', () => ({
-    ElectricalDomainGainSightUser: jest.fn().mockImplementation(() => ({}))
+  ElectricalDomainGainSightUser: jest.fn().mockImplementation(() => ({})),
 }));
 
 describe('ProtectivedeviceAddonrcdComponent', () => {
@@ -34,16 +34,15 @@ describe('ProtectivedeviceAddonrcdComponent', () => {
   let uiConfigReaderService: jest.Mocked<UiConfigReaderService>;
 
   beforeEach(async () => {
-
     gainsightHelperService = {
-      prepareGainsightWhenAccessModeExternal : jest.fn(),
+      prepareGainsightWhenAccessModeExternal: jest.fn(),
       identifyGainsightUser: jest.fn(),
-    } as unknown as jest.Mocked<GainsightHelperService>
+    } as unknown as jest.Mocked<GainsightHelperService>;
     uiConfigReaderService = {
-      getUiConfig : jest.fn(),
-      setClientConfiguration : jest.fn()
+      getUiConfig: jest.fn(),
+      setClientConfiguration: jest.fn(),
     } as unknown as jest.Mocked<UiConfigReaderService>;
-    
+
     await TestBed.configureTestingModule({
       imports: [
         ProtectivedeviceAddonrcdComponent,

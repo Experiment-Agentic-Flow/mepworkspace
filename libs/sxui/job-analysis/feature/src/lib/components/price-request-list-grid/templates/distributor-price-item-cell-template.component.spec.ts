@@ -7,9 +7,9 @@ describe('PriceRequestListGridComponent', () => {
   let fixture: ComponentFixture<DistributorPriceItemCellTemplateComponent>;
 
   @Directive({
-  selector: '[dxTemplate]',
-  standalone: false
-})
+    selector: '[dxTemplate]',
+    standalone: false,
+  })
   class DxTemplateStubDirective {
     @Input() dxTemplateOf: any;
   }
@@ -59,9 +59,7 @@ describe('PriceRequestListGridComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [DistributorPriceItemCellTemplateComponent, DxTemplateStubDirective],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(DistributorPriceItemCellTemplateComponent);

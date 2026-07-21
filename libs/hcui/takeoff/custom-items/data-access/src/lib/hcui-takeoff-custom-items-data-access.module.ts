@@ -27,9 +27,7 @@ import { CustomItemsTakeoffApiService } from './api-service/custom-items-takeoff
       useFactory: featureScopeFactory,
       multi: true,
     },
-    { provide: CustomItemsTakeoffApi, useExisting: CustomItemsTakeoffApiService }
+    { provide: CustomItemsTakeoffApi, useExisting: CustomItemsTakeoffApiService },
   ],
 })
-export class HcuiTakeoffCustomItemsDataAccessModule {
-  
-}
+export class HcuiTakeoffCustomItemsDataAccessModule {}

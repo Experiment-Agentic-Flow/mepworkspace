@@ -8,15 +8,14 @@ import { Injectable } from '@angular/core';
 
 @Injectable()
 export class FinalMarkupSection {
-
   constructor(
     private translocoService: TranslocoService,
-    private translocoLocaleService: TranslocoLocaleService,
-  ) { }
-  
-  getData(closeoutState: CloseoutState, estimate: Estimate) {   
-    const finalPricingState: FinalPricingPayloadModel = closeoutState.finalPricing;   
-    
+    private translocoLocaleService: TranslocoLocaleService
+  ) {}
+
+  getData(closeoutState: CloseoutState, estimate: Estimate) {
+    const finalPricingState: FinalPricingPayloadModel = closeoutState.finalPricing;
+
     const data: FinalPricingSheetTemplate = {
       finalTotalMarkup: {
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.finalTotalMarkup'),
@@ -41,7 +40,7 @@ export class FinalMarkupSection {
           maximumFractionDigits: 2,
         }),
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.markup') + ' (%):',
-      },    
+      },
     } as FinalPricingSheetTemplate;
     return data;
   }

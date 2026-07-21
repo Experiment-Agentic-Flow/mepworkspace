@@ -14,23 +14,23 @@ import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
-    selector: 'mep-cable-cpc',
-    imports: [CommonModule,
-        TranslocoDirective,
-        FormsModule,
-        CableSheathedCpcComponent,
-        CableArmouredCpcComponent,
-        CableIntegralCpcComponent,
-        CableSeparateCpcComponent,
-        CableMetallicConduitCpcComponent,
-        CableMetallicTrunkingCpcComponent,
-        CableEarthCpcComponent
-    ],
-    templateUrl: './cable-cpc.component.html',
-    styleUrls: ['./cable-cpc.component.scss']
+  selector: 'mep-cable-cpc',
+  imports: [
+    CommonModule,
+    TranslocoDirective,
+    FormsModule,
+    CableSheathedCpcComponent,
+    CableArmouredCpcComponent,
+    CableIntegralCpcComponent,
+    CableSeparateCpcComponent,
+    CableMetallicConduitCpcComponent,
+    CableMetallicTrunkingCpcComponent,
+    CableEarthCpcComponent,
+  ],
+  templateUrl: './cable-cpc.component.html',
+  styleUrls: ['./cable-cpc.component.scss'],
 })
 export class CableCpcComponent {
-
   cpc$: Observable<Cpc | undefined>;
   cpcOpts$: Observable<CpcOptions | undefined>;
 
@@ -44,9 +44,9 @@ export class CableCpcComponent {
     this.cpc$ = cableFacade.cpc$;
     this.cpcOpts$ = cableFacade.cpcOpts$;
 
-    cableFacade.cpcOpts$.pipe(takeUntilDestroyed()).subscribe(opts => this.cpcOpts = opts ?? null);
+    cableFacade.cpcOpts$.pipe(takeUntilDestroyed()).subscribe((opts) => (this.cpcOpts = opts ?? null));
 
-    cableFacade.cpc$.pipe(takeUntilDestroyed()).subscribe(cpc => {
+    cableFacade.cpc$.pipe(takeUntilDestroyed()).subscribe((cpc) => {
       this.cpc = cpc ?? null;
 
       let isValid: boolean = true;
@@ -55,18 +55,17 @@ export class CableCpcComponent {
         isValid = !(this.isSepIntError(this.cpc, this.cpcOpts) || this.areNoneCheckedError(this.cpc, this.cpcOpts));
       }
 
-      cableFacade.updateCpcValidationErrors(isValid, "CPC", "cpc");
+      cableFacade.updateCpcValidationErrors(isValid, 'CPC', 'cpc');
     });
   }
- 
-  isSepIntError(cpc: Cpc, cpcOpts: CpcOptions) : boolean {
+
+  isSepIntError(cpc: Cpc, cpcOpts: CpcOptions): boolean {
     this.isSepAndIntChecked = this.cableFacade.isSepAndIntChecked(cpc, cpcOpts);
     return this.isSepAndIntChecked;
   }
 
-  areNoneCheckedError(cpc: Cpc, cpcOpts: CpcOptions) : boolean {
+  areNoneCheckedError(cpc: Cpc, cpcOpts: CpcOptions): boolean {
     this.areNoneCheckedVar = this.cableFacade.areNoneChecked(cpc, cpcOpts);
     return this.areNoneCheckedVar;
   }
-
 }

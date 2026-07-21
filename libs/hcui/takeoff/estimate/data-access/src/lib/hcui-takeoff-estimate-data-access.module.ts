@@ -14,7 +14,6 @@ import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
     StoreModule.forFeature(ESTIMATETAKEOFF_FEATURE_KEY, estimatesTakeoffReducer),
     EffectsModule.forFeature([EstimateTakeoffEffects, EstimateTakeoffAssembliesEffects]),
   ],
-  providers: [{ provide: EstimateTakeoffApi, useExisting: EstimateTakeoffApiService }]
+  providers: [{ provide: EstimateTakeoffApi, useExisting: EstimateTakeoffApiService }],
 })
-export class HcuiTakeoffEstimateDataAccessModule {
-}
+export class HcuiTakeoffEstimateDataAccessModule {}

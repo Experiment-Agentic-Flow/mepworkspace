@@ -11,6 +11,6 @@ import { DxRadioGroupModule } from 'devextreme-angular';
   declarations: [SysqueRadioButtonOptionsLineComponent],
   imports: [CommonModule, DxRadioGroupModule],
   exports: [SysqueRadioButtonOptionsLineComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class SysqueRadioButtonOptionsLineModule {}

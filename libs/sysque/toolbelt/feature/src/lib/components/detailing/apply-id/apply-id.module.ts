@@ -18,14 +18,7 @@ const routes: Routes = [
 
 @NgModule({
   declarations: [ApplyIdComponent],
-  imports: [
-    CommonModule,
-    FormsModule,
-    SysqueFrameModule,
-    AlertModule,
-    DxButtonModule,
-    RouterModule.forChild(routes),
-  ],
+  imports: [CommonModule, FormsModule, SysqueFrameModule, AlertModule, DxButtonModule, RouterModule.forChild(routes)],
   exports: [ApplyIdComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })

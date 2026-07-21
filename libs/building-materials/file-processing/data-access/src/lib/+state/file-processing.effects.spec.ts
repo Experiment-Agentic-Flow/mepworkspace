@@ -714,7 +714,9 @@ describe('FileProcessingEffects', () => {
         hasChanges: true,
         fileId,
         primaryKeyChanges: [{ previousPrimaryKeys: ['OldPK'], newPrimaryKey: ['NewPK'] }],
-        mappingChanges: [{ sourceField: 'Source', previousTargetFields: ['OldTarget'], newTargetFields: ['NewTarget'] }],
+        mappingChanges: [
+          { sourceField: 'Source', previousTargetFields: ['OldTarget'], newTargetFields: ['NewTarget'] },
+        ],
         calculationChanges: [{ targetField: 'Field', previousFormula: 'OldFormula', newFormula: 'NewFormula' }],
       };
       calculationsService.getCalculationChanges.mockReturnValue(of(changes));

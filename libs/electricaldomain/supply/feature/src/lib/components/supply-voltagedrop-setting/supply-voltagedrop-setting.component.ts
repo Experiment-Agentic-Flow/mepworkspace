@@ -3,18 +3,39 @@ import { CUSTOM_ELEMENTS_SCHEMA, Component, EventEmitter, OnDestroy, OnInit, Out
 import { FormsModule, NgModel } from '@angular/forms';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatTableModule } from '@angular/material/table';
-import { SupplyEntity, SupplyFacade, ViewSupply, fetchVoltageDropSettingsOptions, setVoltageDropSettings } from '@hcworkspace/electricaldomain/supply/data-access';
+import {
+  SupplyEntity,
+  SupplyFacade,
+  ViewSupply,
+  fetchVoltageDropSettingsOptions,
+  setVoltageDropSettings,
+} from '@hcworkspace/electricaldomain/supply/data-access';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { Store } from '@ngrx/store';
 import * as CommonConstants from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
-import { calcVoltageDropLimitPercent, calcVoltageDropMinVoltageLimit, calcVoltageDropVoltageLimit, decimalPlaceFormatter, isNumberValid, numberValidationErrorShort } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
-import { NumberOptions, SelectionOption, VoltageDropLimit, VoltageDropMode, VoltageDropSettings, VoltageDropSettingsOptions, VoltageDropSupplyType } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import {
+  calcVoltageDropLimitPercent,
+  calcVoltageDropMinVoltageLimit,
+  calcVoltageDropVoltageLimit,
+  decimalPlaceFormatter,
+  isNumberValid,
+  numberValidationErrorShort,
+} from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
+import {
+  NumberOptions,
+  SelectionOption,
+  VoltageDropLimit,
+  VoltageDropMode,
+  VoltageDropSettings,
+  VoltageDropSettingsOptions,
+  VoltageDropSupplyType,
+} from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { Observable, Subscription } from 'rxjs';
 
 export enum VoltageDropSupplyTypeMode {
   Private,
   Public,
-  UserDefined
+  UserDefined,
 }
 
 interface VoltageDropLimitsChip {
@@ -30,13 +51,12 @@ interface LimitsPercentTable {
 }
 
 @Component({
-    selector: 'mep-supply-voltagedrop-setting',
-    templateUrl: './supply-voltagedrop-setting.component.html',
-    imports: [CommonModule, FormsModule, MatChipsModule, MatTableModule, TranslocoDirective],
-    styleUrls: ['./supply-voltagedrop-setting.component.scss', '../../../../../../common/styles/common.styles.scss'],
-    schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  selector: 'mep-supply-voltagedrop-setting',
+  templateUrl: './supply-voltagedrop-setting.component.html',
+  imports: [CommonModule, FormsModule, MatChipsModule, MatTableModule, TranslocoDirective],
+  styleUrls: ['./supply-voltagedrop-setting.component.scss', '../../../../../../common/styles/common.styles.scss'],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-
 export class SupplyVoltagedropSettingComponent implements OnInit, OnDestroy {
   static validationGroup = CommonConstants.VoltageDropSettings;
 
@@ -44,16 +64,16 @@ export class SupplyVoltagedropSettingComponent implements OnInit, OnDestroy {
   readonly limitVoltageInputName: string = CommonConstants.limitVoltage;
   readonly minVoltageInputName: string = CommonConstants.minVoltage;
 
-  voltageDropSettings: VoltageDropSettings | undefined
+  voltageDropSettings: VoltageDropSettings | undefined;
   voltageDropSettingsOptions: VoltageDropSettingsOptions | undefined;
   nominalSinglePhaseVoltage: number | undefined;
-  nom1pVoltage$: Observable<number| undefined>;
-  subscriptions: Array<Subscription> = [] ;
+  nom1pVoltage$: Observable<number | undefined>;
+  subscriptions: Array<Subscription> = [];
 
   isInputEnabledSignal: Signal<boolean>;
 
   @Output() changeIsValidVoltageLimitPercent = new EventEmitter();
-  suppressUDErrorMessage : boolean = false;
+  suppressUDErrorMessage: boolean = false;
 
   isValidLimitPercent: boolean;
   ligtingLimitPercent: number;
@@ -80,7 +100,11 @@ export class SupplyVoltagedropSettingComponent implements OnInit, OnDestroy {
   stringLighting: string;
   stringOther: string;
 
-  constructor(private readonly supplyFacade: SupplyFacade, private readonly store: Store<SupplyEntity>, translocoService: TranslocoService) {
+  constructor(
+    private readonly supplyFacade: SupplyFacade,
+    private readonly store: Store<SupplyEntity>,
+    translocoService: TranslocoService
+  ) {
     this.isValidLimitPercent = true;
     this.ligtingLimitPercent = 0;
     this.otherLimitPercent = 0;
@@ -99,11 +123,11 @@ export class SupplyVoltagedropSettingComponent implements OnInit, OnDestroy {
     this.limitsTableDataSource = [];
     this.voltageDropChips = [];
 
-    this.stringPublicSupply = translocoService.translate("supply.voltageDropSetting.publicSupply");
-    this.stringPrivateSupply = translocoService.translate("supply.voltageDropSetting.privateSupply");
-    this.stringUserDefinedLimit = translocoService.translate("supply.voltageDropSetting.userDefinedLimit");
-    this.stringLighting = translocoService.translate("supply.voltageDropSetting.lighting");
-    this.stringOther = translocoService.translate("supply.voltageDropSetting.other");
+    this.stringPublicSupply = translocoService.translate('supply.voltageDropSetting.publicSupply');
+    this.stringPrivateSupply = translocoService.translate('supply.voltageDropSetting.privateSupply');
+    this.stringUserDefinedLimit = translocoService.translate('supply.voltageDropSetting.userDefinedLimit');
+    this.stringLighting = translocoService.translate('supply.voltageDropSetting.lighting');
+    this.stringOther = translocoService.translate('supply.voltageDropSetting.other');
   }
 
   initializeFormating(): void {
@@ -136,77 +160,126 @@ export class SupplyVoltagedropSettingComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-
     this.supply$ = this.supplyFacade.fetchedSupply$;
     this.nom1pVoltage$ = this.supplyFacade.nominalSinglePhaseVoltage$;
     this.voltageDropSettingsOptions$ = this.supplyFacade.fetchedVoltageDropSettingOptions$;
-    this.subscriptions.push(this.supply$.subscribe(x => this.voltageDropChips = this.generateVoltageDropChips(x?.voltageDropSettings!))); //Possible double subscription :(
-    this.subscriptions.push(this.nom1pVoltage$?.subscribe(x => this.reCalculateUserDefinedVoltageDrops(x!, this.voltageDropSettings!, this.voltageDropSettingsOptions!) ));
+    this.subscriptions.push(
+      this.supply$.subscribe((x) => (this.voltageDropChips = this.generateVoltageDropChips(x?.voltageDropSettings!)))
+    ); //Possible double subscription :(
+    this.subscriptions.push(
+      this.nom1pVoltage$?.subscribe((x) =>
+        this.reCalculateUserDefinedVoltageDrops(x!, this.voltageDropSettings!, this.voltageDropSettingsOptions!)
+      )
+    );
   }
 
   ngOnDestroy(): void {
-    if(this.subscriptions !== null && this.subscriptions.length > 0){
-      while(this.subscriptions.length){
+    if (this.subscriptions !== null && this.subscriptions.length > 0) {
+      while (this.subscriptions.length) {
         this.subscriptions.pop()?.unsubscribe();
       }
     }
   }
 
-
   initializePropertiesFromState(): void {
-    this.supplyFacade.fetchedSupply$.pipe().subscribe(supply => {
-      this.voltageDropSettings = supply?.voltageDropSettings
+    this.supplyFacade.fetchedSupply$.pipe().subscribe((supply) => {
+      this.voltageDropSettings = supply?.voltageDropSettings;
       this.limitsPercent = this.voltageDropSettings?.limitsPercent;
       this.initializeCalculatedValues();
     });
 
-    this.supplyFacade.fetchedSupply$.pipe().subscribe(supply => { this.nominalSinglePhaseVoltage = supply?.nominalSinglePhaseVoltage });
+    this.supplyFacade.fetchedSupply$.pipe().subscribe((supply) => {
+      this.nominalSinglePhaseVoltage = supply?.nominalSinglePhaseVoltage;
+    });
 
-    this.supplyFacade.fetchedVoltageDropSettingOptions$.pipe().subscribe(opts => {
+    this.supplyFacade.fetchedVoltageDropSettingOptions$.pipe().subscribe((opts) => {
       this.voltageDropSettingsOptions = opts;
       this.initializeCalculatedValues();
     });
 
-    this.voltageDropChips = [{ key: VoltageDropSupplyTypeMode.Public, name: this.stringPublicSupply, selected: this.voltageDropSettings?.supplyType == VoltageDropSupplyType.Public && this.voltageDropSettings?.voltageDropMode == VoltageDropMode.Standard },
-    { key: VoltageDropSupplyTypeMode.Private, name: this.stringPrivateSupply, selected: this.voltageDropSettings?.supplyType == VoltageDropSupplyType.Private && this.voltageDropSettings?.voltageDropMode == VoltageDropMode.Standard },
-    { key: VoltageDropSupplyTypeMode.UserDefined, name: this.stringUserDefinedLimit, selected: this.voltageDropSettings?.voltageDropMode == VoltageDropMode.UserDefined }];
+    this.voltageDropChips = [
+      {
+        key: VoltageDropSupplyTypeMode.Public,
+        name: this.stringPublicSupply,
+        selected:
+          this.voltageDropSettings?.supplyType == VoltageDropSupplyType.Public &&
+          this.voltageDropSettings?.voltageDropMode == VoltageDropMode.Standard,
+      },
+      {
+        key: VoltageDropSupplyTypeMode.Private,
+        name: this.stringPrivateSupply,
+        selected:
+          this.voltageDropSettings?.supplyType == VoltageDropSupplyType.Private &&
+          this.voltageDropSettings?.voltageDropMode == VoltageDropMode.Standard,
+      },
+      {
+        key: VoltageDropSupplyTypeMode.UserDefined,
+        name: this.stringUserDefinedLimit,
+        selected: this.voltageDropSettings?.voltageDropMode == VoltageDropMode.UserDefined,
+      },
+    ];
 
-    this.voltageDropChips.forEach(element => { console.log(element.name, element.selected) });
-
+    this.voltageDropChips.forEach((element) => {
+      console.log(element.name, element.selected);
+    });
   }
 
   initializeCalculatedValues(): void {
-    if ((this.limitVoltage === undefined || this.minVoltage === undefined) && this.voltageDropSettings !== undefined && this.voltageDropSettingsOptions !== undefined) {
+    if (
+      (this.limitVoltage === undefined || this.minVoltage === undefined) &&
+      this.voltageDropSettings !== undefined &&
+      this.voltageDropSettingsOptions !== undefined
+    ) {
       this.calculateUserDefinedVoltageDrops(this.voltageDropSettings, this.voltageDropSettingsOptions);
     }
   }
 
   generateVoltageDropChips(voltageDropSettings: VoltageDropSettings): VoltageDropLimitsChip[] {
-    console.log("Generating voltage drop chips...");
-    return [{ key: VoltageDropSupplyTypeMode.Public, name: this.stringPublicSupply, selected: voltageDropSettings?.supplyType == VoltageDropSupplyType.Public && voltageDropSettings?.voltageDropMode == VoltageDropMode.Standard },
-    { key: VoltageDropSupplyTypeMode.Private, name: this.stringPrivateSupply, selected: voltageDropSettings?.supplyType == VoltageDropSupplyType.Private && this.voltageDropSettings?.voltageDropMode == VoltageDropMode.Standard },
-    { key: VoltageDropSupplyTypeMode.UserDefined, name: this.stringUserDefinedLimit, selected: voltageDropSettings?.voltageDropMode == VoltageDropMode.UserDefined }];
+    console.log('Generating voltage drop chips...');
+    return [
+      {
+        key: VoltageDropSupplyTypeMode.Public,
+        name: this.stringPublicSupply,
+        selected:
+          voltageDropSettings?.supplyType == VoltageDropSupplyType.Public &&
+          voltageDropSettings?.voltageDropMode == VoltageDropMode.Standard,
+      },
+      {
+        key: VoltageDropSupplyTypeMode.Private,
+        name: this.stringPrivateSupply,
+        selected:
+          voltageDropSettings?.supplyType == VoltageDropSupplyType.Private &&
+          this.voltageDropSettings?.voltageDropMode == VoltageDropMode.Standard,
+      },
+      {
+        key: VoltageDropSupplyTypeMode.UserDefined,
+        name: this.stringUserDefinedLimit,
+        selected: voltageDropSettings?.voltageDropMode == VoltageDropMode.UserDefined,
+      },
+    ];
   }
 
   updateLimitsPercentDataSource(spVoltage: number, voltageDropLimits: VoltageDropLimit[]): LimitsPercentTable[] {
-    let option = voltageDropLimits.find(obj => obj.value == this.voltageDropSettings!.supplyType);
+    let option = voltageDropLimits.find((obj) => obj.value == this.voltageDropSettings!.supplyType);
     let ligtingVoltage = calcVoltageDropVoltageLimit(this.nominalSinglePhaseVoltage!, option?.lightingLimitPercent!);
     let otherVoltage = calcVoltageDropVoltageLimit(this.nominalSinglePhaseVoltage!, option?.othersLimitPercent!);
-    this.limitsTableDataSource = [{ limit: this.stringLighting, percentage: option?.lightingLimitPercent!, voltage: ligtingVoltage },
-    { limit: this.stringOther, percentage: option?.othersLimitPercent!, voltage: otherVoltage }]
+    this.limitsTableDataSource = [
+      { limit: this.stringLighting, percentage: option?.lightingLimitPercent!, voltage: ligtingVoltage },
+      { limit: this.stringOther, percentage: option?.othersLimitPercent!, voltage: otherVoltage },
+    ];
 
     return this.limitsTableDataSource;
   }
 
   onUpdateVoltageDropMode(vds: VoltageDropSettings, options: VoltageDropSettingsOptions): void {
-    console.log("Entered the onUpdateVoltageDropMode");
-    console.log("Called the \"fetchVoltageDropSettingsOptions\" action");
+    console.log('Entered the onUpdateVoltageDropMode');
+    console.log('Called the "fetchVoltageDropSettingsOptions" action');
     this.calculateUserDefinedVoltageDrops(vds, options);
     this.store.dispatch(fetchVoltageDropSettingsOptions({ voltageDropSettings: vds }));
   }
 
   getVoltageDropModeOption(mode: VoltageDropMode): SelectionOption<VoltageDropMode> {
-    return this.voltageDropSettingsOptions!.voltageDropMode.availableOptions.find(obj => obj.value == mode)!;
+    return this.voltageDropSettingsOptions!.voltageDropMode.availableOptions.find((obj) => obj.value == mode)!;
   }
 
   onAddAdditionalWiringSystems(vds: VoltageDropSettings, addDropAllowance: boolean): void {
@@ -241,9 +314,8 @@ export class SupplyVoltagedropSettingComponent implements OnInit, OnDestroy {
   }
 
   onLimitPercentEditing(model: NgModel, options: NumberOptions): void {
-
     const isValid = isNumberValid(model.value, options);
- 
+
     this.supplyFacade.updateConnectionAndVoltageValidationErrors(
       isValid,
       SupplyVoltagedropSettingComponent.validationGroup,
@@ -251,8 +323,12 @@ export class SupplyVoltagedropSettingComponent implements OnInit, OnDestroy {
     );
   }
 
-  onLimitPercentEditComplete(limitsPercent: number, vds: VoltageDropSettings, options: VoltageDropSettingsOptions): void {
-    console.log("Entered the \"onUpdateLimitPercent\" function");
+  onLimitPercentEditComplete(
+    limitsPercent: number,
+    vds: VoltageDropSettings,
+    options: VoltageDropSettingsOptions
+  ): void {
+    console.log('Entered the "onUpdateLimitPercent" function');
 
     const voltageDropSettings = { ...vds, limitsPercent };
     this.calculateUserDefinedVoltageDrops(voltageDropSettings, options);
@@ -270,15 +346,18 @@ export class SupplyVoltagedropSettingComponent implements OnInit, OnDestroy {
       this.formatMinVoltage = true;
 
       this.store.dispatch(setVoltageDropSettings({ voltageDropSettings: vds }));
-    }
-    else {
+    } else {
       this.isValidLimitPercent = false;
       this.limitVoltage = 0;
       this.minVoltage = 0;
     }
   }
 
-  reCalculateUserDefinedVoltageDrops(nom1pVoltage: number, vds: VoltageDropSettings, options: VoltageDropSettingsOptions): void {
+  reCalculateUserDefinedVoltageDrops(
+    nom1pVoltage: number,
+    vds: VoltageDropSettings,
+    options: VoltageDropSettingsOptions
+  ): void {
     this.suppressUDErrorMessage = true;
     this.nominalSinglePhaseVoltage = nom1pVoltage;
     this.calculateUserDefinedVoltageDrops(vds, options);
@@ -286,11 +365,15 @@ export class SupplyVoltagedropSettingComponent implements OnInit, OnDestroy {
   }
 
   getActualSinglePhaseVoltage(isMinVolt: boolean): number {
-    return isMinVolt ? this.voltageDropSettingsOptions?.minVoltageDropLimits.maxValue! : this.voltageDropSettingsOptions?.voltageDropLimits.maxValue!;
+    return isMinVolt
+      ? this.voltageDropSettingsOptions?.minVoltageDropLimits.maxValue!
+      : this.voltageDropSettingsOptions?.voltageDropLimits.maxValue!;
   }
 
   getVoltageDropValue(isMinVolt: boolean, options: VoltageDropSettingsOptions): number {
-    return isMinVolt ? this.voltageDropSettingsOptions?.minVoltageDropLimits.maxValue! : this.voltageDropSettingsOptions?.voltageDropLimits.maxValue!;
+    return isMinVolt
+      ? this.voltageDropSettingsOptions?.minVoltageDropLimits.maxValue!
+      : this.voltageDropSettingsOptions?.voltageDropLimits.maxValue!;
   }
 
   showLimitPercentValidationError(vdsOptLP: NumberOptions): boolean {
@@ -326,9 +409,8 @@ export class SupplyVoltagedropSettingComponent implements OnInit, OnDestroy {
   }
 
   onVoltageEditing(model: NgModel, options: NumberOptions): void {
-
     const isValid = isNumberValid(model.value, options);
- 
+
     this.supplyFacade.updateConnectionAndVoltageValidationErrors(
       isValid,
       SupplyVoltagedropSettingComponent.validationGroup,
@@ -337,13 +419,15 @@ export class SupplyVoltagedropSettingComponent implements OnInit, OnDestroy {
   }
 
   onVoltageEditComplete(isMinVolt: boolean, vds: VoltageDropSettings, opts: VoltageDropSettingsOptions): void {
-    console.log("Entered the \"onUpdateLimitVoltage\" function");
+    console.log('Entered the "onUpdateLimitVoltage" function');
     this.suppressUDErrorMessage = false;
-    if(this.showLimitVoltageValidationError(isMinVolt, opts)){
+    if (this.showLimitVoltageValidationError(isMinVolt, opts)) {
       return;
     }
     let value = isMinVolt ? this.minVoltage! : this.limitVoltage!;
-    let numberOpt = isMinVolt ? this.voltageDropSettingsOptions?.minVoltageDropLimits! : this.voltageDropSettingsOptions?.voltageDropLimits!;
+    let numberOpt = isMinVolt
+      ? this.voltageDropSettingsOptions?.minVoltageDropLimits!
+      : this.voltageDropSettingsOptions?.voltageDropLimits!;
     if (isNumberValid(value, numberOpt)) {
       this.isValidLimitPercent = true;
       let actualVoltage = this.getActualSinglePhaseVoltage(isMinVolt);
@@ -354,34 +438,38 @@ export class SupplyVoltagedropSettingComponent implements OnInit, OnDestroy {
       if (isMinVolt) {
         this.limitVoltage = calcVoltageDropVoltageLimit(actualVoltage, limitsPercent);
         this.formatLimitVoltage = true;
-      }
-      else {
+      } else {
         this.minVoltage = calcVoltageDropMinVoltageLimit(actualVoltage, limitsPercent);
         this.formatMinVoltage = true;
       }
 
       const voltageDropSettings = { ...vds, limitsPercent };
       this.triggerSetVoltageDropSettingInState(voltageDropSettings);
-    }
-    else {
+    } else {
       this.isValidLimitPercent = false;
     }
     this.changeIsValidVoltageLimitPercent.emit(this.isValidLimitPercent);
   }
 
   showLimitVoltageValidationError(isMinVolt: boolean, opts: VoltageDropSettingsOptions): boolean {
-
-    if(this.suppressUDErrorMessage){
+    if (this.suppressUDErrorMessage) {
       return false;
     }
 
     if (isMinVolt) {
-      return (opts !== undefined && opts.minVoltageDropLimits.available && 
-        !isNumberValid(this.minVoltage!, opts.minVoltageDropLimits!)) || this.minVoltage === null;
-    }
-    else {
-      return (opts !== undefined && opts.voltageDropLimits.available && 
-        !isNumberValid(this.limitVoltage!, opts.voltageDropLimits!)) || this.limitVoltage === null;
+      return (
+        (opts !== undefined &&
+          opts.minVoltageDropLimits.available &&
+          !isNumberValid(this.minVoltage!, opts.minVoltageDropLimits!)) ||
+        this.minVoltage === null
+      );
+    } else {
+      return (
+        (opts !== undefined &&
+          opts.voltageDropLimits.available &&
+          !isNumberValid(this.limitVoltage!, opts.voltageDropLimits!)) ||
+        this.limitVoltage === null
+      );
     }
   }
 
@@ -392,14 +480,18 @@ export class SupplyVoltagedropSettingComponent implements OnInit, OnDestroy {
     }
   }
 
-  onVoltageDropChipClick(chip: VoltageDropLimitsChip, vds: VoltageDropSettings, options: VoltageDropSettingsOptions): void {
-    this.voltageDropChips!.forEach(element => {
+  onVoltageDropChipClick(
+    chip: VoltageDropLimitsChip,
+    vds: VoltageDropSettings,
+    options: VoltageDropSettingsOptions
+  ): void {
+    this.voltageDropChips!.forEach((element) => {
       element.selected = false;
     });
     chip.selected = true;
     switch (chip.key) {
       case VoltageDropSupplyTypeMode.Private: {
-        console.log("Chip selected is Private");
+        console.log('Chip selected is Private');
 
         vds.supplyType = VoltageDropSupplyType.Private;
         vds.voltageDropMode = VoltageDropMode.Standard;
@@ -407,14 +499,14 @@ export class SupplyVoltagedropSettingComponent implements OnInit, OnDestroy {
         break;
       }
       case VoltageDropSupplyTypeMode.Public: {
-        console.log("Chip selected is Public");
+        console.log('Chip selected is Public');
         vds.supplyType = VoltageDropSupplyType.Public;
         vds.voltageDropMode = VoltageDropMode.Standard;
         this.onUpdateSupplyType(vds, options);
         break;
       }
       case VoltageDropSupplyTypeMode.UserDefined: {
-        console.log("Chip selected is User defined");
+        console.log('Chip selected is User defined');
         vds.voltageDropMode = VoltageDropMode.UserDefined;
         this.onUpdateVoltageDropMode(vds, options);
         break;

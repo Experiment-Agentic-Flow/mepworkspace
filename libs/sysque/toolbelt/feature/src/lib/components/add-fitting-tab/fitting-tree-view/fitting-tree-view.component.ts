@@ -26,7 +26,7 @@ import dxTreeView from 'devextreme/ui/tree_view';
   selector: 'sysque-fitting-tree-view',
   templateUrl: './fitting-tree-view.component.html',
   styleUrls: ['./fitting-tree-view.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class FittingTreeViewComponent implements OnInit {
   @ViewChild(DxTreeViewComponent) treeView: DxTreeViewComponent;

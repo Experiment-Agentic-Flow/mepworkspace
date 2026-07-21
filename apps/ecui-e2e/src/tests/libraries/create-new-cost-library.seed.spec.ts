@@ -12,13 +12,13 @@
  * on the Cost Libraries listing page (/libraries).
  */
 
-import { test } from "../../fixtures/index";
-import { CostLibrariesPage } from "../../pages/cost-libraries.page";
+import { test } from '../../fixtures/index';
+import { CostLibrariesPage } from '../../pages/cost-libraries.page';
 
 test.setTimeout(90_000);
 
-test.describe("Cost Library seed", () => {
-  test("lands on the authenticated Cost Libraries page", async ({ loggedInPage }) => {
+test.describe('Cost Library seed', () => {
+  test('lands on the authenticated Cost Libraries page', async ({ loggedInPage }) => {
     const librariesPage = new CostLibrariesPage(loggedInPage);
     await librariesPage.goto();
     await librariesPage.expectListingPage();

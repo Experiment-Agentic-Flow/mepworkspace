@@ -2,8 +2,8 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { type Page, type Response as PlaywrightResponse } from "@playwright/test";
-import { BasePage } from "./base.page";
+import { type Page, type Response as PlaywrightResponse } from '@playwright/test';
+import { BasePage } from './base.page';
 
 /**
  * Page Object for the Fabric.js graphical-takeoff canvas surface.
@@ -37,8 +37,8 @@ export class GraphicalTakeoffCanvasPage extends BasePage {
   // BasePage requires goto() — the canvas has no standalone URL.
   async goto(): Promise<void> {
     throw new Error(
-      "GraphicalTakeoffCanvasPage does not support direct navigation. " +
-      "Navigate to the estimate via AllEstimatesPage and the drawings resolver will route to the canvas."
+      'GraphicalTakeoffCanvasPage does not support direct navigation. ' +
+        'Navigate to the estimate via AllEstimatesPage and the drawings resolver will route to the canvas.'
     );
   }
 
@@ -50,12 +50,10 @@ export class GraphicalTakeoffCanvasPage extends BasePage {
    * any annotation or tool-state checks.
    */
   async waitForReady(): Promise<void> {
+    await this.page.locator('#canvasContainer').waitFor({ state: 'visible', timeout: 30_000 });
     await this.page
-      .locator("#canvasContainer")
-      .waitFor({ state: "visible", timeout: 30_000 });
-    await this.page
-      .locator(".canvas-toolbar-controls:not(.toolbar-disabled)")
-      .waitFor({ state: "visible", timeout: 60_000 });
+      .locator('.canvas-toolbar-controls:not(.toolbar-disabled)')
+      .waitFor({ state: 'visible', timeout: 60_000 });
   }
 
   /**
@@ -102,11 +100,9 @@ export class GraphicalTakeoffCanvasPage extends BasePage {
   async waitForCountTool(): Promise<void> {
     // Re-takeoff path: click "Draw new" to leave "select existing" mode
     // and start a fresh annotation run (which activates the count tool).
-    const drawNewBtn = this.page
-      .locator("#toggle-draw-new-annotation button")
-      .first();
+    const drawNewBtn = this.page.locator('#toggle-draw-new-annotation button').first();
     try {
-      await drawNewBtn.waitFor({ state: "visible", timeout: 5_000 });
+      await drawNewBtn.waitFor({ state: 'visible', timeout: 5_000 });
       // Guard: only click when enabled — disabled means draw-new is already
       // the active mode (first-time annotation flows auto-enter draw mode,
       // leaving "Draw new" disabled and "Select existing" enabled).
@@ -119,10 +115,8 @@ export class GraphicalTakeoffCanvasPage extends BasePage {
     }
 
     await this.page
-      .locator(
-        'button[data-product-id="manualCountTakeoffToolbarButton"].selected'
-      )
-      .waitFor({ state: "attached", timeout: 30_000 });
+      .locator('button[data-product-id="manualCountTakeoffToolbarButton"].selected')
+      .waitFor({ state: 'attached', timeout: 30_000 });
   }
 
   /**
@@ -168,16 +162,12 @@ export class GraphicalTakeoffCanvasPage extends BasePage {
     //
     // `#foreground-canvas-container` hosts the currently interactive drawing
     // surface. Anchoring to it yields a single upper-canvas target.
-    const upperCanvas = this.page
-      .locator("#foreground-canvas-container canvas.upper-canvas")
-      .first();
-    await upperCanvas.waitFor({ state: "attached", timeout: 15_000 });
+    const upperCanvas = this.page.locator('#foreground-canvas-container canvas.upper-canvas').first();
+    await upperCanvas.waitFor({ state: 'attached', timeout: 15_000 });
 
     const bbox = await upperCanvas.boundingBox();
     if (!bbox) {
-      throw new Error(
-        "[GraphicalTakeoffCanvasPage] canvas.upper-canvas bounding box not found"
-      );
+      throw new Error('[GraphicalTakeoffCanvasPage] canvas.upper-canvas bounding box not found');
     }
 
     // Annotations are placed in the CENTER of the upper-canvas so they land
@@ -214,33 +204,22 @@ export class GraphicalTakeoffCanvasPage extends BasePage {
    */
   async commitViaContextMenu(): Promise<void> {
     if (!this._lastAnnotationPos) {
-      throw new Error(
-        "[GraphicalTakeoffCanvasPage] commitViaContextMenu() called before placeCountAnnotations()"
-      );
+      throw new Error('[GraphicalTakeoffCanvasPage] commitViaContextMenu() called before placeCountAnnotations()');
     }
 
     // Right-click at the exact position of the last annotation so the
     // context menu is triggered in the correct canvas state.
-    await this.page.mouse.click(
-      this._lastAnnotationPos.x,
-      this._lastAnnotationPos.y,
-      { button: "right" }
-    );
+    await this.page.mouse.click(this._lastAnnotationPos.x, this._lastAnnotationPos.y, { button: 'right' });
 
-    const commitMenuItem = this.page.locator("#commitRunMenuItem");
-    await commitMenuItem.waitFor({ state: "visible", timeout: 10_000 });
+    const commitMenuItem = this.page.locator('#commitRunMenuItem');
+    await commitMenuItem.waitFor({ state: 'visible', timeout: 10_000 });
 
     const commitBbox = await commitMenuItem.boundingBox();
     if (!commitBbox) {
-      throw new Error(
-        "[GraphicalTakeoffCanvasPage] #commitRunMenuItem has no bounding box"
-      );
+      throw new Error('[GraphicalTakeoffCanvasPage] #commitRunMenuItem has no bounding box');
     }
 
-    await this.page.mouse.click(
-      commitBbox.x + commitBbox.width / 2,
-      commitBbox.y + commitBbox.height / 2
-    );
+    await this.page.mouse.click(commitBbox.x + commitBbox.width / 2, commitBbox.y + commitBbox.height / 2);
   }
 
   /**
@@ -278,8 +257,7 @@ export class GraphicalTakeoffCanvasPage extends BasePage {
    */
   async placeCountAnnotationsAndCommit(
     count: number,
-    orchestratorUrlPattern: RegExp =
-      /\/takeofforchestrators\/takeofforchestrator\/assembly-line-item/,
+    orchestratorUrlPattern: RegExp = /\/takeofforchestrators\/takeofforchestrator\/assembly-line-item/,
     timeoutMs = 90_000
   ): Promise<PlaywrightResponse> {
     await this.placeCountAnnotations(count);
@@ -288,9 +266,7 @@ export class GraphicalTakeoffCanvasPage extends BasePage {
     // condition (HON-38228) cannot occur. The orchestrator endpoint is:
     //   POST …/takeofforchestrators/takeofforchestrator/assembly-line-item
     const respPromise = this.page.waitForResponse(
-      (resp) =>
-        orchestratorUrlPattern.test(resp.url()) &&
-        resp.request().method() === "POST",
+      (resp) => orchestratorUrlPattern.test(resp.url()) && resp.request().method() === 'POST',
       { timeout: timeoutMs }
     );
 

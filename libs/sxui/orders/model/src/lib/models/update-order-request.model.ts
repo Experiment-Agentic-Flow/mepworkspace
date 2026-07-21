@@ -1,5 +1,5 @@
-import { CivicAddress } from "@hcworkspace/shared/user-interface/mep-civic-address";
-import { ErpSync } from "./common/erp-sync.model";
+import { CivicAddress } from '@hcworkspace/shared/user-interface/mep-civic-address';
+import { ErpSync } from './common/erp-sync.model';
 
 export class UpdateOrderRequest {
   status: string;

@@ -22,7 +22,7 @@ export const initialState: HomePageState = {
     pageNumber: null,
     pageSize: null,
   },
-  loading: false
+  loading: false,
 };
 
 const emptyStateCopy: HomePageState = {
@@ -34,7 +34,7 @@ const emptyStateCopy: HomePageState = {
     pageNumber: null,
     pageSize: null,
   },
-  loading: false
+  loading: false,
 };
 
 export const homePageReducer = createReducer(
@@ -55,7 +55,7 @@ export const homePageReducer = createReducer(
   on(HomePageActions.loadCategoriesFailure, (state) => {
     return {
       ...state,
-      loading: false
+      loading: false,
     };
   }),
   on(HomePageActions.resetState, () => {

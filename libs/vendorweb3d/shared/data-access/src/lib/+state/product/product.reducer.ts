@@ -24,11 +24,11 @@ export const initialState: ProductState = {
     path: null,
     downloadPath: {
       advanced: null,
-      basic: null
+      basic: null,
     },
     productLine: null,
   },
-  loading: false
+  loading: false,
 };
 
 const emptyStateCopy: ProductState = {
@@ -42,11 +42,11 @@ const emptyStateCopy: ProductState = {
     path: null,
     downloadPath: {
       advanced: null,
-      basic: null
+      basic: null,
     },
     productLine: null,
   },
-  loading: false
+  loading: false,
 };
 
 export const productReducer = createReducer(
@@ -71,7 +71,7 @@ export const productReducer = createReducer(
   on(ProductActions.loadProductDetailsFailure, (state) => {
     return {
       ...state,
-      loading: false
+      loading: false,
     };
   }),
   on(ProductActions.resetState, () => {

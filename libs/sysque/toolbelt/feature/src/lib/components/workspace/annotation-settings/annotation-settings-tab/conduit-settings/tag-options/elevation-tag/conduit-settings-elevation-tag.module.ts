@@ -21,9 +21,9 @@ import { ConduitSettingsElevationTagComponent } from './conduit-settings-elevati
     SysqueNumberBoxOptionsLineModule,
     SysqueRadioButtonOptionsLineModule,
     SysqueCheckBoxOptionsLineModule,
-    SysqueLocationOptionsLineModule
+    SysqueLocationOptionsLineModule,
   ],
   exports: [ConduitSettingsElevationTagComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class ConduitSettingsElevationTagModule {}

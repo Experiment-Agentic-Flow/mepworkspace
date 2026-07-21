@@ -1,12 +1,18 @@
 import { createReducer, on, Action } from '@ngrx/store';
 
 import * as ProjectActions from './project.actions';
-import { Project, IViewComponentDictionary, ViewComponent, Connection, ProjectCalculation } from '../models/project.models';
+import {
+  Project,
+  IViewComponentDictionary,
+  ViewComponent,
+  Connection,
+  ProjectCalculation,
+} from '../models/project.models';
 
 export const PROJECT_FEATURE_KEY = 'project';
 
-export interface ProjectState{
-  projectId?: string| undefined; //ProjectId
+export interface ProjectState {
+  projectId?: string | undefined; //ProjectId
   loaded: boolean; // has the Supply list been loaded
   calcsLoaded: boolean; // has the Supply list been loaded
   refreshed: boolean; // has the Supply list been refreshed
@@ -27,96 +33,98 @@ export const initialProjectState: ProjectState = {
   loaded: false,
   calcsLoaded: false,
   refreshed: false,
-  myProjectsLoaded: false
+  myProjectsLoaded: false,
 };
 
 const reducer = createReducer(
   initialProjectState,
-  on(ProjectActions.initPage, (state) => ({...state, loaded: false, error: null})),
+  on(ProjectActions.initPage, (state) => ({ ...state, loaded: false, error: null })),
   on(ProjectActions.initializeProject, (state) => ({
     ...state,
     loaded: false,
     error: null,
     projectId: undefined,
-    project: undefined
+    project: undefined,
   })),
   on(ProjectActions.initializeProjectSuccess, (state, { projectId, project }) => ({
     ...state,
     loaded: true,
     error: null,
     projectId: projectId,
-    project: project
+    project: project,
   })),
-  on(ProjectActions.initializeProjectFailure, (state, {error}) => ({
+  on(ProjectActions.initializeProjectFailure, (state, { error }) => ({
     ...state,
     loaded: true,
     error: error,
     projectId: undefined,
-    project: undefined
+    project: undefined,
   })),
-  on(ProjectActions.initializeMyProjects,(state) => ({...state, myProjectsLoaded: false, error: null})),
+  on(ProjectActions.initializeMyProjects, (state) => ({ ...state, myProjectsLoaded: false, error: null })),
   on(ProjectActions.initializeMyProjectsSuccess, (state, { projectIds }) => ({
     ...state,
     myProjectsLoaded: true,
-    myProjectIds: projectIds
+    myProjectIds: projectIds,
   })),
-  on(ProjectActions.initializeMyProjectsFailure, (state, {error}) => ({...state, error: error, myProjectsLoaded: true})),
-  
-  on(ProjectActions.initializeProjectCalculation,(state) => ({...state, calcsLoaded: false, error: null})),
+  on(ProjectActions.initializeMyProjectsFailure, (state, { error }) => ({
+    ...state,
+    error: error,
+    myProjectsLoaded: true,
+  })),
 
-  on(ProjectActions.requestCalculate,(state) =>({
-    ...state, 
+  on(ProjectActions.initializeProjectCalculation, (state) => ({ ...state, calcsLoaded: false, error: null })),
+
+  on(ProjectActions.requestCalculate, (state) => ({
+    ...state,
     calcsLoaded: false,
     error: null,
-    projectCalculation: undefined
+    projectCalculation: undefined,
   })),
 
-  on(ProjectActions.initializeProjectCalculationSuccess,(state, { projectCalculation }) =>({
-    ...state, 
+  on(ProjectActions.initializeProjectCalculationSuccess, (state, { projectCalculation }) => ({
+    ...state,
     calcsLoaded: true,
     error: null,
-    projectCalculation: projectCalculation
+    projectCalculation: projectCalculation,
   })),
 
   on(ProjectActions.initializeProjectCalculationFailure, (state, { error }) => ({
     ...state,
     calcsLoaded: false,
     error: `Get Calculations Failure: ${error}`,
-    projectCalculation: undefined
+    projectCalculation: undefined,
   })),
 
-  on(ProjectActions.deleteProjectSuccess, (state, {projectId}) => {
-      if (state.myProjectIds != null && state.myProjectIds.includes(projectId)){
-        var projIds = state.myProjectIds.filter(p => p !== projectId);
-        
-        return ({...state,
-          myProjectIds: projIds
-        });
-      }
+  on(ProjectActions.deleteProjectSuccess, (state, { projectId }) => {
+    if (state.myProjectIds != null && state.myProjectIds.includes(projectId)) {
+      var projIds = state.myProjectIds.filter((p) => p !== projectId);
 
-      return ({...state});
-    }),
+      return { ...state, myProjectIds: projIds };
+    }
 
-  on(ProjectActions.deleteComponentSuccess, (state, {projectId, componentId}) => {
-    
+    return { ...state };
+  }),
+
+  on(ProjectActions.deleteComponentSuccess, (state, { projectId, componentId }) => {
     let components: IViewComponentDictionary = {};
-    if (state.project != null){
+    if (state.project != null) {
       Object.entries(state.project.components).forEach(([key, value]) => {
-        if (key != componentId){
+        if (key != componentId) {
           components[key] = value as ViewComponent;
         }
       });
     }
-    return ({...state,
-          project: {
-            ...state.project,
-            components: components
-          }
-        });
+    return {
+      ...state,
+      project: {
+        ...state.project,
+        components: components,
+      },
+    };
   }),
   on(ProjectActions.createProjectSuccess, (state, { projectId }) => ({
     ...state,
-    createdProjectId: projectId
+    createdProjectId: projectId,
   }))
 );
 

@@ -32,7 +32,7 @@ describe('DistributionboardFacade', () => {
         imports: [
           StoreModule.forFeature(DISTRIBUTIONBOARD_FEATURE_KEY, distributionBoardReducer),
           EffectsModule.forFeature([DistributionBoardEffects]),
-          HttpClientModule
+          HttpClientModule,
         ],
         providers: [DistributionBoardFacade],
       })
@@ -48,10 +48,10 @@ describe('DistributionboardFacade', () => {
             translocoConfig: {
               availableLangs: ['en'],
               defaultLang: 'en',
-            }
-          })
+            },
+          }),
         ],
-        providers:[DbDataAccessConfig]
+        providers: [DbDataAccessConfig],
       })
       class RootModule {}
       TestBed.configureTestingModule({ imports: [RootModule] });

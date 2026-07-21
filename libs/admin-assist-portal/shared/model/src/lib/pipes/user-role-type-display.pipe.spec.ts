@@ -15,7 +15,7 @@ describe('UserRoleTypeDisplayPipe', () => {
     expect(result).toBe('Internal Developer');
   });
 
-  [ null, undefined ].forEach(value => {
+  [null, undefined].forEach((value) => {
     it(`should return undefined when value is ${value}`, () => {
       const result = pipe.transform(value);
       expect(result).toBeUndefined();

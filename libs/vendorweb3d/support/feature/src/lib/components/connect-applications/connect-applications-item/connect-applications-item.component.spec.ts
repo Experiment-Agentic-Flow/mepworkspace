@@ -20,8 +20,10 @@ describe('ConnectApplicationsItemComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [ConnectApplicationsItemComponent],
-      providers: [{ provide: ConnectApplicationService, useValue: connectApplicationServiceStub }, Renderer2,
-        provideZoneChangeDetection()
+      providers: [
+        { provide: ConnectApplicationService, useValue: connectApplicationServiceStub },
+        Renderer2,
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 

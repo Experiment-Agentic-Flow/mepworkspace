@@ -2,7 +2,7 @@ import { BomLineResponse, BomModel, ErpProjectResponse, Paginated } from '@hcwor
 import {
   initialState as sharedProjectsInitialState,
   ProjectsState,
-  reducer as sharedProjectsReducer
+  reducer as sharedProjectsReducer,
 } from '@hcworkspace/shared/platform/projects/data-access';
 import { Action, createReducer, on } from '@ngrx/store';
 import * as SxuiProjectsActions from './projects.actions';
@@ -35,7 +35,7 @@ export const initialState: SxuiProjectsState = {
   searchOpenedFromBomPage: false,
   selectedBomLines: [],
   selectedBoms: [],
-  bomImportStarted: false
+  bomImportStarted: false,
 };
 
 const projectsReducer = createReducer(
@@ -47,7 +47,7 @@ const projectsReducer = createReducer(
 
   on(SxuiProjectsActions.refreshBoms, (state) => ({
     ...state,
-    boms: undefined
+    boms: undefined,
   })),
 
   on(SxuiProjectsActions.loadBomsSuccess, (state, action) => ({
@@ -57,8 +57,9 @@ const projectsReducer = createReducer(
       items: [
         ...(action.boms?.items.map((bom) => ({
           ...bom,
-          projectName: state.projects.find(project => project.id === bom.projectId)?.name })) || [])
-      ]
+          projectName: state.projects.find((project) => project.id === bom.projectId)?.name,
+        })) || []),
+      ],
     },
   })),
 
@@ -86,14 +87,15 @@ const projectsReducer = createReducer(
   })),
   on(SxuiProjectsActions.loadBomLinesBatchSuccess, (state, action) => {
     const updatedBomLines = action.batchResponse?.items;
-    const bomLines = state.bomLines?.items.map(existingBomLine =>
-      updatedBomLines?.find(line => line.identifier === existingBomLine.id)?.item || existingBomLine
+    const bomLines = state.bomLines?.items.map(
+      (existingBomLine) =>
+        updatedBomLines?.find((line) => line.identifier === existingBomLine.id)?.item || existingBomLine
     );
 
     return {
       ...state,
-      bomLines: { ...state.bomLines, items: bomLines } as Paginated<BomLineResponse>
-    }
+      bomLines: { ...state.bomLines, items: bomLines } as Paginated<BomLineResponse>,
+    };
   }),
   on(SxuiProjectsActions.searchOpenedFromBomPage, (state, action) => ({
     ...state,
@@ -101,11 +103,11 @@ const projectsReducer = createReducer(
   })),
   on(SxuiProjectsActions.selectedBomLines, (state, action) => ({
     ...state,
-    selectedBomLines: action.selectedBomLines
+    selectedBomLines: action.selectedBomLines,
   })),
   on(SxuiProjectsActions.selectedBoms, (state, action) => ({
     ...state,
-    selectedBoms: action.selectedBoms
+    selectedBoms: action.selectedBoms,
   })),
   on(SxuiProjectsActions.deleteBomLinesSuccess, (state, action) => ({
     ...state,
@@ -113,8 +115,8 @@ const projectsReducer = createReducer(
       ...state.bomLines,
       itemCount: state.bomLines.itemCount - action.bomLineIds.length,
       totalItems: state.bomLines.totalItems - action.bomLineIds.length,
-      items: state.bomLines.items.filter((bomLine) => !action.bomLineIds.includes(bomLine.id))
-    } as Paginated<BomLineResponse>
+      items: state.bomLines.items.filter((bomLine) => !action.bomLineIds.includes(bomLine.id)),
+    } as Paginated<BomLineResponse>,
   })),
   on(SxuiProjectsActions.bomImportStarted, (state, action) => ({
     ...state,
@@ -134,7 +136,7 @@ export const reducer = (state: SxuiProjectsState | undefined, action: Action) =>
     searchOpenedFromBomPage: state.searchOpenedFromBomPage,
     selectedBomLines: state.selectedBomLines,
     selectedBoms: state.selectedBoms,
-    bomImportStarted: state.bomImportStarted
+    bomImportStarted: state.bomImportStarted,
   };
   return projectsReducer(sxuiProjectState, action);
 };

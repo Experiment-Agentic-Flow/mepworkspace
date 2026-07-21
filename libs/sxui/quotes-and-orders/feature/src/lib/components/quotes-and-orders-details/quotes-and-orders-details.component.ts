@@ -14,7 +14,7 @@ import { filter, take } from 'rxjs/operators';
   selector: 'mep-quotes-and-orders-details',
   templateUrl: './quotes-and-orders-details.component.html',
   styleUrls: ['./quotes-and-orders-details.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class QuotesAndOrdersDetailsComponent implements OnInit {
   readonly translationBaseSelector = 'quotesAndOrders.quotesAndOrdersListGrid';

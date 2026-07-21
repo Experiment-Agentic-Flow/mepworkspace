@@ -1,5 +1,5 @@
-import { createFeatureSelector, createSelector } from "@ngrx/store";
-import { ImportScheduleKey, ImportScheduleState } from "./import-schedule-reducer";
+import { createFeatureSelector, createSelector } from '@ngrx/store';
+import { ImportScheduleKey, ImportScheduleState } from './import-schedule-reducer';
 
 export const selectImportScheduleState = createFeatureSelector<ImportScheduleState>(ImportScheduleKey);
 

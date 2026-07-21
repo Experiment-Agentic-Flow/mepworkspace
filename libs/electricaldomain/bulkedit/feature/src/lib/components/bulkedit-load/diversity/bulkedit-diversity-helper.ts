@@ -30,15 +30,18 @@ export function getIsDutyColumn(textContent: string, dutyText: string, standbyTe
 
 /**
  * Returns the BulkEditColumnOptions for the diversityFactor column in the Bulk Edit Load grid.
- * 
+ *
  * When isDuty is true (Duty mode), the column is editable and shows the user-entered diversity factor.
  * When isDuty is false (Standby mode), the column is read-only and shows the calculated diversity factor
  * from the backend options. Read-only styling is applied dynamically in onCellPrepared based on row data.
- * 
+ *
  * @param textContent The translated text content for the column header.
  * @param translocoService The Transloco service used to translate validation error messages
  */
-export function getDiversityFactorColumn(textContent: string, translocoService: TranslocoService): BulkEditColumnOptions {
+export function getDiversityFactorColumn(
+  textContent: string,
+  translocoService: TranslocoService
+): BulkEditColumnOptions {
   return {
     dataField: LOAD_COLUMNS.diversityFactor,
     caption: textContent,
@@ -54,7 +57,7 @@ export function getDiversityFactorColumn(textContent: string, translocoService: 
           if (!options.data?.isDuty) return true;
           const validation = options.data?.diversityFactorValidation as NumberValidation | null;
           return validateNumber(options.value, validation, textContent, options.rule, translocoService);
-        }
+        },
       },
     ],
   };

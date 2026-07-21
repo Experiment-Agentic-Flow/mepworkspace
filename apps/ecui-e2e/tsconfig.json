@@ -6,11 +6,5 @@
     "esModuleInterop": true,
     "resolveJsonModule": true
   },
-  "include": [
-    "src/**/*.ts",
-    "scripts/**/*.ts",
-    "playwright.config.ts",
-    "global-setup.ts",
-    "global-teardown.ts"
-  ]
+  "include": ["src/**/*.ts", "scripts/**/*.ts", "playwright.config.ts", "global-setup.ts", "global-teardown.ts"]
 }

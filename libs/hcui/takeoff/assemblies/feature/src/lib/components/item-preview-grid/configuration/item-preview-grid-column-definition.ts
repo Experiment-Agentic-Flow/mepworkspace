@@ -94,7 +94,9 @@ export class ItemPreviewGridColumnDefinition {
     allowSorting: false,
     allowReordering: false,
     dataField: 'lengthMultiplier',
-    caption: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.gridColumnCaptions.lengthMultiplier'),
+    caption: this.translocoService.translate(
+      'assembliesTakeoffFeature.assemblyItems.gridColumnCaptions.lengthMultiplier'
+    ),
     width: 90,
   });
 
@@ -105,7 +107,9 @@ export class ItemPreviewGridColumnDefinition {
     allowSorting: false,
     allowReordering: false,
     dataField: 'lengthAddition',
-    caption: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.gridColumnCaptions.lengthAddition'),
+    caption: this.translocoService.translate(
+      'assembliesTakeoffFeature.assemblyItems.gridColumnCaptions.lengthAddition'
+    ),
     width: 90,
   });
 

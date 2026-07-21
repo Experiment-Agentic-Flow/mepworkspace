@@ -11,6 +11,6 @@ import { SysqueToggleButtonComponent } from './sysque-switch-button.component';
   declarations: [SysqueToggleButtonComponent],
   imports: [CommonModule, FormsModule],
   exports: [SysqueToggleButtonComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class SysqueToggleButtonModule {}
