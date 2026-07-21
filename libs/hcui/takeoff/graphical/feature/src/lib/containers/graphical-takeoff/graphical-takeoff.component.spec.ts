@@ -7,7 +7,7 @@ import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
 import { TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { GridRefreshService } from '@hcworkspace/hcui/takeoff/core/feature';
-import { ActiveTakeoff, TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
+import { ActiveTakeoff, TakeoffContext, TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { UpdateTakeoffSagaRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
 import { AnnotationPersistencePreparationService } from '@hcworkspace/hcui/takeoff/shared/util';
@@ -109,6 +109,7 @@ describe('GraphicalTakeoffComponent', () => {
   let splitWindowDrawingApi: SplitWindowDrawingApi;
 
   const takeoffSubject = new Subject<ActiveTakeoff>();
+  const takeoffContextSubject = new Subject<TakeoffContext>();
   const measureTypeChangedSubject = new Subject<{ measureType: ItemMeasureType }>();
   const takeoffFinishedSubject = new Subject<void>();
   const takeoffQtyClearedSubject = new Subject<void>();
@@ -126,6 +127,7 @@ describe('GraphicalTakeoffComponent', () => {
     const toastService = MockService(MepToastService);
     coreTakeoffApi = MockService(CoreTakeoffApi, {
       activeTakeoff$: takeoffSubject.asObservable(),
+      takeoffContext$: takeoffContextSubject.asObservable(),
       takeoffStarted$: takeoffSubject.asObservable(),
       measureTypeChanged$: measureTypeChangedSubject.asObservable(),
       takeoffQuantityCleared$: takeoffQtyClearedSubject.asObservable(),
@@ -246,6 +248,7 @@ describe('GraphicalTakeoffComponent', () => {
       startTakeoff: jest.fn(),
       cancelRun: jest.fn(),
       commitTakeoff: jest.fn(),
+      disableTakeoffEditing: jest.fn(),
       takeoffInProgressQty: signal(undefined),
       get splitMode() {
         return signal(false);
@@ -432,6 +435,97 @@ describe('GraphicalTakeoffComponent', () => {
       createComponent();
 
       expect(component.disableGraphicalTakeoff).toEqual(false);
+    });
+
+    it('should gray out canvas when specialized two-stage commit becomes linked committed', () => {
+      createComponent();
+
+      takeoffContextSubject.next({
+        isTwoStageCommit: true,
+        isLinkedMeasureCommitted: true,
+      } as TakeoffContext);
+
+      expect(component.disableGraphicalTakeoff).toBe(true);
+    });
+
+    it('should un-gray canvas when specialized two-stage commit is no longer linked committed', () => {
+      createComponent();
+
+      takeoffContextSubject.next({
+        isTwoStageCommit: true,
+        isLinkedMeasureCommitted: true,
+      } as TakeoffContext);
+      takeoffContextSubject.next({
+        isTwoStageCommit: true,
+        isLinkedMeasureCommitted: false,
+      } as TakeoffContext);
+
+      expect(component.disableGraphicalTakeoff).toBe(false);
+    });
+
+    it('should ignore non two-stage commit context for canvas greying', () => {
+      createComponent();
+
+      takeoffContextSubject.next({
+        isTwoStageCommit: false,
+        isLinkedMeasureCommitted: true,
+      } as TakeoffContext);
+
+      expect(component.disableGraphicalTakeoff).toBe(false);
+    });
+
+    it('should fall back to takeoff-started disable state when two-stage commit context ends', () => {
+      createComponent();
+
+      takeoffSubject.next({ mode: TakeoffMode.Add, isLinked: true } as ActiveTakeoff);
+      expect(component.disableGraphicalTakeoff).toBe(true);
+
+      takeoffContextSubject.next({
+        isTwoStageCommit: true,
+        isLinkedMeasureCommitted: true,
+      } as TakeoffContext);
+      expect(component.disableGraphicalTakeoff).toBe(true);
+
+      takeoffContextSubject.next({
+        isTwoStageCommit: false,
+        isLinkedMeasureCommitted: false,
+      } as TakeoffContext);
+
+      expect(component.disableGraphicalTakeoff).toBe(true);
+    });
+
+    it('should clear canvas disable when two-stage context ends and baseline takeoff is enabled', () => {
+      createComponent();
+
+      takeoffSubject.next({ mode: TakeoffMode.Add, isLinked: false } as ActiveTakeoff);
+      expect(component.disableGraphicalTakeoff).toBe(false);
+
+      takeoffContextSubject.next({
+        isTwoStageCommit: true,
+        isLinkedMeasureCommitted: true,
+      } as TakeoffContext);
+      expect(component.disableGraphicalTakeoff).toBe(true);
+
+      takeoffContextSubject.next({
+        isTwoStageCommit: false,
+        isLinkedMeasureCommitted: true,
+      } as TakeoffContext);
+
+      expect(component.disableGraphicalTakeoff).toBe(false);
+    });
+
+    it('should remain disabled when takeoff is linked even if two-stage commit context is uncommitted', () => {
+      createComponent();
+
+      takeoffSubject.next({ mode: TakeoffMode.Add, isLinked: true } as ActiveTakeoff);
+      expect(component.disableGraphicalTakeoff).toBe(true);
+
+      takeoffContextSubject.next({
+        isTwoStageCommit: true,
+        isLinkedMeasureCommitted: false,
+      } as TakeoffContext);
+
+      expect(component.disableGraphicalTakeoff).toBe(true);
     });
   });
 
@@ -683,6 +777,19 @@ describe('GraphicalTakeoffComponent', () => {
         expect(component.openAndEnableBottomPanel).toHaveBeenCalled();
         expect(sharedGraphicalTakeoffApi.cancelRun).toHaveBeenCalledWith(true);
         expect(takeoffAutomaticFittingService.finalizeFittingGeneration).toHaveBeenCalled();
+      });
+
+      it('should re-enable graphical takeoff on takeoff finished after linked takeoff start disables it', () => {
+        const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        const component = fixture.componentInstance;
+
+        fixture.detectChanges();
+        takeoffSubject.next({ mode: TakeoffMode.Add, isLinked: true } as ActiveTakeoff);
+        expect(component.disableGraphicalTakeoff).toBe(true);
+
+        takeoffFinishedSubject.next();
+
+        expect(component.disableGraphicalTakeoff).toBe(false);
       });
     });
 
