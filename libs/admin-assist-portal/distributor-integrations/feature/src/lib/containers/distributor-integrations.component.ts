@@ -1,17 +1,17 @@
 import { Component, OnInit, EventEmitter, OnDestroy, ViewChild } from '@angular/core';
-import { 
-  DistributorOnboardingFacade, 
-  GenerateReport, 
-  Integration, 
-  IntegrationDetails, 
-  IntegrationStatusEnum, 
-  Report, 
-  TransitionStatusEnum, 
-  PatchOperation, 
+import {
+  DistributorOnboardingFacade,
+  GenerateReport,
+  Integration,
+  IntegrationDetails,
+  IntegrationStatusEnum,
+  Report,
+  TransitionStatusEnum,
+  PatchOperation,
   workflowByIntegrationType,
   CreateTransition,
   CreateTransitionStep,
-  TransitionStepStatusEnum
+  TransitionStepStatusEnum,
 } from '@hcworkspace/admin-assist-portal/distributor-integrations/data-access';
 import { StateService } from '../application-services/state.service';
 import { filter, Subject, take, takeUntil } from 'rxjs';
@@ -19,14 +19,18 @@ import * as ExcelJS from 'exceljs';
 import { formatDate } from '@angular/common';
 import { IntegrationTypeEnum, ToastMessageConfig } from '@hcworkspace/admin-assist-portal/app';
 import { OperationEnum } from '../assets/enums/operation.enum';
-import { Comment } from '@hcworkspace/admin-assist-portal/distributor-integrations/data-access'
+import { Comment } from '@hcworkspace/admin-assist-portal/distributor-integrations/data-access';
 import { WorkflowPipe } from '../assets/pipes/workflow.pipe';
 import { TranslocoService } from '@jsverse/transloco';
-import { StepperItem, StepperItemStatus, CustomTimeFormatPipe, InfoModal } from '@hcworkspace/admin-assist-portal/shared/model';
+import {
+  StepperItem,
+  StepperItemStatus,
+  CustomTimeFormatPipe,
+  InfoModal,
+} from '@hcworkspace/admin-assist-portal/shared/model';
 import { SharedApiService } from '@hcworkspace/admin-assist-portal/shared/data-access';
 import { isValid, parse } from 'date-fns';
 import { MatExpansionPanel } from '@angular/material/expansion';
-
 
 @Component({
   selector: 'mep-distributor-integrations',
@@ -37,7 +41,7 @@ import { MatExpansionPanel } from '@angular/material/expansion';
 export class DistributorIntegrationsComponent implements OnInit, OnDestroy {
   private destroy$ = new Subject<void>();
   @ViewChild('expansionPanel') expansionPanel!: MatExpansionPanel;
-  
+
   isLoading = false;
   showFilterMenu = false;
   showInternalSpinner = false;
@@ -64,8 +68,10 @@ export class DistributorIntegrationsComponent implements OnInit, OnDestroy {
   pendingStatus: string = IntegrationStatusEnum.Pending.toString();
 
   openUpdateHistoryModalEvent: EventEmitter<string> = new EventEmitter();
-  openWorkflowTransitionModalEvent: EventEmitter<{ operation: OperationEnum, integration: IntegrationDetails }> = new EventEmitter();
-  openManageCommentModalEvent: EventEmitter<{ operation: OperationEnum; integrationId?: string; comment?: Comment }> = new EventEmitter();
+  openWorkflowTransitionModalEvent: EventEmitter<{ operation: OperationEnum; integration: IntegrationDetails }> =
+    new EventEmitter();
+  openManageCommentModalEvent: EventEmitter<{ operation: OperationEnum; integrationId?: string; comment?: Comment }> =
+    new EventEmitter();
 
   constructor(
     private stateService: StateService,
@@ -80,17 +86,19 @@ export class DistributorIntegrationsComponent implements OnInit, OnDestroy {
     }
 
     if (this.selectedStatus === 'inactive' && this.integrations.length === 0) {
-      return  this.translocoService.translate('distributorIntegrations.inactiveIntegrations');
+      return this.translocoService.translate('distributorIntegrations.inactiveIntegrations');
     }
 
     return this.translocoService.translate('distributorIntegrations.infoMessage');
   }
 
   get showTestingAndValidationSection(): boolean {
-    return !this.integrationDetails?.isPaused &&
-           !this.integrationDetails?.isPending &&
-           this.integrationDetails?.type === IntegrationTypeEnum.Pricing && 
-           this.integrationDetails?.currentTransitionStatus === TransitionStatusEnum.TestingAndValidation;
+    return (
+      !this.integrationDetails?.isPaused &&
+      !this.integrationDetails?.isPending &&
+      this.integrationDetails?.type === IntegrationTypeEnum.Pricing &&
+      this.integrationDetails?.currentTransitionStatus === TransitionStatusEnum.TestingAndValidation
+    );
   }
 
   ngOnInit() {
@@ -98,72 +106,85 @@ export class DistributorIntegrationsComponent implements OnInit, OnDestroy {
 
     this.isLoading = true;
     this.browserTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    
+
     this.loadIntegrations();
     this.deleteComment();
 
     this.distributorOnboardingFacade.integrations$
-      .pipe(filter((integrations): integrations is Array<Integration> => !!integrations), takeUntil(this.destroy$)).subscribe((integrations) => {
-        
-      this.isLoading = false;
-      this.stateService.hideSpinner();
-      
-      this.allIntegrations = this.integrations = integrations;
-      this.filterByStatus();
-      
-      this.totalOfIntegrations = integrations.length;
-      this.totalOfInactiveIntegrations = integrations.filter(integration => integration.status === IntegrationStatusEnum.Completed).length;
-      this.totalOfActiveIntegrations = this.totalOfIntegrations - this.totalOfInactiveIntegrations;
-    });
+      .pipe(
+        filter((integrations): integrations is Array<Integration> => !!integrations),
+        takeUntil(this.destroy$)
+      )
+      .subscribe((integrations) => {
+        this.isLoading = false;
+        this.stateService.hideSpinner();
+
+        this.allIntegrations = this.integrations = integrations;
+        this.filterByStatus();
+
+        this.totalOfIntegrations = integrations.length;
+        this.totalOfInactiveIntegrations = integrations.filter(
+          (integration) => integration.status === IntegrationStatusEnum.Completed
+        ).length;
+        this.totalOfActiveIntegrations = this.totalOfIntegrations - this.totalOfInactiveIntegrations;
+      });
 
     this.distributorOnboardingFacade.integrationDetails$
-      .pipe(filter((integration): integration is IntegrationDetails => !!integration), takeUntil(this.destroy$)).subscribe((integration) => {
-      
-      this.integrationDetails = integration;
-      this.lastCompletedTransition = integration.transitions.filter((t) => t.finishedDateTimeUtc).pop()?.transitionStatus ?? '';
-      const workflow = workflowByIntegrationType[integration.type];
+      .pipe(
+        filter((integration): integration is IntegrationDetails => !!integration),
+        takeUntil(this.destroy$)
+      )
+      .subscribe((integration) => {
+        this.integrationDetails = integration;
+        this.lastCompletedTransition =
+          integration.transitions.filter((t) => t.finishedDateTimeUtc).pop()?.transitionStatus ?? '';
+        const workflow = workflowByIntegrationType[integration.type];
 
-      this.stepperItems = workflow.map((stage) => {
-        const transition = integration.transitions.find((t) => t.transitionStatus === stage.status);
-        const proofOfDeliveryTransition = integration.transitions.find((t) => t.transitionStatus === TransitionStatusEnum.ProofOfDelivery);
-      
-        return {
-          id: transition?.transitionId,
-          label: new WorkflowPipe().transform(stage.status),
-          status: this.getStepperStatus(transition),
-          holdTime: transition?.totalPausedTimeSec,
-          activeTime: stage.status === TransitionStatusEnum.IntegrationStarted 
-            ? this.getActiveTime(integration.createdDateTimeUtc, proofOfDeliveryTransition?.createdDateTimeUtc)
-            : this.getStepperActiveTime(transition),
-          children: stage.children?.map((child) => {
-            const transitionStep = transition?.transitionSteps?.find((step) => step.transitionStepStatus === child) ?? null;
+        this.stepperItems = workflow.map((stage) => {
+          const transition = integration.transitions.find((t) => t.transitionStatus === stage.status);
+          const proofOfDeliveryTransition = integration.transitions.find(
+            (t) => t.transitionStatus === TransitionStatusEnum.ProofOfDelivery
+          );
 
-            return {
-              id: transitionStep?.transitionStepId,
-              label: new WorkflowPipe().transform(child),
-              status: this.getStepperStatus(transitionStep),
-              holdTime: transitionStep?.totalPausedTimeSec,
-              activeTime: this.getStepperActiveTime(transitionStep),
-            }
-          })
-        };
-      }) as Array<StepperItem>;
+          return {
+            id: transition?.transitionId,
+            label: new WorkflowPipe().transform(stage.status),
+            status: this.getStepperStatus(transition),
+            holdTime: transition?.totalPausedTimeSec,
+            activeTime:
+              stage.status === TransitionStatusEnum.IntegrationStarted
+                ? this.getActiveTime(integration.createdDateTimeUtc, proofOfDeliveryTransition?.createdDateTimeUtc)
+                : this.getStepperActiveTime(transition),
+            children: stage.children?.map((child) => {
+              const transitionStep =
+                transition?.transitionSteps?.find((step) => step.transitionStepStatus === child) ?? null;
 
-      this.totalActiveTime = this.stepperItems.reduce((total, item) => {
-        const seconds = item.activeTime ?? 0;
-        const roundedSeconds = Math.round(seconds / 60) * 60;
+              return {
+                id: transitionStep?.transitionStepId,
+                label: new WorkflowPipe().transform(child),
+                status: this.getStepperStatus(transitionStep),
+                holdTime: transitionStep?.totalPausedTimeSec,
+                activeTime: this.getStepperActiveTime(transitionStep),
+              };
+            }),
+          };
+        }) as Array<StepperItem>;
 
-        return total + roundedSeconds;
-      }, 0);
+        this.totalActiveTime = this.stepperItems.reduce((total, item) => {
+          const seconds = item.activeTime ?? 0;
+          const roundedSeconds = Math.round(seconds / 60) * 60;
 
-      this.showInternalSpinner = false;
-    });
+          return total + roundedSeconds;
+        }, 0);
+
+        this.showInternalSpinner = false;
+      });
   }
-  
+
   onSelectionChange(event: any) {
     const selectedButtons = event.detail.selectedButtons;
     const buttonTexts = selectedButtons.map((btn: any) => btn.textContent.trim().split(':')[0].toLowerCase());
-    
+
     this.selectedStatus = buttonTexts[0];
     this.selectedIntegrationId = null;
 
@@ -183,7 +204,7 @@ export class DistributorIntegrationsComponent implements OnInit, OnDestroy {
   onItemSelect(event: any) {
     let detail = event.detail;
 
-    if(detail.selected) {
+    if (detail.selected) {
       this.appliedFilters.push(detail.value);
     } else {
       this.appliedFilters = this.appliedFilters.filter((filter) => filter !== detail.value);
@@ -210,19 +231,22 @@ export class DistributorIntegrationsComponent implements OnInit, OnDestroy {
     this.stateService.showSpinner();
 
     const request = {
-      integrationIds: this.integrations.map((integration) => integration.integrationId)
+      integrationIds: this.integrations.map((integration) => integration.integrationId),
     } as GenerateReport;
 
     this.distributorOnboardingFacade.generateIntegrationsReport(request);
 
-    this.distributorOnboardingFacade.integrationsReport$.pipe(
-      filter((report): report is Array<Report> => !!report), take(1)
-    ).subscribe((report) => {
-      this.exportToExcel(report);
+    this.distributorOnboardingFacade.integrationsReport$
+      .pipe(
+        filter((report): report is Array<Report> => !!report),
+        take(1)
+      )
+      .subscribe((report) => {
+        this.exportToExcel(report);
 
-      this.stateService.hideSpinner();
-      this.stateService.showToastMessage(new ToastMessageConfig('Report generated successfully.', 'success'));
-    });
+        this.stateService.hideSpinner();
+        this.stateService.showToastMessage(new ToastMessageConfig('Report generated successfully.', 'success'));
+      });
 
     this.distributorOnboardingFacade.isGenerateIntegrationsReportFailure$.subscribe((_) => {
       this.stateService.hideSpinner();
@@ -230,8 +254,8 @@ export class DistributorIntegrationsComponent implements OnInit, OnDestroy {
     });
   }
 
-  onPanelOpened(integrationId: string) {    
-    if(this.integrationDetails?.integrationId !== integrationId) {
+  onPanelOpened(integrationId: string) {
+    if (this.integrationDetails?.integrationId !== integrationId) {
       this.stepperItems = [];
       this.integrationDetails = null;
 
@@ -240,19 +264,19 @@ export class DistributorIntegrationsComponent implements OnInit, OnDestroy {
   }
 
   getStepperStatus(transition: any): StepperItemStatus {
-    if(transition?.isPaused) {
+    if (transition?.isPaused) {
       return StepperItemStatus.OnHold;
     }
 
-    if(transition?.isPending) {
+    if (transition?.isPending) {
       return StepperItemStatus.Pending;
     }
 
-    if(transition?.finishedDateTimeUtc) {
+    if (transition?.finishedDateTimeUtc) {
       return StepperItemStatus.Completed;
     }
 
-    if(transition?.createdDateTimeUtc) {
+    if (transition?.createdDateTimeUtc) {
       return StepperItemStatus.Current;
     }
 
@@ -264,8 +288,8 @@ export class DistributorIntegrationsComponent implements OnInit, OnDestroy {
   }
 
   getActiveTime(createdDateTimeUtc: string, finishedDateTimeUtc: string): number {
-    const created = parse(createdDateTimeUtc, "MM/dd/yyyy HH:mm:ss", new Date());
-    const finished = parse(finishedDateTimeUtc, "MM/dd/yyyy HH:mm:ss", new Date());
+    const created = parse(createdDateTimeUtc, 'MM/dd/yyyy HH:mm:ss', new Date());
+    const finished = parse(finishedDateTimeUtc, 'MM/dd/yyyy HH:mm:ss', new Date());
 
     if (!isValid(created) || !isValid(finished)) {
       return 0;
@@ -277,7 +301,7 @@ export class DistributorIntegrationsComponent implements OnInit, OnDestroy {
   toggleHoldStatus(integration: IntegrationDetails, isOnHold: boolean = true) {
     const operation = isOnHold ? OperationEnum.PlaceOnHold : OperationEnum.Resume;
     const event = { operation: operation, integration: integration };
-    
+
     this.openWorkflowTransitionModalEvent.emit(event);
   }
 
@@ -285,20 +309,25 @@ export class DistributorIntegrationsComponent implements OnInit, OnDestroy {
     this.showInternalSpinner = true;
 
     const request = {
-      op: "add",
-      path: "/IsPending",
-      value: false
+      op: 'add',
+      path: '/IsPending',
+      value: false,
     } as PatchOperation;
     const lastTransition = integration.transitions[integration.transitions.length - 1];
 
     this.distributorOnboardingFacade.updateTransition(lastTransition.transitionId, [request]);
 
     this.distributorOnboardingFacade.isModifyTransitionSuccess$.pipe(take(1)).subscribe((_) => {
-      if(integration.currentTransitionStatus === TransitionStatusEnum.TestingAndValidation && integration.type === IntegrationTypeEnum.Pricing) {
+      if (
+        integration.currentTransitionStatus === TransitionStatusEnum.TestingAndValidation &&
+        integration.type === IntegrationTypeEnum.Pricing
+      ) {
         this.createTransitionStep(lastTransition.transitionId, integration.integrationId);
       } else {
         this.showInternalSpinner = false;
-        this.stateService.showToastMessage(new ToastMessageConfig('Integration moved in progress successfully.', 'success'));
+        this.stateService.showToastMessage(
+          new ToastMessageConfig('Integration moved in progress successfully.', 'success')
+        );
         this.loadIntegrationDetails(integration.integrationId);
       }
     });
@@ -315,15 +344,21 @@ export class DistributorIntegrationsComponent implements OnInit, OnDestroy {
     const index = currentWorkflow.findIndex((step) => step.status === integration.currentTransitionStatus);
     const nextStep = currentWorkflow[index + 1];
 
-    const testingAndValidationStep = integration.transitions.find((t) => t.transitionStatus === TransitionStatusEnum.TestingAndValidation);
+    const testingAndValidationStep = integration.transitions.find(
+      (t) => t.transitionStatus === TransitionStatusEnum.TestingAndValidation
+    );
     const allSubStepsCompleted = testingAndValidationStep?.transitionSteps?.every((step) => step.finishedDateTimeUtc);
 
-    if(integration.currentTransitionStatus === TransitionStatusEnum.TestingAndValidation && integration.type === IntegrationTypeEnum.Pricing && !allSubStepsCompleted) {
+    if (
+      integration.currentTransitionStatus === TransitionStatusEnum.TestingAndValidation &&
+      integration.type === IntegrationTypeEnum.Pricing &&
+      !allSubStepsCompleted
+    ) {
       this.showWarningModal('testingAndValidationWarning');
       return;
     }
 
-    if(startNextStep) {
+    if (startNextStep) {
       this.showInternalSpinner = true;
 
       const request = {
@@ -335,12 +370,15 @@ export class DistributorIntegrationsComponent implements OnInit, OnDestroy {
       this.distributorOnboardingFacade.createTransition(request);
 
       this.distributorOnboardingFacade.isAddTransitionSuccess$.pipe(take(1)).subscribe((action) => {
-        if(nextStep.status === TransitionStatusEnum.TestingAndValidation && integration.type === IntegrationTypeEnum.Pricing) {
+        if (
+          nextStep.status === TransitionStatusEnum.TestingAndValidation &&
+          integration.type === IntegrationTypeEnum.Pricing
+        ) {
           this.createTransitionStep(action.transitionId, integration.integrationId);
         } else {
           let message = 'Next step started successfully.';
 
-          if(nextStep.status === TransitionStatusEnum.IntegrationCompleted) {
+          if (nextStep.status === TransitionStatusEnum.IntegrationCompleted) {
             this.expansionPanel.close();
             this.selectedIntegrationId = null;
             this.stepperItems = [];
@@ -367,20 +405,28 @@ export class DistributorIntegrationsComponent implements OnInit, OnDestroy {
   }
 
   onMarkComplete(integration: IntegrationDetails, transitionId: string, status: string) {
-    if(status === StepperItemStatus.Current) {
+    if (status === StepperItemStatus.Current) {
       this.showInternalSpinner = true;
 
-      this.createTransitionStep(transitionId, integration.integrationId, TransitionStepStatusEnum.BoomiConnectionTesting);
+      this.createTransitionStep(
+        transitionId,
+        integration.integrationId,
+        TransitionStepStatusEnum.BoomiConnectionTesting
+      );
     } else {
-      this.showWarningModal('productFileWarning')
+      this.showWarningModal('productFileWarning');
     }
   }
 
-  createTransitionStep(transitionId: string, integrationId: string, nextStep = TransitionStepStatusEnum.ProductFileValidation) {
+  createTransitionStep(
+    transitionId: string,
+    integrationId: string,
+    nextStep = TransitionStepStatusEnum.ProductFileValidation
+  ) {
     const request = {
       transitionId: transitionId,
       transitionStepStatus: nextStep,
-      startTransitionStep: true
+      startTransitionStep: true,
     } as CreateTransitionStep;
 
     this.distributorOnboardingFacade.createTransitionStep(request);
@@ -405,9 +451,9 @@ export class DistributorIntegrationsComponent implements OnInit, OnDestroy {
       subtitle: this.translocoService.translate(`distributorIntegrations.warningModal.${translationKey}`),
       primaryBtnText: this.translocoService.translate('distributorIntegrations.warningModal.close'),
       secondaryBtnText: undefined,
-      useEvents: false
+      useEvents: false,
     } as InfoModal;
-  
+
     this.sharedApi.showModal(infoModal);
   }
 
@@ -430,14 +476,14 @@ export class DistributorIntegrationsComponent implements OnInit, OnDestroy {
       title: this.translocoService.translate('distributorIntegrations.infoModal.title'),
       subtitle: this.translocoService.translate('distributorIntegrations.infoModal.message'),
       primaryBtnText: this.translocoService.translate('distributorIntegrations.infoModal.delete'),
-      secondaryBtnText: this.translocoService.translate('distributorIntegrations.infoModal.cancel')
+      secondaryBtnText: this.translocoService.translate('distributorIntegrations.infoModal.cancel'),
     } as InfoModal;
 
     this.sharedApi.showModal(infoModal);
   }
 
   onOperationCompleted() {
-    if(this.integrationDetails) {
+    if (this.integrationDetails) {
       this.loadIntegrationDetails(this.integrationDetails.integrationId);
     }
   }
@@ -454,7 +500,7 @@ export class DistributorIntegrationsComponent implements OnInit, OnDestroy {
       { header: 'Total Active Time', key: 'totalActiveTime', width: 20 },
       { header: 'Total Hold Time', key: 'totalHoldTime', width: 20 },
       { header: 'Total Elapsed Time', key: 'totalElapsedTime', width: 20 },
-      { header: 'Last Updated By', key: 'lastUpdateBy', width: 30 }
+      { header: 'Last Updated By', key: 'lastUpdateBy', width: 30 },
     ];
 
     worksheet.getRow(1).font = { bold: true };
@@ -468,7 +514,7 @@ export class DistributorIntegrationsComponent implements OnInit, OnDestroy {
         totalActiveTime: new CustomTimeFormatPipe().transform(report.totalActiveTime),
         totalHoldTime: new CustomTimeFormatPipe().transform(report.totalHoldTime),
         totalElapsedTime: new CustomTimeFormatPipe().transform(report.totalElapsedTime),
-        lastUpdateBy: report.lastUpdateBy
+        lastUpdateBy: report.lastUpdateBy,
       });
     });
 
@@ -480,13 +526,11 @@ export class DistributorIntegrationsComponent implements OnInit, OnDestroy {
     const fileName = `IntegrationsReport_${dateStr}.xlsx`;
 
     workbook.xlsx.writeBuffer().then((buffer: any) => {
-      const blob = new Blob(
-        [buffer], { type: 'application/octet-stream' }
-      );
+      const blob = new Blob([buffer], { type: 'application/octet-stream' });
 
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
-      
+
       a.href = url;
       a.download = fileName;
 
@@ -499,14 +543,15 @@ export class DistributorIntegrationsComponent implements OnInit, OnDestroy {
   private filterIntegrations() {
     this.filterByStatus();
 
-    if(this.searchTerm) {
-      this.integrations = this.integrations.filter((integration) => 
-        integration.distributorName.toLowerCase().includes(this.searchTerm) ||
-        integration.tsDistributorId.toString() === this.searchTerm
+    if (this.searchTerm) {
+      this.integrations = this.integrations.filter(
+        (integration) =>
+          integration.distributorName.toLowerCase().includes(this.searchTerm) ||
+          integration.tsDistributorId.toString() === this.searchTerm
       );
     }
 
-    if(this.appliedFilters.length > 0) {
+    if (this.appliedFilters.length > 0) {
       const typeFilters = this.appliedFilters.filter((f) => this.integrationTypes.includes(f));
       const statusFilters = this.appliedFilters.filter((f) => IntegrationStatusEnum.OnHold.includes(f));
       const stageFilters = this.appliedFilters.filter((f) => this.progressStages.includes(f));
@@ -514,7 +559,7 @@ export class DistributorIntegrationsComponent implements OnInit, OnDestroy {
       this.integrations = this.integrations.filter((integration) => {
         const matchesType = typeFilters.length === 0 || typeFilters.includes(integration.type);
         const matchesStatus = statusFilters.length === 0 || statusFilters.includes(integration.status);
-        const matchesStage =stageFilters.length === 0 || stageFilters.includes(integration.currentTransitionStatus);
+        const matchesStage = stageFilters.length === 0 || stageFilters.includes(integration.currentTransitionStatus);
 
         return matchesType && matchesStatus && matchesStage;
       });
@@ -524,13 +569,17 @@ export class DistributorIntegrationsComponent implements OnInit, OnDestroy {
   private filterByStatus() {
     switch (this.selectedStatus) {
       case 'active':
-        this.integrations = this.allIntegrations.filter(integration => integration.status !== IntegrationStatusEnum.Completed);
+        this.integrations = this.allIntegrations.filter(
+          (integration) => integration.status !== IntegrationStatusEnum.Completed
+        );
         break;
-      
+
       case 'inactive':
-        this.integrations = this.allIntegrations.filter(integration => integration.status === IntegrationStatusEnum.Completed);
+        this.integrations = this.allIntegrations.filter(
+          (integration) => integration.status === IntegrationStatusEnum.Completed
+        );
         break;
-      
+
       default:
         this.integrations = [...this.allIntegrations];
         break;
@@ -565,9 +614,9 @@ export class DistributorIntegrationsComponent implements OnInit, OnDestroy {
       this.showInternalSpinner = true;
 
       const request = {
-        op: "add",
-        path: "/IsDeleted",
-        value: true
+        op: 'add',
+        path: '/IsDeleted',
+        value: true,
       } as PatchOperation;
 
       this.distributorOnboardingFacade.updateComment(this.commentId, [request]);

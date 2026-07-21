@@ -13,8 +13,8 @@ describe('OrdersTranslocoLoadService', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [OrdersTranslocoLoadService],

@@ -10,7 +10,7 @@ import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/shared/tokens';
   selector: 'mep-guest-popup-form',
   templateUrl: './guest-popup-form.component.html',
   styleUrl: './guest-popup-form.component.scss',
-  standalone: false
+  standalone: false,
 })
 export class GuestPopupFormComponent implements OnInit {
   guestForm: FormGroup;

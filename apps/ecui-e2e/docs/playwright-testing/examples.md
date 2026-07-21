@@ -8,11 +8,11 @@ Real, currently-passing patterns from `apps/ecui-e2e`.
 logs in once via `loggedInContext`, then navigates to `/libraries`.
 
 ```ts
-import { test } from "../../fixtures/index";
-import { CostLibrariesPage } from "../../pages/cost-libraries.page";
+import { test } from '../../fixtures/index';
+import { CostLibrariesPage } from '../../pages/cost-libraries.page';
 
-test.describe("Cost Library seed", () => {
-  test("lands on the authenticated Cost Libraries page", async ({ page }) => {
+test.describe('Cost Library seed', () => {
+  test('lands on the authenticated Cost Libraries page', async ({ page }) => {
     const librariesPage = new CostLibrariesPage(page);
     await librariesPage.goto();
     await librariesPage.expectListingPage();
@@ -30,10 +30,10 @@ test.describe("Cost Library seed", () => {
 `src/tests/libraries/create-new-cost-library.spec.ts`:
 
 ```ts
-import { test, expect } from "../../fixtures/index";
-import { CostLibrariesPage } from "../../pages/cost-libraries.page";
+import { test, expect } from '../../fixtures/index';
+import { CostLibrariesPage } from '../../pages/cost-libraries.page';
 
-test.describe("Create New Cost Library", () => {
+test.describe('Create New Cost Library', () => {
   let costLibraryId: string | null = null;
 
   test.afterEach(async ({ costLibrariesApi }) => {
@@ -42,9 +42,7 @@ test.describe("Create New Cost Library", () => {
     }
   });
 
-  test("Create New Cost Library and verify it appears in the list", async ({
-    page,
-  }) => {
+  test('Create New Cost Library and verify it appears in the list', async ({ page }) => {
     const librariesPage = new CostLibrariesPage(page);
     await librariesPage.goto();
     // ... UI steps — no loginToSite() call
@@ -54,17 +52,17 @@ test.describe("Create New Cost Library", () => {
 
 ## Bearer token flow (matches hcui-e2e)
 
-| When | What happens |
-|------|----------------|
-| Worker start | `loggedInContext` runs `loginToSite()` once, writes `.auth/ProjectOwner.json` |
-| Each test using `costLibrariesApi` | `extractBearerToken(AUTH_FILE)` reads token from disk |
-| `afterEach` cleanup | `await costLibrariesApi.deleteCostLibrary(id)` — no inline token parsing |
+| When                               | What happens                                                                  |
+| ---------------------------------- | ----------------------------------------------------------------------------- |
+| Worker start                       | `loggedInContext` runs `loginToSite()` once, writes `.auth/ProjectOwner.json` |
+| Each test using `costLibrariesApi` | `extractBearerToken(AUTH_FILE)` reads token from disk                         |
+| `afterEach` cleanup                | `await costLibrariesApi.deleteCostLibrary(id)` — no inline token parsing      |
 
 ## Where to look first
 
-| New thing | Look at |
-|-----------|---------|
-| Authenticated UI spec | `create-new-cost-library.spec.ts` + `fixtures/index.ts` |
-| Login-only spec | `login.spec.ts` + `core/configuration/fixtures` |
-| New API client fixture | `costLibrariesApi` in `fixtures/index.ts` |
-| Token extraction | `auth/token-helper.ts` |
+| New thing              | Look at                                                 |
+| ---------------------- | ------------------------------------------------------- |
+| Authenticated UI spec  | `create-new-cost-library.spec.ts` + `fixtures/index.ts` |
+| Login-only spec        | `login.spec.ts` + `core/configuration/fixtures`         |
+| New API client fixture | `costLibrariesApi` in `fixtures/index.ts`               |
+| Token extraction       | `auth/token-helper.ts`                                  |

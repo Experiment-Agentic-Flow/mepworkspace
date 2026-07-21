@@ -79,7 +79,7 @@ describe('PopupControlService', () => {
     service.showPurchaseListPopup.subscribe((value) => {
       expect(value).toBe(true);
     });
-    
+
     service.switchPopup(false, PopupTypes.PurchaseList);
     service.showPurchaseListPopup.subscribe((value) => {
       expect(value).toBe(false);
@@ -91,7 +91,7 @@ describe('PopupControlService', () => {
     service.showIndustrySwitcherPopup.subscribe((value) => {
       expect(value).toBe(true);
     });
-    
+
     service.switchPopup(false, PopupTypes.IndustrySwitcher);
     service.showIndustrySwitcherPopup.subscribe((value) => {
       expect(value).toBe(false);

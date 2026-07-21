@@ -18,17 +18,16 @@ describe('DataSharingWrapperComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ DataSharingWrapperComponent, MockComponent(DataSharingComponent) ],
+      declarations: [DataSharingWrapperComponent, MockComponent(DataSharingComponent)],
       providers: [
-        {provide: StateService, useClass: MockStateService},
-        {provide: IdentityService, useClass: MockIdentityService},
-        {provide: ProfilesService, useClass: MockProfilesService},
-        {provide: DataSharingService, useClass: MockDataSharingService},
-        provideZoneChangeDetection()
+        { provide: StateService, useClass: MockStateService },
+        { provide: IdentityService, useClass: MockIdentityService },
+        { provide: ProfilesService, useClass: MockProfilesService },
+        { provide: DataSharingService, useClass: MockDataSharingService },
+        provideZoneChangeDetection(),
       ],
-      imports: [ RouterTestingModule ]
-    })
-    .compileComponents();
+      imports: [RouterTestingModule],
+    }).compileComponents();
   });
 
   beforeEach(() => {

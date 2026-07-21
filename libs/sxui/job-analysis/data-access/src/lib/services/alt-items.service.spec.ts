@@ -68,7 +68,7 @@ describe('AltItemsService', () => {
       expect(getResultFilterDataSpy).toHaveBeenCalled();
     });
   });
-  
+
   describe('getSubCategoriesFilterData()', () => {
     [
       { key: ProductClassification.manufacturerName, parentCategories: [] },

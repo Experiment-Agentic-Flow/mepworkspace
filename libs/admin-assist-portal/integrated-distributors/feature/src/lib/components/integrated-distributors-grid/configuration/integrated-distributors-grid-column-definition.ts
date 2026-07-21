@@ -1,9 +1,9 @@
-import { Injectable } from "@angular/core";
-import { createColumnOptions } from "@hcworkspace/shared/user-interface/mep-grid";
+import { Injectable } from '@angular/core';
+import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@jsverse/transloco';
-import { UrlCellTemplateComponent } from "../templates/url-cell-template.component";
-import { DateTimeCellTemplateComponent } from "../templates/date-time-cell-template.component";
-import { BadgeCellTemplateComponent } from "../templates/badge-cell-template.component";
+import { UrlCellTemplateComponent } from '../templates/url-cell-template.component';
+import { DateTimeCellTemplateComponent } from '../templates/date-time-cell-template.component';
+import { BadgeCellTemplateComponent } from '../templates/badge-cell-template.component';
 
 @Injectable()
 export class IntegratedDistributorsGridColumnDefinition {
@@ -26,7 +26,7 @@ export class IntegratedDistributorsGridColumnDefinition {
       allowGrouping: false,
       showInColumnChooser: true,
       allowHiding: true,
-      trueText: '1'
+      trueText: '1',
     });
   }
 
@@ -45,7 +45,7 @@ export class IntegratedDistributorsGridColumnDefinition {
       allowGrouping: false,
       showInColumnChooser: true,
       allowHiding: true,
-      trueText: '1'
+      trueText: '1',
     });
   }
 
@@ -64,7 +64,7 @@ export class IntegratedDistributorsGridColumnDefinition {
       allowGrouping: false,
       showInColumnChooser: true,
       allowHiding: true,
-      trueText: '1'
+      trueText: '1',
     });
   }
 
@@ -83,7 +83,7 @@ export class IntegratedDistributorsGridColumnDefinition {
       allowGrouping: false,
       showInColumnChooser: true,
       allowHiding: true,
-      trueText: '1'
+      trueText: '1',
     });
   }
 
@@ -104,9 +104,9 @@ export class IntegratedDistributorsGridColumnDefinition {
       allowHiding: true,
       customCellTemplate: {
         templateName: 'badgeCellTemplate',
-        component: BadgeCellTemplateComponent
+        component: BadgeCellTemplateComponent,
       },
-      trueText: '1'
+      trueText: '1',
     });
   }
 
@@ -127,15 +127,17 @@ export class IntegratedDistributorsGridColumnDefinition {
       allowHiding: true,
       customCellTemplate: {
         templateName: 'badgeCellTemplate',
-        component: BadgeCellTemplateComponent
+        component: BadgeCellTemplateComponent,
       },
-      trueText: '1'
+      trueText: '1',
     });
   }
 
   get itemConfigurationLastProcessedDateTimeUtc() {
     return createColumnOptions({
-      caption: this.translocoService.translate(`${this.translationBaseSelector}.itemConfigurationLastProcessedDateTimeUtc`),
+      caption: this.translocoService.translate(
+        `${this.translationBaseSelector}.itemConfigurationLastProcessedDateTimeUtc`
+      ),
       dataField: 'itemConfigurationLastProcessedDateTimeUtc',
       name: 'itemConfigurationLastProcessedDateTimeUtc',
       minWidth: 150,
@@ -150,9 +152,9 @@ export class IntegratedDistributorsGridColumnDefinition {
       allowHiding: true,
       customCellTemplate: {
         templateName: 'dateTimeCellTemplate',
-        component: DateTimeCellTemplateComponent
+        component: DateTimeCellTemplateComponent,
       },
-      trueText: '1'
+      trueText: '1',
     });
   }
 
@@ -173,9 +175,9 @@ export class IntegratedDistributorsGridColumnDefinition {
       allowHiding: true,
       customCellTemplate: {
         templateName: 'urlCellTemplate',
-        component: UrlCellTemplateComponent
+        component: UrlCellTemplateComponent,
       },
-      trueText: '1'
+      trueText: '1',
     });
   }
 
@@ -196,9 +198,9 @@ export class IntegratedDistributorsGridColumnDefinition {
       allowHiding: true,
       customCellTemplate: {
         templateName: 'badgeCellTemplate',
-        component: BadgeCellTemplateComponent
+        component: BadgeCellTemplateComponent,
       },
-      trueText: '1'
+      trueText: '1',
     });
   }
 
@@ -219,9 +221,9 @@ export class IntegratedDistributorsGridColumnDefinition {
       allowHiding: true,
       customCellTemplate: {
         templateName: 'badgeCellTemplate',
-        component: BadgeCellTemplateComponent
+        component: BadgeCellTemplateComponent,
       },
-      trueText: '1'
+      trueText: '1',
     });
   }
 
@@ -242,9 +244,9 @@ export class IntegratedDistributorsGridColumnDefinition {
       allowHiding: true,
       customCellTemplate: {
         templateName: 'badgeCellTemplate',
-        component: BadgeCellTemplateComponent
+        component: BadgeCellTemplateComponent,
       },
-      trueText: '1'
+      trueText: '1',
     });
   }
 
@@ -263,7 +265,7 @@ export class IntegratedDistributorsGridColumnDefinition {
       allowGrouping: false,
       showInColumnChooser: true,
       allowHiding: true,
-      trueText: '1'
+      trueText: '1',
     });
   }
 
@@ -284,9 +286,9 @@ export class IntegratedDistributorsGridColumnDefinition {
       allowHiding: true,
       customCellTemplate: {
         templateName: 'badgeCellTemplate',
-        component: BadgeCellTemplateComponent
+        component: BadgeCellTemplateComponent,
       },
-      trueText: '1'
+      trueText: '1',
     });
   }
 
@@ -305,7 +307,7 @@ export class IntegratedDistributorsGridColumnDefinition {
       allowGrouping: false,
       showInColumnChooser: true,
       allowHiding: true,
-      trueText: '1'
+      trueText: '1',
     });
   }
 
@@ -324,7 +326,7 @@ export class IntegratedDistributorsGridColumnDefinition {
       allowGrouping: false,
       showInColumnChooser: true,
       allowHiding: true,
-      trueText: '1'
+      trueText: '1',
     });
   }
 
@@ -345,9 +347,9 @@ export class IntegratedDistributorsGridColumnDefinition {
       allowHiding: true,
       customCellTemplate: {
         templateName: 'badgeCellTemplate',
-        component: BadgeCellTemplateComponent
+        component: BadgeCellTemplateComponent,
       },
-      trueText: '1'
+      trueText: '1',
     });
   }
 
@@ -368,9 +370,9 @@ export class IntegratedDistributorsGridColumnDefinition {
       allowHiding: true,
       customCellTemplate: {
         templateName: 'badgeCellTemplate',
-        component: BadgeCellTemplateComponent
+        component: BadgeCellTemplateComponent,
       },
-      trueText: '1'
+      trueText: '1',
     });
   }
 
@@ -391,9 +393,9 @@ export class IntegratedDistributorsGridColumnDefinition {
       allowHiding: true,
       customCellTemplate: {
         templateName: 'badgeCellTemplate',
-        component: BadgeCellTemplateComponent
+        component: BadgeCellTemplateComponent,
       },
-      trueText: '1'
+      trueText: '1',
     });
   }
 
@@ -416,7 +418,7 @@ export class IntegratedDistributorsGridColumnDefinition {
       this.priceFileRelationshipsCount,
       this.checkParentDuringSXItemMatch,
       this.sxProEnabled,
-      this.transactionalBillingEnabled
+      this.transactionalBillingEnabled,
     ];
   }
 }

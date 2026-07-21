@@ -146,7 +146,7 @@ describe('SysqueBackendAnnotationSettingsService', () => {
   });
 
   it('should send request to get tag data from local storage by tag name', () => {
-    // Act  
+    // Act
     const result = annotationSettingsService.getActivePropertyByTagName(
       GlobalConstants.SIZE_TAG_NAME,
       dataFromXml.cableTrayAnnotation
@@ -192,7 +192,7 @@ describe('SysqueBackendAnnotationSettingsService', () => {
   it('should send request to get tag data from local storage by tag name', () => {
     // Act
     const result = annotationSettingsService.getActivePropertyByTagName('default', dataFromXml.cableTrayAnnotation);
-    
+
     // Assert
     expect(result).toEqual(false);
   });
@@ -223,7 +223,7 @@ describe('SysqueBackendAnnotationSettingsService', () => {
 
     // Act
     const result = annotationSettingsService.getTagDataFromLocalStorageByTagName(GlobalConstants.ELEVATION_TAG_NAME);
-    
+
     // Assert
     expect(spy).toHaveBeenCalledWith(GlobalConstants.ELEVATION_TAG_NAME);
     expect(result).toEqual(dataFromXml.cableTrayAnnotation[1]);
@@ -297,7 +297,7 @@ describe('SysqueBackendAnnotationSettingsService', () => {
   it('should send request to get tag data from xml by tab name and annotation name', () => {
     // Arrange
     const spy = jest.spyOn(localStorageService, 'getStorage').mockReturnValue(dataFromXml);
-    
+
     // Act
     const result = annotationSettingsService.getTagDataFromXmlByTabNameAndAnnotationName(
       GlobalConstants.CABLE_TRAY_TAB_NAME,
@@ -487,7 +487,7 @@ describe('SysqueBackendAnnotationSettingsService', () => {
     jest
       .spyOn(annotationSettingsService, 'getTagDataFromLocalStorageByTagName')
       .mockReturnValue(dataFromXml.cableTrayAnnotation[0]);
-      
+
     // Act
     const result = annotationSettingsService.getDataToLoadByTabAndAnnonationName(
       GlobalConstants.CABLE_TRAY_TAB_NAME,
@@ -702,7 +702,7 @@ describe('SysqueBackendAnnotationSettingsService', () => {
 
     // Act
     annotationSettingsService.setActiveValueToLocalStorageByTabNameAndTagName('default', 'default', 'default');
-  
+
     // Assert
     expect(localStorageService.updateStorage).not.toHaveBeenCalled();
   });

@@ -40,7 +40,7 @@ export interface IManageModePanelFrameFacade {
   checkForDuplicateItemsInDestForCopyCategory(items: PastedItemsInfo[]): Observable<boolean>;
   logicToExecuteForCopyCategory(isReplace: boolean): void;
   getLocalStorageForDuplicateKeyStatus(): boolean;
-  setManageModeDestinationState(state: SysqueElectricalState): void
+  setManageModeDestinationState(state: SysqueElectricalState): void;
   openHangerSpecification(): void;
   logicToExecuteForHangerCopyCategory(items: PastedItemsInfo[], isSetUp: boolean): void;
 }

@@ -13,7 +13,7 @@ export enum ConfigurationLocationReturnCodes {
 export enum ConfigurationLocationApplyReturnCodes {
   SuccessLinkedProject,
   Success,
-  Error
+  Error,
 }
 
 export class ConfigurationLocationPath {

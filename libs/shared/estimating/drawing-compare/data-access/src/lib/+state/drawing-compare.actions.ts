@@ -25,11 +25,6 @@ export const toggleNewVersionOverlay = createAction(
   props<{ value: boolean }>()
 );
 
-export const toggleNewVersionToast = createAction(
-  '[Drawing Compare] Toggle New Version Toast',
-  props<{ value: boolean }>()
-);
-
 export const setDrawingCompareMode = createAction(
   '[Drawing Compare] Set Drawing Compare Mode',
   props<{ isActive: boolean }>()

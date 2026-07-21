@@ -5,9 +5,7 @@ import { HomePageFooterComponent } from '../../components/home-page-footer/home-
 import { HomePageContentComponent } from '../../components/home-page-content/home-page-content.component';
 import { HomePageBannerComponent } from '../../components/home-page-banner/home-page-banner.component';
 import { SearchBarComponent } from '@hcworkspace/vendorweb3d/shared/feature';
-import { 
-  Vendorweb3dSearchFacade,
- } from '@hcworkspace/vendorweb3d/search/data-access';
+import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { Router } from '@angular/router';
 import { MockComponent, MockService } from 'ng-mocks';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input, provideZoneChangeDetection } from '@angular/core';
@@ -18,7 +16,7 @@ import { of } from 'rxjs';
 
 @Directive({
   selector: '[mepSpinner]',
-  standalone: false
+  standalone: false,
 })
 class MepSpinnerStubDirective {
   @Input() mepSpinner;
@@ -45,7 +43,7 @@ describe('HomePageComponent', () => {
     loadCategoriesData: jest.fn(),
   });
 
-  const routerStub = { 
+  const routerStub = {
     navigateByUrl: jest.fn(),
     navigate: jest.fn(),
   };
@@ -67,7 +65,7 @@ describe('HomePageComponent', () => {
         { provide: Vendorweb3dManufacturersFacade, useFactory: () => manufacturersFacadeStub },
         { provide: Vendorweb3dHomePageFacade, useFactory: () => homePageFacadeStub },
         { provide: Router, useValue: routerStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
@@ -104,10 +102,7 @@ describe('HomePageComponent', () => {
 
   describe('subscribeToProductSuggestions', () => {
     it('should set productSuggestions from productSuggestions$ observable', () => {
-      const mockSuggestions = [
-        { description: 'Product 1' },
-        { description: 'Product 2' }
-      ];
+      const mockSuggestions = [{ description: 'Product 1' }, { description: 'Product 2' }];
       Object.defineProperty(searchFacadeStub, 'productSuggestions$', {
         get: () => of(mockSuggestions),
         configurable: true,

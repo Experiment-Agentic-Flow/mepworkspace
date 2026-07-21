@@ -13,7 +13,7 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
   selector: 'mep-sign-in-popup',
   templateUrl: './sign-in-popup.component.html',
   styleUrl: './sign-in-popup.component.scss',
-  standalone: false
+  standalone: false,
 })
 export class SignInPopupComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();

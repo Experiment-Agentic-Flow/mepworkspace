@@ -5,9 +5,9 @@
 // spec: specs/est-mep-estimate-assembly-takeoff.md
 // seed: src/tests/est-mep/estimate.seed.spec.ts
 
-import { test, expect } from "../../fixtures/index";
-import { assertSingleAuditRowMatches } from "../../utils/audit-trail-assertions";
-import { runAssemblyTakeoffFlow } from "../../utils/assembly-takeoff-helpers";
+import { test, expect } from '../../fixtures/index';
+import { assertSingleAuditRowMatches } from '../../utils/audit-trail-assertions';
+import { runAssemblyTakeoffFlow } from '../../utils/assembly-takeoff-helpers';
 
 /**
  * HON-38340 — Estimate Assembly Takeoff via UI (with audit-trail validation).
@@ -39,36 +39,35 @@ import { runAssemblyTakeoffFlow } from "../../utils/assembly-takeoff-helpers";
  *      with the typed length/count, origin, and drawingId values.
  */
 
-test.describe("Estimate Assembly Takeoff (UI)", () => {
+test.describe('Estimate Assembly Takeoff (UI)', () => {
   test.setTimeout(300_000);
 
-  test("take off a length+count Trimble assembly and verify audit-trail row", async ({
+  test('take off a length+count Trimble assembly and verify audit-trail row', async ({
     page,
     sharedTakeoffEstimate,
     estimatesApi,
     lineItemCleanup,
   }) => {
     const assemblyName = '1 1/2" PVC in Slab - 3 #1 THHN Copper';
-    const length = "10";
-    const count = "5";
+    const length = '10';
+    const count = '5';
 
-    const { auditTrail, rowCountBefore, parentDescription } =
-      await runAssemblyTakeoffFlow({
-        page,
-        sharedTakeoffEstimate,
-        lineItemCleanup,
-        assemblyName,
-        length,
-        count,
-      });
+    const { auditTrail, rowCountBefore, parentDescription } = await runAssemblyTakeoffFlow({
+      page,
+      sharedTakeoffEstimate,
+      lineItemCleanup,
+      assemblyName,
+      length,
+      count,
+    });
 
     expect(
       parentDescription,
       "[EstimateAssemblyTakeoff] could not resolve the parent assembly's exact " +
-        "description text — the row-existence poll passed but no description cell " +
-        "matches `assemblyName` on re-read. This indicates a grid re-render race " +
-        "or that the audit-trail cell renders the assembly name with characters " +
-        "that differ from the search term (typographic quote vs straight, etc.)."
+        'description text — the row-existence poll passed but no description cell ' +
+        'matches `assemblyName` on re-read. This indicates a grid re-render race ' +
+        'or that the audit-trail cell renders the assembly name with characters ' +
+        'that differ from the search term (typographic quote vs straight, etc.).'
     ).toBeTruthy();
 
     // Row-count delta — at least one new row (the parent assembly's
@@ -78,16 +77,13 @@ test.describe("Estimate Assembly Takeoff (UI)", () => {
     // absolute count because worker-scoped estimate reuse means residual
     // rows from a previous cleanup failure are possible.
     await expect
-      .poll(
-        async () => auditTrail.itemDescriptionCells.count(),
-        { timeout: 30_000 }
-      )
+      .poll(async () => auditTrail.itemDescriptionCells.count(), { timeout: 30_000 })
       .toBeGreaterThanOrEqual(rowCountBefore + 1);
 
     await assertSingleAuditRowMatches(auditTrail, parentDescription, {
       text: {
-        origin: "Manual",
-        drawingId: "No drawing",
+        origin: 'Manual',
+        drawingId: 'No drawing',
       },
       numeric: {
         length: Number(length),

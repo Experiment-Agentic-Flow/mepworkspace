@@ -30,9 +30,7 @@ export class CreateEstimateDialog {
 
   constructor(readonly page: Page) {
     this.nameInput = page.getByRole('textbox', { name: /name/i });
-    this.sizeInput = page
-      .getByRole('spinbutton', { name: /size/i })
-      .or(page.getByRole('textbox', { name: /size/i }));
+    this.sizeInput = page.getByRole('spinbutton', { name: /size/i }).or(page.getByRole('textbox', { name: /size/i }));
     this.unitsSelectTrigger = page.locator('input[placeholder="Choose"]');
     this.createButton = page.getByRole('button', { name: 'Create', exact: true });
   }
@@ -128,7 +126,7 @@ export class EstimateSpreadsheetPage extends BasePage {
   async goto(): Promise<void> {
     throw new Error(
       'EstimateSpreadsheetPage requires a valid estimate id. ' +
-        'Navigate via page.goto(`/estimates/${id}`) in your test instead.',
+        'Navigate via page.goto(`/estimates/${id}`) in your test instead.'
     );
   }
 
@@ -137,11 +135,9 @@ export class EstimateSpreadsheetPage extends BasePage {
    * Safe to call unconditionally — resolves immediately if the spinner was never shown.
    */
   async waitForLoad(): Promise<void> {
-    await this.spinnerContainer
-      .waitFor({ state: 'hidden', timeout: 30_000 })
-      .catch(() => {
-        // spinner may not be present on all loading states — continue
-      });
+    await this.spinnerContainer.waitFor({ state: 'hidden', timeout: 30_000 }).catch(() => {
+      // spinner may not be present on all loading states — continue
+    });
   }
 
   /** Open the Estimate Info side panel and wait for it to become visible. */
@@ -162,7 +158,7 @@ export class EstimateSpreadsheetPage extends BasePage {
     throw new Error(
       `[EstimateSpreadsheetPage] Failed to open Estimate Info panel: ${
         lastError instanceof Error ? lastError.message : String(lastError)
-      }`,
+      }`
     );
   }
 
@@ -235,14 +231,17 @@ export class EstimateSpreadsheetPage extends BasePage {
   /** Read rendered grid cell text for a given field at the target row y-position. */
   async readCellText(fieldName: string, rowY: number): Promise<string> {
     const { x, width } = await this.scrollColumnIntoView(fieldName);
-    const text = await this.page.evaluate(({ centerX, centerY }) => {
-      const el = document.elementFromPoint(centerX, centerY) as HTMLElement | null;
-      const cell = el?.closest('.wj-cell') as HTMLElement | null;
-      return (cell?.textContent ?? '').trim();
-    }, {
-      centerX: x + width / 2,
-      centerY: rowY,
-    });
+    const text = await this.page.evaluate(
+      ({ centerX, centerY }) => {
+        const el = document.elementFromPoint(centerX, centerY) as HTMLElement | null;
+        const cell = el?.closest('.wj-cell') as HTMLElement | null;
+        return (cell?.textContent ?? '').trim();
+      },
+      {
+        centerX: x + width / 2,
+        centerY: rowY,
+      }
+    );
 
     return text;
   }

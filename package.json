@@ -147,6 +147,7 @@
     "@azure/app-configuration": "1.11.0",
     "@azure/identity": "4.13.1",
     "@azure/keyvault-secrets": "4.11.2",
+    "@evilmartians/lefthook": "2.1.10",
     "@ngrx/schematics": "21.0.1",
     "@ngrx/store-devtools": "21.0.1",
     "@nx/angular": "22.3.3",

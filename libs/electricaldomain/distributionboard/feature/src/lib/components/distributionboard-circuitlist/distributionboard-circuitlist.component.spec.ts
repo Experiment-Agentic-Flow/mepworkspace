@@ -3,7 +3,11 @@ import { provideZoneChangeDetection } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { provideMockStore } from '@ngrx/store/testing';
-import { DeviceCombinationEntityByLocationId, ProtectiveDevice, SpecificPhase } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import {
+  DeviceCombinationEntityByLocationId,
+  ProtectiveDevice,
+  SpecificPhase,
+} from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { ProtectivedeviceSelectorNavigationService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
 import { Circuit } from 'libs/electricaldomain/distributionboard/data-access/src/lib/+state/distributionboard.models';
 import { ProtectivedeviceFacade } from 'libs/electricaldomain/protectivedevice/data-access/src/lib/+state/protectivedevice.facade';
@@ -33,15 +37,15 @@ describe('DistributionboardCircuitlistComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
-        })
+          },
+        }),
       ],
       providers: [
         { provide: DistributionBoardFacade, useFactory: () => dbFacadeStub },
         { provide: ProtectivedeviceFacade, useValue: protectivedeviceFacadeStub },
         provideMockStore(),
-        provideZoneChangeDetection()
-      ]
+        provideZoneChangeDetection(),
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(DistributionboardCircuitlistComponent);
@@ -69,13 +73,17 @@ describe('DistributionboardCircuitlistComponent', () => {
 
     navigationService.getBulkCombinationOptionsHasBeenCalled = false;
     component.ngOnInit();
-    expect(protectivedeviceFacadeStub.getBulkCombinationOptions).toHaveBeenCalledWith(projectId, dbId, navigationService.action);
+    expect(protectivedeviceFacadeStub.getBulkCombinationOptions).toHaveBeenCalledWith(
+      projectId,
+      dbId,
+      navigationService.action
+    );
   });
 
   describe('getDeviceName', () => {
     it('should getDevicesName: undefined or null key', () => {
       const deviceByLocationId: DeviceCombinationEntityByLocationId = {
-        'location1': {
+        location1: {
           currentState: {
             ocpd: {
               manufacturer: 'M1',
@@ -83,10 +91,10 @@ describe('DistributionboardCircuitlistComponent', () => {
               type: 'T1',
               protection: 'P1',
               rating: 42,
-              isAutoRating: false
-            } as ProtectiveDevice
-          }
-        }
+              isAutoRating: false,
+            } as ProtectiveDevice,
+          },
+        },
       };
 
       let result = component.getDevicesName(deviceByLocationId, undefined);
@@ -99,7 +107,7 @@ describe('DistributionboardCircuitlistComponent', () => {
 
     it('should getDevicesName: no key is found in the dictionary', () => {
       const deviceByLocationId: DeviceCombinationEntityByLocationId = {
-        'location1': {
+        location1: {
           currentState: {
             ocpd: {
               manufacturer: 'M1',
@@ -107,10 +115,10 @@ describe('DistributionboardCircuitlistComponent', () => {
               type: 'T1',
               protection: 'P1',
               rating: 42,
-              isAutoRating: false
-            } as ProtectiveDevice
-          }
-        }
+              isAutoRating: false,
+            } as ProtectiveDevice,
+          },
+        },
       };
 
       const result = component.getDevicesName(deviceByLocationId, 'location2');
@@ -122,9 +130,8 @@ describe('DistributionboardCircuitlistComponent', () => {
       const location1 = 'location1';
       const deviceByLocationId: DeviceCombinationEntityByLocationId = {
         location1: {
-          currentState: {
-          }
-        }
+          currentState: {},
+        },
       };
 
       const result = component.getDevicesName(deviceByLocationId, location1);
@@ -143,10 +150,10 @@ describe('DistributionboardCircuitlistComponent', () => {
               type: 'T1',
               protection: 'P1',
               rating: 42,
-              isAutoRating: false
-            } as ProtectiveDevice
-          }
-        }
+              isAutoRating: false,
+            } as ProtectiveDevice,
+          },
+        },
       };
 
       const result = component.getDevicesName(deviceByLocationId, location1);
@@ -155,8 +162,8 @@ describe('DistributionboardCircuitlistComponent', () => {
       const ocpd = deviceCombinationEntity.currentState?.ocpd;
 
       const expected: DeviceNamePart[] = [];
-      expected.push({ text: "common.protection.overcurrentProtectiveDevice: ", isBold: true });
-      expected.push({ text: getDeviceName(ocpd!, "common.device.auto"), isBold: false });
+      expected.push({ text: 'common.protection.overcurrentProtectiveDevice: ', isBold: true });
+      expected.push({ text: getDeviceName(ocpd!, 'common.device.auto'), isBold: false });
 
       expect(result).toEqual(expected);
     });
@@ -172,10 +179,10 @@ describe('DistributionboardCircuitlistComponent', () => {
               type: 'T2',
               protection: 'P2',
               rating: 43,
-              isAutoRating: true
-            } as ProtectiveDevice
-          }
-        }
+              isAutoRating: true,
+            } as ProtectiveDevice,
+          },
+        },
       };
 
       const result = component.getDevicesName(deviceByLocationId, location1);
@@ -184,8 +191,8 @@ describe('DistributionboardCircuitlistComponent', () => {
       const rcd = deviceCombinationEntity.currentState?.rcd;
 
       const expected: DeviceNamePart[] = [];
-      expected.push({ text: "common.protection.residualCurrentDevice: ", isBold: true });
-      expected.push({ text: getDeviceName(rcd!, "common.device.auto"), isBold: false });
+      expected.push({ text: 'common.protection.residualCurrentDevice: ', isBold: true });
+      expected.push({ text: getDeviceName(rcd!, 'common.device.auto'), isBold: false });
 
       expect(result).toEqual(expected);
     });
@@ -201,10 +208,10 @@ describe('DistributionboardCircuitlistComponent', () => {
               type: 'T3',
               protection: 'P3',
               rating: 44,
-              isAutoRating: false
-            } as ProtectiveDevice
-          }
-        }
+              isAutoRating: false,
+            } as ProtectiveDevice,
+          },
+        },
       };
 
       const result = component.getDevicesName(deviceByLocationId, location1);
@@ -213,8 +220,8 @@ describe('DistributionboardCircuitlistComponent', () => {
       const afdd = deviceCombinationEntity.currentState?.afdd;
 
       const expected: DeviceNamePart[] = [];
-      expected.push({ text: "common.protection.arcFaultDetectionDevice: ", isBold: true });
-      expected.push({ text: getDeviceName(afdd!, "common.device.auto"), isBold: false });
+      expected.push({ text: 'common.protection.arcFaultDetectionDevice: ', isBold: true });
+      expected.push({ text: getDeviceName(afdd!, 'common.device.auto'), isBold: false });
 
       expect(result).toEqual(expected);
     });
@@ -230,7 +237,7 @@ describe('DistributionboardCircuitlistComponent', () => {
               type: 'T1',
               protection: 'P1',
               rating: 42,
-              isAutoRating: false
+              isAutoRating: false,
             } as ProtectiveDevice,
             rcd: {
               manufacturer: 'M2',
@@ -238,10 +245,10 @@ describe('DistributionboardCircuitlistComponent', () => {
               type: 'T2',
               protection: 'P2',
               rating: 43,
-              isAutoRating: true
+              isAutoRating: true,
             } as ProtectiveDevice,
-          }
-        }
+          },
+        },
       };
 
       const result = component.getDevicesName(deviceByLocationId, location1);
@@ -251,11 +258,11 @@ describe('DistributionboardCircuitlistComponent', () => {
       const rcd = deviceCombinationEntity.currentState?.rcd;
 
       const expected: DeviceNamePart[] = [];
-      expected.push({ text: "common.protection.overcurrentProtectiveDevice: ", isBold: true });
-      expected.push({ text: getDeviceName(ocpd!, "common.device.auto"), isBold: false });
-      expected.push({ text: "\n", isBold: false });
-      expected.push({ text: "common.protection.residualCurrentDevice: ", isBold: true });
-      expected.push({ text: getDeviceName(rcd!, "common.device.auto"), isBold: false });
+      expected.push({ text: 'common.protection.overcurrentProtectiveDevice: ', isBold: true });
+      expected.push({ text: getDeviceName(ocpd!, 'common.device.auto'), isBold: false });
+      expected.push({ text: '\n', isBold: false });
+      expected.push({ text: 'common.protection.residualCurrentDevice: ', isBold: true });
+      expected.push({ text: getDeviceName(rcd!, 'common.device.auto'), isBold: false });
 
       expect(result).toEqual(expected);
     });
@@ -271,7 +278,7 @@ describe('DistributionboardCircuitlistComponent', () => {
               type: 'T1',
               protection: 'P1',
               rating: 42,
-              isAutoRating: false
+              isAutoRating: false,
             } as ProtectiveDevice,
             afdd: {
               manufacturer: 'M3',
@@ -279,10 +286,10 @@ describe('DistributionboardCircuitlistComponent', () => {
               type: 'T3',
               protection: 'P3',
               rating: 44,
-              isAutoRating: false
-            } as ProtectiveDevice
-          }
-        }
+              isAutoRating: false,
+            } as ProtectiveDevice,
+          },
+        },
       };
 
       const result = component.getDevicesName(deviceByLocationId, location1);
@@ -292,11 +299,11 @@ describe('DistributionboardCircuitlistComponent', () => {
       const afdd = deviceCombinationEntity.currentState?.afdd;
 
       const expected: DeviceNamePart[] = [];
-      expected.push({ text: "common.protection.overcurrentProtectiveDevice: ", isBold: true });
-      expected.push({ text: getDeviceName(ocpd!, "common.device.auto"), isBold: false });
-      expected.push({ text: "\n", isBold: false });
-      expected.push({ text: "common.protection.arcFaultDetectionDevice: ", isBold: true });
-      expected.push({ text: getDeviceName(afdd!, "common.device.auto"), isBold: false });
+      expected.push({ text: 'common.protection.overcurrentProtectiveDevice: ', isBold: true });
+      expected.push({ text: getDeviceName(ocpd!, 'common.device.auto'), isBold: false });
+      expected.push({ text: '\n', isBold: false });
+      expected.push({ text: 'common.protection.arcFaultDetectionDevice: ', isBold: true });
+      expected.push({ text: getDeviceName(afdd!, 'common.device.auto'), isBold: false });
 
       expect(result).toEqual(expected);
     });
@@ -312,7 +319,7 @@ describe('DistributionboardCircuitlistComponent', () => {
               type: 'T2',
               protection: 'P2',
               rating: 43,
-              isAutoRating: true
+              isAutoRating: true,
             } as ProtectiveDevice,
             afdd: {
               manufacturer: 'M3',
@@ -320,10 +327,10 @@ describe('DistributionboardCircuitlistComponent', () => {
               type: 'T3',
               protection: 'P3',
               rating: 44,
-              isAutoRating: false
-            } as ProtectiveDevice
-          }
-        }
+              isAutoRating: false,
+            } as ProtectiveDevice,
+          },
+        },
       };
 
       const result = component.getDevicesName(deviceByLocationId, location1);
@@ -333,11 +340,11 @@ describe('DistributionboardCircuitlistComponent', () => {
       const afdd = deviceCombinationEntity.currentState?.afdd;
 
       const expected: DeviceNamePart[] = [];
-      expected.push({ text: "common.protection.residualCurrentDevice: ", isBold: true });
-      expected.push({ text: getDeviceName(rcd!, "common.device.auto"), isBold: false });
-      expected.push({ text: "\n", isBold: false });
-      expected.push({ text: "common.protection.arcFaultDetectionDevice: ", isBold: true });
-      expected.push({ text: getDeviceName(afdd!, "common.device.auto"), isBold: false });
+      expected.push({ text: 'common.protection.residualCurrentDevice: ', isBold: true });
+      expected.push({ text: getDeviceName(rcd!, 'common.device.auto'), isBold: false });
+      expected.push({ text: '\n', isBold: false });
+      expected.push({ text: 'common.protection.arcFaultDetectionDevice: ', isBold: true });
+      expected.push({ text: getDeviceName(afdd!, 'common.device.auto'), isBold: false });
 
       expect(result).toEqual(expected);
     });
@@ -353,7 +360,7 @@ describe('DistributionboardCircuitlistComponent', () => {
               type: 'T1',
               protection: 'P1',
               rating: 42,
-              isAutoRating: false
+              isAutoRating: false,
             } as ProtectiveDevice,
             rcd: {
               manufacturer: 'M2',
@@ -361,7 +368,7 @@ describe('DistributionboardCircuitlistComponent', () => {
               type: 'T2',
               protection: 'P2',
               rating: 43,
-              isAutoRating: true
+              isAutoRating: true,
             } as ProtectiveDevice,
             afdd: {
               manufacturer: 'M3',
@@ -369,10 +376,10 @@ describe('DistributionboardCircuitlistComponent', () => {
               type: 'T3',
               protection: 'P3',
               rating: 44,
-              isAutoRating: false
-            } as ProtectiveDevice
-          }
-        }
+              isAutoRating: false,
+            } as ProtectiveDevice,
+          },
+        },
       };
 
       const result = component.getDevicesName(deviceByLocationId, location1);
@@ -383,14 +390,14 @@ describe('DistributionboardCircuitlistComponent', () => {
       const afdd = deviceCombinationEntity.currentState?.afdd;
 
       const expected: DeviceNamePart[] = [];
-      expected.push({ text: "common.protection.overcurrentProtectiveDevice: ", isBold: true });
-      expected.push({ text: getDeviceName(ocpd!, "common.device.auto"), isBold: false });
-      expected.push({ text: "\n", isBold: false });
-      expected.push({ text: "common.protection.residualCurrentDevice: ", isBold: true });
-      expected.push({ text: getDeviceName(rcd!, "common.device.auto"), isBold: false });
-      expected.push({ text: "\n", isBold: false });
-      expected.push({ text: "common.protection.arcFaultDetectionDevice: ", isBold: true });
-      expected.push({ text: getDeviceName(afdd!, "common.device.auto"), isBold: false });
+      expected.push({ text: 'common.protection.overcurrentProtectiveDevice: ', isBold: true });
+      expected.push({ text: getDeviceName(ocpd!, 'common.device.auto'), isBold: false });
+      expected.push({ text: '\n', isBold: false });
+      expected.push({ text: 'common.protection.residualCurrentDevice: ', isBold: true });
+      expected.push({ text: getDeviceName(rcd!, 'common.device.auto'), isBold: false });
+      expected.push({ text: '\n', isBold: false });
+      expected.push({ text: 'common.protection.arcFaultDetectionDevice: ', isBold: true });
+      expected.push({ text: getDeviceName(afdd!, 'common.device.auto'), isBold: false });
 
       expect(result).toEqual(expected);
     });
@@ -399,23 +406,23 @@ describe('DistributionboardCircuitlistComponent', () => {
   it('getPhaseDisplayName', () => {
     let circuit = { isThreePhase: true, specificPhase: null } as Circuit;
     let result = component.getPhaseDisplayName(circuit);
-    expect(result).toBe("distributionboard.circuitList.l123");
+    expect(result).toBe('distributionboard.circuitList.l123');
 
     circuit.isThreePhase = false;
     circuit.specificPhase = SpecificPhase.SingleA;
     result = component.getPhaseDisplayName(circuit);
-    expect(result).toBe("distributionboard.circuitList.l1");
+    expect(result).toBe('distributionboard.circuitList.l1');
 
     circuit.specificPhase = SpecificPhase.SingleB;
     result = component.getPhaseDisplayName(circuit);
-    expect(result).toBe("distributionboard.circuitList.l2");
+    expect(result).toBe('distributionboard.circuitList.l2');
 
     circuit.specificPhase = SpecificPhase.SingleC;
     result = component.getPhaseDisplayName(circuit);
-    expect(result).toBe("distributionboard.circuitList.l3");
+    expect(result).toBe('distributionboard.circuitList.l3');
 
     circuit.specificPhase = undefined;
     result = component.getPhaseDisplayName(circuit);
-    expect(result).toBe("");
+    expect(result).toBe('');
   });
 });

@@ -13,13 +13,16 @@ export class CustomItemGridNaElectricalConfig {
   get options(): MEPGridOptions {
     return createGridOptions({
       columns: this.getGridColumns(),
-      currencySymbol: this.currencySymbol
-    })
+      currencySymbol: this.currencySymbol,
+    });
   }
 
   private currencySymbol: string;
 
-  constructor(private columnDefinitions: CustomItemGridColumnDefinition, private stateService: StateService) {
+  constructor(
+    private columnDefinitions: CustomItemGridColumnDefinition,
+    private stateService: StateService
+  ) {
     this.stateService.currencySymbol$.subscribe((symbol) => {
       this.currencySymbol = symbol;
     });

@@ -10,12 +10,11 @@ import { IdentityService } from '../../../../../src/app/services/identity.servic
 import { StateService } from '../../../../../src/app/services/state.service';
 import { ProfilesService } from '@hcworkspace/analytics-portal/data-sharing';
 
-
 @Component({
   selector: 'app-login',
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class LoginComponent implements OnInit, OnDestroy {
   public subscriptions: Subscription[] = [];
@@ -39,7 +38,7 @@ export class LoginComponent implements OnInit, OnDestroy {
     if (this.stateService.isAuthenticated) {
       this.router.navigate([this.stateService.previousUrl]);
     }
-    this.route.queryParams.subscribe(params => {
+    this.route.queryParams.subscribe((params) => {
       const authCode = params['code'];
       if (!authCode) {
         this.router.navigateByUrl('/');
@@ -49,7 +48,7 @@ export class LoginComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.subscriptions.forEach(s => s.unsubscribe());
+    this.subscriptions.forEach((s) => s.unsubscribe());
     this.stateService.setHideHeaderFooterAndNav(false);
   }
 
@@ -68,7 +67,7 @@ export class LoginComponent implements OnInit, OnDestroy {
           await this.identityService.setUser(response);
         },
         // Auth code exchange failed
-        error => {
+        (error) => {
           this.errorService.navigateToErrorPage(`exchangeAuthCode failed with error '${error.error}'`);
         }
       )
@@ -84,7 +83,5 @@ export class LoginComponent implements OnInit, OnDestroy {
         }
       })
     );
-
-
   }
 }

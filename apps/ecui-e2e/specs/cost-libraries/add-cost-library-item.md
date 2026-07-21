@@ -60,18 +60,18 @@ before navigating to its detail page.
     avoids a race condition that resets Labor rows.
 13. In the **Labor** cost row (scoped to `item-form-cost-row[label=Labor]`):
     a. Enter **Productivity** = `5`, then press **Tab** to commit.
-       Wait for the PATCH containing `/conversion` to complete, then flush Angular zone (1 s).
-       The item ID (`costLibraryItemId`) is captured from the first PATCH response URL
-       (regex: `costlibraries\/items\/([^/?]+)`).
+    Wait for the PATCH containing `/conversion` to complete, then flush Angular zone (1 s).
+    The item ID (`costLibraryItemId`) is captured from the first PATCH response URL
+    (regex: `costlibraries\/items\/([^/?]+)`).
     b. Enter **Rate** = `2`, then press **Tab** to commit.
-       Wait for the PATCH containing `/rate` to complete, then flush Angular zone (1 s).
-       → `unitCost = rate × conversion = 2 × 5 = 10.00`
+    Wait for the PATCH containing `/rate` to complete, then flush Angular zone (1 s).
+    → `unitCost = rate × conversion = 2 × 5 = 10.00`
 14. In the **Material** cost row (scoped to `item-form-cost-row[label=Material]`):
     a. Enter **Price** = `20`, then press **Tab** to commit.
-       Wait for the PATCH containing `/rate` to complete, then flush Angular zone (1 s).
+    Wait for the PATCH containing `/rate` to complete, then flush Angular zone (1 s).
     b. Enter **Conversion** = `5`, then press **Tab** to commit.
-       Wait for the PATCH containing `/conversion` to complete, then flush Angular zone (1 s).
-       → `unitCost = rate × conversion = 20 × 5 = 100.00`
+    Wait for the PATCH containing `/conversion` to complete, then flush Angular zone (1 s).
+    → `unitCost = rate × conversion = 20 × 5 = 100.00`
 
 > **Implementation notes**
 >

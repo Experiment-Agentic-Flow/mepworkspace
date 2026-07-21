@@ -51,7 +51,7 @@ describe('RequisitionDetailsComponent', () => {
           provide: ActivatedRoute,
           useValue: activatedRouteStub,
         },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
@@ -93,29 +93,29 @@ describe('RequisitionDetailsComponent', () => {
     expect(spy).toHaveBeenCalledWith(requisitionId);
   });
 
-    it('should update selectedRequisition when requisitionItems$ and getRequisitionDetails$ emit values',  () => {
-      const requisitionId = 'REQ-12345';
-      jest.spyOn(activatedRouteStub.snapshot.paramMap, 'get').mockReturnValue(requisitionId);
-    
-      const requisitionDetailMock = mockRequisitions[0];
-    
-      const paginatedRequisitionMock: Paginated<RequisitionDetails> = {
-        items: [requisitionDetailMock],
-        itemCount: 1,
-        totalPages: 1,
-        totalItems: 1,
-        pageNumber: 1,
-        pageSize: 10,
-        loading: false,
-      };
-    
-      requisitionsFacadeStub.getRequisitionItems$ = of(paginatedRequisitionMock);
-      requisitionsFacadeStub.getRequisitionDetails$ = of(requisitionDetailMock);
-    
-      component.loadRequisitionDetailsHandler();
-  
-      expect(component.selectedRequisition).toEqual(requisitionDetailMock);
-    });
+  it('should update selectedRequisition when requisitionItems$ and getRequisitionDetails$ emit values', () => {
+    const requisitionId = 'REQ-12345';
+    jest.spyOn(activatedRouteStub.snapshot.paramMap, 'get').mockReturnValue(requisitionId);
+
+    const requisitionDetailMock = mockRequisitions[0];
+
+    const paginatedRequisitionMock: Paginated<RequisitionDetails> = {
+      items: [requisitionDetailMock],
+      itemCount: 1,
+      totalPages: 1,
+      totalItems: 1,
+      pageNumber: 1,
+      pageSize: 10,
+      loading: false,
+    };
+
+    requisitionsFacadeStub.getRequisitionItems$ = of(paginatedRequisitionMock);
+    requisitionsFacadeStub.getRequisitionDetails$ = of(requisitionDetailMock);
+
+    component.loadRequisitionDetailsHandler();
+
+    expect(component.selectedRequisition).toEqual(requisitionDetailMock);
+  });
 
   it('should set showSpinner and loadFailure to false when isRequisitionByIdLoaSuccess$ emits', fakeAsync(() => {
     jest.spyOn(requisitionsFacadeStub.isRequisitionByIdLoadSuccess$, 'pipe').mockReturnValue(of(true));
@@ -184,5 +184,4 @@ describe('RequisitionDetailsComponent', () => {
       expect(component.getFormattedRequisitionName()).toBe('RequisitionName 06/06/2024 08:01 PM');
     });
   });
-
 });

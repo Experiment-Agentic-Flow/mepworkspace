@@ -84,7 +84,7 @@ export class TakeoffAuditTrailAssemblyDetailGridColumnDefinition {
     allowFiltering: false,
     calculateDisplayValue: (lineItem) => {
       return lineItem.measureType.toLowerCase() === MeasureType.Length.toLowerCase() ? lineItem.quantity : null;
-    }
+    },
   });
 
   count = createColumnOptions({
@@ -98,7 +98,7 @@ export class TakeoffAuditTrailAssemblyDetailGridColumnDefinition {
     allowFiltering: false,
     calculateDisplayValue: (lineItem) => {
       return lineItem.measureType.toLowerCase() === MeasureType.Count.toLowerCase() ? lineItem.quantity : null;
-    }
+    },
   });
 
   source = createColumnOptions({

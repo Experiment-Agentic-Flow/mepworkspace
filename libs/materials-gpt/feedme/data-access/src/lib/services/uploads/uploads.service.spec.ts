@@ -106,9 +106,11 @@ describe('UploadsService', () => {
         pageSize: 10,
         loading: false,
       };
-      uploadsService.getFileUploads(10, 1, 'dateUploaded', 'asc', 'testsearch', 'documentTypes=PurchaseOrders').subscribe((resp) => {
-        expect(resp.body).toEqual(mockResponse);
-      });
+      uploadsService
+        .getFileUploads(10, 1, 'dateUploaded', 'asc', 'testsearch', 'documentTypes=PurchaseOrders')
+        .subscribe((resp) => {
+          expect(resp.body).toEqual(mockResponse);
+        });
       const req = httpTestingController.expectOne(
         `${fullBaseUri}/fileUploads?pageSize=10&pageNumber=1&sortBy=dateUploaded&sortDirection=asc&searchText=testsearch&documentTypes=PurchaseOrders`
       );

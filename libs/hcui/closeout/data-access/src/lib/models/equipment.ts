@@ -1,5 +1,3 @@
-
-
 export interface EquipmentPayloadModel {
   id: string;
   estimateId: string;
@@ -9,10 +7,10 @@ export interface EquipmentPayloadModel {
 }
 
 export enum RateType {
-  Hourly = "Hourly",
-  Daily = "Daily",
-  Weekly = "Weekly",
-  Monthly = "Monthly",
+  Hourly = 'Hourly',
+  Daily = 'Daily',
+  Weekly = 'Weekly',
+  Monthly = 'Monthly',
 }
 
 export interface EquipmentViewModel {
@@ -23,7 +21,7 @@ export interface EquipmentViewModel {
   rateType: RateType;
   rentalRate: number;
   initialTotal: number;
-  tax: number;                    // assuming Tax, Overhead and Markups are values between 0 and 100 i.e 6%
+  tax: number; // assuming Tax, Overhead and Markups are values between 0 and 100 i.e 6%
   overhead: number;
   markup: number;
   adjustedTotal: number;
@@ -31,7 +29,6 @@ export interface EquipmentViewModel {
 }
 
 export class NewEquipmentViewModel implements EquipmentViewModel {
-
   id: string;
   equipment: string;
   quantity: number;
@@ -39,15 +36,13 @@ export class NewEquipmentViewModel implements EquipmentViewModel {
   rateType: RateType;
   rentalRate: number;
   initialTotal: number;
-  tax: number;                     
+  tax: number;
   overhead: number;
   markup: number;
   adjustedTotal: number;
   delete: boolean;
 
   constructor(equipment: Partial<EquipmentViewModel>) {
-  
     Object.assign(this, equipment);
-
   }
 }

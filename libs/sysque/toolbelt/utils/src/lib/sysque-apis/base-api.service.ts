@@ -40,7 +40,7 @@ export class BaseApiService implements OnDestroy {
     const accessToken$ = this.getAccessToken().pipe(takeUntil(this.closed$));
     const userKey$ = from(this.messageHandler.sendRequestAsync('GetSysqueUserKey')).pipe(takeUntil(this.closed$));
     const apiKey$ = from(this.messageHandler.sendRequestAsync('GetBuildingDataApiKey')).pipe(takeUntil(this.closed$));
-  
+
     forkJoin([accessToken$, userKey$, apiKey$]).subscribe(([accessToken, userKey, apiKey]) => {
       this.accessToken = accessToken;
       this.userKey = userKey as string;
@@ -72,7 +72,7 @@ export class BaseApiService implements OnDestroy {
 
     return this.headers;
   }
-  
+
   public async get<TResult>(href: string, params: HttpParams | null): Promise<TResult> {
     const url = href;
     let result: Promise<TResult | undefined>;

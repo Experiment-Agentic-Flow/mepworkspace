@@ -19,7 +19,7 @@ export class TakeoffAuditTrailGridUkConfig implements OnDestroy {
   constructor(
     private columnDefinitions: TakeoffAuditTrailGridColumnDefinition,
     private translocoService: TranslocoService,
-    private hcuiEstimatesApi: HcuiEstimatesApi,
+    private hcuiEstimatesApi: HcuiEstimatesApi
   ) {
     this.hcuiEstimatesApi.currencySymbol$.pipe(takeUntil(this.unsubscribe$)).subscribe((currencySymbol) => {
       this.options = createGridOptions({
@@ -70,16 +70,14 @@ export class TakeoffAuditTrailGridUkConfig implements OnDestroy {
         translation: this.translocoService.translate(`source.CustomLibrary`),
       },
       {
-        key: "Designation",
+        key: 'Designation',
         translation: this.translocoService.translate(`source.Designation`),
       },
       {
         key: Catalog.EstimateAssembly,
         translation: this.translocoService.translate(`source.${Catalog.EstimateAssembly}`),
       },
-      { key: Catalog.Custom,
-        translation: this.translocoService.translate(`source.EstimateItems`),
-      },
+      { key: Catalog.Custom, translation: this.translocoService.translate(`source.EstimateItems`) },
       {
         key: Catalog.TopazComponent,
         translation: this.translocoService.translate(`source.${Catalog.Luckins}`),
@@ -96,7 +94,6 @@ export class TakeoffAuditTrailGridUkConfig implements OnDestroy {
         key: Catalog.Typical,
         translation: this.translocoService.translate(`source.${Catalog.Typical}`),
       },
-
     ];
     return sourceFilterValues;
   }

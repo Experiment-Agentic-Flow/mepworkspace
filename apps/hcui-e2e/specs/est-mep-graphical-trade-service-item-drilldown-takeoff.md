@@ -26,7 +26,6 @@ UI surfaces exercised by this test:
 
 - **Library / Item Search tab** (`#estimateTakeoffSearch` → `#contentSearchContainer`)
   — implemented by `LibraryTabPage` (`src/pages/library-tab.page.ts`).
-
   - **Provider dropdown** (`ng-select#content-sources`) — verifies "Trade Service"
     is active and selects it explicitly when it is not. Idempotent guard prevents
     worker-bleed from a prior test that changed the provider.
@@ -52,7 +51,6 @@ UI surfaces exercised by this test:
   upper-canvas overlay; `#foreground-canvas-container canvas.upper-canvas` is
   the annotation click target. Implemented by `GraphicalTakeoffCanvasPage`
   (`src/pages/graphical-takeoff-canvas.page.ts`).
-
   - `waitForReady()` — gates on `#canvasContainer` visible + toolbar shed
     `.toolbar-disabled` (drawing background finished loading and scale is
     calibrated).
@@ -60,7 +58,7 @@ UI surfaces exercised by this test:
   - `waitForCountTool()` — required for the library (Trade Service) path: the
     library route activates draw mode via `queueMicrotask` with no panel spinner
     to cover the race. Waits for `button[data-product-id=
-    "manualCountTakeoffToolbarButton"].selected`.
+"manualCountTakeoffToolbarButton"].selected`.
 
   - `placeCountAnnotations(COUNT_PLACED)` — places `COUNT_PLACED = 3` left-click
     count-circle annotations on the canvas. Each click increments the count
@@ -79,10 +77,10 @@ UI surfaces exercised by this test:
 The canvas commit dispatches the same orchestrator saga as all drawing-bearing
 graphical specs:
 
-| Action         | Endpoint                                                                       | Type     |
-|----------------|--------------------------------------------------------------------------------|----------|
-| Canvas commit  | `POST /takeofforchestrators/takeofforchestrator/component-line-items`          | Async 202 |
-| Non-canvas ref | `POST /estimatelineitem/v1/{estimateId}/components/create`                     | Sync     |
+| Action         | Endpoint                                                              | Type      |
+| -------------- | --------------------------------------------------------------------- | --------- |
+| Canvas commit  | `POST /takeofforchestrators/takeofforchestrator/component-line-items` | Async 202 |
+| Non-canvas ref | `POST /estimatelineitem/v1/{estimateId}/components/create`            | Sync      |
 
 **Contracts:**
 
@@ -90,7 +88,7 @@ graphical specs:
   `{ id, annotationGroupId, ... }`. An empty-body 202 is equally valid.
 - If the inline body carries no `id`, the test resolves the line item id from
   `estimatesApi.getAuditTrailItems(estimateId)` using the `catalog +
-  drawingId + count` fingerprint.
+drawingId + count` fingerprint.
 - The created line item's `drawingId` cell must be non-empty (not `"No drawing"`)
   to confirm the canvas annotation was linked to the line item.
 - Count-based Trade Service items have `assemblyLength = 0` on the backend; the
@@ -123,11 +121,11 @@ incurring a PDF conversion at runtime.
 
 **Constants used in the test**
 
-| Constant        | Value | Role                                                                 |
-|-----------------|-------|----------------------------------------------------------------------|
-| `COUNT_PLACED`  | `3`   | Number of left-click count annotations placed on the canvas.        |
-| Target catalog  | `"Trade Service"` | Audit-trail row fingerprint field — must match exactly. |
-| Target length   | `0`   | Count-based items: backend sets `assemblyLength = 0`.              |
+| Constant       | Value             | Role                                                         |
+| -------------- | ----------------- | ------------------------------------------------------------ |
+| `COUNT_PLACED` | `3`               | Number of left-click count annotations placed on the canvas. |
+| Target catalog | `"Trade Service"` | Audit-trail row fingerprint field — must match exactly.      |
+| Target length  | `0`               | Count-based items: backend sets `assemblyLength = 0`.        |
 
 **Steps**
 
@@ -172,7 +170,7 @@ incurring a PDF conversion at runtime.
    `sharedDrawingTakeoffEstimate.drawingName`.
 
 8. **(afterEach teardown)** `estimatesApi.deleteLineItems(estimateId,
-   [createdLineItemId], [createdAnnotationGroupId])` — atomic orchestrator DELETE
+[createdLineItemId], [createdAnnotationGroupId])` — atomic orchestrator DELETE
    that removes both the line item and its canvas annotation group.
 
 **Post-conditions**
@@ -184,9 +182,9 @@ incurring a PDF conversion at runtime.
 
 **Why this spec is distinct from its siblings**
 
-| Spec | Provider | Item location | Estimate type | Commit path |
-|------|----------|---------------|---------------|-------------|
-| `estimate-trade-service-item-drilldown-takeoff.spec.ts` | Trade Service | Drilldown | No-drawing | Library panel form |
-| `graphical-trade-service-takeoff.spec.ts` | Trade Service | Text search ("TP7102") | Drawing-bearing | Canvas context menu |
-| **this spec** | **Trade Service** | **Drilldown** | **Drawing-bearing** | **Canvas context menu** |
-| `graphical-trimble-recommendations-drilldown-takeoff.spec.ts` | Trade Service *or* Trimble Assemblies (runtime-detected) | Favorites drilldown | Drawing-bearing | Canvas context menu |
+| Spec                                                          | Provider                                                 | Item location          | Estimate type       | Commit path             |
+| ------------------------------------------------------------- | -------------------------------------------------------- | ---------------------- | ------------------- | ----------------------- |
+| `estimate-trade-service-item-drilldown-takeoff.spec.ts`       | Trade Service                                            | Drilldown              | No-drawing          | Library panel form      |
+| `graphical-trade-service-takeoff.spec.ts`                     | Trade Service                                            | Text search ("TP7102") | Drawing-bearing     | Canvas context menu     |
+| **this spec**                                                 | **Trade Service**                                        | **Drilldown**          | **Drawing-bearing** | **Canvas context menu** |
+| `graphical-trimble-recommendations-drilldown-takeoff.spec.ts` | Trade Service _or_ Trimble Assemblies (runtime-detected) | Favorites drilldown    | Drawing-bearing     | Canvas context menu     |

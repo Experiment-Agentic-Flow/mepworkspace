@@ -9,13 +9,16 @@ import { TranslocoService } from '@jsverse/transloco';
   selector: 'mep-cross-reference-list-grid',
   templateUrl: './cross-reference-list-grid.component.html',
   styleUrls: ['./cross-reference-list-grid.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class CrossReferenceListGridComponent implements OnInit {
   jobRequestDetailsData: PriceRequestDetails;
   breadcrumbList: Breadcrumb[];
 
-  constructor(private router: Router, private translocoService: TranslocoService) {
+  constructor(
+    private router: Router,
+    private translocoService: TranslocoService
+  ) {
     this.jobRequestDetailsData = this.router.getCurrentNavigation()?.extras?.state?.data;
     if (!this.jobRequestDetailsData) {
       this.jobRequestDetailsData = JSON.parse(localStorage.getItem('jobRequestDetails'));

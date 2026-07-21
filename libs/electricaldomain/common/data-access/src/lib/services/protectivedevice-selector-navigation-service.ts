@@ -1,5 +1,12 @@
 import { Injectable } from '@angular/core';
-import { CircuitProtectionDeviceType, DeviceCombinationEntity, DeviceDataId, DeviceUseCase, NavigationServiceAction, ProtectiveDevice } from '../common.models';
+import {
+  CircuitProtectionDeviceType,
+  DeviceCombinationEntity,
+  DeviceDataId,
+  DeviceUseCase,
+  NavigationServiceAction,
+  ProtectiveDevice,
+} from '../common.models';
 
 @Injectable({
   providedIn: 'root',
@@ -22,19 +29,19 @@ export class ProtectivedeviceSelectorNavigationService {
   locationId: string | null | undefined;
   isConnectedUpstream: boolean | undefined;
 
-  bulkEditTargetRows: { ownerId: string, locationId: string }[];
+  bulkEditTargetRows: { ownerId: string; locationId: string }[];
   // Store the selected keys in the navigation service to persist selection across reloads(e.g: BULK EDIT UI PD -> PD SELECTOR -> BULK EDIT UI PD)
   bulkEditSelectedKeys: string[];
   bulkEditFilterState: any;
-  hasRcd : boolean | null;
-  hasAfdd : boolean | null;
+  hasRcd: boolean | null;
+  hasAfdd: boolean | null;
   deviceData: DeviceDataId | null;
 
   constructor() {
-    this.deviceCallerPath = "";
+    this.deviceCallerPath = '';
     this.deviceType = CircuitProtectionDeviceType.Ocpd;
 
-    this.deviceDataId = { family: "", manufacturer: "", protection: "", type: "" };
+    this.deviceDataId = { family: '', manufacturer: '', protection: '', type: '' };
     this.isAutoRating = true;
     this.rating = -1;
 
@@ -54,9 +61,14 @@ export class ProtectivedeviceSelectorNavigationService {
     let currentState = deviceCombinationEntity?.currentState;
     let ocpdOptions = deviceCombinationEntity?.options?.ocpd;
 
-    if (currentState === undefined ||
-      currentState.ocpd === undefined || currentState.rcd === undefined || currentState.afdd === undefined ||
-      ocpdOptions === undefined || ocpdOptions === null) {
+    if (
+      currentState === undefined ||
+      currentState.ocpd === undefined ||
+      currentState.rcd === undefined ||
+      currentState.afdd === undefined ||
+      ocpdOptions === undefined ||
+      ocpdOptions === null
+    ) {
       return false;
     }
 

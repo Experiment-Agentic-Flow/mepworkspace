@@ -7,7 +7,7 @@ import { RentalEquipmentPricingModel } from '@hcworkspace/hcui/closeout/data-acc
   selector: 'mep-finalrentalequipment',
   templateUrl: './finalrentalequipment.component.html',
   styleUrls: ['./finalrentalequipment.component.scss', '../finalmaster/finalmaster.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class FinalrentalequipmentComponent implements OnInit {
   @Input() rentalEquipmentPricingModel: RentalEquipmentPricingModel;

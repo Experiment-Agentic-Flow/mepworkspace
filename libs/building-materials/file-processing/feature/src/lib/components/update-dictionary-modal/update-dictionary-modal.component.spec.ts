@@ -19,15 +19,9 @@ describe('UpdateDictionaryModalComponent', () => {
   const createChangesWithAllTypes = (): CalculationChangesResponse => ({
     hasChanges: true,
     fileId: 'test-file-id',
-    primaryKeyChanges: [
-      { previousPrimaryKeys: ['OldPK1', 'OldPK2'], newPrimaryKey: ['NewPK1', 'NewPK2'] },
-    ],
-    mappingChanges: [
-      { sourceField: 'SourceA', previousTargetFields: ['OldTarget'], newTargetFields: ['NewTarget'] },
-    ],
-    calculationChanges: [
-      { targetField: 'FieldA', previousFormula: 'OldFormula', newFormula: 'NewFormula' },
-    ],
+    primaryKeyChanges: [{ previousPrimaryKeys: ['OldPK1', 'OldPK2'], newPrimaryKey: ['NewPK1', 'NewPK2'] }],
+    mappingChanges: [{ sourceField: 'SourceA', previousTargetFields: ['OldTarget'], newTargetFields: ['NewTarget'] }],
+    calculationChanges: [{ targetField: 'FieldA', previousFormula: 'OldFormula', newFormula: 'NewFormula' }],
   });
 
   const createTargetFields = (): TargetField[] => [

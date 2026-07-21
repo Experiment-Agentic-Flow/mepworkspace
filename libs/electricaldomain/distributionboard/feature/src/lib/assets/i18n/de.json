@@ -1,48 +1,48 @@
 {
-    "window": {
-        "headerTitle": "Verteilereinstellungen",
-        "applyBtn": "Anwenden",
-        "applyingState": "Anwenden"
-    },
-    "navigation": {
-        "details": "Details",
-        "boardLoadingMethod": "Verfahren zur Lastaufteilung",
-        "incomerProtection": "Eingangsschutz"
-    },
-    "noOfWays": {
-        "numberOfWays": "Anzahl der Gruppen"
-    },
-    "circuitList": {
-        "way": "Gruppe",
-        "phase": "Phase",
-        "circuitId": "Schaltkreis-ID",
-        "circuitComponentDiscriminator": "Schaltungskomponenten-Detektor",
-        "protectiveDevice": "Schutzeinrichtung",
-        "l123": "L123",
-        "l1": "L1",
-        "l2": "L2",
-        "l3": "L3"
-    },
-    "diversity": {
-        "loadDiversityMethod": "Methode der Gleichzeitigkeit",
-        "l1": "L1",
-        "l2": "L2",
-        "l3": "L3",
-        "manualDiversity": "Manuelle Gleichzeitigkeit",
-        "load": "Last",
-        "loadCurrent": "Laststrom",
-        "powerFactor": "Leistungsfaktor",
-        "3rdHarmonic": "3. Harmonische",
-        "lockDiversity": "Gleichzeitigkeit sperren"
-    },
-    "demandThreshold": {
-        "maximumDemandThreshold": "Maximaler Bedarfsschwellenwert",
-        "localSetting": "Lokale Einstellung",
-        "localDemandThreshold": "Lokaler Bedarfsschwellenwert"
-    },
-    "voltageDropReserve": {
-        "voltageDropReserve": "Spannungsfallreserve",
-        "percentage": "Prozentsatz",
-        "voltage": "Spannung"
-    }
+  "window": {
+    "headerTitle": "Verteilereinstellungen",
+    "applyBtn": "Anwenden",
+    "applyingState": "Anwenden"
+  },
+  "navigation": {
+    "details": "Details",
+    "boardLoadingMethod": "Verfahren zur Lastaufteilung",
+    "incomerProtection": "Eingangsschutz"
+  },
+  "noOfWays": {
+    "numberOfWays": "Anzahl der Gruppen"
+  },
+  "circuitList": {
+    "way": "Gruppe",
+    "phase": "Phase",
+    "circuitId": "Schaltkreis-ID",
+    "circuitComponentDiscriminator": "Schaltungskomponenten-Detektor",
+    "protectiveDevice": "Schutzeinrichtung",
+    "l123": "L123",
+    "l1": "L1",
+    "l2": "L2",
+    "l3": "L3"
+  },
+  "diversity": {
+    "loadDiversityMethod": "Methode der Gleichzeitigkeit",
+    "l1": "L1",
+    "l2": "L2",
+    "l3": "L3",
+    "manualDiversity": "Manuelle Gleichzeitigkeit",
+    "load": "Last",
+    "loadCurrent": "Laststrom",
+    "powerFactor": "Leistungsfaktor",
+    "3rdHarmonic": "3. Harmonische",
+    "lockDiversity": "Gleichzeitigkeit sperren"
+  },
+  "demandThreshold": {
+    "maximumDemandThreshold": "Maximaler Bedarfsschwellenwert",
+    "localSetting": "Lokale Einstellung",
+    "localDemandThreshold": "Lokaler Bedarfsschwellenwert"
+  },
+  "voltageDropReserve": {
+    "voltageDropReserve": "Spannungsfallreserve",
+    "percentage": "Prozentsatz",
+    "voltage": "Spannung"
+  }
 }

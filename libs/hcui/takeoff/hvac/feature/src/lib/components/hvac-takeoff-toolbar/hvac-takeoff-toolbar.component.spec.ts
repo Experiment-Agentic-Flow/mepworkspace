@@ -7,7 +7,7 @@ import { DxToolbarModule } from 'devextreme-angular';
 import { HvacTakeoffToolbarComponent } from './hvac-takeoff-toolbar.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { HvacTakeoffToolbarOptions } from '../../models/HvacTakeoffToolbarOptions';
-import { validateDevExtremeLicense } from 'devextreme-validator'; 
+import { validateDevExtremeLicense } from 'devextreme-validator';
 
 validateDevExtremeLicense();
 
@@ -22,20 +22,16 @@ describe('HvacTakeoffToolbarComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
         DxToolbarModule,
         AngularSvgIconModule.forRoot(),
         HttpClientTestingModule,
-
       ],
-      declarations: [ HvacTakeoffToolbarComponent ],
-      providers: [
-        provideZoneChangeDetection()
-      ]
-    })
-    .compileComponents();
+      declarations: [HvacTakeoffToolbarComponent],
+      providers: [provideZoneChangeDetection()],
+    }).compileComponents();
   });
 
   beforeEach(() => {
@@ -50,11 +46,11 @@ describe('HvacTakeoffToolbarComponent', () => {
 
   describe('SetActiveToolbarItem', () => {
     [
-      { toolbarOption: HvacTakeoffToolbarOptions.Takeoff, expectedResult: "takeoffDetails" },
-      { toolbarOption: HvacTakeoffToolbarOptions.Dimensions, expectedResult: "dimensionDetails" }
+      { toolbarOption: HvacTakeoffToolbarOptions.Takeoff, expectedResult: 'takeoffDetails' },
+      { toolbarOption: HvacTakeoffToolbarOptions.Dimensions, expectedResult: 'dimensionDetails' },
     ].forEach((testCase) => {
       it(`should set the active tool bar option to ${testCase.toolbarOption} if activeToolbarOption is ${testCase.toolbarOption}`, async () => {
-        const fixture = TestBed.createComponent(HvacTakeoffToolbarComponent);        
+        const fixture = TestBed.createComponent(HvacTakeoffToolbarComponent);
         fixture.componentInstance.activeToolbarOption = testCase.toolbarOption;
         fixture.detectChanges();
         await fixture.whenStable();
@@ -73,9 +69,9 @@ describe('HvacTakeoffToolbarComponent', () => {
       component = fixture.componentInstance;
       jest.spyOn(component.activeToolbarOptionChange, 'emit');
       fixture.detectChanges();
-      
+
       component.onHvacTakeoffToolbarItemClick(HvacTakeoffToolbarOptions.Takeoff);
-      
+
       expect(component.activeToolbarOptionChange.emit).toHaveBeenCalledWith(HvacTakeoffToolbarOptions.Takeoff);
     });
   });

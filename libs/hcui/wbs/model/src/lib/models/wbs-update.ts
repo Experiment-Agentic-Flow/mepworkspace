@@ -1,4 +1,4 @@
-import { WbsFieldUpdate } from "./wbs-field-update";
+import { WbsFieldUpdate } from './wbs-field-update';
 
 export interface WbsUpdate {
   estimateId: string;

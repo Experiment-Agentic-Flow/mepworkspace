@@ -3,21 +3,25 @@ import { CableGroupedSpacingComponent } from './cable-grouped-spacing.component'
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { CableFacade } from '@hcworkspace/electricaldomain/cable/data-access';
 import { of } from 'rxjs';
-import { NumberWithOptions, SpacingOptions, SpacingOptionsMode } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import {
+  NumberWithOptions,
+  SpacingOptions,
+  SpacingOptionsMode,
+} from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { signal, provideZoneChangeDetection } from '@angular/core';
 import { defNumberOptions } from '../../../test-setup';
 
 describe('CableGroupedSpacingComponent', () => {
   let component: CableGroupedSpacingComponent;
   let fixture: ComponentFixture<CableGroupedSpacingComponent>;
-  let spacingOpts : SpacingOptions = {
+  let spacingOpts: SpacingOptions = {
     available: true,
     notAvailableReason: '',
     mode: SpacingOptionsMode.Range,
     selectionOptions: {
       availableOptions: [],
       available: false,
-      notAvailableReason: ''
+      notAvailableReason: '',
     },
     rangeOptions: {
       minValue: 0.1,
@@ -29,25 +33,27 @@ describe('CableGroupedSpacingComponent', () => {
       decimalPlaces: 2,
       selectAlternativeStep: 1,
       preferredAlternativeValue: 0.1,
-      additionalInfo: ''
-    }
-  }
+      additionalInfo: '',
+    },
+  };
   let cableFacade: Partial<CableFacade> = {
-    spacing$ : of(0.25),
-    spacingOpts$ : of(spacingOpts),
+    spacing$: of(0.25),
+    spacingOpts$: of(spacingOpts),
     inputEnabledSignal: signal(true),
-    spacingWithRangeOptionsSignal : signal<NumberWithOptions>({value: 1, options: defNumberOptions}),
-    updateGroupingValidationErrors(isValid: boolean, validationGroup:string, controlName: string): void { }
-  }
+    spacingWithRangeOptionsSignal: signal<NumberWithOptions>({ value: 1, options: defNumberOptions }),
+    updateGroupingValidationErrors(isValid: boolean, validationGroup: string, controlName: string): void {},
+  };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [CableGroupedSpacingComponent, TranslocoTestingModule.forRoot({
-        langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }
-      })],
-      providers: [{provide: CableFacade, useValue: cableFacade},
-        provideZoneChangeDetection()
-      ]
+      imports: [
+        CableGroupedSpacingComponent,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: { availableLangs: ['en'], defaultLang: 'en' },
+        }),
+      ],
+      providers: [{ provide: CableFacade, useValue: cableFacade }, provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(CableGroupedSpacingComponent);

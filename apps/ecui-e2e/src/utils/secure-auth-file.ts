@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import * as fs from "fs";
+import * as fs from 'fs';
 
 /**
  * Restricts an auth artifact to owner read/write (0o600) when supported.

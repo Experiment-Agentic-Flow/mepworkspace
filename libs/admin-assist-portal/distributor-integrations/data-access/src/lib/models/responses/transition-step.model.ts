@@ -1,4 +1,4 @@
-import { TimeTracking } from "./time-tracking.model";
+import { TimeTracking } from './time-tracking.model';
 
 export interface TransitionStep extends TimeTracking {
   transitionStepId: string;

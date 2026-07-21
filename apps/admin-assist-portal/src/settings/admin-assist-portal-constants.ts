@@ -6,5 +6,5 @@ export const AdminAssistPortalConstants = {
   ADMIN_ASSIST_FEATURE_KEY: 'adminAssist',
   COMPANY_BASE_DETAIL_KEY: 'companyBaseDetail',
   ERP_REGISTRATION_FEATURE_KEY: 'erpRegistration',
-  DISTRIBUTOR_ONBOARDING_FEATURE_KEY: 'distributorOnboarding'
+  DISTRIBUTOR_ONBOARDING_FEATURE_KEY: 'distributorOnboarding',
 };

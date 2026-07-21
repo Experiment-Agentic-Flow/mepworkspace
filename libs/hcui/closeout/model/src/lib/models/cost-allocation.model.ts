@@ -1,4 +1,4 @@
-import { WbsCostAllocation } from "./wbs-cost-allocation.model";
+import { WbsCostAllocation } from './wbs-cost-allocation.model';
 
 /**
  * The cost allocation for a specific cost item

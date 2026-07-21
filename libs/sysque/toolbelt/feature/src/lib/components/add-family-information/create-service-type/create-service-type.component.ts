@@ -10,7 +10,7 @@ import { AlertStatus, IAlert } from '../../../../../../../shared/ui/src/lib/comp
   selector: 'sysque-create-service-type',
   templateUrl: './create-service-type.component.html',
   styleUrl: './create-service-type.component.scss',
-  standalone: false
+  standalone: false,
 })
 export class CreateServiceTypeComponent implements OnInit {
   @Input() config: CreateServiceTypeDialogConfig;
@@ -35,8 +35,8 @@ export class CreateServiceTypeComponent implements OnInit {
   private withoutAlertWidth = 285;
 
   /**
-    * Initializes the component
-    */
+   * Initializes the component
+   */
   public ngOnInit(): void {
     this.currentServiceType = this.config.serviceTypeName;
   }
@@ -53,9 +53,9 @@ export class CreateServiceTypeComponent implements OnInit {
   }
 
   /**
- * Validate the service type name
- */
-   public validateServiceTypeName(): boolean {
+   * Validate the service type name
+   */
+  public validateServiceTypeName(): boolean {
     if (this.currentServiceType === '') {
       this.showAlert('Service type name cannot be empty.', AlertStatus.Warning);
       return false;
@@ -74,16 +74,16 @@ export class CreateServiceTypeComponent implements OnInit {
   }
 
   /**
- * Discard all changes
- */
+   * Discard all changes
+   */
   public discardChanges(): void {
     // Reset the value
     this.currentServiceType = this.config.serviceTypeName;
   }
 
   /**
- * Close the dialog
- */
+   * Close the dialog
+   */
   public closeDialog(): void {
     this.config.close();
   }

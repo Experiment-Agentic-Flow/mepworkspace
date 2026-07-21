@@ -35,7 +35,7 @@ describe('NavbarIconComponent', () => {
         { provide: Router, useClass: MockRouter },
         { provide: ElementRef, useValue: elementRefMock },
         Renderer2,
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();

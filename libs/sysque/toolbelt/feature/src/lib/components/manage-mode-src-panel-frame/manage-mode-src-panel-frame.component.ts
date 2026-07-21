@@ -40,7 +40,7 @@ import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/
   selector: 'sysque-manage-src-mode-panel-frame',
   templateUrl: './manage-mode-src-panel-frame.component.html',
   styleUrls: ['./manage-mode-src-panel-frame.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
   @Input() showAddFittingBtn: boolean;
@@ -213,8 +213,10 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
             this.defaultCategory = categories[0].tabName;
             this.sysqueStateService.updateSrcProperty('selectedCategory', this.defaultCategory);
 
-            const isElectricalCategory = this.electricalCategoryNames.includes(this.defaultCategory.toLocaleLowerCase());
-        
+            const isElectricalCategory = this.electricalCategoryNames.includes(
+              this.defaultCategory.toLocaleLowerCase()
+            );
+
             [1, 2].forEach((index) => (this.categoryMenuItems[index].disabled = isElectricalCategory));
           }
           return this.facade.getFittings(this.state.selectedSystem, this.defaultCategory);
@@ -246,8 +248,8 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
 
   public onCategoryChanged(e: any): void {
     if (e.value === undefined || e.event === undefined) {
-      return
-    };
+      return;
+    }
     setTimeout(() => {
       this.selectedCategoryIndex = this.state.categoryList.findIndex((x) => x.tabName === e.value);
     }, 0);
@@ -404,7 +406,9 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
    * @param key - key to identify the storage event
    */
   private storageEventListenerForCategories(key: string): void {
-    this.sysqueStateService.setManageSrcState(this.localStorageService.getStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY));
+    this.sysqueStateService.setManageSrcState(
+      this.localStorageService.getStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY)
+    );
     this.state = this.localStorageService.getStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     // Handle category changes
     if (key === GlobalConstants.CATEGORY_RENAMED_SUCCESS) {
@@ -474,7 +478,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
       // Select the renamed system by using the updated name at this.selectedSystemIndex
       this.state.selectedSystem = this.state.systemList[this.selectedSystemIndex].name;
     }
-  
+
     // Update the state and notify listeners
     this.sysqueStateService.updateSrcProperty('selectedSystem', this.state.selectedSystem);
     if (isSameSystemSelected) {
@@ -485,7 +489,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
       event: 'rename',
     });
     this.cd.detectChanges();
-  }  
+  }
 
   /**
    * Handle the events for Delete System
@@ -496,13 +500,13 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
 
     // If no systems remain after deletion
     if (currentSystemList.length === 0) {
-        this.state.selectedSystem = null;
+      this.state.selectedSystem = null;
     } else if (this.selectedSystemIndex > 0) {
-        // If the deleted system wasn't the first one, select the previous system
-        this.state.selectedSystem = currentSystemList[this.selectedSystemIndex - 1].name;
+      // If the deleted system wasn't the first one, select the previous system
+      this.state.selectedSystem = currentSystemList[this.selectedSystemIndex - 1].name;
     } else {
-        // If the deleted system was the first one, select the new first system
-        this.state.selectedSystem = currentSystemList[0].name;
+      // If the deleted system was the first one, select the new first system
+      this.state.selectedSystem = currentSystemList[0].name;
     }
     this.sysqueStateService.updateSrcProperty('selectedSystem', this.state.selectedSystem);
     if (isSameSystemSelected) {
@@ -510,8 +514,8 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
     }
     // Update the state
     this.onValueChanged({
-        value: this.state.selectedSystem,
-        event: 'delete',
+      value: this.state.selectedSystem,
+      event: 'delete',
     });
   }
 
