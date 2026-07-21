@@ -1,5 +1,9 @@
+output: false
+color: true
 pre-commit:
   commands:
+    large-file-guard:
+      run: node tools/check-staged-file-size.mjs
     prettier:
       run: npx prettier --write --ignore-unknown {staged_files}
       stage_fixed: true
