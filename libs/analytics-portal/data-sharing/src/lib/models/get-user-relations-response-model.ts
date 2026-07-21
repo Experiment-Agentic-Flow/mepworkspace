@@ -1,4 +1,4 @@
-import { Relation } from "./relation-model";
+import { Relation } from './relation-model';
 
 export class GetUserRelationsResponseModel {
   constructor() {}

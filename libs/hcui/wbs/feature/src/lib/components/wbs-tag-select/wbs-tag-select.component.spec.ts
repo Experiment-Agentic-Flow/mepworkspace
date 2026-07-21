@@ -67,7 +67,7 @@ describe('WbsTagSelectComponent', () => {
         { provide: TRANSLOCO_SCOPE, useValue: 'hcuiWbsFeature' },
         { provide: WbsFacade, useValue: wbsFacade },
         provideNgReflectAttributes(),
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     })
       .overrideComponent(WbsTagSelectComponent, {

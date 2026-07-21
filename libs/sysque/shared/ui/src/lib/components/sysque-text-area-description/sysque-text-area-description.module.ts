@@ -11,6 +11,6 @@ import { DxTextAreaModule } from 'devextreme-angular';
   declarations: [SysqueTextBoxDescriptionComponent],
   imports: [CommonModule, DxTextAreaModule],
   exports: [SysqueTextBoxDescriptionComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class SysqueTextBoxDescriptionModule {}

@@ -1,20 +1,20 @@
 /*
-* Copyright © 2021, Trimble Inc.
-* All rights reserved.
-*
-* The entire contents of this file is protected by U.S. and
-* International Copyright Laws. Unauthorized reproduction,
-* reverse-engineering, and distribution of all or any portion of
-* the code contained in this file is strictly prohibited and may
-* result in severe civil and criminal penalties and will be
-* prosecuted to the maximum extent possible under the law.
-*
-* CONFIDENTIALITY
-*
-* This source code and all resulting intermediate files, as well as the
-* application design, are confidential and proprietary trade secrets of
-* Trimble Inc.
-*/
+ * Copyright © 2021, Trimble Inc.
+ * All rights reserved.
+ *
+ * The entire contents of this file is protected by U.S. and
+ * International Copyright Laws. Unauthorized reproduction,
+ * reverse-engineering, and distribution of all or any portion of
+ * the code contained in this file is strictly prohibited and may
+ * result in severe civil and criminal penalties and will be
+ * prosecuted to the maximum extent possible under the law.
+ *
+ * CONFIDENTIALITY
+ *
+ * This source code and all resulting intermediate files, as well as the
+ * application design, are confidential and proprietary trade secrets of
+ * Trimble Inc.
+ */
 
 import { Router } from '@angular/router';
 import { Injectable, OnDestroy } from '@angular/core';
@@ -27,9 +27,8 @@ import { LifeCycleService } from '../../services/life-cycle.service';
 import { CustomerRole } from '../../models/customer-role';
 import { CustomerService } from '../../services/customer.service';
 
-
 @Injectable()
-export class AuthenticationGuard  implements OnDestroy{
+export class AuthenticationGuard implements OnDestroy {
   public subscriptions: Subscription[] = [];
 
   constructor(
@@ -39,12 +38,13 @@ export class AuthenticationGuard  implements OnDestroy{
     private router: Router,
     public storageService: StorageService,
     public lifeCycleService: LifeCycleService,
-    public customerService: CustomerService) { }
+    public customerService: CustomerService
+  ) {}
 
   ngOnDestroy() {
     this.lifeCycleService.unsubscribeSubscriptions(this.subscriptions);
   }
-  async canActivate(): Promise<boolean>  {
+  async canActivate(): Promise<boolean> {
     // Unauthenticated users
     if (!this.stateService.hasValidToken) {
       this.stateService.setHideHeaderFooterAndNav(true);
@@ -52,7 +52,7 @@ export class AuthenticationGuard  implements OnDestroy{
       return false;
     }
     // Users without license
-    if(this.stateService.currentUser.customerId < 0 -1){
+    if (this.stateService.currentUser.customerId < 0 - 1) {
       return false;
     }
     // // Contractor users should only access the contractor page
@@ -66,9 +66,11 @@ export class AuthenticationGuard  implements OnDestroy{
     //     return false;
     // }
     // Users who haven't accepted TOS
-    else if(!this.stateService.currentUser.tosAccepted &&
+    else if (
+      !this.stateService.currentUser.tosAccepted &&
       //unless they are just here for the data sharing component
-      !this.storageService.getRedirectUrl().includes('data-sharing')) {
+      !this.storageService.getRedirectUrl().includes('data-sharing')
+    ) {
       this.router.navigateByUrl('/terms');
       return false;
     }

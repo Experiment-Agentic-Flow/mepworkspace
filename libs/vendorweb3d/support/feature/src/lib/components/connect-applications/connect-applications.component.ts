@@ -45,7 +45,7 @@ export class ConnectApplicationsComponent implements OnInit, OnDestroy {
   onLoadingStateChange(isLoading: boolean): void {
     this.isDownloadInProgress = isLoading;
 
-    Object.keys(this.appConnectors).forEach(key => {
+    Object.keys(this.appConnectors).forEach((key) => {
       this.appConnectors[key].isExpanded = false;
     });
   }

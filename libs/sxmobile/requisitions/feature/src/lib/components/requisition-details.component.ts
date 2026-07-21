@@ -40,29 +40,25 @@ export class RequisitionDetailsComponent implements OnInit, OnDestroy {
     );
 
     combineLatest([
-      this.requisitionItems$.pipe(map(items => items.find(item => item.id === requisitionId))),
-      this.requisitionsFacade.getRequisitionDetails$
+      this.requisitionItems$.pipe(map((items) => items.find((item) => item.id === requisitionId))),
+      this.requisitionsFacade.getRequisitionDetails$,
     ])
-    .pipe(takeUntil(this.unsubscribe$))
-    .subscribe(([requisitionItem, requisitionDetails]) => {
-      if (requisitionItem) {
-        // Combine details with the found item
-        this.selectedRequisition = { ...requisitionItem, ...requisitionDetails };
-      }
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(([requisitionItem, requisitionDetails]) => {
+        if (requisitionItem) {
+          // Combine details with the found item
+          this.selectedRequisition = { ...requisitionItem, ...requisitionDetails };
+        }
+      });
+
+    this.requisitionsFacade.isRequisitionByIdLoadSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.showSpinner = false;
     });
 
-    this.requisitionsFacade.isRequisitionByIdLoadSuccess$
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe(() => {
-        this.showSpinner = false;
-      });
-
-    this.requisitionsFacade.isRequisitionByIdLoadFailure$
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe(() =>  {
-        this.showSpinner = false;
-        this.loadFailure = true;
-      });
+    this.requisitionsFacade.isRequisitionByIdLoadFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.showSpinner = false;
+      this.loadFailure = true;
+    });
   }
 
   getFormattedRequisitionName(): string {

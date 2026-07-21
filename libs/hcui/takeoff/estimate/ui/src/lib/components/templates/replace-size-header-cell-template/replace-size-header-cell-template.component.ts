@@ -6,7 +6,7 @@ import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/sha
   selector: 'mep-replace-size-header-cell-template',
   templateUrl: './replace-size-header-cell-template.component.html',
   styleUrls: ['./replace-size-header-cell-template.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class ReplaceSizeHeaderCellTemplateComponent extends BaseCellTemplateComponent implements OnInit {
   extensionMethods: MEPExtensionMethods;

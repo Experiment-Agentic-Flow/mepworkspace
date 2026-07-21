@@ -54,10 +54,7 @@ export const requisitionsReducer = createReducer(
       ...state,
       requisitions: {
         ...action.requisitions,
-        items: [
-          ...(state.requisitions.items || []),
-          ...(action.requisitions.items || [])
-        ]
+        items: [...(state.requisitions.items || []), ...(action.requisitions.items || [])],
       },
     };
   }),
@@ -90,7 +87,7 @@ export const requisitionsReducer = createReducer(
         pageNumber: null,
         pageSize: null,
       },
-    }
+    };
   }),
 
   on(requisitionsActions.setActiveTabId, (state, { tabId }) => {

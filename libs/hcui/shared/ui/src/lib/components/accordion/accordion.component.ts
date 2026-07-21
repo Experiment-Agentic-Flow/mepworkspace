@@ -4,17 +4,17 @@ import { Component, ContentChild, Input, OnInit, TemplateRef } from '@angular/co
   selector: 'mep-accordion',
   templateUrl: './accordion.component.html',
   styleUrls: ['./accordion.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class AccordionComponent implements OnInit {
   @Input() heading = '';
   @Input() storageKey: string = undefined;
   @ContentChild('sectionContents') sectionContents: TemplateRef<any>;
 
-  items = [{}];  // Datasource with single 'dummy' item
+  items = [{}]; // Datasource with single 'dummy' item
   selectedItems = [];
 
-  constructor() { }
+  constructor() {}
 
   ngOnInit() {
     let expand = true;

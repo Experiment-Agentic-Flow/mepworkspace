@@ -18,14 +18,14 @@ describe('ContentProviderFactory ', () => {
   let mockItemLibraryContentProvider;
   let trimbleLibraryContentProvider: TrimbleLibraryContentProvider;
   let trimbleLibraryAssembliesContentProvider: TrimbleLibraryAssembliesContentProvider;
-  let trimbleLibraryWorkbenchAssembliesContentProvider : TrimbleLibraryWorkbenchAssembliesContentProvider;
-  
+  let trimbleLibraryWorkbenchAssembliesContentProvider: TrimbleLibraryWorkbenchAssembliesContentProvider;
+
   beforeEach(() => {
     const itemLibraryContentProvider = {};
     const estimatesApi = {
       selectedEstimate$: of(<any>{}),
     };
-    
+
     trimbleLibraryContentProvider = MockService(TrimbleLibraryContentProvider);
     trimbleLibraryAssembliesContentProvider = MockService(TrimbleLibraryAssembliesContentProvider);
     trimbleLibraryWorkbenchAssembliesContentProvider = MockService(TrimbleLibraryWorkbenchAssembliesContentProvider);
@@ -37,7 +37,10 @@ describe('ContentProviderFactory ', () => {
         { provide: ItemLibraryContentProvider, useFactory: () => itemLibraryContentProvider },
         { provide: TrimbleLibraryContentProvider, useValue: trimbleLibraryContentProvider },
         { provide: TrimbleLibraryAssembliesContentProvider, useValue: trimbleLibraryAssembliesContentProvider },
-        { provide: TrimbleLibraryWorkbenchAssembliesContentProvider, useValue: trimbleLibraryWorkbenchAssembliesContentProvider },
+        {
+          provide: TrimbleLibraryWorkbenchAssembliesContentProvider,
+          useValue: trimbleLibraryWorkbenchAssembliesContentProvider,
+        },
       ],
     });
 
@@ -64,7 +67,9 @@ describe('ContentProviderFactory ', () => {
       const trimbleLibraryAssembliesContentProvider = TestBed.inject(TrimbleLibraryAssembliesContentProvider);
       trimbleLibraryAssembliesContentProvider.providerKey = Catalog.Assemblies;
 
-      const trimbleLibraryWorkbenchAssembliesContentProvider = TestBed.inject(TrimbleLibraryWorkbenchAssembliesContentProvider);
+      const trimbleLibraryWorkbenchAssembliesContentProvider = TestBed.inject(
+        TrimbleLibraryWorkbenchAssembliesContentProvider
+      );
       trimbleLibraryWorkbenchAssembliesContentProvider.providerKey = Catalog.AssemblyLibrary;
 
       const subject = TestBed.inject(ContentProviderFactory);
@@ -74,7 +79,12 @@ describe('ContentProviderFactory ', () => {
       subject.contentProviders$.subscribe((providers) => (allProviders = providers));
 
       // Assert
-      expect(allProviders).toEqual([trimbleLibraryContentProvider, itemLibraryContentProvider, trimbleLibraryAssembliesContentProvider, trimbleLibraryWorkbenchAssembliesContentProvider]);
+      expect(allProviders).toEqual([
+        trimbleLibraryContentProvider,
+        itemLibraryContentProvider,
+        trimbleLibraryAssembliesContentProvider,
+        trimbleLibraryWorkbenchAssembliesContentProvider,
+      ]);
     });
   });
 

@@ -11,7 +11,10 @@ import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 export class TakeoffItemToReplaceGridConfig {
   options: MEPGridOptions;
 
-  constructor(private columnDefinitions: TakeoffItemToReplaceGridColumnDefinition, private hcuiEstimatesApi: HcuiEstimatesApi) {
+  constructor(
+    private columnDefinitions: TakeoffItemToReplaceGridColumnDefinition,
+    private hcuiEstimatesApi: HcuiEstimatesApi
+  ) {
     this.options = createGridOptions({
       columns: this.getGridColumns(),
       editing: { allowUpdating: false },

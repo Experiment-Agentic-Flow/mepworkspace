@@ -1,5 +1,5 @@
 import { FilterTypePipe } from './filter-type.pipe';
-import { IntegratedDistributorsFilters } from "@hcworkspace/admin-assist-portal/app";
+import { IntegratedDistributorsFilters } from '@hcworkspace/admin-assist-portal/app';
 
 describe('FilterTypePipe', () => {
   let pipe: FilterTypePipe;
@@ -13,7 +13,7 @@ describe('FilterTypePipe', () => {
       isActive: 'boolean',
       onboardingDate: 'date',
       companyId: 'number',
-      region: 'string'
+      region: 'string',
     };
   });
 

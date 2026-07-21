@@ -103,7 +103,7 @@ export class McaaEffects {
   };
 
   private setMcaaAuthCookie(mcaaAuthDetailsToSave) {
-    this.cookieService.set('MEPMcaa', JSON.stringify(mcaaAuthDetailsToSave), {expires: 90});
+    this.cookieService.set('MEPMcaa', JSON.stringify(mcaaAuthDetailsToSave), { expires: 90 });
   }
 
   private isCookieMcaaAuthCookie(cookie): cookie is McaaAuthDetails {

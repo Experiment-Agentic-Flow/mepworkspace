@@ -34,7 +34,7 @@ describe('ImportScheduleEffects', () => {
       providers: [
         ImportScheduleEffects,
         provideMockActions(() => actions$),
-        { provide: BackendService,useValue: backendService,},
+        { provide: BackendService, useValue: backendService },
         { provide: CallsService, use: service },
         provideMockStore({ initialState: initialImportScheduleState }),
       ],

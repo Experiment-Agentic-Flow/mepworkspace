@@ -11,7 +11,7 @@ import { map, takeUntil } from 'rxjs/operators';
   styleUrls: ['./order-items-resolution-cell-template.component.scss'],
 
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false
+  standalone: false,
 })
 export class OrderItemsResolutionCellTemplateComponent extends BaseCellTemplateComponent implements OnInit, OnDestroy {
   @Input() extensionMethods: MEPExtensionMethods;
@@ -20,7 +20,10 @@ export class OrderItemsResolutionCellTemplateComponent extends BaseCellTemplateC
   private readonly unsubscribe$ = new Subject<void>();
   public orderLines: OrderLineResponse[];
 
-  constructor(private ordersFacade: OrdersFacade, private orderSerice: OrderService) {
+  constructor(
+    private ordersFacade: OrdersFacade,
+    private orderSerice: OrderService
+  ) {
     super();
   }
 
@@ -47,7 +50,7 @@ export class OrderItemsResolutionCellTemplateComponent extends BaseCellTemplateC
       !!cell.data &&
       cell.data.responsePricing?.quantity > 0 &&
       (cell.data.responsePricing?.totalPrice !== cell.data.requestPricing.totalPrice ||
-       cell.data.responsePricing?.quantity !== cell.data.requestPricing.quantity)
+        cell.data.responsePricing?.quantity !== cell.data.requestPricing.quantity)
     );
   }
 
@@ -64,26 +67,27 @@ export class OrderItemsResolutionCellTemplateComponent extends BaseCellTemplateC
     });
 
     this.ordersFacade.orderLines$.pipe(takeUntil(this.unsubscribe$)).subscribe((result) => {
-      if(result?.items) {
+      if (result?.items) {
         results = [...result.items];
       }
 
-      for(let index = 2; index <= result?.totalPages; index++) {
-        this.orderSerice.getOrderLinesByOrderId(orderId).pipe(
-          map(
-            (pageResult) =>
-              <Paginated<OrderLineResponse>> {
-                ...pageResult,
-                items: [...pageResult?.items].map(
-                  (orderLines) => <OrderLineResponse>{ ...orderLines }
-                )
-              }
+      for (let index = 2; index <= result?.totalPages; index++) {
+        this.orderSerice
+          .getOrderLinesByOrderId(orderId)
+          .pipe(
+            map(
+              (pageResult) =>
+                <Paginated<OrderLineResponse>>{
+                  ...pageResult,
+                  items: [...pageResult?.items].map((orderLines) => <OrderLineResponse>{ ...orderLines }),
+                }
+            )
           )
-        ).subscribe((response) => {
-          response.items.forEach((item) => {
-            results.push(item);
-          })
-        });
+          .subscribe((response) => {
+            response.items.forEach((item) => {
+              results.push(item);
+            });
+          });
       }
 
       this.orderLines = results;

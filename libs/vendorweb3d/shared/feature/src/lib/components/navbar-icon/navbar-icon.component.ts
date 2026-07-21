@@ -6,7 +6,7 @@ import { filter } from 'rxjs';
   selector: 'mep-navbar-icon',
   templateUrl: './navbar-icon.component.html',
   styleUrls: ['./navbar-icon.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class NavbarIconComponent implements AfterViewInit {
   isActive: boolean = false;

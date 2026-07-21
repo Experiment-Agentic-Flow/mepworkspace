@@ -36,9 +36,7 @@ describe('SubgroupComponent', () => {
         }),
       ],
       declarations: [SubgroupComponent],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(SubgroupComponent);

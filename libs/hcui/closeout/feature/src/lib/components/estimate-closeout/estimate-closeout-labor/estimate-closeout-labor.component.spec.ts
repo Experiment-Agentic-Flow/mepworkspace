@@ -30,10 +30,10 @@ describe('EstimateCloseoutLaborComponent', () => {
     closeoutFacadeStub.labor$ = NEVER;
     spyOnAllFunctions(closeoutFacadeStub);
 
-  estimatesApi = MockService(EstimatesApi);
-  estimatesApi.currency$ = NEVER;
-  estimatesApi.selectedEstimate$ = NEVER;
-  estimatesApi.selectedEstimateId = signal('mock-estimate-id');
+    estimatesApi = MockService(EstimatesApi);
+    estimatesApi.currency$ = NEVER;
+    estimatesApi.selectedEstimate$ = NEVER;
+    estimatesApi.selectedEstimateId = signal('mock-estimate-id');
 
     aptrinsicStub = MockService(AptrinsicService);
     aptrinsicStub.aptrinsicTrack = jest.fn();
@@ -44,7 +44,7 @@ describe('EstimateCloseoutLaborComponent', () => {
         { provide: AptrinsicService, useValue: aptrinsicStub },
         { provide: CloseoutFacade, useValue: closeoutFacadeStub },
         { provide: EstimatesApi, useValue: estimatesApi },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 

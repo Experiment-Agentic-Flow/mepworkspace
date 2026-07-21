@@ -15,6 +15,6 @@ const routes: Routes = [{ path: 'dialog/about-dialog', component: AboutDialogCom
   declarations: [AboutDialogComponent],
   imports: [CommonModule, DxTemplateModule, DxButtonModule, SysqueFrameModule, RouterModule.forChild(routes)],
   exports: [AboutDialogComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class AboutDialogModule {}

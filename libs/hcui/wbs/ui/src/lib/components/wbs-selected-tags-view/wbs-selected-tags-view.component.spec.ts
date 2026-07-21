@@ -23,9 +23,7 @@ describe('WbsSelectedTagsViewComponent', () => {
         }),
       ],
       declarations: [WbsSelectedTagsViewComponent, MockComponent(ChipComponent)],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 

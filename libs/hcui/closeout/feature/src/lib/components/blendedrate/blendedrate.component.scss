@@ -5,14 +5,20 @@
   text-align: right;
 }
 
-:host ::ng-deep #gridContainerGlobalFactor .dx-datagrid-borders>.dx-datagrid-rowsview.dx-last-row-border tbody:last-child>.dx-data-row:nth-last-child(2) {
+:host
+  ::ng-deep
+  #gridContainerGlobalFactor
+  .dx-datagrid-borders
+  > .dx-datagrid-rowsview.dx-last-row-border
+  tbody:last-child
+  > .dx-data-row:nth-last-child(2) {
   border-bottom-width: 1px;
 }
 
 .direct-labor-title {
   font-size: 14px;
   font-weight: 600;
-  border-right: 1px solid #E2E2E7;
+  border-right: 1px solid #e2e2e7;
   margin: -17px 0px;
   padding: 17.5px 15px;
 }
@@ -36,7 +42,7 @@
   padding-bottom: 0px;
 }
 
- // Specific fix after the upgrade to DevExtreme 24.1 to keep the desired padding for the cell text editors
- :host ::ng-deep .dx-datagrid-content .dx-datagrid-table .dx-row .dx-editor-cell:not(.dx-datagrid-cell-expandable) {
-  padding-left: $tb_row_padding_left; 
+// Specific fix after the upgrade to DevExtreme 24.1 to keep the desired padding for the cell text editors
+:host ::ng-deep .dx-datagrid-content .dx-datagrid-table .dx-row .dx-editor-cell:not(.dx-datagrid-cell-expandable) {
+  padding-left: $tb_row_padding_left;
 }

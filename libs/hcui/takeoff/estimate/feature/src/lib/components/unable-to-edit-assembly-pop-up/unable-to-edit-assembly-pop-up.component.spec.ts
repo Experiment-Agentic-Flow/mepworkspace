@@ -18,14 +18,12 @@ describe('UnableToEditAssemblyPopup', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
-        })
+            defaultLang: 'en',
+          },
+        }),
       ],
       declarations: [UnableToEditAssemblyPopup, DxPopupTestDoubleComponent, DxTemplateTestDoubleDirective],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 

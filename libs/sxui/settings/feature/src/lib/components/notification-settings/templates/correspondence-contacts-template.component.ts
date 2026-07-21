@@ -8,9 +8,9 @@ import { AbstractControl, Validators } from '@angular/forms';
       [attr.data-test-row]="cell.rowIndex"
       [attr.data-test-field]="cell.column.dataField"
     >
-      <ng-container  *transloco="let t; read: 'settings.settings'">
+      <ng-container *transloco="let t; read: 'settings.settings'">
         <dx-tag-box
-          [elementAttr]="{ id: 'contactEmailValueTagbox'}"
+          [elementAttr]="{ id: 'contactEmailValueTagbox' }"
           [dataSource]="cell.data.contactList"
           [acceptCustomValue]="true"
           [openOnFieldClick]="true"
@@ -25,10 +25,9 @@ import { AbstractControl, Validators } from '@angular/forms';
       </ng-container>
     </div>
   `,
-  standalone: false
+  standalone: false,
 })
 export class CorrespondenceContactsTemplateComponent {
-
   onSelectionChanged(event: any, cell) {
     if (event.removedItems.length) {
       cell.data.selectedContacts = cell.data.selectedContacts.filter((item) => item != event.removedItems[0]);
@@ -50,8 +49,11 @@ export class CorrespondenceContactsTemplateComponent {
   }
 
   validateEmails(emails: string) {
-    return (emails.split(',')
-      .map(email => Validators.email(<AbstractControl>{ value: email }))
-      .find(_ => _ !== null) === undefined);
+    return (
+      emails
+        .split(',')
+        .map((email) => Validators.email(<AbstractControl>{ value: email }))
+        .find((_) => _ !== null) === undefined
+    );
   }
 }

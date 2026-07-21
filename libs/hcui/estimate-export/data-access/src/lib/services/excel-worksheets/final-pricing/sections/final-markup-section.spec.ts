@@ -8,21 +8,18 @@ import { FinalMarkupSection } from './final-markup-section';
 describe('FinalMarkupSection', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, 
+      imports: [
+        HttpClientTestingModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        TranslocoLocaleModule
+        TranslocoLocaleModule,
       ],
-      providers: [
-        FinalMarkupSection,
-        TranslocoService,
-        provideTranslocoLocale(),
-      ],
+      providers: [FinalMarkupSection, TranslocoService, provideTranslocoLocale()],
     });
   });
 
@@ -63,7 +60,7 @@ describe('FinalMarkupSection', () => {
         finalTotalMarkup: { translatedHeader: 'estimateExport.finalPricing.finalTotalMarkup' },
         footerTax: { cellValue: '15%', translatedHeader: 'estimateExport.finalPricing.tax (%):' },
         footerOverhead: { cellValue: '23.57%', translatedHeader: 'estimateExport.finalPricing.overhead (%):' },
-        footerMarkup: { cellValue: '58.97%', translatedHeader: 'estimateExport.finalPricing.markup (%):' }
+        footerMarkup: { cellValue: '58.97%', translatedHeader: 'estimateExport.finalPricing.markup (%):' },
       });
     });
   });

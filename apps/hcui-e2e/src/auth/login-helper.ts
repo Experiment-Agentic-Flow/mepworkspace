@@ -1,5 +1,5 @@
-import { type Page } from "@playwright/test";
-import type { ILogin } from "../core/configuration/types";
+import { type Page } from '@playwright/test';
+import type { ILogin } from '../core/configuration/types';
 
 /**
  * Logs in to the application with the given login credentials.
@@ -34,26 +34,24 @@ export async function loginToSite(
 ): Promise<void> {
   const extraParams = login.additionalUrlQueryParams
     ?.map((p) => `${encodeURIComponent(p.name)}=${encodeURIComponent(p.value)}`)
-    .join("&");
+    .join('&');
 
-  const baseQuery = automationLogin ? "?automation=true" : "";
-  const separator = automationLogin ? "&" : "?";
-  const loginUrl =
-    `${baseUrl}/login${baseQuery}` +
-    (extraParams ? `${separator}${extraParams}` : "");
+  const baseQuery = automationLogin ? '?automation=true' : '';
+  const separator = automationLogin ? '&' : '?';
+  const loginUrl = `${baseUrl}/login${baseQuery}` + (extraParams ? `${separator}${extraParams}` : '');
 
   await page.goto(loginUrl);
 
   // Targets the desktop-visible Cognito form — the page renders both a mobile
   // and desktop form with identical IDs, so we scope to the visible container.
-  const formContainer = ".modal-content.background-customizable.modal-content-mobile.visible-md.visible-lg";
+  const formContainer = '.modal-content.background-customizable.modal-content-mobile.visible-md.visible-lg';
   const usernameField = page.locator(`${formContainer} #signInFormUsername`);
-  await usernameField.waitFor({ state: "visible", timeout: 30000 });
+  await usernameField.waitFor({ state: 'visible', timeout: 30000 });
 
   await usernameField.fill(login.userName);
   await page.locator(`${formContainer} #signInFormPassword`).fill(login.password);
   await page.locator(`${formContainer} .submitButton-customizable`).click();
 
   // Wait for the post-login landing page
-  await page.getByRole("button", { name: "Create Estimate" }).waitFor({ state: "visible", timeout: 60000 });
+  await page.getByRole('button', { name: 'Create Estimate' }).waitFor({ state: 'visible', timeout: 60000 });
 }

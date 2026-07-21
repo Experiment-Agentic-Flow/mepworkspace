@@ -14,7 +14,7 @@ export class RightClickMenuUpdater {
   private id = 0;
   private sysqueGaugeVariable = '';
   private releaseVersion = '';
-  private excludedVersions = [ '11.4', '11.4.1' ];
+  private excludedVersions = ['11.4', '11.4.1'];
 
   public menuItemsUpdate(
     item: Item,
@@ -109,8 +109,8 @@ export class RightClickMenuUpdater {
       } else {
         this.dockableForSelectedShapes(item, defaultCategory, selectedCategory);
       }
-      if(this.releaseVersion && !this.excludedVersions.includes(this.releaseVersion)) {
-        this.menuItems.push({ text: 'Report Issue' })
+      if (this.releaseVersion && !this.excludedVersions.includes(this.releaseVersion)) {
+        this.menuItems.push({ text: 'Report Issue' });
       }
     }
   }
@@ -137,7 +137,7 @@ export class RightClickMenuUpdater {
 
     if (this.takeOffItems.length > 0 && this.takeOffItems[0].text !== '') {
       const parentId = (this.id++).toString();
-      const subItems = this.takeOffItems.map(item => ({ ...item, parentId }));
+      const subItems = this.takeOffItems.map((item) => ({ ...item, parentId }));
       menuItems = [{ text: menuItemText, id: parentId, items: subItems }];
     } else {
       menuItems = [{ text: menuItemText }];
@@ -169,7 +169,7 @@ export class RightClickMenuUpdater {
     const [_, height, width] = this.sysqueGaugeVariable.split(',');
     const baseSize = `${width}x${height}`;
 
-    if (size.startsWith(baseSize+'x')) {
+    if (size.startsWith(baseSize + 'x')) {
       this.takeOffItems.push({ text: size });
     } else {
       if (item.fittingType === GlobalConstants.Cap) {

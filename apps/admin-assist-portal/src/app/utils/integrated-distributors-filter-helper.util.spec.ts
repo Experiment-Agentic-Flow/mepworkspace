@@ -1,23 +1,23 @@
-import { IntegratedDistributor } from "../models/admin-assist-service/responses/integrated-distributor.model";
-import { IntegratedDistributorsFilters } from "../models/admin-assist-service/responses/integrated-distributors-filter.model";
-import { IntegratedDistributorsFilterHelper } from "./integrated-distributors-filter-helper.util";
+import { IntegratedDistributor } from '../models/admin-assist-service/responses/integrated-distributor.model';
+import { IntegratedDistributorsFilters } from '../models/admin-assist-service/responses/integrated-distributors-filter.model';
+import { IntegratedDistributorsFilterHelper } from './integrated-distributors-filter-helper.util';
 
 describe('IntegratedDistributorsFilterHelper', () => {
   const mockDistributors = [
     {
       companyName: 'Central Supply',
-      companyId: 12345
+      companyId: 12345,
     } as IntegratedDistributor,
     {
       companyName: 'Global Parts',
       companyId: 67890,
-      isIntegratedForPricing: true
+      isIntegratedForPricing: true,
     } as IntegratedDistributor,
     {
       companyName: 'Industrial Tech',
       companyId: 54321,
-      itemConfigurationLastProcessedDateTimeUtc: '2026-04-01'
-    } as IntegratedDistributor
+      itemConfigurationLastProcessedDateTimeUtc: '2026-04-01',
+    } as IntegratedDistributor,
   ];
 
   describe('filter()', () => {
@@ -35,7 +35,10 @@ describe('IntegratedDistributorsFilterHelper', () => {
 
     it('should filter distributors by company name (case-insensitive)', () => {
       const filters: Partial<IntegratedDistributorsFilters> = { generalCompanyFilter: 'CENTRAL' };
-      const result = IntegratedDistributorsFilterHelper.filter(mockDistributors, filters as IntegratedDistributorsFilters);
+      const result = IntegratedDistributorsFilterHelper.filter(
+        mockDistributors,
+        filters as IntegratedDistributorsFilters
+      );
 
       expect(result.length).toBe(1);
       expect(result[0].companyName).toBe('Central Supply');
@@ -43,7 +46,10 @@ describe('IntegratedDistributorsFilterHelper', () => {
 
     it('should filter distributors by company ID', () => {
       const filters: Partial<IntegratedDistributorsFilters> = { generalCompanyFilter: '67890' };
-      const result = IntegratedDistributorsFilterHelper.filter(mockDistributors, filters as IntegratedDistributorsFilters);
+      const result = IntegratedDistributorsFilterHelper.filter(
+        mockDistributors,
+        filters as IntegratedDistributorsFilters
+      );
 
       expect(result.length).toBe(1);
       expect(result[0].companyName).toBe('Global Parts');
@@ -51,7 +57,10 @@ describe('IntegratedDistributorsFilterHelper', () => {
 
     it('should return distributors that match a partial company name', () => {
       const filters: Partial<IntegratedDistributorsFilters> = { generalCompanyFilter: 'tr' };
-      const result = IntegratedDistributorsFilterHelper.filter(mockDistributors, filters as IntegratedDistributorsFilters);
+      const result = IntegratedDistributorsFilterHelper.filter(
+        mockDistributors,
+        filters as IntegratedDistributorsFilters
+      );
 
       expect(result.length).toBe(2);
       expect(result).toContain(mockDistributors[0]);
@@ -60,7 +69,10 @@ describe('IntegratedDistributorsFilterHelper', () => {
 
     it('should handle whitespace in the filter term', () => {
       const filters: Partial<IntegratedDistributorsFilters> = { generalCompanyFilter: '  tech  ' };
-      const result = IntegratedDistributorsFilterHelper.filter(mockDistributors, filters as IntegratedDistributorsFilters);
+      const result = IntegratedDistributorsFilterHelper.filter(
+        mockDistributors,
+        filters as IntegratedDistributorsFilters
+      );
 
       expect(result.length).toBe(1);
       expect(result[0].companyName).toBe('Industrial Tech');
@@ -68,14 +80,20 @@ describe('IntegratedDistributorsFilterHelper', () => {
 
     it('should return an empty array if no matches are found', () => {
       const filters: Partial<IntegratedDistributorsFilters> = { generalCompanyFilter: 'NonExistent' };
-      const result = IntegratedDistributorsFilterHelper.filter(mockDistributors, filters as IntegratedDistributorsFilters);
+      const result = IntegratedDistributorsFilterHelper.filter(
+        mockDistributors,
+        filters as IntegratedDistributorsFilters
+      );
 
       expect(result.length).toBe(0);
     });
 
     it('should return all distributors if the companyFilter term is empty', () => {
       const filters: Partial<IntegratedDistributorsFilters> = { generalCompanyFilter: '' };
-      const result = IntegratedDistributorsFilterHelper.filter(mockDistributors, filters as IntegratedDistributorsFilters);
+      const result = IntegratedDistributorsFilterHelper.filter(
+        mockDistributors,
+        filters as IntegratedDistributorsFilters
+      );
 
       expect(result).toEqual(mockDistributors);
     });
@@ -85,7 +103,7 @@ describe('IntegratedDistributorsFilterHelper', () => {
         companyName: '',
         isIntegratedForPricing: null,
         directConnectUrl: undefined,
-        generalCompanyFilter: 'Global'
+        generalCompanyFilter: 'Global',
       } as any;
 
       const result = IntegratedDistributorsFilterHelper.filter(mockDistributors, filters);
@@ -122,8 +140,8 @@ describe('IntegratedDistributorsFilterHelper', () => {
       const filters = {
         itemConfigurationLastProcessedDateTimeUtc: {
           startDate: new Date('2026-03-01'),
-          endDate: new Date('2026-05-01')
-        }
+          endDate: new Date('2026-05-01'),
+        },
       } as any;
 
       const result = IntegratedDistributorsFilterHelper.filter(mockDistributors, filters);

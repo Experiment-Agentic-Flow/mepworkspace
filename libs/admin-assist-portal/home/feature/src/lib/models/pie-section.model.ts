@@ -1,4 +1,4 @@
-import { PieColorEnum } from "./pie-color.enum";
+import { PieColorEnum } from './pie-color.enum';
 
 export interface PieSection {
   label: string;

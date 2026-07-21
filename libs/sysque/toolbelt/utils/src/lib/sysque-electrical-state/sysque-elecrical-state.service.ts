@@ -11,7 +11,6 @@ import { SysqueElectricalState } from '../../../../feature/src/lib/models/sysque
 @Injectable({
   providedIn: 'root',
 })
-
 export class SysQueStateService {
   private electricalStateSubject: BehaviorSubject<SysqueElectricalState> = new BehaviorSubject<SysqueElectricalState>(
     this.loadStateFromLocalStorage()
@@ -67,7 +66,7 @@ export class SysQueStateService {
 
   public getManageDestState(): SysqueElectricalState {
     return { ...this.manageDestSubject.getValue() };
-  } 
+  }
 
   public getElectricalState(): SysqueElectricalState {
     return { ...this.electricalStateSubject.getValue() };

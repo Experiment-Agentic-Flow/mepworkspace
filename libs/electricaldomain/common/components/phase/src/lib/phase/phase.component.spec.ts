@@ -9,9 +9,7 @@ describe('PhaseComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [PhaseComponent],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(PhaseComponent);

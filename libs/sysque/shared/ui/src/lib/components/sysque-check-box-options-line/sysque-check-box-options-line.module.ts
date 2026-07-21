@@ -11,6 +11,6 @@ import { DxCheckBoxModule } from 'devextreme-angular';
   declarations: [SysqueCheckboxOptionsLineComponent],
   imports: [CommonModule, DxCheckBoxModule],
   exports: [SysqueCheckboxOptionsLineComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class SysqueCheckBoxOptionsLineModule {}

@@ -5,7 +5,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ElectricalSettingsComponent } from './electrical-settings.component';
 import { ElectricalSettingsInfo } from '../../../models/electrical-settings-model';
-import { ELECTRICAL_SETTINGS_FACADE_TOKEN, IElectricalSettingsFacade } from '../../../../../../data-access/src/lib/domain/facades-models/electrical-settings-facade-interface';
+import {
+  ELECTRICAL_SETTINGS_FACADE_TOKEN,
+  IElectricalSettingsFacade,
+} from '../../../../../../data-access/src/lib/domain/facades-models/electrical-settings-facade-interface';
 import { concat, of } from 'rxjs';
 import { ElectricalSettingsShortcutInformation } from '../../../models/electrical-settings-menu-info';
 import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
@@ -37,12 +40,12 @@ describe('ElectricalSettingsComponent', () => {
       value: {
         removeItem: jest.fn(),
         setItem: jest.fn(),
-        getItem: jest.fn()
+        getItem: jest.fn(),
       },
       writable: true,
     });
 
-    const dockedState = { 
+    const dockedState = {
       releaseVersion: '12.0.2',
     };
 
@@ -54,7 +57,7 @@ describe('ElectricalSettingsComponent', () => {
       closeWindow: jest.fn(),
       updateLocalStorage: jest.fn(),
       onWindowResize: jest.fn(),
-      getState: jest.fn().mockReturnValue(dockedState)
+      getState: jest.fn().mockReturnValue(dockedState),
     } as unknown as jest.Mocked<IElectricalSettingsFacade>;
 
     acrylicSurfaceService = {
@@ -66,20 +69,15 @@ describe('ElectricalSettingsComponent', () => {
         ElectricalSettingsComponent,
         MockComponent(DxButtonComponent),
         MockComponent(DxSelectBoxComponent),
-        MockComponent(DxTooltipComponent)
+        MockComponent(DxTooltipComponent),
       ],
-      imports: [
-        CommonModule,
-        FormsModule,
-        AlertModule,
-        SysqueFrameModule
-      ],
+      imports: [CommonModule, FormsModule, AlertModule, SysqueFrameModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
         { provide: ELECTRICAL_SETTINGS_FACADE_TOKEN, useValue: facade },
         { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService },
-        provideZoneChangeDetection()
-      ]
+        provideZoneChangeDetection(),
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ElectricalSettingsComponent);
@@ -122,7 +120,7 @@ describe('ElectricalSettingsComponent', () => {
     jest.spyOn(facade, 'getState').mockReturnValue(mockState);
     jest.spyOn(component, 'isVersionGreaterThan1201').mockReturnValue(false);
     component.isConduitRunSelectionVisible = false;
-    
+
     // Act
     const state = facade.getState();
     component.releaseVersion = state.releaseVersion;
@@ -146,12 +144,12 @@ describe('ElectricalSettingsComponent', () => {
 
     // Act & Assert
     expect(component.alert).toEqual(expectedAlert);
-  })
+  });
 
   it('should initialize component properties', () => {
     // Arrange
     const informations: ElectricalSettingsInformation = {
-      menuInfo: [ { optionMenu: 'test', modifiers: 't1', key1: 't2', key2: 't3' } ],
+      menuInfo: [{ optionMenu: 'test', modifiers: 't1', key1: 't2', key2: 't3' }],
       tooltips: false,
       worksharingNotification: false,
       editDeleteAddFitting: false,
@@ -159,7 +157,7 @@ describe('ElectricalSettingsComponent', () => {
       imageDescription: '',
       alternateDescription: '',
       isNominalSize: false,
-      connectSize: ''
+      connectSize: '',
     };
     const shortcuts: ElectricalSettingsShortcuts = {
       shortcutsKeyOne: [],
@@ -175,7 +173,7 @@ describe('ElectricalSettingsComponent', () => {
 
     // Assert
     expect(component.data.firstSlideName).toBe(GlobalConstants.KeyboardShortcuts);
-    expect(component.data.secondSlideName ).toBe(GlobalConstants.Preferences);
+    expect(component.data.secondSlideName).toBe(GlobalConstants.Preferences);
     expect(component.data.applyName).toBe(GlobalConstants.ApplyButton);
     expect(component.data.restoreName).toBe(GlobalConstants.RestoreDefaultsButton);
     expect(component.componentTitle).toBe(GlobalConstants.SysQueSettings);
@@ -190,9 +188,9 @@ describe('ElectricalSettingsComponent', () => {
     expect(component.optionsKeyOne).toEqual([GlobalConstants.NoValue]);
     expect(component.optionsKeyTwo).toEqual([GlobalConstants.NoValue]);
     expect(component.optionsKeyThree).toEqual([GlobalConstants.NoValue]);
-    expect(component.items).toEqual([ { optionMenu: 'test', modifiers: 't1', key1: 't2', key2: 't3' } ]);
-    expect(component.selectedValueMap).toEqual([ { optionMenu: 'test', modifiers: 't1', key1: 't2', key2: 't3' } ]);
-  })
+    expect(component.items).toEqual([{ optionMenu: 'test', modifiers: 't1', key1: 't2', key2: 't3' }]);
+    expect(component.selectedValueMap).toEqual([{ optionMenu: 'test', modifiers: 't1', key1: 't2', key2: 't3' }]);
+  });
 
   it('should set selectedModifier and return modifiers', () => {
     // Arrange
@@ -239,7 +237,7 @@ describe('ElectricalSettingsComponent', () => {
       optionMenu: 'TEST',
       modifiers: 't1',
       key1: 't2',
-      key2: 't3'
+      key2: 't3',
     };
     component.invalidElements = [{ element: 'test', message: 'lala' }];
 
@@ -256,7 +254,7 @@ describe('ElectricalSettingsComponent', () => {
       optionMenu: 'TEST1',
       modifiers: 't1',
       key1: 't2',
-      key2: 't3'
+      key2: 't3',
     };
     component.invalidElements = [{ element: 'test', message: 'lala' }];
 
@@ -316,7 +314,7 @@ describe('ElectricalSettingsComponent', () => {
     component.isEditDeleteAddFitting = false;
 
     // Act
-    component.onEditDeleteAddFittingClick( );
+    component.onEditDeleteAddFittingClick();
 
     // Assert
     expect(component.isEditDeleteAddFitting).toBeTruthy();
@@ -427,11 +425,11 @@ describe('ElectricalSettingsComponent', () => {
       optionMenu: 'test',
       modifiers: 't1',
       key1: 't2',
-      key2: 't3'
+      key2: 't3',
     };
     const key = 'modifiers';
     const event = { value: 'newValue' };
-    component.selectedValueMap = [ { optionMenu: 'test', modifiers: 'oldValue', key1: '', key2: '' } ];
+    component.selectedValueMap = [{ optionMenu: 'test', modifiers: 'oldValue', key1: '', key2: '' }];
 
     // Act
     component.onValueChanged(key, item, event);
@@ -441,7 +439,7 @@ describe('ElectricalSettingsComponent', () => {
       optionMenu: item.optionMenu,
       modifiers: event.value,
       key1: '',
-      key2: ''
+      key2: '',
     });
   });
 
@@ -451,11 +449,11 @@ describe('ElectricalSettingsComponent', () => {
       optionMenu: 'test',
       modifiers: 't1',
       key1: 't2',
-      key2: 't3'
+      key2: 't3',
     };
     const key = 'keyOne';
     const event = { value: 'newValue' };
-    component.selectedValueMap = [ { optionMenu: 'test', modifiers: '', key1: 'oldValue', key2: '' } ];
+    component.selectedValueMap = [{ optionMenu: 'test', modifiers: '', key1: 'oldValue', key2: '' }];
 
     // Act
     component.onValueChanged(key, item, event);
@@ -465,7 +463,7 @@ describe('ElectricalSettingsComponent', () => {
       optionMenu: item.optionMenu,
       modifiers: '',
       key1: event.value,
-      key2: ''
+      key2: '',
     });
   });
 
@@ -475,11 +473,11 @@ describe('ElectricalSettingsComponent', () => {
       optionMenu: 'test',
       modifiers: 't1',
       key1: 't2',
-      key2: 't3'
+      key2: 't3',
     };
     const key = 'keyTwo';
     const event = { value: 'newValue' };
-    component.selectedValueMap = [ { optionMenu: 'test' , modifiers: '', key1: '', key2: 'oldValue' } ];
+    component.selectedValueMap = [{ optionMenu: 'test', modifiers: '', key1: '', key2: 'oldValue' }];
 
     // Act
     component.onValueChanged(key, item, event);
@@ -489,7 +487,7 @@ describe('ElectricalSettingsComponent', () => {
       optionMenu: item.optionMenu,
       modifiers: '',
       key1: '',
-      key2: event.value
+      key2: event.value,
     });
   });
 
@@ -509,7 +507,7 @@ describe('ElectricalSettingsComponent', () => {
   it('should set the selected value map modifier with the default value', () => {
     // Arrange
     const item = { optionMenu: 'test', modifiers: 't1', key1: 't2', key2: 't3', defaultModifier: '' };
-    item.defaultModifier = 'test1'
+    item.defaultModifier = 'test1';
     component.selectedValueMap = [item];
 
     // Act
@@ -522,7 +520,7 @@ describe('ElectricalSettingsComponent', () => {
   it('should set the selected value map key1 with the default value', () => {
     // Arrange
     const item = { optionMenu: 'test', modifiers: 't1', key1: 't2', key2: 't3', defaultKey1: '' };
-    item.defaultKey1 = 'test2'
+    item.defaultKey1 = 'test2';
     component.selectedValueMap = [item];
 
     // Act
@@ -535,7 +533,7 @@ describe('ElectricalSettingsComponent', () => {
   it('should set the selected value map key2 with the default value', () => {
     // Arrange
     const item = { optionMenu: 'test', modifiers: 't1', key1: 't2', key2: 't3', defaultKey2: '' };
-    item.defaultKey2 = 'test3'
+    item.defaultKey2 = 'test3';
     component.selectedValueMap = [item];
 
     // Act
@@ -564,11 +562,11 @@ describe('ElectricalSettingsComponent', () => {
     const item = { optionMenu: 'test 1', modifiers: 't1', key1: 't2', key2: '' };
     component.invalidElements = [
       { element: 'test 1', message: GlobalConstants.KeyCombinationAlreadyAssigned },
-      { element: 'test 2', message: GlobalConstants.KeyCombinationAlreadyAssigned }
+      { element: 'test 2', message: GlobalConstants.KeyCombinationAlreadyAssigned },
     ];
     component.selectedValueMap = [
       { optionMenu: 'test 1', modifiers: 't1', key1: 't2', key2: '' },
-      { optionMenu: 'test 2', modifiers: 't1', key1: 't2', key2: '' }
+      { optionMenu: 'test 2', modifiers: 't1', key1: 't2', key2: '' },
     ];
     const key = GlobalConstants.KeyOne;
     const event = { value: 'newValue' };
@@ -586,12 +584,12 @@ describe('ElectricalSettingsComponent', () => {
     component.invalidElements = [
       { element: 'test 1', message: GlobalConstants.KeyCombinationAlreadyAssigned },
       { element: 'test 2', message: GlobalConstants.KeyCombinationAlreadyAssigned },
-      { element: 'test 3', message: GlobalConstants.KeyCombinationAlreadyAssigned }
+      { element: 'test 3', message: GlobalConstants.KeyCombinationAlreadyAssigned },
     ];
     component.selectedValueMap = [
       { optionMenu: 'test 1', modifiers: 't1', key1: 't2', key2: '' },
       { optionMenu: 'test 2', modifiers: 't1', key1: 't2', key2: '' },
-      { optionMenu: 'test 3', modifiers: 't1', key1: 't2', key2: '' }
+      { optionMenu: 'test 3', modifiers: 't1', key1: 't2', key2: '' },
     ];
     const key = GlobalConstants.KeyOne;
     const event = { value: 'newValue' };
@@ -662,15 +660,23 @@ describe('ElectricalSettingsComponent', () => {
     // Arrange
     const shortcuts: ElectricalSettingsStatusResult = {
       result: [
-        { settingName: 'Test 1', returnCodes: ElectricalSettingsReturnCodes.KeyCombinationAnotherApplication, applicationName: 'Test' },
-        { settingName: 'Test 2', returnCodes: ElectricalSettingsReturnCodes.KeyCombinationExistInRevit, applicationName: 'Test' }
-      ]
-    }
+        {
+          settingName: 'Test 1',
+          returnCodes: ElectricalSettingsReturnCodes.KeyCombinationAnotherApplication,
+          applicationName: 'Test',
+        },
+        {
+          settingName: 'Test 2',
+          returnCodes: ElectricalSettingsReturnCodes.KeyCombinationExistInRevit,
+          applicationName: 'Test',
+        },
+      ],
+    };
     const item = { optionMenu: 'test-lala', modifiers: 't1', key1: 't2', key2: 't3' };
     component.activeTab = 'Keyboard Shortcuts';
     component.selectedValueMap[item.modifiers] = item;
     jest.spyOn(facade, 'getInvalidShortcuts').mockReturnValue(concat(of({ result: [] }), of(shortcuts)));
-    
+
     // Act
     component.onApplyClick();
 
@@ -678,7 +684,10 @@ describe('ElectricalSettingsComponent', () => {
     expect(component.isRevertButtonClicked).toBeFalsy();
     expect(component.isApplyButtonClicked).toBeTruthy();
     expect(facade.getInvalidShortcuts).toHaveBeenCalled();
-    expect(component.invalidElements).toContainEqual({ element: 'Test 2', message: GlobalConstants.KeyCombinationExistInRevit });
+    expect(component.invalidElements).toContainEqual({
+      element: 'Test 2',
+      message: GlobalConstants.KeyCombinationExistInRevit,
+    });
   });
 
   it('should not have settings error code if activeTab is Keyboard Shortcuts', () => {
@@ -688,7 +697,7 @@ describe('ElectricalSettingsComponent', () => {
     component.selectedValueMap[item.modifiers] = item;
     jest.spyOn(facade, 'getInvalidShortcuts').mockReturnValue(concat(of({ result: [] }), of({ result: [] })));
     jest.spyOn(facade, 'onWindowResize');
-    
+
     // Act
     component.onApplyClick();
 
@@ -702,10 +711,10 @@ describe('ElectricalSettingsComponent', () => {
 
   it('should set option in invalidElements if duplicated shortcuts when apply changes in Keyboard Shortcuts', () => {
     // Arrange
-    component.activeTab = GlobalConstants.KeyboardShortcuts
-    component.selectedValueMap = [ 
-      { optionMenu: 'test 1', modifiers: 'k1', key1: 'k2', key2: '' } ,
-      { optionMenu: 'test 2', modifiers: 'k1', key1: 'k2', key2: '' }
+    component.activeTab = GlobalConstants.KeyboardShortcuts;
+    component.selectedValueMap = [
+      { optionMenu: 'test 1', modifiers: 'k1', key1: 'k2', key2: '' },
+      { optionMenu: 'test 2', modifiers: 'k1', key1: 'k2', key2: '' },
     ];
 
     // Act
@@ -714,91 +723,73 @@ describe('ElectricalSettingsComponent', () => {
     // Assert
     expect(component.invalidElements).toEqual([
       { element: 'test 1', message: GlobalConstants.KeyCombinationAlreadyAssigned },
-      { element: 'test 2', message: GlobalConstants.KeyCombinationAlreadyAssigned }
+      { element: 'test 2', message: GlobalConstants.KeyCombinationAlreadyAssigned },
     ]);
-  })
+  });
 
   it('should set option in invalidElements if modifier empty and key1/key2 not empty when apply changes in Keyboard Shortcuts', () => {
     // Arrange
     component.activeTab = GlobalConstants.KeyboardShortcuts;
-    component.selectedValueMap = [ 
-      { optionMenu: 'test', modifiers: '', key1: 'k2', key2: '' } 
-    ];
+    component.selectedValueMap = [{ optionMenu: 'test', modifiers: '', key1: 'k2', key2: '' }];
 
     // Act
-    
+
     component.onApplyClick();
 
     // Assert
     expect(component.invalidElements).toEqual([
-      { element: 'test', message: GlobalConstants.ModifierNotFound + 'test'}
+      { element: 'test', message: GlobalConstants.ModifierNotFound + 'test' },
     ]);
-  })
+  });
 
   it('should set option in invalidElements if key1 empty and modifier not empty when apply changes in Keyboard Shortcuts', () => {
     // Arrange
     component.activeTab = GlobalConstants.KeyboardShortcuts;
-    component.selectedValueMap = [ 
-      { optionMenu: 'test', modifiers: 'k1', key1: '', key2: '' } 
-    ];
+    component.selectedValueMap = [{ optionMenu: 'test', modifiers: 'k1', key1: '', key2: '' }];
 
     // Act
-    
+
     component.onApplyClick();
 
     // Assert
-    expect(component.invalidElements).toEqual([
-      { element: 'test', message: GlobalConstants.Key1NotFound + 'test'}
-    ]);
-  })
+    expect(component.invalidElements).toEqual([{ element: 'test', message: GlobalConstants.Key1NotFound + 'test' }]);
+  });
 
   it('should set option in invalidElements if modifier and key1 have the same values when apply changes in Keyboard Shortcuts', () => {
     // Arrange
     component.activeTab = GlobalConstants.KeyboardShortcuts;
-    component.selectedValueMap = [ 
-      { optionMenu: 'test', modifiers: 'k1', key1: 'k1', key2: '' } 
-    ];
+    component.selectedValueMap = [{ optionMenu: 'test', modifiers: 'k1', key1: 'k1', key2: '' }];
 
     // Act
     component.onApplyClick();
 
     // Assert
-    expect(component.invalidElements).toEqual([
-      { element: 'test', message: GlobalConstants.DuplicateModifiersKey1}
-    ]);
-  })
+    expect(component.invalidElements).toEqual([{ element: 'test', message: GlobalConstants.DuplicateModifiersKey1 }]);
+  });
 
   it('should set option in invalidElements if modifier and key2 have the same values when apply changes in Keyboard Shortcuts', () => {
     // Arrange
     component.activeTab = GlobalConstants.KeyboardShortcuts;
-    component.selectedValueMap = [ 
-      { optionMenu: 'test', modifiers: 'k1', key1: 'k2', key2: 'k1' } 
-    ];
+    component.selectedValueMap = [{ optionMenu: 'test', modifiers: 'k1', key1: 'k2', key2: 'k1' }];
 
     // Act
     component.onApplyClick();
 
     // Assert
-    expect(component.invalidElements).toEqual([
-      { element: 'test', message: GlobalConstants.DuplicateModifiersKey2}
-    ]);
-  })
+    expect(component.invalidElements).toEqual([{ element: 'test', message: GlobalConstants.DuplicateModifiersKey2 }]);
+  });
 
   it('should set option in invalidElements if key1 and key2 have the same values when apply changes in Keyboard Shortcuts', () => {
     // Arrange
     component.activeTab = GlobalConstants.KeyboardShortcuts;
-    component.selectedValueMap = [ 
-      { optionMenu: 'test', modifiers: 'k2', key1: 'k1', key2: 'k1' } 
-    ];
+    component.selectedValueMap = [{ optionMenu: 'test', modifiers: 'k2', key1: 'k1', key2: 'k1' }];
 
     // Act
     component.onApplyClick();
 
     // Assert
-    expect(component.invalidElements).toEqual([
-      { element: 'test', message: GlobalConstants.DuplicateKey1Key2}
-    ]);
-  })
+    expect(component.invalidElements).toEqual([{ element: 'test', message: GlobalConstants.DuplicateKey1Key2 }]);
+  });
 
   it('should set properties, build electricalSettingsChanges, and call applyPreferences if activeTab is not Keyboard Shortcuts', () => {
     // Arrange
@@ -844,7 +835,7 @@ describe('ElectricalSettingsComponent', () => {
 
     // Assert
     expect(component.selectedValueMap).toEqual([{ optionMenu: 'test-lala', modifiers: '', key1: '', key2: '' }]);
-    component.items.forEach(item => {
+    component.items.forEach((item) => {
       expect(item.modifiers).toBe('');
       expect(item.key1).toBe('');
       expect(item.key2).toBe('');

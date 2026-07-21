@@ -18,7 +18,7 @@ export class DesignationTakeoffSearchConfigFactoryService {
   getDesignationsSearchConfigs(): Observable<ContentSearchProviderConfig[]> {
     return this.workbenchAssembliesApi.getDesignationsSearchConfig().pipe(
       takeUntil(this.unsubscribe$),
-      map(config => [config])
+      map((config) => [config])
     );
   }
 

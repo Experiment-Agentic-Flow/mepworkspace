@@ -25,17 +25,11 @@ export class TrimbleContentExplorerSearchConfigFactory {
           const configs: Observable<ContentSearchProviderConfig>[] = [];
           if (isUKLicense) {
             configs.push(
-              this.topazComponentSearchConfigFactory.getSearchConfig(
-                TopazComponentProvider.UK,
-                LaborUnits.TrimbleLabor
-              )
+              this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.UK, LaborUnits.TrimbleLabor)
             );
           } else {
             configs.push(
-              this.topazComponentSearchConfigFactory.getSearchConfig(
-                TopazComponentProvider.NA,
-                LaborUnits.TrimbleLabor
-              )
+              this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.NA, LaborUnits.TrimbleLabor)
             );
           }
           return forkJoin(configs);

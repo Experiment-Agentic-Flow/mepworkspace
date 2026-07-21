@@ -3,7 +3,7 @@
  */
 
 export interface MenuItemProperties {
-    systemName: string;
-    categoryName: string;
-    itemName: string
+  systemName: string;
+  categoryName: string;
+  itemName: string;
 }

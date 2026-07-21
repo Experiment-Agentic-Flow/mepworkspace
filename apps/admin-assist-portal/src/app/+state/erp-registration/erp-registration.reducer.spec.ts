@@ -1,7 +1,12 @@
-import { DistributorErpRegistration } from "../../models/erp-registration-service/responses/distributor-erp-registration.model";
-import { PricingConfiguration } from "../../models/erp-registration-service/responses/pricing-configuration.model";
-import { LoadDistributorErpRegistration, LoadDistributorErpRegistrationFailure, LoadDistributorErpRegistrationNotFound, LoadDistributorErpRegistrationSuccess } from "./erp-registration.actions";
-import { erpRegistrationInitialState, erpRegistrationReducer, ErpRegistrationState } from "./erp-registration.reducer";
+import { DistributorErpRegistration } from '../../models/erp-registration-service/responses/distributor-erp-registration.model';
+import { PricingConfiguration } from '../../models/erp-registration-service/responses/pricing-configuration.model';
+import {
+  LoadDistributorErpRegistration,
+  LoadDistributorErpRegistrationFailure,
+  LoadDistributorErpRegistrationNotFound,
+  LoadDistributorErpRegistrationSuccess,
+} from './erp-registration.actions';
+import { erpRegistrationInitialState, erpRegistrationReducer, ErpRegistrationState } from './erp-registration.reducer';
 
 describe('ErpRegistrationReducer', () => {
   let mockDistributorErpRegistration = {
@@ -15,8 +20,8 @@ describe('ErpRegistrationReducer', () => {
       erpSystem: 'ERP1',
       pricingEnabled: true,
       pricingErpCode: 'PRC123',
-      pricingSource: 'Source1'
-    } as PricingConfiguration
+      pricingSource: 'Source1',
+    } as PricingConfiguration,
   } as DistributorErpRegistration;
 
   class FakeState implements ErpRegistrationState {
@@ -49,7 +54,7 @@ describe('ErpRegistrationReducer', () => {
 
     expect(newState.distributorErpRegistration).toEqual(null);
   });
-  
+
   it('should clear the distributorErpRegistration object in state if the LoadDistributorErpRegistrationFailure action is dispatched', () => {
     const fake = new FakeState();
     fake.distributorErpRegistration = mockDistributorErpRegistration;

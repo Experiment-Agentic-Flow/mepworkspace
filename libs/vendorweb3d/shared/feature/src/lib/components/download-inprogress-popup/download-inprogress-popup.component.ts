@@ -1,13 +1,13 @@
 import { Component, OnDestroy } from '@angular/core';
 import { PopupControlService } from '../../services/popup/popup-control.service';
-import {  PopupResponse, PopupType } from '@hcworkspace/vendorweb3d/shared/model';
+import { PopupResponse, PopupType } from '@hcworkspace/vendorweb3d/shared/model';
 import { Subject } from 'rxjs';
 
 @Component({
   selector: 'mep-download-inprogress-popup',
   templateUrl: './download-inprogress-popup.component.html',
   styleUrl: './download-inprogress-popup.component.scss',
-  standalone: false
+  standalone: false,
 })
 export class DownloadInProgressPopupComponent implements OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();

@@ -8,7 +8,6 @@ describe('SyncChangesComponent', () => {
   let fixture: ComponentFixture<SyncChangesComponent>;
 
   beforeEach(async () => {
-
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -16,13 +15,11 @@ describe('SyncChangesComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
-        })
+          },
+        }),
       ],
       declarations: [SyncChangesComponent],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 

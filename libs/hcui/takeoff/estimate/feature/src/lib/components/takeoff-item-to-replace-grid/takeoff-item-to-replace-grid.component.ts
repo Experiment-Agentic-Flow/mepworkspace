@@ -11,7 +11,7 @@ import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
   templateUrl: './takeoff-item-to-replace-grid.component.html',
   styleUrls: ['./takeoff-item-to-replace-grid.component.scss'],
   providers: [TakeoffItemToReplaceGridConfig, TakeoffItemToReplaceGridColumnDefinition],
-  standalone: false
+  standalone: false,
 })
 export class TakeoffItemToReplaceGridComponent implements OnInit {
   gridOptions: MEPGridOptions;
@@ -35,5 +35,4 @@ export class TakeoffItemToReplaceGridComponent implements OnInit {
     });
     this.gridOptions.dataSource = this.dataSource;
   }
-
 }

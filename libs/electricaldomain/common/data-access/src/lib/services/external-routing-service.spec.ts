@@ -65,5 +65,4 @@ describe('ExternalRoutingService', () => {
 
     expect(router.navigateByUrl).toHaveBeenCalledWith(route, { skipLocationChange: true });
   });
-
 });

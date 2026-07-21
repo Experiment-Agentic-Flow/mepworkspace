@@ -12,6 +12,7 @@ Identify every app and library that will fail to compile if an exported symbol i
 ## Trigger
 
 Execute this skill if **any** of the proposed changes modify exported symbols (functions, classes, interfaces, types, method signatures, constructor parameters) in:
+
 - Any library under `libs/shared/`
 - Any library whose dependents span more than one application or domain
 
@@ -36,6 +37,7 @@ Collect every app and lib that depends **directly or transitively** on the modif
 ### 2. Identify each changed exported symbol
 
 For every file in the shared lib being modified, list:
+
 - Exported function names whose signatures change (parameter types, return types, arity)
 - Exported interfaces / types whose shape changes (added/removed/renamed properties)
 - Exported class names whose public API changes (method signatures, constructor parameters)
@@ -52,6 +54,7 @@ Use `grep_search` (preferred) or `semantic_search` on each changed symbol name. 
 ### 4. Annotate each consumer file
 
 For each file identified in Step 3:
+
 - Tag with `⚠️ Breaking Change — update required`
 - Show the current usage (before) and the required update (after)
 - Note which app or lib the file belongs to
@@ -60,12 +63,13 @@ For each file identified in Step 3:
 
 Embed this table in the Technical Context under the heading `## Shared Library Impact`:
 
-| App / Library | Project Tag | File | Line | Symbol Used | Breaking Change |
-|---------------|-------------|------|------|-------------|-----------------|
-| `apps/hcui` | `domain:hcui` | `feature/.../component.ts` | ~42 | `changedMethod()` | Signature change — add new param |
-| `libs/shared/foo` | `type:util` | `src/index.ts` | ~5 | `ChangedInterface` | Property removed — update type |
+| App / Library     | Project Tag   | File                       | Line | Symbol Used        | Breaking Change                  |
+| ----------------- | ------------- | -------------------------- | ---- | ------------------ | -------------------------------- |
+| `apps/hcui`       | `domain:hcui` | `feature/.../component.ts` | ~42  | `changedMethod()`  | Signature change — add new param |
+| `libs/shared/foo` | `type:util`   | `src/index.ts`             | ~5   | `ChangedInterface` | Property removed — update type   |
 
 Add a confirmation line below the table:
+
 > "All downstream dependents enumerated via Nx workspace graph on `<date>`"
 
 ## Required CONTEXT declarations
@@ -89,6 +93,7 @@ A Technical Context with `Shared library modified: Yes` that is missing the `## 
 ## Fallback
 
 If `nx graph` and `nx-mcp-server/*` tools are unavailable:
+
 - Use `grep -r "<SymbolName>" apps/ libs/ --include="*.ts" -l` directly for each changed symbol.
 - Document the limitation: "Nx graph unavailable — consumer list derived from grep; may be incomplete."
 - Flag as Open Question for developer verification before implementation.

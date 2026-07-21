@@ -23,14 +23,12 @@ import { environment } from '../../../../../src/environments/environment';
   selector: 'app-bpm',
   templateUrl: './bpm.component.html',
   styleUrls: ['../features.scss'],
-  standalone: false
+  standalone: false,
 })
 export class BpmComponent implements OnInit {
-
-  constructor(private titleService: Title) { }
+  constructor(private titleService: Title) {}
 
   ngOnInit() {
     this.titleService.setTitle(environment.appName + ' for Building Parts Manufacturers');
   }
-
 }

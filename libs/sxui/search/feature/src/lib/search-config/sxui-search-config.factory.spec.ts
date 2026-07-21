@@ -11,7 +11,7 @@ describe('SxuiSearchConfigFactory ', () => {
   beforeEach(() => {
     const componentSearchConfigFactory = MockService(SxSearchConfigFactoryAdapter);
     const featureFlagsApi = MockService(FeatureFlagsApi, {
-      isUkLicenseFlag$: new BehaviorSubject(false)
+      isUkLicenseFlag$: new BehaviorSubject(false),
     });
 
     TestBed.configureTestingModule({

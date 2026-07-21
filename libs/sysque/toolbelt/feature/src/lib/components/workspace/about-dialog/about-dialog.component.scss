@@ -199,11 +199,11 @@
   line-height: 20px;
   font-family: $primary-font;
   color: var(--Light-Fill-Color-Text-Primary, rgba(0, 0, 0, 0.9));
-  text-align: right;  
+  text-align: right;
 }
 
 .label-text-link {
-  cursor:pointer;
+  cursor: pointer;
 }
 
 .text-wrapper {
@@ -292,7 +292,7 @@
 .text7 {
   text-decoration: underline;
   .label-text :hover .tooltip-text {
-    visibility: visible;   
+    visibility: visible;
   }
 }
 
@@ -408,7 +408,7 @@
   justify-content: right;
   align-items: flex-end;
   align-self: stretch;
-  background: $col_background_gray;  
+  background: $col_background_gray;
 }
 
 .done-button {

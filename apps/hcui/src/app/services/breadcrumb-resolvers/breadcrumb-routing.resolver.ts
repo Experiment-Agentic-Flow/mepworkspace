@@ -24,18 +24,19 @@ export class BreadcrumbRoutingResolver {
   }
 
   resolve(route: ActivatedRouteSnapshot) {
-    const result$ = combineLatest([
-      this.projectResolver.resolve(route),
-      this.estimateNameBreadCrumb.resolve(),
-    ]).pipe(
+    const result$ = combineLatest([this.projectResolver.resolve(route), this.estimateNameBreadCrumb.resolve()]).pipe(
       map(([projectBreadcrumb, estimateBreadcrumb]) => {
         this.breadcrumbsData = [];
         this.breadcrumbsData.push(...projectBreadcrumb, ...estimateBreadcrumb);
       }),
       switchMapTo(
-        this.translocoService.selectTranslate(route.data?.routeTranslationKey, {}, this.scopes.find(x => x.scope === route.data?.breadcrumbScopeName))
+        this.translocoService.selectTranslate(
+          route.data?.routeTranslationKey,
+          {},
+          this.scopes.find((x) => x.scope === route.data?.breadcrumbScopeName)
+        )
       ),
-      map(value => {
+      map((value) => {
         let lastBreadcrumb: BreadcrumbData = {
           name: value,
           path: route.routeConfig.path,

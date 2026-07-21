@@ -37,7 +37,7 @@ describe('OrchestrationFacade', () => {
         return of(expectedActionsWithFeatureFlag);
       }
       return EMPTY;
-    })
+    });
 
     const subject = TestBed.inject(OrchestrationFacade);
     const emits = [];

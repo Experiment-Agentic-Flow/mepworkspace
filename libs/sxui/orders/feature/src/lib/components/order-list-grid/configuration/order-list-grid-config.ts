@@ -1,14 +1,14 @@
-import { Injectable } from "@angular/core";
+import { Injectable } from '@angular/core';
 import { OrderListGridColumnDefinition } from './order-list-grid-column-definition';
 import { MEPGridOptions, createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoService } from "@jsverse/transloco";
+import { TranslocoService } from '@jsverse/transloco';
 
 @Injectable()
 export class OrderListGridConfig {
   constructor(
     public translocoService: TranslocoService,
     public columnDefinitions: OrderListGridColumnDefinition
-    ) { }
+  ) {}
 
   private allowedPageSizes: number[] = [25, 50, 100];
 
@@ -17,7 +17,7 @@ export class OrderListGridConfig {
       columns: this.getGridColumns(),
       paging: this.getPagingConfig(),
       pager: this.getPagerConfig(),
-      searchPanel: this.getSearchPanelConfig()
+      searchPanel: this.getSearchPanelConfig(),
     });
 
   private getGridColumns() {
@@ -32,7 +32,7 @@ export class OrderListGridConfig {
       this.columnDefinitions.totalOrderAmount,
       this.columnDefinitions.totalOfItems,
       this.columnDefinitions.erpSyncStatus,
-      this.columnDefinitions.status
+      this.columnDefinitions.status,
     ];
   }
 
@@ -40,23 +40,23 @@ export class OrderListGridConfig {
     return {
       enabled: true,
       pageIndex: 0,
-      pageSize: this.allowedPageSizes[0]
-    }
+      pageSize: this.allowedPageSizes[0],
+    };
   }
 
   private getPagerConfig() {
     return {
       allowedPageSizes: this.allowedPageSizes,
       showPageSizeSelector: true,
-      visible: true
-    }
+      visible: true,
+    };
   }
 
   private getSearchPanelConfig() {
-    return{
+    return {
       visible: true,
       width: 265,
       placeholder: `${this.translocoService.translate('orders.search')}`,
-    }
+    };
   }
 }

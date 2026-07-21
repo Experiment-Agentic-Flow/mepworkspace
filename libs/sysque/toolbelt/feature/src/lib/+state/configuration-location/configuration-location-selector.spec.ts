@@ -4,7 +4,6 @@ import * as configurationLocationReducer from './configuration-location-reducer'
 import { selectFolderPath } from './configuration-location-selector';
 import { ConfigurationLocationReturnCodes } from '../../models/configuration-location-return-codes';
 
-
 describe('Configuration Location Selectors', () => {
   let store: MockStore<configurationLocationReducer.ConfigurationLocationState>;
   let state: configurationLocationReducer.ConfigurationLocationState;
@@ -22,8 +21,8 @@ describe('Configuration Location Selectors', () => {
 
     store = TestBed.inject(MockStore);
     state = {
-        folderPath: 'test',
-        statusCode: ConfigurationLocationReturnCodes.Success
+      folderPath: 'test',
+      statusCode: ConfigurationLocationReturnCodes.Success,
     };
     store.setState(state);
   });

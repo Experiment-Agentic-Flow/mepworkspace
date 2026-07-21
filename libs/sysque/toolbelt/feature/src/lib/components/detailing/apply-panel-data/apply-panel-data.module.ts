@@ -25,6 +25,6 @@ const routes: Routes = [{ path: 'dialog/apply-panel-data-dialog', component: App
     RouterModule.forChild(routes),
   ],
   exports: [ApplyPanelDataComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class ApplyPanelDataModule {}
