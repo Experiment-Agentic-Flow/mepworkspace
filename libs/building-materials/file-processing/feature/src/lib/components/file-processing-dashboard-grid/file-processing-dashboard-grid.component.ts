@@ -23,6 +23,8 @@ import {
   FileJobStepName,
   FileMetadata,
   User,
+  UNASSIGNED_USER_ID,
+  UNASSIGNED_LABEL,
 } from '@hcworkspace/building-materials/file-processing/model';
 import { FileJobStatusIconPipe } from '../../pipes/file-job-status-icon.pipe';
 import { FileJobStatusClassPipe } from '../../pipes/file-job-status-class.pipe';
@@ -56,6 +58,7 @@ export class FileProcessingDashboardGridComponent {
   readonly fileJobStatusLabel = FILE_JOB_STATUS_LABEL;
   readonly fileJobStatusIcon = FILE_JOB_STATUS_ICON;
   readonly FileJobStatus = FileJobStatus;
+  readonly unassignedLabel = UNASSIGNED_LABEL;
 
   readonly fileJobPriorityIcon = FILE_JOB_PRIORITY_ICON;
   readonly FileJobPriority = FileJobPriority;
@@ -140,7 +143,7 @@ export class FileProcessingDashboardGridComponent {
     }
     this.metadataChange.emit({
       fileId: file.fileId,
-      changes: { assignedToUserId: nextId ?? '00000000-0000-0000-0000-000000000000' },
+      changes: { assignedToUserId: nextId ?? UNASSIGNED_USER_ID },
     });
   }
 
@@ -148,7 +151,7 @@ export class FileProcessingDashboardGridComponent {
     if (typeof user === 'string') {
       return user;
     }
-    return user ? `${user.firstName} ${user.lastName}` : 'Unassigned';
+    return user ? `${user.firstName} ${user.lastName}` : UNASSIGNED_LABEL;
   }
 
   getUserByName(fullName: string | null): User | null {
