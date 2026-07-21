@@ -51,7 +51,7 @@
       "conduitTrunkingMaterialValue": "Conduit / Trunking",
       "depthOfLay": "Depth of Lay (m)",
       "biccThermalResistivity": "BICC",
-            "groundThermalResistivity": "Ground",
+      "groundThermalResistivity": "Ground",
       "isInGroundDisplay": "Temp Mode",
       "temperature": "Temp (°C)",
       "earthFaultValue": "Earth Fault Disconnection Limit",

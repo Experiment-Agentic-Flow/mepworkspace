@@ -51,7 +51,7 @@
       "conduitTrunkingMaterialValue": "Buis / Kabelgoot",
       "depthOfLay": "Diepte van ligging (m)",
       "biccThermalResistivity": "BICC",
-            "groundThermalResistivity": "Grond",
+      "groundThermalResistivity": "Grond",
       "isInGroundDisplay": "Temperatuurmodus",
       "temperature": "Temperatuur (°C)",
       "earthFaultValue": "Grenswaarde voor afschakeling wegens aardlekstroom",

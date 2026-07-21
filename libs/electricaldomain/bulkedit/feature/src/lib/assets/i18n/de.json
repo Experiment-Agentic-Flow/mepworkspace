@@ -51,7 +51,7 @@
       "conduitTrunkingMaterialValue": "Leerrohr / Kabelkanal",
       "depthOfLay": "Verlegetiefe (m)",
       "biccThermalResistivity": "BICC",
-            "groundThermalResistivity": "Boden",
+      "groundThermalResistivity": "Boden",
       "isInGroundDisplay": "Temperaturmodus",
       "temperature": "Temperatur (°C)",
       "earthFaultValue": "Grenzwert für Abschaltung bei Erdschluss",
