@@ -206,6 +206,17 @@
   justify-content: space-between;
   height: 100%;
 
+  modus-wc-tooltip,
+  > .value-tag {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  modus-wc-icon {
+    flex-shrink: 0;
+  }
+
   ::ng-deep modus-wc-icon .arrow-icon {
     font-size: $font-size-18;
   }
