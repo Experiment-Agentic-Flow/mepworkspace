@@ -1,5 +1,4 @@
 output: false
-color: true
 pre-commit:
   commands:
     large-file-guard:
