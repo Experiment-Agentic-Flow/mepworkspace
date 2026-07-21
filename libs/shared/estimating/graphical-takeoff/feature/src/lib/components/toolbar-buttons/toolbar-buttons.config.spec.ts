@@ -831,6 +831,16 @@ describe('ToolbarButtonsConfig', () => {
       expect(autocountApi.toggleListingResults).not.toHaveBeenCalled();
     });
 
+    it('should open listing results when clicked during auto-count review', () => {
+      autocountActiveContext.set({ type: AutocountContextType.NotifyingAutomatedFound } as AutocountContext);
+
+      const config = TestBed.inject(ToolbarButtonsConfig);
+      config.autoCount.onClick();
+
+      expect(autocountApi.toggleListingResults).toHaveBeenCalled();
+      expect(sharedGraphicalTakeoffFacade.toggleRightCanvasPanel).not.toHaveBeenCalled();
+    });
+
     it('should be active when activeContext is ListingResults', async () => {
       jest.spyOn(autocountApi, 'activeContext$', 'get').mockReturnValue(
         of({
