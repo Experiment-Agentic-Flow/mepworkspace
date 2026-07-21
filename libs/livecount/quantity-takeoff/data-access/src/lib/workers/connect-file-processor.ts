@@ -769,7 +769,7 @@ export class ConnectFileProcessor {
 
       // Exclude non-geometric elements (grids, annotations, etc.) that lack physical dimensions
       if (ifcClassName && EXCLUDED_NON_GEOMETRIC_IFC_CLASSES.has(ifcClassName)) {
-        return result;
+        continue;
       }
 
       const matchedTypes = this.getMatchingItemTypes(ifcClassName, ifcClassToItemTypesMap, selectedItemTypes);
