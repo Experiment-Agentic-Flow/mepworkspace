@@ -1436,21 +1436,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       localChanges['cpcDisplayName'] = newData.cpc.displayableCpc;
     }
 
-    // Capture the original cable row up front
-    const originalCable = this.bulkCablesSignal().find((c) => c.id === cableId);
-
-    // Soil Thermal Resistivity - Primary Row Local Changes
-    const editedThermalResistivity = 'biccThermalResistivity' in newData
-      ? newData.biccThermalResistivity
-      : ('groundThermalResistivity' in newData ? newData.groundThermalResistivity : undefined);
-
-    if (editedThermalResistivity !== undefined) {
-      localChanges['inGroundProperties'] = {
-        ...originalCable?.inGroundProperties,
-        soilThermalResistivity: editedThermalResistivity,
-      };
-    }
-
     // Step 1. Optimistic local update so the grid reflects the change immediately
     if (Object.keys(localChanges).length > 0) {
       this.bulkEditFacade.updateBulkCableRow(cableId, localChanges);
@@ -1465,6 +1450,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
     if (!changedFieldToAvoidForBatchUpdate) {
       // Capture the ORIGINAL cable BEFORE any update
       // This is the pre-edit ViewCable that the backend expects in the request body.
+      const originalCable = this.bulkCablesSignal().find((c) => c.id === cableId);
       preEditViewCable = this.stripDisplayProperties(originalCable);
     }
 
@@ -1520,6 +1506,9 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
     }
 
     // Soil Thermal Resistivity
+    const editedThermalResistivity = 'biccThermalResistivity' in newData
+      ? newData.biccThermalResistivity
+      : ('groundThermalResistivity' in newData ? newData.groundThermalResistivity : undefined);
     if (editedThermalResistivity !== undefined) {
       patch.inGroundProperties = { ...patch.inGroundProperties, soilThermalResistivity: editedThermalResistivity };
     }
