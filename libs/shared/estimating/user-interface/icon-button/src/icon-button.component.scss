@@ -40,6 +40,11 @@ button {
     line-height: var(--size);
   }
 
+  > i.modus-icons {
+    font-size: var(--modus-icon-size);
+    line-height: var(--size);
+  }
+
   &.selected {
     // define .selected style before :hover etc. to ensure :hover etc. styles take precedence
     background: var(--selected-bg);
