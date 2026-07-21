@@ -2038,7 +2038,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
           : originalCable?.complianceRules,
       deratingOverrides: originalCable?.deratingOverrides,
       inGroundProperties: (rowData['depthOfLay'] != null
-        || rowData['soilThermalResistivityValue'] != null
         || rowData['biccThermalResistivity'] != null
         || rowData['groundThermalResistivity'] != null)
         ? {
@@ -2046,10 +2045,9 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
           // Conditional spread: if rowData['depthOfLay'] is set, spread { depthOfLay } into the object;
           // otherwise "&&"" short-circuits to false and spreading false is a no-op.
           ...(rowData['depthOfLay'] != null && { depthOfLay: rowData['depthOfLay'] }),
-          ...((rowData['biccThermalResistivity'] != null || rowData['groundThermalResistivity'] != null || rowData['soilThermalResistivityValue'] != null) && {
+          ...((rowData['biccThermalResistivity'] != null || rowData['groundThermalResistivity'] != null) && {
             soilThermalResistivity: rowData['biccThermalResistivity']
               ?? rowData['groundThermalResistivity']
-              ?? rowData['soilThermalResistivityValue']
           }),
         }
         : originalCable?.inGroundProperties,
