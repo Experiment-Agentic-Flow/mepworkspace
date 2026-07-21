@@ -5,10 +5,19 @@ import { Input, OnDestroy } from '@angular/core';
 import { OrderListGridColumnDefinition } from './configuration/order-list-grid-column-definition';
 import { OrderListGridConfig } from './configuration/order-list-grid-config';
 import { Component, OnInit } from '@angular/core';
-import { defaultMEPGridOptions, MEPGridComponent, MEPGridOptions, MEPToolbarOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import {
+  defaultMEPGridOptions,
+  MEPGridComponent,
+  MEPGridOptions,
+  MEPToolbarOptions,
+} from '@hcworkspace/shared/user-interface/mep-grid';
 import { Subject } from 'rxjs';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
-import { defaultCustomHtmlToolbarItem, defaultLabelToolbarItem, defaultLinkWithImageToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import {
+  defaultCustomHtmlToolbarItem,
+  defaultLabelToolbarItem,
+  defaultLinkWithImageToolbarItem,
+} from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { Router } from '@angular/router';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { filter, skip, takeUntil } from 'rxjs/operators';
@@ -18,7 +27,7 @@ import { filter, skip, takeUntil } from 'rxjs/operators';
   templateUrl: './order-list-grid.component.html',
   styleUrls: ['./order-list-grid.component.scss'],
   providers: [OrderListGridConfig, OrderListGridColumnDefinition],
-  standalone: false
+  standalone: false,
 })
 export class OrderListGridComponent implements OnInit, OnDestroy, OnChanges {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
@@ -72,7 +81,7 @@ export class OrderListGridComponent implements OnInit, OnDestroy, OnChanges {
           id: 'quotesAndOrdersGridTitle',
           text: this.translocoService.translate('orders.orderListGrid.title'),
           location: 'before',
-          visible: !this.defaultConfiguration
+          visible: !this.defaultConfiguration,
         },
         {
           ...defaultCustomHtmlToolbarItem,
@@ -101,10 +110,10 @@ export class OrderListGridComponent implements OnInit, OnDestroy, OnChanges {
             let previousRoute = { route: route };
 
             sessionStorage.setItem('previousRoute', JSON.stringify(previousRoute));
-          }
-        }
-      ]
-    } as MEPToolbarOptions
+          },
+        },
+      ],
+    } as MEPToolbarOptions;
   }
 
   removeProjectNameColumn(): void {
@@ -118,7 +127,7 @@ export class OrderListGridComponent implements OnInit, OnDestroy, OnChanges {
   setupDataSource(): void {
     this.isLoading = true;
     this.ordersFacade.orderSummaries$.pipe(takeUntil(this.unsubscribe$)).subscribe((response) => {
-      if(response === undefined || response.items?.length === 0) {
+      if (response === undefined || response.items?.length === 0) {
         this.gridOptions.noDataText = `${this.translocoService.translate('orders.orderListGrid.noData')}`;
         this.isLoading = false;
       } else {
@@ -126,7 +135,7 @@ export class OrderListGridComponent implements OnInit, OnDestroy, OnChanges {
         this.totalOrders = response.totalOrders;
         this.totalQuotes = response.totalQuotes;
 
-        if(response.pageNumber === response.totalPages) {
+        if (response.pageNumber === response.totalPages) {
           this.isLoading = false;
         }
       }

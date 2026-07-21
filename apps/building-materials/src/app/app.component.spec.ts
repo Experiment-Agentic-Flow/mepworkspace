@@ -149,15 +149,13 @@ describe('AppComponent', () => {
     it('should decode token and set userCard (avatarSrc undefined when picture contains default_profile)', () => {
       (jwt_decode as jest.Mock).mockReturnValue({
         picture: 'https://example.com/default_profile.png',
-        email: ['user@example.com'],
-        name: 'John Doe',
       });
 
       const fixture = TestBed.createComponent(AppComponent);
       const app = fixture.componentInstance;
 
       app.ngOnInit();
-      sessionTokenSubject.next({ jwt: 'token.jwt' } as any);
+      sessionTokenSubject.next({ jwt: 'token.jwt', email: 'user@example.com', name: 'John Doe' } as any);
 
       expect(jwt_decode).toHaveBeenCalled();
       expect(app.userCard).toEqual({
@@ -171,15 +169,13 @@ describe('AppComponent', () => {
     it('should set avatarSrc when picture does NOT contain default_profile', () => {
       (jwt_decode as jest.Mock).mockReturnValue({
         picture: 'https://example.com/avatar.png',
-        email: ['user@example.com'],
-        name: 'Jane Doe',
       });
 
       const fixture = TestBed.createComponent(AppComponent);
       const app = fixture.componentInstance;
 
       app.ngOnInit();
-      sessionTokenSubject.next({ jwt: 'token.jwt' } as any);
+      sessionTokenSubject.next({ jwt: 'token.jwt', email: 'user@example.com', name: 'Jane Doe' } as any);
 
       expect(app.userCard.avatarSrc).toBe('https://example.com/avatar.png');
       expect(app.userCard.email).toBe('user@example.com');

@@ -15,17 +15,13 @@ class MockFullNamePipe implements PipeTransform {
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
-    <dxi-data-grid-column
-      dataField="users"
-      caption="User"
-      cellTemplate="userNameTemplate"
-    ></dxi-data-grid-column>
+    <dxi-data-grid-column dataField="users" caption="User" cellTemplate="userNameTemplate"></dxi-data-grid-column>
     <mep-user-name-cell-template
       [extensionMethods]="extensionMethods"
       [isGroupingApplied]="isGroupingApplied"
     ></mep-user-name-cell-template>
   </dx-data-grid>`,
-  standalone: false
+  standalone: false,
 })
 class WrapperComponent {
   dataSource = [
@@ -36,9 +32,9 @@ class WrapperComponent {
           userStatus: 'Active',
           emailAddress: 'vlad_dancu@trimble.com',
           firstName: 'Vlad',
-          lastName: 'Dancu'
-        }
-      ] as User[]
+          lastName: 'Dancu',
+        },
+      ] as User[],
     } as CompanySummary,
   ];
   extensionMethods: MEPExtensionMethods;
@@ -46,15 +42,13 @@ class WrapperComponent {
 }
 
 describe('UserNameCellTemplateComponent', () => {
-  beforeEach(
-    waitForAsync(() => {
-      TestBed.configureTestingModule({
-        imports: [DxDataGridModule, DxTemplateModule, MockFullNamePipe],
-        declarations: [WrapperComponent, UserNameCellTemplateComponent],
-        schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA]
-      }).compileComponents();
-    })
-  );
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      imports: [DxDataGridModule, DxTemplateModule, MockFullNamePipe],
+      declarations: [WrapperComponent, UserNameCellTemplateComponent],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA],
+    }).compileComponents();
+  }));
 
   it('should create', () => {
     const fixture = TestBed.createComponent(WrapperComponent);
@@ -83,19 +77,19 @@ describe('UserNameCellTemplateComponent', () => {
     expect(userNameSpan).toBeTruthy();
     expect(userNameSpan.textContent).toEqual('Fake Full Name');
   }));
-  
+
   it('should handle no users gracefully', fakeAsync(() => {
     const fixture = TestBed.createComponent(WrapperComponent);
-    const component = fixture.componentInstance;  
+    const component = fixture.componentInstance;
     component.dataSource[0].users = [];
 
     fixture.detectChanges();
-    tick(100);  
-    
+    tick(100);
+
     const userNameSpan = fixture.debugElement.nativeElement.querySelector('#userName0') as HTMLSpanElement;
     expect(userNameSpan).toBeNull();
   }));
-    
+
   it('should not display dropdown when only one user is present', fakeAsync(() => {
     const fixture = TestBed.createComponent(WrapperComponent);
     fixture.detectChanges();
@@ -104,20 +98,18 @@ describe('UserNameCellTemplateComponent', () => {
     const dropdownMenu = fixture.debugElement.nativeElement.querySelector('modus-wc-dropdown-menu') as HTMLElement;
     expect(dropdownMenu).toBeNull();
   }));
-  
+
   it('should display dropdown when multiple users are present', fakeAsync(() => {
     const fixture = TestBed.createComponent(WrapperComponent);
     const component = fixture.componentInstance;
 
-    component.dataSource[0].users.push(
-      {
-        tsoUserId: 2,
-        userStatus: 'Active',
-        emailAddress: 'test@gmail.com',
-        firstName: 'Test',
-        lastName: 'User'
-      }
-    );
+    component.dataSource[0].users.push({
+      tsoUserId: 2,
+      userStatus: 'Active',
+      emailAddress: 'test@gmail.com',
+      firstName: 'Test',
+      lastName: 'User',
+    });
 
     fixture.detectChanges();
     tick(100);

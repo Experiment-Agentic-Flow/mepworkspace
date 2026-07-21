@@ -13,7 +13,7 @@ describe('EditSubtotalComponent', () => {
   let component: EditSubtotalComponent;
   let fixture: ComponentFixture<EditSubtotalComponent>;
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -21,14 +21,12 @@ describe('EditSubtotalComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
-        UiCommonModule
+        UiCommonModule,
       ],
       declarations: [EditSubtotalComponent],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 
@@ -39,7 +37,8 @@ describe('EditSubtotalComponent', () => {
   });
 
   describe('component creation', () => {
-    it('should create', () => { // COVERAGE_ONLY
+    it('should create', () => {
+      // COVERAGE_ONLY
       const subtotal = new TotalsPageEditItem();
       subtotal.totalsPageItem.id = '1';
       subtotal.totalsPageItem.name = 'name';
@@ -53,7 +52,7 @@ describe('EditSubtotalComponent', () => {
       component.ngOnChanges({
         totalsPageItemList: new SimpleChange(null, component.totalsPageItemList, null),
         focusByFieldName: new SimpleChange(null, component.focusByFieldName, null),
-        subtotalToEdit: new SimpleChange(null, component.subtotal, null)
+        subtotalToEdit: new SimpleChange(null, component.subtotal, null),
       });
       fixture.detectChanges();
 
@@ -67,7 +66,12 @@ describe('EditSubtotalComponent', () => {
       component.setTotalsPageItemApplyList([markup]);
       component.initializeApplyTo(subtotal.totalsPageItem.id);
 
-      [TotalsPageItemType.NetCosts, TotalsPageItemType.GrandTotal, TotalsPageItemType.Subtotal, TotalsPageItemType.Spacer].forEach(type => {
+      [
+        TotalsPageItemType.NetCosts,
+        TotalsPageItemType.GrandTotal,
+        TotalsPageItemType.Subtotal,
+        TotalsPageItemType.Spacer,
+      ].forEach((type) => {
         component.subtotal.totalsPageItem.type = type;
         expect(component.titleLabel).toBeDefined();
       });
@@ -75,7 +79,7 @@ describe('EditSubtotalComponent', () => {
       component.ngOnChanges({
         totalsPageItemList: new SimpleChange(null, undefined, null),
         focusByFieldName: new SimpleChange(null, undefined, null),
-        subtotalToEdit: new SimpleChange(null, undefined, null)
+        subtotalToEdit: new SimpleChange(null, undefined, null),
       });
     });
   });
@@ -89,15 +93,18 @@ describe('EditSubtotalComponent', () => {
       component.subtotal.totalsPageItem.name = 'old name';
       const spy = jest.spyOn(component.fieldChanged, 'emit');
       component.onNameChange();
-      expect(spy).toHaveBeenCalledWith(expect.objectContaining({
-        id: 'test-id',
-        fieldName: 'name',
-        oldValue: 'old name',
-        newValue: 'Subtotal 1'
-      }));
+      expect(spy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          id: 'test-id',
+          fieldName: 'name',
+          oldValue: 'old name',
+          newValue: 'Subtotal 1',
+        })
+      );
     });
 
-    it('Else part for Changes on name', () => { // COVERAGE_ONLY
+    it('Else part for Changes on name', () => {
+      // COVERAGE_ONLY
       component.subtotal.totalsPageItem.name = 'old name';
       component.subtotalNameLogic = new TextInputLogic();
       component.subtotalNameLogic.errorCode = 'error';
@@ -111,7 +118,7 @@ describe('EditSubtotalComponent', () => {
   describe('onSubtotalApplyToSelected', () => {
     it('should set apply-to value, clear error, and emit fieldChanged when suggestion is selected', () => {
       const dummyItems: TotalsPageItem[] = [
-        new TotalsPageItem('estimate', 'subtotal3', 'Total', TotalsPageItemType.Subtotal, 0, 0, ['subtotal'])
+        new TotalsPageItem('estimate', 'subtotal3', 'Total', TotalsPageItemType.Subtotal, 0, 0, ['subtotal']),
       ];
       const selection = new SuggestionSelection();
       selection.suggestion = new NameSearchType<TotalsPageItem>(dummyItems[0]);
@@ -122,10 +129,12 @@ describe('EditSubtotalComponent', () => {
 
       expect(component.subtotalApplyToLogic.hasError).toBeFalsy();
       expect(component.subtotalApplyToLogic.value).toBe('Total');
-      expect(fieldChangedSpy).toHaveBeenCalledWith(expect.objectContaining({
-        fieldName: 'applyToMarkupsAndTotals',
-        newValue: ['subtotal3']
-      }));
+      expect(fieldChangedSpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          fieldName: 'applyToMarkupsAndTotals',
+          newValue: ['subtotal3'],
+        })
+      );
     });
   });
 
@@ -171,7 +180,7 @@ describe('EditSubtotalComponent', () => {
       // expect(component.subtotalNameLogic.errorCode).toBe('fieldMustBeFewerChars');
 
       const subtotal = new TotalsPageEditItem();
-      subtotal.totalsPageItem.id = '2'
+      subtotal.totalsPageItem.id = '2';
       subtotal.totalsPageItem.name = 'name1';
       component.totalsPageItemList = [];
       component.totalsPageItemList.push(subtotal);
@@ -195,7 +204,9 @@ describe('EditSubtotalComponent', () => {
         'very Large value to test Name validation abcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcddsdsdsd';
       component.validateSubtotalNameKey();
       expect(component.subtotalNameLogic.errorCode).toBe('fieldMustBeFewerChars');
-      expect(component.subtotalNameLogic.errorArgs).toEqual(expect.objectContaining({ maxLength: component.subtotalNameMax }));
+      expect(component.subtotalNameLogic.errorArgs).toEqual(
+        expect.objectContaining({ maxLength: component.subtotalNameMax })
+      );
     });
   });
 
@@ -251,7 +262,11 @@ describe('EditSubtotalComponent', () => {
       expect(component.subtotalNameLogic.value).toBe('subtotal');
 
       item.totalsPageItem.compoundingSubtotal = false;
-      undoRedoStack.entryUndone.emit({ id: item.totalsPageItem.id, fieldName: 'compoundingSubtotal', method: ChangeMethod.Undo });
+      undoRedoStack.entryUndone.emit({
+        id: item.totalsPageItem.id,
+        fieldName: 'compoundingSubtotal',
+        method: ChangeMethod.Undo,
+      });
       expect(component.compoundingSelected).toBe(false);
     });
   });

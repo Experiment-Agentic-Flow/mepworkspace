@@ -5,18 +5,19 @@ import { CrudServiceStub, ModalUrlService } from '@hcworkspace/ecui/utils-common
 import {
   ProjectService,
   ProjectArchitectService,
-  ProjectClientService
+  ProjectClientService,
 } from '@hcworkspace/ecui/shared/projects/data-access';
 
 describe('SharedProjectsFeatureModule', () => {
-  beforeEach(async() => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [SharedProjectsFeatureModule]
+      imports: [SharedProjectsFeatureModule],
     }).compileComponents();
   });
 
   describe('constructor', () => {
-    it('should create', () => { // COVERAGE_ONLY
+    it('should create', () => {
+      // COVERAGE_ONLY
       expect(new SharedProjectsFeatureModule(new ModalUrlService())).toBeDefined();
     });
   });
@@ -29,25 +30,25 @@ describe('SharedProjectsFeatureModule', () => {
 // Use instances
 export class ProjectServiceStub extends CrudServiceStub {
   static provide() {
-    return { provide: ProjectService, useFactory: () => new ProjectServiceStub() }
+    return { provide: ProjectService, useFactory: () => new ProjectServiceStub() };
   }
   getDeleted() {
-    return of([])
+    return of([]);
   }
   getConfigAndProjects() {
-    return of({item1: {isDisabled: false}, item2: []})
+    return of({ item1: { isDisabled: false }, item2: [] });
   }
   getThumbnail(id: string) {
-    return of({size: 0, type: 'image/png'})
+    return of({ size: 0, type: 'image/png' });
   }
 }
 export class ProjectArchitectServiceStub extends CrudServiceStub {
   static provide() {
-    return { provide: ProjectArchitectService, useFactory: () => new ProjectArchitectServiceStub() }
+    return { provide: ProjectArchitectService, useFactory: () => new ProjectArchitectServiceStub() };
   }
 }
 export class ProjectClientServiceStub extends CrudServiceStub {
   static provide() {
-    return { provide: ProjectClientService, useFactory: () => new ProjectClientServiceStub() }
+    return { provide: ProjectClientService, useFactory: () => new ProjectClientServiceStub() };
   }
 }

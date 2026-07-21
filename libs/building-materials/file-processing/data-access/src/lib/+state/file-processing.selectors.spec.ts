@@ -698,9 +698,7 @@ describe('FileProcessing Selectors', () => {
     });
 
     it('should return the original calculations', () => {
-      const originalCalcs = [
-        { targetField: 'UPC', dataType: 'String', formula: 'CONCAT(A, B)', sourceFields: [] },
-      ];
+      const originalCalcs = [{ targetField: 'UPC', dataType: 'String', formula: 'CONCAT(A, B)', sourceFields: [] }];
       const stateWithCalcs: FileProcessingPartialState = {
         fileProcessing: { ...state.fileProcessing, originalCalculations: originalCalcs },
       };

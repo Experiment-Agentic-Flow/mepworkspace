@@ -12,7 +12,7 @@ import { DxTemplateModule } from 'devextreme-angular/core';
       [attr.data-test-field]="cell.column.dataField"
       class="right-align"
     >
-    {{ formatDimension(cell.data[cell.column.dataField]) }}
+      {{ formatDimension(cell.data[cell.column.dataField]) }}
     </div>
   `,
   standalone: true,
@@ -28,5 +28,5 @@ export class DimensionCellTemplateComponent extends BaseCellTemplateComponent {
 
   formatDimension = (value) => {
     return this.unitConversionService.convertToLocaleNumberFormat(value, MeasurementType.Length);
-  }
+  };
 }

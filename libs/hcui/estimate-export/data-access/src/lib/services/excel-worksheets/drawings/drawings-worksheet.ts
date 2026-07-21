@@ -7,11 +7,8 @@ import { Injectable } from '@angular/core';
 
 @Injectable()
 export class DrawingsWorksheet {
+  constructor(private translocoService: TranslocoService) {}
 
-  constructor(
-    private translocoService: TranslocoService   
-  ) { }
-  
   export(workbook: Workbook, drawingList: Drawing[], estimate: Estimate): Worksheet {
     const worksheet: Worksheet = workbook.getWorksheet('Drawings');
 
@@ -66,5 +63,4 @@ export class DrawingsWorksheet {
     };
     return data;
   }
-
 }

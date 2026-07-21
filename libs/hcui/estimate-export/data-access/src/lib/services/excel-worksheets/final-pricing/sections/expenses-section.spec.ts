@@ -9,21 +9,18 @@ import { CellFormat } from '../../../../models/cell-format.enum';
 describe('ExpensesSection', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, 
+      imports: [
+        HttpClientTestingModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        TranslocoLocaleModule
+        TranslocoLocaleModule,
       ],
-      providers: [
-        ExpensesSection,
-        TranslocoService,
-        provideTranslocoLocale(),
-      ],
+      providers: [ExpensesSection, TranslocoService, provideTranslocoLocale()],
     });
   });
 
@@ -47,11 +44,11 @@ describe('ExpensesSection', () => {
           },
         },
         generalExpense: {
-          generalExpenseList: [ 
+          generalExpenseList: [
             { generalExpense: 'exp1', quantity: 2, cost: 50, adjustedTotal: 100 },
-            { generalExpense: 'exp2', quantity: 8, cost: 25, adjustedTotal: 200 }            
-          ]
-        }
+            { generalExpense: 'exp2', quantity: 8, cost: 25, adjustedTotal: 200 },
+          ],
+        },
       };
       const estimate = <any>{
         estimateid: '123456',
@@ -65,13 +62,31 @@ describe('ExpensesSection', () => {
       const keyExpenses = 'estimateExport.finalPricing.generalExpenseHeader';
 
       expect(expensesData).toEqual(<any>{
-        expenses: { translatedHeader: 'estimateExport.finalPricing.expenses', childRows: [
-          {cellValue: 100, translatedHeader: keyExpenses, cellFormat: CellFormat.TwoDecimalsWithComma }, 
-          {cellValue: 200, translatedHeader: keyExpenses, cellFormat: CellFormat.TwoDecimalsWithComma }], 
-          deleteRow: false  },
-        expenses_total: { cellValue: 20.15, translatedHeader: 'estimateExport.finalPricing.total ($):', deleteRow: false, cellFormat: CellFormat.TwoDecimalsWithComma  },
-        expenses_subtotal: { cellValue: 15, translatedHeader: 'estimateExport.finalPricing.subtotal ($):', deleteRow: false, cellFormat: CellFormat.TwoDecimalsWithComma  },
-        expenses_adjustment: { cellValue: '11.5%', translatedHeader: 'estimateExport.finalPricing.adjustment (%):', deleteRow: false  },
+        expenses: {
+          translatedHeader: 'estimateExport.finalPricing.expenses',
+          childRows: [
+            { cellValue: 100, translatedHeader: keyExpenses, cellFormat: CellFormat.TwoDecimalsWithComma },
+            { cellValue: 200, translatedHeader: keyExpenses, cellFormat: CellFormat.TwoDecimalsWithComma },
+          ],
+          deleteRow: false,
+        },
+        expenses_total: {
+          cellValue: 20.15,
+          translatedHeader: 'estimateExport.finalPricing.total ($):',
+          deleteRow: false,
+          cellFormat: CellFormat.TwoDecimalsWithComma,
+        },
+        expenses_subtotal: {
+          cellValue: 15,
+          translatedHeader: 'estimateExport.finalPricing.subtotal ($):',
+          deleteRow: false,
+          cellFormat: CellFormat.TwoDecimalsWithComma,
+        },
+        expenses_adjustment: {
+          cellValue: '11.5%',
+          translatedHeader: 'estimateExport.finalPricing.adjustment (%):',
+          deleteRow: false,
+        },
       });
     });
   });

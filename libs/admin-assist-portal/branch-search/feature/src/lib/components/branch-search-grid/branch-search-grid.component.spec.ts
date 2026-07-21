@@ -12,25 +12,25 @@ import { BranchSearchGridColumnDefinition } from './configuration/branch-search-
 describe('BranchSearchGridComponent', () => {
   let component: BranchSearchGridComponent;
   let fixture: ComponentFixture<BranchSearchGridComponent>;
-  
+
   let mockStateService: any;
   let mockGridConfig: any;
   let mockTranslocoService: any;
 
-  const mockSearchResults$ = new BehaviorSubject<any>({ 
-    totalItems: 0, 
+  const mockSearchResults$ = new BehaviorSubject<any>({
+    totalItems: 0,
     totalPages: 0,
     items: [
       {
         companyName: 'Test Company',
         tsoCompanyId: 123,
-        companyStatus: 'Active'
-      }
-    ] 
+        companyStatus: 'Active',
+      },
+    ],
   });
   const mockSearchRequest$ = new BehaviorSubject<any>({
     pagination: { pageNumber: 1, pageSize: 10 },
-    sortBy: { property: SortByPropertyEnum.CompanyName, direction: SortDirectionEnum.Asc }
+    sortBy: { property: SortByPropertyEnum.CompanyName, direction: SortDirectionEnum.Asc },
   });
   const mockIsTranslationLoaded$ = new BehaviorSubject<boolean>(true);
 
@@ -38,35 +38,37 @@ describe('BranchSearchGridComponent', () => {
     mockStateService = {
       companySearchResults$: mockSearchResults$.asObservable(),
       companySearchRequest$: mockSearchRequest$.asObservable(),
-      searchDistributorBranches: jest.fn()
+      searchDistributorBranches: jest.fn(),
     };
 
     mockGridConfig = {
       getGridOptions: jest.fn().mockReturnValue({
         stateStoring: { storageKey: 'test-storage-key' },
-        columns: []
-      })
+        columns: [],
+      }),
     };
 
     mockTranslocoService = {
-      isTranslationLoaded$: mockIsTranslationLoaded$.asObservable()
+      isTranslationLoaded$: mockIsTranslationLoaded$.asObservable(),
     };
 
     await TestBed.configureTestingModule({
       declarations: [BranchSearchGridComponent],
       providers: [
         { provide: StateService, useValue: mockStateService },
-        { provide: BranchSearchTranslocoLoadService, useValue: mockTranslocoService }
+        { provide: BranchSearchTranslocoLoadService, useValue: mockTranslocoService },
       ],
-      schemas: [NO_ERRORS_SCHEMA]
-    }).overrideComponent(BranchSearchGridComponent, {
-      set: {
-        providers: [
-          { provide: BranchSearchGridConfig, useValue: mockGridConfig },
-          { provide: BranchSearchGridColumnDefinition, useValue: {} }
-        ]
-      }
-    }).compileComponents();
+      schemas: [NO_ERRORS_SCHEMA],
+    })
+      .overrideComponent(BranchSearchGridComponent, {
+        set: {
+          providers: [
+            { provide: BranchSearchGridConfig, useValue: mockGridConfig },
+            { provide: BranchSearchGridColumnDefinition, useValue: {} },
+          ],
+        },
+      })
+      .compileComponents();
 
     fixture = TestBed.createComponent(BranchSearchGridComponent);
     component = fixture.componentInstance;
@@ -107,7 +109,7 @@ describe('BranchSearchGridComponent', () => {
 
       expect(mockStateService.searchDistributorBranches).toHaveBeenCalledWith(
         expect.objectContaining({
-          pagination: expect.objectContaining({ pageNumber: newPage })
+          pagination: expect.objectContaining({ pageNumber: newPage }),
         })
       );
     });
@@ -117,10 +119,10 @@ describe('BranchSearchGridComponent', () => {
       const newSize = 50;
 
       component.onPaginationChangeEvent({ currentPage: 1, currentPageSize: newSize });
-      
+
       expect(mockStateService.searchDistributorBranches).toHaveBeenCalledWith(
         expect.objectContaining({
-          pagination: expect.objectContaining({ pageSize: newSize })
+          pagination: expect.objectContaining({ pageSize: newSize }),
         })
       );
     });
@@ -129,14 +131,12 @@ describe('BranchSearchGridComponent', () => {
   describe('onOptionChanged', () => {
     it('should trigger search when sorting changes if grid has items', () => {
       fixture.detectChanges();
-      
+
       const mockEvent = {
         name: 'sortOrder',
         component: {
-          getVisibleColumns: () => [
-            { dataField: 'companyName', sortOrder: 'asc' }
-          ]
-        }
+          getVisibleColumns: () => [{ dataField: 'companyName', sortOrder: 'asc' }],
+        },
       };
 
       component.totalItems = 1;
@@ -144,21 +144,19 @@ describe('BranchSearchGridComponent', () => {
 
       expect(mockStateService.searchDistributorBranches).toHaveBeenCalledWith(
         expect.objectContaining({
-          sortBy: { property: SortByPropertyEnum.CompanyName, direction: SortDirectionEnum.Asc }
+          sortBy: { property: SortByPropertyEnum.CompanyName, direction: SortDirectionEnum.Asc },
         })
       );
     });
 
     it('should not trigger search when sorting changes if grid is empty', () => {
       fixture.detectChanges();
-      
+
       const mockEvent = {
         name: 'sortOrder',
         component: {
-          getVisibleColumns: () => [
-            { dataField: 'companyName', sortOrder: 'asc' }
-          ]
-        }
+          getVisibleColumns: () => [{ dataField: 'companyName', sortOrder: 'asc' }],
+        },
       };
 
       component.totalItems = 0;
@@ -168,9 +166,9 @@ describe('BranchSearchGridComponent', () => {
     });
 
     it('should setup grid options and assign onOptionChanged callback', () => {
-      const mockOptions = { 
+      const mockOptions = {
         onOptionChanged: null as any,
-        stateStoring: { storageKey: 'test' } 
+        stateStoring: { storageKey: 'test' },
       };
       mockGridConfig.getGridOptions.mockReturnValue(mockOptions);
 
@@ -196,35 +194,33 @@ describe('BranchSearchGridComponent', () => {
         name: 'anyOtherName',
         fullName: 'columns[0].sortOrder',
         component: {
-          getVisibleColumns: () => [{ dataField: 'companyName', sortOrder: 'asc' }]
-        }
+          getVisibleColumns: () => [{ dataField: 'companyName', sortOrder: 'asc' }],
+        },
       };
-    
+
       component.onOptionChanged(mockEvent);
-    
+
       expect(searchSpy).toHaveBeenCalled();
     });
 
     it('should use SortDirectionEnum.Desc when sortOrder is desc', () => {
       fixture.detectChanges();
       const searchSpy = jest.spyOn(mockStateService, 'searchDistributorBranches');
-        
+
       const mockEvent = {
         name: 'sortOrder',
         component: {
-          getVisibleColumns: () => [
-            { dataField: 'companyName', sortOrder: 'desc' }
-          ]
-        }
+          getVisibleColumns: () => [{ dataField: 'companyName', sortOrder: 'desc' }],
+        },
       };
-    
+
       component.onOptionChanged(mockEvent);
-    
+
       expect(searchSpy).toHaveBeenCalledWith(
         expect.objectContaining({
           sortBy: expect.objectContaining({
-            direction: SortDirectionEnum.Desc 
-          })
+            direction: SortDirectionEnum.Desc,
+          }),
         })
       );
     });
@@ -234,28 +230,26 @@ describe('BranchSearchGridComponent', () => {
       const mockEvent = {
         name: 'sortOrder',
         component: {
-          getVisibleColumns: jest.fn().mockReturnValue([
-            { dataField: 'name', sortOrder: undefined } 
-          ])
-        }
+          getVisibleColumns: jest.fn().mockReturnValue([{ dataField: 'name', sortOrder: undefined }]),
+        },
       };
-    
+
       (mockStateService.companySearchRequest$ as any) = of(mockCachedRequest);
 
       const searchSpy = jest.spyOn(mockStateService, 'searchDistributorBranches');
       const setupDataSourceSpy = jest.spyOn(component as any, 'setupDataSource');
-    
+
       component.totalItems = 1;
       component.onOptionChanged(mockEvent);
 
       expect(searchSpy).toHaveBeenCalledWith({
         ...mockCachedRequest,
-        sortBy: { 
-          property: SortByPropertyEnum.CompanyName, 
-          direction: SortDirectionEnum.Asc 
-        }
+        sortBy: {
+          property: SortByPropertyEnum.CompanyName,
+          direction: SortDirectionEnum.Asc,
+        },
       });
-    
+
       expect(setupDataSourceSpy).toHaveBeenCalled();
     });
   });
@@ -264,25 +258,27 @@ describe('BranchSearchGridComponent', () => {
     it('should emit openColumnChooserEvent if localStorage has state', () => {
       const storageKey = 'test-storage-key';
       const mockState = {
-        columns: [{ name: 'col1', visible: true, visibleIndex: 0 }]
+        columns: [{ name: 'col1', visible: true, visibleIndex: 0 }],
       };
       Storage.prototype.getItem = jest.fn().mockReturnValue(JSON.stringify(mockState));
 
       component.gridOptions.stateStoring.storageKey = storageKey;
       component.mepGrid = {
         gridOptions: {
-          columns: [{ name: 'col1', dataField: 'companyName' }]
-        }
+          columns: [{ name: 'col1', dataField: 'companyName' }],
+        },
       } as any;
 
       const emitSpy = jest.spyOn(component.openColumnChooserEvent, 'emit');
-      
+
       component.openColumnChooser();
 
       expect(emitSpy).toHaveBeenCalled();
-      expect(emitSpy).toHaveBeenCalledWith(expect.objectContaining({
-        columnChooserConfig: expect.any(Object)
-      }));
+      expect(emitSpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          columnChooserConfig: expect.any(Object),
+        })
+      );
     });
   });
 
@@ -290,11 +286,10 @@ describe('BranchSearchGridComponent', () => {
     component.gridOptions = { dataSource: undefined } as any;
     component.setupDataSource();
 
-
     const mockResultWithoutItems = {
       totalItems: 0,
       totalPages: 0,
-      items: null 
+      items: null,
     };
 
     mockSearchResults$.next(mockResultWithoutItems);
@@ -313,31 +308,28 @@ describe('BranchSearchGridComponent', () => {
       { field: 'unknownField', expected: undefined },
     ];
 
-    test.each(sortCases)(
-      'should map dataField "$field" to SortByPropertyEnum "$expected"',
-      ({ field, expected }) => {
-        fixture.detectChanges();
-        const searchSpy = jest.spyOn(mockStateService, 'searchDistributorBranches');
+    test.each(sortCases)('should map dataField "$field" to SortByPropertyEnum "$expected"', ({ field, expected }) => {
+      fixture.detectChanges();
+      const searchSpy = jest.spyOn(mockStateService, 'searchDistributorBranches');
 
-        const mockEvent = {
-          name: 'sortOrder',
-          component: {
-            getVisibleColumns: () => [{ dataField: field, sortOrder: 'asc' }]
-          }
-        };
+      const mockEvent = {
+        name: 'sortOrder',
+        component: {
+          getVisibleColumns: () => [{ dataField: field, sortOrder: 'asc' }],
+        },
+      };
 
-        component.totalItems = 1;
-        component.onOptionChanged(mockEvent);
+      component.totalItems = 1;
+      component.onOptionChanged(mockEvent);
 
-        expect(searchSpy).toHaveBeenCalledWith(
-          expect.objectContaining({
-            sortBy: expect.objectContaining({
-              property: expected
-            })
-          })
-        );
-      }
-    );
+      expect(searchSpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          sortBy: expect.objectContaining({
+            property: expected,
+          }),
+        })
+      );
+    });
   });
 
   it('should unsubscribe on destroy', () => {

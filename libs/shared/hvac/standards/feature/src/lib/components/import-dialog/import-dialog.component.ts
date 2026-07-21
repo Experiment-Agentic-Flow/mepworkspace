@@ -26,8 +26,8 @@ import { featureScopeFactory } from '../../transloco.scope';
       provide: TRANSLOCO_SCOPE,
       useFactory: featureScopeFactory,
       multi: true,
-    }
-  ]
+    },
+  ],
 })
 export class ImportDialogComponent implements OnInit {
   @ViewChild(DxTreeViewComponent, { static: false }) treeView;
@@ -50,7 +50,7 @@ export class ImportDialogComponent implements OnInit {
           this.treeBoxValue = [];
         }
       }
-    })
+    });
   }
 
   onDropDownBoxValueChanged(e) {
@@ -70,9 +70,8 @@ export class ImportDialogComponent implements OnInit {
       treeViewInstance.unselectAll();
       return;
     }
-    this.treeBoxValue.forEach(((value) => {
+    this.treeBoxValue.forEach((value) => {
       treeViewInstance.selectItem(value);
-    }));
-
+    });
   }
 }

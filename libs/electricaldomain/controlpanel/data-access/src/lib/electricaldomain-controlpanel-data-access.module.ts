@@ -15,14 +15,17 @@ import { HttpClient, HttpClientModule } from '@angular/common/http';
     StoreModule.forFeature(fromProject.PROJECT_FEATURE_KEY, fromProject.projectReducer),
     EffectsModule.forFeature([ProjectEffects]),
     BrowserModule,
-    HttpClientModule
+    HttpClientModule,
   ],
   providers: [ProjectFacade],
 })
 export class ElectricaldomainControlpanelDataAccessModule {
-  static forRoot(config: ControlPanelDataAccessConfig): ModuleWithProviders<ElectricaldomainControlpanelDataAccessModule> {
-  return {
-    ngModule: ElectricaldomainControlpanelDataAccessModule,
-    providers: [{ provide: ControlPanelDataAccessConfig, useValue: config }]
-  };
-}}
+  static forRoot(
+    config: ControlPanelDataAccessConfig
+  ): ModuleWithProviders<ElectricaldomainControlpanelDataAccessModule> {
+    return {
+      ngModule: ElectricaldomainControlpanelDataAccessModule,
+      providers: [{ provide: ControlPanelDataAccessConfig, useValue: config }],
+    };
+  }
+}

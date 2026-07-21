@@ -3,10 +3,10 @@ import { PopupControlService } from '../../../../services/popup-control.service'
 import { PopupTypes } from '../../../../enums/popup-types.enum';
 
 @Component({
-    selector: 'mep-default-popup-title',
-    templateUrl: './default-popup-title.component.html',
-    styleUrl: './default-popup-title.component.scss',
-    standalone: false
+  selector: 'mep-default-popup-title',
+  templateUrl: './default-popup-title.component.html',
+  styleUrl: './default-popup-title.component.scss',
+  standalone: false,
 })
 export class DefaultPopupTitleComponent {
   @Input() type: PopupTypes;

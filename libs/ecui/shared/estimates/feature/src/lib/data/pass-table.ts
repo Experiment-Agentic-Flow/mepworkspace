@@ -13,7 +13,7 @@ export class PassTable {
   public estimateId: string;
 
   constructor(passesByNumber?: { [passNumberAsString: string]: Pass }) {
-    this.passes = []
+    this.passes = [];
 
     if (passesByNumber) {
       this.passes = PassTable.loadPassesByNumber(passesByNumber);
@@ -25,10 +25,14 @@ export class PassTable {
     return PassTable.getTotal(passes, unit, doUnitConversion);
   }
 
-  public static getTotal(passes: Pass[], unit: string, doUnitConversion: (value: number, fromUnit: string, toUnit: string) => number): number | undefined {
+  public static getTotal(
+    passes: Pass[],
+    unit: string,
+    doUnitConversion: (value: number, fromUnit: string, toUnit: string) => number
+  ): number | undefined {
     let total = 0;
     let conversionFailed = false;
-    passes.forEach(pass => {
+    passes.forEach((pass) => {
       if (pass.type == PassType.Initial || pass.type == PassType.Edit || pass.type == PassType.Update) {
         if (pass.result.unit === unit) {
           total = pass.result.value;
@@ -87,21 +91,34 @@ export class PassTable {
     return contributing.reverse();
   }
 
-
   public static loadPassesByNumber(passes: { [passNumberAsString: string]: Pass }): Pass[] {
     return passes ? Object.values(passes).sort((pass1, pass2) => pass1.passNumber - pass2.passNumber) : [];
   }
 
-  public createNewPass(passType: PassType, passRemark: string, values: {name: string, unit: string, value: number, valueName?: string, drawingId?: string, annotationId?: string}[], result?: {name: string, unit: string, value: number} ): Pass {
+  public createNewPass(
+    passType: PassType,
+    passRemark: string,
+    values: {
+      name: string;
+      unit: string;
+      value: number;
+      valueName?: string;
+      drawingId?: string;
+      annotationId?: string;
+    }[],
+    result?: { name: string; unit: string; value: number }
+  ): Pass {
     const pass = new Pass(passType ?? PassType.Add, this.nextPassNumber);
 
     pass.remark = passRemark;
     pass.values = [];
     if (values) {
-      values.forEach(v => pass.values.push(new PassValue(v.name, v.unit, v.value, v.valueName, v.drawingId, v.annotationId)));
+      values.forEach((v) =>
+        pass.values.push(new PassValue(v.name, v.unit, v.value, v.valueName, v.drawingId, v.annotationId))
+      );
     }
 
-    pass.result = result ?? new PassValue("", "", 0);
+    pass.result = result ?? new PassValue('', '', 0);
 
     this.passes.push(pass);
 
@@ -112,7 +129,7 @@ export class PassTable {
 
   public get nextPassNumber(): number {
     let passNumber = 0;
-    this.passes.forEach(pass => {
+    this.passes.forEach((pass) => {
       if (passNumber < pass.passNumber) {
         passNumber = pass.passNumber;
       }
@@ -125,7 +142,7 @@ export class PassTable {
 
   public static getNextPassNumber(passesByNumber: { [passNumberAsString: string]: Pass }): number {
     let passNumber = 0;
-    Object.values(passesByNumber).forEach(pass => {
+    Object.values(passesByNumber).forEach((pass) => {
       if (passNumber < pass.passNumber) {
         passNumber = pass.passNumber;
       }
@@ -136,14 +153,25 @@ export class PassTable {
     return Math.floor(passNumber) + 1;
   }
 
-
-  public addPass(passType: PassType, passRemark: string, values: {name: string, unit: string, value: number, valueName?: string, drawingId?: string, annotationId?: string}[], result: {name: string, unit: string, value: number}): Pass {
+  public addPass(
+    passType: PassType,
+    passRemark: string,
+    values: {
+      name: string;
+      unit: string;
+      value: number;
+      valueName?: string;
+      drawingId?: string;
+      annotationId?: string;
+    }[],
+    result: { name: string; unit: string; value: number }
+  ): Pass {
     const pass = this.createNewPass(passType, passRemark, values, result);
     return pass;
   }
 
   public removePass(passNumber: number): boolean {
-    let existing = this.passes.find(p => p.passNumber === passNumber);
+    let existing = this.passes.find((p) => p.passNumber === passNumber);
     if (existing) {
       this.passes.remove(existing);
     }
@@ -151,13 +179,27 @@ export class PassTable {
     return existing ? true : false;
   }
 
-  public replacePass(passNumber: number, passType: PassType, passRemark: string, formulaId: string, values: {name: string, unit: string, value: number, valueName?: string, drawingId?: string, annotationId?: string}[], result: {name: string, unit: string, value: number}): Pass {
+  public replacePass(
+    passNumber: number,
+    passType: PassType,
+    passRemark: string,
+    formulaId: string,
+    values: {
+      name: string;
+      unit: string;
+      value: number;
+      valueName?: string;
+      drawingId?: string;
+      annotationId?: string;
+    }[],
+    result: { name: string; unit: string; value: number }
+  ): Pass {
     const pass = new Pass(passType, passNumber);
     pass.remark = passRemark;
-    pass.values = values.map(v => new PassValue(v.name, v.unit, v.value, v.valueName, v.drawingId, v.annotationId));
+    pass.values = values.map((v) => new PassValue(v.name, v.unit, v.value, v.valueName, v.drawingId, v.annotationId));
     pass.result = new PassValue(result.name, result.unit, result.value);
     pass.formulaId = formulaId;
-    let existing = this.passes.find(p => p.passNumber === passNumber);
+    let existing = this.passes.find((p) => p.passNumber === passNumber);
     if (existing) {
       this.passes.replace(existing, pass);
     }
@@ -167,7 +209,7 @@ export class PassTable {
   get passesByNumber(): { [passNumberAsString: string]: Pass } {
     const passesByNumber: { [passNumberAsString: string]: Pass } = {};
 
-    this.passes.forEach(pass => {
+    this.passes.forEach((pass) => {
       const passKey = Pass.composePassNumberFieldName(pass.passNumber);
       passesByNumber[passKey] = pass;
     });

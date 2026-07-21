@@ -22,11 +22,21 @@ export interface ICategoryScopeFacade {
   registerControllers(): void;
   getLocalStorageUpdate(): BehaviorSubject<string>;
   getLocalStorage(key: string): SysqueElectricalState | any;
-  menuItemsUpdate(item: Item, defaultCategory: string, windowName: string, selectedCategory: string, gaugeVariable: string, releaseVersion: string): any;
+  menuItemsUpdate(
+    item: Item,
+    defaultCategory: string,
+    windowName: string,
+    selectedCategory: string,
+    gaugeVariable: string,
+    releaseVersion: string
+  ): any;
   downloadFitting(itemId: string, releaseVersion: string, selectedSystem?: string): Observable<boolean>;
   getFittings(systemName: string, categoryName: string): Promise<Item[]>;
   getTooltipItemInfo(item: Item, category: string): TooltipItem[];
-  setRemoveDefaultFitting(menuItemProperties: MenuItemProperties, isDefault: boolean): Promise<FittingDefaultReturnCodes>;
+  setRemoveDefaultFitting(
+    menuItemProperties: MenuItemProperties,
+    isDefault: boolean
+  ): Promise<FittingDefaultReturnCodes>;
   enableDisableFitting(menuItemProperties: MenuItemProperties): Promise<FittingEnableDisableReturnCodes>;
   updateLocalStorage(key: string, value: any): void;
   deleteItem(menuItemProperties: MenuItemProperties): Observable<DeleteItemReturnCodes>;
@@ -35,7 +45,7 @@ export interface ICategoryScopeFacade {
   sendDrawingOptions(drawingAction: string, drawingObjectProperties: DockableDrawingObject): Observable<boolean>;
   getSysqueConnectState(): boolean;
   getManageSrcState(): SysqueElectricalState;
-  updateManageSrcStateFittingListProperty(srcState : SysqueElectricalState): void;
+  updateManageSrcStateFittingListProperty(srcState: SysqueElectricalState): void;
   getDockedState(): SysqueElectricalState;
   updateManageDestStateFittingListPropertyForCopiedItem(state: SysqueElectricalState, item: Item): void;
   updateManageDestStateFittingListProperty(state: SysqueElectricalState): void;

@@ -36,7 +36,7 @@ import { ReportsBaseComponent } from './reports-base.component';
   selector: 'app-report-tabs',
   templateUrl: './tabbed-reports.component.html',
   styleUrls: ['./reports.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class TabbedReportsComponent extends ReportsBaseComponent implements OnInit, OnDestroy, AfterViewInit {
   @ViewChildren('reportViews', { read: ElementRef }) reportViews: QueryList<ElementRef>;
@@ -60,7 +60,7 @@ export class TabbedReportsComponent extends ReportsBaseComponent implements OnIn
   public activeTab: any;
   public storedTab: TabDirective;
   public resizeTimer: any;
-  private enabledReportSetup =[
+  private enabledReportSetup = [
     {
       title: 'Ads',
       name: 'ads',
@@ -69,7 +69,7 @@ export class TabbedReportsComponent extends ReportsBaseComponent implements OnIn
       element: null,
       tooltip: 'View the performance and engagement of your ads',
       dormant: null,
-      featuretypes: ['premium','advertisement'],
+      featuretypes: ['premium', 'advertisement'],
     },
     {
       title: 'Item Search',
@@ -133,8 +133,7 @@ export class TabbedReportsComponent extends ReportsBaseComponent implements OnIn
       disabled: null,
       report: null,
       element: null,
-      tooltip:
-        'View what content your customers are using to create their 3D models and where they are doing it from',
+      tooltip: 'View what content your customers are using to create their 3D models and where they are doing it from',
       dormant: null,
       featuretypes: ['premium'],
     },
@@ -343,8 +342,12 @@ export class TabbedReportsComponent extends ReportsBaseComponent implements OnIn
       },
     ];
 
-    var enabled = this.enabledReportSetup.filter((x) => x.featuretypes.includes(this.user.customerFeatureType.toLowerCase()));
-    var disabled = this.disabledReportSetup.filter((x) => x.featuretypes.includes(this.user.customerFeatureType.toLowerCase()))
+    var enabled = this.enabledReportSetup.filter((x) =>
+      x.featuretypes.includes(this.user.customerFeatureType.toLowerCase())
+    );
+    var disabled = this.disabledReportSetup.filter((x) =>
+      x.featuretypes.includes(this.user.customerFeatureType.toLowerCase())
+    );
 
     if (this.user.customerFeatureType === CustomerFeatureType.premium) {
       this.reportTabs = this.reportTabs.concat(enabled);
@@ -374,20 +377,19 @@ export class TabbedReportsComponent extends ReportsBaseComponent implements OnIn
         element: null,
         tooltip: 'Click to go to FabShop Data',
         dormant: null,
-      }
+      },
     ];
     //temporary for product evaluation
-    if(!environment.production){
-      this.reportTabs.push(
-        {
-          title: 'MEPcontent',
-          name: 'mepcontent',
-          disabled: null,
-          report: null,
-          element: null,
-          tooltip: '',
-          dormant: null,
-        })
+    if (!environment.production) {
+      this.reportTabs.push({
+        title: 'MEPcontent',
+        name: 'mepcontent',
+        disabled: null,
+        report: null,
+        element: null,
+        tooltip: '',
+        dormant: null,
+      });
     }
   }
 
@@ -518,7 +520,7 @@ export class TabbedReportsComponent extends ReportsBaseComponent implements OnIn
         element: null,
         tooltip: 'Click to go to SX Quote/Order Support',
         dormant: null,
-      }
+      },
       // {
       //   title: 'Ferguson Buildable Content',
       //   name: 'fergusonBuildableContent',

@@ -28,9 +28,8 @@ import { CostTypeTemplates } from '@hcworkspace/ecui/shared/cost-types/model';
 import { CostTypeRowComponent } from '../../components/cost-type-row/cost-type-row.component';
 import { EditingCostTypeRow } from '../../components/cost-type-row/editing-cost-type-row';
 import { CostCategory } from '@hcworkspace/ecui/shared/cost-types/model';
-import { TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
+import { TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { cloneDeep } from 'lodash';
-
 
 class CostTypeQueueElement {
   row: EditingCostTypeRow;
@@ -45,7 +44,19 @@ class CostTypeQueueElement {
   selector: 'twineworkspace-costtypetable',
   templateUrl: './cost-type.component.html',
   styleUrls: ['./cost-type.component.scss'],
-  imports: [TranslocoDirective, ComboTitleComponent, BreadcrumbComponent, BsDropdownComponent, CdkDropList, CdkDrag, CostTypeRowComponent, EmptyStateComponent, SpinnerComponent, NonDeletedPipe, TranslocoPipe]
+  imports: [
+    TranslocoDirective,
+    ComboTitleComponent,
+    BreadcrumbComponent,
+    BsDropdownComponent,
+    CdkDropList,
+    CdkDrag,
+    CostTypeRowComponent,
+    EmptyStateComponent,
+    SpinnerComponent,
+    NonDeletedPipe,
+    TranslocoPipe,
+  ],
 })
 export class CostTypeTableComponent implements OnInit, OnDestroy {
   private translationLanguageChanged: TranslationLanguageChanged;
@@ -90,9 +101,9 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
   }
 
   setupTitleBarItem() {
-    const title = this.translation.translate("costTypes.title");
+    const title = this.translation.translate('costTypes.title');
     this.titleBarService.titleBarMode = TitleBarMode.Name;
-    this.titleBarService.setTitleBarItem({name: title, id: ""});
+    this.titleBarService.setTitleBarItem({ name: title, id: '' });
   }
 
   ngOnInit() {
@@ -210,25 +221,32 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
     const clone = cloneDeep(dto);
     clone.id = undefined;
     clone.order = 0;
-    clone.name = FieldUtils.getCopyOfName(dto.name, this.allCostTypes.filter(ct => !ct.costType.isDeleted).map(ct => ct.costType.name),
-      CostTypeDto.constraints.name.maxLength, this.translation.translate("copyOf"), this.translation.translate("copyCountOf"));
-
-    this.costTypeService.add(clone).subscribe(
-      result => {
-        const row = this.setUpCostTypeItem(result);
-        this.allCostTypes = [...this.allCostTypes, row];
-
-        this.showSnackbar(this.translation.translate('costTypes.duplicateSuccess'), SnackbarEntryMessageType.Success, SnackbarEntryActionType.None);
-        setTimeout(() => {
-          if (row.nameInput && row.nameInput.input) {
-            const element = row.nameInput.input.nativeElement;
-            if (element) {
-              element.focus();
-            }
-          }
-        }, 0);
-      }
+    clone.name = FieldUtils.getCopyOfName(
+      dto.name,
+      this.allCostTypes.filter((ct) => !ct.costType.isDeleted).map((ct) => ct.costType.name),
+      CostTypeDto.constraints.name.maxLength,
+      this.translation.translate('copyOf'),
+      this.translation.translate('copyCountOf')
     );
+
+    this.costTypeService.add(clone).subscribe((result) => {
+      const row = this.setUpCostTypeItem(result);
+      this.allCostTypes = [...this.allCostTypes, row];
+
+      this.showSnackbar(
+        this.translation.translate('costTypes.duplicateSuccess'),
+        SnackbarEntryMessageType.Success,
+        SnackbarEntryActionType.None
+      );
+      setTimeout(() => {
+        if (row.nameInput && row.nameInput.input) {
+          const element = row.nameInput.input.nativeElement;
+          if (element) {
+            element.focus();
+          }
+        }
+      }, 0);
+    });
   }
 
   languageChanged() {
@@ -238,19 +256,21 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
     this.initializeEmptyState();
   }
 
-  initializeEmptyState(error?: {error: string, status: number}) {
+  initializeEmptyState(error?: { error: string; status: number }) {
     this.emptyStateData = new EmptyStateData();
     if (this.costTypesLoadError) {
-      this.emptyStateData.title = this.translation.translate("costTypes.emptyStateLoadErrorTitle");
-      const errorText = error ? (error.error ? error.error : (error.status ? error.status.toString() : "")) : "";
-      this.emptyStateData.innerText = this.translation.translate("costTypes.emptyStateLoadErrorText", { errorText: errorText });
-      this.emptyStateData.icon = "sad-faces.svg";
+      this.emptyStateData.title = this.translation.translate('costTypes.emptyStateLoadErrorTitle');
+      const errorText = error ? (error.error ? error.error : error.status ? error.status.toString() : '') : '';
+      this.emptyStateData.innerText = this.translation.translate('costTypes.emptyStateLoadErrorText', {
+        errorText: errorText,
+      });
+      this.emptyStateData.icon = 'sad-faces.svg';
     } else if (this.costTypesLoaded) {
-      this.emptyStateData.title = this.translation.translate("costTypes.emptyStateNoRowsTitle");
-      this.emptyStateData.innerText = this.translation.translate("costTypes.emptyStateNoRowsText");
+      this.emptyStateData.title = this.translation.translate('costTypes.emptyStateNoRowsTitle');
+      this.emptyStateData.innerText = this.translation.translate('costTypes.emptyStateNoRowsText');
     } else {
-      this.emptyStateData.title = this.translation.translate("costTypes.emptyStateLoadingTitle");
-      this.emptyStateData.innerText = this.translation.translate("costTypes.emptyStateLoadingText");
+      this.emptyStateData.title = this.translation.translate('costTypes.emptyStateLoadingTitle');
+      this.emptyStateData.innerText = this.translation.translate('costTypes.emptyStateLoadingText');
       this.emptyStateData.icon = EmptyStateData.noIcon;
     }
   }
@@ -274,24 +294,24 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
   }
 
   loadMenuForAddButton() {
-    const costCatAndTranslocoKeys: {costCategory: CostCategory, translocokey: string }[] = [
-      { costCategory: CostCategory.Labor, translocokey: "labor"},
-      { costCategory: CostCategory.Material, translocokey: "material"},
-      { costCategory: CostCategory.Equipment, translocokey: "equipment"},
-      { costCategory: CostCategory.Subcontractor, translocokey: "subcontractor"},
-      { costCategory: CostCategory.Other, translocokey: "other"},
+    const costCatAndTranslocoKeys: { costCategory: CostCategory; translocokey: string }[] = [
+      { costCategory: CostCategory.Labor, translocokey: 'labor' },
+      { costCategory: CostCategory.Material, translocokey: 'material' },
+      { costCategory: CostCategory.Equipment, translocokey: 'equipment' },
+      { costCategory: CostCategory.Subcontractor, translocokey: 'subcontractor' },
+      { costCategory: CostCategory.Other, translocokey: 'other' },
     ];
 
     this.costCategoryMenuItems.clear();
-    costCatAndTranslocoKeys.forEach(costCatAndTranslocoKey => {
-      const name = this.translation.translate("costTypes.costCategoryTemplate." + costCatAndTranslocoKey.translocokey);
+    costCatAndTranslocoKeys.forEach((costCatAndTranslocoKey) => {
+      const name = this.translation.translate('costTypes.costCategoryTemplate.' + costCatAndTranslocoKey.translocokey);
       const item = new DropdownItem(name, costCatAndTranslocoKey.costCategory);
       this.costCategoryMenuItems.push(item);
     });
   }
 
   get addButtonIsDisabled(): boolean {
-    return this.allCostTypes.some((ct) => ! ct.costType.id);
+    return this.allCostTypes.some((ct) => !ct.costType.id);
   }
 
   // a FIFO queue for processing changes to cost type orders
@@ -373,7 +393,7 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
       costType.name = '';
       costType.costCategory = key;
       const costTypeTemplates = CostTypeTemplates.getTemplates();
-      const selectedTemplate = costTypeTemplates.find(x => x.costCategory === costType.costCategory);
+      const selectedTemplate = costTypeTemplates.find((x) => x.costCategory === costType.costCategory);
       if (selectedTemplate) {
         costType.iconName = selectedTemplate.iconName;
       }
@@ -397,7 +417,10 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
   setBreadcrumbs() {
     this.breadcrumbItems.clear();
     this.breadcrumbItems.push(
-      BreadcrumbItem.createRouteItem(this.translation.translate('costTypes.breadcrumbTitle'), '/libraries/system-tables')
+      BreadcrumbItem.createRouteItem(
+        this.translation.translate('costTypes.breadcrumbTitle'),
+        '/libraries/system-tables'
+      )
     );
     this.breadcrumbItems.push(
       BreadcrumbItem.createLabelItem(this.translation.translate('costTypes.breadcrumbTableName'))

@@ -7,11 +7,9 @@ import { BomListGridColumnDefinition } from './bom-list-grid-column-definition';
  **/
 @Injectable()
 export class BomListGridConfig {
-
   private allowedPageSizes: number[] = [25, 50, 100];
 
-  constructor(private columnDefinitions: BomListGridColumnDefinition) {
-  }
+  constructor(private columnDefinitions: BomListGridColumnDefinition) {}
 
   getGridOptions(isMyBomsPage = false): MEPGridOptions {
     if (isMyBomsPage) {
@@ -55,15 +53,15 @@ export class BomListGridConfig {
     return {
       enabled: true,
       pageIndex: 0,
-      pageSize: this.allowedPageSizes[0]
-    }
+      pageSize: this.allowedPageSizes[0],
+    };
   }
 
   private getPagerConfig() {
     return {
       allowedPageSizes: this.allowedPageSizes,
       showPageSizeSelector: true,
-      visible: true
-    }
+      visible: true,
+    };
   }
 }

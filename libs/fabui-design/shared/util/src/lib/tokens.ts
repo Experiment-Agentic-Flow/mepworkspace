@@ -8,4 +8,3 @@ export const FABUI_DESIGN_CORSA_API_URI = new InjectionToken<string>('FABUI_DESI
   providedIn: 'root',
   factory: () => 'https://dev-corsaapi.mepdevelopment.net/corsaservice',
 });
-

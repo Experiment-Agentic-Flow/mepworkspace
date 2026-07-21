@@ -3,11 +3,18 @@ import { CommonModule } from '@angular/common';
 import { BulkEditFacade } from 'libs/electricaldomain/bulkedit/data-access/src/lib/+state/bulkedit.facade';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { BulkEditGridComponent } from '../bulkedit-grid/bulkedit-grid.component';
-import { BulkEditColumnOptions, BulkEditGridOptions } from 'libs/electricaldomain/bulkedit/data-access/src/lib/+state/bulkedit.models';
+import {
+  BulkEditColumnOptions,
+  BulkEditGridOptions,
+} from 'libs/electricaldomain/bulkedit/data-access/src/lib/+state/bulkedit.models';
 import { mapExtraColumnsToGridOptions } from '../../utils/extraInfo.utils';
 import { getConnectionTypeColumn, setupConnectionTypeEditorOptions } from '../common/bulkedit-connectiontype-helper';
 import { ActivatedRoute } from '@angular/router';
-import { BulkEditFilterProviderService, BulkEditApplyService, ViewDistributionBoardPatch } from '@hcworkspace/electricaldomain/bulkedit/data-access';
+import {
+  BulkEditFilterProviderService,
+  BulkEditApplyService,
+  ViewDistributionBoardPatch,
+} from '@hcworkspace/electricaldomain/bulkedit/data-access';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { ViewDistributionBoard } from 'libs/electricaldomain/distributionboard/data-access/src/lib/+state/distributionboard.models';
 import { firstValueFrom } from 'rxjs';
@@ -20,13 +27,12 @@ import { filter, skipWhile, take } from 'rxjs/operators';
   styleUrls: ['./bulkedit-distributionboard.component.scss'],
 })
 export class BulkEditDistributionBoardComponent implements OnInit, OnDestroy {
-
   private readonly bulkEditFacade = inject(BulkEditFacade);
   private readonly translocoService = inject(TranslocoService);
   private readonly route = inject(ActivatedRoute);
   private readonly filterProvider = inject(BulkEditFilterProviderService);
   private readonly applyService = inject(BulkEditApplyService);
-  
+
   bulkDistributionBoardsSignal = this.bulkEditFacade.bulkDistributionBoardsSignal;
   bulkDistributionBoardsLoadedSignal = this.bulkEditFacade.bulkDistributionBoardsLoadedSignal;
   isWaitingForFilterSignal = this.bulkEditFacade.isWaitingForFilterSignal;
@@ -52,25 +58,30 @@ export class BulkEditDistributionBoardComponent implements OnInit, OnDestroy {
         connectionType: board.connectionType,
         connectionTypeDisplay: board.connectionTypeDisplayName ?? '',
         description: board.description,
+        numberOfWays: board.noOfWays,
       };
     });
   });
 
-  private extraGridColumns = computed<BulkEditColumnOptions[]>(() => mapExtraColumnsToGridOptions(this.extraColumnsSignal()));
-  private readonly multiEditColumns = ['connectionType'];
-  private readonly batchUpdatingDistributionBoards$ = toObservable(this.bulkEditFacade.batchUpdateDistributionBoardsSignal);
+  private extraGridColumns = computed<BulkEditColumnOptions[]>(() =>
+    mapExtraColumnsToGridOptions(this.extraColumnsSignal())
+  );
+  private readonly multiEditColumns = ['connectionType', 'numberOfWays'];
+  private readonly batchUpdatingDistributionBoards$ = toObservable(
+    this.bulkEditFacade.batchUpdateDistributionBoardsSignal
+  );
   private readonly distributionBoardRowOptions$ = toObservable(this.bulkEditFacade.distributionBoardRowOptionsSignal);
-  
+
   private readonly baseGridOptions: BulkEditGridOptions = {
     keyExpr: 'id',
-    columnFixing:{
+    columnFixing: {
       enabled: true,
     },
     paging: {
       enabled: true,
     },
-    scrolling:{
-      showScrollbar: 'never'
+    scrolling: {
+      showScrollbar: 'never',
     },
     editing: {
       mode: 'cell',
@@ -86,7 +97,8 @@ export class BulkEditDistributionBoardComponent implements OnInit, OnDestroy {
     onEditingStart: (event: any) => this.onEditingStart(event),
     onEditorPreparing: (event: any) => this.onEditorPreparing(event),
     onCellPrepared: (event: any) => this.onCellPrepared(event),
-    columns:[
+    columns: [
+      //TODO: implement columns width and columns order from left to right
       {
         dataField: 'name',
         caption: this.translocoService.translate('bulkedit.distributionBoard.columns.name'),
@@ -104,13 +116,33 @@ export class BulkEditDistributionBoardComponent implements OnInit, OnDestroy {
         sortOrder: 'asc',
         sortIndex: 0,
       },
-      getConnectionTypeColumn(this.translocoService.translate('bulkedit.distributionBoard.columns.connectionType'))
-    ]
-  }
-    readonly gridOptions = computed<BulkEditGridOptions>(() => {
+      getConnectionTypeColumn(this.translocoService.translate('bulkedit.distributionBoard.columns.connectionType')),
+      {
+        dataField: 'numberOfWays',
+        caption: this.translocoService.translate('bulkedit.distributionBoard.columns.numberOfWays'),
+        cssClass: 'column-header',
+        dataType: 'number',
+        validationRules: [
+          { type: 'numeric' },
+          {
+            type: 'range',
+            min: 1,
+            max: 100,
+            message: this.translocoService.translate('bulkedit.distributionBoard.validation.numberOfWaysRange'),
+          },
+          {
+            type: 'custom',
+            validationCallback: (options: any) => options.value == null || Number.isInteger(options.value),
+            message: this.translocoService.translate('bulkedit.common.validation.mustBeInteger'),
+          },
+        ],
+      },
+    ],
+  };
+  readonly gridOptions = computed<BulkEditGridOptions>(() => {
     const extraCols = this.extraGridColumns();
-      const allColumns = [...this.baseGridOptions.columns, ...extraCols];
-      return {
+    const allColumns = [...this.baseGridOptions.columns, ...extraCols];
+    return {
       ...this.baseGridOptions,
       columns: allColumns,
     };
@@ -122,9 +154,14 @@ export class BulkEditDistributionBoardComponent implements OnInit, OnDestroy {
     this.filterProvider.filter$.pipe(takeUntilDestroyed()).subscribe((filter) => {
       this.bulkEditFilterSignal.set(filter?.include as string[] | undefined);
 
-    if (this.projectId && this.filterProvider.shouldWaitForFilter && filter !== undefined && !this.isWaitingForFilterSignal()) {
-         this.loadBulkDistributionBoards();
-     }
+      if (
+        this.projectId &&
+        this.filterProvider.shouldWaitForFilter &&
+        filter !== undefined &&
+        !this.isWaitingForFilterSignal()
+      ) {
+        this.loadBulkDistributionBoards();
+      }
     });
   }
 
@@ -138,7 +175,7 @@ export class BulkEditDistributionBoardComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-     this.applyService.unregister();
+    this.applyService.unregister();
   }
 
   private loadBulkDistributionBoards(): void {
@@ -148,24 +185,30 @@ export class BulkEditDistributionBoardComponent implements OnInit, OnDestroy {
   }
 
   readonly gridLocked = computed(() => {
-    return this.bulkEditFacade.batchUpdateDistributionBoardsSignal() || this.bulkEditFacade.batchApplyDistributionBoardsSignal();
+    return (
+      this.bulkEditFacade.batchUpdateDistributionBoardsSignal() ||
+      this.bulkEditFacade.batchApplyDistributionBoardsSignal()
+    );
   });
 
   readonly gridLoadingMessage = computed(() => {
-    if(this.bulkEditFacade.batchUpdateDistributionBoardsSignal()) return this.translocoService.translate('bulkedit.window.updatingState');
-    if(this.bulkEditFacade.batchApplyDistributionBoardsSignal()) return this.translocoService.translate('bulkedit.window.applyingState');
+    if (this.bulkEditFacade.batchUpdateDistributionBoardsSignal())
+      return this.translocoService.translate('bulkedit.window.updatingState');
+    if (this.bulkEditFacade.batchApplyDistributionBoardsSignal())
+      return this.translocoService.translate('bulkedit.window.applyingState');
     return '';
   });
 
   /**
    * Creates a simple hash string from the relevant fields of a bulk-edit distribution board row.
    * Used to detect whether the row state has changed since we last fetched options.
-  */
+   */
   private computeRowStateHash(rowData: Record<string, any>): string {
     // Include only the fields that affect which options the backend returns
     // TODO
     const relevantFields = {
       connectionType: rowData['connectionType'] ?? null,
+      noOfWays: rowData['numberOfWays'] ?? null,
     };
     return JSON.stringify(relevantFields);
   }
@@ -173,12 +216,17 @@ export class BulkEditDistributionBoardComponent implements OnInit, OnDestroy {
   /**
    * Ensures row options are fetched for the given distribution board row.
    * Deferred via setTimeout to avoid DevExtreme change-detection cycle issues.
-  */
+   */
   private ensureRowOptionsLoaded(distributionBoardId: string, rowData: any): void {
     const stateHash = this.computeRowStateHash(rowData ?? {});
     const currentState = this.buildViewDistributionBoardFromRow(rowData ?? {});
     setTimeout(() => {
-      this.bulkEditFacade.getRowBulkDistributionOptionsWithCurrentState(this.projectId, distributionBoardId, stateHash, currentState);
+      this.bulkEditFacade.getRowBulkDistributionOptionsWithCurrentState(
+        this.projectId,
+        distributionBoardId,
+        stateHash,
+        currentState
+      );
     });
   }
 
@@ -186,21 +234,24 @@ export class BulkEditDistributionBoardComponent implements OnInit, OnDestroy {
     const distributionBoardId = rowData?.id as string;
 
     // Find the original distribution board from the bulk distribution boards list to get the full ViewDistributionBoard structure
-    const originalDistributionBoard = this.bulkDistributionBoardsSignal().find((board) => board.id === distributionBoardId);
+    const originalDistributionBoard = this.bulkDistributionBoardsSignal().find(
+      (board) => board.id === distributionBoardId
+    );
 
     const viewDistributionBoard: ViewDistributionBoard = {
       id: distributionBoardId,
       name: rowData['name'] ?? originalDistributionBoard?.name,
       description: rowData['description'] ?? originalDistributionBoard?.description,
       connectionType: rowData['connectionType'] ?? originalDistributionBoard?.connectionType,
-    }
+      noOfWays: rowData['numberOfWays'] ?? originalDistributionBoard?.noOfWays,
+    };
 
     return viewDistributionBoard;
   }
 
   /**
    * Fires on every selection changed (e.g. selecting a row via the checkbox from the first column)
-   * 
+   *
    * Note: This is blocked when a update/apply batch operation is in progress.
    */
 
@@ -214,13 +265,12 @@ export class BulkEditDistributionBoardComponent implements OnInit, OnDestroy {
     this.selectedRowKeys.set(keys);
   }
 
-
   /**
    * Fires on every row click.
    * In cell-edit mode, DevExtreme suppresses onRowClick when clicking editable cells
    * (the click is consumed by editor activation), so this only fires for non-editable cells.
    * Editable cells are covered by onEditingStart instead.
-   * 
+   *
    * Note: This is blocked when a update/apply batch operation is in progress.
    */
   private onRowClick(event: any): void {
@@ -240,7 +290,7 @@ export class BulkEditDistributionBoardComponent implements OnInit, OnDestroy {
   /**
    * Fires whenever a cell enters edit mode — covers all editable columns
    * (text, number, lookup).
-   * 
+   *
    * Note: This is blocked when a update/apply batch operation is in progress.
    */
   private onEditingStart(event: any): void {
@@ -276,64 +326,59 @@ export class BulkEditDistributionBoardComponent implements OnInit, OnDestroy {
   }
 
   /**
-  * Fired for every prepared cell. Applies conditional CSS classes based on row data.
-  */
- private onCellPrepared(event: any): void {
-  if (event.rowType !== 'data' || !event.data) return;
- }
+   * Fired for every prepared cell. Applies conditional CSS classes based on row data.
+   */
+  private onCellPrepared(event: any): void {
+    if (event.rowType !== 'data' || !event.data) return;
+  }
 
   /**
    * Fired before a cell edit is committed. Maps grid field changes
    * to a ViewDistributionBoardPatch and calls the batch update endpoint.
    * Also propagates changes to other selected rows if multi-edit applies.
-  */
- private onRowUpdating(event: any): void {
-  const distributionBoardId = event.key as string;
-  if (!distributionBoardId) return;
+   */
+  private onRowUpdating(event: any): void {
+    const distributionBoardId = event.key as string;
+    if (!distributionBoardId) return;
 
-  const newData = event.newData ?? {};
+    const newData = event.newData ?? {};
 
-  // Only connectionType is currently editable for distribution boards.
-  if (!('connectionType' in newData)) return;
+    // Only connectionType and numberOfWays are currently editable for distribution boards.
+    if (!('connectionType' in newData) && !('numberOfWays' in newData)) return;
 
-  const localChanges: Record<string, any> = {
-    connectionType: newData.connectionType,
-  };
+    const localChanges: Record<string, any> = {
+      ...('connectionType' in newData ? { connectionType: newData.connectionType } : {}),
+      ...('numberOfWays' in newData ? { numberOfWays: newData.numberOfWays } : {}),
+    };
 
-  // Step 2. Determine which multi-edit column was changed
-  const changedMultiEditColumn = this.multiEditColumns.find((col) => col in newData);
-  const selectedKeys = this.selectedRowKeys();
-  const isMultiEdit = changedMultiEditColumn 
-    && selectedKeys.includes(distributionBoardId)
-    && selectedKeys.length > 1;
+    // Step 2. Determine which multi-edit column was changed
+    const changedMultiEditColumn = this.multiEditColumns.find((col) => col in newData);
+    const selectedKeys = this.selectedRowKeys();
+    const isMultiEdit = changedMultiEditColumn && selectedKeys.includes(distributionBoardId) && selectedKeys.length > 1;
 
-  const targetIds = isMultiEdit ? selectedKeys : [distributionBoardId];
+    const targetIds = isMultiEdit ? selectedKeys : [distributionBoardId];
 
-  // Capture pre-edit states before optimistic local updates.
-  const allPreEditViewDistributionBoards = targetIds
-    .map((id) => this.bulkDistributionBoardsSignal().find((distributionBoard) => distributionBoard.id === id))
-    .map((distributionBoard) => this.stripDisplayProperties(distributionBoard))
-    .filter((distributionBoard): distributionBoard is ViewDistributionBoard => distributionBoard !== null);
+    // Capture pre-edit states before optimistic local updates.
+    const allPreEditViewDistributionBoards = targetIds
+      .map((id) => this.bulkDistributionBoardsSignal().find((distributionBoard) => distributionBoard.id === id))
+      .map((distributionBoard) => this.stripDisplayProperties(distributionBoard))
+      .filter((distributionBoard): distributionBoard is ViewDistributionBoard => distributionBoard !== null);
 
-  // Step 3. Optimistic local updates so the grid reflects the changes immediately.
-  for (const id of targetIds) {
-    this.bulkEditFacade.updateBulkDistributionBoardRow(id, localChanges);
+    // Step 3. Optimistic local updates so the grid reflects the changes immediately.
+    for (const id of targetIds) {
+      this.bulkEditFacade.updateBulkDistributionBoardRow(id, localChanges);
+    }
+
+    // Step 4. Call batch update endpoint with all affected distribution boards.
+    const patch: ViewDistributionBoardPatch = {
+      ...('connectionType' in newData ? { connectionType: newData.connectionType } : {}),
+      ...('numberOfWays' in newData ? { noOfWays: newData.numberOfWays } : {}),
+    };
+
+    if (allPreEditViewDistributionBoards.length > 0) {
+      this.bulkEditFacade.batchUpdateDistributionBoards(this.projectId, allPreEditViewDistributionBoards, patch);
+    }
   }
-
-  // Step 4. Call batch update endpoint with all affected distribution boards.
-  const patch: ViewDistributionBoardPatch = {
-    connectionType: newData.connectionType,
-  };
-
-  if (allPreEditViewDistributionBoards.length > 0) {
-    this.bulkEditFacade.batchUpdateDistributionBoards(
-      this.projectId,
-      allPreEditViewDistributionBoards,
-      patch
-    );
-  }
-
- }
 
   private stripDisplayProperties(distributionBoard: any): ViewDistributionBoard | null {
     if (!distributionBoard) return null;
@@ -375,7 +420,10 @@ export class BulkEditDistributionBoardComponent implements OnInit, OnDestroy {
       }
 
       if (this.bulkEditFacade.batchUpdateErrorSignal()) {
-        console.error('Apply distribution board changes: batch update error', this.bulkEditFacade.batchUpdateErrorSignal());
+        console.error(
+          'Apply distribution board changes: batch update error',
+          this.bulkEditFacade.batchUpdateErrorSignal()
+        );
         return;
       }
     }

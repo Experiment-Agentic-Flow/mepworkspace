@@ -22,13 +22,13 @@ describe('HomePageHeaderComponent', () => {
       hasExtendedAccess: false,
       isAuthenticated: true,
     });
-    
+
     const popupControlServiceMock = {
       switchPopup: jest.fn(),
     };
 
     const downloadFilesFacadeMock = MockService(Vendorweb3dDownloadFilesFacade, {
-      downloadsList$: of({ items: [], screenType: '', addedItemsCount: null  }),
+      downloadsList$: of({ items: [], screenType: '', addedItemsCount: null }),
     });
 
     const userAccessLevelFacadeMock: Partial<UserAccessLevelFacade> = {
@@ -46,7 +46,7 @@ describe('HomePageHeaderComponent', () => {
         { provide: Router, useValue: routerMock },
         { provide: Vendorweb3dDownloadFilesFacade, useValue: downloadFilesFacadeMock },
         { provide: UserAccessLevelFacade, useValue: userAccessLevelFacadeMock },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
@@ -100,7 +100,7 @@ describe('HomePageHeaderComponent', () => {
       expect(component.isAuthenticated).toBe(false);
     });
 
-     it('should set hasBasicAccess to true when user is authenticated with TID but no license', () => {
+    it('should set hasBasicAccess to true when user is authenticated with TID but no license', () => {
       authenticationState$.next({
         hasBasicAccess: true,
         hasExtendedAccess: false,
@@ -113,7 +113,7 @@ describe('HomePageHeaderComponent', () => {
       expect(component.hasExtendedAccess).toBe(false);
       expect(component.isAuthenticated).toBe(true);
     });
-    
+
     it('should set hasExtendedAccess to true when user is authenticated and has license', () => {
       authenticationState$.next({
         hasBasicAccess: false,
@@ -148,7 +148,7 @@ describe('HomePageHeaderComponent', () => {
       });
 
       fixture.detectChanges();
-      
+
       expect(component.hasBasicAccess).toBe(true);
       expect(component.hasExtendedAccess).toBe(false);
       expect(component.isAuthenticated).toBe(true);
@@ -160,7 +160,7 @@ describe('HomePageHeaderComponent', () => {
       });
 
       fixture.detectChanges();
-      
+
       expect(component.hasBasicAccess).toBe(false);
       expect(component.hasExtendedAccess).toBe(true);
       expect(component.isAuthenticated).toBe(true);

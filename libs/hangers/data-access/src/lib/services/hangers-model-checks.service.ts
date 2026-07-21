@@ -15,7 +15,10 @@ import { Issue } from '../models/issue.model';
   providedIn: 'root',
 })
 export class HangersModelChecksService {
-  constructor(private httpService: HttpService, private configservice: URLProvider) {}
+  constructor(
+    private httpService: HttpService,
+    private configservice: URLProvider
+  ) {}
 
   public runChecks(sessionId: string, checkDefinitionKeys: string[]): Observable<Ticket> {
     const baseUrl = this.configservice.getURL();

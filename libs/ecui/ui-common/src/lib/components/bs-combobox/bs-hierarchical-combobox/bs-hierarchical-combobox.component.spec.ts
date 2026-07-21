@@ -18,7 +18,7 @@ describe(BsHierarchicalComboBoxComponent.name, () => {
   let component: BsHierarchicalComboBoxComponent;
   let fixture: ComponentFixture<BsHierarchicalComboBoxComponent>;
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
         BsHierarchicalComboBoxComponent,
@@ -31,15 +31,12 @@ describe(BsHierarchicalComboBoxComponent.name, () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
-        FormsModule
+        FormsModule,
       ],
-      providers: [
-        provideZoneChangeDetection()
-      ]
-    })
-      .compileComponents();
+      providers: [provideZoneChangeDetection()],
+    }).compileComponents();
   });
 
   beforeEach(() => {
@@ -64,7 +61,11 @@ describe(BsHierarchicalComboBoxComponent.name, () => {
     it('should set selectedItem when a matching item is clicked', () => {
       component.textPath = 'name';
       component.keyPath = 'id';
-      component.itemsSource = [{ id: 1, name: 'Name1' }, { id: 2, name: 'Name2', key: '2' }, { id: 3, name: 'Name3' }];
+      component.itemsSource = [
+        { id: 1, name: 'Name1' },
+        { id: 2, name: 'Name2', key: '2' },
+        { id: 3, name: 'Name3' },
+      ];
 
       // .spec (or ChromeHeadless) calls OnInit, but not OnChanges, so do it here
       if (!component.items) {
@@ -95,11 +96,11 @@ describe(BsHierarchicalComboBoxComponent.name, () => {
       const source = [
         { name: 'name', id: '1', key: '1', text: 'name', textPath, keyPath },
         { name: 'name1', id: '2', key: '2', text: 'name1', textPath, keyPath },
-        { name: 'name3', id: '4', key: '4', text: 'name3', textPath, keyPath }
+        { name: 'name3', id: '4', key: '4', text: 'name3', textPath, keyPath },
       ];
       const items = HierarchicalItem.sourceToHierachichalItems(
         source,
-        text => new HierarchicalItem(text),
+        (text) => new HierarchicalItem(text),
         textPath,
         keyPath
       );
@@ -115,7 +116,7 @@ describe(BsHierarchicalComboBoxComponent.name, () => {
           url: 'item1',
           isHierarchyAvailable: true,
           HierarchicalItem: items,
-          childList: items
+          childList: items,
         },
         {
           name: 'item2',
@@ -125,9 +126,9 @@ describe(BsHierarchicalComboBoxComponent.name, () => {
           url: 'item1',
           isHierarchyAvailable: true,
           HierarchicalItem: items,
-          childList: items
+          childList: items,
         },
-        { text: 'item3', key: '3' }
+        { text: 'item3', key: '3' },
       ] as unknown as BsBaseItem[];
 
       component.itemClicked(items[0], event);
@@ -155,11 +156,11 @@ describe(BsHierarchicalComboBoxComponent.name, () => {
         { name: 'name', id: '1', key: '1', text: 'name', textPath, keyPath },
         { name: 'name1', id: '2', key: '2', text: 'name1', textPath, keyPath },
         { name: 'name3', id: '4', key: '4', text: 'name3', textPath, keyPath },
-        { name: 'name', id: '1', key: '1', text: undefined, textPath, keyPath }
+        { name: 'name', id: '1', key: '1', text: undefined, textPath, keyPath },
       ];
       const items = HierarchicalItem.sourceToHierachichalItems(
         source,
-        text => new HierarchicalItem(text),
+        (text) => new HierarchicalItem(text),
         textPath,
         keyPath
       );
@@ -173,9 +174,9 @@ describe(BsHierarchicalComboBoxComponent.name, () => {
           url: 'item1',
           isHierarchyAvailable: true,
           HierarchicalItem: items,
-          childList: items
+          childList: items,
         },
-        { text: 'item3', key: '3' }
+        { text: 'item3', key: '3' },
       ] as unknown as BsBaseItem[];
       const noEvent = {} as MouseEvent;
       component.itemClicked(items[3], noEvent);
@@ -258,7 +259,8 @@ describe(BsHierarchicalComboBoxComponent.name, () => {
       expect(component._selectedItem).toBeUndefined();
     });
 
-    it.skip('verifying else part for setting values to selectedItem and selectedvalue properities', () => { // COVERAGE_ONLY
+    it.skip('verifying else part for setting values to selectedItem and selectedvalue properities', () => {
+      // COVERAGE_ONLY
       component.items = undefined;
       component.keyPath = undefined;
       component.selectedItem = undefined;
@@ -276,9 +278,19 @@ describe(BsHierarchicalComboBoxComponent.name, () => {
           text: 'item1',
           key: '1',
           url: 'item1',
-          childList: [{ name: 'item1child', id: '101', text: 'item1child', key: '1@item1' },{ name: 'item2child', id: '102', text: 'item2child', key: '2@item1' }] as unknown as BsBaseItem[]
+          childList: [
+            { name: 'item1child', id: '101', text: 'item1child', key: '1@item1' },
+            { name: 'item2child', id: '102', text: 'item2child', key: '2@item1' },
+          ] as unknown as BsBaseItem[],
         },
-        { name: 'item2', id: '2', text: 'item2', key: '2', url: 'item1' , childList: { name: 'item2child', id: '102', text: 'item2child', key: '2@item1' }},
+        {
+          name: 'item2',
+          id: '2',
+          text: 'item2',
+          key: '2',
+          url: 'item1',
+          childList: { name: 'item2child', id: '102', text: 'item2child', key: '2@item1' },
+        },
       ] as unknown as BsBaseItem[];
       component.selectedValue = '1@item1';
       fixture.detectChanges();
@@ -352,9 +364,16 @@ describe(BsHierarchicalComboBoxComponent.name, () => {
   describe('onTabSelectItem', () => {
     it('should expand hierarchy when Space key is pressed and select item when clicked', () => {
       component.items = [
-        { name: 'item1', id: '1', text: 'item1', key: '1', url: 'item1', childList:{ name: 'item2', id: '2', text: 'item2', key: '2', url: 'item1'} },
+        {
+          name: 'item1',
+          id: '1',
+          text: 'item1',
+          key: '1',
+          url: 'item1',
+          childList: { name: 'item2', id: '2', text: 'item2', key: '2', url: 'item1' },
+        },
         { name: 'item2', id: '2', text: 'item2', key: '2', url: 'item1' },
-        { text: 'item3', key: '3' }
+        { text: 'item3', key: '3' },
       ] as unknown as BsBaseItem[];
       const event = { key: KeyboardEventKey.Space } as KeyboardEvent;
       component.onTabSelectItem(event, 1, component.items[0]);
@@ -371,14 +390,22 @@ describe(BsHierarchicalComboBoxComponent.name, () => {
 
   describe('onKeyPress', () => {
     it('should not call preventDefault when a non-Space key is pressed', () => {
-      const event = { key: KeyboardEventKey.Delete, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
+      const event = {
+        key: KeyboardEventKey.Delete,
+        preventDefault: () => {},
+        stopPropagation: () => {},
+      } as KeyboardEvent;
       const spy = jest.spyOn(event, 'preventDefault');
       component.onKeyPress(event);
       expect(spy).not.toHaveBeenCalled();
     });
 
     it('should call preventDefault and stopPropagation when Space key is pressed', () => {
-      const event = { key: KeyboardEventKey.Space, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
+      const event = {
+        key: KeyboardEventKey.Space,
+        preventDefault: () => {},
+        stopPropagation: () => {},
+      } as KeyboardEvent;
       const preventDefaultSpy = jest.spyOn(event, 'preventDefault');
       const stopPropagationSpy = jest.spyOn(event, 'stopPropagation');
       component.onKeyPress(event);
@@ -390,15 +417,15 @@ describe(BsHierarchicalComboBoxComponent.name, () => {
   describe('onKeyUp', () => {
     it('should set focused to true when ArrowDown, ArrowUp, or Tab key is pressed', () => {
       fixture.detectChanges();
-      component.onKeyUp(({ key: KeyboardEventKey.ArrowDown }) as KeyboardEvent);
+      component.onKeyUp({ key: KeyboardEventKey.ArrowDown } as KeyboardEvent);
       fixture.detectChanges();
       expect(component.focused).toBeTruthy();
 
-      component.onKeyUp(({ key: KeyboardEventKey.ArrowUp }) as KeyboardEvent);
+      component.onKeyUp({ key: KeyboardEventKey.ArrowUp } as KeyboardEvent);
       fixture.detectChanges();
       expect(component.focused).toBeTruthy();
 
-      component.onKeyUp(({ key: KeyboardEventKey.Tab }) as KeyboardEvent);
+      component.onKeyUp({ key: KeyboardEventKey.Tab } as KeyboardEvent);
       fixture.detectChanges();
       expect(component.focused).toBeTruthy();
 
@@ -417,11 +444,11 @@ describe(BsHierarchicalComboBoxComponent.name, () => {
       const source = [
         { name: 'name', id: '1', key: '1', text: 'name', textPath, keyPath },
         { name: 'name1', id: '2', key: '2', text: 'name1', textPath, keyPath },
-        { name: 'name3', id: '4', key: '4', text: 'name3', textPath, keyPath }
+        { name: 'name3', id: '4', key: '4', text: 'name3', textPath, keyPath },
       ];
       const items = HierarchicalItem.sourceToHierachichalItems(
         source,
-        text => new HierarchicalItem(text),
+        (text) => new HierarchicalItem(text),
         textPath,
         keyPath
       );
@@ -436,7 +463,7 @@ describe(BsHierarchicalComboBoxComponent.name, () => {
           url: 'item1',
           isHierarchyAvailable: true,
           HierarchicalItem: items,
-          childList: items
+          childList: items,
         },
         {
           name: 'item2',
@@ -446,9 +473,9 @@ describe(BsHierarchicalComboBoxComponent.name, () => {
           url: 'item1',
           isHierarchyAvailable: true,
           HierarchicalItem: items,
-          childList: items
+          childList: items,
         },
-        { text: 'item3', key: '3' }
+        { text: 'item3', key: '3' },
       ] as unknown as BsBaseItem[];
 
       component.itemsSource = component.items;
@@ -458,7 +485,8 @@ describe(BsHierarchicalComboBoxComponent.name, () => {
       expect(component.items.length).toBe(3);
     });
 
-    it.skip('more functions covered from ngOnChanges', () => { // COVERAGE_ONLY
+    it.skip('more functions covered from ngOnChanges', () => {
+      // COVERAGE_ONLY
       const items = [];
       component._selectedSourceItem = '1';
       component.isHierarchyAvailable = false;
@@ -480,7 +508,7 @@ describe(BsHierarchicalComboBoxComponent.name, () => {
           url: 'item1',
           isHierarchyAvailable: true,
           HierarchicalItem: items,
-          childList: items
+          childList: items,
         },
         {
           name: 'item2',
@@ -490,9 +518,9 @@ describe(BsHierarchicalComboBoxComponent.name, () => {
           url: 'item1',
           isHierarchyAvailable: true,
           HierarchicalItem: items,
-          childList: items
+          childList: items,
         },
-        { text: 'item3', key: '3' }
+        { text: 'item3', key: '3' },
       ] as unknown as BsBaseItem[];
       component.isHierarchyAvailable = true;
       component.itemsSource = component.items;

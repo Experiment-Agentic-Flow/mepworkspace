@@ -7,8 +7,8 @@ import { AdjustmentMethod, CostTypeFlags } from '@hcworkspace/ecui/shared/cost-t
 describe('CostTypeTemplates', () => {
   describe('templates', () => {
     it('should have unique IDs and iconNames', () => {
-      const ids = CostTypeTemplates.templates.map(t => t.id);
-      const iconNames = CostTypeTemplates.templates.map(t => t.iconName);
+      const ids = CostTypeTemplates.templates.map((t) => t.id);
+      const iconNames = CostTypeTemplates.templates.map((t) => t.iconName);
 
       expect(new Set(ids).size).toBe(5);
       expect(new Set(iconNames).size).toBe(5);
@@ -47,9 +47,9 @@ describe('CostTypeTemplates', () => {
       expect(material.costAdjustmentMethod).toBe(AdjustmentMethod.Multiply);
       expect(material.conversionFlags).toBe(
         CostTypeFlags.ConversionZeroIsOne |
-        CostTypeFlags.ConversionDoNotRecalc |
-        CostTypeFlags.QuantityIsNotTotalizable |
-        CostTypeFlags.HasUnit
+          CostTypeFlags.ConversionDoNotRecalc |
+          CostTypeFlags.QuantityIsNotTotalizable |
+          CostTypeFlags.HasUnit
       );
 
       expect(equipment.quantityAdjustmentMethod).toBe(AdjustmentMethod.Multiply);
@@ -216,9 +216,9 @@ describe('CostTypeTemplates', () => {
       expect(matched.order).toBe(2);
       expect(matched.conversionFlags).toBe(
         CostTypeFlags.ConversionZeroIsOne |
-        CostTypeFlags.ConversionDoNotRecalc |
-        CostTypeFlags.QuantityIsNotTotalizable |
-        CostTypeFlags.HasUnit
+          CostTypeFlags.ConversionDoNotRecalc |
+          CostTypeFlags.QuantityIsNotTotalizable |
+          CostTypeFlags.HasUnit
       );
       expect(matched.quantityAdjustmentMethod).toBe(AdjustmentMethod.MarkupPercent);
     });
@@ -265,7 +265,7 @@ describe('CostTypeTemplates', () => {
       const mockCostTypes = CostTypeTemplates.getMockCostTypes();
 
       expect(mockCostTypes.length).toBe(5);
-      mockCostTypes.forEach(costType => {
+      mockCostTypes.forEach((costType) => {
         expect(costType).toBeInstanceOf(CostType);
       });
     });

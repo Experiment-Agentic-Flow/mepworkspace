@@ -1,6 +1,9 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { CalculationChangesResponse, FileCalculationResponse } from '@hcworkspace/building-materials/file-processing/model';
+import {
+  CalculationChangesResponse,
+  FileCalculationResponse,
+} from '@hcworkspace/building-materials/file-processing/model';
 import { CONTENT_BASE_URI } from '@hcworkspace/building-materials/file-processing/tokens';
 import { Observable } from 'rxjs';
 
@@ -17,7 +20,9 @@ export class CalculationsService {
   }
 
   getCalculationChanges(fileId: string): Observable<CalculationChangesResponse> {
-    return this.httpClient.get<CalculationChangesResponse>(`${this.baseUri}/Calculations/Changes`, { params: { fileId } });
+    return this.httpClient.get<CalculationChangesResponse>(`${this.baseUri}/Calculations/Changes`, {
+      params: { fileId },
+    });
   }
 
   confirmCalculations(fileId: string): Observable<void> {

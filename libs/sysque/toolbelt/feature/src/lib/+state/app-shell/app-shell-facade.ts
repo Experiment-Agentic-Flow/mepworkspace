@@ -53,9 +53,15 @@ export class AppShellFacade implements IAppShellFacade {
     private acrylicSurfaceService: AcrylicSurfaceService
   ) {
     this.receiveMessageHandler.registerController(
-      new DockableReceiveController(this.localStorageService, this.worksharingService, this.processingService, this.dockableMessagesService, this.acrylicSurfaceService)
+      new DockableReceiveController(
+        this.localStorageService,
+        this.worksharingService,
+        this.processingService,
+        this.dockableMessagesService,
+        this.acrylicSurfaceService
+      )
     );
-  } 
+  }
 
   public dispatchShowSysquePopupAction(action: any): void {
     this.store.dispatch(ShowSysquePopupAction(action));
@@ -128,12 +134,14 @@ export class AppShellFacade implements IAppShellFacade {
     this.localStorageService.updateDispatchLocalStorage(key, value);
   }
 
-  public updateGenericFittings(): Observable<DownloadFamiliesReturnCodes>{
+  public updateGenericFittings(): Observable<DownloadFamiliesReturnCodes> {
     return this.backendService.updateGenericFittings();
   }
 
   public checkIfMissingFamilies(): Observable<DownloadFamiliesReturnCodes> {
-    return from<Promise<DownloadFamiliesReturnCodes>>(this.backendService.messageHandler.sendRequestAsync(GlobalConstants.CheckMissingFamilies));
+    return from<Promise<DownloadFamiliesReturnCodes>>(
+      this.backendService.messageHandler.sendRequestAsync(GlobalConstants.CheckMissingFamilies)
+    );
   }
 
   public getLocalStorage(key: string): any {

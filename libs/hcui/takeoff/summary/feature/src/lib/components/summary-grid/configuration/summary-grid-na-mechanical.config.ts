@@ -13,12 +13,11 @@ export class SummaryGridNaMechanicalConfig implements OnDestroy {
   options: MEPGridOptions;
   private unsubscribe$ = new Subject<void>();
 
-  constructor(private columnDefinitions: SummaryGridColumnDefinition, private stateService: StateService) {
-    combineLatest([
-      this.stateService.selectedEstimateId$,
-      this.stateService.userId$,
-      this.stateService.currencySymbol$
-    ])
+  constructor(
+    private columnDefinitions: SummaryGridColumnDefinition,
+    private stateService: StateService
+  ) {
+    combineLatest([this.stateService.selectedEstimateId$, this.stateService.userId$, this.stateService.currencySymbol$])
       .pipe(
         takeUntil(this.unsubscribe$),
         filter(([selectedEstimateId, userId]) => selectedEstimateId != null && userId != null)

@@ -20,29 +20,26 @@
  * detail page. This is the canonical starting state for any UI test that
  * creates / edits / deletes Cost Library Items via the UI.
  */
-import { test, expect } from "../../fixtures/index";
-import { CostLibraries } from "../../apis/cost-libraries/cost-libraries";
-import { CostLibraryItemPage } from "../../pages/cost-library-item.page";
+import { test, expect } from '../../fixtures/index';
+import { CostLibraries } from '../../apis/cost-libraries/cost-libraries';
+import { CostLibraryItemPage } from '../../pages/cost-library-item.page';
 
 test.setTimeout(90_000);
 
-test.describe("Add Cost Library Item seed", () => {
+test.describe('Add Cost Library Item seed', () => {
   let costLibraryId: string | null = null;
 
   test.afterEach(async ({ request, bearerToken, apiBaseUrl }) => {
     if (!costLibraryId) return;
     const api = new CostLibraries(request, bearerToken, apiBaseUrl);
-    await api.deleteCostLibrary(costLibraryId).catch((e) =>
-      console.warn(`[afterEach] Failed to delete seed library: ${e instanceof Error ? e.message : String(e)}`)
-    );
+    await api
+      .deleteCostLibrary(costLibraryId)
+      .catch((e) =>
+        console.warn(`[afterEach] Failed to delete seed library: ${e instanceof Error ? e.message : String(e)}`)
+      );
   });
 
-  test("lands on the authenticated Cost Library detail page", async ({
-    page,
-    request,
-    bearerToken,
-    apiBaseUrl,
-  }) => {
+  test('lands on the authenticated Cost Library detail page', async ({ page, request, bearerToken, apiBaseUrl }) => {
     const libraryPage = new CostLibraryItemPage(page);
 
     // Create a Cost Library via API to serve as the seed state

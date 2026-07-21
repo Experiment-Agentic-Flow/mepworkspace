@@ -1,5 +1,5 @@
-import { TextInputLogicMode } from "@hcworkspace/ecui/ui-common";
-import { DataEntryMode, DataType, ValueToText } from "@hcworkspace/ecui/utils-common-model";
+import { TextInputLogicMode } from '@hcworkspace/ecui/ui-common';
+import { DataEntryMode, DataType, ValueToText } from '@hcworkspace/ecui/utils-common-model';
 
 export interface DataEntryCell {
   fieldName: string;
@@ -16,6 +16,5 @@ export interface DataEntryCell {
   maxTextLength?: number;
   minNumericValue?: number;
   maxNumericValue?: number;
-  dateTimeValidator?: (date: Date) => boolean
+  dateTimeValidator?: (date: Date) => boolean;
 }
-

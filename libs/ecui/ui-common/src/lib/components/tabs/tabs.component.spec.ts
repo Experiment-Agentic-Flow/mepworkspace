@@ -10,12 +10,10 @@ describe(TabsComponent.name, () => {
   let comp: TabsComponent;
   let fixture: ComponentFixture<TabsComponent>;
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [TabComponent, TabsComponent, UtilsCommonModule],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 
@@ -28,7 +26,8 @@ describe(TabsComponent.name, () => {
   });
 
   describe('component creation', () => {
-    it('should create', () => { // COVERAGE_ONLY
+    it('should create', () => {
+      // COVERAGE_ONLY
       expect(comp).toBeDefined();
       expect(comp.tabs.length).toBe(0);
     });
@@ -278,8 +277,8 @@ describe(TabsComponent.name, () => {
   template: `
     <twn-tabs tabWidth="250px" linePadding="2px">
       <twn-tab id="tab1" tabTitle="Tab1" icon="common-cost-types.svg">
-        <input type="text" id="input1"/>
-        <input type="text" id="input2"/>
+        <input type="text" id="input1" />
+        <input type="text" id="input2" />
       </twn-tab>
     </twn-tabs>
   `,
@@ -287,15 +286,15 @@ describe(TabsComponent.name, () => {
 })
 class TestTabsComponent {
   @ViewChild(TabsComponent) tabsComp: TabsComponent;
-};
+}
 
 describe(TestTabsComponent.name, () => {
   let comp: TestTabsComponent;
   let fixture: ComponentFixture<TestTabsComponent>;
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TestTabsComponent, TabComponent, TabsComponent, UtilsCommonModule]
+      imports: [TestTabsComponent, TabComponent, TabsComponent, UtilsCommonModule],
     }).compileComponents();
   });
 
@@ -308,14 +307,14 @@ describe(TestTabsComponent.name, () => {
 
   describe('onKeyDownTab', () => {
     it('should focus first focusable input in active tab when Tab key is pressed without shift', () => {
-      const kbe = { key: KeyboardEventKey.Tab, preventDefault: ()=>{}, shiftKey: false} as KeyboardEvent;
+      const kbe = { key: KeyboardEventKey.Tab, preventDefault: () => {}, shiftKey: false } as KeyboardEvent;
       comp.tabsComp.onKeyDownTab(kbe);
       fixture.detectChanges();
       expect(document.activeElement.id).toBe('input1');
     });
 
     it('should focus last focusable input in active tab when Shift+Tab key is pressed', () => {
-      const kbe = { key: KeyboardEventKey.Tab, preventDefault: ()=>{}, shiftKey: true} as KeyboardEvent;
+      const kbe = { key: KeyboardEventKey.Tab, preventDefault: () => {}, shiftKey: true } as KeyboardEvent;
       comp.tabsComp.onKeyDownTab(kbe);
       fixture.detectChanges();
       expect(document.activeElement.id).toBe('input2');

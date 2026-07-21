@@ -13,7 +13,7 @@
   }
 }
 
-:host ::ng-deep dx-progress-bar[class^="mep-progress"] {
+:host ::ng-deep dx-progress-bar[class^='mep-progress'] {
   // Default progress bar to be blue
   .dx-trackbar-range.dx-progressbar-range {
     background-color: colors.$col_trimble_brand_blue;
@@ -22,7 +22,7 @@
 }
 
 // Overrides for when the progress bar is marked as invalid
-:host ::ng-deep dx-progress-bar[class^="mep-progress"].dx-invalid {
+:host ::ng-deep dx-progress-bar[class^='mep-progress'].dx-invalid {
   // Turn the progress bar container white with a red border
   .dx-trackbar-container.dx-progressbar-container {
     background-color: colors.$col_neutral_white;
@@ -43,7 +43,7 @@
 }
 
 // Override for when progress becomes 100%
-:host ::ng-deep dx-progress-bar[class^="mep-progress"][aria-valuenow='100'] {
+:host ::ng-deep dx-progress-bar[class^='mep-progress'][aria-valuenow='100'] {
   // Turn the progress bar green
   .dx-trackbar-range.dx-progressbar-range {
     background-color: colors.$col_green !important;

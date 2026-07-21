@@ -3,8 +3,8 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
 import { ReplaySubject } from 'rxjs';
 import { StateService } from '@hcworkspace/sxui/procurement-projects/feature';
-import { PriceRequestListGridColumnDefinition } from "./price-request-list-grid-column-definition";
-import { PriceRequestListGridConfig } from "./price-request-list-grid.config";
+import { PriceRequestListGridColumnDefinition } from './price-request-list-grid-column-definition';
+import { PriceRequestListGridConfig } from './price-request-list-grid.config';
 
 describe('PriceRequestListGridConfig', () => {
   let userIdSubject: ReplaySubject<string>;
@@ -70,7 +70,7 @@ describe('PriceRequestListGridConfig', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
       ],
       providers: [
@@ -82,10 +82,7 @@ describe('PriceRequestListGridConfig', () => {
   });
 
   it('should provide the right columns to BOM grid', () => {
-    const dataFields = [
-      'job',
-      'distributorPrice',
-    ];
+    const dataFields = ['job', 'distributorPrice'];
     const config = TestBed.inject(PriceRequestListGridConfig);
 
     expect(config.options.columns.length).toEqual(dataFields.length);

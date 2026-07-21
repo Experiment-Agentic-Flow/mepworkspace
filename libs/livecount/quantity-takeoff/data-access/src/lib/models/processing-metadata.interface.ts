@@ -25,4 +25,10 @@ export interface ProcessingMetadata {
    * Changes when a model's Selected Item Types or Grouping Definitions are modified
    */
   modelChecksums: Record<string, string>;
+
+  /**
+   * Checksum of custom properties data to detect modifications
+   * Changes when any element custom property value is added/modified/deleted
+   */
+  customPropertiesChecksum: string;
 }

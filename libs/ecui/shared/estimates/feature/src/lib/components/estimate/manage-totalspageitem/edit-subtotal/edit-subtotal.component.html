@@ -1,5 +1,9 @@
-<div *transloco="let tl; read: 'estimates.estimate.manageTotalsPage'" class="justify-content-between" style="width: 96%; margin-left: 10px;">
-  <div class="row" style="margin-right: 40px" style="align-items: center; display: flex; margin: 16px 16px 0px 16px;">
+<div
+  *transloco="let tl; read: 'estimates.estimate.manageTotalsPage'"
+  class="justify-content-between"
+  style="width: 96%; margin-left: 10px"
+>
+  <div class="row" style="margin-right: 40px" style="align-items: center; display: flex; margin: 16px 16px 0px 16px">
     <div id="edit-subtotal-title" class="edit-subtotal-title">
       {{ titleLabel }}
     </div>
@@ -19,7 +23,7 @@
         [alwaysShowLabel]="true"
         (editingComplete)="onNameChange()"
         [restoreFocusOnError]="false"
-        >
+      >
       </text-input>
     </div>
   </div>
@@ -51,48 +55,44 @@
     </auto-complete>
   </div>
 </div> -->
-@if (showType) {
-  <div class="row justify-content-between" style="margin-left: 10px; margin-top: 15px; margin-right: 30px;">
-    <div class="row radioButton">
-      <div class="col-auto">
-        <div class="row">
-          <div class="col-auto centerVertical" tabindex="0" (keyup)="onKeyUpRadioButtonSelection($event, true)">
-            <input
-              id="compoundingRadioButton"
-              type="radio"
-              class="cursor-pointer"
-              [checked]="compoundingSelected"
-              (click)="onRadioButtonSelected(true)"
-              tabindex="-1"
+  @if (showType) {
+    <div class="row justify-content-between" style="margin-left: 10px; margin-top: 15px; margin-right: 30px">
+      <div class="row radioButton">
+        <div class="col-auto">
+          <div class="row">
+            <div class="col-auto centerVertical" tabindex="0" (keyup)="onKeyUpRadioButtonSelection($event, true)">
+              <input
+                id="compoundingRadioButton"
+                type="radio"
+                class="cursor-pointer"
+                [checked]="compoundingSelected"
+                (click)="onRadioButtonSelected(true)"
+                tabindex="-1"
               />
-          </div>
-          <div class="col-auto centerVertical">
-            <label for="compoundingRadioButton" class="compound-simple ml-2 mb-0">{{
-              tl('compounding')
-            }}</label>
+            </div>
+            <div class="col-auto centerVertical">
+              <label for="compoundingRadioButton" class="compound-simple ml-2 mb-0">{{ tl('compounding') }}</label>
+            </div>
           </div>
         </div>
-      </div>
-      <div class="col-auto ml-4">
-        <div class="row">
-          <div class="col-auto centerVertical" tabindex="0" (keyup)="onKeyUpRadioButtonSelection($event, false)">
-            <input
-              id="simpleRadioButton"
-              type="radio"
-              class="cursor-pointer"
-              [checked]="!compoundingSelected"
-              (click)="onRadioButtonSelected(false)"
-              tabindex="-1"
+        <div class="col-auto ml-4">
+          <div class="row">
+            <div class="col-auto centerVertical" tabindex="0" (keyup)="onKeyUpRadioButtonSelection($event, false)">
+              <input
+                id="simpleRadioButton"
+                type="radio"
+                class="cursor-pointer"
+                [checked]="!compoundingSelected"
+                (click)="onRadioButtonSelected(false)"
+                tabindex="-1"
               />
-          </div>
-          <div class="col-auto centerVertical">
-            <label for="simpleRadioButton" class="compound-simple ml-2 mb-0">{{
-              tl('simple')
-            }}</label>
+            </div>
+            <div class="col-auto centerVertical">
+              <label for="simpleRadioButton" class="compound-simple ml-2 mb-0">{{ tl('simple') }}</label>
+            </div>
           </div>
         </div>
       </div>
     </div>
-  </div>
-}
+  }
 </div>

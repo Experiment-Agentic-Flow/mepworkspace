@@ -18,10 +18,7 @@ describe('TrimbleContentExplorerGridColumnDefinition', () => {
           },
         }),
       ],
-      providers: [
-        TrimbleContentExplorerGridColumnDefinition,
-        provideTranslocoLocale(),
-      ],
+      providers: [TrimbleContentExplorerGridColumnDefinition, provideTranslocoLocale()],
     });
 
     subject = TestBed.inject(TrimbleContentExplorerGridColumnDefinition);

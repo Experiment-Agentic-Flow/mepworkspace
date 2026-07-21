@@ -80,7 +80,7 @@ describe('SearchComponent', () => {
         },
         { provide: SxuiProjectsFacade, useFactory: () => MockService(SxuiProjectsFacade, { bom$: EMPTY }) },
         { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
       schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();

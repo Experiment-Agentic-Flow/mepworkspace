@@ -12,20 +12,18 @@ import { CloseoutState } from '@hcworkspace/hcui/closeout/data-access';
 describe('BomWorksheet', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule,
+      imports: [
+        HttpClientTestingModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        TranslocoLocaleModule
+        TranslocoLocaleModule,
       ],
-      providers: [
-        BomWorksheet,
-        provideTranslocoLocale(),
-      ],
+      providers: [BomWorksheet, provideTranslocoLocale()],
     });
   });
 
@@ -52,8 +50,8 @@ describe('BomWorksheet', () => {
 
       const closeoutState: CloseoutState = <any>{
         breakdown: {
-          globalFactors: [1]
-        }
+          globalFactors: [1],
+        },
       };
 
       const bomData = bomWorksheet.getBomData(pricedItemList, closeoutState, estimate);
@@ -73,8 +71,8 @@ describe('BomWorksheet', () => {
 
       const closeoutState: CloseoutState = <any>{
         breakdown: {
-          globalFactors: [{ globalFactor: 1.1}]
-        }
+          globalFactors: [{ globalFactor: 1.1 }],
+        },
       };
 
       const bomList: Bom[] = [
@@ -169,6 +167,6 @@ describe('BomWorksheet', () => {
       expect(worksheet.getCell('I4').value).toEqual(4);
       expect(worksheet.getCell('J4').value).toEqual(2898.45);
       expect(worksheet.getCell('K4').value).toEqual(2.482128);
-     });
+    });
   });
 });

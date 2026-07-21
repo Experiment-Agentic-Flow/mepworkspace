@@ -95,7 +95,7 @@ describe('TakeoffDuplicateMultipleItemsComponent', () => {
         { provide: HcuiEstimatesApi, useValue: hcuiEstimatesApi },
         { provide: TakeoffWbsBuilderService, useValue: takeoffWbsService },
         { provide: HcuiWbsApi, useValue: hcuiWbsApi },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -332,14 +332,8 @@ describe('TakeoffDuplicateMultipleItemsComponent', () => {
 
       component.onSubmit();
 
-      expect(takeoffWbsService.setWbsPropertiesForLineItem).toHaveBeenCalledWith(
-        selectedItems[0],
-        selectedTags
-      );
-      expect(takeoffWbsService.setWbsPropertiesForLineItem).toHaveBeenCalledWith(
-        selectedItems[1],
-        selectedTags
-      );
+      expect(takeoffWbsService.setWbsPropertiesForLineItem).toHaveBeenCalledWith(selectedItems[0], selectedTags);
+      expect(takeoffWbsService.setWbsPropertiesForLineItem).toHaveBeenCalledWith(selectedItems[1], selectedTags);
     });
 
     it('should call estimateTakeoffFacade.duplicateEstimateLineItems', () => {

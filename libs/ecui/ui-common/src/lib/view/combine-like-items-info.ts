@@ -6,6 +6,5 @@ export class CombineLikeItemsInfo {
     public copyIfIdenticalFieldNames: string[] = [],
     public prefixTemplate: string = '',
     public prefixedFieldName: string = ''
-  ) {
-  }
+  ) {}
 }

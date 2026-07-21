@@ -10,49 +10,50 @@ import { filter, takeUntil } from 'rxjs/operators';
   selector: 'mep-fms-component',
   templateUrl: './fms-shell.component.html',
   styleUrls: ['./fms-shell.component.scss'],
-  standalone: false
+  standalone: false,
 })
-
 export class FmsComponent implements OnInit, OnDestroy {
   private readonly unsubscribe = new Subject<void>();
   private isInitialized = false;
   constructor(
     @Inject(FmsEnvironmentsConfig) private fmsConfig: FmsEnvironmentsConfig,
-    private stateService: StateService) {}
+    private stateService: StateService
+  ) {}
   fmsEnvironmentConfig = this.fmsConfig.fmsConnectEnvironment as FMSEnvironment;
 
   ngOnInit(): void {
-    combineLatest([this.stateService.sessionToken$,this.stateService.explorerConfig$])
-    .pipe(
-      filter(([_, explorerConfig]) => Boolean(explorerConfig)),
-      takeUntil(this.unsubscribe)
-    )
-    .subscribe(([sessionToken,explorerConfig]) =>{
-        if(!sessionToken || !sessionToken.accessToken || this.isInitialized)
-        {
+    combineLatest([this.stateService.sessionToken$, this.stateService.explorerConfig$])
+      .pipe(
+        filter(([_, explorerConfig]) => Boolean(explorerConfig)),
+        takeUntil(this.unsubscribe)
+      )
+      .subscribe(([sessionToken, explorerConfig]) => {
+        if (!sessionToken || !sessionToken.accessToken || this.isInitialized) {
           return;
         }
         const tokenConfig: TokenConfig = {
           accessToken: sessionToken.accessToken,
-          refreshToken: ''
-        }
-        
+          refreshToken: '',
+        };
+
         const currentIframe = document.getElementById('explorerIframe') as HTMLIFrameElement;
         currentIframe.src = workspaceAPI.getConnectEmbedUrl(this.fmsEnvironmentConfig);
         currentIframe.hidden = false;
         this.isInitialized = true;
 
-        workspaceAPI.connect(
-          currentIframe,
-          (event: any, args: any) => {
-            this.eventHandler(args);
-          },
-          30000
-        ).then(async (API) => {
-          await API.embed.setTokens({ ...tokenConfig });
-          await API.embed.initFileExplorer({ ...explorerConfig! });
-        });
-      })     
+        workspaceAPI
+          .connect(
+            currentIframe,
+            (event: any, args: any) => {
+              this.eventHandler(args);
+            },
+            30000
+          )
+          .then(async (API) => {
+            await API.embed.setTokens({ ...tokenConfig });
+            await API.embed.initFileExplorer({ ...explorerConfig! });
+          });
+      });
   }
 
   eventHandler = (event: any) => {

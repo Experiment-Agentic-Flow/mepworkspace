@@ -38,7 +38,6 @@ describe('TakeoffSelectedReplacementItemGridComponent', () => {
       options: getMockGridOptions(),
     };
 
-
     TestBed.configureTestingModule({
       declarations: [
         TakeoffSelectedReplacementItemGridComponent,
@@ -48,7 +47,7 @@ describe('TakeoffSelectedReplacementItemGridComponent', () => {
       ],
       providers: [
         { provide: TakeoffSelectedReplacementItemGridConfig, useFactory: () => gridConfigStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     })
       .overrideComponent(TakeoffSelectedReplacementItemGridComponent, {
@@ -84,7 +83,6 @@ describe('TakeoffSelectedReplacementItemGridComponent', () => {
       expect(mepGrid.gridOptions).toBeDefined();
       expect(mepGrid.gridOptions.editing.allowUpdating).toEqual(true);
     });
-
   });
 
   it('ngOnChanges() should call updateDataSource', () => {

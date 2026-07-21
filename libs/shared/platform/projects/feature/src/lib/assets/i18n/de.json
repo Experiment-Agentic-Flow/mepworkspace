@@ -44,6 +44,6 @@
   "createProjectFailed": "The project was not successfully created",
   "deleteProjectsConfirmationTitle": "Delete Project",
   "deleteProjectsConfirmationMessage": "Deleting this project will also delete the project data in Trimble Connect.<br/><br/> This action cannot be undone. Are you sure you want to continue?",
-  "deleteProjectsConfirmationButton":"Delete Project",
-  "deleteProjectsCancelButton":"Cancel"
+  "deleteProjectsConfirmationButton": "Delete Project",
+  "deleteProjectsCancelButton": "Cancel"
 }

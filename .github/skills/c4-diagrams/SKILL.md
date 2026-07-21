@@ -1,7 +1,7 @@
 ---
 name: c4-diagrams
-description: "Generate C4 model diagrams (Context, Container, Component, Code) from architecture documents. Use when: creating C4 diagrams, system context diagram, container diagram, component diagram, architecture visualization, software architecture overview, C4 model. Keywords: C4, context, container, component, architecture, system diagram, structurizr."
-argument-hint: "describe the C4 level and scope, or reference a design document"
+description: 'Generate C4 model diagrams (Context, Container, Component, Code) from architecture documents. Use when: creating C4 diagrams, system context diagram, container diagram, component diagram, architecture visualization, software architecture overview, C4 model. Keywords: C4, context, container, component, architecture, system diagram, structurizr.'
+argument-hint: 'describe the C4 level and scope, or reference a design document'
 ---
 
 # C4 Diagram Generation
@@ -18,12 +18,12 @@ argument-hint: "describe the C4 level and scope, or reference a design document"
 1. **Read the source document** provided as input (impact map, high-level design, requirements, codebase).
 2. **Determine the C4 level** the user needs. If not specified, default to producing **Level 1 (System Context)** and **Level 2 (Container)** together, as these provide the most value with the least ambiguity.
 
-   | Level | Purpose | Typical Audience |
-   |-------|---------|------------------|
-   | 1 — System Context | System scope, users, and external dependencies | Everyone |
-   | 2 — Container | Runtime units: apps, APIs, databases, queues | Technical & architectural |
-   | 3 — Component | Internal structure of one container | Developers |
-   | 4 — Code | Class/module relationships within a component | Developers (rare) |
+   | Level              | Purpose                                        | Typical Audience          |
+   | ------------------ | ---------------------------------------------- | ------------------------- |
+   | 1 — System Context | System scope, users, and external dependencies | Everyone                  |
+   | 2 — Container      | Runtime units: apps, APIs, databases, queues   | Technical & architectural |
+   | 3 — Component      | Internal structure of one container            | Developers                |
+   | 4 — Code           | Class/module relationships within a component  | Developers (rare)         |
 
 3. **Identify the elements** for the chosen level:
    - **Level 1**: System in scope, personas/actors, external systems
@@ -111,6 +111,7 @@ classDiagram
 ## Quality Checklist
 
 Before finalizing, verify:
+
 - [ ] Every person/actor from the requirements appears in Level 1
 - [ ] Every external system/dependency is marked with `_Ext`
 - [ ] All relationships have labels (no unlabeled arrows)

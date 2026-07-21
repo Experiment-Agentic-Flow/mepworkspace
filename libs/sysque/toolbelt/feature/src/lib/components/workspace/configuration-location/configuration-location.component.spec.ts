@@ -51,22 +51,22 @@ describe('ConfigurationLocationComponent', () => {
 
   beforeEach(async () => {
     acrylicSurfaceService = {
-      hide: jest.fn()
+      hide: jest.fn(),
     };
 
     const sysqueStateServiceMock = {
       setElectricalState: jest.fn(),
-      electricalState$: of('mockState')
+      electricalState$: of('mockState'),
     };
 
     await TestBed.configureTestingModule({
       declarations: [ConfigurationLocationComponent, SysqueAlertComponent, MockComponent(DxButtonComponent)],
       imports: [CommonModule, FormsModule, SysqueFrameModule, AlertModule],
-        providers: [
-            { provide: CONFIGURATION_LOCATION_FACADE_TOKEN, useValue: mockConfigurationLocationFacade },
-            { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService },
-            { provide: SysQueStateService, useValue: sysqueStateServiceMock },
-        provideZoneChangeDetection()
+      providers: [
+        { provide: CONFIGURATION_LOCATION_FACADE_TOKEN, useValue: mockConfigurationLocationFacade },
+        { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService },
+        { provide: SysQueStateService, useValue: sysqueStateServiceMock },
+        provideZoneChangeDetection(),
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
@@ -136,7 +136,7 @@ describe('ConfigurationLocationComponent', () => {
     component.ngOnInit();
     expect(spy).toHaveBeenCalled();
   });
-  
+
   it('should set linkProject to true and call setTetheredConfiguration when isChecked is true', () => {
     const folderName = 'test/folder';
     const spy = jest.spyOn(mockConfigurationLocationFacade, 'setTetheredConfiguration');
@@ -233,7 +233,10 @@ describe('ConfigurationLocationComponent', () => {
     component.onApplyClick();
 
     expect(mockConfigurationLocationFacade.verifyDirectory).toHaveBeenCalledWith('testFolder');
-    expect(component.showAlert).toHaveBeenCalledWith('Directory requires administrative privileges', AlertStatus.Warning);
+    expect(component.showAlert).toHaveBeenCalledWith(
+      'Directory requires administrative privileges',
+      AlertStatus.Warning
+    );
   });
 
   it('should apply new configuration location when directory is verified', () => {

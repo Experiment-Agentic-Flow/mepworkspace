@@ -2,20 +2,46 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Injectable } from "@angular/core";
-import { Actions, createEffect, ofType } from "@ngrx/effects";
-import { ApplyDeviceEquipmentDetails, ApplyDeviceEquipmentDetailsSuccess, ChangeFamilyInformationDialogDimensions, ChangeFamilyInformationDialogDimensionsSuccess, DeleteServiceType, DeleteServiceTypeSuccess, GetAddFamilyInformationDialogType, GetAddFamilyInformationDialogTypeSuccess, GetPdfLocationPath, GetPdfLocationPathSuccess, GetUserCustomImage, GetUserCustomImageSuccess, OpenPdfFile, OpenPdfFileSuccess, SaveFamilyInformationInXml, SaveFamilyInformationInXmlSuccess, SaveServiceType, SaveServiceTypeSuccess, SendClosePopupAction, SendClosePopupActionSuccess, ValidateAndGetData, ValidateAndGetDataSuccess } from "./add-family-information-actions";
-import { concatMap, from, map } from "rxjs";
+import { Injectable } from '@angular/core';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
+import {
+  ApplyDeviceEquipmentDetails,
+  ApplyDeviceEquipmentDetailsSuccess,
+  ChangeFamilyInformationDialogDimensions,
+  ChangeFamilyInformationDialogDimensionsSuccess,
+  DeleteServiceType,
+  DeleteServiceTypeSuccess,
+  GetAddFamilyInformationDialogType,
+  GetAddFamilyInformationDialogTypeSuccess,
+  GetPdfLocationPath,
+  GetPdfLocationPathSuccess,
+  GetUserCustomImage,
+  GetUserCustomImageSuccess,
+  OpenPdfFile,
+  OpenPdfFileSuccess,
+  SaveFamilyInformationInXml,
+  SaveFamilyInformationInXmlSuccess,
+  SaveServiceType,
+  SaveServiceTypeSuccess,
+  SendClosePopupAction,
+  SendClosePopupActionSuccess,
+  ValidateAndGetData,
+  ValidateAndGetDataSuccess,
+} from './add-family-information-actions';
+import { concatMap, from, map } from 'rxjs';
 import { FamilyInformationService } from '../../../../../utils/src/lib/sysque-backend/family-information.service';
 
 @Injectable()
 export class FamilyInformationEffects {
-  constructor(private actions$: Actions, private familyInformationService: FamilyInformationService) { }
+  constructor(
+    private actions$: Actions,
+    private familyInformationService: FamilyInformationService
+  ) {}
 
   getAddFamilyInformationDialogType$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(GetAddFamilyInformationDialogType),
-      concatMap(action => {
+      concatMap((action) => {
         this.familyInformationService.getAddFamilyInformationDialogType(action.data);
         return from([GetAddFamilyInformationDialogTypeSuccess({ response: 'OK' })]);
       })
@@ -25,7 +51,7 @@ export class FamilyInformationEffects {
   saveFamilyInformationInXml$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(SaveFamilyInformationInXml),
-      concatMap(action => {
+      concatMap((action) => {
         this.familyInformationService.saveFamilyInformationInXml(action.item);
         return from([SaveFamilyInformationInXmlSuccess({ response: 'OK' })]);
       })
@@ -35,7 +61,7 @@ export class FamilyInformationEffects {
   changeDialogDimensions$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(ChangeFamilyInformationDialogDimensions),
-      concatMap(action => {
+      concatMap((action) => {
         this.familyInformationService.changeDialogDimensions(action.height);
         return from([ChangeFamilyInformationDialogDimensionsSuccess({ response: 'OK' })]);
       })
@@ -77,7 +103,7 @@ export class FamilyInformationEffects {
   saveServiceTypeAction$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(SaveServiceType),
-      concatMap(action => {
+      concatMap((action) => {
         this.familyInformationService.saveServiceType(action.serviceTypeToSave);
         return from([SaveServiceTypeSuccess({ response: 'OK' })]);
       })
@@ -87,7 +113,7 @@ export class FamilyInformationEffects {
   deleteServiceTypeAction$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(DeleteServiceType),
-      concatMap(action => {
+      concatMap((action) => {
         this.familyInformationService.deleteServiceType(action.serviceTypeToDelete);
         return from([DeleteServiceTypeSuccess({ response: 'OK' })]);
       })
@@ -108,8 +134,9 @@ export class FamilyInformationEffects {
   validateAndGetData$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(ValidateAndGetData),
-      concatMap(() => 
-        this.familyInformationService.validateAndGetData()
+      concatMap(() =>
+        this.familyInformationService
+          .validateAndGetData()
           .pipe(map((data) => data && ValidateAndGetDataSuccess({ response: data })))
       )
     );
@@ -118,7 +145,7 @@ export class FamilyInformationEffects {
   applyDeviceEquipmentDetails$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(ApplyDeviceEquipmentDetails),
-      concatMap(action => {
+      concatMap((action) => {
         this.familyInformationService.deviceEquipmentDetailsApplyData(action.item);
         return from([ApplyDeviceEquipmentDetailsSuccess({ response: 'OK' })]);
       })

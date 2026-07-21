@@ -8,9 +8,7 @@ import { AlertComponent } from './alert.component';
 
 @NgModule({
   declarations: [AlertComponent],
-  imports: [
-    CommonModule
-  ],
-  exports: [AlertComponent]
+  imports: [CommonModule],
+  exports: [AlertComponent],
 })
-export class AlertModule { }
+export class AlertModule {}

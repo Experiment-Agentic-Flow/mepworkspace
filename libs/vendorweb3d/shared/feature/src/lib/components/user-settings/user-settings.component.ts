@@ -7,7 +7,7 @@ import {
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { PopupType } from '@hcworkspace/vendorweb3d/shared/model';
 import { PopupControlService } from '../../services/popup/popup-control.service';
-import { UserAccessLevelFacade  } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { UserAccessLevelFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
 
 @Component({
   selector: 'mep-user-settings',

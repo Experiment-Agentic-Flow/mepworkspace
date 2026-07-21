@@ -1,7 +1,14 @@
 import { Subscription } from 'rxjs';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ComponentFixture, waitForAsync, TestBed } from '@angular/core/testing';
-import { CUSTOM_ELEMENTS_SCHEMA, Directive, EventEmitter, Input, SimpleChange, provideZoneChangeDetection } from '@angular/core';
+import {
+  CUSTOM_ELEMENTS_SCHEMA,
+  Directive,
+  EventEmitter,
+  Input,
+  SimpleChange,
+  provideZoneChangeDetection,
+} from '@angular/core';
 import { Countries, ProvincesOfCA, StatesOfUS } from '@hcworkspace/shared/legacy/utils-common';
 import { CivicAddressComponent } from './civic-address.component';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
@@ -15,9 +22,9 @@ describe('CivicAddress', () => {
   let mockInvalidAddress, mockAddress: CivicAddress;
 
   @Directive({
-  selector: '[dxTemplate]',
-  standalone: false
-})
+    selector: '[dxTemplate]',
+    standalone: false,
+  })
   class DxTemplateStubDirective {
     @Input() dxTemplateOf: any;
   }
@@ -58,9 +65,7 @@ describe('CivicAddress', () => {
         TranslocoLocaleModule,
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      providers: [
-        provideZoneChangeDetection()
-      ],
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(CivicAddressComponent);

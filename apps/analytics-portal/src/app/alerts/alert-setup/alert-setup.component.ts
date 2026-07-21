@@ -848,7 +848,7 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
       // Add a new control in the arrayForm
       this.alertForm.value.selectedAds.push(+event.target.value);
     } else {
-    /* unselected */
+      /* unselected */
       this.alertForm.value.selectedAds.splice(this.alertForm.value.selectedAds.indexOf(+event.target.value), 1);
     }
   }

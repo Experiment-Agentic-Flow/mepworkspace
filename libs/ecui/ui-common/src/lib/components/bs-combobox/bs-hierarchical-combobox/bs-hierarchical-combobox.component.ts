@@ -12,7 +12,7 @@ import {
   ElementRef,
   OnInit,
   OnChanges,
-  AfterContentChecked
+  AfterContentChecked,
 } from '@angular/core';
 import { TranslocoService, TranslocoDirective } from '@jsverse/transloco';
 import { BaseDropdown } from '../../bs-dropdown/base-dropdown/base-dropdown';
@@ -31,10 +31,16 @@ import { TextInputErrorComponent } from '../../textinput/text-input-error/textin
   selector: 'bs-hierarchical-combo-box',
   templateUrl: './bs-hierarchical-combobox.component.html',
   styleUrls: ['./../../bs-dropdown/base-dropdown/base-dropdown.css', './bs-hierarchical-combobox.component.css'],
-  imports: [TranslocoDirective, TextInputComponent, NgClass, NgTemplateOutlet, ClickOnEnterOrSpaceDirective, TextInputErrorComponent]
+  imports: [
+    TranslocoDirective,
+    TextInputComponent,
+    NgClass,
+    NgTemplateOutlet,
+    ClickOnEnterOrSpaceDirective,
+    TextInputErrorComponent,
+  ],
 })
 export class BsHierarchicalComboBoxComponent extends BaseDropdown implements OnInit, OnChanges, AfterContentChecked {
-
   get selectedItem() {
     return this._selectedItem;
   }
@@ -43,7 +49,8 @@ export class BsHierarchicalComboBoxComponent extends BaseDropdown implements OnI
   }
 
   get selectedText() {
-    const selected = this._selectedItem.text + (this._childSelectedItem ? ' (' + this._childSelectedItem.text + ')' : '');
+    const selected =
+      this._selectedItem.text + (this._childSelectedItem ? ' (' + this._childSelectedItem.text + ')' : '');
     return selected;
   }
   @Input() set selectedItem(value: any) {
@@ -101,7 +108,10 @@ export class BsHierarchicalComboBoxComponent extends BaseDropdown implements OnI
     return '';
   }
 
-  constructor(private changeDetectionRef: ChangeDetectorRef, private translation: TranslocoService) {
+  constructor(
+    private changeDetectionRef: ChangeDetectorRef,
+    private translation: TranslocoService
+  ) {
     super();
   }
   // Need true for valid itemTemplate
@@ -127,7 +137,7 @@ export class BsHierarchicalComboBoxComponent extends BaseDropdown implements OnI
   @Input() isHierarchyAvailable = false;
   @Input() hierarchy: string;
   @Input() showNoDataFound = false;
-  @Input() hierarchySeparatorChar = "@";
+  @Input() hierarchySeparatorChar = '@';
   @Output() focusout = new EventEmitter();
   @Output() focus = new EventEmitter();
   // Uncomment if used anywhere
@@ -195,7 +205,7 @@ export class BsHierarchicalComboBoxComponent extends BaseDropdown implements OnI
   }
 
   itemClicked(item: any, event) {
-    let selectedItem = this.items.find(x => x.key === item.key);
+    let selectedItem = this.items.find((x) => x.key === item.key);
 
     if (selectedItem) {
       if (selectedItem.disabled) {
@@ -204,10 +214,10 @@ export class BsHierarchicalComboBoxComponent extends BaseDropdown implements OnI
       this._selectedItem = selectedItem;
       this._childSelectedItem = undefined;
     } else {
-      const hierarchicalElementList = this.items.filter(x => x.childList !== undefined && x.childList.length > 0);
-      selectedItem = hierarchicalElementList.find(x => x.childList.indexOf(item) > -1);
+      const hierarchicalElementList = this.items.filter((x) => x.childList !== undefined && x.childList.length > 0);
+      selectedItem = hierarchicalElementList.find((x) => x.childList.indexOf(item) > -1);
 
-      if (selectedItem.childList.find(i => i.disabled && i === item)) {
+      if (selectedItem.childList.find((i) => i.disabled && i === item)) {
         return;
       }
 
@@ -239,7 +249,11 @@ export class BsHierarchicalComboBoxComponent extends BaseDropdown implements OnI
     */
 
   onKeyUp(event: KeyboardEvent) {
-    if (event.key === KeyboardEventKey.Tab || event.key === KeyboardEventKey.ArrowUp || event.key === KeyboardEventKey.ArrowDown) {
+    if (
+      event.key === KeyboardEventKey.Tab ||
+      event.key === KeyboardEventKey.ArrowUp ||
+      event.key === KeyboardEventKey.ArrowDown
+    ) {
       // This will flicker the blue line. Still need the line?
       this.focused = true;
       if (this.focused) {
@@ -302,7 +316,7 @@ export class BsHierarchicalComboBoxComponent extends BaseDropdown implements OnI
     if (value && this.items && this.items.length > 0) {
       const key = this.keyPath ? value[this.keyPath] : value;
 
-      const selectedItem = this.items.find(i => i.key === key);
+      const selectedItem = this.items.find((i) => i.key === key);
 
       if (selectedItem) {
         this._selectedItem = { ...selectedItem };
@@ -320,16 +334,16 @@ export class BsHierarchicalComboBoxComponent extends BaseDropdown implements OnI
   private assignSelectedItem(value: any) {
     if (value.indexOf('@') !== -1) {
       const selected = value.split('@');
-      this._selectedItem = this.items.find(x => x.key === selected[0]);
+      this._selectedItem = this.items.find((x) => x.key === selected[0]);
       const childList: any[] = [];
-      this.items.forEach(item => {
+      this.items.forEach((item) => {
         if (item.childList && item.childList.length > 0) {
           childList.push(...item.childList);
         }
       });
-      this._childSelectedItem = childList.find(x => x.key === value);
+      this._childSelectedItem = childList.find((x) => x.key === value);
     } else {
-      this._selectedItem = this.items.find(x => x.key === value);
+      this._selectedItem = this.items.find((x) => x.key === value);
     }
   }
 

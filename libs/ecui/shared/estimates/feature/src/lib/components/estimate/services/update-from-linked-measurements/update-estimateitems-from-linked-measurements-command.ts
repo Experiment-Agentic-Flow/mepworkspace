@@ -9,15 +9,9 @@ import {
   ConfirmModalData,
   ViewTableRowsChangedReason,
 } from '@hcworkspace/ecui/ui-common';
-import {
-  UndoRedoStack,
-} from '@hcworkspace/ecui/utils-common';
+import { UndoRedoStack } from '@hcworkspace/ecui/utils-common';
 import { ViewRow } from '@hcworkspace/ecui/ui-common';
-import {
-  EstimateItem,
-  EstimateItemGroupRow,
-  EstimateItemParentFooter,
-} from '../../../../data/estimate-item';
+import { EstimateItem, EstimateItemGroupRow, EstimateItemParentFooter } from '../../../../data/estimate-item';
 import { TranslocoService } from '@jsverse/transloco';
 import { LinkedMeasurementsService } from './linked-measurements.service';
 import { inject, Injector, runInInjectionContext } from '@angular/core';
@@ -27,23 +21,27 @@ import { ChangeMethod, ChangeType } from '@hcworkspace/ecui/utils-common-model';
 import { EstimateItemPassModifier } from '../../estimate-item-pass-modifier';
 import { EstimateCommandSpinnerController } from '../../estimate-command-spinner-controller';
 import { UpdateEstimateItemsFromLinkedMeasurementsCommandArguments } from './update-estimateitems-from-linked-measurements-command-arguments';
-import { PassesChange, TakeoffCalculatorMessageKey, TakeoffCalculatorService } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
+import {
+  PassesChange,
+  TakeoffCalculatorMessageKey,
+  TakeoffCalculatorService,
+} from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 
 const UPDATE_LINKED_MEASUREMENTS_MAX_ITEMS = 500;
 const SNACKBAR_CALLER = 'UpdateEstimateItemsFromLinkedMeasurementsCommand';
 
 export class UpdateEstimateItemsFromLinkedMeasurementsCommand {
-  constructor (
+  constructor(
     private readonly viewState: ViewState,
     private readonly undoRedoStack: UndoRedoStack,
     private readonly translation: TranslocoService,
     private readonly snackbarService: SnackbarService,
     private readonly takeoffCalculatorService: TakeoffCalculatorService,
     private readonly estimateDataAccess: EstimateDataAccess,
-    private readonly uiContext: { components: { component: any; data: any }[]},
+    private readonly uiContext: { components: { component: any; data: any }[] },
     private readonly estimateItemPassModifier: EstimateItemPassModifier,
     private readonly confirmLongOperationModal: ModalAdapter,
-    private readonly injector: Injector,
+    private readonly injector: Injector
   ) {}
 
   public queryCommand(state: CommandState, arg?: any): boolean {
@@ -59,7 +57,11 @@ export class UpdateEstimateItemsFromLinkedMeasurementsCommand {
     }
 
     const viewInfo = this.viewState.getViewInfo();
-    if (viewInfo.key === ViewInfoKeys.TotalsPage || viewInfo.key === ViewInfoKeys.TotalsPageLedger || viewInfo.key === ViewInfoKeys.WbsItems) {
+    if (
+      viewInfo.key === ViewInfoKeys.TotalsPage ||
+      viewInfo.key === ViewInfoKeys.TotalsPageLedger ||
+      viewInfo.key === ViewInfoKeys.WbsItems
+    ) {
       state.isHidden = canUpdate;
       canUpdate = false;
     }
@@ -78,7 +80,8 @@ export class UpdateEstimateItemsFromLinkedMeasurementsCommand {
 
     const selectedRows = this.viewState.getSelectedRows();
 
-    const { items: allSelectedItems, hasGroupedRowsWithChildren } = UpdateEstimateItemsFromLinkedMeasurementsCommand.getAllIndividualEstimateItems(selectedRows);
+    const { items: allSelectedItems, hasGroupedRowsWithChildren } =
+      UpdateEstimateItemsFromLinkedMeasurementsCommand.getAllIndividualEstimateItems(selectedRows);
     const itemsWithMeasurements = this.filterOutItemsWithoutMeasurements(allSelectedItems);
     if (itemsWithMeasurements.size === 0) {
       this.snackbarService.show(
@@ -110,7 +113,9 @@ export class UpdateEstimateItemsFromLinkedMeasurementsCommand {
 
     data.title = this.translation.translate('updateFromLinkedMeasurements.confirmLongRunningOperationTitle');
     data.paragraphs = [
-      this.translation.translate('updateFromLinkedMeasurements.confirmLongRunningOperationMessage', { selectedItemsSize: selectedItems.size }),
+      this.translation.translate('updateFromLinkedMeasurements.confirmLongRunningOperationMessage', {
+        selectedItemsSize: selectedItems.size,
+      }),
     ];
     data.cancelText = this.translation.translate('cancelButton');
     data.okText = this.translation.translate('continueButton');
@@ -136,7 +141,8 @@ export class UpdateEstimateItemsFromLinkedMeasurementsCommand {
   ): void {
     runInInjectionContext(this.injector, () => {
       const selectedEstimateItem = this.viewState.getActiveViewRec() as EstimateItem;
-      const selectedEstimateItemId = selectedEstimateItem?.typeId === EstimateItem.typeId ? selectedEstimateItem?.id : '';
+      const selectedEstimateItemId =
+        selectedEstimateItem?.typeId === EstimateItem.typeId ? selectedEstimateItem?.id : '';
 
       let reportSelectedItemPassesUpdated = false;
 
@@ -153,11 +159,7 @@ export class UpdateEstimateItemsFromLinkedMeasurementsCommand {
             let successfullyUpdatedPasesCount = 0;
             try {
               this.estimateDataAccess.batchUpdateBegin();
-              this.undoRedoStack.startBlock(
-                this.uiContext,
-                ChangeType.Update,
-                ChangeMethod.ReplacePass
-              );
+              this.undoRedoStack.startBlock(this.uiContext, ChangeType.Update, ChangeMethod.ReplacePass);
               for (const currentItem of result.itemsWithOutOfSyncMeasurements) {
                 estimateItemsWithOutOfSyncMeasurementsCount++;
                 for (const currentPass of currentItem.passes.values()) {
@@ -167,7 +169,7 @@ export class UpdateEstimateItemsFromLinkedMeasurementsCommand {
                   }
 
                   try {
-                    const {failureReason} = this.estimateItemPassModifier.replaceItemTakeoffQty(
+                    const { failureReason } = this.estimateItemPassModifier.replaceItemTakeoffQty(
                       currentItem.estimateItem,
                       currentPass.updatedPassResult.value,
                       currentPass.updatedPassResult.unit,
@@ -176,7 +178,7 @@ export class UpdateEstimateItemsFromLinkedMeasurementsCommand {
                       currentPass.originalPass.passNumber,
                       unitRepository,
                       this.viewState,
-                      this.uiContext,
+                      this.uiContext
                     );
                     if (!failureReason) {
                       successfullyUpdatedPasesCount++;
@@ -185,17 +187,20 @@ export class UpdateEstimateItemsFromLinkedMeasurementsCommand {
                       }
                     }
                   } catch (e) {
-                    console.error(`Failed to replace pass ${currentPass.originalPass.passNumber} for item ${currentItem.estimateItem.id}:`, e);
+                    console.error(
+                      `Failed to replace pass ${currentPass.originalPass.passNumber} for item ${currentItem.estimateItem.id}:`,
+                      e
+                    );
                   }
                 }
               }
             } finally {
               this.undoRedoStack.endBlock();
               this.estimateDataAccess.batchUpdateEnd((count: number, typeId?: string) => {
-                const message = this.translation.translate("updateFromLinkedMeasurements.operationSuccessful", {
+                const message = this.translation.translate('updateFromLinkedMeasurements.operationSuccessful', {
                   successfullyUpdatedPasesCount,
                   passesWithOutOfSyncMeasurementsCount,
-                  estimateItemsWithOutOfSyncMeasurementsCount
+                  estimateItemsWithOutOfSyncMeasurementsCount,
                 });
                 this.snackbarService.show(
                   SNACKBAR_CALLER,
@@ -214,24 +219,31 @@ export class UpdateEstimateItemsFromLinkedMeasurementsCommand {
           }
 
           if (reportSelectedItemPassesUpdated) {
-            this.takeoffCalculatorService.store(TakeoffCalculatorMessageKey.PassesChanged, new PassesChange(selectedEstimateItem.id, selectedEstimateItem.passesByNumber));
+            this.takeoffCalculatorService.store(
+              TakeoffCalculatorMessageKey.PassesChanged,
+              new PassesChange(selectedEstimateItem.id, selectedEstimateItem.passesByNumber)
+            );
           }
         },
         error: (err) => {
           this.snackbarService.show(
             SNACKBAR_CALLER,
             SnackbarEntryMessageType.Error,
-            this.translation.translate('updateFromLinkedMeasurements.exceptionEncounteredWhileRetrievingMeasurements') + ` ${err.message || err.toString()}`,
+            this.translation.translate('updateFromLinkedMeasurements.exceptionEncounteredWhileRetrievingMeasurements') +
+              ` ${err.message || err.toString()}`,
             SnackbarEntryActionType.None
           );
 
           spinnerController.hideSpinner();
-        }
+        },
       });
     });
   }
 
-  private static getAllIndividualEstimateItems(selectedRows: ViewRow[]) : { items: Map<string, EstimateItem>, hasGroupedRowsWithChildren: boolean } {
+  private static getAllIndividualEstimateItems(selectedRows: ViewRow[]): {
+    items: Map<string, EstimateItem>;
+    hasGroupedRowsWithChildren: boolean;
+  } {
     let selectedEstimateItems: EstimateItem[] = [];
     let hasGroupedRowsWithChildren = false;
     for (let ix = 0; ix < selectedRows.length; ix++) {

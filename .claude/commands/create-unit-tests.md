@@ -3,7 +3,7 @@ description: >
   Generate, update, or delete unit tests for all changed files on the current branch.
   Diff-aware: discovers changed sources, traces consumer files transitively, inherits
   local test style, and validates 100% coverage via Nx before reporting.
-argument-hint: "[base-branch]"
+argument-hint: '[base-branch]'
 arguments: [base_branch]
 allowed-tools: >
   Read Edit Write
@@ -14,7 +14,7 @@ disable-model-invocation: true
 
 # Create Unit Tests
 
- Generate, update, or delete unit tests for all changed files on the current branch.
+Generate, update, or delete unit tests for all changed files on the current branch.
 
 ## Context
 

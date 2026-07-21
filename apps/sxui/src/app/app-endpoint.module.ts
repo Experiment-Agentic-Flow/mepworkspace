@@ -1,8 +1,17 @@
 import { NgModule } from '@angular/core';
 // KEEP UNUSED IMPORTS, THEY WILL BE NEEDED WHEN AN OVERRIDE IS ACTIVE
-import { CONTRACTOR_INTEGRATION_BASE_URI, DISTRIBUTOR_BASE_URI, PROCUREMENT_MANAGER_HOST_OVERRIDE_URI, PROCUREMENT_MANAGER_SIGNALR_HOST_OVERRIDE_URI, RELATIONSHIP_MANAGER_BASE_URI } from '@hcworkspace/shared/content/distributor/management/tokens';
+import {
+  CONTRACTOR_INTEGRATION_BASE_URI,
+  DISTRIBUTOR_BASE_URI,
+  PROCUREMENT_MANAGER_HOST_OVERRIDE_URI,
+  PROCUREMENT_MANAGER_SIGNALR_HOST_OVERRIDE_URI,
+  RELATIONSHIP_MANAGER_BASE_URI,
+} from '@hcworkspace/shared/content/distributor/management/tokens';
 import { TERMS_OF_SERVICE_HOST_URI_OVERRIDE } from '@hcworkspace/shared/platform/terms-of-service/tokens';
-import { PRICING_MANAGER_HOST_OVERRIDE_URI, PRICING_MANAGER_SIGNALR_HOST_OVERRIDE_URI } from '@hcworkspace/shared/content/distributor/pricing/tokens';
+import {
+  PRICING_MANAGER_HOST_OVERRIDE_URI,
+  PRICING_MANAGER_SIGNALR_HOST_OVERRIDE_URI,
+} from '@hcworkspace/shared/content/distributor/pricing/tokens';
 import { DISTRIBUTOR_INTEGRATION_BASE_URI } from '@hcworkspace/sxui/procurement-projects/tokens';
 import { CONTRACTOR_BASE_URI, DISTRIBUTOR_FILE_BASE_URI } from '@hcworkspace/sxui/manage-contractors/tokens';
 import { PROCUREMENT_ORDER_BASE_URI } from '@hcworkspace/sxui/orders/tokens';

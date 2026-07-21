@@ -1,12 +1,7 @@
-import {
-  QUANTITY_TAKEOFF_MANAGER_FEATURE_KEY,
-} from './quantity-takeoff-manager.selectors';
+import { QUANTITY_TAKEOFF_MANAGER_FEATURE_KEY } from './quantity-takeoff-manager.selectors';
 import * as quantityTakeoffManagerQuery from './quantity-takeoff-manager.selectors';
 import { cloneDeep } from 'lodash';
-import {
-  QuantityTakeoffManagerState,
-  initialTakeoffManagerState,
-} from './quantity-takeoff-manager.reducer';
+import { QuantityTakeoffManagerState, initialTakeoffManagerState } from './quantity-takeoff-manager.reducer';
 import {
   ArchitecturalItemTypes,
   PropertyResetRequest,

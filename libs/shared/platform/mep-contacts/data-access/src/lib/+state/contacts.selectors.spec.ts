@@ -54,18 +54,18 @@ describe('Contacts Selectors', () => {
 
   it('getContactSaved should return the current saved contact', () => {
     const contact: Contact = {
-        id: '2000',
-        firstName: 'Errata',
-        lastName: 'Impex',
-        email: 'errataImpex@ei.ro',
-        phoneNumber: '',
-        company: null,
-        addressLine1: '',
-        addressLine2: '',
-        city: '',
-        stateProvince: '',
-        postalCode: '',
-        country: '',
+      id: '2000',
+      firstName: 'Errata',
+      lastName: 'Impex',
+      email: 'errataImpex@ei.ro',
+      phoneNumber: '',
+      company: null,
+      addressLine1: '',
+      addressLine2: '',
+      city: '',
+      stateProvince: '',
+      postalCode: '',
+      country: '',
     };
     storeState.contacts.contactSaved = contact;
     const result = contactsQuery.getContactSaved(storeState);

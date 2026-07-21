@@ -23,7 +23,7 @@ export enum CostLibrariesActionTypes {
   LoadCostLibrariesWithCostCenters = '[Costlibraries] Load Costlibraries With Cost Centers',
 
   ClearDeletedLibrary = '[Costlibraries] Clear Deleted Library',
-  ClearCostLibraryError = '[Costlibraries] Clear Error'
+  ClearCostLibraryError = '[Costlibraries] Clear Error',
 }
 
 export class LoadCostLibraries implements Action {
@@ -72,7 +72,10 @@ export class CostLibraryDeleteError implements Action {
 
 export class UpdateCostLibrary implements Action {
   readonly type = CostLibrariesActionTypes.UpdateCostLibrary;
-  constructor(public id: string, public patch: JsonPatch) {}
+  constructor(
+    public id: string,
+    public patch: JsonPatch
+  ) {}
 }
 
 export class CostLibraryUpdateError implements Action {
@@ -125,5 +128,5 @@ export const fromCostlibrariesActions = {
   LoadCostLibrariesWithCostCenters,
   ClearDeletedLibrary,
   CostLibraryUpdated,
-  ClearCostLibraryError
+  ClearCostLibraryError,
 };

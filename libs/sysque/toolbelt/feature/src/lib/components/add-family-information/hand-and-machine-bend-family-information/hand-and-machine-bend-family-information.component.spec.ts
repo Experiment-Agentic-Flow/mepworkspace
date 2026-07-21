@@ -134,7 +134,7 @@ describe('HandAndMachineBendFamilyInformationComponent', () => {
       updateLocalStorage: jest.fn(),
       getUpdatedProjectParameters: jest.fn(),
       onClickedToOpenProjectData: jest.fn(),
-      setItemToAdd: jest.fn()
+      setItemToAdd: jest.fn(),
     };
 
     acrylicSurfaceService = {
@@ -151,17 +151,15 @@ describe('HandAndMachineBendFamilyInformationComponent', () => {
         MockComponent(SysqueDatagridSizeRangeComponent),
         MockComponent(DxButtonComponent),
         MockComponent(DxTabPanelComponent),
-        MockComponent(AlertComponent)
+        MockComponent(AlertComponent),
       ],
-      imports: [
-        CommonModule
-      ],
+      imports: [CommonModule],
       providers: [
-          { provide: ADD_FAMILY_INFORMATION_FACADE_TOKEN, useValue: addFamilyInformationFacadeMock },
-          { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService },
-        provideZoneChangeDetection()
+        { provide: ADD_FAMILY_INFORMATION_FACADE_TOKEN, useValue: addFamilyInformationFacadeMock },
+        { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService },
+        provideZoneChangeDetection(),
       ],
-      schemas: [CUSTOM_ELEMENTS_SCHEMA]
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
 
     addFamilyInformationFacade = TestBed.inject(ADD_FAMILY_INFORMATION_FACADE_TOKEN);
@@ -179,7 +177,7 @@ describe('HandAndMachineBendFamilyInformationComponent', () => {
   afterEach(() => {
     fixture.destroy();
   });
-  
+
   it('should create', () => {
     expect(component).toBeTruthy();
   });
@@ -189,9 +187,8 @@ describe('HandAndMachineBendFamilyInformationComponent', () => {
     const mockConnectors = [{ connector: 'Connector1' }, { connector: 'Connector2' }];
     jest.spyOn(addFamilyInformationFacade, 'getConduitConnectors').mockReturnValue(mockConnectors);
 
-    component.item = item; 
-    component.item.connectorCount = 2,
-    component.item.connectors = 'Connector1 x Connector2'
+    component.item = item;
+    ((component.item.connectorCount = 2), (component.item.connectors = 'Connector1 x Connector2'));
     component.connectorsItems = [];
 
     // Act
@@ -211,9 +208,8 @@ describe('HandAndMachineBendFamilyInformationComponent', () => {
 
   it('should not initialize connectors if connectorCount is 0', () => {
     // Arrange
-    component.item = item; 
-    component.item.connectorCount = 0,
-    component.item.connectors = ''
+    component.item = item;
+    ((component.item.connectorCount = 0), (component.item.connectors = ''));
     component.connectorsItems = [];
 
     // Act
@@ -383,11 +379,13 @@ describe('HandAndMachineBendFamilyInformationComponent', () => {
       bendRadius: 'mockBendRadius',
       leadLength: 'mockLeadLength',
       leadOutLength: 'mockLeadOutLength',
-      takeUp: 'mockTakeUp'
+      takeUp: 'mockTakeUp',
     };
 
     component.dataGrid = { sizeRangeItems: mockSizeRangeItems };
-    jest.spyOn(addFamilyInformationFacade, 'convertSysqueSizeRangeVMToHandAndMachineBendString').mockReturnValue(mockFieldFabSizeRange);
+    jest
+      .spyOn(addFamilyInformationFacade, 'convertSysqueSizeRangeVMToHandAndMachineBendString')
+      .mockReturnValue(mockFieldFabSizeRange);
 
     component.handleDataGridCellChanges();
 
@@ -414,11 +412,13 @@ describe('HandAndMachineBendFamilyInformationComponent', () => {
           lstSizes: [],
           isPushOption: true,
           index: 0,
-          isPushedChecked: false
+          isPushedChecked: false,
         },
       ],
     };
-    const mockSpy = jest.spyOn(addFamilyInformationFacade, 'getUpdatedProjectParameters').mockReturnValue({ updatedProjectParameters: [paramList] });
+    const mockSpy = jest
+      .spyOn(addFamilyInformationFacade, 'getUpdatedProjectParameters')
+      .mockReturnValue({ updatedProjectParameters: [paramList] });
     addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(of('OK'));
 
     // Act
@@ -462,8 +462,8 @@ describe('HandAndMachineBendFamilyInformationComponent', () => {
 
   it('should handle error response from saveFamilyInformationInXml', () => {
     // Arrange
-    addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(of(null));        
-  
+    addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(of(null));
+
     const paramList: Parameters = {
       parameters: [
         {
@@ -478,7 +478,7 @@ describe('HandAndMachineBendFamilyInformationComponent', () => {
           lstSizes: [],
           isPushOption: true,
           index: 0,
-          isPushedChecked: false
+          isPushedChecked: false,
         },
       ],
     };
@@ -488,12 +488,14 @@ describe('HandAndMachineBendFamilyInformationComponent', () => {
     };
 
     const mockSpyFamilyItem = jest.spyOn(addFamilyInformationFacade, 'getFamilyInformationItem').mockReturnValue(item);
-    const mockSpy = jest.spyOn(addFamilyInformationFacade, 'getUpdatedProjectParameters').mockReturnValue({ updatedProjectParameters: [paramList] });
+    const mockSpy = jest
+      .spyOn(addFamilyInformationFacade, 'getUpdatedProjectParameters')
+      .mockReturnValue({ updatedProjectParameters: [paramList] });
     const updateLocalStorageSpy = jest.spyOn(addFamilyInformationFacade, 'updateLocalStorage');
-  
+
     // Act
     component.doneClick();
-  
+
     // Assert
     expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
     expect(updateLocalStorageSpy).toHaveBeenCalled();
@@ -502,18 +504,18 @@ describe('HandAndMachineBendFamilyInformationComponent', () => {
     expect(item.pushParameters).toEqual('param1,param2,param3');
     expect(component.item.parameters).toEqual(paramList);
   });
-  
+
   it('should open the project data dialog when onProjectDataButtonClicked is called', () => {
     // Arrange
     const onClickedToOpenProjectDataSpy = jest.spyOn(addFamilyInformationFacade, 'onClickedToOpenProjectData');
-  
+
     // Act
     component.onProjectDataButtonClicked();
-  
+
     // Assert
     expect(onClickedToOpenProjectDataSpy).toHaveBeenCalled();
   });
-  
+
   it('should disable project data button', () => {
     // Arrange
     const button: SysqueSwitchButtonVM = {
@@ -523,13 +525,11 @@ describe('HandAndMachineBendFamilyInformationComponent', () => {
       labelForDisabled: 'Disabled',
       hasOptionButton: true,
     };
-  
+
     // Act
     component.onProjectDataSwitchClicked(button);
-  
+
     // Assert
     expect(component.isProjectDataBtnDisabled).toBe(true);
   });
-  
-
 });

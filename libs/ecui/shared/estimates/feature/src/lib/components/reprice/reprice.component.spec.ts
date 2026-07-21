@@ -33,13 +33,13 @@ describe('RepriceComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
       ],
       declarations: [RepriceComponent],
       providers: [
         { provide: CostLibraryItemService, useFactory: () => costLibraryItemServiceStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -51,7 +51,8 @@ describe('RepriceComponent', () => {
   });
 
   describe('component creation', () => {
-    it('should create', () => { // COVERAGE_ONLY
+    it('should create', () => {
+      // COVERAGE_ONLY
       expect(component).toBeTruthy();
     });
   });
@@ -105,9 +106,10 @@ describe('RepriceComponent', () => {
   });
 
   describe('focusout', () => {
-    it('should focusout', () => { // COVERAGE_ONLY
-      component.init({repriceMode:RepriceMode[0], costLibraries: [], selectedFields:['a']})
-      component.focusout()
+    it('should focusout', () => {
+      // COVERAGE_ONLY
+      component.init({ repriceMode: RepriceMode[0], costLibraries: [], selectedFields: ['a'] });
+      component.focusout();
       expect(component.searchTextLogic.errorCode).toBe('');
     });
   });
@@ -177,5 +179,4 @@ describe('RepriceComponent', () => {
       expect(component.costCenterId).toBe('MyCostCenterId');
     });
   });
-
 });

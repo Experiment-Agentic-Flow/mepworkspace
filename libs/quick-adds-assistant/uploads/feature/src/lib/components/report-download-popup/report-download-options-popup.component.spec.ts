@@ -10,9 +10,7 @@ describe('ReportDownloadOptionsPopupComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [ReportDownloadOptionsPopupComponent],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ReportDownloadOptionsPopupComponent);

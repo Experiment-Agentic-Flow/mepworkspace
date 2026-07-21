@@ -7,4 +7,4 @@ import { NgOptionHighlightDirective } from './ng-option-highlight/ng-option-high
   declarations: [MepEllipsifyDirective, NgOptionHighlightDirective],
   exports: [MepEllipsifyDirective, NgOptionHighlightDirective],
 })
-export class SharedUserInterfaceDirectivesModule { }
+export class SharedUserInterfaceDirectivesModule {}

@@ -8,11 +8,7 @@
       (click)="toggleExpanded()"
     >
       <span class="unassigned-title">Unassigned ({{ count() }})</span>
-      <modus-wc-icon
-        [name]="expanded() ? 'expand_less' : 'expand_more'"
-        decorative
-        size="sm"
-      ></modus-wc-icon>
+      <modus-wc-icon [name]="expanded() ? 'expand_less' : 'expand_more'" decorative size="sm"></modus-wc-icon>
     </button>
 
     @if (expanded()) {
@@ -29,7 +25,8 @@
                     class="unassigned-status"
                     [style.background-color]="config.bgColor"
                     [style.color]="config.textColor"
-                  >{{ config.label }}</span>
+                    >{{ config.label }}</span
+                  >
                 }
               </div>
               <span class="unassigned-meta">No model scope</span>

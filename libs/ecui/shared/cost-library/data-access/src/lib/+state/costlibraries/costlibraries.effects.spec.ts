@@ -43,12 +43,7 @@ describe(CostLibrariesEffects.name, () => {
         };
 
         TestBed.configureTestingModule({
-          imports: [
-            HttpClientModule,
-            StoreModule.forRoot({}),
-            EffectsModule.forRoot([]),
-            HttpClientTestingModule,
-          ],
+          imports: [HttpClientModule, StoreModule.forRoot({}), EffectsModule.forRoot([]), HttpClientTestingModule],
           providers: [
             CostLibrariesEffects,
             provideMockActions(() => actions),
@@ -66,7 +61,9 @@ describe(CostLibrariesEffects.name, () => {
         jest.spyOn(serviceStub, 'getCostLibraries').mockReturnValue(response as Observable<CostLibraryDto[]>);
 
         actions = hot('-a', { a: new LoadCostLibraries() });
-        expect(effects.loadCostlibraries$).toBeObservable(hot('-a', { a: new CostLibrariesLoadError('Expected error') }));
+        expect(effects.loadCostlibraries$).toBeObservable(
+          hot('-a', { a: new CostLibrariesLoadError('Expected error') })
+        );
       });
     });
 
@@ -103,12 +100,7 @@ describe(CostLibrariesEffects.name, () => {
         };
 
         TestBed.configureTestingModule({
-          imports: [
-            HttpClientModule,
-            StoreModule.forRoot({}),
-            EffectsModule.forRoot([]),
-            HttpClientTestingModule,
-          ],
+          imports: [HttpClientModule, StoreModule.forRoot({}), EffectsModule.forRoot([]), HttpClientTestingModule],
           providers: [
             CostLibrariesEffects,
             provideMockActions(() => actions),
@@ -144,12 +136,7 @@ describe(CostLibrariesEffects.name, () => {
         };
 
         TestBed.configureTestingModule({
-          imports: [
-            HttpClientModule,
-            StoreModule.forRoot({}),
-            EffectsModule.forRoot([]),
-            HttpClientTestingModule,
-          ],
+          imports: [HttpClientModule, StoreModule.forRoot({}), EffectsModule.forRoot([]), HttpClientTestingModule],
           providers: [
             CostLibrariesEffects,
             provideMockActions(() => actions),
@@ -164,9 +151,9 @@ describe(CostLibrariesEffects.name, () => {
         const serviceStub = TestBed.inject(CostLibraryService);
 
         const createCostLibraryResponse = cold('#', null, 'error');
-        jest.spyOn(serviceStub, 'createCostLibrary').mockReturnValue(
-          createCostLibraryResponse as Observable<CostLibraryCreateDto>
-        );
+        jest
+          .spyOn(serviceStub, 'createCostLibrary')
+          .mockReturnValue(createCostLibraryResponse as Observable<CostLibraryCreateDto>);
 
         actions = hot('-a', { a: new CreateCostLibrary(<any>{ id: 'costLibrary-id' }) });
 
@@ -183,12 +170,7 @@ describe(CostLibrariesEffects.name, () => {
         };
 
         TestBed.configureTestingModule({
-          imports: [
-            HttpClientModule,
-            StoreModule.forRoot({}),
-            EffectsModule.forRoot([]),
-            HttpClientTestingModule,
-          ],
+          imports: [HttpClientModule, StoreModule.forRoot({}), EffectsModule.forRoot([]), HttpClientTestingModule],
           providers: [
             CostLibrariesEffects,
             provideMockActions(() => actions),
@@ -217,12 +199,7 @@ describe(CostLibrariesEffects.name, () => {
         };
 
         TestBed.configureTestingModule({
-          imports: [
-            HttpClientModule,
-            StoreModule.forRoot({}),
-            EffectsModule.forRoot([]),
-            HttpClientTestingModule,
-          ],
+          imports: [HttpClientModule, StoreModule.forRoot({}), EffectsModule.forRoot([]), HttpClientTestingModule],
           providers: [
             CostLibrariesEffects,
             provideMockActions(() => actions),
@@ -254,12 +231,7 @@ describe(CostLibrariesEffects.name, () => {
         };
 
         TestBed.configureTestingModule({
-          imports: [
-            HttpClientModule,
-            StoreModule.forRoot({}),
-            EffectsModule.forRoot([]),
-            HttpClientTestingModule,
-          ],
+          imports: [HttpClientModule, StoreModule.forRoot({}), EffectsModule.forRoot([]), HttpClientTestingModule],
           providers: [
             CostLibrariesEffects,
             provideMockActions(() => actions),
@@ -287,12 +259,7 @@ describe(CostLibrariesEffects.name, () => {
         };
 
         TestBed.configureTestingModule({
-          imports: [
-            HttpClientModule,
-            StoreModule.forRoot({}),
-            EffectsModule.forRoot([]),
-            HttpClientTestingModule,
-          ],
+          imports: [HttpClientModule, StoreModule.forRoot({}), EffectsModule.forRoot([]), HttpClientTestingModule],
           providers: [
             CostLibrariesEffects,
             provideMockActions(() => actions),
@@ -323,12 +290,7 @@ describe(CostLibrariesEffects.name, () => {
         };
 
         TestBed.configureTestingModule({
-          imports: [
-            HttpClientModule,
-            StoreModule.forRoot({}),
-            EffectsModule.forRoot([]),
-            HttpClientTestingModule,
-          ],
+          imports: [HttpClientModule, StoreModule.forRoot({}), EffectsModule.forRoot([]), HttpClientTestingModule],
           providers: [
             CostLibrariesEffects,
             provideMockActions(() => actions),
@@ -361,12 +323,7 @@ describe(CostLibrariesEffects.name, () => {
         };
 
         TestBed.configureTestingModule({
-          imports: [
-            HttpClientModule,
-            StoreModule.forRoot({}),
-            EffectsModule.forRoot([]),
-            HttpClientTestingModule,
-          ],
+          imports: [HttpClientModule, StoreModule.forRoot({}), EffectsModule.forRoot([]), HttpClientTestingModule],
           providers: [
             CostLibrariesEffects,
             provideMockActions(() => actions),

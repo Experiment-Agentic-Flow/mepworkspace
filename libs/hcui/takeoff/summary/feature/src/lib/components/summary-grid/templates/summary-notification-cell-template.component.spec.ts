@@ -13,13 +13,17 @@ validateDevExtremeLicense();
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
-    <dxi-data-grid-column dataField="unitPrice" caption="Unit Price" cellTemplate="summaryNotificationTemplate"></dxi-data-grid-column>
+    <dxi-data-grid-column
+      dataField="unitPrice"
+      caption="Unit Price"
+      cellTemplate="summaryNotificationTemplate"
+    ></dxi-data-grid-column>
     <mep-summary-notification-cell-template
       [extensionMethods]="extensionMethods"
       [isGroupingApplied]="isGroupingApplied"
     ></mep-summary-notification-cell-template>
   </dx-data-grid>`,
-  standalone: false
+  standalone: false,
 })
 class WrapperComponent {
   dataSource = [
@@ -36,7 +40,7 @@ let notificationOption: MEPCellNotificationOptions;
 @Directive({
   selector: '[mepCellNotification]',
   exportAs: 'mepCellNotification',
-  standalone: false
+  standalone: false,
 })
 export class MEPCellNotificationDirective {
   @Input() set notificationOption(value: MEPCellNotificationOptions) {
@@ -50,9 +54,7 @@ describe('SummaryNotficationCellTemplate', () => {
     await TestBed.configureTestingModule({
       imports: [DxDataGridModule, DxTemplateModule],
       declarations: [WrapperComponent, SummaryNotficationCellTemplateComponent, MEPCellNotificationDirective],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 

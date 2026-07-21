@@ -4,7 +4,7 @@ describe('Translation Loader', () => {
   const languages = ['de', 'en-GB', 'en-US', 'fr'];
   for (const lang of languages) {
     it(`should resolve the feature translation for language ${lang}`, async () => {
-      var translations = await featureTranslationImporter(lang, 'i18n')
+      var translations = await featureTranslationImporter(lang, 'i18n');
       expect(translations).toBeDefined();
     });
   }

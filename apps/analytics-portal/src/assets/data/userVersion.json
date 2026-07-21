@@ -1,1 +1,7 @@
-{"environment":"stg","ping":"connected","serviceDescription":"Analytics User Service a part of the Analytics Core","serviceName":"Analytics User Service","version":"2.11.0"}
+{
+  "environment": "stg",
+  "ping": "connected",
+  "serviceDescription": "Analytics User Service a part of the Analytics Core",
+  "serviceName": "Analytics User Service",
+  "version": "2.11.0"
+}

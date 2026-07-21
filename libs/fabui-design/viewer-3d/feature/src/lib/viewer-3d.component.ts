@@ -396,11 +396,13 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
       }
     });
 
-    this.modelClassification.visualRefreshRequested.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(({ modelId, fileName }) => {
-      if (this.modelLoading.federatedLoadedModels.has(modelId)) {
-        this.applyModelClassificationVisuals(modelId, fileName);
-      }
-    });
+    this.modelClassification.visualRefreshRequested
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(({ modelId, fileName }) => {
+        if (this.modelLoading.federatedLoadedModels.has(modelId)) {
+          this.applyModelClassificationVisuals(modelId, fileName);
+        }
+      });
 
     this.modelClassification.referenceOpacityChanged.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
       this.reapplyAllReferenceModelVisuals();
@@ -546,7 +548,9 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
       this.modelPanel.activeView.set('models');
     }
 
-    this.toastService.success(`"${ctx.modelName}" loaded. Work package "${ctx.wpName}" is available under Work Packages when you need it.`);
+    this.toastService.success(
+      `"${ctx.modelName}" loaded. Work package "${ctx.wpName}" is available under Work Packages when you need it.`
+    );
   }
 
   /** Reads {@link WpFocusContextService} and runs the same load phase as Focus navigation; completion via {@link ViewerFocusNavigationService.finishFocusFlow}. */
@@ -604,11 +608,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
     // Expand the accordion section that contains the clicked model so the row
     // is visible when the panel opens — the "New model" section is collapsed by
     // default, which otherwise hides freshly-added files.
-    const section = this.resolveDashboardModelSection(
-      ctx.trimbleConnectProjectId,
-      ctx.modelId,
-      ctx.modelName,
-    );
+    const section = this.resolveDashboardModelSection(ctx.trimbleConnectProjectId, ctx.modelId, ctx.modelName);
     if (this.modelPanel) {
       this.modelPanel.openModelsTabAndExpand(section);
     }
@@ -639,13 +639,9 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   private resolveDashboardModelSection(
     projectId: string,
     modelId: string,
-    modelName: string,
+    modelName: string
   ): 'new' | 'corsa' | 'other' {
-    const classification = this.modelClassification.getEffectiveClassification(
-      projectId,
-      modelId,
-      modelName,
-    );
+    const classification = this.modelClassification.getEffectiveClassification(projectId, modelId, modelName);
     if (classification === 'new') return 'new';
     if (classification === 'corsa' || classification === 'reference') return 'corsa';
     return 'other';
@@ -860,16 +856,19 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
         this.assemblyFacade.setSelectedElements([...this.selectionChain]);
         await this.viewerIntegration.selectElementsInViewer(this.selectionChain);
 
-        this.setOverlayStatus(`-${lastGrowth.elements.length} element (${this.selectionChain.length} total)`, 'info', 2000);
+        this.setOverlayStatus(
+          `-${lastGrowth.elements.length} element (${this.selectionChain.length} total)`,
+          'info',
+          2000
+        );
         return;
       }
 
       // Dev-mode one-shot: dump raw properties of the tip element so we can see the
       // exact Westminster property format (pset names, property names, values).
       if (isDevMode()) {
-        const tipId = direction === 'forward'
-          ? this.selectionChain[this.selectionChain.length - 1]
-          : this.selectionChain[0];
+        const tipId =
+          direction === 'forward' ? this.selectionChain[this.selectionChain.length - 1] : this.selectionChain[0];
         const tipParsed = this.connectivityIndex.parseElementId(tipId ?? '');
         if (tipParsed) {
           const cachedProps = this.connectivityIndex.propertyCache.get(tipId ?? '');
@@ -878,11 +877,22 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
             console.debug('[grow:props] tip entity cached psets:', JSON.parse(JSON.stringify(cachedProps)));
           } else {
             // eslint-disable-next-line no-console -- intentional dev diagnostic
-            console.debug('[grow:props] tip entity', tipParsed.entityId, 'NOT in propertyCache — index may be missing or model.getProperties returned null');
+            console.debug(
+              '[grow:props] tip entity',
+              tipParsed.entityId,
+              'NOT in propertyCache — index may be missing or model.getProperties returned null'
+            );
           }
           const graphEntry = this.connectivityIndex.connectionGraph.get(tipParsed.entityId);
           // eslint-disable-next-line no-console -- intentional dev diagnostic
-          console.debug('[grow:graph] connectionGraph entry:', graphEntry, '| uniqueIdMap size:', this.connectivityIndex.uniqueIdToEntityId.size, '| indexBuilt:', this.connectivityIndex.indexBuilt);
+          console.debug(
+            '[grow:graph] connectionGraph entry:',
+            graphEntry,
+            '| uniqueIdMap size:',
+            this.connectivityIndex.uniqueIdToEntityId.size,
+            '| indexBuilt:',
+            this.connectivityIndex.indexBuilt
+          );
         }
       }
 

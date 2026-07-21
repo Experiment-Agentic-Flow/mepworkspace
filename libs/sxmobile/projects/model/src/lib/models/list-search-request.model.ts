@@ -1,6 +1,6 @@
-import { PropertyFilter } from "./property-filter.model";
-import { IndustryType } from "./industry-type.enum";
-import { FilterType } from "../enums/filter-type.enum";
+import { PropertyFilter } from './property-filter.model';
+import { IndustryType } from './industry-type.enum';
+import { FilterType } from '../enums/filter-type.enum';
 
 export interface ListSearchRequest {
   industryType: IndustryType;

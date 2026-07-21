@@ -16,11 +16,7 @@ describe('HangersStatusFacade', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [
-        HangersStatusFacade,
-        provideMockStore(),
-        { provide: Actions, useValue: EMPTY }
-      ],
+      providers: [HangersStatusFacade, provideMockStore(), { provide: Actions, useValue: EMPTY }],
     });
 
     facade = TestBed.inject(HangersStatusFacade);

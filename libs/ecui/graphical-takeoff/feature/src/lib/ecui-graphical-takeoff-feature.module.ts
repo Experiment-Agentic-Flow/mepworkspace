@@ -26,7 +26,8 @@ export const graphicalTakeoffRoutes: Route[] = [
 ];
 
 @NgModule({
-  imports: [CommonModule,
+  imports: [
+    CommonModule,
     RouterModule.forChild(graphicalTakeoffRoutes),
     SharedAnnotationsFeatureModule,
     SharedEstimatingDrawingCompareFeatureModule,
@@ -41,7 +42,7 @@ export const graphicalTakeoffRoutes: Route[] = [
     UiCommonModule,
     TwineSharedComponentsModule,
     SharedEstimatingGraphicalTakeoffMainFeatureModule,
-    TakeoffCalculatorNewGraphicalviewComponent
+    TakeoffCalculatorNewGraphicalviewComponent,
   ],
   declarations: [EcuiGraphicalTakeoffComponent, EcuiTakeoffCalculatorComponent],
   exports: [RouterModule],

@@ -24,7 +24,9 @@ export function getConnectionTypeColumn(caption: string): BulkEditColumnOptions 
       valueExpr: 'value',
       displayExpr: 'description',
     },
-    calculateFilterExpression: createLookupFilterExpression((rowData: any) => resolveConnectionTypeDisplayText(rowData)),
+    calculateFilterExpression: createLookupFilterExpression((rowData: any) =>
+      resolveConnectionTypeDisplayText(rowData)
+    ),
     calculateDisplayValue: (rowData: any) => resolveConnectionTypeDisplayText(rowData),
   };
 }
@@ -55,8 +57,12 @@ export function setupConnectionTypeEditorOptions(
     event.editorOptions = {
       ...event.editorOptions,
       dataSource: createConnectionTypeCustomStore(
-        rowId, currentValue, currentDisplayText,
-        getRowOptionsSignal, rowOptions$, extractConnectionTypeOpts
+        rowId,
+        currentValue,
+        currentDisplayText,
+        getRowOptionsSignal,
+        rowOptions$,
+        extractConnectionTypeOpts
       ),
       searchEnabled,
     };
@@ -95,7 +101,9 @@ function createConnectionTypeCustomStore(
   extractConnectionTypeOpts: (rowOpt: any) => any | undefined
 ): CustomStore {
   return createLookupCustomStore<number>(
-    rowId, currentValue, currentDisplayText,
+    rowId,
+    currentValue,
+    currentDisplayText,
     getRowOptionsSignal,
     rowOptions$,
     extractConnectionTypeOpts,

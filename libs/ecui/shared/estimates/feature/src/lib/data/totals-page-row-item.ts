@@ -1,12 +1,12 @@
-import { ViewGroupRec, ViewRecGroupType, ViewSortInfo } from "@hcworkspace/ecui/ui-common";
-import { ChangeMethod, FieldInfo, ValueToText } from "@hcworkspace/ecui/utils-common-model";
-import { FieldPath } from "@hcworkspace/ecui/utils-common";
-import { DisplayCategory } from "@hcworkspace/ecui/utils-common";
-import { Estimate } from "./estimate";
-import { MarkupCalcType, TotalsPageItem, TotalsPageItemCalculatedValue, TotalsPageItemType } from "./totalspageitem";
+import { ViewGroupRec, ViewRecGroupType, ViewSortInfo } from '@hcworkspace/ecui/ui-common';
+import { ChangeMethod, FieldInfo, ValueToText } from '@hcworkspace/ecui/utils-common-model';
+import { FieldPath } from '@hcworkspace/ecui/utils-common';
+import { DisplayCategory } from '@hcworkspace/ecui/utils-common';
+import { Estimate } from './estimate';
+import { MarkupCalcType, TotalsPageItem, TotalsPageItemCalculatedValue, TotalsPageItemType } from './totalspageitem';
 import { EstimatingEntity } from './estimating-entity';
-import { TypeId } from "./TypeId";
-import { Guid } from "guid-typescript";
+import { TypeId } from './TypeId';
+import { Guid } from 'guid-typescript';
 
 export enum TotalsPageRowItemType {
   Markup = 0,
@@ -28,7 +28,7 @@ export enum TotalsPageRowItemType {
   TabularGrandCostsPerUnit = 25,
 
   // these are for diplaying Summary Table, they are run-time only
-  WbsTableEntry = 30    
+  WbsTableEntry = 30,
 }
 
 // this is an item that exists for displaying the totals page views
@@ -38,34 +38,57 @@ export enum TotalsPageRowItemType {
 //
 
 export class TotalsPageItemValueToTextMaps {
-  static readonly calcType: ValueToText[] =  [
-      { value: MarkupCalcType.Percent, text: 'Percent', translationKey: 'estimates.estimate.manageTotalsPage.typeLabels.percent' },
-      { value: MarkupCalcType.PerHour, text: 'Per Hour', translationKey: 'estimates.estimate.manageTotalsPage.typeLabels.perHour' },
-      { value: MarkupCalcType.LumpSum, text: 'Lump Sum', translationKey: 'estimates.estimate.manageTotalsPage.typeLabels.lumpSum' },
-      { value: MarkupCalcType.MarginPercent, text: 'Margin Percent', translationKey: 'estimates.estimate.manageTotalsPage.typeLabels.margin' },
-    ];
+  static readonly calcType: ValueToText[] = [
+    {
+      value: MarkupCalcType.Percent,
+      text: 'Percent',
+      translationKey: 'estimates.estimate.manageTotalsPage.typeLabels.percent',
+    },
+    {
+      value: MarkupCalcType.PerHour,
+      text: 'Per Hour',
+      translationKey: 'estimates.estimate.manageTotalsPage.typeLabels.perHour',
+    },
+    {
+      value: MarkupCalcType.LumpSum,
+      text: 'Lump Sum',
+      translationKey: 'estimates.estimate.manageTotalsPage.typeLabels.lumpSum',
+    },
+    {
+      value: MarkupCalcType.MarginPercent,
+      text: 'Margin Percent',
+      translationKey: 'estimates.estimate.manageTotalsPage.typeLabels.margin',
+    },
+  ];
 }
 
 export class TotalsPageRowItem extends EstimatingEntity {
-  static costTypeFieldPath = FieldPath.nameof<TotalsPageRowItem>("calculatedTotalsByCostTypeCode") + ".*." + FieldPath.nameof<TotalsPageItemCalculatedValue>("total");
-  static totalFieldPath = FieldPath.nameof<TotalsPageRowItem>("calculatedTotals") + "." + FieldPath.nameof<TotalsPageItemCalculatedValue>("total");
+  static costTypeFieldPath =
+    FieldPath.nameof<TotalsPageRowItem>('calculatedTotalsByCostTypeCode') +
+    '.*.' +
+    FieldPath.nameof<TotalsPageItemCalculatedValue>('total');
+  static totalFieldPath =
+    FieldPath.nameof<TotalsPageRowItem>('calculatedTotals') +
+    '.' +
+    FieldPath.nameof<TotalsPageItemCalculatedValue>('total');
 
   excludeFromReports: boolean = false;
 
   totalsPageItem: TotalsPageItem;
 
-  constructor(estimateOrEstimateId: string | Estimate, id: string, name?: string) {//}, percent?: number, calculatedTotal?: number) {
+  constructor(estimateOrEstimateId: string | Estimate, id: string, name?: string) {
+    //}, percent?: number, calculatedTotal?: number) {
     super(estimateOrEstimateId, TypeId.TotalsPageRowItem, id);
     this.name = name;
-    this.percent = 0;//percent ?? 0;
+    this.percent = 0; //percent ?? 0;
     this.calculatedTotals = new TotalsPageItemCalculatedValue();
     this.calculatedTotalsByCostTypeCode = {};
-    this.tag = "";
+    this.tag = '';
   }
 
   static typeId = TypeId.TotalsPageRowItem;
   static nameof = (name: keyof TotalsPageRowItem) => name;
-  static typeDisplayName = "Totals Page Item"; // nomenclature
+  static typeDisplayName = 'Totals Page Item'; // nomenclature
 
   private _name: string;
   get name(): string {
@@ -81,13 +104,14 @@ export class TotalsPageRowItem extends EstimatingEntity {
 
   //private _percent: number;
   get percent(): number {
-    return this.totalsPageItem && (this.totalsPageItem.isPercentMarkup || this.totalsPageItem.isMarginPercentMarkup) ? this.totalsPageItem.value : 0;
+    return this.totalsPageItem && (this.totalsPageItem.isPercentMarkup || this.totalsPageItem.isMarginPercentMarkup)
+      ? this.totalsPageItem.value
+      : 0;
   }
   set percent(value: number) {
     if (this.totalsPageItem && (this.totalsPageItem.isPercentMarkup || this.totalsPageItem.isMarginPercentMarkup)) {
       this.totalsPageItem.value = value;
     }
-
   }
 
   private _value: number;
@@ -129,20 +153,19 @@ export class TotalsPageRowItem extends EstimatingEntity {
     }
   }
 
-
   public costTypeCode: string; // for type == TotalsPageRowItemType.CostType
   public calculatedTotals: TotalsPageItemCalculatedValue;
-  public calculatedTotalsByCostTypeCode: { [costTypeCode: string]: TotalsPageItemCalculatedValue};
+  public calculatedTotalsByCostTypeCode: { [costTypeCode: string]: TotalsPageItemCalculatedValue };
 
   get isNetCosts(): boolean {
     return this.type === TotalsPageRowItemType.NetCosts;
-  };
+  }
   get isGrandTotal(): boolean {
     return this.type === TotalsPageRowItemType.GrandTotal;
-  };
+  }
   get isCostTypeTotal(): boolean {
     return this.type === TotalsPageRowItemType.LedgerCostType;
-  };
+  }
   get isMarkup(): boolean {
     return this.type === TotalsPageRowItemType.Markup;
   }
@@ -157,7 +180,7 @@ export class TotalsPageRowItem extends EstimatingEntity {
   }
   get isTabularSpacer(): boolean {
     return this.type === TotalsPageRowItemType.TabularSpacer;
-  }  
+  }
   get isPercentMarkup(): boolean {
     return this.isMarkup && this.calcType === MarkupCalcType.Percent;
   }
@@ -175,16 +198,16 @@ export class TotalsPageRowItem extends EstimatingEntity {
 
     // remove any id fields (user should not see them), unless you want to do some testing in dev
     // if (environment.env !== "dev")
-    members = fields.filter(f => !(f.fieldName === "id" || f.fieldName.endsWith("Id")));
+    members = fields.filter((f) => !(f.fieldName === 'id' || f.fieldName.endsWith('Id')));
     // else
     //   members = fields;
 
-    category = new DisplayCategory("", "", members);
+    category = new DisplayCategory('', '', members);
     displayCategories.push(category);
 
-    displayCategories.forEach(dc => {
-      dc.memberNameProperty = FieldPath.nameof<FieldInfo>("fieldDisplayName");
-      dc.memberKeyProperty = FieldPath.nameof<FieldInfo>("fieldName");
+    displayCategories.forEach((dc) => {
+      dc.memberNameProperty = FieldPath.nameof<FieldInfo>('fieldDisplayName');
+      dc.memberKeyProperty = FieldPath.nameof<FieldInfo>('fieldName');
     });
 
     return displayCategories;
@@ -209,7 +232,7 @@ export class TotalsPageRowItem extends EstimatingEntity {
   public clone(copyTo?: TotalsPageRowItem): TotalsPageRowItem {
     const copyFrom = this;
 
-    if ( ! copyTo) {
+    if (!copyTo) {
       copyTo = new TotalsPageRowItem(copyFrom.estimate, copyFrom.id);
     }
 
@@ -232,32 +255,34 @@ export class TotalsPageRowItem extends EstimatingEntity {
   public fieldChangeAllowed(fieldName: string, changeMethod: ChangeMethod): boolean {
     let allowed = false;
 
-    if (fieldName === TotalsPageRowItem.nameof("percent")) {
+    if (fieldName === TotalsPageRowItem.nameof('percent')) {
       allowed = this.isPercentMarkup || this.isMarginPercentMarkup;
-    } else if (fieldName === TotalsPageRowItem.nameof("name")) {
+    } else if (fieldName === TotalsPageRowItem.nameof('name')) {
       if (this.id !== '') {
         allowed = this.isMarkup || this.isSubtotal || this.isSpacer;
       }
-    } else if (fieldName === TotalsPageRowItem.nameof("tag")) {
+    } else if (fieldName === TotalsPageRowItem.nameof('tag')) {
       allowed = this.isMarkup;
     }
 
     return allowed;
   }
 
-
   public canCopyCell(fieldName: string): boolean {
     let allowed = false;
 
     if (this.isSubtotal || this.isSpacer) {
-      if (fieldName === TotalsPageRowItem.nameof("name")) {
+      if (fieldName === TotalsPageRowItem.nameof('name')) {
         allowed = true;
       }
     } else if (this.isNetCosts || this.isGrandTotal) {
       allowed = false;
     } else {
-      if (fieldName === TotalsPageRowItem.nameof("name") || fieldName === TotalsPageRowItem.nameof("tag")
-                || fieldName === "percent") {
+      if (
+        fieldName === TotalsPageRowItem.nameof('name') ||
+        fieldName === TotalsPageRowItem.nameof('tag') ||
+        fieldName === 'percent'
+      ) {
         allowed = true;
       }
     }
@@ -280,36 +305,51 @@ export class TotalsPageRowItem extends EstimatingEntity {
     switch (this.type) {
       case TotalsPageRowItemType.TabularNetCostsPerUnit:
       case TotalsPageRowItemType.TabularGrandCostsPerUnit: {
-        if (FieldPath.matchPartialPaths(fieldName, TotalsPageRowItem.costTypeFieldPath) || fieldName === TotalsPageRowItem.totalFieldPath) {
+        if (
+          FieldPath.matchPartialPaths(fieldName, TotalsPageRowItem.costTypeFieldPath) ||
+          fieldName === TotalsPageRowItem.totalFieldPath
+        ) {
           const projectQuantity = this.estimate.estimateInfo.sections?.jobEstimate?.jobSize ?? 0;
-          return projectQuantity ? (value ?? 0)/projectQuantity : 0;
+          return projectQuantity ? (value ?? 0) / projectQuantity : 0;
         }
-      
+
         break;
       }
 
       case TotalsPageRowItemType.TabularPercentOfNetCosts: {
-        if (FieldPath.matchPartialPaths(fieldName, TotalsPageRowItem.costTypeFieldPath) || fieldName === TotalsPageRowItem.totalFieldPath) {
+        if (
+          FieldPath.matchPartialPaths(fieldName, TotalsPageRowItem.costTypeFieldPath) ||
+          fieldName === TotalsPageRowItem.totalFieldPath
+        ) {
           const netCosts = this.estimate.netCosts?.total ?? 0;
-          return netCosts ? 100*(value ?? 0)/netCosts : 0;
+          return netCosts ? (100 * (value ?? 0)) / netCosts : 0;
         }
 
         break;
       }
 
       case TotalsPageRowItemType.TabularPercentOfGrandCosts: {
-        if (FieldPath.matchPartialPaths(fieldName, TotalsPageRowItem.costTypeFieldPath) || fieldName === TotalsPageRowItem.totalFieldPath) {
+        if (
+          FieldPath.matchPartialPaths(fieldName, TotalsPageRowItem.costTypeFieldPath) ||
+          fieldName === TotalsPageRowItem.totalFieldPath
+        ) {
           const grandTotal = this.estimate.total ?? 0;
-          return grandTotal ? 100*(value ?? 0)/grandTotal : 0;
+          return grandTotal ? (100 * (value ?? 0)) / grandTotal : 0;
         }
 
-      break;
+        break;
       }
 
       case TotalsPageRowItemType.TabularHours: {
-        if (FieldPath.matchPartialPaths(fieldName, TotalsPageRowItem.costTypeFieldPath) || fieldName === TotalsPageRowItem.totalFieldPath) {
-          fieldName = fieldName.substring(0, fieldName.length -(FieldPath.nameof<TotalsPageItemCalculatedValue>("total").length));
-          fieldName += FieldPath.nameof<TotalsPageItemCalculatedValue>("quantity");
+        if (
+          FieldPath.matchPartialPaths(fieldName, TotalsPageRowItem.costTypeFieldPath) ||
+          fieldName === TotalsPageRowItem.totalFieldPath
+        ) {
+          fieldName = fieldName.substring(
+            0,
+            fieldName.length - FieldPath.nameof<TotalsPageItemCalculatedValue>('total').length
+          );
+          fieldName += FieldPath.nameof<TotalsPageItemCalculatedValue>('quantity');
           return FieldPath.getValueFromPropertyPath(this, fieldName);
         }
         break;
@@ -336,14 +376,14 @@ export class TotalsPageRowItem extends EstimatingEntity {
   public static generateFromEstimate(estimate: Estimate): TotalsPageRowItem[] {
     const totalsPageRowItems: TotalsPageRowItem[] = [];
     let netCostsSum = 0;
-    const allCostTypes = [... estimate.costTypes.getAll()];
+    const allCostTypes = [...estimate.costTypes.getAll()];
 
-    allCostTypes.sort((a,b) => a.order - b.order);
+    allCostTypes.sort((a, b) => a.order - b.order);
     estimate.loadNetCostsFromItems();
 
     let totalsPageRowItem: TotalsPageRowItem;
     // allCostTypes includes deleted-but-used cost types, at the end of the list
-    allCostTypes.forEach(ct => {
+    allCostTypes.forEach((ct) => {
       totalsPageRowItem = new TotalsPageRowItem(estimate, ct.id, ct.name);
       totalsPageRowItem.calculatedTotals.total = estimate.netCostsByCostCode[ct.code].total;
       totalsPageRowItem.calculatedTotals.quantity = estimate.netCostsByCostCode[ct.code].quantity;
@@ -354,12 +394,12 @@ export class TotalsPageRowItem extends EstimatingEntity {
     });
 
     // add a blank row after categories
-    totalsPageRowItem = new TotalsPageRowItem(estimate, "", "");
+    totalsPageRowItem = new TotalsPageRowItem(estimate, '', '');
     totalsPageRowItem.type = TotalsPageRowItemType.LedgerSpacer;
     totalsPageRowItems.push(totalsPageRowItem);
 
     // get Markup and Subtotal rows
-    const items = estimate.totalsPageItems.getAll().sort((a,b) => TotalsPageItem.sort(a,b));
+    const items = estimate.totalsPageItems.getAll().sort((a, b) => TotalsPageItem.sort(a, b));
 
     for (const totalsPageItem of items) {
       if (totalsPageItem.isNetCosts || totalsPageItem.isGrandTotal || totalsPageItem.active) {
@@ -411,48 +451,86 @@ export class TotalsPageRowItem extends EstimatingEntity {
       // if we just inserted the net costs row, we can work on these rows that are based off the net costs
       if (totalsPageRowItems.length && totalsPageRowItems.last().type === TotalsPageRowItemType.NetCosts) {
         const totalsPageRowItemNetCosts = totalsPageRowItems.pop();
-        const totalsPageRowItemPercentNet = TotalsPageRowItem.createTablularRowItem(estimate, TotalsPageRowItemType.TabularPercentOfNetCosts, totalsPageRowItemNetCosts);
-        const totalsPageRowItemHours = TotalsPageRowItem.createTablularRowItem(estimate, TotalsPageRowItemType.TabularHours, totalsPageRowItemNetCosts);
-        const totalsPageRowItemNetCostsPerUnit = TotalsPageRowItem.createTablularRowItem(estimate, TotalsPageRowItemType.TabularNetCostsPerUnit, totalsPageRowItemNetCosts);
-        const items = [totalsPageRowItemNetCosts, totalsPageRowItemPercentNet, totalsPageRowItemHours, totalsPageRowItemNetCostsPerUnit];
+        const totalsPageRowItemPercentNet = TotalsPageRowItem.createTablularRowItem(
+          estimate,
+          TotalsPageRowItemType.TabularPercentOfNetCosts,
+          totalsPageRowItemNetCosts
+        );
+        const totalsPageRowItemHours = TotalsPageRowItem.createTablularRowItem(
+          estimate,
+          TotalsPageRowItemType.TabularHours,
+          totalsPageRowItemNetCosts
+        );
+        const totalsPageRowItemNetCostsPerUnit = TotalsPageRowItem.createTablularRowItem(
+          estimate,
+          TotalsPageRowItemType.TabularNetCostsPerUnit,
+          totalsPageRowItemNetCosts
+        );
+        const items = [
+          totalsPageRowItemNetCosts,
+          totalsPageRowItemPercentNet,
+          totalsPageRowItemHours,
+          totalsPageRowItemNetCostsPerUnit,
+        ];
 
         // this data will be configurable via the side panel in the future - for now we will just show these 4 rows in this order
-        const itemOrder = [TotalsPageRowItemType.NetCosts, TotalsPageRowItemType.TabularPercentOfNetCosts, TotalsPageRowItemType.TabularNetCostsPerUnit, TotalsPageRowItemType.TabularHours];
+        const itemOrder = [
+          TotalsPageRowItemType.NetCosts,
+          TotalsPageRowItemType.TabularPercentOfNetCosts,
+          TotalsPageRowItemType.TabularNetCostsPerUnit,
+          TotalsPageRowItemType.TabularHours,
+        ];
 
         for (let type of itemOrder) {
-          const item = items.find(item => item.type === type);
+          const item = items.find((item) => item.type === type);
           if (item) {
             totalsPageRowItems.push(item);
           }
-        } 
+        }
       }
 
       // if we just inserted the grand total row, add these after it
       if (totalsPageRowItems.length && totalsPageRowItems.last().type === TotalsPageRowItemType.GrandTotal) {
         const totalsPageRowItemGrandCosts = totalsPageRowItems.pop();
-        const totalsPageRowItemPercentGrand = TotalsPageRowItem.createTablularRowItem(estimate, TotalsPageRowItemType.TabularPercentOfGrandCosts, totalsPageRowItemGrandCosts);
-        const totalsPageRowItemGrandCostsPerUnit = TotalsPageRowItem.createTablularRowItem(estimate, TotalsPageRowItemType.TabularGrandCostsPerUnit, totalsPageRowItemGrandCosts);
+        const totalsPageRowItemPercentGrand = TotalsPageRowItem.createTablularRowItem(
+          estimate,
+          TotalsPageRowItemType.TabularPercentOfGrandCosts,
+          totalsPageRowItemGrandCosts
+        );
+        const totalsPageRowItemGrandCostsPerUnit = TotalsPageRowItem.createTablularRowItem(
+          estimate,
+          TotalsPageRowItemType.TabularGrandCostsPerUnit,
+          totalsPageRowItemGrandCosts
+        );
         const items = [totalsPageRowItemGrandCosts, totalsPageRowItemPercentGrand, totalsPageRowItemGrandCostsPerUnit];
 
         // this data will be configurable via the side panel in the future - for now we will just show these 3 rows in this order
-        const itemOrder = [TotalsPageRowItemType.GrandTotal, TotalsPageRowItemType.TabularPercentOfGrandCosts, TotalsPageRowItemType.TabularGrandCostsPerUnit];
+        const itemOrder = [
+          TotalsPageRowItemType.GrandTotal,
+          TotalsPageRowItemType.TabularPercentOfGrandCosts,
+          TotalsPageRowItemType.TabularGrandCostsPerUnit,
+        ];
 
         for (let type of itemOrder) {
-          const item = items.find(item => item.type === type);
+          const item = items.find((item) => item.type === type);
           if (item) {
             totalsPageRowItems.push(item);
           }
-        } 
+        }
       }
     }
 
     let order = 1;
-    totalsPageRowItems.forEach((tpi) => tpi.order = order++);
+    totalsPageRowItems.forEach((tpi) => (tpi.order = order++));
 
     return totalsPageRowItems;
   }
 
-  static createTablularRowItem(estimate: Estimate, type:TotalsPageRowItemType, copyCosts: TotalsPageRowItem): TotalsPageRowItem {
+  static createTablularRowItem(
+    estimate: Estimate,
+    type: TotalsPageRowItemType,
+    copyCosts: TotalsPageRowItem
+  ): TotalsPageRowItem {
     const name = TotalsPageRowItemType[type];
     const id = Guid.create().toString();
     const totalsPageRowItem = new TotalsPageRowItem(estimate, id, name);
@@ -460,7 +538,7 @@ export class TotalsPageRowItem extends EstimatingEntity {
     totalsPageRowItem.calculatedTotals = copyCosts.calculatedTotals;
     totalsPageRowItem.calculatedTotalsByCostTypeCode = copyCosts.calculatedTotalsByCostTypeCode;
 
-    totalsPageRowItem.totalsPageItem = new TotalsPageItem(estimate, id, name);    
-    return totalsPageRowItem; 
-  } 
+    totalsPageRowItem.totalsPageItem = new TotalsPageItem(estimate, id, name);
+    return totalsPageRowItem;
+  }
 }

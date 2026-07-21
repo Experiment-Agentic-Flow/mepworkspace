@@ -7,4 +7,3 @@ export * from './lib/config/estimates.config';
 export * from './lib/services/estimate-data.service';
 export * from './lib/shared-estimates-data-access.module';
 export * from './lib/api-services/estimates-api.service';
-

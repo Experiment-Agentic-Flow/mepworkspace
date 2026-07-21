@@ -33,9 +33,7 @@ import { mepLicenseConfig } from './module-configs/mep-license.config';
 import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
 
 import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
-import {
-  SharedApplicationLoginOrchestrationDataAccessModule,
-} from '@hcworkspace/shared/application/login-orchestration/data-access';
+import { SharedApplicationLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { navigationConfig } from './module-configs/navigation.config';
 import { featureFlagsConfig } from './module-configs/feature-flags.config';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
@@ -110,7 +108,7 @@ import { LOGIN_ORCHESTRATION_SKU } from '@hcworkspace/shared/application/login-o
     },
     {
       provide: ALLOW_BASIC_ACCESS_FOR_USERS_WITHOUT_LICENSE,
-      useValue: env.environment.features.allowBasicAccessForUsersWithoutLicense
+      useValue: env.environment.features.allowBasicAccessForUsersWithoutLicense,
     },
     {
       provide: HTTP_INTERCEPTORS,
@@ -122,9 +120,9 @@ import { LOGIN_ORCHESTRATION_SKU } from '@hcworkspace/shared/application/login-o
       useClass: ErrorHandlingInterceptorService,
       multi: true,
     },
-    { 
-      provide: LOGIN_ORCHESTRATION_SKU, 
-      useValue: 'vendorweb3dSku' 
+    {
+      provide: LOGIN_ORCHESTRATION_SKU,
+      useValue: 'vendorweb3dSku',
     },
     {
       provide: LOGGER_CONFIG,

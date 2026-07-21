@@ -1,5 +1,5 @@
 {
-    "addItem": {
-        "luckinsError": "Impossible de décoller des favoris, veuillez rajouter/remplacer cet élément dans la liste des favoris"
-    }
+  "addItem": {
+    "luckinsError": "Impossible de décoller des favoris, veuillez rajouter/remplacer cet élément dans la liste des favoris"
+  }
 }

@@ -80,7 +80,11 @@ describe('cell-validator.util', () => {
     it('should return true when shouldSkip returns true', () => {
       const { validator } = setupValidator((data) => (data as { isDesignation?: boolean })?.isDesignation === true);
 
-      const result = validator({ value: 100, data: { unitPrice: 4, isDesignation: true }, rule: { message: '' } } as any);
+      const result = validator({
+        value: 100,
+        data: { unitPrice: 4, isDesignation: true },
+        rule: { message: '' },
+      } as any);
 
       expect(result).toBe(true);
       expect(messageMock).not.toHaveBeenCalled();

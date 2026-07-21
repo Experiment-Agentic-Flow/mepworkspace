@@ -26,100 +26,99 @@
   }
 
   @if (workAreas().length > 0 && stageData().length > 0) {
-      <div kanbanBoard #kanbanBoard class="kanban-board">
-        @for (stage of stageData(); track stage.checkpoint.id) {
-          <div
-            class="stage-column"
-            [class.stage-column--collapsed]="isStageCollapsed(stage)"
-            [class.stage-column--empty]="isStageEmpty(stage)"
-            [attr.aria-disabled]="isStageEmpty(stage) ? true : null"
-            [attr.aria-label]="
-              stage.checkpoint.name +
-              (isStageEmpty(stage) ? ' — no work packages' : ' — ' + laneViewLabel())
-            "
-          >
-            @if (isStageCollapsed(stage)) {
-              <div
-                class="collapsed-strip"
-                [class.collapsed-strip--static]="isStageEmpty(stage)"
-                (click)="onCollapsedStripClick(stage)"
+    <div kanbanBoard #kanbanBoard class="kanban-board">
+      @for (stage of stageData(); track stage.checkpoint.id) {
+        <div
+          class="stage-column"
+          [class.stage-column--collapsed]="isStageCollapsed(stage)"
+          [class.stage-column--empty]="isStageEmpty(stage)"
+          [attr.aria-disabled]="isStageEmpty(stage) ? true : null"
+          [attr.aria-label]="
+            stage.checkpoint.name + (isStageEmpty(stage) ? ' — no work packages' : ' — ' + laneViewLabel())
+          "
+        >
+          @if (isStageCollapsed(stage)) {
+            <div
+              class="collapsed-strip"
+              [class.collapsed-strip--static]="isStageEmpty(stage)"
+              (click)="onCollapsedStripClick(stage)"
+            >
+              <span class="stage-name">{{ stage.checkpoint.name }}</span>
+              <span
+                class="stage-lane-label stage-lane-label--collapsed"
+                [class.stage-lane-label--queued]="laneViewMode() === 'queued'"
+                [class.stage-lane-label--in-progress]="laneViewMode() === 'in-progress'"
               >
+                {{ laneViewLabel() }}
+              </span>
+              @if (stageTotalCount(stage) > 0) {
+                <span class="stage-count">{{ stageTotalCount(stage) }}</span>
+              }
+            </div>
+          } @else {
+            <div class="stage-header">
+              <div class="stage-header-left">
                 <span class="stage-name">{{ stage.checkpoint.name }}</span>
                 <span
-                  class="stage-lane-label stage-lane-label--collapsed"
+                  class="stage-lane-label"
                   [class.stage-lane-label--queued]="laneViewMode() === 'queued'"
                   [class.stage-lane-label--in-progress]="laneViewMode() === 'in-progress'"
                 >
                   {{ laneViewLabel() }}
                 </span>
+              </div>
+              <div class="stage-header-right">
                 @if (stageTotalCount(stage) > 0) {
                   <span class="stage-count">{{ stageTotalCount(stage) }}</span>
                 }
+                <button
+                  type="button"
+                  class="stage-collapse-btn"
+                  (click)="toggleStageCollapse(stage)"
+                  title="Collapse column"
+                >
+                  <modus-wc-icon name="chevron_left" decorative size="sm"></modus-wc-icon>
+                </button>
               </div>
-            } @else {
-              <div class="stage-header">
-                <div class="stage-header-left">
-                  <span class="stage-name">{{ stage.checkpoint.name }}</span>
-                  <span
-                    class="stage-lane-label"
-                    [class.stage-lane-label--queued]="laneViewMode() === 'queued'"
-                    [class.stage-lane-label--in-progress]="laneViewMode() === 'in-progress'"
-                  >
-                    {{ laneViewLabel() }}
-                  </span>
-                </div>
-                <div class="stage-header-right">
-                  @if (stageTotalCount(stage) > 0) {
-                    <span class="stage-count">{{ stageTotalCount(stage) }}</span>
-                  }
-                  <button
-                    type="button"
-                    class="stage-collapse-btn"
-                    (click)="toggleStageCollapse(stage)"
-                    title="Collapse column"
-                  >
-                    <modus-wc-icon name="chevron_left" decorative size="sm"></modus-wc-icon>
-                  </button>
-                </div>
-              </div>
+            </div>
 
-              <div class="stage-body">
-                @if (laneViewMode() === 'queued') {
-                  @for (card of stage.queued; track card.workPackage.id) {
-                    <ng-container *ngTemplateOutlet="wpCard; context: { $implicit: card }" />
-                  }
-                } @else {
-                  @for (card of stage.inProgress; track card.workPackage.id) {
+            <div class="stage-body">
+              @if (laneViewMode() === 'queued') {
+                @for (card of stage.queued; track card.workPackage.id) {
+                  <ng-container *ngTemplateOutlet="wpCard; context: { $implicit: card }" />
+                }
+              } @else {
+                @for (card of stage.inProgress; track card.workPackage.id) {
+                  <ng-container *ngTemplateOutlet="wpCard; context: { $implicit: card }" />
+                }
+              }
+
+              @if (stage.hold.length > 0) {
+                <button
+                  type="button"
+                  class="hold-badge"
+                  [attr.aria-expanded]="isHoldExpanded(stage.checkpoint.id)"
+                  (click)="toggleHold(stage.checkpoint.id)"
+                >
+                  {{ stage.hold.length }} on hold
+                  <modus-wc-icon
+                    [name]="isHoldExpanded(stage.checkpoint.id) ? 'expand_more' : 'chevron_right'"
+                    size="xs"
+                    decorative
+                  ></modus-wc-icon>
+                </button>
+
+                @if (isHoldExpanded(stage.checkpoint.id)) {
+                  @for (card of stage.hold; track card.workPackage.id) {
                     <ng-container *ngTemplateOutlet="wpCard; context: { $implicit: card }" />
                   }
                 }
-
-                @if (stage.hold.length > 0) {
-                  <button
-                    type="button"
-                    class="hold-badge"
-                    [attr.aria-expanded]="isHoldExpanded(stage.checkpoint.id)"
-                    (click)="toggleHold(stage.checkpoint.id)"
-                  >
-                    {{ stage.hold.length }} on hold
-                    <modus-wc-icon
-                      [name]="isHoldExpanded(stage.checkpoint.id) ? 'expand_more' : 'chevron_right'"
-                      size="xs"
-                      decorative
-                    ></modus-wc-icon>
-                  </button>
-
-                  @if (isHoldExpanded(stage.checkpoint.id)) {
-                    @for (card of stage.hold; track card.workPackage.id) {
-                      <ng-container *ngTemplateOutlet="wpCard; context: { $implicit: card }" />
-                    }
-                  }
-                }
-              </div>
-            }
-          </div>
-        }
-      </div>
+              }
+            </div>
+          }
+        </div>
+      }
+    </div>
   }
 
   @if (workAreas().length > 0 && stageData().length === 0) {
@@ -148,11 +147,7 @@
             <div class="wp-title-row">
               <div class="wp-title-main">
                 @if (canOpenFocus(card.workPackage)) {
-                  <button
-                    type="button"
-                    class="focus-link wp-id"
-                    (click)="openInFocus(card.workPackage, $event)"
-                  >
+                  <button type="button" class="focus-link wp-id" (click)="openInFocus(card.workPackage, $event)">
                     {{ card.workPackage.packageId }}
                   </button>
                 } @else {
@@ -208,11 +203,7 @@
             </div>
             @if (wpSecondaryLabel(card.workPackage); as secondary) {
               @if (canOpenFocus(card.workPackage)) {
-                <button
-                  type="button"
-                  class="focus-link wp-name"
-                  (click)="openInFocus(card.workPackage, $event)"
-                >
+                <button type="button" class="focus-link wp-name" (click)="openInFocus(card.workPackage, $event)">
                   {{ secondary }}
                 </button>
               } @else {

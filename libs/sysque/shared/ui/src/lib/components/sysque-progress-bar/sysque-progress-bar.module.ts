@@ -12,6 +12,6 @@ import { SysqueProgressBarComponent } from './sysque-progress-bar.component';
   declarations: [SysqueProgressBarComponent],
   imports: [CommonModule, DxProgressBarModule],
   exports: [SysqueProgressBarComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class SysqueProgressBarModule {}

@@ -93,7 +93,7 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
     },
     batchDeleteTotalsPageItemsByIds(ids: string[]) {
       return of(ids?.length ?? 0);
-    }
+    },
   };
   const wbsLoadSave = <any>{
     updateWbsEstimateIntersects(item: any) {
@@ -866,9 +866,9 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
       const bottomWbsType1 = wbsHier_1level.wbsTypes[0];
       ei.assignWbsItemByWbsTypeCode(bottomWbsType1.code, bottomWbsType1.wbsItems.last());
 
-      const spyOnbatchAddWbsHierarchies = jest.spyOn(wbsLoadSave, 'batchAddWbsHierarchies').mockReturnValue(
-        throwError(() => new Error('error')) as any
-      );
+      const spyOnbatchAddWbsHierarchies = jest
+        .spyOn(wbsLoadSave, 'batchAddWbsHierarchies')
+        .mockReturnValue(throwError(() => new Error('error')) as any);
       const spyOnbatchAddWbsItems = jest.spyOn(wbsLoadSave, 'batchAddWbsItems');
       const spyOnSnackBar = jest.spyOn(subject.estimateItemsClipboard, 'showSnackbarHttpError');
 
@@ -884,9 +884,9 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
       const bottomWbsType1 = wbsHier_1level.wbsTypes[0];
       ei.assignWbsItemByWbsTypeCode(bottomWbsType1.code, bottomWbsType1.wbsItems.last());
 
-      const spyOnbatchAddWbsItems = jest.spyOn(wbsLoadSave, 'batchAddWbsItems').mockReturnValue(
-        throwError(() => new Error('error')) as any
-      );
+      const spyOnbatchAddWbsItems = jest
+        .spyOn(wbsLoadSave, 'batchAddWbsItems')
+        .mockReturnValue(throwError(() => new Error('error')) as any);
       const spyOnSnackBar = jest.spyOn(subject.estimateItemsClipboard, 'showSnackbarHttpError');
 
       // ACT!

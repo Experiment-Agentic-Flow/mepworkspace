@@ -242,7 +242,8 @@ describe('SpecializedTakeoffPanelComponent', () => {
         } as any);
         createComponent();
         component.onAddBaseAssemblyClicked();
-        component.takeoffStages()
+        component
+          .takeoffStages()
           .filter((stage) => stage.key !== SpecializedTakeoffStages.BaseAssembly)
           .forEach((stage) => {
             expect(stage.disabled).toBe(false);

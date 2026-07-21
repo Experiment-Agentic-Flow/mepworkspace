@@ -26,7 +26,7 @@ import { AlertStatus, IAlert } from '../../../../../../../shared/ui/src/lib/comp
   selector: 'sysque-device-equipment-family-information',
   templateUrl: './device-equipment-family-information.component.html',
   styleUrl: './device-equipment-family-information.component.scss',
-  standalone: false
+  standalone: false,
 })
 export class DeviceEquipmentFamilyInformation implements OnInit, OnDestroy {
   public alertStatus = AlertStatus.Warning;
@@ -87,9 +87,11 @@ export class DeviceEquipmentFamilyInformation implements OnInit, OnDestroy {
   private getDataForInit(): void {
     this.addFamilyInformationFacade.registerControllers();
     this.validSelectionSubscription = this.addFamilyInformationFacade
-      .validateAndGetData().pipe(
-      filter(data => !!data), // Ensure that data is not empty or initial state
-        take(1))
+      .validateAndGetData()
+      .pipe(
+        filter((data) => !!data), // Ensure that data is not empty or initial state
+        take(1)
+      )
       .subscribe((data) => {
         this.itemData = data;
         this.itemToApply = new DeviceEquipmentDetailsDataToApply();
@@ -171,7 +173,7 @@ export class DeviceEquipmentFamilyInformation implements OnInit, OnDestroy {
         isMetric: this.isMetric,
         height: '30',
         width: '122',
-        minValue: 0
+        minValue: 0,
       },
     ];
   }
@@ -242,7 +244,7 @@ export class DeviceEquipmentFamilyInformation implements OnInit, OnDestroy {
 
   public onConnectorValueChanged($event: { value: string; label: string; index: number }): void {
     let selectedConnectors;
-    if(this.itemToApply.connectors === null) {
+    if (this.itemToApply.connectors === null) {
       selectedConnectors = [];
     } else {
       selectedConnectors = this.itemToApply.connectors.split(' x ').map((x) => x.trim());

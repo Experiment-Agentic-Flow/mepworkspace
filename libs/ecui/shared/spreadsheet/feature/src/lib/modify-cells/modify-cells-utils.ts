@@ -1,7 +1,11 @@
-import { ModifyCellsOperation } from "./modify-cells-state";
+import { ModifyCellsOperation } from './modify-cells-state';
 
 export class ModifyCellsUtils {
-  static getModifiedNumberValue(operation: ModifyCellsOperation, operationValue: number, oldValue: number): number | undefined {
+  static getModifiedNumberValue(
+    operation: ModifyCellsOperation,
+    operationValue: number,
+    oldValue: number
+  ): number | undefined {
     let newValue: number;
 
     switch (operation) {
@@ -18,14 +22,18 @@ export class ModifyCellsUtils {
         break;
 
       case ModifyCellsOperation.AddPercentage:
-        newValue = oldValue + oldValue * operationValue / 100;
+        newValue = oldValue + (oldValue * operationValue) / 100;
         break;
     }
 
     return newValue;
   }
 
-  static getModifiedStringValue(operation: ModifyCellsOperation, operationValue: string, oldValue: string): string | undefined {
+  static getModifiedStringValue(
+    operation: ModifyCellsOperation,
+    operationValue: string,
+    oldValue: string
+  ): string | undefined {
     let newValue: string;
 
     switch (operation) {

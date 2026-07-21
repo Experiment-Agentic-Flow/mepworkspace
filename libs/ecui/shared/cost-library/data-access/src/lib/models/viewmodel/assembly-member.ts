@@ -18,16 +18,19 @@ export class AssemblyMember {
   costLibraryItemCode: string; // just for UI, copy from the relevant AssemblyMemberItem
   updateMember: boolean;
 
-  constructor(dto?: AssemblyMemberDto, costLibraryItems?: { id: string, description: string, code: string, takeoffUnit: string }[]) {
+  constructor(
+    dto?: AssemblyMemberDto,
+    costLibraryItems?: { id: string; description: string; code: string; takeoffUnit: string }[]
+  ) {
     if (dto) {
-      this.loadFromDto(dto, costLibraryItems)
+      this.loadFromDto(dto, costLibraryItems);
     }
   }
 
   get title(): string {
     let title = this.costLibraryItemCode;
     if (this.costLibraryItemCode && this.costLibraryItemDescription) {
-      title += "   " + this.costLibraryItemDescription;
+      title += '   ' + this.costLibraryItemDescription;
     } else if (this.costLibraryItemDescription) {
       title = this.costLibraryItemDescription;
     }
@@ -35,13 +38,16 @@ export class AssemblyMember {
     return title;
   }
 
-  loadFromDto(dto: AssemblyMemberDto, costLibraryItems: {id: string, description: string, code: string, takeoffUnit: string}[]) {
+  loadFromDto(
+    dto: AssemblyMemberDto,
+    costLibraryItems: { id: string; description: string; code: string; takeoffUnit: string }[]
+  ) {
     this.id = dto.id;
     this.order = dto.order;
     this.code = dto.code;
-    this.description = dto.description ?? "";
-    this.unit = dto.unit ?? "";
-    this.memberType = dto.memberType ?? AssemblyMemberType.Item;  // make sure we always have a member type
+    this.description = dto.description ?? '';
+    this.unit = dto.unit ?? '';
+    this.memberType = dto.memberType ?? AssemblyMemberType.Item; // make sure we always have a member type
     this.lookupVariables = dto.lookupVariables ? [...dto.lookupVariables] : [];
     this.formulaDefinition = dto.formulaDefinition;
     this.formulaMetaData = FormulaMetaData.fromDto(dto.formulaMetaData);
@@ -58,8 +64,8 @@ export class AssemblyMember {
     dto.id = this.id;
     dto.order = this.order;
     dto.code = this.code;
-    dto.description = this.description ?? "";
-    dto.unit = this.unit ?? "";
+    dto.description = this.description ?? '';
+    dto.unit = this.unit ?? '';
     dto.memberType = this.memberType;
     dto.lookupVariables = this.lookupVariables ? [...this.lookupVariables] : undefined;
     dto.formulaDefinition = this.formulaDefinition;
@@ -79,12 +85,12 @@ export class AssemblyMember {
 
     if (this.lookupVariables) {
       cloned.lookupVariables = [...this.lookupVariables];
-    }   
+    }
 
     if (this.items) {
       cloned.items = this.items.map((item) => item.clone());
     }
 
     return cloned;
-  }}
-
+  }
+}

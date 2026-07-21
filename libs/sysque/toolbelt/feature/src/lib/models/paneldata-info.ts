@@ -3,6 +3,6 @@
  */
 
 export class CircuitList {
-    circuitName!: string
-    isSelected!: boolean
+  circuitName!: string;
+  isSelected!: boolean;
 }

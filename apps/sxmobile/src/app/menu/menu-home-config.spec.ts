@@ -7,7 +7,7 @@ describe('MenuHomeConfig', () => {
   const menuDefinitionStub = {
     projects() {
       return <any>{ id: 'menuProjects' };
-    }
+    },
   };
 
   beforeEach(() => {

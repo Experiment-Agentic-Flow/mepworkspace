@@ -2,14 +2,17 @@ import { Inject, Injectable } from '@angular/core';
 import { SxuiColumnFactory } from '../columns/column.factory';
 import {
   TOPAZ_COMPONENT_PROVIDER_KEY,
-  TopazComponentProvider
+  TopazComponentProvider,
 } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
-import { forkJoin, of} from 'rxjs';
+import { forkJoin, of } from 'rxjs';
 import { map, take } from 'rxjs/operators';
 import { ProviderScope, TRANSLOCO_SCOPE, TranslocoService } from '@jsverse/transloco';
-import { DiscoverySearchAdapterFactory} from '@hcworkspace/shared/estimating/content/topaz/data-access';
+import { DiscoverySearchAdapterFactory } from '@hcworkspace/shared/estimating/content/topaz/data-access';
 import {
-  ResultFilterFactory, featureScopeName, SourceFilterFactory, TopazComponentSearchConfig
+  ResultFilterFactory,
+  featureScopeName,
+  SourceFilterFactory,
+  TopazComponentSearchConfig,
 } from '@hcworkspace/shared/estimating/content-provider/topaz-component/feature';
 
 @Injectable({
