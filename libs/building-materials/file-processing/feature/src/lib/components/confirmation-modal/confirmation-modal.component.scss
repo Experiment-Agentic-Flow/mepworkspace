@@ -3,7 +3,7 @@
 :host ::ng-deep {
   .bm-confirmation-modal {
     .modus-wc-modal-box {
-      max-width: var(--bm-modal-width, 383px);
+      max-width: var(--bm-modal-width);
       background-color: $col_neutral_white;
     }
   }
