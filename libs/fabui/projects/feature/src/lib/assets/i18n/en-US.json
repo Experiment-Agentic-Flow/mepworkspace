@@ -393,8 +393,7 @@
       "confirmButton": "Delete",
       "cancelButton": "Cancel"
     }
-  }
-  ,
+  },
   "list": {
     "locationNotSpecified": "Location not specified",
     "searchTagsPlaceholder": "Search by tags (comma separated)",

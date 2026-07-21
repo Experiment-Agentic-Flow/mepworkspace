@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, effect, inject, input, output, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, output, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   ICreateWorkPackageRequest,
@@ -74,6 +74,8 @@ export class WorkPackageEditorComponent {
   readonly cancel = output<void>();
   /** Emitted when the active accordion group changes. */
   readonly formGroupChange = output<WPEditorFormGroupId>();
+  /** Emitted when the dirty state changes (true = unsaved changes exist). */
+  readonly dirtyChange = output<boolean>();
 
   readonly isCreating = computed(() => !this.workPackage());
   readonly activeFormGroup = signal<WPEditorFormGroupId>('details');
@@ -87,6 +89,7 @@ export class WorkPackageEditorComponent {
 
   readonly selectedProjectId = signal<string | null>(null);
   readonly fetchingDefaults = signal(false);
+  readonly isDirty = signal(false);
 
   private readonly draft = signal<WPEditorDraft>({});
 
@@ -109,6 +112,13 @@ export class WorkPackageEditorComponent {
     return this.isCreating() ? allGroupsValid && this.projectValid() : allGroupsValid;
   });
 
+  markDirty(): void {
+    if (!this.isDirty()) {
+      this.isDirty.set(true);
+      this.dirtyChange.emit(true);
+    }
+  }
+
   // ── Event handlers from child forms ────────────────────────────────────────
 
   constructor() {
@@ -118,19 +128,25 @@ export class WorkPackageEditorComponent {
       if (id) this.selectedProjectId.set(id);
     });
 
-    // Seed draft when entering edit mode so untouched fields are preserved on save
     effect(() => {
       const wp = this.workPackage();
-      if (!wp) return;
-      this.draft.set({
-        description: wp.description ?? null,
-        status: wp.status ?? null,
-        workshopId: wp.workshop?.id ?? null,
-        dueDate: wp.dueDate ?? null,
-        vdcDueDate: wp.vdcDueDate ?? null,
-        fabricationStartDate: wp.fabricationStartDate ?? null,
-        tags: wp.tags ?? [],
-      });
+      if (wp) {
+        this.draft.set({
+          description: wp.description ?? null,
+          status: wp.status ?? null,
+          workshopId: wp.workshop?.id ?? null,
+          dueDate: wp.dueDate ?? null,
+          vdcDueDate: wp.vdcDueDate ?? null,
+          fabricationStartDate: wp.fabricationStartDate ?? null,
+          tags: wp.tags ?? [],
+        });
+      } else {
+        this.draft.set({});
+      }
+      if (untracked(() => this.isDirty())) {
+        this.isDirty.set(false);
+        this.dirtyChange.emit(false);
+      }
     });
 
     this.facade.createWorkPackageSuccess$.pipe(takeUntilDestroyed()).subscribe(({ workPackage }) => {
