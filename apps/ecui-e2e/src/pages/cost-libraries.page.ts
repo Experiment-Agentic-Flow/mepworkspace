@@ -5,6 +5,7 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 import { BasePage } from './base.page';
 import { generateRunId } from '../utils/run-id';
+import { isUuid } from '../utils/uuid';
 
 /** Static routes, labels, and patterns for the Cost Libraries feature. */
 export const COST_LIBRARIES = {
@@ -18,7 +19,6 @@ export const COST_LIBRARIES = {
   nameInputLabel: /name/i,
   detailUrlPathSegment: '/libraries/costs/',
   detailUrlIdPattern: /\/libraries\/costs\/([a-f0-9-]{36})/,
-  uuidPattern: /^[a-f0-9-]+$/,
 } as const;
 
 const READY_TIMEOUT_MS = 30_000;
@@ -65,7 +65,7 @@ export class CostLibrariesPage extends BasePage {
 
   /** Returns true when `id` looks like a valid cost library UUID. */
   static isValidCostLibraryId(id: string | null | undefined): id is string {
-    return typeof id === 'string' && COST_LIBRARIES.uuidPattern.test(id);
+    return isUuid(id);
   }
 
   async goto(): Promise<void> {

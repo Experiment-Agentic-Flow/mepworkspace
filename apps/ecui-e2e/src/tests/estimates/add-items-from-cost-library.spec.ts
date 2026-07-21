@@ -8,6 +8,7 @@ import { test, expect } from "../../fixtures/index";
 import { EstimateSpreadsheetPage } from "../../pages/estimate-spreadsheet.page";
 import { EstimatesPage } from "../../pages/estimates.page";
 import { generateRunId } from "../../utils/run-id";
+import { isUuid } from "../../utils/uuid";
 import {
   clearPendingEstimateCleanup,
   registerPendingEstimateCleanup,
@@ -38,7 +39,7 @@ test.describe("Estimate - Add items from Cost Library", () => {
   });
 
   test.afterEach(async ({ estimatesApi, costLibrariesApi }) => {
-    if (estimateId && /^[a-f0-9-]{36}$/i.test(estimateId)) {
+    if (isUuid(estimateId)) {
       registerPendingEstimateCleanup(estimateId);
       try {
         await estimatesApi.deleteEstimate(estimateId);
@@ -52,7 +53,7 @@ test.describe("Estimate - Add items from Cost Library", () => {
       }
     }
 
-    if (costLibraryId && /^[a-f0-9-]{36}$/i.test(costLibraryId)) {
+    if (isUuid(costLibraryId)) {
       try {
         await costLibrariesApi.deleteCostLibrary(costLibraryId);
       } catch (e) {
@@ -83,14 +84,22 @@ test.describe("Estimate - Add items from Cost Library", () => {
     const itemTakeoffUnit = "EA";
     const ownerEmail = getLogin("ProjectOwner").userName;
 
-    // Step 1: create Cost Library via API
-    costLibraryId = await costLibrariesApi.createCostLibrary(costLibraryName);
+    // Step 1: resolve Labor Cost Type from API before creating test data
+    const laborCostType = (await costLibrariesApi.getAllCostTypes()).find(
+      (ct) => (ct.name ?? "").toLowerCase() === "labor"
+    );
+    if (!laborCostType?.id) {
+      throw new Error("[add-items-from-cost-library] Could not resolve Labor cost type id from /costlibraries/costtypes");
+    }
+    const laborCostKey = laborCostType.code?.trim() || "Labor";
 
-    // Step 1b: activate Cost Library via API (isOnline=true)
-    await costLibrariesApi.activateCostLibrary(costLibraryId);
+    // Step 2: create active Cost Library via API
+    costLibraryId = await costLibrariesApi.createCostLibrary(costLibraryName, {
+      isOnline: true,
+    });
 
-    // Step 2: create Cost Library Item via API with the same core fields used by add-cost-library-item
-    const createdItem = await costLibrariesApi.createCostLibraryItem({
+    // Step 3: create Cost Library Item via API with Labor cost populated in a single call
+    await costLibrariesApi.createCostLibraryItem({
       libraryId: costLibraryId,
       code: itemCode,
       description: itemDescription,
@@ -103,49 +112,29 @@ test.describe("Estimate - Add items from Cost Library", () => {
       imageId: "",
       imageName: "",
       formulaId: "",
-      costs: {},
+      costs: {
+        [laborCostKey]: {
+          costTypeId: laborCostType.id,
+          conversion: 100,
+          rate: 20,
+        },
+      },
       workBreakDownIds: {},
       isAssemblyHeader: false,
       isDeleted: false,
       isTaxable: false,
     });
 
-    // Step 2b: set item Cost Type via API (Labor) using the same cost patch shape used by UI updates
-    const laborCostType = (await costLibrariesApi.getAllCostTypes()).find(
-      (ct) => (ct.name ?? "").toLowerCase() === "labor"
-    );
-    if (!laborCostType?.id) {
-      throw new Error("[add-items-from-cost-library] Could not resolve Labor cost type id from /costlibraries/costtypes");
-    }
-    const laborCostKey = laborCostType.code?.trim() || "Labor";
-    await costLibrariesApi.patchCostLibraryItem(createdItem.id, [
-      {
-        op: "add",
-        path: `/costs/${laborCostKey}`,
-        value: { costTypeId: laborCostType.id },
-      },
-      {
-        op: "add",
-        path: `/costs/${laborCostKey}/conversion`,
-        value: 100,
-      },
-      {
-        op: "add",
-        path: `/costs/${laborCostKey}/rate`,
-        value: 20,
-      },
-    ]);
-
-    // Step 3: create Estimate via API
+    // Step 4: create Estimate via API
     const estimate = await estimatesApi.addEstimate({
       name: estimateName,
       estimatorName: ownerEmail,
       ...ADD_ESTIMATE_PAYLOAD,
     });
     estimateId = estimate.id;
-    expect(estimateId).toMatch(/^[a-f0-9-]{36}$/i);
+    expect(isUuid(estimateId), "Expected a valid UUID estimate ID from addEstimate").toBeTruthy();
 
-    // Step 4: open API-created estimate from grid
+    // Step 5: open API-created estimate from grid
     let estimateVisible = false;
     for (let attempt = 0; attempt < 4; attempt++) {
       await estimatesPage.goto();
@@ -168,13 +157,13 @@ test.describe("Estimate - Add items from Cost Library", () => {
     await spreadsheetPage.waitForEstimatePageReady();
     await spreadsheetPage.openAddItemsModal();
 
-    // Step 5: choose cost library, search item, add to takeoff list, commit
+    // Step 6: choose cost library, search item, add to takeoff list, commit
     await spreadsheetPage.selectAddItemsCostLibrary(costLibraryName);
     await spreadsheetPage.searchAddItems(itemDescription);
     await spreadsheetPage.addSearchResultToTakeoffByDescription(itemDescription);
     await spreadsheetPage.confirmAddItems();
 
-    // Step 6: verify item appears on estimate spreadsheet
+    // Step 7: verify item appears on estimate spreadsheet
     await spreadsheetPage.scrollColumnIntoView("code");
     const insertedRow = spreadsheetPage.rowByCode(itemCode);
     await expect(page.getByRole("gridcell", { name: itemCode, exact: true }).first()).toBeVisible({ timeout: 30_000 });
@@ -182,12 +171,12 @@ test.describe("Estimate - Add items from Cost Library", () => {
     await expect(insertedRow).toContainText(/100(?:\.0+)?/, { timeout: 30_000 });
     await expect(insertedRow).toContainText(/20(?:\.0+)?/, { timeout: 30_000 });
 
-    // Step 7: manual cleanup in UI — delete the added item row via Delete button
+    // Step 8: manual cleanup in UI — delete the added item row via Delete button
     await spreadsheetPage.selectRowByCode(itemCode);
     await spreadsheetPage.deleteSelectedRow();
     await expect(page.getByRole("gridcell", { name: itemCode, exact: true })).toHaveCount(0, { timeout: 30_000 });
 
-    // Step 8: cleanup via API — delete created estimate
+    // Step 9: cleanup via API — delete created estimate
     await estimatesApi.deleteEstimate(estimateId);
     estimateId = null;
   });

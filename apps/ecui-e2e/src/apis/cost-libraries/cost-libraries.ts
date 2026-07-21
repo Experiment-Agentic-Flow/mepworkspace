@@ -38,6 +38,7 @@ export interface ICostLibraryItem {
  */
 export interface ICreateCostLibraryRequest {
   name: string;
+  isOnline?: boolean;
 }
 
 /**
@@ -135,10 +136,17 @@ export class CostLibraries {
    * Creates a new Cost Library via POST.
    *
    * @param name - The display name for the new cost library.
+   * @param options - Optional creation flags.
    * @returns The server-assigned identifier of the created library.
    */
-  async createCostLibrary(name: string): Promise<string> {
-    const payload: ICreateCostLibraryRequest = { name };
+  async createCostLibrary(
+    name: string,
+    options?: { isOnline?: boolean }
+  ): Promise<string> {
+    const payload: ICreateCostLibraryRequest = {
+      name,
+      isOnline: options?.isOnline ?? true,
+    };
     const response = await this.request.post(
       `${this.apiBaseUrl}${this.librariesPath}`,
       {

@@ -9,6 +9,7 @@ import { test, expect } from "../../fixtures/index";
 import { EstimatesPage } from "../../pages/estimates.page";
 import { CreateEstimateDialog, EstimateSpreadsheetPage } from "../../pages/estimate-spreadsheet.page";
 import { CREATE_ESTIMATE_DATA as data } from "../data/create-estimate.data";
+import { isUuid } from "../../utils/uuid";
 import {
   registerPendingEstimateCleanup,
   clearPendingEstimateCleanup,
@@ -32,7 +33,7 @@ test.describe("Create Estimate", () => {
   });
 
   test.afterEach(async ({ estimatesApi }) => {
-    if (estimateId && /^[a-f0-9-]{36}$/.test(estimateId)) {
+    if (isUuid(estimateId)) {
       registerPendingEstimateCleanup(estimateId);
       try {
         await estimatesApi.deleteEstimate(estimateId);
@@ -83,7 +84,7 @@ test.describe("Create Estimate", () => {
     );
 
     estimateId = new URL(page.url()).pathname.split("/estimates/")[1]?.split("/")[0] ?? null;
-    expect(estimateId, "Expected a valid UUID estimate ID in the URL").toBeTruthy();
+  expect(isUuid(estimateId), "Expected a valid UUID estimate ID in the URL").toBeTruthy();
 
     // 7. Wait for the spreadsheet page to fully load
     await spreadsheetPage.waitForLoad();
