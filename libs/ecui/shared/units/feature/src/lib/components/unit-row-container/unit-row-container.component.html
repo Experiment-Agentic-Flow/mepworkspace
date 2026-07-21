@@ -64,12 +64,24 @@
           </div>
           <div id="unit-type" class="col-2 pl-2" style="cursor: pointer">
             @if (isEditable) {
-              <bs-combo-box #comboBoxUnitType
-                [id]="'unit-type' + unitRow?.unit?.id" fontSize="14px" icon="arrow_drop_down"
-                iconSize="24px" height="37px" width="100%" menuWidth="100%" [itemFontIcon]="true" [items]="localUnitTypes"
-                [selectedValue]="localUnitTypes?.length > 0 ? unitRow?.unitType.id : undefined" textPath="text"
-                [keyPath]="'id'" [disabled]="isDisabled || unitRow?.unit.isBaseUnit || unitRow?.isAssociatedWithOtherUnit"
-                [cssBorderBottom]="borderBottom" (onItem)="onChangeType($event)">
+              <bs-combo-box 
+                #comboBoxUnitType
+                [id]="'unit-type' + unitRow?.unit?.id" 
+                fontSize="14px" 
+                icon="arrow_drop_down"
+                iconSize="24px" 
+                height="37px" 
+                width="100%" 
+                menuWidth="100%" 
+                maxMenuHeight="none" 
+                [itemFontIcon]="true" 
+                [items]="localUnitTypes"
+                [selectedValue]="localUnitTypes?.length > 0 ? unitRow?.unitType.id : undefined" 
+                textPath="text"
+                [keyPath]="'id'" 
+                [disabled]="isDisabled || unitRow?.unit.isBaseUnit || unitRow?.isAssociatedWithOtherUnit"
+                [cssBorderBottom]="borderBottom" 
+                (onItem)="onChangeType($event)">
               </bs-combo-box>
             } @else {
               <div class="row">
