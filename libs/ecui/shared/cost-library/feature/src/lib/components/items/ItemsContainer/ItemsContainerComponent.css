@@ -127,6 +127,10 @@
     height: calc(100vh - 320px);
 }
 
+.items-container-height ::ng-deep .cdk-virtual-scroll-content-wrapper {
+    min-height: 100%;
+}
+
 .items-container-wbs-height {
     height: calc(100vh - 270px);
 }
