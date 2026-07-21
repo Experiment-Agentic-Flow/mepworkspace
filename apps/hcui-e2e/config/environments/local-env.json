@@ -33,6 +33,54 @@
         "RegionIndustryId": "ProjectOwner",
         "UserAccountType": "automation",
         "UserName": "E2E:TestUserUserName"
+      },
+      {
+        "CompanyName": "USPro",
+        "CredentialsKey": "E2E:USPro:Password",
+        "Password": "",
+        "RegionIndustryId": "USPro",
+        "UserAccountType": "automation",
+        "UserName": "E2E:USPro:UserName"
+      },
+      {
+        "CompanyName": "USMech",
+        "CredentialsKey": "E2E:USMech:Password",
+        "Password": "",
+        "RegionIndustryId": "USMech",
+        "UserAccountType": "automation",
+        "UserName": "E2E:USMech:UserName"
+      },
+      {
+        "CompanyName": "USElec",
+        "CredentialsKey": "E2E:USElec:Password",
+        "Password": "",
+        "RegionIndustryId": "USElec",
+        "UserAccountType": "automation",
+        "UserName": "E2E:USElec:UserName"
+      },
+      {
+        "CompanyName": "UKElec",
+        "CredentialsKey": "E2E:UKElec:Password",
+        "Password": "",
+        "RegionIndustryId": "UKElec",
+        "UserAccountType": "automation",
+        "UserName": "E2E:UKElec:UserName"
+      },
+      {
+        "CompanyName": "SXUSElec",
+        "CredentialsKey": "E2E:SXUSElec:Password",
+        "Password": "",
+        "RegionIndustryId": "SXUSElec",
+        "UserAccountType": "automation",
+        "UserName": "E2E:SXUSElec:UserName"
+      },
+      {
+        "CompanyName": "SXUKElec",
+        "CredentialsKey": "E2E:SXUKElec:Password",
+        "Password": "",
+        "RegionIndustryId": "SXUKElec",
+        "UserAccountType": "automation",
+        "UserName": "E2E:SXUKElec:UserName"
       }
     ]
   }

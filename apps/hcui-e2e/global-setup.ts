@@ -33,7 +33,7 @@ import * as path from "path";
 import { chromium, request as apiRequest } from "@playwright/test";
 import { ConfigurationHelper } from "./src/core/configuration/configuration-helper";
 import { RESOLVED_CONFIG_PATH } from "./src/core/configuration/fixtures";
-import { AUTH_FILE } from "./src/auth/constants";
+import { AUTH_FILE, authFileForUser } from "./src/auth/constants";
 import {
   extractBearerToken,
   readTokenExpiry,
@@ -68,8 +68,15 @@ export default async function globalSetup(): Promise<void> {
   // reach the login form with empty credentials and fail with a cryptic browser
   // error rather than a clear automation setup error.
   const config = ConfigurationHelper.environmentConfiguration;
+  // Resolved check: a userName is considered resolved when it is a real email
+  // address (contains @) and the password is non-empty. Users whose App Config
+  // keys are absent in the active environment (e.g. USMech / USElec / UKElec on
+  // dev) will have their auth-state creation skipped rather than aborting the
+  // whole run. Tests that require a skipped account will fail at fixture time
+  // with a clear "No login found" message instead of blocking all other tests.
+  const RESOLVED_EMAIL_RE = /^[^@]+@[^@]+\.[^@]+$/;
   const unresolved = config.users.userList.filter(
-    (login) => !login.userName || !login.password
+    (login) => !RESOLVED_EMAIL_RE.test(login.userName) || !login.password
   );
   if (unresolved.length > 0) {
     const detail = unresolved
@@ -79,9 +86,9 @@ export default async function globalSetup(): Promise<void> {
           `password=${l.password ? "***" : "(empty)"}`
       )
       .join("\n");
-    throw new Error(
+    console.warn(
       `[global-setup] Credential resolution incomplete for ${unresolved.length} user(s):\n${detail}\n` +
-        `Check Azure App Config connectivity and that the credential keys exist with the correct label.`
+        `Auth-state creation will be skipped for these accounts. Tests that require them will fail at fixture time.`
     );
   }
 
@@ -109,42 +116,72 @@ export default async function globalSetup(): Promise<void> {
 
 const TOKEN_EXPIRY_BUFFER_MS = 5 * 60 * 1_000;
 
+/**
+ * Ensure each user in the active environment's UserList has a valid cached
+ * Cognito session file (.auth/<RegionIndustryId>.json). Runs sequentially so
+ * CI resources aren't saturated by parallel browser launches.
+ *
+ * A fresh headless login is performed only when:
+ *   - The session file is absent.
+ *   - The token is within TOKEN_EXPIRY_BUFFER_MS of expiry.
+ *   - PLAYWRIGHT_FORCE_REAUTH=1 is set.
+ */
 async function ensureAuthState(): Promise<void> {
   const FORCE_REAUTH = process.env['PLAYWRIGHT_FORCE_REAUTH'] === '1';
+  const config = ConfigurationHelper.environmentConfiguration;
 
-  let needsLogin = FORCE_REAUTH;
+  for (const login of config.users.userList) {
+    await ensureAuthStateForUser(login, config.baseUrl, config.automationLogin ?? true, FORCE_REAUTH);
+  }
+}
+
+async function ensureAuthStateForUser(
+  login: { regionIndustryId: string; userName: string; password: string },
+  baseUrl: string,
+  automationLogin: boolean,
+  forceReauth: boolean,
+): Promise<void> {
+  const authFile = authFileForUser(login.regionIndustryId);
+  const label = `[global-setup][${login.regionIndustryId}]`;
+
+  // Skip users whose credentials were not fully resolved from App Config.
+  // A resolved userName is a real email; an unresolved one is still the
+  // App Config key reference string (e.g. "E2E:TestUserUserNameUSMech").
+  const RESOLVED_EMAIL_RE = /^[^@]+@[^@]+\.[^@]+$/;
+  if (!RESOLVED_EMAIL_RE.test(login.userName) || !login.password) {
+    console.warn(`${label} Credentials unresolved — skipping auth-state creation.`);
+    return;
+  }
+
+  let needsLogin = forceReauth;
   if (!needsLogin) {
-    if (!fs.existsSync(AUTH_FILE)) {
+    if (!fs.existsSync(authFile)) {
       needsLogin = true;
     } else {
-      const tokenExpiry = readTokenExpiry(AUTH_FILE);
+      const tokenExpiry = readTokenExpiry(authFile);
       if (!tokenExpiry || tokenExpiry.getTime() - Date.now() < TOKEN_EXPIRY_BUFFER_MS) {
         console.log(
           tokenExpiry
-            ? `[global-setup] Cached token expires at ${tokenExpiry.toISOString()} (within buffer) — performing fresh login.`
-            : '[global-setup] Could not read token expiry — performing fresh login.'
+            ? `${label} Cached token expires at ${tokenExpiry.toISOString()} (within buffer) — performing fresh login.`
+            : `${label} Could not read token expiry — performing fresh login.`
         );
         needsLogin = true;
       } else {
-        console.log(`[global-setup] Reusing cached auth state (token valid until ${tokenExpiry.toISOString()}).`);
+        console.log(`${label} Reusing cached auth state (token valid until ${tokenExpiry.toISOString()}).`);
       }
     }
   } else {
-    console.log('[global-setup] PLAYWRIGHT_FORCE_REAUTH=1 — performing fresh login.');
+    console.log(`${label} PLAYWRIGHT_FORCE_REAUTH=1 — performing fresh login.`);
   }
 
   if (!needsLogin) return;
 
-  const config = ConfigurationHelper.environmentConfiguration;
-  const login = config.users.userList.find((l) => l.regionIndustryId === 'ProjectOwner');
-  if (!login) throw new Error('[global-setup] No login found for "ProjectOwner" in the active environment.');
-
-  console.log('[global-setup] Performing fresh login (always headless)...');
+  console.log(`${label} Performing fresh login (always headless)...`);
   const browser = await chromium.launch({ headless: true });
   try {
-    const context = await browser.newContext({ baseURL: config.baseUrl });
+    const context = await browser.newContext({ baseURL: baseUrl });
     const page = await context.newPage();
-    await loginToSite(page, login, config.baseUrl, config.automationLogin ?? true);
+    await loginToSite(page, login, baseUrl, automationLogin);
 
     // After login the app navigates to All Estimates on its own — do not
     // redirect manually. Just wait for the grid to confirm it has landed.
@@ -155,10 +192,10 @@ async function ensureAuthState(): Promise<void> {
     // resulting state to localStorage before capturing the session.
     await page.waitForLoadState('networkidle', { timeout: 60_000 });
 
-    const authDir = path.dirname(AUTH_FILE);
+    const authDir = path.dirname(authFile);
     if (!fs.existsSync(authDir)) fs.mkdirSync(authDir, { recursive: true });
-    await context.storageState({ path: AUTH_FILE });
-    console.log(`[global-setup] Saved auth state to "${AUTH_FILE}".`);
+    await context.storageState({ path: authFile });
+    console.log(`${label} Saved auth state to "${authFile}".`);
   } finally {
     await browser.close();
   }
