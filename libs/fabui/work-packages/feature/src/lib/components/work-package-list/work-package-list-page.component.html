@@ -1,4 +1,5 @@
 <fabui-panel-toolbar-layout
+  *transloco="let t; prefix: 'workPackages.page'"
   [tools]="toolbarTools()"
   [activeTool]="activeTool()"
   [(isPanelOpen)]="isPanelOpen"
@@ -11,8 +12,8 @@
       <fabui-layout fabuiHeader [direction]="'row'" [fill]="'content'" class="work-packages-page__header">
         <!--<div fabuiLeft class="work-packages-page__header--left"></div>-->
         <div fabuiContent class="work-packages-page__header--content">
-          <h1>Work Packages</h1>
-          <h2>Manage and prioritize fabrication work packages</h2>
+          <h1>{{ t('titleMain') }}</h1>
+          <h2>{{ t('subtitle') }}</h2>
         </div>
         <div fabuiRight class="work-packages-page__header--right">
           <!--header right...-->
@@ -64,7 +65,7 @@
       ></fabui-work-packages-filter-panel>
     }
     @if (activeTool() === 'settings') {
-      load settings component...
+      {{ t('settingsPlaceholder') }}
     }
     @if (activeTool() === 'add' || activeTool() === 'edit') {
       <fabui-work-package-editor
