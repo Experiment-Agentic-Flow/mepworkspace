@@ -55,10 +55,6 @@
     "manualAlign": "Alignement manuel",
     "doneButton": "Fait"
   },
-  "drawingNewVersion": {
-    "toastContent": "Ce dessin a été récemment versionné. Vous souhaitez le comparer à la version précédente et ajuster votre décollage ?",
-    "compareButton": "Comparer"
-  },
   "overlayCanvasControls": {
     "dimensionsAndRotation": "Dimensions et rotation",
     "overlayColors": "Couleurs de superposition"

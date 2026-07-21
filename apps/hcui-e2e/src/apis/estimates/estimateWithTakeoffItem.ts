@@ -80,7 +80,7 @@ export class EstimateWithTakeoffItem {
     continentCode: string,
     tradeDiscipline: string
   ): Promise<Record<string, unknown>> {
-    const url = `${this.topazDiscoveryBaseUrl}/v3/componentSearches?pageNumber=1&pageSize=10`;
+    const url = `${this.topazDiscoveryBaseUrl}/componentSearches?pageNumber=1&pageSize=10`;
     const body = {
       filters: [
         { property: 'ContinentCode', values: [continentCode] },
