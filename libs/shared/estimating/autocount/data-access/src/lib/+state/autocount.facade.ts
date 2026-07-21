@@ -53,6 +53,7 @@ export class AutocountFacade {
   resultsToReviewOnDrawing$ = this.store.select(AutocountSelectors.getResultsToReviewOnDrawing);
   selectedSearch = this.store.selectSignal(AutocountSelectors.getSelectedSearch);
   selectedSearchId = this.store.selectSignal(AutocountSelectors.getSelectedSearchId);
+  reviewDraft = this.store.selectSignal(AutocountSelectors.getStyleAndLayerIdDraft);
   uncountedMatches$ = this.store.select(AutocountSelectors.getUncountedMatches);
   aiDetections$ = this.store.select(AutocountSelectors.getAiDetections);
   aiDetections = toSignal(this.aiDetections$);
@@ -70,6 +71,10 @@ export class AutocountFacade {
     private readonly drawingsApi: DrawingsApi,
     private readonly featureFlagsApi: FeatureFlagsApi
   ) {}
+
+  saveStyleAndLayerId(searchId: string, styleId: string, layerId: string) {
+    this.store.dispatch(AutocountActions.saveStyleAndLayerId({ searchId, styleId, layerId }));
+  }
 
   toggleListingResults() {
     this.store.dispatch(AutocountActions.toggleListingResults());
