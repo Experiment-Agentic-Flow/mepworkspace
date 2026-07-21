@@ -71,6 +71,15 @@ describe('Viewer3DComponentContainer', () => {
       expect(component.panelOpen()).toBe(false);
     });
 
+    it('should clear active BOM tool when initialized from collapsed storage state', () => {
+      jest
+        .spyOn(Storage.prototype, 'getItem')
+        .mockImplementation((key) => (key === 'bom-panel-collapsed' ? 'true' : null));
+      createComponent();
+      component.ngOnInit();
+      expect(component.activeTool()).toBeNull();
+    });
+
     it('should set panelOpen to true when COLLAPSED storage value is "false"', () => {
       jest
         .spyOn(Storage.prototype, 'getItem')
@@ -220,6 +229,12 @@ describe('Viewer3DComponentContainer', () => {
       expect(component.panelOpen()).toBe(false);
     });
 
+    it('should clear active BOM tool when panel is closed', () => {
+      createComponent();
+      component.onPanelOpenChanged(false);
+      expect(component.activeTool()).toBeNull();
+    });
+
     it('should save collapsed=true to localStorage when closing', () => {
       const setItemSpy = jest.spyOn(Storage.prototype, 'setItem');
       createComponent();
@@ -296,6 +311,23 @@ describe('Viewer3DComponentContainer', () => {
       component.panelOpen.set(false);
       component.onToolbarToolSelected({ id: 'bill-of-materials' });
       expect(component.panelOpen()).toBe(true);
+      expect(component.activeTool()).toBe('bill-of-materials');
+    });
+
+    it('should open panel on first BOM click after closed initialization', () => {
+      jest
+        .spyOn(Storage.prototype, 'getItem')
+        .mockImplementation((key) => (key === 'bom-panel-collapsed' ? 'true' : null));
+      createComponent();
+      component.ngOnInit();
+
+      expect(component.panelOpen()).toBe(false);
+      expect(component.activeTool()).toBeNull();
+
+      component.onToolbarToolSelected({ id: 'bill-of-materials' });
+
+      expect(component.panelOpen()).toBe(true);
+      expect(component.activeTool()).toBe('bill-of-materials');
     });
 
     it('should close panel when a different tool id is selected', () => {

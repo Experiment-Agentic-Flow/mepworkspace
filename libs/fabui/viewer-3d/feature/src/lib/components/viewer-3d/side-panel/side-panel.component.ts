@@ -14,17 +14,17 @@ import {
   ViewChild,
 } from '@angular/core';
 import { Router } from '@angular/router';
-import { BOMItem } from '@hcworkspace/fabui/viewer3D/models';
-import { TranslocoModule } from '@jsverse/transloco';
-import { ModusWcButton, ModusWcProgress } from '@trimble-oss/moduswebcomponents-angular';
-import { DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
-import { BomGridComponent } from './bom-grid/bom-grid.component';
 import {
   FabuiPanelComponent,
   FabuiPanelPosition,
   FabuiToolbarComponent,
   ToolbarToolId,
 } from '@hcworkspace/fabui/shared/common/ui';
+import { BOMItem } from '@hcworkspace/fabui/viewer3D/models';
+import { TranslocoModule } from '@jsverse/transloco';
+import { ModusWcButton, ModusWcProgress } from '@trimble-oss/moduswebcomponents-angular';
+import { DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
+import { BomGridComponent } from './bom-grid/bom-grid.component';
 
 // Storage keys for detached functionality
 const STORAGE_KEYS = {
@@ -93,7 +93,7 @@ export class SidePanelComponent implements OnInit, OnChanges {
   readonly panelMinSize = computed(() => this.minSize ?? 600);
   readonly panelMaxSize = computed(() => this.maxSize ?? 1200);
   readonly headerTools = computed<readonly ToolbarToolId[]>(() => {
-    return this.detachedWindowOpen() ? ['refresh', 'close'] : ['detach', 'refresh', 'close'];
+    return this.detachedWindowOpen() ? ['refresh', 'close'] : ['detach', 'refresh'];
   });
 
   ngOnInit(): void {
