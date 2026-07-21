@@ -488,4 +488,77 @@ describe('WorkPackageListPageComponent', () => {
       );
     });
   });
+
+  describe('activeFilterCount', () => {
+    it('should return 0 when filterGroup is undefined', () => {
+      subject.filterGroup.set(undefined);
+      expect(subject.activeFilterCount()).toBe(0);
+    });
+
+    it('should return 0 when filterGroup has no conditions', () => {
+      subject.filterGroup.set({ group: 'AND', conditions: [] });
+      expect(subject.activeFilterCount()).toBe(0);
+    });
+
+    it('should count one for a single status section with a value', () => {
+      subject.filterGroup.set({
+        group: 'AND',
+        conditions: [{ field: 'status', operator: 'eq', values: ['ready'] }],
+      });
+      expect(subject.activeFilterCount()).toBe(1);
+    });
+
+    it('should count one for a date section with dateFrom set', () => {
+      subject.filterGroup.set({
+        group: 'AND',
+        conditions: [{ field: 'dueDate', operator: 'gte', values: ['2024-01-01'] }],
+      });
+      expect(subject.activeFilterCount()).toBe(1);
+    });
+
+    it('should count multiple sections independently', () => {
+      subject.filterGroup.set({
+        group: 'AND',
+        conditions: [
+          { field: 'status', operator: 'eq', values: ['ready'] },
+          { field: 'tags', operator: 'eq', values: ['urgent'] },
+          { field: 'dueDate', operator: 'gte', values: ['2024-01-01'] },
+        ],
+      });
+      expect(subject.activeFilterCount()).toBe(3);
+    });
+  });
+
+  describe('filterToolBadges', () => {
+    it('should return empty object when no filters are active', () => {
+      subject.filterGroup.set(undefined);
+      expect(subject.filterToolBadges()).toEqual({});
+    });
+
+    it('should return filter badge with count when filters are active', () => {
+      subject.filterGroup.set({
+        group: 'AND',
+        conditions: [{ field: 'status', operator: 'eq', values: ['ready'] }],
+      });
+      expect(subject.filterToolBadges()).toEqual({ filter: 1 });
+    });
+  });
+
+  describe('filterToolTooltips', () => {
+    it('should return empty object when no filters are active', () => {
+      subject.filterGroup.set(undefined);
+      expect(subject.filterToolTooltips()).toEqual({});
+    });
+
+    it('should return filter tooltip with count when filters are active', () => {
+      subject.filterGroup.set({
+        group: 'AND',
+        conditions: [
+          { field: 'status', operator: 'eq', values: ['ready'] },
+          { field: 'tags', operator: 'eq', values: ['urgent'] },
+        ],
+      });
+      expect(subject.filterToolTooltips()).toEqual({ filter: '2 filter(s) active' });
+    });
+  });
 });

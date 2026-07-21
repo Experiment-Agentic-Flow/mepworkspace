@@ -40,7 +40,7 @@ interface ToolbarToolConfig {
 
 const TOOL_REGISTRY: Record<ToolbarToolId, ToolbarToolConfig> = {
   info: { id: 'info', icon: 'info', label: 'Info' },
-  filter: { id: 'filter', icon: 'filter', label: 'Filter' },
+  filter: { id: 'filter', icon: 'filter', label: 'Filters' },
   settings: { id: 'settings', icon: 'tune', label: 'Settings' },
   'zoom-in': { id: 'zoom-in', icon: 'zoom_in', label: 'Zoom In' },
   'zoom-out': { id: 'zoom-out', icon: 'zoom_out', label: 'Zoom Out' },
@@ -81,6 +81,8 @@ export class FabuiToolbarComponent {
   readonly buttonHasBackground = input<boolean>(false);
   readonly showActiveState = input<boolean>(false);
   readonly activeTool = input<ToolbarToolId | null>(null);
+  readonly toolBadges = input<Partial<Record<ToolbarToolId, number>>>({});
+  readonly toolTooltips = input<Partial<Record<ToolbarToolId, string>>>({});
 
   readonly toolSelected = output<{ id: ToolbarToolId } | null>();
 
