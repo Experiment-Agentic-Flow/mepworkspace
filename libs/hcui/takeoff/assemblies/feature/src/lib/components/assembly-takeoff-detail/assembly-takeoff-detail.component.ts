@@ -55,16 +55,18 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
   private readonly takeoffEditingDisabled$ = toObservable(this.sharedGraphicalTakeoffApi.takeoffEditingDisabled);
 
   readonly isCountDisabled$ = combineLatest([this.assemblyFacade.assemblyType$, this.takeoffEditingDisabled$]).pipe(
-    map(([assemblyType, takeoffEditingDisabled]) => assemblyType === AssemblyType.Length || takeoffEditingDisabled)
+    map(([assemblyType, takeoffEditingDisabled]) => assemblyType === AssemblyType.Length || takeoffEditingDisabled),
+    distinctUntilChanged()
   );
 
   readonly isLengthDisabled$ = combineLatest([this.assemblyFacade.assemblyType$, this.takeoffEditingDisabled$]).pipe(
-    map(([assemblyType, takeoffEditingDisabled]) => assemblyType === AssemblyType.Count || takeoffEditingDisabled)
+    map(([assemblyType, takeoffEditingDisabled]) => assemblyType === AssemblyType.Count || takeoffEditingDisabled),
+    distinctUntilChanged()
   );
 
   assemblyKey$ = this.assemblyFacade.assemblyKey$;
 
-  private coreTakeoffApi = inject(CoreTakeoffApi);
+  private readonly coreTakeoffApi = inject(CoreTakeoffApi);
 
   constructor(
     private assemblyFacade: AssemblyFacade,
