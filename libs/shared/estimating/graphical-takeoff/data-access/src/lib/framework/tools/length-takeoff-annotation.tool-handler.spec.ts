@@ -106,7 +106,6 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
 
     decoration = MockService(Decoration);
     spyOnAllFunctions(decoration);
-    decoration.showSegmentLengthsDuringCreation = false;
     jest.spyOn(decoration, 'showSegmentLengths', 'get').mockReturnValue('whenSelected');
     (decoration.drawLengthText as jest.Mock).mockImplementation((text: string, options: any) =>
       Object.assign(
@@ -114,7 +113,7 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
         options
       )
     );
-
+    
     fabricAnnotationConverter = MockService(FabricAnnotationConverter);
     spyOnAllFunctions(fabricAnnotationConverter);
 
@@ -545,7 +544,7 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
 
         const circleOptions = getBuildCircleOptions();
 
-        expect(decoration.showSegmentLengthsDuringCreation).toBe(true);
+        expect(decoration.setSessionOverrides).toHaveBeenCalledWith({ showSegmentLengths: 'always' });
 
         expect(circleOptions).toEqual(
           expect.objectContaining({
@@ -1275,7 +1274,7 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
 
       tool.endRun({});
 
-      expect(decoration.showSegmentLengthsDuringCreation).toBe(false);
+      expect(decoration.clearSessionOverrides).toHaveBeenCalled();
 
       const saveCall = (annotationSaveProcessor.saveAnnotationObjects as jest.Mock).mock.calls[0];
       expect(saveCall[0].length).toBeGreaterThanOrEqual(3);
@@ -1817,6 +1816,7 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
       tool.cancelRun({});
 
       expect(ObjectUtils.destroy).toHaveBeenCalledTimes(4);
+      expect(decoration.clearSessionOverrides).toHaveBeenCalled();
     });
 
     [true, false].forEach((isExternal) => {
@@ -1837,6 +1837,7 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
         });
 
         expect(sharedGraphicalTakeoffFacade.resetActiveTool).toHaveBeenCalled();
+        expect(decoration.clearSessionOverrides).toHaveBeenCalled();
       });
     });
 

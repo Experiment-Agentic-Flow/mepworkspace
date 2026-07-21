@@ -1187,7 +1187,10 @@ describe('Decoration', () => {
         expect(decoration.attach).toHaveBeenCalled();
         expect(annotationObject.showDecorations).toHaveBeenCalledWith(true);
         expect(annotationObject.sendBackwards).toHaveBeenCalled();
-        expect(annotationObject.removeDecorations).toHaveBeenCalled(); () => {
+        expect(annotationObject.removeDecorations).toHaveBeenCalled();
+      });
+
+      it('should not set length decoration for a circle', () => {
         const annotationObject = {
           type: AnnotationType.circle,
           id: 'aid',
@@ -1360,13 +1363,40 @@ describe('Decoration', () => {
             sendBackwards: jest.fn() as any,
           } as FabricLengthTakeoffLineAnnotation & Decorated;
 
-          decoration.showSegmentLengthsDuringCreation = true;
+          decoration.setSessionOverrides({ showSegmentLengths: 'always' });
 
           decoration.bindObjectDecorations([line], { drawingUoM: { abbreviation: 'ft' } } as Scale);
 
           expect(decoration.drawLengthText).toHaveBeenCalled();
           expect(decoration.attach).toHaveBeenCalledWith(line, expect.any(Object), true, 'ft');
           expect(line.showDecorations).toHaveBeenCalledWith(true);
+        });
+
+        it('should apply and clear session overrides when binding for export', function () {
+          const line = {
+            type: AnnotationType.line,
+            id: 'aid',
+            groupType: AnnotationGroupType.lengthTakeoff,
+            isIsometric: false,
+            counted: true,
+            showDecorations: jest.fn() as any,
+            sendBackwards: jest.fn() as any,
+          } as FabricLengthTakeoffLineAnnotation & Decorated;
+
+          jest.spyOn(decoration, 'setSessionOverrides');
+          jest.spyOn(decoration, 'clearSessionOverrides');
+
+          decoration.bindObjectDecorationsForExport(
+            [line],
+            { drawingUoM: { abbreviation: 'ft' } } as Scale,
+            { showSegmentLengths: 'always' }
+          );
+
+          expect(decoration.setSessionOverrides).toHaveBeenCalledWith({ showSegmentLengths: 'always' });
+          expect(decoration.drawLengthText).toHaveBeenCalled();
+          expect(decoration.attach).toHaveBeenCalledWith(line, expect.any(Object), true, 'ft');
+          expect(line.showDecorations).toHaveBeenCalledWith(true);
+          expect(decoration.clearSessionOverrides).toHaveBeenCalled();
         });
       });
     });
