@@ -271,4 +271,42 @@ describe('FabuiPanelToolbarLayoutComponent', () => {
       expect(emitted).toEqual([{ id: 'info' }]);
     });
   });
+
+  describe('toolBadges and toolTooltips passthrough', () => {
+    it('should default toolBadges to an empty record', () => {
+      const fixture = createComponent();
+      emitHostSize(fixture, breakpointSize('xl'), breakpointSize('xl'));
+
+      expect(fixture.componentInstance.toolBadges()).toEqual({});
+    });
+
+    it('should default toolTooltips to an empty record', () => {
+      const fixture = createComponent();
+      emitHostSize(fixture, breakpointSize('xl'), breakpointSize('xl'));
+
+      expect(fixture.componentInstance.toolTooltips()).toEqual({});
+    });
+
+    it('should expose toolBadges input for passthrough to fabui-toolbar', () => {
+      const fixture = createComponent();
+      emitHostSize(fixture, breakpointSize('xl'), breakpointSize('xl'));
+      const badges: Partial<Record<ToolbarToolId, number>> = { filter: 3 };
+
+      fixture.componentRef.setInput('toolBadges', badges);
+      fixture.detectChanges();
+
+      expect(fixture.componentInstance.toolBadges()).toEqual(badges);
+    });
+
+    it('should expose toolTooltips input for passthrough to fabui-toolbar', () => {
+      const fixture = createComponent();
+      emitHostSize(fixture, breakpointSize('xl'), breakpointSize('xl'));
+      const tooltips: Partial<Record<ToolbarToolId, string>> = { filter: '2 filter(s) active' };
+
+      fixture.componentRef.setInput('toolTooltips', tooltips);
+      fixture.detectChanges();
+
+      expect(fixture.componentInstance.toolTooltips()).toEqual(tooltips);
+    });
+  });
 });

@@ -2,6 +2,8 @@
   [tools]="toolbarTools()"
   [activeTool]="activeTool()"
   [(isPanelOpen)]="isPanelOpen"
+  [toolBadges]="filterToolBadges()"
+  [toolTooltips]="filterToolTooltips()"
   (toolSelected)="onToolbarToolSelected($event)"
 >
   <ng-container fabuiPageSplitContent>
