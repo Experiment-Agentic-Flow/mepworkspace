@@ -31,6 +31,7 @@ import { WorkPackageListControlsComponent } from './work-package-list-controls/w
 import { WorkPackageListComponent } from './work-package-list/work-package-list.component';
 import { WorkPackageEditorComponent } from './work-package-editor/work-package-editor.component';
 import { WorkPackagesFilterPanelComponent } from '../work-packages-filter-panel/work-packages-filter-panel.component';
+import { buildWorkPackageFilterStateFromGroup } from '../work-packages-filter-panel/work-packages-filter-panel.adapter';
 
 @Component({
   selector: 'fabui-work-package-list-page',
@@ -109,6 +110,28 @@ export class WorkPackageListPageComponent {
 
   /** Session-only filter group managed by the filter panel. */
   readonly filterGroup = signal<FilterGroup | undefined>(undefined);
+
+  readonly activeFilterCount = computed((): number => {
+    const state = buildWorkPackageFilterStateFromGroup(this.filterGroup());
+    let count = 0;
+    for (const values of Object.values(state.selectedValues)) {
+      if (values.length > 0) count++;
+    }
+    for (const dateSection of Object.values(state.dateSections)) {
+      if (dateSection.dateFrom || dateSection.dateTo) count++;
+    }
+    return count;
+  });
+
+  readonly filterToolBadges = computed((): Partial<Record<ToolbarToolId, number>> => {
+    const count = this.activeFilterCount();
+    return count > 0 ? { filter: count } : {};
+  });
+
+  readonly filterToolTooltips = computed((): Partial<Record<ToolbarToolId, string>> => {
+    const count = this.activeFilterCount();
+    return count > 0 ? { filter: `${count} filter(s) active` } : {};
+  });
 
   readonly workPackages = toSignal(this.workPackagesFacade.workPackages$, { initialValue: [] });
 
