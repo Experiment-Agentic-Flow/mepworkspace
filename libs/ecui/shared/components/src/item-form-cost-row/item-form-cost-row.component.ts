@@ -565,6 +565,7 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
         name: this.translation.translate(vtt.translationKey)
       }));
       logic.comboBoxSelectedId = costItem?.costAdjustmentMethod ? costItem.costAdjustmentMethod.toString() : AdjustmentMethod.Multiply.toString();
+      logic.maxMenuHeight = 'none';
     }
   }
 

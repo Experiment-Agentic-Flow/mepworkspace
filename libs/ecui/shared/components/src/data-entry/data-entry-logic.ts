@@ -34,6 +34,7 @@ export class DataEntryLogic {
   shouldCompactSpaces = true;
   isBubbleErrorToolTip = false;
   isCustomCheckBoxChecked = false;
+  maxMenuHeight: string;
   colClassNumber: number;
   dateTimeValue: Date;
   dateTimeShowShort = true;

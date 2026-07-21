@@ -94,7 +94,7 @@
       </button>
 
       <ul id="{{id}}List" class="dropdown-menu dropdown-list" [ngClass]="{'dropdown-menu-right': alignMenuRight}"
-        [style.width]="menuWidth" [style.height]="menuHeight" style="max-height: 201px" (mousewheel)="$event.stopPropagation();"
+        [style.width]="menuWidth" [style.height]="menuHeight" [style.max-height]="maxMenuHeight" (mousewheel)="$event.stopPropagation();"
         [style.z-index]="999">
         @if (!(visibleItems?.length > 0) && showNoDataFound) {
           <li class="noMatchesFound dropdown-Row">
@@ -152,7 +152,7 @@
             }
             @if (item?.childList?.length > 0) {
               <div class="dropdown-list dropdown-submenu"
-                [style.width]="menuWidth" [style.height]="menuHeight" style="max-height: 201px">
+                [style.width]="menuWidth" [style.height]="menuHeight" [style.max-height]="maxMenuHeight" (mousewheel)="$event.stopPropagation();">
                 @for (child of item.childList; track child) {
                   <div class="dropdown-Row" tabindex="-1">
                     @if (!useTemplate) {

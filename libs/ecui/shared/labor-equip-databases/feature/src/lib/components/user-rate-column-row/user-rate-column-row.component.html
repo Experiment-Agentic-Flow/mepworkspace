@@ -79,11 +79,21 @@
                 </input-label>
               </div>
               <div class="col-10">
-                <bs-combo-box #bsComboBoxRateColumns id="rateColumns-{{userRateColumnRow.id}}" [itemsSource]="allBaseRateAndCustomRateColumns"
+                <bs-combo-box 
+                  #bsComboBoxRateColumns 
+                  id="rateColumns-{{userRateColumnRow.id}}" 
+                  [itemsSource]="allBaseRateAndCustomRateColumns"
                   [selectedValue]="selectedRateColumn? selectedRateColumn.id : undefined"
-                  (onItem)="applyToRateColumnChanged($event)" height="37px" width="100%" menuWidth="100%"
+                  (onItem)="applyToRateColumnChanged($event)" 
+                  height="37px" 
+                  width="100%"
+                  menuWidth="100%"
                   placeholder="{{ tl('labEqRateTable.customRateSidePanelLabels.chooseRateColumns') }}"
-                  icon="arrow_drop_down" iconColor="#363545" iconSize="24px" fontSize="14px" [cssBorderBottom]="'#EAEAEF'">
+                  icon="arrow_drop_down" 
+                  iconColor="#363545" 
+                  iconSize="24px" 
+                  fontSize="14px" 
+                  [cssBorderBottom]="'#EAEAEF'">
                 </bs-combo-box>
               </div>
             </div>
