@@ -12,7 +12,7 @@ import {
   computed,
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { filter, take, takeUntil } from 'rxjs/operators';
+import { filter, map, take, takeUntil } from 'rxjs/operators';
 import { forkJoin, Subject, Subscription } from 'rxjs';
 import { TranslocoService, TranslocoDirective } from '@jsverse/transloco';
 import { ContextMenu } from '@hcworkspace/ecui/shared/spreadsheet/feature';
@@ -210,6 +210,10 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
 
   viewInfo: ViewInfo;
   rateTableIsLoading = false;
+  // True while one or more base/user rate column add/remove requests are still in flight.
+  // Drives a blocking spinner over the spreadsheet so the user can't type into a cell that
+  // is about to be wiped out by the full member-list reload that follows a column change.
+  columnOperationsPending = false;
 
   showAddItemScreen: boolean;
 
@@ -946,6 +950,18 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
             this.gotLaborRateTableData();
           });
         }
+      });
+
+    // Block the spreadsheet with a spinner while column add/remove requests are pending, so the
+    // user can't edit a cell that would otherwise be silently overwritten by the member reload
+    // that runs once all column operations settle (see getUpdatedRateTable$ subscription above).
+    this.labEqDbsFacade.pendingColumnOps$
+      .pipe(
+        map((pendingOps) => pendingOps > 0),
+        takeUntil(this.unsubscribe)
+      )
+      .subscribe((isPending) => {
+        this.columnOperationsPending = isPending;
       });
 
     this.titleBarService.selectedId$.subscribe((id) => {
