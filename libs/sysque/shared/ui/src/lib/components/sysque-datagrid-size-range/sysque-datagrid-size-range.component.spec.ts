@@ -16,14 +16,15 @@ describe('SysqueDatagridSizeRangeComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [SysqueDatagridSizeRangeComponent, MockComponent(DxDataGridComponent), MockComponent(DxSortableComponent), MockComponent(SysqueSelectBoxComponent)],
-      imports: [ 
-        CommonModule
+      declarations: [
+        SysqueDatagridSizeRangeComponent,
+        MockComponent(DxDataGridComponent),
+        MockComponent(DxSortableComponent),
+        MockComponent(SysqueSelectBoxComponent),
       ],
-      schemas: [ CUSTOM_ELEMENTS_SCHEMA ],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      imports: [CommonModule],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(SysqueDatagridSizeRangeComponent);
@@ -191,15 +192,15 @@ describe('SysqueDatagridSizeRangeComponent', () => {
     const mockEvent = {
       selectedRowsData: [
         { id: 0, isChecked: 1, Width1: 6, undefined: 'to be deleted' },
-        { id: 1, isChecked: 1, Width1: 9, undefined: 'to be deleted' }
-      ]
+        { id: 1, isChecked: 1, Width1: 9, undefined: 'to be deleted' },
+      ],
     };
 
     // Act
     component.onSelectionChanged(mockEvent);
 
     // Assert
-    mockEvent.selectedRowsData.forEach(row => {
+    mockEvent.selectedRowsData.forEach((row) => {
       expect(row.undefined).toBeUndefined();
     });
   });
@@ -213,15 +214,15 @@ describe('SysqueDatagridSizeRangeComponent', () => {
         { id: 2, isChecked: 1, Width1: 12, Height1: 4 },
         { id: 3, isChecked: 1, Width1: 18, Height1: 4 },
         { id: 4, isChecked: 1, Width1: 24, Height1: 4 },
-        { id: 5, isChecked: 1, Width1: 30, Height1: 4 }
-      ]
+        { id: 5, isChecked: 1, Width1: 30, Height1: 4 },
+      ],
     };
 
     // Act
     component.onSelectionChanged(mockEvent);
 
     // Assert
-    mockEvent.selectedRowsData.forEach(row => {
+    mockEvent.selectedRowsData.forEach((row) => {
       expect(row.isChecked).toBe(1);
     });
   });
@@ -231,8 +232,8 @@ describe('SysqueDatagridSizeRangeComponent', () => {
     const mockEvent = {
       selectedRowsData: [
         { id: 1, name: 'Item 1' },
-        { id: 2, name: 'Item 2' }
-      ]
+        { id: 2, name: 'Item 2' },
+      ],
     };
     const emitSpy = jest.spyOn(component.selectedItems, 'emit');
 
@@ -248,7 +249,7 @@ describe('SysqueDatagridSizeRangeComponent', () => {
     const event = {
       row: { data: { someField: '' } },
       dataField: 'someField',
-      displayValue: null
+      displayValue: null,
     };
 
     // Act
@@ -260,7 +261,7 @@ describe('SysqueDatagridSizeRangeComponent', () => {
 
   it('should emit cellValueChanged event', () => {
     // Arrange
-    const event = {row: undefined };
+    const event = { row: undefined };
     jest.spyOn(component.cellValueChanged, 'emit');
 
     // Act

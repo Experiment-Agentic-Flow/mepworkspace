@@ -18,10 +18,8 @@ describe('RotateSegmentComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [RotateElementComponent, MockComponent(DxButtonComponent), MockComponent(DxNumberBoxComponent)],
       imports: [CommonModule],
-      schemas: [ CUSTOM_ELEMENTS_SCHEMA ],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(RotateElementComponent);

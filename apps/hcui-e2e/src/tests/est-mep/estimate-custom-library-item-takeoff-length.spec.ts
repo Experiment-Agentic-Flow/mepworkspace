@@ -5,11 +5,11 @@
 // spec: specs/est-mep-estimate-custom-library-item-takeoff-length.md
 // seed: src/tests/est-mep/estimate.seed.spec.ts
 
-import { test, expect } from "../../fixtures/index";
-import type { IEstimateLineItem } from "../../core/configuration/types";
-import { AllEstimatesPage } from "../../pages/all-estimates.page";
-import { EstimatePage } from "../../pages/estimate.page";
-import { generateRunId } from "../../utils/run-id";
+import { test, expect } from '../../fixtures/index';
+import type { IEstimateLineItem } from '../../core/configuration/types';
+import { AllEstimatesPage } from '../../pages/all-estimates.page';
+import { EstimatePage } from '../../pages/estimate.page';
+import { generateRunId } from '../../utils/run-id';
 
 /**
  * Length-based Custom Library item takeoff via UI (with audit-trail
@@ -64,7 +64,7 @@ import { generateRunId } from "../../utils/run-id";
  *      mid-test failure.
  */
 
-test.describe("Estimate Items Tab — Custom Library length-based takeoff (UI)", () => {
+test.describe('Estimate Items Tab — Custom Library length-based takeoff (UI)', () => {
   // Same 300 s budget as HON-38417. The length-based scenario adds the
   // same two extra API round-trips on setup (residual cleanup + create
   // list/item) and one extra DELETE on teardown. The dblclick
@@ -100,10 +100,7 @@ test.describe("Estimate Items Tab — Custom Library length-based takeoff (UI)",
     // easier to correlate with the test narrative.
     if (createdLineItemId && estimateIdForCleanup) {
       try {
-        await estimatesApi.deleteLineItem(
-          estimateIdForCleanup,
-          createdLineItemId
-        );
+        await estimatesApi.deleteLineItem(estimateIdForCleanup, createdLineItemId);
       } catch (e) {
         // `console.error` (not warn) — CI log dashboards surface
         // error-level lines prominently while collapsing warnings,
@@ -112,9 +109,7 @@ test.describe("Estimate Items Tab — Custom Library length-based takeoff (UI)",
         // worker runs.
         console.error(
           `[EstimateCustomLibraryLengthTakeoff] Failed to delete line item ${createdLineItemId} ` +
-            `from estimate ${estimateIdForCleanup}: ${
-              e instanceof Error ? e.message : String(e)
-            }`
+            `from estimate ${estimateIdForCleanup}: ${e instanceof Error ? e.message : String(e)}`
         );
       }
     }
@@ -132,9 +127,7 @@ test.describe("Estimate Items Tab — Custom Library length-based takeoff (UI)",
         // the next test's setup.
         console.error(
           `[EstimateCustomLibraryLengthTakeoff] Failed to delete Custom Library ` +
-            `list ${createdCustomLibraryListId}: ${
-              e instanceof Error ? e.message : String(e)
-            }`
+            `list ${createdCustomLibraryListId}: ${e instanceof Error ? e.message : String(e)}`
         );
       }
     }
@@ -144,7 +137,7 @@ test.describe("Estimate Items Tab — Custom Library length-based takeoff (UI)",
     createdCustomLibraryListId = undefined;
   });
 
-  test("take off a length-based Custom Library item and verify audit-trail row", async ({
+  test('take off a length-based Custom Library item and verify audit-trail row', async ({
     page,
     sharedTakeoffEstimate,
     customLibrariesApi,
@@ -188,7 +181,7 @@ test.describe("Estimate Items Tab — Custom Library length-based takeoff (UI)",
     //     audit-trail `labor` column. Produces a non-trivial
     //     `laborTotal` once multiplied by the length quantity.
     const catalogNumber = `CL-LEN-${runId}`;
-    const sizeString = "1/2 in";
+    const sizeString = '1/2 in';
     const unitPrice = 25.5;
     const discountMultiplier = 1;
     const priceQuantity = 1;
@@ -207,7 +200,7 @@ test.describe("Estimate Items Tab — Custom Library length-based takeoff (UI)",
     // The `deleteResidualLists` method's minimum-prefix guard rejects
     // accidental empty / single-char passes.
     // -------------------------------------------------------------------------
-    await customLibrariesApi.deleteResidualLists("E2E-CL-Length-");
+    await customLibrariesApi.deleteResidualLists('E2E-CL-Length-');
 
     // -------------------------------------------------------------------------
     // Step 1b — Provision the length-based Custom Library: one
@@ -221,16 +214,13 @@ test.describe("Estimate Items Tab — Custom Library length-based takeoff (UI)",
     // mount the Length input instead of the Count input when a user
     // selects this item.
     // -------------------------------------------------------------------------
-    const { list, item } = await customLibrariesApi.createLengthBasedCustomLibrary(
-      customLibraryName,
-      {
-        catalogNumber,
-        size: sizeString,
-        unitPrice,
-        netPrice,
-        laborHours,
-      }
-    );
+    const { list, item } = await customLibrariesApi.createLengthBasedCustomLibrary(customLibraryName, {
+      catalogNumber,
+      size: sizeString,
+      unitPrice,
+      netPrice,
+      laborHours,
+    });
 
     // Sanity check — the create helper already throws on missing ids
     // but the assertion message here gives a clearer narrative if the
@@ -240,13 +230,11 @@ test.describe("Estimate Items Tab — Custom Library length-based takeoff (UI)",
     // cleanup guard correctly skips DELETE when the POST returned no id.
     expect(
       list.id,
-      `Custom Library list creation must return a non-empty id. ` +
-        `Response: ${JSON.stringify(list)}`
+      `Custom Library list creation must return a non-empty id. ` + `Response: ${JSON.stringify(list)}`
     ).toBeTruthy();
     expect(
       item.id,
-      `Custom Library item creation must return a non-empty id. ` +
-        `Response: ${JSON.stringify(item)}`
+      `Custom Library item creation must return a non-empty id. ` + `Response: ${JSON.stringify(item)}`
     ).toBeTruthy();
     createdCustomLibraryListId = list.id;
 
@@ -258,9 +246,7 @@ test.describe("Estimate Items Tab — Custom Library length-based takeoff (UI)",
     // -------------------------------------------------------------------------
     const allEstimatesPage = new AllEstimatesPage(page);
     await allEstimatesPage.goto();
-    await allEstimatesPage.waitForEstimateRow(
-      sharedTakeoffEstimate.estimateName
-    );
+    await allEstimatesPage.waitForEstimateRow(sharedTakeoffEstimate.estimateName);
     await allEstimatesPage.goToEstimate(sharedTakeoffEstimate.estimateName);
 
     const estimatePage = new EstimatePage(page);
@@ -273,7 +259,7 @@ test.describe("Estimate Items Tab — Custom Library length-based takeoff (UI)",
     // a prior worker test left a different provider selected.
     // -------------------------------------------------------------------------
     const itemsTab = await estimatePage.openLibraryTab();
-    await itemsTab.ensureProvider("Custom Library");
+    await itemsTab.ensureProvider('Custom Library');
 
     // -------------------------------------------------------------------------
     // Step 5 — Search for the Custom Library by description. With a
@@ -295,8 +281,7 @@ test.describe("Estimate Items Tab — Custom Library length-based takeoff (UI)",
     // `waitForResponse` blocked indefinitely on a 4xx.
     const createLineItemResponse = page.waitForResponse(
       (resp) =>
-        /\/estimatelineitem\/v1\/[^/]+\/components\/create/.test(resp.url()) &&
-        resp.request().method() === "POST",
+        /\/estimatelineitem\/v1\/[^/]+\/components\/create/.test(resp.url()) && resp.request().method() === 'POST',
       { timeout: 60_000 }
     );
 
@@ -330,9 +315,7 @@ test.describe("Estimate Items Tab — Custom Library length-based takeoff (UI)",
       // Surface the server's real error rather than letting a
       // downstream JSON-parse exception consume the failure with a
       // less-useful trace.
-      const body = await createResponse
-        .text()
-        .catch(() => "<unreadable body>");
+      const body = await createResponse.text().catch(() => '<unreadable body>');
       throw new Error(
         `[EstimateCustomLibraryLengthTakeoff] POST /estimatelineitem/v1/.../components/create ` +
           `returned ${createResponse.status()} ${createResponse.statusText()} — ${body}`
@@ -390,7 +373,7 @@ test.describe("Estimate Items Tab — Custom Library length-based takeoff (UI)",
     const auditTrail = await estimatePage.openAuditTrailTab();
     await auditTrail.verifyRowFromBackend(created, {
       extraInvariants: {
-        catalog: "Custom Library",
+        catalog: 'Custom Library',
         // For length-based items the grid renders the entered quantity
         // in the "length" column (not "count"). The shared
         // BACKEND_TO_GRID_FIELD mapping routes `quantity → count` and

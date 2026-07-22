@@ -1,16 +1,21 @@
-import { Component, OnInit, OnDestroy } from "@angular/core";
-import { CompanySummary, CreateIntegration, IntegrationTypeEnum, ToastMessageConfig } from "@hcworkspace/admin-assist-portal/app";
-import { StateService } from "../../application-services/state.service";
-import { Router } from "@angular/router";
-import { AdminAssistPortalRoutes } from "@hcworkspace/admin-assist-portal/settings/admin-assist-portal-routes";
+import { Component, OnInit, OnDestroy } from '@angular/core';
+import {
+  CompanySummary,
+  CreateIntegration,
+  IntegrationTypeEnum,
+  ToastMessageConfig,
+} from '@hcworkspace/admin-assist-portal/app';
+import { StateService } from '../../application-services/state.service';
+import { Router } from '@angular/router';
+import { AdminAssistPortalRoutes } from '@hcworkspace/admin-assist-portal/settings/admin-assist-portal-routes';
 import { Subject, takeUntil } from 'rxjs';
-import { FormBuilder, FormGroup, Validators } from "@angular/forms";
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 
 @Component({
   selector: 'mep-new-integration-modal',
   templateUrl: './new-integration.modal.html',
   styleUrl: './new-integration.modal.scss',
-  standalone: false
+  standalone: false,
 })
 export class NewIntegrationModal implements OnInit, OnDestroy {
   formGroup: FormGroup;
@@ -28,7 +33,7 @@ export class NewIntegrationModal implements OnInit, OnDestroy {
 
   constructor(
     private formBuilder: FormBuilder,
-    private stateService: StateService, 
+    private stateService: StateService,
     private router: Router
   ) {}
 
@@ -45,7 +50,7 @@ export class NewIntegrationModal implements OnInit, OnDestroy {
 
   setupForm() {
     this.formGroup = this.formBuilder.group({
-      type: [null, [Validators.required]]
+      type: [null, [Validators.required]],
     });
   }
 
@@ -58,12 +63,12 @@ export class NewIntegrationModal implements OnInit, OnDestroy {
     this.isFormSubmitted = true;
     this.formControlsValidity();
 
-    if(this.formGroup.valid) {
-      this.isBusy = true; 
+    if (this.formGroup.valid) {
+      this.isBusy = true;
 
       const request = {
         distributorId: this.company?.companyId,
-        type: this.selectedType
+        type: this.selectedType,
       } as CreateIntegration;
       this.stateService.createIntegration(request);
 
@@ -74,7 +79,9 @@ export class NewIntegrationModal implements OnInit, OnDestroy {
 
       this.stateService.isCreateIntegrationFailure$.pipe(takeUntil(this.destroy$)).subscribe(() => {
         this.isBusy = false;
-        this.stateService.showToastMessage(new ToastMessageConfig('Error: Distributor Integration Start failed.', 'error'));
+        this.stateService.showToastMessage(
+          new ToastMessageConfig('Error: Distributor Integration Start failed.', 'error')
+        );
       });
     }
   }

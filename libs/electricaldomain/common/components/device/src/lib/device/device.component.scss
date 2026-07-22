@@ -1,65 +1,65 @@
 .device-container {
-    display: flex;
-    min-width: 618px;
-    //padding: 8px 16px;
-    flex-direction: column;
-    align-items: flex-start;
-    flex: 1 0 0;
+  display: flex;
+  min-width: 618px;
+  //padding: 8px 16px;
+  flex-direction: column;
+  align-items: flex-start;
+  flex: 1 0 0;
 }
 
 .device-header-container {
-    display: flex;
-    //height: 39px;
-    padding: 8px 0px 4px 0px;
-    justify-content: center;
-    align-items: center;
-    gap: 10px;
+  display: flex;
+  //height: 39px;
+  padding: 8px 0px 4px 0px;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
 }
 
 .device-header-text {
-    color: var(--Neutral-Gray-8, #464B52);
-    /* Standard/H3 */
-    font-family: "Open Sans", sans-serif;
-    font-size: 18px;
-    font-style: normal;
-    font-weight: 600;
-    line-height: 27px;
-    /* 150% */
-    letter-spacing: 0.027px;
+  color: var(--Neutral-Gray-8, #464b52);
+  /* Standard/H3 */
+  font-family: 'Open Sans', sans-serif;
+  font-size: 18px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 27px;
+  /* 150% */
+  letter-spacing: 0.027px;
 }
 
 .device-contents-container {
-    display: flex;
-    //height: 121px;
-    max-width: 700px;
-    padding: 8px 0px;
-    flex-direction: column;
-    justify-content: flex-end;
-    align-items: flex-start;
-    gap: 8px;
-    align-self: stretch;
+  display: flex;
+  //height: 121px;
+  max-width: 700px;
+  padding: 8px 0px;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-start;
+  gap: 8px;
+  align-self: stretch;
 }
 
 .device-switch-container {
-    display: flex;
-    padding: 6px 0px;
-    align-items: center;
-    gap: 8px;
+  display: flex;
+  padding: 6px 0px;
+  align-items: center;
+  gap: 8px;
 }
 
 .device-details-container {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
-    align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  align-self: stretch;
 }
 
 .device-details-subcontainer {
-    display: flex;
-    align-items: flex-end;
-    gap: 16px;
-    align-self: stretch;
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  align-self: stretch;
 }
 
 .device-text-input-container {
@@ -67,7 +67,7 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  font-family: "Open Sans", sans-serif;
+  font-family: 'Open Sans', sans-serif;
   flex: 1 0 0;
   background-color: transparent;
   margin: 2px 0 0 0;
@@ -100,42 +100,42 @@
 }
 
 .device-button-container {
-    display: flex;
-    //padding: 4px 24px;
-    justify-content: center;
-    align-items: center;
+  display: flex;
+  //padding: 4px 24px;
+  justify-content: center;
+  align-items: center;
 }
 
 .device-button {
-    width: 144px;
+  width: 144px;
 }
 
 .device-warning-container {
-    display: flex;
-    justify-content: center;
-    width: 100%; // Ensure it takes the full width of its parent
+  display: flex;
+  justify-content: center;
+  width: 100%; // Ensure it takes the full width of its parent
 }
 
 .device-warning-text {
-    color: var(--Neutral-Gray-8, #464B52);
-    /* Standard/Small Body */
-    font-family: "Open Sans", sans-serif;
-    font-size: 12px;
-    font-style: normal;
-    font-weight: 400;
-    line-height: 18px; // 150%
-    letter-spacing: 0.018px;
-    text-align: center;
+  color: var(--Neutral-Gray-8, #464b52);
+  /* Standard/Small Body */
+  font-family: 'Open Sans', sans-serif;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 18px; // 150%
+  letter-spacing: 0.018px;
+  text-align: center;
 }
 
 .device-checkbox-container {
-    display: flex;
-    align-items: center;
-    gap: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .device-help-icon {
-    width: 12px;
-    height: 12px;
-    font-size: 12px;
+  width: 12px;
+  height: 12px;
+  font-size: 12px;
 }

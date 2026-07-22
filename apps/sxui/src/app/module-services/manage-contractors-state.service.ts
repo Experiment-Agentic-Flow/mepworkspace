@@ -1,20 +1,19 @@
-import { Injectable } from "@angular/core";
+import { Injectable } from '@angular/core';
 import { StateService } from '@hcworkspace/sxui/manage-contractors/feature';
-import { Observable } from "rxjs";
-import { map } from "rxjs/operators";
-import { FeatureFlagsApi } from "@hcworkspace/shared/feature-flags/api";
-
+import { Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Injectable({
-    providedIn: 'root',
-  })
-  export class ManageContractorsStateService extends StateService {
-    isDistributorPortalEnabled$: Observable<boolean>;
+  providedIn: 'root',
+})
+export class ManageContractorsStateService extends StateService {
+  isDistributorPortalEnabled$: Observable<boolean>;
 
-    constructor(
-      private featureFlagsApi: FeatureFlagsApi
-      ) {
-        super();
-        this.isDistributorPortalEnabled$ = this.featureFlagsApi.featureFlagData$.pipe(map((data) => data.SX_DistributorPortal));
-      }
+  constructor(private featureFlagsApi: FeatureFlagsApi) {
+    super();
+    this.isDistributorPortalEnabled$ = this.featureFlagsApi.featureFlagData$.pipe(
+      map((data) => data.SX_DistributorPortal)
+    );
   }
+}

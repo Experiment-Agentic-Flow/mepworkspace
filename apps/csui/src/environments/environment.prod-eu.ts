@@ -20,10 +20,11 @@ export const environment: IEnvironment = {
   productId: '68303ff3-c91e-4688-bad9-caefd472e69f',
   production: true,
   redirectUrl: 'https://csui-eu.trimbleplatform.com/login',
-  regionLocales:  <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB' },
+  regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB' },
   region: 'EU',
   termsCommonTag: 'MEP-COMMON',
-  tpaasUrl: 'https://id.trimble.com/oauth/authorize?scope=openid%20Construction-Specifications-UI-prod&response_type=code&redirect_uri=',
+  tpaasUrl:
+    'https://id.trimble.com/oauth/authorize?scope=openid%20Construction-Specifications-UI-prod&response_type=code&redirect_uri=',
   type: 'prod',
   mantaEmailServiceURI: 'https://services.trimbleplatform.com/emails',
   features: {

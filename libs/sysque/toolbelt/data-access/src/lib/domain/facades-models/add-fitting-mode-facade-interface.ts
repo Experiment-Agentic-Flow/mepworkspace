@@ -16,7 +16,7 @@ export interface IAddFittingModeFacade {
   updateLocalStorage(key: string, value: any): void;
   updateSystemList(): Observable<SystemInfo[]>;
   getCategories(systemName: string): Observable<TabDescription[]>;
-  executePasteItemsAction(replaceItems: PastedItemsInfo[]): void
+  executePasteItemsAction(replaceItems: PastedItemsInfo[]): void;
 }
 
 export const ADD_FITTING_MODE_FACADE_TOKEN = new InjectionToken<IAddFittingModeFacade>('ADD_FITTING_MODE_FACADE_TOKEN');

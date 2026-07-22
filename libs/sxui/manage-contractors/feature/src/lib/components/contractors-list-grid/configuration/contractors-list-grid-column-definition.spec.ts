@@ -17,13 +17,11 @@ describe('ContractorsListGridColumnDefinition', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
-        })
+            defaultLang: 'en',
+          },
+        }),
       ],
-      providers: [
-        ContractorsListGridColumnDefinition,
-      ],
+      providers: [ContractorsListGridColumnDefinition],
     });
   });
 
@@ -243,7 +241,7 @@ describe('ContractorsListGridColumnDefinition', () => {
         value1: '2021-01-01T00:00:00Z',
         value2: '2021-01-01T00:00:00Z',
         expected: 0,
-      }
+      },
     ];
     cases.forEach((testData) => {
       it(`should sort status data column`, () => {

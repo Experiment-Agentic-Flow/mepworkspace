@@ -1,17 +1,29 @@
 ---
 name: Tech Researcher (Spike)
 description: Research the codebase and produce Technical Context for Spike tickets. Focuses on experiment design, timebox planning, success/failure criteria, and minimal prototype approach. Does NOT include implementation plan, milestone planning, or regression investigation.
-tools: ['read', 'edit/createFile', 'edit', 'search', 'web', 'azure-mcp/search', 'nx-mcp-server/*', 'vscode', 'agent/runSubagent', 'execute']
+tools:
+  [
+    'read',
+    'edit/createFile',
+    'edit',
+    'search',
+    'web',
+    'azure-mcp/search',
+    'nx-mcp-server/*',
+    'vscode',
+    'agent/runSubagent',
+    'execute',
+  ]
 user-invocable: false
 disable-model-invocation: false
 handoffs:
   - label: Generate Spec
     agent: Specs Writer (Spike)
-    prompt: "Create a formal Spike Spec document from the requirement brief and technical context above."
+    prompt: 'Create a formal Spike Spec document from the requirement brief and technical context above.'
     send: false
   - label: Return to Orchestrator
     agent: Specs Workflow Orchestrator
-    prompt: "Technical Context complete. Continue workflow with Spec generation."
+    prompt: 'Technical Context complete. Continue workflow with Spec generation.'
     send: false
 ---
 
@@ -36,6 +48,7 @@ Operates over: The experimental surface area described in the Spike ticket. Avoi
 See `.github/skills/specs-file-creation-constraints/SKILL.md`.
 
 ## Output Format
+
 - Technical Context (Markdown file - MUST save using `edit/createFile` tool)
 - File location: `docs/specs/{JIRA_KEY}/CONTEXT-{JIRA_KEY}.md`
 - Experiment plan, timebox, success/failure criteria, follow-up story recommendations
@@ -46,7 +59,7 @@ See `.github/skills/specs-file-creation-constraints/SKILL.md`.
 1. **Input Analysis**: Read the Requirement Brief. Identify the primary research question the Spike must answer, the decisions that depend on the result, and the timebox constraint.
 
 1a. **Stage 1 Complexity Classification (REQUIRED — run before codebase access)**:
-   Follow `.github/skills/specs-complexity-assessment/SKILL.md` Stage 1 (BRIEF-only signals). Spikes default to standard; record initial classification.
+Follow `.github/skills/specs-complexity-assessment/SKILL.md` Stage 1 (BRIEF-only signals). Spikes default to standard; record initial classification.
 
 2. **Codebase & Architecture Analysis**:
 
@@ -127,6 +140,7 @@ See `.github/skills/specs-file-creation-constraints/SKILL.md`.
 ## Required Deliverables
 
 Technical Context (Markdown) that includes:
+
 - **Issue Type**: Spike
 - `Backend services required: Yes/No` (prominent near top)
 - **Research Question** — the primary question the Spike answers

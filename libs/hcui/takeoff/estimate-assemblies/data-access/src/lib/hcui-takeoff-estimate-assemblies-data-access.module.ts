@@ -6,12 +6,14 @@ import { TRANSLOCO_SCOPE } from '@jsverse/transloco';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { EstimateAssembliesTakeoffEffects } from './+state/estimate-assemblies-takeoff.effects';
-import { ESTIMATE_ASSEMBLIES_TAKEOFF_FEATURE_KEY, estimateAssembliesTakeoffReducer } from './+state/estimate-assemblies-takeoff.reducer';
+import {
+  ESTIMATE_ASSEMBLIES_TAKEOFF_FEATURE_KEY,
+  estimateAssembliesTakeoffReducer,
+} from './+state/estimate-assemblies-takeoff.reducer';
 import { EstimateAssembliesDataSourceBuilderService } from './services/estimate-assemblies-datasource-builder.service';
 import { featureScopeFactory } from './transloco.scope';
 import { HcuiTakeoffEstimateDataAccessModule } from '@hcworkspace/takeoff/estimate/data-access';
 import { HcuiTakeoffAssembliesDataAccessModule } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
-
 
 @NgModule({
   imports: [
@@ -24,8 +26,7 @@ import { HcuiTakeoffAssembliesDataAccessModule } from '@hcworkspace/hcui/takeoff
     HcuiTakeoffAssembliesDataAccessModule,
     HcuiTakeoffCoreDataAccessModule,
   ],
-  declarations: [
-  ],
+  declarations: [],
   providers: [
     EstimateAssembliesDataSourceBuilderService,
     {
@@ -35,5 +36,4 @@ import { HcuiTakeoffAssembliesDataAccessModule } from '@hcworkspace/hcui/takeoff
     },
   ],
 })
-export class HcuiTakeoffEstimateAssembliesDataAccessModule {
-}
+export class HcuiTakeoffEstimateAssembliesDataAccessModule {}

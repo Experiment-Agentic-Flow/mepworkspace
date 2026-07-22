@@ -12,10 +12,10 @@ export class ToggleButtonComponent {
   @Output() selectedChange = new EventEmitter<ToggleButton>();
 
   onSelectedChange(value: ToggleButton): void {
-    const alreadySelected = this.buttons?.some(btn => btn.label === value.label && btn.isSelected);
-    
+    const alreadySelected = this.buttons?.some((btn) => btn.label === value.label && btn.isSelected);
+
     if (!alreadySelected) {
-      this.buttons?.forEach(btn => btn.isSelected = btn.label === value.label);
+      this.buttons?.forEach((btn) => (btn.isSelected = btn.label === value.label));
       this.selectedChange.emit(value);
     }
   }

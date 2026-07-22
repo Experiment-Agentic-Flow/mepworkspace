@@ -84,7 +84,7 @@ export class CostAllocationWbsGridConfig {
                 ? this.translocoService.translate('closeoutFeature.wbsCostAllocation.clearValuesTooltip')
                 : this.translocoService.translate('closeoutFeature.wbsCostAllocation.clearValuesTooltipDisabled')
             ),
-             }),
+          }),
           getDefaultCustomButtonToolbarItem({
             id: 'wbs-fill-balance',
             itemClicked: () => onFillBalanceClick(),

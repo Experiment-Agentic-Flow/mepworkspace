@@ -76,10 +76,7 @@ export default defineConfig({
    */
   workers: 1,
 
-  reporter: [
-    ['html', { outputFolder: '../../dist/playwright-report/ecui-e2e', open: 'never' }],
-    ['list'],
-  ],
+  reporter: [['html', { outputFolder: '../../dist/playwright-report/ecui-e2e', open: 'never' }], ['list']],
 
   use: {
     baseURL,
@@ -116,8 +113,8 @@ export default defineConfig({
 
   projects: [
     {
-      name: "chromium",
-      use: { ...devices["Desktop Chrome"], viewport: { width: 1920, height: 1080 } },
+      name: 'chromium',
+      use: { ...devices['Desktop Chrome'], viewport: { width: 1920, height: 1080 } },
       testIgnore: /\.seed\.spec\.ts/,
     },
   ],

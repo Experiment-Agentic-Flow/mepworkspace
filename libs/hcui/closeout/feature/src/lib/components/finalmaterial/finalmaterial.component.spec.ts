@@ -11,9 +11,7 @@ describe('FinalmaterialComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       declarations: [FinalmaterialComponent, MockComponent(FinalmaterialcalculatorComponent)],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(FinalmaterialComponent);

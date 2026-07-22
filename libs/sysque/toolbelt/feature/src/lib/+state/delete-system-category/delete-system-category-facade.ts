@@ -45,7 +45,9 @@ export class DeleteSystemCategoryFacade implements IDeleteSystemCategoryFacade {
   }
 
   public windowResize(height: number): Observable<any> {
-    return from<Promise<any>>(this.backendService.messageHandler.sendRequestAsync(GlobalConstants.ChangeHeight, [height]));
+    return from<Promise<any>>(
+      this.backendService.messageHandler.sendRequestAsync(GlobalConstants.ChangeHeight, [height])
+    );
   }
 
   public updateSystemInfo(systems: SystemInfo[], categories: TabDescription[]): void {

@@ -12,8 +12,8 @@ describe('BranchSearchTranslocoLoadService', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [BranchSearchTranslocoLoadService],

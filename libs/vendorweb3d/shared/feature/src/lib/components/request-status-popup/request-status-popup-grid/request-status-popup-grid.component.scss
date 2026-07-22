@@ -2,7 +2,7 @@
 @use 'buildable-content-colors.scss' as *;
 
 ::ng-deep .dx-list .dx-empty-message {
-    border-top: 0px;
+  border-top: 0px;
 }
 
 ::ng-deep .dx-treeview .dx-empty-message {
@@ -82,22 +82,22 @@
       border-radius: 12px;
     }
 
-    .manufacturer-cell{
+    .manufacturer-cell {
       height: 24px;
       line-height: 24px;
       font-size: $font-size-12;
       padding-right: 10px;
       max-width: 130px;
     }
-    
-    .description-cell{
+
+    .description-cell {
       height: 24px;
       line-height: 24px;
       font-size: $font-size-12;
       padding-right: 10px;
       max-width: 184px;
     }
-    
+
     .user-email-cell {
       height: 24px;
       line-height: 24px;
@@ -125,8 +125,8 @@
       color: $col_neutral_gray_6;
     }
 
-    .dx-overlay .dx-invalid-message .dx-invalid-message-content{
-      height:  auto !important;
+    .dx-overlay .dx-invalid-message .dx-invalid-message-content {
+      height: auto !important;
       border-radius: 4px !important;
       font-size: 11px;
     }

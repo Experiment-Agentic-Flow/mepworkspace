@@ -27,11 +27,11 @@ describe('TransitionComponent', () => {
 
     mockRouter = {
       currentNavigation: jest.fn().mockReturnValue(null),
-      navigate: jest.fn()
+      navigate: jest.fn(),
     };
 
     mockActivatedRoute = {
-      queryParams: queryParams$.asObservable()
+      queryParams: queryParams$.asObservable(),
     };
 
     mockFacade = {
@@ -39,7 +39,7 @@ describe('TransitionComponent', () => {
       validAuthentication$: validAuthentication$.asObservable(),
       tokenRefreshSuccess$: tokenRefreshSuccess$.asObservable(),
       authenticatedLogin: jest.fn(),
-      login: jest.fn()
+      login: jest.fn(),
     };
 
     mockCredentialService = {
@@ -47,7 +47,7 @@ describe('TransitionComponent', () => {
       clientIdQ: '?client_id=',
       consumerKey: 'mock-consumer-key',
       productId: 'mock-product-id',
-      tpaasUrl: 'https://tpaas.com?'
+      tpaasUrl: 'https://tpaas.com?',
     };
 
     TestBed.configureTestingModule({
@@ -56,9 +56,9 @@ describe('TransitionComponent', () => {
         { provide: Router, useValue: mockRouter },
         { provide: ActivatedRoute, useValue: mockActivatedRoute },
         { provide: MepAuthenticateFacade, useValue: mockFacade },
-        { provide: MepCredentialService, useValue: mockCredentialService }
+        { provide: MepCredentialService, useValue: mockCredentialService },
       ],
-      schemas: [CUSTOM_ELEMENTS_SCHEMA]
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
     });
   });
 
@@ -73,9 +73,13 @@ describe('TransitionComponent', () => {
     return {
       location: {
         _href: initialUrl,
-        get href() { return this._href; },
-        set href(value: string) { this._href = value; }
-      }
+        get href() {
+          return this._href;
+        },
+        set href(value: string) {
+          this._href = value;
+        },
+      },
     } as any;
   }
 
@@ -113,7 +117,7 @@ describe('TransitionComponent', () => {
   describe('When NO token is present', () => {
     it('should redirect to login page if "code" is missing and there is NO previous navigation history', () => {
       mockRouter.currentNavigation.mockReturnValue({ previousNavigation: null });
-      
+
       const comp = createComponent();
       comp.window = createMockWindow('https://localhost/');
 
@@ -125,9 +129,9 @@ describe('TransitionComponent', () => {
 
     it('should redirect to TPaaS login URL if "code" is missing but previous navigation exists', () => {
       mockRouter.currentNavigation.mockReturnValue({
-        previousNavigation: { finalUrl: '/some-route' }
+        previousNavigation: { finalUrl: '/some-route' },
       });
-      
+
       const comp = createComponent();
       comp.window = createMockWindow('https://localhost/');
 
@@ -139,16 +143,17 @@ describe('TransitionComponent', () => {
 
     it('should append identity provider overrides to TPaaS URL if automation flag is active', () => {
       mockRouter.currentNavigation.mockReturnValue({
-        previousNavigation: { finalUrl: '/some-route' }
+        previousNavigation: { finalUrl: '/some-route' },
       });
-      
+
       const comp = createComponent();
       comp.window = createMockWindow('https://localhost/?automation=true');
 
       token$.next(null);
       queryParams$.next({});
 
-      const expectedAutomationUrl = 'https://tpaas.com?identity_provider=trimble_automation&/redirect?client_id=mock-consumer-key';
+      const expectedAutomationUrl =
+        'https://tpaas.com?identity_provider=trimble_automation&/redirect?client_id=mock-consumer-key';
       expect(comp.window.location.href).toBe(expectedAutomationUrl);
     });
 

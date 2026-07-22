@@ -60,8 +60,8 @@ const mockedState = {
     presetName: 'dummy',
     distributionDimensionsList: [
       { diameter: 1, maxHangersDistance: 2 },
-      { diameter: 10, maxHangersDistance: 23 }
-    ]
+      { diameter: 10, maxHangersDistance: 23 },
+    ],
   },
   tables: [
     {
@@ -69,24 +69,24 @@ const mockedState = {
       presetName: 'dummy',
       distributionDimensionsList: [
         { diameter: 1, maxHangersDistance: 2 },
-        { diameter: 10, maxHangersDistance: 23 }
-      ]
+        { diameter: 10, maxHangersDistance: 23 },
+      ],
     },
     {
       id: '2',
       presetName: 'dummytwo',
       distributionDimensionsList: [
         { diameter: 5, maxHangersDistance: 78 },
-        { diameter: 1, maxHangersDistance: 25 }
-      ]
-    }
+        { diameter: 1, maxHangersDistance: 25 },
+      ],
+    },
   ],
   hangersOptionsLoaded: false,
   validSelection: false,
   distributionPreferences: { equalDistances: false, distanceFromFitting: 0, tableId: '1' },
   spinnerLabel: '',
   spinnerVisible: false,
-  warningVisible: false
+  warningVisible: false,
 };
 
 export const correctResponse = new HttpResponse({
@@ -109,24 +109,26 @@ describe('DistributionComponent', () => {
   let fixture: ComponentFixture<DistributionComponent>;
   let store: MockStore<HangersState>;
 
-  beforeEach((() => {
+  beforeEach(() => {
     TestBed.configureTestingModule({
       declarations: [DistributionComponent],
-      providers: [Store, provideMockStore({ initialState: mockedState }),
-        provideZoneChangeDetection()
-      ],
-      imports: [FormsModule, ReactiveFormsModule, HttpClientTestingModule, StoreModule.forRoot({}),
+      providers: [Store, provideMockStore({ initialState: mockedState }), provideZoneChangeDetection()],
+      imports: [
+        FormsModule,
+        ReactiveFormsModule,
+        HttpClientTestingModule,
+        StoreModule.forRoot({}),
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        DevextremeTestDoublesModule
+        DevextremeTestDoublesModule,
       ],
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     store = TestBed.inject<Store<HangersState>>(Store) as MockStore<HangersState>;
@@ -146,8 +148,8 @@ describe('DistributionComponent', () => {
       presetName: 'dummy',
       distributionDimensionsList: [
         { diameter: 1, maxHangersDistance: 2 },
-        { diameter: 10, maxHangersDistance: 23 }
-      ]
+        { diameter: 10, maxHangersDistance: 23 },
+      ],
     });
     store.overrideSelector(getTables, [
       {
@@ -155,17 +157,17 @@ describe('DistributionComponent', () => {
         presetName: 'dummy',
         distributionDimensionsList: [
           { diameter: 1, maxHangersDistance: 2 },
-          { diameter: 10, maxHangersDistance: 23 }
-        ]
+          { diameter: 10, maxHangersDistance: 23 },
+        ],
       },
       {
         id: '2',
         presetName: 'dummytwo',
         distributionDimensionsList: [
           { diameter: 5, maxHangersDistance: 78 },
-          { diameter: 1, maxHangersDistance: 25 }
-        ]
-      }
+          { diameter: 1, maxHangersDistance: 25 },
+        ],
+      },
     ]);
     fixture.detectChanges();
   });
@@ -236,31 +238,31 @@ describe('DistributionComponent', () => {
         presetName: '2-dummy',
         distributionDimensionsList: [
           { diameter: 1, maxHangersDistance: 2 },
-          { diameter: 10, maxHangersDistance: 23 }
-        ]
+          { diameter: 10, maxHangersDistance: 23 },
+        ],
       },
       {
         id: '2',
         presetName: '1-dummy',
         distributionDimensionsList: [
           { diameter: 5, maxHangersDistance: 78 },
-          { diameter: 1, maxHangersDistance: 25 }
-        ]
-      }
+          { diameter: 1, maxHangersDistance: 25 },
+        ],
+      },
     ]);
 
     component.getAllTables();
     expect(component.tables.length).toEqual(2);
   });
 
-   it('get preference by userId', () => {
+  it('get preference by userId', () => {
     component.setPreferences();
     expect(component.preferences).toEqual(mockedState.distributionPreferences);
   });
 
   it('should change preset', () => {
     const e = {
-      value: '1'
+      value: '1',
     };
     component.onPresetChange(e);
     expect(component.table).toEqual(mockedState.table);
@@ -268,21 +270,21 @@ describe('DistributionComponent', () => {
 
   it('should dispatch UpdateTableId', () => {
     const spyDispatch = jest.spyOn(store, 'dispatch');
-  
+
     const e = {
-      value: '2'
+      value: '2',
     };
     component.onPresetChange(e);
-  
+
     const actionArgs = spyDispatch.mock.calls[0][0];
     const expectedAction = initializeActions.UpdateTableId({ tableId: '2' });
-  
+
     expect(actionArgs).toEqual(expectedAction);
   });
 
   it('should not create menu', () => {
     const e = {
-      row: undefined
+      row: undefined,
     };
 
     const result = component.menuItems(e);
@@ -294,15 +296,15 @@ describe('DistributionComponent', () => {
     const event = {
       row: {
         rowType: 'data',
-        rowIndex: 1
+        rowIndex: 1,
       },
       items: [],
 
       component: {
-        addRow: function () { },
-        deleteRow: function () { },
-        editRow: function () { }
-      }
+        addRow: function () {},
+        deleteRow: function () {},
+        editRow: function () {},
+      },
     };
 
     component.getTable();
@@ -317,9 +319,9 @@ describe('DistributionComponent', () => {
     const event = {
       row: {
         rowType: 'notdata',
-        rowIndex: 1
+        rowIndex: 1,
       },
-      items: []
+      items: [],
     };
 
     component.getTable();
@@ -331,9 +333,9 @@ describe('DistributionComponent', () => {
     const event = {
       row: {
         rowType: 'data',
-        rowIndex: 1
+        rowIndex: 1,
       },
-      items: []
+      items: [],
     };
 
     component.getTable();
@@ -348,9 +350,9 @@ describe('DistributionComponent', () => {
     const event = {
       row: {
         rowType: 'data',
-        rowIndex: 1
+        rowIndex: 1,
       },
-      items: []
+      items: [],
     };
 
     component.getTable();

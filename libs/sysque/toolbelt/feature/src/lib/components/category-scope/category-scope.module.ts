@@ -37,9 +37,9 @@ import { SysqueGaugeTakeOffServiceModule } from './sysque-gauge-take-off-service
     SysqueProgressBarModule,
     SysqueContextMenuModule,
     SysqueGaugeTakeOffServiceModule,
-    DxTooltipModule
+    DxTooltipModule,
   ],
   exports: [CategoryScopeComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class CategoryScopeModule {}

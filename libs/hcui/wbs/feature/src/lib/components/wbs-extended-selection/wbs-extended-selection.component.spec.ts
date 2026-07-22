@@ -76,7 +76,7 @@ describe('WbsExtendedSelectionComponent', () => {
           useValue: wbsFacade,
         },
         { provide: HcuiEstimatesApi, useFactory: () => hcuiEstimatesApi },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });

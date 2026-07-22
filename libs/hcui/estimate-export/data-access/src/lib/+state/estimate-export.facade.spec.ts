@@ -16,15 +16,12 @@ describe('EstimateExportFacade', () => {
   let store: Store<TestSchema>;
 
   const initialState = {
-    selectedEstimate : null
-  }
+    selectedEstimate: null,
+  };
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [
-        EstimateExportFacade,
-        provideMockStore({initialState})
-      ]
-    })
+      providers: [EstimateExportFacade, provideMockStore({ initialState })],
+    });
     store = TestBed.inject(Store);
     facade = TestBed.inject(EstimateExportFacade);
   });
@@ -32,6 +29,6 @@ describe('EstimateExportFacade', () => {
   it('exportEstimate() should dispatch ReadExportEstimateTemplate', () => {
     const spy = jest.spyOn(store, 'dispatch');
     facade.exportEstimate(<any>{});
-    expect(spy).toHaveBeenCalledWith(ReadExportEstimateTemplate({selectedEstimate:<any>{}}));
+    expect(spy).toHaveBeenCalledWith(ReadExportEstimateTemplate({ selectedEstimate: <any>{} }));
   });
 });

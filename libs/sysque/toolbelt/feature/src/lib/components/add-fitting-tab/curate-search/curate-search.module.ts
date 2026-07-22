@@ -12,6 +12,6 @@ import { DxButtonModule, DxTooltipModule } from 'devextreme-angular';
   declarations: [CurateSearchComponent],
   imports: [CommonModule, SysqueSelectBoxModule, DxTooltipModule, DxButtonModule],
   exports: [CurateSearchComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class CurateSearchModule {}

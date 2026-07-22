@@ -10,7 +10,7 @@ import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
   selector: 'mep-replace-size-edit-cell-template',
   templateUrl: './replace-size-edit-cell-template.component.html',
   styleUrls: ['./replace-size-edit-cell-template.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class ReplaceSizeEditCellTemplateComponent extends BaseCellTemplateComponent implements OnInit, OnDestroy {
   extensionMethods: MEPExtensionMethods;

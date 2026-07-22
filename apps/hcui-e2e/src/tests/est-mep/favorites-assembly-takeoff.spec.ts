@@ -5,13 +5,13 @@
 // spec: specs/est-mep-favorites-assembly-takeoff.md
 // seed: src/tests/est-mep/estimate.seed.spec.ts
 
-import { test, expect } from "../../fixtures/index";
-import { AllEstimatesPage } from "../../pages/all-estimates.page";
-import { EstimatePage } from "../../pages/estimate.page";
-import type { AuditTrailGridPage } from "../../pages/audit-trail-grid.page";
-import type { IEstimateLineItem } from "../../core/configuration/types";
-import { generateRunId } from "../../utils/run-id";
-import { FAVOURITE_LIST_DESCRIPTION_PREFIX } from "../../apis/favorites/favorites";
+import { test, expect } from '../../fixtures/index';
+import { AllEstimatesPage } from '../../pages/all-estimates.page';
+import { EstimatePage } from '../../pages/estimate.page';
+import type { AuditTrailGridPage } from '../../pages/audit-trail-grid.page';
+import type { IEstimateLineItem } from '../../core/configuration/types';
+import { generateRunId } from '../../utils/run-id';
+import { FAVOURITE_LIST_DESCRIPTION_PREFIX } from '../../apis/favorites/favorites';
 
 /**
  * HON-38428 — Take off a length+count Trimble Assembly from the
@@ -106,7 +106,7 @@ import { FAVOURITE_LIST_DESCRIPTION_PREFIX } from "../../apis/favorites/favorite
  *   WBS / `Estimating:ItemLibrary`) are migrated, they should adopt
  *   the same shape.
  */
-test.describe("HON-38428 — Favourites tab assembly takeoff", () => {
+test.describe('HON-38428 — Favourites tab assembly takeoff', () => {
   // Per-test budget. Mirrors HON-38340 / HON-38420 — the per-test
   // workflow comfortably exceeds the global 30 s default once the API
   // setup (reset + create list + Topaz search + add item) and the
@@ -128,8 +128,8 @@ test.describe("HON-38428 — Favourites tab assembly takeoff", () => {
   // path in a way that depends on numeric values, both specs will
   // fail with the same expected vs actual pattern, making the
   // regression's blast radius obvious.
-  const length = "10";
-  const count = "5";
+  const length = '10';
+  const count = '5';
 
   // Per-test mutable state. Mirrors the pattern from
   // `estimate-assembly-takeoff.spec.ts` / `estimate-assembly-edit-and-re-takeoff.spec.ts`
@@ -212,16 +212,9 @@ test.describe("HON-38428 — Favourites tab assembly takeoff", () => {
   test.afterEach(async ({ estimatesApi, favoritesApi }) => {
     // Step 8a — delete line items. Best-effort: log the failure but
     // do not throw, so the favourites-list delete below still runs.
-    if (
-      lineItemIdsForCleanup &&
-      lineItemIdsForCleanup.length > 0 &&
-      estimateIdForCleanup
-    ) {
+    if (lineItemIdsForCleanup && lineItemIdsForCleanup.length > 0 && estimateIdForCleanup) {
       try {
-        await estimatesApi.deleteLineItems(
-          estimateIdForCleanup,
-          lineItemIdsForCleanup
-        );
+        await estimatesApi.deleteLineItems(estimateIdForCleanup, lineItemIdsForCleanup);
       } catch (e) {
         // Match the log shape `estimate-assembly-takeoff.spec.ts` uses
         // so log-scraping tooling can dedupe identical failure modes
@@ -229,9 +222,7 @@ test.describe("HON-38428 — Favourites tab assembly takeoff", () => {
         console.error(
           `[FavoritesAssemblyTakeoff] Failed to delete line items ` +
             `${JSON.stringify(lineItemIdsForCleanup)} from estimate ` +
-            `${estimateIdForCleanup}: ${
-              e instanceof Error ? e.message : String(e)
-            }`
+            `${estimateIdForCleanup}: ${e instanceof Error ? e.message : String(e)}`
         );
       }
     }
@@ -249,9 +240,7 @@ test.describe("HON-38428 — Favourites tab assembly takeoff", () => {
       } catch (e) {
         console.error(
           `[FavoritesAssemblyTakeoff] Failed to delete favourites ` +
-            `list ${favoriteListIdForCleanup}: ${
-              e instanceof Error ? e.message : String(e)
-            }`
+            `list ${favoriteListIdForCleanup}: ${e instanceof Error ? e.message : String(e)}`
         );
       }
     }
@@ -259,7 +248,7 @@ test.describe("HON-38428 — Favourites tab assembly takeoff", () => {
     favoriteListDescription = undefined;
   });
 
-  test("takes off a length+count assembly from a favourites list and verifies the audit trail", async ({
+  test('takes off a length+count assembly from a favourites list and verifies the audit trail', async ({
     page,
     sharedTakeoffEstimate,
   }) => {
@@ -267,9 +256,7 @@ test.describe("HON-38428 — Favourites tab assembly takeoff", () => {
     // chain HON-38340 / HON-38420 document at length.
     const allEstimatesPage = new AllEstimatesPage(page);
     await allEstimatesPage.goto();
-    await allEstimatesPage.waitForEstimateRow(
-      sharedTakeoffEstimate.estimateName
-    );
+    await allEstimatesPage.waitForEstimateRow(sharedTakeoffEstimate.estimateName);
     await allEstimatesPage.goToEstimate(sharedTakeoffEstimate.estimateName);
 
     const estimatePage = new EstimatePage(page);
@@ -296,7 +283,7 @@ test.describe("HON-38428 — Favourites tab assembly takeoff", () => {
     const commitResponse = page.waitForResponse(
       (resp) =>
         /\/estimatelineitem\/v1\/[^/]+\/assemblies\/create(?:\?|$)/.test(resp.url()) &&
-        resp.request().method() === "POST",
+        resp.request().method() === 'POST',
       { timeout: 60_000 }
     );
 
@@ -309,9 +296,9 @@ test.describe("HON-38428 — Favourites tab assembly takeoff", () => {
     // it unique on the user's tree even across crash-recovery runs).
     if (!favoriteListDescription) {
       throw new Error(
-        "[FavoritesAssemblyTakeoff] beforeEach did not populate " +
-          "`favoriteListDescription`. This should be impossible; check " +
-          "the beforeEach for early-throw paths."
+        '[FavoritesAssemblyTakeoff] beforeEach did not populate ' +
+          '`favoriteListDescription`. This should be impossible; check ' +
+          'the beforeEach for early-throw paths.'
       );
     }
     await favouritesTab.selectFavoriteList(favoriteListDescription);
@@ -333,9 +320,7 @@ test.describe("HON-38428 — Favourites tab assembly takeoff", () => {
 
     const createResponse = await commitResponse;
     if (!createResponse.ok()) {
-      const body = await createResponse
-        .text()
-        .catch(() => "<unreadable body>");
+      const body = await createResponse.text().catch(() => '<unreadable body>');
       throw new Error(
         `[FavoritesAssemblyTakeoff] POST /estimatelineitem/v1/<estimateId>/assemblies/create ` +
           `returned ${createResponse.status()} ${createResponse.statusText()} — ${body}`
@@ -362,11 +347,9 @@ test.describe("HON-38428 — Favourites tab assembly takeoff", () => {
     // `children` field type narrowing has not landed on develop yet.
     // The cast is local to the cleanup-id collection step and does not
     // leak typing concerns into the audit-trail verification below.
-    const childItems = Array.isArray(created.children)
-      ? (created.children as readonly { id?: unknown }[])
-      : [];
+    const childItems = Array.isArray(created.children) ? (created.children as readonly { id?: unknown }[]) : [];
     const childIds = childItems
-      .map((c) => (typeof c.id === "string" ? c.id : null))
+      .map((c) => (typeof c.id === 'string' ? c.id : null))
       .filter((id): id is string => id !== null);
     lineItemIdsForCleanup = [created.id, ...childIds];
 
@@ -383,18 +366,12 @@ test.describe("HON-38428 — Favourites tab assembly takeoff", () => {
 
     // Row-existence gate.
     await expect
-      .poll(
-        async () => auditTrail.rowByDescription(assemblyName).count(),
-        { timeout: 60_000 }
-      )
+      .poll(async () => auditTrail.rowByDescription(assemblyName).count(), { timeout: 60_000 })
       .toBeGreaterThan(0);
 
     // Row-count delta — at least one new row.
     await expect
-      .poll(
-        async () => auditTrail.itemDescriptionCells.count(),
-        { timeout: 30_000 }
-      )
+      .poll(async () => auditTrail.itemDescriptionCells.count(), { timeout: 30_000 })
       .toBeGreaterThanOrEqual(rowCountBefore + 1);
 
     // Cardinality guard — fail loudly if MORE than one parent row
@@ -427,11 +404,8 @@ test.describe("HON-38428 — Favourites tab assembly takeoff", () => {
     // Resolve the exact description on the cell (defends against an
     // i18n / typography divergence between the search term and the
     // rendered cell text — same defence HON-38340 documents).
-    const allDescriptions =
-      await auditTrail.itemDescriptionCells.allInnerTexts();
-    const parentDescription =
-      allDescriptions.map((s) => s.trim()).find((t) => t === assemblyName) ??
-      "";
+    const allDescriptions = await auditTrail.itemDescriptionCells.allInnerTexts();
+    const parentDescription = allDescriptions.map((s) => s.trim()).find((t) => t === assemblyName) ?? '';
     expect(
       parentDescription,
       "[FavoritesAssemblyTakeoff] could not resolve the parent assembly's exact description text — the row-existence poll above passed but no description cell matches `assemblyName` on re-read. Likely a grid re-render race between the two reads, or a typographic mismatch (straight vs curly quote, hyphen vs en-dash) introduced by an i18n pipe."
@@ -446,8 +420,8 @@ test.describe("HON-38428 — Favourites tab assembly takeoff", () => {
     // intentionally skipped because the formulas shift between
     // regions and locale formatters.
     const expectedTextCells: Readonly<Record<string, string>> = {
-      origin: "Manual",
-      drawingId: "No drawing",
+      origin: 'Manual',
+      drawingId: 'No drawing',
     };
     const expectedNumericCells: Readonly<Record<string, number>> = {
       length: Number(length),
@@ -460,10 +434,7 @@ test.describe("HON-38428 — Favourites tab assembly takeoff", () => {
     await expect
       .poll(
         async () => {
-          const snapshot = await auditTrail.getCellValuesForRow(
-            parentDescription,
-            allFields
-          );
+          const snapshot = await auditTrail.getCellValuesForRow(parentDescription, allFields);
           if (snapshot === null) return null;
           const normalized: Record<string, string | number> = {};
           for (const field of textFields) {
@@ -474,8 +445,7 @@ test.describe("HON-38428 — Favourites tab assembly takeoff", () => {
             // HON-38340 (an empty numeric cell means "no value",
             // which we treat as numeric zero so the diff stays
             // readable).
-            normalized[field] =
-              snapshot[field] === "" ? 0 : Number(snapshot[field]);
+            normalized[field] = snapshot[field] === '' ? 0 : Number(snapshot[field]);
           }
           return normalized;
         },
@@ -503,9 +473,7 @@ test.describe("HON-38428 — Favourites tab assembly takeoff", () => {
     // Step 7b to parent-only verification and pass the test —
     // exactly the Lens 1 silent-pass shape the pre-commit prompt
     // forbids.
-    const apiChildrenSeen = Array.isArray(created.children)
-      ? (created.children as readonly unknown[]).length
-      : 0;
+    const apiChildrenSeen = Array.isArray(created.children) ? (created.children as readonly unknown[]).length : 0;
     expect(
       apiChildrenSeen,
       `[FavoritesAssemblyTakeoff] Step 7b contract violation — ` +
@@ -595,10 +563,7 @@ async function verifyAuditTrailChildren(
   // log to find row 0).
   for (let i = 0; i < apiChildren.length; i++) {
     const apiChild = apiChildren[i];
-    const expectedDescription =
-      typeof apiChild.itemDescription === "string"
-        ? apiChild.itemDescription
-        : "";
+    const expectedDescription = typeof apiChild.itemDescription === 'string' ? apiChild.itemDescription : '';
     const domRow = detailSnapshot[i];
     expect(
       domRow.itemDescription,

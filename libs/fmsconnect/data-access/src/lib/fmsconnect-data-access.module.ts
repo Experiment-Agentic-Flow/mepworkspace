@@ -8,7 +8,7 @@ import { initialState } from './+state/fmsconnect.reducer';
 @NgModule({
   imports: [
     CommonModule,
-    StoreModule.forFeature(fromFmsconnect.FMSCONNECT_FEATURE_KEY, fromFmsconnect.reducer, {initialState}),
+    StoreModule.forFeature(fromFmsconnect.FMSCONNECT_FEATURE_KEY, fromFmsconnect.reducer, { initialState }),
   ],
   providers: [FmsconnectFacade],
 })
@@ -16,6 +16,6 @@ export class FmsconnectDataAccessModule {
   static forRoot(): ModuleWithProviders<FmsconnectDataAccessModule> {
     return {
       ngModule: FmsconnectDataAccessModule,
-    }
+    };
   }
 }

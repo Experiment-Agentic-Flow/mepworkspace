@@ -1,5 +1,8 @@
 import { BulkEditColumnOptions } from '@hcworkspace/electricaldomain/bulkedit/data-access';
-import { EarthFaultDisconnectionTime, MaxDisconnectionTimeMode } from '@hcworkspace/electricaldomain/common/data-access';
+import {
+  EarthFaultDisconnectionTime,
+  MaxDisconnectionTimeMode,
+} from '@hcworkspace/electricaldomain/common/data-access';
 import CustomStore from 'devextreme/data/custom_store';
 import { Observable } from 'rxjs';
 import { LOAD_COLUMNS } from '../bulkedit-load/bulkedit-load.constants';
@@ -60,8 +63,13 @@ export function setupEarthFaultEditorOptions(
     event.editorOptions = {
       ...event.editorOptions,
       dataSource: createEarthFaultCustomStore(
-        rowId, currentCompositeValue, currentDisplayText,
-        autoLabel, getRowOptionsSignal, rowOptions$, extractEarthFaultOpts
+        rowId,
+        currentCompositeValue,
+        currentDisplayText,
+        autoLabel,
+        getRowOptionsSignal,
+        rowOptions$,
+        extractEarthFaultOpts
       ),
       searchEnabled,
     };
@@ -71,7 +79,7 @@ export function setupEarthFaultEditorOptions(
 /**
  * Resolves the display text for the earth fault column from row data.
  * Extracts the pre-computed display text that matches the current dropdown value.
- * 
+ *
  * @param rowData The row data object containing earthFaultDisplay property
  * @return The display text, or empty string if not available
  * @private
@@ -103,7 +111,7 @@ export function encodeEarthFaultValue(setting: EarthFaultDisconnectionTime | nul
  * Reverses the encoding performed by encodeEarthFaultValue:
  * - "auto" → { maxDisconnectionTimeMode: Auto, disconnectionTime: null }
  * - "fixed:0.4" → { maxDisconnectionTimeMode: Fixed, disconnectionTime: 0.4 }
- * 
+ *
  * @param compositeValue The composite value to decode (e.g., "auto" or "fixed:0.4")
  * @return Decoded object with mode and time values
  */
@@ -142,7 +150,9 @@ function createEarthFaultCustomStore(
   extractEarthFaultOpts: (rowOpt: any) => any | undefined
 ): CustomStore {
   return createLookupCustomStore(
-    rowId, currentValue, currentDisplayText,
+    rowId,
+    currentValue,
+    currentDisplayText,
     getRowOptionsSignal,
     rowOptions$,
     extractEarthFaultOpts,
@@ -155,7 +165,7 @@ function createEarthFaultCustomStore(
  * Transforms the API response structure into DevExtreme lookup items.
  * Always starts with "Auto" option, followed by all available fixed-time options.
  * Marks unavailable options as disabled.
- * 
+ *
  * @param opts The raw earth fault disconnection time options from the API
  * @param autoLabel The translated "Auto" label
  * @return Array of dropdown items with value, description, and disabled status

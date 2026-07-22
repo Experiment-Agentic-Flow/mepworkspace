@@ -74,10 +74,14 @@ describe('TrimbleLibraryWorkbenchAssembliesContentProvider', () => {
 
     jest.spyOn(assembliesContentProvider, 'getContentDetails').mockReturnValue(of(contentItem));
 
-    jest.spyOn(trimbleContentExplorerApi, 'updateContentItemsWithCustomProperties').mockReturnValue(Promise.resolve([]));
+    jest
+      .spyOn(trimbleContentExplorerApi, 'updateContentItemsWithCustomProperties')
+      .mockReturnValue(Promise.resolve([]));
 
     subject.getContentDetails('id-1').subscribe(() => {
-      expect(trimbleContentExplorerApi.updateContentItemsWithCustomProperties.mock.calls).toEqual([[children, LaborUnits.NECADifficult]]);
+      expect(trimbleContentExplorerApi.updateContentItemsWithCustomProperties.mock.calls).toEqual([
+        [children, LaborUnits.NECADifficult],
+      ]);
       done();
     });
   });

@@ -1,9 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import {
-  AllowanceType,
-  CableLengthOptions,
-} from '@hcworkspace/electricaldomain/cable/data-access';
+import { AllowanceType, CableLengthOptions } from '@hcworkspace/electricaldomain/cable/data-access';
 import { BulkEditFacade, DesignAllowance } from '@hcworkspace/electricaldomain/bulkedit/data-access';
 import { CustomDesignAllowanceEditorComponent } from './design-allowance.component';
 
@@ -16,14 +13,26 @@ const createDesignAllowance = (overrides: Partial<DesignAllowance> = {}): Design
 
 const createLengthOptions = (): CableLengthOptions => ({
   length: {
-    minValue: 0, minValueInclusive: true, maxValue: 1000, maxValueInclusive: true,
-    available: true, notAvailableReason: '', selectAlternativeStep: 1,
-    preferredAlternativeValue: 0, additionalInfo: '',
+    minValue: 0,
+    minValueInclusive: true,
+    maxValue: 1000,
+    maxValueInclusive: true,
+    available: true,
+    notAvailableReason: '',
+    selectAlternativeStep: 1,
+    preferredAlternativeValue: 0,
+    additionalInfo: '',
   },
   overrideDesignAllowance: {
-    minValue: 0, minValueInclusive: true, maxValue: 50, maxValueInclusive: true,
-    available: true, notAvailableReason: '', selectAlternativeStep: 1,
-    preferredAlternativeValue: 0, additionalInfo: '',
+    minValue: 0,
+    minValueInclusive: true,
+    maxValue: 50,
+    maxValueInclusive: true,
+    available: true,
+    notAvailableReason: '',
+    selectAlternativeStep: 1,
+    preferredAlternativeValue: 0,
+    additionalInfo: '',
   },
   overrideDesignAllowanceType: { available: true, notAvailableReason: '', availableOptions: [] },
   shouldOverrideDesignAllowance: { available: true, notAvailableReason: '' },
@@ -34,7 +43,11 @@ describe('CustomDesignAllowanceEditorComponent', () => {
   let fixture: ComponentFixture<CustomDesignAllowanceEditorComponent>;
   let mockBulkEditFacade: { rowOptionsSignal: jest.Mock };
   let rowOptionsByCable: Record<string, unknown>;
-  let mockCellInfo: { displayValue: string; setValue: jest.Mock; component: { closeEditCell: jest.Mock; cancelEditData: jest.Mock, cancelEditCell: jest.Mock } };
+  let mockCellInfo: {
+    displayValue: string;
+    setValue: jest.Mock;
+    component: { closeEditCell: jest.Mock; cancelEditData: jest.Mock; cancelEditCell: jest.Mock };
+  };
   let originalStructuredClone: ((value: unknown) => unknown) | undefined;
 
   beforeAll(() => {

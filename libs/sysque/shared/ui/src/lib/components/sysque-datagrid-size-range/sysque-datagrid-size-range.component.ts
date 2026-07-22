@@ -16,7 +16,7 @@ import {
   selector: 'sysque-datagrid-size-range',
   templateUrl: './sysque-datagrid-size-range.component.html',
   styleUrls: ['./sysque-datagrid-size-range.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class SysqueDatagridSizeRangeComponent implements OnInit {
   @Input() dataGrid: SysqueSizeRangeVM = new SysqueSizeRangeVM();
@@ -51,18 +51,18 @@ export class SysqueDatagridSizeRangeComponent implements OnInit {
     this.columns = convertSysqueSizeRangeVMToColumns(this.dataGrid.sizeRangeItems);
 
     // Add allowEditing to specific columns
-    this.columns = this.columns.map(column => {
+    this.columns = this.columns.map((column) => {
       if (this.editableColumnsNames.includes(column.dataField)) {
         return { ...column, allowEditing: true };
       }
       return { ...column, allowEditing: false };
     });
     this.sizeMinRanges = this.sizeMaxRanges = [
-      ...new Set(this.dataGrid.sizeRangeItems.map(row => row[Object.keys(row)[2]]).map(String)),
+      ...new Set(this.dataGrid.sizeRangeItems.map((row) => row[Object.keys(row)[2]]).map(String)),
     ];
 
-    this.selectedRows = this.dataGrid.sizeRangeItems.filter(item => item.isChecked === 1);
-    this.selectedRowKeys = this.selectedRows.map(item => item.id);
+    this.selectedRows = this.dataGrid.sizeRangeItems.filter((item) => item.isChecked === 1);
+    this.selectedRowKeys = this.selectedRows.map((item) => item.id);
   }
 
   public onMinSizeRangeChanged(event: string): void {
@@ -72,8 +72,8 @@ export class SysqueDatagridSizeRangeComponent implements OnInit {
     this.selectedRows =
       this.maxSelectedItems.length === 0
         ? this.minSelectedItems
-        : this.maxSelectedItems.filter(item => this.minSelectedItems.some(minItem => minItem.id === item.id));
-    this.selectedRowKeys = this.selectedRows.map(item => item.id);
+        : this.maxSelectedItems.filter((item) => this.minSelectedItems.some((minItem) => minItem.id === item.id));
+    this.selectedRowKeys = this.selectedRows.map((item) => item.id);
   }
 
   public onMaxSizeRangeChanged(event: string): void {
@@ -83,19 +83,20 @@ export class SysqueDatagridSizeRangeComponent implements OnInit {
     this.selectedRows =
       this.minSelectedItems.length === 0
         ? this.maxSelectedItems
-        : this.minSelectedItems.filter(item => this.maxSelectedItems.some(maxItem => maxItem.id === item.id));
-    this.selectedRowKeys = this.selectedRows.map(item => item.id);
+        : this.minSelectedItems.filter((item) => this.maxSelectedItems.some((maxItem) => maxItem.id === item.id));
+    this.selectedRowKeys = this.selectedRows.map((item) => item.id);
   }
 
   public onSelectionChanged($event: any): void {
     const selectedRows = $event['selectedRowsData'];
     if (selectedRows.length === 0) {
       this.selectedItems.emit([]);
-      return;}
-      selectedRows.forEach(obj => {
+      return;
+    }
+    selectedRows.forEach((obj) => {
       delete obj['undefined'];
     }) as SysqueSizeRangeItemsVM[];
-    selectedRows?.forEach(row => row.isChecked = 1);
+    selectedRows?.forEach((row) => (row.isChecked = 1));
     this.selectedItems.emit(selectedRows);
   }
 

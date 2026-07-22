@@ -13,10 +13,7 @@ describe('SharedStylesFeatureStateService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [
-        SharedStylesFeatureStateService,
-        { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
-      ],
+      providers: [SharedStylesFeatureStateService, { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub }],
     });
   });
 

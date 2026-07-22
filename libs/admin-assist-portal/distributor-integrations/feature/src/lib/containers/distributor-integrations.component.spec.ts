@@ -2,21 +2,21 @@ import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testin
 import { DistributorIntegrationsComponent } from './distributor-integrations.component';
 import { StateService } from '../application-services/state.service';
 import { Subject } from 'rxjs';
-import { 
-  DistributorOnboardingFacade, 
-  Integration, 
-  IntegrationStatusEnum, 
-  Transition, 
-  TransitionStatusEnum, 
-  TransitionStepStatusEnum, 
-  Comment, 
-  IntegrationDetails 
+import {
+  DistributorOnboardingFacade,
+  Integration,
+  IntegrationStatusEnum,
+  Transition,
+  TransitionStatusEnum,
+  TransitionStepStatusEnum,
+  Comment,
+  IntegrationDetails,
 } from '@hcworkspace/admin-assist-portal/distributor-integrations/data-access';
 import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { Report } from '@hcworkspace/admin-assist-portal/distributor-integrations/data-access';
 import { IntegrationTypeEnum, ToastMessageConfig } from '@hcworkspace/admin-assist-portal/app';
 import { OperationEnum } from '../assets/enums/operation.enum';
-import { TranslocoService } from "@jsverse/transloco";
+import { TranslocoService } from '@jsverse/transloco';
 import { StepperItemStatus } from '@hcworkspace/admin-assist-portal/shared/model';
 import { CustomTimeFormatPipe, SharedApiService } from '@hcworkspace/admin-assist-portal/shared/data-access';
 import { WorkflowPipe } from '../assets/pipes/workflow.pipe';
@@ -38,18 +38,18 @@ describe('DistributorIntegrationsComponent', () => {
   beforeEach(() => {
     Object.defineProperty(window.URL, 'createObjectURL', {
       writable: true,
-      value: jest.fn(() => 'mock-url')
+      value: jest.fn(() => 'mock-url'),
     });
 
     Object.defineProperty(window.URL, 'revokeObjectURL', {
       writable: true,
-      value: jest.fn()
+      value: jest.fn(),
     });
 
-    sharedApiServiceStub = { 
+    sharedApiServiceStub = {
       showModal: jest.fn(),
       onSubmit$: new Subject<void>().asObservable(),
-      onCancel$: new Subject<void>().asObservable()
+      onCancel$: new Subject<void>().asObservable(),
     } as Partial<SharedApiService>;
 
     stateServiceMock = {
@@ -59,7 +59,7 @@ describe('DistributorIntegrationsComponent', () => {
     } as Partial<StateService>;
 
     translocoServiceStub = {
-      translate: jest.fn()
+      translate: jest.fn(),
     } as Partial<TranslocoService>;
 
     integrationsSubject = new Subject<Array<Integration>>();
@@ -89,17 +89,15 @@ describe('DistributorIntegrationsComponent', () => {
       isAddTransitionFailure$: failureSubject.asObservable(),
       isModifyTransitionSuccess$: succeedSubject.asObservable(),
       isModifyTransitionFailure$: failureSubject.asObservable(),
-      isAddTransitionStepSuccess$: succeedSubject.asObservable()
+      isAddTransitionStepSuccess$: succeedSubject.asObservable(),
     } as Partial<DistributorOnboardingFacade>;
 
     customTimeFormatPipeStub = {
-      transform: jest.fn().mockReturnValue('mocked-time')
+      transform: jest.fn().mockReturnValue('mocked-time'),
     } as Partial<CustomTimeFormatPipe>;
 
     TestBed.configureTestingModule({
-      declarations: [
-        DistributorIntegrationsComponent
-      ],
+      declarations: [DistributorIntegrationsComponent],
       imports: [],
       providers: [
         { provide: StateService, useValue: stateServiceMock },
@@ -107,7 +105,7 @@ describe('DistributorIntegrationsComponent', () => {
         { provide: TranslocoService, useValue: translocoServiceStub },
         { provide: SharedApiService, useValue: sharedApiServiceStub },
         { provide: CustomTimeFormatPipe, useValue: customTimeFormatPipeStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA],
     }).compileComponents();
@@ -171,7 +169,7 @@ describe('DistributorIntegrationsComponent', () => {
       expect(filterIntegrationsSpy).toHaveBeenCalled();
     });
 
-    [undefined, "", null].forEach((value) => {
+    [undefined, '', null].forEach((value) => {
       it(`should set searchTerm to empty string if the event value is ${value}`, () => {
         let filterIntegrationsSpy = jest.spyOn(component as any, 'filterIntegrations');
         const event = { target: { value: value } };
@@ -258,10 +256,7 @@ describe('DistributorIntegrationsComponent', () => {
       let showSpinnerSpy = jest.spyOn(stateService, 'showSpinner');
       let generateReportSpy = jest.spyOn(distributorOnboardingFacade, 'generateIntegrationsReport');
 
-      component.integrations = [
-        { integrationId: '1' } as Integration,
-        { integrationId: '2' } as Integration
-      ];
+      component.integrations = [{ integrationId: '1' } as Integration, { integrationId: '2' } as Integration];
 
       component.onExportClick();
 
@@ -275,10 +270,7 @@ describe('DistributorIntegrationsComponent', () => {
 
       const report = [{ distributorName: 'Distributor 1' }] as Report[];
 
-      component.integrations = [
-        { integrationId: 1 },
-        { integrationId: 2 }
-      ] as any;
+      component.integrations = [{ integrationId: 1 }, { integrationId: 2 }] as any;
 
       let exportToExcelSpy = jest.spyOn(component as any, 'exportToExcel');
       let showSpinnerSpy = jest.spyOn(stateService, 'showSpinner');
@@ -289,7 +281,7 @@ describe('DistributorIntegrationsComponent', () => {
       component.onExportClick();
 
       expect(showSpinnerSpy).toHaveBeenCalled();
-      expect(generateReportSpy).toHaveBeenCalledWith({integrationIds: [1, 2]});
+      expect(generateReportSpy).toHaveBeenCalledWith({ integrationIds: [1, 2] });
 
       integrationsReportSubject.next(report);
       tick(100);
@@ -299,7 +291,7 @@ describe('DistributorIntegrationsComponent', () => {
       expect(showToastMessageSpy).toHaveBeenCalledWith(
         expect.objectContaining({
           message: 'Report generated successfully.',
-          type: 'success'
+          type: 'success',
         })
       );
     }));
@@ -318,7 +310,7 @@ describe('DistributorIntegrationsComponent', () => {
       expect(showToastMessageSpy).toHaveBeenCalledWith(
         expect.objectContaining({
           message: 'Failed to generate report.',
-          type: 'error'
+          type: 'error',
         })
       );
     });
@@ -329,8 +321,8 @@ describe('DistributorIntegrationsComponent', () => {
       const mockBuffer = new ArrayBuffer(8);
       const mockWorkbook = {
         xlsx: {
-          writeBuffer: jest.fn().mockResolvedValue(mockBuffer)
-        }
+          writeBuffer: jest.fn().mockResolvedValue(mockBuffer),
+        },
       };
 
       const mockAnchor = { href: '', download: '', click: jest.fn() };
@@ -345,7 +337,6 @@ describe('DistributorIntegrationsComponent', () => {
       createElementSpy.mockRestore();
     });
   });
-
 
   describe('filterIntegrations', () => {
     let service: DistributorIntegrationsComponent;
@@ -425,7 +416,7 @@ describe('DistributorIntegrationsComponent', () => {
 
       service['filterIntegrations']();
 
-      expect(service.integrations.every(i => i.type === 'TYPE_A')).toBe(true);
+      expect(service.integrations.every((i) => i.type === 'TYPE_A')).toBe(true);
     });
 
     it('should apply status filters', () => {
@@ -540,9 +531,7 @@ describe('DistributorIntegrationsComponent', () => {
 
       expect(component.isLoading).toBe(false);
       expect(hideSpinnerSpy).toHaveBeenCalled();
-      expect(showToastMessageSpy).toHaveBeenCalledWith(
-        new ToastMessageConfig('Failed to load integrations.', 'error')
-      );
+      expect(showToastMessageSpy).toHaveBeenCalledWith(new ToastMessageConfig('Failed to load integrations.', 'error'));
     });
 
     it('should update integrations data when integrations are loaded', () => {
@@ -550,16 +539,16 @@ describe('DistributorIntegrationsComponent', () => {
       const integrations = [
         {
           id: '1',
-          status: IntegrationStatusEnum.Completed
+          status: IntegrationStatusEnum.Completed,
         },
         {
           id: '2',
-          status: IntegrationStatusEnum.Pending
+          status: IntegrationStatusEnum.Pending,
         },
         {
           id: '3',
-          status: IntegrationStatusEnum.Resumed
-        }
+          status: IntegrationStatusEnum.Resumed,
+        },
       ] as any;
 
       component.isLoading = true;
@@ -569,10 +558,7 @@ describe('DistributorIntegrationsComponent', () => {
       expect(component.isLoading).toBe(false);
       expect(hideSpinnerSpy).toHaveBeenCalled();
       expect(component.allIntegrations).toEqual(integrations);
-      expect(component.integrations).toEqual([
-        integrations[1],
-        integrations[2]
-      ]);
+      expect(component.integrations).toEqual([integrations[1], integrations[2]]);
 
       expect(component.totalOfIntegrations).toBe(3);
       expect(component.totalOfInactiveIntegrations).toBe(1);
@@ -609,16 +595,16 @@ describe('DistributorIntegrationsComponent', () => {
     it('should call getIntegrationDetails', () => {
       const getIntegrationDetailsSpy = jest.spyOn(distributorOnboardingFacade, 'getIntegrationDetails');
 
-      component['loadIntegrationDetails']("123");
+      component['loadIntegrationDetails']('123');
 
-      expect(getIntegrationDetailsSpy).toHaveBeenCalledWith("123");
+      expect(getIntegrationDetailsSpy).toHaveBeenCalledWith('123');
     });
 
     it('should show error toast when load integration details fails', () => {
       const showToastMessageSpy = jest.spyOn(stateService, 'showToastMessage');
 
       component.showInternalSpinner = true;
-      component['loadIntegrationDetails']("123");
+      component['loadIntegrationDetails']('123');
 
       failureSubject.next();
 
@@ -629,7 +615,7 @@ describe('DistributorIntegrationsComponent', () => {
     });
 
     it('should ignore null integration details emitted by observable', () => {
-      component['loadIntegrationDetails']("123");
+      component['loadIntegrationDetails']('123');
 
       integrationDetailsSubject.next(null as unknown as IntegrationDetails);
 
@@ -683,8 +669,8 @@ describe('DistributorIntegrationsComponent', () => {
             totalPausedTimeSec: 0,
             finishedDateTimeUtc: '2024-01-01T00:00:00Z',
             transitionStatus: TransitionStatusEnum.KickoffCall,
-          } as Transition
-        ] as Array<Transition>
+          } as Transition,
+        ] as Array<Transition>,
       } as IntegrationDetails;
 
       component.showInternalSpinner = true;
@@ -713,8 +699,8 @@ describe('DistributorIntegrationsComponent', () => {
             isPaused: false,
             totalPausedTimeSec: 0,
             transitionStatus: TransitionStatusEnum.KickoffCall,
-          } as Transition
-        ] as Array<Transition>
+          } as Transition,
+        ] as Array<Transition>,
       } as IntegrationDetails;
 
       component.onPanelOpened('123');
@@ -760,15 +746,11 @@ describe('DistributorIntegrationsComponent', () => {
       expect(testingStage?.children).toBeDefined();
       expect(testingStage?.children?.length).toBeGreaterThan(0);
 
-      const productFileChild = testingStage?.children?.find(
-        (child: any) => child.id === 'step-1'
-      );
+      const productFileChild = testingStage?.children?.find((child: any) => child.id === 'step-1');
       expect(productFileChild).toBeDefined();
       expect(productFileChild?.holdTime).toBe(10);
 
-      const boomiChild = testingStage?.children?.find(
-        (child: any) => child.id === undefined
-      );
+      const boomiChild = testingStage?.children?.find((child: any) => child.id === undefined);
       expect(boomiChild).toBeDefined();
     });
 
@@ -800,20 +782,24 @@ describe('DistributorIntegrationsComponent', () => {
 
   it('should emit an event to open the update history modal when onViewHistoryClick is called', () => {
     const emitSpy = jest.spyOn(component.openUpdateHistoryModalEvent, 'emit');
-    const integrationId = "1234";
+    const integrationId = '1234';
 
     component.onViewHistoryClick(integrationId);
 
-    expect(emitSpy).toHaveBeenCalledWith(integrationId );
+    expect(emitSpy).toHaveBeenCalledWith(integrationId);
   });
 
   it('should emit the right event with the right payload when addCommentClick is called', () => {
     const emitSpy = jest.spyOn(component.openManageCommentModalEvent, 'emit');
-    const integrationId = "1234";
+    const integrationId = '1234';
 
     component.addCommentClick(integrationId);
 
-    expect(emitSpy).toHaveBeenCalledWith({ operation: OperationEnum.Add, comment: undefined, integrationId: integrationId });
+    expect(emitSpy).toHaveBeenCalledWith({
+      operation: OperationEnum.Add,
+      comment: undefined,
+      integrationId: integrationId,
+    });
   });
 
   it('should emit the right event with the right payload when editCommentClick is called', () => {
@@ -834,12 +820,10 @@ describe('DistributorIntegrationsComponent', () => {
       'distributorIntegrations.infoModal.title': 'Fake Title',
       'distributorIntegrations.infoModal.message': 'Fake Message',
       'distributorIntegrations.infoModal.delete': 'Delete',
-      'distributorIntegrations.infoModal.cancel': 'Cancel'
+      'distributorIntegrations.infoModal.cancel': 'Cancel',
     };
 
-    jest.spyOn(translocoService, 'translate').mockImplementation(
-      (key: any) => translations[key] ?? key
-    );
+    jest.spyOn(translocoService, 'translate').mockImplementation((key: any) => translations[key] ?? key);
 
     component.commentId = '';
     component.deleteCommentClick('123');
@@ -852,7 +836,7 @@ describe('DistributorIntegrationsComponent', () => {
       primaryBtnText: 'Delete',
       secondaryBtnText: 'Cancel',
       useEvents: true,
-      width: "475"
+      width: '475',
     });
   });
 
@@ -902,13 +886,13 @@ describe('DistributorIntegrationsComponent', () => {
 
       fixture = TestBed.createComponent(DistributorIntegrationsComponent);
       component = fixture.componentInstance;
-      component.commentId = "123";
+      component.commentId = '123';
 
       fixture.detectChanges();
       subject.next();
 
-      expect(component.showInternalSpinner ).toBe(true);
-      expect(updateCommentSpy).toHaveBeenCalledWith("123", [{ op: "add", path: "/IsDeleted", value: true }]);
+      expect(component.showInternalSpinner).toBe(true);
+      expect(updateCommentSpy).toHaveBeenCalledWith('123', [{ op: 'add', path: '/IsDeleted', value: true }]);
     });
 
     it('should show error toast when updateComment fails', () => {
@@ -925,16 +909,14 @@ describe('DistributorIntegrationsComponent', () => {
 
       fixture = TestBed.createComponent(DistributorIntegrationsComponent);
       component = fixture.componentInstance;
-      component.commentId = "123";
+      component.commentId = '123';
 
       fixture.detectChanges();
       subject.next();
       failureSubject.next();
 
       expect(component.showInternalSpinner).toBe(false);
-      expect(showToastMessageSpy).toHaveBeenCalledWith(
-        new ToastMessageConfig('Failed to delete comment.', 'error')
-      );
+      expect(showToastMessageSpy).toHaveBeenCalledWith(new ToastMessageConfig('Failed to delete comment.', 'error'));
       expect(updateCommentSpy).toHaveBeenCalled();
     });
 
@@ -952,8 +934,8 @@ describe('DistributorIntegrationsComponent', () => {
 
       fixture = TestBed.createComponent(DistributorIntegrationsComponent);
       component = fixture.componentInstance;
-      component.commentId = "123";
-      
+      component.commentId = '123';
+
       fixture.detectChanges();
       subject.next();
       succeedSubject.next(undefined);
@@ -972,27 +954,52 @@ describe('DistributorIntegrationsComponent', () => {
     });
 
     it('should return false when isPaused is true', () => {
-      component.integrationDetails = { isPaused: true, isPending: false, type: IntegrationTypeEnum.Pricing, currentTransitionStatus: TransitionStatusEnum.TestingAndValidation } as any;
+      component.integrationDetails = {
+        isPaused: true,
+        isPending: false,
+        type: IntegrationTypeEnum.Pricing,
+        currentTransitionStatus: TransitionStatusEnum.TestingAndValidation,
+      } as any;
       expect(component.showTestingAndValidationSection).toBe(false);
     });
 
     it('should return false when isPending is true', () => {
-      component.integrationDetails = { isPaused: false, isPending: true, type: IntegrationTypeEnum.Pricing, currentTransitionStatus: TransitionStatusEnum.TestingAndValidation } as any;
+      component.integrationDetails = {
+        isPaused: false,
+        isPending: true,
+        type: IntegrationTypeEnum.Pricing,
+        currentTransitionStatus: TransitionStatusEnum.TestingAndValidation,
+      } as any;
       expect(component.showTestingAndValidationSection).toBe(false);
     });
 
     it('should return false when type is not Pricing', () => {
-      component.integrationDetails = { isPaused: false, isPending: false, type: IntegrationTypeEnum.Manual, currentTransitionStatus: TransitionStatusEnum.TestingAndValidation } as any;
+      component.integrationDetails = {
+        isPaused: false,
+        isPending: false,
+        type: IntegrationTypeEnum.Manual,
+        currentTransitionStatus: TransitionStatusEnum.TestingAndValidation,
+      } as any;
       expect(component.showTestingAndValidationSection).toBe(false);
     });
 
     it('should return false when currentTransitionStatus is not TestingAndValidation', () => {
-      component.integrationDetails = { isPaused: false, isPending: false, type: IntegrationTypeEnum.Pricing, currentTransitionStatus: TransitionStatusEnum.Discovery } as any;
+      component.integrationDetails = {
+        isPaused: false,
+        isPending: false,
+        type: IntegrationTypeEnum.Pricing,
+        currentTransitionStatus: TransitionStatusEnum.Discovery,
+      } as any;
       expect(component.showTestingAndValidationSection).toBe(false);
     });
 
     it('should return true when all conditions are met', () => {
-      component.integrationDetails = { isPaused: false, isPending: false, type: IntegrationTypeEnum.Pricing, currentTransitionStatus: TransitionStatusEnum.TestingAndValidation } as any;
+      component.integrationDetails = {
+        isPaused: false,
+        isPending: false,
+        type: IntegrationTypeEnum.Pricing,
+        currentTransitionStatus: TransitionStatusEnum.TestingAndValidation,
+      } as any;
       expect(component.showTestingAndValidationSection).toBe(true);
     });
   });
@@ -1007,11 +1014,20 @@ describe('DistributorIntegrationsComponent', () => {
     });
 
     it('should return Completed when transition has finishedDateTimeUtc', () => {
-      expect(component.getStepperStatus({ isPaused: false, isPending: false, finishedDateTimeUtc: '2024-01-01' })).toBe(StepperItemStatus.Completed);
+      expect(component.getStepperStatus({ isPaused: false, isPending: false, finishedDateTimeUtc: '2024-01-01' })).toBe(
+        StepperItemStatus.Completed
+      );
     });
 
     it('should return Current when transition has createdDateTimeUtc but not finished', () => {
-      expect(component.getStepperStatus({ isPaused: false, isPending: false, finishedDateTimeUtc: null, createdDateTimeUtc: '2024-01-01' })).toBe(StepperItemStatus.Current);
+      expect(
+        component.getStepperStatus({
+          isPaused: false,
+          isPending: false,
+          finishedDateTimeUtc: null,
+          createdDateTimeUtc: '2024-01-01',
+        })
+      ).toBe(StepperItemStatus.Current);
     });
 
     it('should return ToDo when transition is null', () => {
@@ -1019,7 +1035,14 @@ describe('DistributorIntegrationsComponent', () => {
     });
 
     it('should return ToDo when transition has no dates', () => {
-      expect(component.getStepperStatus({ isPaused: false, isPending: false, finishedDateTimeUtc: null, createdDateTimeUtc: null })).toBe(StepperItemStatus.ToDo);
+      expect(
+        component.getStepperStatus({
+          isPaused: false,
+          isPending: false,
+          finishedDateTimeUtc: null,
+          createdDateTimeUtc: null,
+        })
+      ).toBe(StepperItemStatus.ToDo);
     });
   });
 
@@ -1083,7 +1106,7 @@ describe('DistributorIntegrationsComponent', () => {
       integrationId: 'int-1',
       type: IntegrationTypeEnum.Manual,
       currentTransitionStatus: TransitionStatusEnum.Discovery,
-      transitions: [{ transitionId: 'tr-1', transitionSteps: [] }]
+      transitions: [{ transitionId: 'tr-1', transitionSteps: [] }],
     } as any as IntegrationDetails;
 
     it('should call updateTransition with IsPending=false', () => {
@@ -1116,7 +1139,7 @@ describe('DistributorIntegrationsComponent', () => {
         integrationId: 'int-2',
         type: IntegrationTypeEnum.Pricing,
         currentTransitionStatus: TransitionStatusEnum.TestingAndValidation,
-        transitions: [{ transitionId: 'tr-2', transitionSteps: [] }]
+        transitions: [{ transitionId: 'tr-2', transitionSteps: [] }],
       } as any as IntegrationDetails;
 
       const facade = TestBed.inject(DistributorOnboardingFacade);
@@ -1157,7 +1180,7 @@ describe('DistributorIntegrationsComponent', () => {
       expect(sharedApi.showModal).toHaveBeenCalledWith(
         expect.objectContaining({
           title: 'distributorIntegrations.warningModal.title',
-          subtitle: 'distributorIntegrations.warningModal.testingAndValidationWarning'
+          subtitle: 'distributorIntegrations.warningModal.testingAndValidationWarning',
         })
       );
     });
@@ -1171,7 +1194,11 @@ describe('DistributorIntegrationsComponent', () => {
       component.onMarkComplete(integration, 'tr-1', StepperItemStatus.Current);
 
       expect(component.showInternalSpinner).toBe(true);
-      expect(createTransitionStepSpy).toHaveBeenCalledWith('tr-1', 'int-1', TransitionStepStatusEnum.BoomiConnectionTesting);
+      expect(createTransitionStepSpy).toHaveBeenCalledWith(
+        'tr-1',
+        'int-1',
+        TransitionStepStatusEnum.BoomiConnectionTesting
+      );
     });
 
     it('should show warning modal when status is not Current', () => {
@@ -1193,7 +1220,7 @@ describe('DistributorIntegrationsComponent', () => {
       expect(facade.createTransitionStep).toHaveBeenCalledWith({
         transitionId: 'tr-1',
         transitionStepStatus: TransitionStepStatusEnum.ProductFileValidation,
-        startTransitionStep: true
+        startTransitionStep: true,
       });
     });
 
@@ -1237,10 +1264,12 @@ describe('DistributorIntegrationsComponent', () => {
         integrationId: 'int-1',
         type: IntegrationTypeEnum.Pricing,
         currentTransitionStatus: TransitionStatusEnum.TestingAndValidation,
-        transitions: [{
-          transitionStatus: TransitionStatusEnum.TestingAndValidation,
-          transitionSteps: [{ finishedDateTimeUtc: null }]
-        }]
+        transitions: [
+          {
+            transitionStatus: TransitionStatusEnum.TestingAndValidation,
+            transitionSteps: [{ finishedDateTimeUtc: null }],
+          },
+        ],
       } as any;
 
       component.completeCurrentStep(integration);
@@ -1254,7 +1283,7 @@ describe('DistributorIntegrationsComponent', () => {
         integrationId: 'int-1',
         type: IntegrationTypeEnum.Manual,
         currentTransitionStatus: TransitionStatusEnum.Discovery,
-        transitions: []
+        transitions: [],
       } as any;
 
       component.completeCurrentStep(integration, false);
@@ -1271,7 +1300,7 @@ describe('DistributorIntegrationsComponent', () => {
         integrationId: 'int-1',
         type: IntegrationTypeEnum.Manual,
         currentTransitionStatus: TransitionStatusEnum.Discovery,
-        transitions: []
+        transitions: [],
       } as any;
 
       component.completeCurrentStep(integration);
@@ -1293,7 +1322,7 @@ describe('DistributorIntegrationsComponent', () => {
         integrationId: 'int-1',
         type: IntegrationTypeEnum.Pricing,
         currentTransitionStatus: TransitionStatusEnum.BuildAndConfigure,
-        transitions: []
+        transitions: [],
       } as any;
 
       component.completeCurrentStep(integration);
@@ -1314,7 +1343,7 @@ describe('DistributorIntegrationsComponent', () => {
         integrationId: 'int-1',
         type: IntegrationTypeEnum.Manual,
         currentTransitionStatus: TransitionStatusEnum.TransitionToSupport,
-        transitions: []
+        transitions: [],
       } as any;
 
       component.completeCurrentStep(integration);
@@ -1337,7 +1366,7 @@ describe('DistributorIntegrationsComponent', () => {
         integrationId: 'int-1',
         type: IntegrationTypeEnum.Manual,
         currentTransitionStatus: TransitionStatusEnum.Discovery,
-        transitions: []
+        transitions: [],
       } as any;
 
       component.completeCurrentStep(integration);
@@ -1372,12 +1401,10 @@ describe('DistributorIntegrationsComponent', () => {
       const translations: Record<string, string> = {
         'distributorIntegrations.noIntegrations': 'No integrations found',
         'distributorIntegrations.inactiveIntegrations': 'Inactive integrations found',
-        'distributorIntegrations.infoMessage': 'Info Message'
+        'distributorIntegrations.infoMessage': 'Info Message',
       };
 
-      jest.spyOn(translocoService, 'translate').mockImplementation(
-        (key: any) => translations[key] ?? key
-      );
+      jest.spyOn(translocoService, 'translate').mockImplementation((key: any) => translations[key] ?? key);
     });
 
     it('should return noIntegrations translation when searchTerm exists', () => {

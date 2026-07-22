@@ -15,8 +15,8 @@ describe('CustomItemGridConfigFactory', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [
@@ -35,12 +35,16 @@ describe('CustomItemGridConfigFactory', () => {
 
   it('should show the NA Mechanical grid config options when NA Mechanical Content', () => {
     const gridConfigFactory = TestBed.inject(CustomItemGridConfigFactory);
-    expect(gridConfigFactory.getGridOptions(ContentViewType.NAMechanical)).toEqual({ currencySymbol: '$m' } as MEPGridOptions);
+    expect(gridConfigFactory.getGridOptions(ContentViewType.NAMechanical)).toEqual({
+      currencySymbol: '$m',
+    } as MEPGridOptions);
   });
 
   it('should show the NA Electrical grid config options when NA Electrical Content', () => {
     const gridConfigFactory = TestBed.inject(CustomItemGridConfigFactory);
-    expect(gridConfigFactory.getGridOptions(ContentViewType.NAElectrical)).toEqual({ currencySymbol: '$e' } as MEPGridOptions);
+    expect(gridConfigFactory.getGridOptions(ContentViewType.NAElectrical)).toEqual({
+      currencySymbol: '$e',
+    } as MEPGridOptions);
   });
 
   it('should show the UK grid config options when UK Content', () => {

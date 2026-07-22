@@ -2,7 +2,17 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { ChangeDetectorRef, Component, EventEmitter, Inject, OnDestroy, OnInit, Output, QueryList, ViewChildren } from '@angular/core';
+import {
+  ChangeDetectorRef,
+  Component,
+  EventEmitter,
+  Inject,
+  OnDestroy,
+  OnInit,
+  Output,
+  QueryList,
+  ViewChildren,
+} from '@angular/core';
 import {
   ISystemManagerFacade,
   SYSTEM_MANAGER_FACADE_TOKEN,
@@ -21,14 +31,14 @@ import { SystemManagerRowTemplateComponent } from './system-manager-row-template
 import { DxoItemDraggingProperties } from './system-manager-types';
 import { SystemInfo } from '../../../../../data-access/src/lib/domain/system-info';
 import { SystemOptionsReturnCodes } from '../../sysque-system-category-options/sysque-system-category-options.component';
-import { AlertStatus, IAlert } from "../../../../../../shared/ui/src/lib/components/alert/alert-types";
+import { AlertStatus, IAlert } from '../../../../../../shared/ui/src/lib/components/alert/alert-types';
 
 // This component contains the implementation of the System Manager dialog
 @Component({
   selector: 'system-manager',
   templateUrl: './system-manager.component.html',
   styleUrls: ['./system-manager.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class SystemManagerComponent implements OnInit, OnDestroy {
   @Output() close = new EventEmitter();
@@ -229,7 +239,7 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
       index = this.specificMenuSystems.findIndex((system) => system.label === label);
 
       // The switch value will be updated and the selected flag will be updated to false in the specificMenuSystems array
-    // The selected flag will be updated to false because toggleSelected method will be called and will be set to true there
+      // The selected flag will be updated to false because toggleSelected method will be called and will be set to true there
       this.specificMenuSystems[index].selected = false;
       this.specificMenuSystems[index].switchValue = !this.specificMenuSystems[index].switchValue;
     }
@@ -486,10 +496,10 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
     // When the user starts dragging an item, the context menu will be closed
     this.hideContextMenu();
     this.cdr.detectChanges();
-    
+
     // Prevent dragging when searching
     if (this.isSearching) {
-      e.cancel = true; 
+      e.cancel = true;
       return;
     }
 
@@ -1097,15 +1107,15 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
    * Update the specific menu systems
    */
   private updateSpecificMenuSystems(): void {
-    if(this.allSystemsSelected){
+    if (this.allSystemsSelected) {
       return;
     }
     const shape = this.specificMenuSystems[0]?.shape;
 
     this.specificMenuSystems = [];
-    
+
     this.visibleInvisibleSystems.forEach((system) => {
-      if(system.shape === shape){
+      if (system.shape === shape) {
         this.specificMenuSystems.push({ ...system });
       }
     });
@@ -1116,7 +1126,7 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
    * @param itemMap - The map with the menu items
    * @param system - The system for which the shape will be added as a sub item
    */
-  private addSystemShape(itemMap: Map<string, SystemManagerSystemsType>, system: SystemManagerRowVm){
+  private addSystemShape(itemMap: Map<string, SystemManagerSystemsType>, system: SystemManagerRowVm) {
     // If one of the Containment types is found, then the shape is added as a sub item in the Containment menu item
     if (Object.values(ContainmentTypes).includes(system.shape as ContainmentTypes)) {
       this.addContainmentType(itemMap, system);
@@ -1149,11 +1159,11 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Move the ContainmentKey item to the end of the menuItems 
+   * Move the ContainmentKey item to the end of the menuItems
    */
   private moveContainmentKeyToEnd(): void {
     // Find the index of the ContainmentKey item
-    const containmentIndex = this.menuItems.findIndex(item => item.name === GlobalConstants.ContainmentKey);
+    const containmentIndex = this.menuItems.findIndex((item) => item.name === GlobalConstants.ContainmentKey);
 
     // If the ContainmentKey item is found, remove it from the menuItems array and add it at the end
     if (containmentIndex !== -1) {

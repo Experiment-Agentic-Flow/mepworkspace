@@ -9,10 +9,10 @@ import { Router } from '@angular/router';
 import { BreakpointObserver, BreakpointState } from '@angular/cdk/layout';
 
 @Component({
-    selector: 'mep-product-details-popup-footer',
-    templateUrl: './product-details-popup-footer.component.html',
-    styleUrl: './product-details-popup-footer.component.scss',
-    standalone: false
+  selector: 'mep-product-details-popup-footer',
+  templateUrl: './product-details-popup-footer.component.html',
+  styleUrl: './product-details-popup-footer.component.scss',
+  standalone: false,
 })
 export class ProductDetailsPopupFooterComponent implements OnInit, OnDestroy {
   @Input() product: ProductItem;

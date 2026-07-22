@@ -10,8 +10,8 @@ to cover the **length-based** variant of the Estimate Item takeoff
 workflow. The HCUI Estimate detail page (`/estimate-takeoff`) renders the
 **Create and Takeoff Estimate Item** side panel with a `measureType`
 dropdown (`ng-select#measureType`) that switches the quantity input
-between **Count Based** and **Length Based** modes. Selecting *Length
-Based* hides the count input and shows a length input
+between **Count Based** and **Length Based** modes. Selecting _Length
+Based_ hides the count input and shows a length input
 (`data-test-input="length"`); both use the shared
 `data-test-field="quantity"` selector so the panel POM can drive either
 mode without separate plumbing.
@@ -19,16 +19,16 @@ mode without separate plumbing.
 Below the form, two DevExtreme grids handle pricing and labor:
 
 - `#takeoffPricingGrid` — columns `price`, `priceQuantity` (UI label
-  *Price Unit*), `priceTotal`. Cell-edit mode; `price` and
+  _Price Unit_), `priceTotal`. Cell-edit mode; `price` and
   `priceQuantity` are editable.
 - `#takeoffLaborGrid` — columns `labor`, `laborQuantity` (UI label
-  *Labor Unit*), `laborTotal`. Cell-edit mode; `labor` and
+  _Labor Unit_), `laborTotal`. Cell-edit mode; `labor` and
   `laborQuantity` are editable.
 
 Mirroring the count-based scenario (HON-38253), the Create + Takeoff
-panel's Commit *is* the takeoff event — the audit-trail row is
+panel's Commit _is_ the takeoff event — the audit-trail row is
 hydrated as part of the create transaction. The smaller **Takeoff**
-side panel (`#customItemTakeoffPanel`) exists for *additional* takeoffs
+side panel (`#customItemTakeoffPanel`) exists for _additional_ takeoffs
 against the same line item but is not required by this scenario and is
 not exercised here; verifying it is left to a follow-up ticket.
 
@@ -67,7 +67,7 @@ test starts from a deterministic blank Estimate.
 3. Double-click the Name cell using `BasePage.resilientDblClickRow`.
    The orchestration effect routes to `/estimate-takeoff` (or to
    `/takeoff-options` if the Estimate has no drawings, in which case
-   the test clicks *Continue without drawings* to reach
+   the test clicks _Continue without drawings_ to reach
    `/estimate-takeoff`).
 4. Click the **Estimate Item** tab (`#estimateTakeoffCustomItem`).
 5. Register a `page.waitForResponse(...)` listener for
@@ -78,8 +78,8 @@ test starts from a deterministic blank Estimate.
    Create Item click in step 6, keeps the registration safely ahead
    of any panel auto-save / pre-commit network activity that might
    fire the POST sooner than expected.
-6. Click the **Create Item** button. The *Create and Takeoff Estimate
-   Item* side panel opens.
+6. Click the **Create Item** button. The _Create and Takeoff Estimate
+   Item_ side panel opens.
 7. Fill the panel via `CreateTakeoffItemPanelPage.fillForm`:
    - **Description**: `E2E-LengthItem-<run-id>` (unique per invocation).
    - **Measure Type**: `length` — selected from the `ng-select#measureType`
@@ -93,7 +93,7 @@ test starts from a deterministic blank Estimate.
    - **Labor Unit**: `50` — typed into the `laborQuantity` cell.
 8. Click **Commit**. The panel auto-closes once the line item is
    persisted **and** the takeoff event is recorded — no separate
-   *click Takeoff → enter length → Commit* cycle is needed (the
+   _click Takeoff → enter length → Commit_ cycle is needed (the
    Create + Takeoff panel does both atomically). Capture the `id`
    from the response so cleanup can delete the line item regardless
    of test outcome.
@@ -111,31 +111,31 @@ test starts from a deterministic blank Estimate.
 
   Text columns:
 
-  | Column                                  | Expected value      |
-  |-----------------------------------------|---------------------|
-  | `itemDescription`                       | `E2E-LengthItem-<run-id>` |
-  | `catalog`                               | `Estimate Items`    |
-  | `catalogNumber`                         | `""`                |
-  | `sizeString`                            | `""`                |
-  | `componentProperties.installationType`  | `""`                |
-  | `manufacturer`                          | `""`                |
-  | `componentProperties.material`          | `""`                |
-  | `componentProperties.color`             | `""`                |
-  | `componentProperties.finish`            | `""`                |
-  | `drawingId`                             | `No drawing`        |
-  | `origin`                                | `Manual`            |
+  | Column                                 | Expected value            |
+  | -------------------------------------- | ------------------------- |
+  | `itemDescription`                      | `E2E-LengthItem-<run-id>` |
+  | `catalog`                              | `Estimate Items`          |
+  | `catalogNumber`                        | `""`                      |
+  | `sizeString`                           | `""`                      |
+  | `componentProperties.installationType` | `""`                      |
+  | `manufacturer`                         | `""`                      |
+  | `componentProperties.material`         | `""`                      |
+  | `componentProperties.color`            | `""`                      |
+  | `componentProperties.finish`           | `""`                      |
+  | `drawingId`                            | `No drawing`              |
+  | `origin`                               | `Manual`                  |
 
   Numeric columns (compared via `Number(...)`; empty cells are treated
   as `0` so the diff stays readable):
 
-  | Column                | Expected value | Why                                              |
-  |-----------------------|----------------|--------------------------------------------------|
-  | `length`              | `10`           | Length typed in step 7.                          |
-  | `count`               | `0`            | Length-based items leave count unpopulated.      |
-  | `unitPrice`           | `20`           | Price typed in step 7.                           |
-  | `priceQuantity`       | `100`          | Price Unit typed in step 7.                      |
-  | `labor`               | `2`            | Labor typed in step 7.                           |
-  | `laborQuantity`       | `50`           | Labor Unit typed in step 7.                      |
+  | Column          | Expected value | Why                                         |
+  | --------------- | -------------- | ------------------------------------------- |
+  | `length`        | `10`           | Length typed in step 7.                     |
+  | `count`         | `0`            | Length-based items leave count unpopulated. |
+  | `unitPrice`     | `20`           | Price typed in step 7.                      |
+  | `priceQuantity` | `100`          | Price Unit typed in step 7.                 |
+  | `labor`         | `2`            | Labor typed in step 7.                      |
+  | `laborQuantity` | `50`           | Labor Unit typed in step 7.                 |
 
   Derived columns (`netPrice`, `priceTotal`, `laborTotal`,
   `discountMultiplier`) are **not** asserted here because their formulas
@@ -159,7 +159,7 @@ test starts from a deterministic blank Estimate.
 
 - **Derived audit-trail columns** (`netPrice`, `priceTotal`,
   `laborTotal`, `discountMultiplier`) — formula varies by region and
-  locale formatting; out of scope here. See *Expected outcomes* above.
+  locale formatting; out of scope here. See _Expected outcomes_ above.
 - **WBS column verification** — values depend on the test customer's
   WBS forest and are not deterministic across environments.
 - **`metadata.createdDate` column** — hidden by default; verifying it

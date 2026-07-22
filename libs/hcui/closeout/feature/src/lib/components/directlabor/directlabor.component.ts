@@ -12,7 +12,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
   selector: 'mep-directlabor',
   templateUrl: './directlabor.component.html',
   styleUrls: ['./directlabor.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class DirectlaborComponent implements OnInit {
   @Input() currencySymbol$: Observable<string>;

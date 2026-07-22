@@ -1,17 +1,32 @@
-import { SearchDistributorBranches } from "../../models/admin-assist-service/requests/search-distributor-branches.model";
-import { CompanySearchResults } from "../../models/admin-assist-service/responses/company-search-results.model";
-import { CompanySummary } from "../../models/admin-assist-service/responses/company-summary.model";
-import { DistributorSummary } from "../../models/admin-assist-service/responses/distributor-summary.model";
-import { SummaryCounters } from "../../models/admin-assist-service/responses/summary-counters.model";
-import { ExtractReport, ExtractReportFailure, ExtractReportSuccess, FilterIntegratedDistributors, LoadCompanyDetail, LoadCompanyDetailFailure, LoadCompanyDetailSuccess, LoadDistributorSummaryFailure, LoadDistributorSummarySuccess, ResetDistributorSummaryCache, ResetSearchRequestCache, ResetSearchResultsCache, SearchDistributorBranchesFailure, SearchDistributorBranchesSuccess } from "./admin-assist.actions";
-import { adminAssistInitialState, adminAssistReducer, AdminAssistState } from "./admin-assist.reducer";
-import { SearchDistributorBranches as SearchDistributorBranchesAction } from "./admin-assist.actions"; 
-import { CompanyDetail } from "../../models/admin-assist-service/responses/company-detail.model";
-import { ReportResults } from "../../models/admin-assist-service/responses/report-results.model";
-import { ReportResultsSet } from "../../models/admin-assist-service/responses/report-results-set.model";
-import { ReportExtractField } from "../../models/admin-assist-service/responses/report-extract-field.model";
-import { ExtractFieldEnum } from "../../models/admin-assist-service/enums/extract-field-type.enum";
-import { IntegratedDistributorsFilters } from "../../models/admin-assist-service/responses/integrated-distributors-filter.model";
+import { SearchDistributorBranches } from '../../models/admin-assist-service/requests/search-distributor-branches.model';
+import { CompanySearchResults } from '../../models/admin-assist-service/responses/company-search-results.model';
+import { CompanySummary } from '../../models/admin-assist-service/responses/company-summary.model';
+import { DistributorSummary } from '../../models/admin-assist-service/responses/distributor-summary.model';
+import { SummaryCounters } from '../../models/admin-assist-service/responses/summary-counters.model';
+import {
+  ExtractReport,
+  ExtractReportFailure,
+  ExtractReportSuccess,
+  FilterIntegratedDistributors,
+  LoadCompanyDetail,
+  LoadCompanyDetailFailure,
+  LoadCompanyDetailSuccess,
+  LoadDistributorSummaryFailure,
+  LoadDistributorSummarySuccess,
+  ResetDistributorSummaryCache,
+  ResetSearchRequestCache,
+  ResetSearchResultsCache,
+  SearchDistributorBranchesFailure,
+  SearchDistributorBranchesSuccess,
+} from './admin-assist.actions';
+import { adminAssistInitialState, adminAssistReducer, AdminAssistState } from './admin-assist.reducer';
+import { SearchDistributorBranches as SearchDistributorBranchesAction } from './admin-assist.actions';
+import { CompanyDetail } from '../../models/admin-assist-service/responses/company-detail.model';
+import { ReportResults } from '../../models/admin-assist-service/responses/report-results.model';
+import { ReportResultsSet } from '../../models/admin-assist-service/responses/report-results-set.model';
+import { ReportExtractField } from '../../models/admin-assist-service/responses/report-extract-field.model';
+import { ExtractFieldEnum } from '../../models/admin-assist-service/enums/extract-field-type.enum';
+import { IntegratedDistributorsFilters } from '../../models/admin-assist-service/responses/integrated-distributors-filter.model';
 
 describe('AdminAssistReducer', () => {
   let mockDistributorSummary = {
@@ -20,21 +35,21 @@ describe('AdminAssistReducer', () => {
       { counterType: 'TotalDistributors', counterValue: 150 },
       { counterType: 'ActiveDistributors', counterValue: 120 },
       { counterType: 'InactiveDistributors', counterValue: 30 },
-    ] as Array<SummaryCounters>
+    ] as Array<SummaryCounters>,
   } as DistributorSummary;
 
   let mockReportResults = {
     resultSets: [
-      { 
+      {
         fields: [
           {
             name: 'CompanyId',
-            type: ExtractFieldEnum.Int
+            type: ExtractFieldEnum.Int,
           } as ReportExtractField,
         ],
-        rows: [[]] 
-      } as ReportResultsSet
-    ]
+        rows: [[]],
+      } as ReportResultsSet,
+    ],
   } as ReportResults;
 
   let mockIntegratedDistributorsFilters = {
@@ -62,7 +77,7 @@ describe('AdminAssistReducer', () => {
     cmsAccountCode: 'CMS123',
     companyLogoUrl: 'http://logo.url',
     companyWebsiteUrl: 'http://website.url',
-    users: []
+    users: [],
   } as CompanyDetail;
 
   class FakeState implements AdminAssistState {
@@ -169,17 +184,17 @@ describe('AdminAssistReducer', () => {
 
     const action = new ResetSearchResultsCache();
     const newState = adminAssistReducer(fake, action);
-    
+
     expect(newState.companySearchResults).toEqual(null);
   });
 
   it('should clear the companySearchRequest object in state if the ResetSearchRequestCache action is dispatched', () => {
     const fake = new FakeState();
-    fake.companySearchRequest = { companyHierarchyLevel: "test", companyType: "testType" } as SearchDistributorBranches;
+    fake.companySearchRequest = { companyHierarchyLevel: 'test', companyType: 'testType' } as SearchDistributorBranches;
 
     const action = new ResetSearchRequestCache();
     const newState = adminAssistReducer(fake, action);
-    
+
     expect(newState.companySearchRequest).toEqual(null);
   });
 
@@ -189,7 +204,7 @@ describe('AdminAssistReducer', () => {
 
     const action = new ResetDistributorSummaryCache();
     const newState = adminAssistReducer(fake, action);
-    
+
     expect(newState.distributorSummary).toEqual(null);
   });
 
@@ -212,7 +227,7 @@ describe('AdminAssistReducer', () => {
   });
 
   it('should clear the companySearchResults object in state if the SearchDistributorBranches action is dispatched', () => {
-    const request = { companyHierarchyLevel: "test", companyType: "testType" } as SearchDistributorBranches;
+    const request = { companyHierarchyLevel: 'test', companyType: 'testType' } as SearchDistributorBranches;
     const fake = new FakeState();
     fake.companySearchResults = mockCompanySearchResults;
 

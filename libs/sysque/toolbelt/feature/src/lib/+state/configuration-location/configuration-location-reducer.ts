@@ -22,10 +22,10 @@ export const ConfigurationLocationReducer = createReducer(
   initialConfigurationLocationState,
 
   on(GetFolderSuccess, (state, action) => {
-    return ({
+    return {
       ...state,
       folderPath: action.folderPath,
       statusCode: action.statusCode,
-    });
+    };
   })
 );

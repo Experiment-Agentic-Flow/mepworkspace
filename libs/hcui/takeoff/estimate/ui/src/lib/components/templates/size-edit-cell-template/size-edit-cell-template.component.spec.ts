@@ -8,9 +8,7 @@ describe('SizeEditTemplateComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       declarations: [SizeEditCellTemplateComponent, MockDirective(DxTemplateDirective)],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 

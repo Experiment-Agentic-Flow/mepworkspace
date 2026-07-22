@@ -9,7 +9,7 @@ import { ColorVm } from './color-vm';
   selector: 'sysque-select-color',
   templateUrl: './sysque-select-color.component.html',
   styleUrls: ['./sysque-select-color.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class SysqueSelectColorComponent {
   @Output() valueChanged: EventEmitter<any> = new EventEmitter<any>();
@@ -19,7 +19,7 @@ export class SysqueSelectColorComponent {
     { name: 'Blue', color: '#009AD9' },
     { name: 'Green', color: '#C5E251' },
     { name: 'Red', color: '#F37149' },
-  ]
+  ];
 
   public onValueChanged($event: any): void {
     this.valueChanged.emit($event);

@@ -1,26 +1,26 @@
 #itemDetailsSection {
-    margin-top: 20px;
-    height: 100%;
-    width: 100%;
+  margin-top: 20px;
+  height: 100%;
+  width: 100%;
 
-    .items-container {
-        padding: 9px 12px 9px 12px;
-        width: 100%;
-    }
+  .items-container {
+    padding: 9px 12px 9px 12px;
+    width: 100%;
+  }
 }
 
 :host ::ng-deep #itemDetailsSection {
-    .dx-accordion-item-body {
-        padding: 0;
-      }
+  .dx-accordion-item-body {
+    padding: 0;
+  }
 
-    .toggle-container {
-        display: flex;
-        justify-content: space-between;
-        width: 354px;
+  .toggle-container {
+    display: flex;
+    justify-content: space-between;
+    width: 354px;
 
-        .toggle-label {
-            font-size: 12px;
-        }
+    .toggle-label {
+      font-size: 12px;
     }
+  }
 }

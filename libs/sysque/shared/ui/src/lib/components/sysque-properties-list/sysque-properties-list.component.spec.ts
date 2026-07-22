@@ -17,11 +17,9 @@ describe('SysquePropertiesListComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [SysquePropertiesListComponent, MockComponent(DxTextBoxComponent)],
-      imports: [ CommonModule ],
-      schemas: [ CUSTOM_ELEMENTS_SCHEMA ],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      imports: [CommonModule],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 
@@ -32,22 +30,29 @@ describe('SysquePropertiesListComponent', () => {
 
   it('should create items for propertiesListItems in ngOnInit', () => {
     component.propertiesListItems = [
-      {label: 'title1', value: '100', isEditable: false},
-      {label: 'title2', value: '200', isEditable: true}
+      { label: 'title1', value: '100', isEditable: false },
+      { label: 'title2', value: '200', isEditable: true },
     ] as PropertiesListItemsVM[];
-    component.ngOnChanges({propertiesListItems: {currentValue: component.propertiesListItems, previousValue: null, firstChange: true, isFirstChange: () => true}});
+    component.ngOnChanges({
+      propertiesListItems: {
+        currentValue: component.propertiesListItems,
+        previousValue: null,
+        firstChange: true,
+        isFirstChange: () => true,
+      },
+    });
     expect(component.items.length).toBe(2);
-    expect(component.items[0]).toEqual({label: 'title1', value: '100', isEditable: false});
-    expect(component.items[1]).toEqual({label: 'title2', value: '200', isEditable: true});
+    expect(component.items[0]).toEqual({ label: 'title1', value: '100', isEditable: false });
+    expect(component.items[1]).toEqual({ label: 'title2', value: '200', isEditable: true });
   });
 
   it('should update value and emit event when onValueChanged is called', () => {
     component.propertiesListItems = [
-      {label: 'title1', value: '100', isEditable: false},
-      {label: 'title2', value: '200', isEditable: true}
+      { label: 'title1', value: '100', isEditable: false },
+      { label: 'title2', value: '200', isEditable: true },
     ] as PropertiesListItemsVM[];
     jest.spyOn(component.valueChanged, 'emit');
     component.onValueChanged('1', 'title1');
-    expect(component.valueChanged.emit).toHaveBeenCalledWith({value: '1', label: 'title1'});
+    expect(component.valueChanged.emit).toHaveBeenCalledWith({ value: '1', label: 'title1' });
   });
 });

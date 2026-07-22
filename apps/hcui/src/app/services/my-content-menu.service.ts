@@ -12,7 +12,7 @@ export class MyContentMenuService {
 
   constructor(
     private menuDefinition: MenuDefinition,
-    private licenseFacade: LicenseFacade,
+    private licenseFacade: LicenseFacade
   ) {
     this.myContentManagement$ = this.configureMyContentMenu();
   }
@@ -26,9 +26,7 @@ export class MyContentMenuService {
     );
   }
 
-  private configureMyContentItems(
-    accessCraftTableEnabled: boolean
-  ): Menu {
+  private configureMyContentItems(accessCraftTableEnabled: boolean): Menu {
     const myContentMenu = this.menuDefinition.myContent();
 
     if (!accessCraftTableEnabled) {

@@ -1108,6 +1108,17 @@ describe('SharedGraphicalTakeoffFacade', () => {
     });
   });
 
+  describe('setPointTextHidden', () => {
+    it('should dispatch action to set point text hidden explicitly', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.setPointTextHidden(true);
+      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.setPointTextHidden({ isPointTextHidden: true }));
+    });
+  });
+
   describe('openLayerSelector', () => {
     it('should dispatch action to open layer selector', () => {
       const store = TestBed.inject(Store);
