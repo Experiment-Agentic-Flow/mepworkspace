@@ -7,9 +7,16 @@ import { FavoriteListsContainerComponent } from './containers/favorite-lists-con
 import { SharedContentListManagementFeatureModule } from '@hcworkspace/shared/content/list-management/feature';
 import { CONTENT_LIST_ITEM_RESOLVER } from '@hcworkspace/shared/content/list-management/model';
 import { FavoritesListItemResolver } from './services/favorites-list-item.resolver';
+//import { SharedEstimatingContentProviderFavoriteListsFeatureModule } from '@hcworkspace/shared/estimating/content-provider/favorite-lists/feature';
 
 @NgModule({
-  imports: [CommonModule, TranslocoModule, TranslocoLocaleModule, SharedContentListManagementFeatureModule],
+  imports: [
+    CommonModule,
+    TranslocoModule,
+    TranslocoLocaleModule,
+    SharedContentListManagementFeatureModule,
+    //SharedEstimatingContentProviderFavoriteListsFeatureModule,
+  ],
   declarations: [FavoriteListsContainerComponent],
   exports: [FavoriteListsContainerComponent],
   providers: [

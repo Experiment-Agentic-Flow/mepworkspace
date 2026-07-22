@@ -1,45 +1,38 @@
-import { TestBed } from '@angular/core/testing';
 import { FavoritesListItemResolver } from './favorites-list-item.resolver';
-import { MockService } from 'ng-mocks';
-import { StateService } from '../application-services/state.service';
+import { Component, Assembly, ContentProvider } from '@hcworkspace/data-models/estimate-models';
 import { of } from 'rxjs';
 import { cloneDeep } from 'lodash';
 import { TOPAZ_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/model';
 import { WORKBENCH_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model';
 
 describe('FavoritesListItemResolver', () => {
+  const createSubject = (options?: {
+    assemblyProviders?: ContentProvider<Assembly>[];
+    componentProviders?: ContentProvider<Component>[];
+  }) => {
+    const assemblyProviders = options?.assemblyProviders ?? [];
+    const componentProviders = options?.componentProviders ?? [];
+
+    return new FavoritesListItemResolver(of(assemblyProviders), of(componentProviders));
+  };
+
   beforeEach(() => {
     jest.clearAllMocks();
-
-    const stateService = MockService(StateService);
-
-    TestBed.configureTestingModule({
-      imports: [],
-      providers: [
-        FavoritesListItemResolver,
-        {
-          provide: StateService,
-          useFactory: () => stateService,
-        },
-      ],
-    });
   });
 
   it('should be created', () => {
-    const subject = TestBed.inject(FavoritesListItemResolver);
+    const subject = createSubject();
     expect(subject).toBeTruthy();
   });
 
   it('should have a feature scope defined', () => {
-    const subject = TestBed.inject(FavoritesListItemResolver);
+    const subject = createSubject();
     expect(subject.scope).toEqual('Estimating:Favorites');
   });
 
   describe('resolveSearchItem', () => {
     it('should throw an error when the specified provider was not found', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.componentProviders$ = of([]);
-      const subject = TestBed.inject(FavoritesListItemResolver);
+      const subject = createSubject({ componentProviders: [] });
 
       // Act
       let error;
@@ -53,11 +46,9 @@ describe('FavoritesListItemResolver', () => {
     });
 
     it('should call the provider with the specified item Id', () => {
-      const stateService = TestBed.inject(StateService);
       const provider = { providerKey: 'provider', getContentDetails: () => {} } as any;
       jest.spyOn(provider, 'getContentDetails').mockReturnValue(of({}));
-      stateService.componentProviders$ = of([provider]);
-      const subject = TestBed.inject(FavoritesListItemResolver);
+      const subject = createSubject({ componentProviders: [provider] });
 
       // Act
       subject.resolveSearchItem('provider', 'item-id').subscribe();
@@ -67,7 +58,6 @@ describe('FavoritesListItemResolver', () => {
     });
 
     it('should return a mapped list item with props', () => {
-      const stateService = TestBed.inject(StateService);
       const provider = { providerKey: 'provider', getContentDetails: () => {} } as any;
       const item = {
         itemDescription: 'description',
@@ -84,8 +74,7 @@ describe('FavoritesListItemResolver', () => {
         },
       };
       jest.spyOn(provider, 'getContentDetails').mockReturnValue(of(cloneDeep(item)));
-      stateService.componentProviders$ = of([provider]);
-      const subject = TestBed.inject(FavoritesListItemResolver);
+      const subject = createSubject({ componentProviders: [provider] });
 
       // Act
       let result;
@@ -110,7 +99,6 @@ describe('FavoritesListItemResolver', () => {
     });
 
     it('should return the mapped list item when no props exist', () => {
-      const stateService = TestBed.inject(StateService);
       const provider = { providerKey: 'provider', getContentDetails: () => {} } as any;
       const item = {
         itemDescription: 'description',
@@ -118,8 +106,7 @@ describe('FavoritesListItemResolver', () => {
         itemProps: undefined,
       };
       jest.spyOn(provider, 'getContentDetails').mockReturnValue(of(cloneDeep(item)));
-      stateService.componentProviders$ = of([provider]);
-      const subject = TestBed.inject(FavoritesListItemResolver);
+      const subject = createSubject({ componentProviders: [provider] });
 
       // Act
       let result;
@@ -140,11 +127,9 @@ describe('FavoritesListItemResolver', () => {
     });
 
     it('should return a null when no item was found', () => {
-      const stateService = TestBed.inject(StateService);
       const provider = { providerKey: 'provider', getContentDetails: () => of(null) } as any;
 
-      stateService.componentProviders$ = of([provider]);
-      const subject = TestBed.inject(FavoritesListItemResolver);
+      const subject = createSubject({ componentProviders: [provider] });
 
       // Act
       let result;
@@ -155,11 +140,9 @@ describe('FavoritesListItemResolver', () => {
     });
 
     it('should return a null when no assembly was found', () => {
-      const stateService = TestBed.inject(StateService);
       const provider = { providerKey: TOPAZ_ASSEMBLIES_PROVIDER_KEY, getContentDetails: () => of(null) } as any;
 
-      stateService.assemblyProviders$ = of([provider]);
-      const subject = TestBed.inject(FavoritesListItemResolver);
+      const subject = createSubject({ assemblyProviders: [provider] });
 
       // Act
       let result;
@@ -172,7 +155,6 @@ describe('FavoritesListItemResolver', () => {
     });
 
     it('should return a mapped list item with props for assemblies', () => {
-      const stateService = TestBed.inject(StateService);
       const provider = { providerKey: TOPAZ_ASSEMBLIES_PROVIDER_KEY, getContentDetails: () => {} } as any;
       const item = {
         itemDescription: 'description',
@@ -180,8 +162,7 @@ describe('FavoritesListItemResolver', () => {
         itemProps: { itemType: 'item-type' },
       };
       jest.spyOn(provider, 'getContentDetails').mockReturnValue(of(cloneDeep(item)));
-      stateService.assemblyProviders$ = of([provider]);
-      const subject = TestBed.inject(FavoritesListItemResolver);
+      const subject = createSubject({ assemblyProviders: [provider] });
 
       // Act
       let result;
@@ -199,7 +180,6 @@ describe('FavoritesListItemResolver', () => {
     });
 
     it('should return a mapped list item with props for workbench assemblies', () => {
-      const stateService = TestBed.inject(StateService);
       const provider = { providerKey: WORKBENCH_ASSEMBLIES_PROVIDER_KEY, getContentDetails: () => {} } as any;
       const item = {
         itemDescription: 'description',
@@ -207,8 +187,7 @@ describe('FavoritesListItemResolver', () => {
         itemProps: { itemType: 'item-type' },
       };
       jest.spyOn(provider, 'getContentDetails').mockReturnValue(of(cloneDeep(item)));
-      stateService.assemblyProviders$ = of([provider]);
-      const subject = TestBed.inject(FavoritesListItemResolver);
+      const subject = createSubject({ assemblyProviders: [provider] });
 
       // Act
       let result;
@@ -226,15 +205,13 @@ describe('FavoritesListItemResolver', () => {
     });
 
     it('should item type as undefined when return assembly details return empty item props', () => {
-      const stateService = TestBed.inject(StateService);
       const provider = { providerKey: TOPAZ_ASSEMBLIES_PROVIDER_KEY, getContentDetails: () => {} } as any;
       const item = {
         itemDescription: 'description',
         itemId: 'item-id',
       };
       jest.spyOn(provider, 'getContentDetails').mockReturnValue(of(cloneDeep(item)));
-      stateService.assemblyProviders$ = of([provider]);
-      const subject = TestBed.inject(FavoritesListItemResolver);
+      const subject = createSubject({ assemblyProviders: [provider] });
 
       // Act
       let result;
