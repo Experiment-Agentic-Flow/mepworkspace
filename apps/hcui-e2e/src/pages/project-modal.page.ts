@@ -2,9 +2,9 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { type Locator, type Page } from "@playwright/test";
-import { BasePage } from "./base.page";
-import type { IProjectFormFields } from "../core/configuration/types";
+import { type Locator, type Page } from '@playwright/test';
+import { BasePage } from './base.page';
+import type { IProjectFormFields } from '../core/configuration/types';
 
 /**
  * Page Object Model for the Create / Edit Project modal dialog.
@@ -52,29 +52,27 @@ export class ProjectModalPage extends BasePage {
     // accessible name carries the heading text ("Create Project" or
     // "Edit Project") — assert against `modal`'s accessible name in tests
     // rather than carrying a separate heading locator.
-    this.modal = page.getByRole("dialog");
+    this.modal = page.getByRole('dialog');
 
-    this.nameInput = this.modal.getByPlaceholder("Enter name");
-    this.descriptionInput = this.modal.getByPlaceholder("Enter description");
+    this.nameInput = this.modal.getByPlaceholder('Enter name');
+    this.descriptionInput = this.modal.getByPlaceholder('Enter description');
 
     // Both date pickers are <combobox> elements whose only accessible name
     // is the placeholder "mm/dd/yyyy", so they cannot be distinguished by
     // role+name. The form always renders Start above End, so positional
     // indexing within the date-combobox group is stable.
-    const dateComboboxes = this.modal.getByRole("combobox", {
-      name: "mm/dd/yyyy",
+    const dateComboboxes = this.modal.getByRole('combobox', {
+      name: 'mm/dd/yyyy',
     });
     this.startDateInput = dateComboboxes.first();
     this.endDateInput = dateComboboxes.nth(1);
 
-    this.inviteOthersInput = this.modal.getByPlaceholder(
-      "Add people by email address"
-    );
+    this.inviteOthersInput = this.modal.getByPlaceholder('Add people by email address');
 
-    this.createButton = this.modal.getByRole("button", { name: "Create", exact: true });
-    this.saveButton = this.modal.getByRole("button", { name: "Save", exact: true });
-    this.cancelButton = this.modal.getByRole("button", { name: "Cancel", exact: true });
-    this.closeIcon = this.modal.getByRole("button", { name: "Close" });
+    this.createButton = this.modal.getByRole('button', { name: 'Create', exact: true });
+    this.saveButton = this.modal.getByRole('button', { name: 'Save', exact: true });
+    this.cancelButton = this.modal.getByRole('button', { name: 'Cancel', exact: true });
+    this.closeIcon = this.modal.getByRole('button', { name: 'Close' });
   }
 
   /**
@@ -86,8 +84,8 @@ export class ProjectModalPage extends BasePage {
    */
   async goto(): Promise<void> {
     throw new Error(
-      "ProjectModalPage is not reachable via direct navigation. " +
-        "Open it via ProjectsPage.openCreateModal() or .openEditModalFor(name) instead."
+      'ProjectModalPage is not reachable via direct navigation. ' +
+        'Open it via ProjectsPage.openCreateModal() or .openEditModalFor(name) instead.'
     );
   }
 
@@ -97,7 +95,7 @@ export class ProjectModalPage extends BasePage {
    * proxy — once it is visible, the dialog has finished animating in.
    */
   async expectVisible(): Promise<void> {
-    await this.nameInput.waitFor({ state: "visible" });
+    await this.nameInput.waitFor({ state: 'visible' });
   }
 
   /**

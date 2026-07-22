@@ -5,15 +5,13 @@ import { DataSharingService } from '../services/data-sharing.service';
 import { IdentityService } from '../services/identity.service';
 import { StateService } from '../services/state.service';
 
-
 @Component({
   selector: 'app-data-sharing-wrapper',
   templateUrl: './data-sharing-wrapper.component.html',
   styleUrls: ['./data-sharing-wrapper.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class DataSharingWrapperComponent implements OnInit {
-
   public userId: string;
 
   constructor(
@@ -21,14 +19,14 @@ export class DataSharingWrapperComponent implements OnInit {
     public identityService: IdentityService,
     public profilesService: ProfilesService,
     public dataSharingService: DataSharingService,
-    public activatedRoute: ActivatedRoute) {
-      this.stateService.setHideHeaderFooterAndNav(true);
-    }
+    public activatedRoute: ActivatedRoute
+  ) {
+    this.stateService.setHideHeaderFooterAndNav(true);
+  }
 
   async ngOnInit(): Promise<void> {
     const userRelationsList = await this.identityService.getUserRelationsList();
     const dataSharingPreference = this.profilesService.accepted(userRelationsList);
     this.stateService.setDataSharingAccepted(dataSharingPreference);
   }
-
 }

@@ -17,25 +17,25 @@
   min-width: 0;
 }
 
-.drawing-text-line-one{
+.drawing-text-line-one {
   margin-top: 5px;
   line-height: 21px;
   text-overflow: ellipsis;
   white-space: nowrap;
-  overflow:hidden;
+  overflow: hidden;
   font-size: $font-size-14;
 }
 
-.drawing-text-line-two{
+.drawing-text-line-two {
   line-height: 21px;
   text-overflow: ellipsis;
   white-space: nowrap;
-  overflow:hidden;
+  overflow: hidden;
   font-size: $font-size-14;
 }
 
 .auto-linked {
-  background-color: #EDEAFF;
+  background-color: #edeaff;
 }
 
 .auto-linked-arrow {

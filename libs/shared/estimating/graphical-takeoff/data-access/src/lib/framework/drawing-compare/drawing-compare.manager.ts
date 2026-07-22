@@ -1,12 +1,12 @@
-import { inject, Injectable } from "@angular/core";
+import { inject, Injectable } from '@angular/core';
 import { fabric } from 'fabric';
 import { BehaviorSubject, Observable, firstValueFrom } from 'rxjs';
 import { distinctUntilChanged, filter, map } from 'rxjs/operators';
 import ActiveCanvas from '../+state/active-canvas';
-import { TransformMatrix } from "@hcworkspace/shared/estimating/drawings/model";
+import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { KeyboardEventsHandler } from '../events/keyboard-events.handler';
 import { ManualAlignKeyboardEventsHandler } from '../events/manual-align-keyboard-events.handler';
-import { SharedGraphicalTakeoffFacade } from "../../+state/shared-graphical-takeoff.facade";
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import { DrawingCompareProcessor } from '../core/drawing-compare.processor';
 
 @Injectable({
@@ -21,11 +21,19 @@ export class DrawingCompareManager {
   private readonly activeOverlayColorSubject$ = new BehaviorSubject<string | null>(null);
   readonly activeOverlayColor$ = this.activeOverlayColorSubject$.asObservable();
 
-  private readonly manualAlignTransformSubject$ = new BehaviorSubject<{ offsetX: number; offsetY: number; rotation: number; width: number; height: number } | null>(null);
+  private readonly manualAlignTransformSubject$ = new BehaviorSubject<{
+    offsetX: number;
+    offsetY: number;
+    rotation: number;
+    width: number;
+    height: number;
+  } | null>(null);
   /** Emits the manual-align overlay image's offset, rotation and dimensions relative to the canvas centre. Null when not in manual align mode. */
   readonly manualAlignTransform$ = this.manualAlignTransformSubject$.asObservable();
 
-  setManualAlignTransform(value: { offsetX: number; offsetY: number; rotation: number; width: number; height: number } | null): void {
+  setManualAlignTransform(
+    value: { offsetX: number; offsetY: number; rotation: number; width: number; height: number } | null
+  ): void {
     this.manualAlignTransformSubject$.next(value);
   }
 
@@ -87,20 +95,19 @@ export class DrawingCompareManager {
   private readonly ACTIVE_DRAWING_DEFAULT_OVERLAY_OPACITY = 1.0;
   private readonly OVERLAY_IMAGE_DEFAULT_OVERLAY_OPACITY = 1.0;
 
-  readonly backgroundFilterFunc$: Observable<(image: fabric.Image) => void> =
-    this.activeOverlayColor$.pipe(
-      distinctUntilChanged(),
-      map((overlayColor) =>
-        overlayColor
-          ? (image: fabric.Image) => {
-              ActiveCanvas.removeImageColorFilters(image);
-              ActiveCanvas.applyColorToImage(image, overlayColor);
-            }
-          : (image: fabric.Image) => {
-              ActiveCanvas.removeImageColorFilters(image);
-            }
-      )
-    );
+  readonly backgroundFilterFunc$: Observable<(image: fabric.Image) => void> = this.activeOverlayColor$.pipe(
+    distinctUntilChanged(),
+    map((overlayColor) =>
+      overlayColor
+        ? (image: fabric.Image) => {
+            ActiveCanvas.removeImageColorFilters(image);
+            ActiveCanvas.applyColorToImage(image, overlayColor);
+          }
+        : (image: fabric.Image) => {
+            ActiveCanvas.removeImageColorFilters(image);
+          }
+    )
+  );
 
   setActiveOverlayColor(color: string | null | undefined): void {
     this.activeOverlayColorSubject$.next(color);
@@ -120,29 +127,28 @@ export class DrawingCompareManager {
   }
 
   /**
-     * Zooms out slightly and pans the viewport so the image is centered in the space
-     * to the right of a floating panel (e.g. the overlay controls panel in drawing compare).
-     *
-     * @param panelWidth Total pixel width of the panel (including any margin) that overlaps the left side of the canvas.
-     * @param zoomFactor Fraction to multiply the current fit-zoom by (e.g. 0.80 = zoom out 20%). Defaults to 0.80.
-     */
-    adjustViewportForPanel(panelWidth: number, zoomFactor = 0.80): void {
-      const canvas = ActiveCanvas.backgroundCanvas;
-      if (!canvas) {
-        return;
-      }
-  
-      const currentZoom = canvas.getZoom();
-      const centerX = canvas.getWidth() / 2;
-      const centerY = canvas.getHeight() / 2;
-  
-      // Zoom out from the canvas center so the image shrinks symmetrically, revealing the background around it.
-      ActiveCanvas.zoomToPoint(new fabric.Point(centerX, centerY), currentZoom * zoomFactor);
-  
-      // Shift the image to the right so it is centered in the space that is not covered by the panel.
-      ActiveCanvas.relativePan(new fabric.Point(panelWidth / 2, 0));
+   * Zooms out slightly and pans the viewport so the image is centered in the space
+   * to the right of a floating panel (e.g. the overlay controls panel in drawing compare).
+   *
+   * @param panelWidth Total pixel width of the panel (including any margin) that overlaps the left side of the canvas.
+   * @param zoomFactor Fraction to multiply the current fit-zoom by (e.g. 0.80 = zoom out 20%). Defaults to 0.80.
+   */
+  adjustViewportForPanel(panelWidth: number, zoomFactor = 0.8): void {
+    const canvas = ActiveCanvas.backgroundCanvas;
+    if (!canvas) {
+      return;
     }
-  
+
+    const currentZoom = canvas.getZoom();
+    const centerX = canvas.getWidth() / 2;
+    const centerY = canvas.getHeight() / 2;
+
+    // Zoom out from the canvas center so the image shrinks symmetrically, revealing the background around it.
+    ActiveCanvas.zoomToPoint(new fabric.Point(centerX, centerY), currentZoom * zoomFactor);
+
+    // Shift the image to the right so it is centered in the space that is not covered by the panel.
+    ActiveCanvas.relativePan(new fabric.Point(panelWidth / 2, 0));
+  }
 
   async setOverlayImage(options: {
     overlayDrawingPath: string;
@@ -205,15 +211,19 @@ export class DrawingCompareManager {
     }
   }
 
-  setOverlayImageColor(color: string): void { 
-    const overlayImage = ActiveCanvas.backgroundCanvas?.overlayImage as fabric.Image; 
-    if (overlayImage) { 
-      ActiveCanvas.applyColorToImage(overlayImage, color); 
-      ActiveCanvas.requestRenderAll(); 
-    } 
+  setOverlayImageColor(color: string): void {
+    const overlayImage = ActiveCanvas.backgroundCanvas?.overlayImage as fabric.Image;
+    if (overlayImage) {
+      ActiveCanvas.applyColorToImage(overlayImage, color);
+      ActiveCanvas.requestRenderAll();
+    }
   }
 
-  async addManualAlignImageToCanvas(imagePath: string, revisedImageBackgroundColor?: string, originalImageBackgroundColor?: string) {
+  async addManualAlignImageToCanvas(
+    imagePath: string,
+    revisedImageBackgroundColor?: string,
+    originalImageBackgroundColor?: string
+  ) {
     const [overlayImage, activeImage] = await Promise.all([
       this.drawingCompareProcessor.getManualAlignImage(imagePath),
       this.waitForBackgroundImage(),
@@ -262,12 +272,8 @@ export class DrawingCompareManager {
   }
 
   private async waitForBackgroundImage(): Promise<fabric.Image | null> {
-    await firstValueFrom(
-      this.sharedGraphicalTakeoffFacade.loadedDrawingId$.pipe(
-        filter((id) => !!id),
-      )
-    );
-    return ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image ?? null;
+    await firstValueFrom(this.sharedGraphicalTakeoffFacade.loadedDrawingId$.pipe(filter((id) => !!id)));
+    return (ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image) ?? null;
   }
 
   /**
@@ -331,7 +337,9 @@ export class DrawingCompareManager {
     }
 
     const currentMatrix = target.calcTransformMatrix();
-    const invertedInitial = fabric.util.invertTransform(this.manualAlignInitialTransform as [number, number, number, number, number, number]);
+    const invertedInitial = fabric.util.invertTransform(
+      this.manualAlignInitialTransform as [number, number, number, number, number, number]
+    );
     const delta = fabric.util.multiplyTransformMatrices(
       invertedInitial,
       currentMatrix as [number, number, number, number, number, number]
@@ -339,5 +347,4 @@ export class DrawingCompareManager {
     const [a, b, c, d, tx, ty] = delta;
     return { a, b, c, d, tx, ty };
   }
-
 }

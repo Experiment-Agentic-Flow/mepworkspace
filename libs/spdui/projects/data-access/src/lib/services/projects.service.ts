@@ -7,14 +7,17 @@ import { ProjectsConfig } from '@hcworkspace/shared/platform/projects/data-acces
   providedIn: 'root',
 })
 export class ProjectsService {
-  constructor(@Inject(ProjectsConfig) private projectConfig: ProjectsConfig, private httpClient: HttpClient) {}
+  constructor(
+    @Inject(ProjectsConfig) private projectConfig: ProjectsConfig,
+    private httpClient: HttpClient
+  ) {}
 
   getAllProjects() {
     return this.httpClient.get<ProjectResponse[]>(`${this.projectConfig.extendedProjectsURI}/procurementprojects`);
   }
 
   getCurrentUserRoleForAllProjects() {
-    // This API call is required at the moment because the ExtendedProjectsService 
+    // This API call is required at the moment because the ExtendedProjectsService
     // doesn't have an efficient way of returning the user roles for all the projects
     return this.httpClient.get<any[]>(`${this.projectConfig.connectURI}/projects/me`);
   }

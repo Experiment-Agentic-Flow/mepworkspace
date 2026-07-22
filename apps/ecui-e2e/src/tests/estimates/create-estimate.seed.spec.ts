@@ -22,13 +22,13 @@
  * deletes Estimates via the UI.
  */
 
-import { test, expect } from "../../fixtures/index";
-import { EstimatesPage } from "../../pages/estimates.page";
+import { test, expect } from '../../fixtures/index';
+import { EstimatesPage } from '../../pages/estimates.page';
 
 test.setTimeout(90_000);
 
-test.describe("Estimate seed", () => {
-  test("lands on the authenticated Estimates page", async ({ loggedInPage }) => {
+test.describe('Estimate seed', () => {
+  test('lands on the authenticated Estimates page', async ({ loggedInPage }) => {
     const estimates = new EstimatesPage(loggedInPage);
     await estimates.goto();
 

@@ -2,7 +2,7 @@ import { LocalStorageService } from '../../../../utils/src/lib/local-storage/loc
 import { SysQueStateService } from '../../../../utils/src/lib/sysque-electrical-state/sysque-elecrical-state.service';
 import { GlobalConstants } from '../constants/global-constants';
 import { SysqueElectricalState } from '../models/sysque-electrical-state';
-import { AddFittingsReceiveController } from "./add-fittings-receive-controller";
+import { AddFittingsReceiveController } from './add-fittings-receive-controller';
 
 describe('AddFittingsReceiveController', () => {
   let localStorageService: LocalStorageService = <LocalStorageService>(<unknown>{
@@ -81,13 +81,13 @@ describe('AddFittingsReceiveController', () => {
     expect(spy).toHaveBeenCalled();
   });
 
-    it('should call updateDispatchLocalStorage of LocalStorageService when RefreshAddFittingDialogData is called', () => {
+  it('should call updateDispatchLocalStorage of LocalStorageService when RefreshAddFittingDialogData is called', () => {
     const spy = jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
 
     controller.RefreshAddFittingDialogData();
 
     expect(spy).toHaveBeenCalled();
-   });
+  });
 
   it('should call updateDispatchLocalStorage of LocalStorageService when CloseAction is called', () => {
     const spy = jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
@@ -97,9 +97,6 @@ describe('AddFittingsReceiveController', () => {
 
     controller.CloseAction();
 
-    expect(spy).toHaveBeenCalledWith(
-      GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY,
-      electricalState
-    );
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, electricalState);
   });
 });

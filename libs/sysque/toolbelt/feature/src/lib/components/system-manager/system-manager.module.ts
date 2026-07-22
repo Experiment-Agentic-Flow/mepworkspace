@@ -14,9 +14,7 @@ import { RouterModule, Routes } from '@angular/router';
 import { SysqueContextMenuModule } from '../../../../../../shared/ui/src/lib/components/sysque-context-menu';
 import { AlertModule } from '../../../../../../shared/ui/src/lib/components/alert';
 
-const routes: Routes = [
-  { path: 'dialog/system-manager-dialog', component: SystemManagerComponent } 
-];
+const routes: Routes = [{ path: 'dialog/system-manager-dialog', component: SystemManagerComponent }];
 
 @NgModule({
   declarations: [SystemManagerComponent],
@@ -31,9 +29,9 @@ const routes: Routes = [
     AlertModule,
     SysqueContextMenuModule,
     SystemManagerRowTemplateModule,
-    RouterModule.forChild(routes)
+    RouterModule.forChild(routes),
   ],
   exports: [SystemManagerComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class SystemManagerModule {}

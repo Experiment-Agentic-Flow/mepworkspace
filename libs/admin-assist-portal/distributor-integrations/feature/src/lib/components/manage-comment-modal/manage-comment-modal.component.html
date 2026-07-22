@@ -24,16 +24,37 @@
         bordered="true"
         size="md"
         [value]="commentControl?.value"
-        (inputChange)="commentControl?.setValue($event.target.value)">
+        (inputChange)="commentControl?.setValue($event.target.value)"
+      >
       </modus-wc-textarea>
 
-      <span *ngIf="commentControl.errors?.maxlength" id="infoText" class="error-message">{{ t('maxLengthMessage') }}</span>
-      <span *ngIf="commentControl.errors?.required && isFormSubmitted" id="infoText" class="error-message">{{ t('requiredMessage') }}</span>
+      <span *ngIf="commentControl.errors?.maxlength" id="infoText" class="error-message">{{
+        t('maxLengthMessage')
+      }}</span>
+      <span *ngIf="commentControl.errors?.required && isFormSubmitted" id="infoText" class="error-message">{{
+        t('requiredMessage')
+      }}</span>
     </form>
   </span>
 
   <div slot="footer" class="buttons-container">
-    <modus-wc-button id="cancelBtn" (click)="cancelBtnClick()" color="tertiary" shape="rectangle" size="md" variant="outlined">{{ t('cancel') }}</modus-wc-button>
-    <modus-wc-button id="submitBtn" (click)="submitBtnClick()" color="primary" shape="rectangle" size="md" variant="filled">{{ submitBtnText }}</modus-wc-button>
+    <modus-wc-button
+      id="cancelBtn"
+      (click)="cancelBtnClick()"
+      color="tertiary"
+      shape="rectangle"
+      size="md"
+      variant="outlined"
+      >{{ t('cancel') }}</modus-wc-button
+    >
+    <modus-wc-button
+      id="submitBtn"
+      (click)="submitBtnClick()"
+      color="primary"
+      shape="rectangle"
+      size="md"
+      variant="filled"
+      >{{ submitBtnText }}</modus-wc-button
+    >
   </div>
 </modus-wc-modal>

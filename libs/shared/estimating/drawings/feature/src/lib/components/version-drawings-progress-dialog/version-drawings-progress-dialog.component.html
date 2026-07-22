@@ -7,7 +7,7 @@
     [shading]="true"
     [hideOnOutsideClick]="false"
     [showCloseButton]="true"
-    [visible]="isVisible"    
+    [visible]="isVisible"
   >
     <div *dxTemplate="let data of 'content'">
       <div id="progress-modal">
@@ -15,18 +15,20 @@
           <div id="progress-modal-title">{{ t('batchDrawingVersioning.drawingVersioning') }}</div>
           <div id="progress-modal-progress">
             <div [mepSpinner]="true" mepSpinnerSize="medium" mepSpinnerPosition="top"></div>
-            <div>{{progressText}}</div>
+            <div>{{ progressText }}</div>
           </div>
         </div>
         <div id="progress-modal-buttons">
-          <button id="version-drawings-cancel" class="theme-button-outline" (click)="onCancelClicked()" [disabled]="disableCancelButton">
+          <button
+            id="version-drawings-cancel"
+            class="theme-button-outline"
+            (click)="onCancelClicked()"
+            [disabled]="disableCancelButton"
+          >
             {{ t('batchDrawingVersioning.cancel') }}
           </button>
         </div>
       </div>
-
     </div>
   </dx-popup>
 </div>
-
-

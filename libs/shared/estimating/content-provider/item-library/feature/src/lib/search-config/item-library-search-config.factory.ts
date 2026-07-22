@@ -30,7 +30,7 @@ export class ItemLibrarySearchConfigFactory {
     private translocoService: TranslocoService,
     private columnFactory: ColumnFactory,
     private regionService: RegionService,
-    private authenticateApi: AuthenticateApi,
+    private authenticateApi: AuthenticateApi
   ) {
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
   }
@@ -75,7 +75,11 @@ export class ItemLibrarySearchConfigFactory {
                     enabled: true,
                     type: 'custom',
                     customSave: createLocalStorageSave({ storageKey: gridStoreKey, deleteFilterValues: true }),
-                    customLoad: createLocalStorageLoad({ storageKey: gridStoreKey, deletePageSize: true, deleteFilterValues: true }),
+                    customLoad: createLocalStorageLoad({
+                      storageKey: gridStoreKey,
+                      deletePageSize: true,
+                      deleteFilterValues: true,
+                    }),
                   },
                 }),
               },
@@ -91,7 +95,6 @@ export class ItemLibrarySearchConfigFactory {
   }
 
   private showSanitizedDataCellNotification = (cell: { data?: any; column?: Column }) => {
-
     if (Object.keys(cell.data.sanitizedProps || {}).length > 0) {
       const propertyName = cell.column.dataField.replace('itemProps.', '');
 
@@ -104,5 +107,4 @@ export class ItemLibrarySearchConfigFactory {
       }
     }
   };
-
 }

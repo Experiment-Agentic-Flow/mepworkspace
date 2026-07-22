@@ -6,7 +6,7 @@ import {
   orchestrateCopyAnnotationsCancelSuccess,
   orchestrateCopyAnnotationsToNewDrawingsCompleted,
   orchestrateCopyAnnotationsToNewDrawingsError,
-  orchestrateCopyAnnotationsToNewDrawing
+  orchestrateCopyAnnotationsToNewDrawing,
 } from './version-drawings.actions';
 import { VersionDrawingRequestStatus } from '@hcworkspace/shared/estimating/drawings/model';
 
@@ -19,43 +19,43 @@ describe('versionDrawingsReducer', () => {
 
       state.requestsInProgress = [
         {
-            correlationId: 'corr_123',
-            originalDrawingId: 'orig_123',
-            revisedDrawingId: 'rev_123',
-            transformMatrix: {a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6},
-            estimateId: 'estimateId',
-            status: null
+          correlationId: 'corr_123',
+          originalDrawingId: 'orig_123',
+          revisedDrawingId: 'rev_123',
+          transformMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+          estimateId: 'estimateId',
+          status: null,
         },
         {
           correlationId: 'corr_567',
           originalDrawingId: 'orig_567',
           revisedDrawingId: 'rev_567',
-          transformMatrix: {a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6},
+          transformMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
           estimateId: 'estimateId',
-          status: null
+          status: null,
         },
       ];
 
-      const action = orchestrateCopyAnnotationsToNewDrawingRequestCompletedSuccessfully({ correlationId: "corr_567" });
+      const action = orchestrateCopyAnnotationsToNewDrawingRequestCompletedSuccessfully({ correlationId: 'corr_567' });
       const result = versionDrawingsReducer(state, action);
 
       expect(result).toBeDefined();
       expect(result.requestsInProgress).toEqual([
         {
-            correlationId: 'corr_123',
-            originalDrawingId: 'orig_123',
-            revisedDrawingId: 'rev_123',
-            transformMatrix: {a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6},
-            estimateId: 'estimateId',
-            status: null
+          correlationId: 'corr_123',
+          originalDrawingId: 'orig_123',
+          revisedDrawingId: 'rev_123',
+          transformMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+          estimateId: 'estimateId',
+          status: null,
         },
         {
           correlationId: 'corr_567',
           originalDrawingId: 'orig_567',
           revisedDrawingId: 'rev_567',
-          transformMatrix: {a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6},
+          transformMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
           estimateId: 'estimateId',
-          status: VersionDrawingRequestStatus.CompletedSuccessfully
+          status: VersionDrawingRequestStatus.CompletedSuccessfully,
         },
       ]);
     });
@@ -67,43 +67,45 @@ describe('versionDrawingsReducer', () => {
 
       state.requestsInProgress = [
         {
-            correlationId: 'corr_123',
-            originalDrawingId: 'orig_123',
-            revisedDrawingId: 'rev_123',
-            transformMatrix: {a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6},
-            estimateId: 'estimateId',
-            status: null
+          correlationId: 'corr_123',
+          originalDrawingId: 'orig_123',
+          revisedDrawingId: 'rev_123',
+          transformMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+          estimateId: 'estimateId',
+          status: null,
         },
         {
           correlationId: 'corr_567',
           originalDrawingId: 'orig_567',
           revisedDrawingId: 'rev_567',
-          transformMatrix: {a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6},
+          transformMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
           estimateId: 'estimateId',
-          status: null
+          status: null,
         },
       ];
 
-      const action = orchestrateCopyAnnotationsToNewDrawingRequestCompletedSuccessfully({ correlationId: "corr_91011" });
+      const action = orchestrateCopyAnnotationsToNewDrawingRequestCompletedSuccessfully({
+        correlationId: 'corr_91011',
+      });
       const result = versionDrawingsReducer(state, action);
 
       expect(result).toBeDefined();
       expect(result.requestsInProgress).toEqual([
         {
-            correlationId: 'corr_123',
-            originalDrawingId: 'orig_123',
-            revisedDrawingId: 'rev_123',
-            transformMatrix: {a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6},
-            estimateId: 'estimateId',
-            status: null
+          correlationId: 'corr_123',
+          originalDrawingId: 'orig_123',
+          revisedDrawingId: 'rev_123',
+          transformMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+          estimateId: 'estimateId',
+          status: null,
         },
         {
           correlationId: 'corr_567',
           originalDrawingId: 'orig_567',
           revisedDrawingId: 'rev_567',
-          transformMatrix: {a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6},
+          transformMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
           estimateId: 'estimateId',
-          status: null
+          status: null,
         },
       ]);
     });
@@ -117,43 +119,43 @@ describe('versionDrawingsReducer', () => {
 
       state.requestsInProgress = [
         {
-            correlationId: 'corr_123',
-            originalDrawingId: 'orig_123',
-            revisedDrawingId: 'rev_123',
-            transformMatrix: {a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6},
-            estimateId: 'estimateId',
-            status: null
+          correlationId: 'corr_123',
+          originalDrawingId: 'orig_123',
+          revisedDrawingId: 'rev_123',
+          transformMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+          estimateId: 'estimateId',
+          status: null,
         },
         {
           correlationId: 'corr_567',
           originalDrawingId: 'orig_567',
           revisedDrawingId: 'rev_567',
-          transformMatrix: {a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6},
+          transformMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
           estimateId: 'estimateId',
-          status: null
+          status: null,
         },
       ];
 
-      const action = orchestrateCopyAnnotationsToNewDrawingRequestError({ correlationId: "corr_567" });
+      const action = orchestrateCopyAnnotationsToNewDrawingRequestError({ correlationId: 'corr_567' });
       const result = versionDrawingsReducer(state, action);
 
       expect(result).toBeDefined();
       expect(result.requestsInProgress).toEqual([
         {
-            correlationId: 'corr_123',
-            originalDrawingId: 'orig_123',
-            revisedDrawingId: 'rev_123',
-            transformMatrix: {a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6},
-            estimateId: 'estimateId',
-            status: null
+          correlationId: 'corr_123',
+          originalDrawingId: 'orig_123',
+          revisedDrawingId: 'rev_123',
+          transformMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+          estimateId: 'estimateId',
+          status: null,
         },
         {
           correlationId: 'corr_567',
           originalDrawingId: 'orig_567',
           revisedDrawingId: 'rev_567',
-          transformMatrix: {a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6},
+          transformMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
           estimateId: 'estimateId',
-          status: VersionDrawingRequestStatus.Failed
+          status: VersionDrawingRequestStatus.Failed,
         },
       ]);
     });
@@ -167,43 +169,43 @@ describe('versionDrawingsReducer', () => {
 
       state.requestsInProgress = [
         {
-            correlationId: 'corr_123',
-            originalDrawingId: 'orig_123',
-            revisedDrawingId: 'rev_123',
-            transformMatrix: {a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6},
-            estimateId: 'estimateId',
-            status: null
+          correlationId: 'corr_123',
+          originalDrawingId: 'orig_123',
+          revisedDrawingId: 'rev_123',
+          transformMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+          estimateId: 'estimateId',
+          status: null,
         },
         {
           correlationId: 'corr_567',
           originalDrawingId: 'orig_567',
           revisedDrawingId: 'rev_567',
-          transformMatrix: {a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6},
+          transformMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
           estimateId: 'estimateId',
-          status: null
+          status: null,
         },
       ];
 
-      const action = orchestrateCopyAnnotationsCancelSuccess({ correlationId: "corr_567" });
+      const action = orchestrateCopyAnnotationsCancelSuccess({ correlationId: 'corr_567' });
       const result = versionDrawingsReducer(state, action);
 
       expect(result).toBeDefined();
       expect(result.requestsInProgress).toEqual([
         {
-            correlationId: 'corr_123',
-            originalDrawingId: 'orig_123',
-            revisedDrawingId: 'rev_123',
-            transformMatrix: {a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6},
-            estimateId: 'estimateId',
-            status: null
+          correlationId: 'corr_123',
+          originalDrawingId: 'orig_123',
+          revisedDrawingId: 'rev_123',
+          transformMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+          estimateId: 'estimateId',
+          status: null,
         },
         {
           correlationId: 'corr_567',
           originalDrawingId: 'orig_567',
           revisedDrawingId: 'rev_567',
-          transformMatrix: {a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6},
+          transformMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
           estimateId: 'estimateId',
-          status: VersionDrawingRequestStatus.Cancelled
+          status: VersionDrawingRequestStatus.Cancelled,
         },
       ]);
     });
@@ -217,49 +219,53 @@ describe('versionDrawingsReducer', () => {
 
       state.requestsInProgress = [
         {
-            correlationId: 'corr_123',
-            originalDrawingId: 'orig_123',
-            revisedDrawingId: 'rev_123',
-            transformMatrix: {a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6},
-            estimateId: 'estimateId',
+          correlationId: 'corr_123',
+          originalDrawingId: 'orig_123',
+          revisedDrawingId: 'rev_123',
+          transformMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+          estimateId: 'estimateId',
         },
       ];
 
       state.newRequests = [
         {
           correlationId: 'corr_789',
-            originalDrawingId: 'orig_789',
-            revisedDrawingId: 'rev_789',
-            transformMatrix: {a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6},
-            estimateId: 'estimateId',
-            status: null
-        }
+          originalDrawingId: 'orig_789',
+          revisedDrawingId: 'rev_789',
+          transformMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+          estimateId: 'estimateId',
+          status: null,
+        },
       ];
-      
-      const action = orchestrateCopyAnnotationsToNewDrawingsStarted({versionDrawingRequests:[{
-        correlationId: 'corr_567',
-        originalDrawingId: 'orig_567',
-        revisedDrawingId: 'rev_567',
-        transformMatrix: {a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6},
-        estimateId: 'estimateId',
-      }]});
+
+      const action = orchestrateCopyAnnotationsToNewDrawingsStarted({
+        versionDrawingRequests: [
+          {
+            correlationId: 'corr_567',
+            originalDrawingId: 'orig_567',
+            revisedDrawingId: 'rev_567',
+            transformMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+            estimateId: 'estimateId',
+          },
+        ],
+      });
 
       const result = versionDrawingsReducer(state, action);
 
       expect(result).toBeDefined();
       expect(result.requestsInProgress).toEqual([
         {
-            correlationId: 'corr_123',
-            originalDrawingId: 'orig_123',
-            revisedDrawingId: 'rev_123',
-            transformMatrix: {a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6},
-            estimateId: 'estimateId',
+          correlationId: 'corr_123',
+          originalDrawingId: 'orig_123',
+          revisedDrawingId: 'rev_123',
+          transformMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+          estimateId: 'estimateId',
         },
         {
           correlationId: 'corr_567',
           originalDrawingId: 'orig_567',
           revisedDrawingId: 'rev_567',
-          transformMatrix: {a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6},
+          transformMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
           estimateId: 'estimateId',
         },
       ]);
@@ -275,20 +281,20 @@ describe('versionDrawingsReducer', () => {
 
       state.requestsInProgress = [
         {
-            correlationId: 'corr_123',
-            originalDrawingId: 'orig_123',
-            revisedDrawingId: 'rev_123',
-            transformMatrix: {a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6},
-            estimateId: 'estimateId',
-            status: null
+          correlationId: 'corr_123',
+          originalDrawingId: 'orig_123',
+          revisedDrawingId: 'rev_123',
+          transformMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+          estimateId: 'estimateId',
+          status: null,
         },
         {
           correlationId: 'corr_567',
           originalDrawingId: 'orig_567',
           revisedDrawingId: 'rev_567',
-          transformMatrix: {a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6},
+          transformMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
           estimateId: 'estimateId',
-          status: null
+          status: null,
         },
       ];
 
@@ -308,46 +314,52 @@ describe('versionDrawingsReducer', () => {
 
       state.requestsInProgress = [
         {
-            correlationId: 'corr_123',
-            originalDrawingId: 'orig_123',
-            revisedDrawingId: 'rev_123',
-            transformMatrix: {a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6},
-            estimateId: 'estimateId',
+          correlationId: 'corr_123',
+          originalDrawingId: 'orig_123',
+          revisedDrawingId: 'rev_123',
+          transformMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+          estimateId: 'estimateId',
         },
       ];
 
       state.newRequests = [];
-      
-      const action = orchestrateCopyAnnotationsToNewDrawing({versionDrawingRequests:[{
-        correlationId: 'corr_789',
-          originalDrawingId: 'orig_789',
-          revisedDrawingId: 'rev_789',
-          transformMatrix: {a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6},
-          estimateId: 'estimateId',
-      }]});
+
+      const action = orchestrateCopyAnnotationsToNewDrawing({
+        versionDrawingRequests: [
+          {
+            correlationId: 'corr_789',
+            originalDrawingId: 'orig_789',
+            revisedDrawingId: 'rev_789',
+            transformMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+            estimateId: 'estimateId',
+          },
+        ],
+      });
 
       const result = versionDrawingsReducer(state, action);
 
       expect(result).toBeDefined();
       expect(result.requestsInProgress).toEqual([
         {
-            correlationId: 'corr_123',
-            originalDrawingId: 'orig_123',
-            revisedDrawingId: 'rev_123',
-            transformMatrix: {a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6},
-            estimateId: 'estimateId',
-        }
+          correlationId: 'corr_123',
+          originalDrawingId: 'orig_123',
+          revisedDrawingId: 'rev_123',
+          transformMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+          estimateId: 'estimateId',
+        },
       ]);
-      expect(result.newRequests).toEqual([{
-        correlationId: 'corr_789',
+      expect(result.newRequests).toEqual([
+        {
+          correlationId: 'corr_789',
           originalDrawingId: 'orig_789',
           revisedDrawingId: 'rev_789',
-          transformMatrix: {a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6},
+          transformMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
           estimateId: 'estimateId',
-      }]);
+        },
+      ]);
     });
   });
-  
+
   describe('orchestrateCopyAnnotationsToNewDrawingsError', () => {
     it(`should empty out the newRequests part of state`, () => {
       const state = {
@@ -356,14 +368,14 @@ describe('versionDrawingsReducer', () => {
 
       state.newRequests = [
         {
-            correlationId: 'corr_123',
-            originalDrawingId: 'orig_123',
-            revisedDrawingId: 'rev_123',
-            transformMatrix: {a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6},
-            estimateId: 'estimateId',
+          correlationId: 'corr_123',
+          originalDrawingId: 'orig_123',
+          revisedDrawingId: 'rev_123',
+          transformMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+          estimateId: 'estimateId',
         },
       ];
-      
+
       const action = orchestrateCopyAnnotationsToNewDrawingsError();
 
       const result = versionDrawingsReducer(state, action);

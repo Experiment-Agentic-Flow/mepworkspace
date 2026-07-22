@@ -6,11 +6,9 @@ import { TakeoffAuditTrailTypicalDetailGridColumnDefinition } from './takeoff-au
 export class TakeoffAuditTrailTypicalDetailGridConfig {
   options: MEPGridOptions;
 
-  constructor(
-    private columnDefinitions: TakeoffAuditTrailTypicalDetailGridColumnDefinition,
-  ) {    
-      this.options = createGridOptions({
-        columns: this.getGridColumns(),
+  constructor(private columnDefinitions: TakeoffAuditTrailTypicalDetailGridColumnDefinition) {
+    this.options = createGridOptions({
+      columns: this.getGridColumns(),
     });
   }
 
@@ -32,5 +30,4 @@ export class TakeoffAuditTrailTypicalDetailGridConfig {
 
     return columns;
   }
-  
 }

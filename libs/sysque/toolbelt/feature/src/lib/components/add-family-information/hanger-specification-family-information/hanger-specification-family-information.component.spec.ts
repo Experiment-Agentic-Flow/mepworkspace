@@ -5,7 +5,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HangerSpecificationFamilyInformation } from './hanger-specification-family-information.component';
 import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
-import { ImageDescriptionType } from "../../../../../../../shared/ui/src/lib/enums/image-description-type";
+import { ImageDescriptionType } from '../../../../../../../shared/ui/src/lib/enums/image-description-type';
 import { ADD_FAMILY_INFORMATION_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/add-family-information-facade-interface';
 import { GlobalConstants } from '../../../constants/global-constants';
 import { SysqueSwitchButtonVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-switch-button-vm';
@@ -90,7 +90,7 @@ describe('HangerSpecificationFamilyInformation', () => {
     linePattern: '',
     length: '',
     serviceTypes: [],
-    supportDiscipline: ''
+    supportDiscipline: '',
   };
 
   const response = {
@@ -107,10 +107,10 @@ describe('HangerSpecificationFamilyInformation', () => {
       ServiceTypeColor: '',
       LineWeight: '',
       LinePattern: '',
-      Length: ''
+      Length: '',
     },
     ReturnCode: 0,
-    DialogType: 4
+    DialogType: 4,
   };
 
   beforeEach(async () => {
@@ -128,8 +128,8 @@ describe('HangerSpecificationFamilyInformation', () => {
       updateLocalStorage: jest.fn(),
       getUpdatedProjectParameters: jest.fn(),
       onClickedToOpenProjectData: jest.fn(),
-      getLocalStorageData:jest.fn(),
-      getHangerSetUpStatus:jest.fn().mockReturnValue(false)
+      getLocalStorageData: jest.fn(),
+      getHangerSetUpStatus: jest.fn().mockReturnValue(false),
     };
     const dockedState: SysqueElectricalState = {
       selectedSystem: 'system',
@@ -140,8 +140,8 @@ describe('HangerSpecificationFamilyInformation', () => {
         {
           tabName: 'test',
           tabType: '',
-          isCustomContent: ''
-        }
+          isCustomContent: '',
+        },
       ],
       checkBoxConfigs: [],
       isCableTrayClearanceNeeded: false,
@@ -157,7 +157,7 @@ describe('HangerSpecificationFamilyInformation', () => {
       systemList: [],
       fittingList: [],
       releaseVersion: '',
-      isLicenseValid: false
+      isLicenseValid: false,
     };
     jest.spyOn(addFamilyInformationFacadeMock, 'getLocalStorageData').mockReturnValue(dockedState);
     acrylicSurfaceService = {
@@ -177,14 +177,12 @@ describe('HangerSpecificationFamilyInformation', () => {
         MockComponent(ColorPickerComponent),
         MockComponent(SysQueContextMenuComponent),
       ],
-      imports: [
-        CommonModule
-      ],
+      imports: [CommonModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
         { provide: ADD_FAMILY_INFORMATION_FACADE_TOKEN, useValue: addFamilyInformationFacadeMock },
         { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 
@@ -222,10 +220,10 @@ describe('HangerSpecificationFamilyInformation', () => {
         ServiceTypeColor: '',
         LineWeight: '',
         LinePattern: '',
-        Length: ''
+        Length: '',
       },
       ReturnCode: 8,
-      DialogType: 0
+      DialogType: 0,
     });
 
     // Act
@@ -252,10 +250,10 @@ describe('HangerSpecificationFamilyInformation', () => {
         ServiceTypeColor: '',
         LineWeight: '',
         LinePattern: '',
-        Length: ''
+        Length: '',
       },
       ReturnCode: 9,
-      DialogType: 0
+      DialogType: 0,
     });
 
     // Act
@@ -266,7 +264,6 @@ describe('HangerSpecificationFamilyInformation', () => {
     expect(component.warningMessage).toBe(GlobalConstants.WIDTH_AND_DEPTH_ALREADY_EXISTS_IN_CURRENT_SPECIFICATION);
   });
 
-  
   it('should call showWindow on the facade when ngOnInit is called', () => {
     // Arrange
     jest.spyOn(addFamilyInformationFacade, 'getFamilyInformationResponse').mockReturnValue({
@@ -284,10 +281,10 @@ describe('HangerSpecificationFamilyInformation', () => {
         LineWeight: '',
         LinePattern: '',
         Length: '',
-        SystemShape: 'Conduit'
+        SystemShape: 'Conduit',
       },
       ReturnCode: 1,
-      DialogType: 8
+      DialogType: 8,
     });
 
     // Act
@@ -305,7 +302,6 @@ describe('HangerSpecificationFamilyInformation', () => {
     expect(component.item.manufacturer).toEqual('value1');
   });
 
-  
   it('should call onPropertiesValueChanged when onPropertiesValueChanged is called', () => {
     // Act
     component.onPropertiesValueChanged({ value: 'value1', label: GlobalConstants.DISCIPLINE_LABEL });
@@ -347,7 +343,6 @@ describe('HangerSpecificationFamilyInformation', () => {
     expect(component.item.depth).toBe('100');
   });
 
-  
   it('should update item.width when onRodDiameterChanged is called', () => {
     // Arrange
     const event = { value: '100', label: 'rodDiameter' };
@@ -383,7 +378,7 @@ describe('HangerSpecificationFamilyInformation', () => {
 
   it('should update item.spacing when onHangerSpacingChanged is called', () => {
     // Arrange
-    const event = ({ value: 'value1', label: 'spacing' });
+    const event = { value: 'value1', label: 'spacing' };
 
     // Act
     component.onHangerSpacingChanged(event);
@@ -394,7 +389,7 @@ describe('HangerSpecificationFamilyInformation', () => {
 
   it('should update item.distFromFittings when onDistFromFittingsChanged is called', () => {
     // Arrange
-    const event = ({ value: 'value1', label: 'distFromFittings' });
+    const event = { value: 'value1', label: 'distFromFittings' };
 
     // Act
     component.onDistanceFromFittingsChanged(event);
@@ -405,7 +400,7 @@ describe('HangerSpecificationFamilyInformation', () => {
 
   it('should update item.distFromCoupling when onDistFromCouplingChanged is called', () => {
     // Arrange
-    const event = ({ value: 'value1', label: 'distFromCoupling' });
+    const event = { value: 'value1', label: 'distFromCoupling' };
 
     // Act
     component.onDistanceFromCouplingsChanged(event);
@@ -416,7 +411,7 @@ describe('HangerSpecificationFamilyInformation', () => {
 
   it('should update item.distFromBeam when onDistFromBeamChanged is called', () => {
     // Arrange
-    const event = ({ value: 'value1', label: 'distFromBeam' });
+    const event = { value: 'value1', label: 'distFromBeam' };
 
     // Act
     component.onDistanceFromEdgeOfBeamChanged(event);
@@ -427,7 +422,7 @@ describe('HangerSpecificationFamilyInformation', () => {
 
   it('should update item.errorHangerRodLength when onLeadLengthChanged is called', () => {
     // Arrange
-    const event = ({ value: 'value1', label: 'leadLength' });
+    const event = { value: 'value1', label: 'leadLength' };
 
     // Act
     component.onRodLengthChanged(event);
@@ -439,13 +434,13 @@ describe('HangerSpecificationFamilyInformation', () => {
   it('should update item.errorHangerColor when onHangerColorChanged is called', () => {
     // Arrange
     const event = '#000000';
-    jest.spyOn(addFamilyInformationFacade, 'convertRGBAStringToIntARGB').mockReturnValue("0");
+    jest.spyOn(addFamilyInformationFacade, 'convertRGBAStringToIntARGB').mockReturnValue('0');
 
     // Act
     component.onColorChange(event);
-    
+
     // Assert
-    expect(component.item.errorHangerColor).toBe("0");
+    expect(component.item.errorHangerColor).toBe('0');
   });
 
   it('should update item.noOverride when onNoOverrideButtonClicked is called', () => {
@@ -477,9 +472,10 @@ describe('HangerSpecificationFamilyInformation', () => {
 
     // Assert
     expect(component.alertStatus).toBe(AlertStatus.Warning);
-    expect(component.warningMessage).toBe(GlobalConstants.MAX_DIAMETER_LABEL + GlobalConstants.SHOULD_BE_GREATER_THAN_ZERO);
+    expect(component.warningMessage).toBe(
+      GlobalConstants.MAX_DIAMETER_LABEL + GlobalConstants.SHOULD_BE_GREATER_THAN_ZERO
+    );
   });
-
 
   it('should validate the input before doneclick', () => {
     component.systemShape = 'Ladder Cable Tray';
@@ -491,7 +487,9 @@ describe('HangerSpecificationFamilyInformation', () => {
 
     // Assert
     expect(component.alertStatus).toBe(AlertStatus.Warning);
-    expect(component.warningMessage).toBe(GlobalConstants.MAX_WIDTH_LABEL + GlobalConstants.SHOULD_BE_GREATER_THAN_ZERO);
+    expect(component.warningMessage).toBe(
+      GlobalConstants.MAX_WIDTH_LABEL + GlobalConstants.SHOULD_BE_GREATER_THAN_ZERO
+    );
   });
 
   it('should validate the input before doneclick', () => {
@@ -504,7 +502,9 @@ describe('HangerSpecificationFamilyInformation', () => {
 
     // Assert
     expect(component.alertStatus).toBe(AlertStatus.Warning);
-    expect(component.warningMessage).toBe(GlobalConstants.MAX_DEPTH_LABEL + GlobalConstants.SHOULD_BE_GREATER_THAN_ZERO);
+    expect(component.warningMessage).toBe(
+      GlobalConstants.MAX_DEPTH_LABEL + GlobalConstants.SHOULD_BE_GREATER_THAN_ZERO
+    );
   });
 
   it('should validate the input before doneclick', () => {
@@ -516,7 +516,9 @@ describe('HangerSpecificationFamilyInformation', () => {
 
     // Assert
     expect(component.alertStatus).toBe(AlertStatus.Warning);
-    expect(component.warningMessage).toBe(GlobalConstants.HANGER_SPACING_LABEL + GlobalConstants.SHOULD_BE_GREATER_THAN_ZERO);
+    expect(component.warningMessage).toBe(
+      GlobalConstants.HANGER_SPACING_LABEL + GlobalConstants.SHOULD_BE_GREATER_THAN_ZERO
+    );
   });
 
   it('should validate the input before doneclick', () => {
@@ -528,7 +530,9 @@ describe('HangerSpecificationFamilyInformation', () => {
 
     // Assert
     expect(component.alertStatus).toBe(AlertStatus.Warning);
-    expect(component.warningMessage).toBe(GlobalConstants.DISTANCE_FROM_FITTINGS_LABEL + GlobalConstants.SHOULD_BE_GREATER_OR_EQUAL_TO_ZERO);
+    expect(component.warningMessage).toBe(
+      GlobalConstants.DISTANCE_FROM_FITTINGS_LABEL + GlobalConstants.SHOULD_BE_GREATER_OR_EQUAL_TO_ZERO
+    );
   });
 
   it('should validate the input before doneclick', () => {
@@ -540,7 +544,9 @@ describe('HangerSpecificationFamilyInformation', () => {
 
     // Assert
     expect(component.alertStatus).toBe(AlertStatus.Warning);
-    expect(component.warningMessage).toBe(GlobalConstants.DISTANCE_FROM_COUPLINGS_LABEL + GlobalConstants.SHOULD_BE_GREATER_OR_EQUAL_TO_ZERO);
+    expect(component.warningMessage).toBe(
+      GlobalConstants.DISTANCE_FROM_COUPLINGS_LABEL + GlobalConstants.SHOULD_BE_GREATER_OR_EQUAL_TO_ZERO
+    );
   });
 
   it('should validate the input before doneclick', () => {
@@ -552,7 +558,9 @@ describe('HangerSpecificationFamilyInformation', () => {
 
     // Assert
     expect(component.alertStatus).toBe(AlertStatus.Warning);
-    expect(component.warningMessage).toBe(GlobalConstants.ROD_LENGTH_LABEL + GlobalConstants.SHOULD_BE_GREATER_THAN_ZERO);
+    expect(component.warningMessage).toBe(
+      GlobalConstants.ROD_LENGTH_LABEL + GlobalConstants.SHOULD_BE_GREATER_THAN_ZERO
+    );
   });
 
   it('should handle success response from saveFamilyInformationInXml', () => {
@@ -571,11 +579,13 @@ describe('HangerSpecificationFamilyInformation', () => {
           lstSizes: [],
           isPushOption: true,
           index: 0,
-          isPushedChecked: false
+          isPushedChecked: false,
         },
       ],
     };
-    const mockSpy = jest.spyOn(addFamilyInformationFacade, 'getUpdatedProjectParameters').mockReturnValue({ updatedProjectParameters: [paramList] });
+    const mockSpy = jest
+      .spyOn(addFamilyInformationFacade, 'getUpdatedProjectParameters')
+      .mockReturnValue({ updatedProjectParameters: [paramList] });
     addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(of('OK'));
 
     // Act
@@ -586,12 +596,10 @@ describe('HangerSpecificationFamilyInformation', () => {
     expect(mockSpy).toHaveBeenCalled();
   });
 
-  
   it('should handle error response from saveFamilyInformationInXml', () => {
     // Arrange
     addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(of(null));
-     
-   
+
     const paramList: Parameters = {
       parameters: [
         {
@@ -606,7 +614,7 @@ describe('HangerSpecificationFamilyInformation', () => {
           lstSizes: [],
           isPushOption: true,
           index: 0,
-          isPushedChecked: false
+          isPushedChecked: false,
         },
       ],
     };
@@ -614,14 +622,16 @@ describe('HangerSpecificationFamilyInformation', () => {
       pushParameters: 'param1,param2,param3',
       parameters: paramList,
     };
-  
+
     const mockSpyFamilyItem = jest.spyOn(addFamilyInformationFacade, 'getFamilyInformationItem').mockReturnValue(item);
-    const mockSpy = jest.spyOn(addFamilyInformationFacade, 'getUpdatedProjectParameters').mockReturnValue({ updatedProjectParameters: [paramList] });
+    const mockSpy = jest
+      .spyOn(addFamilyInformationFacade, 'getUpdatedProjectParameters')
+      .mockReturnValue({ updatedProjectParameters: [paramList] });
     const updateLocalStorageSpy = jest.spyOn(addFamilyInformationFacade, 'updateLocalStorage');
-  
+
     // Act
     component.doneClick();
-  
+
     // Assert
     expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
     expect(updateLocalStorageSpy).toHaveBeenCalled();
@@ -649,14 +659,14 @@ describe('HangerSpecificationFamilyInformation', () => {
   it('should open the project data dialog when onProjectDataButtonClicked is called', () => {
     // Arrange
     const onClickedToOpenProjectDataSpy = jest.spyOn(addFamilyInformationFacade, 'onClickedToOpenProjectData');
-  
+
     // Act
     component.onProjectDataButtonClicked();
-  
+
     // Assert
     expect(onClickedToOpenProjectDataSpy).toHaveBeenCalled();
   });
-  
+
   it('should disable project data button', () => {
     // Arrange
     const button: SysqueSwitchButtonVM = {
@@ -666,10 +676,10 @@ describe('HangerSpecificationFamilyInformation', () => {
       labelForDisabled: 'Disabled',
       hasOptionButton: true,
     };
-  
+
     // Act
     component.onProjectDataSwitchClicked(button);
-  
+
     // Assert
     expect(component.isProjectDataBtnDisabled).toBe(true);
   });

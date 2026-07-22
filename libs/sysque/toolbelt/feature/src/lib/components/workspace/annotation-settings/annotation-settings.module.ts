@@ -26,6 +26,6 @@ const routes: Routes = [{ path: 'dialog/annotation-settings-dialog', component: 
     RouterModule.forChild(routes),
   ],
   exports: [AnnotationSettingsComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class AnnotationSettingsModule {}

@@ -1,78 +1,91 @@
 .load-type-container {
-    padding-top: 10px;
-    padding-bottom: 10px;
-    padding-right: 10px;
-    padding-left: 10px;
-    background: aliceblue;
-    width: 700px;
+  padding-top: 10px;
+  padding-bottom: 10px;
+  padding-right: 10px;
+  padding-left: 10px;
+  background: aliceblue;
+  width: 700px;
 }
 
 .load-type-container.disabled {
-    background: #f1f1f6 !important;
+  background: #f1f1f6 !important;
 }
 
 .load-type-text-input-content {
-    color: var(--neutral-gray-8, #464B52);
-    font-family: 'Open Sans', sans-serif;
-    font-size: 12px;
-    font-style: normal;
-    font-weight: 700;
-    line-height: 18px;
-    letter-spacing: 0.018px;
+  color: var(--neutral-gray-8, #464b52);
+  font-family: 'Open Sans', sans-serif;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 18px;
+  letter-spacing: 0.018px;
 }
 
 .mat-option-type {
-    // Controls the label color of the selected mat-option element.
-    --mat-option-selected-state-label-text-color: #217CBB;
+  // Controls the label color of the selected mat-option element.
+  --mat-option-selected-state-label-text-color: #217cbb;
 }
 
 ::ng-deep .mat-pseudo-checkbox-minimal:after {
-    color: #217CBB !important;
+  color: #217cbb !important;
 }
 
 .modus-text-input .sub-text.error {
-    display: inline-block;
+  display: inline-block;
 }
 
 div.table {
-    display: table;
+  display: table;
 }
 
 div.row {
-    display: table-row;
+  display: table-row;
 }
 
 div.col {
-    display: table-cell;
-    padding-top: 2px;
+  display: table-cell;
+  padding-top: 2px;
 }
 
 div.verticalAlignTop {
-    // vertical-align: top; is needed for the div, in order for the text in the column to start from the top.
-    // The benefits of this setting is seen when the text has multiple new lines,
-    // (please see also the label.whiteSpacePreWrap style).
-    vertical-align: top
+  // vertical-align: top; is needed for the div, in order for the text in the column to start from the top.
+  // The benefits of this setting is seen when the text has multiple new lines,
+  // (please see also the label.whiteSpacePreWrap style).
+  vertical-align: top;
 }
 
 .basicFont {
-    color: #464b52;
-    font-family: "Open Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
-    font-size: 0.75rem;
+  color: #464b52;
+  font-family:
+    'Open Sans',
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Roboto,
+    'Helvetica Neue',
+    Arial,
+    'Noto Sans',
+    sans-serif,
+    'Apple Color Emoji',
+    'Segoe UI Emoji',
+    'Segoe UI Symbol',
+    'Noto Color Emoji';
+  font-size: 0.75rem;
 }
 
 .whiteSpacePreWrap {
-    @extend .basicFont;
-    text-align: left;
-    // white-space: pre-wrap; is needed for the label, in order for the text to support multiple new lines,
-    // (please see also the div.verticalAlignTop style).
-    white-space: pre-wrap;
+  @extend .basicFont;
+  text-align: left;
+  // white-space: pre-wrap; is needed for the label, in order for the text to support multiple new lines,
+  // (please see also the div.verticalAlignTop style).
+  white-space: pre-wrap;
 }
 
 .protectionMessage {
-    @extend .basicFont;
-    padding: 10px;
-    text-align: center;
-    border: 1px solid grey;
+  @extend .basicFont;
+  padding: 10px;
+  text-align: center;
+  border: 1px solid grey;
 }
 
 .disabled-label {

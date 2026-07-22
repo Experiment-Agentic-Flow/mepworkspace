@@ -1,6 +1,6 @@
-import { ToastMessageConfig } from "../../models/shared/toast-message-config.model";
-import { ResetToastMessageConfig, ShowToastMessage } from "./toast-message.actions";
-import { toastMessageInitialState, toastMessageReducer } from "./toast-message.reducer";
+import { ToastMessageConfig } from '../../models/shared/toast-message-config.model';
+import { ResetToastMessageConfig, ShowToastMessage } from './toast-message.actions';
+import { toastMessageInitialState, toastMessageReducer } from './toast-message.reducer';
 
 describe('ToastMessageReducer', () => {
   beforeEach(() => {});
@@ -33,7 +33,7 @@ describe('ToastMessageReducer', () => {
         type: 'success',
       } as ToastMessageConfig,
     };
-    const action =  new ResetToastMessageConfig();
+    const action = new ResetToastMessageConfig();
     const newState = toastMessageReducer(initial, action);
 
     expect(newState.toastMessageConfig).toBeNull();

@@ -1,10 +1,10 @@
-import { TestBed } from "@angular/core/testing";
-import { Store } from "@ngrx/store";
-import { EMPTY } from "rxjs";
+import { TestBed } from '@angular/core/testing';
+import { Store } from '@ngrx/store';
+import { EMPTY } from 'rxjs';
 import { getTestScheduler, hot } from 'jasmine-marbles';
-import { LoginOrchestrationFacade } from "./login-orchestration.facade";
-import { LoadUserProfile } from "./login-orchestration.actions";
-import { loginOrchestrationQuery } from "./login-orchestration.selector";
+import { LoginOrchestrationFacade } from './login-orchestration.facade';
+import { LoadUserProfile } from './login-orchestration.actions';
+import { loginOrchestrationQuery } from './login-orchestration.selector';
 
 describe('LoginOrchestrationFacade', () => {
   beforeEach(() => {

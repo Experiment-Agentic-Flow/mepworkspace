@@ -70,7 +70,7 @@ export class QuickListItemComponent implements AfterViewChecked, OnDestroy {
   }
 
   handleCounterChange(quantity: number) {
-    if(quantity < 1) {
+    if (quantity < 1) {
       this.customToastControlService.showToast({
         message: "Quantity can't be equal to zero",
         duration: 7000,
@@ -79,7 +79,7 @@ export class QuickListItemComponent implements AfterViewChecked, OnDestroy {
         customType: CustomToastTypesEnum.CustomError,
         showCloseButton: true,
       });
-    } 
+    }
 
     this.quickListFacade.changeProductQuantity(this.selectedProject?.id, this.productItem.id, quantity);
   }
@@ -155,7 +155,11 @@ export class QuickListItemComponent implements AfterViewChecked, OnDestroy {
     if (!this.description?.trim().length) {
       this.quickListFacade.removeFromQuickList(this.selectedProject?.id, this.productItem.id);
     } else {
-      this.quickListFacade.updateCustomQuickListItemDescription(this.selectedProject?.id, this.productItem, this.description);
+      this.quickListFacade.updateCustomQuickListItemDescription(
+        this.selectedProject?.id,
+        this.productItem,
+        this.description
+      );
       this.isEditingName = false; // Ensure input loses focus after entering a description
     }
   }

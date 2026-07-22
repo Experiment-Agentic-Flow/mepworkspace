@@ -8,8 +8,9 @@ import { CUSTOM_ELEMENTS_SCHEMA, Component, Input, provideZoneChangeDetection } 
 import { CommonModule } from '@angular/common';
 
 @Component({
-  selector: 'modus-switch', template: '',
-  standalone: false
+  selector: 'modus-switch',
+  template: '',
+  standalone: false,
 })
 export class ModusTabsComponentStub {
   @Input() label: string;
@@ -23,9 +24,7 @@ describe('SwitchWithLabelVComponent', () => {
       declarations: [SwitchWithLabelVComponent],
       imports: [CommonModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(SwitchWithLabelVComponent);

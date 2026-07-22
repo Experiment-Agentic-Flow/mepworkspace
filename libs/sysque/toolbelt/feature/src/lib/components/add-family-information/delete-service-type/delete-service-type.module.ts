@@ -14,13 +14,7 @@ const routes: Routes = [{ path: 'dialog/delete-service-type-dialog', component: 
 
 @NgModule({
   declarations: [DeleteServiceTypeComponent],
-  imports: [
-    CommonModule,
-    FormsModule,
-    AngularDraggableModule,
-    SysqueAlertModule,
-    RouterModule.forChild(routes)
-  ],
-  exports: [DeleteServiceTypeComponent]
+  imports: [CommonModule, FormsModule, AngularDraggableModule, SysqueAlertModule, RouterModule.forChild(routes)],
+  exports: [DeleteServiceTypeComponent],
 })
-export class DeleteServiceTypeModule { }
+export class DeleteServiceTypeModule {}

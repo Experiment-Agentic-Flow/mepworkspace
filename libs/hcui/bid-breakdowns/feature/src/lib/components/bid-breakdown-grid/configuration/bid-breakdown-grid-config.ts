@@ -4,7 +4,10 @@ import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings
 import { View } from '@hcworkspace/shared/estimating/grid-views/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { createGridOptions, MEPColumnOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { defaultCustomButtonToolbarItem, defaultCustomHtmlToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import {
+  defaultCustomButtonToolbarItem,
+  defaultCustomHtmlToolbarItem,
+} from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { RegionService } from '@hcworkspace/shared/utilities/region';
 import { TranslocoService } from '@jsverse/transloco';
 import { TranslocoLocaleService } from '@jsverse/transloco-locale';
@@ -43,7 +46,6 @@ export class BidBreakdownGridConfig {
     customLoad?: () => Promise<unknown>,
     customSave?: (state: unknown) => void
   ): MEPGridOptions {
-
     const currencySymbol = this.regionService.getCurrencySymbolBasedOnRegion(this.applicationSettingsApi.region());
     const options = createGridOptions({
       height: '100%',

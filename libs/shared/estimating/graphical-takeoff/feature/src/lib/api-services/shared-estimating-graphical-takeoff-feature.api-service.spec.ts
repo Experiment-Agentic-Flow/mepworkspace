@@ -8,7 +8,6 @@ describe('SharedGraphicalTakeoffFeatureApiService', () => {
   let exportService: ExportService;
 
   beforeEach(() => {
-
     exportService = MockService(ExportService, {
       exportOverlays() {
         return Promise.resolve();
@@ -30,9 +29,9 @@ describe('SharedGraphicalTakeoffFeatureApiService', () => {
       const exportService = TestBed.inject(ExportService);
       const api = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureApiService);
 
-      api.exportOverlays([{id: "1234"}] as any[])
+      api.exportOverlays([{ id: '1234' }] as any[]);
 
-      expect(exportService.exportOverlays).toHaveBeenCalledWith([{id: "1234"}]);
+      expect(exportService.exportOverlays).toHaveBeenCalledWith([{ id: '1234' }]);
     });
   });
 });

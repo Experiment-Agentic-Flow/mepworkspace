@@ -63,9 +63,7 @@ describe('SxmobileRequisitionsService', () => {
 
     subject.getRequisitions(1, 1, RequisitionStatuses.All).subscribe();
 
-    const request = httpTestingController.expectOne(
-      `${mobileProcurementURI}/requisitions?PageNumber=1&PageSize=1`
-    );
+    const request = httpTestingController.expectOne(`${mobileProcurementURI}/requisitions?PageNumber=1&PageSize=1`);
     expect(request.request.method).toEqual('GET');
   });
 
@@ -78,7 +76,7 @@ describe('SxmobileRequisitionsService', () => {
     const body: CreateRequisitionRequest = {
       projectId: 'projectId',
       requisitionName: 'requisitionName',
-      deliveryAddressId: 'deliveryAddressId'
+      deliveryAddressId: 'deliveryAddressId',
     };
 
     subject.submitRequisition(body).subscribe();

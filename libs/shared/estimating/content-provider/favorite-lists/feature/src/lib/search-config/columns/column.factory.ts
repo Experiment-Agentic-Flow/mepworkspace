@@ -72,7 +72,7 @@ export class ColumnFactory {
 
     const translatedColumns = providerColumns.map((column) => {
       return this.translocoService.selectTranslate(`columns.${column.caption}`, {}, this.translationScope).pipe(
-        map((translatedCaption) => ({ ...column, caption: translatedCaption } as MEPColumnOptions)),
+        map((translatedCaption) => ({ ...column, caption: translatedCaption }) as MEPColumnOptions),
         take(1)
       );
     });

@@ -1,4 +1,4 @@
-@import "../../modus-imports";
+@import '../../modus-imports';
 
 .alerts-header {
   height: 64px;
@@ -12,12 +12,12 @@
   }
 }
 
-.modus-content-columns{
+.modus-content-columns {
   height: fit-content;
   background-color: white;
 }
 
-.modus-content{
+.modus-content {
   background-color: #f3f3f7;
 }
 
@@ -27,38 +27,35 @@
   display: flex;
   align-items: center;
   padding-left: 20px;
-
 }
 
-.alert-setup-container{
+.alert-setup-container {
   padding: 20px 20px 20px 20px;
   height: 100%;
   overflow-y: scroll;
 }
 
-.scroll-container{
+.scroll-container {
   width: calc(100vw - 60px);
 }
-.body-text-wrapper{
+.body-text-wrapper {
   width: calc(100% - 12px);
 }
 
-.non-premium-message{
+.non-premium-message {
   padding: 20px 20px;
 }
 
 .modus-panel.panel-lg {
-
   min-width: 400px;
   max-width: 400px;
   transition: min-width 0.2s;
   transition-timing-function: ease-out;
 
-  @media only screen and (max-width: 890px){
+  @media only screen and (max-width: 890px) {
     min-width: 100%;
     max-width: 100%;
   }
-
 
   .panel-body {
     height: 100%;
@@ -95,9 +92,7 @@
   }
 }
 
-
-
-[role="content-container"] {
+[role='content-container'] {
   width: 100%;
   background-color: white;
   .modus-content {
@@ -117,8 +112,8 @@
       position: absolute;
     }
 
-    @media only screen and (min-width: 890px){
-      display:block;
+    @media only screen and (min-width: 890px) {
+      display: block;
       position: absolute;
       left: 0;
       z-index: 1000;
@@ -140,12 +135,12 @@
 }
 
 @media only screen and (min-width: 891px) {
-  #list-group{
+  #list-group {
     max-width: 384px;
   }
 }
 
-@media only screen and (max-width: 890px){
+@media only screen and (max-width: 890px) {
   #content-container {
     position: absolute;
     z-index: 1000;
@@ -154,19 +149,17 @@
   #default-content {
     display: none;
   }
-  .alert-setup-container{
+  .alert-setup-container {
     height: calc(100vh - 120px);
   }
 }
 
-@media only screen and (min-width: 890px){
+@media only screen and (min-width: 890px) {
   #content-container {
     position: relative;
   }
 }
 
 .selected {
-  background-color: #DCEDF9;
+  background-color: #dcedf9;
 }
-
-

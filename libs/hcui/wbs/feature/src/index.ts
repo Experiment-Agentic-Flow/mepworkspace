@@ -13,4 +13,3 @@ export * from './lib/services/wbs-column-factory.service';
 export * from './lib/components/templates/wbs-edit-cell-template/wbs-edit-cell-template.component';
 export * from './lib/components/templates/wbs-cell-template/wbs-cell-template.component';
 export * from './lib/components/templates/wbs-cell-template/wbs-cell-template.extensions';
-

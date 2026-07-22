@@ -1,61 +1,60 @@
 @use '../../../../../../../shared/ui/src/lib/libraries/sysque-themes.scss' as *;
 
 .close-btn {
-    position: absolute;
-    cursor: pointer;
-    border: none;
-    background-color: transparent;
-    top: 4px;
-    right: 4px;
+  position: absolute;
+  cursor: pointer;
+  border: none;
+  background-color: transparent;
+  top: 4px;
+  right: 4px;
+}
+
+.sysque-alert {
+  width: 100%;
+  padding-bottom: 20px;
+}
+
+.content {
+  width: 100%;
+  min-width: 285px;
+  margin-top: 30px;
+  padding: 0 15px 15px 15px;
+}
+
+h2 {
+  $font-weight-regular: 400;
+}
+
+.actions {
+  width: 100%;
+}
+
+.flex-1 {
+  flex: 1;
+}
+
+input {
+  border-radius: 4px;
+  border-color: darkgray;
+  border: unset;
+  height: 30px;
+  padding: 0 5px;
+  &:focus-visible {
+    outline: none;
   }
-  
-  .sysque-alert {
-    width: 100%;
-    padding-bottom: 20px;
-  }
-  
-  .content {
-    width: 100%;
-    min-width: 285px;
-    margin-top: 30px;
-    padding: 0 15px 15px 15px;
-  }
-  
-  h2 {
-    $font-weight-regular: 400;
-  }
-  
-  .actions {
-    width: 100%;
-  }
-  
-  .flex-1 {
-    flex: 1;
-  }
-  
-  input {
-    border-radius: 4px;
-    border-color: darkgray;
-    border: unset;
-    height: 30px;
-    padding: 0 5px;
-    &:focus-visible {
-      outline: none;
-    }
-  }
-  
-  .service-type {
-    width: 100px;
-  }
-  
-  option:hover {
-    background-color: $col_data_grid_row;
-  }
-  
-  .main-div {
-    z-index: 1;
-    background-color: $col_neutral_white;
-    box-shadow: 3px 3px 12px rgba(0, 0, 0, 0.2);
-    border-radius: 5px;
-  }
-  
+}
+
+.service-type {
+  width: 100px;
+}
+
+option:hover {
+  background-color: $col_data_grid_row;
+}
+
+.main-div {
+  z-index: 1;
+  background-color: $col_neutral_white;
+  box-shadow: 3px 3px 12px rgba(0, 0, 0, 0.2);
+  border-radius: 5px;
+}

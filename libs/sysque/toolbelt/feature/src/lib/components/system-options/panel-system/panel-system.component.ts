@@ -2,7 +2,17 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, ElementRef, EventEmitter, HostListener, Input, NgZone, OnInit, Output, ViewChild } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  EventEmitter,
+  HostListener,
+  Input,
+  NgZone,
+  OnInit,
+  Output,
+  ViewChild,
+} from '@angular/core';
 import { CheckBoxConfig } from 'libs/sysque/shared/ui/src/lib/models/check-box-config';
 import { PanelDetails } from '../../../models/panel-detail';
 import { DxSelectBoxComponent } from 'devextreme-angular';
@@ -12,7 +22,7 @@ import { getMaxContentWidth } from '../../../../../../../shared/ui/src/lib/utils
   selector: 'sysque-panel-system',
   templateUrl: './panel-system.component.html',
   styleUrls: ['./panel-system.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class PanelSystemComponent {
   @Input() checkBoxConfigs: CheckBoxConfig[];
@@ -24,12 +34,11 @@ export class PanelSystemComponent {
   @ViewChild(DxSelectBoxComponent) panelDxSelectBox: DxSelectBoxComponent;
   @ViewChild('panelBoxContainer', { read: ElementRef }) panelBoxContainer: ElementRef;
   @ViewChild('panelContainer') panelContainer: ElementRef;
-  public items: PanelDetails= new PanelDetails();
+  public items: PanelDetails = new PanelDetails();
   public calculatedWidth: string = 'auto'; // Dynamically calculated width
   public resizeObserver: ResizeObserver;
 
   @HostListener('document:click', ['$event'])
-
   public ngAfterViewInit(): void {
     this.setupResizeObserver();
     this.calculateMaxWidth();
@@ -37,13 +46,13 @@ export class PanelSystemComponent {
 
   public onPanelFrameDocumentClick(event: MouseEvent): void {
     if (this.panelDxSelectBox && this.panelDxSelectBox.opened) {
-       const clickedInside = this.panelBoxContainer.nativeElement.contains(event.target);
-       if (!clickedInside) {
-         this.panelDxSelectBox.opened = false;
-       }
-     }
-   }
-  
+      const clickedInside = this.panelBoxContainer.nativeElement.contains(event.target);
+      if (!clickedInside) {
+        this.panelDxSelectBox.opened = false;
+      }
+    }
+  }
+
   public onPanelValueChanged(e: any): void {
     this.items.PanelName = e.value.panelName;
     this.items.ProjectName = e.value.projectName;
@@ -57,7 +66,7 @@ export class PanelSystemComponent {
 
   public getUpdatedCircuit(e: any): void {
     this.checkedCircuit.emit(e);
-  } 
+  }
 
   private setupResizeObserver(): void {
     if (typeof ResizeObserver === 'undefined') {

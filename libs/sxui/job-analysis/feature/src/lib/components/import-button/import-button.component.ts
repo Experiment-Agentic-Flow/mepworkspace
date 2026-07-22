@@ -7,14 +7,12 @@ import { Observable } from 'rxjs';
   selector: 'mep-job-analysis-import-button',
   templateUrl: './import-button.component.html',
   styleUrls: ['./import-button.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class ImportButtonComponent implements OnInit {
   isImportCrossReferencePopUpVisible$: Observable<boolean>;
 
-  constructor(
-    private jobAnalysisFacade: JobAnalysisFacade
-  ) { }
+  constructor(private jobAnalysisFacade: JobAnalysisFacade) {}
 
   ngOnInit() {
     this.isImportCrossReferencePopUpVisible$ = this.jobAnalysisFacade.isImportCrossReferencePopUpVisible$;
@@ -23,8 +21,8 @@ export class ImportButtonComponent implements OnInit {
   onImportClick() {
     const ImportCrossReferencePopup: ImportCrossReferencePopup = {
       flag: true,
-      data: null
+      data: null,
     };
-    this.jobAnalysisFacade.openImportCrossReferenceFilePopUp(ImportCrossReferencePopup)
+    this.jobAnalysisFacade.openImportCrossReferenceFilePopUp(ImportCrossReferencePopup);
   }
 }

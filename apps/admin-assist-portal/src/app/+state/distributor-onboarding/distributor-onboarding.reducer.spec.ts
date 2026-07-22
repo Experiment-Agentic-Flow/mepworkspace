@@ -1,10 +1,14 @@
-import { IntegrationCreated } from "../../models/distributor-onboarding-service/responses/integration-created.model";
-import { CreateIntegrationFailure, CreateIntegrationSuccess } from "./distributor-onboarding.actions";
-import { distributorOnboardingInitialState, distributorOnboardingReducer, DistributorOnboardingState } from "./distributor-onboarding.reducer";
+import { IntegrationCreated } from '../../models/distributor-onboarding-service/responses/integration-created.model';
+import { CreateIntegrationFailure, CreateIntegrationSuccess } from './distributor-onboarding.actions';
+import {
+  distributorOnboardingInitialState,
+  distributorOnboardingReducer,
+  DistributorOnboardingState,
+} from './distributor-onboarding.reducer';
 
 describe('DistributorOnboardingReducer', () => {
   const mockIntegrationCreated = {
-    integrationId: '12345'
+    integrationId: '12345',
   } as IntegrationCreated;
 
   class FakeState implements DistributorOnboardingState {

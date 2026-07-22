@@ -1,60 +1,60 @@
 @use '../../../../../../shared/ui/src/lib/libraries/sysque-themes.scss' as *;
 
 .manage-container {
-    width: 95%;
-    height: 100%;
-    padding-right: 20px;
-    flex-direction: column;
-    justify-content: flex-start;
-    align-items: flex-start;
-    display: inline-flex;
-    margin-top: -40px;
+  width: 95%;
+  height: 100%;
+  padding-right: 20px;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: flex-start;
+  display: inline-flex;
+  margin-top: -40px;
 }
 
 .manage-1 {
-    align-self: stretch;
-    flex: 1 1 0;
-    padding-top: 35px;
-    padding-bottom: 0px;
-    padding-left: 11px;
-    padding-right: 25px;
-    background: rgba(255, 255, 255, 0);
-    border-radius: 3px;
-    border: 1px rgba(255, 255, 255, 0) solid;
-    flex-direction: column;
-    justify-content: center;
-    align-items: flex-start;
-    display: flex
+  align-self: stretch;
+  flex: 1 1 0;
+  padding-top: 35px;
+  padding-bottom: 0px;
+  padding-left: 11px;
+  padding-right: 25px;
+  background: rgba(255, 255, 255, 0);
+  border-radius: 3px;
+  border: 1px rgba(255, 255, 255, 0) solid;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  display: flex;
 }
 
 .manage-2 {
-    text-align: center;
-    color: rgba(0, 0, 0, 0.90);
-    font-size: 14px;
-    font-family: $primary-font !important;
-    font-weight: 400;
-    line-height: 20px;
-    word-wrap: break-word;
-    border: 0px;
-    box-sizing: content-box;
-    background-color: transparent !important;
-    &:hover {
-        background-color: #f1f1f6 !important;
-    }
+  text-align: center;
+  color: rgba(0, 0, 0, 0.9);
+  font-size: 14px;
+  font-family: $primary-font !important;
+  font-weight: 400;
+  line-height: 20px;
+  word-wrap: break-word;
+  border: 0px;
+  box-sizing: content-box;
+  background-color: transparent !important;
+  &:hover {
+    background-color: #f1f1f6 !important;
+  }
 }
 
 .manage-2:active {
-    border: 0px;
-    outline: unset;
+  border: 0px;
+  outline: unset;
 }
 
 .manage-2:focus {
-    border: 0px;
-    outline: unset;
+  border: 0px;
+  outline: unset;
 }
 
 .line {
-    width: 345px;
-    height: 0px;
-    border: 1px rgba(0, 0, 0, 0.08) solid
+  width: 345px;
+  height: 0px;
+  border: 1px rgba(0, 0, 0, 0.08) solid;
 }

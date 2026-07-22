@@ -5,36 +5,27 @@ import { DateTimeCellTemplateComponent } from './date-time-cell-template.compone
 import { DatePipe } from '@angular/common';
 
 @Component({
-  template: `
-    <dx-data-grid id="gridContainer" [dataSource]="dataSource">
-      <dxi-data-grid-column
-        dataField="lastProcessed"
-        cellTemplate="dateTimeCellTemplate"
-      ></dxi-data-grid-column>
-      <mep-date-time-cell-template></mep-date-time-cell-template>
-    </dx-data-grid>`,
-  standalone: false
+  template: ` <dx-data-grid id="gridContainer" [dataSource]="dataSource">
+    <dxi-data-grid-column dataField="lastProcessed" cellTemplate="dateTimeCellTemplate"></dxi-data-grid-column>
+    <mep-date-time-cell-template></mep-date-time-cell-template>
+  </dx-data-grid>`,
+  standalone: false,
 })
 class DateWrapperComponent {
-  dataSource = [
-    { lastProcessed: '2024-03-20T10:30:00' },
-    { lastProcessed: null }
-  ];
+  dataSource = [{ lastProcessed: '2024-03-20T10:30:00' }, { lastProcessed: null }];
 }
 
 describe('DateTimeCellTemplate', () => {
   let fixture: ComponentFixture<DateWrapperComponent>;
 
-  beforeEach(
-    waitForAsync(() => {
-      TestBed.configureTestingModule({
-        imports: [DxDataGridModule, DxTemplateModule],
-        declarations: [DateWrapperComponent, DateTimeCellTemplateComponent],
-        providers: [DatePipe],
-        schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA]
-      }).compileComponents();
-    })
-  );
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      imports: [DxDataGridModule, DxTemplateModule],
+      declarations: [DateWrapperComponent, DateTimeCellTemplateComponent],
+      providers: [DatePipe],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA],
+    }).compileComponents();
+  }));
 
   it('should create', () => {
     fixture = TestBed.createComponent(DateWrapperComponent);

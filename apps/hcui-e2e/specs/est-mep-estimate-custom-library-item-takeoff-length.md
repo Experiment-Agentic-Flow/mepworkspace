@@ -11,14 +11,14 @@ Library takeoff scenario covered in
 audit-trail validation strategy are identical; the only material differences
 are:
 
-| Dimension | Count-based (HON-38417) | Length-based (this scenario) |
-|-----------|------------------------|------------------------------|
-| API create helper | `createCountBasedCustomLibrary()` | `createLengthBasedCustomLibrary()` |
-| `itemProps.measureType` | `"count"` | `"length"` |
+| Dimension                  | Count-based (HON-38417)                        | Length-based (this scenario)                      |
+| -------------------------- | ---------------------------------------------- | ------------------------------------------------- |
+| API create helper          | `createCountBasedCustomLibrary()`              | `createLengthBasedCustomLibrary()`                |
+| `itemProps.measureType`    | `"count"`                                      | `"length"`                                        |
 | Library Takeoff panel step | `ensureCountBasedMeasure()` + `fillCount("5")` | `ensureLengthBasedMeasure()` + `fillLength("10")` |
-| Audit-trail count cell | `5` | `0` / empty |
-| Audit-trail length cell | `0` / empty | `10` |
-| Library / item name prefix | `E2E-CustomLibrary-` | `E2E-CL-Length-` |
+| Audit-trail count cell     | `5`                                            | `0` / empty                                       |
+| Audit-trail length cell    | `0` / empty                                    | `10`                                              |
+| Library / item name prefix | `E2E-CustomLibrary-`                           | `E2E-CL-Length-`                                  |
 
 HCUI's Estimate detail page (`/estimate-takeoff`) opens when a user
 double-clicks an Estimate row from the All Estimates grid (`/all-estimates`).
@@ -147,13 +147,13 @@ deletes the list (cascading to the item) in `afterEach`.
 
 **Constants used in the test**
 
-| Constant | Value | Role |
-|---|---|---|
-| `lengthQuantity` | `"10"` | Length value entered in the panel input. Non-trivial integer; produces readable `assemblyLength` in the audit-trail row. |
-| `unitPrice` | `25.5` | Non-trivial decimal; exposes locale-formatting issues in the audit-trail validator. |
-| `laborHours` | `0.5` | Surfaces in Items-tab grid and audit-trail `labor` column. |
-| `sizeString` | `"1/2 in"` | Typical MEP catalog size string; renders verbatim in the audit-trail `sizeString` cell. |
-| Name prefix | `E2E-CL-Length-<runId>` | Satisfies the prefix isolation rule: neither `"E2E-CL-Length-"` nor `"E2E-CustomLibrary-"` is a startsWith of the other in either direction. |
+| Constant         | Value                   | Role                                                                                                                                         |
+| ---------------- | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `lengthQuantity` | `"10"`                  | Length value entered in the panel input. Non-trivial integer; produces readable `assemblyLength` in the audit-trail row.                     |
+| `unitPrice`      | `25.5`                  | Non-trivial decimal; exposes locale-formatting issues in the audit-trail validator.                                                          |
+| `laborHours`     | `0.5`                   | Surfaces in Items-tab grid and audit-trail `labor` column.                                                                                   |
+| `sizeString`     | `"1/2 in"`              | Typical MEP catalog size string; renders verbatim in the audit-trail `sizeString` cell.                                                      |
+| Name prefix      | `E2E-CL-Length-<runId>` | Satisfies the prefix isolation rule: neither `"E2E-CL-Length-"` nor `"E2E-CustomLibrary-"` is a startsWith of the other in either direction. |
 
 **Steps**
 

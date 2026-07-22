@@ -12,9 +12,7 @@ describe('ConfirmDownloadPopupTitleComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [ConfirmDownloadPopupTitleComponent],
       imports: [DxButtonModule],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ConfirmDownloadPopupTitleComponent);

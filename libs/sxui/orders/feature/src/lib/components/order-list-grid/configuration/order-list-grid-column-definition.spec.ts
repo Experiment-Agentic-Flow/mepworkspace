@@ -11,13 +11,11 @@ describe('OrderListGridColumnDefinition', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
-      providers:[
-        OrderListGridColumnDefinition,
-      ]
+      providers: [OrderListGridColumnDefinition],
     });
   });
 
@@ -32,8 +30,8 @@ describe('OrderListGridColumnDefinition', () => {
           minWidth: 100,
           allowSearch: true,
           allowSorting: true,
-          sortOrder: 'desc'
-        }
+          sortOrder: 'desc',
+        },
       },
       {
         propertyName: 'supplier',
@@ -45,7 +43,7 @@ describe('OrderListGridColumnDefinition', () => {
           allowSorting: true,
           allowFiltering: true,
           filterType: 'exclude',
-        }
+        },
       },
       {
         propertyName: 'type',
@@ -57,7 +55,7 @@ describe('OrderListGridColumnDefinition', () => {
           allowSorting: true,
           allowFiltering: true,
           filterType: 'exclude',
-        }
+        },
       },
       {
         propertyName: 'projectName',
@@ -69,7 +67,7 @@ describe('OrderListGridColumnDefinition', () => {
           allowSorting: true,
           allowFiltering: true,
           filterType: 'exclude',
-        }
+        },
       },
       {
         propertyName: 'bomName',
@@ -81,7 +79,7 @@ describe('OrderListGridColumnDefinition', () => {
           allowSorting: true,
           allowFiltering: true,
           filterType: 'exclude',
-        }
+        },
       },
       {
         propertyName: 'needByDate',
@@ -90,8 +88,8 @@ describe('OrderListGridColumnDefinition', () => {
           name: 'needByDate',
           allowResizing: true,
           dataType: 'date',
-          allowSorting: true
-        }
+          allowSorting: true,
+        },
       },
       {
         propertyName: 'lastModified',
@@ -100,8 +98,8 @@ describe('OrderListGridColumnDefinition', () => {
           name: 'lastModifiedDate',
           allowResizing: true,
           dataType: 'date',
-          allowSorting: true
-        }
+          allowSorting: true,
+        },
       },
       {
         propertyName: 'totalOrderAmount',
@@ -109,8 +107,8 @@ describe('OrderListGridColumnDefinition', () => {
           dataField: 'totalCost',
           name: 'totalOrderAmount',
           allowResizing: true,
-          alignment: 'right'
-        }
+          alignment: 'right',
+        },
       },
       {
         propertyName: 'totalOfItems',
@@ -118,8 +116,8 @@ describe('OrderListGridColumnDefinition', () => {
           dataField: 'totalQuantity',
           name: 'totalOfItems',
           allowResizing: true,
-          alignment: 'right'
-        }
+          alignment: 'right',
+        },
       },
       {
         propertyName: 'erpSyncStatus',
@@ -131,7 +129,7 @@ describe('OrderListGridColumnDefinition', () => {
           allowSorting: true,
           allowFiltering: true,
           filterType: 'exclude',
-        }
+        },
       },
       {
         propertyName: 'status',
@@ -143,8 +141,8 @@ describe('OrderListGridColumnDefinition', () => {
           allowSorting: true,
           allowFiltering: true,
           filterType: 'exclude',
-        }
-      }
+        },
+      },
     ];
 
     cases.forEach((testData) => {
@@ -157,7 +155,7 @@ describe('OrderListGridColumnDefinition', () => {
         Object.keys(testData.expected).forEach((key) => {
           expect(definitions[testData.propertyName][key]).toEqual(testData.expected[key]);
         });
-      })
+      });
     });
   });
 
@@ -166,50 +164,50 @@ describe('OrderListGridColumnDefinition', () => {
       {
         value1: null,
         value2: 'SX431',
-        expected: -1
+        expected: -1,
       },
       {
         value1: 'SX123',
         value2: null,
-        expected: 1
+        expected: 1,
       },
       {
         value1: null,
         value2: null,
-        expected: 0
+        expected: 0,
       },
       {
         value1: 'SX123',
         value2: 'SX431',
-        expected: -308
+        expected: -308,
       },
       {
         value1: 'SX623',
         value2: 'SX431',
-        expected: 192
+        expected: 192,
       },
       {
         value1: 'SX1234',
         value2: 'SX124',
-        expected: 1110
+        expected: 1110,
       },
       {
         value1: 'SX124',
         value2: 'SX1234',
-        expected: -1110
+        expected: -1110,
       },
       {
         value1: 'SX124',
         value2: 'SX124',
-        expected: 0
+        expected: 0,
       },
     ];
     cases.forEach((testData) => {
-    it(`should sort orders by PurchaseOrderNumber`, () => {
-      const component = TestBed.inject(OrderListGridColumnDefinition);
+      it(`should sort orders by PurchaseOrderNumber`, () => {
+        const component = TestBed.inject(OrderListGridColumnDefinition);
 
-      expect(component.id.sortingMethod(testData.value1,testData.value2)).toEqual(testData.expected);
+        expect(component.id.sortingMethod(testData.value1, testData.value2)).toEqual(testData.expected);
+      });
     });
-  })
   });
 });

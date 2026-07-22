@@ -34,7 +34,6 @@ describe('ReportsReducer', () => {
     });
   });
 
-
   describe('refreshTokenSuccess', () => {
     it('should set reportConfiguration', () => {
       const state = Object.freeze({ ...initialState, reportConfiguration: null });
@@ -71,6 +70,4 @@ describe('ReportsReducer', () => {
       });
     });
   });
-
 });
-

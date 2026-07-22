@@ -24,6 +24,8 @@ import { signal, Signal } from '@angular/core';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { ProcessingMetadata } from '../models/processing-metadata.interface';
 import { ChangeSetDetails } from '../models/change-set-details';
+import { CustomPropertiesService } from './custom-properties.service';
+import { CustomPropertiesFacade } from '../+state/custom-properties/custom-properties.facade';
 
 describe('QuantityTakeoffOPFSService', () => {
   let quantityTakeoffOPFSService: QuantityTakeoffOPFSService;
@@ -31,6 +33,7 @@ describe('QuantityTakeoffOPFSService', () => {
   let estimatesApiMock: jest.Mocked<EstimatesApi>;
   let quantityTakeoffService: jest.Mocked<QuantityTakeoffService>;
   let featureFlagsApiMock: jest.Mocked<FeatureFlagsApi>;
+  let customPropertiesServiceMock: jest.Mocked<CustomPropertiesService>;
   let originalConsoleError: typeof console.error;
   let originalConsoleWarn: typeof console.warn;
   let originalConsoleInfo: typeof console.info;
@@ -117,6 +120,8 @@ describe('QuantityTakeoffOPFSService', () => {
       savePSetDefinitions: jest.fn().mockResolvedValue(true),
       saveChangesets: jest.fn().mockResolvedValue(true),
       saveManualTakeoffData: jest.fn().mockResolvedValue(true),
+      saveCustomPropertiesData: jest.fn().mockResolvedValue(true),
+      loadCustomPropertiesData: jest.fn().mockResolvedValue([]),
       loadProcessingMetadata: jest.fn().mockResolvedValue(null),
       saveProcessingMetadata: jest.fn().mockResolvedValue(true),
       cleanupEstimateDirectory: jest.fn().mockResolvedValue(true),
@@ -135,6 +140,10 @@ describe('QuantityTakeoffOPFSService', () => {
       featureFlagData$: of({ LC_3dQuantityTakeoff: true }),
     } as unknown as jest.Mocked<FeatureFlagsApi>;
 
+    customPropertiesServiceMock = {
+    getAllCustomPropertyValuesByEstimate: jest.fn().mockReturnValue(of([])),
+    } as unknown as jest.Mocked<CustomPropertiesService>;
+
     TestBed.configureTestingModule({
       providers: [
         QuantityTakeoffOPFSService,
@@ -142,6 +151,8 @@ describe('QuantityTakeoffOPFSService', () => {
         { provide: OPFSService, useValue: opfsServiceMock },
         { provide: QuantityTakeoffService, useValue: quantityTakeoffService },
         { provide: FeatureFlagsApi, useValue: featureFlagsApiMock },
+        { provide: CustomPropertiesService, useValue: customPropertiesServiceMock },
+        { provide: CustomPropertiesFacade, useValue: { customProperties: signal([]) } },
       ],
     });
 
@@ -793,7 +804,42 @@ describe('QuantityTakeoffOPFSService', () => {
         expect(opfsServiceMock.savePSetDefinitions).toHaveBeenCalledWith([]);
         expect(opfsServiceMock.saveChangesets).toHaveBeenCalledWith(mockEstimateId, []);
         expect(opfsServiceMock.saveManualTakeoffData).toHaveBeenCalledWith(mockEstimateId, []);
+        expect(opfsServiceMock.saveCustomPropertiesData).toHaveBeenCalledWith(mockEstimateId, []);
         expect(result).toBe(true);
+        done();
+      });
+    });
+
+    it('should fetch custom properties data when custom properties are defined', (done) => {
+      // Set custom properties on the facade to trigger the hasCustomProperties branch
+      const customPropertiesFacade = TestBed.inject(CustomPropertiesFacade);
+      (customPropertiesFacade.customProperties as any) = signal([
+        { id: 'cp-001', propertyName: 'Wall Thickness', pSetName: '', propertyType: 0 },
+      ]);
+      const customPropertiesService = TestBed.inject(CustomPropertiesService);
+      const mockCustomData = [{ elementId: 'elem-1', propertyValues: { 'cp-001': 42 } }];
+      jest.spyOn(customPropertiesService, 'getAllCustomPropertyValuesByEstimate').mockReturnValue(of(mockCustomData));
+
+      quantityTakeoffOPFSService.processConnectFilesData(mockModels).subscribe((result) => {
+        expect(customPropertiesService.getAllCustomPropertyValuesByEstimate).toHaveBeenCalled();
+        expect(opfsServiceMock.saveCustomPropertiesData).toHaveBeenCalledWith(mockEstimateId, mockCustomData);
+        expect(result).toBe(true);
+        done();
+      });
+    });
+
+    it('should return empty customPropertiesData when getAllCustomPropertyValuesByEstimate fails', (done) => {
+      // Arrange
+      const error = new Error('Custom properties service failed');
+      customPropertiesServiceMock.getAllCustomPropertyValuesByEstimate.mockReturnValue(throwError(() => error));
+
+      jest.spyOn(quantityTakeoffService, 'getPsetDefinitions').mockReturnValue(of([]));
+      jest.spyOn(quantityTakeoffService, 'getChangeSetsForEstimate').mockReturnValue(of([]));
+      jest.spyOn(quantityTakeoffService, 'getManualTakeoffEntries').mockReturnValue(of([]));
+
+      // Act & Assert
+      (quantityTakeoffOPFSService as any).fetchFreshData(true, []).subscribe((result: any) => {
+        expect(result.customPropertiesData).toEqual([]);
         done();
       });
     });
@@ -1818,174 +1864,7 @@ describe('QuantityTakeoffOPFSService', () => {
     });
   });
 
-  describe('updateEstimateElementOnItemTypeChange', () => {
-    beforeEach(() => {
-      // Reset the mocks for each test
-      jest.clearAllMocks();
-      jest.spyOn(estimatesApiMock, 'selectedEstimateId').mockReturnValue(mockEstimateId);
-    });
 
-    it('should return true immediately when no child elements exist for the parent', async () => {
-      // Setup test data
-      const parentId = 'parent-with-no-children';
-      const propertyName = 'itemType';
-      const newPropertyValue = 'window';
-
-      // Mock loadEstimateElementsByParentId to return EMPTY array (no elements for this parent)
-      jest.spyOn(quantityTakeoffOPFSService, 'loadEstimateElementsByParentId').mockReturnValue(of([]));
-
-      // Add spy on opfsService.saveEstimateElementsForParent to verify it's NOT called
-      const saveElementsSpy = jest.spyOn(opfsServiceMock, 'saveEstimateElementsForParent');
-
-      // Call the method under test
-      const result = await quantityTakeoffOPFSService.updateEstimateElementOnItemTypeChange(
-        parentId,
-        propertyName,
-        newPropertyValue
-      );
-
-      // Verify the result is true
-      expect(result).toBe(true);
-
-      // Verify loadEstimateElementsByParentId was called
-      expect(quantityTakeoffOPFSService.loadEstimateElementsByParentId).toHaveBeenCalled();
-
-      // Verify saveEstimateElementsForParent was NOT called (since there are no children to update)
-      expect(saveElementsSpy).not.toHaveBeenCalled();
-    });
-
-    it('should update item type for all child elements with matching parentId', async () => {
-      // Setup test data
-      const parentId = 'parent-123';
-      const propertyName = 'itemType';
-      const newPropertyValue = 'window';
-
-      // Mock elements data with some children of the parent
-      const mockElements = [
-        { id: 'e1', parentId, itemType: 'wall' },
-        { id: 'e2', parentId, itemType: 'door' },
-        { id: 'e3', parentId, itemType: newPropertyValue }, // Already has the new value
-      ] as ConnectFileItem[];
-
-      // Mock the loadEstimateElementsByParentId method to return our test data
-      jest.spyOn(quantityTakeoffOPFSService, 'loadEstimateElementsByParentId').mockReturnValue(of(mockElements));
-
-      // Mock the opfsService.saveEstimateElementsForParent method to indicate success
-      opfsServiceMock.saveEstimateElementsForParent.mockResolvedValueOnce(true);
-
-      // Call the method under test
-      const result = await quantityTakeoffOPFSService.updateEstimateElementOnItemTypeChange(
-        parentId,
-        propertyName,
-        newPropertyValue
-      );
-
-      // Verify the result
-      expect(result).toBe(true);
-
-      // Verify loadEstimateElementsByParentId was called
-      expect(quantityTakeoffOPFSService.loadEstimateElementsByParentId).toHaveBeenCalled();
-
-      // Verify saveEstimateElementsForParent was called with updated elements
-      expect(opfsServiceMock.saveEstimateElementsForParent).toHaveBeenCalledWith(
-        mockEstimateId,
-        parentId,
-        expect.arrayContaining([
-          expect.objectContaining({ id: 'e1', itemType: newPropertyValue }),
-          expect.objectContaining({ id: 'e2', itemType: newPropertyValue }),
-          expect.objectContaining({ id: 'e3', itemType: newPropertyValue }),
-        ])
-      );
-    });
-
-    it('should return false and log error when loadEstimateElementsByParentId fails', async () => {
-      const errorSpy = jest.spyOn(console, 'error').mockImplementation();
-
-      // Mock loadEstimateElementsByParentId to throw an error
-      jest
-        .spyOn(quantityTakeoffOPFSService, 'loadEstimateElementsByParentId')
-        .mockReturnValue(throwError(() => new Error('Failed to load elements')));
-
-      // Call the method under test
-      const result = await quantityTakeoffOPFSService.updateEstimateElementOnItemTypeChange(
-        'any-parent',
-        'itemType',
-        'door'
-      );
-
-      // Verify the result is false
-      expect(result).toBe(false);
-
-      // Verify error was logged
-      expect(errorSpy).toHaveBeenCalledWith('Error applying parent item type to child elements:', expect.any(Error));
-    });
-
-    it('should return false and log error when saveEstimateElements fails', async () => {
-      const errorSpy = jest.spyOn(console, 'error').mockImplementation();
-
-      // Setup test data
-      const parentId = 'parent-123';
-      const propertyName = 'itemType';
-      const newPropertyValue = 'window';
-
-      // Mock elements data
-      const mockElements = [{ id: 'e1', parentId, itemType: 'wall' }] as ConnectFileItem[];
-
-      // Mock methods
-      jest.spyOn(quantityTakeoffOPFSService, 'loadEstimateElementsByParentId').mockReturnValue(of(mockElements));
-
-      // Mock saveEstimateElementsForParent to fail
-      opfsServiceMock.saveEstimateElementsForParent.mockRejectedValueOnce(new Error('Failed to save elements'));
-
-      // Call the method under test
-      const result = await quantityTakeoffOPFSService.updateEstimateElementOnItemTypeChange(
-        parentId,
-        propertyName,
-        newPropertyValue
-      );
-
-      // Verify the result is false
-      expect(result).toBe(false);
-
-      // Verify error was logged
-      expect(errorSpy).toHaveBeenCalledWith('Error applying parent item type to child elements:', expect.any(Error));
-    });
-
-    it('should return true when all child elements already have the specified value', async () => {
-      // Setup test data
-      const parentId = 'parent-with-updated-children';
-      const propertyName = 'itemType';
-      const propertyValue = 'window'; // All children already have this value
-
-      // Mock elements where all children already have the target value
-      const mockElements = [
-        { id: 'e1', parentId, itemType: propertyValue },
-        { id: 'e2', parentId, itemType: propertyValue },
-      ] as ConnectFileItem[];
-
-      // Mock the loadEstimateElementsByParentId method to return our test data
-      jest.spyOn(quantityTakeoffOPFSService, 'loadEstimateElementsByParentId').mockReturnValue(of(mockElements));
-
-      // Add spy on opfsService.saveEstimateElementsForParent to verify it's NOT called
-      const saveElementsSpy = jest.spyOn(opfsServiceMock, 'saveEstimateElementsForParent');
-
-      // Call the method under test
-      const result = await quantityTakeoffOPFSService.updateEstimateElementOnItemTypeChange(
-        parentId,
-        propertyName,
-        propertyValue
-      );
-
-      // Verify the result is true
-      expect(result).toBe(true);
-
-      // Verify loadEstimateElementsByParentId was called
-      expect(quantityTakeoffOPFSService.loadEstimateElementsByParentId).toHaveBeenCalled();
-
-      // Verify saveEstimateElementsForParent was NOT called (since no elements needed updating)
-      expect(saveElementsSpy).not.toHaveBeenCalled();
-    });
-  });
 
   describe('getEstimateElementById', () => {
     const mockEstimateId = 'test-estimate-id';
@@ -2389,6 +2268,28 @@ describe('QuantityTakeoffOPFSService', () => {
           const result = quantityTakeoffOPFSService['shouldReprocess'](existingMetadata, currentChecksums);
 
           expect(result).toBe(false);
+        });
+
+        it('should return true when customPropertiesChecksum differs', () => {
+          const existingMetadata: ProcessingMetadata = {
+            lastProcessedTimestamp: Date.now(),
+            changeSetChecksum: 'same',
+            manualTakeoffChecksum: 'same',
+            modelChecksums: { 'model-1': 'same' },
+            customPropertiesChecksum: 'OLD',
+          };
+
+          const currentChecksums = {
+            changeSetChecksum: 'same',
+            manualTakeoffChecksum: 'same',
+            modelChecksums: { 'model-1': 'same' },
+            customPropertiesChecksum: 'NEW', // Different!
+          };
+
+          // @ts-ignore - Test private method
+          const result = quantityTakeoffOPFSService['shouldReprocess'](existingMetadata, currentChecksums);
+
+          expect(result).toBe(true);
         });
       });
 

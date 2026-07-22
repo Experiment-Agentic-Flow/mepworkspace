@@ -148,8 +148,7 @@ describe('BackendService', () => {
   });
 
   it('should send UpdateNodeOnExpansionChanged notification', () => {
-    const responseExpected: FileOrFolder = 
-    {
+    const responseExpected: FileOrFolder = {
       fullPath: '1',
       label: 'label1',
       isFolder: true,
@@ -172,7 +171,9 @@ describe('BackendService', () => {
         },
       ],
     };
-    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequestAsync').mockReturnValue(Promise.resolve(responseExpected));
+    const spy = jest
+      .spyOn(dotNetRequestMessageService, 'sendRequestAsync')
+      .mockReturnValue(Promise.resolve(responseExpected));
     const fileFolderItem = {
       fullPath: '1',
       label: 'label1',
@@ -325,7 +326,7 @@ describe('BackendService', () => {
     const result: ElectricalSettingsStatusChanges = {
       settingName: '',
       returnCodes: ElectricalSettingsReturnCodes.Success,
-      applicationName: ''
+      applicationName: '',
     };
     const mockResult = result;
     jest.spyOn(dotNetRequestMessageService, 'sendRequestAsync').mockReturnValue(Promise.resolve(mockResult));
@@ -356,7 +357,9 @@ describe('BackendService', () => {
 
   it('should return an Observable of ElectricalSettingsReturnCodes when checkInvalidShortcutsOnOpening is called', (done) => {
     const mockResult = ElectricalSettingsReturnCodes.InvalidShortcutsOpening;
-    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequestAsync').mockReturnValue(Promise.resolve(mockResult));
+    const spy = jest
+      .spyOn(dotNetRequestMessageService, 'sendRequestAsync')
+      .mockReturnValue(Promise.resolve(mockResult));
 
     service.checkInvalidShortcutsOnOpening().subscribe((code) => {
       expect(code).toEqual(mockResult);
@@ -376,7 +379,9 @@ describe('BackendService', () => {
   });
 
   it('should return a return code when addProject is called', async () => {
-    jest.spyOn(dotNetRequestMessageService, 'sendRequestAsync').mockReturnValue(Promise.resolve(AddProjectReturnCodes.Success));
+    jest
+      .spyOn(dotNetRequestMessageService, 'sendRequestAsync')
+      .mockReturnValue(Promise.resolve(AddProjectReturnCodes.Success));
     const addProjectInfo: AddProjectInfo = {
       isRename: false,
       newProjectName: 'newProjectName',
@@ -427,7 +432,9 @@ describe('BackendService', () => {
       categoryName: 'category',
       itemName: 'item',
     };
-    const spy = jest.spyOn(service.messageHandler, 'sendRequestAsync').mockReturnValue(Promise.resolve(DeleteItemReturnCodes.Success));
+    const spy = jest
+      .spyOn(service.messageHandler, 'sendRequestAsync')
+      .mockReturnValue(Promise.resolve(DeleteItemReturnCodes.Success));
 
     const result = await firstValueFrom(service.deleteItem(menuItemProperties));
 
@@ -464,7 +471,9 @@ describe('BackendService', () => {
 
   it('should send UpdateGenericFittings notification', async () => {
     // Arrange
-    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequestAsync').mockReturnValue(Promise.resolve(DownloadFamiliesReturnCodes.Download));
+    const spy = jest
+      .spyOn(dotNetRequestMessageService, 'sendRequestAsync')
+      .mockReturnValue(Promise.resolve(DownloadFamiliesReturnCodes.Download));
 
     const result = await firstValueFrom(service.updateGenericFittings());
 

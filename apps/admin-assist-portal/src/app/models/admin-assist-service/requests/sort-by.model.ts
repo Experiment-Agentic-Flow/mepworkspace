@@ -1,6 +1,6 @@
-import { SortDirectionEnum } from "../enums/sort-direction.enum";
+import { SortDirectionEnum } from '../enums/sort-direction.enum';
 
 export interface SortBy {
-    property: string;
-    direction: SortDirectionEnum;
+  property: string;
+  direction: SortDirectionEnum;
 }

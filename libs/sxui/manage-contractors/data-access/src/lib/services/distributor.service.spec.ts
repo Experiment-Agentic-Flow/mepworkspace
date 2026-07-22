@@ -11,12 +11,15 @@ describe('DistributorServiceTsService', () => {
   let mockDistributorResponse: DistributorResponse;
   let httpTestingController: HttpTestingController;
   let mockDistributors: Paginated<DistributorResponse>;
-  let mockAddressResponse : AddressResponse;
+  let mockAddressResponse: AddressResponse;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [DistributorService, { provide: DISTRIBUTOR_BASE_URI, useFactory: () => 'http://distributorServiceUrl' }],
+      providers: [
+        DistributorService,
+        { provide: DISTRIBUTOR_BASE_URI, useFactory: () => 'http://distributorServiceUrl' },
+      ],
     });
     service = TestBed.inject(DistributorService);
     httpTestingController = TestBed.inject(HttpTestingController);
@@ -27,17 +30,16 @@ describe('DistributorServiceTsService', () => {
       city: 'city-test',
       country: 'country-test',
       stateProvince: 'state-test',
-      postalCode: 'postal-code-test'
-    }as AddressResponse;
+      postalCode: 'postal-code-test',
+    } as AddressResponse;
 
     mockDistributorResponse = {
-      id: "4",
-      name: "distributorTestName",
-      branchName: "distributorBranchName",
-      phone: "834848309",
-      address: mockAddressResponse
-
-    }as DistributorResponse;
+      id: '4',
+      name: 'distributorTestName',
+      branchName: 'distributorBranchName',
+      phone: '834848309',
+      address: mockAddressResponse,
+    } as DistributorResponse;
 
     mockDistributors = {
       items: [mockDistributorResponse],
@@ -45,34 +47,31 @@ describe('DistributorServiceTsService', () => {
       totalPages: 1,
       totalItems: 1,
       pageNumber: 1,
-      pageSize: 100
-    }as Paginated<DistributorResponse>;
-
+      pageSize: 100,
+    } as Paginated<DistributorResponse>;
   });
 
   it('should be created', () => {
     expect(service).toBeTruthy();
   });
 
-  describe('getBranches', ()=>{
+  describe('getBranches', () => {
     [
-      { pageNumber: undefined, pageSize:  undefined},
+      { pageNumber: undefined, pageSize: undefined },
       { pageNumber: 1, pageSize: 100 },
-    ].forEach(testData=>{
-      it('should get distributor branches', ()=>{
+    ].forEach((testData) => {
+      it('should get distributor branches', () => {
         const distributorURI = TestBed.inject(DISTRIBUTOR_BASE_URI);
 
         let expectedUrl = `${distributorURI}/v1/distributors/branches?PageNumber=${testData.pageNumber}&PageSize=${testData.pageSize}`;
 
-        if(testData.pageNumber === undefined && testData.pageSize === undefined){
-
+        if (testData.pageNumber === undefined && testData.pageSize === undefined) {
           expectedUrl = `${distributorURI}/v1/distributors/branches?PageNumber=1&PageSize=100`;
-
         }
 
         const results = [];
 
-        service.getBranches(testData.pageNumber, testData.pageSize).subscribe((result)=>results.push(result))
+        service.getBranches(testData.pageNumber, testData.pageSize).subscribe((result) => results.push(result));
 
         const request = httpTestingController.expectOne(expectedUrl);
         request.flush(mockDistributors);
@@ -80,20 +79,20 @@ describe('DistributorServiceTsService', () => {
         expect(results[0]).toEqual(mockDistributors);
         expect(request.request.method).toEqual('GET');
         expect(request.request.url).toEqual(expectedUrl);
-      })
-    })
-  })
+      });
+    });
+  });
 
-  describe('initializeCustomerId', ()=> {
+  describe('initializeCustomerId', () => {
     it('should call correct endpoint on initializeCustomerId()', () => {
       const distributorURI = TestBed.inject(DISTRIBUTOR_BASE_URI);
       const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
       const emissions = [];
-      service.initializeCustomerId().subscribe(e => emissions.push(e));
+      service.initializeCustomerId().subscribe((e) => emissions.push(e));
 
       const req = httpTestController.expectOne({
         url: distributorURI + '/v1/initialSetup',
-        method: 'PUT'
+        method: 'PUT',
       });
 
       req.flush(<any>{});
@@ -102,5 +101,5 @@ describe('DistributorServiceTsService', () => {
       expect(req.request.url).toEqual(distributorURI + '/v1/initialSetup');
       expect(emissions[0]).toEqual(<any>{});
     });
-  })
+  });
 });

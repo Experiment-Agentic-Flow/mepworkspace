@@ -86,7 +86,7 @@ describe('CalibrateDrawingPaneComponent', () => {
         { provide: TranslocoService, useValue: translocoService },
         { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -225,11 +225,9 @@ describe('CalibrateDrawingPaneComponent', () => {
   describe('getScaleMultiplier', () => {
     it('should return null is scale is null', () => {
       createComponent();
-      
+
       expect(component.getScaleMultiplier(null)).toBeNull();
     });
-
-  
   });
 
   describe('onInputChanged', () => {
@@ -405,7 +403,7 @@ describe('CalibrateDrawingPaneComponent', () => {
               expect.objectContaining({
                 name: '1" = 12.34\'',
               })
-            );            
+            );
             expect(drawingsApi.scaleChange).toHaveBeenCalled();
           });
         });

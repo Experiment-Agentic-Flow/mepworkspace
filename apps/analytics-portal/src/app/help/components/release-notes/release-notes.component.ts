@@ -7,10 +7,9 @@ import { StateService } from '../../../../../src/app/services/state.service';
   selector: 'app-release-notes',
   templateUrl: './release-notes.component.html',
   styleUrls: ['./release-notes.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class ReleaseNotesComponent implements OnInit {
-
   @Output() closeEvent: EventEmitter<any> = new EventEmitter<any>();
   public isOpen = false;
   public userRole: string;
@@ -20,8 +19,8 @@ export class ReleaseNotesComponent implements OnInit {
 
   constructor(
     private releaseNotesService: ReleaseNotesService,
-    public stateService: StateService,
-  ) { }
+    public stateService: StateService
+  ) {}
 
   ngOnInit(): void {
     this.getReleaseNotes();
@@ -36,8 +35,7 @@ export class ReleaseNotesComponent implements OnInit {
     if (this.userRole === 'MANUFACTURER' || this.userRole === 'INTERNAL') {
       this.currentReleaseNotes = this.releaseNotesService.currentReleaseNotes;
       this.historicalReleaseNotes = this.releaseNotesService.historicalReleaseNotes;
-    }
-    else if (this.userRole === 'CONTRACTOR'){
+    } else if (this.userRole === 'CONTRACTOR') {
       this.currentReleaseNotes = this.releaseNotesService.currentReleaseNotesContractor;
       this.historicalReleaseNotes = this.releaseNotesService.historicalReleaseNotesContractor;
     }
@@ -46,6 +44,4 @@ export class ReleaseNotesComponent implements OnInit {
   toggle() {
     this.isOpen = !this.isOpen;
   }
-
 }
-

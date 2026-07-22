@@ -5,12 +5,12 @@ import { Observable } from 'rxjs';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
-export class UserResolverService  {
+export class UserResolverService {
   resolve(): string | Observable<string> {
     return this.authenticateApi.userName$.pipe(take(1));
   }
 
-  constructor(private authenticateApi: AuthenticateApi) { }
+  constructor(private authenticateApi: AuthenticateApi) {}
 }

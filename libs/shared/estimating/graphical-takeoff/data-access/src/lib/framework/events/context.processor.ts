@@ -46,9 +46,9 @@ export class ContextProcessor {
     const canvasTool = this.sharedGraphicalTakeoffFacade.canvasTool();
     const activeRun = Boolean(
       this.currentAnnotationGroup() ||
-        canvasTool ||
-        takeoffInProgress ||
-        this.sharedGraphicalTakeoffFacade.isMultiPageRunInProgress()
+      canvasTool ||
+      takeoffInProgress ||
+      this.sharedGraphicalTakeoffFacade.isMultiPageRunInProgress()
     );
     const runLength =
       canvasTool?.name === MiscFabricGroupType.manualDrawingAlign

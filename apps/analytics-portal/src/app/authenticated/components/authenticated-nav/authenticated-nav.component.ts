@@ -1,20 +1,20 @@
 /*
-* Copyright © 2021, Trimble Inc.
-* All rights reserved.
-*
-* The entire contents of this file is protected by U.S. and
-* International Copyright Laws. Unauthorized reproduction,
-* reverse-engineering, and distribution of all or any portion of
-* the code contained in this file is strictly prohibited and may
-* result in severe civil and criminal penalties and will be
-* prosecuted to the maximum extent possible under the law.
-*
-* CONFIDENTIALITY
-*
-* This source code and all resulting intermediate files, as well as the
-* application design, are confidential and proprietary trade secrets of
-* Trimble Inc.
-*/
+ * Copyright © 2021, Trimble Inc.
+ * All rights reserved.
+ *
+ * The entire contents of this file is protected by U.S. and
+ * International Copyright Laws. Unauthorized reproduction,
+ * reverse-engineering, and distribution of all or any portion of
+ * the code contained in this file is strictly prohibited and may
+ * result in severe civil and criminal penalties and will be
+ * prosecuted to the maximum extent possible under the law.
+ *
+ * CONFIDENTIALITY
+ *
+ * This source code and all resulting intermediate files, as well as the
+ * application design, are confidential and proprietary trade secrets of
+ * Trimble Inc.
+ */
 
 import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
 import { Subscription } from 'rxjs';
@@ -28,7 +28,7 @@ import { CustomerFeatureType } from '../../../models/customer-feature-type';
   selector: 'app-authenticated-nav',
   templateUrl: './authenticated-nav.component.html',
   styleUrls: ['./authenticated-nav.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class AuthenticatedNavComponent implements OnInit, OnDestroy {
   @Output() sidebarOpenEvent = new EventEmitter<boolean>();
@@ -36,19 +36,27 @@ export class AuthenticatedNavComponent implements OnInit, OnDestroy {
   public isElligibleForecastCustomer = false;
   public isElligibleHomeCustomer = true; //all expect Manufacturer:Adevertisers customers have a home page
 
-
   public subscriptions: Subscription[] = [];
 
-  constructor(public stateService: StateService, public customerService: CustomerService) { }
+  constructor(
+    public stateService: StateService,
+    public customerService: CustomerService
+  ) {}
 
   ngOnInit(): void {
     const customerRole = this.customerService.getCustomerRoleFromString(this.stateService.currentUser.customerRole);
 
-    if (customerRole === CustomerRole.manufacturer && this.stateService.currentUser.customerFeatureType.toUpperCase() !== CustomerFeatureType.advertisement) {
+    if (
+      customerRole === CustomerRole.manufacturer &&
+      this.stateService.currentUser.customerFeatureType.toUpperCase() !== CustomerFeatureType.advertisement
+    ) {
       this.isElligibleCustomerRoleAlerts = true;
     }
 
-    if (customerRole === CustomerRole.manufacturer && this.stateService.currentUser.customerFeatureType.toUpperCase() === CustomerFeatureType.advertisement) {
+    if (
+      customerRole === CustomerRole.manufacturer &&
+      this.stateService.currentUser.customerFeatureType.toUpperCase() === CustomerFeatureType.advertisement
+    ) {
       this.isElligibleHomeCustomer = false;
     }
 
@@ -58,7 +66,7 @@ export class AuthenticatedNavComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.subscriptions.forEach(s => s.unsubscribe());
+    this.subscriptions.forEach((s) => s.unsubscribe());
   }
 
   public closeSidebar(): void {

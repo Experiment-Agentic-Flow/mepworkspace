@@ -1,19 +1,16 @@
 // libs/materials-gpt/home-page/feature/src/lib/materials-gpt-home-page-feature.module.spec.ts
 // Inline mock to avoid ESM parsing from node_modules for this spec only
-jest.mock(
-  '@trimble-agentic-external-npm-local/agentic-platform-sdk-iframe-typescript',
-  () => ({
-    __esModule: true,
-    ChatUiVariants: { Minimal: 'Minimal' },
-    ContentVariants: { Chat: 'Chat' },
-    listenToChatUi: jest.fn(() => jest.fn()),
-    CHAT_UI_URLS: {
-      development: 'https://embed.dev.trimble-ai.com',
-      stage: 'https://embed.stage.trimble-ai.com',
-      prod: 'https://embed.ai.trimble.com',
-    },
-  })
-);
+jest.mock('@trimble-agentic-external-npm-local/agentic-platform-sdk-iframe-typescript', () => ({
+  __esModule: true,
+  ChatUiVariants: { Minimal: 'Minimal' },
+  ContentVariants: { Chat: 'Chat' },
+  listenToChatUi: jest.fn(() => jest.fn()),
+  CHAT_UI_URLS: {
+    development: 'https://embed.dev.trimble-ai.com',
+    stage: 'https://embed.stage.trimble-ai.com',
+    prod: 'https://embed.ai.trimble.com',
+  },
+}));
 
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { MaterialsGptHomePageFeatureModule } from './materials-gpt-home-page-feature.module';

@@ -5,7 +5,7 @@ import { HELP_TEXT_BLOCKS, HelpTextBlock } from '@hcworkspace/vendorweb3d/suppor
   selector: 'mep-help',
   templateUrl: './help.component.html',
   styleUrl: './help.component.scss',
-  standalone: false
+  standalone: false,
 })
 export class HelpComponent {
   helpTextBlocks: HelpTextBlock[] = HELP_TEXT_BLOCKS;

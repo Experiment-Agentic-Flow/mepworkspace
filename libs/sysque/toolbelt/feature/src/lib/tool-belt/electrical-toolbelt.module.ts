@@ -13,6 +13,6 @@ import { RotateElementModule } from '../rotate-element/rotate-element.module';
   declarations: [ElectricalToolbeltComponent],
   imports: [CommonModule, SwitchWithLabelVModule, ShiftSegmentModule, RotateElementModule],
   exports: [ElectricalToolbeltComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class ElectricalToolbeltModule {}

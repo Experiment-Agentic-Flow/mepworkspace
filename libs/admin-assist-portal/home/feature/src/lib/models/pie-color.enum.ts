@@ -4,5 +4,5 @@ export enum PieColorEnum {
   GreenLight = '#5FAF46',
   GreenDark = '#166534',
   Red = '#DC2626',
-  Grey = "#D0D0D7",
+  Grey = '#D0D0D7',
 }

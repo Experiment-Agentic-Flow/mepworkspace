@@ -33,7 +33,9 @@ describe('EstimateAssembliesTakeoffContainerFacade', () => {
       const subject = TestBed.inject(EstimateAssembliesTakeoffContainerFacade);
       subject.takeoffContentSelected(assemblyData);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(estimateAssembliesTakeoffContainerActions.assemblySelectedForTakeoff({ assemblyData }));
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        estimateAssembliesTakeoffContainerActions.assemblySelectedForTakeoff({ assemblyData })
+      );
     });
   });
 });

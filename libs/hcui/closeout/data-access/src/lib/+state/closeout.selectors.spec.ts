@@ -1,5 +1,12 @@
 import { SortingService } from '@hcworkspace/shared/utilities/sorting';
-import { Breakdown, BreakdownPayloadModel, ContractPayloadModel, EquipmentPayloadModel, GeneralExpensePayloadModel, LaborPayloadModel } from '../models';
+import {
+  Breakdown,
+  BreakdownPayloadModel,
+  ContractPayloadModel,
+  EquipmentPayloadModel,
+  GeneralExpensePayloadModel,
+  LaborPayloadModel,
+} from '../models';
 import { closeoutQuery } from './closeout.selectors';
 
 describe('Closeout Selectors', () => {
@@ -8,7 +15,6 @@ describe('Closeout Selectors', () => {
   let storeState: any = null;
 
   beforeEach(() => {
-
     const createLabor = (id: string): LaborPayloadModel => ({
       id: id,
       estimateId: null,
@@ -25,43 +31,47 @@ describe('Closeout Selectors', () => {
       laborCostTotal: null,
       directStarted: false,
       indirectStarted: false,
-      breakdownStarted: false
+      breakdownStarted: false,
     });
 
-    const createEquipment = (id: string): EquipmentPayloadModel => (<any>{
-      id: id,
-      estimateId: '',
-      equipmentList: [],
-      equipmentInitialCost: 0,
-      equipmentTotalCost: 0
-    });
+    const createEquipment = (id: string): EquipmentPayloadModel =>
+      <any>{
+        id: id,
+        estimateId: '',
+        equipmentList: [],
+        equipmentInitialCost: 0,
+        equipmentTotalCost: 0,
+      };
 
-    const createGeneralExpense = (id: string): GeneralExpensePayloadModel => (<any>{
-      id: id,
-      estimateId: '',
-      generalExpenseList: [],
-      generalExpenseInitialCost: 0,
-      generalExpenseTotalCost: 0
-    });
+    const createGeneralExpense = (id: string): GeneralExpensePayloadModel =>
+      <any>{
+        id: id,
+        estimateId: '',
+        generalExpenseList: [],
+        generalExpenseInitialCost: 0,
+        generalExpenseTotalCost: 0,
+      };
 
-    const createSub = (id: string): ContractPayloadModel => (<any>{
-      id: id,
-      estimateId: '',
-      groups: []
-    });
+    const createSub = (id: string): ContractPayloadModel =>
+      <any>{
+        id: id,
+        estimateId: '',
+        groups: [],
+      };
 
-    const createBreakdown = (id: string): BreakdownPayloadModel => (<any>{
-      id: id,
-      estimateId: '',
-      selectedBreakdown: null,
-      globalFactors: [],
-      systemBreakdowns: [],
-      drawingBreakdowns: [],
-      unfactoredLaborHours: 0,
-      totalLaborFactor: 0,
-      totalLaborHours: 0,
-      wbsBreakdowns: []
-    });
+    const createBreakdown = (id: string): BreakdownPayloadModel =>
+      <any>{
+        id: id,
+        estimateId: '',
+        selectedBreakdown: null,
+        globalFactors: [],
+        systemBreakdowns: [],
+        drawingBreakdowns: [],
+        unfactoredLaborHours: 0,
+        totalLaborFactor: 0,
+        totalLaborHours: 0,
+        wbsBreakdowns: [],
+      };
 
     storeState = {
       closeout: {
@@ -79,8 +89,8 @@ describe('Closeout Selectors', () => {
         subLoaded: true,
         finalPricingLoaded: true,
         breakdownLoaded: true,
-        breakdown: createBreakdown('EEE')
-      }
+        breakdown: createBreakdown('EEE'),
+      },
     };
   });
 
@@ -392,10 +402,10 @@ describe('Closeout Selectors', () => {
           ...storeState,
           breakdown: {
             ...storeState.closeout.breakdown,
-            wbsBreakdowns: wbsBreakdowns
+            wbsBreakdowns: wbsBreakdowns,
           },
-          breakdownLoaded: true
-        }
+          breakdownLoaded: true,
+        },
       };
 
       SortingService.sortDataByProperty = jest.fn().mockReturnValue(expectedWbsBreakdown);
@@ -469,10 +479,14 @@ describe('Closeout Selectors', () => {
 
   describe('closeout using line item data', () => {
     it("getLineItemTotalLaborAndPrice() should return the value of 'lineItemTotalLaborAndPrice'", () => {
-      const storeState = { closeout: { lineItemTotalLaborAndPrice: {
-        totalPrice: 10,
-        totalLabor: 12,
-      } } };
+      const storeState = {
+        closeout: {
+          lineItemTotalLaborAndPrice: {
+            totalPrice: 10,
+            totalLabor: 12,
+          },
+        },
+      };
       const result = closeoutQuery.getLineItemTotalLaborAndPrice(storeState);
 
       expect(result.totalLabor).toBe(12);
@@ -482,14 +496,13 @@ describe('Closeout Selectors', () => {
     it("getLineItemBreakdowns() should return the value of 'lineItemBreakdowns'", () => {
       let lineItemBreakdowns = {
         drawingBreakdowns: [{ name: 'drawings', summaryLaborHours: 1.66 }],
-        wbsBreakdowns: [{ name: 'wbs', summaryLaborHours: 1.66 }]
+        wbsBreakdowns: [{ name: 'wbs', summaryLaborHours: 1.66 }],
       };
 
       const storeState = {
         closeout: {
           lineItemBreakdowns: lineItemBreakdowns,
-
-        }
+        },
       };
       const result = closeoutQuery.getLineItemBreakdowns(storeState);
 

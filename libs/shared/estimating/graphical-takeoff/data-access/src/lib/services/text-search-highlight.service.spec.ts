@@ -58,10 +58,12 @@ describe('TextSearchHighlightService', () => {
     // Override add/remove to correctly handle spread args and mutate _objects
     const bg = ActiveCanvas.backgroundCanvas as any;
     bg.add = jest.fn().mockImplementation((...objs: any[]) => objs.forEach((o) => bg._objects.push(o)));
-    bg.remove = jest.fn().mockImplementation((...objs: any[]) => objs.forEach((o) => {
-      const idx = bg._objects.indexOf(o);
-      if (idx > -1) bg._objects.splice(idx, 1);
-    }));
+    bg.remove = jest.fn().mockImplementation((...objs: any[]) =>
+      objs.forEach((o) => {
+        const idx = bg._objects.indexOf(o);
+        if (idx > -1) bg._objects.splice(idx, 1);
+      })
+    );
 
     // Prevent real absolutePan from crashing (requires ActiveCanvas.canvas to be set)
     jest.spyOn(ActiveCanvas, 'absolutePan').mockImplementation();
@@ -140,7 +142,9 @@ describe('TextSearchHighlightService', () => {
       activeTextHighlightIndexSignal.set(-1);
       TestBed.flushEffects();
 
-      const rect = ActiveCanvas.backgroundCanvas.getObjects().find((o: any) => o.groupType === MiscFabricGroupType.textSearchHighlight) as any;
+      const rect = ActiveCanvas.backgroundCanvas
+        .getObjects()
+        .find((o: any) => o.groupType === MiscFabricGroupType.textSearchHighlight) as any;
       expect(rect.fill).toBe('rgb(255, 255, 0)');
     });
 
@@ -149,7 +153,9 @@ describe('TextSearchHighlightService', () => {
       activeTextHighlightIndexSignal.set(1);
       TestBed.flushEffects();
 
-      const objects = ActiveCanvas.backgroundCanvas.getObjects().filter((o: any) => o.groupType === MiscFabricGroupType.textSearchHighlight) as any[];
+      const objects = ActiveCanvas.backgroundCanvas
+        .getObjects()
+        .filter((o: any) => o.groupType === MiscFabricGroupType.textSearchHighlight) as any[];
       expect(objects[0].fill).toBe('rgb(255, 255, 0)');
       expect(objects[1].fill).toBe('rgb(255, 165, 0)');
     });
@@ -159,7 +165,9 @@ describe('TextSearchHighlightService', () => {
       activeTextHighlightIndexSignal.set(-1);
       TestBed.flushEffects();
 
-      const rect = ActiveCanvas.backgroundCanvas.getObjects().find((o: any) => o.groupType === MiscFabricGroupType.textSearchHighlight) as any;
+      const rect = ActiveCanvas.backgroundCanvas
+        .getObjects()
+        .find((o: any) => o.groupType === MiscFabricGroupType.textSearchHighlight) as any;
       expect(rect.stroke).toBe('rgb(180, 150, 0)');
     });
 
@@ -168,7 +176,9 @@ describe('TextSearchHighlightService', () => {
       activeTextHighlightIndexSignal.set(1);
       TestBed.flushEffects();
 
-      const objects = ActiveCanvas.backgroundCanvas.getObjects().filter((o: any) => o.groupType === MiscFabricGroupType.textSearchHighlight) as any[];
+      const objects = ActiveCanvas.backgroundCanvas
+        .getObjects()
+        .filter((o: any) => o.groupType === MiscFabricGroupType.textSearchHighlight) as any[];
       expect(objects[0].stroke).toBe('rgb(180, 150, 0)');
       expect(objects[1].stroke).toBe('rgb(220, 100, 0)');
     });
@@ -177,7 +187,9 @@ describe('TextSearchHighlightService', () => {
       textSearchHighlightsSignal.set([MOCK_HIGHLIGHT]);
       TestBed.flushEffects();
 
-      const rect = ActiveCanvas.backgroundCanvas.getObjects().find((o: any) => o.groupType === MiscFabricGroupType.textSearchHighlight) as any;
+      const rect = ActiveCanvas.backgroundCanvas
+        .getObjects()
+        .find((o: any) => o.groupType === MiscFabricGroupType.textSearchHighlight) as any;
       expect(rect.strokeWidth).toBe(1);
     });
 
@@ -185,7 +197,9 @@ describe('TextSearchHighlightService', () => {
       textSearchHighlightsSignal.set([MOCK_HIGHLIGHT]);
       TestBed.flushEffects();
 
-      const rect = ActiveCanvas.backgroundCanvas.getObjects().find((o: any) => o.groupType === MiscFabricGroupType.textSearchHighlight) as any;
+      const rect = ActiveCanvas.backgroundCanvas
+        .getObjects()
+        .find((o: any) => o.groupType === MiscFabricGroupType.textSearchHighlight) as any;
       expect(rect.globalCompositeOperation).toBe('multiply');
     });
 
@@ -193,7 +207,9 @@ describe('TextSearchHighlightService', () => {
       textSearchHighlightsSignal.set([MOCK_HIGHLIGHT]);
       TestBed.flushEffects();
 
-      const rect = ActiveCanvas.backgroundCanvas.getObjects().find((o: any) => o.groupType === MiscFabricGroupType.textSearchHighlight) as any;
+      const rect = ActiveCanvas.backgroundCanvas
+        .getObjects()
+        .find((o: any) => o.groupType === MiscFabricGroupType.textSearchHighlight) as any;
       expect(rect.groupType).toBe(MiscFabricGroupType.textSearchHighlight);
     });
 
@@ -201,7 +217,9 @@ describe('TextSearchHighlightService', () => {
       textSearchHighlightsSignal.set([MOCK_HIGHLIGHT]);
       TestBed.flushEffects();
 
-      const rect = ActiveCanvas.backgroundCanvas.getObjects().find((o: any) => o.groupType === MiscFabricGroupType.textSearchHighlight) as any;
+      const rect = ActiveCanvas.backgroundCanvas
+        .getObjects()
+        .find((o: any) => o.groupType === MiscFabricGroupType.textSearchHighlight) as any;
       expect(rect.selectable).toBe(false);
     });
 
@@ -209,7 +227,9 @@ describe('TextSearchHighlightService', () => {
       textSearchHighlightsSignal.set([MOCK_HIGHLIGHT]);
       TestBed.flushEffects();
 
-      const rect = ActiveCanvas.backgroundCanvas.getObjects().find((o: any) => o.groupType === MiscFabricGroupType.textSearchHighlight) as any;
+      const rect = ActiveCanvas.backgroundCanvas
+        .getObjects()
+        .find((o: any) => o.groupType === MiscFabricGroupType.textSearchHighlight) as any;
       expect(rect.evented).toBe(false);
     });
 
@@ -217,7 +237,9 @@ describe('TextSearchHighlightService', () => {
       textSearchHighlightsSignal.set([MOCK_HIGHLIGHT]);
       TestBed.flushEffects();
 
-      const rect = ActiveCanvas.backgroundCanvas.getObjects().find((o: any) => o.groupType === MiscFabricGroupType.textSearchHighlight) as any;
+      const rect = ActiveCanvas.backgroundCanvas
+        .getObjects()
+        .find((o: any) => o.groupType === MiscFabricGroupType.textSearchHighlight) as any;
       expect(rect.hasControls).toBe(false);
     });
 
@@ -225,7 +247,9 @@ describe('TextSearchHighlightService', () => {
       textSearchHighlightsSignal.set([MOCK_HIGHLIGHT]);
       TestBed.flushEffects();
 
-      const rect = ActiveCanvas.backgroundCanvas.getObjects().find((o: any) => o.groupType === MiscFabricGroupType.textSearchHighlight) as any;
+      const rect = ActiveCanvas.backgroundCanvas
+        .getObjects()
+        .find((o: any) => o.groupType === MiscFabricGroupType.textSearchHighlight) as any;
       expect(rect.hasBorders).toBe(false);
     });
 
@@ -263,7 +287,9 @@ describe('TextSearchHighlightService', () => {
       textSearchHighlightsSignal.set([MOCK_HIGHLIGHT_2]);
       TestBed.flushEffects();
 
-      const objects = ActiveCanvas.backgroundCanvas.getObjects().filter((o: any) => o.groupType === MiscFabricGroupType.textSearchHighlight);
+      const objects = ActiveCanvas.backgroundCanvas
+        .getObjects()
+        .filter((o: any) => o.groupType === MiscFabricGroupType.textSearchHighlight);
       expect(objects).toHaveLength(1);
     });
 
@@ -274,7 +300,9 @@ describe('TextSearchHighlightService', () => {
       textSearchHighlightsSignal.set([]);
       TestBed.flushEffects();
 
-      const objects = ActiveCanvas.backgroundCanvas.getObjects().filter((o: any) => o.groupType === MiscFabricGroupType.textSearchHighlight);
+      const objects = ActiveCanvas.backgroundCanvas
+        .getObjects()
+        .filter((o: any) => o.groupType === MiscFabricGroupType.textSearchHighlight);
       expect(objects).toHaveLength(0);
     });
 
@@ -282,7 +310,11 @@ describe('TextSearchHighlightService', () => {
       // Initial search — highlights applied
       textSearchHighlightsSignal.set([MOCK_HIGHLIGHT]);
       TestBed.flushEffects();
-      expect(ActiveCanvas.backgroundCanvas.getObjects().filter((o: any) => o.groupType === MiscFabricGroupType.textSearchHighlight)).toHaveLength(1);
+      expect(
+        ActiveCanvas.backgroundCanvas
+          .getObjects()
+          .filter((o: any) => o.groupType === MiscFabricGroupType.textSearchHighlight)
+      ).toHaveLength(1);
 
       // Simulate canvas cleared by drawing rotation (background reload removes fabric objects)
       const bg = ActiveCanvas.backgroundCanvas as any;
@@ -293,7 +325,9 @@ describe('TextSearchHighlightService', () => {
       TestBed.flushEffects();
 
       // Highlights must be re-applied using the new (rotation-aware) canvas coordinates
-      const objects = ActiveCanvas.backgroundCanvas.getObjects().filter((o: any) => o.groupType === MiscFabricGroupType.textSearchHighlight);
+      const objects = ActiveCanvas.backgroundCanvas
+        .getObjects()
+        .filter((o: any) => o.groupType === MiscFabricGroupType.textSearchHighlight);
       expect(objects).toHaveLength(1);
     });
   });
@@ -303,7 +337,8 @@ describe('TextSearchHighlightService', () => {
       textSearchHighlightsSignal.set([MOCK_HIGHLIGHT]);
       TestBed.flushEffects();
 
-      const obj = ActiveCanvas.backgroundCanvas.getObjects()
+      const obj = ActiveCanvas.backgroundCanvas
+        .getObjects()
         .find((o: any) => o.groupType === MiscFabricGroupType.textSearchHighlight);
       expect(obj).toBeInstanceOf(fabric.Polygon);
     });
@@ -314,7 +349,8 @@ describe('TextSearchHighlightService', () => {
       textSearchHighlightsSignal.set([MOCK_HIGHLIGHT]);
       TestBed.flushEffects();
 
-      const obj = ActiveCanvas.backgroundCanvas.getObjects()
+      const obj = ActiveCanvas.backgroundCanvas
+        .getObjects()
         .find((o: any) => o.groupType === MiscFabricGroupType.textSearchHighlight) as any;
       expect(obj.type).toBe('polygon');
     });
@@ -323,7 +359,8 @@ describe('TextSearchHighlightService', () => {
       textSearchHighlightsSignal.set([MOCK_HIGHLIGHT]);
       TestBed.flushEffects();
 
-      const obj = ActiveCanvas.backgroundCanvas.getObjects()
+      const obj = ActiveCanvas.backgroundCanvas
+        .getObjects()
         .find((o: any) => o.groupType === MiscFabricGroupType.textSearchHighlight) as any;
       // fabric.Polygon default angle is 0; service must not override it with img.angle
       expect(obj.angle ?? 0).toBe(0);
@@ -416,11 +453,38 @@ describe('TextSearchHighlightService', () => {
       // NEARBY_HIGHLIGHT center Y = (205+225)/2 = 215 (identity mock)
       // MOCK_HIGHLIGHT center Y = (200+220)/2 = 210
       // screenDist = |215 - 210| * zoom(1) = 5 < threshold(600*0.1=60) → skip
-      const NEARBY_HIGHLIGHT: TextSearchHighlight = { boundingBox: [100, 205, 160, 205, 160, 225, 100, 225], pageNumber: 1 };
+      const NEARBY_HIGHLIGHT: TextSearchHighlight = {
+        boundingBox: [100, 205, 160, 205, 160, 225, 100, 225],
+        pageNumber: 1,
+      };
       // Same content on both calls to simulate component recreating the array with .map()
       const makeHighlights = () => [
-        { boundingBox: [100, 200, 160, 200, 160, 220, 100, 220] as [number,number,number,number,number,number,number,number], pageNumber: 1 },
-        { boundingBox: [100, 205, 160, 205, 160, 225, 100, 225] as [number,number,number,number,number,number,number,number], pageNumber: 1 },
+        {
+          boundingBox: [100, 200, 160, 200, 160, 220, 100, 220] as [
+            number,
+            number,
+            number,
+            number,
+            number,
+            number,
+            number,
+            number,
+          ],
+          pageNumber: 1,
+        },
+        {
+          boundingBox: [100, 205, 160, 205, 160, 225, 100, 225] as [
+            number,
+            number,
+            number,
+            number,
+            number,
+            number,
+            number,
+            number,
+          ],
+          pageNumber: 1,
+        },
       ];
 
       // First: navigate to index 0 (no previous → pan happens)
@@ -442,8 +506,32 @@ describe('TextSearchHighlightService', () => {
       // Two highlights with the same Y range but X centers 2000px apart.
       // screenDist = |210 - 210| * 1 = 0 < threshold(60) → skip, regardless of X delta.
       const makeHighlights = () => [
-        { boundingBox: [0, 200, 60, 200, 60, 220, 0, 220] as [number,number,number,number,number,number,number,number], pageNumber: 1 },
-        { boundingBox: [2000, 200, 2060, 200, 2060, 220, 2000, 220] as [number,number,number,number,number,number,number,number], pageNumber: 1 },
+        {
+          boundingBox: [0, 200, 60, 200, 60, 220, 0, 220] as [
+            number,
+            number,
+            number,
+            number,
+            number,
+            number,
+            number,
+            number,
+          ],
+          pageNumber: 1,
+        },
+        {
+          boundingBox: [2000, 200, 2060, 200, 2060, 220, 2000, 220] as [
+            number,
+            number,
+            number,
+            number,
+            number,
+            number,
+            number,
+            number,
+          ],
+          pageNumber: 1,
+        },
       ];
 
       textSearchHighlightsSignal.set(makeHighlights());
@@ -465,10 +553,37 @@ describe('TextSearchHighlightService', () => {
       // FAR_HIGHLIGHT center Y = (900+920)/2 = 910
       // MOCK_HIGHLIGHT center Y = 210
       // screenDist = |910 - 210| * 1 = 700 > threshold(60) → pan
-      const FAR_HIGHLIGHT: TextSearchHighlight = { boundingBox: [100, 900, 160, 900, 160, 920, 100, 920], pageNumber: 1 };
+      const FAR_HIGHLIGHT: TextSearchHighlight = {
+        boundingBox: [100, 900, 160, 900, 160, 920, 100, 920],
+        pageNumber: 1,
+      };
       const makeHighlights = () => [
-        { boundingBox: [100, 200, 160, 200, 160, 220, 100, 220] as [number,number,number,number,number,number,number,number], pageNumber: 1 },
-        { boundingBox: [100, 900, 160, 900, 160, 920, 100, 920] as [number,number,number,number,number,number,number,number], pageNumber: 1 },
+        {
+          boundingBox: [100, 200, 160, 200, 160, 220, 100, 220] as [
+            number,
+            number,
+            number,
+            number,
+            number,
+            number,
+            number,
+            number,
+          ],
+          pageNumber: 1,
+        },
+        {
+          boundingBox: [100, 900, 160, 900, 160, 920, 100, 920] as [
+            number,
+            number,
+            number,
+            number,
+            number,
+            number,
+            number,
+            number,
+          ],
+          pageNumber: 1,
+        },
       ];
 
       textSearchHighlightsSignal.set(makeHighlights());
@@ -516,7 +631,10 @@ describe('TextSearchHighlightService', () => {
       (ActiveCanvas.absolutePan as jest.Mock).mockClear();
 
       // New search — different content (different boundingBox) → always pan even if Y is close
-      const NEARBY_HIGHLIGHT: TextSearchHighlight = { boundingBox: [100, 205, 160, 205, 160, 225, 100, 225], pageNumber: 1 };
+      const NEARBY_HIGHLIGHT: TextSearchHighlight = {
+        boundingBox: [100, 205, 160, 205, 160, 225, 100, 225],
+        pageNumber: 1,
+      };
       textSearchHighlightsSignal.set([NEARBY_HIGHLIGHT]); // different content
       activeTextHighlightIndexSignal.set(0);
       TestBed.flushEffects();
@@ -528,8 +646,34 @@ describe('TextSearchHighlightService', () => {
 
     it('should skip pan when navigating within the same search (same content, new array instance)', () => {
       // The component creates a new array on every effect run — simulate that.
-      const highlights = () => [{ boundingBox: [100, 200, 160, 200, 160, 220, 100, 220] as [number,number,number,number,number,number,number,number], pageNumber: 1 },
-                                { boundingBox: [100, 205, 160, 205, 160, 225, 100, 225] as [number,number,number,number,number,number,number,number], pageNumber: 1 }];
+      const highlights = () => [
+        {
+          boundingBox: [100, 200, 160, 200, 160, 220, 100, 220] as [
+            number,
+            number,
+            number,
+            number,
+            number,
+            number,
+            number,
+            number,
+          ],
+          pageNumber: 1,
+        },
+        {
+          boundingBox: [100, 205, 160, 205, 160, 225, 100, 225] as [
+            number,
+            number,
+            number,
+            number,
+            number,
+            number,
+            number,
+            number,
+          ],
+          pageNumber: 1,
+        },
+      ];
 
       textSearchHighlightsSignal.set(highlights()); // first render with index 0
       activeTextHighlightIndexSignal.set(0);
@@ -570,8 +714,32 @@ describe('TextSearchHighlightService', () => {
     it('should use 0 for threshold calculation when canvas height is undefined', fakeAsync(() => {
       (ActiveCanvas.backgroundCanvas as any).height = undefined;
       const highlights = () => [
-        { boundingBox: [100, 200, 160, 200, 160, 220, 100, 220] as [number,number,number,number,number,number,number,number], pageNumber: 1 },
-        { boundingBox: [100, 205, 160, 205, 160, 225, 100, 225] as [number,number,number,number,number,number,number,number], pageNumber: 1 },
+        {
+          boundingBox: [100, 200, 160, 200, 160, 220, 100, 220] as [
+            number,
+            number,
+            number,
+            number,
+            number,
+            number,
+            number,
+            number,
+          ],
+          pageNumber: 1,
+        },
+        {
+          boundingBox: [100, 205, 160, 205, 160, 225, 100, 225] as [
+            number,
+            number,
+            number,
+            number,
+            number,
+            number,
+            number,
+            number,
+          ],
+          pageNumber: 1,
+        },
       ];
 
       textSearchHighlightsSignal.set(highlights());

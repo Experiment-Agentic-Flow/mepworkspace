@@ -1,6 +1,6 @@
 import { IEnvironment } from './ienvironment';
 
-export const environment : IEnvironment = {
+export const environment: IEnvironment = {
   production: true,
   type: 'prod',
   region: 'NA',
@@ -9,5 +9,6 @@ export const environment : IEnvironment = {
   consumerKey: 'f5b577bf-0dda-44a8-b35f-7d8cc3dd9bfc',
   productId: '65d15820-e36f-4b42-b131-b73c52627f18',
   redirectUrl: 'https://fms-connect.trimbleplatform.com/login',
-  tpaasUrl: 'https://id.trimble.com/oauth/authorize?scope=openid%20anywhere-integration-with-trimble-connect-fms&response_type=code&redirect_uri='
+  tpaasUrl:
+    'https://id.trimble.com/oauth/authorize?scope=openid%20anywhere-integration-with-trimble-connect-fms&response_type=code&redirect_uri=',
 };

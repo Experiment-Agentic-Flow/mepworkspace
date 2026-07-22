@@ -176,6 +176,9 @@ export class LabEqRateTableViewRecManager implements UndoableViewRecManager {
         const userRateColumn = labEqRateTable?.userRateColumns?.[indexValue];
 
         if (userRateColumn?.valueType === LabEqUserRateColumnType.Percent) {
+          const effectivePercent =
+            userRateColumn.value != null && userRateColumn.value !== 0 ? userRateColumn.value : value;
+
           if (this.showCustomColumnType === ShowCustomColumnType.Amount) {
             // Display the calculated dollar amount even though the bound field is `value`.
             // FormatValue.format uses the `value` argument directly for numeric types; fieldName is not re-read.
@@ -184,7 +187,7 @@ export class LabEqRateTableViewRecManager implements UndoableViewRecManager {
             return FormatValue.format(dataItem, amount, fieldName, dataType, 'C2');
           } else {
             // Use the column's format string directly (e.g., 'P2:Z-' includes % and blanks zeros natively)
-            return FormatValue.format(dataItem, value, fieldName, dataType, formatString);
+            return FormatValue.format(dataItem, effectivePercent, fieldName, dataType, formatString);
           }
         }
       }

@@ -33,10 +33,7 @@ describe('ManageViewComponent', () => {
         TranslocoLocaleModule,
         DxPopupModule,
       ],
-      providers: [
-        { provide: GridViewsFacade, useValue: gridViewsFacadeStub },
-        provideZoneChangeDetection(),
-      ],
+      providers: [{ provide: GridViewsFacade, useValue: gridViewsFacadeStub }, provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ManageViewComponent);

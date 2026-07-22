@@ -17,6 +17,7 @@ import { FilterSectionComponent } from './filter-section.component';
       [selectedValues]="selectedValues"
       [showSearch]="showSearch"
       [expanded]="expanded"
+      [preserveInputOrder]="preserveInputOrder"
       (selectionChanged)="onSelectionChanged($event)"
       (selectAll)="onSelectAll()"
       (deselectAll)="onDeselectAll()"
@@ -34,6 +35,7 @@ class TestHostComponent {
   selectedValues: string[] = ['open'];
   showSearch = true;
   expanded = true;
+  preserveInputOrder = false;
 
   selectionData: { value: string; selected: boolean } | null = null;
   selectAllCount = 0;
@@ -239,7 +241,20 @@ describe('FilterSectionComponent', () => {
 
       const opts = component.filteredOptions();
       expect(opts[0].value).toBe('');
-      expect(opts[1].label).toBe('Active');
+      expect(opts.slice(1).map((option) => option.label)).toEqual(['Active', 'Zebra']);
+    });
+
+    it('should preserve the provided option order when preserveInputOrder is enabled', () => {
+      hostComponent.preserveInputOrder = true;
+      hostComponent.options = [
+        { value: 'z', label: 'Zebra' },
+        { value: 'a', label: 'Apple' },
+        { value: 'm', label: 'Mango' },
+      ];
+      fixture.detectChanges();
+
+      const labels = component.filteredOptions().map((o) => o.label);
+      expect(labels).toEqual(['Zebra', 'Apple', 'Mango']);
     });
   });
 });

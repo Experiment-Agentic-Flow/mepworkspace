@@ -6,7 +6,11 @@ import { Injectable } from '@angular/core';
 import { IToolbeltFacade } from '@hcworkspace/sysque/toolbelt/data-access';
 import { Store } from '@ngrx/store';
 import { getProcessFittingStatus, sendPopupRoutingAction } from '../toolbelt.actions';
-import { BackendService, DataInitializerService, LocalStorageService } from '../../../../../../../sysque/toolbelt/utils/src';
+import {
+  BackendService,
+  DataInitializerService,
+  LocalStorageService,
+} from '../../../../../../../sysque/toolbelt/utils/src';
 import { Observable, from } from 'rxjs';
 import { selectProcessFittStatus } from '../tool-belt.selector';
 import { BooleanObject } from '../../models/boolean-object';
@@ -49,7 +53,11 @@ export class ToolbeltFacade implements IToolbeltFacade {
   }
 
   sendPopupRoutingNoDialogs(itemName: string, selectedSystemName: string, selectedCategory: string): void {
-    this.backendService.messageHandler.sendRequestAsync(GlobalConstants.HandleCommandsWithNoDialogs, [itemName, selectedSystemName, selectedCategory]);
+    this.backendService.messageHandler.sendRequestAsync(GlobalConstants.HandleCommandsWithNoDialogs, [
+      itemName,
+      selectedSystemName,
+      selectedCategory,
+    ]);
   }
 
   sendRequest(message: string) {
@@ -80,7 +88,9 @@ export class ToolbeltFacade implements IToolbeltFacade {
   }
 
   public processEnable(isEnabled: boolean): Observable<void> {
-    return from<Promise<void>>(this.backendService.messageHandler.sendRequestAsync(GlobalConstants.ProcessEnable, [isEnabled]));
+    return from<Promise<void>>(
+      this.backendService.messageHandler.sendRequestAsync(GlobalConstants.ProcessEnable, [isEnabled])
+    );
   }
 
   public updateOnlyFitting(categoryName: string, isChecked: boolean): void {

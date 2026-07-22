@@ -18,8 +18,8 @@ describe('EstimateCloseoutQuotesGridColumnDefinition', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [
@@ -36,14 +36,12 @@ describe('EstimateCloseoutQuotesGridColumnDefinition', () => {
         expected: {
           dataField: 'description',
           cellTemplate: 'defaultCell',
-          headerCellTemplate: 'defaultHeaderCell',             
+          headerCellTemplate: 'defaultHeaderCell',
           allowSorting: false,
           allowFiltering: false,
           allowEditing: true,
           width: '30%',
-          validationRules: [
-            { type: 'required', message: 'caption' },
-          ] as ValidationRule[],          
+          validationRules: [{ type: 'required', message: 'caption' }] as ValidationRule[],
         },
       },
       {
@@ -70,13 +68,11 @@ describe('EstimateCloseoutQuotesGridColumnDefinition', () => {
           dataType: 'number',
           alignment: 'left',
           cellTemplate: 'precisionTwoCell',
-          editorOptions: { format: '#,##0.##'},    
+          editorOptions: { format: '#,##0.##' },
           headerCellTemplate: 'currencyHeaderCell',
           allowSorting: false,
           allowEditing: true,
-          validationRules: [
-            { type: 'custom', validationCallback: expect.any(Function) },
-          ] as ValidationRule[],     
+          validationRules: [{ type: 'custom', validationCallback: expect.any(Function) }] as ValidationRule[],
         },
       },
       {
@@ -86,13 +82,11 @@ describe('EstimateCloseoutQuotesGridColumnDefinition', () => {
           dataType: 'number',
           alignment: 'left',
           cellTemplate: 'precisionTwoCell',
-          editorOptions: { format: '#,##0.##'}, 
+          editorOptions: { format: '#,##0.##' },
           headerCellTemplate: 'defaultHeaderCell',
           allowSorting: false,
           allowEditing: true,
-          validationRules: [
-            { type: 'range', min: 0.00, message: 'caption' },
-          ] as ValidationRule[],     
+          validationRules: [{ type: 'range', min: 0.0, message: 'caption' }] as ValidationRule[],
         },
       },
       {
@@ -102,13 +96,11 @@ describe('EstimateCloseoutQuotesGridColumnDefinition', () => {
           dataType: 'number',
           alignment: 'left',
           cellTemplate: 'precisionTwoCell',
-          editorOptions: { format: '#,##0.##'}, 
+          editorOptions: { format: '#,##0.##' },
           headerCellTemplate: 'currencyHeaderCell',
           allowSorting: false,
           allowEditing: true,
-          validationRules: [
-            { type: 'range', min: 0.00, message: 'caption' },
-          ] as ValidationRule[],       
+          validationRules: [{ type: 'range', min: 0.0, message: 'caption' }] as ValidationRule[],
         },
       },
       {
@@ -120,7 +112,7 @@ describe('EstimateCloseoutQuotesGridColumnDefinition', () => {
           headerCellTemplate: 'currencyHeaderCell',
           allowSorting: false,
           allowEditing: false,
-          cssClass: 'read-only-cell',      
+          cssClass: 'read-only-cell',
         },
       },
       {
@@ -130,13 +122,11 @@ describe('EstimateCloseoutQuotesGridColumnDefinition', () => {
           dataType: 'number',
           alignment: 'left',
           cellTemplate: 'precisionTwoCell',
-          editorOptions: { format: '#,##0.##'}, 
+          editorOptions: { format: '#,##0.##' },
           headerCellTemplate: 'defaultHeaderCell',
           allowSorting: false,
           allowEditing: true,
-          validationRules: [
-              { type: 'range', min: 0.00, message: 'caption' },
-          ] as ValidationRule[],   
+          validationRules: [{ type: 'range', min: 0.0, message: 'caption' }] as ValidationRule[],
         },
       },
       {
@@ -146,13 +136,11 @@ describe('EstimateCloseoutQuotesGridColumnDefinition', () => {
           dataType: 'number',
           alignment: 'left',
           cellTemplate: 'precisionTwoCell',
-          editorOptions: { format: '#,##0.##'}, 
+          editorOptions: { format: '#,##0.##' },
           headerCellTemplate: 'defaultHeaderCell',
           allowSorting: false,
-          allowEditing: true, 
-          validationRules: [
-              { type: 'range', min: 0.00, message: 'caption' },
-          ] as ValidationRule[],   
+          allowEditing: true,
+          validationRules: [{ type: 'range', min: 0.0, message: 'caption' }] as ValidationRule[],
         },
       },
       {
@@ -162,13 +150,11 @@ describe('EstimateCloseoutQuotesGridColumnDefinition', () => {
           dataType: 'number',
           alignment: 'left',
           cellTemplate: 'precisionTwoCell',
-          editorOptions: { format: '#,##0.##'}, 
+          editorOptions: { format: '#,##0.##' },
           headerCellTemplate: 'defaultHeaderCell',
           allowSorting: false,
-          allowEditing: true,   
-          validationRules: [
-              { type: 'range', min: 0.00, message: 'caption' },
-          ] as ValidationRule[],      
+          allowEditing: true,
+          validationRules: [{ type: 'range', min: 0.0, message: 'caption' }] as ValidationRule[],
         },
       },
       {
@@ -180,12 +166,12 @@ describe('EstimateCloseoutQuotesGridColumnDefinition', () => {
           headerCellTemplate: 'currencyHeaderCell',
           allowSorting: false,
           allowEditing: false,
-          cssClass: 'read-only-cell',      
+          cssClass: 'read-only-cell',
         },
       },
       {
         propertyName: 'createdDate',
-        expected: { 
+        expected: {
           dataField: 'createdDate',
           dataType: 'date',
           caption: 'Created Date',
@@ -193,14 +179,13 @@ describe('EstimateCloseoutQuotesGridColumnDefinition', () => {
           allowSorting: true,
           sortOrder: 'desc',
           sortIndex: 0,
-          width: '0%'
-        }
-      }
-     
+          width: '0%',
+        },
+      },
     ];
     cases.forEach((testData) => {
       it(`should provide the ${testData.propertyName} column`, () => {
-        const definitions = TestBed.inject(EstimateCloseoutQuotesGridColumnDefinition  );
+        const definitions = TestBed.inject(EstimateCloseoutQuotesGridColumnDefinition);
 
         Object.keys(testData.expected).forEach((key) => {
           expect(definitions[testData.propertyName][key]).toEqual(testData.expected[key]);

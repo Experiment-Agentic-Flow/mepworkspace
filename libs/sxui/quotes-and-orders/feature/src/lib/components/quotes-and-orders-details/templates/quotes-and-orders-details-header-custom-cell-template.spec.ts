@@ -6,10 +6,14 @@ import { QuotesAndOrdersDetailsHeaderCustomCellTemplateComponent } from './quote
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
-    <dxi-data-grid-column [dataField]="dataField" [caption]="caption" headerCellTemplate="headerCustomCellTemplate"></dxi-data-grid-column>
+    <dxi-data-grid-column
+      [dataField]="dataField"
+      [caption]="caption"
+      headerCellTemplate="headerCustomCellTemplate"
+    ></dxi-data-grid-column>
     <mep-quotes-and-orders-details-header-custom-cell-template></mep-quotes-and-orders-details-header-custom-cell-template>
   </dx-data-grid>`,
-  standalone: false
+  standalone: false,
 })
 class WrapperComponent {
   dataSource = [
@@ -95,9 +99,7 @@ describe('HeaderCustomTemplateComponent', () => {
     TestBed.configureTestingModule({
       imports: [DxDataGridModule, DxTemplateModule],
       declarations: [QuotesAndOrdersDetailsHeaderCustomCellTemplateComponent, WrapperComponent],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   }));
 
