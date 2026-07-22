@@ -1,11 +1,6 @@
 <div class="industry-switcher-popup-footer">
   <div class="cancel-container">
-    <dx-button
-      stylingMode="text"
-      class="cancel-btn"
-      text="Cancel"
-      type="default"
-      (click)="cancelBtnClick()">
+    <dx-button stylingMode="text" class="cancel-btn" text="Cancel" type="default" (click)="cancelBtnClick()">
     </dx-button>
   </div>
 
@@ -13,7 +8,8 @@
     stylingMode="outlined"
     class="mobile-btn-outlined show-results-btn"
     type="default"
-    (click)="showResultsBtnClick()">
+    (click)="showResultsBtnClick()"
+  >
     Show results ({{ (totalItems$ | async) || 0 }})
   </dx-button>
 </div>

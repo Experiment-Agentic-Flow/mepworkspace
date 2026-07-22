@@ -23,7 +23,7 @@ export class LoadService {
     private httpClient: HttpClient,
     @Inject(LoadDataAccessConfig) private env: LoadDataAccessConfig,
     private translocoService: TranslocoService
-  ) { }
+  ) {}
 
   getLoadOptions(projectId: string, loadId: string): Observable<LoadEntity> {
     console.log('%cGetLoadOptions URL:', 'background: black; color: Orange');
@@ -33,7 +33,12 @@ export class LoadService {
     return this.httpClient.get<LoadEntity>(url, { headers: { 'Accept-Language': lang } });
   }
 
-  getLoadOptionsWithCurrentState(projectId: string, loadId: string, currentState: ViewLoad, loadTypeChanged: boolean): Observable<LoadEntity> {
+  getLoadOptionsWithCurrentState(
+    projectId: string,
+    loadId: string,
+    currentState: ViewLoad,
+    loadTypeChanged: boolean
+  ): Observable<LoadEntity> {
     console.log('%cGetLoadOptionsWithCurrentState URL:', 'background: black; color: Orange');
     var url = `${this.env.loadLogic_URI}/${LOAD_ENDPOINT}/${projectId}/${loadId}?loadTypeChanged=${loadTypeChanged}`;
     console.log(url);

@@ -5,7 +5,7 @@ import { WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
   selector: 'mep-wbs-selected-tags-view',
   templateUrl: './wbs-selected-tags-view.component.html',
   styleUrls: ['./wbs-selected-tags-view.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class WbsSelectedTagsViewComponent implements OnInit {
   @Input() items: WbsNodeExtended[];

@@ -18,9 +18,7 @@ describe('DefaultPopupComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [DefaultPopupComponent],
-      providers: [{ provide: PopupControlService, useValue: mockPopupControlService },
-        provideZoneChangeDetection()
-      ],
+      providers: [{ provide: PopupControlService, useValue: mockPopupControlService }, provideZoneChangeDetection()],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
 
@@ -171,9 +169,9 @@ describe('DefaultPopupComponent', () => {
     popupService.showProductPopup = new BehaviorSubject<boolean>(false);
     popupService.showQuickSearchPopup = new BehaviorSubject<boolean>(false);
     popupService.showPurchaseListPopup = new BehaviorSubject<boolean>(false);
-  
+
     component.ngOnInit();
-  
+
     component.popupVisible$.subscribe((value) => {
       expect(value).toBe(true);
     });

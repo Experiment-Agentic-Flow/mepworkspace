@@ -2,14 +2,29 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { InjectionToken } from "@angular/core";
-import { SysqueSizeRangeItemsVM } from "libs/sysque/shared/ui/src/lib/models/sysque-size-range-vm";
-import { FieldFabConduitSizeRangeVM, HandAndMachineBendSizeRangeVM, IFamilyInformationItem, KickHandAndMachineBendSizeRangeVM, Parameters } from "libs/sysque/toolbelt/feature/src/lib/components/add-family-information/add-family-information-types";
-import { AddFamilyInformationData, AddFamilyInformationReturnCodes, FamilyInformationItem, ServiceType, connectorDescription } from "libs/sysque/toolbelt/feature/src/lib/models/family-information-model";
-import { Observable } from "rxjs";
+import { InjectionToken } from '@angular/core';
+import { SysqueSizeRangeItemsVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-size-range-vm';
+import {
+  FieldFabConduitSizeRangeVM,
+  HandAndMachineBendSizeRangeVM,
+  IFamilyInformationItem,
+  KickHandAndMachineBendSizeRangeVM,
+  Parameters,
+} from 'libs/sysque/toolbelt/feature/src/lib/components/add-family-information/add-family-information-types';
+import {
+  AddFamilyInformationData,
+  AddFamilyInformationReturnCodes,
+  FamilyInformationItem,
+  ServiceType,
+  connectorDescription,
+} from 'libs/sysque/toolbelt/feature/src/lib/models/family-information-model';
+import { Observable } from 'rxjs';
 import { LineGraphicsDialogConfig } from '../../../../../feature/src/lib/components/add-family-information/line-graphics';
-import { CreateServiceTypeDialogConfig } from "libs/sysque/toolbelt/feature/src/lib/components/add-family-information/create-service-type/types";
-import { DeviceEquipmentDetailsDataToApply, DeviceEquipmentDetailsInputData } from "libs/sysque/toolbelt/feature/src/lib/models/device-equipment-details-return-codes";
+import { CreateServiceTypeDialogConfig } from 'libs/sysque/toolbelt/feature/src/lib/components/add-family-information/create-service-type/types';
+import {
+  DeviceEquipmentDetailsDataToApply,
+  DeviceEquipmentDetailsInputData,
+} from 'libs/sysque/toolbelt/feature/src/lib/models/device-equipment-details-return-codes';
 import { SysqueElectricalState } from 'libs/sysque/toolbelt/feature/src/lib/models/sysque-electrical-state';
 
 export interface IAddFamilyInformationFacade {
@@ -21,10 +36,20 @@ export interface IAddFamilyInformationFacade {
   convertConduitSysqueSizeRangeVMToString(data: SysqueSizeRangeItemsVM[]): string;
   convertFieldFabStringToSysqueSizeRangeVM(data: FieldFabConduitSizeRangeVM): SysqueSizeRangeItemsVM[];
   convertSysqueSizeRangeItemsVMToFieldFab(data: SysqueSizeRangeItemsVM[]): FieldFabConduitSizeRangeVM;
-  convertHandAndMachineBendStringToSysqueSizeRangeVM(data: HandAndMachineBendSizeRangeVM, offsetType: string): SysqueSizeRangeItemsVM[];
-  convertSysqueSizeRangeVMToHandAndMachineBendString(data: SysqueSizeRangeItemsVM[], offsetType: string): HandAndMachineBendSizeRangeVM;
-  convertKickHandAndMachineBendStringToSysqueSizeRangeVM(data: KickHandAndMachineBendSizeRangeVM): SysqueSizeRangeItemsVM[];
-  convertSysqueSizeRangeItemsVMToKickHandAndMachineBendString(data: SysqueSizeRangeItemsVM[]): KickHandAndMachineBendSizeRangeVM;
+  convertHandAndMachineBendStringToSysqueSizeRangeVM(
+    data: HandAndMachineBendSizeRangeVM,
+    offsetType: string
+  ): SysqueSizeRangeItemsVM[];
+  convertSysqueSizeRangeVMToHandAndMachineBendString(
+    data: SysqueSizeRangeItemsVM[],
+    offsetType: string
+  ): HandAndMachineBendSizeRangeVM;
+  convertKickHandAndMachineBendStringToSysqueSizeRangeVM(
+    data: KickHandAndMachineBendSizeRangeVM
+  ): SysqueSizeRangeItemsVM[];
+  convertSysqueSizeRangeItemsVMToKickHandAndMachineBendString(
+    data: SysqueSizeRangeItemsVM[]
+  ): KickHandAndMachineBendSizeRangeVM;
   convertFeetToMm(feet: number): number;
   convertMmToFeet(mm: number): number;
   getFamilyInformationItem(): IFamilyInformationItem;
@@ -47,9 +72,15 @@ export interface IAddFamilyInformationFacade {
   getPdfLocationPath(): Observable<string>;
   openPdfFile(path: string): Observable<AddFamilyInformationReturnCodes>;
   getPatterns(): Observable<string[]>;
-  applyChangesForLineGraphics(item: IFamilyInformationItem, lineGraphicsDialogConfig: LineGraphicsDialogConfig): IFamilyInformationItem;
+  applyChangesForLineGraphics(
+    item: IFamilyInformationItem,
+    lineGraphicsDialogConfig: LineGraphicsDialogConfig
+  ): IFamilyInformationItem;
   saveServiceType(serviceType: ServiceType): void;
-  applyCreateServiceTypeChanges(item: IFamilyInformationItem, createServiceTypeDialogConfig: CreateServiceTypeDialogConfig): ServiceType;
+  applyCreateServiceTypeChanges(
+    item: IFamilyInformationItem,
+    createServiceTypeDialogConfig: CreateServiceTypeDialogConfig
+  ): ServiceType;
   deleteServiceType(serviceType: ServiceType): void;
   applyDeleteServiceTypeChanges(item: IFamilyInformationItem): boolean;
   getUserCustomImage(systemName: string, name: string): Observable<string>;

@@ -20,7 +20,12 @@
         <button type="button" class="btn btn-secondary" (click)="onClose()">
           {{ t('cancel') }}
         </button>
-        <button type="submit" class="btn btn-primary" (click)="onSaveView()" [disabled]="formControls.name.errors?.required">
+        <button
+          type="submit"
+          class="btn btn-primary"
+          (click)="onSaveView()"
+          [disabled]="formControls.name.errors?.required"
+        >
           {{ t('saveView') }}
         </button>
       </div>

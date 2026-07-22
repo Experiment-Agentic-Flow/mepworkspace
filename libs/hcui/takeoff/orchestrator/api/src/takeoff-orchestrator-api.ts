@@ -1,5 +1,5 @@
 import { Signal } from '@angular/core';
-import { TakeoffAnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup, TakeoffAnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Observable } from 'rxjs';
 
 export abstract class TakeoffOrchestratorApi {
@@ -28,5 +28,18 @@ export abstract class TakeoffOrchestratorApi {
     estimateId: string;
     annotationGroupId: string;
   });
+
+  abstract linkLineItemAnnotation(linkItem: {
+    estimateLineItemId: string;
+    measurementId: string;
+    estimateId: string;
+    count: number;
+    length: number;
+    itemDescription: string;
+    annotationSourceName: string;
+    drawingId: string;
+    annotationGroupsToSave?: AnnotationGroup[];
+  });
+
   abstract setTakeoffAnnotationGroups(annotationGroups: TakeoffAnnotationGroup[]);
 }

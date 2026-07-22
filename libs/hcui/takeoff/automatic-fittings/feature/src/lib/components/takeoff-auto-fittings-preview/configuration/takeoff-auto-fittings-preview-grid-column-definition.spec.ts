@@ -10,13 +10,11 @@ describe('TakeoffAutoFittingsGridColumnDefinition', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
-      providers: [
-        TakeoffAutoFittingsGridColumnDefinition,
-      ],
+      providers: [TakeoffAutoFittingsGridColumnDefinition],
     });
   });
 

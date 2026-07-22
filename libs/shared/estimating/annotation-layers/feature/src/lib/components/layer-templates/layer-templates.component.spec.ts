@@ -65,13 +65,14 @@ describe('LayerTemplatesComponent', () => {
     });
 
     await TestBed.configureTestingModule({
-      imports: [DevextremeTestDoublesModule, 
+      imports: [
+        DevextremeTestDoublesModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       declarations: [LayerTemplatesComponent, MockComponent(MEPGridComponent)],
@@ -80,7 +81,7 @@ describe('LayerTemplatesComponent', () => {
         { provide: StateService, useValue: stateService },
         { provide: LayersFacade, useValue: layersFacade },
         { provide: MepDialogService, useValue: dialogService },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });

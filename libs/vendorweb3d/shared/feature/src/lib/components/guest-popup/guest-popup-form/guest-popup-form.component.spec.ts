@@ -59,7 +59,7 @@ describe('GuestPopupFormComponent', () => {
         { provide: PopupControlService, useValue: popupControlServiceStub },
         { provide: Vendorweb3dGuestTermsFacade, useValue: guestTermsFacadeStub },
         { provide: CONTENT_BASE_URI, useValue: baseUri },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();

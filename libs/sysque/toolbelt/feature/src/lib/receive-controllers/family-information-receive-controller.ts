@@ -15,6 +15,9 @@ export class FamilyInformationReceiveController {
   }
 
   public ApplyDataResult(response: DeviceEquipmentDetailsReturnCodes): void {
-    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.DeviceEquipmentDetailsApplyDataResponse, JSON.stringify(response));
+    this.localStorageService.updateDispatchLocalStorage(
+      GlobalConstants.DeviceEquipmentDetailsApplyDataResponse,
+      JSON.stringify(response)
+    );
   }
 }

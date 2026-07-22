@@ -12,23 +12,18 @@ describe('MepNoDataPlaceHolderComponent', () => {
   beforeEach(() => {
     domSanitizer = jest.fn(() => ({
       sanitize: jest.fn(),
-      bypassSecurityTrustHtml: jest.fn()
+      bypassSecurityTrustHtml: jest.fn(),
     }));
     domSanitizer.sanitize = jest.fn();
     domSanitizer.bypassSecurityTrustHtml = jest.fn();
-    
+
     TestBed.configureTestingModule({
       imports: [MepNoDataPlaceholderComponent],
-      providers: [
-        { provide: DomSanitizer, useValue: domSanitizer },
-        provideZoneChangeDetection()
-      ]
+      providers: [{ provide: DomSanitizer, useValue: domSanitizer }, provideZoneChangeDetection()],
     }).compileComponents();
   });
 
-  function createComponent(
-    inputs: { title?: string; message?: string; } = {}
-  ) {
+  function createComponent(inputs: { title?: string; message?: string } = {}) {
     fixture = TestBed.createComponent(MepNoDataPlaceholderComponent);
     component = fixture.componentInstance;
 
@@ -47,7 +42,7 @@ describe('MepNoDataPlaceHolderComponent', () => {
 
   it('should set the title correctly', () => {
     const title = 'No data title';
-    createComponent({title: title})
+    createComponent({ title: title });
     fixture.detectChanges();
 
     const titleElement = fixture.debugElement.query(By.css('h2')).nativeElement;
@@ -57,28 +52,28 @@ describe('MepNoDataPlaceHolderComponent', () => {
   it('should set the message correctly and sanitize content to stop XSS attacks', () => {
     const message = '<script>alert("XSS")</script>No data message';
     const safeMessage = 'No data message';
-    
+
     jest.spyOn(domSanitizer, 'sanitize').mockReturnValue(safeMessage);
-    
-    createComponent({message: message})
+
+    createComponent({ message: message });
     fixture.detectChanges();
 
     const messageElement = fixture.debugElement.query(By.css('#noDataMessage')).nativeElement;
-    
+
     expect(domSanitizer.sanitize).toHaveBeenCalledWith(SecurityContext.HTML, message);
     expect(messageElement.textContent).toContain(safeMessage);
   });
 
   it('should return empty string when sanitize returns null', () => {
     const message = '<script>alert("XSS")</script>';
-    
+
     jest.spyOn(domSanitizer, 'sanitize').mockReturnValue(null);
-    
-    createComponent({message: message})
+
+    createComponent({ message: message });
     fixture.detectChanges();
 
     const messageElement = fixture.debugElement.query(By.css('#noDataMessage')).nativeElement;
-    
+
     expect(domSanitizer.sanitize).toHaveBeenCalledWith(SecurityContext.HTML, message);
     expect(messageElement.textContent).toBe('');
   });
@@ -86,15 +81,13 @@ describe('MepNoDataPlaceHolderComponent', () => {
   it('should directly call sanitizeContent method correctly', () => {
     const message = '<script>alert("XSS")</script>Test content';
     const safeMessage = 'Test content';
-    
+
     jest.spyOn(domSanitizer, 'sanitize').mockReturnValue(safeMessage);
-    
+
     createComponent();
     const result = component.sanitizeContent(message);
-    
+
     expect(domSanitizer.sanitize).toHaveBeenCalledWith(SecurityContext.HTML, message);
     expect(result).toBe(safeMessage);
   });
 });
-
-

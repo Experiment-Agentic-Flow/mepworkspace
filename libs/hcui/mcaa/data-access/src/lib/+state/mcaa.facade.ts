@@ -8,26 +8,31 @@ import { take } from 'rxjs/operators';
 
 @Injectable({ providedIn: 'root' })
 export class McaaFacade {
-    mcaaAuthDetails$ = this.store.select(mcaaQuery.getMcaaAuthDetails);
+  mcaaAuthDetails$ = this.store.select(mcaaQuery.getMcaaAuthDetails);
 
-    constructor(private store: Store<McaaPartialState>) { }
+  constructor(private store: Store<McaaPartialState>) {}
 
-    authenticateMcaaToken(mcaaAuthDetails: McaaAuthDetails, authenticationCheck: boolean) {
-        this.mcaaAuthDetails$.pipe(take(1)).subscribe(existingMcaaAuthDetails => {
-            this.authenticateMcaaTokenWithExistingDetails(mcaaAuthDetails, existingMcaaAuthDetails, authenticationCheck);
-        })
-    }
+  authenticateMcaaToken(mcaaAuthDetails: McaaAuthDetails, authenticationCheck: boolean) {
+    this.mcaaAuthDetails$.pipe(take(1)).subscribe((existingMcaaAuthDetails) => {
+      this.authenticateMcaaTokenWithExistingDetails(mcaaAuthDetails, existingMcaaAuthDetails, authenticationCheck);
+    });
+  }
 
-    authenticateMcaaTokenWithExistingDetails(mcaaAuthDetails: McaaAuthDetails, existingMcaaAuthDetails: McaaAuthDetails, authenticationCheck: boolean) {
-        this.store.dispatch(McaaActions.authenticateMcaaToken(
-            {
-                mcaaAuthDetails,
-                isAtLogonCheck: authenticationCheck,
-                existingMcaaAuthDetails
-            }));
-    }
+  authenticateMcaaTokenWithExistingDetails(
+    mcaaAuthDetails: McaaAuthDetails,
+    existingMcaaAuthDetails: McaaAuthDetails,
+    authenticationCheck: boolean
+  ) {
+    this.store.dispatch(
+      McaaActions.authenticateMcaaToken({
+        mcaaAuthDetails,
+        isAtLogonCheck: authenticationCheck,
+        existingMcaaAuthDetails,
+      })
+    );
+  }
 
-    clearMcaaToken() {
-        this.store.dispatch(McaaActions.clearMcaaToken());
-    }
+  clearMcaaToken() {
+    this.store.dispatch(McaaActions.clearMcaaToken());
+  }
 }

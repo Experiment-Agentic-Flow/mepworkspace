@@ -87,7 +87,7 @@ describe('TopazComponentSearchConfig', () => {
       expect(spy).toHaveBeenCalledWith('topaz-content-search-grid-user-state-user_123');
     });
 
-     it('should handle null state', () => {
+    it('should handle null state', () => {
       jest.spyOn(authenticateApi, 'userId').mockImplementation(signal('user_123'));
 
       localStorage.getItem.mockImplementation(() => null);

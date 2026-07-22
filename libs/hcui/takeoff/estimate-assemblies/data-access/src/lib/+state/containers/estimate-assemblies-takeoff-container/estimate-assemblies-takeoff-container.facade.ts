@@ -25,5 +25,4 @@ export class EstimateAssembliesTakeoffContainerFacade {
   takeoffContentSelected(assemblyData: { itemId: string; catalog: string }) {
     this.store.dispatch(estimateAssembliesTakeoffContainerActions.assemblySelectedForTakeoff({ assemblyData }));
   }
-
 }

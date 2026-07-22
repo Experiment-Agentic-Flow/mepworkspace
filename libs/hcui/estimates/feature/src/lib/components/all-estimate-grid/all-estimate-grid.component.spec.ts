@@ -131,7 +131,7 @@ describe('HcuiAllEstimateGridComponent', () => {
         { provide: Router, useValue: router },
         { provide: EstimateLastOpenedService, useFactory: () => estimateLastOpenedService },
         provideNgReflectAttributes(),
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });

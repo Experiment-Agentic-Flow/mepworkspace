@@ -17,7 +17,12 @@ import { WorkPackagesFacade } from '@hcworkspace/fabui/work-packages/data-access
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { combineLatest, debounceTime, distinctUntilChanged, map } from 'rxjs';
 import { featureScopeFactory } from '../../transloco.scope';
-import { FabuiPanelToolbarLayoutComponent, type ToolbarToolId, FabuiLayoutComponent, FabuiModusWcModal } from '@hcworkspace/fabui/shared/common/ui';
+import {
+  FabuiPanelToolbarLayoutComponent,
+  type ToolbarToolId,
+  FabuiLayoutComponent,
+  FabuiModusWcModal,
+} from '@hcworkspace/fabui/shared/common/ui';
 import { ModusWcButton } from '@trimble-oss/moduswebcomponents-angular';
 import { PickListFacade } from '@hcworkspace/fabui/shared/picklist/data-access';
 import { PickList, PickListItem } from '@hcworkspace/fabui/shared/picklist/models';
@@ -26,11 +31,24 @@ import { WorkPackageListControlsComponent } from './work-package-list-controls/w
 import { WorkPackageListComponent } from './work-package-list/work-package-list.component';
 import { WorkPackageEditorComponent } from './work-package-editor/work-package-editor.component';
 import { WorkPackagesFilterPanelComponent } from '../work-packages-filter-panel/work-packages-filter-panel.component';
+import { buildWorkPackageFilterStateFromGroup } from '../work-packages-filter-panel/work-packages-filter-panel.adapter';
 
 @Component({
   selector: 'fabui-work-package-list-page',
   standalone: true,
-  imports: [CommonModule, RouterModule, TranslocoModule, FabuiPanelToolbarLayoutComponent, WorkPackageListControlsComponent, WorkPackageListComponent, WorkPackageEditorComponent, FabuiLayoutComponent, FabuiModusWcModal, ModusWcButton, WorkPackagesFilterPanelComponent],
+  imports: [
+    CommonModule,
+    RouterModule,
+    TranslocoModule,
+    FabuiPanelToolbarLayoutComponent,
+    WorkPackageListControlsComponent,
+    WorkPackageListComponent,
+    WorkPackageEditorComponent,
+    FabuiLayoutComponent,
+    FabuiModusWcModal,
+    ModusWcButton,
+    WorkPackagesFilterPanelComponent,
+  ],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
@@ -45,7 +63,7 @@ export class WorkPackageListPageComponent {
   private readonly defaultSearchFields: KeywordSearchField[] = [
     ...WORKPACKAGE_KEYWORD_SEARCH_FIELDS.filter(
       (f): f is KeywordSearchField =>
-        f === 'name' || f === 'description' || f === 'project.name' || f === 'status' || f === 'workshop.name'
+        f === 'name' || f === 'description' || f === 'project.name' || f === 'workshop.name'
     ),
   ];
   private readonly route = inject(ActivatedRoute);
@@ -93,6 +111,28 @@ export class WorkPackageListPageComponent {
   /** Session-only filter group managed by the filter panel. */
   readonly filterGroup = signal<FilterGroup | undefined>(undefined);
 
+  readonly activeFilterCount = computed((): number => {
+    const state = buildWorkPackageFilterStateFromGroup(this.filterGroup());
+    let count = 0;
+    for (const values of Object.values(state.selectedValues)) {
+      if (values.length > 0) count++;
+    }
+    for (const dateSection of Object.values(state.dateSections)) {
+      if (dateSection.dateFrom || dateSection.dateTo) count++;
+    }
+    return count;
+  });
+
+  readonly filterToolBadges = computed((): Partial<Record<ToolbarToolId, number>> => {
+    const count = this.activeFilterCount();
+    return count > 0 ? { filter: count } : {};
+  });
+
+  readonly filterToolTooltips = computed((): Partial<Record<ToolbarToolId, string>> => {
+    const count = this.activeFilterCount();
+    return count > 0 ? { filter: `${count} filter(s) active` } : {};
+  });
+
   readonly workPackages = toSignal(this.workPackagesFacade.workPackages$, { initialValue: [] });
 
   readonly keywordSearchCriteria = computed<SearchCriteria | undefined>(() =>
@@ -135,9 +175,7 @@ export class WorkPackageListPageComponent {
       }
 
       const nextSearchFields =
-        searchFields !== null
-          ? this.parseSearchFields(searchFields)
-          : [...this.defaultSearchFields];
+        searchFields !== null ? this.parseSearchFields(searchFields) : [...this.defaultSearchFields];
       if (!this.arraysEqual(this.searchFields(), nextSearchFields)) {
         this.searchFields.set(nextSearchFields);
       }

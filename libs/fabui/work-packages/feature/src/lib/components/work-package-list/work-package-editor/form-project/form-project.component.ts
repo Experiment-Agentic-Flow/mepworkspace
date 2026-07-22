@@ -57,9 +57,7 @@ export class WpFormProjectComponent {
   readonly searchProjects: SearchAutocompleteItemsFn = (nameFilter?: string) =>
     this.projectsService
       .searchProjects({
-        search: nameFilter
-          ? { keyword: { value: nameFilter } }
-          : undefined,
+        search: nameFilter ? { keyword: { value: nameFilter } } : undefined,
         pagination: { type: 'page', pageIndex: 0, pageSize: 20 },
       })
       .pipe(
@@ -94,9 +92,7 @@ export class WpFormProjectComponent {
       const assoc = value.project ?? null;
       this.valueChange.emit({
         projectId: assoc?.id ?? null,
-        project: assoc
-          ? { id: assoc.id, name: assoc.name, color: '' }
-          : null,
+        project: assoc ? { id: assoc.id, name: assoc.name, color: '' } : null,
       });
       this.validityChange.emit(this.form.valid);
     });

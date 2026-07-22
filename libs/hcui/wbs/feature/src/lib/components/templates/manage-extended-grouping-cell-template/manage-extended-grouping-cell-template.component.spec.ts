@@ -22,9 +22,7 @@ describe('WbsExtendedGroupingCellTemplateComponent', () => {
           },
         }),
       ],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ManageExtendedGroupingCellTemplateComponent);

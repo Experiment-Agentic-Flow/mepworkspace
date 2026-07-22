@@ -178,10 +178,10 @@ describe('HttpInterceptService', () => {
   describe('Authorization header', () => {
     it('should add the Authorization header value if not already set', (done) => {
       const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-  
+
       const token$ = new BehaviorSubject('old-token');
       mepAuthenticateFacade.token$ = token$;
-  
+
       mepAuthenticateFacade.token$.pipe(skip(1)).subscribe((token) => {
         const fakeRequest = {
           clone(request) {
@@ -189,20 +189,20 @@ describe('HttpInterceptService', () => {
           },
           url: 'testURI',
         } as any;
-  
+
         const translation = TestBed.inject(TranslocoService);
         const activeLangSpyOn = jest.spyOn(translation, 'getActiveLang');
         activeLangSpyOn.mockReturnValue('fr-CH');
-  
+
         const nextHandlerStub = { handle: () => {} };
         nextHandlerStub.handle = jest.fn(() => of());
-  
+
         const subject: HttpInterceptService = TestBed.inject(HttpInterceptService);
         subject.intercept(fakeRequest, nextHandlerStub as any).subscribe(
           () => {},
           () => {}
         );
-  
+
         expect((nextHandlerStub.handle as jest.Mock).mock.calls[0]).toEqual([
           {
             setHeaders: {
@@ -213,12 +213,12 @@ describe('HttpInterceptService', () => {
         ]);
         done();
       });
-  
+
       TestBed.inject(HttpInterceptService); // run constructor
-  
+
       token$.next('new-token');
     });
-    
+
     it('should NOT replace an existing Authorization header value', () => {
       const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
       mepAuthenticateFacade.token$ = of('new-auth-token');

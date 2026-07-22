@@ -14,7 +14,7 @@ import { DistributorPricingFacade } from '@hcworkspace/shared/content/distributo
 
 @Component({
   template: '',
-  standalone: false
+  standalone: false,
 })
 class StubComponent {}
 
@@ -65,7 +65,7 @@ describe('DistributorPricingComponent', () => {
       providers: [
         { provide: DistributorPricingFacade, useFactory: () => mockPricingFacade },
         { provide: StateService, useFactory: () => mockStateService },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 

@@ -9,12 +9,8 @@ describe('NoResultsComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [],
-      declarations: [
-        NoResultsComponent,
-      ],
-      providers: [
-        provideZoneChangeDetection()
-      ],
+      declarations: [NoResultsComponent],
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 

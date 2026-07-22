@@ -748,7 +748,7 @@ describe('Search Effects:', () => {
       expect(mockProvider.searchAdapter.loadResultDetails).toHaveBeenCalled();
     }));
 
-     it(`should dispatch loadResultDetailsFailed if loadResultDetails throws an error`, fakeAsync(() => {
+    it(`should dispatch loadResultDetailsFailed if loadResultDetails throws an error`, fakeAsync(() => {
       const { providerFacade, searchFacade } = getDependencies();
       const mockProvider = {
         searchAdapter: {

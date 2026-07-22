@@ -69,7 +69,7 @@ describe('AssemblyPriceLaborGridComponent', () => {
         },
         { provide: AssembliesFacade, useValue: assembliesFacadeStub },
         { provide: ActivatedRoute, useValue: activatedRouteMock },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 

@@ -20,10 +20,7 @@ describe('ColumnFactory', () => {
           },
         }),
       ],
-      providers: [
-        ColumnFactory,
-        { provide: TRANSLOCO_SCOPE, useFactory: () => scopes },
-      ],
+      providers: [ColumnFactory, { provide: TRANSLOCO_SCOPE, useFactory: () => scopes }],
     });
   });
 
@@ -119,9 +116,9 @@ describe('ColumnFactory', () => {
         expect.objectContaining({
           customCellTemplate: {
             templateName: 'mepLaborHoursCell',
-            component: LaborHoursCellTemplateComponent
+            component: LaborHoursCellTemplateComponent,
           },
-        })
+        }),
       ])
     );
   });

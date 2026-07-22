@@ -1,7 +1,7 @@
-import { Component, OnInit, OnDestroy, AfterViewInit, AfterViewChecked, ViewChild } from "@angular/core";
-import { TranslocoService, TranslocoDirective } from "@jsverse/transloco";
-import { FieldPath, FocusHelper, TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
-import { DataType, SimpleColumnInfo } from "@hcworkspace/ecui/utils-common-model";
+import { Component, OnInit, OnDestroy, AfterViewInit, AfterViewChecked, ViewChild } from '@angular/core';
+import { TranslocoService, TranslocoDirective } from '@jsverse/transloco';
+import { FieldPath, FocusHelper, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
+import { DataType, SimpleColumnInfo } from '@hcworkspace/ecui/utils-common-model';
 import {
   SnackbarService,
   BreadcrumbItem,
@@ -20,17 +20,16 @@ import {
   ConfirmModalData,
   ComboTitleComponent,
   TableComponent,
-  SpinnerComponent
-} from "@hcworkspace/ecui/ui-common";
+  SpinnerComponent,
+} from '@hcworkspace/ecui/ui-common';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
-import { WbsHierarchy } from "@hcworkspace/ecui/shared/work-breakdown-structures/data-access";
-import { WbsLoadSaveService, WbsTypeClients } from "@hcworkspace/ecui/shared/work-breakdown-structures/data-access";
-import { CostLibraryService } from "@hcworkspace/ecui/shared/cost-library/data-access";
-import { Router } from "@angular/router";
-import { takeUntil, } from "rxjs/operators";
-import { Subject } from "rxjs";
-import { HttpErrorResponse } from "@angular/common/http";
-
+import { WbsHierarchy } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { WbsLoadSaveService, WbsTypeClients } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { CostLibraryService } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { Router } from '@angular/router';
+import { takeUntil } from 'rxjs/operators';
+import { Subject } from 'rxjs';
+import { HttpErrorResponse } from '@angular/common/http';
 
 export enum WbsMoreKeys {
   statusOnline = 'Enable WBS Table Sharing',
@@ -39,10 +38,17 @@ export enum WbsMoreKeys {
 }
 
 @Component({
-  selector: "twineworkspace-wbshierarchiestable",
-  templateUrl: "./wbs-table.component.html",
-  styleUrls: ["./wbs-table.component.scss"],
-  imports: [TranslocoDirective, ComboTitleComponent, TableComponent, SpinnerComponent, BsConfirmModalComponent, BsSimpleModalComponent]
+  selector: 'twineworkspace-wbshierarchiestable',
+  templateUrl: './wbs-table.component.html',
+  styleUrls: ['./wbs-table.component.scss'],
+  imports: [
+    TranslocoDirective,
+    ComboTitleComponent,
+    TableComponent,
+    SpinnerComponent,
+    BsConfirmModalComponent,
+    BsSimpleModalComponent,
+  ],
 })
 export class WbsHierarchyTableComponent implements OnInit, OnDestroy, AfterViewChecked {
   static readonly constRouter = 'WBS Type';
@@ -57,8 +63,8 @@ export class WbsHierarchyTableComponent implements OnInit, OnDestroy, AfterViewC
   private focusHelper = new FocusHelper();
   public emptyStateData: EmptyStateData;
   public tableGetRowInfo: TableGetRowInfo;
-  public initialSortFieldName = "";
-  public activateColumnFieldName = "";
+  public initialSortFieldName = '';
+  public activateColumnFieldName = '';
   public findState: FindState;
   wbsHierarchiesLoaded: boolean = false;
   wbsHierarchiesLoadFailed: boolean = false;
@@ -95,19 +101,19 @@ export class WbsHierarchyTableComponent implements OnInit, OnDestroy, AfterViewC
   }
 
   setupWbsLoadSave() {
-    this.wbsLoadSave.wbsHierarchiesLoadFailed$.pipe(takeUntil(this.unsubscribe)).subscribe(error => {
+    this.wbsLoadSave.wbsHierarchiesLoadFailed$.pipe(takeUntil(this.unsubscribe)).subscribe((error) => {
       if (error) {
         this.loadFailed(error);
       }
     });
 
-    this.wbsLoadSave.wbsHierarchyDeleteFailed$.pipe(takeUntil(this.unsubscribe)).subscribe(error => {
+    this.wbsLoadSave.wbsHierarchyDeleteFailed$.pipe(takeUntil(this.unsubscribe)).subscribe((error) => {
       if (error) {
         this.deleteFailed(this.wbsHierarchyToDelete, error);
       }
     });
 
-    this.wbsLoadSave.wbsHierarchyDeleted$.pipe(takeUntil(this.unsubscribe)).subscribe(id => {
+    this.wbsLoadSave.wbsHierarchyDeleted$.pipe(takeUntil(this.unsubscribe)).subscribe((id) => {
       if (id) {
         this.deleteSucceeded(this.wbsHierarchyToDelete);
       }
@@ -116,21 +122,25 @@ export class WbsHierarchyTableComponent implements OnInit, OnDestroy, AfterViewC
     // deal with success or failure on update
     this.wbsLoadSave.wbsHierarchyUpdated$.pipe(takeUntil(this.unsubscribe)).subscribe((update) => {
       if (update) {
-        const fieldName = FieldPath.nameof<WbsHierarchy>("isOnline");
+        const fieldName = FieldPath.nameof<WbsHierarchy>('isOnline');
         const patchItemOnline = update.patch.getReplacePatchItemByFieldName(fieldName);
-        const wbsHierarchy = this.allWbsHierarchies.find(wh => wh.id == update.wbsHierarchy.id);
+        const wbsHierarchy = this.allWbsHierarchies.find((wh) => wh.id == update.wbsHierarchy.id);
         // be sure this firing is the data and change we want
         if (patchItemOnline && wbsHierarchy) {
           update.wbsHierarchy.isOnline = patchItemOnline.value;
 
-          const translocoKey = "libraries.systemLevelTables.snackBar." + (wbsHierarchy.isOnline ? "successfullySetToOnline" : "successfullySetToOffline");
+          const translocoKey =
+            'libraries.systemLevelTables.snackBar.' +
+            (wbsHierarchy.isOnline ? 'successfullySetToOnline' : 'successfullySetToOffline');
           this.showSnackbar(this.translation.translate(translocoKey));
         }
       }
     });
   }
 
-  wbsHierarchyGetRowToggleInfo = (item: WbsHierarchy): { hideToggle: boolean; disableToggle: boolean; toggleIsOn: boolean; } => {
+  wbsHierarchyGetRowToggleInfo = (
+    item: WbsHierarchy
+  ): { hideToggle: boolean; disableToggle: boolean; toggleIsOn: boolean } => {
     const info = { hideToggle: false, disableToggle: false, toggleIsOn: false };
 
     if (item.isOnline) {
@@ -150,7 +160,7 @@ export class WbsHierarchyTableComponent implements OnInit, OnDestroy, AfterViewC
     };
 
     findState.getFindStartAt = () => {
-      if ( ! this.selectedWbsHierarchy) {
+      if (!this.selectedWbsHierarchy) {
         return undefined;
       }
 
@@ -159,8 +169,8 @@ export class WbsHierarchyTableComponent implements OnInit, OnDestroy, AfterViewC
     };
 
     findState.getCellTextAt = (rowIndex: number, columnIndex: number) => {
-      if ( ! this.allWbsHierarchies[rowIndex]) {
-        return "";
+      if (!this.allWbsHierarchies[rowIndex]) {
+        return '';
       }
 
       return this.allWbsHierarchies[rowIndex].name;
@@ -172,15 +182,18 @@ export class WbsHierarchyTableComponent implements OnInit, OnDestroy, AfterViewC
   }
 
   ngOnInit() {
-    this.wbsLoadSave.getBareWbsHierarchies().pipe(takeUntil(this.unsubscribe)).subscribe(wbsHierarchies => {
-      if (wbsHierarchies) {
-        this.getAllSucceeded (wbsHierarchies);
-      }
-    });
+    this.wbsLoadSave
+      .getBareWbsHierarchies()
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((wbsHierarchies) => {
+        if (wbsHierarchies) {
+          this.getAllSucceeded(wbsHierarchies);
+        }
+      });
   }
 
   getAllSucceeded(wbsHierarchies: WbsHierarchy[]) {
-    this.allWbsHierarchies = wbsHierarchies.filter(wt => wt.wbsTypeClient === WbsTypeClients.system);
+    this.allWbsHierarchies = wbsHierarchies.filter((wt) => wt.wbsTypeClient === WbsTypeClients.system);
     // for some reason, Tim wants no row selected when we first open the page
     this.selectedWbsHierarchy = undefined; //this.allWbsHierarchies[0];
     this.wbsHierarchiesLoaded = true;
@@ -198,26 +211,26 @@ export class WbsHierarchyTableComponent implements OnInit, OnDestroy, AfterViewC
   initializeEmptyState(error?: HttpErrorResponse) {
     this.emptyStateData = new EmptyStateData();
     if (this.wbsHierarchiesLoadFailed) {
-      this.emptyStateData.title = this.translate("emptyStateLoadErrorTitle");
-      let errorText = "";
+      this.emptyStateData.title = this.translate('emptyStateLoadErrorTitle');
+      let errorText = '';
       if (error) {
-        if (typeof (error.error) == "string") {
+        if (typeof error.error == 'string') {
           errorText = error.error;
-        } else if (typeof(error.status) == "number" && error.status != 0) {
+        } else if (typeof error.status == 'number' && error.status != 0) {
           errorText = error.status.toString();
         } else {
           errorText = error.statusText;
         }
       }
-      this.emptyStateData.innerText = this.translate("emptyStateLoadErrorText", { errorText: errorText });
-      this.emptyStateData.icon = "sad-faces.svg";
+      this.emptyStateData.innerText = this.translate('emptyStateLoadErrorText', { errorText: errorText });
+      this.emptyStateData.icon = 'sad-faces.svg';
     } else if (this.wbsHierarchiesLoaded) {
-      this.emptyStateData.icon = "empty-cl-item-asm.svg";
-      this.emptyStateData.title = this.translate("emptyStateNoRowsTitle");
-      this.emptyStateData.innerText = this.translate("emptyStateNoRowsText");
+      this.emptyStateData.icon = 'empty-cl-item-asm.svg';
+      this.emptyStateData.title = this.translate('emptyStateNoRowsTitle');
+      this.emptyStateData.innerText = this.translate('emptyStateNoRowsText');
     } else {
-      this.emptyStateData.title = this.translate("emptyStateLoadingTitle");
-      this.emptyStateData.innerText = this.translate("emptyStateLoadingText");
+      this.emptyStateData.title = this.translate('emptyStateLoadingTitle');
+      this.emptyStateData.innerText = this.translate('emptyStateLoadingText');
       this.emptyStateData.icon = EmptyStateData.noIcon;
     }
   }
@@ -235,13 +248,13 @@ export class WbsHierarchyTableComponent implements OnInit, OnDestroy, AfterViewC
   }
 
   translate(key: string, optionalParams?: object): string {
-    return this.translation.translate("wbsHierarchies." + key, optionalParams);
+    return this.translation.translate('wbsHierarchies.' + key, optionalParams);
   }
 
   setupTitleBarItem() {
-    const title = this.translation.translate("wbsHierarchies.title");
+    const title = this.translation.translate('wbsHierarchies.title');
     this.titleBarService.titleBarMode = TitleBarMode.Name;
-    this.titleBarService.setTitleBarItem({name: title, id: ""});
+    this.titleBarService.setTitleBarItem({ name: title, id: '' });
   }
 
   languageChanged() {
@@ -262,7 +275,7 @@ export class WbsHierarchyTableComponent implements OnInit, OnDestroy, AfterViewC
   }
 
   changeOnlineSettings(wbsHierarchy: WbsHierarchy, newValue: boolean) {
-    const fieldName = FieldPath.nameof<WbsHierarchy>("isOnline");
+    const fieldName = FieldPath.nameof<WbsHierarchy>('isOnline');
     const patch = new JsonPatch();
     patch.replace(fieldName, newValue);
 
@@ -293,8 +306,8 @@ export class WbsHierarchyTableComponent implements OnInit, OnDestroy, AfterViewC
     }
   }
 
-  invokeCommandOnRow(event: { row: WbsHierarchy, menuItem: string }) {
-    if ( ! event || ! event.row) {
+  invokeCommandOnRow(event: { row: WbsHierarchy; menuItem: string }) {
+    if (!event || !event.row) {
       return;
     }
 
@@ -333,19 +346,39 @@ export class WbsHierarchyTableComponent implements OnInit, OnDestroy, AfterViewC
   }
 
   deleteFailed(wbsHierarchy: WbsHierarchy, error: any) {
-    console.log("delete failed on " + wbsHierarchy.id + ":  " + JSON.stringify(error));
+    console.log('delete failed on ' + wbsHierarchy.id + ':  ' + JSON.stringify(error));
     this.wbsLoadSave.clearDeleteWbsHierarchyFailed();
   }
 
   createColumnInfos() {
     this.wbsHierarchyColumnInfos = [
-      this.createColumnInfo(FieldPath.nameof<WbsHierarchy>("name"), this.translate("wbsHierarchyHeader.name"), 60, DataType.String),
-      this.createColumnInfo(FieldPath.nameof<WbsHierarchy>("createdBy"), this.translate("wbsHierarchyHeader.createdBy"), 60, DataType.String),
-      this.createColumnInfo(FieldPath.nameof<WbsHierarchy>("lastModified"), this.translate("wbsHierarchyHeader.dateModified"), 30, DataType.Date),
-      this.createColumnInfo(FieldPath.nameof<WbsHierarchy>("isOnline"), this.translate("wbsHierarchyHeader.isOnline"), 10, DataType.Boolean),
+      this.createColumnInfo(
+        FieldPath.nameof<WbsHierarchy>('name'),
+        this.translate('wbsHierarchyHeader.name'),
+        60,
+        DataType.String
+      ),
+      this.createColumnInfo(
+        FieldPath.nameof<WbsHierarchy>('createdBy'),
+        this.translate('wbsHierarchyHeader.createdBy'),
+        60,
+        DataType.String
+      ),
+      this.createColumnInfo(
+        FieldPath.nameof<WbsHierarchy>('lastModified'),
+        this.translate('wbsHierarchyHeader.dateModified'),
+        30,
+        DataType.Date
+      ),
+      this.createColumnInfo(
+        FieldPath.nameof<WbsHierarchy>('isOnline'),
+        this.translate('wbsHierarchyHeader.isOnline'),
+        10,
+        DataType.Boolean
+      ),
     ];
 
-    this.activateColumnFieldName = FieldPath.nameof<WbsHierarchy>("isOnline");
+    this.activateColumnFieldName = FieldPath.nameof<WbsHierarchy>('isOnline');
 
     this.initialSortFieldName = this.wbsHierarchyColumnInfos[0].fieldName;
   }
@@ -357,7 +390,7 @@ export class WbsHierarchyTableComponent implements OnInit, OnDestroy, AfterViewC
     dataType: DataType,
     maxLength?: number
   ): SimpleColumnInfo {
-    const align = dataType === DataType.Number ? "right" : "left";
+    const align = dataType === DataType.Number ? 'right' : 'left';
     const columnInfo = new SimpleColumnInfo(fieldName, label, dataType, width, align);
 
     columnInfo.label = label;
@@ -369,9 +402,9 @@ export class WbsHierarchyTableComponent implements OnInit, OnDestroy, AfterViewC
     this.router.navigate([path]);
   }
 
-  onRowClick(event: {row: WbsHierarchy, textInputFieldName: string} ) {
+  onRowClick(event: { row: WbsHierarchy; textInputFieldName: string }) {
     this.selectedWbsHierarchy = event.row;
-    this.navigateTo("wbs/edit/" + this.selectedWbsHierarchy.id);
+    this.navigateTo('wbs/edit/' + this.selectedWbsHierarchy.id);
   }
 
   onNonRowClick() {
@@ -379,16 +412,19 @@ export class WbsHierarchyTableComponent implements OnInit, OnDestroy, AfterViewC
   }
 
   createWbsHierarchy() {
-    this.navigateTo("wbs/create");
+    this.navigateTo('wbs/create');
   }
 
   setBreadcrumbs() {
     this.breadcrumbItems.clear();
     this.breadcrumbItems.push(
-      BreadcrumbItem.createRouteItem(this.translation.translate("wbsHierarchies.breadcrumbTitle"), "/libraries/system-tables")
+      BreadcrumbItem.createRouteItem(
+        this.translation.translate('wbsHierarchies.breadcrumbTitle'),
+        '/libraries/system-tables'
+      )
     );
     this.breadcrumbItems.push(
-      BreadcrumbItem.createLabelItem(this.translation.translate("wbsHierarchies.breadcrumbTableName"))
+      BreadcrumbItem.createLabelItem(this.translation.translate('wbsHierarchies.breadcrumbTableName'))
     );
   }
 
@@ -412,19 +448,24 @@ export class WbsHierarchyTableComponent implements OnInit, OnDestroy, AfterViewC
   }
 
   promptForDelete(wbsHierarchy: WbsHierarchy) {
-    this.costLibraryService.checkWbsTypeIsInUse(wbsHierarchy.id).subscribe((inUse) => {
-      if (inUse) {
-        this.showCantDeleteModal();
-      } else {
-        this.showDeletePopup(wbsHierarchy);
+    this.costLibraryService.checkWbsTypeIsInUse(wbsHierarchy.id).subscribe(
+      (inUse) => {
+        if (inUse) {
+          this.showCantDeleteModal();
+        } else {
+          this.showDeletePopup(wbsHierarchy);
+        }
+      },
+      (error) => {
+        // handle errors - show snackbar
+        if (error) {
+          this.showSnackbar(
+            this.translation.translate('errorMessageForServiceFailures.delete'),
+            SnackbarEntryMessageType.Error
+          );
+        }
       }
-    },
-    (error) => {
-      // handle errors - show snackbar
-      if (error) {
-        this.showSnackbar(this.translation.translate('errorMessageForServiceFailures.delete'), SnackbarEntryMessageType.Error);
-      }
-    });
+    );
   }
 
   deleteWbsConfirmCancel() {
@@ -437,8 +478,8 @@ export class WbsHierarchyTableComponent implements OnInit, OnDestroy, AfterViewC
       data.modalClass = 'modal-lg';
       data.width = '560px';
 
-      data.title = this.translation.translate("libraries.systemLevelTables.modalPopup." + titleKey);
-      data.paragraphs = [this.translation.translate("libraries.systemLevelTables.modalPopup." + paragraphKey)];
+      data.title = this.translation.translate('libraries.systemLevelTables.modalPopup.' + titleKey);
+      data.paragraphs = [this.translation.translate('libraries.systemLevelTables.modalPopup.' + paragraphKey)];
 
       data.okText = this.translation.translate('ok');
 
@@ -447,19 +488,21 @@ export class WbsHierarchyTableComponent implements OnInit, OnDestroy, AfterViewC
     }
   }
 
-
   showCantDeleteModal() {
-    this.showOkModal(this.wbsTypeCantDeleteModal, "cantDeleteWbsTitle", "cantDeleteWbsDescription");
+    this.showOkModal(this.wbsTypeCantDeleteModal, 'cantDeleteWbsTitle', 'cantDeleteWbsDescription');
   }
 
   showCantDeleteDefaultWbsTypeModal() {
-    this.showOkModal(this.wbsTypeCantDeleteModal, "cantDeleteDefaultWbsTypeTitle", "cantDeleteDefaultWbsTypeDescription");
+    this.showOkModal(
+      this.wbsTypeCantDeleteModal,
+      'cantDeleteDefaultWbsTypeTitle',
+      'cantDeleteDefaultWbsTypeDescription'
+    );
   }
 
   showCantChangeOnlineModal() {
-    this.showOkModal(this.wbsTypeCantChangeOnlineModal, "cantChangeWbsOfflineTitle", "cantChangeWbsOfflineDescription");
+    this.showOkModal(this.wbsTypeCantChangeOnlineModal, 'cantChangeWbsOfflineTitle', 'cantChangeWbsOfflineDescription');
   }
-
 
   showDeleteConfirmModalData() {
     if (this.wbsTypeDeleteConfirmModal) {
@@ -471,10 +514,10 @@ export class WbsHierarchyTableComponent implements OnInit, OnDestroy, AfterViewC
         this.translation.translate('libraries.systemLevelTables.modalPopup.deleteWbsConfirmationDescription'),
       ];
 
-      const keywordToType = this.translation.translate("libraries.systemLevelTables.modalPopup.keywordToType");
+      const keywordToType = this.translation.translate('libraries.systemLevelTables.modalPopup.keywordToType');
       data.confirmText = keywordToType;
       data.inputLabel = this.translation.translate('libraries.systemLevelTables.modalPopup.deleteText', {
-        keywordToType: keywordToType
+        keywordToType: keywordToType,
       });
 
       data.cancelText = this.translation.translate('cancel');
@@ -498,5 +541,4 @@ export class WbsHierarchyTableComponent implements OnInit, OnDestroy, AfterViewC
   ) {
     this.snackbarService.show(WbsHierarchyTableComponent.constRouter, messageType, messageId, actionType);
   }
-
 }

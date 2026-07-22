@@ -6,7 +6,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ConduitSettingsElevationTagComponent } from './conduit-settings-elevation-tag.component';
 import { GlobalConstants } from '../../../../../../../constants/global-constants';
 import { FormsModule } from '@angular/forms';
-import { ANNOTATION_SETTINGS_FACADE_TOKEN } from "../../../../../../../../../../data-access/src/lib/domain/facades-models/annotation-settings-facade-interface";
+import { ANNOTATION_SETTINGS_FACADE_TOKEN } from '../../../../../../../../../../data-access/src/lib/domain/facades-models/annotation-settings-facade-interface';
 import { Annotation, DisplayUnit } from '../../../../../../../models/annotation-settings';
 import { of } from 'rxjs';
 import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
@@ -21,11 +21,21 @@ import { MockComponent } from 'ng-mocks';
 describe('ConduitSettingsElevationTagComponent', () => {
   let component: ConduitSettingsElevationTagComponent;
   let fixture: ComponentFixture<ConduitSettingsElevationTagComponent>;
-  let xmlAnnotation = new Annotation(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME, GlobalConstants.ELEVATION_ANNOTATION_NAME, '2022');
-  let conduitSettingsElevationDataSelection = new Annotation(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME, GlobalConstants.ELEVATION_ANNOTATION_NAME, '2022');
+  let xmlAnnotation = new Annotation(
+    GlobalConstants.CONDUIT_SETTINGS_TAB_NAME,
+    GlobalConstants.ELEVATION_ANNOTATION_NAME,
+    '2022'
+  );
+  let conduitSettingsElevationDataSelection = new Annotation(
+    GlobalConstants.CONDUIT_SETTINGS_TAB_NAME,
+    GlobalConstants.ELEVATION_ANNOTATION_NAME,
+    '2022'
+  );
 
   const mockAnnotationSettingsFacade = {
-    getRevitInformationFromStore : jest.fn().mockReturnValue(of({ revitDisplayUnit: DisplayUnit.Metric, revitVersion: '2022'})),
+    getRevitInformationFromStore: jest
+      .fn()
+      .mockReturnValue(of({ revitDisplayUnit: DisplayUnit.Metric, revitVersion: '2022' })),
     getTagDataFromLocalStorageByTagName: jest.fn().mockReturnValue(conduitSettingsElevationDataSelection),
     getOccurrencePropertyByName: jest.fn().mockReturnValue(true),
     getPropertiesPropertyByName: jest.fn().mockReturnValue(true),
@@ -46,17 +56,15 @@ describe('ConduitSettingsElevationTagComponent', () => {
       declarations: [
         ConduitSettingsElevationTagComponent,
         MockComponent(SysqueDropdownOptionsLineComponent),
-        MockComponent(SysqueNumberBoxOptionsLineComponent), 
+        MockComponent(SysqueNumberBoxOptionsLineComponent),
         MockComponent(SysqueRadioButtonOptionsLineComponent),
         MockComponent(SysqueCheckboxOptionsLineComponent),
-        MockComponent(SysqueLocationOptionsLineComponent)
+        MockComponent(SysqueLocationOptionsLineComponent),
       ],
-      imports: [
-        CommonModule,
-        FormsModule
-      ],
-      providers: [{ provide: ANNOTATION_SETTINGS_FACADE_TOKEN, useValue: mockAnnotationSettingsFacade },
-        provideZoneChangeDetection()
+      imports: [CommonModule, FormsModule],
+      providers: [
+        { provide: ANNOTATION_SETTINGS_FACADE_TOKEN, useValue: mockAnnotationSettingsFacade },
+        provideZoneChangeDetection(),
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
@@ -79,7 +87,7 @@ describe('ConduitSettingsElevationTagComponent', () => {
   });
 
   it('should have a value location placeholder', () => {
-    expect(component.locationPlaceholder).toBe("");
+    expect(component.locationPlaceholder).toBe('');
   });
 
   it('should have a value occurrence label', () => {
@@ -113,7 +121,7 @@ describe('ConduitSettingsElevationTagComponent', () => {
   it('should have a value offsetItems', () => {
     expect(component.offsetItems).toEqual([
       { label: GlobalConstants.X_OFFSET, value: 0, isMetric: true },
-      { label: GlobalConstants.Y_OFFSET, value: 0, isMetric: true }
+      { label: GlobalConstants.Y_OFFSET, value: 0, isMetric: true },
     ]);
   });
 
@@ -133,9 +141,7 @@ describe('ConduitSettingsElevationTagComponent', () => {
   });
 
   it('should have a value ignoreStraightsItems', () => {
-    expect(component.ignoreStraightsItems).toEqual([
-      { label: '', value: 0, isMetric: true, minValue: 0 }
-    ]);
+    expect(component.ignoreStraightsItems).toEqual([{ label: '', value: 0, isMetric: true, minValue: 0 }]);
   });
 
   it('should have a value cableTrayElevationDataSelection', () => {
@@ -237,7 +243,7 @@ describe('ConduitSettingsElevationTagComponent', () => {
     jest.spyOn(mockAnnotationSettingsFacade, 'setOffsetValueToStorage');
 
     // Act
-    component.onOffsetValueChanged({label: 'test', value: 1});
+    component.onOffsetValueChanged({ label: 'test', value: 1 });
 
     // Assert
     expect(mockAnnotationSettingsFacade.setOffsetValueToStorage).toHaveBeenCalled();
@@ -270,7 +276,7 @@ describe('ConduitSettingsElevationTagComponent', () => {
     jest.spyOn(mockAnnotationSettingsFacade, 'setIgnoreStraightsValueToStorage');
 
     // Act
-    component.onIgnoreStraightValueChanged({label: 'test', value: 1});
+    component.onIgnoreStraightValueChanged({ label: 'test', value: 1 });
 
     // Assert
     expect(mockAnnotationSettingsFacade.setIgnoreStraightsValueToStorage).toHaveBeenCalled();

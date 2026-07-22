@@ -12,7 +12,7 @@ import { Distributor } from '@hcworkspace/shared/content/distributor/management/
   selector: 'mep-price-settings',
   templateUrl: './price-settings.component.html',
   styleUrls: ['./price-settings.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class PriceSettingsComponent implements OnInit, OnDestroy {
   gridOptions: MEPGridOptions;

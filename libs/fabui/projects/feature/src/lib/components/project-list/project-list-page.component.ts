@@ -129,7 +129,7 @@ export class ProjectListPageComponent {
       const sortField = params.get('sort');
       const sortOrder = params.get('order');
 
-      const nextViewMode = this.isViewMode(viewMode) ? viewMode : storedState?.viewMode ?? 'grid';
+      const nextViewMode = this.isViewMode(viewMode) ? viewMode : (storedState?.viewMode ?? 'grid');
       if (this.viewMode() !== nextViewMode) {
         this.viewMode.set(nextViewMode);
       }
@@ -139,7 +139,7 @@ export class ProjectListPageComponent {
       }
 
       const rawTags = params.get('tags');
-      const tags = rawTags !== null ? this.parseSearchTags(rawTags) : storedState?.searchTags ?? [];
+      const tags = rawTags !== null ? this.parseSearchTags(rawTags) : (storedState?.searchTags ?? []);
       if (!this.arraysEqual(this.searchTags(), tags)) {
         this.searchTags.set(tags);
       }
@@ -154,17 +154,17 @@ export class ProjectListPageComponent {
       const nextSearchFields =
         searchFields !== null
           ? this.parseSearchFields(searchFields)
-          : storedState?.searchFields ?? [...this.defaultSearchFields];
+          : (storedState?.searchFields ?? [...this.defaultSearchFields]);
       if (!this.arraysEqual(this.searchFields(), nextSearchFields)) {
         this.searchFields.set(nextSearchFields);
       }
 
-      const nextSortField = this.isSortField(sortField) ? sortField : storedState?.sortField ?? 'name';
+      const nextSortField = this.isSortField(sortField) ? sortField : (storedState?.sortField ?? 'name');
       if (this.sortField() !== nextSortField) {
         this.sortField.set(nextSortField);
       }
 
-      const nextSortOrder = this.isSortOrder(sortOrder) ? sortOrder : storedState?.sortOrder ?? 'asc';
+      const nextSortOrder = this.isSortOrder(sortOrder) ? sortOrder : (storedState?.sortOrder ?? 'asc');
       if (this.sortOrder() !== nextSortOrder) {
         this.sortOrder.set(nextSortOrder);
       }

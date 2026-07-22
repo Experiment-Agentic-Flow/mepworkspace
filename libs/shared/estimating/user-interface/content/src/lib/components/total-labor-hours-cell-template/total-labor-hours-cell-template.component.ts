@@ -20,7 +20,8 @@ import { SharedEstimatingUserInterfaceDirectivesModule } from '@hcworkspace/shar
         [minFractionDigits]="3"
         [maxFractionDigits]="3"
         [extensions]="extensionMethods"
-        [showTooltip]="false",
+        [showTooltip]="false"
+        ,
         mepTimeFormattedTooltip
         [cellValue]="cell.value"
         [useUnit]="false"
@@ -34,5 +35,4 @@ import { SharedEstimatingUserInterfaceDirectivesModule } from '@hcworkspace/shar
 })
 export class TotalLaborHoursCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;
-
 }

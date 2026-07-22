@@ -14,7 +14,7 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 describe('TakeoffAuditTrailGridConfig', () => {
-  const featureFlagsApi = MockService(FeatureFlagsApi,{
+  const featureFlagsApi = MockService(FeatureFlagsApi, {
     getFlagStatus: () => signal(false),
   });
   const catalogNaMechanical: CatalogTranslated[] = [
@@ -49,8 +49,8 @@ describe('TakeoffAuditTrailGridConfig', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [

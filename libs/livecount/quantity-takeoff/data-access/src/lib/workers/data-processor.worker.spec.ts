@@ -5,9 +5,14 @@ import {
   ProcessConnectFileDataRequest,
   ProjectFieldsRequest,
   DataProcessorMessage,
+  ConnectFileDataProcessingRequest,
 } from '../models/data-processor';
 import { Model3D } from '@hcworkspace/livecount/models/model';
-import { ArchitecturalItemTypes, ConnectFilePsetDefinition, OriginType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import {
+  ArchitecturalItemTypes,
+  ConnectFilePsetDefinition,
+  OriginType,
+} from '@hcworkspace/livecount/quantity-takeoff/model';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 
 // Mock the entire worker file so we can control `self` and its interactions
@@ -124,6 +129,7 @@ describe('Data Processor Worker', () => {
         loadManualTakeoffData: jest.fn().mockImplementation(() => {
           return Promise.resolve(mockManualTakeoffData);
         }),
+        loadCustomPropertiesData: jest.fn().mockResolvedValue([]),
         saveEstimateItems: jest.fn().mockImplementation((id) => {
           if (id === 'process-error-id') {
             return Promise.resolve(false);
@@ -583,6 +589,7 @@ describe('Data Processor Worker', () => {
           uploadedAt: '',
         },
         versions: [],
+        newestAvailableVersion: null
       },
     ];
 
@@ -629,6 +636,7 @@ describe('Data Processor Worker', () => {
             uploadedAt: '',
           },
           versions: [],
+          newestAvailableVersion: null
         },
         {
           id: 'model2',
@@ -646,6 +654,7 @@ describe('Data Processor Worker', () => {
             uploadedAt: '',
           },
           versions: [],
+          newestAvailableVersion: null
         },
       ];
 
@@ -832,6 +841,7 @@ describe('Data Processor Worker', () => {
         isMetricJob: false,
         estimateId: 'test-estimate-id',
         estimateIndustry: Industry.GeneralConstruction,
+        estimateCustomProperties: [],
       };
 
       // Process the message
@@ -854,12 +864,13 @@ describe('Data Processor Worker', () => {
 
     it('should handle empty connectFilesData or modelsList gracefully', async () => {
       const requestId = 'process-data-empty';
-      const request: ProcessConnectFileDataRequest = {
+      const request = {
         estimateId: 'test-estimate-id',
         modelsList: [],
         isMetricJob: false,
         estimateIndustry: Industry.Electrical,
-      };
+        estimateCustomProperties: [],
+      } as ProcessConnectFileDataRequest;
 
       await simulateWorkerMessage({
         type: DataProcessorMessageType.ProcessConnectFileData,
@@ -900,6 +911,7 @@ describe('Data Processor Worker', () => {
             uploadedAt: '',
           },
           versions: [],
+          newestAvailableVersion: null
         },
       ];
 
@@ -908,6 +920,7 @@ describe('Data Processor Worker', () => {
         isMetricJob: false,
         estimateId: 'test-estimate-id',
         estimateIndustry: Industry.Electrical,
+        estimateCustomProperties: [],
       };
 
       await simulateWorkerMessage({
@@ -964,11 +977,13 @@ describe('Data Processor Worker', () => {
               uploadedAt: '',
             },
             versions: [],
+            newestAvailableVersion: null
           },
         ],
         isMetricJob: false,
         estimateId: 'test-estimate-id',
         estimateIndustry: Industry.Electrical,
+        estimateCustomProperties: [],
       };
 
       await simulateWorkerMessage({
@@ -1008,6 +1023,7 @@ describe('Data Processor Worker', () => {
             uploadedAt: '',
           },
           versions: [],
+          newestAvailableVersion: null
         },
       ];
 
@@ -1070,6 +1086,7 @@ describe('Data Processor Worker', () => {
         isMetricJob: false,
         estimateId: 'test-estimate-id',
         estimateIndustry: Industry.Electrical,
+        estimateCustomProperties: [],
       };
 
       const segregateSpy = jest.spyOn(ConnectFileProcessor.prototype, 'segregateItemsByParentId');
@@ -1129,6 +1146,7 @@ describe('Data Processor Worker', () => {
             uploadedAt: '',
           },
           versions: [],
+          newestAvailableVersion: null
         },
       ];
 
@@ -1190,6 +1208,7 @@ describe('Data Processor Worker', () => {
         isMetricJob: false,
         estimateId: 'test-estimate-id',
         estimateIndustry: Industry.Electrical,
+        estimateCustomProperties: [],
       };
 
       await simulateWorkerMessage({
@@ -1234,6 +1253,7 @@ describe('Data Processor Worker', () => {
             uploadedAt: '',
           },
           versions: [],
+          newestAvailableVersion: null
         },
       ];
 
@@ -1274,6 +1294,7 @@ describe('Data Processor Worker', () => {
         isMetricJob: false,
         estimateId: 'test-estimate-id',
         estimateIndustry: Industry.Electrical,
+        estimateCustomProperties: [],
       };
 
       await simulateWorkerMessage({
@@ -1342,6 +1363,7 @@ describe('Data Processor Worker', () => {
         isMetricJob: false,
         estimateId: 'test-estimate-id',
         estimateIndustry: Industry.Electrical,
+        estimateCustomProperties: [],
       };
 
       await simulateWorkerMessage({
@@ -1388,6 +1410,7 @@ describe('Data Processor Worker', () => {
         isMetricJob: false,
         estimateId: 'test-estimate-id',
         estimateIndustry: Industry.Electrical,
+        estimateCustomProperties: [],
       };
 
       await simulateWorkerMessage({
@@ -1442,6 +1465,7 @@ describe('Data Processor Worker', () => {
         isMetricJob: false,
         estimateId: 'test-estimate-id',
         estimateIndustry: Industry.Electrical,
+        estimateCustomProperties: [],
       };
 
       await simulateWorkerMessage({
@@ -1486,6 +1510,7 @@ describe('Data Processor Worker', () => {
             uploadedAt: '',
           },
           versions: [],
+          newestAvailableVersion: null
         },
       ];
 
@@ -1497,6 +1522,7 @@ describe('Data Processor Worker', () => {
         isMetricJob: false,
         estimateId: 'test-estimate-id',
         estimateIndustry: Industry.Electrical,
+        estimateCustomProperties: [],
       };
 
       await simulateWorkerMessage({
@@ -1531,6 +1557,7 @@ describe('Data Processor Worker', () => {
         isMetricJob: false,
         estimateId: 'process-error-id',
         estimateIndustry: Industry.Electrical,
+        estimateCustomProperties: [],
       };
       await simulateWorkerMessage({
         type: DataProcessorMessageType.ProcessConnectFileData,
@@ -1554,6 +1581,7 @@ describe('Data Processor Worker', () => {
         isMetricJob: false,
         estimateId: 'process-error-id',
         estimateIndustry: Industry.Electrical,
+        estimateCustomProperties: [],
       };
       await simulateWorkerMessage({
         type: DataProcessorMessageType.ProcessConnectFileData,
@@ -1577,6 +1605,7 @@ describe('Data Processor Worker', () => {
         isMetricJob: false,
         estimateId: 'test-estimate-id',
         estimateIndustry: Industry.Electrical,
+        estimateCustomProperties: [],
       };
 
       // Mock console.error to prevent the error from showing in test output
@@ -1645,6 +1674,7 @@ describe('Data Processor Worker', () => {
         isMetricJob: false,
         estimateId: 'test-estimate-id',
         estimateIndustry: Industry.Electrical,
+        estimateCustomProperties: [],
       };
 
       await simulateWorkerMessage({
@@ -1694,6 +1724,7 @@ describe('Data Processor Worker', () => {
         isMetricJob: false,
         estimateId: 'test-estimate-id',
         estimateIndustry: Industry.Electrical,
+        estimateCustomProperties: [],
       };
 
       await simulateWorkerMessage({
@@ -1759,6 +1790,7 @@ describe('Data Processor Worker', () => {
         isMetricJob: false,
         estimateId: 'test-estimate-id',
         estimateIndustry: Industry.Electrical,
+        estimateCustomProperties: [],
       };
 
       await simulateWorkerMessage({
@@ -1864,6 +1896,7 @@ describe('Data Processor Worker', () => {
             uploadedAt: '',
           },
           versions: [],
+          newestAvailableVersion: null
         },
       ];
 
@@ -1895,6 +1928,7 @@ describe('Data Processor Worker', () => {
         isMetricJob: false,
         estimateId: 'test-estimate-id',
         estimateIndustry: Industry.Electrical,
+        estimateCustomProperties: [],
       };
 
       await simulateWorkerMessage({
@@ -1941,6 +1975,7 @@ describe('Data Processor Worker', () => {
         isMetricJob: false,
         estimateId: 'test-estimate-id',
         estimateIndustry: Industry.Electrical,
+        estimateCustomProperties: [],
       };
 
       await simulateWorkerMessage({

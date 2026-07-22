@@ -10,11 +10,11 @@ import { isNumberValid, validateNumberModel } from 'libs/electricaldomain/common
 import { ApplyStateService } from 'libs/electricaldomain/common/data-access/src/lib/services/apply-service';
 
 @Component({
-    selector: 'mep-cable-grouped-cables',
-    imports: [CommonModule, FormsModule, TranslocoDirective],
-    templateUrl: './cable-grouped-cables.component.html',
-    styleUrls: ['./cable-grouped-cables.component.scss'],
-    schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  selector: 'mep-cable-grouped-cables',
+  imports: [CommonModule, FormsModule, TranslocoDirective],
+  templateUrl: './cable-grouped-cables.component.html',
+  styleUrls: ['./cable-grouped-cables.component.scss'],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class CableGroupedCablesComponent implements OnInit {
   static validationGroup = 'GroupedCables';
@@ -26,9 +26,12 @@ export class CableGroupedCablesComponent implements OnInit {
   groupedIsSimulataneousOverload$: Observable<boolean | undefined>;
   groupedIsSimulataneousOverloadOpts$: Observable<BooleanOptions | undefined>;
   isGrpdCablesValid: boolean;
-  isInputEnabledSignal: Signal<boolean>; 
+  isInputEnabledSignal: Signal<boolean>;
 
-  constructor(private cableFacade: CableFacade, private applyService: ApplyStateService) {
+  constructor(
+    private cableFacade: CableFacade,
+    private applyService: ApplyStateService
+  ) {
     this.groupedNoInGroup$ = cableFacade.groupedNoInGroup$;
     this.groupedNoInGroupOpts$ = cableFacade.groupedNoInGroupOpts$;
     this.groupedIsSimulataneousOverload$ = cableFacade.groupedIsLiableToSimLoad$;
@@ -38,17 +41,17 @@ export class CableGroupedCablesComponent implements OnInit {
   }
 
   ngOnInit() {
-      const noInGroupWithOptions = this.cableFacade.noInGroupWithOptionsSignal();
+    const noInGroupWithOptions = this.cableFacade.noInGroupWithOptionsSignal();
 
-      if(noInGroupWithOptions.options){
-        const isValid = this.checkNoInGroupValid(noInGroupWithOptions.value, noInGroupWithOptions.options);
- 
-        this.cableFacade.updateGroupingValidationErrors(
-          isValid,
-          CableGroupedCablesComponent.validationGroup,
-          this.noGroupedCablesInputName
-        );
-      }
+    if (noInGroupWithOptions.options) {
+      const isValid = this.checkNoInGroupValid(noInGroupWithOptions.value, noInGroupWithOptions.options);
+
+      this.cableFacade.updateGroupingValidationErrors(
+        isValid,
+        CableGroupedCablesComponent.validationGroup,
+        this.noGroupedCablesInputName
+      );
+    }
   }
 
   validateNoOfGroupedCablesModel = validateNumberModel;
@@ -59,35 +62,28 @@ export class CableGroupedCablesComponent implements OnInit {
   }
 
   updateNoInGroup(model: NgModel, change: number, opts: NumberOptions): void {
-
     const updatedValue = model.value + change;
-    
-    if (this.checkNoInGroupValid(updatedValue, opts)) {
 
-      this.cableFacade.updateGroupingValidationErrors(
-        true,
-        CableGroupedCablesComponent.validationGroup,
-        model.name
-      );
+    if (this.checkNoInGroupValid(updatedValue, opts)) {
+      this.cableFacade.updateGroupingValidationErrors(true, CableGroupedCablesComponent.validationGroup, model.name);
 
       this.cableFacade.updateNoInGroup(updatedValue);
     }
-    
+
     this.isGrpdCablesValid = true;
   }
-  
+
   onAddGrpdCable(model: NgModel, opts: NumberOptions): void {
     this.updateNoInGroup(model, 1, opts);
   }
-  
+
   onRemoveGrpdCable(model: NgModel, opts: NumberOptions): void {
     this.updateNoInGroup(model, -1, opts);
   }
-  
+
   onNoGrpdCablesEditing(model: NgModel, opts: NumberOptions): void {
- 
     const isNoGrpdCablesValid = this.checkNoInGroupValid(model.value, opts);
- 
+
     this.cableFacade.updateGroupingValidationErrors(
       isNoGrpdCablesValid,
       CableGroupedCablesComponent.validationGroup,
@@ -96,14 +92,13 @@ export class CableGroupedCablesComponent implements OnInit {
   }
 
   onNoGrpdCablesEditComplete(noInGroup: number | null, opts: NumberOptions): void {
- 
     const isNoGrpdCablesValid = this.checkNoInGroupValid(noInGroup, opts);
-    
-    if(this.applyService.mouseOverApplyState) {
+
+    if (this.applyService.mouseOverApplyState) {
       this.applyService.applyAfterChangeState = true;
     }
 
-    if ((noInGroup !== null) && isNoGrpdCablesValid) {
+    if (noInGroup !== null && isNoGrpdCablesValid) {
       this.cableFacade.updateNoInGroup(noInGroup);
     }
   }

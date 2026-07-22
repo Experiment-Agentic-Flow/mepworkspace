@@ -1,4 +1,4 @@
-import { EstimatingEntity } from './estimating-entity'
+import { EstimatingEntity } from './estimating-entity';
 
 export class CostTypeBase extends EstimatingEntity {
   public name: string;

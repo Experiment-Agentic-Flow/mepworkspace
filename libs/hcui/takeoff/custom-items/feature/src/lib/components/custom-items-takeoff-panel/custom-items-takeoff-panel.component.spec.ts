@@ -52,7 +52,7 @@ describe('CustomItemsTakeoffPanelComponent', () => {
       providers: [
         { provide: EstimatesApi, useValue: estimatesApi },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 

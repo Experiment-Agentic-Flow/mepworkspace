@@ -1,4 +1,4 @@
-import { loader } from "./transloco.scope";
+import { loader } from './transloco.scope';
 
 describe('Translation Loader', () => {
   it(`should load the translations`, async () => {

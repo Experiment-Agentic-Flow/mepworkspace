@@ -5,6 +5,7 @@ import {
   ICreateWorkPackageRequest,
   IUpdateWorkPackageRequest,
   IWorkPackage,
+  WorkPackageStatus,
 } from '@hcworkspace/fabui/work-packages/models';
 import { WorkPackagesFacade } from '@hcworkspace/fabui/work-packages/data-access';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
@@ -202,7 +203,7 @@ export class WorkPackageEditorComponent {
         prefix: d.prefix!,
         number: d.number ?? undefined,
         description: d.description ?? undefined,
-        status: d.status ?? 'Draft',
+        status: d.status ?? WorkPackageStatus.draft,
         workshopId: d.workshopId ?? undefined,
         dueDate: d.dueDate ?? undefined,
         vdcDueDate: d.vdcDueDate ?? undefined,

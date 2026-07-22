@@ -28,14 +28,14 @@ describe('AddFittingModeFacade', () => {
   beforeEach(() => {
     serviceMock = {
       InitializeSystemInfo: jest.fn(),
-      InitializeCategoryList: jest.fn()
-    }as unknown as DataInitializerService;
+      InitializeCategoryList: jest.fn(),
+    } as unknown as DataInitializerService;
     TestBed.configureTestingModule({
       providers: [
         AddFittingModeFacade,
         { provide: FittingTreeViewService, useValue: fittingTreeViewServiceMock },
         { provide: LocalStorageService, useValue: localStorageService },
-        { provide: DataInitializerService, useValue: serviceMock }
+        { provide: DataInitializerService, useValue: serviceMock },
       ],
     });
 

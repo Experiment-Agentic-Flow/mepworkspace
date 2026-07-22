@@ -96,8 +96,8 @@ export class CostLibraryItemService extends CrudService {
     for (let i = 0; i < updateEntries.length; i += this.patchItemsMax) {
       const batchEntries = updateEntries.slice(i, i + this.patchItemsMax);
       const batchPatches = Object.fromEntries(batchEntries);
-      const batchPatchItems: { [itemId: string]: JsonPatchItem[]} = {};
-      
+      const batchPatchItems: { [itemId: string]: JsonPatchItem[] } = {};
+
       // the service expects the patch items to be in the format of { itemId: JsonPatchItem[] }, so we need to extract the items from the batchPatches
       Object.keys(batchPatches).forEach((key) => {
         batchPatchItems[key] = batchPatches[key].items;
@@ -107,25 +107,23 @@ export class CostLibraryItemService extends CrudService {
         chunkIndex: batchIndex++,
         chunkSize: batchEntries.length,
         patches: batchPatchItems,
-        errorMessage: null
+        errorMessage: null,
       });
     }
 
     // Create an array of Observables, one for each HTTP batch request
-    const batchRequestObservables: Observable<ItemsPatchChunk>[] = chunks.map(chunk =>
+    const batchRequestObservables: Observable<ItemsPatchChunk>[] = chunks.map((chunk) =>
       this.client.patch<any>(this.apiUri, chunk.patches).pipe(
-        map(_ => {
+        map((_) => {
           // Return a new object representing the successful chunk result
           return { ...chunk, errorMessage: null };
         }),
-        catchError(exception => {
-          console.error(
-            `Batch update (chunk ${chunk.chunkIndex}) failed with exception: `,
-            exception
-          );
+        catchError((exception) => {
+          console.error(`Batch update (chunk ${chunk.chunkIndex}) failed with exception: `, exception);
 
           // exception.error should contain the actual exception message from the backend
-          const errorMessage : string = exception?.error?.toString() || exception?.message?.toString() || 'Batch update failed';
+          const errorMessage: string =
+            exception?.error?.toString() || exception?.message?.toString() || 'Batch update failed';
 
           // Return an Observable of a new object representing the failed chunk result
           return of({ ...chunk, errorMessage });
@@ -138,7 +136,7 @@ export class CostLibraryItemService extends CrudService {
     // mergeMap() subscribes to these Observables, but only up to `concurrencyLimit` at a time.
     // toArray() collects all results (ItemsPatchChunk) once all inner Observables complete.
     return from(batchRequestObservables).pipe(
-      mergeMap(requestObservable => requestObservable, this.concurrencyLimit),
+      mergeMap((requestObservable) => requestObservable, this.concurrencyLimit),
       toArray()
     );
   }
@@ -150,13 +148,17 @@ export class CostLibraryItemService extends CrudService {
   getItemsByLibraryId(libraryId: string): Observable<ItemDto[]> {
     return PaginatedRequestHandler.fetchAllPages({
       fetchPage: (pageNumber, pageSize) => this.getItemsWithPaging(libraryId, pageNumber, pageSize),
-      concurrencyLimit: this.concurrencyLimit
+      concurrencyLimit: this.concurrencyLimit,
     });
   }
 
-  private getItemsWithPaging(libraryId: string, pageNumber: number, pageSize: number): Observable<PageResponse<ItemDto>> {
-    return this.getRequest<PageResponse<ItemDto>>(`library/${libraryId}/?pageSize=${pageSize}&pageNumber=${pageNumber}`);
+  private getItemsWithPaging(
+    libraryId: string,
+    pageNumber: number,
+    pageSize: number
+  ): Observable<PageResponse<ItemDto>> {
+    return this.getRequest<PageResponse<ItemDto>>(
+      `library/${libraryId}/?pageSize=${pageSize}&pageNumber=${pageNumber}`
+    );
   }
 }
-
-

@@ -7,7 +7,7 @@ import { SubContractorsPricingModel } from '@hcworkspace/hcui/closeout/data-acce
   selector: 'mep-finalsubcontractor',
   templateUrl: './finalsubcontractor.component.html',
   styleUrls: ['./finalsubcontractor.component.scss', '../finalmaster/finalmaster.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class FinalsubcontractorComponent implements OnInit {
   @Input() subContractorsPricingModel: SubContractorsPricingModel;

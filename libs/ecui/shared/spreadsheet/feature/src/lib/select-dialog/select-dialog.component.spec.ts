@@ -19,13 +19,11 @@ describe('SelectDialogComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
         SelectDialogComponent,
       ],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 
@@ -37,7 +35,8 @@ describe('SelectDialogComponent', () => {
   });
 
   describe('component creation', () => {
-    it('should create the component', () => { // COVERAGE_ONLY
+    it('should create the component', () => {
+      // COVERAGE_ONLY
       expect(component).toBeTruthy();
     });
   });
@@ -50,12 +49,12 @@ describe('SelectDialogComponent', () => {
         sourceName: 'new',
         itemsSourceList: [{ dropdownName: 'costCenter', dropdownList: [costCenter] }],
         sourceItemCode: 'CODE1',
-        sourceItemDescription: 'desc1'
+        sourceItemDescription: 'desc1',
       };
       const data = {
         sourceInfo,
         translationKeyPath: 'translate',
-        popupMessage: 'msg'
+        popupMessage: 'msg',
       };
 
       component.init(data);
@@ -77,7 +76,7 @@ describe('SelectDialogComponent', () => {
         sourceName: 'new',
         itemsSourceList: [{ dropdownName: 'costCenter', dropdownList: [costCenter] }],
         sourceItemCode: '',
-        sourceItemDescription: ''
+        sourceItemDescription: '',
       };
       const data = { sourceInfo, translationKeyPath: 'translate', popupMessage: 'popup' };
 
@@ -94,7 +93,7 @@ describe('SelectDialogComponent', () => {
         sourceName: 'empty',
         itemsSourceList: [],
         sourceItemCode: 'CODE',
-        sourceItemDescription: 'desc'
+        sourceItemDescription: 'desc',
       };
 
       component.init({ sourceInfo, popupMessage: 'msg' });
@@ -109,7 +108,7 @@ describe('SelectDialogComponent', () => {
         sourceName: 'nodropdown',
         itemsSourceList: [{ dropdownName: 'costCenter', dropdownList: [] }],
         sourceItemCode: 'C',
-        sourceItemDescription: 'D'
+        sourceItemDescription: 'D',
       };
 
       component.init({ sourceInfo, translationKeyPath: 'some.path', popupMessage: 'msg' });
@@ -125,7 +124,7 @@ describe('SelectDialogComponent', () => {
         sourceName: 'nopath',
         itemsSourceList: [{ dropdownName: 'costCenter', dropdownList: [costCenter] }],
         sourceItemCode: 'X',
-        sourceItemDescription: 'Y'
+        sourceItemDescription: 'Y',
       };
 
       component.init({ sourceInfo, popupMessage: 'msg' });

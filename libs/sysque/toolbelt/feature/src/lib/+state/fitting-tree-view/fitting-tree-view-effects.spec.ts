@@ -109,5 +109,5 @@ describe('ToolbeltEffects', () => {
       expect(res).toEqual(GetTreeViewRootDirectorySucces({ response: res.response }));
       expect(spy).toHaveBeenCalledTimes(1);
     });
-  }); 
+  });
 });

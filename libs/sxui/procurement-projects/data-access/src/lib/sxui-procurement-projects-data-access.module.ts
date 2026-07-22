@@ -24,7 +24,7 @@ export class SxuiProcurementProjectsDataAccessModule {
   static forRoot(jobContentsConfig: JobContentsConfig): ModuleWithProviders<SxuiProcurementProjectsDataAccessModule> {
     return {
       ngModule: SxuiProcurementProjectsDataAccessModule,
-      providers: [{provide: JobContentsConfig, useValue: jobContentsConfig}],
+      providers: [{ provide: JobContentsConfig, useValue: jobContentsConfig }],
     };
   }
 }

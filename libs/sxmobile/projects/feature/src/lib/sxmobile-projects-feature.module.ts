@@ -114,7 +114,7 @@ export const projectRoutes: Route[] = [
     PurchaseListPopupContentComponent,
     SelectPurchaseListPopupContentComponent,
     IndustrySwitcherPopupContentComponent,
-    IndustrySwitcherPopupFooterComponent
+    IndustrySwitcherPopupFooterComponent,
   ],
   exports: [ProjectsComponent, PurchaseListsComponent, QuickSearchPopupComponent],
   providers: [

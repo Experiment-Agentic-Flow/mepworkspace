@@ -65,7 +65,8 @@ export class VersionDrawingsEffects {
     this.actions$.pipe(
       ofType(orchestrateCopyAnnotationsCancelRequested),
       switchMap((action) => {
-        return this.versionDrawingsService.orchestrateCopyAnnotationsCancelRequested(action.correlationIds, action.estimateId)
+        return this.versionDrawingsService
+          .orchestrateCopyAnnotationsCancelRequested(action.correlationIds, action.estimateId)
           .pipe(
             map((_) => {
               return orchestrateCopyAnnotationsCancelStarted({ correlationIds: action.correlationIds });
@@ -112,21 +113,20 @@ export class VersionDrawingsEffects {
 
   restoreDrawingVersion$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(restoreDrawingVersion),    
-      withLatestFrom(this.estimatesApi.selectedEstimateId$), 
-      switchMap(([action, selectedEstimateId]) => {      
+      ofType(restoreDrawingVersion),
+      withLatestFrom(this.estimatesApi.selectedEstimateId$),
+      switchMap(([action, selectedEstimateId]) => {
         var restoreDrawingVersionRequest: RestoreDrawingVersionRequest = {
           correlationId: Guid.create().toString(),
           drawingToRestoreId: action.drawingTobeRestoredId,
           currentDrawingId: action.currentDrawingId,
-          estimateId: selectedEstimateId!
-        }
-        return this.versionDrawingsService.restoreDrawingVersion(restoreDrawingVersionRequest)
-          .pipe(
-            map(_ => {
-              return restoreDrawingVersionStarted();
-            }),            
-          );
+          estimateId: selectedEstimateId!,
+        };
+        return this.versionDrawingsService.restoreDrawingVersion(restoreDrawingVersionRequest).pipe(
+          map((_) => {
+            return restoreDrawingVersionStarted();
+          })
+        );
       })
     )
   );
@@ -156,16 +156,20 @@ export class VersionDrawingsEffects {
           })
         );
 
-        const onRestoreDrawingVersionSuccess$ = hub.on<{ correlationId }>('RestoreDrawingVersionWithAnnotationsSuccess').pipe(
-          map((result) => {
-            return restoreDrawingVersionSuccess();
-          })
-        );
+        const onRestoreDrawingVersionSuccess$ = hub
+          .on<{ correlationId }>('RestoreDrawingVersionWithAnnotationsSuccess')
+          .pipe(
+            map((result) => {
+              return restoreDrawingVersionSuccess();
+            })
+          );
 
         const onRestoreDrawingVersionError$ = hub.on<{ correlationId }>('RestoreDrawingVersionError').pipe(
           map((result) => {
             this.toastService.error(
-              this.translocoService.translate('drawingsDataAccess.restoreDrawingVersion.restoreDrawingVersionFailedMessage')
+              this.translocoService.translate(
+                'drawingsDataAccess.restoreDrawingVersion.restoreDrawingVersionFailedMessage'
+              )
             );
             return restoreDrawingVersionErrored();
           })

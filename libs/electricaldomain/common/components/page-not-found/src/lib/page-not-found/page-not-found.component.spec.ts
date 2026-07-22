@@ -10,12 +10,15 @@ describe('PageNotFoundComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [PageNotFoundComponent, TranslocoTestingModule.forRoot({
-        langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }
-      }), RouterModule.forRoot([])],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      imports: [
+        PageNotFoundComponent,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: { availableLangs: ['en'], defaultLang: 'en' },
+        }),
+        RouterModule.forRoot([]),
+      ],
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(PageNotFoundComponent);

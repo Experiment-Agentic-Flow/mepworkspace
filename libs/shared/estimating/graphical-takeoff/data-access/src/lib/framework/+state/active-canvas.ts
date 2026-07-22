@@ -167,9 +167,8 @@ export default class ActiveCanvas {
     return new Promise<boolean>((resolve) => {
       ActiveCanvas.backgroundCanvas.setBackgroundColor(color, () => {
         ActiveCanvas.backgroundCanvas.renderAll();
-          resolve(true);
-        },
-      );
+        resolve(true);
+      });
     });
   }
 

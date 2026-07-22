@@ -52,15 +52,15 @@ export class DockableReceiveController {
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.ELEMENT_SELECTION_STATUS, response);
   }
 
-  public DownloadGenericFittingsStart(): void{
+  public DownloadGenericFittingsStart(): void {
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.DOWNLOAD_GENERIC_FAMILIES, 'true');
   }
 
-  public DownloadGenericFittingsEnd(missingFamilies: boolean): void{
+  public DownloadGenericFittingsEnd(missingFamilies: boolean): void {
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.CHECK_MISSING_FAMILIES, missingFamilies);
   }
 
-  public NeedToSetUpHanger(): void{
+  public NeedToSetUpHanger(): void {
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.SET_UP_HANGER, 'true');
   }
 
@@ -191,7 +191,7 @@ export class DockableReceiveController {
   public ProcessingTakeOffFittings(totalCount: number): void {
     this.processingService.setProcessingTakeOffFittings(totalCount);
   }
-  
+
   public SelectionMismatchCableTray(): void {
     this.dockableMessagesService.setSelectionMismatchCodeChecking(true);
   }
@@ -241,7 +241,7 @@ export class DockableReceiveController {
   }
 
   public ConduitFillExceeds40PercentCheckingOrNotError(isExceeded: boolean, isNecMaximumFill: boolean): void {
-    this.dockableMessagesService.setConduitFillExceeds40PercentCheckingOrNotError(isExceeded,isNecMaximumFill);
+    this.dockableMessagesService.setConduitFillExceeds40PercentCheckingOrNotError(isExceeded, isNecMaximumFill);
   }
 
   public CloseAction(): void {
@@ -253,7 +253,10 @@ export class DockableReceiveController {
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.AddFittings, false);
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.SystemManageKey, false);
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.DockableKey, true);
-    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.UpdateSystemInfoOnDockableFromAddFittings, true);
+    this.localStorageService.updateDispatchLocalStorage(
+      GlobalConstants.UpdateSystemInfoOnDockableFromAddFittings,
+      true
+    );
   }
 
   public SysQueConnectResult(response: SysQueGaugeReturnCodes): void {
@@ -280,7 +283,7 @@ export class DockableReceiveController {
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.UPDATE_PANEL_LIST, true);
   }
 
-  public ConvertOptionResult(response: ConvertOptionReturnCodes): void{
+  public ConvertOptionResult(response: ConvertOptionReturnCodes): void {
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.CONVERT_SYSTEM_RESPONSE, response);
   }
 
@@ -323,8 +326,11 @@ export class DockableReceiveController {
   public ReleaseVersionAndIsLicenseValid(releaseVersion: string, isLicenseValid: boolean): void {
     let state: SysqueElectricalState = this.localStorageService.getStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     state.releaseVersion = releaseVersion;
-    state.isLicenseValid = isLicenseValid;    
+    state.isLicenseValid = isLicenseValid;
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, state);
-    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.DOCK_RELEASE_VERSION_LICENSE_STATUS, { releaseVersion, isLicenseValid });
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.DOCK_RELEASE_VERSION_LICENSE_STATUS, {
+      releaseVersion,
+      isLicenseValid,
+    });
   }
 }

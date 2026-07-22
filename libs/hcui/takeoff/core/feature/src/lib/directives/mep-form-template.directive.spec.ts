@@ -6,7 +6,7 @@ import { MEPFormTemplateDirective } from './mep-form-template.directive';
 
 @Component({
   template: ` <div *mepFormTemplate="let data of 'test'"></div> `,
-  standalone: false
+  standalone: false,
 })
 class WrapperComponent {}
 describe('MEPFormTemplateDirective', () => {
@@ -14,9 +14,7 @@ describe('MEPFormTemplateDirective', () => {
     await TestBed.configureTestingModule({
       imports: [CommonModule],
       declarations: [WrapperComponent, MEPFormTemplateDirective],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 

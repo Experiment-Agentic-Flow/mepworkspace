@@ -6,7 +6,7 @@ export class IntegratedDistributorsFilters {
   parentCompanyId: number | null = null;
   isIntegratedForPricing: boolean | null = null;
   isIntegratedForProcurement: boolean | null = null;
-  itemConfigurationLastProcessedDateTimeUtc: { startDate: Date, endDate: Date } | null = null;
+  itemConfigurationLastProcessedDateTimeUtc: { startDate: Date; endDate: Date } | null = null;
   directConnectUrl: string | null = null;
   directConnectCheckDistributorItems: boolean | null = null;
   directConnectEnabled: boolean | null = null;
@@ -34,6 +34,6 @@ export class IntegratedDistributorsFilters {
     directConnectUseParentProfile: 'boolean',
     checkParentDuringSXItemMatch: 'boolean',
     sxProEnabled: 'boolean',
-    transactionalBillingEnabled: 'boolean'
+    transactionalBillingEnabled: 'boolean',
   };
 }

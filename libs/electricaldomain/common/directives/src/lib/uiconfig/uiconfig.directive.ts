@@ -63,9 +63,9 @@ export class UiconfigDirective implements OnInit, OnDestroy {
 
     //If no configs have been provided try to provide a fallback loader.
     const loader = import(`./../../assets/i18n/uiConfig/${this.configKey}.json`)
-      .then(x => x.default ? x.default : x)
-      .catch((error) => console.log("Loading Failed. Error:", error));
-    return [{ client: this.configKey, loader: loader, alias: "" }];
+      .then((x) => (x.default ? x.default : x))
+      .catch((error) => console.log('Loading Failed. Error:', error));
+    return [{ client: this.configKey, loader: loader, alias: '' }];
   }
 
   private addTemplate() {
@@ -84,7 +84,7 @@ export class UiconfigDirective implements OnInit, OnDestroy {
 
   private loadDependencies(provider: ProviderUiConfig[], client: string): Observable<LoadedUiConfig> {
     if (client.length > 0) {
-      const clientUiProvider = provider.find(x => x.client === client);
+      const clientUiProvider = provider.find((x) => x.client === client);
       if (clientUiProvider !== undefined) {
         return this.service.load(client, clientUiProvider.loader); //TODO: Add better undefined check
       }

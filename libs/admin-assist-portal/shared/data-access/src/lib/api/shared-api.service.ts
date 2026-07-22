@@ -1,6 +1,6 @@
-import { Injectable } from "@angular/core";
-import { SharedApi } from "./shared-api";
-import { SharedFacade } from "../+state/shared.facade";
+import { Injectable } from '@angular/core';
+import { SharedApi } from './shared-api';
+import { SharedFacade } from '../+state/shared.facade';
 import { InfoModal } from '@hcworkspace/admin-assist-portal/shared/model';
 
 @Injectable({

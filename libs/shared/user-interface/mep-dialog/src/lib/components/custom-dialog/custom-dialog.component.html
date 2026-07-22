@@ -53,7 +53,7 @@
       </div>
     }
     <div class="button-container">
-       @if (dialogOptions.outlineButtonText) {
+      @if (dialogOptions.outlineButtonText) {
         <button [dialogClose]="outlineResult" class="theme-button-outline" id="modalCancel" type="button">
           {{ dialogOptions.outlineButtonText }}
         </button>
@@ -64,7 +64,13 @@
         </button>
       }
       @if (dialogOptions.primaryButtonText) {
-        <button #submitButton [dialogClose]="primaryResult" class="btn btn-primary modal-button" id="modalSubmit" type="button">
+        <button
+          #submitButton
+          [dialogClose]="primaryResult"
+          class="btn btn-primary modal-button"
+          id="modalSubmit"
+          type="button"
+        >
           {{ dialogOptions.primaryButtonText }}
         </button>
       }

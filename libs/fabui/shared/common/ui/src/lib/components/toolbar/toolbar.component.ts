@@ -1,7 +1,9 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, effect, input, output, signal } from '@angular/core';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 
 import { ModusWcButton, ModusWcIcon, ModusWcTooltip } from '@trimble-oss/moduswebcomponents-angular';
+import { featureScopeFactory } from '../../transloco.scope';
 
 export type ToolbarOrientation = 'horizontal' | 'vertical';
 export type ToolbarDock = 'viewport' | 'host';
@@ -34,35 +36,36 @@ export type ToolbarToolId =
 interface ToolbarToolConfig {
   readonly id: ToolbarToolId;
   readonly icon: string;
-  readonly label: string;
+  readonly labelKey: string;
   readonly tooltip?: string;
 }
 
 const TOOL_REGISTRY: Record<ToolbarToolId, ToolbarToolConfig> = {
-  info: { id: 'info', icon: 'info', label: 'Info' },
-  filter: { id: 'filter', icon: 'filter', label: 'Filter' },
-  settings: { id: 'settings', icon: 'tune', label: 'Settings' },
-  'zoom-in': { id: 'zoom-in', icon: 'zoom_in', label: 'Zoom In' },
-  'zoom-out': { id: 'zoom-out', icon: 'zoom_out', label: 'Zoom Out' },
-  pan: { id: 'pan', icon: 'open_with', label: 'Pan' },
-  select: { id: 'select', icon: 'box_select', label: 'Select' },
-  add: { id: 'add', icon: 'add', label: 'Add' },
-  edit: { id: 'edit', icon: 'pencil', label: 'Edit' },
-  delete: { id: 'delete', icon: 'delete', label: 'Delete' },
-  refresh: { id: 'refresh', icon: 'refresh', label: 'Refresh' },
-  close: { id: 'close', icon: 'close', label: 'Close' },
-  detach: { id: 'detach', icon: 'window_dock_undock', label: 'Detach' },
-  attach: { id: 'attach', icon: 'close_fullscreen', label: 'Attach' },
-  'bill-of-materials': { id: 'bill-of-materials', icon: 'clipboard_planning', label: 'Bill of Materials' },
-  'work-packages': { id: 'work-packages', icon: 'package', label: 'Work Packages' },
-  assemblies: { id: 'assemblies', icon: 'group_items', label: 'Assemblies' },
-  'project-models': { id: 'project-models', icon: 'master_data', label: 'Project Models' },
+  info: { id: 'info', icon: 'info', labelKey: 'toolbar.labels.info' },
+  filter: { id: 'filter', icon: 'filter', labelKey: 'toolbar.labels.filter' },
+  settings: { id: 'settings', icon: 'tune', labelKey: 'toolbar.labels.settings' },
+  'zoom-in': { id: 'zoom-in', icon: 'zoom_in', labelKey: 'toolbar.labels.zoomIn' },
+  'zoom-out': { id: 'zoom-out', icon: 'zoom_out', labelKey: 'toolbar.labels.zoomOut' },
+  pan: { id: 'pan', icon: 'open_with', labelKey: 'toolbar.labels.pan' },
+  select: { id: 'select', icon: 'box_select', labelKey: 'toolbar.labels.select' },
+  add: { id: 'add', icon: 'add', labelKey: 'toolbar.labels.add' },
+  edit: { id: 'edit', icon: 'pencil', labelKey: 'toolbar.labels.edit' },
+  delete: { id: 'delete', icon: 'delete', labelKey: 'toolbar.labels.delete' },
+  refresh: { id: 'refresh', icon: 'refresh', labelKey: 'toolbar.labels.refresh' },
+  close: { id: 'close', icon: 'close', labelKey: 'toolbar.labels.close' },
+  detach: { id: 'detach', icon: 'window_dock_undock', labelKey: 'toolbar.labels.detach' },
+  attach: { id: 'attach', icon: 'close_fullscreen', labelKey: 'toolbar.labels.attach' },
+  'bill-of-materials': { id: 'bill-of-materials', icon: 'clipboard_planning', labelKey: 'toolbar.labels.billOfMaterials' },
+  'work-packages': { id: 'work-packages', icon: 'package', labelKey: 'toolbar.labels.workPackages' },
+  assemblies: { id: 'assemblies', icon: 'group_items', labelKey: 'toolbar.labels.assemblies' },
+  'project-models': { id: 'project-models', icon: 'master_data', labelKey: 'toolbar.labels.projectModels' },
 };
 
 @Component({
   selector: 'fabui-toolbar',
   standalone: true,
-  imports: [CommonModule, ModusWcButton, ModusWcIcon, ModusWcTooltip],
+  imports: [CommonModule, TranslocoModule, ModusWcButton, ModusWcIcon, ModusWcTooltip],
+  providers: [{ provide: TRANSLOCO_SCOPE, useFactory: featureScopeFactory, multi: true }],
   templateUrl: './toolbar.component.html',
   styleUrls: ['./toolbar.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -81,6 +84,8 @@ export class FabuiToolbarComponent {
   readonly buttonHasBackground = input<boolean>(false);
   readonly showActiveState = input<boolean>(false);
   readonly activeTool = input<ToolbarToolId | null>(null);
+  readonly toolBadges = input<Partial<Record<ToolbarToolId, number>>>({});
+  readonly toolTooltips = input<Partial<Record<ToolbarToolId, string>>>({});
 
   readonly toolSelected = output<{ id: ToolbarToolId } | null>();
 
@@ -99,9 +104,7 @@ export class FabuiToolbarComponent {
 
   readonly renderedTools = computed(() => {
     const uniqueIds = Array.from(new Set(this.tools()));
-    return uniqueIds
-      .map((id) => TOOL_REGISTRY[id])
-      .filter((tool): tool is ToolbarToolConfig => Boolean(tool));
+    return uniqueIds.map((id) => TOOL_REGISTRY[id]).filter((tool): tool is ToolbarToolConfig => Boolean(tool));
   });
 
   readonly hostClass = computed(() => {

@@ -43,7 +43,7 @@ import { SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/con
     TakeoffPricingComponent,
     TakeoffLaborComponent,
     TakeoffPricingAndLaborComponent,
-    TakeoffSearchComponent
+    TakeoffSearchComponent,
   ],
   providers: [
     {
@@ -59,7 +59,7 @@ import { SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/con
     TakeoffPricingComponent,
     TakeoffLaborComponent,
     TakeoffPricingAndLaborComponent,
-    TakeoffSearchComponent
+    TakeoffSearchComponent,
   ],
 })
 export class HcuiTakeoffCoreFeatureModule {}

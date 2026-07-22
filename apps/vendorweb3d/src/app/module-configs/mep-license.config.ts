@@ -6,5 +6,5 @@ export const mepLicenseConfig: MepLicenseConfig = {
   maxPooledLicenseRenewalLimit: 12,
   useLicenseV4: environment.features.useLicenseV4,
   // Set to true to hide the error toast on license failure. For VendorWeb3D, we support users with or without licenses.
-  hideFailureToast: true
+  hideFailureToast: true,
 };

@@ -46,13 +46,13 @@
     font-weight: 700;
     font-size: 16px;
     line-height: 24px;
-    color: #6A6E79;
+    color: #6a6e79;
     margin-bottom: 0;
   }
 
   &-divider {
     border: 0;
-    border-top: 1px solid #E0E1E9;
+    border-top: 1px solid #e0e1e9;
     margin: 10px -10px;
   }
 }
@@ -61,7 +61,7 @@
   font-weight: 700;
   font-size: 16px;
   line-height: 24px;
-  color: #6A6E79;
+  color: #6a6e79;
   margin-bottom: 0;
   padding: 10px 0 0 5px;
 }
@@ -71,13 +71,13 @@
   outline-style: solid;
   outline-width: 2px;
   outline-color: #217cbb;
-  border-color: #6A6E79;
+  border-color: #6a6e79;
 }
 
 .dx-texteditor.dx-editor-outlined {
   height: 40px;
   border-radius: 8px;
-  border: 1px solid #6A6E79;
+  border: 1px solid #6a6e79;
   padding-left: 5px;
   padding-right: 5px;
 
@@ -91,7 +91,7 @@
     .side-panel {
       z-index: 100;
       border: none;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.30);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
     }
 
     .side-panel-title {
@@ -101,8 +101,8 @@
     }
 
     .header {
-      background-color: #FFFFFF;
-      border-bottom: 1px solid #E4E4E4;
+      background-color: #ffffff;
+      border-bottom: 1px solid #e4e4e4;
     }
 
     #headerTitle {
@@ -124,15 +124,15 @@
       height: 60px;
       min-height: 60px;
       padding-right: 10px;
-      background-color: #FFFFFF;
+      background-color: #ffffff;
       margin-left: 0px;
       border-left: none;
-      border-top: 1px solid #E4E4E4;
+      border-top: 1px solid #e4e4e4;
     }
   }
 
   .add-filter-button {
-    background-color: #252A2E !important;
+    background-color: #252a2e !important;
   }
 
   .dx-select-box input:focus {
@@ -144,15 +144,15 @@
   }
 
   .modus-wc-input:focus {
-    outline-color: #0063A3;
+    outline-color: #0063a3;
   }
 
   .custom-outline {
-    outline-color: #0063A3;
+    outline-color: #0063a3;
   }
 
   .modus-wc-radio:checked {
-    background-color: #0063A3;
+    background-color: #0063a3;
   }
 
   .modus-wc-input-label {
@@ -162,14 +162,14 @@
     font-weight: 700;
     font-size: 16px !important;
     line-height: 24px;
-    color: #6A6E79;
+    color: #6a6e79;
     margin-bottom: 0;
   }
 
   .modus-wc-text-input {
     padding-left: 15px !important;
     padding-right: 15px !important;
-    border-color: #6A6E79;
+    border-color: #6a6e79;
     flex-direction: row-reverse;
 
     &:focus-within {

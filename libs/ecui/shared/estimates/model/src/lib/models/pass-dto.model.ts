@@ -1,4 +1,4 @@
-import { PassValueDto } from "./pass-value-dto.model";
+import { PassValueDto } from './pass-value-dto.model';
 
 /**
  * Interface representing a pass, as received from the backend.

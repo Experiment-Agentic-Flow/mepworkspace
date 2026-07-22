@@ -6,19 +6,16 @@ import { TransitionComponent } from './containers/transition.component';
 export const transitionFeatureRoutes: Routes = [
   {
     path: '',
-    component: TransitionComponent  
+    component: TransitionComponent,
   },
   {
     path: ':code',
-    component: TransitionComponent  
-  }
+    component: TransitionComponent,
+  },
 ];
 
 @NgModule({
-  imports: [
-    CommonModule,
-    RouterModule.forChild(transitionFeatureRoutes)
-  ],
+  imports: [CommonModule, RouterModule.forChild(transitionFeatureRoutes)],
   declarations: [TransitionComponent],
   providers: [],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],

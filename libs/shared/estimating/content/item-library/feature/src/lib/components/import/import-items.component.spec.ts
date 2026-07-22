@@ -8,7 +8,10 @@ import {
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ImportItemsFacade, ImportItemsStatus } from '@hcworkspace/shared/estimating/content/item-library/data-access';
-import { IMPORT_ITEMS_CSV_GUIDE_LINK, IMPORT_ITEMS_EXPORT_TOOL_LINK } from '@hcworkspace/shared/estimating/content/item-library/tokens';
+import {
+  IMPORT_ITEMS_CSV_GUIDE_LINK,
+  IMPORT_ITEMS_EXPORT_TOOL_LINK,
+} from '@hcworkspace/shared/estimating/content/item-library/tokens';
 import { WithoutFileExtensionPipe } from '@hcworkspace/shared/utilities/file';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { SvgIconComponent } from 'angular-svg-icon';
@@ -1228,9 +1231,24 @@ describe('ImportItemsComponent', () => {
         });
 
         [
-          { triggerRect: { top: 150, bottom: 180 }, shouldClose: false, shouldAdjust: true, description: 'visible within container' },
-          { triggerRect: { top: 50, bottom: 80 }, shouldClose: true, shouldAdjust: false, description: 'scrolled above visible area' },
-          { triggerRect: { top: 450, bottom: 480 }, shouldClose: true, shouldAdjust: false, description: 'scrolled below visible area' },
+          {
+            triggerRect: { top: 150, bottom: 180 },
+            shouldClose: false,
+            shouldAdjust: true,
+            description: 'visible within container',
+          },
+          {
+            triggerRect: { top: 50, bottom: 80 },
+            shouldClose: true,
+            shouldAdjust: false,
+            description: 'scrolled above visible area',
+          },
+          {
+            triggerRect: { top: 450, bottom: 480 },
+            shouldClose: true,
+            shouldAdjust: false,
+            description: 'scrolled below visible area',
+          },
         ].forEach(({ triggerRect, shouldClose, shouldAdjust, description }) => {
           it(`should ${shouldAdjust ? 'adjust position' : 'close dropdown'} when trigger is ${description}`, () => {
             const mockClose = jest.fn();

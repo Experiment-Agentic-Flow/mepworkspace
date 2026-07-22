@@ -2,7 +2,6 @@ import { DataTypeUtils } from './datatype';
 import { DataType, DataTypeMask } from '@hcworkspace/ecui/utils-common-model';
 
 describe('DataTypeUtils', () => {
-
   beforeEach(() => {
     jest.resetAllMocks();
   });
@@ -78,7 +77,8 @@ describe('DataTypeUtils', () => {
     });
 
     it('should return all types when mask combines all supported types', () => {
-      const allMask = DataTypeMask.String | DataTypeMask.Number | DataTypeMask.Boolean | DataTypeMask.Date | DataTypeMask.Object;
+      const allMask =
+        DataTypeMask.String | DataTypeMask.Number | DataTypeMask.Boolean | DataTypeMask.Date | DataTypeMask.Object;
       const result = DataTypeUtils.getDataTypesFromMask(allMask);
       expect(result).toHaveLength(5);
       expect(result).toContain(DataType.String);
@@ -115,8 +115,17 @@ describe('DataTypeUtils', () => {
     });
 
     it('should return combined mask when given multiple types', () => {
-      const expected = DataTypeMask.String | DataTypeMask.Number | DataTypeMask.Boolean | DataTypeMask.Date | DataTypeMask.Object;
-      expect(DataTypeUtils.getMaskFromDataTypes([DataType.String, DataType.Number, DataType.Boolean, DataType.Date, DataType.Object])).toBe(expected);
+      const expected =
+        DataTypeMask.String | DataTypeMask.Number | DataTypeMask.Boolean | DataTypeMask.Date | DataTypeMask.Object;
+      expect(
+        DataTypeUtils.getMaskFromDataTypes([
+          DataType.String,
+          DataType.Number,
+          DataType.Boolean,
+          DataType.Date,
+          DataType.Object,
+        ])
+      ).toBe(expected);
     });
 
     it('should return 0 when given only Array type since Array has no mask', () => {
@@ -162,7 +171,12 @@ describe('DataTypeUtils', () => {
     });
 
     it('should return false when Array type is used since it has no mask mapping', () => {
-      expect(DataTypeUtils.dataTypeMatchesMask(DataType.Array, DataTypeMask.Number | DataTypeMask.String | DataTypeMask.Boolean | DataTypeMask.Date | DataTypeMask.Object)).toBe(false);
+      expect(
+        DataTypeUtils.dataTypeMatchesMask(
+          DataType.Array,
+          DataTypeMask.Number | DataTypeMask.String | DataTypeMask.Boolean | DataTypeMask.Date | DataTypeMask.Object
+        )
+      ).toBe(false);
     });
   });
 
@@ -191,11 +205,14 @@ describe('DataTypeUtils', () => {
       expect(DataTypeUtils.typeofTextFromDataType(DataType.Date)).toBe('');
     });
 
-    it('should return defined values for supported data types', () => { // COVERAGE_ONLY
-      [DataType.Number, DataType.Boolean, DataType.String, DataType.Object, DataType.Array, DataType.Date]
-        .forEach(dt => expect(DataTypeUtils.typeofTextFromDataType(dt)).toBeDefined());
-      [DataType.Object, DataType.Array].forEach(dt => expect(DataTypeUtils.defaultValueFromDataType(dt)).toBeDefined());
+    it('should return defined values for supported data types', () => {
+      // COVERAGE_ONLY
+      [DataType.Number, DataType.Boolean, DataType.String, DataType.Object, DataType.Array, DataType.Date].forEach(
+        (dt) => expect(DataTypeUtils.typeofTextFromDataType(dt)).toBeDefined()
+      );
+      [DataType.Object, DataType.Array].forEach((dt) =>
+        expect(DataTypeUtils.defaultValueFromDataType(dt)).toBeDefined()
+      );
     });
   });
-
 });

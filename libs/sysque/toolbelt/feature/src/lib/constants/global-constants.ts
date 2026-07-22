@@ -142,7 +142,7 @@ export class GlobalConstants {
   public static FEATURE_MAY_NOT_WORK_WITH_SELECTION = 'featureDoesNotWorkWithSelection';
   public static SELECT_CONDUIT_CABLE_TRAY_FITTING = 'selectConduitCableTrayFitting';
   public static DOCK_RELEASE_VERSION_LICENSE_STATUS = 'dockReleaseVersionLicenseStatus';
-  
+
   //#region Electrical Settings
 
   public static ChangesAppliedSuccessfully = 'Changes have been applied successfully.';
@@ -165,13 +165,17 @@ export class GlobalConstants {
   public static KeyTwoPlaceholder = 'Key 2';
   public static ModifierNotFound = 'Please select a value for modifiers for ';
   public static Key1NotFound = 'Please select a value for key1 for ';
-  public static DuplicateModifiersKey1 = 'Modifiers and Key1 cannot have the same values. Please try another key combination';
-  public static DuplicateModifiersKey2 = 'Modifiers and Key2 cannot have the same values. Please try another key combination';
+  public static DuplicateModifiersKey1 =
+    'Modifiers and Key1 cannot have the same values. Please try another key combination';
+  public static DuplicateModifiersKey2 =
+    'Modifiers and Key2 cannot have the same values. Please try another key combination';
   public static DuplicateKey1Key2 = 'Key1 and Key2 cannot have the same values. Please try another key combination';
-  public static KeyCombinationAlreadyAssigned = 'Key combination is already assigned. Please try another key combination';
+  public static KeyCombinationAlreadyAssigned =
+    'Key combination is already assigned. Please try another key combination';
   public static KeyCombinationAlreadyAssignedTo = 'Key combination is already assigned to ';
   public static PleaseTryAnotherKeyCombination = ' application. Please try another key combination';
-  public static KeyCombinationExistInRevit = 'Key combination is already assigned to another Revit command. Please try another key combination';
+  public static KeyCombinationExistInRevit =
+    'Key combination is already assigned to another Revit command. Please try another key combination';
 
   //#endregion
 
@@ -395,9 +399,11 @@ export class GlobalConstants {
   public static THIS_FAMILY_IS_ALREADY_ADDED_IN_SYSTEM = 'This family is already added in system.';
   public static PDF_FILE_DOES_NOT_EXIST = 'The specified PDF file does not exist.';
   public static DIAMETER_ALREADY_EXISTS_IN_CURRENT_SPECIFICATION = 'Diameter already exists in current Specification.';
-  public static WIDTH_AND_DEPTH_ALREADY_EXISTS_IN_CURRENT_SPECIFICATION = 'Width and depth already exist in current Specification.';
+  public static WIDTH_AND_DEPTH_ALREADY_EXISTS_IN_CURRENT_SPECIFICATION =
+    'Width and depth already exist in current Specification.';
   public static LENGTH_SHOULD_BE_GREATER_THAN_ZERO = 'Length should be greater than 0.';
-  public static PLEASE_SELECT_AT_LEAST_ONE_SIZE = " Please select at least one size to generate a valid Conduit/CableTray in Revit.";
+  public static PLEASE_SELECT_AT_LEAST_ONE_SIZE =
+    ' Please select at least one size to generate a valid Conduit/CableTray in Revit.';
   public static PLEASE_ENTER_CABLE_TRAY_NAME = 'Please enter Cable Tray Name.';
   public static PLEASE_ENTER_CONDUIT_NAME = 'Please enter Conduit Name.';
   public static FAILED_TO_IMPORT = 'Failed to import.';
@@ -424,7 +430,7 @@ export class GlobalConstants {
   public static ENTER_PART_ID = 'Enter Part ID.';
   public static ENTER_NOMINAL_SIZE = 'Enter Nominal Size.';
   public static SELECT_PDF_PATH = 'Select PDF Path.';
- 
+
   // css classes keys
   public static ODD_BACKGROUND_SELECTED = 'odd-background-selected';
   public static ODD_BACKGROUND_UNSELECTED = 'odd-background-unselected';
@@ -474,7 +480,7 @@ export class GlobalConstants {
   public static Manage2Fitting = 'FromManageModeToAddFittingMode';
   public static UpdateSystemInfoOnDockableFromAddFittings = 'UpdateSystemInfoOnDockableFromAddFittings';
   public static GetSystems = 'GetSystems';
-  public static HangerSpecification = 'hangerSpecifications';  
+  public static HangerSpecification = 'hangerSpecifications';
 
   // Create/Delete/Rename System/Category Keys
   public static CategoryName = 'Category Name';
@@ -633,8 +639,8 @@ export class GlobalConstants {
   public static Left = 'Left';
   public static Right = 'Right';
   public static DownloadMissingFamiliesToolbelt = 'Download Missing Families';
-  public static UpdateFamilies = "Update Families";
-  public static DirectTakeOff = "Direct Take Off";
+  public static UpdateFamilies = 'Update Families';
+  public static DirectTakeOff = 'Direct Take Off';
   public static CheckForExceedingFill = 'Check for Exceeding Fill %';
   public static CheckForExceedingMaxAngle = 'Check for Exceeding Max Angle';
   public static CodeChecking = 'Code Checking';
@@ -763,14 +769,15 @@ export class GlobalConstants {
     'Coupling besides the fitting/straight should be selected for rotation.';
   public static ShiftElementFieldFabSelected = "Can't move FieldFabConduit.";
   public static TetherConfigurationTitle = 'Tethered configuration';
-  public static TetherConfigurationText = 'Please sync/save your project to complete the Project Linking.'
+  public static TetherConfigurationText = 'Please sync/save your project to complete the Project Linking.';
   public static TitleNoSystemSelected = 'No system selected';
   public static BodyNoSystemSelected = 'Please select at least one system.';
-  public static InvalidSelection = "Invalid selection";
-  public static SystemNameDoesNotExist = "System name does not exist.";
-  public static FeatureMayNotWorkWithSelection = "This feature may not work with the current selection.";
-  public static SelectConduitCableTrayFitting = "Please select at least one Conduit/CableTray/Fitting."
-  public static FeatureIncludedOnlyInSubscription = 'This feature is included in Subscription only. Please contact your sales rep for more information.';
+  public static InvalidSelection = 'Invalid selection';
+  public static SystemNameDoesNotExist = 'System name does not exist.';
+  public static FeatureMayNotWorkWithSelection = 'This feature may not work with the current selection.';
+  public static SelectConduitCableTrayFitting = 'Please select at least one Conduit/CableTray/Fitting.';
+  public static FeatureIncludedOnlyInSubscription =
+    'This feature is included in Subscription only. Please contact your sales rep for more information.';
 
   //#region Keys for download missing/unreferenced/generic families messages
 
@@ -792,7 +799,8 @@ export class GlobalConstants {
   public static NoRootPath = 'No Root Path selected';
   public static SelectRootPath = 'Please select Root Path for the families.';
   public static TitleForUpdateGenericFittings = 'Update generic fittings';
-  public static BodyForUpdateGenericFittings = 'Do you want to update generic fittings? It takes a bit of time depending on the number of generic families and internet speed.';
+  public static BodyForUpdateGenericFittings =
+    'Do you want to update generic fittings? It takes a bit of time depending on the number of generic families and internet speed.';
   public static BodyForUpdateGenericFittingsError = 'Unable to download generic families';
   public static GenericFamilies = 'Generic families';
   public static MissingFamiliesType = 'Missing families';
@@ -1005,7 +1013,7 @@ export class GlobalConstants {
   //#endregion
 
   //#region Windows key
-  
+
   public static DockableKey = 'sp';
   public static SystemManageKey = 'SystemManager';
   public static AddFittingsKey = 'adf';
@@ -1026,7 +1034,8 @@ export class GlobalConstants {
   public static WorksharingProgressBody = 'Includes Generic families, SysQue Connect, Annotations and Materials';
 
   public static DuplicationDefaultTypeNotFoundTitle = 'Default Conduit/CableTray type not available';
-  public static DuplicationDefaultTypeNotFoundBody = 'The selected system does not have a Revit default system type to start from. ' +
+  public static DuplicationDefaultTypeNotFoundBody =
+    'The selected system does not have a Revit default system type to start from. ' +
     'Please create one by drawing a standard Revit Conduit/CableTray and try again.';
 
   //#endregion
@@ -1059,7 +1068,8 @@ export class GlobalConstants {
   public static ProcessingConduitRunsAngleErrorBody =
     'The total angle of this conduit run has exceeded the maximum angle defined in Conduit Settings. Maximum angle = ';
   public static ProcessingConduitRunsAngleErrorBodyCurrentRun = ', Current run = ';
-  public static ProcessingConduitRunsAngleNotExceededBody = 'The total angle of this conduit run has not exceeded the maximum angle defined in Conduit Settings. Maximum angle = ';
+  public static ProcessingConduitRunsAngleNotExceededBody =
+    'The total angle of this conduit run has not exceeded the maximum angle defined in Conduit Settings. Maximum angle = ';
   public static ProcessingFabConduitsConnectivityBody = 'Fab conduits are processed for connectivity.';
 
   //#endregion
@@ -1086,7 +1096,8 @@ export class GlobalConstants {
   public static UNABLE_TO_PROCESS_FITTINGS_ERROR = 'UnableToProcessFittingsError';
 
   public static SelectionMismatchCableTrayTitle = 'Selection mismatch';
-  public static SelectionMismatchCableTrayBody = 'Selection has Cable Trays. Please select Conduits only and try again.';
+  public static SelectionMismatchCableTrayBody =
+    'Selection has Cable Trays. Please select Conduits only and try again.';
 
   public static SelectionMismatchConduitsBody = 'Selection has Conduits. Please select Cable Trays only and try again.';
 
@@ -1109,13 +1120,15 @@ export class GlobalConstants {
   public static UpdatingExtendedDataStatusBody = 'Updating extended data for';
 
   public static WireFillSpecInformationNotAvailableTitle = 'Information not available';
-  public static WireFillSpecInformationNotAvailableBody = '[Wire Fill Spec] parameter is not available in Family / parameter is blank.';
+  public static WireFillSpecInformationNotAvailableBody =
+    '[Wire Fill Spec] parameter is not available in Family / parameter is blank.';
 
   public static CommentsOrConduitIdMissingTitle = 'Comments/ConduitID missing';
-  public static CommentsOrConduitIdMissingBody = 'Please apply Comments/ConduitID with \'Apply Conduit ID\' menu option.';
+  public static CommentsOrConduitIdMissingBody = "Please apply Comments/ConduitID with 'Apply Conduit ID' menu option.";
 
   public static UnableToProcessFittingsErrorTitle = '"Extend/Trim"';
-  public static UnableToProcessFittingsErrorBody = "We're unable to process the fitting(s) because it is trying to connect to two different service types.";
+  public static UnableToProcessFittingsErrorBody =
+    "We're unable to process the fitting(s) because it is trying to connect to two different service types.";
 
   public static ConduitFillExceeds40PercentCheckingOrNotErrorTitle = 'Conduit fill';
   public static ConduitFillExceeds40PercentCheckingErrorBody = 'Conduit fill exceeds 40% checking.';
@@ -1152,7 +1165,10 @@ export const dialogMap = new Map<string, string>([
   ['junction-box-family-information-dialog', GlobalConstants.JUNCTION_BOX_FAMILY_INFORMATION_DIALOG],
   ['field-fab-family-information-dialog', GlobalConstants.FIELD_FAB_FAMILY_INFORMATION_DIALOG],
   ['hand-and-machine-bend-family-information-dialog', GlobalConstants.HAND_AND_MACHINE_BEND_FAMILY_INFORMATION_DIALOG],
-  ['kick-hand-and-machine-bend-family-information-dialog', GlobalConstants.KICK_HAND_AND_MACHINE_BEND_FAMILY_INFORMATION_DIALOG],
+  [
+    'kick-hand-and-machine-bend-family-information-dialog',
+    GlobalConstants.KICK_HAND_AND_MACHINE_BEND_FAMILY_INFORMATION_DIALOG,
+  ],
   ['user-custom-content-family-information-dialog', GlobalConstants.USER_CUSTOM_CONTENT_FAMILY_INFORMATION_DIALOG],
   ['hanger-specification-family-information-dialog', GlobalConstants.HANGER_SPECIFICATION_FAMILY_INFORMATION_DIALOG],
   ['device-equipment-family-information-dialog', GlobalConstants.APPLY_EQUIPMENT_DETAILS],

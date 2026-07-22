@@ -30,7 +30,7 @@
   "completeIntegration": "Complete Integration",
   "markComplete": "Mark Complete",
   "lastUpdate": "Last Update",
-  "createdBy":"New Integration started by {{user}}",
+  "createdBy": "New Integration started by {{user}}",
   "changedBy": "Stage changed to {{step}} by {{user}}",
   "completedBy": "{{step}} Completed by {{user}}",
   "totalActiveTime": "Total Active Time",
@@ -50,7 +50,7 @@
     "edit": "Edit Comment",
     "comment": "Comment",
     "cancel": "Cancel",
-    "addOperation":"Add Comment",
+    "addOperation": "Add Comment",
     "saveOperation": "Save Changes",
     "requiredMessage": "You must add a comment to submit",
     "maxLengthMessage": "Comment must not be longer than 500 characters"

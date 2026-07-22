@@ -9,9 +9,9 @@ import {
 describe('feature-visibility-groups', () => {
   it('should assign every registered flag to a UI group explicitly or via a grouped parent', () => {
     const explicitKeys = collectExplicitGroupKeys();
-    const unassigned = FLAG_DEFS
-      .map((flag) => flag.key)
-      .filter((key) => !explicitKeys.has(key) && !findGroupedAncestor(key, explicitKeys));
+    const unassigned = FLAG_DEFS.map((flag) => flag.key).filter(
+      (key) => !explicitKeys.has(key) && !findGroupedAncestor(key, explicitKeys)
+    );
 
     expect(unassigned).toEqual([]);
   });
@@ -30,7 +30,7 @@ describe('feature-visibility-groups', () => {
     const scenariosGroup = groups.find((group) => group.id === 'scenarios');
 
     expect(scenariosGroup?.flags.map((flag) => flag.key)).toEqual(
-      expect.arrayContaining(['viewerNewModelDemo', 'viewerOutdatedModelDemo']),
+      expect.arrayContaining(['viewerNewModelDemo', 'viewerOutdatedModelDemo'])
     );
   });
 

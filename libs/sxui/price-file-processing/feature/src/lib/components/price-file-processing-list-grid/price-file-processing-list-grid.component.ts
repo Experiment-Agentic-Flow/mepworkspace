@@ -6,15 +6,15 @@ import { PriceFileProcessingListGridConfig } from './configuration/price-file-pr
 import { TranslocoService } from '@jsverse/transloco';
 import { MEPGridComponent, MEPGridOptions, defaultMEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { takeUntil } from "rxjs/operators";
-import { MetricsResponseModel } from "@hcworkspace/sxui/price-file-processing/model";
+import { takeUntil } from 'rxjs/operators';
+import { MetricsResponseModel } from '@hcworkspace/sxui/price-file-processing/model';
 
 @Component({
   selector: 'mep-price-file-processing-list-grid',
   templateUrl: './price-file-processing-list-grid.component.html',
   styleUrls: ['./price-file-processing-list-grid.component.scss'],
   providers: [PriceFileProcessingListGridConfig, PriceFileProcessingListGridColumnDefinition],
-  standalone: false
+  standalone: false,
 })
 export class PriceFileProcessingListGridComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
@@ -32,7 +32,7 @@ export class PriceFileProcessingListGridComponent implements OnInit, AfterViewIn
   constructor(
     private priceFileProcessingFacade: PriceFileProcessingFacade,
     private gridConfig: PriceFileProcessingListGridConfig,
-    private translocoService: TranslocoService,
+    private translocoService: TranslocoService
   ) {}
 
   ngOnInit() {
@@ -64,8 +64,8 @@ export class PriceFileProcessingListGridComponent implements OnInit, AfterViewIn
   }
 
   async loadPriceFileProcessingListByPageNumber(
-      pageNumber = 1,
-      pageSize = 100
+    pageNumber = 1,
+    pageSize = 100
   ): Promise<{ metrics: MetricsResponseModel[]; totalPages: number }> {
     return new Promise((resolve) => {
       this.priceFileProcessingFacade.getMetrics(pageNumber, pageSize);

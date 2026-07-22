@@ -16,11 +16,9 @@ describe('SysqueTextBoxDescriptionComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [SysqueTextBoxDescriptionComponent, MockComponent(DxTextAreaComponent)],
-      imports: [ CommonModule ],
-      schemas: [ CUSTOM_ELEMENTS_SCHEMA ],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      imports: [CommonModule],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(SysqueTextBoxDescriptionComponent);
@@ -37,5 +35,4 @@ describe('SysqueTextBoxDescriptionComponent', () => {
     component.onValueChanged('test');
     expect(spy).toHaveBeenCalledWith('test');
   });
-
 });

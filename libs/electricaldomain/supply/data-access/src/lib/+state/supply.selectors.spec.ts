@@ -9,20 +9,19 @@ describe('Supply Selectors', () => {
     ({
       supplyId,
       name: name || `name-${supplyId}`,
-    } as SupplyEntity);
+    }) as SupplyEntity;
 
   let state: SupplyPartialState;
 
   beforeEach(() => {
     state = {
-      supply: { ...initialSupplyState, loaded: true }
+      supply: { ...initialSupplyState, loaded: true },
     };
   });
- 
+
   it('isLoaded() should return the current "loaded" status', () => {
     const result = SupplySelectors.isLoaded(state);
 
     expect(result).toBe(true);
   });
-
 });

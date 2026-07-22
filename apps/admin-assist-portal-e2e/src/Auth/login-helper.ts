@@ -1,5 +1,5 @@
-import { type Page } from "@playwright/test";
-import type { ILogin } from "../Core/Configuration/types";
+import { type Page } from '@playwright/test';
+import type { ILogin } from '../Core/Configuration/types';
 
 /**
  * Logs in to the application with the given login credentials.
@@ -18,22 +18,17 @@ import type { ILogin } from "../Core/Configuration/types";
  *     await loginToSite(page, login, envConfig.baseUrl);
  *   });
  */
-export async function loginToSite(
-  page: Page,
-  login: ILogin,
-  baseUrl: string,
-  automationLogin = false
-): Promise<void> {
+export async function loginToSite(page: Page, login: ILogin, baseUrl: string, automationLogin = false): Promise<void> {
   const extraParams = login.additionalUrlQueryParams
     ?.map((p) => `${encodeURIComponent(p.name)}=${encodeURIComponent(p.value)}`)
-    .join("&");
+    .join('&');
 
-  const loginUrl = `${baseUrl}/login` + (extraParams ? `?${extraParams}` : "");
+  const loginUrl = `${baseUrl}/login` + (extraParams ? `?${extraParams}` : '');
 
   await page.goto(loginUrl);
 
   // Wait for Angular to finish bootstrapping and render the login page.
-  await page.locator("#signInButton").waitFor({ state: "visible", timeout: 30000 });
+  await page.locator('#signInButton').waitFor({ state: 'visible', timeout: 30000 });
 
   if (automationLogin) {
     // Load /login first so Angular's router records it as the previous navigation.
@@ -52,30 +47,29 @@ export async function loginToSite(
     // event causes Angular's BrowserPlatformLocation listener to process it as a
     // navigation, preserving /login as previousNavigation.
     await page.evaluate(() => {
-      window.history.pushState({}, "", "/transition?automation=true");
-      window.dispatchEvent(new PopStateEvent("popstate", { state: window.history.state }));
+      window.history.pushState({}, '', '/transition?automation=true');
+      window.dispatchEvent(new PopStateEvent('popstate', { state: window.history.state }));
     });
 
     // AWS Cognito hosted UI renders two copies of the form (mobile + desktop) with
     // identical IDs. Use .filter({ visible: true }) to target the one actually
     // displayed at the current viewport rather than relying on Bootstrap responsive
     // utility classes that may change across Cognito UI versions.
-    const usernameField = page.locator("#signInFormUsername").filter({ visible: true });
+    const usernameField = page.locator('#signInFormUsername').filter({ visible: true });
     // Allow up to 60 s to cover the full TPAAS → Cognito redirect chain latency.
-    await usernameField.waitFor({ state: "visible", timeout: 60000 });
+    await usernameField.waitFor({ state: 'visible', timeout: 60000 });
 
     await usernameField.fill(login.userName);
-    await page.locator("#signInFormPassword").filter({ visible: true }).fill(login.password);
-    await page.locator(".submitButton-customizable").filter({ visible: true }).click();
+    await page.locator('#signInFormPassword').filter({ visible: true }).fill(login.password);
+    await page.locator('.submitButton-customizable').filter({ visible: true }).click();
 
     // Wait for the post-login redirect to complete. After the Cognito callback the
     // TransitionComponent exchanges the code for a token and navigates to /home.
     // Waiting for a URL outside /login and /transition is more reliable than waiting
     // for a specific DOM element because modus-wc-navbar visibility depends on both
     // the Angular isAuthenticated$ signal and web-component CSS hydration state.
-    await page.waitForURL(
-      (url) => !url.href.includes("/login") && !url.href.includes("/transition"),
-      { timeout: 60000 }
-    );
+    await page.waitForURL((url) => !url.href.includes('/login') && !url.href.includes('/transition'), {
+      timeout: 60000,
+    });
   }
 }

@@ -2,10 +2,10 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import * as fs from "fs";
-import * as path from "path";
+import * as fs from 'fs';
+import * as path from 'path';
 
-const RUNTIME_IDS_FILENAME = ".runtime-ids.json";
+const RUNTIME_IDS_FILENAME = '.runtime-ids.json';
 
 export interface IEcuiRuntimeIds {
   _note?: string;
@@ -43,9 +43,7 @@ export function registerPendingCostLibraryCleanup(id: string): void {
 export function clearPendingCostLibraryCleanup(id: string): void {
   const runtimePath = resolveRuntimeIdsPath();
   const existing = readRuntimeIds(runtimePath);
-  const pending = (existing.PendingCostLibraryCleanupIds ?? []).filter(
-    (value) => value !== id
-  );
+  const pending = (existing.PendingCostLibraryCleanupIds ?? []).filter((value) => value !== id);
   if (pending.length === 0) {
     if (fs.existsSync(runtimePath)) {
       fs.unlinkSync(runtimePath);
@@ -86,9 +84,7 @@ export function registerPendingEstimateCleanup(id: string): void {
 export function clearPendingEstimateCleanup(id: string): void {
   const runtimePath = resolveRuntimeIdsPath();
   const existing = readRuntimeIds(runtimePath);
-  const pending = (existing.PendingEstimateCleanupIds ?? []).filter(
-    (value) => value !== id
-  );
+  const pending = (existing.PendingEstimateCleanupIds ?? []).filter((value) => value !== id);
   writeRuntimeIds(runtimePath, {
     ...existing,
     PendingEstimateCleanupIds: pending.length > 0 ? pending : undefined,
@@ -107,11 +103,9 @@ function readRuntimeIds(runtimePath: string): IEcuiRuntimeIds {
     return {};
   }
   try {
-    return JSON.parse(fs.readFileSync(runtimePath, "utf-8")) as IEcuiRuntimeIds;
+    return JSON.parse(fs.readFileSync(runtimePath, 'utf-8')) as IEcuiRuntimeIds;
   } catch {
-    console.warn(
-      `[save-runtime-ids] Could not parse "${runtimePath}" — treating as empty.`
-    );
+    console.warn(`[save-runtime-ids] Could not parse "${runtimePath}" — treating as empty.`);
     return {};
   }
 }
@@ -121,14 +115,13 @@ function writeRuntimeIds(runtimePath: string, payload: IEcuiRuntimeIds): void {
     runtimePath,
     JSON.stringify(
       {
-        _note:
-          "Auto-written during ecui-e2e runs. Gitignored — do NOT commit.",
+        _note: 'Auto-written during ecui-e2e runs. Gitignored — do NOT commit.',
         ...payload,
       },
       null,
       2
-    ) + "\n",
-    "utf-8"
+    ) + '\n',
+    'utf-8'
   );
   console.log(`[save-runtime-ids] Updated runtime temp file: ${runtimePath}`);
 }
@@ -141,31 +134,29 @@ function resolveActiveEnvDir(): string {
  * Resolves the active environment JSON path by reading `app-execution-env.json`.
  */
 export function resolveActiveEnvPath(): string {
-  const configDir = path.resolve(process.cwd(), "config", "environments");
-  const appExecEnvPath = path.resolve(process.cwd(), "config", "app-execution-env.json");
+  const configDir = path.resolve(process.cwd(), 'config', 'environments');
+  const appExecEnvPath = path.resolve(process.cwd(), 'config', 'app-execution-env.json');
 
   if (fs.existsSync(appExecEnvPath)) {
     try {
-      const appExecEnv = JSON.parse(fs.readFileSync(appExecEnvPath, "utf-8")) as {
+      const appExecEnv = JSON.parse(fs.readFileSync(appExecEnvPath, 'utf-8')) as {
         executionEnvironment?: string;
       };
       if (appExecEnv.executionEnvironment) {
         const activeEnvPath = path.resolve(configDir, appExecEnv.executionEnvironment);
         if (/prod/i.test(path.basename(activeEnvPath))) {
-          throw new Error(
-            `[resolveActiveEnvPath] Refusing to write runtime ids against a prod env file.`
-          );
+          throw new Error(`[resolveActiveEnvPath] Refusing to write runtime ids against a prod env file.`);
         }
         if (fs.existsSync(activeEnvPath)) {
           return activeEnvPath;
         }
       }
     } catch (e) {
-      if (e instanceof Error && e.message.includes("Refusing")) throw e;
+      if (e instanceof Error && e.message.includes('Refusing')) throw e;
     }
   }
 
-  const candidates = ["devEnv.json", "stgEnv.json", "localEnv.json"];
+  const candidates = ['devEnv.json', 'stgEnv.json', 'localEnv.json'];
   for (const candidate of candidates) {
     const fullPath = path.resolve(configDir, candidate);
     if (fs.existsSync(fullPath)) {
@@ -173,7 +164,5 @@ export function resolveActiveEnvPath(): string {
     }
   }
 
-  throw new Error(
-    `[resolveActiveEnvPath] No environment JSON found in "${configDir}".`
-  );
+  throw new Error(`[resolveActiveEnvPath] No environment JSON found in "${configDir}".`);
 }

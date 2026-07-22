@@ -26,9 +26,7 @@ import { ContactUsBlockComponent } from './components/contact-us/contact-us-bloc
 import { ContactUsFormComponent } from './components/contact-us/contact-us-form/contact-us-form.component';
 import { LetterListPipe } from './pipes/letter-list.pipe';
 import { ConnectApplicationsComponent } from './components/connect-applications/connect-applications.component';
-import { 
-  ConnectApplicationsItemComponent 
-} from './components/connect-applications/connect-applications-item/connect-applications-item.component';
+import { ConnectApplicationsItemComponent } from './components/connect-applications/connect-applications-item/connect-applications-item.component';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { ConnectApplicationsGuard } from './guards/connect-applications.guard';
 

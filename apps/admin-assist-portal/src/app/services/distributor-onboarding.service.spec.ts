@@ -1,14 +1,14 @@
-import { TestBed } from "@angular/core/testing";
-import { IntegrationCreated } from "../models/distributor-onboarding-service/responses/integration-created.model";
-import { HttpClientTestingModule, HttpTestingController } from "@angular/common/http/testing";
-import { DistributorOnboardingService } from "./distributor-onboarding.service";
-import { ENVIRONMENT_TYPE } from "@hcworkspace/shared/platform/tokens";
-import { DISTRIBUTOR_ONBOARDING_BASE_URI } from "./token";
-import { CreateIntegration } from "../models/distributor-onboarding-service/requests/create-integration.model";
+import { TestBed } from '@angular/core/testing';
+import { IntegrationCreated } from '../models/distributor-onboarding-service/responses/integration-created.model';
+import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import { DistributorOnboardingService } from './distributor-onboarding.service';
+import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
+import { DISTRIBUTOR_ONBOARDING_BASE_URI } from './token';
+import { CreateIntegration } from '../models/distributor-onboarding-service/requests/create-integration.model';
 
 describe('DistributorOnboardingService', () => {
   const mockIntegrationCreated = {
-    integrationId: '12345'
+    integrationId: '12345',
   } as IntegrationCreated;
 
   const mockCreateIntegrationRequest = {

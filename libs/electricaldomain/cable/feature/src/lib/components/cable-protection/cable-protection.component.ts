@@ -6,17 +6,20 @@ import { ProtectivedeviceFacade } from '@hcworkspace/electricaldomain/protective
 import { TranslocoDirective } from '@jsverse/transloco';
 import { UiconfigDirective } from 'electricaldomain-common-directives';
 import { ProtectionComponent } from 'electricaldomain/common/components/protection';
-import { CircuitProtectionDeviceType, DeviceCombinationEntity } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import {
+  CircuitProtectionDeviceType,
+  DeviceCombinationEntity,
+} from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { ProtectivedeviceSaveService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-save-service';
 import { ProtectivedeviceSelectorNavigationService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
 import { UiConfigReaderService } from 'libs/electricaldomain/common/directives/src/lib/services/uiconfigreader.services';
 import { filter, Observable, Subscription } from 'rxjs';
 
 @Component({
-    selector: 'mep-cable-protection',
-    imports: [CommonModule, FormsModule, ProtectionComponent, TranslocoDirective, UiconfigDirective],
-    templateUrl: './cable-protection.component.html',
-    styleUrl: './cable-protection.component.scss'
+  selector: 'mep-cable-protection',
+  imports: [CommonModule, FormsModule, ProtectionComponent, TranslocoDirective, UiconfigDirective],
+  templateUrl: './cable-protection.component.html',
+  styleUrl: './cable-protection.component.scss',
 })
 export class CableProtectionComponent {
   projectId: string;
@@ -26,12 +29,16 @@ export class CableProtectionComponent {
   isConnectedUpstream: boolean | undefined;
 
   deviceCombinationEntity$: Observable<DeviceCombinationEntity | undefined>;
-  subscriptions: Subscription[] = []
-  isInputEnabledSignal: Signal<boolean>; 
+  subscriptions: Subscription[] = [];
+  isInputEnabledSignal: Signal<boolean>;
 
-  constructor(private protectivedeviceFacade: ProtectivedeviceFacade, route: ActivatedRoute,
-    private navigationService: ProtectivedeviceSelectorNavigationService, private saveService: ProtectivedeviceSaveService,
-    private uiConfigReaderService: UiConfigReaderService) {
+  constructor(
+    private protectivedeviceFacade: ProtectivedeviceFacade,
+    route: ActivatedRoute,
+    private navigationService: ProtectivedeviceSelectorNavigationService,
+    private saveService: ProtectivedeviceSaveService,
+    private uiConfigReaderService: UiConfigReaderService
+  ) {
     this.projectId = route.parent?.snapshot.paramMap.get('projectId') ?? '';
     this.cableId = route.parent?.snapshot.paramMap.get('cableId') ?? '';
     this.ownerId = this.navigationService.ownerId;
@@ -45,21 +52,23 @@ export class CableProtectionComponent {
   }
 
   ngOnInit(): void {
-    if(!this.uiConfigReaderService.getUiConfig('cable.navigation.protection').visible){
+    if (!this.uiConfigReaderService.getUiConfig('cable.navigation.protection').visible) {
       return;
     }
-    
-    let subscription0$ = this.deviceCombinationEntity$.pipe(
-      filter(deviceCombinationEntity => {
+
+    let subscription0$ = this.deviceCombinationEntity$
+      .pipe(
+        filter((deviceCombinationEntity) => {
+          const conductorOptions = deviceCombinationEntity?.options?.conductor;
+          return conductorOptions !== undefined && conductorOptions !== null;
+        })
+      )
+      .subscribe((deviceCombinationEntity) => {
         const conductorOptions = deviceCombinationEntity?.options?.conductor;
-        return conductorOptions !== undefined && conductorOptions !== null;
-      }),
-    ).subscribe((deviceCombinationEntity) => {
-      const conductorOptions = deviceCombinationEntity?.options?.conductor;
-      this.ownerId = this.navigationService.ownerId = conductorOptions?.ownerId;
-      this.locationId = this.navigationService.locationId = conductorOptions?.locationId;
-      this.isConnectedUpstream = this.navigationService.isConnectedUpstream = conductorOptions?.isConnectedUpstream;
-    });
+        this.ownerId = this.navigationService.ownerId = conductorOptions?.ownerId;
+        this.locationId = this.navigationService.locationId = conductorOptions?.locationId;
+        this.isConnectedUpstream = this.navigationService.isConnectedUpstream = conductorOptions?.isConnectedUpstream;
+      });
     this.subscriptions.push(subscription0$);
 
     let subscription1$ = this.saveService.saveProtectionEvent.subscribe(() => {
@@ -69,8 +78,7 @@ export class CableProtectionComponent {
 
     if (this.ownerId && this.locationId) {
       this.protectivedeviceFacade.handleNavigationAction(this.projectId, this.ownerId, this.locationId);
-    }
-    else {
+    } else {
       this.protectivedeviceFacade.getCombinationOptionsForConductor(this.projectId, this.cableId);
     }
   }
@@ -103,9 +111,12 @@ export class CableProtectionComponent {
     }
   }
 
-  onUpdateIsExemptFromEarthFaultSelectivityChecks(event: { isExempt: boolean; deviceType: CircuitProtectionDeviceType }): void {
+  onUpdateIsExemptFromEarthFaultSelectivityChecks(event: {
+    isExempt: boolean;
+    deviceType: CircuitProtectionDeviceType;
+  }): void {
     this.protectivedeviceFacade.updateIsExemptFromEarthFaultSelectivityChecks(event.isExempt, event.deviceType);
-  } 
+  }
 
   saveCableProtection(): void {
     if (this.ownerId && this.locationId) {

@@ -24,12 +24,14 @@ describe('SupplyParallelSuppliesComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
-        })
+          },
+        }),
       ],
-      providers:[provideMockStore<SupplyEntity>({}), {provide: SupplyFacade, useValue: supplyFacade},
-        provideZoneChangeDetection()
-      ]
+      providers: [
+        provideMockStore<SupplyEntity>({}),
+        { provide: SupplyFacade, useValue: supplyFacade },
+        provideZoneChangeDetection(),
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(SupplyParallelSuppliesComponent);

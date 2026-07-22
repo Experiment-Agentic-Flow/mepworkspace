@@ -31,8 +31,8 @@ export interface FileDownloadResult {
   fileType: string;
   applicationVersion?: number;
   productId: number;
-  fileUrl: string,
-  imageUrl: string
+  fileUrl: string;
+  imageUrl: string;
 }
 
 export interface DownloadState {

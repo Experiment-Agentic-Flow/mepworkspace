@@ -29,9 +29,7 @@
             "depConstraints": [
               {
                 "sourceTag": "scope:fabui-shared-web-storage",
-                "onlyDependOnLibsWithTags": [
-                  "scope:fabui-shared-web-storage"
-                ]
+                "onlyDependOnLibsWithTags": ["scope:fabui-shared-web-storage"]
               }
             ]
           }

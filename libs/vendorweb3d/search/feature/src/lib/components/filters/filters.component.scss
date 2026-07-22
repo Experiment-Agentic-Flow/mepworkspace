@@ -7,20 +7,21 @@
   flex-wrap: wrap;
   gap: 8px;
 
-    .btn {
-      padding: 0;
-      &.outlined {
-        font-size: $font-size-small;
-        font-weight: $font-weight-semi-bold;
-        line-height: 18px;
-        letter-spacing: 0.15px;
-        color: $buildable-content-primary;
-      }
-      &:hover, &:focus {
-        background: none;
-        box-shadow: none;
-      }
+  .btn {
+    padding: 0;
+    &.outlined {
+      font-size: $font-size-small;
+      font-weight: $font-weight-semi-bold;
+      line-height: 18px;
+      letter-spacing: 0.15px;
+      color: $buildable-content-primary;
     }
+    &:hover,
+    &:focus {
+      background: none;
+      box-shadow: none;
+    }
+  }
 }
 
 :host ::ng-deep {

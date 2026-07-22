@@ -59,7 +59,7 @@ describe('NotifyDetachedWindowService', () => {
         },
       ];
 
-      jest.spyOn(multiWindowService, "getKnownWindows").mockReturnValue(windows);
+      jest.spyOn(multiWindowService, 'getKnownWindows').mockReturnValue(windows);
 
       notifyDetachedWindowService.notifyActiveAnnotationsUpdated();
 
@@ -85,8 +85,8 @@ describe('NotifyDetachedWindowService', () => {
         } as KnownAppWindow,
       ];
 
-      jest.spyOn(multiWindowService,"getKnownWindows").mockReturnValue(allWindows);
-      jest.spyOn(multiWindowService,"sendMessage"); //.mockReturnValue(allWindows);
+      jest.spyOn(multiWindowService, 'getKnownWindows').mockReturnValue(allWindows);
+      jest.spyOn(multiWindowService, 'sendMessage'); //.mockReturnValue(allWindows);
 
       notifyDetachedWindowService.notifyActiveAnnotationsUpdated();
 

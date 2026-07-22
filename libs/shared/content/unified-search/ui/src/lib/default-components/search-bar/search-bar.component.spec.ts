@@ -29,16 +29,14 @@ describe('SearchBarComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
         TranslocoLocaleModule,
         FormsModule,
         DevextremeTestDoublesModule,
         NgSelectModule,
       ],
-      providers: [{ provide: MepToastService, useValue: mepToastService },
-        provideZoneChangeDetection()
-      ]
+      providers: [{ provide: MepToastService, useValue: mepToastService }, provideZoneChangeDetection()],
     });
   }));
 
@@ -149,9 +147,9 @@ describe('SearchBarComponent', () => {
 
     // Dummy test that checks handler exists and calls it so coverage is met. handler does nothing but appears to be required to be defined.
     it('should show a search tooltip', () => {
-      expect(component.onShowing).toBeDefined()
+      expect(component.onShowing).toBeDefined();
       component.onShowing({});
-    })
+    });
   });
 
   describe('clear search', () => {

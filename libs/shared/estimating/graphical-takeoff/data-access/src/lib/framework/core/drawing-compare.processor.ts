@@ -159,37 +159,39 @@ export class DrawingCompareProcessor {
     return ActiveCanvas.backgroundCanvas.getCenter();
   }
 
- getManualAlignImage(imagePath: string): Promise<fabric.Image> {
+  getManualAlignImage(imagePath: string): Promise<fabric.Image> {
     return new Promise((resolve, reject) => {
-      fabric.Image.fromURL(imagePath, (img) => {
-        if (!img) {
-          return reject(new Error("Image failed to load"));
-        }
-        const connectImage = img as ConnectImage;
+      fabric.Image.fromURL(
+        imagePath,
+        (img) => {
+          if (!img) {
+            return reject(new Error('Image failed to load'));
+          }
+          const connectImage = img as ConnectImage;
 
-        //Set manual images center to the background images center or default center if background image doesn't exist
-        const backgroundImage = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
-        const centerTop = backgroundImage?.top ?? Config.DEFAULT_CENTER_TOP;
-        const centerLeft = backgroundImage?.left ?? Config.DEFAULT_CENTER_LEFT;
+          //Set manual images center to the background images center or default center if background image doesn't exist
+          const backgroundImage = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
+          const centerTop = backgroundImage?.top ?? Config.DEFAULT_CENTER_TOP;
+          const centerLeft = backgroundImage?.left ?? Config.DEFAULT_CENTER_LEFT;
 
-        connectImage.set({
-          opacity: 0.6,
-          top: centerTop,
-          left: centerLeft,
-          originX: 'center',
-          originY: 'center',
-          globalCompositeOperation: 'multiply',
-          selectable: true,
-          hasBorders: true,
-          lockRotation: false,
-          hasRotatingPoint: true,
-          type: AnnotationType.connectImage,
-        });
+          connectImage.set({
+            opacity: 0.6,
+            top: centerTop,
+            left: centerLeft,
+            originX: 'center',
+            originY: 'center',
+            globalCompositeOperation: 'multiply',
+            selectable: true,
+            hasBorders: true,
+            lockRotation: false,
+            hasRotatingPoint: true,
+            type: AnnotationType.connectImage,
+          });
 
-       
-
-        resolve(img);
-      }, { crossOrigin: 'anonymous' });
+          resolve(img);
+        },
+        { crossOrigin: 'anonymous' }
+      );
     });
-  }  
+  }
 }

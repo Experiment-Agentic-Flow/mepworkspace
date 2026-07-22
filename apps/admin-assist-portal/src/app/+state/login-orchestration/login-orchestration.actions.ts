@@ -1,5 +1,5 @@
-import { Action } from "@ngrx/store";
-import { UserProfile } from "../../models/admin-assist-service/responses/user-profile.model";
+import { Action } from '@ngrx/store';
+import { UserProfile } from '../../models/admin-assist-service/responses/user-profile.model';
 
 export enum LoginOrchestrationActionTypes {
   LoadUserProfile = '[Login Orchestration] Load User Profile',
@@ -21,7 +21,4 @@ export class LoadUserProfileFailure implements Action {
   constructor(public error: any) {}
 }
 
-export type LoginOrchestrationActionsUnion =
-  | LoadUserProfile
-  | LoadUserProfileSuccess
-  | LoadUserProfileFailure;
+export type LoginOrchestrationActionsUnion = LoadUserProfile | LoadUserProfileSuccess | LoadUserProfileFailure;

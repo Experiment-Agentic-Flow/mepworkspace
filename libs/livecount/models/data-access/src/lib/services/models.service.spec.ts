@@ -1,10 +1,10 @@
-import { Store } from '@ngrx/store';
 import { getPropertiesForAdditionalPSet, ModelsService } from './models.service';
 import { TestBed } from '@angular/core/testing';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import {
   AdditionalPsets,
   AddModelDetails,
+  AddModelVersionDetails,
   ConnectFileVersion,
   FileProcessingStatus,
   Model3D,
@@ -17,7 +17,7 @@ import {
   ValidFileProcessingFormats,
 } from '@hcworkspace/livecount/models/model';
 import { ProjectsConfig } from '@hcworkspace/shared/platform/projects/data-access';
-import { MODEL3D_QUANTITY_TAKEOFF_BASE_URI, MODEL_QUANTITY_TAKEOFF_SAGA_HUB_HOST_BASE_URI } from '@hcworkspace/livecount/models/tokens';
+import { QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/quantity-takeoff/tokens';
 import { signal } from '@angular/core';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api';
@@ -27,31 +27,21 @@ describe('ModelsService', () => {
   const mockCustomerId = 'customer-123';
   const mockUserId = 'user-456';
   const mockEstimateId = 'estimate-789';
-  const expectedAddGroupId = `${mockCustomerId}_${mockUserId}_${mockEstimateId}_ADD_MODEL`;
-  const expectedDeleteGroupId = `${mockCustomerId}_${mockUserId}_${mockEstimateId}_DELETE_MODELS`;
-  const sagaHubURI = { url: 'https://test-saga-hub', hubName: 'TestSagaHub' };
+  const expectedGroupId = `${mockCustomerId}_${mockUserId}_${mockEstimateId}`;
   const mockAuthenticateApi = { userId: signal(mockUserId) };
   const mockCustomerApi = { selectedCustomerId: signal(mockCustomerId) };
   const mockEstimatesApi = { selectedEstimateId: signal(mockEstimateId) };
-  const models3DConfig = <any>{
-    psetsURI: 'https://pset-test.uri.comlibs/',
-  };
 
   const projectsConfig: ProjectsConfig = <any>{
     connectURI: 'https://connect-test.uri.com',
   };
 
   beforeEach(() => {
-    const store: Store<any> = <any>{
-      select: () => {},
-    };
     TestBed.configureTestingModule({
       providers: [
         ModelsService,
         provideHttpClientTesting(),
-        { provide: Store, useFactory: () => store },
-        { provide: MODEL3D_QUANTITY_TAKEOFF_BASE_URI, useFactory: () => ({}) },
-        { provide: MODEL_QUANTITY_TAKEOFF_SAGA_HUB_HOST_BASE_URI, useValue: sagaHubURI },
+        { provide: QUANTITY_TAKEOFF_BASE_URI, useValue: 'https://test-qto-base' },
         { provide: AuthenticateApi, useValue: mockAuthenticateApi },
         { provide: CustomerApi, useValue: mockCustomerApi },
         { provide: EstimatesApi, useValue: mockEstimatesApi },
@@ -93,8 +83,8 @@ describe('ModelsService', () => {
       };
       subject.addModel(model).subscribe();
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const model3DQuantityTakeoffURI = TestBed.inject(MODEL3D_QUANTITY_TAKEOFF_BASE_URI);
-      const request = httpTestingController.expectOne(`${model3DQuantityTakeoffURI}/Connect3DModel`);
+      const quantityTakeoffBaseURI = TestBed.inject(QUANTITY_TAKEOFF_BASE_URI);
+      const request = httpTestingController.expectOne(`${quantityTakeoffBaseURI}/Connect3DModel`);
       expect(request.request.method).toEqual('POST');
       expect(request.request.body).toMatchObject({
         id: 'id1',
@@ -108,7 +98,7 @@ describe('ModelsService', () => {
         activeProperties: [],
         thumbnailPath: 'mode1.png',
         createdDate: '21/06/23',
-        notificationGroupId: expectedAddGroupId,
+        notificationGroupId: expectedGroupId,
       });
     });
   });
@@ -143,35 +133,14 @@ describe('ModelsService', () => {
       subject.deleteModels(jobId, modelIds).subscribe();
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const model3DQuantityTakeoffURI = TestBed.inject(MODEL3D_QUANTITY_TAKEOFF_BASE_URI);
+      const quantityTakeoffBaseURI = TestBed.inject(QUANTITY_TAKEOFF_BASE_URI);
 
-      const request = httpTestingController.expectOne(
-        (req) => req.url === `${model3DQuantityTakeoffURI}/Connect3DModel`
-      );
+      const request = httpTestingController.expectOne((req) => req.url === `${quantityTakeoffBaseURI}/Connect3DModel`);
 
       expect(request.request.method).toEqual('DELETE');
       expect(request.request.params.getAll('modelIds')).toEqual(modelIds);
       expect(request.request.params.get('jobId')).toEqual(jobId);
-      expect(request.request.params.get('groupId')).toEqual(expectedDeleteGroupId);
-    });
-  });
-
-  describe('getAddModelsHub', () => {
-    it('should return hub config with add models groupId appended to saga hub URL', () => {
-      const subject: ModelsService = TestBed.inject(ModelsService);
-      const hub = subject.getAddModelsHub();
-      expect(hub.url).toBe(`${sagaHubURI.url}?groupId=${expectedAddGroupId}`);
-      expect(hub.hubName).toBe(sagaHubURI.hubName);
-    });
-  });
-
-  describe('getDeleteModelsHub', () => {
-    it('should return hub config with delete models groupId appended to base URI', () => {
-      const subject: ModelsService = TestBed.inject(ModelsService);
-      const model3DQuantityTakeoffURI = TestBed.inject(MODEL3D_QUANTITY_TAKEOFF_BASE_URI);
-      const hub = subject.getDeleteModelsHub();
-      expect(hub.url).toBe(`${model3DQuantityTakeoffURI}/deletemodelshub?groupId=${expectedDeleteGroupId}`);
-      expect(hub.hubName).toBe('DeleteModelsHub');
+      expect(request.request.params.get('groupId')).toEqual(expectedGroupId);
     });
   });
 
@@ -194,8 +163,8 @@ describe('ModelsService', () => {
       };
       subject.addModel(model).subscribe();
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const model3DQuantityTakeoffURI = TestBed.inject(MODEL3D_QUANTITY_TAKEOFF_BASE_URI);
-      const request = httpTestingController.expectOne(`${model3DQuantityTakeoffURI}/Connect3DModel`);
+      const quantityTakeoffBaseURI = TestBed.inject(QUANTITY_TAKEOFF_BASE_URI);
+      const request = httpTestingController.expectOne(`${quantityTakeoffBaseURI}/Connect3DModel`);
       expect(request.request.method).toEqual('POST');
     });
   });
@@ -214,9 +183,9 @@ describe('ModelsService', () => {
       subject.addModelVersion(details).subscribe();
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const model3DQuantityTakeoffURI = TestBed.inject(MODEL3D_QUANTITY_TAKEOFF_BASE_URI);
+      const quantityTakeoffBaseURI = TestBed.inject(QUANTITY_TAKEOFF_BASE_URI);
       const request = httpTestingController.expectOne(
-        `${model3DQuantityTakeoffURI}/Connect3DModel/existing-model-id/version`
+        `${quantityTakeoffBaseURI}/Connect3DModel/existing-model-id/version`
       );
       expect(request.request.method).toEqual('POST');
       expect(request.request.body).toMatchObject({
@@ -224,7 +193,7 @@ describe('ModelsService', () => {
         versionId: 'new-version-id',
         name: 'updated_model.rvt',
         thumbnailPath: 'data:image/png;base64,abc123',
-        notificationGroupId: expectedAddGroupId,
+        notificationGroupId: expectedGroupId,
       });
     });
   });
@@ -248,8 +217,8 @@ describe('ModelsService', () => {
       subject.updateModels(update3DModelRequests).subscribe();
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const model3DQuantityTakeoffURI = TestBed.inject(MODEL3D_QUANTITY_TAKEOFF_BASE_URI);
-      const request = httpTestingController.expectOne(`${model3DQuantityTakeoffURI}/Connect3DModel/3DModel`);
+      const quantityTakeoffBaseURI = TestBed.inject(QUANTITY_TAKEOFF_BASE_URI);
+      const request = httpTestingController.expectOne(`${quantityTakeoffBaseURI}/Connect3DModel/3DModel`);
 
       expect(request.request.method).toEqual('PATCH');
       // Verify the request body is now wrapped in an UpdateModelRequestCollection object
@@ -282,9 +251,9 @@ describe('ModelsService', () => {
       });
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const model3DQuantityTakeoffURI = TestBed.inject(MODEL3D_QUANTITY_TAKEOFF_BASE_URI);
+      const quantityTakeoffBaseURI = TestBed.inject(QUANTITY_TAKEOFF_BASE_URI);
       const request = httpTestingController.expectOne(
-        `${model3DQuantityTakeoffURI}/Connect3DModel/${updateRequest.modelId}/version`
+        `${quantityTakeoffBaseURI}/Connect3DModel/${updateRequest.modelId}/version`
       );
 
       expect(request.request.method).toEqual('PATCH');
@@ -319,9 +288,9 @@ describe('ModelsService', () => {
       });
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const model3DQuantityTakeoffURI = TestBed.inject(MODEL3D_QUANTITY_TAKEOFF_BASE_URI);
+      const quantityTakeoffBaseURI = TestBed.inject(QUANTITY_TAKEOFF_BASE_URI);
       const request = httpTestingController.expectOne(
-        `${model3DQuantityTakeoffURI}/Connect3DModel/${updateRequest.modelId}/version`
+        `${quantityTakeoffBaseURI}/Connect3DModel/${updateRequest.modelId}/version`
       );
 
       request.flush(mockVersionView);
@@ -345,9 +314,9 @@ describe('ModelsService', () => {
       });
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const model3DQuantityTakeoffURI = TestBed.inject(MODEL3D_QUANTITY_TAKEOFF_BASE_URI);
+      const quantityTakeoffBaseURI = TestBed.inject(QUANTITY_TAKEOFF_BASE_URI);
       const request = httpTestingController.expectOne(
-        `${model3DQuantityTakeoffURI}/Connect3DModel/${updateRequest.modelId}/version`
+        `${quantityTakeoffBaseURI}/Connect3DModel/${updateRequest.modelId}/version`
       );
 
       request.flush('Invalid field name', { status: 400, statusText: 'Bad Request' });
@@ -371,9 +340,9 @@ describe('ModelsService', () => {
       });
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const model3DQuantityTakeoffURI = TestBed.inject(MODEL3D_QUANTITY_TAKEOFF_BASE_URI);
+      const quantityTakeoffBaseURI = TestBed.inject(QUANTITY_TAKEOFF_BASE_URI);
       const request = httpTestingController.expectOne(
-        `${model3DQuantityTakeoffURI}/Connect3DModel/${updateRequest.modelId}/version`
+        `${quantityTakeoffBaseURI}/Connect3DModel/${updateRequest.modelId}/version`
       );
 
       request.flush('Model not found', { status: 404, statusText: 'Not Found' });

@@ -11,7 +11,7 @@ import { Component } from '@angular/core';
       {{ cell.column.caption }}
     </div>
   `,
-  standalone: false
+  standalone: false,
 })
 export class ContractorGroupHeaderCustomCellTemplateComponent {
   constructor() {}

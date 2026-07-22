@@ -29,8 +29,7 @@ export enum ModelsActionTypes {
   deleteModels = '[Models] Delete Models',
   deleteModelsSuccess = '[Models] Delete Models Success',
   deleteModelsFailure = '[Models] Delete Models Failure',
-  createDeleteModelsSignalRConnection = '[Models] Create Delete Models SignalR Connection',
-  disconnectDeleteModelsSignalR = '[Models] Disconnect Delete Models SignalR',
+
   handleModelConversionSuccess = '[Models] Handle Model Conversion Success',
   updateModelConversionInProgress = '[Models] Update Model Conversion In Progress',
   addModelVersion = '[Models] Add Model Version',
@@ -102,11 +101,4 @@ export const addModelVersionSuccess = createAction(
   ModelsActionTypes.addModelVersionSuccess,
   props<{ model: Model3D }>()
 );
-export const addModelVersionError = createAction(
-  ModelsActionTypes.addModelVersionError,
-  props<{ error: any }>()
-);
-
-export const createDeleteModelsSignalRConnection = createAction(ModelsActionTypes.createDeleteModelsSignalRConnection);
-
-export const disconnectDeleteModelsSignalR = createAction(ModelsActionTypes.disconnectDeleteModelsSignalR);
+export const addModelVersionError = createAction(ModelsActionTypes.addModelVersionError, props<{ error: any }>());

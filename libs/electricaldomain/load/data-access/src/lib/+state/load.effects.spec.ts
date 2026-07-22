@@ -29,7 +29,9 @@ describe('LoadEffects', () => {
     available: true,
     notAvailableReason: '',
     decimalPlaces: 0,
-    selectAlternativeStep: 0, preferredAlternativeValue: 0, additionalInfo: ''
+    selectAlternativeStep: 0,
+    preferredAlternativeValue: 0,
+    additionalInfo: '',
   };
   const selectionOption = { availableOptions: [{ value: 100, description: 'Test', available: true }] };
 
@@ -38,7 +40,7 @@ describe('LoadEffects', () => {
       loading: {
         current,
         powerFactor: 0.95,
-        thirdHarmonic: 5
+        thirdHarmonic: 5,
       },
       currentState: {
         loadType: {
@@ -49,8 +51,8 @@ describe('LoadEffects', () => {
           socketIsForSpecificEquipment: false,
           socketUsedByInstructedOrSkilledPerson: false,
           socketUsedUnderSupervision: false,
-          socketNotInDwelling: false
-        }
+          socketNotInDwelling: false,
+        },
       },
       options: {
         loadType: {
@@ -62,9 +64,9 @@ describe('LoadEffects', () => {
           socketIsForSpecificEquipment: booleanOption,
           socketUsedByInstructedOrSkilledPerson: booleanOption,
           socketUsedUnderSupervision: booleanOption,
-          socketNotInDwelling: booleanOption
-        }
-      }
+          socketNotInDwelling: booleanOption,
+        },
+      },
     };
   }
 
@@ -77,14 +79,15 @@ describe('LoadEffects', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [HttpClientModule,
+      imports: [
+        HttpClientModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: [languageEnglish],
             defaultLang: languageEnglish,
-          }
-        })
+          },
+        }),
       ],
       providers: [
         LoadEffects,
@@ -92,7 +95,7 @@ describe('LoadEffects', () => {
         LoadDataAccessConfig,
         provideMockStore(),
         { provide: LoadFacade, useValue: loadFacadeStub },
-        { provide: LoadService, useValue: loadService }
+        { provide: LoadService, useValue: loadService },
       ],
     });
 
@@ -107,11 +110,11 @@ describe('LoadEffects', () => {
       loadFacadeStub.fetchedLoad$ = hot('--a', { a: createViewLoad(50, 10) });
 
       const setLoadTypeIdAction = LoadActions.setLoadTypeId({ id: 100 });
-     const updateLoadOptionsSuccessAction = LoadActions.updateLoadOptionsSuccess({ load: createViewLoad(50, 10)});
+      const updateLoadOptionsSuccessAction = LoadActions.updateLoadOptionsSuccess({ load: createViewLoad(50, 10) });
 
       actions$ = hot('-a-b', { a: setLoadTypeIdAction, b: updateLoadOptionsSuccessAction });
       const expected = cold('---c', {
-        c: LoadActions.setCurrent({ current: 10 })
+        c: LoadActions.setCurrent({ current: 10 }),
       });
 
       expect(effects.preferredDesignCurrentOnLoadTypeChange$).toBeObservable(expected);
@@ -119,14 +122,14 @@ describe('LoadEffects', () => {
   });
 });
 
-  // describe('init$', () => {
-  //   it('should work', () => {
-  //     actions = hot('-a-|', { a: LoadActions.getLoadOptions() });
+// describe('init$', () => {
+//   it('should work', () => {
+//     actions = hot('-a-|', { a: LoadActions.getLoadOptions() });
 
-  //     const expected = hot('-a-|', { a: LoadActions.loadLoadSuccess({ load: [] }) });
+//     const expected = hot('-a-|', { a: LoadActions.loadLoadSuccess({ load: [] }) });
 
-  //     expect(effects.getLoadOptions$$).toBeObservable(expected);
-  //   });
-  // });
+//     expect(effects.getLoadOptions$$).toBeObservable(expected);
+//   });
+// });
 
-  // TODO add tests.
+// TODO add tests.

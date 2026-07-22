@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
-import { ProcurementProject } from '@hcworkspace/shared/hvac/standards/model'
+import { ProcurementProject } from '@hcworkspace/shared/hvac/standards/model';
 
 @Injectable({
   providedIn: 'root',
@@ -11,7 +11,8 @@ export class AdditionalProjectFieldsService {
 
   constructor(
     private formBuilder: FormBuilder,
-    private datePipe: DatePipe) {}
+    private datePipe: DatePipe
+  ) {}
 
   createProjectForm(): FormGroup {
     this.projectForm = this.formBuilder.group({
@@ -26,7 +27,7 @@ export class AdditionalProjectFieldsService {
       projectManager: [],
       internalProjectId: [],
       accountProjectId: [],
-      erpJobCode: []
+      erpJobCode: [],
     });
 
     return this.projectForm;
@@ -45,7 +46,7 @@ export class AdditionalProjectFieldsService {
     // See MEPCSF-215 for additional information
     //
     // The objective is to convert the date to the yyyy-mm-dd format, which is compatible with Trimble Connect
-    if (date === undefined || date === null ) {
+    if (date === undefined || date === null) {
       return null;
     }
 
@@ -67,7 +68,7 @@ export class AdditionalProjectFieldsService {
         internalProjectId: projectForm.value.internalProjectId ?? '',
         accountProjectId: projectForm.value.accountProjectId ?? '',
         suppliers: [],
-        erpJobCode: projectForm.value.erpJobCode ?? ''
+        erpJobCode: projectForm.value.erpJobCode ?? '',
       },
     };
   }

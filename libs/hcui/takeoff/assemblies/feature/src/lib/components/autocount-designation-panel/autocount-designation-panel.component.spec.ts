@@ -100,7 +100,7 @@ describe('AutocountDesignationPanelComponent', () => {
       drawAndSaveSearchResults: jest.fn(),
       closeContext: jest.fn(),
     });
-  
+
     assemblyFacade = MockService(AssemblyFacade, {
       commitDesignationTakeoff: jest.fn(),
     });

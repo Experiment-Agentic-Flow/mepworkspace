@@ -10,9 +10,7 @@ describe('RequestLicenseSuccessComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [RequestLicenseSuccessComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(RequestLicenseSuccessComponent);

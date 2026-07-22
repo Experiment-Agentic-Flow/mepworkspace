@@ -7,7 +7,10 @@ import { AssemblySearchAdapter } from './assembly-search.adapter';
 
 @Injectable({ providedIn: SharedEstimatingContentTopazDataAccessModule })
 export class AssemblySearchAdapterFactory {
-  constructor(private assemblySearchService: AssemblySearchService, private toastService: MepToastService) {}
+  constructor(
+    private assemblySearchService: AssemblySearchService,
+    private toastService: MepToastService
+  ) {}
 
   createAdapter(contentFilters: Array<AssemblyPropertyFilter>) {
     const adapter = new AssemblySearchAdapter(this.assemblySearchService, this.toastService, contentFilters);

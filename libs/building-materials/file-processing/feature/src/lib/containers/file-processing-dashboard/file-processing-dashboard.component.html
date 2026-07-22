@@ -24,6 +24,7 @@
       @if (files().length) {
         <mep-file-processing-dashboard-grid
           [files]="files()!"
+          [users]="users()"
           (metadataChange)="onMetadataChange($event)"
           (downloadFile)="onDownloadFile($event)"
         ></mep-file-processing-dashboard-grid>

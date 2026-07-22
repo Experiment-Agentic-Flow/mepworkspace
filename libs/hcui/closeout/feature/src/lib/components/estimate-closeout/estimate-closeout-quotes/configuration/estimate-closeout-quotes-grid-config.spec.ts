@@ -13,17 +13,17 @@ describe('EstimateCloseoutQuotesGridConfig', () => {
     userIdSubject = new ReplaySubject(1);
 
     const columnDefinitionsStub = {
-      description: { dataField: 'description'},
-      supplier: { dataField: 'supplier'},
+      description: { dataField: 'description' },
+      supplier: { dataField: 'supplier' },
       cost: { dataField: 'cost' },
-      costAdjPercent: { dataField: 'costAdjPercent'},
+      costAdjPercent: { dataField: 'costAdjPercent' },
       costAdjAmount: { dataField: 'costAdjAmount' },
-      netCost: { dataField: 'netCost'},
-      tax: { dataField: 'tax'},
-      overhead: { dataField: 'overhead'},
+      netCost: { dataField: 'netCost' },
+      tax: { dataField: 'tax' },
+      overhead: { dataField: 'overhead' },
       markup: { dataField: 'markup' },
-      total: { dataField: 'total'},
-      createdDate: { dataField: 'createdDate'},
+      total: { dataField: 'total' },
+      createdDate: { dataField: 'createdDate' },
     };
 
     const hcuiEstimatesApiStub = {
@@ -36,15 +36,14 @@ describe('EstimateCloseoutQuotesGridConfig', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [
         EstimateCloseoutQuotesGridConfig,
         { provide: EstimateCloseoutQuotesGridColumnDefinition, useFactory: () => columnDefinitionsStub },
         { provide: HcuiEstimatesApi, useFactory: () => hcuiEstimatesApiStub },
-
       ],
     });
   });
@@ -63,7 +62,7 @@ describe('EstimateCloseoutQuotesGridConfig', () => {
       'tax',
       'overhead',
       'markup',
-      'total'
+      'total',
     ];
 
     const config = TestBed.inject(EstimateCloseoutQuotesGridConfig);

@@ -1,10 +1,17 @@
-import { FieldPath, FieldUtils, FormatParse } from "@hcworkspace/ecui/utils-common";
-import { DataEntryMode, DataType } from "@hcworkspace/ecui/utils-common-model";
-import { SearchProvider, UnitSearchProvider, SuggestionSelection, UnitSearchType, NameSearchProvider, CodeAndNameSearchProvider } from '@hcworkspace/ecui/ui-common'
+import { FieldPath, FieldUtils, FormatParse } from '@hcworkspace/ecui/utils-common';
+import { DataEntryMode, DataType } from '@hcworkspace/ecui/utils-common-model';
+import {
+  SearchProvider,
+  UnitSearchProvider,
+  SuggestionSelection,
+  UnitSearchType,
+  NameSearchProvider,
+  CodeAndNameSearchProvider,
+} from '@hcworkspace/ecui/ui-common';
 import { TextInputLogic, TextInputLogicMode } from '@hcworkspace/ecui/ui-common';
-import { TextInputRulesCharacterTest } from "@hcworkspace/ecui/utils-common";
-import { FormulaSearchProvider } from "./formula-search-provider";
-import { DataEntryInfo } from "./data-entry-info";
+import { TextInputRulesCharacterTest } from '@hcworkspace/ecui/utils-common';
+import { FormulaSearchProvider } from './formula-search-provider';
+import { DataEntryInfo } from './data-entry-info';
 
 export class DataEntryLogic {
   dataEntryMode: DataEntryMode;
@@ -44,16 +51,25 @@ export class DataEntryLogic {
 
   public fieldLostFocus: (id: string, fieldName: string) => void;
 
-  constructor(public id: string, public value: string | number | boolean | object | undefined, public dataEntryInfo: DataEntryInfo, public dataChanged: (id: string, fieldName: string, dataType: DataType, value: any) => void) {
+  constructor(
+    public id: string,
+    public value: string | number | boolean | object | undefined,
+    public dataEntryInfo: DataEntryInfo,
+    public dataChanged: (id: string, fieldName: string, dataType: DataType, value: any) => void
+  ) {
     const dataEntryMode = dataEntryInfo.dataEntryMode;
-    if (dataEntryMode === DataEntryMode.TextInput || dataEntryMode === DataEntryMode.AutoComplete || dataEntryMode === DataEntryMode.UnitAutoComplete) {
+    if (
+      dataEntryMode === DataEntryMode.TextInput ||
+      dataEntryMode === DataEntryMode.AutoComplete ||
+      dataEntryMode === DataEntryMode.UnitAutoComplete
+    ) {
       let mode = dataEntryInfo.textInputLogicMode ?? TextInputLogicMode.Text;
       let valueStringOrNumber: string | number;
       if (dataEntryInfo.dataType === DataType.Number) {
         mode = dataEntryInfo.textInputLogicMode ?? TextInputLogicMode.FloatingPoint;
-        valueStringOrNumber = typeof value === "number" ? value : 0;
+        valueStringOrNumber = typeof value === 'number' ? value : 0;
       } else {
-        valueStringOrNumber = typeof value === "string" ? value : (value ? value.toString() : "");
+        valueStringOrNumber = typeof value === 'string' ? value : value ? value.toString() : '';
       }
 
       this.textInputLogic = new TextInputLogic(mode, dataEntryInfo.format, undefined, this.textInputErrorStateChanged);
@@ -92,13 +108,13 @@ export class DataEntryLogic {
 
     if (dataEntryMode === DataEntryMode.DateTimePicker) {
       if (dataEntryInfo.dateTimeValidator) {
-        this.dateTimeValidator = dataEntryInfo.dateTimeValidator
+        this.dateTimeValidator = dataEntryInfo.dateTimeValidator;
       }
 
       if (value instanceof Date) {
         this.dateTimeValue = value;
-      } else if (typeof value === "string") {
-        if ( ! value) {
+      } else if (typeof value === 'string') {
+        if (!value) {
           this.dateTimeValue = undefined;
         } else {
           this.dateTimeValue = new Date(value);
@@ -111,72 +127,75 @@ export class DataEntryLogic {
     if (this.errorStateChanged) {
       this.errorStateChanged(this.id, inErrorState);
     }
-  }
+  };
 
   update(value: string | number | boolean | Date | undefined) {
     const dataEntryMode = this.dataEntryInfo.dataEntryMode;
-    if (dataEntryMode === DataEntryMode.TextInput || dataEntryMode === DataEntryMode.AutoComplete || dataEntryMode === DataEntryMode.UnitAutoComplete) {
+    if (
+      dataEntryMode === DataEntryMode.TextInput ||
+      dataEntryMode === DataEntryMode.AutoComplete ||
+      dataEntryMode === DataEntryMode.UnitAutoComplete
+    ) {
       let valueStringOrNumber: string | number;
       if (this.dataEntryInfo.dataType === DataType.Number) {
-        valueStringOrNumber = typeof value === "number" ? value : 0;
+        valueStringOrNumber = typeof value === 'number' ? value : 0;
       } else {
-        valueStringOrNumber = typeof value === "string" ? value : (value ? value.toString() : "");
+        valueStringOrNumber = typeof value === 'string' ? value : value ? value.toString() : '';
       }
 
       this.textInputLogic.setValueDirect(valueStringOrNumber);
     } else if (dataEntryMode === DataEntryMode.ComboBox) {
       if (value === null || value === undefined) {
         this.comboBoxSelectedId = undefined;
-      } else if (typeof value === "string") {
+      } else if (typeof value === 'string') {
         this.comboBoxSelectedId = value;
       }
     } else if (dataEntryMode === DataEntryMode.CheckboxComboBox) {
-      if (Array.isArray(value) && (value.length === 0 || typeof value[0] === "string")) {
+      if (Array.isArray(value) && (value.length === 0 || typeof value[0] === 'string')) {
         this.checkBoxComboBoxSelectedIds = value;
       }
     }
   }
 
   private doCharacterSetTest(value: string): string {
-    let errorCode = "";
+    let errorCode = '';
 
     switch (this.dataEntryInfo.textInputRules.characterTest) {
       case TextInputRulesCharacterTest.isControlCharacterFree: {
-        if ( !value?.isControlCharacterFree()) {
-          errorCode = "fieldMustBeCtrlCharFree";
+        if (!value?.isControlCharacterFree()) {
+          errorCode = 'fieldMustBeCtrlCharFree';
         }
 
         break;
       }
       case TextInputRulesCharacterTest.isAlphaNumericSpecials: {
-        if ( !value.isAlphaNumericSpecials()) {
-          errorCode = "fieldMustBeSpecial";
+        if (!value.isAlphaNumericSpecials()) {
+          errorCode = 'fieldMustBeSpecial';
         }
 
         break;
       }
       case TextInputRulesCharacterTest.isAlphaNumericSpecials1: {
-        if ( !value.isAlphaNumericSpecials1()) {
-          errorCode = "fieldMustBeSpecial1";
+        if (!value.isAlphaNumericSpecials1()) {
+          errorCode = 'fieldMustBeSpecial1';
         }
 
         break;
       }
       case TextInputRulesCharacterTest.isAlphaNumericSpecials2: {
-        if ( !value.isAlphaNumericSpecials2()) {
-          errorCode = "fieldMustBeSpecial2";
+        if (!value.isAlphaNumericSpecials2()) {
+          errorCode = 'fieldMustBeSpecial2';
         }
 
         break;
       }
       case TextInputRulesCharacterTest.isAlphaNumericSpecials3: {
-        if ( !value.isAlphaNumericSpecials3()) {
-          errorCode = "fieldMustBeSpecial3";
+        if (!value.isAlphaNumericSpecials3()) {
+          errorCode = 'fieldMustBeSpecial3';
         }
 
         break;
       }
-
     }
 
     return errorCode;
@@ -184,24 +203,29 @@ export class DataEntryLogic {
 
   validateTextInputOnKey(): boolean {
     const value = this.textInputLogic.value;
-    let errorCode = "";
+    let errorCode = '';
     let errorArgs = {};
 
     errorCode = this.doCharacterSetTest(value);
 
-    if ( ! errorCode) {
+    if (!errorCode) {
       const maxLength = this.dataEntryInfo.textInputRules.maxLength;
 
       if (maxLength !== undefined && value.length > maxLength) {
-        errorCode = "fieldMustBeFewerChars";
+        errorCode = 'fieldMustBeFewerChars';
         errorArgs = { maxLength: maxLength };
       }
     }
 
-    if (!errorCode && (this.dataEntryInfo.dataEntryMode === DataEntryMode.AutoComplete || this.dataEntryInfo.dataEntryMode === DataEntryMode.UnitAutoComplete) && this.textInputLogic.hasValue) {
+    if (
+      !errorCode &&
+      (this.dataEntryInfo.dataEntryMode === DataEntryMode.AutoComplete ||
+        this.dataEntryInfo.dataEntryMode === DataEntryMode.UnitAutoComplete) &&
+      this.textInputLogic.hasValue
+    ) {
       const ret = this.autoCompleteProvider.suggest(this.textInputLogic.value);
       if (ret === 0) {
-        errorCode = "noMatchesFound";
+        errorCode = 'noMatchesFound';
       }
     }
 
@@ -213,15 +237,15 @@ export class DataEntryLogic {
         }
         */
     if (this.errorStateChanged) {
-      if ((this.textInputLogic.errorCode === "") !== (errorCode === "")) {
-        this.errorStateChanged(this.id, errorCode !== "");
+      if ((this.textInputLogic.errorCode === '') !== (errorCode === '')) {
+        this.errorStateChanged(this.id, errorCode !== '');
       }
     }
 
     this.textInputLogic.errorCode = errorCode;
     this.textInputLogic.errorArgs = errorArgs;
 
-    return errorCode === "";
+    return errorCode === '';
   }
 
   validateTextInputOnBlur(): boolean {
@@ -233,41 +257,40 @@ export class DataEntryLogic {
     const maxLength = this.dataEntryInfo.textInputRules.maxLength;
 
     const value = this.textInputLogic.value;
-    let errorCode = "";
+    let errorCode = '';
     let errorArgs = {};
 
     // just in case the user pasted data into the edit control, do a character set test
     errorCode = this.doCharacterSetTest(value);
 
-    if ( ! errorCode) {
+    if (!errorCode) {
       if (maxLength !== undefined && value.length > maxLength) {
-        errorCode = "fieldMustBeFewerChars";
+        errorCode = 'fieldMustBeFewerChars';
         errorArgs = { maxLength: maxLength };
       } else if (minLength !== undefined && value.length < minLength) {
-        errorCode = "fieldMustBeMoreChars";
+        errorCode = 'fieldMustBeMoreChars';
         errorArgs = { minLength: minLength };
       }
     }
 
     if (this.errorStateChanged) {
-      if ((this.textInputLogic.errorCode === "") !== (errorCode === "")) {
-        this.errorStateChanged(this.id, errorCode !== "");
+      if ((this.textInputLogic.errorCode === '') !== (errorCode === '')) {
+        this.errorStateChanged(this.id, errorCode !== '');
       }
     }
 
     this.textInputLogic.errorCode = errorCode;
     this.textInputLogic.errorArgs = errorArgs;
-    return errorCode === "";
+    return errorCode === '';
   }
 
-
-  setUpBooleanFieldComboBox(source: { id: string, name: string }[]) {
+  setUpBooleanFieldComboBox(source: { id: string; name: string }[]) {
     if (source.length > 0) {
       this.comboBoxSource = source;
     }
   }
 
-  setUpUnitAutoComplete(units: {code: string}[]) {
+  setUpUnitAutoComplete(units: { code: string }[]) {
     const provider = new UnitSearchProvider();
     this.autoCompleteProvider = provider;
 
@@ -277,7 +300,7 @@ export class DataEntryLogic {
     }
   }
 
-  setUpCrews(crews: {id: string, code: string, name: string}[]) {
+  setUpCrews(crews: { id: string; code: string; name: string }[]) {
     const provider = new CodeAndNameSearchProvider();
     this.autoCompleteProvider = provider;
 
@@ -287,7 +310,7 @@ export class DataEntryLogic {
     }
   }
 
-  setUpLabEqDatabases(databases: {id: string, name: string}[]) {
+  setUpLabEqDatabases(databases: { id: string; name: string }[]) {
     const provider = new NameSearchProvider();
     this.autoCompleteProvider = provider;
 
@@ -297,7 +320,7 @@ export class DataEntryLogic {
     }
   }
 
-  setUpLabEqRateTables(rateTables: {id: string, name: string}[]) {
+  setUpLabEqRateTables(rateTables: { id: string; name: string }[]) {
     const provider = new NameSearchProvider();
     this.autoCompleteProvider = provider;
 
@@ -307,7 +330,7 @@ export class DataEntryLogic {
     }
   }
 
-  setUpLabEqRateTableColumns(rateTableColumns: {name: string}[]) {
+  setUpLabEqRateTableColumns(rateTableColumns: { name: string }[]) {
     const provider = new NameSearchProvider();
     this.autoCompleteProvider = provider;
 
@@ -317,7 +340,7 @@ export class DataEntryLogic {
     }
   }
 
-  setupByNameAutoComplete(namedObjects: {name: string}[]) {
+  setupByNameAutoComplete(namedObjects: { name: string }[]) {
     const provider = new NameSearchProvider();
     this.autoCompleteProvider = provider;
 
@@ -328,7 +351,7 @@ export class DataEntryLogic {
   }
 
   // formulaId is the assigned formula
-  setUpFormulas(formulas: { id: string, name: string}[]) {
+  setUpFormulas(formulas: { id: string; name: string }[]) {
     const provider = new FormulaSearchProvider();
     this.autoCompleteProvider = provider;
 
@@ -366,7 +389,7 @@ export class DataEntryLogic {
         if (value) {
           this.dataChanged(acId, this.dataEntryInfo.fieldName, this.dataEntryInfo.dataType, value);
         } else {
-          this.textInputLogic.errorCode = "noMatchesFound"
+          this.textInputLogic.errorCode = 'noMatchesFound';
         }
       } else {
         this.dataChanged(acId, this.dataEntryInfo.fieldName, this.dataEntryInfo.dataType, '');
@@ -374,9 +397,9 @@ export class DataEntryLogic {
     }
   }
 
-  onComboChanged(selected: { id: string, name?: string }) {
+  onComboChanged(selected: { id: string; name?: string }) {
     this.comboBoxSelectedId = selected.id;
-    const selectedItem = this.comboBoxSource.find(i=>i.id === selected.id)
+    const selectedItem = this.comboBoxSource.find((i) => i.id === selected.id);
     if (this.dataEntryInfo.fieldName) {
       if (this.dataEntryInfo.dataType === DataType.Boolean) {
         let value: boolean;
@@ -406,7 +429,12 @@ export class DataEntryLogic {
   onEditCompleted(id: string, changed: boolean) {
     if (changed && this.dataChanged) {
       if (this.dataEntryInfo.dataType === DataType.Number) {
-        this.dataChanged(this.id, this.dataEntryInfo.fieldName, this.dataEntryInfo.dataType, this.textInputLogic.floatingPointValue);
+        this.dataChanged(
+          this.id,
+          this.dataEntryInfo.fieldName,
+          this.dataEntryInfo.dataType,
+          this.textInputLogic.floatingPointValue
+        );
       } else {
         this.dataChanged(this.id, this.dataEntryInfo.fieldName, this.dataEntryInfo.dataType, this.textInputLogic.value);
       }
@@ -425,15 +453,25 @@ export class DataEntryLogic {
 
   onCheckboxComboChanged(id: string) {
     // as currently designed the checkBoxComboBoxSelectedIds were passed in are get maintained on
-    if (this.dataEntryInfo.fieldName && ! this.checkBoxComboBoxHasOkCancel) {
-      this.dataChanged(this.id, this.dataEntryInfo.fieldName, this.dataEntryInfo.dataType, this.checkBoxComboBoxSelectedIds);
+    if (this.dataEntryInfo.fieldName && !this.checkBoxComboBoxHasOkCancel) {
+      this.dataChanged(
+        this.id,
+        this.dataEntryInfo.fieldName,
+        this.dataEntryInfo.dataType,
+        this.checkBoxComboBoxSelectedIds
+      );
     }
   }
 
   onButtonClicked(acceptChanges) {
     // as currently designed the checkBoxComboBoxSelectedIds were passed in are get maintained on
     if (this.dataEntryInfo.fieldName && this.checkBoxComboBoxHasOkCancel && acceptChanges) {
-      this.dataChanged(this.id, this.dataEntryInfo.fieldName, this.dataEntryInfo.dataType, this.checkBoxComboBoxSelectedIds);
+      this.dataChanged(
+        this.id,
+        this.dataEntryInfo.fieldName,
+        this.dataEntryInfo.dataType,
+        this.checkBoxComboBoxSelectedIds
+      );
     }
   }
 
@@ -463,13 +501,13 @@ export class DataEntryLogic {
     }*/
 
   get comboBoxText() {
-    let text = "";
+    let text = '';
     if (this.comboBoxSelectedId != undefined) {
-      const found = this.comboBoxSource.find(item => item.id === this.comboBoxSelectedId);
+      const found = this.comboBoxSource.find((item) => item.id === this.comboBoxSelectedId);
       if (found) {
-        const fieldName = this.comboBoxTextFieldName ? this.comboBoxTextFieldName : "name";
+        const fieldName = this.comboBoxTextFieldName ? this.comboBoxTextFieldName : 'name';
         const value = FieldPath.getValueFromPropertyPath(found, fieldName);
-        text = (value ?? "").toString();
+        text = (value ?? '').toString();
       }
     }
 
@@ -478,20 +516,20 @@ export class DataEntryLogic {
 
   get checkBoxComboBoxTexts() {
     if (this.checkBoxComboBoxSelectedIds.length === 0) {
-      return "";//return this.label;
+      return ''; //return this.label;
     }
 
-    let str = "";
+    let str = '';
     for (let i = 0; i < this.checkBoxComboBoxSelectedIds.length; i++) {
       if (i > 0) {
-        str += ", ";
+        str += ', ';
       }
-      let text = "";
-      const found = this.comboBoxSource.find(item => item.id === this.checkBoxComboBoxSelectedIds[i]);
+      let text = '';
+      const found = this.comboBoxSource.find((item) => item.id === this.checkBoxComboBoxSelectedIds[i]);
       if (found) {
-        const fieldName = this.comboBoxTextFieldName ? this.comboBoxTextFieldName : "name";
+        const fieldName = this.comboBoxTextFieldName ? this.comboBoxTextFieldName : 'name';
         const value = FieldPath.getValueFromPropertyPath(found, fieldName);
-        text = (value ?? "").toString();
+        text = (value ?? '').toString();
       }
 
       str += text;
@@ -509,9 +547,11 @@ export class DataEntryLogic {
   }
 
   get width(): string {
-    return (typeof this.dataEntryInfo.width === "number") ?
-      this.dataEntryInfo.width + "px" :
-      (this.dataEntryInfo.width.indexOf("%") !== -1 ? "100%" : this.dataEntryInfo.width);
+    return typeof this.dataEntryInfo.width === 'number'
+      ? this.dataEntryInfo.width + 'px'
+      : this.dataEntryInfo.width.indexOf('%') !== -1
+        ? '100%'
+        : this.dataEntryInfo.width;
   }
 
   get isLocked(): boolean {

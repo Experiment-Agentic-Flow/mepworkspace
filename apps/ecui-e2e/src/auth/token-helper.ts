@@ -1,4 +1,4 @@
-import * as fs from "fs";
+import * as fs from 'fs';
 
 interface StorageEntry {
   name: string;
@@ -12,7 +12,7 @@ interface StorageState {
   }>;
 }
 
-const AUTH_STATE_KEY = "mepauthenticate";
+const AUTH_STATE_KEY = 'mepauthenticate';
 
 function readStorageState(storageStatePath: string): StorageState {
   if (!fs.existsSync(storageStatePath)) {
@@ -22,7 +22,7 @@ function readStorageState(storageStatePath: string): StorageState {
     );
   }
   try {
-    return JSON.parse(fs.readFileSync(storageStatePath, "utf-8")) as StorageState;
+    return JSON.parse(fs.readFileSync(storageStatePath, 'utf-8')) as StorageState;
   } catch (e) {
     throw new Error(
       `[token-helper] Failed to parse storageState at "${storageStatePath}": ` +
@@ -31,15 +31,11 @@ function readStorageState(storageStatePath: string): StorageState {
   }
 }
 
-function readAuthStateEntry(
-  storageStatePath: string
-): { token?: { accessToken?: string; expires?: string } } | null {
+function readAuthStateEntry(storageStatePath: string): { token?: { accessToken?: string; expires?: string } } | null {
   const state = readStorageState(storageStatePath);
 
   for (const origin of state.origins ?? []) {
-    const entry = (origin.localStorage ?? []).find(
-      (item) => item.name === AUTH_STATE_KEY
-    );
+    const entry = (origin.localStorage ?? []).find((item) => item.name === AUTH_STATE_KEY);
     if (!entry?.value) continue;
 
     try {
@@ -108,9 +104,7 @@ export function extractDisplayName(storageStatePath: string): string {
   const state = readStorageState(storageStatePath);
 
   for (const origin of state.origins ?? []) {
-    const entry = (origin.localStorage ?? []).find(
-      (item) => item.name === AUTH_STATE_KEY
-    );
+    const entry = (origin.localStorage ?? []).find((item) => item.name === AUTH_STATE_KEY);
     if (!entry?.value) continue;
 
     let parsed: { token?: { name?: string } };

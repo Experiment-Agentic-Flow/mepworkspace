@@ -19,14 +19,12 @@ describe('AddressFormatPipe', () => {
       city: 'București',
       stateProvince: 'Ilfov',
       postalCode: '123456',
-      country: 'România'
+      country: 'România',
     };
 
     const result = pipe.transform(address);
 
-    expect(result).toBe(
-      'Strada Test, Nr. 10, București, Ilfov 123456, România'
-    );
+    expect(result).toBe('Strada Test, Nr. 10, București, Ilfov 123456, România');
   });
 
   it('should omit empty or undefined fields', () => {
@@ -36,14 +34,12 @@ describe('AddressFormatPipe', () => {
       city: 'Cluj-Napoca',
       stateProvince: undefined,
       postalCode: '400000',
-      country: 'România'
+      country: 'România',
     };
 
     const result = pipe.transform(address);
 
-    expect(result).toBe(
-      'Strada Test, Cluj-Napoca, 400000, România'
-    );
+    expect(result).toBe('Strada Test, Cluj-Napoca, 400000, România');
   });
 
   [null, undefined].forEach((value) => {

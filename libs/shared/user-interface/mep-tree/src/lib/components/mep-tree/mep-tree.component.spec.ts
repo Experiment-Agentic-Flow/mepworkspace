@@ -15,9 +15,7 @@ describe('FeatureCardsComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [MepTreeComponent],
-      providers: [{ provide: Router, useFactory: () => router },
-        provideZoneChangeDetection()
-      ],
+      providers: [{ provide: Router, useFactory: () => router }, provideZoneChangeDetection()],
       schemas: [NO_ERRORS_SCHEMA, CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
   });
@@ -87,5 +85,4 @@ describe('FeatureCardsComponent', () => {
       });
     });
   });
-
 });

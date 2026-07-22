@@ -75,7 +75,7 @@ import { CopyEstimateComponent } from './components/copy-estimate/copy-estimate.
     SharedUserInterfaceMepSnackbarModule,
     DxTooltipModule,
     SharedEstimatesIndustriesDataAccessModule,
-    CopyEstimateComponent
+    CopyEstimateComponent,
   ],
   declarations: [
     EstimatesComponent,

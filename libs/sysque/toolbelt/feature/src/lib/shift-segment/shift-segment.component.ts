@@ -9,7 +9,7 @@ import { ShiftElementDirections } from '../../../../../shared/ui/src/lib/enums/s
   selector: 'sysque-shift-segment',
   templateUrl: './shift-segment.component.html',
   styleUrls: ['./shift-segment.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class ShiftSegmentComponent {
   @Output() emitShiftValue = new EventEmitter<any>();
