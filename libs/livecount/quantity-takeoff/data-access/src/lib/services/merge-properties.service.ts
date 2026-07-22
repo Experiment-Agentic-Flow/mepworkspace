@@ -13,14 +13,17 @@ export class MergePropertiesService {
     private httpClient: HttpClient
   ) {}
 
-  loadMergeProperties(jobId: string): Observable<MergePropertiesDetail[]> {
+  loadMergedProperties(jobId: string): Observable<MergePropertiesDetail[]> {
     const params = new HttpParams().set('jobId', jobId);
-    return this.httpClient.get<MergePropertiesDetail[]>(`${this.quantityTakeoffBaseURI}/mergeProperties`, {
+    return this.httpClient.get<MergePropertiesDetail[]>(`${this.quantityTakeoffBaseURI}/mergedProperties`, {
       params,
     });
   }
 
-  saveMergeProperties(mergeProperty: MergePropertiesDetail): Observable<MergePropertiesDetail> {
-    return this.httpClient.post<MergePropertiesDetail>(`${this.quantityTakeoffBaseURI}/mergeProperties`, mergeProperty);
+  saveMergedProperties(mergedProperty: MergePropertiesDetail): Observable<MergePropertiesDetail> {
+    return this.httpClient.post<MergePropertiesDetail>(
+      `${this.quantityTakeoffBaseURI}/mergedProperties`,
+      mergedProperty
+    );
   }
 }

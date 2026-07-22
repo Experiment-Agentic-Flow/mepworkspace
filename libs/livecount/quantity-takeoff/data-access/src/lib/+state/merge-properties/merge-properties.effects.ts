@@ -14,7 +14,7 @@ export class MergePropertiesEffects {
     this.actions$.pipe(
       ofType(MergePropertiesActions.loadMergeProperties),
       switchMap(({ jobId }) =>
-        this.mergePropertiesService.loadMergeProperties(jobId).pipe(
+        this.mergePropertiesService.loadMergedProperties(jobId).pipe(
           map((mergeProperties) => MergePropertiesActions.loadMergePropertiesSuccess({ mergeProperties })),
           catchError((error) => of(MergePropertiesActions.loadMergePropertiesFailure({ error })))
         )
@@ -26,8 +26,10 @@ export class MergePropertiesEffects {
     this.actions$.pipe(
       ofType(MergePropertiesActions.saveMergeProperty),
       concatMap(({ mergeProperty }) =>
-        this.mergePropertiesService.saveMergeProperties(mergeProperty).pipe(
-          map((savedMergeProperty) => MergePropertiesActions.saveMergePropertySuccess({ mergeProperty: savedMergeProperty })),
+        this.mergePropertiesService.saveMergedProperties(mergeProperty).pipe(
+          map((savedMergeProperty) =>
+            MergePropertiesActions.saveMergePropertySuccess({ mergeProperty: savedMergeProperty })
+          ),
           catchError((error) => of(MergePropertiesActions.saveMergePropertyFailure({ error })))
         )
       )
