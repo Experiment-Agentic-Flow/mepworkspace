@@ -1,68 +1,68 @@
 {
-    "priceFileProcessingMockData": [
-        {
-            "id": "01",
-            "processedOn": "2020-04-13T02:15:12.356Z",
-            "distributorBranch": "Distributor Branch 1",
-            "fileName": "file1.jpg",
-            "source": "Manual",
-            "totalItems": 2,
-            "processedItems":5,
-            "processedPercentage": 0,
-            "status": "Failed"
-        },
-        {
-            "id": "02",
-            "processedOn": "2020-04-20T02:15:12.356Z",
-            "distributorBranch": "Distributor Branch 2",
-            "fileName": "file2.jpg",
-            "source": "Reprocess",
-            "totalItems": 12,
-            "processedItems":15,
-            "processedPercentage": 50,
-            "status": "Completed"
-        },
-        {
-            "id": "03",
-            "processedOn": "2020-04-28T02:15:12.356Z",
-            "distributorBranch": "Distributor Branch 3",
-            "fileName": "file3.jpg",
-            "source": "Manual",
-            "totalItems": 20,
-            "processedItems":25,
-            "processedPercentage": 99,
-            "status": "Completed"
-        },
-        {
-            "id": "04",
-            "processedOn": "2020-05-11T02:15:12.356Z",
-            "distributorBranch": "Distributor Branch 4",
-            "fileName": "file4.jpg",
-            "source": "Manual",
-            "totalItems": 14,
-            "processedItems":50,
-            "processedPercentage": 100,
-            "status": "Completed"
-        }
-    ],
-    "branchesListMockData": [
-        {
-            "id": 1,
-            "name": "Branch Name"
-        },
-        {
-            "id": 2,
-            "name": "TSC"
-        }
-    ],
-    "priceColumnsListMockData": [
-        {
-            "id": 1,
-            "name": "Test YE"
-        },
-        {
-            "id": 2,
-            "name": "Price 2"
-        }
-    ]
+  "priceFileProcessingMockData": [
+    {
+      "id": "01",
+      "processedOn": "2020-04-13T02:15:12.356Z",
+      "distributorBranch": "Distributor Branch 1",
+      "fileName": "file1.jpg",
+      "source": "Manual",
+      "totalItems": 2,
+      "processedItems": 5,
+      "processedPercentage": 0,
+      "status": "Failed"
+    },
+    {
+      "id": "02",
+      "processedOn": "2020-04-20T02:15:12.356Z",
+      "distributorBranch": "Distributor Branch 2",
+      "fileName": "file2.jpg",
+      "source": "Reprocess",
+      "totalItems": 12,
+      "processedItems": 15,
+      "processedPercentage": 50,
+      "status": "Completed"
+    },
+    {
+      "id": "03",
+      "processedOn": "2020-04-28T02:15:12.356Z",
+      "distributorBranch": "Distributor Branch 3",
+      "fileName": "file3.jpg",
+      "source": "Manual",
+      "totalItems": 20,
+      "processedItems": 25,
+      "processedPercentage": 99,
+      "status": "Completed"
+    },
+    {
+      "id": "04",
+      "processedOn": "2020-05-11T02:15:12.356Z",
+      "distributorBranch": "Distributor Branch 4",
+      "fileName": "file4.jpg",
+      "source": "Manual",
+      "totalItems": 14,
+      "processedItems": 50,
+      "processedPercentage": 100,
+      "status": "Completed"
+    }
+  ],
+  "branchesListMockData": [
+    {
+      "id": 1,
+      "name": "Branch Name"
+    },
+    {
+      "id": 2,
+      "name": "TSC"
+    }
+  ],
+  "priceColumnsListMockData": [
+    {
+      "id": 1,
+      "name": "Test YE"
+    },
+    {
+      "id": 2,
+      "name": "Price 2"
+    }
+  ]
 }

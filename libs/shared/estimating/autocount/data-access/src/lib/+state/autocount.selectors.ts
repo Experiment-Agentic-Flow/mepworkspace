@@ -1,4 +1,9 @@
-import { AutocountContextType, MatchExtended, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
+import {
+  AutocountContextType,
+  MatchExtended,
+  ResultsToDraw,
+  ReviewStyleAndLayerDraft,
+} from '@hcworkspace/shared/estimating/autocount/model';
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { AUTOCOUNT_FEATURE_KEY, AutocountPartialState, AutocountState, findSearch } from './autocount.reducer';
 
@@ -11,6 +16,15 @@ export const getActiveDrawingSearches = createSelector(getAutocountState, (state
 export const getActiveDrawingUrl = createSelector(getAutocountState, (state) => state.activeDrawingUrl);
 
 export const getSelectedSearchId = createSelector(getAutocountState, (state) => state.selectedSearchId);
+
+export const getStyleAndLayerIdDraft = createSelector(getAutocountState, (state): ReviewStyleAndLayerDraft => {
+  const selectedSearchId = state.selectedSearchId;
+  if (!selectedSearchId) {
+    return { styleId: null, layerId: null };
+  }
+
+  return state.reviewDrafts[selectedSearchId] ?? { styleId: null, layerId: null };
+});
 
 export const isTranslationLoaded = createSelector(getAutocountState, (state) => state.isTranslationLoaded);
 
@@ -125,9 +139,7 @@ export const getResultsToReviewOnDrawing = createSelector(
 
 export const getPendingMissedSymbolsData = createSelector(getAutocountState, (state) => state.pendingMissedSymbolsData);
 
-export const getPendingAIDetections = createSelector(getAutocountState, (state) => state.pendingAIDetections);
-
-export const getDoneAIDetections = createSelector(getAutocountState, (state) => state.doneAIDetections);
+export const getAiDetections = createSelector(getAutocountState, (state) => state.aiDetections);
 
 export const getAISymbols = createSelector(getAutocountState, (state) => state.AISymbols);
 

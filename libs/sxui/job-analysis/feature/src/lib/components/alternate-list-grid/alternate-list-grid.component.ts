@@ -9,7 +9,7 @@ import { take } from 'rxjs/operators';
   selector: 'mep-alternate-list-grid',
   templateUrl: './alternate-list-grid.component.html',
   styleUrls: ['./alternate-list-grid.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class AlternateListGridComponent implements OnInit {
   readonly translationBaseSelector = 'jobAnalysis.jobAnalysisListGrid';
@@ -23,13 +23,13 @@ export class AlternateListGridComponent implements OnInit {
     private dialogService: MepDialogService
   ) {}
 
-  ngOnInit(): void { }
+  ngOnInit(): void {}
 
   onAddItemClick() {
-    localStorage.setItem('jobRequestDetails', JSON.stringify(this.jobRequestDetailsData))
+    localStorage.setItem('jobRequestDetails', JSON.stringify(this.jobRequestDetailsData));
     this.router.navigate(['/jobAnalysis/priceRequestDetails/addAlternateItem'], {
       state: {
-        data: this.jobRequestDetailsData
+        data: this.jobRequestDetailsData,
       },
     });
   }
@@ -38,15 +38,11 @@ export class AlternateListGridComponent implements OnInit {
     let translateText: string;
     const altItemsLength: number = this.jobRequestDetailsData?.altItems.length;
     if (altItemsLength) {
-      translateText = this.translocoService.translate(
-        `jobAnalysis.jobAnalysisListGrid.items`
-        );
-      return `${altItemsLength} ${translateText}`
+      translateText = this.translocoService.translate(`jobAnalysis.jobAnalysisListGrid.items`);
+      return `${altItemsLength} ${translateText}`;
     } else {
-      translateText = this.translocoService.translate(
-        `jobAnalysis.jobAnalysisListGrid.itemsFound`
-      );
-      return `${altItemsLength} ${translateText}`
+      translateText = this.translocoService.translate(`jobAnalysis.jobAnalysisListGrid.itemsFound`);
+      return `${altItemsLength} ${translateText}`;
     }
   }
 

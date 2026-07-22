@@ -33,8 +33,8 @@ describe('AppComponent', () => {
           provide: AptrinsicService,
           useFactory: () => MockService(AptrinsicService),
         },
-        provideZoneChangeDetection()
-      ]
+        provideZoneChangeDetection(),
+      ],
     }).compileComponents();
   });
 

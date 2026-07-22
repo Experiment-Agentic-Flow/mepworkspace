@@ -220,12 +220,10 @@ describe('UploadsGridComponent', () => {
 
   it('should emit totalResultCountChange via the callback passed in searchTextChange', () => {
     const emitSpy = jest.spyOn(component.totalResultCountChange, 'emit');
-    uploadsFacade.getGridDataSource.mockImplementation(
-      (cb?: (count: number) => void) => {
-        cb?.(7);
-        return 'mockDataSource' as any;
-      }
-    );
+    uploadsFacade.getGridDataSource.mockImplementation((cb?: (count: number) => void) => {
+      cb?.(7);
+      return 'mockDataSource' as any;
+    });
     component.searchTextChange('testsearch');
     expect(component.totalResultCount).toBe(7);
     expect(emitSpy).toHaveBeenCalledWith(7);
@@ -316,7 +314,9 @@ describe('UploadsGridComponent', () => {
       const excluded = [DocumentType.Invoice, DocumentType.PurchaseOrder];
       component.dataGrid = createGridMock(excluded);
 
-      expect(component.extractDocumentTypeFilter()).toBe(`documentTypes=${DocumentTypeApiFilterMap[DocumentType.Quote]}`);
+      expect(component.extractDocumentTypeFilter()).toBe(
+        `documentTypes=${DocumentTypeApiFilterMap[DocumentType.Quote]}`
+      );
     });
 
     it('should not emit hasDocumentTypeFilterChange immediately, only mark the change as pending', () => {

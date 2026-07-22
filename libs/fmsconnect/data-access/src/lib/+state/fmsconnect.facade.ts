@@ -8,11 +8,9 @@ import { ExplorerConfig, TokenConfig } from '@hcworkspace/fmsconnect/model';
 
 @Injectable()
 export class FmsconnectFacade {
-  constructor(protected store: Store<fromFmsconnect.FmsconnectState>) {
-  }
+  constructor(protected store: Store<fromFmsconnect.FmsconnectState>) {}
 
   selectExplorerConfig$ = this.store.select(fmsconnectQuery.getExplorerConfig);
-  
 
   setExplorerConfig(explorerConfig: ExplorerConfig) {
     this.store.dispatch(FmsconnectActions.setExplorerConfig({ explorerConfig: explorerConfig }));

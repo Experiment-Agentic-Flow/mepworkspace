@@ -25,7 +25,7 @@ export class OrderListGridColumnDefinition {
       allowSorting: true,
       allowFiltering: true,
       filterType: 'exclude',
-    })
+    });
   }
 
   get id() {
@@ -38,11 +38,11 @@ export class OrderListGridColumnDefinition {
       allowSearch: true,
       customCellTemplate: {
         templateName: 'purchaseOrderTemplate',
-        component: PurchaseOrderCellTemplateComponent
+        component: PurchaseOrderCellTemplateComponent,
       },
       allowSorting: true,
       sortingMethod: (value1, value2) => this.sortByPurchaseOrderNumber(value1, value2),
-      sortOrder: 'desc'
+      sortOrder: 'desc',
     });
   }
 
@@ -68,7 +68,7 @@ export class OrderListGridColumnDefinition {
       name: 'projectName',
       customCellTemplate: {
         templateName: 'projectNameTemplate',
-        component: OrderProjectNameCellTemplateComponent
+        component: OrderProjectNameCellTemplateComponent,
       },
       allowSearch: true,
       allowSorting: true,
@@ -87,7 +87,7 @@ export class OrderListGridColumnDefinition {
       allowSearch: true,
       customCellTemplate: {
         templateName: 'bomTemplate',
-        component: BomCellTemplateComponent
+        component: BomCellTemplateComponent,
       },
       allowSorting: true,
       allowFiltering: true,
@@ -104,7 +104,7 @@ export class OrderListGridColumnDefinition {
       dataType: 'date',
       minWidth: 185,
       format: this.translocoService.translate(`${this.translationBaseSelector}.dateFormat`),
-      allowSorting: true
+      allowSorting: true,
     });
   }
 
@@ -117,7 +117,7 @@ export class OrderListGridColumnDefinition {
       dataType: 'date',
       minWidth: 160,
       format: this.translocoService.translate(`${this.translationBaseSelector}.dateFormat`),
-      allowSorting: true
+      allowSorting: true,
     });
   }
 
@@ -131,8 +131,8 @@ export class OrderListGridColumnDefinition {
       minWidth: 170,
       customCellTemplate: {
         templateName: 'orderTotalCostCellTemplate',
-        component: OrderTotalCostCellTemplateComponent
-      }
+        component: OrderTotalCostCellTemplateComponent,
+      },
     });
   }
 
@@ -146,8 +146,8 @@ export class OrderListGridColumnDefinition {
       minWidth: 180,
       customCellTemplate: {
         templateName: 'orderTotalCostCellTemplate',
-        component: OrderTotalCostCellTemplateComponent
-      }
+        component: OrderTotalCostCellTemplateComponent,
+      },
     });
   }
 
@@ -160,7 +160,7 @@ export class OrderListGridColumnDefinition {
       minWidth: 175,
       customCellTemplate: {
         templateName: 'erpSyncStatusTemplate',
-        component: OrderErpSyncStatusCellTemplateComponent
+        component: OrderErpSyncStatusCellTemplateComponent,
       },
       allowSearch: true,
       allowSorting: true,
@@ -177,7 +177,7 @@ export class OrderListGridColumnDefinition {
       name: 'status',
       customCellTemplate: {
         templateName: 'statusTemplate',
-        component: OrderStatusCellTemplateComponent
+        component: OrderStatusCellTemplateComponent,
       },
       minWidth: 120,
       allowSearch: true,

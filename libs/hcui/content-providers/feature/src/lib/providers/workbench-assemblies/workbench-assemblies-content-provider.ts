@@ -1,9 +1,6 @@
 import { Injectable } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import {
-  ContentItem,
-  ContentProvider,
-} from '@hcworkspace/data-models/estimate-models';
+import { ContentItem, ContentProvider } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyLibrarySearchService } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access';
 import { WORKBENCH_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';

@@ -15,17 +15,13 @@ class MockDatePipe implements PipeTransform {
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
-    <dxi-data-grid-column
-      dataField="date"
-      caption="Date"
-      cellTemplate="dateTemplate"
-    ></dxi-data-grid-column>
+    <dxi-data-grid-column dataField="date" caption="Date" cellTemplate="dateTemplate"></dxi-data-grid-column>
     <mep-date-cell-template
       [extensionMethods]="extensionMethods"
       [isGroupingApplied]="isGroupingApplied"
     ></mep-date-cell-template>
   </dx-data-grid>`,
-  standalone: false
+  standalone: false,
 })
 class WrapperComponent {
   dataSource = [
@@ -38,15 +34,13 @@ class WrapperComponent {
 }
 
 describe('DateCellTemplate', () => {
-  beforeEach(
-    waitForAsync(() => {
-      TestBed.configureTestingModule({
-        imports: [DxDataGridModule, DxTemplateModule, MockDatePipe],
-        declarations: [WrapperComponent, DateCellTemplateComponent],
-        schemas: [NO_ERRORS_SCHEMA, CUSTOM_ELEMENTS_SCHEMA]
-      }).compileComponents();
-    })
-  );
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      imports: [DxDataGridModule, DxTemplateModule, MockDatePipe],
+      declarations: [WrapperComponent, DateCellTemplateComponent],
+      schemas: [NO_ERRORS_SCHEMA, CUSTOM_ELEMENTS_SCHEMA],
+    }).compileComponents();
+  }));
 
   it('should create', () => {
     const fixture = TestBed.createComponent(WrapperComponent);

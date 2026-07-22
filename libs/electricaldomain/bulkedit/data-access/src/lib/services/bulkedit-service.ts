@@ -1,14 +1,37 @@
 import { HttpClient } from '@angular/common/http';
-import { Inject, Injectable } from "@angular/core";
+import { Inject, Injectable } from '@angular/core';
 import { CableEntity, ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
 import { LoadEntity, ViewLoad } from '@hcworkspace/electricaldomain/load/data-access';
 import { ViewDistributionBoard } from '@hcworkspace/electricaldomain/distributionboard/data-access';
-import { TranslocoService } from "@jsverse/transloco";
-import { DeviceCombination } from "@hcworkspace/electricaldomain/common/data-access";
+import { TranslocoService } from '@jsverse/transloco';
+import { DeviceCombination } from '@hcworkspace/electricaldomain/common/data-access';
 import { Observable, forkJoin, map, of, switchMap } from 'rxjs';
-import { ApplyResponseForMultipleCables, ApplyResponseForMultipleDistributionBoards, ApplyResponseForMultipleLoads, ApplyResponseForMultipleProtectiveDevices, BatchCalculateCurrentRequest, BatchCalculateCurrentResponse, BatchUpdateCablesRequest, BatchUpdateCablesResponse, BatchUpdateDeviceCombinationRequest, BatchUpdateDeviceCombinationResponse, BatchUpdateDistributionBoardsRequest, BatchUpdateDistributionBoardsResponse, BatchUpdateLoadsRequest, BatchUpdateLoadsResponse, DeviceOwnershipFilter, DisplayableDeviceCombination, DisplayableViewCable, DisplayableViewLoad, ProtectiveDeviceCombinationBulkResponse } from "../+state/bulkedit.models";
-import { BulkEditDataAccessConfig } from "../config/bulkedit.config";
-import { DisplayableDistributionBoard, DistributionBoardEntity } from '@hcworkspace/electricaldomain/distributionboard/data-access';
+import {
+  ApplyResponseForMultipleCables,
+  ApplyResponseForMultipleDistributionBoards,
+  ApplyResponseForMultipleLoads,
+  ApplyResponseForMultipleProtectiveDevices,
+  BatchCalculateCurrentRequest,
+  BatchCalculateCurrentResponse,
+  BatchUpdateCablesRequest,
+  BatchUpdateCablesResponse,
+  BatchUpdateDeviceCombinationRequest,
+  BatchUpdateDeviceCombinationResponse,
+  BatchUpdateDistributionBoardsRequest,
+  BatchUpdateDistributionBoardsResponse,
+  BatchUpdateLoadsRequest,
+  BatchUpdateLoadsResponse,
+  DeviceOwnershipFilter,
+  DisplayableDeviceCombination,
+  DisplayableViewCable,
+  DisplayableViewLoad,
+  ProtectiveDeviceCombinationBulkResponse,
+} from '../+state/bulkedit.models';
+import { BulkEditDataAccessConfig } from '../config/bulkedit.config';
+import {
+  DisplayableDistributionBoard,
+  DistributionBoardEntity,
+} from '@hcworkspace/electricaldomain/distributionboard/data-access';
 import { SelectionOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 const CABLE_ENDPOINT = 'cable';
@@ -28,10 +51,9 @@ interface IProjectSummaryResponse {
 }
 
 @Injectable({
-    providedIn: 'root'
+  providedIn: 'root',
 })
-export class BulkEditService{
-
+export class BulkEditService {
   constructor(
     private httpClient: HttpClient,
     @Inject(BulkEditDataAccessConfig) private env: BulkEditDataAccessConfig,
@@ -50,7 +72,11 @@ export class BulkEditService{
    * Gets cable options for the current state of a cable.
    * Same endpoint as CableService.getCableOptionsWithCurrentState — POSTs the ViewCable body.
    */
-  getCableOptionsWithCurrentState(projectId: string, cableId: string, currentState: ViewCable): Observable<CableEntity> {
+  getCableOptionsWithCurrentState(
+    projectId: string,
+    cableId: string,
+    currentState: ViewCable
+  ): Observable<CableEntity> {
     const lang = this.translocoService.getActiveLang() ?? this.translocoService.getDefaultLang();
     console.log('%cGetCableOptionsWithCurrentState URL:', 'background: black; color: Orange');
     const url = `${this.env.cableLogic_URI}/${CABLE_ENDPOINT}/${projectId}/${cableId}`;
@@ -70,16 +96,21 @@ export class BulkEditService{
     return this.httpClient.patch<BatchUpdateCablesResponse>(url, request, { headers: { 'Accept-Language': lang } });
   }
 
-    /**
+  /**
    * Batch-updates multiple protective devices with a partial patch.
    * PATCH devicecombination/batchupdate/{projectId}
    */
-  batchUpdateDeviceCombinations(projectId: string, request: BatchUpdateDeviceCombinationRequest): Observable<BatchUpdateDeviceCombinationResponse> {
+  batchUpdateDeviceCombinations(
+    projectId: string,
+    request: BatchUpdateDeviceCombinationRequest
+  ): Observable<BatchUpdateDeviceCombinationResponse> {
     const lang = this.translocoService.getActiveLang() ?? this.translocoService.getDefaultLang();
     console.log('%cBatchUpdateDeviceCombinations URL:', 'background: black; color: Orange');
     const url = `${this.env.protectiveDeviceLogic_URI}/${DEVICECOMBINATION_ENDPOINT}/batchUpdate/${projectId}`;
     console.log(url);
-    return this.httpClient.patch<BatchUpdateDeviceCombinationResponse>(url, request, { headers: { 'Accept-Language': lang } });
+    return this.httpClient.patch<BatchUpdateDeviceCombinationResponse>(url, request, {
+      headers: { 'Accept-Language': lang },
+    });
   }
 
   /**
@@ -91,7 +122,9 @@ export class BulkEditService{
     console.log('%cBatchApplyCables URL:', 'background: black; color: Orange');
     const url = `${this.env.cableLogic_URI}/${CABLE_ENDPOINT}/batchapply/${projectId}`;
     console.log(url);
-    return this.httpClient.post<ApplyResponseForMultipleCables>(url, proposedStates, { headers: { 'Accept-Language': lang } });
+    return this.httpClient.post<ApplyResponseForMultipleCables>(url, proposedStates, {
+      headers: { 'Accept-Language': lang },
+    });
   }
 
   /**
@@ -100,12 +133,17 @@ export class BulkEditService{
    * @param deviceIds Optional list of specific device IDs to filter by. If not provided, returns all devices for the project.
    * @returns An observable of displayable device combinations.
    */
-  getBulkProtectiveDevices(projectId: string, filter: DeviceOwnershipFilter[] | null): Observable<ProtectiveDeviceCombinationBulkResponse> {
+  getBulkProtectiveDevices(
+    projectId: string,
+    filter: DeviceOwnershipFilter[] | null
+  ): Observable<ProtectiveDeviceCombinationBulkResponse> {
     const lang = this.translocoService.getActiveLang() ?? this.translocoService.getDefaultLang();
     console.log('%cGetBulkProtectiveDevices URL:', 'background: black; color: Orange');
     const url = `${this.env.protectiveDeviceLogic_URI}/${DEVICECOMBINATION_ENDPOINT}/getProtectiveDevices/${projectId}`;
     console.log(url);
-    return this.httpClient.post<ProtectiveDeviceCombinationBulkResponse>(url, filter ?? [], { headers: { 'Accept-Language': lang } });
+    return this.httpClient.post<ProtectiveDeviceCombinationBulkResponse>(url, filter ?? [], {
+      headers: { 'Accept-Language': lang },
+    });
   }
   /**
    * Sends a batch-apply request for protective devices with the proposed changes.
@@ -113,7 +151,10 @@ export class BulkEditService{
    * @param proposedStates The list of proposed DisplayableDeviceCombination states to apply.
    * @returns An observable of the apply response for multiple protective devices.
    */
-  batchApplyProtectiveDevices(projectId: string, proposedStates: DisplayableDeviceCombination[]): Observable<ApplyResponseForMultipleProtectiveDevices> {
+  batchApplyProtectiveDevices(
+    projectId: string,
+    proposedStates: DisplayableDeviceCombination[]
+  ): Observable<ApplyResponseForMultipleProtectiveDevices> {
     const url = `${this.env.protectiveDeviceLogic_URI}/${DEVICECOMBINATION_ENDPOINT}/batchapply/${projectId}`;
     const payload = proposedStates.map((state) => this.toBatchApplyDeviceCombination(state));
     console.log('%cBatchApplyProtectiveDevices URL:', 'background: black; color: Orange');
@@ -138,7 +179,7 @@ export class BulkEditService{
    */
   getLoadOptionsWithCurrentState(projectId: string, loadId: string, currentState: ViewLoad): Observable<LoadEntity> {
     const lang = this.translocoService.getActiveLang() ?? this.translocoService.getDefaultLang();
-    //getLoadOptionsWithCurrentState will only be called when the user clicks a row/cell, and will never be called 
+    //getLoadOptionsWithCurrentState will only be called when the user clicks a row/cell, and will never be called
     //after a Load Type is changed so it is same to call the endpoint with `loadTypeChanged=false``
     console.log('%cGetLoadOptionsWithCurrentState URL:', 'background: black; color: Orange');
     const url = `${this.env.loadLogic_URI}/${LOAD_ENDPOINT}/${projectId}/${loadId}?loadTypeChanged=false`;
@@ -155,7 +196,9 @@ export class BulkEditService{
     console.log('%cBatchApplyLoads URL:', 'background: black; color: Orange');
     const url = `${this.env.loadLogic_URI}/${LOAD_ENDPOINT}/batchapply/${projectId}`;
     console.log(url);
-    return this.httpClient.post<ApplyResponseForMultipleLoads>(url, proposedStates, { headers: { 'Accept-Language': lang } });
+    return this.httpClient.post<ApplyResponseForMultipleLoads>(url, proposedStates, {
+      headers: { 'Accept-Language': lang },
+    });
   }
 
   /**
@@ -184,13 +227,18 @@ export class BulkEditService{
   getBulkDistributionBoards(projectId: string, boardIds?: string[]): Observable<DisplayableDistributionBoard[]> {
     const lang = this.translocoService.getActiveLang() ?? this.translocoService.getDefaultLang();
     const headers = { 'Accept-Language': lang };
-    const requestedBoardIds$ = boardIds && boardIds.length > 0
-      ? of(boardIds)
-      : this.httpClient.get<IProjectSummaryResponse>(`${this.env.viewProject_URI}/ViewCreatedProjects/${projectId}`, { headers }).pipe(
-        map((project) => Object.values(project.components ?? {})
-          .filter((component) => component?.Discriminator === 'DistributionBoard' && !!component.Id)
-          .map((component) => component.Id as string))
-      );
+    const requestedBoardIds$ =
+      boardIds && boardIds.length > 0
+        ? of(boardIds)
+        : this.httpClient
+            .get<IProjectSummaryResponse>(`${this.env.viewProject_URI}/ViewCreatedProjects/${projectId}`, { headers })
+            .pipe(
+              map((project) =>
+                Object.values(project.components ?? {})
+                  .filter((component) => component?.Discriminator === 'DistributionBoard' && !!component.Id)
+                  .map((component) => component.Id as string)
+              )
+            );
 
     return requestedBoardIds$.pipe(
       switchMap((resolvedBoardIds) => {
@@ -210,25 +258,39 @@ export class BulkEditService{
     );
   }
 
-  getDistributionBoardOptionsWithCurrentState(projectId: string, distributionBoardId: string, currentState: ViewDistributionBoard): Observable<DistributionBoardEntity> {
+  getDistributionBoardOptionsWithCurrentState(
+    projectId: string,
+    distributionBoardId: string,
+    currentState: ViewDistributionBoard
+  ): Observable<DistributionBoardEntity> {
     const lang = this.translocoService.getActiveLang() ?? this.translocoService.getDefaultLang();
     const url = `${this.env.distributionBoardLogic_URI}/${DISTRIBUTIONBOARD_ENDPOINT}/${projectId}/${distributionBoardId}`;
 
     return this.httpClient.post<DistributionBoardEntity>(url, currentState, { headers: { 'Accept-Language': lang } });
   }
 
-  batchUpdateDistributionBoards(projectId: string, request: BatchUpdateDistributionBoardsRequest): Observable<BatchUpdateDistributionBoardsResponse> {
+  batchUpdateDistributionBoards(
+    projectId: string,
+    request: BatchUpdateDistributionBoardsRequest
+  ): Observable<BatchUpdateDistributionBoardsResponse> {
     const lang = this.translocoService.getActiveLang() ?? this.translocoService.getDefaultLang();
     const url = `${this.env.distributionBoardLogic_URI}/${DISTRIBUTIONBOARD_ENDPOINT}/batchupdate/${projectId}`;
 
-    return this.httpClient.patch<BatchUpdateDistributionBoardsResponse>(url, request, { headers: { 'Accept-Language': lang } });
+    return this.httpClient.patch<BatchUpdateDistributionBoardsResponse>(url, request, {
+      headers: { 'Accept-Language': lang },
+    });
   }
 
-  batchApplyDistributionBoards(projectId: string, proposedStates: ViewDistributionBoard[]): Observable<ApplyResponseForMultipleDistributionBoards> {
+  batchApplyDistributionBoards(
+    projectId: string,
+    proposedStates: ViewDistributionBoard[]
+  ): Observable<ApplyResponseForMultipleDistributionBoards> {
     const lang = this.translocoService.getActiveLang() ?? this.translocoService.getDefaultLang();
     const url = `${this.env.distributionBoardLogic_URI}/${DISTRIBUTIONBOARD_ENDPOINT}/batchapply/${projectId}`;
-    
-    return this.httpClient.post<ApplyResponseForMultipleDistributionBoards>(url, proposedStates, { headers: { 'Accept-Language': lang } });
+
+    return this.httpClient.post<ApplyResponseForMultipleDistributionBoards>(url, proposedStates, {
+      headers: { 'Accept-Language': lang },
+    });
   }
 
   //#region Private methods
@@ -237,12 +299,20 @@ export class BulkEditService{
     const currentState = board.currentState ?? {};
     return {
       ...currentState,
-      connectionTypeDisplayName: this.resolveSelectionDisplayValue(board.options?.connectionType, currentState.connectionType) ?? undefined,
-      diversityModeDisplayName: this.resolveSelectionDisplayValue(board.options?.diversity?.diversityMode, currentState.diversity?.diversityMode) ?? undefined,
+      connectionTypeDisplayName:
+        this.resolveSelectionDisplayValue(board.options?.connectionType, currentState.connectionType) ?? undefined,
+      diversityModeDisplayName:
+        this.resolveSelectionDisplayValue(
+          board.options?.diversity?.diversityMode,
+          currentState.diversity?.diversityMode
+        ) ?? undefined,
     };
   }
 
-  private resolveSelectionDisplayValue<T>(options: SelectionOptions<T> | undefined, selectedValue: T | undefined): string | null {
+  private resolveSelectionDisplayValue<T>(
+    options: SelectionOptions<T> | undefined,
+    selectedValue: T | undefined
+  ): string | null {
     if (!options || selectedValue === undefined || selectedValue === null) {
       return null;
     }
@@ -256,7 +326,9 @@ export class BulkEditService{
    * @param state The DisplayableDeviceCombination to transform.
    * @returns The transformed DeviceCombination with optional ownerId and locationId.
    */
-  private toBatchApplyDeviceCombination(state: DisplayableDeviceCombination): DeviceCombination & { ownerId?: string; locationId?: string } {
+  private toBatchApplyDeviceCombination(
+    state: DisplayableDeviceCombination
+  ): DeviceCombination & { ownerId?: string; locationId?: string } {
     return {
       ownerId: state.ownerId,
       locationId: state.locationId,

@@ -35,8 +35,9 @@ describe('LinkToEstimatingPanelComponent', () => {
         }),
         LinkToEstimatingComponent,
       ],
-      providers: [{ provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
-        provideZoneChangeDetection()
+      providers: [
+        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });

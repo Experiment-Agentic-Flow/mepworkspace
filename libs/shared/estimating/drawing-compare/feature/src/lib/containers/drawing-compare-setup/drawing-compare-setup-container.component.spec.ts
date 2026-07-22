@@ -8,7 +8,6 @@ import { Drawing, DrawingOverlay, StatusType } from '@hcworkspace/shared/estimat
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { SharedUserInterfaceMepSnackbarModule } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
@@ -30,11 +29,9 @@ describe('DrawingCompareSetupContainerComponent ', () => {
       setDrawingCompareMode: jest.fn(),
       drawingCompareActivated: () => {},
       toggleNewVersionOverlay: () => {},
-      toggleNewVersionToast: () => {},
       drawingCompareMode: signal<boolean>(false),
       drawingCompareConfig: signal<DrawingCompareConfig>(null),
       realignDrawingOverlay: signal<DrawingOverlay>(null),
-      showNewVersionToast: signal<boolean>(false),
       hideDrawingCompareSidePanel: jest.fn(),
       showDrawingCompareSidePanel: jest.fn(),
       drawingComparePanelVisible: signal<boolean>(false),
@@ -69,7 +66,6 @@ describe('DrawingCompareSetupContainerComponent ', () => {
           },
         }),
         DevextremeTestDoublesModule,
-        SharedUserInterfaceMepSnackbarModule,
       ],
       declarations: [
         DrawingCompareSetupContainerComponent,
@@ -82,7 +78,7 @@ describe('DrawingCompareSetupContainerComponent ', () => {
         { provide: DrawingsApi, useValue: drawingsApi },
         { provide: EstimatesApi, useValue: estimatesApi },
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -133,13 +129,11 @@ describe('DrawingCompareSetupContainerComponent ', () => {
       } as Drawing;
       drawingsApi.selectedDrawing$ = of(drawing);
       jest.spyOn(drawingCompareFacade, 'toggleNewVersionOverlay');
-      jest.spyOn(drawingCompareFacade, 'toggleNewVersionToast');
 
       createComponent();
 
       expect(component.activeDrawing).toEqual(drawing);
       expect(drawingCompareFacade.toggleNewVersionOverlay).toHaveBeenCalledWith(false);
-      expect(drawingCompareFacade.toggleNewVersionToast).toHaveBeenCalledWith(true);
     });
 
     it('should get drawing overlays', () => {
@@ -290,36 +284,6 @@ describe('DrawingCompareSetupContainerComponent ', () => {
     }));
   });
 
-  describe('New version toast', () => {
-    it('should show when showNewVersionToast is true', () => {
-      drawingCompareFacade.showNewVersionToast = signal(true);
-
-      createComponent();
-
-      const snackbarElement = fixture.debugElement.query(By.css('#newVersionSnackbar'));
-      expect(snackbarElement).toBeTruthy();
-    });
-
-    it('should NOT show when showNewVersionToast is false', () => {
-      drawingCompareFacade.showNewVersionToast = signal(false);
-
-      createComponent();
-
-      const snackbarElement = fixture.debugElement.query(By.css('#newVersionSnackbar'));
-      expect(snackbarElement).toBeFalsy();
-    });
-
-    it('should close when closeContext is selected', () => {
-      drawingCompareFacade.showNewVersionToast = signal(false);
-      createComponent();
-
-      component.closeContext();
-
-      const snackbarElement = fixture.debugElement.query(By.css('#newVersionSnackbar'));
-      expect(snackbarElement).toBeFalsy();
-    });
-  });
-
   describe('onCompareDrawingClicked', () => {
     it('should call showDrawingCompareDrawingListDialog', () => {
       createComponent();
@@ -352,17 +316,15 @@ describe('DrawingCompareSetupContainerComponent ', () => {
   });
 
   describe('onNewVersionOverlayCompare', () => {
-    it('should hide the toast, set drawing compare mode to true, and toggle the new version overlay', () => {
+    it('should set drawing compare mode to true and toggle the new version overlay', () => {
       createComponent();
 
-      jest.spyOn(drawingCompareFacade, 'toggleNewVersionToast');
       jest.spyOn(drawingCompareFacade, 'setDrawingCompareMode');
       jest.spyOn(drawingCompareFacade, 'toggleNewVersionOverlay');
 
       component.onNewVersionOverlayCompare();
       fixture.detectChanges();
 
-      expect(drawingCompareFacade.toggleNewVersionToast).toHaveBeenCalledWith(false);
       expect(drawingCompareFacade.setDrawingCompareMode).toHaveBeenCalledWith(true);
       expect(drawingCompareFacade.toggleNewVersionOverlay).toHaveBeenCalledWith(true);
     });

@@ -12,8 +12,8 @@ describe('MepAuthGuard', () => {
 
   const mepAuthenticateFacadeStub = <any>{
     get sessionToken$() {
-        return of(null);
-    }
+      return of(null);
+    },
   };
 
   beforeEach(() => {
@@ -21,7 +21,7 @@ describe('MepAuthGuard', () => {
       imports: [RouterTestingModule],
       providers: [
         DesktopAccessTokenGuard,
-        { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub }
+        { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
       ],
     });
 
@@ -45,7 +45,7 @@ describe('MepAuthGuard', () => {
     jest.spyOn(mepAuthenticateFacade, 'sessionToken$', 'get').mockReturnValue(validAuthMarbles);
 
     const routeSnapshot = new ActivatedRouteSnapshot();
-    routeSnapshot.queryParams = { }
+    routeSnapshot.queryParams = {};
     expect(guard.canActivate(routeSnapshot)).toBeObservable(expected$);
   });
 
@@ -54,9 +54,9 @@ describe('MepAuthGuard', () => {
     const validAuthMarbles = hot('a', { a: null });
 
     jest.spyOn(mepAuthenticateFacade, 'sessionToken$', 'get').mockReturnValue(validAuthMarbles);
-    
+
     const routeSnapshot = new ActivatedRouteSnapshot();
-    routeSnapshot.queryParams = { }
+    routeSnapshot.queryParams = {};
 
     expect(guard.canActivate(routeSnapshot).pipe(take(1)).toPromise()).toBeTruthy();
   });

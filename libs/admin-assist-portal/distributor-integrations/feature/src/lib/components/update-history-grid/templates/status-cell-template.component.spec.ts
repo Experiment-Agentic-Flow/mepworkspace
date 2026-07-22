@@ -22,17 +22,13 @@ class MockWorkflowPipe implements PipeTransform {
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
-    <dxi-data-grid-column
-      dataField="status"
-      caption="Status"
-      cellTemplate="statusTemplate"
-    ></dxi-data-grid-column>
+    <dxi-data-grid-column dataField="status" caption="Status" cellTemplate="statusTemplate"></dxi-data-grid-column>
     <mep-status-cell-template
       [extensionMethods]="extensionMethods"
       [isGroupingApplied]="isGroupingApplied"
     ></mep-status-cell-template>
   </dx-data-grid>`,
-  standalone: false
+  standalone: false,
 })
 class WrapperComponent {
   dataSource = [
@@ -45,15 +41,13 @@ class WrapperComponent {
 }
 
 describe('StatusCellTemplate', () => {
-  beforeEach(
-    waitForAsync(() => {
-      TestBed.configureTestingModule({
-        imports: [DxDataGridModule, DxTemplateModule, MockIntegrationStatusBadgePipe, MockWorkflowPipe],
-        declarations: [WrapperComponent, StatusCellTemplateComponent],
-        schemas: [NO_ERRORS_SCHEMA, CUSTOM_ELEMENTS_SCHEMA]
-      }).compileComponents();
-    })
-  );
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      imports: [DxDataGridModule, DxTemplateModule, MockIntegrationStatusBadgePipe, MockWorkflowPipe],
+      declarations: [WrapperComponent, StatusCellTemplateComponent],
+      schemas: [NO_ERRORS_SCHEMA, CUSTOM_ELEMENTS_SCHEMA],
+    }).compileComponents();
+  }));
 
   it('should create', () => {
     const fixture = TestBed.createComponent(WrapperComponent);
@@ -85,10 +79,10 @@ describe('StatusCellTemplate', () => {
 
   it('should display the right stage label based on the provided value', fakeAsync(() => {
     const fixture = TestBed.createComponent(WrapperComponent);
-  
+
     fixture.detectChanges();
     tick(100);
-  
+
     const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
     const badge = cellTemplate.querySelector('modus-wc-badge[id="statusBadge"]') as any;
 

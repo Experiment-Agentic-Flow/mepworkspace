@@ -42,9 +42,7 @@ describe('CustomItemsTakeoffDetailComponent', () => {
         MockComponent(ItemSizeComponent),
         MockDirective(MEPFormTemplateDirective),
       ],
-      providers: [{ provide: CoreTakeoffApi, useValue: coreTakeoffApi },
-        provideZoneChangeDetection()
-      ],
+      providers: [{ provide: CoreTakeoffApi, useValue: coreTakeoffApi }, provideZoneChangeDetection()],
     }).compileComponents();
 
     TestBed.overrideProvider(CustomItemsTakeoffDetailFacade, { useFactory: () => customItemsTakeoffDetailFacade });

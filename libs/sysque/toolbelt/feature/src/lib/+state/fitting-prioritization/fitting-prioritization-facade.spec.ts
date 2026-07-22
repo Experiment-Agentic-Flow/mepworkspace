@@ -26,7 +26,6 @@ describe('FittingPrioritizationFacade', () => {
   localStorageService.getStorage = jest.fn();
   localStorageService.updateDispatchLocalStorage = jest.fn();
 
-
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [],
@@ -84,15 +83,17 @@ describe('FittingPrioritizationFacade', () => {
 
   it('should get systems', () => {
     // Arrange
-    const systems: SystemInfo[] = [{
-      name: 'systemName',
-      unitType: '',
-      id: '',
-      inVisibility: '',
-      systemShape: '',
-      isHangerEnabled: false,
-      isClearance: false
-    }];
+    const systems: SystemInfo[] = [
+      {
+        name: 'systemName',
+        unitType: '',
+        id: '',
+        inVisibility: '',
+        systemShape: '',
+        isHangerEnabled: false,
+        isClearance: false,
+      },
+    ];
 
     jest.spyOn(backendService.messageHandler, 'sendRequestAsync').mockReturnValue(Promise.resolve(systems));
 
@@ -100,7 +101,7 @@ describe('FittingPrioritizationFacade', () => {
     const result = facade.getSystems();
 
     // Assert
-    result.subscribe(x => {
+    result.subscribe((x) => {
       expect(x).toEqual(systems);
     });
   });
@@ -113,7 +114,7 @@ describe('FittingPrioritizationFacade', () => {
     jest.spyOn(backendService.messageHandler, 'sendRequestAsync').mockReturnValue(Promise.resolve(shape));
 
     // Act
-    facade.getMainShape(systemName).subscribe(result => {
+    facade.getMainShape(systemName).subscribe((result) => {
       // Assert
       expect(result).toEqual(shape);
     });
@@ -131,7 +132,7 @@ describe('FittingPrioritizationFacade', () => {
     const result = facade.getFittingTypes(systemName, shape);
 
     // Assert
-    result.subscribe(x => {
+    result.subscribe((x) => {
       expect(x).toEqual(fittingTypes);
     });
   });
@@ -148,22 +149,24 @@ describe('FittingPrioritizationFacade', () => {
     const result = facade.getItemsBySystemAndFittingType(systemName, fittingType);
 
     // Assert
-    
-    result.subscribe(x => {
+
+    result.subscribe((x) => {
       expect(x).toEqual(items);
     });
   });
-  
+
   it('should reorder items', () => {
     // Arrange
     const items: Item[] = [];
     const systemName = 'systemName';
     const shape = 'shape';
 
-    jest.spyOn(backendService.messageHandler, 'sendRequestAsync').mockReturnValue(Promise.resolve(FittingPrioritizationReturnCodes.Success));
+    jest
+      .spyOn(backendService.messageHandler, 'sendRequestAsync')
+      .mockReturnValue(Promise.resolve(FittingPrioritizationReturnCodes.Success));
 
     // Act
-    facade.reorderFittings(items, systemName, shape).subscribe(result => {
+    facade.reorderFittings(items, systemName, shape).subscribe((result) => {
       // Assert
       expect(result).toEqual(FittingPrioritizationReturnCodes.Success);
     });

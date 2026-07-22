@@ -4,7 +4,13 @@
 
 import { ComponentFixture, TestBed, discardPeriodicTasks, fakeAsync, tick } from '@angular/core/testing';
 import { provideMockStore } from '@ngrx/store/testing';
-import { ChangeDetectorRef, CUSTOM_ELEMENTS_SCHEMA, EventEmitter, ViewContainerRef, provideZoneChangeDetection } from '@angular/core';
+import {
+  ChangeDetectorRef,
+  CUSTOM_ELEMENTS_SCHEMA,
+  EventEmitter,
+  ViewContainerRef,
+  provideZoneChangeDetection,
+} from '@angular/core';
 import { AppShellComponent } from './app-shell.component';
 import { SysquePopupAdDirective } from './sysque-popup-adDirective';
 import { SysquePopupConfig } from '../models/sysque-popup-config';
@@ -72,7 +78,7 @@ describe('AppShellComponent', () => {
     sendPopupRoutingAction: jest.fn(),
     updateLocalStorage: jest.fn(),
     getExistingFittings: jest.fn(),
-    updateGenericFittings: jest.fn().mockReturnValue(of(DownloadFamiliesReturnCodes.Error))
+    updateGenericFittings: jest.fn().mockReturnValue(of(DownloadFamiliesReturnCodes.Error)),
   };
 
   const item1: Item = {
@@ -122,7 +128,7 @@ describe('AppShellComponent', () => {
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
     centerRadius: '',
-    height: ''
+    height: '',
   };
 
   let acrylicSurfaceService = <AcrylicSurfaceService>(<unknown>{
@@ -286,11 +292,9 @@ describe('AppShellComponent', () => {
         MockComponent(DxPopupComponent),
         MockComponent(ElectricalToolbeltComponent),
         MockComponent(SysqueProgressBarComponent),
-        MockComponent(AcrylicSurfaceComponent)
+        MockComponent(AcrylicSurfaceComponent),
       ],
-      imports: [
-        CommonModule
-      ],
+      imports: [CommonModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
         provideMockStore({}),
@@ -302,7 +306,7 @@ describe('AppShellComponent', () => {
         { provide: DockableMessagesService, useValue: mockDockableMessagesService },
         { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService },
         { provide: ChangeDetectorRef, useValue: cd },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -403,7 +407,7 @@ describe('AppShellComponent', () => {
     const result = component.getPopupMessageType();
     expect(result).toEqual(GlobalConstants.INVALID_SELECTION);
   });
-  
+
   it('should update isWorksharingSyncInProgress to true when worksharingInProgress$ emits true', () => {
     // Arrange
     const mockWorksharingService = TestBed.inject(WorksharingService);
@@ -1152,7 +1156,7 @@ describe('AppShellComponent', () => {
     // Arrange
     const mockDockableMessagesService = TestBed.inject(DockableMessagesService);
     Object.defineProperty(mockDockableMessagesService, 'conduitFillExceeds40PercentCheckingOrNotError$', {
-      get: jest.fn(() => of([true,true])),
+      get: jest.fn(() => of([true, true])),
     });
     component.isMaximumAngleExceeded = true;
     component.isNecMaximumFill = true;
@@ -1174,7 +1178,7 @@ describe('AppShellComponent', () => {
     // Arrange
     const mockDockableMessagesService = TestBed.inject(DockableMessagesService);
     Object.defineProperty(mockDockableMessagesService, 'conduitFillExceeds40PercentCheckingOrNotError$', {
-      get: jest.fn(() => of([false,false])),
+      get: jest.fn(() => of([false, false])),
     });
 
     // Act
@@ -1194,7 +1198,7 @@ describe('AppShellComponent', () => {
     // Arrange
     const mockDockableMessagesService = TestBed.inject(DockableMessagesService);
     Object.defineProperty(mockDockableMessagesService, 'conduitFillExceeds40PercentCheckingOrNotError$', {
-      get: jest.fn(() => of([true,false])),
+      get: jest.fn(() => of([true, false])),
     });
     component.isMaximumAngleExceeded = true;
     component.isNecMaximumFill = false;
@@ -1216,7 +1220,7 @@ describe('AppShellComponent', () => {
     // Arrange
     const mockDockableMessagesService = TestBed.inject(DockableMessagesService);
     Object.defineProperty(mockDockableMessagesService, 'conduitFillExceeds40PercentCheckingOrNotError$', {
-      get: jest.fn(() => of([false,false])),
+      get: jest.fn(() => of([false, false])),
     });
 
     // Act
@@ -1236,7 +1240,7 @@ describe('AppShellComponent', () => {
     // Arrange
     const mockDockableMessagesService = TestBed.inject(DockableMessagesService);
     Object.defineProperty(mockDockableMessagesService, 'conduitFillExceeds40PercentCheckingOrNotError$', {
-      get: jest.fn(() => of([false,true])),
+      get: jest.fn(() => of([false, true])),
     });
     component.isMaximumAngleExceeded = false;
     component.isNecMaximumFill = true;
@@ -1258,7 +1262,7 @@ describe('AppShellComponent', () => {
     // Arrange
     const mockDockableMessagesService = TestBed.inject(DockableMessagesService);
     Object.defineProperty(mockDockableMessagesService, 'conduitFillExceeds40PercentCheckingOrNotError$', {
-      get: jest.fn(() => of([false,false])),
+      get: jest.fn(() => of([false, false])),
     });
 
     // Act
@@ -1737,7 +1741,7 @@ describe('AppShellComponent', () => {
     expect(component.isLoading).toBe(false);
     expect(component.areMissing).toBe(false);
     expect(spy).toHaveBeenCalled();
-  });  
+  });
 
   it('should set isInvalidShortcut to true and set dialogTitle and dialogBody when checkInvalidShortcuts returns InvalidShortcutsOpening', (done) => {
     appShellFacade.checkInvalidShortcuts.mockReturnValue(of(ElectricalSettingsReturnCodes.InvalidShortcutsOpening));
@@ -2139,7 +2143,7 @@ describe('AppShellComponent', () => {
   it('should handle storage event for MSG_TITLE', () => {
     // Arrange
     const event = new StorageEvent(GlobalConstants.STORAGE, {
-      key: GlobalConstants.SHOW_LINKED_PROJECT_MESSAGE
+      key: GlobalConstants.SHOW_LINKED_PROJECT_MESSAGE,
     });
 
     // Act
@@ -2183,69 +2187,70 @@ describe('AppShellComponent', () => {
   });
 
   it('should handle storage event', () => {
-    const result: Item[] = [{
-      descriptionInstance: '',
-      descriptionType: '',
-      id: '',
-      isDefault: false,
-      defaultFor: '',
-      displayPosition: '',
-      position: '',
-      image: '',
-      isDisabled: false,
-      tooltipItems: [],
-      specId: '',
-      name: '',
-      fittingType: '',
-      connectors: '',
-      shape: '',
-      lengthTooltip: '',
-      manufacturer: '',
-      sizeRange: '',
-      serviceType: '',
-      serviceTypeColor: '',
-      bendRadius: '',
-      leadLength: '',
-      angle: '',
-      category: '',
-      unit: '',
-      spacing: '',
-      distFromFittings: '',
-      distFromCoupling: '',
-      distFromBeam: '',
-      diameter: '',
-      depth: '',
-      width: '',
-      errorHangerRodLength: '',
-      errorHangerColor: '',
-      rodDiameter: '',
-      noOverride: false,
-      itemType: '',
-      isEditViewSettings: false,
-      isHanger: '',
-      isSysQueConnectOn: false,
-      offsetType: '',
-      bendType: '',
-      imageDescriptionType: ImageDescriptionType.INN,
-      itemPath: '',
-      centerRadius: '',
-      height: ''
-    }];
+    const result: Item[] = [
+      {
+        descriptionInstance: '',
+        descriptionType: '',
+        id: '',
+        isDefault: false,
+        defaultFor: '',
+        displayPosition: '',
+        position: '',
+        image: '',
+        isDisabled: false,
+        tooltipItems: [],
+        specId: '',
+        name: '',
+        fittingType: '',
+        connectors: '',
+        shape: '',
+        lengthTooltip: '',
+        manufacturer: '',
+        sizeRange: '',
+        serviceType: '',
+        serviceTypeColor: '',
+        bendRadius: '',
+        leadLength: '',
+        angle: '',
+        category: '',
+        unit: '',
+        spacing: '',
+        distFromFittings: '',
+        distFromCoupling: '',
+        distFromBeam: '',
+        diameter: '',
+        depth: '',
+        width: '',
+        errorHangerRodLength: '',
+        errorHangerColor: '',
+        rodDiameter: '',
+        noOverride: false,
+        itemType: '',
+        isEditViewSettings: false,
+        isHanger: '',
+        isSysQueConnectOn: false,
+        offsetType: '',
+        bendType: '',
+        imageDescriptionType: ImageDescriptionType.INN,
+        itemPath: '',
+        centerRadius: '',
+        height: '',
+      },
+    ];
     const event = new StorageEvent(GlobalConstants.STORAGE, {
       key: GlobalConstants.SYSQUE_CONNECT_RESULT,
       newValue: JSON.stringify('5'),
     });
-  
+
     component.isMsgPopupVisible = true;
     component.dialogTitle = 'Test Title';
     component.dialogBody = 'Test Body';
-  
-    
+
     jest.spyOn(component.facade, 'updateStorage');
-    jest.spyOn(component.facade, 'getStorage').mockReturnValue('Test Storage Value');    
-  
+    jest.spyOn(component.facade, 'getStorage').mockReturnValue('Test Storage Value');
+
     component.handleStorageEvent(event);
-  
+
     expect(component.isMsgPopupVisible).toBe(false);
     expect(component.dialogTitle).toBe('Test Title');
     expect(component.dialogBody).toBe('Test Body');
@@ -2416,10 +2421,10 @@ describe('AppShellComponent', () => {
     jest.spyOn(component.facade, 'getStorage').mockReturnValue('testTitle');
     jest.spyOn(component.facade, 'updateStorage');
     jest.spyOn(appShellFacade, 'updateLocalStorage');
-    
+
     // Act
     component.handleStorageEvent(event);
-    
+
     // Assert
     expect(component.facade.updateStorage).toHaveBeenCalled();
   });
@@ -2526,10 +2531,10 @@ describe('AppShellComponent', () => {
       newValue: JSON.stringify('true'),
     });
     jest.spyOn(acrylicSurfaceService, 'hide');
-    
+
     // Act
     component.handleStorageEvent(event);
-    
+
     // Assert
     expect(acrylicSurfaceService.hide).toHaveBeenCalled();
     expect(component.areMissing).toBeTruthy();
@@ -2546,10 +2551,10 @@ describe('AppShellComponent', () => {
     });
     jest.spyOn(appShellFacade, 'checkIfMissingFamilies').mockReturnValue(of(DownloadFamiliesReturnCodes.NotDownload));
     jest.spyOn(acrylicSurfaceService, 'hide');
-    
+
     // Act
     component.handleStorageEvent(event);
-    
+
     // Assert
     expect(acrylicSurfaceService.hide).toHaveBeenCalled();
     expect(component.areMissing).toBeFalsy();
@@ -2563,10 +2568,10 @@ describe('AppShellComponent', () => {
     });
     jest.spyOn(appShellFacade, 'checkIfMissingFamilies').mockReturnValue(of(DownloadFamiliesReturnCodes.Download));
     jest.spyOn(acrylicSurfaceService, 'hide');
-    
+
     // Act
     component.handleStorageEvent(event);
-    
+
     // Assert
     expect(acrylicSurfaceService.hide).toHaveBeenCalled();
     expect(component.areMissing).toBeTruthy();
@@ -2578,16 +2583,16 @@ describe('AppShellComponent', () => {
     // Arrange
     const event = new StorageEvent(GlobalConstants.STORAGE, {
       key: GlobalConstants.DOWNLOAD_GENERIC_FAMILIES,
-      newValue: JSON.stringify('true')
+      newValue: JSON.stringify('true'),
     });
-    
+
     // Act
     component.handleStorageEvent(event);
 
     tick(1501);
     discardPeriodicTasks();
     fixture.detectChanges();
-    
+
     // Assert
     expect(component.isLoading).toBeTruthy();
     expect(component.progressBarTitle).toBe(GlobalConstants.Downloading);
@@ -2598,16 +2603,16 @@ describe('AppShellComponent', () => {
     // Arrange
     const event = new StorageEvent(GlobalConstants.STORAGE, {
       key: GlobalConstants.CHECK_MISSING_FAMILIES,
-      newValue: 'true'
+      newValue: 'true',
     });
-    
+
     // Act
     component.handleStorageEvent(event);
 
     tick(1501);
     discardPeriodicTasks();
     fixture.detectChanges();
-    
+
     // Assert
     expect(component.isLoading).toBeFalsy();
     expect(component.areMissing).toBeTruthy();
@@ -2619,17 +2624,17 @@ describe('AppShellComponent', () => {
     // Arrange
     const event = new StorageEvent(GlobalConstants.STORAGE, {
       key: GlobalConstants.CHECK_MISSING_FAMILIES,
-      newValue: 'false'
+      newValue: 'false',
     });
     jest.spyOn(appShellFacade, 'checkInvalidShortcuts').mockReturnValue(of(ElectricalSettingsReturnCodes.Success));
-    
+
     // Act
     component.handleStorageEvent(event);
 
     tick(1501);
     discardPeriodicTasks();
     fixture.detectChanges();
-    
+
     // Assert
     expect(component.isLoading).toBeFalsy();
     expect(component.areMissing).toBeFalsy();
@@ -2654,7 +2659,7 @@ describe('AppShellComponent', () => {
     tick(1501);
     discardPeriodicTasks();
     fixture.detectChanges();
-    
+
     expect(component.facade.checkInvalidShortcuts).toHaveBeenCalled();
   }));
 
@@ -2675,7 +2680,7 @@ describe('AppShellComponent', () => {
     tick(1501);
     discardPeriodicTasks();
     fixture.detectChanges();
-    
+
     expect(component.dialogTitle).toBe(GlobalConstants.TitleForUnableToDownloadMissingFamilies);
     expect(component.dialogBody).toBe(GlobalConstants.BodyForUnableToDownloadMissingFamilies);
   }));
@@ -2697,7 +2702,7 @@ describe('AppShellComponent', () => {
     tick(1501);
     discardPeriodicTasks();
     fixture.detectChanges();
-    
+
     expect(component.areMissing).toBeFalsy();
     expect(component.isLoading).toBeFalsy();
   }));
@@ -2719,7 +2724,7 @@ describe('AppShellComponent', () => {
     tick(1501);
     discardPeriodicTasks();
     fixture.detectChanges();
-    
+
     expect(component.areMissing).toBeFalsy();
     expect(component.isLoading).toBeTruthy();
     expect(component.dialogTitle).toBe(GlobalConstants.TitleForUpdateGenericFittings);
@@ -2730,7 +2735,9 @@ describe('AppShellComponent', () => {
     // Arrange
     component.isError = true;
     component.confirmationButton = GlobalConstants.Dismiss;
-    const spy = jest.spyOn(appShellFacade, 'checkInvalidShortcuts').mockReturnValue(of(ElectricalSettingsReturnCodes.Success));
+    const spy = jest
+      .spyOn(appShellFacade, 'checkInvalidShortcuts')
+      .mockReturnValue(of(ElectricalSettingsReturnCodes.Success));
 
     // Act
     component.onConfirmationClick();
@@ -2751,7 +2758,10 @@ describe('AppShellComponent', () => {
 
     // Assert
     expect(component.isEditDuplicateElectricalItemAlert).toBe(false);
-    expect(component.facade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.SHOW_EDIT_DUPLICATE_ITEM_WINDOW, true);
+    expect(component.facade.updateLocalStorage).toHaveBeenCalledWith(
+      GlobalConstants.SHOW_EDIT_DUPLICATE_ITEM_WINDOW,
+      true
+    );
   });
 
   it('should set isEditDuplicateElectricalItemAlert to false and update local storage on onNoClick', () => {
@@ -2764,9 +2774,12 @@ describe('AppShellComponent', () => {
 
     // Assert
     expect(component.isEditDuplicateElectricalItemAlert).toBe(false);
-    expect(component.facade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.SHOW_EDIT_DUPLICATE_ITEM_WINDOW, false);
+    expect(component.facade.updateLocalStorage).toHaveBeenCalledWith(
+      GlobalConstants.SHOW_EDIT_DUPLICATE_ITEM_WINDOW,
+      false
+    );
   });
- 
+
   it('should handle storage event for apply panel data response', () => {
     // Arrange
     const mockEvent = new StorageEvent(GlobalConstants.STORAGE, {
@@ -2786,7 +2799,7 @@ describe('AppShellComponent', () => {
     expect(component.dialogBody).toBe(GlobalConstants.BodyForEditDuplicateElectricalItem);
   });
 
-   it('should return PROCESSING_NO_ACCESS when isProcessingNoAccess is true', () => {
+  it('should return PROCESSING_NO_ACCESS when isProcessingNoAccess is true', () => {
     component.isProcessingNoAccess = true;
     expect(component.getPopupMessageType()).toBe(GlobalConstants.PROCESSING_NO_ACCESS);
   });
@@ -2828,7 +2841,7 @@ describe('AppShellComponent', () => {
     expect(component.elementMovementDialog).toBe('');
     expect(component.showElementMovement).toBe(false);
   });
- 
+
   it('should handle storage event for no system selected', () => {
     // Arrange
     const mockEvent = new StorageEvent(GlobalConstants.STORAGE, {
@@ -2845,7 +2858,7 @@ describe('AppShellComponent', () => {
     expect(component.dialogBody).toBe(GlobalConstants.BodyNoSystemSelected);
     expect(component.isDisapprovalButtonDisabled).toBeTruthy();
   });
- 
+
   it('should handle storage event for system name does not exist', () => {
     // Arrange
     const mockEvent = new StorageEvent(GlobalConstants.STORAGE, {
@@ -2862,7 +2875,7 @@ describe('AppShellComponent', () => {
     expect(component.dialogBody).toBe(GlobalConstants.SystemNameDoesNotExist);
     expect(component.isDisapprovalButtonDisabled).toBeTruthy();
   });
- 
+
   it('should handle storage event for feature may not work with selection', () => {
     // Arrange
     const mockEvent = new StorageEvent(GlobalConstants.STORAGE, {
@@ -2879,7 +2892,7 @@ describe('AppShellComponent', () => {
     expect(component.dialogBody).toBe(GlobalConstants.FeatureMayNotWorkWithSelection);
     expect(component.isDisapprovalButtonDisabled).toBeTruthy();
   });
- 
+
   it('should handle storage event for select conduit/cable tray/fitting', () => {
     // Arrange
     const mockEvent = new StorageEvent(GlobalConstants.STORAGE, {

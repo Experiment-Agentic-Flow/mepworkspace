@@ -30,13 +30,12 @@ describe('ChooseCompanyComponent', () => {
         { provide: CustomerService, useClass: MockCustomerService },
         { provide: ErrorService, useClass: MockErrorService },
         { provide: ReportsService, useClass: MockReportsService },
-        { provide: StateService, useValue: mockStateService  },
-        { provide: IdentityService, useClass: MockIdentityService},
-        provideZoneChangeDetection()
+        { provide: StateService, useValue: mockStateService },
+        { provide: IdentityService, useClass: MockIdentityService },
+        provideZoneChangeDetection(),
       ],
-      imports: [FormsModule, ReactiveFormsModule, TypeaheadModule.forRoot()]
-    })
-      .compileComponents();
+      imports: [FormsModule, ReactiveFormsModule, TypeaheadModule.forRoot()],
+    }).compileComponents();
   });
 
   beforeEach(() => {
@@ -47,12 +46,12 @@ describe('ChooseCompanyComponent', () => {
     mockStateService.setEffectiveParentCustomer({
       name: 'test',
       id: 999,
-      role: CustomerRole.manufacturer
+      role: CustomerRole.manufacturer,
     });
     mockStateService.setEffectiveChildCustomer({
       name: 'testchild',
       id: 888,
-      role: CustomerRole.manufacturer
+      role: CustomerRole.manufacturer,
     });
     fixture.detectChanges();
   });
@@ -68,7 +67,7 @@ describe('ChooseCompanyComponent', () => {
 
   it('should call initFormInternal if the user is internal', () => {
     component.stateService.setCurrentUser(MockFactory.getMockUserInternal());
-    const spy = jest.spyOn(component, 'initFormInternal').mockImplementation(()=>{});
+    const spy = jest.spyOn(component, 'initFormInternal').mockImplementation(() => {});
 
     component.ngOnInit();
     expect(spy).toHaveBeenCalled();
@@ -116,8 +115,8 @@ describe('ChooseCompanyComponent', () => {
     expect(component.contractorList).toEqual(contractorList);
   });
 
-  it('should navigate to the error page in initFormInternal if there is an issue retrieving customer lists', () =>{
-    jest.spyOn(component.customerService, 'getAllCustomersByRole').mockReturnValue(throwError({status:500}));
+  it('should navigate to the error page in initFormInternal if there is an issue retrieving customer lists', () => {
+    jest.spyOn(component.customerService, 'getAllCustomersByRole').mockReturnValue(throwError({ status: 500 }));
     const spy = jest.spyOn(component.errorService, 'navigateToErrorPage');
 
     component.initFormInternal();
@@ -132,8 +131,8 @@ describe('ChooseCompanyComponent', () => {
     expect(component.childCustomers[0].nameWithCount).toEqual(childCustomer.name);
   });
 
-  it('should navigate to the error page in initFormExternal if there is an issue retrieving customer lists', () =>{
-    jest.spyOn(component.customerService, 'getAllChildrenForCustomer').mockReturnValue(throwError({status:500}));
+  it('should navigate to the error page in initFormExternal if there is an issue retrieving customer lists', () => {
+    jest.spyOn(component.customerService, 'getAllChildrenForCustomer').mockReturnValue(throwError({ status: 500 }));
     const spy = jest.spyOn(component.errorService, 'navigateToErrorPage');
 
     component.initFormExternal();

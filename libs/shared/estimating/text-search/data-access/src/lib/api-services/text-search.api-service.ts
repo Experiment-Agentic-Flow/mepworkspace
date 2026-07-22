@@ -1,5 +1,9 @@
 import { Injectable, inject } from '@angular/core';
-import { FileCountResult, FileSearchMatch, TextSearchHighlight } from '@hcworkspace/shared/estimating/text-search/model';
+import {
+  FileCountResult,
+  FileSearchMatch,
+  TextSearchHighlight,
+} from '@hcworkspace/shared/estimating/text-search/model';
 import { Observable } from 'rxjs';
 import { TextSearchFacade } from '../+state/text-search.facade';
 

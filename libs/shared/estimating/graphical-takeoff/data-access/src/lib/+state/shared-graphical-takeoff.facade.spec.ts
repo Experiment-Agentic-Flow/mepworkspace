@@ -548,7 +548,9 @@ describe('SharedGraphicalTakeoffFacade', () => {
 
       subject.drawAndSaveSearchResults(resultsToDraw);
       expect(dispatchSpy).toHaveBeenCalledTimes(1);
-      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.drawAndSaveSearchResults({ resultsToDraw }));
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        SharedGraphicalTakeoffActions.drawAndSaveSearchResults({ resultsToDraw })
+      );
     });
   });
 
@@ -1103,6 +1105,17 @@ describe('SharedGraphicalTakeoffFacade', () => {
 
       subject.togglePointText();
       expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.togglePointText());
+    });
+  });
+
+  describe('setPointTextHidden', () => {
+    it('should dispatch action to set point text hidden explicitly', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.setPointTextHidden(true);
+      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.setPointTextHidden({ isPointTextHidden: true }));
     });
   });
 
@@ -2366,5 +2379,4 @@ describe('SharedGraphicalTakeoffFacade', () => {
       expect(facade.resetActiveTool).toHaveBeenCalled();
     });
   });
-
 });

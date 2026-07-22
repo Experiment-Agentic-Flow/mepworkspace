@@ -19,7 +19,7 @@ describe('Environment File Validations', () => {
       }
     }
 
-    // Now check if any environment file has a key that has not been added 
+    // Now check if any environment file has a key that has not been added
     // to IEnvironmentTest (should prevent optional fields in the interface)
     const environmentKeys = Object.keys(environment);
     for (const environmentKey of environmentKeys) {

@@ -137,21 +137,21 @@ test.describe('Basic Hanger test: ', () => {
     await distributeWithEqualDistances.hover();
     await pageObject.page.waitForTimeout(sleepTime_500ms);
     const distributeWithEqualDistancesHoverON = await pageObject.getDistributeWithEqualDistancesHoverON();
-    expect(distributeWithEqualDistancesHoverON).toEqual("false");
+    expect(distributeWithEqualDistancesHoverON).toEqual('false');
 
     const getDistanceFromFitting = await pageObject.getDistanceFromFitting();
     await getDistanceFromFitting.hover();
     await pageObject.page.waitForTimeout(sleepTime_500ms);
     const distributeWithEqualDistancesHoverOFF = await pageObject.getDistributeWithEqualDistancesHoverOFF();
-    expect(distributeWithEqualDistancesHoverOFF).toEqual("false");
+    expect(distributeWithEqualDistancesHoverOFF).toEqual('false');
 
     //Check that the icon is clickable
     await iconDistributeWithEqualDistances.click();
     const checkDistributeWithEqualDistancesClickedON = pageObject.getDistributeWithEqualDistancesClickedON();
-    expect(await checkDistributeWithEqualDistancesClickedON).toEqual("true");
+    expect(await checkDistributeWithEqualDistancesClickedON).toEqual('true');
 
     await iconDistributeWithEqualDistances.click();
     const checkDistributeWithEqualDistancesClickedOFF = pageObject.getDistributeWithEqualDistancesClickedOFF();
-    expect(await checkDistributeWithEqualDistancesClickedOFF).toEqual("false");
+    expect(await checkDistributeWithEqualDistancesClickedOFF).toEqual('false');
   });
 });

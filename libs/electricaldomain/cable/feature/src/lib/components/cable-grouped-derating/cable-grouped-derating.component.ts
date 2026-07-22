@@ -13,11 +13,11 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 defineCustomElements();
 
 @Component({
-    selector: 'mep-cable-grouped-derating',
-    imports: [CommonModule, FormsModule, OverrideButtonsComponent, TranslocoDirective],
-    schemas: [CUSTOM_ELEMENTS_SCHEMA],
-    templateUrl: './cable-grouped-derating.component.html',
-    styleUrls: ['./cable-grouped-derating.component.scss']
+  selector: 'mep-cable-grouped-derating',
+  imports: [CommonModule, FormsModule, OverrideButtonsComponent, TranslocoDirective],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  templateUrl: './cable-grouped-derating.component.html',
+  styleUrls: ['./cable-grouped-derating.component.scss'],
 })
 export class CableGroupedDeratingComponent implements OnInit {
   static validationGroup = 'GroupedDerating';
@@ -46,19 +46,18 @@ export class CableGroupedDeratingComponent implements OnInit {
     this.isOverrideCgValid = true;
     this.isInputEnabledSignal = cableFacade.inputEnabledSignal;
 
-    cableFacade.overrideCg$.pipe(takeUntilDestroyed()).subscribe(ocg => {
-
+    cableFacade.overrideCg$.pipe(takeUntilDestroyed()).subscribe((ocg) => {
       this.stateOverrideCg = ocg ?? null;
       this.overrideCg = this.stateOverrideCg;
     });
   }
 
   ngOnInit() {
-      this.cableFacade.updateGroupingValidationErrors(
-        true,
-        CableGroupedDeratingComponent.validationGroup,
-        this.cgInputName
-      );
+    this.cableFacade.updateGroupingValidationErrors(
+      true,
+      CableGroupedDeratingComponent.validationGroup,
+      this.cgInputName
+    );
   }
 
   onUpdateShouldOverrideCg(shouldOverrideCg: boolean) {
@@ -75,27 +74,21 @@ export class CableGroupedDeratingComponent implements OnInit {
     }
   }
 
-  checkIfCgValid(cg: number | null, opts: NumberOptions) : boolean {
+  checkIfCgValid(cg: number | null, opts: NumberOptions): boolean {
     this.isOverrideCgValid = isNumberValid(cg, opts);
     return this.isOverrideCgValid;
   }
 
   onOverrideCgEditing(model: NgModel, opts: NumberOptions): void {
- 
     const isValid = this.checkIfCgValid(model.value, opts);
- 
-    this.cableFacade.updateGroupingValidationErrors(
-      isValid,
-      CableGroupedDeratingComponent.validationGroup,
-      model.name
-    );
+
+    this.cableFacade.updateGroupingValidationErrors(isValid, CableGroupedDeratingComponent.validationGroup, model.name);
   }
 
   onOverrideCgEditComplete(overrideCg: number | null, opts: NumberOptions): void {
- 
     const isValid = this.checkIfCgValid(overrideCg, opts);
- 
-    if ((overrideCg !== null) && isValid) {
+
+    if (overrideCg !== null && isValid) {
       this.cableFacade.updateOverrideCg(overrideCg);
     }
   }

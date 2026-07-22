@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
 import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@jsverse/transloco';
-import { BomCellTemplateComponent } from "../templates/bom-cell-template.component";
-import { ProjectNameCellTemplateComponent } from "../templates/project-name-cell-template.component";
+import { BomCellTemplateComponent } from '../templates/bom-cell-template.component';
+import { ProjectNameCellTemplateComponent } from '../templates/project-name-cell-template.component';
 
 @Injectable()
 export class BomListGridColumnDefinition {
@@ -17,7 +17,7 @@ export class BomListGridColumnDefinition {
     cssClass: 'read-only-cell',
     customCellTemplate: {
       templateName: 'bomTemplate',
-      component: BomCellTemplateComponent
+      component: BomCellTemplateComponent,
     },
   });
 
@@ -68,7 +68,7 @@ export class BomListGridColumnDefinition {
     cssClass: 'read-only-cell',
     customCellTemplate: {
       templateName: 'projectNameTemplate',
-      component: ProjectNameCellTemplateComponent
+      component: ProjectNameCellTemplateComponent,
     },
   });
 

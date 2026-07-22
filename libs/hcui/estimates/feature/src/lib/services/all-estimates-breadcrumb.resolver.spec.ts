@@ -12,10 +12,7 @@ describe('AllEstimatesBreadcrumbResolver', () => {
     translocoService = MockService(TranslocoService);
 
     TestBed.configureTestingModule({
-      providers: [
-        AllEstimatesBreadcrumbResolver,
-        { provide: TranslocoService, useValue: translocoService },
-      ],
+      providers: [AllEstimatesBreadcrumbResolver, { provide: TranslocoService, useValue: translocoService }],
     });
     resolver = TestBed.inject(AllEstimatesBreadcrumbResolver);
   });

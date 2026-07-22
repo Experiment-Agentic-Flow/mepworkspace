@@ -24,9 +24,9 @@ describe('TypicalDropdownComponent', () => {
     await TestBed.configureTestingModule({
       imports: [TypicalDropdownComponent],
       providers: [
-        { provide: TypicalsService, useFactory: () => typicalsServiceMock  },
+        { provide: TypicalsService, useFactory: () => typicalsServiceMock },
         { provide: TypicalsApi, useFactory: () => typicalsApiMock },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 

@@ -18,10 +18,7 @@ describe('RouteFolderPopupTitleComponent', () => {
     TestBed.configureTestingModule({
       declarations: [RouteFolderPopupTitleComponent],
       imports: [DxButtonModule],
-      providers: [
-        { provide: DownloadFilesService, useValue: downloadFilesServiceMock },
-        provideZoneChangeDetection()
-      ],
+      providers: [{ provide: DownloadFilesService, useValue: downloadFilesServiceMock }, provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(RouteFolderPopupTitleComponent);

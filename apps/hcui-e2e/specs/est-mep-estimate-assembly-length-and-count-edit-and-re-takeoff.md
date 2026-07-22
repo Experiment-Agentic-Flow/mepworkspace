@@ -25,19 +25,19 @@ no new POMs or fixtures are required.
 
 ## Test steps
 
-| # | Action | Verification |
-|---|--------|--------------|
-| 1 | `sharedTakeoffEstimate` fixture creates an Estimate via API | Estimate id available |
-| 2 | Navigate to the Estimate detail page | `/estimate-takeoff` loads; `EstimatePage.waitForReady()` resolves |
-| 3 | Open Assemblies tab → ensure Trimble Assemblies provider → search for `assemblyDescription` → `selectResultByDescription` → click Takeoff | Panel opens |
-| 4 | Guard: assert `isLengthEnabled() === true` AND `isCountEnabled() === true` | Both guards pass — fails fast if catalog reclassifies this entry |
-| 5 | Fill **length = 10** AND **count = 5**, click Commit | `POST /estimatelineitem/v1/{estimateId}/assemblies/create` returns `{ header: { id, itemDescription, ... }, components: [...] }` |
-| 6 | Open Audit Trail tab → assert seeded row has `length=10`, `count=5`, `origin=Manual`, `drawingId=No drawing` | Polling assertion passes |
-| 7 | Select seeded row → click Edit Assembly → fill new description → click Commit | `POST /estimatelineitem/v2/assemblylineitem/update` returns `{ id }` echo; id === seed id |
-| 8 | Open Audit Trail tab → assert edited row has `length=10`, `count=5`, `origin=Manual`, `drawingId=No drawing` | Same stable-subset check; description cell now shows `editedDescription` |
-| 9 | Open Estimate Assemblies tab → select edited row → click Takeoff → fill **length = 20** AND **count = 10** → click Commit | `POST /estimatelineitem/v1/{estimateId}/assemblies/create` returns new parent id ≠ seed id |
-| 10 | Open Audit Trail tab → assert row count for `editedDescription` = 2; lengths across both rows = `[10, 20]` (order-independent); counts across both rows = `[5, 10]` (order-independent); `origin` across both rows = `["Manual", "Manual"]` (order-independent); `drawingId` across both rows = `["No drawing", "No drawing"]` (order-independent) | `assertRowFieldValuesForDescription` and `assertRowTextValuesForDescription` calls pass |
-| 11 | Explicit in-test delete of all created line item ids via `estimatesApi.deleteLineItems` (happy path); `lineItemCleanup` fixture teardown repeats this if the test fails before Step 11 | Estimate left in its original state |
+| #   | Action                                                                                                                                                                                                                                                                                                                                             | Verification                                                                                                                     |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | `sharedTakeoffEstimate` fixture creates an Estimate via API                                                                                                                                                                                                                                                                                        | Estimate id available                                                                                                            |
+| 2   | Navigate to the Estimate detail page                                                                                                                                                                                                                                                                                                               | `/estimate-takeoff` loads; `EstimatePage.waitForReady()` resolves                                                                |
+| 3   | Open Assemblies tab → ensure Trimble Assemblies provider → search for `assemblyDescription` → `selectResultByDescription` → click Takeoff                                                                                                                                                                                                          | Panel opens                                                                                                                      |
+| 4   | Guard: assert `isLengthEnabled() === true` AND `isCountEnabled() === true`                                                                                                                                                                                                                                                                         | Both guards pass — fails fast if catalog reclassifies this entry                                                                 |
+| 5   | Fill **length = 10** AND **count = 5**, click Commit                                                                                                                                                                                                                                                                                               | `POST /estimatelineitem/v1/{estimateId}/assemblies/create` returns `{ header: { id, itemDescription, ... }, components: [...] }` |
+| 6   | Open Audit Trail tab → assert seeded row has `length=10`, `count=5`, `origin=Manual`, `drawingId=No drawing`                                                                                                                                                                                                                                       | Polling assertion passes                                                                                                         |
+| 7   | Select seeded row → click Edit Assembly → fill new description → click Commit                                                                                                                                                                                                                                                                      | `POST /estimatelineitem/v2/assemblylineitem/update` returns `{ id }` echo; id === seed id                                        |
+| 8   | Open Audit Trail tab → assert edited row has `length=10`, `count=5`, `origin=Manual`, `drawingId=No drawing`                                                                                                                                                                                                                                       | Same stable-subset check; description cell now shows `editedDescription`                                                         |
+| 9   | Open Estimate Assemblies tab → select edited row → click Takeoff → fill **length = 20** AND **count = 10** → click Commit                                                                                                                                                                                                                          | `POST /estimatelineitem/v1/{estimateId}/assemblies/create` returns new parent id ≠ seed id                                       |
+| 10  | Open Audit Trail tab → assert row count for `editedDescription` = 2; lengths across both rows = `[10, 20]` (order-independent); counts across both rows = `[5, 10]` (order-independent); `origin` across both rows = `["Manual", "Manual"]` (order-independent); `drawingId` across both rows = `["No drawing", "No drawing"]` (order-independent) | `assertRowFieldValuesForDescription` and `assertRowTextValuesForDescription` calls pass                                          |
+| 11  | Explicit in-test delete of all created line item ids via `estimatesApi.deleteLineItems` (happy path); `lineItemCleanup` fixture teardown repeats this if the test fails before Step 11                                                                                                                                                             | Estimate left in its original state                                                                                              |
 
 ---
 
@@ -54,6 +54,7 @@ reTakeoffCount      = 10
 
 This is a **length+count composite** Trimble Assembly where both the length and
 count inputs are enabled. Two guard assertions fire at seed time:
+
 - `isLengthEnabled() → true` — fails fast if the catalog removes the length dimension.
 - `isCountEnabled() → true` — fails fast if the catalog reclassifies this entry as length-only.
 
@@ -65,11 +66,11 @@ implied by the count-only assembly type).
 
 ## Endpoints exercised
 
-| Step | Action | Endpoint |
-|------|--------|----------|
-| 5 — Seed | Initial length+count assembly takeoff | `POST /estimatelineitem/v1/{estimateId}/assemblies/create` |
-| 7 — Edit | Update existing assembly description | `POST /estimatelineitem/v2/assemblylineitem/update` |
-| 9 — Re-takeoff | Create new assembly line item | `POST /estimatelineitem/v1/{estimateId}/assemblies/create` (same as Step 5) |
+| Step           | Action                                | Endpoint                                                                    |
+| -------------- | ------------------------------------- | --------------------------------------------------------------------------- |
+| 5 — Seed       | Initial length+count assembly takeoff | `POST /estimatelineitem/v1/{estimateId}/assemblies/create`                  |
+| 7 — Edit       | Update existing assembly description  | `POST /estimatelineitem/v2/assemblylineitem/update`                         |
+| 9 — Re-takeoff | Create new assembly line item         | `POST /estimatelineitem/v1/{estimateId}/assemblies/create` (same as Step 5) |
 
 The v1 create path was confirmed via browser Network-tab inspection.
 

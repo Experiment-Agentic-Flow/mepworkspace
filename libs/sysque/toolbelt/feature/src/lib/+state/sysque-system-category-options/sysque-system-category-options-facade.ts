@@ -21,7 +21,7 @@ export class SystemCategoryOptionsFacade implements ISystemCategoryOptionsFacade
   constructor(
     private localStorageService: LocalStorageService,
     public store: Store,
-    public backendService: BackendService,
+    public backendService: BackendService
   ) {}
 
   public requestSystemOptions(

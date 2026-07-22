@@ -9,9 +9,9 @@
 When `Drawing.seed.spec.ts` finishes, it prints two GUIDs you paste into
 the active environment JSON (e.g. `dev-env.json`):
 
-| Env JSON key | What it is | What it's for |
-|---|---|---|
-| `SharedDrawingTakeoffProjectId` | The **Trimble Connect project** the seed created. The container that owns the shared estimate. The automation user is its owner. | Project-scope cleanup or rotation (e.g. listing every estimate in the project, or wiping the project and re-running the seed). Not used during a normal test run. |
+| Env JSON key                     | What it is                                                                                                                                   | What it's for                                                                                                                                                                                                         |
+| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `SharedDrawingTakeoffProjectId`  | The **Trimble Connect project** the seed created. The container that owns the shared estimate. The automation user is its owner.             | Project-scope cleanup or rotation (e.g. listing every estimate in the project, or wiping the project and re-running the seed). Not used during a normal test run.                                                     |
 | `SharedDrawingTakeoffEstimateId` | The **estimate** the seed created inside that project. Carries the converted PDF, the calibrated scale, and is wired into the takeoff route. | This is what every graphical takeoff test opens via double-click. The `sharedDrawingTakeoffEstimate` fixture verifies it is still reachable and still has a calibrated drawing before handing the handle to the test. |
 
 They are a **project / estimate pair** — same shape as the non-graphical
@@ -36,13 +36,13 @@ the downstream scenario tickets), but every graphical takeoff test
 still needs to know its commit landed. The available signals, ranked
 by reliability:
 
-| Signal | Reliability | When to use |
-|---|---|---|
-| **Orchestrator HTTP response captured** (`page.waitForResponse(...)` or `page.on('response', ...)`) | Strongest — direct evidence the saga accepted the commit | Always. The recommended primary check. |
-| **Success toast** (e.g. "Takeoff added") | Strong — visible product feedback | Good belt-and-braces secondary check; confirm exact wording per locale before adding. |
-| **Context menu closed after Commit** (`await expect(contextMenu.menu).not.toBeVisible()`) | Medium — only proves the menu dismissed, not that the saga succeeded | Cheap sanity check; the smoke test already does this implicitly. |
-| **Spinner appears then retracts** (the audit-trail-grid code uses `onToggleSpinner(true)` on commit) | Medium — UI-only state | Useful as a "saga in flight" indicator; less reliable for success/failure. |
-| **Annotation visual style changes** on canvas (draft → committed) | Weak — implementation detail of the canvas renderer | Avoid; too brittle for automation. |
+| Signal                                                                                               | Reliability                                                          | When to use                                                                           |
+| ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| **Orchestrator HTTP response captured** (`page.waitForResponse(...)` or `page.on('response', ...)`)  | Strongest — direct evidence the saga accepted the commit             | Always. The recommended primary check.                                                |
+| **Success toast** (e.g. "Takeoff added")                                                             | Strong — visible product feedback                                    | Good belt-and-braces secondary check; confirm exact wording per locale before adding. |
+| **Context menu closed after Commit** (`await expect(contextMenu.menu).not.toBeVisible()`)            | Medium — only proves the menu dismissed, not that the saga succeeded | Cheap sanity check; the smoke test already does this implicitly.                      |
+| **Spinner appears then retracts** (the audit-trail-grid code uses `onToggleSpinner(true)` on commit) | Medium — UI-only state                                               | Useful as a "saga in flight" indicator; less reliable for success/failure.            |
+| **Annotation visual style changes** on canvas (draft → committed)                                    | Weak — implementation detail of the canvas renderer                  | Avoid; too brittle for automation.                                                    |
 
 ### Why the orchestrator response is the right signal
 

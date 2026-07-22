@@ -10,13 +10,12 @@ import { ResponseModel } from '../models/responses/response-model';
 import { SearchFiltersViewModel } from '../models/search-filters-view-model';
 import { RegionalFiltersViewModel } from '../models/regional-filters-view-model';
 
-
 describe('AlertsService', () => {
   @Injectable()
   class MockHttpClient {
-    get() { }
-    put() { }
-    post() { }
+    get() {}
+    put() {}
+    post() {}
   }
 
   let service: FiltersService;
@@ -26,8 +25,8 @@ describe('AlertsService', () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: HttpClient, useClass: MockHttpClient },
-        { provide: StateService, useClass: MockStateService}
-      ]
+        { provide: StateService, useClass: MockStateService },
+      ],
     });
     service = TestBed.inject(FiltersService);
     http = TestBed.inject(HttpClient);
@@ -35,7 +34,6 @@ describe('AlertsService', () => {
     service = TestBed.inject(FiltersService);
     http = TestBed.inject(HttpClient);
   });
-
 
   it('should create', () => {
     expect(service).toBeTruthy();

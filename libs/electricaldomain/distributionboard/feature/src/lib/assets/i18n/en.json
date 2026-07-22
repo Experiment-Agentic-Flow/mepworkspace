@@ -1,48 +1,48 @@
 {
-    "window": {
-        "headerTitle": "Distribution Board Settings",
-        "applyBtn": "Apply",
-        "applyingState": "Applying"
-    },
-    "navigation": {
-        "details": "Details",
-        "boardLoadingMethod": "Board Loading Method",
-        "incomerProtection": "Incomer Protection"
-    },
-    "noOfWays": {
-        "numberOfWays": "Number Of Ways"
-    },
-    "circuitList": {
-        "way": "Way",
-        "phase": "Phase",
-        "circuitId": "Circuit ID",
-        "circuitComponentDiscriminator": "Circuit Component Discriminator",
-        "protectiveDevice": "Protective Device",
-        "l123": "L123",
-        "l1": "L1",
-        "l2": "L2",
-        "l3": "L3"
-    },
-    "diversity": {
-        "loadDiversityMethod": "Load Diversity Method",
-        "l1": "L1",
-        "l2": "L2",
-        "l3": "L3",
-        "manualDiversity": "Manual Diversity",
-        "load": "Load",
-        "loadCurrent": "Load Current",
-        "powerFactor": "Power Factor",
-        "3rdHarmonic": "3rd Harmonic",
-        "lockDiversity": "Lock diversity"
-    },
-    "demandThreshold": {
-        "maximumDemandThreshold": "Maximum Demand Threshold",
-        "localSetting": "Local Setting",
-        "localDemandThreshold": "Local Demand Threshold"
-    },
-    "voltageDropReserve": {
-        "voltageDropReserve": "Voltage Drop Reserve",
-        "percentage": "Percentage",
-        "voltage": "Voltage"
-    }
+  "window": {
+    "headerTitle": "Distribution Board Settings",
+    "applyBtn": "Apply",
+    "applyingState": "Applying"
+  },
+  "navigation": {
+    "details": "Details",
+    "boardLoadingMethod": "Board Loading Method",
+    "incomerProtection": "Incomer Protection"
+  },
+  "noOfWays": {
+    "numberOfWays": "Number Of Ways"
+  },
+  "circuitList": {
+    "way": "Way",
+    "phase": "Phase",
+    "circuitId": "Circuit ID",
+    "circuitComponentDiscriminator": "Circuit Component Discriminator",
+    "protectiveDevice": "Protective Device",
+    "l123": "L123",
+    "l1": "L1",
+    "l2": "L2",
+    "l3": "L3"
+  },
+  "diversity": {
+    "loadDiversityMethod": "Load Diversity Method",
+    "l1": "L1",
+    "l2": "L2",
+    "l3": "L3",
+    "manualDiversity": "Manual Diversity",
+    "load": "Load",
+    "loadCurrent": "Load Current",
+    "powerFactor": "Power Factor",
+    "3rdHarmonic": "3rd Harmonic",
+    "lockDiversity": "Lock diversity"
+  },
+  "demandThreshold": {
+    "maximumDemandThreshold": "Maximum Demand Threshold",
+    "localSetting": "Local Setting",
+    "localDemandThreshold": "Local Demand Threshold"
+  },
+  "voltageDropReserve": {
+    "voltageDropReserve": "Voltage Drop Reserve",
+    "percentage": "Percentage",
+    "voltage": "Voltage"
+  }
 }

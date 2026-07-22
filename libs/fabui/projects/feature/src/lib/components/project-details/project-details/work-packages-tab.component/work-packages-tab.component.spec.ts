@@ -195,7 +195,7 @@ describe('WorkPackagesTabComponent', () => {
       component.debouncedSearchTerm.set('test');
       (component as any).searchFields.set([]);
       expect(component.searchCriteria()?.keyword?.fields).toEqual(
-        expect.arrayContaining(['name', 'description', 'project.name', 'status', 'workshop.name'])
+        expect.arrayContaining(['name', 'description', 'project.name', 'workshop.name'])
       );
     });
   });

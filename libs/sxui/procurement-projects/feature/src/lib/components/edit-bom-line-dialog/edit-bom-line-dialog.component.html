@@ -1,4 +1,4 @@
-<div *transloco="let t; read:'procurementProjects.editBomLineDialog'">
+<div *transloco="let t; read: 'procurementProjects.editBomLineDialog'">
   <dx-popup
     [width]="'auto'"
     [height]="'auto'"
@@ -17,10 +17,17 @@
       [mepSpinner]="showSpinner"
       mepSpinnerSize="medium"
     >
-      <span class="subtitle">{{ selectedItems }} {{ selectedItems === 1 ? t('selectedItem') : t('selectedItems') }}</span>
+      <span class="subtitle"
+        >{{ selectedItems }} {{ selectedItems === 1 ? t('selectedItem') : t('selectedItems') }}</span
+      >
 
       <dx-scroll-view [height]="'auto'" [scrollByContent]="true" [scrollByThumb]="true" [showScrollbar]="true">
-        <form [formGroup]="editBomLineForm" id="editBomLineForm" name="editBomLineForm" (ngSubmit)="onUpdateEvent($event)">
+        <form
+          [formGroup]="editBomLineForm"
+          id="editBomLineForm"
+          name="editBomLineForm"
+          (ngSubmit)="onUpdateEvent($event)"
+        >
           <div class="row">
             <div class="edit-container">
               <div class="col">
@@ -28,7 +35,8 @@
                   <div class="fx-layout-align-space-between-center">
                     <label class="theme-input-label">{{ t('costCodeLabel') }}</label>
                     <label class="theme-input-label">
-                      {{ editBomLineForm.get('costCode').value?.length || 0 }} / {{ COST_CODE_MAX_LENGTH }}</label>
+                      {{ editBomLineForm.get('costCode').value?.length || 0 }} / {{ COST_CODE_MAX_LENGTH }}</label
+                    >
                   </div>
 
                   <input
@@ -72,7 +80,13 @@
     </dxi-toolbar-item>
 
     <dxi-toolbar-item toolbar="bottom" location="after">
-      <button class="theme-button-primary" id="btnEditProject" [disabled]="isDisabled" form="editBomLineForm" type="submit">
+      <button
+        class="theme-button-primary"
+        id="btnEditProject"
+        [disabled]="isDisabled"
+        form="editBomLineForm"
+        type="submit"
+      >
         {{ t('save') }}
       </button>
     </dxi-toolbar-item>

@@ -5,11 +5,13 @@ import { Observable } from 'rxjs';
 import { DISTRIBUTOR_FILE_BASE_URI } from '@hcworkspace/sxui/manage-contractors/tokens';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class DistributorFilesService {
-  constructor(@Inject(DISTRIBUTOR_FILE_BASE_URI) private baseUri: string, private httpClient: HttpClient) {
-  }
+  constructor(
+    @Inject(DISTRIBUTOR_FILE_BASE_URI) private baseUri: string,
+    private httpClient: HttpClient
+  ) {}
 
   getPriceColumns(pageNumber: number, pageSize: number): Observable<HttpResponse<Paginated<string>>> {
     const paramsObj = { PageNumber: pageNumber.toString(), PageSize: pageSize.toString() };

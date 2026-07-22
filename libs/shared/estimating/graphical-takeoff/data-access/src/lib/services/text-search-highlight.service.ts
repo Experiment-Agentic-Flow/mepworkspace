@@ -7,10 +7,10 @@ import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff
 import ActiveCanvas from '../framework/+state/active-canvas';
 import Calculate from '../framework/core/calculate';
 
-const HIGHLIGHT_FILL_DEFAULT = 'rgb(255, 255, 0)';   // yellow
-const HIGHLIGHT_FILL_ACTIVE = 'rgb(255, 165, 0)';    // orange
+const HIGHLIGHT_FILL_DEFAULT = 'rgb(255, 255, 0)'; // yellow
+const HIGHLIGHT_FILL_ACTIVE = 'rgb(255, 165, 0)'; // orange
 const HIGHLIGHT_STROKE_DEFAULT = 'rgb(180, 150, 0)'; // dark yellow
-const HIGHLIGHT_STROKE_ACTIVE = 'rgb(220, 100, 0)';  // dark orange
+const HIGHLIGHT_STROKE_ACTIVE = 'rgb(220, 100, 0)'; // dark orange
 const VIEWPORT_MARGIN_PX = 50;
 const PAN_THRESHOLD_RATIO = 0.1;
 const PAN_ANIMATION_DURATION_MS = 300;
@@ -125,10 +125,7 @@ export class TextSearchHighlightService {
     // Define viewport bounds in screen space (0,0 to canvas.width, canvas.height)
     const margin = VIEWPORT_MARGIN_PX; // Comfortable padding in pixels from viewport edges
     const isVisible =
-      screenX >= margin &&
-      screenX <= canvasWidth - margin &&
-      screenY >= margin &&
-      screenY <= canvasHeight - margin;
+      screenX >= margin && screenX <= canvasWidth - margin && screenY >= margin && screenY <= canvasHeight - margin;
 
     // Pan logic:
     // 1. If new search: always pan to show the first result
@@ -162,10 +159,7 @@ export class TextSearchHighlightService {
     }
 
     // Calculate target pan position to center the highlight
-    const targetPanPoint = new fabric.Point(
-      centerX * zoom - canvasWidth / 2,
-      centerY * zoom - canvasHeight / 2,
-    );
+    const targetPanPoint = new fabric.Point(centerX * zoom - canvasWidth / 2, centerY * zoom - canvasHeight / 2);
 
     // Animate smooth pan transition
     this.animatePan(vpt[4], vpt[5], targetPanPoint.x, targetPanPoint.y, PAN_ANIMATION_DURATION_MS);
@@ -179,13 +173,7 @@ export class TextSearchHighlightService {
    * @param targetY Target pan Y position
    * @param duration Animation duration in milliseconds
    */
-  private animatePan(
-    startX: number,
-    startY: number,
-    targetX: number,
-    targetY: number,
-    duration: number
-  ): void {
+  private animatePan(startX: number, startY: number, targetX: number, targetY: number, duration: number): void {
     // Cancel any ongoing animation
     if (this._panAnimationId !== null) {
       cancelAnimationFrame(this._panAnimationId);
@@ -198,9 +186,7 @@ export class TextSearchHighlightService {
       const progress = Math.min(elapsed / duration, 1);
 
       // Ease-in-out cubic easing for smoother acceleration and deceleration
-      const eased = progress < 0.5
-        ? 4 * progress * progress * progress
-        : 1 - Math.pow(-2 * progress + 2, 3) / 2;
+      const eased = progress < 0.5 ? 4 * progress * progress * progress : 1 - Math.pow(-2 * progress + 2, 3) / 2;
 
       const currentX = startX + (targetX - startX) * eased;
       const currentY = startY + (targetY - startY) * eased;

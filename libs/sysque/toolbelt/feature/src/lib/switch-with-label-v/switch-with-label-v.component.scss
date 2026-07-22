@@ -1,63 +1,63 @@
 @use '../../../../../shared/ui/src/lib/libraries/sysque-themes.scss' as *;
 .switch-container {
-    @media screen and (max-height: 800px) {
-        overflow: hidden;
-        display: flex;
-        flex-direction: column;
-        font-size: 5px !important;
-        font-weight: 50;
-        line-height: 3px;
-        margin: 5px 0;
-        .shift-container {
-            padding-top: 5px;
-        }
-    }
+  @media screen and (max-height: 800px) {
+    overflow: hidden;
     display: flex;
     flex-direction: column;
-    justify-content: center;
-
-    .label-title {
-        margin-top: 5px;
-        color: rgba(0, 0, 0, 0.61);
-        font-size: 13px;
-        font-family: $primary-font;
-        font-weight: 400;
-        word-wrap: break-word;
-    }
-
+    font-size: 5px !important;
+    font-weight: 50;
+    line-height: 3px;
+    margin: 5px 0;
     .shift-container {
-        width: 50%;
-        display: flex;
+      padding-top: 5px;
     }
+  }
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 
-    ::ng-deep .dx-button-mode-contained {
-        background-color: #f3f3f3 !important;
-        color: #333;
-        border: none !important;
-    }
+  .label-title {
+    margin-top: 5px;
+    color: rgba(0, 0, 0, 0.61);
+    font-size: 13px;
+    font-family: $primary-font;
+    font-weight: 400;
+    word-wrap: break-word;
+  }
 
-    ::ng-deep .dx-texteditor.dx-editor-outlined {
-        height: 35px;
-        width: 100px;
-        margin-top: 8px;
-    }
+  .shift-container {
+    width: 50%;
+    display: flex;
+  }
 
-    ::ng-deep .dx-switch-container {
-        display: inline-block;
-        width: 50px;
-        vertical-align: middle;
-        overflow: hidden;
-        margin: 0 -12px 0 0;
-        padding: 0 2px;
-        height: 25px;
-        border: 1px solid #ddd;
-        background-color: #f3f3f3;
-        border-radius: 7px;
-    }
+  ::ng-deep .dx-button-mode-contained {
+    background-color: #f3f3f3 !important;
+    color: #333;
+    border: none !important;
+  }
 
-    .custom-control-input:checked~.custom-control-label::before {
-        color: #fff;
-        border-color: #217cbb;
-        background-color: #217cbb;
-    }
+  ::ng-deep .dx-texteditor.dx-editor-outlined {
+    height: 35px;
+    width: 100px;
+    margin-top: 8px;
+  }
+
+  ::ng-deep .dx-switch-container {
+    display: inline-block;
+    width: 50px;
+    vertical-align: middle;
+    overflow: hidden;
+    margin: 0 -12px 0 0;
+    padding: 0 2px;
+    height: 25px;
+    border: 1px solid #ddd;
+    background-color: #f3f3f3;
+    border-radius: 7px;
+  }
+
+  .custom-control-input:checked ~ .custom-control-label::before {
+    color: #fff;
+    border-color: #217cbb;
+    background-color: #217cbb;
+  }
 }

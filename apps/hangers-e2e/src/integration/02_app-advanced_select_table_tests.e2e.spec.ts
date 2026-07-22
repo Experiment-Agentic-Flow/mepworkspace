@@ -50,15 +50,13 @@ test.describe('Advanced Selection Table tests: ', () => {
   test('Check that the Select dropdown menu has four options', async () => {
     const elements = await SelectDropDown_CountOptions(pageObject);
     expect(elements.length).toBe(4);
-    
+
     const listItems = ['System(s) of selected elements', 'Selected elements', 'Current view', 'Entire model'];
 
     for (let i = 0; i < elements.length; i++) {
-      await elements[i]
-        .textContent()
-        .then(function (text) {
-          expect(text).toBe(listItems[i]);
-        });
+      await elements[i].textContent().then(function (text) {
+        expect(text).toBe(listItems[i]);
+      });
     }
   });
 
@@ -66,11 +64,9 @@ test.describe('Advanced Selection Table tests: ', () => {
     const elements = await SelectDropDown_CountOptions(pageObject);
 
     for (let i = 0; i < elements.length; i++) {
-      await elements[i]
-        .textContent()
-        .then(function (text) {
-          expect(text).not.toBe(pageObject.stringEmpty);
-        });
+      await elements[i].textContent().then(function (text) {
+        expect(text).not.toBe(pageObject.stringEmpty);
+      });
     }
   });
 
@@ -97,11 +93,9 @@ test.describe('Advanced Selection Table tests: ', () => {
 
     for (let i = 0; i < index.length; i++) {
       await index[i].hover();
-      await index[i]
-        .textContent()
-        .then(function (text) {
-          expect(text).toBe(listItems[i]);
-        });
+      await index[i].textContent().then(function (text) {
+        expect(text).toBe(listItems[i]);
+      });
     }
   });
 
@@ -113,7 +107,7 @@ test.describe('Advanced Selection Table tests: ', () => {
 async function SelectDropDown_CountOptions(page: AppPage) {
   const selectSelect = await page.getSelectDropDownIcon();
   await selectSelect.click();
-  
+
   const count = await page.getSelectDropDownMenu_Options();
   return count;
 }

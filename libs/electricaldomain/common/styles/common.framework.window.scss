@@ -1,85 +1,85 @@
 /*#region Toolbar*/
 .common-toolbar-spacer {
-    flex: 1 1 auto;
+  flex: 1 1 auto;
 }
 
 .common-toolbar {
-    display: flex;
-    width: 100%;
-    height: 72px;
-    justify-content: space-between;
-    align-items: center;
-    flex-shrink: 0;
-    background: var(--primary-palette-trimble-blue, #0063A3);
+  display: flex;
+  width: 100%;
+  height: 72px;
+  justify-content: space-between;
+  align-items: center;
+  flex-shrink: 0;
+  background: var(--primary-palette-trimble-blue, #0063a3);
 }
 
 .common-toolbar-buttons {
-    display: flex;
-    width: 24px;
-    padding: 5px;
-    justify-content: center;
-    align-items: center;
-    gap: 10px;
+  display: flex;
+  width: 24px;
+  padding: 5px;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
 }
 
-
 .common-toolbar-text {
-    color: var(--neutral-white, #FFF);
-    font-feature-settings: 'clig' off, 'liga' off;
-    /* Standard/H2 */
-    font-family: 'Open Sans', sans-serif;
-    font-size: 20px;
-    font-style: normal;
-    font-weight: 400;
-    line-height: 30px;
-    letter-spacing: 0.15px;
-
+  color: var(--neutral-white, #fff);
+  font-feature-settings:
+    'clig' off,
+    'liga' off;
+  /* Standard/H2 */
+  font-family: 'Open Sans', sans-serif;
+  font-size: 20px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 30px;
+  letter-spacing: 0.15px;
 }
 
 /*#endregion*/
 
 /* #region Content-Area*/
 .common-contentarea {
-    display: flex;
-    width:100%;
-    // padding: 20px; //Uncommenting this brings up the the horizontal and vertical scroll bars; do not remove this line yet.
-    align-items: flex-start;
-    gap: 1px;
-    flex: 1 0 0;
-    position: fixed;
-    //Ideally top(header) and bottom(footer/nav area) should be the same height.
-    //TODO: Consider changing these to percentages of the window height if required to be visible on smaller screens.
-    top: 72px;
-    bottom: 80px;
-    background-color: #FFF;
+  display: flex;
+  width: 100%;
+  // padding: 20px; //Uncommenting this brings up the the horizontal and vertical scroll bars; do not remove this line yet.
+  align-items: flex-start;
+  gap: 1px;
+  flex: 1 0 0;
+  position: fixed;
+  //Ideally top(header) and bottom(footer/nav area) should be the same height.
+  //TODO: Consider changing these to percentages of the window height if required to be visible on smaller screens.
+  top: 72px;
+  bottom: 80px;
+  background-color: #fff;
 }
 
 .common-item-content-area {
-    display: flex;
-    padding: 16px 20px;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 40px;
-    align-self: stretch;
+  display: flex;
+  padding: 16px 20px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 40px;
+  align-self: stretch;
 }
 
 .common-side-nav-container,
 .common-side-nav-content {
-    width: 100%;
-    height: 100%;
+  width: 100%;
+  height: 100%;
 }
 
 .common-side-nav-container {
-    // Enables flex layout for the sidenav and content area.
-    // This ensures .common-side-nav-content fills the available space,
-    // so a scrollbar appears when its content overflows.
-    display: flex;
+  // Enables flex layout for the sidenav and content area.
+  // This ensures .common-side-nav-content fills the available space,
+  // so a scrollbar appears when its content overflows.
+  display: flex;
 }
 
 .common-side-nav {
-    min-width: 207px;
-    background-color: #FFF;
-    --mat-sidenav-container-divider-color: transparent;
+  min-width: 207px;
+  background-color: #fff;
+  --mat-sidenav-container-divider-color: transparent;
 }
 
 .common-nav-list-item {
@@ -87,9 +87,9 @@
   align-items: flex-start;
   align-self: stretch;
   align-content: center;
-  --mdc-list-list-item-label-text-color: var(--primary-palette-trimble-gray, #252A2E);
-  --mdc-list-list-item-hover-label-text-color: var(--primary-palette-trimble-gray, #252A2E);
-  --mdc-list-list-item-focus-label-text-color: var(--primary-palette-trimble-gray, #252A2E);
+  --mdc-list-list-item-label-text-color: var(--primary-palette-trimble-gray, #252a2e);
+  --mdc-list-list-item-hover-label-text-color: var(--primary-palette-trimble-gray, #252a2e);
+  --mdc-list-list-item-focus-label-text-color: var(--primary-palette-trimble-gray, #252a2e);
   --mdc-list-list-item-label-text-font: Open Sans !important;
   --mdc-list-list-item-label-text-size: 14px !important;
   --mdc-list-list-item-label-text-weight: 700 !important;
@@ -98,9 +98,9 @@
   --mdc-list-list-item-label-text-line-height: 24px !important;
   --mdc-list-list-item-letter-spacing: 0.15px !important;
   /* #region Angular 20 related variable changes*/
-  --mat-list-list-item-label-text-color: var(--primary-palette-trimble-gray, #252A2E);
-  --mat-list-list-item-hover-label-text-color: var(--primary-palette-trimble-gray, #252A2E);
-  --mat-list-list-item-focus-label-text-color: var(--primary-palette-trimble-gray, #252A2E);
+  --mat-list-list-item-label-text-color: var(--primary-palette-trimble-gray, #252a2e);
+  --mat-list-list-item-hover-label-text-color: var(--primary-palette-trimble-gray, #252a2e);
+  --mat-list-list-item-focus-label-text-color: var(--primary-palette-trimble-gray, #252a2e);
   --mat-list-list-item-label-text-font: Open Sans !important;
   --mat-list-list-item-label-text-size: 14px !important;
   --mat-list-list-item-label-text-weight: 700 !important;
@@ -112,94 +112,94 @@
 }
 
 .common-border {
-    width: 1px;
-    background-color: rgba(0, 0, 0, 0.12);
-    height: 100%;
+  width: 1px;
+  background-color: rgba(0, 0, 0, 0.12);
+  height: 100%;
 }
 
 .is-active {
-    --mdc-list-list-item-label-text-color: #0063A3 !important;
-    --mdc-list-list-item-hover-label-text-color: #0063A3 !important;
-    --mdc-list-list-item-focus-label-text-color: #0063A3 !important;
-/* #region Angular 20 related variable changes*/
-    --mat-list-list-item-label-text-color: #0063A3 !important;
-    --mat-list-list-item-hover-label-text-color: #0063A3 !important;
-    --mat-list-list-item-focus-label-text-color: #0063A3 !important;
-/* #endregion */
+  --mdc-list-list-item-label-text-color: #0063a3 !important;
+  --mdc-list-list-item-hover-label-text-color: #0063a3 !important;
+  --mdc-list-list-item-focus-label-text-color: #0063a3 !important;
+  /* #region Angular 20 related variable changes*/
+  --mat-list-list-item-label-text-color: #0063a3 !important;
+  --mat-list-list-item-hover-label-text-color: #0063a3 !important;
+  --mat-list-list-item-focus-label-text-color: #0063a3 !important;
+  /* #endregion */
 }
 
 .common-nav-list-item-header {
-    display: flex;
-    padding: 0px 4px 0px 20px;
-    align-items: center;
-    gap: 16px;
-    flex: 1 0 0;
+  display: flex;
+  padding: 0px 4px 0px 20px;
+  align-items: center;
+  gap: 16px;
+  flex: 1 0 0;
 }
 
 .common-nav-list-item-text {
-    color: var(--primary-palette-trimble-gray, #252A2E);
-    /* Standard/Body */
-    font-family: 'Open Sans', sans-serif;
-    font-size: 14px;
-    font-style: normal;
-    font-weight: 400;
-    line-height: 21px;
-    /* 150% */
-    letter-spacing: 0.021px;
-    text-decoration-line: none;
+  color: var(--primary-palette-trimble-gray, #252a2e);
+  /* Standard/Body */
+  font-family: 'Open Sans', sans-serif;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 21px;
+  /* 150% */
+  letter-spacing: 0.021px;
+  text-decoration-line: none;
 }
 
 .common-nav-list-item-text:active {
-    color: #0063A3;
-    font-weight: 700;
-    text-decoration-line: underline;
+  color: #0063a3;
+  font-weight: 700;
+  text-decoration-line: underline;
 }
 
 .common-nav-content-area {
-    display: flex;
-    //padding: 16px 20px;
-    flex-direction: column;
-    align-items: flex-start;
-    //gap: 40px;
-    flex: 1 0 0;
-    align-self: stretch;
-    height: 100%;
+  display: flex;
+  //padding: 16px 20px;
+  flex-direction: column;
+  align-items: flex-start;
+  //gap: 40px;
+  flex: 1 0 0;
+  align-self: stretch;
+  height: 100%;
 }
 
 .common-content-area-section {
-    //replace .frequency-section and phase-section
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
-    align-self: stretch;
+  //replace .frequency-section and phase-section
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  align-self: stretch;
 }
 
 .common-content-area-section-header-text {
-    //H4
-    color: var(--neutral-gray-8, #464B52);
-    font-family: 'Open Sans', sans-serif;
-    font-size: 16px;
-    font-style: normal;
-    font-weight: 600;
-    line-height: 24px;
-    letter-spacing: 0.15px;
+  //H4
+  color: var(--neutral-gray-8, #464b52);
+  font-family: 'Open Sans', sans-serif;
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 24px;
+  letter-spacing: 0.15px;
 }
 
 /* #endregion */
 
 /*#region Footer/Nav-area*/
 .common-footer {
-    display: flex;
-    width: 100%;
-    justify-content: flex-end;
-    align-items: flex-end;
-    gap: 8px;
-    border-radius: 2px;
-    background-color: #E0E1E9;
-    position: fixed;
-    bottom: 0%;
-    overflow-y: hidden;
+  display: flex;
+  width: 100%;
+  justify-content: flex-end;
+  align-items: flex-end;
+  gap: 8px;
+  border-radius: 2px;
+  background-color: #e0e1e9;
+  position: fixed;
+  bottom: 0%;
+  overflow-y: hidden;
 }
 
 // .common-footer-button-area {
@@ -213,111 +213,128 @@
 
 // }
 .common-footer-button-area {
-    display: flex;
-    //    width: 1262px;
-    width: 100%;
-    //padding: 20px 16px;
-    justify-content: flex-end;
-    align-items: flex-end;
-    gap: 8px;
-    border-radius: 2px;
-    background-color: #E0E1E9;
+  display: flex;
+  //    width: 1262px;
+  width: 100%;
+  //padding: 20px 16px;
+  justify-content: flex-end;
+  align-items: flex-end;
+  gap: 8px;
+  border-radius: 2px;
+  background-color: #e0e1e9;
 }
 
 .common-footer-button-container {
-    display: flex;
-    width: 165px;
-    height: 40px;
-    margin: 20px 16px;
-    //padding: 4px 24px;
-    justify-content: center;
-    align-items: center;
-    gap: 8px;
-    flex-shrink: 0;
-    border-radius: 2px;
+  display: flex;
+  width: 165px;
+  height: 40px;
+  margin: 20px 16px;
+  //padding: 4px 24px;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  border-radius: 2px;
 }
 
 .common-footer-button {
-    background-color: #0063a3;
-    color: #FFF;
-    border-color: #0063A3;
-    height: 40px;
-    width: 165px;
+  background-color: #0063a3;
+  color: #fff;
+  border-color: #0063a3;
+  height: 40px;
+  width: 165px;
 
-    //Copied from modus-button.css
-    cursor: default;
-    display: inline-flex;
-    font-family: "Open Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
-    font-weight: 600;
-    font-size: 14px;
-    align-items: center;
-    border: 0.0625rem solid transparent;
-    border-radius: 0.125rem;
-    justify-content: center;
-    padding: 0;
-    position: relative;
-    transition: color 0.15s ease-in-out, background-color 0.15s ease-in-out, border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
-    user-select: none;
-    white-space: nowrap;
+  //Copied from modus-button.css
+  cursor: default;
+  display: inline-flex;
+  font-family:
+    'Open Sans',
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Roboto,
+    'Helvetica Neue',
+    Arial,
+    'Noto Sans',
+    sans-serif,
+    'Apple Color Emoji',
+    'Segoe UI Emoji',
+    'Segoe UI Symbol',
+    'Noto Color Emoji';
+  font-weight: 600;
+  font-size: 14px;
+  align-items: center;
+  border: 0.0625rem solid transparent;
+  border-radius: 0.125rem;
+  justify-content: center;
+  padding: 0;
+  position: relative;
+  transition:
+    color 0.15s ease-in-out,
+    background-color 0.15s ease-in-out,
+    border-color 0.15s ease-in-out,
+    box-shadow 0.15s ease-in-out;
+  user-select: none;
+  white-space: nowrap;
 }
 
 .common-footer-button:hover {
-    background-color: #217cbb;
-    cursor: pointer;
+  background-color: #217cbb;
+  cursor: pointer;
 }
 
 .common-footer-button:disabled {
-    cursor: default;
-    opacity: 0.3;
+  cursor: default;
+  opacity: 0.3;
 }
 
 /*#endregion Footer-area*/
 
 /* #region Miscellaneous*/
 .common-window-container {
-    display: inline-flex;
-    //height: 978px;
-    flex-direction: column;
-    align-items: flex-start;
+  display: inline-flex;
+  //height: 978px;
+  flex-direction: column;
+  align-items: flex-start;
 
-    background: var(--neutral-gray-light, #F1F1F6);
+  background: var(--neutral-gray-light, #f1f1f6);
 }
 
 .common-expand-button {
-    display: flex;
+  display: flex;
 
-    width: 14px;
-    height: 14px;
-    padding: 5px;
-    justify-content: center;
-    align-items: center;
-    gap: 10px;
-    background-image: url('../assets/images/vector.svg');
-    background-color: #0063A3;
+  width: 14px;
+  height: 14px;
+  padding: 5px;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  background-image: url('../assets/images/vector.svg');
+  background-color: #0063a3;
 
-    background-position: center center;
-    background-size: cover;
+  background-position: center center;
+  background-size: cover;
 
-    border-color: #0063A3;
+  border-color: #0063a3;
 }
 
 .common-close-button {
-    display: flex;
-    width: 16px;
-    height: 16px;
-    padding: 5px;
-    justify-content: center;
-    align-items: center;
-    background-image: url('../assets/images/close.svg');
-    background-color: #0063A3;
-    background-position: center center;
-    background-size: cover;
-    border-color: #0063A3;
+  display: flex;
+  width: 16px;
+  height: 16px;
+  padding: 5px;
+  justify-content: center;
+  align-items: center;
+  background-image: url('../assets/images/close.svg');
+  background-color: #0063a3;
+  background-position: center center;
+  background-size: cover;
+  border-color: #0063a3;
 }
 
 /* #endregion */
 
-.common-whiteSpacePreLine{
-    // white-space: pre-line; is needed for the label, in order for the text to support multiple new lines
-    white-space: pre-line;
+.common-whiteSpacePreLine {
+  // white-space: pre-line; is needed for the label, in order for the text to support multiple new lines
+  white-space: pre-line;
 }

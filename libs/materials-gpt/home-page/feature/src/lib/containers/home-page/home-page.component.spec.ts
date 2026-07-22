@@ -45,7 +45,7 @@ describe('HomePageComponent', () => {
           provide: SidebarFacade,
           useValue: { toggleSidebar$: of(false), toggleSidebar: jest.fn(), resetToggleSidebar: jest.fn() },
         },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 

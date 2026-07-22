@@ -10,13 +10,8 @@ import { SelectedPanelDataItem } from '../../models/selected-panel-data-item';
 import { PanelDataService } from '../../../../../utils/src/lib/sysque-backend/panel-data.service';
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
 import { ApplyPanelDataState } from './panel-data-reducer';
-import {
-  ChangeApplyPanelDialogSize,
-  ValidatePanelCircuitData,
-} from './panel-data-actions';
-import {
-  selectValidElementSelection,
-} from './panel-data-selector';
+import { ChangeApplyPanelDialogSize, ValidatePanelCircuitData } from './panel-data-actions';
+import { selectValidElementSelection } from './panel-data-selector';
 import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
 import { ApplyPanelDataReceiveController } from '../../receive-controllers/apply-paneldata-receive-controller';
 import { CircuitList } from '../../models/paneldata-info';
@@ -61,7 +56,7 @@ export class PanelDataFacade implements IPanelDataFacade {
   }
 
   public initializeProjectData(): Promise<string[]> {
-     return this.panelDataService.getProjectData();
+    return this.panelDataService.getProjectData();
   }
 
   public getPanelData(projectName: string, initialize: boolean): Promise<string[]> {

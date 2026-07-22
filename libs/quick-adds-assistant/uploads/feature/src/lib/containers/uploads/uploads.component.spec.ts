@@ -37,7 +37,7 @@ describe('UploadsComponent', () => {
         { provide: Store, useFactory: () => storeStub },
         { provide: QuickAddsAssistantUploadsFacade, useValue: uploadsFacade },
         { provide: UploadsService, useValue: uploadsService },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();

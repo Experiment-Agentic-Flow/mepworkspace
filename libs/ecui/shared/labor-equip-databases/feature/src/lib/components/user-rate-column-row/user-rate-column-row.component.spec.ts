@@ -123,12 +123,55 @@ describe('LabEqUserRateColumnRowComponent', () => {
 
     it('should flag duplicate names when another row already uses the same value', () => {
       let ur = new UserRateColumn();
-      ur.name = 'NAME';
+      ur.id = 'other-row-id';
+      ur.name = 'NAME'
+      component.userRateColumnRow.userRateColumn.id = 'current-row-id';
       component.userRateColumnRow.nameLogic.value = 'NAME';
       component.userRateColumnRow.name = 'NAME';
       component.allUserRateColumnRows.push(new UserRateColumnRow(ur));
       component.changedName();
       expect(component.userRateColumnRow.nameLogic.errorCode).toBe('nameAlreadyExists2');
+    });
+
+    it('should not flag a stale row instance with the same user rate column id as a duplicate', () => {
+      const userRateColumn = new UserRateColumn();
+      userRateColumn.id = 'column-id';
+      userRateColumn.name = 'Name';
+      component.userRateColumnRow = new UserRateColumnRow(userRateColumn);
+      component.userRateColumnRow.nameLogic.value = 'Name';
+
+      const refreshedUserRateColumn = new UserRateColumn();
+      refreshedUserRateColumn.id = 'column-id';
+      refreshedUserRateColumn.name = 'Name';
+      component.allUserRateColumnRows = [new UserRateColumnRow(refreshedUserRateColumn)];
+
+      component.changedName();
+
+      expect(component.userRateColumnRow.nameLogic.errorCode).toBe('');
+    });
+
+    it('should emit the parent-owned row after its collection is refreshed', () => {
+      const emitSpy = jest.spyOn(component.rowUpdated, 'emit');
+      const parentOwnedRow = component.userRateColumnRow;
+      parentOwnedRow.userRateColumn.id = 'parent-owned-id';
+      parentOwnedRow.userRateColumn.sumTo = [];
+      const refreshedUserRateColumn = new UserRateColumn();
+      refreshedUserRateColumn.id = parentOwnedRow.userRateColumn.id;
+      refreshedUserRateColumn.name = parentOwnedRow.name;
+      refreshedUserRateColumn.sumTo = [];
+      const updatedRateTable = new LabEqRateTableDto();
+      updatedRateTable.userRateColumns = [refreshedUserRateColumn];
+      updatedRateTable.baseRateColumns = [];
+      const labEqDbsFacade = TestBed.inject(LabEqDbsFacade);
+      jest.spyOn(labEqDbsFacade, 'getUpdatedRateTableSettings$', 'get').mockReturnValue(of(updatedRateTable));
+
+      component.ngOnInit();
+      parentOwnedRow.nameLogic.value = 'renamed';
+
+      component.changedName();
+
+      expect(component.userRateColumnRow).toBe(parentOwnedRow);
+      expect(emitSpy).toHaveBeenCalledWith(expect.objectContaining({ row: parentOwnedRow }));
     });
   });
 
@@ -414,6 +457,98 @@ describe('LabEqUserRateColumnRowComponent', () => {
 
       // Assert
       expect(component.sumToItemsSource.length).toBe(0);
+    });
+  });
+
+  describe('columnPercentChanged', () => {
+    it('should emit rowUpdated with fieldName "value" when the parsed value changes', () => {
+      // Arrange
+      const emitSpy = jest.spyOn(component.rowUpdated, 'emit');
+      component.userRateColumnRow.userRateColumn.value = 10;
+      component.userRateColumnRow.columnPercentLogic.value = '20';
+
+      // Act
+      component.columnPercentChanged();
+
+      // Assert
+      expect(component.userRateColumnRow.userRateColumn.value).toBe(20);
+      expect(emitSpy).toHaveBeenCalledWith(
+        expect.objectContaining({ row: component.userRateColumnRow, fieldName: 'value' })
+      );
+    });
+
+    it('should not emit rowUpdated when parsed value equals current value', () => {
+      // Arrange
+      const emitSpy = jest.spyOn(component.rowUpdated, 'emit');
+      component.userRateColumnRow.userRateColumn.value = 10;
+      component.userRateColumnRow.columnPercentLogic.value = '10';
+
+      // Act
+      component.columnPercentChanged();
+
+      // Assert
+      expect(emitSpy).not.toHaveBeenCalled();
+    });
+
+    it('should keep the current value and show a validation error for non-numeric input', () => {
+      // Arrange
+      const emitSpy = jest.spyOn(component.rowUpdated, 'emit');
+      component.userRateColumnRow.userRateColumn.value = 5;
+      component.userRateColumnRow.columnPercentLogic.value = 'abc';
+
+      // Act
+      component.columnPercentChanged();
+
+      // Assert
+      expect(component.userRateColumnRow.userRateColumn.value).toBe(5);
+      expect(component.userRateColumnRow.columnPercentLogic.errorCode).toBe('fieldMustBeNumeric');
+      expect(emitSpy).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('typeChanged to Amount', () => {
+    it('should clear columnPercentLogic.value and set userRateColumn.value to 0 when type changes to Amount', () => {
+      // Arrange
+      const urc = new UserRateColumnRow(new UserRateColumn());
+      urc.userRateColumn.valueType = LabEqUserRateColumnType.Percent;
+      urc.userRateColumn.value = 25;
+      urc.columnPercentLogic.value = '25';
+      component.userRateColumnRow = urc;
+
+      // Act
+      component.typeChanged(LabEqUserRateColumnType.Amount);
+
+      // Assert
+      expect(component.userRateColumnRow.userRateColumn.value).toBe(0);
+      expect(component.userRateColumnRow.columnPercentLogic.value).toBe('');
+    });
+  });
+
+  describe('setUserRateColumnRow', () => {
+    it('should populate columnPercentLogic.value from userRateColumn.value when value is non-zero', () => {
+      // Arrange
+      const urc = new UserRateColumn();
+      urc.value = 15;
+      const row = new UserRateColumnRow(urc);
+
+      // Act
+      component.setUserRateColumnRow = row;
+
+      // Assert
+      expect(component.userRateColumnRow.columnPercentLogic.value).toBe('15');
+    });
+
+    it('should set columnPercentLogic.value to empty string when userRateColumn.value is zero', () => {
+      // Arrange
+      const urc = new UserRateColumn();
+      urc.value = 0;
+      const row = new UserRateColumnRow(urc);
+
+      // Act
+      component.setUserRateColumnRow = row;
+
+      // Assert
+      expect(component.userRateColumnRow.columnPercentLogic.value).toBe('');
     });
   });
 });

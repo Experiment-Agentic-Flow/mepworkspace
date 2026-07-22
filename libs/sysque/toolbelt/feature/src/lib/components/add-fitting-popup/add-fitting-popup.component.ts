@@ -13,7 +13,7 @@ import { AcrylicSurfaceService } from '../../acrylic-surface/acrylic-surface.ser
 @Component({
   selector: 'sysque-add-fitting-popup',
   templateUrl: './add-fitting-popup.component.html',
-  standalone: false
+  standalone: false,
 })
 export class AddFittingPopupComponent implements OnInit, OnDestroy {
   @Output() close = new EventEmitter();
@@ -24,10 +24,13 @@ export class AddFittingPopupComponent implements OnInit, OnDestroy {
   isManageMode: boolean = false;
   isApplyButtonDisabled: boolean = true;
   isManageModeSubscription: Subscription;
-  constructor(@Inject(ADD_FITTING_POPUP_FACADE_TOKEN) public facade: IAddFittingPopupFacade, private acrylicSurfaceService: AcrylicSurfaceService) {}
+  constructor(
+    @Inject(ADD_FITTING_POPUP_FACADE_TOKEN) public facade: IAddFittingPopupFacade,
+    private acrylicSurfaceService: AcrylicSurfaceService
+  ) {}
 
   ngOnInit(): void {
-    this.componentTitle = "Add Fittings";
+    this.componentTitle = 'Add Fittings';
     this.facade.InitializeSystemInfo();
 
     this.isManageMode$ = this.facade.selectManageMode();

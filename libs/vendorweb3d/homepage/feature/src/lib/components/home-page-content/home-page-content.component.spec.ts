@@ -10,9 +10,7 @@ describe('HomePageContentComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [HomePageContentComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(HomePageContentComponent);

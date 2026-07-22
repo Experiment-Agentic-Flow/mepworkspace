@@ -11,7 +11,7 @@ import { Issue } from '../models/issue.model';
 import { IssueDefinition } from '../models/issue-definition.model';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class HangersPrepareModelFacade {
   constructor(

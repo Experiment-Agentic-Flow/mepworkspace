@@ -322,8 +322,7 @@ describe('PanZoomEventsProcessor', () => {
     });
 
     it('should pan if mouse is held down in pan mode', () => {
-      const e = new MouseEvent('click', {
-      });
+      const e = new MouseEvent('click', {});
 
       (e as any).movementX = 2;
       (e as any).movementY = 3;

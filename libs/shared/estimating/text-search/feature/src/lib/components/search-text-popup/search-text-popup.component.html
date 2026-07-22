@@ -14,18 +14,13 @@
               autofocus
               [disabled]="isScanningOverlayVisible()"
             />
-            <svg-icon
-              src="/assets/estimation/images/search.svg"
-              class="search-text-icon"
-              aria-hidden="true"
-            ></svg-icon>
+            <svg-icon src="/assets/estimation/images/search.svg" class="search-text-icon" aria-hidden="true"></svg-icon>
             @if (searchText() && !isScanningOverlayVisible()) {
               <button
                 id="btnClear"
                 class="theme-input-icon clear ticons ticons-clear"
                 (click)="clearSearch(); $event.stopPropagation()"
-              >
-              </button>
+              ></button>
             }
           </div>
         </div>
@@ -42,7 +37,10 @@
             @if (isTextSearchInProgress()) {
               <span class="search-result-spinner" aria-hidden="true"></span>
             } @else if (hasSearchBeenPerformed()) {
-              <span class="search-result-count">{{ currentFileSearchResultIndex() }} {{ 'textSearchFeature.of' | transloco }} {{ allFilesSearchResult() }}</span>
+              <span class="search-result-count"
+                >{{ currentFileSearchResultIndex() }} {{ 'textSearchFeature.of' | transloco }}
+                {{ allFilesSearchResult() }}</span
+              >
             }
             <button
               type="button"
@@ -109,10 +107,11 @@
         id="closeSearchTextContainerBtn"
         type="button"
         class="search-text-close-btn ticons ticons-clear"
-        [attr.data-tooltip]="(isScanningOverlayVisible() ? 'textSearchFeature.closeWhileScanning' : 'textSearchFeature.close') | transloco"
+        [attr.data-tooltip]="
+          (isScanningOverlayVisible() ? 'textSearchFeature.closeWhileScanning' : 'textSearchFeature.close') | transloco
+        "
         (click)="closeSearchTextContainer(); $event.stopPropagation()"
-      >
-      </button>
+      ></button>
     </div>
 
     @if (isAllDrawingsDropdownOpen()) {

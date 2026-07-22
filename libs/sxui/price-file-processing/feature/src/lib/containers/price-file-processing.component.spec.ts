@@ -21,17 +21,16 @@ describe('PriceFileProcessingComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
         { provide: PriceFileProcessingFacade, useFactory: () => priceFileProcessingFacadeStub },
-        provideZoneChangeDetection()
-      ]
-    })
-    .compileComponents();
+        provideZoneChangeDetection(),
+      ],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(PriceFileProcessingComponent);
     component = fixture.componentInstance;
@@ -41,7 +40,7 @@ describe('PriceFileProcessingComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
-  
+
   describe('onUploadClick', () => {
     it(`should open upload popup`, () => {
       const fixture = TestBed.createComponent(PriceFileProcessingComponent);
@@ -50,4 +49,4 @@ describe('PriceFileProcessingComponent', () => {
       component.onUploadClick();
     });
   });
-})
+});

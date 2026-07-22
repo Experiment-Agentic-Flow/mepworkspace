@@ -6,12 +6,8 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { PanelDataFacade } from './panel-data-facade';
 import { ApplyPanelDataState } from './panel-data-reducer';
 import { TestBed } from '@angular/core/testing';
-import {
-  ChangeApplyPanelDialogSize,
-} from './panel-data-actions';
-import {
-  selectApplyPanelDataState,
-} from './panel-data-selector';
+import { ChangeApplyPanelDialogSize } from './panel-data-actions';
+import { selectApplyPanelDataState } from './panel-data-selector';
 import { PanelCircuitDataReturnCodes } from '../../models/panel-circuit-data-return-codes';
 import { PanelDataService } from '../../../../../utils/src/lib/sysque-backend/panel-data.service';
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
@@ -70,7 +66,7 @@ describe('PanelDataFacade', () => {
   });
 
   it('should initialize project data', async () => {
-   const mockData = ['Project 1', 'Project 2', 'Project 3'];
+    const mockData = ['Project 1', 'Project 2', 'Project 3'];
     const result = await facade.initializeProjectData();
     expect(result).toEqual(mockData);
     expect(panelServiceMock.getProjectData).toHaveBeenCalled();
@@ -85,7 +81,6 @@ describe('PanelDataFacade', () => {
 
     expect(result).toEqual(mockData);
     expect(panelServiceMock.getPanelData).toHaveBeenCalledWith(projectName, initialize);
-  
   });
 
   it('should get circuit data', async () => {
@@ -101,7 +96,6 @@ describe('PanelDataFacade', () => {
 
     expect(result).toEqual(mockData);
     expect(panelServiceMock.getCircuitData).toHaveBeenCalledWith(projectName, panelName);
- 
   });
 
   it('should validate the selection', () => {
@@ -129,7 +123,7 @@ describe('PanelDataFacade', () => {
       selectedCircuitLists: [],
       selectedSystemName: '',
       selectedCategory: '',
-      selectedWireFillSpec: ''
+      selectedWireFillSpec: '',
     };
     const mockResponse = PanelCircuitDataReturnCodes.ValidSelection;
     jest.spyOn(panelServiceMock, 'ApplyPanelData').mockReturnValue(of(mockResponse));
@@ -166,5 +160,4 @@ describe('PanelDataFacade', () => {
 
     expect(panelServiceMock.OnCloseWindow).toHaveBeenCalled();
   });
-  
 });

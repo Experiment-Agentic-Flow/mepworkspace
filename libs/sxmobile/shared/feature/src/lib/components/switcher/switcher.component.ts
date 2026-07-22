@@ -15,7 +15,7 @@ import { DeviceWidth } from '@hcworkspace/sxmobile/shared/model';
   selector: 'mep-switcher',
   templateUrl: './switcher.component.html',
   styleUrl: './switcher.component.scss',
-  standalone: false
+  standalone: false,
 })
 export class SwitcherComponent implements OnInit, OnDestroy {
   @Output() changed: EventEmitter<string> = new EventEmitter<string>();

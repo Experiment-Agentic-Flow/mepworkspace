@@ -28,36 +28,36 @@ import { loader } from '../../transloco.scope';
 
 defineCustomElements();
 @Component({
-    selector: 'mep-load',
-    schemas: [CUSTOM_ELEMENTS_SCHEMA],
-    imports: [
-        CommonModule,
-        MatToolbarModule,
-        MatSidenavModule,
-        MatListModule,
-        RouterModule,
-        MatDividerModule,
-        TranslocoDirective,
-    ],
-    templateUrl: './load.component.html',
-    styleUrls: ['../../../../../../common/styles/common.styles.scss', './load.component.scss'],
-    providers: [
-        provideTranslocoScope({
-            scope: 'load',
-            loader: loader,
-        }),
-        provideTranslocoScope({
-            scope: 'common',
-            loader: loader,
-        }),
-        { provide: LoadFacade },
-        LocaleService,
-        {
-            provide: LOCALE_ID,
-            useFactory: (localeService: LocaleService) => localeService.getLocale(),
-            deps: [LocaleService]
-        }
-    ]
+  selector: 'mep-load',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  imports: [
+    CommonModule,
+    MatToolbarModule,
+    MatSidenavModule,
+    MatListModule,
+    RouterModule,
+    MatDividerModule,
+    TranslocoDirective,
+  ],
+  templateUrl: './load.component.html',
+  styleUrls: ['../../../../../../common/styles/common.styles.scss', './load.component.scss'],
+  providers: [
+    provideTranslocoScope({
+      scope: 'load',
+      loader: loader,
+    }),
+    provideTranslocoScope({
+      scope: 'common',
+      loader: loader,
+    }),
+    { provide: LoadFacade },
+    LocaleService,
+    {
+      provide: LOCALE_ID,
+      useFactory: (localeService: LocaleService) => localeService.getLocale(),
+      deps: [LocaleService],
+    },
+  ],
 })
 export class LoadComponent {
   public loadId: string;
@@ -71,10 +71,10 @@ export class LoadComponent {
   hasConnectionValidationErrorsSignal: Signal<boolean>;
   hasVoltageDropValidationErrorsSignal: Signal<boolean>;
 
-   isApplyEnabledSignal: Signal<boolean>;
-   isApplying$: Observable<boolean>;
-   subscriptions: Subscription[] = [];
-   
+  isApplyEnabledSignal: Signal<boolean>;
+  isApplying$: Observable<boolean>;
+  subscriptions: Subscription[] = [];
+
   private readonly aptrinsicService: AptrinsicService = inject(AptrinsicService);
 
   constructor(
@@ -83,8 +83,9 @@ export class LoadComponent {
     route: ActivatedRoute,
     translocoService: TranslocoService,
     private applyService: ApplyStateService,
-    private uiConfigReaderService : UiConfigReaderService,
-    private gainsightHelperService : GainsightHelperService) {
+    private uiConfigReaderService: UiConfigReaderService,
+    private gainsightHelperService: GainsightHelperService
+  ) {
     this.loadId = route.snapshot.paramMap.get('loadId') ?? '';
     this.projectId = route.snapshot.paramMap.get('projectId') ?? '';
     this.isLoaded$ = of(false);
@@ -99,13 +100,13 @@ export class LoadComponent {
     this.isApplyEnabledSignal = loadFacade.applyEnabledSignal;
     this.isApplying$ = loadFacade.applying$;
 
-    let lang = route.snapshot.queryParamMap.get('lang') ?? "";
+    let lang = route.snapshot.queryParamMap.get('lang') ?? '';
     setupTransloco(translocoService, lang);
     console.log('Load Language set to: ', translocoService.getActiveLang());
 
     this.loadFacade.isLoaded$.pipe(takeUntilDestroyed()).subscribe((isloaded) => (this.loaded = isloaded));
     route.params.pipe(takeUntilDestroyed()).subscribe((routeParams) => this.routeChangesHandler(routeParams));
-    let configKey = route.snapshot.queryParamMap.get(customerConfigRoute) ?? "";
+    let configKey = route.snapshot.queryParamMap.get(customerConfigRoute) ?? '';
     if (configKey.length > 0) {
       this.uiConfigReaderService.setClientConfiguration(configKey);
     }
@@ -114,10 +115,10 @@ export class LoadComponent {
 
   private routeChangesHandler(routeParams: Params): void {
     this.isLoaded$ = this.loadFacade.isLoaded$;
-      this.projectId = routeParams['projectId'];
-      this.loadId = routeParams['loadId'];
-      console.log('InitializeLoad Params:' + 'ProjectId:', this.projectId + ' LoadId:' + this.loadId);
-      this.initializeLoad(this.projectId, this.loadId);
+    this.projectId = routeParams['projectId'];
+    this.loadId = routeParams['loadId'];
+    console.log('InitializeLoad Params:' + 'ProjectId:', this.projectId + ' LoadId:' + this.loadId);
+    this.initializeLoad(this.projectId, this.loadId);
   }
 
   initializeLoad(prjId: string, ldId: string): void {
@@ -126,8 +127,7 @@ export class LoadComponent {
       console.log('%cIn onFetchedLoad$', 'background: black; color: LightGreen');
       if (load !== null && load !== undefined) {
         this.load = load;
-      }
-      else {         
+      } else {
         this.gainsightHelperService.prepareGainsightWhenAccessModeExternal();
       }
     });

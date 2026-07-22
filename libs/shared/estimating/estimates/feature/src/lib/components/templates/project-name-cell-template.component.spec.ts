@@ -12,7 +12,7 @@ validateDevExtremeLicense();
     <dxi-data-grid-column dataField="name" caption="Name" cellTemplate="projectNameCellTemplate"></dxi-data-grid-column>
     <mep-project-name-cell-template></mep-project-name-cell-template>
   </dx-data-grid>`,
-  standalone: false
+  standalone: false,
 })
 class WrapperComponent {
   dataSource = [
@@ -32,9 +32,7 @@ describe('ProjectNameCellTemplateComponent', () => {
     await TestBed.configureTestingModule({
       imports: [DxDataGridModule, DxTemplateModule],
       declarations: [WrapperComponent, ProjectNameCellTemplateComponent],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 
@@ -49,12 +47,9 @@ describe('ProjectNameCellTemplateComponent', () => {
     fixture.detectChanges();
     tick(100);
 
-    const cellTemplates = (fixture.debugElement.nativeElement as HTMLElement).querySelectorAll(
-      '.dx-template-wrapper'
-    );
+    const cellTemplates = (fixture.debugElement.nativeElement as HTMLElement).querySelectorAll('.dx-template-wrapper');
     const cellTemplate = cellTemplates.item(0);
     expect(cellTemplate.attributes.getNamedItem('data-test-field').value).toEqual('name');
-
   }));
 
   it('should show not-invited-project icon', fakeAsync(() => {
@@ -64,12 +59,14 @@ describe('ProjectNameCellTemplateComponent', () => {
         name: 'project 2',
         hasAccessToProject: false,
       },
-    ]
+    ];
     fixture.detectChanges();
     tick(500);
     fixture.detectChanges();
     const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
-    const notInvitedProjectIconImg = cellTemplate.querySelector('img[data-test-field="notInvitedProjectIcon"]') as HTMLImageElement;
+    const notInvitedProjectIconImg = cellTemplate.querySelector(
+      'img[data-test-field="notInvitedProjectIcon"]'
+    ) as HTMLImageElement;
 
     expect(notInvitedProjectIconImg.src).toContain('/assets/estimation/images/not-invited-project.svg');
     expect(notInvitedProjectIconImg.className).toEqual('icon-notification');
@@ -82,12 +79,14 @@ describe('ProjectNameCellTemplateComponent', () => {
         name: 'project 2',
         hasAccessToProject: true,
       },
-    ]
+    ];
     fixture.detectChanges();
     tick(100);
 
     const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
-    const notInvitedProjectIconImg = cellTemplate.querySelector('img[data-test-field="notInvitedProjectIcon"]') as HTMLImageElement;
+    const notInvitedProjectIconImg = cellTemplate.querySelector(
+      'img[data-test-field="notInvitedProjectIcon"]'
+    ) as HTMLImageElement;
 
     expect(notInvitedProjectIconImg).toEqual(null);
   }));

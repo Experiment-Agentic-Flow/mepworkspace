@@ -18,11 +18,11 @@ Feedback is appended to the Spec document's YAML frontmatter and logged to `docs
 
 **`--accuracy` levels**:
 
-| Level | When to use |
-|-------|-------------|
-| `accurate` | The spec was correct and complete — implementation matched the plan closely |
+| Level                | When to use                                                                                                                           |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `accurate`           | The spec was correct and complete — implementation matched the plan closely                                                           |
 | `partially-accurate` | The spec was mostly right but required adjustments during implementation (use `--section` and `--comments` to describe what diverged) |
-| `inaccurate` | The spec was wrong or incomplete enough to cause significant rework |
+| `inaccurate`         | The spec was wrong or incomplete enough to cause significant rework                                                                   |
 
 **`--section <N>` (optional)**: Pin the feedback to the spec section that was inaccurate. Valid values by spec type:
 
@@ -47,18 +47,21 @@ Omit if the inaccuracy spans multiple sections or is unclear.
 2. **Read existing frontmatter**: Extract current values of `issueType`, `qualityScore`, `qualityBucket`, `status`, and any existing `implementationFeedback` array if present.
 
 3. **Append to Spec frontmatter**: Add or extend the `implementationFeedback` array in the YAML frontmatter block. Do NOT overwrite existing entries — append a new entry:
+
    ```yaml
    implementationFeedback:
-     - submittedAt: {ISO-8601 timestamp}
+     - submittedAt: { ISO-8601 timestamp }
        accuracy: accurate | partially-accurate | inaccurate
-       section: {section-number | null}
-       comments: {user-provided notes | null}
+       section: { section-number | null }
+       comments: { user-provided notes | null }
    ```
+
    If `implementationFeedback` does not exist yet, create it as a new array with this entry.
 
 4. **Append to metrics log**: Add a row to `docs/specs/METRICS.md` (create with standard header if it does not exist — see `/accept-spec` for the header format):
 
    **Row to append**:
+
    ```
    | {date} | {JIRA_KEY} | {issueType | unknown} | feedback | {accuracy-level} | {section-number | —} | {qualityScore | N/A} | {comments | —} | {workflowId from spec frontmatter | legacy} |
    ```
@@ -67,11 +70,11 @@ Omit if the inaccuracy spans multiple sections or is unclear.
 
 5. **Surface actionable guidance** based on accuracy level:
 
-   | Accuracy | Suggested action |
-   |----------|-----------------|
-   | `accurate` | No action needed. Signal recorded for harness health tracking. |
-   | `partially-accurate` | Consider filing a follow-up ticket or updating the spec's section `{N}` with the corrected information before the next developer uses it. |
-   | `inaccurate` | Consider re-running `/create-specs {KEY}` or manually correcting the spec before any further work. Run `/review-harness-health` if this pattern recurs across multiple tickets. |
+   | Accuracy             | Suggested action                                                                                                                                                                |
+   | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+   | `accurate`           | No action needed. Signal recorded for harness health tracking.                                                                                                                  |
+   | `partially-accurate` | Consider filing a follow-up ticket or updating the spec's section `{N}` with the corrected information before the next developer uses it.                                       |
+   | `inaccurate`         | Consider re-running `/create-specs {KEY}` or manually correcting the spec before any further work. Run `/review-harness-health` if this pattern recurs across multiple tickets. |
 
 6. **Confirm to user**:
    ```

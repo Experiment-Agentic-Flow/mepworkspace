@@ -2,8 +2,6 @@ import configurationData from '../../assets/configuration/configuration-data.jso
 import { Environments } from './environments';
 
 export class Configuration {
-
-
   public static getBuildingDataServiceUrl(environment: string): string {
     switch (environment) {
       case Environments.dev:
@@ -22,5 +20,4 @@ export class Configuration {
         throw `FATAL: Unsupported service environment ${environment} for BuildingDataService detected !!!`;
     }
   }
-
 }

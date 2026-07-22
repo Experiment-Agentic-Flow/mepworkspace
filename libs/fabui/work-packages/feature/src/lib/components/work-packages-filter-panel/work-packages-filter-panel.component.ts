@@ -1,7 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, OnInit, output, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
-import { SettingsFacade } from '@hcworkspace/fabui/shared/settings/data-access';
-import { Workshop } from '@hcworkspace/fabui/shared/settings/models';
 import {
   ActiveFilterChip,
   countByAccessor,
@@ -13,29 +11,25 @@ import {
   FilterSelectAllEvent,
   SectionExpandedChangeEvent,
 } from '@hcworkspace/fabui/shared/filter-panel';
+import { SettingsFacade } from '@hcworkspace/fabui/shared/settings/data-access';
+import { Workshop } from '@hcworkspace/fabui/shared/settings/models';
 import { WorkPackagesService } from '@hcworkspace/fabui/work-packages/data-access';
-import {
-  FilterGroup,
-  IWorkPackage,
-  SearchCriteria,
-  STATUS_CONFIG,
-  WorkPackageStatus,
-} from '@hcworkspace/fabui/work-packages/models';
-import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
+import { FilterGroup, IWorkPackage, SearchCriteria, WorkPackageStatus } from '@hcworkspace/fabui/work-packages/models';
+import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { combineLatest, debounceTime, skip, take } from 'rxjs';
 import { featureScopeFactory } from '../../transloco.scope';
-import { WORK_PACKAGE_DATE_SECTION_CONFIG, WORK_PACKAGE_SECTION_IDS } from './work-packages-filter-panel.config';
 import {
+  buildGroupedWorkPackagesRequest,
   buildWorkPackageFilterGroup,
   buildWorkPackageFilterStateFromGroup,
-  buildGroupedWorkPackagesRequest,
   mapGroupedWorkPackageOptions,
-  mergeSelectedFilterOptions,
   matchesParsedWorkPackageDateRange,
+  mergeSelectedFilterOptions,
   prepareWorkPackageDateRange,
   WorkPackageDateRange,
   WorkPackageFilterOption,
 } from './work-packages-filter-panel.adapter';
+import { WORK_PACKAGE_DATE_SECTION_CONFIG, WORK_PACKAGE_SECTION_IDS } from './work-packages-filter-panel.config';
 
 const SECTION_STATUS = WORK_PACKAGE_SECTION_IDS.status;
 const SECTION_WORKSHOP = WORK_PACKAGE_SECTION_IDS.workshop;
@@ -62,6 +56,7 @@ const SECTION_PROJECT = WORK_PACKAGE_SECTION_IDS.project;
 export class WorkPackagesFilterPanelComponent implements OnInit {
   private readonly settingsFacade = inject(SettingsFacade);
   private readonly workPackagesService = inject(WorkPackagesService);
+  private readonly translocoService = inject(TranslocoService);
 
   readonly viewMode = input<'table' | 'group'>('table');
   readonly workPackages = input<IWorkPackage[]>([]);
@@ -89,6 +84,9 @@ export class WorkPackagesFilterPanelComponent implements OnInit {
   private readonly optionCountsCache = signal<Record<string, Record<string, number>>>({});
   private readonly sectionOptionsCache = signal<Record<string, WorkPackageFilterOption[]>>({});
   private readonly projectOptionsCache = signal<WorkPackageFilterOption[] | undefined>(undefined);
+  private readonly statusOrderByValue = new Map<string, number>(
+    Object.values(WorkPackageStatus).map((status, index) => [status, index])
+  );
   readonly mainSearchTerm = signal<string>('');
 
   readonly filterConfig = computed<FilterPanelConfig>(() => {
@@ -173,7 +171,7 @@ export class WorkPackagesFilterPanelComponent implements OnInit {
 
   private hydrateFromFilterGroup(group: FilterGroup | undefined): void {
     const state = buildWorkPackageFilterStateFromGroup(group);
-    this.selectedValues.set(state.selectedValues);
+    this.selectedValues.set(this.normalizeSelectedValues(state.selectedValues));
     this.dateSections.set({
       [SECTION_DUE_DATE]: state.dateSections[SECTION_DUE_DATE] ?? { dateFrom: null, dateTo: null },
       [SECTION_VDC_DUE_DATE]: state.dateSections[SECTION_VDC_DUE_DATE] ?? { dateFrom: null, dateTo: null },
@@ -182,16 +180,23 @@ export class WorkPackagesFilterPanelComponent implements OnInit {
   }
 
   onFilterChanged(event: FilterChangeEvent): void {
+    const normalizedEvent =
+      event.sectionId === SECTION_STATUS ? { ...event, value: this.normalizeStatusValue(event.value) } : event;
+
+    if (normalizedEvent.sectionId === SECTION_STATUS && !this.isSupportedStatus(normalizedEvent.value)) {
+      return;
+    }
+
     this.selectedValues.update((current) => {
-      const values = current[event.sectionId] ?? [];
-      const next = event.selected
-        ? values.includes(event.value)
+      const values = current[normalizedEvent.sectionId] ?? [];
+      const next = normalizedEvent.selected
+        ? values.includes(normalizedEvent.value)
           ? values
-          : [...values, event.value]
-        : values.filter((v) => v !== event.value);
-      return { ...current, [event.sectionId]: next };
+          : [...values, normalizedEvent.value]
+        : values.filter((v) => v !== normalizedEvent.value);
+      return { ...current, [normalizedEvent.sectionId]: next };
     });
-    this.filterChanged.emit(event);
+    this.filterChanged.emit(normalizedEvent);
     this.emitFilterGroup();
   }
 
@@ -229,11 +234,12 @@ export class WorkPackagesFilterPanelComponent implements OnInit {
       }));
       this.dateChanged.emit({ sectionId: chip.sectionId, dateFrom: null, dateTo: null });
     } else {
+      const chipValue = chip.sectionId === SECTION_STATUS ? this.normalizeStatusValue(chip.value) : chip.value;
       this.selectedValues.update((current) => ({
         ...current,
-        [chip.sectionId]: (current[chip.sectionId] ?? []).filter((v) => v !== chip.value),
+        [chip.sectionId]: (current[chip.sectionId] ?? []).filter((v) => v !== chipValue),
       }));
-      this.filterChanged.emit({ sectionId: chip.sectionId, value: chip.value, selected: false });
+      this.filterChanged.emit({ sectionId: chip.sectionId, value: chipValue, selected: false });
     }
 
     this.chipRemoved.emit(chip);
@@ -296,16 +302,20 @@ export class WorkPackagesFilterPanelComponent implements OnInit {
   }
 
   private buildStatusSection(selected: string[]): FilterSectionConfig {
+    const normalizedSelected = this.normalizeStatusSelection(selected);
     const cachedOptions = this.sectionOptionsCache()[SECTION_STATUS];
     const options = cachedOptions ?? this.getLocalStatusOptions();
+    const mergedOptions = mergeSelectedFilterOptions(options, normalizedSelected, (value) =>
+      this.resolveDisplayLabel(SECTION_STATUS, value)
+    );
+
     return {
       id: SECTION_STATUS,
       title: 'Status',
       sectionType: 'checkbox',
-      options: mergeSelectedFilterOptions(options, selected, (value) =>
-        this.resolveDisplayLabel(SECTION_STATUS, value)
-      ),
-      selectedValues: selected,
+      options: this.sortStatusOptionsByEnumOrder(mergedOptions),
+      selectedValues: normalizedSelected,
+      preserveInputOrder: true,
       expanded: this.sectionExpandedStates()[SECTION_STATUS] ?? false,
     };
   }
@@ -493,7 +503,9 @@ export class WorkPackagesFilterPanelComponent implements OnInit {
           const options =
             sectionId === SECTION_WORKSHOP
               ? this.mapGroupedWorkshopOptions(response.data)
-              : mapGroupedWorkPackageOptions(response.data, (value) => this.resolveDisplayLabel(sectionId, value));
+              : sectionId === SECTION_STATUS
+                ? this.mapGroupedStatusOptions(response.data)
+                : mapGroupedWorkPackageOptions(response.data, (value) => this.resolveDisplayLabel(sectionId, value));
 
           this.sectionOptionsCache.update((current) => ({
             ...current,
@@ -501,6 +513,30 @@ export class WorkPackagesFilterPanelComponent implements OnInit {
           }));
         },
       });
+  }
+
+  private mapGroupedStatusOptions(
+    groups: { groupKey: Array<{ field: string; value: string }>; itemCount: number }[] | undefined
+  ): WorkPackageFilterOption[] {
+    const counts = new Map<string, number>();
+
+    for (const group of groups ?? []) {
+      const rawStatus = group.groupKey?.find((key) => key.field === 'status')?.value ?? '';
+      const normalizedStatus = this.normalizeStatusValue(rawStatus);
+      if (!this.isSupportedStatus(normalizedStatus)) {
+        continue;
+      }
+
+      counts.set(normalizedStatus, (counts.get(normalizedStatus) ?? 0) + (group.itemCount ?? 0));
+    }
+
+    const options = Array.from(counts.entries()).map(([value, count]) => ({
+      value,
+      label: this.resolveStatusLabel(value),
+      count,
+    }));
+
+    return this.sortStatusOptionsByEnumOrder(options);
   }
 
   private mapGroupedWorkshopOptions(
@@ -537,12 +573,12 @@ export class WorkPackagesFilterPanelComponent implements OnInit {
   }
 
   private getLocalStatusOptions(): WorkPackageFilterOption[] {
-    const statuses = Object.keys(STATUS_CONFIG) as WorkPackageStatus[];
+    const statuses = Object.values(WorkPackageStatus).filter((status) => this.isSupportedStatus(status));
     const counts = this.getLocalCountsForSection(SECTION_STATUS);
 
     return statuses.map((status) => ({
       value: status,
-      label: STATUS_CONFIG[status].label,
+      label: this.resolveStatusLabel(status),
       count: counts[status] ?? 0,
     }));
   }
@@ -667,7 +703,7 @@ export class WorkPackagesFilterPanelComponent implements OnInit {
   private resolveDisplayLabel(sectionId: string, value: string): string {
     switch (sectionId) {
       case SECTION_STATUS:
-        return STATUS_CONFIG[value as WorkPackageStatus]?.label ?? value;
+        return this.resolveStatusLabel(value);
       case SECTION_WORKSHOP: {
         const workshop = this.workshops().find((w) => w.id === value);
         return workshop?.name ?? value;
@@ -682,6 +718,63 @@ export class WorkPackagesFilterPanelComponent implements OnInit {
       default:
         return value;
     }
+  }
+
+  private resolveStatusLabel(status: string): string {
+    const normalizedStatus = this.normalizeStatusValue(status);
+    if (!normalizedStatus) {
+      return status;
+    }
+    const translationKey = `workPackages.status.${normalizedStatus}`;
+    const translated = this.translocoService.translate(translationKey);
+    return translated === translationKey ? status : translated;
+  }
+
+  private normalizeSelectedValues(selectedValues: Record<string, string[]>): Record<string, string[]> {
+    return {
+      ...selectedValues,
+      [SECTION_STATUS]: this.normalizeStatusSelection(selectedValues[SECTION_STATUS] ?? []),
+    };
+  }
+
+  private normalizeStatusSelection(values: string[]): string[] {
+    const normalizedValues: string[] = [];
+    const seen = new Set<string>();
+
+    for (const value of values) {
+      const normalizedValue = this.normalizeStatusValue(value);
+      if (!this.isSupportedStatus(normalizedValue) || seen.has(normalizedValue)) {
+        continue;
+      }
+
+      seen.add(normalizedValue);
+      normalizedValues.push(normalizedValue);
+    }
+
+    return normalizedValues;
+  }
+
+  private normalizeStatusValue(status: string | null | undefined): string {
+    return (status ?? '').trim().toLowerCase();
+  }
+
+  private isSupportedStatus(status: string | null | undefined): status is WorkPackageStatus {
+    return Object.values(WorkPackageStatus).includes(this.normalizeStatusValue(status) as WorkPackageStatus);
+  }
+
+  private sortStatusOptionsByEnumOrder(options: WorkPackageFilterOption[]): WorkPackageFilterOption[] {
+    const unknownStatusOrder = Number.MAX_SAFE_INTEGER;
+
+    return [...options].sort((left, right) => {
+      const leftOrder = this.statusOrderByValue.get(left.value) ?? unknownStatusOrder;
+      const rightOrder = this.statusOrderByValue.get(right.value) ?? unknownStatusOrder;
+
+      if (leftOrder !== rightOrder) {
+        return leftOrder - rightOrder;
+      }
+
+      return left.label.localeCompare(right.label);
+    });
   }
 
   private formatDateRangeLabel(dateFrom: string | null, dateTo: string | null): string {

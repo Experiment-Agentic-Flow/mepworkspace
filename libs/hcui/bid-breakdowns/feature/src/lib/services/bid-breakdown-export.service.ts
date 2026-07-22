@@ -76,7 +76,6 @@ export class BidBreakdownExportService {
       if (col.dataField && col.cellTemplate) {
         const fmt = cellTemplateToNumFmt[col.cellTemplate];
         if (fmt) {
-          
           const isCurrencyColumn = col.headerCellTemplate === 'currencyHeaderCell';
           map.set(col.dataField, isCurrencyColumn && currencySymbol ? `"${currencySymbol}"${fmt}` : fmt);
         }

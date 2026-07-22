@@ -28,5 +28,5 @@ export const sysqueFamilyPartTypeList = [
   'LadderCableTrayUnion',
   'LadderCableTrayTransition',
   'LadderCableTrayOffset',
-  'LadderCableTrayMultiPort'
+  'LadderCableTrayMultiPort',
 ];

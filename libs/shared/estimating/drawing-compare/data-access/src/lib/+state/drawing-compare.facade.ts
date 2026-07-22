@@ -20,7 +20,6 @@ export class DrawingCompareFacade {
   activeOverlay = this.store.selectSignal(DrawingCompareSelectors.getActiveOverlay);
   drawingCompareConfig = this.store.selectSignal(DrawingCompareSelectors.getDrawingCompareConfig);
   realignDrawingOverlay = this.store.selectSignal(DrawingCompareSelectors.getRealignDrawingOverlay);
-  showNewVersionToast = this.store.selectSignal(DrawingCompareSelectors.getShowNewVersionToast);
   manualAlignmentInProgress$ = this.store.select(DrawingCompareSelectors.getManualAlignmentInProgress);
   drawingCompareMatrix$ = this.store.select(DrawingCompareSelectors.getDrawingCompareMatrix);
   isAutoAlignComplete$ = this.store.select(DrawingCompareSelectors.getIsAutoAlignComplete);
@@ -60,10 +59,6 @@ export class DrawingCompareFacade {
     this.store.dispatch(DrawingCompareActions.toggleNewVersionOverlay({ value }));
   }
 
-  toggleNewVersionToast(value: boolean): void {
-    this.store.dispatch(DrawingCompareActions.toggleNewVersionToast({ value }));
-  }
-
   setDrawingCompareMode(isActive: boolean) {
     this.store.dispatch(DrawingCompareActions.setDrawingCompareMode({ isActive }));
   }
@@ -77,7 +72,7 @@ export class DrawingCompareFacade {
   }
 
   manuallyAlignDrawings(drawingPoints: Array<{ key: string; value: number }>) {
-    this.store.dispatch(DrawingCompareActions.manuallyAlignDrawings({drawingPoints}));
+    this.store.dispatch(DrawingCompareActions.manuallyAlignDrawings({ drawingPoints }));
   }
 
   setActiveOverlay(overlay: DrawingOverlay): void {
@@ -93,7 +88,14 @@ export class DrawingCompareFacade {
     rotation: number = 0
   ) {
     this.store.dispatch(
-      DrawingCompareActions.automaticallyAlignDrawings({image1Url, image2Url, features, percent, baseMatrix, rotation})
+      DrawingCompareActions.automaticallyAlignDrawings({
+        image1Url,
+        image2Url,
+        features,
+        percent,
+        baseMatrix,
+        rotation,
+      })
     );
   }
 

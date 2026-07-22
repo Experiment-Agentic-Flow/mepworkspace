@@ -27,15 +27,14 @@ describe('LoadEarthFaultDisconnectionLimitComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
-        })],
-      providers: [{provide: LoadFacade, useValue: loadFacadeStub}, provideMockStore(),
-        provideZoneChangeDetection()
-      ]
+          },
+        }),
+      ],
+      providers: [{ provide: LoadFacade, useValue: loadFacadeStub }, provideMockStore(), provideZoneChangeDetection()],
     }).compileComponents();
   });
 
-  function createComponent(){
+  function createComponent() {
     fixture = TestBed.createComponent(LoadEarthFaultDisconnectionLimitComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();

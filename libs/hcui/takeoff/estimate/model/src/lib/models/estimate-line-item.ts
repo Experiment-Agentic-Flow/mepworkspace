@@ -1,4 +1,10 @@
-import { AssemblyCategory, AssemblyType, CalculationBaseType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import {
+  AssemblyCategory,
+  AssemblyType,
+  CalculationBaseType,
+  Catalog,
+  ItemMeasureType,
+} from '@hcworkspace/data-models/estimate-models';
 import { WbsMetadata } from '@hcworkspace/hcui/wbs/model';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { PriceOrigin, LaborOrigin, Origin } from '@hcworkspace/takeoff/estimate/model';

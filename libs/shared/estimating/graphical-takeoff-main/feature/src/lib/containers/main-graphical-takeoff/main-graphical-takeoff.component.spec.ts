@@ -57,6 +57,7 @@ import {
   LinkedViewService,
   SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
 import {
   AddEndpointComponent,
   AddImageComponent,
@@ -90,6 +91,7 @@ import { MeasurementSummaryComponent } from '@hcworkspace/shared/estimating/meas
 import { SymbolPointsApi } from '@hcworkspace/shared/estimating/symbol-points/api';
 import { SymbolPointCreateComponent } from '@hcworkspace/shared/estimating/symbol-points/feature';
 import { SymbolPointContext, SymbolPointContextType } from '@hcworkspace/shared/estimating/symbol-points/model';
+import { CanvasSettings, PointTexts } from '@hcworkspace/shared/estimating/user-company-settings/model';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import {
   DxPopupTestDoubleComponent,
@@ -132,6 +134,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures;
+  let sharedUserCompanySettingsApi: SharedUserCompanySettingsApi;
   let stylesFacade: StylesFacade;
   let symbolPointsApi: SymbolPointsApi;
   let textSearchApi: TextSearchApiService;
@@ -320,8 +323,13 @@ describe('MainGraphicalTakeoffComponent', () => {
       canvasTool: signal<CanvasTool>(undefined),
       canvasTooltip: signal<CanvasTooltipInfo>(null),
       isSelectingEndpointOnDrawing: signal<boolean>(false),
+      setPointTextHidden: jest.fn(),
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
+
+    sharedUserCompanySettingsApi = MockService(SharedUserCompanySettingsApi, {
+      canvasSettings: signal({ showPointText: PointTexts.showAlways } as CanvasSettings),
+    });
 
     sharedGraphicalTakeoffFeatures = MockService(SharedGraphicalTakeoffFeatures, {
       addersElevation: signal(true),
@@ -500,6 +508,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: SharedGraphicalTakeoffFeatures, useValue: sharedGraphicalTakeoffFeatures },
+        { provide: SharedUserCompanySettingsApi, useValue: sharedUserCompanySettingsApi },
         { provide: Store, useValue: { select: () => EMPTY, dispatch: () => {}, pipe: () => {} } },
         { provide: StylesFacade, useValue: stylesFacade },
         { provide: SymbolPointsApi, useValue: symbolPointsApi },
@@ -922,6 +931,22 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       expect(component.userName).toEqual('user-name');
       expect(component.userId).toEqual('user-id');
+    });
+
+    describe('point text visibility default', () => {
+      it.each([
+        [PointTexts.showAlways, false],
+        [PointTexts.showWhenSelected, false],
+        [PointTexts.showNever, true],
+      ])('should set point text hidden to %s when canvas setting is %s on ngOnInit', (showPointText, expectedHidden) => {
+        jest
+          .spyOn(sharedUserCompanySettingsApi, 'canvasSettings')
+          .mockImplementation(signal({ showPointText } as CanvasSettings));
+
+        createComponent();
+
+        expect(sharedGraphicalTakeoffFacade.setPointTextHidden).toHaveBeenCalledWith(expectedHidden);
+      });
     });
 
     describe('isScaleSet', () => {
@@ -1518,6 +1543,19 @@ describe('MainGraphicalTakeoffComponent', () => {
       createComponent().ngOnDestroy();
 
       expect(sharedGraphicalTakeoffApi.closeRightCanvasPanel).toHaveBeenCalledWith();
+    });
+
+    it('should restore point text hidden state from canvas settings when component is destroyed', () => {
+      jest
+        .spyOn(sharedUserCompanySettingsApi, 'canvasSettings')
+        .mockImplementation(signal({ showPointText: PointTexts.showNever } as CanvasSettings));
+
+      const subject = createComponent();
+      (sharedGraphicalTakeoffFacade.setPointTextHidden as jest.Mock).mockClear();
+
+      subject.ngOnDestroy();
+
+      expect(sharedGraphicalTakeoffFacade.setPointTextHidden).toHaveBeenCalledWith(true);
     });
 
     it('should close the search text popup when component is destroyed', () => {

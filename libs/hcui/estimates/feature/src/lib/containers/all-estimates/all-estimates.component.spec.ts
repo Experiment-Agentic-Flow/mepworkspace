@@ -13,8 +13,9 @@ import { AllEstimatesComponent } from './all-estimates.component';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
 @Component({
-  selector: 'mep-hcui-all-estimate-grid', template: 'content',
-  standalone: false
+  selector: 'mep-hcui-all-estimate-grid',
+  template: 'content',
+  standalone: false,
 })
 class HcuiAllEstimateGridStubComponent {
   @Input() allEstimates: HcuiEstimate[];
@@ -31,7 +32,7 @@ describe('AllEstimatesComponent', () => {
   beforeEach(() => {
     estimateFacadeStub = MockService(HcuiEstimatesFacade, {
       isOnManageEstimate$: of(),
-      isOnCopyEstimateWithTakeoff: signal(false)
+      isOnCopyEstimateWithTakeoff: signal(false),
     });
     spyOnAllFunctions(estimateFacadeStub);
 
@@ -72,7 +73,7 @@ describe('AllEstimatesComponent', () => {
         { provide: ProjectsApi, useValue: projectsApi },
         { provide: MepDialogService, useValue: mepDialogService },
         { provide: AuthenticateApi, useValue: authenticateApi },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 

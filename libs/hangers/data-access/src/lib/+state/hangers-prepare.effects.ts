@@ -113,9 +113,7 @@ export class HangersPrepareEffects {
     this.action$.pipe(
       ofType(prepareActions.PollUploadModelStatusSuccess),
       switchMap(() =>
-        this.controller.getSessionId().pipe(
-          map((sessionId) => startActions.StartDistribution({ sessionId }))
-        )
+        this.controller.getSessionId().pipe(map((sessionId) => startActions.StartDistribution({ sessionId })))
       )
     )
   );

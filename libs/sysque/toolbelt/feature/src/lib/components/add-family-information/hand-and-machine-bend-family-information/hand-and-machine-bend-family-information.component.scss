@@ -7,7 +7,7 @@
   font-family: $primary-font;
   font-weight: 400;
   line-height: 20px;
-  word-wrap: break-word
+  word-wrap: break-word;
 }
 
 ::ng-deep .dx-tabpanel-tabs-position-top .dx-tabs-wrapper {
@@ -54,7 +54,7 @@
   left: 1px;
   top: 1px;
   position: absolute;
-  border-radius: 7px
+  border-radius: 7px;
 }
 
 .panel-l3 {
@@ -76,13 +76,13 @@
   top: 1px;
   position: absolute;
   border-radius: 7px;
-  border: 1px rgba(0, 0, 0, 0.06) solid
+  border: 1px rgba(0, 0, 0, 0.06) solid;
 }
 
 .info-container {
   display: flex;
   flex-direction: column;
-  width: 100%
+  width: 100%;
 }
 
 .info-sub-container {
@@ -93,7 +93,7 @@
   justify-content: flex-start;
   align-items: center;
   gap: 8px;
-  display: inline-flex
+  display: inline-flex;
 }
 
 .info-sub-container2 {
@@ -105,23 +105,23 @@
   justify-content: center;
   align-items: flex-start;
   gap: 28px;
-  display: inline-flex
+  display: inline-flex;
 }
 
 .title-contaienr {
   align-self: stretch;
   justify-content: flex-start;
   align-items: flex-start;
-  display: inline-flex
+  display: inline-flex;
 }
 
 .title {
-  color: rgba(0, 0, 0, 0.90);
+  color: rgba(0, 0, 0, 0.9);
   font-size: 28px;
   font-family: $primary-font;
   font-weight: 600;
   line-height: 36px;
-  word-wrap: break-word
+  word-wrap: break-word;
 }
 
 .content-container {
@@ -137,7 +137,7 @@
     padding-top: 8px;
 
     .label-item {
-      color: rgba(0, 0, 0, 0.90);
+      color: rgba(0, 0, 0, 0.9);
       font-size: 20px;
       font-family: $primary-font;
       font-weight: 600;
@@ -156,7 +156,6 @@
           width: 72px;
           height: 72px;
         }
-
       }
 
       .properties-list-container {
@@ -183,7 +182,6 @@
       height: 82px;
       margin-top: 15px;
     }
-
 
     .project-data-container {
       margin-top: 20px;

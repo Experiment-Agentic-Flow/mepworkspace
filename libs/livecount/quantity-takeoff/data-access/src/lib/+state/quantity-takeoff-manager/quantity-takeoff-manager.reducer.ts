@@ -109,16 +109,8 @@ export const quantityTakeoffManagerReducer = createReducer<QuantityTakeoffManage
     isElementResetting: false,
   })),
   on(quantityTakeoffManagerAction.rowsSelected, (state, action) => {
-    let selectedRows = [];
-
-    if (action.multiselectEnabled) {
-      // Preserve selections from other parents, replace only the current parent's selections
-      selectedRows = state.selectedRows.filter((row) => row.parentId !== action.parentId);
-      selectedRows.push(...action.items);
-    } else {
-      // Single-select mode: discard all previous selections
-      selectedRows = action.items;
-    }
+    const selectedRows = state.selectedRows.filter((row) => row.parentId !== action.parentId);
+    selectedRows.push(...action.items);
 
     return {
       ...state,
