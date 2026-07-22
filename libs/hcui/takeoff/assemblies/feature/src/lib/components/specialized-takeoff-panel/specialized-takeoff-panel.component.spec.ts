@@ -1,5 +1,5 @@
 import { signal } from '@angular/core';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { FormGroup } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
@@ -45,6 +45,7 @@ describe('SpecializedTakeoffPanelComponent', () => {
       stageItemAddedToPreview: jest.fn(),
       specializedAssemblyDescriptionChanged: jest.fn(),
       assemblyCategoryChanged: jest.fn(),
+      specializedStageItemDeselected: jest.fn(),
       specializedAssemblyDescription: signal(undefined),
     });
     estimatesApiMock = MockService(EstimatesApi, { currency: signal('') });
@@ -287,6 +288,15 @@ describe('SpecializedTakeoffPanelComponent', () => {
 
       expect(assemblyFacadeMock.assemblyCategoryChanged).not.toHaveBeenCalled();
     });
+
+    it('should dispatch specializedStageItemDeselected', fakeAsync(() => {
+      createComponent();
+
+      component.onStageChanged(SpecializedTakeoffStages.Accessories);
+      tick();
+
+      expect(assemblyFacadeMock.specializedStageItemDeselected).toHaveBeenCalled()
+    }));
   });
 
   describe('getStepBadgeColor', () => {
