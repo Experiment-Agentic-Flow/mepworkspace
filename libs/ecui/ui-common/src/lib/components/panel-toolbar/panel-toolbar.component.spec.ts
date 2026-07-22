@@ -9,12 +9,10 @@ describe(PanelToolbarComponent.name, () => {
   let component: PanelToolbarComponent;
   let fixture: ComponentFixture<PanelToolbarComponent>;
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [PanelToolbarComponent, UiCommonModule],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 
@@ -26,7 +24,8 @@ describe(PanelToolbarComponent.name, () => {
   });
 
   describe('component creation', () => {
-    it('should create', () => { // COVERAGE_ONLY
+    it('should create', () => {
+      // COVERAGE_ONLY
       expect(component).toBeTruthy();
     });
   });

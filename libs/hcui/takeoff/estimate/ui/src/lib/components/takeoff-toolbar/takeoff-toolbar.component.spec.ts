@@ -28,9 +28,7 @@ describe('TakeoffToolbarComponent', () => {
         RouterTestingModule,
         HttpClientTestingModule,
       ],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 
@@ -217,7 +215,9 @@ describe('TakeoffToolbarComponent', () => {
         fixture.componentInstance.showCustomItemTemplate = true;
         fixture.detectChanges();
 
-        const estimateTakeoffCustomItem = fixture.debugElement.query(By.css('#estimateTakeoffCustomItem')).nativeElement;
+        const estimateTakeoffCustomItem = fixture.debugElement.query(
+          By.css('#estimateTakeoffCustomItem')
+        ).nativeElement;
 
         expect(estimateTakeoffCustomItem).toBeDefined();
       });

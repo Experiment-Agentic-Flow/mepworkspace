@@ -619,17 +619,27 @@
 }
 
 @keyframes ingest-progress {
-  from { width: 0%; }
-  to { width: 100%; }
+  from {
+    width: 0%;
+  }
+  to {
+    width: 100%;
+  }
 }
 
 @keyframes ingest-spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .viewer-ingesting-card__icon { animation: none; }
+  .viewer-ingesting-card__icon {
+    animation: none;
+  }
   .viewer-ingesting-card__bar-fill {
     animation: none;
     width: 60%;

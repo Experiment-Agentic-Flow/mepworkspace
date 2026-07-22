@@ -3,6 +3,6 @@ import { of } from 'rxjs';
 
 export const sharedEstimatingDrawingsConfig: SharedEstimatingDrawingsConfig = {
   isNoDrawingRequired$: of(true),
-  documentManagerRouteLink:'/attachments',
-  enableTrimbleConnectProjects$: of(true)
+  documentManagerRouteLink: '/attachments',
+  enableTrimbleConnectProjects$: of(true),
 };

@@ -39,9 +39,7 @@ export class StatusRollupService {
     const result = { ...DEFAULT_DEPARTMENT_STATUS };
 
     for (const department of departments) {
-      const departmentCheckpoints = this.checkpointService
-        .checkpoints()
-        .filter((cp) => cp.department === department);
+      const departmentCheckpoints = this.checkpointService.checkpoints().filter((cp) => cp.department === department);
       if (departmentCheckpoints.length === 0) continue;
 
       let anyInProgress = false;
@@ -93,10 +91,7 @@ export class StatusRollupService {
 
   isBottleneck(workPackage: WorkPackage): boolean {
     const status = workPackage.departmentStatus ?? DEFAULT_DEPARTMENT_STATUS;
-    return (
-      status.fabrication === 'Complete' &&
-      (status.shipping === 'Not Started' || status.field === 'Not Started')
-    );
+    return status.fabrication === 'Complete' && (status.shipping === 'Not Started' || status.field === 'Not Started');
   }
 
   /** Shop-floor queue status for overview filtering (matches shop kanban semantics). */

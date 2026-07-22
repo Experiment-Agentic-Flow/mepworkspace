@@ -16,9 +16,7 @@ import {
   SharedApplicationNavigationFeatureModule,
 } from '@hcworkspace/shared/application/navigation/feature';
 import { ConnectionInterruptedComponent } from '@hcworkspace/shared/application/network/feature';
-import {
-  SharedApplicationLoginOrchestrationDataAccessModule,
-} from '@hcworkspace/shared/application/login-orchestration/data-access';
+import { SharedApplicationLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { SharedFeatureFlagsDataAccessModule } from '@hcworkspace/shared/feature-flags/data-access';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import {
@@ -176,9 +174,9 @@ function initIconMode(iconMode: IconModeService): () => void {
       provide: NAVIGATION_STATE_SERVICE,
       useExisting: NavigationStateService,
     },
-    { 
-      provide: LOGIN_ORCHESTRATION_SKU, 
-      useValue: 'corsaSku' 
+    {
+      provide: LOGIN_ORCHESTRATION_SKU,
+      useValue: 'corsaSku',
     },
     { provide: ProjectsConfig, useValue: projectsConfig },
     provideTransloco({

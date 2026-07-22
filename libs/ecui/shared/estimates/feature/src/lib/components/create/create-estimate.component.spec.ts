@@ -29,79 +29,77 @@ describe('CreateEstimateComponent', () => {
   const unitSqft = UnitWithCode.createBasic('sqft', 'Square Feet', 'Area', '');
   const unitCuft = UnitWithCode.createBasic('cuft', 'Cubic Feet', 'Volume', '');
 
-  beforeEach(
-    async() => {
-      const mepAuthenticateFacadeStub = {
-        get userName$() {
-          return of(null);
-        },
-      };
-      const unitRepositoryStub = <any>{
-        getUnits: () => {
-          return of([]);
-        },
-        getBaseLengthUnit: () => {
-          return "ft";
-        },
-        getBaseAreaUnit: () => {
-          return "sqft";
-        },
-      };
-      const estimatesFacadeStub = <any>{
-        get loaded$() {
-          return of(true);
-        },
-        get allEstimates$() {
-          return of([]);
-        },
-        get error$() {
-          return of(undefined);
-        },
-        get createdEstimate$() {
-          return of(undefined);
-        },
-        loadAll() {},
-        clearCreatedEstimate() {},
-        createEstimate() {},
-      };
-      const activatedRouteStub = <any>{
-        get params() {
-          return of({ projectId: undefined });
-        },
-      };
-      const snackBarServiceStub = <any>{
-        show() {},
-        clearEntry() {},
-      };
+  beforeEach(async () => {
+    const mepAuthenticateFacadeStub = {
+      get userName$() {
+        return of(null);
+      },
+    };
+    const unitRepositoryStub = <any>{
+      getUnits: () => {
+        return of([]);
+      },
+      getBaseLengthUnit: () => {
+        return 'ft';
+      },
+      getBaseAreaUnit: () => {
+        return 'sqft';
+      },
+    };
+    const estimatesFacadeStub = <any>{
+      get loaded$() {
+        return of(true);
+      },
+      get allEstimates$() {
+        return of([]);
+      },
+      get error$() {
+        return of(undefined);
+      },
+      get createdEstimate$() {
+        return of(undefined);
+      },
+      loadAll() {},
+      clearCreatedEstimate() {},
+      createEstimate() {},
+    };
+    const activatedRouteStub = <any>{
+      get params() {
+        return of({ projectId: undefined });
+      },
+    };
+    const snackBarServiceStub = <any>{
+      show() {},
+      clearEntry() {},
+    };
 
-      await TestBed.configureTestingModule({
-        imports: [
-          RouterTestingModule,
-          FormsModule,
-          HttpClientTestingModule,
-          UiCommonModule,
-          TranslocoTestingModule.forRoot({
-            langs: { en: {} },
-            translocoConfig: {
-              availableLangs: ['en'],
-              defaultLang: 'en',
-            }
-          }),
-          TranslocoLocaleModule,
-        ],
-        declarations: [CreateEstimateComponent],
-        providers: [
-          { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
-          { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
-          { provide: UnitRepository, useFactory: () => unitRepositoryStub },
-          { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
-          { provide: SnackbarService, useFactory: () => snackBarServiceStub },
-          ProjectServiceStub.provide(),
-          provideZoneChangeDetection()
-        ],
-      }).compileComponents();
-    }
-  );
+    await TestBed.configureTestingModule({
+      imports: [
+        RouterTestingModule,
+        FormsModule,
+        HttpClientTestingModule,
+        UiCommonModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
+        TranslocoLocaleModule,
+      ],
+      declarations: [CreateEstimateComponent],
+      providers: [
+        { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
+        { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
+        { provide: UnitRepository, useFactory: () => unitRepositoryStub },
+        { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
+        { provide: SnackbarService, useFactory: () => snackBarServiceStub },
+        ProjectServiceStub.provide(),
+        provideZoneChangeDetection(),
+      ],
+    }).compileComponents();
+  });
 
   beforeEach(() => {
     // JSDOM does not implement scrollIntoView
@@ -112,7 +110,8 @@ describe('CreateEstimateComponent', () => {
   });
 
   describe('component creation', () => {
-    xit('should create', () => { // COVERAGE_ONLY
+    xit('should create', () => {
+      // COVERAGE_ONLY
       expect(component).toBeDefined();
     });
   });
@@ -195,9 +194,9 @@ describe('CreateEstimateComponent', () => {
       const routerSpy = jest.spyOn(router, 'navigate');
       const estimate = new MEPEstimateDto();
       estimate.id = '3';
-      const createdEstimateSpy = jest.spyOn(estimatesFacade, 'createdEstimate$', 'get').mockReturnValue(
-        of(estimate.id) as any
-      );
+      const createdEstimateSpy = jest
+        .spyOn(estimatesFacade, 'createdEstimate$', 'get')
+        .mockReturnValue(of(estimate.id) as any);
       component.ngOnInit();
       fixture.detectChanges();
       expect(createdEstimateSpy).toHaveBeenCalled();
@@ -205,7 +204,8 @@ describe('CreateEstimateComponent', () => {
       expect(routerSpy).toHaveBeenCalledWith([expect.any(String)]);
     });
 
-    xit('should check error with estimatesFacade and negative check for allUnitOfMeasureAndMetadata', () => { // COVERAGE_ONLY
+    xit('should check error with estimatesFacade and negative check for allUnitOfMeasureAndMetadata', () => {
+      // COVERAGE_ONLY
       const estimatesFacade = TestBed.inject(EstimatesFacade);
 
       const createError = new EstimateError('create', 'estimateAlreadyExists');
@@ -215,7 +215,8 @@ describe('CreateEstimateComponent', () => {
       fixture.detectChanges();
     });
 
-    xit('should check negative case error with estimatesFacade', () => { // COVERAGE_ONLY
+    xit('should check negative case error with estimatesFacade', () => {
+      // COVERAGE_ONLY
       const estimatesFacade = TestBed.inject(EstimatesFacade);
       const error = new EstimateError('create', 'test');
       const createErrorSpy = jest.spyOn(estimatesFacade, 'error$').mockReturnValue(of(error) as any);
@@ -223,7 +224,8 @@ describe('CreateEstimateComponent', () => {
       expect(createErrorSpy).toHaveBeenCalled();
     });
 
-    xit('ngOnInit error check with estimatesFacade', () => { // COVERAGE_ONLY
+    xit('ngOnInit error check with estimatesFacade', () => {
+      // COVERAGE_ONLY
       const estimatesFacadeSpy = TestBed.inject(EstimatesFacade);
       const error = new EstimateError('add', 'test');
       const errorSpy = jest.spyOn(estimatesFacadeSpy, 'error$', 'get').mockReturnValue(of(error) as any);
@@ -255,7 +257,6 @@ describe('CreateEstimateComponent', () => {
       expect(component.sizeLogic.value).toBe('10000');
       expect(component.unitLogic.value).toBe('cuft');
     });
-
   });
 
   describe('unit validation on load', () => {
@@ -315,9 +316,7 @@ describe('CreateEstimateComponent', () => {
       component.onOk();
       expect(spy).toHaveBeenCalled();
     });
-
   });
-
 
   describe('onUnitEntered', () => {
     it('should clear error when no unit value, skip validation when units not loaded, and set error for unknown unit', () => {

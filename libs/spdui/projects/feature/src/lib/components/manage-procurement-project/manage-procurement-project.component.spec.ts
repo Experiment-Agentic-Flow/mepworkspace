@@ -8,9 +8,8 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 
 describe('ManageProcurementProjectComponent', () => {
-
   beforeEach(async () => {
-    const formBuilder:FormBuilder = new FormBuilder();
+    const formBuilder: FormBuilder = new FormBuilder();
     await TestBed.configureTestingModule({
       declarations: [ManageProcurementProjectComponent],
       imports: [
@@ -19,10 +18,10 @@ describe('ManageProcurementProjectComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
-        ReactiveFormsModule, 
-        FormsModule
+        ReactiveFormsModule,
+        FormsModule,
       ],
       providers: [
         {
@@ -32,15 +31,15 @@ describe('ManageProcurementProjectComponent', () => {
               getProjectForm() {
                 return formBuilder.group({
                   estimator: [],
-                  projectManager:[],
-                  internalProjectId:[],
-                  accountProjectId:[],
-                  erpJobCode:[]
+                  projectManager: [],
+                  internalProjectId: [],
+                  accountProjectId: [],
+                  erpJobCode: [],
                 });
               },
             }),
         },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });

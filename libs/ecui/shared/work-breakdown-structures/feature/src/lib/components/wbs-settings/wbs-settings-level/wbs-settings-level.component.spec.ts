@@ -26,28 +26,34 @@ describe('WbsSettingsLevelComponent', () => {
     expect(actual).toEqual(expected);
   });
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [UiCommonModule, RouterTestingModule, FormsModule, HttpClientTestingModule,
+      imports: [
+        UiCommonModule,
+        RouterTestingModule,
+        FormsModule,
+        HttpClientTestingModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
-        TranslocoLocaleModule, StoreModule.forRoot({}), WbsSettingsLevelComponent,
+        TranslocoLocaleModule,
+        StoreModule.forRoot({}),
+        WbsSettingsLevelComponent,
         WbsSettingsComponent,
         WbsComponent,
         WbsItemRowComponent,
-        WbsItemsContainerComponent
+        WbsItemsContainerComponent,
       ],
       providers: [
         { provide: Store },
         { provide: CostLibraryConfig, useValue: {} },
         { provide: WorkBreakdownStructuresConfig, useValue: {} },
-        provideZoneChangeDetection()
-      ]
+        provideZoneChangeDetection(),
+      ],
     }).compileComponents();
   });
 
@@ -60,7 +66,8 @@ describe('WbsSettingsLevelComponent', () => {
   });
 
   describe('component creation', () => {
-    it('should create', () => { // COVERAGE_ONLY
+    it('should create', () => {
+      // COVERAGE_ONLY
       expect(component).toBeTruthy();
     });
   });
@@ -240,7 +247,9 @@ describe('WbsSettingsLevelComponent', () => {
       expect(component.validateHierarchyLevelKey()).toBeFalsy();
 
       expect(component.hierarchyLevel.nameLogic.errorCode).toBe('fieldMustBeFewerChars');
-      expect(component.hierarchyLevel.nameLogic.errorArgs).toEqual({ maxLength: component.consts.maxLengths.wbsTypeName });
+      expect(component.hierarchyLevel.nameLogic.errorArgs).toEqual({
+        maxLength: component.consts.maxLengths.wbsTypeName,
+      });
       expect(emitSpy).toHaveBeenCalledWith(true);
     });
 

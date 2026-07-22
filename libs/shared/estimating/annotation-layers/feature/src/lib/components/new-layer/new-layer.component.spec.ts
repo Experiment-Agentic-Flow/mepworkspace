@@ -72,7 +72,7 @@ describe('NewLayerComponent', () => {
         { provide: LayersFacade, useValue: layersFacade },
         { provide: FormBuilder, useFactory: () => formBuilder },
         TranslocoModule,
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });

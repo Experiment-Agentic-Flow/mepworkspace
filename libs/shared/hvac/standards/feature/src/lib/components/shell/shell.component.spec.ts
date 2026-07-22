@@ -52,14 +52,14 @@ describe('ShellComponent', () => {
     });
 
     mockHvacStandardsFacade = MockService(HvacStandardsFacade);
-    (mockHvacStandardsFacade.selectedShopId$ = of('DummyShopIdInit')),
+    ((mockHvacStandardsFacade.selectedShopId$ = of('DummyShopIdInit')),
       TestBed.configureTestingModule({
         providers: [
           { provide: TranslocoService, useFactory: () => translocoServiceStub },
           { provide: HvacStandardsFacade, useValue: mockHvacStandardsFacade },
           { provide: StateService, useFactory: () => mockStateService },
-        provideZoneChangeDetection()
-      ],
+          provideZoneChangeDetection(),
+        ],
         imports: [
           TranslocoTestingModule.forRoot({
             langs: { en: {} },
@@ -73,7 +73,7 @@ describe('ShellComponent', () => {
           ShellComponent,
           MepSpinnerDirectiveStub,
         ],
-      }).compileComponents();
+      }).compileComponents());
   }));
 
   function initComponent() {
@@ -90,10 +90,10 @@ describe('ShellComponent', () => {
   describe('constructor', () => {
     it('should get the region from applicationSettings$ subscription', () => {
       jest.spyOn(mockHvacStandardsFacade, 'initializeShop').mockImplementation();
-      (mockStateService.applicationSettings$ = of(<ApplicationSettings>{
+      ((mockStateService.applicationSettings$ = of(<ApplicationSettings>{
         region: 'CA',
       })),
-        initComponent();
+        initComponent());
 
       expect(component.region).toBe('CA');
     });
@@ -104,10 +104,10 @@ describe('ShellComponent', () => {
     it('for US region should have USD currency  ', () => {
       jest.spyOn(mockHvacStandardsFacade, 'initializeShop').mockImplementation();
       const expectedShopRequest: CreateShopRequest = { name: shopName, currency: 'USD' };
-      (mockStateService.applicationSettings$ = of(<ApplicationSettings>{
+      ((mockStateService.applicationSettings$ = of(<ApplicationSettings>{
         region: 'US',
       })),
-        initComponent();
+        initComponent());
 
       expect(mockHvacStandardsFacade.initializeShop).toHaveBeenCalledWith(expectedShopRequest);
     });
@@ -115,10 +115,10 @@ describe('ShellComponent', () => {
     it('for UK region should have GBP currency  ', () => {
       jest.spyOn(mockHvacStandardsFacade, 'initializeShop').mockImplementation();
       const expectedShopRequest: CreateShopRequest = { name: shopName, currency: 'GBP' };
-      (mockStateService.applicationSettings$ = of(<ApplicationSettings>{
+      ((mockStateService.applicationSettings$ = of(<ApplicationSettings>{
         region: 'UK',
       })),
-        initComponent();
+        initComponent());
 
       expect(mockHvacStandardsFacade.initializeShop).toHaveBeenCalledWith(expectedShopRequest);
     });
@@ -126,10 +126,10 @@ describe('ShellComponent', () => {
     it('for CA region should have CAD currency  ', () => {
       jest.spyOn(mockHvacStandardsFacade, 'initializeShop').mockImplementation();
       const expectedShopRequest: CreateShopRequest = { name: shopName, currency: 'CAD' };
-      (mockStateService.applicationSettings$ = of(<ApplicationSettings>{
+      ((mockStateService.applicationSettings$ = of(<ApplicationSettings>{
         region: 'CA',
       })),
-        initComponent();
+        initComponent());
 
       expect(mockHvacStandardsFacade.initializeShop).toHaveBeenCalledWith(expectedShopRequest);
     });

@@ -1,6 +1,15 @@
-import { Component, EventEmitter, Input, OnInit, Output, SimpleChanges, OnChanges, AfterViewChecked } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  OnInit,
+  Output,
+  SimpleChanges,
+  OnChanges,
+  AfterViewChecked,
+} from '@angular/core';
 import { TextInputLogic } from '@hcworkspace/ecui/ui-common';
-import { FieldPath, FocusHelper, UndoRedoStack } from "@hcworkspace/ecui/utils-common";
+import { FieldPath, FocusHelper, UndoRedoStack } from '@hcworkspace/ecui/utils-common';
 import { TotalsPageEditItem } from '../totals-page-edit-item';
 import { TpiUndoHelper } from '../tpi-undo-helper';
 import { TranslocoService } from '@jsverse/transloco';
@@ -10,11 +19,11 @@ import { TotalsPageItem } from '../../../../data/totalspageitem';
   selector: 'twineworkspace-edit-spacer',
   templateUrl: './edit-spacer.component.html',
   styleUrls: ['./edit-spacer.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class EditSpacerComponent implements OnInit, OnChanges, AfterViewChecked {
   @Input() id: string;
-  @Input() focusByFieldName = "";
+  @Input() focusByFieldName = '';
 
   @Input() set spacer(value: TotalsPageEditItem) {
     if (value !== undefined) {
@@ -33,7 +42,7 @@ export class EditSpacerComponent implements OnInit, OnChanges, AfterViewChecked 
   }
 
   @Output() fieldChanged = new EventEmitter<{
-    id: string,
+    id: string;
     fieldName: string;
     oldValue: string | number | boolean;
     newValue: string | number | boolean;
@@ -45,7 +54,7 @@ export class EditSpacerComponent implements OnInit, OnChanges, AfterViewChecked 
   private readonly tpiUndoHelper: TpiUndoHelper;
 
   constructor(private translation: TranslocoService) {
-    this.tpiUndoHelper = new TpiUndoHelper(fieldName => {
+    this.tpiUndoHelper = new TpiUndoHelper((fieldName) => {
       if (fieldName === FieldPath.nameof<TotalsPageItem>('name')) {
         this.spacerNameLogic.setInitialValue(this.spacer.totalsPageItem.name, true);
       }
@@ -56,8 +65,8 @@ export class EditSpacerComponent implements OnInit, OnChanges, AfterViewChecked 
     const keys = Object.keys(changes);
     let focusByFieldName: string;
 
-    keys.forEach(key => {
-      if (key === FieldPath.nameof<EditSpacerComponent>("focusByFieldName")) {
+    keys.forEach((key) => {
+      if (key === FieldPath.nameof<EditSpacerComponent>('focusByFieldName')) {
         focusByFieldName = changes[key].currentValue;
       }
     });
@@ -69,7 +78,6 @@ export class EditSpacerComponent implements OnInit, OnChanges, AfterViewChecked 
     if (this.focusByFieldName) {
       this.setFocusToFieldByFieldName(this.focusByFieldName);
     }
-
   }
 
   setFieldValues(value: TotalsPageEditItem) {
@@ -77,10 +85,10 @@ export class EditSpacerComponent implements OnInit, OnChanges, AfterViewChecked 
   }
 
   fieldNameToElementId(fieldName: string): string {
-    let elementId = "";
+    let elementId = '';
     switch (fieldName) {
-      case TotalsPageItem.nameof("name"):
-        elementId = "spacerName";
+      case TotalsPageItem.nameof('name'):
+        elementId = 'spacerName';
         break;
     }
 
@@ -88,7 +96,7 @@ export class EditSpacerComponent implements OnInit, OnChanges, AfterViewChecked 
   }
 
   setFocusToFieldByFieldName(fieldName: string) {
-    const elementId = this.fieldNameToElementId(fieldName)
+    const elementId = this.fieldNameToElementId(fieldName);
     if (elementId) {
       this.focusHelper.requestFocusAndSelectOnId(elementId);
     }
@@ -113,7 +121,12 @@ export class EditSpacerComponent implements OnInit, OnChanges, AfterViewChecked 
     this._spacer[fieldName] = newValue;
 
     if (oldValue !== newValue) {
-      this.fieldChanged.emit({ id: this._spacer.totalsPageItem.id, fieldName: fieldName, oldValue: oldValue, newValue: newValue });
+      this.fieldChanged.emit({
+        id: this._spacer.totalsPageItem.id,
+        fieldName: fieldName,
+        oldValue: oldValue,
+        newValue: newValue,
+      });
     }
   }
 
@@ -122,7 +135,7 @@ export class EditSpacerComponent implements OnInit, OnChanges, AfterViewChecked 
   }
 
   get titleLabel(): string {
-    const label = this.translateFromKey("editSpacer");
+    const label = this.translateFromKey('editSpacer');
 
     return label;
   }

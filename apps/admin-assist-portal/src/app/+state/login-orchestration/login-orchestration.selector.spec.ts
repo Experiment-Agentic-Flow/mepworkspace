@@ -1,6 +1,6 @@
-import { UserProfile } from "../../models/user-profile.model";
-import { LoginOrchestrationState } from "./login-orchestration.reducer";
-import { loginOrchestrationQuery } from "./login-orchestration.selector";
+import { UserProfile } from '../../models/user-profile.model';
+import { LoginOrchestrationState } from './login-orchestration.reducer';
+import { loginOrchestrationQuery } from './login-orchestration.selector';
 
 describe('LoginOrchestrationSelectors', () => {
   let storeState: {
@@ -12,14 +12,14 @@ describe('LoginOrchestrationSelectors', () => {
     emailAddress: 'test@example.com',
     firstName: 'Test',
     lastName: 'User',
-    userRoleTypes: ['Admin']
+    userRoleTypes: ['Admin'],
   } as UserProfile;
 
   beforeEach(() => {
     storeState = {
-      userContext: <any> {
-        userProfile: undefined
-      }
+      userContext: <any>{
+        userProfile: undefined,
+      },
     };
   });
 
@@ -40,4 +40,4 @@ describe('LoginOrchestrationSelectors', () => {
       });
     });
   });
-})
+});

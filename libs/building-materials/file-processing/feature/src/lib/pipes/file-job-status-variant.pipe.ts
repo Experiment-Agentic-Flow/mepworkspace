@@ -1,9 +1,5 @@
 import { Pipe, PipeTransform } from '@angular/core';
-import {
-  FileJob,
-  FileJobStatus,
-  FileJobStepStatus,
-} from '@hcworkspace/building-materials/file-processing/model';
+import { FileJob, FileJobStatus, FileJobStepStatus } from '@hcworkspace/building-materials/file-processing/model';
 
 @Pipe({
   name: 'fileJobStatusVariant',

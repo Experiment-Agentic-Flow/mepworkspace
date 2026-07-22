@@ -7,8 +7,7 @@ import { EstimateExportFacade } from '../+state/estimate-export.facade';
   providedIn: 'root',
 })
 export class HcuiEstimateExportApiService implements HcuiEstimateExportApi {
-  constructor(private estimateExportFacade: EstimateExportFacade) {
-  }
+  constructor(private estimateExportFacade: EstimateExportFacade) {}
 
   exportEstimate(selectedEstimate: Estimate) {
     this.estimateExportFacade.exportEstimate(selectedEstimate);

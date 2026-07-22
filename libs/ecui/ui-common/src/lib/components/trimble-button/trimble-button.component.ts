@@ -3,23 +3,19 @@ import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 @Component({
   selector: 'trimble-button',
   templateUrl: './trimble-button.component.html',
-  styleUrls: ['./trimble-button.component.scss']
+  styleUrls: ['./trimble-button.component.scss'],
 })
 export class TrimbleButtonComponent implements OnInit {
-
   @Input() className = ''; // default value if none is passed
   @Input() type = 'button'; // default value if none is passed
   @Input() disabled = false; // default value if none is passed
   @Output() onClick = new EventEmitter<any>();
 
+  constructor() {}
 
-  constructor() { }
-
-  ngOnInit() {
-  }
+  ngOnInit() {}
 
   onButtonClick($event) {
     this.onClick.emit($event);
   }
-
 }

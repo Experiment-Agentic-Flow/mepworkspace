@@ -1,17 +1,22 @@
 import { TranslocoService } from '@jsverse/transloco';
-import { LabEqUserRateColumnType } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
-import { LabEqRateTableMemberRow, LabEqRateTable } from "./lab-eq-rate-table";
-import { LabEqRateTableViewRecManager } from "./labeqratetable-viewrec-manager";
+import { LabEqUserRateColumnType } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { LabEqRateTableMemberRow, LabEqRateTable } from './lab-eq-rate-table';
+import { LabEqRateTableViewRecManager } from './labeqratetable-viewrec-manager';
 import { RowCellCommandExecuter } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { SpreadsheetClipboard, SpreadsheetClipboardCell, UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
 import { LabEqRateTableMemberCommandNames } from './labeqratetable-member-commandnames';
-import { CommandState, SnackbarService, ViewRow, ViewState, ViewTableRowsChangedReason } from "@hcworkspace/ecui/ui-common";
-import { FormatParse, UndoRedoStack } from "@hcworkspace/ecui/utils-common";
-import { ColumnInfo, DataType, ChangeMethod } from "@hcworkspace/ecui/utils-common-model";
-import { ViewSelection } from "@hcworkspace/ecui/ui-common";
+import {
+  CommandState,
+  SnackbarService,
+  ViewRow,
+  ViewState,
+  ViewTableRowsChangedReason,
+} from '@hcworkspace/ecui/ui-common';
+import { FormatParse, UndoRedoStack } from '@hcworkspace/ecui/utils-common';
+import { ColumnInfo, DataType, ChangeMethod } from '@hcworkspace/ecui/utils-common-model';
+import { ViewSelection } from '@hcworkspace/ecui/ui-common';
 
 export class LabEqRateTableMemberSpreadsheetRowCellCommandExecuter extends RowCellCommandExecuter {
-
   constructor(
     viewState: ViewState,
     clipboard: SpreadsheetClipboard,
@@ -21,7 +26,7 @@ export class LabEqRateTableMemberSpreadsheetRowCellCommandExecuter extends RowCe
     userAppSettingManager: UserAppSettingManager
   ) {
     super(
-      "labEqRateTableMemberRowCell",
+      'labEqRateTableMemberRowCell',
       LabEqRateTableMemberCommandNames,
       viewState,
       clipboard,
@@ -42,7 +47,9 @@ export class LabEqRateTableMemberSpreadsheetRowCellCommandExecuter extends RowCe
     if (selection.ranges.length) {
       const row = selection.ranges[0].row1;
       const column = selection.ranges[0].column1;
-      viewState.refreshGrid(ViewTableRowsChangedReason.refresh, (rows: ViewRow[]) => viewState.setSelectionToCell(row, column));
+      viewState.refreshGrid(ViewTableRowsChangedReason.refresh, (rows: ViewRow[]) =>
+        viewState.setSelectionToCell(row, column)
+      );
     }
     return true;
   }
@@ -69,7 +76,6 @@ export class LabEqRateTableMemberSpreadsheetRowCellCommandExecuter extends RowCe
 
     return allow;
   }
-
 
   public executeDelete(arg?: any): boolean {
     //For multiselect, delete key is working when delete icon is in disabled state too
@@ -107,9 +113,7 @@ export class LabEqRateTableMemberSpreadsheetRowCellCommandExecuter extends RowCe
           // Parse the array index from field names like "memberUserRates[1].amount" → 1
           const fieldParts = col.fieldName.split('[');
           const colIndex = parseInt(fieldParts[1]?.split(']')[0]);
-          const userRateColumn = isNaN(colIndex)
-            ? undefined
-            : memberRow.labEqRateTable?.userRateColumns?.[colIndex];
+          const userRateColumn = isNaN(colIndex) ? undefined : memberRow.labEqRateTable?.userRateColumns?.[colIndex];
           canDelete = userRateColumn?.valueType === LabEqUserRateColumnType.Amount;
         }
       }
@@ -259,7 +263,6 @@ export class LabEqRateTableMemberSpreadsheetRowCellCommandExecuter extends RowCe
     return canCopy;
   }
 
-
   public executeClipboardPaste(arg?: any): boolean {
     const viewState = this.viewState;
     const vrm = viewState.viewRecManager as LabEqRateTableViewRecManager;
@@ -306,7 +309,7 @@ export class LabEqRateTableMemberSpreadsheetRowCellCommandExecuter extends RowCe
   }
 
   public queryClipboardPasteInsert(state: CommandState | undefined, arg?: any): boolean {
-    const allow = false
+    const allow = false;
     if (state) {
       state.isDisabled = !allow;
     }
@@ -314,11 +317,13 @@ export class LabEqRateTableMemberSpreadsheetRowCellCommandExecuter extends RowCe
     return allow;
   }
 
-
-  public checkAndPasteValueToCell(laborRateTable: LabEqRateTable, entryOrString: SpreadsheetClipboardCell | string): boolean {
+  public checkAndPasteValueToCell(
+    laborRateTable: LabEqRateTable,
+    entryOrString: SpreadsheetClipboardCell | string
+  ): boolean {
     const selection = this.viewState.getSelection();
     const row = this.viewState.getRowAtIndex(selection.ranges[0].row1);
-    const entity = ViewRow.isDataItemRow(row) ? row.dataItem as LabEqRateTableMemberRow : undefined;
+    const entity = ViewRow.isDataItemRow(row) ? (row.dataItem as LabEqRateTableMemberRow) : undefined;
     const columnInfo = this.viewState.columns[selection.ranges[0].column1];
     let entry: SpreadsheetClipboardCell;
 
@@ -393,7 +398,6 @@ export class LabEqRateTableMemberSpreadsheetRowCellCommandExecuter extends RowCe
     return true;
   }
 
-
   public queryClipboardPaste(state: CommandState, arg?: any): boolean {
     // assume disabled
     if (state) {
@@ -423,9 +427,7 @@ export class LabEqRateTableMemberSpreadsheetRowCellCommandExecuter extends RowCe
       canPaste = this.canPasteCells(state, cells, row, col, selection);
     } else if (this.clipboard.containsRawText) {
       // For some reason, FireFox may have undef row
-      if (
-        selection.isSingleCell &&
-        ViewRow.isDataItemRow(row)) {
+      if (selection.isSingleCell && ViewRow.isDataItemRow(row)) {
         canPaste = this.canPasteRawTextClipboardValue(this.clipboard.clipboardRawTextEntry, col, row, laEqRateTable);
       }
     }
@@ -437,7 +439,13 @@ export class LabEqRateTableMemberSpreadsheetRowCellCommandExecuter extends RowCe
     return canPaste;
   }
 
-  public canPasteCells(state: CommandState, cells: SpreadsheetClipboardCell[], row: ViewRow, col: ColumnInfo, selection: ViewSelection): boolean {
+  public canPasteCells(
+    state: CommandState,
+    cells: SpreadsheetClipboardCell[],
+    row: ViewRow,
+    col: ColumnInfo,
+    selection: ViewSelection
+  ): boolean {
     const vrm = this.viewState.viewRecManager as LabEqRateTableViewRecManager;
     const laEqRateTable = vrm.viewRecParent as LabEqRateTable;
 
@@ -473,7 +481,12 @@ export class LabEqRateTableMemberSpreadsheetRowCellCommandExecuter extends RowCe
     }
   }
 
-  public canPasteRawTextClipboardValue(text: string, column: ColumnInfo, row: ViewRow, laborRateTable: LabEqRateTable): boolean {
+  public canPasteRawTextClipboardValue(
+    text: string,
+    column: ColumnInfo,
+    row: ViewRow,
+    laborRateTable: LabEqRateTable
+  ): boolean {
     let canPaste = false;
 
     if (row.dataItem instanceof LabEqRateTableMemberRow) {
@@ -492,5 +505,4 @@ export class LabEqRateTableMemberSpreadsheetRowCellCommandExecuter extends RowCe
 
     return canPaste;
   }
-
 }

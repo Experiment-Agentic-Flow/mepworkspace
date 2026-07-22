@@ -1,5 +1,5 @@
-import { ViewInfo } from "./view-info";
-import { ViewColumnInfo } from "./view-column-info";
+import { ViewInfo } from './view-info';
+import { ViewColumnInfo } from './view-column-info';
 import { ColumnInfo } from '@hcworkspace/ecui/utils-common-model';
 import { FieldInfo } from '@hcworkspace/ecui/utils-common-model';
 
@@ -11,7 +11,6 @@ interface ViewState {
   setFrozenColumnCount: (count: number) => void;
   getFrozenColumnCount: () => number;
 }
-
 
 // this manages column state in response to user interactions.  So any commands that operate on columns should go through this to update the view info
 export class ViewStateColumns {
@@ -56,7 +55,7 @@ export class ViewStateColumns {
   public insertedColumns(fieldInfos: FieldInfo[], insertedAtIndex: number) {
     let index = insertedAtIndex;
 
-    fieldInfos.forEach(fieldInfo => {
+    fieldInfos.forEach((fieldInfo) => {
       const vci = new ViewColumnInfo(fieldInfo.fieldName, fieldInfo.fieldDisplayName, fieldInfo.dataType);
       Object.assign(vci, fieldInfo);
 
@@ -116,7 +115,7 @@ export class ViewStateColumns {
     // create an array of indexes that are in the correct range
     columnIndexes.forEach((index) => {
       if (index >= 0 && index < this.columns.length) {
-        hideIndexes.push(index)
+        hideIndexes.push(index);
       }
     });
 
@@ -124,7 +123,7 @@ export class ViewStateColumns {
       // move selection off of the column we are about to hide (put it one to the right)
       const lastHiddenIndex = hideIndexes[hideIndexes.length - 1];
       newSelectedColumnIndex = lastHiddenIndex < this.columns.length ? lastHiddenIndex + 1 : lastHiddenIndex;
-      hideIndexes.forEach(index => this.columns[index].hidden = true);
+      hideIndexes.forEach((index) => (this.columns[index].hidden = true));
 
       this.viewState.columnsChanged(true);
     }
@@ -179,7 +178,7 @@ export class ViewStateColumns {
       const lastShownIndex = validIndexes[validIndexes.length - 1];
       newSelectedColumnIndex = lastShownIndex;
 
-      validIndexes.forEach(index => this.columns[index].hidden = false);
+      validIndexes.forEach((index) => (this.columns[index].hidden = false));
 
       this.viewState.columnsChanged(true);
     }
@@ -191,7 +190,7 @@ export class ViewStateColumns {
     const newColumns: ViewColumnInfo[] = [];
     const oldColumns = this.viewInfo.columns.slice(0);
     newColumnFieldNames.forEach((newColumnFieldName) => {
-      const columnOld = oldColumns.find(c => c.fieldName === newColumnFieldName);
+      const columnOld = oldColumns.find((c) => c.fieldName === newColumnFieldName);
       if (columnOld) {
         newColumns.push(columnOld);
         oldColumns.remove(columnOld);
@@ -214,14 +213,14 @@ export class ViewStateColumns {
 
   public setFrozenColumnByFieldName(fieldName: string) {
     if (this.columns) {
-      if (fieldName && ! this.columns.find(ci => ci.fieldName == fieldName)) {
-        fieldName = "";
+      if (fieldName && !this.columns.find((ci) => ci.fieldName == fieldName)) {
+        fieldName = '';
       }
 
-      if ( ! fieldName) {
+      if (!fieldName) {
         this.viewState.setFrozenColumnCount(0);
       } else {
-        const ci = this.columns.find(ci => ci.fieldName == fieldName);
+        const ci = this.columns.find((ci) => ci.fieldName == fieldName);
         const index = this.columns.indexOf(ci);
         this.viewState.setFrozenColumnCount(index + 1);
       }
@@ -240,9 +239,8 @@ export class ViewStateColumns {
   public getFrozenColumnFieldName(): string {
     let index = this.viewState.getFrozenColumnCount();
 
-    return index <= 0 ? "" : this.columns[index - 1].fieldName;
+    return index <= 0 ? '' : this.columns[index - 1].fieldName;
   }
-
 
   public getColumnIndexFromFieldName(fieldName: string): number {
     let colIndex = -1;
@@ -258,13 +256,12 @@ export class ViewStateColumns {
     return colIndex;
   }
 
-
   // trying to move complex logic out of the HTML and put some better error checking in
   public columnToLeftIsHidden(which: number | ColumnInfo): boolean {
     const columns = this.columns ?? [];
     let index = -1;
 
-    if (typeof which === "number") {
+    if (typeof which === 'number') {
       index = which;
     } else {
       const column = which as ColumnInfo;
@@ -286,7 +283,7 @@ export class ViewStateColumns {
     const columns = this.columns ?? [];
     let index = -1;
 
-    if (typeof which === "number") {
+    if (typeof which === 'number') {
       index = which;
     } else {
       const column = which as ColumnInfo;

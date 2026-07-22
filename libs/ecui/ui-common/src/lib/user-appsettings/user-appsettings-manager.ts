@@ -1,15 +1,15 @@
-import { Injectable } from "@angular/core";
-import { Observable, of } from "rxjs";
+import { Injectable } from '@angular/core';
+import { Observable, of } from 'rxjs';
 import { FieldPath } from '@hcworkspace/ecui/utils-common';
 import { UserAppDataViewModel, UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
 // this is wrapper for applicationSettingsFacade.userAppData$ that allows
 // you to read and write settings in a simple way without having to know about other settings
 // and not having to create a new UserAppDataViewModel with reasonable initialization
 // getSetting("costLibraryItemsAndAssembliesPanel", "show") ---> "assemblies"
-import { StateService } from "../application-services/state.service";
+import { StateService } from '../application-services/state.service';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class UserAppSettingManager {
   userAppData: UserAppDataViewModel;
@@ -32,7 +32,10 @@ export class UserAppSettingManager {
       if (!key1) {
         value = this.userAppData.value;
       } else {
-        value = FieldPath.getValueFromPropertyPath(this.userAppData.value, FieldPath.makeObjectPath(key1, key2, key3, key4));
+        value = FieldPath.getValueFromPropertyPath(
+          this.userAppData.value,
+          FieldPath.makeObjectPath(key1, key2, key3, key4)
+        );
       }
 
       return of(value);
@@ -40,7 +43,7 @@ export class UserAppSettingManager {
   }
 
   public getSettings(): Observable<UserDataModelValue> {
-    return this.getSettingByKeys("");
+    return this.getSettingByKeys('');
   }
 
   public setSettingByKeys(value: any, key1: string, key2?: string, key3?: string, key4?: string): void {
@@ -48,7 +51,7 @@ export class UserAppSettingManager {
       let obsv = this.getSettings();
       if (obsv) {
         // in case we never got the settings, get them now and then save back
-        this.getSettings().subscribe(unused => {
+        this.getSettings().subscribe((unused) => {
           this.setSettingByKeys2(value, key1, key2, key3, key4);
         });
       }

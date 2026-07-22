@@ -1,7 +1,7 @@
-import { SummaryCounters } from "./summary-counters.model";
+import { SummaryCounters } from './summary-counters.model';
 
 export interface DistributorSummary {
   lastRefreshedDateTimeUtc: string;
   lastCacheRefresh: Date;
-  summaryCounters: Array<SummaryCounters>; 
+  summaryCounters: Array<SummaryCounters>;
 }

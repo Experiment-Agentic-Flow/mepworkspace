@@ -36,11 +36,7 @@ describe('AllBomsGridConfig', () => {
   });
 
   it('should provide the right columns to BOM grid', () => {
-    const dataFields = [
-      'bomName',
-      'projectName',
-      'lastUpdatedDate'
-    ];
+    const dataFields = ['bomName', 'projectName', 'lastUpdatedDate'];
     const config = TestBed.inject(AllBomsGridConfig);
 
     expect(config.getGridColumns().length).toEqual(dataFields.length);

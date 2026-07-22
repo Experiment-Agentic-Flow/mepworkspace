@@ -34,9 +34,7 @@ export class ViewerShortcutsOverlayComponent implements OnDestroy {
   readonly showConnectedSelectionShortcuts = input<boolean>(false);
 
   readonly isOpen = signal(false);
-  readonly modifierKey = computed(() =>
-    navigator.platform?.toUpperCase().includes('MAC') ? '\u2318' : 'Ctrl'
-  );
+  readonly modifierKey = computed(() => (navigator.platform?.toUpperCase().includes('MAC') ? '\u2318' : 'Ctrl'));
 
   readonly bboxDimensionLabel = computed(() => {
     const box = this.overlayState.previewBoundingBox();

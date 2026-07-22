@@ -13,7 +13,7 @@
 }
 
 ::ng-deep #version-drawings-linked-grid {
-  & .dx-toolbar-before{
+  & .dx-toolbar-before {
     width: 100%;
   }
   & tr > td {
@@ -30,20 +30,20 @@
   & .dx-datagrid-borders .dx-datagrid-rowsview {
     border-width: 0px 1px 1px 1px;
     border-style: solid;
-    border-color: $col_neutral_gray_2;// #ddd;
+    border-color: $col_neutral_gray_2; // #ddd;
   }
   & .dx-row.dx-data-row:first-child {
     border-top: 0px;
   }
   & tr[data-auto-linked='true'] > td,
   & tr[data-auto-linked='true'] > td div.dx-template-wrapper {
-    background-color: #EDEAFF;
+    background-color: #edeaff;
   }
   & tr[data-auto-linked='true'] > td {
-    border-bottom: 1px solid #7C3AED;
+    border-bottom: 1px solid #7c3aed;
   }
 }
 
 #version-drawings-linked-grid-container {
-  height: calc(100% - 32px); 
+  height: calc(100% - 32px);
 }

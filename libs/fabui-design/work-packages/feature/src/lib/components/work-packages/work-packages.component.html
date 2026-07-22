@@ -94,10 +94,7 @@
   <div class="scrollable-content">
     <div class="main-content-wrapper">
       <!-- Main Content Area -->
-      <div
-        class="main-content"
-        [class.board-view]="viewMode() === 'board' && showWorkPackagesBoardView()"
-      >
+      <div class="main-content" [class.board-view]="viewMode() === 'board' && showWorkPackagesBoardView()">
         <!-- Table View (DevExtreme DataGrid) -->
         @if (viewMode() === 'table' && showWorkPackagesTableView()) {
           @if (isLoading() && workPackages().length === 0) {
@@ -184,12 +181,7 @@
 />
 
 <!-- Add Group Modal -->
-<fabui-modal
-  [visible]="showAddGroupModal()"
-  title="Add Group"
-  width="440px"
-  (closed)="onAddGroupCancel()"
->
+<fabui-modal [visible]="showAddGroupModal()" title="Add Group" width="440px" (closed)="onAddGroupCancel()">
   <modus-wc-text-input
     label="Group name"
     placeholder="Enter group name"
@@ -199,7 +191,12 @@
   ></modus-wc-text-input>
 
   <modus-wc-button footer variant="outlined" (buttonClick)="onAddGroupCancel()">Cancel</modus-wc-button>
-  <modus-wc-button footer variant="fill" color="primary" [disabled]="!addGroupNameDraft().trim()" (buttonClick)="onAddGroupConfirm()"
+  <modus-wc-button
+    footer
+    variant="fill"
+    color="primary"
+    [disabled]="!addGroupNameDraft().trim()"
+    (buttonClick)="onAddGroupConfirm()"
     >Add Group</modus-wc-button
   >
 </fabui-modal>

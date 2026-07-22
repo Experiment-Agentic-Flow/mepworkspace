@@ -11,5 +11,5 @@ export abstract class MeasurementsApi {
 
   abstract findInSummary(id: string): void;
 
-  abstract getMeasurementsByEstimateId(estimateId: string) : Observable<Measurement[]>;
+  abstract getMeasurementsByEstimateId(estimateId: string): Observable<Measurement[]>;
 }

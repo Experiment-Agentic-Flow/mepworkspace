@@ -4,24 +4,27 @@ import { EstimateItem } from '../../data/estimate-item';
 // WbsItem imported below); aliased to avoid a name clash.
 import { WbsItem as EstimateWbsItem } from '../../data/WbsItem';
 import {
-  EstimateItemService, MEPEstimateDto, MEPEstimateCustomPayload,
+  EstimateItemService,
+  MEPEstimateDto,
+  MEPEstimateCustomPayload,
   EstimateTotalsService,
-  EstimateService
+  EstimateService,
 } from '@hcworkspace/ecui/shared/estimates/data-access';
 import {
-  WbsItemDto, WbsItem,
+  WbsItemDto,
+  WbsItem,
   WbsHierarchy,
   WbsHierarchyDto,
-  WbsTypeClients, 
+  WbsTypeClients,
   WbsEstimateIntersectDto,
-  WbsLoadSaveService
+  WbsLoadSaveService,
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { EstimateItemHelper } from '../../components/estimate/helpers/EstimateItemHelper';
 import { ChangeMethod } from '@hcworkspace/ecui/utils-common-model';
-import { EstimateDataAccess } from "../../services/estimate-data-access";
-import { EstimateChangeNotifier } from "../../services/estimate-change-notifier.service";
-import { TotalsPageItem } from "../../data/totalspageitem";
-import { TotalsPageItemDto } from "../../data/totalspageitemdto";
+import { EstimateDataAccess } from '../../services/estimate-data-access';
+import { EstimateChangeNotifier } from '../../services/estimate-change-notifier.service';
+import { TotalsPageItem } from '../../data/totalspageitem';
+import { TotalsPageItemDto } from '../../data/totalspageitemdto';
 import { Estimate } from '../../data/estimate';
 import { EstimateItemDto } from '@hcworkspace/ecui/shared/estimates/model';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -30,7 +33,10 @@ import { TypeId } from '../../data/TypeId';
 
 class WtInfo {
   newId: string;
-  constructor(public readonly id: string, public readonly type: WbsTypeClients) {}
+  constructor(
+    public readonly id: string,
+    public readonly type: WbsTypeClients
+  ) {}
 }
 
 export class EstDataCloner {
@@ -44,10 +50,10 @@ export class EstDataCloner {
 
   // Old type.code:wbs.id to new pair map
   // If needed, include parent type code in key
-  private wtMap: {[key: string]: string} = {};
-  private wtOldNewMap: {[key: string]: string} = {};
-  private wbsOldNewMap: {[key: string]: string} = {};
-  private whOldNewMap: {[key: string]: string} = {};
+  private wtMap: { [key: string]: string } = {};
+  private wtOldNewMap: { [key: string]: string } = {};
+  private wbsOldNewMap: { [key: string]: string } = {};
+  private whOldNewMap: { [key: string]: string } = {};
   // Attributes/alternate
   private attrInfos: WtInfo[];
   private alterInfo: WtInfo;
@@ -56,7 +62,8 @@ export class EstDataCloner {
   private clonedEstWbsItemDtos: WbsItemDto[];
   private ecNotifier: EstimateChangeNotifier;
 
-  constructor(private readonly oldEst: MEPEstimateDto,
+  constructor(
+    private readonly oldEst: MEPEstimateDto,
     private readonly newMepEstimateDto: MEPEstimateDto,
     private readonly allWbsHierarchies: WbsHierarchy[],
     private readonly wbsEstimateIntersectDtos: WbsEstimateIntersectDto[],
@@ -67,22 +74,29 @@ export class EstDataCloner {
     private readonly estimateTotalsService: EstimateTotalsService,
     private readonly wbsLoadSave: WbsLoadSaveService,
     private readonly errorHandler: (error: HttpErrorResponse, typeId: TypeId) => void,
-    private readonly doneHandler: (success: boolean, updateMepEst: boolean) => void) {
+    private readonly doneHandler: (success: boolean, updateMepEst: boolean) => void
+  ) {
     const estimate = new Estimate(this.newMepEstimateDto.id);
     estimate.setMepEstimateDto(this.newMepEstimateDto);
     this.ecNotifier = new EstimateChangeNotifier();
-    this.estimateDataAccess = new EstimateDataAccess(estimate, this.esSvc, this.eiSvc, this.estimateTotalsService, this.wbsLoadSave, this.ecNotifier);
+    this.estimateDataAccess = new EstimateDataAccess(
+      estimate,
+      this.esSvc,
+      this.eiSvc,
+      this.estimateTotalsService,
+      this.wbsLoadSave,
+      this.ecNotifier
+    );
   }
 
   private getWtInfoById(id: string) {
     for (let wbsHierarchy of this.allWbsHierarchies) {
       const wbsType = wbsHierarchy.wbsTypes.find((wt) => wt.id == id);
-      if (wbsType)
-        return new WtInfo(wbsType.id, wbsHierarchy.wbsTypeClient)
+      if (wbsType) return new WtInfo(wbsType.id, wbsHierarchy.wbsTypeClient);
     }
 
-    return undefined;    
-  }  
+    return undefined;
+  }
 
   private parsePayload() {
     let payload = new MEPEstimateCustomPayload();
@@ -90,13 +104,13 @@ export class EstDataCloner {
       payload.loadFromString(this.oldEst.customPayload);
       if (payload.wbs.attributeWbsTypeIds) {
         this.attrInfos = [];
-        payload.wbs.attributeWbsTypeIds.forEach(id => {
+        payload.wbs.attributeWbsTypeIds.forEach((id) => {
           const wtInfo = this.getWtInfoById(id);
           if (wtInfo) {
             wtInfo.newId = this.wtOldNewMap[id];
             this.attrInfos.push(wtInfo);
           }
-        })
+        });
       }
 
       if (payload.wbs.alternateWbsTypeIds) {
@@ -122,7 +136,7 @@ export class EstDataCloner {
         const typeId = error.trackableChanges[0].typeIdOfRecord as TypeId;
         this.processError(error.error, typeId);
       }
-    });  
+    });
 
     // wbsLoadSave is a root singleton and these are BehaviorSubjects, so a subscribe
     // replays whatever failure value is currently held (e.g. from a prior failed clone).
@@ -139,30 +153,34 @@ export class EstDataCloner {
       }
     });
 
-    this.saveToServices(this.clonedEstWbsHierarchyDtos, this.clonedEstWbsItemDtos, wbsEstimateIntersectDtos, totalsPageItems, estimateItems);
+    this.saveToServices(
+      this.clonedEstWbsHierarchyDtos,
+      this.clonedEstWbsItemDtos,
+      wbsEstimateIntersectDtos,
+      totalsPageItems,
+      estimateItems
+    );
   }
 
-  private cloneEstimateItems(data: EstimateItemDto[]): EstimateItem[]  {
+  private cloneEstimateItems(data: EstimateItemDto[]): EstimateItem[] {
     const estimateItems: EstimateItem[] = [];
     EstimateItemHelper.parseEstimateItems(this.oldEst.id, data, estimateItems);
 
     if (this.clearQuantities) {
-      estimateItems.forEach(ei => {
+      estimateItems.forEach((ei) => {
         if (ei.takeoffQuantity) {
           const oldValue = ei.takeoffQuantity;
           ei.takeoffQuantity = 0;
-          ei.recalcOnFieldChange(EstimateItem.nameof("takeoffQuantity"), oldValue, ei.takeoffQuantity);
+          ei.recalcOnFieldChange(EstimateItem.nameof('takeoffQuantity'), oldValue, ei.takeoffQuantity);
         }
       });
     }
 
     // Cloned est WBS item DTOs (new ids + copied code/name) keyed by new id, so a remapped
     // assignment can be turned into a real WbsItem carrying the correct metadata.
-    const clonedWbsItemDtosById = new Map<string, WbsItemDto>(
-      this.clonedEstWbsItemDtos.map(dto => [dto.id, dto])
-    );
+    const clonedWbsItemDtosById = new Map<string, WbsItemDto>(this.clonedEstWbsItemDtos.map((dto) => [dto.id, dto]));
 
-    estimateItems.forEach(ei => {
+    estimateItems.forEach((ei) => {
       // ei is source estimate's, so replace
       ei.estimateId = this.newMepEstimateDto.id;
       ei.id = Guid.create().toString();
@@ -177,7 +195,7 @@ export class EstDataCloner {
       // - System WBS ids, and est-type ids when not cloning WBS, are copied verbatim.
       // toDto() later serialises wbsItemsByCode back into the workBreakDownIds DTO field.
       if (ei.workBreakDownIds) {
-        Object.keys(ei.workBreakDownIds).forEach(oldCode => {
+        Object.keys(ei.workBreakDownIds).forEach((oldCode) => {
           const oldId = ei.workBreakDownIds[oldCode];
           const key = `${oldCode}:${oldId}`;
 
@@ -187,7 +205,11 @@ export class EstDataCloner {
               const [newCode, newId] = this.wtMap[key].split(':');
               const clonedDto = clonedWbsItemDtosById.get(newId);
               ei.wbsItemsByCode[newCode] = new EstimateWbsItem(
-                this.newMepEstimateDto.id, newId, clonedDto?.code, clonedDto?.name);
+                this.newMepEstimateDto.id,
+                newId,
+                clonedDto?.code,
+                clonedDto?.name
+              );
             }
           } else {
             // System Wbs, or no WBS cloning: copy the id verbatim
@@ -210,7 +232,7 @@ export class EstDataCloner {
       this.estimateDataAccess.noUpdatesOnAdd = true;
       try {
         this.estimateDataAccess.batchAddBegin();
-        estimateItems.forEach(ei => {
+        estimateItems.forEach((ei) => {
           this.estimateDataAccess.addItem(ei.typeId, ei, ChangeMethod.Duplicate);
         });
       } finally {
@@ -229,8 +251,8 @@ export class EstDataCloner {
     const idsMap = {};
 
     if (totalsPageItemDtos.length) {
-      totalsPageItemDtos.forEach(totalsPageItemDto => {
-        const totalsPageItem = new TotalsPageItem("", "");
+      totalsPageItemDtos.forEach((totalsPageItemDto) => {
+        const totalsPageItem = new TotalsPageItem('', '');
         const newId = Guid.create().toString();
         const oldId = totalsPageItemDto.id;
 
@@ -246,7 +268,7 @@ export class EstDataCloner {
     }
 
     // fix up ids
-    totalsPageItems.forEach(tpi => {
+    totalsPageItems.forEach((tpi) => {
       const oldId = tpi.applyToMarkupsAndTotals[0];
       if (oldId) {
         const newId = idsMap[oldId];
@@ -258,7 +280,7 @@ export class EstDataCloner {
 
     return totalsPageItems;
   }
-  
+
   // Emits once the async save completes successfully; completes without emitting on
   // failure (the failure is surfaced through ecNotifier.itemsAddFailed$ -> processError).
   private updateTotalsPageItems(totalsPageItems: TotalsPageItem[]): Observable<void> {
@@ -268,7 +290,7 @@ export class EstDataCloner {
     return new Observable<void>((subscriber) => {
       try {
         this.estimateDataAccess.batchAddBegin();
-        totalsPageItems.forEach(totalsPageItem => {
+        totalsPageItems.forEach((totalsPageItem) => {
           this.estimateDataAccess.addItem(totalsPageItem.typeId, totalsPageItem, ChangeMethod.Duplicate);
         });
       } finally {
@@ -286,7 +308,7 @@ export class EstDataCloner {
   private cloneIntersects(source: WbsEstimateIntersectDto[]): WbsEstimateIntersectDto[] {
     const clones: WbsEstimateIntersectDto[] = [];
 
-    source.forEach(wei => {
+    source.forEach((wei) => {
       const clone = new WbsEstimateIntersectDto();
       Object.assign(clone, wei);
       clone.id = Guid.create().toString();
@@ -316,12 +338,12 @@ export class EstDataCloner {
 
   // Update cloned est w/ est WBS clones
   private updateEstClones(): boolean {
-    let estAttrs = this.attrInfos ? this.attrInfos.filter(wt => wt.type === WbsTypeClients.estimate) : [];
+    let estAttrs = this.attrInfos ? this.attrInfos.filter((wt) => wt.type === WbsTypeClients.estimate) : [];
     let hasEstAlter = this.alterInfo && this.alterInfo.type === WbsTypeClients.estimate;
 
     // Include est attrs/alter if true
     if (this.includeWbses) {
-      estAttrs = estAttrs.filter(wt => wt.newId !== undefined);
+      estAttrs = estAttrs.filter((wt) => wt.newId !== undefined);
       if (hasEstAlter) {
         hasEstAlter = hasEstAlter && this.alterInfo.newId !== undefined;
       }
@@ -333,8 +355,8 @@ export class EstDataCloner {
       payload.loadFromString(this.newMepEstimateDto.customPayload);
 
       if (estAttrs.length > 0) {
-        estAttrs.forEach(ea => {
-          payload.wbs.attributeWbsTypeIds.findAndRemove(id => id === ea.id);
+        estAttrs.forEach((ea) => {
+          payload.wbs.attributeWbsTypeIds.findAndRemove((id) => id === ea.id);
           if (this.includeWbses) {
             payload.wbs.attributeWbsTypeIds.push(ea.newId);
           }
@@ -350,22 +372,23 @@ export class EstDataCloner {
 
     return false;
   }
-  
+
   private setupWbsDtos() {
     this.clonedEstWbsHierarchyDtos = [];
     this.clonedEstWbsItemDtos = [];
     if (this.includeWbses) {
       for (let wbsHierarchy of this.allWbsHierarchies) {
         const wbsHierarchyDto = WbsHierarchy.toDto(wbsHierarchy);
-        const isThisEstClent = wbsHierarchyDto.wbsTypeClient === WbsTypeClients.estimate && wbsHierarchyDto.clientId === this.oldEst.id;
-        
+        const isThisEstClent =
+          wbsHierarchyDto.wbsTypeClient === WbsTypeClients.estimate && wbsHierarchyDto.clientId === this.oldEst.id;
+
         if (isThisEstClent) {
           const newWbsHierarchyId = Guid.create().toString();
           const oldWbsHierarchyId = wbsHierarchy.id;
-          this.whOldNewMap[oldWbsHierarchyId] = newWbsHierarchyId;        
+          this.whOldNewMap[oldWbsHierarchyId] = newWbsHierarchyId;
           wbsHierarchyDto.id = newWbsHierarchyId;
           wbsHierarchyDto.clientId = this.newMepEstimateDto.id;
-        
+
           for (let index = 0; index < wbsHierarchyDto.wbsTypes.length; ++index) {
             const newWbsTypeId = Guid.create().toString();
             const oldWbsTypeId = wbsHierarchy.wbsTypes[index].id;
@@ -424,9 +447,8 @@ export class EstDataCloner {
     totalsPageItems: TotalsPageItem[],
     estimateItems: EstimateItem[]
   ) {
-    const hierObs = (wbsHierarchyDtos.length
-      ? this.wbsLoadSave.batchAddWbsHierarchies(wbsHierarchyDtos)
-      : of([] as WbsHierarchyDto[])
+    const hierObs = (
+      wbsHierarchyDtos.length ? this.wbsLoadSave.batchAddWbsHierarchies(wbsHierarchyDtos) : of([] as WbsHierarchyDto[])
     ).pipe(catchError((err: HttpErrorResponse) => throwError(() => ({ error: err, typeId: TypeId.WbsHierarchy }))));
 
     hierObs
@@ -438,10 +460,9 @@ export class EstDataCloner {
               typeId: TypeId.WbsHierarchy,
             }));
           }
-          return (wbsItemDtos.length
-            ? this.wbsLoadSave.batchAddWbsItems(wbsItemDtos)
-            : of([] as WbsItemDto[])
-          ).pipe(catchError((err: HttpErrorResponse) => throwError(() => ({ error: err, typeId: TypeId.WbsItem }))));
+          return (wbsItemDtos.length ? this.wbsLoadSave.batchAddWbsItems(wbsItemDtos) : of([] as WbsItemDto[])).pipe(
+            catchError((err: HttpErrorResponse) => throwError(() => ({ error: err, typeId: TypeId.WbsItem })))
+          );
         }),
         concatMap((resultWbsItemDtos) => {
           if (resultWbsItemDtos.length !== wbsItemDtos.length) {
@@ -450,28 +471,30 @@ export class EstDataCloner {
               typeId: TypeId.WbsItem,
             }));
           }
-          return (wbsEstimateIntersectDtos.length
-            ? this.wbsLoadSave.addOrUpdateWbsEstimateIntersects(wbsEstimateIntersectDtos)
-            : of([] as WbsEstimateIntersectDto[])
-          ).pipe(catchError((err: HttpErrorResponse) => throwError(() => ({ error: err, typeId: TypeId.WbsEstimateIntersect }))));
+          return (
+            wbsEstimateIntersectDtos.length
+              ? this.wbsLoadSave.addOrUpdateWbsEstimateIntersects(wbsEstimateIntersectDtos)
+              : of([] as WbsEstimateIntersectDto[])
+          ).pipe(
+            catchError((err: HttpErrorResponse) =>
+              throwError(() => ({ error: err, typeId: TypeId.WbsEstimateIntersect }))
+            )
+          );
         }),
-        takeUntil(this.unsubscribe),
+        takeUntil(this.unsubscribe)
       )
       .subscribe({
         next: (resultWbsEstimateIntersectDtos) => {
           if (resultWbsEstimateIntersectDtos.length !== wbsEstimateIntersectDtos.length) {
             this.processError(
               new HttpErrorResponse({ status: 0, statusText: 'WBS intersect count mismatch' }),
-              TypeId.WbsEstimateIntersect,
+              TypeId.WbsEstimateIntersect
             );
             return;
           }
           // Wait for the estimate item/totals saves to actually complete before reporting
           // success, so a failure during those saves is not masked by an early doneDuplicate().
-          forkJoin([
-            this.updateTotalsPageItems(totalsPageItems),
-            this.updateEstimateItems(estimateItems),
-          ])
+          forkJoin([this.updateTotalsPageItems(totalsPageItems), this.updateEstimateItems(estimateItems)])
             .pipe(takeUntil(this.unsubscribe))
             .subscribe(() => this.doneDuplicate());
         },

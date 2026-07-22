@@ -4,13 +4,13 @@ import { filter, take } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class UserAppDataResolverService {
   constructor(private stateService: StateService) {}
 
   resolve() {
-    const success$ = this.stateService.isUserSettingsLoaded$.pipe(filter(loaded => loaded === true));
+    const success$ = this.stateService.isUserSettingsLoaded$.pipe(filter((loaded) => loaded === true));
     return success$.pipe(take(1));
   }
 }

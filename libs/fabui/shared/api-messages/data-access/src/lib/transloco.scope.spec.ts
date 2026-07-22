@@ -1,8 +1,4 @@
-import {
-  featureScopeFactory,
-  featureScopeName,
-  featureTranslationImporter,
-} from './transloco.scope';
+import { featureScopeFactory, featureScopeName, featureTranslationImporter } from './transloco.scope';
 
 describe('transloco.scope', () => {
   it('exposes feature scope metadata', () => {

@@ -1,8 +1,8 @@
-import { Injectable } from "@angular/core";
-import { Store } from "@ngrx/store";
-import { spinnerQuery } from "./spinner.selector";
-import { SpinnerState } from "./spinner.reducer";
-import { HideSpinner, ShowSpinner } from "./spinner.actions";
+import { Injectable } from '@angular/core';
+import { Store } from '@ngrx/store';
+import { spinnerQuery } from './spinner.selector';
+import { SpinnerState } from './spinner.reducer';
+import { HideSpinner, ShowSpinner } from './spinner.actions';
 
 @Injectable({
   providedIn: 'root',

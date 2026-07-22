@@ -37,14 +37,14 @@ export class DistributorsGridColumnDefinition {
       customCellTemplate: {
         templateName: 'emailAddressesTemplate',
         component: EmailAddressesCellTemplateComponent,
-      }
+      },
     });
   }
 
   get vendorCode(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'erpVendorCode',
-      caption: this.translocoService.translate('distributorManagement.distributorsGrid.vendorCode')
+      caption: this.translocoService.translate('distributorManagement.distributorsGrid.vendorCode'),
     });
   }
 
@@ -70,11 +70,11 @@ export class DistributorsGridColumnDefinition {
 
   get actions(): MEPColumnOptions {
     return createColumnOptions({
-      dataField:'actions',
+      dataField: 'actions',
       customCellTemplate: {
         templateName: 'actionsTemplate',
         component: DistributorActionsCellTemplateComponent,
-      }
+      },
     });
   }
 }

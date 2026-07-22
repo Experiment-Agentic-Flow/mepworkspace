@@ -5,7 +5,7 @@ import { PopupConfig } from '@hcworkspace/vendorweb3d/shared/model';
   selector: 'mep-base-popup',
   templateUrl: './base-popup.component.html',
   styleUrl: './base-popup.component.scss',
-  standalone: false
+  standalone: false,
 })
 export class BasePopupComponent {
   @Input() visible: boolean = false;

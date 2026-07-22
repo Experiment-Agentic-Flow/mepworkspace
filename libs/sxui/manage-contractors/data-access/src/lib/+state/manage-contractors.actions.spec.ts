@@ -36,9 +36,7 @@ describe('Manage Contractors Actions', () => {
   });
 
   it('should return all relationships action', () => {
-    expect(ManageContractorsActions.loadAllRelationships.type).toEqual(
-      '[ManageContractors/API] Get All Relationships'
-    );
+    expect(ManageContractorsActions.loadAllRelationships.type).toEqual('[ManageContractors/API] Get All Relationships');
   });
   it('should return all relationships success action', () => {
     expect(ManageContractorsActions.loadAllRelationshipsSuccess.type).toEqual(
@@ -96,9 +94,7 @@ describe('Manage Contractors Actions', () => {
     );
   });
   it('should return load price columns action', () => {
-    expect(ManageContractorsActions.loadPriceColumns.type).toEqual(
-      '[DistributorFiles/API] Get Price Columns'
-    );
+    expect(ManageContractorsActions.loadPriceColumns.type).toEqual('[DistributorFiles/API] Get Price Columns');
   });
   it('should return load price columns success action', () => {
     expect(ManageContractorsActions.loadPriceColumnsSuccess.type).toEqual(

@@ -25,7 +25,6 @@ export class AssemblyEffects {
   private runBuilderService = inject(RunBuilderService);
   private viewerIntegration = inject(ViewerIntegrationService);
 
-
   // ============================================
   // LOAD ASSEMBLY DATA
   // ============================================
@@ -400,10 +399,14 @@ export class AssemblyEffects {
       switchMap((action) => {
         try {
           const vdcDue = action.request.vdcDueDate
-            ? (action.request.vdcDueDate instanceof Date ? action.request.vdcDueDate : new Date(action.request.vdcDueDate))
+            ? action.request.vdcDueDate instanceof Date
+              ? action.request.vdcDueDate
+              : new Date(action.request.vdcDueDate)
             : undefined;
           const fabStart = action.request.fabricationStartDate
-            ? (action.request.fabricationStartDate instanceof Date ? action.request.fabricationStartDate : new Date(action.request.fabricationStartDate))
+            ? action.request.fabricationStartDate instanceof Date
+              ? action.request.fabricationStartDate
+              : new Date(action.request.fabricationStartDate)
             : undefined;
 
           const wp: IFabItem = {
@@ -452,14 +455,16 @@ export class AssemblyEffects {
           if (action.request.tags !== undefined) updates.tags = action.request.tags;
           if (action.request.materials !== undefined) updates.materials = action.request.materials;
           if (action.request.vdcDueDate !== undefined) {
-            updates.vdcDueDate = action.request.vdcDueDate instanceof Date
-              ? action.request.vdcDueDate
-              : new Date(action.request.vdcDueDate);
+            updates.vdcDueDate =
+              action.request.vdcDueDate instanceof Date
+                ? action.request.vdcDueDate
+                : new Date(action.request.vdcDueDate);
           }
           if (action.request.fabricationStartDate !== undefined) {
-            updates.fabricationStartDate = action.request.fabricationStartDate instanceof Date
-              ? action.request.fabricationStartDate
-              : new Date(action.request.fabricationStartDate);
+            updates.fabricationStartDate =
+              action.request.fabricationStartDate instanceof Date
+                ? action.request.fabricationStartDate
+                : new Date(action.request.fabricationStartDate);
           }
           if (action.request.status !== undefined) {
             updates.fabDataWorkPackage = { status: action.request.status };

@@ -1,7 +1,11 @@
 import { signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
-import { BulkEditApplyService, BulkEditFacade, BulkEditFilterProviderService } from '@hcworkspace/electricaldomain/bulkedit/data-access';
+import {
+  BulkEditApplyService,
+  BulkEditFacade,
+  BulkEditFilterProviderService,
+} from '@hcworkspace/electricaldomain/bulkedit/data-access';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { BehaviorSubject, EMPTY } from 'rxjs';
 import { BulkEditDistributionBoardComponent } from './bulkedit-distributionboard.component';
@@ -159,6 +163,23 @@ describe('BulkEditDistributionBoardComponent', () => {
         }),
       ]);
     });
+
+    it('should map numberOfWays from noOfWays', () => {
+      // Arrange
+      bulkDistributionBoardsSignal.set([createDistributionBoard({ noOfWays: 42 })] as any);
+      createComponent();
+
+      // Act
+      const result = component.gridDataSource();
+
+      // Assert
+      expect(result).toEqual([
+        expect.objectContaining({
+          id: 'db-1',
+          numberOfWays: 42,
+        }),
+      ]);
+    });
   });
 
   describe('onEditorPreparing', () => {
@@ -313,8 +334,12 @@ describe('BulkEditDistributionBoardComponent', () => {
       component['onRowUpdating'](event);
 
       // Assert
-      expect(bulkEditFacadeMock.updateBulkDistributionBoardRow).toHaveBeenNthCalledWith(1, 'db-1', { connectionType: 2 });
-      expect(bulkEditFacadeMock.updateBulkDistributionBoardRow).toHaveBeenNthCalledWith(2, 'db-2', { connectionType: 2 });
+      expect(bulkEditFacadeMock.updateBulkDistributionBoardRow).toHaveBeenNthCalledWith(1, 'db-1', {
+        connectionType: 2,
+      });
+      expect(bulkEditFacadeMock.updateBulkDistributionBoardRow).toHaveBeenNthCalledWith(2, 'db-2', {
+        connectionType: 2,
+      });
       expect(bulkEditFacadeMock.batchUpdateDistributionBoards).toHaveBeenCalledWith(
         'proj-1',
         [
@@ -322,6 +347,59 @@ describe('BulkEditDistributionBoardComponent', () => {
           expect.objectContaining({ id: 'db-2', connectionType: 1 }),
         ],
         { connectionType: 2 }
+      );
+    });
+
+    it('should update current row and dispatch batch update patch with noOfWays for numberOfWays edit', () => {
+      // Arrange
+      bulkDistributionBoardsSignal.set([createDistributionBoard({ noOfWays: 12 })] as any);
+      createComponent();
+
+      const event = {
+        key: 'db-1',
+        newData: { numberOfWays: 24 },
+      } as any;
+
+      // Act
+      component['onRowUpdating'](event);
+
+      // Assert
+      expect(bulkEditFacadeMock.updateBulkDistributionBoardRow).toHaveBeenCalledWith('db-1', { numberOfWays: 24 });
+      expect(bulkEditFacadeMock.batchUpdateDistributionBoards).toHaveBeenCalledWith(
+        'proj-1',
+        [expect.objectContaining({ id: 'db-1', noOfWays: 12 })],
+        { noOfWays: 24 }
+      );
+    });
+
+    it('should propagate numberOfWays multi edit to selected rows and dispatch one batch update', () => {
+      // Arrange
+      bulkDistributionBoardsSignal.set([
+        createDistributionBoard({ id: 'db-1', noOfWays: 8 }),
+        createDistributionBoard({ id: 'db-2', noOfWays: 16, name: 'DB 2' }),
+      ] as any);
+      createComponent();
+      component.selectedRowKeys.set(['db-1', 'db-2']);
+
+      const event = {
+        key: 'db-1',
+        newData: { numberOfWays: 20 },
+      } as any;
+
+      // Act
+      component['onRowUpdating'](event);
+
+      // Assert
+      expect(bulkEditFacadeMock.updateBulkDistributionBoardRow).toHaveBeenNthCalledWith(1, 'db-1', {
+        numberOfWays: 20,
+      });
+      expect(bulkEditFacadeMock.updateBulkDistributionBoardRow).toHaveBeenNthCalledWith(2, 'db-2', {
+        numberOfWays: 20,
+      });
+      expect(bulkEditFacadeMock.batchUpdateDistributionBoards).toHaveBeenCalledWith(
+        'proj-1',
+        [expect.objectContaining({ id: 'db-1', noOfWays: 8 }), expect.objectContaining({ id: 'db-2', noOfWays: 16 })],
+        { noOfWays: 20 }
       );
     });
   });

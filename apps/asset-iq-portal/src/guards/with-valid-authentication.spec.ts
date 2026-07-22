@@ -9,7 +9,7 @@ describe('canActivateWithValidAuthentication', () => {
   let mockFacade: jest.Mocked<any>;
   let mockRouter: jest.Mocked<any>;
   let validAuthentication$: BehaviorSubject<boolean>;
-  
+
   // Create a dummy UrlTree object to verify redirection
   const mockUrlTree = {} as UrlTree;
 
@@ -36,9 +36,9 @@ describe('canActivateWithValidAuthentication', () => {
   it('should allow activation and trigger login when authentication is valid', (done) => {
     validAuthentication$.next(true);
 
-    const guardObservable = TestBed.runInInjectionContext(() => 
-    canActivateWithValidAuthentication({} as any, {} as any)
-  ) as Observable<boolean | UrlTree>;
+    const guardObservable = TestBed.runInInjectionContext(() =>
+      canActivateWithValidAuthentication({} as any, {} as any)
+    ) as Observable<boolean | UrlTree>;
 
     guardObservable.subscribe((result) => {
       // Assertions
@@ -52,10 +52,9 @@ describe('canActivateWithValidAuthentication', () => {
   it('should redirect to Transition route when authentication is invalid', (done) => {
     validAuthentication$.next(false);
 
-   const guardObservable = TestBed.runInInjectionContext(() => 
-    canActivateWithValidAuthentication({} as any, {} as any)
-  ) as Observable<boolean | UrlTree>;
-
+    const guardObservable = TestBed.runInInjectionContext(() =>
+      canActivateWithValidAuthentication({} as any, {} as any)
+    ) as Observable<boolean | UrlTree>;
 
     guardObservable.subscribe((result) => {
       // Assertions

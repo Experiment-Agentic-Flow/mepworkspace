@@ -10,25 +10,33 @@ import * as CompanySetupActions from './company-setup.actions';
 import { fakeAsync, tick } from '@angular/core/testing';
 import { hot } from 'jest-marbles';
 import { ImportStatus } from '../../models/import-status.enum';
+import { Logger } from '@hcworkspace/shared/utilities/logger';
 
 describe('CompanySetupEffects', () => {
   let actions$: Observable<Action>;
   let effects: CompanySetupEffects;
   let companySetupService: jest.Mocked<CompanySetupService>;
+  let logger: jest.Mocked<Logger>;
 
   beforeEach(() => {
-    const companySetupServiceSpy = { 'importCostLibraryCompanyDataAndCheckStatus': jest.fn(), 'importUnitsCompanyDataAndCheckStatus': jest.fn() };
+    const companySetupServiceSpy = {
+      importCostLibraryCompanyDataAndCheckStatus: jest.fn(),
+      importUnitsCompanyDataAndCheckStatus: jest.fn(),
+    };
+    const loggerSpy = { error: jest.fn() };
 
     TestBed.configureTestingModule({
       providers: [
         CompanySetupEffects,
         provideMockActions(() => actions$),
         { provide: CompanySetupService, useValue: companySetupServiceSpy },
+        { provide: Logger, useValue: loggerSpy },
       ],
     });
 
     effects = TestBed.inject(CompanySetupEffects);
     companySetupService = TestBed.inject(CompanySetupService) as jest.Mocked<CompanySetupService>;
+    logger = TestBed.inject(Logger) as jest.Mocked<Logger>;
   });
 
   describe('startImportOnLoadLicenseSuccess$', () => {
@@ -71,7 +79,7 @@ describe('CompanySetupEffects', () => {
 
       const expected = hot('-(bc)', {
         b: CompanySetupActions.costLibraryImportCompleted(),
-        c: CompanySetupActions.pollUnitsStatus()
+        c: CompanySetupActions.pollUnitsStatus(),
       });
 
       expect(effects.startImport$).toBeObservable(expected);
@@ -85,7 +93,7 @@ describe('CompanySetupEffects', () => {
 
       const expected = hot('-(bc)', {
         b: CompanySetupActions.pollCostLibraryStatus(),
-        c: CompanySetupActions.unitsImportCompleted()
+        c: CompanySetupActions.unitsImportCompleted(),
       });
 
       expect(effects.startImport$).toBeObservable(expected);
@@ -99,21 +107,25 @@ describe('CompanySetupEffects', () => {
 
       const expected = hot('-(bc)', {
         b: CompanySetupActions.pollCostLibraryStatus(),
-        c: CompanySetupActions.pollUnitsStatus()
+        c: CompanySetupActions.pollUnitsStatus(),
       });
 
       expect(effects.startImport$).toBeObservable(expected);
     });
 
-    it('should dispatch importCompleted and call both services when cost library throws an error', () => {
-      companySetupService.importCostLibraryCompanyDataAndCheckStatus.mockReturnValue(throwError(() => new Error('Network error')));
+    it('should dispatch importCompleted, log the error and call both services when cost library throws an error', () => {
+      const error = new Error('Network error');
+      companySetupService.importCostLibraryCompanyDataAndCheckStatus.mockReturnValue(throwError(() => error));
       companySetupService.importUnitsCompanyDataAndCheckStatus.mockReturnValue(of(ImportStatus.IN_PROGRESS));
 
-      actions$ = hot('-a', { a: CompanySetupActions.importInProgress() });
+      actions$ = of(CompanySetupActions.importInProgress());
 
-      const expected = hot('-a', { a: CompanySetupActions.importCompleted() });
+      const dispatchedActions: any[] = [];
+      effects.startImport$.subscribe((action) => dispatchedActions.push(action));
 
-      expect(effects.startImport$).toBeObservable(expected);
+      expect(dispatchedActions).toEqual([CompanySetupActions.importCompleted()]);
+      expect(companySetupService.importUnitsCompanyDataAndCheckStatus).toHaveBeenCalledTimes(1);
+      expect(logger.error).toHaveBeenCalledWith('Company setup import failed', error);
     });
   });
 
@@ -124,7 +136,7 @@ describe('CompanySetupEffects', () => {
       actions$ = of(CompanySetupActions.pollCostLibraryStatus());
 
       const dispatchedActions: any[] = [];
-      effects.pollImportStatusCostLibrary$.subscribe(action => dispatchedActions.push(action));
+      effects.pollImportStatusCostLibrary$.subscribe((action) => dispatchedActions.push(action));
 
       tick(0);
 
@@ -136,12 +148,14 @@ describe('CompanySetupEffects', () => {
     }));
 
     it('should dispatch pollImportStatus then costLibraryImportCompleted when status changes from IN_PROGRESS to COMPLETED', fakeAsync(() => {
-      companySetupService.importCostLibraryCompanyDataAndCheckStatus.mockReturnValueOnce(of(ImportStatus.IN_PROGRESS)).mockReturnValueOnce(of(ImportStatus.COMPLETED));
+      companySetupService.importCostLibraryCompanyDataAndCheckStatus
+        .mockReturnValueOnce(of(ImportStatus.IN_PROGRESS))
+        .mockReturnValueOnce(of(ImportStatus.COMPLETED));
 
       actions$ = of(CompanySetupActions.pollCostLibraryStatus());
 
       const dispatchedActions: any[] = [];
-      effects.pollImportStatusCostLibrary$.subscribe(action => dispatchedActions.push(action));
+      effects.pollImportStatusCostLibrary$.subscribe((action) => dispatchedActions.push(action));
 
       tick(0);
       expect(dispatchedActions[0]).toEqual(CompanySetupActions.pollImportStatus());
@@ -154,6 +168,23 @@ describe('CompanySetupEffects', () => {
 
       flush();
     }));
+
+    it('should dispatch costLibraryImportCompleted and log the error when polling throws', fakeAsync(() => {
+      const error = new Error('Network error');
+      companySetupService.importCostLibraryCompanyDataAndCheckStatus.mockReturnValue(throwError(() => error));
+
+      actions$ = of(CompanySetupActions.pollCostLibraryStatus());
+
+      const dispatchedActions: any[] = [];
+      effects.pollImportStatusCostLibrary$.subscribe((action) => dispatchedActions.push(action));
+
+      tick(0);
+
+      expect(dispatchedActions).toEqual([CompanySetupActions.costLibraryImportCompleted()]);
+      expect(logger.error).toHaveBeenCalledWith('Cost library import status polling failed', error);
+
+      flush();
+    }));
   });
 
   describe('pollImportStatusUnits$', () => {
@@ -163,7 +194,7 @@ describe('CompanySetupEffects', () => {
       actions$ = of(CompanySetupActions.pollUnitsStatus());
 
       const dispatchedActions: any[] = [];
-      effects.pollImportStatusUnits$.subscribe(action => dispatchedActions.push(action));
+      effects.pollImportStatusUnits$.subscribe((action) => dispatchedActions.push(action));
 
       tick(0);
 
@@ -175,12 +206,14 @@ describe('CompanySetupEffects', () => {
     }));
 
     it('should dispatch pollImportStatus then unitsImportCompleted when status changes from IN_PROGRESS to COMPLETED', fakeAsync(() => {
-      companySetupService.importUnitsCompanyDataAndCheckStatus.mockReturnValueOnce(of(ImportStatus.IN_PROGRESS)).mockReturnValueOnce(of(ImportStatus.COMPLETED));
+      companySetupService.importUnitsCompanyDataAndCheckStatus
+        .mockReturnValueOnce(of(ImportStatus.IN_PROGRESS))
+        .mockReturnValueOnce(of(ImportStatus.COMPLETED));
 
       actions$ = of(CompanySetupActions.pollUnitsStatus());
 
       const dispatchedActions: any[] = [];
-      effects.pollImportStatusUnits$.subscribe(action => dispatchedActions.push(action));
+      effects.pollImportStatusUnits$.subscribe((action) => dispatchedActions.push(action));
 
       tick(0);
       expect(dispatchedActions[0]).toEqual(CompanySetupActions.pollImportStatus());
@@ -193,6 +226,23 @@ describe('CompanySetupEffects', () => {
 
       flush();
     }));
+
+    it('should dispatch unitsImportCompleted and log the error when polling throws', fakeAsync(() => {
+      const error = new Error('Network error');
+      companySetupService.importUnitsCompanyDataAndCheckStatus.mockReturnValue(throwError(() => error));
+
+      actions$ = of(CompanySetupActions.pollUnitsStatus());
+
+      const dispatchedActions: any[] = [];
+      effects.pollImportStatusUnits$.subscribe((action) => dispatchedActions.push(action));
+
+      tick(0);
+
+      expect(dispatchedActions).toEqual([CompanySetupActions.unitsImportCompleted()]);
+      expect(logger.error).toHaveBeenCalledWith('Units import status polling failed', error);
+
+      flush();
+    }));
   });
 
   describe('timeoutImport$', () => {
@@ -200,7 +250,7 @@ describe('CompanySetupEffects', () => {
       const dispatchedActions: Action[] = [];
 
       actions$ = of(CompanySetupActions.pollCostLibraryStatus());
-      effects.timeoutImport$.subscribe(action => dispatchedActions.push(action));
+      effects.timeoutImport$.subscribe((action) => dispatchedActions.push(action));
 
       tick(121000);
 
@@ -216,12 +266,10 @@ describe('CompanySetupEffects', () => {
 
       actions$ = concat(
         of(CompanySetupActions.pollCostLibraryStatus()),
-        timer(50000).pipe(
-          map(() => CompanySetupActions.importCompleted())
-        )
+        timer(50000).pipe(map(() => CompanySetupActions.importCompleted()))
       );
 
-      effects.timeoutImport$.subscribe(action => dispatchedActions.push(action));
+      effects.timeoutImport$.subscribe((action) => dispatchedActions.push(action));
 
       tick(60000);
 

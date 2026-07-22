@@ -31,12 +31,11 @@ describe('UploadStatusIconPipe', () => {
   it('should return correct icon for "Denied"', () => {
     expect(pipe.transform(UploadStatus.Failed)).toBe('/assets/images/icons/error-filled-icon.svg');
   });
-  
+
   it('should return correct icon for "Cancelled"', () => {
     expect(pipe.transform(UploadStatus.Cancelled)).toBe('/assets/images/icons/cancelled-icon.svg');
   });
 
-  
   it('should return correct icon for "Paused"', () => {
     expect(pipe.transform(UploadStatus.Paused)).toBe('/assets/images/icons/paused-icon.svg');
   });

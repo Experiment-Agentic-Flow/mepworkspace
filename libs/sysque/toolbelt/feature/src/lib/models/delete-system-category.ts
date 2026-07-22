@@ -1,3 +1,3 @@
-export class DeleteSystemCategory{
-    msgSystemCategorymName: string;
-;}
+export class DeleteSystemCategory {
+  msgSystemCategorymName: string;
+}

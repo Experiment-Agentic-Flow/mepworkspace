@@ -16,11 +16,9 @@ describe('SysqueLocationOptionsLineComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [SysqueLocationOptionsLineComponent, MockComponent(DxTextBoxComponent)],
-      imports: [ CommonModule],
-      schemas: [ CUSTOM_ELEMENTS_SCHEMA ],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      imports: [CommonModule],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 

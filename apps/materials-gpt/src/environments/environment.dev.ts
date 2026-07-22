@@ -29,6 +29,6 @@ export const environment: IEnvironment = {
   },
   agentChatFeatures: {
     chatEnv: 'development',
-    chatAgentId: '26b4d671-9151-4a6d-953b-160a379bfb2d'
+    chatAgentId: '26b4d671-9151-4a6d-953b-160a379bfb2d',
   },
 };

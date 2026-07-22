@@ -13,14 +13,14 @@ export const meta: ComponentMeta = {
     'Filter sections must be expandable/collapsible via keyboard',
     'Select all/deselect all per section needs accessible label',
     'Applied filter chips must be removable via keyboard',
-    'Apply/Cancel buttons must indicate pending state'
+    'Apply/Cancel buttons must indicate pending state',
   ],
   analytics: [
     'filters_tab_viewed',
     'filters_applied',
     'filters_cleared',
     'filter_chip_removed',
-    'filter_section_searched'
+    'filter_section_searched',
   ],
-  relatedScenarios: ['VIEWER_3D_FILTER_PANEL_WORKFLOW_EXTRACTION.md']
+  relatedScenarios: ['VIEWER_3D_FILTER_PANEL_WORKFLOW_EXTRACTION.md'],
 };

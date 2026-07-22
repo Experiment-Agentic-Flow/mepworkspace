@@ -11,11 +11,8 @@ import {
   SnackbarService,
   TextInputLogic,
   TextInputLogicMode,
-} from "@hcworkspace/ecui/ui-common";
-import {
-  UnitSearchProvider,
-  SuggestionSelection,
-} from "@hcworkspace/ecui/ui-common";
+} from '@hcworkspace/ecui/ui-common';
+import { UnitSearchProvider, SuggestionSelection } from '@hcworkspace/ecui/ui-common';
 import { FocusHelper, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { ProjectService, ProjectDto } from '@hcworkspace/ecui/shared/projects/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -25,7 +22,7 @@ import { EstimateValidator } from './estimate-validator';
   selector: 'twineworkspace-create-estimate',
   templateUrl: './create-estimate.component.html',
   styleUrls: ['./create-estimate.component.css'],
-  standalone: false
+  standalone: false,
 })
 export class CreateEstimateComponent implements OnInit, OnDestroy {
   consts = {
@@ -154,15 +151,14 @@ export class CreateEstimateComponent implements OnInit, OnDestroy {
     return !this.name.hasValue || this.name.hasError || this.sizeLogic.hasError || this.unitLogic.hasError;
   }
 
-  private showSnackbar(message: string, messageType = SnackbarEntryMessageType.Success, actionType = SnackbarEntryActionType.None, data?: any) {
-    this.snackbarService.show(
-      'twineworkspace-create-estimate',
-      messageType,
-      message,
-      actionType,
-    );
+  private showSnackbar(
+    message: string,
+    messageType = SnackbarEntryMessageType.Success,
+    actionType = SnackbarEntryActionType.None,
+    data?: any
+  ) {
+    this.snackbarService.show('twineworkspace-create-estimate', messageType, message, actionType);
   }
-
 
   onOk() {
     // if the user changed the

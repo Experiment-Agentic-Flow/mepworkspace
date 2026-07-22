@@ -27,13 +27,11 @@ describe(CombineLikeItemsCommand.name, () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
-        TranslocoLocaleModule
+        TranslocoLocaleModule,
       ],
-      providers: [
-        { provide: UserAppSettingManager, useFactory: () => userAppSettingManagerStub },
-      ]
+      providers: [{ provide: UserAppSettingManager, useFactory: () => userAppSettingManagerStub }],
     }).compileComponents();
 
     userAppSettingManager = TestBed.inject(UserAppSettingManager);

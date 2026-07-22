@@ -1,21 +1,21 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit } from "@angular/core";
-import { debounceTime, map, Observable, startWith, Subject, takeUntil } from "rxjs";
-import { StateService } from "../../application-services/state.service";
-import { AbstractControl, FormArray, FormBuilder, FormGroup, ValidationErrors } from "@angular/forms";
-import { TranslocoService } from "@jsverse/transloco";
-import { IntegratedDistributorsTranslocoLoadService } from "../../services/integrated-distributors-transloco-load.service";
-import { DatePipe } from "@angular/common";
-import { FilterTypePipe } from "@hcworkspace/admin-assist-portal/shared/model";
-import { IntegratedDistributorsFilters } from "@hcworkspace/admin-assist-portal/app";
+import { Component, EventEmitter, Input, OnDestroy, OnInit } from '@angular/core';
+import { debounceTime, map, Observable, startWith, Subject, takeUntil } from 'rxjs';
+import { StateService } from '../../application-services/state.service';
+import { AbstractControl, FormArray, FormBuilder, FormGroup, ValidationErrors } from '@angular/forms';
+import { TranslocoService } from '@jsverse/transloco';
+import { IntegratedDistributorsTranslocoLoadService } from '../../services/integrated-distributors-transloco-load.service';
+import { DatePipe } from '@angular/common';
+import { FilterTypePipe } from '@hcworkspace/admin-assist-portal/shared/model';
+import { IntegratedDistributorsFilters } from '@hcworkspace/admin-assist-portal/app';
 
 @Component({
   selector: 'mep-filter-panel',
   templateUrl: './filter-panel.component.html',
   styleUrl: './filter-panel.component.scss',
-  standalone: false
+  standalone: false,
 })
 export class FilterPanelComponent implements OnInit, OnDestroy {
-  @Input() openModalEvent:EventEmitter<void> = new EventEmitter();
+  @Input() openModalEvent: EventEmitter<void> = new EventEmitter();
 
   private unsubscribe$ = new Subject<void>();
   readonly translationBaseSelector = 'integratedDistributors.filterPanel';
@@ -23,15 +23,16 @@ export class FilterPanelComponent implements OnInit, OnDestroy {
   filterForm: FormGroup;
   isOpen: boolean = false;
   filters: IntegratedDistributorsFilters | null = null;
-  filterOptions: { id: string, label: string }[] = [];
-  timeOptions: string[] = []
+  filterOptions: { id: string; label: string }[] = [];
+  timeOptions: string[] = [];
   activeFilters$: Observable<any[]>;
 
   get activeFilters() {
     return this.filterForm.get('activeFilters') as FormArray;
   }
 
-  constructor(private stateService: StateService,
+  constructor(
+    private stateService: StateService,
     private translocoService: TranslocoService,
     private formBuilder: FormBuilder,
     private filterTypePipe: FilterTypePipe,
@@ -39,7 +40,7 @@ export class FilterPanelComponent implements OnInit, OnDestroy {
     private integratedDistributorsTranslocoLoadService: IntegratedDistributorsTranslocoLoadService
   ) {
     this.filterForm = this.formBuilder.group({
-      activeFilters: this.formBuilder.array([])
+      activeFilters: this.formBuilder.array([]),
     });
 
     this.activeFilters$ = this.activeFilters.valueChanges.pipe(
@@ -50,16 +51,18 @@ export class FilterPanelComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.integratedDistributorsTranslocoLoadService.isTranslationLoaded$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-      this.setupFilterOptions();
-      this.setupTimeOptions();
-    });
+    this.integratedDistributorsTranslocoLoadService.isTranslationLoaded$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(() => {
+        this.setupFilterOptions();
+        this.setupTimeOptions();
+      });
 
     this.openModalEvent.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.isOpen = true;
     });
 
-    this.stateService.integratedDistributorsFilters$.pipe(takeUntil(this.unsubscribe$)).subscribe(filters => {
+    this.stateService.integratedDistributorsFilters$.pipe(takeUntil(this.unsubscribe$)).subscribe((filters) => {
       this.filters = filters;
       this.setFilters();
     });
@@ -71,12 +74,14 @@ export class FilterPanelComponent implements OnInit, OnDestroy {
   }
 
   setupFilterOptions() {
-    const keys = Object.keys(IntegratedDistributorsFilters.types).filter(key => key !== 'generalCompanyFilter');
+    const keys = Object.keys(IntegratedDistributorsFilters.types).filter((key) => key !== 'generalCompanyFilter');
 
-    this.filterOptions = keys.map(key => ({
-      id: key,
-      label: this.translocoService.translate(`integratedDistributors.grid.${key}`)
-    })).sort((a, b) => a.label.localeCompare(b.label));
+    this.filterOptions = keys
+      .map((key) => ({
+        id: key,
+        label: this.translocoService.translate(`integratedDistributors.grid.${key}`),
+      }))
+      .sort((a, b) => a.label.localeCompare(b.label));
   }
 
   setupTimeOptions() {
@@ -94,8 +99,9 @@ export class FilterPanelComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const keys = (Object.keys(this.filters) as Array<keyof IntegratedDistributorsFilters>)
-      .filter(key => key !== 'generalCompanyFilter' && this.filters![key] !== null);
+    const keys = (Object.keys(this.filters) as Array<keyof IntegratedDistributorsFilters>).filter(
+      (key) => key !== 'generalCompanyFilter' && this.filters![key] !== null
+    );
 
     keys.sort((a, b) => {
       const labelA = this.translocoService.translate(`integratedDistributors.grid.${a}`);
@@ -103,7 +109,7 @@ export class FilterPanelComponent implements OnInit, OnDestroy {
       return labelA.localeCompare(labelB);
     });
 
-    keys.forEach(key => {
+    keys.forEach((key) => {
       let filterValue = this.filters![key];
 
       if (this.filterTypePipe.transform(key) === 'date') {
@@ -113,14 +119,14 @@ export class FilterPanelComponent implements OnInit, OnDestroy {
           startDate: this.dateTimePipe.transform((filterValue as any).startDate, 'MMM dd, yyyy'),
           endDate: this.dateTimePipe.transform((filterValue as any).endDate, 'MMM dd, yyyy'),
           startTime: this.timeOptions.includes(startTime!) && this.timeOptions[0] != startTime ? startTime : null,
-          endTime: this.timeOptions.includes(endTime!) ? endTime : null
+          endTime: this.timeOptions.includes(endTime!) ? endTime : null,
         } as any;
       }
 
       this.activeFilters.push(
         this.formBuilder.group({
           id: [key],
-          value: [filterValue, [this.dateRangeValidator()]]
+          value: [filterValue, [this.dateRangeValidator()]],
         })
       );
     });
@@ -140,7 +146,7 @@ export class FilterPanelComponent implements OnInit, OnDestroy {
     this.addFilter();
     this.filters = {
       ...new IntegratedDistributorsFilters(),
-      generalCompanyFilter: this.filters?.generalCompanyFilter ?? null
+      generalCompanyFilter: this.filters?.generalCompanyFilter ?? null,
     };
     this.stateService.filterIntegratedDistributors(this.filters);
   }
@@ -151,18 +157,22 @@ export class FilterPanelComponent implements OnInit, OnDestroy {
     const newFilters = new IntegratedDistributorsFilters();
     newFilters.generalCompanyFilter = this.filters?.generalCompanyFilter ?? null;
 
-    this.activeFilters.controls.forEach(control => {
+    this.activeFilters.controls.forEach((control) => {
       const id = control.get('id')?.value as keyof IntegratedDistributorsFilters;
       const value = control.get('value')?.value;
 
       if (id && this.filterTypePipe.transform(id) === 'date') {
-        const startDatePart = value?.startDate ? new Date(value.startDate).toLocaleDateString('en-CA').split('T')[0] : new Date().toLocaleDateString('en-CA').split('T')[0];
-        const endDatePart = value?.endDate ? new Date(value.endDate).toLocaleDateString('en-CA').split('T')[0] : new Date().toLocaleDateString('en-CA').split('T')[0];
+        const startDatePart = value?.startDate
+          ? new Date(value.startDate).toLocaleDateString('en-CA').split('T')[0]
+          : new Date().toLocaleDateString('en-CA').split('T')[0];
+        const endDatePart = value?.endDate
+          ? new Date(value.endDate).toLocaleDateString('en-CA').split('T')[0]
+          : new Date().toLocaleDateString('en-CA').split('T')[0];
         const startTimePart = value?.startTime ?? '00:00';
         const endTimePart = value?.endTime ?? '23:59';
         (newFilters as any)[id] = {
           startDate: new Date(`${startDatePart}T${startTimePart}:00`),
-          endDate: new Date(`${endDatePart}T${endTimePart}:00`)
+          endDate: new Date(`${endDatePart}T${endTimePart}:00`),
         };
       } else {
         (newFilters as any)[id] = value;
@@ -176,7 +186,7 @@ export class FilterPanelComponent implements OnInit, OnDestroy {
   resetValue(index: number) {
     let newValue;
 
-    switch(this.filterTypePipe.transform(this.activeFilters.at(index).get('id')?.value)) {
+    switch (this.filterTypePipe.transform(this.activeFilters.at(index).get('id')?.value)) {
       case 'boolean':
         newValue = true;
         break;
@@ -195,8 +205,8 @@ export class FilterPanelComponent implements OnInit, OnDestroy {
   addFilter() {
     this.activeFilters.push(
       this.formBuilder.group({
-        id: [null as (keyof IntegratedDistributorsFilters | null)],
-        value: [null, [this.dateRangeValidator()]]
+        id: [null as keyof IntegratedDistributorsFilters | null],
+        value: [null, [this.dateRangeValidator()]],
       })
     );
   }

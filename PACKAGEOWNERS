@@ -45,7 +45,6 @@
     "@trimble-oss/moduswebcomponents":                 @@ConArtist,
     "@trimble-oss/moduswebcomponents-angular":         @@ConArtist,
     "@trimbleinc/modus-bootstrap":                     @@CoreDependenciesGroup,
-    "@trimble/fab-3d-viewer":                          @@Corsa,
     "altcha":                                          @@Fireflies,
     "angular-oauth2-oidc":                             @@Analytics,
     "angular-split":                                   @@PinkPanther @@Quantum @@Beethoven @@Willow @@Phoenix,

@@ -61,6 +61,5 @@ describe('ManualAlignKeyboardEventsHandler', () => {
 
       expect(registeredFn).toBe(removedFn);
     });
-
   });
 });

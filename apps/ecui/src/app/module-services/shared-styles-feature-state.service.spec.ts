@@ -4,21 +4,18 @@ import { EMPTY, of } from 'rxjs';
 import { SharedStylesFeatureStateService } from './shared-styles-feature-state.service';
 
 describe('SharedStylesFeatureStateService', () => {
-
   let estimatesFacadeStub: Partial<EstimatesFacade>;
 
   beforeEach(() => {
     estimatesFacadeStub = { selectedEstimate$: EMPTY };
     TestBed.configureTestingModule({
-      providers: [
-        SharedStylesFeatureStateService,
-        { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
-      ],
+      providers: [SharedStylesFeatureStateService, { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub }],
     });
   });
 
   describe('creation', () => {
-    it('should be created', () => { // COVERAGE_ONLY
+    it('should be created', () => {
+      // COVERAGE_ONLY
       const subject = TestBed.inject(SharedStylesFeatureStateService);
       expect(subject).toBeTruthy();
     });
@@ -47,5 +44,4 @@ describe('SharedStylesFeatureStateService', () => {
       expect(emitted).toBe(false);
     });
   });
-
 });

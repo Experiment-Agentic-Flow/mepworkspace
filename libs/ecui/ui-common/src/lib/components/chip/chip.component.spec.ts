@@ -15,7 +15,7 @@ describe(ChipComponent.name, () => {
   let comp: ChipComponent;
   let fixture: ComponentFixture<ChipComponent>;
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
         ChipComponent,
@@ -27,13 +27,11 @@ describe(ChipComponent.name, () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
-        TranslocoLocaleModule
+        TranslocoLocaleModule,
       ],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 
@@ -99,7 +97,8 @@ describe(ChipComponent.name, () => {
       setFilterItem();
     });
 
-    it('should call deselect on item (coverage trivial)', () => { // COVERAGE_ONLY
+    it('should call deselect on item (coverage trivial)', () => {
+      // COVERAGE_ONLY
       comp.item.deselect();
       fixture.detectChanges();
       expect(comp.item.deselect).toBeTruthy();
@@ -107,13 +106,14 @@ describe(ChipComponent.name, () => {
   });
 
   describe('edit', () => {
-    it('can enter edit flow (coverage only)', () => { // COVERAGE_ONLY
+    it('can enter edit flow (coverage only)', () => {
+      // COVERAGE_ONLY
       comp.onAllowEditingWhileAdding = undefined;
       comp.edit();
       const item = comp.item as InputChipItem;
       item.itemExists = () => true;
       item.textInput.value = 'change';
-      item.chipItemError = {code:'k'}
+      item.chipItemError = { code: 'k' };
       comp.items = [item];
       comp.onAllowEditingWhileAdding = undefined;
       comp.edit();
@@ -159,11 +159,11 @@ describe(ChipComponent.name, () => {
       fixture.detectChanges();
 
       const savedItems: ChipItem[] = [];
-      comp.onSave.subscribe(item => savedItems.push(item));
+      comp.onSave.subscribe((item) => savedItems.push(item));
 
       const t1 = comp.item as InputChipItem;
       t1.itemExists = () => false;
-      t1.chipItemError = {code:'costCenterAlreadyExists'}
+      t1.chipItemError = { code: 'costCenterAlreadyExists' };
       t1.textInput.value = 'change';
       comp.applyChanges();
 
@@ -178,7 +178,7 @@ describe(ChipComponent.name, () => {
       fixture.detectChanges();
 
       const removedIds: string[] = [];
-      comp.onRemoveWhileEditing.subscribe(id => removedIds.push(id));
+      comp.onRemoveWhileEditing.subscribe((id) => removedIds.push(id));
 
       const t1 = comp.item as InputChipItem;
       t1.textInput.value = '';
@@ -208,7 +208,11 @@ describe(ChipComponent.name, () => {
 
   describe('onKeyDown', () => {
     it('should prevent default and fire chipClicked when Space is pressed', () => {
-      const event = { key: KeyboardEventKey.Space, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
+      const event = {
+        key: KeyboardEventKey.Space,
+        preventDefault: () => {},
+        stopPropagation: () => {},
+      } as KeyboardEvent;
       jest.spyOn(event, 'preventDefault');
       const clickSpy = jest.spyOn(comp, 'chipClicked');
       comp.onKeyDown(event);
@@ -217,7 +221,11 @@ describe(ChipComponent.name, () => {
     });
 
     it('should prevent default and fire chipClicked when Enter is pressed', () => {
-      const event = { key: KeyboardEventKey.Enter, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
+      const event = {
+        key: KeyboardEventKey.Enter,
+        preventDefault: () => {},
+        stopPropagation: () => {},
+      } as KeyboardEvent;
       jest.spyOn(event, 'preventDefault');
       const clickSpy = jest.spyOn(comp, 'chipClicked');
       comp.onKeyDown(event);
@@ -225,7 +233,8 @@ describe(ChipComponent.name, () => {
       expect(clickSpy).toHaveBeenCalledWith(event);
     });
 
-    it('onKeyDown other keys (coverage only)', () => { // COVERAGE_ONLY
+    it('onKeyDown other keys (coverage only)', () => {
+      // COVERAGE_ONLY
       const event = { key: KeyboardEventKey.F1, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
       jest.spyOn(event, 'preventDefault');
       jest.spyOn(event, 'stopPropagation');
@@ -237,7 +246,11 @@ describe(ChipComponent.name, () => {
     it('should call menuItemClicked with correct tuple when Space is pressed', () => {
       const mi: [string, string] = ['0', '1'];
 
-      const event = { key: KeyboardEventKey.Space, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
+      const event = {
+        key: KeyboardEventKey.Space,
+        preventDefault: () => {},
+        stopPropagation: () => {},
+      } as KeyboardEvent;
       const spy = jest.spyOn(comp, 'menuItemClicked');
       comp.onMenuKeyUp(event, mi);
       expect(spy).toHaveBeenCalledWith(mi);
@@ -245,7 +258,11 @@ describe(ChipComponent.name, () => {
 
     it('should call menuItemClicked with correct tuple when Enter is pressed', () => {
       const mi: [string, string] = ['0', '1'];
-      const event = { key: KeyboardEventKey.Enter, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
+      const event = {
+        key: KeyboardEventKey.Enter,
+        preventDefault: () => {},
+        stopPropagation: () => {},
+      } as KeyboardEvent;
       const spy = jest.spyOn(comp, 'menuItemClicked');
       comp.onMenuKeyUp(event, mi);
       expect(spy).toHaveBeenCalledWith(mi);
@@ -261,13 +278,15 @@ describe(ChipComponent.name, () => {
   });
 
   describe('onRightBtnKeyDown', () => {
-    it('should call onRightBtnClick when Enter is pressed', () => { // COVERAGE_ONLY
+    it('should call onRightBtnClick when Enter is pressed', () => {
+      // COVERAGE_ONLY
       const spy = jest.spyOn(comp, 'onRightBtnClick');
       comp.onRightBtnKeyDown({ key: KeyboardEventKey.Enter } as KeyboardEvent);
       expect(spy).toHaveBeenCalled();
     });
 
-    it('should call onRightBtnClick when Space is pressed', () => { // COVERAGE_ONLY
+    it('should call onRightBtnClick when Space is pressed', () => {
+      // COVERAGE_ONLY
       const spy = jest.spyOn(comp, 'onRightBtnClick');
       comp.onRightBtnKeyDown({ key: KeyboardEventKey.Space } as KeyboardEvent);
       expect(spy).toHaveBeenCalled();
@@ -281,7 +300,8 @@ describe(ChipComponent.name, () => {
   });
 
   describe('onRightBtnClick', () => {
-    it('onRightBtnClick forwards to remove (coverage only)', () => { // COVERAGE_ONLY
+    it('onRightBtnClick forwards to remove (coverage only)', () => {
+      // COVERAGE_ONLY
       const spy = jest.spyOn(comp, 'remove');
       comp.onRightBtnClick();
       expect(spy).toBeTruthy();
@@ -289,7 +309,8 @@ describe(ChipComponent.name, () => {
   });
 
   describe('onEditorFocus', () => {
-    it('should set editInputFocus true (coverage only)', () => { // COVERAGE_ONLY
+    it('should set editInputFocus true (coverage only)', () => {
+      // COVERAGE_ONLY
       comp.editInputFocus = true;
       comp.onEditorFocus();
       fixture.detectChanges();
@@ -298,7 +319,8 @@ describe(ChipComponent.name, () => {
   });
 
   describe('onMouseLeave', () => {
-    it('onMouseLeave (coverage only)', () => { // COVERAGE_ONLY
+    it('onMouseLeave (coverage only)', () => {
+      // COVERAGE_ONLY
       fixture.detectChanges();
       comp.onMouseLeave();
       expect(comp.onMouseLeave).toBeTruthy();
@@ -306,7 +328,8 @@ describe(ChipComponent.name, () => {
   });
 
   describe('onRightBtnFocus', () => {
-    it('onRightBtnFocus (coverage only)', () => { // COVERAGE_ONLY
+    it('onRightBtnFocus (coverage only)', () => {
+      // COVERAGE_ONLY
       fixture.detectChanges();
       comp.onRightBtnFocus();
       expect(comp.onRightBtnFocus).toBeTruthy();
@@ -314,7 +337,8 @@ describe(ChipComponent.name, () => {
   });
 
   describe('onRightBtnFocusOut', () => {
-    it('onRightBtnFocusOut (coverage only)', () => { // COVERAGE_ONLY
+    it('onRightBtnFocusOut (coverage only)', () => {
+      // COVERAGE_ONLY
       fixture.detectChanges();
       comp.onRightBtnFocusOut();
       expect(comp.onRightBtnFocusOut).toBeTruthy();
@@ -322,7 +346,8 @@ describe(ChipComponent.name, () => {
   });
 
   describe('remove', () => {
-    it('remove (coverage only)', () => { // COVERAGE_ONLY
+    it('remove (coverage only)', () => {
+      // COVERAGE_ONLY
       fixture.detectChanges();
       comp.remove();
       expect(comp.remove).toBeTruthy();
@@ -330,7 +355,8 @@ describe(ChipComponent.name, () => {
   });
 
   describe('menuItemClicked', () => {
-    it('menuItemClicked forwards correct tuple (coverage only)', () => { // COVERAGE_ONLY
+    it('menuItemClicked forwards correct tuple (coverage only)', () => {
+      // COVERAGE_ONLY
       const mi: [string, string] = ['0', '1'];
       fixture.detectChanges();
       comp.menuItemClicked(mi);
@@ -339,12 +365,13 @@ describe(ChipComponent.name, () => {
   });
 
   describe('ngAfterViewChecked', () => {
-    it('ngAfterViewChecked emits error when editing (coverage only)', () => { // COVERAGE_ONLY
+    it('ngAfterViewChecked emits error when editing (coverage only)', () => {
+      // COVERAGE_ONLY
       comp.isEditing = true;
       comp.ngAfterViewChecked();
       const t1 = comp.item as InputChipItem;
       t1.itemExists = () => true;
-      t1.chipItemError = {code:'k'}
+      t1.chipItemError = { code: 'k' };
       t1.textInput.value = 'change';
       comp.ngAfterViewChecked();
     });
@@ -354,11 +381,11 @@ describe(ChipComponent.name, () => {
     it('should clear chipItemError when InputChipItem text is within max length', () => {
       const config = new InputChipConfig(true, true);
 
-      const inputChip = new InputChipItem('id','chip',config);
-      inputChip.chipItemError = {code: ''};
+      const inputChip = new InputChipItem('id', 'chip', config);
+      inputChip.chipItemError = { code: '' };
       inputChip.validateNameKey();
 
-      expect(inputChip.chipItemError ).toBeUndefined();
+      expect(inputChip.chipItemError).toBeUndefined();
     });
   });
 

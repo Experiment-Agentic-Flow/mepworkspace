@@ -46,11 +46,7 @@ import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
     TakeoffItemBasicDetailComponent,
     ReplaceSizeHeaderCellTemplateComponent,
   ],
-  exports: [
-    TakeoffToolbarComponent,
-    MeasureTypeCellTemplateComponent,
-    TakeoffItemBasicDetailComponent,
-  ],
+  exports: [TakeoffToolbarComponent, MeasureTypeCellTemplateComponent, TakeoffItemBasicDetailComponent],
 })
 export class HcuiTakeoffEstimateUiModule {
   public static forRoot(): ModuleWithProviders<HcuiTakeoffEstimateUiModule> {

@@ -19,14 +19,12 @@ describe('ClipboardInstructionComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
         ClipboardInstructionComponent,
         MockComponent(PrimaryButtonComponent),
       ],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ClipboardInstructionComponent);
@@ -35,7 +33,8 @@ describe('ClipboardInstructionComponent', () => {
   });
 
   describe('component creation', () => {
-    it('should create the component', () => { // COVERAGE_ONLY
+    it('should create the component', () => {
+      // COVERAGE_ONLY
       expect(component).toBeDefined();
     });
   });

@@ -17,13 +17,13 @@
 ### Foundation
 
 3. [Assembly Creation Mode](#3-assembly-creation-mode)
-6. [Color Assignment & Material Groups](#6-color-assignment--material-groups)
+4. [Color Assignment & Material Groups](#6-color-assignment--material-groups)
 
 ### Core
 
 1. [View Assembly List & Search](#1-view-assembly-list--search)
-7. [Edit Existing Assembly](#7-edit-existing-assembly)
-8. [Delete Assembly](#8-delete-assembly)
+2. [Edit Existing Assembly](#7-edit-existing-assembly)
+3. [Delete Assembly](#8-delete-assembly)
 
 ### Enhanced Selection
 
@@ -32,7 +32,7 @@
 ### Display
 
 2. [Assembly Selection & Display Settings](#2-assembly-selection--display-settings)
-5. [Assembly Information Display](#5-assembly-information-display)
+3. [Assembly Information Display](#5-assembly-information-display)
 
 ### Sync
 
@@ -59,6 +59,7 @@ flowchart LR
 ```
 
 ### 3.1 Enter Assembly Creation Mode
+
 <!-- REQ-03 -->
 
 ```gherkin
@@ -70,6 +71,7 @@ AND only unassigned parts remain selectable
 ```
 
 ### 3.2 Select Parts via Click
+
 <!-- REQ-03 -->
 
 ```gherkin
@@ -91,6 +93,7 @@ AND the selection count updates in the creation panel
 ```
 
 ### 3.4 Enter Assembly Prefix
+
 <!-- REQ-04 -->
 
 ```gherkin
@@ -102,6 +105,7 @@ AND I can select an existing prefix or enter a new one
 ```
 
 ### 3.5 Auto-Increment Assembly Number
+
 <!-- REQ-04 -->
 
 ```gherkin
@@ -113,6 +117,7 @@ AND the prefix + number combination must be unique for the project
 ```
 
 ### 3.6 Change Prefix Resets Number
+
 <!-- REQ-04 -->
 
 ```gherkin
@@ -124,6 +129,7 @@ AND if no Assemblies exist with prefix "SP", the number resets to "1"
 ```
 
 ### 3.7 Minimum Selection Validation
+
 <!-- REQ-03 -->
 
 ```gherkin
@@ -135,6 +141,7 @@ AND an informational message indicates that at least one part must be selected
 ```
 
 ### 3.8 Create Assembly and Continue
+
 <!-- REQ-04, REQ-05 -->
 
 ```gherkin
@@ -176,6 +183,7 @@ flowchart LR
 ```
 
 ### 6.1 Automatic Color Assignment on Creation
+
 <!-- REQ-05 -->
 
 ```gherkin
@@ -236,6 +244,7 @@ flowchart LR
 ```
 
 ### 1.1 Open Assembly Side Panel
+
 <!-- REQ-09 -->
 
 ```gherkin
@@ -258,6 +267,7 @@ AND I can see a color bar on the left side of the card corresponding to the Asse
 ```
 
 ### 1.3 Search Assemblies by Text
+
 <!-- REQ-09 -->
 
 ```gherkin
@@ -269,6 +279,7 @@ AND the search does NOT affect the visibility of elements in the 3D model
 ```
 
 ### 1.4 Clear Assembly Search
+
 <!-- REQ-09 -->
 
 ```gherkin
@@ -302,6 +313,7 @@ flowchart LR
 ```
 
 ### 7.1 Enter Edit Mode
+
 <!-- REQ-06, REQ-07 -->
 
 ```gherkin
@@ -311,6 +323,7 @@ THEN a pencil (edit) icon appears on the card
 ```
 
 ### 7.2 Open Assembly for Editing
+
 <!-- REQ-06, REQ-07 -->
 
 ```gherkin
@@ -324,6 +337,7 @@ AND I can remove parts from the Assembly
 ```
 
 ### 7.3 Save Assembly Edits
+
 <!-- REQ-06, REQ-07 -->
 
 ```gherkin
@@ -346,6 +360,7 @@ AND the system returns to the default Assemblies side panel view
 ```
 
 ### 7.5 Edit Externally Defined Assemblies
+
 <!-- REQ-06, REQ-07 -->
 
 ```gherkin
@@ -371,6 +386,7 @@ flowchart LR
 ```
 
 ### 8.1 Show Delete Icon on Hover
+
 <!-- REQ-08 -->
 
 ```gherkin
@@ -380,6 +396,7 @@ THEN a trash can (delete) icon appears on the card alongside the pencil icon
 ```
 
 ### 8.2 Confirm Assembly Deletion
+
 <!-- REQ-08 -->
 
 ```gherkin
@@ -392,6 +409,7 @@ AND the dialog offers "Cancel" and "Delete" buttons
 ```
 
 ### 8.3 Execute Assembly Deletion
+
 <!-- REQ-08 -->
 
 ```gherkin
@@ -404,6 +422,7 @@ AND the 3D Viewer updates to remove the Assembly's color coding from the affecte
 ```
 
 ### 8.4 Cancel Assembly Deletion
+
 <!-- REQ-08 -->
 
 ```gherkin
@@ -415,6 +434,7 @@ AND the confirmation dialog closes
 ```
 
 ### 8.5 Delete Externally Defined Assemblies
+
 <!-- REQ-08 -->
 
 ```gherkin
@@ -467,6 +487,7 @@ AND the creation panel updates to reflect the total number of selected parts
 ```
 
 ### 4.3 End-to-End Selection (Shift Key) — Path Found
+
 <!-- REQ-01 -->
 
 ```gherkin
@@ -479,6 +500,7 @@ AND the creation panel updates to reflect the total number of selected parts
 ```
 
 ### 4.4 End-to-End Selection (Shift Key) — No Path Found
+
 <!-- REQ-01 -->
 
 ```gherkin
@@ -490,6 +512,7 @@ AND the system does not display an error — the two-part selection is valid
 ```
 
 ### 4.5 Sequential Part Selection (Tab Key)
+
 <!-- REQ-02 -->
 
 ```gherkin
@@ -502,6 +525,7 @@ AND the dialog in the bottom right shows how many parts have been selected
 ```
 
 ### 4.6 Sequential Selection Continues Along Run
+
 <!-- REQ-02 -->
 
 ```gherkin
@@ -513,6 +537,7 @@ AND the selection continues to grow along the connected run
 ```
 
 ### 4.7 Sequential Selection — End of Run
+
 <!-- REQ-02 -->
 
 ```gherkin
@@ -524,6 +549,7 @@ AND no further parts are added to the selection
 ```
 
 ### 4.8 Reverse Deselect (Shift+Tab)
+
 <!-- REQ-02 -->
 
 ```gherkin
@@ -598,6 +624,7 @@ THEN the Assembly identification labels are hidden from the 3D Viewer
 ```
 
 ### 2.5 Change Selection Mode to Assemblies (Default)
+
 <!-- REQ-07 -->
 
 ```gherkin
@@ -696,6 +723,7 @@ flowchart LR
 ```
 
 ### 9.1 Import Assemblies from Revit
+
 <!-- REQ-12 -->
 
 ```gherkin
@@ -707,6 +735,7 @@ AND each imported Assembly is assigned a color from the ASSEMBLY_COLORS palette 
 ```
 
 ### 9.2 Edit Imported Assemblies
+
 <!-- REQ-12 -->
 
 ```gherkin
@@ -718,6 +747,7 @@ AND the system grants full control to the Assembly creator within Corsa (unlike 
 ```
 
 ### 9.3 Delete Imported Assemblies
+
 <!-- REQ-13 -->
 
 ```gherkin
@@ -729,6 +759,7 @@ AND the deletion is synced back to the Revit model
 ```
 
 ### 9.4 Push Assembly Assignments to Revit (Corsa → Revit)
+
 <!-- REQ-12 -->
 
 ```gherkin
@@ -740,6 +771,7 @@ AND this sync works regardless of whether Assemblies were initially defined in R
 ```
 
 ### 9.5 Sync Assembly Deletions to Revit
+
 <!-- REQ-13 -->
 
 ```gherkin
@@ -755,18 +787,18 @@ AND the previously assigned elements in Revit return to an unassigned state
 
 > Categories ordered by implementation layer. Scenario numbers unchanged.
 
-| Layer | # | Workflow | Scenarios | REQ-XX Coverage |
-| ----- | - | -------- | --------- | --------------- |
-| Foundation | 3 | Assembly Creation Mode | 9 | REQ-03, REQ-04, REQ-05 |
-| Foundation | 6 | Color Assignment & Material Groups | 4 | REQ-05 |
-| Core | 1 | View Assembly List & Search | 5 | REQ-09 |
-| Core | 7 | Edit Existing Assembly | 5 | REQ-06, REQ-07 |
-| Core | 8 | Delete Assembly | 5 | REQ-08 |
-| Enhanced | 4 | Advanced 3D Selection Mechanics | 8 | REQ-01, REQ-02 |
-| Display | 2 | Assembly Selection & Display Settings | 7 | REQ-07 |
-| Display | 5 | Assembly Information Display | 4 | — |
-| Sync | 9 | External Assembly Import & Bidirectional Sync | 5 | REQ-12, REQ-13 |
-| | **Total** | | **52 scenarios** | |
+| Layer      | #         | Workflow                                      | Scenarios        | REQ-XX Coverage        |
+| ---------- | --------- | --------------------------------------------- | ---------------- | ---------------------- |
+| Foundation | 3         | Assembly Creation Mode                        | 9                | REQ-03, REQ-04, REQ-05 |
+| Foundation | 6         | Color Assignment & Material Groups            | 4                | REQ-05                 |
+| Core       | 1         | View Assembly List & Search                   | 5                | REQ-09                 |
+| Core       | 7         | Edit Existing Assembly                        | 5                | REQ-06, REQ-07         |
+| Core       | 8         | Delete Assembly                               | 5                | REQ-08                 |
+| Enhanced   | 4         | Advanced 3D Selection Mechanics               | 8                | REQ-01, REQ-02         |
+| Display    | 2         | Assembly Selection & Display Settings         | 7                | REQ-07                 |
+| Display    | 5         | Assembly Information Display                  | 4                | —                      |
+| Sync       | 9         | External Assembly Import & Bidirectional Sync | 5                | REQ-12, REQ-13         |
+|            | **Total** |                                               | **52 scenarios** |                        |
 
 ---
 
@@ -812,19 +844,19 @@ flowchart TD
 
 ## Scenario Coverage
 
-| State Category | Covered | Missing | Notes |
-|---|---|---|---|
-| Happy path | Yes | - | All creation paths, viewing, editing, deleting, importing, syncing |
-| Loading states | No | Loading panel, loading model | Not described in transcript; implement per standard patterns |
-| Empty states | Partial | - | 1.5 covers empty Assembly list |
-| Error states | No | Creation errors, sync failures, network errors | Not described in transcript; implement per standard patterns |
-| Validation | Partial | - | 3.7 covers min selection; prefix/number uniqueness implied |
-| Permissions/auth | No | Role-based access | Not described in transcript |
-| Offline/degraded | No | - | Not described in transcript |
-| Mobile behavior | Partial | - | 00:18:21 notes mobile tools needed for selection; design pending |
-| Dark mode | N/A | - | Handled by design system |
-| Accessibility | Partial | Screen reader support | Keyboard selection modes (Tab, Shift, Shift+Tab) partially address this |
-| Edge cases | Partial | Concurrent edits, large models, no Revit connectivity | End-to-end no-path case (4.4), end-of-run (4.7) covered |
+| State Category   | Covered | Missing                                               | Notes                                                                   |
+| ---------------- | ------- | ----------------------------------------------------- | ----------------------------------------------------------------------- |
+| Happy path       | Yes     | -                                                     | All creation paths, viewing, editing, deleting, importing, syncing      |
+| Loading states   | No      | Loading panel, loading model                          | Not described in transcript; implement per standard patterns            |
+| Empty states     | Partial | -                                                     | 1.5 covers empty Assembly list                                          |
+| Error states     | No      | Creation errors, sync failures, network errors        | Not described in transcript; implement per standard patterns            |
+| Validation       | Partial | -                                                     | 3.7 covers min selection; prefix/number uniqueness implied              |
+| Permissions/auth | No      | Role-based access                                     | Not described in transcript                                             |
+| Offline/degraded | No      | -                                                     | Not described in transcript                                             |
+| Mobile behavior  | Partial | -                                                     | 00:18:21 notes mobile tools needed for selection; design pending        |
+| Dark mode        | N/A     | -                                                     | Handled by design system                                                |
+| Accessibility    | Partial | Screen reader support                                 | Keyboard selection modes (Tab, Shift, Shift+Tab) partially address this |
+| Edge cases       | Partial | Concurrent edits, large models, no Revit connectivity | End-to-end no-path case (4.4), end-of-run (4.7) covered                 |
 
 **Coverage Score:** 4/11 categories fully covered (happy path); 5 partially covered
 
@@ -834,26 +866,26 @@ flowchart TD
 
 ### Assembly (IFabItem) Fields
 
-| Field             | Type                | Description                                                     |
-| ----------------- | ------------------- | --------------------------------------------------------------- |
-| `id`              | string              | Unique identifier                                               |
-| `fabItemType`     | literal 'assembly'  | Discriminator for IFabItem type                                 |
-| `name`            | string              | Display name: prefix + number (e.g., "MP-5")                   |
-| `prefix`          | string              | User-defined prefix (e.g., "MP", "SP", "HP")                   |
-| `number`          | number              | Auto-incremented number within prefix scope for the project     |
-| `domain`          | AssemblyDomain      | Domain classification (Pipe, Duct, Electrical, None)            |
-| `status`          | AssemblyStatusType  | Current fabrication status                                      |
-| `color`           | string              | Hex color from ASSEMBLY_COLORS palette                          |
-| `partIds`         | string[]            | IDs of 3D elements belonging to this Assembly                   |
-| `partCount`       | number              | Count of parts in the Assembly                                  |
-| `materialGroups`  | string[]            | Material group(s) derived from Revit material mappings          |
-| `estimatedWeight` | number (optional)   | Estimated weight if weight data is available from model         |
-| `boundingBox`     | BoundingBox (opt.)  | Overall boundary dimensions of the Assembly's parts             |
-| `projectId`       | string              | Reference to the associated Corsa Project                       |
-| `modelIds`        | string[]            | Reference to the active model(s) the Assembly belongs to        |
-| `isExternal`      | boolean             | Whether the Assembly was originally defined in authoring software|
-| `createdAt`       | Date                | Creation timestamp                                              |
-| `updatedAt`       | Date                | Last modification timestamp                                     |
+| Field             | Type               | Description                                                       |
+| ----------------- | ------------------ | ----------------------------------------------------------------- |
+| `id`              | string             | Unique identifier                                                 |
+| `fabItemType`     | literal 'assembly' | Discriminator for IFabItem type                                   |
+| `name`            | string             | Display name: prefix + number (e.g., "MP-5")                      |
+| `prefix`          | string             | User-defined prefix (e.g., "MP", "SP", "HP")                      |
+| `number`          | number             | Auto-incremented number within prefix scope for the project       |
+| `domain`          | AssemblyDomain     | Domain classification (Pipe, Duct, Electrical, None)              |
+| `status`          | AssemblyStatusType | Current fabrication status                                        |
+| `color`           | string             | Hex color from ASSEMBLY_COLORS palette                            |
+| `partIds`         | string[]           | IDs of 3D elements belonging to this Assembly                     |
+| `partCount`       | number             | Count of parts in the Assembly                                    |
+| `materialGroups`  | string[]           | Material group(s) derived from Revit material mappings            |
+| `estimatedWeight` | number (optional)  | Estimated weight if weight data is available from model           |
+| `boundingBox`     | BoundingBox (opt.) | Overall boundary dimensions of the Assembly's parts               |
+| `projectId`       | string             | Reference to the associated Corsa Project                         |
+| `modelIds`        | string[]           | Reference to the active model(s) the Assembly belongs to          |
+| `isExternal`      | boolean            | Whether the Assembly was originally defined in authoring software |
+| `createdAt`       | Date               | Creation timestamp                                                |
+| `updatedAt`       | Date               | Last modification timestamp                                       |
 
 ### AssemblyStatusType Values
 
@@ -873,11 +905,11 @@ flowchart TD
 
 ### BoundingBox Fields
 
-| Field    | Type   | Description                          |
-| -------- | ------ | ------------------------------------ |
-| `length` | number | Length dimension (metric)            |
-| `width`  | number | Width dimension (metric)             |
-| `height` | number | Height dimension (metric)            |
+| Field    | Type   | Description               |
+| -------- | ------ | ------------------------- |
+| `length` | number | Length dimension (metric) |
+| `width`  | number | Width dimension (metric)  |
+| `height` | number | Height dimension (metric) |
 
 ### ASSEMBLY_COLORS Palette
 
@@ -887,48 +919,48 @@ A predefined list of hex color values with a specific assignment sequence design
 
 ## Source Reference Mapping
 
-| Timestamp Range     | Topic                                                          | Categories |
-| ------------------- | -------------------------------------------------------------- | ---------- |
-| 00:00:00 - 00:01:39 | Purpose, 3D model viewer, Assemblies side panel, card content  | 1, 2 |
-| 00:01:39 - 00:02:58 | Search bar, text filtering, no model impact                    | 1 |
-| 00:02:58 - 00:04:36 | Select Assembly → zoom, settings cog, colorize, Assembly tags  | 2 |
-| 00:04:36 - 00:06:03 | Selection modes (Assemblies, Parts, Work Packages), persistence| 2 |
-| 00:06:03 - 00:07:29 | Selection mode persistence between sessions                    | 2 |
-| 00:07:29 - 00:08:49 | New Assembly mode, lowlighting, dialog, Ctrl+click multi-select| 3 |
-| 00:08:49 - 00:10:09 | Parts count, weight, bounding box, prefix/number, auto-increment| 3, 5 |
-| 00:10:09 - 00:11:18 | Prefix recall, searchable dropdown, Create and Continue        | 3 |
-| 00:11:18 - 00:12:29 | Continuous creation, cancel exits to panel                     | 3 |
-| 00:12:29 - 00:13:50 | Standard selection + end-to-end (Shift key, first/last)        | 4 |
-| 00:13:50 - 00:14:53 | End-to-end no-path fallback (only first + last selected)       | 4 |
-| 00:14:53 - 00:15:58 | Sequential Tab selection, growing selection                    | 4 |
-| 00:15:58 - 00:17:15 | Continued Tab selection, end-of-run dialog                     | 4 |
-| 00:17:15 - 00:18:21 | Shift+Tab reverse deselect                                     | 4 |
-| 00:18:21 - 00:19:40 | Mobile device tools needed, bounding box display               | 5 |
-| 00:19:40 - 00:20:55 | Bounding box dimensions, toggle on/off, metric units           | 5 |
-| 00:20:55 - 00:22:18 | Color assignment logic, predefined sequence, neighbor contrast | 6 |
-| 00:22:18 - 00:23:53 | Material groups, Revit material mapping, chips on cards        | 6 |
-| 00:23:53 - 00:25:04 | Edit Assembly (pencil icon), edit mode, add/remove parts, save | 7 |
-| 00:25:04 - 00:26:15 | Delete Assembly (trash icon), confirmation, irreversible       | 8 |
-| 00:26:15 - 00:27:46 | External import from Revit, full edit/delete, unlike Connect2Fab| 9 |
-| 00:27:46 - 00:29:40 | Bidirectional sync to Revit, high priority, VDC consumption    | 9 |
+| Timestamp Range     | Topic                                                            | Categories |
+| ------------------- | ---------------------------------------------------------------- | ---------- |
+| 00:00:00 - 00:01:39 | Purpose, 3D model viewer, Assemblies side panel, card content    | 1, 2       |
+| 00:01:39 - 00:02:58 | Search bar, text filtering, no model impact                      | 1          |
+| 00:02:58 - 00:04:36 | Select Assembly → zoom, settings cog, colorize, Assembly tags    | 2          |
+| 00:04:36 - 00:06:03 | Selection modes (Assemblies, Parts, Work Packages), persistence  | 2          |
+| 00:06:03 - 00:07:29 | Selection mode persistence between sessions                      | 2          |
+| 00:07:29 - 00:08:49 | New Assembly mode, lowlighting, dialog, Ctrl+click multi-select  | 3          |
+| 00:08:49 - 00:10:09 | Parts count, weight, bounding box, prefix/number, auto-increment | 3, 5       |
+| 00:10:09 - 00:11:18 | Prefix recall, searchable dropdown, Create and Continue          | 3          |
+| 00:11:18 - 00:12:29 | Continuous creation, cancel exits to panel                       | 3          |
+| 00:12:29 - 00:13:50 | Standard selection + end-to-end (Shift key, first/last)          | 4          |
+| 00:13:50 - 00:14:53 | End-to-end no-path fallback (only first + last selected)         | 4          |
+| 00:14:53 - 00:15:58 | Sequential Tab selection, growing selection                      | 4          |
+| 00:15:58 - 00:17:15 | Continued Tab selection, end-of-run dialog                       | 4          |
+| 00:17:15 - 00:18:21 | Shift+Tab reverse deselect                                       | 4          |
+| 00:18:21 - 00:19:40 | Mobile device tools needed, bounding box display                 | 5          |
+| 00:19:40 - 00:20:55 | Bounding box dimensions, toggle on/off, metric units             | 5          |
+| 00:20:55 - 00:22:18 | Color assignment logic, predefined sequence, neighbor contrast   | 6          |
+| 00:22:18 - 00:23:53 | Material groups, Revit material mapping, chips on cards          | 6          |
+| 00:23:53 - 00:25:04 | Edit Assembly (pencil icon), edit mode, add/remove parts, save   | 7          |
+| 00:25:04 - 00:26:15 | Delete Assembly (trash icon), confirmation, irreversible         | 8          |
+| 00:26:15 - 00:27:46 | External import from Revit, full edit/delete, unlike Connect2Fab | 9          |
+| 00:27:46 - 00:29:40 | Bidirectional sync to Revit, high priority, VDC consumption      | 9          |
 
 ### FRD Section References
 
-| FRD Section | Reference | Categories |
-| ----------- | --------- | ---------- |
-| 3a: REQ-01  | Connected-routing selection (first/last click) | 4 |
-| 3a: REQ-02  | Hover and tab mechanics | 4 |
-| 3a: REQ-03  | Disable Create/Save when no elements selected | 3 |
-| 3a: REQ-04  | Idempotent Assembly entity with unique ID, Name, Domain | 3 |
-| 3a: REQ-05  | Auto-assign color from ASSEMBLY_COLORS palette | 3, 6 |
-| 3a: REQ-06  | Edit Name and Domain of existing Assembly | 7 |
-| 3a: REQ-07  | Edit membership of existing Assembly | 2, 7 |
-| 3a: REQ-08  | Delete Assembly | 8 |
-| 3a: REQ-09  | List filtering (Domain, Status, Name search) | 1 |
-| 3a: REQ-10  | Update AssemblyStatusType | — (not detailed in transcript) |
-| 3a: REQ-11  | Keyboard navigation in Assembly list | — (not detailed in transcript; Tab/Shift+Tab for 3D selection covered) |
-| 3a: REQ-12  | Bidirectional sync (GUIDs, tags, statuses, membership) | 9 |
-| 3a: REQ-13  | Sync deletions to Revit | 9 |
+| FRD Section | Reference                                               | Categories                                                             |
+| ----------- | ------------------------------------------------------- | ---------------------------------------------------------------------- |
+| 3a: REQ-01  | Connected-routing selection (first/last click)          | 4                                                                      |
+| 3a: REQ-02  | Hover and tab mechanics                                 | 4                                                                      |
+| 3a: REQ-03  | Disable Create/Save when no elements selected           | 3                                                                      |
+| 3a: REQ-04  | Idempotent Assembly entity with unique ID, Name, Domain | 3                                                                      |
+| 3a: REQ-05  | Auto-assign color from ASSEMBLY_COLORS palette          | 3, 6                                                                   |
+| 3a: REQ-06  | Edit Name and Domain of existing Assembly               | 7                                                                      |
+| 3a: REQ-07  | Edit membership of existing Assembly                    | 2, 7                                                                   |
+| 3a: REQ-08  | Delete Assembly                                         | 8                                                                      |
+| 3a: REQ-09  | List filtering (Domain, Status, Name search)            | 1                                                                      |
+| 3a: REQ-10  | Update AssemblyStatusType                               | — (not detailed in transcript)                                         |
+| 3a: REQ-11  | Keyboard navigation in Assembly list                    | — (not detailed in transcript; Tab/Shift+Tab for 3D selection covered) |
+| 3a: REQ-12  | Bidirectional sync (GUIDs, tags, statuses, membership)  | 9                                                                      |
+| 3a: REQ-13  | Sync deletions to Revit                                 | 9                                                                      |
 
 ---
 
@@ -937,25 +969,30 @@ A predefined list of hex color values with a specific assignment sequence design
 ### In Scope
 
 **Foundation:**
+
 - Full Assembly creation mode with prefix/number naming (3.1–3.9)
 - Color assignment from predefined palette with sequence logic (6.1–6.2)
 - Material group display on Assembly cards (6.3)
 
 **Core:**
+
 - Assembly side panel with card display (1.1–1.5)
 - Text search filtering of Assembly list (1.3–1.4)
 - Edit existing Assemblies including externally defined (7.1–7.5)
 - Delete Assemblies including externally defined (8.1–8.5)
 
 **Enhanced Selection:**
+
 - Advanced 3D selection: end-to-end, sequential Tab, reverse Shift+Tab (4.1–4.8)
 
 **Display:**
+
 - Assembly selection in 3D with zoom-to-fit (2.1)
 - Display settings: colorize, Assembly tags, selection modes (2.2–2.7)
 - Information display: part count, weight, bounding box (5.1–5.4)
 
 **Sync:**
+
 - External Assembly import from Revit with full edit/delete capability (9.1–9.3)
 - Bidirectional sync of Assembly assignments to Revit (9.4–9.5)
 

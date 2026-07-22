@@ -3,8 +3,8 @@ import { HttpClientModule } from '@angular/common/http';
 import { HttpTestingController, HttpClientTestingModule } from '@angular/common/http/testing';
 import { of } from 'rxjs';
 import { WbsService } from './wbs.service';
-import { WbsItemDto} from '../models/dto/wbsitem';
-import { WbsEstimateIntersectDto } from "../models/dto/wbs-estimate-intersect";
+import { WbsItemDto } from '../models/dto/wbsitem';
+import { WbsEstimateIntersectDto } from '../models/dto/wbs-estimate-intersect';
 import { WorkBreakdownStructuresConfig } from '../config/work-breakdown-structures.config';
 import { CrudServiceStub } from '@hcworkspace/ecui/utils-common';
 import { PageResponseTrimbleApiStandards } from '@hcworkspace/ecui/utils-common-model';
@@ -12,14 +12,22 @@ import { PageResponseTrimbleApiStandards } from '@hcworkspace/ecui/utils-common-
 const config: WorkBreakdownStructuresConfig = <any>{ wbsURI: 'https://dev-wbsTest' };
 
 function generateMockWbsItems(count: number, prefix: string = ''): WbsItemDto[] {
-  return Array.from({ length: count }, (_, i) => ({
-    id: `${prefix}item-${i}`,
-    name: `Test WBS Item ${i}`,
-    code: `code-${prefix}${i}`,
-  } as unknown as WbsItemDto));
+  return Array.from(
+    { length: count },
+    (_, i) =>
+      ({
+        id: `${prefix}item-${i}`,
+        name: `Test WBS Item ${i}`,
+        code: `code-${prefix}${i}`,
+      }) as unknown as WbsItemDto
+  );
 }
 
-function createMockWbsPageResponse(items: WbsItemDto[], totalItems: number, pageSize: number = items.length): PageResponseTrimbleApiStandards<WbsItemDto> {
+function createMockWbsPageResponse(
+  items: WbsItemDto[],
+  totalItems: number,
+  pageSize: number = items.length
+): PageResponseTrimbleApiStandards<WbsItemDto> {
   return {
     items,
     pageIndex: 0,
@@ -56,13 +64,13 @@ describe('WbsService', () => {
     workBreakDownTypeId,
     lastModified,
     lastModifiedBy,
-    rootWorkBreakDownTypeId
+    rootWorkBreakDownTypeId,
   });
 
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientModule, HttpClientTestingModule],
-      providers: [{ provide: WorkBreakdownStructuresConfig, useFactory: () => config }]
+      providers: [{ provide: WorkBreakdownStructuresConfig, useFactory: () => config }],
     });
     service = TestBed.inject(WbsService);
     httpTestingController = TestBed.inject(HttpTestingController);
@@ -73,7 +81,8 @@ describe('WbsService', () => {
   });
 
   describe('component creation', () => {
-    it('should be created', () => { // COVERAGE_ONLY
+    it('should be created', () => {
+      // COVERAGE_ONLY
       expect(service).toBeTruthy();
     });
   });
@@ -84,7 +93,7 @@ describe('WbsService', () => {
     it('should return empty array when no items found', () => {
       let results: WbsItemDto[] = null;
 
-      service.getWbsItems().subscribe(res => {
+      service.getWbsItems().subscribe((res) => {
         results = res;
       });
       const req = httpTestingController.expectOne(`${baseUri}?pageIndex=0&pageSize=10`);
@@ -101,7 +110,7 @@ describe('WbsService', () => {
       const totalItems = mockItems.length;
       let results: WbsItemDto[] = null;
 
-      service.getWbsItems().subscribe(res => {
+      service.getWbsItems().subscribe((res) => {
         results = res;
       });
       const initialReq = httpTestingController.expectOne(`${baseUri}?pageIndex=0&pageSize=10`);
@@ -122,7 +131,7 @@ describe('WbsService', () => {
 
       let results: WbsItemDto[] = null;
 
-      service.getWbsItems().subscribe(res => {
+      service.getWbsItems().subscribe((res) => {
         results = res;
       });
       const initialReq = httpTestingController.expectOne(`${baseUri}?pageIndex=0&pageSize=10`);
@@ -132,20 +141,25 @@ describe('WbsService', () => {
       for (let i = 0; i < totalPages; i++) {
         const pageReq = httpTestingController.expectOne(`${baseUri}?pageIndex=${i}&pageSize=${pageSize}`);
         expect(pageReq.request.method).toEqual('GET');
-        pageReq.flush(createMockWbsPageResponse(
-          generateMockWbsItems(i === totalPages - 1 ? totalItems - (pageSize * (totalPages - 1)) : pageSize, `page${i + 1}-`),
-          totalItems,
-          pageSize
-        ));
+        pageReq.flush(
+          createMockWbsPageResponse(
+            generateMockWbsItems(
+              i === totalPages - 1 ? totalItems - pageSize * (totalPages - 1) : pageSize,
+              `page${i + 1}-`
+            ),
+            totalItems,
+            pageSize
+          )
+        );
         pageRequests.push(pageReq);
       }
 
       expect(pageRequests.length).toBe(totalPages);
       expect(results).toBeDefined();
       expect(results.length).toBe(totalItems);
-      expect(results.some(item => item.id.startsWith('page1-'))).toBe(true);
-      expect(results.some(item => item.id.startsWith('page2-'))).toBe(true);
-      expect(results.some(item => item.id.startsWith('page3-'))).toBe(true);
+      expect(results.some((item) => item.id.startsWith('page1-'))).toBe(true);
+      expect(results.some((item) => item.id.startsWith('page2-'))).toBe(true);
+      expect(results.some((item) => item.id.startsWith('page3-'))).toBe(true);
     });
 
     it('should respect the concurrency limit when fetching multiple pages', (done) => {
@@ -153,7 +167,7 @@ describe('WbsService', () => {
       const pageSize = 500;
       service.concurrencyLimit = 2; // Only allow 2 concurrent requests
 
-      service.getWbsItems().subscribe(res => {
+      service.getWbsItems().subscribe((res) => {
         expect(res.length).toBe(totalItems);
         done();
       });
@@ -164,9 +178,11 @@ describe('WbsService', () => {
       const page1Req = httpTestingController.expectOne(`${baseUri}?pageIndex=0&pageSize=${pageSize}`);
       const page2Req = httpTestingController.expectOne(`${baseUri}?pageIndex=1&pageSize=${pageSize}`);
       // No more requests should be pending yet (concurrencyLimit = 2)
-      httpTestingController.match(req => req.url.includes(`pageIndex=2`)).forEach(() => {
-        fail('Page index 2 request should not be made until earlier pages complete');
-      });
+      httpTestingController
+        .match((req) => req.url.includes(`pageIndex=2`))
+        .forEach(() => {
+          fail('Page index 2 request should not be made until earlier pages complete');
+        });
 
       // Flush the first page request
       page1Req.flush(createMockWbsPageResponse(generateMockWbsItems(pageSize, 'page1-'), totalItems, pageSize));
@@ -175,7 +191,9 @@ describe('WbsService', () => {
 
       // Flush remaining requests
       page2Req.flush(createMockWbsPageResponse(generateMockWbsItems(pageSize, 'page2-'), totalItems, pageSize));
-      page3Req.flush(createMockWbsPageResponse(generateMockWbsItems(totalItems - (2 * pageSize), 'page3-'), totalItems, pageSize));
+      page3Req.flush(
+        createMockWbsPageResponse(generateMockWbsItems(totalItems - 2 * pageSize, 'page3-'), totalItems, pageSize)
+      );
 
       // The done() in the subscribe callback will confirm completion
     });
@@ -185,7 +203,7 @@ describe('WbsService', () => {
       const pageSize = 500;
       let results: WbsItemDto[] = null;
 
-      service.getWbsItems().subscribe(res => {
+      service.getWbsItems().subscribe((res) => {
         results = res;
       });
 
@@ -203,7 +221,7 @@ describe('WbsService', () => {
       // We should still get the items from page index 0
       expect(results).toBeDefined();
       expect(results.length).toBe(pageSize); // Only the successful page
-      expect(results.every(item => item.id.startsWith('page1-'))).toBe(true);
+      expect(results.every((item) => item.id.startsWith('page1-'))).toBe(true);
     });
 
     it('should handle empty response for specific pages', () => {
@@ -211,7 +229,7 @@ describe('WbsService', () => {
       const pageSize = 500;
       let results: WbsItemDto[] = null;
 
-      service.getWbsItems().subscribe(res => {
+      service.getWbsItems().subscribe((res) => {
         results = res;
       });
 
@@ -229,7 +247,7 @@ describe('WbsService', () => {
       // We should still get the items from page index 0
       expect(results).toBeDefined();
       expect(results.length).toBe(pageSize); // Only the successful page
-      expect(results.every(item => item.id.startsWith('page1-'))).toBe(true);
+      expect(results.every((item) => item.id.startsWith('page1-'))).toBe(true);
     });
 
     it('should handle response with no items object for one request', () => {
@@ -237,7 +255,7 @@ describe('WbsService', () => {
       const pageSize = 500;
       let results: WbsItemDto[] = null;
 
-      service.getWbsItems().subscribe(res => {
+      service.getWbsItems().subscribe((res) => {
         results = res;
       });
 
@@ -258,7 +276,7 @@ describe('WbsService', () => {
       const pageSize = 500;
       let results: WbsItemDto[] = null;
 
-      service.getWbsItems().subscribe(res => {
+      service.getWbsItems().subscribe((res) => {
         results = res;
       });
 
@@ -287,7 +305,7 @@ describe('WbsService', () => {
       const wbsItem2 = Object.assign(new WbsItemDto(), { id: 'item-2', code: 'C2', name: 'Item 2' });
 
       let results = [];
-      service.batchAdd([wbsItem1, wbsItem2]).subscribe(result => {
+      service.batchAdd([wbsItem1, wbsItem2]).subscribe((result) => {
         results = results.concat(result);
       });
 
@@ -308,7 +326,7 @@ describe('WbsService', () => {
       const dto = Object.assign(new WbsEstimateIntersectDto(), { estimateId: '1', wbsTypeId: 'type-1' });
 
       const results = [];
-      service.getAllWbsEstimateIntersects(dto.estimateId).subscribe(result => {
+      service.getAllWbsEstimateIntersects(dto.estimateId).subscribe((result) => {
         results.push(result);
       });
 
@@ -328,11 +346,13 @@ describe('WbsService', () => {
       const dto = Object.assign(new WbsEstimateIntersectDto(), { estimateId: '1', wbsTypeId: '2' });
 
       const results = [];
-      service.getWbsEstimateIntersects(dto.estimateId, dto.wbsTypeId).subscribe(result => {
+      service.getWbsEstimateIntersects(dto.estimateId, dto.wbsTypeId).subscribe((result) => {
         results.push(result);
       });
 
-      const testRequest = httpTestingController.expectOne(`${config.wbsURI}/workbreakdowns/getweis/${dto.estimateId}/${dto.wbsTypeId}`);
+      const testRequest = httpTestingController.expectOne(
+        `${config.wbsURI}/workbreakdowns/getweis/${dto.estimateId}/${dto.wbsTypeId}`
+      );
       testRequest.flush([dto]);
 
       expect(results.length).toBe(1);
@@ -340,7 +360,9 @@ describe('WbsService', () => {
       expect(results[0][0].estimateId).toBe('1');
       expect(results[0][0].wbsTypeId).toBe('2');
       expect(testRequest.request.method).toEqual('GET');
-      expect(testRequest.request.url).toEqual(`${config.wbsURI}/workbreakdowns/getweis/${dto.estimateId}/${dto.wbsTypeId}`);
+      expect(testRequest.request.url).toEqual(
+        `${config.wbsURI}/workbreakdowns/getweis/${dto.estimateId}/${dto.wbsTypeId}`
+      );
     });
   });
 
@@ -349,7 +371,7 @@ describe('WbsService', () => {
       const toSend = Object.assign(new WbsEstimateIntersectDto(), { estimateId: 'est-1', wbsTypeId: 'type-1' });
 
       const results = [];
-      service.addOrUpdateWbsEstimateIntersects([toSend]).subscribe(result => {
+      service.addOrUpdateWbsEstimateIntersects([toSend]).subscribe((result) => {
         results.push(result);
       });
 
@@ -386,7 +408,7 @@ describe('WbsService', () => {
       const toDelete = Object.assign(new WbsEstimateIntersectDto(), { estimateId: 'est-1', wbsTypeId: 'type-1' });
 
       let deleteResult: boolean;
-      service.deleteWbsEstimateIntersects([toDelete]).subscribe(result => {
+      service.deleteWbsEstimateIntersects([toDelete]).subscribe((result) => {
         deleteResult = result;
       });
 
@@ -405,11 +427,13 @@ describe('WbsService', () => {
       const estimateId = 'est-42';
 
       let deleteResult: boolean;
-      service.deleteIntersectsByEstimate(estimateId).subscribe(result => {
+      service.deleteIntersectsByEstimate(estimateId).subscribe((result) => {
         deleteResult = result;
       });
 
-      const testRequest = httpTestingController.expectOne(`${config.wbsURI}/workbreakdowns/deleteweis_estimate/${estimateId}`);
+      const testRequest = httpTestingController.expectOne(
+        `${config.wbsURI}/workbreakdowns/deleteweis_estimate/${estimateId}`
+      );
       testRequest.flush(true);
 
       expect(deleteResult).toBe(true);
@@ -424,11 +448,13 @@ describe('WbsService', () => {
       const restored = Object.assign(new WbsEstimateIntersectDto(), { estimateId, wbsTypeId: 'type-1' });
 
       const results = [];
-      service.restoreIntersectsByEstimate(estimateId).subscribe(result => {
+      service.restoreIntersectsByEstimate(estimateId).subscribe((result) => {
         results.push(result);
       });
 
-      const testRequest = httpTestingController.expectOne(`${config.wbsURI}/workbreakdowns/restoreweis_estimate/${estimateId}`);
+      const testRequest = httpTestingController.expectOne(
+        `${config.wbsURI}/workbreakdowns/restoreweis_estimate/${estimateId}`
+      );
       testRequest.flush([restored]);
 
       expect(results.length).toBe(1);
@@ -443,31 +469,31 @@ describe('WbsService', () => {
 // Helper class to provide consistent service stub/mock across unit tests
 export class WbsServiceStub extends CrudServiceStub {
   static provide() {
-    return { provide: WbsService, useFactory: () => new WbsServiceStub() }
+    return { provide: WbsService, useFactory: () => new WbsServiceStub() };
   }
 
   batchAdd(items: object[]) {
-    return of([])
+    return of([]);
   }
   getWbsItems() {
-    return of([])
+    return of([]);
   }
   getAllWbsEstimateIntersects(estimateId: string) {
-    return of([])
+    return of([]);
   }
   getWbsEstimateIntersects(estimateId: string, wbsTypeId: string) {
-    return of([])
+    return of([]);
   }
   addOrUpdateWbsEstimateIntersects(items: object[]) {
-    return of([])
+    return of([]);
   }
   deleteWbsEstimateIntersects(items: object[]) {
-    return of([])
+    return of([]);
   }
   deleteIntersectsByEstimate(estimateId: string) {
-    return of([])
+    return of([]);
   }
   restoreIntersectsByEstimate(estimateId: string) {
-    return of([])
+    return of([]);
   }
 }

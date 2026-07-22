@@ -57,7 +57,7 @@ describe('SignInPopupComponent', () => {
         { provide: MepAuthenticateFacade, useValue: mockAuthFacade },
         { provide: Router, useValue: routerMock },
         { provide: LicenseFacade, useValue: mockLicenseFacade },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 

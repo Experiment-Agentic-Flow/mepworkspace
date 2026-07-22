@@ -1,30 +1,25 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 
-
 @Component({
   selector: 'trimble-input-field',
   templateUrl: './trimble-input-field.component.html',
   styleUrls: ['./trimble-input-field.component.scss'],
-  imports: []
+  imports: [],
 })
 export class TrimbleInputFieldComponent implements OnInit {
-
   @Input() className = ''; // default value if none is passed
   @Input() disabled = false; // default value if none is passed
-  @Input() type = "text";
+  @Input() type = 'text';
   @Input() errorText = undefined;
-  @Input() size = "20"
+  @Input() size = '20';
   @Input() labelText = undefined;
   @Input() placeholder = '';
 
-  constructor() {
-
-  }
+  constructor() {}
 
   ngOnInit() {
     if (this.errorText != undefined || this.errorText === '') {
-      this.className = this.className.concat("--errors ");
+      this.className = this.className.concat('--errors ');
     }
   }
-
 }

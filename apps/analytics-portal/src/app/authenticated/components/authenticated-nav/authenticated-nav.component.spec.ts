@@ -17,10 +17,10 @@ describe('AuthenticatedNavComponent', () => {
       declarations: [AuthenticatedNavComponent],
       providers: [
         { provide: StateService, useClass: MockStateService },
-        { provide: CustomerService, useClass: MockCustomerService},
-        provideZoneChangeDetection()
+        { provide: CustomerService, useClass: MockCustomerService },
+        provideZoneChangeDetection(),
       ],
-      schemas: [NO_ERRORS_SCHEMA]
+      schemas: [NO_ERRORS_SCHEMA],
     });
   });
 

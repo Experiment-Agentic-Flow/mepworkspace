@@ -1,20 +1,31 @@
 import { Component, Output, EventEmitter, ViewChild, ElementRef, Input, AfterViewChecked } from '@angular/core';
 
-import { ClickOnEnterOrSpaceDirective, DisplayCategory, FocusHelper } from "@hcworkspace/ecui/utils-common";
+import { ClickOnEnterOrSpaceDirective, DisplayCategory, FocusHelper } from '@hcworkspace/ecui/utils-common';
 import { InsertColumnManager } from './insert-column-manager';
-import { FieldInfoSelectionMode, FieldInfoHeaderMode, PrimaryButtonComponent, TextInputComponent, FieldListComponent, KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
+import {
+  FieldInfoSelectionMode,
+  FieldInfoHeaderMode,
+  PrimaryButtonComponent,
+  TextInputComponent,
+  FieldListComponent,
+  KeyboardEventKey,
+} from '@hcworkspace/ecui/ui-common';
 import { TextInputLogic } from '@hcworkspace/ecui/ui-common';
 import { TranslocoDirective } from '@jsverse/transloco';
-
 
 @Component({
   selector: 'twineworkspace-insert-column',
   templateUrl: './insert-column.component.html',
   styleUrls: ['./insert-column.component.scss'],
-  imports: [TranslocoDirective, PrimaryButtonComponent, TextInputComponent, FieldListComponent, ClickOnEnterOrSpaceDirective]
+  imports: [
+    TranslocoDirective,
+    PrimaryButtonComponent,
+    TextInputComponent,
+    FieldListComponent,
+    ClickOnEnterOrSpaceDirective,
+  ],
 })
 export class InsertColumnComponent implements AfterViewChecked {
-
   @ViewChild('insertColumnContainer') insertColumnContainer: ElementRef;
   @Output() close = new EventEmitter();
   fieldSelectionMode: FieldInfoSelectionMode = FieldInfoSelectionMode.Multiple;
@@ -43,7 +54,7 @@ export class InsertColumnComponent implements AfterViewChecked {
   init() {
     this.searchTextLogic.setInitialValue('');
     this.selectedIds = [];
-    this.focusHelper.requestFocusOnId('searchTextInput');    
+    this.focusHelper.requestFocusOnId('searchTextInput');
   }
 
   onInsertColumn() {
@@ -59,8 +70,7 @@ export class InsertColumnComponent implements AfterViewChecked {
   }
 
   onKeyDown(event: KeyboardEvent) {
-    if (event.key === KeyboardEventKey.Escape) 
-      this.onClose();
+    if (event.key === KeyboardEventKey.Escape) this.onClose();
   }
 
   onSelectedFieldIds(selectedIds: string[]) {

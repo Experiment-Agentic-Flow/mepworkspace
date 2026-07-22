@@ -16,7 +16,7 @@ export class LocalizedBreakdownType {
   selector: 'mep-breakpanel',
   templateUrl: './breakpanel.component.html',
   styleUrls: ['./breakpanel.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class BreakpanelComponent implements OnInit, OnDestroy {
   @Output() showBreakdownType: EventEmitter<string> = new EventEmitter();

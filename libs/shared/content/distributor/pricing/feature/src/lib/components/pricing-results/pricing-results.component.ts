@@ -39,7 +39,7 @@ import { cloneDeep } from 'lodash';
     PricingResultsGridColumnDefinition,
     PricingResultsGridDistributorColumnDefinition,
   ],
-  standalone: false
+  standalone: false,
 })
 export class PricingResultsComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;

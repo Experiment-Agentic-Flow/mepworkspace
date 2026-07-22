@@ -1,6 +1,4 @@
-import {
-  TakeoffServiceEstimateItem
-} from '@hcworkspace/ecui/shared/estimates/data-access';
+import { TakeoffServiceEstimateItem } from '@hcworkspace/ecui/shared/estimates/data-access';
 //import { environment } from 'apps/ecui/src/environments/environment';
 import { Guid } from 'guid-typescript';
 import { Estimate } from '../../../data/estimate';
@@ -8,12 +6,13 @@ import { EstimateItem, EstimateItemParentFooter, EstimateItemParentHeader } from
 import { EstimateItemDto } from '@hcworkspace/ecui/shared/estimates/model';
 
 export class EstimateItemHelper {
-  static readonly endAssemblyConst = "End Assembly";
+  static readonly endAssemblyConst = 'End Assembly';
   static endAssembly: string = EstimateItemHelper.endAssemblyConst;
 
   // static parseEstimateItems(estimateOrId: Estimate | string, dtos: TakeoffServiceEstimateItemDto[], estimateItems: EstimateItem[]): number { /*** Construct Estimate Item Service***/
-  static parseEstimateItems(estimateOrId: Estimate | string, dtos: EstimateItemDto[], estimateItems: EstimateItem[]) { /*** Construct Estimate Item Service***/
-    let estimateHeaderItemFixedId = "";
+  static parseEstimateItems(estimateOrId: Estimate | string, dtos: EstimateItemDto[], estimateItems: EstimateItem[]) {
+    /*** Construct Estimate Item Service***/
+    let estimateHeaderItemFixedId = '';
     let estimateAssemblyHeaderItem: EstimateItemParentHeader;
     let lastAssemblyMember: EstimateItem;
     const sortedEstimateItems: EstimateItem[] = [];
@@ -24,12 +23,13 @@ export class EstimateItemHelper {
       sortedEstimateItems.push(estimateItem);
     }
 
-    sortedEstimateItems.sort((a , b) => a.order - b.order);
+    sortedEstimateItems.sort((a, b) => a.order - b.order);
 
     for (let index = 0; index < sortedEstimateItems.length; ++index) {
       let estimateItem = sortedEstimateItems[index];
 
-      const isAssemblyFooter = !!estimateItem.assemblyHeaderId && estimateItem.description.startsWith("(" + EstimateItemHelper.endAssembly);
+      const isAssemblyFooter =
+        !!estimateItem.assemblyHeaderId && estimateItem.description.startsWith('(' + EstimateItemHelper.endAssembly);
 
       // this should not happen, only if we have buggy old estimates, but silently skip
       if (isAssemblyFooter) {
@@ -38,7 +38,7 @@ export class EstimateItemHelper {
 
       const isAssemblyHeader = estimateItem.isAssemblyHeader;
       const isAssemblyMember = estimateItem.isAssemblyMember;
-      const isNormalItem = ! (isAssemblyHeader || isAssemblyMember);
+      const isNormalItem = !(isAssemblyHeader || isAssemblyMember);
 
       // Commented out for coverage
       // DEV: Uncomment when you need it but don't check it in
@@ -48,7 +48,9 @@ export class EstimateItemHelper {
       if (index > 0 && (isNormalItem || isAssemblyHeader)) {
         if (estimateAssemblyHeaderItem) {
           const estimateFooterItem = EstimateItemHelper.footerFromAssemblyHeader(estimateAssemblyHeaderItem);
-          estimateFooterItem.order = lastAssemblyMember ? lastAssemblyMember.order + 0.5 : estimateAssemblyHeaderItem.order + 0.5;
+          estimateFooterItem.order = lastAssemblyMember
+            ? lastAssemblyMember.order + 0.5
+            : estimateAssemblyHeaderItem.order + 0.5;
           estimateItems.push(estimateFooterItem);
           estimateAssemblyHeaderItem = undefined;
           lastAssemblyMember = undefined;
@@ -66,9 +68,9 @@ export class EstimateItemHelper {
         }
 
         estimateItem = estimateAssemblyHeaderItem;
-
       } else {
-        if (isAssemblyMember && estimateAssemblyHeaderItem) {// && estimateItem.assemblyHeaderId == estimateAssemblyHeaderItem.assemblyHeaderId) {
+        if (isAssemblyMember && estimateAssemblyHeaderItem) {
+          // && estimateItem.assemblyHeaderId == estimateAssemblyHeaderItem.assemblyHeaderId) {
           if (estimateHeaderItemFixedId) {
             estimateItem.parentItemId = estimateHeaderItemFixedId;
           }
@@ -81,7 +83,9 @@ export class EstimateItemHelper {
 
     if (estimateAssemblyHeaderItem) {
       const estimateFooterItem = EstimateItemHelper.footerFromAssemblyHeader(estimateAssemblyHeaderItem);
-      estimateFooterItem.order = lastAssemblyMember ? lastAssemblyMember.order + 0.5 : estimateAssemblyHeaderItem.order + 0.5;
+      estimateFooterItem.order = lastAssemblyMember
+        ? lastAssemblyMember.order + 0.5
+        : estimateAssemblyHeaderItem.order + 0.5;
       estimateItems.push(estimateFooterItem);
     }
   }

@@ -3,13 +3,13 @@ import { Router } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
 import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
 import { PopupType } from '@hcworkspace/vendorweb3d/shared/model';
-import { UserAccessLevelFacade , Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { UserAccessLevelFacade, Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
 
 @Component({
   selector: 'mep-home-page-header',
   templateUrl: './home-page-header.component.html',
   styleUrl: './home-page-header.component.scss',
-  standalone: false
+  standalone: false,
 })
 export class HomePageHeaderComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
@@ -26,13 +26,11 @@ export class HomePageHeaderComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-   this.userAccessLevelFacade.authenticationState$
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe(state => {
-        this.hasBasicAccess = state.hasBasicAccess;
-        this.hasExtendedAccess = state.hasExtendedAccess;
-        this.isAuthenticated = state.isAuthenticated;
-      });
+    this.userAccessLevelFacade.authenticationState$.pipe(takeUntil(this.unsubscribe$)).subscribe((state) => {
+      this.hasBasicAccess = state.hasBasicAccess;
+      this.hasExtendedAccess = state.hasExtendedAccess;
+      this.isAuthenticated = state.isAuthenticated;
+    });
     this.downloadFilesFacade.downloadsList$.pipe(takeUntil(this.unsubscribe$)).subscribe((downloadList) => {
       this.downloadListLength = downloadList.items.length;
     });

@@ -1,5 +1,9 @@
 import { Injectable } from '@angular/core';
-import { AssemblyItemUi, ItemSourceType, MeasureType } from '@hcworkspace/shared/estimating/content/assembly-library/model';
+import {
+  AssemblyItemUi,
+  ItemSourceType,
+  MeasureType,
+} from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { Guid } from 'guid-typescript';
 import { calculateUnitPrice, calculateLaborHours } from './calculation-helper';
 

@@ -1,6 +1,6 @@
 # **1. Initiative Definition**
 
-**Related FRDs:** Hold *application* (WP-level cascade, assembly-level independence, permissions) is in [`WORK_PACKAGE_PLANNING_AND_PRIORITIZATION_FRD.md`](WORK_PACKAGE_PLANNING_AND_PRIORITIZATION_FRD.md). Hold *display* on the shop kanban (red counts) is in [`SHOP_FLOOR_INTERFACE_FRD.md`](SHOP_FLOOR_INTERFACE_FRD.md). This FRD owns checkpoint behavior while on hold and multi-track status display on office WP views.
+**Related FRDs:** Hold _application_ (WP-level cascade, assembly-level independence, permissions) is in [`WORK_PACKAGE_PLANNING_AND_PRIORITIZATION_FRD.md`](WORK_PACKAGE_PLANNING_AND_PRIORITIZATION_FRD.md). Hold _display_ on the shop kanban (red counts) is in [`SHOP_FLOOR_INTERFACE_FRD.md`](SHOP_FLOOR_INTERFACE_FRD.md). This FRD owns checkpoint behavior while on hold and multi-track status display on office WP views.
 
 ### **1a. Overview**
 
@@ -48,12 +48,12 @@ Today, fabrication shops lack granular visibility into where assemblies sit with
 
 ### **2a. Personas**
 
-| Name/Role | Description | Goals | Needs | Pain points | Behaviors | Environment/constraints |
-| --- | --- | --- | --- | --- | --- | --- |
-| **Shop Worker (SW)** | Records completed work on the shop floor; updates checkpoint status during fabrication. | Complete assigned checkpoints; keep status current. | Simple, fast status updates; bulk operations for cutting; ability to skip "In Progress" when work is quick. | Too many taps per status update; cutting requires per-assembly updates instead of batch; no way to mark holds. | Uses tablets/monitors on the shop floor; prefers minimal interaction per update. | Shop floor environment; tablets, monitors, or rugged devices. |
-| **Workshop Superintendent (WS)** | Organizes fabrication schedule across projects and shops; monitors assembly progress across work areas. | Know which assemblies are at which checkpoint; identify bottlenecks; manage holds. | Real-time checkpoint visibility per work area; aggregated WP status; hold indicators. | Cannot see production status without walking the floor; WP status is manually set and often stale. | Reviews dashboards and WP lists on desktop; directs work priorities. | Office + shop floor; desktop and tablet. |
-| **Production Manager (ProdM)** | Monitors overall production performance and resource allocation across multiple projects. | Review multi-track status for reporting; identify projects at risk. | Aggregated Fabrication/Shipping/Field status per WP; color-coded status indicators; accurate rollup data. | Single-status WP view hides department-level progress; relies on superintendent verbal updates. | Reviews production dashboards; generates reports for leadership. | Office; desktop monitors. |
-| **Site Superintendent (SS)** | Determines how assemblies are grouped and work packages are structured; plans fabrication delivery for optimal field installation. | View shipping and field status; confirm assemblies are received on site. | Shipping/field track visibility; "Received on Site" confirmation; hold visibility. | No visibility into when fabrication is done or when assemblies ship; disconnected from shop floor systems. | Reviews status remotely or on-site; coordinates with shop and field teams. | Field office; tablet, laptop, or mobile. |
+| Name/Role                        | Description                                                                                                                        | Goals                                                                              | Needs                                                                                                       | Pain points                                                                                                    | Behaviors                                                                        | Environment/constraints                                       |
+| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| **Shop Worker (SW)**             | Records completed work on the shop floor; updates checkpoint status during fabrication.                                            | Complete assigned checkpoints; keep status current.                                | Simple, fast status updates; bulk operations for cutting; ability to skip "In Progress" when work is quick. | Too many taps per status update; cutting requires per-assembly updates instead of batch; no way to mark holds. | Uses tablets/monitors on the shop floor; prefers minimal interaction per update. | Shop floor environment; tablets, monitors, or rugged devices. |
+| **Workshop Superintendent (WS)** | Organizes fabrication schedule across projects and shops; monitors assembly progress across work areas.                            | Know which assemblies are at which checkpoint; identify bottlenecks; manage holds. | Real-time checkpoint visibility per work area; aggregated WP status; hold indicators.                       | Cannot see production status without walking the floor; WP status is manually set and often stale.             | Reviews dashboards and WP lists on desktop; directs work priorities.             | Office + shop floor; desktop and tablet.                      |
+| **Production Manager (ProdM)**   | Monitors overall production performance and resource allocation across multiple projects.                                          | Review multi-track status for reporting; identify projects at risk.                | Aggregated Fabrication/Shipping/Field status per WP; color-coded status indicators; accurate rollup data.   | Single-status WP view hides department-level progress; relies on superintendent verbal updates.                | Reviews production dashboards; generates reports for leadership.                 | Office; desktop monitors.                                     |
+| **Site Superintendent (SS)**     | Determines how assemblies are grouped and work packages are structured; plans fabrication delivery for optimal field installation. | View shipping and field status; confirm assemblies are received on site.           | Shipping/field track visibility; "Received on Site" confirmation; hold visibility.                          | No visibility into when fabrication is done or when assemblies ship; disconnected from shop floor systems.     | Reviews status remotely or on-site; coordinates with shop and field teams.       | Field office; tablet, laptop, or mobile.                      |
 
 ### **2b. User Journeys / Workflows**
 
@@ -73,22 +73,22 @@ Today, fabrication shops lack granular visibility into where assemblies sit with
 
 ### **2c. High-Level Use Cases (Table Required)**
 
-| Use Case | Description | Priority (P0/P1/P2) |
-| --- | --- | --- |
-| **Checkpoint Status Transitions** | Move an assembly checkpoint through Queued → In Progress → Complete (or Queued → Complete directly). | P0 |
-| **Auto-Queue Next Checkpoint** | When a checkpoint completes, automatically queue the assembly at the next checkpoint in the workflow. | P0 |
-| **Multi-Track Status Display** | Display WP status across three department tracks (Fabrication, Shipping, Field) with color-coded chips. | P0 |
-| **Status Rollup (Assembly → WP)** | Derive WP-level status per track from the aggregated assembly checkpoint statuses. | P0 |
-| **Fabrication Complete Auto-Trigger** | Automatically set Fabrication track to Complete when all assemblies pass their final fabrication checkpoint. | P0 |
-| **Translation Layer (Release → Queued)** | When a WP is Released to Shop, transition all assemblies to Queued at their first checkpoint. | P0 |
-| **Bulk Cutting Transaction** | Allow cutting checkpoint completion at the WP level, operating on loose parts rather than individual assemblies. | P1 |
-| **Assembly-Level Hold** | Place an individual assembly on hold independently of its workflow stage and other assemblies. | P1 |
-| **WP-Level Hold (Cascading)** | Place all assemblies in a WP on hold with a single action. | P1 |
-| **Shipping Checkpoint Tracking** | Track assemblies through simplified shipping checkpoints (Queued → In Progress → Complete). | P1 |
-| **Received on Site** | Mark assemblies as received on site, transitioning from Shipping to Field department. | P1 |
-| **Hold Visual Indicator** | Display a visual indicator on a WP when any of its assemblies are on hold. | P1 |
-| **Three Dots Indicator** | Show a "three dots" progress indicator once an assembly leaves its first checkpoint queue. | P2 |
-| **Manual Post-Fabrication Transitions** | Allow manual status updates for shipping and field checkpoints (no automation beyond fab). | P2 |
+| Use Case                                 | Description                                                                                                      | Priority (P0/P1/P2) |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | ------------------- |
+| **Checkpoint Status Transitions**        | Move an assembly checkpoint through Queued → In Progress → Complete (or Queued → Complete directly).             | P0                  |
+| **Auto-Queue Next Checkpoint**           | When a checkpoint completes, automatically queue the assembly at the next checkpoint in the workflow.            | P0                  |
+| **Multi-Track Status Display**           | Display WP status across three department tracks (Fabrication, Shipping, Field) with color-coded chips.          | P0                  |
+| **Status Rollup (Assembly → WP)**        | Derive WP-level status per track from the aggregated assembly checkpoint statuses.                               | P0                  |
+| **Fabrication Complete Auto-Trigger**    | Automatically set Fabrication track to Complete when all assemblies pass their final fabrication checkpoint.     | P0                  |
+| **Translation Layer (Release → Queued)** | When a WP is Released to Shop, transition all assemblies to Queued at their first checkpoint.                    | P0                  |
+| **Bulk Cutting Transaction**             | Allow cutting checkpoint completion at the WP level, operating on loose parts rather than individual assemblies. | P1                  |
+| **Assembly-Level Hold**                  | Place an individual assembly on hold independently of its workflow stage and other assemblies.                   | P1                  |
+| **WP-Level Hold (Cascading)**            | Place all assemblies in a WP on hold with a single action.                                                       | P1                  |
+| **Shipping Checkpoint Tracking**         | Track assemblies through simplified shipping checkpoints (Queued → In Progress → Complete).                      | P1                  |
+| **Received on Site**                     | Mark assemblies as received on site, transitioning from Shipping to Field department.                            | P1                  |
+| **Hold Visual Indicator**                | Display a visual indicator on a WP when any of its assemblies are on hold.                                       | P1                  |
+| **Three Dots Indicator**                 | Show a "three dots" progress indicator once an assembly leaves its first checkpoint queue.                       | P2                  |
+| **Manual Post-Fabrication Transitions**  | Allow manual status updates for shipping and field checkpoints (no automation beyond fab).                       | P2                  |
 
 ---
 
@@ -134,7 +134,7 @@ Today, fabrication shops lack granular visibility into where assemblies sit with
 
 **Hold Management (P1)**
 
-> **Hold ownership:** [`WORK_PACKAGE_PLANNING_AND_PRIORITIZATION_FRD.md`](WORK_PACKAGE_PLANNING_AND_PRIORITIZATION_FRD.md) defines *when and how* hold is applied. This FRD defines checkpoint behavior while on hold and office UI indicators (exclamation mark on WP, multi-track chip styling). [`SHOP_FLOOR_INTERFACE_FRD.md`](SHOP_FLOOR_INTERFACE_FRD.md) defines shop kanban hold counts in red.
+> **Hold ownership:** [`WORK_PACKAGE_PLANNING_AND_PRIORITIZATION_FRD.md`](WORK_PACKAGE_PLANNING_AND_PRIORITIZATION_FRD.md) defines _when and how_ hold is applied. This FRD defines checkpoint behavior while on hold and office UI indicators (exclamation mark on WP, multi-track chip styling). [`SHOP_FLOOR_INTERFACE_FRD.md`](SHOP_FLOOR_INTERFACE_FRD.md) defines shop kanban hold counts in red.
 
 - **REQ-22:** The system shall support placing an individual assembly on hold, independently of its current checkpoint position and workflow stage.
 - **REQ-23:** An assembly on hold shall retain its current checkpoint position; hold status shall not alter the assembly's place in the workflow.
@@ -187,14 +187,14 @@ Today, fabrication shops lack granular visibility into where assemblies sit with
 
 ### **3d. Epics (Non-Exhaustive)**
 
-| Epic | Description | Goals Supported | Related Use Cases |
-| --- | --- | --- | --- |
-| **1. Assembly Checkpoint Lifecycle** | Implement Queued/In Progress/Complete transitions per checkpoint, skip-to-complete capability, and auto-queue to next checkpoint upon completion. | Provide Checkpoint-Level Visibility; Support Shop Floor Reality | Checkpoint Status Transitions, Auto-Queue Next Checkpoint |
-| **2. Multi-Track Status Display** | Build three-column WP status display (Fabrication, Shipping, Field) with color-coded chips, "three dots" indicator, and department-based status derivation. | Enable Multi-Track Status Reporting | Multi-Track Status Display, Three Dots Indicator |
-| **3. Status Rollup & Automation** | Implement assembly-to-WP status rollup per department track, Fabrication Complete auto-trigger, and the translation layer for Release → Queued and worker actions → status transitions. | Automate Status Derivation | Status Rollup (Assembly → WP), Fabrication Complete Auto-Trigger, Translation Layer |
-| **4. Cutting Workflow** | Build bulk cutting transaction interface at WP level, operating on loose parts rather than individual assemblies, with automatic checkpoint status propagation. | Support Shop Floor Reality | Bulk Cutting Transaction |
-| **5. Shipping & Field Tracking (MVP)** | Implement simplified shipping and field checkpoints, "Received on Site" handoff, and manual post-fabrication status transitions. | Enable Multi-Track Status Reporting | Shipping Checkpoint Tracking, Received on Site, Manual Post-Fabrication Transitions |
-| **6. Hold Management** | Implement assembly-level and WP-level hold functionality, independent of workflow stage, with visual hold indicators on WP displays. | Enable Structured Hold Management | Assembly-Level Hold, WP-Level Hold, Hold Visual Indicator |
+| Epic                                   | Description                                                                                                                                                                             | Goals Supported                                                 | Related Use Cases                                                                   |
+| -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| **1. Assembly Checkpoint Lifecycle**   | Implement Queued/In Progress/Complete transitions per checkpoint, skip-to-complete capability, and auto-queue to next checkpoint upon completion.                                       | Provide Checkpoint-Level Visibility; Support Shop Floor Reality | Checkpoint Status Transitions, Auto-Queue Next Checkpoint                           |
+| **2. Multi-Track Status Display**      | Build three-column WP status display (Fabrication, Shipping, Field) with color-coded chips, "three dots" indicator, and department-based status derivation.                             | Enable Multi-Track Status Reporting                             | Multi-Track Status Display, Three Dots Indicator                                    |
+| **3. Status Rollup & Automation**      | Implement assembly-to-WP status rollup per department track, Fabrication Complete auto-trigger, and the translation layer for Release → Queued and worker actions → status transitions. | Automate Status Derivation                                      | Status Rollup (Assembly → WP), Fabrication Complete Auto-Trigger, Translation Layer |
+| **4. Cutting Workflow**                | Build bulk cutting transaction interface at WP level, operating on loose parts rather than individual assemblies, with automatic checkpoint status propagation.                         | Support Shop Floor Reality                                      | Bulk Cutting Transaction                                                            |
+| **5. Shipping & Field Tracking (MVP)** | Implement simplified shipping and field checkpoints, "Received on Site" handoff, and manual post-fabrication status transitions.                                                        | Enable Multi-Track Status Reporting                             | Shipping Checkpoint Tracking, Received on Site, Manual Post-Fabrication Transitions |
+| **6. Hold Management**                 | Implement assembly-level and WP-level hold functionality, independent of workflow stage, with visual hold indicators on WP displays.                                                    | Enable Structured Hold Management                               | Assembly-Level Hold, WP-Level Hold, Hold Visual Indicator                           |
 
 ### **3e. High-level acceptance criteria**
 
@@ -240,13 +240,13 @@ Today, fabrication shops lack granular visibility into where assemblies sit with
 
 ### **5c. Risks & Mitigations**
 
-| Risk | Probability | Impact | Mitigation | Human Review |
-| --- | --- | --- | --- | --- |
-| Rollup calculation performance degrades with large WPs (500+ assemblies), causing UI lag. | Medium | High | Implement server-side rollup with caching; compute incrementally on checkpoint update rather than full recalculation. | No |
-| Bulk cutting transaction creates race conditions when multiple workers cut from the same WP simultaneously. | Medium | High | Use optimistic locking or transaction-level locking on the WP cutting checkpoint; surface conflicts to the second worker. | Yes |
-| Shop workers bypass "In Progress" universally, making the state meaningless and reducing future time tracking accuracy. | High | Medium | Accept this for MVP (skip is intentional). Track skip frequency via telemetry to inform future time tracking design. | No |
-| Multi-track status display adds visual complexity that overwhelms users accustomed to single-status views. | Medium | Medium | Conduct usability testing with superintendents before launch; provide tooltip explanations on hover; consider progressive disclosure. | No |
-| Hold status at assembly level creates confusion when WP-level metrics (% complete) don't account for held assemblies. | Low | Medium | Clearly document that held assemblies are excluded from progress calculations; show held count alongside progress. | No |
+| Risk                                                                                                                    | Probability | Impact | Mitigation                                                                                                                            | Human Review |
+| ----------------------------------------------------------------------------------------------------------------------- | ----------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
+| Rollup calculation performance degrades with large WPs (500+ assemblies), causing UI lag.                               | Medium      | High   | Implement server-side rollup with caching; compute incrementally on checkpoint update rather than full recalculation.                 | No           |
+| Bulk cutting transaction creates race conditions when multiple workers cut from the same WP simultaneously.             | Medium      | High   | Use optimistic locking or transaction-level locking on the WP cutting checkpoint; surface conflicts to the second worker.             | Yes          |
+| Shop workers bypass "In Progress" universally, making the state meaningless and reducing future time tracking accuracy. | High        | Medium | Accept this for MVP (skip is intentional). Track skip frequency via telemetry to inform future time tracking design.                  | No           |
+| Multi-track status display adds visual complexity that overwhelms users accustomed to single-status views.              | Medium      | Medium | Conduct usability testing with superintendents before launch; provide tooltip explanations on hover; consider progressive disclosure. | No           |
+| Hold status at assembly level creates confusion when WP-level metrics (% complete) don't account for held assemblies.   | Low         | Medium | Clearly document that held assemblies are excluded from progress calculations; show held count alongside progress.                    | No           |
 
 ### **5d. Links to Analytics & Telemetry**
 

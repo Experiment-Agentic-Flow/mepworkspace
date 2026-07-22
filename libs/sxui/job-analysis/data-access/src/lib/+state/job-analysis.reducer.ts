@@ -71,7 +71,7 @@ const reducer = createReducer(
   on(JobAnalysisActions.loadJobsByPriceRequestIdFailure, (state, action) => {
     return {
       ...state,
-      errorMessage: action.errorMessage
+      errorMessage: action.errorMessage,
     };
   }),
   on(JobAnalysisActions.setSelectedPriceRequestId, (state, action) => {
@@ -81,7 +81,7 @@ const reducer = createReducer(
       errorMessage: null,
       selectedPriceRequestId: action.priceRequestId,
     };
-  }),
+  })
 );
 
 export function jobAnalysisReducer(state: JobAnalysisState | undefined, action: Action) {

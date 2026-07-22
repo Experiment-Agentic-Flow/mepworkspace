@@ -3,5 +3,5 @@ export enum IntegrationStatusEnum {
   Started = 'Started',
   OnHold = 'OnHold',
   Resumed = 'Resumed',
-  Completed = 'Completed'
+  Completed = 'Completed',
 }

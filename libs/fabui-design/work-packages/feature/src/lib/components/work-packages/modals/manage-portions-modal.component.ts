@@ -1,13 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  effect,
-  inject,
-  input,
-  output,
-  signal,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { firstValueFrom } from 'rxjs';
 import {
@@ -126,9 +117,7 @@ export class ManagePortionsModalComponent {
           return row;
         }
         const portion = row.portionId ? packages.find((p) => p.id === row.portionId) : undefined;
-        const estimatedHours = portion
-          ? getEstimatedHoursForArea(portion, slug ?? undefined)
-          : row.estimatedHours;
+        const estimatedHours = portion ? getEstimatedHoursForArea(portion, slug ?? undefined) : row.estimatedHours;
         return { ...row, workAreaSlug: slug, estimatedHours };
       })
     );
@@ -136,9 +125,7 @@ export class ManagePortionsModalComponent {
 
   onEstimatedHoursChange(rowKey: string, event: CustomEvent<number | string> | Event): void {
     const hours = this.normalizeHours(extractModusNumberValue(event));
-    this.rows.update((rows) =>
-      rows.map((row) => (row.key === rowKey ? { ...row, estimatedHours: hours } : row))
-    );
+    this.rows.update((rows) => rows.map((row) => (row.key === rowKey ? { ...row, estimatedHours: hours } : row)));
   }
 
   getSelectValue(row: PortionRow): string {
@@ -187,16 +174,11 @@ export class ManagePortionsModalComponent {
         if (currentAssigned !== targetSlug) {
           const targetSlugs = targetSlug ? [targetSlug] : [];
           await firstValueFrom(this.workPackagesService.assignToWorkArea(portion.id, targetSlugs));
-          portion =
-            this.workPackagesService.workPackages().find((p) => p.id === portion.id) ?? portion;
+          portion = this.workPackagesService.workPackages().find((p) => p.id === portion.id) ?? portion;
         }
 
         await firstValueFrom(
-          this.workPackagesService.updateEstimatedHours(
-            portion.id,
-            targetSlug ?? undefined,
-            row.estimatedHours
-          )
+          this.workPackagesService.updateEstimatedHours(portion.id, targetSlug ?? undefined, row.estimatedHours)
         );
       }
 
@@ -255,9 +237,7 @@ export class ManagePortionsModalComponent {
   private resolveCurrentPortions(wp: WorkPackage): WorkPackage[] {
     const packages = this.workPackagesService.workPackages();
     if (wp.isSplit && wp.splitFromId) {
-      return this.sortPortions(
-        packages.filter((p) => p.isSplit && p.splitFromId === wp.splitFromId)
-      );
+      return this.sortPortions(packages.filter((p) => p.isSplit && p.splitFromId === wp.splitFromId));
     }
     const current = packages.find((p) => p.id === wp.id);
     return current ? [current] : [wp];

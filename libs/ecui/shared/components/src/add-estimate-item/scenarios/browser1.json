@@ -266,9 +266,7 @@
             "unit": "SF",
             "memberType": 0,
             "lookupVariables": [],
-            "items": [
-              { "itemId": "item-concrete-slab", "specifications": [] }
-            ]
+            "items": [{ "itemId": "item-concrete-slab", "specifications": [] }]
           },
           {
             "id": "asm-slab-on-grade-m2",
@@ -278,9 +276,7 @@
             "unit": "LB",
             "memberType": 0,
             "lookupVariables": [],
-            "items": [
-              { "itemId": "item-rebar", "specifications": [] }
-            ]
+            "items": [{ "itemId": "item-rebar", "specifications": [] }]
           }
         ]
       },
@@ -303,9 +299,7 @@
             "unit": "SF",
             "memberType": 1,
             "lookupVariables": [],
-            "items": [
-              { "itemId": "item-concrete-slab", "specifications": [] }
-            ]
+            "items": [{ "itemId": "item-concrete-slab", "specifications": [] }]
           },
           {
             "id": "asm-foundation-kit-m-list",
@@ -362,15 +356,11 @@
             "items": [
               {
                 "itemId": "item-concrete-3000",
-                "specifications": [
-                  { "variableName": "Strength", "choiceCode": 3000, "choiceName": "3000 psi" }
-                ]
+                "specifications": [{ "variableName": "Strength", "choiceCode": 3000, "choiceName": "3000 psi" }]
               },
               {
                 "itemId": "item-concrete-4000",
-                "specifications": [
-                  { "variableName": "Strength", "choiceCode": 4000, "choiceName": "4000 psi" }
-                ]
+                "specifications": [{ "variableName": "Strength", "choiceCode": 4000, "choiceName": "4000 psi" }]
               }
             ]
           }
@@ -395,9 +385,7 @@
             "unit": "SF",
             "memberType": 0,
             "lookupVariables": [],
-            "items": [
-              { "itemId": "item-roof-membrane", "specifications": [] }
-            ]
+            "items": [{ "itemId": "item-roof-membrane", "specifications": [] }]
           },
           {
             "id": "asm-curtain-wall-m-gasket",

@@ -1,6 +1,6 @@
-import { CrossReference } from "./cross-reference.model";
-import { Pricing } from "./pricing.model";
-import { WorkBreakDown } from "./work-break-down.model";
+import { CrossReference } from './cross-reference.model';
+import { Pricing } from './pricing.model';
+import { WorkBreakDown } from './work-break-down.model';
 
 export class PurchaseOrderItem {
   componentName: string;

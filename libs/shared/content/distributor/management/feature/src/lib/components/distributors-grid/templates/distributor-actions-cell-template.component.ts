@@ -1,6 +1,6 @@
-import { Component } from "@angular/core";
-import { DistributorsGridComponent } from "../distributors-grid.component";
-import { DistributorManagementFacade } from "@hcworkspace/shared/content/distributor/management/data-access";
+import { Component } from '@angular/core';
+import { DistributorsGridComponent } from '../distributors-grid.component';
+import { DistributorManagementFacade } from '@hcworkspace/shared/content/distributor/management/data-access';
 
 @Component({
   selector: 'mep-actions-template',
@@ -18,30 +18,32 @@ import { DistributorManagementFacade } from "@hcworkspace/shared/content/distrib
       ></button>
     </div>
   `,
-  styles:[`
-    .theme-input-icon {
-      margin-top: 10px;
-      position: relative;
-      font-size: 20px;
-      color: #252A2E;
+  styles: [
+    `
+      .theme-input-icon {
+        margin-top: 10px;
+        position: relative;
+        font-size: 20px;
+        color: #252a2e;
 
-      &:hover {
-        color: #252A2E;
-        background-color: #DCEDF9;
-      }
+        &:hover {
+          color: #252a2e;
+          background-color: #dcedf9;
+        }
 
-      &:focus {
-        background-color: #DCEDF9;
+        &:focus {
+          background-color: #dcedf9;
+        }
       }
-    }
-  `],
-  standalone: false
+    `,
+  ],
+  standalone: false,
 })
 export class DistributorActionsCellTemplateComponent {
   constructor(
     private distributorGrid: DistributorsGridComponent,
     private distributorFacade: DistributorManagementFacade
-    ) {}
+  ) {}
 
   onClick(selectedRelationship: any) {
     this.distributorFacade.selectedRelationship(selectedRelationship);

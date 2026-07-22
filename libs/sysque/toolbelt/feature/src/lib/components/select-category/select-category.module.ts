@@ -11,6 +11,6 @@ import { SysqueSelectBoxModule } from '../../../../../../shared/ui/src/lib/compo
   declarations: [SelectCategoryComponent],
   imports: [CommonModule, SysqueSelectBoxModule],
   exports: [SelectCategoryComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class SelectCategoryModule {}

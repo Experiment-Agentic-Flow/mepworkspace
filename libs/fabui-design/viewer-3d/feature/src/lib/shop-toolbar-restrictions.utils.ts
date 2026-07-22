@@ -24,7 +24,16 @@ const SHOP_HIDDEN_LABEL_SNIPPETS = [
   'single view',
 ];
 
-const SHOP_ALLOWED_ICON_NAMES = new Set(['cursor', 'polygon_drag_rectangle', 'box_select', 'object_rotate', 'orbit', 'pan', 'window_fit', 'ruler']);
+const SHOP_ALLOWED_ICON_NAMES = new Set([
+  'cursor',
+  'polygon_drag_rectangle',
+  'box_select',
+  'object_rotate',
+  'orbit',
+  'pan',
+  'window_fit',
+  'ruler',
+]);
 
 export function collectToolbarSearchRoots(viewer: HTMLElement): ParentNode[] {
   const roots: ParentNode[] = [viewer];
@@ -130,7 +139,7 @@ function cleanupEmptyToolbarGroupsAndSpacers(toolbar: Element): void {
       return;
     }
     const hasVisibleButton = Array.from(html.querySelectorAll('button')).some((btn) =>
-      isToolbarElementVisible(btn as HTMLElement),
+      isToolbarElementVisible(btn as HTMLElement)
     );
     if (!hasVisibleButton) {
       hideToolbarControl(html);

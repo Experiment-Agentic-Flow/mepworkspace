@@ -28,5 +28,5 @@ describe('SysQueGaugeDialog', () => {
   it('should set height to 450', () => {
     sysQueGaugeDialog.create(sysquePopupConfig);
     expect(sysquePopupConfig.height).toBe(450);
-  }); 
+  });
 });

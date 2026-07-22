@@ -25,6 +25,7 @@ export class FileProcessingFacade {
   addedCalculationRows$ = this.store.pipe(select(FileProcessingSelectors.selectAddedCalculationRows));
   dismissedCalculationFields$ = this.store.pipe(select(FileProcessingSelectors.selectDismissedCalculationFields));
   comparisonResults$ = this.store.pipe(select(FileProcessingSelectors.selectComparisonResults));
+  users$ = this.store.select(FileProcessingSelectors.selectUsers);
 
   uploadFileSuccess$ = this.actions$.pipe(ofType(FileProcessingActions.uploadFileSuccess));
   uploadFileError$ = this.store.pipe(select(FileProcessingSelectors.selectUploadFileError));
@@ -111,6 +112,10 @@ export class FileProcessingFacade {
 
   getFiles(): void {
     this.store.dispatch(FileProcessingActions.getFiles());
+  }
+
+  loadUsers(): void {
+    this.store.dispatch(FileProcessingActions.loadUsers());
   }
 
   getFile(fileId: string): void {

@@ -1,13 +1,13 @@
 import { Injectable, inject } from '@angular/core';
 import { Formula, FormulaDto, FormulaMetaData } from '@hcworkspace/ecui/shared/formulas/model';
 import { Observable, of } from 'rxjs';
-import { map, tap} from 'rxjs/operators';
+import { map, tap } from 'rxjs/operators';
 import { Assembly } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { RepositoryById } from '@hcworkspace/ecui/utils-common';
 import { AssemblyDto, CostLibraryAssemblyService } from '@hcworkspace/ecui/shared/cost-library/data-access';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class AssemblyFormulaRepository {
   private _repository: RepositoryById<Formula>;
@@ -33,7 +33,7 @@ export class AssemblyFormulaRepository {
 
     const formula = Formula.fromDto(formulaDto);
     if (assembly.members) {
-      assembly.members.forEach(member => {
+      assembly.members.forEach((member) => {
         const memberFormulaDto = new FormulaDto();
 
         Assembly.loadAssemblyMemberFormulaIntoDto(member, assembly, memberFormulaDto);
@@ -44,7 +44,9 @@ export class AssemblyFormulaRepository {
         const memberFormula = Formula.fromDto(memberFormulaDto);
         this._repository.add(memberFormula);
 
-        formula.formulaMetaData.variablesUsed = formula.formulaMetaData.variablesUsed.concat(memberFormula.formulaMetaData.variablesUsed);
+        formula.formulaMetaData.variablesUsed = formula.formulaMetaData.variablesUsed.concat(
+          memberFormula.formulaMetaData.variablesUsed
+        );
       });
     }
 
@@ -60,12 +62,12 @@ export class AssemblyFormulaRepository {
     }
 
     return this._costLibraryAssemblyService.getById<AssemblyDto>(assemblyId).pipe(
-      tap(assemblyDto => {
+      tap((assemblyDto) => {
         if (assemblyDto) {
           this.addAssemblyToRepository(assemblyDto);
         }
       }),
-      map(assemblyDto => {
+      map((assemblyDto) => {
         if (assemblyDto) {
           const foundFormula = this._repository.getById(assemblyId);
           return foundFormula;
@@ -76,20 +78,20 @@ export class AssemblyFormulaRepository {
   }
 
   getAssemblyMemberFormulaById(assemblyId: string, memberId: string): Observable<Formula> {
-    if (this._repository?.find(item => item.id === assemblyId)) {
+    if (this._repository?.find((item) => item.id === assemblyId)) {
       const foundFormula = this._repository.getById(memberId);
       return of(foundFormula);
     }
 
     return this._costLibraryAssemblyService.getById<AssemblyDto>(assemblyId).pipe(
-      tap(assemblyDto => {
+      tap((assemblyDto) => {
         if (assemblyDto) {
           this.addAssemblyToRepository(assemblyDto);
         }
       }),
-      map(assemblyDto => {
+      map((assemblyDto) => {
         if (assemblyDto) {
-          return this._repository.find(f => f.id === memberId);
+          return this._repository.find((f) => f.id === memberId);
         }
         return undefined;
       })
@@ -100,7 +102,7 @@ export class AssemblyFormulaRepository {
     if (this._repository) {
       this._repository.removeById(assembly.id);
       if (assembly.members) {
-        assembly.members.forEach(member => this._repository.removeById(member.id));
+        assembly.members.forEach((member) => this._repository.removeById(member.id));
       }
     }
   }

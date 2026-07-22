@@ -53,10 +53,10 @@ describe('Fitting Issues Selectors', () => {
     });
   });
 
-    describe('getReportIssuesLoading', () => {
-      it('should return the loading state', () => {
-        const result = fittingIssuesQuery.getReportIssuesLoading(storeState);
-        expect(result).toEqual(true);
-      });
+  describe('getReportIssuesLoading', () => {
+    it('should return the loading state', () => {
+      const result = fittingIssuesQuery.getReportIssuesLoading(storeState);
+      expect(result).toEqual(true);
     });
+  });
 });

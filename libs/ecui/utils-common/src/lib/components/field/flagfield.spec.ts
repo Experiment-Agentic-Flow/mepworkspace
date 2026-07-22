@@ -1,9 +1,9 @@
 import { FlagField } from './flagfield';
 
 describe('FlagField', () => {
-
   describe('testFlag', () => {
-    it('should testFlag', () => { // COVERAGE_ONLY
+    it('should testFlag', () => {
+      // COVERAGE_ONLY
       let value: boolean;
       value = FlagField.testFlag(0, 1);
       expect(value).toBe(false);
@@ -110,5 +110,4 @@ describe('FlagField', () => {
       expect(FlagField.setOrClearFlag(3, 1, false)).toBe(FlagField.clearFlag(3, 1));
     });
   });
-
 });

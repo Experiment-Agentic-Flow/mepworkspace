@@ -1,4 +1,4 @@
-import { TwineException } from "@hcworkspace/ecui/utils-common";
+import { TwineException } from '@hcworkspace/ecui/utils-common';
 import { CommandRouter } from './command-router';
 import { CommandNameMap } from './command-name-map';
 
@@ -62,32 +62,45 @@ export class CommandExecuter {
   // This looks for function pairs of the form executeXXX and queryXXX  such that XXX is a member of input param 'commandNames'.
   // If both those function are found and match a valid name, a CommandNameMap is created to package up that functionality
   private buildMap(commandNames: Object, commandThis: Object): CommandNameMap[] {
-    let errors = "";
+    let errors = '';
     const commandMap = new Array<CommandNameMap>();
-    const executeText = "execute";
-    const queryText = "query";
+    const executeText = 'execute';
+    const queryText = 'query';
     const commandNamesStringArray = Object.entries(Object.getOwnPropertyDescriptors(commandNames))
       .filter(([key, descriptor]) => typeof descriptor.get === 'function')
       .map(([key]) => key);
 
-    commandNamesStringArray.forEach(commandName => {
-      if (commandName.startsWith(this.commandPrefix + ".")) {
-        const error = "CommandExecuter.buildMap() found a malformed commandNames entry:  " + commandName;
-        errors += error + "\r\n";
+    commandNamesStringArray.forEach((commandName) => {
+      if (commandName.startsWith(this.commandPrefix + '.')) {
+        const error = 'CommandExecuter.buildMap() found a malformed commandNames entry:  ' + commandName;
+        errors += error + '\r\n';
       } else {
         const execute = commandThis[executeText + commandName];
 
-        if (typeof execute !== "function") {
-          const error = "CommandExecuter.buildMap() did not find execute function for " + commandName + " in " + commandThis.constructor.name;
-          errors += error + "\r\n";
+        if (typeof execute !== 'function') {
+          const error =
+            'CommandExecuter.buildMap() did not find execute function for ' +
+            commandName +
+            ' in ' +
+            commandThis.constructor.name;
+          errors += error + '\r\n';
         } else {
           const query = commandThis[queryText + commandName];
-          if (typeof query === "function") {
-            const map = new CommandNameMap(commandName, commandThis, executeText + commandName, queryText + commandName);
+          if (typeof query === 'function') {
+            const map = new CommandNameMap(
+              commandName,
+              commandThis,
+              executeText + commandName,
+              queryText + commandName
+            );
             commandMap.push(map);
           } else {
-            const error = "CommandExecuter.buildMap() found execute function but no matching query function for " + commandName + " in " + commandThis.constructor.name;
-            errors += error + "\r\n";
+            const error =
+              'CommandExecuter.buildMap() found execute function but no matching query function for ' +
+              commandName +
+              ' in ' +
+              commandThis.constructor.name;
+            errors += error + '\r\n';
           }
         }
       }

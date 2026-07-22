@@ -6,7 +6,7 @@
 
 .close-button {
   font-size: 34px;
-  color: #009AD9;
+  color: #009ad9;
   cursor: pointer;
   margin-left: -4px;
   margin-right: -10px;
@@ -14,13 +14,13 @@
 }
 
 ::ng-deep .escape-icon {
-  color: #009AD9;
+  color: #009ad9;
 }
 
 .esc-text {
   height: 20px;
   // width: 20px;
-  color: #009AD9;
+  color: #009ad9;
   font-family: 'Open Sans', sans-serif;
   font-size: 17px;
   font-weight: 300;
@@ -35,7 +35,8 @@
   color: #363545;
 }
 
-.text-input-parent, .content {
+.text-input-parent,
+.content {
   width: 546px;
 }
 
@@ -44,10 +45,10 @@
 }
 
 .centerVertical {
-  display: -webkit-box;  /* OLD - iOS 6-, Safari 3.1-6, BB7 */
-  display: -ms-flexbox;  /* TWEENER - IE 10 */
+  display: -webkit-box; /* OLD - iOS 6-, Safari 3.1-6, BB7 */
+  display: -ms-flexbox; /* TWEENER - IE 10 */
   display: -webkit-flex; /* NEW - Safari 6.1+. iOS 7.1+, BB10 */
-  display: flex;         /* NEW, Spec - Firefox, Chrome, Opera */
+  display: flex; /* NEW, Spec - Firefox, Chrome, Opera */
   align-items: center;
 }
 
@@ -98,7 +99,7 @@
 .form-view {
   height: 250px;
   width: 336px !important;
-  border: 1px solid #D8D8D8;
+  border: 1px solid #d8d8d8;
   border-radius: 3px;
   margin-right: 12px;
 }
@@ -106,7 +107,7 @@
 .grid-view {
   height: 250px;
   width: 341px !important;
-  border: 1px solid #D8D8D8;
+  border: 1px solid #d8d8d8;
   border-radius: 3px;
 }
 

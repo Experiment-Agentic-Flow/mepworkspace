@@ -5,15 +5,15 @@ import { DxTemplateModule, DxTooltipComponent } from 'devextreme-angular';
 import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
 import { BomCellTemplateComponent } from './bom-cell-template.component';
 import { Navigation, NavigationExtras, Router } from '@angular/router';
-import { SxuiProjectsFacade } from "@hcworkspace/sxui/procurement-projects/data-access";
-import { EMPTY } from "rxjs";
+import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
+import { EMPTY } from 'rxjs';
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
     <dxi-data-grid-column dataField="name" caption="Bom Name" cellTemplate="bomTemplate"></dxi-data-grid-column>
     <mep-bom-cell-template></mep-bom-cell-template>
   </dx-data-grid>`,
-  standalone: false
+  standalone: false,
 })
 class WrapperComponent {
   dataSource = [
@@ -40,10 +40,7 @@ describe('BomNameTemplateComponent', () => {
         RouterTestingModule.withRoutes([{ path: 'bom/1', component: BomCellTemplateComponent }]),
       ],
       declarations: [BomCellTemplateComponent, WrapperComponent, DxTooltipComponent],
-      providers: [
-        { provide: SxuiProjectsFacade, useFactory: () => projectsFacadeStub },
-        provideZoneChangeDetection()
-      ],
+      providers: [{ provide: SxuiProjectsFacade, useFactory: () => projectsFacadeStub }, provideZoneChangeDetection()],
     }).compileComponents();
   }));
 

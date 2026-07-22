@@ -14,19 +14,24 @@ export class DistributorPricingFacade {
   isPublishDistributorsSuccess$ = this.actions$.pipe(ofType(DistributorPricingActions.publishDistributorsSuccess));
   isPublishDistributorsFailure$ = this.actions$.pipe(ofType(DistributorPricingActions.publishDistributorsFailure));
   isSelectLowestPriceSuccess$ = this.actions$.pipe(ofType(DistributorPricingActions.selectLowestPriceSuccess));
-  isApplyPricingSelectionsSuccess$ = this.actions$.pipe(ofType(DistributorPricingActions.applyPricingSelectionsSuccess));
+  isApplyPricingSelectionsSuccess$ = this.actions$.pipe(
+    ofType(DistributorPricingActions.applyPricingSelectionsSuccess)
+  );
   isApplyingPrices$ = this.store.select(distributorPricingQuery.getIsApplyingPrices);
   pricingRequestId$ = this.store.select(distributorPricingQuery.getPricingRequestId);
   selectedDistributors$ = this.store.select(distributorPricingQuery.getSelectedDistributors);
   displayAlternatesItems$ = this.store.select(distributorPricingQuery.displayAlternatesItems);
 
-  constructor(private store: Store<DistributorPricingPartialState>, private actions$: Actions) {}
+  constructor(
+    private store: Store<DistributorPricingPartialState>,
+    private actions$: Actions
+  ) {}
 
   publishDistributors(distributors: Distributor[], includeAlternates: boolean) {
     this.store.dispatch(
       DistributorPricingActions.publishDistributors({
         distributors,
-        includeAlternates
+        includeAlternates,
       })
     );
   }

@@ -3,7 +3,8 @@
 
 :host ::ng-deep .mep-grid-compact {
   .dx-datagrid-focus-overlay {
-    border: table.$tb_compact_edit_cell_border_width table.$tb_compact_edit_cell_border_style table.$tb_compact_edit_cell_border_color;
+    border: table.$tb_compact_edit_cell_border_width table.$tb_compact_edit_cell_border_style
+      table.$tb_compact_edit_cell_border_color;
     box-shadow: 0px 0px 4px rgba(54, 53, 69, 0.2);
   }
 
@@ -67,24 +68,24 @@
 
             &.read-only-cell {
               background-color: table.$tb_compact_row_read_only_background_color;
-              margin-top: - table.$tb_compact_row_padding_top_bottom;
-              margin-bottom: - table.$tb_compact_row_padding_top_bottom;
-              margin-left: - table.$tb_compact_row_padding_left_right;
-              margin-right: - table.$tb_compact_row_padding_left_right;
+              margin-top: -#{table.$tb_compact_row_padding_top_bottom};
+              margin-bottom: -#{table.$tb_compact_row_padding_top_bottom};
+              margin-left: -#{table.$tb_compact_row_padding_left_right};
+              margin-right: -#{table.$tb_compact_row_padding_left_right};
             }
             .read-only-cell {
               background-color: table.$tb_compact_row_read_only_background_color;
-              margin-top: - table.$tb_compact_row_padding_top_bottom;
-              margin-bottom: - table.$tb_compact_row_padding_top_bottom;
-              margin-left: - table.$tb_compact_row_padding_left_right;
-              margin-right: - table.$tb_compact_row_padding_left_right;
+              margin-top: -#{table.$tb_compact_row_padding_top_bottom};
+              margin-bottom: -#{table.$tb_compact_row_padding_top_bottom};
+              margin-left: -#{table.$tb_compact_row_padding_left_right};
+              margin-right: -#{table.$tb_compact_row_padding_left_right};
             }
 
             .notification {
-              margin-top: - table.$tb_compact_row_padding_top_bottom;
-              margin-bottom: - table.$tb_compact_row_padding_top_bottom;
-              margin-left: - table.$tb_compact_row_padding_left_right;
-              margin-right: - table.$tb_compact_row_padding_left_right;
+              margin-top: -#{table.$tb_compact_row_padding_top_bottom};
+              margin-bottom: -#{table.$tb_compact_row_padding_top_bottom};
+              margin-left: -#{table.$tb_compact_row_padding_left_right};
+              margin-right: -#{table.$tb_compact_row_padding_left_right};
               padding: table.$tb_compact_row_padding_top_bottom table.$tb_compact_row_padding_left_right;
 
               &.amber-notification {
@@ -199,7 +200,9 @@
           }
         }
 
-        &.dx-state-hover:not(.dx-selection):not(.dx-row-inserted):not(.dx-row-removed):not(.dx-edit-row):not(.dx-row-focused) {
+        &.dx-state-hover:not(.dx-selection):not(.dx-row-inserted):not(.dx-row-removed):not(.dx-edit-row):not(
+            .dx-row-focused
+          ) {
           & > td:not(.dx-focused) {
             background-color: table.$tb_common_hover_row_background_color;
 

@@ -7,7 +7,6 @@ import { MockService } from 'ng-mocks';
 
 describe('OperationToastService', () => {
   beforeEach(() => {
-
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({

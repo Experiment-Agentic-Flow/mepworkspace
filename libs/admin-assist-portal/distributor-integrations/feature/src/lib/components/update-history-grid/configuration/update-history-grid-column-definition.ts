@@ -1,11 +1,11 @@
-import { Injectable } from "@angular/core";
-import { TranslocoService } from "@jsverse/transloco";
+import { Injectable } from '@angular/core';
+import { TranslocoService } from '@jsverse/transloco';
 import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { StageCellTemplateComponent } from "../templates/stage-cell-template.component";
-import { StatusCellTemplateComponent } from "../templates/status-cell-template.component";
-import { ActionCellTemplateComponent } from "../templates/action-cell-template.component";
-import { EditedByCellTemplateComponent } from "../templates/edited-by-cell-template.component";
-import { DateCellTemplateComponent } from "../templates/date-cell-template.component";
+import { StageCellTemplateComponent } from '../templates/stage-cell-template.component';
+import { StatusCellTemplateComponent } from '../templates/status-cell-template.component';
+import { ActionCellTemplateComponent } from '../templates/action-cell-template.component';
+import { EditedByCellTemplateComponent } from '../templates/edited-by-cell-template.component';
+import { DateCellTemplateComponent } from '../templates/date-cell-template.component';
 
 @Injectable()
 export class UpdateHistoryGridColumnDefinition {
@@ -31,8 +31,8 @@ export class UpdateHistoryGridColumnDefinition {
       allowHiding: false,
       customCellTemplate: {
         templateName: 'stageTemplate',
-        component: StageCellTemplateComponent
-      }
+        component: StageCellTemplateComponent,
+      },
     });
   }
 
@@ -54,8 +54,8 @@ export class UpdateHistoryGridColumnDefinition {
       allowHiding: false,
       customCellTemplate: {
         templateName: 'statusTemplate',
-        component: StatusCellTemplateComponent
-      }
+        component: StatusCellTemplateComponent,
+      },
     });
   }
 
@@ -77,8 +77,8 @@ export class UpdateHistoryGridColumnDefinition {
       allowHiding: false,
       customCellTemplate: {
         templateName: 'actionTemplate',
-        component: ActionCellTemplateComponent
-      }
+        component: ActionCellTemplateComponent,
+      },
     });
   }
 
@@ -100,8 +100,8 @@ export class UpdateHistoryGridColumnDefinition {
       allowHiding: false,
       customCellTemplate: {
         templateName: 'editedByTemplate',
-        component: EditedByCellTemplateComponent
-      }
+        component: EditedByCellTemplateComponent,
+      },
     });
   }
 
@@ -124,8 +124,8 @@ export class UpdateHistoryGridColumnDefinition {
       sortOrder: 'desc',
       customCellTemplate: {
         templateName: 'dateTemplate',
-        component: DateCellTemplateComponent
-      }
+        component: DateCellTemplateComponent,
+      },
     });
   }
 }

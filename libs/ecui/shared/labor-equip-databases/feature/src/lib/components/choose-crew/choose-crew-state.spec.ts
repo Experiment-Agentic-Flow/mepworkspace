@@ -1,6 +1,17 @@
-import { LabEqCrewDto, LabEqDbDto, LabEqRateTableDto, LabEqRateTableMemberDto, LabEqTradeDto, LabEqType, MockLabEqCrewDto, MockLabEqDbDto, MockLabEqRateTableDto, MockLabEqRateTableMemberDto, MockLabEqTradeDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
-import { ChooseCrewState } from "./choose-crew-state";
-
+import {
+  LabEqCrewDto,
+  LabEqDbDto,
+  LabEqRateTableDto,
+  LabEqRateTableMemberDto,
+  LabEqTradeDto,
+  LabEqType,
+  MockLabEqCrewDto,
+  MockLabEqDbDto,
+  MockLabEqRateTableDto,
+  MockLabEqRateTableMemberDto,
+  MockLabEqTradeDto,
+} from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { ChooseCrewState } from './choose-crew-state';
 
 describe('ChooseCrewState', () => {
   let databases: LabEqDbDto[];
@@ -37,7 +48,7 @@ describe('ChooseCrewState', () => {
 
     it('should auto-select first database and filter crews when loadData is called', () => {
       state.loadData(databases, trades, crews, rateTables, rateTableMembers);
-      const db1Crews = crews.filter(c => c.databaseId === databases[0].id);
+      const db1Crews = crews.filter((c) => c.databaseId === databases[0].id);
       expect(state.selectedDatabase).toEqual(databases[0]);
       expect(state.crews.length).toEqual(db1Crews.length + 1); // +1 for blank crew
     });
@@ -66,8 +77,8 @@ describe('ChooseCrewState', () => {
     it('should filter crews and rate tables to the selected database when setSelectedDatabase is called', () => {
       const db2 = databases[1]; // "Labor Db 2"
       state.setSelectedDatabase(db2);
-      const expectedRateTables = rateTables.filter(rt => rt.databaseId === db2.id);
-      state.crews.slice(1).forEach(crew => expect(crew.databaseId).toEqual(db2.id));
+      const expectedRateTables = rateTables.filter((rt) => rt.databaseId === db2.id);
+      state.crews.slice(1).forEach((crew) => expect(crew.databaseId).toEqual(db2.id));
       expect(state.rateTables).toEqual(expectedRateTables);
       expect(state.selectedDatabase).toEqual(db2);
     });
@@ -245,7 +256,7 @@ describe('ChooseCrewState', () => {
       const crew = crews[1]; // CLAB — member {t3}
       state.setSelectedCrew(crew);
       const memberRow = state.crewMemberRows[0];
-      const expectedTrade = trades.find(t => t.id === crew.crewMembers[0].tradeId);
+      const expectedTrade = trades.find((t) => t.id === crew.crewMembers[0].tradeId);
       expect(memberRow.trade).toEqual(expectedTrade);
       expect(memberRow.quantity).toEqual(crew.crewMembers[0].quantity);
     });

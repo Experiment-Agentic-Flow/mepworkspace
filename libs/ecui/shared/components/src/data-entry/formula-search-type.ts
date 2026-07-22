@@ -1,7 +1,10 @@
 import { ISearchType } from '@hcworkspace/ecui/ui-common';
 
 export class FormulaSearchType implements ISearchType {
-  constructor(public readonly namedValue: { id: string, name: string}, public readonly text: string) {
+  constructor(
+    public readonly namedValue: { id: string; name: string },
+    public readonly text: string
+  ) {
     this.namedValue = namedValue;
   }
 
@@ -16,5 +19,4 @@ export class FormulaSearchType implements ISearchType {
   getValueText() {
     return this.namedValue.name;
   }
-
 }

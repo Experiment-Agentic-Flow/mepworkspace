@@ -20,9 +20,7 @@ describe('SystemManagerRowComponent', () => {
       declarations: [SystemManagerRowTemplateComponent],
       imports: [CommonModule, FormsModule, SysqueContextMenuModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 

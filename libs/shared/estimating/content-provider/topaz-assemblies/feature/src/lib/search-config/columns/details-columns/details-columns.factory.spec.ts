@@ -1,10 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import {
-  ProviderScope,
-  TranslocoService,
-  TranslocoTestingModule,
-  TRANSLOCO_SCOPE,
-} from '@jsverse/transloco';
+import { ProviderScope, TranslocoService, TranslocoTestingModule, TRANSLOCO_SCOPE } from '@jsverse/transloco';
 import { BehaviorSubject, of } from 'rxjs';
 import { DetailsColumnsFactory } from './details-columns.factory';
 import { featureScopeName } from '../../../transloco.scope';
@@ -20,13 +15,10 @@ describe('DetailsColumnsFactory', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
       ],
-      providers: [
-        DetailsColumnsFactory,
-        { provide: TRANSLOCO_SCOPE, useFactory: () => scopes },
-      ],
+      providers: [DetailsColumnsFactory, { provide: TRANSLOCO_SCOPE, useFactory: () => scopes }],
     });
   });
 
@@ -38,8 +30,7 @@ describe('DetailsColumnsFactory', () => {
     testCases.forEach((testCase) => {
       it(`should provide translated column heading for column: ${testCase.dataField}`, () => {
         const transloco = TestBed.inject(TranslocoService);
-        jest.spyOn(transloco, 'selectTranslate')
-        .mockImplementation((arg1, arg2, arg3) => {
+        jest.spyOn(transloco, 'selectTranslate').mockImplementation((arg1, arg2, arg3) => {
           if (arg1 === `detailsColumns.${testCase.dataField}` && arg2 !== undefined && arg3 === undefined) {
             return of(testCase.dataField);
           } else if (arg2 !== undefined && arg3 === undefined) {

@@ -22,7 +22,12 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { CostAllocationGridConfig } from './configuration/cost-allocation-grid-config';
 import { CostAllocationGridColumnDefinition } from './configuration/cost-allocation-grid-column-definition';
-import { AllocationStatus, CostAllocation, CostAllocationSource, CostGroupType } from '@hcworkspace/hcui/closeout/model';
+import {
+  AllocationStatus,
+  CostAllocation,
+  CostAllocationSource,
+  CostGroupType,
+} from '@hcworkspace/hcui/closeout/model';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
 

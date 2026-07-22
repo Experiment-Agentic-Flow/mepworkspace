@@ -4,7 +4,7 @@ import { Component, Input } from '@angular/core';
   selector: 'mep-header-wrapper',
   templateUrl: './header-wrapper.component.html',
   styleUrl: './header-wrapper.component.scss',
-  standalone: false
+  standalone: false,
 })
 export class HeaderWrapperComponent {
   @Input() titleText: string;

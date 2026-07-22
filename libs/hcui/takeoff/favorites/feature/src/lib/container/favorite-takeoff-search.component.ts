@@ -13,7 +13,7 @@ import { TakeoffFavoritesFeatureStateServiceInterface } from '../application-ser
   selector: 'mep-favorite-takeoff',
   templateUrl: './favorite-takeoff-search.component.html',
   styleUrls: ['./favorite-takeoff-search.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class FavoriteTakeoffSearchComponent implements OnInit, OnDestroy {
   @Input() isAutoFittingsEnabled = false;

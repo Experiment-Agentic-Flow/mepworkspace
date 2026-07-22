@@ -124,9 +124,7 @@ describe('GeneralHelper', () => {
         providers: [{ provide: ENVIRONMENT_TYPE, useValue: 'prod' }],
       });
 
-      TestBed.runInInjectionContext(() =>
-        GeneralHelper.devConsoleLog('Test message', { key: 'value' }, [1, 2, 3])
-      );
+      TestBed.runInInjectionContext(() => GeneralHelper.devConsoleLog('Test message', { key: 'value' }, [1, 2, 3]));
 
       expect(consoleLogSpy).not.toHaveBeenCalled();
     });
@@ -188,9 +186,7 @@ describe('GeneralHelper', () => {
         providers: [{ provide: ENVIRONMENT_TYPE, useValue: 'prod' }],
       });
 
-      TestBed.runInInjectionContext(() =>
-        GeneralHelper.devConsoleLogError('error message', { error: 'details' })
-      );
+      TestBed.runInInjectionContext(() => GeneralHelper.devConsoleLogError('error message', { error: 'details' }));
 
       expect(consoleLogSpy).not.toHaveBeenCalled();
     });

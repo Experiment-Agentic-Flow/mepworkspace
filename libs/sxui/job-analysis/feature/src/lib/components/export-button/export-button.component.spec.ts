@@ -42,10 +42,7 @@ describe('ExportButtonComponent', () => {
       declarations: [ExportButtonComponent],
       imports: [DxDropDownButtonModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      providers: [
-        { provide: TranslocoService, useFactory: () => translocoServiceStub },
-        provideZoneChangeDetection()
-      ],
+      providers: [{ provide: TranslocoService, useFactory: () => translocoServiceStub }, provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ExportButtonComponent);

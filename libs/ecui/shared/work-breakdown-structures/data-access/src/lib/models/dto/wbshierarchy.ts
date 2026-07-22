@@ -3,9 +3,9 @@ import { WbsItemDto } from './wbsitem';
 
 export class WbsHierarchyDto {
   static constraints = {
-    code: {minLength: 1, maxLength: 35},
-    name: {minLength: 1, maxLength: 35},
-    wbsTypes: { maxNumberOf: 7},
+    code: { minLength: 1, maxLength: 35 },
+    name: { minLength: 1, maxLength: 35 },
+    wbsTypes: { maxNumberOf: 7 },
   };
 
   id: string;
