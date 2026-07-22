@@ -5,6 +5,7 @@
   "drawings": {
     "noDrawingsAdded": "[No drawings have been added]",
     "selected": "[selected]",
+    "hidden": "[hidden]",
     "deleteDrawing": "Zeichnung löschen",
     "cannotDeleteMessage": "Sie können diese Zeichnung nicht aus diesem Kostenvoranschlag entfernen, da dieser Zeichnung bereits Abnahmen oder Anmerkungen zugeordnet sind.",
     "cannotDeleteHeader": "Zeichnung kann nicht gelöscht werden",
