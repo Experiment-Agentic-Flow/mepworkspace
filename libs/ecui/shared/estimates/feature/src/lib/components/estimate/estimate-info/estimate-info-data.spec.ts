@@ -141,6 +141,26 @@ describe(EstimateInfoData.name, () => {
       let logic = subject.dataEntryCellToLogic(cell);
       expect(logic.disabled).toBe(true);
     });
+
+    it('should set maxMenuHeight to none when fieldName ends with bidStatus', () => {
+      let cell = {
+        dataType: DataType.String,
+        dataEntryMode: DataEntryMode.ComboBox,
+        fieldName: 'sections.jobEstimate.bidStatus',
+      } as DataEntryCell;
+      let logic = subject.dataEntryCellToLogic(cell);
+      expect(logic.maxMenuHeight).toBe('none');
+    });
+
+    it('should not set maxMenuHeight to none when fieldName does not end with bidStatus', () => {
+      let cell = {
+        dataType: DataType.String,
+        dataEntryMode: DataEntryMode.ComboBox,
+        fieldName: 'sections.jobEstimate.estimateStatus',
+      } as DataEntryCell;
+      let logic = subject.dataEntryCellToLogic(cell);
+      expect(logic.maxMenuHeight).not.toBe('none');
+    });
   });
 
   describe('languageChanged', () => {
