@@ -433,7 +433,7 @@ export class OPFSService {
         fileHandle,
         elements,
         `elements for parent ${parentId} in estimate ${estimateId}`,
-        { compress }
+        compress 
       );
     } catch (err) {
       console.error(`Failed to write elements data for parent ${parentId} in estimate ${estimateId}:`, err);
@@ -444,24 +444,17 @@ export class OPFSService {
   /**
    * Write data to an OPFS file, optionally gzip-compressed.
    *
-   * - preSerialized = false (default): `data` is serialized to JSON.
-   *     Arrays stream element-by-element in batches (avoids V8's ~512MB string limit);
-   *     non-arrays are serialized with a single JSON.stringify.
-   * - preSerialized = true: `data` MUST already be a valid JSON string and is written
-   *     verbatim (no JSON.stringify) — used for snapshots captured before in-place mutation.
-   *
    * @param fileHandle The file handle to write to
    * @param data Object/array to serialize, or a pre-serialized JSON string
    * @param errorContext Context information for error messages
-   * @param options.compress Whether to gzip-compress the output (default: true)
-   * @param options.preSerialized Whether `data` is already a JSON string (default: false)
+   * @param compress Whether to gzip-compress the output (default: true)
    * @returns Promise<boolean> indicating whether the write succeeded
    */
   private async writeToFile(
     fileHandle: FileSystemFileHandle,
     data: unknown,
     errorContext: string,
-    { compress = true, preSerialized = false }: { compress?: boolean; preSerialized?: boolean } = {}
+    compress = true,
   ): Promise<boolean> {
     try {
       const writableStream = await fileHandle.createWritable();
@@ -474,8 +467,8 @@ export class OPFSService {
         // - array → batched streaming serialization
         // - other object → single JSON.stringify
         let readableStream: ReadableStream<Uint8Array<ArrayBuffer>>;
-        if (preSerialized) {
-          const jsonString = data as string;
+        if (typeof data === 'string') {
+          const jsonString = data;
           readableStream = new ReadableStream({
             start(controller) {
               controller.enqueue(encoder.encode(jsonString));

@@ -12,7 +12,7 @@ import {
  *
  * Custom properties are loaded here (rather than via a separate resolver) because they are only
  * ever used within quantity-takeoff, and — more importantly — model reprocessing (triggered by
- * downloadConnectModelsData below) reads CustomPropertiesFacade.customProperties() to build the
+ * loadQuantityTakeoffData below) reads CustomPropertiesFacade.customProperties() to build the
  * estimateCustomProperties used by the data-processor worker. Loading custom properties via a
  * sibling resolver in the same `resolve` array would run concurrently with this resolver, creating
  * a race condition where reprocessing could start before custom properties are available. Dispatching
@@ -59,7 +59,7 @@ export const QuantityTakeoffResolver: ResolveFn<boolean> = (): Observable<boolea
     switchMap(() => modelsApi.models$.pipe(take(1))),
 
     // Before triggering reprocessing, ensure custom properties have settled (success or failure) —
-    // this is the last gate before downloadConnectModelsData to avoid the race condition
+    // this is the last gate before loadQuantityTakeoffData to avoid the race condition
     switchMap(models => customPropertiesLoaded$.pipe(map(() => models))),
 
     // Trigger the load/process flow with the fetched models

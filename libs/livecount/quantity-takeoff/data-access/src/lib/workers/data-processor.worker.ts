@@ -545,7 +545,7 @@ async function downloadAndProcessConnectFiles(
     } = await fetchSupportingData(request, opfsService);
 
     // Step 2: Skip reprocessing when nothing relevant has changed
-    const currentChecksums = await calculateDataChecksumsInWorker(
+    const currentChecksums = await calculateDataChecksums(
       { psetDefinitions, changeSetDetails, manualTakeoffData, customPropertiesData },
       modelsList
     );
@@ -832,7 +832,7 @@ function buildPsetDefinitionsUrl(baseUrl: string, connectFileVersions: ConnectFi
 /**
  * Calculate data checksums in the worker using shared checksum utilities
  */
-async function calculateDataChecksumsInWorker(
+async function calculateDataChecksums(
   freshData: { psetDefinitions: ConnectFilePsetDefinition[]; changeSetDetails: ChangeSetDetails[]; manualTakeoffData: ConnectFileItem[], customPropertiesData: ElementCustomPropertyValues[] },
   modelsList: Model3D[]
 ): Promise<DataChecksums> {

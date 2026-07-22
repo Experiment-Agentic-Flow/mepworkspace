@@ -1117,13 +1117,10 @@ describe('OPFSService', () => {
   });
 
   describe('writeToFile', () => {
-    it('should write a pre-serialized JSON string verbatim', async () => {
+    it('should write a pre-serialized JSON string verbatim when data is a string', async () => {
       const jsonString = JSON.stringify({ id: '1' });
 
-      const result = await (service as any).writeToFile(fileHandle, jsonString, 'preserialized context', {
-        preSerialized: true,
-        compress: false,
-      });
+      const result = await (service as any).writeToFile(fileHandle, jsonString, 'preserialized context', false);
 
       expect(fileHandle.createWritable).toHaveBeenCalled();
       expect(result).toEqual(true);
@@ -1132,12 +1129,39 @@ describe('OPFSService', () => {
     it('should serialize a plain (non-array) object with a single JSON.stringify', async () => {
       const data = { id: '1', name: 'plain object' };
 
-      const result = await (service as any).writeToFile(fileHandle, data, 'plain object context', {
-        compress: false,
-      });
+      const result = await (service as any).writeToFile(fileHandle, data, 'plain object context', false);
 
       expect(fileHandle.createWritable).toHaveBeenCalled();
       expect(result).toEqual(true);
+    });
+
+    it('should stream an array using batched serialization', async () => {
+      const data = [{ id: '1' }, { id: '2' }];
+
+      const result = await (service as any).writeToFile(fileHandle, data, 'array context', false);
+
+      expect(fileHandle.createWritable).toHaveBeenCalled();
+      expect(result).toEqual(true);
+    });
+
+    it('should default compress to true when not provided', async () => {
+      const compressSpy = jest.spyOn(MockReadableStream.prototype, 'pipeThrough');
+
+      const result = await (service as any).writeToFile(fileHandle, { id: '1' }, 'default compress context');
+
+      expect(compressSpy).toHaveBeenCalled();
+      expect(result).toEqual(true);
+      compressSpy.mockRestore();
+    });
+
+    it('should skip compression when compress is false', async () => {
+      const compressSpy = jest.spyOn(MockReadableStream.prototype, 'pipeThrough');
+
+      const result = await (service as any).writeToFile(fileHandle, { id: '1' }, 'no compress context', false);
+
+      expect(compressSpy).not.toHaveBeenCalled();
+      expect(result).toEqual(true);
+      compressSpy.mockRestore();
     });
 
     it('should return false and log when obtaining the writable stream fails', async () => {
