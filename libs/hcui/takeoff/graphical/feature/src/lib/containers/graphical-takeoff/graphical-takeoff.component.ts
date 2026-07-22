@@ -67,6 +67,7 @@ import { BehaviorSubject, combineLatest, Subject } from 'rxjs';
 import { distinctUntilChanged, filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
 import { SplitWindowDrawingApi } from '@hcworkspace/hcui/takeoff/split-window/api';
+import { AutocountContextType } from '@hcworkspace/shared/estimating/autocount/model';
 
 export const GRAPHICAL_CONTAINERS_STORAGE_KEY = 'graphical-takeoff-containers-user-state';
 
@@ -574,6 +575,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
 
   setActiveContainer(container: TakeoffContainerType) {
     if (!this.isBottomPanelOpen || !this.bottomContainerConfig.isContainerVisible) {
+      this.isBottomPanelOpen = true;
       this.isBottomPanelVisible.set(true);
       this.activeContainer = container;
       return;
@@ -770,6 +772,10 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
     }
 
     this.localStorageService.set(this.splitSizeStorageKey, this.bottomContainerConfig);
+    // Keep isBottomPanelOpen (drives [isPanelOpen] / the h-0 class on the audit trail content)
+    // in sync with the split pane's actual size, otherwise a manual drag-to-expand can leave the
+    // pane sized correctly while its content stays collapsed.
+    this.isBottomPanelOpen = !isMinimized;
     this.isBottomPanelVisible.set(this.bottomContainerConfig.isContainerVisible);
 
     if (!isMinimized && this.activeContainer === TakeoffContainerType.AuditTrail) {
@@ -861,6 +867,16 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
 
     // Remove window resize listener
     window.removeEventListener('resize', this.handleWindowResize.bind(this));
+    
+    const canvasOnlyTypes = [
+      AutocountContextType.DrawingPrimarySearch,
+      AutocountContextType.DrawingSecondarySearch,
+      AutocountContextType.ReviewingOnDrawing,
+      AutocountContextType.AddingMissedSymbols,
+    ];
+    if (canvasOnlyTypes.includes(this.autocountFacade.activeContext()?.type)) {
+      this.autocountFacade.resetContext();
+    }
   }
 
   /**
