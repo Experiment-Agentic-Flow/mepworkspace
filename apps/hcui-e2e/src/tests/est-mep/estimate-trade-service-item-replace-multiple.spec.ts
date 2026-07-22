@@ -44,18 +44,6 @@ test.describe("Audit trail - Trade Service Replace Item (Multiple identical inst
 			}
 		}
 
-		if (estimateIdForCleanup) {
-			try {
-				await estimatesApi.deleteEstimate(estimateIdForCleanup);
-			} catch (e) {
-				console.warn(
-					`[ReplaceItemTradeServiceItemMultiple] Failed to delete estimate ${estimateIdForCleanup}: ${
-						e instanceof Error ? e.message : String(e)
-					}`
-				);
-			}
-		}
-
 		createdLineItemIds = [];
 		estimateIdForCleanup = undefined;
 	});
@@ -70,9 +58,6 @@ test.describe("Audit trail - Trade Service Replace Item (Multiple identical inst
 		const searchTerm = "TP7102";
 		const replaceSearchTerm = "TP7152";
 		const count = 5;
-
-		// Caller-adjustable number of identical takeoff API calls.
-		const callApi = 2;
 
 		const licenseId = readConnectLicenseId(AUTH_FILE);
 		const { industry, region, tenant } = readUserApplicationSettings(AUTH_FILE);
@@ -94,23 +79,20 @@ test.describe("Audit trail - Trade Service Replace Item (Multiple identical inst
 			industry,
 			region,
 			searchTerm,
-			count,
-			"NA",
-			"Electrical",
-			callApi
+			count
 		);
 
-		const estimateName = created.estimate.name;
 		estimateIdForCleanup = created.estimate.id;
 		const originalItemDescription = created.lineItem.itemDescription ?? "";
 		createdLineItemIds = created.lineItems.map((lineItem) => lineItem.id);
+		const expectedReplaceCount = created.lineItems.length;
 
 		expect(originalItemDescription).toBeTruthy();
 
 		const allEstimatesPage = new AllEstimatesPage(page);
 		await allEstimatesPage.goto();
-		await allEstimatesPage.waitForEstimateRow(estimateName);
-		await allEstimatesPage.goToEstimate(estimateName);
+		await allEstimatesPage.waitForEstimateRow(created.estimate.name);
+		await allEstimatesPage.goToEstimate(created.estimate.name);
 
 		const estimatePage = new EstimatePage(page);
 		await estimatePage.waitForReady();
@@ -128,7 +110,7 @@ test.describe("Audit trail - Trade Service Replace Item (Multiple identical inst
 							AuditTrailGridPage.normalizeCellText(originalItemDescription)
 				).length;
 			}, { timeout: 90_000 })
-			.toBe(callApi);
+			.toBe(expectedReplaceCount);
 
 		await auditTrail.selectFirstRow();
 		const replacePanel = await auditTrail.clickReplaceItem();
@@ -142,7 +124,19 @@ test.describe("Audit trail - Trade Service Replace Item (Multiple identical inst
 		// Replace all identical instances from the audit trail.
 		const replaceIdenticalCheckbox = page.locator("#replaceCheckbox").first();
 		await expect(replaceIdenticalCheckbox).toBeVisible({ timeout: 15_000 });
-		await replaceIdenticalCheckbox.click();
+
+		const roleCheckbox = replaceIdenticalCheckbox.locator("[role='checkbox']").first();
+		let isChecked = false;
+		if ((await roleCheckbox.count()) > 0) {
+			isChecked = (await roleCheckbox.getAttribute("aria-checked")) === "true";
+		} else {
+			const className = (await replaceIdenticalCheckbox.getAttribute("class")) ?? "";
+			isChecked = className.includes("dx-checkbox-checked");
+		}
+
+		if (!isChecked) {
+			await replaceIdenticalCheckbox.click();
+		}
 
 		const replaceLineItemResponse = page.waitForResponse(
 			(resp) =>
@@ -174,10 +168,7 @@ test.describe("Audit trail - Trade Service Replace Item (Multiple identical inst
 		}
 		expect(rawPayload, "Replace request must carry a JSON body with a replacementComponent field").toBeTruthy();
 		const replacementComponent = rawPayload?.["replacementComponent"];
-		expect(
-			replacementComponent,
-			"replacementComponent must be present in the replace request payload"
-		).toBeTruthy();
+		expect(replacementComponent,"replacementComponent must be present in the replace request payload").toBeTruthy();
 		expect(rawPayload?.["isReplaceAllInstances"]).toBe(true);
 
 		const rc = replacementComponent as Record<string, unknown>;
@@ -195,7 +186,7 @@ test.describe("Audit trail - Trade Service Replace Item (Multiple identical inst
 			.poll(async () => auditTrail.rowByDescription(String(rc["itemDescription"])).count(), {
 				timeout: 30_000,
 			})
-			.toBe(callApi);
+			.toBe(expectedReplaceCount);
 		await expect
 			.poll(async () => auditTrail.rowByDescription(originalItemDescription).count(), {
 				timeout: 30_000,
@@ -237,7 +228,7 @@ test.describe("Audit trail - Trade Service Replace Item (Multiple identical inst
 				};
 			}, { timeout: 30_000 })
 			.toEqual({
-				replacedCount: callApi,
+				replacedCount: expectedReplaceCount,
 				oldCount: 0,
 				allReplacedAreCountBased: true,
 				allReplacedHaveExpectedCount: true,

@@ -10,7 +10,7 @@ import { AllEstimatesPage } from '../../pages/all-estimates.page';
 import { AuditTrailGridPage } from '../../pages/audit-trail-grid.page';
 import { EstimatePage } from '../../pages/estimate.page';
 import { AUTH_FILE } from '../../auth/constants';
-import { extractBearerToken, readConnectLicenseId, readUserApplicationSettings } from '../../auth/token-helper';
+import { readConnectLicenseId, readUserApplicationSettings } from '../../auth/token-helper';
 import { EstimateWithTakeoffItem } from '../../apis/estimates/estimateWithTakeoffItem';
 import { v4 as uuidv4 } from 'uuid';
 
