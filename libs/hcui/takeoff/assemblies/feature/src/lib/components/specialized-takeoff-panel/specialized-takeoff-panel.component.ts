@@ -4,7 +4,10 @@ import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
-import { SpecializedTakeoffStages } from '@hcworkspace/hcui/takeoff/assemblies/model';
+import {
+  SpecializedTakeoffStages,
+  PREVIEW_SPECIALIZED_ASSEMBLY_CATEGORY_COLORS,
+} from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
 import { HcuiTakeoffCoreFeatureModule } from '@hcworkspace/hcui/takeoff/core/feature';
 import { WbsSelectComponent } from '@hcworkspace/hcui/wbs/feature';
@@ -48,6 +51,11 @@ export class SpecializedTakeoffPanelComponent {
   private translocoService = inject(TranslocoService);
   private baseAssemblyDescription = computed(() => this.coreTakeoffApi.activeTakeoff().description || '');
   private baseAssemblyAdded = signal(false);
+  private readonly stageToCategory: Record<SpecializedTakeoffStages, AssemblyCategory> = {
+    [SpecializedTakeoffStages.BaseAssembly]: AssemblyCategory.SpecializedBase,
+    [SpecializedTakeoffStages.Accessories]: AssemblyCategory.SpecializedAccessories,
+    [SpecializedTakeoffStages.Wiring]: AssemblyCategory.SpecializedWiring,
+  };
 
   featureScope = featureScopeName;
   visible = model<boolean>(true);
@@ -105,7 +113,6 @@ export class SpecializedTakeoffPanelComponent {
   }
 
   onAddBaseAssemblyClicked() {
-    const activeTakeoff = this.coreTakeoffApi.activeTakeoff();
     this.assemblyFacade.stageItemAddedToPreview();
     this.selectedStageIndex = SpecializedTakeoffStages.Accessories;
     this.selectedWbsAccordionIndex = -1; // collapse WBS accordion after adding base assembly items to preview grid
@@ -113,15 +120,14 @@ export class SpecializedTakeoffPanelComponent {
   }
 
   onStageChanged(stageIndex: SpecializedTakeoffStages) {
-    const categoryMap: Record<SpecializedTakeoffStages, AssemblyCategory> = {
-      [SpecializedTakeoffStages.BaseAssembly]: AssemblyCategory.SpecializedBase,
-      [SpecializedTakeoffStages.Accessories]: AssemblyCategory.SpecializedAccessories,
-      [SpecializedTakeoffStages.Wiring]: AssemblyCategory.SpecializedWiring,
-    };
-    const category = categoryMap[stageIndex];
+    const category = this.stageToCategory[stageIndex];
     if (category) {
       this.assemblyFacade.assemblyCategoryChanged(category);
     }
+  }
+
+  getStepBadgeColor(stageKey: SpecializedTakeoffStages): string {
+    return PREVIEW_SPECIALIZED_ASSEMBLY_CATEGORY_COLORS[this.stageToCategory[stageKey]] ?? 'transparent';
   }
 
   private syncDescriptionToFormControl() {
