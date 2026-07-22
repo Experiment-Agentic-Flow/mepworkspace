@@ -46,6 +46,7 @@ export function getTruePowerColumn(textContent: string, translocoService: Transl
     caption: textContent,
     cssClass: 'column-header',
     dataType: 'string',
+    alignment: 'right',
     allowEditing: true,
     width: 150,
     minWidth: 130,
