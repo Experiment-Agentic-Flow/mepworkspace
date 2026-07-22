@@ -131,6 +131,15 @@ export class WpFormTagsComponent {
       if (tagControl.disabled) tagControl.enable({ emitEvent: false });
     });
 
+    effect(() => {
+      // Suggestions can change asynchronously (e.g. when the API response for
+      // tagsFacade.tags$ lands) independent of the debounced input handler.
+      // Reset the highlight whenever the suggestion list itself changes so a
+      // stale index can never point at a different/missing row.
+      this.suggestions();
+      untracked(() => this.highlightedIndex.set(-1));
+    });
+
     this.form.valueChanges
       .pipe(
         filter(() => this.form.dirty),

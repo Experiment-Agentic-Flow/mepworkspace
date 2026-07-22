@@ -309,6 +309,50 @@ describe('WpFormTagsComponent', () => {
     });
   });
 
+  describe('async suggestions arriving after highlight', () => {
+    let apiTags$: BehaviorSubject<string[]>;
+    let asyncSubject: WpFormTagsComponent;
+
+    beforeEach(() => {
+      apiTags$ = new BehaviorSubject<string[]>(['alpha', 'alpha-two', 'alpha-three']);
+      const asyncTagsFacadeMock = MockService(TagsFacade, {
+        loading$: new BehaviorSubject(false).asObservable(),
+        tags$: apiTags$.asObservable(),
+        getTags: jest.fn(),
+      });
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({
+        providers: [{ provide: TagsFacade, useValue: asyncTagsFacadeMock }],
+      });
+      asyncSubject = TestBed.runInInjectionContext(() => new WpFormTagsComponent());
+      TestBed.flushEffects();
+      asyncSubject.tagQuery.set('alpha');
+    });
+
+    it('should reset highlightedIndex when the suggestion list shrinks after an async response', () => {
+      asyncSubject.onTagInputKeydown({ key: 'ArrowDown', preventDefault: jest.fn() } as unknown as KeyboardEvent);
+      asyncSubject.onTagInputKeydown({ key: 'ArrowDown', preventDefault: jest.fn() } as unknown as KeyboardEvent);
+      expect(asyncSubject.highlightedIndex()).toBe(1);
+
+      apiTags$.next(['alpha']);
+      TestBed.flushEffects();
+
+      expect(asyncSubject.highlightedIndex()).toBe(-1);
+      expect(asyncSubject.highlightedIndex()).toBeLessThan(asyncSubject.suggestions().length + 1);
+    });
+
+    it('should reset highlightedIndex when the suggestion list reorders after an async response', () => {
+      asyncSubject.onTagInputKeydown({ key: 'ArrowDown', preventDefault: jest.fn() } as unknown as KeyboardEvent);
+      const previouslyHighlighted = asyncSubject.suggestions()[0];
+
+      apiTags$.next(['alpha-three', 'alpha-two', 'alpha']);
+      TestBed.flushEffects();
+
+      expect(asyncSubject.highlightedIndex()).toBe(-1);
+      expect(asyncSubject.suggestions()[0]).not.toBe(previouslyHighlighted);
+    });
+  });
+
   describe('touched output', () => {
     it('should emit touched once when addTag is called', () => {
       const spy = jest.spyOn(subject.touched, 'emit');
