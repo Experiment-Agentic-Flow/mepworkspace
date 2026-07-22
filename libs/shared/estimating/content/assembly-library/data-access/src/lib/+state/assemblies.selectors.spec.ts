@@ -310,4 +310,12 @@ describe('Assemblies Selectors', () => {
 
     expect(result).toEqual(expected);
   });
+  it("getSelectedListInUse should return the 'selectedListInUse'", () => {
+    const expected = true;
+    storeState.assemblies.selectedListInUse = expected;
+
+    const result = assembliesQuery.getSelectedListInUse(storeState);
+
+    expect(result).toEqual(expected);
+  });
 });

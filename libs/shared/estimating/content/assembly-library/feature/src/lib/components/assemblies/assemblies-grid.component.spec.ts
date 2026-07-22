@@ -350,6 +350,7 @@ describe('AssembliesGridComponent', () => {
 
         contentListManagementApiMock.selectedList$ = of(item);
         const loadDesignationsSpy = jest.spyOn(assembliesFacade, 'loadDesignations');
+        const loadAssembliesSpy = jest.spyOn(assembliesFacade, 'loadAssemblies');
 
         fixture = TestBed.createComponent(AssembliesGridComponent);
         component = fixture.componentInstance;
@@ -359,6 +360,31 @@ describe('AssembliesGridComponent', () => {
         component.onGridApiReady({ deactivateReordering: jest.fn() } as any);
 
         expect(loadDesignationsSpy).toHaveBeenCalledWith('2');
+        expect(loadAssembliesSpy).not.toHaveBeenCalled();
+      });
+
+      it('should call assembliesFacade to loadAssemblies when assemblyCategory is not a designation', () => {
+        const item = {
+          id: '2',
+          parentId: '1',
+          description: 'Emergency List 2',
+          isSeeded: false,
+          hasChildren: false,
+        };
+
+        contentListManagementApiMock.selectedList$ = of(item);
+        const loadDesignationsSpy = jest.spyOn(assembliesFacade, 'loadDesignations');
+        const loadAssembliesSpy = jest.spyOn(assembliesFacade, 'loadAssemblies');
+
+        fixture = TestBed.createComponent(AssembliesGridComponent);
+        component = fixture.componentInstance;
+        component.assemblyCategory = AssemblyCategory.Assembly;
+        fixture.detectChanges();
+
+        component.onGridApiReady({ deactivateReordering: jest.fn() } as any);
+
+        expect(loadAssembliesSpy).toHaveBeenCalledWith('2');
+        expect(loadDesignationsSpy).not.toHaveBeenCalled();
       });
 
       [null, undefined].forEach((testCase) => {

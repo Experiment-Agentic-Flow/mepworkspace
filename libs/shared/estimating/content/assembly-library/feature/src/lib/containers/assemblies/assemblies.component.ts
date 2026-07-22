@@ -111,12 +111,11 @@ export class AssembliesComponent {
         this.selectedList = list;
       });
 
-      this.assembliesFacade.selectedDesignationInUse$
+      this.assembliesFacade.selectedListInUse$
         .pipe(takeUntil(this.unsubscribe$))
         .subscribe((inUse) => {
           this.isDeleteDisabled.set(!!inUse);
         });
-
     });
 
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);

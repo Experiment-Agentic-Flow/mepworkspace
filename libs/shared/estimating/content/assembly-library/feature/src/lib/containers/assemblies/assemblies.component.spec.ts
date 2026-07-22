@@ -191,15 +191,18 @@ describe('AssembliesComponent', () => {
       expect(component.isDeleteDisabled()).toBe(false);
     });
 
-    it('should update isDeleteDisabled when selectedDesignationInUse$ emits', () => {
+    it('should keep the list delete button disabled even when a designation emits false', () => {
+      const selectedListInUse$ = new BehaviorSubject<boolean>(true);
       const selectedDesignationInUse$ = new BehaviorSubject<boolean>(false);
+
+      assembliesFacade.selectedListInUse$ = selectedListInUse$.asObservable();
       assembliesFacade.selectedDesignationInUse$ = selectedDesignationInUse$.asObservable();
 
       initComponent();
 
-      expect(component.isDeleteDisabled()).toBe(false);
+      expect(component.isDeleteDisabled()).toBe(true);
 
-      selectedDesignationInUse$.next(true);
+      selectedDesignationInUse$.next(false);
 
       expect(component.isDeleteDisabled()).toBe(true);
     });

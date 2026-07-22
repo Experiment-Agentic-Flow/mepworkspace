@@ -38,6 +38,8 @@ describe('AssembliesFacade', () => {
     splitterConfigurations: [],
     trackingAssemblyItems: [],
     showOrderedContent: false,
+    selectedDesignationInUse: false,
+    selectedListInUse: false,
   };
 
   const mockCategories: ListCategories = {
@@ -492,6 +494,38 @@ describe('AssembliesFacade', () => {
     expect(emits[0]).toEqual(expected);
   });
 
+  it('selectedDesignationInUse$ should return selectedDesignationInUse', () => {
+    jest.spyOn(store, 'select').mockImplementation((selector) => {
+      if (selector === assembliesQuery.getIsDesignationInUse) {
+        return of(true);
+      }
+      return EMPTY;
+    });
+
+    const subject = new AssembliesFacade(store, actions$);
+    const emits = [];
+
+    subject.selectedDesignationInUse$.subscribe((result) => emits.push(result));
+
+    expect(emits[0]).toEqual(true);
+  });
+
+  it('selectedListInUse$ should return selectedListInUse', () => {
+    jest.spyOn(store, 'select').mockImplementation((selector) => {
+      if (selector === assembliesQuery.getSelectedListInUse) {
+        return of(true);
+      }
+      return EMPTY;
+    });
+
+    const subject = new AssembliesFacade(store, actions$);
+    const emits = [];
+
+    subject.selectedListInUse$.subscribe((result) => emits.push(result));
+
+    expect(emits[0]).toEqual(true);
+  });
+
   describe('moveAssembly', () => {
     it('should dispatch an action containing the assembly header id, lower bound id, upper bound id and destination list id', () => {
       const store = TestBed.inject(MockStore);
@@ -673,5 +707,4 @@ describe('AssembliesFacade', () => {
       expect(storeMock.dispatch).toHaveBeenCalledWith(AssembliesActions.loadDesignations({ listId }));
     });
   });
-
   });

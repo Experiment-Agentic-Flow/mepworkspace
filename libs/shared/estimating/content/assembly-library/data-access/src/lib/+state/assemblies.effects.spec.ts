@@ -2198,7 +2198,7 @@ describe('AssembliesEffects', () => {
                     category: AssemblyCategory.Designation,
                   } as Assembly,
                 ],
-                selectedDesignationInUse: true,
+                selectedListInUse: true,
               }),
             })
           );
