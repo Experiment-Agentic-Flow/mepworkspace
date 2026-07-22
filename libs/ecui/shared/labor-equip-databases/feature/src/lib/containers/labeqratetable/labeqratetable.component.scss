@@ -6,10 +6,8 @@
   display: none;
 }
 
-// Establishes a CSS containing block for position:fixed descendants (the shared
-// twineworkspace-spinner uses position: fixed internally). Without this, the
-// columnOperationsPending spinner rendered inside #gridDiv would cover the entire
-// viewport - including the Add Base/User Rate Column toolbar buttons above the grid.
+// Without this, the columnOperationsPending spinner rendered inside #gridDiv would cover 
+// the entire viewport - including the Add Base/User Rate Column toolbar buttons above the grid.
 .column-ops-spinner-scope {
   position: relative;
   contain: layout;

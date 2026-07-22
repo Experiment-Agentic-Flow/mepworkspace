@@ -408,8 +408,6 @@ export class LabEqDbsEffects {
   addBaseRateColumn$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LabEqActions.BaseRateColumnAdd),
-      // concatMap (not switchMap): rapid successive adds must all reach the backend;
-      // switchMap cancelled the in-flight AddBaseRate POST, dropping columns.
       concatMap((_action) => {
         return this.rateTableService.addBaseRate(_action.rateTableId, _action.payload).pipe(
           map((data) => {
@@ -426,8 +424,6 @@ export class LabEqDbsEffects {
   removeBaseRateColumn$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LabEqActions.BaseRateColumnRemove),
-      // concatMap (not switchMap): rapid successive deletes must all reach the backend;
-      // switchMap cancelled the in-flight RemoveBaseRate POST, desyncing grid and server.
       concatMap((_action) => {
         return this.rateTableService.removeBaseRate(_action.rateTableId, _action.payload).pipe(
           map((data) => {

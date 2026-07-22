@@ -122,12 +122,6 @@
     </div>
 
     <!-- calculateHeight sets grid height -->
-    <!--
-      column-ops-spinner-scope establishes a CSS containing block (contain: layout) for
-      position:fixed descendants, so the columnOperationsPending spinner below only covers
-      this grid area instead of the whole viewport - the Add Base/User Rate Column buttons
-      in the toolbar above stay clickable while a column add/remove is in flight.
-    -->
     <div #gridDiv id="gridDiv" class="row column-ops-spinner-scope">
       <div class="col h-100" style="overflow-x: auto; overflow-y: hidden">
         <!-- [commandExecuter]="commandExecuter" -->

@@ -56,9 +56,8 @@ export interface LabEqDbsState {
   updatedRateTableColumnFields?: LabEqRateTableDto;
   updatedRateTableError?: { LabEqRateTable: LabEqRateTableDto; error: string };
   deletedRateTableId?: string;
-  /** Number of user rate column add/remove operations still awaiting a backend response */
+  // Number of user rate column add/remove operations awaiting a backend response
   pendingColumnOps: number;
-  /** Whether the current column-operation batch contains a failed request. */
   columnOperationFailedInBatch: boolean;
 
   /** RATETABLEMEMBERS */
