@@ -82,12 +82,12 @@ export const getSelectedStageItem = createSelector(
   (state: AssemblyTakeoffState) => state.selectedStageItem
 );
 
-export const getSelectedSpecializedListItem = createSelector(getSelectedStageItem, (selectedStageItem) =>
-  selectedStageItem?.contentType === SpecializedItemContentType.List ? selectedStageItem : undefined
-);
-
 export const getSpecializedAccessoriesItems = createSelector(getSpecializedItems, (items) =>
-  items.filter((item) => item.category === AssemblyCategory.SpecializedAccessories && !item.listId)
+  items.filter(
+    (item) =>
+      item.category === AssemblyCategory.SpecializedAccessories &&
+      (item.contentType === SpecializedItemContentType.Item || item.contentType === SpecializedItemContentType.Assembly)
+  )
 );
 
 export const getSpecializedWiringItems = createSelector(
