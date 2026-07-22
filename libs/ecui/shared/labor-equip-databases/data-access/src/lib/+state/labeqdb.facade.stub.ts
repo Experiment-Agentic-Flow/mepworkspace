@@ -78,6 +78,9 @@ export class LabEqDbsFacadeStub {
   get pendingColumnOps$() {
     return of(0);
   }
+  get columnOperationsFailed$() {
+    return of(false);
+  }
   get getUpdatedRateTable$() {
     return of({});
   }

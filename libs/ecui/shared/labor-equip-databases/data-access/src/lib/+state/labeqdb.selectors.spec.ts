@@ -722,6 +722,41 @@ describe('LabEqDbsQuery', () => {
     });
   });
 
+  describe('getColumnOperationsFailed', () => {
+    it('should return true only after a failed column operation batch has settled', () => {
+      storeState = {
+        labeqdb: {
+          ...storeState.labeqdb,
+          columnOperationFailedInBatch: true,
+          pendingColumnOps: 1,
+        },
+      };
+
+      expect(LabEqDbsQuery.getColumnOperationsFailed(storeState)).toBeFalsy();
+
+      storeState = {
+        labeqdb: {
+          ...storeState.labeqdb,
+          pendingColumnOps: 0,
+        },
+      };
+
+      expect(LabEqDbsQuery.getColumnOperationsFailed(storeState)).toBeTruthy();
+    });
+
+    it('should return false when the settled batch has no failures', () => {
+      storeState = {
+        labeqdb: {
+          ...storeState.labeqdb,
+          columnOperationFailedInBatch: false,
+          pendingColumnOps: 0,
+        },
+      };
+
+      expect(LabEqDbsQuery.getColumnOperationsFailed(storeState)).toBeFalsy();
+    });
+  });
+
   describe('getDeletedRateTable', () => {
     it("getDeletedRateTable() should return the current 'deleted' item", () => {
       let result = LabEqDbsQuery.getDeletedRateTable(storeState);

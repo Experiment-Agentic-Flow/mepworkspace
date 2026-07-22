@@ -701,7 +701,15 @@ describe(LabEqDbsEffects.name, () => {
       jest.spyOn(serviceStub, 'addBaseRate').mockReturnValue(throwError('test-error'));
       const subject: LabEqDbsEffects = TestBed.inject(LabEqDbsEffects);
       subject.addBaseRateColumn$.subscribe((result) =>
-        expect(result.type).toEqual(LabEqActions.BaseRateColumnAddError.type)
+        expect(result).toEqual(
+          LabEqActions.BaseRateColumnAddError({
+            error: 'test-error',
+            rateTableId,
+            columnName: baseRateColumn.name,
+            operation: 'add',
+            rateType: 'base',
+          })
+        )
       );
     });
 
@@ -767,7 +775,15 @@ describe(LabEqDbsEffects.name, () => {
       jest.spyOn(serviceStub, 'removeBaseRate').mockReturnValue(throwError('test-error'));
       const subject: LabEqDbsEffects = TestBed.inject(LabEqDbsEffects);
       subject.removeBaseRateColumn$.subscribe((result) =>
-        expect(result.type).toEqual(LabEqActions.BaseRateColumnRemoveError.type)
+        expect(result).toEqual(
+          LabEqActions.BaseRateColumnRemoveError({
+            error: 'test-error',
+            rateTableId,
+            columnName: baseRateColumn.name,
+            operation: 'remove',
+            rateType: 'base',
+          })
+        )
       );
     });
 
@@ -833,7 +849,15 @@ describe(LabEqDbsEffects.name, () => {
       jest.spyOn(serviceStub, 'addUserRate').mockReturnValue(throwError('test-error'));
       const subject: LabEqDbsEffects = TestBed.inject(LabEqDbsEffects);
       subject.addUserRateColumn$.subscribe((result) =>
-        expect(result.type).toEqual(LabEqActions.UserRateColumnAddError.type)
+        expect(result).toEqual(
+          LabEqActions.UserRateColumnAddError({
+            error: 'test-error',
+            rateTableId,
+            columnName: userRateColumn.name,
+            operation: 'add',
+            rateType: 'user',
+          })
+        )
       );
     });
 
@@ -899,7 +923,15 @@ describe(LabEqDbsEffects.name, () => {
       jest.spyOn(serviceStub, 'removeUserRate').mockReturnValue(throwError('test-error'));
       const subject: LabEqDbsEffects = TestBed.inject(LabEqDbsEffects);
       subject.removeUserRateColumn$.subscribe((result) =>
-        expect(result.type).toEqual(LabEqActions.UserRateColumnRemoveError.type)
+        expect(result).toEqual(
+          LabEqActions.UserRateColumnRemoveError({
+            error: 'test-error',
+            rateTableId,
+            columnName: userRateColumn.name,
+            operation: 'remove',
+            rateType: 'user',
+          })
+        )
       );
     });
 

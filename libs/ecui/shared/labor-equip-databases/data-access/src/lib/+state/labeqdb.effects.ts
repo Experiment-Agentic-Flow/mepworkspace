@@ -416,7 +416,7 @@ export class LabEqDbsEffects {
             return LabEqActions.BaseRateColumnAdded({ payload: data });
           }),
           catchError((error) => {
-            return of(LabEqActions.BaseRateColumnAddError(error));
+            return of(LabEqActions.BaseRateColumnAddError({ error }));
           })
         );
       })
@@ -434,7 +434,7 @@ export class LabEqDbsEffects {
             return LabEqActions.BaseRateColumnRemoved({ payload: data });
           }),
           catchError((error) => {
-            return of(LabEqActions.BaseRateColumnRemoveError(error));
+            return of(LabEqActions.BaseRateColumnRemoveError({ error }));
           })
         );
       })
@@ -451,7 +451,7 @@ export class LabEqDbsEffects {
             return LabEqActions.UserRateColumnAdded({ payload: data });
           }),
           catchError((error) => {
-            return of(LabEqActions.UserRateColumnAddError(error));
+            return of(LabEqActions.UserRateColumnAddError({ error }));
           })
         );
       })
@@ -467,7 +467,7 @@ export class LabEqDbsEffects {
             return LabEqActions.UserRateColumnRemoved({ payload: data });
           }),
           catchError((error) => {
-            return of(LabEqActions.UserRateColumnRemoveError(error));
+            return of(LabEqActions.UserRateColumnRemoveError({ error }));
           })
         );
       })

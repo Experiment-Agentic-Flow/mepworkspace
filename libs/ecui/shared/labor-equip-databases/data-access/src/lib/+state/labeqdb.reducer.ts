@@ -58,6 +58,7 @@ export const initialLabEqDbState: LabEqDbsState = {
   updatedRateTableError: undefined,
   deletedRateTableId: undefined,
   pendingColumnOps: 0,
+  columnOperationFailedInBatch: false,
 
   /** RATETABLEMEMBERS */
   rateTableMembersList: [],
@@ -358,21 +359,30 @@ const labEqDbReducer = createReducer(
     (state: LabEqDbsState) => ({
       ...state,
       pendingColumnOps: state.pendingColumnOps + 1,
+      columnOperationFailedInBatch: state.pendingColumnOps === 0 ? false : state.columnOperationFailedInBatch,
     })
   ),
 
   on(
     LabEqActions.BaseRateColumnAdded,
     LabEqActions.BaseRateColumnRemoved,
-    LabEqActions.BaseRateColumnAddError,
-    LabEqActions.BaseRateColumnRemoveError,
     LabEqActions.UserRateColumnAdded,
     LabEqActions.UserRateColumnRemoved,
+    (state: LabEqDbsState) => ({
+      ...state,
+      pendingColumnOps: Math.max(0, state.pendingColumnOps - 1),
+    })
+  ),
+
+  on(
+    LabEqActions.BaseRateColumnAddError,
+    LabEqActions.BaseRateColumnRemoveError,
     LabEqActions.UserRateColumnAddError,
     LabEqActions.UserRateColumnRemoveError,
     (state: LabEqDbsState) => ({
       ...state,
       pendingColumnOps: Math.max(0, state.pendingColumnOps - 1),
+      columnOperationFailedInBatch: true,
     })
   ),
 
