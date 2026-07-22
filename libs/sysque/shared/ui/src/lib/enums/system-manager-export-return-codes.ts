@@ -7,5 +7,5 @@ export enum SystemManagerExportReturnCodes {
   NotSysQueSystem = 1,
   ImportSuccess = 2,
   InvalidFileSelection = 3,
-  FailImport = 4
+  FailImport = 4,
 }

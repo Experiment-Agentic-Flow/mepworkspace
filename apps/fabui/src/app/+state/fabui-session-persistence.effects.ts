@@ -1,18 +1,19 @@
 import { Injectable, inject } from '@angular/core';
-import { Actions, ROOT_EFFECTS_INIT, createEffect, ofType } from '@ngrx/effects';
+import { Router } from '@angular/router';
+import { WebStorageIdentityService } from '@hcworkspace/fabui/shared/web-storage/data-access';
 import {
   ClearToken,
   GetSession,
-  MepAuthenticateFacade,
   MepAuthenticateActionTypes,
+  MepAuthenticateFacade,
   SessionToken,
   SetToken,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { combineLatest, EMPTY } from 'rxjs';
-import { filter, map, tap, withLatestFrom, catchError } from 'rxjs/operators';
-import { FabuiSessionRestoreService } from '../module-services/fabui-session-restore.service';
-import { WebStorageIdentityService } from '@hcworkspace/fabui/shared/web-storage/data-access';
 import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { Actions, ROOT_EFFECTS_INIT, createEffect, ofType } from '@ngrx/effects';
+import { EMPTY, combineLatest } from 'rxjs';
+import { catchError, filter, map, tap, withLatestFrom } from 'rxjs/operators';
+import { FabuiSessionRestoreService } from '../module-services/fabui-session-restore.service';
 
 /**
  * FabUI-specific authentication effects
@@ -22,8 +23,8 @@ import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-ac
  */
 @Injectable({ providedIn: 'root' })
 export class FabuiSessionPersistenceEffects {
-  
   private actions$ = inject(Actions);
+  private router = inject(Router);
   private sessionRestore = inject(FabuiSessionRestoreService);
   private mepAuthenticateFacade = inject(MepAuthenticateFacade);
   private webStorageIdentity = inject(WebStorageIdentityService);
@@ -59,15 +60,10 @@ export class FabuiSessionPersistenceEffects {
   validateRestoredSessionOnStartup$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ROOT_EFFECTS_INIT, MepAuthenticateActionTypes.SetToken),
-      withLatestFrom(
-        this.mepAuthenticateFacade.sessionToken$,
-        this.sessionRestore.restoredSessionValidationStatus$
-      ),
+      withLatestFrom(this.mepAuthenticateFacade.sessionToken$, this.sessionRestore.restoredSessionValidationStatus$),
       filter(
         ([_, sessionToken, sessionValidationStatus]) =>
-          Boolean(sessionToken?.accessToken) &&
-          sessionValidationStatus === 'pending' &&
-          !this.isDetachedPopupWindow()
+          Boolean(sessionToken?.accessToken) && sessionValidationStatus === 'pending' && !this.isDetachedPopupWindow()
       ),
       map(() => new GetSession())
     )
@@ -81,15 +77,10 @@ export class FabuiSessionPersistenceEffects {
     () =>
       this.actions$.pipe(
         ofType(ROOT_EFFECTS_INIT, MepAuthenticateActionTypes.SetToken),
-        withLatestFrom(
-          this.mepAuthenticateFacade.sessionToken$,
-          this.sessionRestore.restoredSessionValidationStatus$
-        ),
+        withLatestFrom(this.mepAuthenticateFacade.sessionToken$, this.sessionRestore.restoredSessionValidationStatus$),
         filter(
           ([_, sessionToken, sessionValidationStatus]) =>
-            Boolean(sessionToken?.accessToken) &&
-            sessionValidationStatus === 'pending' &&
-            this.isDetachedPopupWindow()
+            Boolean(sessionToken?.accessToken) && sessionValidationStatus === 'pending' && this.isDetachedPopupWindow()
         ),
         tap(() => {
           this.sessionRestore.markRestoredSessionValidationValid();
@@ -160,16 +151,49 @@ export class FabuiSessionPersistenceEffects {
   );
 
   /**
+   * When the server rejects a restored session while the user is on the login callback
+   * page (/login?code=...), reload the page so LoginComponent can process the fresh
+   * TpaaS code via a clean startup. This prevents a blank screen that occurs when
+   * LoginComponent is reused (Angular route-reuse) after canActivateAfterSessionValidation
+   * rejects the /customers route due to the 'invalid' session validation status.
+   *
+   * Placed after clearInvalidRestoredSession$ so that effect's synchronous ClearToken
+   * dispatch (and the resulting clearSessionToken$ call) completes before the reload fires.
+   */
+  reloadOnSessionErrorWithCode$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(MepAuthenticateActionTypes.GetSessionError),
+        withLatestFrom(this.mepAuthenticateFacade.sessionToken$),
+        filter(
+          ([_, currentToken]) => !currentToken?.accessToken || currentToken.accessToken === this.restoredAccessToken
+        ),
+        filter(() => {
+          const url = this.router.url;
+          return url.includes('/login') && (url.includes('?code=') || url.includes('&code='));
+        }),
+        tap(() => setTimeout(() => this.reloadPage(), 0))
+      ),
+    { dispatch: false }
+  );
+
+  /** @internal Extracted for testability; wraps window.location.reload(). */
+  reloadPage(): void {
+    window.location.reload();
+  }
+
+  /**
    * Persist session token to sessionStorage when SetToken action is dispatched
    * This allows the token to survive page refresh while remaining secure
    */
-  persistSessionToken$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(MepAuthenticateActionTypes.SetToken),
-      tap((action: SetToken) => {
-        this.sessionRestore.saveSessionToken(action.payload);
-      })
-    ),
+  persistSessionToken$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(MepAuthenticateActionTypes.SetToken),
+        tap((action: SetToken) => {
+          this.sessionRestore.saveSessionToken(action.payload);
+        })
+      ),
     { dispatch: false }
   );
 
@@ -181,15 +205,9 @@ export class FabuiSessionPersistenceEffects {
    */
   syncWebStorageIdentity$ = createEffect(
     () =>
-      combineLatest([
-        this.customerFacade.customer$,
-        this.mepAuthenticateFacade.sessionToken$,
-      ]).pipe(
+      combineLatest([this.customerFacade.customer$, this.mepAuthenticateFacade.sessionToken$]).pipe(
         tap(([customer, sessionToken]) => {
-          this.webStorageIdentity.update(
-            customer?.accountId ?? null,
-            sessionToken?.uuid ?? null
-          );
+          this.webStorageIdentity.update(customer?.accountId ?? null, sessionToken?.uuid ?? null);
         }),
         catchError(() => {
           // On any error, clear both identity fields to avoid stale values
@@ -203,13 +221,14 @@ export class FabuiSessionPersistenceEffects {
   /**
    * Clear session token from sessionStorage when user logs out
    */
-  clearSessionToken$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(MepAuthenticateActionTypes.CLEAR_TOKEN),
-      tap(() => {
-        this.sessionRestore.clearSessionToken();
-      })
-    ),
+  clearSessionToken$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(MepAuthenticateActionTypes.CLEAR_TOKEN),
+        tap(() => {
+          this.sessionRestore.clearSessionToken();
+        })
+      ),
     { dispatch: false }
   );
 }

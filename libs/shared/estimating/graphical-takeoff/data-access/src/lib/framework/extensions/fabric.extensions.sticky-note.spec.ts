@@ -57,7 +57,7 @@ describe('FabricExtensionsStickyNote', () => {
     it('should not modify stickyNote width when there is no text', () => {
       const stickyNote = new fabric.StickyNote({ text: 'Hello World!' });
       jest.spyOn(stickyNote, 'calcTextWidth').mockReturnValue(113);
-      
+
       stickyNote.resizeToTextWidth();
 
       stickyNote.text = '';

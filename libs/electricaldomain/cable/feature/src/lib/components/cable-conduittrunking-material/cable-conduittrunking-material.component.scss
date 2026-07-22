@@ -1,16 +1,16 @@
 @use '../cable-cpc/cable-cpc.component.scss' as *;
 
 .conduittrunking-section-dropdown-header-label-text {
-    color: var(--neutral-gray-8, #464B52);
-    font-family: 'Open Sans', sans-serif;
-    font-size: 12px;
-    font-style: normal;
-    font-weight: 400;
-    line-height: 16px;
-    /* 133.333% */
-    letter-spacing: 0.03px;
+  color: var(--neutral-gray-8, #464b52);
+  font-family: 'Open Sans', sans-serif;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 16px;
+  /* 133.333% */
+  letter-spacing: 0.03px;
 }
 
-.conduittrunking-container{
-    padding-top: 7px;
+.conduittrunking-container {
+  padding-top: 7px;
 }

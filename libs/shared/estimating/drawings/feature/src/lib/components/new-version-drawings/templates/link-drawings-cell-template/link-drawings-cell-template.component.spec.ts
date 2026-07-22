@@ -14,7 +14,7 @@ validateDevExtremeLicense();
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
     <mep-link-drawings-cell-template></mep-link-drawings-cell-template>
   </dx-data-grid>`,
-  standalone: false
+  standalone: false,
 })
 class WrapperComponent {
   dataSource = [];
@@ -41,9 +41,7 @@ describe('LinkDrawingsCellTemplateComponent', () => {
         DxTooltipModule,
       ],
       declarations: [LinkDrawingsCellTemplateComponent, DxTemplateTestDoubleDirective, WrapperComponent],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 

@@ -25,9 +25,9 @@ class MockTranslocoService {
   // Simulate the translation logic: map the category key to a translated string
   selectTranslateObject(scope: string) {
     return of({
-      Communications: 'Communications', 
-      ControlsAndSensors: 'Controls and Sensors', 
-      Uncategorized: 'No Category Assigned'
+      Communications: 'Communications',
+      ControlsAndSensors: 'Controls and Sensors',
+      Uncategorized: 'No Category Assigned',
     });
   }
 }
@@ -46,12 +46,12 @@ describe('AiSchedulesListComponent', () => {
 
     await TestBed.configureTestingModule({
       // The component is standalone, so it is imported
-      imports: [AiSchedulesListComponent, DxTreeViewModule, ],
+      imports: [AiSchedulesListComponent, DxTreeViewModule],
       providers: [
         // Provide the mock services
         { provide: TranslocoService, useValue: mockTransloco },
         { provide: TRANSLOCO_SCOPE, useValue: mockTranslocoScope },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
       // Since the component uses templateUrl, we must include the NO_ERRORS_SCHEMA
       // to avoid errors related to missing templates or complex directives (if we don't mock them)
@@ -157,19 +157,19 @@ describe('AiSchedulesListComponent', () => {
       fixture.detectChanges();
 
       const mockCategoryNode = {
-        itemData: { id: 'category_A', text: 'Category A' } 
+        itemData: { id: 'category_A', text: 'Category A' },
       };
       const mockLeafNode1 = {
-        itemData: { data: mockSchedules[1] } // A-Schedule
+        itemData: { data: mockSchedules[1] }, // A-Schedule
       };
       const mockLeafNode2 = {
-        itemData: { data: mockSchedules[2] } // B-Schedule
+        itemData: { data: mockSchedules[2] }, // B-Schedule
       };
 
       const mockEvent = {
         component: {
-          getSelectedNodes: jest.fn().mockReturnValue([mockCategoryNode, mockLeafNode1, mockLeafNode2])
-        }
+          getSelectedNodes: jest.fn().mockReturnValue([mockCategoryNode, mockLeafNode1, mockLeafNode2]),
+        },
       };
 
       // Spy on the output
@@ -186,8 +186,8 @@ describe('AiSchedulesListComponent', () => {
     it('should emit empty array when no items are selected', () => {
       const mockEvent = {
         component: {
-          getSelectedNodes: jest.fn().mockReturnValue([])
-        }
+          getSelectedNodes: jest.fn().mockReturnValue([]),
+        },
       };
 
       const emitSpy = jest.spyOn(component.checkedItemsChange, 'emit');
@@ -204,8 +204,8 @@ describe('AiSchedulesListComponent', () => {
 
       const mockEvent = {
         component: {
-          getSelectedNodes: jest.fn().mockReturnValue([mockCategoryNode, mockEmptyItemDataNode, mockMalformedNode])
-        }
+          getSelectedNodes: jest.fn().mockReturnValue([mockCategoryNode, mockEmptyItemDataNode, mockMalformedNode]),
+        },
       };
 
       const emitSpy = jest.spyOn(component.checkedItemsChange, 'emit');
@@ -224,13 +224,13 @@ describe('AiSchedulesListComponent', () => {
         { itemData: { data: mockSchedules[0] } },
         { itemData: { data: mockSchedules[1] } },
         { itemData: { id: 'category_2' } },
-        { itemData: { data: mockSchedules[3] } }
+        { itemData: { data: mockSchedules[3] } },
       ];
 
       const mockEvent = {
         component: {
-          getSelectedNodes: jest.fn().mockReturnValue(mockNodes)
-        }
+          getSelectedNodes: jest.fn().mockReturnValue(mockNodes),
+        },
       };
 
       const emitSpy = jest.spyOn(component.checkedItemsChange, 'emit');
@@ -318,7 +318,7 @@ describe('AiSchedulesListComponent', () => {
 
       const result = component.treeDataSource();
       const commGroup = result.find((c) => c.id === 'category_Communications');
-      
+
       expect(commGroup?.items[0].text).toBe('A-Schedule');
       expect(commGroup?.items[1].text).toBe('M-Schedule');
       expect(commGroup?.items[2].text).toBe('Z-Schedule');

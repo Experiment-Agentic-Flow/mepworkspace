@@ -18,6 +18,10 @@ describe('ProjectSummaryComponent', () => {
       disconnect: jest.fn(),
     }));
 
+    TestBed.overrideComponent(ProjectSummaryComponent, {
+      set: { schemas: [NO_ERRORS_SCHEMA] },
+    });
+
     await TestBed.configureTestingModule({
       imports: [
         ProjectSummaryComponent,

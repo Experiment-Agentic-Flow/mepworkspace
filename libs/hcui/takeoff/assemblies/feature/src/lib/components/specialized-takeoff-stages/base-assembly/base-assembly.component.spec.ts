@@ -2,12 +2,9 @@ import { signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
-import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
-import {
-  HcuiTakeoffCoreFeatureModule,
-  TakeoffMeasureComponent
-} from '@hcworkspace/hcui/takeoff/core/feature';
+import { HcuiTakeoffCoreFeatureModule, TakeoffMeasureComponent } from '@hcworkspace/hcui/takeoff/core/feature';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { DxNumberBoxComponent, DxNumberBoxModule } from 'devextreme-angular';
 import { validateDevExtremeLicense } from 'devextreme-validator';
@@ -132,6 +129,23 @@ describe('BaseAssemblyComponent', () => {
     const resolveParallelRunsInput = () =>
       fixture.debugElement.query(By.css('[data-test-input="parallelRuns"]')).injector.get(DxNumberBoxComponent);
 
+    const header = {
+      headerKey: 'key-1',
+      assemblyHeaderId: 'assembly-1',
+      description: 'Test header',
+      count: 2,
+      length: 5,
+      numberOfRuns: 1,
+      category: AssemblyCategory.SpecializedBase,
+      assemblyType: AssemblyType.LengthAndCount,
+      totalPrice: 100,
+      totalLabor: 50,
+      isEditing: false,
+      metadata: {
+        createdDate: new Date(),
+      },
+    };
+
     it('should have minimum value of 1', () => {
       createComponent();
 
@@ -170,62 +184,50 @@ describe('BaseAssemblyComponent', () => {
       const label = fixture.debugElement.query(By.css('[data-test-label="parallelRuns"]')).nativeElement;
 
       expect(label.textContent.trim()).toBe('assembliesTakeoffFeature.baseAssemblyStage.parallelRuns');
-    })
+    });
 
     describe('syncing value changes from control to facade', () => {
-      it('should call parallelRunsChanged when form control value changes', () => {
-        const facadeSpy = jest.spyOn(assemblyFacadeMock, 'parallelRunsChanged');
+      it('should call numberOfRunsChanged when form control value changes', () => {
+        const facadeSpy = jest.spyOn(assemblyFacadeMock, 'numberOfRunsChanged');
         createComponent();
 
         component.parallelRunsControl.setValue(5);
 
         expect(facadeSpy).toHaveBeenCalledWith(5);
       });
-
-      it('should NOT call numberOfRunsChanged when syncing value changes from facade', () => {
-        const parallelRunsSignal = signal(5) as WritableSignal<number>;
-        assemblyFacadeMock.assemblyNumberOfRuns = parallelRunsSignal;
-
-        const facadeSpy = jest.spyOn(assemblyFacadeMock, 'numberOfRunsChanged');
-        createComponent();
-
-        parallelRunsSignal.set(10);
-
-        expect(facadeSpy).toHaveBeenCalledTimes(0);
-      });
     });
 
     describe('syncing value changes from facade to control', () => {
       it('should update control value when facade value changes', () => {
-        const parallelRunsSignal = signal(1) as WritableSignal<number>;
-        assemblyFacadeMock.assemblyNumberOfRuns = parallelRunsSignal;
+        const selectedStageHeader = signal(header) as WritableSignal<any>;
+        assemblyFacadeMock.selectedStageHeader = selectedStageHeader;
         createComponent();
 
-        parallelRunsSignal.set(5);
+        selectedStageHeader.set({ ...header, headerKey: 'new-header-key', numberOfRuns: 5 });
         fixture.detectChanges();
 
         expect(component.parallelRunsControl.value).toBe(5);
       });
 
-      it('should NOT update control value when facade value is null', () => {
-        const parallelRunsSignal = signal(1) as WritableSignal<number>;
-        assemblyFacadeMock.assemblyNumberOfRuns = parallelRunsSignal;
+      it('should NOT update control value when selectedStageHeader is null', () => {
+        const selectedStageHeader = signal(header) as WritableSignal<any>;
+        assemblyFacadeMock.selectedStageHeader = selectedStageHeader;
         createComponent();
 
-        parallelRunsSignal.set(null);
+        selectedStageHeader.set(null);
         fixture.detectChanges();
 
         expect(component.parallelRunsControl.value).toBe(1); // Unchanged
       });
 
-      it('should NOT update conttrol value when facade value equals current control value', () => {
-        const parallelRunsSignal = signal(5) as WritableSignal<number>;
-        assemblyFacadeMock.assemblyNumberOfRuns = parallelRunsSignal;
+      it('should NOT update control value when facade value equals current control value', () => {
+        const selectedStageHeader = signal(header) as WritableSignal<any>;
+        assemblyFacadeMock.selectedStageHeader = selectedStageHeader;
         createComponent();
 
         const setValueSpy = jest.spyOn(component.parallelRunsControl, 'setValue');
 
-        parallelRunsSignal.set(5); // Same value
+        selectedStageHeader.set({ ...header, numberOfRuns: 1 }); // Same value
         fixture.detectChanges();
 
         expect(setValueSpy).not.toHaveBeenCalled();
@@ -245,11 +247,12 @@ describe('BaseAssemblyComponent', () => {
   });
 
   describe('measure inputs change handlers', () => {
-     const resolveMeasureComponent = () =>
+    const resolveMeasureComponent = () =>
       fixture.debugElement.query(By.directive(TakeoffMeasureComponent)).injector.get(TakeoffMeasureComponent);
 
     it('should call lengthChanged on the facade when length changes', () => {
       const facadeSpy = jest.spyOn(assemblyFacadeMock, 'lengthChanged');
+      assemblyFacadeMock.isBaseAssemblyCreated = signal(false);
       createComponent();
 
       const measureComponent = resolveMeasureComponent();
@@ -260,12 +263,35 @@ describe('BaseAssemblyComponent', () => {
 
     it('should call countChanged on the facade when count changes', () => {
       const facadeSpy = jest.spyOn(assemblyFacadeMock, 'countChanged');
+      assemblyFacadeMock.isBaseAssemblyCreated = signal(false);
       createComponent();
 
       const measureComponent = resolveMeasureComponent();
       measureComponent.countChanged.emit(5);
 
       expect(facadeSpy).toHaveBeenCalledWith(5);
+    });
+
+    it('should NOT call lengthChanged on the facade when length changes and base assembly is created', () => {
+      const facadeSpy = jest.spyOn(assemblyFacadeMock, 'lengthChanged');
+      assemblyFacadeMock.isBaseAssemblyCreated = signal(true);
+      createComponent();
+
+      const measureComponent = resolveMeasureComponent();
+      measureComponent.lengthChanged.emit(10);
+
+      expect(facadeSpy).not.toHaveBeenCalled();
+    });
+
+    it('should NOT call countChanged on the facade when count changes and base assembly is created', () => {
+      const facadeSpy = jest.spyOn(assemblyFacadeMock, 'countChanged');
+      assemblyFacadeMock.isBaseAssemblyCreated = signal(true);
+      createComponent();
+
+      const measureComponent = resolveMeasureComponent();
+      measureComponent.countChanged.emit(5);
+
+      expect(facadeSpy).not.toHaveBeenCalled();
     });
   });
 });

@@ -9,14 +9,14 @@ import { ProjectTypeDto } from '../models/dto/project-type';
 
 describe('projectsQuery', () => {
   const ERROR_MSG = 'No Error Available';
-  const getProjectsId = it => it['id'];
+  const getProjectsId = (it) => it['id'];
 
   let storeState;
 
   beforeEach(() => {
     const createProjects = (id: string, name = ''): Entity => ({
       id,
-      name: name || `name-${id}`
+      name: name || `name-${id}`,
     });
     storeState = {
       [ECUI_PROJECTS_FEATURE_KEY]: {
@@ -26,17 +26,17 @@ describe('projectsQuery', () => {
         loaded: true,
         projectUpdated: createProjects('PRODUCT-AAA'),
         projectUpdateError: 'error',
-        getRenamedFolder: {id:'1', name: 'name@'} as ConnectFolderItem,
-        getCreatedFolder: {id:'2', name: 'name2'} as ConnectFolderItem,
-        renameFolderError: {id: '1', message: 'error', type: 'type'},
-        createProjectError: {message: 'error'},
-        projectDetails: {project: createProjects('PRODUCT-DDD')} as ProjectDetails,
-        folderItems: {project: createProjects('PRODUCT-DDD')} as FolderItems,
+        getRenamedFolder: { id: '1', name: 'name@' } as ConnectFolderItem,
+        getCreatedFolder: { id: '2', name: 'name2' } as ConnectFolderItem,
+        renameFolderError: { id: '1', message: 'error', type: 'type' },
+        createProjectError: { message: 'error' },
+        projectDetails: { project: createProjects('PRODUCT-DDD') } as ProjectDetails,
+        folderItems: { project: createProjects('PRODUCT-DDD') } as FolderItems,
         createdProject: createProjects('PRODUCT-DDD'),
-        projectType: [{id: '1', name: 'type1'} as ProjectTypeDto],
-        projectDetailsError: {message: 'error'},
-        connectLicenses: []
-      }
+        projectType: [{ id: '1', name: 'type1' } as ProjectTypeDto],
+        projectDetailsError: { message: 'error' },
+        connectLicenses: [],
+      },
     };
   });
 
@@ -142,7 +142,8 @@ describe('projectsQuery', () => {
   });
 
   describe('getConnectLicenses', () => {
-    it('should return the list of licenses', () => { // COVERAGE_ONLY
+    it('should return the list of licenses', () => {
+      // COVERAGE_ONLY
       const results = projectsQuery.getConnectLicenses(storeState);
       expect(results).toBeDefined();
     });

@@ -9,23 +9,27 @@ import { of } from 'rxjs';
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
-    <dxi-data-grid-column [dataField]="dataField" [caption]="caption" cellTemplate="dateTemplate"></dxi-data-grid-column>
+    <dxi-data-grid-column
+      [dataField]="dataField"
+      [caption]="caption"
+      cellTemplate="dateTemplate"
+    ></dxi-data-grid-column>
     <mep-price-file-processing-date-cell-template></mep-price-file-processing-date-cell-template>
   </dx-data-grid>`,
-  standalone: false
+  standalone: false,
 })
 class WrapperComponent {
   dataSource = [
     {
-      id: "01",
-      processedOn: "2020-04-30T02:15:12.356Z",
-      distributorBranch: "Distributor Branch 1",
-      fileName: "file1.jpg",
-      source: "Manual",
+      id: '01',
+      processedOn: '2020-04-30T02:15:12.356Z',
+      distributorBranch: 'Distributor Branch 1',
+      fileName: 'file1.jpg',
+      source: 'Manual',
       totalItems: 2,
       processedItems: 5,
       processedPercentage: 0,
-      status: "Failed"
+      status: 'Failed',
     },
   ];
   dataField = '';
@@ -55,25 +59,27 @@ describe('DateTemplateComponent', () => {
       expectedText: '4/30/2020',
       expectedRow: '0',
       expectField: 'processedOn',
-    }
+    },
   ];
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [DxDataGridModule, DxTemplateModule, 
+      imports: [
+        DxDataGridModule,
+        DxTemplateModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        TranslocoLocaleModule
+        TranslocoLocaleModule,
       ],
       declarations: [PriceFileProcessingDateCellTemplateComponent, WrapperComponent],
       providers: [
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         provideTranslocoLocale(),
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   }));

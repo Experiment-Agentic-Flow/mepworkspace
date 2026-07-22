@@ -8,14 +8,15 @@ import { DISTRIBUTOR_BASE_URI } from '@hcworkspace/shared/content/distributor/ma
 const defaultVersion = 'v1';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class DistributorService {
-
-  constructor(@Inject(DISTRIBUTOR_BASE_URI) private baseUri: string, private httpClient: HttpClient) { }
+  constructor(
+    @Inject(DISTRIBUTOR_BASE_URI) private baseUri: string,
+    private httpClient: HttpClient
+  ) {}
 
   getBranches(pageNumber = 1, pageSize = 100): Observable<Paginated<DistributorResponse>> {
-
     const paramsObj = { PageNumber: pageNumber.toString(), PageSize: pageSize.toString() };
     const searchParams = new URLSearchParams(paramsObj);
 

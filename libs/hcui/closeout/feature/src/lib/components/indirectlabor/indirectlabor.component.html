@@ -36,7 +36,10 @@
         width="200"
         [editorOptions]="{ placeholder: t('laborTab.indirectLaborTab.descriptionPlaceholder') }"
       >
-        <dxi-data-grid-validation-rule type="required" message="{{ t('laborTab.indirectLaborTab.descriptionRequired') }}">
+        <dxi-data-grid-validation-rule
+          type="required"
+          message="{{ t('laborTab.indirectLaborTab.descriptionRequired') }}"
+        >
         </dxi-data-grid-validation-rule>
       </dxi-data-grid-column>
 
@@ -101,7 +104,10 @@
           [ignoreEmptyValue]="false"
           message="{{ t('laborTab.burdenMessage') }}"
         ></dxi-data-grid-validation-rule>
-        <dxi-data-grid-validation-rule type="required" message="{{ t('laborTab.burdenRequired') }}"></dxi-data-grid-validation-rule>
+        <dxi-data-grid-validation-rule
+          type="required"
+          message="{{ t('laborTab.burdenRequired') }}"
+        ></dxi-data-grid-validation-rule>
       </dxi-data-grid-column>
 
       <dxi-data-grid-column
@@ -120,7 +126,10 @@
           [ignoreEmptyValue]="false"
           message="{{ t('laborTab.fringeMessage') }}"
         ></dxi-data-grid-validation-rule>
-        <dxi-data-grid-validation-rule type="required" message="{{ t('laborTab.fringeRequired') }}"></dxi-data-grid-validation-rule>
+        <dxi-data-grid-validation-rule
+          type="required"
+          message="{{ t('laborTab.fringeRequired') }}"
+        ></dxi-data-grid-validation-rule>
       </dxi-data-grid-column>
 
       <dxi-data-grid-column

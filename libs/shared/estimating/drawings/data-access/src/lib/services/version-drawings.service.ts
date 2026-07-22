@@ -18,12 +18,10 @@ export class VersionDrawingsService {
   }
 
   orchestrateCopyAnnotationsCancelRequested(correlationIds: string[], estimateId: string) {
-    return this.httpClient.post(`${this.drawingsBaseUri}/v2/drawing/cancelVersions`,
-        {
-          correlationIds,
-          estimateId
-        }
-    );
+    return this.httpClient.post(`${this.drawingsBaseUri}/v2/drawing/cancelVersions`, {
+      correlationIds,
+      estimateId,
+    });
   }
 
   restoreDrawingVersion(restoreDrawingVersionRequest: RestoreDrawingVersionRequest) {

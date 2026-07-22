@@ -9,7 +9,7 @@ import { NO_ERRORS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { HttpClientModule } from '@angular/common/http';
 import { of, throwError } from 'rxjs';
 
-describe( 'CustomerSelectComponent', () => {
+describe('CustomerSelectComponent', () => {
   let component: CustomerSelectComponent;
   let fixture: ComponentFixture<CustomerSelectComponent>;
 
@@ -18,26 +18,25 @@ describe( 'CustomerSelectComponent', () => {
       customerName: 'customerA',
       customerSource: 'EMS',
       snowflakeId: 12345,
-      isLicensed: false
+      isLicensed: false,
     },
     {
       customerName: 'customerA',
       customerSource: 'LMP',
       snowflakeId: 12345,
-      isLicensed: true
-    }]as AccountViewModel[];
-
+      isLicensed: true,
+    },
+  ] as AccountViewModel[];
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ CustomerSelectComponent ],
+      declarations: [CustomerSelectComponent],
       providers: [
         { provide: IdentityService, useClass: MockIdentityService },
         { provide: StateService, useClass: MockStateService },
-        provideZoneChangeDetection()
-      ]
-    })
-    .compileComponents();
+        provideZoneChangeDetection(),
+      ],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(CustomerSelectComponent);
     component = fixture.componentInstance;
@@ -81,7 +80,7 @@ describe( 'CustomerSelectComponent', () => {
   });
 
   it('call licensing for an EMS customer and emit an error if the call errors', async () => {
-    jest.spyOn(component.identityService, 'createLicenseRequest').mockReturnValue(throwError({status:500}));
+    jest.spyOn(component.identityService, 'createLicenseRequest').mockReturnValue(throwError({ status: 500 }));
     component.pick(customerList[0]);
     component.select();
     expect(component.selection.isLicensed).toEqual(false);

@@ -16,10 +16,10 @@ describe('DataSharingService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
-        { provide: ModalService, useClass: MockModalService},
-        { provide: StateService, useClass: MockStateService},
-        { provide: ErrorService, useClass: MockErrorService},
-      ]
+        { provide: ModalService, useClass: MockModalService },
+        { provide: StateService, useClass: MockStateService },
+        { provide: ErrorService, useClass: MockErrorService },
+      ],
     });
     service = TestBed.inject(DataSharingService);
   });
@@ -36,7 +36,7 @@ describe('DataSharingService', () => {
       acceptSubmitted: new EventEmitter(),
       rejectSubmitted: new EventEmitter(),
       errorResponse: new EventEmitter(),
-      closeEvent: new EventEmitter()
+      closeEvent: new EventEmitter(),
     };
 
     jest.spyOn(service.modalService, 'show').mockReturnValue(mockModalRef);
@@ -50,7 +50,7 @@ describe('DataSharingService', () => {
 
   it('should set the data sharing preference, hide the modal, and call the navigate method when accept submitted', () => {
     let testNavVar: string | null = null;
-    const testNav = () => testNavVar = 'test';
+    const testNav = () => (testNavVar = 'test');
     // service.modalRef = new BsModalRef();
     // service.modalRef.content = {
     //   acceptedResponse: new EventEmitter(),
@@ -73,7 +73,7 @@ describe('DataSharingService', () => {
 
   it('should set the data sharing preference, hide the modal, and call the navigate method when accept submitted', () => {
     let testNavVar: string | null = null;
-    const testNav = () => testNavVar = 'test';
+    const testNav = () => (testNavVar = 'test');
     // service.modalRef = new BsModalRef();
     // service.modalRef.content = {
     //   acceptedResponse: new EventEmitter(),
@@ -95,7 +95,6 @@ describe('DataSharingService', () => {
   });
 
   it('should set the data sharing preference, hide the modal, and call the navigate method when reject submitted', () => {
-
     // service.modalRef = new BsModalRef();
     // service.modalRef.content = {
     //   acceptedResponse: new EventEmitter(),

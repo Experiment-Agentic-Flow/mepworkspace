@@ -5,7 +5,7 @@ import { TextInputLogic } from '../textinput/logic/text-input-logic';
 export enum ChipTypes {
   Input,
   Filter, // Can apply to others
-  Action // Exclusive w/ Input
+  Action, // Exclusive w/ Input
 }
 
 export class BaseChipConfig {
@@ -31,7 +31,7 @@ export class BaseChipConfig {
 export class InputChipConfig extends BaseChipConfig {
   // Default; caller provides right one
   maxLength = 30;
-  itemExists: ((item: ChipItem) => boolean) = undefined;
+  itemExists: (item: ChipItem) => boolean = undefined;
 
   constructor(isReadOnly: boolean, canFilter: boolean = false) {
     super(ChipTypes.Input, isReadOnly, false, canFilter);
@@ -118,10 +118,10 @@ export class ChipItem {
 
 export class InputChipItem extends ChipItem {
   readonly textInput = new TextInputLogic();
-  itemExists: ((item: ChipItem) => boolean) = undefined;
+  itemExists: (item: ChipItem) => boolean = undefined;
   // Temporary solution for bug MEPTW-363
   // Values: true for input length > 30, false for length = 30 (correction for true case), undefined for no error
-  chipItemError: { code: string, args?: object | string[] } = undefined;
+  chipItemError: { code: string; args?: object | string[] } = undefined;
 
   constructor(id: string, text: string, config: BaseChipConfig) {
     super(id, text, config);

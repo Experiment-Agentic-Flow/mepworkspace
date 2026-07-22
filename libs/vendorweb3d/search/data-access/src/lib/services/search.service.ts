@@ -15,10 +15,17 @@ export class SearchService {
   ) {}
 
   getTree(isBasic: boolean): Observable<TreeNode[]> {
-    return this.httpClient.get<TreeNode>(`${this.baseUri}/foldertreeview?isBasic=${isBasic}`).pipe(map((tree) => tree.folders));
+    return this.httpClient
+      .get<TreeNode>(`${this.baseUri}/foldertreeview?isBasic=${isBasic}`)
+      .pipe(map((tree) => tree.folders));
   }
 
-  getItems(searchWords: string, pageSize: number, pageNumber: number, filters: FilterParam[]): Observable<PaginatedProduct> {
+  getItems(
+    searchWords: string,
+    pageSize: number,
+    pageNumber: number,
+    filters: FilterParam[]
+  ): Observable<PaginatedProduct> {
     const url = `${this.baseUri}/products/searches?pageSize=${pageSize}&pageNumber=${pageNumber}`;
     const payload = { searchText: searchWords, filters: filters };
 

@@ -34,7 +34,7 @@ describe('AutoRenameSnapshotSelectionPanelComponent', () => {
           provide: AutoRenameSnapshotSelectionPanelFacade,
           useFactory: () => autoRenameSnapshotSelectionPanelFacadeStub,
         },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     })
       .overrideComponent(AutoRenameSnapshotSelectionPanelComponent, {

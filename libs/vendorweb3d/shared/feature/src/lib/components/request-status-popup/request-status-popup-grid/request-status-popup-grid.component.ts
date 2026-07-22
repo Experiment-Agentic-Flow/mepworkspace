@@ -116,11 +116,9 @@ export class RequestStatusPopupGridComponent implements OnChanges {
   addToTooltipMaps(isTruncated: boolean, id: number, type: string): void {
     if (type === 'manufacturer') {
       this.manufacturerToolTips.set(id, isTruncated);
-    }
-    else if(type === 'userEmail') {
+    } else if (type === 'userEmail') {
       this.userEmailToolTips.set(id, isTruncated);
-    }
-    else if(type === 'description') {
+    } else if (type === 'description') {
       this.descriptionTooltips.set(id, isTruncated);
     }
   }
@@ -128,11 +126,9 @@ export class RequestStatusPopupGridComponent implements OnChanges {
   isTooltipVisible(id: number, type: string): boolean {
     if (type === 'manufacturer') {
       return this.manufacturerToolTips.get(id) || false;
-    }
-    else if(type === 'userEmail') {
+    } else if (type === 'userEmail') {
       return this.userEmailToolTips.get(id) || false;
-    }
-    else if(type === 'description') {
+    } else if (type === 'description') {
       return this.descriptionTooltips.get(id) || false;
     }
   }

@@ -548,7 +548,9 @@ describe('SharedGraphicalTakeoffFacade', () => {
 
       subject.drawAndSaveSearchResults(resultsToDraw);
       expect(dispatchSpy).toHaveBeenCalledTimes(1);
-      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.drawAndSaveSearchResults({ resultsToDraw }));
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        SharedGraphicalTakeoffActions.drawAndSaveSearchResults({ resultsToDraw })
+      );
     });
   });
 
@@ -1084,17 +1086,6 @@ describe('SharedGraphicalTakeoffFacade', () => {
     });
   });
 
-  describe('setPointText', () => {
-    it('should dispatch action to set point text', () => {
-      const store = TestBed.inject(Store);
-      const dispatchSpy = jest.spyOn(store, 'dispatch');
-      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
-
-      subject.setPointText(true);
-      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.setPointText({ isActive: true }));
-    });
-  });
-
   describe('toggleAnnotations', () => {
     it('should dispatch action to show the annotations', () => {
       const store = TestBed.inject(Store);
@@ -1103,6 +1094,28 @@ describe('SharedGraphicalTakeoffFacade', () => {
 
       subject.toggleAnnotations();
       expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.toggleAnnotations());
+    });
+  });
+
+  describe('togglePointText', () => {
+    it('should dispatch action to toggle point text visibility', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.togglePointText();
+      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.togglePointText());
+    });
+  });
+
+  describe('setPointTextHidden', () => {
+    it('should dispatch action to set point text hidden explicitly', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.setPointTextHidden(true);
+      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.setPointTextHidden({ isPointTextHidden: true }));
     });
   });
 
@@ -1935,6 +1948,21 @@ describe('SharedGraphicalTakeoffFacade', () => {
     });
   });
 
+  describe('selectionRectangleComplete()', () => {
+    it('should dispatch action to signal selection rectangle completion', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      facade.selectionRectangleComplete('Schedule 1', 'item-123');
+
+      expect(dispatchSpy).toHaveBeenCalledTimes(1);
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        SharedGraphicalTakeoffActions.selectionRectangleComplete({ listName: 'Schedule 1', itemId: 'item-123' })
+      );
+    });
+  });
+
   describe('updateSelectionRectangleStatus()', () => {
     it('should dispatch action to update the status of a selection rectangle', () => {
       const store = TestBed.inject(Store);
@@ -2129,7 +2157,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
         id: 'test-panel',
         title: 'Test Panel',
         templateRef: null,
-        onClose: () => mockOnClose,
+        onClose: mockOnClose,
       } as RightCanvasPanelData;
       const updateSpy = jest.spyOn(facade.rightCanvasPanelData, 'update');
 
@@ -2148,7 +2176,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
         id: 'test-panel',
         title: 'Test Panel',
         templateRef: null,
-        onClose: () => mockOnClose,
+        onClose: mockOnClose,
       } as RightCanvasPanelData;
       const id = 'test-panel';
       facade.setRightCanvasPanel(initialPanelData);
@@ -2167,7 +2195,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
         id: 'test-panel',
         title: 'Test Panel',
         templateRef: null,
-        onClose: () => mockOnClose,
+        onClose: mockOnClose,
       } as RightCanvasPanelData;
       facade.setRightCanvasPanel(initialPanelData);
       const updateSpy = jest.spyOn(facade.rightCanvasPanelData, 'update');
@@ -2185,7 +2213,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
         id: 'test-panel',
         title: 'Test Panel',
         templateRef: null,
-        onClose: () => mockOnClose,
+        onClose: mockOnClose,
       } as RightCanvasPanelData;
       const id = 'test-panel-wrong';
       facade.setRightCanvasPanel(initialPanelData);
@@ -2194,6 +2222,30 @@ describe('SharedGraphicalTakeoffFacade', () => {
       facade.closeRightCanvasPanel(id);
 
       expect(facade.rightCanvasPanelData()).toBe(initialPanelData);
+    });
+  });
+
+  describe('toggleRightCanvasPanel()', () => {
+    it('should close the open right canvas panel and restore it on the next toggle', () => {
+      const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
+      const mockOnClose = jest.fn();
+      const initialPanelData = {
+        id: 'test-panel',
+        title: 'Test Panel',
+        templateRef: null,
+        onClose: mockOnClose,
+      } as RightCanvasPanelData;
+
+      facade.setRightCanvasPanel(initialPanelData);
+
+      facade.toggleRightCanvasPanel();
+
+      expect(facade.rightCanvasPanelData()).toBeUndefined();
+      expect(mockOnClose).toHaveBeenCalled();
+
+      facade.toggleRightCanvasPanel();
+
+      expect(facade.rightCanvasPanelData()).toEqual(initialPanelData);
     });
   });
 
@@ -2327,5 +2379,4 @@ describe('SharedGraphicalTakeoffFacade', () => {
       expect(facade.resetActiveTool).toHaveBeenCalled();
     });
   });
-
 });

@@ -1,4 +1,4 @@
-import { LaborHoursBreakdown } from "./labor-hours-breakdown";
+import { LaborHoursBreakdown } from './labor-hours-breakdown';
 
 export interface BreakdownsPayload {
   drawingBreakdowns: LaborHoursBreakdown[];

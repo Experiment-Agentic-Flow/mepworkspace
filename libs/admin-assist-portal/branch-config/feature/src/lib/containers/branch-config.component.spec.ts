@@ -3,7 +3,13 @@ import { BranchConfigComponent } from './branch-config.component';
 import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA } from '@angular/core';
 import { BehaviorSubject, of, Subject } from 'rxjs';
 import { StateService } from '../application-services/state.service';
-import { CommunicationMethodEnum, CompanyDetail, DistributorErpRegistration, ToastMessageConfig, UserRoleTypeEnum } from '@hcworkspace/admin-assist-portal/app';
+import {
+  CommunicationMethodEnum,
+  CompanyDetail,
+  DistributorErpRegistration,
+  ToastMessageConfig,
+  UserRoleTypeEnum,
+} from '@hcworkspace/admin-assist-portal/app';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { AdminAssistPortalRoutes } from '@hcworkspace/admin-assist-portal/settings/admin-assist-portal-routes';
@@ -14,7 +20,7 @@ describe('BranchConfigComponent', () => {
   let routerStub: Partial<Router>;
   let stateServiceStub: Partial<StateService>;
   let activatedRouteStub: Partial<ActivatedRoute>;
-  
+
   let component: BranchConfigComponent;
   let fixture: ComponentFixture<BranchConfigComponent>;
   let companyDetailSubject: BehaviorSubject<CompanyDetail | null>;
@@ -30,7 +36,7 @@ describe('BranchConfigComponent', () => {
     cmsAccountCode: 'CMS123',
     companyLogoUrl: 'http://logo.url',
     companyWebsiteUrl: 'http://website.url',
-    users: []
+    users: [],
   } as CompanyDetail;
 
   let mockDistributorErpRegistration = {
@@ -44,12 +50,12 @@ describe('BranchConfigComponent', () => {
       erpSystem: 'ERP1',
       pricingEnabled: true,
       pricingErpCode: 'PRC123',
-      pricingSource: 'Source1'
-    } as PricingConfiguration
+      pricingSource: 'Source1',
+    } as PricingConfiguration,
   } as DistributorErpRegistration;
 
   routerStub = {
-    navigate: jest.fn()
+    navigate: jest.fn(),
   } as Partial<Router>;
 
   beforeEach(() => {
@@ -71,13 +77,13 @@ describe('BranchConfigComponent', () => {
         emailAddress: 'john_doe@trimble.com',
         firstName: 'john',
         lastName: 'doe',
-        userRoleTypes: [UserRoleTypeEnum.InternalCompanyStandardUser]
-      })
+        userRoleTypes: [UserRoleTypeEnum.InternalCompanyStandardUser],
+      }),
     } as Partial<StateService>;
 
     activatedRouteStub = {
-      params: of({ id: '1' }), 
-      queryParams: of({ devMode: 'false' })
+      params: of({ id: '1' }),
+      queryParams: of({ devMode: 'false' }),
     } as Partial<ActivatedRoute>;
 
     TestBed.configureTestingModule({
@@ -87,8 +93,8 @@ describe('BranchConfigComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [
@@ -136,15 +142,15 @@ describe('BranchConfigComponent', () => {
     });
   });
 
-  [ CommunicationMethodEnum.EDI, CommunicationMethodEnum.Callback, CommunicationMethodEnum.Email ].forEach(method => {
+  [CommunicationMethodEnum.EDI, CommunicationMethodEnum.Callback, CommunicationMethodEnum.Email].forEach((method) => {
     it('should return false for isCommunicationMethodPolling when communication method is not polling', () => {
       component.distributorErpRegistration = {
         ...mockDistributorErpRegistration,
         procurementConfiguration: {
-          communicationMethod: method
-        }
+          communicationMethod: method,
+        },
       } as DistributorErpRegistration;
-      
+
       expect(component.isCommunicationMethodPolling).toBe(false);
     });
   });
@@ -153,8 +159,8 @@ describe('BranchConfigComponent', () => {
     component.distributorErpRegistration = {
       ...mockDistributorErpRegistration,
       procurementConfiguration: {
-        communicationMethod: CommunicationMethodEnum.Polling
-      }
+        communicationMethod: CommunicationMethodEnum.Polling,
+      },
     } as DistributorErpRegistration;
 
     expect(component.isCommunicationMethodPolling).toBe(true);
@@ -192,8 +198,8 @@ describe('BranchConfigComponent', () => {
     fixture.detectChanges();
 
     expect(component.breadcrumbItems).toEqual([
-      { label: 'Branch Search', url: AdminAssistPortalRoutes.BranchSearch},
-      { label: 'Distributor Branch Config', url: undefined }
+      { label: 'Branch Search', url: AdminAssistPortalRoutes.BranchSearch },
+      { label: 'Distributor Branch Config', url: undefined },
     ]);
   });
 
@@ -219,12 +225,12 @@ describe('BranchConfigComponent', () => {
     fixture.detectChanges();
 
     expect(component.breadcrumbItems).toEqual([
-      { label: 'Branch Search', url: AdminAssistPortalRoutes.BranchSearch},
-      { label: 'Developer Branch Configuration', url: undefined }
+      { label: 'Branch Search', url: AdminAssistPortalRoutes.BranchSearch },
+      { label: 'Developer Branch Configuration', url: undefined },
     ]);
   });
 
-  it('should populate companyDetail with the right data returned by service', () => {    
+  it('should populate companyDetail with the right data returned by service', () => {
     let stateService = TestBed.inject(StateService);
     const hideSpinnerSpy = jest.spyOn(stateService, 'hideSpinner');
 
@@ -236,7 +242,7 @@ describe('BranchConfigComponent', () => {
     companyDetailSubject.next(mockDetailCompany);
     distributorErpRegistrationSubject.next(mockDistributorErpRegistration);
 
-    expect(component.isLoading).toBe(false);  
+    expect(component.isLoading).toBe(false);
     expect(component.companyDetail).not.toBeNull();
     expect(hideSpinnerSpy).toHaveBeenCalled();
     expect(component.companyDetail).toEqual(mockDetailCompany);
@@ -277,7 +283,9 @@ describe('BranchConfigComponent', () => {
 
     expect(component.isLoading).toBeFalsy();
     expect(hideSpinnerSpy).toHaveBeenCalled();
-    expect(showToastMessageSpy).toHaveBeenCalledWith(new ToastMessageConfig('Failed to return ERP Registration data', 'error'));
+    expect(showToastMessageSpy).toHaveBeenCalledWith(
+      new ToastMessageConfig('Failed to return ERP Registration data', 'error')
+    );
   });
 
   describe('CalculatePricingSource Method', () => {
@@ -285,8 +293,8 @@ describe('BranchConfigComponent', () => {
       const testCompanyDetail = {
         ...mockDetailCompany,
         distributorProfile: {
-          directConnectEnabled: false
-        } as any
+          directConnectEnabled: false,
+        } as any,
       } as CompanyDetail;
 
       component['calculatePricingSource'](testCompanyDetail);
@@ -299,8 +307,8 @@ describe('BranchConfigComponent', () => {
         ...mockDetailCompany,
         distributorProfile: {
           directConnectEnabled: true,
-          directConnectUseParentProfile: false
-        } as any
+          directConnectUseParentProfile: false,
+        } as any,
       } as CompanyDetail;
 
       component['calculatePricingSource'](testCompanyDetail);
@@ -311,21 +319,21 @@ describe('BranchConfigComponent', () => {
     it('should assign to effectiveDirectConnectFields object the associatedCompany distributorProfile when directConnectEnabled is true and directConnectUseParentProfile is true', () => {
       const associatedProfile = {
         directConnectEnabled: true,
-        directConnectUseParentProfile: false
+        directConnectUseParentProfile: false,
       } as any;
 
       const testCompanyDetail = {
         ...mockDetailCompany,
-        distributorProfile: { 
+        distributorProfile: {
           directConnectEnabled: true,
-          directConnectUseParentProfile: true
+          directConnectUseParentProfile: true,
         } as any,
         associatedCompanies: [
           {
             tsoCompanyId: mockDetailCompany.tsoParentCompanyId,
-            distributorProfile: associatedProfile
-          }
-        ] as any
+            distributorProfile: associatedProfile,
+          },
+        ] as any,
       } as CompanyDetail;
       component['calculatePricingSource'](testCompanyDetail);
 
@@ -335,14 +343,14 @@ describe('BranchConfigComponent', () => {
     it('should assign to effectiveDirectConnectFields object the associatedCompany distributorProfile tree level', () => {
       const associatedProfile = {
         directConnectEnabled: true,
-        directConnectUseParentProfile: false
+        directConnectUseParentProfile: false,
       } as any;
 
       const testCompanyDetail = {
         ...mockDetailCompany,
-        distributorProfile: { 
+        distributorProfile: {
           directConnectEnabled: true,
-          directConnectUseParentProfile: true
+          directConnectUseParentProfile: true,
         } as any,
         associatedCompanies: [
           {
@@ -350,15 +358,15 @@ describe('BranchConfigComponent', () => {
             tsoParentCompanyId: 123,
             distributorProfile: {
               directConnectEnabled: true,
-              directConnectUseParentProfile: true
-            }
+              directConnectUseParentProfile: true,
+            },
           },
           {
             tsoCompanyId: 123,
             tsoParentCompanyId: mockDetailCompany.tsoParentCompanyId,
-            distributorProfile: associatedProfile
-          }
-        ] as any
+            distributorProfile: associatedProfile,
+          },
+        ] as any,
       } as CompanyDetail;
       component['calculatePricingSource'](testCompanyDetail);
 
@@ -369,11 +377,11 @@ describe('BranchConfigComponent', () => {
       const testCompanyDetail = {
         ...mockDetailCompany,
         tsoParentCompanyId: undefined,
-        distributorProfile: { 
+        distributorProfile: {
           directConnectEnabled: true,
-          directConnectUseParentProfile: true
+          directConnectUseParentProfile: true,
         } as any,
-        associatedCompanies: [] as any
+        associatedCompanies: [] as any,
       } as CompanyDetail;
       component['calculatePricingSource'](testCompanyDetail);
 
@@ -384,21 +392,21 @@ describe('BranchConfigComponent', () => {
       const associatedProfile = {
         directConnectEnabled: true,
         directConnectUseParentProfile: false,
-        tsoParentCompanyId: 999
+        tsoParentCompanyId: 999,
       } as any;
 
       const testCompanyDetail = {
         ...mockDetailCompany,
         tsoParentCompanyId: 1,
-        distributorProfile: { 
+        distributorProfile: {
           directConnectEnabled: true,
-          directConnectUseParentProfile: true
+          directConnectUseParentProfile: true,
         } as any,
         associatedCompanies: [
           {
-            distributorProfile: associatedProfile
-          }
-        ] as any
+            distributorProfile: associatedProfile,
+          },
+        ] as any,
       } as CompanyDetail;
       component['calculatePricingSource'](testCompanyDetail);
 
@@ -409,8 +417,8 @@ describe('BranchConfigComponent', () => {
       const testCompanyDetail = {
         ...mockDetailCompany,
         distributorProfile: {
-          directConnectEnabled: false
-        } as any
+          directConnectEnabled: false,
+        } as any,
       } as CompanyDetail;
 
       component['calculatePricingSource'](testCompanyDetail);
@@ -423,8 +431,8 @@ describe('BranchConfigComponent', () => {
         ...mockDetailCompany,
         effectiveDirectConnectFields: undefined,
         distributorProfile: {
-          directConnectEnabled: true
-        } as any
+          directConnectEnabled: true,
+        } as any,
       } as CompanyDetail;
 
       component['calculatePricingSource'](testCompanyDetail);
@@ -438,8 +446,8 @@ describe('BranchConfigComponent', () => {
         distributorProfile: {
           directConnectEnabled: true,
           directConnectUseParentProfile: false,
-          directConnectUseBoomi: false
-        } as any
+          directConnectUseBoomi: false,
+        } as any,
       } as CompanyDetail;
 
       component['calculatePricingSource'](testCompanyDetail);
@@ -453,8 +461,8 @@ describe('BranchConfigComponent', () => {
         distributorProfile: {
           directConnectEnabled: true,
           directConnectUseParentProfile: false,
-          directConnectUseBoomi: true
-        } as any
+          directConnectUseBoomi: true,
+        } as any,
       } as CompanyDetail;
 
       component['calculatePricingSource'](testCompanyDetail);

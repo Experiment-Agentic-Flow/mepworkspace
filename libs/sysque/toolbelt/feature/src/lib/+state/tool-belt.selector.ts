@@ -2,9 +2,13 @@ import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { ToolBeltState } from './tool-belt.reducer';
 import * as fromToolBeltReducer from './tool-belt.reducer';
 
-export const selectElectricalToolBeltState = createFeatureSelector<ToolBeltState>(fromToolBeltReducer.toolBeltFeatureKey);
+export const selectElectricalToolBeltState = createFeatureSelector<ToolBeltState>(
+  fromToolBeltReducer.toolBeltFeatureKey
+);
 
-export const selectToolBeltItems = createSelector(selectElectricalToolBeltState, (state) => state.accordionGroups.filter((s) => s.apps.includes('Electrical')));
+export const selectToolBeltItems = createSelector(selectElectricalToolBeltState, (state) =>
+  state.accordionGroups.filter((s) => s.apps.includes('Electrical'))
+);
 
 export const selectSystemInfo = createSelector(selectElectricalToolBeltState, (state) => state.systemInfo);
 
@@ -12,7 +16,10 @@ export const selectCategories = createSelector(selectElectricalToolBeltState, (s
 
 export const selectFittings = createSelector(selectElectricalToolBeltState, (state) => state.fittingList);
 
-export const selectHangerSpecifications = createSelector(selectElectricalToolBeltState, (state) => state.hangerSpecifications);
+export const selectHangerSpecifications = createSelector(
+  selectElectricalToolBeltState,
+  (state) => state.hangerSpecifications
+);
 
 export const selectSysquePopup = createSelector(selectElectricalToolBeltState, (state) => state.sysquePopupConfig);
 
@@ -20,17 +27,26 @@ export const selectAddFittingMode = createSelector(selectElectricalToolBeltState
 
 export const selectManageMode = createSelector(selectElectricalToolBeltState, (state) => state.manageMode);
 
-export const selectCurateSearchLastIndex = createSelector( selectElectricalToolBeltState, (state) => state.curateSearchLastIndex);
+export const selectCurateSearchLastIndex = createSelector(
+  selectElectricalToolBeltState,
+  (state) => state.curateSearchLastIndex
+);
 
-export const selectHideGetMoreCurateSearchResult = createSelector( selectElectricalToolBeltState, (state) => state.hideGetMoreCurateSearchResult);
+export const selectHideGetMoreCurateSearchResult = createSelector(
+  selectElectricalToolBeltState,
+  (state) => state.hideGetMoreCurateSearchResult
+);
 
-export const selectRootPath = createSelector(selectElectricalToolBeltState, (state) => state.rootPath); 
+export const selectRootPath = createSelector(selectElectricalToolBeltState, (state) => state.rootPath);
 
 export const selectDockableProjectList = createSelector(selectElectricalToolBeltState, (state) => state.projectList);
 
 export const selectProcessFittStatus = createSelector(selectElectricalToolBeltState, (state) => state.processStatus);
 
-export const selectDockablePanelList = createSelector(selectElectricalToolBeltState, (state) => state.dockablePanelList);
+export const selectDockablePanelList = createSelector(
+  selectElectricalToolBeltState,
+  (state) => state.dockablePanelList
+);
 
 export const selectHangerNeeded = createSelector(selectElectricalToolBeltState, (state) => state.isHangerUpdated);
 
@@ -40,6 +56,9 @@ export const selectOnlyFitting = createSelector(selectElectricalToolBeltState, (
 
 export const selectInvalidShortcut = createSelector(selectElectricalToolBeltState, (state) => state.invalidShortcut);
 
-export const selectConfigurationLocation = createSelector(selectElectricalToolBeltState, (state) => state.configurationLocation);
+export const selectConfigurationLocation = createSelector(
+  selectElectricalToolBeltState,
+  (state) => state.configurationLocation
+);
 
 export const getProjectList = createSelector(selectElectricalToolBeltState, (state) => state.projects);

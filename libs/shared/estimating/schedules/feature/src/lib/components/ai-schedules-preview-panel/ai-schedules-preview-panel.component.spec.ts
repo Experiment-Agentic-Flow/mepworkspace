@@ -15,13 +15,11 @@ import { AiSchedulesPreviewGridComponent } from '../ai-schedules-preview-grid/ai
 import { NgSelectComponent } from '@ng-select/ng-select';
 import { AiSchedulesPreviewPanelItemComponent } from '../ai-schedules-preview-panel-item/ai-schedules-preview-panel-item.component';
 
-
 describe('AiSchedulesPreviewPanelComponent   ', () => {
   let component: AiSchedulesPreviewPanelComponent;
   let fixture: ComponentFixture<AiSchedulesPreviewPanelComponent>;
 
   beforeEach(async () => {
-
     await TestBed.configureTestingModule({
       imports: [
         AiSchedulesPreviewPanelComponent,
@@ -30,29 +28,23 @@ describe('AiSchedulesPreviewPanelComponent   ', () => {
         MockModule(ScrollingModule),
         CommonModule,
       ],
-      providers: [
-        provideZoneChangeDetection()
-      ],
-    })  
-    .overrideComponent(AiSchedulesPreviewPanelComponent, {
-      remove: { 
-         imports: [
-          
-        ] 
-      },
-      add: { 
-       imports: [
-      ] 
-      }
+      providers: [provideZoneChangeDetection()],
     })
-    // Call 2: Handle Providers (Set) - Must be separate!
-    .overrideComponent(AiSchedulesPreviewPanelComponent, {
-      set: {
-        providers: [
-        ]
-      }
-    })
-    .compileComponents();
+      .overrideComponent(AiSchedulesPreviewPanelComponent, {
+        remove: {
+          imports: [],
+        },
+        add: {
+          imports: [],
+        },
+      })
+      // Call 2: Handle Providers (Set) - Must be separate!
+      .overrideComponent(AiSchedulesPreviewPanelComponent, {
+        set: {
+          providers: [],
+        },
+      })
+      .compileComponents();
   });
 
   beforeEach(() => {
@@ -73,17 +65,19 @@ describe('AiSchedulesPreviewPanelComponent   ', () => {
 
   describe('Panel Visibility', () => {
     it('should show the panel when there are schedules loaded', () => {
-      initComponent();      
-      component.aiSchedules = [{
-        id: '1',
-        name: 'Schedule 1',
-        drawingId: '1234',
-        designations: [{ id: '1', description: 'Designation 1' }],
-      }];
+      initComponent();
+      component.aiSchedules = [
+        {
+          id: '1',
+          name: 'Schedule 1',
+          drawingId: '1234',
+          designations: [{ id: '1', description: 'Designation 1' }],
+        },
+      ];
 
-      fixture.detectChanges();  
+      fixture.detectChanges();
       const panelElement = fixture.debugElement.query(By.css('.canvas-layout-left-panel'));
-      
+
       expect(panelElement).toBeTruthy();
     });
 
@@ -91,11 +85,10 @@ describe('AiSchedulesPreviewPanelComponent   ', () => {
       initComponent();
       component.aiSchedules = [];
 
-      fixture.detectChanges();  
+      fixture.detectChanges();
 
       const panelElement = fixture.debugElement.query(By.css('.canvas-layout-left-panel'));
       expect(panelElement).toBeFalsy();
     });
   });
-  
 });

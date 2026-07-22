@@ -1,45 +1,44 @@
 @use '../../../../../../common/styles/common.modus.scss' as *;
 
-
 .cable-type-container {
-    display: flex;
-    width: 550px;
-    padding: 16px;
-    align-items: center;
-    gap: 16px;
+  display: flex;
+  width: 550px;
+  padding: 16px;
+  align-items: center;
+  gap: 16px;
 }
 
 .cable-type-label {
-    display: flex;
-    padding: 7px 0px;
-    align-items: center;
-    gap: 8px;
+  display: flex;
+  padding: 7px 0px;
+  align-items: center;
+  gap: 8px;
 }
 
 .cable-type-label-text {
-    color: var(--primary-palette-trimble-gray, #252A2E);
-    /* Button/Button 2 */
-    font-family: 'Open Sans', sans-serif;
-    font-size: 14px;
-    font-style: normal;
-    font-weight: 700;
-    line-height: 16px;
-    /* 114.286% */
-    letter-spacing: 0.021px;
+  color: var(--primary-palette-trimble-gray, #252a2e);
+  /* Button/Button 2 */
+  font-family: 'Open Sans', sans-serif;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 16px;
+  /* 114.286% */
+  letter-spacing: 0.021px;
 }
 
 .cable-type-input-and-button-container {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    padding: 0 0 0 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0 0 0 16px;
 }
 
 .cable-type-input-and-button-frame {
-    display: flex;
-    align-items: flex-end;
-    gap: 16px;
-    align-self: stretch;
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  align-self: stretch;
 }
 
 // .cable-type-text-input-container {
@@ -50,64 +49,66 @@
 // }
 
 .cable-type-text-input {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    height: 32px;
-    align-self: stretch;
-    padding: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  height: 32px;
+  align-self: stretch;
+  padding: 10px;
 }
 
 .cable-type-text-input-content {
-    color: var(--neutral-gray-8, #464B52);
-    font-family: 'Open Sans', sans-serif;
-    font-size: 12px;
-    font-style: normal;
-    font-weight: 700;
-    line-height: 18px;
-    /* 150% */
-    letter-spacing: 0.018px;
+  color: var(--neutral-gray-8, #464b52);
+  font-family: 'Open Sans', sans-serif;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 18px;
+  /* 150% */
+  letter-spacing: 0.018px;
 }
 
 .cable-type-dropdown-header-label-text {
-    color: var(--neutral-gray-8, #464B52);
-    font-family: Open Sans, sans-serif;
-    font-size: 12px;
-    font-style: normal;
-    font-weight: 400;
-    line-height: 16px;
-    letter-spacing: .03px;
+  color: var(--neutral-gray-8, #464b52);
+  font-family:
+    Open Sans,
+    sans-serif;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 16px;
+  letter-spacing: 0.03px;
 }
 
 .mat-select-type {
-    // Controls the label font of the mat-select element.
-    --mat-select-trigger-text-font: 'Open Sans', sans-serif;
-    // Controls the label font size of the mat-select element.
-    --mat-select-trigger-text-size: 12px;
+  // Controls the label font of the mat-select element.
+  --mat-select-trigger-text-font: 'Open Sans', sans-serif;
+  // Controls the label font size of the mat-select element.
+  --mat-select-trigger-text-size: 12px;
 
-    // Controls the color of the downward direction arrow of the mat-select element when in focus.
-    --mat-select-focused-arrow-color: #217CBB;
-    --mat-select-enabled-arrow-color: #217CBB;
+  // Controls the color of the downward direction arrow of the mat-select element when in focus.
+  --mat-select-focused-arrow-color: #217cbb;
+  --mat-select-enabled-arrow-color: #217cbb;
 }
 
 .mat-option-type {
-    // Controls the label font of the mat-option element.
-    --mat-option-label-text-font: 'Open Sans', sans-serif;
-    // Controls the label font size of the mat-option element.
-    --mat-option-label-text-size: 12px;
+  // Controls the label font of the mat-option element.
+  --mat-option-label-text-font: 'Open Sans', sans-serif;
+  // Controls the label font size of the mat-option element.
+  --mat-option-label-text-size: 12px;
 
-    // Controls the label color of the selected mat-option element.
-    --mat-option-selected-state-label-text-color: #217CBB;
+  // Controls the label color of the selected mat-option element.
+  --mat-option-selected-state-label-text-color: #217cbb;
 }
 
-::ng-deep .mat-pseudo-checkbox-minimal:after{
-    color: #217CBB !important;
+::ng-deep .mat-pseudo-checkbox-minimal:after {
+  color: #217cbb !important;
 }
 
 ::ng-deep .highlight {
-    background-color: var(--primary-palette-trimble-blue, #217CBB);
-    color: white;
-    font-weight: bold;
+  background-color: var(--primary-palette-trimble-blue, #217cbb);
+  color: white;
+  font-weight: bold;
 }
 
 ::ng-deep .cdk-overlay-pane .mat-mdc-select-panel.cable-type-panel {
@@ -120,15 +121,15 @@
   position: sticky;
   top: 0;
   z-index: 2;
-  background: white ;
+  background: white;
   padding: 5px 0px 0 5px;
 }
 
-.cable-type-search-input {  
+.cable-type-search-input {
   width: 100%;
   box-sizing: border-box;
 }
 
 .cable-type-text-input.disabled {
-  background: #f1f1f6 !important; 
+  background: #f1f1f6 !important;
 }

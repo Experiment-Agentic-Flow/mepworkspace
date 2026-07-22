@@ -1,8 +1,11 @@
 <div class="row" *transloco="let t; read: 'closeout'">
   <div class="col-4 grey-border-right">
     <div>
-      <div class="final-pricing-title"> {{ t('header.quotes') }}<br>
-          <span class="clickable-text view-button" [routerLink]="['/estimate-closeout/quotes']" style="padding: 0px;">({{ t('finalPricingTab.view') }})</span>
+      <div class="final-pricing-title">
+        {{ t('header.quotes') }}<br />
+        <span class="clickable-text view-button" [routerLink]="['/estimate-closeout/quotes']" style="padding: 0px"
+          >({{ t('finalPricingTab.view') }})</span
+        >
       </div>
     </div>
   </div>
@@ -10,23 +13,46 @@
   <div class="col-2">
     <div class="final-pricing-subtotal">
       <div>{{ t('subTotal') }}</div>
-      <p> {{ quotesPricingModel.subtotal | translocoCurrency:"symbol":{ minimumFractionDigits: 2 , maximumFractionDigits: 2 }:(currencySymbol$ | async)}} </p>
+      <p>
+        {{
+          quotesPricingModel.subtotal
+            | translocoCurrency
+              : 'symbol'
+              : { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+              : (currencySymbol$ | async)
+        }}
+      </p>
     </div>
   </div>
 
   <div class="col-3 grey-border-right">
     <div class="final-pricing-adjustment">
       <div>{{ t('finalPricingTab.adjustment') }}</div>
-      <dx-number-box id="adjustment" [(value)]="quotesPricingModel.adjustment" format="#0.##%"
-      (change)="onDataChange($event)" [step]="0" (onFocusIn)="onFocusInAction($event)" class="numberAlign">
-    </dx-number-box>
+      <dx-number-box
+        id="adjustment"
+        [(value)]="quotesPricingModel.adjustment"
+        format="#0.##%"
+        (change)="onDataChange($event)"
+        [step]="0"
+        (onFocusIn)="onFocusInAction($event)"
+        class="numberAlign"
+      >
+      </dx-number-box>
     </div>
   </div>
 
   <div class="col-3">
     <div class="final-pricing-total">
       <div>{{ 'total' | transloco }}</div>
-      <p> {{ quotesPricingModel.total | translocoCurrency:"symbol":{ minimumFractionDigits: 2 , maximumFractionDigits: 2 }:(currencySymbol$ | async)}} </p>
+      <p>
+        {{
+          quotesPricingModel.total
+            | translocoCurrency
+              : 'symbol'
+              : { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+              : (currencySymbol$ | async)
+        }}
+      </p>
     </div>
   </div>
 </div>

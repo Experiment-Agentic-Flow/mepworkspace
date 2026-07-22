@@ -10,9 +10,15 @@ import { UserService } from './user.service';
 
 @Injectable()
 class MockHttpClient {
-  post(): Observable<any> { return of({}); }
-  get(): Observable<any> { return of({}); }
-  put(): Observable<any> { return of({}); }
+  post(): Observable<any> {
+    return of({});
+  }
+  get(): Observable<any> {
+    return of({});
+  }
+  put(): Observable<any> {
+    return of({});
+  }
 }
 
 describe('UserService', () => {
@@ -22,7 +28,7 @@ describe('UserService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [UserService, { provide: HttpClient, useClass: MockHttpClient }]
+      providers: [UserService, { provide: HttpClient, useClass: MockHttpClient }],
     });
 
     service = TestBed.inject(UserService);
@@ -84,4 +90,3 @@ describe('UserService', () => {
     });
   });
 });
-

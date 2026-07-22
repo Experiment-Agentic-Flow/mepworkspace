@@ -1,10 +1,4 @@
-<div
-  id="profileBtn"
-  class="user-profile-btn"
-  [class.selected]="isVisible"
-  [class.mini]="isMini"
-  (click)="toggle()"
->
+<div id="profileBtn" class="user-profile-btn" [class.selected]="isVisible" [class.mini]="isMini" (click)="toggle()">
   <img src="/assets/images/icons/profile-icon.svg" alt="Profile Icon" />
   <div class="user-profile-name">{{ userName }}</div>
 </div>

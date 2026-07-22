@@ -6,7 +6,6 @@ import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
-
 describe('ModelGridConfig', () => {
   let hasModelVersionsFeatureFlag = true;
 
@@ -51,9 +50,12 @@ describe('ModelGridConfig', () => {
     featureFlagsApiStub.getFlagStatus.mockClear();
 
     TestBed.configureTestingModule({
-      providers: [ModelGridConfig, { provide: ModelGridColumnDefinition, useValue: ModelGridColumnDefinitionMock },
+      providers: [
+        ModelGridConfig,
+        { provide: ModelGridColumnDefinition, useValue: ModelGridColumnDefinitionMock },
         { provide: AuthenticateApi, useFactory: () => authenticateApiStub },
-        { provide: FeatureFlagsApi, useValue: featureFlagsApiStub }],
+        { provide: FeatureFlagsApi, useValue: featureFlagsApiStub },
+      ],
     });
   });
 
@@ -63,7 +65,16 @@ describe('ModelGridConfig', () => {
   });
 
   it('should provide the right columns when model versions feature flag is enabled', () => {
-    const dataFields = ['', 'thumbnailPath', 'name', 'version', 'newestAvailableVersion', 'status', 'createdDate','previousVersions'];
+    const dataFields = [
+      '',
+      'thumbnailPath',
+      'name',
+      'version',
+      'newestAvailableVersion',
+      'status',
+      'createdDate',
+      'previousVersions',
+    ];
     const config = TestBed.inject(ModelGridConfig);
 
     expect(featureFlagsApiStub.getFlagStatus).toHaveBeenCalledWith('LC_3DQTO_ModelVersions');

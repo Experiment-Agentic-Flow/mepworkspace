@@ -4,8 +4,8 @@
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AnnotationSettingsTabComponent } from './annotation-settings-tab.component';
-import { ANNOTATION_SETTINGS_FACADE_TOKEN } from "../../../../../../../data-access/src/lib/domain/facades-models/annotation-settings-facade-interface";
-import { GlobalConstants } from "../../../../constants/global-constants";
+import { ANNOTATION_SETTINGS_FACADE_TOKEN } from '../../../../../../../data-access/src/lib/domain/facades-models/annotation-settings-facade-interface';
+import { GlobalConstants } from '../../../../constants/global-constants';
 import { of, Subject } from 'rxjs';
 import { Annotation, CurrentSelectionResult } from '../../../../models/annotation-settings';
 import { CommonModule } from '@angular/common';
@@ -19,11 +19,11 @@ describe('AnnotationSettingsTabComponent', () => {
   let component: AnnotationSettingsTabComponent;
   let fixture: ComponentFixture<AnnotationSettingsTabComponent>;
   let dataLoadedSubject: Subject<void>;
-  const itemsFromXml : Annotation[] = [
+  const itemsFromXml: Annotation[] = [
     new Annotation(GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.ITEM_NUMBER_ANNOTATION_NAME, '2022'),
     new Annotation(GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.SPOOL_ANNOTATION_NAME, '2022'),
     new Annotation(GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.SIZE_ANNOTATION_NAME, '2022'),
-    new Annotation(GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.ELEVATION_ANNOTATION_NAME, '2022')
+    new Annotation(GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.ELEVATION_ANNOTATION_NAME, '2022'),
   ];
 
   const result = new CurrentSelectionResult();
@@ -60,10 +60,16 @@ describe('AnnotationSettingsTabComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [AnnotationSettingsTabComponent, MockComponent(SysqueTabComponent), MockComponent(ConduitSettingsComponent), MockComponent(CableTrayComponent)],
+      declarations: [
+        AnnotationSettingsTabComponent,
+        MockComponent(SysqueTabComponent),
+        MockComponent(ConduitSettingsComponent),
+        MockComponent(CableTrayComponent),
+      ],
       imports: [CommonModule],
-      providers: [{ provide: ANNOTATION_SETTINGS_FACADE_TOKEN, useValue: mockAnnotationSettingsFacade },
-        provideZoneChangeDetection()
+      providers: [
+        { provide: ANNOTATION_SETTINGS_FACADE_TOKEN, useValue: mockAnnotationSettingsFacade },
+        provideZoneChangeDetection(),
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
@@ -71,7 +77,7 @@ describe('AnnotationSettingsTabComponent', () => {
     fixture = TestBed.createComponent(AnnotationSettingsTabComponent);
     component = fixture.componentInstance;
     component.dataLoaded = dataLoadedSubject.asObservable();
-    component.destroy$ = new Subject<void>(); 
+    component.destroy$ = new Subject<void>();
     fixture.detectChanges();
   });
 
@@ -105,7 +111,7 @@ describe('AnnotationSettingsTabComponent', () => {
     const validationResultSpy = jest.spyOn(component.validationResult, 'emit');
 
     // Act
-    component.titleClick({itemIndex: 0, itemData: {name: 'Cable Tray'}});
+    component.titleClick({ itemIndex: 0, itemData: { name: 'Cable Tray' } });
 
     // Assert
     expect(validationResultSpy).toHaveBeenCalled();
@@ -116,7 +122,7 @@ describe('AnnotationSettingsTabComponent', () => {
     const validationResultSpy = jest.spyOn(component.validationResult, 'emit');
 
     // Act
-    component.titleClick({itemIndex: 1, itemData: {name: 'Conduit Settings'}});
+    component.titleClick({ itemIndex: 1, itemData: { name: 'Conduit Settings' } });
 
     // Assert
     expect(validationResultSpy).toHaveBeenCalled();
@@ -124,7 +130,7 @@ describe('AnnotationSettingsTabComponent', () => {
 
   it('should call ngOnDestroy', () => {
     // Arrange
-    component.titleClick({itemIndex: 0, itemData: {name: 'Cable Tray'}});
+    component.titleClick({ itemIndex: 0, itemData: { name: 'Cable Tray' } });
     const unsubscribeSpy = jest.spyOn(component.validSelectionSubscription, 'unsubscribe');
 
     // Act

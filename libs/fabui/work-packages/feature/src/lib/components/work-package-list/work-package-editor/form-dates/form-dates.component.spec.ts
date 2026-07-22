@@ -19,8 +19,14 @@ describe('WpFormDatesComponent', () => {
     const valueChangeSpy = jest.spyOn(subject.valueChange, 'emit');
     const validityChangeSpy = jest.spyOn(subject.validityChange, 'emit');
 
-    subject.form.setValue({ dueDate: '2025-01-01', vdcDueDate: '2025-02-01', fabricationStartDate: '2025-03-01' });
+    // Form receives UTC datetime strings from FabuiModusWcDate
+    subject.form.setValue({
+      dueDate: '2025-01-01T00:00:00.000Z',
+      vdcDueDate: '2025-02-01T00:00:00.000Z',
+      fabricationStartDate: '2025-03-01T00:00:00.000Z',
+    });
 
+    // Component extracts date-only and emits date-only strings
     expect(valueChangeSpy).toHaveBeenCalledWith({
       dueDate: '2025-01-01',
       vdcDueDate: '2025-02-01',
@@ -55,7 +61,11 @@ describe('WpFormDatesComponent', () => {
 
   it('should fall back to null for undefined date fields in workPackage', () => {
     const validityChangeSpy = jest.spyOn(subject.validityChange, 'emit');
-    (subject as any).workPackage = signal({ dueDate: undefined, vdcDueDate: undefined, fabricationStartDate: undefined });
+    (subject as any).workPackage = signal({
+      dueDate: undefined,
+      vdcDueDate: undefined,
+      fabricationStartDate: undefined,
+    });
     TestBed.flushEffects();
     expect(subject.form.getRawValue().dueDate).toBeNull();
     expect(subject.form.getRawValue().vdcDueDate).toBeNull();
@@ -88,5 +98,42 @@ describe('WpFormDatesComponent', () => {
     TestBed.flushEffects();
     expect(subject.form.controls.dueDate.hasError('required')).toBe(false);
     expect(subject.form.valid).toBe(true);
+  });
+
+  describe('touched output', () => {
+    it('should emit touched once when form becomes dirty and value changes', () => {
+      const spy = jest.spyOn(subject.touched, 'emit');
+      subject.form.markAsDirty();
+      subject.form.setValue({ dueDate: '2025-01-01T00:00:00.000Z', vdcDueDate: null, fabricationStartDate: null });
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should not emit touched when value changes without form being dirty', () => {
+      const spy = jest.spyOn(subject.touched, 'emit');
+      subject.form.setValue({ dueDate: '2025-01-01T00:00:00.000Z', vdcDueDate: null, fabricationStartDate: null });
+      expect(spy).not.toHaveBeenCalled();
+    });
+
+    it('should emit touched only once across multiple dirty value changes', () => {
+      const spy = jest.spyOn(subject.touched, 'emit');
+      subject.form.markAsDirty();
+      subject.form.setValue({ dueDate: '2025-01-01T00:00:00.000Z', vdcDueDate: null, fabricationStartDate: null });
+      subject.form.setValue({ dueDate: '2025-06-01T00:00:00.000Z', vdcDueDate: null, fabricationStartDate: null });
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should reset touched tracking when workPackage changes', () => {
+      const spy = jest.spyOn(subject.touched, 'emit');
+      subject.form.markAsDirty();
+      subject.form.setValue({ dueDate: '2025-01-01T00:00:00.000Z', vdcDueDate: null, fabricationStartDate: null });
+      expect(spy).toHaveBeenCalledTimes(1);
+
+      (subject as any).workPackage = signal({ dueDate: '2025-03-01', vdcDueDate: null, fabricationStartDate: null });
+      TestBed.flushEffects();
+
+      subject.form.markAsDirty();
+      subject.form.setValue({ dueDate: '2025-06-01T00:00:00.000Z', vdcDueDate: null, fabricationStartDate: null });
+      expect(spy).toHaveBeenCalledTimes(2);
+    });
   });
 });

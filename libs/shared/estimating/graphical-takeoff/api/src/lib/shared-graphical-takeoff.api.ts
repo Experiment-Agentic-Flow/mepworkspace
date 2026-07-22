@@ -1,5 +1,9 @@
 import { Signal } from '@angular/core';
-import { AnnotationGroup, AnnotationGroupType, CountTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  AnnotationGroup,
+  AnnotationGroupType,
+  CountTakeoffAnnotation,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import {
@@ -235,7 +239,7 @@ export abstract class SharedGraphicalTakeoffApi {
    */
   abstract drawAndSaveSearchResults(resultsToDraw: ResultsToDraw): void;
 
-   /**
+  /**
    * Draws the search results on the canvas but not save them to the service.
    * @param resultsToDraw - The results to be drawn on the canvas.
    */
@@ -299,6 +303,8 @@ export abstract class SharedGraphicalTakeoffApi {
 
   abstract cancelAllSelectionRectangles(): void;
 
+  abstract selectionRectangleComplete(listName: string, itemId?: string): void;
+
   abstract updateSelectionRectangleStatus(
     status: SelectionRectangleStatus,
     rectangleId: string,
@@ -328,7 +334,6 @@ export abstract class SharedGraphicalTakeoffApi {
 
   abstract cancelCreateEndpointOnDrawing(): void;
 
-
   /**
    * Resolves a workspace label from pattern coordinates.
    * Returns undefined when no workspace contains the point.
@@ -343,7 +348,7 @@ export abstract class SharedGraphicalTakeoffApi {
   /**
    * Completes the auto takeoff process by dispatching clearTakeoffInProgress.
    */
-  abstract completeAutoTakeoff(): void
+  abstract completeAutoTakeoff(): void;
 }
 
 /**

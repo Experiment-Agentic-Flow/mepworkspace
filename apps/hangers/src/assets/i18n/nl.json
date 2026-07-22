@@ -1,31 +1,30 @@
 {
-	"selection": {
-		"select": "Selecteren",
-		"elementsSelected": "{{numberOfSelectedElements}} Elementen geselecteerd",
-		"systemsElementsSelected": "{{numberOfSelectedSystems}} Systemen, {{numberOfSelectedElements}} Elementen geselecteerd",
-		"systemsOfSelectedElements": "Systemen van geselecteerde elementen",
-		"selectedElements": "Geselecteerde elementen",
-		"currentView": "Huidige view",
-		"entireModel": "Gehele model"
-	},
-	"distribution": {
-		"diametersAndDistances": "Diameters en afstanden",
-		"diameter": "Diameter (mm)",
-		"maximumSpacing": "Maximale beugelafstand (m)",
-		"edit": "Bewerken",
-		"insert": "Invoegen",
-		"delete": "Verwijderen"
-	},
-	"options": {
-		"distributeWithEqualDistances": "Distribueer met gelijke afstanden",
-		"distanceFromFitting": "Afstand tot fitting"
-	},
-	"footer": {
-		"place": "Plaats",
-		"cancel": "Annuleren",
-		"processingDistribution": "Distributie verwerken",
-		"updatingModel": "Model updaten",
-		"unableToProcessDistribution": "Deze selectie kan niet worden verwerkt"
-	}
+  "selection": {
+    "select": "Selecteren",
+    "elementsSelected": "{{numberOfSelectedElements}} Elementen geselecteerd",
+    "systemsElementsSelected": "{{numberOfSelectedSystems}} Systemen, {{numberOfSelectedElements}} Elementen geselecteerd",
+    "systemsOfSelectedElements": "Systemen van geselecteerde elementen",
+    "selectedElements": "Geselecteerde elementen",
+    "currentView": "Huidige view",
+    "entireModel": "Gehele model"
+  },
+  "distribution": {
+    "diametersAndDistances": "Diameters en afstanden",
+    "diameter": "Diameter (mm)",
+    "maximumSpacing": "Maximale beugelafstand (m)",
+    "edit": "Bewerken",
+    "insert": "Invoegen",
+    "delete": "Verwijderen"
+  },
+  "options": {
+    "distributeWithEqualDistances": "Distribueer met gelijke afstanden",
+    "distanceFromFitting": "Afstand tot fitting"
+  },
+  "footer": {
+    "place": "Plaats",
+    "cancel": "Annuleren",
+    "processingDistribution": "Distributie verwerken",
+    "updatingModel": "Model updaten",
+    "unableToProcessDistribution": "Deze selectie kan niet worden verwerkt"
+  }
 }
-

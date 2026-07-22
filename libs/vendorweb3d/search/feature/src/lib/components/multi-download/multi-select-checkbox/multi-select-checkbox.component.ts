@@ -6,7 +6,7 @@ import { ValueChangedEvent } from 'devextreme/ui/check_box';
   selector: 'mep-multi-select-checkbox',
   templateUrl: './multi-select-checkbox.component.html',
   styleUrl: './multi-select-checkbox.component.scss',
-  standalone: false
+  standalone: false,
 })
 export class MultiSelectCheckboxComponent implements OnChanges {
   @Input() selectionState: boolean | null; // false - unchecked, true - checked, null - indeterminate
@@ -15,7 +15,7 @@ export class MultiSelectCheckboxComponent implements OnChanges {
   selectionLimitWarning = MAX_SELECTION_LIMIT_MESSAGE;
   isDisabled = false;
 
-  ngOnChanges({selectionState, isMaxSelectionReached }: SimpleChanges): void {
+  ngOnChanges({ selectionState, isMaxSelectionReached }: SimpleChanges): void {
     this.isDisabled = selectionState?.currentValue === false && isMaxSelectionReached?.currentValue;
   }
 

@@ -39,12 +39,8 @@ export enum QuantityTakeoffManagerActionTypes {
   UpdateTakeoffEntryFailure = '[Quantity Takeoff Manager] Update Takeoff Entry Failure',
   AutoPublishTakeoffDataSuccess = '[Quantity Takeoff Manager] Auto Publish Takeoff Data Success',
   AutoPublishTakeoffDataFailure = '[Quantity Takeoff Manager] Auto Publish Takeoff Data Failure',
-  CreateSaveTakeoffWithAnnotationsSignalRConnection = '[Quantity Takeoff Manager] Create Save Takeoff With Annotations SignalR Connection',
-  DisconnectSaveTakeoffWithAnnotationsSignalR = '[Quantity Takeoff Manager] Disconnect Save Takeoff With Annotations SignalR',
   SaveTakeoffWithAnnotationsSignalRSuccess = '[Quantity Takeoff Manager] Save Takeoff With Annotations SignalR Success',
   SaveTakeoffWithAnnotationsSignalRFailure = '[Quantity Takeoff Manager] Save Takeoff With Annotations SignalR Failure',
-  CreateDeleteTakeoffEntriesSignalRConnection = '[Quantity Takeoff Manager] Create Delete Takeoff Entries SignalR Connection',
-  DisconnectDeleteTakeoffEntriesSignalR = '[Quantity Takeoff Manager] Disconnect Delete Takeoff Entries SignalR',
   DeleteTakeoffEntries = '[Quantity Takeoff Manager] Delete Takeoff Entries',
   DeleteTakeoffEntriesSuccess = '[Quantity Takeoff Manager] Delete Takeoff Entries Success',
   DeleteTakeoffEntriesFailure = '[Quantity Takeoff Manager] Delete Takeoff Entries Failure',
@@ -198,14 +194,6 @@ export const autoPublishTakeoffDataFailure = createAction(
   props<{ error: any; estimateId: string }>()
 );
 
-export const createSaveTakeoffWithAnnotationsSignalRConnection = createAction(
-  QuantityTakeoffManagerActionTypes.CreateSaveTakeoffWithAnnotationsSignalRConnection
-);
-
-export const disconnectSaveTakeoffWithAnnotationsSignalR = createAction(
-  QuantityTakeoffManagerActionTypes.DisconnectSaveTakeoffWithAnnotationsSignalR
-);
-
 export const saveTakeoffWithAnnotationsSignalRSuccess = createAction(
   QuantityTakeoffManagerActionTypes.SaveTakeoffWithAnnotationsSignalRSuccess,
   props<{ takeoffEntryIds: string[] }>()
@@ -221,21 +209,11 @@ export const deleteTakeoffEntries = createAction(
   props<{ entriesToDelete: ConnectFileItem[]; updatedParents: ConnectFileItem[] }>()
 );
 
-export const deleteTakeoffEntriesSuccess = createAction(
-  QuantityTakeoffManagerActionTypes.DeleteTakeoffEntriesSuccess
-);
+export const deleteTakeoffEntriesSuccess = createAction(QuantityTakeoffManagerActionTypes.DeleteTakeoffEntriesSuccess);
 
 export const deleteTakeoffEntriesFailure = createAction(
   QuantityTakeoffManagerActionTypes.DeleteTakeoffEntriesFailure,
   props<{ error: any }>()
-);
-
-export const createDeleteTakeoffEntriesSignalRConnection = createAction(
-  QuantityTakeoffManagerActionTypes.CreateDeleteTakeoffEntriesSignalRConnection
-);
-
-export const disconnectDeleteTakeoffEntriesSignalR = createAction(
-  QuantityTakeoffManagerActionTypes.DisconnectDeleteTakeoffEntriesSignalR
 );
 
 export const deleteTakeoffEntriesSignalRSuccess = createAction(

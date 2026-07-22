@@ -5,7 +5,7 @@ import { Component, OnInit, Input } from '@angular/core';
   selector: 'mep-terms-view',
   templateUrl: './terms-view.component.html',
   styleUrls: ['./terms-view.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class TermsViewComponent implements OnInit {
   @Input() pdfUrl: string;
@@ -16,7 +16,7 @@ export class TermsViewComponent implements OnInit {
   ngOnInit() {
     if (!this.pdfConfig) {
       this.pdfConfig = {
-        ...defaultPdfViewerConfig
+        ...defaultPdfViewerConfig,
       };
     }
   }

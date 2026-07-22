@@ -14,7 +14,10 @@ export const createLineItemSuccess = createAction(
   props<{ item: EstimateLineItem }>()
 );
 
-export const createAssembly = createAction('[EstimateTakeoff] Create Assembly', props<{ request: CreateAssemblyRequest }>());
+export const createAssembly = createAction(
+  '[EstimateTakeoff] Create Assembly',
+  props<{ request: CreateAssemblyRequest }>()
+);
 export const createAssemblySuccess = createAction(
   '[EstimateTakeoff] Create Assembly Success',
   props<{ assemblyView: AssemblyView }>()
@@ -133,7 +136,10 @@ export const replaceAssembly = createAction(
   }>()
 );
 
-export const replaceAssemblySuccess = createAction('[EstimateTakeoff] Replace Assembly Success', props<{takeoffIds: string[], newDescription: string}>());
+export const replaceAssemblySuccess = createAction(
+  '[EstimateTakeoff] Replace Assembly Success',
+  props<{ takeoffIds: string[]; newDescription: string }>()
+);
 
 export const linkAnnotation = createAction(
   '[EstimateTakeoff] Link Annotation',
@@ -153,7 +159,8 @@ export const updateEstimateLineItemsWbs = createAction(
 );
 
 export const updateEstimateLineItemsWbsSuccess = createAction(
-  '[EstimateTakeoff] Update Estimate Line Items Wbs Success', props<{ lineIds: string[] }>()
+  '[EstimateTakeoff] Update Estimate Line Items Wbs Success',
+  props<{ lineIds: string[] }>()
 );
 
 export const resetIsUpdatedWbsSuccessfully = createAction('[EstimateTakeoff] Reset Is Updated Wbs Successfully');

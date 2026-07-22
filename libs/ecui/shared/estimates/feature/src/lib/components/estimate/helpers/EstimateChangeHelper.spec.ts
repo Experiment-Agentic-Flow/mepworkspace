@@ -1,10 +1,22 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import {
-  FieldPath, TrackableChangeUpdate, TrackableChangeAddRecord, TrackableChangeDeleteRecord, HistoryFieldChange,
-  ChangeModel, RepositoryById
+  FieldPath,
+  TrackableChangeUpdate,
+  TrackableChangeAddRecord,
+  TrackableChangeDeleteRecord,
+  HistoryFieldChange,
+  ChangeModel,
+  RepositoryById,
 } from '@hcworkspace/ecui/utils-common';
-import { ConditionCriteria, ChangeType, ChangeMethod, DataType, FieldInfo, ChangeHistoryRow } from '@hcworkspace/ecui/utils-common-model';
+import {
+  ConditionCriteria,
+  ChangeType,
+  ChangeMethod,
+  DataType,
+  FieldInfo,
+  ChangeHistoryRow,
+} from '@hcworkspace/ecui/utils-common-model';
 import { Estimate, EstimateInfo } from '../../../data/estimate';
 import { EstimateItem } from '../../../data/estimate-item';
 import { TotalsPageItem, TotalsPageItemType } from '../../../data/totalspageitem';
@@ -13,10 +25,10 @@ import { EstimateFieldsLoader } from '../../../data/EstimateFieldsLoader';
 import { EstimateFieldInfoTemplates } from '../../../data/EstimateFieldInfoTemplates';
 import { EstimateChangeHelper } from './EstimateChangeHelper';
 import { TrackableChangeDto } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { ViewConditionInfo } from '@hcworkspace/ecui/ui-common'
+import { ViewConditionInfo } from '@hcworkspace/ecui/ui-common';
 import { TypeId } from '../../../data/TypeId';
 import { Formula } from '@hcworkspace/ecui/shared/formulas/model';
-import { WbsItem } from "../../../data/WbsItem";
+import { WbsItem } from '../../../data/WbsItem';
 import { CostType } from '../../../data/cost-type';
 
 describe(EstimateChangeHelper.name, () => {
@@ -26,7 +38,7 @@ describe(EstimateChangeHelper.name, () => {
   const userName = 'uname';
   let estimate: Estimate;
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -34,7 +46,7 @@ describe(EstimateChangeHelper.name, () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
       ],
     }).compileComponents();
@@ -42,10 +54,25 @@ describe(EstimateChangeHelper.name, () => {
 
   beforeEach(() => {
     const translation = TestBed.inject(TranslocoService);
-    const allTotalsPageRowItemFields = EstimateFieldsLoader.getTotalsPageRowItemFieldInfos(translation, EstimateFieldInfoTemplates.getTemplateFieldsTotalsPageRowItems(), []);
-    const allTotalsPageItemFields = EstimateFieldsLoader.getTotalsPageItemFieldInfos(translation, EstimateFieldInfoTemplates.getTemplateFieldsTotalsPageItems());
-    const allEstimateItemFields = EstimateFieldsLoader.getEstimateItemFieldInfos(translation, EstimateFieldInfoTemplates.getTemplateFieldsEstimateItems(), [], []);
-    const allEstimateFields = EstimateFieldsLoader.getEstimateFieldInfos(translation, EstimateFieldInfoTemplates.getTemplateFieldsEstimate());
+    const allTotalsPageRowItemFields = EstimateFieldsLoader.getTotalsPageRowItemFieldInfos(
+      translation,
+      EstimateFieldInfoTemplates.getTemplateFieldsTotalsPageRowItems(),
+      []
+    );
+    const allTotalsPageItemFields = EstimateFieldsLoader.getTotalsPageItemFieldInfos(
+      translation,
+      EstimateFieldInfoTemplates.getTemplateFieldsTotalsPageItems()
+    );
+    const allEstimateItemFields = EstimateFieldsLoader.getEstimateItemFieldInfos(
+      translation,
+      EstimateFieldInfoTemplates.getTemplateFieldsEstimateItems(),
+      [],
+      []
+    );
+    const allEstimateFields = EstimateFieldsLoader.getEstimateFieldInfos(
+      translation,
+      EstimateFieldInfoTemplates.getTemplateFieldsEstimate()
+    );
 
     estimate = new Estimate(eid, 'Test Est');
     estimate.setFieldInfosByTypeId(EstimateItem.typeId, allEstimateItemFields);
@@ -86,10 +113,10 @@ describe(EstimateChangeHelper.name, () => {
   describe('toChangeModel', () => {
     it('should create ChangeModel with correct userId, userName, objectId, and field values when processing Estimate fields', () => {
       [
-        {name: 'name', value: 'Est Name'},
-        {name: 'estimateInfo.sections.jobEstimate.jobSize', value: 1000},
-        {name: 'estimateInfo.sections.jobEstimate.jobUnit', value: 'm2'}
-      ].forEach(pair => {
+        { name: 'name', value: 'Est Name' },
+        { name: 'estimateInfo.sections.jobEstimate.jobSize', value: 1000 },
+        { name: 'estimateInfo.sections.jobEstimate.jobUnit', value: 'm2' },
+      ].forEach((pair) => {
         const fieldName = pair.name;
         const tcu = new TrackableChangeUpdate(eid, eid, Estimate.typeId, fieldName);
         tcu.addFieldChange(fieldName, undefined, pair.value);
@@ -107,12 +134,12 @@ describe(EstimateChangeHelper.name, () => {
 
     it('should use typeId-specific translation key in changeMethodText when changeMethod is Edit', () => {
       const pairs = [
-        {typeId: Estimate.typeId, text: 'editItemByType.estimate'},
-        {typeId: TotalsPageItem.typeId, text: 'editItemByType.totalsPageItem'},
-        {typeId: EstimateItem.typeId, text: 'editItemByType.estimateItem'},
+        { typeId: Estimate.typeId, text: 'editItemByType.estimate' },
+        { typeId: TotalsPageItem.typeId, text: 'editItemByType.totalsPageItem' },
+        { typeId: EstimateItem.typeId, text: 'editItemByType.estimateItem' },
       ];
 
-      pairs.forEach(pair => {
+      pairs.forEach((pair) => {
         const fieldName = 'name';
         const tcu = new TrackableChangeUpdate(eid, eid, pair.typeId, fieldName);
         tcu.addFieldChange(fieldName, undefined, 'Joe');
@@ -128,17 +155,19 @@ describe(EstimateChangeHelper.name, () => {
       tcu.addFieldChange(FieldPath.nameof<EstimateItem>('takeoffUnit'), 'sqft', 'm2');
       tcu.addFieldChange(FieldPath.nameof<EstimateItem>('takeoffQuantity'), 0, 1);
       tcu.addFieldChange(FieldPath.nameof<EstimateItem>('takeoffQuantityMultiplier'), 1, 0);
-      tcu.addFieldChange(FieldPath.nameof<EstimateItem>('wbsItemsByCode'),
-        {wbsItemsByCode: {'code1': {code: 'code1', name: 'name1'}}},
-        {wbsItemsByCode: {'code2': {code: 'code2', name: 'name2'}}}
+      tcu.addFieldChange(
+        FieldPath.nameof<EstimateItem>('wbsItemsByCode'),
+        { wbsItemsByCode: { code1: { code: 'code1', name: 'name1' } } },
+        { wbsItemsByCode: { code2: { code: 'code2', name: 'name2' } } }
       );
-      tcu.addFieldChange(FieldPath.nameof<EstimateItem>('costItemsByCode'),
-        {costItemsByCode: {'code1': {code: 'code1', quantity: 1}}},
-        {costItemsByCode: {'code2': {code: 'code2', quantity: 2}}}
+      tcu.addFieldChange(
+        FieldPath.nameof<EstimateItem>('costItemsByCode'),
+        { costItemsByCode: { code1: { code: 'code1', quantity: 1 } } },
+        { costItemsByCode: { code2: { code: 'code2', quantity: 2 } } }
       );
 
       let cm = subject.toChangeModel(uid, userName, tcu);
-      expect(cm.values.find(v => v.fieldName == 'takeoffUnit')).toBeTruthy();
+      expect(cm.values.find((v) => v.fieldName == 'takeoffUnit')).toBeTruthy();
       expect(cm.objectId).toBe(ei.id);
       expect(cm.objectTypeId).toBe(EstimateItem.typeId);
       (subject as any).load(new ChangeHistoryRow(), cm);
@@ -171,7 +200,11 @@ describe(EstimateChangeHelper.name, () => {
       expect(cm.values.length).toBe(1);
 
       // Default to Net Costs to Grand Totals to Default
-      [{from: '', to: '1'}, {from: '1', to: '2'}, {from: '2', to: ''}].forEach(pair => {
+      [
+        { from: '', to: '1' },
+        { from: '1', to: '2' },
+        { from: '2', to: '' },
+      ].forEach((pair) => {
         tcu = new TrackableChangeUpdate(tpi.id, tpi.id, TotalsPageItem.typeId, 'applyToMarkupsAndTotals');
         tcu.addFieldChange('applyToMarkupsAndTotals', [pair.from], [pair.to]);
         cm = subject.toChangeModel(uid, userName, tcu);
@@ -197,8 +230,22 @@ describe(EstimateChangeHelper.name, () => {
     it('should stringify object fields for EstimateItem and TotalsPageItem types but not for Estimate type', () => {
       const jobSizeKey = 'sections.jobEstimate.jobSize';
       const trackableChangeUpdate1 = new TrackableChangeUpdate('1', '1', TypeId.EstimateInfo, jobSizeKey, 0, 1000);
-      const trackableChangeUpdate2 = new TrackableChangeUpdate('1', '1', EstimateItem.typeId, 'costItemsByCode', {}, {Labor: {}});
-      const trackableChangeUpdate3 = new TrackableChangeUpdate('1', '1', TotalsPageItem.typeId, 'restrictToCostTypes', {}, {Labor: {}});
+      const trackableChangeUpdate2 = new TrackableChangeUpdate(
+        '1',
+        '1',
+        EstimateItem.typeId,
+        'costItemsByCode',
+        {},
+        { Labor: {} }
+      );
+      const trackableChangeUpdate3 = new TrackableChangeUpdate(
+        '1',
+        '1',
+        TotalsPageItem.typeId,
+        'restrictToCostTypes',
+        {},
+        { Labor: {} }
+      );
       EstimateChangeHelper.stringifyFields(trackableChangeUpdate1);
       const fromValue1 = trackableChangeUpdate1.fromValues[jobSizeKey];
       expect(typeof fromValue1).not.toBe('string');
@@ -214,7 +261,8 @@ describe(EstimateChangeHelper.name, () => {
   });
 
   describe('toChangeModelFromDto', () => {
-    it('should work w/ EI DTO', () => { // COVERAGE_ONLY
+    it('should work w/ EI DTO', () => {
+      // COVERAGE_ONLY
       const ei = estimate.estimateItems.getById('1');
       const dto = new TrackableChangeDto();
       dto.id = '1';
@@ -227,13 +275,23 @@ describe(EstimateChangeHelper.name, () => {
       dto.userId = uid;
       dto.userName = userName;
       dto.fromValues = {
-        code: undefined, costItemsByCode: '{}', wbsItemsByCode: JSON.stringify(undefined),
-        imageName: undefined, memo: undefined, note: undefined, isTaxable: undefined
+        code: undefined,
+        costItemsByCode: '{}',
+        wbsItemsByCode: JSON.stringify(undefined),
+        imageName: undefined,
+        memo: undefined,
+        note: undefined,
+        isTaxable: undefined,
       };
       dto.toValues = {
-        code: 'Code', costItemsByCode: '{}', wbsItemsByCode: JSON.stringify({'UniFormat_1#UniFormat': {code: 'A', name: 'Name'}}),
-        imageName: 'image.jpg', memo: 'Memo', note: 'Note', isTaxable: true,
-        wbsChangeCodeName: 'wbsItemsByCode'
+        code: 'Code',
+        costItemsByCode: '{}',
+        wbsItemsByCode: JSON.stringify({ 'UniFormat_1#UniFormat': { code: 'A', name: 'Name' } }),
+        imageName: 'image.jpg',
+        memo: 'Memo',
+        note: 'Note',
+        isTaxable: true,
+        wbsChangeCodeName: 'wbsItemsByCode',
       };
       dto.addedRecord = null;
       dto.deletedRecord = null;
@@ -242,10 +300,14 @@ describe(EstimateChangeHelper.name, () => {
       expect(cm).toBeDefined();
 
       dto.fromValues = {
-        code: 'Code', costItemsByCode: '{}', wbsItemsByCode: JSON.stringify({'UniFormat_1#UniFormat': {code: 'A'}})
+        code: 'Code',
+        costItemsByCode: '{}',
+        wbsItemsByCode: JSON.stringify({ 'UniFormat_1#UniFormat': { code: 'A' } }),
       };
       dto.fromValues = {
-        code: 'Code1', costItemsByCode: '{}', wbsItemsByCode: JSON.stringify({'UniFormat_1#UniFormat': {code: 'B'}})
+        code: 'Code1',
+        costItemsByCode: '{}',
+        wbsItemsByCode: JSON.stringify({ 'UniFormat_1#UniFormat': { code: 'B' } }),
       };
 
       dto.deletedRecord = ei;
@@ -258,7 +320,8 @@ describe(EstimateChangeHelper.name, () => {
       subject.toChangeModelFromDto(estimate, dto);
     });
 
-    it('should work w/ TPI DTO', () => { // COVERAGE_ONLY
+    it('should work w/ TPI DTO', () => {
+      // COVERAGE_ONLY
       const dto = new TrackableChangeDto();
       dto.id = '1';
       dto.idOfRecord = '3';
@@ -270,15 +333,22 @@ describe(EstimateChangeHelper.name, () => {
       dto.userId = uid;
       dto.userName = userName;
       dto.fromValues = {
-        restrictToCostTypes: '[]', applyToMarkupsAndTotals: '[]', applyToMarkupsAndTotalsText: 'Default',
-        conditions: [new ViewConditionInfo(TypeId.EstimateItem, 'code', 'Code', DataType.String, ConditionCriteria.None)],
-        order: 1, isDeleted: false
+        restrictToCostTypes: '[]',
+        applyToMarkupsAndTotals: '[]',
+        applyToMarkupsAndTotalsText: 'Default',
+        conditions: [
+          new ViewConditionInfo(TypeId.EstimateItem, 'code', 'Code', DataType.String, ConditionCriteria.None),
+        ],
+        order: 1,
+        isDeleted: false,
       };
       dto.toValues = {
         restrictToCostTypes: JSON.stringify(['1']),
-        applyToMarkupsAndTotals: JSON.stringify(['1']), applyToMarkupsAndTotalsText: '1 Net Costs',
+        applyToMarkupsAndTotals: JSON.stringify(['1']),
+        applyToMarkupsAndTotalsText: '1 Net Costs',
         conditions: [],
-        order: 2, isDeleted: true
+        order: 2,
+        isDeleted: true,
       };
       dto.addedRecord = null;
       dto.deletedRecord = null;
@@ -299,14 +369,14 @@ describe(EstimateChangeHelper.name, () => {
       dto.userId = uid;
       dto.userName = userName;
       dto.fromValues = {
-        estimateInfo: JSON.stringify(new EstimateInfo('1'))
+        estimateInfo: JSON.stringify(new EstimateInfo('1')),
       };
       dto.toValues = {
-        estimateInfo: JSON.stringify(new EstimateInfo('1'))
+        estimateInfo: JSON.stringify(new EstimateInfo('1')),
       };
       dto.addedRecord = null;
       dto.deletedRecord = null;
-      
+
       const cm = subject.toChangeModelFromDto(estimate, dto);
       expect(cm).toBeDefined();
       let typeofTo = typeof dto.toValues['estimateInfo'];
@@ -324,10 +394,18 @@ describe(EstimateChangeHelper.name, () => {
       let costItem = ei.createCostItem(new CostType(estimate, '2', 'Labor', 'Labor'));
       costItem.grossTotal = 33;
       costItem.grossUnitCost = 44;
-      
-      const tcu = new TrackableChangeUpdate('id', 'id', EstimateItem.typeId, "costItemsByCode.Labor.UnitCost");
-      tcu.fromValues = { costItemsByCode: {Labor: {grossTotal: 3, grossUnitCost: 4}}, grossTotal: 1, grossUnitCost: 2};
-      tcu.toValues = { costItemsByCode: {Labor: {grossTotal: 33, grossUnitCost: 44}}, grossTotal: 11, grossUnitCost: 22};
+
+      const tcu = new TrackableChangeUpdate('id', 'id', EstimateItem.typeId, 'costItemsByCode.Labor.UnitCost');
+      tcu.fromValues = {
+        costItemsByCode: { Labor: { grossTotal: 3, grossUnitCost: 4 } },
+        grossTotal: 1,
+        grossUnitCost: 2,
+      };
+      tcu.toValues = {
+        costItemsByCode: { Labor: { grossTotal: 33, grossUnitCost: 44 } },
+        grossTotal: 11,
+        grossUnitCost: 22,
+      };
 
       EstimateChangeHelper.beforeUpdateItem(tcu, ei);
       expect(tcu.fromValues.costItemsByCode?.Labor?.grossTotal).toBeUndefined();
@@ -345,31 +423,35 @@ describe(EstimateChangeHelper.name, () => {
   it('should render WbsItem code and name in field change text and convert flags to conversionUnit when processing EstimateItem fields', () => {
     const wbsKey = 'wbsItemsByCode';
     // subject.wbsChangeCodeName = wbsKey;
-    const fromWbs = {code: 'A', name: 'Name1'};
-    const toWbs = {code: 'B', name: 'Name2'};
+    const fromWbs = { code: 'A', name: 'Name1' };
+    const toWbs = { code: 'B', name: 'Name2' };
     Object.setPrototypeOf(fromWbs, WbsItem.prototype);
     Object.setPrototypeOf(toWbs, WbsItem.prototype);
 
-    const fc = new HistoryFieldChange(new FieldInfo('wbsItemsByCode.dummycode', 'Display Name', DataType.Object),fromWbs, toWbs);
+    const fc = new HistoryFieldChange(
+      new FieldInfo('wbsItemsByCode.dummycode', 'Display Name', DataType.Object),
+      fromWbs,
+      toWbs
+    );
     (subject as any).initHandlers(fc, EstimateItem.typeId);
 
     let entry = (subject as any).createChangeHistoryRowEntry(fc);
     // remove any quotes
-    let from = entry.fromValueText.replace('"', "").replace('"', "");
-    let to = entry.toValueText.replace('"', "").replace('"', "");
+    let from = entry.fromValueText.replace('"', '').replace('"', '');
+    let to = entry.toValueText.replace('"', '').replace('"', '');
     expect(from).toBe('A Name1');
     expect(to).toBe('B Name2');
 
-    fc.toValue = {code: '', name: ''};
+    fc.toValue = { code: '', name: '' };
     entry = (subject as any).createChangeHistoryRowEntry(fc);
     expect(entry).toBeDefined();
 
     const ei = estimate.estimateItems.getById('1');
 
     // Convert costItemsByCode.$costType.flags to .conversionUnit when flags is truthy
-    const tcu = new TrackableChangeUpdate('id', 'id', EstimateItem.typeId, "costItemsByCode.Labor.flags");
-    tcu.fromValues = { costItemsByCode: {Labor: {flags: 0}}};
-    tcu.toValues = { costItemsByCode: {Labor: {flags: 1}}};
+    const tcu = new TrackableChangeUpdate('id', 'id', EstimateItem.typeId, 'costItemsByCode.Labor.flags');
+    tcu.fromValues = { costItemsByCode: { Labor: { flags: 0 } } };
+    tcu.toValues = { costItemsByCode: { Labor: { flags: 1 } } };
     EstimateChangeHelper.beforeUpdateItem(tcu, ei);
     expect(tcu.fromValues.costItemsByCode.Labor.hasOwnProperty('flags')).toBe(false);
     expect(tcu.fromValues.costItemsByCode.Labor.conversionUnit).toBeDefined();
@@ -377,8 +459,8 @@ describe(EstimateChangeHelper.name, () => {
     expect(tcu.toValues.costItemsByCode.Labor.conversionUnit).toBeDefined();
 
     // Convert costItemsByCode.$costType.flags to .conversionUnit when flags is falsy
-    tcu.fromValues = { costItemsByCode: {Labor: {flags: 1}}};
-    tcu.toValues = { costItemsByCode: {Labor: {flags: 0}}};
+    tcu.fromValues = { costItemsByCode: { Labor: { flags: 1 } } };
+    tcu.toValues = { costItemsByCode: { Labor: { flags: 0 } } };
     EstimateChangeHelper.beforeUpdateItem(tcu, ei);
     expect(tcu.fromValues.costItemsByCode.Labor.hasOwnProperty('flags')).toBe(false);
     expect(tcu.fromValues.costItemsByCode.Labor.conversionUnit).toBeDefined();
@@ -480,15 +562,20 @@ describe(EstimateChangeHelper.name, () => {
   });
 
   describe('general', () => {
-    it('Coverage', () => { // COVERAGE_ONLY
+    it('Coverage', () => {
+      // COVERAGE_ONLY
       const wbsKey = 'wbsItemsByCode';
       // subject.wbsChangeCodeName = wbsKey;
-      const fromWbs = {code: 'A', name: 'Name1'};
-      const toWbs = {code: 'B', name: 'Name2'};
+      const fromWbs = { code: 'A', name: 'Name1' };
+      const toWbs = { code: 'B', name: 'Name2' };
       Object.setPrototypeOf(fromWbs, WbsItem.prototype);
       Object.setPrototypeOf(toWbs, WbsItem.prototype);
 
-      const fc = new HistoryFieldChange(new FieldInfo('wbsItemsByCode.dummycode', 'Display Name', DataType.Object), fromWbs, toWbs);
+      const fc = new HistoryFieldChange(
+        new FieldInfo('wbsItemsByCode.dummycode', 'Display Name', DataType.Object),
+        fromWbs,
+        toWbs
+      );
       (subject as any).initHandlers(fc, EstimateItem.typeId);
 
       let entry = (subject as any).createChangeHistoryRowEntry(fc);
@@ -508,7 +595,7 @@ describe(EstimateChangeHelper.name, () => {
       // expect(entry.fromValueText).toBe('Name1');
       // expect(entry.toValueText).toBe('Name2');
 
-      fc.toValue = {code: '', name: ''};
+      fc.toValue = { code: '', name: '' };
       entry = (subject as any).createChangeHistoryRowEntry(fc);
 
       // const k1 = 'formulaId';
@@ -532,12 +619,12 @@ describe(EstimateChangeHelper.name, () => {
 
       // Convert costItemsByCode.$costType.flags to .conversionUnit
       const tcu = new TrackableChangeUpdate('id', 'id', EstimateItem.typeId, 'costItemsByCode.Labor.flags');
-      tcu.fromValues = { costItemsByCode: {Labor: {flags: 0}}};
-      tcu.toValues = { costItemsByCode: {Labor: {flags: 1}}};
+      tcu.fromValues = { costItemsByCode: { Labor: { flags: 0 } } };
+      tcu.toValues = { costItemsByCode: { Labor: { flags: 1 } } };
       EstimateChangeHelper.beforeUpdateItem(tcu, ei);
 
-      tcu.fromValues = { costItemsByCode: {Labor: {flags: 1}}};
-      tcu.toValues = { costItemsByCode: {Labor: {flags: 0}}};
+      tcu.fromValues = { costItemsByCode: { Labor: { flags: 1 } } };
+      tcu.toValues = { costItemsByCode: { Labor: { flags: 0 } } };
       EstimateChangeHelper.beforeUpdateItem(tcu, ei);
     });
   });

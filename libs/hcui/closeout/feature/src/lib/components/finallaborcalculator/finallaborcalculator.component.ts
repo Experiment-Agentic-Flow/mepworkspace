@@ -7,17 +7,16 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
   selector: 'mep-finallaborcalculator',
   templateUrl: './finallaborcalculator.component.html',
   styleUrls: ['./finallaborcalculator.component.scss', '../finalmaster/finalmaster.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class FinallaborcalculatorComponent implements OnInit {
   _laborPricingModel: LaborPricingModel;
   @Input() isV2Estimate: boolean;
 
-  @Input() set laborPricingModel(value: LaborPricingModel){
-    if(!this._laborPricingModel || this._laborPricingModel == undefined) {
+  @Input() set laborPricingModel(value: LaborPricingModel) {
+    if (!this._laborPricingModel || this._laborPricingModel == undefined) {
       this._laborPricingModel = value;
-    }
-    else {
+    } else {
       this._laborPricingModel.total = value.total;
       this._laborPricingModel.breakdownFactoringTotalCost = value.breakdownFactoringTotalCost;
       this._laborPricingModel.directLaborTotalCost = value.directLaborTotalCost;
@@ -25,9 +24,9 @@ export class FinallaborcalculatorComponent implements OnInit {
       this._laborPricingModel.subtotal = value.subtotal;
     }
   }
-  get laborPricingModel(){
+  get laborPricingModel() {
     return this._laborPricingModel;
-  };
+  }
   @Input() currencySymbol$: Observable<string>;
   @Output() laborChanged: EventEmitter<LaborPricingModel> = new EventEmitter();
   featureFlagData$ = this.featureFlagApi.featureFlagData$;
@@ -37,7 +36,7 @@ export class FinallaborcalculatorComponent implements OnInit {
   ngOnInit() {}
 
   onDataChange(e) {
-      this.laborChanged.emit(this.laborPricingModel);
+    this.laborChanged.emit(this.laborPricingModel);
   }
 
   onFocusInAction(e: any) {

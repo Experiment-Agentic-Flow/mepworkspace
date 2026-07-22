@@ -12,7 +12,7 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
   selector: 'mep-blendedrate',
   templateUrl: './blendedrate.component.html',
   styleUrls: ['./blendedrate.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class BlendedrateComponent implements OnInit, OnDestroy {
   @Input() currencySymbol$: Observable<string>;

@@ -105,7 +105,7 @@ describe('ManageAnnotationLayerComponent', () => {
         { provide: ManageAnnotationLayersGridConfig, useFactory: () => layersGridConfigMock },
         { provide: StateService, useValue: stateService },
         { provide: MepDialogService, useValue: dialogServiceStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });

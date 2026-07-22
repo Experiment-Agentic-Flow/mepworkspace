@@ -11,11 +11,18 @@ import { TranslocoDirective } from '@jsverse/transloco';
   selector: 'twineworkspace-change-history',
   templateUrl: './change-history.component.html',
   styleUrls: ['./change-history.component.css'],
-  imports: [TabsComponent, TabComponent, ChangeFilterComponent, WaitingTextComponent, ChangeHistoryRowComponent, TranslocoDirective]
+  imports: [
+    TabsComponent,
+    TabComponent,
+    ChangeFilterComponent,
+    WaitingTextComponent,
+    ChangeHistoryRowComponent,
+    TranslocoDirective,
+  ],
 })
 export class ChangeHistoryComponent {
   @ViewChild('tabsComp') tabsComp: TabsComponent;
-  @Input({required: true}) changeHelper: ChangeHelper;
+  @Input({ required: true }) changeHelper: ChangeHelper;
   private sub: Subscription;
 
   ngOnInit() {
@@ -39,8 +46,8 @@ export class ChangeHistoryComponent {
   }
 
   private checkTabs() {
-    const visTabs = this.tabsComp.tabs.filter(tab => tab.visible);
-    if (visTabs.length && !visTabs.some(tab => tab.active)) {
+    const visTabs = this.tabsComp.tabs.filter((tab) => tab.visible);
+    if (visTabs.length && !visTabs.some((tab) => tab.active)) {
       this.tabsComp.selectTab(visTabs[0]);
     }
   }

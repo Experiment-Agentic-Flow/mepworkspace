@@ -10,14 +10,14 @@ describe('SummaryApiService', () => {
 
   beforeEach(() => {
     mockEstimateLineItemSummaryService = MockService(EstimateLineItemSummaryService, {
-      getSummary: jest.fn()
+      getSummary: jest.fn(),
     });
 
     TestBed.configureTestingModule({
       providers: [
         SummaryApiService,
-        { provide: EstimateLineItemSummaryService, useValue: mockEstimateLineItemSummaryService }
-      ]
+        { provide: EstimateLineItemSummaryService, useValue: mockEstimateLineItemSummaryService },
+      ],
     });
 
     service = TestBed.inject(SummaryApiService);
@@ -32,7 +32,7 @@ describe('SummaryApiService', () => {
 
       // Act
       let result: any;
-      service.getSummary(estimateId).subscribe(data => {
+      service.getSummary(estimateId).subscribe((data) => {
         result = data;
       });
 

@@ -5,6 +5,6 @@ import { TrimbleLibraryApiService } from './api-services/trimble-library-api.ser
 
 @NgModule({
   imports: [CommonModule],
-  providers: [{ provide: TrimbleLibraryApi, useExisting: TrimbleLibraryApiService }]
+  providers: [{ provide: TrimbleLibraryApi, useExisting: TrimbleLibraryApiService }],
 })
 export class SharedEstimatingContentProviderTrimbleLibraryFeatureModule {}

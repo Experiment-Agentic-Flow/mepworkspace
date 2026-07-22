@@ -57,7 +57,9 @@ describe('WpFormProjectComponent', () => {
     (subject as any).projectId = signal('p-effect');
     (subject as any).projectName = signal('Effect Project');
     TestBed.flushEffects();
-    expect(subject.form.controls.project.value).toEqual(expect.objectContaining({ id: 'p-effect', name: 'Effect Project' }));
+    expect(subject.form.controls.project.value).toEqual(
+      expect.objectContaining({ id: 'p-effect', name: 'Effect Project' })
+    );
     expect(validityChangeSpy).toHaveBeenCalled();
   });
 
@@ -77,7 +79,10 @@ describe('WpFormProjectComponent', () => {
 
   describe('searchProjects', () => {
     it('should call projectsService with keyword search when nameFilter is provided', () => {
-      const mockItems = [{ id: 'p-1', name: 'Alpha' }, { id: 'p-2', name: 'Beta' }];
+      const mockItems = [
+        { id: 'p-1', name: 'Alpha' },
+        { id: 'p-2', name: 'Beta' },
+      ];
       const of$ = require('rxjs').of;
       (projectsServiceMock.searchProjects as jest.Mock).mockReturnValue(of$({ data: mockItems }));
 
@@ -99,9 +104,7 @@ describe('WpFormProjectComponent', () => {
 
       subject.searchProjects(undefined).subscribe();
 
-      expect(projectsServiceMock.searchProjects).toHaveBeenCalledWith(
-        expect.objectContaining({ search: undefined })
-      );
+      expect(projectsServiceMock.searchProjects).toHaveBeenCalledWith(expect.objectContaining({ search: undefined }));
     });
 
     it('should return empty array when response data is null', () => {
@@ -117,7 +120,12 @@ describe('WpFormProjectComponent', () => {
     it('should filter out projects missing id', () => {
       const of$ = require('rxjs').of;
       (projectsServiceMock.searchProjects as jest.Mock).mockReturnValue(
-        of$({ data: [{ id: null, name: 'No ID' }, { id: 'p-1', name: 'Valid' }] })
+        of$({
+          data: [
+            { id: null, name: 'No ID' },
+            { id: 'p-1', name: 'Valid' },
+          ],
+        })
       );
 
       let result: any;
@@ -129,13 +137,56 @@ describe('WpFormProjectComponent', () => {
     it('should filter out projects missing name', () => {
       const of$ = require('rxjs').of;
       (projectsServiceMock.searchProjects as jest.Mock).mockReturnValue(
-        of$({ data: [{ id: 'p-1', name: null }, { id: 'p-2', name: 'Valid' }] })
+        of$({
+          data: [
+            { id: 'p-1', name: null },
+            { id: 'p-2', name: 'Valid' },
+          ],
+        })
       );
 
       let result: any;
       subject.searchProjects('test').subscribe((items) => (result = items));
 
       expect(result).toEqual([{ id: 'p-2', name: 'Valid' }]);
+    });
+  });
+
+  describe('touched output', () => {
+    it('should emit touched once when form becomes dirty and value changes', () => {
+      const spy = jest.spyOn(subject.touched, 'emit');
+      subject.form.markAsDirty();
+      subject.form.controls.project.setValue({ id: 'p-1', name: 'Project A' } as any);
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should not emit touched when value changes without form being dirty', () => {
+      const spy = jest.spyOn(subject.touched, 'emit');
+      subject.form.controls.project.setValue({ id: 'p-1', name: 'Project A' } as any);
+      expect(spy).not.toHaveBeenCalled();
+    });
+
+    it('should emit touched only once across multiple dirty value changes', () => {
+      const spy = jest.spyOn(subject.touched, 'emit');
+      subject.form.markAsDirty();
+      subject.form.controls.project.setValue({ id: 'p-1', name: 'Project A' } as any);
+      subject.form.controls.project.setValue({ id: 'p-2', name: 'Project B' } as any);
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should reset touched tracking when projectId changes', () => {
+      const spy = jest.spyOn(subject.touched, 'emit');
+      subject.form.markAsDirty();
+      subject.form.controls.project.setValue({ id: 'p-1', name: 'Project A' } as any);
+      expect(spy).toHaveBeenCalledTimes(1);
+
+      (subject as any).projectId = signal('p-new');
+      (subject as any).projectName = signal('New Project');
+      TestBed.flushEffects();
+
+      subject.form.markAsDirty();
+      subject.form.controls.project.setValue({ id: 'p-3', name: 'Project C' } as any);
+      expect(spy).toHaveBeenCalledTimes(2);
     });
   });
 });

@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   HubAction,
   createSignalRHub,
@@ -54,6 +55,7 @@ export class SchedulesEffects {
     protected store: Store<SchedulesPartialState>,
     private estimatesApi: EstimatesApi,
     private schedulesFacade: SchedulesFacade,
+    private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
     @Inject(AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE) private aiDesignationsSagaHub
   ) {}
 
@@ -96,7 +98,7 @@ export class SchedulesEffects {
     this.actions$.pipe(
       ofType(SchedulesActions.createAiDesignationsAndContentList),
       switchMap((action) => {
-        const requests = action.schedules.map(schedule => ({
+        const requests = action.schedules.map((schedule) => ({
           estimateId: action.estimateId,
           entityId: action.estimateId,
           designations: schedule.designations,
@@ -104,16 +106,14 @@ export class SchedulesEffects {
           categories: [action.listCategories],
           correlationId: Guid.create().toString(),
           parentId: schedule.contentList.parentId,
-          drawingId: schedule.drawingId
+          drawingId: schedule.drawingId,
         }));
 
-        return this.schedulesService
-          .createAiDesignationsAndContentList(requests)
-          .pipe(
-            map(() => {
-              return SchedulesActions.createAiDesignationsAndContentListStarted();
-            })
-          );
+        return this.schedulesService.createAiDesignationsAndContentList(requests).pipe(
+          map(() => {
+            return SchedulesActions.createAiDesignationsAndContentListStarted();
+          })
+        );
       })
     )
   );
@@ -132,8 +132,10 @@ export class SchedulesEffects {
               //Only show messages if schedule is in the list of schedules in progress
               //This is to avoid showing messages for old requests that are no longer relevant
               const schedulesInProgress = this.schedulesFacade.aiSchedulesInProgress();
-              const ScheduleInProgress = schedulesInProgress?.find((schedule) => schedule.drawingId == result.schedules[0].drawingId);
-              if (!ScheduleInProgress){
+              const ScheduleInProgress = schedulesInProgress?.find(
+                (schedule) => schedule.drawingId == result.schedules[0].drawingId
+              );
+              if (!ScheduleInProgress) {
                 return { type: 'NO_ACTION' };
               }
 
@@ -147,7 +149,8 @@ export class SchedulesEffects {
                   this.translocoService.translate('schedules.scheduleReader.getAiDesignationsSuccess')
                 );
                 return SchedulesActions.getAiDesignationsReturned({
-                  aiSchedule: this.getSchedule(result.schedules), listCategories: ScheduleInProgress.listCategories
+                  aiSchedule: this.getSchedule(result.schedules),
+                  listCategories: ScheduleInProgress.listCategories,
                 });
               }
             })
@@ -155,17 +158,19 @@ export class SchedulesEffects {
 
         const onCreateAiDesignationsAndContentListSuccess$ = hub
           .on<{
-            drawingId,
-            correlationId,
-            listId,
-            description,
-            hasChildren,
-            isSeeded,
-            orderKey,
-            entityId
+            drawingId;
+            correlationId;
+            listId;
+            description;
+            hasChildren;
+            isSeeded;
+            orderKey;
+            entityId;
           }>('CreateAiDesignationsAndContentListSuccess')
           .pipe(
-              switchMap((result) => {
+            switchMap((result) => {
+              const actions = [];
+              if (result.listId != null) {
                 const contentList = {
                   id: result.listId,
                   description: result.description,
@@ -173,26 +178,38 @@ export class SchedulesEffects {
                   hasChildren: result.hasChildren,
                   isSeeded: result.isSeeded,
                   orderKey: result.orderKey,
-                  entityId: result.entityId
-                }
-                return [
-                  ContentListManagementCommands.listAdded({ list: contentList }),
-                  SchedulesActions.createAiDesignationsSuccess({drawingId: result.drawingId, description: result.description, listId: result.listId})
-                ]
-          }));
-          
+                  entityId: result.entityId,
+                };
+                actions.push(ContentListManagementCommands.listAdded({ list: contentList }));
+              }
+              actions.push(
+                SchedulesActions.createAiDesignationsSuccess({
+                  drawingId: result.drawingId,
+                  description: result.description,
+                  listId: result.listId,
+                })
+              );
+              return actions;
+            })
+          );
+
         const onCreateAiDesignationsAndContentListFailed$ = hub
           .on<{
-            correlationId,
-            description,
-            errorMessage
+            correlationId;
+            description;
+            errorMessage;
           }>('CreateAiDesignationsAndContentListFailed')
           .pipe(
-              switchMap((result) => {
-                return [
-                  SchedulesActions.createAiDesignationsFailed({correlationId: result.correlationId, description: result.description, errorMessage: result.errorMessage})
-                ]
-          }));
+            switchMap((result) => {
+              return [
+                SchedulesActions.createAiDesignationsFailed({
+                  correlationId: result.correlationId,
+                  description: result.description,
+                  errorMessage: result.errorMessage,
+                }),
+              ];
+            })
+          );
 
         const onGetAiDesignationsFailed$ = hub
           .on<{
@@ -203,7 +220,10 @@ export class SchedulesEffects {
               //Only show messages if schedule is in the list of schedules in progress
               //This is to avoid showing messages for old requests that are no longer relevant
               const schedulesInProgress = this.schedulesFacade.aiSchedulesInProgress();
-              if (!schedulesInProgress || !schedulesInProgress.find((schedule) => schedule.drawingId == result.drawingId)) {
+              if (
+                !schedulesInProgress ||
+                !schedulesInProgress.find((schedule) => schedule.drawingId == result.drawingId)
+              ) {
                 return { type: 'NO_ACTION' };
               }
 
@@ -231,9 +251,9 @@ export class SchedulesEffects {
     )
   );
 
-  //As a list can be either a schedule or a designation, we need to check all category types to determine if the name already exists 
-  // as at this point in the process we are unsure if this will be saved as a schedule or designation 
-  // if either a schedule or designation with the same name exists we will add a timestamp to the end of the name 
+  //As a list can be either a schedule or a designation, we need to check all category types to determine if the name already exists
+  // as at this point in the process we are unsure if this will be saved as a schedule or designation
+  // if either a schedule or designation with the same name exists we will add a timestamp to the end of the name
   // to ensure uniqueness and avoid conflicts with content list management when the list is saved
   getAiDesignationsReturned$ = createEffect(() =>
     this.actions$.pipe(
@@ -252,7 +272,7 @@ export class SchedulesEffects {
                 categories: [category],
                 parentId: null,
                 entityId,
-                requestId
+                requestId,
               })
             );
             return this.actions$.pipe(
@@ -262,18 +282,16 @@ export class SchedulesEffects {
             );
           }),
           reduce((acc: any[], a) => [...acc, a], [] as any[]),
-          map((responses) => {
+          switchMap((responses) => {
             const existsInContentLists = responses.some((r: any) => r.exists);
-            const existsInAiSchedules = this.schedulesFacade.aiSchedulesPending().some(
-              (s) => s.name === description
-            );
+            const existsInAiSchedules = this.schedulesFacade.aiSchedulesPending().some((s) => s.name === description);
             const isDuplicate = existsInContentLists || existsInAiSchedules;
             const listName = isDuplicate ? `${description}_${this.getDateTimeString()}` : description;
-            return SchedulesActions.getAiDesignationsSuccess({
-              listName,
-              scheduleId: this.schedulesFacade.currentSchedule().id,
-              drawingId: requestId
-            });
+            const itemId = this.schedulesFacade.currentSchedule().id;
+            this.sharedGraphicalTakeoffApi.selectionRectangleComplete(listName, itemId);
+            return of(
+              SchedulesActions.getAiDesignationsSuccess({ listName, scheduleId: itemId, drawingId: requestId })
+            );
           })
         );
       })
@@ -284,10 +302,11 @@ export class SchedulesEffects {
   runAIForSelectedDrawingsV2$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AutocountEvents.runAIForSelectedDrawingsV2),
-        map(() => {
+      map(() => {
         return SchedulesActions.deleteAllSchedules();
       })
-    ));
+    )
+  );
 
   loadSchedules$ = createEffect(() =>
     this.actions$.pipe(
@@ -295,10 +314,7 @@ export class SchedulesEffects {
       switchMap((action) => {
         const { listCategories, estimateId } = action;
 
-        const failure$ = this.actions$.pipe(
-          ofType(ContentListManagementEvents.listsLoadedFailure),
-          take(1)
-        );
+        const failure$ = this.actions$.pipe(ofType(ContentListManagementEvents.listsLoadedFailure), take(1));
 
         return from(listCategories).pipe(
           concatMap((category) => {
@@ -330,16 +346,23 @@ export class SchedulesEffects {
               map((assemblies) =>
                 SchedulesActions.loadSchedulesSuccess({
                   schedules: loadedListsWithCategory
-                    .map(({ list, category }) => ({
-                      id: list.id,
-                      drawingId: '',
-                      listCategories: category,
-                      designations: assemblies
-                        .filter((assembly) => assembly.listId === list.id && !!assembly.key)
-                        .map((assembly) => ({ id: assembly.id, key: assembly.key, description: assembly.description })),
-                      name: list.description,
-                      category: assemblies.find((assembly) => assembly.listId === list.id)?.scheduleCategory || '',
-                    } as AISchedule))
+                    .map(
+                      ({ list, category }) =>
+                        ({
+                          id: list.id,
+                          drawingId: '',
+                          listCategories: category,
+                          designations: assemblies
+                            .filter((assembly) => assembly.listId === list.id && !!assembly.key)
+                            .map((assembly) => ({
+                              id: assembly.id,
+                              key: assembly.key,
+                              description: assembly.description,
+                            })),
+                          name: list.description,
+                          category: assemblies.find((assembly) => assembly.listId === list.id)?.scheduleCategory || '',
+                        }) as AISchedule
+                    )
                     .filter((schedule) => schedule.designations.length > 0),
                 })
               ),
@@ -400,7 +423,7 @@ export class SchedulesEffects {
     schedule.designations = schedule.designations.map((d) => {
       return {
         ...d,
-        key: d.id
+        key: d.id,
       };
     });
     return schedule;

@@ -8,7 +8,11 @@ import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { featureScopeFactory } from '../../../transloco.scope';
 import { ProjectEditorBasicsComponent } from '../project-editor-basics/project-editor-basics.component';
 import { ProjectEditorIntegrationsComponent } from '../project-editor-integrations/project-editor-integrations.component';
-import { ProjectEditorMenuComponent, ProjectEditorTab, ProjectEditorTabId } from '../project-editor-menu/project-editor-menu.component';
+import {
+  ProjectEditorMenuComponent,
+  ProjectEditorTab,
+  ProjectEditorTabId,
+} from '../project-editor-menu/project-editor-menu.component';
 import { ProjectEditorSiteAddressComponent } from '../project-editor-site-address/project-editor-site-address.component';
 import { ProjectEditorTagsComponent } from '../project-editor-tags/project-editor-tags.component';
 import { buildReturnUrlLink, getReturnUrlParam } from '../../../return-url.helper';
@@ -80,7 +84,14 @@ export class ProjectEditorComponent {
 
   readonly canSave = computed(() => {
     const validity = this.tabValidity();
-    return !!this.projectId() && !this.loading() && validity.basics && validity.siteAddress && validity.integrations && validity.tags;
+    return (
+      !!this.projectId() &&
+      !this.loading() &&
+      validity.basics &&
+      validity.siteAddress &&
+      validity.integrations &&
+      validity.tags
+    );
   });
 
   readonly canDelete = computed(() => {
@@ -148,36 +159,30 @@ export class ProjectEditorComponent {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((error) => this.error.set(error ?? null));
 
-    this.projectsFacade.selectedProject$
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((project) => {
-        const currentId = this.projectId();
-        if (!project || !currentId || project.id !== currentId) {
-          return;
-        }
-        this.project.set(project);
-        this.draft.set({ ...project });
-      });
+    this.projectsFacade.selectedProject$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((project) => {
+      const currentId = this.projectId();
+      if (!project || !currentId || project.id !== currentId) {
+        return;
+      }
+      this.project.set(project);
+      this.draft.set({ ...project });
+    });
 
-    this.projectsFacade.updateProjectSuccess$
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((action) => {
-        const updated = action?.project;
-        if (!updated || updated.id !== this.projectId()) {
-          return;
-        }
-        this.project.set(updated);
-        this.draft.set({ ...updated });
-      });
+    this.projectsFacade.updateProjectSuccess$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((action) => {
+      const updated = action?.project;
+      if (!updated || updated.id !== this.projectId()) {
+        return;
+      }
+      this.project.set(updated);
+      this.draft.set({ ...updated });
+    });
 
-    this.projectsFacade.deleteProjectSuccess$
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((action) => {
-        if (!action?.id || action.id !== this.projectId()) {
-          return;
-        }
-        this.router.navigate(['/projects']);
-      });
+    this.projectsFacade.deleteProjectSuccess$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((action) => {
+      if (!action?.id || action.id !== this.projectId()) {
+        return;
+      }
+      this.router.navigate(['/projects']);
+    });
   }
 
   onTabChange(tabId: ProjectEditorTabId): void {
@@ -250,7 +255,6 @@ export class ProjectEditorComponent {
   }
 
   private buildUpdateRequest(_base: Project | null, draft: Partial<Project>): UpdateProjectRequest {
-
     const payload = {
       description: draft.description ?? null,
       name: draft.name ?? null,
@@ -295,10 +299,9 @@ export class ProjectEditorComponent {
       return null;
     }
 
-    const year = parsed.getFullYear();
-    const month = String(parsed.getMonth() + 1).padStart(2, '0');
-    const day = String(parsed.getDate()).padStart(2, '0');
+    const year = parsed.getUTCFullYear();
+    const month = String(parsed.getUTCMonth() + 1).padStart(2, '0');
+    const day = String(parsed.getUTCDate()).padStart(2, '0');
     return `${year}-${month}-${day}`;
   }
-
 }

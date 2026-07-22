@@ -9,9 +9,9 @@ import { GlobalConstants } from '../constants/global-constants';
 
 describe('PlaceCouplingReceiveController', () => {
   let controller: PlaceCouplingReceiveController;
-  let localStorage: LocalStorageService = <LocalStorageService><unknown>{
+  let localStorage: LocalStorageService = <LocalStorageService>(<unknown>{
     updateStorage: jest.fn(),
-  };
+  });
 
   beforeEach(() => {
     controller = new PlaceCouplingReceiveController(localStorage);

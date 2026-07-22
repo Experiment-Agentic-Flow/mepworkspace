@@ -1,4 +1,4 @@
-import { computed, inject, Injectable, signal } from '@angular/core';
+import { computed, inject, Injectable, Signal, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NOT_SET_SCALE_ID, Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingCommands, DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
@@ -71,6 +71,7 @@ import {
   updateDrawingOverlay,
 } from './drawings.actions';
 import { drawingsQuery } from './drawings.selectors';
+import { FeatureFlags } from '../../../../drawings-flags';
 
 export enum AddDrawingsMode {
   UploadDrawings,
@@ -114,6 +115,10 @@ export class DrawingsFacade {
   private readonly extractTitleBlock = this.sharedGraphicalTakeoffFeatures.aiRename;
   private readonly optOutExtractTitleBlock = this.featureFlagsApi.getFlagStatus(
     'TruEst_LC_2DCanvas_ExtractDrawingTitleBlockInfo_OptOut'
+  );
+
+  private readonly runClassifyDrawing: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.TruEst_LC_2DCanvas_DrawingClassification
   );
 
   readonly runTitleBlockExtraction = computed(() => {
@@ -275,6 +280,7 @@ export class DrawingsFacade {
         autoRenamePrefix: options.autoRenameDrawings ? options.autoRenamePrefix : undefined,
         autoRenameSuffix: options.autoRenameDrawings ? options.autoRenameSuffix : undefined,
         storeFileTextData: options.storeFileTextData,
+        runClassifyDrawing: this.runClassifyDrawing(),
       });
     });
   }

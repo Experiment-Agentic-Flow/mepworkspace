@@ -30,43 +30,44 @@ export class BulkEditFilterProviderService {
    * In the constructor, we check if the 'waitForFilter' query parameter is set to true. If it is, we set the waitForFilter flag to true, call the bulkEditFacade to indicate that we are waiting for the filter, and subscribe to the filter provider to listen for incoming filter data.
    * If the 'waitForFilter' query parameter is not set or is false, the service will not wait for a filter and the requestFilter method will not send a message or subscribe to incoming messages.
    * This allows for flexibility in how the bulk edit feature can be used, depending on whether a filter needs to be provided by an external source or not.
-  */
+   */
   constructor() {
     this.route.queryParams.subscribe((params) => {
-      if (params['waitForFilter'] === 'true') {
-        this.shouldWaitForFilter = true;
-        this.bulkEditFacade.waitForFilter();
-        this.subscribeToFilterProvider();
-      } else {
-        this.shouldWaitForFilter = false; // Refresh the flag in case the query params change
-      }
-    });    
+      this.shouldWaitForFilter = params['waitForFilter'] === 'true';
+    });
   }
 
   /**
-   * Method to request the filter from the provider. 
+   * Method to request the filter from the provider.
    * @param discriminator An optional discriminator can be passed to request a specific filter, this can be used when there are multiple filters that can be provided and the provider needs to know which one to send back. If not needed, it can be ignored and the provider will send back the default filter.
-   * @returns 
+   * @returns
    */
   requestFilter(discriminator: string) {
-    if(!this.shouldWaitForFilter) { return; }
+    if (!this.shouldWaitForFilter) {
+      return;
+    }
+    // Reset the behavior subject for a new session(this.navigationService.shouldLoadFresh() in bulkedit-protectivedevice.component.ts signifies a new session)
+    this.filterBehaviorSubject.next(undefined);
     this.bulkEditFacade.waitForFilter();
+    this.subscribeToFilterProvider();
     this.webViewService.postMessage({ type: 'getfilter', data: discriminator });
   }
 
   /**
    * Method to get the filter from the calling application.
-   * @returns 
+   * @returns
    */
   subscribeToFilterProvider() {
-    if(!this.shouldWaitForFilter) { return; }
+    if (!this.shouldWaitForFilter) {
+      return;
+    }
     this.webViewSubscription?.unsubscribe();
     this.webViewSubscription = this.webViewService.webViewMessage.subscribe((message) => {
       if (message.type.toLowerCase() !== 'providefilter') {
         return;
       }
       this.bulkEditFacade.waitForFilterCompleted();
-      this.filterBehaviorSubject.next(message.data); 
+      this.filterBehaviorSubject.next(message.data);
     });
   }
 }

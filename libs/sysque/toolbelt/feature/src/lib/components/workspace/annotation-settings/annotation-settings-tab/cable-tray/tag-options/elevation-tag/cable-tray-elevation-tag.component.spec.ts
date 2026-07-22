@@ -20,11 +20,21 @@ import { MockComponent } from 'ng-mocks';
 describe('CableTrayElevationTagComponent', () => {
   let component: CableTrayElevationTagComponent;
   let fixture: ComponentFixture<CableTrayElevationTagComponent>;
-  let xmlAnnotation = new Annotation(GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.ELEVATION_ANNOTATION_NAME, '2022');
-  let cableTrayElevationDataSelection = new Annotation(GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.ELEVATION_ANNOTATION_NAME, '2022');
+  let xmlAnnotation = new Annotation(
+    GlobalConstants.CABLE_TRAY_TAB_NAME,
+    GlobalConstants.ELEVATION_ANNOTATION_NAME,
+    '2022'
+  );
+  let cableTrayElevationDataSelection = new Annotation(
+    GlobalConstants.CABLE_TRAY_TAB_NAME,
+    GlobalConstants.ELEVATION_ANNOTATION_NAME,
+    '2022'
+  );
 
   const mockAnnotationSettingsFacade = {
-    getRevitInformationFromStore : jest.fn().mockReturnValue(of({ revitDisplayUnit: DisplayUnit.Metric, revitVersion: '2022'})),
+    getRevitInformationFromStore: jest
+      .fn()
+      .mockReturnValue(of({ revitDisplayUnit: DisplayUnit.Metric, revitVersion: '2022' })),
     getTagDataFromLocalStorageByTagName: jest.fn().mockReturnValue(cableTrayElevationDataSelection),
     getOccurrencePropertyByName: jest.fn().mockReturnValue(true),
     getPropertiesPropertyByName: jest.fn().mockReturnValue(true),
@@ -51,12 +61,12 @@ describe('CableTrayElevationTagComponent', () => {
         MockComponent(SysqueNumberBoxOptionsLineComponent),
         MockComponent(SysqueRadioButtonOptionsLineComponent),
         MockComponent(SysqueCheckboxOptionsLineComponent),
-        MockComponent(SysqueLocationOptionsLineComponent)],
-      imports: [
-        CommonModule
+        MockComponent(SysqueLocationOptionsLineComponent),
       ],
-      providers: [{ provide: ANNOTATION_SETTINGS_FACADE_TOKEN, useValue: mockAnnotationSettingsFacade },
-        provideZoneChangeDetection()
+      imports: [CommonModule],
+      providers: [
+        { provide: ANNOTATION_SETTINGS_FACADE_TOKEN, useValue: mockAnnotationSettingsFacade },
+        provideZoneChangeDetection(),
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
@@ -79,7 +89,7 @@ describe('CableTrayElevationTagComponent', () => {
   });
 
   it('should have a value location placeholder', () => {
-    expect(component.locationPlaceholder).toBe("");
+    expect(component.locationPlaceholder).toBe('');
   });
 
   it('should have a value occurrence label', () => {
@@ -113,7 +123,7 @@ describe('CableTrayElevationTagComponent', () => {
   it('should have a value offsetItems', () => {
     expect(component.offsetItems).toEqual([
       { label: GlobalConstants.X_OFFSET, value: 0, isMetric: true },
-      { label: GlobalConstants.Y_OFFSET, value: 0, isMetric: true }
+      { label: GlobalConstants.Y_OFFSET, value: 0, isMetric: true },
     ]);
   });
 
@@ -133,9 +143,7 @@ describe('CableTrayElevationTagComponent', () => {
   });
 
   it('should have a value ignoreStraightsItems', () => {
-    expect(component.ignoreStraightsItems).toEqual([
-      { label: '', value: 0, isMetric: true, minValue: 0 }
-    ]);
+    expect(component.ignoreStraightsItems).toEqual([{ label: '', value: 0, isMetric: true, minValue: 0 }]);
   });
 
   it('should have a value cableTrayElevationDataSelection', () => {
@@ -237,7 +245,7 @@ describe('CableTrayElevationTagComponent', () => {
     jest.spyOn(mockAnnotationSettingsFacade, 'setOffsetValueToStorage');
 
     // Act
-    component.onOffsetValueChanged({label:'test', value:1});
+    component.onOffsetValueChanged({ label: 'test', value: 1 });
 
     // Assert
     expect(mockAnnotationSettingsFacade.setOffsetValueToStorage).toHaveBeenCalled();
@@ -270,7 +278,7 @@ describe('CableTrayElevationTagComponent', () => {
     jest.spyOn(mockAnnotationSettingsFacade, 'setIgnoreStraightsValueToStorage');
 
     // Act
-    component.onIgnoreStraightValueChanged({label:'test', value:1});
+    component.onIgnoreStraightValueChanged({ label: 'test', value: 1 });
 
     // Assert
     expect(mockAnnotationSettingsFacade.setIgnoreStraightsValueToStorage).toHaveBeenCalled();

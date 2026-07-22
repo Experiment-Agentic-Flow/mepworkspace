@@ -1,7 +1,13 @@
 <div class="license-block">
   <div class="license-block-title">{{ title }}</div>
   <div class="license-block-counter">
-    <dx-button icon="/assets/images/icons/minus.svg" class="btn btn-counter" text="" type="outline" (click)="onMinus()"></dx-button>
+    <dx-button
+      icon="/assets/images/icons/minus.svg"
+      class="btn btn-counter"
+      text=""
+      type="outline"
+      (click)="onMinus()"
+    ></dx-button>
     <input
       [formControl]="formControl"
       class="count-input"
@@ -9,7 +15,12 @@
       [name]="controlName"
       mepIntegerOnly
     />
-    <dx-button icon="/assets/images/icons/plus.svg" class="btn btn-counter" text="" type="outline" (click)="onPlus()"></dx-button>
+    <dx-button
+      icon="/assets/images/icons/plus.svg"
+      class="btn btn-counter"
+      text=""
+      type="outline"
+      (click)="onPlus()"
+    ></dx-button>
   </div>
 </div>
-

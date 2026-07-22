@@ -18,7 +18,10 @@ export class UploadsService {
   }
 
   uploadResult(fileNames: string[], isTrainingData: boolean): Observable<{ uploadUrls: string[] }> {
-    return this.httpClient.post<{ uploadUrls: string[] }>(`${this.baseUri}/resultUploads`, { fileNames, isTrainingData });
+    return this.httpClient.post<{ uploadUrls: string[] }>(`${this.baseUri}/resultUploads`, {
+      fileNames,
+      isTrainingData,
+    });
   }
 
   getFileUploads(pageSize: number, pageNumber: number): Observable<HttpResponse<PaginatedFileUploads>> {
@@ -47,7 +50,6 @@ export class UploadsService {
       if (!response.ok) throw new Error('Upload failed');
     });
   }
-
 
   async uploadMultipleFilesToBlob(files: File[], sasUrls: string[]): Promise<void> {
     if (files.length !== sasUrls.length) {
@@ -91,8 +93,10 @@ export class UploadsService {
     return this.httpClient.post<void>(`${this.baseUri}/resultUploads/Cancel`, { resultUploadId });
   }
 
-  generateAnalyticsReport(resultUploadIds: string[]): Observable<{downloadUrl: string}> {
-    return this.httpClient.post<{downloadUrl: string}>(`${this.baseUri}/resultUploads/TrendReport`, { resultUploadIds });
+  generateAnalyticsReport(resultUploadIds: string[]): Observable<{ downloadUrl: string }> {
+    return this.httpClient.post<{ downloadUrl: string }>(`${this.baseUri}/resultUploads/TrendReport`, {
+      resultUploadIds,
+    });
   }
 
   deleteFromTrainingData(reportId: number): Observable<void> {

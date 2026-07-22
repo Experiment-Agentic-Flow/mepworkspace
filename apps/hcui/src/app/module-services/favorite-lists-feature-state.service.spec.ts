@@ -12,9 +12,7 @@ import {
 } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
 import { TopazAssembliesSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/feature';
 import { TopazAssembliesProvider } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/model';
-import {
-  ComponentSearchConfigFactory
-} from '@hcworkspace/shared/estimating/content-provider/topaz-component/feature';
+import { ComponentSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/topaz-component/feature';
 import { TopazComponentProvider } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
 import { TrimbleLibrarySearchAdapter } from '@hcworkspace/shared/estimating/content-provider/trimble-library/data-access';
 import {
@@ -72,7 +70,7 @@ describe('FavoriteListsFeatureStateService', () => {
     workbenchAssembliesSearchConfigFactory = MockService(WorkbenchAssembliesSearchConfigFactory);
     applicationSettingsApi = MockService(ApplicationSettingsApi, {
       region: signal<Region>('UK'),
-      applicationSettings$: of({ } as ApplicationSettings),
+      applicationSettings$: of({} as ApplicationSettings),
     });
     trimbleLibraryComponentSearchConfigFactory = MockService(TrimbleLibrarySearchConfigFactory, {
       getSearchConfig: () => of(trimbleLibrarySearchConfig),
@@ -151,27 +149,27 @@ describe('FavoriteListsFeatureStateService', () => {
 
       featureFlagsApi.isUkLicenseFlag$ = new BehaviorSubject(true);
 
-      jest.spyOn(trimbleLibraryComponentSearchConfigFactory, 'getSearchConfig')
-      .mockImplementation((provider, laborUnits, region) => {
-        if (provider === TopazComponentProvider.UK && laborUnits === LaborUnits.TrimbleLabor && region === 'UK') {
-          return of(trimbleLibrarySearchConfig);
-        }
-        return of(null);
-      });
+      jest
+        .spyOn(trimbleLibraryComponentSearchConfigFactory, 'getSearchConfig')
+        .mockImplementation((provider, laborUnits, region) => {
+          if (provider === TopazComponentProvider.UK && laborUnits === LaborUnits.TrimbleLabor && region === 'UK') {
+            return of(trimbleLibrarySearchConfig);
+          }
+          return of(null);
+        });
 
-    jest.spyOn(topazAssembliesSearchConfigFactory, 'getSearchConfig')
-      .mockImplementation((provider) => {
+      jest.spyOn(topazAssembliesSearchConfigFactory, 'getSearchConfig').mockImplementation((provider) => {
         if (provider === TopazAssembliesProvider.UK) {
           return of(assembliesConfig);
         }
         return of(null);
       });
 
-    jest.spyOn(workbenchAssembliesSearchConfigFactory, 'getSearchConfig')
-      .mockImplementation(() => of(workbenchAssembliesConfig));
+      jest
+        .spyOn(workbenchAssembliesSearchConfigFactory, 'getSearchConfig')
+        .mockImplementation(() => of(workbenchAssembliesConfig));
 
-    jest.spyOn(itemLibrarySearchConfigFactory, 'getSearchConfig')
-      .mockImplementation((region) => {
+      jest.spyOn(itemLibrarySearchConfigFactory, 'getSearchConfig').mockImplementation((region) => {
         if (region === 'UK') {
           return of(itemLibraryConfig);
         }
@@ -196,7 +194,8 @@ describe('FavoriteListsFeatureStateService', () => {
       featureFlagsApi.isUkLicenseFlag$ = new BehaviorSubject(false);
       jest.spyOn(applicationSettingsApi, 'region').mockReturnValue('US');
 
-      jest.spyOn(trimbleLibraryComponentSearchConfigFactory, 'getSearchConfig')
+      jest
+        .spyOn(trimbleLibraryComponentSearchConfigFactory, 'getSearchConfig')
         .mockImplementation((provider, laborUnits, region) => {
           if (provider === TopazComponentProvider.NA && laborUnits === LaborUnits.TrimbleLabor && region === 'US') {
             return of(trimbleLibrarySearchConfig);
@@ -204,24 +203,23 @@ describe('FavoriteListsFeatureStateService', () => {
           return of(null);
         });
 
-      jest.spyOn(topazAssembliesSearchConfigFactory, 'getSearchConfig')
-        .mockImplementation((provider) => {
-          if (provider === TopazAssembliesProvider.NA) {
-            return of(assembliesConfig);
-          }
-          return of(null);
-        });
+      jest.spyOn(topazAssembliesSearchConfigFactory, 'getSearchConfig').mockImplementation((provider) => {
+        if (provider === TopazAssembliesProvider.NA) {
+          return of(assembliesConfig);
+        }
+        return of(null);
+      });
 
-      jest.spyOn(workbenchAssembliesSearchConfigFactory, 'getSearchConfig')
+      jest
+        .spyOn(workbenchAssembliesSearchConfigFactory, 'getSearchConfig')
         .mockImplementation(() => of(workbenchAssembliesConfig));
 
-      jest.spyOn(itemLibrarySearchConfigFactory, 'getSearchConfig')
-        .mockImplementation((region) => {
-          if (region === 'US') {
-            return of(itemLibraryConfig);
-          }
-          return of(null);
-        });
+      jest.spyOn(itemLibrarySearchConfigFactory, 'getSearchConfig').mockImplementation((region) => {
+        if (region === 'US') {
+          return of(itemLibraryConfig);
+        }
+        return of(null);
+      });
       let actualConfigs: ContentSearchProviderConfig[];
       subject.getSearchConfigs().subscribe((result) => (actualConfigs = result));
 
@@ -239,27 +237,27 @@ describe('FavoriteListsFeatureStateService', () => {
 
       jest.spyOn(applicationSettingsApi, 'region').mockReturnValue('US');
 
-    jest.spyOn(trimbleLibraryComponentSearchConfigFactory, 'getSearchConfig')
-      .mockImplementation((provider, laborUnits, region) => {
-        if (provider === TopazComponentProvider.NA && laborUnits === LaborUnits.TrimbleLabor && region === 'US') {
-          return of(trimbleLibrarySearchConfig);
-        }
-        return of(null);
-      });
+      jest
+        .spyOn(trimbleLibraryComponentSearchConfigFactory, 'getSearchConfig')
+        .mockImplementation((provider, laborUnits, region) => {
+          if (provider === TopazComponentProvider.NA && laborUnits === LaborUnits.TrimbleLabor && region === 'US') {
+            return of(trimbleLibrarySearchConfig);
+          }
+          return of(null);
+        });
 
-    jest.spyOn(topazAssembliesSearchConfigFactory, 'getSearchConfig')
-      .mockImplementation((provider) => {
+      jest.spyOn(topazAssembliesSearchConfigFactory, 'getSearchConfig').mockImplementation((provider) => {
         if (provider === TopazAssembliesProvider.NA) {
           return of(assembliesConfig);
         }
         return of(null);
       });
 
-    jest.spyOn(workbenchAssembliesSearchConfigFactory, 'getSearchConfig')
-      .mockImplementation(() => of(workbenchAssembliesConfig));
+      jest
+        .spyOn(workbenchAssembliesSearchConfigFactory, 'getSearchConfig')
+        .mockImplementation(() => of(workbenchAssembliesConfig));
 
-    jest.spyOn(itemLibrarySearchConfigFactory, 'getSearchConfig')
-      .mockImplementation((region) => {
+      jest.spyOn(itemLibrarySearchConfigFactory, 'getSearchConfig').mockImplementation((region) => {
         if (region === 'US') {
           return of(itemLibraryConfig);
         }

@@ -1,14 +1,14 @@
 <div class="grouping-container">
-    <mep-cable-parallel-cables-ui></mep-cable-parallel-cables-ui>
-    <mep-cable-grouped-cables></mep-cable-grouped-cables>
-    <div>
-        <mep-cable-arrangement-ui style="width: 568px;"></mep-cable-arrangement-ui>
-        <mep-cable-support-ui style="width: 596px ;"></mep-cable-support-ui>
-        <mep-cable-grouped-spacing></mep-cable-grouped-spacing>
-        
-        @let groupedNoInGroup = (groupedNoInGroup$ | async) ?? null;
-        @if ((groupedNoInGroup != null) && (groupedNoInGroup > 1)) {
-            <mep-cable-grouped-derating></mep-cable-grouped-derating>
-        }
-    </div>
+  <mep-cable-parallel-cables-ui></mep-cable-parallel-cables-ui>
+  <mep-cable-grouped-cables></mep-cable-grouped-cables>
+  <div>
+    <mep-cable-arrangement-ui style="width: 568px"></mep-cable-arrangement-ui>
+    <mep-cable-support-ui style="width: 596px"></mep-cable-support-ui>
+    <mep-cable-grouped-spacing></mep-cable-grouped-spacing>
+
+    @let groupedNoInGroup = (groupedNoInGroup$ | async) ?? null;
+    @if (groupedNoInGroup != null && groupedNoInGroup > 1) {
+      <mep-cable-grouped-derating></mep-cable-grouped-derating>
+    }
+  </div>
 </div>

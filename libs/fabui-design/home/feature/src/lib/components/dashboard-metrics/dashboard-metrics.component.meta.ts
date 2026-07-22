@@ -4,7 +4,8 @@ export const meta: ComponentMeta = {
   name: 'Dashboard Metrics',
   domain: 'home',
   pattern: 'dashboard',
-  intent: 'Display four key Work Package metric cards (Due This Week, On Hold, Overdue, Not Released) as clickable navigation shortcuts',
+  intent:
+    'Display four key Work Package metric cards (Due This Week, On Hold, Overdue, Not Released) as clickable navigation shortcuts',
   personas: ['Project Manager', 'Workshop Superintendent'],
   states: ['populated', 'zero-values'],
   primaryAction: undefined,
@@ -12,11 +13,8 @@ export const meta: ComponentMeta = {
   accessibility: [
     'Metric cards must be keyboard-navigable',
     'Each card must announce its label and value',
-    'Cards must have role="button" or be actual buttons for click handling'
+    'Cards must have role="button" or be actual buttons for click handling',
   ],
-  analytics: [
-    'dashboard_metric_clicked',
-    'dashboard_metrics_viewed'
-  ],
-  relatedScenarios: []
+  analytics: ['dashboard_metric_clicked', 'dashboard_metrics_viewed'],
+  relatedScenarios: [],
 };

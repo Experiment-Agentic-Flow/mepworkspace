@@ -19,22 +19,23 @@ class MockDotNetRequestMessageService {
 describe('AppComponent', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule.forRoot({
+      imports: [
+        TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        TranslocoLocaleModule
+        TranslocoLocaleModule,
       ],
       declarations: [AppComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
         { provide: DotNetRequestMessageService, useClass: MockDotNetRequestMessageService },
-        provideZoneChangeDetection()
-      ]
-      }).compileComponents();
+        provideZoneChangeDetection(),
+      ],
+    }).compileComponents();
   }));
 
   it('should create the app', () => {
@@ -75,7 +76,7 @@ describe('AppComponent', () => {
     fixture.componentInstance.getUILanguage().subscribe((res) => {
       expect(messageHandlerSpy).toHaveBeenCalled();
       expect(res).toEqual('en');
-    })
+    });
   });
 
   it('should send GetUILanguage request and return nl if nl-nl', () => {
@@ -85,7 +86,7 @@ describe('AppComponent', () => {
     fixture.componentInstance.getUILanguage().subscribe((res) => {
       expect(messageHandlerSpy).toHaveBeenCalled();
       expect(res).toEqual('nl');
-    })
+    });
   });
 
   it('should send GetUILanguage request and return de if de-de', () => {
@@ -95,7 +96,7 @@ describe('AppComponent', () => {
     fixture.componentInstance.getUILanguage().subscribe((res) => {
       expect(messageHandlerSpy).toHaveBeenCalled();
       expect(res).toEqual('de');
-    })
+    });
   });
 
   it('should send GetUILanguage request and return de if fr-fr', () => {
@@ -105,7 +106,7 @@ describe('AppComponent', () => {
     fixture.componentInstance.getUILanguage().subscribe((res) => {
       expect(messageHandlerSpy).toHaveBeenCalled();
       expect(res).toEqual('fr');
-    })
+    });
   });
 
   it('should send GetUILanguage request and return ro if ro-ro', () => {
@@ -115,6 +116,6 @@ describe('AppComponent', () => {
     fixture.componentInstance.getUILanguage().subscribe((res) => {
       expect(messageHandlerSpy).toHaveBeenCalled();
       expect(res).toEqual('ro');
-    })
+    });
   });
 });

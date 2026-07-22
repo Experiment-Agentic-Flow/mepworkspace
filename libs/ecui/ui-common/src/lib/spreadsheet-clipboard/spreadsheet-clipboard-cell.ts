@@ -25,7 +25,7 @@ export class SpreadsheetClipboardCell {
   // this is for placing data on the OS clipboard as text
   textValue: string;
 
-  constructor(rowIndex : number, columnIndex : number) {
+  constructor(rowIndex: number, columnIndex: number) {
     this.rowIndex = rowIndex;
     this.columnIndex = columnIndex;
   }

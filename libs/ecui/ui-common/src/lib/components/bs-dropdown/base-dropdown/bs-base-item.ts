@@ -31,7 +31,7 @@ export class BsBaseItem {
       const type = typeof first;
 
       if (type === 'string' || type === 'number' || first instanceof Date) {
-        itemsSource.forEach(item => items.push(BsBaseItem.createItem(itemCreator, item, item)));
+        itemsSource.forEach((item) => items.push(BsBaseItem.createItem(itemCreator, item, item)));
         return items;
       }
 
@@ -39,13 +39,13 @@ export class BsBaseItem {
         throw 'textPath and keyPath are required';
       }
 
-      if (!FieldUtils.hasOwnPropertyOrGetter(first, textPath) || ! FieldUtils.hasOwnPropertyOrGetter(first, keyPath)) {
+      if (!FieldUtils.hasOwnPropertyOrGetter(first, textPath) || !FieldUtils.hasOwnPropertyOrGetter(first, keyPath)) {
         throw `Properties or getters were not found for ${textPath} and ${keyPath}`;
       }
 
       if (textPath && keyPath) {
         // Object must have textPath and keyPath
-        itemsSource.forEach(item => items.push(BsBaseItem.createItem(itemCreator, item[textPath], item[keyPath])));
+        itemsSource.forEach((item) => items.push(BsBaseItem.createItem(itemCreator, item[textPath], item[keyPath])));
       }
     }
 

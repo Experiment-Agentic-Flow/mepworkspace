@@ -21,9 +21,7 @@ describe('DataLoadErrorComponentComponent', () => {
         }),
         DataLoadErrorComponent,
       ],
-      providers: [{ provide: TRANSLOCO_SCOPE, useValue: 'errorTemplates' },
-        provideZoneChangeDetection()
-      ],
+      providers: [{ provide: TRANSLOCO_SCOPE, useValue: 'errorTemplates' }, provideZoneChangeDetection()],
     }).compileComponents();
   });
 

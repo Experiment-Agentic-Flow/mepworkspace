@@ -1,23 +1,22 @@
 import { Injectable } from '@angular/core';
 import { FormulaDto, Formula, FormulaMetaData } from '@hcworkspace/ecui/shared/formulas/model';
 import { Observable, Subject, of } from 'rxjs';
-import { map, first} from 'rxjs/operators';
+import { map, first } from 'rxjs/operators';
 import { FormulaService } from './formula.service';
 import { FieldUtils, RepositoryById } from '@hcworkspace/ecui/utils-common';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class FormulaRepository {
   private _repository: RepositoryById<Formula>;
   private _getFormulaSubject: Subject<Formula>;
 
-  constructor(private _formulaService: FormulaService) {
-  }
+  constructor(private _formulaService: FormulaService) {}
 
   get repositoryCount(): number {
-    return (this._repository ? this._repository.length : 0);
+    return this._repository ? this._repository.length : 0;
   }
 
   reset(): void {
@@ -33,7 +32,7 @@ export class FormulaRepository {
     const loadAndCopyToRepository = map((dtos: FormulaDto[]) => {
       const repository = new RepositoryById<Formula>();
       const formulas: Formula[] = [];
-      dtos.forEach(dto => {
+      dtos.forEach((dto) => {
         if (!dto.formulaMetaData) {
           FormulaMetaData.generateMetaData(dto, undefined, []);
         }
@@ -63,10 +62,10 @@ export class FormulaRepository {
 
     this._getFormulaSubject = new Subject<Formula>();
 
-    this.getFormulas().subscribe(formulas => {
+    this.getFormulas().subscribe((formulas) => {
       //formulas.forEach(formula => { if (!formula.formulaMetaData) FormulaRepository.generateMetaData(formula); });
 
-      const found = formulas.find(f => f.id === id);
+      const found = formulas.find((f) => f.id === id);
       this._getFormulaSubject.next(found);
     });
 
@@ -85,16 +84,18 @@ export class FormulaRepository {
       formulaDto = formula;
     }
 
-    return this._formulaService.add(formulaDto).pipe(map(f => {
-      if (!(formula instanceof Formula)) {
-        formula = Formula.fromDto(formulaDto);
-      } else {
-        formula.id = f.id;
-      }
+    return this._formulaService.add(formulaDto).pipe(
+      map((f) => {
+        if (!(formula instanceof Formula)) {
+          formula = Formula.fromDto(formulaDto);
+        } else {
+          formula.id = f.id;
+        }
 
-      this._repository.add(formula as Formula);
-      return f;
-    }));
+        this._repository.add(formula as Formula);
+        return f;
+      })
+    );
   }
 
   restore(formulaID: string): Observable<FormulaDto> {
@@ -114,7 +115,7 @@ export class FormulaRepository {
     if (this._repository) {
       const formula = this._repository.getById(id);
       if (formula) {
-        patch.items.forEach(item => FieldUtils.applyJsonPatch(formula, item));
+        patch.items.forEach((item) => FieldUtils.applyJsonPatch(formula, item));
       }
     }
 

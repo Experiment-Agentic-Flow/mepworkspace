@@ -5,7 +5,11 @@ import { Observable } from 'rxjs/internal/Observable';
 import { TranslocoDirective } from '@jsverse/transloco';
 
 import * as CommonConstants from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
-import { isNumberValid, numberValidationErrorShort, validateNumberModel } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
+import {
+  isNumberValid,
+  numberValidationErrorShort,
+  validateNumberModel,
+} from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { DistributionBoardFacade } from 'libs/electricaldomain/distributionboard/data-access/src/lib/+state/distributionboard.facade';
 import { Circuit } from 'libs/electricaldomain/distributionboard/data-access/src/lib/+state/distributionboard.models';
@@ -14,10 +18,10 @@ import { ProtectivedeviceFacade } from 'libs/electricaldomain/protectivedevice/d
 import { ApplyStateService } from 'libs/electricaldomain/common/data-access/src/lib/services/apply-service';
 
 @Component({
-    selector: 'mep-db-noofways',
-    imports: [CommonModule, FormsModule, TranslocoDirective],
-    templateUrl: './distributionboard-noofways.component.html',
-    styleUrls: ['./distributionboard-noofways.component.scss']
+  selector: 'mep-db-noofways',
+  imports: [CommonModule, FormsModule, TranslocoDirective],
+  templateUrl: './distributionboard-noofways.component.html',
+  styleUrls: ['./distributionboard-noofways.component.scss'],
 })
 export class DistributionboardNoofwaysComponent {
   static validationGroup: string = CommonConstants.NoOfWays;
@@ -30,9 +34,12 @@ export class DistributionboardNoofwaysComponent {
   noOfWaysOptions$: Observable<NumberOptions | undefined>;
   circuits$: Observable<Circuit[] | undefined>;
   deviceByLocationId$: Observable<DeviceCombinationEntityByLocationId | undefined>;
-  
-  constructor(private distributionBoardFacade: DistributionBoardFacade, protectivedeviceFacade: ProtectivedeviceFacade, private applyService: ApplyStateService) {
 
+  constructor(
+    private distributionBoardFacade: DistributionBoardFacade,
+    protectivedeviceFacade: ProtectivedeviceFacade,
+    private applyService: ApplyStateService
+  ) {
     this.isInputEnabledSignal = distributionBoardFacade.isInputEnabledSignal;
 
     this.noOfWays$ = distributionBoardFacade.noOfWays$;
@@ -40,7 +47,6 @@ export class DistributionboardNoofwaysComponent {
 
     this.circuits$ = distributionBoardFacade.circuits$;
     this.deviceByLocationId$ = protectivedeviceFacade.getBulkCombinationOptionsResponse$;
-        
   }
 
   validateNoOfWaysModel = validateNumberModel;
@@ -50,12 +56,10 @@ export class DistributionboardNoofwaysComponent {
   }
 
   isNoOfWaysValid(noOfWays: number | null, numberOfWaysOptions: NumberOptions): boolean {
-
     return isNumberValid(noOfWays, numberOfWaysOptions, false);
   }
 
   onNoOfWaysEditing(model: NgModel, numberOfWaysOptions: NumberOptions): void {
-
     const isValid = this.isNoOfWaysValid(model.value, numberOfWaysOptions);
 
     this.distributionBoardFacade.updateDetailsValidationErrors(
@@ -66,14 +70,13 @@ export class DistributionboardNoofwaysComponent {
   }
 
   onNoOfWaysEditComplete(noOfWays: number | null, numberOfWaysOptions: NumberOptions): void {
-
     const isValid = this.isNoOfWaysValid(noOfWays, numberOfWaysOptions);
 
-    if(!isValid) { 
-      this.distributionBoardFacade.updateInvalidNoOfWays(noOfWays!); 
-      return; 
-    }  
-      
+    if (!isValid) {
+      this.distributionBoardFacade.updateInvalidNoOfWays(noOfWays!);
+      return;
+    }
+
     if (this.applyService.mouseOverApplyState) {
       this.applyService.applyAfterChangeState = true;
     }

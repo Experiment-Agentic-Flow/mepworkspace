@@ -437,7 +437,7 @@ export class ProjectSettingsComponent implements OnInit, OnDestroy {
       ...(source as unknown as Partial<Project>),
       trimbleConnectLinked: !!tcId,
       trimbleConnectProjectId: tcId,
-      trimbleConnectProjectName: source.trimbleConnect?.projectId ? source.name ?? undefined : undefined,
+      trimbleConnectProjectName: source.trimbleConnect?.projectId ? (source.name ?? undefined) : undefined,
     };
     return flat;
   }
@@ -482,7 +482,9 @@ export class ProjectSettingsComponent implements OnInit, OnDestroy {
 
   // Validation errors
   validationErrors = signal<Record<string, string>>({});
-  hasUnsavedChanges = computed(() => JSON.stringify(this._projectState()) !== JSON.stringify(this._originalProjectState()));
+  hasUnsavedChanges = computed(
+    () => JSON.stringify(this._projectState()) !== JSON.stringify(this._originalProjectState())
+  );
 
   // Delete project confirmation state
   showDeleteConfirmation = signal(false);

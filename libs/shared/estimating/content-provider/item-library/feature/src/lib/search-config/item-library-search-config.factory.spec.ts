@@ -24,16 +24,15 @@ describe('ItemLibrarySearchConfigFactory', () => {
   const expectedColumns = [{ dataField: 'column-a', caption: '' }];
   let featureFlagsApi: FeatureFlagsApi;
   let authenticateApi: AuthenticateApi;
-  let localStorage: {getItem: jest.Mock; setItem: jest.Mock};
+  let localStorage: { getItem: jest.Mock; setItem: jest.Mock };
 
-  
   featureFlagsApi = MockService(FeatureFlagsApi);
   featureFlagsApi.getFlagStatus = () => signal(false);
 
   authenticateApi = MockService(AuthenticateApi, {
     get userId() {
       return signal(null);
-    }
+    },
   });
 
   beforeEach(async () => {
@@ -42,12 +41,12 @@ describe('ItemLibrarySearchConfigFactory', () => {
       getItem: jest.fn().mockImplementation(() => {
         return JSON.stringify('favorite-lists-content-search-grid-user-state-user_123');
       }),
-      setItem: jest.fn()
+      setItem: jest.fn(),
     };
 
-     Object.defineProperty(window, 'localStorage', {
+    Object.defineProperty(window, 'localStorage', {
       value: localStorage,
-      writable: true
+      writable: true,
     });
     TestBed.configureTestingModule({
       imports: [
@@ -359,19 +358,21 @@ describe('ItemLibrarySearchConfigFactory', () => {
     });
   });
 
-   describe('stateStoring', () => {
+  describe('stateStoring', () => {
     it('should have state storing configured', () => {
       let searchConfig: ContentSearchProviderConfig;
       const subject = TestBed.inject(ItemLibrarySearchConfigFactory);
 
-      subject.getSearchConfig('NA' as Region).subscribe((result) => (
-        searchConfig = result
-      ));
+      subject.getSearchConfig('NA' as Region).subscribe((result) => (searchConfig = result));
 
       expect(searchConfig.components.resultsComponent.componentConfig.gridOptions.stateStoring.enabled).toBeTruthy();
       expect(searchConfig.components.resultsComponent.componentConfig.gridOptions.stateStoring.type).toBe('custom');
-      expect(searchConfig.components.resultsComponent.componentConfig.gridOptions.stateStoring.customSave).toBeDefined();
-      expect(searchConfig.components.resultsComponent.componentConfig.gridOptions.stateStoring.customLoad).toBeDefined();
+      expect(
+        searchConfig.components.resultsComponent.componentConfig.gridOptions.stateStoring.customSave
+      ).toBeDefined();
+      expect(
+        searchConfig.components.resultsComponent.componentConfig.gridOptions.stateStoring.customLoad
+      ).toBeDefined();
     });
 
     it('should load grid state from local storage', () => {
@@ -380,7 +381,7 @@ describe('ItemLibrarySearchConfigFactory', () => {
 
       const subject = TestBed.inject(ItemLibrarySearchConfigFactory);
       let searchConfig: ContentSearchProviderConfig;
-      
+
       subject.getSearchConfig('NA' as Region, LaborUnits.Labor2).subscribe((config) => (searchConfig = config));
 
       searchConfig.components.resultsComponent.componentConfig.gridOptions.stateStoring.customLoad();
@@ -394,9 +395,9 @@ describe('ItemLibrarySearchConfigFactory', () => {
 
       const subject = TestBed.inject(ItemLibrarySearchConfigFactory);
       let searchConfig: ContentSearchProviderConfig;
-      
-      subject.getSearchConfig('NA' as Region, LaborUnits.Labor2).subscribe((config) => (searchConfig = config));      
-      
+
+      subject.getSearchConfig('NA' as Region, LaborUnits.Labor2).subscribe((config) => (searchConfig = config));
+
       const gridState = { columns: [{ dataField: 'column1' }], selectedRowKeys: ['row1', 'row2'] };
 
       searchConfig.components.resultsComponent.componentConfig.gridOptions.stateStoring.customSave(gridState);
@@ -413,7 +414,7 @@ describe('ItemLibrarySearchConfigFactory', () => {
       const mockState = {
         columns: [{ dataField: 'column1' }],
         selectedRowKeys: ['row1'],
-        pageIndex: 2
+        pageIndex: 2,
       };
 
       localStorage.getItem.mockImplementation(() => {
@@ -422,13 +423,15 @@ describe('ItemLibrarySearchConfigFactory', () => {
 
       const subject = TestBed.inject(ItemLibrarySearchConfigFactory);
       let searchConfig: ContentSearchProviderConfig;
-      
+
       subject.getSearchConfig('NA' as Region, LaborUnits.Labor2).subscribe((config) => (searchConfig = config));
 
       const customLoadFn = searchConfig.components.resultsComponent.componentConfig.gridOptions.stateStoring.customLoad;
       const loadedState = customLoadFn() as any;
-      
-      expect(localStorage.getItem).toHaveBeenCalledWith('item-library-content-search-grid-laborUnit-Labor 2-user-state-user_123');
+
+      expect(localStorage.getItem).toHaveBeenCalledWith(
+        'item-library-content-search-grid-laborUnit-Labor 2-user-state-user_123'
+      );
       expect(loadedState).toBeDefined();
       expect(loadedState.columns).toBeDefined();
       expect(loadedState.selectedRowKeys).toBeDefined();
@@ -505,7 +508,8 @@ describe('ItemLibrarySearchConfigFactory', () => {
 
           subject.getSearchConfig().subscribe((config) => (searchConfig = config));
 
-          const loadedState = searchConfig.components.resultsComponent.componentConfig.gridOptions.stateStoring.customLoad() as any;
+          const loadedState =
+            searchConfig.components.resultsComponent.componentConfig.gridOptions.stateStoring.customLoad() as any;
 
           expect(loadedState.filterValues).toBeUndefined();
           expect(loadedState.filterPanel).toBeUndefined();
@@ -531,7 +535,8 @@ describe('ItemLibrarySearchConfigFactory', () => {
 
           subject.getSearchConfig().subscribe((config) => (searchConfig = config));
 
-          const loadedState = searchConfig.components.resultsComponent.componentConfig.gridOptions.stateStoring.customLoad() as any;
+          const loadedState =
+            searchConfig.components.resultsComponent.componentConfig.gridOptions.stateStoring.customLoad() as any;
 
           expect(loadedState.columns[0].filterValue).toBeUndefined();
           expect(loadedState.columns[0].filterValues).toBeUndefined();
@@ -553,7 +558,8 @@ describe('ItemLibrarySearchConfigFactory', () => {
 
           subject.getSearchConfig().subscribe((config) => (searchConfig = config));
 
-          const loadedState = searchConfig.components.resultsComponent.componentConfig.gridOptions.stateStoring.customLoad() as any;
+          const loadedState =
+            searchConfig.components.resultsComponent.componentConfig.gridOptions.stateStoring.customLoad() as any;
 
           expect(loadedState.pageSize).toBeUndefined();
         });

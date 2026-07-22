@@ -6,7 +6,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ConduitSettingsSpoolTagComponent } from './conduit-settings-spool-tag.component';
 import { GlobalConstants } from '../../../../../../../constants/global-constants';
 import { FormsModule } from '@angular/forms';
-import { ANNOTATION_SETTINGS_FACADE_TOKEN } from "../../../../../../../../../../data-access/src/lib/domain/facades-models/annotation-settings-facade-interface";
+import { ANNOTATION_SETTINGS_FACADE_TOKEN } from '../../../../../../../../../../data-access/src/lib/domain/facades-models/annotation-settings-facade-interface';
 import { Annotation, DisplayUnit } from '../../../../../../../models/annotation-settings';
 import { of } from 'rxjs';
 import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
@@ -20,11 +20,21 @@ import { MockComponent } from 'ng-mocks';
 describe('ConduitSettingsSpoolTagComponent', () => {
   let component: ConduitSettingsSpoolTagComponent;
   let fixture: ComponentFixture<ConduitSettingsSpoolTagComponent>;
-  let xmlAnnotation: Annotation = new Annotation(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME, GlobalConstants.SPOOL_ANNOTATION_NAME, '2022');
-  let conduitSettingsSpoolDataSelection = new Annotation(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME, GlobalConstants.SPOOL_ANNOTATION_NAME, '2022');
+  let xmlAnnotation: Annotation = new Annotation(
+    GlobalConstants.CONDUIT_SETTINGS_TAB_NAME,
+    GlobalConstants.SPOOL_ANNOTATION_NAME,
+    '2022'
+  );
+  let conduitSettingsSpoolDataSelection = new Annotation(
+    GlobalConstants.CONDUIT_SETTINGS_TAB_NAME,
+    GlobalConstants.SPOOL_ANNOTATION_NAME,
+    '2022'
+  );
 
   const mockAnnotationSettingsFacade = {
-    getRevitInformationFromStore : jest.fn().mockReturnValue(of({ revitDisplayUnit: DisplayUnit.Metric, revitVersion: '2022'})),
+    getRevitInformationFromStore: jest
+      .fn()
+      .mockReturnValue(of({ revitDisplayUnit: DisplayUnit.Metric, revitVersion: '2022' })),
     getTagDataFromLocalStorageByTagName: jest.fn().mockReturnValue(conduitSettingsSpoolDataSelection),
     getOccurrencePropertyByName: jest.fn().mockReturnValue(true),
     getPropertiesPropertyByName: jest.fn().mockReturnValue(true),
@@ -50,12 +60,10 @@ describe('ConduitSettingsSpoolTagComponent', () => {
         MockComponent(SysqueCheckboxOptionsLineComponent),
         MockComponent(SysqueLocationOptionsLineComponent),
       ],
-      imports: [
-        CommonModule,
-        FormsModule
-      ],
-      providers: [{ provide: ANNOTATION_SETTINGS_FACADE_TOKEN, useValue: mockAnnotationSettingsFacade },
-        provideZoneChangeDetection()
+      imports: [CommonModule, FormsModule],
+      providers: [
+        { provide: ANNOTATION_SETTINGS_FACADE_TOKEN, useValue: mockAnnotationSettingsFacade },
+        provideZoneChangeDetection(),
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
@@ -77,7 +85,7 @@ describe('ConduitSettingsSpoolTagComponent', () => {
   });
 
   it('should have a value location placeholder', () => {
-    expect(component.locationPlaceholder).toBe("");
+    expect(component.locationPlaceholder).toBe('');
   });
 
   it('should have a value occurrence label', () => {
@@ -111,7 +119,7 @@ describe('ConduitSettingsSpoolTagComponent', () => {
   it('should have a value offsetItems', () => {
     expect(component.offsetItems).toEqual([
       { label: GlobalConstants.X_OFFSET, value: 0, isMetric: true },
-      { label: GlobalConstants.Y_OFFSET, value: 0, isMetric: true }
+      { label: GlobalConstants.Y_OFFSET, value: 0, isMetric: true },
     ]);
   });
 
@@ -128,9 +136,7 @@ describe('ConduitSettingsSpoolTagComponent', () => {
   });
 
   it('should have a value ignoreStraightsItems', () => {
-    expect(component.ignoreStraightsItems).toEqual([
-      { label: '', value: 0, isMetric: true, minValue: 0 }
-    ]);
+    expect(component.ignoreStraightsItems).toEqual([{ label: '', value: 0, isMetric: true, minValue: 0 }]);
   });
 
   it('should have a value cableTrayElevationDataSelection', () => {
@@ -188,9 +194,7 @@ describe('ConduitSettingsSpoolTagComponent', () => {
     component.loadData(xmlAnnotation);
 
     // Assert
-    expect(component.occurrenceItems).toEqual([
-      { label: GlobalConstants.PER_SPOOL, isChecked: true },
-    ]);
+    expect(component.occurrenceItems).toEqual([{ label: GlobalConstants.PER_SPOOL, isChecked: true }]);
   });
 
   it('should set propertiesItems', () => {
@@ -231,7 +235,7 @@ describe('ConduitSettingsSpoolTagComponent', () => {
     jest.spyOn(mockAnnotationSettingsFacade, 'setOffsetValueToStorage');
 
     // Act
-    component.onOffsetValueChanged({label: 'test', value: 1});
+    component.onOffsetValueChanged({ label: 'test', value: 1 });
 
     // Assert
     expect(mockAnnotationSettingsFacade.setOffsetValueToStorage).toHaveBeenCalled();
@@ -264,7 +268,7 @@ describe('ConduitSettingsSpoolTagComponent', () => {
     jest.spyOn(mockAnnotationSettingsFacade, 'setIgnoreStraightsValueToStorage');
 
     // Act
-    component.onIgnoreStraightValueChanged({label: 'test', value: 1});
+    component.onIgnoreStraightValueChanged({ label: 'test', value: 1 });
 
     // Assert
     expect(mockAnnotationSettingsFacade.setIgnoreStraightsValueToStorage).toHaveBeenCalled();

@@ -29,7 +29,8 @@
     "area": "Area",
     "volume": "Volume",
     "cancel": "Cancel",
-    "confirm": "Confirm"
+    "confirm": "Confirm",
+    "uniqueNameRequired": "Custom property name must be unique"
   },
   "filterDropdown": {
     "selectAll": "Select All",
@@ -46,6 +47,7 @@
     "mergePropertiesHeader": "Merge properties",
     "description": "Select the properties below that you want to merge. Only matching property types can be merged.",
     "mergedName": "Merged name",
+    "propertyNameRequired": "Property name is required",
     "cancel": "Cancel",
     "merge": "Merge",
     "propertyTypeLabels": {

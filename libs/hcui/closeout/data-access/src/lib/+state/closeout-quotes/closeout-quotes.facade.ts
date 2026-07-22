@@ -1,10 +1,10 @@
-import { Injectable } from "@angular/core";
-import { Actions, ofType } from "@ngrx/effects";
+import { Injectable } from '@angular/core';
+import { Actions, ofType } from '@ngrx/effects';
 import * as CloseoutQuotesActions from './closeout-quotes.actions';
-import { map } from "rxjs";
-import { CloseoutPartialState } from "../closeout.reducer";
-import { Store } from "@ngrx/store";
-import { CloseoutQuote } from "../../models";
+import { map } from 'rxjs';
+import { CloseoutPartialState } from '../closeout.reducer';
+import { Store } from '@ngrx/store';
+import { CloseoutQuote } from '../../models';
 
 @Injectable({
   providedIn: 'root',
@@ -12,7 +12,7 @@ import { CloseoutQuote } from "../../models";
 export class CloseoutQuotesFacade {
   constructor(
     private actions$: Actions,
-    private store: Store<CloseoutPartialState>,
+    private store: Store<CloseoutPartialState>
   ) {}
 
   // Quote related selectors for UI
@@ -62,7 +62,7 @@ export class CloseoutQuotesFacade {
         quoteId: action.quoteId,
         cost: action.cost,
         netCost: action.netCost,
-        quoteTotal: action.quoteTotal
+        quoteTotal: action.quoteTotal,
       };
     })
   );
@@ -75,7 +75,7 @@ export class CloseoutQuotesFacade {
         costAdjPercent: action.costAdjPercent,
         costAdjAmount: action.costAdjAmount,
         netCost: action.netCost,
-        quoteTotal: action.quoteTotal
+        quoteTotal: action.quoteTotal,
       };
     })
   );
@@ -87,7 +87,7 @@ export class CloseoutQuotesFacade {
         quoteId: action.quoteId,
         tax: action.tax,
         netCost: action.netCost,
-        quoteTotal: action.quoteTotal
+        quoteTotal: action.quoteTotal,
       };
     })
   );
@@ -99,7 +99,7 @@ export class CloseoutQuotesFacade {
         quoteId: action.quoteId,
         markup: action.markup,
         netCost: action.netCost,
-        quoteTotal: action.quoteTotal
+        quoteTotal: action.quoteTotal,
       };
     })
   );
@@ -111,21 +111,22 @@ export class CloseoutQuotesFacade {
         quoteId: action.quoteId,
         overhead: action.overhead,
         netCost: action.netCost,
-        quoteTotal: action.quoteTotal
+        quoteTotal: action.quoteTotal,
       };
     })
   );
 
   quoteUpdatedFailure$ = this.actions$.pipe(
-    ofType(CloseoutQuotesActions.updateQuotesDetailsFailure, 
+    ofType(
+      CloseoutQuotesActions.updateQuotesDetailsFailure,
       CloseoutQuotesActions.updateQuoteCostFailure,
       CloseoutQuotesActions.updateQuoteCostAdjustmentFailure,
       CloseoutQuotesActions.updateQuoteTaxFailure,
       CloseoutQuotesActions.updateQuoteOverheadFailure,
-      CloseoutQuotesActions.updateQuoteMarkupFailure),
+      CloseoutQuotesActions.updateQuoteMarkupFailure
+    ),
     map((action) => ({ quoteId: action.quoteId }))
   );
-
 
   startQuotesSignalR(estimateId: string) {
     this.store.dispatch(CloseoutQuotesActions.createQuotesSignalR({ estimateId }));
@@ -144,7 +145,9 @@ export class CloseoutQuotesFacade {
   }
 
   updateQuoteCostAdjustment(estimateId: string, quoteId: string, costAdjPercent?: number, costAdjAmount?: number) {
-    this.store.dispatch(CloseoutQuotesActions.updateQuoteCostAdjustment({ estimateId, quoteId, costAdjPercent, costAdjAmount }));
+    this.store.dispatch(
+      CloseoutQuotesActions.updateQuoteCostAdjustment({ estimateId, quoteId, costAdjPercent, costAdjAmount })
+    );
   }
 
   updateQuoteTax(estimateId: string, quoteId: string, tax: number) {

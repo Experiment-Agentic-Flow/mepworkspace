@@ -1,10 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { Fab3DGuidRef } from '../fab-3d-viewer-contract';
+import { Fab3DEntityRef, Fab3DSelectionRef } from '../fab-3d-viewer-contract';
+import { Viewer3DService } from '../viewer-3d.service';
 import { Viewer3DActions } from './viewer-3d.actions';
 import { Viewer3DFacade } from './viewer-3d.facade';
 import { initialViewer3DState, VIEWER_3D_FEATURE_KEY } from './viewer-3d.reducer';
 import {
+  selectViewer3DIncompatible,
   selectViewer3DLastError,
   selectViewer3DLoadedModelIds,
   selectViewer3DReady,
@@ -14,14 +16,18 @@ import {
 describe('Viewer3DFacade', () => {
   let facade: Viewer3DFacade;
   let store: MockStore;
+  let mockViewerService: { getEntities: jest.Mock; getProperties: jest.Mock };
 
   beforeEach(() => {
     jest.resetAllMocks();
+
+    mockViewerService = { getEntities: jest.fn(), getProperties: jest.fn() };
 
     TestBed.configureTestingModule({
       providers: [
         Viewer3DFacade,
         provideMockStore({ initialState: { [VIEWER_3D_FEATURE_KEY]: initialViewer3DState } }),
+        { provide: Viewer3DService, useValue: mockViewerService },
       ],
     });
 
@@ -48,12 +54,12 @@ describe('Viewer3DFacade', () => {
 
     it('selection$ should emit the current selection from the store', () => {
       // Arrange
-      const refs: Fab3DGuidRef[] = [{ modelId: 'm1', guids: ['g1'] }];
+      const refs: Fab3DSelectionRef[] = [{ modelId: 'm1', entities: [{ entityId: 1, guid: 'g1' }] }];
       store.overrideSelector(selectViewer3DSelection, refs);
       store.refreshState();
 
       // Assert
-      let result!: Fab3DGuidRef[];
+      let result!: Fab3DSelectionRef[];
       facade.selection$.subscribe((v) => (result = v));
       expect(result).toEqual(refs);
     });
@@ -80,12 +86,24 @@ describe('Viewer3DFacade', () => {
       facade.lastError$.subscribe((v) => (result = v));
       expect(result).toEqual(error);
     });
+
+    it('incompatible$ should emit the version mismatch from the store', () => {
+      // Arrange
+      const mismatch = { hostVersion: '2.0.0', remoteVersion: '1.1.0' };
+      store.overrideSelector(selectViewer3DIncompatible, mismatch);
+      store.refreshState();
+
+      // Assert
+      let result!: typeof mismatch | null;
+      facade.incompatible$.subscribe((v) => (result = v));
+      expect(result).toEqual(mismatch);
+    });
   });
 
   describe('dispatch methods', () => {
     it('setSelection should dispatch the setSelection action', () => {
       // Arrange
-      const refs: Fab3DGuidRef[] = [{ modelId: 'm1', guids: ['g1'] }];
+      const refs: Fab3DEntityRef[] = [{ modelId: 'm1', guids: ['g1'] }];
 
       // Act
       facade.setSelection(refs);
@@ -96,7 +114,7 @@ describe('Viewer3DFacade', () => {
 
     it('addToSelection should dispatch the addToSelection action', () => {
       // Arrange
-      const refs: Fab3DGuidRef[] = [{ modelId: 'm1', guids: ['g1'] }];
+      const refs: Fab3DEntityRef[] = [{ modelId: 'm1', guids: ['g1'] }];
 
       // Act
       facade.addToSelection(refs);
@@ -115,7 +133,7 @@ describe('Viewer3DFacade', () => {
 
     it('colorize should dispatch the colorize action', () => {
       // Arrange
-      const refs: Fab3DGuidRef[] = [{ modelId: 'm1', guids: ['g1'] }];
+      const refs: Fab3DEntityRef[] = [{ modelId: 'm1', guids: ['g1'] }];
       const material = { color: '#FF0000' };
 
       // Act
@@ -127,7 +145,7 @@ describe('Viewer3DFacade', () => {
 
     it('resetColors should dispatch the resetColors action', () => {
       // Arrange
-      const refs: Fab3DGuidRef[] = [{ modelId: 'm1', guids: ['g1'] }];
+      const refs: Fab3DEntityRef[] = [{ modelId: 'm1', guids: ['g1'] }];
 
       // Act
       facade.resetColors(refs);
@@ -146,7 +164,7 @@ describe('Viewer3DFacade', () => {
 
     it('setVisibility should dispatch the setVisibility action', () => {
       // Arrange
-      const refs: Fab3DGuidRef[] = [{ modelId: 'm1', guids: ['g1'] }];
+      const refs: Fab3DEntityRef[] = [{ modelId: 'm1', guids: ['g1'] }];
 
       // Act
       facade.setVisibility(refs, false);
@@ -163,12 +181,42 @@ describe('Viewer3DFacade', () => {
       expect(store.dispatch).toHaveBeenCalledWith(Viewer3DActions.setModelOpacity({ modelId: 'm1', opacity: 0.5 }));
     });
 
+    it('setModelConfig should dispatch the setModelConfig action', () => {
+      // Act
+      facade.setModelConfig('m1', { opacity: 0.4, selectable: false });
+
+      // Assert
+      expect(store.dispatch).toHaveBeenCalledWith(
+        Viewer3DActions.setModelConfig({ modelId: 'm1', config: { opacity: 0.4, selectable: false } })
+      );
+    });
+
+    it('setDisplayOptions should dispatch the setDisplayOptions action', () => {
+      // Act
+      facade.setDisplayOptions({ theme: 'dark', backgroundColor: '#111' });
+
+      // Assert
+      expect(store.dispatch).toHaveBeenCalledWith(
+        Viewer3DActions.setDisplayOptions({ options: { theme: 'dark', backgroundColor: '#111' } })
+      );
+    });
+
     it('loadModel should dispatch the loadModel action', () => {
       // Act
       facade.loadModel('m1');
 
       // Assert
       expect(store.dispatch).toHaveBeenCalledWith(Viewer3DActions.loadModel({ modelId: 'm1' }));
+    });
+
+    it('loadModel should dispatch fitToView opts when provided', () => {
+      // Act
+      facade.loadModel('m1', { fitToView: true });
+
+      // Assert
+      expect(store.dispatch).toHaveBeenCalledWith(
+        Viewer3DActions.loadModel({ modelId: 'm1', opts: { fitToView: true } })
+      );
     });
 
     it('unloadModel should dispatch the unloadModel action', () => {
@@ -187,6 +235,14 @@ describe('Viewer3DFacade', () => {
       expect(store.dispatch).toHaveBeenCalledWith(Viewer3DActions.fitToView({ target: 'm1' }));
     });
 
+    it('fitToView should dispatch tightness opts when provided', () => {
+      // Act
+      facade.fitToView('m1', { tightness: 2 });
+
+      // Assert
+      expect(store.dispatch).toHaveBeenCalledWith(Viewer3DActions.fitToView({ target: 'm1', opts: { tightness: 2 } }));
+    });
+
     it('fitToView with no argument should dispatch fitToView with undefined target', () => {
       // Act
       facade.fitToView();
@@ -201,6 +257,36 @@ describe('Viewer3DFacade', () => {
 
       // Assert
       expect(store.dispatch).toHaveBeenCalledWith(Viewer3DActions.fitToSelection());
+    });
+  });
+
+  describe('queries', () => {
+    it('getEntities delegates to the service (not the store) and returns its result', async () => {
+      // Arrange
+      const entities = [{ entityId: 1, guid: 'g1' }];
+      mockViewerService.getEntities.mockResolvedValue(entities);
+
+      // Act
+      const result = await facade.getEntities('m1', { includeProperties: true });
+
+      // Assert
+      expect(mockViewerService.getEntities).toHaveBeenCalledWith('m1', { includeProperties: true });
+      expect(result).toEqual(entities);
+      expect(store.dispatch).not.toHaveBeenCalled();
+    });
+
+    it('getProperties delegates to the service (not the store) and returns its result', async () => {
+      // Arrange
+      const props = { category: 'Pipe' };
+      mockViewerService.getProperties.mockResolvedValue(props);
+
+      // Act
+      const result = await facade.getProperties('m1', 'g1');
+
+      // Assert
+      expect(mockViewerService.getProperties).toHaveBeenCalledWith('m1', 'g1');
+      expect(result).toEqual(props);
+      expect(store.dispatch).not.toHaveBeenCalled();
     });
   });
 });

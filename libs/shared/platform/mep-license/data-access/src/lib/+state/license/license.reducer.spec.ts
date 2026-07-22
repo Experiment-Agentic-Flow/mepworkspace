@@ -114,7 +114,7 @@ describe('License Reducer', () => {
         flagsLoaded: false,
         flagsByGroupLoaded: false,
         featureFlagsData: null,
-        flagEMS4: false
+        flagEMS4: false,
       };
 
       const result: LicenseState = reducer(currentState, action);
@@ -141,7 +141,7 @@ describe('License Reducer', () => {
         flagsLoaded: false,
         flagsByGroupLoaded: false,
         featureFlagsData: null,
-        flagEMS4: false
+        flagEMS4: false,
       };
 
       const result: LicenseState = reducer(currentState, action);

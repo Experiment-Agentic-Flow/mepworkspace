@@ -5,7 +5,7 @@ import {
   SortDirectionEnum,
   TextFilterReferences,
   ToastMessageConfig,
-  UserRoleTypeEnum
+  UserRoleTypeEnum,
 } from '@hcworkspace/admin-assist-portal/app';
 import { TextFilterSourceEnum } from '../enums/text-filter-source.enum';
 import { SortByPropertyEnum } from '../enums/sort-by-property.enum';
@@ -23,7 +23,7 @@ import { InfoModal, UserRoleTypeDisplayPipe, StatusEnum } from '@hcworkspace/adm
   selector: 'mep-branch-search',
   templateUrl: './branch-search.component.html',
   styleUrl: './branch-search.component.scss',
-  standalone: false
+  standalone: false,
 })
 export class BranchSearchComponent implements OnInit {
   @ViewChild('branchSearchGrid') branchSearchGrid: BranchSearchGridComponent;
@@ -35,37 +35,37 @@ export class BranchSearchComponent implements OnInit {
   requiredRole: string;
 
   get distributorControl() {
-    return this.searchFormGroup?.get("distributor");
+    return this.searchFormGroup?.get('distributor');
   }
 
   get addressControl() {
-    return this.searchFormGroup?.get("address");
+    return this.searchFormGroup?.get('address');
   }
 
   get phoneControl() {
-    return this.searchFormGroup?.get("phone");
+    return this.searchFormGroup?.get('phone');
   }
 
   get branchTypeControl() {
-    return this.searchFormGroup?.get("branchType");
+    return this.searchFormGroup?.get('branchType');
   }
 
   get statusControl() {
-    return this.searchFormGroup?.get("status");
+    return this.searchFormGroup?.get('status');
   }
 
   get userNameControl() {
-    return this.searchFormGroup?.get("userName");
+    return this.searchFormGroup?.get('userName');
   }
 
   get emailControl() {
-    return this.searchFormGroup?.get("email");
+    return this.searchFormGroup?.get('email');
   }
 
   constructor(
-    private formBuilder: FormBuilder, 
-    private stateService: StateService, 
-    private router: Router, 
+    private formBuilder: FormBuilder,
+    private stateService: StateService,
+    private router: Router,
     private sharedApiService: SharedApiService,
     private translocoService: TranslocoService,
     private userRoleTypeDisplayPipe: UserRoleTypeDisplayPipe
@@ -77,7 +77,7 @@ export class BranchSearchComponent implements OnInit {
     this.requiredRole = this.userRoleTypeDisplayPipe.transform(UserRoleTypeEnum.InternalCompanyDeveloper);
     this.setupForm();
 
-    if(this.previousUrl) {
+    if (this.previousUrl) {
       this.stateService.resetSearchRequestCache();
       this.stateService.resetSearchResultsCache();
     } else {
@@ -96,10 +96,12 @@ export class BranchSearchComponent implements OnInit {
       infoModal = {
         ...infoModal,
         title: this.translocoService.translate('branchSearch.accessDeniedModal.title'),
-        subtitle: this.translocoService.translate('branchSearch.accessDeniedModal.message', { role: this.requiredRole }),
+        subtitle: this.translocoService.translate('branchSearch.accessDeniedModal.message', {
+          role: this.requiredRole,
+        }),
         primaryBtnText: this.translocoService.translate('branchSearch.accessDeniedModal.closeBtn'),
         secondaryBtnText: undefined,
-        useEvents: false
+        useEvents: false,
       } as InfoModal;
 
       this.sharedApiService.showModal(infoModal);
@@ -114,13 +116,13 @@ export class BranchSearchComponent implements OnInit {
       branchType: [],
       status: [],
       userName: [null, Validators.maxLength(100)],
-      email: [null, Validators.maxLength(100)]
+      email: [null, Validators.maxLength(100)],
     });
   }
 
   populateForm() {
     this.stateService.companySearchRequest$.pipe(take(1)).subscribe((request) => {
-      if(request) {
+      if (request) {
         this.setControlValue('distributor', TextFilterSourceEnum.CompanyFields, request.textFilterReferences);
         this.setControlValue('address', TextFilterSourceEnum.AddressFields, request.textFilterReferences);
         this.setControlValue('phone', TextFilterSourceEnum.PhoneFields, request.textFilterReferences);
@@ -134,22 +136,22 @@ export class BranchSearchComponent implements OnInit {
   }
 
   onSearchClick() {
-    if(this.searchFormGroup.valid) {
+    if (this.searchFormGroup.valid) {
       this.branchSearchGrid.isLoading = true;
 
       let request = {
         pagination: {
           pageNumber: 1,
-          pageSize: 25
+          pageSize: 25,
         },
         sortBy: {
           property: SortByPropertyEnum.CompanyName,
-          direction: SortDirectionEnum.Asc
+          direction: SortDirectionEnum.Asc,
         },
         companyType: TypeEnum.Distributor,
         companyStatus: this.statusControl?.value,
-        companyHierarchyLevel:this.branchTypeControl?.value,
-        textFilterReferences: this.setTextFilterReferences()
+        companyHierarchyLevel: this.branchTypeControl?.value,
+        textFilterReferences: this.setTextFilterReferences(),
       } as SearchDistributorBranches;
 
       this.stateService.searchDistributorBranches(request);
@@ -169,7 +171,7 @@ export class BranchSearchComponent implements OnInit {
   private setTextFilterReferences() {
     let textFilterReferences = new Array<TextFilterReferences>();
 
-    const filterableFields  = [
+    const filterableFields = [
       { control: this.distributorControl, source: TextFilterSourceEnum.CompanyFields },
       { control: this.addressControl, source: TextFilterSourceEnum.AddressFields },
       { control: this.phoneControl, source: TextFilterSourceEnum.PhoneFields },
@@ -177,7 +179,7 @@ export class BranchSearchComponent implements OnInit {
       { control: this.emailControl, source: TextFilterSourceEnum.UserEmailAddress },
     ];
 
-    filterableFields.forEach(item => {
+    filterableFields.forEach((item) => {
       const value = item.control.value;
 
       if (value) {
@@ -191,8 +193,8 @@ export class BranchSearchComponent implements OnInit {
   private setControlValue(controlName: string, source: string, textFilterReferences: Array<TextFilterReferences>) {
     const control = this.searchFormGroup.get(controlName);
 
-    textFilterReferences.forEach(reference => {
-      if(reference.source === source) {
+    textFilterReferences.forEach((reference) => {
+      if (reference.source === source) {
         control?.setValue(reference.identifier);
       }
     });

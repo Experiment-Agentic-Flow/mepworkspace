@@ -10,9 +10,7 @@ describe('EmptyPageComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [EmptyPageComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(EmptyPageComponent);

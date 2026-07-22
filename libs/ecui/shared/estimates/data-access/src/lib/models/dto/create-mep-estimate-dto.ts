@@ -2,11 +2,7 @@ import { MEPEstimateCustomPayload } from '../viewmodel/mep-estimate-custom-paylo
 import { MEPEstimateDto } from './mep-estimate-dto';
 
 export class CreateMEPEstimateDto extends MEPEstimateDto {
-  constructor(
-    estimatorName: string,
-    name: string,
-    projectId?: string
-  ) {
+  constructor(estimatorName: string, name: string, projectId?: string) {
     super();
     this.name = name;
     this.estimatorName = estimatorName;

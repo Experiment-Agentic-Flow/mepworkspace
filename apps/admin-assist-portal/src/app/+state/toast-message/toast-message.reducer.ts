@@ -1,12 +1,12 @@
-import { ToastMessageConfig } from "../../models/shared/toast-message-config.model";
-import * as ToastMessageActions from "./toast-message.actions";
+import { ToastMessageConfig } from '../../models/shared/toast-message-config.model';
+import * as ToastMessageActions from './toast-message.actions';
 
 export interface ToastMessageState {
   toastMessageConfig: ToastMessageConfig | null;
 }
 
 export const toastMessageInitialState: ToastMessageState = {
-  toastMessageConfig: null
+  toastMessageConfig: null,
 };
 
 export function toastMessageReducer(
@@ -17,15 +17,15 @@ export function toastMessageReducer(
     case ToastMessageActions.ToastMessageActionTypes.ShowToastMessage:
       return {
         ...state,
-        toastMessageConfig: action.toastMessageConfig
+        toastMessageConfig: action.toastMessageConfig,
       };
 
     case ToastMessageActions.ToastMessageActionTypes.ResetToastMessageConfig:
       return {
         ...state,
-        toastMessageConfig: null
+        toastMessageConfig: null,
       };
-      
+
     default:
       return state;
   }

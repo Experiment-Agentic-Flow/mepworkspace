@@ -12,11 +12,8 @@ describe('TablePopupComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [TablePopupComponent],
-      providers: [
-        provideZoneChangeDetection()
-      ]
-    })
-      .compileComponents();
+      providers: [provideZoneChangeDetection()],
+    }).compileComponents();
   });
 
   beforeEach(() => {
@@ -27,7 +24,8 @@ describe('TablePopupComponent', () => {
   });
 
   describe('component creation', () => {
-    it('should create', () => { // COVERAGE_ONLY
+    it('should create', () => {
+      // COVERAGE_ONLY
       expect(component).toBeTruthy();
     });
   });
@@ -61,7 +59,7 @@ describe('TablePopupComponent', () => {
         headingText: 'Item Is Deleted',
         titleText: 'Confirm Delete',
         confirmButton: 'Yes',
-        cancelButton: 'No'
+        cancelButton: 'No',
       };
 
       component.init(data);

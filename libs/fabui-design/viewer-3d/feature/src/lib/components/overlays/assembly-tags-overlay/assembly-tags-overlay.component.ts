@@ -106,10 +106,7 @@ export class AssemblyTagsOverlayComponent implements OnInit, OnDestroy {
 
     for (const a of list) {
       const center = getBoundCenter(a.dimensions as Bound3d);
-      const pt = this.sceneOverlay.worldToScreen(
-        { x: center.x, y: center.y, z: center.z },
-        rect
-      );
+      const pt = this.sceneOverlay.worldToScreen({ x: center.x, y: center.y, z: center.z }, rect);
       if (!pt) continue;
       raw.push({
         id: a.id,

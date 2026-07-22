@@ -23,8 +23,8 @@ export class BomDetachedPageComponent {
         const v = m.get('fabricationBom');
         if (v === '1' || v === '0') return v;
         return undefined;
-      }),
+      })
     ),
-    { initialValue: undefined },
+    { initialValue: undefined }
   );
 }

@@ -47,7 +47,7 @@ describe('PricingStatusComponent', () => {
           provide: DistributorPricingFacade,
           useFactory: () => distributorPricingFacadeStub,
         },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     });
   }));

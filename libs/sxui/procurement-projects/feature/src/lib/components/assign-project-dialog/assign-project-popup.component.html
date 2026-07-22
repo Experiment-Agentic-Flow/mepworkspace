@@ -46,32 +46,21 @@
     </div>
 
     <dxi-toolbar-item location="before" toolbar="bottom">
-      <button
-        (click)="onCreate()"
-        class="theme-button-primary-outline"
-        id="submit"
-        type="submit"
-      >
+      <button (click)="onCreate()" class="theme-button-primary-outline" id="submit" type="submit">
         {{ t('create') }}
       </button>
     </dxi-toolbar-item>
 
     <dxi-toolbar-item location="after" toolbar="bottom">
-      <button (click)="onClose()"
-              class="theme-button-outline"
-              id="cancel">
+      <button (click)="onClose()" class="theme-button-outline" id="cancel">
         {{ t('cancel') }}
       </button>
     </dxi-toolbar-item>
 
     <dxi-toolbar-item location="after" toolbar="bottom">
-      <button [disabled]="saveDisabled"
-              (click)="onSave()"
-              class="theme-button-primary"
-              id="save">
+      <button [disabled]="saveDisabled" (click)="onSave()" class="theme-button-primary" id="save">
         {{ t('save') }}
       </button>
     </dxi-toolbar-item>
-
   </dx-popup>
 </div>

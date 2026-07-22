@@ -1,3 +1,3 @@
-export class SystemOptions{
-    buttonLabel: string;
-;}
+export class SystemOptions {
+  buttonLabel: string;
+}

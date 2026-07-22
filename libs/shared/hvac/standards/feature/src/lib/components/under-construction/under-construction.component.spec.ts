@@ -6,7 +6,7 @@ import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 
 describe('UnderConstructionComponent', () => {
   let component: UnderConstructionComponent;
-  let fixture: ComponentFixture<UnderConstructionComponent>;   
+  let fixture: ComponentFixture<UnderConstructionComponent>;
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
@@ -16,13 +16,12 @@ describe('UnderConstructionComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
-        }), 
-        TranslocoLocaleModule, UnderConstructionComponent
+          },
+        }),
+        TranslocoLocaleModule,
+        UnderConstructionComponent,
       ],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   }));
 

@@ -1,6 +1,6 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { TestBed } from "@angular/core/testing";
-import { Subject } from "rxjs";
+import { TestBed } from '@angular/core/testing';
+import { Subject } from 'rxjs';
 import { MyQuotesOrdersResolver } from './my-quotes-orders-resolver.service';
 import { QuotesOrdersService } from './quotes-orders.service';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -12,7 +12,7 @@ describe('MyQuotesOrdersResolverService', () => {
   let resolver: MyQuotesOrdersResolver;
 
   const quoteOrdersServiceStub = {
-    loadQuotesAndOrders:() => {}
+    loadQuotesAndOrders: () => {},
   };
 
   beforeEach(() => {
@@ -22,8 +22,8 @@ describe('MyQuotesOrdersResolverService', () => {
       providers: [
         MyQuotesOrdersResolver,
         { provide: QuotesOrdersService, useFactory: () => quoteOrdersServiceStub },
-        provideMockActions(() => actions$)
-      ]
+        provideMockActions(() => actions$),
+      ],
     });
 
     service = TestBed.inject(QuotesOrdersService);

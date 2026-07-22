@@ -42,11 +42,11 @@ export class TrimbleAssemblySearchAdapter extends BaseAssemblySearchAdapter {
   }
 
   loadResultDetails(itemId: string): Observable<{ id: any }[]> {
-      return this.assemblyLibrarySearchService.getAssemblySeededDetails(itemId).pipe(
-        map((assembly) => {
-          // add unique identifier to each item to avoid issues with grids requiring unique keys
-          return assembly.items.map(item => ({ ...item, id: Guid.create().toString() }));
-        })
-      );
-    }
+    return this.assemblyLibrarySearchService.getAssemblySeededDetails(itemId).pipe(
+      map((assembly) => {
+        // add unique identifier to each item to avoid issues with grids requiring unique keys
+        return assembly.items.map((item) => ({ ...item, id: Guid.create().toString() }));
+      })
+    );
+  }
 }

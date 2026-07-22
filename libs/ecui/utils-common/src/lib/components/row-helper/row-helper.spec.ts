@@ -1,4 +1,4 @@
-import { RowHelper } from "./row-helper";
+import { RowHelper } from './row-helper';
 
 describe('RowHelper', () => {
   let subject: RowHelper;

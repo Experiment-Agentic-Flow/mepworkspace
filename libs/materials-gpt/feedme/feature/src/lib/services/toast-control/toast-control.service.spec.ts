@@ -78,7 +78,7 @@ describe('ToastControlService', () => {
       const result = service.getFailedToastConfig(actionType, fileName);
       expect(result).toEqual(expectedConfig);
     });
-     it('should return failed toast config', () => {
+    it('should return failed toast config', () => {
       const actionType = ActionType.UploadingFailed;
       const fileName = 'test.csv';
       const expectedConfig: ToastConfig = {

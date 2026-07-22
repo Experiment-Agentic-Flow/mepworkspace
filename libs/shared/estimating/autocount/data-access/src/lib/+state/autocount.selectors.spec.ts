@@ -1,5 +1,4 @@
 import {
-  AIDetectionStatus,
   AISymbol,
   AutocountContext,
   AutocountContextType,
@@ -19,15 +18,15 @@ import {
   getActiveDrawingUrl,
   getAISymbolCategories,
   getAISymbols,
-  getDoneAIDetections,
+  getAiDetections,
   getExtendedMatches,
   getMatchSelections,
-  getPendingAIDetections,
   getPendingMissedSymbolsData,
   getRemainingSelectionCount,
   getResultsToReviewOnDrawing,
   getSelectedSearch,
   getSelectedSearchId,
+  getStyleAndLayerIdDraft,
   getSelectedUncountedMatchesSelectedCount,
   getUncountedMatches,
   isAnyUncountedMatchSelected,
@@ -79,6 +78,42 @@ describe('Autocount Selectors', () => {
       const result = getSelectedSearchId(state);
 
       expect(result).toEqual(searchId);
+    });
+  });
+
+  describe('getStyleAndLayerIdDraft', () => {
+    it('should return the temporary style and layer draft for the selected search', () => {
+      state[AUTOCOUNT_FEATURE_KEY].selectedSearchId = 'search-id';
+      state[AUTOCOUNT_FEATURE_KEY].reviewDrafts = {
+        'search-id': { styleId: 'style-id', layerId: 'layer-id' },
+      };
+
+      const result = getStyleAndLayerIdDraft(state);
+
+      expect(result).toEqual({
+        styleId: 'style-id',
+        layerId: 'layer-id',
+      });
+    });
+
+    it('should return null values when no search is selected', () => {
+      const result = getStyleAndLayerIdDraft(state);
+
+      expect(result).toEqual({
+        styleId: null,
+        layerId: null,
+      });
+    });
+
+    it('should return null values when the selected search has no draft', () => {
+      state[AUTOCOUNT_FEATURE_KEY].selectedSearchId = 'search-id';
+
+      const result = getStyleAndLayerIdDraft(state);
+
+      expect(result).toEqual({
+        styleId: null,
+        layerId: null,
+      });
     });
   });
 
@@ -901,37 +936,18 @@ describe('Autocount Selectors', () => {
     });
   });
 
-  describe('getPendingAIDetections', () => {
-    it('should return the pending AI detections list', () => {
-      const pendingAIDetection: AIDetectionStatus[] = [
-        {
-          drawingUrl: 'drawing1.png',
-          categories: ['category1', 'category2'],
-        },
-      ];
+  describe('getAiDetections', () => {
+    it('should return the server-provided AI detection status', () => {
+      const aiDetections = {
+        pendingDrawingUrls: ['in-progress-drawing.png'],
+        doneDrawingUrls: ['completed-drawing.png'],
+      };
 
-      state[AUTOCOUNT_FEATURE_KEY].pendingAIDetections = pendingAIDetection;
+      state[AUTOCOUNT_FEATURE_KEY].aiDetections = aiDetections;
 
-      const result = getPendingAIDetections(state);
+      const result = getAiDetections(state);
 
-      expect(result).toEqual(pendingAIDetection);
-    });
-  });
-
-  describe('getDoneAIDetections', () => {
-    it('should return the done AI detections list', () => {
-      const doneAIDetection: AIDetectionStatus[] = [
-        {
-          drawingUrl: 'drawing1.png',
-          categories: ['category1', 'category2'],
-        },
-      ];
-
-      state[AUTOCOUNT_FEATURE_KEY].doneAIDetections = doneAIDetection;
-
-      const result = getDoneAIDetections(state);
-
-      expect(result).toEqual(doneAIDetection);
+      expect(result).toEqual(aiDetections);
     });
   });
 

@@ -17,26 +17,22 @@
         <div class="theme-column fx-layout-column">
           <div class="civic-address-container">
             <div class="form-group">
-              <label
-                class="theme-input-label">
-                {{t('addressType')}}
+              <label class="theme-input-label">
+                {{ t('addressType') }}
               </label>
 
               <dx-select-box
                 [dataSource]="projectAddressType"
                 [formControl]="addressTypeFormControl"
                 id="addressType"
-                ngDefaultControl>
+                ngDefaultControl
+              >
                 <div *dxTemplate="let data of 'item'">
-                  <div class="country-item" [attr.data-test-assign-project-select-item]="data">{{data}}</div>
+                  <div class="country-item" [attr.data-test-assign-project-select-item]="data">{{ data }}</div>
                 </div>
               </dx-select-box>
             </div>
-            <mep-civic-address
-              #projectAddress
-              id="project"
-              [loadedAddress]="loadedAddress"
-              [isRequired]="false">
+            <mep-civic-address #projectAddress id="project" [loadedAddress]="loadedAddress" [isRequired]="false">
             </mep-civic-address>
           </div>
         </div>
@@ -44,21 +40,15 @@
     </div>
 
     <dxi-toolbar-item location="after" toolbar="bottom">
-      <button (click)="onClose()"
-              class="theme-button-secondary"
-              class="theme-button-outline"
-              id="cancel">
+      <button (click)="onClose()" class="theme-button-secondary" class="theme-button-outline" id="cancel">
         {{ t('cancel') }}
       </button>
     </dxi-toolbar-item>
 
     <dxi-toolbar-item location="after" toolbar="bottom">
-      <button (click)="onSave()"
-              class="theme-button-primary"
-              id="save">
+      <button (click)="onSave()" class="theme-button-primary" id="save">
         {{ t('save') }}
       </button>
     </dxi-toolbar-item>
-
   </dx-popup>
 </div>

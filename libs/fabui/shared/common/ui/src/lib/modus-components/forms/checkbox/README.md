@@ -45,23 +45,23 @@ readonly activeControl = new FormControl<boolean>(false);
 
 All inputs mirror the underlying `modus-wc-checkbox` props. None are required.
 
-| Input           | Type                    | Default     | Description                                                                 |
-|-----------------|-------------------------|-------------|-----------------------------------------------------------------------------|
-| `customClass`   | `string`                | `undefined` | Additional CSS class applied to the inner `modus-wc-checkbox` element.      |
-| `indeterminate` | `boolean`               | `false`     | Sets the checkbox to an indeterminate (mixed) state.                        |
-| `inputId`       | `string`                | `undefined` | `id` attribute on the underlying `<input>`.                                 |
-| `inputTabIndex` | `number`                | `undefined` | Tab index for sequential focus navigation.                                  |
-| `label`         | `string`                | `undefined` | Label text rendered next to the checkbox.                                   |
-| `name`          | `string`                | `undefined` | `name` attribute for form submission.                                       |
-| `required`      | `boolean`               | `false`     | Marks the field as required (add `Validators.requiredTrue` separately).     |
-| `size`          | `'sm' \| 'md' \| 'lg'` | `undefined` | Controls the size of the checkbox.                                          |
+| Input           | Type                   | Default     | Description                                                             |
+| --------------- | ---------------------- | ----------- | ----------------------------------------------------------------------- |
+| `customClass`   | `string`               | `undefined` | Additional CSS class applied to the inner `modus-wc-checkbox` element.  |
+| `indeterminate` | `boolean`              | `false`     | Sets the checkbox to an indeterminate (mixed) state.                    |
+| `inputId`       | `string`               | `undefined` | `id` attribute on the underlying `<input>`.                             |
+| `inputTabIndex` | `number`               | `undefined` | Tab index for sequential focus navigation.                              |
+| `label`         | `string`               | `undefined` | Label text rendered next to the checkbox.                               |
+| `name`          | `string`               | `undefined` | `name` attribute for form submission.                                   |
+| `required`      | `boolean`              | `false`     | Marks the field as required (add `Validators.requiredTrue` separately). |
+| `size`          | `'sm' \| 'md' \| 'lg'` | `undefined` | Controls the size of the checkbox.                                      |
 
 ---
 
 ## Outputs
 
-| Output        | Type      | Description                                                               |
-|---------------|-----------|---------------------------------------------------------------------------|
+| Output        | Type      | Description                                                                                                      |
+| ------------- | --------- | ---------------------------------------------------------------------------------------------------------------- |
 | `valueChange` | `boolean` | Emits the checked state (`true`/`false`) on every change. Use this for template bindings without a form control. |
 
 ---
@@ -84,7 +84,7 @@ The component uses `OnPush` change detection and renders `modus-wc-checkbox` to 
 
 ```scss
 .my-form {
-  --modus-wc-color-primary: #005f9e;  // checked fill and focus ring
+  --modus-wc-color-primary: #005f9e; // checked fill and focus ring
 }
 ```
 
@@ -96,11 +96,11 @@ The component uses `OnPush` change detection and renders `modus-wc-checkbox` to 
 
 ### Key CSS selectors
 
-| Selector                                              | Targets                  |
-|-------------------------------------------------------|--------------------------|
-| `modus-wc-checkbox .modus-wc-checkbox-container`      | Outer wrapper            |
-| `modus-wc-checkbox input[type='checkbox']`            | The native `<input>`     |
-| `modus-wc-checkbox label`                             | The label element        |
+| Selector                                         | Targets              |
+| ------------------------------------------------ | -------------------- |
+| `modus-wc-checkbox .modus-wc-checkbox-container` | Outer wrapper        |
+| `modus-wc-checkbox input[type='checkbox']`       | The native `<input>` |
+| `modus-wc-checkbox label`                        | The label element    |
 
 ---
 

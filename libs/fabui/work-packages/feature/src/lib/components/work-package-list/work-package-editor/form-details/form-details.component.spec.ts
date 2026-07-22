@@ -110,9 +110,7 @@ describe('WpFormDetailsComponent', () => {
   });
 
   it('should update picklists signal when picklist$ emits named data', () => {
-    picklistSubject.next([
-      { name: 'workpackageStatus', items: [{ value: 'Draft', label: 'Draft' }] } as any,
-    ]);
+    picklistSubject.next([{ name: 'workpackageStatus', items: [{ value: 'Draft', label: 'Draft' }] } as any]);
     expect(subject.picklists()['workpackagestatus']).toHaveLength(1);
   });
 
@@ -130,23 +128,30 @@ describe('WpFormDetailsComponent', () => {
   });
 
   it('should include items in statusOptions when picklist has entries', () => {
-    picklistSubject.next([{
-      name: 'workpackageStatus',
-      items: [
-        { value: 'Draft', label: 'Draft' },
-        { value: 'Ready', label: null },
-      ],
-    } as any]);
+    picklistSubject.next([
+      {
+        name: 'workpackageStatus',
+        items: [
+          { value: 'Draft', label: 'Draft' },
+          { value: 'Ready', label: null },
+        ],
+      } as any,
+    ]);
     const options = subject.statusOptions();
     expect(options.some((o) => o.value === 'Draft')).toBe(true);
     expect(options.some((o) => o.value === 'Ready' && o.label === 'Ready')).toBe(true);
   });
 
   it('should skip items with empty or null value in buildOptions', () => {
-    picklistSubject.next([{
-      name: 'workpackageStatus',
-      items: [{ value: '', label: 'Empty' }, { value: null, label: 'Null' }],
-    } as any]);
+    picklistSubject.next([
+      {
+        name: 'workpackageStatus',
+        items: [
+          { value: '', label: 'Empty' },
+          { value: null, label: 'Null' },
+        ],
+      } as any,
+    ]);
     const options = subject.statusOptions();
     // Only the leading empty option remains
     expect(options).toHaveLength(1);
@@ -220,5 +225,50 @@ describe('WpFormDetailsComponent', () => {
     TestBed.flushEffects();
     expect(subject.statusIsReady()).toBe(false);
     expect(subject.form.controls.workshopId.hasError('required')).toBe(false);
+  });
+
+  describe('touched output', () => {
+    it('should emit touched once when form becomes dirty and value changes', () => {
+      const spy = jest.spyOn(subject.touched, 'emit');
+      subject.form.markAsDirty();
+      subject.form.controls.description.setValue('some text');
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should not emit touched when value changes without form being dirty', () => {
+      const spy = jest.spyOn(subject.touched, 'emit');
+      subject.form.controls.description.setValue('some text');
+      expect(spy).not.toHaveBeenCalled();
+    });
+
+    it('should emit touched only once across multiple dirty value changes', () => {
+      const spy = jest.spyOn(subject.touched, 'emit');
+      subject.form.markAsDirty();
+      subject.form.controls.description.setValue('first');
+      subject.form.controls.description.setValue('second');
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should reset touched tracking when workPackage changes', () => {
+      const spy = jest.spyOn(subject.touched, 'emit');
+      subject.form.markAsDirty();
+      subject.form.controls.description.setValue('first interaction');
+      expect(spy).toHaveBeenCalledTimes(1);
+
+      (subject as any).isCreating = signal(false);
+      (subject as any).workPackage = signal({
+        id: 'wp-2',
+        prefix: 'WP',
+        number: 2,
+        description: null,
+        status: 'Draft',
+        workshop: null,
+      });
+      TestBed.flushEffects();
+
+      subject.form.markAsDirty();
+      subject.form.controls.description.setValue('second interaction');
+      expect(spy).toHaveBeenCalledTimes(2);
+    });
   });
 });

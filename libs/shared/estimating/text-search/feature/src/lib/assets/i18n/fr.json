@@ -1,0 +1,12 @@
+{
+  "close": "Fermer",
+  "previousResult": "Résultat précédent",
+  "nextResult": "Résultat suivant",
+  "searchAllDrawings": "Rechercher tous les dessins",
+  "resultsOnAllDrawings": "Résultats sur tous les tirages",
+  "filterDrawings": "Filtrer les dessins",
+  "noDrawingsFound": "Aucun résultat trouvé. Essayez de modifier vos critères de filtrage.",
+  "of": "sur",
+  "scanningText": "Analyse du texte en cours. La recherche sera disponible sous peu...",
+  "closeWhileScanning": "Fermer la recherche textuelle. L'analyse se poursuivra en arrière-plan."
+}

@@ -2,10 +2,10 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { BasePopupConfig } from '@hcworkspace/sxmobile/shared/model';
 
 @Component({
-    selector: 'mep-mobile-base-popup',
-    templateUrl: './base-popup.component.html',
-    styleUrl: './base-popup.component.scss',
-    standalone: false
+  selector: 'mep-mobile-base-popup',
+  templateUrl: './base-popup.component.html',
+  styleUrl: './base-popup.component.scss',
+  standalone: false,
 })
 export class BasePopupComponent {
   @Input() visible: boolean = false;
@@ -23,7 +23,7 @@ export class BasePopupComponent {
     // Return false if any spinner is visible
     const spinnerElements = document.querySelectorAll('.mep-spinner-background');
     const spinnerVisible = Array.from(spinnerElements).some(
-      el => window.getComputedStyle(el as HTMLElement).display !== 'none'
+      (el) => window.getComputedStyle(el as HTMLElement).display !== 'none'
     );
     if (spinnerVisible) {
       return false;

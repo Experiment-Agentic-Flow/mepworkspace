@@ -1,58 +1,73 @@
 @let noParallelSuppliesOptions = (noParallelSuppliesOptions$ | async) ?? null;
 @if (noParallelSuppliesOptions) {
-    <div class="common-content-area-section" *transloco="let t">
-        <label class="common-content-area-section-header-text">{{t('supply.connectionVoltage.parallelSupplies')}}</label>
-        <div class="parallel-supplies-block" >
-            <div class="parallel-supplies-label-container">
-                <label class="parallel-supplies-label-text">{{t('supply.parallelSupplies.numberOfSuppliesInParallel')}}</label>
-            </div>
-            <div class="parallel-supplies-input-container">
-            
-                @let isNoInParallelVaid = isNoParallelSuppliesValid(noParallelSupplies, noParallelSuppliesOptions);
-            
-                <div class="parallel-supplies-input-section-container" 
-                [ngClass]="{'error': !isNoInParallelVaid, 'disabled': !isInputEnabledSignal()}">
-                
-                    <modus-button id="removeParallelSupply" class="remove-button" button-style="borderless" color="primary" 
-                        (buttonClick)="onRemoveParallelSupply(noParallelSupplies, noParallelSuppliesOptions)"
-                        [disabled] = "!isInputEnabledSignal()">
-                    </modus-button>
-                    <input id="noParallelSupplies"
-                        name= "{{noParallelSuppliesInputName}}" 
-                        type="number"
-                        class="parallel-supplies-text webkit-fill-available"
-                        #noParallelSuppliesModel="ngModel"
-                        [(ngModel)]="noParallelSupplies"
-                        (input)="onNoParallelSuppliesEditing(noParallelSuppliesModel, noParallelSuppliesOptions)"
-                        (change)="onNoParallelSuppliesEditComplete(noParallelSuppliesModel.value, noParallelSuppliesOptions)"
-                        [disabled]="!isInputEnabledSignal()"
-                    />              
-                    <modus-button id="addParallelSupply" class="add-button" button-style="borderless" color="primary" 
-                        (buttonClick)="onAddParallelSupply(noParallelSupplies, noParallelSuppliesOptions)"
-                        [disabled] = "!isInputEnabledSignal()">
-                    </modus-button>
-                </div>
-                @if (validateNoSuppliesInParallelModel(noParallelSuppliesModel, noParallelSupplies, isNoInParallelVaid, true, true)) {
-                    @if (noParallelSuppliesModel.invalid) {
-                        <div class="parallel-supplies-input-validation-container">
-                            @if (noParallelSuppliesModel.errors?.['errorRequired']) {
-                                <div class="parallel-supply-subtext-error">{{t('common.error.errorRequired')}}</div>
-                            }
-                            @if (noParallelSuppliesModel.errors?.['errorNotInteger']) {
-                                <div class="parallel-supply-subtext-error">{{t('common.error.errorNotInteger')}}</div>
-                            }
-                            <div class="parallel-supply-subtext-error">
-                                <!-- todo: normalise the error message so that the range of valid values is
-                                 stated something like this: 0 ≤ Parallel Supplies ≤ 20 -->
-                                 {{t('supply.parallelSupplies.error')}}
-                            </div>
-                        </div>
-                    }
-                }
-            </div>
+  <div class="common-content-area-section" *transloco="let t">
+    <label class="common-content-area-section-header-text">{{ t('supply.connectionVoltage.parallelSupplies') }}</label>
+    <div class="parallel-supplies-block">
+      <div class="parallel-supplies-label-container">
+        <label class="parallel-supplies-label-text">{{
+          t('supply.parallelSupplies.numberOfSuppliesInParallel')
+        }}</label>
+      </div>
+      <div class="parallel-supplies-input-container">
+        @let isNoInParallelVaid = isNoParallelSuppliesValid(noParallelSupplies, noParallelSuppliesOptions);
+
+        <div
+          class="parallel-supplies-input-section-container"
+          [ngClass]="{ error: !isNoInParallelVaid, disabled: !isInputEnabledSignal() }"
+        >
+          <modus-button
+            id="removeParallelSupply"
+            class="remove-button"
+            button-style="borderless"
+            color="primary"
+            (buttonClick)="onRemoveParallelSupply(noParallelSupplies, noParallelSuppliesOptions)"
+            [disabled]="!isInputEnabledSignal()"
+          >
+          </modus-button>
+          <input
+            id="noParallelSupplies"
+            name="{{ noParallelSuppliesInputName }}"
+            type="number"
+            class="parallel-supplies-text webkit-fill-available"
+            #noParallelSuppliesModel="ngModel"
+            [(ngModel)]="noParallelSupplies"
+            (input)="onNoParallelSuppliesEditing(noParallelSuppliesModel, noParallelSuppliesOptions)"
+            (change)="onNoParallelSuppliesEditComplete(noParallelSuppliesModel.value, noParallelSuppliesOptions)"
+            [disabled]="!isInputEnabledSignal()"
+          />
+          <modus-button
+            id="addParallelSupply"
+            class="add-button"
+            button-style="borderless"
+            color="primary"
+            (buttonClick)="onAddParallelSupply(noParallelSupplies, noParallelSuppliesOptions)"
+            [disabled]="!isInputEnabledSignal()"
+          >
+          </modus-button>
         </div>
+        @if (
+          validateNoSuppliesInParallelModel(noParallelSuppliesModel, noParallelSupplies, isNoInParallelVaid, true, true)
+        ) {
+          @if (noParallelSuppliesModel.invalid) {
+            <div class="parallel-supplies-input-validation-container">
+              @if (noParallelSuppliesModel.errors?.['errorRequired']) {
+                <div class="parallel-supply-subtext-error">{{ t('common.error.errorRequired') }}</div>
+              }
+              @if (noParallelSuppliesModel.errors?.['errorNotInteger']) {
+                <div class="parallel-supply-subtext-error">{{ t('common.error.errorNotInteger') }}</div>
+              }
+              <div class="parallel-supply-subtext-error">
+                <!-- todo: normalise the error message so that the range of valid values is
+                                 stated something like this: 0 ≤ Parallel Supplies ≤ 20 -->
+                {{ t('supply.parallelSupplies.error') }}
+              </div>
+            </div>
+          }
+        }
+      </div>
     </div>
-}
-@else {<!-- numberInParallelOptions is null -->
-    <!-- todo: display a message and disable the Apply button. -->
+  </div>
+} @else {
+  <!-- numberInParallelOptions is null -->
+  <!-- todo: display a message and disable the Apply button. -->
 }

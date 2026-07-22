@@ -16,7 +16,7 @@ describe('RefreshTokenComponent', () => {
   };
 
   const mockStateService = {
-    hideModalRefreshToken: jest.fn()
+    hideModalRefreshToken: jest.fn(),
   };
 
   let component: RefreshTokenComponent;
@@ -30,11 +30,10 @@ describe('RefreshTokenComponent', () => {
         { provide: StateService, useClass: MockStateService },
         { provide: IdentityService, useClass: MockIdentityService },
         { provide: ModalService, useClass: MockModalService },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
-      imports: [ModalModule.forRoot()]
-    })
-      .compileComponents();
+      imports: [ModalModule.forRoot()],
+    }).compileComponents();
   });
 
   beforeEach(() => {

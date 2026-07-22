@@ -1,4 +1,4 @@
-import { nameof } from "./nameof";
+import { nameof } from './nameof';
 
 interface ITestModel {
   firstName: string;
@@ -7,7 +7,8 @@ interface ITestModel {
 }
 
 describe('nameof', () => {
-  it('should return the passed key as-is', () => { // COVERAGE_ONLY
+  it('should return the passed key as-is', () => {
+    // COVERAGE_ONLY
     expect(nameof<any>('test')).toBeDefined();
   });
 

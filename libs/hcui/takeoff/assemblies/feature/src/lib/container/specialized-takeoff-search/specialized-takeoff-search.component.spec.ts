@@ -101,7 +101,11 @@ describe('SpecializedTakeoffSearchComponent', () => {
       createComponent();
       const searchComponent = getTakeoffSearchComponent();
 
-      searchComponent.takeoffClicked.emit({ providerKey: 'key', item: { id: '1', name: 'Assembly' }, filterKey: 'f-1' });
+      searchComponent.takeoffClicked.emit({
+        providerKey: 'key',
+        item: { id: '1', name: 'Assembly' },
+        filterKey: 'f-1',
+      });
       fixture.detectChanges();
 
       const panel = fixture.debugElement.query(By.directive(SpecializedTakeoffPanelComponent));

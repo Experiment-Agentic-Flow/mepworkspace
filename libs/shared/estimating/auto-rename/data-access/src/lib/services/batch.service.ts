@@ -9,7 +9,7 @@ export class BatchService {
     array: T[],
     batchSize: number = 10,
     processBatchCallback: (batch: T[], totalBatches: number) => void
-  ): Observable<any>[]{
+  ): Observable<any>[] {
     const batches = this.splitIntoBatches(array, batchSize);
     return batches.map((batch) => of(processBatchCallback(batch, batches.length)));
   }

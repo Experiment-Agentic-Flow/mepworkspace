@@ -148,9 +148,9 @@ describe('BulkEditComponent', () => {
   });
 
   it('should set the active language from the query param when it is valid', async () => {
-    activatedRouteMock.snapshot.queryParamMap.get = jest.fn().mockImplementation((key: string) =>
-      key === 'lang' ? 'en' : null
-    );
+    activatedRouteMock.snapshot.queryParamMap.get = jest
+      .fn()
+      .mockImplementation((key: string) => (key === 'lang' ? 'en' : null));
 
     fixture = TestBed.createComponent(BulkEditComponent);
     component = fixture.componentInstance;
@@ -162,9 +162,9 @@ describe('BulkEditComponent', () => {
   });
 
   it('should fall back to en when the query param language is invalid', () => {
-    activatedRouteMock.snapshot.queryParamMap.get = jest.fn().mockImplementation((key: string) =>
-      key === 'lang' ? 'invalid-lang' : null
-    );
+    activatedRouteMock.snapshot.queryParamMap.get = jest
+      .fn()
+      .mockImplementation((key: string) => (key === 'lang' ? 'invalid-lang' : null));
 
     const setActiveLangSpy = jest.spyOn(translocoService, 'setActiveLang');
 

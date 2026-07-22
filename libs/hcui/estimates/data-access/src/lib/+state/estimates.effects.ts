@@ -290,7 +290,7 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
             const estimateWithUpdatedName = { ...selectedEstimate, name: estimateName, estimatorName: userName };
             const estimateToCreate = this.createEstimateToCopy(estimateWithUpdatedName, transactionId);
             estimateToCreate.duplicateOptions = action.duplicateOptions;
-            
+
             const hasWbs1AndWbs2Trees = estimateToCreate.estimateViewModel.workBreakdownTreeList.some((tree) =>
               this.REQUIRED_WBS_TREE_NAMES.includes(tree.name as any)
             );

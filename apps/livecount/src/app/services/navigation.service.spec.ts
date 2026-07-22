@@ -4,17 +4,20 @@ import { NavigationService } from './navigation.service';
 
 describe('NavigationService', () => {
   describe('Main Vertical Menu', () => {
-
     it('should NEVER display when an estimate is not selected', () => {
-      const setupTranslationsMenu = <any>{ };
+      const setupTranslationsMenu = <any>{};
       const subject = new NavigationService(
         <any>{ selectedEstimate$: of() },
-        <any>{ selectTranslateObject() { return of(setupTranslationsMenu) } },
-        <any>{ allActiveDrawings$: of([]) },
+        <any>{
+          selectTranslateObject() {
+            return of(setupTranslationsMenu);
+          },
+        },
+        <any>{ allActiveDrawings$: of([]) }
       );
 
       const emissions = [];
-      subject.menuItems$.subscribe(v => emissions.push(v));
+      subject.menuItems$.subscribe((v) => emissions.push(v));
       expect(emissions).toEqual([]);
     });
 
@@ -23,32 +26,40 @@ describe('NavigationService', () => {
         const setupTranslationsMenu = <any>{ takeoff: 'Takeoff' };
         const subject = new NavigationService(
           <any>{ selectedEstimate$: of({ physicalDrawings: [] }) },
-          <any>{ selectTranslateObject() { return of(setupTranslationsMenu) } },
+          <any>{
+            selectTranslateObject() {
+              return of(setupTranslationsMenu);
+            },
+          },
           <any>{ allActiveDrawings$: of([]) }
         );
         const emissions = [];
-        subject.menuItems$.subscribe(v => emissions.push(v));
+        subject.menuItems$.subscribe((v) => emissions.push(v));
 
-        const staticItems = emissions[0].filter(emission => emission.text === setupTranslationsMenu.takeoff);
-        expect(staticItems).toEqual([ ]);
+        const staticItems = emissions[0].filter((emission) => emission.text === setupTranslationsMenu.takeoff);
+        expect(staticItems).toEqual([]);
       });
 
       it('should navigate to /takeoff when there are digital drawings.', () => {
         const setupTranslationsMenu = <any>{ takeoff: 'Takeoff' };
         const subject = new NavigationService(
           <any>{ selectedEstimate$: of({ physicalDrawings: [] }) },
-          <any>{ selectTranslateObject() { return of(setupTranslationsMenu) } },
+          <any>{
+            selectTranslateObject() {
+              return of(setupTranslationsMenu);
+            },
+          },
           <any>{ allActiveDrawings$: of([{ isDigitalDrawing: true }]) }
         );
 
         const emissions = [];
-        subject.menuItems$.subscribe(v => emissions.push(v));
+        subject.menuItems$.subscribe((v) => emissions.push(v));
 
-        const staticItems = emissions[0].filter(emission => emission.text === setupTranslationsMenu.takeoff);
+        const staticItems = emissions[0].filter((emission) => emission.text === setupTranslationsMenu.takeoff);
         expect(staticItems).toEqual([
-          { text: setupTranslationsMenu.takeoff, link: '/takeoff', dataTest: 'takeoff-link' }
+          { text: setupTranslationsMenu.takeoff, link: '/takeoff', dataTest: 'takeoff-link' },
         ]);
       });
-    });   
+    });
   });
 });

@@ -75,7 +75,8 @@ describe('EcuiGraphicalTakeoffStateService', () => {
   });
 
   describe('component creation', () => {
-    it('should be created', () => { // COVERAGE_ONLY
+    it('should be created', () => {
+      // COVERAGE_ONLY
       const subject = TestBed.inject(EcuiGraphicalTakeoffStateService);
       expect(subject).toBeTruthy();
     });
@@ -111,9 +112,7 @@ describe('EcuiGraphicalTakeoffStateService', () => {
   describe('saveAnnotationGroupsByAction', () => {
     it('should call saveAnnotationGroupsByAction on AnnotationsFacade when called with annotation groups', () => {
       const subject = TestBed.inject(EcuiGraphicalTakeoffStateService);
-      const annotationGroups = <AnnotationGroupSaveObject[]>[
-        { annotationGroup: { id: '1' } as AnnotationGroup },
-      ];
+      const annotationGroups = <AnnotationGroupSaveObject[]>[{ annotationGroup: { id: '1' } as AnnotationGroup }];
 
       subject.saveAnnotationGroupsByAction(annotationGroups);
 

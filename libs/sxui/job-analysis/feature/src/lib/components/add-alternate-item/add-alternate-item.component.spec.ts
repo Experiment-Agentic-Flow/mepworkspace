@@ -22,15 +22,18 @@ describe('AddAlternateItemComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        TranslocoLocaleModule, RouterTestingModule
+        TranslocoLocaleModule,
+        RouterTestingModule,
       ],
-      declarations: [AddAlternateItemComponent, MockComponent(ContentSearchComponent), MockComponent(MepBreadcrumbComponent)],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      declarations: [
+        AddAlternateItemComponent,
+        MockComponent(ContentSearchComponent),
+        MockComponent(MepBreadcrumbComponent),
+      ],
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(AddAlternateItemComponent);

@@ -15,7 +15,7 @@ import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.
   selector: 'sysque-about-dialog',
   templateUrl: './about-dialog.component.html',
   styleUrls: ['./about-dialog.component.scss'],
-  standalone: false
+  standalone: false,
 })
 
 /**
@@ -40,10 +40,13 @@ export class AboutDialogComponent implements OnInit, OnDestroy {
   public showCloseButton = false;
   public userEmail: string = '';
   public version: string = '';
-  public supportContact = "my.trimble.com/contactsupport";
+  public supportContact = 'my.trimble.com/contactsupport';
 
-  constructor(@Inject(ABOUT_DIALOG_FACADE_TOKEN) private aboutDialogFacade: IAboutDialogFacade, private acrylicSurfaceService: AcrylicSurfaceService) {}
-  
+  constructor(
+    @Inject(ABOUT_DIALOG_FACADE_TOKEN) private aboutDialogFacade: IAboutDialogFacade,
+    private acrylicSurfaceService: AcrylicSurfaceService
+  ) {}
+
   /**
    * Initializes the component.
    * - Sets the company name to 'Trimble Inc.'
@@ -64,15 +67,15 @@ export class AboutDialogComponent implements OnInit, OnDestroy {
    */
   public ngOnDestroy(): void {
     this.acrylicSurfaceService.hide();
-  } 
+  }
 
   /**
    * Closes the window.
-   * 
+   *
    * This method calls the `closeWindow` method of the `aboutDialogFacade` to close the about dialog window.
    * It also emits the `close` event and hides the acrylic surface using the `acrylicSurfaceService`.
    */
-  public closeWindow(): void  {
+  public closeWindow(): void {
     this.aboutDialogFacade.closeWindow();
     this.close.emit();
     this.acrylicSurfaceService.hide();
@@ -81,7 +84,7 @@ export class AboutDialogComponent implements OnInit, OnDestroy {
   /**
    * Retrieves initial data for the about dialog.
    */
-  public getInitialData(): void  {
+  public getInitialData(): void {
     this.aboutDialogFacade
       .getUserData('OnAboutDialogClick')
       .pipe(take(1))
@@ -95,14 +98,17 @@ export class AboutDialogComponent implements OnInit, OnDestroy {
 
   /**
    * Opens the specified URL.
-   * 
+   *
    * @param url - The URL to open.
    */
   public openUrl(url: string): void {
-    this.aboutDialogFacade.openUrl(url).pipe(take(1)).subscribe({
-      error: (err) => {
-        console.error('Error:', err);
-      },
-    });
+    this.aboutDialogFacade
+      .openUrl(url)
+      .pipe(take(1))
+      .subscribe({
+        error: (err) => {
+          console.error('Error:', err);
+        },
+      });
   }
 }

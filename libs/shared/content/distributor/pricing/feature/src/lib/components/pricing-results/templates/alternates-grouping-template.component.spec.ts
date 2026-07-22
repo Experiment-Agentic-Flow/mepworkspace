@@ -16,13 +16,11 @@ describe('AlternatesGroupingTemplateComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
       ],
       declarations: [AlternatesGroupingTemplateComponent],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(AlternatesGroupingTemplateComponent);
@@ -55,13 +53,11 @@ describe('AlternatesGroupingTemplateComponent', () => {
 
   it('displayItemSummary() should return the item description from key when there no are items on the row', () => {
     const rowData = <any>{
-      data:
-      {
+      data: {
         items: null,
-
       },
-      key:['Item Description']
-    }
+      key: ['Item Description'],
+    };
 
     const expectedResult = ['Item Description'];
 
@@ -84,7 +80,8 @@ describe('AlternatesGroupingTemplateComponent', () => {
         },
       };
       const translocoService = TestBed.inject(TranslocoService);
-      translocoService.translateObject = jest.fn()
+      translocoService.translateObject = jest
+        .fn()
         .mockName('translateObject')
         .mockReturnValue(<any>'Items without alternates');
 

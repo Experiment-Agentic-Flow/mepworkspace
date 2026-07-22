@@ -9,6 +9,7 @@ import { MapingsService } from '../services/mappings/mapings.service';
 import { CalculationsService } from '../services/calculations/calculations.service';
 import { ComparisonResultsService } from '../services/comparison-results/comparison-results.service';
 import { TransformationService } from '../services/transformation/transformation.service';
+import { UsersService } from '../services/users/users.service';
 
 @Injectable()
 export class FileProcessingEffects {
@@ -20,6 +21,7 @@ export class FileProcessingEffects {
   private readonly calculationsService = inject(CalculationsService);
   private readonly comparisonResultsService = inject(ComparisonResultsService);
   private readonly transformationService = inject(TransformationService);
+  private readonly usersService = inject(UsersService);
 
   uploadFile$ = createEffect(() =>
     this.actions$.pipe(
@@ -420,4 +422,18 @@ export class FileProcessingEffects {
     }
     return null;
   }
+
+  loadUsers$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FileProcessingActions.loadUsers),
+      switchMap(() =>
+        this.usersService.getUsers().pipe(
+          map((users) => FileProcessingActions.loadUsersSuccess({ users })),
+          catchError((error) =>
+            of(FileProcessingActions.loadUsersFailure({ error: error?.message ?? 'Failed to load users' }))
+          )
+        )
+      )
+    )
+  );
 }
