@@ -1,6 +1,6 @@
 import { ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
 import { ViewLoad } from '@hcworkspace/electricaldomain/load/data-access';
-import { ViewDistributionBoard,  } from '@hcworkspace/electricaldomain/distributionboard/data-access';
+import { ViewDistributionBoard } from '@hcworkspace/electricaldomain/distributionboard/data-access';
 import { createAction, props } from '@ngrx/store';
 import { DeviceCombinationEntity } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import {
