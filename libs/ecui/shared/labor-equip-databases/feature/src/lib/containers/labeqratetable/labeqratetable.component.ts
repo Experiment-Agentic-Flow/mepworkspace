@@ -210,9 +210,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
 
   viewInfo: ViewInfo;
   rateTableIsLoading = false;
-  // True while one or more base/user rate column add/remove requests are still in flight.
-  // Drives a blocking spinner over the spreadsheet so the user can't type into a cell that
-  // is about to be wiped out by the full member-list reload that follows a column change.
+
   columnOperationsPending = false;
 
   showAddItemScreen: boolean;
@@ -953,8 +951,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
       });
 
     // Block the spreadsheet with a spinner while column add/remove requests are pending, so the
-    // user can't edit a cell that would otherwise be silently overwritten by the member reload
-    // that runs once all column operations settle (see getUpdatedRateTable$ subscription above).
+    // user can't edit a cell that would otherwise be silently overwritten by the spreadsheet reload
     this.labEqDbsFacade.pendingColumnOps$
       .pipe(
         map((pendingOps) => pendingOps > 0),
@@ -1884,9 +1881,6 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
   }
 
   deleteBaseRateColumnRow(event: { row: BaseRateColumnRow }) {
-    // Resolve by id: the child row component can replace its row instance after
-    // rate table updates, so reference equality (indexOf) is unreliable and a -1
-    // index deletes the wrong column and posts an undefined payload (HTTP 415).
     const index = this.baseRateColumnRows.findIndex((br) => br.id === event.row.id);
     if (index < 0) {
       return;
@@ -2049,7 +2043,6 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
       this.changeUserRateColumnName(userRateColumnRow, oldValue);
     } else {
       if (true) {
-        //(fieldName === FieldPath.nameof<UserRateColumn>('sumTo')) {
         const ucol = this.labEqRateTable.userRateColumns.find((urc) => urc.id === userRateColumnRow.userRateColumn.id);
         if (ucol) {
           ucol.sumTo = userRateColumnRow.userRateColumn.sumTo;
@@ -2107,9 +2100,6 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
   }
 
   deleteUserRateColumnRow(event: { row: UserRateColumnRow }) {
-    // Resolve by id: the child row component can replace its row instance after
-    // rate table updates, so reference equality (indexOf) is unreliable and a -1
-    // index deletes the wrong column and posts an undefined payload (HTTP 415).
     const index = this.userRateColumnRows.findIndex((ur) => ur.id === event.row.id);
     if (index < 0) {
       return;

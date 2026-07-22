@@ -74,8 +74,6 @@ export class LabEqDbsFacade {
   rateTableError$ = this.store.pipe(select(LabEqDbsQuery.getRateTableError));
   getCreatedRateTable$ = this.store.pipe(select(LabEqDbsQuery.getCreatedRateTable));
   createdRateTableId$ = this.store.pipe(select(LabEqDbsQuery.getRateTableCreatedId));
-  // Count of base/user rate column add/remove requests still awaiting a backend response.
-  // Consumers use this to block grid edits (e.g. via a spinner overlay) until it returns to 0.
   pendingColumnOps$ = this.store.pipe(select(LabEqDbsQuery.getPendingColumnOps));
   columnOperationsFailed$ = this.store.pipe(select(LabEqDbsQuery.getColumnOperationsFailed));
   getUpdatedRateTable$ = this.store.pipe(select(LabEqDbsQuery.getUpdatedRateTable));

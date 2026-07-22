@@ -19,7 +19,7 @@ export const environment = {
   featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
   projectURI: 'https://dev-services.mepdevelopment.net/projects', // 'https://localhost:2016/projects',
   costLibraryURI: 'https://dev-services.trimbleplatform.ninja/costlibraries', // 'https://localhost:38035/costlibraries',
-  laborEquipDatabasesURI: 'https://dev-services.mepdevelopment.net/ratestable', // 'https://localhost:30402/ratestable',
+  laborEquipDatabasesURI: 'https://localhost:30402/ratestable',
   unitURI: 'https://dev-services.mepdevelopment.net/units', // 'https://localhost:49991/units',
   wbsURI: 'https://dev-services.mepdevelopment.net/workbreakdowns', // wbsURI: 'https://localhost:60888/workbreakdowns',
   formulaEngineURI: 'https://dev-services.mepdevelopment.net/formulas', // 'https://localhost:56517/formulas',

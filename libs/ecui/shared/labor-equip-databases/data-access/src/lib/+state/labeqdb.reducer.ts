@@ -349,8 +349,6 @@ const labEqDbReducer = createReducer(
     };
   }),
 
-  // Track in-flight base/user rate column operations so the UI can wait for the
-  // final authoritative snapshot instead of rebuilding per intermediate response.
   on(
     LabEqActions.BaseRateColumnAdd,
     LabEqActions.BaseRateColumnRemove,
