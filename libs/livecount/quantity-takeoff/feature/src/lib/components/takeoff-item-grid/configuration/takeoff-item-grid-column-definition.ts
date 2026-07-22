@@ -167,7 +167,8 @@ export class TakeoffItemGridColumnDefinition {
   }
 
   getNon3DPropertiesColumnConfiguration(id: string, name: string, unitSuffix: string, propertyType?: PropertyType) {
-    const isQuantitativeProperty = !!unitSuffix || propertyType === PropertyType.Count || propertyType === PropertyType.Number;
+    const isQuantitativeProperty =
+      !!unitSuffix || propertyType === PropertyType.Count || propertyType === PropertyType.Number;
     return createColumnOptions({
       width: 85,
       alignment: isQuantitativeProperty ? 'right' : 'left',
