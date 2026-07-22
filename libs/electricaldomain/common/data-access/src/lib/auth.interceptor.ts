@@ -39,11 +39,13 @@ export class ElectricalDomainAuthInterceptor implements HttpInterceptor {
   constructor(private readonly authService: ElectricalDomainAuthService) {}
 
   intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
+    console.log('Intercepted Incoming Request', req);
     const token = this.authService.getAccessToken();
     const retryConfig = buildRetryConfig(req.method);
     if (token) {
       const authReq = req.clone({ setHeaders: { Authorization: `Bearer ${token}` } });
       return next.handle(authReq).pipe(
+        tap((httpEvent) => console.log("HttpEvent", httpEvent)),
         retry(retryConfig),
         catchError((error: HttpErrorResponse) => {
           if (error.status === 401) {
