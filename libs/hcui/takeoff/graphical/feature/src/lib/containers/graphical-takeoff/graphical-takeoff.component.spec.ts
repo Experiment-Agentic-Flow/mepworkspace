@@ -58,7 +58,7 @@ import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, firstValueFrom, of, Subject } from 'rxjs';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
-import { SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
+import { AutocountContextType, SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
 import { SchedulesApi } from '@hcworkspace/shared/estimating/schedules/api';
 import { AISchedule, Designation } from '@hcworkspace/shared/estimating/schedules/model';
 import { AutocountDesignationPanelComponent } from '@hcworkspace/hcui/takeoff/assemblies/feature';
@@ -208,6 +208,8 @@ describe('GraphicalTakeoffComponent', () => {
     autocountFacade = MockService(AutocountFacade, {
       activeContextRequiresCanvas$: of(false),
     });
+
+    autocountFacade.activeContext = jest.fn().mockReturnValue({ type: AutocountContextType.None } as any);
     spyOnAllFunctions(autocountFacade);
 
     linkedViewService = MockService(LinkedViewService, {
@@ -1199,6 +1201,26 @@ describe('GraphicalTakeoffComponent', () => {
 
       expect(component.isBottomPanelVisible()).toBe(true);
       expect(component.activeContainer).toEqual(TakeoffContainerType.Library);
+    });
+
+    it('should set isBottomPanelOpen to true when panel is not open and container is not visible', () => {
+      component.isBottomPanelOpen = false;
+      component.bottomContainerConfig.isContainerVisible = false;
+      component.setActiveContainer(TakeoffContainerType.Library);
+
+      expect(component.isBottomPanelOpen).toBe(true);
+      expect(component.isBottomPanelVisible()).toBe(true);
+      expect(component.activeContainer).toEqual(TakeoffContainerType.Library);
+    });
+
+    it('should set isBottomPanelOpen to true when panel is not open but container is visible', () => {
+      component.isBottomPanelOpen = false;
+      component.bottomContainerConfig.isContainerVisible = true;
+      component.setActiveContainer(TakeoffContainerType.Favorites);
+
+      expect(component.isBottomPanelOpen).toBe(true);
+      expect(component.isBottomPanelVisible()).toBe(true);
+      expect(component.activeContainer).toEqual(TakeoffContainerType.Favorites);
     });
   });
 
@@ -2677,6 +2699,46 @@ describe('GraphicalTakeoffComponent', () => {
         // Assert
         expect(component.bottomContainerConfig.size).toBe(maxSize);
       });
+
+      it('should set isBottomPanelOpen to false when panel is minimized', () => {
+        // Arrange
+        createComponent();
+        component.isBottomPanelOpen = true;
+
+        // Act
+        component.onDragEnd({ sizes: [800, component.BOTTOM_PANEL_MIN_SIZE] });
+
+        // Assert
+        expect(component.isBottomPanelOpen).toBe(false);
+        expect(component.bottomContainerConfig.isContainerVisible).toBe(false);
+      });
+
+      it('should set isBottomPanelOpen to true when panel is expanded', () => {
+        // Arrange
+        createComponent();
+        component.isBottomPanelOpen = false;
+
+        // Act
+        component.onDragEnd({ sizes: [500, 300] });
+
+        // Assert
+        expect(component.isBottomPanelOpen).toBe(true);
+        expect(component.bottomContainerConfig.isContainerVisible).toBe(true);
+      });
+
+      it('should sync isBottomPanelOpen with split pane actual size after manual drag', () => {
+        // Arrange
+        createComponent();
+        component.isBottomPanelOpen = false;
+        component.bottomContainerConfig.isContainerVisible = false;
+
+        // Act - User manually drags to expand
+        component.onDragEnd({ sizes: [400, 350] });
+
+        // Assert - isBottomPanelOpen should now reflect expanded state
+        expect(component.isBottomPanelOpen).toBe(true);
+        expect(component.isBottomPanelVisible()).toBe(true);
+      });
     });
 
     describe('Constructor initialization', () => {
@@ -3139,5 +3201,75 @@ describe('GraphicalTakeoffComponent', () => {
         expect.objectContaining({ presentation: 'none' })
       );
     }));
+  });
+
+  describe('ngOnDestroy', () => {
+    [
+      AutocountContextType.DrawingPrimarySearch,
+      AutocountContextType.ReviewingOnDrawing,
+      AutocountContextType.DrawingSecondarySearch,
+      AutocountContextType.AddingMissedSymbols,
+    ].forEach((contextType) => {
+      it(`should reset AutoCount context for ${contextType} state`, () => {
+        // Arrange
+        createComponent();
+        const resetContextSpy = jest.spyOn(autocountFacade, 'resetContext');
+
+        // Mock activeContext to return a canvas-only context
+        (autocountFacade.activeContext as unknown as jest.Mock).mockReturnValue({
+          type: contextType,
+        });
+
+        // Act
+        component.ngOnDestroy();
+
+        // Assert
+        expect(resetContextSpy).toHaveBeenCalled();
+      });
+    });
+
+    it('should not reset AutoCount context if not in a canvas-only state', () => {
+      // Arrange
+      createComponent();
+      const resetContextSpy = jest.spyOn(autocountFacade, 'resetContext');
+
+      // Mock activeContext to return a non-canvas-only context type
+      (autocountFacade.activeContext as unknown as jest.Mock).mockReturnValue({
+        type: AutocountContextType.ListingResults,
+      });
+
+      // Act
+      component.ngOnDestroy();
+
+      // Assert
+      expect(resetContextSpy).not.toHaveBeenCalled();
+    });
+
+    it('should remove window resize event listener on destroy', () => {
+      // Arrange
+      createComponent();
+      const removeEventListenerSpy = jest.spyOn(window, 'removeEventListener');
+
+      // Act
+      component.ngOnDestroy();
+
+      // Assert
+      expect(removeEventListenerSpy).toHaveBeenCalledWith('resize', expect.any(Function));
+    });
+
+    it('should disconnect takeoff hub on destroy', () => {
+      // Arrange
+      createComponent();
+      const disconnectSpy = jest.spyOn(takeoffOrchestratorApi, 'disconnectTakeoffHub');
+      component.selectedEstimateId = 'estimate-123';
+      component.userId = 'user-456';
+      component.transactionId = 'transaction-789';
+
+      // Act
+      component.ngOnDestroy();
+
+      // Assert
+      expect(disconnectSpy).toHaveBeenCalledWith('estimate-123', 'user-456', 'transaction-789');
+    });
   });
 });
