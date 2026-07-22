@@ -50,7 +50,12 @@ export interface ModelProcessingConfig {
  */
 export type ModelProcessingConfigMap = Record<string, ModelProcessingConfig>;
 
-// Download and Process Request — worker fetches ALL data (models + APIs) using credentials
+/**
+ * Request payload sent to the data-processor worker to download and process Connect file data.
+ * The worker fetches everything it needs using the supplied credentials — 3D model files (from
+ * TFS, cached in OPFS when available), supporting API data (PSet/custom property definitions,
+ * change sets), and custom property values — then processes and segregates the results in-memory.
+ */
 export interface DownloadAndProcessConnectFileDataRequest {
   modelsList: Model3D[]; // Model metadata with download URLs, grouping config, and version info
   estimateId: string; // Current estimate ID for OPFS access

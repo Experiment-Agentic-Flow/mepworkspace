@@ -388,7 +388,7 @@ describe('QuantityTakeoffManagerEffects', () => {
     });
   });
 
-  describe('downloadConnectModelsData$', () => {
+  describe('loadQuantityTakeoffData$', () => {
     it('should process quantity takeoff data successfully', () => {
       const effect = TestBed.inject(QuantityTakeoffManagerEffects);
       const emits: any[] = [];
@@ -397,7 +397,7 @@ describe('QuantityTakeoffManagerEffects', () => {
       const quantityTakeoffOPFSService = TestBed.inject(QuantityTakeoffOPFSService);
       jest.spyOn(quantityTakeoffOPFSService, 'downloadAndProcessInWorker').mockReturnValue(of(true));
 
-      effect.downloadConnectModelsData$.subscribe((action) => emits.push(action));
+      effect.loadQuantityTakeoffData$.subscribe((action) => emits.push(action));
       actions$.next(QuantityTakeoffAction.loadQuantityTakeoffData({ jobModelsList }));
 
       expect(quantityTakeoffOPFSService.downloadAndProcessInWorker).toHaveBeenCalledWith(jobModelsList);
@@ -412,7 +412,7 @@ describe('QuantityTakeoffManagerEffects', () => {
       const quantityTakeoffOPFSService = TestBed.inject(QuantityTakeoffOPFSService);
       jest.spyOn(quantityTakeoffOPFSService, 'downloadAndProcessInWorker').mockReturnValue(of(false));
 
-      effect.downloadConnectModelsData$.subscribe((action) => emits.push(action));
+      effect.loadQuantityTakeoffData$.subscribe((action) => emits.push(action));
       actions$.next(QuantityTakeoffAction.loadQuantityTakeoffData({ jobModelsList }));
 
       expect(quantityTakeoffOPFSService.downloadAndProcessInWorker).toHaveBeenCalledWith(jobModelsList);
@@ -432,7 +432,7 @@ describe('QuantityTakeoffManagerEffects', () => {
       const quantityTakeoffOPFSService = TestBed.inject(QuantityTakeoffOPFSService);
       jest.spyOn(quantityTakeoffOPFSService, 'downloadAndProcessInWorker').mockReturnValue(throwError(error));
 
-      effect.downloadConnectModelsData$.subscribe((action) => emits.push(action));
+      effect.loadQuantityTakeoffData$.subscribe((action) => emits.push(action));
       actions$.next(QuantityTakeoffAction.loadQuantityTakeoffData({ jobModelsList }));
 
       expect(quantityTakeoffOPFSService.downloadAndProcessInWorker).toHaveBeenCalledWith(jobModelsList);

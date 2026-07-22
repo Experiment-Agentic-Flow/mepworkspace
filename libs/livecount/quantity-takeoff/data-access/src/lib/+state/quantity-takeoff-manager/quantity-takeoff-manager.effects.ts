@@ -196,7 +196,7 @@ export class QuantityTakeoffManagerEffects {
     )
   );
 
-  downloadConnectModelsData$ = createEffect(() =>
+  loadQuantityTakeoffData$ = createEffect(() =>
     this.actions$.pipe(
       ofType(QuantityTakeoffManagerAction.loadQuantityTakeoffData),
       switchMap(({ jobModelsList }) =>
