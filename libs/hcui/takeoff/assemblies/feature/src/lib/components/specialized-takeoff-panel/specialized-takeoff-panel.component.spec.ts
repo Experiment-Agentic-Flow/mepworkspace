@@ -17,7 +17,10 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { AngularSplitModule } from 'angular-split';
 import { DxAccordionModule, DxTemplateDirective } from 'devextreme-angular';
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
-import { SpecializedTakeoffStages } from '@hcworkspace/hcui/takeoff/assemblies/model';
+import {
+  PREVIEW_SPECIALIZED_ASSEMBLY_CATEGORY_COLORS,
+  SpecializedTakeoffStages,
+} from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { MockComponent, MockModule, MockService, ngMocks } from 'ng-mocks';
 import { ItemPreviewGridComponent } from '../item-preview-grid/item-preview-grid.component';
 import { BaseAssemblyComponent } from '../specialized-takeoff-stages/base-assembly/base-assembly.component';
@@ -283,6 +286,38 @@ describe('SpecializedTakeoffPanelComponent', () => {
       component.onStageChanged(999 as any);
 
       expect(assemblyFacadeMock.assemblyCategoryChanged).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('getStepBadgeColor', () => {
+    it('should return base stage color for BaseAssembly stage', () => {
+      createComponent();
+
+      expect(component.getStepBadgeColor(SpecializedTakeoffStages.BaseAssembly)).toBe(
+        PREVIEW_SPECIALIZED_ASSEMBLY_CATEGORY_COLORS[AssemblyCategory.SpecializedBase]
+      );
+    });
+
+    it('should return accessories stage color for Accessories stage', () => {
+      createComponent();
+
+      expect(component.getStepBadgeColor(SpecializedTakeoffStages.Accessories)).toBe(
+        PREVIEW_SPECIALIZED_ASSEMBLY_CATEGORY_COLORS[AssemblyCategory.SpecializedAccessories]
+      );
+    });
+
+    it('should return wiring stage color for Wiring stage', () => {
+      createComponent();
+
+      expect(component.getStepBadgeColor(SpecializedTakeoffStages.Wiring)).toBe(
+        PREVIEW_SPECIALIZED_ASSEMBLY_CATEGORY_COLORS[AssemblyCategory.SpecializedWiring]
+      );
+    });
+
+    it('should return transparent when stage has no mapped assembly category', () => {
+      createComponent();
+
+      expect(component.getStepBadgeColor(999 as SpecializedTakeoffStages)).toBe('transparent');
     });
   });
 
