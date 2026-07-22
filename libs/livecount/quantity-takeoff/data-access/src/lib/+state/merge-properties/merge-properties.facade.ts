@@ -10,18 +10,22 @@ export class MergePropertiesFacade {
   private readonly store = inject(Store);
   private readonly actions$ = inject(Actions);
 
-  readonly mergeProperties = this.store.selectSignal(MergePropertiesSelectors.getMergeProperties);
+  readonly mergedProperties = this.store.selectSignal(MergePropertiesSelectors.getMergedProperties);
 
-  readonly loadMergePropertiesSuccess$ = this.actions$.pipe(ofType(MergePropertiesActions.loadMergePropertiesSuccess));
-  readonly loadMergePropertiesFailure$ = this.actions$.pipe(ofType(MergePropertiesActions.loadMergePropertiesFailure));
-  readonly saveMergePropertySuccess$ = this.actions$.pipe(ofType(MergePropertiesActions.saveMergePropertySuccess));
-  readonly saveMergePropertyFailure$ = this.actions$.pipe(ofType(MergePropertiesActions.saveMergePropertyFailure));
+  readonly loadMergedPropertiesSuccess$ = this.actions$.pipe(
+    ofType(MergePropertiesActions.loadMergedPropertiesSuccess)
+  );
+  readonly loadMergedPropertiesFailure$ = this.actions$.pipe(
+    ofType(MergePropertiesActions.loadMergedPropertiesFailure)
+  );
+  readonly saveMergedPropertySuccess$ = this.actions$.pipe(ofType(MergePropertiesActions.saveMergedPropertySuccess));
+  readonly saveMergedPropertyFailure$ = this.actions$.pipe(ofType(MergePropertiesActions.saveMergedPropertyFailure));
 
-  loadMergeProperties(jobId: string) {
-    this.store.dispatch(MergePropertiesActions.loadMergeProperties({ jobId }));
+  loadMergedProperties(jobId: string) {
+    this.store.dispatch(MergePropertiesActions.loadMergedProperties({ jobId }));
   }
 
-  saveMergeProperty(mergeProperty: MergePropertiesDetail) {
-    this.store.dispatch(MergePropertiesActions.saveMergeProperty({ mergeProperty }));
+  saveMergedProperty(mergedProperty: MergePropertiesDetail) {
+    this.store.dispatch(MergePropertiesActions.saveMergedProperty({ mergedProperty }));
   }
 }

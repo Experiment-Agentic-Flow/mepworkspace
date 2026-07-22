@@ -55,13 +55,13 @@ export const QuantityTakeoffResolver: ResolveFn<boolean> = (): Observable<boolea
   customPropertiesLoaded$.subscribe();
 
   const mergePropertiesLoaded$ = merge(
-    mergePropertiesFacade.loadMergePropertiesSuccess$,
-    mergePropertiesFacade.loadMergePropertiesFailure$
+    mergePropertiesFacade.loadMergedPropertiesSuccess$,
+    mergePropertiesFacade.loadMergedPropertiesFailure$
   ).pipe(take(1), shareReplay(1));
   mergePropertiesLoaded$.subscribe();
 
   customPropertiesFacade.loadCustomProperties();
-  mergePropertiesFacade.loadMergeProperties(estimatesApi.selectedEstimateId());
+  mergePropertiesFacade.loadMergedProperties(estimatesApi.selectedEstimateId());
 
   return modelsApi.modelsLoaded$.pipe(
     // Wait for models to be loaded

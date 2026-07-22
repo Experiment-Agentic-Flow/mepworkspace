@@ -3,7 +3,7 @@ import { MergePropertiesState, MERGE_PROPERTIES_FEATURE_KEY } from './merge-prop
 
 export const getMergePropertiesState = createFeatureSelector<MergePropertiesState>(MERGE_PROPERTIES_FEATURE_KEY);
 
-export const getMergeProperties = createSelector(
+export const getMergedProperties = createSelector(
   getMergePropertiesState,
-  (state: MergePropertiesState) => state.mergeProperties
+  (state: MergePropertiesState) => state.mergedProperties
 );
