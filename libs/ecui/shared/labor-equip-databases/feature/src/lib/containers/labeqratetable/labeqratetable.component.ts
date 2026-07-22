@@ -13,7 +13,7 @@ import {
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { filter, map, take, takeUntil } from 'rxjs/operators';
-import { forkJoin, Subject, Subscription } from 'rxjs';
+import { forkJoin, Subject, Subscription, timer } from 'rxjs';
 import { TranslocoService, TranslocoDirective } from '@jsverse/transloco';
 import { ContextMenu } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { LabEqRateTableStatusBar } from './labeqratetable-statusbar';
@@ -964,17 +964,30 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
         this.columnOperationsPending = isPending;
       });
 
-    this.titleBarService.selectedId$.subscribe((id) => {
+    this.labEqDbsFacade.columnOperationsFailed$
+      .pipe(
+        filter((hasFailures) => hasFailures),
+        takeUntil(this.unsubscribe)
+      )
+      .subscribe(() =>
+        this.showSnackbar('One or more rate table column changes could not be saved.', SnackbarEntryMessageType.Error)
+      );
+
+    this.titleBarService.selectedId$
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((id) => {
       this.rateTableIsLoading = true;
-      setTimeout(() => {
-        const routerRateTableId = this.parseRateTableFromUrl(this.router.url);
-        if (id === routerRateTableId.rateTableId) {
-          this.onCloseSidePanel();
-          this.acquireAllData(id);
-          this.refreshGrid();
-        }
-      }, 1000);
-    });
+      timer(1000)
+        .pipe(takeUntil(this.unsubscribe))
+        .subscribe(() => {
+          const routerRateTableId = this.parseRateTableFromUrl(this.router.url);
+          if (id === routerRateTableId.rateTableId) {
+            this.onCloseSidePanel();
+            this.acquireAllData(id);
+            this.refreshGrid();
+          }
+        });
+      });
 
     this.undoRedoStack.clear();
   }

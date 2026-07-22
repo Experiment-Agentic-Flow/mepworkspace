@@ -265,6 +265,22 @@ describe('LabEqRateTableComponent', () => {
       // additional coverage (else coverage)
       component.unsubscribeAndClearSubscriptions();
     });
+
+    it('should stop reacting to title bar selections after destruction', () => {
+      const selectedIdSubject = new Subject<string>();
+      const titleBarService = TestBed.inject(TitleBarService);
+      jest.spyOn(titleBarService, 'selectedId$', 'get').mockReturnValue(selectedIdSubject.asObservable());
+
+      fixture = TestBed.createComponent(LabEqRateTableComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.rateTableIsLoading = false;
+      component.ngOnDestroy();
+
+      selectedIdSubject.next('rate-table-id');
+
+      expect(component.rateTableIsLoading).toBe(false);
+    });
   });
 
   describe('spreadSheetSelectionChanged', () => {
@@ -858,6 +874,34 @@ describe('LabEqRateTableComponent', () => {
 
       // Assert
       expect(component.columnOperationsPending).toBeFalsy();
+    });
+  });
+
+  describe('column operation errors', () => {
+    it('should show one generic error when a failed column operation batch settles', () => {
+      // Arrange
+      const columnOperationsFailedSubject = new Subject<boolean>();
+      const labEqDbsFacade = TestBed.inject(LabEqDbsFacade);
+      const snackbarService = TestBed.inject(SnackbarService);
+      jest
+        .spyOn(labEqDbsFacade, 'columnOperationsFailed$', 'get')
+        .mockReturnValue(columnOperationsFailedSubject.asObservable());
+      const snackbarSpy = jest.spyOn(snackbarService, 'show');
+
+      component.ngOnInit();
+
+      // Act
+      columnOperationsFailedSubject.next(false);
+      columnOperationsFailedSubject.next(true);
+
+      // Assert
+      expect(snackbarSpy).toHaveBeenCalledWith(
+        'twineworkspace-estimates',
+        SnackbarEntryMessageType.Error,
+        'One or more rate table column changes could not be saved.',
+        SnackbarEntryActionType.None
+      );
+      expect(snackbarSpy).toHaveBeenCalledTimes(1);
     });
   });
 

@@ -579,10 +579,20 @@ describe('LabEqDbs Reducer', () => {
       result = reducer(result, LabEqActions.UserRateColumnRemoved({ payload: table }));
       expect(result.pendingColumnOps).toBe(2);
 
-      result = reducer(result, LabEqActions.UserRateColumnAddError({ error: 'err' }));
+      result = reducer(
+        result,
+        LabEqActions.UserRateColumnAddError({
+          error: 'err',
+        })
+      );
       expect(result.pendingColumnOps).toBe(1);
 
-      result = reducer(result, LabEqActions.UserRateColumnRemoveError({ error: 'err' }));
+      result = reducer(
+        result,
+        LabEqActions.UserRateColumnRemoveError({
+          error: 'err',
+        })
+      );
       expect(result.pendingColumnOps).toBe(0);
     });
 
@@ -597,11 +607,48 @@ describe('LabEqDbs Reducer', () => {
       result = reducer(result, LabEqActions.BaseRateColumnRemoved({ payload: table }));
       expect(result.pendingColumnOps).toBe(2);
 
-      result = reducer(result, LabEqActions.BaseRateColumnAddError({ error: 'err' }));
+      result = reducer(
+        result,
+        LabEqActions.BaseRateColumnAddError({
+          error: 'err',
+        })
+      );
       expect(result.pendingColumnOps).toBe(1);
 
-      result = reducer(result, LabEqActions.BaseRateColumnRemoveError({ error: 'err' }));
+      result = reducer(
+        result,
+        LabEqActions.BaseRateColumnRemoveError({
+          error: 'err',
+        })
+      );
       expect(result.pendingColumnOps).toBe(0);
+    });
+
+    it('should flag a batch when one or more column operations fail', () => {
+      let result = reducer(
+        initialLabEqDbState,
+        LabEqActions.BaseRateColumnAdd({ rateTableId: 'RT1', payload: new BaseRateColumn() })
+      );
+
+      result = reducer(
+        result,
+        LabEqActions.UserRateColumnAdd({ rateTableId: 'RT1', payload: new UserRateColumn() })
+      );
+
+      result = reducer(
+        result,
+        LabEqActions.BaseRateColumnAddError({
+          error: 'backend-error',
+        })
+      );
+
+      expect(result.columnOperationFailedInBatch).toBeTruthy();
+      expect(result.pendingColumnOps).toBe(1);
+
+      result = reducer(result, LabEqActions.UserRateColumnAdded({ payload: new LabEqRateTableDto() }));
+
+      expect(result.pendingColumnOps).toBe(0);
+      expect(result.columnOperationFailedInBatch).toBeTruthy();
     });
 
     it('should not decrement below zero', () => {
