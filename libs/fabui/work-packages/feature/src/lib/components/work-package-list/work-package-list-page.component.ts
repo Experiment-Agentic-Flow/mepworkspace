@@ -97,6 +97,9 @@ export class WorkPackageListPageComponent {
   readonly cancelEditConfirmOpen = signal(false);
   readonly deleteConfirmOpen = signal(false);
   readonly pendingDeleteWorkPackage = signal<IWorkPackage | null>(null);
+  readonly editorIsDirty = signal(false);
+  readonly pendingEditWorkPackage = signal<IWorkPackage | null>(null);
+  readonly pendingAction = signal<(() => void) | null>(null);
 
   readonly viewMode = signal<'table' | 'group'>('table');
   readonly searchTerm = signal('');
@@ -151,6 +154,16 @@ export class WorkPackageListPageComponent {
   constructor() {
     this.pickListFacade.getPickList(['workpackageStatus']);
 
+    // When the editor is no longer the active tool, always reset dirty state and
+    // any stale pending-navigation context so no spurious confirmation can appear.
+    effect(() => {
+      const tool = this.activeTool();
+      if (tool !== 'edit' && tool !== 'add') {
+        this.editorIsDirty.set(false);
+        this.pendingEditWorkPackage.set(null);
+        this.pendingAction.set(null);
+      }
+    });
     this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       this.syncingFromUrl.set(true);
 
@@ -261,12 +274,28 @@ export class WorkPackageListPageComponent {
   }
 
   onCreateClick(): void {
+    const isEditorVisible = this.activeTool() === 'edit' || this.activeTool() === 'add';
+    if (this.editorIsDirty() && isEditorVisible) {
+      this.pendingAction.set(() => this.doCreateClick());
+      this.cancelEditConfirmOpen.set(true);
+      return;
+    }
+    this.doCreateClick();
+  }
+
+  private doCreateClick(): void {
     this._selectedWorkPackage.set(null);
     this.activeTool.set('add');
     this.openPanel();
   }
 
   onEditClick(workPackage: IWorkPackage): void {
+    const isEditorVisible = this.activeTool() === 'edit' || this.activeTool() === 'add';
+    if (this.editorIsDirty() && isEditorVisible) {
+      this.pendingEditWorkPackage.set(workPackage);
+      this.cancelEditConfirmOpen.set(true);
+      return;
+    }
     this._selectedWorkPackage.set(workPackage);
     this.activeTool.set('edit');
     this.openPanel();
@@ -274,6 +303,7 @@ export class WorkPackageListPageComponent {
 
   onEditorSaved(): void {
     this._selectedWorkPackage.set(null);
+    this.editorIsDirty.set(false);
     this.closePanel();
   }
 
@@ -302,7 +332,7 @@ export class WorkPackageListPageComponent {
   }
 
   onEditorCancel(): void {
-    if (this._selectedWorkPackage()) {
+    if (this.editorIsDirty()) {
       this.cancelEditConfirmOpen.set(true);
     } else {
       this._selectedWorkPackage.set(null);
@@ -312,15 +342,40 @@ export class WorkPackageListPageComponent {
 
   onCancelEditDismiss(): void {
     this.cancelEditConfirmOpen.set(false);
+    this.pendingEditWorkPackage.set(null);
+    this.pendingAction.set(null);
   }
 
   onCancelEditConfirmed(): void {
     this.cancelEditConfirmOpen.set(false);
-    this._selectedWorkPackage.set(null);
-    this.closePanel();
+    this.editorIsDirty.set(false);
+    const pendingWP = this.pendingEditWorkPackage();
+    const pendingAction = this.pendingAction();
+    this.pendingEditWorkPackage.set(null);
+    this.pendingAction.set(null);
+    if (pendingWP) {
+      this._selectedWorkPackage.set(pendingWP);
+      this.activeTool.set('edit');
+      this.openPanel();
+    } else if (pendingAction) {
+      pendingAction();
+    } else {
+      this._selectedWorkPackage.set(null);
+      this.closePanel();
+    }
   }
 
   onToolbarToolSelected(tool: { id: ToolbarToolId } | null): void {
+    const isEditorVisible = this.activeTool() === 'edit' || this.activeTool() === 'add';
+    if (this.editorIsDirty() && isEditorVisible && (tool == null || tool.id === 'filter' || tool.id === 'settings')) {
+      this.pendingAction.set(() => this.applyToolSelection(tool));
+      this.cancelEditConfirmOpen.set(true);
+      return;
+    }
+    this.applyToolSelection(tool);
+  }
+
+  private applyToolSelection(tool: { id: ToolbarToolId } | null): void {
     switch (tool?.id) {
       case 'filter':
         this.activeTool.set('filter');
