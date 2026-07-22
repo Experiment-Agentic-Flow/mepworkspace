@@ -406,9 +406,10 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
           // Merge stale row data with the live in-editor value for the current field
           const inputEl = e.event.target as HTMLInputElement;
           const currentValue = inputEl ? parseFloat(inputEl.value) : e.component.option('value');
-          const rowData = newRowIndex >= 0
-            ? { ...visibleRows[newRowIndex].data, [event.dataField]: currentValue }
-            : { [event.dataField]: currentValue };
+          const rowData =
+            newRowIndex >= 0
+              ? { ...visibleRows[newRowIndex].data, [event.dataField]: currentValue }
+              : { [event.dataField]: currentValue };
           if (this.newRowHasNegativeValue(rowData)) {
             e.event.stopPropagation();
             e.event.preventDefault();
@@ -439,7 +440,9 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
         // Before saving, check if there are any new negative values.
         // Merge stale row data with the live in-editor value for the current field
         const newRow = this.mepGrid.dxGrid.instance.getVisibleRows().find((row) => row.isNewRow);
-        const mergedData = newRow ? { ...newRow.data, [event.dataField]: args.value } : { [event.dataField]: args.value };
+        const mergedData = newRow
+          ? { ...newRow.data, [event.dataField]: args.value }
+          : { [event.dataField]: args.value };
         if (this.newRowHasNegativeValue(mergedData)) {
           return;
         }

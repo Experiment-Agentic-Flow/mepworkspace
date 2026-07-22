@@ -1,4 +1,4 @@
-import { CivicAddress } from "@hcworkspace/shared/user-interface/mep-civic-address";
+import { CivicAddress } from '@hcworkspace/shared/user-interface/mep-civic-address';
 
 export class Delivery {
   method: string;

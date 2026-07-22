@@ -10,7 +10,10 @@ import { Relation } from '../models/relation-model';
   providedIn: 'root',
 })
 export class ProfilesService {
-  constructor(public http: HttpClient, @Inject(DataSharingConfig) public dataSharingConfig: DataSharingConfig) {}
+  constructor(
+    public http: HttpClient,
+    @Inject(DataSharingConfig) public dataSharingConfig: DataSharingConfig
+  ) {}
 
   public getUserRelations(userUuid: string) {
     return this.http.post<GetUserRelationsResponseModel>(

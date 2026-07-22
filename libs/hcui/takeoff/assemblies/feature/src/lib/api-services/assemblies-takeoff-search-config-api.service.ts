@@ -12,11 +12,9 @@ import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified
   providedIn: 'root',
 })
 export class AssembliesTakeoffSearchConfigApiService implements AssembliesTakeoffSearchConfigApi {
-  constructor(
-    private assembliesTakeoffSearchConfig: AssembliesTakeoffSearchConfigFactoryService,
-  ) { }
+  constructor(private assembliesTakeoffSearchConfig: AssembliesTakeoffSearchConfigFactoryService) {}
 
-    get searchProviderConfigs$(): Observable<ContentSearchProviderConfig[]> {
-        return this.assembliesTakeoffSearchConfig.searchProviderConfigs$;
-    }
+  get searchProviderConfigs$(): Observable<ContentSearchProviderConfig[]> {
+    return this.assembliesTakeoffSearchConfig.searchProviderConfigs$;
+  }
 }

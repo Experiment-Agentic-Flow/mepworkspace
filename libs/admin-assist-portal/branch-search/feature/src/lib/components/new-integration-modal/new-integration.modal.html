@@ -34,31 +34,34 @@
         <label id="integrationTypeLabel" class="info-title required-asterisk">{{ t('integrationType') }}</label>
 
         <div class="radio-btns-container">
-          <modus-wc-radio 
-            name="radio-group" 
-            input-id="pricingRadioBtn" 
-            [label]="t('pricing')" 
-            size="md" 
+          <modus-wc-radio
+            name="radio-group"
+            input-id="pricingRadioBtn"
+            [label]="t('pricing')"
+            size="md"
             [value]="typeControl?.value === integrationTypeEnum.Pricing"
-            (inputChange)="radioBtnChanged($event)">
-          </modus-wc-radio>
-          
-          <modus-wc-radio 
-            name="radio-group" 
-            input-id="procurementRadioBtn" 
-            [label]="t('procurement')" 
-            size="md" 
-            [value]="typeControl?.value === integrationTypeEnum.Procurement"
-            (inputChange)="radioBtnChanged($event)">
+            (inputChange)="radioBtnChanged($event)"
+          >
           </modus-wc-radio>
 
-          <modus-wc-radio 
-            name="radio-group" 
-            input-id="manualRadioBtn" 
-            [label]="t('manual')" 
-            size="md" 
+          <modus-wc-radio
+            name="radio-group"
+            input-id="procurementRadioBtn"
+            [label]="t('procurement')"
+            size="md"
+            [value]="typeControl?.value === integrationTypeEnum.Procurement"
+            (inputChange)="radioBtnChanged($event)"
+          >
+          </modus-wc-radio>
+
+          <modus-wc-radio
+            name="radio-group"
+            input-id="manualRadioBtn"
+            [label]="t('manual')"
+            size="md"
             [value]="typeControl?.value === integrationTypeEnum.Manual"
-            (inputChange)="radioBtnChanged($event)">
+            (inputChange)="radioBtnChanged($event)"
+          >
           </modus-wc-radio>
         </div>
 
@@ -68,7 +71,23 @@
   </span>
 
   <div slot="footer" class="buttons-container">
-    <modus-wc-button id="cancelBtn" (click)="cancelBtnClick()" color="tertiary" shape="rectangle" size="md" variant="outlined">{{ t('cancel') }}</modus-wc-button>
-    <modus-wc-button id="startBtn" (click)="startBtnClick()" color="primary" shape="rectangle" size="md" variant="filled">{{ t('start') }}</modus-wc-button>
+    <modus-wc-button
+      id="cancelBtn"
+      (click)="cancelBtnClick()"
+      color="tertiary"
+      shape="rectangle"
+      size="md"
+      variant="outlined"
+      >{{ t('cancel') }}</modus-wc-button
+    >
+    <modus-wc-button
+      id="startBtn"
+      (click)="startBtnClick()"
+      color="primary"
+      shape="rectangle"
+      size="md"
+      variant="filled"
+      >{{ t('start') }}</modus-wc-button
+    >
   </div>
 </modus-wc-modal>

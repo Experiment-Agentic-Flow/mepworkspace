@@ -9,20 +9,18 @@ import { PublicService } from '../../../../src/app/services/public.service';
   selector: 'app-unauthenticated-header',
   templateUrl: './unauthenticated-header.component.html',
   styleUrls: ['./unauthenticated-header.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class UnauthenticatedHeaderComponent implements OnInit {
-
   @Input() currentRoute: string;
 
   constructor(
     private identityService: IdentityService,
     private publicService: PublicService,
     private toastService: ToastService
-  ) { }
+  ) {}
 
-  ngOnInit(): void {
-  }
+  ngOnInit(): void {}
 
   public login(): boolean {
     sessionStorage.removeItem(LogoutReasons.logoutReason);
@@ -37,5 +35,4 @@ export class UnauthenticatedHeaderComponent implements OnInit {
   public showManufacturerFeature() {
     this.publicService.setShowManufacturerFeature(true);
   }
-
 }

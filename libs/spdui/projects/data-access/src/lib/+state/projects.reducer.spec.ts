@@ -11,7 +11,7 @@ describe('Desktop Projects Reducer', () => {
 
       const selectedProjectEvent: SelectedProject = {
         event: 'OnTest',
-        projectId: 'PRJ_123456'
+        projectId: 'PRJ_123456',
       };
 
       // Act

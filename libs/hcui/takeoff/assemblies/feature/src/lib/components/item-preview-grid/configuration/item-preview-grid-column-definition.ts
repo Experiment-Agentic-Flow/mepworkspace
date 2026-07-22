@@ -9,16 +9,18 @@ import { TranslocoService } from '@jsverse/transloco';
 export class ItemPreviewGridColumnDefinition {
   constructor(private translocoService: TranslocoService) {}
 
-  colorIndicator = createColumnOptions({
+  // This column is used exclusively to group the items into logical sections.
+  // It remains hidden as a standard column (visible: false) and only displays its text as the group header.
+  groupHeaderLabel = createColumnOptions({
     alignment: 'center',
     allowEditing: false,
     allowResizing: false,
     allowSorting: false,
     allowReordering: false,
-    dataField: 'assemblyCategory',
-    caption: '',
-    width: 1,
-    cellTemplate: 'defaultCell',
+    allowGrouping: true,
+    dataField: 'groupHeaderLabel',
+    groupIndex: 0,
+    visible: false,
   });
 
   description = createColumnOptions({
@@ -94,7 +96,9 @@ export class ItemPreviewGridColumnDefinition {
     allowSorting: false,
     allowReordering: false,
     dataField: 'lengthMultiplier',
-    caption: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.gridColumnCaptions.lengthMultiplier'),
+    caption: this.translocoService.translate(
+      'assembliesTakeoffFeature.assemblyItems.gridColumnCaptions.lengthMultiplier'
+    ),
     width: 90,
   });
 
@@ -105,7 +109,9 @@ export class ItemPreviewGridColumnDefinition {
     allowSorting: false,
     allowReordering: false,
     dataField: 'lengthAddition',
-    caption: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.gridColumnCaptions.lengthAddition'),
+    caption: this.translocoService.translate(
+      'assembliesTakeoffFeature.assemblyItems.gridColumnCaptions.lengthAddition'
+    ),
     width: 90,
   });
 

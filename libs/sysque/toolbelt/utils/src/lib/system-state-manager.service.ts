@@ -23,7 +23,10 @@ export class SystemStateManager {
   manageModeDestinationState: SysqueElectricalState = new SysqueElectricalState();
   manageModeSourceState: SysqueElectricalState = new SysqueElectricalState();
 
-  constructor(private sysqueStateService: SysQueStateService, private localStorageService: LocalStorageService) {}
+  constructor(
+    private sysqueStateService: SysQueStateService,
+    private localStorageService: LocalStorageService
+  ) {}
 
   public saveChanges(workflowKey: string): void {
     switch (workflowKey) {
@@ -58,7 +61,10 @@ export class SystemStateManager {
     const state = this.sysqueStateService.getElectricalState();
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, state);
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.AddFittingsKey, false);
-    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.UpdateSystemInfoOnDockableFromAddFittings, true);
+    this.localStorageService.updateDispatchLocalStorage(
+      GlobalConstants.UpdateSystemInfoOnDockableFromAddFittings,
+      true
+    );
   }
 
   public fromAddFittingModeToManageMode(): void {

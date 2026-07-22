@@ -34,8 +34,9 @@ describe('DownloadsFilesComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [DownloadsFilesComponent, ImageFallbackDirective],
       imports: [DxDataGridModule, DxoSelectionModule, DxiColumnModule, DxTooltipModule],
-      providers: [{ provide: Vendorweb3dDownloadFilesFacade, useFactory: () => downloadFilesFacadeStub },
-        provideZoneChangeDetection()
+      providers: [
+        { provide: Vendorweb3dDownloadFilesFacade, useFactory: () => downloadFilesFacadeStub },
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 

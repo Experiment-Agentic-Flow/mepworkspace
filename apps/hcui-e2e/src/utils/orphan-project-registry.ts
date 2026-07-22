@@ -2,8 +2,8 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import * as fs from "fs";
-import * as path from "path";
+import * as fs from 'fs';
+import * as path from 'path';
 
 interface IOrphanProjectEntry {
   projectId: string;
@@ -15,19 +15,15 @@ interface IOrphanProjectRegistry {
   projects: IOrphanProjectEntry[];
 }
 
-const REGISTRY_PATH = path.resolve(
-  process.cwd(),
-  ".auth",
-  "orphaned-projects.json"
-);
+const REGISTRY_PATH = path.resolve(process.cwd(), '.auth', 'orphaned-projects.json');
 
 function readRegistry(): IOrphanProjectRegistry {
   if (!fs.existsSync(REGISTRY_PATH)) {
     return { projects: [] };
   }
   try {
-    const parsed = JSON.parse(fs.readFileSync(REGISTRY_PATH, "utf-8")) as unknown;
-    if (!parsed || typeof parsed !== "object") {
+    const parsed = JSON.parse(fs.readFileSync(REGISTRY_PATH, 'utf-8')) as unknown;
+    if (!parsed || typeof parsed !== 'object') {
       return { projects: [] };
     }
     const projects = (parsed as { projects?: unknown }).projects;
@@ -38,9 +34,7 @@ function readRegistry(): IOrphanProjectRegistry {
       projects: projects
         .filter(
           (p): p is IOrphanProjectEntry =>
-            !!p &&
-            typeof p === "object" &&
-            typeof (p as { projectId?: unknown }).projectId === "string"
+            !!p && typeof p === 'object' && typeof (p as { projectId?: unknown }).projectId === 'string'
         )
         .map((p) => ({
           projectId: p.projectId,
@@ -56,7 +50,7 @@ function readRegistry(): IOrphanProjectRegistry {
 function writeRegistry(registry: IOrphanProjectRegistry): void {
   const dir = path.dirname(REGISTRY_PATH);
   if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(REGISTRY_PATH, JSON.stringify(registry, null, 2) + "\n", "utf-8");
+  fs.writeFileSync(REGISTRY_PATH, JSON.stringify(registry, null, 2) + '\n', 'utf-8');
 }
 
 export function registerOrphanProject(projectId: string, source: string): void {

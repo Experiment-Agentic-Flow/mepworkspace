@@ -1,8 +1,8 @@
-import * as fs from "fs";
-import * as path from "path";
-import { test as base, expect } from "@playwright/test";
-import type { IEnvironmentConfiguration, ILogin } from "./types";
-import { ConfigurationHelper } from "./configuration-helper";
+import * as fs from 'fs';
+import * as path from 'path';
+import { test as base, expect } from '@playwright/test';
+import type { IEnvironmentConfiguration, ILogin } from './types';
+import { ConfigurationHelper } from './configuration-helper';
 
 /**
  * Path where global-setup.ts writes the fully-resolved environment configuration.
@@ -11,11 +11,7 @@ import { ConfigurationHelper } from "./configuration-helper";
  *
  * The .auth/ folder is gitignored — this file is never committed.
  */
-export const RESOLVED_CONFIG_PATH = path.resolve(
-  process.cwd(),
-  ".auth",
-  "resolved-config.json"
-);
+export const RESOLVED_CONFIG_PATH = path.resolve(process.cwd(), '.auth', 'resolved-config.json');
 
 type WorkerFixtures = {
   /**
@@ -51,9 +47,7 @@ export const test = base.extend<{}, WorkerFixtures>({
 
       if (fs.existsSync(RESOLVED_CONFIG_PATH)) {
         try {
-          const parsed = JSON.parse(
-            fs.readFileSync(RESOLVED_CONFIG_PATH, "utf-8")
-          ) as IEnvironmentConfiguration;
+          const parsed = JSON.parse(fs.readFileSync(RESOLVED_CONFIG_PATH, 'utf-8')) as IEnvironmentConfiguration;
 
           // Guard against stale cache: if the cached environment does not match
           // the environment currently selected in app-execution-env.json, the
@@ -90,7 +84,7 @@ export const test = base.extend<{}, WorkerFixtures>({
 
       await use(cfg);
     },
-    { scope: "worker" },
+    { scope: 'worker' },
   ],
 
   getLogin: [
@@ -113,13 +107,9 @@ export const test = base.extend<{}, WorkerFixtures>({
       }
 
       const fn = (regionIndustryId: string): ILogin => {
-        const login = envConfig.users.userList.find(
-          (l) => l.regionIndustryId === regionIndustryId
-        );
+        const login = envConfig.users.userList.find((l) => l.regionIndustryId === regionIndustryId);
         if (!login) {
-          const available = envConfig.users.userList
-            .map((l) => l.regionIndustryId)
-            .join(", ");
+          const available = envConfig.users.userList.map((l) => l.regionIndustryId).join(', ');
           throw new Error(
             `[fixtures] No login found for regionIndustryId: "${regionIndustryId}". ` +
               `Available: [${available}]. Check the active environment file under config/environments/.`
@@ -132,7 +122,7 @@ export const test = base.extend<{}, WorkerFixtures>({
       };
       await use(fn);
     },
-    { scope: "worker" },
+    { scope: 'worker' },
   ],
 });
 

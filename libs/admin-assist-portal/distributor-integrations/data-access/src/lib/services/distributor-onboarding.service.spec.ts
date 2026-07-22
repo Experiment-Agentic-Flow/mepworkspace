@@ -3,8 +3,8 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { DistributorOnboardingService } from './distributor-onboarding.service';
 import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { Report } from '../models/responses/report.model';
-import { Integration } from "../models/responses/integration.model";
-import { DISTRIBUTOR_ONBOARDING_BASE_URI } from "@hcworkspace/admin-assist-portal/app";
+import { Integration } from '../models/responses/integration.model';
+import { DISTRIBUTOR_ONBOARDING_BASE_URI } from '@hcworkspace/admin-assist-portal/app';
 import { GenerateReport } from '../models/requests/generate-report.model';
 import { IntegrationDetails } from '../models/responses/integration-details.model';
 import { Transition } from '../models/responses/transition.model';
@@ -34,9 +34,9 @@ describe('DistributorOnboardingService', () => {
     isPending: false,
     isPaused: false,
     comments: [] as Array<Comment>,
-    transitions: [] as Array<Transition>
+    transitions: [] as Array<Transition>,
   } as IntegrationDetails;
-  
+
   let mockIntegrations = [
     {
       integrationId: 'integration-123',
@@ -57,7 +57,7 @@ describe('DistributorOnboardingService', () => {
       currentTransitionStatus: 'In Progress',
     } as Integration,
   ] as Array<Integration>;
-  
+
   let mockReports = [
     {
       distributorName: 'Test Distributor 1',
@@ -69,7 +69,7 @@ describe('DistributorOnboardingService', () => {
       totalHoldTime: 30,
       totalElapsedTime: 150,
       lastUpdateBy: 'Admin User',
-      isOnHold: false
+      isOnHold: false,
     } as Report,
     {
       distributorName: 'Test Distributor 2',
@@ -81,8 +81,8 @@ describe('DistributorOnboardingService', () => {
       totalHoldTime: 20,
       totalElapsedTime: 120,
       lastUpdateBy: 'Admin User',
-      isOnHold: true
-    } as Report
+      isOnHold: true,
+    } as Report,
   ] as Array<Report>;
 
   let mockActivities = [
@@ -92,12 +92,12 @@ describe('DistributorOnboardingService', () => {
       integrationStatus: 'Active',
       action: 'Integration Completed',
       actionBy: 'Admin User',
-      actionDateTimeUtc: '2024-01-01T12:00:00Z'
+      actionDateTimeUtc: '2024-01-01T12:00:00Z',
     } as Activity,
   ] as Array<Activity>;
 
   let mockGenerateReportRequest = {
-    integrationIds: ['integration-123', 'integration-456']
+    integrationIds: ['integration-123', 'integration-456'],
   } as GenerateReport;
 
   beforeEach(() => {
@@ -141,7 +141,11 @@ describe('DistributorOnboardingService', () => {
     const subject = TestBed.inject(DistributorOnboardingService);
     const results = [] as any[];
 
-    const requestPayload = { integrationId: 'integration-123', startTransition: true, transitionStatus: 'InProgress' } as CreateTransition;
+    const requestPayload = {
+      integrationId: 'integration-123',
+      startTransition: true,
+      transitionStatus: 'InProgress',
+    } as CreateTransition;
     const responsePayload = { transitionId: 'transition-123' } as TransitionCreated;
 
     subject.createTransition(requestPayload).subscribe((result) => results.push(result));
@@ -160,7 +164,11 @@ describe('DistributorOnboardingService', () => {
     const subject = TestBed.inject(DistributorOnboardingService);
     const results = [] as any[];
 
-    const requestPayload = { startTransitionStep: true, transitionId: 'transition-123', transitionStepStatus: 'InProgress' } as CreateTransitionStep;
+    const requestPayload = {
+      startTransitionStep: true,
+      transitionId: 'transition-123',
+      transitionStepStatus: 'InProgress',
+    } as CreateTransitionStep;
     const responsePayload = { transitionStepId: 'transition-step-123' } as TransitionStepCreated;
 
     subject.createTransitionStep(requestPayload).subscribe((result) => results.push(result));
@@ -179,7 +187,7 @@ describe('DistributorOnboardingService', () => {
     const subject = TestBed.inject(DistributorOnboardingService);
     const results = [] as any[];
     const commentId = 'comment-123';
-    const updateRequest: PatchOperation = { op: "Add", path: "/comment", value: "updated" };
+    const updateRequest: PatchOperation = { op: 'Add', path: '/comment', value: 'updated' };
 
     subject.updateComment(commentId, [updateRequest]).subscribe((result) => results.push(result));
 
@@ -196,7 +204,7 @@ describe('DistributorOnboardingService', () => {
     const subject = TestBed.inject(DistributorOnboardingService);
     const results = [] as any[];
     const transitionId = 'transition-123';
-    const updateRequest: PatchOperation = { op: "Add", path: "/transition", value: "updated" };
+    const updateRequest: PatchOperation = { op: 'Add', path: '/transition', value: 'updated' };
 
     subject.updateTransition(transitionId, [updateRequest]).subscribe((result) => results.push(result));
 
@@ -213,7 +221,7 @@ describe('DistributorOnboardingService', () => {
     const subject = TestBed.inject(DistributorOnboardingService);
     const results = [] as any[];
     const transitionStepId = 'transition-step-123';
-    const updateRequest: PatchOperation = { op: "Add", path: "/transitionStep", value: "updated" };
+    const updateRequest: PatchOperation = { op: 'Add', path: '/transitionStep', value: 'updated' };
 
     subject.updateTransitionStep(transitionStepId, [updateRequest]).subscribe((result) => results.push(result));
 
@@ -241,7 +249,7 @@ describe('DistributorOnboardingService', () => {
   });
 
   it('should get information about activities of an integration', () => {
-    const integrationId = "123";
+    const integrationId = '123';
     const distributorOnboardingURI = TestBed.inject(DISTRIBUTOR_ONBOARDING_BASE_URI);
     const httpTestingController = TestBed.inject(HttpTestingController);
     const subject = TestBed.inject(DistributorOnboardingService);
@@ -258,7 +266,7 @@ describe('DistributorOnboardingService', () => {
   });
 
   it('should get information about an integration', () => {
-    const integrationId = "123";
+    const integrationId = '123';
     const distributorOnboardingURI = TestBed.inject(DISTRIBUTOR_ONBOARDING_BASE_URI);
     const httpTestingController = TestBed.inject(HttpTestingController);
     const subject = TestBed.inject(DistributorOnboardingService);

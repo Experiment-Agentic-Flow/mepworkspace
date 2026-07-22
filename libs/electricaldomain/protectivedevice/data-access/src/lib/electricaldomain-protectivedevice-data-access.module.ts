@@ -18,15 +18,17 @@ import { ProtectivedeviceDataAccessConfig } from './config/protectivedevice.conf
     ),
     EffectsModule.forFeature([ProtectivedeviceEffects]),
     BrowserModule,
-    HttpClientModule
+    HttpClientModule,
   ],
   providers: [ProtectivedeviceFacade],
 })
 export class ElectricaldomainProtectivedeviceDataAccessModule {
-    static forRoot(config: ProtectivedeviceDataAccessConfig): ModuleWithProviders<ElectricaldomainProtectivedeviceDataAccessModule> {
-      return {
-        ngModule: ElectricaldomainProtectivedeviceDataAccessModule,
-        providers: [{ provide: ProtectivedeviceDataAccessConfig, useValue: config }]
-      };
-    }
+  static forRoot(
+    config: ProtectivedeviceDataAccessConfig
+  ): ModuleWithProviders<ElectricaldomainProtectivedeviceDataAccessModule> {
+    return {
+      ngModule: ElectricaldomainProtectivedeviceDataAccessModule,
+      providers: [{ provide: ProtectivedeviceDataAccessConfig, useValue: config }],
+    };
+  }
 }

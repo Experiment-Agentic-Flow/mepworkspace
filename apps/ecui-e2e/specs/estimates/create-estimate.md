@@ -15,15 +15,15 @@ authenticated account. Users can:
 
 ## Implementation Reference
 
-| Artifact | Path |
-|---|---|
-| Spec (this file) | apps/ecui-e2e/specs/estimates/create-estimate.md |
-| Test | apps/ecui-e2e/src/tests/estimates/create-estimate.spec.ts |
-| Seed | apps/ecui-e2e/src/tests/estimates/create-estimate.seed.spec.ts |
-| API client | apps/ecui-e2e/src/apis/estimates/estimates.ts |
-| Runtime IDs helper | apps/ecui-e2e/src/utils/save-runtime-ids.ts |
-| Global teardown | apps/ecui-e2e/global-teardown.ts |
-| Playwright config | apps/ecui-e2e/playwright.config.ts |
+| Artifact           | Path                                                           |
+| ------------------ | -------------------------------------------------------------- |
+| Spec (this file)   | apps/ecui-e2e/specs/estimates/create-estimate.md               |
+| Test               | apps/ecui-e2e/src/tests/estimates/create-estimate.spec.ts      |
+| Seed               | apps/ecui-e2e/src/tests/estimates/create-estimate.seed.spec.ts |
+| API client         | apps/ecui-e2e/src/apis/estimates/estimates.ts                  |
+| Runtime IDs helper | apps/ecui-e2e/src/utils/save-runtime-ids.ts                    |
+| Global teardown    | apps/ecui-e2e/global-teardown.ts                               |
+| Playwright config  | apps/ecui-e2e/playwright.config.ts                             |
 
 ---
 
@@ -52,25 +52,25 @@ authenticated account. Users can:
 
 #### Steps
 
-| # | Action | Locator/detail |
-|---|---|---|
-| 1 | Navigate to /estimates | `EstimatesPage.goto()` waits for `#content` |
-| 2 | Click Create Estimate | `getByRole("button", { name: "Create Estimate" })` |
-| 3 | Enter estimate name | Name textbox filled with generated `estimateName` |
-| 4 | Enter job size | Size input filled with `1000` |
-| 5 | Select unit | Open custom SelectBox and choose `ton` |
-| 6 | Click Create | Record `createdAt`, then submit |
-| 7 | Wait for spreadsheet route | URL contains `/estimates/<id>` |
-| 8 | Extract `estimateId` from URL | First segment after `/estimates/` |
-| 9 | Wait for spreadsheet page load | `EstimateSpreadsheetPage.waitForLoad()` |
-| 10 | Open Estimate Info panel | `openEstimateInfoPanel()` |
-| 11 | Assert name | Heading matches `estimateName` |
-| 12 | Assert size | Job Size input has formatted value (`1,000`) |
-| 13 | Assert unit | Job Unit input has value `ton` |
-| 14 | Navigate back to /estimates | Grid content visible |
-| 15 | Assert Name in grid | Exact text match |
-| 16 | Assert Owner in grid | Case-insensitive partial match on owner |
-| 17 | Assert Last Modified in grid | Contains short month + year from `createdAt` |
+| #   | Action                         | Locator/detail                                     |
+| --- | ------------------------------ | -------------------------------------------------- |
+| 1   | Navigate to /estimates         | `EstimatesPage.goto()` waits for `#content`        |
+| 2   | Click Create Estimate          | `getByRole("button", { name: "Create Estimate" })` |
+| 3   | Enter estimate name            | Name textbox filled with generated `estimateName`  |
+| 4   | Enter job size                 | Size input filled with `1000`                      |
+| 5   | Select unit                    | Open custom SelectBox and choose `ton`             |
+| 6   | Click Create                   | Record `createdAt`, then submit                    |
+| 7   | Wait for spreadsheet route     | URL contains `/estimates/<id>`                     |
+| 8   | Extract `estimateId` from URL  | First segment after `/estimates/`                  |
+| 9   | Wait for spreadsheet page load | `EstimateSpreadsheetPage.waitForLoad()`            |
+| 10  | Open Estimate Info panel       | `openEstimateInfoPanel()`                          |
+| 11  | Assert name                    | Heading matches `estimateName`                     |
+| 12  | Assert size                    | Job Size input has formatted value (`1,000`)       |
+| 13  | Assert unit                    | Job Unit input has value `ton`                     |
+| 14  | Navigate back to /estimates    | Grid content visible                               |
+| 15  | Assert Name in grid            | Exact text match                                   |
+| 16  | Assert Owner in grid           | Case-insensitive partial match on owner            |
+| 17  | Assert Last Modified in grid   | Contains short month + year from `createdAt`       |
 
 ---
 
@@ -103,16 +103,16 @@ registered IDs, including interrupted runs where `afterEach` was skipped.
 
 ## Expected Outcomes Summary
 
-| Checkpoint | Expected value |
-|---|---|
-| URL after creation | `/estimates/<id>` |
-| Estimate Info - Name | `Automation Est <run-id>` |
-| Estimate Info - Size | `1,000` |
-| Estimate Info - Unit | `ton` |
-| Grid - Name cell | Exact estimate name visible |
-| Grid - Owner cell | Partial owner name visible |
-| Grid - Last Modified | Month/year match for creation date |
-| Cleanup | Estimate deleted in `afterEach` or global teardown by ID |
+| Checkpoint           | Expected value                                           |
+| -------------------- | -------------------------------------------------------- |
+| URL after creation   | `/estimates/<id>`                                        |
+| Estimate Info - Name | `Automation Est <run-id>`                                |
+| Estimate Info - Size | `1,000`                                                  |
+| Estimate Info - Unit | `ton`                                                    |
+| Grid - Name cell     | Exact estimate name visible                              |
+| Grid - Owner cell    | Partial owner name visible                               |
+| Grid - Last Modified | Month/year match for creation date                       |
+| Cleanup              | Estimate deleted in `afterEach` or global teardown by ID |
 
 ---
 

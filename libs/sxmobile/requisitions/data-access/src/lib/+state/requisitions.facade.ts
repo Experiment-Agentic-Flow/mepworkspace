@@ -37,7 +37,7 @@ export class SxmobileRequisitionsFacade {
     this.store.dispatch(RequisitionsActions.resetRequisitionDetails());
   }
 
-  resetRequisitionSummary(){
+  resetRequisitionSummary() {
     this.store.dispatch(RequisitionsActions.resetRequisitionSummary());
   }
 

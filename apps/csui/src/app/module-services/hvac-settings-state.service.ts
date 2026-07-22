@@ -7,7 +7,6 @@ import { Discriminator, Region } from '@hcworkspace/shared/application-settings/
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { filter, map } from 'rxjs/operators';
 
-
 @Injectable({
   providedIn: 'root',
 })
@@ -17,7 +16,7 @@ export class HvacSettingsStateService extends StateService {
 
   constructor(
     private sharedUserSettingsFacade: SharedUserSettingsFacade,
-    private applicationSettingsFacade: ApplicationSettingsFacade,
+    private applicationSettingsFacade: ApplicationSettingsFacade
   ) {
     super();
 
@@ -28,18 +27,19 @@ export class HvacSettingsStateService extends StateService {
       this.region$,
       this.sharedUserSettingsFacade.IsUserSettingsLoaded$,
     ]).pipe(
-      filter(([,, isLoaded]) => isLoaded),
-      map(([userSettings, region,]) => {
+      filter(([, , isLoaded]) => isLoaded),
+      map(([userSettings, region]) => {
         let settings: any;
 
-        const defaultMeasurementUnit =
-          this.getEnumKeyAsString(region === Discriminator.US ? MeasurementSystem.UsScale : MeasurementSystem.MetricScale);
+        const defaultMeasurementUnit = this.getEnumKeyAsString(
+          region === Discriminator.US ? MeasurementSystem.UsScale : MeasurementSystem.MetricScale
+        );
 
         const measurementUnit: MeasurementSystem = userSettings?.measurementUnit ?? defaultMeasurementUnit;
 
         settings = {
-          measurementUnit: measurementUnit
-        }
+          measurementUnit: measurementUnit,
+        };
 
         return settings;
       })

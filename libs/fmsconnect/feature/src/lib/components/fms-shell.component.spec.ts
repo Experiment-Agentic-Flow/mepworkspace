@@ -104,7 +104,7 @@ describe('FmsComponent', () => {
     createComponent();
     // setTimeout(0) is a macrotask - it only runs after all pending microtasks
     // (including nested await chains inside .then callbacks) are fully drained.
-    await new Promise<void>(resolve => setTimeout(resolve, 0));
+    await new Promise<void>((resolve) => setTimeout(resolve, 0));
 
     expect(workspaceAPI.connect).toHaveBeenCalled();
     expect(trimbleWorkspaceAPI.embed.setTokens).toHaveBeenCalledWith({ accessToken: 'testToken', refreshToken: '' });

@@ -22,7 +22,7 @@ export const initialState: ManufacturersState = {
     pageNumber: null,
     pageSize: null,
   },
-  loading: false
+  loading: false,
 };
 
 const emptyStateCopy: ManufacturersState = {
@@ -34,7 +34,7 @@ const emptyStateCopy: ManufacturersState = {
     pageNumber: null,
     pageSize: null,
   },
-  loading: false
+  loading: false,
 };
 
 export const manufacturersReducer = createReducer(
@@ -61,7 +61,7 @@ export const manufacturersReducer = createReducer(
   on(manufacturersActions.loadManufacturersFailure, (state) => {
     return {
       ...state,
-      loading: false
+      loading: false,
     };
   }),
   on(manufacturersActions.resetState, () => {

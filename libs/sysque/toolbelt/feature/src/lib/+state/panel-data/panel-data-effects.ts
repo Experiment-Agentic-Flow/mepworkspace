@@ -20,9 +20,9 @@ export class ApplyPanelDataEffects {
     this.actions$.pipe(
       ofType(ValidatePanelCircuitData),
       mergeMap(() =>
-        this.panelService.validatePanelCircuitData().pipe(
-          map(response => ValidatePanelCircuitDataSuccess({ response }))
-        )
+        this.panelService
+          .validatePanelCircuitData()
+          .pipe(map((response) => ValidatePanelCircuitDataSuccess({ response })))
       )
     )
   );
@@ -31,9 +31,9 @@ export class ApplyPanelDataEffects {
     this.actions$.pipe(
       ofType(ChangeApplyPanelDialogSize),
       concatMap(({ height }) =>
-        this.panelService.changeDialogDimensions(height).pipe(
-          map(response => response && ChangeApplyPanelDialogSizeSuccess({ response }))
-        )
+        this.panelService
+          .changeDialogDimensions(height)
+          .pipe(map((response) => response && ChangeApplyPanelDialogSizeSuccess({ response })))
       )
     )
   );

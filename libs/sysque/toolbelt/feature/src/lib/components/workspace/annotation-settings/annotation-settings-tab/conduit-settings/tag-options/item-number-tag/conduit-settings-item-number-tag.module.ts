@@ -18,6 +18,6 @@ import { SysqueLocationOptionsLineModule } from '../../../../../../../../../../.
     SysqueLocationOptionsLineModule,
   ],
   exports: [ConduitSettingsItemNumberTagComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class ConduitSettingsItemNumberTagModule {}

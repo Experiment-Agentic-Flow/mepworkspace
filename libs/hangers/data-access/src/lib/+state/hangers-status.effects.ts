@@ -28,17 +28,17 @@ export class HangersStatusEffects {
       map(([_, storeState]) => {
         if (storeState.progressStatus === 'Poll') {
           this.clientService.getDistributionStatus(storeState.sessionId).subscribe((status) => {
-            switch(status){
-              case 'Succeeded':{
+            switch (status) {
+              case 'Succeeded': {
                 this.hangersStatusFacade.dispatchPollDistributionSuccess();
                 break;
               }
               case 'InProgress':
-              case 'Created':{
+              case 'Created': {
                 this.hangersStatusFacade.delayPollDistributionStatus(500);
                 break;
               }
-              case 'Failed':{
+              case 'Failed': {
                 this.hangersStatusFacade.dispatchPollDistributionCanceled();
                 break;
               }

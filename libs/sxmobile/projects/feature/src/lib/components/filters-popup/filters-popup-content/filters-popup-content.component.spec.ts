@@ -44,8 +44,9 @@ describe('FiltersPopupContentComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [FiltersPopupContentComponent],
-      providers: [{ provide: SxmobileProjectsFacade, useFactory: () => projectsFacadeStub },
-        provideZoneChangeDetection()
+      providers: [
+        { provide: SxmobileProjectsFacade, useFactory: () => projectsFacadeStub },
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 

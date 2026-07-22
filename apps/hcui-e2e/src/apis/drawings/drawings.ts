@@ -1,14 +1,10 @@
 /*!
  * Copyright (c) Trimble Inc. All rights reserved
  */
-import * as fs from "fs";
-import * as nodePath from "path";
-import type { APIRequestContext, APIResponse } from "@playwright/test";
-import type {
-  ICreateScaleRequest,
-  IDrawing,
-  IScale,
-} from "../../core/configuration/types";
+import * as fs from 'fs';
+import * as nodePath from 'path';
+import type { APIRequestContext, APIResponse } from '@playwright/test';
+import type { ICreateScaleRequest, IDrawing, IScale } from '../../core/configuration/types';
 
 /**
  * Minimal shape of the upload slot returned by
@@ -52,7 +48,7 @@ export interface ScaleRecord {
 /**
  * Sentinel scaleId sent in DocumentToConvert when no scale has been selected.
  */
-const NOT_SET_SCALE_ID = "Not Set";
+const NOT_SET_SCALE_ID = 'Not Set';
 
 /** PNG conversion DPI used by TrimbleConversionService. */
 const PNG_CONVERSION_DPI = 150;
@@ -80,9 +76,9 @@ export class Drawings {
   private readonly apiBaseUrl: string;
   private readonly userId: string;
 
-  private readonly conversionPath = "/conversion";
-  private readonly drawingsPath = "/drawings";
-  private readonly scalesPath = "/drawings/scales";
+  private readonly conversionPath = '/conversion';
+  private readonly drawingsPath = '/drawings';
+  private readonly scalesPath = '/drawings/scales';
 
   /**
    * @param request      - Playwright API request context for tracing/HAR.
@@ -92,47 +88,35 @@ export class Drawings {
    *   `mepauthenticate` localStorage entry). Use `extractUserId(AUTH_FILE)`
    *   from token-helper. Do NOT use the OAuth token's `sub` — different JWT.
    */
-  constructor(
-    request: APIRequestContext,
-    bearerToken: string,
-    apiBaseUrl: string,
-    userId: string
-  ) {
+  constructor(request: APIRequestContext, bearerToken: string, apiBaseUrl: string, userId: string) {
     this.request = request;
     this.bearerToken = bearerToken;
-    this.apiBaseUrl = apiBaseUrl.replace(/\/$/, "");
+    this.apiBaseUrl = apiBaseUrl.replace(/\/$/, '');
     this.userId = userId;
   }
 
   private get authHeaders(): Record<string, string> {
     return {
       Authorization: `Bearer ${this.bearerToken}`,
-      "Content-Type": "application/json",
-      "x-application": "mep",
+      'Content-Type': 'application/json',
+      'x-application': 'mep',
     };
   }
 
   private get deleteHeaders(): Record<string, string> {
     return {
       Authorization: `Bearer ${this.bearerToken}`,
-      "x-application": "mep",
-      Accept: "application/json, text/plain, */*",
+      'x-application': 'mep',
+      Accept: 'application/json, text/plain, */*',
     };
   }
 
-  private async assertOk(
-    response: APIResponse,
-    context: string
-  ): Promise<APIResponse> {
+  private async assertOk(response: APIResponse, context: string): Promise<APIResponse> {
     if (!response.ok()) {
-      const body = await response.text().catch(() => "<unreadable body>");
+      const body = await response.text().catch(() => '<unreadable body>');
       const hint =
-        response.status() === 401
-          ? "\n[Hint] Bearer token expired. Delete .auth/ProjectOwner.json and re-run."
-          : "";
-      throw new Error(
-        `[Drawings API] ${context} failed (status ${response.status()}): ${body}${hint}`
-      );
+        response.status() === 401 ? '\n[Hint] Bearer token expired. Delete .auth/ProjectOwner.json and re-run.' : '';
+      throw new Error(`[Drawings API] ${context} failed (status ${response.status()}): ${body}${hint}`);
     }
     return response;
   }
@@ -158,13 +142,9 @@ export class Drawings {
    */
   async uploadDrawing(estimateId: string, filePath: string): Promise<string> {
     const originalFileName = nodePath.basename(filePath);
-    const dotIndex = originalFileName.lastIndexOf(".");
-    const incomingFormat =
-      dotIndex !== -1 ? originalFileName.substring(dotIndex + 1) : "pdf";
-    const fileName =
-      dotIndex !== -1
-        ? originalFileName.substring(0, dotIndex)
-        : originalFileName;
+    const dotIndex = originalFileName.lastIndexOf('.');
+    const incomingFormat = dotIndex !== -1 ? originalFileName.substring(dotIndex + 1) : 'pdf';
+    const fileName = dotIndex !== -1 ? originalFileName.substring(0, dotIndex) : originalFileName;
 
     // Step 1: Acquire pre-signed upload slot
     const slotsUrl = `${this.apiBaseUrl}${this.conversionPath}/convert/upload?count=1`;
@@ -172,26 +152,21 @@ export class Drawings {
       headers: this.authHeaders,
       timeout: 30_000,
     });
-    await this.assertOk(slotsResponse, "GET /conversion/convert/upload");
-    const [{ uploadUrl, drawingId }] =
-      (await slotsResponse.json()) as UploadSlot[];
+    await this.assertOk(slotsResponse, 'GET /conversion/convert/upload');
+    const [{ uploadUrl, drawingId }] = (await slotsResponse.json()) as UploadSlot[];
 
-    console.log(
-      `[Drawings API] Upload slot acquired: drawingId="${drawingId}", estimateId="${estimateId}".`
-    );
+    console.log(`[Drawings API] Upload slot acquired: drawingId="${drawingId}", estimateId="${estimateId}".`);
 
     // Step 2: PUT raw bytes (NO Authorization header — URL is pre-signed)
     const fileBuffer = fs.readFileSync(filePath);
     const putResponse = await this.request.put(uploadUrl, {
       data: fileBuffer,
-      headers: { "Content-Type": "application/octet-stream" },
+      headers: { 'Content-Type': 'application/octet-stream' },
       timeout: 60_000,
     });
-    await this.assertOk(putResponse, "PUT presigned upload URL");
+    await this.assertOk(putResponse, 'PUT presigned upload URL');
 
-    console.log(
-      `[Drawings API] File "${originalFileName}" uploaded (${fileBuffer.length} bytes).`
-    );
+    console.log(`[Drawings API] File "${originalFileName}" uploaded (${fileBuffer.length} bytes).`);
 
     // Step 3: Register drawing record (MUST be before beginConversion)
     const documentUrl = `${this.apiBaseUrl}${this.drawingsPath}/document`;
@@ -201,16 +176,13 @@ export class Drawings {
         documentId: drawingId,
         estimateId,
         scaleId: NOT_SET_SCALE_ID,
-        connectFileId: "",
+        connectFileId: '',
         runScaleDetectionOption: 0,
         runTitleBlockExtraction: false,
       },
       timeout: 30_000,
     });
-    await this.assertOk(
-      documentResponse,
-      "PUT /drawings/document (saveDocumentToConvert)"
-    );
+    await this.assertOk(documentResponse, 'PUT /drawings/document (saveDocumentToConvert)');
 
     console.log(`[Drawings API] Drawing record saved: drawingId="${drawingId}".`);
 
@@ -223,18 +195,16 @@ export class Drawings {
         jobId: estimateId,
         incomingFormat,
         fileName,
-        outputFormat: "svg;png",
+        outputFormat: 'svg;png',
         dpi: PNG_CONVERSION_DPI,
         userId: this.userId,
         supportsPageReviews: false,
       },
       timeout: 30_000,
     });
-    await this.assertOk(beginResponse, "POST /conversion/convert/begin");
+    await this.assertOk(beginResponse, 'POST /conversion/convert/begin');
 
-    console.log(
-      `[Drawings API] Conversion started: drawingId="${drawingId}", fileName="${fileName}".`
-    );
+    console.log(`[Drawings API] Conversion started: drawingId="${drawingId}", fileName="${fileName}".`);
     return drawingId;
   }
 
@@ -253,11 +223,7 @@ export class Drawings {
    * @param nameFragment - Substring to match in drawing name/originalFileName.
    * @param timeoutMs    - Maximum wait (default 300s).
    */
-  async waitForDrawing(
-    estimateId: string,
-    nameFragment: string,
-    timeoutMs = 300_000
-  ): Promise<DrawingRecord> {
+  async waitForDrawing(estimateId: string, nameFragment: string, timeoutMs = 300_000): Promise<DrawingRecord> {
     const url =
       `${this.apiBaseUrl}${this.drawingsPath}/drawing/list/` +
       `${encodeURIComponent(estimateId)}?includePreviousVersions=true`;
@@ -278,18 +244,17 @@ export class Drawings {
             const summary = drawings
               .map(
                 (d) =>
-                  `"${d.name ?? d.originalFileName}" isConverting=${d.isConverting} status=${d.status} pngPath=${d.pngPath ? "<set>" : "null"}`
+                  `"${d.name ?? d.originalFileName}" isConverting=${d.isConverting} status=${d.status} pngPath=${d.pngPath ? '<set>' : 'null'}`
               )
-              .join(", ");
+              .join(', ');
             console.log(
               `[Drawings API] Poll ${pollCount} (${Math.round((Date.now() - start) / 1000)}s): ` +
-                `${drawings.length} drawing(s): [${summary || "<none>"}]`
+                `${drawings.length} drawing(s): [${summary || '<none>'}]`
             );
           }
           const match = drawings.find(
             (d) =>
-              (d.name?.includes(nameFragment) ||
-                d.originalFileName?.includes(nameFragment)) &&
+              (d.name?.includes(nameFragment) || d.originalFileName?.includes(nameFragment)) &&
               !d.isConverting &&
               !!d.pngPath
           );
@@ -327,14 +292,15 @@ export class Drawings {
       headers: this.authHeaders,
       timeout: 30_000,
     });
-    await this.assertOk(response, "GET /drawings/scales");
+    await this.assertOk(response, 'GET /drawings/scales');
     const scales = (await response.json()) as ScaleRecord[];
     const match = scales.find((s) => s.name === scaleName);
     if (!match) {
-      const names = scales.slice(0, 20).map((s) => s.name).join(", ");
-      throw new Error(
-        `[Drawings API] Scale "${scaleName}" not found. First 20: [${names}]`
-      );
+      const names = scales
+        .slice(0, 20)
+        .map((s) => s.name)
+        .join(', ');
+      throw new Error(`[Drawings API] Scale "${scaleName}" not found. First 20: [${names}]`);
     }
     return match;
   }
@@ -350,10 +316,8 @@ export class Drawings {
       data: { scale, drawingIds },
       timeout: 30_000,
     });
-    await this.assertOk(response, "POST /drawings/drawing/scale");
-    console.log(
-      `[Drawings API] Scale "${scale.name}" applied to drawingIds=[${drawingIds.join(", ")}].`
-    );
+    await this.assertOk(response, 'POST /drawings/drawing/scale');
+    console.log(`[Drawings API] Scale "${scale.name}" applied to drawingIds=[${drawingIds.join(', ')}].`);
   }
 
   /** Creates a Scale row. Returns the full IScale with server-allocated id. */
@@ -366,7 +330,7 @@ export class Drawings {
     });
     await this.assertOk(response, `POST ${this.scalesPath}`);
     const parsed = (await response.json()) as IScale;
-    if (!parsed || typeof parsed.id !== "string" || parsed.id.length === 0) {
+    if (!parsed || typeof parsed.id !== 'string' || parsed.id.length === 0) {
       throw new Error(
         `[Drawings API] createScale returned a Scale without a populated id: ` +
           `${JSON.stringify(parsed).substring(0, 500)}.`
@@ -388,15 +352,10 @@ export class Drawings {
       headers: this.authHeaders,
       timeout: 60_000,
     });
-    await this.assertOk(
-      response,
-      `GET ${this.drawingsPath}/drawing/list/${estimateId}`
-    );
+    await this.assertOk(response, `GET ${this.drawingsPath}/drawing/list/${estimateId}`);
     const parsed = (await response.json()) as unknown;
     if (!Array.isArray(parsed)) {
-      throw new Error(
-        `[Drawings API] listDrawingsForEstimate expected an array; got ${typeof parsed}.`
-      );
+      throw new Error(`[Drawings API] listDrawingsForEstimate expected an array; got ${typeof parsed}.`);
     }
     return parsed as IDrawing[];
   }
@@ -404,24 +363,19 @@ export class Drawings {
   /** Applies a saved IScale to a drawing via JSON-Patch (single drawing). */
   async patchDrawingScale(drawingId: string, scale: IScale): Promise<void> {
     if (!scale.id) {
-      throw new Error(
-        `[Drawings API] patchDrawingScale requires a persisted scale with a non-empty id.`
-      );
+      throw new Error(`[Drawings API] patchDrawingScale requires a persisted scale with a non-empty id.`);
     }
     const url = `${this.apiBaseUrl}${this.drawingsPath}/drawing/scale/${encodeURIComponent(drawingId)}`;
     const patchBody = [
-      { op: "replace", path: "/scale", value: scale },
-      { op: "replace", path: "/scaleId", value: scale.id },
+      { op: 'replace', path: '/scale', value: scale },
+      { op: 'replace', path: '/scaleId', value: scale.id },
     ];
     const response = await this.request.patch(url, {
       headers: this.authHeaders,
       data: patchBody,
       timeout: 60_000,
     });
-    await this.assertOk(
-      response,
-      `PATCH ${this.drawingsPath}/drawing/scale/${drawingId}`
-    );
+    await this.assertOk(response, `PATCH ${this.drawingsPath}/drawing/scale/${drawingId}`);
   }
 
   /** Deletes a drawing by id. Idempotent — 404 is success. */

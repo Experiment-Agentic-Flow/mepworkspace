@@ -1,11 +1,11 @@
-import { SearchDistributorBranches } from "../../models/admin-assist-service/requests/search-distributor-branches.model";
-import { CompanyDetail } from "../../models/admin-assist-service/responses/company-detail.model";
-import { CompanySearchResults } from "../../models/admin-assist-service/responses/company-search-results.model";
-import { CompanySummary } from "../../models/admin-assist-service/responses/company-summary.model";
-import { DistributorSummary } from "../../models/admin-assist-service/responses/distributor-summary.model";
-import { IntegratedDistributorsFilters } from "../../models/admin-assist-service/responses/integrated-distributors-filter.model";
-import { ReportResults } from "../../models/admin-assist-service/responses/report-results.model";
-import * as AdminAssistActions from "./admin-assist.actions";
+import { SearchDistributorBranches } from '../../models/admin-assist-service/requests/search-distributor-branches.model';
+import { CompanyDetail } from '../../models/admin-assist-service/responses/company-detail.model';
+import { CompanySearchResults } from '../../models/admin-assist-service/responses/company-search-results.model';
+import { CompanySummary } from '../../models/admin-assist-service/responses/company-summary.model';
+import { DistributorSummary } from '../../models/admin-assist-service/responses/distributor-summary.model';
+import { IntegratedDistributorsFilters } from '../../models/admin-assist-service/responses/integrated-distributors-filter.model';
+import { ReportResults } from '../../models/admin-assist-service/responses/report-results.model';
+import * as AdminAssistActions from './admin-assist.actions';
 
 export interface AdminAssistState {
   companyDetail: CompanyDetail | null;
@@ -22,7 +22,7 @@ export const adminAssistInitialState: AdminAssistState = {
   companySearchRequest: null,
   companySearchResults: null,
   reportResults: null,
-  integratedDistributorsFilters: null
+  integratedDistributorsFilters: null,
 };
 
 export function adminAssistReducer(
@@ -33,31 +33,31 @@ export function adminAssistReducer(
     case AdminAssistActions.AdminAssistActionTypes.ResetSearchResultsCache:
       return {
         ...state,
-        companySearchResults: null
+        companySearchResults: null,
       };
 
     case AdminAssistActions.AdminAssistActionTypes.ResetSearchRequestCache:
       return {
         ...state,
-        companySearchRequest: null
+        companySearchRequest: null,
       };
 
     case AdminAssistActions.AdminAssistActionTypes.ResetDistributorSummaryCache:
       return {
         ...state,
-        distributorSummary: null
+        distributorSummary: null,
       };
 
     case AdminAssistActions.AdminAssistActionTypes.LoadDistributorSummarySuccess:
       return {
         ...state,
-        distributorSummary: action.distributorSummary
+        distributorSummary: action.distributorSummary,
       };
 
     case AdminAssistActions.AdminAssistActionTypes.LoadDistributorSummaryFailure:
       return {
         ...state,
-        distributorSummary: null
+        distributorSummary: null,
       };
 
     case AdminAssistActions.AdminAssistActionTypes.ExtractReportSuccess:
@@ -82,33 +82,33 @@ export function adminAssistReducer(
     case AdminAssistActions.AdminAssistActionTypes.LoadCompanyDetailSuccess:
       return {
         ...state,
-        companyDetail: action.companyDetail
+        companyDetail: action.companyDetail,
       };
 
     case AdminAssistActions.AdminAssistActionTypes.LoadCompanyDetail:
     case AdminAssistActions.AdminAssistActionTypes.LoadCompanyDetailFailure:
       return {
         ...state,
-        companyDetail: null
+        companyDetail: null,
       };
 
     case AdminAssistActions.AdminAssistActionTypes.SearchDistributorBranches:
       return {
         ...state,
         companySearchRequest: action.request,
-        companySearchResults: null
+        companySearchResults: null,
       };
 
     case AdminAssistActions.AdminAssistActionTypes.SearchDistributorBranchesSuccess:
       return {
         ...state,
-        companySearchResults: action.companySearchResults
+        companySearchResults: action.companySearchResults,
       };
 
     case AdminAssistActions.AdminAssistActionTypes.SearchDistributorBranchesFailure:
       return {
         ...state,
-        companySearchResults: null
+        companySearchResults: null,
       };
 
     default:

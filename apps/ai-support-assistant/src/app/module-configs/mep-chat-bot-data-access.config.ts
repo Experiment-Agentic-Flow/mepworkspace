@@ -3,5 +3,5 @@ import { MepChatBotDataAccessConfig } from '@hcworkspace/shared-platform-mep-cha
 
 export const mepChatBotDataAccessConfig: MepChatBotDataAccessConfig = {
   cmsAuthUrl: environment.cmsAuthUrl,
-  agentName: environment.agentName
+  agentName: environment.agentName,
 };

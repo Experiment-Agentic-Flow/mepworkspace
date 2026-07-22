@@ -6,7 +6,7 @@ import { AddressFields, AddressResponse } from '@hcworkspace/shared/platform/pro
   selector: 'mep-sxui-project-details-addresses',
   templateUrl: './project-details-addresses.component.html',
   styleUrls: ['./project-details-addresses.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class ProjectDetailsAddressesComponent {
   @Input() projectDetails: ProcurementProject;

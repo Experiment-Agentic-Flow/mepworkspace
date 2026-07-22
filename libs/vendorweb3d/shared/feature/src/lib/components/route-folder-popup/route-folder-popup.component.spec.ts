@@ -29,7 +29,7 @@ describe('RouteFolderPopupComponent', () => {
       providers: [
         { provide: PopupControlService, useValue: popupControlServiceMock },
         { provide: Vendorweb3dSearchFacade, useValue: searchFacadeStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();

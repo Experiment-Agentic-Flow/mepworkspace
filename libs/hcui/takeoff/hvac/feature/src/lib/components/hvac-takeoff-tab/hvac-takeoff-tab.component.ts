@@ -9,7 +9,7 @@ import { takeUntil } from 'rxjs/operators';
   selector: 'mep-hvac-takeoff-tab',
   templateUrl: './hvac-takeoff-tab.component.html',
   styleUrls: ['./hvac-takeoff-tab.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class HvacTakeoffTabComponent {
   @Input() takeoffForm: FormGroup;

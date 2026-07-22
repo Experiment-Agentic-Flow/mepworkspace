@@ -11,10 +11,7 @@ import {
   Signal,
   ViewChild,
 } from '@angular/core';
-import {
-  EstimateLineItemService,
-  EstimateTakeoffFacade,
-} from '@hcworkspace/takeoff/estimate/data-access';
+import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { combineLatest, Observable } from 'rxjs';
 import { filter, take, takeWhile } from 'rxjs/operators';
 import DataSource from 'devextreme/data/data_source';

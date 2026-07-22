@@ -10,7 +10,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
   selector: 'mep-subquotelist',
   templateUrl: './subquotelist.component.html',
   styleUrls: ['./subquotelist.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class SubquotelistComponent implements OnInit {
   @Input() subContractors: SubContractor[];
@@ -28,7 +28,10 @@ export class SubquotelistComponent implements OnInit {
   estimateId: string;
   alive = true;
 
-  constructor(private closeoutFacade: CloseoutFacade, private estimatesApi: EstimatesApi) {}
+  constructor(
+    private closeoutFacade: CloseoutFacade,
+    private estimatesApi: EstimatesApi
+  ) {}
 
   ngOnInit() {
     this.estimatesApi.selectedEstimate$.pipe(takeWhile(() => this.alive)).subscribe((selectedEstimate) => {

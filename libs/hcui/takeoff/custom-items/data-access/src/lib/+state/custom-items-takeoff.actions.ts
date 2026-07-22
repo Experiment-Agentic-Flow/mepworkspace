@@ -5,5 +5,5 @@ export const refreshCustomItems = createAction('[Custom Items Takeoff] Refresh C
 
 export const recommendedContentSelected = createAction(
   '[Custom Items Takeoff] Recommended Content Selected',
-  props<{ content: EstimateLineItem, annotationCount: number }>()
+  props<{ content: EstimateLineItem; annotationCount: number }>()
 );

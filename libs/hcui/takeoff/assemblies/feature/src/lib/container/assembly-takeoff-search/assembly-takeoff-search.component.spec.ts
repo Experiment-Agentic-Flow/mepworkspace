@@ -46,7 +46,7 @@ describe('AssemblyTakeoffSearchComponent', () => {
         },
         { provide: AssemblyFacade, useFactory: () => assemblyFacade },
         { provide: CoreTakeoffApi, useFactory: () => coreTakeoffApi },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     })
       .overrideComponent(AssemblyTakeoffSearchComponent, {
@@ -68,11 +68,13 @@ describe('AssemblyTakeoffSearchComponent', () => {
     expect(component).toBeTruthy();
   });
 
-   it('should set page size of search results options', () => {
+  it('should set page size of search results options', () => {
     const fixture = TestBed.createComponent(AssemblyTakeoffSearchComponent);
     fixture.detectChanges();
 
-    const takeoffSearchComponent = fixture.debugElement.query(By.directive(TakeoffSearchComponent)).injector.get(TakeoffSearchComponent);
+    const takeoffSearchComponent = fixture.debugElement
+      .query(By.directive(TakeoffSearchComponent))
+      .injector.get(TakeoffSearchComponent);
     expect(takeoffSearchComponent.pageSize).toEqual(50);
   });
 
@@ -123,7 +125,7 @@ describe('AssemblyTakeoffSearchComponent', () => {
       takeoffSearchComponent.takeoffClicked.emit({
         providerKey: 'provider',
         item: { id: 'item-id', name: 'assembly-name' },
-        filterKey: ''
+        filterKey: '',
       });
 
       expect(assemblyFacade.assemblySelectedForTakeoff).toHaveBeenCalledWith(
@@ -146,9 +148,9 @@ describe('AssemblyTakeoffSearchComponent', () => {
 
       component.isTakeoffPanelVisible = true;
       fixture.detectChanges();
-      
+
       takeoffFinishedSubject.next();
-      
+
       expect(component.isTakeoffPanelVisible).toBeFalsy();
     });
   });

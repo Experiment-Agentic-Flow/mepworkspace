@@ -3,9 +3,10 @@ import { AlertViewModel } from 'apps/analytics-portal/src/app/models/alert-view-
 
 @Pipe({
   name: 'sortAlerts',
-  standalone: false
+  standalone: false,
 })
 export class SortAlerts implements PipeTransform {
   transform(alerts: [AlertViewModel]): [AlertViewModel] {
     return alerts.sort((a, b) => a.name.localeCompare(b.name));
-}}
+  }
+}

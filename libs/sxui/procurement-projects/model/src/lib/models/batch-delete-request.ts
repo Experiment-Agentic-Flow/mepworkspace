@@ -1,3 +1,3 @@
 export interface BatchDeleteRequest {
-  Ids: string[],
+  Ids: string[];
 }

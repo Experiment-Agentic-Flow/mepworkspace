@@ -4,16 +4,15 @@ import { Component, EventEmitter, OnInit, Output } from '@angular/core';
   selector: 'app-confirm-delete',
   templateUrl: './confirm-delete.component.html',
   styleUrls: ['../alerts-report.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class ConfirmDeleteComponent implements OnInit {
   @Output() closeEvent: EventEmitter<any> = new EventEmitter<any>();
   @Output() confirmEvent: EventEmitter<any> = new EventEmitter<any>();
   public alertName = '';
-  constructor() { }
+  constructor() {}
 
-  ngOnInit(): void {
-  }
+  ngOnInit(): void {}
 
   public close(): void {
     this.closeEvent.emit();
@@ -22,5 +21,4 @@ export class ConfirmDeleteComponent implements OnInit {
   public confirm(): void {
     this.confirmEvent.emit();
   }
-
 }

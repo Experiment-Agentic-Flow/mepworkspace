@@ -199,7 +199,9 @@ describe('SelectManufacturerComponent', () => {
       const other = document.createElement('div');
       document.body.appendChild(other);
 
-      expect(() => (component as any).onHeaderFilterItemHover({ target: other } as unknown as MouseEvent)).not.toThrow();
+      expect(() =>
+        (component as any).onHeaderFilterItemHover({ target: other } as unknown as MouseEvent)
+      ).not.toThrow();
 
       document.body.removeChild(other);
     });

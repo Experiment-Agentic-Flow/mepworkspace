@@ -11,19 +11,18 @@ import { DrawingsSheetTemplate } from '../../../models/estimate-export-sheet.mod
 describe('DrawingsWorksheet', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule,
+      imports: [
+        HttpClientTestingModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        TranslocoLocaleModule
+        TranslocoLocaleModule,
       ],
-      providers: [
-        DrawingsWorksheet,
-      ],
+      providers: [DrawingsWorksheet],
     });
   });
 
@@ -69,7 +68,7 @@ describe('DrawingsWorksheet', () => {
           return worksheet;
         },
       };
-      jest.spyOn(fakeWorkBook,"getWorksheet").mockReturnValue(worksheet);
+      jest.spyOn(fakeWorkBook, 'getWorksheet').mockReturnValue(worksheet);
       const drawingList: Drawing[] = <any>[];
       const drawingsWorksheet = TestBed.inject(DrawingsWorksheet);
       jest.spyOn(drawingsWorksheet, 'getDrawingData').mockReturnValue(drawingData);

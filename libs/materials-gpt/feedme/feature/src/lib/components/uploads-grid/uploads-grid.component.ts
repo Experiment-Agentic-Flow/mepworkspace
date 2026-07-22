@@ -1,10 +1,11 @@
 import { CommonModule } from '@angular/common';
 import { Component, DestroyRef, EventEmitter, OnInit, Output, ViewChild } from '@angular/core';
+import { getReloadFileUploadsGrid, MaterialsGptUploadsFacade } from '@hcworkspace/materials-gpt/feedme/data-access';
 import {
-  getReloadFileUploadsGrid,
-  MaterialsGptUploadsFacade,
-} from '@hcworkspace/materials-gpt/feedme/data-access';
-import { DocumentTypeApiFilterMap, DocumentTypeHeaderFilter, UploadStatus } from '@hcworkspace/materials-gpt/feedme/model';
+  DocumentTypeApiFilterMap,
+  DocumentTypeHeaderFilter,
+  UploadStatus,
+} from '@hcworkspace/materials-gpt/feedme/model';
 import { Store } from '@ngrx/store';
 import { DxDataGridComponent, DxTooltipModule } from 'devextreme-angular';
 import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
@@ -61,7 +62,7 @@ export class UploadsGridComponent implements OnInit {
     private uploadsFacade: MaterialsGptUploadsFacade,
     private store: Store,
     private destroyRef: DestroyRef
-  ) { }
+  ) {}
 
   ngOnInit(): void {
     this.subscribeToReloadUploads();

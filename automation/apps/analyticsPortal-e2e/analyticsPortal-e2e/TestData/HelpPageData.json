@@ -18,11 +18,7 @@
       "Terms of Service",
       "Licensing"
     ],
-    "Contractor": [
-      "Construction Analytics Overview",
-      "Contact Information",
-      "Licensing"
-    ],
+    "Contractor": ["Construction Analytics Overview", "Contact Information", "Licensing"],
     "Internaluser": [
       "User Guide - Manufacturer",
       "Construction Analytics Overview - Contractor",
@@ -77,10 +73,7 @@
     ]
   },
   "HelpPagePDFs": {
-    "ManufacturerUserGuidePDF": [
-      "ConstructionAnalytics\nManufacturerUserGuide\nWhatisConstructionAnalytics?",
-      "12"
-    ],
+    "ManufacturerUserGuidePDF": ["ConstructionAnalytics\nManufacturerUserGuide\nWhatisConstructionAnalytics?", "12"],
     "ContractorOverviewPDF": [
       "Construction Analytics\nfor Contractors\nT rimble’s Construction Analytics for \ncontractors",
       "2"

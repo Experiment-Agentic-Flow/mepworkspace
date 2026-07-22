@@ -15,11 +15,11 @@ import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/
 defineCustomElements();
 
 @Component({
-    selector: 'mep-supply-parallel-supplies',
-    templateUrl: './supply-parallel-supplies.component.html',
-    styleUrls: ['./supply-parallel-supplies.component.scss'],
-    imports: [CommonModule, FormsModule, TranslocoDirective],
-    schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  selector: 'mep-supply-parallel-supplies',
+  templateUrl: './supply-parallel-supplies.component.html',
+  styleUrls: ['./supply-parallel-supplies.component.scss'],
+  imports: [CommonModule, FormsModule, TranslocoDirective],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class SupplyParallelSuppliesComponent {
   static validationGroup = 'ParallelSupplies';
@@ -36,16 +36,19 @@ export class SupplyParallelSuppliesComponent {
 
   isInputEnabledSignal: Signal<boolean>;
 
-  constructor(private supplyFacade: SupplyFacade, private readonly store: Store<SupplyEntity>) {
+  constructor(
+    private supplyFacade: SupplyFacade,
+    private readonly store: Store<SupplyEntity>
+  ) {
     this.isSingleSupplyParallelMode = true;
-    this.parallelMode = "";
+    this.parallelMode = '';
 
     this.noParallelSuppliesOptions$ = this.supplyFacade.fetchedNumberInParallelOptions$;
 
-    this.supplyFacade.fetchedNumberInParallel$.pipe(takeUntilDestroyed()).subscribe(
-      noParallelSupplies => this.noParallelSupplies = noParallelSupplies ?? null
-    );
-    
+    this.supplyFacade.fetchedNumberInParallel$
+      .pipe(takeUntilDestroyed())
+      .subscribe((noParallelSupplies) => (this.noParallelSupplies = noParallelSupplies ?? null));
+
     this.supplyFacade.updateConnectionAndVoltageValidationErrors(
       true,
       SupplyParallelSuppliesComponent.validationGroup,
@@ -66,9 +69,7 @@ export class SupplyParallelSuppliesComponent {
   }
 
   changeNoParallelSupplies(noParallelSupplies: number | null, opts: NumberOptions, adjustment: number): void {
- 
-    if (noParallelSupplies === null) { 
-
+    if (noParallelSupplies === null) {
       this.supplyFacade.updateConnectionAndVoltageValidationErrors(
         false,
         SupplyParallelSuppliesComponent.validationGroup,
@@ -76,14 +77,14 @@ export class SupplyParallelSuppliesComponent {
       );
 
       this.noParallelSupplies = null;
- 
-      return; 
+
+      return;
     }
 
     let newNoParallelSupplies = noParallelSupplies + adjustment;
- 
+
     const isValid = this.isNoParallelSuppliesValid(newNoParallelSupplies, opts);
- 
+
     this.supplyFacade.updateConnectionAndVoltageValidationErrors(
       isValid,
       SupplyParallelSuppliesComponent.validationGroup,
@@ -92,15 +93,16 @@ export class SupplyParallelSuppliesComponent {
 
     this.noParallelSupplies = newNoParallelSupplies;
 
-    if (!isValid) { return; }
+    if (!isValid) {
+      return;
+    }
 
     this.supplyFacade.updateNoParallelSupplies(this.noParallelSupplies!);
   }
 
   onNoParallelSuppliesEditing(model: NgModel, opts: NumberOptions): void {
- 
     const isValid = this.isNoParallelSuppliesValid(model.value, opts);
- 
+
     this.supplyFacade.updateConnectionAndVoltageValidationErrors(
       isValid,
       SupplyParallelSuppliesComponent.validationGroup,
@@ -109,9 +111,8 @@ export class SupplyParallelSuppliesComponent {
   }
 
   onNoParallelSuppliesEditComplete(noParallelSupplies: number | null, opts: NumberOptions): void {
- 
     const isValid = this.isNoParallelSuppliesValid(noParallelSupplies, opts);
- 
+
     if (isValid) {
       this.supplyFacade.updateNoParallelSupplies(noParallelSupplies!);
     }

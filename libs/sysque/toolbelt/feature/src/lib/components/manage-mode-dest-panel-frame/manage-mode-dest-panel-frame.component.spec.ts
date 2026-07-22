@@ -76,7 +76,7 @@ describe('ManageModeDestPanelFrameComponent', () => {
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
     centerRadius: '',
-    height: ''
+    height: '',
   };
   let copyPasteService = new SysQueCopyPasteService();
   copyPasteService.setDuplicateItemsList = jest.fn();
@@ -85,7 +85,6 @@ describe('ManageModeDestPanelFrameComponent', () => {
   copyPasteService.getUniqueCopiedItemsList = jest.fn();
   copyPasteService.setUniqueCopiedItemsList = jest.fn();
   copyPasteService.copiedItemsList$ = of([]);
-  
 
   const item2: Item = {
     descriptionInstance: 'Test Description',
@@ -134,7 +133,7 @@ describe('ManageModeDestPanelFrameComponent', () => {
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
     centerRadius: '',
-    height: ''
+    height: '',
   };
   const destState: SysqueElectricalState = {
     selectedSystem: 'System1',
@@ -160,7 +159,7 @@ describe('ManageModeDestPanelFrameComponent', () => {
     wirefillSpec: '',
     panelName: '',
     releaseVersion: '',
-    isLicenseValid: false
+    isLicenseValid: false,
   };
   const sourceState: SysqueElectricalState = {
     selectedSystem: 'System2',
@@ -186,7 +185,7 @@ describe('ManageModeDestPanelFrameComponent', () => {
     wirefillSpec: '',
     panelName: '',
     releaseVersion: '',
-    isLicenseValid: false
+    isLicenseValid: false,
   };
   let cdr = {
     detectChanges: jest.fn(),
@@ -220,18 +219,16 @@ describe('ManageModeDestPanelFrameComponent', () => {
         MockComponent(SelectCategoryComponent),
         MockComponent(CategoryScopeComponent),
         MockComponent(DxContextMenuComponent),
-        MockComponent(RootPathSelectorComponent)
+        MockComponent(RootPathSelectorComponent),
       ],
-      imports: [
-        CommonModule
-      ],
+      imports: [CommonModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
         { provide: MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN, useValue: facade },
         { provide: CategoryScopeComponent, useValue: {} },
         { provide: ChangeDetectorRef, useValue: cdr },
         { provide: SysQueCopyPasteService, useValue: copyPasteService },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     });
   });
@@ -425,7 +422,7 @@ describe('ManageModeDestPanelFrameComponent', () => {
       wirefillSpec: '',
       panelName: '',
       releaseVersion: '',
-      isLicenseValid: false
+      isLicenseValid: false,
     };
 
     const sourceState: SysqueElectricalState = {
@@ -464,7 +461,7 @@ describe('ManageModeDestPanelFrameComponent', () => {
       wirefillSpec: '',
       panelName: '',
       releaseVersion: '',
-      isLicenseValid: false
+      isLicenseValid: false,
     };
 
     component.IsCopyCategory = false;
@@ -528,7 +525,7 @@ describe('ManageModeDestPanelFrameComponent', () => {
       wirefillSpec: '',
       panelName: '',
       releaseVersion: '',
-      isLicenseValid: false
+      isLicenseValid: false,
     };
     const sState: SysqueElectricalState = {
       selectedSystem: 'System2',
@@ -560,7 +557,7 @@ describe('ManageModeDestPanelFrameComponent', () => {
       wirefillSpec: '',
       panelName: '',
       releaseVersion: '',
-      isLicenseValid: false
+      isLicenseValid: false,
     };
     component.IsCopyCategory = false;
     jest.spyOn(component, 'getSelectedItemsDetails');
@@ -804,7 +801,7 @@ describe('ManageModeDestPanelFrameComponent', () => {
       wirefillSpec: '',
       panelName: '',
       releaseVersion: '',
-      isLicenseValid: false
+      isLicenseValid: false,
     };
 
     // Act
@@ -840,7 +837,7 @@ describe('ManageModeDestPanelFrameComponent', () => {
       wirefillSpec: '',
       panelName: '',
       releaseVersion: '',
-      isLicenseValid: false
+      isLicenseValid: false,
     };
 
     // Act
@@ -887,7 +884,7 @@ describe('ManageModeDestPanelFrameComponent', () => {
       wirefillSpec: '',
       panelName: '',
       releaseVersion: '',
-      isLicenseValid: false
+      isLicenseValid: false,
     };
     jest.spyOn(electricalStateService, 'getManageSrcState').mockReturnValue(mockState);
     jest.spyOn(component, 'validatePasteScenario').mockReturnValue(true);
@@ -924,7 +921,7 @@ describe('ManageModeDestPanelFrameComponent', () => {
       wirefillSpec: '',
       panelName: '',
       releaseVersion: '',
-      isLicenseValid: false
+      isLicenseValid: false,
     };
     jest.spyOn(electricalStateService, 'getManageSrcState').mockReturnValue(mockState);
     jest.spyOn(component, 'validatePasteScenario').mockReturnValue(true);
@@ -944,7 +941,7 @@ describe('ManageModeDestPanelFrameComponent', () => {
     const spy = jest.spyOn(facade, 'logicToExecuteForCopyCategory');
     const updateStatusSpy = jest.spyOn(component, 'updateStatus');
     const mockFittingsList = [item1, item2];
-    facade.getFittings = jest.fn().mockReturnValue(of(mockFittingsList));  
+    facade.getFittings = jest.fn().mockReturnValue(of(mockFittingsList));
     component.executeCopyCategoryLogic(isReplaceAll);
     expect(spy).toHaveBeenCalledWith(isReplaceAll);
     expect(updateStatusSpy).toHaveBeenCalled();

@@ -25,7 +25,7 @@ let mockProject: ProcurementProject = {
   formattedAddress: 'mockAddress',
   createdAt: '2023-01-01T00:00:00Z',
   startDate: '2023-01-01T00:00:00Z',
-}
+};
 
 describe('RequsitionsComponent', () => {
   let component: RequisitionsComponent;
@@ -41,7 +41,7 @@ describe('RequsitionsComponent', () => {
 
     const projectsFacadeStub = MockService(SxmobileProjectsFacade, {
       setActiveMainRoute: jest.fn(),
-      allUserProjectsItems$: EMPTY
+      allUserProjectsItems$: EMPTY,
     });
 
     await TestBed.configureTestingModule({
@@ -55,7 +55,7 @@ describe('RequsitionsComponent', () => {
           provide: SxmobileProjectsFacade,
           useFactory: () => projectsFacadeStub,
         },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
@@ -68,7 +68,6 @@ describe('RequsitionsComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
-
 
   it('should reload the page', () => {
     const reloadMock = jest.fn();
@@ -84,8 +83,6 @@ describe('RequsitionsComponent', () => {
   });
 
   describe('onTabChange', () => {
-  
-
     it('should not change active tab if the same tab is clicked', () => {
       component.activeTabId = requisitionTabsConst.All.id;
       let event = { detail: requisitionTabsConst.All.id } as any;
@@ -160,7 +157,7 @@ describe('RequsitionsComponent', () => {
       expect(component.activeTabName).toEqual(requisitionTabsConst.All.label);
       expect(component.tabs[0].active).toBeTruthy();
       expect(loadRequisitionsSpy).toHaveBeenCalled();
-    })
+    });
 
     it('should set active tab from state and call loadRequisitionsHandler', () => {
       const facade = TestBed.inject(SxmobileRequisitionsFacade);
@@ -197,7 +194,7 @@ describe('RequsitionsComponent', () => {
       component.ngOnInit();
 
       expect(resetRequisitionSummarySpy).toHaveBeenCalled();
-    })
+    });
   });
 
   describe('loadRequisitionsHandler', () => {
@@ -216,7 +213,7 @@ describe('RequsitionsComponent', () => {
       component.loadRequisitionsHandler();
       expect(component.showSpinner).toBeTruthy();
       expect(component.showSmallSpinner).toBeFalsy();
-    })
+    });
 
     it('should set showSmallSpinner to true when loading subsequent pages', () => {
       component.paginationDetails.pageNumber = 2;
@@ -226,7 +223,7 @@ describe('RequsitionsComponent', () => {
       component.loadRequisitionsHandler();
       expect(component.showSpinner).toBeFalsy();
       expect(component.showSmallSpinner).toBeTruthy();
-    })
+    });
 
     it('should call loadRequisitions with correct params for a normal project', () => {
       component.selectedProject = mockProject;
@@ -237,7 +234,10 @@ describe('RequsitionsComponent', () => {
 
       component.loadRequisitionsHandler();
       expect(loadRequisitionsSpy).toHaveBeenCalledWith(
-        'Approved', component.paginationDetails.pageSize, component.pageToLoad, mockProject.id
+        'Approved',
+        component.paginationDetails.pageSize,
+        component.pageToLoad,
+        mockProject.id
       );
     });
 
@@ -250,7 +250,11 @@ describe('RequsitionsComponent', () => {
 
       component.loadRequisitionsHandler();
       expect(loadRequisitionsSpy).toHaveBeenCalledWith(
-        'All', component.paginationDetails.pageSize, component.pageToLoad, undefined);
+        'All',
+        component.paginationDetails.pageSize,
+        component.pageToLoad,
+        undefined
+      );
     });
 
     it('should increment pageToLoad and set requisitionItems after requisitions load success', () => {
@@ -436,7 +440,6 @@ describe('RequsitionsComponent', () => {
       component.selectItem(mockProject);
 
       expect(resetRequisitionSummarySpy).toHaveBeenCalled();
-    })
-
+    });
   });
 });

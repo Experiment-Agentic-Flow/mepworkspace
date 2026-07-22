@@ -1,62 +1,62 @@
 {
-    "window": {
-        "headerTitle": "Instellingen belasting",
-        "applyBtn": "Toepassen",
-        "applyingState": "Aan het toepassen"
-    },
-    "general": {
-        "auto": "Automatisch",
-        "manual": "Handmatig",
-        "fixed": "Vast",
-        "notApplicable": "N.v.t.",
-        "numberRangeError": "{{propertyName}} moet een getal zijn met maximaal {{decimalPlaces}} decimalen, zodat {{min}} {{measurementUnit}} {{minComparison}} {{propertyName}} {{maxComparison}} {{max}} {{measurementUnit}}."
-    },
-    "navigation": {
-        "details": "Details",
-        "connection": "Aansluiten",
-        "voltageDrop": "Spanningsverlies"
-    },
-    "circuitCableSizing": {
-        "loadCircuitCableSizing": "Kabeldimensionering belastingsstroomkring",
-        "limitMaxCableSizeTo": "Maximale kabeldoorsnede beperkt tot",
-        "cableSizeFixedAt": "Kabeldoorsnede gefixeerd op",
-        "loadIsNotConnectedToCable": "De belasting is niet aangesloten op een kabel."
-    },
-    "diversity": {
-        "diversity": "Gelijktijdigheid",
-        "duty": "Actief",
-        "standby": "Standby"
-    },
-    "loading": {
-        "loadingSettings": "Instellingen aan het laden",
-        "designCurrent": "Ontwerpstroom",
-        "powerFactor": "Arbeidsfactor",
-        "thirdHarmonic": "3de harmonische",
-        "truePower": "Werkelijk vermogen"
-    },
-    "type": {
-        "type": "Type",
-        "domesticLightingCircuit": "Stroomkring voor huishoudelijke verlichting",
-        "socketUsedByInstructedOrSkilledPerson": "Gebruikt door voldoende onderrichte personen (BA4) of vakbekwame personen (BA5)  met een gedocumenteerde risico analyse.",
-        "socketNotInDwelling": "Niet in een woning en met gedocumenteerde risicoanalyse.",
-        "socketUsedUnderSupervision": "De contactdoos wordt gebruikt onder toezicht van of door adequaat opgeleide personen.",
-        "socketIsForSpecificEquipmentNen": "De contactdoos wordt uitsluitend gebruikt voor het aansluiten van een specifiek elektrisch apparaat.",
-        "socketIsForSpecificEquipmentNotNen": "Aangewezen voor gebruik met een specifiek element of apparaat.",
-        "is30mARcdRequired": "30 mA-aardlekschakelaar: Vereist",
-        "is30mARcdNotRequired": "30 mA-aardlekschakelaar: Mogelijk niet vereist",
-        "installedInLocationWhichDoesNotRequireAfdd": "Niet in\n- Hoog risico woongebouw\n- Meergezinswoning\n- Studenten woongebouw\n- Verzorgingshuis",
-        "isAfddRequired": "AFDD: Vereist",
-        "isAfddNotRequired": "AFDD: Mogelijk niet vereist",
-        "lengthToFirstFitting": "Lengte tot aan eerste aansluiting"
-    },
-    "voltageDropLimit": {
-        "voltageDropLimit": "Grenswaarde spanningsverlies",
-        "applyGlobalLimit": "Grenswaarden van voeding toepassen",
-        "defineSpecificLimit": "Specifieke grenswaarde definiëren",
-        "limitVoltDropApplied": "Grenswaarde in actieve voeding",
-        "wiringSystemLength": "Lengte bedradingssysteem",
-        "extraAllowance": "Aanvullende tolerantie",
-        "totalAllowance": "Tolerantie totale spanningsverlies",
-        "localMinVoltage": "Minimale spanning bij aansluitklemmen verbruikers"
-    }
+  "window": {
+    "headerTitle": "Instellingen belasting",
+    "applyBtn": "Toepassen",
+    "applyingState": "Aan het toepassen"
+  },
+  "general": {
+    "auto": "Automatisch",
+    "manual": "Handmatig",
+    "fixed": "Vast",
+    "notApplicable": "N.v.t.",
+    "numberRangeError": "{{propertyName}} moet een getal zijn met maximaal {{decimalPlaces}} decimalen, zodat {{min}} {{measurementUnit}} {{minComparison}} {{propertyName}} {{maxComparison}} {{max}} {{measurementUnit}}."
+  },
+  "navigation": {
+    "details": "Details",
+    "connection": "Aansluiten",
+    "voltageDrop": "Spanningsverlies"
+  },
+  "circuitCableSizing": {
+    "loadCircuitCableSizing": "Kabeldimensionering belastingsstroomkring",
+    "limitMaxCableSizeTo": "Maximale kabeldoorsnede beperkt tot",
+    "cableSizeFixedAt": "Kabeldoorsnede gefixeerd op",
+    "loadIsNotConnectedToCable": "De belasting is niet aangesloten op een kabel."
+  },
+  "diversity": {
+    "diversity": "Gelijktijdigheid",
+    "duty": "Actief",
+    "standby": "Standby"
+  },
+  "loading": {
+    "loadingSettings": "Instellingen aan het laden",
+    "designCurrent": "Ontwerpstroom",
+    "powerFactor": "Arbeidsfactor",
+    "thirdHarmonic": "3de harmonische",
+    "truePower": "Werkelijk vermogen"
+  },
+  "type": {
+    "type": "Type",
+    "domesticLightingCircuit": "Stroomkring voor huishoudelijke verlichting",
+    "socketUsedByInstructedOrSkilledPerson": "Gebruikt door voldoende onderrichte personen (BA4) of vakbekwame personen (BA5)  met een gedocumenteerde risico analyse.",
+    "socketNotInDwelling": "Niet in een woning en met gedocumenteerde risicoanalyse.",
+    "socketUsedUnderSupervision": "De contactdoos wordt gebruikt onder toezicht van of door adequaat opgeleide personen.",
+    "socketIsForSpecificEquipmentNen": "De contactdoos wordt uitsluitend gebruikt voor het aansluiten van een specifiek elektrisch apparaat.",
+    "socketIsForSpecificEquipmentNotNen": "Aangewezen voor gebruik met een specifiek element of apparaat.",
+    "is30mARcdRequired": "30 mA-aardlekschakelaar: Vereist",
+    "is30mARcdNotRequired": "30 mA-aardlekschakelaar: Mogelijk niet vereist",
+    "installedInLocationWhichDoesNotRequireAfdd": "Niet in\n- Hoog risico woongebouw\n- Meergezinswoning\n- Studenten woongebouw\n- Verzorgingshuis",
+    "isAfddRequired": "AFDD: Vereist",
+    "isAfddNotRequired": "AFDD: Mogelijk niet vereist",
+    "lengthToFirstFitting": "Lengte tot aan eerste aansluiting"
+  },
+  "voltageDropLimit": {
+    "voltageDropLimit": "Grenswaarde spanningsverlies",
+    "applyGlobalLimit": "Grenswaarden van voeding toepassen",
+    "defineSpecificLimit": "Specifieke grenswaarde definiëren",
+    "limitVoltDropApplied": "Grenswaarde in actieve voeding",
+    "wiringSystemLength": "Lengte bedradingssysteem",
+    "extraAllowance": "Aanvullende tolerantie",
+    "totalAllowance": "Tolerantie totale spanningsverlies",
+    "localMinVoltage": "Minimale spanning bij aansluitklemmen verbruikers"
+  }
 }
