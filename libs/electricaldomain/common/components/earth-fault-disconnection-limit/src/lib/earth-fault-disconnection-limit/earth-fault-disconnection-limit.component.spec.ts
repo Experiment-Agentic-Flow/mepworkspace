@@ -12,12 +12,11 @@ describe('EarthFaultDisconnectionLimitComponent', () => {
       imports: [
         EarthFaultDisconnectionLimitComponent,
         TranslocoTestingModule.forRoot({
-          langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }
+          langs: { en: {} },
+          translocoConfig: { availableLangs: ['en'], defaultLang: 'en' },
         }),
       ],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(EarthFaultDisconnectionLimitComponent);
@@ -43,7 +42,7 @@ describe('EarthFaultDisconnectionLimitComponent', () => {
 
   it('should return false if isInputEnabledSignal returns false', () => {
     component.isInputEnabledValue = false;
-    
+
     expect(component.isInputEnabled).toBe(false);
   });
 });

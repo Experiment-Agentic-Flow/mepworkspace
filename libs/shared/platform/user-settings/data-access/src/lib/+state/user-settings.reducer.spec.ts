@@ -39,6 +39,20 @@ describe('SharedUserSettingsDataAccess Reducer', () => {
     });
   });
 
+  describe('LoadUserSettings', () => {
+    it('should reset the loaded state while a new request is in progress', () => {
+      const loadedState: SettingsState = {
+        settings: userData,
+        isUserSettingsLoaded: true,
+      };
+
+      const result = reducer(loadedState, UserSettingsActions.LoadUserSettings());
+
+      expect(result.settings).toEqual(userData);
+      expect(result.isUserSettingsLoaded).toBe(false);
+    });
+  });
+
   describe('LoadUserSettingsSuccess', () => {
     it('should call LoadUserSettingsSuccess', () => {
       const mockPayload = userData;

@@ -39,7 +39,7 @@ export const quickListRoutes: Route[] = [
     DxDateBoxModule,
     SxmobileSharedDataAccessModule,
     SxmobileSharedFeatureModule,
-    SxmobileProjectsFeatureModule
+    SxmobileProjectsFeatureModule,
   ],
   declarations: [QuickListComponent, QuickListItemComponent],
   exports: [],

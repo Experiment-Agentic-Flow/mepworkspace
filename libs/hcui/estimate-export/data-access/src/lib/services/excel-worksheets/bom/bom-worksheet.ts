@@ -28,7 +28,7 @@ export class BomWorksheet {
 
     worksheet.mergeCells('H1:I1');
     const quantityHeaderCell = worksheet.getCell('H1');
-    this.initializeHeaderCell(quantityHeaderCell, bomData.quantity)
+    this.initializeHeaderCell(quantityHeaderCell, bomData.quantity);
     this.setupBandedColumn(worksheet, 'H', 2, bomData.quantityCount, bomData.quantityCount.values);
     this.setupBandedColumn(worksheet, 'I', 2, bomData.quantityLength, bomData.quantityLength.values);
 
@@ -189,7 +189,13 @@ export class BomWorksheet {
     return maxWidth;
   }
 
-  private setupColumn(worksheet: Worksheet, columnLetter: string, headerData: any, values: any[], additionalWidth: number = 5) {
+  private setupColumn(
+    worksheet: Worksheet,
+    columnLetter: string,
+    headerData: any,
+    values: any[],
+    additionalWidth: number = 5
+  ) {
     // Merge header cells for rows 1-2
     worksheet.mergeCells(`${columnLetter}1:${columnLetter}2`);
 

@@ -5,8 +5,9 @@
 import { Component, Input } from '@angular/core';
 
 @Component({
-  selector: 'dx-form', template: '<ng-content></ng-content>',
-  standalone: false
+  selector: 'dx-form',
+  template: '<ng-content></ng-content>',
+  standalone: false,
 })
 export class DxFormTestDoubleComponent {
   @Input() formData;
@@ -14,13 +15,14 @@ export class DxFormTestDoubleComponent {
   @Input() showValidationSummary;
   @Input() colCount;
   instance = {
-    resetValues: () => {}
+    resetValues: () => {},
   };
 }
 
 @Component({
-    selector: 'dxo-label', template: '',
-    standalone: false
+  selector: 'dxo-label',
+  template: '',
+  standalone: false,
 })
 export class DxoLabelTestDoubleComponent {
   @Input() visible;
@@ -28,8 +30,9 @@ export class DxoLabelTestDoubleComponent {
 }
 
 @Component({
-    selector: 'dxi-item', template: '<ng-content></ng-content>',
-    standalone: false
+  selector: 'dxi-item',
+  template: '<ng-content></ng-content>',
+  standalone: false,
 })
 export class DxiItemTestDoubleComponent {
   @Input() visible;

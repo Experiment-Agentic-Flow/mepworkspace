@@ -17,13 +17,13 @@ import { GlobalConstants } from '../../../constants/global-constants';
 import { Subject, switchMap, take, takeUntil } from 'rxjs';
 import { IAnnotationSettingsInterface } from '../../../../../../data-access/src/lib/domain/facades-models/annotation-settings-interface';
 import { AnnotationSettingsReturnCodes } from '../../../models/annotation-settings-codes';
-import { AlertStatus, IAlert } from "../../../../../../../shared/ui/src/lib/components/alert/alert-types";
+import { AlertStatus, IAlert } from '../../../../../../../shared/ui/src/lib/components/alert/alert-types';
 
 @Component({
   selector: 'sysque-annotation-settings',
   templateUrl: './annotation-settings.component.html',
   styleUrls: ['./annotation-settings.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class AnnotationSettingsComponent implements OnInit, OnDestroy {
   @Output() close = new EventEmitter();
@@ -35,7 +35,7 @@ export class AnnotationSettingsComponent implements OnInit, OnDestroy {
     applyToSelectionButtonName: 'Apply to Selection',
   };
   public dataLoadedSubject = new Subject<void>();
-  public dataLoaded$ = this.dataLoadedSubject.asObservable(); 
+  public dataLoaded$ = this.dataLoadedSubject.asObservable();
   public componentTitle = 'Annotation Settings';
   public alertStatus: AlertStatus = AlertStatus.Warning;
   public warningMessage = '';
@@ -73,11 +73,11 @@ export class AnnotationSettingsComponent implements OnInit, OnDestroy {
       .pipe(
         switchMap((data) => {
           this.annotationSettingsFacade.updateStorage(GlobalConstants.ANNOTATION_SETTINGS_DATA_FROM_XML_NAME, data);
-           let revitVersion = '';
-              this.annotationSettingsFacade.getRevitInformationFromStore().subscribe((data) => {
-                revitVersion = data.revitVersion;
-              });
-              this.annotationSettingsFacade.updateStorage(GlobalConstants.REVIT_VERSION, revitVersion);
+          let revitVersion = '';
+          this.annotationSettingsFacade.getRevitInformationFromStore().subscribe((data) => {
+            revitVersion = data.revitVersion;
+          });
+          this.annotationSettingsFacade.updateStorage(GlobalConstants.REVIT_VERSION, revitVersion);
           return this.annotationSettingsFacade.isCurrentSelectionValid();
         }),
         takeUntil(this.closed$)
@@ -89,9 +89,9 @@ export class AnnotationSettingsComponent implements OnInit, OnDestroy {
           : this.data.saveButtonName;
         this.removeSelectionsFromStorage();
         // Emit event after data is fully loaded
-        this.dataLoadedSubject.next();  
+        this.dataLoadedSubject.next();
       });
-    }
+  }
 
   public handleValidationResult(currentSelectionResult: CurrentSelectionResult): void {
     let selectedTab = this.childComponents.first.selectedTab;
@@ -115,8 +115,8 @@ export class AnnotationSettingsComponent implements OnInit, OnDestroy {
 
     //apply to selection if the current selection is valid based on the selected tab
     if (
-      (selectedTab == AnnotationSettingsTabType.CableTray && this.currentSelectionResult.validForCableTray) || 
-      selectedTab == AnnotationSettingsTabType.Conduit && this.currentSelectionResult.validForConduit
+      (selectedTab == AnnotationSettingsTabType.CableTray && this.currentSelectionResult.validForCableTray) ||
+      (selectedTab == AnnotationSettingsTabType.Conduit && this.currentSelectionResult.validForConduit)
     ) {
       //apply to selection
       this.annotationSettingsFacade.applyData(selectedTab);

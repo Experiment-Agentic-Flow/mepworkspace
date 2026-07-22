@@ -166,9 +166,9 @@ export const appRoutes: Route[] = [
     component: SysqueSystemCategoryOptionsComponent,
     data: { isCreateDialog: true, isSystemOperation: true, isDuplicateOperation: false },
     loadChildren: () =>
-      import(
-        '../../../../libs/sysque/toolbelt/feature/src/lib/sysque-system-category-options/sysque-system-category-options.module'
-      ).then((m) => m.SysqueSystemCategoryOptionsModule),
+      import('../../../../libs/sysque/toolbelt/feature/src/lib/sysque-system-category-options/sysque-system-category-options.module').then(
+        (m) => m.SysqueSystemCategoryOptionsModule
+      ),
     canActivate: [AuthGuard],
   },
   {
@@ -176,9 +176,9 @@ export const appRoutes: Route[] = [
     component: SysqueSystemCategoryOptionsComponent,
     data: { isCreateDialog: false, isSystemOperation: true, isDuplicateOperation: false },
     loadChildren: () =>
-      import(
-        '../../../../libs/sysque/toolbelt/feature/src/lib/sysque-system-category-options/sysque-system-category-options.module'
-      ).then((m) => m.SysqueSystemCategoryOptionsModule),
+      import('../../../../libs/sysque/toolbelt/feature/src/lib/sysque-system-category-options/sysque-system-category-options.module').then(
+        (m) => m.SysqueSystemCategoryOptionsModule
+      ),
     canActivate: [AuthGuard],
   },
   {
@@ -186,9 +186,9 @@ export const appRoutes: Route[] = [
     component: SysqueSystemCategoryOptionsComponent,
     data: { isCreateDialog: true, isSystemOperation: false, isDuplicateOperation: false },
     loadChildren: () =>
-      import(
-        '../../../../libs/sysque/toolbelt/feature/src/lib/sysque-system-category-options/sysque-system-category-options.module'
-      ).then((m) => m.SysqueSystemCategoryOptionsModule),
+      import('../../../../libs/sysque/toolbelt/feature/src/lib/sysque-system-category-options/sysque-system-category-options.module').then(
+        (m) => m.SysqueSystemCategoryOptionsModule
+      ),
     canActivate: [AuthGuard],
   },
   {
@@ -196,9 +196,9 @@ export const appRoutes: Route[] = [
     component: SysqueSystemCategoryOptionsComponent,
     data: { isCreateDialog: false, isSystemOperation: false, isDuplicateOperation: false },
     loadChildren: () =>
-      import(
-        '../../../../libs/sysque/toolbelt/feature/src/lib/sysque-system-category-options/sysque-system-category-options.module'
-      ).then((m) => m.SysqueSystemCategoryOptionsModule),
+      import('../../../../libs/sysque/toolbelt/feature/src/lib/sysque-system-category-options/sysque-system-category-options.module').then(
+        (m) => m.SysqueSystemCategoryOptionsModule
+      ),
     canActivate: [AuthGuard],
   },
   {
@@ -206,9 +206,9 @@ export const appRoutes: Route[] = [
     component: SysqueSystemCategoryOptionsComponent,
     data: { isCreateDialog: false, isSystemOperation: false, isDuplicateOperation: true },
     loadChildren: () =>
-      import(
-        '../../../../libs/sysque/toolbelt/feature/src/lib/sysque-system-category-options/sysque-system-category-options.module'
-      ).then((m) => m.SysqueSystemCategoryOptionsModule),
+      import('../../../../libs/sysque/toolbelt/feature/src/lib/sysque-system-category-options/sysque-system-category-options.module').then(
+        (m) => m.SysqueSystemCategoryOptionsModule
+      ),
     canActivate: [AuthGuard],
   },
   {
@@ -216,9 +216,9 @@ export const appRoutes: Route[] = [
     component: DeleteSystemCategoryComponent,
     data: { isSystemOperation: true },
     loadChildren: () =>
-      import(
-        '../../../../libs/sysque/toolbelt/feature/src/lib/delete-system-category/delete-system-category.module'
-      ).then((m) => m.DeleteSystemCategoryModule),
+      import('../../../../libs/sysque/toolbelt/feature/src/lib/delete-system-category/delete-system-category.module').then(
+        (m) => m.DeleteSystemCategoryModule
+      ),
     canActivate: [AuthGuard],
   },
   {
@@ -226,171 +226,171 @@ export const appRoutes: Route[] = [
     component: DeleteSystemCategoryComponent,
     data: { isSystemOperation: false },
     loadChildren: () =>
-      import(
-        '../../../../libs/sysque/toolbelt/feature/src/lib/delete-system-category/delete-system-category.module'
-      ).then((m) => m.DeleteSystemCategoryModule),
+      import('../../../../libs/sysque/toolbelt/feature/src/lib/delete-system-category/delete-system-category.module').then(
+        (m) => m.DeleteSystemCategoryModule
+      ),
     canActivate: [AuthGuard],
   },
   {
     path: 'dialog/cable-tray-family-information-dialog',
     component: CableTrayFamilyInformation,
     loadChildren: () =>
-      import(
-        '../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/cable-tray-family-information'
-      ).then((m) => m.CableTrayFamilyInformationModule),
+      import('../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/cable-tray-family-information').then(
+        (m) => m.CableTrayFamilyInformationModule
+      ),
     canActivate: [AuthGuard],
   },
   {
     path: 'dialog/conduit-family-information-dialog',
     component: ConduitFamilyInformation,
     loadChildren: () =>
-      import(
-        '../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/conduit-family-information'
-      ).then((m) => m.ConduitFamilyInformationModule),
+      import('../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/conduit-family-information').then(
+        (m) => m.ConduitFamilyInformationModule
+      ),
     canActivate: [AuthGuard],
   },
   {
     path: 'dialog/junction-box-family-information-dialog',
     component: JunctionBoxFamilyInformation,
     loadChildren: () =>
-      import(
-        '../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/junction-box-family-information/junction-box-family-information.module'
-      ).then((m) => m.JunctionBoxFamilyInformationModule),
+      import('../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/junction-box-family-information/junction-box-family-information.module').then(
+        (m) => m.JunctionBoxFamilyInformationModule
+      ),
     canActivate: [AuthGuard],
   },
   {
     path: 'dialog/field-fab-family-information-dialog',
     component: FieldFabFamilyInformation,
     loadChildren: () =>
-      import(
-        '../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/field-fab-family-information'
-      ).then((m) => m.FieldFabFamilyInformationModule),
+      import('../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/field-fab-family-information').then(
+        (m) => m.FieldFabFamilyInformationModule
+      ),
     canActivate: [AuthGuard],
   },
   {
     path: 'dialog/hand-and-machine-bend-family-information-dialog',
     component: HandAndMachineBendFamilyInformation,
     loadChildren: () =>
-      import(
-        '../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/hand-and-machine-bend-family-information'
-      ).then((m) => m.HandAndMachineBendFamilyInformationModule),
+      import('../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/hand-and-machine-bend-family-information').then(
+        (m) => m.HandAndMachineBendFamilyInformationModule
+      ),
     canActivate: [AuthGuard],
   },
   {
     path: 'dialog/kick-hand-and-machine-bend-family-information-dialog',
     component: KickHandAndMachineBendFamilyInformation,
     loadChildren: () =>
-      import(
-        '../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/kick-hand-and-machine-bend-family-information'
-      ).then((m) => m.KickHandAndMachineBendFamilyInformationModule),
+      import('../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/kick-hand-and-machine-bend-family-information').then(
+        (m) => m.KickHandAndMachineBendFamilyInformationModule
+      ),
     canActivate: [AuthGuard],
   },
   {
     path: 'dialog/user-custom-content-family-information-dialog',
     component: UserCustomContentFamilyInformation,
     loadChildren: () =>
-      import(
-        '../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/user-custom-content-family-information'
-      ).then((m) => m.UserCustomContentFamilyInformationModule),
+      import('../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/user-custom-content-family-information').then(
+        (m) => m.UserCustomContentFamilyInformationModule
+      ),
     canActivate: [AuthGuard],
   },
   {
     path: 'dialog/device-equipment-family-information-dialog',
     component: DeviceEquipmentFamilyInformation,
     loadChildren: () =>
-      import(
-        '../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/device-equipment-family-information'
-      ).then((m) => m.DeviceEquipmentFamilyInformationModule),
+      import('../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/device-equipment-family-information').then(
+        (m) => m.DeviceEquipmentFamilyInformationModule
+      ),
     canActivate: [AuthGuard],
   },
   {
     path: 'dialog/hanger-specification-family-information-dialog',
     component: HangerSpecificationFamilyInformation,
     loadChildren: () =>
-      import(
-        '../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/hanger-specification-family-information'
-      ).then((m) => m.HangerSpecificationFamilyInformationModule),
+      import('../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/hanger-specification-family-information').then(
+        (m) => m.HangerSpecificationFamilyInformationModule
+      ),
     canActivate: [AuthGuard],
   },
   {
     path: 'dialog/create-service-type-dialog',
     component: CreateServiceTypeComponent,
     loadChildren: () =>
-      import(
-        '../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/create-service-type'
-      ).then((m) => m.CreateServiceTypeModule),
+      import('../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/create-service-type').then(
+        (m) => m.CreateServiceTypeModule
+      ),
     canActivate: [AuthGuard],
   },
   {
     path: 'dialog/delete-service-type-dialog',
     component: DeleteServiceTypeComponent,
     loadChildren: () =>
-      import(
-        '../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/delete-service-type'
-      ).then((m) => m.DeleteServiceTypeModule),
+      import('../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/delete-service-type').then(
+        (m) => m.DeleteServiceTypeModule
+      ),
     canActivate: [AuthGuard],
   },
   {
     path: 'dialog/line-graphics-dialog',
     component: LineGraphicsComponent,
     loadChildren: () =>
-      import(
-        '../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/line-graphics'
-      ).then((m) => m.LineGraphicsModule),
+      import('../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/line-graphics').then(
+        (m) => m.LineGraphicsModule
+      ),
     canActivate: [AuthGuard],
   },
   {
     path: 'dialog/project-data-dialog',
     component: ProjectDataComponent,
     loadChildren: () =>
-      import(
-        '../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/project-data'
-      ).then((m) => m.ProjectDataModule),
+      import('../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/project-data').then(
+        (m) => m.ProjectDataModule
+      ),
     canActivate: [AuthGuard],
   },
   {
     path: 'dialog/import-systems-dialog',
     component: ImportSystemsComponent,
     loadChildren: () =>
-      import(
-        '../../../../libs/sysque/toolbelt/feature/src/lib/components/import-systems'
-      ).then((m) => m.ImportSystemsModule),
+      import('../../../../libs/sysque/toolbelt/feature/src/lib/components/import-systems').then(
+        (m) => m.ImportSystemsModule
+      ),
     canActivate: [AuthGuard],
   },
   {
     path: 'dialog/assign-project-data',
     component: AssignProjectParameterValuesComponent,
     loadChildren: () =>
-      import(
-        '../../../../libs/sysque/toolbelt/feature/src/lib/components/assign-project-parameter-values'
-      ).then((m) => m.AssignProjectParameterValuesModule),
+      import('../../../../libs/sysque/toolbelt/feature/src/lib/components/assign-project-parameter-values').then(
+        (m) => m.AssignProjectParameterValuesModule
+      ),
     canActivate: [AuthGuard],
   },
   {
     path: 'dialog/add-new-project-parameter',
     component: AddProjectParameterComponent,
     loadChildren: () =>
-      import(
-        '../../../../libs/sysque/toolbelt/feature/src/lib/components/add-project-parameter'
-      ).then((m) => m.AddProjectParameterModule),
+      import('../../../../libs/sysque/toolbelt/feature/src/lib/components/add-project-parameter').then(
+        (m) => m.AddProjectParameterModule
+      ),
     canActivate: [AuthGuard],
   },
   {
     path: 'dialog/fitting-prioritization-dialog',
     component: FittingPrioritizationComponent,
     loadChildren: () =>
-      import(
-        '../../../../libs/sysque/toolbelt/feature/src/lib/components/fitting-prioritization'
-      ).then((m) => m.FittingPrioritizationModule),
+      import('../../../../libs/sysque/toolbelt/feature/src/lib/components/fitting-prioritization').then(
+        (m) => m.FittingPrioritizationModule
+      ),
     canActivate: [AuthGuard],
   },
   {
     path: 'dialog/sysque-gauge-dialog',
     component: SysqueGaugeComponent,
     loadChildren: () =>
-      import(
-        '../../../../libs/sysque/toolbelt/feature/src/lib/components/workspace/sysque-gauge'
-      ).then((m) => m.SysqueGaugeModule),
+      import('../../../../libs/sysque/toolbelt/feature/src/lib/components/workspace/sysque-gauge').then(
+        (m) => m.SysqueGaugeModule
+      ),
     canActivate: [AuthGuard],
   },
 
@@ -398,12 +398,12 @@ export const appRoutes: Route[] = [
     path: 'dialog/sysque-gauge-takeoff-dialog',
     component: SysqueGaugeTakeOffServiceComponent,
     loadChildren: () =>
-      import(
-        '../../../../libs/sysque/toolbelt/feature/src/lib/components/category-scope/sysque-gauge-take-off-service/sysque-gauge-take-off-service.module'
-      ).then((m) => m.SysqueGaugeTakeOffServiceModule),
+      import('../../../../libs/sysque/toolbelt/feature/src/lib/components/category-scope/sysque-gauge-take-off-service/sysque-gauge-take-off-service.module').then(
+        (m) => m.SysqueGaugeTakeOffServiceModule
+      ),
     canActivate: [AuthGuard],
   },
-  
+
   {
     path: 'dialog/:dialog-name',
     component: PopupRoutingComponent,
@@ -414,9 +414,7 @@ export const appRoutes: Route[] = [
     path: 'no-access',
     component: NoAccessComponent,
     loadChildren: () =>
-      import(
-        '../../../../libs/sysque/toolbelt/feature/src/lib/components/no-access'
-      ).then((m) => m.NoAccessModule)
+      import('../../../../libs/sysque/toolbelt/feature/src/lib/components/no-access').then((m) => m.NoAccessModule),
   },
 
   {

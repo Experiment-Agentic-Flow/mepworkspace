@@ -11,7 +11,7 @@ describe('FinallabordetailComponent', () => {
   let fixture: ComponentFixture<FinallabordetailComponent>;
   let closeoutFacade: CloseoutFacade;
 
-  beforeEach((() => {
+  beforeEach(() => {
     closeoutFacade = MockService(CloseoutFacade);
 
     TestBed.configureTestingModule({
@@ -26,16 +26,13 @@ describe('FinallabordetailComponent', () => {
         TranslocoLocaleModule,
       ],
       declarations: [FinallabordetailComponent],
-      providers: [
-        { provide: CloseoutFacade, useValue: closeoutFacade },
-        provideZoneChangeDetection()
-      ],
+      providers: [{ provide: CloseoutFacade, useValue: closeoutFacade }, provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(FinallabordetailComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-  }));
+  });
 
   it('should create', () => {
     expect(component).toBeTruthy();

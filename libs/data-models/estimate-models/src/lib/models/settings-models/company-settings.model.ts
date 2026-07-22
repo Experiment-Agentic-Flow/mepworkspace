@@ -12,7 +12,6 @@ export class UserData {
   value: any;
 }
 
-
 // Regional settings are to be removed
 export class RegionalSettings {}
 

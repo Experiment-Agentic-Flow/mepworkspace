@@ -1,12 +1,7 @@
 /**
  * Work Package Status - Tracks the lifecycle of a fabrication work package
  */
-export type WorkPackageStatus =
-  | 'Draft'
-  | 'Ready for Fab'
-  | 'Released to Shop'
-  | 'In Progress'
-  | 'Completed';
+export type WorkPackageStatus = 'Draft' | 'Ready for Fab' | 'Released to Shop' | 'In Progress' | 'Completed';
 
 /** Lifecycle statuses shown as filter chips on the prioritization board (excludes Draft). */
 export const BOARD_FILTERABLE_STATUSES: readonly WorkPackageStatus[] = [
@@ -17,10 +12,7 @@ export const BOARD_FILTERABLE_STATUSES: readonly WorkPackageStatus[] = [
 ] as const;
 
 /** Default status filters when opening the prioritization board. */
-export const DEFAULT_BOARD_STATUS_FILTERS: readonly WorkPackageStatus[] = [
-  'Released to Shop',
-  'In Progress',
-] as const;
+export const DEFAULT_BOARD_STATUS_FILTERS: readonly WorkPackageStatus[] = ['Released to Shop', 'In Progress'] as const;
 
 export type DepartmentStatus = 'Not Started' | 'In Progress' | 'Complete';
 
@@ -236,10 +228,7 @@ export function isWorkPackageUnassignedOnBoard(
 }
 
 /** Whether a WP can be split on the prioritize board (unassigned for current workshop, not already split). */
-export function canSplitWorkPackageOnBoard(
-  workPackage: WorkPackage,
-  boardWorkAreaSlugs: ReadonlySet<string>
-): boolean {
+export function canSplitWorkPackageOnBoard(workPackage: WorkPackage, boardWorkAreaSlugs: ReadonlySet<string>): boolean {
   return !workPackage.isSplit && isWorkPackageUnassignedOnBoard(workPackage, boardWorkAreaSlugs);
 }
 
@@ -343,9 +332,7 @@ export interface WorkPackageAssemblyProgress {
 }
 
 /** Fallback assembly progress from work package fields (seed data, assemblies, or items). */
-export function getWorkPackageAssemblyProgressSummary(
-  workPackage: WorkPackage
-): WorkPackageAssemblyProgress {
+export function getWorkPackageAssemblyProgressSummary(workPackage: WorkPackage): WorkPackageAssemblyProgress {
   if (workPackage.seedAssemblyProgress) {
     const { completed, total } = workPackage.seedAssemblyProgress;
     return {

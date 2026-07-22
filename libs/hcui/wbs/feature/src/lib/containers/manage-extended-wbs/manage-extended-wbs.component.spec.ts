@@ -63,7 +63,7 @@ describe('ManageExtendedWbsComponent', () => {
         ManageExtendedWbsGridColumnDefinition,
         { provide: WbsFacade, useFactory: () => wbsFacade },
         { provide: HcuiEstimatesApi, useValue: hcuiEstimatesApi },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });

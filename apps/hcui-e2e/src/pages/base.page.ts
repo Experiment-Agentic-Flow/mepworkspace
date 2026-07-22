@@ -50,6 +50,71 @@ export abstract class BasePage {
   }
 
   /**
+   * Open an ng-select dropdown and choose the option whose visible text
+   * matches `optionText`.
+   *
+   * This centralizes the repeated provider-selection pattern used across
+   * the hcui-e2e page objects so the same interaction semantics are shared.
+   */
+  async selectDropdownOption(
+    dropdown: Locator,
+    optionText: string,
+    options?: {
+      timeoutMs?: number;
+      optionNotFoundMessage?: string;
+      message?: string;
+    }
+  ): Promise<void> {
+    const currentValue = await dropdown
+      .locator('.ng-value-container .ng-value')
+      .first()
+      .innerText()
+      .catch(() => '');
+
+    if (currentValue.trim() === optionText) return;
+
+    await dropdown.locator('.ng-select-container').click();
+    const option = this.page.getByRole('listbox').getByText(optionText, {
+      exact: true,
+    });
+    await expect(option, {
+      message: options?.optionNotFoundMessage ?? `"${optionText}" option not found in the dropdown.`,
+    }).toBeVisible({ timeout: options?.timeoutMs ?? 10_000 });
+    await option.click();
+    await expect(dropdown.locator('.ng-value-container .ng-value').first(), {
+      message: options?.message ?? `Dropdown did not switch to "${optionText}".`,
+    }).toHaveText(optionText, { timeout: 5_000 });
+  }
+
+  /**
+   * Ensure an ng-select dropdown is visible and set to the requested option.
+   *
+   * This wrapper is used by page objects that need to assert the dropdown
+   * is rendered before selecting the provider option.
+   */
+  async ensureDropdownOption(
+    dropdown: Locator,
+    optionText: string,
+    options?: {
+      timeoutMs?: number;
+      dropdownNotVisibleMessage?: string;
+      optionNotFoundMessage?: string;
+      message?: string;
+    }
+  ): Promise<void> {
+    await expect(dropdown, {
+      message:
+        options?.dropdownNotVisibleMessage ?? `Dropdown did not become visible before selecting "${optionText}".`,
+    }).toBeVisible({ timeout: options?.timeoutMs ?? 10_000 });
+
+    await this.selectDropdownOption(dropdown, optionText, {
+      timeoutMs: options?.timeoutMs,
+      optionNotFoundMessage: options?.optionNotFoundMessage,
+      message: options?.message,
+    });
+  }
+
+  /**
    * Resilient dblclick → navigation gesture for DevExtreme grids.
    *
    * Use instead of a raw `row.dblclick()` whenever the gesture needs to
@@ -134,9 +199,7 @@ export abstract class BasePage {
     // `force: true` dblclick provide a fallback today; revisit this
     // selector if a future test interacts with a page that has two
     // simultaneously-busy DevExtreme grids.
-    await expect(
-      this.page.locator('.dx-loadpanel').first()
-    ).not.toBeVisible({ timeout: 15_000 });
+    await expect(this.page.locator('.dx-loadpanel').first()).not.toBeVisible({ timeout: 15_000 });
 
     // App-level overlay resiliency. In addition to DevExtreme's own
     // `.dx-loadpanel`, two Trimble shells routinely sit over the grid and
@@ -153,17 +216,10 @@ export abstract class BasePage {
     //
     // Both are scoped to the document root, so we use `.first()` to avoid
     // strict-mode issues if multiple instances exist.
-    await expect(
-      this.page.locator('.mep-spinner-background').first()
-    ).toBeHidden({ timeout: 30_000 });
-    await expect(
-      this.page.locator('mep-connection-interrupted').first()
-    ).toBeHidden({ timeout: 30_000 });
+    await expect(this.page.locator('.mep-spinner-background').first()).toBeHidden({ timeout: 30_000 });
+    await expect(this.page.locator('mep-connection-interrupted').first()).toBeHidden({ timeout: 30_000 });
 
-    const navigated = this.page.waitForURL(
-      (url) => expectedUrlPattern.test(url.pathname),
-      { timeout: timeoutMs }
-    );
+    const navigated = this.page.waitForURL((url) => expectedUrlPattern.test(url.pathname), { timeout: timeoutMs });
 
     await expect(rowLocator).toBeVisible({ timeout: 15_000 });
     await rowLocator.scrollIntoViewIfNeeded();

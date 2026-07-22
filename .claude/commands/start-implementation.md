@@ -3,7 +3,7 @@ description: >
   Implement the solution defined in a validated Spec document. Runs a structured
   PREFLIGHT → IMPLEMENT → REVIEW → COMMIT pipeline via the Implementation Workflow
   Orchestrator. Attach the spec file or provide the Jira key for auto-discovery.
-argument-hint: "[JIRA_KEY]"
+argument-hint: '[JIRA_KEY]'
 arguments: [key]
 allowed-tools: >
   Read Edit Write

@@ -1,4 +1,4 @@
-import { EstimatingEntity } from './estimating-entity'
+import { EstimatingEntity } from './estimating-entity';
 
 export class WbsLinkBase extends EstimatingEntity {
   itemId: string;

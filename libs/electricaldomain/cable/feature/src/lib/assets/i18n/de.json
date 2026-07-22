@@ -1,108 +1,108 @@
 {
-    "window": {
-        "headerTitle": "Kabeleinstellungen",
-        "applyBtn": "Anwenden",
-        "applyingState": "Anwenden"
-    },
-    "navigation": {
-        "overview": "Übersicht",
-        "details": "Details",
-        "connection": "Verbindung",
-        "grouping": "Gruppierung",
-        "protection": "Schutz",
-        "cpc": "Schutzleiter"
-    },
-    "details": {
-        "cableType": "Kabeltyp",
-        "type": "Typ",
-        "euroClass": "Euroklasse",
-        "euroClassToolTip": "Klasse Aca = Ein Produkt für Klasse Aca muss gemäß EN ISO 1716 geprüft werden.\n\nKlasse B1ca = Ein Produkt für Klasse B1ca muss gemäß EN 60332-1-2 geprüft werden. Produkte, die die Kriterien von EN 60332-1-2 erfüllen, müssen zusätzlich gemäß EN 50399 (30 kW Flammenquelle) geprüft werden.\n\nKlassen B2ca, Cca, Dca = Ein Produkt für Klasse Dca, Cca oder B2ca muss gemäß EN 60332-1-2 geprüft werden. Produkte, die die Kriterien der EN 60332-1-2 erfüllen, müssen zusätzlich gemäß EN 50399 (20,5 kW Flammenquelle) geprüft werden.\n\nKlasse Eca = Ein Produkt, das für die Klasse Eca in Frage kommt, muss gemäß EN 60332-1-2 geprüft werden.\n\nKlasse Fca = Wurde nicht in die Anwendung aufgenommen, da es keine gültige Kabeloption unter der Anwendung ist",
-        "smokeProduction": "Rauchentwicklung",
-        "flamingDroplets": "Brennende Tropfen",
-        "acidity": "Säuregehalt",
-        "neutralConductorSizing": "Dimensionierung des Neutralleiters",
-        "method": "Methode",
-        "size": "Größe",
-        "installationMethod": "Installationsmethode",
-        "groundTemp": "Bodentemperatur",
-        "ambTemp": "Umgebungstemperatur",
-        "designLength": "Auslegungslänge",
-        "cableLength": "Kabellänge (m)",
-        "designAllowance": "Auslegungstoleranz",
-        "resetDesignAllowance": "Auslegungstoleranz zurücksetzen",
-        "setDesignAllowance": "Auslegungstoleranz festlegen",
-        "meters": "Meter",
-        "percentage": "Prozentsatz",
-        "overriddenDesignAllowance": "Überschriebene Auslegungstoleranz",
-        "calcDesignAllowance": "Berechnete Auslegungstoleranz (m)",
-        "totalLength": "Gesamtlänge (m)",
-        "sizeRating": "Größe und Nennleistung",
-        "depthOfLay": "Verlegetiefe",
-        "depthOfLayMeasure": "m",
-        "soilThermalRes": "Thermischer Widerstand des Bodens",
-        "soilThermalResMeasure": "K.m/W",
-        "complies2Reg": "Entspricht der Verordnung {{reg1}} und/oder {{reg2}}",
-        "complies1Reg": "Entspricht der Verordnung {{reg1}}",
-        "concealCables": "Verdeckte Kabel ",
-        "ceilingsOrFloors": "decken oder böden",
-        "wallsOrPartitions": "wände oder trennwände",
-        "compliant": "Konform",
-        "nonCompliant": "Nicht konform",
-        "distance": "Abstand durch die Isolierung",
-        "conduit": "Leerrohr",
-        "trunking": "Kabelkanal",
-        "30mARCD": "30 mA Fehlerstromschutzschalter ist erforderlich",
-        "configuration": "Konfiguration",
-        "search": "Suchen...",
-        "errors": {
-            "cableLength": "Die Kabellänge sollte zwischen {{min}} m und {{max}} m liegen.",
-            "overriddenDesignAllowance": "Die überschriebene Toleranz sollte zwischen {{min}} {{unit}} und {{max}} {{unit}} liegen.",
-            "soilThermalRes": "Der thermische Widerstand des Bodens sollte zwischen {{min}} K.m/W und {{max}} K.m/W liegen.",
-            "overriddenDeratingFactor": "Der überschriebene {{deratingFactor}} sollte zwischen {{min}} und {{max}} liegen.",
-            "temperature": "Die Temperatur sollte eine Ganzzahl zwischen {{min}} °C und {{max}} °C sein.",
-            "depthOfLay": "Die Verlegetiefe sollte zwischen {{min}} m und {{max}} m liegen.",
-            "distance": "Der Abstand sollte zwischen {{min}} mm und {{max}} mm liegen."
-        }
-    },
-    "connection": {
-        "phase": "Phase",
-        "earthFaultDiscLimit": "Grenze für Erdschlussabschaltung",
-        "fixed": "Fest"
-    },
-    "grouping": {
-        "parallelCables": "Parallelle Kabel",
-        "noOfParallelCables": "Anzahl paralleler Kabel (pro Phase)",
-        "spacedMoreThan": "Abstand mehr als zwei Kabeldurchmesser (Gruppierung nicht angewendet)",
-        "noInGroup": "Gruppierte Kabel",
-        "totalNoGrpCkts": "Gesamtzahl der gruppierten Schaltkreise",
-        "arrangement": "Anordnung",
-        "spacing": "Abstand",
-        "supports": "Anzahl der Stützen",
-        "supportsPerGroup": "Anzahl der Befestigungen pro Gruppe",
-        "simOverLoad": "Anfällig für gleichzeitige Überlastung",
-        "notApplicable": "n.z.",
-        "errors": {
-            "spacing": "Der Abstand sollte eine Zahl zwischen {{min}} und {{max}} sein.*",
-            "noInGroup": "Die Anzahl in der Gruppe sollte eine Ganzzahl zwischen {{min}} und {{max}} sein.*",
-            "parallelCables": "Die Anzahl paralleler Kabel sollte eine Ganzzahl zwischen {{min}} und {{max}} sein.*"
-        }
-    },
-    "cpc": {
-        "headerLabel": "Schutzleiter",
-        "separateConductor": "Separater Leiter",
-        "sheathedConductor": "Kabelmantel",
-        "armouredConductor": "Panzerung",
-        "integralConductor": "Integrierter Leiter",
-        "earthConductor": "Erdleiter",
-        "metallicConduitConductor": "Metallrohr",
-        "metallicTrunkingConductor": "Metallkabelkanal",
-        "size": "Größe",
-        "errors": {
-            "intSepBothChecked": "Separater und integrierter PE-Leiter können nicht zusammen ausgewählt werden.",
-            "atleastOneCpc": "Es sollte mindestens ein Schutzleiter ausgewählt werden."
-        }
-    },
-    "cableProtection": {
-        "isNotConnectedUpstream": "Es sind keine Schutzvorrichtungen verfügbar, da das Kabel nicht mit einer vorgelagerten Komponente verbunden ist."
+  "window": {
+    "headerTitle": "Kabeleinstellungen",
+    "applyBtn": "Anwenden",
+    "applyingState": "Anwenden"
+  },
+  "navigation": {
+    "overview": "Übersicht",
+    "details": "Details",
+    "connection": "Verbindung",
+    "grouping": "Gruppierung",
+    "protection": "Schutz",
+    "cpc": "Schutzleiter"
+  },
+  "details": {
+    "cableType": "Kabeltyp",
+    "type": "Typ",
+    "euroClass": "Euroklasse",
+    "euroClassToolTip": "Klasse Aca = Ein Produkt für Klasse Aca muss gemäß EN ISO 1716 geprüft werden.\n\nKlasse B1ca = Ein Produkt für Klasse B1ca muss gemäß EN 60332-1-2 geprüft werden. Produkte, die die Kriterien von EN 60332-1-2 erfüllen, müssen zusätzlich gemäß EN 50399 (30 kW Flammenquelle) geprüft werden.\n\nKlassen B2ca, Cca, Dca = Ein Produkt für Klasse Dca, Cca oder B2ca muss gemäß EN 60332-1-2 geprüft werden. Produkte, die die Kriterien der EN 60332-1-2 erfüllen, müssen zusätzlich gemäß EN 50399 (20,5 kW Flammenquelle) geprüft werden.\n\nKlasse Eca = Ein Produkt, das für die Klasse Eca in Frage kommt, muss gemäß EN 60332-1-2 geprüft werden.\n\nKlasse Fca = Wurde nicht in die Anwendung aufgenommen, da es keine gültige Kabeloption unter der Anwendung ist",
+    "smokeProduction": "Rauchentwicklung",
+    "flamingDroplets": "Brennende Tropfen",
+    "acidity": "Säuregehalt",
+    "neutralConductorSizing": "Dimensionierung des Neutralleiters",
+    "method": "Methode",
+    "size": "Größe",
+    "installationMethod": "Installationsmethode",
+    "groundTemp": "Bodentemperatur",
+    "ambTemp": "Umgebungstemperatur",
+    "designLength": "Auslegungslänge",
+    "cableLength": "Kabellänge (m)",
+    "designAllowance": "Auslegungstoleranz",
+    "resetDesignAllowance": "Auslegungstoleranz zurücksetzen",
+    "setDesignAllowance": "Auslegungstoleranz festlegen",
+    "meters": "Meter",
+    "percentage": "Prozentsatz",
+    "overriddenDesignAllowance": "Überschriebene Auslegungstoleranz",
+    "calcDesignAllowance": "Berechnete Auslegungstoleranz (m)",
+    "totalLength": "Gesamtlänge (m)",
+    "sizeRating": "Größe und Nennleistung",
+    "depthOfLay": "Verlegetiefe",
+    "depthOfLayMeasure": "m",
+    "soilThermalRes": "Thermischer Widerstand des Bodens",
+    "soilThermalResMeasure": "K.m/W",
+    "complies2Reg": "Entspricht der Verordnung {{reg1}} und/oder {{reg2}}",
+    "complies1Reg": "Entspricht der Verordnung {{reg1}}",
+    "concealCables": "Verdeckte Kabel ",
+    "ceilingsOrFloors": "decken oder böden",
+    "wallsOrPartitions": "wände oder trennwände",
+    "compliant": "Konform",
+    "nonCompliant": "Nicht konform",
+    "distance": "Abstand durch die Isolierung",
+    "conduit": "Leerrohr",
+    "trunking": "Kabelkanal",
+    "30mARCD": "30 mA Fehlerstromschutzschalter ist erforderlich",
+    "configuration": "Konfiguration",
+    "search": "Suchen...",
+    "errors": {
+      "cableLength": "Die Kabellänge sollte zwischen {{min}} m und {{max}} m liegen.",
+      "overriddenDesignAllowance": "Die überschriebene Toleranz sollte zwischen {{min}} {{unit}} und {{max}} {{unit}} liegen.",
+      "soilThermalRes": "Der thermische Widerstand des Bodens sollte zwischen {{min}} K.m/W und {{max}} K.m/W liegen.",
+      "overriddenDeratingFactor": "Der überschriebene {{deratingFactor}} sollte zwischen {{min}} und {{max}} liegen.",
+      "temperature": "Die Temperatur sollte eine Ganzzahl zwischen {{min}} °C und {{max}} °C sein.",
+      "depthOfLay": "Die Verlegetiefe sollte zwischen {{min}} m und {{max}} m liegen.",
+      "distance": "Der Abstand sollte zwischen {{min}} mm und {{max}} mm liegen."
     }
+  },
+  "connection": {
+    "phase": "Phase",
+    "earthFaultDiscLimit": "Grenze für Erdschlussabschaltung",
+    "fixed": "Fest"
+  },
+  "grouping": {
+    "parallelCables": "Parallelle Kabel",
+    "noOfParallelCables": "Anzahl paralleler Kabel (pro Phase)",
+    "spacedMoreThan": "Abstand mehr als zwei Kabeldurchmesser (Gruppierung nicht angewendet)",
+    "noInGroup": "Gruppierte Kabel",
+    "totalNoGrpCkts": "Gesamtzahl der gruppierten Schaltkreise",
+    "arrangement": "Anordnung",
+    "spacing": "Abstand",
+    "supports": "Anzahl der Stützen",
+    "supportsPerGroup": "Anzahl der Befestigungen pro Gruppe",
+    "simOverLoad": "Anfällig für gleichzeitige Überlastung",
+    "notApplicable": "n.z.",
+    "errors": {
+      "spacing": "Der Abstand sollte eine Zahl zwischen {{min}} und {{max}} sein.*",
+      "noInGroup": "Die Anzahl in der Gruppe sollte eine Ganzzahl zwischen {{min}} und {{max}} sein.*",
+      "parallelCables": "Die Anzahl paralleler Kabel sollte eine Ganzzahl zwischen {{min}} und {{max}} sein.*"
+    }
+  },
+  "cpc": {
+    "headerLabel": "Schutzleiter",
+    "separateConductor": "Separater Leiter",
+    "sheathedConductor": "Kabelmantel",
+    "armouredConductor": "Panzerung",
+    "integralConductor": "Integrierter Leiter",
+    "earthConductor": "Erdleiter",
+    "metallicConduitConductor": "Metallrohr",
+    "metallicTrunkingConductor": "Metallkabelkanal",
+    "size": "Größe",
+    "errors": {
+      "intSepBothChecked": "Separater und integrierter PE-Leiter können nicht zusammen ausgewählt werden.",
+      "atleastOneCpc": "Es sollte mindestens ein Schutzleiter ausgewählt werden."
+    }
+  },
+  "cableProtection": {
+    "isNotConnectedUpstream": "Es sind keine Schutzvorrichtungen verfügbar, da das Kabel nicht mit einer vorgelagerten Komponente verbunden ist."
+  }
 }

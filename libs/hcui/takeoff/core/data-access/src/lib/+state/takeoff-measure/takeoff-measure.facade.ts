@@ -21,7 +21,10 @@ export class TakeoffMeasureFacade {
   updateTakeoffLength$: Observable<{ quantity: number }>;
   isLinkedMeasureCommitted$: Observable<boolean>;
 
-  constructor(private store: Store<any>, actions$: Actions) {
+  constructor(
+    private store: Store<any>,
+    actions$: Actions
+  ) {
     this.takeoffMeasure$ = this.store.select(TakeoffMeasureQuery.getTakeoffMeasureDetails);
     this.isMeasureLinked$ = this.store.select(TakeoffMeasureQuery.getIsTakeoffMeasureLinked);
 

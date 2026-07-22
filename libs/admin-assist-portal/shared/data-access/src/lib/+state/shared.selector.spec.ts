@@ -1,5 +1,5 @@
-import { SharedState } from "./shared.reducer";
-import { sharedQuery } from "./shared.selector";
+import { SharedState } from './shared.reducer';
+import { sharedQuery } from './shared.selector';
 
 describe('SharedSelectors', () => {
   let storeState: {
@@ -9,8 +9,8 @@ describe('SharedSelectors', () => {
   beforeEach(() => {
     storeState = {
       shared: <any>{
-        infoModal: undefined
-      }
+        infoModal: undefined,
+      },
     };
   });
 

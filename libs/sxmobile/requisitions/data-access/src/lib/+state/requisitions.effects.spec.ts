@@ -111,7 +111,12 @@ describe('SxmobileRequisitionsEffects', () => {
       effects.loadRequisitions$.subscribe((action) => (result = action));
 
       actions$.next(
-        RequisitionsActions.loadRequisitions({ pageNumber: 1, pageSize: 1, status: RequisitionStatuses.Submitted, projectId: '1' })
+        RequisitionsActions.loadRequisitions({
+          pageNumber: 1,
+          pageSize: 1,
+          status: RequisitionStatuses.Submitted,
+          projectId: '1',
+        })
       );
 
       expect(service.getRequisitions).toHaveBeenCalledTimes(1);

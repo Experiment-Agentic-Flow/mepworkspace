@@ -26,12 +26,13 @@ export const WbsNodesResolver: ResolveFn<boolean> = (
         return of(true);
       }
 
-      const treeInformationList: { forestId: string; treeId: string; deletedNodes: boolean }[] =
-        estimateWbsTrees.map((estimateTree) => ({
+      const treeInformationList: { forestId: string; treeId: string; deletedNodes: boolean }[] = estimateWbsTrees.map(
+        (estimateTree) => ({
           forestId: customerForestId,
           treeId: estimateTree.id,
           deletedNodes: true,
-        }));
+        })
+      );
 
       wbsApi.loadNodes(treeInformationList);
 

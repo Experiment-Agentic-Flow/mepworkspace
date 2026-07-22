@@ -10,9 +10,7 @@ describe('HomePageBannerComponent', () => {
     await TestBed.configureTestingModule({
       imports: [],
       declarations: [HomePageBannerComponent],
-      providers: [
-        provideZoneChangeDetection()
-      ],
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 

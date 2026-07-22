@@ -1,21 +1,29 @@
 import { Component, provideZoneChangeDetection } from '@angular/core';
-import { TestBed, fakeAsync, tick, waitForAsync } from "@angular/core/testing";
-import { DxDataGridModule, DxTemplateModule } from "devextreme-angular";
-import { ItemDescriptionCellTemplateComponent } from "./item-description-cell-template.component";
-import { TranslocoTestingModule } from "@jsverse/transloco";
-import { MockComponent } from "ng-mocks";
-import { AlternateDialogComponent, SharedUserInterfaceMepAlternateDialogModule } from "@hcworkspace/shared/user-interface/mep-alternate-dialog";
+import { TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
+import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
+import { ItemDescriptionCellTemplateComponent } from './item-description-cell-template.component';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { MockComponent } from 'ng-mocks';
+import {
+  AlternateDialogComponent,
+  SharedUserInterfaceMepAlternateDialogModule,
+} from '@hcworkspace/shared/user-interface/mep-alternate-dialog';
 import { validateDevExtremeLicense } from 'devextreme-validator';
 
 validateDevExtremeLicense();
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
-    <dxi-data-grid-column dataField="description" caption="Item Description" cellTemplate="itemDescriptionCellTemplate"></dxi-data-grid-column>
+    <dxi-data-grid-column
+      dataField="description"
+      caption="Item Description"
+      cellTemplate="itemDescriptionCellTemplate"
+    ></dxi-data-grid-column>
     <mep-item-description-cell-template></mep-item-description-cell-template>
   </dx-data-grid>`,
-  standalone: false
-}) class WrapperComponent {
+  standalone: false,
+})
+class WrapperComponent {
   dataSource = [
     {
       isAlternate: true,
@@ -23,32 +31,30 @@ validateDevExtremeLicense();
         catalogNumber: 'catalogNumber-test',
         size: 'size-test',
         itemDescription: 'itemDescription-test',
-        manufacturer: 'manufacturer-test'
-      }
-    }
+        manufacturer: 'manufacturer-test',
+      },
+    },
   ];
 }
 
 describe('ItemDescriptionCellTemplateComponent', () => {
-  beforeEach(
-    waitForAsync(() => {
-      TestBed.configureTestingModule({
-        imports: [DxDataGridModule, DxTemplateModule,
-          TranslocoTestingModule.forRoot({
-            langs: { en: {} },
-            translocoConfig: {
-              availableLangs: ['en'],
-               defaultLang: 'en',
-            }
-          }),
-        ],
-        declarations: [WrapperComponent, ItemDescriptionCellTemplateComponent, MockComponent(AlternateDialogComponent)],
-        providers: [
-        provideZoneChangeDetection()
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      imports: [
+        DxDataGridModule,
+        DxTemplateModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
       ],
-      }).compileComponents();
-    })
-  );
+      declarations: [WrapperComponent, ItemDescriptionCellTemplateComponent, MockComponent(AlternateDialogComponent)],
+      providers: [provideZoneChangeDetection()],
+    }).compileComponents();
+  }));
 
   it('should create', () => {
     const fixture = TestBed.createComponent(WrapperComponent);

@@ -1,6 +1,6 @@
-import { InfoModal } from "../models/info-modal.model";
-import { OnCancel, OnSubmit, ResetModal, ShowModal } from "./shared.actions";
-import { sharedInitialState, sharedReducer } from "./shared.reducer";
+import { InfoModal } from '../models/info-modal.model';
+import { OnCancel, OnSubmit, ResetModal, ShowModal } from './shared.actions';
+import { sharedInitialState, sharedReducer } from './shared.reducer';
 
 describe('SharedReducer', () => {
   let infoModal = {
@@ -10,9 +10,9 @@ describe('SharedReducer', () => {
     title: 'Test Title',
     subtitle: 'Test Subtitle',
     width: '500',
-    useEvents: true
+    useEvents: true,
   } as InfoModal;
-    
+
   beforeEach(() => {});
   it('should return init state', () => {
     const action = {} as any;

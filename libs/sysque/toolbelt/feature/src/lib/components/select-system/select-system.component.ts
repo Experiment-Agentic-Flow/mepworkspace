@@ -30,7 +30,7 @@ import { getMaxContentWidth } from '../../../../../../shared/ui/src/lib/utils/co
   selector: 'sysque-select-system',
   templateUrl: './select-system.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false
+  standalone: false,
 })
 export class SelectSystemComponent implements OnInit, OnDestroy {
   @Input() systemInfo$: Observable<SystemInfo[]> = of([]);

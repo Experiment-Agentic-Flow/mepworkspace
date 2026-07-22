@@ -13,18 +13,12 @@ import { SummaryApiService } from './api-services/summary-api.service';
 @NgModule({
   imports: [
     CommonModule,
-    StoreModule.forFeature(
-      fromPricingUpdate.PRICING_UPDATE_KEY,
-      fromPricingUpdate.reducer,
-      {
-        initialState: fromPricingUpdate.initialState,
-      }
-    ),
+    StoreModule.forFeature(fromPricingUpdate.PRICING_UPDATE_KEY, fromPricingUpdate.reducer, {
+      initialState: fromPricingUpdate.initialState,
+    }),
     StoreModule.forFeature(SUMMARY_FEATURE_KEY, summaryReducer, { initialState }),
     EffectsModule.forFeature([SignalREffects, SummaryEffects, PricingUpdateEffects]),
   ],
-  providers: [
-    { provide: SummaryApi, useClass: SummaryApiService },
-  ],
+  providers: [{ provide: SummaryApi, useClass: SummaryApiService }],
 })
 export class HcuiTakeoffSummaryDataAccessModule {}

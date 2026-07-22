@@ -13,7 +13,7 @@ describe('HomePage Selectors', () => {
         pageNumber: null,
         pageSize: null,
       },
-      loading: false
+      loading: false,
     };
     const state = {
       [HOMEPAGE_FEATURE_KEY]: mockHomePageState,
@@ -34,7 +34,7 @@ describe('HomePage Selectors', () => {
         pageNumber: null,
         pageSize: null,
       },
-      loading: false
+      loading: false,
     };
 
     const state = {
@@ -56,7 +56,7 @@ describe('HomePage Selectors', () => {
         pageNumber: null,
         pageSize: null,
       },
-      loading: false
+      loading: false,
     };
 
     const state = {
@@ -71,7 +71,7 @@ describe('HomePage Selectors', () => {
   it('selectCategoriesLoading should select categories loading state', () => {
     const mockHomePageState: HomePageState = {
       categoriesData: {} as CategoriesData,
-      loading: true
+      loading: true,
     };
 
     const state = {

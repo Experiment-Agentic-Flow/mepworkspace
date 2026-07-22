@@ -1229,7 +1229,11 @@ describe('TakeoffOrchestratorEffects', () => {
   describe('trackHubConnection$', () => {
     it('should set hub connected to true when signalrConnected fires for the configured hub', () => {
       actions$ = hot('a', {
-        a: signalrConnected({ hubName: 'TakeoffHub', url: 'http://takeoffOrchestrator.service', connectionId: 'conn-1' }),
+        a: signalrConnected({
+          hubName: 'TakeoffHub',
+          url: 'http://takeoffOrchestrator.service',
+          connectionId: 'conn-1',
+        }),
       });
 
       const effect = TestBed.inject(TakeoffOrchestratorEffects);

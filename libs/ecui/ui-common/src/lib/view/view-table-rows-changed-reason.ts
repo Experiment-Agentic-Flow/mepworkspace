@@ -18,5 +18,5 @@ export enum ViewTableRowsChangedReason {
   estimate = 'estimate',
   refresh = 'refresh',
   refreshSynchronous = 'refreshSynchronous',
-  synchronous = 'synchronous'
+  synchronous = 'synchronous',
 }

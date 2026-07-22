@@ -10,7 +10,7 @@ import { SlicePipe } from '@angular/common';
   templateUrl: './project-details.component.html',
   styleUrls: ['./project-details.component.scss'],
   providers: [SlicePipe],
-  standalone: false
+  standalone: false,
 })
 export class ProjectDetailsComponent implements OnInit, OnChanges, OnDestroy {
   @Input() projectDetails: ProcurementProject;
@@ -22,7 +22,10 @@ export class ProjectDetailsComponent implements OnInit, OnChanges, OnDestroy {
   projectDateForm: FormGroup;
   showMore: boolean = true;
 
-  constructor(private formBuilder: FormBuilder, private slicePipe: SlicePipe) {
+  constructor(
+    private formBuilder: FormBuilder,
+    private slicePipe: SlicePipe
+  ) {
     this.createProjectForm();
   }
 

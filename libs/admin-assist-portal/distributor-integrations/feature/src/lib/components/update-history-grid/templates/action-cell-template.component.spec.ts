@@ -15,17 +15,13 @@ class MockActionPipe implements PipeTransform {
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
-    <dxi-data-grid-column
-      dataField="action"
-      caption="Action"
-      cellTemplate="actionTemplate"
-    ></dxi-data-grid-column>
+    <dxi-data-grid-column dataField="action" caption="Action" cellTemplate="actionTemplate"></dxi-data-grid-column>
     <mep-action-cell-template
       [extensionMethods]="extensionMethods"
       [isGroupingApplied]="isGroupingApplied"
     ></mep-action-cell-template>
   </dx-data-grid>`,
-  standalone: false
+  standalone: false,
 })
 class WrapperComponent {
   dataSource = [
@@ -38,15 +34,13 @@ class WrapperComponent {
 }
 
 describe('ActionCellTemplate', () => {
-  beforeEach(
-    waitForAsync(() => {
-      TestBed.configureTestingModule({
-        imports: [DxDataGridModule, DxTemplateModule, MockActionPipe],
-        declarations: [WrapperComponent, ActionCellTemplateComponent],
-        schemas: [NO_ERRORS_SCHEMA, CUSTOM_ELEMENTS_SCHEMA]
-      }).compileComponents();
-    })
-  );
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      imports: [DxDataGridModule, DxTemplateModule, MockActionPipe],
+      declarations: [WrapperComponent, ActionCellTemplateComponent],
+      schemas: [NO_ERRORS_SCHEMA, CUSTOM_ELEMENTS_SCHEMA],
+    }).compileComponents();
+  }));
 
   it('should create', () => {
     const fixture = TestBed.createComponent(WrapperComponent);

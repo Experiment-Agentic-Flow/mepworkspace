@@ -10,52 +10,52 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import { InitialPanelDataState } from './panel-data-reducer';
 import {
-    ChangeApplyPanelDialogSize,
-    ChangeApplyPanelDialogSizeSuccess,
-    ValidatePanelCircuitData,
-    ValidatePanelCircuitDataSuccess,
+  ChangeApplyPanelDialogSize,
+  ChangeApplyPanelDialogSizeSuccess,
+  ValidatePanelCircuitData,
+  ValidatePanelCircuitDataSuccess,
 } from './panel-data-actions';
 import { PanelCircuitDataReturnCodes } from '../../models/panel-circuit-data-return-codes';
 
 describe('ApplyPanelDataEffects', () => {
-    let actions$: Observable<any>;
-    let effects: ApplyPanelDataEffects;
-    const panelDataService = <PanelDataService>{};
-    panelDataService.changeDialogDimensions = jest.fn(() => of('ok'));
-    beforeEach(() => {
-        TestBed.configureTestingModule({
-            providers: [
-                ApplyPanelDataEffects,
-                provideMockActions(() => actions$),
-                {
-                    provide: PanelDataService,
-                    useValue: panelDataService,
-                },
-                provideMockStore({ initialState: InitialPanelDataState }),
-            ],
-        });
-
-        effects = TestBed.inject(ApplyPanelDataEffects);
+  let actions$: Observable<any>;
+  let effects: ApplyPanelDataEffects;
+  const panelDataService = <PanelDataService>{};
+  panelDataService.changeDialogDimensions = jest.fn(() => of('ok'));
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [
+        ApplyPanelDataEffects,
+        provideMockActions(() => actions$),
+        {
+          provide: PanelDataService,
+          useValue: panelDataService,
+        },
+        provideMockStore({ initialState: InitialPanelDataState }),
+      ],
     });
 
-    it('should be created', () => {
-        expect(effects).toBeTruthy();
-    });   
+    effects = TestBed.inject(ApplyPanelDataEffects);
+  });
 
-    it('should dispatch ValidateSelectionSuccess action on successful ValidateSelection action', () => {
-        panelDataService.validatePanelCircuitData = jest.fn(() => of( PanelCircuitDataReturnCodes.ValidSelection ));
-        actions$ = of(ValidatePanelCircuitData());
-        effects.validatePanelData$.subscribe((res) => {
-            expect(res).toEqual(ValidatePanelCircuitDataSuccess({ response: PanelCircuitDataReturnCodes.ValidSelection }));
-        });
-    });
+  it('should be created', () => {
+    expect(effects).toBeTruthy();
+  });
 
-    it('should dispatch ChangeApplyPanelDialogSizeSuccess when ChangeApplyPanelDialogSize action is dispatched', () => {
-        actions$ = of(ChangeApplyPanelDialogSize({ height: 100 }));
-        const spy = jest.spyOn(panelDataService, 'changeDialogDimensions');
-        effects.changeDialogDimensions$.subscribe((res) => {
-            expect(res).toEqual(ChangeApplyPanelDialogSizeSuccess({ response: 'ok' }));
-            expect(spy).toHaveBeenCalledTimes(1);
-        });
+  it('should dispatch ValidateSelectionSuccess action on successful ValidateSelection action', () => {
+    panelDataService.validatePanelCircuitData = jest.fn(() => of(PanelCircuitDataReturnCodes.ValidSelection));
+    actions$ = of(ValidatePanelCircuitData());
+    effects.validatePanelData$.subscribe((res) => {
+      expect(res).toEqual(ValidatePanelCircuitDataSuccess({ response: PanelCircuitDataReturnCodes.ValidSelection }));
     });
+  });
+
+  it('should dispatch ChangeApplyPanelDialogSizeSuccess when ChangeApplyPanelDialogSize action is dispatched', () => {
+    actions$ = of(ChangeApplyPanelDialogSize({ height: 100 }));
+    const spy = jest.spyOn(panelDataService, 'changeDialogDimensions');
+    effects.changeDialogDimensions$.subscribe((res) => {
+      expect(res).toEqual(ChangeApplyPanelDialogSizeSuccess({ response: 'ok' }));
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+  });
 });

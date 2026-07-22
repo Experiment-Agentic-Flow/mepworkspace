@@ -1,12 +1,11 @@
-import { Component, effect, EventEmitter, Output, TemplateRef, ViewChild } from '@angular/core';
+import { Component, effect, EventEmitter, OnDestroy, Output, TemplateRef, ViewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DrawingCompareConfig } from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingCompareFacade } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import { Drawing, StatusType } from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { FeatureSnackbarConfig } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { TranslocoService } from '@jsverse/transloco';
 import { filter, take } from 'rxjs/operators';
 
@@ -16,7 +15,7 @@ import { filter, take } from 'rxjs/operators';
   styleUrls: ['./drawing-compare-setup-container.component.scss'],
   standalone: false,
 })
-export class DrawingCompareSetupContainerComponent {
+export class DrawingCompareSetupContainerComponent implements OnDestroy {
   @Output() activateDrawingCompareMode = new EventEmitter<any>();
 
   @ViewChild('rightCanvasPanelTemplate') rightCanvasPanelTemplate: TemplateRef<any>;
@@ -24,13 +23,6 @@ export class DrawingCompareSetupContainerComponent {
   activeDrawing: Drawing;
   allActiveAndInactiveDrawings: Drawing[];
   isDrawingCompareListDialogVisible = false;
-
-  newVersionConfig = {
-    id: 'drawingNewVersion',
-    type: 'snack-feature',
-    okBtnText: this.translocoService.translate('sharedDrawingCompareFeature.drawingNewVersion.compareButton'),
-  } as FeatureSnackbarConfig;
-
   revisedDrawingForCompare: Drawing;
   selectedEstimateId: string = null;
   showScaleChangeNotificationPopUp = false;
@@ -39,15 +31,14 @@ export class DrawingCompareSetupContainerComponent {
   readonly allActiveAndInactiveDrawings$ = this.drawingsApi.allActiveAndInactiveDrawings$;
 
   readonly realignDrawingOverlay = this.drawingCompareFacade.realignDrawingOverlay;
-  readonly showDrawingCompareSidePanel = this.drawingCompareFacade.drawingCompareMode;
-  readonly showNewVersionToast = this.drawingCompareFacade.showNewVersionToast;
+  readonly showDrawingCompareSidePanel = this.drawingCompareFacade.drawingComparePanelVisible;
 
   constructor(
     private drawingCompareFacade: DrawingCompareFacade,
     private drawingsApi: DrawingsApi,
     private estimatesApi: EstimatesApi,
     private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
-    private translocoService: TranslocoService,
+    private translocoService: TranslocoService
   ) {
     this.estimatesApi.selectedEstimateId$.pipe(takeUntilDestroyed()).subscribe((estimateId) => {
       this.drawingsApi.getDrawingOverlays(estimateId);
@@ -57,7 +48,6 @@ export class DrawingCompareSetupContainerComponent {
       this.activeDrawing = activeDrawing;
 
       this.drawingCompareFacade.toggleNewVersionOverlay(false);
-      this.drawingCompareFacade.toggleNewVersionToast(this.activeDrawing?.status == StatusType.NewVersion);
     });
 
     this.allActiveAndInactiveDrawings$.pipe(takeUntilDestroyed()).subscribe((allActiveAndInactiveDrawings) => {
@@ -68,38 +58,35 @@ export class DrawingCompareSetupContainerComponent {
       this.selectedEstimateId = selectedEstimateId;
     });
 
-    effect(
-      () => {
-        const drawingCompareCanvasPanelId = 'drawingCompare';
+    effect(() => {
+      const drawingCompareCanvasPanelId = 'drawingCompare';
 
-        const showDrawingCompareSidePanel = this.showDrawingCompareSidePanel();
-        if (showDrawingCompareSidePanel && this.rightCanvasPanelTemplate) {
-          this.sharedGraphicalTakeoffApi.setRightCanvasPanel({
-            id: drawingCompareCanvasPanelId,
-            title: this.translocoService.translate('sharedDrawingCompareFeature.compareDrawingsSidePanel.title'),
-            templateRef: this.rightCanvasPanelTemplate,
-            onClose: () => {
-              if (this.showDrawingCompareSidePanel()) {
-                this.drawingCompareFacade.setDrawingCompareMode(false);
-              }
-              this.sharedGraphicalTakeoffApi.removeOverlayImage();
-            },
-          });
-        } else {
-          this.sharedGraphicalTakeoffApi.closeRightCanvasPanel(drawingCompareCanvasPanelId);
-        }
-      },
-    );
+      const showDrawingCompareSidePanel = this.showDrawingCompareSidePanel();
+      if (showDrawingCompareSidePanel && this.rightCanvasPanelTemplate) {
+        this.sharedGraphicalTakeoffApi.setRightCanvasPanel({
+          id: drawingCompareCanvasPanelId,
+          title: this.translocoService.translate('sharedDrawingCompareFeature.compareDrawingsSidePanel.title'),
+          templateRef: this.rightCanvasPanelTemplate,
+          onClose: () => {
+            if (this.showDrawingCompareSidePanel()) {
+              this.drawingCompareFacade.hideDrawingCompareSidePanel();
+            }
+          },
+        });
+      } else {
+        this.sharedGraphicalTakeoffApi.closeRightCanvasPanel(drawingCompareCanvasPanelId);
+      }
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.drawingCompareFacade.setActiveOverlay(null);
   }
 
   cancelDrawingCompareDialog() {
     this.isDrawingCompareListDialogVisible = false;
     this.revisedDrawingForCompare = undefined;
     this.drawingCompareFacade.setDrawingCompareMode(false);
-  }
-
-  closeContext() {
-    this.drawingCompareFacade.toggleNewVersionToast(false);
   }
 
   compareDrawings() {
@@ -126,7 +113,6 @@ export class DrawingCompareSetupContainerComponent {
   }
 
   onNewVersionOverlayCompare() {
-    this.drawingCompareFacade.toggleNewVersionToast(false);
     this.drawingCompareFacade.setDrawingCompareMode(true);
     this.drawingCompareFacade.toggleNewVersionOverlay(true);
   }

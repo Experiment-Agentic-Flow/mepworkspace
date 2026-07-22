@@ -4,11 +4,7 @@ import { Component, computed, effect, inject, signal, viewChild, WritableSignal 
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, UrlTree } from '@angular/router';
 import { ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
-import {
-  CreateProjectRequest,
-  Project,
-  UpdateProjectRequest,
-} from '@hcworkspace/fabui/projects/models';
+import { CreateProjectRequest, Project, UpdateProjectRequest } from '@hcworkspace/fabui/projects/models';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { buildReturnUrlLink, getReturnUrlParam } from '../../../return-url.helper';
 import { featureScopeFactory } from '../../../transloco.scope';
@@ -194,13 +190,13 @@ export class ProjectWizardComponent {
 
     const currentIndex = this.currentStepIndex();
 
-    // Backward navigation — just move without triggering submission
+    // Backward navigation ï¿½ just move without triggering submission
     if (index <= currentIndex) {
       this.currentStepIndex.set(index);
       return;
     }
 
-    // Forward navigation — apply the same submission logic as next()
+    // Forward navigation ï¿½ apply the same submission logic as next()
     const currentStepId = this.currentStep().id;
 
     if (!this.canAdvance()) {
@@ -586,9 +582,9 @@ export class ProjectWizardComponent {
       return null;
     }
 
-    const year = parsed.getFullYear();
-    const month = String(parsed.getMonth() + 1).padStart(2, '0');
-    const day = String(parsed.getDate()).padStart(2, '0');
+    const year = parsed.getUTCFullYear();
+    const month = String(parsed.getUTCMonth() + 1).padStart(2, '0');
+    const day = String(parsed.getUTCDate()).padStart(2, '0');
     return `${year}-${month}-${day}`;
   }
 }

@@ -28,6 +28,7 @@ import { ToolbarButtonsConfig } from './toolbar-buttons.config';
 
 describe('ToolbarButtonsConfig', () => {
   let autocountApi: AutocountApi;
+  let autocountActiveContext = signal({ type: AutocountContextType.None } as AutocountContext);
   let drawingsApi: DrawingsApi;
   let linkedViewService: LinkedViewService;
   let measurementsApi: MeasurementsApi;
@@ -42,8 +43,11 @@ describe('ToolbarButtonsConfig', () => {
   let textSearchApiService: TextSearchApiService;
 
   beforeEach(() => {
+    autocountActiveContext = signal({ type: AutocountContextType.None } as AutocountContext);
+
     autocountApi = MockService(AutocountApi, {
       toggleListingResults: jest.fn(),
+      activeContext: autocountActiveContext,
       get activeContext$() {
         return of({
           type: AutocountContextType.None,
@@ -65,8 +69,8 @@ describe('ToolbarButtonsConfig', () => {
       canvasTool$: EMPTY,
       loadedDrawing$: EMPTY,
       areAnnotationsHidden$: EMPTY,
-      pointText$: EMPTY,
-      pointText: signal(false),
+      isPointTextHidden$: EMPTY,
+      isSearchTextVisible: signal(false),
       takeoffEditingDisabled: signal(false),
       leftCanvasPanelContext: signal({ type: LeftCanvasPanelType.None }),
     });
@@ -817,10 +821,31 @@ describe('ToolbarButtonsConfig', () => {
       expect(autocountApi.toggleListingResults).toHaveBeenCalled();
     });
 
+    it('should toggle the right panel when clicked during a search', () => {
+      autocountActiveContext.set({ type: AutocountContextType.DrawingPrimarySearch } as AutocountContext);
+
+      const config = TestBed.inject(ToolbarButtonsConfig);
+      config.autoCount.onClick();
+
+      expect(sharedGraphicalTakeoffFacade.toggleRightCanvasPanel).toHaveBeenCalled();
+      expect(autocountApi.toggleListingResults).not.toHaveBeenCalled();
+    });
+
     it('should be active when activeContext is ListingResults', async () => {
       jest.spyOn(autocountApi, 'activeContext$', 'get').mockReturnValue(
         of({
           type: AutocountContextType.ListingResults,
+        })
+      );
+
+      const config = TestBed.inject(ToolbarButtonsConfig);
+      expect(await firstValueFrom(config.autoCount.isActive$)).toBeTrue();
+    });
+
+    it('should stay active when activeContext is DrawingPrimarySearch', async () => {
+      jest.spyOn(autocountApi, 'activeContext$', 'get').mockReturnValue(
+        of({
+          type: AutocountContextType.DrawingPrimarySearch,
         })
       );
 
@@ -2472,27 +2497,23 @@ describe('ToolbarButtonsConfig', () => {
   });
 
   describe('pointText', () => {
-    [{ enabled: true }, { enabled: false }].forEach((pointText) => {
-      it('should set pointText when clicked', () => {
-        jest.spyOn(sharedGraphicalTakeoffFacade, 'pointText').mockReturnValue(pointText.enabled);
-        const config = TestBed.inject(ToolbarButtonsConfig);
+    it('should toggle point text visibility when clicked', () => {
+      const config = TestBed.inject(ToolbarButtonsConfig);
 
-        config.pointText.onClick();
+      config.pointText.onClick();
 
-        expect(sharedGraphicalTakeoffFacade.setPointText).toHaveBeenCalledWith(!pointText.enabled);
-      });
+      expect(sharedGraphicalTakeoffFacade.togglePointText).toHaveBeenCalled();
     });
 
     [
-      { enabled: true, description1: 'be active', description2: 'enabled' },
-      { enabled: true, description1: 'not be active', description2: 'disabled' },
-    ].forEach((pointText) => {
-      it(`should ${pointText.description1} when pointText is ${pointText.description2}`, async () => {
-        sharedGraphicalTakeoffFacade.pointText$ = of(pointText.enabled);
-
+      { isPointTextHidden: false, isActive: true, description: 'shown' },
+      { isPointTextHidden: true, isActive: false, description: 'hidden' },
+    ].forEach(({ isPointTextHidden, isActive, description }) => {
+      it(`isActive$ should be ${isActive} when point text is ${description}`, async () => {
+        sharedGraphicalTakeoffFacade.isPointTextHidden$ = of(isPointTextHidden);
         const config = TestBed.inject(ToolbarButtonsConfig);
 
-        expect(await firstValueFrom(config.pointText.isActive$)).toBe(pointText.enabled);
+        expect(await firstValueFrom(config.pointText.isActive$)).toBe(isActive);
       });
     });
 
@@ -2550,15 +2571,14 @@ describe('ToolbarButtonsConfig', () => {
     });
 
     [
-      { enabled: true, tooltip: 'sharedGraphicalTakeoffFeature.canvas.hidePointText' },
-      { enabled: false, tooltip: 'sharedGraphicalTakeoffFeature.canvas.showPointText' },
-    ].forEach((pointText) => {
-      it('should have the correct tooltip', async () => {
-        sharedGraphicalTakeoffFacade.pointText$ = of(pointText.enabled);
-
+      { isPointTextHidden: true, tooltip: 'sharedGraphicalTakeoffFeature.canvas.showPointText' },
+      { isPointTextHidden: false, tooltip: 'sharedGraphicalTakeoffFeature.canvas.hidePointText' },
+    ].forEach(({ isPointTextHidden, tooltip }) => {
+      it(`should have the correct tooltip when point text is ${isPointTextHidden ? 'hidden' : 'shown'}`, async () => {
+        sharedGraphicalTakeoffFacade.isPointTextHidden$ = of(isPointTextHidden);
         const config = TestBed.inject(ToolbarButtonsConfig);
 
-        expect(await firstValueFrom(config.pointText.tooltipText$)).toBe(pointText.tooltip);
+        expect(await firstValueFrom(config.pointText.tooltipText$)).toBe(tooltip);
       });
     });
 

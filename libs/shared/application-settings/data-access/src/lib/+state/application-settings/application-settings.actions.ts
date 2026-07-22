@@ -45,7 +45,10 @@ export const selectRegionForApplicationSettings = createAction(
   props<{ applicationSettings: ApplicationSettings }>()
 );
 
-export const loadCompanyDetails = createAction('[ApplicationSettings] Load CompanyDetails', props<{ customerId: string }>());
+export const loadCompanyDetails = createAction(
+  '[ApplicationSettings] Load CompanyDetails',
+  props<{ customerId: string }>()
+);
 
 export const loadCompanyDetailsSuccess = createAction(
   '[ApplicationSettings] Load CompanyDetails Success',

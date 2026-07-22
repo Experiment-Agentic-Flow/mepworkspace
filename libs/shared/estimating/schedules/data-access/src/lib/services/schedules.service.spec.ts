@@ -50,7 +50,7 @@ describe('AiDesignationsService ', () => {
           estimateId: 'estimateId',
           description: 'Test Description',
           categories: ['category1', 'category2'],
-        }
+        },
       ];
 
       const result = [];
@@ -65,7 +65,7 @@ describe('AiDesignationsService ', () => {
     });
   });
 
-   describe('getAiDesignationsByListIds', () => {
+  describe('getAiDesignationsByListIds', () => {
     it('should call getbylistIds', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const aiDesignationsService: SchedulesService = TestBed.inject(SchedulesService);

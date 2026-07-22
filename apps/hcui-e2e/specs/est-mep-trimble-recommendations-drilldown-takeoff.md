@@ -24,14 +24,14 @@ This test exercises the drilldown path through the
 `Trimble Recommendations - Electrical` seeded list, takes the first
 item it finds at the first leaf, and verifies the audit trail.
 
-| Surface                       | HON-38428                        | **HON-38431**                                         |
-|-------------------------------|----------------------------------|-------------------------------------------------------|
-| Favourites list source        | User-created via API             | **Platform-seeded** (no API setup needed)             |
-| Tree shape                    | Single-level (the user's list)   | **Multi-level** (`Recommendations → Category → Sub → … → Leaf`) |
-| Leaf-pick mechanic            | Click the row by exact text      | **Recursive "first child" walker**                    |
-| Panel type after Takeoff      | Known (Assembly)                 | **Source-dependent** — Assembly OR Library            |
-| Quantity entry                | length + count (assembly known)  | **Conditional on which inputs are enabled**           |
-| Cleanup                       | DELETE line items + favourites list | DELETE line items only (no list to delete)         |
+| Surface                  | HON-38428                           | **HON-38431**                                                   |
+| ------------------------ | ----------------------------------- | --------------------------------------------------------------- |
+| Favourites list source   | User-created via API                | **Platform-seeded** (no API setup needed)                       |
+| Tree shape               | Single-level (the user's list)      | **Multi-level** (`Recommendations → Category → Sub → … → Leaf`) |
+| Leaf-pick mechanic       | Click the row by exact text         | **Recursive "first child" walker**                              |
+| Panel type after Takeoff | Known (Assembly)                    | **Source-dependent** — Assembly OR Library                      |
+| Quantity entry           | length + count (assembly known)     | **Conditional on which inputs are enabled**                     |
+| Cleanup                  | DELETE line items + favourites list | DELETE line items only (no list to delete)                      |
 
 ### UI surface inventory
 
@@ -76,8 +76,8 @@ attribute is **`null` / not present** on the DOM element. DevExtreme
 TreeList implements the WAI-ARIA TreeGrid pattern:
 
 - `aria-expanded="false"` → container, collapsed.
-- `aria-expanded="true"`  → container, expanded.
-- attribute absent        → leaf.
+- `aria-expanded="true"` → container, expanded.
+- attribute absent → leaf.
 
 We use `aria-expanded` rather than the CSS hooks
 `.dx-treelist-collapsed` / `.dx-treelist-expanded`. The
@@ -105,17 +105,17 @@ When Takeoff is clicked, the favourites container's
 `onSearchItemTakeoffClicked` handler inspects the selected item's
 `catalog` discriminator and mounts a different side panel:
 
-| Grid row `Source` cell   | Catalog discriminator        | Side panel mounted                          |
-|--------------------------|------------------------------|---------------------------------------------|
-| **Trimble Assemblies**   | `Catalog.Assemblies`         | `<mep-assembly-takeoff-panel>` (id `assemblyTakeoffPanel`) |
-| **Trade Service**        | `Catalog.TradeService`       | `<mep-library-takeoff-panel>`  (id `libraryTakeoffPanel`)  |
+| Grid row `Source` cell | Catalog discriminator  | Side panel mounted                                         |
+| ---------------------- | ---------------------- | ---------------------------------------------------------- |
+| **Trimble Assemblies** | `Catalog.Assemblies`   | `<mep-assembly-takeoff-panel>` (id `assemblyTakeoffPanel`) |
+| **Trade Service**      | `Catalog.TradeService` | `<mep-library-takeoff-panel>` (id `libraryTakeoffPanel`)   |
 
 The two panels commit through different endpoints:
 
-| Panel             | Commit endpoint                                              | Response shape                                                    |
-|-------------------|--------------------------------------------------------------|-------------------------------------------------------------------|
-| Assembly takeoff  | `POST /estimatelineitem/v2/assemblylineitem`                 | `IEstimateLineItem` with `children: IEstimateLineItem[]` (parent + N) |
-| Library takeoff   | `POST /estimatelineitem/v1/{estimateId}/components/create`   | `IEstimateLineItem` (single line item, no children)                |
+| Panel            | Commit endpoint                                            | Response shape                                                        |
+| ---------------- | ---------------------------------------------------------- | --------------------------------------------------------------------- |
+| Assembly takeoff | `POST /estimatelineitem/v2/assemblylineitem`               | `IEstimateLineItem` with `children: IEstimateLineItem[]` (parent + N) |
+| Library takeoff  | `POST /estimatelineitem/v1/{estimateId}/components/create` | `IEstimateLineItem` (single line item, no children)                   |
 
 The spec therefore **detects the source from the grid row's
 `Source` cell BEFORE clicking Takeoff** and routes to the correct
@@ -130,10 +130,10 @@ through the same delete saga.
 Once the panel is open, the test inspects which numeric inputs
 are enabled and fills the appropriate combination:
 
-| Panel             | Inputs detection                                                | Fill strategy                                              |
-|-------------------|-----------------------------------------------------------------|-----------------------------------------------------------|
-| Assembly takeoff  | `isLengthEnabled()` AND `isCountEnabled()` on the panel POM     | Both enabled → length=10 + count=5. Only count enabled → count=5. Only length enabled → length=10. |
-| Library takeoff   | `<mep-takeoff-measure>` mounts EXACTLY ONE input at a time based on the `measureType` dropdown selection (`countBased` vs `lengthBased`) | Probe which input is visible and fill it: count=5 OR length=10. |
+| Panel            | Inputs detection                                                                                                                         | Fill strategy                                                                                      |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Assembly takeoff | `isLengthEnabled()` AND `isCountEnabled()` on the panel POM                                                                              | Both enabled → length=10 + count=5. Only count enabled → count=5. Only length enabled → length=10. |
+| Library takeoff  | `<mep-takeoff-measure>` mounts EXACTLY ONE input at a time based on the `measureType` dropdown selection (`countBased` vs `lengthBased`) | Probe which input is visible and fill it: count=5 OR length=10.                                    |
 
 The numeric values (length=10, count=5) match HON-38428 / HON-38420 /
 HON-38340, keeping a single set of "small but non-trivial" deterministic
@@ -141,12 +141,12 @@ takeoff quantities across the assembly takeoff suite.
 
 ### Backend flow
 
-| Phase            | Endpoint                                                  | Anchor                                                |
-|------------------|-----------------------------------------------------------|-------------------------------------------------------|
-| Setup            | Worker fixture: `POST /tc/api/2.0/projects` + `POST /estimateorchestrator/estimate` | Same as every other Estimate-detail UI spec. |
-| Takeoff (Assembly) | `POST /estimatelineitem/v2/assemblylineitem(?:\?\|$)`     | `(?:\?\|$)` keeps the regex from matching the sibling `/update`, `/replace`, `/calculate-pricelabor` POSTs |
-| Takeoff (Library)  | `POST /estimatelineitem/v1/{estimateId}/components/create(?:\?\|$)` | Catches both with and without query-string suffix. |
-| Cleanup            | `POST /estimateorchestrator/estimate/{id}/lineitem/delete` | Same bulk-delete saga every test uses for cleanup. |
+| Phase              | Endpoint                                                                            | Anchor                                                                                                     |
+| ------------------ | ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Setup              | Worker fixture: `POST /tc/api/2.0/projects` + `POST /estimateorchestrator/estimate` | Same as every other Estimate-detail UI spec.                                                               |
+| Takeoff (Assembly) | `POST /estimatelineitem/v2/assemblylineitem(?:\?\|$)`                               | `(?:\?\|$)` keeps the regex from matching the sibling `/update`, `/replace`, `/calculate-pricelabor` POSTs |
+| Takeoff (Library)  | `POST /estimatelineitem/v1/{estimateId}/components/create(?:\?\|$)`                 | Catches both with and without query-string suffix.                                                         |
+| Cleanup            | `POST /estimateorchestrator/estimate/{id}/lineitem/delete`                          | Same bulk-delete saga every test uses for cleanup.                                                         |
 
 ## Test scenarios
 
@@ -162,8 +162,8 @@ project + Estimate once per worker).
 
 - All pre-conditions from `est-mep-estimate-assembly-takeoff.md` apply
   (live Cognito UI login, prod-guard, LayersTree, Trimble Assemblies
-  + Trade Service providers visible for the seeded estimate's
-  region / industry pairing).
+  - Trade Service providers visible for the seeded estimate's
+    region / industry pairing).
 - The user account is in the **US/CA + Electrical** locale +
   industry pairing (matches the existing assembly takeoff specs).
   The `Trimble Recommendations - Electrical` seeded root surfaces
@@ -176,11 +176,11 @@ project + Estimate once per worker).
 
 **Constants used in the test**
 
-| Constant              | Value                              | Role                                                  |
-|-----------------------|------------------------------------|-------------------------------------------------------|
-| `seededRootName`      | `Trimble Recommendations - Electrical` | Anchor for the drilldown starting point (skip-aware) |
-| `assemblyLength`      | `10`                               | Length value when the panel's length input is enabled |
-| `assemblyCount`       | `5`                                | Count value when the panel's count input is enabled   |
+| Constant         | Value                                  | Role                                                  |
+| ---------------- | -------------------------------------- | ----------------------------------------------------- |
+| `seededRootName` | `Trimble Recommendations - Electrical` | Anchor for the drilldown starting point (skip-aware)  |
+| `assemblyLength` | `10`                                   | Length value when the panel's length input is enabled |
+| `assemblyCount`  | `5`                                    | Count value when the panel's count input is enabled   |
 
 The `seededRootName` is used **only** to confirm the drilldown
 starts at the correct root (the seeded Electrical recommendations).
@@ -266,7 +266,7 @@ chain the catalog reorganises into, the test follows it.
      leaf-clicked `description`.
    - Assert the stable subset on the parent row:
      - `length` = `assemblyLength` if length was filled, else `0`.
-     - `count`  = `assemblyCount`  if count was filled, else `0`.
+     - `count` = `assemblyCount` if count was filled, else `0`.
      - `origin` = `Manual`.
      - `drawingId` = `No drawing`.
    - For the Assembly source path, verify presence of each child

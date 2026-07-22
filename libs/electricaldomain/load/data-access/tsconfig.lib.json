@@ -7,14 +7,7 @@
     "inlineSources": true,
     "types": []
   },
-  "exclude": [
-    "src/**/*.spec.ts",
-    "jest.config.ts",
-    "src/**/*.test.ts",
-    "src/test-setup.ts"
-  ],
-  "include": [
-    "src/**/*.ts"
-  ],
-  "composite":true
+  "exclude": ["src/**/*.spec.ts", "jest.config.ts", "src/**/*.test.ts", "src/test-setup.ts"],
+  "include": ["src/**/*.ts"],
+  "composite": true
 }

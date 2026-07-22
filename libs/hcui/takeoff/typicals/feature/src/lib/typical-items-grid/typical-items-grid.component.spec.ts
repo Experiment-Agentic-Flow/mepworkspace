@@ -108,7 +108,7 @@ describe('TypicalItemsGridComponent', () => {
         { provide: TypicalItemsGridConfig, useFactory: () => gridConfigStub },
         { provide: TypicalItemsGridColumnDefinition, useFactory: () => columnDefinitionsStub },
         { provide: HcuiEstimatesApi, useFactory: () => hcuiEstimateApiStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     })
       .overrideComponent(TypicalItemsGridComponent, {

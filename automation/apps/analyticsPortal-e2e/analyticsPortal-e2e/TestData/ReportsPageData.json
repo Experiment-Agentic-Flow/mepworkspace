@@ -1,18 +1,7 @@
 {
   "ReportsPageTabs": {
-    "Manufacturer": [
-      "Content Health",
-      "Ads",
-      "Item Search",
-      "Downloads",
-      "Quotes",
-      "Purchase Requests",
-      "Models"
-    ],
-    "Contractor": [
-      "Sysque",
-      "Fabshop"
-    ],
+    "Manufacturer": ["Content Health", "Ads", "Item Search", "Downloads", "Quotes", "Purchase Requests", "Models"],
+    "Contractor": ["Sysque", "Fabshop"],
     "Internaluser": [
       "Trimble Construction Content",
       "Trimble Components",
@@ -30,19 +19,8 @@
     ]
   },
   "ReportsPageUrls": {
-    "Manufacturer": [
-      "contentHealth",
-      "ads",
-      "itemSearch",
-      "downloads",
-      "quotes",
-      "purchaseRequests",
-      "models"
-    ],
-    "Contractor": [
-      "sysque",
-      "fabShop"
-    ],
+    "Manufacturer": ["contentHealth", "ads", "itemSearch", "downloads", "quotes", "purchaseRequests", "models"],
+    "Contractor": ["sysque", "fabShop"],
     "Internaluser": [
       "trimbleConstructionContent",
       "trimbleComponents",

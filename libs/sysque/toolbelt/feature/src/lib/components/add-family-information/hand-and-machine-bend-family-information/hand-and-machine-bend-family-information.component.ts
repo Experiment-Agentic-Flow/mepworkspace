@@ -28,7 +28,7 @@ import { AlertStatus, IAlert } from '../../../../../../../shared/ui/src/lib/comp
   selector: 'sysque-hand-and-machine-bend-family-information',
   templateUrl: './hand-and-machine-bend-family-information.component.html',
   styleUrl: './hand-and-machine-bend-family-information.component.scss',
-  standalone: false
+  standalone: false,
 })
 export class HandAndMachineBendFamilyInformation implements OnInit, OnDestroy {
   public alertStatus = AlertStatus.Warning;
@@ -123,7 +123,7 @@ export class HandAndMachineBendFamilyInformation implements OnInit, OnDestroy {
           : this.item.itemType === 'ElectricalTypeItems'
             ? this.item.name
             : this.item.fittingType,
-        isEditable: this.item.itemType === 'ElectricalTypeItems' && !this.item.isFromEdit ? true: false,
+        isEditable: this.item.itemType === 'ElectricalTypeItems' && !this.item.isFromEdit ? true : false,
       },
       {
         label: GlobalConstants.MANUFACTURER_LABEL,
@@ -252,7 +252,7 @@ export class HandAndMachineBendFamilyInformation implements OnInit, OnDestroy {
   public onConnectorValueChanged($event: { value: string; label: string }): void {
     const index = Number($event.label.replace('C', '')) - 1;
     let selectedConnectors;
-    if(this.item.connectors === null) {
+    if (this.item.connectors === null) {
       selectedConnectors = [];
     } else {
       selectedConnectors = this.item.connectors.split(' x ').map((x) => x.trim());

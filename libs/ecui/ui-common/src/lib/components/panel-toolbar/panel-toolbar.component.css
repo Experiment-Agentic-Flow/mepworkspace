@@ -1,72 +1,73 @@
 .panel-toolbar {
-    background-color: #F3F3F7;
-    height:100%;
-    -webkit-box-shadow: -2px 0 3px 0 rgba(54,53,69,0.26);
-    -moz-box-shadow: -2px 0 3px 0 rgba(54,53,69,0.26);
-    box-shadow: -2px 0 3px 0 rgba(54,53,69,0.26);
+  background-color: #f3f3f7;
+  height: 100%;
+  -webkit-box-shadow: -2px 0 3px 0 rgba(54, 53, 69, 0.26);
+  -moz-box-shadow: -2px 0 3px 0 rgba(54, 53, 69, 0.26);
+  box-shadow: -2px 0 3px 0 rgba(54, 53, 69, 0.26);
 }
 
 .columnIcon {
-    padding: 2px 4px;
-    font-size: 24px;
-    border-left: 4px solid #00000000;
-    margin-right: 5px;
-    cursor: pointer;
-    color: #6A6976;
+  padding: 2px 4px;
+  font-size: 24px;
+  border-left: 4px solid #00000000;
+  margin-right: 5px;
+  cursor: pointer;
+  color: #6a6976;
 }
 
 .selected {
-    border-left: 4px solid #009ad9;
+  border-left: 4px solid #009ad9;
 }
 
 .panel-toolbar-divider {
   height: 1px;
-  background-color: #B7B9C3;
+  background-color: #b7b9c3;
   margin: 8px auto;
   width: 50%;
   min-width: 24px;
 }
 
-.panel-toolbar-text, .panel-toolbar-text-disabled {
-    font-size: 14px;
-    padding-left: 8px;
+.panel-toolbar-text,
+.panel-toolbar-text-disabled {
+  font-size: 14px;
+  padding-left: 8px;
 }
 .panel-toolbar-text {
-    color: #363545;
-    cursor: pointer;
+  color: #363545;
+  cursor: pointer;
 }
 .panel-toolbar-text-disabled {
-    color: lightgray;
-    cursor: default;
+  color: lightgray;
+  cursor: default;
 }
 
 /* Adjustment */
 .icon-button {
-    width: 1.5em;
-    height: 1.5em;
+  width: 1.5em;
+  height: 1.5em;
 }
 .takeoff-button {
-    height: 29px;
-    width: 29px;
-    cursor: pointer;
-    font:caption;
-    padding-left: 3px;
-    outline-width: 0;
-  }
-  .takeoff-button:hover {  
-    background-color: #E2E2E7;
-  }
-  .takeoff-button:focus {  
-    background-color:#CBCDD6;
-  }
-  .grouping-button {
-    cursor: pointer;
-    font:caption;
-    outline-width: 0;
-  }
-  .grouping-button:hover {  
-    background-color: #E2E2E7;
-  }
-  .grouping-button:focus {  
-    background-color:#CBCDD6;
-  }
+  height: 29px;
+  width: 29px;
+  cursor: pointer;
+  font: caption;
+  padding-left: 3px;
+  outline-width: 0;
+}
+.takeoff-button:hover {
+  background-color: #e2e2e7;
+}
+.takeoff-button:focus {
+  background-color: #cbcdd6;
+}
+.grouping-button {
+  cursor: pointer;
+  font: caption;
+  outline-width: 0;
+}
+.grouping-button:hover {
+  background-color: #e2e2e7;
+}
+.grouping-button:focus {
+  background-color: #cbcdd6;
+}

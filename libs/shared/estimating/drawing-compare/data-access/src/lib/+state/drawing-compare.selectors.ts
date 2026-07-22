@@ -8,11 +8,6 @@ export const getShowNewVersionOverlay = createSelector(
   (state: DrawingCompareState) => state.showNewVersionOverlay
 );
 
-export const getShowNewVersionToast = createSelector(
-  getDrawingCompareState,
-  (state: DrawingCompareState) => state.showNewVersionToast
-);
-
 export const getDrawingCompareMode = createSelector(
   getDrawingCompareState,
   (state: DrawingCompareState) => state.drawingCompareMode
@@ -46,4 +41,14 @@ export const getIsAutoAlignComplete = createSelector(
 export const getIsDrawingAlignError = createSelector(
   getDrawingCompareState,
   (state: DrawingCompareState) => state.isDrawingAlignError
+);
+
+export const getDrawingComparePanelVisible = createSelector(
+  getDrawingCompareState,
+  (state: DrawingCompareState) => state.drawingComparePanelVisible
+);
+
+export const getActiveOverlay = createSelector(
+  getDrawingCompareState,
+  (state: DrawingCompareState) => state.activeOverlay
 );

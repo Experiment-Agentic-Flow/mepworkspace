@@ -1,4 +1,4 @@
-@import "../../../modus-colors";
+@import '../../../modus-colors';
 
 .ter-navbar {
   z-index: 900;
@@ -58,7 +58,7 @@
 .ter-navbar__universal-header .trimble-login {
   display: inline-flex;
   align-items: center;
-  font-size: type-scale("micro");
+  font-size: type-scale('micro');
 }
 
 #Layer_1 {
@@ -129,7 +129,8 @@ $yellow: #ffbe00;
 }
 
 .ter-navbar__nav {
-  box-shadow: 0 4px 12px 0 rgba(54, 53, 69, 0.1),
+  box-shadow:
+    0 4px 12px 0 rgba(54, 53, 69, 0.1),
     0 12px 16px 4px rgba(54, 53, 69, 0.05);
   position: absolute;
   top: calc(72px + 32px);
@@ -210,8 +211,7 @@ $yellow: #ffbe00;
 }
 
 .ter-navbar__menu-item.is-open > a:not(.ter-button).ter-dropdown__toggle:after,
-.ter-navbar__menu-item.is-open
-  > a:not(.ter-button).ter-mega-menu__trigger:after {
+.ter-navbar__menu-item.is-open > a:not(.ter-button).ter-mega-menu__trigger:after {
   color: #262533;
 }
 

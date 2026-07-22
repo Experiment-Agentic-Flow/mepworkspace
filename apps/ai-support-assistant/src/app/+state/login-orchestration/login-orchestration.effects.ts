@@ -17,7 +17,7 @@ export class LoginOrchestrationEffects {
     private readonly actions$: Actions,
     private readonly router: Router,
     private readonly tokenParserService: TokenParserService,
-    private readonly authenticateFacade: MepAuthenticateFacade,
+    private readonly authenticateFacade: MepAuthenticateFacade
   ) {}
 
   setToken$ = createEffect(

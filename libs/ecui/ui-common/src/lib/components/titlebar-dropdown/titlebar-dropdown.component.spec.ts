@@ -25,15 +25,12 @@ describe(TitleBarDropdownComponent.name, () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
-        UiCommonModule
+        UiCommonModule,
       ],
-      providers: [
-        provideZoneChangeDetection()
-      ]
-    })
-      .compileComponents();
+      providers: [provideZoneChangeDetection()],
+    }).compileComponents();
   }));
 
   beforeEach(() => {
@@ -44,7 +41,8 @@ describe(TitleBarDropdownComponent.name, () => {
   });
 
   describe('component creation', () => {
-    it('should create', () => { // COVERAGE_ONLY
+    it('should create', () => {
+      // COVERAGE_ONLY
       expect(component).toBeTruthy();
     });
   });
@@ -163,7 +161,7 @@ describe(TitleBarDropdownComponent.name, () => {
       component.onFocusOut({
         preventDefault: () => {},
         stopPropagation: () => {},
-        relatedTarget: divElem as EventTarget
+        relatedTarget: divElem as EventTarget,
       } as FocusEvent);
 
       expect(component.focused).toBeTruthy();
@@ -181,7 +179,7 @@ describe(TitleBarDropdownComponent.name, () => {
       component.onFocusOut({
         preventDefault: () => {},
         stopPropagation: () => {},
-        relatedTarget: outsideElem as EventTarget
+        relatedTarget: outsideElem as EventTarget,
       } as FocusEvent);
 
       expect(component.focused).toBeFalsy();
@@ -195,7 +193,7 @@ describe(TitleBarDropdownComponent.name, () => {
       const route = jest.spyOn(router, 'navigate');
       component.selectedItem = {
         id: '1',
-        name: 'est'
+        name: 'est',
       };
 
       component.navigateBack();

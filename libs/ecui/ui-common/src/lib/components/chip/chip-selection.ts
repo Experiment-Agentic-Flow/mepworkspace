@@ -16,14 +16,14 @@ export class ChipSelectionLogic {
     const selection = new ChipSelection();
 
     if (!this.multiple) {
-      const current = items.find(i => i.isSelected);
+      const current = items.find((i) => i.isSelected);
       if (current && current.id !== chipId) {
         current.deselect();
         selection.addedToDeselected = [current.id];
       }
 
       if (!current || current.id !== chipId) {
-        const item = items.mustFind(i => i.id === chipId);
+        const item = items.mustFind((i) => i.id === chipId);
         item.select();
         selection.addedToSelected = [item.id];
       }
@@ -32,7 +32,7 @@ export class ChipSelectionLogic {
 
     let item: ChipItem;
     if (!shiftKey) {
-      item = items.mustFind(i => i.id === chipId);
+      item = items.mustFind((i) => i.id === chipId);
       if (item.isSelected) {
         item.deselect();
         selection.addedToDeselected = [item.id];
@@ -44,7 +44,7 @@ export class ChipSelectionLogic {
       selection.selected = [];
       selection.deselected = [];
 
-      items.forEach(i => {
+      items.forEach((i) => {
         if (i.isSelected) {
           selection.selected.push(i.id);
         } else {
@@ -63,7 +63,7 @@ export class ChipSelectionLogic {
       }
     }
 
-    item = items.mustFind(i => i.id === chipId);
+    item = items.mustFind((i) => i.id === chipId);
     if (first === -1) {
       item.select();
       selection.selected = [item.id];
@@ -85,7 +85,7 @@ export class ChipSelectionLogic {
     selection.selected = [];
     selection.deselected = [];
 
-    items.forEach(i => {
+    items.forEach((i) => {
       if (i.isSelected) {
         selection.selected.push(i.id);
       } else {

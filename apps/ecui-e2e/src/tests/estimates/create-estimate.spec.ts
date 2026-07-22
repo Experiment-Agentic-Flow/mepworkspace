@@ -5,32 +5,26 @@
 // spec: specs/estimates/create-estimate.md
 // seed: src/tests/estimates/create-estimate.seed.spec.ts
 
-import { test, expect } from "../../fixtures/index";
-import { EstimatesPage } from "../../pages/estimates.page";
-import { CreateEstimateDialog, EstimateSpreadsheetPage } from "../../pages/estimate-spreadsheet.page";
-import { CREATE_ESTIMATE_DATA as data } from "../data/create-estimate.data";
-import { extractDisplayName } from "../../auth/token-helper";
-import { AUTH_FILE } from "../../auth/constants";
-import {
-  registerPendingEstimateCleanup,
-  clearPendingEstimateCleanup,
-} from "../../utils/save-runtime-ids";
-
+import { test, expect } from '../../fixtures/index';
+import { EstimatesPage } from '../../pages/estimates.page';
+import { CreateEstimateDialog, EstimateSpreadsheetPage } from '../../pages/estimate-spreadsheet.page';
+import { CREATE_ESTIMATE_DATA as data } from '../data/create-estimate.data';
+import { registerPendingEstimateCleanup, clearPendingEstimateCleanup } from '../../utils/save-runtime-ids';
 
 test.setTimeout(120_000);
 
-test.describe("Create Estimate", () => {
-  test.describe.configure({ mode: "serial" });
+test.describe('Create Estimate', () => {
+  test.describe.configure({ mode: 'serial' });
 
   let estimateName: string;
   let estimateId: string | null = null;
-  let ownerName: string;
+  let ownerEmail: string;
   let createdAt: Date;
 
   test.beforeEach(() => {
     estimateName = EstimatesPage.generateUniqueName();
     estimateId = null;
-    ownerName = "";
+    ownerEmail = '';
   });
 
   test.afterEach(async ({ estimatesApi }) => {
@@ -40,7 +34,7 @@ test.describe("Create Estimate", () => {
         await estimatesApi.deleteEstimate(estimateId);
         clearPendingEstimateCleanup(estimateId);
       } catch (e) {
-        const safeId = estimateId.replace(/[^a-f0-9-]/g, "");
+        const safeId = estimateId.replace(/[^a-f0-9-]/g, '');
         const msg = `[afterEach] Failed to delete estimate "${safeId}": ${e instanceof Error ? e.message : String(e)}`;
         console.error(msg);
         expect.soft(false, msg).toBe(true);
@@ -48,19 +42,12 @@ test.describe("Create Estimate", () => {
     }
   });
 
-  test("Create Estimate and verify details on spreadsheet page and estimates grid", async ({
-    page,
-  }) => {
+  test('Create Estimate and verify details on spreadsheet page and estimates grid', async ({ page, getLogin }) => {
     const estimatesPage = new EstimatesPage(page);
     const createDialog = new CreateEstimateDialog(page);
     const spreadsheetPage = new EstimateSpreadsheetPage(page);
 
-    // Extract the display name from the cached auth token for owner assertion.
-    try {
-      ownerName = extractDisplayName(AUTH_FILE);
-    } catch {
-      ownerName = "";
-    }
+    ownerEmail = getLogin('ProjectOwner').userName;
 
     // 1. Navigate to /estimates and wait for the estimates grid to fully render
     await estimatesPage.goto();
@@ -84,12 +71,12 @@ test.describe("Create Estimate", () => {
 
     // Wait for navigation to the new estimate's spreadsheet page (URL contains a UUID)
     await page.waitForURL(
-      (url) => url.pathname.includes("/estimates/") && url.pathname.split("/estimates/")[1]?.length >= 36,
+      (url) => url.pathname.includes('/estimates/') && url.pathname.split('/estimates/')[1]?.length >= 36,
       { timeout: 30_000 }
     );
 
-    estimateId = new URL(page.url()).pathname.split("/estimates/")[1]?.split("/")[0] ?? null;
-    expect(estimateId, "Expected a valid UUID estimate ID in the URL").toBeTruthy();
+    estimateId = new URL(page.url()).pathname.split('/estimates/')[1]?.split('/')[0] ?? null;
+    expect(estimateId, 'Expected a valid UUID estimate ID in the URL').toBeTruthy();
 
     // 7. Wait for the spreadsheet page to fully load
     await spreadsheetPage.waitForLoad();
@@ -117,13 +104,13 @@ test.describe("Create Estimate", () => {
     const estimateRow = estimatesPage.estimateRow(estimateName);
 
     // 15. Assert: Owner column shows the logged-in user's identity
-    if (ownerName) {
-      const ownerPartial = ownerName.split("@")[0] || ownerName;
-      await expect(estimateRow.getByText(new RegExp(ownerPartial, "i"))).toBeVisible();
+    if (ownerEmail) {
+      const ownerPartial = ownerEmail.split('@')[0] || ownerEmail;
+      await expect(estimateRow.getByText(new RegExp(ownerPartial, 'i'))).toBeVisible();
     }
 
     // 16. Assert: Last Modified column shows today's date (format: "Jun 5, 2026, HH:MM AM")
-    const shortMonth = createdAt.toLocaleDateString("en-US", { month: "short" });
+    const shortMonth = createdAt.toLocaleDateString('en-US', { month: 'short' });
     const shortYear = String(createdAt.getFullYear());
     await expect(estimateRow.getByText(new RegExp(`${shortMonth}.*${shortYear}`))).toBeVisible();
   });

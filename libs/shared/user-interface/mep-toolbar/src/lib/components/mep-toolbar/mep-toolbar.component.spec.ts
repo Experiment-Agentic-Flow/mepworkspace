@@ -15,9 +15,7 @@ describe('MepToolbarComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [MepToolbarComponent, MockComponent(ToolbarTemplatesComponent), MockComponent(DxToolbarComponent)],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 

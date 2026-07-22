@@ -3,7 +3,7 @@ import { TRANSLOCO_SCOPE, TranslocoDirective } from '@jsverse/transloco';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { DxToolbarModule } from 'devextreme-angular';
 import { take } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { ItemLibraryToolbarOptions } from '../../models/item-library-toolbar-options';
 import { featureScopeFactory } from '../../transloco.scope';
 
@@ -26,8 +26,8 @@ export class ItemLibraryToolbarComponent {
   activeToolbarItem: ItemLibraryToolbarOptions = ItemLibraryToolbarOptions.TrimbleLibrary;
   isUkLicense = false;
 
-  constructor(private stateService: StateService) {
-    this.stateService.isUkLicenseFlag$.pipe(take(1)).subscribe((isUkLicense) => {
+  constructor(private featureFlagsApi: FeatureFlagsApi) {
+    this.featureFlagsApi.isUkLicenseFlag$.pipe(take(1)).subscribe((isUkLicense) => {
       this.isUkLicense = isUkLicense;
     });
   }

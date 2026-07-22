@@ -8,7 +8,7 @@ export class MockTabManager {
   private _role: TabRole | null = null;
   public otherTabs = signal<TabInfo[]>([]);
 
-  constructor() { }
+  constructor() {}
 
   // Compatibility with the TabManager API used by MultiWindowManager
   public setTabProperties(estimateId: string | null, role: TabRole | null): void {
@@ -22,6 +22,6 @@ export class MockTabManager {
 
   // Test helper methods
   public setMockWindows(windows: TabInfo[]): void {
-    this.otherTabs.set(windows.filter(w => w.id !== this.id));
+    this.otherTabs.set(windows.filter((w) => w.id !== this.id));
   }
 }

@@ -9,7 +9,10 @@ import { CallsService } from '../../../../../utils/src/lib/backend-calls/calls-b
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
 import { Observable, of } from 'rxjs';
 import { ConfigurationLocationState } from './configuration-location-reducer';
-import { ConfigurationLocationPath, ConfigurationLocationReturnCodes } from '../../models/configuration-location-return-codes';
+import {
+  ConfigurationLocationPath,
+  ConfigurationLocationReturnCodes,
+} from '../../models/configuration-location-return-codes';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { selectFolderPath } from './configuration-location-selector';
 import { SystemStateManager } from '../../../../../utils/src/lib/system-state-manager.service';
@@ -21,7 +24,7 @@ describe('ConfigurationLocationFacade', () => {
   let backendCallsService = <CallsService>(<unknown>{
     messageHandler: {
       sendRequestAsync: jest.fn(),
-    }
+    },
   });
   const localStorage = <LocalStorageService>{};
   let facade: ConfigurationLocationFacade;
@@ -45,8 +48,8 @@ describe('ConfigurationLocationFacade', () => {
         ConfigurationLocationFacade,
         provideMockActions(() => actions$),
         { provide: CallsService, useValue: backendCallsService },
-        { provide: LocalStorageService, useValue: localStorage},
-        { provide: SystemStateManager, useValue: {getDockedModeState : jest.fn()}},
+        { provide: LocalStorageService, useValue: localStorage },
+        { provide: SystemStateManager, useValue: { getDockedModeState: jest.fn() } },
         provideMockStore({ initialState }),
       ],
     });
@@ -89,24 +92,24 @@ describe('ConfigurationLocationFacade', () => {
     expect(spy).toHaveBeenCalled();
   });
 
-  it('getFolderPath should return a ConfigurationLocationPath', done => {
+  it('getFolderPath should return a ConfigurationLocationPath', (done) => {
     const mockConfigurationLocationPath: ConfigurationLocationPath = {
       path: 'test/path',
-      isLinkedProject: true
+      isLinkedProject: true,
     };
 
     jest.spyOn(backendCallsService.messageHandler, 'sendRequestAsync').mockResolvedValue(mockConfigurationLocationPath);
 
     facade.getFolderPath().subscribe({
-      next: path => {
+      next: (path) => {
         expect(path).toEqual(mockConfigurationLocationPath);
         done();
       },
-      error: done.fail
+      error: done.fail,
     });
   });
 
-  it('should call sendRequestAsync with "GetLastSavedConfigurationLocation" and return the result', done => {
+  it('should call sendRequestAsync with "GetLastSavedConfigurationLocation" and return the result', (done) => {
     const expectedResponse = 'test/path';
     const spy = jest.spyOn(backendCallsService.messageHandler, 'sendRequestAsync').mockResolvedValue(expectedResponse);
 
@@ -116,11 +119,11 @@ describe('ConfigurationLocationFacade', () => {
         expect(spy).toHaveBeenCalledWith(GlobalConstants.RevertConfigurationLocation);
         done();
       },
-      error: done.fail
+      error: done.fail,
     });
   });
 
-  it('should call sendRequestAsync with "OnApplyConfigurationLocation" and the correct parameters', done => {
+  it('should call sendRequestAsync with "OnApplyConfigurationLocation" and the correct parameters', (done) => {
     const newFolderPath = 'new/test/path';
     const isTetherConfiguration = true;
     const expectedResponse = { success: true };
@@ -129,14 +132,17 @@ describe('ConfigurationLocationFacade', () => {
     facade.applyNewConfigurationLocation(newFolderPath, isTetherConfiguration).subscribe({
       next: (response) => {
         expect(response).toEqual(expectedResponse);
-        expect(spy).toHaveBeenCalledWith(GlobalConstants.ApplyConfigurationLocationPath, [newFolderPath, isTetherConfiguration]);
+        expect(spy).toHaveBeenCalledWith(GlobalConstants.ApplyConfigurationLocationPath, [
+          newFolderPath,
+          isTetherConfiguration,
+        ]);
         done();
       },
-      error: done.fail
+      error: done.fail,
     });
   });
 
-  it('should call sendRequestAsync with "SetTetheredConfigurationLocation" and the correct path', done => {
+  it('should call sendRequestAsync with "SetTetheredConfigurationLocation" and the correct path', (done) => {
     const path = 'test/config/path';
     const spy = jest.spyOn(backendCallsService.messageHandler, 'sendRequestAsync').mockResolvedValue(undefined);
 
@@ -145,7 +151,7 @@ describe('ConfigurationLocationFacade', () => {
         expect(spy).toHaveBeenCalledWith(GlobalConstants.SetTetherConfigurationLocationPath, [path]);
         done();
       },
-      error: done.fail
+      error: done.fail,
     });
   });
 

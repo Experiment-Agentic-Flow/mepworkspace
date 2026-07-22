@@ -3,6 +3,6 @@
  */
 
 export class ColorVm {
-    name: string;
-    color: string;
+  name: string;
+  color: string;
 }

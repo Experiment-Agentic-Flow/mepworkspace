@@ -50,9 +50,9 @@ describe('SubgroupfooterComponent', () => {
       ],
       declarations: [SubgroupfooterComponent],
       providers: [
-        { provide: FeatureFlagsApi, useValue: featureFlagsApi }, 
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         provideTranslocoLocale(),
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 

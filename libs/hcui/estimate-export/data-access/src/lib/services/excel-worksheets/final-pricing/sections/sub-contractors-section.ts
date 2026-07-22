@@ -9,7 +9,10 @@ import { CellFormat } from '../../../../models/cell-format.enum';
 
 @Injectable()
 export class SubContractorsSection {
-  constructor(private translocoService: TranslocoService, private translocoLocaleService: TranslocoLocaleService) {}
+  constructor(
+    private translocoService: TranslocoService,
+    private translocoLocaleService: TranslocoLocaleService
+  ) {}
 
   getData(closeoutState: CloseoutState, estimate: Estimate) {
     const finalPricingState: FinalPricingPayloadModel = closeoutState.finalPricing;
@@ -23,11 +26,11 @@ export class SubContractorsSection {
         // The percent tax, overhead and markup are stored divided by 100, so 10% tax would be 1.10
         // The subcon total is calculated as 3 compounding percentages like this:
         // total = subcon.lumpSum * (1 + group.tax) * (1 + group.overhead) * (1 + group.markup);
-        const total = group.total; 
+        const total = group.total;
         const childRow = {
           cellValue: total,
           translatedHeader: group.name,
-          cellFormat: CellFormat.TwoDecimalsWithComma
+          cellFormat: CellFormat.TwoDecimalsWithComma,
         };
         childRows.push(childRow);
       }
@@ -39,7 +42,7 @@ export class SubContractorsSection {
       subContractors: {
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.subContractors'),
         childRows: childRows,
-        deleteRow: deleteMe
+        deleteRow: deleteMe,
       },
       subContractors_total: {
         cellValue: finalPricingState.subContractorsPricing.total,
@@ -47,7 +50,7 @@ export class SubContractorsSection {
           this.translocoService.translate('estimateExport.finalPricing.total') +
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
         deleteRow: deleteMe,
-        cellFormat: CellFormat.TwoDecimalsWithComma
+        cellFormat: CellFormat.TwoDecimalsWithComma,
       },
       subContractors_subtotal: {
         cellValue: finalPricingState.subContractorsPricing.subtotal,
@@ -55,7 +58,7 @@ export class SubContractorsSection {
           this.translocoService.translate('estimateExport.finalPricing.subtotal') +
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
         deleteRow: deleteMe,
-        cellFormat: CellFormat.TwoDecimalsWithComma
+        cellFormat: CellFormat.TwoDecimalsWithComma,
       },
       subContractors_adjustment: {
         cellValue: this.translocoLocaleService.localizeNumber(
@@ -65,7 +68,7 @@ export class SubContractorsSection {
           { minimumFractionDigits: 0, maximumFractionDigits: 2 }
         ),
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.adjustment') + ' (%):',
-        deleteRow: deleteMe
+        deleteRow: deleteMe,
       },
     } as FinalPricingSheetTemplate;
 

@@ -11,7 +11,7 @@ import { ReplaySubject } from 'rxjs';
 
 @Component({
   template: '',
-  standalone: false
+  standalone: false,
 })
 class FakeComponent {}
 
@@ -28,13 +28,15 @@ describe('AccessDeniedComponent', () => {
     jest.spyOn(activatedRoute, 'paramMap', 'get').mockReturnValue(activatedRoute_paramMap);
 
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule.withRoutes(routes), TranslocoTestingModule.forRoot({
+      imports: [
+        RouterTestingModule.withRoutes(routes),
+        TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
-        })
+          },
+        }),
       ],
       declarations: [AccessDeniedComponent, FakeComponent],
       providers: [
@@ -43,7 +45,7 @@ describe('AccessDeniedComponent', () => {
           provide: ActivatedRoute,
           useValue: activatedRoute,
         },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   }));
@@ -75,7 +77,7 @@ describe('AccessDeniedComponent', () => {
     } as Partial<ParamMap> as ParamMap);
 
     initComponent();
-    
+
     expect(subject.translocoScopeName).toEqual('translocoScopeName');
   });
 });

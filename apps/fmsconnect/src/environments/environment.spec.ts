@@ -31,14 +31,13 @@ describe('Environment File Validations', () => {
   [
     { name: 'default', file: defaults },
     { name: 'dev', file: dev },
-    { name: 'stage', file: stg }
+    { name: 'stage', file: stg },
   ].forEach((testCase) => {
     it(`${testCase.name} environment file should contain valid values for all fields in the environment interface`, () => {
       const result = validateKeys(testCase.file);
       if (result !== '') {
         fail(result);
       } // using fail() to show custom error message
-      
     });
   });
 });

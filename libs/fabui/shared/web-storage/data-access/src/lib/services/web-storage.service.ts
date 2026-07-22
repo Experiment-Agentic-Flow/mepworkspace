@@ -12,7 +12,10 @@ export class WebStorageService {
   private readonly scopeContexts: WebStorageContext<unknown>[] | null = inject(WEB_STORAGE_SCOPE, { optional: true });
   private static readonly MAX_VALUE_CHARS = 50_000;
 
-  private readonly contextSignals = new Map<string, { sig: WritableSignal<unknown>; context: WebStorageContext<unknown> }>();
+  private readonly contextSignals = new Map<
+    string,
+    { sig: WritableSignal<unknown>; context: WebStorageContext<unknown> }
+  >();
   private readonly destroyRef: DestroyRef = inject(DestroyRef);
 
   constructor() {

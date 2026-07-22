@@ -4,13 +4,10 @@ import { Component, OnInit } from '@angular/core';
   selector: 'mep-manage-extended-wbs-cell-template',
   templateUrl: './manage-extended-wbs-cell-template.component.html',
   styleUrls: ['./manage-extended-wbs-cell-template.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class ManageExtendedWbsCellTemplateComponent implements OnInit {
+  constructor() {}
 
-  constructor() { }
-
-  ngOnInit(): void {
-  }
-
+  ngOnInit(): void {}
 }

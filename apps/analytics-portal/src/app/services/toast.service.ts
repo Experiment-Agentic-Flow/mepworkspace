@@ -2,11 +2,10 @@ import { Injectable } from '@angular/core';
 import { HotToastService } from '@ngneat/hot-toast';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class ToastService {
-
-  constructor(public hotToastService: HotToastService) { }
+  constructor(public hotToastService: HotToastService) {}
 
   public success(message: string) {
     this.hotToastService.success(message, {
@@ -16,9 +15,9 @@ export class ToastService {
         secondary: '#FFFAEE',
       },
       style: {
-        color: '#4A821F'
+        color: '#4A821F',
       },
-      duration: 7000
+      duration: 7000,
     });
   }
 
@@ -30,9 +29,9 @@ export class ToastService {
         secondary: '#FFFAEE',
       },
       style: {
-        color: '#C81922'
+        color: '#C81922',
       },
-      autoClose: autoClose
+      autoClose: autoClose,
     });
   }
 }

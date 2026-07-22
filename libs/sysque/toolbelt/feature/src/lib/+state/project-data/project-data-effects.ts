@@ -23,7 +23,10 @@ import { ProjectDataParamInfo } from '../../models/add-project-data-params-info'
 
 @Injectable()
 export class ProjectDataEffects {
-  constructor(private readonly actions$: Actions, private projectService: ProjectDataService) {}
+  constructor(
+    private readonly actions$: Actions,
+    private projectService: ProjectDataService
+  ) {}
 
   getParamCategory$ = createEffect(() => {
     return this.actions$.pipe(

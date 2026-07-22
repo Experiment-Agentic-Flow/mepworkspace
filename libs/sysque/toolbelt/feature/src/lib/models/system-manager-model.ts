@@ -3,9 +3,9 @@
  */
 
 export class SystemManagerInfo {
-    importButton! : string;
-    columnsName! : string[];
-    addButton! : string;
-    exportButton! : string;
-    cancelRequestButton! : string;
+  importButton!: string;
+  columnsName!: string[];
+  addButton!: string;
+  exportButton!: string;
+  cancelRequestButton!: string;
 }

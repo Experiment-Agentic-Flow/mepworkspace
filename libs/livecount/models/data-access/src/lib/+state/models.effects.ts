@@ -3,26 +3,15 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import * as ModelsActions from './models.actions';
 import { ModelsService } from '../services/models.service';
 import { catchError, concatMap, delay, filter, map, mergeMap, switchMap } from 'rxjs/operators';
-import { concat, forkJoin, from, merge, Observable, of } from 'rxjs';
-import { AddModelDetails, AddModelVersionDetails, ConnectFileVersion, Model3D } from '@hcworkspace/livecount/models/model';
+import { concat, forkJoin, from, Observable, of } from 'rxjs';
+import {
+  AddModelDetails,
+  AddModelVersionDetails,
+  ConnectFileVersion,
+  Model3D,
+} from '@hcworkspace/livecount/models/model';
 import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import {
-  createSignalRHub,
-  signalrHubUnstarted,
-  startSignalRHub,
-  stopSignalRHub,
-  switchMapHubToAction,
-} from 'ngrx-signalr-core';
-import { DeleteModelsStatus } from '../models/delete-models-status.model';
-
-export const ngrxSignalr = {
-  switchMapHubToAction,
-  startSignalRHub,
-  createSignalRHub,
-  stopSignalRHub,
-  signalrHubUnstarted,
-};
 
 @Injectable()
 export class ModelsEffects {
@@ -58,10 +47,7 @@ export class ModelsEffects {
             }
 
             if (!models.length) {
-              return concat(
-                modelsLoadedAction,
-                of(ModelsActions.checkVersionAvailability({ fileVersions: [] }))
-              );
+              return concat(modelsLoadedAction, of(ModelsActions.checkVersionAvailability({ fileVersions: [] })));
             }
 
             const checks$ = models.map((model) => {
@@ -80,9 +66,7 @@ export class ModelsEffects {
             return concat(
               modelsLoadedAction,
               forkJoin(checks$).pipe(
-                map((results) =>
-                  results.filter((r) => r != null && r.tcVersions.length > 1)
-                ),
+                map((results) => results.filter((r) => r != null && r.tcVersions.length > 1)),
                 map((fileVersions) => ModelsActions.checkVersionAvailability({ fileVersions }))
               )
             );
@@ -97,58 +81,12 @@ export class ModelsEffects {
     this.actions$.pipe(
       ofType(ModelsActions.deleteModels),
       switchMap((_action) => {
-        return this.modelsService
-          .deleteModels(this.estimatesApi.selectedEstimateId(), _action.modelIds)
-          .pipe(
-            map(() => ({ type: 'NO_ACTION' })),
-            catchError((error) => {
-              return of(ModelsActions.deleteModelsFailure({ error }));
-            })
-          );
-      })
-    )
-  );
-
-  createDeleteModelsConnection$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(ModelsActions.createDeleteModelsSignalRConnection),
-      switchMap(() => {
-        const hub = {
-          ...this.modelsService.getDeleteModelsHub(),
-          automaticReconnect: true,
-        };
-        return of(ngrxSignalr.createSignalRHub(hub));
-      })
-    )
-  );
-
-  disconnectDeleteModels$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(ModelsActions.disconnectDeleteModelsSignalR),
-      switchMap(() => {
-        return of(ngrxSignalr.stopSignalRHub(this.modelsService.getDeleteModelsHub()));
-      })
-    )
-  );
-
-  listenToDeleteModelsEvents$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(ngrxSignalr.signalrHubUnstarted),
-      filter((action) => action.hubName === this.modelsService.getDeleteModelsHub().hubName),
-      ngrxSignalr.switchMapHubToAction(({ hub }) => {
-        const onDeleteModelsSuccess$ = hub.on(DeleteModelsStatus.DeleteModelsSuccess).pipe(
-          map((value: string[]) => {
-            return ModelsActions.deleteModelsSuccess({ modelIds: value });
+        return this.modelsService.deleteModels(this.estimatesApi.selectedEstimateId(), _action.modelIds).pipe(
+          map(() => ({ type: 'NO_ACTION' })),
+          catchError((error) => {
+            return of(ModelsActions.deleteModelsFailure({ error }));
           })
         );
-
-        const onDeleteModelsFailure$ = hub.on(DeleteModelsStatus.DeleteModelsFailure).pipe(
-          map((error: string) => {
-            return ModelsActions.deleteModelsFailure({ error });
-          })
-        );
-
-        return merge(onDeleteModelsSuccess$, onDeleteModelsFailure$, of(ngrxSignalr.startSignalRHub(hub)));
       })
     )
   );

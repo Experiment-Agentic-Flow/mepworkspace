@@ -2,7 +2,17 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { ChangeDetectorRef, Component, EventEmitter, Inject, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import {
+  ChangeDetectorRef,
+  Component,
+  EventEmitter,
+  Inject,
+  Input,
+  OnDestroy,
+  OnInit,
+  Output,
+  ViewChild,
+} from '@angular/core';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
@@ -22,7 +32,7 @@ import { IFamilyInformationItem } from '../add-family-information/add-family-inf
   selector: 'sysque-manage-mode',
   templateUrl: './manage-mode.component.html',
   styleUrls: ['./manage-mode.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class ManageModeComponent implements OnInit, OnDestroy {
   @Output() notifyDoneClick: EventEmitter<void> = new EventEmitter();
@@ -38,7 +48,7 @@ export class ManageModeComponent implements OnInit, OnDestroy {
   public showAlert = false;
   public replaceAll = false;
   public showDialog = false;
-  public alertStatus = AlertStatus.Warning; 
+  public alertStatus = AlertStatus.Warning;
   public pasteItemInfoList: PastedItemsInfo[] = [];
   public duplicateItemList: PastedItemsInfo[];
   public duplicateListIndex = 0;
@@ -49,7 +59,7 @@ export class ManageModeComponent implements OnInit, OnDestroy {
   public popUpMsgContent: string;
   public popUpMsgTitle: string;
   public isCopyCategory = false;
-  public showHangerAlert = false; 
+  public showHangerAlert = false;
   public needToExecuteHangerCopyCategory = false;
   public copiedItemList: PastedItemsInfo[] = [];
   public copiedItemInfo: PastedItemsInfo = new PastedItemsInfo();
@@ -61,11 +71,12 @@ export class ManageModeComponent implements OnInit, OnDestroy {
       isDismissable: true,
     };
   }
-  
+
   @ViewChild(ManageModeDestPanelFrameComponent) child: ManageModeDestPanelFrameComponent;
 
   constructor(
-    @Inject(MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN) private facade: IManageModePanelFrameFacade, private cdr: ChangeDetectorRef,
+    @Inject(MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN) private facade: IManageModePanelFrameFacade,
+    private cdr: ChangeDetectorRef,
     public copyPasteService: SysQueCopyPasteService
   ) {}
 
@@ -310,10 +321,10 @@ export class ManageModeComponent implements OnInit, OnDestroy {
     hangerItemList.forEach((item) => {
       item.isFromDuplicate = false;
       item.familyCategoryName = 'Pipe Accessories';
-      item.parameters= undefined;
+      item.parameters = undefined;
       item.pushParameters = '';
-    });  
-   
+    });
+
     // Open hanger specification for the first item
     if (hangerItemList.length > 0) {
       this.openHangerSpecification(hangerItemList[0]);
@@ -355,5 +366,5 @@ export class ManageModeComponent implements OnInit, OnDestroy {
       )[0]?.isCustomContent;
       this.copiedItemList.push(this.copiedItemInfo);
     });
-  } 
-}  
+  }
+}

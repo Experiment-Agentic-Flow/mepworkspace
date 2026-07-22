@@ -25,9 +25,11 @@ export class EcuiSharedEstimatesStateService extends StateService {
   ) {
     super();
     this.userSettings$ = this.sharedUserCompanySettingsApi.userCompanySettings$;
-    this.estimatesFacade.selectedEstimateMeasurementSystem$.pipe(takeUntilDestroyed()).subscribe((measurementSystem) => {
-      this.isMetricAnnotations = measurementSystem === MeasurementSystem.MetricScale;
-    });
+    this.estimatesFacade.selectedEstimateMeasurementSystem$
+      .pipe(takeUntilDestroyed())
+      .subscribe((measurementSystem) => {
+        this.isMetricAnnotations = measurementSystem === MeasurementSystem.MetricScale;
+      });
   }
 
   public saveUserSettings(settings) {
@@ -47,14 +49,14 @@ export class EcuiSharedEstimatesStateService extends StateService {
   }
 
   public getDrawingAreaUnit(): string {
-    return this.isMetricAnnotations ? "m2" : "sqft"; // this will do for now
+    return this.isMetricAnnotations ? 'm2' : 'sqft'; // this will do for now
   }
 
   public getDrawingLengthUnit(): string {
-    return this.isMetricAnnotations ? "m" : "ft"; // this will do for now
+    return this.isMetricAnnotations ? 'm' : 'ft'; // this will do for now
   }
 
   public getDrawingCountUnit(): string {
-    return "each";
+    return 'each';
   }
 }

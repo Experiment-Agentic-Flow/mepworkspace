@@ -5,7 +5,7 @@ export const ASSEMBLIES_FEATURE_KEY = 'assemblies';
 export interface AssembliesState {
   selectedId?: string | number; // which Assemblies record has been selected
   loaded: boolean; // has the Assemblies list been loaded
-  error?: string | null | any ; // last none error (if any)
+  error?: string | null | any; // last none error (if any)
   assemblies: AssemblyDto[];
   assembliesByLibraryId: AssemblyDto[];
   createdAssembly: AssemblyDto;
@@ -17,10 +17,10 @@ export interface AssembliesState {
   uploadImage: string;
   deleteImage: boolean;
   downloadImage: ArrayBuffer;
-  uploadImageError?: any,
-  deleteImageError?: any,
-  downloadImageError?: any,
-  loadAssembliesError?: any
+  uploadImageError?: any;
+  deleteImageError?: any;
+  downloadImageError?: any;
+  loadAssembliesError?: any;
 }
 
 export interface AssembliesPartialState {

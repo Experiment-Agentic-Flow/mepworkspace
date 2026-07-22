@@ -1,5 +1,1 @@
 # ecui-utils-common-model
-
-
-
-

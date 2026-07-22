@@ -17,7 +17,7 @@ export class SharedAutocountFeatureStateService extends StateService {
   constructor(
     drawingsFacade: DrawingsFacade,
     estimatesFacade: EstimatesFacade,
-    private annotationsService: AnnotationsService,
+    private annotationsService: AnnotationsService
   ) {
     super();
 

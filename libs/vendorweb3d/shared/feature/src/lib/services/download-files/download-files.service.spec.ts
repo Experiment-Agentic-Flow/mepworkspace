@@ -27,7 +27,7 @@ describe('DownloadFilesService', () => {
     });
 
     it('should throw error if FileSystemWritableFileStream is not in window', async () => {
-      (window as any).showDirectoryPicker = () => { };
+      (window as any).showDirectoryPicker = () => {};
       delete (window as any).FileSystemWritableFileStream;
       try {
         await (service as any).openDirectoryPicker('test');
@@ -310,7 +310,7 @@ describe('DownloadFilesService', () => {
       const spy = jest.spyOn(service.downloading, 'next');
       service.downloadScreenState[DownloadScreenType.DownloadPopup] = {
         isDownloading: true,
-        files: [{} as any, {} as any, {} as any, {} as any, {} as any,],
+        files: [{} as any, {} as any, {} as any, {} as any, {} as any],
         processedFilesCount: 2,
         skipExistingFiles: false,
         replaceExistingFiles: false,
@@ -362,7 +362,6 @@ describe('DownloadFilesService', () => {
     });
   });
 
-
   describe('updateDownloadListFiles', () => {
     it('should call removeDownload for each fileId in successedDownloadedFilesIds', () => {
       const fileIds = ['file1', 'file2', 'file3'];
@@ -371,7 +370,7 @@ describe('DownloadFilesService', () => {
       service['updateDownloadListFiles'](fileIds);
 
       expect(removeDownloadSpy).toHaveBeenCalledTimes(fileIds.length);
-      fileIds.forEach(fileId => {
+      fileIds.forEach((fileId) => {
         expect(removeDownloadSpy).toHaveBeenCalledWith(fileId);
       });
     });
@@ -425,7 +424,6 @@ describe('DownloadFilesService', () => {
       expect(service.downloadScreenState[DownloadScreenType.DownloadPopup].skipExistingFiles).toBe(false);
     });
   });
-
 
   describe('showReplacePopup', () => {
     it('should resolve with response if popupResponse emits after delay', async () => {
@@ -648,44 +646,43 @@ describe('DownloadFilesService', () => {
               fileType: 'itm',
               applicationVersion: null,
               downloadUrl: 'http://file-url.com/file1',
-              image: 'http://file-url.com/image1'
+              image: 'http://file-url.com/image1',
             },
             {
               fileName: 'file2',
               fileType: 'rfa',
               applicationVersion: 2025,
               downloadUrl: 'http://file-url.com/file2',
-              image: 'http://file-url.com/image2'
-            }
+              image: 'http://file-url.com/image2',
+            },
           ],
-          path: ''
-        }
+          path: '',
+        },
       ];
     });
 
-    it('should build results array with correct paths and call checkExistingFiles, handleExistingFiles, and processFileDownloads',
-      async () => {
-        const spyCheckExistingFiles = jest.spyOn(service as any, 'checkExistingFiles').mockResolvedValue([
-          { fileName: 'file1', exists: false },
-          { fileName: 'file2', exists: true }
-        ]);
-        const spyHandleExistingFiles = jest.spyOn(service as any, 'handleExistingFiles').mockResolvedValue(undefined);
-        const spyProcessFileDownloads = jest.spyOn(service as any, 'processFileDownloads').mockResolvedValue(undefined);
+    it('should build results array with correct paths and call checkExistingFiles, handleExistingFiles, and processFileDownloads', async () => {
+      const spyCheckExistingFiles = jest.spyOn(service as any, 'checkExistingFiles').mockResolvedValue([
+        { fileName: 'file1', exists: false },
+        { fileName: 'file2', exists: true },
+      ]);
+      const spyHandleExistingFiles = jest.spyOn(service as any, 'handleExistingFiles').mockResolvedValue(undefined);
+      const spyProcessFileDownloads = jest.spyOn(service as any, 'processFileDownloads').mockResolvedValue(undefined);
 
-        await service['handleFileDownloads'](DownloadScreenType.DownloadPopup, files, directoryHandle, false);
+      await service['handleFileDownloads'](DownloadScreenType.DownloadPopup, files, directoryHandle, false);
 
-        expect(spyCheckExistingFiles).toHaveBeenCalledWith(directoryHandle, [
-          { path: 'advanced-path', fileName: 'file1', fileType: 'itm' },
-          { path: '.\\2025\\advanced-path', fileName: 'file2', fileType: 'rfa' }
-        ]);
-        expect(spyHandleExistingFiles).toHaveBeenCalledWith(DownloadScreenType.DownloadPopup, 1, 'file2');
-        expect(spyProcessFileDownloads).toHaveBeenCalled();
-      });
+      expect(spyCheckExistingFiles).toHaveBeenCalledWith(directoryHandle, [
+        { path: 'advanced-path', fileName: 'file1', fileType: 'itm' },
+        { path: '.\\2025\\advanced-path', fileName: 'file2', fileType: 'rfa' },
+      ]);
+      expect(spyHandleExistingFiles).toHaveBeenCalledWith(DownloadScreenType.DownloadPopup, 1, 'file2');
+      expect(spyProcessFileDownloads).toHaveBeenCalled();
+    });
 
     it('should use basic path if isBasicTreeStructure is true', async () => {
       jest.spyOn(service as any, 'checkExistingFiles').mockResolvedValue([
         { fileName: 'file1', exists: false },
-        { fileName: 'file2', exists: false }
+        { fileName: 'file2', exists: false },
       ]);
       jest.spyOn(service as any, 'handleExistingFiles').mockResolvedValue(undefined);
       jest.spyOn(service as any, 'processFileDownloads').mockResolvedValue(undefined);
@@ -695,7 +692,7 @@ describe('DownloadFilesService', () => {
       // The first path should be 'basic-path', the second should be '.\\2025\\basic-path'
       expect((service as any).checkExistingFiles).toHaveBeenCalledWith(directoryHandle, [
         { path: 'basic-path', fileName: 'file1', fileType: 'itm' },
-        { path: '.\\2025\\basic-path', fileName: 'file2', fileType: 'rfa' }
+        { path: '.\\2025\\basic-path', fileName: 'file2', fileType: 'rfa' },
       ]);
     });
 
@@ -713,26 +710,32 @@ describe('DownloadFilesService', () => {
 
     it('should propagate errors from checkExistingFiles', async () => {
       jest.spyOn(service as any, 'checkExistingFiles').mockRejectedValue(new Error('check error'));
-      await expect(service['handleFileDownloads'](DownloadScreenType.DownloadPopup, files, directoryHandle, false)).rejects.toThrow('check error');
+      await expect(
+        service['handleFileDownloads'](DownloadScreenType.DownloadPopup, files, directoryHandle, false)
+      ).rejects.toThrow('check error');
     });
 
     it('should propagate errors from handleExistingFiles', async () => {
       jest.spyOn(service as any, 'checkExistingFiles').mockResolvedValue([
         { fileName: 'file1', exists: false },
-        { fileName: 'file2', exists: true }
+        { fileName: 'file2', exists: true },
       ]);
       jest.spyOn(service as any, 'handleExistingFiles').mockRejectedValue(new Error('existing error'));
-      await expect(service['handleFileDownloads'](DownloadScreenType.DownloadPopup, files, directoryHandle, false)).rejects.toThrow('existing error');
+      await expect(
+        service['handleFileDownloads'](DownloadScreenType.DownloadPopup, files, directoryHandle, false)
+      ).rejects.toThrow('existing error');
     });
 
     it('should propagate errors from processFileDownloads', async () => {
       jest.spyOn(service as any, 'checkExistingFiles').mockResolvedValue([
         { fileName: 'file1', exists: false },
-        { fileName: 'file2', exists: true }
+        { fileName: 'file2', exists: true },
       ]);
       jest.spyOn(service as any, 'handleExistingFiles').mockResolvedValue(undefined);
       jest.spyOn(service as any, 'processFileDownloads').mockRejectedValue(new Error('process error'));
-      await expect(service['handleFileDownloads'](DownloadScreenType.DownloadPopup, files, directoryHandle, false)).rejects.toThrow('process error');
+      await expect(
+        service['handleFileDownloads'](DownloadScreenType.DownloadPopup, files, directoryHandle, false)
+      ).rejects.toThrow('process error');
     });
   });
 
@@ -748,7 +751,8 @@ describe('DownloadFilesService', () => {
         { path: 'folder1', fileName: 'file1', fileType: 'pdf' },
         { path: 'folder2', fileName: 'file2', fileType: 'txt' },
       ];
-      jest.spyOn(service as any, 'countExistingFiles')
+      jest
+        .spyOn(service as any, 'countExistingFiles')
         .mockResolvedValueOnce(1)
         .mockResolvedValueOnce(2);
 
@@ -767,7 +771,8 @@ describe('DownloadFilesService', () => {
         { path: 'folder1', fileName: 'file1', fileType: 'pdf' },
         { path: 'folder2', fileName: 'file2', fileType: 'txt' },
       ];
-      jest.spyOn(service as any, 'countExistingFiles')
+      jest
+        .spyOn(service as any, 'countExistingFiles')
         .mockResolvedValueOnce(0)
         .mockResolvedValueOnce(0);
 
@@ -780,9 +785,7 @@ describe('DownloadFilesService', () => {
     });
 
     it('should handle errors thrown by countExistingFiles', async () => {
-      const fileChecks = [
-        { path: 'folder1', fileName: 'file1', fileType: 'pdf' },
-      ];
+      const fileChecks = [{ path: 'folder1', fileName: 'file1', fileType: 'pdf' }];
       jest.spyOn(service as any, 'countExistingFiles').mockRejectedValueOnce(new Error('count error'));
 
       await expect(service['checkExistingFiles'](directoryHandle, fileChecks)).rejects.toThrow('count error');
@@ -805,7 +808,7 @@ describe('DownloadFilesService', () => {
         applicationVersion: null,
         productId: 1,
         fileUrl: 'http://file-url.com/file1',
-        imageUrl: 'http://file-url.com/image1'
+        imageUrl: 'http://file-url.com/image1',
       },
       {
         path: 'folder',
@@ -814,8 +817,8 @@ describe('DownloadFilesService', () => {
         applicationVersion: 2024,
         productId: 2,
         fileUrl: 'http://file-url.com/file2',
-        imageUrl: 'http://file-url.com/image2'
-      }
+        imageUrl: 'http://file-url.com/image2',
+      },
     ];
 
     beforeEach(() => {
@@ -828,7 +831,7 @@ describe('DownloadFilesService', () => {
           applicationVersion: null,
           productId: 1,
           fileUrl: 'http://file-url.com/file1',
-          imageUrl: 'http://file-url.com/image1'
+          imageUrl: 'http://file-url.com/image1',
         },
         {
           path: 'folder',
@@ -837,8 +840,8 @@ describe('DownloadFilesService', () => {
           applicationVersion: 2024,
           productId: 2,
           fileUrl: 'http://file-url.com/file2',
-          imageUrl: 'http://file-url.com/image2'
-        }
+          imageUrl: 'http://file-url.com/image2',
+        },
       ];
     });
 
@@ -849,8 +852,12 @@ describe('DownloadFilesService', () => {
 
       await service['processFileDownloads'](DownloadScreenType.DownloadPopup, results, directoryHandle);
 
-      expect(service.downloadScreenState[DownloadScreenType.DownloadPopup].successedDownloadedFilesIds).toContain('1pdf');
-      expect(service.downloadScreenState[DownloadScreenType.DownloadPopup].successedDownloadedFilesIds).toContain('2txt2024');
+      expect(service.downloadScreenState[DownloadScreenType.DownloadPopup].successedDownloadedFilesIds).toContain(
+        '1pdf'
+      );
+      expect(service.downloadScreenState[DownloadScreenType.DownloadPopup].successedDownloadedFilesIds).toContain(
+        '2txt2024'
+      );
       expect(service.downloadScreenState[DownloadScreenType.DownloadPopup].successedDownloadedProductsIds).toContain(1);
       expect(service.downloadScreenState[DownloadScreenType.DownloadPopup].successedDownloadedProductsIds).toContain(2);
       expect(service.downloadScreenState[DownloadScreenType.DownloadPopup].failedDownloadedFilesIds.length).toBe(0);
@@ -865,14 +872,16 @@ describe('DownloadFilesService', () => {
       await service['processFileDownloads'](DownloadScreenType.DownloadPopup, results, directoryHandle);
 
       expect(service.downloadScreenState[DownloadScreenType.DownloadPopup].successedDownloadedFilesIds.length).toBe(2);
-      expect(service.downloadScreenState[DownloadScreenType.DownloadPopup].successedDownloadedProductsIds.length).toBe(2);
+      expect(service.downloadScreenState[DownloadScreenType.DownloadPopup].successedDownloadedProductsIds.length).toBe(
+        2
+      );
       expect(service.downloadScreenState[DownloadScreenType.DownloadPopup].failedDownloadedFilesIds.length).toBe(0);
       expect(service.downloadScreenState[DownloadScreenType.DownloadPopup].failedDownloadedProductsIds.length).toBe(0);
       expect(service.downloadScreenState[DownloadScreenType.DownloadPopup].processedFilesCount).toBe(2);
     });
 
     it('should skip processing if isCancelingDownload is true before batch', async () => {
-      service.downloadScreenState[DownloadScreenType.DownloadPopup].isCancelingDownload = true
+      service.downloadScreenState[DownloadScreenType.DownloadPopup].isCancelingDownload = true;
 
       await service['processFileDownloads'](DownloadScreenType.DownloadPopup, results, directoryHandle);
 
@@ -885,7 +894,9 @@ describe('DownloadFilesService', () => {
       await service['processFileDownloads'](DownloadScreenType.DownloadPopup, results, directoryHandle);
 
       expect(service.downloadScreenState[DownloadScreenType.DownloadPopup].failedDownloadedFilesIds).toContain('1pdf');
-      expect(service.downloadScreenState[DownloadScreenType.DownloadPopup].failedDownloadedFilesIds).toContain('2txt2024');
+      expect(service.downloadScreenState[DownloadScreenType.DownloadPopup].failedDownloadedFilesIds).toContain(
+        '2txt2024'
+      );
       expect(service.downloadScreenState[DownloadScreenType.DownloadPopup].failedDownloadedProductsIds).toContain(1);
       expect(service.downloadScreenState[DownloadScreenType.DownloadPopup].failedDownloadedProductsIds).toContain(2);
       expect(service.downloadScreenState[DownloadScreenType.DownloadPopup].successedDownloadedFilesIds.length).toBe(0);
@@ -904,7 +915,7 @@ describe('DownloadFilesService', () => {
           applicationVersion: null,
           productId: 1,
           fileUrl: 'http://file-url.com/file1',
-          imageUrl: 'http://file-url.com/image1'
+          imageUrl: 'http://file-url.com/image1',
         },
         {
           path: 'folder',
@@ -913,8 +924,8 @@ describe('DownloadFilesService', () => {
           applicationVersion: 2024,
           productId: 1,
           fileUrl: 'http://file-url.com/file2',
-          imageUrl: 'http://file-url.com/image2'
-        }
+          imageUrl: 'http://file-url.com/image2',
+        },
       ];
 
       await service['processFileDownloads'](DownloadScreenType.DownloadPopup, results, directoryHandle);
@@ -930,8 +941,12 @@ describe('DownloadFilesService', () => {
 
       await service['processFileDownloads'](DownloadScreenType.DownloadPopup, results, directoryHandle);
 
-      expect(service.downloadScreenState[DownloadScreenType.DownloadPopup].successedDownloadedFilesIds).toContain('2txt2024');
-      expect(service.downloadScreenState[DownloadScreenType.DownloadPopup].successedDownloadedFilesIds).not.toContain('1pdf');
+      expect(service.downloadScreenState[DownloadScreenType.DownloadPopup].successedDownloadedFilesIds).toContain(
+        '2txt2024'
+      );
+      expect(service.downloadScreenState[DownloadScreenType.DownloadPopup].successedDownloadedFilesIds).not.toContain(
+        '1pdf'
+      );
     });
 
     it('should handle missing imageUrl gracefully', async () => {
@@ -944,8 +959,12 @@ describe('DownloadFilesService', () => {
 
       await service['processFileDownloads'](DownloadScreenType.DownloadPopup, results, directoryHandle);
 
-      expect(service.downloadScreenState[DownloadScreenType.DownloadPopup].successedDownloadedFilesIds).toContain('1pdf');
-      expect(service.downloadScreenState[DownloadScreenType.DownloadPopup].successedDownloadedFilesIds).toContain('2txt2024');
+      expect(service.downloadScreenState[DownloadScreenType.DownloadPopup].successedDownloadedFilesIds).toContain(
+        '1pdf'
+      );
+      expect(service.downloadScreenState[DownloadScreenType.DownloadPopup].successedDownloadedFilesIds).toContain(
+        '2txt2024'
+      );
     });
 
     it('should update downloading BehaviorSubject with correct progress', async () => {
@@ -956,13 +975,15 @@ describe('DownloadFilesService', () => {
 
       await service['processFileDownloads'](DownloadScreenType.DownloadPopup, results, directoryHandle);
 
-      expect(spyDownloadingNext).toHaveBeenCalledWith(expect.objectContaining({
-        screenType: DownloadScreenType.DownloadPopup,
-        isDownloading: true,
-        isCancelingDownload: false,
-        isDownloadingSingleFile: false,
-        progressPercent: expect.any(Number),
-      }));
+      expect(spyDownloadingNext).toHaveBeenCalledWith(
+        expect.objectContaining({
+          screenType: DownloadScreenType.DownloadPopup,
+          isDownloading: true,
+          isCancelingDownload: false,
+          isDownloadingSingleFile: false,
+          progressPercent: expect.any(Number),
+        })
+      );
     });
   });
 
@@ -994,7 +1015,9 @@ describe('DownloadFilesService', () => {
 
     it('should propagate error from createFolders', async () => {
       (service as any).createFolders.mockRejectedValueOnce(new Error('createFolders error'));
-      await expect(service['fileExists'](directoryHandle, 'folder', 'file', 'pdf')).rejects.toThrow('createFolders error');
+      await expect(service['fileExists'](directoryHandle, 'folder', 'file', 'pdf')).rejects.toThrow(
+        'createFolders error'
+      );
     });
 
     it('should call getFileHandle with correct file name and options', async () => {
@@ -1032,7 +1055,9 @@ describe('DownloadFilesService', () => {
 
     it('should propagate error from createFolders', async () => {
       (service as any).createFolders.mockRejectedValueOnce(new Error('createFolders error'));
-      await expect(service['countExistingFiles'](directoryHandle, 'folder', 'file', 'pdf')).rejects.toThrow('createFolders error');
+      await expect(service['countExistingFiles'](directoryHandle, 'folder', 'file', 'pdf')).rejects.toThrow(
+        'createFolders error'
+      );
     });
 
     it('should call getFileHandle with correct file name and options', async () => {

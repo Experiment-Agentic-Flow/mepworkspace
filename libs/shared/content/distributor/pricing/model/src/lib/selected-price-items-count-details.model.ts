@@ -1,4 +1,4 @@
 export interface SelectedPriceItemsCountDetails {
-    availablePriceItemsCount: number;
-    selectedPriceItemsCount: number;
+  availablePriceItemsCount: number;
+  selectedPriceItemsCount: number;
 }

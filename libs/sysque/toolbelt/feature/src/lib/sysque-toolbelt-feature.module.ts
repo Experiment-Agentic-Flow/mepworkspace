@@ -13,6 +13,6 @@ import { ConduitHangerAttributesComponent } from './components/conduit-hanger/co
   imports: [CommonModule, BrowserAnimationsModule],
   declarations: [SysquePopupAdDirective, PopupRoutingComponent, ConduitHangerAttributesComponent],
   exports: [SysquePopupAdDirective, PopupRoutingComponent, ConduitHangerAttributesComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class SysqueToolbeltFeatureModule {}

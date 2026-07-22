@@ -6,7 +6,7 @@ export type MEPHeaderCellTemplate = 'defaultHeaderCell' | 'currencyHeaderCell' |
   selector: 'mep-common-header-cell-templates',
   templateUrl: './common-header-cell-templates.component.html',
   styleUrls: ['./common-header-cell-templates.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class CommonHeaderCellTemplatesComponent {
   @Input() currencySymbol: string;

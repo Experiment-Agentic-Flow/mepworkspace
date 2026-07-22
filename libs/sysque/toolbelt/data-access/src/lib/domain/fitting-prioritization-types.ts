@@ -3,8 +3,8 @@
  */
 
 export interface FittingPrioritization {
-    name: string;
-    position: string;
-    shape: string;
-    fittingType: string;
+  name: string;
+  position: string;
+  shape: string;
+  fittingType: string;
 }

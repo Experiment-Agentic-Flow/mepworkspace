@@ -11,14 +11,26 @@
     display: flex;
     gap: 0.5rem;
     justify-content: space-between;
+
+    modus-wc-button {
+      position: relative;
+    }
+
+    & .dirty-indicator {
+      position: absolute;
+      top: 0.25rem;
+      right: 0.25rem;
+      width: 0.5rem;
+      height: 0.5rem;
+      border-radius: 50%;
+      background-color: var(--fab-color-status-warning);
+      z-index: 1;
+    }
   }
 }
 
-
-
 :host ::ng-deep {
   .wp-form-group--accordion {
-
     modus-wc-collapse .modus-wc-collapse {
       border-radius: 0;
       margin-bottom: 0.5rem;
@@ -53,17 +65,9 @@
       &.modus-wc-collapse-arrow > .modus-wc-collapse-title::after {
         top: 50%; /* fix arrow position */
       }
-
     }
     modus-wc-collapse:last-child .modus-wc-collapse {
       margin-bottom: 0;
     }
-  
-
-  
-
-
-
-
   }
 }

@@ -8,12 +8,6 @@ import { FormsModule } from '@angular/forms';
 import { DxButtonModule, DxSelectBoxModule, DxNumberBoxModule } from 'devextreme-angular';
 
 @NgModule({
-  imports: [
-    CommonModule,
-    FormsModule,
-    DxButtonModule,
-    DxSelectBoxModule,
-    DxNumberBoxModule
-  ]
+  imports: [CommonModule, FormsModule, DxButtonModule, DxSelectBoxModule, DxNumberBoxModule],
 })
-export class ConduitHangerAttributesModule { }
+export class ConduitHangerAttributesModule {}

@@ -724,9 +724,7 @@ describe('PartSearchGetToPostInterceptor', () => {
 
     it('should use bomgroupfields for DX grouped sub-levels when present', (done) => {
       const group = JSON.stringify([{ selector: 'domain' }]);
-      http
-        .get(SEARCH_URL, { params: { group, bomgroupfields: 'productname,domain,size' } })
-        .subscribe(() => done());
+      http.get(SEARCH_URL, { params: { group, bomgroupfields: 'productname,domain,size' } }).subscribe(() => done());
       const req = httpMock.expectOne((r) => r.url === `${SEARCH_URL}/grouped`);
       // domain is the outer field; remaining bomgroupfields minus domain = productname, size
       expect(req.request.body.grouping.groupBy).toEqual([

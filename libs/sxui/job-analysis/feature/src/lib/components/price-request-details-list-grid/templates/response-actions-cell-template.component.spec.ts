@@ -12,43 +12,43 @@ describe('PriceRequestListGridComponent', () => {
   let fixture: ComponentFixture<ResponseActionsCellTemplateComponent>;
   const routerStub = MockService(Router);
   const crossReferenceMockData = {
-    jobId: "4232132321",
+    jobId: '4232132321',
     id: 1001,
     qty: 2314,
     reqUpc: 119,
-    reqManufacturer: "Industry-1",
-    parentRequestManufacturer: "Industry-1",
-    reqManufacturerCatalogCode: "ABCD",
+    reqManufacturer: 'Industry-1',
+    parentRequestManufacturer: 'Industry-1',
+    reqManufacturerCatalogCode: 'ABCD',
     alt: 4,
     resUpc: 12345,
-    resManufacturer: "ArlingtonIndustries",
-    parentResponseManufacturer: "ArlingtonIndustries",
-    resManufacturerCatalogCode: "SG38",
-    description: "1/4 Saddle Grip-1",
+    resManufacturer: 'ArlingtonIndustries',
+    parentResponseManufacturer: 'ArlingtonIndustries',
+    resManufacturerCatalogCode: 'SG38',
+    description: '1/4 Saddle Grip-1',
     price: 14,
-    uom: "M",
-    matchStatus: "Main Price",
-    parentMatchStatus: "Main Price",
-    responseStatus: "Alternate Match",
-    parentResponseStatus: "Alternate Match",
+    uom: 'M',
+    matchStatus: 'Main Price',
+    parentMatchStatus: 'Main Price',
+    responseStatus: 'Alternate Match',
+    parentResponseStatus: 'Alternate Match',
   } as PriceRequestDetails;
 
   const altItemsMockData = [
     {
       id: 11,
       resUpc: 12345,
-      resManufacturer: "ArlingtonIndustries",
-      resManufacturerCatalogCode: "SG38",
-      description: "1/8 Saddle Grip",
+      resManufacturer: 'ArlingtonIndustries',
+      resManufacturerCatalogCode: 'SG38',
+      description: '1/8 Saddle Grip',
       price: 54,
-      uom: "M",
+      uom: 'M',
     },
   ] as AltItem[];
 
   @Directive({
-  selector: '[dxTemplate]',
-  standalone: false
-})
+    selector: '[dxTemplate]',
+    standalone: false,
+  })
   class DxTemplateStubDirective {
     @Input() dxTemplateOf: any;
   }
@@ -60,15 +60,12 @@ describe('PriceRequestListGridComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       declarations: [ResponseActionsCellTemplateComponent, DxTemplateStubDirective],
-      providers: [
-        { provide: Router, useFactory: () => routerStub },
-        provideZoneChangeDetection()
-      ],
+      providers: [{ provide: Router, useFactory: () => routerStub }, provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ResponseActionsCellTemplateComponent);
@@ -81,7 +78,6 @@ describe('PriceRequestListGridComponent', () => {
   });
 
   describe('onCrossReferenceClick', () => {
-
     it(`should show alternate list grid view`, () => {
       const fixture = TestBed.createComponent(ResponseActionsCellTemplateComponent);
       const component = fixture.componentInstance;

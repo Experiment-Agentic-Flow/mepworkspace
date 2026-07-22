@@ -30,12 +30,14 @@ describe('LoadFacade', () => {
   describe('used in NgModule', () => {
     beforeEach(() => {
       @NgModule({
-        imports: [StoreModule.forFeature(LOAD_FEATURE_KEY, loadReducer),
-        EffectsModule.forFeature([LoadEffects]),
-          HttpClientModule,],
+        imports: [
+          StoreModule.forFeature(LOAD_FEATURE_KEY, loadReducer),
+          EffectsModule.forFeature([LoadEffects]),
+          HttpClientModule,
+        ],
         providers: [LoadFacade],
       })
-      class CustomFeatureModule { }
+      class CustomFeatureModule {}
 
       @NgModule({
         imports: [
@@ -48,12 +50,12 @@ describe('LoadFacade', () => {
             translocoConfig: {
               availableLangs: ['en'],
               defaultLang: 'en',
-            }
-          })
+            },
+          }),
         ],
-        providers: [LoadDataAccessConfig]
+        providers: [LoadDataAccessConfig],
       })
-      class RootModule { }
+      class RootModule {}
       TestBed.configureTestingModule({ imports: [RootModule] });
 
       store = TestBed.inject(Store);

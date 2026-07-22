@@ -1,12 +1,12 @@
-import { UserProfile } from "../../models/admin-assist-service/responses/user-profile.model";
-import * as LoginOrchestrationActions from "./login-orchestration.actions";
+import { UserProfile } from '../../models/admin-assist-service/responses/user-profile.model';
+import * as LoginOrchestrationActions from './login-orchestration.actions';
 
 export interface LoginOrchestrationState {
   userProfile: UserProfile | null;
 }
 
 export const loginOrchestrationInitialState: LoginOrchestrationState = {
-  userProfile: null
+  userProfile: null,
 };
 
 export function loginOrchestrationReducer(
@@ -17,15 +17,15 @@ export function loginOrchestrationReducer(
     case LoginOrchestrationActions.LoginOrchestrationActionTypes.LoadUserProfileSuccess:
       return {
         ...state,
-        userProfile: action.userProfile
+        userProfile: action.userProfile,
       };
 
     case LoginOrchestrationActions.LoginOrchestrationActionTypes.LoadUserProfileFailure:
       return {
         ...state,
-        userProfile: null
+        userProfile: null,
       };
-      
+
     default:
       return state;
   }

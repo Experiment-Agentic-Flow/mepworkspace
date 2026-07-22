@@ -6,7 +6,12 @@
 // Import type declarations for the FileSystem Access API
 import { Injectable } from '@angular/core';
 import { ConnectFileItem } from '../models/connect-file-data.interface';
-import { ConnectFilePsetDefinition, ConnectFileVersion, PsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
+import {
+  ConnectFilePsetDefinition,
+  ConnectFileVersion,
+  ElementCustomPropertyValues,
+  PsetDefinition,
+} from '@hcworkspace/livecount/quantity-takeoff/model';
 import { ChangeSetDetails } from '../models/change-set-details';
 import { ProcessingMetadata } from '../models/processing-metadata.interface';
 
@@ -322,7 +327,10 @@ export class OPFSService {
       console.warn(`No items found with IDs ${[...idsToDelete].join(', ')} in estimate ${estimateId}`);
       return false; // Items not found
     } catch (err) {
-      console.error(`Failed to delete items with IDs ${Array.isArray(itemIds) ? itemIds.join(', ') : itemIds} from estimate ${estimateId}:`, err);
+      console.error(
+        `Failed to delete items with IDs ${Array.isArray(itemIds) ? itemIds.join(', ') : itemIds} from estimate ${estimateId}:`,
+        err
+      );
       return false; // Operation failed
     }
   }
@@ -679,11 +687,7 @@ export class OPFSService {
       }
 
       // Write the updated records back to the file
-      return await this.writeJsonToFile(
-        fileHandle,
-        records,
-        `items in items.json for estimate ${estimateId}`
-      );
+      return await this.writeJsonToFile(fileHandle, records, `items in items.json for estimate ${estimateId}`);
     } catch (err) {
       console.error(`Failed to replace items for estimate ${estimateId}:`, err);
       return false;
@@ -1032,6 +1036,49 @@ export class OPFSService {
     } catch (err) {
       console.error(`Error deleting elements files for parents in estimate ${estimateId}:`, err);
       return false;
+    }
+  }
+
+  /**
+   * Save custom properties data for an estimate
+   * Data is saved in a subdirectory structure: estimates/{estimateId}/customPropertiesData.json
+   * @param estimateId The estimate ID
+   * @param data The custom properties data to save
+   * @returns Promise<boolean> indicating whether the save operation was successful
+   */
+  async saveCustomPropertiesData(estimateId: string, data: ElementCustomPropertyValues[]): Promise<boolean> {
+    try {
+      const estimatesDirHandle = await this.getEstimatesDirectory();
+      const estimateSubDirHandle = await estimatesDirHandle.getDirectoryHandle(estimateId, { create: true });
+      const fileHandle = await estimateSubDirHandle.getFileHandle('customPropertiesData.json', { create: true });
+
+      return this.writeJsonToFile(fileHandle, data, `custom properties data for estimate ${estimateId}`);
+    } catch (err) {
+      console.error(`Failed to save custom properties data for estimate ${estimateId}:`, err);
+      return false;
+    }
+  }
+
+  /**
+   * Load custom properties data for an estimate
+   * Reads from subdirectory structure: estimates/{estimateId}/customPropertiesData.json
+   * @param estimateId The estimate ID
+   * @returns Promise resolving to the custom properties data or null if not found
+   */
+  async loadCustomPropertiesData(estimateId: string): Promise<ElementCustomPropertyValues[] | null> {
+    try {
+      const estimatesDirHandle = await this.getEstimatesDirectory();
+      const estimateSubDirHandle = await estimatesDirHandle.getDirectoryHandle(estimateId);
+      const fileHandle = await estimateSubDirHandle.getFileHandle('customPropertiesData.json');
+
+      return await this.readJsonFromFile<ElementCustomPropertyValues[]>(
+        fileHandle,
+        `custom properties data for estimate ${estimateId}`,
+        null
+      );
+    } catch (err) {
+      console.warn(`Custom properties data for estimate ${estimateId} not found or corrupted: ${err.message}`);
+      return null;
     }
   }
 

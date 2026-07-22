@@ -305,10 +305,7 @@ describe('QuantityTakeoffItemDetailReducer', () => {
     it('should set isQuantityTakeoffLoading to false', () => {
       state.isQuantityTakeoffLoading = true;
 
-      const result = quantityTakeoffManagerReducer(
-        state,
-        quantityTakeoffManagerAction.deleteTakeoffEntriesSuccess()
-      );
+      const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.deleteTakeoffEntriesSuccess());
 
       expect(result.isQuantityTakeoffLoading).toBe(false);
     });

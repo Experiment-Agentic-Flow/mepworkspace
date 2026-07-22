@@ -9,9 +9,7 @@ describe('ToastComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [ToastComponent],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ToastComponent);

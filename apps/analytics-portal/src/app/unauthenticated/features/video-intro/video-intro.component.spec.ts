@@ -15,10 +15,7 @@ describe('VideoIntroComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [RouterTestingModule],
-      providers: [
-        { provide: PublicService, useValue: mockPublicService },
-        provideZoneChangeDetection()
-      ],
+      providers: [{ provide: PublicService, useValue: mockPublicService }, provideZoneChangeDetection()],
     }).compileComponents();
   });
 

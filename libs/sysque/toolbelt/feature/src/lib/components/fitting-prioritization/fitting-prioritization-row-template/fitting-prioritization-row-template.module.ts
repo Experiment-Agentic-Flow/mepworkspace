@@ -12,6 +12,6 @@ import { SysqueContextMenuModule } from '../../../../../../../shared/ui/src/lib/
   declarations: [FittingPrioritizationRowTemplateComponent],
   imports: [CommonModule, FormsModule, SysqueContextMenuModule],
   exports: [FittingPrioritizationRowTemplateComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class FittingPrioritizationRowTemplateModule {}

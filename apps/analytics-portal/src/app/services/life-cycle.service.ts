@@ -1,13 +1,12 @@
 import { Injectable } from '@angular/core';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class LifeCycleService {
-
-  constructor() { }
+  constructor() {}
 
   public unsubscribeSubscriptions(subscriptions) {
-    subscriptions.forEach(s => s.unsubscribe());
+    subscriptions.forEach((s) => s.unsubscribe());
   }
 }

@@ -1,5 +1,5 @@
-import { CostDto } from "../dto/costlibraries/cost";
-import { Cost } from "./cost";
+import { CostDto } from '../dto/costlibraries/cost';
+import { Cost } from './cost';
 import { ConversionUnitKey } from '@hcworkspace/ecui/shared/cost-types/model';
 
 describe('Cost', () => {
@@ -13,7 +13,7 @@ describe('Cost', () => {
   describe('fromDto', () => {
     it('should map basic fields from DTO when called with empty lookup arrays', () => {
       const dto = new CostDto();
-      dto.code = "1";
+      dto.code = '1';
       dto.conversion = 2;
       dto.unitCost = 3;
       dto.rate = 4;
@@ -22,7 +22,7 @@ describe('Cost', () => {
 
       const cost = Cost.fromDto(dto, [], [], []);
 
-      expect(cost.code).toBe("1");
+      expect(cost.code).toBe('1');
       expect(cost.conversion).toBe(2);
       expect(cost.unitCost).toBe(3);
       expect(cost.rate).toBe(4);
@@ -41,7 +41,7 @@ describe('Cost', () => {
 
     it('should resolve jobCostCategory from systemWbsTypes when jobCostCategoryId matches', () => {
       const dto = new CostDto();
-      dto.jobCostCategoryId = "jcc1";
+      dto.jobCostCategoryId = 'jcc1';
       const mockWbsItem: any = { id: 'jcc1' };
       const mockWbsType: any = { isJobCostCategory: true, wbsItems: [mockWbsItem] };
 
@@ -52,7 +52,7 @@ describe('Cost', () => {
 
     it('should leave jobCostCategory undefined when no WbsType has isJobCostCategory true', () => {
       const dto = new CostDto();
-      dto.jobCostCategoryId = "jcc1";
+      dto.jobCostCategoryId = 'jcc1';
       const mockWbsType: any = { isJobCostCategory: false, wbsItems: [{ id: 'jcc1' }] };
 
       const cost = Cost.fromDto(dto, [mockWbsType], [], []);
@@ -62,7 +62,7 @@ describe('Cost', () => {
 
     it('should resolve costCenter from costCenters when costCenterId matches', () => {
       const dto = new CostDto();
-      dto.costCenterId = "cc1";
+      dto.costCenterId = 'cc1';
       const mockCostCenter: any = { id: 'cc1', name: 'Center 1' };
 
       const cost = Cost.fromDto(dto, [], [], [mockCostCenter]);
@@ -72,7 +72,7 @@ describe('Cost', () => {
 
     it('should resolve costType from systemCostTypes when costTypeId matches', () => {
       const dto = new CostDto();
-      dto.costTypeId = "ct1";
+      dto.costTypeId = 'ct1';
       const mockCostType: any = { id: 'ct1', name: 'Type 1' };
 
       const cost = Cost.fromDto(dto, [], [mockCostType], []);
@@ -83,7 +83,7 @@ describe('Cost', () => {
 
   describe('toDto', () => {
     it('should map basic fields to DTO when called', () => {
-      subject.code = "1";
+      subject.code = '1';
       subject.conversion = 2;
       subject.unitCost = 3;
       subject.rate = 4;
@@ -91,7 +91,7 @@ describe('Cost', () => {
 
       const dto = subject.toDto();
 
-      expect(dto.code).toBe("1");
+      expect(dto.code).toBe('1');
       expect(dto.conversion).toBe(2);
       expect(dto.unitCost).toBe(3);
       expect(dto.rate).toBe(4);
@@ -202,7 +202,7 @@ describe('Cost', () => {
 
     it('should not change conversionUnit when an invalid value is provided', () => {
       subject.conversionUnit = ConversionUnitKey.TimePerQty;
-      subject.conversionUnit = "garbage";
+      subject.conversionUnit = 'garbage';
 
       expect(subject.conversionUnit).toBe(ConversionUnitKey.TimePerQty);
     });

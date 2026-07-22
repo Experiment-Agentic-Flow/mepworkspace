@@ -21,7 +21,7 @@ export class HomePage extends BasePage {
 
   constructor(
     page: Page,
-    private readonly automationLogin = false,
+    private readonly automationLogin = false
   ) {
     super(page);
     this.pageTitle = page.getByRole('heading', { level: 1 });

@@ -3,7 +3,7 @@ import { SectionModel } from './section.model';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 
 export class ColumnChooserConfigModel {
-  mepGrid: MEPGridComponent
+  mepGrid: MEPGridComponent;
   sections: Array<SectionModel>;
-  columns: Array<dxDataGridColumn>
+  columns: Array<dxDataGridColumn>;
 }

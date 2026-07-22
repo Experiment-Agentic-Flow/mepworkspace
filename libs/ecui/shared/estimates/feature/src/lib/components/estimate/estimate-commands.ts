@@ -1,17 +1,6 @@
-import {
-  CommandRouter,
-  CommandState,
-  KeyboardEventKey,
-  ViewSelection,
-  ViewState,
-} from '@hcworkspace/ecui/ui-common';
-import {
-  FindCommandNames,
-  SpreadsheetClipboard
-} from '@hcworkspace/ecui/ui-common';
-import {
-  UndoRedoStack,
-} from '@hcworkspace/ecui/utils-common';
+import { CommandRouter, CommandState, KeyboardEventKey, ViewSelection, ViewState } from '@hcworkspace/ecui/ui-common';
+import { FindCommandNames, SpreadsheetClipboard } from '@hcworkspace/ecui/ui-common';
+import { UndoRedoStack } from '@hcworkspace/ecui/utils-common';
 
 import { EstimateItemCommandNames } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { ToolbarHelper } from '@hcworkspace/ecui/shared/spreadsheet/feature';
@@ -19,15 +8,13 @@ import { SpreadsheetRowCellCommandNames } from '@hcworkspace/ecui/shared/spreads
 import { EstimateCommandSpinnerController } from './estimate-command-spinner-controller';
 
 export class EstimateCommands {
-
   constructor(
     public readonly viewState: ViewState,
     public readonly clipboard: SpreadsheetClipboard,
     public readonly undoRedoStack: UndoRedoStack,
     public readonly toolbarHelper: ToolbarHelper,
-    public readonly commandRouter: CommandRouter) {
-
-  }
+    public readonly commandRouter: CommandRouter
+  ) {}
 
   refreshUndoRedoButtons(selection?: ViewSelection) {
     this.queryCommand(SpreadsheetRowCellCommandNames.Undo, true);
@@ -36,7 +23,6 @@ export class EstimateCommands {
   }
 
   spreadSheetSelectionChanged() {
-
     setTimeout(() => {
       this.queryCommand(SpreadsheetRowCellCommandNames.Delete, true);
       this.queryCommand(SpreadsheetRowCellCommandNames.ClipboardCut, true);
@@ -61,37 +47,37 @@ export class EstimateCommands {
     if (event.key.length === 1) {
       const keyCharacter = event.key.toUpperCase();
       switch (keyCharacter) {
-        case "C":
+        case 'C':
           event.preventDefault();
           command = SpreadsheetRowCellCommandNames.ClipboardCopy;
           break;
 
-        case "V":
+        case 'V':
           event.preventDefault();
           command = SpreadsheetRowCellCommandNames.ClipboardPaste;
           break;
 
-        case "X":
+        case 'X':
           event.preventDefault();
           command = SpreadsheetRowCellCommandNames.ClipboardCut;
           break;
 
-        case "D":
+        case 'D':
           event.preventDefault();
           command = SpreadsheetRowCellCommandNames.Filldown;
           break;
 
-        case "Z":
+        case 'Z':
           event.preventDefault();
           command = SpreadsheetRowCellCommandNames.Undo;
           break;
 
-        case "Y":
+        case 'Y':
           event.preventDefault();
           command = SpreadsheetRowCellCommandNames.Redo;
           break;
 
-        case "F":
+        case 'F':
           event.preventDefault();
           command = FindCommandNames.ToggleFind;
           break;
@@ -115,10 +101,9 @@ export class EstimateCommands {
     if (command) {
       this.executeCommand(command);
     } else {
-      console.log("gridCommandKeyPressed - id not handled: " + event.key);
+      console.log('gridCommandKeyPressed - id not handled: ' + event.key);
     }
   }
-
 
   // This is a generic querier that also handles toolbar tooltip updates if refreshToolTip is not false
   // More refactoring must be done before this can be rolled out
@@ -142,65 +127,65 @@ export class EstimateCommands {
     let command: string;
 
     switch (buttonId) {
-      case "refresh":
+      case 'refresh':
         command = SpreadsheetRowCellCommandNames.Refresh;
         break;
-      case "addNew":
+      case 'addNew':
         command = SpreadsheetRowCellCommandNames.AddNew;
         break;
-      case "delete":
+      case 'delete':
         command = SpreadsheetRowCellCommandNames.Delete;
         break;
-      case "cut":
+      case 'cut':
         command = SpreadsheetRowCellCommandNames.ClipboardCut;
         break;
-      case "copy":
+      case 'copy':
         command = SpreadsheetRowCellCommandNames.ClipboardCopy;
         break;
-      case "paste":
+      case 'paste':
         command = SpreadsheetRowCellCommandNames.ClipboardPaste;
         break;
-      case "undo":
+      case 'undo':
         command = SpreadsheetRowCellCommandNames.Undo;
         break;
-      case "redo":
+      case 'redo':
         command = SpreadsheetRowCellCommandNames.Redo;
         break;
-      case "filldown":
+      case 'filldown':
         command = SpreadsheetRowCellCommandNames.Filldown;
         break;
-      case "reprice":
+      case 'reprice':
         command = EstimateItemCommandNames.RepriceEstimateItem;
         break;
-      case "expandAllRows":
+      case 'expandAllRows':
         command = SpreadsheetRowCellCommandNames.ExpandAllRows;
         break;
-      case "collapseAllRows":
+      case 'collapseAllRows':
         command = SpreadsheetRowCellCommandNames.CollapseAllRows;
         break;
-      case "expandRow":
+      case 'expandRow':
         command = SpreadsheetRowCellCommandNames.ExpandRow;
         break;
-      case "collapseRow":
+      case 'collapseRow':
         command = SpreadsheetRowCellCommandNames.CollapseRow;
         break;
-      case "modifyCells":
+      case 'modifyCells':
         command = SpreadsheetRowCellCommandNames.ModifyCells;
         break;
-      case "combineLikeItems":
+      case 'combineLikeItems':
         command = SpreadsheetRowCellCommandNames.CombineLikeItems;
         break;
-      case "updateEstimateItemsFromLinkedMeasurements":
+      case 'updateEstimateItemsFromLinkedMeasurements':
         command = EstimateItemCommandNames.UpdateEstimateItemsFromLinkedMeasurements;
         break;
     }
 
     if (command) {
       this.executeCommand(command, {
-        spinnerController: spinnerController
+        spinnerController: spinnerController,
       });
     } else {
-      console.log("onToolbarButton - id not handled: " + buttonId);
+      console.log('onToolbarButton - id not handled: ' + buttonId);
     }
   }
 }

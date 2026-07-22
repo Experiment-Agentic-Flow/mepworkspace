@@ -8,9 +8,7 @@ describe('MeasureTypeCellTemplateComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       declarations: [MeasureTypeCellTemplateComponent],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 
@@ -41,7 +39,7 @@ describe('MeasureTypeCellTemplateComponent', () => {
       const key = fixture.componentInstance.getMeasureType(<EstimateLineItem>{
         measureType: null,
       });
-      
+
       expect(key).toEqual('lengthBased');
     });
   });

@@ -11,7 +11,7 @@ describe('MepAuthGuard', () => {
   const mepAuthenticateFacadeStub = <any>{
     get sessionToken$() {
       return;
-    }
+    },
   };
 
   beforeEach(() => {

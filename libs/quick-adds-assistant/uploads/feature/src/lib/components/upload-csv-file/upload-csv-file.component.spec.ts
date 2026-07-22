@@ -17,8 +17,9 @@ describe('UploadCsvFileComponent', () => {
 
     await TestBed.configureTestingModule({
       declarations: [UploadCsvFileComponent],
-      providers: [{ provide: QuickAddsAssistantUploadsFacade, useValue: uploadsFacadeMock },
-        provideZoneChangeDetection()
+      providers: [
+        { provide: QuickAddsAssistantUploadsFacade, useValue: uploadsFacadeMock },
+        provideZoneChangeDetection(),
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
@@ -37,16 +38,15 @@ describe('UploadCsvFileComponent', () => {
     it('should call click on file input element', () => {
       const component = fixture.componentInstance;
       const clickSpy = jest.fn();
-    
+
       component.fileInput = {
-        nativeElement: { click: clickSpy }
+        nativeElement: { click: clickSpy },
       } as unknown as ElementRef<HTMLInputElement>;
-    
+
       component.onUploadClick();
-    
+
       expect(clickSpy).toHaveBeenCalled();
     });
-    
   });
 
   describe('onFileSelected', () => {
@@ -99,7 +99,7 @@ describe('UploadCsvFileComponent', () => {
 
     it('should not throw if event.target.files is undefined', () => {
       const event = {
-        target: {}
+        target: {},
       } as unknown as Event;
       expect(() => component.onFileSelected(event)).not.toThrow();
       expect(uploadsFacade.uploadFile).not.toHaveBeenCalled();

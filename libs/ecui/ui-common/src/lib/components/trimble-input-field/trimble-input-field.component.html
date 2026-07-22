@@ -1,17 +1,9 @@
-
 <div class="form-group">
   @if (labelText) {
-    <label>{{labelText}}</label>
+    <label>{{ labelText }}</label>
   }
-  <input class="form-control"
-    [disabled]="disabled"
-    [type]= "type"
-    [size]="size"
-    [placeholder]="placeholder"
-    />
+  <input class="form-control" [disabled]="disabled" [type]="type" [size]="size" [placeholder]="placeholder" />
   @if (errorText) {
-    <div
-    class="invalid-feedback" style="display: block">{{errorText}}</div>
+    <div class="invalid-feedback" style="display: block">{{ errorText }}</div>
   }
-
 </div>

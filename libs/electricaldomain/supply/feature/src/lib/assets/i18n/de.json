@@ -1,62 +1,62 @@
 {
-    "window": {
-        "headerTitle": "Einstellungen der Stromquelle",
-        "applyBtn": "Anwenden",
-        "applyingState": "Anwenden"
-    },
-    "navigation": {
-        "connectionAndVoltage": "Anschluss & Spannung",
-        "faultConditions": "Fehlerbedingungen",
-        "protection": "Schutz"
-    },
-    "connectionVoltage": {
-        "supplyFrequency": "Frequenz Stromquelle",
-        "supplyVoltage": "Spannung Stromquelle",
-        "phaseConductorAutoSizing": "Automatische Dimensionierung des Phasenleiters",
-        "voltageDropSettings": "Spannungsfalleinstellungen",
-        "parallelSupplies": "Parallele Stromquellen"
-    },
-    "voltage": {
-        "phase": "Phase",
-        "error": "Geben Sie eine gültige Ganzzahl zwischen {{min}} V und {{max}} V ein",
-        "neutral": "Neutralleiter"
-    },
-    "voltageDropSetting": {
-        "publicSupply": "Öffentliche Stromversorgung",
-        "privateSupply": "Private Stromversorgung",
-        "userDefinedLimit": "Benutzerdefinierter Grenzwert",
-        "lighting": "Beleuchtung",
-        "other": "Sonstiges",
-        "minimumVoltageAtLoadTerminals": "Mindestspannung an Lastklemmen",
-        "limits": "Grenzwerte", 
-        "percentage": "Prozentsatz", 
-        "voltage": "Spannung",
-        "addAdditionalAllowanceDescription": "Zusätzlichen Zuschlag für Verdrahtungssysteme über 100 m hinzufügen",
-        "limit": "Grenzwert",
-        "error": "Bitte geben Sie eine Zahl mit max. {{decimalPlaces}} Dezimalstellen zwischen {{min}} und {{max}} ein, einschließlich Grenzwerte."
-    },
-    "parallelSupplies": {
-        "numberOfSuppliesInParallel": "Anzahl paralleler Stromquellen",
-        "error": "Die Anzahl paralleler Stromquellen sollte zwischen 0 und 20 liegen, einschließlich Grenzwerte. 0 bedeutet keine parallelen Stromquellen."
-    },
-    "faultLevels": {
-        "faultLevelsTooltipText": "Der hier definierte Wert gilt pro Stromquelle. Bei paralleler Stromquelle wird die hier definierte Zahl mit der Anzahl der parallelen Stromquellen multipliziert, um den gesamten Fehlerstrom zu ermitteln.",
-        "supplySystemNetwork": "Netzform Stromnetz",
-        "tn": "TN",
-        "tt": "TT",
-        "protectiveEquipotentialBonding": "Schutzpotentialausgleichsverbindungen müssen VDE 0100-410, Punkt 411.3.1.2 entsprechen",
-        "faultLevels": "Fehlerpegel",
-        "lineFault": "Leitungsfehler",
-        "lineFaultImpedance": "Ze",
-        "pf": "PF",
-        "powerFactor": "Leistungsfaktor",
-        "lineFaultReactance": "Xe",
-        "lineFaultResistance": "Re",
-        "earthFault": "Erdfehler",
-        "earthFaultImpedance": "Ze",
-        "earthFaultReactance": "Xe",
-        "earthFaultResistance": "Re",
-        "error": "{{propertyName}} muss eine Zahl mit maximal {{decimalPlaces}} Dezimalstellen sein, sodass {{min}} ≤ {{propertyName}} ≤ {{max}}.",
-        "errorWithMeasurementUnit": "{{propertyName}} muss eine Zahl mit maximal {{decimalPlaces}} Dezimalstellen sein, sodass {{min}} {{measurementUnit}} ≤ {{propertyName}} ≤ {{max}} {{measurementUnit}}."
-    }
+  "window": {
+    "headerTitle": "Einstellungen der Stromquelle",
+    "applyBtn": "Anwenden",
+    "applyingState": "Anwenden"
+  },
+  "navigation": {
+    "connectionAndVoltage": "Anschluss & Spannung",
+    "faultConditions": "Fehlerbedingungen",
+    "protection": "Schutz"
+  },
+  "connectionVoltage": {
+    "supplyFrequency": "Frequenz Stromquelle",
+    "supplyVoltage": "Spannung Stromquelle",
+    "phaseConductorAutoSizing": "Automatische Dimensionierung des Phasenleiters",
+    "voltageDropSettings": "Spannungsfalleinstellungen",
+    "parallelSupplies": "Parallele Stromquellen"
+  },
+  "voltage": {
+    "phase": "Phase",
+    "error": "Geben Sie eine gültige Ganzzahl zwischen {{min}} V und {{max}} V ein",
+    "neutral": "Neutralleiter"
+  },
+  "voltageDropSetting": {
+    "publicSupply": "Öffentliche Stromversorgung",
+    "privateSupply": "Private Stromversorgung",
+    "userDefinedLimit": "Benutzerdefinierter Grenzwert",
+    "lighting": "Beleuchtung",
+    "other": "Sonstiges",
+    "minimumVoltageAtLoadTerminals": "Mindestspannung an Lastklemmen",
+    "limits": "Grenzwerte",
+    "percentage": "Prozentsatz",
+    "voltage": "Spannung",
+    "addAdditionalAllowanceDescription": "Zusätzlichen Zuschlag für Verdrahtungssysteme über 100 m hinzufügen",
+    "limit": "Grenzwert",
+    "error": "Bitte geben Sie eine Zahl mit max. {{decimalPlaces}} Dezimalstellen zwischen {{min}} und {{max}} ein, einschließlich Grenzwerte."
+  },
+  "parallelSupplies": {
+    "numberOfSuppliesInParallel": "Anzahl paralleler Stromquellen",
+    "error": "Die Anzahl paralleler Stromquellen sollte zwischen 0 und 20 liegen, einschließlich Grenzwerte. 0 bedeutet keine parallelen Stromquellen."
+  },
+  "faultLevels": {
+    "faultLevelsTooltipText": "Der hier definierte Wert gilt pro Stromquelle. Bei paralleler Stromquelle wird die hier definierte Zahl mit der Anzahl der parallelen Stromquellen multipliziert, um den gesamten Fehlerstrom zu ermitteln.",
+    "supplySystemNetwork": "Netzform Stromnetz",
+    "tn": "TN",
+    "tt": "TT",
+    "protectiveEquipotentialBonding": "Schutzpotentialausgleichsverbindungen müssen VDE 0100-410, Punkt 411.3.1.2 entsprechen",
+    "faultLevels": "Fehlerpegel",
+    "lineFault": "Leitungsfehler",
+    "lineFaultImpedance": "Ze",
+    "pf": "PF",
+    "powerFactor": "Leistungsfaktor",
+    "lineFaultReactance": "Xe",
+    "lineFaultResistance": "Re",
+    "earthFault": "Erdfehler",
+    "earthFaultImpedance": "Ze",
+    "earthFaultReactance": "Xe",
+    "earthFaultResistance": "Re",
+    "error": "{{propertyName}} muss eine Zahl mit maximal {{decimalPlaces}} Dezimalstellen sein, sodass {{min}} ≤ {{propertyName}} ≤ {{max}}.",
+    "errorWithMeasurementUnit": "{{propertyName}} muss eine Zahl mit maximal {{decimalPlaces}} Dezimalstellen sein, sodass {{min}} {{measurementUnit}} ≤ {{propertyName}} ≤ {{max}} {{measurementUnit}}."
+  }
 }

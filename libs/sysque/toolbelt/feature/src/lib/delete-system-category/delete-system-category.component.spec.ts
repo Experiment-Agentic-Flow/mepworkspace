@@ -47,7 +47,7 @@ describe('DeleteSystemCategoryComponent', () => {
 
     await TestBed.configureTestingModule({
       declarations: [DeleteSystemCategoryComponent, MockComponent(DxButtonComponent), MockComponent(AlertComponent)],
-      imports: [CommonModule, SysqueFrameModule ],
+      imports: [CommonModule, SysqueFrameModule],
       providers: [
         {
           provide: LocalStorageService,
@@ -55,9 +55,9 @@ describe('DeleteSystemCategoryComponent', () => {
         },
         { provide: DELETE_SYSTEM_CATEGORY_FACADE_TOKEN, useValue: facade },
         { provide: ActivatedRoute, useValue: mockActivatedRoute },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
-      schemas: [CUSTOM_ELEMENTS_SCHEMA]
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
 
     fixture = TestBed.createComponent(DeleteSystemCategoryComponent);
@@ -132,9 +132,9 @@ describe('DeleteSystemCategoryComponent', () => {
   it('should call deleteSystemCategoryFacade.deleteSystem, updateSystemInfo, and closeWindow when window is System and result is not null', () => {
     // Arrange
     component.windowType = GlobalConstants.System;
-    const result: SysQueSystemsOperationsResult  = {
+    const result: SysQueSystemsOperationsResult = {
       returnCode: SystemOptionsReturnCodes.Success,
-      systems: []
+      systems: [],
     };
     const data = new DeleteSystemCategory();
     data.msgSystemCategorymName = 'systemName';
@@ -180,9 +180,9 @@ describe('DeleteSystemCategoryComponent', () => {
     //Arrange
     component.windowType = GlobalConstants.Category;
     const data = new DeleteSystemCategory();
-    const result: SysQueCategoryOperationsResult  = {
+    const result: SysQueCategoryOperationsResult = {
       returnCode: CategoryOptionsReturnCodes.Success,
-      categories: []
+      categories: [],
     };
     data.msgSystemCategorymName = 'categoryName';
     component.data = data;
@@ -204,9 +204,9 @@ describe('DeleteSystemCategoryComponent', () => {
     //Arrange
     component.windowType = GlobalConstants.Category;
     const data = new DeleteSystemCategory();
-    const result: SysQueCategoryOperationsResult  = {
+    const result: SysQueCategoryOperationsResult = {
       returnCode: CategoryOptionsReturnCodes.CustomContent,
-      categories: null
+      categories: null,
     };
     data.msgSystemCategorymName = 'categoryName';
     component.data = data;
@@ -232,9 +232,9 @@ describe('DeleteSystemCategoryComponent', () => {
     //Arrange
     component.windowType = GlobalConstants.Category;
     const data = new DeleteSystemCategory();
-    const result: SysQueCategoryOperationsResult  = {
+    const result: SysQueCategoryOperationsResult = {
       returnCode: CategoryOptionsReturnCodes.Error,
-      categories: null
+      categories: null,
     };
     data.msgSystemCategorymName = 'categoryName';
     component.data = data;

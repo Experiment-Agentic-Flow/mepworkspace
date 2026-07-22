@@ -1,16 +1,16 @@
 // Mock global objects that might be needed in tests
 Object.defineProperty(window, 'CSS', { value: null });
 Object.defineProperty(document, 'doctype', {
-  value: '<!DOCTYPE html>'
+  value: '<!DOCTYPE html>',
 });
 Object.defineProperty(window, 'getComputedStyle', {
   value: () => {
     return {
       display: 'none',
       appearance: ['-webkit-appearance'],
-      getPropertyValue: () => ''
+      getPropertyValue: () => '',
     };
-  }
+  },
 });
 
 // Mock SVG IntersectionObserver
@@ -18,7 +18,7 @@ const mockIntersectionObserver = jest.fn();
 mockIntersectionObserver.mockReturnValue({
   observe: () => null,
   unobserve: () => null,
-  disconnect: () => null
+  disconnect: () => null,
 });
 window.IntersectionObserver = mockIntersectionObserver as any;
 
@@ -28,6 +28,6 @@ Object.defineProperty(window, 'localStorage', {
     getItem: jest.fn(),
     setItem: jest.fn(),
     removeItem: jest.fn(),
-    clear: jest.fn()
-  }
+    clear: jest.fn(),
+  },
 });

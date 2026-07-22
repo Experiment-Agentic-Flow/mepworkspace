@@ -1,39 +1,38 @@
 {
-    "scalesList": {
-      "scales": "Schalen",
-      "name": "Naam",
-      "screenLength": "Lengte op scherm",
-      "drawingLength": "Lengte op tekening",
-      "search": "Zoeken"
-    },
-    "newScales": {
-      "createScale": "Schaal aanmaken",
-      "name": "Naam",
-      "screenLength": "Lengte op scherm",
-      "drawingLength": "Lengte op tekening",
-      "enterName": "Voer naam in",
-      "enterScreenlength": "Lengte op scherm invoeren",
-      "enterDrawinglength": "Lengte op tekening invoeren",
-      "selectUnits": "Eenheden selecteren",
-      "inches": "Inches",
-      "feet": "Voet",
-      "centimeters": "Centimeters",
-      "meters": "Meters",
-      "create": "Aanmaken",
-      "cancel": "Annuleren",
-      "nameRequired": "Naam is vereist",
-      "screenLengthRequired": "Lengte op scherm is vereist",
-      "screenLengthMinMessage": "Lengte op scherm moet een getal groter zijn dan 0",
-      "drawingLengthRequired": "Lengte op tekening is vereist",
-      "drawingLengthMinMessage": "Lengte op tekening moet een getal groter zijn dan 0",
-      "unitsRequired": "Eenheden zijn vereist",
-      "duplicateName": "Voer een unieke schaalnaam in"
-    },
-    "scaleUnitTypes": {
-      "Metric_Centimeters": "Centimeters",
-      "Metric_Meter": "Meters",
-      "Imperial_Feet": "Voet",
-      "Imperial_Inches": "Inches"
-    }
+  "scalesList": {
+    "scales": "Schalen",
+    "name": "Naam",
+    "screenLength": "Lengte op scherm",
+    "drawingLength": "Lengte op tekening",
+    "search": "Zoeken"
+  },
+  "newScales": {
+    "createScale": "Schaal aanmaken",
+    "name": "Naam",
+    "screenLength": "Lengte op scherm",
+    "drawingLength": "Lengte op tekening",
+    "enterName": "Voer naam in",
+    "enterScreenlength": "Lengte op scherm invoeren",
+    "enterDrawinglength": "Lengte op tekening invoeren",
+    "selectUnits": "Eenheden selecteren",
+    "inches": "Inches",
+    "feet": "Voet",
+    "centimeters": "Centimeters",
+    "meters": "Meters",
+    "create": "Aanmaken",
+    "cancel": "Annuleren",
+    "nameRequired": "Naam is vereist",
+    "screenLengthRequired": "Lengte op scherm is vereist",
+    "screenLengthMinMessage": "Lengte op scherm moet een getal groter zijn dan 0",
+    "drawingLengthRequired": "Lengte op tekening is vereist",
+    "drawingLengthMinMessage": "Lengte op tekening moet een getal groter zijn dan 0",
+    "unitsRequired": "Eenheden zijn vereist",
+    "duplicateName": "Voer een unieke schaalnaam in"
+  },
+  "scaleUnitTypes": {
+    "Metric_Centimeters": "Centimeters",
+    "Metric_Meter": "Meters",
+    "Imperial_Feet": "Voet",
+    "Imperial_Inches": "Inches"
+  }
 }
-  

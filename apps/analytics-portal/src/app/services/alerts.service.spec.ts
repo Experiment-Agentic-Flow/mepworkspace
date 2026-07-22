@@ -13,9 +13,9 @@ import { ResponseModel } from '../models/responses/response-model';
 describe('AlertsService', () => {
   @Injectable()
   class MockHttpClient {
-    get() { }
-    put() { }
-    post() { }
+    get() {}
+    put() {}
+    post() {}
     delete() {}
   }
 
@@ -26,8 +26,8 @@ describe('AlertsService', () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: HttpClient, useClass: MockHttpClient },
-        { provide: StateService, useClass: MockStateService}
-      ]
+        { provide: StateService, useClass: MockStateService },
+      ],
     });
     service = TestBed.inject(AlertsService);
     http = TestBed.inject(HttpClient);
@@ -35,7 +35,6 @@ describe('AlertsService', () => {
     service = TestBed.inject(AlertsService);
     http = TestBed.inject(HttpClient);
   });
-
 
   it('should create', () => {
     expect(service).toBeTruthy();

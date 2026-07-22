@@ -5,10 +5,10 @@
 // spec: specs/est-mep-create-project.md
 // seed: src/tests/est-mep/create-project.seed.spec.ts
 
-import { test, expect } from "../../fixtures/index";
-import type { IProject, IProjectFormFields } from "../../core/configuration/types";
-import { ProjectsPage } from "../../pages/projects.page";
-import { generateRunId } from "../../utils/run-id";
+import { test, expect } from '../../fixtures/index';
+import type { IProject, IProjectFormFields } from '../../core/configuration/types';
+import { ProjectsPage } from '../../pages/projects.page';
+import { generateRunId } from '../../utils/run-id';
 
 // The Create Project UI flow has a lot of legs in a single test:
 //   1. /projects load + grid wait
@@ -42,8 +42,8 @@ test.setTimeout(60000);
 
 /** Format a Date as MM/DD/YYYY (US locale, matches the date picker placeholder). */
 function formatMmDdYyyy(date: Date): string {
-  const mm = String(date.getMonth() + 1).padStart(2, "0");
-  const dd = String(date.getDate()).padStart(2, "0");
+  const mm = String(date.getMonth() + 1).padStart(2, '0');
+  const dd = String(date.getDate()).padStart(2, '0');
   const yyyy = String(date.getFullYear());
   return `${mm}/${dd}/${yyyy}`;
 }
@@ -63,8 +63,8 @@ function formatMmDdYyyy(date: Date): string {
  */
 function formatIsoDateAsMmDdYyyy(iso: string): string {
   const date = new Date(iso);
-  const mm = String(date.getUTCMonth() + 1).padStart(2, "0");
-  const dd = String(date.getUTCDate()).padStart(2, "0");
+  const mm = String(date.getUTCMonth() + 1).padStart(2, '0');
+  const dd = String(date.getUTCDate()).padStart(2, '0');
   const yyyy = String(date.getUTCFullYear());
   return `${mm}/${dd}/${yyyy}`;
 }
@@ -75,13 +75,13 @@ function buildFormFields(): IProjectFormFields {
   oneYearFromToday.setFullYear(today.getFullYear() + 1);
   return {
     name: `E2E-CreateProject-${generateRunId()}`,
-    description: "E2E Create Project test - safe to delete",
+    description: 'E2E Create Project test - safe to delete',
     startDate: formatMmDdYyyy(today),
     endDate: formatMmDdYyyy(oneYearFromToday),
   };
 }
 
-test.describe("Project creation (UI)", () => {
+test.describe('Project creation (UI)', () => {
   let createdProjectId: string | undefined;
 
   test.afterEach(async ({ projectsApi }) => {
@@ -91,9 +91,7 @@ test.describe("Project creation (UI)", () => {
     }
   });
 
-  test("Create Project via UI and verify round-trip via Edit modal", async ({
-    page,
-  }) => {
+  test('Create Project via UI and verify round-trip via Edit modal', async ({ page }) => {
     const form = buildFormFields();
     const projectsPage = new ProjectsPage(page);
 
@@ -121,15 +119,15 @@ test.describe("Project creation (UI)", () => {
     // returns faster than waitForResponse subscribes.
     const postResponse = page.waitForResponse(
       (resp) =>
-        resp.url().includes("/tc/api/2.0/projects") &&
-        resp.request().method() === "POST" &&
+        resp.url().includes('/tc/api/2.0/projects') &&
+        resp.request().method() === 'POST' &&
         resp.status() >= 200 &&
         resp.status() < 300,
       { timeout: 30_000 }
     );
     await createModal.clickCreate();
     const created = (await (await postResponse).json()) as IProject;
-    expect(created.id, "POST /projects must return an id for cleanup").toBeTruthy();
+    expect(created.id, 'POST /projects must return an id for cleanup').toBeTruthy();
     createdProjectId = created.id;
 
     // 5. Wait for the modal to dismiss. Creating a project also navigates the
@@ -146,11 +144,11 @@ test.describe("Project creation (UI)", () => {
     });
 
     // 7. Confirm the grid headers expected to render alongside the new row.
-    await expect(projectsPage.gridText("Start Date")).toBeVisible();
-    await expect(projectsPage.gridText("End Date")).toBeVisible();
-    await expect(projectsPage.gridText("Modification Date")).toBeVisible();
-    await expect(projectsPage.gridText("Modified By")).toBeVisible();
-    await expect(projectsPage.gridText("Project Ownership")).toBeVisible();
+    await expect(projectsPage.gridText('Start Date')).toBeVisible();
+    await expect(projectsPage.gridText('End Date')).toBeVisible();
+    await expect(projectsPage.gridText('Modification Date')).toBeVisible();
+    await expect(projectsPage.gridText('Modified By')).toBeVisible();
+    await expect(projectsPage.gridText('Project Ownership')).toBeVisible();
 
     // 8. Open the Edit modal for the row we just created. As with the
     // Create modal in step 2, the modal's identity is implicit in the
@@ -172,15 +170,9 @@ test.describe("Project creation (UI)", () => {
     const expectedServerEnd = formatIsoDateAsMmDdYyyy(created.endDate);
 
     await expect.poll(async () => editModal.nameInput.inputValue()).toBe(form.name);
-    await expect
-      .poll(async () => editModal.descriptionInput.inputValue())
-      .toBe(form.description);
-    await expect
-      .poll(async () => editModal.startDateInput.inputValue())
-      .toBe(expectedServerStart);
-    await expect
-      .poll(async () => editModal.endDateInput.inputValue())
-      .toBe(expectedServerEnd);
+    await expect.poll(async () => editModal.descriptionInput.inputValue()).toBe(form.description);
+    await expect.poll(async () => editModal.startDateInput.inputValue()).toBe(expectedServerStart);
+    await expect.poll(async () => editModal.endDateInput.inputValue()).toBe(expectedServerEnd);
 
     // 10. Dismiss the Edit modal so afterEach starts from a clean DOM.
     await editModal.clickCancel();
