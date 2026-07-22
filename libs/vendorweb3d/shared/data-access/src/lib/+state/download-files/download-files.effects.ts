@@ -76,12 +76,10 @@ export class Vendorweb3dDownloadFilesEffects {
     this.actions$.pipe(
       ofType(DownloadFilesActions.downloadFiles),
       switchMap((action) =>
-        this.downloadFilesService
-          .downloadFiles(action.params, action.challenge)
-          .pipe(
-            map((downloadFiles) => DownloadFilesActions.downloadFilesSuccess({ downloadFiles })),
-            catchError((error) => of(DownloadFilesActions.downloadFilesFailure({ errorMessage: error })))
-          )
+        this.downloadFilesService.downloadFiles(action.params, action.challenge).pipe(
+          map((downloadFiles) => DownloadFilesActions.downloadFilesSuccess({ downloadFiles })),
+          catchError((error) => of(DownloadFilesActions.downloadFilesFailure({ errorMessage: error })))
+        )
       )
     )
   );
@@ -105,9 +103,7 @@ export class Vendorweb3dDownloadFilesEffects {
       ofType(DownloadFilesActions.fetchLatestProductImage),
       mergeMap((action) =>
         this.productDetailsService.getProductDetails(action.productId).pipe(
-          map((productDetails) =>
-            DownloadFilesActions.fetchLatestProductImageSuccess({ productDetails })
-          ),
+          map((productDetails) => DownloadFilesActions.fetchLatestProductImageSuccess({ productDetails })),
           catchError((error) =>
             of(DownloadFilesActions.fetchLatestProductImageFailure({ errorMessage: error.message }))
           )

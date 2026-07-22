@@ -357,9 +357,7 @@ export class CloseoutFacade {
   }
 
   updateCostAllocation(updates: UpdateWbsCostAllocation[]) {
-    this.store.dispatch(
-      CloseoutActions.updateCostAllocation({ updates })
-    );
+    this.store.dispatch(CloseoutActions.updateCostAllocation({ updates }));
   }
 
   deleteWbsCostAllocation(request: DeleteWbsCostAllocationRequest) {

@@ -1,4 +1,4 @@
-import { FacetsItem } from "./facets-item.model";
+import { FacetsItem } from './facets-item.model';
 
 export interface Facets {
   commodity: FacetsItem[];

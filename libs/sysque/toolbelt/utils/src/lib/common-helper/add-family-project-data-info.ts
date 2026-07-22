@@ -26,8 +26,8 @@ export class AddFamilyProjectDataInfo {
     }
     const result = this.addFamilyInformationFacade.getUpdatedProjectParameters() as any;
     if (result !== null && result !== undefined) {
-    item.parameters = editFamilyItem?.parameters;
-    item.pushParameters = !isProjectDataBtnDisabled ? editFamilyItem?.pushParameters : '';
+      item.parameters = editFamilyItem?.parameters;
+      item.pushParameters = !isProjectDataBtnDisabled ? editFamilyItem?.pushParameters : '';
     }
   }
 }

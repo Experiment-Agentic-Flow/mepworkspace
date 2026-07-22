@@ -160,6 +160,9 @@ const reducer = createReducer(
   on(SharedGraphicalTakeoffActions.togglePointText, (state) => {
     return { ...state, isPointTextHidden: !state.isPointTextHidden };
   }),
+  on(SharedGraphicalTakeoffActions.setPointTextHidden, (state, action) => {
+    return { ...state, isPointTextHidden: action.isPointTextHidden };
+  }),
   on(SharedGraphicalTakeoffActions.setTakeoffInProgress, (state, action) => {
     return { ...state, takeoffInProgress: action.takeoffInProgress };
   }),

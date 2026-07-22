@@ -2,7 +2,11 @@ import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { CalculationsService } from './calculations.service';
 import { CONTENT_BASE_URI } from '@hcworkspace/building-materials/file-processing/tokens';
-import { FileCalculationResponse, FileCalculation, CalculationChangesResponse } from '@hcworkspace/building-materials/file-processing/model';
+import {
+  FileCalculationResponse,
+  FileCalculation,
+  CalculationChangesResponse,
+} from '@hcworkspace/building-materials/file-processing/model';
 
 describe('CalculationsService', () => {
   let service: CalculationsService;
@@ -173,15 +177,11 @@ describe('CalculationsService', () => {
       const mockResponse: CalculationChangesResponse = {
         hasChanges: true,
         fileId,
-        primaryKeyChanges: [
-          { previousPrimaryKeys: ['OldPK1', 'OldPK2'], newPrimaryKey: ['NewPK1'] },
-        ],
+        primaryKeyChanges: [{ previousPrimaryKeys: ['OldPK1', 'OldPK2'], newPrimaryKey: ['NewPK1'] }],
         mappingChanges: [
           { sourceField: 'SourceA', previousTargetFields: ['OldTarget'], newTargetFields: ['NewTarget'] },
         ],
-        calculationChanges: [
-          { targetField: 'FieldA', previousFormula: 'OldFormula', newFormula: 'NewFormula' },
-        ],
+        calculationChanges: [{ targetField: 'FieldA', previousFormula: 'OldFormula', newFormula: 'NewFormula' }],
       };
 
       service.getCalculationChanges(fileId).subscribe((response) => {

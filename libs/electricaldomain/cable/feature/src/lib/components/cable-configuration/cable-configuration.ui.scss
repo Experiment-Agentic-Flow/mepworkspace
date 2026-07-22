@@ -1,32 +1,32 @@
 @use '../cable-details/cable-details.component.scss' as *;
 
 .cable-configuration-container {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  align-self: stretch;
 }
 
 .cable-configuration-section-header {
-    display: flex;
-    padding: 0 16px;
-    align-items: center;
-    gap: 16px;
-    align-self: stretch;
+  display: flex;
+  padding: 0 16px;
+  align-items: center;
+  gap: 16px;
+  align-self: stretch;
 }
 
 .cable-configuration-sub-container {
-    display: flex;
-    //height: 64px;
-    align-items: flex-start;
-    gap: 16px;
-    align-self: stretch;
+  display: flex;
+  //height: 64px;
+  align-items: flex-start;
+  gap: 16px;
+  align-self: stretch;
 }
 
 .cable-configuration-content-container {
-    display: flex;
-    padding: 5px 16px 10px 16px;
-    align-items: flex-end;
-    gap: 10px;
-    align-self: stretch;
+  display: flex;
+  padding: 5px 16px 10px 16px;
+  align-items: flex-end;
+  gap: 10px;
+  align-self: stretch;
 }

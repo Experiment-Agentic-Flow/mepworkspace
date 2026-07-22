@@ -83,7 +83,9 @@
 .fitItem {
   color: var(--light-fill-color-text-primary, rgba(0, 0, 0, 0.9));
   text-align: left;
-  font-feature-settings: 'init' on, 'fina' on;
+  font-feature-settings:
+    'init' on,
+    'fina' on;
   text-wrap: wrap;
   inline-size: 260px;
   flex-grow: 1;

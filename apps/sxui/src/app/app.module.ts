@@ -25,12 +25,8 @@ import {
   SharedMepAuthenticateDataAccessModule,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { MepEmailConfig } from '@hcworkspace/shared-platform-mep-email-data-access';
-import {
-  SharedApplicationSettingsDataAccessModule,
-} from '@hcworkspace/shared/application-settings/data-access';
-import {
-  SharedApplicationLoginOrchestrationDataAccessModule,
-} from '@hcworkspace/shared/application/login-orchestration/data-access';
+import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
+import { SharedApplicationLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { SharedApplicationNavigationDataAccessModule } from '@hcworkspace/shared/application/navigation/data-access';
 import {
   NAVIGATION_STATE_SERVICE,
@@ -40,9 +36,7 @@ import { SharedContentDistributorManagementFeatureModule } from '@hcworkspace/sh
 import { DISTRIBUTOR_MANAGEMENT_CONFIG } from '@hcworkspace/shared/content/distributor/management/feature';
 import { StateService as SharedContentPricingStateServiceInterface } from '@hcworkspace/shared/content/distributor/pricing/feature';
 import { SharedEstimatingContentTopazDataAccessModule } from '@hcworkspace/shared/estimating/content/topaz/data-access';
-import {
-  SharedFeatureFlagsDataAccessModule,
-} from '@hcworkspace/shared/feature-flags/data-access';
+import { SharedFeatureFlagsDataAccessModule } from '@hcworkspace/shared/feature-flags/data-access';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedPlatformGainsightUtilModule } from '@hcworkspace/shared/platform/gainsight/util';
 import { SharedPlatformLogrocketDataAccessModule } from '@hcworkspace/shared/platform/logrocket/data-access';
@@ -53,9 +47,7 @@ import {
   ManageProjectService,
   StateService as ProjectSharedFeatureStateServiceInterface,
 } from '@hcworkspace/shared/platform/projects/feature';
-import {
-  SharedTermsOfServiceDataAccessModule
-} from '@hcworkspace/shared/platform/terms-of-service/data-access';
+import { SharedTermsOfServiceDataAccessModule } from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-service/tokens';
 import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
@@ -131,7 +123,7 @@ import { LOGIN_ORCHESTRATION_SKU } from '@hcworkspace/shared/application/login-o
     },
     provideTransloco({
       config: getTranslocoConfig(),
-      loader: TranslocoHttpLoader
+      loader: TranslocoHttpLoader,
     }),
     provideTranslocoLocale(),
     { provide: SharedContentPricingStateServiceInterface, useExisting: SharedContentPricingStateService },
@@ -183,10 +175,10 @@ import { LOGIN_ORCHESTRATION_SKU } from '@hcworkspace/shared/application/login-o
       provide: ManageContractorsFeatureStateServiceInterface,
       useExisting: ManageContractorsStateService,
     },
-    { 
-      provide: LOGIN_ORCHESTRATION_SKU, 
-      useValue: 'sxuiSku' 
-    }
+    {
+      provide: LOGIN_ORCHESTRATION_SKU,
+      useValue: 'sxuiSku',
+    },
   ],
   imports: [
     AppEndpointModule,
@@ -206,7 +198,7 @@ import { LOGIN_ORCHESTRATION_SKU } from '@hcworkspace/shared/application/login-o
     }),
     EffectsModule.forRoot([LoginOrchestrationEffects, OrchestrationEffects, MepAuthenticateEffects]),
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
-    !env.environment.production ? StoreDevtoolsModule.instrument({connectInZone: true}) : [],
+    !env.environment.production ? StoreDevtoolsModule.instrument({ connectInZone: true }) : [],
     SharedMepLicenseFeatureModule,
     SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
     SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),

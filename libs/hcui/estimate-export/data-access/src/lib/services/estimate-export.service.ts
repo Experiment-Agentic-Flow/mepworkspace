@@ -41,7 +41,6 @@ export class EstimateExportService {
     bomList: Bom[],
     quotes: CloseoutQuoteResponse[]
   ): Observable<any> {
-
     this.closeoutApi.loadSubcontractors(estimate.id);
     this.closeoutApi.loadEquipment(estimate.id);
     this.closeoutApi.loadGeneralExpense(estimate.id);
@@ -51,7 +50,10 @@ export class EstimateExportService {
       this.closeoutApi.loadedEquipment$,
       this.closeoutApi.loadedGeneralExpense$,
     ]).pipe(
-      filter(([_, loadedSubcontractors,loadedEquipment, loadedGeneralExpense ]) => loadedSubcontractors && loadedEquipment && loadedGeneralExpense),
+      filter(
+        ([_, loadedSubcontractors, loadedEquipment, loadedGeneralExpense]) =>
+          loadedSubcontractors && loadedEquipment && loadedGeneralExpense
+      ),
       take(1),
       switchMap(([closeoutStateReloaded]) => {
         const workbook: Workbook = new Workbook();

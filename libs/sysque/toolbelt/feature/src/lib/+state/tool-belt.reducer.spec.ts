@@ -20,7 +20,7 @@ import {
   updateIsClearanceSuccess,
   CheckInvalidShortcutsSuccess,
   GetConfigurationLocationSuccess,
-  GetProjectsListSuccess
+  GetProjectsListSuccess,
 } from './toolbelt.actions';
 import { HangerSpecification } from '../../../../data-access/src/lib/domain/hanger-specification';
 import { ToolGroup } from '../models/tool-item-group';
@@ -201,8 +201,8 @@ describe('ToolBelt Reducer', () => {
         imageDescriptionType: ImageDescriptionType.INN,
         itemPath: '',
         centerRadius: '',
-        height: ''
-      }
+        height: '',
+      },
     ];
     const action = getFittingsListActionSuccess({ fittingList: fittingList });
     const result = toolbeltReducer(state, action);
@@ -251,7 +251,7 @@ describe('ToolBelt Reducer', () => {
     const result = toolbeltReducer(initialState, action);
     expect(result.dockablePanelList).toEqual(dockPanelList);
   });
-  
+
   it('should handle updateIsHangerNeededSuccess', () => {
     const isHangerUpdated: BooleanObject = { value: false };
     const action = updateIsHangerNeededSuccess({ isHangerUpdated });

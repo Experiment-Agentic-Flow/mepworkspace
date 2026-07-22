@@ -30,10 +30,11 @@ describe('AppComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        TranslocoLocaleModule, RouterTestingModule
+        TranslocoLocaleModule,
+        RouterTestingModule,
       ],
       providers: [
         {
@@ -60,7 +61,7 @@ describe('AppComponent', () => {
             }),
         },
         { provide: NavigationFacade, useFactory: () => MockService(NavigationFacade, navigationFacadeStub) },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 

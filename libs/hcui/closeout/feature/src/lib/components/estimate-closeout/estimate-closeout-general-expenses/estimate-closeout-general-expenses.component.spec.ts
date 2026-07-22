@@ -58,7 +58,7 @@ describe('EstimateCloseoutGeneralExpensesComponent', () => {
         { provide: AptrinsicService, useValue: aptrinsicStub },
         { provide: CloseoutFacade, useValue: closeoutFacadeStub },
         { provide: EstimatesApi, useValue: estimatesApi },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });

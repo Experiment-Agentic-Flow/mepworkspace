@@ -15,16 +15,16 @@ describe('AssignProjectDialog', () => {
 
   it('should create a dialog with the correct component and configuration', () => {
     const sysquePopupConfig: SysquePopupConfig = {
-        component: null,
-        data: null,
-        height: 580,
-        width: 520,
-        componentTitle: 'Assign Project Parameter Values',
-        visible: false,
-        applicationTitle: '',
-        dragEnabled: false,
-        hideOnOutsideClick: false,
-        showCloseButton: false
+      component: null,
+      data: null,
+      height: 580,
+      width: 520,
+      componentTitle: 'Assign Project Parameter Values',
+      visible: false,
+      applicationTitle: '',
+      dragEnabled: false,
+      hideOnOutsideClick: false,
+      showCloseButton: false,
     };
 
     assignProjectDialog.create(sysquePopupConfig);

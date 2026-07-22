@@ -8,16 +8,10 @@ import { SysqueContextMenuModule } from '../../../../../../shared/ui/src/lib/com
 import { FormsModule } from '@angular/forms';
 import { SystemOperationsComponent } from './system-operations.component';
 
-
-
 @NgModule({
   declarations: [SystemOperationsComponent],
-  imports: [
-    CommonModule,
-    FormsModule,
-    SysqueContextMenuModule
-  ],
+  imports: [CommonModule, FormsModule, SysqueContextMenuModule],
   exports: [SystemOperationsComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-export class SystemOperationsModule { }
+export class SystemOperationsModule {}

@@ -2,9 +2,8 @@ import { Directive, EventEmitter, HostListener, Input, Output } from '@angular/c
 
 @Directive({
   selector: '[mepDragDrop]',
-  standalone: false
+  standalone: false,
 })
-
 export class DndDirective {
   @Output() emitFiles: EventEmitter<any> = new EventEmitter();
   @Input() files = [];

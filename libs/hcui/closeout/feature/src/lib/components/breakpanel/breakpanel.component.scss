@@ -7,7 +7,7 @@
 }
 
 .breakdown-header {
-  color: #0B0A12;
+  color: #0b0a12;
   font-size: 16px;
   font-weight: 600;
   padding-bottom: 16px;
@@ -15,7 +15,7 @@
 
 #btnAddBreakdown {
   background-color: transparent;
-  border: 1px dashed #D0D0D7;
+  border: 1px dashed #d0d0d7;
   border-radius: 17px;
   color: #1f7bb5;
   height: 70px;
@@ -27,7 +27,6 @@
     font-weight: normal;
     padding-top: 4px;
   }
-
 }
 
 #btnAddBreakdown:hover {
@@ -51,9 +50,9 @@
 }
 
 .system-select-header {
-  padding-top:12px;
+  padding-top: 12px;
   font-size: 10px;
-  color: #8C8B96;
+  color: #8c8b96;
   padding-bottom: 4px;
 }
 
@@ -62,7 +61,7 @@
   align-items: center;
 }
 
-.select-delete-breakdown .trash-holder{
+.select-delete-breakdown .trash-holder {
   padding-left: 12px;
   cursor: pointer;
 }
@@ -70,7 +69,7 @@
 .select-delete-breakdown i {
   font-size: 16px;
 }
-  
+
 .disabled {
   pointer-events: none; //  use this if you want to block all pointer events on element
   //display: none; // use this if you want to hide element
@@ -79,7 +78,7 @@
 :host ::ng-deep dx-select-box.dx-texteditor.dx-editor-outlined {
   border-radius: 0px;
 
-  & input.dx-texteditor-input{
+  & input.dx-texteditor-input {
     border-radius: 0px;
   }
 }

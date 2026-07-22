@@ -74,11 +74,33 @@ describe('AutocountFacade', () => {
     });
   });
 
+  describe('reviewDraft', () => {
+    it('should expose the draft style and layer ids from the store', () => {
+      jest.spyOn(store as any, 'selectSignal').mockReturnValue(signal({ styleId: 'style-id', layerId: 'layer-id' }) as any);
+
+      autocountFacade = TestBed.inject(AutocountFacade);
+
+      expect(autocountFacade.reviewDraft()).toEqual({ styleId: 'style-id', layerId: 'layer-id' });
+    });
+  });
+
   describe('closeContext', () => {
     it('should dispatch closeContext', () => {
       autocountFacade = TestBed.inject(AutocountFacade);
       autocountFacade.closeContext();
       expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.closeContext());
+    });
+  });
+
+  describe('saveStyleAndLayerId', () => {
+    it('should dispatch saveStyleAndLayerId', () => {
+      autocountFacade = TestBed.inject(AutocountFacade);
+
+      autocountFacade.saveStyleAndLayerId('search-id', 'style-id', 'layer-id');
+
+      expect(store.dispatch).toHaveBeenCalledWith(
+        AutocountActions.saveStyleAndLayerId({ searchId: 'search-id', styleId: 'style-id', layerId: 'layer-id' })
+      );
     });
   });
 

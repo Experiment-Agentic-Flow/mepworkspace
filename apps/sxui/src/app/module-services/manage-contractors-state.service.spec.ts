@@ -11,10 +11,7 @@ describe('Service: ManageContractorsStateService', () => {
     };
 
     TestBed.configureTestingModule({
-      providers: [
-        ManageContractorsStateService,
-        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiStub },
-      ],
+      providers: [ManageContractorsStateService, { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiStub }],
     });
   });
 

@@ -48,7 +48,7 @@ describe('HomeComponent', () => {
     };
 
     translocoServiceMock = {
-      translate: jest.fn()
+      translate: jest.fn(),
     };
 
     stateServiceMock = {
@@ -70,7 +70,7 @@ describe('HomeComponent', () => {
         { provide: Router, useValue: routerMock },
         { provide: SharedApiService, useValue: sharedApiServiceMock },
         { provide: TranslocoService, useValue: translocoServiceMock },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA],
     }).compileComponents();
@@ -110,12 +110,10 @@ describe('HomeComponent', () => {
     const translations: Record<string, string> = {
       'home.infoModal.title': 'Fake Title',
       'home.infoModal.subtitle': 'Fake Message',
-      'home.infoModal.confirmBtn': 'Confirm'
+      'home.infoModal.confirmBtn': 'Confirm',
     };
 
-    jest.spyOn(translocoService, 'translate').mockImplementation(
-      (key: string) => translations[key] ?? key
-    );
+    jest.spyOn(translocoService, 'translate').mockImplementation((key: string) => translations[key] ?? key);
 
     component.comingSoonWarning();
 
@@ -126,7 +124,7 @@ describe('HomeComponent', () => {
       primaryBtnText: 'Confirm',
       secondaryBtnText: undefined,
       useEvents: false,
-      width: "475"
+      width: '475',
     });
   });
 
@@ -157,10 +155,12 @@ describe('HomeComponent', () => {
 
     failureSubject.next();
     expect(component.showSkeleton).toBe(false);
-    expect(showToastSpy).toHaveBeenCalledWith(expect.objectContaining({
-      message: 'Failed to load the page data!',
-      type: 'error',
-    }));
+    expect(showToastSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        message: 'Failed to load the page data!',
+        type: 'error',
+      })
+    );
   });
 
   it('should navigate on onSearchClick', () => {

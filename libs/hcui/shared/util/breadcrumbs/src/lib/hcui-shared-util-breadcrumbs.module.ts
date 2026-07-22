@@ -5,10 +5,7 @@ import { featureScopeFactory } from './transloco.scope';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 
 @NgModule({
-  imports: [
-    CommonModule,
-    TranslocoModule,
-    TranslocoLocaleModule,],
+  imports: [CommonModule, TranslocoModule, TranslocoLocaleModule],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,

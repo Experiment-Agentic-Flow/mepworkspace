@@ -20,7 +20,6 @@ export class DrawingCompareFacade {
   activeOverlay = this.store.selectSignal(DrawingCompareSelectors.getActiveOverlay);
   drawingCompareConfig = this.store.selectSignal(DrawingCompareSelectors.getDrawingCompareConfig);
   realignDrawingOverlay = this.store.selectSignal(DrawingCompareSelectors.getRealignDrawingOverlay);
-  showNewVersionToast = this.store.selectSignal(DrawingCompareSelectors.getShowNewVersionToast);
   manualAlignmentInProgress$ = this.store.select(DrawingCompareSelectors.getManualAlignmentInProgress);
   drawingCompareMatrix$ = this.store.select(DrawingCompareSelectors.getDrawingCompareMatrix);
   isAutoAlignComplete$ = this.store.select(DrawingCompareSelectors.getIsAutoAlignComplete);
@@ -58,10 +57,6 @@ export class DrawingCompareFacade {
 
   toggleNewVersionOverlay(value: boolean): void {
     this.store.dispatch(DrawingCompareActions.toggleNewVersionOverlay({ value }));
-  }
-
-  toggleNewVersionToast(value: boolean): void {
-    this.store.dispatch(DrawingCompareActions.toggleNewVersionToast({ value }));
   }
 
   setDrawingCompareMode(isActive: boolean) {

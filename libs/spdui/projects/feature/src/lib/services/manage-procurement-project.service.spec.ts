@@ -9,9 +9,7 @@ describe('ManageProcurementProjectService', () => {
     const formBuilderStub: FormBuilder = new FormBuilder();
 
     TestBed.configureTestingModule({
-      providers: [{ provide: FormBuilder, useFactory: () => formBuilderStub },
-        { provide: DatePipe },
-      ],
+      providers: [{ provide: FormBuilder, useFactory: () => formBuilderStub }, { provide: DatePipe }],
     });
   });
 
@@ -64,14 +62,14 @@ describe('ManageProcurementProjectService', () => {
       endDate: '12/02/2021',
       startDate: '1/02/2021',
       licenseId: 'licenseId',
-      address: {text: 'test', geometry: null},
+      address: { text: 'test', geometry: null },
       procurement: {
         estimator: 'estimator',
         projectManager: 'projectManager',
         internalProjectId: 'internalProjectId',
         accountProjectId: 'accountProjectId',
         suppliers: [],
-        erpJobCode: 'erpJobCode'
+        erpJobCode: 'erpJobCode',
       },
     } as any;
 
@@ -91,7 +89,7 @@ describe('ManageProcurementProjectService', () => {
         projectManager: 'projectManager',
         internalProjectId: 'internalProjectId',
         accountProjectId: 'accountProjectId',
-        erpJobCode: 'erpJobCode'
+        erpJobCode: 'erpJobCode',
       },
     } as any);
 
@@ -106,14 +104,14 @@ describe('ManageProcurementProjectService', () => {
       endDate: '12/02/2021',
       startDate: '1/02/2021',
       licenseId: 'licenseId',
-      address: {text: null, geometry: null},
+      address: { text: null, geometry: null },
       procurement: {
         estimator: 'estimator',
         projectManager: 'projectManager',
         internalProjectId: 'internalProjectId',
         accountProjectId: 'accountProjectId',
         suppliers: [],
-        erpJobCode: 'erpJobCode'
+        erpJobCode: 'erpJobCode',
       },
     } as any;
 
@@ -133,7 +131,7 @@ describe('ManageProcurementProjectService', () => {
         projectManager: 'projectManager',
         internalProjectId: 'internalProjectId',
         accountProjectId: 'accountProjectId',
-        erpJobCode: 'erpJobCode'
+        erpJobCode: 'erpJobCode',
       },
     } as any);
 
@@ -148,14 +146,14 @@ describe('ManageProcurementProjectService', () => {
       endDate: '12/02/2021',
       startDate: '1/02/2021',
       licenseId: 'licenseId',
-      address: {text: 'test', geometry: null},
+      address: { text: 'test', geometry: null },
       procurement: {
         estimator: '',
         projectManager: '',
         internalProjectId: '',
         accountProjectId: '',
         suppliers: [],
-        erpJobCode: ''
+        erpJobCode: '',
       },
     } as any;
 
@@ -175,7 +173,7 @@ describe('ManageProcurementProjectService', () => {
         projectManager: null,
         internalProjectId: null,
         accountProjectId: null,
-        erpJobCode: null
+        erpJobCode: null,
       } as any,
     } as any);
 
@@ -190,14 +188,14 @@ describe('ManageProcurementProjectService', () => {
       endDate: '2022-10-01',
       startDate: '2022-10-01',
       licenseId: 'licenseId',
-      address: {text: null, geometry: null},
+      address: { text: null, geometry: null },
       procurement: {
         estimator: '',
         projectManager: '',
         internalProjectId: '',
         accountProjectId: '',
         suppliers: [],
-        erpJobCode: ''
+        erpJobCode: '',
       },
     } as any;
 
@@ -225,14 +223,14 @@ describe('ManageProcurementProjectService', () => {
       endDate: null,
       startDate: null,
       licenseId: 'licenseId',
-      address: {text: null, geometry: null},
+      address: { text: null, geometry: null },
       procurement: {
         estimator: '',
         projectManager: '',
         internalProjectId: '',
         accountProjectId: '',
         suppliers: [],
-        erpJobCode: ''
+        erpJobCode: '',
       },
     } as any;
 
@@ -259,14 +257,14 @@ describe('ManageProcurementProjectService', () => {
       description: 'Test Description',
       startDate: '1/02/2021',
       endDate: '12/02/2021',
-      address: {text: 'test', geometry: null},
+      address: { text: 'test', geometry: null },
       procurement: {
         estimator: 'estimator',
         projectManager: 'projectManager',
         internalProjectId: 'internalProjectId',
         accountProjectId: 'accountProjectId',
         suppliers: [],
-        erpJobCode: 'erpJobCode'
+        erpJobCode: 'erpJobCode',
       },
     };
 
@@ -350,7 +348,7 @@ describe('ManageProcurementProjectService', () => {
         internalProjectId: undefined,
         accountProjectId: undefined,
         suppliers: [],
-        erpJobCode: undefined
+        erpJobCode: undefined,
       },
     };
 

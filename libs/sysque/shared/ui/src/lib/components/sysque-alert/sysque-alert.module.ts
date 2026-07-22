@@ -10,6 +10,6 @@ import { SysqueAlertComponent } from './sysque-alert.component';
   declarations: [SysqueAlertComponent],
   imports: [CommonModule],
   exports: [SysqueAlertComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class SysqueAlertModule {}

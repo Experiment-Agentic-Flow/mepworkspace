@@ -35,11 +35,7 @@ export const manufacturersRoutes: Route[] = [
     Vendorweb3dSharedFeatureModule,
     SharedUserInterfaceMepSpinnerModule,
   ],
-  declarations: [
-    ManufacturersComponent,
-    ManufacturerTileComponent,
-    ManufacturerGridComponent
-  ],
+  declarations: [ManufacturersComponent, ManufacturerTileComponent, ManufacturerGridComponent],
   exports: [],
   providers: [
     {

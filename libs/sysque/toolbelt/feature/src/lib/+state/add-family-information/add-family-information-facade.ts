@@ -2,8 +2,8 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { IAddFamilyInformationFacade } from "libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/add-family-information-facade-interface";
-import { Injectable } from "@angular/core";
+import { IAddFamilyInformationFacade } from 'libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/add-family-information-facade-interface';
+import { Injectable } from '@angular/core';
 import {
   convertCableTrayStringToSysqueSizeRangeVM,
   convertCableTraySysqueSizeRangeVMToString,
@@ -29,16 +29,44 @@ import {
   convertRGBAStringToIntARGB,
   setItem,
 } from '../../../../../utils/src/lib/family-information.utils';
-import { SysqueSizeRangeItemsVM } from "libs/sysque/shared/ui/src/lib/models/sysque-size-range-vm";
-import { LocalStorageService } from "../../../../../utils/src/lib/local-storage/local-storage.service";
-import { GlobalConstants } from "../../constants/global-constants";
-import { FieldFabConduitSizeRangeVM, HandAndMachineBendSizeRangeVM, IFamilyInformationItem, KickHandAndMachineBendSizeRangeVM, Parameters } from "../../components/add-family-information/add-family-information-types";
-import { AddFamilyInformationData, AddFamilyInformationReturnCodes, FamilyInformationItem, ServiceType, connectorDescription } from "../../models/family-information-model";
-import { Store } from "@ngrx/store";
-import { ApplyDeviceEquipmentDetails, ChangeFamilyInformationDialogDimensions, DeleteServiceType, GetPdfLocationPath, GetUserCustomImage, OpenPdfFile, SaveFamilyInformationInXml, SaveServiceType, SendClosePopupAction, ValidateAndGetData } from "./add-family-information-actions";
-import { from, Observable } from "rxjs";
-import { selectDeviceEquipmentInputData, selectOpenPdfFile, selectPdfLocationPath, selectUserCustomImage } from "./add-family-information-selector";
-import { AddFamilyInformationState } from "./add-family-information-reducer";
+import { SysqueSizeRangeItemsVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-size-range-vm';
+import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
+import { GlobalConstants } from '../../constants/global-constants';
+import {
+  FieldFabConduitSizeRangeVM,
+  HandAndMachineBendSizeRangeVM,
+  IFamilyInformationItem,
+  KickHandAndMachineBendSizeRangeVM,
+  Parameters,
+} from '../../components/add-family-information/add-family-information-types';
+import {
+  AddFamilyInformationData,
+  AddFamilyInformationReturnCodes,
+  FamilyInformationItem,
+  ServiceType,
+  connectorDescription,
+} from '../../models/family-information-model';
+import { Store } from '@ngrx/store';
+import {
+  ApplyDeviceEquipmentDetails,
+  ChangeFamilyInformationDialogDimensions,
+  DeleteServiceType,
+  GetPdfLocationPath,
+  GetUserCustomImage,
+  OpenPdfFile,
+  SaveFamilyInformationInXml,
+  SaveServiceType,
+  SendClosePopupAction,
+  ValidateAndGetData,
+} from './add-family-information-actions';
+import { from, Observable } from 'rxjs';
+import {
+  selectDeviceEquipmentInputData,
+  selectOpenPdfFile,
+  selectPdfLocationPath,
+  selectUserCustomImage,
+} from './add-family-information-selector';
+import { AddFamilyInformationState } from './add-family-information-reducer';
 import { sendPopupRoutingAction } from '../toolbelt.actions';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
 import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
@@ -46,11 +74,14 @@ import { FamilyInformationReceiveController } from '../../receive-controllers/fa
 import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
 import { Item } from '../../../../../../toolbelt/data-access/src/lib/domain/item';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
-import { BackendService } from "../../../../../../toolbelt/utils/src/lib/sysque-backend/backend.service";
+import { BackendService } from '../../../../../../toolbelt/utils/src/lib/sysque-backend/backend.service';
 import { LineGraphicsDialogConfig } from '../../../../../feature/src/lib/components/add-family-information/line-graphics';
-import { CreateServiceTypeDialogConfig } from "../../components/add-family-information/create-service-type";
-import { DeviceEquipmentDetailsDataToApply, DeviceEquipmentDetailsInputData } from "../../models/device-equipment-details-return-codes";
-import { TooltipItemInfo } from "../../../../../utils/src/lib/common-helper/tooltip-item-info/tooltip-item-info";
+import { CreateServiceTypeDialogConfig } from '../../components/add-family-information/create-service-type';
+import {
+  DeviceEquipmentDetailsDataToApply,
+  DeviceEquipmentDetailsInputData,
+} from '../../models/device-equipment-details-return-codes';
+import { TooltipItemInfo } from '../../../../../utils/src/lib/common-helper/tooltip-item-info/tooltip-item-info';
 import { SysQueStateService } from '../../../../../utils/src/lib/sysque-electrical-state/sysque-elecrical-state.service';
 
 @Injectable({ providedIn: 'root' })
@@ -71,7 +102,7 @@ export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
 
   public getLocalStorageData(key: string): IFamilyInformationItem[] | SysqueElectricalState {
     return this.localStorageService.getStorage(key);
-  }  
+  }
 
   public registerControllers(): void {
     this.receiveMessageHandler.registerController(new FamilyInformationReceiveController(this.localStorageService));
@@ -167,7 +198,7 @@ export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
 
       this.state.fittingList[index] = item;
       this.localStorageService.updateDispatchLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.state);
-      this.localStorageService.updateDispatchLocalStorage(GlobalConstants.UPDATE_PANEL_TYPE, item.panelCircuitChecked)
+      this.localStorageService.updateDispatchLocalStorage(GlobalConstants.UPDATE_PANEL_TYPE, item.panelCircuitChecked);
       this.sysqueStateService.setElectricalState(this.state);
     } else {
       this.updateItemsList(item);
@@ -223,7 +254,7 @@ export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
   }
 
   public onClickedToOpenProjectData(): void {
-   let sysquePopupConfig = new SysquePopupConfig();
+    let sysquePopupConfig = new SysquePopupConfig();
     createDialog(sysquePopupConfig, GlobalConstants.PROJECT_DATA_DIALOG);
     this.store.dispatch(
       sendPopupRoutingAction({
@@ -314,5 +345,5 @@ export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
       categoryName,
       false,
     ]);
-  } 
+  }
 }

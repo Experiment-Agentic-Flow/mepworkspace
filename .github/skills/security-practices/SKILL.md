@@ -12,12 +12,14 @@ Comprehensive security guidance for the MEP workspace Angular monorepo.
 ### ✅ Secure Token Patterns
 
 **Store tokens in secure, HttpOnly cookies** (set by server during login):
+
 ```typescript
 // HttpOnly cookies are automatically managed by browser
 // No need to manually handle; browser sends with every request
 ```
 
 **For SPA tokens (if must be in memory)**:
+
 ```typescript
 // ❌ DON'T store in localStorage
 localStorage.setItem('token', token); // Vulnerable to XSS
@@ -45,8 +47,8 @@ export class AuthInterceptor implements HttpInterceptor {
     if (this.auth.hasToken()) {
       req = req.clone({
         setHeaders: {
-          Authorization: `Bearer ${this.auth.getToken()}`
-        }
+          Authorization: `Bearer ${this.auth.getToken()}`,
+        },
       });
     }
 
@@ -59,8 +61,8 @@ export class AuthInterceptor implements HttpInterceptor {
               // Retry original request with new token
               req = req.clone({
                 setHeaders: {
-                  Authorization: `Bearer ${this.auth.getToken()}`
-                }
+                  Authorization: `Bearer ${this.auth.getToken()}`,
+                },
               });
               return next.handle(req);
             }),
@@ -112,11 +114,11 @@ export class SafeHtmlComponent {
 }
 ```
 
-### ❌ Never Use bypassSecurityTrust* Without Proper Validation
+### ❌ Never Use bypassSecurityTrust\* Without Proper Validation
 
 ```typescript
 // ❌ DANGEROUS - completely disables sanitization
-[innerHTML]="sanitizer.bypassSecurityTrustHtml(userContent)"
+[innerHTML] = 'sanitizer.bypassSecurityTrustHtml(userContent)';
 
 // ✅ ONLY IF you own the content or have strict validation
 // Must document in code with explicit comment:
@@ -124,6 +126,7 @@ export class SafeHtmlComponent {
 ```
 
 **If you must use `bypassSecurityTrust*`**:
+
 1. Document the reason in a code comment
 2. Include it in PR description with security flag
 3. Add unit test verifying the safe source
@@ -186,13 +189,14 @@ export const appConfig: ApplicationConfig = {
   providers: [
     HttpClientXsrfModule.withOptions({
       cookieName: 'X-CSRF-TOKEN', // Server cookie name
-      headerName: 'X-CSRF-TOKEN'   // Header name sent with requests
-    })
-  ]
+      headerName: 'X-CSRF-TOKEN', // Header name sent with requests
+    }),
+  ],
 };
 ```
 
 **Server must**:
+
 1. Set CSRF token in secure, HttpOnly cookie on login
 2. Validate token in request header for state-changing operations (POST, PUT, DELETE)
 
@@ -200,12 +204,12 @@ export const appConfig: ApplicationConfig = {
 
 ```typescript
 // ✅ Automatic - HttpClientXsrfModule handles this
-this.http.post('/api/estimates', data) // Token included automatically
+this.http.post('/api/estimates', data); // Token included automatically
 
 // ✅ Explicit (if needed)
 this.http.post('/api/estimates', data, {
-  headers: { 'X-CSRF-TOKEN': this.getToken() }
-})
+  headers: { 'X-CSRF-TOKEN': this.getToken() },
+});
 
 // ❌ UNSAFE - GET requests don't need CSRF (no state change)
 // But never make state changes via GET
@@ -237,8 +241,8 @@ const routes: Routes = [
   {
     path: 'estimates',
     component: EstimateListComponent,
-    canActivate: [authGuard]
-  }
+    canActivate: [authGuard],
+  },
 ];
 ```
 
@@ -260,8 +264,8 @@ const routes: Routes = [
   {
     path: 'admin',
     canMatch: [adminGuard],
-    loadChildren: () => import('./admin/admin.module').then(m => m.AdminModule)
-  }
+    loadChildren: () => import('./admin/admin.module').then((m) => m.AdminModule),
+  },
 ];
 ```
 
@@ -337,7 +341,7 @@ export class ApiService {
     return this.http.get<Estimate[]>('/api/estimates').pipe(
       // Only retry GET (idempotent)
       retry({ count: 3, delay: 1000 }),
-      catchError(err => {
+      catchError((err) => {
         console.error('Failed to fetch estimates', err.status);
         return throwError(() => new Error('Failed to load data'));
       })
@@ -350,17 +354,17 @@ export class ApiService {
 
 The following patterns should be **flagged immediately** during code review and in automated scanning:
 
-| Pattern | Issue | Severity | Remediation |
-|---------|-------|----------|-------------|
-| `accessToken: "..."` Hardcoded string | Access token in source | **Critical** | Move to environment variables; rotate token |
-| `password: "..."` String literal | Password in source | **Critical** | Remove; use env var or vault |
-| `[innerHTML]="userInput"` | XSS vulnerability | **High** | Use text binding or sanitize with `DomSanitizer` |
-| `bypassSecurityTrust*` without comment | Security bypass | **Critical** | Document reason; validate source ownership |
-| Unmanaged `.subscribe()` | Memory leak (also perf impact) | **Medium** | Use `takeUntilDestroyed()` |
-| Secret in URL/query param | Token/key exposure in browser history | **Critical** | Use POST body or secure cookie |
-| No CSRF token in POST | CSRF vulnerability | **High** | Enable `HttpClientXsrfModule` |
-| Missing route guards | Unauthorized access | **High** | Add `canActivate` / `canMatch` |
-| `Object.assign()` with user data | Prototype pollution | **Medium** | Use immutable patterns or sanitize keys |
+| Pattern                                | Issue                                 | Severity     | Remediation                                      |
+| -------------------------------------- | ------------------------------------- | ------------ | ------------------------------------------------ |
+| `accessToken: "..."` Hardcoded string  | Access token in source                | **Critical** | Move to environment variables; rotate token      |
+| `password: "..."` String literal       | Password in source                    | **Critical** | Remove; use env var or vault                     |
+| `[innerHTML]="userInput"`              | XSS vulnerability                     | **High**     | Use text binding or sanitize with `DomSanitizer` |
+| `bypassSecurityTrust*` without comment | Security bypass                       | **Critical** | Document reason; validate source ownership       |
+| Unmanaged `.subscribe()`               | Memory leak (also perf impact)        | **Medium**   | Use `takeUntilDestroyed()`                       |
+| Secret in URL/query param              | Token/key exposure in browser history | **Critical** | Use POST body or secure cookie                   |
+| No CSRF token in POST                  | CSRF vulnerability                    | **High**     | Enable `HttpClientXsrfModule`                    |
+| Missing route guards                   | Unauthorized access                   | **High**     | Add `canActivate` / `canMatch`                   |
+| `Object.assign()` with user data       | Prototype pollution                   | **Medium**   | Use immutable patterns or sanitize keys          |
 
 ## Authentication & Authorization Checklist
 
@@ -393,17 +397,17 @@ this.http.get('/api/estimates'); // Returns all; filter in UI
 
 ## OWASP Top 10 — Angular Relevance
 
-| Risk | Angular Mitigation |
-|---|---|
-| A01 Broken Access Control | Route guards (`canActivate`/`canMatch`) + server-side authorization (never rely on client only) |
-| A02 Cryptographic Failures | No secrets in bundle or `environment.ts`; HTTPS enforced at server |
-| A03 Injection | Angular template auto-escaping; `DomSanitizer` for HTML; `encodeURIComponent` for URL params |
-| A04 Insecure Design | Threat modelling at design time; avoid client-side enforcement of business rules that must live server-side |
-| A05 Security Misconfiguration | CSP headers; no `unsafe-inline`; `HttpOnly` cookies |
-| A06 Vulnerable & Outdated Components | `npm audit` in CI; pin transitive deps; avoid unpatched Angular or third-party packages |
-| A07 Authentication Failures | `HttpOnly` cookies or in-memory tokens; interceptor attaches auth; refresh token rotation |
-| A08 Software/Data Integrity | `integrity` attribute on script tags (SRI); dependency audits |
-| A09 Logging Failures | Never log auth tokens, PII, or session IDs in console or analytics |
+| Risk                                 | Angular Mitigation                                                                                          |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| A01 Broken Access Control            | Route guards (`canActivate`/`canMatch`) + server-side authorization (never rely on client only)             |
+| A02 Cryptographic Failures           | No secrets in bundle or `environment.ts`; HTTPS enforced at server                                          |
+| A03 Injection                        | Angular template auto-escaping; `DomSanitizer` for HTML; `encodeURIComponent` for URL params                |
+| A04 Insecure Design                  | Threat modelling at design time; avoid client-side enforcement of business rules that must live server-side |
+| A05 Security Misconfiguration        | CSP headers; no `unsafe-inline`; `HttpOnly` cookies                                                         |
+| A06 Vulnerable & Outdated Components | `npm audit` in CI; pin transitive deps; avoid unpatched Angular or third-party packages                     |
+| A07 Authentication Failures          | `HttpOnly` cookies or in-memory tokens; interceptor attaches auth; refresh token rotation                   |
+| A08 Software/Data Integrity          | `integrity` attribute on script tags (SRI); dependency audits                                               |
+| A09 Logging Failures                 | Never log auth tokens, PII, or session IDs in console or analytics                                          |
 
 ## Related References
 

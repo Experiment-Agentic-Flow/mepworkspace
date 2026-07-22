@@ -1,8 +1,8 @@
-import { ProgressStatusEnum } from "../enum/progress-status-enum";
-import { Status } from "./status.model";
+import { ProgressStatusEnum } from '../enum/progress-status-enum';
+import { Status } from './status.model';
 
 export class ErpSync {
-  status: Status<ProgressStatusEnum>
+  status: Status<ProgressStatusEnum>;
   vendorCode: string;
   glCode: string;
   erpJobCode: string;

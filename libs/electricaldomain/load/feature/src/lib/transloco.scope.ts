@@ -1,4 +1,4 @@
-import { availableLanguages } from "libs/electricaldomain/common/data-access/src/lib/common.models";
+import { availableLanguages } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 /*
 For each language, the function uses Promise.all to load two JSON files asynchronously.
@@ -12,12 +12,12 @@ The final result of the reduce method is an object where each language code maps
 This loader object can then be used by the translation service to dynamically load the appropriate translations based on the active language.
 */
 export const loader = availableLanguages.reduce((acc: any, lang) => {
-  acc[lang] = () => Promise.all([
-    import(`./assets/i18n/${lang}.json`),
-    import(`./../../../../common/assets/i18n/${lang}.json`)
-  ]).then(([loadTranslations, commonTranslations]) => ({
-    ...loadTranslations.default,
-    ...commonTranslations.default
-  }));
+  acc[lang] = () =>
+    Promise.all([import(`./assets/i18n/${lang}.json`), import(`./../../../../common/assets/i18n/${lang}.json`)]).then(
+      ([loadTranslations, commonTranslations]) => ({
+        ...loadTranslations.default,
+        ...commonTranslations.default,
+      })
+    );
   return acc;
 }, {});

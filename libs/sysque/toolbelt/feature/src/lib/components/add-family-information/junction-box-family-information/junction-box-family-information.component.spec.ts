@@ -124,7 +124,7 @@ describe('JunctionBoxFamilyInformationComponent', () => {
       updateLocalStorage: jest.fn(),
       getUpdatedProjectParameters: jest.fn(),
       onClickedToOpenProjectData: jest.fn(),
-      setItemToAdd: jest.fn()
+      setItemToAdd: jest.fn(),
     };
 
     acrylicSurfaceService = {
@@ -142,15 +142,13 @@ describe('JunctionBoxFamilyInformationComponent', () => {
         MockComponent(AlertComponent),
         MockComponent(DxButtonComponent),
       ],
-      imports: [
-        CommonModule
-      ],
+      imports: [CommonModule],
       providers: [
-          { provide: ADD_FAMILY_INFORMATION_FACADE_TOKEN, useValue: addFamilyInformationFacadeMock },
-           { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService },
-        provideZoneChangeDetection()
+        { provide: ADD_FAMILY_INFORMATION_FACADE_TOKEN, useValue: addFamilyInformationFacadeMock },
+        { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService },
+        provideZoneChangeDetection(),
       ],
-      schemas: [CUSTOM_ELEMENTS_SCHEMA]
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
 
     addFamilyInformationFacade = TestBed.inject(ADD_FAMILY_INFORMATION_FACADE_TOKEN);
@@ -270,7 +268,7 @@ describe('JunctionBoxFamilyInformationComponent', () => {
     component.hideAlert();
 
     // Assert
-    expect(component.warningMessage).toBe("");
+    expect(component.warningMessage).toBe('');
     expect(component.isAlertVisible).toBe(false);
   });
 
@@ -306,7 +304,7 @@ describe('JunctionBoxFamilyInformationComponent', () => {
       lstSizes: [],
       isPushOption: true,
       index: 0,
-      isPushedChecked: false
+      isPushedChecked: false,
     };
     item.pushParameters = 'param1,param2,param3';
     const mockSpy = jest
@@ -320,7 +318,7 @@ describe('JunctionBoxFamilyInformationComponent', () => {
     // Assert
     expect(addFamilyInformationFacade.saveFamilyInformationInXml).toHaveBeenCalled();
     expect(updateLocalStorageSpy).toHaveBeenCalled();
-    expect(mockSpy).toHaveBeenCalled();    
+    expect(mockSpy).toHaveBeenCalled();
   });
 
   it('should handle success response from saveFamilyInformationInXml', () => {

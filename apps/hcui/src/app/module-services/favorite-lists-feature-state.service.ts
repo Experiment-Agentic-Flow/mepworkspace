@@ -43,15 +43,17 @@ export class FavoriteListsFeatureStateService extends StateService {
     private applicationSettingsApi: ApplicationSettingsApi
   ) {
     super();
-    this.assemblyProviders$ = of([this.trimbleLibraryAssembliesContentProvider, this.workbenchAssembliesContentProvider]);
+    this.assemblyProviders$ = of([
+      this.trimbleLibraryAssembliesContentProvider,
+      this.workbenchAssembliesContentProvider,
+    ]);
     this.componentProviders$ = of([this.topazComponentContentProvider, this.itemLibraryProvider]);
     this.applicationSettings$ = this.applicationSettingsApi.applicationSettings$;
     this.isUkLicense$ = this.featureFlagsApi.isUkLicenseFlag$;
   }
 
   getSearchConfigs(): Observable<ContentSearchProviderConfig[]> {
-    return this.featureFlagsApi.isUkLicenseFlag$.
-      pipe(
+    return this.featureFlagsApi.isUkLicenseFlag$.pipe(
       switchMap((isUKLicense) => {
         const configs: Observable<ContentSearchProviderConfig>[] = [];
         const region = this.applicationSettingsApi.region();

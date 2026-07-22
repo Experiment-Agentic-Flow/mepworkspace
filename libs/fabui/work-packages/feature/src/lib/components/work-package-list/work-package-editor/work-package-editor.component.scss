@@ -11,6 +11,21 @@
     display: flex;
     gap: 0.5rem;
     justify-content: space-between;
+
+    modus-wc-button {
+      position: relative;
+    }
+
+    & .dirty-indicator {
+      position: absolute;
+      top: 0.25rem;
+      right: 0.25rem;
+      width: 0.5rem;
+      height: 0.5rem;
+      border-radius: 50%;
+      background-color: var(--fab-color-status-warning);
+      z-index: 1;
+    }
   }
 }
 

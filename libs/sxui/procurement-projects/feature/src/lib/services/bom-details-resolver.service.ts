@@ -1,23 +1,25 @@
 import { merge } from 'rxjs';
 import { mapTo, take } from 'rxjs/operators';
 import { Actions, ofType } from '@ngrx/effects';
-import { Injectable } from "@angular/core";
-import { ActivatedRouteSnapshot, RouterStateSnapshot } from "@angular/router";
-import { SxuiProjectsActions, SxuiProjectsFacade } from "@hcworkspace/sxui/procurement-projects/data-access";
+import { Injectable } from '@angular/core';
+import { ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
+import { SxuiProjectsActions, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
-
-export class BomDetailsResolverService  {
-  constructor(private projectsFacade: SxuiProjectsFacade, private actions$: Actions) { }
+export class BomDetailsResolverService {
+  constructor(
+    private projectsFacade: SxuiProjectsFacade,
+    private actions$: Actions
+  ) {}
 
   resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot) {
-      this.projectsFacade.loadBom(route.params.bomId);
+    this.projectsFacade.loadBom(route.params.bomId);
 
-      const success$ = this.actions$.pipe(ofType(SxuiProjectsActions.loadBomSuccess), mapTo(true));
-      const error$ = this.actions$.pipe(ofType(SxuiProjectsActions.loadBomFailure), mapTo(false));
+    const success$ = this.actions$.pipe(ofType(SxuiProjectsActions.loadBomSuccess), mapTo(true));
+    const error$ = this.actions$.pipe(ofType(SxuiProjectsActions.loadBomFailure), mapTo(false));
 
-      return merge(success$, error$).pipe(take(1));
+    return merge(success$, error$).pipe(take(1));
   }
 }

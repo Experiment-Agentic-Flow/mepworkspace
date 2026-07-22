@@ -18,9 +18,8 @@ import { Component } from '@angular/core';
       </div>
     </div>
   `,
-  standalone: false
+  standalone: false,
 })
-
 export class CorrespondenceTypeTemplateComponent {
   onSwitchValueClick(event, cell) {
     cell.data.typeValue = event.value;

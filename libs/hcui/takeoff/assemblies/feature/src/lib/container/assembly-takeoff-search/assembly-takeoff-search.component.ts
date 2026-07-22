@@ -2,7 +2,7 @@ import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { Observable, Subject } from 'rxjs';
-import { take} from 'rxjs/operators';
+import { take } from 'rxjs/operators';
 import { AssembliesTakeoffSearchConfigFactoryService } from '../../services/assemblies-takeoff-search-config-factory.service';
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
@@ -39,7 +39,6 @@ export class AssemblyTakeoffSearchComponent implements OnInit, OnDestroy {
   onTakeoffClicked(e) {
     this.assemblyFacade.assemblySelectedForTakeoff(e.providerKey, e.item.id, e.item.name, AssemblyCategory.Assembly);
     this.isTakeoffPanelVisible = true;
-
   }
 
   ngOnDestroy() {

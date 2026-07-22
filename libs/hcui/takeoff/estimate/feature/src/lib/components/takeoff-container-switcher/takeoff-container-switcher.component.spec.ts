@@ -42,7 +42,7 @@ describe('TakeoffContainerSwitcherComponent', () => {
         { provide: EstimatesApi, useClass: MockEstimatesApi },
         { provide: DrawingsApi, useClass: MockDrawingsApi },
         { provide: CoreTakeoffApi, useClass: MockCoreTakeoffApi },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();

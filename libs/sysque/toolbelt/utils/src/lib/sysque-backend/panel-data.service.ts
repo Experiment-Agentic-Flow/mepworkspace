@@ -36,7 +36,7 @@ export class PanelDataService {
   }
 
   public getProjectData(): Promise<string[]> {
-    return this.messageHandler.sendRequestAsync('InitializePanelCircuitData');      
+    return this.messageHandler.sendRequestAsync('InitializePanelCircuitData');
   }
 
   public getPanelData(projectName: string, initialize: boolean): Promise<string[]> {

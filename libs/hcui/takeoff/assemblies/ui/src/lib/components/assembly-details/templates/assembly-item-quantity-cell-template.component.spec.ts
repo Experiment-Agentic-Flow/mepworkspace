@@ -7,13 +7,14 @@ import { AssemblyItemQuantityCellTemplateComponent } from './assembly-item-quant
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
-    <dxi-data-grid-column dataField="quantity" caption="Quantity" cellTemplate="itemQuantityCellTemplate"> </dxi-data-grid-column>
+    <dxi-data-grid-column dataField="quantity" caption="Quantity" cellTemplate="itemQuantityCellTemplate">
+    </dxi-data-grid-column>
     <mep-assembly-quantity-cell-template
       [extensionMethods]="extensionMethods"
       [isGroupingApplied]="isGroupingApplied"
     ></mep-assembly-quantity-cell-template>
   </dx-data-grid>`,
-  standalone: false
+  standalone: false,
 })
 class WrapperComponent {
   dataSource = [
@@ -40,9 +41,7 @@ describe('AssemblyItemQuantityCellTemplateComponent', () => {
         TranslocoLocaleModule,
       ],
       declarations: [WrapperComponent, AssemblyItemQuantityCellTemplateComponent],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 

@@ -30,19 +30,20 @@ import { MockModalService } from '../../testing/mocks/mock-modal.service';
 import { MockReportsService } from '../../testing/mocks/mock-reports.service';
 import { ReportsService } from '../services/reports.service';
 
-
 describe('HelpComponent', () => {
   let component: HelpComponent;
   let fixture: ComponentFixture<HelpComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [HelpComponent,
+      declarations: [
+        HelpComponent,
         MockComponent(ContactInformationComponent),
         MockComponent(ReleaseNotesComponent),
         MockComponent(ProfileComponent),
         MockComponent(AboutComponent),
-        MockComponent(TermsOfServiceComponent)],
+        MockComponent(TermsOfServiceComponent),
+      ],
       providers: [
         { provide: StateService, useClass: MockStateService },
         { provide: ReleaseNotesService, useClass: MockReleaseNoteService },
@@ -50,15 +51,13 @@ describe('HelpComponent', () => {
         { provide: VersionService, useClass: MockVersionService },
         { provide: UserService, useClass: MockUserService },
         { provide: IdentityService, useClass: MockIdentityService },
-        { provide: ModalService, useClass: MockModalService},
-        { provide: ReportsService, useClass: MockReportsService},
+        { provide: ModalService, useClass: MockModalService },
+        { provide: ReportsService, useClass: MockReportsService },
         { provide: CustomerService, useClass: MockCustomerService },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
-      imports: [OAuthModule.forRoot(), RouterModule.forRoot([]), HttpClientModule]
-
-    })
-      .compileComponents();
+      imports: [OAuthModule.forRoot(), RouterModule.forRoot([]), HttpClientModule],
+    }).compileComponents();
   });
 
   beforeEach(() => {

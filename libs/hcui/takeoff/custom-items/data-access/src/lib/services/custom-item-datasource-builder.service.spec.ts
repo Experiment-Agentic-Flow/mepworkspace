@@ -17,7 +17,7 @@ describe('CustomItemDataSourceBuilderService', () => {
   let httpController: HttpTestingController;
   let estimatesApiMock: EstimatesApi;
   let toastServiceMock: MepToastService;
-  let translocoServiceMock: TranslocoService
+  let translocoServiceMock: TranslocoService;
 
   beforeEach(() => {
     jest.resetAllMocks();
@@ -87,9 +87,7 @@ describe('CustomItemDataSourceBuilderService', () => {
       req.flush({ message: 'Load failed' }, { status: 500, statusText: 'Internal Server Error' });
 
       await expect(loadPromise).rejects.toThrow();
-      expect(toastServiceMock.error).toHaveBeenCalledWith(
-        expect.stringContaining('500')
-      );
+      expect(toastServiceMock.error).toHaveBeenCalledWith(expect.stringContaining('500'));
     });
   });
 

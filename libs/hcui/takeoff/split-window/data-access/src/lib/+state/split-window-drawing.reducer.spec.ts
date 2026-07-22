@@ -13,15 +13,13 @@ describe('WindowDrawingReducer', () => {
     expect(state).toBe(initialState);
   });
 
-  [WindowDrawingActions.splitWindowDrawing, WindowDrawingActions.setIsWindowDrawingDetached].forEach(
-    (testAction) => {
-      it(`should set isWindowDrawingDetached to true on ${testAction} action`, () => {
-        const state = windowDrawingReducer(initialState, testAction);
+  [WindowDrawingActions.splitWindowDrawing, WindowDrawingActions.setIsWindowDrawingDetached].forEach((testAction) => {
+    it(`should set isWindowDrawingDetached to true on ${testAction} action`, () => {
+      const state = windowDrawingReducer(initialState, testAction);
 
-        expect(state.isWindowDrawingDetached).toBe(true);
-      });
-    }
-  );
+      expect(state.isWindowDrawingDetached).toBe(true);
+    });
+  });
 
   [WindowDrawingActions.combineWindowDrawing, WindowDrawingBroadcastActions.broadcastCombineWindowDrawing].forEach(
     (testAction) => {

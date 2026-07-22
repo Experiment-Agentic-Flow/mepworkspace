@@ -42,7 +42,7 @@ describe('TakeoffPricingComponent', () => {
       providers: [
         TakeoffPricingGridColumnDefinition,
         { provide: TakeoffPricingFacade, useFactory: () => takeoffPricingFacade },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     })
       .overrideComponent(TakeoffPricingComponent, {
@@ -330,7 +330,10 @@ describe('TakeoffPricingComponent', () => {
       component.takeoffForm = new FormGroup([]);
       component.isEditable = true;
       fixture.detectChanges();
-      const updateValueAndValiditySpy = jest.spyOn(component.takeoffForm.controls.takeoffPricing, 'updateValueAndValidity');
+      const updateValueAndValiditySpy = jest.spyOn(
+        component.takeoffForm.controls.takeoffPricing,
+        'updateValueAndValidity'
+      );
 
       const onRowValidatingEvent = { isValid: false };
       component.onRowValidating(onRowValidatingEvent);
@@ -346,7 +349,10 @@ describe('TakeoffPricingComponent', () => {
       component.takeoffForm = new FormGroup([]);
       component.isEditable = true;
       fixture.detectChanges();
-      const updateValueAndValiditySpy = jest.spyOn(component.takeoffForm.controls.takeoffPricing, 'updateValueAndValidity');
+      const updateValueAndValiditySpy = jest.spyOn(
+        component.takeoffForm.controls.takeoffPricing,
+        'updateValueAndValidity'
+      );
 
       const onKeyDownEvent = { event: { key: 'Escape' } };
       component.onKeyDown(onKeyDownEvent);

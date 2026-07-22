@@ -19,9 +19,10 @@ export class ExternalRoutingService {
   subscribeToExternalRouting() {
     this.webViewSubscription?.unsubscribe();
     this.webViewSubscription = this.webViewService.webViewMessage.subscribe((message) => {
+      if (message.type.toLowerCase() !== 'externalrouting') {
+        return;
+      }
 
-      if (message.type.toLowerCase() !== 'externalrouting') { return; }
-      
       // Handle the external routing message
       console.log('External routing message received:', message);
 

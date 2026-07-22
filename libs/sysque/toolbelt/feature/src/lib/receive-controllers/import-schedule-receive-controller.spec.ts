@@ -4,9 +4,9 @@ import { ImportScheduleReceiveController } from './import-schedule-receive-contr
 
 describe('ImportScheduleReceiveController', () => {
   let controller: ImportScheduleReceiveController;
-  let mockLocalStorageService: LocalStorageService = <LocalStorageService><unknown>{
+  let mockLocalStorageService: LocalStorageService = <LocalStorageService>(<unknown>{
     updateDispatchLocalStorage: jest.fn(),
-  };
+  });
 
   beforeEach(() => {
     controller = new ImportScheduleReceiveController(mockLocalStorageService);

@@ -16,23 +16,20 @@ describe('MyQuotesAndOrdersComponent', () => {
     const ordersFacadeStub = MockService(OrdersFacade, {
       ordersBreadcrumbs$: EMPTY,
     });
-    
+
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        TranslocoLocaleModule
+        TranslocoLocaleModule,
       ],
       declarations: [MyQuotesAndOrdersComponent, MockComponent(OrderListGridComponent)],
-      providers: [
-        { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
-        provideZoneChangeDetection()
-      ]
+      providers: [{ provide: OrdersFacade, useFactory: () => ordersFacadeStub }, provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(MyQuotesAndOrdersComponent);
@@ -60,9 +57,9 @@ describe('MyQuotesAndOrdersComponent', () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
       spyOn(ordersFacade, 'setOrdersBreadcrumbs');
 
-      mockTranslateObject("orders.myQuotesAndOrders", "My Quotes & Orders");
+      mockTranslateObject('orders.myQuotesAndOrders', 'My Quotes & Orders');
 
-      fixture = TestBed.createComponent(MyQuotesAndOrdersComponent);      
+      fixture = TestBed.createComponent(MyQuotesAndOrdersComponent);
 
       fixture.detectChanges();
 

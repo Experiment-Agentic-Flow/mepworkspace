@@ -52,31 +52,31 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
     const hangersUIClientService: HangersUiClientService = <any>{
       getDistributionStatus() {},
       getTicketFromSession() {},
-      startDistribution() {}
-    }
+      startDistribution() {},
+    };
 
     const hangersPropertiesClientService: HangersPropertiesClientService = <any>{
       getProperties() {},
-    }
+    };
 
     const hangersModelChecksService: HangersModelChecksService = <any>{
       runChecks() {},
       getCheckIssues() {},
       getCheckIssueDefinitions() {},
-    }
+    };
 
     const clientController: ClientController = <any>{
       getTransferStatus() {},
       getSessionId() {},
       isAvailable() {},
-    }
+    };
 
     const hangersPrepareModelFacade: HangersPrepareModelFacade = <any>{
       delayPollUploadModelStatus() {},
       delayPollCheckStatus() {},
       dispatchPollUploadModelStatus() {},
       dispatchPollCheckStatus() {},
-    }
+    };
 
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule, StoreModule.forRoot({})],
@@ -84,7 +84,7 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
         provideMockActions(() => actions),
         HangersPrepareEffects,
         provideMockStore({ initialState }),
-        { provide: ClientController, useFactory: () => clientController  },
+        { provide: ClientController, useFactory: () => clientController },
         { provide: HangersModelChecksService, useFactory: () => hangersModelChecksService },
         { provide: HangersUiClientService, useFactory: () => hangersUIClientService },
         { provide: HangersPropertiesClientService, useFactory: () => hangersPropertiesClientService },
@@ -97,8 +97,7 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
     jest.clearAllTimers();
   });
 
-  it('LoadUserPreferences should dispatch LoadUserPreferencesSuccess', fakeAsync((
-  ) => {
+  it('LoadUserPreferences should dispatch LoadUserPreferencesSuccess', fakeAsync(() => {
     // Arrange
     const effects = TestBed.inject<HangersPrepareEffects>(HangersPrepareEffects);
     const propertyClientService = TestBed.inject<HangersPropertiesClientService>(HangersPropertiesClientService);
@@ -179,7 +178,6 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
       })
     );
 
-
     // Trigger the observable
     flush();
   }));
@@ -190,7 +188,9 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
     const controller = TestBed.inject<ClientController>(ClientController);
 
     jest.spyOn(controller, 'isAvailable').mockImplementation(() => true);
-    jest.spyOn(controller, 'getTransferStatus').mockReturnValue(of({ returnCode: ReturnCodes.Succeeded, status: 'dummy' }));
+    jest
+      .spyOn(controller, 'getTransferStatus')
+      .mockReturnValue(of({ returnCode: ReturnCodes.Succeeded, status: 'dummy' }));
 
     // Act
     actions = hot('-a', { a: prepareActions.PollUploadModelStatus() });
@@ -213,7 +213,9 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
     const controller = TestBed.inject<ClientController>(ClientController);
 
     jest.spyOn(controller, 'isAvailable').mockImplementation(() => true);
-    jest.spyOn(controller, 'getTransferStatus').mockReturnValue(of({ returnCode: ReturnCodes.Canceled, status: 'dummy' }));
+    jest
+      .spyOn(controller, 'getTransferStatus')
+      .mockReturnValue(of({ returnCode: ReturnCodes.Canceled, status: 'dummy' }));
 
     // Act
     actions = hot('-a', { a: prepareActions.PollUploadModelStatus() });
@@ -236,7 +238,9 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
     const facade = TestBed.inject<HangersPrepareModelFacade>(HangersPrepareModelFacade);
 
     jest.spyOn(controller, 'isAvailable').mockImplementation(() => true);
-    jest.spyOn(controller, 'getTransferStatus').mockReturnValue(of({ returnCode: ReturnCodes.InProgress, status: 'InProgress' }));
+    jest
+      .spyOn(controller, 'getTransferStatus')
+      .mockReturnValue(of({ returnCode: ReturnCodes.InProgress, status: 'InProgress' }));
     const spyFacade = jest.spyOn(facade, 'delayPollUploadModelStatus');
 
     // Act
@@ -262,7 +266,9 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
     const controller = TestBed.inject<ClientController>(ClientController);
 
     jest.spyOn(controller, 'isAvailable').mockImplementation(() => true);
-    jest.spyOn(controller, 'getTransferStatus').mockReturnValue(of({ returnCode: ReturnCodes.Failed, status: 'dummy' }));
+    jest
+      .spyOn(controller, 'getTransferStatus')
+      .mockReturnValue(of({ returnCode: ReturnCodes.Failed, status: 'dummy' }));
 
     // Act
     actions = hot('-a', { a: prepareActions.PollUploadModelStatus() });

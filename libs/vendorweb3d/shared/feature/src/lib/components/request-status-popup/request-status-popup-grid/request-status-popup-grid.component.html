@@ -30,7 +30,8 @@
     >
       <dxo-data-grid-header-filter [visible]="true" height="auto"></dxo-data-grid-header-filter>
       <dxo-data-grid-search-panel [visible]="true" placeholder="Search"></dxo-data-grid-search-panel>
-      <dxo-data-grid-scrolling [useNative]="false" [scrollByContent]="true" [scrollByThumb]="true"> </dxo-data-grid-scrolling>
+      <dxo-data-grid-scrolling [useNative]="false" [scrollByContent]="true" [scrollByThumb]="true">
+      </dxo-data-grid-scrolling>
       <dxi-data-grid-column
         [allowEditing]="false"
         [allowSorting]="false"
@@ -153,7 +154,10 @@
         alignment="left"
         [width]="200"
       >
-        <dxo-data-grid-header-filter [visible]="true" [dataSource]="getIssueTypeFilters()"></dxo-data-grid-header-filter>
+        <dxo-data-grid-header-filter
+          [visible]="true"
+          [dataSource]="getIssueTypeFilters()"
+        ></dxo-data-grid-header-filter>
         <div *dxTemplate="let mkc of 'issueTypes'">
           <div class="issue-type">
             <span class="issue-type-chips">{{ mkc.data.issueTypes[0] | fittingIssueTypes }}</span>

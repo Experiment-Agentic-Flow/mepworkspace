@@ -42,7 +42,7 @@ export class DownloadDropdownComponent implements OnInit, OnDestroy {
 
   multiDownloadOptions = MultiDownloadOptions;
 
-  constructor(private readonly downloadFilesFacade: Vendorweb3dDownloadFilesFacade) { }
+  constructor(private readonly downloadFilesFacade: Vendorweb3dDownloadFilesFacade) {}
 
   ngOnInit(): void {
     this.subscribeToApplicationVersion();

@@ -1,7 +1,7 @@
-import { AssociatedCompany } from "./associated-company.model";
-import { CompanyBase } from "./company-base.model";
-import { DistributorProfile } from "./distributor-profile.model";
-import { User } from "./user.model";
+import { AssociatedCompany } from './associated-company.model';
+import { CompanyBase } from './company-base.model';
+import { DistributorProfile } from './distributor-profile.model';
+import { User } from './user.model';
 
 export interface CompanyDetail extends CompanyBase {
   externalCompanyId: string;
