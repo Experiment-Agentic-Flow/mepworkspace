@@ -409,7 +409,7 @@ export class EstimateInfoData {
 
     logic.colClassNumber = cell.colClassNumber;
 
-    if (cell.fieldName.endsWith('bidStatus')) {
+    if (cell?.fieldName?.endsWith('bidStatus')) {
       logic.maxMenuHeight = 'none';
     }
 
