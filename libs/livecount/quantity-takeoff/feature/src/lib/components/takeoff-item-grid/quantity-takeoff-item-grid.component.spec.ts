@@ -4550,8 +4550,7 @@ describe(TakeoffItemGridComponent.name, () => {
     });
   });
 
-  describe('constructor subscriptions (non-multiselect)', () => {
-    let rowsSelectedSubject: Subject<{ parentId: string | null }>;
+  describe('constructor subscriptions', () => {
     let clearRowsSelectionSubject: Subject<void>;
 
     const mockItemsGridWithDeselectAll = () =>
