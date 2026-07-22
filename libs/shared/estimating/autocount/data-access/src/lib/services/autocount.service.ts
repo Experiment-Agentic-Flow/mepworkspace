@@ -156,4 +156,9 @@ export interface RunAiForDrawingsRequest {
     drawingUrl: string;
     pdfDrawingUrl: string;
   }[];
+  /**
+   * * version 2: SAM-based / Trimble+company symbol library detection
+   * * otherwise: Sahi-based / Trimble library detection
+   */
+  modelVersion: number;
 }
