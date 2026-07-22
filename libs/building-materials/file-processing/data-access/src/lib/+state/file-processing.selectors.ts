@@ -173,3 +173,5 @@ export const selectHasBusinessRulesChanged = createSelector(
     return pkChanged || hasAddedRows || hasDismissedFields;
   }
 );
+
+export const selectUsers = createSelector(selectFileProcessingState, (state: FileProcessingState) => state.users);

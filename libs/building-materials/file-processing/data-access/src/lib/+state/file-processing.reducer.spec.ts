@@ -3,6 +3,7 @@ import { Action } from '@ngrx/store';
 import * as FileProcessingActions from './file-processing.actions';
 import {
   FileProcessingEntity,
+  User,
   MappingField,
   MappingOrigin,
   TargetField,
@@ -1370,6 +1371,29 @@ describe('FileProcessing Reducer', () => {
       const result = fileProcessingReducer(previousState, action);
 
       expect(result).toBe(previousState);
+    });
+  });
+
+  describe('loadUsers', () => {
+    const mockUsers: User[] = [
+      { userId: 'u1', firstName: 'Alice', lastName: 'Smith', email: 'alice@example.com' },
+      { userId: 'u2', firstName: 'Bob', lastName: 'Jones', email: 'bob@example.com' },
+    ];
+
+    it('should populate users on success', () => {
+      const action = FileProcessingActions.loadUsersSuccess({ users: mockUsers });
+      const result = fileProcessingReducer(initialFileProcessingState, action);
+
+      expect(result.users).toEqual(mockUsers);
+    });
+
+    it('should clear users and set error on failure', () => {
+      const previousState: FileProcessingState = { ...initialFileProcessingState, users: mockUsers };
+      const action = FileProcessingActions.loadUsersFailure({ error: 'Failed' });
+      const result = fileProcessingReducer(previousState, action);
+
+      expect(result.users).toEqual([]);
+      expect(result.error).toBe('Failed');
     });
   });
 });
