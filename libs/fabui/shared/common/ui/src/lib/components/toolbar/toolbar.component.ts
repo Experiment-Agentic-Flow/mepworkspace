@@ -55,7 +55,11 @@ const TOOL_REGISTRY: Record<ToolbarToolId, ToolbarToolConfig> = {
   close: { id: 'close', icon: 'close', labelKey: 'toolbar.labels.close' },
   detach: { id: 'detach', icon: 'window_dock_undock', labelKey: 'toolbar.labels.detach' },
   attach: { id: 'attach', icon: 'close_fullscreen', labelKey: 'toolbar.labels.attach' },
-  'bill-of-materials': { id: 'bill-of-materials', icon: 'clipboard_planning', labelKey: 'toolbar.labels.billOfMaterials' },
+  'bill-of-materials': {
+    id: 'bill-of-materials',
+    icon: 'clipboard_planning',
+    labelKey: 'toolbar.labels.billOfMaterials',
+  },
   'work-packages': { id: 'work-packages', icon: 'package', labelKey: 'toolbar.labels.workPackages' },
   assemblies: { id: 'assemblies', icon: 'group_items', labelKey: 'toolbar.labels.assemblies' },
   'project-models': { id: 'project-models', icon: 'master_data', labelKey: 'toolbar.labels.projectModels' },
