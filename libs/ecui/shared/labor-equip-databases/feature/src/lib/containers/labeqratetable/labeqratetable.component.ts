@@ -970,7 +970,10 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
         takeUntil(this.unsubscribe)
       )
       .subscribe(() =>
-        this.showSnackbar('One or more rate table column changes could not be saved.', SnackbarEntryMessageType.Error)
+        this.showSnackbar(
+          this.translation.translate('labEqRateTable.columnChangesSaveFailed'),
+          SnackbarEntryMessageType.Error
+        )
       );
 
     this.titleBarService.selectedId$

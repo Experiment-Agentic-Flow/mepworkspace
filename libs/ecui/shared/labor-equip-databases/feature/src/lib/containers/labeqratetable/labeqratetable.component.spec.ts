@@ -898,7 +898,7 @@ describe('LabEqRateTableComponent', () => {
       expect(snackbarSpy).toHaveBeenCalledWith(
         'twineworkspace-estimates',
         SnackbarEntryMessageType.Error,
-        'One or more rate table column changes could not be saved.',
+        'labEqRateTable.columnChangesSaveFailed',
         SnackbarEntryActionType.None
       );
       expect(snackbarSpy).toHaveBeenCalledTimes(1);
