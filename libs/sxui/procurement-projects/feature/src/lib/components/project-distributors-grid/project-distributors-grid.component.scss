@@ -19,7 +19,9 @@
   mep-grid {
     .dx-datagrid-rowsview {
       tbody {
-        tr, td, div {
+        tr,
+        td,
+        div {
           background-color: $col_neutral_white !important;
           border-left: 0 !important;
           border-right: 0 !important;

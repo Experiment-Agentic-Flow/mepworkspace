@@ -12,11 +12,11 @@ import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/sha
       mepCellNotification
       [notificationOption]="showCellNotification(cell)"
     >
-      {{ cell.text | number:'1.2-2' }}
+      {{ cell.text | number: '1.2-2' }}
     </div>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false
+  standalone: false,
 })
 export class SourcePriceCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;

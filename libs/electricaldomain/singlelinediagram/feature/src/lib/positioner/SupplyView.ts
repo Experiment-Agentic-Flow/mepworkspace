@@ -2,15 +2,14 @@ import { ViewComponent } from 'libs/electricaldomain/controlpanel/data-access/sr
 import { Position } from './Position';
 import { IComponentView } from './IComponentView';
 
-
 export class SupplyView implements IComponentView {
   constructor(private component: ViewComponent) {
-    if (component == null || component.Discriminator !== "Supply") {
-      throw new Error("SupplyView must be provided with a Supply component");
+    if (component == null || component.Discriminator !== 'Supply') {
+      throw new Error('SupplyView must be provided with a Supply component');
     }
   }
 
-  position: Position = new Position;
+  position: Position = new Position();
 
   getId(): string {
     return this.component.Id!;
@@ -21,38 +20,38 @@ export class SupplyView implements IComponentView {
   }
 
   isOutputConnector(connectorId: string): boolean {
-    return connectorId === "OUTPUT";
+    return connectorId === 'OUTPUT';
   }
 
-  getPositionSummary(): string{
+  getPositionSummary(): string {
     return this.position.toString();
   }
-  
-  getTypeString(): string{
-    return "Supply";
+
+  getTypeString(): string {
+    return 'Supply';
   }
 
   private strokes: Path2D[] = [];
 
-  draw(context: CanvasRenderingContext2D): void{
+  draw(context: CanvasRenderingContext2D): void {
     this.strokes = [];
     var path = new Path2D();
     path.rect(this.position.x - 25, this.position.y - 50, 50, 50);
     this.strokes.push(path);
-    context.stroke(path);    
-    context.font = "30px Arial";
+    context.stroke(path);
+    context.font = '30px Arial';
     context.textAlign = 'center';
     context.textBaseline = 'middle';
-    context.fillText("TN", this.position.x, this.position.y - 25);
+    context.fillText('TN', this.position.x, this.position.y - 25);
   }
 
-  isHit(context: CanvasRenderingContext2D, x: number, y: number): boolean{    
+  isHit(context: CanvasRenderingContext2D, x: number, y: number): boolean {
     var path = new Path2D();
     path.rect(this.position.x - 25, this.position.y - 50, 50, 50);
-    return context.isPointInStroke(path,x,y);
+    return context.isPointInStroke(path, x, y);
   }
 
   getComponent(): ViewComponent {
-      return this.component;
+    return this.component;
   }
 }

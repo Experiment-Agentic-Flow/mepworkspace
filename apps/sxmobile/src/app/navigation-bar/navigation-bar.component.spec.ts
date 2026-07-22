@@ -42,7 +42,7 @@ describe('NavigationBarComponent', () => {
         { provide: SxmobileProjectsFacade, useValue: projectsFacade },
         { provide: SxmobileQuickListFacade, useValue: quickListFacade },
         { provide: Router, useValue: router },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 

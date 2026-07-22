@@ -8,8 +8,7 @@ import { CloseoutState } from '../+state/closeout.reducer';
   providedIn: 'root',
 })
 export class CloseoutApi implements HcuiCloseoutApi {
-  constructor(private closeoutFacade: CloseoutFacade) {
-  }
+  constructor(private closeoutFacade: CloseoutFacade) {}
 
   closeoutState$: Observable<CloseoutState> = this.closeoutFacade.closeoutState$;
   loadedSub$: Observable<boolean> = this.closeoutFacade.loadedSub$;
@@ -23,9 +22,8 @@ export class CloseoutApi implements HcuiCloseoutApi {
   loadEquipment(estimateId: string) {
     this.closeoutFacade.loadEquipment(estimateId);
   }
-  
+
   loadGeneralExpense(estimateId: string) {
     this.closeoutFacade.loadGeneralExpense(estimateId);
   }
-  
 }

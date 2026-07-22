@@ -9,21 +9,18 @@ import { CellFormat } from '../../../../models/cell-format.enum';
 describe('SubContractorsSection', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, 
+      imports: [
+        HttpClientTestingModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        TranslocoLocaleModule
+        TranslocoLocaleModule,
       ],
-      providers: [
-        SubContractorsSection,
-        TranslocoService,
-        provideTranslocoLocale(),
-      ],
+      providers: [SubContractorsSection, TranslocoService, provideTranslocoLocale()],
     });
   });
 
@@ -95,14 +92,14 @@ describe('SubContractorsSection', () => {
         subContractors_total: {
           cellValue: 20.15,
           translatedHeader: 'estimateExport.finalPricing.total ($):',
-          deleteRow: false, 
-          cellFormat: CellFormat.TwoDecimalsWithComma
+          deleteRow: false,
+          cellFormat: CellFormat.TwoDecimalsWithComma,
         },
         subContractors_subtotal: {
           cellValue: 15,
           translatedHeader: 'estimateExport.finalPricing.subtotal ($):',
-          deleteRow: false, 
-          cellFormat: CellFormat.TwoDecimalsWithComma
+          deleteRow: false,
+          cellFormat: CellFormat.TwoDecimalsWithComma,
         },
         subContractors_adjustment: {
           cellValue: '11.5%',
@@ -162,14 +159,14 @@ describe('SubContractorsSection', () => {
         subContractors_total: {
           cellValue: 20.15,
           translatedHeader: 'estimateExport.finalPricing.total ($):',
-          deleteRow: true, 
-          cellFormat: CellFormat.TwoDecimalsWithComma
+          deleteRow: true,
+          cellFormat: CellFormat.TwoDecimalsWithComma,
         },
         subContractors_subtotal: {
           cellValue: 15,
           translatedHeader: 'estimateExport.finalPricing.subtotal ($):',
-          deleteRow: true, 
-          cellFormat: CellFormat.TwoDecimalsWithComma
+          deleteRow: true,
+          cellFormat: CellFormat.TwoDecimalsWithComma,
         },
         subContractors_adjustment: {
           cellValue: '11.5%',

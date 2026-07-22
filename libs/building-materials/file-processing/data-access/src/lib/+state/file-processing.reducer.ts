@@ -5,6 +5,7 @@ import * as FileProcessingActions from './file-processing.actions';
 import {
   FileProcessingEntity,
   FileJob,
+  User,
   Manufacturer,
   UploadFileStatus,
   TargetField,
@@ -38,6 +39,7 @@ export interface FileProcessingState extends EntityState<FileProcessingEntity> {
   originalPrimaryKeyTargetFields: string[];
   comparisonResults: GetComparisonResultsResponse | null;
   calculationChanges: CalculationChangesResponse | null;
+  users: User[];
 }
 
 export interface FileProcessingPartialState {
@@ -66,6 +68,7 @@ export const initialFileProcessingState: FileProcessingState = fileProcessingAda
   originalPrimaryKeyTargetFields: [],
   comparisonResults: null,
   calculationChanges: null,
+  users: [],
 });
 
 const reducer = createReducer(
@@ -299,6 +302,16 @@ const reducer = createReducer(
     ...state,
     error,
     calculationChanges: null,
+  })),
+
+  on(FileProcessingActions.loadUsersSuccess, (state, { users }) => ({
+    ...state,
+    users,
+  })),
+  on(FileProcessingActions.loadUsersFailure, (state, { error }) => ({
+    ...state,
+    users: [],
+    error,
   }))
 );
 

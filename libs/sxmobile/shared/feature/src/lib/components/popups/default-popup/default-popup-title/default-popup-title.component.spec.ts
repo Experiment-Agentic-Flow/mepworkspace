@@ -18,9 +18,7 @@ describe('DefaultPopupTitleComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [DefaultPopupTitleComponent],
-      providers: [{ provide: PopupControlService, useValue: mockPopupControlService },
-        provideZoneChangeDetection()
-      ],
+      providers: [{ provide: PopupControlService, useValue: mockPopupControlService }, provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(DefaultPopupTitleComponent);

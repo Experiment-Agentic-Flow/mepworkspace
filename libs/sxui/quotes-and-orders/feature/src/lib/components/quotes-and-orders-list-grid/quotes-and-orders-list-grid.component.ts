@@ -16,7 +16,7 @@ import { DxDataGridComponent } from 'devextreme-angular';
   templateUrl: './quotes-and-orders-list-grid.component.html',
   styleUrls: ['./quotes-and-orders-list-grid.component.scss'],
   providers: [QuotesAndOrdersListGridConfig, QuotesAndOrdersListGridColumnDefinition],
-  standalone: false
+  standalone: false,
 })
 export class QuotesAndOrdersListGridComponent implements OnInit, AfterViewInit {
   quotesAndOrdersListDataSource: DataSource;
@@ -88,7 +88,7 @@ export class QuotesAndOrdersListGridComponent implements OnInit, AfterViewInit {
   onRowDoubleClick(event) {
     const breadCrumbs = [
       {
-        id:'quotesAndOrdersLink',
+        id: 'quotesAndOrdersLink',
         name: this.translocoService?.translate(`quotesAndOrders.quotesAndOrdersListGrid.quotes&Orders`),
         path: '/quotesAndOrders',
       },
@@ -97,13 +97,13 @@ export class QuotesAndOrdersListGridComponent implements OnInit, AfterViewInit {
         name: `${event.data.requestType} ${event.data.requestId}`,
         path: '',
       },
-    ]
-    localStorage.setItem('breadCrumbs', JSON.stringify(breadCrumbs))
-    localStorage.setItem('orderOrQuoteDetails', JSON.stringify(event.data))
+    ];
+    localStorage.setItem('breadCrumbs', JSON.stringify(breadCrumbs));
+    localStorage.setItem('orderOrQuoteDetails', JSON.stringify(event.data));
     this.router.navigate(['/quotesAndOrders/details'], {
       state: {
         breadCrumbs: breadCrumbs,
-        data:event.data
+        data: event.data,
       },
     });
   }

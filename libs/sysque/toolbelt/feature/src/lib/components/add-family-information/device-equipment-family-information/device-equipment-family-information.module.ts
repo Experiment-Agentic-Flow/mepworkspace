@@ -27,9 +27,9 @@ const routes: Routes = [
     SysqueDropdownConnectorsModule,
     SysquePdfLocationModule,
     AlertModule,
-    DxButtonModule
+    DxButtonModule,
   ],
   exports: [DeviceEquipmentFamilyInformation],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class DeviceEquipmentFamilyInformationModule {}

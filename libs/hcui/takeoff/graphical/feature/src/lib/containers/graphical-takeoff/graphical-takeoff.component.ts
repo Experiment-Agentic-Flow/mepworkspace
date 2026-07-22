@@ -42,7 +42,11 @@ import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/mod
 import { DrawingsApi, DrawingsConfigService } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { SharedGraphicalTakeoffApi, SharedGraphicalTakeoffFeatures, TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import {
+  SharedGraphicalTakeoffApi,
+  SharedGraphicalTakeoffFeatures,
+  TakeoffInProgress,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { LinkedViewService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { TextSearchApiService } from '@hcworkspace/shared/estimating/text-search/data-access';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
@@ -360,7 +364,10 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
         this.sharedGraphicalTakeoffApi.clearTakeoffInProgress();
       });
 
-    combineLatest([this.takeoffOrchestratorApi.isDeleteTakeoffSuccessfully$, this.takeoffOrchestratorApi.deleteErrorInformation$])
+    combineLatest([
+      this.takeoffOrchestratorApi.isDeleteTakeoffSuccessfully$,
+      this.takeoffOrchestratorApi.deleteErrorInformation$,
+    ])
       .pipe(
         takeUntil(this.unsubscribe$),
         filter(

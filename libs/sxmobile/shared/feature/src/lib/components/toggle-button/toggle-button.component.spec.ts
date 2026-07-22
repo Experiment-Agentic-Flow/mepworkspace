@@ -38,9 +38,7 @@ describe('ToggleButtonComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [ToggleButtonComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 

@@ -44,7 +44,7 @@ export class AddFittingModeFacade implements IAddFittingModeFacade {
 
   public getCategories(systemName: string): Observable<TabDescription[]> {
     return this.service.InitializeCategoryList(systemName);
-  } 
+  }
 
   public executePasteItemsAction(replaceItems: PastedItemsInfo[]): void {
     this.messageHandler.sendRequestAsync(GlobalConstants.LogicToExecuteForPasteItems, [replaceItems]);

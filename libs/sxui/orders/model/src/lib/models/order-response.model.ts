@@ -1,8 +1,8 @@
-import { CivicAddress } from "@hcworkspace/shared/user-interface/mep-civic-address";
-import { ErpSync } from "./common/erp-sync.model";
-import { Status } from "./common/status.model";
-import { OrderStatusEnum } from "./enum/order-status-enum";
-import { DeliveryMethodEnum } from "./enum/delivery-method-enum";
+import { CivicAddress } from '@hcworkspace/shared/user-interface/mep-civic-address';
+import { ErpSync } from './common/erp-sync.model';
+import { Status } from './common/status.model';
+import { OrderStatusEnum } from './enum/order-status-enum';
+import { DeliveryMethodEnum } from './enum/delivery-method-enum';
 
 export class OrderResponse {
   id: string;
@@ -28,5 +28,5 @@ export class OrderResponse {
   totalQuantity: number;
   erpSync: ErpSync;
   phaseType: string;
-  deliveryMethod: DeliveryMethodEnum
+  deliveryMethod: DeliveryMethodEnum;
 }

@@ -46,7 +46,7 @@ import { AcrylicSurfaceService } from '../../acrylic-surface/acrylic-surface.ser
   selector: 'sysque-category-scope',
   templateUrl: './category-scope.component.html',
   styleUrls: ['./category-scope.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class CategoryScopeComponent implements OnInit, OnDestroy {
   @Input() addFittingMode: boolean;
@@ -98,13 +98,13 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
   public selectedTakeOffItem: Item = null;
   public showTakeOffDialog: boolean = false;
   public takeOffLengthHeader: string;
-  private takeOffLength: string = '';  
+  private takeOffLength: string = '';
 
   private readonly closed$ = new Subject<void>();
   private previousSelectedSystem: string;
 
   draggedItemIndex: number;
- 
+
   constructor(
     @Inject(CATEGORY_SCOPE_FACADE_TOKEN) public categoryFacade: ICategoryScopeFacade,
     public copyPasteService: SysQueCopyPasteService,
@@ -143,7 +143,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
     if (this.key !== GlobalConstants.DockableKey || this.showTakeOffDialog || item.isDisabled) {
       return;
     }
- 
+
     this.dockedState = this.categoryFacade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     if (
       this.categoryFacade.getSysqueConnectState() &&
@@ -160,11 +160,12 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
       .join('_');
 
     // Set value 0 for the options that are undefined, null or empty string
-    const cableTrayNumberText = (this.dockedState.cableTrayNumberText || []).map(option => ({
+    const cableTrayNumberText = (this.dockedState.cableTrayNumberText || []).map((option) => ({
       ...option,
       value:
-        option.value === undefined || option.value === null ||
-        (typeof option.value === 'string' && option.value === '') ? 0 : option.value
+        option.value === undefined || option.value === null || (typeof option.value === 'string' && option.value === '')
+          ? 0
+          : option.value,
     }));
 
     const dockableDrawingObjectProperties: DockableDrawingObject = {
@@ -180,13 +181,16 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
       panelName: this.dockedState.panelName,
       wireFillSpec: this.dockedState.wirefillSpec,
       circuits: circuitsLabels,
-      takeOffLength: this.takeOffLength
+      takeOffLength: this.takeOffLength,
     };
 
     this.acrylicSurfaceService.show();
-    const result = this.categoryFacade.sendDrawingOptions(GlobalConstants.DrawingCommand, dockableDrawingObjectProperties);
+    const result = this.categoryFacade.sendDrawingOptions(
+      GlobalConstants.DrawingCommand,
+      dockableDrawingObjectProperties
+    );
     result.subscribe((response) => {
-      if(!response) {
+      if (!response) {
         this.acrylicSurfaceService.hide();
       }
     });
@@ -263,21 +267,23 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
     if (this.isMenuUpdated || !item) {
       return;
     }
-    
+
     this.dockedState = this.categoryFacade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
 
     if (!this.dockedState.releaseVersion) {
-        const releaseVersionLicenseStatus = this.categoryFacade.getLocalStorage(GlobalConstants.DOCK_RELEASE_VERSION_LICENSE_STATUS);
-            this.releaseVersion = releaseVersionLicenseStatus.releaseVersion;
-            this.isLicenseValid = releaseVersionLicenseStatus.isLicenseValid;
+      const releaseVersionLicenseStatus = this.categoryFacade.getLocalStorage(
+        GlobalConstants.DOCK_RELEASE_VERSION_LICENSE_STATUS
+      );
+      this.releaseVersion = releaseVersionLicenseStatus.releaseVersion;
+      this.isLicenseValid = releaseVersionLicenseStatus.isLicenseValid;
     } else {
-        this.releaseVersion = this.dockedState.releaseVersion;
-        this.isLicenseValid = this.dockedState.isLicenseValid;
+      this.releaseVersion = this.dockedState.releaseVersion;
+      this.isLicenseValid = this.dockedState.isLicenseValid;
     }
-    
+
     if (this.dockedState.categoryList && this.dockedState.categoryList.length > 0) {
       this.defaultCategory = this.dockedState.categoryList[0].tabName;
-    } 
+    }
 
     switch (this.key) {
       case GlobalConstants.ManageSrcKey: {
@@ -294,14 +300,14 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
       }
     }
     item.isSysQueConnectOn = this.categoryFacade.getSysqueConnectState();
-    this.dockedState = this.categoryFacade.getDockedState();   
+    this.dockedState = this.categoryFacade.getDockedState();
     const result = this.categoryFacade.getLocalStorage(GlobalConstants.GAUGE_DIAMETER_AND_SIZE);
-    let gaugeVariable : string;
-   if (!this.isTrayItem(this.dockedState.selectedCategory)) {
-     gaugeVariable = [GlobalConstants.DIAMETER, result?.conduit].join(',');
-   } else {
-     gaugeVariable = [GlobalConstants.HEIGHT_AND_WIDTH, result?.height, result?.width].join(',');
-   }
+    let gaugeVariable: string;
+    if (!this.isTrayItem(this.dockedState.selectedCategory)) {
+      gaugeVariable = [GlobalConstants.DIAMETER, result?.conduit].join(',');
+    } else {
+      gaugeVariable = [GlobalConstants.HEIGHT_AND_WIDTH, result?.height, result?.width].join(',');
+    }
     this.defaultItems = this.categoryFacade.menuItemsUpdate(
       item,
       this.defaultCategory,
@@ -391,12 +397,12 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
         break;
       }
       case GlobalConstants.ReportIssue: {
-        if(!this.isReportIssueDisabled(GlobalConstants.ReportIssue))
-        this.categoryFacade.showReportIssue(item.id).subscribe();
+        if (!this.isReportIssueDisabled(GlobalConstants.ReportIssue))
+          this.categoryFacade.showReportIssue(item.id).subscribe();
         break;
       }
     }
-  } 
+  }
 
   public getTakeOffLengthForSysQueConnect(inputTakeOffLength: string): void {
     this.takeOffLength = inputTakeOffLength;
@@ -858,14 +864,16 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
         this.isTooltipOn = JSON.parse(event.newValue);
         break;
     }
-  }   
+  }
 
   public onDragStart(event: DragEvent, index: number): void {
     this.draggedItemIndex = index;
     const target = event.currentTarget as HTMLElement;
     //get the parent who makes the difference between source and destination in application, for example:
     // 'sysque-manage-mode-dest-panel-frame' and 'sysque-manage-mode-src-panel-frame'
-    const sourceParent = (target?.parentNode?.parentNode?.parentNode?.parentNode?.parentNode as HTMLElement)?.localName.toString();
+    const sourceParent = (
+      target?.parentNode?.parentNode?.parentNode?.parentNode?.parentNode as HTMLElement
+    )?.localName.toString();
     console.log('sourceParent', sourceParent);
     // Use dataTransfer to store the start value for the drag-and-drop lifecycle
     event.dataTransfer?.setData('sourceParent', sourceParent);
@@ -887,7 +895,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
     const targetParentName = (
       target?.parentNode?.parentNode?.parentNode?.parentNode?.parentNode as HTMLElement
     )?.localName.toString();
-    if (sourceParent !== targetParentName) {  
+    if (sourceParent !== targetParentName) {
       return;
     }
     target.classList.remove('drag-over');
@@ -926,7 +934,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
         this.dockedState.selectedCategory
       );
     }, 0);
-  }  
+  }
 
   private clearCopiedItems(): void {
     if (this.previousSelectedSystem !== this.dockedState.selectedSystem) {
@@ -938,7 +946,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
     }
   }
 
-   /**
+  /**
    * Checks if the given shape is a tray item.
    * @param shape - The shape to check.
    * @returns `true` if the shape is a tray item, `false` otherwise.
@@ -972,9 +980,10 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
         sizeSelected: optionClicked.text,
         isCutIn: menuItem.text === GlobalConstants.TakeOffCutIn,
       };
-    }  else if (
+    } else if (
       (this.selectedCategory === GlobalConstants.CustomContent ||
-        this.selectedCategory === GlobalConstants.Accessories || this.selectedCategory === GlobalConstants.BuildingLayoutCategory) &&
+        this.selectedCategory === GlobalConstants.Accessories ||
+        this.selectedCategory === GlobalConstants.BuildingLayoutCategory) &&
       optionClicked.text === GlobalConstants.TakeOff
     ) {
       dockableDrawingObjectProperties = {

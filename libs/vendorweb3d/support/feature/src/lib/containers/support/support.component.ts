@@ -1,15 +1,9 @@
 import { Component, OnInit } from '@angular/core';
-import { 
-  DEFAULT_SEARCH_PLACEHOLDER,
-  PopupState,
-  SearchViewModes
-} from '@hcworkspace/vendorweb3d/shared/model';
+import { DEFAULT_SEARCH_PLACEHOLDER, PopupState, SearchViewModes } from '@hcworkspace/vendorweb3d/shared/model';
 import { Router } from '@angular/router';
 import { Observable, Subject, takeUntil } from 'rxjs';
 import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
-import { 
-  Vendorweb3dSearchFacade 
-} from '@hcworkspace/vendorweb3d/search/data-access';
+import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 
 @Component({
   selector: 'mep-support',
@@ -65,10 +59,8 @@ export class SupportComponent implements OnInit {
   }
 
   subscribeToProductSuggestions(): void {
-    this.searchFacade.productSuggestions$
-    .pipe(takeUntil(this.unsubscribe$))
-    .subscribe(suggestions => {
-      this.productSuggestions = suggestions.map(item => item.description);
+    this.searchFacade.productSuggestions$.pipe(takeUntil(this.unsubscribe$)).subscribe((suggestions) => {
+      this.productSuggestions = suggestions.map((item) => item.description);
     });
   }
 

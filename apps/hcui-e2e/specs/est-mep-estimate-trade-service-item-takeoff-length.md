@@ -52,16 +52,16 @@ The **Library Takeoff** side panel (`#libraryTakeoffPanel`,
 once a result row is selected and Takeoff clicked. Key controls used
 by this scenario:
 
-| Field             | Selector                                                          | Notes                                                                          |
-|-------------------|-------------------------------------------------------------------|--------------------------------------------------------------------------------|
-| Measure type      | `ng-select#measureType` (also `[data-test-select="measureType"]`) | Visible on this surface (`isMeasureTypeVisible="true"`); defaults to "Length Based" for length-based catalog items like THHN-2-RED-STR-AL-1000R. |
-| Length            | `[data-test-input="length"]` → inner `<input>`                    | Mounted when `measureType === 'length'`; this scenario enters here.             |
-| Count             | `[data-test-input="count"]` → inner `<input>`                     | Mounted when `measureType === 'count'`; out of scope for HON-38343.            |
-| Commit            | `#submitButton` (also `[data-test-button="commit"]`)              | Inherited from `<mep-takeoff-panel>`; same id as every other takeoff side panel. |
+| Field        | Selector                                                          | Notes                                                                                                                                            |
+| ------------ | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Measure type | `ng-select#measureType` (also `[data-test-select="measureType"]`) | Visible on this surface (`isMeasureTypeVisible="true"`); defaults to "Length Based" for length-based catalog items like THHN-2-RED-STR-AL-1000R. |
+| Length       | `[data-test-input="length"]` → inner `<input>`                    | Mounted when `measureType === 'length'`; this scenario enters here.                                                                              |
+| Count        | `[data-test-input="count"]` → inner `<input>`                     | Mounted when `measureType === 'count'`; out of scope for HON-38343.                                                                              |
+| Commit       | `#submitButton` (also `[data-test-button="commit"]`)              | Inherited from `<mep-takeoff-panel>`; same id as every other takeoff side panel.                                                                 |
 
 The **Audit Trail** grid (`#auditTrailGrid`) renders 21 columns by
 default for the NA Electrical region. This scenario asserts a
-deliberately small subset — see *Expected outcomes* below.
+deliberately small subset — see _Expected outcomes_ below.
 
 ## Backend flow
 
@@ -79,7 +79,7 @@ since it has no drawings):
    properties, `priceOrigin`, `unitPrice`, `laborOrigin`,
    `laborType`).
 3. The orchestrator's `GenerateLineItemOrchestratorEffects
-   .generateEstimateLineItem$` enriches the partial with takeoff +
+.generateEstimateLineItem$` enriches the partial with takeoff +
    drawing + estimate + WBS data and (no-annotation branch) dispatches
    `EstimateTakeoffAction.createLineItem({ item })`.
 4. `createLineItem` calls
@@ -199,7 +199,7 @@ UI test starts from a deterministic blank Estimate.
   ```ts
   await auditTrail.verifyRowFromBackend(created, {
     extraInvariants: {
-      catalog: "Trade Service",
+      catalog: 'Trade Service',
       count: 0,
       length: lengthQuantity,
     },
@@ -207,7 +207,6 @@ UI test starts from a deterministic blank Estimate.
   ```
 
   Null-value handling (also documented in `audit-trail-fields.ts`):
-
   - **Text-typed null/undefined** backend values are asserted as
     `""` (empty cell).
   - **Numeric-typed null/undefined** backend values are silently

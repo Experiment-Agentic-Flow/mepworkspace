@@ -1,7 +1,7 @@
-import { DistributorErpRegistration } from "../../models/erp-registration-service/responses/distributor-erp-registration.model";
-import { PricingConfiguration } from "../../models/erp-registration-service/responses/pricing-configuration.model";
-import { ErpRegistrationState } from "./erp-registration.reducer";
-import { erpRegistrationQuery } from "./erp-registration.selector";
+import { DistributorErpRegistration } from '../../models/erp-registration-service/responses/distributor-erp-registration.model';
+import { PricingConfiguration } from '../../models/erp-registration-service/responses/pricing-configuration.model';
+import { ErpRegistrationState } from './erp-registration.reducer';
+import { erpRegistrationQuery } from './erp-registration.selector';
 
 describe('ErpRegistrationSelectors', () => {
   let storeState: {
@@ -19,15 +19,15 @@ describe('ErpRegistrationSelectors', () => {
       erpSystem: 'ERP1',
       pricingEnabled: true,
       pricingErpCode: 'PRC123',
-      pricingSource: 'Source1'
-    } as PricingConfiguration
+      pricingSource: 'Source1',
+    } as PricingConfiguration,
   } as DistributorErpRegistration;
 
   beforeEach(() => {
     storeState = {
       erpRegistration: <any>{
-        distributorErpRegistration: undefined
-      }
+        distributorErpRegistration: undefined,
+      },
     };
   });
 

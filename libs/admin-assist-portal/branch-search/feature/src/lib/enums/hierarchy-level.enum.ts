@@ -1,4 +1,4 @@
 export enum HierarchyLevelEnum {
-    Branch = 'Branch',
-    Headquarters = 'Headquarters'
+  Branch = 'Branch',
+  Headquarters = 'Headquarters',
 }

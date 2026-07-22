@@ -7,12 +7,13 @@ export const environment: IEnvironment = {
   productId: '9c0e6bf0-43cd-4cc0-8831-dd98b8fa3628',
   production: true,
   redirectUrl: 'https://admin-assist.trimble.com/transition',
-  tpaasUrl: 'https://id.trimble.com/oauth/authorize?scope=openid%20admin_assist_ui%20admin-assist-service%20erp-registration-service%20distributor-onboarding-service&response_type=code&redirect_uri=',
+  tpaasUrl:
+    'https://id.trimble.com/oauth/authorize?scope=openid%20admin_assist_ui%20admin-assist-service%20erp-registration-service%20distributor-onboarding-service&response_type=code&redirect_uri=',
   clientIdQ: '&client_id=',
   region: 'NA',
   type: 'prod',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB' },
   tradeServiceUrl: 'https://tsl.tradeservice.com/',
   myProfileUrl: 'https://myprofile.trimble.com/home',
-  sourcingReportsUrl: 'http://sourcing.am.trimblecorp.net//sourcing'
+  sourcingReportsUrl: 'http://sourcing.am.trimblecorp.net//sourcing',
 };

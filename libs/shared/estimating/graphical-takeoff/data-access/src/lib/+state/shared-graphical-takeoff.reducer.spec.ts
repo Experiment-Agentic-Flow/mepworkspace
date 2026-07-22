@@ -89,6 +89,20 @@ describe('SharedGraphicalTakeoff Reducer', () => {
     });
   });
 
+  describe('setPointTextHidden', () => {
+    it('should set point text hidden explicitly', () => {
+      const result = sharedGraphicalTakeoffReducer(
+        {
+          ...initialSharedGraphicalTakeoffState,
+          isPointTextHidden: false,
+        },
+        SharedGraphicalTakeoffActions.setPointTextHidden({ isPointTextHidden: true })
+      );
+
+      expect(result.isPointTextHidden).toBe(true);
+    });
+  });
+
   describe('saveSelectionRectangle', () => {
     it('should remove the rectangle from the list if exists and replace with the changed rectangle', () => {
       const updatedRectangle = <any>{

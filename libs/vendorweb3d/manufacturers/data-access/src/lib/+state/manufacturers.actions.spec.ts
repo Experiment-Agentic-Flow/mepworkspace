@@ -6,7 +6,7 @@ describe('Manufacturers Actions', () => {
     const props = {
       pageNum: 1,
       pageSize: 10,
-      apiVer: '1.0'
+      apiVer: '1.0',
     };
     const action = ManufacturersActions.loadManufacturers(props);
 

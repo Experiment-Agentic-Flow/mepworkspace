@@ -29,11 +29,11 @@ export class AllEstimateGridConfig {
     columnName.allowSorting = true;
 
     const columnProjectName = this.columnDefinitions.projectName;
-    (columnProjectName.customCellTemplate = {
+    ((columnProjectName.customCellTemplate = {
       templateName: 'projectNameCellTemplate',
       component: ProjectNameCellTemplateComponent,
     }),
-      this.allowReorderingAndResizing(columnProjectName);
+      this.allowReorderingAndResizing(columnProjectName));
     columnProjectName.allowSorting = true;
 
     const columnStatus = this.columnDefinitions.status;

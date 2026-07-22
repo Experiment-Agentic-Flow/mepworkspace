@@ -16,7 +16,12 @@
     <div *dxTemplate="let data of 'popup-content'">
       <div class="content-text row">
         <div class="col-2">
-          <img id="disableConfirmationWarningIcon" class="" src="/assets/images/warning-icon.svg" alt="{{ t('warningIcon') }}" />
+          <img
+            id="disableConfirmationWarningIcon"
+            class=""
+            src="/assets/images/warning-icon.svg"
+            alt="{{ t('warningIcon') }}"
+          />
         </div>
         <div id="ConfirmText" class="col-10">
           <div id="disableConfirmationWarningPrimaryText">
@@ -29,13 +34,21 @@
       </div>
     </div>
     <dxi-toolbar-item toolbar="bottom" location="after">
-      <button id="disableConfirmationPopUpPrimaryBtn" class="btn btn-secondary modal-button" (click)="OnCancelBtnClick()">
+      <button
+        id="disableConfirmationPopUpPrimaryBtn"
+        class="btn btn-secondary modal-button"
+        (click)="OnCancelBtnClick()"
+      >
         {{ popUpData.primaryButtonText }}
       </button>
     </dxi-toolbar-item>
 
     <dxi-toolbar-item toolbar="bottom" location="after">
-      <button id="disableConfirmationPopUpSecondaryBtn" class="btn btn-primary modal-button" (click)="onConfirmBtnClick()">
+      <button
+        id="disableConfirmationPopUpSecondaryBtn"
+        class="btn btn-primary modal-button"
+        (click)="onConfirmBtnClick()"
+      >
         {{ popUpData.secondaryButtonText }}
       </button>
     </dxi-toolbar-item>

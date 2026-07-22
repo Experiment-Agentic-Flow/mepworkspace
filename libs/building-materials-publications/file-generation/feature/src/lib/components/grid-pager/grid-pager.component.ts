@@ -37,7 +37,7 @@ export class GridPagerComponent<T = unknown> {
     source: this.pageSizeOptions,
     computation: (options, previous) => {
       const prev = previous?.value ?? options[0] ?? 10;
-      return options.includes(prev) ? prev : options[0] ?? 10;
+      return options.includes(prev) ? prev : (options[0] ?? 10);
     },
   });
 

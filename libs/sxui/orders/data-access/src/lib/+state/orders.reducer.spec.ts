@@ -22,7 +22,7 @@ describe('Orders Reducer', () => {
     city: 'city-test',
     country: 'country-test',
     stateProvince: 'state-test',
-    postalCode: 'postal-code-test'
+    postalCode: 'postal-code-test',
   } as CivicAddress;
 
   const mockOrder1 = {
@@ -75,7 +75,7 @@ describe('Orders Reducer', () => {
     lastModifiedDate: new Date(),
     totalCost: 1,
     totalQuantity: 1,
-    status: { value: OrderStatusEnum.Draft }
+    status: { value: OrderStatusEnum.Draft },
   } as OrderSummaryResponse;
 
   const mockOrderSummary2 = {
@@ -90,7 +90,7 @@ describe('Orders Reducer', () => {
     lastModifiedDate: new Date(),
     totalCost: 2,
     totalQuantity: 2,
-    status: { value: OrderStatusEnum.Draft }
+    status: { value: OrderStatusEnum.Draft },
   } as OrderSummaryResponse;
 
   const mockOrderSummaries = {
@@ -99,8 +99,8 @@ describe('Orders Reducer', () => {
     totalPages: 1,
     totalItems: 2,
     pageNumber: 1,
-    pageSize: 2
-  } as ProcurementPage<OrderSummaryResponse>
+    pageSize: 2,
+  } as ProcurementPage<OrderSummaryResponse>;
 
   const mockOrderLine = [
     {
@@ -117,9 +117,9 @@ describe('Orders Reducer', () => {
         unitPrice: 10,
         uomQuantity: 1,
         quantity: 10,
-        totalPrice: 100
-      }
-    }
+        totalPrice: 100,
+      },
+    },
   ] as OrderLineResponse[];
 
   const mockOrderLineResponse = {
@@ -127,25 +127,25 @@ describe('Orders Reducer', () => {
     itemCount: 2,
     totalItems: 2,
     totalPages: 1,
-    pageNumber: 1
+    pageNumber: 1,
   } as Paginated<OrderLineResponse>;
 
   const mockProjectInfo = {
     id: 'test-id',
-    name: 'test-name'
+    name: 'test-name',
   } as ProjectInfo;
 
   const mockBreadcrumbs = [
     {
       id: 'test-id-1',
       name: 'test-name-1',
-      path: 'test-path-1'
+      path: 'test-path-1',
     },
     {
       id: 'test-id-2',
       name: 'test-name-2',
-      path: 'test-path-2'
-    }
+      path: 'test-path-2',
+    },
   ] as Breadcrumb[];
 
   describe('Create Orders', () => {
@@ -219,8 +219,8 @@ describe('Orders Reducer', () => {
               {
                 orderId: '1',
               },
-            ]
-          } as Paginated<OrderLineResponse>
+            ],
+          } as Paginated<OrderLineResponse>,
         } as OrdersState,
         action
       );
@@ -239,21 +239,19 @@ describe('Orders Reducer', () => {
             items: [
               {
                 id: '1',
-                componentName: 'orderLine1'
+                componentName: 'orderLine1',
               },
               {
                 id: '2',
-                componentName: 'orderLine2'
+                componentName: 'orderLine2',
               },
-            ]
-          } as Paginated<OrderLineResponse>
+            ],
+          } as Paginated<OrderLineResponse>,
         } as OrdersState,
         action
       );
 
-      expect(result.orderLines.items).toEqual([
-        { id: '2', componentName: 'orderLine2' },
-      ] as OrderLineResponse[]);
+      expect(result.orderLines.items).toEqual([{ id: '2', componentName: 'orderLine2' }] as OrderLineResponse[]);
     });
   });
 
@@ -274,7 +272,10 @@ describe('Orders Reducer', () => {
     });
 
     it('should assign order and order lines when load order got success', () => {
-      const action = OrdersActions.loadOrderSuccess({ orderResponse: mockOrder1, orderLineResponse: mockOrderLineResponse });
+      const action = OrdersActions.loadOrderSuccess({
+        orderResponse: mockOrder1,
+        orderLineResponse: mockOrderLineResponse,
+      });
 
       const result = reducer(initialState, action);
 
@@ -337,7 +338,9 @@ describe('Orders Reducer', () => {
 
   describe('Add New Breadcrumb', () => {
     it('should add new breadcrumb', () => {
-      const action = OrdersActions.addNewBreadcrumb({ orderBreadcrumb: { id: 'orders', name: 'orders', path: '/orders' } });
+      const action = OrdersActions.addNewBreadcrumb({
+        orderBreadcrumb: { id: 'orders', name: 'orders', path: '/orders' },
+      });
 
       const originalState = { ...initialState, ordersBreadcrumbs: mockBreadcrumbs };
       const result = reducer(originalState, action);
@@ -345,8 +348,10 @@ describe('Orders Reducer', () => {
       expect(result.ordersBreadcrumbs.length).toEqual(3);
     });
 
-    it('should not add new breadcrumb if it\'s already last', () => {
-      const action = OrdersActions.addNewBreadcrumb({ orderBreadcrumb: { id: 'test-id-2', name: 'test-name-2', path: 'test-path-2' }});
+    it("should not add new breadcrumb if it's already last", () => {
+      const action = OrdersActions.addNewBreadcrumb({
+        orderBreadcrumb: { id: 'test-id-2', name: 'test-name-2', path: 'test-path-2' },
+      });
 
       const originalState = { ...initialState, ordersBreadcrumbs: mockBreadcrumbs };
       const result = reducer(originalState, action);
@@ -368,7 +373,6 @@ describe('Orders Reducer', () => {
 
   describe('Order Line Quantity Updated', () => {
     it('should update the line quantity when recalculation was successful', () => {
-
       const action = OrdersActions.orderLineRecalculateSuccess({
         lineId: 'id-1',
         newQuantity: 2,
@@ -382,7 +386,6 @@ describe('Orders Reducer', () => {
     });
 
     it('should update recalculated total cost when recalculation was successful', () => {
-
       const action = OrdersActions.orderLineRecalculateSuccess({
         lineId: 'id-1',
         newQuantity: 2,
@@ -396,7 +399,6 @@ describe('Orders Reducer', () => {
     });
 
     it('should revert the line quantity to its old value when recalculation has failed', () => {
-
       const action = OrdersActions.orderLineRecalculateFailure({ lineId: 'id-1', oldQuantity: 1 });
 
       const originalState = { ...initialState, orderLines: mockOrderLineResponse };
@@ -477,50 +479,50 @@ describe('Orders Reducer', () => {
         id: 'id-1',
         requestPricing: {
           quantity: 10,
-          totalPrice: 100
-        }
+          totalPrice: 100,
+        },
       },
       {
         id: 'id-2',
         requestPricing: {
           quantity: 10,
-          totalPrice: 100
-        }
+          totalPrice: 100,
+        },
       },
       {
         id: 'id-3',
         requestPricing: {
           quantity: 10,
-          totalPrice: 100
-        }
+          totalPrice: 100,
+        },
       },
       {
         id: 'id-4',
         requestPricing: {
           quantity: 10,
-          totalPrice: 100
-        }
+          totalPrice: 100,
+        },
       },
       {
         id: 'id-5',
         requestPricing: {
           quantity: 10,
-          totalPrice: 100
-        }
+          totalPrice: 100,
+        },
       },
       {
         id: 'id-6',
         requestPricing: {
           quantity: 10,
-          totalPrice: 100
-        }
+          totalPrice: 100,
+        },
       },
       {
         id: 'id-7',
         requestPricing: {
           quantity: 10,
-          totalPrice: 100
-        }
+          totalPrice: 100,
+        },
       },
     ] as OrderLineResponse[];
 
@@ -610,21 +612,21 @@ describe('Orders Reducer', () => {
           id: 'id-1',
           requestPricing: {
             quantity: 10,
-            totalPrice: 100
-          }
+            totalPrice: 100,
+          },
         },
         {
           id: 'id-2',
           requestPricing: {
             quantity: 10,
-            totalPrice: 100
-          }
+            totalPrice: 100,
+          },
         },
         {
           id: 'id-3',
           requestPricing: {
             quantity: 10,
-            totalPrice: 100
+            totalPrice: 100,
           },
         },
       ] as OrderLineResponse[];
@@ -650,9 +652,9 @@ describe('Orders Reducer', () => {
           id: 'id-1',
           requestPricing: {
             quantity: 10,
-            totalPrice: 100
+            totalPrice: 100,
           },
-        }
+        },
       ] as OrderLineResponse[];
 
       const action = OrdersActions.setOrderLineResolution({
@@ -687,11 +689,11 @@ describe('Orders Reducer', () => {
 
   describe('Order Details Changed', () => {
     it('should change the order details', () => {
-      const action = OrdersActions.orderDetailsChanged({order: mockOrder2});
+      const action = OrdersActions.orderDetailsChanged({ order: mockOrder2 });
 
       const result = reducer(
         {
-          order: mockOrder1
+          order: mockOrder1,
         } as OrdersState,
         action
       );
@@ -702,11 +704,11 @@ describe('Orders Reducer', () => {
 
   describe('Order Lines Details Changed', () => {
     it('should change the order lines details', () => {
-      const action = OrdersActions.orderLinesDetailsChanged({orderLines: mockOrderLineResponse.items});
+      const action = OrdersActions.orderLinesDetailsChanged({ orderLines: mockOrderLineResponse.items });
 
       const result = reducer(
         {
-          orderLines: mockOrderLineResponse
+          orderLines: mockOrderLineResponse,
         } as OrdersState,
         action
       );

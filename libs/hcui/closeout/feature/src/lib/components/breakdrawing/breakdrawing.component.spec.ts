@@ -53,7 +53,7 @@ describe('BreakdrawingComponent', () => {
           id: 'drawingId',
           name: 'drawingName',
         },
-      ] as Drawing[])
+      ] as Drawing[]),
     });
 
     drawingsApi = MockService(DrawingsApi, {
@@ -63,7 +63,7 @@ describe('BreakdrawingComponent', () => {
           estimateId: 'estimateId',
           name: 'No Drawing',
         },
-      ] as Drawing[])
+      ] as Drawing[]),
     });
 
     TestBed.configureTestingModule({
@@ -84,7 +84,7 @@ describe('BreakdrawingComponent', () => {
         { provide: DrawingsApi, useValue: drawingsApi },
         { provide: HcuiEstimatesApi, useValue: hcuiEstimatesApi },
         provideTranslocoLocale(),
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 

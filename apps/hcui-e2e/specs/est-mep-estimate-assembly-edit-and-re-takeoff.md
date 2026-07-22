@@ -72,9 +72,9 @@ UI surface used by this test (additions vs HON-38340 are **bold**):
   — **new POM** (`EstimateAssembliesTabPage`). Distinct from the
   **Assemblies** tab:
 
-  | Tab                  | Surface                              | Source                                 |
-  |----------------------|--------------------------------------|----------------------------------------|
-  | Assemblies           | Catalog search (`<mep-takeoff-search>`) | Trimble Assemblies catalog provider    |
+  | Tab                     | Surface                                 | Source                                              |
+  | ----------------------- | --------------------------------------- | --------------------------------------------------- |
+  | Assemblies              | Catalog search (`<mep-takeoff-search>`) | Trimble Assemblies catalog provider                 |
   | **Estimate Assemblies** | **Per-estimate grid + Takeoff toolbar** | **Assemblies already taken off into this estimate** |
 
   Selecting a row in the per-estimate grid and clicking Takeoff
@@ -82,7 +82,6 @@ UI surface used by this test (additions vs HON-38340 are **bold**):
   using the existing assembly's definition as the template).
 
   Locator surface inventory:
-
   - `#estimateAssembliesTakeoffContainer` — outer container.
   - `#estimateAssembliesTakeoffGrid` — DevExtreme grid configured
     with `selection.mode = 'single'` + `showRowSelector: true`.
@@ -119,11 +118,11 @@ path. The end-of-path anchor `(?:\?|$)` is critical for the
 several sibling POSTs that fire from the same panel
 (`/calculate-pricelabor`, `/replace`, `/replaceAssembly`):
 
-| Step               | Action                          | Endpoint                                                    |
-|--------------------|---------------------------------|-------------------------------------------------------------|
-| 3 — Seed           | Initial assembly takeoff        | `POST /estimatelineitem/v2/assemblylineitem`                |
-| 5 — Edit           | Update existing assembly        | `POST /estimatelineitem/v2/assemblylineitem/update`         |
-| 8 — Re-takeoff     | Create new assembly line item   | `POST /estimatelineitem/v2/assemblylineitem` (same as Step 3) |
+| Step           | Action                        | Endpoint                                                      |
+| -------------- | ----------------------------- | ------------------------------------------------------------- |
+| 3 — Seed       | Initial assembly takeoff      | `POST /estimatelineitem/v2/assemblylineitem`                  |
+| 5 — Edit       | Update existing assembly      | `POST /estimatelineitem/v2/assemblylineitem/update`           |
+| 8 — Re-takeoff | Create new assembly line item | `POST /estimatelineitem/v2/assemblylineitem` (same as Step 3) |
 
 **Important contracts** (verified against
 `libs/hcui/takeoff/assemblies/data-access/src/lib/+state/`
@@ -224,7 +223,7 @@ Trimble Assemblies provider) is identical.
 **Constants used in the test**
 
 | Constant              | Value                                       | Role                                              |
-|-----------------------|---------------------------------------------|---------------------------------------------------|
+| --------------------- | ------------------------------------------- | ------------------------------------------------- |
 | `assemblyDescription` | `1 x 15A S/P Switch (1/2" EMT)`             | Catalog name searched in Step 3 + audit-trail key |
 | `editedDescription`   | `<assemblyDescription> - Estimate Assembly` | Description after Step 6's edit                   |
 | `seedCount`           | `5`                                         | Count typed in Step 3 + unchanged through Edit    |
@@ -276,12 +275,12 @@ stable across DOM whitespace normalisation.
    `assertSingleAuditRowMatches` that the row carries the stable
    subset:
 
-   | Column      | Expected      |
-   |-------------|---------------|
-   | `length`    | `0`           |
-   | `count`     | `seedCount`   |
-   | `origin`    | `Manual`      |
-   | `drawingId` | `No drawing`  |
+   | Column      | Expected     |
+   | ----------- | ------------ |
+   | `length`    | `0`          |
+   | `count`     | `seedCount`  |
+   | `origin`    | `Manual`     |
+   | `drawingId` | `No drawing` |
 
 5. **Open the Edit Takeoff Assembly modal.**
    1. `AuditTrailGridPage.selectRowByDescription(assemblyDescription)`
@@ -300,8 +299,8 @@ stable across DOM whitespace normalisation.
    `editedDescription` into the panel via
    `panel.fillDescription(editedDescription)` and click Commit.
    - **Do NOT touch the count field** — the edit is
-     description-only by contract (see *Why we MUST mutate the
-     description* above). Leaving the count untouched also lets
+     description-only by contract (see _Why we MUST mutate the
+     description_ above). Leaving the count untouched also lets
      Step 7's audit-trail check verify that the edit was scoped.
    - Await the `update` response; if not OK, throw with the
      server body so a 4xx surfaces the real error.
@@ -315,12 +314,12 @@ stable across DOM whitespace normalisation.
    Audit Trail tab so the grid refreshes against the post-edit
    server state, then assert via `assertSingleAuditRowMatches`:
 
-   | Column      | Expected      | Notes                                                 |
-   |-------------|---------------|-------------------------------------------------------|
-   | `length`    | `0`           |                                                       |
-   | `count`     | `seedCount`   | **MUST be unchanged from Step 4** — edit was description-only |
-   | `origin`    | `Manual`      |                                                       |
-   | `drawingId` | `No drawing`  |                                                       |
+   | Column      | Expected     | Notes                                                         |
+   | ----------- | ------------ | ------------------------------------------------------------- |
+   | `length`    | `0`          |                                                               |
+   | `count`     | `seedCount`  | **MUST be unchanged from Step 4** — edit was description-only |
+   | `origin`    | `Manual`     |                                                               |
+   | `drawingId` | `No drawing` |                                                               |
 
    The row is now keyed on `editedDescription` (the library
    description no longer matches the row's `itemDescription`
@@ -387,7 +386,7 @@ stable across DOM whitespace normalisation.
   `{seedCount, reTakeoffCount}`. Both rows carry `origin = "Manual"`
   and `drawingId = "No drawing"`. Per-row field-by-field
   identification of which row is the seed vs the re-takeoff is
-  **explicitly out of scope** (see *Non-goals* — requires either
+  **explicitly out of scope** (see _Non-goals_ — requires either
   a `data-test-row-id` attribute on the row or a per-row-selector
   extension to `verifyRowFromBackend`, both tracked as follow-ups).
 
@@ -424,7 +423,7 @@ stable across DOM whitespace normalisation.
     rendered), OR
   - Extending `verifyRowFromBackend` to accept a row selector
     (in addition to a description keyword).
-  Both are tracked as follow-ups.
+    Both are tracked as follow-ups.
 - **Editing the count field** in the Edit Takeoff Assembly
   modal. Count-only edits keep the assembly on its library
   catalog (`TrimbleAssemblies`), so the row never appears in
@@ -514,7 +513,7 @@ stable across DOM whitespace normalisation.
   so clicking the description opens the inline editor and
   never fires `onSelectionChanged`. The `createdDate` and
   `lastUpdatedDate` columns are explicitly `allowEditing =
-  false` + tagged with `cssClass: 'read-only-cell'`. Clicking
+false` + tagged with `cssClass: 'read-only-cell'`. Clicking
   a `.read-only-cell` triggers the row-click selection path
   → dispatches `onSelectionChanged` → enables the Takeoff
   button. Documented at length in `EstimateAssembliesTabPage`'s

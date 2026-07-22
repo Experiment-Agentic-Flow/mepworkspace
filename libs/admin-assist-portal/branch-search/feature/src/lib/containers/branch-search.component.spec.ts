@@ -30,12 +30,12 @@ describe('BranchSearchComponent', () => {
   beforeEach(() => {
     failureSubject = new Subject();
 
-    sharedApiServiceStub = { 
+    sharedApiServiceStub = {
       showModal: jest.fn(),
     } as Partial<SharedApiService>;
 
     translocoServiceStub = {
-      translate: jest.fn()
+      translate: jest.fn(),
     } as Partial<TranslocoService>;
 
     stateServiceStub = {
@@ -43,7 +43,7 @@ describe('BranchSearchComponent', () => {
       resetSearchResultsCache: jest.fn(),
       searchDistributorBranches: jest.fn(),
       showToastMessage: jest.fn(),
-      isSearchDistributorBranchesFailure$: failureSubject.asObservable()
+      isSearchDistributorBranchesFailure$: failureSubject.asObservable(),
     } as Partial<StateService>;
 
     routerStub = {
@@ -55,7 +55,7 @@ describe('BranchSearchComponent', () => {
     } as Partial<Router>;
 
     UserRoleTypeDisplayPipeStub = {
-      transform: jest.fn().mockReturnValue('Admin')
+      transform: jest.fn().mockReturnValue('Admin'),
     } as Partial<UserRoleTypeDisplayPipe>;
 
     TestBed.configureTestingModule({
@@ -67,7 +67,7 @@ describe('BranchSearchComponent', () => {
         { provide: UserRoleTypeDisplayPipe, useValue: UserRoleTypeDisplayPipeStub },
         { provide: SharedApiService, useValue: sharedApiServiceStub },
         { provide: TranslocoService, useValue: translocoServiceStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA],
     }).compileComponents();
@@ -113,7 +113,7 @@ describe('BranchSearchComponent', () => {
         expect(showModalSpy).toHaveBeenCalledTimes(isNotInternalDeveloper ? 1 : 0);
       });
     });
-    
+
     it('should call showModal with the correct InfoModal settings when access is declined', () => {
       let sharedApiService = TestBed.inject(SharedApiService);
       let translocoService = TestBed.inject(TranslocoService);
@@ -122,24 +122,24 @@ describe('BranchSearchComponent', () => {
       const translations: Record<string, string> = {
         'branchSearch.accessDeniedModal.title': 'Access Declined',
         'branchSearch.accessDeniedModal.message': 'Fake Message',
-        'branchSearch.accessDeniedModal.closeBtn': 'Close'
+        'branchSearch.accessDeniedModal.closeBtn': 'Close',
       };
 
-      jest.spyOn(translocoService, 'translate').mockImplementation(
-        (key: string) => translations[key] ?? key
-      );
+      jest.spyOn(translocoService, 'translate').mockImplementation((key: string) => translations[key] ?? key);
       jest.spyOn(Storage.prototype, 'getItem').mockReturnValue('true');
 
       component.checkAccess();
 
-      expect(showModalSpy).toHaveBeenCalledWith(expect.objectContaining({
-        id: 'infoModal',
-        title: 'Access Declined',
-        subtitle: 'Fake Message',
-        primaryBtnText: 'Close',
-        secondaryBtnText: undefined,
-        useEvents: false
-      }));
+      expect(showModalSpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          id: 'infoModal',
+          title: 'Access Declined',
+          subtitle: 'Fake Message',
+          primaryBtnText: 'Close',
+          secondaryBtnText: undefined,
+          useEvents: false,
+        })
+      );
     });
   });
 
@@ -284,12 +284,13 @@ describe('BranchSearchComponent', () => {
   it('should populate the from with previous search criteria when previousUrl is undefined', () => {
     const router = TestBed.inject(Router);
 
-  jest.spyOn(router, 'currentNavigation').mockImplementation(signal({
-      previousNavigation: {
-        finalUrl: undefined
-      }
-    } as Navigation)
-  );
+    jest.spyOn(router, 'currentNavigation').mockImplementation(
+      signal({
+        previousNavigation: {
+          finalUrl: undefined,
+        },
+      } as Navigation)
+    );
 
     const stateService = TestBed.inject(StateService);
     stateService.companySearchRequest$ = of({
@@ -301,8 +302,8 @@ describe('BranchSearchComponent', () => {
         {
           source: TextFilterSourceEnum.AddressFields,
           identifier: 'Test Address',
-        }
-      ]
+        },
+      ],
     }) as any;
 
     fixture = TestBed.createComponent(BranchSearchComponent);
@@ -414,10 +415,12 @@ describe('BranchSearchComponent', () => {
     component.onSearchClick();
     failureSubject.next(true);
 
-    expect(spyShowToastMessage).toHaveBeenCalledWith(expect.objectContaining({
-      message: 'Search failed to return results.',
-      type: 'error',
-    }));
+    expect(spyShowToastMessage).toHaveBeenCalledWith(
+      expect.objectContaining({
+        message: 'Search failed to return results.',
+        type: 'error',
+      })
+    );
   });
 
   //#endregion

@@ -228,7 +228,7 @@ describe('EstimateExportService', () => {
       expect(result[0].finish).toBeUndefined();
     });
   });
-  
+
   describe('downloadEstimateReport', () => {
     it('should combine projectName and estimateName and strip bad characters before saving', () => {
       const estimateExportService = TestBed.inject(EstimateExportService);

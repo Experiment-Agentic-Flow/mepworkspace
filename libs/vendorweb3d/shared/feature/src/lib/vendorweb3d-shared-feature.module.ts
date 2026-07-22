@@ -34,12 +34,8 @@ import { DownloadsPopupActionsComponent } from './components/downloads-popup/dow
 import { ToastComponent } from './components/toast/toast.component';
 import { DownloadsFilesComponent } from './components/downloads-popup/downloads-files/downloads-files.component';
 import { RouteFolderPopupComponent } from './components/route-folder-popup/route-folder-popup.component';
-import {
-  RouteFolderPopupTitleComponent
- } from './components/route-folder-popup/route-folder-popup-title/route-folder-popup-title.component';
-import {
-  RouteFolderPopupFooterComponent
- } from './components/route-folder-popup/route-folder-popup-footer/route-folder-popup-footer.component';
+import { RouteFolderPopupTitleComponent } from './components/route-folder-popup/route-folder-popup-title/route-folder-popup-title.component';
+import { RouteFolderPopupFooterComponent } from './components/route-folder-popup/route-folder-popup-footer/route-folder-popup-footer.component';
 import { GeneralPageHeaderComponent } from './components/general-page-header/general-page-header.component';
 import { FormatFileSizePipe } from './pipes/format-file-size.pipe';
 import { HistoryFilesComponent } from './components/downloads-popup/history-files/history-files.component';
@@ -54,36 +50,20 @@ import { CheckTruncationDirective } from './directives/check-truncation.directiv
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { SplitCamelCasePipe } from './pipes/split-camel-case.pipe';
 import { FileReplacementPopupComponent } from './components/file-replacement-popup/file-replacement-popup.component';
-import {
-  FileReplacementPopupTitleComponent
- } from './components/file-replacement-popup/file-replacement-popup-title/file-replacement-popup-title.component';
-import {
-  FileReplacementPopupActionsComponent
- } from './components/file-replacement-popup/file-replacement-popup-actions/file-replacement-popup-actions.component';
+import { FileReplacementPopupTitleComponent } from './components/file-replacement-popup/file-replacement-popup-title/file-replacement-popup-title.component';
+import { FileReplacementPopupActionsComponent } from './components/file-replacement-popup/file-replacement-popup-actions/file-replacement-popup-actions.component';
 import { HomeBreadcrumbComponent } from './components/home-breadcrumb/home-breadcrumb.component';
 import { SkeletonImageLoaderComponent } from './components/skeleton-image-loader/skeleton-image-loader.component';
 import { NavbarIconComponent } from './components/navbar-icon/navbar-icon.component';
 import { ConfirmDownloadPopupComponent } from './components/confirm-download-popup/confirm-download-popup.component';
-import {
-  ConfirmDownloadPopupActionsComponent
- } from './components/confirm-download-popup/confirm-download-popup-actions/confirm-download-popup-actions.component';
-import {
-  ConfirmDownloadPopupTitleComponent
- } from './components/confirm-download-popup/confirm-download-popup-title/confirm-download-popup-title.component';
+import { ConfirmDownloadPopupActionsComponent } from './components/confirm-download-popup/confirm-download-popup-actions/confirm-download-popup-actions.component';
+import { ConfirmDownloadPopupTitleComponent } from './components/confirm-download-popup/confirm-download-popup-title/confirm-download-popup-title.component';
 import { ReportFittingIssuesPopupComponent } from './components/report-fitting-issues-popup/report-fitting-issues-popup.component';
-import {
-  ReportFittingIssuesPopupTitleComponent
-} from './components/report-fitting-issues-popup/report-fitting-issues-popup-title/report-fitting-issues-popup-title.component';
-import {
-  ReportFittingIssuesPopupFormComponent
-} from './components/report-fitting-issues-popup/report-fitting-issues-popup-form/report-fitting-issues-popup-form.component';
+import { ReportFittingIssuesPopupTitleComponent } from './components/report-fitting-issues-popup/report-fitting-issues-popup-title/report-fitting-issues-popup-title.component';
+import { ReportFittingIssuesPopupFormComponent } from './components/report-fitting-issues-popup/report-fitting-issues-popup-form/report-fitting-issues-popup-form.component';
 import { RequestStatusPopupComponent } from './components/request-status-popup/request-status-popup.component';
-import {
-  RequestStatusPopupTitleComponent
- } from './components/request-status-popup/request-status-popup-title/request-status-popup-title.component';
-import {
-  RequestStatusPopupGridComponent
- } from './components/request-status-popup/request-status-popup-grid/request-status-popup-grid.component';
+import { RequestStatusPopupTitleComponent } from './components/request-status-popup/request-status-popup-title/request-status-popup-title.component';
+import { RequestStatusPopupGridComponent } from './components/request-status-popup/request-status-popup-grid/request-status-popup-grid.component';
 import { FittingIssueStatusIconPipe } from './pipes/fitting-issue-status-icon.pipe';
 import { FittingIssueStatusClassPipe } from './pipes/fitting-issue-status-class.pipe';
 import { FittingIssueTypesPipe } from './pipes/fitting-issue-types.pipe';
@@ -168,7 +148,7 @@ import { HighlightTextPipe } from './pipes/highlight-text.pipe';
     RequestStatusPopupGridComponent,
     ToggleButtonComponent,
     DownloadDropdownComponent,
-    DownloadInProgressPopupComponent
+    DownloadInProgressPopupComponent,
   ],
   exports: [
     ProductTileComponent,
@@ -200,7 +180,7 @@ import { HighlightTextPipe } from './pipes/highlight-text.pipe';
     ReportFittingIssuesPopupComponent,
     ToggleButtonComponent,
     DownloadDropdownComponent,
-    DownloadInProgressPopupComponent
+    DownloadInProgressPopupComponent,
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })

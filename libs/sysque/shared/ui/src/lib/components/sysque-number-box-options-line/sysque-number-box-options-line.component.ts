@@ -9,7 +9,7 @@ import { SysqueNumberBoxVM } from '../../models/sysque-number-box-vm';
   selector: 'sysque-number-box-options-line',
   templateUrl: './sysque-number-box-options-line.component.html',
   styleUrls: ['./sysque-number-box-options-line.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class SysqueNumberBoxOptionsLineComponent implements OnChanges {
   @Input() label: string;
@@ -24,9 +24,9 @@ export class SysqueNumberBoxOptionsLineComponent implements OnChanges {
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['numberBoxItems'] && this.numberBoxItems) {
-      this.items = this.numberBoxItems.map(value => {
+      this.items = this.numberBoxItems.map((value) => {
         let unit: string;
-        
+
         if (value.isAngle) {
           unit = '0#°';
         } else if (value.isMetric) {
@@ -46,7 +46,7 @@ export class SysqueNumberBoxOptionsLineComponent implements OnChanges {
           height: value.height,
           width: value.width,
           disabled: value.disabled,
-          minValue: value.minValue
+          minValue: value.minValue,
         };
       });
     }

@@ -5,9 +5,7 @@ import {
   CalculationBaseType,
   ItemMeasureType,
 } from '@hcworkspace/data-models/estimate-models';
-import {
-  AssemblyItemSourceType,
-} from '@hcworkspace/shared/content/provider/model';
+import { AssemblyItemSourceType } from '@hcworkspace/shared/content/provider/model';
 import { discoveryItemMapper } from '@hcworkspace/shared/estimating/content/topaz/util';
 import { LaborHelperService } from '@hcworkspace/shared/estimating/content-provider/item-library/util';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';

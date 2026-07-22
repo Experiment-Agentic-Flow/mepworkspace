@@ -21,7 +21,7 @@ describe('Product Selectors', () => {
   it('selectProductDetails should select product details data', () => {
     const mockProductState: ProductState = {
       productDetails: PRODUCT_DETAILS_MOCK,
-      loading: false
+      loading: false,
     };
 
     const state = {

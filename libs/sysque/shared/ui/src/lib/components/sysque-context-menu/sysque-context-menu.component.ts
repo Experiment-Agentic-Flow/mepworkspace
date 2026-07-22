@@ -8,7 +8,7 @@ import { Component, EventEmitter, Output, Input } from '@angular/core';
   selector: 'sysque-context-menu',
   templateUrl: './sysque-context-menu.component.html',
   styleUrls: ['./sysque-context-menu.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class SysQueContextMenuComponent {
   @Input() menuItems: any[];

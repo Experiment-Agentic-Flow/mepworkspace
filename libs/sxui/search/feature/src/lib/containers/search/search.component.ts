@@ -15,7 +15,7 @@ import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-
   selector: 'mep-search',
   templateUrl: './search.component.html',
   styleUrls: ['./search.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class SearchComponent implements OnInit, OnDestroy {
   contentSearchOptions = new ContentSearchOptions();
@@ -64,7 +64,7 @@ export class SearchComponent implements OnInit, OnDestroy {
       this.searchOpenedFromBomPage = opened;
     });
 
-    this.setupAddSearchItemTooltip()
+    this.setupAddSearchItemTooltip();
   }
 
   ngOnDestroy() {
@@ -72,9 +72,13 @@ export class SearchComponent implements OnInit, OnDestroy {
   }
 
   setupAddSearchItemTooltip(): void {
-    this.contentSearchOptions.actions.addSearchItem.isTooltipVisible = true
-    this.contentSearchOptions.actions.addSearchItem.tooltipEnabledText = this.translocoService.translate(`${this.translationScopeSelector}.search.addTooltipEnabledText`);
-    this.contentSearchOptions.actions.addSearchItem.tooltipDisabledText = this.translocoService.translate(`${this.translationScopeSelector}.search.addTooltipDisabledText`);
+    this.contentSearchOptions.actions.addSearchItem.isTooltipVisible = true;
+    this.contentSearchOptions.actions.addSearchItem.tooltipEnabledText = this.translocoService.translate(
+      `${this.translationScopeSelector}.search.addTooltipEnabledText`
+    );
+    this.contentSearchOptions.actions.addSearchItem.tooltipDisabledText = this.translocoService.translate(
+      `${this.translationScopeSelector}.search.addTooltipDisabledText`
+    );
   }
 
   onContentSearchReady(options: ContentSearchOptions) {
@@ -83,7 +87,7 @@ export class SearchComponent implements OnInit, OnDestroy {
       const searchBreadcrumb = {
         id: 'search',
         name: this.translocoService.translate(`${this.translationScopeSelector}.searchBreadcrumb`),
-        path: '/search'
+        path: '/search',
       };
       if (this.searchOpenedFromBomPage) {
         this.stateService.selectedBom$.pipe(take(1)).subscribe((bom) => {
@@ -92,7 +96,7 @@ export class SearchComponent implements OnInit, OnDestroy {
           this.ordersFacade.addNewBreadcrumb({
             id: 'bomName',
             name: bom.name,
-            path: `/bom/${bom.id}`
+            path: `/bom/${bom.id}`,
           });
           this.projectsFacade.openSearchPageFromBomItem(false);
         });
@@ -132,15 +136,17 @@ export class SearchComponent implements OnInit, OnDestroy {
     this.stateService.addNewBomLines(bomId, value);
 
     this.stateService.isAddNewBomLinesSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-
-      if(this.isAddBomLinesPopupVisible) {
+      if (this.isAddBomLinesPopupVisible) {
         this.closeAddItemsPopup();
       } else {
         this.closeAddBomPopup();
       }
 
       this.router.navigate([`/bom/${bomId}`]);
-      this.toastService.success(this.translocoService.translate(`${this.translationScopeSelector}.search.addBomLineSuccess`), 'addBomLineSuccessToast');
+      this.toastService.success(
+        this.translocoService.translate(`${this.translationScopeSelector}.search.addBomLineSuccess`),
+        'addBomLineSuccessToast'
+      );
 
       let route = this.router.getCurrentNavigation()?.previousNavigation?.finalUrl?.toString();
       let previousRoute = { route: route };
@@ -149,7 +155,9 @@ export class SearchComponent implements OnInit, OnDestroy {
     });
 
     this.stateService.isAddNewBomLinesFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-      this.toastService.error(this.translocoService.translate(`${this.translationScopeSelector}.search.addBomLineFailed`));
+      this.toastService.error(
+        this.translocoService.translate(`${this.translationScopeSelector}.search.addBomLineFailed`)
+      );
     });
   }
 

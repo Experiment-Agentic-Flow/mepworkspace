@@ -4,7 +4,7 @@ import { Component, OnInit, Output, EventEmitter, Input } from '@angular/core';
   selector: 'mep-switch-rate',
   templateUrl: './switch-rate.component.html',
   styleUrls: ['./switch-rate.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class SwitchRateComponent implements OnInit {
   @Input() showBlended;
@@ -13,7 +13,7 @@ export class SwitchRateComponent implements OnInit {
 
   buttonText: string;
 
-  constructor() { }
+  constructor() {}
 
   ngOnInit() {
     this.buttonText = this.showBlended ? 'Use Blended Rate' : 'Use line item crew rate';

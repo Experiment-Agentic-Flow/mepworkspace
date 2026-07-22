@@ -8,7 +8,10 @@ import { IssueTypesList } from '@hcworkspace/vendorweb3d/shared/model';
 export class FittingIssueTypesPipe implements PipeTransform {
   transform(issueTypes: string | string[]): string {
     if (Array.isArray(issueTypes)) {
-      return issueTypes.slice(1).map((enumVal) => IssueTypesList.find((item) => item.enumValue === enumVal)?.value).join(', ');
+      return issueTypes
+        .slice(1)
+        .map((enumVal) => IssueTypesList.find((item) => item.enumValue === enumVal)?.value)
+        .join(', ');
     }
 
     if (typeof issueTypes === 'string') {

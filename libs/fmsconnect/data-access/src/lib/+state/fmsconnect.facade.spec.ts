@@ -9,7 +9,7 @@ import { ExplorerConfig } from '@hcworkspace/fmsconnect/model';
 
 describe('ProjectsFacade', () => {
   const initialState: FmsconnectState = {
-    explorerConfig: undefined
+    explorerConfig: undefined,
   };
 
   let store: MockStore<FmsconnectState>;

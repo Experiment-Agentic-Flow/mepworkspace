@@ -22,7 +22,7 @@ const routes: Routes = [{ path: 'dialog/import-systems-dialog', component: Impor
     SysqueFrameModule,
     AlertModule,
     FormsModule,
-    RouterModule.forChild(routes)
+    RouterModule.forChild(routes),
   ],
   exports: [ImportSystemsComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],

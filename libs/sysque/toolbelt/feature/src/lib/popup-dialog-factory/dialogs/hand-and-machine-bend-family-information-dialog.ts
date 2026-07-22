@@ -10,7 +10,7 @@ export class HandAndMachineBendFamilyInformationDialog implements PopupDialog {
   create(sysquePopupConfig: SysquePopupConfig): any {
     sysquePopupConfig.component = HandAndMachineBendFamilyInformation;
     sysquePopupConfig.width = 1280;
-      sysquePopupConfig.height = 765;
+    sysquePopupConfig.height = 765;
     sysquePopupConfig.componentTitle = '';
     sysquePopupConfig.visible = true;
   }

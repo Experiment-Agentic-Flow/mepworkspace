@@ -6,7 +6,7 @@ import { AutomaticFittingsToggleFacade } from '@hcworkspace/hcui/takeoff/automat
   selector: 'mep-auto-fittings',
   templateUrl: './auto-fittings.component.html',
   styleUrls: ['./auto-fittings.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class AutoFittingsComponent implements OnInit {
   isFittingGenerationEnabled$: Observable<boolean>;
@@ -15,6 +15,5 @@ export class AutoFittingsComponent implements OnInit {
     this.isFittingGenerationEnabled$ = this.autoFittingsToggleFacade.isFittingGenerationEnabled$;
   }
 
-  ngOnInit() {
-  }
+  ngOnInit() {}
 }

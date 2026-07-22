@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { GridPaginationComponent  } from '../grid-pagination/grid-pagination.component';
+import { GridPaginationComponent } from '../grid-pagination/grid-pagination.component';
 import { CUSTOM_ELEMENTS_SCHEMA, EventEmitter, NO_ERRORS_SCHEMA } from '@angular/core';
 
 describe('GridPaginationComponent', () => {
@@ -17,8 +17,8 @@ describe('GridPaginationComponent', () => {
     fixture = TestBed.createComponent(GridPaginationComponent);
     component = fixture.componentInstance;
 
-    component.paginationChangeEvent  = new EventEmitter<any>();
-    
+    component.paginationChangeEvent = new EventEmitter<any>();
+
     fixture.detectChanges();
   });
 
@@ -34,7 +34,7 @@ describe('GridPaginationComponent', () => {
     expect(component.allowedPageSizes).toEqual([
       { label: '25', value: '25' },
       { label: '50', value: '50' },
-      { label: '100', value: '100' }
+      { label: '100', value: '100' },
     ]);
   });
 
@@ -45,7 +45,10 @@ describe('GridPaginationComponent', () => {
     component.onPageChange(event);
 
     expect(component.currentPage).toBe(2);
-    expect(paginationChangeEventSpy).toHaveBeenCalledWith({ currentPage: 2, currentPageSize: component.currentPageSize});
+    expect(paginationChangeEventSpy).toHaveBeenCalledWith({
+      currentPage: 2,
+      currentPageSize: component.currentPageSize,
+    });
   });
 
   it('should update currentPageSize and emit paginationChangeEvent on onInputChange', () => {
@@ -55,7 +58,7 @@ describe('GridPaginationComponent', () => {
     component.onInputChange(event);
 
     expect(component.currentPageSize).toBe(100);
-    expect(paginationChangeEventSpy).toHaveBeenCalledWith({ currentPage: component.currentPage, currentPageSize: 100});
+    expect(paginationChangeEventSpy).toHaveBeenCalledWith({ currentPage: component.currentPage, currentPageSize: 100 });
   });
 
   it('should return correct pagination info on updatePaginationInfo', () => {
