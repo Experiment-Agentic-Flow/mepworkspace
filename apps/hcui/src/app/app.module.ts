@@ -95,7 +95,6 @@ import {
 import { ENVIRONMENT_APPLICATION_ID } from '@hcworkspace/shared/platform/tokens';
 
 import {
-  StateService as FavoriteListsFeatureStateServiceInterface,
   SharedEstimatingFavoriteListsFeatureModule,
 } from '@hcworkspace/shared/estimating/content/favorites/feature';
 import { SharedEstimatingItemLibraryFeatureModule } from '@hcworkspace/shared/estimating/content/item-library/feature';
@@ -183,7 +182,6 @@ import { scalesConfig } from './module-configs/scales.config';
 import { sharedEstimatingDrawingsConfig } from './module-configs/shared-estimating-drawings.config';
 import { userSettingsConfig } from './module-configs/user-settings.config';
 import { viewsConfig } from './module-configs/views.config';
-import { FavoriteListsFeatureStateService } from './module-services/favorite-lists-feature-state.service';
 import { NavigationStateService } from './module-services/navigation-state.service';
 import { SharedAnnotationStateService } from './module-services/shared-annotations-state.service';
 import { SharedAutocountFeatureStateService } from './module-services/shared-autocount-feature-state.service';
@@ -212,6 +210,12 @@ import { provideUserProfileConfig, UserProfileConfig } from '@hcworkspace/shared
 import { of } from 'rxjs';
 import { TrimbleContentExplorerSearchConfigFactory } from './services/factories/trimble-content-explorer-search-config.factory';
 import { LOGIN_ORCHESTRATION_SKU } from '@hcworkspace/shared/application/login-orchestration/data-access';
+import { ContentProviderFactory } from './services/factories/content-provider.factory';
+import { AssembliesContentProviderFactory } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
+import {
+  FAVORITE_LIST_ASSEMBLY_PROVIDERS,
+  FAVORITE_LIST_COMPONENT_PROVIDERS,
+} from '@hcworkspace/shared/estimating/content/favorites/feature';
 
 const providers: EnvironmentProviders | Provider = [
   {
@@ -403,10 +407,20 @@ const providers: EnvironmentProviders | Provider = [
   },
   { provide: TakeoffRecommendedFeatureStateServiceInterface, useExisting: TakeoffRecommendedFeatureStateService },
   { provide: TakeoffCustomItemsStateServiceInterface, useExisting: TakeoffCustomItemsStateService },
-  { provide: FavoriteListsFeatureStateServiceInterface, useExisting: FavoriteListsFeatureStateService },
   {
     provide: SharedEstimatingContentProviderFavoriteListsFeatureStateServiceInterface,
     useExisting: SharedEstimatingContentProviderFavoriteListsFeatureStateService,
+  },
+  {
+    provide: FAVORITE_LIST_ASSEMBLY_PROVIDERS,
+    useFactory: (assembliesContentProviderFactory: AssembliesContentProviderFactory) =>
+      assembliesContentProviderFactory.assembliesContentProviders$,
+    deps: [AssembliesContentProviderFactory],
+  },
+  {
+    provide: FAVORITE_LIST_COMPONENT_PROVIDERS,
+    useFactory: (contentProviderFactory: ContentProviderFactory) => contentProviderFactory.contentProviders$,
+    deps: [ContentProviderFactory],
   },
   provideDrawingsConfig(() => {
     // Presence of `delegateScaleChangeHandling` is used as a boolean flag by DrawingsConfigService.
