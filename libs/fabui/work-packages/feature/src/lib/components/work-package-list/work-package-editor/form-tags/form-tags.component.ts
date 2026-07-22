@@ -7,7 +7,7 @@ import { TagsFacade } from '@hcworkspace/fabui/shared/tags/data-access';
 import { TagType } from '@hcworkspace/fabui/shared/tags/models';
 import { IWorkPackage } from '@hcworkspace/fabui/work-packages/models';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
-import { debounceTime, distinctUntilChanged, map, startWith } from 'rxjs';
+import { debounceTime, distinctUntilChanged, filter, map, startWith } from 'rxjs';
 import { featureScopeFactory } from '../../../../transloco.scope';
 
 type TagsFormGroup = FormGroup<{
@@ -36,6 +36,7 @@ export class WpFormTagsComponent {
 
   readonly valueChange = output<{ tags: string[] }>();
   readonly validityChange = output<boolean>();
+  readonly touched = output<void>();
 
   private readonly formBuilder = inject(FormBuilder);
   private readonly tagsFacade = inject(TagsFacade);
@@ -68,6 +69,8 @@ export class WpFormTagsComponent {
       .slice(0, 10);
   });
 
+  private _touchedEmitted = false;
+
   constructor() {
     this.form.controls.tag.valueChanges
       .pipe(
@@ -89,15 +92,12 @@ export class WpFormTagsComponent {
 
     effect(() => {
       const incoming = [...(this.workPackage()?.tags ?? [])];
+      this._touchedEmitted = false;
+      this.form.markAsPristine();
       const current = untracked(() => this.tags());
       if (!this.areTagsEqual(current, incoming)) {
         this.tags.set(incoming);
       }
-    });
-
-    effect(() => {
-      this.valueChange.emit({ tags: this.tags() });
-      this.validityChange.emit(true);
     });
 
     effect(() => {
@@ -111,6 +111,13 @@ export class WpFormTagsComponent {
       }
       if (tagControl.disabled) tagControl.enable({ emitEvent: false });
     });
+
+    this.form.valueChanges
+      .pipe(
+        filter(() => this.form.dirty),
+        takeUntilDestroyed()
+      )
+      .subscribe(() => this.emitTouchedOnce());
   }
 
   addTag(): void {
@@ -126,6 +133,8 @@ export class WpFormTagsComponent {
     this.tags.set([...current, value]);
     this.form.controls.tag.setValue('');
     this.tagQuery.set('');
+    this.emitTouchedOnce();
+    this.emitChange();
   }
 
   selectSuggestion(tag: string): void {
@@ -135,6 +144,20 @@ export class WpFormTagsComponent {
 
   removeTag(tag: string): void {
     this.tags.set(this.tags().filter((t) => t !== tag));
+    this.emitTouchedOnce();
+    this.emitChange();
+  }
+
+  private emitTouchedOnce(): void {
+    if (!this._touchedEmitted) {
+      this._touchedEmitted = true;
+      this.touched.emit();
+    }
+  }
+
+  private emitChange(): void {
+    this.valueChange.emit({ tags: this.tags() });
+    this.validityChange.emit(true);
   }
 
   onTagInputFocusChange(isFocused: boolean): void {
