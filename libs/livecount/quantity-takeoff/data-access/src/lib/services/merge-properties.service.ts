@@ -20,7 +20,7 @@ export class MergePropertiesService {
     });
   }
 
-  saveMergedProperties(mergedProperty: MergePropertiesDetail): Observable<MergePropertiesDetail> {
+  saveMergedProperty(mergedProperty: MergePropertiesDetail): Observable<MergePropertiesDetail> {
     return this.httpClient.post<MergePropertiesDetail>(
       `${this.quantityTakeoffBaseURI}/mergedProperties`,
       mergedProperty

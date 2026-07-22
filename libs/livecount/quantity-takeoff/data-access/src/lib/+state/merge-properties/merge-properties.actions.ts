@@ -1,32 +1,32 @@
 import { createAction, props } from '@ngrx/store';
 import { MergePropertiesDetail } from '@hcworkspace/livecount/quantity-takeoff/model';
 
-export const loadMergeProperties = createAction(
-  '[Merge Properties] Load Merge Properties',
+export const loadMergedProperties = createAction(
+  '[Merge Properties] Load Merged Properties',
   props<{ jobId: string }>()
 );
 
-export const loadMergePropertiesSuccess = createAction(
-  '[Merge Properties] Load Merge Properties Success',
-  props<{ mergeProperties: MergePropertiesDetail[] }>()
+export const loadMergedPropertiesSuccess = createAction(
+  '[Merge Properties] Load Merged Properties Success',
+  props<{ mergedProperties: MergePropertiesDetail[] }>()
 );
 
-export const loadMergePropertiesFailure = createAction(
-  '[Merge Properties] Load Merge Properties Failure',
+export const loadMergedPropertiesFailure = createAction(
+  '[Merge Properties] Load Merged Properties Failure',
   props<{ error: unknown }>()
 );
 
-export const saveMergeProperty = createAction(
-  '[Merge Properties] Save Merge Property',
-  props<{ mergeProperty: MergePropertiesDetail }>()
+export const saveMergedProperty = createAction(
+  '[Merge Properties] Save Merged Properties',
+  props<{ mergedProperty: MergePropertiesDetail }>()
 );
 
-export const saveMergePropertySuccess = createAction(
-  '[Merge Properties] Save Merge Property Success',
-  props<{ mergeProperty: MergePropertiesDetail }>()
+export const saveMergedPropertySuccess = createAction(
+  '[Merge Properties] Save Merged Properties Success',
+  props<{ mergedProperty: MergePropertiesDetail }>()
 );
 
-export const saveMergePropertyFailure = createAction(
-  '[Merge Properties] Save Merge Property Failure',
+export const saveMergedPropertyFailure = createAction(
+  '[Merge Properties] Save Merged Properties Failure',
   props<{ error: unknown }>()
 );

@@ -12,25 +12,25 @@ export class MergePropertiesEffects {
 
   loadMergeProperties$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(MergePropertiesActions.loadMergeProperties),
+      ofType(MergePropertiesActions.loadMergedProperties),
       switchMap(({ jobId }) =>
         this.mergePropertiesService.loadMergedProperties(jobId).pipe(
-          map((mergeProperties) => MergePropertiesActions.loadMergePropertiesSuccess({ mergeProperties })),
-          catchError((error) => of(MergePropertiesActions.loadMergePropertiesFailure({ error })))
+          map((mergedProperties) => MergePropertiesActions.loadMergedPropertiesSuccess({ mergedProperties })),
+          catchError((error) => of(MergePropertiesActions.loadMergedPropertiesFailure({ error })))
         )
       )
     )
   );
 
-  saveMergeProperty$ = createEffect(() =>
+  saveMergedProperty$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(MergePropertiesActions.saveMergeProperty),
-      concatMap(({ mergeProperty }) =>
-        this.mergePropertiesService.saveMergedProperties(mergeProperty).pipe(
+      ofType(MergePropertiesActions.saveMergedProperty),
+      concatMap(({ mergedProperty }) =>
+        this.mergePropertiesService.saveMergedProperty(mergedProperty).pipe(
           map((savedMergeProperty) =>
-            MergePropertiesActions.saveMergePropertySuccess({ mergeProperty: savedMergeProperty })
+            MergePropertiesActions.saveMergedPropertySuccess({ mergedProperty: savedMergeProperty })
           ),
-          catchError((error) => of(MergePropertiesActions.saveMergePropertyFailure({ error })))
+          catchError((error) => of(MergePropertiesActions.saveMergedPropertyFailure({ error })))
         )
       )
     )

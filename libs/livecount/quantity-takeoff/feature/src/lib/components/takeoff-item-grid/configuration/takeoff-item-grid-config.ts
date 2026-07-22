@@ -324,7 +324,7 @@ export class TakeoffItemGridConfig {
     });
 
     // Collect merge property columns
-    const mergeProperties = this.mergePropertiesFacade.mergeProperties();
+    const mergeProperties = this.mergePropertiesFacade.mergedProperties();
     mergeProperties.forEach((mp) => {
       activatedColumns.push({
         columnOption: this.getCustomPropertyColumnConfig({

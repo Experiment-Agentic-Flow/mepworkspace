@@ -5,25 +5,25 @@ import { MergePropertiesDetail } from '@hcworkspace/livecount/quantity-takeoff/m
 export const MERGE_PROPERTIES_FEATURE_KEY = 'mergeProperties';
 
 export interface MergePropertiesState {
-  mergeProperties: MergePropertiesDetail[];
+  mergedProperties: MergePropertiesDetail[];
 }
 
 export const initialMergePropertiesState: MergePropertiesState = {
-  mergeProperties: [],
+  mergedProperties: [],
 };
 
 export const mergePropertiesReducer = createReducer<MergePropertiesState>(
   initialMergePropertiesState,
-  on(MergePropertiesActions.loadMergePropertiesSuccess, (state, { mergeProperties }) => ({
+  on(MergePropertiesActions.loadMergedPropertiesSuccess, (state, { mergedProperties }) => ({
     ...state,
-    mergeProperties,
+    mergedProperties,
   })),
-  on(MergePropertiesActions.loadMergePropertiesFailure, (state) => ({
+  on(MergePropertiesActions.loadMergedPropertiesFailure, (state) => ({
     ...state,
-    mergeProperties: [],
+    mergedProperties: [],
   })),
-  on(MergePropertiesActions.saveMergePropertySuccess, (state, { mergeProperty }) => ({
+  on(MergePropertiesActions.saveMergedPropertySuccess, (state, { mergedProperty }) => ({
     ...state,
-    mergeProperties: [...state.mergeProperties, mergeProperty],
+    mergedProperties: [...state.mergedProperties, mergedProperty],
   }))
 );

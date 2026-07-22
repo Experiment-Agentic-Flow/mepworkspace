@@ -495,14 +495,16 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     const { mergedName, selectedProperties } = event;
 
     const sources = this.mapSelectedPropertiesToSources(selectedProperties);
-    const mergeProperty = this.buildMergePropertiesDetail(mergedName, selectedProperties, sources);
+    const mergedProperty = this.buildMergePropertiesDetail(mergedName, selectedProperties, sources);
     const sourcePropertyIds = selectedProperties.map((property) => property.id);
 
-    this.mergePropertiesFacade.saveMergeProperty(mergeProperty);
+    this.mergePropertiesFacade.saveMergedProperty(mergedProperty);
 
     merge(
-      this.mergePropertiesFacade.saveMergePropertySuccess$.pipe(map(({ mergeProperty: saved }) => ({ isSuccess: true, saved }))),
-      this.mergePropertiesFacade.saveMergePropertyFailure$.pipe(map(() => ({ isSuccess: false, saved: undefined })))
+      this.mergePropertiesFacade.saveMergedPropertySuccess$.pipe(
+        map(({ mergedProperty: saved }) => ({ isSuccess: true, saved }))
+      ),
+      this.mergePropertiesFacade.saveMergedPropertyFailure$.pipe(map(() => ({ isSuccess: false, saved: undefined })))
     )
       .pipe(take(1), takeUntilDestroyed(this.destroyRef))
       .subscribe(({ isSuccess, saved }) => {
@@ -1064,7 +1066,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       activatedDate: cp.activatedDate,
     }));
 
-    const mergeProperties = this.mergePropertiesFacade.mergeProperties();
+    const mergeProperties = this.mergePropertiesFacade.mergedProperties();
     const mergePropertyColumns: PropertyInfo[] = mergeProperties.map((mp) => ({
       id: mp.id,
       name: mp.name,
@@ -1107,12 +1109,12 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     const activeColumns: PropertyInfo[] = [];
     const defaultColumns = this.gridConfig.getAllApplicableColumns();
     const customPropertyIds = new Set(this.customPropertiesFacade.customProperties().map((cp) => cp.id));
-    const mergePropertyIds = new Set(this.mergePropertiesFacade.mergeProperties().map((mp) => mp.id));
+    const mergedPropertyIds = new Set(this.mergePropertiesFacade.mergedProperties().map((mp) => mp.id));
 
     // Add non-3D, non-custom-property, non-merge-property default columns to activeColumns first
     defaultColumns.forEach((column: MEPColumnOptions) => {
       // Skip 3D properties, custom properties, and merge properties — all handled separately
-      if (is3DProperty(column.dataField) || customPropertyIds.has(column.name) || mergePropertyIds.has(column.name)) {
+      if (is3DProperty(column.dataField) || customPropertyIds.has(column.name) || mergedPropertyIds.has(column.name)) {
         return;
       }
       if (column.name === 'count') {
